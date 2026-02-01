@@ -193,6 +193,8 @@ Highly segmented, role-specific interfaces sharing a single backend. Solves cogn
 
 ```
 khanect-omni/
+├── .planning/                      # Component documentation
+│   └── RIGHT_SIDEBAR.md            # RightSidebar + Timeline specs
 ├── src/
 │   ├── app/
 │   │   ├── (auth)/
@@ -232,8 +234,8 @@ khanect-omni/
 │   │   │   ├── PatientList.tsx
 │   │   │   ├── CommandPalette.tsx
 │   │   │   ├── TopHeader.tsx       # Search bar + filter tabs
-│   │   │   ├── RightSidebar.tsx    # Calendar + Timeline
-│   │   │   ├── Timeline.tsx        # Today's events timeline
+│   │   │   ├── RightSidebar.tsx    # Calendar + Timeline (see .planning/RIGHT_SIDEBAR.md)
+│   │   │   ├── Timeline.tsx        # Today's events timeline (see .planning/RIGHT_SIDEBAR.md)
 │   │   │   ├── VisitDetails.tsx    # Selected patient details
 │   │   │   ├── StatsCards/         # Intelly-style stat cards
 │   │   │   │   ├── PatientsCard.tsx
@@ -383,19 +385,40 @@ NEXT_PUBLIC_SUPABASE_ANON_KEY=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
 
 ## Application Routes
 
-| Route           | Persona        | Description                      |
-| --------------- | -------------- | -------------------------------- |
-| `/`             | -              | Landing page                     |
-| `/login`        | -              | Authentication                   |
-| `/signup`       | -              | Registration with tenant         |
-| `/dashboard`    | Admin          | Command Center                   |
-| `/analytics`    | Admin          | Analytics & Reporting            |
-| `/provider`     | Clinical       | Patient cards & task stream      |
-| `/fulfillment`  | Service        | Kanban board                     |
-| `/queue`        | Service        | Service queue                    |
-| `/inventory`    | Service        | Inventory management             |
-| `/alerts`       | Service        | Operational alerts               |
-| `/facilities`   | Facilities     | Taskmaster job stream            |
+| Route          | Persona    | Description                 |
+| -------------- | ---------- | --------------------------- |
+| `/`            | -          | Landing page                |
+| `/login`       | -          | Authentication              |
+| `/signup`      | -          | Registration with tenant    |
+| `/dashboard`   | Admin      | Command Center              |
+| `/analytics`   | Admin      | Analytics & Reporting       |
+| `/provider`    | Clinical   | Patient cards & task stream |
+| `/fulfillment` | Service    | Kanban board                |
+| `/queue`       | Service    | Service queue               |
+| `/inventory`   | Service    | Inventory management        |
+| `/alerts`      | Service    | Operational alerts          |
+| `/facilities`  | Facilities | Taskmaster job stream       |
+
+---
+
+## Component Documentation
+
+Detailed component specifications are stored in `.planning/` for reference when making modifications.
+
+| Document           | Components             | Key Details                                                                                                      |
+| ------------------ | ---------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| `RIGHT_SIDEBAR.md` | RightSidebar, Timeline | Calendar grid layout, timeline slot heights (88px), card positioning logic, event data structure, color mappings |
+
+### Timeline Component Quick Reference
+
+```
+Slot Height: 88px (h-22)
+Time Column: w-12 (48px)
+Card Gap: 6px
+Card Height: slots × 88px - 6px
+
+Time Slots: 07:00, 07:30, 08:00, 08:30, 09:00, 09:30, 10:00
+```
 
 ---
 
