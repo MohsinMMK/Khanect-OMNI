@@ -1,0 +1,51 @@
+
+import { Metadata } from "next"
+import { InventoryAlerts } from "@/components/fulfillment/InventoryAlerts"
+import { AlertTriangle, TrendingUp } from "lucide-react"
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+
+export const metadata: Metadata = {
+  title: "Alerts | Fulfillment",
+  description: "Operational alerts and warnings",
+}
+
+export default function AlertsPage() {
+  return (
+    <div className="h-full p-6 space-y-6">
+      <div className="flex items-center justify-between">
+        <div>
+          <h1 className="text-2xl font-bold tracking-tight">Operational Alerts</h1>
+          <p className="text-muted-foreground">Critical warnings and system notifications.</p>
+        </div>
+      </div>
+      
+      <div className="grid gap-4 md:grid-cols-3">
+         <Card className="border-l-4 border-l-red-500">
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                <CardTitle className="text-sm font-medium">Critical Stock Levels</CardTitle>
+                <AlertTriangle className="h-4 w-4 text-red-500" />
+            </CardHeader>
+            <CardContent>
+                <div className="text-2xl font-bold">3 Items</div>
+                <p className="text-xs text-muted-foreground">Require immediate reorder</p>
+            </CardContent>
+         </Card>
+          <Card className="border-l-4 border-l-orange-500">
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                <CardTitle className="text-sm font-medium">Pending Urgent Orders</CardTitle>
+                <TrendingUp className="h-4 w-4 text-orange-500" />
+            </CardHeader>
+            <CardContent>
+                <div className="text-2xl font-bold">5 Orders</div>
+                <p className="text-xs text-muted-foreground">Processing delay &gt; 10m</p>
+            </CardContent>
+         </Card>
+      </div>
+
+      <section>
+         <h2 className="text-lg font-semibold mb-4">Inventory Warnings</h2>
+         <InventoryAlerts />
+      </section>
+    </div>
+  )
+}

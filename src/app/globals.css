@@ -1,0 +1,215 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  /* Base colors */
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+
+  /* Sidebar colors */
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+
+  /* Chart colors */
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+
+  /* Component colors */
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+
+  /* Radius */
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --radius-2xl: calc(var(--radius) + 8px);
+  --radius-3xl: calc(var(--radius) + 12px);
+  --radius-4xl: calc(var(--radius) + 16px);
+
+  /* ===============================================
+   * Khanect Omni Health - Custom Design Tokens
+   * "Intelly" Healthcare Design System
+   * =============================================== */
+
+  /* Cream background palette */
+  --color-cream: var(--cream);
+  --color-cream-dark: var(--cream-dark);
+
+  /* Accent colors - Patients, Sessions, Success, Info */
+  --color-accent-yellow: var(--accent-yellow);
+  --color-accent-pink: var(--accent-pink);
+  --color-accent-sage: var(--accent-sage);
+  --color-accent-sky: var(--accent-sky);
+
+  /* Text colors */
+  --color-text-primary: var(--text-primary);
+  --color-text-muted: var(--text-muted);
+}
+
+:root {
+  --radius: 0.75rem; /* 12px rounded corners */
+
+  /* shadcn/ui base colors - Updated for warm aesthetic */
+  --background: #f5f3ee; /* cream */
+  --foreground: #1c1c1c; /* text-primary */
+  --card: #ffffff;
+  --card-foreground: #1c1c1c;
+  --popover: #ffffff;
+  --popover-foreground: #1c1c1c;
+  --primary: #1c1c1c;
+  --primary-foreground: #f5f3ee;
+  --secondary: #ede9e0; /* cream-dark */
+  --secondary-foreground: #1c1c1c;
+  --muted: #ede9e0;
+  --muted-foreground: #6b6b6b;
+  --accent: #f5b8db; /* accent-pink */
+  --accent-foreground: #1c1c1c;
+  --destructive: oklch(0.577 0.245 27.325);
+  --border: #e8e4dc;
+  --input: #e8e4dc;
+  --ring: #f5b8db; /* accent-pink */
+
+  /* Chart colors using our accent palette */
+  --chart-1: #f5d867; /* yellow */
+  --chart-2: #f5b8db; /* pink */
+  --chart-3: #9aab63; /* sage */
+  --chart-4: #b6caeb; /* sky */
+  --chart-5: #ede9e0; /* cream-dark */
+
+  /* Dark sidebar - our main navigation */
+  --sidebar: #1c1c1c;
+  --sidebar-foreground: #f5f3ee;
+  --sidebar-primary: #f5b8db; /* accent-pink */
+  --sidebar-primary-foreground: #1c1c1c;
+  --sidebar-accent: #2a2a2a;
+  --sidebar-accent-foreground: #f5f3ee;
+  --sidebar-border: #3a3a3a;
+  --sidebar-ring: #f5b8db;
+
+  /* Khanect Omni Health custom tokens */
+  --cream: #f5f3ee;
+  --cream-dark: #ede9e0;
+  --accent-yellow: #f5d867;
+  --accent-pink: #f5b8db;
+  --accent-sage: #9aab63;
+  --accent-sky: #b6caeb;
+  --text-primary: #1c1c1c;
+  --text-muted: #6b6b6b;
+}
+
+.dark {
+  --background: #1c1c1c;
+  --foreground: #f5f3ee;
+  --card: #2a2a2a;
+  --card-foreground: #f5f3ee;
+  --popover: #2a2a2a;
+  --popover-foreground: #f5f3ee;
+  --primary: #f5f3ee;
+  --primary-foreground: #1c1c1c;
+  --secondary: #3a3a3a;
+  --secondary-foreground: #f5f3ee;
+  --muted: #3a3a3a;
+  --muted-foreground: #a0a0a0;
+  --accent: #f5b8db;
+  --accent-foreground: #1c1c1c;
+  --destructive: oklch(0.704 0.191 22.216);
+  --border: oklch(1 0 0 / 10%);
+  --input: oklch(1 0 0 / 15%);
+  --ring: oklch(0.556 0 0);
+
+  --chart-1: #f5d867;
+  --chart-2: #f5b8db;
+  --chart-3: #9aab63;
+  --chart-4: #b6caeb;
+  --chart-5: #ede9e0;
+
+  --sidebar: #0f0f0f;
+  --sidebar-foreground: #f5f3ee;
+  --sidebar-primary: #f5b8db;
+  --sidebar-primary-foreground: #1c1c1c;
+  --sidebar-accent: #2a2a2a;
+  --sidebar-accent-foreground: #f5f3ee;
+  --sidebar-border: oklch(1 0 0 / 10%);
+  --sidebar-ring: oklch(0.556 0 0);
+
+  --cream: #2a2a2a;
+  --cream-dark: #3a3a3a;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground;
+    font-family: "Inter", var(--font-sans), system-ui, sans-serif;
+  }
+
+  /* Typography defaults */
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    @apply font-semibold text-text-primary;
+  }
+
+  p {
+    @apply text-text-muted;
+  }
+}
+
+/* Scrollbar styling for healthcare dashboard aesthetic */
+@layer utilities {
+  .scrollbar-hide {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+  .scrollbar-hide::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* Custom scrollbar for sidebar */
+  .scrollbar-thin {
+    scrollbar-width: thin;
+  }
+  .scrollbar-thin::-webkit-scrollbar {
+    width: 6px;
+  }
+  .scrollbar-thin::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  .scrollbar-thin::-webkit-scrollbar-thumb {
+    background-color: rgba(156, 163, 175, 0.3);
+    border-radius: 3px;
+  }
+}
