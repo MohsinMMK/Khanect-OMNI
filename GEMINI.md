@@ -129,12 +129,17 @@ Completed:
 
 1. ✅ Redesigned Sidebar with "intelly" text logo, sectioned navigation (General/Tools), bottom logout
 2. ✅ Created TopHeader with search bar and filter tabs (Patients, Education, Prescriptions, Test results)
-3. ✅ Built 4 new StatsCards: PatientsCard (yellow, bar chart), VisitsSummaryCard (pink, line chart), ConditionCard (yellow), SessionsCard (pink)
+3. ✅ Built 4 Intelly-style StatsCards with decorative shapes:
+   - **PatientsCard** (yellow): Age group stats (pers), bar chart, circle decorations
+   - **VisitsSummaryCard** (pink): Avg/Min/Max times, line chart with dot, heart decoration
+   - **ConditionCard** (sage green): Stable/Fair/Critical counts, circle decorations
+   - **SessionsCard** (sky blue): In Clinic/Video/Chat times, star decorations
 4. ✅ Created RightSidebar with calendar (week numbers, pink current day highlight) and Timeline
 5. ✅ Built VisitDetails panel for selected patient info (conditions, prescriptions, observations)
 6. ✅ Updated PatientList with colored avatars, visit types, time badges, and selection state
-7. ✅ Updated AppShell to support right sidebar layout
-8. ✅ Integrated all components into new dashboard layout
+7. ✅ Updated GreetingHeader with welcome message and patient count summary
+8. ✅ Updated AppShell to support right sidebar layout
+9. ✅ Integrated all components into new dashboard layout
 
 ---
 
