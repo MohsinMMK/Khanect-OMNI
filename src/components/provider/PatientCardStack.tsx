@@ -41,7 +41,7 @@ export function PatientCardStack({ patients, onPatientChange }: PatientCardStack
 
   if (patients.length === 0) {
     return (
-      <div className="flex items-center justify-center h-64 bg-cream rounded-xl border border-dashed">
+      <div className="flex items-center justify-center h-64 bg-cream rounded-2xl border border-dashed">
         <p className="text-muted-foreground">No patients assigned</p>
       </div>
     )

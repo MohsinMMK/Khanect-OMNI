@@ -24,11 +24,11 @@ RightSidebar (w-96, bg-cream)
 │   │   ├── Month Header (prev/next buttons + pink pill month label)
 │   │   ├── Day Headers (MO TU WE TH FR SA SU + week number spacer)
 │   │   ├── Calendar Grid (7 day columns + week number column)
-│   │   └── Action Buttons (Add event + Sync + Calendar icons)
+│   │   └── Action Buttons (Add event rounded-full + Sync + Calendar icons)
 │   ├── Divider (h-px bg-border)
 │   └── Timeline Component
 └── Fixed Footer (p-6 pt-0)
-    └── "View all details" Button
+    └── "View all details" Button (rounded-full)
 ```
 
 ---
@@ -87,6 +87,7 @@ function getWeekNumber(date: Date): number;
 | Slot Height   | `88px` (`h-22`) | Each 30-min interval        |
 | Card Gap      | `6px`           | Subtracted from card height |
 | Card Padding  | `p-3`           | Internal padding            |
+| Card Radius   | `rounded-xl`    | 12px border radius          |
 
 ### Time Column Structure
 
@@ -306,6 +307,8 @@ import {
 2. **Header Alignment**: Added `w-12` to "Time" label and `ml-2` to "Today's timeline"
 3. **Gap Reduction**: Changed container `gap-8` to `gap-4` between calendar and timeline
 4. **Card Sizing**: Updated icon to `h-9 w-9`, padding to `p-3`, gap to `6px`
+5. **Card Radius (Feb 2026)**: Timeline cards updated to `rounded-xl` (12px)
+6. **Button Styling (Feb 2026)**: Add Event and View All Details buttons updated to `rounded-full` (pill shape)
 
 ---
 

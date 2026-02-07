@@ -1,7 +1,7 @@
 'use client'
 
 import { useState } from 'react'
-import { ChevronLeft, ChevronRight, Plus } from 'lucide-react'
+import { ChevronLeft, ChevronRight, Plus, RefreshCw, Calendar } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 import { Timeline } from './Timeline'
@@ -33,6 +33,11 @@ export function RightSidebar() {
 
   const monthName = currentDate.toLocaleDateString('en-US', {
     month: 'long',
+    year: 'numeric'
+  })
+
+  const shortMonthName = currentDate.toLocaleDateString('en-US', {
+    month: 'short',
     year: 'numeric'
   })
 
@@ -89,35 +94,36 @@ export function RightSidebar() {
   }
 
   return (
-    <aside className="w-72 bg-white border-l border-border p-5 flex flex-col gap-6 overflow-y-auto">
-      {/* Calendar Section */}
-      <div>
-        {/* Month Header */}
-        <div className="flex items-center justify-between mb-4">
-          <h3 className="text-sm font-semibold text-foreground">{monthName}</h3>
-          <div className="flex gap-1">
-            <Button
-              variant="ghost"
-              size="icon"
-              className="h-7 w-7"
-              onClick={goToPrevMonth}
-            >
-              <ChevronLeft className="h-4 w-4" />
-            </Button>
-            <Button
-              variant="ghost"
-              size="icon"
-              className="h-7 w-7"
-              onClick={goToNextMonth}
-            >
-              <ChevronRight className="h-4 w-4" />
-            </Button>
-          </div>
+    <aside className="w-96 shrink-0 bg-cream flex flex-col h-full">
+      {/* Scrollable content */}
+      <div className="flex-1 overflow-y-auto p-6 flex flex-col gap-4">
+        {/* Calendar Section */}
+        <div>
+        {/* Month Header - Centered with pink pill */}
+        <div className="flex items-center justify-between mb-6">
+          <Button
+            variant="ghost"
+            size="icon"
+            className="h-7 w-7"
+            onClick={goToPrevMonth}
+          >
+            <ChevronLeft className="h-4 w-4" />
+          </Button>
+          <span className="px-4 py-1 bg-accent-pink rounded-full text-sm font-medium">
+            {shortMonthName}
+          </span>
+          <Button
+            variant="ghost"
+            size="icon"
+            className="h-7 w-7"
+            onClick={goToNextMonth}
+          >
+            <ChevronRight className="h-4 w-4" />
+          </Button>
         </div>
 
-        {/* Day Headers */}
-        <div className="grid grid-cols-[auto_repeat(7,1fr)] gap-1 mb-2">
-          <div className="w-8" /> {/* Week number spacer */}
+        {/* Day Headers - Week number on the right */}
+        <div className="grid grid-cols-[repeat(7,1fr)_auto] gap-1 mb-2">
           {DAYS.map(day => (
             <div
               key={day}
@@ -126,24 +132,20 @@ export function RightSidebar() {
               {day}
             </div>
           ))}
+          <div className="w-8" /> {/* Week number spacer */}
         </div>
 
-        {/* Calendar Grid with Week Numbers */}
-        <div className="space-y-1">
+        {/* Calendar Grid with Week Numbers on the right */}
+        <div className="space-y-2">
           {calendarWeeks.map((week, weekIndex) => (
-            <div key={weekIndex} className="grid grid-cols-[auto_repeat(7,1fr)] gap-1">
-              {/* Week Number */}
-              <div className="w-8 text-[10px] text-muted-foreground/60 flex items-center justify-center">
-                W{week.weekNumber}
-              </div>
-
+            <div key={weekIndex} className="grid grid-cols-[repeat(7,1fr)_auto] gap-1">
               {/* Days */}
               {week.days.map((day, dayIndex) => (
                 <div key={dayIndex} className="aspect-square flex items-center justify-center">
                   {day !== null && (
                     <button
                       className={cn(
-                        'h-7 w-7 rounded-full text-xs font-medium transition-colors',
+                        'h-8 w-8 rounded-full text-sm font-medium transition-colors',
                         'hover:bg-cream-dark',
                         isToday(day) && 'bg-accent-pink text-foreground font-semibold',
                         !isToday(day) && 'text-foreground'
@@ -154,26 +156,54 @@ export function RightSidebar() {
                   )}
                 </div>
               ))}
+
+              {/* Week Number on the right */}
+              <div className="w-8 text-[10px] text-muted-foreground/60 flex items-center justify-center">
+                W{week.weekNumber}
+              </div>
             </div>
           ))}
         </div>
 
-        {/* Add Event Button */}
-        <Button
-          variant="outline"
-          size="sm"
-          className="w-full mt-4 gap-2 text-muted-foreground hover:text-foreground"
-        >
-          <Plus className="h-4 w-4" />
-          Add event
-        </Button>
+        {/* Add Event Button Row with sync/export icons */}
+        <div className="flex gap-2 mt-6">
+          <Button
+            size="sm"
+            className="flex-1 gap-2 bg-foreground text-background hover:bg-foreground/90 rounded-full"
+          >
+            <Plus className="h-4 w-4" />
+            Add event
+          </Button>
+          <Button
+            variant="outline"
+            size="icon"
+            className="h-8 w-8"
+          >
+            <RefreshCw className="h-4 w-4" />
+          </Button>
+          <Button
+            variant="outline"
+            size="icon"
+            className="h-8 w-8"
+          >
+            <Calendar className="h-4 w-4" />
+          </Button>
+        </div>
       </div>
 
-      {/* Divider */}
-      <div className="h-px bg-border" />
+        {/* Divider */}
+        <div className="h-px bg-border" />
 
-      {/* Timeline Section */}
-      <Timeline />
+        {/* Timeline Section */}
+        <Timeline />
+      </div>
+
+      {/* Fixed button at bottom */}
+      <div className="p-6 pt-0">
+        <Button className="w-full bg-foreground text-background hover:bg-foreground/90 rounded-full">
+          View all details
+        </Button>
+      </div>
     </aside>
   )
 }

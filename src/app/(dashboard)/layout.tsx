@@ -1,6 +1,5 @@
 import { TenantProvider } from '@/context/TenantContext'
 import { AppShell } from '@/components/layout'
-import { RightSidebar } from '@/components/dashboard'
 
 export default function DashboardLayout({
   children,
@@ -9,7 +8,7 @@ export default function DashboardLayout({
 }) {
   return (
     <TenantProvider>
-      <AppShell rightSidebar={<RightSidebar />}>
+      <AppShell>
         {children}
       </AppShell>
     </TenantProvider>

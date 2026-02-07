@@ -16,7 +16,7 @@ export function TopHeader() {
   const [searchQuery, setSearchQuery] = useState('')
 
   return (
-    <div className="flex items-center justify-between gap-6 mb-6">
+    <div className="flex items-center justify-between gap-6">
       {/* Search Section */}
       <div className="flex items-center gap-4 flex-1">
         {/* Search Input */}

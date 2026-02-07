@@ -2,6 +2,8 @@
 
 import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
+import { useRef, useLayoutEffect } from 'react'
+import gsap from 'gsap'
 import {
   LayoutDashboard,
   CalendarDays,
@@ -13,7 +15,9 @@ import {
   CreditCard,
   FolderOpen,
   Settings,
-  LogOut
+  LogOut,
+  ChevronLeft,
+  ChevronRight
 } from 'lucide-react'
 import { createClient } from '@/lib/supabase/client'
 import { cn } from '@/lib/utils'
@@ -34,9 +38,44 @@ const toolsItems = [
   { href: '/settings', label: 'Settings', icon: Settings },
 ]
 
-export function Sidebar() {
+interface SidebarProps {
+  collapsed?: boolean
+  onToggle?: () => void
+}
+
+export function Sidebar({ collapsed = false, onToggle }: SidebarProps) {
   const pathname = usePathname()
   const router = useRouter()
+  const sidebarRef = useRef<HTMLElement>(null)
+  const logoRef = useRef<HTMLSpanElement>(null)
+  const navLabelsRef = useRef<HTMLDivElement>(null)
+
+  // GSAP animation for sidebar toggle - ultra smooth
+  useLayoutEffect(() => {
+    if (!sidebarRef.current) return
+
+    const ctx = gsap.context(() => {
+      // Animate sidebar width with ultra smooth easing
+      gsap.to(sidebarRef.current, {
+        width: collapsed ? 64 : 240,
+        duration: 0.8,
+        ease: 'circ.out',
+        overwrite: 'auto'
+      })
+
+      // Animate logo with smooth scale
+      if (logoRef.current) {
+        gsap.to(logoRef.current, {
+          scale: collapsed ? 0.95 : 1,
+          duration: 0.7,
+          ease: 'circ.out',
+          overwrite: 'auto'
+        })
+      }
+    })
+
+    return () => ctx.revert()
+  }, [collapsed])
 
   const handleSignOut = async () => {
     const supabase = createClient()
@@ -60,21 +99,44 @@ export function Sidebar() {
           'flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-colors',
           isActive(href)
             ? 'bg-sidebar-accent text-accent-pink'
-            : 'text-sidebar-foreground/70 hover:bg-sidebar-accent hover:text-sidebar-foreground'
+            : 'text-sidebar-foreground/70 hover:bg-sidebar-accent hover:text-sidebar-foreground',
+          collapsed && 'justify-center px-2'
         )}
+        title={collapsed ? label : undefined}
       >
-        <Icon className="h-5 w-5" />
-        {label}
+        <Icon className="h-5 w-5 shrink-0" />
+        {!collapsed && label}
       </Link>
     </li>
   )
 
   return (
-    <aside className="fixed left-0 top-0 h-screen w-60 bg-sidebar flex flex-col">
+    <aside 
+      ref={sidebarRef}
+      className={cn(
+        "fixed left-4 top-4 h-[calc(100vh-32px)] bg-sidebar flex flex-col z-40 rounded-2xl",
+        collapsed ? "w-16" : "w-60"
+      )}
+    >
+      {/* Toggle Button */}
+      {onToggle && (
+        <button
+          onClick={onToggle}
+          className="absolute -right-2 top-[38px] h-6 w-6 rounded-full bg-accent-pink text-sidebar flex items-center justify-center hover:bg-accent-pink/90 transition-colors z-50 focus:outline-none border-2 border-[#1C1C1C]"
+          aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+        >
+          {collapsed ? (
+            <ChevronRight className="h-3 w-3 ml-0.5" />
+          ) : (
+            <ChevronLeft className="h-3 w-3 mr-0.5" />
+          )}
+        </button>
+      )}
+
       {/* Logo / Brand */}
-      <div className="px-6 py-6">
-        <span className="text-2xl font-bold text-white tracking-tight">
-          intelly
+      <div className={cn("pt-8 pb-6 text-center transition-all duration-300", collapsed ? "px-3" : "px-6")}>
+        <span ref={logoRef} className="text-2xl font-bold text-white tracking-tight">
+          {collapsed ? 'O' : 'Omni'}
         </span>
       </div>
 
@@ -82,9 +144,11 @@ export function Sidebar() {
       <nav className="flex-1 px-3 overflow-y-auto scrollbar-thin">
         {/* General Section */}
         <div className="mb-6">
-          <p className="px-3 mb-2 text-xs font-medium text-sidebar-foreground/50 uppercase tracking-wider">
-            General
-          </p>
+          {!collapsed && (
+            <p className="px-3 mb-2 text-xs font-medium text-sidebar-foreground/50 uppercase tracking-wider">
+              General
+            </p>
+          )}
           <ul className="space-y-1">
             {generalItems.map((item) => (
               <NavItem key={item.href} {...item} />
@@ -94,9 +158,11 @@ export function Sidebar() {
 
         {/* Tools Section */}
         <div className="mb-6">
-          <p className="px-3 mb-2 text-xs font-medium text-sidebar-foreground/50 uppercase tracking-wider">
-            Tools
-          </p>
+          {!collapsed && (
+            <p className="px-3 mb-2 text-xs font-medium text-sidebar-foreground/50 uppercase tracking-wider">
+              Tools
+            </p>
+          )}
           <ul className="space-y-1">
             {toolsItems.map((item) => (
               <NavItem key={item.href} {...item} />
@@ -109,10 +175,14 @@ export function Sidebar() {
       <div className="p-3 border-t border-sidebar-border">
         <button
           onClick={handleSignOut}
-          className="flex items-center gap-3 px-3 py-2 w-full rounded-lg text-sm font-medium text-sidebar-foreground/70 hover:bg-sidebar-accent hover:text-sidebar-foreground transition-colors"
+          className={cn(
+            "flex items-center gap-3 px-3 py-2 w-full rounded-lg text-sm font-medium text-sidebar-foreground/70 hover:bg-sidebar-accent hover:text-sidebar-foreground transition-colors",
+            collapsed && "justify-center px-2"
+          )}
+          title={collapsed ? "Log out" : undefined}
         >
-          <LogOut className="h-5 w-5" />
-          Log out
+          <LogOut className="h-5 w-5 shrink-0" />
+          {!collapsed && 'Log out'}
         </button>
       </div>
     </aside>

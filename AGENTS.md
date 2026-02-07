@@ -127,7 +127,7 @@ Completed:
 
 Completed:
 
-1. ✅ Redesigned Sidebar with "intelly" text logo, sectioned navigation (General/Tools), bottom logout
+1. ✅ Redesigned Sidebar with "Omni" text logo, sectioned navigation (General/Tools), bottom logout, GSAP animations
 2. ✅ Created TopHeader with search bar and filter tabs (Patients, Education, Prescriptions, Test results)
 3. ✅ Built 4 Intelly-style StatsCards with decorative shapes:
    - **PatientsCard** (yellow): Age group stats (pers), bar chart, circle decorations
@@ -140,6 +140,7 @@ Completed:
 7. ✅ Updated GreetingHeader with welcome message and patient count summary
 8. ✅ Updated AppShell to support right sidebar layout
 9. ✅ Integrated all components into new dashboard layout
+10. ✅ Refined layout: Floating sidebar (16px margins), increased card gaps (20px), and perfectly symmetric visual spacing (48px left/right)
 
 ---
 
@@ -187,6 +188,19 @@ Highly segmented, role-specific interfaces sharing a single backend. Solves cogn
 - **Headings:** 600 weight, 24-32px
 - **Body:** 400 weight, 14-16px
 
+### Border Radius
+
+| Component                                         | Class          | Size           |
+| ------------------------------------------------- | -------------- | -------------- |
+| **Card** (base)                                   | `rounded-2xl`  | 16px (1rem)    |
+| **BentoGrid cards**                               | `rounded-2xl`  | 16px (1rem)    |
+| **Timeline event cards**                          | `rounded-xl`   | 12px (0.75rem) |
+| **PatientCardStack**                              | `rounded-2xl`  | 16px (1rem)    |
+| **Sidebar buttons (Add Event, View All Details)** | `rounded-full` | Pill shape     |
+| **Month selector (Feb 2026)**                     | `rounded-full` | Pill shape     |
+| **Badges**                                        | `rounded-full` | Pill shape     |
+| **Buttons (default)**                             | `rounded-md`   | 6px (0.375rem) |
+
 ---
 
 ## Project Structure
@@ -194,6 +208,7 @@ Highly segmented, role-specific interfaces sharing a single backend. Solves cogn
 ```
 khanect-omni/
 ├── .planning/                      # Component documentation
+│   ├── LEFT_SIDEBAR.md             # Sidebar component specs (GSAP animations)
 │   └── RIGHT_SIDEBAR.md            # RightSidebar + Timeline specs
 ├── src/
 │   ├── app/
@@ -363,6 +378,7 @@ WITH CHECK (tenant_id = get_my_tenant_id());
   "@dnd-kit/core": "^6.3.1",
   "@dnd-kit/sortable": "^10.0.0",
   "framer-motion": "^12.29.2",
+  "gsap": "^3.14.2",
   "next-themes": "^0.4.6",
   "lucide-react": "^0.563.0",
   "cmdk": "^1.1.1",
@@ -405,9 +421,11 @@ NEXT_PUBLIC_SUPABASE_ANON_KEY=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
 
 Detailed component specifications are stored in `.planning/` for reference when making modifications.
 
-| Document           | Components             | Key Details                                                                                                      |
-| ------------------ | ---------------------- | ---------------------------------------------------------------------------------------------------------------- |
-| `RIGHT_SIDEBAR.md` | RightSidebar, Timeline | Calendar grid layout, timeline slot heights (88px), card positioning logic, event data structure, color mappings |
+| Document                     | Components                | Key Details                                                                                                      |
+| ---------------------------- | ------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| `LEFT_SIDEBAR.md`            | Sidebar                   | Collapsible navigation, GSAP animations (circ.out easing), toggle button specs, nav items                        |
+| `RIGHT_SIDEBAR.md`           | RightSidebar, Timeline    | Calendar grid layout, timeline slot heights (88px), card positioning logic, event data structure, color mappings |
+| `CONNECTED_MASTER_DETAIL.md` | PatientList, VisitDetails | Specs for the Connected Master-Detail Card pattern, overlapping layout, and GSAP animations                      |
 
 ### Timeline Component Quick Reference
 
