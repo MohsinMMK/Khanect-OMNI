@@ -26,7 +26,7 @@ const generalItems = [
   { href: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
   { href: '/schedule', label: 'Schedule', icon: CalendarDays },
   { href: '/patients', label: 'Patients', icon: Users },
-  { href: '/analytics', label: 'Statistics & reports', icon: BarChart3 },
+  { href: '/statistics', label: 'Statistics & reports', icon: BarChart3 },
   { href: '/education', label: 'Education', icon: GraduationCap },
   { href: '/articles', label: 'My articles', icon: FileText },
 ]

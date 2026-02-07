@@ -12,7 +12,21 @@
       "Bash(git add:*)",
       "Bash(git commit:*)",
       "Bash(npx eslint:*)",
-      "Bash(claude install:*)"
+      "Bash(claude install:*)",
+      "Bash(wc:*)",
+      "WebSearch",
+      "Bash(gh repo view:*)",
+      "Bash(npm install:*)",
+      "Bash(npx skills add:*)",
+      "Bash(ls \"D:\\\\Khanect OMNI\\\\.agents\\\\skills\\\\superdesign\"\" 2>&1 && echo \"=== SKILL.md ===\" && head -20 \"D:Khanect OMNI.agentsskillssuperdesignSKILL.md\" 2>/dev/null && echo \"=== Claude symlink ===\" && ls \"D:Khanect OMNI.claudeskills\"\")",
+      "Bash(superdesign --version:*)",
+      "Bash(superdesign --help:*)",
+      "WebFetch(domain:raw.githubusercontent.com)",
+      "Bash(find:*)",
+      "Bash(npx tsc:*)",
+      "Bash(curl:*)",
+      "Bash(dir:*)",
+      "Bash(if exist \"D:\\\\Khanect OMNI\\\\nul\" del \"D:\\\\Khanect OMNI\\\\nul\")"
     ]
   }
 }
