@@ -1,0 +1,67 @@
+'use client'
+
+import { useState, useEffect, useMemo } from 'react'
+import {
+  LineChart,
+  Line,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+  Tooltip,
+  ResponsiveContainer,
+  ReferenceLine,
+} from 'recharts'
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card'
+import { Skeleton } from '@/components/ui/skeleton'
+import { generateReadmissionData } from '../mock-data'
+
+export function ReadmissionChart() {
+  const data = useMemo(() => generateReadmissionData(), [])
+  const [mounted, setMounted] = useState(false)
+  // eslint-disable-next-line react-hooks/set-state-in-effect -- hydration guard
+  useEffect(() => setMounted(true), [])
+  if (!mounted) return <Skeleton className="h-[300px] w-full rounded-2xl" />
+
+  return (
+    <Card className="rounded-2xl">
+      <CardHeader>
+        <CardTitle>Readmission Rate</CardTitle>
+        <CardDescription>Monthly readmission percentage trend</CardDescription>
+      </CardHeader>
+      <CardContent className="h-[300px]">
+        <ResponsiveContainer width="100%" height="100%">
+          <LineChart data={data}>
+            <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#E5E7EB" />
+            <XAxis
+              dataKey="month"
+              axisLine={false}
+              tickLine={false}
+              tick={{ fill: '#6B7280', fontSize: 12 }}
+              dy={10}
+            />
+            <YAxis
+              axisLine={false}
+              tickLine={false}
+              tick={{ fill: '#6B7280', fontSize: 12 }}
+              domain={[0, 10]}
+              unit="%"
+            />
+            <Tooltip
+              contentStyle={{ borderRadius: '8px', border: 'none', boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)' }}
+              formatter={(value) => [`${value}%`, 'Rate']}
+            />
+            <ReferenceLine y={5} stroke="#10b981" strokeDasharray="5 5" label="Target" />
+            <Line
+              type="monotone"
+              dataKey="rate"
+              stroke="#F5B8DB"
+              strokeWidth={3}
+              dot={{ r: 4, fill: '#F5B8DB', strokeWidth: 0 }}
+              activeDot={{ r: 6, strokeWidth: 0 }}
+            />
+          </LineChart>
+        </ResponsiveContainer>
+      </CardContent>
+    </Card>
+  )
+}

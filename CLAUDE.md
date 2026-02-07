@@ -426,6 +426,7 @@ Detailed component specifications are stored in `.planning/` for reference when 
 | `LEFT_SIDEBAR.md`            | Sidebar                   | Collapsible navigation, GSAP animations (circ.out easing), toggle button specs, nav items                        |
 | `RIGHT_SIDEBAR.md`           | RightSidebar, Timeline    | Calendar grid layout, timeline slot heights (88px), card positioning logic, event data structure, color mappings |
 | `CONNECTED_MASTER_DETAIL.md` | PatientList, VisitDetails | Specs for the Connected Master-Detail Card pattern, overlapping layout, and GSAP animations                      |
+| `STATISTICS_PAGE.md`         | Statistics & Reports page | Full page architecture, tab content specs, color mappings, mock data generators, design rules                    |
 
 ### Timeline Component Quick Reference
 
