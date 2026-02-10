@@ -142,6 +142,22 @@ Completed:
 9. ✅ Integrated all components into new dashboard layout
 10. ✅ Refined layout: Floating sidebar (16px margins), increased card gaps (20px), and perfectly symmetric visual spacing (48px left/right)
 
+### ✅ Phase 12: Settings & Documents Pages - COMPLETE
+
+Completed:
+
+1. ✅ Created `/settings` route with tabbed interface (Profile, Notifications, Security, Appearance, System)
+2. ✅ Built SettingsHeader with title and Save Changes button
+3. ✅ Built SettingsTabs with lucide icons and accent-pink active state
+4. ✅ Built ProfileTab with avatar, personal info form (name, email, role, phone, department, employee ID, bio)
+5. ✅ Built NotificationsTab with communication and activity toggle switches
+6. ✅ Built SecurityTab with password change, 2FA toggle, and active sessions list
+7. ✅ Built AppearanceTab with theme selector (Light/Dark/System), accent color picker, font size, compact mode
+8. ✅ Built SystemTab with organization info, localization, data export, and API access
+9. ✅ Created `/documents` route with document management interface
+10. ✅ Built DocumentsPage with search, category filters (All/Reports/Forms/Policies/Templates), and 9 mock documents in responsive card grid
+11. ✅ Updated AppShell to hide RightSidebar on `/settings` and `/documents` routes
+
 ---
 
 ## Quick Start
@@ -217,7 +233,9 @@ khanect-omni/
 │   │   │   └── signup/             # Signup page with tenant selector
 │   │   ├── (dashboard)/
 │   │   │   ├── dashboard/          # Admin Command Center
-│   │   │   └── analytics/          # Analytics & Reporting
+│   │   │   ├── analytics/          # Analytics & Reporting
+│   │   │   ├── settings/           # Settings page (tabbed)
+│   │   │   └── documents/          # Documents Base
 │   │   ├── (provider)/
 │   │   │   └── provider/           # Clinical Provider dashboard
 │   │   ├── (fulfillment)/
@@ -264,6 +282,21 @@ khanect-omni/
 │   │   │   ├── PatientCardStack.tsx
 │   │   │   ├── TaskStream.tsx
 │   │   │   └── SmartAlerts.tsx
+│   │   ├── settings/               # Settings page components
+│   │   │   ├── SettingsHeader.tsx
+│   │   │   ├── SettingsTabs.tsx
+│   │   │   ├── profile/
+│   │   │   │   └── ProfileTab.tsx
+│   │   │   ├── notifications/
+│   │   │   │   └── NotificationsTab.tsx
+│   │   │   ├── security/
+│   │   │   │   └── SecurityTab.tsx
+│   │   │   ├── appearance/
+│   │   │   │   └── AppearanceTab.tsx
+│   │   │   └── system/
+│   │   │       └── SystemTab.tsx
+│   │   ├── documents/              # Documents Base components
+│   │   │   └── DocumentsPage.tsx
 │   │   ├── fulfillment/            # Fulfillment-specific widgets
 │   │   │   ├── KanbanBoard.tsx
 │   │   │   ├── KanbanColumn.tsx
@@ -414,6 +447,8 @@ NEXT_PUBLIC_SUPABASE_ANON_KEY=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
 | `/inventory`   | Service    | Inventory management        |
 | `/alerts`      | Service    | Operational alerts          |
 | `/facilities`  | Facilities | Taskmaster job stream       |
+| `/settings`    | Admin      | Account & app settings      |
+| `/documents`   | Admin      | Document management         |
 
 ---
 
@@ -426,6 +461,9 @@ Detailed component specifications are stored in `.planning/` for reference when 
 | `LEFT_SIDEBAR.md`            | Sidebar                   | Collapsible navigation, GSAP animations (circ.out easing), toggle button specs, nav items                        |
 | `RIGHT_SIDEBAR.md`           | RightSidebar, Timeline    | Calendar grid layout, timeline slot heights (88px), card positioning logic, event data structure, color mappings |
 | `CONNECTED_MASTER_DETAIL.md` | PatientList, VisitDetails | Specs for the Connected Master-Detail Card pattern, overlapping layout, and GSAP animations                      |
+| `STATISTICS_PAGE.md`         | Statistics & Reports page | Full page architecture, tab content specs, color mappings, mock data generators, design rules                    |
+| `SETTINGS_PAGE.md`           | Settings page             | Tabbed settings (Profile, Notifications, Security, Appearance, System), form layouts, toggle patterns            |
+| `DOCUMENTS_PAGE.md`          | Documents Base page       | Document grid, category filters, type color mappings, search, hover actions                                      |
 
 ### Timeline Component Quick Reference
 

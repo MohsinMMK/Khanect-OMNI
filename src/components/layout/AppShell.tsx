@@ -16,8 +16,8 @@ export function AppShell({ children }: AppShellProps) {
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false)
   const pathname = usePathname()
   
-  // Hide RightSidebar on patient detail pages
-  const shouldShowRightSidebar = !pathname?.startsWith('/patients/')
+  // Hide RightSidebar on patient detail pages and schedule page
+  const shouldShowRightSidebar = !pathname?.startsWith('/patients/') && !pathname?.startsWith('/schedule') && !pathname?.startsWith('/settings') && !pathname?.startsWith('/documents')
 
   return (
     <div className="h-screen bg-cream overflow-hidden">
