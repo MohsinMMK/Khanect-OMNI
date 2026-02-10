@@ -26,7 +26,8 @@
       "Bash(npx tsc:*)",
       "Bash(curl:*)",
       "Bash(dir:*)",
-      "Bash(if exist \"D:\\\\Khanect OMNI\\\\nul\" del \"D:\\\\Khanect OMNI\\\\nul\")"
+      "Bash(if exist \"D:\\\\Khanect OMNI\\\\nul\" del \"D:\\\\Khanect OMNI\\\\nul\")",
+      "Bash(claude config set:*)"
     ]
   }
 }

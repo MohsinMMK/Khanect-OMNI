@@ -132,7 +132,7 @@ export function Timeline() {
                   'text-xs font-medium py-0.5 px-1.5 relative z-10 -mt-2',
                   event?.isHighlighted
                     ? 'bg-accent-pink/40 rounded-full text-foreground'
-                    : 'text-muted-foreground'
+                    : 'bg-cream text-muted-foreground'
                 )}>
                   {timeSlot}
                 </span>
