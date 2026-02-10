@@ -1,6 +1,6 @@
 # Architecture
 
-**Analysis Date:** 2026-02-07
+**Analysis Date:** 2026-02-10
 
 ## Pattern Overview
 
@@ -19,6 +19,7 @@
 - Purpose: URL routing and page composition
 - Contains: Next.js App Router pages, route group layouts
 - Location: `src/app/` with groups `(auth)`, `(dashboard)`, `(provider)`, `(fulfillment)`, `(facilities)`
+- Admin persona pages: dashboard, analytics, settings, documents, schedule, patients, statistics
 - Depends on: Layout layer, component layer
 - Used by: Browser navigation
 
@@ -31,8 +32,8 @@
 
 **Component Layer:**
 - Purpose: Domain-specific widgets and UI elements
-- Contains: Dashboard widgets, provider cards, fulfillment boards, facility job streams
-- Location: `src/components/dashboard/`, `src/components/provider/`, `src/components/fulfillment/`
+- Contains: Dashboard widgets, provider cards, fulfillment boards, facility job streams, statistics, schedule, settings, documents
+- Location: `src/components/dashboard/`, `src/components/provider/`, `src/components/fulfillment/`, `src/components/statistics/`, `src/components/schedule/`, `src/components/settings/`, `src/components/documents/`
 - Depends on: UI layer, utility layer
 - Used by: Route pages
 
@@ -153,5 +154,5 @@
 
 ---
 
-*Architecture analysis: 2026-02-07*
+*Architecture analysis: 2026-02-10*
 *Update when major patterns change*

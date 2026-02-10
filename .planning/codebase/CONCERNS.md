@@ -1,12 +1,12 @@
 # Codebase Concerns
 
-**Analysis Date:** 2026-02-07
+**Analysis Date:** 2026-02-10
 
 ## Tech Debt
 
 **All dashboard data is hardcoded mock:**
 - Issue: Every dashboard (admin, provider, fulfillment, facilities) uses inline mock arrays instead of Supabase queries
-- Files: `src/components/dashboard/PatientList.tsx`, `src/components/dashboard/Timeline.tsx`, `src/components/dashboard/StatsBentoCards.tsx`, `src/components/fulfillment/KanbanBoard.tsx`, `src/components/dashboard/patients/mock-data.ts`
+- Files: `src/components/dashboard/PatientList.tsx`, `src/components/dashboard/Timeline.tsx`, `src/components/dashboard/StatsBentoCards.tsx`, `src/components/fulfillment/KanbanBoard.tsx`, `src/components/dashboard/patients/mock-data.ts`, `src/components/schedule/mockScheduleData.ts`, `src/components/statistics/mock-data.ts`
 - Why: Rapid prototyping across 11 phases
 - Impact: Cannot demo with real data; UI may break when connected to actual data shapes
 - Fix approach: Create server actions or API routes; extract mock data to fixtures for development fallback
@@ -79,14 +79,14 @@
 - File: `src/components/dashboard/Timeline.tsx`
 - Why fragile: Manual pixel calculations for event card positioning (88px slot height, 6px gaps)
 - Common failures: Overlapping cards, misaligned time slots
-- Safe modification: Refer to `.planning/RIGHT_SIDEBAR.md` for spec; test with various event counts
+- Safe modification: Refer to `.planning/specs/RIGHT_SIDEBAR.md` for spec; test with various event counts
 - Test coverage: None
 
 **Sidebar GSAP animations:**
 - File: `src/components/layout/Sidebar.tsx`
 - Why fragile: GSAP animations via `useLayoutEffect` with direct DOM refs
 - Common failures: Animation glitches during rapid toggle, layout shifts
-- Safe modification: Refer to `.planning/LEFT_SIDEBAR.md` for animation spec
+- Safe modification: Refer to `.planning/specs/LEFT_SIDEBAR.md` for animation spec
 - Test coverage: None
 
 ## Scaling Limits
@@ -141,5 +141,5 @@
 
 ---
 
-*Concerns audit: 2026-02-07*
+*Concerns audit: 2026-02-10*
 *Update as issues are fixed or new ones discovered*

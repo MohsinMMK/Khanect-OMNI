@@ -224,8 +224,11 @@ Highly segmented, role-specific interfaces sharing a single backend. Solves cogn
 ```
 khanect-omni/
 ├── .planning/                      # Component documentation
-│   ├── LEFT_SIDEBAR.md             # Sidebar component specs (GSAP animations)
-│   └── RIGHT_SIDEBAR.md            # RightSidebar + Timeline specs
+│   ├── specs/                      # Component & page design specs
+│   │   ├── LEFT_SIDEBAR.md         # Sidebar component specs (GSAP animations)
+│   │   ├── RIGHT_SIDEBAR.md        # RightSidebar + Timeline specs
+│   │   └── ...                     # 8 spec files total
+│   └── codebase/                   # System-level docs (stack, architecture, etc.)
 ├── src/
 │   ├── app/
 │   │   ├── (auth)/
@@ -267,8 +270,8 @@ khanect-omni/
 │   │   │   ├── PatientList.tsx
 │   │   │   ├── CommandPalette.tsx
 │   │   │   ├── TopHeader.tsx       # Search bar + filter tabs
-│   │   │   ├── RightSidebar.tsx    # Calendar + Timeline (see .planning/RIGHT_SIDEBAR.md)
-│   │   │   ├── Timeline.tsx        # Today's events timeline (see .planning/RIGHT_SIDEBAR.md)
+│   │   │   ├── RightSidebar.tsx    # Calendar + Timeline (see .planning/specs/RIGHT_SIDEBAR.md)
+│   │   │   ├── Timeline.tsx        # Today's events timeline (see .planning/specs/RIGHT_SIDEBAR.md)
 │   │   │   ├── VisitDetails.tsx    # Selected patient details
 │   │   │   ├── StatsCards/         # Intelly-style stat cards
 │   │   │   │   ├── PatientsCard.tsx
@@ -454,18 +457,18 @@ NEXT_PUBLIC_SUPABASE_ANON_KEY=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
 
 ## Component Documentation
 
-Detailed component specifications are stored in `.planning/` for reference when making modifications.
+Detailed component specifications are stored in `.planning/specs/` for reference when making modifications.
 
-| Document                     | Components                | Key Details                                                                                                      |
-| ---------------------------- | ------------------------- | ---------------------------------------------------------------------------------------------------------------- |
-| `LEFT_SIDEBAR.md`            | Sidebar                   | Collapsible navigation, GSAP animations (circ.out easing), toggle button specs, nav items                        |
-| `RIGHT_SIDEBAR.md`           | RightSidebar, Timeline    | Calendar grid layout, timeline slot heights (88px), card positioning logic, event data structure, color mappings |
-| `CONNECTED_MASTER_DETAIL.md` | PatientList, VisitDetails | Specs for the Connected Master-Detail Card pattern, overlapping layout, and GSAP animations                      |
-| `STATISTICS_PAGE.md`         | Statistics & Reports page | Full page architecture, tab content specs, color mappings, mock data generators, design rules                    |
-| `SETTINGS_PAGE.md`           | Settings page             | Tabbed settings (Profile, Notifications, Security, Appearance, System), form layouts, toggle patterns            |
-| `DOCUMENTS_PAGE.md`          | Documents Base page       | Document grid, category filters, type color mappings, search, hover actions                                      |
-| `SCHEDULE_PAGE.md`           | Schedule page             | Weekly calendar grid, color-coded event cards, overlap/position calculators, time gutter                         |
-| `PATIENT_DETAIL_PAGE.md`     | Patient detail page       | Patient profile view at `/patients/[id]`, medical records, visit history                                         |
+| Document                                  | Components                | Key Details                                                                                                      |
+| ----------------------------------------- | ------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| `.planning/specs/LEFT_SIDEBAR.md`            | Sidebar                   | Collapsible navigation, GSAP animations (circ.out easing), toggle button specs, nav items                        |
+| `.planning/specs/RIGHT_SIDEBAR.md`           | RightSidebar, Timeline    | Calendar grid layout, timeline slot heights (88px), card positioning logic, event data structure, color mappings |
+| `.planning/specs/CONNECTED_MASTER_DETAIL.md` | PatientList, VisitDetails | Specs for the Connected Master-Detail Card pattern, overlapping layout, and GSAP animations                      |
+| `.planning/specs/STATISTICS_PAGE.md`         | Statistics & Reports page | Full page architecture, tab content specs, color mappings, mock data generators, design rules                    |
+| `.planning/specs/SETTINGS_PAGE.md`           | Settings page             | Tabbed settings (Profile, Notifications, Security, Appearance, System), form layouts, toggle patterns            |
+| `.planning/specs/DOCUMENTS_PAGE.md`          | Documents Base page       | Document grid, category filters, type color mappings, search, hover actions                                      |
+| `.planning/specs/SCHEDULE_PAGE.md`           | Schedule page             | Weekly calendar grid, color-coded event cards, overlap/position calculators, time gutter                         |
+| `.planning/specs/PATIENT_DETAIL_PAGE.md`     | Patient detail page       | Patient profile view at `/patients/[id]`, medical records, visit history                                         |
 
 ### Timeline Component Quick Reference
 

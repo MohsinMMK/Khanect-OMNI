@@ -1,15 +1,21 @@
 # Codebase Structure
 
-**Analysis Date:** 2026-02-07
+**Analysis Date:** 2026-02-10
 
 ## Directory Layout
 
 ```
 khanect-omni/
 ├── .planning/                      # Component docs & codebase analysis
-│   ├── CONNECTED_MASTER_DETAIL.md
-│   ├── LEFT_SIDEBAR.md
-│   ├── RIGHT_SIDEBAR.md
+│   ├── specs/                      # Component & page design specs
+│   │   ├── CONNECTED_MASTER_DETAIL.md
+│   │   ├── DOCUMENTS_PAGE.md
+│   │   ├── LEFT_SIDEBAR.md
+│   │   ├── PATIENT_DETAIL_PAGE.md
+│   │   ├── RIGHT_SIDEBAR.md
+│   │   ├── SCHEDULE_PAGE.md
+│   │   ├── SETTINGS_PAGE.md
+│   │   └── STATISTICS_PAGE.md
 │   └── codebase/                   # This directory (codebase mapping)
 ├── public/                         # Static assets
 ├── scripts/
@@ -34,9 +40,13 @@ khanect-omni/
 │   │   │   │   ├── sidebar/        # Patient sidebar cards
 │   │   │   │   └── visit/          # Visit summary components
 │   │   │   └── StatsCards/         # Intelly-style stat cards
+│   │   ├── documents/              # Document management page
 │   │   ├── fulfillment/            # Kanban, queue, inventory
 │   │   ├── layout/                 # AppShell & Sidebar variants
 │   │   ├── provider/               # Provider dashboard widgets
+│   │   ├── schedule/               # Schedule page (weekly calendar)
+│   │   ├── settings/               # Settings page (tabbed: Profile, Notifications, Security, Appearance, System)
+│   │   ├── statistics/             # Statistics & Reports page (Overview, Clinical, Financial, Operations tabs)
 │   │   └── ui/                     # shadcn/ui primitives
 │   ├── context/
 │   │   └── TenantContext.tsx        # Multi-tenant React context
@@ -90,6 +100,26 @@ khanect-omni/
 - Purpose: Service persona widgets
 - Contains: KanbanBoard, KanbanColumn, KanbanCard, ServiceQueue, InventoryAlerts
 - Key files: `KanbanBoard.tsx` (drag-and-drop workflow)
+
+**src/components/statistics/:**
+- Purpose: Statistics & Reports page components
+- Contains: StatisticsHeader, StatisticsTabs, DepartmentFilter, tab content folders (overview/, clinical/, financial/, operations/)
+- Key files: `StatisticsTabs.tsx`, `mock-data.ts`
+
+**src/components/schedule/:**
+- Purpose: Schedule page with weekly calendar grid
+- Contains: SchedulePage, mockScheduleData, scheduleTypes
+- Key files: `SchedulePage.tsx`, `mockScheduleData.ts`
+
+**src/components/settings/:**
+- Purpose: Settings page with tabbed interface
+- Contains: SettingsHeader, SettingsTabs, tab folders (profile/, notifications/, security/, appearance/, system/)
+- Key files: `SettingsTabs.tsx`, `ProfileTab.tsx`
+
+**src/components/documents/:**
+- Purpose: Document management page
+- Contains: DocumentsPage with search, category filters, document card grid
+- Key files: `DocumentsPage.tsx`
 
 ## Key File Locations
 
@@ -175,10 +205,11 @@ khanect-omni/
 
 **.planning/:**
 - Purpose: Design specs and codebase analysis documentation
+- Structure: `specs/` (component & page specs), `codebase/` (system-level docs)
 - Source: Manually created during development
 - Committed: Yes
 
 ---
 
-*Structure analysis: 2026-02-07*
+*Structure analysis: 2026-02-10*
 *Update when directory structure changes*
