@@ -464,6 +464,8 @@ Detailed component specifications are stored in `.planning/` for reference when 
 | `STATISTICS_PAGE.md`         | Statistics & Reports page | Full page architecture, tab content specs, color mappings, mock data generators, design rules                    |
 | `SETTINGS_PAGE.md`           | Settings page             | Tabbed settings (Profile, Notifications, Security, Appearance, System), form layouts, toggle patterns            |
 | `DOCUMENTS_PAGE.md`          | Documents Base page       | Document grid, category filters, type color mappings, search, hover actions                                      |
+| `SCHEDULE_PAGE.md`           | Schedule page             | Weekly calendar grid, color-coded event cards, overlap/position calculators, time gutter                         |
+| `PATIENT_DETAIL_PAGE.md`     | Patient detail page       | Patient profile view at `/patients/[id]`, medical records, visit history                                         |
 
 ### Timeline Component Quick Reference
 
