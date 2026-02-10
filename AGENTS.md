@@ -243,11 +243,17 @@ khanect-omni/
 │   │   │   └── provider/           # Clinical Provider dashboard
 │   │   ├── (fulfillment)/
 │   │   │   ├── fulfillment/        # Kanban board (main)
+│   │   │   ├── fulfillment/schedule/ # Fulfillment schedule
+│   │   │   ├── fulfillment/settings/ # Fulfillment settings
 │   │   │   ├── queue/              # Service queue
 │   │   │   ├── inventory/          # Inventory management
 │   │   │   └── alerts/             # Operational alerts
 │   │   ├── (facilities)/
-│   │   │   └── facilities/         # Taskmaster dashboard
+│   │   │   ├── facilities/         # Taskmaster dashboard
+│   │   │   ├── facilities/map/     # Location map (placeholder)
+│   │   │   ├── facilities/history/ # Job history log
+│   │   │   ├── facilities/alerts/  # Priority alerts
+│   │   │   └── facilities/settings/ # Facilities settings
 │   │   ├── globals.css             # Design tokens
 │   │   ├── layout.tsx              # Root layout (Inter font)
 │   │   └── page.tsx                # Landing page
@@ -446,10 +452,16 @@ NEXT_PUBLIC_SUPABASE_ANON_KEY=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
 | `/analytics`   | Admin      | Analytics & Reporting       |
 | `/provider`    | Clinical   | Patient cards & task stream |
 | `/fulfillment` | Service    | Kanban board                |
+| `/fulfillment/schedule` | Service | Fulfillment schedule     |
+| `/fulfillment/settings` | Service | Fulfillment settings     |
 | `/queue`       | Service    | Service queue               |
 | `/inventory`   | Service    | Inventory management        |
 | `/alerts`      | Service    | Operational alerts          |
 | `/facilities`  | Facilities | Taskmaster job stream       |
+| `/facilities/map` | Facilities | Location map (placeholder) |
+| `/facilities/history` | Facilities | Job history log        |
+| `/facilities/alerts` | Facilities | Priority alerts         |
+| `/facilities/settings` | Facilities | Facilities settings   |
 | `/settings`    | Admin      | Account & app settings      |
 | `/documents`   | Admin      | Document management         |
 

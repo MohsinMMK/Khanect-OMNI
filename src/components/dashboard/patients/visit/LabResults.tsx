@@ -36,7 +36,7 @@ const defaultResults: ResultItem[] = [
     status: "High", 
     date: "Today, 09:45 AM", 
     icon: "flask",
-    color: "bg-accent-sky"
+    color: "bg-accent-green"
   }
 ];
 
@@ -50,7 +50,7 @@ export function LabResults({ results = defaultResults }: LabResultsProps) {
           <div className="flex items-center gap-4">
             <div className={`h-12 w-12 rounded-xl ${result.color}/20 flex items-center justify-center text-${result.color.replace('bg-', '')}`}>
               {result.icon === 'blood' && <Droplets className="h-6 w-6 text-accent-pink" />}
-              {result.icon === 'flask' && <FlaskConical className="h-6 w-6 text-accent-sky" />}
+              {result.icon === 'flask' && <FlaskConical className="h-6 w-6 text-accent-green" />}
               {result.icon === 'activity' && <Activity className="h-6 w-6" />}
             </div>
             

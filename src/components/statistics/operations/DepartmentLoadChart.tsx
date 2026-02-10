@@ -16,9 +16,9 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { generateDepartmentLoadData } from '../mock-data'
 
 function getCapacityColor(percentage: number) {
-  if (percentage > 85) return '#F5B8DB'
-  if (percentage >= 70) return '#F5D867'
-  return '#9AAB63'
+  if (percentage > 85) return '#8EABC8'
+  if (percentage >= 70) return '#5E83AE'
+  return '#B7CBDF'
 }
 
 export function DepartmentLoadChart() {

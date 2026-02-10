@@ -25,9 +25,9 @@ export function PatientProfileCard({
         {/* Decorative Star Sticker */}
         <div className="absolute -top-3 -right-3 w-10 h-10 flex items-center justify-center">
             <svg viewBox="0 0 24 24" fill="none" className="w-full h-full drop-shadow-sm" xmlns="http://www.w3.org/2000/svg">
-                <path d="M12 0L13.5 8.5L22 10L13.5 11.5L12 20L10.5 11.5L2 10L10.5 8.5L12 0Z" fill="#F5B8DB" /> 
+                <path d="M12 0L13.5 8.5L22 10L13.5 11.5L12 20L10.5 11.5L2 10L10.5 8.5L12 0Z" fill="#8EABC8" /> 
                 {/* Note: Simple 4-point star might not match the multi-point one perfectly, let's try a polygon for a burst effect closer to the image */}
-                 <path d="M12 1.5L14.2 8.3L21.3 9.4L16.2 14.5L17.4 21.6L12 18.2L6.6 21.6L7.8 14.5L2.7 9.4L9.8 8.3L12 1.5Z" fill="#F5B8DB" stroke="#F5B8DB" strokeWidth="1" strokeLinejoin="round"/>
+                 <path d="M12 1.5L14.2 8.3L21.3 9.4L16.2 14.5L17.4 21.6L12 18.2L6.6 21.6L7.8 14.5L2.7 9.4L9.8 8.3L12 1.5Z" fill="#8EABC8" stroke="#8EABC8" strokeWidth="1" strokeLinejoin="round"/>
             </svg>
             <span className="absolute text-foreground font-serif italic text-sm font-bold pb-0.5">a</span>
         </div>

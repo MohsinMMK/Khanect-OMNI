@@ -35,7 +35,7 @@ const conditionColors: Record<string, string> = {
   'Caught': 'bg-[#E8D5F0] text-foreground border-0',
   'Cough': 'bg-[#E8D5F0] text-foreground border-0',
   'Heart Burn': 'bg-accent-pink/40 text-foreground border-0',
-  'Headache': 'bg-accent-sky/40 text-foreground border-0',
+  'Headache': 'bg-accent-green/40 text-foreground border-0',
   'Diabetes': 'bg-accent-sage/40 text-foreground border-0',
   'Hypertension': 'bg-accent-pink/40 text-foreground border-0',
 }

@@ -94,6 +94,23 @@ export function FacilitiesSidebar({ className, ...props }: FacilitiesSidebarProp
       </div>
       
       <div className="px-3 py-4 mt-auto space-y-4">
+        <div className="px-0 pb-2">
+          <Link href="/facilities/settings">
+            <Button
+              variant={pathname === "/facilities/settings" ? "secondary" : "ghost"}
+              className={cn(
+                "w-full justify-start text-base h-12",
+                pathname === "/facilities/settings"
+                  ? "bg-emerald-600 text-white hover:bg-emerald-700"
+                  : "text-neutral-400 hover:text-white hover:bg-neutral-800"
+              )}
+            >
+              <Settings className="mr-3 h-5 w-5" />
+              Settings
+            </Button>
+          </Link>
+        </div>
+
         <div className="bg-neutral-800/50 rounded-xl p-4 border border-neutral-800">
              <div className="flex items-center gap-3 mb-2">
                 <AlertTriangle className="h-5 w-5 text-amber-500"/>

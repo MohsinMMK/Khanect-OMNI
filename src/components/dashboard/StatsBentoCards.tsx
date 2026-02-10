@@ -60,19 +60,19 @@ function PatientsContent() {
               dataKey="time"
               axisLine={false}
               tickLine={false}
-              tick={{ fontSize: 9, fill: '#1c1c1c80' }}
+              tick={{ fontSize: 9, fill: '#2A2A2A80' }}
               interval="preserveStartEnd"
             />
-            <Bar dataKey="v1" fill="#1c1c1c" radius={[2, 2, 0, 0]} barSize={4} />
-            <Bar dataKey="v2" fill="#1c1c1c" radius={[2, 2, 0, 0]} barSize={4} />
-            <Bar dataKey="v3" fill="#1c1c1c" radius={[2, 2, 0, 0]} barSize={4} />
+            <Bar dataKey="v1" fill="#2A2A2A" radius={[2, 2, 0, 0]} barSize={4} />
+            <Bar dataKey="v2" fill="#2A2A2A" radius={[2, 2, 0, 0]} barSize={4} />
+            <Bar dataKey="v3" fill="#2A2A2A" radius={[2, 2, 0, 0]} barSize={4} />
           </BarChart>
         </ResponsiveContainer>
       </div>
 
       {/* Decorative Shapes */}
-      <div className="absolute -right-6 -bottom-6 w-24 h-24 rounded-full bg-[#e6c85a] opacity-60" />
-      <div className="absolute -right-2 top-4 w-16 h-16 rounded-full bg-[#e6c85a] opacity-40" />
+      <div className="absolute -right-6 -bottom-6 w-24 h-24 rounded-full bg-[#4A6F96] opacity-60" />
+      <div className="absolute -right-2 top-4 w-16 h-16 rounded-full bg-[#4A6F96] opacity-40" />
     </div>
   )
 }
@@ -107,22 +107,22 @@ function VisitsContent() {
               dataKey="time"
               axisLine={false}
               tickLine={false}
-              tick={{ fontSize: 9, fill: '#1c1c1c80' }}
+              tick={{ fontSize: 9, fill: '#2A2A2A80' }}
             />
             <Line
               type="monotone"
               dataKey="visits"
-              stroke="#1c1c1c"
+              stroke="#2A2A2A"
               strokeWidth={2}
               dot={false}
             />
-            <ReferenceDot x="12:00" y={35} r={6} fill="#1c1c1c" stroke="none" />
+            <ReferenceDot x="12:00" y={35} r={6} fill="#2A2A2A" stroke="none" />
           </LineChart>
         </ResponsiveContainer>
       </div>
 
       {/* Decorative Heart Shape */}
-      <div className="absolute right-4 top-4 text-[#e8a0c4] opacity-60">
+      <div className="absolute right-4 top-4 text-[#7A9DBE] opacity-60">
         <svg width="48" height="48" viewBox="0 0 24 24" fill="currentColor">
           <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
         </svg>
@@ -156,9 +156,9 @@ function ConditionContent() {
       </div>
 
       {/* Decorative Shapes */}
-      <div className="absolute -right-4 -bottom-4 w-20 h-20 rounded-full bg-[#889a56] opacity-50" />
-      <div className="absolute right-8 bottom-2 w-12 h-12 rounded-full bg-[#889a56] opacity-30" />
-      <div className="absolute right-2 top-12 w-8 h-8 rounded-full bg-[#889a56] opacity-40" />
+      <div className="absolute -right-4 -bottom-4 w-20 h-20 rounded-full bg-[#4A6F96] opacity-50" />
+      <div className="absolute right-8 bottom-2 w-12 h-12 rounded-full bg-[#4A6F96] opacity-30" />
+      <div className="absolute right-2 top-12 w-8 h-8 rounded-full bg-[#4A6F96] opacity-40" />
     </div>
   )
 }
@@ -186,12 +186,12 @@ function SessionsContent() {
       </div>
 
       {/* Decorative Star Shapes */}
-      <div className="absolute right-4 bottom-2 text-[#9ab5d4] opacity-60">
+      <div className="absolute right-4 bottom-2 text-[#7A9DBE] opacity-60">
         <svg width="64" height="64" viewBox="0 0 24 24" fill="currentColor">
           <path d="M12 2L9.19 8.63L2 9.24L7.46 13.97L5.82 21L12 17.27L18.18 21L16.54 13.97L22 9.24L14.81 8.63L12 2Z"/>
         </svg>
       </div>
-      <div className="absolute right-16 top-8 text-[#9ab5d4] opacity-40">
+      <div className="absolute right-16 top-8 text-[#7A9DBE] opacity-40">
         <svg width="32" height="32" viewBox="0 0 24 24" fill="currentColor">
           <path d="M12 2L9.19 8.63L2 9.24L7.46 13.97L5.82 21L12 17.27L18.18 21L16.54 13.97L22 9.24L14.81 8.63L12 2Z"/>
         </svg>

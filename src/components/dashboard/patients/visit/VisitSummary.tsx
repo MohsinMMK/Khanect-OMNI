@@ -42,7 +42,7 @@ export function VisitSummary({
       {/* Observation Section */}
       <div>
         <h3 className="text-lg font-semibold text-foreground mb-3 flex items-center gap-2">
-          <Eye className="h-5 w-5 text-accent-sky" />
+          <Eye className="h-5 w-5 text-accent-green" />
           Observation
         </h3>
         <p className="text-sm text-foreground/80 leading-relaxed bg-cream/50 p-4 rounded-xl">

@@ -2,11 +2,11 @@
 
 import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
-import { 
-  Users, 
-  ClipboardList, 
-  Bell, 
+import {
+  Users,
+  UserSearch,
   Calendar,
+  Settings,
   LogOut,
   Activity,
   Search
@@ -18,9 +18,9 @@ import { cn } from '@/lib/utils'
 
 const navItems = [
   { href: '/provider', label: 'My Patients', icon: Users },
-  { href: '/provider/tasks', label: 'Tasks', icon: ClipboardList },
-  { href: '/provider/alerts', label: 'Alerts', icon: Bell },
+  { href: '/provider/patients', label: 'Patients', icon: UserSearch },
   { href: '/provider/schedule', label: 'Schedule', icon: Calendar },
+  { href: '/provider/settings', label: 'Settings', icon: Settings },
 ]
 
 export function ProviderSidebar() {
@@ -49,7 +49,7 @@ export function ProviderSidebar() {
     <aside className="fixed left-0 top-0 h-screen w-52 bg-sidebar flex flex-col">
       {/* Logo / Brand */}
       <div className="flex items-center gap-2 px-4 py-4 border-b border-sidebar-border">
-        <div className="h-8 w-8 rounded-lg bg-accent-sky flex items-center justify-center">
+        <div className="h-8 w-8 rounded-lg bg-accent-green flex items-center justify-center">
           <Activity className="h-4 w-4 text-sidebar" />
         </div>
         <div className="flex flex-col">
@@ -67,7 +67,7 @@ export function ProviderSidebar() {
           <input
             type="text"
             placeholder="Search patients..."
-            className="w-full pl-8 pr-3 py-2 text-xs bg-sidebar-accent rounded-lg text-sidebar-foreground placeholder:text-sidebar-foreground/50 border-0 focus:outline-none focus:ring-1 focus:ring-accent-sky"
+            className="w-full pl-8 pr-3 py-2 text-xs bg-sidebar-accent rounded-lg text-sidebar-foreground placeholder:text-sidebar-foreground/50 border-0 focus:outline-none focus:ring-1 focus:ring-accent-green"
           />
         </div>
       </div>
@@ -86,7 +86,7 @@ export function ProviderSidebar() {
                   className={cn(
                     'flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium transition-colors',
                     isActive
-                      ? 'bg-sidebar-accent text-accent-sky'
+                      ? 'bg-sidebar-accent text-accent-green'
                       : 'text-sidebar-foreground/70 hover:bg-sidebar-accent hover:text-sidebar-foreground'
                   )}
                 >
@@ -104,7 +104,7 @@ export function ProviderSidebar() {
         <div className="flex items-center gap-2 px-2 py-1.5">
           <Avatar className="h-7 w-7">
             <AvatarImage src={undefined} alt={profile?.full_name || 'User'} />
-            <AvatarFallback className="bg-accent-sky text-sidebar text-[10px] font-medium">
+            <AvatarFallback className="bg-accent-green text-sidebar text-[10px] font-medium">
               {getInitials(profile?.full_name)}
             </AvatarFallback>
           </Avatar>

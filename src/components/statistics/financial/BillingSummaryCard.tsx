@@ -10,7 +10,7 @@ const stats = [
 
 export function BillingSummaryCard() {
   return (
-    <Card className="bg-accent-sky border-none h-full overflow-hidden relative rounded-2xl">
+    <Card className="bg-accent-green border-none h-full overflow-hidden relative rounded-2xl">
       <CardContent className="p-5 h-full flex flex-col">
         <h3 className="text-lg font-semibold text-foreground mb-4">Billing Summary:</h3>
 
@@ -24,12 +24,12 @@ export function BillingSummaryCard() {
         </div>
 
         {/* Decorative Star Shapes */}
-        <div className="absolute right-4 bottom-2 text-[#9ab5d4] opacity-60">
+        <div className="absolute right-4 bottom-2 text-[#7A9DBE] opacity-60">
           <svg width="64" height="64" viewBox="0 0 24 24" fill="currentColor">
             <path d="M12 2L9.19 8.63L2 9.24L7.46 13.97L5.82 21L12 17.27L18.18 21L16.54 13.97L22 9.24L14.81 8.63L12 2Z"/>
           </svg>
         </div>
-        <div className="absolute right-16 top-8 text-[#9ab5d4] opacity-40">
+        <div className="absolute right-16 top-8 text-[#7A9DBE] opacity-40">
           <svg width="32" height="32" viewBox="0 0 24 24" fill="currentColor">
             <path d="M12 2L9.19 8.63L2 9.24L7.46 13.97L5.82 21L12 17.27L18.18 21L16.54 13.97L22 9.24L14.81 8.63L12 2Z"/>
           </svg>

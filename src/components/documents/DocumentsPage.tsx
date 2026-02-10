@@ -32,7 +32,7 @@ const typeColors: Record<string, { bg: string; text: string }> = {
   Reports: { bg: 'bg-accent-yellow/20', text: 'text-accent-yellow' },
   Forms: { bg: 'bg-accent-pink/20', text: 'text-accent-pink' },
   Policies: { bg: 'bg-accent-sage/20', text: 'text-accent-sage' },
-  Templates: { bg: 'bg-accent-sky/20', text: 'text-accent-sky' },
+  Templates: { bg: 'bg-accent-green/20', text: 'text-accent-green' },
 }
 
 export function DocumentsPage() {

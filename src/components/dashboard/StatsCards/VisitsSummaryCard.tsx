@@ -43,22 +43,22 @@ export function VisitsSummaryCard() {
                 dataKey="time"
                 axisLine={false}
                 tickLine={false}
-                tick={{ fontSize: 9, fill: '#1c1c1c80' }}
+                tick={{ fontSize: 9, fill: '#2A2A2A80' }}
               />
               <Line
                 type="monotone"
                 dataKey="visits"
-                stroke="#1c1c1c"
+                stroke="#2A2A2A"
                 strokeWidth={2}
                 dot={false}
               />
-              <ReferenceDot x="12:00" y={35} r={6} fill="#1c1c1c" stroke="none" />
+              <ReferenceDot x="12:00" y={35} r={6} fill="#2A2A2A" stroke="none" />
             </LineChart>
           </ResponsiveContainer>
         </div>
 
         {/* Decorative Heart Shape */}
-        <div className="absolute right-4 top-4 text-[#e8a0c4] opacity-60">
+        <div className="absolute right-4 top-4 text-[#7A9DBE] opacity-60">
           <svg width="48" height="48" viewBox="0 0 24 24" fill="currentColor">
             <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
           </svg>

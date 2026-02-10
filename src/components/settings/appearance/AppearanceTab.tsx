@@ -1,6 +1,7 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
+import { useTheme } from 'next-themes'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { cn } from '@/lib/utils'
 import { Sun, Moon, Monitor } from 'lucide-react'
@@ -11,25 +12,40 @@ const themes = [
   { id: 'system', label: 'System', icon: Monitor },
 ] as const
 
-const accentColors = [
-  { id: 'yellow', class: 'bg-accent-yellow' },
-  { id: 'pink', class: 'bg-accent-pink' },
-  { id: 'sage', class: 'bg-accent-sage' },
-  { id: 'sky', class: 'bg-accent-sky' },
-] as const
-
 const fontSizes = ['small', 'medium', 'large'] as const
 
+function dispatchDisplayChange() {
+  window.dispatchEvent(new Event('display-settings-changed'))
+}
+
 export default function AppearanceTab() {
-  const [theme, setTheme] = useState<string>('light')
-  const [accent, setAccent] = useState<string>('pink')
-  const [fontSize, setFontSize] = useState<string>('medium')
-  const [compactMode, setCompactMode] = useState(false)
+  const { theme, setTheme } = useTheme()
+  const [fontSize, setFontSizeState] = useState<string>('medium')
+  const [compactMode, setCompactModeState] = useState(false)
+
+  // Read persisted values on mount
+  useEffect(() => {
+    setFontSizeState(localStorage.getItem('app-font-size') || 'medium')
+    setCompactModeState(localStorage.getItem('app-compact-mode') === 'true')
+  }, [])
+
+  const setFontSize = (size: string) => {
+    setFontSizeState(size)
+    localStorage.setItem('app-font-size', size)
+    dispatchDisplayChange()
+  }
+
+  const setCompactMode = (enabled: boolean) => {
+    setCompactModeState(enabled)
+    localStorage.setItem('app-compact-mode', String(enabled))
+    dispatchDisplayChange()
+  }
+
 
   return (
     <div className="space-y-6">
       {/* Theme */}
-      <Card className="rounded-2xl bg-white border border-neutral-200">
+      <Card className="rounded-2xl bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-700">
         <CardHeader>
           <CardTitle className="text-base font-semibold">Theme</CardTitle>
         </CardHeader>
@@ -72,34 +88,27 @@ export default function AppearanceTab() {
       </Card>
 
       {/* Accent Color */}
-      <Card className="rounded-2xl bg-white border border-neutral-200">
+      <Card className="rounded-2xl bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-700">
         <CardHeader>
           <CardTitle className="text-base font-semibold">Accent Color</CardTitle>
         </CardHeader>
         <CardContent>
-          <div className="flex gap-6 items-center">
-            {accentColors.map(({ id, class: colorClass }) => (
-              <button
-                key={id}
-                onClick={() => setAccent(id)}
-                className="flex flex-col items-center gap-2"
-              >
-                <div
-                  className={cn(
-                    'w-10 h-10 rounded-full cursor-pointer transition-all',
-                    colorClass,
-                    accent === id && 'ring-2 ring-offset-2 ring-neutral-400'
-                  )}
-                />
-                <span className="text-xs text-muted-foreground capitalize">{id}</span>
-              </button>
-            ))}
+          <div className="flex gap-4 items-center">
+            <div className="flex -space-x-1">
+              <div className="w-8 h-8 rounded-full bg-accent-midnight ring-2 ring-white dark:ring-neutral-900" />
+              <div className="w-8 h-8 rounded-full bg-accent-yellow ring-2 ring-white dark:ring-neutral-900" />
+              <div className="w-8 h-8 rounded-full bg-accent-pink ring-2 ring-white dark:ring-neutral-900" />
+              <div className="w-8 h-8 rounded-full bg-accent-sage ring-2 ring-white dark:ring-neutral-900" />
+              <div className="w-8 h-8 rounded-full bg-accent-green ring-2 ring-white dark:ring-neutral-900" />
+              <div className="w-8 h-8 rounded-full bg-accent-red ring-2 ring-white dark:ring-neutral-900" />
+            </div>
+            <p className="text-xs text-muted-foreground">Denim palette</p>
           </div>
         </CardContent>
       </Card>
 
       {/* Display */}
-      <Card className="rounded-2xl bg-white border border-neutral-200">
+      <Card className="rounded-2xl bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-700">
         <CardHeader>
           <CardTitle className="text-base font-semibold">Display</CardTitle>
         </CardHeader>

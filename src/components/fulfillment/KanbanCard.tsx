@@ -60,7 +60,7 @@ export function KanbanCard({ task }: KanbanCardProps) {
       className={cn("touch-none", isDragging && "opacity-50")}
     >
       <Card className="cursor-grab active:cursor-grabbing hover:shadow-md transition-shadow border-l-4" style={{
-        borderLeftColor: task.type === 'rx' ? '#F5B8DB' : task.type === 'lab' ? '#B6CAEB' : '#9AAB63'
+        borderLeftColor: task.type === 'rx' ? '#8EABC8' : task.type === 'lab' ? '#E3ECF4' : '#B7CBDF'
       }}>
         <CardContent className="p-3 space-y-2">
           <div className="flex justify-between items-start">

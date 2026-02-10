@@ -33,7 +33,7 @@ export const mockScheduleEvents: ScheduleEvent[] = [
     location: 'East camp, Room 200',
     participants: [
       { name: 'Dr. Smith', initials: 'DS', color: 'bg-accent-pink' },
-      { name: 'Nurse Johnson', initials: 'NJ', color: 'bg-accent-sky' },
+      { name: 'Nurse Johnson', initials: 'NJ', color: 'bg-accent-green' },
       { name: 'Dr. Williams', initials: 'DW', color: 'bg-accent-sage' },
     ],
     attachment: 'agenda.pdf',
@@ -61,7 +61,7 @@ export const mockScheduleEvents: ScheduleEvent[] = [
     joinable: true,
     participants: [
       { name: 'Dr. Chen', initials: 'DC', color: 'bg-accent-yellow' },
-      { name: 'Patient Adams', initials: 'PA', color: 'bg-accent-sky' },
+      { name: 'Patient Adams', initials: 'PA', color: 'bg-accent-green' },
     ],
   },
   {
@@ -135,7 +135,7 @@ export const mockScheduleEvents: ScheduleEvent[] = [
     joinable: true,
     badge: 'In progress',
     participants: [
-      { name: 'Patient Rivera', initials: 'PR', color: 'bg-accent-sky' },
+      { name: 'Patient Rivera', initials: 'PR', color: 'bg-accent-green' },
     ],
   },
   {
@@ -195,7 +195,7 @@ export const mockScheduleEvents: ScheduleEvent[] = [
     participants: [
       { name: 'Dr. Smith', initials: 'DS', color: 'bg-accent-pink' },
       { name: 'Dr. Williams', initials: 'DW', color: 'bg-accent-sage' },
-      { name: 'Nurse Johnson', initials: 'NJ', color: 'bg-accent-sky' },
+      { name: 'Nurse Johnson', initials: 'NJ', color: 'bg-accent-green' },
     ],
     attachment: 'agenda.pdf',
   },

@@ -48,19 +48,19 @@ export function PatientsCard() {
                 dataKey="time"
                 axisLine={false}
                 tickLine={false}
-                tick={{ fontSize: 9, fill: '#1c1c1c80' }}
+                tick={{ fontSize: 9, fill: '#2A2A2A80' }}
                 interval="preserveStartEnd"
               />
-              <Bar dataKey="v1" fill="#1c1c1c" radius={[2, 2, 0, 0]} barSize={4} />
-              <Bar dataKey="v2" fill="#1c1c1c" radius={[2, 2, 0, 0]} barSize={4} />
-              <Bar dataKey="v3" fill="#1c1c1c" radius={[2, 2, 0, 0]} barSize={4} />
+              <Bar dataKey="v1" fill="#2A2A2A" radius={[2, 2, 0, 0]} barSize={4} />
+              <Bar dataKey="v2" fill="#2A2A2A" radius={[2, 2, 0, 0]} barSize={4} />
+              <Bar dataKey="v3" fill="#2A2A2A" radius={[2, 2, 0, 0]} barSize={4} />
             </BarChart>
           </ResponsiveContainer>
         </div>
 
         {/* Decorative Shape */}
-        <div className="absolute -right-6 -bottom-6 w-24 h-24 rounded-full bg-[#e6c85a] opacity-60" />
-        <div className="absolute -right-2 top-4 w-16 h-16 rounded-full bg-[#e6c85a] opacity-40" />
+        <div className="absolute -right-6 -bottom-6 w-24 h-24 rounded-full bg-[#4A6F96] opacity-60" />
+        <div className="absolute -right-2 top-4 w-16 h-16 rounded-full bg-[#4A6F96] opacity-40" />
       </CardContent>
     </Card>
   )

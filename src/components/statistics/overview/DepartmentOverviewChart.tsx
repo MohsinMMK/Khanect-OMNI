@@ -13,11 +13,11 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/com
 import { Skeleton } from '@/components/ui/skeleton'
 
 const DEPARTMENT_DATA = [
-  { name: 'Emergency', value: 450, color: '#F5B8DB' },
-  { name: 'Surgery', value: 300, color: '#F5D867' },
-  { name: 'Pediatrics', value: 200, color: '#B6CAEB' },
-  { name: 'General', value: 550, color: '#9AAB63' },
-  { name: 'ICU', value: 150, color: '#1C1C1C' },
+  { name: 'Emergency', value: 450, color: '#8EABC8' },
+  { name: 'Surgery', value: 300, color: '#5E83AE' },
+  { name: 'Pediatrics', value: 200, color: '#E3ECF4' },
+  { name: 'General', value: 550, color: '#B7CBDF' },
+  { name: 'ICU', value: 150, color: '#2A2A2A' },
 ]
 
 export function DepartmentOverviewChart() {

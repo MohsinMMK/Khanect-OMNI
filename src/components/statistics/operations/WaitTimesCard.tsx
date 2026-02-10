@@ -43,8 +43,8 @@ export function WaitTimesCard() {
         </div>
 
         {/* Decorative Circles */}
-        <div className="absolute -right-6 -bottom-6 w-24 h-24 rounded-full bg-[#e6c85a] opacity-60" />
-        <div className="absolute -right-2 top-4 w-16 h-16 rounded-full bg-[#e6c85a] opacity-40" />
+        <div className="absolute -right-6 -bottom-6 w-24 h-24 rounded-full bg-[#4A6F96] opacity-60" />
+        <div className="absolute -right-2 top-4 w-16 h-16 rounded-full bg-[#4A6F96] opacity-40" />
       </CardContent>
     </Card>
   )

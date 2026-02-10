@@ -4,12 +4,13 @@
 import * as React from "react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
-import { 
-  CreditCard, 
-  Settings, 
-  LogOut, 
-  Package, 
-  ClipboardList, 
+import {
+  Calendar,
+  CreditCard,
+  Settings,
+  LogOut,
+  Package,
+  ClipboardList,
   LayoutDashboard,
   AlertTriangle
 } from "lucide-react"
@@ -46,6 +47,12 @@ export function FulfillmentSidebar() {
       icon: AlertTriangle,
       activePattern: /^\/fulfillment\/alerts/,
       variant: "warning",
+    },
+    {
+      title: "Schedule",
+      href: "/fulfillment/schedule",
+      icon: Calendar,
+      activePattern: /^\/fulfillment\/schedule/,
     },
   ]
 
@@ -87,7 +94,8 @@ export function FulfillmentSidebar() {
           <Link
             href="/fulfillment/settings"
             className={cn(
-              "flex h-9 items-center gap-3 rounded-md px-3 text-sm font-medium text-white/70 transition-colors hover:bg-white/10 hover:text-white"
+              "flex h-9 items-center gap-3 rounded-md px-3 text-sm font-medium transition-colors hover:bg-white/10 hover:text-white",
+              /^\/fulfillment\/settings/.test(pathname) ? "bg-accent-sage/20 text-accent-sage" : "text-white/70"
             )}
           >
             <Settings className="h-4 w-4" />

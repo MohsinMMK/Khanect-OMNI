@@ -49,7 +49,7 @@ export function WeightChart({ data = defaultData }: WeightChartProps) {
               {data.map((entry, index) => (
                 <Cell 
                   key={`cell-${index}`} 
-                  fill={index === 3 ? '#000000' : '#F5B8DB'} 
+                  fill={index === 3 ? '#000000' : '#8EABC8'} 
                 />
               ))}
             </Bar>

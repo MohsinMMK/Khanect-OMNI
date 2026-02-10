@@ -73,8 +73,8 @@ export function PatientCard({ patient, isActive = false, onAction }: PatientCard
       <Card className={cn(
         'transition-all duration-300 border-2',
         isActive 
-          ? 'border-accent-sky shadow-lg' 
-          : 'border-transparent hover:border-accent-sky/50'
+          ? 'border-accent-green shadow-lg' 
+          : 'border-transparent hover:border-accent-green/50'
       )}>
         <CardContent className="p-5">
           {/* Header: Name & Room */}
@@ -138,7 +138,7 @@ export function PatientCard({ patient, isActive = false, onAction }: PatientCard
 
           {/* Recent Notes */}
           {patient.recentNotes && (
-            <div className="p-3 bg-accent-sky/10 rounded-lg mb-4">
+            <div className="p-3 bg-accent-green/10 rounded-lg mb-4">
               <p className="text-xs text-muted-foreground mb-1">Recent Notes</p>
               <p className="text-sm text-foreground line-clamp-2">{patient.recentNotes}</p>
             </div>

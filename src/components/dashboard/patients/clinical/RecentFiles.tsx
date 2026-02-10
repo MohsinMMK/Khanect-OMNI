@@ -21,7 +21,7 @@ const defaultFiles: RecentFileItem[] = [
   {
     id: "1",
     type: "X-Ray",
-    typeColor: "bg-[#F5B8DB] text-pink-900", // Pinkish
+    typeColor: "bg-[#8EABC8] text-blue-900", // Denim 60%
     date: "12/03/2023",
     title: "Hands X-Ray_Wilkinson T.",
     description: "Diagnose: No broken bones found during examination.",
@@ -30,7 +30,7 @@ const defaultFiles: RecentFileItem[] = [
   {
     id: "2",
     type: "Ultra sound diagnostic",
-    typeColor: "bg-[#F5D867] text-yellow-900", // Yellowish
+    typeColor: "bg-[#5E83AE] text-white", // Denim 100%
     date: "12/03/2023",
     title: "Abdominal Ultrasound",
     description: "Observation of internal organs structure.",

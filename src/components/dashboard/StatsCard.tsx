@@ -16,10 +16,10 @@ interface StatsCardProps {
 }
 
 const accentColors = {
-  yellow: '#F5D867',
-  pink: '#F5B8DB',
-  sage: '#9AAB63',
-  sky: '#B6CAEB',
+  yellow: '#5E83AE',
+  pink: '#8EABC8',
+  sage: '#B7CBDF',
+  sky: '#E3ECF4',
 }
 
 export function StatsCard({ title, value, icon: Icon, trend, accentColor }: StatsCardProps) {

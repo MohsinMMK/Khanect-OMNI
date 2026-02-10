@@ -51,7 +51,7 @@ export function DiagnosisTrendsChart() {
             />
             <Bar
               dataKey="count"
-              fill="#B6CAEB"
+              fill="#E3ECF4"
               radius={[4, 4, 0, 0]}
               maxBarSize={40}
             />

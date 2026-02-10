@@ -50,10 +50,10 @@ export function CostAnalysisChart() {
               formatter={(value) => [`$${(Number(value) / 1000).toFixed(0)}k`, undefined]}
             />
             <Legend verticalAlign="top" align="right" />
-            <Bar dataKey="staff" name="Staff" stackId="a" fill="#F5B8DB" radius={[0, 0, 0, 0]} maxBarSize={40} />
-            <Bar dataKey="supplies" name="Supplies" stackId="a" fill="#F5D867" radius={[0, 0, 0, 0]} maxBarSize={40} />
-            <Bar dataKey="equipment" name="Equipment" stackId="a" fill="#B6CAEB" radius={[0, 0, 0, 0]} maxBarSize={40} />
-            <Bar dataKey="overhead" name="Overhead" stackId="a" fill="#9AAB63" radius={[4, 4, 0, 0]} maxBarSize={40} />
+            <Bar dataKey="staff" name="Staff" stackId="a" fill="#8EABC8" radius={[0, 0, 0, 0]} maxBarSize={40} />
+            <Bar dataKey="supplies" name="Supplies" stackId="a" fill="#5E83AE" radius={[0, 0, 0, 0]} maxBarSize={40} />
+            <Bar dataKey="equipment" name="Equipment" stackId="a" fill="#E3ECF4" radius={[0, 0, 0, 0]} maxBarSize={40} />
+            <Bar dataKey="overhead" name="Overhead" stackId="a" fill="#B7CBDF" radius={[4, 4, 0, 0]} maxBarSize={40} />
           </BarChart>
         </ResponsiveContainer>
       </CardContent>

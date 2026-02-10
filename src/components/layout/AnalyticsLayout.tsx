@@ -21,7 +21,7 @@ export function AnalyticsLayout({ children }: AnalyticsLayoutProps) {
 
   return (
     <div className="space-y-6">
-      <div className="border-b border-neutral-200 bg-[#F5F3EE] sticky top-0 z-10 pt-2 pb-0">
+      <div className="border-b border-neutral-200 bg-[#F9F5ED] sticky top-0 z-10 pt-2 pb-0">
          <nav className="flex space-x-6 px-1" aria-label="Tabs">
             {tabs.map((tab) => {
                const isActive = pathname === tab.href

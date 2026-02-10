@@ -81,9 +81,9 @@ export const visitTypeConfig: Record<string, {
     icon: Stethoscope
   },
   'Routine Check-Up': {
-    iconBg: 'bg-accent-sky',
-    selectedBg: 'bg-accent-sky/60',
-    timeBadgeBg: 'bg-accent-sky/60',
+    iconBg: 'bg-accent-green',
+    selectedBg: 'bg-accent-green/60',
+    timeBadgeBg: 'bg-accent-green/60',
     icon: ClipboardCheck
   },
   'Video Consultation': {
@@ -105,9 +105,9 @@ export const visitTypeConfig: Record<string, {
     icon: ClipboardCheck
   },
   'Consultation': {
-    iconBg: 'bg-accent-sky',
-    selectedBg: 'bg-accent-sky/60',
-    timeBadgeBg: 'bg-accent-sky/60',
+    iconBg: 'bg-accent-green',
+    selectedBg: 'bg-accent-green/60',
+    timeBadgeBg: 'bg-accent-green/60',
     icon: Stethoscope
   },
 }

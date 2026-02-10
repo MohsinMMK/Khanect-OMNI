@@ -11,10 +11,10 @@ interface InvertedCornerProps {
 
 // Map Tailwind classes to rgba values for box-shadow
 const colorMap: Record<string, string> = {
-  'bg-accent-pink/60': 'rgba(245, 184, 219, 0.6)',
-  'bg-accent-sky/60': 'rgba(182, 202, 235, 0.6)',
-  'bg-accent-yellow/60': 'rgba(245, 216, 103, 0.6)',
-  'bg-accent-sage/60': 'rgba(154, 171, 99, 0.6)',
+  'bg-accent-pink/60': 'rgba(142, 171, 200, 0.6)',
+  'bg-accent-green/60': 'rgba(227, 236, 244, 0.6)',
+  'bg-accent-yellow/60': 'rgba(94, 131, 174, 0.6)',
+  'bg-accent-sage/60': 'rgba(183, 203, 223, 0.6)',
 }
 
 /**

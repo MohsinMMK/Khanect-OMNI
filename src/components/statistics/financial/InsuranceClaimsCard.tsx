@@ -47,9 +47,9 @@ export function InsuranceClaimsCard() {
         </div>
 
         {/* Decorative Circles */}
-        <div className="absolute -right-4 -bottom-4 w-20 h-20 rounded-full bg-[#889a56] opacity-50" />
-        <div className="absolute right-8 bottom-2 w-12 h-12 rounded-full bg-[#889a56] opacity-30" />
-        <div className="absolute right-2 top-12 w-8 h-8 rounded-full bg-[#889a56] opacity-40" />
+        <div className="absolute -right-4 -bottom-4 w-20 h-20 rounded-full bg-[#4A6F96] opacity-50" />
+        <div className="absolute right-8 bottom-2 w-12 h-12 rounded-full bg-[#4A6F96] opacity-30" />
+        <div className="absolute right-2 top-12 w-8 h-8 rounded-full bg-[#4A6F96] opacity-40" />
       </CardContent>
     </Card>
   )

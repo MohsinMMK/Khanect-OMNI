@@ -54,9 +54,9 @@ export function ReadmissionChart() {
             <Line
               type="monotone"
               dataKey="rate"
-              stroke="#F5B8DB"
+              stroke="#8EABC8"
               strokeWidth={3}
-              dot={{ r: 4, fill: '#F5B8DB', strokeWidth: 0 }}
+              dot={{ r: 4, fill: '#8EABC8', strokeWidth: 0 }}
               activeDot={{ r: 6, strokeWidth: 0 }}
             />
           </LineChart>

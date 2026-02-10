@@ -89,10 +89,10 @@ export const eventColorConfig: Record<EventVariant, {
     tagText: 'text-foreground',
   },
   sky: {
-    cardBg: 'bg-accent-sky/30',
-    iconBg: 'bg-accent-sky',
+    cardBg: 'bg-accent-green/30',
+    iconBg: 'bg-accent-green',
     textClass: '',
-    tagBg: 'bg-accent-sky/40',
+    tagBg: 'bg-accent-green/40',
     tagText: 'text-foreground',
   },
   sage: {

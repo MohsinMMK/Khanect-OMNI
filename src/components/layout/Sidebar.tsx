@@ -122,7 +122,7 @@ export function Sidebar({ collapsed = false, onToggle }: SidebarProps) {
       {onToggle && (
         <button
           onClick={onToggle}
-          className="absolute -right-2 top-[38px] h-6 w-6 rounded-full bg-accent-pink text-sidebar flex items-center justify-center hover:bg-accent-pink/90 transition-colors z-50 focus:outline-none border-2 border-[#1C1C1C]"
+          className="absolute -right-2 top-[38px] h-6 w-6 rounded-full bg-accent-pink text-sidebar flex items-center justify-center hover:bg-accent-pink/90 transition-colors z-50 focus:outline-none border-2 border-[#2A2A2A]"
           aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
         >
           {collapsed ? (

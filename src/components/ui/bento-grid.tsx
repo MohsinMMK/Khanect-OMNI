@@ -10,7 +10,7 @@ const colorVariants = {
   yellow: 'bg-accent-yellow',
   pink: 'bg-accent-pink',
   sage: 'bg-accent-sage',
-  sky: 'bg-accent-sky',
+  sky: 'bg-accent-green',
 }
 
 export interface BentoGridProps {

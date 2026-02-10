@@ -81,7 +81,7 @@ const colorClasses = {
   pink: 'bg-accent-pink',
   yellow: 'bg-accent-yellow',
   sage: 'bg-accent-sage',
-  sky: 'bg-accent-sky',
+  sky: 'bg-accent-green',
 }
 
 const iconComponents = {

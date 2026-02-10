@@ -32,8 +32,8 @@ export function KeyTrendChart() {
           <AreaChart data={data}>
             <defs>
               <linearGradient id="colorTrend" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="5%" stopColor="#F5B8DB" stopOpacity={0.3} />
-                <stop offset="95%" stopColor="#F5B8DB" stopOpacity={0} />
+                <stop offset="5%" stopColor="#8EABC8" stopOpacity={0.3} />
+                <stop offset="95%" stopColor="#8EABC8" stopOpacity={0} />
               </linearGradient>
             </defs>
             <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#E5E7EB" />
@@ -57,7 +57,7 @@ export function KeyTrendChart() {
             <Area
               type="monotone"
               dataKey="occupancy"
-              stroke="#F5B8DB"
+              stroke="#8EABC8"
               strokeWidth={3}
               fillOpacity={1}
               fill="url(#colorTrend)"

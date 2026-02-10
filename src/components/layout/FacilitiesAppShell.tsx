@@ -9,7 +9,7 @@ interface FacilitiesAppShellProps {
 
 export function FacilitiesAppShell({ children }: FacilitiesAppShellProps) {
   return (
-    <div className="flex min-h-screen bg-[#F5F3EE]">
+    <div className="flex min-h-screen bg-[#F9F5ED]">
       {/* Sidebar - Always visible on desktop, hidden on mobile (need to implement mobile menu later) */}
       <aside className="hidden md:block w-[240px] shrink-0 border-r border-neutral-200">
         <FacilitiesSidebar className="fixed left-0 top-0 bottom-0" />

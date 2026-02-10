@@ -33,12 +33,12 @@ export function RevenueTrendChart() {
           <AreaChart data={data}>
             <defs>
               <linearGradient id="colorRevenue" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="5%" stopColor="#B6CAEB" stopOpacity={0.3} />
-                <stop offset="95%" stopColor="#B6CAEB" stopOpacity={0} />
+                <stop offset="5%" stopColor="#E3ECF4" stopOpacity={0.3} />
+                <stop offset="95%" stopColor="#E3ECF4" stopOpacity={0} />
               </linearGradient>
               <linearGradient id="colorExpenses" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="5%" stopColor="#F5B8DB" stopOpacity={0.3} />
-                <stop offset="95%" stopColor="#F5B8DB" stopOpacity={0} />
+                <stop offset="5%" stopColor="#8EABC8" stopOpacity={0.3} />
+                <stop offset="95%" stopColor="#8EABC8" stopOpacity={0} />
               </linearGradient>
             </defs>
             <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#E5E7EB" />
@@ -64,7 +64,7 @@ export function RevenueTrendChart() {
               type="monotone"
               dataKey="revenue"
               name="Revenue"
-              stroke="#B6CAEB"
+              stroke="#E3ECF4"
               strokeWidth={2}
               fillOpacity={1}
               fill="url(#colorRevenue)"
@@ -73,7 +73,7 @@ export function RevenueTrendChart() {
               type="monotone"
               dataKey="expenses"
               name="Expenses"
-              stroke="#F5B8DB"
+              stroke="#8EABC8"
               strokeWidth={2}
               fillOpacity={1}
               fill="url(#colorExpenses)"
