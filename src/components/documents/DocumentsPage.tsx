@@ -53,7 +53,7 @@ export function DocumentsPage() {
           <h1 className="text-2xl font-semibold">Documents Base</h1>
           <p className="text-sm text-muted-foreground">Manage and organize hospital documents</p>
         </div>
-        <button className="bg-accent-pink text-sidebar rounded-lg px-4 py-2 text-sm font-medium flex items-center gap-2">
+        <button type="button" className="bg-primary text-primary-foreground rounded-lg px-4 py-2 text-sm font-medium flex items-center gap-2">
           <Upload className="w-4 h-4" />
           Upload
         </button>
@@ -73,15 +73,16 @@ export function DocumentsPage() {
         <div className="flex items-center gap-2">
           {filters.map((filter) => (
             <button
-              key={filter}
-              onClick={() => setActiveFilter(filter)}
-              className={cn(
-                'rounded-full px-4 py-2 text-sm transition-colors',
-                activeFilter === filter
-                  ? 'bg-accent-pink/20 text-foreground'
+                key={filter}
+                type="button"
+                onClick={() => setActiveFilter(filter)}
+                className={cn(
+                  'rounded-full px-4 py-2 text-sm transition-colors',
+                  activeFilter === filter
+                  ? 'bg-secondary text-secondary-foreground'
                   : 'text-muted-foreground hover:text-foreground'
-              )}
-            >
+                )}
+              >
               {filter}
             </button>
           ))}
@@ -108,10 +109,10 @@ export function DocumentsPage() {
               </div>
               {/* Hover actions */}
               <div className="absolute top-4 right-4 flex items-center gap-1 opacity-0 group-hover:opacity-100 transition">
-                <button className="p-2 rounded-lg hover:bg-neutral-100">
+                <button type="button" className="p-2 rounded-lg hover:bg-muted">
                   <Download className="w-4 h-4 text-muted-foreground" />
                 </button>
-                <button className="p-2 rounded-lg hover:bg-neutral-100">
+                <button type="button" className="p-2 rounded-lg hover:bg-muted">
                   <Eye className="w-4 h-4 text-muted-foreground" />
                 </button>
               </div>

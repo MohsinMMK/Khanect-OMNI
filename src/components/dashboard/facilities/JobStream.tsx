@@ -65,7 +65,7 @@ export function JobStream() {
     ))
     setShowPhotoUpload(null)
     toast("Job Completed", {
-        icon: <CheckCircle2 className="h-5 w-5 text-emerald-500" />,
+        icon: <CheckCircle2 className="h-5 w-5 text-accent" />,
         description: "Great work! Next job is ready."
     })
     
@@ -78,7 +78,7 @@ export function JobStream() {
   return (
     <div className="space-y-4">
       <AnimatePresence mode="popLayout">
-        <div className="text-sm font-medium text-neutral-400 uppercase tracking-widest pl-1">
+        <div className="text-sm font-medium text-muted-foreground uppercase tracking-widest pl-1">
             Current Queue ({jobs.filter(j => j.status !== 'completed').length})
         </div>
         
@@ -109,7 +109,7 @@ export function JobStream() {
              <motion.div 
                 initial={{ opacity: 0 }} 
                 animate={{ opacity: 1 }}
-                className="p-12 text-center text-neutral-400 border-2 border-dashed border-neutral-200 rounded-2xl"
+                className="p-12 text-center text-muted-foreground border-2 border-dashed border-border rounded-2xl"
              >
                 <div className="text-xl font-bold mb-2">No Active Jobs</div>
                 <p>Enjoy your break!</p>

@@ -44,7 +44,7 @@ export function PatientHeader({ name, id, status }: { name: string; id: string; 
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div className="flex items-center gap-3">
           <h1 className="text-3xl font-bold tracking-tight text-sidebar-foreground">{name}</h1>
-            <Badge variant="outline" className="bg-yellow-100/50 text-yellow-700 border-yellow-200 px-3 py-1 rounded-full text-sm font-medium">
+            <Badge variant="outline" className="bg-secondary text-secondary-foreground border-border px-3 py-1 rounded-full text-sm font-medium">
               {status}
             </Badge>
         </div>
@@ -52,13 +52,13 @@ export function PatientHeader({ name, id, status }: { name: string; id: string; 
         <TabsList className="w-full md:w-auto grid grid-cols-2 h-11 p-1 bg-cream-dark/50 self-start md:self-auto">
           <TabsTrigger 
             value="clinical"
-            className="rounded-lg data-[state=active]:bg-white data-[state=active]:shadow-sm data-[state=active]:text-foreground text-muted-foreground font-medium transition-all"
+            className="rounded-lg data-[state=active]:bg-card data-[state=active]:shadow-sm data-[state=active]:text-foreground text-muted-foreground font-medium transition-all"
           >
             Clinical History
           </TabsTrigger>
           <TabsTrigger 
             value="visit"
-            className="rounded-lg data-[state=active]:bg-white data-[state=active]:shadow-sm data-[state=active]:text-foreground text-muted-foreground font-medium transition-all"
+            className="rounded-lg data-[state=active]:bg-card data-[state=active]:shadow-sm data-[state=active]:text-foreground text-muted-foreground font-medium transition-all"
           >
             Visit Details
           </TabsTrigger>

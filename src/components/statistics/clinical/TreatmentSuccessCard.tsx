@@ -22,7 +22,7 @@ export function TreatmentSuccessCard() {
               <Line
                 type="monotone"
                 dataKey="successRate"
-                stroke="#2A2A2A"
+                stroke="var(--foreground)"
                 strokeWidth={2}
                 dot={false}
               />
@@ -31,8 +31,8 @@ export function TreatmentSuccessCard() {
         </div>
 
         {/* Decorative Circles */}
-        <div className="absolute -right-6 -bottom-6 w-24 h-24 rounded-full bg-[#4A6F96] opacity-60" />
-        <div className="absolute -right-2 top-4 w-16 h-16 rounded-full bg-[#4A6F96] opacity-40" />
+        <div className="absolute -right-6 -bottom-6 w-24 h-24 rounded-full bg-accent opacity-60" />
+        <div className="absolute -right-2 top-4 w-16 h-16 rounded-full bg-accent opacity-40" />
       </CardContent>
     </Card>
   )

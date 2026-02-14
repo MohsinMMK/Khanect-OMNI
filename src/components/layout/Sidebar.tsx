@@ -100,7 +100,7 @@ export function Sidebar({ collapsed = false, onToggle }: SidebarProps) {
         className={cn(
           'flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-colors',
           isActive(href)
-            ? 'bg-sidebar-accent text-accent-pink'
+            ? 'bg-sidebar-accent text-sidebar-foreground'
             : 'text-sidebar-foreground/70 hover:bg-sidebar-accent hover:text-sidebar-foreground',
           collapsed && 'justify-center px-2'
         )}
@@ -123,8 +123,9 @@ export function Sidebar({ collapsed = false, onToggle }: SidebarProps) {
       {/* Toggle Button */}
       {onToggle && (
         <button
+          type="button"
           onClick={onToggle}
-          className="absolute -right-2 top-[38px] h-6 w-6 rounded-full bg-accent-pink text-sidebar flex items-center justify-center hover:bg-accent-pink/90 transition-colors z-50 focus:outline-none border-2 border-[#2A2A2A]"
+          className="absolute -right-2 top-[38px] h-6 w-6 rounded-full bg-accent text-accent-foreground flex items-center justify-center hover:bg-accent/90 transition-colors z-50 focus:outline-none border-2 border-sidebar-border"
           aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
         >
           {collapsed ? (
@@ -176,6 +177,7 @@ export function Sidebar({ collapsed = false, onToggle }: SidebarProps) {
       {/* Log out Section */}
       <div className="p-3 border-t border-sidebar-border">
         <button
+          type="button"
           onClick={handleSignOut}
           className={cn(
             "flex items-center gap-3 px-3 py-2 w-full rounded-lg text-sm font-medium text-sidebar-foreground/70 hover:bg-sidebar-accent hover:text-sidebar-foreground transition-colors",

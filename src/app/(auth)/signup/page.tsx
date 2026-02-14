@@ -153,7 +153,7 @@ export default function SignupPage() {
             </div>
 
             {error && (
-              <div className="text-sm text-red-600 bg-red-50 p-3 rounded-md">
+              <div className="text-sm text-destructive bg-destructive/10 p-3 rounded-md">
                 {error}
               </div>
             )}
@@ -165,7 +165,7 @@ export default function SignupPage() {
 
           <div className="mt-4 text-center text-sm text-muted-foreground">
             Already have an account?{' '}
-            <Link href="/login" className="text-accent-pink hover:underline font-medium">
+            <Link href="/login" className="text-accent hover:underline font-medium">
               Sign in
             </Link>
           </div>

@@ -71,7 +71,7 @@ export default function LoginPage() {
             </div>
 
             {error && (
-              <div className="text-sm text-red-600 bg-red-50 p-3 rounded-md">
+              <div className="text-sm text-destructive bg-destructive/10 p-3 rounded-md">
                 {error}
               </div>
             )}
@@ -83,7 +83,7 @@ export default function LoginPage() {
 
           <div className="mt-4 text-center text-sm text-muted-foreground">
             Don&apos;t have an account?{' '}
-            <Link href="/signup" className="text-accent-pink hover:underline font-medium">
+            <Link href="/signup" className="text-accent hover:underline font-medium">
               Sign up
             </Link>
           </div>

@@ -23,7 +23,7 @@ export default function PatientsIndexPage() {
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
           <Input 
             placeholder="Search patients..." 
-            className="pl-9 bg-white border-none shadow-sm rounded-xl h-10" 
+            className="pl-9 bg-card border-none shadow-sm rounded-xl h-10" 
           />
         </div>
       </div>
@@ -40,7 +40,7 @@ export default function PatientsIndexPage() {
               key={patient.id}
               className="group block"
             >
-              <div className="bg-white rounded-2xl p-5 shadow-sm hover:shadow-md transition-all duration-200 border border-transparent hover:border-accent-pink/50 h-full flex flex-col">
+              <div className="bg-card rounded-2xl p-5 shadow-sm hover:shadow-md transition-all duration-200 border border-transparent hover:border-accent/50 h-full flex flex-col">
                 <div className="flex justify-between items-start mb-4">
                   <div className={cn(
                     "h-12 w-12 rounded-full flex items-center justify-center transition-colors",
@@ -58,7 +58,7 @@ export default function PatientsIndexPage() {
                 </div>
                 
                 <div className="mb-4">
-                  <h3 className="font-semibold text-lg text-foreground group-hover:text-accent-pink transition-colors">
+                  <h3 className="font-semibold text-lg text-foreground group-hover:text-accent transition-colors">
                     {patient.name}
                   </h3>
                   <p className="text-sm text-muted-foreground">{patient.patientId}</p>

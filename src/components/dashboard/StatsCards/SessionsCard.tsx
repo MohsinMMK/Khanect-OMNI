@@ -25,12 +25,12 @@ export function SessionsCard() {
         </div>
 
         {/* Decorative Star Shape */}
-        <div className="absolute right-4 bottom-2 text-[#7A9DBE] opacity-60">
+        <div className="absolute right-4 bottom-2 text-accent opacity-60">
           <svg width="64" height="64" viewBox="0 0 24 24" fill="currentColor">
             <path d="M12 2L9.19 8.63L2 9.24L7.46 13.97L5.82 21L12 17.27L18.18 21L16.54 13.97L22 9.24L14.81 8.63L12 2Z"/>
           </svg>
         </div>
-        <div className="absolute right-16 top-8 text-[#7A9DBE] opacity-40">
+        <div className="absolute right-16 top-8 text-accent opacity-40">
           <svg width="32" height="32" viewBox="0 0 24 24" fill="currentColor">
             <path d="M12 2L9.19 8.63L2 9.24L7.46 13.97L5.82 21L12 17.27L18.18 21L16.54 13.97L22 9.24L14.81 8.63L12 2Z"/>
           </svg>

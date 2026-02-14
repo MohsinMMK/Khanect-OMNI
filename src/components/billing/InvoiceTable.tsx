@@ -18,9 +18,9 @@ const invoices = [
 ]
 
 const statusStyles: Record<string, string> = {
-  Requested: 'bg-accent-yellow/30 text-yellow-800',
-  Paid: 'bg-accent-sage/30 text-green-800',
-  Sent: 'bg-accent-pink/30 text-pink-800',
+  Requested: 'bg-secondary text-secondary-foreground',
+  Paid: 'bg-accent/20 text-accent',
+  Sent: 'bg-muted text-muted-foreground',
 }
 
 export function InvoiceTable() {
@@ -31,7 +31,7 @@ export function InvoiceTable() {
     : invoices.filter(inv => inv.type === activeFilter)
 
   return (
-    <Card className="border-none bg-white rounded-2xl">
+    <Card className="border-none bg-card rounded-2xl">
       <CardContent className="p-5">
         <div className="flex items-center justify-between mb-4">
           <h3 className="text-sm font-semibold text-foreground">Invoices</h3>
@@ -39,11 +39,12 @@ export function InvoiceTable() {
             {filters.map(f => (
               <button
                 key={f}
+                type="button"
                 onClick={() => setActiveFilter(f)}
                 className={cn(
                   'text-xs px-3 py-1 rounded-full transition-colors',
                   activeFilter === f
-                    ? 'bg-foreground text-white'
+                    ? 'bg-foreground text-primary-foreground'
                     : 'text-foreground/50 hover:bg-cream'
                 )}
               >
@@ -82,13 +83,13 @@ export function InvoiceTable() {
                   </td>
                   <td className="py-3 text-right">
                     <div className="flex items-center justify-end gap-1">
-                      <button className="p-2 rounded-md hover:bg-cream transition-colors text-foreground/30 hover:text-foreground/60">
+                      <button type="button" className="p-2 rounded-md hover:bg-cream transition-colors text-foreground/30 hover:text-foreground/60">
                         <Copy className="w-3.5 h-3.5" />
                       </button>
-                      <button className="p-2 rounded-md hover:bg-cream transition-colors text-foreground/30 hover:text-foreground/60">
+                      <button type="button" className="p-2 rounded-md hover:bg-cream transition-colors text-foreground/30 hover:text-foreground/60">
                         <Download className="w-3.5 h-3.5" />
                       </button>
-                      <button className="p-2 rounded-md hover:bg-cream transition-colors text-foreground/30 hover:text-foreground/60">
+                      <button type="button" className="p-2 rounded-md hover:bg-cream transition-colors text-foreground/30 hover:text-foreground/60">
                         <Send className="w-3.5 h-3.5" />
                       </button>
                     </div>
