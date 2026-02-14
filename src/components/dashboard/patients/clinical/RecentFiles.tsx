@@ -6,7 +6,7 @@ import { cn } from "@/lib/utils";
 interface RecentFileItem {
   id: string;
   type: string; // e.g., "X-Ray", "Ultra sound diagnostic"
-  typeColor: string; // e.g., "bg-pink-200 text-pink-700", "bg-yellow-200 text-yellow-700"
+  typeColor: string;
   date: string;
   title: string;
   description: string;
@@ -21,7 +21,7 @@ const defaultFiles: RecentFileItem[] = [
   {
     id: "1",
     type: "X-Ray",
-    typeColor: "bg-[#8EABC8] text-blue-900", // Denim 60%
+    typeColor: "bg-secondary text-secondary-foreground",
     date: "12/03/2023",
     title: "Hands X-Ray_Wilkinson T.",
     description: "Diagnose: No broken bones found during examination.",
@@ -30,7 +30,7 @@ const defaultFiles: RecentFileItem[] = [
   {
     id: "2",
     type: "Ultra sound diagnostic",
-    typeColor: "bg-[#5E83AE] text-white", // Denim 100%
+    typeColor: "bg-accent text-accent-foreground",
     date: "12/03/2023",
     title: "Abdominal Ultrasound",
     description: "Observation of internal organs structure.",
@@ -43,7 +43,7 @@ export function RecentFiles({ files = defaultFiles }: RecentFilesProps) {
     <div className="space-y-4">
       <div className="flex justify-between items-center">
         <h3 className="text-sm font-bold text-foreground">Recent files added:</h3>
-        <div className="bg-black text-white text-xs font-bold px-2 py-0.5 rounded-md">
+        <div className="bg-primary text-primary-foreground text-xs font-bold px-2 py-0.5 rounded-md">
            {files.length}
         </div>
       </div>
@@ -58,7 +58,7 @@ export function RecentFiles({ files = defaultFiles }: RecentFilesProps) {
                 </Badge>
                 <div className="flex items-center gap-2">
                    <span className="text-[10px] font-bold text-muted-foreground">{file.date}</span>
-                   <button className="text-muted-foreground hover:text-foreground">
+                   <button type="button" className="text-muted-foreground hover:text-foreground">
                       <MoreVertical className="w-4 h-4" />
                    </button>
                 </div>
@@ -73,7 +73,7 @@ export function RecentFiles({ files = defaultFiles }: RecentFilesProps) {
              </div>
 
              {/* Preview Image */}
-             <div className="relative w-full h-32 rounded-xl overflow-hidden bg-black">
+             <div className="relative w-full h-32 rounded-xl overflow-hidden bg-muted">
                 <Image 
                    src={file.imageUrl} 
                    alt={file.title}

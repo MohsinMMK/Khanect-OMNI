@@ -1,9 +1,7 @@
-import { Suspense } from "react"
 import { AppShell } from "@/components/layout/AppShell"
 import { AnalyticsLayout } from "@/components/layout/AnalyticsLayout"
 import { DateRangeFilter } from "@/components/dashboard/analytics/DateRangeFilter"
 import { ExportTools } from "@/components/dashboard/analytics/ExportTools"
-import { Skeleton } from "@/components/ui/skeleton"
 import { MetricCard } from "@/components/dashboard/analytics/MetricCard"
 import { 
   OccupancyTrendChart, 
@@ -17,16 +15,16 @@ export default function AnalyticsPage() {
       <div className="space-y-6">
         <header className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
-            <h1 className="text-2xl font-bold tracking-tight text-neutral-900">
+            <h1 className="text-2xl font-bold tracking-tight text-foreground">
               Analytics & Insights
             </h1>
-            <p className="text-neutral-500">
+            <p className="text-muted-foreground">
               Monitor key performance indicators and hospital trends.
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
             <DateRangeFilter />
-            <div className="h-6 w-px bg-neutral-300 mx-2 hidden sm:block" />
+            <div className="h-6 w-px bg-border mx-2 hidden sm:block" />
             <ExportTools />
           </div>
         </header>

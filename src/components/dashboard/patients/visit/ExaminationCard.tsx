@@ -22,13 +22,13 @@ export function ExaminationCard({ exam = defaultExam }: ExaminationCardProps) {
   return (
     <div className="bg-accent-yellow rounded-2xl p-6 shadow-sm relative overflow-hidden">
       {/* Decorative Background */}
-      <div className="absolute -right-6 -top-6 w-24 h-24 rounded-full bg-white/20" />
-      <div className="absolute right-10 bottom-4 w-12 h-12 rounded-full bg-white/10" />
+      <div className="absolute -right-6 -top-6 w-24 h-24 rounded-full bg-card/30" />
+      <div className="absolute right-10 bottom-4 w-12 h-12 rounded-full bg-card/20" />
       
       <div className="relative z-10">
         <div className="flex justify-between items-start mb-4">
           <div className="flex items-center gap-3">
-            <div className="h-10 w-10 rounded-full bg-white/30 flex items-center justify-center">
+            <div className="h-10 w-10 rounded-full bg-card/40 flex items-center justify-center">
               <Stethoscope className="h-5 w-5 text-sidebar" />
             </div>
             <div>
@@ -38,9 +38,9 @@ export function ExaminationCard({ exam = defaultExam }: ExaminationCardProps) {
           </div>
         </div>
         
-        <div className="bg-white/40 rounded-xl p-4 backdrop-blur-sm mb-4">
+        <div className="bg-card/50 rounded-xl p-4 backdrop-blur-sm mb-4">
           <p className="text-sm text-sidebar font-medium leading-relaxed">
-            "{exam.notes}"
+            &quot;{exam.notes}&quot;
           </p>
         </div>
         

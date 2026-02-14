@@ -27,18 +27,18 @@ export function StatisticsHeader({
   return (
     <header className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
       <div>
-        <h1 className="text-2xl font-bold tracking-tight text-neutral-900">
+        <h1 className="text-2xl font-bold tracking-tight text-foreground">
           Statistics & Reports
         </h1>
-        <p className="text-neutral-500">
+        <p className="text-muted-foreground">
           Comprehensive hospital performance analytics
         </p>
       </div>
       <div className="flex flex-wrap items-center gap-2">
         <DepartmentFilter value={department} onChange={onDepartmentChange} />
-        <div className="h-6 w-px bg-neutral-300 mx-2 hidden sm:block" />
+        <div className="h-6 w-px bg-border mx-2 hidden sm:block" />
         <Select value={dateRange} onValueChange={onDateRangeChange}>
-          <SelectTrigger className="w-[180px] bg-white">
+          <SelectTrigger className="w-[180px] bg-card">
             <CalendarIcon className="mr-2 h-4 w-4 opacity-50" />
             <SelectValue placeholder="Select range" />
           </SelectTrigger>

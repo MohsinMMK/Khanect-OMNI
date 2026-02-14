@@ -55,16 +55,16 @@ export default function WeekColumnHeaders({ weekDays }: WeekColumnHeadersProps) 
               <div
                 className={cn(
                   'flex flex-col items-center justify-center py-2 w-full max-w-[120px] rounded-2xl transition-colors',
-                  today ? 'bg-sidebar' : 'bg-white',
+                  today ? 'bg-sidebar' : 'bg-card',
                 )}
               >
                 <span
                   className={cn(
                     'text-[11px] uppercase tracking-wider font-medium',
                     today
-                      ? 'text-white/70'
+                      ? 'text-sidebar-foreground/70'
                       : sunday
-                        ? 'text-accent-pink'
+                        ? 'text-accent'
                         : 'text-muted-foreground'
                   )}
                 >
@@ -74,9 +74,9 @@ export default function WeekColumnHeaders({ weekDays }: WeekColumnHeadersProps) 
                   className={cn(
                     'text-base font-semibold mt-1',
                     today
-                      ? 'text-white'
+                      ? 'text-sidebar-foreground'
                       : sunday
-                        ? 'text-accent-pink'
+                        ? 'text-accent'
                         : 'text-foreground'
                   )}
                 >

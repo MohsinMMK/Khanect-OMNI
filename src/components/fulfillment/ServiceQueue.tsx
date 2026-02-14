@@ -11,7 +11,7 @@ import {
 } from "@/components/ui/table"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
-import { MoreHorizontal, ArrowRight, Printer } from "lucide-react"
+import { MoreHorizontal } from "lucide-react"
 
 const queueItems = [
   { id: "RX-9012", patient: "Sarah Connor", item: "Amoxicillin 500mg", type: "RX", status: "PENDING", time: "12m" },
@@ -26,7 +26,7 @@ const queueItems = [
 
 export function ServiceQueue() {
   return (
-    <div className="rounded-md border bg-white">
+    <div className="rounded-md border border-border bg-card">
       <Table>
         <TableHeader>
           <TableRow>
@@ -53,11 +53,11 @@ export function ServiceQueue() {
               <TableCell>
                 <Badge 
                   className={
-                    item.status === "URGENT" ? "bg-red-100 text-red-700 hover:bg-red-100 border-red-200" :
-                    item.status === "PENDING" ? "bg-yellow-100 text-yellow-700 hover:bg-yellow-100 border-yellow-200" :
-                    item.status === "PROCESSING" ? "bg-blue-100 text-blue-700 hover:bg-blue-100 border-blue-200" :
-                    item.status === "READY" ? "bg-green-100 text-green-700 hover:bg-green-100 border-green-200" :
-                    "bg-slate-100 text-slate-700 hover:bg-slate-100 border-slate-200"
+                    item.status === "URGENT" ? "bg-destructive/15 text-destructive hover:bg-destructive/15 border-destructive/30" :
+                    item.status === "PENDING" ? "bg-secondary text-secondary-foreground hover:bg-secondary border-border" :
+                    item.status === "PROCESSING" ? "bg-accent/15 text-accent hover:bg-accent/15 border-accent/30" :
+                    item.status === "READY" ? "bg-primary/15 text-primary hover:bg-primary/15 border-primary/30" :
+                    "bg-muted text-muted-foreground hover:bg-muted border-border"
                   }
                 >
                   {item.status}

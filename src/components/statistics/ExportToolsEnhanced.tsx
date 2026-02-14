@@ -23,15 +23,15 @@ export function ExportToolsEnhanced() {
 
   return (
     <div className="flex items-center gap-2 print:hidden">
-      <Button variant="outline" size="sm" onClick={handleExportCSV} className="bg-white">
+      <Button variant="outline" size="sm" onClick={handleExportCSV} className="bg-card">
         <Download className="mr-2 h-4 w-4" />
         Export CSV
       </Button>
-      <Button variant="outline" size="sm" onClick={handleExportPDF} className="bg-white">
+      <Button variant="outline" size="sm" onClick={handleExportPDF} className="bg-card">
         <FileText className="mr-2 h-4 w-4" />
         Export PDF
       </Button>
-      <Button variant="outline" size="sm" onClick={handlePrint} className="bg-white">
+      <Button variant="outline" size="sm" onClick={handlePrint} className="bg-card">
         <Printer className="mr-2 h-4 w-4" />
         Print
       </Button>
