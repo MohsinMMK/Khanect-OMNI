@@ -30,7 +30,7 @@ export interface EventParticipant {
   name: string           // Full name (e.g., "Dr. Smith")
   avatar?: string        // Optional image URL
   initials: string       // 1-3 chars for avatar fallback (e.g., "DS")
-  color: string          // Tailwind class for avatar bg (e.g., "bg-accent-pink")
+  color: string          // Tailwind class for avatar bg (e.g., "bg-accent")
 }
 
 /**
@@ -104,17 +104,17 @@ export const eventColorConfig: Record<EventVariant, {
   },
   cream: {
     cardBg: 'bg-cream-dark',
-    iconBg: 'bg-white',
+    iconBg: 'bg-card',
     textClass: '',
-    tagBg: 'bg-white',
+    tagBg: 'bg-card',
     tagText: 'text-foreground',
   },
   dark: {
     cardBg: 'bg-sidebar',
-    iconBg: 'bg-white/20',
-    textClass: 'text-white',
-    tagBg: 'bg-white/20',
-    tagText: 'text-white',
+    iconBg: 'bg-sidebar-foreground/20',
+    textClass: 'text-sidebar-foreground',
+    tagBg: 'bg-sidebar-foreground/20',
+    tagText: 'text-sidebar-foreground',
   },
 }
 

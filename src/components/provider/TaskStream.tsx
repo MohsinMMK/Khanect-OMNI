@@ -39,19 +39,19 @@ const taskTypeIcons = {
 
 const priorityStyles = {
   critical: {
-    bg: 'bg-red-50',
-    border: 'border-l-red-500',
-    badge: 'bg-red-100 text-red-700',
+    bg: 'bg-destructive/10',
+    border: 'border-l-destructive',
+    badge: 'bg-destructive/20 text-destructive',
   },
   high: {
-    bg: 'bg-amber-50',
-    border: 'border-l-amber-500',
-    badge: 'bg-amber-100 text-amber-700',
+    bg: 'bg-secondary/70',
+    border: 'border-l-accent',
+    badge: 'bg-accent/20 text-accent',
   },
   normal: {
-    bg: 'bg-white',
-    border: 'border-l-gray-300',
-    badge: 'bg-gray-100 text-gray-700',
+    bg: 'bg-card',
+    border: 'border-l-border',
+    badge: 'bg-muted text-muted-foreground',
   },
 }
 
@@ -109,13 +109,14 @@ export function TaskStream({ tasks, onComplete, onViewAll, isLoading = false }: 
           <CardTitle className="text-base font-semibold flex items-center gap-2">
             Pending Tasks
             {pendingCount > 0 && (
-              <span className="px-2 py-1 text-xs bg-accent-pink rounded-full">
+              <span className="px-2 py-1 text-xs bg-accent text-accent-foreground rounded-full">
                 {pendingCount}
               </span>
             )}
           </CardTitle>
           {onViewAll && (
-            <button 
+            <button
+              type="button"
               onClick={onViewAll}
               className="text-xs text-muted-foreground hover:text-foreground flex items-center gap-1 transition-colors"
             >
@@ -155,24 +156,25 @@ export function TaskStream({ tasks, onComplete, onViewAll, isLoading = false }: 
                 >
                   {/* Complete Checkbox */}
                   <button
+                    type="button"
                     onClick={() => handleToggleComplete(task.id)}
                     className={cn(
                       'flex-shrink-0 h-5 w-5 rounded border-2 flex items-center justify-center transition-colors',
                       isCompleted 
-                        ? 'bg-accent-sage border-accent-sage' 
-                        : 'border-muted-foreground/30 hover:border-accent-sage'
+                        ? 'bg-primary border-primary'
+                        : 'border-muted-foreground/30 hover:border-primary'
                     )}
                   >
-                    {isCompleted && <Check className="h-3 w-3 text-white" />}
+                    {isCompleted && <Check className="h-3 w-3 text-primary-foreground" />}
                   </button>
 
                   {/* Task Icon */}
                   <div className={cn(
                     'flex-shrink-0 h-8 w-8 rounded-lg flex items-center justify-center',
-                    task.type === 'medication' && 'bg-accent-pink/20',
-                    task.type === 'vitals' && 'bg-red-100',
+                    task.type === 'medication' && 'bg-accent/20',
+                    task.type === 'vitals' && 'bg-destructive/20',
                     task.type === 'documentation' && 'bg-accent-yellow/20',
-                    task.type === 'other' && 'bg-gray-100'
+                    task.type === 'other' && 'bg-muted'
                   )}>
                     <Icon className="h-4 w-4 text-foreground/70" />
                   </div>

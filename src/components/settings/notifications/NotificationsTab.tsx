@@ -6,15 +6,16 @@ import { cn } from '@/lib/utils'
 
 const Toggle = ({ enabled, onToggle }: { enabled: boolean; onToggle: () => void }) => (
   <button
+    type="button"
     onClick={onToggle}
     className={cn(
       'relative inline-flex h-6 w-11 items-center rounded-full transition-colors',
-      enabled ? 'bg-accent-sage' : 'bg-neutral-300'
+      enabled ? 'bg-primary' : 'bg-muted'
     )}
   >
     <span
       className={cn(
-        'inline-block h-4 w-4 transform rounded-full bg-white transition-transform',
+        'inline-block h-4 w-4 transform rounded-full border border-border bg-card transition-transform',
         enabled ? 'translate-x-6' : 'translate-x-1'
       )}
     />
@@ -30,7 +31,7 @@ interface ToggleRowProps {
 }
 
 const ToggleRow = ({ title, description, enabled, onToggle, last }: ToggleRowProps) => (
-  <div className={cn('flex items-center justify-between py-4', !last && 'border-b border-neutral-100')}>
+  <div className={cn('flex items-center justify-between py-4', !last && 'border-b border-border/50')}>
     <div>
       <p className="text-sm font-medium">{title}</p>
       <p className="text-xs text-muted-foreground">{description}</p>
@@ -56,7 +57,7 @@ export default function NotificationsTab() {
 
   return (
     <div className="space-y-6">
-      <Card className="rounded-2xl bg-white border border-neutral-200">
+      <Card className="rounded-2xl border border-border bg-card">
         <CardHeader>
           <CardTitle>Communication Preferences</CardTitle>
         </CardHeader>
@@ -83,7 +84,7 @@ export default function NotificationsTab() {
         </CardContent>
       </Card>
 
-      <Card className="rounded-2xl bg-white border border-neutral-200">
+      <Card className="rounded-2xl border border-border bg-card">
         <CardHeader>
           <CardTitle>Activity Notifications</CardTitle>
         </CardHeader>

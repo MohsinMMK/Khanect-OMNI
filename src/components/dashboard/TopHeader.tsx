@@ -20,14 +20,14 @@ export function TopHeader() {
       {/* Search Section */}
       <div className="flex items-center gap-3 flex-1">
         {/* Search Input - Minimal */}
-        <div className="flex items-center gap-2 bg-white rounded-lg px-3 py-2 border border-zinc-200 min-w-[260px] focus-within:border-zinc-300 transition-colors">
-          <Search className="h-4 w-4 text-zinc-400" />
+        <div className="flex items-center gap-2 bg-card rounded-lg px-3 py-2 border border-border min-w-[260px] focus-within:border-ring transition-colors">
+          <Search className="h-4 w-4 text-muted-foreground" />
           <input
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search..."
-            className="flex-1 bg-transparent text-sm outline-none placeholder:text-zinc-400 text-zinc-700"
+            className="flex-1 bg-transparent text-sm outline-none placeholder:text-muted-foreground text-foreground"
           />
         </div>
 
@@ -36,12 +36,13 @@ export function TopHeader() {
           {filterTabs.map((tab) => (
             <button
               key={tab.id}
+              type="button"
               onClick={() => setActiveTab(tab.id)}
               className={cn(
                 'px-3 py-1.5 rounded-lg text-sm transition-colors',
                 activeTab === tab.id
-                  ? 'bg-zinc-900 text-white'
-                  : 'text-zinc-600 hover:bg-zinc-100'
+                  ? 'bg-primary text-primary-foreground'
+                  : 'text-muted-foreground hover:bg-muted'
               )}
             >
               {tab.label}
@@ -52,15 +53,15 @@ export function TopHeader() {
 
       {/* Right Icons - Minimal */}
       <div className="flex items-center gap-1">
-        <button className="p-2 rounded-lg hover:bg-zinc-100 transition-colors">
-          <User className="h-5 w-5 text-zinc-500" />
+        <button type="button" className="p-2 rounded-lg hover:bg-muted transition-colors">
+          <User className="h-5 w-5 text-muted-foreground" />
         </button>
-        <button className="p-2 rounded-lg hover:bg-zinc-100 transition-colors relative">
-          <Bell className="h-5 w-5 text-zinc-500" />
-          <span className="absolute top-1.5 right-1.5 h-2 w-2 bg-zinc-400 rounded-full" />
+        <button type="button" className="p-2 rounded-lg hover:bg-muted transition-colors relative">
+          <Bell className="h-5 w-5 text-muted-foreground" />
+          <span className="absolute top-1.5 right-1.5 h-2 w-2 bg-muted-foreground rounded-full" />
         </button>
-        <button className="p-2 rounded-lg hover:bg-zinc-100 transition-colors">
-          <Settings className="h-5 w-5 text-zinc-500" />
+        <button type="button" className="p-2 rounded-lg hover:bg-muted transition-colors">
+          <Settings className="h-5 w-5 text-muted-foreground" />
         </button>
       </div>
     </div>

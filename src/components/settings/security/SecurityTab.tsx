@@ -18,7 +18,7 @@ export default function SecurityTab() {
   return (
     <div className="space-y-6">
       {/* Change Password */}
-      <Card className="rounded-2xl bg-white border border-neutral-200">
+      <Card className="rounded-2xl border border-border bg-card">
         <CardHeader>
           <CardTitle className="text-lg font-semibold">Change Password</CardTitle>
         </CardHeader>
@@ -37,7 +37,7 @@ export default function SecurityTab() {
               <Input id="confirm-password" type="password" placeholder="Confirm new password" />
             </div>
             <div>
-              <button className="bg-accent-pink text-sidebar rounded-lg px-4 py-2 text-sm font-medium hover:opacity-90 transition-opacity">
+              <button type="button" className="rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-opacity hover:opacity-90">
                 Update Password
               </button>
             </div>
@@ -46,7 +46,7 @@ export default function SecurityTab() {
       </Card>
 
       {/* Two-Factor Authentication */}
-      <Card className="rounded-2xl bg-white border border-neutral-200">
+      <Card className="rounded-2xl border border-border bg-card">
         <CardHeader>
           <CardTitle className="text-lg font-semibold">Two-Factor Authentication</CardTitle>
         </CardHeader>
@@ -56,21 +56,22 @@ export default function SecurityTab() {
               <Shield className="h-5 w-5 text-accent-pink" />
             </div>
             <div className="flex-1">
-              <p className="text-sm font-medium text-neutral-900">Two-Factor Authentication</p>
-              <p className="text-sm text-neutral-500">Add an extra layer of security</p>
+              <p className="text-sm font-medium text-foreground">Two-Factor Authentication</p>
+              <p className="text-sm text-muted-foreground">Add an extra layer of security</p>
             </div>
             <span
               className={`rounded-full px-3 py-1 text-xs font-medium ${
                 twoFactorEnabled
                   ? 'bg-accent-sage/20 text-accent-sage'
-                  : 'bg-neutral-100 text-neutral-500'
+                  : 'bg-muted text-muted-foreground'
               }`}
             >
               {twoFactorEnabled ? 'Enabled' : 'Not enabled'}
             </span>
             <button
+              type="button"
               onClick={() => setTwoFactorEnabled(!twoFactorEnabled)}
-              className="bg-accent-pink text-sidebar rounded-lg px-4 py-2 text-sm font-medium hover:opacity-90 transition-opacity"
+              className="rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-opacity hover:opacity-90"
             >
               {twoFactorEnabled ? 'Disable' : 'Enable'}
             </button>
@@ -79,7 +80,7 @@ export default function SecurityTab() {
       </Card>
 
       {/* Active Sessions */}
-      <Card className="rounded-2xl bg-white border border-neutral-200">
+      <Card className="rounded-2xl border border-border bg-card">
         <CardHeader>
           <CardTitle className="text-lg font-semibold">Active Sessions</CardTitle>
         </CardHeader>
@@ -89,21 +90,21 @@ export default function SecurityTab() {
               <div
                 key={i}
                 className={`flex items-center gap-4 py-4 ${
-                  i < sessions.length - 1 ? 'border-b border-neutral-100' : ''
+                  i < sessions.length - 1 ? 'border-b border-border/50' : ''
                 }`}
               >
-                <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-neutral-100">
-                  <session.icon className="h-5 w-5 text-neutral-600" />
+                <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-muted">
+                  <session.icon className="h-5 w-5 text-muted-foreground" />
                 </div>
                 <div className="flex-1">
-                  <p className="text-sm font-medium text-neutral-900">{session.device}</p>
-                  <p className="text-xs text-neutral-500">IP: {session.ip}</p>
+                  <p className="text-sm font-medium text-foreground">{session.device}</p>
+                  <p className="text-xs text-muted-foreground">IP: {session.ip}</p>
                 </div>
                 <span
                   className={`rounded-full px-3 py-1 text-xs font-medium ${
                     session.current
                       ? 'bg-accent-sage/20 text-accent-sage'
-                      : 'text-neutral-500'
+                      : 'text-muted-foreground'
                   }`}
                 >
                   {session.time}
@@ -111,8 +112,8 @@ export default function SecurityTab() {
               </div>
             ))}
           </div>
-          <div className="mt-4 pt-4 border-t border-neutral-100">
-            <button className="flex items-center gap-2 text-red-500 hover:text-red-600 text-sm font-medium transition-colors">
+          <div className="mt-4 border-t border-border/50 pt-4">
+            <button type="button" className="flex items-center gap-2 text-sm font-medium text-destructive transition-colors hover:opacity-90">
               <LogOut className="h-4 w-4" />
               Log out all other devices
             </button>

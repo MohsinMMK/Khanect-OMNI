@@ -19,7 +19,7 @@ export default function ProfileTab() {
     setForm((prev) => ({ ...prev, [field]: value }));
 
   return (
-    <Card className="rounded-2xl border-neutral-200 bg-white">
+    <Card className="rounded-2xl border-border bg-card">
       <CardHeader>
         <CardTitle className="text-lg font-semibold">Profile Information</CardTitle>
       </CardHeader>
@@ -29,7 +29,7 @@ export default function ProfileTab() {
           <div className="flex h-20 w-20 items-center justify-center rounded-full bg-accent-pink/20">
             <User className="h-8 w-8 text-accent-pink" />
           </div>
-          <button className="flex items-center gap-1.5 text-sm font-medium text-neutral-600 hover:text-neutral-900">
+          <button type="button" className="flex items-center gap-1.5 text-sm font-medium text-muted-foreground hover:text-foreground">
             <Camera className="h-4 w-4" />
             Change Avatar
           </button>
@@ -57,7 +57,7 @@ export default function ProfileTab() {
           <div className="space-y-2">
             <Label className="text-sm font-medium">Role</Label>
             <div className="flex h-9 items-center">
-              <span className="rounded-full bg-accent-pink/20 px-3 py-1 text-sm font-medium text-neutral-700">
+              <span className="rounded-full bg-accent-pink/20 px-3 py-1 text-sm font-medium text-foreground">
                 Administrator
               </span>
             </div>
@@ -81,7 +81,7 @@ export default function ProfileTab() {
 
           <div className="space-y-2">
             <Label className="text-sm font-medium">Employee ID</Label>
-            <Input value="EMP-2024-0142" readOnly className="bg-neutral-50 text-neutral-500" />
+            <Input value="EMP-2024-0142" readOnly className="bg-muted text-muted-foreground" />
           </div>
         </div>
 
@@ -92,7 +92,7 @@ export default function ProfileTab() {
             rows={4}
             value={form.bio}
             onChange={(e) => update('bio', e.target.value)}
-            className="w-full rounded-md border border-neutral-200 bg-white px-3 py-2 text-sm outline-none focus:border-neutral-400 focus:ring-1 focus:ring-neutral-400"
+            className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm text-foreground outline-none focus:border-ring focus:ring-1 focus:ring-ring"
           />
         </div>
       </CardContent>

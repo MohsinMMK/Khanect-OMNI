@@ -60,31 +60,31 @@ export function ScheduleEventCard({ event, index, cardHeight }: ScheduleEventCar
           'h-7 w-7 rounded-full flex items-center justify-center shrink-0',
           colorConfig.iconBg
         )}>
-          <IconComponent className={cn('h-3 w-3', isDark ? 'text-white' : 'text-foreground/70')} />
+          <IconComponent className={cn('h-3 w-3', isDark ? 'text-sidebar-foreground' : 'text-foreground/70')} />
         </div>
 
         <div className="flex-1 min-w-0">
-          <p className={cn('text-[13px] font-semibold leading-tight line-clamp-3', isDark ? 'text-white' : 'text-foreground')}>
+          <p className={cn('text-[13px] font-semibold leading-tight line-clamp-3', isDark ? 'text-sidebar-foreground' : 'text-foreground')}>
             {event.title}
           </p>
           {event.location && (
-            <p className={cn('text-[11px] leading-tight line-clamp-3 mt-1', isDark ? 'text-white/60' : 'text-muted-foreground')}>
+            <p className={cn('text-[11px] leading-tight line-clamp-3 mt-1', isDark ? 'text-sidebar-foreground/60' : 'text-muted-foreground')}>
               {event.location}
             </p>
           )}
         </div>
 
-        <button className={cn(
+        <button type="button" className={cn(
           'opacity-0 group-hover:opacity-100 transition-opacity p-1 rounded',
-          isDark ? 'hover:bg-white/10' : 'hover:bg-black/5'
+          isDark ? 'hover:bg-sidebar-foreground/10' : 'hover:bg-foreground/5'
         )}>
-          <MoreHorizontal className={cn('h-4 w-4', isDark ? 'text-white/60' : 'text-muted-foreground')} />
+          <MoreHorizontal className={cn('h-4 w-4', isDark ? 'text-sidebar-foreground/60' : 'text-muted-foreground')} />
         </button>
       </div>
 
       {/* Row 2: Time range */}
       {!isTiny && (
-        <p className={cn('text-[11px] mt-2', isDark ? 'text-white/50' : 'text-muted-foreground')}>
+        <p className={cn('text-[11px] mt-2', isDark ? 'text-sidebar-foreground/50' : 'text-muted-foreground')}>
           {event.startTime} – {event.endTime}
         </p>
       )}
@@ -94,7 +94,7 @@ export function ScheduleEventCard({ event, index, cardHeight }: ScheduleEventCar
         <div className="flex items-center mt-2">
           <div className="flex -space-x-2">
             {event.participants.slice(0, 4).map((p, idx) => (
-              <Avatar key={idx} className="h-6 w-6 border-2 border-white/80">
+              <Avatar key={idx} className="h-6 w-6 border-2 border-card">
                 <AvatarImage src={p.avatar} />
                 <AvatarFallback className={cn('text-[8px] font-medium', p.color)}>
                   {p.initials}
@@ -105,8 +105,8 @@ export function ScheduleEventCard({ event, index, cardHeight }: ScheduleEventCar
               <div className={cn(
                 'h-6 w-6 rounded-full border-2 flex items-center justify-center text-[9px] font-medium',
                 isDark
-                  ? 'bg-white/20 border-white/30 text-white'
-                  : 'bg-cream border-white text-muted-foreground'
+                  ? 'bg-sidebar-foreground/20 border-sidebar-foreground/30 text-sidebar-foreground'
+                  : 'bg-card border-border text-muted-foreground'
               )}>
                 +{event.participants.length - 4}
               </div>
@@ -117,9 +117,9 @@ export function ScheduleEventCard({ event, index, cardHeight }: ScheduleEventCar
 
       {/* Row 4: Join button */}
       {!isCompact && event.joinable && (
-        <button className={cn(
-          'mt-2 px-3 py-1 text-foreground text-[10px] font-medium rounded-full hover:bg-accent-pink/80 transition-colors self-start',
-          'bg-accent-pink'
+        <button type="button" className={cn(
+          'mt-2 px-3 py-1 text-accent-foreground text-[10px] font-medium rounded-full hover:bg-accent/80 transition-colors self-start',
+          'bg-accent'
         )}>
           Join
         </button>
@@ -127,7 +127,7 @@ export function ScheduleEventCard({ event, index, cardHeight }: ScheduleEventCar
 
       {/* Row 5: Attachment link */}
       {!isCompact && event.attachment && (
-        <div className={cn('flex items-center gap-1 mt-2', isDark ? 'text-white/60' : 'text-muted-foreground')}>
+        <div className={cn('flex items-center gap-1 mt-2', isDark ? 'text-sidebar-foreground/60' : 'text-muted-foreground')}>
           <Paperclip className="h-3 w-3 shrink-0" />
           <span className="text-[10px] underline truncate">{event.attachment}</span>
         </div>
@@ -166,7 +166,7 @@ export function ScheduleEventCard({ event, index, cardHeight }: ScheduleEventCar
       {!isCompact && event.badge && (
         <span className={cn(
           'mt-2 text-[9px] px-2 py-1 rounded-full font-medium self-start',
-          'bg-accent-sage text-foreground'
+          'bg-secondary text-secondary-foreground'
         )}>
           {event.badge}
         </span>

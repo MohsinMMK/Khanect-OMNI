@@ -57,15 +57,15 @@ export function FulfillmentSidebar() {
   ]
 
   return (
-    <div className="flex h-screen w-[208px] flex-col justify-between border-r bg-sidebar text-white fixed left-0 top-0 z-30">
+    <div className="fixed left-0 top-0 z-30 flex h-screen w-[208px] flex-col justify-between border-r border-sidebar-border bg-sidebar text-sidebar-foreground">
       <div className="flex flex-col gap-2 p-3">
         {/* Logo/Header */}
-        <div className="flex h-12 items-center px-2 font-bold tracking-tight text-white/90">
+        <div className="flex h-12 items-center px-2 font-bold tracking-tight text-sidebar-foreground/90">
           <span className="text-lg">Khanect</span>
-          <span className="ml-1 rounded bg-white/20 px-1.5 py-0.5 text-xs text-white">Full</span>
+          <span className="ml-1 rounded bg-sidebar-foreground/20 px-1.5 py-0.5 text-xs text-sidebar-foreground">Full</span>
         </div>
 
-        <Separator className="bg-white/10" />
+        <Separator className="bg-sidebar-border" />
 
         {/* Navigation */}
         <nav className="flex flex-col gap-1 py-2">
@@ -76,9 +76,9 @@ export function FulfillmentSidebar() {
                 key={item.href}
                 href={item.href}
                 className={cn(
-                  "group flex h-9 items-center gap-3 rounded-md px-3 text-sm font-medium transition-colors hover:bg-white/10",
-                  isActive ? "bg-accent-sage/20 text-accent-sage" : "text-white/70 hover:text-white",
-                  item.variant === "warning" && "text-accent-yellow hover:text-accent-yellow hover:bg-accent-yellow/10"
+                  "group flex h-9 items-center gap-3 rounded-md px-3 text-sm font-medium transition-colors hover:bg-sidebar-accent",
+                  isActive ? "bg-sidebar-accent text-sidebar-foreground" : "text-sidebar-foreground/70 hover:text-sidebar-foreground",
+                  item.variant === "warning" && "text-destructive hover:text-destructive hover:bg-destructive/10"
                 )}
               >
                 <item.icon className="h-4 w-4" />
@@ -94,8 +94,8 @@ export function FulfillmentSidebar() {
           <Link
             href="/fulfillment/settings"
             className={cn(
-              "flex h-9 items-center gap-3 rounded-md px-3 text-sm font-medium transition-colors hover:bg-white/10 hover:text-white",
-              /^\/fulfillment\/settings/.test(pathname) ? "bg-accent-sage/20 text-accent-sage" : "text-white/70"
+              "flex h-9 items-center gap-3 rounded-md px-3 text-sm font-medium transition-colors hover:bg-sidebar-accent hover:text-sidebar-foreground",
+              /^\/fulfillment\/settings/.test(pathname) ? "bg-sidebar-accent text-sidebar-foreground" : "text-sidebar-foreground/70"
             )}
           >
             <Settings className="h-4 w-4" />
@@ -103,19 +103,19 @@ export function FulfillmentSidebar() {
           </Link>
         </nav>
         
-        <Separator className="bg-white/10" />
+        <Separator className="bg-sidebar-border" />
 
         {/* User Profile */}
-        <div className="flex items-center gap-3 rounded-md p-2 transition-colors hover:bg-white/10">
-          <Avatar className="h-8 w-8 rounded-full border border-white/20">
+        <div className="flex items-center gap-3 rounded-md p-2 transition-colors hover:bg-sidebar-accent">
+          <Avatar className="h-8 w-8 rounded-full border border-sidebar-border">
             <AvatarImage src="/avatars/03.png" alt="User" />
-            <AvatarFallback className="bg-white/10 text-xs text-white">PL</AvatarFallback>
+            <AvatarFallback className="bg-sidebar-accent text-xs text-sidebar-foreground">PL</AvatarFallback>
           </Avatar>
           <div className="flex flex-1 flex-col overflow-hidden">
-            <span className="truncate text-xs font-medium text-white">Pharma Lab</span>
-            <span className="truncate text-[10px] text-white/50">Fulfillment</span>
+            <span className="truncate text-xs font-medium text-sidebar-foreground">Pharma Lab</span>
+            <span className="truncate text-[10px] text-sidebar-foreground/50">Fulfillment</span>
           </div>
-          <Button variant="ghost" size="icon" className="h-6 w-6 text-white/50 hover:bg-transparent hover:text-white">
+          <Button variant="ghost" size="icon" className="h-6 w-6 text-sidebar-foreground/50 hover:bg-transparent hover:text-sidebar-foreground">
             <LogOut className="h-3 w-3" />
           </Button>
         </div>

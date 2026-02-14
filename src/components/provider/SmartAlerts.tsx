@@ -31,31 +31,31 @@ interface SmartAlertsProps {
 const alertTypeConfig = {
   critical: {
     icon: AlertTriangle,
-    bg: 'bg-red-50',
-    iconBg: 'bg-red-100',
-    iconColor: 'text-red-600',
-    border: 'border-l-red-500',
+    bg: 'bg-destructive/10',
+    iconBg: 'bg-destructive/20',
+    iconColor: 'text-destructive',
+    border: 'border-l-destructive',
   },
   lab: {
     icon: TestTube,
-    bg: 'bg-purple-50',
-    iconBg: 'bg-purple-100',
-    iconColor: 'text-purple-600',
-    border: 'border-l-purple-500',
+    bg: 'bg-muted',
+    iconBg: 'bg-secondary',
+    iconColor: 'text-secondary-foreground',
+    border: 'border-l-accent',
   },
   medication: {
     icon: Pill,
-    bg: 'bg-amber-50',
-    iconBg: 'bg-amber-100',
-    iconColor: 'text-amber-600',
-    border: 'border-l-amber-500',
+    bg: 'bg-secondary/70',
+    iconBg: 'bg-secondary',
+    iconColor: 'text-secondary-foreground',
+    border: 'border-l-accent',
   },
   general: {
     icon: BellRing,
-    bg: 'bg-blue-50',
-    iconBg: 'bg-blue-100',
-    iconColor: 'text-blue-600',
-    border: 'border-l-blue-500',
+    bg: 'bg-muted',
+    iconBg: 'bg-secondary',
+    iconColor: 'text-muted-foreground',
+    border: 'border-l-border',
   },
 }
 
@@ -93,13 +93,14 @@ export function SmartAlerts({ alerts, onDismiss, onViewAll }: SmartAlertsProps) 
             <BellRing className="h-4 w-4" />
             Smart Alerts
             {criticalCount > 0 && (
-              <span className="px-2 py-1 text-xs bg-red-500 text-white rounded-full animate-pulse">
+              <span className="px-2 py-1 text-xs bg-destructive text-destructive-foreground rounded-full animate-pulse">
                 {criticalCount} critical
               </span>
             )}
           </CardTitle>
           {onViewAll && (
-            <button 
+            <button
+              type="button"
               onClick={onViewAll}
               className="text-xs text-muted-foreground hover:text-foreground flex items-center gap-1 transition-colors"
             >
@@ -148,7 +149,7 @@ export function SmartAlerts({ alerts, onDismiss, onViewAll }: SmartAlertsProps) 
                   </p>
                   <div className="flex items-center gap-2 mt-2">
                     {alert.patientName && (
-                      <span className="text-[10px] px-2 py-1 bg-white rounded border text-foreground/70">
+                      <span className="text-[10px] px-2 py-1 bg-card rounded border border-border text-foreground/70">
                         {alert.patientName}
                       </span>
                     )}
@@ -160,8 +161,9 @@ export function SmartAlerts({ alerts, onDismiss, onViewAll }: SmartAlertsProps) 
 
                 {/* Dismiss Button */}
                 <button
+                  type="button"
                   onClick={() => handleDismiss(alert.id)}
-                  className="absolute top-2 right-2 p-1 rounded-full hover:bg-white/50 text-muted-foreground hover:text-foreground transition-colors"
+                  className="absolute top-2 right-2 p-1 rounded-full hover:bg-muted text-muted-foreground hover:text-foreground transition-colors"
                   aria-label="Dismiss alert"
                 >
                   <X className="h-3.5 w-3.5" />

@@ -1,11 +1,11 @@
 'use client'
 
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
-import { Building2, Download, Globe, Clock, Key, Copy, ChevronDown } from 'lucide-react'
+import { Building2, Download, Globe, Key, Copy, ChevronDown } from 'lucide-react'
 
 function InfoRow({ label, children, border = true }: { label: string; children: React.ReactNode; border?: boolean }) {
   return (
-    <div className={`flex items-center justify-between py-3 ${border ? 'border-b border-neutral-100' : ''}`}>
+    <div className={`flex items-center justify-between py-3 ${border ? 'border-b border-border/50' : ''}`}>
       <span className="text-sm text-muted-foreground">{label}</span>
       <div className="flex items-center gap-2">{children}</div>
     </div>
@@ -14,7 +14,7 @@ function InfoRow({ label, children, border = true }: { label: string; children: 
 
 function CopyButton() {
   return (
-    <button className="p-1 rounded hover:bg-neutral-100 text-muted-foreground">
+    <button type="button" className="rounded p-1 text-muted-foreground hover:bg-muted">
       <Copy className="w-3.5 h-3.5" />
     </button>
   )
@@ -22,7 +22,7 @@ function CopyButton() {
 
 function MockSelect({ value }: { value: string }) {
   return (
-    <div className="flex items-center justify-between border border-neutral-200 rounded-lg p-3 cursor-default">
+    <div className="flex cursor-default items-center justify-between rounded-lg border border-input bg-background p-3">
       <span className="text-sm">{value}</span>
       <ChevronDown className="w-4 h-4 text-muted-foreground" />
     </div>
@@ -33,7 +33,7 @@ export default function SystemTab() {
   return (
     <div className="space-y-6">
       {/* Organization */}
-      <Card className="rounded-2xl bg-white border border-neutral-200">
+      <Card className="rounded-2xl border border-border bg-card">
         <CardHeader>
           <CardTitle className="flex items-center gap-2 text-base">
             <Building2 className="w-4 h-4" />
@@ -60,7 +60,7 @@ export default function SystemTab() {
       </Card>
 
       {/* Localization */}
-      <Card className="rounded-2xl bg-white border border-neutral-200">
+      <Card className="rounded-2xl border border-border bg-card">
         <CardHeader>
           <CardTitle className="flex items-center gap-2 text-base">
             <Globe className="w-4 h-4" />
@@ -84,7 +84,7 @@ export default function SystemTab() {
       </Card>
 
       {/* Data Management */}
-      <Card className="rounded-2xl bg-white border border-neutral-200">
+      <Card className="rounded-2xl border border-border bg-card">
         <CardHeader>
           <CardTitle className="flex items-center gap-2 text-base">
             <Download className="w-4 h-4" />
@@ -92,16 +92,16 @@ export default function SystemTab() {
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-3">
-          <button className="flex items-center gap-2 px-4 py-3 border border-neutral-200 rounded-lg hover:bg-neutral-50 w-full text-sm">
+          <button type="button" className="flex w-full items-center gap-2 rounded-lg border border-border px-4 py-3 text-sm hover:bg-muted">
             <Download className="w-4 h-4" />
             Export Patient Data
           </button>
-          <button className="flex items-center gap-2 px-4 py-3 border border-neutral-200 rounded-lg hover:bg-neutral-50 w-full text-sm">
+          <button type="button" className="flex w-full items-center gap-2 rounded-lg border border-border px-4 py-3 text-sm hover:bg-muted">
             <Download className="w-4 h-4" />
             Export Reports
           </button>
-          <div className="pt-4 border-t border-neutral-100">
-            <button className="flex items-center gap-2 px-4 py-3 border border-red-200 text-red-500 rounded-lg hover:bg-red-50 w-full text-sm">
+          <div className="border-t border-border/50 pt-4">
+            <button type="button" className="flex w-full items-center gap-2 rounded-lg border border-destructive/40 px-4 py-3 text-sm text-destructive hover:bg-destructive/10">
               Delete All Data
             </button>
           </div>
@@ -109,7 +109,7 @@ export default function SystemTab() {
       </Card>
 
       {/* API Access */}
-      <Card className="rounded-2xl bg-white border border-neutral-200">
+      <Card className="rounded-2xl border border-border bg-card">
         <CardHeader>
           <CardTitle className="flex items-center gap-2 text-base">
             <Key className="w-4 h-4" />
@@ -120,7 +120,7 @@ export default function SystemTab() {
           <InfoRow label="API Key">
             <span className="text-sm font-mono text-muted-foreground">sk-****...****3f7a</span>
             <CopyButton />
-            <button className="text-xs text-accent-pink hover:underline ml-1">Regenerate</button>
+            <button type="button" className="ml-1 text-xs text-accent hover:underline">Regenerate</button>
           </InfoRow>
           <InfoRow label="Webhook URL">
             <span className="text-sm font-mono text-muted-foreground truncate max-w-[220px]">

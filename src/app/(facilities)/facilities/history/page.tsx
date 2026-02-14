@@ -17,12 +17,12 @@ export default function FacilitiesHistoryPage() {
   return (
     <div className="p-8 space-y-6">
       <div>
-        <h1 className="text-2xl font-semibold text-neutral-100">Job History</h1>
-        <p className="text-sm text-neutral-400 mt-1">View completed and past jobs</p>
+        <h1 className="text-2xl font-semibold text-foreground">Job History</h1>
+        <p className="text-sm text-muted-foreground mt-1">View completed and past jobs</p>
       </div>
 
-      <div className="rounded-2xl border border-neutral-800 bg-neutral-800/30 overflow-hidden">
-        <div className="grid grid-cols-[1fr_1fr_auto_auto_auto] gap-4 px-6 py-3 border-b border-neutral-800 text-xs font-medium text-neutral-500 uppercase tracking-wider">
+      <div className="rounded-2xl border border-border bg-card overflow-hidden">
+        <div className="grid grid-cols-[1fr_1fr_auto_auto_auto] gap-4 px-6 py-3 border-b border-border text-xs font-medium text-muted-foreground uppercase tracking-wider">
           <span>Task</span>
           <span>Location</span>
           <span>Completed</span>
@@ -30,20 +30,20 @@ export default function FacilitiesHistoryPage() {
           <span>Status</span>
         </div>
         {MOCK_HISTORY.map((job) => (
-          <div key={job.id} className="grid grid-cols-[1fr_1fr_auto_auto_auto] gap-4 px-6 py-4 border-b border-neutral-800/50 last:border-b-0 items-center hover:bg-neutral-800/30 transition-colors">
-            <span className="text-sm font-medium text-neutral-200">{job.task}</span>
-            <span className="text-sm text-neutral-400">{job.location}</span>
-            <span className="text-sm text-neutral-400 flex items-center gap-1.5">
+          <div key={job.id} className="grid grid-cols-[1fr_1fr_auto_auto_auto] gap-4 px-6 py-4 border-b border-border/50 last:border-b-0 items-center hover:bg-muted/40 transition-colors">
+            <span className="text-sm font-medium text-foreground">{job.task}</span>
+            <span className="text-sm text-muted-foreground">{job.location}</span>
+            <span className="text-sm text-muted-foreground flex items-center gap-1.5">
               <Clock className="h-3.5 w-3.5" />
               {job.completedAt}
             </span>
-            <span className="text-sm text-neutral-400">{job.duration}</span>
+            <span className="text-sm text-muted-foreground">{job.duration}</span>
             <Badge
               variant="outline"
               className={
                 job.status === 'completed'
-                  ? 'border-emerald-500/30 text-emerald-400 bg-emerald-500/10'
-                  : 'border-red-500/30 text-red-400 bg-red-500/10'
+                  ? 'border-accent/30 text-accent bg-accent/10'
+                  : 'border-destructive/30 text-destructive bg-destructive/10'
               }
             >
               {job.status === 'completed' ? (

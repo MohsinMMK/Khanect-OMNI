@@ -43,35 +43,24 @@ const priorityConfig: Record<PriorityLevel, {
 }> = {
   critical: {
     label: 'Critical',
-    className: 'bg-red-500/20 text-red-400 border-red-500/30',
+    className: 'bg-destructive/20 text-destructive border-destructive/30',
     icon: AlertCircle,
   },
   high: {
     label: 'High Priority',
-    className: 'bg-white/10 text-zinc-300 border-white/10',
+    className: 'bg-sidebar-foreground/10 text-sidebar-foreground/80 border-sidebar-foreground/20',
     icon: Clock,
   },
   medium: {
     label: 'Medium',
-    className: 'bg-white/10 text-zinc-300 border-white/10',
+    className: 'bg-sidebar-foreground/10 text-sidebar-foreground/80 border-sidebar-foreground/20',
     icon: Clock,
   },
   low: {
     label: 'Low Priority',
-    className: 'bg-white/10 text-zinc-400 border-white/10',
+    className: 'bg-sidebar-foreground/10 text-sidebar-foreground/70 border-sidebar-foreground/20',
     icon: CheckCircle2,
   },
-}
-
-// Minimal condition badges
-const conditionColors: Record<string, string> = {
-  'Fever': 'bg-zinc-100 text-zinc-700 border-zinc-200',
-  'Caught': 'bg-zinc-100 text-zinc-700 border-zinc-200',
-  'Cough': 'bg-zinc-100 text-zinc-700 border-zinc-200',
-  'Heart Burn': 'bg-zinc-100 text-zinc-700 border-zinc-200',
-  'Headache': 'bg-zinc-100 text-zinc-700 border-zinc-200',
-  'Diabetes': 'bg-zinc-100 text-zinc-700 border-zinc-200',
-  'Hypertension': 'bg-zinc-100 text-zinc-700 border-zinc-200',
 }
 
 export function VisitDetails({ patient, visitTypeColor, selectedIndex = -1, totalPatients = 0 }: VisitDetailsProps) {
@@ -119,12 +108,12 @@ export function VisitDetails({ patient, visitTypeColor, selectedIndex = -1, tota
 
   if (!patient) {
     return (
-      <div className="h-full rounded-3xl flex items-center justify-center bg-zinc-700 overflow-hidden">
+      <div className="h-full rounded-3xl flex items-center justify-center bg-card border border-border overflow-hidden">
         <div className="text-center">
-          <div className="h-14 w-14 mx-auto mb-3 rounded-full bg-white/10 flex items-center justify-center border border-white/10">
-            <Stethoscope className="h-6 w-6 text-zinc-400" />
+          <div className="h-14 w-14 mx-auto mb-3 rounded-full bg-muted flex items-center justify-center border border-border">
+            <Stethoscope className="h-6 w-6 text-muted-foreground" />
           </div>
-          <p className="text-zinc-400 text-sm">Select a patient to view details</p>
+          <p className="text-muted-foreground text-sm">Select a patient to view details</p>
         </div>
       </div>
     )
@@ -137,7 +126,7 @@ export function VisitDetails({ patient, visitTypeColor, selectedIndex = -1, tota
     <div
       ref={containerRef}
       className={cn(
-        "h-full p-6 space-y-5 bg-zinc-700/80 backdrop-blur-xl border-y border-r border-zinc-600/50 rounded-r-3xl overflow-hidden",
+        "h-full p-6 space-y-5 bg-sidebar/80 backdrop-blur-xl border-y border-r border-sidebar-border/70 rounded-r-3xl overflow-hidden",
         isFirst ? "rounded-tl-none" : "rounded-tl-2xl",
         isLast ? "rounded-bl-none" : "rounded-bl-2xl",
       )}
@@ -156,12 +145,12 @@ export function VisitDetails({ patient, visitTypeColor, selectedIndex = -1, tota
         {/* Patient Header */}
         <div className="patient-header flex items-start justify-between mb-2">
           <div>
-            <h3 className="font-semibold text-white text-lg">{patient.name}</h3>
-            <p className="text-sm text-zinc-400 mt-1">
+            <h3 className="font-semibold text-sidebar-foreground text-lg">{patient.name}</h3>
+            <p className="text-sm text-sidebar-foreground/70 mt-1">
               {patient.gender} · {patient.age} years
             </p>
           </div>
-          <span className="text-sm font-medium text-zinc-300 bg-white/10 px-3 py-2 rounded-full border border-white/10">
+          <span className="text-sm font-medium text-sidebar-foreground/80 bg-sidebar-foreground/10 px-3 py-2 rounded-full border border-sidebar-foreground/20">
             {patient.patientId}
           </span>
         </div>
@@ -172,7 +161,7 @@ export function VisitDetails({ patient, visitTypeColor, selectedIndex = -1, tota
             <Badge
               key={condition}
               variant="secondary"
-              className="condition-badge px-3 py-1 text-xs font-medium border rounded-full bg-white/10 text-zinc-200 border-white/10"
+              className="condition-badge px-3 py-1 text-xs font-medium border rounded-full bg-sidebar-foreground/10 text-sidebar-foreground border-sidebar-foreground/20"
             >
               {condition}
             </Badge>
@@ -180,22 +169,22 @@ export function VisitDetails({ patient, visitTypeColor, selectedIndex = -1, tota
         </div>
 
         {/* Divider */}
-        <div className="h-px bg-white/10 my-5" />
+        <div className="h-px bg-sidebar-foreground/15 my-5" />
 
         {/* Info Rows */}
         <div className="space-y-4 flex-1">
           {patient.lastChecked && (
             <div className="info-row flex items-start gap-4">
               <div className="flex items-center gap-2 w-28 shrink-0">
-                <Calendar className="h-4 w-4 text-zinc-500" />
-                <span className="text-sm text-zinc-400">Last Checked</span>
+                <Calendar className="h-4 w-4 text-sidebar-foreground/60" />
+                <span className="text-sm text-sidebar-foreground/70">Last Checked</span>
               </div>
-              <div className="text-sm text-zinc-200 flex-1">
+              <div className="text-sm text-sidebar-foreground flex-1">
                 {patient.lastChecked}
                 {patient.lastCheckedLink && (
-                  <span className="block mt-1 text-zinc-400">
+                  <span className="block mt-1 text-sidebar-foreground/70">
                     Prescription{' '}
-                    <a href="#" className="text-white font-medium hover:underline inline-flex items-center gap-1">
+                    <a href="#" className="text-sidebar-foreground font-medium hover:underline inline-flex items-center gap-1">
                       {patient.lastCheckedLink}
                     </a>
                   </span>
@@ -207,28 +196,28 @@ export function VisitDetails({ patient, visitTypeColor, selectedIndex = -1, tota
           {patient.observations && (
             <div className="info-row flex items-start gap-4">
               <div className="flex items-center gap-2 w-28 shrink-0">
-                <Stethoscope className="h-4 w-4 text-zinc-400" />
-                <span className="text-sm text-zinc-400">Observation</span>
+                <Stethoscope className="h-4 w-4 text-sidebar-foreground/70" />
+                <span className="text-sm text-sidebar-foreground/70">Observation</span>
               </div>
-              <p className="text-sm text-zinc-200 flex-1 leading-relaxed">{patient.observations}</p>
+              <p className="text-sm text-sidebar-foreground flex-1 leading-relaxed">{patient.observations}</p>
             </div>
           )}
 
           {patient.prescription && patient.prescription.length > 0 && (
             <div className="info-row flex items-start gap-4">
               <div className="flex items-center gap-2 w-28 shrink-0">
-                <Pill className="h-4 w-4 text-zinc-400" />
-                <span className="text-sm text-zinc-400">Prescription</span>
+                <Pill className="h-4 w-4 text-sidebar-foreground/70" />
+                <span className="text-sm text-sidebar-foreground/70">Prescription</span>
               </div>
-              <div className="text-sm text-zinc-200 flex-1 space-y-2">
+              <div className="text-sm text-sidebar-foreground flex-1 space-y-2">
                 {patient.prescription.map((rx, idx) => (
                   <div key={idx} className="flex items-center gap-2">
-                    <span className="h-1 w-1 rounded-full bg-zinc-400" />
+                    <span className="h-1 w-1 rounded-full bg-sidebar-foreground/70" />
                     <span className="font-medium">{rx.medication}</span>
-                    <span className="text-zinc-400">·</span>
-                    <span className="text-zinc-400">{rx.dosage}</span>
+                    <span className="text-sidebar-foreground/70">·</span>
+                    <span className="text-sidebar-foreground/70">{rx.dosage}</span>
                     {rx.frequency && (
-                      <span className="text-xs text-zinc-400 bg-white/10 px-2 py-1 rounded-full border border-white/10">
+                      <span className="text-xs text-sidebar-foreground/70 bg-sidebar-foreground/10 px-2 py-1 rounded-full border border-sidebar-foreground/20">
                         {rx.frequency}
                       </span>
                     )}
@@ -243,7 +232,7 @@ export function VisitDetails({ patient, visitTypeColor, selectedIndex = -1, tota
         <div className="pt-4 mt-auto">
           <a
             href={`/patients/${patient.id}`}
-            className="flex items-center justify-center w-full py-2 text-sm font-medium text-white bg-white/10 hover:bg-white/20 border border-white/10 rounded-lg transition-colors"
+            className="flex items-center justify-center w-full py-2 text-sm font-medium text-sidebar-foreground bg-sidebar-foreground/10 hover:bg-sidebar-foreground/20 border border-sidebar-foreground/20 rounded-lg transition-colors"
           >
             View Full Profile
           </a>

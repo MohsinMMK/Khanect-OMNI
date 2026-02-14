@@ -2,7 +2,7 @@
 
 import { useState } from 'react'
 import { PriorityAlert } from '@/components/dashboard/facilities/PriorityAlert'
-import { AlertTriangle, Info, ShieldAlert } from 'lucide-react'
+import { Info } from 'lucide-react'
 
 const INITIAL_ALERTS = [
   { id: '1', title: 'URGENT: Water Leak Detected', message: 'Maintenance team needed immediately at Ward 5, Room 512. Water leak from ceiling affecting patient area. Shut-off valve location: Utility Room 5B.' },
@@ -20,8 +20,8 @@ export default function FacilitiesAlertsPage() {
   return (
     <div className="p-8 space-y-6">
       <div>
-        <h1 className="text-2xl font-semibold text-neutral-100">Alerts</h1>
-        <p className="text-sm text-neutral-400 mt-1">Priority notifications and broadcasts</p>
+        <h1 className="text-2xl font-semibold text-foreground">Alerts</h1>
+        <p className="text-sm text-muted-foreground mt-1">Priority notifications and broadcasts</p>
       </div>
 
       <div className="space-y-2">
@@ -35,10 +35,10 @@ export default function FacilitiesAlertsPage() {
         ))}
 
         {alerts.length === 0 && (
-          <div className="flex flex-col items-center justify-center rounded-2xl border-2 border-dashed border-neutral-700 bg-neutral-800/30 p-16 text-center">
-            <Info className="h-10 w-10 text-neutral-500 mb-4" />
-            <h2 className="text-lg font-semibold text-neutral-200 mb-2">All Clear</h2>
-            <p className="text-sm text-neutral-400">No active alerts at this time.</p>
+          <div className="flex flex-col items-center justify-center rounded-2xl border-2 border-dashed border-border bg-card p-16 text-center">
+            <Info className="h-10 w-10 text-muted-foreground mb-4" />
+            <h2 className="text-lg font-semibold text-foreground mb-2">All Clear</h2>
+            <p className="text-sm text-muted-foreground">No active alerts at this time.</p>
           </div>
         )}
       </div>

@@ -41,9 +41,9 @@ interface PatientCardProps {
 }
 
 const diagnosisColors = {
-  critical: 'bg-red-100 text-red-700 border-red-200',
-  stable: 'bg-green-100 text-green-700 border-green-200',
-  observation: 'bg-amber-100 text-amber-700 border-amber-200',
+  critical: 'bg-destructive/20 text-destructive border-destructive/30',
+  stable: 'bg-accent/20 text-accent border-accent/30',
+  observation: 'bg-secondary text-secondary-foreground border-border',
 }
 
 export function PatientCard({ patient, isActive = false, onAction }: PatientCardProps) {
@@ -55,11 +55,11 @@ export function PatientCard({ patient, isActive = false, onAction }: PatientCard
   const getVitalStatus = (type: string, value: number) => {
     switch (type) {
       case 'heartRate':
-        return value < 60 || value > 100 ? 'text-red-500' : 'text-green-600'
+        return value < 60 || value > 100 ? 'text-destructive' : 'text-accent'
       case 'spO2':
-        return value < 95 ? 'text-red-500' : 'text-green-600'
+        return value < 95 ? 'text-destructive' : 'text-accent'
       case 'temperature':
-        return value < 36 || value > 37.5 ? 'text-amber-500' : 'text-green-600'
+        return value < 36 || value > 37.5 ? 'text-destructive' : 'text-accent'
       default:
         return 'text-foreground'
     }
@@ -73,8 +73,8 @@ export function PatientCard({ patient, isActive = false, onAction }: PatientCard
       <Card className={cn(
         'transition-all duration-300 border-2',
         isActive 
-          ? 'border-accent-green shadow-lg' 
-          : 'border-transparent hover:border-accent-green/50'
+          ? 'border-primary shadow-elevated' 
+          : 'border-transparent hover:border-primary/50'
       )}>
         <CardContent className="p-5">
           {/* Header: Name & Room */}
@@ -105,7 +105,7 @@ export function PatientCard({ patient, isActive = false, onAction }: PatientCard
           </div>
 
           {/* Vitals Grid */}
-          <div className="grid grid-cols-4 gap-3 p-3 bg-cream rounded-lg mb-4">
+          <div className="grid grid-cols-4 gap-3 p-3 bg-muted rounded-lg mb-4">
             <div className="text-center">
               <Heart className={cn('h-4 w-4 mx-auto mb-1', getVitalStatus('heartRate', patient.vitals.heartRate))} />
               <p className={cn('text-sm font-medium', getVitalStatus('heartRate', patient.vitals.heartRate))}>
@@ -114,7 +114,7 @@ export function PatientCard({ patient, isActive = false, onAction }: PatientCard
               <p className="text-[10px] text-muted-foreground">BPM</p>
             </div>
             <div className="text-center">
-              <Activity className="h-4 w-4 mx-auto mb-1 text-blue-500" />
+              <Activity className="h-4 w-4 mx-auto mb-1 text-accent" />
               <p className="text-sm font-medium">
                 {patient.vitals.bloodPressure.systolic}/{patient.vitals.bloodPressure.diastolic}
               </p>
@@ -138,7 +138,7 @@ export function PatientCard({ patient, isActive = false, onAction }: PatientCard
 
           {/* Recent Notes */}
           {patient.recentNotes && (
-            <div className="p-3 bg-accent-green/10 rounded-lg mb-4">
+            <div className="p-3 bg-secondary rounded-lg mb-4">
               <p className="text-xs text-muted-foreground mb-1">Recent Notes</p>
               <p className="text-sm text-foreground line-clamp-2">{patient.recentNotes}</p>
             </div>
@@ -147,22 +147,25 @@ export function PatientCard({ patient, isActive = false, onAction }: PatientCard
           {/* Quick Actions */}
           <div className="flex gap-2">
             <button 
+              type="button"
               onClick={() => onAction?.('notes')}
-              className="flex-1 flex items-center justify-center gap-1 py-2 px-3 bg-accent-yellow/20 hover:bg-accent-yellow/30 rounded-lg text-xs font-medium transition-colors"
+              className="flex-1 flex items-center justify-center gap-1 py-2 px-3 bg-secondary hover:bg-secondary/80 rounded-lg text-xs font-medium transition-colors"
             >
               <FileText className="h-3.5 w-3.5" />
               Notes
             </button>
             <button 
+              type="button"
               onClick={() => onAction?.('orders')}
-              className="flex-1 flex items-center justify-center gap-1 py-2 px-3 bg-accent-pink/20 hover:bg-accent-pink/30 rounded-lg text-xs font-medium transition-colors"
+              className="flex-1 flex items-center justify-center gap-1 py-2 px-3 bg-accent/20 hover:bg-accent/30 rounded-lg text-xs font-medium transition-colors"
             >
               <Pill className="h-3.5 w-3.5" />
               Orders
             </button>
             <button 
+              type="button"
               onClick={() => onAction?.('vitals')}
-              className="flex-1 flex items-center justify-center gap-1 py-2 px-3 bg-accent-sage/20 hover:bg-accent-sage/30 rounded-lg text-xs font-medium transition-colors"
+              className="flex-1 flex items-center justify-center gap-1 py-2 px-3 bg-primary/15 hover:bg-primary/25 rounded-lg text-xs font-medium transition-colors"
             >
               <Stethoscope className="h-3.5 w-3.5" />
               Vitals

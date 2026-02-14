@@ -140,26 +140,26 @@ export const priorityConfig: Record<PriorityLevel, {
 }> = {
   critical: {
     label: 'Critical',
-    borderClass: 'border-red-400',
-    bgClass: 'bg-red-50',
+    borderClass: 'border-destructive',
+    bgClass: 'bg-destructive/10',
     icon: AlertCircle,
   },
   high: {
     label: 'High',
-    borderClass: 'border-zinc-400',
-    bgClass: 'bg-zinc-100',
+    borderClass: 'border-border',
+    bgClass: 'bg-muted',
     icon: Clock,
   },
   medium: {
     label: 'Medium',
-    borderClass: 'border-zinc-300',
-    bgClass: 'bg-zinc-50',
+    borderClass: 'border-border/70',
+    bgClass: 'bg-muted/80',
     icon: Clock,
   },
   low: {
     label: 'Low',
-    borderClass: 'border-zinc-200',
-    bgClass: 'bg-white',
+    borderClass: 'border-border/50',
+    bgClass: 'bg-card',
     icon: CheckCircle2,
   },
 }
@@ -172,39 +172,39 @@ export const visitTypeConfig: Record<string, {
   icon: React.ComponentType<{ className?: string }>
 }> = {
   'Emergency Visit': {
-    iconBg: 'bg-zinc-800',
-    selectedBg: 'bg-zinc-700/80',
-    timeBadgeBg: 'bg-zinc-200',
+    iconBg: 'bg-primary',
+    selectedBg: 'bg-sidebar/80',
+    timeBadgeBg: 'bg-muted',
     icon: Stethoscope
   },
   'Routine Check-Up': {
-    iconBg: 'bg-zinc-600',
-    selectedBg: 'bg-zinc-700/80',
-    timeBadgeBg: 'bg-zinc-200',
+    iconBg: 'bg-accent',
+    selectedBg: 'bg-sidebar/80',
+    timeBadgeBg: 'bg-muted',
     icon: ClipboardCheck
   },
   'Video Consultation': {
-    iconBg: 'bg-zinc-500',
-    selectedBg: 'bg-zinc-700/80',
-    timeBadgeBg: 'bg-zinc-200',
+    iconBg: 'bg-secondary-foreground',
+    selectedBg: 'bg-sidebar/80',
+    timeBadgeBg: 'bg-muted',
     icon: Video
   },
   'Report': {
-    iconBg: 'bg-zinc-400',
-    selectedBg: 'bg-zinc-700/80',
-    timeBadgeBg: 'bg-zinc-200',
+    iconBg: 'bg-muted-foreground',
+    selectedBg: 'bg-sidebar/80',
+    timeBadgeBg: 'bg-muted',
     icon: Plus
   },
   'Follow-up': {
-    iconBg: 'bg-zinc-500',
-    selectedBg: 'bg-zinc-700/80',
-    timeBadgeBg: 'bg-zinc-200',
+    iconBg: 'bg-secondary-foreground',
+    selectedBg: 'bg-sidebar/80',
+    timeBadgeBg: 'bg-muted',
     icon: ClipboardCheck
   },
   'Consultation': {
-    iconBg: 'bg-zinc-600',
-    selectedBg: 'bg-zinc-700/80',
-    timeBadgeBg: 'bg-zinc-200',
+    iconBg: 'bg-accent',
+    selectedBg: 'bg-sidebar/80',
+    timeBadgeBg: 'bg-muted',
     icon: Stethoscope
   },
 }
@@ -268,30 +268,30 @@ export function PatientList({ isLoading = false, onSelectPatient, selectedPatien
             {!isSelected && (
               <div className={cn(
                 'absolute left-0 top-3 bottom-3 w-0.5 rounded-full',
-                patient.priority === 'critical' && 'bg-red-400',
-                patient.priority === 'high' && 'bg-zinc-400',
-                patient.priority === 'medium' && 'bg-zinc-300',
-                patient.priority === 'low' && 'bg-zinc-200',
+                patient.priority === 'critical' && 'bg-destructive',
+                patient.priority === 'high' && 'bg-border',
+                patient.priority === 'medium' && 'bg-border/70',
+                patient.priority === 'low' && 'bg-border/50',
               )} />
             )}
 
             {/* Avatar with Icon */}
             <div className={cn(
               'h-10 w-10 rounded-full flex items-center justify-center shrink-0',
-              isSelected ? 'bg-white/90' : config.iconBg
+              isSelected ? 'bg-sidebar-foreground/90' : config.iconBg
             )}>
               <IconComponent className={cn(
                 'h-4 w-4',
-                isSelected ? 'text-zinc-800' : 'text-white'
+                isSelected ? 'text-sidebar' : 'text-primary-foreground'
               )} />
             </div>
 
             {/* Info */}
             <div className="flex-1 min-w-0">
-              <p className={cn("text-sm font-medium truncate", isSelected ? "text-white" : "text-foreground")}>
+              <p className={cn("text-sm font-medium truncate", isSelected ? "text-sidebar-foreground" : "text-foreground")}>
                 {patient.name}
               </p>
-              <p className={cn("text-xs truncate mt-1", isSelected ? "text-white/70" : "text-muted-foreground")}>
+              <p className={cn("text-xs truncate mt-1", isSelected ? "text-sidebar-foreground/70" : "text-muted-foreground")}>
                 {patient.visitType}
               </p>
             </div>

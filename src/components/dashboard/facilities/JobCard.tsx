@@ -3,11 +3,9 @@
 import * as React from "react"
 import { motion, AnimatePresence } from "framer-motion"
 import { 
-  MapPin, 
   Clock, 
   CheckCircle2, 
   AlertCircle,
-  Camera,
   ArrowRight,
   MoreVertical
 } from "lucide-react"
@@ -40,16 +38,10 @@ export function JobCard({
   const [isExpanded, setIsExpanded] = React.useState(false)
 
   const priorityColor = {
-    critical: "bg-red-500 text-white border-red-600",
-    high: "bg-orange-500 text-white border-orange-600",
-    normal: "bg-blue-500 text-white border-blue-600",
-    low: "bg-slate-500 text-white border-slate-600",
-  }
-
-  const statusColor = {
-    pending: "bg-slate-100 text-slate-600",
-    in_progress: "bg-amber-100 text-amber-700 border-amber-200",
-    completed: "bg-emerald-100 text-emerald-700",
+    critical: "bg-destructive text-destructive-foreground border-destructive/70",
+    high: "bg-accent text-accent-foreground border-accent/70",
+    normal: "bg-primary text-primary-foreground border-primary/70",
+    low: "bg-secondary text-secondary-foreground border-border",
   }
 
   return (
@@ -64,16 +56,16 @@ export function JobCard({
       <Card 
         className={cn(
           "overflow-hidden border-2 transition-colors relative cursor-pointer group",
-          status === 'in_progress' ? "border-emerald-500/50 shadow-lg shadow-emerald-500/10" : "border-transparent shadow-sm hover:shadow-md",
-          "bg-white"
+          status === 'in_progress' ? "border-primary/50 shadow-elevated" : "border-border shadow-soft hover:shadow-elevated",
+          "bg-card"
         )}
         onClick={() => setIsExpanded(!isExpanded)}
       >
         {/* Progress Bar for In Progress */}
         {status === 'in_progress' && (
-          <div className="absolute top-0 left-0 w-full h-1 bg-emerald-100">
+          <div className="absolute top-0 left-0 w-full h-1 bg-muted">
              <motion.div 
-               className="h-full bg-emerald-500"
+               className="h-full bg-primary"
                initial={{ width: "0%" }}
                animate={{ width: "60%" }}
                transition={{ duration: 2, repeat: Infinity, ease: "easeInOut", repeatType: "reverse" }}
@@ -88,19 +80,19 @@ export function JobCard({
                  <Badge variant="outline" className={cn("font-bold uppercase tracking-wider text-[10px]", priorityColor[priority])}>
                     {priority}
                  </Badge>
-                 <span className="text-xs text-neutral-400 flex items-center gap-1">
+                 <span className="text-xs text-muted-foreground flex items-center gap-1">
                     <Clock className="h-3 w-3" /> {timeAgo}
                  </span>
               </div>
-              <h3 className="text-2xl font-bold text-neutral-900 leading-tight">
+              <h3 className="text-2xl font-bold text-foreground leading-tight">
                 {location}
               </h3>
-              <p className="text-lg text-neutral-600 font-medium">
+              <p className="text-lg text-muted-foreground font-medium">
                 {task}
               </p>
             </div>
             
-            <Button variant="ghost" size="icon" className="text-neutral-300">
+            <Button variant="ghost" size="icon" className="text-muted-foreground hover:bg-muted">
                <MoreVertical className="h-5 w-5" />
             </Button>
           </div>
@@ -109,7 +101,7 @@ export function JobCard({
             {status === 'pending' && (
                <Button 
                 size="lg" 
-                className="w-full h-14 text-lg font-bold bg-neutral-900 hover:bg-neutral-800 shadow-xl shadow-neutral-900/10 transition-all active:scale-95"
+                className="w-full h-14 text-lg font-bold bg-primary text-primary-foreground hover:bg-primary/90 transition-all active:scale-95"
                 onClick={(e) => {
                   e.stopPropagation()
                   onStart?.()
@@ -125,7 +117,7 @@ export function JobCard({
                 <Button 
                   size="lg" 
                   variant="outline"
-                  className="h-14 flex-1 border-neutral-200 text-neutral-500 hover:bg-neutral-50"
+                  className="h-14 flex-1 border-border text-muted-foreground hover:bg-muted"
                   onClick={(e) => e.stopPropagation()}
                 >
                   <AlertCircle className="mr-2 h-5 w-5" />
@@ -133,7 +125,7 @@ export function JobCard({
                 </Button>
                 <Button 
                   size="lg" 
-                  className="h-14 flex-[2] bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-lg shadow-xl shadow-emerald-600/20 active:scale-95 transition-all"
+                  className="h-14 flex-[2] bg-accent hover:bg-accent/90 text-accent-foreground font-bold text-lg active:scale-95 transition-all"
                   onClick={(e) => {
                     e.stopPropagation()
                     onComplete?.()
@@ -154,20 +146,20 @@ export function JobCard({
                     initial={{ height: 0, opacity: 0 }}
                     animate={{ height: "auto", opacity: 1 }}
                     exit={{ height: 0, opacity: 0 }}
-                    className="px-5 pb-5 bg-neutral-50/50 pt-2"
+                    className="px-5 pb-5 bg-muted/40 pt-2"
                 >
-                  <div className="grid grid-cols-2 gap-4 text-sm text-neutral-500 pt-4 border-t border-neutral-100">
+                  <div className="grid grid-cols-2 gap-4 text-sm text-muted-foreground pt-4 border-t border-border/60">
                      <div>
-                        <span className="block text-xs uppercase font-bold text-neutral-400 mb-1">Reported By</span>
+                        <span className="block text-xs uppercase font-bold text-muted-foreground mb-1">Reported By</span>
                         Dr. Smith (ER)
                      </div>
                      <div>
-                        <span className="block text-xs uppercase font-bold text-neutral-400 mb-1">Category</span>
+                        <span className="block text-xs uppercase font-bold text-muted-foreground mb-1">Category</span>
                         Sanitation / Spill
                      </div>
                      <div className="col-span-2">
-                        <span className="block text-xs uppercase font-bold text-neutral-400 mb-1">Notes</span>
-                        "Large coffee spill near nurses station. Slippery."
+                        <span className="block text-xs uppercase font-bold text-muted-foreground mb-1">Notes</span>
+                        &quot;Large coffee spill near nurses station. Slippery.&quot;
                      </div>
                   </div>
                 </motion.div>

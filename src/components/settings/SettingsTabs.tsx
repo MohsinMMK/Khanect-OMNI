@@ -19,14 +19,15 @@ const tabs: { id: Tab; label: string; icon: React.ComponentType<{ className?: st
 
 export function SettingsTabs({ activeTab, onTabChange }: SettingsTabsProps) {
   return (
-    <div className="flex space-x-6 border-b border-neutral-200">
+    <div className="flex space-x-6 border-b border-border">
       {tabs.map(({ id, label, icon: Icon }) => (
         <button
           key={id}
+          type="button"
           onClick={() => onTabChange(id)}
           className={`flex items-center gap-2 pb-3 text-sm font-medium transition-colors border-b-2 -mb-px ${
             activeTab === id
-              ? 'border-accent-pink text-foreground'
+              ? 'border-primary text-foreground'
               : 'border-transparent text-muted-foreground hover:text-foreground'
           }`}
         >
