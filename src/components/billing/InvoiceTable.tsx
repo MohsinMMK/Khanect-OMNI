@@ -76,19 +76,19 @@ export function InvoiceTable() {
                   <td className="py-3 pr-4 text-foreground/50">{inv.recipient}</td>
                   <td className="py-3 pr-4 text-foreground/50">{inv.due}</td>
                   <td className="py-3 pr-4">
-                    <span className={cn('text-xs px-2.5 py-1 rounded-full font-medium', statusStyles[inv.status])}>
+                    <span className={cn('text-xs px-2 py-1 rounded-full font-medium', statusStyles[inv.status])}>
                       {inv.status}
                     </span>
                   </td>
                   <td className="py-3 text-right">
                     <div className="flex items-center justify-end gap-1">
-                      <button className="p-1.5 rounded-md hover:bg-cream transition-colors text-foreground/30 hover:text-foreground/60">
+                      <button className="p-2 rounded-md hover:bg-cream transition-colors text-foreground/30 hover:text-foreground/60">
                         <Copy className="w-3.5 h-3.5" />
                       </button>
-                      <button className="p-1.5 rounded-md hover:bg-cream transition-colors text-foreground/30 hover:text-foreground/60">
+                      <button className="p-2 rounded-md hover:bg-cream transition-colors text-foreground/30 hover:text-foreground/60">
                         <Download className="w-3.5 h-3.5" />
                       </button>
-                      <button className="p-1.5 rounded-md hover:bg-cream transition-colors text-foreground/30 hover:text-foreground/60">
+                      <button className="p-2 rounded-md hover:bg-cream transition-colors text-foreground/30 hover:text-foreground/60">
                         <Send className="w-3.5 h-3.5" />
                       </button>
                     </div>

@@ -21,18 +21,18 @@ export function PatientHistoryCard({
 
       <div className="space-y-3">
         {history.map((item, index) => (
-          <div key={index} className="flex items-start gap-3 p-4 bg-[#F2EBFA] rounded-xl relative group hover:shadow-sm transition-shadow">
+          <div key={index} className="flex items-start gap-3 p-4 bg-muted border border-border rounded-xl relative group hover:shadow-sm transition-shadow">
             {/* Icon */}
-            <div className={`w-10 h-10 rounded-full flex items-center justify-center shrink-0 ${index % 2 === 0 ? 'bg-blue-100/50 text-blue-600' : 'bg-pink-100/50 text-pink-600'}`}>
+            <div className="w-10 h-10 rounded-full flex items-center justify-center shrink-0 bg-secondary text-muted-foreground">
                <Briefcase className="w-5 h-5" />
             </div>
 
             {/* Content */}
             <div className="flex flex-col gap-1.5 flex-1 min-w-0">
                <span className="font-bold text-foreground text-sm leading-tight">{item.condition}</span>
-               
+
                {item.code && (
-                  <span className="bg-[#EADCF8] text-purple-900 text-[10px] font-bold px-2 py-0.5 rounded-md w-fit">
+                  <span className="bg-border text-muted-foreground text-[10px] font-bold px-2 py-0.5 rounded-md w-fit">
                     {item.code}
                   </span>
                )}

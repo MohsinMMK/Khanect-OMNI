@@ -76,7 +76,7 @@ export function DocumentsPage() {
               key={filter}
               onClick={() => setActiveFilter(filter)}
               className={cn(
-                'rounded-full px-4 py-1.5 text-sm transition-colors',
+                'rounded-full px-4 py-2 text-sm transition-colors',
                 activeFilter === filter
                   ? 'bg-accent-pink/20 text-foreground'
                   : 'text-muted-foreground hover:text-foreground'
@@ -98,7 +98,7 @@ export function DocumentsPage() {
                 <doc.Icon className={cn('w-5 h-5', colors.text)} />
               </div>
               <h3 className="text-sm font-semibold mt-3">{doc.name}</h3>
-              <span className={cn('inline-block text-xs rounded-full px-2 py-0.5 mt-1', colors.bg, colors.text)}>
+              <span className={cn('inline-block text-xs rounded-full px-2 py-1 mt-1', colors.bg, colors.text)}>
                 {doc.type}
               </span>
               <div className="flex items-center justify-between mt-3 text-xs text-muted-foreground">
@@ -108,10 +108,10 @@ export function DocumentsPage() {
               </div>
               {/* Hover actions */}
               <div className="absolute top-4 right-4 flex items-center gap-1 opacity-0 group-hover:opacity-100 transition">
-                <button className="p-1.5 rounded-lg hover:bg-neutral-100">
+                <button className="p-2 rounded-lg hover:bg-neutral-100">
                   <Download className="w-4 h-4 text-muted-foreground" />
                 </button>
-                <button className="p-1.5 rounded-lg hover:bg-neutral-100">
+                <button className="p-2 rounded-lg hover:bg-neutral-100">
                   <Eye className="w-4 h-4 text-muted-foreground" />
                 </button>
               </div>

@@ -44,7 +44,7 @@ export function RevenueDonut() {
         </div>
         <div className="flex justify-center gap-4 mt-3">
           {data.map((item, i) => (
-            <div key={i} className="flex items-center gap-1.5">
+            <div key={i} className="flex items-center gap-1">
               <div className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: item.color }} />
               <span className="text-xs text-foreground/60">{item.name}</span>
             </div>

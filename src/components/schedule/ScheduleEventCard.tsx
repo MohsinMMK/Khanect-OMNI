@@ -68,14 +68,14 @@ export function ScheduleEventCard({ event, index, cardHeight }: ScheduleEventCar
             {event.title}
           </p>
           {event.location && (
-            <p className={cn('text-[11px] leading-tight line-clamp-3 mt-0.5', isDark ? 'text-white/60' : 'text-muted-foreground')}>
+            <p className={cn('text-[11px] leading-tight line-clamp-3 mt-1', isDark ? 'text-white/60' : 'text-muted-foreground')}>
               {event.location}
             </p>
           )}
         </div>
 
         <button className={cn(
-          'opacity-0 group-hover:opacity-100 transition-opacity p-0.5 rounded',
+          'opacity-0 group-hover:opacity-100 transition-opacity p-1 rounded',
           isDark ? 'hover:bg-white/10' : 'hover:bg-black/5'
         )}>
           <MoreHorizontal className={cn('h-4 w-4', isDark ? 'text-white/60' : 'text-muted-foreground')} />
@@ -84,7 +84,7 @@ export function ScheduleEventCard({ event, index, cardHeight }: ScheduleEventCar
 
       {/* Row 2: Time range */}
       {!isTiny && (
-        <p className={cn('text-[11px] mt-1.5', isDark ? 'text-white/50' : 'text-muted-foreground')}>
+        <p className={cn('text-[11px] mt-2', isDark ? 'text-white/50' : 'text-muted-foreground')}>
           {event.startTime} – {event.endTime}
         </p>
       )}
@@ -140,7 +140,7 @@ export function ScheduleEventCard({ event, index, cardHeight }: ScheduleEventCar
             <span
               key={tag}
               className={cn(
-                'text-[9px] px-2 py-0.5 rounded-full font-medium',
+                'text-[9px] px-2 py-1 rounded-full font-medium',
                 colorConfig.tagBg,
                 colorConfig.tagText
               )}
@@ -165,7 +165,7 @@ export function ScheduleEventCard({ event, index, cardHeight }: ScheduleEventCar
       {/* Row 8: Status badge */}
       {!isCompact && event.badge && (
         <span className={cn(
-          'mt-2 text-[9px] px-2 py-0.5 rounded-full font-medium self-start',
+          'mt-2 text-[9px] px-2 py-1 rounded-full font-medium self-start',
           'bg-accent-sage text-foreground'
         )}>
           {event.badge}

@@ -16,6 +16,7 @@
 > **Stack:** Next.js 16.1.6 | shadcn/ui | Supabase | TypeScript  
 > **Package Manager:** Bun  
 > **Database:** Mina Database (`bkqihlaqmgerkarmbqzm`)
+> **Design:** Minimal Monochromatic with Subtle Glassmorphism
 
 ---
 
@@ -25,7 +26,7 @@
 
 - Next.js 16.1.6 with Bun, TypeScript, Tailwind CSS v4
 - shadcn/ui components (button, card, input, avatar, badge, label, select, dialog, skeleton, command, table, separator, sonner)
-- Custom design tokens (cream, accent colors, dark sidebar)
+- **Minimal Design System** - Monochromatic grayscale palette
 - Supabase client configured with Mina Database
 - Project structure with route groups
 
@@ -57,7 +58,7 @@ Completed:
 2. ✅ Created GreetingHeader with dynamic time-based greeting
 3. ✅ Created StatsCard reusable widget component
 4. ✅ Built MiniCalendar with month navigation and appointment indicators
-5. ✅ Built PatientList widget with status badges
+5. ✅ Built PatientList widget with **minimal priority indicators** (thin left border)
 6. ✅ Integrated all widgets into dashboard page
 
 ### ✅ Phase 5: Provider (Clinical Persona) - COMPLETE
@@ -158,6 +159,31 @@ Completed:
 10. ✅ Built DocumentsPage with search, category filters (All/Reports/Forms/Policies/Templates), and 9 mock documents in responsive card grid
 11. ✅ Updated AppShell to hide RightSidebar on `/settings` and `/documents` routes
 
+### ✅ Phase 13: Minimal Monochromatic Redesign - COMPLETE
+
+Completed:
+
+1. ✅ **New Color Palette** - Pure monochromatic grayscale:
+   - Background: `#fafafa` (soft white)
+   - Text: `#18181b` (near black)
+   - Muted: `#71717a` (medium gray)
+   - Borders: `#e4e4e7` (light gray)
+   - Sidebar: `#09090b` (near black)
+   - Single accent: `#64748b` (slate gray)
+2. ✅ **Patient Cards Redesign**:
+   - Thin left border priority indicator (not colored glow)
+   - Only grayscale + one red for critical
+   - Clean white cards with subtle borders
+3. ✅ **Visit Details Panel** - Minimal white card with zinc borders
+4. ✅ **Stats Cards** - Light zinc gradients, grayscale charts
+5. ✅ **Filter Tabs** - Dark zinc-900 active state (no colors)
+6. ✅ **Removed all bright colors** - No pink, blue, yellow accents
+7. ✅ **Subtle glassmorphism** - 5% opacity frosted glass effect
+8. ✅ **Typography** - Clean Inter font with tight tracking
+9. ✅ **Spacing** - Maximum whitespace, generous padding
+10. ✅ **Semantic Tokens Enforced** - All components use design token classes (`bg-muted`, `text-foreground`, `border-border`, `text-destructive`) instead of hardcoded colors. Patient detail sidebar components (AllergiesCard, PatientAllergiesCard, PatientHistoryCard) converted from hardcoded hex/zinc values to semantic tokens.
+11. ✅ **Unified Patient List + Visit Details** - Both panels wrapped in a single shared card (`bg-card rounded-3xl border-border p-10`). Fixed height container (`h-[485px]`) fits 6 visible patient cards; remaining patients accessible via hidden-scrollbar scroll. All selected cards use unified `bg-zinc-700/80 backdrop-blur-xl` glassmorphism matching the Visit Details panel. Visit Details uses light-on-dark text (white/zinc-200/zinc-400). Concave inverted corners (16px) at connection points: first patient = bottom only, middle = both, last = top only. Visit Details left-side rounding is dynamic based on selected patient position. 8 mock patients total.
+
 ---
 
 ## Quick Start
@@ -186,36 +212,66 @@ Highly segmented, role-specific interfaces sharing a single backend. Solves cogn
 
 ## Design System
 
-### Color Palette
+### Color Palette - Minimal Monochromatic
 
-| Token           | Hex       | Usage                |
-| --------------- | --------- | -------------------- |
-| `cream`         | `#F5F3EE` | Page background      |
-| `cream-dark`    | `#EDE9E0` | Hover states         |
-| `sidebar`       | `#1C1C1C` | Dark sidebar         |
-| `accent-yellow` | `#F5D867` | Patients, warnings   |
-| `accent-pink`   | `#F5B8DB` | Sessions, highlights |
-| `accent-sage`   | `#9AAB63` | Success, payments    |
-| `accent-sky`    | `#B6CAEB` | Info, diagnostics    |
+| Token            | Hex       | Usage                          |
+| ---------------- | --------- | ------------------------------ |
+| `background`     | `#fafafa` | Page background (soft white)   |
+| `foreground`     | `#18181b` | Primary text (near black)      |
+| `muted`          | `#f4f4f5` | Secondary backgrounds          |
+| `muted-foreground`| `#71717a`| Secondary text (medium gray)   |
+| `border`         | `#e4e4e7` | Borders (light gray)           |
+| `sidebar`        | `#09090b` | Dark sidebar (near black)      |
+| `sidebar-fg`     | `#fafafa` | Sidebar text (white)           |
+| `accent`         | `#64748b` | Single subtle accent (slate)   |
+| `destructive`    | `#ef4444` | Critical/Errors only (red)     |
+
+### Design Principles
+
+1. **Monochromatic** - Grayscale only, single red for critical
+2. **Minimal** - No decorative elements, pure function
+3. **Whitespace** - Generous spacing, breathing room
+4. **Subtle** - 5% opacity glass effects, barely visible gradients
+5. **Clean** - Sharp edges, consistent 12px border radius
+6. **Semantic Tokens** - Always use design token classes (`bg-muted`, `text-foreground`, `border-border`, `text-destructive`, etc.) instead of hardcoded color values (`bg-zinc-100`, `text-red-500`, `bg-[#hex]`). This ensures global theme changes propagate everywhere.
+
+### Token Class Reference
+
+| Instead of (hardcoded)       | Use (semantic)           | CSS Variable        |
+| ---------------------------- | ------------------------ | ------------------- |
+| `bg-white`, `bg-zinc-50`    | `bg-card`                | `--card`            |
+| `bg-zinc-100`, `bg-zinc-50` | `bg-muted`               | `--muted`           |
+| `bg-zinc-200`               | `bg-secondary`           | `--secondary`       |
+| `border-zinc-200`           | `border-border`          | `--border`          |
+| `text-zinc-900`             | `text-foreground`        | `--foreground`      |
+| `text-zinc-500`             | `text-muted-foreground`  | `--muted-foreground` |
+| `text-red-500`              | `text-destructive`       | `--destructive`     |
+| `bg-[#fafafa]`              | `bg-background`          | `--background`      |
 
 ### Typography
 
 - **Font:** Inter (Google Fonts)
-- **Headings:** 600 weight, 24-32px
+- **Headings:** 600 weight, tight tracking (-0.02em)
 - **Body:** 400 weight, 14-16px
+- **Muted:** 500 weight, zinc-500 color
 
 ### Border Radius
 
-| Component                                         | Class          | Size           |
-| ------------------------------------------------- | -------------- | -------------- |
-| **Card** (base)                                   | `rounded-2xl`  | 16px (1rem)    |
-| **BentoGrid cards**                               | `rounded-2xl`  | 16px (1rem)    |
-| **Timeline event cards**                          | `rounded-xl`   | 12px (0.75rem) |
-| **PatientCardStack**                              | `rounded-2xl`  | 16px (1rem)    |
-| **Sidebar buttons (Add Event, View All Details)** | `rounded-full` | Pill shape     |
-| **Month selector (Feb 2026)**                     | `rounded-full` | Pill shape     |
-| **Badges**                                        | `rounded-full` | Pill shape     |
-| **Buttons (default)**                             | `rounded-md`   | 6px (0.375rem) |
+| Component              | Class         | Size |
+| ---------------------- | ------------- | ---- |
+| Cards                  | `rounded-xl`  | 12px |
+| Buttons                | `rounded-lg`  | 8px  |
+| Badges                 | `rounded-full`| Pill |
+| Inputs                 | `rounded-lg`  | 8px  |
+
+### Priority Indicators (Patient Cards)
+
+| Priority  | Visual Indicator                    |
+| --------- | ----------------------------------- |
+| Critical  | Red left border (`border-red-400`)  |
+| High      | Gray left border (`border-zinc-400`)|
+| Medium    | Light border (`border-zinc-300`)    |
+| Low       | Subtle border (`border-zinc-200`)   |
 
 ---
 
@@ -229,6 +285,13 @@ khanect-omni/
 │   │   ├── RIGHT_SIDEBAR.md        # RightSidebar + Timeline specs
 │   │   └── ...                     # 8 spec files total
 │   └── codebase/                   # System-level docs (stack, architecture, etc.)
+├── .superdesign/                   # Superdesign agent context
+│   └── init/                       # UI context for design iterations
+│       ├── components.md           # Shared UI primitives
+│       ├── layouts.md              # Layout components
+│       ├── routes.md               # Route mappings
+│       ├── theme.md                # Design tokens
+│       └── pages.md                # Page dependencies
 ├── src/
 │   ├── app/
 │   │   ├── (auth)/
@@ -254,7 +317,7 @@ khanect-omni/
 │   │   │   ├── facilities/history/ # Job history log
 │   │   │   ├── facilities/alerts/  # Priority alerts
 │   │   │   └── facilities/settings/ # Facilities settings
-│   │   ├── globals.css             # Design tokens
+│   │   ├── globals.css             # Design tokens (MINIMAL MONOCHROMATIC)
 │   │   ├── layout.tsx              # Root layout (Inter font)
 │   │   └── page.tsx                # Landing page
 │   ├── components/
@@ -273,17 +336,14 @@ khanect-omni/
 │   │   │   ├── GreetingHeader.tsx
 │   │   │   ├── StatsCard.tsx
 │   │   │   ├── MiniCalendar.tsx
-│   │   │   ├── PatientList.tsx
+│   │   │   ├── PatientList.tsx     # MINIMAL: Priority border indicators
 │   │   │   ├── CommandPalette.tsx
-│   │   │   ├── TopHeader.tsx       # Search bar + filter tabs
-│   │   │   ├── RightSidebar.tsx    # Calendar + Timeline (see .planning/specs/RIGHT_SIDEBAR.md)
-│   │   │   ├── Timeline.tsx        # Today's events timeline (see .planning/specs/RIGHT_SIDEBAR.md)
-│   │   │   ├── VisitDetails.tsx    # Selected patient details
-│   │   │   ├── StatsCards/         # Intelly-style stat cards
-│   │   │   │   ├── PatientsCard.tsx
-│   │   │   │   ├── VisitsSummaryCard.tsx
-│   │   │   │   ├── ConditionCard.tsx
-│   │   │   │   └── SessionsCard.tsx
+│   │   │   ├── TopHeader.tsx       # MINIMAL: Dark zinc active tabs
+│   │   │   ├── RightSidebar.tsx    # MINIMAL: Clean calendar
+│   │   │   ├── Timeline.tsx
+│   │   │   ├── VisitDetails.tsx    # MINIMAL: White card, zinc borders
+│   │   │   ├── StatsBentoCards.tsx # MINIMAL: Grayscale charts
+│   │   │   ├── InvertedCorner.tsx
 │   │   │   ├── analytics/          # Analytics components
 │   │   │   └── facilities/         # Facilities components
 │   │   ├── provider/               # Provider-specific widgets
@@ -367,7 +427,7 @@ CREATE TABLE public.tenants (
     id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
     name TEXT NOT NULL,
     slug TEXT UNIQUE NOT NULL,
-    brand_color TEXT DEFAULT '#F5B8DB',
+    brand_color TEXT DEFAULT '#64748b',  -- Updated to slate gray
     logo_url TEXT,
     features_enabled JSONB DEFAULT '{}',
     subscription_status TEXT DEFAULT 'active',
@@ -448,7 +508,7 @@ NEXT_PUBLIC_SUPABASE_ANON_KEY=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
 | `/`            | -          | Landing page                |
 | `/login`       | -          | Authentication              |
 | `/signup`      | -          | Registration with tenant    |
-| `/dashboard`   | Admin      | Command Center              |
+| `/dashboard`   | Admin      | Command Center (MINIMAL)    |
 | `/analytics`   | Admin      | Analytics & Reporting       |
 | `/provider`    | Clinical   | Patient cards & task stream |
 | `/fulfillment` | Service    | Kanban board                |
@@ -473,6 +533,7 @@ Detailed component specifications are stored in `.planning/specs/` for reference
 
 | Document                                  | Components                | Key Details                                                                                                      |
 | ----------------------------------------- | ------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| `.planning/specs/BENTO_GRID.md`              | StatsBentoCards           | Bento grid architecture, layout, component contracts, responsive behavior, StatsBentoCards composition layer     |
 | `.planning/specs/LEFT_SIDEBAR.md`            | Sidebar                   | Collapsible navigation, GSAP animations (circ.out easing), toggle button specs, nav items                        |
 | `.planning/specs/RIGHT_SIDEBAR.md`           | RightSidebar, Timeline    | Calendar grid layout, timeline slot heights (88px), card positioning logic, event data structure, color mappings |
 | `.planning/specs/CONNECTED_MASTER_DETAIL.md` | PatientList, VisitDetails | Specs for the Connected Master-Detail Card pattern, overlapping layout, and GSAP animations                      |
@@ -492,6 +553,51 @@ Card Height: slots × 88px - 6px
 
 Time Slots: 07:00, 07:30, 08:00, 08:30, 09:00, 09:30, 10:00
 ```
+
+---
+
+## Design Resources
+
+### Implementation Layer (Practical Guides)
+Quick-start documentation for developers. Keep these open while coding:
+
+| Document | Purpose | When to Use |
+|----------|---------|-------------|
+| **`docs/IMPLEMENTATION_WORKFLOW.md`** | **🚀 START HERE** — Task-based guide showing exactly what to read for each task (spacing, components, tokens, etc.) | **New developers start here!** |
+| `docs/guides/TOKENS_QUICK_REFERENCE.md` | **One-page cheat sheet** — All common tokens at a glance | **Keep this open while coding** |
+| `docs/guides/INTEGRATION_EXAMPLES.md` | **Practical patterns** — Complete component examples showing how all design systems work together | Building new components, copy/paste templates |
+| `docs/guides/IMPLEMENTATION_CHECKLIST.md` | **Prioritized tasks** — P0/P1/P2 action items for design system compliance | Sprint planning, code reviews, tracking progress |
+| `docs/guides/DESIGN_TOKENS_REFERENCE.md` | **Master token values** — Single source of truth for all spacing, color, typography, animation, and layout tokens | Setting up tokens.ts, resolving inconsistencies |
+| `docs/guides/TOKENS_QUICK_REFERENCE.md` | **One-page cheat sheet** — All common tokens at a glance | **Keep this open while coding** |
+| `docs/guides/INTEGRATION_EXAMPLES.md` | **Practical patterns** — Complete component examples showing how all design systems work together | Building new components, copy/paste templates |
+| `docs/guides/IMPLEMENTATION_CHECKLIST.md` | **Prioritized tasks** — P0/P1/P2 action items for design system compliance | Sprint planning, code reviews, tracking progress |
+| `docs/guides/IMPLEMENTATION_LAYER_GUIDE.md` | **How to use these docs** — Overview and workflow guide | Onboarding, understanding documentation structure |
+
+### Design Playbooks (Reference Material)
+Comprehensive theory and research (1000+ lines each):
+
+| Document | Topic |
+|----------|-------|
+| `docs/playbooks/TYPOGRAPHY_PLAYBOOK.md` | Typography system (311 lines) |
+| `docs/playbooks/SPACING_SYSTEMS_PLAYBOOK.md` | 8pt grid methodology (1174 lines) |
+| `docs/playbooks/ANIMATIONS_PLAYBOOK.md` | Animation principles (1641 lines) |
+| `docs/playbooks/COLOR_THEORY_PLAYBOOK.md` | Color theory and usage |
+| `docs/playbooks/LAYOUTS_AND_GRID_SYSTEMS_PLAYBOOK.md` | Grid system |
+| `docs/playbooks/COMPONENT_DESIGN_PLAYBOOK.md` | Component architecture (1999+ lines) |
+| `docs/playbooks/CSS_TIPS_TECHNIQUES_PLAYBOOK.md` | CSS best practices (1564 lines) |
+| `docs/playbooks/DESIGN_WORKFLOW_PLAYBOOK.md` | Design process |
+| `docs/playbooks/VISUAL_HIERARCHY_PLAYBOOK.md` | Hierarchy principles (886 lines) |
+
+> **Tip:** Use **Implementation Layer** docs for day-to-day coding. Reference **Playbooks** for deep-dive theory and research.
+
+### Superdesign Project
+- **Project ID:** `87070ccd-99fa-4411-941f-c676edc68b15`
+- **URL:** https://app.superdesign.dev/teams/efcf05f3-1b17-4965-aea2-c07338bb33fb/projects/87070ccd-99fa-4411-941f-c676edc68b15
+
+### Design Iterations
+- Initial: Intelly Healthcare Design (warm colors)
+- Iteration 1: Glassmorphism with priority colors
+- **Final: Minimal Monochromatic** (grayscale, subtle, clean)
 
 ---
 

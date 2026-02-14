@@ -36,7 +36,7 @@ export function CurrentTimeIndicator() {
       style={{ top: `${top}px` }}
     >
       <div className="w-16 shrink-0 flex items-center justify-center">
-        <span className="bg-accent-pink text-foreground text-[10px] font-semibold rounded-full px-2 py-0.5">
+        <span className="bg-accent-pink text-foreground text-[10px] font-semibold rounded-full px-2 py-1">
           {timeLabel}
         </span>
       </div>

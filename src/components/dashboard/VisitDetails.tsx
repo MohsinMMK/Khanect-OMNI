@@ -2,7 +2,10 @@
 
 import { useRef, useEffect } from 'react'
 import { Badge } from '@/components/ui/badge'
+import { AlertCircle, Clock, CheckCircle2, Calendar, FileText, Pill, Stethoscope } from 'lucide-react'
 import gsap from 'gsap'
+import { cn } from '@/lib/utils'
+import type { PriorityLevel } from './PatientList'
 
 export type Patient = {
   id: string
@@ -13,6 +16,7 @@ export type Patient = {
   gender: 'Male' | 'Female' | 'Other'
   visitType: string
   time: string
+  priority?: PriorityLevel
   conditions: string[]
   lastChecked?: string
   lastCheckedLink?: string
@@ -26,21 +30,53 @@ export type Patient = {
 
 interface VisitDetailsProps {
   patient: Patient | null
-  visitTypeColor?: string  // e.g., 'bg-accent-pink/30'
+  visitTypeColor?: string
+  selectedIndex?: number
+  totalPatients?: number
 }
 
-// Pastel colors for condition badges
+// Minimal priority configuration
+const priorityConfig: Record<PriorityLevel, {
+  label: string
+  className: string
+  icon: typeof AlertCircle
+}> = {
+  critical: {
+    label: 'Critical',
+    className: 'bg-red-500/20 text-red-400 border-red-500/30',
+    icon: AlertCircle,
+  },
+  high: {
+    label: 'High Priority',
+    className: 'bg-white/10 text-zinc-300 border-white/10',
+    icon: Clock,
+  },
+  medium: {
+    label: 'Medium',
+    className: 'bg-white/10 text-zinc-300 border-white/10',
+    icon: Clock,
+  },
+  low: {
+    label: 'Low Priority',
+    className: 'bg-white/10 text-zinc-400 border-white/10',
+    icon: CheckCircle2,
+  },
+}
+
+// Minimal condition badges
 const conditionColors: Record<string, string> = {
-  'Fever': 'bg-accent-pink/40 text-foreground border-0',
-  'Caught': 'bg-[#E8D5F0] text-foreground border-0',
-  'Cough': 'bg-[#E8D5F0] text-foreground border-0',
-  'Heart Burn': 'bg-accent-pink/40 text-foreground border-0',
-  'Headache': 'bg-accent-green/40 text-foreground border-0',
-  'Diabetes': 'bg-accent-sage/40 text-foreground border-0',
-  'Hypertension': 'bg-accent-pink/40 text-foreground border-0',
+  'Fever': 'bg-zinc-100 text-zinc-700 border-zinc-200',
+  'Caught': 'bg-zinc-100 text-zinc-700 border-zinc-200',
+  'Cough': 'bg-zinc-100 text-zinc-700 border-zinc-200',
+  'Heart Burn': 'bg-zinc-100 text-zinc-700 border-zinc-200',
+  'Headache': 'bg-zinc-100 text-zinc-700 border-zinc-200',
+  'Diabetes': 'bg-zinc-100 text-zinc-700 border-zinc-200',
+  'Hypertension': 'bg-zinc-100 text-zinc-700 border-zinc-200',
 }
 
-export function VisitDetails({ patient, visitTypeColor }: VisitDetailsProps) {
+export function VisitDetails({ patient, visitTypeColor, selectedIndex = -1, totalPatients = 0 }: VisitDetailsProps) {
+  const isFirst = selectedIndex === 0
+  const isLast = selectedIndex === totalPatients - 1
   const containerRef = useRef<HTMLDivElement>(null)
   const contentRef = useRef<HTMLDivElement>(null)
   const prevPatientId = useRef<string | null>(null)
@@ -48,56 +84,33 @@ export function VisitDetails({ patient, visitTypeColor }: VisitDetailsProps) {
   useEffect(() => {
     if (!patient || !containerRef.current || !contentRef.current) return
     
-    // Only animate if patient changed
     if (prevPatientId.current === patient.id) return
     prevPatientId.current = patient.id
 
     const ctx = gsap.context(() => {
-      // Get all animatable children
       const header = contentRef.current?.querySelector('.patient-header')
       const badges = contentRef.current?.querySelectorAll('.condition-badge')
       const infoRows = contentRef.current?.querySelectorAll('.info-row')
+      const priorityBadge = contentRef.current?.querySelector('.priority-badge')
 
-      // Simpler, less distracting animation - just fade content in
-      const tl = gsap.timeline({
-        defaults: { ease: 'power2.out', duration: 0.25 }
-      })
+      const tl = gsap.timeline({ defaults: { ease: 'power2.out', duration: 0.2 } })
 
-      // Subtle fade for container
-      tl.fromTo(
-        containerRef.current,
-        { opacity: 0.8 },
-        { opacity: 1, duration: 0.2 }
-      )
+      tl.fromTo(containerRef.current, { opacity: 0.8 }, { opacity: 1 })
 
-      // Fade header
+      if (priorityBadge) {
+        tl.fromTo(priorityBadge, { opacity: 0, y: -5 }, { opacity: 1, y: 0 }, '-=0.1')
+      }
+
       if (header) {
-        tl.fromTo(
-          header,
-          { opacity: 0 },
-          { opacity: 1, duration: 0.2 },
-          '-=0.15'
-        )
+        tl.fromTo(header, { opacity: 0 }, { opacity: 1 }, '-=0.1')
       }
 
-      // Fade badges with quick stagger
       if (badges && badges.length > 0) {
-        tl.fromTo(
-          badges,
-          { opacity: 0 },
-          { opacity: 1, stagger: 0.03, duration: 0.15 },
-          '-=0.1'
-        )
+        tl.fromTo(badges, { opacity: 0 }, { opacity: 1, stagger: 0.03 }, '-=0.1')
       }
 
-      // Fade info rows with quick stagger
       if (infoRows && infoRows.length > 0) {
-        tl.fromTo(
-          infoRows,
-          { opacity: 0 },
-          { opacity: 1, stagger: 0.05, duration: 0.2 },
-          '-=0.05'
-        )
+        tl.fromTo(infoRows, { opacity: 0, x: -5 }, { opacity: 1, x: 0, stagger: 0.05 }, '-=0.1')
       }
     }, containerRef)
 
@@ -106,99 +119,136 @@ export function VisitDetails({ patient, visitTypeColor }: VisitDetailsProps) {
 
   if (!patient) {
     return (
-      <div className={`h-full ${visitTypeColor || 'bg-accent-pink/30'} rounded-r-2xl rounded-l-none flex items-center justify-center min-h-[280px]`}>
-        <p className="text-muted-foreground text-sm">Select a patient to view details</p>
+      <div className="h-full rounded-3xl flex items-center justify-center bg-zinc-700 overflow-hidden">
+        <div className="text-center">
+          <div className="h-14 w-14 mx-auto mb-3 rounded-full bg-white/10 flex items-center justify-center border border-white/10">
+            <Stethoscope className="h-6 w-6 text-zinc-400" />
+          </div>
+          <p className="text-zinc-400 text-sm">Select a patient to view details</p>
+        </div>
       </div>
     )
   }
 
+  const priority = patient.priority ? priorityConfig[patient.priority] : null
+  const PriorityIcon = priority?.icon
+
   return (
     <div
       ref={containerRef}
-      className={`h-full ${visitTypeColor || 'bg-accent-pink/30'} rounded-r-2xl rounded-l-none p-5 space-y-4`}
+      className={cn(
+        "h-full p-6 space-y-5 bg-zinc-700/80 backdrop-blur-xl border-y border-r border-zinc-600/50 rounded-r-3xl overflow-hidden",
+        isFirst ? "rounded-tl-none" : "rounded-tl-2xl",
+        isLast ? "rounded-bl-none" : "rounded-bl-2xl",
+      )}
     >
-      <div ref={contentRef}>
-        {/* Patient Header - Name + ID */}
-        <div className="patient-header flex items-start justify-between">
+      <div ref={contentRef} className="h-full flex flex-col">
+        {/* Priority Badge */}
+        {priority && (
+          <div className="priority-badge flex items-center gap-2 mb-4">
+            <div className={cn('flex items-center gap-2 px-3 py-1 rounded-full text-xs font-medium border', priority.className)}>
+              {PriorityIcon && <PriorityIcon className="h-3 w-3" />}
+              {priority.label}
+            </div>
+          </div>
+        )}
+
+        {/* Patient Header */}
+        <div className="patient-header flex items-start justify-between mb-2">
           <div>
-            <h3 className="font-semibold text-foreground text-lg">{patient.name}</h3>
-            <p className="text-sm text-muted-foreground mt-0.5">
-              {patient.gender} - {patient.age} Years 5 Months
+            <h3 className="font-semibold text-white text-lg">{patient.name}</h3>
+            <p className="text-sm text-zinc-400 mt-1">
+              {patient.gender} · {patient.age} years
             </p>
           </div>
-          <span className="text-sm text-foreground font-medium bg-white px-4 py-1.5 rounded-full">
+          <span className="text-sm font-medium text-zinc-300 bg-white/10 px-3 py-2 rounded-full border border-white/10">
             {patient.patientId}
           </span>
         </div>
 
         {/* Condition Badges */}
-        <div className="flex flex-wrap gap-2 mt-4">
+        <div className="flex flex-wrap gap-2 mt-3">
           {patient.conditions.map((condition) => (
             <Badge
               key={condition}
               variant="secondary"
-              className={`condition-badge ${conditionColors[condition] || 'bg-muted text-foreground'}`}
+              className="condition-badge px-3 py-1 text-xs font-medium border rounded-full bg-white/10 text-zinc-200 border-white/10"
             >
               {condition}
             </Badge>
           ))}
         </div>
 
+        {/* Divider */}
+        <div className="h-px bg-white/10 my-5" />
+
         {/* Info Rows */}
-        <div className="space-y-3 pt-4">
-          {/* Last Checked */}
+        <div className="space-y-4 flex-1">
           {patient.lastChecked && (
             <div className="info-row flex items-start gap-4">
-              <span className="text-sm text-muted-foreground w-28 shrink-0">Last Checked</span>
-              <div className="text-sm text-foreground">
+              <div className="flex items-center gap-2 w-28 shrink-0">
+                <Calendar className="h-4 w-4 text-zinc-500" />
+                <span className="text-sm text-zinc-400">Last Checked</span>
+              </div>
+              <div className="text-sm text-zinc-200 flex-1">
                 {patient.lastChecked}
                 {patient.lastCheckedLink && (
-                  <>
-                    <br />
+                  <span className="block mt-1 text-zinc-400">
                     Prescription{' '}
-                    <a href="#" className="text-accent-pink font-medium hover:underline">
+                    <a href="#" className="text-white font-medium hover:underline inline-flex items-center gap-1">
                       {patient.lastCheckedLink}
                     </a>
-                  </>
+                  </span>
                 )}
               </div>
             </div>
           )}
 
-          {/* Observation */}
           {patient.observations && (
             <div className="info-row flex items-start gap-4">
-              <span className="text-sm text-muted-foreground w-28 shrink-0">Observation</span>
-              <p className="text-sm text-foreground">{patient.observations}</p>
+              <div className="flex items-center gap-2 w-28 shrink-0">
+                <Stethoscope className="h-4 w-4 text-zinc-400" />
+                <span className="text-sm text-zinc-400">Observation</span>
+              </div>
+              <p className="text-sm text-zinc-200 flex-1 leading-relaxed">{patient.observations}</p>
             </div>
           )}
 
-          {/* Prescription */}
           {patient.prescription && patient.prescription.length > 0 && (
             <div className="info-row flex items-start gap-4">
-              <span className="text-sm text-muted-foreground w-28 shrink-0">Prescription</span>
-              <div className="text-sm text-foreground">
+              <div className="flex items-center gap-2 w-28 shrink-0">
+                <Pill className="h-4 w-4 text-zinc-400" />
+                <span className="text-sm text-zinc-400">Prescription</span>
+              </div>
+              <div className="text-sm text-zinc-200 flex-1 space-y-2">
                 {patient.prescription.map((rx, idx) => (
-                  <p key={idx}>
-                    {rx.medication} - {rx.dosage}{rx.frequency && ` ${rx.frequency}`}
-                  </p>
+                  <div key={idx} className="flex items-center gap-2">
+                    <span className="h-1 w-1 rounded-full bg-zinc-400" />
+                    <span className="font-medium">{rx.medication}</span>
+                    <span className="text-zinc-400">·</span>
+                    <span className="text-zinc-400">{rx.dosage}</span>
+                    {rx.frequency && (
+                      <span className="text-xs text-zinc-400 bg-white/10 px-2 py-1 rounded-full border border-white/10">
+                        {rx.frequency}
+                      </span>
+                    )}
+                  </div>
                 ))}
               </div>
             </div>
           )}
         </div>
-        </div>
 
         {/* View Full Profile Link */}
-        <div className="pt-2 mt-auto">
+        <div className="pt-4 mt-auto">
           <a
-             href={`/patients/${patient.id}`}
-             className="flex items-center justify-center w-full py-2.5 text-sm font-medium text-foreground bg-white/50 hover:bg-white/80 rounded-xl transition-colors"
+            href={`/patients/${patient.id}`}
+            className="flex items-center justify-center w-full py-2 text-sm font-medium text-white bg-white/10 hover:bg-white/20 border border-white/10 rounded-lg transition-colors"
           >
             View Full Profile
           </a>
         </div>
       </div>
-
+    </div>
   )
 }

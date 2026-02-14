@@ -94,7 +94,7 @@ export function RightSidebar() {
   }
 
   return (
-    <aside className="w-96 shrink-0 bg-cream flex flex-col h-full">
+    <aside className="w-96 shrink-0 bg-zinc-50/50 flex flex-col h-full">
       {/* Scrollable content */}
       <div className="flex-1 overflow-y-auto p-6 flex flex-col gap-4">
         {/* Calendar Section */}
@@ -146,7 +146,7 @@ export function RightSidebar() {
                     <button
                       className={cn(
                         'h-8 w-8 rounded-full text-sm font-medium transition-colors',
-                        'hover:bg-cream-dark',
+                        'hover:bg-muted',
                         isToday(day) && 'bg-accent-pink text-foreground font-semibold',
                         !isToday(day) && 'text-foreground'
                       )}

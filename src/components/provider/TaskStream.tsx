@@ -109,7 +109,7 @@ export function TaskStream({ tasks, onComplete, onViewAll, isLoading = false }: 
           <CardTitle className="text-base font-semibold flex items-center gap-2">
             Pending Tasks
             {pendingCount > 0 && (
-              <span className="px-2 py-0.5 text-xs bg-accent-pink rounded-full">
+              <span className="px-2 py-1 text-xs bg-accent-pink rounded-full">
                 {pendingCount}
               </span>
             )}
@@ -117,7 +117,7 @@ export function TaskStream({ tasks, onComplete, onViewAll, isLoading = false }: 
           {onViewAll && (
             <button 
               onClick={onViewAll}
-              className="text-xs text-muted-foreground hover:text-foreground flex items-center gap-0.5 transition-colors"
+              className="text-xs text-muted-foreground hover:text-foreground flex items-center gap-1 transition-colors"
             >
               View All
               <ChevronRight className="h-3.5 w-3.5" />
@@ -194,7 +194,7 @@ export function TaskStream({ tasks, onComplete, onViewAll, isLoading = false }: 
                   {/* Priority Badge */}
                   {task.priority !== 'normal' && (
                     <span className={cn(
-                      'flex-shrink-0 px-2 py-0.5 text-[10px] font-medium rounded uppercase',
+                      'flex-shrink-0 px-2 py-1 text-[10px] font-medium rounded uppercase',
                       styles.badge
                     )}>
                       {task.priority}

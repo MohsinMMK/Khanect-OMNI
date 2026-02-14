@@ -20,7 +20,7 @@ export function AppShell({ children }: AppShellProps) {
   const shouldShowRightSidebar = !pathname?.startsWith('/patients/') && !pathname?.startsWith('/schedule') && !pathname?.startsWith('/settings') && !pathname?.startsWith('/documents') && !pathname?.startsWith('/billing')
 
   return (
-    <div className="h-screen bg-cream overflow-hidden">
+    <div className="h-screen bg-background overflow-hidden">
       <Sidebar 
         collapsed={sidebarCollapsed} 
         onToggle={() => setSidebarCollapsed(!sidebarCollapsed)} 

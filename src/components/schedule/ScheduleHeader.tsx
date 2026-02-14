@@ -58,7 +58,7 @@ export function ScheduleHeader({
           <Button variant="ghost" size="icon" className="h-7 w-7" onClick={onPrevWeek}>
             <ChevronLeft className="h-4 w-4" />
           </Button>
-          <button className="flex items-center gap-2 px-4 py-1.5 bg-cream-dark rounded-full text-sm font-medium text-foreground hover:bg-cream transition-colors">
+          <button className="flex items-center gap-2 px-4 py-2 bg-cream-dark rounded-full text-sm font-medium text-foreground hover:bg-cream transition-colors">
             {formatRange()}
             <ChevronDown className="h-3.5 w-3.5 text-muted-foreground" />
           </button>
@@ -80,7 +80,7 @@ export function ScheduleHeader({
                 if (v === 'today') onToday()
               }}
               className={cn(
-                'px-4 py-1.5 rounded-full text-sm font-medium transition-colors capitalize',
+                'px-4 py-2 rounded-full text-sm font-medium transition-colors capitalize',
                 view === v
                   ? 'bg-sidebar text-white'
                   : 'text-muted-foreground hover:text-foreground'

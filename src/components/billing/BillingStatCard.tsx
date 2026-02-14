@@ -26,7 +26,7 @@ export function BillingStatCard({ title, amount, trend, subtitle, bgColor, icon:
         <div className="flex items-end justify-between">
           <div>
             <p className="text-xl font-bold text-foreground">{amount}</p>
-            <p className="text-xs text-foreground/50 mt-0.5">{subtitle}</p>
+            <p className="text-xs text-foreground/50 mt-1">{subtitle}</p>
           </div>
           <div className={cn(
             'flex items-center gap-1 text-xs font-medium px-2 py-1 rounded-full',

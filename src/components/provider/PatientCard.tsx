@@ -148,21 +148,21 @@ export function PatientCard({ patient, isActive = false, onAction }: PatientCard
           <div className="flex gap-2">
             <button 
               onClick={() => onAction?.('notes')}
-              className="flex-1 flex items-center justify-center gap-1.5 py-2 px-3 bg-accent-yellow/20 hover:bg-accent-yellow/30 rounded-lg text-xs font-medium transition-colors"
+              className="flex-1 flex items-center justify-center gap-1 py-2 px-3 bg-accent-yellow/20 hover:bg-accent-yellow/30 rounded-lg text-xs font-medium transition-colors"
             >
               <FileText className="h-3.5 w-3.5" />
               Notes
             </button>
             <button 
               onClick={() => onAction?.('orders')}
-              className="flex-1 flex items-center justify-center gap-1.5 py-2 px-3 bg-accent-pink/20 hover:bg-accent-pink/30 rounded-lg text-xs font-medium transition-colors"
+              className="flex-1 flex items-center justify-center gap-1 py-2 px-3 bg-accent-pink/20 hover:bg-accent-pink/30 rounded-lg text-xs font-medium transition-colors"
             >
               <Pill className="h-3.5 w-3.5" />
               Orders
             </button>
             <button 
               onClick={() => onAction?.('vitals')}
-              className="flex-1 flex items-center justify-center gap-1.5 py-2 px-3 bg-accent-sage/20 hover:bg-accent-sage/30 rounded-lg text-xs font-medium transition-colors"
+              className="flex-1 flex items-center justify-center gap-1 py-2 px-3 bg-accent-sage/20 hover:bg-accent-sage/30 rounded-lg text-xs font-medium transition-colors"
             >
               <Stethoscope className="h-3.5 w-3.5" />
               Vitals

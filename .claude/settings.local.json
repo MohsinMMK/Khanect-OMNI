@@ -27,7 +27,11 @@
       "Bash(curl:*)",
       "Bash(dir:*)",
       "Bash(if exist \"D:\\\\Khanect OMNI\\\\nul\" del \"D:\\\\Khanect OMNI\\\\nul\")",
-      "Bash(claude config set:*)"
+      "Bash(claude config set:*)",
+      "Bash(netstat:*)",
+      "Bash(findstr:*)",
+      "Bash(superdesign create-design-draft:*)",
+      "Bash(superdesign iterate-design-draft:*)"
     ]
   }
 }

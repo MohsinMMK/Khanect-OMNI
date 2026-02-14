@@ -72,7 +72,7 @@ export default function WeekColumnHeaders({ weekDays }: WeekColumnHeadersProps) 
                 </span>
                 <span
                   className={cn(
-                    'text-base font-semibold mt-0.5',
+                    'text-base font-semibold mt-1',
                     today
                       ? 'text-white'
                       : sunday

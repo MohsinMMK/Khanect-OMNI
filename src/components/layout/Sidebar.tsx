@@ -6,6 +6,7 @@ import { useRef, useLayoutEffect } from 'react'
 import gsap from 'gsap'
 import {
   LayoutDashboard,
+  Link2,
   CalendarDays,
   Users,
   BarChart3,
@@ -24,6 +25,7 @@ import { cn } from '@/lib/utils'
 
 const generalItems = [
   { href: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
+  { href: '/linkguard', label: 'LinkGuard', icon: Link2 },
   { href: '/schedule', label: 'Schedule', icon: CalendarDays },
   { href: '/patients', label: 'Patients', icon: Users },
   { href: '/statistics', label: 'Statistics & reports', icon: BarChart3 },

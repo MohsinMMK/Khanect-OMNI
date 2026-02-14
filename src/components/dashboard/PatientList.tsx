@@ -1,14 +1,17 @@
 'use client'
 
 import { motion } from 'framer-motion'
-import { Stethoscope, ClipboardCheck, Video, Plus } from 'lucide-react'
+import { Stethoscope, ClipboardCheck, Video, Plus, AlertCircle, Clock, CheckCircle2 } from 'lucide-react'
 import { Skeleton } from '@/components/ui/skeleton'
 import { cn } from '@/lib/utils'
 import { InvertedCorner } from './InvertedCorner'
 import type { Patient } from './VisitDetails'
 
-// Placeholder patient data with extended info for VisitDetails
-export const patients: Patient[] = [
+// Priority levels for minimal monochromatic design
+export type PriorityLevel = 'critical' | 'high' | 'medium' | 'low'
+
+// Enhanced patient data with priority levels
+export const patients: Array<Patient & { priority: PriorityLevel }> = [
   {
     id: '1',
     name: 'Taigo Wilkinson',
@@ -17,6 +20,7 @@ export const patients: Patient[] = [
     gender: 'Male',
     visitType: 'Emergency Visit',
     time: '09:15 AM',
+    priority: 'critical',
     conditions: ['Fever', 'Caught', 'Heart Burn'],
     lastChecked: 'Dr. Everly on 21 April 2021',
     lastCheckedLink: '#2J983KTD',
@@ -34,6 +38,7 @@ export const patients: Patient[] = [
     gender: 'Female',
     visitType: 'Routine Check-Up',
     time: '09:15 AM',
+    priority: 'low',
     conditions: ['Diabetes', 'Hypertension'],
     lastChecked: 'Dr. Smith on 18 April 2021',
     prescription: [
@@ -49,6 +54,7 @@ export const patients: Patient[] = [
     gender: 'Female',
     visitType: 'Video Consultation',
     time: '09:15 AM',
+    priority: 'medium',
     conditions: ['Headache'],
     lastChecked: '30 mins ago',
   },
@@ -60,76 +66,167 @@ export const patients: Patient[] = [
     gender: 'Male',
     visitType: 'Report',
     time: '09:45 AM',
+    priority: 'high',
     conditions: ['Heart Burn'],
     prescription: [
       { medication: 'Omeprazole', dosage: '20mg', frequency: 'Before breakfast' },
     ],
   },
+  {
+    id: '5',
+    name: 'Jessica Martinez',
+    patientId: 'PT-1005',
+    age: 34,
+    gender: 'Female',
+    visitType: 'Follow-up',
+    time: '10:00 AM',
+    priority: 'low',
+    conditions: ['Cough', 'Fever'],
+    lastChecked: 'Dr. Patel on 15 April 2021',
+    observations: 'Recovering well from respiratory infection. Follow-up in 2 weeks.',
+  },
+  {
+    id: '6',
+    name: 'Marcus Johnson',
+    patientId: 'PT-1006',
+    age: 61,
+    gender: 'Male',
+    visitType: 'Emergency Visit',
+    time: '10:15 AM',
+    priority: 'critical',
+    conditions: ['Hypertension', 'Diabetes'],
+    prescription: [
+      { medication: 'Amlodipine', dosage: '10mg', frequency: 'Once daily' },
+      { medication: 'Insulin', dosage: '15 units', frequency: 'Before meals' },
+    ],
+    observations: 'Sudden spike in blood pressure. Requires immediate monitoring.',
+  },
+  {
+    id: '7',
+    name: 'Elena Rodriguez',
+    patientId: 'PT-1007',
+    age: 29,
+    gender: 'Female',
+    visitType: 'Video Consultation',
+    time: '10:30 AM',
+    priority: 'medium',
+    conditions: ['Headache'],
+    lastChecked: 'Dr. Kim on 20 April 2021',
+    observations: 'Recurring migraines. Adjusting medication dosage.',
+  },
+  {
+    id: '8',
+    name: 'David Chen',
+    patientId: 'PT-1008',
+    age: 43,
+    gender: 'Male',
+    visitType: 'Routine Check-Up',
+    time: '11:00 AM',
+    priority: 'low',
+    conditions: ['Diabetes'],
+    prescription: [
+      { medication: 'Metformin', dosage: '850mg', frequency: 'Twice daily' },
+    ],
+    observations: 'Annual check-up. All vitals within normal range.',
+  },
 ]
 
-// Avatar colors and icons based on visit type
+// Minimal priority configuration - monochromatic
+export const priorityConfig: Record<PriorityLevel, {
+  label: string
+  borderClass: string
+  bgClass: string
+  icon: typeof AlertCircle
+}> = {
+  critical: {
+    label: 'Critical',
+    borderClass: 'border-red-400',
+    bgClass: 'bg-red-50',
+    icon: AlertCircle,
+  },
+  high: {
+    label: 'High',
+    borderClass: 'border-zinc-400',
+    bgClass: 'bg-zinc-100',
+    icon: Clock,
+  },
+  medium: {
+    label: 'Medium',
+    borderClass: 'border-zinc-300',
+    bgClass: 'bg-zinc-50',
+    icon: Clock,
+  },
+  low: {
+    label: 'Low',
+    borderClass: 'border-zinc-200',
+    bgClass: 'bg-white',
+    icon: CheckCircle2,
+  },
+}
+
+// Visit type configuration - minimal monochromatic
 export const visitTypeConfig: Record<string, {
-  iconBg: string;        // Icon circle background
-  selectedBg: string;    // Selected card background
-  timeBadgeBg: string;   // Time badge background (60% opacity)
-  icon: React.ComponentType<{ className?: string }>;
+  iconBg: string
+  selectedBg: string
+  timeBadgeBg: string
+  icon: React.ComponentType<{ className?: string }>
 }> = {
   'Emergency Visit': {
-    iconBg: 'bg-accent-pink',
-    selectedBg: 'bg-accent-pink/60',
-    timeBadgeBg: 'bg-accent-pink/60',
+    iconBg: 'bg-zinc-800',
+    selectedBg: 'bg-zinc-700/80',
+    timeBadgeBg: 'bg-zinc-200',
     icon: Stethoscope
   },
   'Routine Check-Up': {
-    iconBg: 'bg-accent-green',
-    selectedBg: 'bg-accent-green/60',
-    timeBadgeBg: 'bg-accent-green/60',
+    iconBg: 'bg-zinc-600',
+    selectedBg: 'bg-zinc-700/80',
+    timeBadgeBg: 'bg-zinc-200',
     icon: ClipboardCheck
   },
   'Video Consultation': {
-    iconBg: 'bg-accent-yellow',
-    selectedBg: 'bg-accent-yellow/60',
-    timeBadgeBg: 'bg-accent-yellow/60',
+    iconBg: 'bg-zinc-500',
+    selectedBg: 'bg-zinc-700/80',
+    timeBadgeBg: 'bg-zinc-200',
     icon: Video
   },
   'Report': {
-    iconBg: 'bg-accent-sage',
-    selectedBg: 'bg-accent-sage/60',
-    timeBadgeBg: 'bg-accent-sage/60',
+    iconBg: 'bg-zinc-400',
+    selectedBg: 'bg-zinc-700/80',
+    timeBadgeBg: 'bg-zinc-200',
     icon: Plus
   },
   'Follow-up': {
-    iconBg: 'bg-accent-sage',
-    selectedBg: 'bg-accent-sage/60',
-    timeBadgeBg: 'bg-accent-sage/60',
+    iconBg: 'bg-zinc-500',
+    selectedBg: 'bg-zinc-700/80',
+    timeBadgeBg: 'bg-zinc-200',
     icon: ClipboardCheck
   },
   'Consultation': {
-    iconBg: 'bg-accent-green',
-    selectedBg: 'bg-accent-green/60',
-    timeBadgeBg: 'bg-accent-green/60',
+    iconBg: 'bg-zinc-600',
+    selectedBg: 'bg-zinc-700/80',
+    timeBadgeBg: 'bg-zinc-200',
     icon: Stethoscope
   },
 }
 
 interface PatientListProps {
   isLoading?: boolean
-  onSelectPatient?: (patient: Patient) => void
+  onSelectPatient?: (patient: Patient & { priority: PriorityLevel }) => void
   selectedPatientId?: string
 }
 
 export function PatientList({ isLoading = false, onSelectPatient, selectedPatientId }: PatientListProps) {
   if (isLoading) {
     return (
-      <div className="space-y-3">
+      <div className="space-y-2">
         {[1, 2, 3, 4].map((i) => (
-          <div key={i} className="flex items-center gap-3 p-3 bg-white/60 rounded-xl">
-            <Skeleton className="h-11 w-11 rounded-full" />
+          <div key={i} className="flex items-center gap-3 p-4 bg-card rounded-2xl border border-border">
+            <Skeleton className="h-10 w-10 rounded-full" />
             <div className="flex-1 space-y-2">
               <Skeleton className="h-4 w-32" />
               <Skeleton className="h-3 w-24" />
             </div>
-            <Skeleton className="h-7 w-20 rounded-lg" />
+            <Skeleton className="h-7 w-20 rounded-full" />
           </div>
         ))}
       </div>
@@ -140,53 +237,71 @@ export function PatientList({ isLoading = false, onSelectPatient, selectedPatien
     <div className="space-y-2 overflow-visible">
       {patients.map((patient, index) => {
         const config = visitTypeConfig[patient.visitType] || visitTypeConfig['Consultation']
+        const priority = priorityConfig[patient.priority]
         const IconComponent = config.icon
+        const PriorityIcon = priority.icon
         const isSelected = selectedPatientId === patient.id
 
         return (
           <motion.div
-            initial={{ opacity: 0, x: -20 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ delay: index * 0.05 }}
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: index * 0.05, duration: 0.2, ease: 'easeOut' }}
             key={patient.id}
             onClick={() => onSelectPatient?.(patient)}
             className={cn(
-              'flex items-center gap-3 p-3 pr-32 cursor-pointer transition-[background-color,margin] duration-150 relative',
+              'group flex items-center gap-4 p-4 pr-32 cursor-pointer transition-all duration-200 relative overflow-visible',
               isSelected
-                ? `${config.selectedBg} rounded-l-xl rounded-r-none overflow-visible z-10`
-                : 'bg-cream-dark hover:bg-cream-dark/80 rounded-xl mr-4 z-0'
+                ? `${config.selectedBg} backdrop-blur-xl rounded-2xl rounded-r-none z-10 mr-0`
+                : `bg-card hover:bg-muted border border-border hover:border-foreground/20 rounded-2xl mr-4 z-0 shadow-soft hover:shadow-elevated`
             )}
           >
-            {/* Inverted corner on SELECTED item only - connecting to VisitDetails */}
-            {isSelected && (
-              <InvertedCorner position="bottom-right" color={config.selectedBg} />
+            {/* Inverted corners for smooth tab connection */}
+            {isSelected && index > 0 && (
+              <InvertedCorner position="top-right" color={config.selectedBg} size={16} />
+            )}
+            {isSelected && index < patients.length - 1 && (
+              <InvertedCorner position="bottom-right" color={config.selectedBg} size={16} />
             )}
 
+            {/* Priority border indicator (subtle left border) */}
+            {!isSelected && (
+              <div className={cn(
+                'absolute left-0 top-3 bottom-3 w-0.5 rounded-full',
+                patient.priority === 'critical' && 'bg-red-400',
+                patient.priority === 'high' && 'bg-zinc-400',
+                patient.priority === 'medium' && 'bg-zinc-300',
+                patient.priority === 'low' && 'bg-zinc-200',
+              )} />
+            )}
 
             {/* Avatar with Icon */}
             <div className={cn(
-              'h-11 w-11 rounded-full flex items-center justify-center ml-1',
-              isSelected ? 'bg-white' : config.iconBg
+              'h-10 w-10 rounded-full flex items-center justify-center shrink-0',
+              isSelected ? 'bg-white/90' : config.iconBg
             )}>
-              <IconComponent className="h-5 w-5 text-foreground/70" />
+              <IconComponent className={cn(
+                'h-4 w-4',
+                isSelected ? 'text-zinc-800' : 'text-white'
+              )} />
             </div>
 
             {/* Info */}
             <div className="flex-1 min-w-0">
-              <p className="text-sm font-semibold text-foreground truncate">
+              <p className={cn("text-sm font-medium truncate", isSelected ? "text-white" : "text-foreground")}>
                 {patient.name}
               </p>
-              <p className="text-xs text-muted-foreground truncate">
+              <p className={cn("text-xs truncate mt-1", isSelected ? "text-white/70" : "text-muted-foreground")}>
                 {patient.visitType}
               </p>
             </div>
 
-            {/* Time Badge - colored by visit type, white when selected */}
+            {/* Time Badge - minimal */}
             <div className={cn(
-              'px-4 py-2 rounded-full w-[100px] text-center absolute',
-              isSelected ? 'bg-white right-8' : `${config.timeBadgeBg} right-4`
+              'px-3 py-2 rounded-full text-center absolute bg-card border border-border',
+              isSelected ? 'right-8' : 'right-4'
             )}>
-              <span className="text-xs font-semibold text-foreground tracking-wide">
+              <span className="text-xs font-medium text-muted-foreground tracking-wide">
                 {patient.time}
               </span>
             </div>

@@ -33,7 +33,7 @@ export function LatestTransactions() {
                 </div>
               </div>
               <div className="flex items-center justify-between">
-                <span className="text-xs font-semibold text-green-600 bg-green-50 px-2 py-0.5 rounded-full">
+                <span className="text-xs font-semibold text-green-600 bg-green-50 px-2 py-1 rounded-full">
                   {tx.amount}
                 </span>
                 <span className="text-xs text-foreground/40">{tx.time}</span>

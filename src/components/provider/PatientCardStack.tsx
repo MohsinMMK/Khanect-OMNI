@@ -95,7 +95,7 @@ export function PatientCardStack({ patients, onPatientChange }: PatientCardStack
       </div>
 
       {/* Pagination Dots */}
-      <div className="flex items-center justify-center gap-1.5 mt-6">
+      <div className="flex items-center justify-center gap-2 mt-6">
         {patients.map((_, index) => (
           <button
             key={index}

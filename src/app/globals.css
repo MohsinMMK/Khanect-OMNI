@@ -54,118 +54,126 @@
   --radius-3xl: calc(var(--radius) + 12px);
   --radius-4xl: calc(var(--radius) + 16px);
 
-  /* ===============================================
-   * Khanect Omni Health - Custom Design Tokens
-   * "Intelly" Healthcare Design System
-   * =============================================== */
-
-  /* Cream background palette */
+  /* Minimal Design Tokens */
   --color-cream: var(--cream);
   --color-cream-dark: var(--cream-dark);
-
-  /* Accent colors - Patients, Sessions, Success, Info */
   --color-accent-yellow: var(--accent-yellow);
   --color-accent-pink: var(--accent-pink);
   --color-accent-sage: var(--accent-sage);
   --color-accent-green: var(--accent-green);
   --color-accent-midnight: var(--accent-midnight);
   --color-accent-red: var(--accent-red);
-
-  /* Text colors */
   --color-text-primary: var(--text-primary);
   --color-text-muted: var(--text-muted);
 }
 
 :root {
-  --radius: 0.75rem; /* 12px rounded corners */
+  --radius: 0.75rem;
 
-  /* shadcn/ui base colors - Updated for warm aesthetic */
-  --background: #F9F5ED; /* cream */
-  --foreground: #2A2A2A; /* text-primary */
+  /* ===============================================
+   * MINIMAL MONOCHROMATIC DESIGN SYSTEM
+   * Ultra clean, subtle glassmorphism, soft grays
+   * =============================================== */
+
+  /* Base - Pure white with subtle cool undertones */
+  --background: #fafafa;
+  --foreground: #18181b;
   --card: #ffffff;
-  --card-foreground: #2A2A2A;
+  --card-foreground: #18181b;
   --popover: #ffffff;
-  --popover-foreground: #2A2A2A;
-  --primary: #2A2A2A;
-  --primary-foreground: #F9F5ED;
-  --secondary: #EFE9DD; /* cream-dark */
-  --secondary-foreground: #2A2A2A;
-  --muted: #EFE9DD;
-  --muted-foreground: #6b6b6b;
-  --accent: #5E83AE; /* denim */
-  --accent-foreground: #FFFFFF;
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: #E0DCD4;
-  --input: #E0DCD4;
-  --ring: #5E83AE; /* denim */
+  --popover-foreground: #18181b;
+  
+  /* Primary - Near black for maximum contrast */
+  --primary: #18181b;
+  --primary-foreground: #ffffff;
+  
+  /* Secondary - Very light gray */
+  --secondary: #f4f4f5;
+  --secondary-foreground: #18181b;
+  
+  /* Muted - Subtle gray for backgrounds */
+  --muted: #f4f4f5;
+  --muted-foreground: #71717a;
+  
+  /* Accent - Single subtle blue-gray (only accent color) */
+  --accent: #64748b;
+  --accent-foreground: #ffffff;
+  
+  /* Destructive - Soft red */
+  --destructive: #ef4444;
+  
+  /* Borders - Very light */
+  --border: #e4e4e7;
+  --input: #e4e4e7;
+  --ring: #a1a1aa;
 
-  /* Chart colors using our accent palette */
-  --chart-1: #5E83AE; /* denim 100% */
-  --chart-2: #8EABC8; /* denim 60% */
-  --chart-3: #B7CBDF; /* denim 30% */
-  --chart-4: #3B7A6B; /* accent green */
-  --chart-5: #EFE9DD; /* cream-dark */
+  /* Chart colors - Monochromatic grays with subtle tint */
+  --chart-1: #18181b;
+  --chart-2: #52525b;
+  --chart-3: #a1a1aa;
+  --chart-4: #64748b;
+  --chart-5: #e4e4e7;
 
-  /* Dark sidebar - our main navigation */
-  --sidebar: #2A2A2A;
-  --sidebar-foreground: #F9F5ED;
-  --sidebar-primary: #5E83AE; /* denim */
-  --sidebar-primary-foreground: #FFFFFF;
-  --sidebar-accent: #3A3A3A;
-  --sidebar-accent-foreground: #F9F5ED;
-  --sidebar-border: #3a3a3a;
-  --sidebar-ring: #5E83AE;
+  /* Sidebar - Near black with subtle warmth */
+  --sidebar: #09090b;
+  --sidebar-foreground: #fafafa;
+  --sidebar-primary: #64748b;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #27272a;
+  --sidebar-accent-foreground: #fafafa;
+  --sidebar-border: #27272a;
+  --sidebar-ring: #64748b;
 
-  /* Khanect Omni Health custom tokens */
-  --cream: #F9F5ED;
-  --cream-dark: #EFE9DD;
-  --accent-yellow: #5E83AE;
-  --accent-pink: #8EABC8;
-  --accent-sage: #B7CBDF;
-  --accent-green: #3B7A6B;
-  --accent-midnight: #122C4F;
-  --accent-red: #A63D40;
-  --text-primary: #2A2A2A;
-  --text-muted: #6b6b6b;
+  /* Custom tokens - Minimal palette */
+  --cream: #fafafa;
+  --cream-dark: #f4f4f5;
+  --accent-yellow: #a1a1aa;
+  --accent-pink: #64748b;
+  --accent-sage: #71717a;
+  --accent-green: #52525b;
+  --accent-midnight: #18181b;
+  --accent-red: #ef4444;
+  --text-primary: #18181b;
+  --text-muted: #71717a;
 }
 
 .dark {
-  --background: #1E1E1E;
-  --foreground: #F9F5ED;
-  --card: #2A2A2A;
-  --card-foreground: #F9F5ED;
-  --popover: #2A2A2A;
-  --popover-foreground: #F9F5ED;
-  --primary: #F9F5ED;
-  --primary-foreground: #1E1E1E;
-  --secondary: #2A2A2A;
-  --secondary-foreground: #F9F5ED;
-  --muted: #2A2A2A;
-  --muted-foreground: #a0a0a0;
-  --accent: #5E83AE;
-  --accent-foreground: #FFFFFF;
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
+  --background: #09090b;
+  --foreground: #fafafa;
+  --card: #18181b;
+  --card-foreground: #fafafa;
+  --popover: #18181b;
+  --popover-foreground: #fafafa;
+  --primary: #fafafa;
+  --primary-foreground: #18181b;
+  --secondary: #27272a;
+  --secondary-foreground: #fafafa;
+  --muted: #27272a;
+  --muted-foreground: #a1a1aa;
+  --accent: #64748b;
+  --accent-foreground: #ffffff;
+  --destructive: #ef4444;
+  --border: #27272a;
+  --input: #27272a;
+  --ring: #52525b;
 
-  --chart-1: #5E83AE;
-  --chart-2: #8EABC8;
-  --chart-3: #B7CBDF;
-  --chart-4: #E3ECF4;
-  --chart-5: #EFE9DD;
+  --chart-1: #fafafa;
+  --chart-2: #a1a1aa;
+  --chart-3: #52525b;
+  --chart-4: #64748b;
+  --chart-5: #27272a;
 
-  --sidebar: #1A1A1A;
-  --sidebar-foreground: #F9F5ED;
-  --sidebar-primary: #5E83AE;
-  --sidebar-primary-foreground: #FFFFFF;
-  --sidebar-accent: #2A2A2A;
-  --sidebar-accent-foreground: #F9F5ED;
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.556 0 0);
+  --sidebar: #000000;
+  --sidebar-foreground: #fafafa;
+  --sidebar-primary: #64748b;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #18181b;
+  --sidebar-accent-foreground: #fafafa;
+  --sidebar-border: #27272a;
+  --sidebar-ring: #64748b;
 
-  --cream: #1E1E1E;
-  --cream-dark: #2A2A2A;
+  --cream: #09090b;
+  --cream-dark: #18181b;
 }
 
 @layer base {
@@ -177,22 +185,70 @@
     font-family: "Inter", var(--font-sans), system-ui, sans-serif;
   }
 
-  /* Typography defaults */
-  h1,
-  h2,
-  h3,
-  h4,
-  h5,
-  h6 {
-    @apply font-semibold text-text-primary;
+  h1, h2, h3, h4, h5, h6 {
+    @apply font-semibold tracking-tight;
+    color: var(--text-primary);
   }
 
   p {
-    @apply text-text-muted;
+    color: var(--text-muted);
   }
 }
 
-/* Scrollbar styling for healthcare dashboard aesthetic */
+/* ===============================================
+ * MINIMAL GLASSMORPHISM UTILITIES
+ * Very subtle, barely-there effects
+ * =============================================== */
+@layer utilities {
+  /* Ultra subtle glass - almost invisible */
+  .glass-subtle {
+    background: rgba(255, 255, 255, 0.6);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border: 1px solid rgba(255, 255, 255, 0.8);
+  }
+
+  /* Minimal card - very light shadow */
+  .card-minimal {
+    background: #ffffff;
+    border: 1px solid #e4e4e7;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.02);
+  }
+
+  /* Subtle hover lift */
+  .hover-lift {
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+  .hover-lift:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.04);
+  }
+
+  /* Soft shadow - barely visible */
+  .shadow-soft {
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.02);
+  }
+
+  .shadow-elevated {
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.04);
+  }
+
+  /* Priority indicators - monochromatic */
+  .priority-critical {
+    box-shadow: inset 0 0 0 1.5px #ef4444;
+  }
+  .priority-high {
+    box-shadow: inset 0 0 0 1.5px #a1a1aa;
+  }
+  .priority-medium {
+    box-shadow: inset 0 0 0 1.5px #d4d4d8;
+  }
+  .priority-low {
+    box-shadow: inset 0 0 0 1.5px #e4e4e7;
+  }
+}
+
+/* Scrollbar styling - minimal */
 @layer utilities {
   .scrollbar-hide {
     -ms-overflow-style: none;
@@ -202,18 +258,17 @@
     display: none;
   }
 
-  /* Custom scrollbar for sidebar */
   .scrollbar-thin {
     scrollbar-width: thin;
   }
   .scrollbar-thin::-webkit-scrollbar {
-    width: 6px;
+    width: 4px;
   }
   .scrollbar-thin::-webkit-scrollbar-track {
     background: transparent;
   }
   .scrollbar-thin::-webkit-scrollbar-thumb {
-    background-color: rgba(156, 163, 175, 0.3);
-    border-radius: 3px;
+    background-color: #d4d4d8;
+    border-radius: 2px;
   }
 }

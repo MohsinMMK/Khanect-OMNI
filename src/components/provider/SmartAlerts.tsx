@@ -93,7 +93,7 @@ export function SmartAlerts({ alerts, onDismiss, onViewAll }: SmartAlertsProps) 
             <BellRing className="h-4 w-4" />
             Smart Alerts
             {criticalCount > 0 && (
-              <span className="px-2 py-0.5 text-xs bg-red-500 text-white rounded-full animate-pulse">
+              <span className="px-2 py-1 text-xs bg-red-500 text-white rounded-full animate-pulse">
                 {criticalCount} critical
               </span>
             )}
@@ -101,7 +101,7 @@ export function SmartAlerts({ alerts, onDismiss, onViewAll }: SmartAlertsProps) 
           {onViewAll && (
             <button 
               onClick={onViewAll}
-              className="text-xs text-muted-foreground hover:text-foreground flex items-center gap-0.5 transition-colors"
+              className="text-xs text-muted-foreground hover:text-foreground flex items-center gap-1 transition-colors"
             >
               View All
               <ChevronRight className="h-3.5 w-3.5" />
@@ -143,12 +143,12 @@ export function SmartAlerts({ alerts, onDismiss, onViewAll }: SmartAlertsProps) 
                   <div className="flex items-start justify-between gap-2">
                     <p className="text-sm font-medium">{alert.title}</p>
                   </div>
-                  <p className="text-xs text-muted-foreground mt-0.5 line-clamp-2">
+                  <p className="text-xs text-muted-foreground mt-1 line-clamp-2">
                     {alert.message}
                   </p>
-                  <div className="flex items-center gap-2 mt-1.5">
+                  <div className="flex items-center gap-2 mt-2">
                     {alert.patientName && (
-                      <span className="text-[10px] px-1.5 py-0.5 bg-white rounded border text-foreground/70">
+                      <span className="text-[10px] px-2 py-1 bg-white rounded border text-foreground/70">
                         {alert.patientName}
                       </span>
                     )}
