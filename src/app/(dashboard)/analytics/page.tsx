@@ -1,13 +1,13 @@
-import { AppShell } from "@/components/layout/AppShell"
-import { AnalyticsLayout } from "@/components/layout/AnalyticsLayout"
-import { DateRangeFilter } from "@/components/dashboard/analytics/DateRangeFilter"
-import { ExportTools } from "@/components/dashboard/analytics/ExportTools"
-import { MetricCard } from "@/components/dashboard/analytics/MetricCard"
+import { AppShell } from "@/components/shared/layout/AppShell"
+import { AnalyticsLayout } from "@/components/shared/layout/AnalyticsLayout"
+import { DateRangeFilter } from "@/features/dashboard/components/analytics/DateRangeFilter"
+import { ExportTools } from "@/features/dashboard/components/analytics/ExportTools"
+import { MetricCard } from "@/features/dashboard/components/analytics/MetricCard"
 import { 
   OccupancyTrendChart, 
   DepartmentDistributionChart, 
   FinancialComparisonChart 
-} from "@/components/dashboard/analytics/AnalyticsCharts"
+} from "@/features/dashboard/components/analytics/AnalyticsCharts"
 
 export default function AnalyticsPage() {
   return (

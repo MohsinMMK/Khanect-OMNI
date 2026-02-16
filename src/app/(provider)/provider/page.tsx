@@ -1,6 +1,6 @@
 'use client'
 
-import { useTenant } from '@/context/TenantContext'
+import { useTenant } from '@/features/auth/context/TenantContext'
 import { 
   PatientCardStack, 
   TaskStream, 
@@ -8,7 +8,7 @@ import {
   type PatientData,
   type TaskItem,
   type AlertItem
-} from '@/components/provider'
+} from '@/features/provider/components'
 
 // Mock data for demonstration
 const mockPatients: PatientData[] = [

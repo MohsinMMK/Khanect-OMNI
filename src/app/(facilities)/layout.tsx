@@ -1,5 +1,5 @@
-import { TenantProvider } from '@/context/TenantContext'
-import { FacilitiesAppShell } from '@/components/layout/FacilitiesAppShell'
+import { TenantProvider } from '@/features/auth/context/TenantContext'
+import { FacilitiesAppShell } from '@/components/shared/layout/FacilitiesAppShell'
 
 export default function FacilitiesLayout({
   children,

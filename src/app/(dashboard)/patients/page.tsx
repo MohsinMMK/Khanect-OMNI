@@ -2,7 +2,7 @@
 "use client";
 
 import Link from "next/link";
-import { patients, visitTypeConfig } from "@/components/dashboard/PatientList";
+import { patients, visitTypeConfig } from "@/features/dashboard/components/PatientList";
 import { cn } from "@/lib/utils";
 import { Stethoscope, ClipboardCheck, Video, Plus, Search } from "lucide-react";
 import { Input } from "@/components/ui/input";

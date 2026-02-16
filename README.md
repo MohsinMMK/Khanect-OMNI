@@ -4,6 +4,20 @@
 
 Khanect Omni Health is a role-based, multi-tenant operating system for hospitals. It segments the hospital experience into four distinct personas to reduce cognitive load and improve operational efficiency.
 
+## Latest Update (February 14, 2026)
+
+- Added runtime color theme system with 5 palettes: `slate`, `warm`, `cool`, `sage`, `rose`.
+- Added theme persistence and sync:
+  - color theme: `localStorage['app-color-theme']`
+  - font size: `localStorage['app-font-size']`
+  - compact mode: `localStorage['app-compact-mode']`
+- Appearance settings now controls:
+  - light/dark/system mode
+  - color theme selection
+  - display settings (font size and compact mode)
+- Continued semantic token cleanup across dashboard, auth, provider, facilities, documents, analytics, and statistics components.
+- Current tokenization backlog reduced to a small remaining set of hardcoded color utilities.
+
 ## 🚀 Key Features
 
 ### 1. Command Center (Admin Persona)

@@ -1,5 +1,5 @@
-import { TenantProvider } from '@/context/TenantContext'
-import { AppShell } from '@/components/layout'
+import { TenantProvider } from '@/features/auth/context/TenantContext'
+import { AppShell } from '@/components/shared/layout'
 
 export default function DashboardLayout({
   children,

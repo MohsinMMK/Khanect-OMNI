@@ -3,19 +3,19 @@
 import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { patientData } from "@/components/dashboard/patients/mock-data";
-import { PatientProfileCard } from "@/components/dashboard/patients/sidebar/PatientProfileCard";
-import { PatientInfoCard } from "@/components/dashboard/patients/sidebar/PatientInfoCard";
-import { PatientAllergiesCard } from "@/components/dashboard/patients/sidebar/PatientAllergiesCard";
-import { PatientHistoryCard } from "@/components/dashboard/patients/sidebar/PatientHistoryCard";
-import { HealthBodySystems } from "@/components/dashboard/patients/clinical/HealthBodySystems";
-import { HeartRateChart } from "@/components/dashboard/patients/clinical/HeartRateChart";
-import { WeightChart } from "@/components/dashboard/patients/clinical/WeightChart";
-import { RecentDocuments } from "@/components/dashboard/patients/clinical/RecentDocuments";
-import { RecentFiles } from "@/components/dashboard/patients/clinical/RecentFiles";
-import { VisitSummary } from "@/components/dashboard/patients/visit/VisitSummary";
-import { LabResults } from "@/components/dashboard/patients/visit/LabResults";
-import { ExaminationCard } from "@/components/dashboard/patients/visit/ExaminationCard";
+import { patientData } from "@/features/dashboard/components/patients/mock-data";
+import { PatientProfileCard } from "@/features/dashboard/components/patients/sidebar/PatientProfileCard";
+import { PatientInfoCard } from "@/features/dashboard/components/patients/sidebar/PatientInfoCard";
+import { PatientAllergiesCard } from "@/features/dashboard/components/patients/sidebar/PatientAllergiesCard";
+import { PatientHistoryCard } from "@/features/dashboard/components/patients/sidebar/PatientHistoryCard";
+import { HealthBodySystems } from "@/features/dashboard/components/patients/clinical/HealthBodySystems";
+import { HeartRateChart } from "@/features/dashboard/components/patients/clinical/HeartRateChart";
+import { WeightChart } from "@/features/dashboard/components/patients/clinical/WeightChart";
+import { RecentDocuments } from "@/features/dashboard/components/patients/clinical/RecentDocuments";
+import { RecentFiles } from "@/features/dashboard/components/patients/clinical/RecentFiles";
+import { VisitSummary } from "@/features/dashboard/components/patients/visit/VisitSummary";
+import { LabResults } from "@/features/dashboard/components/patients/visit/LabResults";
+import { ExaminationCard } from "@/features/dashboard/components/patients/visit/ExaminationCard";
 
 export default function ProviderPatientPage({ params }: { params: { id: string } }) {
   const data = patientData;

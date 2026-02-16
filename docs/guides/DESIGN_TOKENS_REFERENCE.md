@@ -62,7 +62,7 @@
 
 ## 🎨 COLOR TOKENS
 
-### Minimal Monochromatic Palette
+### Default Palette (Slate)
 
 #### Background Colors
 
@@ -81,23 +81,38 @@
 |-------|-----|-----|-------|
 | `--border` | #e4e4e7 | 240 6% 90% | Borders |
 | `--input` | #e4e4e7 | 240 6% 90% | Input borders |
-| `--ring` | #18181b | 240 10% 4% | Focus rings |
+| `--ring` | #a1a1aa | 240 5% 65% | Focus rings |
 | `--primary` | #18181b | 240 10% 4% | Primary actions |
-| `--primary-foreground` | #fafafa | 0 0% 98% | Text on primary |
+| `--primary-foreground` | #ffffff | 0 0% 100% | Text on primary |
 | `--secondary` | #f4f4f5 | 240 5% 96% | Secondary elements |
 | `--secondary-foreground` | #18181b | 240 10% 4% | Text on secondary |
 | `--accent` | #64748b | 215 16% 47% | Subtle accent (slate) |
-| `--accent-foreground` | #fafafa | 0 0% 98% | Text on accent |
+| `--accent-foreground` | #ffffff | 0 0% 100% | Text on accent |
 
 #### Semantic Colors
 
 | Token | Hex | Usage | Constraint |
 |-------|-----|-------|------------|
 | `--destructive` | #ef4444 | Critical/Errors | **LIFE-THREATENING ONLY** |
-| `--destructive-foreground` | #fafafa | Text on destructive | — |
-| `--success` | #22c55e | Success states | Non-critical confirmations |
-| `--warning` | #f59e0b | Warnings | Attention needed |
-| `--info` | #3b82f6 | Information | Neutral notices |
+
+### Runtime Color Theme Variants
+
+All core color tokens are themeable at runtime using `data-color-theme` on `<html>`.
+
+| Theme | Selector | Light Background | Light Accent | Dark Background |
+|-------|----------|------------------|--------------|-----------------|
+| Slate | `[data-color-theme="slate"]` | `#fafafa` | `#64748b` | `#09090b` |
+| Warm | `[data-color-theme="warm"]` | `#fafaf9` | `#78716c` | `#0c0a09` |
+| Cool | `[data-color-theme="cool"]` | `#f8fafc` | `#64748b` | `#020617` |
+| Sage | `[data-color-theme="sage"]` | `#f8faf8` | `#6b7d72` | `#0a120e` |
+| Rose | `[data-color-theme="rose"]` | `#faf8f9` | `#8a6a78` | `#140a10` |
+
+### Runtime Theme Wiring
+
+- Storage key: `localStorage['app-color-theme']`
+- DOM attribute: `document.documentElement.dataset.colorTheme`
+- Theme-change event: `color-theme-changed`
+- Default theme: `slate`
 
 ### Priority Indicators (Medical Context)
 
@@ -123,28 +138,18 @@
   /* UI Elements */
   --border: #e4e4e7;
   --input: #e4e4e7;
-  --ring: #18181b;
+  --ring: #a1a1aa;
   
   /* Actions */
   --primary: #18181b;
-  --primary-foreground: #fafafa;
+  --primary-foreground: #ffffff;
   --secondary: #f4f4f5;
   --secondary-foreground: #18181b;
   --accent: #64748b;
-  --accent-foreground: #fafafa;
+  --accent-foreground: #ffffff;
   
   /* Semantic */
   --destructive: #ef4444;
-  --destructive-foreground: #fafafa;
-  --success: #22c55e;
-  --warning: #f59e0b;
-  --info: #3b82f6;
-  
-  /* Priority (Medical) */
-  --priority-critical: #ef4444;
-  --priority-high: #a1a1aa;
-  --priority-medium: #d4d4d8;
-  --priority-low: #e4e4e7;
 }
 
 /* Dark Mode */
@@ -162,6 +167,22 @@
   --primary-foreground: #18181b;
   --secondary: #27272a;
   --secondary-foreground: #fafafa;
+}
+
+/* Theme variant examples */
+[data-color-theme='warm'] {
+  --background: #fafaf9;
+  --foreground: #1c1917;
+  --accent: #78716c;
+  --border: #e7e5e4;
+}
+
+.dark[data-color-theme='warm'],
+[data-color-theme='warm'].dark {
+  --background: #0c0a09;
+  --foreground: #fafaf9;
+  --accent: #a8a29e;
+  --border: #292524;
 }
 ```
 
@@ -512,6 +533,6 @@ export type Tokens = typeof tokens;
 
 ---
 
-> **Version:** 1.0.0  
-> **Last Updated:** 2026-02-13  
+> **Version:** 1.1.0  
+> **Last Updated:** 2026-02-14  
 > **Related Playbooks:** See `../playbooks/` for detailed design guidance

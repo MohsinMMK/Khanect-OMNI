@@ -1,6 +1,6 @@
 
 import { Metadata } from "next"
-import { InventoryAlerts } from "@/components/fulfillment/InventoryAlerts"
+import { InventoryAlerts } from "@/features/fulfillment/components/InventoryAlerts"
 import { AlertTriangle, TrendingUp } from "lucide-react"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 

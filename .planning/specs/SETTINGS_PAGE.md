@@ -1,307 +1,177 @@
 # Settings Page Documentation
 
-> **Route:** `/settings`
-> **File:** `src/app/(dashboard)/settings/page.tsx`
-> **Last Updated:** February 2026
+> **Route:** `/settings`  
+> **Page File:** `src/app/(dashboard)/settings/page.tsx`  
+> **Last Updated:** 2026-02-14
 
 ---
 
 ## Overview
 
-The Settings page provides a comprehensive configuration interface for user preferences and system administration. It lives within the `(dashboard)` route group and inherits the `AppShell` layout (Sidebar + TopHeader + RightSidebar) from `(dashboard)/layout.tsx`.
+The Settings page is a tabbed account and system configuration surface inside the dashboard route group.
 
-**Important:** This page does NOT wrap its content in `<AppShell>` — the parent layout already provides it. Only render page-level content directly.
-
-The page uses a vertical tab layout with five sections: Profile, Notifications, Security, Appearance, and System. Each tab renders a distinct settings panel with grouped form controls inside cards.
+- Parent layout: `(dashboard)/layout.tsx` (AppShell is provided by parent)
+- This page renders only page content (`SettingsHeader`, `SettingsTabs`, tab panels)
+- Active tabs: `profile`, `notifications`, `security`, `appearance`, `system`
 
 ---
 
 ## Page Architecture
 
+```text
+(dashboard)/layout.tsx -> AppShell
+  └── settings/page.tsx
+      ├── SettingsHeader
+      ├── SettingsTabs
+      └── Active tab panel
 ```
-(dashboard)/layout.tsx → AppShell (Sidebar + TopHeader + RightSidebar)
-  └── settings/page.tsx → SettingsHeader + SettingsTabs + Tab Content
-```
 
-### State Management
+### Page State
 
-The page manages one piece of client-side state:
+| State | Type | Default | Purpose |
+|---|---|---|---|
+| `activeTab` | `'profile' \| 'notifications' \| 'security' \| 'appearance' \| 'system'` | `'profile'` | Controls rendered panel |
 
-| State       | Type                                                                         | Default     | Purpose                    |
-| ----------- | ---------------------------------------------------------------------------- | ----------- | -------------------------- |
-| `activeTab` | `'profile' \| 'notifications' \| 'security' \| 'appearance' \| 'system'`    | `'profile'` | Controls which tab renders |
+---
+
+## Appearance Runtime State
+
+`AppearanceTab` controls visual runtime settings and persists them in local storage.
+
+| Key | Purpose | Consumer |
+|---|---|---|
+| `app-color-theme` | Selected color theme (`slate`, `warm`, `cool`, `sage`, `rose`) | `useColorTheme`, `ThemeProvider` |
+| `app-font-size` | Base font size (`small`, `medium`, `large`) | `ThemeProvider` |
+| `app-compact-mode` | Compact spacing mode (`true`/`false`) | `ThemeProvider` |
+
+Events dispatched:
+- `color-theme-changed`
+- `display-settings-changed`
+
+DOM datasets applied on `document.documentElement`:
+- `data-color-theme`
+- `data-font-size`
+- `data-compact`
 
 ---
 
 ## Component Hierarchy
 
-```
+```text
 SettingsPage
-├── SettingsHeader          # Title + Save button
-├── SettingsTabs            # Tab bar (Profile, Notifications, Security, Appearance, System)
-└── [Active Tab Content]
-    ├── ProfileTab          # Avatar, personal info form
-    ├── NotificationsTab    # Communication & activity toggles
-    ├── SecurityTab         # Password, 2FA, sessions
-    ├── AppearanceTab       # Theme, colors, display
-    └── SystemTab           # Organization, localization, API
+├── SettingsHeader
+├── SettingsTabs
+└── Active Tab
+    ├── ProfileTab
+    ├── NotificationsTab
+    ├── SecurityTab
+    ├── AppearanceTab
+    └── SystemTab
 ```
 
 ---
 
 ## Shared Components
 
-### SettingsHeader
+### `SettingsHeader`
 
-> **File:** `src/components/settings/SettingsHeader.tsx`
+**File:** `src/components/settings/SettingsHeader.tsx`
 
-Top-level header bar containing page title and a primary Save button.
+- Left: title + subtitle
+- Right: Save button
+- Uses semantic tokens with accent utility (`bg-accent-pink`)
 
-**Layout:** `flex` row with "Settings" title on left, Save button (`bg-accent-pink text-white rounded-md`) on right.
+### `SettingsTabs`
 
-### SettingsTabs
+**File:** `src/components/settings/SettingsTabs.tsx`
 
-> **File:** `src/components/settings/SettingsTabs.tsx`
-
-Horizontal tab bar with five tabs. Active tab uses `border-b-2 border-accent-pink` underline style.
-
-**Tabs:** `Profile` | `Notifications` | `Security` | `Appearance` | `System`
-
-**Icons (lucide-react):** User | Bell | Shield | Palette | Settings
+- Horizontal tab row with icons (`User`, `Bell`, `Shield`, `Palette`, `Wrench`)
+- Active tab: `border-primary text-foreground`
+- Inactive tab: `text-muted-foreground`
 
 ---
 
-## Tab Content Specifications
+## Tab Specifications
 
 ### Profile Tab
 
-> **File:** `src/components/settings/ProfileTab.tsx`
+**File:** `src/components/settings/profile/ProfileTab.tsx`
 
-**Layout:** Single column with `gap-5`.
-
-#### Avatar Section Card
-
-Intelly-style card (`bg-white rounded-2xl`). Contains avatar preview (64px circle), Upload Photo button (`outline`), and Remove button.
-
-#### Personal Information Card
-
-Form card (`bg-white rounded-2xl`) with two-column grid (`lg:grid-cols-2 gap-4`).
-
-| Field         | Type   | Placeholder           |
-| ------------- | ------ | --------------------- |
-| Full Name     | Input  | "Dr. Sarah Johnson"   |
-| Email         | Input  | "sarah@hospital.com"  |
-| Phone         | Input  | "+1 (555) 123-4567"   |
-| Department    | Select | Emergency, Surgery, Pediatrics, General Medicine, ICU |
-| Role          | Select | Doctor, Nurse, Admin, Staff |
-| Bio           | Textarea | Brief professional bio |
-
-#### Professional Details Card
-
-Form card (`bg-white rounded-2xl`) with two-column grid.
-
-| Field           | Type   | Placeholder         |
-| --------------- | ------ | ------------------- |
-| License Number  | Input  | "MD-123456"         |
-| Specialization  | Input  | "Emergency Medicine" |
-| Years of Exp.   | Input  | "12"                |
-| Languages       | Input  | "English, Spanish"  |
-
----
+- Single card: `rounded-2xl border-border bg-card`
+- Avatar section + form grid + bio textarea
+- Fields: full name, email, role, phone, department, employee ID, bio
 
 ### Notifications Tab
 
-> **File:** `src/components/settings/NotificationsTab.tsx`
+**File:** `src/components/settings/notifications/NotificationsTab.tsx`
 
-**Layout:** Single column with `gap-5`.
-
-#### Communication Preferences Card
-
-Card (`bg-white rounded-2xl`) with toggle rows.
-
-| Setting               | Default | Description                        |
-| --------------------- | ------- | ---------------------------------- |
-| Email Notifications   | On      | Receive updates via email          |
-| SMS Alerts            | Off     | Receive critical alerts via SMS    |
-| Push Notifications    | On      | Browser push notifications         |
-| In-App Notifications  | On      | Show notifications in app          |
-
-#### Activity Notifications Card
-
-Card (`bg-white rounded-2xl`) with toggle rows.
-
-| Setting                | Default | Description                        |
-| ---------------------- | ------- | ---------------------------------- |
-| New Patient Assigned   | On      | When a patient is assigned to you  |
-| Appointment Reminders  | On      | 15 min before scheduled visits     |
-| Lab Results Ready      | On      | When lab results are available     |
-| Task Updates           | Off     | When assigned tasks change status  |
-| Shift Changes          | On      | When schedule is modified          |
-
-**Toggle pattern:** Each row is a `flex justify-between items-center` with label+description on left, toggle switch on right. Toggle uses `accent-pink` when active.
-
----
+- Two cards:
+  - Communication Preferences
+  - Activity Notifications
+- Toggle rows use shared `Toggle` + `ToggleRow` pattern
+- Toggle state uses semantic token colors (`bg-primary` active, `bg-muted` inactive)
 
 ### Security Tab
 
-> **File:** `src/components/settings/SecurityTab.tsx`
+**File:** `src/components/settings/security/SecurityTab.tsx`
 
-**Layout:** Single column with `gap-5`.
-
-#### Change Password Card
-
-Card (`bg-white rounded-2xl`) with stacked form fields.
-
-| Field            | Type     |
-| ---------------- | -------- |
-| Current Password | Password |
-| New Password     | Password |
-| Confirm Password | Password |
-
-Includes "Update Password" button (`bg-accent-pink text-white rounded-md`).
-
-#### Two-Factor Authentication Card
-
-Card (`bg-white rounded-2xl`). Shows 2FA status (Enabled/Disabled) with a toggle. When enabled, shows QR code placeholder area and backup codes section.
-
-#### Active Sessions Card
-
-Card (`bg-white rounded-2xl`) with a list of active sessions.
-
-| Column      | Content                         |
-| ----------- | ------------------------------- |
-| Device      | Device name + browser           |
-| Location    | City, Country                   |
-| Last Active | Relative time ("2 hours ago")   |
-| Action      | "Revoke" button (outline, red)  |
-
----
+- Cards:
+  - Change Password
+  - Two-Factor Authentication
+  - Active Sessions
+- Includes local mock state for 2FA status and session list rendering
 
 ### Appearance Tab
 
-> **File:** `src/components/settings/AppearanceTab.tsx`
+**File:** `src/components/settings/appearance/AppearanceTab.tsx`
 
-**Layout:** Single column with `gap-5`.
+Contains three cards:
 
-#### Theme Card
-
-Card (`bg-white rounded-2xl`). Three selectable theme options displayed as clickable cards in a `grid-cols-3` layout.
-
-| Option | Preview                  | Border when active       |
-| ------ | ------------------------ | ------------------------ |
-| Light  | Cream background mock    | `border-2 border-accent-pink` |
-| Dark   | Dark background mock     | `border-2 border-accent-pink` |
-| System | Half light/half dark     | `border-2 border-accent-pink` |
-
-#### Accent Color Card
-
-Card (`bg-white rounded-2xl`). Row of selectable color circles.
-
-| Color  | Hex       | Token          |
-| ------ | --------- | -------------- |
-| Pink   | `#F5B8DB` | accent-pink    |
-| Yellow | `#F5D867` | accent-yellow  |
-| Sage   | `#9AAB63` | accent-sage    |
-| Sky    | `#B6CAEB` | accent-sky     |
-
-Selected color shows a checkmark overlay and `ring-2` outline.
-
-#### Display Settings Card
-
-Card (`bg-white rounded-2xl`) with toggle rows.
-
-| Setting          | Default | Description                    |
-| ---------------- | ------- | ------------------------------ |
-| Compact Mode     | Off     | Reduce spacing and card sizes  |
-| Animations       | On      | Enable GSAP/Framer animations  |
-| Sidebar Expanded | On      | Default sidebar state          |
-
----
+1. Theme mode selector (`light`, `dark`, `system`) via `next-themes`
+2. Color theme selector using `useColorTheme`:
+   - `slate`
+   - `warm`
+   - `cool`
+   - `sage`
+   - `rose`
+3. Display settings:
+   - font size (`small`, `medium`, `large`)
+   - compact mode toggle
 
 ### System Tab
 
-> **File:** `src/components/settings/SystemTab.tsx`
+**File:** `src/components/settings/system/SystemTab.tsx`
 
-**Layout:** Single column with `gap-5`.
-
-#### Organization Card
-
-Card (`bg-white rounded-2xl`) with form fields.
-
-| Field             | Type   | Description                |
-| ----------------- | ------ | -------------------------- |
-| Organization Name | Input  | Hospital/clinic name       |
-| Timezone          | Select | UTC offset list            |
-| Date Format       | Select | MM/DD/YYYY, DD/MM/YYYY    |
-| Currency          | Select | USD, EUR, GBP, etc.       |
-
-#### Localization Card
-
-Card (`bg-white rounded-2xl`).
-
-| Field    | Type   | Options                       |
-| -------- | ------ | ----------------------------- |
-| Language | Select | English, Spanish, French, etc.|
-| Region   | Select | US, EU, APAC                  |
-
-#### API & Integrations Card
-
-Card (`bg-white rounded-2xl`). Shows API key (masked with copy button), webhook URL input, and a list of connected integrations with enable/disable toggles.
+- Cards:
+  - Organization
+  - Localization
+  - Data Management
+  - API Access
+- Includes data export actions, API metadata display, and destructive action treatment
 
 ---
 
-## Design Rules
+## Styling Rules
 
-### Card Border Radius
-
-All Card components on this page use `rounded-2xl` (16px) per the Intelly design system.
-
-### Color Palette
-
-Only use Intelly accent colors — no generic Tailwind colors:
-
-| Token           | Hex       | Usage                              |
-| --------------- | --------- | ---------------------------------- |
-| `accent-yellow` | `#F5D867` | Warnings, highlights               |
-| `accent-pink`   | `#F5B8DB` | Active states, primary actions     |
-| `accent-sage`   | `#9AAB63` | Success states                     |
-| `accent-sky`    | `#B6CAEB` | Info, links                        |
-
-### Form Layout Pattern
-
-All form sections follow the same card pattern:
-
-```
-bg-white rounded-2xl p-6
-├── Section title (text-lg font-semibold mb-4)
-└── Form fields (grid lg:grid-cols-2 gap-4)
-    └── Each field: label (text-sm font-medium text-muted-foreground mb-1.5) + input
-```
-
-### Toggle Pattern
-
-All toggle rows follow:
-
-```
-flex justify-between items-center py-3 border-b last:border-0
-├── Left: label (text-sm font-medium) + description (text-xs text-muted-foreground)
-└── Right: Switch component (accent-pink when checked)
-```
+1. Prefer semantic tokens: `bg-card`, `text-foreground`, `text-muted-foreground`, `border-border`
+2. Keep card corners consistent (`rounded-2xl` in this page family)
+3. Use destructive styling only for truly destructive actions
+4. Runtime theme changes must flow through `useColorTheme` and `ThemeProvider`
 
 ---
 
 ## File Tree
 
-```
+```text
 src/
-├── app/(dashboard)/settings/
-│   └── page.tsx                          # Page component (no AppShell wrapper)
-└── components/settings/
-    ├── SettingsHeader.tsx                # Page header with Save button
-    ├── SettingsTabs.tsx                  # Tab navigation bar
-    ├── ProfileTab.tsx                   # Avatar + personal info forms
-    ├── NotificationsTab.tsx             # Communication & activity toggles
-    ├── SecurityTab.tsx                  # Password, 2FA, sessions
-    ├── AppearanceTab.tsx                # Theme, colors, display toggles
-    └── SystemTab.tsx                    # Organization, localization, API
+├── app/(dashboard)/settings/page.tsx
+├── components/settings/SettingsHeader.tsx
+├── components/settings/SettingsTabs.tsx
+├── components/settings/profile/ProfileTab.tsx
+├── components/settings/notifications/NotificationsTab.tsx
+├── components/settings/security/SecurityTab.tsx
+├── components/settings/appearance/AppearanceTab.tsx
+├── components/settings/system/SystemTab.tsx
+├── components/providers/ThemeProvider.tsx
+└── hooks/useColorTheme.ts
 ```

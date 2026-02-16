@@ -6,7 +6,7 @@ export const metadata: Metadata = {
   description: "Hospital service and fulfillment dashboard",
 }
 
-import { KanbanBoard } from "@/components/fulfillment/KanbanBoard"
+import { KanbanBoard } from "@/features/fulfillment/components/KanbanBoard"
 
 export default function FulfillmentPage() {
   return (

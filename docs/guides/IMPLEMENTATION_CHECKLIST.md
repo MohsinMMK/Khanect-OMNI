@@ -5,6 +5,15 @@
 
 ---
 
+## 2026-02-14 Progress Snapshot
+
+- [x] Added runtime color theme system (`slate`, `warm`, `cool`, `sage`, `rose`)
+- [x] Added persistent theme wiring (`app-color-theme`, `data-color-theme`, `color-theme-changed`)
+- [x] Extended semantic token normalization across auth, dashboard, provider, facilities, documents, schedule, analytics/statistics
+- [ ] Finish remaining hardcoded color cleanup backlog (34 matches on current branch)
+
+---
+
 ## 🚨 P0 - CRITICAL (Fix Immediately)
 
 ### Spacing System
@@ -33,9 +42,10 @@
 ### CSS/Tailwind Configuration
 
 - [ ] **Create `src/lib/tokens.ts`** — TypeScript token object for type safety
-- [ ] **Update `globals.css`** — Add all CSS custom properties from `../guides/DESIGN_TOKENS_REFERENCE.md`
-- [ ] **Tailwind v4 @theme block** — Configure custom spacing, colors, typography
-- [ ] **Dark mode tokens** — Verify all tokens have dark mode equivalents
+- [x] **Update `globals.css`** — Add all CSS custom properties from `../guides/DESIGN_TOKENS_REFERENCE.md`
+- [x] **Tailwind v4 @theme block** — Configure custom spacing, colors, typography
+- [x] **Dark mode tokens** — Verify all tokens have dark mode equivalents
+- [x] **Runtime color themes** — Implement `data-color-theme` variants and persistence
 
 ```css
 /* Add to globals.css */
@@ -300,8 +310,8 @@ grep -r "ease-linear\|ease-in-out" src/ | grep -v "var("
 
 ---
 
-> **Version:** 1.0.0  
-> **Last Updated:** 2026-02-13  
+> **Version:** 1.1.0  
+> **Last Updated:** 2026-02-14  
 > **Estimated P0 Effort:** 2-4 hours  
 > **Estimated P1 Effort:** 8-12 hours  
 > **Estimated P2 Effort:** 16-24 hours

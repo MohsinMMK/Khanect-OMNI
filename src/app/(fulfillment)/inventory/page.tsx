@@ -1,6 +1,6 @@
 
 import { Metadata } from "next"
-import { InventoryAlerts } from "@/components/fulfillment/InventoryAlerts"
+import { InventoryAlerts } from "@/features/fulfillment/components/InventoryAlerts"
 
 export const metadata: Metadata = {
   title: "Inventory | Fulfillment",

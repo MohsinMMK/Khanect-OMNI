@@ -1,6 +1,6 @@
 
 import { Metadata } from "next"
-import { ServiceQueue } from "@/components/fulfillment/ServiceQueue"
+import { ServiceQueue } from "@/features/fulfillment/components/ServiceQueue"
 
 export const metadata: Metadata = {
   title: "Service Queue | Fulfillment",

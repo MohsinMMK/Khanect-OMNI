@@ -5,6 +5,14 @@
 
 ---
 
+## 2026-02-14 Update
+
+- Runtime color theme system is now active (`slate`, `warm`, `cool`, `sage`, `rose`).
+- Theme is persisted via `localStorage['app-color-theme']` and applied with `data-color-theme`.
+- Continue token cleanup using `guides/IMPLEMENTATION_CHECKLIST.md` before adding new UI.
+
+---
+
 ## ⚡ THE 5-MINUTE START
 
 ### I just want to start coding

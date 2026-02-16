@@ -1,5 +1,5 @@
-import { TenantProvider } from '@/context/TenantContext'
-import { ProviderAppShell } from '@/components/layout'
+import { TenantProvider } from '@/features/auth/context/TenantContext'
+import { ProviderAppShell } from '@/components/shared/layout'
 
 export default function ProviderLayout({
   children,

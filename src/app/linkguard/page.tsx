@@ -1,7 +1,7 @@
 import { Plus } from 'lucide-react'
 
-import { ActiveLinksCard, KpiCard, LinkGuardSidebar } from '@/components/linkguard'
-import type { LinkguardLink, LinkguardMetric } from '@/components/linkguard/types'
+import { ActiveLinksCard, KpiCard, LinkGuardSidebar } from '@/features/linkguard/components'
+import type { LinkguardLink, LinkguardMetric } from '@/features/linkguard/components/types'
 
 const metrics: LinkguardMetric[] = [
   {

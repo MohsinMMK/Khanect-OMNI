@@ -1,12 +1,12 @@
 'use client'
 
 import { useState } from 'react'
-import { StatisticsHeader } from '@/components/statistics/StatisticsHeader'
-import { StatisticsTabs } from '@/components/statistics/StatisticsTabs'
-import { OverviewTab } from '@/components/statistics/overview/OverviewTab'
-import { OperationsTab } from '@/components/statistics/operations/OperationsTab'
-import { FinancialTab } from '@/components/statistics/financial/FinancialTab'
-import { ClinicalTab } from '@/components/statistics/clinical/ClinicalTab'
+import { StatisticsHeader } from '@/features/statistics/components/StatisticsHeader'
+import { StatisticsTabs } from '@/features/statistics/components/StatisticsTabs'
+import { OverviewTab } from '@/features/statistics/components/overview/OverviewTab'
+import { OperationsTab } from '@/features/statistics/components/operations/OperationsTab'
+import { FinancialTab } from '@/features/statistics/components/financial/FinancialTab'
+import { ClinicalTab } from '@/features/statistics/components/clinical/ClinicalTab'
 
 export default function StatisticsPage() {
   const [activeTab, setActiveTab] = useState<'overview' | 'operations' | 'financial' | 'clinical'>('overview')

@@ -2,10 +2,10 @@
 
 import { useMemo, useState } from 'react'
 import { motion } from 'framer-motion'
-import { useTenant } from '@/context/TenantContext'
-import { ScheduleHeader } from '@/components/schedule/ScheduleHeader'
-import { WeekGrid } from '@/components/schedule/WeekGrid'
-import { mockScheduleEvents } from '@/components/schedule/mockScheduleData'
+import { useTenant } from '@/features/auth/context/TenantContext'
+import { ScheduleHeader } from '@/features/schedule/components/ScheduleHeader'
+import { WeekGrid } from '@/features/schedule/components/WeekGrid'
+import { mockScheduleEvents } from '@/features/schedule/components/mockScheduleData'
 
 export default function ProviderSchedulePage() {
   const { isLoading } = useTenant()

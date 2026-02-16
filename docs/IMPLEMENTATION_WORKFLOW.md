@@ -87,10 +87,30 @@ grep -A 10 "8pt Grid" docs/guides/TOKENS_QUICK_REFERENCE.md
 **Do:**
 ```bash
 # Copy CSS variables
-cat docs/guides/DESIGN_TOKENS_REFERENCE.md | grep -A 40 "Color Palette"
+cat docs/guides/DESIGN_TOKENS_REFERENCE.md | grep -A 60 "COLOR TOKENS"
 
-# Check contrast requirements
-grep -A 5 "WCAG" docs/guides/DESIGN_TOKENS_REFERENCE.md
+# Check runtime theme selectors and keys
+grep -A 20 "Runtime Color Theme Variants" docs/guides/DESIGN_TOKENS_REFERENCE.md
+```
+
+---
+
+### "I need to wire runtime color themes"
+
+**Read:**
+1. `guides/DESIGN_TOKENS_REFERENCE.md` -> Runtime Theme Wiring
+2. `guides/TOKENS_QUICK_REFERENCE.md` -> Colors section
+
+**Do:**
+```bash
+# 1. Verify theme selectors exist in globals.css
+rg "data-color-theme=\"(slate|warm|cool|sage|rose)\"" src/app/globals.css
+
+# 2. Verify runtime hook usage
+rg "useColorTheme|app-color-theme|color-theme-changed" src/
+
+# 3. Verify Appearance settings integration
+rg "Color Theme|setColorTheme" src/components/settings/appearance/AppearanceTab.tsx
 ```
 
 ---
@@ -460,3 +480,7 @@ Full understanding
 - Quick start: `guides/IMPLEMENTATION_LAYER_GUIDE.md`
 - All tokens: `guides/DESIGN_TOKENS_REFERENCE.md`
 - Project overview: `../AGENTS.md`
+
+---
+
+> **Last Updated:** 2026-02-14

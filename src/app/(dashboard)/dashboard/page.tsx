@@ -1,17 +1,17 @@
 'use client'
 
 import { useState } from 'react'
-import { useTenant } from '@/context/TenantContext'
+import { useTenant } from '@/features/auth/context/TenantContext'
 import {
   GreetingHeader,
   PatientList,
   VisitDetails,
   patients,
   visitTypeConfig,
-} from '@/components/dashboard'
-import type { Patient } from '@/components/dashboard'
-import type { PriorityLevel } from '@/components/dashboard/PatientList'
-import { StatsBentoCards } from '@/components/dashboard/StatsBentoCards'
+} from '@/features/dashboard/components'
+import type { Patient } from '@/features/dashboard/components'
+import type { PriorityLevel } from '@/features/dashboard/components/PatientList'
+import { StatsBentoCards } from '@/features/dashboard/components/StatsBentoCards'
 import { ChevronDown } from 'lucide-react'
 
 export default function DashboardPage() {

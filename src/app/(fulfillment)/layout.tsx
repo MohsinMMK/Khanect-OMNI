@@ -1,4 +1,5 @@
-import { FulfillmentAppShell } from "@/components/layout/FulfillmentAppShell"
+import { FulfillmentAppShell } from "@/components/shared/layout/FulfillmentAppShell"
+import { TenantProvider } from "@/features/auth/context/TenantContext"
 
 export default function FulfillmentLayout({
   children,
@@ -6,8 +7,10 @@ export default function FulfillmentLayout({
   children: React.ReactNode
 }) {
   return (
-    <FulfillmentAppShell>
-      {children}
-    </FulfillmentAppShell>
+    <TenantProvider>
+      <FulfillmentAppShell>
+        {children}
+      </FulfillmentAppShell>
+    </TenantProvider>
   )
 }

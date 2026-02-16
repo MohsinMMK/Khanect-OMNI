@@ -1,56 +1,76 @@
 import { createServerClient } from '@supabase/ssr'
 import { NextResponse, type NextRequest } from 'next/server'
+import { canAccessPath, getDefaultRouteForRole } from '@/features/auth/lib/rbac'
+import { env } from '@/lib/config/env'
+
+interface AccessProfile {
+  role: string | null
+  is_super_admin: boolean | null
+}
 
 export async function proxy(request: NextRequest) {
   let supabaseResponse = NextResponse.next({
     request,
   })
 
-  const supabase = createServerClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
-    {
-      cookies: {
-        getAll() {
-          return request.cookies.getAll()
-        },
-        setAll(cookiesToSet) {
-          cookiesToSet.forEach(({ name, value }) => request.cookies.set(name, value))
-          supabaseResponse = NextResponse.next({
-            request,
-          })
-          cookiesToSet.forEach(({ name, value, options }) =>
-            supabaseResponse.cookies.set(name, value, options)
-          )
-        },
+  const supabase = createServerClient(env.supabaseUrl, env.supabaseAnonKey, {
+    cookies: {
+      getAll() {
+        return request.cookies.getAll()
       },
-    }
-  )
+      setAll(cookiesToSet) {
+        cookiesToSet.forEach(({ name, value }) => request.cookies.set(name, value))
+        supabaseResponse = NextResponse.next({
+          request,
+        })
+        cookiesToSet.forEach(({ name, value, options }) =>
+          supabaseResponse.cookies.set(name, value, options)
+        )
+      },
+    },
+  })
 
-  // Refresh session
   const {
     data: { user },
   } = await supabase.auth.getUser()
 
   const { pathname } = request.nextUrl
-
-  // Public routes that don't require auth
   const publicRoutes = ['/', '/login', '/signup', '/auth/callback']
-  const isPublicRoute = publicRoutes.some(route => 
-    pathname === route || pathname.startsWith('/auth/')
-  )
+  const isPublicRoute = publicRoutes.some(route => pathname === route || pathname.startsWith('/auth/'))
 
-  // Redirect to login if accessing protected route without auth
+  let role: string | null = null
+  let isSuperAdmin = false
+
+  if (user) {
+    const { data: profileData, error: profileError } = await supabase
+      .from('profiles')
+      .select('role, is_super_admin')
+      .eq('id', user.id)
+      .maybeSingle<AccessProfile>()
+
+    if (profileError) {
+      console.error('Profile lookup failed in auth proxy:', profileError.message)
+    } else if (profileData) {
+      role = profileData.role
+      isSuperAdmin = Boolean(profileData.is_super_admin)
+    }
+  }
+
   if (!user && !isPublicRoute) {
     const url = request.nextUrl.clone()
     url.pathname = '/login'
     return NextResponse.redirect(url)
   }
 
-  // Redirect to dashboard if already logged in and trying to access login/signup
   if (user && (pathname === '/login' || pathname === '/signup')) {
     const url = request.nextUrl.clone()
-    url.pathname = '/dashboard'
+    url.pathname = getDefaultRouteForRole(role, isSuperAdmin)
+    return NextResponse.redirect(url)
+  }
+
+  if (user && !isPublicRoute && !canAccessPath(pathname, role, isSuperAdmin)) {
+    const url = request.nextUrl.clone()
+    url.pathname = getDefaultRouteForRole(role, isSuperAdmin)
     return NextResponse.redirect(url)
   }
 

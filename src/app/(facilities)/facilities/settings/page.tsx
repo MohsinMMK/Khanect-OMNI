@@ -1,12 +1,12 @@
 'use client'
 
 import { useState } from 'react'
-import { SettingsHeader } from '@/components/settings/SettingsHeader'
-import { SettingsTabs } from '@/components/settings/SettingsTabs'
-import ProfileTab from '@/components/settings/profile/ProfileTab'
-import NotificationsTab from '@/components/settings/notifications/NotificationsTab'
-import SecurityTab from '@/components/settings/security/SecurityTab'
-import AppearanceTab from '@/components/settings/appearance/AppearanceTab'
+import { SettingsHeader } from '@/features/settings/components/SettingsHeader'
+import { SettingsTabs } from '@/features/settings/components/SettingsTabs'
+import ProfileTab from '@/features/settings/components/profile/ProfileTab'
+import NotificationsTab from '@/features/settings/components/notifications/NotificationsTab'
+import SecurityTab from '@/features/settings/components/security/SecurityTab'
+import AppearanceTab from '@/features/settings/components/appearance/AppearanceTab'
 
 export default function FacilitiesSettingsPage() {
   const [activeTab, setActiveTab] = useState<'profile' | 'notifications' | 'security' | 'appearance' | 'system'>('profile')

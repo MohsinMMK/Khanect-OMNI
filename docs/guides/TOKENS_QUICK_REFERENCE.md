@@ -56,6 +56,8 @@
 
 ## 🎨 COLORS
 
+Default theme (`slate`) token values:
+
 | Token | Hex | Use For |
 |-------|-----|---------|
 | `bg-background` | #fafafa | Page background |
@@ -71,14 +73,25 @@
 | `text-foreground` | #18181b | Primary text |
 | `text-muted-foreground` | #71717a | Secondary text |
 | `text-card-foreground` | #18181b | Card text |
-| `text-primary-foreground` | #fafafa | Text on primary |
+| `text-primary-foreground` | #ffffff | Text on primary |
 | `text-destructive` | #ef4444 | Error messages |
 
 | Border Token | Hex | Use For |
 |--------------|-----|---------|
 | `border-border` | #e4e4e7 | Standard borders |
 | `border-input` | #e4e4e7 | Input borders |
-| `border-ring` | #18181b | Focus rings |
+| `border-ring` | #a1a1aa | Focus rings |
+
+Runtime color themes:
+- `slate` (default)
+- `warm`
+- `cool`
+- `sage`
+- `rose`
+
+Theme runtime keys:
+- `localStorage['app-color-theme']`
+- `document.documentElement.dataset.colorTheme`
 
 **Priority Borders (Medical):**
 ```tsx
@@ -303,13 +316,16 @@ export const transitions = {
 
 ```bash
 # Find hardcoded colors
-grep -r "#3b82f6\|#ef4444\|text-blue\|bg-red" src/
+rg "#[0-9a-fA-F]{3,8}|text-(red|blue|green|yellow|pink|purple)-|bg-(red|blue|green|yellow|pink|purple)-" src/
 
 # Find non-standard spacing
-grep -r "p-\[15px\]\|m-\[20px\]\|gap-\[18px\]" src/
+rg "(p|m|gap)-\\[[0-9]+px\\]" src/
 
 # Find missing tokens
-grep -r "bg-zinc-100\|bg-gray-200" src/ | grep -v "bg-muted"
+rg "bg-zinc-|text-zinc-|border-zinc-|bg-gray-|text-gray-|border-gray-" src/
+
+# Find runtime theme wiring
+rg "app-color-theme|data-color-theme|color-theme-changed" src/
 ```
 
 ---
@@ -322,3 +338,7 @@ grep -r "bg-zinc-100\|bg-gray-200" src/ | grep -v "bg-muted"
 - `../guides/DESIGN_TOKENS_REFERENCE.md` — Complete token documentation
 - `../guides/INTEGRATION_EXAMPLES.md` — Full component examples
 - `../guides/IMPLEMENTATION_CHECKLIST.md` — Prioritized tasks
+
+---
+
+> **Last Updated:** 2026-02-14

@@ -3,7 +3,6 @@
 import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
-import { createClient } from '@/lib/supabase/client'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
@@ -15,45 +14,58 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select'
-
-interface Tenant {
-  id: string
-  name: string
-  slug: string
-}
+import { signUpWithTenant } from '@/features/auth/services/clientAuthService'
+import { fetchActiveTenants } from '@/features/auth/services/clientTenantService'
+import type { ActiveTenant } from '@/features/auth/types/auth'
 
 export default function SignupPage() {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [fullName, setFullName] = useState('')
   const [tenantId, setTenantId] = useState('')
-  const [tenants, setTenants] = useState<Tenant[]>([])
+  const [tenants, setTenants] = useState<ActiveTenant[]>([])
   const [error, setError] = useState<string | null>(null)
+  const [tenantError, setTenantError] = useState<string | null>(null)
   const [isLoading, setIsLoading] = useState(false)
   const [isLoadingTenants, setIsLoadingTenants] = useState(true)
   const router = useRouter()
 
   useEffect(() => {
-    async function loadTenants() {
-      const supabase = createClient()
-      const { data, error } = await supabase
-        .from('tenants')
-        .select('id, name, slug')
-        .eq('subscription_status', 'active')
-        .order('name')
+    let isMounted = true
 
-      if (error) {
-        console.error('Failed to load tenants:', error)
-      } else {
-        setTenants(data || [])
-        if (data && data.length === 1) {
-          setTenantId(data[0].id)
+    async function loadTenants() {
+      try {
+        const tenantData = await fetchActiveTenants()
+        if (!isMounted) {
+          return
+        }
+
+        setTenants(tenantData)
+        if (tenantData.length === 1) {
+          setTenantId(tenantData[0].id)
+        }
+      } catch (loadTenantsError) {
+        if (!isMounted) {
+          return
+        }
+
+        setTenantError(
+          loadTenantsError instanceof Error
+            ? loadTenantsError.message
+            : 'Failed to load organizations'
+        )
+      } finally {
+        if (isMounted) {
+          setIsLoadingTenants(false)
         }
       }
-      setIsLoadingTenants(false)
     }
 
-    loadTenants()
+    void loadTenants()
+
+    return () => {
+      isMounted = false
+    }
   }, [])
 
   async function handleSignup(e: React.FormEvent) {
@@ -67,27 +79,20 @@ export default function SignupPage() {
       return
     }
 
-    const supabase = createClient()
-
-    const { error } = await supabase.auth.signUp({
-      email,
-      password,
-      options: {
-        data: {
-          full_name: fullName,
-          tenant_id: tenantId,
-        },
+    try {
+      await signUpWithTenant({
+        email,
+        password,
+        fullName,
+        tenantId,
         emailRedirectTo: `${window.location.origin}/auth/callback`,
-      },
-    })
-
-    if (error) {
-      setError(error.message)
+      })
+      router.push('/login?message=Check your email to confirm your account')
+    } catch (signupError) {
+      setError(signupError instanceof Error ? signupError.message : 'Unable to create account')
+    } finally {
       setIsLoading(false)
-      return
     }
-
-    router.push('/login?message=Check your email to confirm your account')
   }
 
   return (
@@ -152,13 +157,29 @@ export default function SignupPage() {
               </Select>
             </div>
 
+            {tenantError && (
+              <div className="text-sm text-destructive bg-destructive/10 p-3 rounded-md">
+                {tenantError}
+              </div>
+            )}
+
+            {!isLoadingTenants && !tenantError && tenants.length === 0 && (
+              <div className="text-sm text-muted-foreground bg-muted p-3 rounded-md">
+                No active organizations are available for signup.
+              </div>
+            )}
+
             {error && (
               <div className="text-sm text-destructive bg-destructive/10 p-3 rounded-md">
                 {error}
               </div>
             )}
 
-            <Button type="submit" className="w-full" disabled={isLoading || isLoadingTenants}>
+            <Button
+              type="submit"
+              className="w-full"
+              disabled={isLoading || isLoadingTenants || Boolean(tenantError) || tenants.length === 0}
+            >
               {isLoading ? 'Creating account...' : 'Create Account'}
             </Button>
           </form>
