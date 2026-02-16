@@ -16,7 +16,7 @@
 > **Stack:** Next.js 16.1.6 | shadcn/ui | Supabase | TypeScript  
 > **Package Manager:** Bun  
 > **Database:** Mina Database (`bkqihlaqmgerkarmbqzm`)
-> **Design:** Minimal Monochromatic with Subtle Glassmorphism
+> **Design:** Token-first Minimal UI with Runtime Color Themes
 
 ---
 
@@ -149,11 +149,11 @@ Completed:
 
 1. ✅ Created `/settings` route with tabbed interface (Profile, Notifications, Security, Appearance, System)
 2. ✅ Built SettingsHeader with title and Save Changes button
-3. ✅ Built SettingsTabs with lucide icons and accent-pink active state
+3. ✅ Built SettingsTabs with lucide icons and token-based active state
 4. ✅ Built ProfileTab with avatar, personal info form (name, email, role, phone, department, employee ID, bio)
 5. ✅ Built NotificationsTab with communication and activity toggle switches
 6. ✅ Built SecurityTab with password change, 2FA toggle, and active sessions list
-7. ✅ Built AppearanceTab with theme selector (Light/Dark/System), accent color picker, font size, compact mode
+7. ✅ Built AppearanceTab with theme selector (Light/Dark/System), color theme selector, font size, compact mode
 8. ✅ Built SystemTab with organization info, localization, data export, and API access
 9. ✅ Created `/documents` route with document management interface
 10. ✅ Built DocumentsPage with search, category filters (All/Reports/Forms/Policies/Templates), and 9 mock documents in responsive card grid
@@ -184,9 +184,9 @@ Completed:
 10. ✅ **Semantic Tokens Enforced** - All components use design token classes (`bg-muted`, `text-foreground`, `border-border`, `text-destructive`) instead of hardcoded colors. Patient detail sidebar components (AllergiesCard, PatientAllergiesCard, PatientHistoryCard) converted from hardcoded hex/zinc values to semantic tokens.
 11. ✅ **Unified Patient List + Visit Details** - Both panels wrapped in a single shared card (`bg-card rounded-3xl border-border p-10`). Fixed height container (`h-[485px]`) fits 6 visible patient cards; remaining patients accessible via hidden-scrollbar scroll. All selected cards use unified `bg-zinc-700/80 backdrop-blur-xl` glassmorphism matching the Visit Details panel. Visit Details uses light-on-dark text (white/zinc-200/zinc-400). Concave inverted corners (16px) at connection points: first patient = bottom only, middle = both, last = top only. Visit Details left-side rounding is dynamic based on selected patient position. 8 mock patients total.
 
-### 🚧 Phase 14: Spacing Token Normalization - IN PROGRESS
+### ✅ Phase 14: Design Token Normalization - COMPLETE
 
-Completed in current session:
+Completed:
 
 1. ✅ Dashboard spacing normalization batch completed:
    - `src/app/(dashboard)/dashboard/page.tsx`
@@ -212,9 +212,145 @@ Completed in current session:
    - `docs/START_HERE.md`
    - `docs/IMPLEMENTATION_WORKFLOW.md`
    - `docs/guides/TOKENS_QUICK_REFERENCE.md`
-5. ✅ Verification completed:
+5. ✅ Added runtime color theme system:
+   - 5 color themes in `src/app/globals.css`: `slate`, `warm`, `cool`, `sage`, `rose`
+   - Theme runtime hook: `src/hooks/useColorTheme.ts`
+   - Theme initialization + event sync: `src/components/providers/ThemeProvider.tsx`
+   - Appearance UI integration: `src/components/settings/appearance/AppearanceTab.tsx`
+6. ✅ Continued semantic token cleanup across dashboard, auth, provider, facilities, documents, schedule, and analytics/statistics surfaces
+7. ✅ Verification completed:
    - Targeted spacing scans on touched scope are clean for fractional/non-token spacing utilities in this pass
    - Targeted lint on touched files passes with warnings only (no errors)
+   - Current hardcoded-color backlog reduced to 34 matches on this branch
+
+---
+
+## 🚀 SaaS Scaling Roadmap (Next Phases)
+
+### 🚧 Phase 15: Enterprise Security & Multi-Tenant Hardening - PLANNED
+
+**Priority: CRITICAL** | **Goal: Enterprise-grade tenant isolation & RBAC**
+
+Based on SaaS best practices, this phase focuses on the #1 credibility factor for enterprise customers: **hard tenant isolation**.
+
+Planned:
+
+1. 🔄 **Production RLS Policies** - Implement proper Row Level Security on ALL tables
+   - Pattern: `tenant_id = auth.jwt()->>'tenant_id'`
+   - Mandatory `tenant_id UUID NOT NULL` on every table
+   - Prevent data leaks between tenants
+
+2. 🔄 **RBAC System** - Granular role-based access control beyond `is_super_admin`
+   - Roles table: `admin`, `provider`, `nurse`, `staff`, `readonly`
+   - Permissions matrix (resource × action × role)
+   - Role assignment UI in settings
+
+3. 🔄 **API Security Layer** - Dedicated backend validation
+   - Input sanitization middleware
+   - Rate limiting per tenant
+   - API key management for external integrations
+
+4. 🔄 **Audit Logging** - Track all data mutations
+   - `audit_logs` table with user, timestamp, action, old/new values
+   - Immutable log storage
+   - Audit trail viewer in admin dashboard
+
+5. 🔄 **Session Management** - Enhanced auth security
+   - Refresh token rotation
+   - Session invalidation on role change
+   - Multi-device session tracking
+
+**Deliverables:**
+- `004_rls_policies.sql` - Production RLS for all existing tables
+- `005_rbac_system.sql` - Roles & permissions schema
+- `006_audit_logs.sql` - Audit trail tables
+- `src/lib/auth/rbac.ts` - RBAC helper functions
+- `src/middleware/audit.ts` - Audit logging middleware
+
+---
+
+### 🚧 Phase 16: Background Jobs & Observability - PLANNED
+
+**Priority: HIGH** | **Goal: Async processing infrastructure & monitoring**
+
+SaaS applications require background processing for scalability. This phase adds the critical infrastructure for async workflows.
+
+Planned:
+
+1. 🔄 **Background Job System** - Queue-based async processing
+   - **Choice:** Trigger.dev or Upstash QStash (recommended for SaaS)
+   - Job types: Email sending, WhatsApp automation, AI processing, webhooks
+   - Job scheduling (recurring tasks, follow-ups)
+   - Dead letter queue for failed jobs
+
+2. 🔄 **Email Infrastructure** - Transactional email system
+   - **Provider:** Resend or SendGrid
+   - Email templates (invite, notification, report)
+   - Email delivery tracking
+
+3. 🔄 **Error Tracking** - Production error monitoring
+   - **Choice:** Sentry integration
+   - Source map uploads for production builds
+   - Error alerting (Slack/email notifications)
+
+4. 🔄 **Product Analytics** - User behavior tracking
+   - **Choice:** PostHog or Plausible
+   - Event tracking (page views, feature usage)
+   - Funnel analysis for onboarding
+
+5. 🔄 **Health Checks & Monitoring**
+   - `/health` endpoint for uptime monitoring
+   - Database connection pooling (pgBouncer)
+   - Performance metrics dashboard
+
+**Deliverables:**
+- `src/lib/jobs/trigger.ts` - Job queue configuration
+- `src/lib/jobs/handlers/` - Job handler functions
+- `src/lib/email/` - Email service & templates
+- Sentry configuration in `next.config.ts`
+- PostHog integration in `src/lib/analytics/`
+
+---
+
+### 🚧 Phase 17: Backend API Service & Advanced Features - PLANNED
+
+**Priority: MEDIUM** | **Goal: Dedicated API layer & enterprise features**
+
+Phase 3 separates the backend for true scalability. This prepares Khanect Omni for high-volume enterprise deployments.
+
+Planned:
+
+1. 🔄 **Dedicated API Service** - Separate backend from frontend
+   - **Choice A (MVP):** Next.js Route Handlers expansion
+   - **Choice B (Scale):** Rust Axum microservice
+   - GraphQL or tRPC API layer
+   - API versioning strategy
+
+2. 🔄 **Real-time Features** - Live data synchronization
+   - Supabase Realtime for critical updates
+   - WebSocket connections for notifications
+   - Live dashboard updates
+
+3. 🔄 **Advanced Multi-tenancy**
+   - Per-tenant database option (isolation tier)
+   - Tenant-level custom fields
+   - White-label domain support (CNAME)
+
+4. 🔄 **Data Export & Compliance**
+   - GDPR data export (right to portability)
+   - Automated backups per tenant
+   - Data retention policies
+
+5. 🔄 **Performance Optimizations**
+   - Edge caching (Vercel Edge Config / Cloudflare)
+   - CDN for static assets
+   - Database query optimization & indexes
+
+**Deliverables:**
+- `/api/v2/` route handlers or Rust service
+- Realtime subscription hooks
+- Data export workers
+- Performance monitoring dashboard
 
 ---
 
@@ -244,23 +380,35 @@ Highly segmented, role-specific interfaces sharing a single backend. Solves cogn
 
 ## Design System
 
-### Color Palette - Minimal Monochromatic
+### Color System - Minimal Base + Theme Variants
 
-| Token            | Hex       | Usage                          |
-| ---------------- | --------- | ------------------------------ |
-| `background`     | `#fafafa` | Page background (soft white)   |
-| `foreground`     | `#18181b` | Primary text (near black)      |
-| `muted`          | `#f4f4f5` | Secondary backgrounds          |
-| `muted-foreground`| `#71717a`| Secondary text (medium gray)   |
-| `border`         | `#e4e4e7` | Borders (light gray)           |
-| `sidebar`        | `#09090b` | Dark sidebar (near black)      |
-| `sidebar-fg`     | `#fafafa` | Sidebar text (white)           |
-| `accent`         | `#64748b` | Single subtle accent (slate)   |
-| `destructive`    | `#ef4444` | Critical/Errors only (red)     |
+Default theme (`slate`) token values:
+
+| Token             | Hex       | Usage                         |
+| ----------------- | --------- | ----------------------------- |
+| `background`      | `#fafafa` | Page background (soft white)  |
+| `foreground`      | `#18181b` | Primary text (near black)     |
+| `muted`           | `#f4f4f5` | Secondary backgrounds          |
+| `muted-foreground`| `#71717a` | Secondary text (medium gray)  |
+| `border`          | `#e4e4e7` | Borders (light gray)          |
+| `sidebar`         | `#09090b` | Dark sidebar (near black)     |
+| `accent`          | `#64748b` | Accent (slate)                |
+| `destructive`     | `#ef4444` | Critical/errors only          |
+
+Runtime color themes:
+- `slate` (default)
+- `warm`
+- `cool`
+- `sage`
+- `rose`
+
+Theme persistence:
+- `localStorage['app-color-theme']`
+- `data-color-theme` attribute on `document.documentElement`
 
 ### Design Principles
 
-1. **Monochromatic** - Grayscale only, single red for critical
+1. **Minimal first** - Neutral grayscale baseline with optional subtle color theme variants
 2. **Minimal** - No decorative elements, pure function
 3. **Whitespace** - Generous spacing, breathing room
 4. **Subtle** - 5% opacity glass effects, barely visible gradients
@@ -405,9 +553,14 @@ khanect-omni/
 │   │   │   ├── ServiceQueue.tsx
 │   │   │   └── InventoryAlerts.tsx
 │   │   └── ui/                     # shadcn components
-│   ├── lib/supabase/
-│   │   ├── client.ts               # Browser client
-│   │   └── server.ts               # Server client
+│   ├── lib/
+│   │   ├── supabase/
+│   │   │   ├── client.ts           # Browser client
+│   │   │   └── server.ts           # Server client
+│   │   ├── auth/                   # RBAC helpers (Phase 15)
+│   │   ├── jobs/                   # Background jobs (Phase 16)
+│   │   ├── email/                  # Email service (Phase 16)
+│   │   └── analytics/              # Analytics tracking (Phase 16)
 │   └── context/                    # TenantContext
 ├── public/
 ├── scripts/
@@ -522,13 +675,45 @@ WITH CHECK (tenant_id = get_my_tenant_id());
 }
 ```
 
+### Phase 15+ Additional Dependencies (Planned)
+
+```json
+{
+  "@trigger.dev/sdk": "^3.x",
+  "@sentry/nextjs": "^9.x",
+  "posthog-js": "^1.x",
+  "resend": "^4.x"
+}
+```
+
 ---
 
 ## Environment Variables
 
+### Current
+
 ```env
 NEXT_PUBLIC_SUPABASE_URL=https://bkqihlaqmgerkarmbqzm.supabase.co
 NEXT_PUBLIC_SUPABASE_ANON_KEY=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
+```
+
+### Phase 15+ Additions (Planned)
+
+```env
+# Background Jobs (Trigger.dev)
+TRIGGER_API_KEY=tr_dev_...
+TRIGGER_API_URL=https://api.trigger.dev
+
+# Error Tracking (Sentry)
+SENTRY_DSN=https://...@sentry.io/...
+SENTRY_AUTH_TOKEN=sntrys_...
+
+# Analytics (PostHog)
+NEXT_PUBLIC_POSTHOG_KEY=phc_...
+NEXT_PUBLIC_POSTHOG_HOST=https://app.posthog.com
+
+# Email (Resend)
+RESEND_API_KEY=re_...
 ```
 
 ---
@@ -629,7 +814,8 @@ Comprehensive theory and research (1000+ lines each):
 ### Design Iterations
 - Initial: Intelly Healthcare Design (warm colors)
 - Iteration 1: Glassmorphism with priority colors
-- **Final: Minimal Monochromatic** (grayscale, subtle, clean)
+- Iteration 2: Minimal Monochromatic baseline (grayscale, subtle, clean)
+- **Current: Runtime Color Theme Variants** (`slate`, `warm`, `cool`, `sage`, `rose`)
 
 ---
 
