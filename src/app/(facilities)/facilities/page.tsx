@@ -1,8 +1,7 @@
 
 "use client"
 
-import { JobStream } from "@/features/dashboard/components/facilities/JobStream"
-import { PriorityAlert } from "@/features/dashboard/components/facilities/PriorityAlert"
+import { JobStream, PriorityAlert } from '@/features/facilities'
 
 export default function FacilitiesPage() {
   return (

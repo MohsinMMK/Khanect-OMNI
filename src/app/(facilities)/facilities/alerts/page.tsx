@@ -1,7 +1,7 @@
 'use client'
 
 import { useState } from 'react'
-import { PriorityAlert } from '@/features/dashboard/components/facilities/PriorityAlert'
+import { PriorityAlert } from '@/features/facilities'
 import { Info } from 'lucide-react'
 
 const INITIAL_ALERTS = [
