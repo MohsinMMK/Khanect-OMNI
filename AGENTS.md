@@ -43,10 +43,10 @@ All clients use shared backend contracts (`packages/shared`) and one Supabase so
 13. Phase 13: Minimal Monochromatic Redesign - COMPLETE
 14. Phase 14: Design Token Normalization - COMPLETE
 15. Phase 15: Enterprise Security & Multi-Tenant Hardening - COMPLETE
+16. Phase 16: Background Jobs & Observability - COMPLETE
 
 ### Planned Phases (Enterprise + Mobile Scale)
 
-16. Phase 16: Background Jobs & Observability - HIGH
 17. Phase 17: Mobile Monorepo + Shared Platform - CRITICAL
 18. Phase 18: Patient Mobile App (AI-native UX) - HIGH
 19. Phase 19: Staff Mobile App (Clinical Bedside) - HIGH
@@ -78,6 +78,8 @@ Exit Criteria:
 ---
 
 ## Phase 16: Background Jobs & Observability
+
+Status: COMPLETE (February 21, 2026).
 
 Goal: Reliable async execution with production monitoring.
 
@@ -183,11 +185,10 @@ Exit Criteria:
 
 ## Rollout Order
 
-1. Execute Phase 16 next (background jobs + observability).
-2. Execute Phase 17 second (platform structure).
-3. Execute Phases 18 and 19 in parallel.
-4. Execute Phase 20 to harden mobile APIs.
-5. Execute Phase 21 for India compliance/interoperability completion.
+1. Execute Phase 17 next (platform structure).
+2. Execute Phases 18 and 19 in parallel.
+3. Execute Phase 20 to harden mobile APIs.
+4. Execute Phase 21 for India compliance/interoperability completion.
 
 ---
 
@@ -215,6 +216,7 @@ EXPO_PUBLIC_SUPABASE_ANON_KEY=
 SENTRY_DSN=
 RESEND_API_KEY=
 WHATSAPP_TOKEN=
+WHATSAPP_PHONE_NUMBER_ID=
 ```
 
 ---
