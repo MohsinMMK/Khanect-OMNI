@@ -53,7 +53,7 @@ Sentry.init({
   replaysSessionSampleRate: 0,
   sendDefaultPii: false,
   enabled: Boolean(process.env.SENTRY_DSN),
-  beforeSend(event) {
+  beforeSend(event: Sentry.ErrorEvent) {
     return sanitize(event)
   },
 })
