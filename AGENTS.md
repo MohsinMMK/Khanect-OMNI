@@ -42,10 +42,10 @@ All clients use shared backend contracts (`packages/shared`) and one Supabase so
 12. Phase 12: Settings & Documents - COMPLETE
 13. Phase 13: Minimal Monochromatic Redesign - COMPLETE
 14. Phase 14: Design Token Normalization - COMPLETE
+15. Phase 15: Enterprise Security & Multi-Tenant Hardening - COMPLETE
 
 ### Planned Phases (Enterprise + Mobile Scale)
 
-15. Phase 15: Enterprise Security & Multi-Tenant Hardening - CRITICAL
 16. Phase 16: Background Jobs & Observability - HIGH
 17. Phase 17: Mobile Monorepo + Shared Platform - CRITICAL
 18. Phase 18: Patient Mobile App (AI-native UX) - HIGH
@@ -57,11 +57,14 @@ All clients use shared backend contracts (`packages/shared`) and one Supabase so
 
 ## Phase 15: Enterprise Security & Multi-Tenant Hardening
 
+Status: COMPLETE (February 21, 2026).
+
 Goal: Bulletproof tenant isolation and enterprise-grade access control.
 
 Deliverables:
 - `supabase/migrations/004_rls_policies.sql`
 - `supabase/migrations/005_rbac_system.sql`
+- `supabase/migrations/006_audit_logs.sql`
 - `src/lib/auth/rbac.ts`
 - `src/middleware/audit.ts`
 - `src/app/api/v1/patients/route.ts`
@@ -180,7 +183,7 @@ Exit Criteria:
 
 ## Rollout Order
 
-1. Execute Phase 15 first (security baseline).
+1. Execute Phase 16 next (background jobs + observability).
 2. Execute Phase 17 second (platform structure).
 3. Execute Phases 18 and 19 in parallel.
 4. Execute Phase 20 to harden mobile APIs.
