@@ -1,177 +1,166 @@
-# Settings Page Documentation
+# Settings Page Specification
 
-> **Route:** `/settings`  
-> **Page File:** `src/app/(dashboard)/settings/page.tsx`  
-> **Last Updated:** 2026-02-14
+> **Files:**
+>
+> - `src/features/settings/pages/SettingsPageContent.tsx` — Page composition
+> - `src/features/settings/components/SettingsHeader.tsx` — Title + save button
+> - `src/features/settings/components/SettingsTabs.tsx` — Tab navigation with icons
+> - `src/features/settings/hooks/useColorTheme.ts` — Runtime color theme hook
+>   **Route:** `/settings`
+>   **Last Updated:** February 2026
 
 ---
 
 ## Overview
 
-The Settings page is a tabbed account and system configuration surface inside the dashboard route group.
-
-- Parent layout: `(dashboard)/layout.tsx` (AppShell is provided by parent)
-- This page renders only page content (`SettingsHeader`, `SettingsTabs`, tab panels)
-- Active tabs: `profile`, `notifications`, `security`, `appearance`, `system`
+A tabbed settings interface with 5 sections: Profile, Notifications, Security, Appearance, and System. Uses the dashboard AppShell with RightSidebar hidden.
 
 ---
 
-## Page Architecture
+## Architecture
 
-```text
-(dashboard)/layout.tsx -> AppShell
-  └── settings/page.tsx
-      ├── SettingsHeader
-      ├── SettingsTabs
-      └── Active tab panel
 ```
-
-### Page State
-
-| State | Type | Default | Purpose |
-|---|---|---|---|
-| `activeTab` | `'profile' \| 'notifications' \| 'security' \| 'appearance' \| 'system'` | `'profile'` | Controls rendered panel |
-
----
-
-## Appearance Runtime State
-
-`AppearanceTab` controls visual runtime settings and persists them in local storage.
-
-| Key | Purpose | Consumer |
-|---|---|---|
-| `app-color-theme` | Selected color theme (`slate`, `warm`, `cool`, `sage`, `rose`) | `useColorTheme`, `ThemeProvider` |
-| `app-font-size` | Base font size (`small`, `medium`, `large`) | `ThemeProvider` |
-| `app-compact-mode` | Compact spacing mode (`true`/`false`) | `ThemeProvider` |
-
-Events dispatched:
-- `color-theme-changed`
-- `display-settings-changed`
-
-DOM datasets applied on `document.documentElement`:
-- `data-color-theme`
-- `data-font-size`
-- `data-compact`
-
----
-
-## Component Hierarchy
-
-```text
-SettingsPage
-├── SettingsHeader
-├── SettingsTabs
-└── Active Tab
-    ├── ProfileTab
-    ├── NotificationsTab
-    ├── SecurityTab
-    ├── AppearanceTab
-    └── SystemTab
+SettingsPageContent
+├── SettingsHeader (title + Save Changes button)
+├── Layout Grid (grid-cols-[240px_1fr], gap-6)
+│   ├── SettingsTabs (vertical tab list)
+│   └── Active Tab Content
+│       ├── ProfileTab
+│       ├── NotificationsTab
+│       ├── SecurityTab
+│       ├── AppearanceTab
+│       └── SystemTab
 ```
 
 ---
 
-## Shared Components
+## Route Integration
 
-### `SettingsHeader`
-
-**File:** `src/components/settings/SettingsHeader.tsx`
-
-- Left: title + subtitle
-- Right: Save button
-- Uses semantic tokens with accent utility (`bg-accent-pink`)
-
-### `SettingsTabs`
-
-**File:** `src/components/settings/SettingsTabs.tsx`
-
-- Horizontal tab row with icons (`User`, `Bell`, `Shield`, `Palette`, `Wrench`)
-- Active tab: `border-primary text-foreground`
-- Inactive tab: `text-muted-foreground`
+- Layout: `src/app/(dashboard)/layout.tsx`
+- Shell: `src/components/shared/layout/AppShell.tsx`
+- RightSidebar: **hidden** on `/settings` route
 
 ---
 
 ## Tab Specifications
 
+### SettingsTabs
+
+| Tab           | Icon    |
+| ------------- | ------- |
+| Profile       | User    |
+| Notifications | Bell    |
+| Security      | Shield  |
+| Appearance    | Palette |
+| System        | Monitor |
+
+**Active Tab Styling:**
+
+- `bg-muted text-foreground rounded-lg font-medium`
+- Left accent indicator: `border-l-2 border-foreground`
+
+**Inactive Tab Styling:**
+
+- `text-muted-foreground hover:bg-muted/50 hover:text-foreground`
+
+---
+
+## Tab Contents
+
 ### Profile Tab
 
-**File:** `src/components/settings/profile/ProfileTab.tsx`
-
-- Single card: `rounded-2xl border-border bg-card`
-- Avatar section + form grid + bio textarea
-- Fields: full name, email, role, phone, department, employee ID, bio
+- Avatar with edit button
+- Form fields: name, email, role, phone, department, employee ID, bio
+- Two-column grid: `grid-cols-2 gap-4`
 
 ### Notifications Tab
 
-**File:** `src/components/settings/notifications/NotificationsTab.tsx`
-
-- Two cards:
-  - Communication Preferences
-  - Activity Notifications
-- Toggle rows use shared `Toggle` + `ToggleRow` pattern
-- Toggle state uses semantic token colors (`bg-primary` active, `bg-muted` inactive)
+- Communication toggles: Email, SMS, Push notifications
+- Activity toggles: Appointments, Lab results, Billing updates
+- Toggle: `bg-foreground` (on) / `bg-muted` (off)
 
 ### Security Tab
 
-**File:** `src/components/settings/security/SecurityTab.tsx`
-
-- Cards:
-  - Change Password
-  - Two-Factor Authentication
-  - Active Sessions
-- Includes local mock state for 2FA status and session list rendering
+- Password change form (current, new, confirm)
+- Two-factor authentication toggle
+- Active sessions list with device/location info and revoke action
 
 ### Appearance Tab
 
-**File:** `src/components/settings/appearance/AppearanceTab.tsx`
-
-Contains three cards:
-
-1. Theme mode selector (`light`, `dark`, `system`) via `next-themes`
-2. Color theme selector using `useColorTheme`:
-   - `slate`
-   - `warm`
-   - `cool`
-   - `sage`
-   - `rose`
-3. Display settings:
-   - font size (`small`, `medium`, `large`)
-   - compact mode toggle
+- Theme selector: Light / Dark / System
+  - Active: `border-2 border-foreground`
+  - Inactive: `border border-border`
+- **Runtime Color Themes**:
+  - Slate (default), Warm, Cool, Sage, Rose
+  - Uses `useColorTheme` hook from `src/features/settings/hooks/useColorTheme.ts`
+  - Persistence: `localStorage['app-color-theme']`
+  - Applied via: `data-color-theme` attribute on `document.documentElement`
+- Font size selector
+- Compact mode toggle
 
 ### System Tab
 
-**File:** `src/components/settings/system/SystemTab.tsx`
-
-- Cards:
-  - Organization
-  - Localization
-  - Data Management
-  - API Access
-- Includes data export actions, API metadata display, and destructive action treatment
+- Organization info (read-only)
+- Localization settings (timezone, date format, language)
+- Data export button
+- API access management
 
 ---
 
 ## Styling Rules
 
-1. Prefer semantic tokens: `bg-card`, `text-foreground`, `text-muted-foreground`, `border-border`
-2. Keep card corners consistent (`rounded-2xl` in this page family)
-3. Use destructive styling only for truly destructive actions
-4. Runtime theme changes must flow through `useColorTheme` and `ThemeProvider`
+### Card Shell
+
+```
+bg-card rounded-2xl border border-border p-6
+```
+
+### Form Inputs
+
+```
+bg-background border border-border rounded-lg px-3 py-2
+focus:ring-2 focus:ring-foreground/20
+```
+
+### Toggle Switches
+
+- On: `bg-foreground` (dark)
+- Off: `bg-muted`
+- Thumb: `bg-background`
+
+### Save Button
+
+```
+bg-foreground text-background hover:bg-foreground/90 rounded-full
+```
+
+### Color Tokens Used
+
+| Token                   | Usage                        |
+| ----------------------- | ---------------------------- |
+| `bg-card`               | Section card backgrounds     |
+| `bg-background`         | Page background, form inputs |
+| `bg-muted`              | Inactive toggles, tab hover  |
+| `bg-foreground`         | Active toggles, save button  |
+| `border-border`         | All borders                  |
+| `text-foreground`       | Primary text, active tabs    |
+| `text-muted-foreground` | Secondary text, labels       |
 
 ---
 
-## File Tree
+## Key Modifications History
 
-```text
-src/
-├── app/(dashboard)/settings/page.tsx
-├── components/settings/SettingsHeader.tsx
-├── components/settings/SettingsTabs.tsx
-├── components/settings/profile/ProfileTab.tsx
-├── components/settings/notifications/NotificationsTab.tsx
-├── components/settings/security/SecurityTab.tsx
-├── components/settings/appearance/AppearanceTab.tsx
-├── components/settings/system/SystemTab.tsx
-├── components/providers/ThemeProvider.tsx
-└── hooks/useColorTheme.ts
-```
+1. **Runtime Color Themes (Feb 2026)**: Added 5 color themes (slate, warm, cool, sage, rose) with `useColorTheme` hook
+2. **Semantic Token Migration**: All colors now use design tokens instead of hardcoded values
+3. **File Relocation (Feb 2026)**: Moved from `src/components/settings/` to `src/features/settings/`
+
+---
+
+## Modification Checklist
+
+- [ ] Use semantic tokens only — no hardcoded colors
+- [ ] Maintain grid layout `grid-cols-[240px_1fr]` for tabs + content
+- [ ] Test color theme switching in AppearanceTab
+- [ ] Verify `useColorTheme` hook sync with `data-color-theme` attribute
+- [ ] Ensure RightSidebar hidden on this route
+- [ ] Run `bun run build` to check for errors

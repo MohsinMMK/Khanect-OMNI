@@ -28,8 +28,6 @@ docs/
 │   ├── INTEGRATION_EXAMPLES.md       # Practical component patterns
 │   ├── IMPLEMENTATION_CHECKLIST.md   # Prioritized action items
 │   └── IMPLEMENTATION_LAYER_GUIDE.md # How to use these docs
-│
-└── linkguard-implementation.md    # Technical implementation docs
 ```
 
 ---

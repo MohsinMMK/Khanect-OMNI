@@ -1,7 +1,7 @@
 # RightSidebar Component Documentation
 
-> **File:** `src/components/dashboard/RightSidebar.tsx`
-> **Child Component:** `src/components/dashboard/Timeline.tsx`
+> **File:** `src/features/dashboard/components/RightSidebar.tsx`
+> **Child Component:** `src/features/dashboard/components/Timeline.tsx`
 > **Last Updated:** February 2026
 
 ---
@@ -11,24 +11,24 @@
 The RightSidebar is a fixed-width panel (384px / `w-96`) displayed on the right side of the dashboard. It contains two main sections:
 
 1. **Calendar Section** - Mini monthly calendar with week numbers
-2. **Timeline Section** - Today's events with duration-based card heights
+2. **Timeline Section** - Today's events with duration-based card heights and glass card styling
 
 ---
 
 ## Component Structure
 
 ```
-RightSidebar (w-96, bg-cream)
-├── Scrollable Content (flex-1, overflow-y-auto, p-6, gap-4)
+RightSidebar (w-96, shrink-0, bg-background, flex-col, h-full)
+├── Scrollable Content (flex-1, overflow-y-auto, p-6, gap-4, scrollbar-hide)
 │   ├── Calendar Section
-│   │   ├── Month Header (prev/next buttons + pink pill month label)
+│   │   ├── Month Header (prev/next buttons + accent-pink pill month label)
 │   │   ├── Day Headers (MO TU WE TH FR SA SU + week number spacer)
 │   │   ├── Calendar Grid (7 day columns + week number column)
 │   │   └── Action Buttons (Add event rounded-full + Sync + Calendar icons)
 │   ├── Divider (h-px bg-border)
 │   └── Timeline Component
-└── Fixed Footer (p-6 pt-0)
-    └── "View all details" Button (rounded-full)
+└── Fixed Footer (p-6, pt-0)
+    └── "View all details" Button (bg-foreground text-background rounded-full)
 ```
 
 ---
@@ -60,7 +60,7 @@ grid-cols-[repeat(7,1fr)_auto]
 
 | State       | Classes                                        |
 | ----------- | ---------------------------------------------- |
-| Default Day | `text-foreground hover:bg-cream-dark`          |
+| Default Day | `text-foreground hover:bg-muted`               |
 | Today       | `bg-accent-pink text-foreground font-semibold` |
 | Week Number | `text-muted-foreground/60`                     |
 
@@ -75,7 +75,7 @@ function getWeekNumber(date: Date): number;
 
 ## Timeline Section
 
-### File: `src/components/dashboard/Timeline.tsx`
+### File: `src/features/dashboard/components/Timeline.tsx`
 
 ### Layout Measurements
 
@@ -102,13 +102,30 @@ Time Column (w-12, relative)
 
 ```
 Events Column (flex-1, ml-2, relative)
-└── Event Cards (absolute positioned)
-    ├── Icon Circle (h-9 w-9)
-    └── Content
-        ├── Title (text-sm font-semibold)
-        ├── Time Range (text-xs)
-        ├── Location (text-xs, optional)
+└── Event Cards (absolute positioned, glass card effect)
+    ├── Decorative Blur Orbs (bg-foreground/5, bg-muted)
+    ├── Icon Circle (h-9 w-9, bg-muted/50, backdrop-blur, border-border)
+    └── Content (relative z-10)
+        ├── Title (text-sm font-semibold text-foreground)
+        ├── Time Range (text-xs text-muted-foreground/70)
+        ├── Location (text-xs text-muted-foreground, optional)
         └── Participants (avatars, optional)
+```
+
+### Glass Card Styling (Event Cards)
+
+Each timeline event card uses the same glass effect as bento cards:
+
+```tsx
+// Card shell
+className="group absolute left-0 right-0 rounded-xl border border-border bg-card shadow-elevated p-3 overflow-hidden transition-all duration-200 hover:-translate-y-0.5 hover:border-border/80 hover:shadow-xl"
+
+// Decorative blur orbs
+<div className="pointer-events-none absolute -right-10 -top-10 h-24 w-24 rounded-full bg-foreground/5 blur-3xl transition-opacity duration-200 group-hover:opacity-90" />
+<div className="pointer-events-none absolute -bottom-10 -left-8 h-24 w-24 rounded-full bg-muted blur-3xl" />
+
+// Icon circle
+className="h-9 w-9 rounded-full bg-muted/50 backdrop-blur-[2px] border border-border"
 ```
 
 ### Card Positioning Logic
@@ -161,17 +178,6 @@ type TimelineEvent = {
 };
 ```
 
-### Color Classes
-
-```typescript
-const colorClasses = {
-  pink: "bg-accent-pink",
-  yellow: "bg-accent-yellow",
-  sage: "bg-accent-sage",
-  sky: "bg-accent-sky",
-};
-```
-
 ### Icon Components
 
 ```typescript
@@ -187,7 +193,7 @@ const iconComponents = {
 ### Highlighted Event Styling
 
 - Time label: `bg-accent-pink/40 rounded-full`
-- Icon: `ring-2 ring-offset-2 ring-accent-yellow`
+- Icon: `ring-2 ring-offset-2 ring-border`
 
 ---
 
@@ -222,33 +228,33 @@ The Timeline header aligns with the columns below:
 
 ```
 ┌─────────────────────────────────────────┐
-│  < Feb 2026 >                           │  ← Month Header (pink pill)
+│  < Feb 2026 >                           │  ← Month Header (accent-pink pill)
 ├─────────────────────────────────────────┤
 │ MO TU WE TH FR SA SU  W                 │  ← Day headers + Week col
 │                    1   W5               │
 │  3  4  5  6  7  8  9   W6               │
-│ 10 11 12 13 14 15 16   W7               │  ← Today = pink circle
+│ 10 11 12 13 14 15 16   W7               │  ← Today = accent-pink circle
 │ ...                                     │
 ├─────────────────────────────────────────┤
 │ [+ Add event] [↻] [📅]                  │  ← Action buttons
 ├─────────────────────────────────────────┤
-│ ─────────────────────────────────────── │  ← Divider
+│ ─────────────────────────────────────── │  ← Divider (h-px bg-border)
 ├─────────────────────────────────────────┤
 │ February 1                              │  ← Date header
 │ Time    Today's timeline         [All▾] │  ← Column headers + filter
 ├─────────────────────────────────────────┤
-│ 07:00 │ ┌─────────────────────────────┐ │  ← 1 slot (88px - 6px)
-│   │   │ │ 🚑 Emergency visit          │ │
+│ 07:00 │ ┌──── Glass Card ─────────────┐ │  ← bg-card shadow-elevated
+│   │   │ │ 🚑 Emergency visit          │ │    + blur orbs + hover lift
 │   │   │ │    07:00 - 07:30            │ │
-│ 07:30 │ ├─────────────────────────────┤ │
+│ 07:30 │ ├──── Glass Card ─────────────┤ │
 │   │   │ │ 🧪 Diagnostic test          │ │
 │   │   │ │    07:30 - 07:55            │ │
-│ 08:00 │ ├─────────────────────────────┤ │  ← Highlighted (pink pill)
+│ 08:00 │ ├──── Glass Card ─────────────┤ │  ← Highlighted (ring-2)
 │   │   │ │ 👥 Team daily planning      │ │
 │   │   │ │    08:00 - 09:00            │ │  ← 2 slots (176px - 6px)
 │ 08:30 │ │    East camp, Room 200      │ │
 │   │   │ │    [👤][👤][👤]             │ │  ← Participant avatars
-│ 09:00 │ ├─────────────────────────────┤ │
+│ 09:00 │ ├──── Glass Card ─────────────┤ │
 │   │   │ │ 🩺 Patient Consultation     │ │
 │   │   │ │    09:00 - 09:45            │ │  ← 2 slots
 │ 09:30 │ │    West camp, Room 312      │ │
@@ -263,12 +269,14 @@ The Timeline header aligns with the columns below:
 
 ## Dark Mode Support
 
-| Element            | Light Mode          | Dark Mode                |
-| ------------------ | ------------------- | ------------------------ |
-| Sidebar BG         | `bg-cream`          | (inherits)               |
-| Card BG            | `bg-cream-dark`     | `dark:bg-sidebar/50`     |
-| Avatar Border      | `border-cream-dark` | `dark:border-sidebar/50` |
-| Overflow Avatar BG | `bg-cream`          | `dark:bg-sidebar`        |
+| Element            | Light Mode          | Dark Mode            |
+| ------------------ | ------------------- | -------------------- |
+| Sidebar BG         | `bg-background`     | (inherits via token) |
+| Card BG            | `bg-card`           | (inherits via token) |
+| Card Border        | `border-border`     | (inherits via token) |
+| Card Shadow        | `shadow-elevated`   | (inherits via token) |
+| Avatar Border      | `border-background` | (inherits via token) |
+| Overflow Avatar BG | `bg-muted`          | (inherits via token) |
 
 ---
 
@@ -309,6 +317,9 @@ import {
 4. **Card Sizing**: Updated icon to `h-9 w-9`, padding to `p-3`, gap to `6px`
 5. **Card Radius (Feb 2026)**: Timeline cards updated to `rounded-xl` (12px)
 6. **Button Styling (Feb 2026)**: Add Event and View All Details buttons updated to `rounded-full` (pill shape)
+7. **Glass Card Effect (Feb 2026)**: Timeline cards now use `bg-card shadow-elevated` with decorative blur orbs and hover lift effects, matching bento cards
+8. **Sidebar Background (Feb 2026)**: Changed from `bg-cream` to `bg-background` (semantic token)
+9. **File Relocation (Feb 2026)**: Moved from `src/components/dashboard/` to `src/features/dashboard/components/`
 
 ---
 
@@ -320,5 +331,5 @@ When modifying the RightSidebar or Timeline:
 - [ ] Keep header widths aligned with columns (`w-12` for time, `ml-2` for events)
 - [ ] Maintain card height calculation: `slots * slotHeight - gap`
 - [ ] Test with events of different durations (30min, 45min, 60min)
-- [ ] Verify dark mode classes if changing backgrounds
+- [ ] Verify glass card blur orbs are inside `overflow-hidden` container
 - [ ] Run `bun run build` to check for errors
