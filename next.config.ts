@@ -1,18 +1,29 @@
-import type { NextConfig } from "next";
+import type { NextConfig } from 'next'
+import { withSentryConfig } from '@sentry/nextjs'
 
 const nextConfig: NextConfig = {
   images: {
     remotePatterns: [
       {
-        protocol: "https",
-        hostname: "images.unsplash.com",
+        protocol: 'https',
+        hostname: 'images.unsplash.com',
       },
       {
-        protocol: "https",
-        hostname: "plus.unsplash.com",
+        protocol: 'https',
+        hostname: 'plus.unsplash.com',
       },
     ],
   },
-};
+}
 
-export default nextConfig;
+const sentryWebpackPluginOptions = {
+  silent: true,
+  disableLogger: true,
+}
+
+const configWithSentry =
+  process.env.SENTRY_DSN
+    ? withSentryConfig(nextConfig, sentryWebpackPluginOptions)
+    : nextConfig
+
+export default configWithSentry
