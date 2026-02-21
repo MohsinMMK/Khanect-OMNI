@@ -1,0 +1,1 @@
+CREATE TABLE IF NOT EXISTS kv_store_24f09bbb ( key TEXT NOT NULL PRIMARY KEY, value JSONB NOT NULL ); ALTER TABLE kv_store_24f09bbb ENABLE ROW LEVEL SECURITY; CREATE INDEX ON kv_store_24f09bbb (key text_pattern_ops);;
