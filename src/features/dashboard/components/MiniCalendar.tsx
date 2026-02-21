@@ -1,7 +1,7 @@
 'use client'
 
 import { useState } from 'react'
-import { ChevronLeft, ChevronRight } from 'lucide-react'
+import { IconChevronLeft as ChevronLeft, IconChevronRight as ChevronRight } from '@tabler/icons-react'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
@@ -103,14 +103,14 @@ export function MiniCalendar() {
                 <button
                   className={cn(
                     'h-8 w-8 rounded-full text-sm font-medium transition-colors relative',
-                    'hover:bg-cream-dark',
-                    isToday(day) && 'bg-accent-pink text-sidebar font-semibold',
+                    'hover:bg-muted',
+                    isToday(day) && 'bg-primary text-primary-foreground font-semibold',
                     !isToday(day) && 'text-foreground'
                   )}
                 >
                   {day}
                   {hasAppointment(day) && !isToday(day) && (
-                    <span className="absolute bottom-0.5 left-1/2 -translate-x-1/2 h-1 w-1 rounded-full bg-accent-sage" />
+                    <span className="absolute bottom-0.5 left-1/2 -translate-x-1/2 h-1 w-1 rounded-full bg-muted-foreground" />
                   )}
                 </button>
               )}

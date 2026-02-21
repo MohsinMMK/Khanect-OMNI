@@ -3,12 +3,12 @@
 import * as React from "react"
 import { motion, AnimatePresence } from "framer-motion"
 import { 
-  Clock, 
-  CheckCircle2, 
-  AlertCircle,
-  ArrowRight,
-  MoreVertical
-} from "lucide-react"
+  IconClock as Clock, 
+  IconCircleCheck as CheckCircle2, 
+  IconAlertCircle as AlertCircle,
+  IconArrowRight as ArrowRight,
+  IconDotsVertical as MoreVertical
+} from "@tabler/icons-react"
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"

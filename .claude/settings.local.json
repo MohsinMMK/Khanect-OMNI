@@ -31,7 +31,17 @@
       "Bash(netstat:*)",
       "Bash(findstr:*)",
       "Bash(superdesign create-design-draft:*)",
-      "Bash(superdesign iterate-design-draft:*)"
+      "Bash(superdesign iterate-design-draft:*)",
+      "mcp__figma__generate_figma_design",
+      "Bash(start \"\" \"http://localhost:3000/#figmacapture=5e884feb-2901-4d88-981e-6893305c56a6&figmaendpoint=https%3A%2F%2Fmcp.figma.com%2Fmcp%2Fcapture%2F5e884feb-2901-4d88-981e-6893305c56a6%2Fsubmit&figmadelay=3000\")",
+      "Bash(start \"\" \"http://localhost:3000/login#figmacapture=93b85396-76ce-4fa1-aff8-d8d3fb9319a6&figmaendpoint=https%3A%2F%2Fmcp.figma.com%2Fmcp%2Fcapture%2F93b85396-76ce-4fa1-aff8-d8d3fb9319a6%2Fsubmit&figmadelay=3000\")",
+      "Bash(start \"\" \"http://localhost:3000/settings#figmacapture=b589a7eb-8007-4fa5-aa5d-e9de4b8ba739&figmaendpoint=https%3A%2F%2Fmcp.figma.com%2Fmcp%2Fcapture%2Fb589a7eb-8007-4fa5-aa5d-e9de4b8ba739%2Fsubmit&figmadelay=3000\")",
+      "Bash(start:*)",
+      "mcp__figma__generate_diagram",
+      "mcp__figma__get_metadata",
+      "Bash(python3 -c \" import json, sys data = json.load\\(sys.stdin\\) text = data[0][''text''] if isinstance\\(data, list\\) else data[''text''] # Find PAGE nodes import re pages = re.findall\\(r''<PAGE[^>]*name=\"\"\\([^\"\"]+\\)\"\"[^>]*id=\"\"\\([^\"\"]+\\)\"\"'', text\\) for name, nid in pages: print\\(f''{nid}: {name}''\\) \")",
+      "Bash(python3:*)",
+      "mcp__figma__add_code_connect_map"
     ]
   }
 }

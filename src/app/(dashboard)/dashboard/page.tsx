@@ -35,7 +35,7 @@ export default function DashboardPage() {
       <StatsBentoCards />
 
       {/* Patient List + Visit Details - Unified Card */}
-      <div className="mt-12">
+      <div className="mt-6">
         <div className="bg-card rounded-3xl border border-border shadow-soft p-12">
           {/* Shared Header Row */}
           <div className="flex items-center gap-8 mb-4">

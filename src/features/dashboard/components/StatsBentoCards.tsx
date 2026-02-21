@@ -27,7 +27,7 @@ const sessionBars = [30, 44, 54, 74, 62, 86, 70]
 
 export function StatsBentoCards() {
   return (
-    <section className="mb-6 grid grid-cols-1 gap-5 md:grid-cols-2 lg:auto-rows-[242px] lg:grid-cols-12">
+    <section className="mb-4 grid grid-cols-1 gap-5 md:grid-cols-2 lg:auto-rows-[290px] lg:grid-cols-12">
       <DevicesDonutCard
         className="lg:col-span-4"
         slices={deviceSlices}
@@ -46,7 +46,7 @@ export function StatsBentoCards() {
         ]}
         media={(
           <div className="flex h-full w-full flex-col justify-between gap-3">
-            <svg viewBox="0 0 240 92" className="h-24 w-full text-background/85" aria-hidden="true">
+            <svg viewBox="0 0 240 92" className="h-24 w-full text-foreground/85" aria-hidden="true">
               <path
                 d="M10 88 L10 67 C30 57, 44 46, 64 51 C84 55, 98 37, 116 31 C132 27, 149 39, 164 29 C178 19, 195 23, 230 13 L230 88 Z"
                 fill="currentColor"
@@ -64,7 +64,7 @@ export function StatsBentoCards() {
               <circle cx="64" cy="52" r="2.5" fill="currentColor" opacity="0.5" />
               <circle cx="116" cy="32" r="2.5" fill="currentColor" opacity="0.5" />
             </svg>
-            <div className="flex items-center justify-between text-[11px] text-background/60">
+            <div className="flex items-center justify-between text-[11px] text-foreground/60">
               <span>10:30</span>
               <span>11:15</span>
               <span>12:00</span>
@@ -88,21 +88,21 @@ export function StatsBentoCards() {
           <div className="flex h-full w-full flex-col gap-4">
             {conditionRows.map((row) => (
               <div key={row.label}>
-                <div className="mb-2 flex items-center justify-between text-xs text-background/75">
+                <div className="mb-2 flex items-center justify-between text-xs text-foreground/75">
                   <span>{row.label}</span>
                   <span className="tabular-nums">{row.count}</span>
                 </div>
                 <div className="h-2 rounded-full bg-background/12">
                   <div
-                    className={row.tone === 'critical' ? 'h-full rounded-full bg-destructive' : 'h-full rounded-full bg-background/80'}
+                    className={row.tone === 'critical' ? 'h-full rounded-full bg-destructive' : 'h-full rounded-full bg-foreground/80'}
                     style={{ width: `${row.width}%` }}
                   />
                 </div>
               </div>
             ))}
-            <div className="mt-auto rounded-xl border border-background/15 bg-background/8 p-3">
-              <p className="text-[11px] text-background/60">Updated 2 minutes ago</p>
-              <p className="mt-1 text-sm font-medium text-background">No acute alerts in the last hour.</p>
+            <div className="mt-auto rounded-xl border border-foreground/15 bg-foreground/8 p-3">
+              <p className="text-[11px] text-foreground/60">Updated 2 minutes ago</p>
+              <p className="mt-1 text-sm font-medium text-foreground">No acute alerts in the last hour.</p>
             </div>
           </div>
         )}
@@ -123,12 +123,12 @@ export function StatsBentoCards() {
             <div className="space-y-3">
               {sessionRows.map((row) => (
                 <div key={row.label}>
-                  <div className="mb-2 flex items-center justify-between text-xs text-background/75">
+                  <div className="mb-2 flex items-center justify-between text-xs text-foreground/75">
                     <span>{row.label}</span>
                     <span className="tabular-nums">{row.value}</span>
                   </div>
-                  <div className="h-2 rounded-full bg-background/10">
-                    <div className="h-full rounded-full bg-background/80" style={{ width: `${row.percent}%` }} />
+                  <div className="h-2 rounded-full bg-foreground/10">
+                    <div className="h-full rounded-full bg-foreground/80" style={{ width: `${row.percent}%` }} />
                   </div>
                 </div>
               ))}
@@ -138,13 +138,13 @@ export function StatsBentoCards() {
                 {sessionBars.map((height, index) => (
                   <div key={`${height}-${index}`} className="flex items-end">
                     <div
-                      className="w-full rounded-md bg-background/75"
+                      className="w-full rounded-md bg-foreground/75"
                       style={{ height: `${height}px` }}
                     />
                   </div>
                 ))}
               </div>
-              <div className="mt-2 flex items-center justify-between text-[11px] text-background/60">
+              <div className="mt-2 flex items-center justify-between text-[11px] text-foreground/60">
                 <span>M</span>
                 <span>W</span>
                 <span>F</span>

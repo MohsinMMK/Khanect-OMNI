@@ -94,9 +94,9 @@ export function RightSidebar() {
   }
 
   return (
-    <aside className="w-96 shrink-0 bg-zinc-50/50 flex flex-col h-full">
+    <aside className="w-96 shrink-0 bg-background flex flex-col h-full">
       {/* Scrollable content */}
-      <div className="flex-1 overflow-y-auto p-6 flex flex-col gap-4">
+      <div className="flex-1 overflow-y-auto p-6 flex flex-col gap-4 scrollbar-hide">
         {/* Calendar Section */}
         <div>
         {/* Month Header - Centered with pink pill */}

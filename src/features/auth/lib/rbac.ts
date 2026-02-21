@@ -27,7 +27,6 @@ const PERSONA_ROUTES: readonly PersonaRouteRule[] = [
       '/patients',
       '/statistics',
       '/schedule',
-      '/linkguard',
     ],
     defaultPath: '/dashboard',
   },

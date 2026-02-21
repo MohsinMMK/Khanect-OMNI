@@ -1,14 +1,14 @@
 'use client'
 
 import { 
-  Heart, 
-  Activity, 
-  Thermometer, 
-  Droplets,
-  FileText,
-  Pill,
-  Stethoscope
-} from 'lucide-react'
+  IconHeart as Heart, 
+  IconActivity as Activity, 
+  IconThermometer as Thermometer, 
+  IconDroplet as Droplets,
+  IconFileText as FileText,
+  IconPill as Pill,
+  IconStethoscope as Stethoscope
+} from '@tabler/icons-react'
 import { motion } from 'framer-motion'
 import { Card, CardContent } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'

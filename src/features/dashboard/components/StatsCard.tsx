@@ -1,4 +1,4 @@
-import { LucideIcon } from 'lucide-react'
+import type { Icon as TablerIcon } from '@tabler/icons-react'
 import { motion } from 'framer-motion'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { cn } from '@/lib/utils'
@@ -6,7 +6,7 @@ import { cn } from '@/lib/utils'
 interface StatsCardProps {
   title: string
   value: string | number
-  icon: LucideIcon
+  icon: TablerIcon
   trend?: {
     value: number
     label: string

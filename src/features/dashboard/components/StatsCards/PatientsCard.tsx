@@ -24,7 +24,7 @@ const ageGroups = [
 
 export function PatientsCard() {
   return (
-    <Card className="bg-accent-yellow border-none h-full overflow-hidden relative">
+    <Card className="bg-card border border-border h-full overflow-hidden relative">
       <CardContent className="p-5 h-full flex flex-col">
         <h3 className="text-lg font-semibold text-foreground mb-4">Patients:</h3>
 

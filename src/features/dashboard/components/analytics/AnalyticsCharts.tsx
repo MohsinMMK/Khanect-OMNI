@@ -30,10 +30,10 @@ const generateTrendData = (days = 30) => {
 }
 
 const DEPARTMENT_DATA = [
-  { name: 'Emergency', value: 450, color: '#ef4444' }, // red
-  { name: 'Surgery', value: 300, color: '#f59e0b' },   // amber
-  { name: 'Pediatrics', value: 200, color: '#3b82f6' },// blue
-  { name: 'General', value: 550, color: '#10b981' },   // emerald
+  { name: 'Emergency', value: 450, color: 'var(--foreground)' },
+  { name: 'Surgery', value: 300, color: 'var(--border)' },
+  { name: 'Pediatrics', value: 200, color: 'var(--muted-foreground)' },
+  { name: 'General', value: 550, color: 'var(--accent)' },
 ]
 
 const FINANCIAL_DATA = [
@@ -74,22 +74,22 @@ export function OccupancyTrendChart({ title, description, className }: ChartProp
           <AreaChart data={data}>
             <defs>
               <linearGradient id="colorOccupancy" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="5%" stopColor="#10b981" stopOpacity={0.3}/>
-                <stop offset="95%" stopColor="#10b981" stopOpacity={0}/>
+                <stop offset="5%" stopColor="var(--foreground)" stopOpacity={0.3}/>
+                <stop offset="95%" stopColor="var(--foreground)" stopOpacity={0}/>
               </linearGradient>
             </defs>
-            <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#E5E7EB" />
+            <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="var(--border)" />
             <XAxis 
                 dataKey="date" 
                 axisLine={false} 
                 tickLine={false} 
-                tick={{fill: '#6B7280', fontSize: 12}} 
+                tick={{fill: 'var(--muted-foreground)', fontSize: 12}} 
                 dy={10}
             />
             <YAxis 
                 axisLine={false} 
                 tickLine={false} 
-                tick={{fill: '#6B7280', fontSize: 12}} 
+                tick={{fill: 'var(--muted-foreground)', fontSize: 12}} 
                 domain={[0, 100]}
                 unit="%"
             />
@@ -99,7 +99,7 @@ export function OccupancyTrendChart({ title, description, className }: ChartProp
             <Area 
                 type="monotone" 
                 dataKey="occupancy" 
-                stroke="#10b981" 
+                stroke="var(--foreground)" 
                 strokeWidth={3}
                 fillOpacity={1} 
                 fill="url(#colorOccupancy)" 
@@ -164,17 +164,17 @@ export function FinancialComparisonChart({ title, description, className }: Char
       <CardContent className="h-[300px]">
         <ResponsiveContainer width="100%" height="100%">
           <BarChart data={FINANCIAL_DATA}>
-            <CartesianGrid strokeDasharray="3 3" vertical={false}  stroke="#E5E7EB"/>
-            <XAxis dataKey="month" axisLine={false} tickLine={false} tick={{fill: '#6B7280', fontSize: 12}} dy={10} />
-            <YAxis axisLine={false} tickLine={false} tick={{fill: '#6B7280', fontSize: 12}} tickFormatter={(value) => `$${value/1000}k`} />
+            <CartesianGrid strokeDasharray="3 3" vertical={false}  stroke="var(--border)"/>
+            <XAxis dataKey="month" axisLine={false} tickLine={false} tick={{fill: 'var(--muted-foreground)', fontSize: 12}} dy={10} />
+            <YAxis axisLine={false} tickLine={false} tick={{fill: 'var(--muted-foreground)', fontSize: 12}} tickFormatter={(value) => `$${value/1000}k`} />
             <Tooltip 
                  formatter={(value) => [`$${value}`, undefined]}
                  cursor={{fill: 'transparent'}}
                  contentStyle={{ borderRadius: '8px', border: 'none', boxShadow: '0 10px 15px -3px rgb(0 0 0 / 0.1)' }}
             />
             <Legend verticalAlign="top" align="right" />
-            <Bar dataKey="revenue" name="Revenue" fill="#0EA5E9" radius={[4, 4, 0, 0]} maxBarSize={40} />
-            <Bar dataKey="expenses" name="Expenses" fill="#EF4444" radius={[4, 4, 0, 0]} maxBarSize={40} />
+            <Bar dataKey="revenue" name="Revenue" fill="var(--foreground)" radius={[4, 4, 0, 0]} maxBarSize={40} />
+            <Bar dataKey="expenses" name="Expenses" fill="var(--muted-foreground)" radius={[4, 4, 0, 0]} maxBarSize={40} />
           </BarChart>
         </ResponsiveContainer>
       </CardContent>

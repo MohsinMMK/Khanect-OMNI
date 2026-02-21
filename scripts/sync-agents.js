@@ -8,6 +8,7 @@
  * Or via npm: npm run sync-agents
  */
 
+/* eslint-disable */
 const fs = require('fs');
 const path = require('path');
 

@@ -173,37 +173,37 @@ export const visitTypeConfig: Record<string, {
 }> = {
   'Emergency Visit': {
     iconBg: 'bg-primary',
-    selectedBg: 'bg-sidebar/80',
+    selectedBg: 'bg-muted/50',
     timeBadgeBg: 'bg-muted',
     icon: Stethoscope
   },
   'Routine Check-Up': {
     iconBg: 'bg-accent',
-    selectedBg: 'bg-sidebar/80',
+    selectedBg: 'bg-muted/50',
     timeBadgeBg: 'bg-muted',
     icon: ClipboardCheck
   },
   'Video Consultation': {
     iconBg: 'bg-secondary-foreground',
-    selectedBg: 'bg-sidebar/80',
+    selectedBg: 'bg-muted/50',
     timeBadgeBg: 'bg-muted',
     icon: Video
   },
   'Report': {
     iconBg: 'bg-muted-foreground',
-    selectedBg: 'bg-sidebar/80',
+    selectedBg: 'bg-muted/50',
     timeBadgeBg: 'bg-muted',
     icon: Plus
   },
   'Follow-up': {
     iconBg: 'bg-secondary-foreground',
-    selectedBg: 'bg-sidebar/80',
+    selectedBg: 'bg-muted/50',
     timeBadgeBg: 'bg-muted',
     icon: ClipboardCheck
   },
   'Consultation': {
     iconBg: 'bg-accent',
-    selectedBg: 'bg-sidebar/80',
+    selectedBg: 'bg-muted/50',
     timeBadgeBg: 'bg-muted',
     icon: Stethoscope
   },
@@ -252,8 +252,8 @@ export function PatientList({ isLoading = false, onSelectPatient, selectedPatien
             className={cn(
               'group flex items-center gap-4 p-4 pr-32 cursor-pointer transition-all duration-200 relative overflow-visible',
               isSelected
-                ? `${config.selectedBg} backdrop-blur-xl rounded-2xl rounded-r-none z-10 mr-0`
-                : `bg-card hover:bg-muted border border-border hover:border-foreground/20 rounded-2xl mr-4 z-0 shadow-soft hover:shadow-elevated`
+                ? `${config.selectedBg} backdrop-blur-[2px] border border-border border-r-0 rounded-2xl rounded-r-none z-10 mr-0 shadow-none`
+                : `bg-card hover:bg-muted border border-border hover:border-foreground/20 rounded-2xl mr-4 z-0 shadow-none hover:shadow-none`
             )}
           >
             {/* Inverted corners for smooth tab connection */}
@@ -278,20 +278,20 @@ export function PatientList({ isLoading = false, onSelectPatient, selectedPatien
             {/* Avatar with Icon */}
             <div className={cn(
               'h-10 w-10 rounded-full flex items-center justify-center shrink-0',
-              isSelected ? 'bg-sidebar-foreground/90' : config.iconBg
+              isSelected ? 'bg-secondary' : config.iconBg
             )}>
               <IconComponent className={cn(
                 'h-4 w-4',
-                isSelected ? 'text-sidebar' : 'text-primary-foreground'
+                isSelected ? 'text-secondary-foreground' : 'text-primary-foreground'
               )} />
             </div>
 
             {/* Info */}
             <div className="flex-1 min-w-0">
-              <p className={cn("text-sm font-medium truncate", isSelected ? "text-sidebar-foreground" : "text-foreground")}>
+              <p className={cn("text-sm font-medium truncate", isSelected ? "text-foreground" : "text-foreground")}>
                 {patient.name}
               </p>
-              <p className={cn("text-xs truncate mt-1", isSelected ? "text-sidebar-foreground/70" : "text-muted-foreground")}>
+              <p className={cn("text-xs truncate mt-1", isSelected ? "text-muted-foreground" : "text-muted-foreground")}>
                 {patient.visitType}
               </p>
             </div>

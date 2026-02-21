@@ -131,8 +131,8 @@ export function Timeline() {
                 <span className={cn(
                   'text-xs font-medium py-0.5 px-1.5 relative z-10 -mt-2',
                   event?.isHighlighted
-                    ? 'bg-accent-pink/40 rounded-full text-foreground'
-                    : 'bg-cream text-muted-foreground'
+                    ? 'bg-primary/20 rounded-full text-foreground'
+                    : 'bg-muted text-muted-foreground'
                 )}>
                   {timeSlot}
                 </span>
@@ -156,16 +156,18 @@ export function Timeline() {
             return (
               <div
                 key={event.id}
-                className="absolute left-0 right-0 bg-cream-dark dark:bg-sidebar/50 rounded-xl p-3 overflow-hidden"
+                className="group absolute left-0 right-0 rounded-xl border border-border bg-card shadow-elevated p-3 overflow-hidden transition-all duration-200 hover:-translate-y-0.5 hover:border-border/80 hover:shadow-xl"
                 style={{ top: `${topPosition}px`, height: `${cardHeight}px` }}
               >
-                <div className="flex gap-3 h-full">
+                {/* Decorative blur orbs - same as bento cards */}
+                <div aria-hidden="true" className="pointer-events-none absolute -right-10 -top-10 h-24 w-24 rounded-full bg-foreground/5 blur-3xl transition-opacity duration-200 group-hover:opacity-90" />
+                <div aria-hidden="true" className="pointer-events-none absolute -bottom-10 -left-8 h-24 w-24 rounded-full bg-muted blur-3xl" />
+                <div className="relative z-10 flex gap-3 h-full">
                   {/* Icon */}
                   <div
                     className={cn(
-                      'h-9 w-9 rounded-full flex items-center justify-center shrink-0',
-                      colorClasses[event.color],
-                      event.isHighlighted && 'ring-2 ring-offset-2 ring-accent-yellow'
+                      'relative z-10 h-9 w-9 rounded-full flex items-center justify-center shrink-0 bg-muted/50 backdrop-blur-[2px] border border-border',
+                      event.isHighlighted && 'ring-2 ring-offset-2 ring-border'
                     )}
                   >
                     <IconComponent className="h-4 w-4 text-foreground/70" />
@@ -183,15 +185,15 @@ export function Timeline() {
                     {event.participants && event.participants.length > 0 && (
                       <div className="flex -space-x-1.5 mt-2">
                         {event.participants.slice(0, 3).map((participant, idx) => (
-                          <Avatar key={idx} className="h-5 w-5 border-2 border-cream-dark dark:border-sidebar/50">
+                          <Avatar key={idx} className="h-5 w-5 border-2 border-background">
                             <AvatarImage src={participant.avatar} />
-                            <AvatarFallback className="text-[8px] bg-accent-pink">
+                            <AvatarFallback className="text-[8px] bg-muted">
                               {participant.name.split(' ').map(n => n[0]).join('')}
                             </AvatarFallback>
                           </Avatar>
                         ))}
                         {event.participants.length > 3 && (
-                          <div className="h-5 w-5 rounded-full bg-cream dark:bg-sidebar border-2 border-cream-dark dark:border-sidebar/50 flex items-center justify-center">
+                          <div className="h-5 w-5 rounded-full bg-muted border-2 border-background flex items-center justify-center">
                             <span className="text-[8px] text-muted-foreground">+{event.participants.length - 3}</span>
                           </div>
                         )}

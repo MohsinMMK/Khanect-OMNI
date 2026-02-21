@@ -6,7 +6,7 @@ import { CSS } from "@dnd-kit/utilities";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Clock, AlertCircle } from "lucide-react";
+import { IconClock as Clock, IconAlertCircle as AlertCircle } from "@tabler/icons-react";
 import { cn } from "@/lib/utils";
 
 export interface KanbanTask {

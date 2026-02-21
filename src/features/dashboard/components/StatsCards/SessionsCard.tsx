@@ -10,7 +10,7 @@ const sessions = [
 
 export function SessionsCard() {
   return (
-    <Card className="bg-accent-green border-none h-full overflow-hidden relative">
+    <Card className="bg-card border border-border h-full overflow-hidden relative">
       <CardContent className="p-5 h-full flex flex-col">
         <h3 className="text-lg font-semibold text-foreground mb-4">Sessions:</h3>
 

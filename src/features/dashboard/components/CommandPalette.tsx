@@ -28,9 +28,10 @@ import {
   CommandSeparator,
   CommandShortcut,
 } from "@/components/ui/command"
+import { useCommandPalette } from "@/contexts/CommandPaletteContext"
 
 export function CommandPalette() {
-  const [open, setOpen] = React.useState(false)
+  const { open, setOpen } = useCommandPalette()
   const router = useRouter()
   const { setTheme } = useTheme()
 
@@ -38,18 +39,18 @@ export function CommandPalette() {
     const down = (e: KeyboardEvent) => {
       if (e.key === "k" && (e.metaKey || e.ctrlKey)) {
         e.preventDefault()
-        setOpen((open) => !open)
+        setOpen(!open)
       }
     }
 
     document.addEventListener("keydown", down)
     return () => document.removeEventListener("keydown", down)
-  }, [])
+  }, [open, setOpen])
 
   const runCommand = React.useCallback((command: () => unknown) => {
     setOpen(false)
     command()
-  }, [])
+  }, [setOpen])
 
   return (
     <div className="fixed bottom-4 right-4 z-50 md:hidden">
