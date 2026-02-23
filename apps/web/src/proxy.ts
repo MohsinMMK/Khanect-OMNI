@@ -1,6 +1,6 @@
 import { createServerClient } from '@supabase/ssr'
 import { NextResponse, type NextRequest } from 'next/server'
-import { canAccessPath, getDefaultRouteForRole } from '@/features/auth/lib/rbac'
+import { canAccessPath, getDefaultRouteForRole } from '@/lib/auth/rbac'
 import { env } from '@/lib/config/env'
 
 interface AccessProfile {
