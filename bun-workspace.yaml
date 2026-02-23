@@ -1,0 +1,5 @@
+name: khanect-omni-health-workspace
+
+packages:
+  - apps/*
+  - packages/*
