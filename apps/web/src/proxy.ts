@@ -5,7 +5,7 @@ import {
   getDefaultRouteForRole,
   normalizeRole,
   type AppPersona,
-} from '@/lib/auth/rbac'
+} from '@/features/auth/lib/rbac'
 
 // Public routes that don't require authentication
 const PUBLIC_ROUTES = [
