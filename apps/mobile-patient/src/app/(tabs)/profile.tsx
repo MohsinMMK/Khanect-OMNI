@@ -1,0 +1,67 @@
+import { View, Text, ScrollView, TouchableOpacity, Alert } from 'react-native';
+import { useRouter } from 'expo-router';
+import { User, Bell, Shield, HelpCircle, LogOut, ChevronRight, Fingerprint } from 'lucide-react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { useAuthStore } from '../../stores/authStore';
+
+export default function ProfileScreen() {
+  const router = useRouter();
+  const { user, signOut } = useAuthStore();
+  const userName = user?.user_metadata?.full_name || 'Patient';
+  const userEmail = user?.email || '';
+
+  const handleSignOut = async () => {
+    Alert.alert('Sign Out', 'Are you sure you want to sign out?', [
+      { text: 'Cancel', style: 'cancel' },
+      { text: 'Sign Out', style: 'destructive', onPress: signOut },
+    ]);
+  };
+
+  const SettingItem = ({ icon, title, subtitle, onPress }: { icon: React.ReactNode; title: string; subtitle?: string; onPress?: () => void }) => (
+    <TouchableOpacity className="flex-row items-center py-4 border-b border-gray-100" onPress={onPress}>
+      <View className="w-10 h-10 rounded-full bg-gray-100 items-center justify-center mr-3">{icon}</View>
+      <View className="flex-1">
+        <Text className="text-base font-medium text-gray-900">{title}</Text>
+        {subtitle && <Text className="text-gray-500 text-sm">{subtitle}</Text>}
+      </View>
+      <ChevronRight color="#9ca3af" size={20} />
+    </TouchableOpacity>
+  );
+
+  return (
+    <SafeAreaView className="flex-1 bg-gray-50">
+      <ScrollView className="flex-1 px-4" showsVerticalScrollIndicator={false}>
+        <View className="py-6">
+          <Text className="text-2xl font-bold text-gray-900">Profile</Text>
+        </View>
+
+        {/* Profile Card */}
+        <View className="bg-white rounded-2xl border border-gray-100 p-4 mb-6">
+          <View className="flex-row items-center">
+            <View className="w-16 h-16 rounded-full bg-primary-100 items-center justify-center">
+              <User color="#2563eb" size={32} />
+            </View>
+            <View className="ml-4">
+              <Text className="text-xl font-semibold text-gray-900">{userName}</Text>
+              <Text className="text-gray-500">{userEmail}</Text>
+            </View>
+          </View>
+        </View>
+
+        {/* Settings */}
+        <View className="bg-white rounded-2xl border border-gray-100 px-4 mb-6">
+          <SettingItem icon={<Bell color="#6b7280" size={20} />} title="Notifications" subtitle="Manage notification preferences" />
+          <SettingItem icon={<Fingerprint color="#6b7280" size={20} />} title="Biometric Login" subtitle="Use Face ID or fingerprint" />
+          <SettingItem icon={<Shield color="#6b7280" size={20} />} title="Privacy & Security" />
+          <SettingItem icon={<HelpCircle color="#6b7280" size={20} />} title="Help & Support" />
+        </View>
+
+        {/* Sign Out */}
+        <TouchableOpacity className="bg-white rounded-2xl border border-gray-100 p-4 flex-row items-center justify-center" onPress={handleSignOut}>
+          <LogOut color="#dc2626" size={20} />
+          <Text className="text-red-600 font-semibold ml-2">Sign Out</Text>
+        </TouchableOpacity>
+      </ScrollView>
+    </SafeAreaView>
+  );
+}
