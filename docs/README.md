@@ -1,14 +1,34 @@
-# Khanect OMNI Documentation
+# Khanect OMNI Design System Documentation
 
 > **Hospital Management SaaS Design System Documentation**
 
 ---
 
-## 📁 Folder Structure
+## 2026-02-14 Update
+
+- Runtime color theme system is now active (`slate`, `warm`, `cool`, `sage`, `rose`).
+- Theme is persisted via `localStorage['app-color-theme']` and applied with `data-color-theme`.
+- Continue token cleanup using `guides/IMPLEMENTATION_CHECKLIST.md` before adding new UI.
+
+---
+
+## ⚡ THE 5-MINUTE START
+
+### I just want to start coding
+
+1. **Open this file:** `IMPLEMENTATION_WORKFLOW.md`
+2. **Find your task:** Look up what you're working on
+3. **Read only that section:** 2-5 minutes
+4. **Start coding**
+
+---
+
+## 📂 Folder Structure
 
 ```
 docs/
 ├── README.md                      # This file - Documentation overview
+├── IMPLEMENTATION_WORKFLOW.md     # ⭐ Start here for tasks
 ├── playbooks/                     # Detailed design system reference material
 │   ├── README.md                 # Playbooks guide
 │   ├── ANIMATIONS_PLAYBOOK.md
@@ -36,28 +56,29 @@ docs/
 
 ### For Developers (Daily Use)
 
-| Document | Path | Purpose |
-|----------|------|---------|
-| **🚀 IMPLEMENTATION_WORKFLOW.md** | `IMPLEMENTATION_WORKFLOW.md` | **START HERE** - Minimal path, task-based guide |
-| **Tokens Quick Reference** | `guides/TOKENS_QUICK_REFERENCE.md` | Keep this open while coding |
-| **Integration Examples** | `guides/INTEGRATION_EXAMPLES.md` | Copy-paste component templates |
-| **Implementation Checklist** | `guides/IMPLEMENTATION_CHECKLIST.md` | Track compliance tasks |
-| **Design Tokens Reference** | `guides/DESIGN_TOKENS_REFERENCE.md` | Complete token specifications |
+| Document                          | Path                                 | Purpose                                         |
+| --------------------------------- | ------------------------------------ | ----------------------------------------------- |
+| **🚀 IMPLEMENTATION_WORKFLOW.md** | `IMPLEMENTATION_WORKFLOW.md`         | **START HERE** - Minimal path, task-based guide |
+| **Tokens Quick Reference**        | `guides/TOKENS_QUICK_REFERENCE.md`   | Keep this open while coding                     |
+| **Integration Examples**          | `guides/INTEGRATION_EXAMPLES.md`     | Copy-paste component templates                  |
+| **Implementation Checklist**      | `guides/IMPLEMENTATION_CHECKLIST.md` | Track compliance tasks                          |
+| **Design Tokens Reference**       | `guides/DESIGN_TOKENS_REFERENCE.md`  | Complete token specifications                   |
 
 **Start here:** `IMPLEMENTATION_WORKFLOW.md` → `guides/IMPLEMENTATION_LAYER_GUIDE.md`
 
 ### For Designers (Theory & Research)
 
-| Document | Path | Purpose |
-|----------|------|---------|
-| **Typography Playbook** | `playbooks/TYPOGRAPHY_PLAYBOOK.md` | Complete typography system (1443 lines) |
-| **Component Design** | `playbooks/COMPONENT_DESIGN_PLAYBOOK.md` | Atomic design architecture (1999+ lines) |
-| **Spacing Systems** | `playbooks/SPACING_SYSTEMS_PLAYBOOK.md` | 8pt grid methodology (1174 lines) |
-| **Animations** | `playbooks/ANIMATIONS_PLAYBOOK.md` | Motion design principles (1641 lines) |
+| Document                | Path                                     | Purpose                                  |
+| ----------------------- | ---------------------------------------- | ---------------------------------------- |
+| **Typography Playbook** | `playbooks/TYPOGRAPHY_PLAYBOOK.md`       | Complete typography system (1443 lines)  |
+| **Component Design**    | `playbooks/COMPONENT_DESIGN_PLAYBOOK.md` | Atomic design architecture (1999+ lines) |
+| **Spacing Systems**     | `playbooks/SPACING_SYSTEMS_PLAYBOOK.md`  | 8pt grid methodology (1174 lines)        |
+| **Animations**          | `playbooks/ANIMATIONS_PLAYBOOK.md`       | Motion design principles (1641 lines)    |
 
 ### Source Research Material
 
 Research specs in `.planning/research/`:
+
 - `sajid-typography.md` - Source typography research
 - `sajid-spacing-systems.md` - Source spacing research
 - `sajid-animations.md` - Source animation research
@@ -69,41 +90,72 @@ Research specs in `.planning/research/`:
 
 ---
 
-## 📖 Documentation Types
+## 📊 THE PROGRESSIVE APPROACH
 
-### Playbooks (`playbooks/`)
-**Purpose:** Comprehensive reference material (1000+ lines each)  
-**Audience:** Design system maintainers, advanced users, researchers  
-**Content:** Theory, methodology, research, detailed explanations  
-**When to use:** Deep dives, understanding "why", research
+### Level 1: Survival (20 minutes)
 
-### Guides (`guides/`)
-**Purpose:** Practical implementation documentation  
-**Audience:** All developers (day-to-day coding)  
-**Content:** Token values, code examples, checklists, cheat sheets  
-**When to use:** Building components, quick lookups, sprint work
+**Files:** 3 guides only
+
+- `IMPLEMENTATION_WORKFLOW.md`
+- `guides/TOKENS_QUICK_REFERENCE.md`
+- `guides/INTEGRATION_EXAMPLES.md`
+
+**Result:** You can build components.
+
+### Level 2: Competence (1 hour)
+
+**Files:** Level 1 + 2 more
+
+- `guides/IMPLEMENTATION_CHECKLIST.md`
+- `guides/DESIGN_TOKENS_REFERENCE.md`
+
+**Result:** You can set up projects properly.
+
+### Level 3: Mastery (2-3 hours)
+
+**Files:** Level 2 + playbooks
+
+- Read `COMPONENT_DESIGN_PLAYBOOK.md`
+- Read `SPACING_SYSTEMS_PLAYBOOK.md`
+
+**Result:** You understand the system deeply.
+
+### Level 4: Expert (5+ hours)
+
+**Files:** Everything
+
+- All playbooks
+- All research in `.planning/research/`
+
+**Result:** You can teach others and extend the system.
 
 ---
 
-## 🚀 Getting Started
+## 🚫 AVOID THIS MISTAKE
 
-### New to the Project?
+```bash
+# DON'T read everything first!
+cat docs/playbooks/*.md    # 10,000 lines - 5 hours
+cat docs/guides/*.md        # 2,000 lines - 1 hour
+cat .planning/research/*.md # 30,000 lines - 15 hours!
 
-1. Read `guides/IMPLEMENTATION_LAYER_GUIDE.md` - Understand the documentation structure
-2. Keep `guides/TOKENS_QUICK_REFERENCE.md` open while coding
-3. Reference `guides/INTEGRATION_EXAMPLES.md` when building components
+# Total: 21 hours before writing code ❌
+```
 
-### Building a New Component?
+## ✅ DO THIS INSTEAD
 
-1. Check `guides/INTEGRATION_EXAMPLES.md` for similar patterns
-2. Reference `guides/TOKENS_QUICK_REFERENCE.md` for token values
-3. Verify against `guides/IMPLEMENTATION_CHECKLIST.md`
+```bash
+# Read the workflow guide (5 min)
+cat docs/IMPLEMENTATION_WORKFLOW.md
 
-### Researching Design Decisions?
+# Keep quick ref open (always)
+open docs/guides/TOKENS_QUICK_REFERENCE.md
 
-1. Browse `playbooks/` for detailed theory
-2. Check `.planning/research/` for source material
-3. Review `guides/DESIGN_TOKENS_REFERENCE.md` for current standards
+# Look up examples as needed (2 min each)
+grep "ComponentName" docs/guides/INTEGRATION_EXAMPLES.md
+
+# Total: 20 minutes, then coding ✅
+```
 
 ---
 
@@ -117,4 +169,4 @@ Research specs in `.planning/research/`:
 ---
 
 **Version:** 1.0.0  
-**Last Updated:** 2026-02-13
+**Last Updated:** 2026-02-14

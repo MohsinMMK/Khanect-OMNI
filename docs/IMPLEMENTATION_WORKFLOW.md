@@ -1,4 +1,5 @@
 # Implementation Workflow
+
 ## Khanect OMNI Design System
 
 > **Purpose:** The minimal path to implement the design system without reading every file. Task-based guidance for developers.
@@ -9,11 +10,11 @@
 
 If you only read **3 files**, read these:
 
-| Order | File | Purpose | Time |
-|-------|------|---------|------|
-| 1 | `guides/TOKENS_QUICK_REFERENCE.md` | **Lookup tokens while coding** | 5 min scan |
-| 2 | `guides/INTEGRATION_EXAMPLES.md` | **Copy patterns for components** | 10 min scan |
-| 3 | `guides/IMPLEMENTATION_CHECKLIST.md` | **Know what to implement** | 5 min scan |
+| Order | File                                 | Purpose                          | Time        |
+| ----- | ------------------------------------ | -------------------------------- | ----------- |
+| 1     | `guides/TOKENS_QUICK_REFERENCE.md`   | **Lookup tokens while coding**   | 5 min scan  |
+| 2     | `guides/INTEGRATION_EXAMPLES.md`     | **Copy patterns for components** | 10 min scan |
+| 3     | `guides/IMPLEMENTATION_CHECKLIST.md` | **Know what to implement**       | 5 min scan  |
 
 **Total:** 20 minutes → Ready to code.
 
@@ -26,6 +27,7 @@ If you only read **3 files**, read these:
 **Read:** `guides/DESIGN_TOKENS_REFERENCE.md` (Section 1: Spacing Tokens only)
 
 **Do:**
+
 ```bash
 # 1. Copy tokens to your globals.css
 cat docs/guides/DESIGN_TOKENS_REFERENCE.md | grep -A 50 "SPACING TOKENS"
@@ -35,6 +37,7 @@ cat docs/guides/DESIGN_TOKENS_REFERENCE.md | grep -A 30 "Tailwind v4 @theme"
 ```
 
 **Don't read:**
+
 - ❌ Full playbooks (too much theory)
 - ❌ Integration examples (not ready yet)
 - ❌ Specs (too detailed)
@@ -43,11 +46,13 @@ cat docs/guides/DESIGN_TOKENS_REFERENCE.md | grep -A 30 "Tailwind v4 @theme"
 
 ### "I'm building a new component"
 
-**Read:** 
+**Read:**
+
 1. `guides/INTEGRATION_EXAMPLES.md` → Find similar component
 2. `guides/TOKENS_QUICK_REFERENCE.md` → Check specific values
 
 **Do:**
+
 ```bash
 # 1. Find pattern
 grep -A 30 "PatientCard" docs/guides/INTEGRATION_EXAMPLES.md
@@ -59,6 +64,7 @@ grep "p-4\|gap-2" docs/guides/TOKENS_QUICK_REFERENCE.md
 ```
 
 **Don't read:**
+
 - ❌ Component Design Playbook (unless architecture questions)
 - ❌ Full token reference (use quick ref)
 
@@ -69,6 +75,7 @@ grep "p-4\|gap-2" docs/guides/TOKENS_QUICK_REFERENCE.md
 **Read:** `guides/TOKENS_QUICK_REFERENCE.md` → Spacing section only
 
 **Do:**
+
 ```bash
 # Check the 8pt scale
 grep -A 10 "8pt Grid" docs/guides/TOKENS_QUICK_REFERENCE.md
@@ -85,6 +92,7 @@ grep -A 10 "8pt Grid" docs/guides/TOKENS_QUICK_REFERENCE.md
 **Read:** `guides/DESIGN_TOKENS_REFERENCE.md` (Section 2: Color Tokens)
 
 **Do:**
+
 ```bash
 # Copy CSS variables
 cat docs/guides/DESIGN_TOKENS_REFERENCE.md | grep -A 60 "COLOR TOKENS"
@@ -98,10 +106,12 @@ grep -A 20 "Runtime Color Theme Variants" docs/guides/DESIGN_TOKENS_REFERENCE.md
 ### "I need to wire runtime color themes"
 
 **Read:**
+
 1. `guides/DESIGN_TOKENS_REFERENCE.md` -> Runtime Theme Wiring
 2. `guides/TOKENS_QUICK_REFERENCE.md` -> Colors section
 
 **Do:**
+
 ```bash
 # 1. Verify theme selectors exist in globals.css
 rg "data-color-theme=\"(slate|warm|cool|sage|rose)\"" src/app/globals.css
@@ -120,6 +130,7 @@ rg "Color Theme|setColorTheme" src/components/settings/appearance/AppearanceTab.
 **Read:** `guides/TOKENS_QUICK_REFERENCE.md` → Animation section
 
 **Do:**
+
 ```bash
 # Copy Framer Motion defaults
 grep -A 10 "Framer Motion" docs/guides/TOKENS_QUICK_REFERENCE.md
@@ -132,6 +143,7 @@ grep -A 10 "Framer Motion" docs/guides/TOKENS_QUICK_REFERENCE.md
 **Read:** `guides/TOKENS_QUICK_REFERENCE.md` → Typography table
 
 **Do:**
+
 ```bash
 # Find the right token
 grep -E "text-h[1-6]|text-body" docs/guides/TOKENS_QUICK_REFERENCE.md
@@ -142,7 +154,9 @@ grep -E "text-h[1-6]|text-body" docs/guides/TOKENS_QUICK_REFERENCE.md
 ## 🗂️ PROGRESSIVE DEPTH STRATEGY
 
 ### Level 1: Just Get Started (20 min)
+
 **Files:** 3 guides only
+
 - `TOKENS_QUICK_REFERENCE.md`
 - `INTEGRATION_EXAMPLES.md`
 - `IMPLEMENTATION_CHECKLIST.md`
@@ -152,7 +166,9 @@ grep -E "text-h[1-6]|text-body" docs/guides/TOKENS_QUICK_REFERENCE.md
 ---
 
 ### Level 2: Deep Implementation (1 hour)
+
 **Files:** Level 1 + 2 more guides
+
 - `DESIGN_TOKENS_REFERENCE.md` (complete)
 - `IMPLEMENTATION_LAYER_GUIDE.md` (workflow understanding)
 
@@ -161,7 +177,9 @@ grep -E "text-h[1-6]|text-body" docs/guides/TOKENS_QUICK_REFERENCE.md
 ---
 
 ### Level 3: Design System Expert (2-3 hours)
+
 **Files:** Level 2 + 2-3 playbooks
+
 - `COMPONENT_DESIGN_PLAYBOOK.md` (architecture)
 - `SPACING_SYSTEMS_PLAYBOOK.md` (8pt grid theory)
 - `TYPOGRAPHY_PLAYBOOK.md` (type scale)
@@ -171,7 +189,9 @@ grep -E "text-h[1-6]|text-body" docs/guides/TOKENS_QUICK_REFERENCE.md
 ---
 
 ### Level 4: Maintainer (5+ hours)
+
 **Files:** All playbooks + research
+
 - All 10 playbooks
 - `.planning/research/sajid-*.md` (source material)
 
@@ -270,7 +290,7 @@ grep -E "bg-zinc|text-zinc|bg-\[" src/components/BadComponent.tsx
 
 ```bash
 # DON'T do this:
-cat docs/playbooks/*.md          # 10,000 lines! 
+cat docs/playbooks/*.md          # 10,000 lines!
 cat docs/guides/*.md              # 2,000 more
 cat .planning/research/*.md       # 30,000 more!
 ```
@@ -351,11 +371,11 @@ grep "sidebar-width" docs/guides/DESIGN_TOKENS_REFERENCE.md
 
 ## 📊 TIME COMPARISON
 
-| Approach | Time to First Component | Accuracy | Maintainability |
-|----------|------------------------|----------|-----------------|
-| **Read everything** | 8+ hours | High | High |
-| **Use quick ref** ✅ | 20 min | High | High |
-| **Guess/copy old** | 5 min | Low | Low |
+| Approach             | Time to First Component | Accuracy | Maintainability |
+| -------------------- | ----------------------- | -------- | --------------- |
+| **Read everything**  | 8+ hours                | High     | High            |
+| **Use quick ref** ✅ | 20 min                  | High     | High            |
+| **Guess/copy old**   | 5 min                   | Low      | Low             |
 
 **Winner:** Quick ref approach (fast + accurate)
 
@@ -364,12 +384,14 @@ grep "sidebar-width" docs/guides/DESIGN_TOKENS_REFERENCE.md
 ## 🎯 THE DAILY WORKFLOW
 
 ### Morning: Plan
+
 ```bash
 # Check what to work on
 cat docs/guides/IMPLEMENTATION_CHECKLIST.md | grep -A 5 "P1"
 ```
 
 ### Coding: Quick Ref
+
 ```bash
 # Keep this open in a split pane
 open docs/guides/TOKENS_QUICK_REFERENCE.md
@@ -378,12 +400,14 @@ open docs/guides/TOKENS_QUICK_REFERENCE.md
 ```
 
 ### New Component: Copy Pattern
+
 ```bash
 # Open examples, find pattern
 grep -A 50 "StatsCard" docs/guides/INTEGRATION_EXAMPLES.md
 ```
 
 ### Review: Checklist
+
 ```bash
 # Before PR, verify
 open docs/guides/IMPLEMENTATION_CHECKLIST.md
@@ -447,26 +471,28 @@ Full understanding
 
 ## 📚 REFERENCE: WHEN TO READ WHAT
 
-| Task | Read This | Time |
-|------|-----------|------|
-| Daily coding | `TOKENS_QUICK_REFERENCE.md` | 30 sec |
-| New component | `INTEGRATION_EXAMPLES.md` | 2 min |
-| Project setup | `DESIGN_TOKENS_REFERENCE.md` | 15 min |
-| Sprint planning | `IMPLEMENTATION_CHECKLIST.md` | 5 min |
-| Code review | `IMPLEMENTATION_CHECKLIST.md` | 5 min |
-| Understanding "why" | Relevant playbook | 30 min |
-| Design system decisions | All playbooks | 2+ hours |
+| Task                    | Read This                     | Time     |
+| ----------------------- | ----------------------------- | -------- |
+| Daily coding            | `TOKENS_QUICK_REFERENCE.md`   | 30 sec   |
+| New component           | `INTEGRATION_EXAMPLES.md`     | 2 min    |
+| Project setup           | `DESIGN_TOKENS_REFERENCE.md`  | 15 min   |
+| Sprint planning         | `IMPLEMENTATION_CHECKLIST.md` | 5 min    |
+| Code review             | `IMPLEMENTATION_CHECKLIST.md` | 5 min    |
+| Understanding "why"     | Relevant playbook             | 30 min   |
+| Design system decisions | All playbooks                 | 2+ hours |
 
 ---
 
 ## 🏁 SUMMARY
 
 **For 95% of development work, you only need:**
+
 1. `guides/TOKENS_QUICK_REFERENCE.md` (cheat sheet)
 2. `guides/INTEGRATION_EXAMPLES.md` (patterns)
 3. `guides/IMPLEMENTATION_CHECKLIST.md` (tasks)
 
 **The other files are for:**
+
 - Initial project setup
 - Deep understanding
 - Design system maintenance
@@ -477,9 +503,10 @@ Full understanding
 ---
 
 **Related:**
+
 - Quick start: `guides/IMPLEMENTATION_LAYER_GUIDE.md`
 - All tokens: `guides/DESIGN_TOKENS_REFERENCE.md`
-- Project overview: `../AGENTS.md`
+- Project overview: `../GEMINI.md`
 
 ---
 
