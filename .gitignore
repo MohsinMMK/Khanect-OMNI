@@ -43,3 +43,6 @@ next-env.d.ts
 
 # git worktrees
 .worktrees/
+
+# bun workspace symlinks
+apps/web/node_modules/@khanect/shared/
