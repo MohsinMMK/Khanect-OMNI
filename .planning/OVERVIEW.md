@@ -10,10 +10,11 @@ Solve cognitive overload in hospital systems by providing segmented, persona-bas
 
 ## Stack
 
-- **Framework:** Next.js 16.1.6 (App Router)
-- **UI:** shadcn/ui + Tailwind CSS v4 + Framer Motion + GSAP
-- **Backend:** Supabase (Mina Database)
-- **Language:** TypeScript
+- **Framework:** Next.js 16.2.0 (App Router)
+- **UI:** Base UI + Tailwind CSS v4.0.14 + Framer Motion + GSAP
+- **Mobile:** Expo SDK 54 + React Native 0.82.0
+- **Backend:** Supabase (PostgreSQL)
+- **Language:** TypeScript 5.9.2
 - **Package Manager:** Bun
 
 ## Requirements
@@ -33,8 +34,8 @@ Solve cognitive overload in hospital systems by providing segmented, persona-bas
 ## Current State
 
 - **Milestone:** 1 (MVP Platform)
-- **Phase:** 12 of 12 — Settings & Documents Pages
-- **Status:** COMPLETE — All 12 phases finished
+- **Phase:** 21 of 21 — All Phases Complete
+- **Status:** COMPLETE — All 21 phases finished
 
 ### Key Decisions
 
@@ -48,6 +49,18 @@ Solve cognitive overload in hospital systems by providing segmented, persona-bas
 ### Deferred Issues
 
 - None recorded
+
+### Recent Infrastructure Improvements (Feb 23, 2026)
+
+Post-codebase mapping fixes applied:
+- ✅ **Testing Infrastructure** - Vitest + React Testing Library across monorepo
+- ✅ **Next.js Middleware** - Centralized auth/tenant validation and role-based routing
+- ✅ **Error Boundaries** - Graceful error handling with Next.js error.tsx convention
+- ✅ **Zod Version Alignment** - Shared package upgraded to Zod ^4.3.6
+- ✅ **Version Updates** - React Native 0.82.0, TypeScript 5.9.2, Expo SDK 54
+- ✅ **UI Library Migration** - Radix UI migrated to Base UI
+
+See `.planning/FIXES.md` for details.
 
 ### Notes
 
@@ -107,3 +120,7 @@ Solve cognitive overload in hospital systems by providing segmented, persona-bas
 ### Phase 12: Settings & Documents Pages ✅
 
 **Goal:** Tabbed settings page (5 tabs), documents page with category filters and card grid.
+
+### Phase 13-21: Mobile & Compliance ✅
+
+See `AGENTS.md` for phases 13-21 (Mobile apps, ABDM compliance, etc.).

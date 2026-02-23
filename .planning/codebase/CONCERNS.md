@@ -1,145 +1,279 @@
-# Codebase Concerns
+# Khanect Omni Health - Known Concerns & Technical Debt
 
-**Analysis Date:** 2026-02-10
+## Version Mismatches
 
-## Tech Debt
+### Summary Table
 
-**All dashboard data is hardcoded mock:**
-- Issue: Every dashboard (admin, provider, fulfillment, facilities) uses inline mock arrays instead of Supabase queries
-- Files: `src/components/dashboard/PatientList.tsx`, `src/components/dashboard/Timeline.tsx`, `src/components/dashboard/StatsBentoCards.tsx`, `src/components/fulfillment/KanbanBoard.tsx`, `src/components/dashboard/patients/mock-data.ts`, `src/components/schedule/mockScheduleData.ts`, `src/components/statistics/mock-data.ts`
-- Why: Rapid prototyping across 11 phases
-- Impact: Cannot demo with real data; UI may break when connected to actual data shapes
-- Fix approach: Create server actions or API routes; extract mock data to fixtures for development fallback
+| Dependency | Web | Mobile | Shared | Status |
+|------------|-----|--------|--------|--------|
+| Zod | ^4.3.6 | - | ^4.3.6 | ✅ **RESOLVED** |
+| React | 19.2.3 | 18.3.1 | N/A | ⏸️ Deferred (Expo) |
+| Tailwind | ^4.0.14 | 3.4.0 | N/A | ⏸️ Deferred (NativeWind) |
 
-**Middleware uses non-standard filename:**
-- Issue: Auth middleware lives at `src/proxy.ts` instead of standard Next.js `middleware.ts`
-- Why: Possibly to avoid Next.js middleware conventions or naming conflict
-- Impact: Confusing for new developers; may not leverage Next.js middleware features properly
-- Fix approach: Rename to `src/middleware.ts` and verify Next.js auto-detection works
+### Zod Version Divergence ✅ RESOLVED
+- **Web**: Zod 4.3.6
+- **Shared Package**: ~~Zod 3.22.4~~ → **Zod 4.3.6**
 
-**No `.env.example` template:**
-- Issue: Only `.env.local` exists (gitignored), no template for required environment variables
-- Impact: New developers cannot determine which env vars are needed
-- Fix approach: Create `.env.example` with placeholder values
+**Status**: ✅ **RESOLVED** (Feb 23, 2026) - Shared package upgraded to Zod ^4.3.6
 
-## Known Bugs
+**Resolution**: Updated `packages/shared/package.json` to use Zod ^4.3.6, matching the web app version.
 
-**Direct array mutation in Kanban drag-and-drop:**
-- Symptoms: Potential state inconsistency during rapid drag operations
-- Trigger: Dragging cards quickly between Kanban columns
-- Files: `src/components/fulfillment/KanbanBoard.tsx` (lines ~79, 93, 123, 135)
-- Root cause: `tasks[activeIndex].status = overId as KanbanTask["status"]` mutates state array directly before spreading
-- Fix: Create new array/objects via spread before mutation: `const newTasks = tasks.map(t => t.id === activeId ? {...t, status: newStatus} : t)`
+**Rationale**: Zod v4 is largely backward compatible with v3 schemas, making this the safest upgrade path.
 
-**Unhandled signOut rejection:**
-- Symptoms: UI may remain in inconsistent state if logout fails
-- Trigger: Network failure during sign out
-- File: `src/components/layout/Sidebar.tsx` (~line 80)
-- Workaround: None
-- Fix: Wrap in try/catch, add loading state, handle errors gracefully
+### React Version Divergence ⏸️ DEFERRED
+- **Web**: React 19.2.3
+- **Mobile**: React 18.3.1
 
-## Security Considerations
+**Why Deferred:**
+- Expo SDK 54 pins React Native 0.81 which requires React 18.3.1
+- Next.js 16 requires React 19 for optimal performance and features
+- Forcing alignment would break mobile builds
 
-**No server-side data validation:**
-- Risk: All data rendering is client-side with mock data; when real Supabase queries are added, there's no validation layer
-- Current mitigation: RLS policies on tenants/profiles tables
-- Recommendations: Add Zod schemas for API responses; implement server actions with validation
+**Resolution Path:**
+- Monitor Expo SDK 55+ release for React 19 support
+- Evaluate React Native 0.82+ compatibility when available
+- Both mobile apps use `workspace:*` for shared - no runtime conflicts
 
-**Window.location.origin in SSR context:**
-- Risk: `window.location.origin` used in signup flow could fail during SSR
-- File: `src/app/(auth)/signup/page.tsx` (~line 80)
-- Current mitigation: Component is `'use client'` so window should be available
-- Recommendations: Add `typeof window !== 'undefined'` guard or use env variable
+**Impact**: Potential compatibility issues with shared components/hooks. Type definitions may conflict.
 
-**RLS policies only on core tables:**
-- Risk: When new tables are added for clinical data, RLS may be forgotten
-- Current mitigation: `tenants` and `profiles` tables have RLS
-- Recommendations: Document RLS requirement for all new tables; create migration template
+### Tailwind Version Divergence ⏸️ DEFERRED
+- **Web**: Tailwind CSS v4.0.14 (with `@import "tailwindcss"` syntax)
+- **Mobile**: Tailwind CSS v3.4.0
 
-## Performance Bottlenecks
+**Why Deferred:**
+- NativeWind 4 (used by mobile apps) has Tailwind v4 support but requires migration
+- Tailwind v4.0.14 is a major architectural change (PostCSS-based → standalone)
+- Mobile styling is stable; forced migration risks UI regressions
 
-**No performance issues observed** in current state (all data is mock/hardcoded). However:
+**Resolution Path:**
+- Wait for NativeWind 4 Tailwind v4 migration guides to mature
+- Test migration on mobile-staff app first (smaller surface area)
+- Consider token parity through shared CSS variables instead
 
-**GSAP + Framer Motion dual animation libraries:**
-- Problem: Two animation libraries loaded, increasing bundle size
-- Measurement: GSAP ~30KB + Framer Motion ~30KB gzipped
-- Cause: GSAP used for sidebar animations, Framer Motion for page transitions
-- Improvement path: Consolidate to one library where possible
+**Impact**: Different configuration formats, plugin compatibility issues.
 
-## Fragile Areas
+## Infrastructure
 
-**KanbanBoard state management:**
-- File: `src/components/fulfillment/KanbanBoard.tsx`
-- Why fragile: Direct state mutation, complex drag-and-drop logic, multiple state update paths
-- Common failures: Cards disappearing, wrong column placement
-- Safe modification: Add unit tests before changes; refactor to immutable state updates
-- Test coverage: None
+### Testing
+- **Status**: ✅ **RESOLVED** - Vitest testing infrastructure added
+- **Configuration**:
+  - Root: `vitest.config.ts` with workspace support
+  - `apps/web`: Vitest + React Testing Library + jsdom
+  - `packages/shared`: Vitest for validator tests
+- **Scripts**: `test`, `test:run`, `test:coverage` in root
+- **Example Tests**:
+  - `packages/shared/src/validators/example.test.ts` - Validator tests
+  - `apps/web/src/lib/utils.test.ts` - Utility function tests
 
-**Timeline positioning logic:**
-- File: `src/components/dashboard/Timeline.tsx`
-- Why fragile: Manual pixel calculations for event card positioning (88px slot height, 6px gaps)
-- Common failures: Overlapping cards, misaligned time slots
-- Safe modification: Refer to `.planning/specs/RIGHT_SIDEBAR.md` for spec; test with various event counts
-- Test coverage: None
+### Middleware ✅ RESOLVED
+- **Status**: ✅ **RESOLVED** - Next.js middleware implemented
 
-**Sidebar GSAP animations:**
-- File: `src/components/layout/Sidebar.tsx`
-- Why fragile: GSAP animations via `useLayoutEffect` with direct DOM refs
-- Common failures: Animation glitches during rapid toggle, layout shifts
-- Safe modification: Refer to `.planning/specs/LEFT_SIDEBAR.md` for animation spec
-- Test coverage: None
+**Implementation**:
+- `apps/web/src/middleware.ts` - Full auth/tenant middleware
 
-## Scaling Limits
+**Features**:
+- Session validation using `@supabase/ssr` createServerClient
+- Tenant context injection (adds x-tenant-id, x-user-id, x-user-role headers)
+- Role-based route protection (admin, provider, fulfillment, facilities)
+- Protected routes: /dashboard/*, /patients/*, /settings/*, /provider/*, /fulfillment/*, /facilities/*
+- Public routes: /login, /signup, /auth/*
+- Automatic redirects based on user role
+- Super admin bypass for role restrictions
 
-**Supabase connection:**
-- Current capacity: Single Supabase project (free/pro tier)
-- Limit: Depends on Supabase plan
-- Symptoms at limit: Connection timeouts, rate limiting
-- Scaling path: Upgrade Supabase plan; implement connection pooling
+### Error Boundaries
+- **Status**: ✅ **RESOLVED** - Error boundary components added
+- **Configuration**:
+  - `apps/web/src/app/error.tsx` - Root error boundary for the app
+  - `apps/web/src/app/(dashboard)/error.tsx` - Dashboard layout error boundary
+  - `apps/web/src/app/global-error.tsx` - Global error handler for entire app
+  - `apps/web/src/components/error-fallback.tsx` - Reusable error components
+- **Features**:
+  - User-friendly error messages with 'Try Again' functionality
+  - Safe error logging (no sensitive info exposure)
+  - Error ID display for support reference
+  - Design-matched styling (dark monochromatic theme)
+  - Multiple variants: full, compact, and placeholder
 
-## Dependencies at Risk
+## Code Organization Issues
 
-**No immediate risks.** All dependencies are modern (February 2026):
-- Next.js 16.1.6, React 19.2.3, Tailwind CSS v4 (all latest)
-- GSAP ^3.14.2 (stable, well-maintained)
-- All Radix UI primitives actively maintained
+### Missing Files (Referenced but not found)
+- `apps/web/src/components/shared/layout/index.tsx` - Referenced in imports but doesn't exist
+- `apps/web/src/hooks/` - Directory exists but empty
+- ~~`apps/web/src/middleware.ts` - Not implemented~~ ✅ **RESOLVED**
 
-## Missing Critical Features
+### Feature Organization Inconsistencies
+Some features have inconsistent internal structure:
+- `patients/components/` has subdirectories (`clinical/`, `sidebar/`, `visit/`)
+- Other features don't follow this nested pattern
 
-**No test infrastructure:**
-- Problem: Zero tests in a healthcare SaaS application
-- Current workaround: Manual testing only
-- Blocks: Safe refactoring, CI/CD pipeline, production confidence
-- Implementation complexity: Medium (framework setup + initial test suite)
+**Recommendation**: Standardize feature folder structure.
 
-**No API routes for data:**
-- Problem: No server-side data fetching; everything is client-side mock
-- Current workaround: Hardcoded arrays in components
-- Blocks: Real data integration, multi-tenancy verification, RLS testing
-- Implementation complexity: High (requires data modeling, server actions, API routes)
+## Security Concerns
 
-**No error boundaries:**
-- Problem: React error boundaries not implemented
-- Current workaround: None (white screen on component errors)
-- Blocks: Production readiness, error recovery
-- Implementation complexity: Low (add ErrorBoundary wrapper components)
+### Environment Variable Validation
+Current pattern throws at runtime:
+```typescript
+if (!supabaseUrl) {
+  throw new Error('Missing required environment variable...')
+}
+```
 
-## Test Coverage Gaps
+**Concern**: App crashes on startup rather than graceful degradation.
 
-**Entire codebase untested:**
-- What's not tested: Everything
-- Risk: Any change could break functionality undetected
-- Priority: High
-- Difficulty to test: Medium (need to set up Vitest + Testing Library first)
+**Recommendation**: Add validation at build time with `.env.example` and pre-build checks.
 
-**Critical paths needing tests first:**
-1. Auth flow (login, signup, callback, session refresh) - Priority: High
-2. Tenant context loading and isolation - Priority: High
-3. Kanban drag-and-drop state management - Priority: High
-4. Sidebar collapse/expand animations - Priority: Medium
-5. Timeline event positioning - Priority: Medium
+### API Route Error Handling
+Some routes may leak internal error details:
+```typescript
+return NextResponse.json(
+  { error: { code: 'QUERY_ERROR', message: error.message } },
+  { status: 500 }
+)
+```
 
----
+**Concern**: Database error messages may expose schema details.
 
-*Concerns audit: 2026-02-10*
-*Update as issues are fixed or new ones discovered*
+**Recommendation**: Map internal errors to safe user-facing messages.
+
+### Mobile API Authentication
+Current mobile API client in `mobile-staff` doesn't show auth token handling:
+```typescript
+// apps/mobile-staff/src/lib/api.ts
+const response = await fetch(`${API_BASE}${path}`, {
+  headers: { 'Content-Type': 'application/json' }
+})
+```
+
+**Concern**: No visible auth header injection.
+
+**Recommendation**: Ensure auth tokens are properly passed from Supabase client.
+
+## Performance Concerns
+
+### Supabase Query Patterns
+No evidence of:
+- Query result caching
+- Optimistic updates
+- Request deduplication
+
+**Recommendation**: Consider React Query/TanStack Query for web app.
+
+### CSS Bundle Size
+`globals.css` is 782 lines with multiple theme definitions.
+
+**Concern**: Unused theme CSS may be bundled unnecessarily.
+
+**Recommendation**: Implement theme CSS code-splitting.
+
+### Image Optimization
+```typescript
+// next.config.ts
+images: {
+  remotePatterns: [
+    { protocol: 'https', hostname: 'images.unsplash.com' }
+  ]
+}
+```
+
+**Concern**: External images may not have proper optimization.
+
+## Database Concerns
+
+### Migration Dependencies
+Migrations reference each other (e.g., 010 references functions from 009).
+
+**Concern**: Migration order is critical and not self-contained.
+
+**Recommendation**: Make migrations idempotent and independent where possible.
+
+### Index Proliferation
+Tables have many indexes (consent_artifacts has 9 indexes).
+
+**Concern**: Write performance may degrade with heavy indexing.
+
+**Recommendation**: Monitor and benchmark write performance.
+
+### Missing Migrations
+Only found migrations 007-010. Earlier migrations (001-006) referenced in AGENTS.md not found.
+
+**Concern**: Schema history incomplete.
+
+## Mobile-Specific Concerns
+
+### Patient Mobile Dependencies
+Uses TanStack Query but Staff Mobile doesn't.
+
+**Concern**: Inconsistent data fetching patterns across mobile apps.
+
+### Secure Storage Error Handling
+```typescript
+getItem: async (key: string) => {
+  try { return await SecureStore.getItemAsync(key); } 
+  catch { return null; }
+}
+```
+
+**Concern**: Silent failures may cause auth issues.
+
+**Recommendation**: Add proper error logging and recovery.
+
+## ABDM/Compliance Gaps
+
+### Consent Verification
+Consent verification is database-function based but may need:
+- Caching layer for high-frequency checks
+- Rate limiting on consent endpoints
+- Additional purpose-binding validation
+
+### Audit Log Retention
+```sql
+-- Function allows deletion of audit logs
+cleanup_old_audit_logs(p_older_than_days INTEGER DEFAULT 365)
+```
+
+**Concern**: Compliance may require immutable audit trails.
+
+**Recommendation**: Implement archiving instead of deletion.
+
+## Documentation Gaps
+
+### API Documentation
+- No OpenAPI/Swagger specs found
+- No API documentation generation
+
+### Component Documentation
+- No Storybook or component documentation
+- No design system documentation
+
+## Build & Deployment
+
+### Missing Scripts
+- ~~No `test` script in root package.json~~ ✅ RESOLVED
+- No `db:migrate` or `db:generate` scripts
+- No `lint:fix` script
+
+### Environment Management
+- No `.env.example` file found
+- No environment validation schema
+
+## Recommendations Priority
+
+### High Priority
+1. ~~Add testing infrastructure~~ ✅ RESOLVED
+2. ~~Implement error boundaries~~ ✅ RESOLVED
+3. ~~Add middleware for auth/tenant~~ ✅ RESOLVED
+4. Fix version mismatches - **Partially Resolved**:
+   - ✅ **Zod**: Upgraded shared package to ^4.3.6
+   - ⏸️ **React**: Deferred (Expo SDK 52 requires React 18, will upgrade when Expo supports React 19)
+   - ⏸️ **Tailwind**: Deferred (NativeWind 4 requires Tailwind v3, upgrade pending NativeWind v4 support)
+
+### Medium Priority
+1. Standardize feature organization
+2. Add API documentation
+3. Implement proper error logging
+4. Add caching layer for consent checks
+
+### Low Priority
+1. CSS theme code-splitting
+2. Component documentation
+3. Database migration cleanup

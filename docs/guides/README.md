@@ -17,6 +17,7 @@ These guides provide actionable, code-ready documentation for implementing the K
 | **DESIGN_TOKENS_REFERENCE.md** | Complete token specifications and values | Setting up tokens, resolving inconsistencies |
 | **IMPLEMENTATION_CHECKLIST.md** | Prioritized action items (P0/P1/P2) | Sprint planning, code reviews, tracking progress |
 | **IMPLEMENTATION_LAYER_GUIDE.md** | Overview of all documentation | Onboarding, understanding the docs structure |
+| **RADIX_TO_BASE_UI_MIGRATION.md** | UI library migration guide | Migrating components from Radix to Base UI |
 
 ---
 
@@ -127,7 +128,8 @@ guides/
 ├── DESIGN_TOKENS_REFERENCE.md         # Master token values
 ├── TOKENS_QUICK_REFERENCE.md          # Cheat sheet
 ├── INTEGRATION_EXAMPLES.md            # Component patterns
-└── IMPLEMENTATION_CHECKLIST.md        # Action items
+├── IMPLEMENTATION_CHECKLIST.md        # Action items
+└── RADIX_TO_BASE_UI_MIGRATION.md      # UI migration guide
 ```
 
 ---

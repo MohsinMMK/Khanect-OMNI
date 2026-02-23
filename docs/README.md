@@ -26,21 +26,9 @@
 ## 📂 Folder Structure
 
 ```
-docs/
+docs/                           # Daily developer documentation
 ├── README.md                      # This file - Documentation overview
 ├── IMPLEMENTATION_WORKFLOW.md     # ⭐ Start here for tasks
-├── playbooks/                     # Detailed design system reference material
-│   ├── README.md                 # Playbooks guide
-│   ├── ANIMATIONS_PLAYBOOK.md
-│   ├── COLOR_THEORY_PLAYBOOK.md
-│   ├── COMPONENT_DESIGN_PLAYBOOK.md
-│   ├── DESIGN_WORKFLOW_PLAYBOOK.md
-│   ├── LAYOUTS_AND_GRID_SYSTEMS_PLAYBOOK.md
-│   ├── SPACING_SYSTEMS_PLAYBOOK.md
-│   ├── TYPOGRAPHY_PLAYBOOK.md
-│   ├── CSS_TIPS_TECHNIQUES_PLAYBOOK.md
-│   └── VISUAL_HIERARCHY_PLAYBOOK.md
-│
 ├── guides/                        # Practical implementation guides
 │   ├── README.md                 # Implementation guides overview
 │   ├── DESIGN_TOKENS_REFERENCE.md    # Master token values
@@ -48,6 +36,24 @@ docs/
 │   ├── INTEGRATION_EXAMPLES.md       # Practical component patterns
 │   ├── IMPLEMENTATION_CHECKLIST.md   # Prioritized action items
 │   └── IMPLEMENTATION_LAYER_GUIDE.md # How to use these docs
+└── REFACTOR_PHASES_HANDOFF.md     # Active refactoring work
+
+.planning/                      # Reference & planning docs
+├── research/
+│   ├── playbooks/               # Design theory (moved from docs/)
+│   │   ├── TYPOGRAPHY_PLAYBOOK.md
+│   │   ├── COMPONENT_DESIGN_PLAYBOOK.md
+│   │   └── ...
+│   ├── sajid-*.md               # Source research
+│   └── FIGMA_SOFTWARE_COLORS_ANALYSIS.md
+├── phases/
+│   └── plans/                   # Historical phase docs (moved from docs/)
+│       ├── 2026-02-23-phase17-monorepo-plan.md
+│       └── ...
+└── codebase/                    # Architecture docs
+    ├── STACK.md
+    ├── ARCHITECTURE.md
+    └── ...
 ```
 
 ---
@@ -79,14 +85,19 @@ docs/
 
 Research specs in `.planning/research/`:
 
-- `sajid-typography.md` - Source typography research
-- `sajid-spacing-systems.md` - Source spacing research
-- `sajid-animations.md` - Source animation research
-- `sajid-color-theory.md` - Source color research
-- `sajid-layouts-grids.md` - Source layout research
-- `sajid-component-design.md` - Source component research
-- `sajid-css-tips.md` - Source CSS techniques
-- `sajid-design-workflows.md` - Source workflow patterns
+**Playbooks** (detailed theory): `.planning/research/playbooks/`
+- `TYPOGRAPHY_PLAYBOOK.md` - Complete typography system
+- `COMPONENT_DESIGN_PLAYBOOK.md` - Atomic design architecture
+- `SPACING_SYSTEMS_PLAYBOOK.md` - 8pt grid methodology
+- `ANIMATIONS_PLAYBOOK.md` - Motion design principles
+- `COLOR_THEORY_PLAYBOOK.md` - Color system theory
+- And more...
+
+**Source Research**: `.planning/research/sajid-*.md`
+- `sajid-typography.md`, `sajid-spacing-systems.md`, etc.
+
+**Phase Plans**: `.planning/phases/plans/`
+- Historical phase documentation (17-21)
 
 ---
 
@@ -135,9 +146,9 @@ Research specs in `.planning/research/`:
 
 ```bash
 # DON'T read everything first!
-cat docs/playbooks/*.md    # 10,000 lines - 5 hours
-cat docs/guides/*.md        # 2,000 lines - 1 hour
-cat .planning/research/*.md # 30,000 lines - 15 hours!
+cat .planning/research/playbooks/*.md  # 10,000 lines - 5 hours (reference only)
+cat docs/guides/*.md                    # 2,000 lines - 1 hour
+cat .planning/research/sajid-*.md      # 30,000 lines - 15 hours (deep research)
 
 # Total: 21 hours before writing code ❌
 ```
@@ -154,6 +165,9 @@ open docs/guides/TOKENS_QUICK_REFERENCE.md
 # Look up examples as needed (2 min each)
 grep "ComponentName" docs/guides/INTEGRATION_EXAMPLES.md
 
+# Deep reference when needed (playbooks moved to .planning/)
+open .planning/research/playbooks/COMPONENT_DESIGN_PLAYBOOK.md
+
 # Total: 20 minutes, then coding ✅
 ```
 
@@ -161,12 +175,13 @@ grep "ComponentName" docs/guides/INTEGRATION_EXAMPLES.md
 
 ## 🏥 Khanect OMNI Context
 
-- **Stack:** Next.js 16.1.6, Tailwind CSS v4, shadcn/ui, TypeScript
+- **Stack:** Next.js 16.2.0, Tailwind CSS v4.0.14, Base UI, TypeScript 5.9.2
+- **Mobile:** Expo SDK 54, React Native 0.82.0
 - **Design:** Minimal Monochromatic with Subtle Glassmorphism
 - **Personas:** Admin (Command Center), Provider (Clinical), Fulfillment (Service), Facilities (Taskmaster)
 - **Compliance:** WCAG AA/AAA accessibility, HIPAA requirements
 
 ---
 
-**Version:** 1.0.0  
-**Last Updated:** 2026-02-14
+**Version:** 1.1.0  
+**Last Updated:** 2026-02-23

@@ -4,19 +4,17 @@
 
 Khanect Omni Health is a role-based, multi-tenant operating system for hospitals. It segments the hospital experience into four distinct personas to reduce cognitive load and improve operational efficiency.
 
-## Latest Update (February 14, 2026)
+## Latest Update (February 23, 2026)
 
-- Added runtime color theme system with 5 palettes: `slate`, `warm`, `cool`, `sage`, `rose`.
-- Added theme persistence and sync:
-  - color theme: `localStorage['app-color-theme']`
-  - font size: `localStorage['app-font-size']`
-  - compact mode: `localStorage['app-compact-mode']`
-- Appearance settings now controls:
-  - light/dark/system mode
-  - color theme selection
-  - display settings (font size and compact mode)
-- Continued semantic token cleanup across dashboard, auth, provider, facilities, documents, analytics, and statistics components.
-- Current tokenization backlog reduced to a small remaining set of hardcoded color utilities.
+- ✅ **Completed Phase 21** - All 21 project phases finished
+- ✅ **Mobile Apps** - Patient & Staff mobile apps (Expo SDK 54, React Native 0.82.0)
+- ✅ **ABDM Compliance** - India health data compliance integration
+- ✅ **Base UI Migration** - Migrated from Radix UI to Base UI
+- ✅ **Context7 Integration** - Documentation context API integrated
+- ✅ **Carl + GSD Workflow** - Hybrid AI workflow system implemented
+- Added runtime color theme system with 5 palettes: `slate`, `warm`, `cool`, `sage`, `rose`
+- Theme persistence via `localStorage`
+- Semantic token cleanup across all components
 
 ## 🚀 Key Features
 
@@ -53,10 +51,11 @@ Khanect Omni Health is a role-based, multi-tenant operating system for hospitals
 
 ## 🛠 Tech Stack
 
-- **Framework**: [Next.js 16](https://nextjs.org/) (App Router)
-- **Language**: [TypeScript](https://www.typescriptlang.org/)
-- **Styling**: [Tailwind CSS v4](https://tailwindcss.com/)
-- **UI Components**: [shadcn/ui](https://ui.shadcn.com/)
+- **Framework**: [Next.js 16.2.0](https://nextjs.org/) (App Router)
+- **Mobile**: [Expo SDK 54](https://expo.dev/) + React Native 0.82.0
+- **Language**: [TypeScript 5.9.2](https://www.typescriptlang.org/)
+- **Styling**: [Tailwind CSS v4.0.14](https://tailwindcss.com/)
+- **UI Components**: [Base UI](https://base-ui.com/)
 - **Database**: [Supabase](https://supabase.com/) (PostgreSQL)
 - **Auth**: Supabase Auth
 - **Package Manager**: [Bun](https://bun.sh/)
@@ -114,6 +113,22 @@ To run the production build locally:
 ```bash
 bun start
 ```
+
+## 🤖 For AI Assistants
+
+This repository contains agent-specific documentation:
+
+| File | Purpose |
+|------|---------|
+| `AGENTS.md` | **Primary agent guide** — architecture, stack, conventions, phases |
+| `CLAUDE.md` | Claude-specific context and phase tracking |
+| `GEMINI.md` | Gemini-specific context and phase tracking |
+| `.planning/codebase/CONCERNS.md` | Dependency version tracking and technical debt |
+| `.planning/codebase/` | Detailed codebase documentation (STACK, ARCHITECTURE, CONVENTIONS) |
+
+> **Start here:** `AGENTS.md` contains the comprehensive project overview.
+
+---
 
 ## 📄 License
 

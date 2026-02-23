@@ -1,111 +1,298 @@
-# External Integrations
+# Khanect Omni Health - Integrations
 
-**Analysis Date:** 2026-02-07
+## Supabase
 
-## APIs & External Services
+### Configuration
 
-**Payment Processing:**
-- None configured
+```typescript
+// Environment variables
+NEXT_PUBLIC_SUPABASE_URL=
+NEXT_PUBLIC_SUPABASE_ANON_KEY=
+SUPABASE_SERVICE_ROLE_KEY=
+EXPO_PUBLIC_SUPABASE_URL=
+EXPO_PUBLIC_SUPABASE_ANON_KEY=
+```
 
-**Email/SMS:**
-- None configured
+### Services Used
 
-**External APIs:**
-- None configured (all data is hardcoded mock data)
+| Service | Purpose | Implementation |
+|---------|---------|----------------|
+| **Auth** | User authentication, session management | `@supabase/ssr` (web), `expo-secure-store` (mobile) |
+| **Database** | PostgreSQL with RLS policies | `@supabase/supabase-js` |
+| **Realtime** | Live data subscriptions | Supabase Realtime API |
+| **Storage** | File/document storage | Supabase Storage API |
 
-## Data Storage
+### Client Implementations
 
-**Databases:**
-- Supabase PostgreSQL - Primary data store (Mina Database)
-  - Connection: via `NEXT_PUBLIC_SUPABASE_URL` env var
-  - Client: `@supabase/supabase-js` ^2.93.3
-  - Browser client: `src/lib/supabase/client.ts` (uses `createBrowserClient` from `@supabase/ssr`)
-  - Server client: `src/lib/supabase/server.ts` (uses `createServerClient` from `@supabase/ssr` with cookie handling)
-  - Tables: `tenants`, `profiles` (with RLS policies)
-  - Migrations: SQL files in project docs (`001_tenants.sql`, `002_profiles.sql`, `003_helper_functions.sql`)
-  - Note: Only auth and tenant data is fetched from Supabase; all dashboard/clinical data is mock
+```typescript
+// Web - Server Component
+// apps/web/src/lib/supabase/server.ts
+import { createServerClient } from '@supabase/ssr'
+export async function createClient() {
+  const cookieStore = await cookies()
+  return createServerClient(url, key, { cookies: { getAll, setAll } })
+}
 
-**File Storage:**
-- None configured (no Supabase Storage buckets in use)
+// Web - Client Component
+// apps/web/src/lib/supabase/client.ts
+import { createBrowserClient } from '@supabase/ssr'
+export function createClient() {
+  return createBrowserClient(url, key)
+}
 
-**Caching:**
-- None
+// Mobile - Secure Storage
+// apps/mobile-patient/src/lib/supabase.ts
+import { createClient } from '@supabase/supabase-js'
+const ExpoSecureStoreAdapter = {
+  getItem: async (key) => SecureStore.getItemAsync(key),
+  setItem: async (key, value) => SecureStore.setItemAsync(key, value),
+  removeItem: async (key) => SecureStore.deleteItemAsync(key),
+}
+export const supabase = createClient(url, key, {
+  auth: { storage: ExpoSecureStoreAdapter, autoRefreshToken: true }
+})
+```
 
-## Authentication & Identity
+## ABDM (Ayushman Bharat Digital Mission)
 
-**Auth Provider:**
-- Supabase Auth - Email/password authentication
-  - Implementation: `@supabase/ssr` with cookie-based session management
-  - Token storage: httpOnly cookies (managed by Supabase SSR helpers)
-  - Session management: Auto-refresh via `src/proxy.ts` middleware
-  - Profile creation: Database trigger auto-creates profile row on signup
+### Purpose
+India's national digital health infrastructure for interoperability and health record exchange.
 
-**OAuth Integrations:**
-- None configured (only email/password)
+### Implementation
 
-**Auth Flow Files:**
-- Login: `src/app/(auth)/login/page.tsx`
-- Signup: `src/app/(auth)/signup/page.tsx`
-- Callback: `src/app/auth/callback/route.ts`
-- Middleware: `src/proxy.ts`
-- Context: `src/context/TenantContext.tsx`
+```
+lib/abdm/
+├── adapter.ts                # ABDM API adapter
+└── fhir-mapper.ts            # FHIR R4 resource mapping
 
-## Monitoring & Observability
+app/api/v1/abdm/
+├── consent/
+│   ├── request/route.ts      # POST - Request consent
+│   ├── [id]/route.ts         # GET - Get consent, PATCH - Grant
+│   └── [id]/revoke/route.ts  # POST - Revoke consent
+├── health-records/
+│   ├── discover/route.ts     # POST - Discover records
+│   └── fetch/route.ts        # POST - Fetch FHIR Bundle
+└── audit/log/route.ts        # GET - Query audit trail
+```
 
-**Error Tracking:**
-- None (console.error only)
+### Consent Flow
 
-**Analytics:**
-- None
+```
+1. Requester → POST /api/v1/abdm/consent/request
+2. Patient receives notification
+3. Patient grants → PATCH /api/v1/abdm/consent/[id]
+4. Consent artifact stored in consent_artifacts table
+5. Data access logged in consent_audit_log
+6. Access verification via verify_consent() function
+```
 
-**Logs:**
-- stdout/stderr only (console.log, console.error)
+## Sentry
 
-## CI/CD & Deployment
+### Purpose
+Error tracking and performance monitoring with PHI masking.
 
-**Hosting:**
-- Not explicitly configured (Vercel-ready via Next.js)
-- No deployment configuration files (no `vercel.json`, no Dockerfile)
+### Configuration
 
-**CI Pipeline:**
-- None configured (no `.github/workflows/`, no CI config files)
+```typescript
+// apps/web/next.config.ts
+import { withSentryConfig } from '@sentry/nextjs'
 
-## Environment Configuration
+const sentryWebpackPluginOptions = {
+  silent: true,
+  disableLogger: true,
+}
 
-**Development:**
-- Required env vars: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`
-- Secrets location: `.env.local` (gitignored)
-- No `.env.example` template
-- No mock services needed (all dashboard data is hardcoded in components)
+export default process.env.SENTRY_DSN 
+  ? withSentryConfig(nextConfig, sentryWebpackPluginOptions)
+  : nextConfig
+```
 
-**Staging:**
-- Not configured
+### Environment Variables
+```
+SENTRY_DSN=
+```
 
-**Production:**
-- Not configured (no deployment setup)
+### Files
+- `sentry.client.config.ts` - Client-side Sentry config
+- `sentry.server.config.ts` - Server-side Sentry config
 
-## Images & CDN
+## Email (Resend)
 
-**Unsplash:**
-- Configured in `next.config.ts` as remote image pattern
-- Domains: `images.unsplash.com`, `plus.unsplash.com`
-- Used for: Avatar images, patient photos in mock data
+### Purpose
+Transactional email delivery.
 
-**Google Fonts:**
-- Inter font loaded via `next/font/google` in `src/app/layout.tsx`
-- Weights: 400, 500, 600, 700
+### Environment Variables
+```
+RESEND_API_KEY=
+```
 
-## Webhooks & Callbacks
+### Usage
+Likely used in:
+- Appointment reminders
+- Welcome emails
+- Password reset
+- Consent notifications
 
-**Incoming:**
-- Supabase Auth callback: `src/app/auth/callback/route.ts`
-  - Exchanges auth code for session via `exchangeCodeForSession()`
-  - Redirects to `/dashboard` on success
+## WhatsApp Business API
 
-**Outgoing:**
-- None
+### Purpose
+Patient notifications and reminders via WhatsApp.
 
----
+### Environment Variables
+```
+WHATSAPP_TOKEN=
+WHATSAPP_PHONE_NUMBER_ID=
+```
 
-*Integration audit: 2026-02-07*
-*Update when adding/removing external services*
+### Usage
+- Appointment reminders
+- Lab result notifications
+- Prescription ready alerts
+
+## Push Notifications
+
+### Implementation
+
+```typescript
+// Mobile registration
+// apps/web/src/app/api/v1/mobile/push/register/route.ts
+POST /api/v1/mobile/push/register
+Body: { token: string, platform: 'ios' | 'android' }
+
+// Mobile unregistration
+// apps/web/src/app/api/v1/mobile/push/unregister/route.ts
+POST /api/v1/mobile/push/unregister
+Body: { token: string }
+```
+
+### Database Schema
+```sql
+-- From 008_push_notifications.sql
+push_tokens table:
+- id UUID
+- user_id UUID
+- token TEXT
+- platform TEXT
+- tenant_id UUID
+- created_at TIMESTAMPTZ
+- last_used_at TIMESTAMPTZ
+```
+
+## External Image Sources
+
+### Configuration
+```typescript
+// apps/web/next.config.ts
+images: {
+  remotePatterns: [
+    { protocol: 'https', hostname: 'images.unsplash.com' },
+    { protocol: 'https', hostname: 'plus.unsplash.com' },
+  ]
+}
+```
+
+### Usage
+Unsplash images for:
+- Patient avatars (placeholders)
+- Marketing/landing page content
+- UI mockups
+
+## Mobile Sync API
+
+### Delta Sync
+```typescript
+// apps/web/src/app/api/v1/mobile/sync/route.ts
+GET /api/v1/mobile/sync?since=timestamp&table=patients
+```
+
+Features:
+- Timestamp-based incremental sync
+- Pagination support
+- Tenant-scoped data only
+
+### Chunked Upload
+```typescript
+// apps/web/src/app/api/v1/mobile/upload/route.ts
+POST /api/v1/mobile/upload - Initialize upload
+PATCH /api/v1/mobile/upload/[id] - Upload chunk
+GET /api/v1/mobile/upload/[id]/status - Check status
+```
+
+## Barcode Scanning
+
+### Implementation
+```typescript
+// apps/mobile-staff/src/app/(tabs)/scan.tsx
+Uses: expo-barcode-scanner, expo-camera
+
+// Backend lookup
+// apps/web/src/app/api/v1/mobile/scan/route.ts
+POST /api/v1/mobile/scan
+Body: { barcode: string }
+Response: { patient: Patient, currentBed?: Bed }
+```
+
+## Third-Party Libraries
+
+### Animation
+| Library | Version | Usage |
+|---------|---------|-------|
+| framer-motion | ^12.29.2 | Web animations |
+| gsap | ^3.14.2 | Complex animations |
+| react-native-reanimated | ~3.16.0 | Mobile animations |
+
+### Forms & Validation
+| Library | Version | Usage |
+|---------|---------|-------|
+| zod | 4.3.6 (web), 3.22.4 (shared) | Schema validation |
+
+### UI Components
+| Library | Version | Usage |
+|---------|---------|-------|
+| @radix-ui/* | Various | Headless UI primitives |
+| cmdk | ^1.1.1 | Command palette |
+| lucide-react | ^0.563.0 | Icons (web) |
+| lucide-react-native | ^0.454.0 | Icons (mobile) |
+
+### Charts
+| Library | Version | Usage |
+|---------|---------|-------|
+| recharts | ^3.7.0 | Data visualization |
+
+### Drag & Drop
+| Library | Version | Usage |
+|---------|---------|-------|
+| @dnd-kit/* | ^6-10 | Kanban boards |
+
+## Integration Testing Notes
+
+### Test Environments Needed
+1. **Supabase** - Local Supabase CLI or staging project
+2. **Sentry** - Sentry staging project (optional)
+3. **ABDM** - ABDM sandbox environment
+4. **WhatsApp** - WhatsApp Business test account
+5. **Resend** - Resend test API key
+
+### Mock Requirements
+- Supabase auth for unit tests
+- ABDM adapter for integration tests
+- Push notification service for mobile tests
+
+## Security Considerations
+
+### PHI/PII Handling
+- Sentry configured with PHI masking
+- Audit logging for all data access
+- RLS policies on all tenant tables
+- Consent verification before data exchange
+
+### API Keys
+- Service role key never exposed to clients
+- Anon key safe for client-side use
+- Mobile API keys stored in secure storage
+
+### Data Retention
+- Audit logs: Configurable retention (default 365 days)
+- Push tokens: Cleaned up on logout/uninstall
+- Session data: Managed by Supabase Auth
