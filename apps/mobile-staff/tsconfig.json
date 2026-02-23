@@ -1,0 +1,11 @@
+{
+  "extends": "expo/tsconfig.base",
+  "compilerOptions": {
+    "strict": true,
+    "paths": {
+      "@khanect/shared": ["../../packages/shared/dist"],
+      "@khanect/shared/*": ["../../packages/shared/dist/*"]
+    }
+  },
+  "include": ["**/*.ts", "**/*.tsx"]
+}
