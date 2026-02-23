@@ -45,13 +45,15 @@ All clients use shared backend contracts (`packages/shared`) and one Supabase so
 15. Phase 15: Enterprise Security & Multi-Tenant Hardening - COMPLETE
 16. Phase 16: Background Jobs & Observability - COMPLETE
 
-### Planned Phases (Enterprise + Mobile Scale)
+### Completed Phases (Continued)
 
-17. Phase 17: Mobile Monorepo + Shared Platform - CRITICAL
-18. Phase 18: Patient Mobile App (AI-native UX) - HIGH
-19. Phase 19: Staff Mobile App (Clinical Bedside) - HIGH
-20. Phase 20: Mobile API Hardening - HIGH
-21. Phase 21: India Compliance & ABDM Integration Layer - CRITICAL
+17. Phase 17: Mobile Monorepo + Shared Platform - COMPLETE (February 23, 2026)
+18. Phase 18: Patient Mobile App (AI-native UX) - IN PROGRESS
+19. Phase 19: Staff Mobile App (Clinical Bedside) - IN PROGRESS
+20. Phase 20: Mobile API Hardening - COMPLETE (February 23, 2026)
+21. Phase 21: India Compliance & ABDM Integration Layer - COMPLETE (February 23, 2026)
+
+### Planned Phases
 
 ---
 
@@ -97,6 +99,8 @@ Exit Criteria:
 ---
 
 ## Phase 17: Mobile Monorepo + Shared Platform
+
+Status: COMPLETE (February 23, 2026).
 
 Goal: Unified web/mobile codebase with shared contracts.
 
@@ -152,43 +156,73 @@ Exit Criteria:
 
 ## Phase 20: Mobile API Hardening
 
+Status: COMPLETE (February 23, 2026).
+
 Goal: Mobile-safe APIs for bandwidth, battery, and offline sync constraints.
 
 Deliverables:
-- `apps/web/app/api/v1/mobile/sync/route.ts`
-- `apps/web/app/api/v1/mobile/upload/route.ts`
-- `apps/web/lib/notifications/push.ts`
+- `apps/web/app/api/v1/mobile/sync/route.ts` - Delta sync with pagination
+- `apps/web/app/api/v1/mobile/upload/route.ts` - Chunked upload with presigned URLs
+- `apps/web/app/api/v1/mobile/upload/[id]/status/route.ts` - Upload progress tracking
+- `apps/web/app/api/v1/mobile/push/register/route.ts` - Push token registration
+- `apps/web/app/api/v1/mobile/push/unregister/route.ts` - Push token unregistration
+- `apps/web/lib/mobile/sync/delta-sync.ts` - Delta sync logic
+- `apps/web/lib/mobile/upload/chunked-upload.ts` - Upload session management
+- `apps/web/lib/notifications/push.ts` - Push notification service
+- `supabase/migrations/007_mobile_sync.sql` - Sync and upload tables
+- `supabase/migrations/008_push_notifications.sql` - Push tokens and queue
 
 Exit Criteria:
-- Delta sync returns stable, paginated, tenant-scoped data.
-- Upload route validates size/type and enforces auth + tenant checks.
-- Push pipeline handles retries and invalid tokens safely.
+- ✅ Delta sync returns stable, paginated, tenant-scoped data.
+- ✅ Upload route validates size/type and enforces auth + tenant checks.
+- ✅ Push pipeline handles retries and invalid tokens safely.
 
 ---
 
 ## Phase 21: India Compliance & ABDM Integration Layer
 
+Status: COMPLETE (February 23, 2026).
+
 Goal: India enterprise readiness with DPDP controls and ABDM-aligned interoperability.
 
+Deliverables:
+- `apps/web/app/api/v1/abdm/consent/request/route.ts` - Request consent
+- `apps/web/app/api/v1/abdm/consent/[id]/route.ts` - Get/grant consent
+- `apps/web/app/api/v1/abdm/consent/[id]/revoke/route.ts` - Revoke consent
+- `apps/web/app/api/v1/abdm/health-records/discover/route.ts` - Discover records
+- `apps/web/app/api/v1/abdm/health-records/fetch/route.ts` - Fetch FHIR Bundle
+- `apps/web/app/api/v1/abdm/audit/log/route.ts` - Query audit trail
+- `apps/web/lib/compliance/consent/consent-manager.ts` - Consent lifecycle
+- `apps/web/lib/compliance/consent/types.ts` - Consent type definitions
+- `apps/web/lib/compliance/audit/audit-logger.ts` - Audit logging
+- `apps/web/lib/abdm/adapter.ts` - ABDM adapter with FHIR mapping
+- `apps/web/lib/abdm/fhir-mapper.ts` - FHIR R4 resource mapper
+- `supabase/migrations/009_consent_management.sql` - Consent tables
+- `supabase/migrations/010_audit_logging.sql` - Audit log tables
+
 Core Scope:
-- Consent artifact lifecycle (capture, verify, revoke).
-- ABDM adapter endpoints under `/api/v1/abdm/*`.
-- Data minimization and purpose-binding controls.
-- Compliance evidence mapping for audits.
+- ✅ Consent artifact lifecycle (capture, verify, revoke).
+- ✅ ABDM adapter endpoints under `/api/v1/abdm/*`.
+- ✅ Data minimization and purpose-binding controls.
+- ✅ Compliance evidence mapping for audits.
 
 Exit Criteria:
-- Consent checks are mandatory before exchange endpoints.
-- Audit trails include actor, reason, and data category.
-- Policy controls are testable and documented.
+- ✅ Consent checks are mandatory before exchange endpoints.
+- ✅ Audit trails include actor, reason, and data category.
+- ✅ Policy controls are testable and documented.
 
 ---
 
 ## Rollout Order
 
-1. Execute Phase 17 next (platform structure).
-2. Execute Phases 18 and 19 in parallel.
-3. Execute Phase 20 to harden mobile APIs.
-4. Execute Phase 21 for India compliance/interoperability completion.
+1. ~~Execute Phase 17 (platform structure).~~ DONE
+2. Execute Phases 18 and 19 in parallel (mobile apps UI/UX) - IN PROGRESS.
+3. ~~Execute Phase 20 to harden mobile APIs.~~ DONE
+4. ~~Execute Phase 21 for India compliance/interoperability completion.~~ DONE
+
+### Current Focus
+- Phases 18 & 19: Mobile app UI/UX implementation by other models
+- All backend APIs ready for mobile consumption
 
 ---
 
