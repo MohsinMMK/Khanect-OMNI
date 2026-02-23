@@ -1,0 +1,43 @@
+name: superdesign
+description: |
+  Design system, component library, tokens, and accessibility standards.
+  Maintains visual consistency across web and mobile applications.
+worktree: .carl/contexts/shared-ui
+mcp_tools:
+  - figma
+  - storybook
+  - wcag-validator
+  - color-contrast-checker
+context7:
+  enabled: true
+  indexes:
+    - project-docs
+  default_queries:
+    design-tokens: "Design token naming conventions and structure"
+    accessibility: "WCAG 2.1 AA compliance checklist healthcare apps"
+    component-design: "Atomic design methodology component architecture"
+entry_points:
+  - design-token-update
+  - component-create
+  - component-update
+  - theme-implementation
+  - accessibility-audit
+  - icon-library-update
+gsd_mapping:
+  execute_phase_template: .gsd/templates/design-execution.md
+  compliance_gate: .gsd/templates/accessibility-checklist.md
+phase_alignment:
+  - "Phase 11: Intelly Dashboard Redesign"
+  - "Phase 13: Minimal Monochromatic Redesign"
+  - "Phase 14: Design Token Normalization"
+exit_gates:
+  - name: accessibility-check
+    check: verify_wcag_compliance
+    fail_action: block_merge
+  - name: token-consistency
+    check: verify_design_tokens
+    fail_action: block_merge
+  - name: cross-platform-parity
+    check: verify_web_mobile_parity
+    fail_action: block_merge
+estimated_tokens: 5000

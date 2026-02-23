@@ -1,0 +1,59 @@
+name: frontend-design
+description: |
+  Screen implementation, navigation, state management, and user interactions.
+  Implements UI across web (Next.js) and mobile (Expo) platforms.
+worktrees:
+  - .carl/contexts/web-app
+  - .carl/contexts/mobile-app
+mcp_tools:
+  - nextjs
+  - expo
+  - react-native-testing
+  - playwright
+try:
+  - vitest
+context7:
+  enabled: true
+  indexes:
+    - react-19
+    - react-native-076
+    - nextjs-16
+    - tailwind-v4
+    - project-docs
+  default_queries:
+    web-screen: "Next.js 16 App Router data fetching patterns"
+    mobile-screen: "React Native 0.76 screen navigation best practices"
+    offline-sync: "React Native offline-first data synchronization patterns"
+    form-validation: "React Hook Form + Zod validation healthcare forms"
+entry_points:
+  - screen-implement
+  - form-validation
+  - offline-sync
+  - navigation-flow
+  - state-management
+  - api-integration
+gsd_mapping:
+  execute_phase_template: .gsd/templates/frontend-execution.md
+  compliance_gate: .gsd/templates/frontend-checklist.md
+phase_alignment:
+  - "Phase 4: Command Center (Admin)"
+  - "Phase 5: Provider (Clinical)"
+  - "Phase 6: UX Enhancements"
+  - "Phase 7: Fulfillment (Service)"
+  - "Phase 8: Taskmaster (Facilities)"
+  - "Phase 9: Analytics"
+  - "Phase 12: Settings & Documents"
+  - "Phase 17: Mobile Monorepo"
+  - "Phase 18: Patient Mobile"
+  - "Phase 19: Staff Mobile"
+exit_gates:
+  - name: responsive-check
+    check: verify_responsive_design
+    fail_action: block_merge
+  - name: offline-capability
+    check: verify_offline_sync
+    fail_action: block_merge
+  - name: api-contract-compliance
+    check: verify_api_contract
+    fail_action: block_merge
+estimated_tokens: 6000

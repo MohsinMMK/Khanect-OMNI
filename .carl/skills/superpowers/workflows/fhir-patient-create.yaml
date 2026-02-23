@@ -1,0 +1,40 @@
+name: fhir-patient-create
+description: Create a FHIR R4 Patient resource endpoint with full compliance
+triggers:
+  - new-patient-api
+  - patient-registration-feature
+context_requirements:
+  - api-contract
+  - database-schema
+steps:
+  - id: 1
+    name: database-migration
+    description: Create patients table with RLS
+    outputs:
+      - supabase/migrations/XXX_create_patients.sql
+  - id: 2
+    name: fhir-resource
+    description: Implement FHIR Patient resource
+    outputs:
+      - apps/web/src/app/api/v1/patients/route.ts
+  - id: 3
+    name: audit-logging
+    description: Add audit logging for all patient access
+    outputs:
+      - apps/web/src/lib/compliance/audit/patient-access.ts
+  - id: 4
+    name: validation
+    description: Zod schemas for patient data
+    outputs:
+      - packages/shared/src/validators/patient.ts
+  - id: 5
+    name: testing
+    description: Unit and integration tests
+    outputs:
+      - apps/web/src/app/api/v1/patients/route.test.ts
+exit_gates:
+  - phi-validation
+  - audit-trail
+  - rls-check
+  - encryption-check
+estimated_tokens: 8000
