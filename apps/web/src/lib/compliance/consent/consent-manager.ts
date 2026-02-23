@@ -38,7 +38,7 @@ export async function requestConsent(
       access_level: request.access_level,
       valid_from: new Date().toISOString(),
       valid_until: request.valid_until,
-      status: 'requested',
+      status: 'pending',
       created_by: requesterId,
     })
     .select()
@@ -69,7 +69,7 @@ export async function grantConsent(
     })
     .eq('id', consentId)
     .eq('patient_id', patientId)
-    .eq('status', 'requested')
+    .eq('status', 'pending')
     .select()
     .single();
 

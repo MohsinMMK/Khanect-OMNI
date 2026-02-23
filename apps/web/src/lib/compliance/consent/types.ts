@@ -3,7 +3,7 @@
  * @module lib/compliance/consent/types
  */
 
-export type ConsentStatus = 'requested' | 'active' | 'expired' | 'revoked' | 'denied';
+export type ConsentStatus = 'pending' | 'active' | 'expired' | 'revoked' | 'rejected';
 
 export type ConsentPurpose = 
   | 'treatment' 
@@ -25,7 +25,7 @@ export interface ConsentArtifact {
   tenant_id: string;
   patient_id: string; // User who owns the data
   requester_id: string; // User/organization requesting access
-  requester_type: 'provider' | 'insurance' | 'research' | 'patient';
+  requester_type: 'provider' | 'facility' | 'application' | 'research' | 'insurance' | 'abdm_gateway' | 'patient';
   
   // Consent details
   purpose: ConsentPurpose;

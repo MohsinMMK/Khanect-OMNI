@@ -15,14 +15,18 @@
     "build:web": "bun run --filter @khanect/web build",
     "lint": "eslint",
     "sync-agents": "node scripts/sync-agents.js",
-    "typecheck": "bun run --filter '*' typecheck"
+    "typecheck": "bun run --filter '*' typecheck",
+    "test": "vitest",
+    "test:run": "vitest run",
+    "test:coverage": "vitest run --coverage"
   },
   "devDependencies": {
-    "@types/node": "^20",
+    "@types/node": "^22",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "eslint": "^9",
-    "typescript": "^5"
+    "typescript": "^5.9.2",
+    "vitest": "^3.0.0"
   },
   "ignoreScripts": [
     "sharp",
