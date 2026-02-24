@@ -1,12 +1,10 @@
 "use client"
 
 import { useState } from "react"
-import { ChevronLeft, ChevronRight, Plus, Clock, UserCheck, AlertCircle, Calendar } from "lucide-react"
+import { Plus, Clock, UserCheck, AlertCircle, Calendar as CalendarIcon } from "lucide-react"
 import { Button } from "@/components/ui/button"
+import { Calendar } from "@/components/ui/calendar"
 import { cn } from "@/lib/utils"
-
-
-const DAYS = ["MO", "TU", "WE", "TH", "FR", "SA", "SU"]
 
 // Mock data for provider's schedule
 const TODAY_APPOINTMENTS = [
@@ -24,126 +22,33 @@ const QUICK_STATS = [
 ]
 
 export function ProviderRightSidebar() {
-  const [currentDate, setCurrentDate] = useState(new Date())
-  const today = new Date()
-  today.setHours(0, 0, 0, 0)
-
-  const year = currentDate.getFullYear()
-  const month = currentDate.getMonth()
-
-  const firstDayOfMonth = new Date(year, month, 1)
-  const lastDayOfMonth = new Date(year, month + 1, 0)
-
-  let firstDayIndex = firstDayOfMonth.getDay() - 1
-  if (firstDayIndex < 0) firstDayIndex = 6
-
-  const daysInMonth = lastDayOfMonth.getDate()
-
-  const monthName = currentDate.toLocaleDateString("en-US", {
-    month: "long",
-    year: "numeric",
-  })
-
-  const shortMonthName = currentDate.toLocaleDateString("en-US", {
-    month: "short",
-    year: "numeric",
-  })
-
-  const goToPrevMonth = () => {
-    setCurrentDate(new Date(year, month - 1, 1))
-  }
-
-  const goToNextMonth = () => {
-    setCurrentDate(new Date(year, month + 1, 1))
-  }
-
-  const isToday = (day: number) => {
-    return (
-      day === today.getDate() &&
-      month === today.getMonth() &&
-      year === today.getFullYear()
-    )
-  }
-
-  // Create calendar grid
-  const calendarDays: (number | null)[] = []
-  for (let i = 0; i < firstDayIndex; i++) {
-    calendarDays.push(null)
-  }
-  for (let day = 1; day <= daysInMonth; day++) {
-    calendarDays.push(day)
-  }
+  const [selectedDate, setSelectedDate] = useState<Date | undefined>(new Date())
 
   return (
-    <aside className="w-96 shrink-0 bg-background flex flex-col h-full">
+    <aside className="shrink-0 bg-background flex flex-col h-full w-fit">
       <div className="flex-1 overflow-y-auto p-6 flex flex-col gap-4 scrollbar-hide">
         {/* Calendar Section */}
-        <div>
-          <div className="flex items-center justify-between mb-6">
-            <Button
-              variant="ghost"
-              size="icon"
-              className="h-7 w-7"
-              onClick={goToPrevMonth}
-            >
-              <ChevronLeft className="h-4 w-4" />
-            </Button>
-            <span className="px-4 py-1 bg-accent-pink rounded-full text-sm font-medium">
-              {shortMonthName}
-            </span>
-            <Button
-              variant="ghost"
-              size="icon"
-              className="h-7 w-7"
-              onClick={goToNextMonth}
-            >
-              <ChevronRight className="h-4 w-4" />
-            </Button>
-          </div>
-
-          {/* Day Headers */}
-          <div className="grid grid-cols-7 gap-1 mb-2">
-            {DAYS.map((day) => (
-              <div
-                key={day}
-                className="text-center text-[10px] font-medium text-muted-foreground py-1"
-              >
-                {day}
-              </div>
-            ))}
-          </div>
-
-          {/* Calendar Grid */}
-          <div className="grid grid-cols-7 gap-1">
-            {calendarDays.map((day, index) => (
-              <div key={index} className="aspect-square flex items-center justify-center">
-                {day !== null && (
-                  <button
-                    className={cn(
-                      "h-8 w-8 rounded-full text-sm font-medium transition-colors",
-                      "hover:bg-muted",
-                      isToday(day) && "bg-accent-pink text-foreground font-semibold",
-                      !isToday(day) && "text-foreground"
-                    )}
-                  >
-                    {day}
-                  </button>
-                )}
-              </div>
-            ))}
-          </div>
+        <div className="w-fit">
+          <Calendar
+            mode="single"
+            showWeekNumber
+            selected={selectedDate}
+            onSelect={setSelectedDate}
+            formatters={{ formatWeekNumberHeader: () => "W" }}
+            classNames={{ week_number_header: "text-muted-foreground/20 text-xs font-medium" }}
+          />
 
           {/* Quick Actions */}
           <div className="flex gap-2 mt-6">
             <Button
               size="sm"
-              className="flex-1 gap-2 bg-foreground text-background hover:bg-foreground/90 rounded-full"
+              className="flex-1 gap-2 bg-foreground text-background hover:bg-foreground/90 rounded-lg"
             >
               <Plus className="h-4 w-4" />
               New Appointment
             </Button>
             <Button variant="outline" size="icon" className="h-8 w-8">
-              <Calendar className="h-4 w-4" />
+              <CalendarIcon className="h-4 w-4" />
             </Button>
           </div>
         </div>

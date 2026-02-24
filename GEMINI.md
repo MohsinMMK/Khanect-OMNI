@@ -85,6 +85,21 @@ app/
 └── super-admin/                    # Super admin
 ```
 
+### Layout Architecture
+
+Each persona has its own AppShell with shared or specific sidebars:
+
+| Persona | Left Sidebar | Right Sidebar | Notes |
+|---------|-------------|---------------|-------|
+| **Admin** (`AppShell`) | `Sidebar` | `RightSidebar` | Calendar + Timeline |
+| **Provider** (`ProviderAppShell`) | `ProviderSidebar` | `ProviderRightSidebar` | Today's Schedule + Quick Stats |
+| **Fulfillment** (`FulfillmentAppShell`) | `FulfillmentSidebar` | None | Focused on queue view |
+| **Facilities** (`FacilitiesAppShell`) | `FacilitiesSidebar` | None | Job management focused |
+
+**Right Sidebar Components:**
+- `RightSidebar` (Admin) - Mini calendar, generic timeline
+- `ProviderRightSidebar` (Provider) - Today's appointments, patient stats, alerts
+
 ### Mobile Structure (Expo Router)
 ```
 mobile-patient/          mobile-staff/
@@ -290,25 +305,113 @@ bun run typecheck           # Type check
 
 | Date | Work | Details |
 |------|------|---------|
-| Feb 24 | Base UI Migration | Removed Radix UI, using native `render` prop pattern |
+| Feb 24 | Base UI Migration | Removed Radix UI, standardized on `@base-ui-components/react` |
 | Feb 24 | TypeScript Fixes | Fixed Zod 4 API changes (errors → issues), test setup |
+| Feb 24 | Coss UI Migration | Added `@coss/command`, `@coss/colors-neutral` for Cal.com design system |
+| Feb 24 | Command Palette Update | Migrated to coss command with Base UI Dialog + Autocomplete |
+| Feb 24 | Provider RightSidebar | Added persona-specific sidebar with today's schedule & quick stats |
+| Feb 24 | CSS Isolation | Added Base UI required isolation (`isolate` wrapper) for portal components |
+| Feb 24 | Calendar Migration | Replaced hand-rolled calendars with `@coss/calendar` (react-day-picker) + week numbers in both sidebars |
 
-### UI Component System
+**Current Focus:** All phases complete — project build ready ✅
+
+---
+
+## UI Component System
+
+### Component Inventory
+
+**Coss UI Components** (`@coss/*`):
+- `command.tsx` - Command palette with Base UI Dialog + Autocomplete
+- `autocomplete.tsx` - Autocomplete primitive wrapper
+- `scroll-area.tsx` - Scroll area component
 
 **Base UI Components** (`@base-ui-components/react`):
 - `avatar.tsx`, `dialog.tsx`, `select.tsx`, `separator.tsx`, `tabs.tsx`, `tooltip.tsx`
 
-**Pattern**: Native Base UI `render` prop (not Radix `asChild`)
+**Custom Components** (Pure React/Tailwind):
+- `button.tsx`, `card.tsx`, `input.tsx`, `label.tsx`, `badge.tsx`, `table.tsx`, `skeleton.tsx`
 
+**Custom Utilities**:
+- `slot.tsx` - Custom Slot implementation for `asChild` pattern
+
+**Color System** (`@coss/colors-neutral`):
+- Opaque borders with `--alpha()`
+- Extended semantic colors (`--info`, `--success`, `--warning`)
+- Light/dark mode optimized
+
+### Migration Notes (Feb 24, 2026)
+
+#### Base UI Migration
+
+| Component | Previous | Current | Pattern |
+|-----------|----------|---------|---------|
+| `tooltip.tsx` | `radix-ui` | `@base-ui-components/react` | Native `render` prop |
+| `breadcrumb.tsx` | `radix-ui` Slot | Native `render` prop | Base UI pattern |
+| `command.tsx` | `cmdk` | `@coss/command` (Base UI) | Autocomplete pattern |
+
+**Key Changes**:
+- ✅ Using Base UI's native `render` prop (not `asChild` wrapper)
+- ✅ `Positioner` + `Popup` pattern for tooltips
+- ✅ No custom compatibility layers - pure Base UI
+
+**API Changes**:
 ```tsx
-// Base UI pattern (correct):
-<TooltipTrigger render={<Link href="/">Home</Link>} />
+// Before (Radix pattern):
+<TooltipTrigger asChild><Link>Home</Link></TooltipTrigger>
 
-// Radix pattern (removed):
-// <TooltipTrigger asChild><Link href="/">Home</Link></TooltipTrigger>
+// After (Base UI pattern):
+<TooltipTrigger render={<Link>Home</Link>} />
 ```
 
-**Current Focus:** All phases complete — project build ready ✅
+#### Coss Command Migration
+
+```tsx
+// Before (cmdk):
+<CommandDialog>
+  <CommandInput />
+  <CommandList>
+    <CommandGroup heading="Navigation">
+      <CommandItem onSelect={...}>Dashboard</CommandItem>
+    </CommandGroup>
+  </CommandList>
+</CommandDialog>
+
+// After (@coss/command):
+<CommandDialog>
+  <CommandDialogPopup>
+    <Command items={items}>
+      <CommandInput />
+      <CommandPanel>
+        <CommandList>
+          {(group) => (
+            <CommandGroup items={group.items}>
+              <CommandGroupLabel>{group.label}</CommandGroupLabel>
+              <CommandCollection>
+                {(item) => <CommandItem onClick={...}>{item.label}</CommandItem>}
+              </CommandCollection>
+            </CommandGroup>
+          )}
+        </CommandList>
+      </CommandPanel>
+      <CommandFooter />
+    </Command>
+  </CommandDialogPopup>
+</CommandDialog>
+```
+
+#### CSS Isolation for Base UI
+
+Required for portal components (Dialog, Popover, Select):
+
+```tsx
+// layout.tsx
+<body className="relative">
+  <div className="isolate relative flex min-h-svh flex-col">
+    {children}
+  </div>
+</body>
+```
 
 ---
 
