@@ -178,7 +178,7 @@ bun run typecheck           # Type check
 
 | Component | Location | Purpose |
 |-----------|----------|---------|
-| **Middleware** | `apps/web/src/middleware.ts` | Auth, tenant injection, role-based routing |
+| **Proxy** | `apps/web/src/proxy.ts` | Auth, tenant injection, role-based routing |
 | **Error Boundary** | `app/error.tsx` | Root error handler |
 | **Error Boundary** | `app/(dashboard)/error.tsx` | Dashboard error handler |
 | **Error Boundary** | `app/global-error.tsx` | Global error handler |
