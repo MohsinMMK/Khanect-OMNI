@@ -2,45 +2,52 @@
 
 import { useState, useRef, useLayoutEffect, useCallback, useEffect } from 'react'
 import Link from 'next/link'
-import { usePathname } from 'next/navigation'
+import { usePathname, useRouter } from 'next/navigation'
 import {
-  IconHome as House,
-  IconCalendarEvent as CalendarDots,
-  IconUsers as Users,
-  IconChartBar as ChartBar,
-  IconSchool as GraduationCap,
-  IconArticle as Article,
-  IconMessageCircle as ChatCircleDots,
-  IconCreditCard as CreditCard,
-  IconFolderOpen as FolderOpen,
-  IconSettings as Gear,
-  IconLogout as SignOut,
-  IconUserCircle as UserCircle,
-  IconLayoutSidebar as SidebarSimple,
-} from '@tabler/icons-react'
-import type { Icon as TablerIcon } from '@tabler/icons-react'
+  RiHomeLine, RiHomeFill,
+  RiCalendarScheduleLine, RiCalendarScheduleFill,
+  RiGroupLine, RiGroupFill,
+  RiBarChartBoxLine, RiBarChartBoxFill,
+  RiGraduationCapLine, RiGraduationCapFill,
+  RiFileTextLine, RiFileTextFill,
+  RiChat3Line, RiChat3Fill,
+  RiBankCardLine, RiBankCardFill,
+  RiFolderOpenLine, RiFolderOpenFill,
+  RiSettings3Line,
+  RiLogoutBoxRLine,
+  RiUserLine,
+  RiSunLine,
+  RiMoonLine,
+  RiExpandUpDownLine,
+  RiSideBarLine,
+} from '@remixicon/react'
+import type { RemixiconComponentType } from '@remixicon/react'
 import { useSignOut } from '@/features/auth/hooks/useSignOut'
 import { cn } from '@/lib/utils'
 import { Tooltip, TooltipTrigger, TooltipContent } from '@/components/ui/tooltip'
+import { Menu, MenuTrigger, MenuPopup, MenuItem, MenuSeparator } from '@/components/ui/menu'
+import { useTheme } from 'next-themes'
 import gsap from 'gsap'
 
 const STORAGE_KEY = 'sidebar-collapsed'
 const EXPANDED_WIDTH = 200
 const COLLAPSED_WIDTH = 64
 
-const generalItems: { href: string; label: string; icon: TablerIcon }[] = [
-  { href: '/dashboard', label: 'Dashboard', icon: House },
-  { href: '/schedule', label: 'Schedule', icon: CalendarDots },
-  { href: '/patients', label: 'Patients', icon: Users },
-  { href: '/statistics', label: 'Statistics & reports', icon: ChartBar },
-  { href: '/education', label: 'Education', icon: GraduationCap },
-  { href: '/articles', label: 'My articles', icon: Article },
+type NavItemDef = { href: string; label: string; icon: RemixiconComponentType; activeIcon: RemixiconComponentType }
+
+const generalItems: NavItemDef[] = [
+  { href: '/dashboard', label: 'Dashboard', icon: RiHomeLine, activeIcon: RiHomeFill },
+  { href: '/schedule', label: 'Schedule', icon: RiCalendarScheduleLine, activeIcon: RiCalendarScheduleFill },
+  { href: '/patients', label: 'Patients', icon: RiGroupLine, activeIcon: RiGroupFill },
+  { href: '/statistics', label: 'Statistics & reports', icon: RiBarChartBoxLine, activeIcon: RiBarChartBoxFill },
+  { href: '/education', label: 'Education', icon: RiGraduationCapLine, activeIcon: RiGraduationCapFill },
+  { href: '/articles', label: 'My articles', icon: RiFileTextLine, activeIcon: RiFileTextFill },
 ]
 
-const toolsItems: { href: string; label: string; icon: TablerIcon }[] = [
-  { href: '/chats', label: 'Chats & calls', icon: ChatCircleDots },
-  { href: '/billing', label: 'Billing', icon: CreditCard },
-  { href: '/documents', label: 'Documents base', icon: FolderOpen },
+const toolsItems: NavItemDef[] = [
+  { href: '/chats', label: 'Chats & calls', icon: RiChat3Line, activeIcon: RiChat3Fill },
+  { href: '/billing', label: 'Billing', icon: RiBankCardLine, activeIcon: RiBankCardFill },
+  { href: '/documents', label: 'Documents base', icon: RiFolderOpenLine, activeIcon: RiFolderOpenFill },
 ]
 
 /** Label animation classes shared across nav items, logo text, and bottom area */
@@ -56,15 +63,18 @@ function NavItem({
   href,
   label,
   icon: Icon,
+  activeIcon: ActiveIcon,
   collapsed,
   active,
 }: {
   href: string
   label: string
-  icon: TablerIcon
+  icon: RemixiconComponentType
+  activeIcon: RemixiconComponentType
   collapsed: boolean
   active: boolean
 }) {
+  const DisplayIcon = active ? ActiveIcon : Icon
   const link = (
     <Link
       href={href}
@@ -76,7 +86,7 @@ function NavItem({
           : 'text-sidebar-foreground/55 hover:bg-sidebar-accent/70 hover:text-sidebar-foreground'
       )}
     >
-      <Icon size={18} stroke={active ? 2.5 : 1.5} className="shrink-0 transition-all duration-200" />
+      <DisplayIcon size={18} className="shrink-0 transition-all duration-200" />
       <span className={labelClasses(collapsed)}>
         {label}
       </span>
@@ -97,16 +107,20 @@ function NavItem({
 
 export function Sidebar() {
   const pathname = usePathname()
+  const router = useRouter()
   const { signOut, isSigningOut } = useSignOut()
+  const { theme, setTheme } = useTheme()
 
   // Collapse state – initialize false to avoid SSR/hydration mismatch
   const [collapsed, setCollapsed] = useState(false)
+  const [mounted, setMounted] = useState(false)
 
   // Ref for GSAP sidebar width animation
   const sidebarRef = useRef<HTMLElement>(null)
 
   // Hydrate collapsed state from localStorage on mount
   useEffect(() => {
+    setMounted(true)
     const stored = localStorage.getItem(STORAGE_KEY)
     if (stored === 'true') {
       setTimeout(() => setCollapsed(true), 0)
@@ -143,37 +157,6 @@ export function Sidebar() {
     return pathname === href || pathname.startsWith(href + '/')
   }, [pathname])
 
-  const settingsLink = (
-    <Link
-      href="/settings"
-      className={cn(
-        'flex items-center rounded-[10px] py-2 text-sm transition-all duration-200 ease-in-out overflow-hidden',
-        collapsed ? 'w-9 mx-auto justify-center' : 'w-full pl-3 pr-3',
-        isActive('/settings')
-          ? 'bg-sidebar-accent text-sidebar-foreground'
-          : 'text-sidebar-foreground/70 hover:bg-sidebar-accent hover:text-sidebar-foreground'
-      )}
-    >
-      <Gear size={18} stroke={isActive('/settings') ? 2.5 : 1.5} className="shrink-0" />
-      <span className={labelClasses(collapsed)}>Settings</span>
-    </Link>
-  )
-
-  const signOutButton = (
-    <button
-      className={cn(
-        'flex items-center rounded-[10px] py-2 text-sm text-sidebar-foreground/70 transition-all duration-200 ease-in-out hover:bg-sidebar-accent hover:text-sidebar-foreground overflow-hidden',
-        collapsed ? 'w-9 mx-auto justify-center' : 'w-full pl-3 pr-3'
-      )}
-      onClick={() => signOut()}
-      disabled={isSigningOut}
-      type="button"
-    >
-      <SignOut size={18} stroke={1.5} className="shrink-0" />
-      <span className={labelClasses(collapsed)}>Sign Out</span>
-    </button>
-  )
-
   return (
     <aside
       ref={sidebarRef}
@@ -196,7 +179,7 @@ export function Sidebar() {
             title="Collapse sidebar"
             type="button"
           >
-            <SidebarSimple size={18} stroke={1.5} />
+            <RiSideBarLine size={18} />
           </button>
         </div>
         
@@ -209,7 +192,7 @@ export function Sidebar() {
               title="Expand sidebar"
               type="button"
             >
-              <SidebarSimple size={18} stroke={1.5} className="rotate-180" />
+              <RiSideBarLine size={18} className="rotate-180" />
             </button>
           </div>
         )}
@@ -240,53 +223,89 @@ export function Sidebar() {
       </nav>
 
       {/* Bottom Area */}
-      <div className={cn('pb-2', collapsed ? 'px-1.5' : 'px-2')}>
-        {/* Settings + Sign Out grouped card */}
-        <div className={cn(
-          'mb-3 rounded-xl p-1 transition-all duration-200',
-          collapsed ? 'border-transparent bg-transparent' : 'border border-sidebar-border bg-sidebar-accent/40'
-        )}>
-          {collapsed ? (
-            <>
-              <Tooltip>
-                <TooltipTrigger render={settingsLink} />
-                <TooltipContent side="right" sideOffset={12}>Settings</TooltipContent>
-              </Tooltip>
-              <Tooltip>
-                <TooltipTrigger render={signOutButton} />
-                <TooltipContent side="right" sideOffset={12}>Sign Out</TooltipContent>
-              </Tooltip>
-            </>
-          ) : (
-            <>
-              {settingsLink}
-              {signOutButton}
-            </>
-          )}
-        </div>
-
-        {/* Account card */}
-        <div className={cn(
-          'flex items-center rounded-[10px] border border-sidebar-border bg-sidebar-accent py-2 transition-all duration-200 ease-in-out',
-          collapsed ? 'w-9 mx-auto justify-center' : 'w-full pl-2 pr-2 justify-between'
-        )}>
-          <div className="flex items-center">
-            <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-accent/35 text-accent">
-              <UserCircle size={18} stroke={2.5} />
-            </span>
-            <span className={cn('text-sm font-medium text-sidebar-foreground', labelClasses(collapsed, 'ml-2'))}>
-              My Account
-            </span>
-          </div>
-          <span
+      <div className={cn('pb-2', collapsed ? 'px-1.5' : 'px-1')}>
+        {/* Account card with menu – deferred to client to avoid Base UI hydration ID mismatch */}
+        {mounted ? <Menu>
+          <MenuTrigger
             className={cn(
-              'text-sidebar-foreground/55 overflow-hidden transition-all duration-200 ease-in-out',
-              collapsed ? 'max-w-0 opacity-0' : 'max-w-4 opacity-100'
+              'flex w-full cursor-pointer items-center rounded-[10px] border border-sidebar-border bg-sidebar-accent py-2 transition-all duration-200 ease-in-out',
+              collapsed ? 'w-9 mx-auto justify-center' : 'pl-2 pr-2 justify-between'
             )}
           >
-            ›
-          </span>
-        </div>
+            <div className="flex items-center">
+              <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-accent/30 text-xs font-medium text-sidebar-foreground">
+                MK
+              </span>
+              <span className={cn('text-sm font-medium text-sidebar-foreground', labelClasses(collapsed, 'ml-2'))}>
+                My Account
+              </span>
+            </div>
+            <span
+              className={cn(
+                'overflow-hidden transition-all duration-200 ease-in-out text-sidebar-foreground/55',
+                collapsed ? 'max-w-0 opacity-0' : 'max-w-6 opacity-100'
+              )}
+            >
+              <RiExpandUpDownLine size={16} />
+            </span>
+          </MenuTrigger>
+          <MenuPopup side={collapsed ? 'right' : 'top'} align="center" sideOffset={8}>
+            <MenuItem
+              closeOnClick
+              onClick={() => router.push('/settings/profile')}
+            >
+              <RiUserLine size={16} className="shrink-0" />
+              Profile
+            </MenuItem>
+            <MenuItem
+              closeOnClick
+              onClick={() => router.push('/settings')}
+            >
+              <RiSettings3Line size={16} className="shrink-0" />
+              Settings
+            </MenuItem>
+            <MenuItem
+              closeOnClick={false}
+              onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
+            >
+              {theme === 'dark' ? (
+                <RiSunLine size={16} className="shrink-0" />
+              ) : (
+                <RiMoonLine size={16} className="shrink-0" />
+              )}
+              {theme === 'dark' ? 'Light mode' : 'Dark mode'}
+            </MenuItem>
+            <MenuSeparator />
+            <MenuItem
+              closeOnClick
+              onClick={() => signOut()}
+              disabled={isSigningOut}
+            >
+              <RiLogoutBoxRLine size={16} className="shrink-0" />
+              Log out
+            </MenuItem>
+          </MenuPopup>
+        </Menu> : (
+          <div className={cn(
+            'flex items-center rounded-[10px] border border-sidebar-border bg-sidebar-accent py-2 transition-all duration-200 ease-in-out',
+            collapsed ? 'w-9 mx-auto justify-center' : 'pl-2 pr-2 justify-between'
+          )}>
+            <div className="flex items-center">
+              <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-accent/30 text-xs font-medium text-sidebar-foreground">
+                MK
+              </span>
+              <span className={cn('text-sm font-medium text-sidebar-foreground', labelClasses(collapsed, 'ml-2'))}>
+                My Account
+              </span>
+            </div>
+            <span className={cn(
+              'overflow-hidden transition-all duration-200 ease-in-out text-sidebar-foreground/55',
+              collapsed ? 'max-w-0 opacity-0' : 'max-w-6 opacity-100'
+            )}>
+              <RiExpandUpDownLine size={16} />
+            </span>
+          </div>
+        )}
       </div>
     </aside>
   )

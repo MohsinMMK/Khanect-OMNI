@@ -2,9 +2,8 @@
 
 import { usePathname, useRouter } from 'next/navigation'
 import { useState, useRef, useEffect } from 'react'
-import { Search, Bell, ChevronDown, Settings, LogOut } from 'lucide-react'
+import { Search, Bell, ChevronDown } from 'lucide-react'
 import { useCommandPalette } from '@/contexts/CommandPaletteContext'
-import { useSignOut } from '@/features/auth/hooks/useSignOut'
 import { getPersonaForPath, type AppPersona } from '@/features/auth/lib/rbac'
 import { cn } from '@/lib/utils'
 
@@ -106,53 +105,6 @@ function Dropdown({
   )
 }
 
-function AvatarDropdown() {
-  const [open, setOpen] = useState(false)
-  const ref = useRef<HTMLDivElement>(null)
-  const router = useRouter()
-  const { signOut, isSigningOut } = useSignOut()
-
-  useEffect(() => {
-    function handleClickOutside(e: MouseEvent) {
-      if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false)
-    }
-    document.addEventListener('mousedown', handleClickOutside)
-    return () => document.removeEventListener('mousedown', handleClickOutside)
-  }, [])
-
-  return (
-    <div ref={ref} className="relative">
-      <button
-        type="button"
-        onClick={() => setOpen(!open)}
-        className="h-7 w-7 rounded-full bg-accent/30 flex items-center justify-center text-xs font-medium text-sidebar-foreground hover:bg-accent/50 transition-colors"
-      >
-        MK
-      </button>
-      {open && (
-        <div className="absolute top-full right-0 mt-1 min-w-[160px] rounded-lg border border-border bg-popover p-1 shadow-elevated z-50">
-          <button
-            type="button"
-            onClick={() => { router.push('/settings'); setOpen(false) }}
-            className="w-full flex items-center gap-2 px-3 py-1.5 text-sm text-muted-foreground hover:bg-muted hover:text-foreground rounded-md transition-colors"
-          >
-            <Settings className="h-3.5 w-3.5" />
-            Settings
-          </button>
-          <button
-            type="button"
-            onClick={() => { signOut(); setOpen(false) }}
-            disabled={isSigningOut}
-            className="w-full flex items-center gap-2 px-3 py-1.5 text-sm text-muted-foreground hover:bg-muted hover:text-foreground rounded-md transition-colors"
-          >
-            <LogOut className="h-3.5 w-3.5" />
-            Sign Out
-          </button>
-        </div>
-      )}
-    </div>
-  )
-}
 
 export function TopNavBar() {
   const pathname = usePathname()
@@ -226,7 +178,7 @@ export function TopNavBar() {
           <span className="absolute top-1 right-1 h-1.5 w-1.5 bg-destructive rounded-full" />
         </button>
 
-        <AvatarDropdown />
+
       </div>
     </header>
   )

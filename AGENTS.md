@@ -314,6 +314,7 @@ bun run typecheck           # Type check
 | Feb 24 | Calendar Migration | Replaced hand-rolled calendars with `@coss/calendar` (react-day-picker) + week numbers in both sidebars |
 | Feb 24 | Bento Cards Overhaul | Patient Census (semi-circle gauge), OPD/IPD Flow (hourly stacked bars), Patient Acuity (triage + bed occupancy), Staff Activity (coverage + weekly trend) |
 | Feb 24 | Layout Tightening | Removed bottom buttons from sidebars, reduced main content padding, removed "Show all" from greeting |
+| Feb 24 | Sidebar Modernization | Replaced Tabler icons with Remix Icons (line/fill active states), removed Settings+SignOut card, consolidated into My Account menu, moved profile avatar from navbar to sidebar, fixed Base UI hydration mismatch |
 
 **Current Focus:** All phases complete — project build ready ✅
 
