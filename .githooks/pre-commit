@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+# Git pre-commit hook: auto-sync CLAUDE.md and GEMINI.md from AGENTS.md
+#
+# If AGENTS.md is being committed, copy its contents to CLAUDE.md and GEMINI.md
+# and stage them automatically.
+
+if git diff --cached --name-only | grep -q "^AGENTS.md$"; then
+  cp AGENTS.md CLAUDE.md
+  cp AGENTS.md GEMINI.md
+  git add CLAUDE.md GEMINI.md
+  echo "✅ Auto-synced CLAUDE.md and GEMINI.md from AGENTS.md"
+fi
