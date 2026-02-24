@@ -1,11 +1,20 @@
 import { createServerClient } from '@supabase/ssr'
-import { cookies } from 'next/headers'
+import { cookies, headers } from 'next/headers'
 import { env } from '@/lib/config/env'
 
 export async function createClient() {
   const cookieStore = await cookies()
+  const requestHeaders = await headers()
+  const authorization = requestHeaders.get('authorization')
 
   return createServerClient(env.supabaseUrl, env.supabaseAnonKey, {
+    global: authorization
+      ? {
+          headers: {
+            Authorization: authorization,
+          },
+        }
+      : undefined,
     cookies: {
       getAll() {
         return cookieStore.getAll()

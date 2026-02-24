@@ -5,6 +5,13 @@ import {
   getDefaultRouteForRole,
   normalizeRole,
 } from '@/features/auth/lib/rbac'
+import {
+  applyRateLimitHeaders,
+  checkMobileRateLimit,
+  createRateLimitExceededPayload,
+  resolveMobileRateLimitKey,
+  type MobileRateLimitResult,
+} from '@/lib/mobile/rate-limit'
 
 // Public routes that don't require authentication
 const PUBLIC_ROUTES = [
@@ -17,7 +24,14 @@ const PUBLIC_ROUTES = [
 ]
 
 // API routes that don't require auth (or handle auth differently)
-const PUBLIC_API_ROUTES = ['/api/auth', '/api/webhooks']
+const PUBLIC_API_ROUTES = [
+  '/api/auth',
+  '/api/webhooks',
+  '/api/health',
+  '/api/ready',
+  '/api/live',
+]
+const MOBILE_API_PREFIX = '/api/v1/mobile/'
 
 // Check if a path is public
 function isPublicRoute(pathname: string): boolean {
@@ -47,14 +61,46 @@ function requiresAuth(pathname: string): boolean {
   return !isPublicRoute(pathname)
 }
 
+function isApiRoute(pathname: string): boolean {
+  return pathname.startsWith('/api/')
+}
+
+function attachMobileRateLimitHeaders(
+  response: NextResponse,
+  rateLimit: MobileRateLimitResult | null
+) {
+  if (rateLimit) {
+    applyRateLimitHeaders(response.headers, rateLimit)
+  }
+  return response
+}
+
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl
 
-  if (isPublicRoute(pathname)) {
-    return NextResponse.next()
+  const isMobileApiRoute = pathname.startsWith(MOBILE_API_PREFIX)
+  const mobileRateLimit = isMobileApiRoute
+    ? checkMobileRateLimit(resolveMobileRateLimitKey(request))
+    : null
+
+  if (mobileRateLimit && !mobileRateLimit.allowed) {
+    const response = NextResponse.json(
+      createRateLimitExceededPayload(mobileRateLimit.retryAfter),
+      { status: 429 }
+    )
+    applyRateLimitHeaders(response.headers, mobileRateLimit)
+    response.headers.set('Retry-After', String(mobileRateLimit.retryAfter))
+    return response
   }
 
-  const supabaseResponse = NextResponse.next()
+  if (isPublicRoute(pathname)) {
+    return attachMobileRateLimitHeaders(NextResponse.next(), mobileRateLimit)
+  }
+
+  const supabaseResponse = attachMobileRateLimitHeaders(
+    NextResponse.next(),
+    mobileRateLimit
+  )
 
   const supabase = createServerClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -81,11 +127,29 @@ export async function proxy(request: NextRequest) {
 
   if (userError || !user) {
     if (requiresAuth(pathname)) {
+      if (isApiRoute(pathname)) {
+        return attachMobileRateLimitHeaders(
+          NextResponse.json(
+            {
+              error: {
+                code: 'UNAUTHORIZED',
+                message: 'Authentication required',
+              },
+            },
+            { status: 401 }
+          ),
+          mobileRateLimit
+        )
+      }
+
       const loginUrl = new URL('/login', request.url)
       loginUrl.searchParams.set('redirectTo', pathname)
-      return NextResponse.redirect(loginUrl)
+      return attachMobileRateLimitHeaders(
+        NextResponse.redirect(loginUrl),
+        mobileRateLimit
+      )
     }
-    return supabaseResponse
+    return attachMobileRateLimitHeaders(supabaseResponse, mobileRateLimit)
   }
 
   const { data: profile, error: profileError } = await supabase
@@ -104,9 +168,9 @@ export async function proxy(request: NextRequest) {
       supabaseResponse.cookies.getAll().forEach(cookie => {
         fallbackResponse.cookies.set(cookie.name, cookie.value, cookie)
       })
-      return fallbackResponse
+      return attachMobileRateLimitHeaders(fallbackResponse, mobileRateLimit)
     }
-    return supabaseResponse
+    return attachMobileRateLimitHeaders(supabaseResponse, mobileRateLimit)
   }
 
   // If role_override is set, use it directly. Otherwise look up from roles table.
@@ -125,18 +189,54 @@ export async function proxy(request: NextRequest) {
 
   if (!profile.tenant_id && !isSuperAdmin) {
     if (pathname !== '/settings' && !pathname.startsWith('/settings/')) {
+      if (isApiRoute(pathname)) {
+        return attachMobileRateLimitHeaders(
+          NextResponse.json(
+            {
+              error: {
+                code: 'TENANT_NOT_FOUND',
+                message: 'No tenant assigned',
+              },
+            },
+            { status: 403 }
+          ),
+          mobileRateLimit
+        )
+      }
+
       const settingsUrl = new URL('/settings', request.url)
       settingsUrl.searchParams.set('error', 'no_tenant_assigned')
-      return NextResponse.redirect(settingsUrl)
+      return attachMobileRateLimitHeaders(
+        NextResponse.redirect(settingsUrl),
+        mobileRateLimit
+      )
     }
   }
 
   const userRole = normalizeRole(roleName)
 
   if (!canAccessPath(pathname, userRole, isSuperAdmin)) {
+    if (isApiRoute(pathname)) {
+      return attachMobileRateLimitHeaders(
+        NextResponse.json(
+          {
+            error: {
+              code: 'FORBIDDEN',
+              message: 'Insufficient permissions',
+            },
+          },
+          { status: 403 }
+        ),
+        mobileRateLimit
+      )
+    }
+
     const defaultRoute = getDefaultRouteForRole(userRole, isSuperAdmin)
     const redirectUrl = new URL(defaultRoute, request.url)
-    return NextResponse.redirect(redirectUrl)
+    return attachMobileRateLimitHeaders(
+      NextResponse.redirect(redirectUrl),
+      mobileRateLimit
+    )
   }
 
   const responseWithContext = NextResponse.next({
@@ -158,7 +258,7 @@ export async function proxy(request: NextRequest) {
     responseWithContext.cookies.set(cookie.name, cookie.value, cookie)
   })
 
-  return responseWithContext
+  return attachMobileRateLimitHeaders(responseWithContext, mobileRateLimit)
 }
 
 export const config = {

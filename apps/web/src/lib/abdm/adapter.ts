@@ -5,7 +5,15 @@
  */
 
 import { createClient } from '@/lib/supabase/server';
-import { toFhirPatient, toFhirEncounter } from './fhir-mapper';
+import {
+  toFhirPatient,
+  toFhirEncounter,
+  toFhirConsent,
+  toFhirConditionFromEncounter,
+  toFhirObservationFromEncounter,
+  toFhirDocumentReference,
+  type FhirDocumentSource,
+} from './fhir-mapper';
 import { verifyConsent } from '@/lib/compliance/consent/consent-manager';
 
 export interface HealthRecordDiscoveryRequest {
@@ -122,6 +130,108 @@ export async function fetchHealthRecords(
 
   const { data: appointments } = await query;
 
+  const { data: consentArtifact } = await supabase
+    .from('consent_artifacts')
+    .select(`
+      id,
+      patient_id,
+      requester_id,
+      requester_type,
+      purpose,
+      purpose_description,
+      data_categories,
+      access_level,
+      valid_from,
+      valid_until,
+      status,
+      created_at,
+      updated_at
+    `)
+    .eq('id', request.consent_id)
+    .eq('tenant_id', tenantId)
+    .single();
+
+  let documents: FhirDocumentSource[] = [];
+  try {
+    const { data: documentsData } = await supabase
+      .from('documents')
+      .select('id, patient_id, tenant_id, file_url, name, mime_type, created_at, updated_at')
+      .eq('tenant_id', tenantId)
+      .eq('patient_id', request.patient_id)
+      .order('created_at', { ascending: false })
+      .limit(100);
+
+    documents = (documentsData ?? []) as FhirDocumentSource[];
+  } catch {
+    // Some tenants/environments may not have documents populated yet.
+    documents = [];
+  }
+
+  const entries: Array<Record<string, unknown>> = [
+    {
+      fullUrl: `Patient/${patient.id}`,
+      resource: toFhirPatient(patient),
+      search: {
+        mode: 'match',
+      },
+    },
+  ];
+
+  if (consentArtifact) {
+    entries.push({
+      fullUrl: `Consent/${consentArtifact.id}`,
+      resource: toFhirConsent(consentArtifact),
+      search: {
+        mode: 'include',
+      },
+    });
+  }
+
+  for (const appointment of appointments || []) {
+    const conditionId = `condition-${appointment.id}`;
+    const observationId = `observation-${appointment.id}`;
+
+    entries.push({
+      fullUrl: `Encounter/${appointment.id}`,
+      resource: toFhirEncounter(appointment),
+      search: {
+        mode: 'match',
+      },
+    });
+
+    const condition = toFhirConditionFromEncounter(appointment);
+    if (condition) {
+      entries.push({
+        fullUrl: `Condition/${conditionId}`,
+        resource: condition,
+        search: {
+          mode: 'include',
+        },
+      });
+    }
+
+    const observation = toFhirObservationFromEncounter(appointment);
+    if (observation) {
+      entries.push({
+        fullUrl: `Observation/${observationId}`,
+        resource: observation,
+        search: {
+          mode: 'include',
+        },
+      });
+    }
+  }
+
+  for (const document of documents) {
+    entries.push({
+      fullUrl: `DocumentReference/${document.id}`,
+      resource: toFhirDocumentReference(document),
+      search: {
+        mode: 'include',
+      },
+    });
+  }
+
   // Build FHIR Bundle
   const bundle = {
     resourceType: 'Bundle',
@@ -130,29 +240,15 @@ export async function fetchHealthRecords(
       lastUpdated: new Date().toISOString(),
     },
     type: 'searchset',
-    total: (appointments?.length || 0) + 1,
-    entry: [
-      {
-        fullUrl: `Patient/${patient.id}`,
-        resource: toFhirPatient(patient),
-        search: {
-          mode: 'match',
-        },
-      },
-      ...(appointments || []).map(appt => ({
-        fullUrl: `Encounter/${appt.id}`,
-        resource: toFhirEncounter(appt),
-        search: {
-          mode: 'match',
-        },
-      })),
-    ],
+    total: entries.length,
+    entry: entries,
   };
 
   // Log data access
   await logDataAccess(request.consent_id, requesterId, request.patient_id, {
-    records_accessed: appointments?.length || 0,
+    records_accessed: entries.length,
     date_range: { from: request.date_from, to: request.date_to },
+    categories: ['demographic', 'clinical', 'diagnostic'],
   });
 
   return {
@@ -174,14 +270,24 @@ export async function logDataAccess(
   patientId: string,
   details: Record<string, unknown>
 ): Promise<void> {
-  const supabase = await createClient();
+  try {
+    const supabase = await createClient();
 
-  await supabase.from('data_access_log').insert({
-    consent_id: consentId,
-    accessor_id: accessorId,
-    patient_id: patientId,
-    access_type: 'fetch',
-    details,
-    timestamp: new Date().toISOString(),
-  });
+    const { error } = await supabase.from('data_access_log').insert({
+      consent_id: consentId,
+      accessor_id: accessorId,
+      patient_id: patientId,
+      access_type: 'view',
+      resource_type: 'fhir_bundle',
+      details,
+      timestamp: new Date().toISOString(),
+    });
+
+    if (error) {
+      console.error('Failed to write data access log:', error);
+    }
+  } catch (error) {
+    // Audit logging should not fail data retrieval operations.
+    console.error('Data access logging error:', error);
+  }
 }

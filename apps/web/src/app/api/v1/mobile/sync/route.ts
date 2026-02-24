@@ -24,6 +24,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { z } from 'zod'
 import { createClient } from '@/lib/supabase/server'
 import { getDeltaSync } from '@/lib/mobile/sync/delta-sync'
+import { withApiTelemetry } from '@/lib/observability/api-telemetry'
 
 /**
  * Zod schema for sync request validation
@@ -43,78 +44,87 @@ export type SyncRequestBody = z.infer<typeof syncRequestSchema>;
  * POST handler for delta sync
  */
 export async function POST(request: NextRequest) {
-  try {
-    const supabase = await createClient();
+  return withApiTelemetry(
+    {
+      route: '/api/v1/mobile/sync',
+      method: 'POST',
+      captureSentry: true,
+    },
+    async () => {
+      try {
+        const supabase = await createClient();
 
-    // Validate authentication
-    const { data: { user }, error: authError } = await supabase.auth.getUser();
-    
-    if (authError || !user) {
-      return NextResponse.json(
-        { 
-          error: { 
-            code: 'UNAUTHORIZED', 
-            message: 'Authentication required' 
-          } 
-        },
-        { status: 401 }
-      );
+        // Validate authentication
+        const { data: { user }, error: authError } = await supabase.auth.getUser();
+        
+        if (authError || !user) {
+          return NextResponse.json(
+            { 
+              error: { 
+                code: 'UNAUTHORIZED', 
+                message: 'Authentication required' 
+              } 
+            },
+            { status: 401 }
+          );
+        }
+
+        // Get user's tenant for isolation
+        const { data: userData, error: userError } = await supabase
+          .from('users')
+          .select('tenant_id, role')
+          .eq('id', user.id)
+          .single();
+
+        if (userError || !userData?.tenant_id) {
+          return NextResponse.json(
+            { 
+              error: { 
+                code: 'TENANT_NOT_FOUND', 
+                message: 'User tenant not found' 
+              } 
+            },
+            { status: 403 }
+          );
+        }
+
+        // Parse and validate request body
+        const body = await request.json();
+        const validationResult = syncRequestSchema.safeParse(body);
+
+        if (!validationResult.success) {
+          return NextResponse.json(
+            { 
+              error: { 
+                code: 'VALIDATION_ERROR', 
+                message: 'Invalid request body',
+                details: validationResult.error.issues 
+              } 
+            },
+            { status: 400 }
+          );
+        }
+
+        const validated = validationResult.data;
+
+        // Execute delta sync
+        const result = await getDeltaSync(userData.tenant_id, validated);
+
+        return NextResponse.json(result);
+
+      } catch (error) {
+        console.error('Delta sync error:', error);
+        
+        return NextResponse.json(
+          { 
+            error: { 
+              code: 'INTERNAL_ERROR', 
+              message: 'An unexpected error occurred during sync' 
+            } 
+          },
+          { status: 500 }
+        );
+      }
     }
-
-    // Get user's tenant for isolation
-    const { data: userData, error: userError } = await supabase
-      .from('users')
-      .select('tenant_id, role')
-      .eq('id', user.id)
-      .single();
-
-    if (userError || !userData?.tenant_id) {
-      return NextResponse.json(
-        { 
-          error: { 
-            code: 'TENANT_NOT_FOUND', 
-            message: 'User tenant not found' 
-          } 
-        },
-        { status: 403 }
-      );
-    }
-
-    // Parse and validate request body
-    const body = await request.json();
-    const validationResult = syncRequestSchema.safeParse(body);
-
-    if (!validationResult.success) {
-      return NextResponse.json(
-        { 
-          error: { 
-            code: 'VALIDATION_ERROR', 
-            message: 'Invalid request body',
-            details: validationResult.error.issues 
-          } 
-        },
-        { status: 400 }
-      );
-    }
-
-    const validated = validationResult.data;
-
-    // Execute delta sync
-    const result = await getDeltaSync(userData.tenant_id, validated);
-
-    return NextResponse.json(result);
-
-  } catch (error) {
-    console.error('Delta sync error:', error);
-    
-    return NextResponse.json(
-      { 
-        error: { 
-          code: 'INTERNAL_ERROR', 
-          message: 'An unexpected error occurred during sync' 
-        } 
-      },
-      { status: 500 }
-    );
-  }
+  )
 }

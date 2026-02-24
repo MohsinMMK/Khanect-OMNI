@@ -6,6 +6,22 @@
 import { createClient } from '@/lib/supabase/server';
 import type { ConsentArtifact, ConsentRequest, ConsentVerification } from './types';
 
+const ACCESS_LEVEL_TO_DB: Record<ConsentRequest['access_level'], 'view' | 'process' | 'share'> = {
+  read: 'view',
+  write: 'process',
+  full: 'share',
+};
+
+const ACCESS_LEVEL_WEIGHT: Record<string, number> = {
+  view: 1,
+  download: 2,
+  share: 3,
+  process: 4,
+  read: 1,
+  write: 2,
+  full: 3,
+};
+
 export async function requestConsent(
   tenantId: string,
   requesterId: string,
@@ -35,7 +51,7 @@ export async function requestConsent(
       purpose: request.purpose,
       purpose_description: request.purpose_description,
       data_categories: request.data_categories,
-      access_level: request.access_level,
+      access_level: ACCESS_LEVEL_TO_DB[request.access_level],
       valid_from: new Date().toISOString(),
       valid_until: request.valid_until,
       status: 'pending',
@@ -47,7 +63,7 @@ export async function requestConsent(
   if (error) throw error;
 
   // Log consent request
-  await logConsentEvent(data.id, 'requested', requesterId, {
+  await logConsentEvent(data.id, 'created', requesterId, {
     purpose: request.purpose,
     data_categories: request.data_categories,
   });
@@ -75,7 +91,7 @@ export async function grantConsent(
 
   if (error) throw error;
 
-  await logConsentEvent(consentId, 'granted', patientId);
+  await logConsentEvent(consentId, 'approved', patientId);
 
   return data;
 }
@@ -97,7 +113,7 @@ export async function revokeConsent(
     })
     .eq('id', consentId)
     .eq('patient_id', patientId)
-    .in('status', ['active', 'requested'])
+    .in('status', ['active', 'pending'])
     .select()
     .single();
 
@@ -147,8 +163,9 @@ export async function verifyConsent(
   }
 
   // Check access level
-  const accessHierarchy: Record<string, number> = { read: 1, write: 2, full: 3 };
-  if (accessHierarchy[requestedAccess] > accessHierarchy[consent.access_level]) {
+  const requestedWeight = ACCESS_LEVEL_WEIGHT[requestedAccess] ?? 0;
+  const consentWeight = ACCESS_LEVEL_WEIGHT[consent.access_level] ?? 0;
+  if (requestedWeight > consentWeight) {
     return { valid: false };
   }
 
@@ -169,13 +186,22 @@ async function logConsentEvent(
   actorId: string,
   metadata?: Record<string, unknown>
 ): Promise<void> {
-  const supabase = await createClient();
+  try {
+    const supabase = await createClient();
 
-  await supabase.from('consent_audit_log').insert({
-    consent_id: consentId,
-    event,
-    actor_id: actorId,
-    metadata,
-    timestamp: new Date().toISOString(),
-  });
+    const { error } = await supabase.from('consent_audit_log').insert({
+      consent_id: consentId,
+      event,
+      actor_id: actorId,
+      metadata,
+      timestamp: new Date().toISOString(),
+    });
+
+    if (error) {
+      console.error('Failed to write consent audit log:', error);
+    }
+  } catch (error) {
+    // Audit logging should not block primary consent workflows.
+    console.error('Consent audit logging error:', error);
+  }
 }
