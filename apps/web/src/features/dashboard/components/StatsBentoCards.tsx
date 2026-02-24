@@ -75,6 +75,17 @@ export function StatsBentoCards() {
         ]}
         media={(
           <div className="flex h-full w-full flex-col justify-between gap-2">
+            {/* Legend */}
+            <div className="flex items-center justify-center gap-4 text-[11px] text-foreground/60">
+              <span className="flex items-center gap-1.5">
+                <span className="h-2 w-2 rounded-full bg-foreground/75" />
+                OPD
+              </span>
+              <span className="flex items-center gap-1.5">
+                <span className="h-2 w-2 rounded-full bg-chart-4/80" />
+                IPD
+              </span>
+            </div>
             {/* Stacked bar chart — OPD + IPD per hour */}
             <div className="flex items-end gap-1.5 flex-1">
               {hourlyFlow.map((hour) => {
@@ -102,17 +113,6 @@ export function StatsBentoCards() {
               {hourlyFlow.map((h) => (
                 <span key={h.time}>{h.time}</span>
               ))}
-            </div>
-            {/* Legend */}
-            <div className="flex items-center justify-center gap-4 text-[11px] text-foreground/60">
-              <span className="flex items-center gap-1.5">
-                <span className="h-2 w-2 rounded-full bg-foreground/75" />
-                OPD
-              </span>
-              <span className="flex items-center gap-1.5">
-                <span className="h-2 w-2 rounded-full bg-chart-4/80" />
-                IPD
-              </span>
             </div>
           </div>
         )}
@@ -217,6 +217,12 @@ export function StatsBentoCards() {
             </div>
             {/* Weekly activity stacked bars */}
             <div className="flex flex-col justify-between">
+              {/* Legend */}
+              <div className="mb-2 flex items-center justify-center gap-3 text-[10px] text-foreground/50">
+                <span className="flex items-center gap-1"><span className="h-1.5 w-1.5 rounded-full bg-chart-1/80" />Doctors</span>
+                <span className="flex items-center gap-1"><span className="h-1.5 w-1.5 rounded-full bg-chart-2/70" />Nurses</span>
+                <span className="flex items-center gap-1"><span className="h-1.5 w-1.5 rounded-full bg-chart-4/60" />Techs</span>
+              </div>
               <div className="grid grid-cols-7 gap-2">
                 {weeklyActivity.map((day, index) => {
                   const maxVal = 80
@@ -242,12 +248,6 @@ export function StatsBentoCards() {
                 {weeklyActivity.map((d, i) => (
                   <span key={`label-${d.day}-${i}`}>{d.day}</span>
                 ))}
-              </div>
-              {/* Legend */}
-              <div className="mt-2 flex items-center justify-center gap-3 text-[10px] text-foreground/50">
-                <span className="flex items-center gap-1"><span className="h-1.5 w-1.5 rounded-full bg-chart-1/80" />Doctors</span>
-                <span className="flex items-center gap-1"><span className="h-1.5 w-1.5 rounded-full bg-chart-2/70" />Nurses</span>
-                <span className="flex items-center gap-1"><span className="h-1.5 w-1.5 rounded-full bg-chart-4/60" />Techs</span>
               </div>
             </div>
           </div>
