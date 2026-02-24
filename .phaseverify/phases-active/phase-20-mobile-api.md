@@ -1,4 +1,4 @@
-# Phase 20: Mobile API
+﻿# Phase 20: Mobile API
 
 ## Metadata
 
@@ -6,8 +6,8 @@
 |-------|-------|
 | **Phase** | 20 |
 | **Name** | Mobile API |
-| **Status** | [Status] |
-| **Dependencies** | [Earlier phases] |
+| **Status** | Mostly Complete |
+| **Dependencies** | Phases 15-19 |
 
 ## Objectives
 
@@ -20,9 +20,9 @@
 
 | Item | Location | Purpose |
 |------|----------|---------|
-| Sync API | [path] | Data synchronization |
-| Upload API | [path] | File uploads |
-| Push API | [path] | Notifications |
+| Sync API | `apps/web/src/app/api/v1/mobile/sync/route.ts` | Data synchronization |
+| Upload API | `apps/web/src/app/api/v1/mobile/upload/route.ts` | File uploads |
+| Push API | `apps/web/src/app/api/v1/mobile/push/register/route.ts`, `.../unregister/route.ts` | Notifications |
 
 ## Verification Checklist
 
@@ -35,7 +35,7 @@
 **How to verify:**
 ```bash
 # Check sync endpoint exists
-ls [sync-endpoint-path]
+ls apps/web/src/app/api/v1/mobile/sync
 ```
 
 **Success Criteria:**
@@ -53,7 +53,7 @@ ls [sync-endpoint-path]
 
 **How to verify:**
 ```bash
-ls [upload-endpoint-path]
+ls apps/web/src/app/api/v1/mobile/upload
 ```
 
 **Success Criteria:**
@@ -71,7 +71,7 @@ ls [upload-endpoint-path]
 
 **How to verify:**
 ```bash
-ls [push-endpoint-path]
+ls apps/web/src/app/api/v1/mobile/push
 ```
 
 **Success Criteria:**
@@ -97,23 +97,24 @@ ls [push-endpoint-path]
 ## Parallel Verification Strategy
 
 ### Subagent 1: Sync
-**Task:** Verify sync API
+**Task:** Verify sync API and delta responses
 
 ### Subagent 2: Upload
-**Task:** Verify upload API
+**Task:** Verify chunked upload session and status APIs
 
 ### Subagent 3: Push
-**Task:** Verify notifications
+**Task:** Verify push token register/unregister and queue integration
 
 ## Success Criteria Summary
 
 | Area | Weight | Required |
 |------|--------|----------|
-| Sync API | 30% | ✅ PASS |
-| Upload API | 30% | ✅ PASS |
-| Push Notifications | 25% | ✅ PASS |
-| Security | 15% | ✅ PASS |
+| Sync API | 30% | âœ… PASS |
+| Upload API | 30% | âœ… PASS |
+| Push Notifications | 25% | âœ… PASS |
+| Security | 15% | âœ… PASS |
 
 ---
 
 **Template Version:** 1.0
+

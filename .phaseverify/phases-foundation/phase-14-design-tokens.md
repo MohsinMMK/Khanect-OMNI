@@ -1,4 +1,4 @@
-# Phase 14: Design Tokens
+﻿# Phase 14: Design Tokens
 
 ## Metadata
 
@@ -6,7 +6,7 @@
 |-------|-------|
 | **Phase** | 14 |
 | **Name** | Design Tokens |
-| **Status** | [Status] |
+| **Status** | Complete |
 
 ## Objectives
 
@@ -33,3 +33,4 @@ cat [tokens-config-file]
 ---
 
 **Template Version:** 1.0
+

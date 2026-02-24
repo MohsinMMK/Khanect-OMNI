@@ -1,102 +1,54 @@
 # Phase Verification Framework
 
-> Reusable skill for autonomous phase-based project verification
+Reusable framework for autonomous phase-based project verification.
 
-## What is This?
+## Purpose
 
-A framework for verifying software project phases using structured protocols. Works with any project that has defined phases or milestones.
+Use this folder to verify project phases in a consistent way, track status, and generate dated reports.
 
-## Quick Start
+## Minimal Workflow
 
-```
-1. Read: FOLDER_STRUCTURE.md  # Understand the organization
-2. Check: INDEX.md            # See all phases and status
-3. Verify: Follow the phase file instructions
-4. Report: Generate findings in reports/
-```
+1. Read `.phaseverify/INDEX.md`.
+2. Open the phase file in `phases-foundation/` or `phases-active/`.
+3. Execute the checks in that phase file.
+4. Write report(s) in `.phaseverify/reports/`.
+5. Update `.phaseverify/INDEX.md`.
+6. Update `.phaseverify/phases-foundation/STATUS.md` or `.phaseverify/phases-active/STATUS.md`.
+
+## Core Files
+
+- `README.md`: single source for setup + usage
+- `SKILL.md`: agent execution protocol
+- `INDEX.md`: master phase status table
+- `TEMPLATE.md`: template for new phase files
+- `phases-foundation/`: concise checks for stable phases
+- `phases-active/`: detailed checks for recent/high-risk phases
+- `reports/`: generated verification output
+
+## Report Naming Rules
+
+- Summary: `YYYY-MM-DD-all-phases-summary.md`
+- Per phase: `YYYY-MM-DD-phase-XX-report.md`
+- Do not create `*-active-phases-summary.md`.
+
+## Setup (New Project)
+
+Copy the entire `.phaseverify/` folder, then customize:
+
+1. `.phaseverify/INDEX.md`
+2. `.phaseverify/phases-foundation/phase-*.md`
+3. `.phaseverify/phases-active/phase-*.md`
+4. `.phaseverify/phases-foundation/STATUS.md` and `.phaseverify/phases-active/STATUS.md`
 
 ## Folder Structure
 
-```
-.phaseverify/
-├── README.md                    # This file
-├── FOLDER_STRUCTURE.md          # Organization guide
-├── INDEX.md                     # Project-specific phase index
-├── QUICKSTART.md               # Quick reference
-├── HOW_TO_USE.md               # Detailed usage
-├── TEMPLATE.md                 # Create new phases
-│
-├── phases-foundation/          # 🏗️ FOUNDATION PHASES
-│   ├── README.md               # Overview
-│   ├── STATUS.md               # Quick status
-│   └── phase-*.md              # Concise verification files
-│
-├── phases-active/              # 🚀 ACTIVE PHASES
-│   ├── README.md
-│   ├── STATUS.md               # Quick status
-│   └── phase-*.md              # Detailed verification files
-│
-└── reports/                    # 📊 Generated reports
-    └── YYYY-MM-DD-*.md
-```
+See `.phaseverify/FOLDER_STRUCTURE.md` for the compact tree and folder intent.
 
-## How It Works
+## Notes
 
-1. **Foundation phases** (`phases-foundation/`): Early project work, baselined, stable
-   - Concise verification files
-   - Sanity checks only
-   - Low priority
-
-2. **Active phases** (`phases-active/`): Recent work, needs verification
-   - Detailed verification protocols
-   - Full checklists with subagents
-   - High priority before production
-
-3. **Reports** (`reports/`): Generated output from verification runs
-
-## Usage
-
-### Verify a Phase
-
-```
-Read: phases-active/phase-XX-name.md
-Execute: Follow the verification steps
-Generate report in: reports/
-```
-
-### Check All Phases
-
-```
-Read: INDEX.md
-For each active phase:
-    Execute verification
-Update INDEX.md with results
-```
-
-## Setting Up in a New Project
-
-⚠️ **Important:** You need the **entire `.phaseverify/` folder**, not just `SKILL.md`.
-
-### Quick Setup
-
-```bash
-# 1. Copy the entire folder to your project
-cp -r /path/to/.phaseverify /your/project/
-
-# 2. Customize INDEX.md with your phases
-edit .phaseverify/INDEX.md
-
-# 3. Customize phase files
-edit .phaseverify/phases-foundation/*.md
-edit .phaseverify/phases-active/*.md
-
-# 4. Done! Ready to verify
-```
-
-### Detailed Setup
-
-See [SETUP.md](SETUP.md) for complete instructions.
+- Foundation phases are low-frequency rechecks.
+- Active phases should be re-verified before production.
 
 ---
 
-**Framework Version:** 1.0
+Framework version: 1.1

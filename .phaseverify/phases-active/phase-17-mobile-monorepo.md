@@ -1,4 +1,4 @@
-# Phase 17: Mobile Monorepo
+﻿# Phase 17: Mobile Monorepo
 
 ## Metadata
 
@@ -6,8 +6,8 @@
 |-------|-------|
 | **Phase** | 17 |
 | **Name** | Mobile Monorepo |
-| **Status** | [Status] |
-| **Dependencies** | [Earlier phases] |
+| **Status** | Complete |
+| **Dependencies** | Phases 01-16 |
 
 ## Objectives
 
@@ -20,9 +20,9 @@
 
 | Item | Location | Purpose |
 |------|----------|---------|
-| Mobile App 1 | [path] | [Description] |
-| Mobile App 2 | [path] | [Description] |
-| Shared Package | [path] | Common code |
+| Mobile App 1 | `apps/mobile-patient` | Patient-facing mobile app |
+| Mobile App 2 | `apps/mobile-staff` | Staff-facing mobile app |
+| Shared Package | `packages/shared` | Common types, validators, and Supabase typings |
 
 ## Verification Checklist
 
@@ -34,7 +34,7 @@
 
 **How to verify:**
 ```bash
-ls [mobile-apps-directory]/
+ls apps
 ```
 
 **Success Criteria:**
@@ -50,7 +50,7 @@ ls [mobile-apps-directory]/
 
 **How to verify:**
 ```bash
-cat [workspace-config-file]
+cat bun-workspace.yaml
 ```
 
 **Success Criteria:**
@@ -68,7 +68,7 @@ cat [workspace-config-file]
 
 **How to verify:**
 ```bash
-ls [shared-package-directory]/
+ls packages/shared
 ```
 
 **Success Criteria:**
@@ -86,7 +86,7 @@ ls [shared-package-directory]/
 
 **How to verify:**
 ```bash
-cat [package-json] | grep scripts
+cat package.json
 ```
 
 **Success Criteria:**
@@ -100,20 +100,21 @@ cat [package-json] | grep scripts
 
 ### Subagent 1: Structure
 **Task:** Verify monorepo setup
-**Files:** [config files]
+**Files:** `bun-workspace.yaml`, `package.json`
 
 ### Subagent 2: Shared Package
 **Task:** Verify shared code
-**Files:** [package files]
+**Files:** `packages/shared/package.json`, `packages/shared/src/index.ts`
 
 ## Success Criteria Summary
 
 | Area | Weight | Required |
 |------|--------|----------|
-| Monorepo Structure | 50% | ✅ PASS |
-| Shared Package | 30% | ✅ PASS |
-| Build Config | 20% | ✅ PASS |
+| Monorepo Structure | 50% | âœ… PASS |
+| Shared Package | 30% | âœ… PASS |
+| Build Config | 20% | âœ… PASS |
 
 ---
 
 **Template Version:** 1.0
+

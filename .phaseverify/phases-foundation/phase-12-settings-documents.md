@@ -1,4 +1,4 @@
-# Phase 12: Settings & Documents
+﻿# Phase 12: Settings & Documents
 
 ## Metadata
 
@@ -6,7 +6,7 @@
 |-------|-------|
 | **Phase** | 12 |
 | **Name** | Settings & Documents |
-| **Status** | [Status] |
+| **Status** | Complete |
 
 ## Objectives
 
@@ -37,3 +37,4 @@ ls [settings-directory]/
 ---
 
 **Template Version:** 1.0
+

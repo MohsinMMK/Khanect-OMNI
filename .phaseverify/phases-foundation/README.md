@@ -1,4 +1,4 @@
-# Foundation Phases
+﻿# Foundation Phases
 
 > Early project phases that are baselined and stable
 
@@ -44,7 +44,7 @@ Foundation phase files are concise:
 - [ ] Criteria 1
 - [ ] Criteria 2
 
-**Status:** [Status]
+**Status:** Complete
 ```
 
 ## Related
@@ -56,3 +56,4 @@ Foundation phase files are concise:
 ---
 
 **Framework Version:** 1.0
+

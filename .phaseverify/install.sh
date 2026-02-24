@@ -31,10 +31,8 @@ SCRIPT_DIR="$( cd "$( dirname "${BASH_SOURCE[0]}" )" && pwd )"
 echo "📁 Copying files..."
 cp -r "$SCRIPT_DIR/.phaseverify" .
 
-# Remove install files from copied folder (optional)
+# Remove installer script from copied folder
 rm -f .phaseverify/install.sh
-rm -f .phaseverify/PUBLISHING.md
-rm -f .phaseverify/GITHUB_README.example.md
 
 echo -e "${GREEN}✅ Installed successfully!${NC}"
 echo ""
@@ -45,4 +43,4 @@ echo "   - .phaseverify/phases-foundation/*.md"
 echo "   - .phaseverify/phases-active/*.md"
 echo "3. Start verifying!"
 echo ""
-echo "Read .phaseverify/START_HERE.md for more info."
+echo "Read .phaseverify/README.md for setup and usage."

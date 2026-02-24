@@ -1,4 +1,4 @@
-# Phase 16: Observability
+﻿# Phase 16: Observability
 
 ## Metadata
 
@@ -6,8 +6,8 @@
 |-------|-------|
 | **Phase** | 16 |
 | **Name** | Observability |
-| **Status** | [Status] |
-| **Dependencies** | [Earlier phases] |
+| **Status** | Mostly Complete |
+| **Dependencies** | Phases 01-15 |
 
 ## Objectives
 
@@ -20,9 +20,9 @@
 
 | Item | Location | Purpose |
 |------|----------|---------|
-| Error Tracker | [path] | Error monitoring |
-| Health Checks | [path] | System health |
-| Metrics | [path] | Performance data |
+| Error Tracker | `apps/web/sentry.client.config.ts`, `apps/web/src/lib/jobs/trigger.ts` | Error monitoring |
+| Health Checks | `apps/web/src/app/api/health/route.ts`, `apps/web/src/app/api/ready/route.ts`, `apps/web/src/app/api/live/route.ts` | System health |
+| Metrics | `apps/web/src/lib/observability/api-telemetry.ts` | Performance data |
 
 ## Verification Checklist
 
@@ -35,7 +35,7 @@
 **How to verify:**
 ```bash
 # Check error tracking config
-ls [error-config-file]
+ls apps/web/sentry.client.config.ts
 ```
 
 **Success Criteria:**
@@ -52,7 +52,7 @@ ls [error-config-file]
 **How to verify:**
 ```bash
 # Check for error capture code
-grep -r "captureException\|logError" [source-dir]
+rg -n "captureException|withApiTelemetry|SENTRY_DSN" apps/web/src
 ```
 
 **Success Criteria:**
@@ -71,7 +71,7 @@ grep -r "captureException\|logError" [source-dir]
 **How to verify:**
 ```bash
 # Check health endpoint
-curl [health-endpoint-url]
+curl http://localhost:3000/api/health
 ```
 
 **Success Criteria:**
@@ -88,8 +88,8 @@ curl [health-endpoint-url]
 **How to verify:**
 ```bash
 # Check readiness/liveness
-curl [ready-endpoint-url]
-curl [live-endpoint-url]
+curl http://localhost:3000/api/ready
+curl http://localhost:3000/api/live
 ```
 
 **Success Criteria:**
@@ -107,7 +107,7 @@ curl [live-endpoint-url]
 
 **How to verify:**
 ```bash
-ls [jobs-directory]/
+ls apps/web/src/lib/jobs
 ```
 
 **Success Criteria:**
@@ -134,23 +134,23 @@ ls [jobs-directory]/
 
 ### Subagent 1: Error Tracking
 **Task:** Verify error monitoring
-**Files:** [error config files]
+**Files:** `apps/web/sentry.client.config.ts`, `apps/web/src/lib/jobs/trigger.ts`
 
 ### Subagent 2: Health Endpoints
 **Task:** Verify health checks
-**Commands:** [curl commands]
+**Commands:** `curl /api/health`, `curl /api/ready`, `curl /api/live`
 
 ### Subagent 3: Jobs
 **Task:** Verify job processing
-**Files:** [job files]
+**Files:** `apps/web/src/lib/jobs/trigger.ts`, `apps/web/src/jobs/`
 
 ## Success Criteria Summary
 
 | Area | Weight | Required |
 |------|--------|----------|
-| Error Tracking | 40% | ✅ PASS |
-| Health Checks | 30% | ✅ PASS |
-| Background Jobs | 20% | ✅ PASS |
+| Error Tracking | 40% | âœ… PASS |
+| Health Checks | 30% | âœ… PASS |
+| Background Jobs | 20% | âœ… PASS |
 | Performance | 10% | ⚠️ WARNING |
 
 ## Common Issues
@@ -161,3 +161,6 @@ ls [jobs-directory]/
 ---
 
 **Template Version:** 1.0
+
+
+

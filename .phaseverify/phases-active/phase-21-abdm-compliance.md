@@ -1,4 +1,4 @@
-# Phase 21: Compliance & Regulations
+﻿# Phase 21: Compliance & Regulations
 
 ## Metadata
 
@@ -6,8 +6,8 @@
 |-------|-------|
 | **Phase** | 21 |
 | **Name** | Compliance & Regulations |
-| **Status** | [Status] |
-| **Dependencies** | [Earlier phases] |
+| **Status** | Mostly Complete |
+| **Dependencies** | Phases 15-20 |
 
 ## Objectives
 
@@ -20,9 +20,9 @@
 
 | Item | Location | Purpose |
 |------|----------|---------|
-| Compliance Module | [path] | Compliance features |
-| Audit System | [path] | Audit logging |
-| Consent Management | [path] | User consent |
+| Compliance Module | `apps/web/src/lib/compliance/consent/consent-manager.ts` | Compliance features |
+| Audit System | `apps/web/src/lib/compliance/audit/audit-logger.ts`, `supabase/migrations/010_audit_logging.sql` | Audit logging |
+| Consent Management | `apps/web/src/app/api/v1/abdm/consent/`, `supabase/migrations/009_consent_management.sql` | User consent |
 
 ## Verification Checklist
 
@@ -35,7 +35,7 @@
 **How to verify:**
 ```bash
 # Check privacy implementation
-grep -r "consent\|privacy\|gdpr\|dpdp" [source-dir]
+rg -n "consent|privacy|dpdp|abdm" apps/web/src
 ```
 
 **Success Criteria:**
@@ -53,7 +53,7 @@ grep -r "consent\|privacy\|gdpr\|dpdp" [source-dir]
 
 **How to verify:**
 ```bash
-ls [consent-module-path]/
+ls apps/web/src/app/api/v1/abdm/consent
 ```
 
 **Success Criteria:**
@@ -71,7 +71,7 @@ ls [consent-module-path]/
 
 **How to verify:**
 ```sql
-SELECT * FROM [audit-table] LIMIT 1;
+SELECT * FROM audit_log LIMIT 1;
 ```
 
 **Success Criteria:**
@@ -109,11 +109,14 @@ SELECT * FROM [audit-table] LIMIT 1;
 
 | Area | Weight | Required |
 |------|--------|----------|
-| Data Protection | 40% | ✅ PASS |
-| Consent Management | 25% | ✅ PASS |
-| Audit Trails | 25% | ✅ PASS |
+| Data Protection | 40% | âœ… PASS |
+| Consent Management | 25% | âœ… PASS |
+| Audit Trails | 25% | âœ… PASS |
 | Data Standards | 10% | ⚠️ WARNING |
 
 ---
 
 **Template Version:** 1.0
+
+
+
