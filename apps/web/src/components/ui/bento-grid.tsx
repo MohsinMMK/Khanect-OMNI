@@ -101,15 +101,15 @@ export function BentoCard({
               >
                 <Button
                   variant="ghost"
-                  asChild
+                  render={
+                    <a href={href}>
+                      {cta}
+                      <ArrowRight className="ml-2 h-4 w-4" />
+                    </a>
+                  }
                   size="sm"
                   className="pointer-events-auto"
-                >
-                  <a href={href}>
-                    {cta}
-                    <ArrowRight className="ml-2 h-4 w-4" />
-                  </a>
-                </Button>
+                />
               </div>
             )}
           </div>

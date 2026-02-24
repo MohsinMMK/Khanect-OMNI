@@ -28,7 +28,7 @@ export async function POST(
     return NextResponse.json({ success: true, consent })
   } catch (error) {
     if (error instanceof z.ZodError) {
-      return NextResponse.json({ error: { code: 'VALIDATION_ERROR', message: error.errors } }, { status: 400 })
+      return NextResponse.json({ error: { code: 'VALIDATION_ERROR', message: error.issues } }, { status: 400 })
     }
     console.error('Consent revoke error:', error)
     return NextResponse.json({ error: { code: 'INTERNAL_ERROR', message: 'Internal server error' } }, { status: 500 })

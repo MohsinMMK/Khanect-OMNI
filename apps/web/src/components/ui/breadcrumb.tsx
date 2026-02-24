@@ -1,6 +1,5 @@
 import * as React from "react"
 import { ChevronRight, MoreHorizontal } from "lucide-react"
-import { Slot } from "radix-ui"
 
 import { cn } from "@/lib/utils"
 
@@ -31,23 +30,59 @@ function BreadcrumbItem({ className, ...props }: React.ComponentProps<"li">) {
   )
 }
 
-function BreadcrumbLink({
-  asChild,
-  className,
-  ...props
-}: React.ComponentProps<"a"> & {
-  asChild?: boolean
-}) {
-  const Comp = asChild ? Slot.Root : "a"
-
-  return (
-    <Comp
-      data-slot="breadcrumb-link"
-      className={cn("hover:text-foreground transition-colors", className)}
-      {...props}
-    />
-  )
+/**
+ * BreadcrumbLink - Uses Base UI's render prop pattern for composition.
+ * 
+ * Base UI Pattern (use this):
+ * ```tsx
+ * <BreadcrumbLink render={<Link href="/">Home</Link>} />
+ * ```
+ * 
+ * Or as a simple anchor:
+ * ```tsx
+ * <BreadcrumbLink href="/">Home</BreadcrumbLink>
+ * ```
+ */
+interface BreadcrumbLinkProps extends React.ComponentProps<"a"> {
+  /**
+   * Allows you to replace the component's HTML element with a different tag,
+   * or compose it with another component (like Next.js Link).
+   * 
+   * Example: render={<Link href="/">Home</Link>}
+   */
+  render?: React.ReactElement<Record<string, unknown>>
 }
+
+const BreadcrumbLink = React.forwardRef<HTMLAnchorElement, BreadcrumbLinkProps>(
+  ({ className, render, children, ...props }, ref) => {
+    // If render prop is provided, use Base UI composition pattern
+    if (render) {
+      return React.cloneElement(render, {
+        ...props,
+        className: cn(
+          "hover:text-foreground transition-colors",
+          className,
+          (render.props as { className?: string }).className
+        ),
+        ref,
+        "data-slot": "breadcrumb-link",
+      })
+    }
+
+    // Otherwise render as native anchor
+    return (
+      <a
+        ref={ref}
+        data-slot="breadcrumb-link"
+        className={cn("hover:text-foreground transition-colors", className)}
+        {...props}
+      >
+        {children}
+      </a>
+    )
+  }
+)
+BreadcrumbLink.displayName = "BreadcrumbLink"
 
 function BreadcrumbPage({ className, ...props }: React.ComponentProps<"span">) {
   return (

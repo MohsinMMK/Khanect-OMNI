@@ -92,7 +92,7 @@ function NavItem({
   return (
     <li>
       <Tooltip>
-        <TooltipTrigger asChild>{link}</TooltipTrigger>
+        <TooltipTrigger render={link} />
         <TooltipContent side="right" sideOffset={12} className={isWarning ? "text-destructive font-medium" : ""}>
           {label} {badge && `(${badge})`}
         </TooltipContent>
@@ -271,11 +271,11 @@ export function FacilitiesSidebar({ className, ...props }: FacilitiesSidebarProp
           {collapsed ? (
             <>
               <Tooltip>
-                <TooltipTrigger asChild>{settingsLink}</TooltipTrigger>
+                <TooltipTrigger render={settingsLink} />
                 <TooltipContent side="right" sideOffset={12}>Settings</TooltipContent>
               </Tooltip>
               <Tooltip>
-                <TooltipTrigger asChild>{signOutButton}</TooltipTrigger>
+                <TooltipTrigger render={signOutButton} />
                 <TooltipContent side="right" sideOffset={12}>Sign Out</TooltipContent>
               </Tooltip>
             </>
@@ -294,16 +294,18 @@ export function FacilitiesSidebar({ className, ...props }: FacilitiesSidebarProp
         )}>
           {collapsed ? (
             <Tooltip>
-              <TooltipTrigger asChild>
-                <span className="flex items-center justify-center w-full h-full cursor-pointer hover:bg-sidebar-accent/50 rounded-[10px] p-1.5 transition-colors">
-                   <Avatar className="h-6 w-6">
-                    <AvatarImage src={undefined} alt={profile?.full_name || 'Bob Maintenance'} />
-                    <AvatarFallback className="bg-accent text-[10px] font-medium text-white">
-                      {getInitials(profile?.full_name)}
-                    </AvatarFallback>
-                  </Avatar>
-                </span>
-              </TooltipTrigger>
+              <TooltipTrigger
+                render={
+                  <span className="flex items-center justify-center w-full h-full cursor-pointer hover:bg-sidebar-accent/50 rounded-[10px] p-1.5 transition-colors">
+                     <Avatar className="h-6 w-6">
+                      <AvatarImage src={undefined} alt={profile?.full_name || 'Bob Maintenance'} />
+                      <AvatarFallback className="bg-accent text-[10px] font-medium text-white">
+                        {getInitials(profile?.full_name)}
+                      </AvatarFallback>
+                    </Avatar>
+                  </span>
+                }
+              />
               <TooltipContent side="right" sideOffset={12}>{profile?.full_name || 'Bob Maintenance'}</TooltipContent>
             </Tooltip>
           ) : (

@@ -8,244 +8,547 @@
 
 ## Executive Architecture
 
-### System Topology
-
-Web (`apps/web`) + Patient Mobile (`apps/mobile-patient`) + Staff Mobile (`apps/mobile-staff`).
-All clients use shared backend contracts (`packages/shared`) and one Supabase source of truth.
+```
+┌──────────────────┬──────────────────┬──────────────────┐
+│   Web (Next.js)  │ Patient Mobile   │  Staff Mobile    │
+│ React 19.2.3     │ React 18.3.1     │  React 18.3.1    │
+│ Tailwind v4.0.14 │ NativeWind v4    │  NativeWind v4   │
+│ Next.js 16.2.0   │ Expo SDK 54      │  Expo SDK 54     │
+│                  │ RN 0.81.0        │  RN 0.81.0       │
+└────────┬─────────┴────────┬─────────┴────────┬─────────┘
+         │                  │                  │
+         └──────────────────┼──────────────────┘
+                            │
+              ┌─────────────▼──────────────┐
+              │    @khanect/shared         │
+              │   Zod 4.3.6 + Types        │
+              └─────────────┬──────────────┘
+                            │
+         ┌──────────────────┼──────────────────┐
+         │                  │                  │
+   ┌─────▼─────┐    ┌──────▼──────┐   ┌──────▼──────┐
+   │ Supabase  │    │  Next.js    │   │   ABDM      │
+   │ Postgres  │    │    API      │   │  Adapter    │
+   └───────────┘    └─────────────┘   └─────────────┘
+```
 
 ### Core Principles
+1. Single Source of Truth: Supabase Postgres shared across web/mobile
+2. Universal Tenant Isolation: RLS on every tenant-scoped table
+3. Role + Policy Enforcement: RBAC at API and DB boundaries
+4. Consent-Aware Interop: ABDM-aligned integration layer
+5. Offline-First Mobile: Delta sync + conflict-safe local cache
+6. Audit by Default: Immutable mutation trails
 
-1. Single Source of Truth: Supabase Postgres shared across web/mobile.
-2. Universal Tenant Isolation: RLS on every tenant-scoped table.
-3. Role + Policy Enforcement: RBAC checks at API and DB boundaries.
-4. Consent-Aware Interop: ABDM-aligned integration layer for exchange flows.
-5. Offline-First Mobile: Delta sync + conflict-safe local cache for critical workflows.
-6. Audit by Default: Immutable mutation trails for sensitive records.
+### Application Topology
+| Layer | Technology | Version | Location |
+|-------|------------|---------|----------|
+| **Web** | Next.js + React | 16.2.0 / 19.2.3 | `apps/web` |
+| **Mobile Patient** | Expo + React Native | 54.0.0 / 0.82.0 | `apps/mobile-patient` |
+| **Mobile Staff** | Expo + React Native | 54.0.0 / 0.82.0 | `apps/mobile-staff` |
+| **Shared** | Zod + Types | 4.3.6 | `packages/shared` |
+| **Database** | Supabase Postgres | Latest | Cloud-hosted |
+
+### Key Technologies
+| Category | Web | Mobile | Shared |
+|----------|-----|--------|--------|
+| **Framework** | Next.js 16.2.0 | Expo ~54.0.0 | - |
+| **React** | 19.2.3 | 18.3.1 / RN 0.81.0 | - |
+| **Styling** | Tailwind ^4.0.14 | NativeWind ^4.1.0 | - |
+| **Validation** | Zod ^4.3.6 | - | Zod ^4.3.6 |
+| **Database** | @supabase/ssr ^0.8.0 | @supabase/supabase-js ^2.97.0 | @supabase/supabase-js ^2.97.0 |
+| **UI** | Base UI ^1.0.0 | Native components | - |
+| **Animation** | Framer Motion ^12.20.4, GSAP ^3.14.2 | Reanimated ~4.0.0 | - |
+| **State** | Server Actions | TanStack Query ^5.66.0 + Zustand ^5.0.3 | - |
+| **Testing** | Vitest + RTL | - | Vitest |
+
+> **Full details**: See `.planning/codebase/STACK.md` for complete dependency list with all version numbers.
+
+---
+
+## System Architecture
+
+### Web App Structure (Next.js App Router)
+```
+app/
+├── (auth)/login, /signup           # Auth routes
+├── (dashboard)/                    # Admin persona
+│   ├── dashboard, /patients, /schedule
+│   ├── billing, /documents, /settings
+│   └── analytics, /statistics
+├── (provider)/                     # Clinical persona
+├── (fulfillment)/                  # Service persona  
+├── (facilities)/                   # Facilities persona
+├── api/v1/                         # API routes
+│   ├── abdm/*                      # ABDM compliance
+│   └── mobile/*                    # Mobile APIs
+└── super-admin/                    # Super admin
+```
+
+### Mobile Structure (Expo Router)
+```
+mobile-patient/          mobile-staff/
+├── (tabs)/               ├── (tabs)/
+│   ├── index (home)      │   ├── index (rounds)
+│   ├── appointments      │   ├── tasks
+│   ├── records           │   ├── scan
+│   └── profile           │   └── alerts
+├── booking/[type]        └── patient/[id]
+└── auth/                 └── auth/
+```
+
+### Feature Organization
+```
+features/                           # Feature-based modules
+├── patients/                       # Patient feature
+│   ├── components/                 # PatientCard, PatientList
+│   ├── lib/                        # Patient utilities
+│   └── types.ts
+├── auth/lib/rbac.ts                # Role-based access
+├── abdm/                           # ABDM compliance
+└── mobile/                         # Mobile API handlers
+```
+
+> **Full architecture**: See `.planning/codebase/ARCHITECTURE.md` for detailed data flow, component hierarchy, and patterns.
+
+---
+
+## Database & API
+
+### Core Tables (RLS Enabled)
+| Table | Purpose |
+|-------|---------|
+| `tenants` | Multi-tenant isolation |
+| `profiles` | Users with roles (admin, provider, etc.) |
+| `patients`, `appointments`, `tasks`, `documents` | Domain data |
+| `consent_artifacts` | ABDM consent records |
+| `audit_logs` | Compliance audit trail |
+| `sync_queue`, `push_tokens` | Mobile infrastructure |
+
+### API Routes
+| Prefix | Purpose |
+|--------|---------|
+| `/api/v1/*` | Web API (patients, appointments, tasks, documents) |
+| `/api/v1/mobile/*` | Mobile API (sync, upload, push, scan) |
+| `/api/v1/abdm/*` | ABDM compliance (consent, health-records, audit) |
+
+---
+
+## Integrations
+
+| Service | Purpose | Config Location |
+|---------|---------|-----------------|
+| **Supabase** | DB, Auth, Realtime, Storage | Env vars: `SUPABASE_*` |
+| **Sentry** | Error tracking | `SENTRY_DSN` |
+| **Resend** | Email | `RESEND_API_KEY` |
+| **WhatsApp** | Notifications | `WHATSAPP_*` |
+| **ABDM** | Health exchange | `lib/abdm/` |
+
+---
+
+## Scripts
+
+```bash
+bun run dev                 # Web dev
+bun run dev:mobile-patient  # Patient mobile
+bun run dev:mobile-staff    # Staff mobile
+bun run build               # Build all
+bun run build:web           # Build web only
+bun run test                # Tests (watch)
+bun run test:run            # Tests (once)
+bun run lint                # ESLint
+bun run typecheck           # Type check
+```
+
+---
+
+## Version Matrix
+
+| Package | Web | Mobile | Shared | Notes |
+|---------|-----|--------|--------|-------|
+| React | 19.2.3 | 18.3.1 | - | Expo SDK 54 limitation |
+| Tailwind | ^4.0.14 | ^3.4.0 | - | NativeWind requires v3 |
+| Zod | ^4.3.6 | ^4.3.6 | ^4.3.6 | **Aligned** |
+| Supabase JS | ^2.97.0 | ^2.97.0 | ^2.97.0 | Consistent |
+| Expo | - | ~54.0.0 | - | Both mobile apps |
+
+---
+
+## Security & Infrastructure
+
+| Component | Location | Purpose |
+|-----------|----------|---------|
+| **Proxy** | `apps/web/src/proxy.ts` | Auth, tenant injection, role-based routing |
+| **Error Boundary** | `app/error.tsx` | Root error handler |
+| **Error Boundary** | `app/(dashboard)/error.tsx` | Dashboard error handler |
+| **Error Boundary** | `app/global-error.tsx` | Global error handler |
+
+**Protected Routes:** `/dashboard/*`, `/patients/*`, `/provider/*`, `/fulfillment/*`, `/facilities/*`
+
+---
+
+## Conventions
+
+| Aspect | Pattern |
+|--------|---------|
+| **Components** | PascalCase, one per file |
+| **Hooks** | camelCase with `use` prefix |
+| **Utilities** | camelCase |
+| **Styling** | Tailwind utilities, CVA for variants, `cn()` for conditionals |
+| **State** | Web: Server Actions; Mobile: TanStack Query + Zustand |
+
+---
+
+## Documentation References
+
+### Daily Development
+| File | Contents |
+|------|----------|
+| `docs/IMPLEMENTATION_WORKFLOW.md` | **Start here** - Task-based guide |
+| `docs/guides/TOKENS_QUICK_REFERENCE.md` | Design tokens cheat sheet |
+| `docs/guides/INTEGRATION_EXAMPLES.md` | Copy-paste component patterns |
+| `docs/REFACTOR_PHASES_HANDOFF.md` | Active refactoring work |
+
+### Architecture & Codebase
+| File | Contents |
+|------|----------|
+| `.planning/codebase/STACK.md` | Complete dependency versions |
+| `.planning/codebase/ARCHITECTURE.md` | Component structure, data flow |
+| `.planning/codebase/CONVENTIONS.md` | Coding patterns, file organization |
+| `.planning/codebase/CONCERNS.md` | Technical debt, known issues |
+| `.planning/codebase/STRUCTURE.md` | Full directory tree |
+| `.planning/codebase/INTEGRATIONS.md` | External APIs, services |
+| `.planning/codebase/TESTING.md` | Test setup, patterns |
+| `.planning/FIXES.md` | Recent infrastructure fixes |
+
+### Research & Reference (Deep Dive)
+| Path | Contents |
+|------|----------|
+| `.planning/research/playbooks/` | Design theory (typography, spacing, animation) |
+| `.planning/research/sajid-*.md` | Source research material |
+| `.planning/phases/plans/` | Historical phase documentation (17-21) |
+| `.planning/specs/` | UI specifications |
+
+### GSD + Carl Workflow
+| Path | Contents |
+|------|----------|
+| `.carl/skills/*/skill.yaml` | Skill definitions |
+| `.carl/skills/*/workflows/*.yaml` | Workflow specifications |
+| `.gsd/templates/*.md` | Phase gate checklists |
+| `projects/_template/` | New project template |
+| `projects/feature-*/` | Active feature work |
+
+### Context7 Documentation Indexes
+| Index | Source | Use Case |
+|-------|--------|----------|
+| `fhir-r4` | HL7 FHIR R4 Spec | superpowers skill - FHIR resources |
+| `react-19` | React 19 Docs | frontend-design skill - Web components |
+| `react-native-076` | React Native 0.76 | frontend-design skill - Mobile screens |
+| `supabase-js` | Supabase Client | superpowers skill - Database/Auth |
+| `nextjs-16` | Next.js 16 Docs | frontend-design skill - App Router |
+| `tailwind-v4` | Tailwind v4 Docs | superdesign skill - Styling |
+| `abdm-docs` | ABDM Sandbox | superpowers skill - India compliance |
+| `project-docs` | Local .planning/ | All skills - Project context |
 
 ---
 
 ## Current Status
 
-### Completed Phases
+**All 21 Phases COMPLETE** (as of February 23, 2026)
 
-1. Phase 1: Foundation Setup - COMPLETE
-2. Phase 2: Multi-Tenancy Core - COMPLETE
-3. Phase 3: Authentication & Authorization - COMPLETE
-4. Phase 4: Command Center (Admin Persona) - COMPLETE
-5. Phase 5: Provider (Clinical Persona) - COMPLETE
-6. Phase 6: UX Enhancements - COMPLETE
-7. Phase 7: Fulfillment (Service Persona) - COMPLETE
-8. Phase 8: Taskmaster (Facilities Persona) - COMPLETE
-9. Phase 9: Analytics & Reporting - COMPLETE
-10. Phase 10: Launch & Handoff - COMPLETE
-11. Phase 11: Intelly Dashboard Redesign - COMPLETE
-12. Phase 12: Settings & Documents - COMPLETE
-13. Phase 13: Minimal Monochromatic Redesign - COMPLETE
-14. Phase 14: Design Token Normalization - COMPLETE
-15. Phase 15: Enterprise Security & Multi-Tenant Hardening - COMPLETE
-16. Phase 16: Background Jobs & Observability - COMPLETE
-
-17. Phase 17: Mobile Monorepo + Shared Platform - COMPLETE (February 23, 2026)
-18. Phase 18: Patient Mobile App (AI-native UX) - COMPLETE (February 23, 2026)
-19. Phase 19: Staff Mobile App (Clinical Bedside) - COMPLETE (February 23, 2026)
-20. Phase 20: Mobile API Hardening - COMPLETE (February 23, 2026)
-21. Phase 21: India Compliance & ABDM Integration Layer - COMPLETE (February 23, 2026)
+| # | Phase | # | Phase |
+|---|-------|---|-------|
+| 1 | Foundation Setup | 12 | Settings & Documents |
+| 2 | Multi-Tenancy Core | 13 | Minimal Monochromatic Redesign |
+| 3 | Authentication | 14 | Design Token Normalization |
+| 4 | Command Center (Admin) | 15 | Security Hardening |
+| 5 | Provider (Clinical) | 16 | Observability |
+| 6 | UX Enhancements | 17 | Mobile Monorepo |
+| 7 | Fulfillment (Service) | 18 | Patient Mobile |
+| 8 | Taskmaster (Facilities) | 19 | Staff Mobile |
+| 9 | Analytics | 20 | Mobile API Hardening |
+| 10 | Launch & Handoff | 21 | ABDM Compliance |
+| 11 | Intelly Redesign | | |
 
 ### Planned Phases
 
 ---
 
-## Phase 15: Enterprise Security & Multi-Tenant Hardening
+## Recent Phase Summary
 
-Status: COMPLETE (February 21, 2026).
+| Phase | Date | Goal | Key Deliverables |
+|-------|------|------|------------------|
+| **15** | Feb 21 | Security Hardening | RLS policies, RBAC system, audit logs |
+| **16** | Feb 21 | Observability | Background jobs, Sentry integration |
+| **17** | Feb 23 | Mobile Platform | Monorepo structure, shared packages |
+| **18** | Feb 23 | Patient Mobile | Booking, secure storage, notifications |
+| **19** | Feb 23 | Staff Mobile | Barcode scanning, task management |
+| **20** | Feb 23 | Mobile APIs | Delta sync, chunked upload, push notifications |
+| **21** | Feb 23 | ABDM Compliance | Consent management, FHIR integration, audit trails |
 
-Goal: Bulletproof tenant isolation and enterprise-grade access control.
+### Recent Work (Post-Phase 21)
 
-Deliverables:
-- `supabase/migrations/004_rls_policies.sql`
-- `supabase/migrations/005_rbac_system.sql`
-- `supabase/migrations/006_audit_logs.sql`
-- `src/lib/auth/rbac.ts`
-- `src/middleware/audit.ts`
-- `src/app/api/v1/patients/route.ts`
+| Date | Work | Details |
+|------|------|---------|
+| Feb 24 | Base UI Migration | Removed Radix UI, using native `render` prop pattern |
+| Feb 24 | TypeScript Fixes | Fixed Zod 4 API changes (errors → issues), test setup |
 
-Exit Criteria:
-- RLS enabled on all tenant tables.
-- Cross-tenant access denied in automated tests.
-- RBAC permissions enforced at API entry points.
-- Audit events generated for create/update/delete and sensitive reads.
+### UI Component System
 
----
+**Base UI Components** (`@base-ui-components/react`):
+- `avatar.tsx`, `dialog.tsx`, `select.tsx`, `separator.tsx`, `tabs.tsx`, `tooltip.tsx`
 
-## Phase 16: Background Jobs & Observability
+**Pattern**: Native Base UI `render` prop (not Radix `asChild`)
 
-Status: COMPLETE (February 21, 2026).
+```tsx
+// Base UI pattern (correct):
+<TooltipTrigger render={<Link href="/">Home</Link>} />
 
-Goal: Reliable async execution with production monitoring.
+// Radix pattern (removed):
+// <TooltipTrigger asChild><Link href="/">Home</Link></TooltipTrigger>
+```
 
-Deliverables:
-- `src/lib/jobs/trigger.ts`
-- `src/jobs/appointment-reminders.ts`
-- `src/jobs/pdf-generator.ts`
-- Sentry config (`sentry.client.config.ts`, `next.config.ts` integration)
-
-Exit Criteria:
-- Reminder and document jobs run with retry handling.
-- Errors captured with PHI masking.
-- Job failure alerts and operational dashboards active.
-
----
-
-## Phase 17: Mobile Monorepo + Shared Platform
-
-Status: COMPLETE (February 23, 2026).
-
-Goal: Unified web/mobile codebase with shared contracts.
-
-Target Structure:
-- `apps/web`
-- `apps/mobile-patient`
-- `apps/mobile-staff`
-- `packages/shared`
-
-Deliverables:
-- ✅ Shared types and validators in `packages/shared`.
-- ✅ Shared Supabase client contracts.
-- ✅ Tailwind/NativeWind token parity.
-
-Exit Criteria:
-- ✅ Web and both mobile apps run from one workspace.
-- ✅ Shared package consumed by all apps without type drift.
-
----
-
-## Phase 18: Patient Mobile App (AI-native UX)
-
-Status: COMPLETE (February 23, 2026).
-
-Goal: High-quality patient experience with secure access and fast booking.
-
-Core Scope:
-- ✅ Tab navigation and bento-style home dashboard.
-- ✅ Appointment booking flow.
-- ✅ Secure storage + biometric unlock.
-- ✅ Notifications and document upload.
-
-Exit Criteria:
-- ✅ End-to-end booking works against production API contracts.
-- ✅ Offline recovery for key screens validated.
-- ✅ Sensitive data protected on-device.
-
----
-
-## Phase 19: Staff Mobile App (Clinical Bedside)
-
-Status: COMPLETE (February 23, 2026).
-
-Goal: Reduce bedside task time and scanning friction.
-
-Core Scope:
-- ✅ Clinical tabs (rounds/tasks/scan/alerts).
-- ✅ Wristband barcode scanning.
-- ✅ Patient chart optimized for touch and rapid updates.
-
-Exit Criteria:
-- ✅ Scan-to-chart flow works within target latency.
-- ✅ Common bedside actions completed in minimal taps.
-- ✅ Staff role restrictions enforced by API and RLS.
-
----
-
-## Phase 20: Mobile API Hardening
-
-Status: COMPLETE (February 23, 2026).
-
-Goal: Mobile-safe APIs for bandwidth, battery, and offline sync constraints.
-
-Deliverables:
-- ✅ `apps/web/app/api/v1/mobile/sync/route.ts` - Delta sync with pagination
-- ✅ `apps/web/app/api/v1/mobile/upload/route.ts` - Chunked upload
-- ✅ `apps/web/lib/notifications/push.ts` - Push notification service
-- ✅ `supabase/migrations/007_mobile_sync.sql`
-- ✅ `supabase/migrations/008_push_notifications.sql`
-
-Exit Criteria:
-- ✅ Delta sync returns stable, paginated, tenant-scoped data.
-- ✅ Upload route validates size/type and enforces auth + tenant checks.
-- ✅ Push pipeline handles retries and invalid tokens safely.
-
----
-
-## Phase 21: India Compliance & ABDM Integration Layer
-
-Status: COMPLETE (February 23, 2026).
-
-Goal: India enterprise readiness with DPDP controls and ABDM-aligned interoperability.
-
-Core Scope:
-- ✅ Consent artifact lifecycle (capture, verify, revoke).
-- ✅ ABDM adapter endpoints under `/api/v1/abdm/*`.
-- ✅ Data minimization and purpose-binding controls.
-- ✅ Compliance evidence mapping for audits.
-
-Exit Criteria:
-- ✅ Consent checks are mandatory before exchange endpoints.
-- ✅ Audit trails include actor, reason, and data category.
-- ✅ Policy controls are testable and documented.
-
----
-
-## Rollout Order
-
-1. ~~Execute Phase 17 (platform structure).~~ DONE
-2. ~~Execute Phases 18 and 19 in parallel.~~ DONE
-3. ~~Execute Phase 20 to harden mobile APIs.~~ DONE
-4. ~~Execute Phase 21 for India compliance/interoperability completion.~~ DONE
-
-### Current Focus
-
-- All phases COMPLETE — ready for testing and deployment
+**Current Focus:** All phases complete — project build ready ✅
 
 ---
 
 ## Security Non-Negotiables
 
-1. Never ship service-role keys in mobile apps.
-2. Always enforce tenant and role checks server-side.
-3. Always validate payloads with schema validation.
-4. Always mask PHI/PII in logs and observability tools.
-5. Prefer soft delete with auditable trail for sensitive entities.
-6. Treat policy denials and unusual access as security events.
+| # | Rule |
+|---|------|
+| 1 | Never ship service-role keys in mobile apps |
+| 2 | Always enforce tenant and role checks server-side |
+| 3 | Always validate payloads with schema validation |
+| 4 | Always mask PHI/PII in logs and observability tools |
+| 5 | Prefer soft delete with auditable trail for sensitive entities |
+| 6 | Treat policy denials and unusual access as security events |
 
 ---
 
-## Required Environment Variables
+## Environment Variables
 
-```env
-NEXT_PUBLIC_SUPABASE_URL=
-NEXT_PUBLIC_SUPABASE_ANON_KEY=
-SUPABASE_SERVICE_ROLE_KEY=
-
-EXPO_PUBLIC_SUPABASE_URL=
-EXPO_PUBLIC_SUPABASE_ANON_KEY=
-
-SENTRY_DSN=
-RESEND_API_KEY=
-WHATSAPP_TOKEN=
-WHATSAPP_PHONE_NUMBER_ID=
-```
+| Variable | Service |
+|----------|---------|
+| `NEXT_PUBLIC_SUPABASE_URL` | Supabase (Web) |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Supabase (Web) |
+| `SUPABASE_SERVICE_ROLE_KEY` | Supabase (Server) |
+| `EXPO_PUBLIC_SUPABASE_URL` | Supabase (Mobile) |
+| `EXPO_PUBLIC_SUPABASE_ANON_KEY` | Supabase (Mobile) |
+| `SENTRY_DSN` | Error Tracking |
+| `RESEND_API_KEY` | Email |
+| `WHATSAPP_TOKEN` | WhatsApp Notifications |
+| `WHATSAPP_PHONE_NUMBER_ID` | WhatsApp Notifications |
 
 ---
 
-## Success Metrics (Enterprise Trust)
+## Success Metrics
 
-1. Zero confirmed cross-tenant data leaks.
-2. 100% sensitive mutations logged with actor and timestamp.
-3. 99.9% API uptime on core clinical workflows.
-4. Reduced bedside workflow completion time (scan-to-chart and task closure).
-5. Higher appointment conversion and patient retention on mobile.
+| Metric | Target |
+|--------|--------|
+| Cross-tenant data leaks | Zero |
+| Sensitive mutation logging | 100% with actor/timestamp |
+| Core workflow API uptime | 99.9% |
+| Bedside workflow completion | Reduced time |
+| Patient mobile engagement | Higher conversion/retention |
 
 ---
 
 All-in-one becomes best-in-class only if security, reliability, and clinical workflow speed stay strong together.
 Feature count alone is not the differentiator; trust + execution quality is.
+
+---
+
+## Carl + GSD Hybrid Workflow
+
+> **Context Isolation for Healthcare Compliance**
+
+This project uses a hybrid architecture combining **Carl's Product OS** (skill-based execution) with **GSD** (phase-gated project management).
+
+### Architecture Overview
+
+```
+┌─────────────────────────────────────────────────────────────────┐
+│                        GSD (Conductor)                           │
+│  ┌─────────┐  ┌─────────┐  ┌─────────┐  ┌─────────┐             │
+│  │ Discuss │─▶│  Plan   │─▶│ Execute │─▶│ Verify  │             │
+│  │  Human  │  │  Human  │  │  Carl   │  │  Human  │             │
+│  │Approval │  │Approval │  │  Skill  │  │Approval │             │
+│  └────┬────┘  └────┬────┘  └────┬────┘  └────┬────┘             │
+│       │            │            │            │                   │
+│       ▼            ▼            ▼            ▼                   │
+│   requirements  architecture  worktrees   security              │
+│   compliance    worktrees     execution   testing               │
+│                 security      checkpoints sign-off              │
+└─────────────────────────────────────────────────────────────────┘
+                              │
+        ┌─────────────────────┼─────────────────────┐
+        │                     │                     │
+   ┌────▼────┐          ┌────▼────┐          ┌────▼────┐
+   │superpowers│         │superdesign│         │frontend-│
+   │ (backend) │         │(design system)│      │ design  │
+   │           │         │           │         │(mobile/ │
+   │FHIR, API, │         │tokens,    │         │ web)    │
+   │audit, RLS │         │components,│         │         │
+   │           │         │a11y       │         │screens, │
+   └───────────┘         └───────────┘         │forms    │
+                                               └─────────┘
+```
+
+### Directory Structure
+
+```
+.carl/                      # Carl Skills Registry
+├── skills/
+│   ├── superpowers/       # Backend/FHIR/API
+│   │   ├── skill.yaml
+│   │   └── workflows/
+│   ├── superdesign/       # Design system
+│   │   ├── skill.yaml
+│   │   └── workflows/
+│   └── frontend-design/   # Mobile/Web UI
+│       ├── skill.yaml
+│       └── workflows/
+└── contexts/              # Git worktrees (isolated)
+    ├── backend/           # Only backend code
+    ├── shared-ui/         # Only design system
+    ├── mobile-app/        # Only mobile apps
+    └── web-app/           # Only web app
+
+.context7/                  # Documentation Context
+├── config.json            # Indexed documentation sources
+├── indexes/               # Vector indexes
+│   ├── fhir-r4/           # HL7 FHIR R4 specs
+│   ├── react-19/          # React documentation
+│   ├── react-native-076/  # React Native docs
+│   ├── supabase-js/       # Supabase client docs
+│   ├── nextjs-16/         # Next.js documentation
+│   ├── tailwind-v4/       # Tailwind CSS docs
+│   ├── abdm-docs/         # ABDM documentation
+│   └── project-docs/      # Local .planning/ docs
+└── README.md              # Context7 integration guide
+
+.gsd/                       # GSD Phase Gates
+├── phases/
+│   ├── 01-discuss/        # Requirements, compliance
+│   ├── 02-plan/           # Architecture, security
+│   ├── 03-execute/        # Implementation (Carl)
+│   └── 04-verify/         # Testing, sign-off
+└── templates/
+    ├── hipaa-checklist.md
+    ├── accessibility-checklist.md
+    ├── backend-execution.md
+    ├── frontend-execution.md
+    └── design-execution.md
+
+projects/                   # Active GSD Projects
+├── _template/             # Copy for new features
+└── feature-*/             # Per-feature folders
+    ├── 01-discuss/
+    ├── 02-plan/
+    ├── 03-execute/
+    └── 04-verify/
+```
+
+### Skills Reference
+
+| Skill | Worktree | Handles | Phase Alignment |
+|-------|----------|---------|-----------------|
+| **superpowers** | `backend/` | FHIR, API, DB, audit, RLS | 1-3, 15-16, 20-21 |
+| **superdesign** | `shared-ui/` | Tokens, components, a11y | 11, 13-14 |
+| **frontend-design** | `mobile-app/`, `web-app/` | Screens, forms, state | 4-9, 12, 17-19 |
+
+### Workflow: Adding a Feature
+
+**1. GSD Discuss Phase** (Human)
+```bash
+# Create project from template
+cp -r projects/_template projects/feature-[name]
+
+# Fill in:
+# - 01-discuss/requirements.md
+# - 01-discuss/compliance-review.md
+# - Get approvals
+```
+
+**2. GSD Plan Phase** (Human + Carl)
+```bash
+# Carl analyzes which skills needed
+# Carl initializes worktrees
+carl init-worktrees --project feature-[name]
+
+# Fill in:
+# - 02-plan/architecture.md
+# - 02-plan/worktree-config.md
+# - Get security approval
+```
+
+**3. GSD Execute Phase** (Carl + Human Checkpoints)
+```bash
+# Carl runs skill workflows in isolated worktrees
+carl run --skill superpowers --workflow fhir-patient-create
+carl run --skill frontend-design --workflow mobile-screen
+
+# Daily checkpoint updates in 03-execute/
+```
+
+**4. GSD Verify Phase** (Human)
+```bash
+# Security scan
+# Compliance sign-off
+# Merge worktrees to main
+```
+
+### Example: Patient Consent Feature
+
+See full example: `projects/feature-patient-consent/`
+
+| Phase | Files | Status |
+|-------|-------|--------|
+| Discuss | `requirements.md`, `compliance-review.md` | ✅ Done |
+| Plan | `architecture.md`, `data-flow.md` | ⏳ Active |
+| Execute | `backend-progress.md`, `frontend-progress.md` | ⬜ Pending |
+| Verify | `security-scan.md`, `audit.log` | ⬜ Pending |
+
+### Context Isolation Benefits
+
+| Metric | Full Codebase | Worktree Isolation |
+|--------|--------------|-------------------|
+| Context tokens | ~50,000 | ~8,000 per worktree |
+| PHI exposure | All code visible | Only relevant code |
+| Compliance risk | High | Low (isolated) |
+| Parallel work | Conflicts | Independent |
+
+### Quick Commands
+
+```bash
+# List available skills
+carl skills list
+
+# Initialize worktrees for a project
+carl worktrees init --project feature-[name]
+
+# Run a skill workflow
+carl run --skill [name] --workflow [workflow]
+
+# Check project status
+ls projects/feature-*/README.md
+
+# View GSD templates
+cat .gsd/templates/hipaa-checklist.md
+```
+
+### Documentation References
+
+| File | Purpose |
+|------|---------|
+| `.carl/skills/*/skill.yaml` | Skill definitions |
+| `.carl/skills/*/workflows/*.yaml` | Workflow specifications |
+| `.gsd/templates/*.md` | Phase gate checklists |
+| `projects/_template/` | New project template |
+| `projects/feature-*/` | Active feature work |
+
+---
+
+**Start a new feature**: Copy `projects/_template/` and follow GSD phases.
+**Carl skills**: Defined in `.carl/skills/` with isolated worktrees.
+**Compliance**: HIPAA/ABDM checklists in `.gsd/templates/`.

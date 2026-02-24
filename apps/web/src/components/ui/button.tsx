@@ -35,17 +35,39 @@ const buttonVariants = cva(
 export interface ButtonProps
   extends React.ButtonHTMLAttributes<HTMLButtonElement>,
     VariantProps<typeof buttonVariants> {
-  asChild?: boolean
+  /**
+   * Allows you to replace the button's HTML element with a different element
+   * or compose it with another component (like Next.js Link).
+   * 
+   * Uses Base UI's render prop pattern.
+   * 
+   * Example: render={<Link href="/">Click me</Link>}
+   */
+  render?: React.ReactElement<Record<string, unknown>>
 }
 
 const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
-  ({ className, variant, size, asChild, ...props }, ref) => {
+  ({ className, variant, size, render, children, ...props }, ref) => {
+    const classes = cn(buttonVariants({ variant, size, className }))
+
+    // If render prop is provided, use Base UI composition pattern
+    if (render) {
+      return React.cloneElement(render, {
+        ...props,
+        className: cn(classes, (render.props as { className?: string }).className),
+        ref,
+      })
+    }
+
+    // Otherwise render as native button
     return (
       <button
-        className={cn(buttonVariants({ variant, size, className }))}
+        className={classes}
         ref={ref}
         {...props}
-      />
+      >
+        {children}
+      </button>
     )
   },
 )

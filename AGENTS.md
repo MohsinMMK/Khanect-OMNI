@@ -286,7 +286,49 @@ bun run typecheck           # Type check
 | **20** | Feb 23 | Mobile APIs | Delta sync, chunked upload, push notifications |
 | **21** | Feb 23 | ABDM Compliance | Consent management, FHIR integration, audit trails |
 
-**Current Focus:** All phases complete — ready for testing and deployment
+### Recent Work (Post-Phase 21)
+
+| Date | Work | Details |
+|------|------|---------|
+| Feb 24 | Base UI Migration | Removed Radix UI, standardized on `@base-ui-components/react` |
+| Feb 24 | TypeScript Fixes | Fixed Zod 4 API changes (errors → issues), test setup |
+
+**Current Focus:** All phases complete — project build ready ✅
+
+---
+
+## UI Component System
+
+### Component Inventory
+
+**Base UI Components** (`@base-ui-components/react`):
+- `avatar.tsx`, `dialog.tsx`, `select.tsx`, `separator.tsx`, `tabs.tsx`, `tooltip.tsx`
+
+**Custom Components** (Pure React/Tailwind):
+- `button.tsx`, `card.tsx`, `input.tsx`, `label.tsx`, `badge.tsx`, `table.tsx`, `skeleton.tsx`
+
+**Custom Utilities**:
+- `slot.tsx` - Custom Slot implementation for `asChild` pattern
+
+### Migration Notes (Feb 24, 2026) - Root Cause Fix
+
+| Component | Previous | Current | Pattern |
+|-----------|----------|---------|---------|
+| `tooltip.tsx` | `radix-ui` | `@base-ui-components/react` | Native `render` prop |
+| `breadcrumb.tsx` | `radix-ui` Slot | Native `render` prop | Base UI pattern |
+
+**Key Changes**:
+- ✅ Using Base UI's native `render` prop (not `asChild` wrapper)
+- ✅ `Positioner` + `Popup` pattern for tooltips
+- ✅ No custom compatibility layers - pure Base UI
+
+**API Changes**:
+```tsx
+// Before (Radix pattern):
+<TooltipTrigger asChild><Link>Home</Link></TooltipTrigger>
+
+// After (Base UI pattern):
+<TooltipTrigger render={<Link>Home</Link>} />
 
 ---
 
