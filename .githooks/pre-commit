@@ -1,12 +1,29 @@
 #!/usr/bin/env bash
-# Git pre-commit hook: auto-sync CLAUDE.md and GEMINI.md from AGENTS.md
+# Git pre-commit hook: bidirectional sync of AGENTS.md, CLAUDE.md, GEMINI.md
 #
-# If AGENTS.md is being committed, copy its contents to CLAUDE.md and GEMINI.md
-# and stage them automatically.
+# Detects which file was changed and syncs the others to match.
+# Priority: AGENTS.md > CLAUDE.md > GEMINI.md (if multiple changed)
 
-if git diff --cached --name-only | grep -q "^AGENTS.md$"; then
+AGENTS_CHANGED=$(git diff --cached --name-only | grep -c "^AGENTS.md$" || true)
+CLAUDE_CHANGED=$(git diff --cached --name-only | grep -c "^CLAUDE.md$" || true)
+GEMINI_CHANGED=$(git diff --cached --name-only | grep -c "^GEMINI.md$" || true)
+
+if [ "$AGENTS_CHANGED" -gt 0 ]; then
+  # AGENTS.md is the source of truth
   cp AGENTS.md CLAUDE.md
   cp AGENTS.md GEMINI.md
   git add CLAUDE.md GEMINI.md
-  echo "✅ Auto-synced CLAUDE.md and GEMINI.md from AGENTS.md"
+  echo "✅ Synced CLAUDE.md and GEMINI.md ← AGENTS.md"
+elif [ "$CLAUDE_CHANGED" -gt 0 ]; then
+  # CLAUDE.md was updated (e.g. by Claude agent)
+  cp CLAUDE.md AGENTS.md
+  cp CLAUDE.md GEMINI.md
+  git add AGENTS.md GEMINI.md
+  echo "✅ Synced AGENTS.md and GEMINI.md ← CLAUDE.md"
+elif [ "$GEMINI_CHANGED" -gt 0 ]; then
+  # GEMINI.md was updated (e.g. by Gemini/Kimi agent)
+  cp GEMINI.md AGENTS.md
+  cp GEMINI.md CLAUDE.md
+  git add AGENTS.md CLAUDE.md
+  echo "✅ Synced AGENTS.md and CLAUDE.md ← GEMINI.md"
 fi

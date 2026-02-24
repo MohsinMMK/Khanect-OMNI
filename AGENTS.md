@@ -311,6 +311,9 @@ bun run typecheck           # Type check
 | Feb 24 | Command Palette Update | Migrated to coss command with Base UI Dialog + Autocomplete |
 | Feb 24 | Provider RightSidebar | Added persona-specific sidebar with today's schedule & quick stats |
 | Feb 24 | CSS Isolation | Added Base UI required isolation (`isolate` wrapper) for portal components |
+| Feb 24 | Calendar Migration | Replaced hand-rolled calendars with `@coss/calendar` (react-day-picker) + week numbers in both sidebars |
+| Feb 24 | Bento Cards Overhaul | Patient Census (semi-circle gauge), OPD/IPD Flow (hourly stacked bars), Patient Acuity (triage + bed occupancy), Staff Activity (coverage + weekly trend) |
+| Feb 24 | Layout Tightening | Removed bottom buttons from sidebars, reduced main content padding, removed "Show all" from greeting |
 
 **Current Focus:** All phases complete — project build ready ✅
 
