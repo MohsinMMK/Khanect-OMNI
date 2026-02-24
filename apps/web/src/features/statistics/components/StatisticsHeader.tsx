@@ -40,7 +40,7 @@ export function StatisticsHeader({
         <Select value={dateRange} onValueChange={onDateRangeChange}>
           <SelectTrigger className="w-[180px] bg-card">
             <CalendarIcon className="mr-2 h-4 w-4 opacity-50" />
-            <SelectValue placeholder="Select range" />
+            <SelectValue />
           </SelectTrigger>
           <SelectContent>
             <SelectItem value="7d">Last 7 days</SelectItem>

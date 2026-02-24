@@ -1,7 +1,6 @@
 "use client"
 
 import * as React from "react"
-import { Dialog as DialogPrimitive } from "@base-ui-components/react"
 import { Command as CommandPrimitive } from "cmdk"
 import { Search } from "lucide-react"
 
@@ -23,7 +22,9 @@ const Command = React.forwardRef<
 ))
 Command.displayName = CommandPrimitive.displayName
 
-type CommandDialogProps = React.ComponentProps<typeof DialogPrimitive.Root>
+interface CommandDialogProps extends Omit<React.ComponentProps<typeof Dialog>, 'children'> {
+  children?: React.ReactNode
+}
 
 const CommandDialog = ({ children, ...props }: CommandDialogProps) => {
   return (

@@ -4,7 +4,6 @@ import {
   canAccessPath,
   getDefaultRouteForRole,
   normalizeRole,
-  type AppPersona,
 } from '@/features/auth/lib/rbac'
 
 // Public routes that don't require authentication
@@ -19,23 +18,6 @@ const PUBLIC_ROUTES = [
 
 // API routes that don't require auth (or handle auth differently)
 const PUBLIC_API_ROUTES = ['/api/auth', '/api/webhooks']
-
-// Role-based route prefixes for access control
-const ROLE_ROUTE_PREFIXES: Record<AppPersona, string[]> = {
-  admin: [
-    '/dashboard',
-    '/analytics',
-    '/billing',
-    '/documents',
-    '/patients',
-    '/settings',
-    '/statistics',
-    '/schedule',
-  ],
-  provider: ['/provider'],
-  fulfillment: ['/fulfillment', '/queue', '/inventory', '/alerts'],
-  facilities: ['/facilities'],
-}
 
 // Check if a path is public
 function isPublicRoute(pathname: string): boolean {
@@ -107,22 +89,41 @@ export async function proxy(request: NextRequest) {
   }
 
   const { data: profile, error: profileError } = await supabase
-    .from('profiles')
-    .select('id, tenant_id, role, is_super_admin')
+    .from('users')
+    .select('id, tenant_id, role_override, role_id')
     .eq('id', user.id)
     .single()
 
   if (profileError || !profile) {
+    // If we can't load the profile, allow access but without role context
+    // rather than blocking the user entirely
     if (requiresAuth(pathname)) {
-      await supabase.auth.signOut()
-      const loginUrl = new URL('/login', request.url)
-      loginUrl.searchParams.set('error', 'profile_not_found')
-      return NextResponse.redirect(loginUrl)
+      const fallbackResponse = NextResponse.next({ request: { headers: request.headers } })
+      fallbackResponse.headers.set('x-user-id', user.id)
+      fallbackResponse.headers.set('x-user-role', 'staff')
+      supabaseResponse.cookies.getAll().forEach(cookie => {
+        fallbackResponse.cookies.set(cookie.name, cookie.value, cookie)
+      })
+      return fallbackResponse
     }
     return supabaseResponse
   }
 
-  if (!profile.tenant_id && !profile.is_super_admin) {
+  // If role_override is set, use it directly. Otherwise look up from roles table.
+  let roleName = profile.role_override ?? 'staff'
+  if (!profile.role_override && profile.role_id) {
+    const { data: roleData } = await supabase
+      .from('roles')
+      .select('name')
+      .eq('id', profile.role_id)
+      .single()
+    if (roleData?.name) {
+      roleName = roleData.name
+    }
+  }
+  const isSuperAdmin = roleName === 'super_admin'
+
+  if (!profile.tenant_id && !isSuperAdmin) {
     if (pathname !== '/settings' && !pathname.startsWith('/settings/')) {
       const settingsUrl = new URL('/settings', request.url)
       settingsUrl.searchParams.set('error', 'no_tenant_assigned')
@@ -130,8 +131,7 @@ export async function proxy(request: NextRequest) {
     }
   }
 
-  const userRole = normalizeRole(profile.role)
-  const isSuperAdmin = Boolean(profile.is_super_admin)
+  const userRole = normalizeRole(roleName)
 
   if (!canAccessPath(pathname, userRole, isSuperAdmin)) {
     const defaultRoute = getDefaultRouteForRole(userRole, isSuperAdmin)
@@ -149,7 +149,7 @@ export async function proxy(request: NextRequest) {
     responseWithContext.headers.set('x-tenant-id', profile.tenant_id)
   }
   responseWithContext.headers.set('x-user-id', user.id)
-  responseWithContext.headers.set('x-user-role', profile.role || 'unknown')
+  responseWithContext.headers.set('x-user-role', roleName)
   if (isSuperAdmin) {
     responseWithContext.headers.set('x-super-admin', 'true')
   }

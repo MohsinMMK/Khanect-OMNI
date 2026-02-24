@@ -145,7 +145,13 @@ export default function SignupPage() {
               <Label htmlFor="tenant">Organization</Label>
               <Select value={tenantId} onValueChange={setTenantId} disabled={isLoadingTenants}>
                 <SelectTrigger>
-                  <SelectValue placeholder={isLoadingTenants ? 'Loading...' : 'Select organization'} />
+                  <SelectValue>
+                    {(value: unknown) => {
+                      if (!value) return isLoadingTenants ? 'Loading...' : 'Select organization'
+                      const tenant = tenants.find(t => t.id === value)
+                      return tenant?.name ?? 'Select organization'
+                    }}
+                  </SelectValue>
                 </SelectTrigger>
                 <SelectContent>
                   {tenants.map((tenant) => (

@@ -2,10 +2,10 @@ export interface Tenant {
   id: string
   name: string
   slug: string
-  brand_color: string
-  logo_url: string | null
-  features_enabled: Record<string, boolean>
-  subscription_status: string
+  settings: Record<string, unknown> | null
+  plan_type: string | null
+  is_active: boolean
+  is_verified: boolean
 }
 
 export interface ActiveTenant {

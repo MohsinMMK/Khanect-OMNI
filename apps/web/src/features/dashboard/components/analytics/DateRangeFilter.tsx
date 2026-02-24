@@ -16,7 +16,7 @@ export function DateRangeFilter() {
       <Select defaultValue="30d">
         <SelectTrigger className="w-[180px] bg-white">
           <CalendarIcon className="mr-2 h-4 w-4 opacity-50" />
-          <SelectValue placeholder="Select range" />
+          <SelectValue />
         </SelectTrigger>
         <SelectContent>
           <SelectItem value="7d">Last 7 days</SelectItem>

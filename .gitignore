@@ -1,7 +1,7 @@
 # See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
 
 # dependencies
-/node_modules
+node_modules/
 /.pnp
 .pnp.*
 .yarn/*
@@ -44,5 +44,6 @@ next-env.d.ts
 # git worktrees
 .worktrees/
 
-# bun workspace symlinks
-apps/web/node_modules/@khanect/shared/
+# local tooling
+.claude/
+.mcp.json

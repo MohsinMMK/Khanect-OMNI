@@ -19,7 +19,7 @@ export function DepartmentFilter({ value, onChange }: DepartmentFilterProps) {
     <Select value={value} onValueChange={onChange}>
       <SelectTrigger className="w-[200px] bg-white">
         <Building2 className="mr-2 h-4 w-4 opacity-50" />
-        <SelectValue placeholder="Select department" />
+        <SelectValue />
       </SelectTrigger>
       <SelectContent>
         <SelectItem value="all">All Departments</SelectItem>
