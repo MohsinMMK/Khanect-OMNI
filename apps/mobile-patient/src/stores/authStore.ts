@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import { supabase } from '../lib/supabase';
 import type { User, Session } from '@supabase/supabase-js';
+import { unregisterDevicePushToken } from '../lib/push';
 
 interface AuthState {
   user: User | null;
@@ -19,6 +20,15 @@ export const useAuthStore = create<AuthState>((set) => ({
   isAuthenticated: false,
   setUser: (user) => set({ user, isAuthenticated: !!user }),
   signOut: async () => {
+    const currentSession = useAuthStore.getState().session;
+    const accessToken = currentSession?.access_token;
+    if (accessToken) {
+      try {
+        await unregisterDevicePushToken(accessToken);
+      } catch {
+        // Push unregister failures should not block sign out.
+      }
+    }
     await supabase.auth.signOut();
     set({ user: null, session: null, isAuthenticated: false });
   },

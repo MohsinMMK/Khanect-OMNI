@@ -1,3 +1,6 @@
+import { supabase } from './supabase';
+import { useAuthStore } from '../stores/authStore';
+
 const API_BASE = process.env.EXPO_PUBLIC_API_URL || 'http://localhost:3000/api/v1/mobile';
 
 export interface Task {
@@ -89,22 +92,59 @@ export interface Alert {
   entityType: string;
 }
 
-async function fetchApi<T>(path: string, options?: RequestInit): Promise<T> {
-  const response = await fetch(`${API_BASE}${path}`, {
-    ...options,
-    headers: {
-      'Content-Type': 'application/json',
-      ...options?.headers,
-    },
-  });
-
-  const data = await response.json();
-
-  if (!response.ok) {
-    throw new Error(data.error?.message || 'API request failed');
+async function getAccessToken(): Promise<string> {
+  const storeSession = useAuthStore.getState().session;
+  if (storeSession?.access_token) {
+    return storeSession.access_token;
   }
 
-  return data;
+  const { data } = await supabase.auth.getSession();
+  if (!data.session?.access_token) {
+    throw new Error('Authentication required');
+  }
+
+  useAuthStore.getState().setSession(data.session);
+  return data.session.access_token;
+}
+
+function buildHeaders(accessToken: string, options?: RequestInit): HeadersInit {
+  return {
+    'Content-Type': 'application/json',
+    Authorization: `Bearer ${accessToken}`,
+    ...options?.headers,
+  };
+}
+
+async function parseResponse<T>(response: Response): Promise<T> {
+  const data = await response.json().catch(() => ({}));
+
+  if (!response.ok) {
+    throw new Error((data as any).error?.message || 'API request failed');
+  }
+
+  return data as T;
+}
+
+async function fetchApi<T>(path: string, options?: RequestInit): Promise<T> {
+  const token = await getAccessToken();
+  let response = await fetch(`${API_BASE}${path}`, {
+    ...options,
+    headers: buildHeaders(token, options),
+  });
+
+  if (response.status === 401) {
+    const refreshed = await useAuthStore.getState().refreshSession();
+    if (refreshed?.access_token) {
+      response = await fetch(`${API_BASE}${path}`, {
+        ...options,
+        headers: buildHeaders(refreshed.access_token, options),
+      });
+    } else {
+      useAuthStore.getState().signOut().catch(() => {});
+    }
+  }
+
+  return parseResponse<T>(response);
 }
 
 export async function fetchTasks(params?: { status?: string; priority?: string }): Promise<{ tasks: Task[]; total: number }> {

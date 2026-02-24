@@ -6,11 +6,12 @@ import { useEffect } from 'react';
 import { QueryProvider } from '../components/providers/QueryProvider';
 import { useAuthStore } from '../stores/authStore';
 import { ActivityIndicator, View } from 'react-native';
+import { registerDevicePushToken } from '../lib/push';
 
 export default function RootLayout() {
   const router = useRouter();
   const pathname = usePathname();
-  const { isAuthenticated, isLoading, initializeAuth } = useAuthStore();
+  const { isAuthenticated, isLoading, session, initializeAuth } = useAuthStore();
 
   useEffect(() => { initializeAuth(); }, []);
 
@@ -21,6 +22,14 @@ export default function RootLayout() {
       else if (isAuthenticated && publicRoutes.includes(pathname)) router.replace('/');
     }
   }, [isAuthenticated, isLoading, pathname]);
+
+  useEffect(() => {
+    if (!isAuthenticated || !session?.access_token) return;
+
+    registerDevicePushToken(session.access_token).catch(() => {
+      // Push registration failures should not block the app shell.
+    });
+  }, [isAuthenticated, session?.access_token]);
 
   if (isLoading) {
     return (
