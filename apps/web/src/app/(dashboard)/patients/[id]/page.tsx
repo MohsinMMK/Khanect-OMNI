@@ -1,11 +1,10 @@
 import { PatientDetailsPageContent } from '@/features/patients/pages'
 
 interface DashboardPatientPageProps {
-  params: {
-    id: string
-  }
+  params: Promise<{ id: string }>
 }
 
-export default function DashboardPatientPage({ params }: DashboardPatientPageProps) {
-  return <PatientDetailsPageContent patientId={params.id} allPatientsHref="/patients" />
+export default async function DashboardPatientPage({ params }: DashboardPatientPageProps) {
+  const { id } = await params
+  return <PatientDetailsPageContent patientId={id} allPatientsHref="/patients" />
 }
