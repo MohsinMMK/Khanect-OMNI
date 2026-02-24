@@ -15,20 +15,42 @@ import {
   LaptopIcon,
   Package,
   ClipboardList,
-  AlertTriangle
+  AlertTriangle,
+  FileTextIcon,
+  BarChart3Icon,
 } from "lucide-react"
 
 import {
+  Command,
+  CommandCollection,
   CommandDialog,
+  CommandDialogPopup,
   CommandEmpty,
+  CommandFooter,
   CommandGroup,
+  CommandGroupLabel,
   CommandInput,
   CommandItem,
   CommandList,
+  CommandPanel,
   CommandSeparator,
   CommandShortcut,
 } from "@/components/ui/command"
 import { useCommandPalette } from "@/contexts/CommandPaletteContext"
+
+interface CommandItemData {
+  id: string
+  label: string
+  icon: React.ReactNode
+  shortcut?: string
+  onSelect: () => void
+}
+
+interface CommandGroupData {
+  value: string
+  label: string
+  items: CommandItemData[]
+}
 
 export function CommandPalette() {
   const { open, setOpen } = useCommandPalette()
@@ -47,86 +69,190 @@ export function CommandPalette() {
     return () => document.removeEventListener("keydown", down)
   }, [open, setOpen])
 
-  const runCommand = React.useCallback((command: () => unknown) => {
-    setOpen(false)
-    command()
-  }, [setOpen])
+  const runCommand = React.useCallback(
+    (command: () => unknown) => {
+      setOpen(false)
+      command()
+    },
+    [setOpen]
+  )
+
+  const groupedItems: CommandGroupData[] = React.useMemo(
+    () => [
+      {
+        value: "navigation",
+        label: "Navigation",
+        items: [
+          {
+            id: "dashboard",
+            label: "Dashboard",
+            icon: <LayoutDashboardIcon className="mr-2 h-4 w-4" />,
+            shortcut: "⌘D",
+            onSelect: () => runCommand(() => router.push("/dashboard")),
+          },
+          {
+            id: "patients",
+            label: "Patients",
+            icon: <UsersIcon className="mr-2 h-4 w-4" />,
+            shortcut: "⌘P",
+            onSelect: () => runCommand(() => router.push("/patients")),
+          },
+          {
+            id: "schedule",
+            label: "Schedule",
+            icon: <CalendarIcon className="mr-2 h-4 w-4" />,
+            onSelect: () => runCommand(() => router.push("/schedule")),
+          },
+          {
+            id: "documents",
+            label: "Documents",
+            icon: <FileTextIcon className="mr-2 h-4 w-4" />,
+            onSelect: () => runCommand(() => router.push("/documents")),
+          },
+          {
+            id: "statistics",
+            label: "Statistics",
+            icon: <BarChart3Icon className="mr-2 h-4 w-4" />,
+            onSelect: () => runCommand(() => router.push("/statistics")),
+          },
+          {
+            id: "billing",
+            label: "Billing",
+            icon: <CreditCardIcon className="mr-2 h-4 w-4" />,
+            shortcut: "⌘B",
+            onSelect: () => runCommand(() => router.push("/billing")),
+          },
+        ],
+      },
+      {
+        value: "fulfillment",
+        label: "Fulfillment & Service",
+        items: [
+          {
+            id: "fulfillment",
+            label: "Fulfillment Board",
+            icon: <LayoutDashboardIcon className="mr-2 h-4 w-4" />,
+            onSelect: () => runCommand(() => router.push("/fulfillment")),
+          },
+          {
+            id: "queue",
+            label: "Service Queue",
+            icon: <ClipboardList className="mr-2 h-4 w-4" />,
+            onSelect: () => runCommand(() => router.push("/queue")),
+          },
+          {
+            id: "inventory",
+            label: "Inventory Management",
+            icon: <Package className="mr-2 h-4 w-4" />,
+            onSelect: () => runCommand(() => router.push("/inventory")),
+          },
+          {
+            id: "alerts",
+            label: "Alerts",
+            icon: <AlertTriangle className="mr-2 h-4 w-4" />,
+            onSelect: () => runCommand(() => router.push("/alerts")),
+          },
+        ],
+      },
+      {
+        value: "settings",
+        label: "Settings",
+        items: [
+          {
+            id: "profile",
+            label: "Profile",
+            icon: <UserIcon className="mr-2 h-4 w-4" />,
+            onSelect: () => runCommand(() => router.push("/settings")),
+          },
+          {
+            id: "settings",
+            label: "Settings",
+            icon: <SettingsIcon className="mr-2 h-4 w-4" />,
+            shortcut: "⌘S",
+            onSelect: () => runCommand(() => router.push("/settings")),
+          },
+        ],
+      },
+      {
+        value: "theme",
+        label: "Theme",
+        items: [
+          {
+            id: "light",
+            label: "Light",
+            icon: <SunIcon className="mr-2 h-4 w-4" />,
+            onSelect: () => runCommand(() => setTheme("light")),
+          },
+          {
+            id: "dark",
+            label: "Dark",
+            icon: <MoonIcon className="mr-2 h-4 w-4" />,
+            onSelect: () => runCommand(() => setTheme("dark")),
+          },
+          {
+            id: "system",
+            label: "System",
+            icon: <LaptopIcon className="mr-2 h-4 w-4" />,
+            onSelect: () => runCommand(() => setTheme("system")),
+          },
+        ],
+      },
+    ],
+    [router, setTheme, runCommand]
+  )
 
   return (
-    <div className="fixed bottom-4 right-4 z-50 md:hidden">
-       {/* Mobile trigger can be added here if needed, but keeping hidden for now to rely on keyboard shortcut */}
-      <CommandDialog open={open} onOpenChange={setOpen}>
-        <CommandInput placeholder="Type a command or search..." />
-        <CommandList>
-          <CommandEmpty>No results found.</CommandEmpty>
-          <CommandGroup heading="Suggestions">
-            <CommandItem onSelect={() => runCommand(() => router.push("/"))}>
-              <LayoutDashboardIcon className="mr-2 h-4 w-4" />
-              <span>Dashboard</span>
-            </CommandItem>
-            <CommandItem onSelect={() => runCommand(() => router.push("/patients"))}>
-              <UsersIcon className="mr-2 h-4 w-4" />
-              <span>Patients</span>
-            </CommandItem>
-            <CommandItem onSelect={() => runCommand(() => router.push("/schedule"))}>
-              <CalendarIcon className="mr-2 h-4 w-4" />
-              <span>Schedule</span>
-            </CommandItem>
-          </CommandGroup>
-          <CommandSeparator />
-          <CommandGroup heading="Settings">
-            <CommandItem onSelect={() => runCommand(() => router.push("/profile"))}>
-              <UserIcon className="mr-2 h-4 w-4" />
-              <span>Profile</span>
-              <CommandShortcut>⌘P</CommandShortcut>
-            </CommandItem>
-            <CommandItem onSelect={() => runCommand(() => router.push("/billing"))}>
-              <CreditCardIcon className="mr-2 h-4 w-4" />
-              <span>Billing</span>
-              <CommandShortcut>⌘B</CommandShortcut>
-            </CommandItem>
-            <CommandItem onSelect={() => runCommand(() => router.push("/settings"))}>
-              <SettingsIcon className="mr-2 h-4 w-4" />
-              <span>Settings</span>
-              <CommandShortcut>⌘S</CommandShortcut>
-            </CommandItem>
-          </CommandGroup>
-          <CommandSeparator />
-          <CommandGroup heading="Fulfillment & Service">
-            <CommandItem onSelect={() => runCommand(() => router.push('/fulfillment'))}>
-              <LayoutDashboardIcon className="mr-2 h-4 w-4" />
-              <span>Fulfillment Board</span>
-            </CommandItem>
-            <CommandItem onSelect={() => runCommand(() => router.push('/queue'))}>
-              <ClipboardList className="mr-2 h-4 w-4" />
-              <span>Service Queue</span>
-            </CommandItem>
-            <CommandItem onSelect={() => runCommand(() => router.push('/inventory'))}>
-              <Package className="mr-2 h-4 w-4" />
-              <span>Inventory Management</span>
-            </CommandItem>
-             <CommandItem onSelect={() => runCommand(() => router.push('/alerts'))}>
-              <AlertTriangle className="mr-2 h-4 w-4" />
-              <span>Alerts</span>
-            </CommandItem>
-          </CommandGroup>
-          <CommandSeparator />
-          <CommandGroup heading="Theme">
-            <CommandItem onSelect={() => runCommand(() => setTheme("light"))}>
-              <SunIcon className="mr-2 h-4 w-4" />
-              <span>Light</span>
-            </CommandItem>
-            <CommandItem onSelect={() => runCommand(() => setTheme("dark"))}>
-              <MoonIcon className="mr-2 h-4 w-4" />
-              <span>Dark</span>
-            </CommandItem>
-            <CommandItem onSelect={() => runCommand(() => setTheme("system"))}>
-              <LaptopIcon className="mr-2 h-4 w-4" />
-              <span>System</span>
-            </CommandItem>
-          </CommandGroup>
-        </CommandList>
-      </CommandDialog>
-    </div>
+    <CommandDialog open={open} onOpenChange={setOpen}>
+      <CommandDialogPopup>
+        <Command items={groupedItems}>
+          <CommandInput placeholder="Type a command or search..." />
+          <CommandPanel>
+            <CommandEmpty>No results found.</CommandEmpty>
+            <CommandList>
+              {(group: CommandGroupData, index: number) => (
+                <React.Fragment key={group.value}>
+                  <CommandGroup items={group.items}>
+                    <CommandGroupLabel>{group.label}</CommandGroupLabel>
+                    <CommandCollection>
+                      {(item: CommandItemData) => (
+                        <CommandItem
+                          key={item.id}
+                          value={item.id}
+                          onClick={item.onSelect}
+                        >
+                          {item.icon}
+                          <span>{item.label}</span>
+                          {item.shortcut && (
+                            <CommandShortcut>{item.shortcut}</CommandShortcut>
+                          )}
+                        </CommandItem>
+                      )}
+                    </CommandCollection>
+                  </CommandGroup>
+                  {index < groupedItems.length - 1 && <CommandSeparator />}
+                </React.Fragment>
+              )}
+            </CommandList>
+          </CommandPanel>
+          <CommandFooter>
+            <div className="flex items-center gap-2">
+              <kbd className="inline-flex h-5 items-center rounded border px-1.5 font-medium text-[10px]">
+                ↑
+              </kbd>
+              <kbd className="inline-flex h-5 items-center rounded border px-1.5 font-medium text-[10px]">
+                ↓
+              </kbd>
+              <span>to navigate</span>
+            </div>
+            <div className="flex items-center gap-2">
+              <kbd className="inline-flex h-5 items-center rounded border px-1.5 font-medium text-[10px]">
+                ↵
+              </kbd>
+              <span>to select</span>
+            </div>
+          </CommandFooter>
+        </Command>
+      </CommandDialogPopup>
+    </CommandDialog>
   )
 }

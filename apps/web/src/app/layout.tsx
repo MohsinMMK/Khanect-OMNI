@@ -24,10 +24,12 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" suppressHydrationWarning>
-      <body className={`${dmSans.variable} font-sans antialiased`}>
+      <body className={`${dmSans.variable} font-sans antialiased relative`}>
         <ThemeProvider attribute="class" defaultTheme="light" enableSystem>
           <TooltipProvider>
-            {children}
+            <div className="isolate relative flex min-h-svh flex-col">
+              {children}
+            </div>
           </TooltipProvider>
           <Toaster />
         </ThemeProvider>
