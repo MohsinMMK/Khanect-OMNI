@@ -110,12 +110,6 @@ export function ProviderRightSidebar() {
         </div>
       </div>
 
-      {/* Fixed button at bottom */}
-      <div className="p-6 pt-0">
-        <Button className="w-full bg-foreground text-background hover:bg-foreground/90 rounded-full">
-          View Full Schedule
-        </Button>
-      </div>
     </aside>
   )
 }

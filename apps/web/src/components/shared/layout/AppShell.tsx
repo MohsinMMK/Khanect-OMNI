@@ -30,7 +30,7 @@ export function AppShell({ children }: AppShellProps) {
           {/* Main content + Right sidebar */}
           <div className="flex flex-1 min-w-0 overflow-hidden">
             <main className="flex-1 min-w-0 overflow-y-auto">
-              <div className={cn("p-8", shouldShowRightSidebar ? "pr-6" : "pr-8")}>
+              <div className={cn("px-5 py-6", shouldShowRightSidebar ? "pr-4" : "pr-5")}>
                 {children}
               </div>
             </main>

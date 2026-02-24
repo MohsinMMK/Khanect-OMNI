@@ -57,12 +57,6 @@ export function RightSidebar() {
         <Timeline />
       </div>
 
-      {/* Fixed button at bottom */}
-      <div className="p-6 pt-0">
-        <Button className="w-full bg-foreground text-background hover:bg-foreground/90 rounded-full">
-          View all details
-        </Button>
-      </div>
     </aside>
   )
 }

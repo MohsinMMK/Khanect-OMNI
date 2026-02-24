@@ -23,7 +23,7 @@ export function BentoMediaCard({
     <article
       className={cn(
         'group relative flex h-full min-h-[238px] flex-col overflow-hidden rounded-3xl border border-border',
-        'bg-card p-5 text-foreground shadow-elevated transition-all duration-200 md:p-5 lg:min-h-0',
+        'bg-card p-4 text-foreground shadow-elevated transition-all duration-200 md:p-4 lg:min-h-0',
         'hover:-translate-y-0.5 hover:border-border/80 hover:shadow-xl',
         className
       )}
@@ -49,7 +49,7 @@ export function BentoMediaCard({
         )}
       </div>
 
-      <div className={cn('relative z-10 mt-5 grid gap-2', stats.length === 3 ? 'grid-cols-3' : 'grid-cols-2')}>
+      <div className={cn('relative z-10 mt-3 grid gap-2', stats.length === 3 ? 'grid-cols-3' : 'grid-cols-2')}>
         {stats.map((stat) => (
           <div
             key={stat.label}
@@ -61,7 +61,7 @@ export function BentoMediaCard({
         ))}
       </div>
 
-      <div className="relative z-10 mt-4 flex flex-1 rounded-[1.1rem] border border-border bg-muted/20 p-4 backdrop-blur-[2px]">
+      <div className="relative z-10 mt-3 flex flex-1 rounded-[1.1rem] border border-border bg-muted/20 p-3 backdrop-blur-[2px]">
         {media}
       </div>
     </article>
