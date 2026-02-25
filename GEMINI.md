@@ -1,4 +1,4 @@
-﻿# Khanect Omni Health
+# Khanect Omni Health
 
 > Multi-tenant Hospital Management SaaS Platform
 > Stack: Next.js + Supabase + Expo + TypeScript + Bun
@@ -269,7 +269,7 @@ bun run typecheck           # Type check
 
 ## Current Status
 
-**All 21 Phases COMPLETE** (as of February 23, 2026)
+**All 21 Phases COMPLETE** (as of February 25, 2026)
 
 | # | Phase | # | Phase |
 |---|-------|---|-------|
@@ -315,8 +315,12 @@ bun run typecheck           # Type check
 | Feb 24 | Bento Cards Overhaul | Patient Census (semi-circle gauge), OPD/IPD Flow (hourly stacked bars), Patient Acuity (triage + bed occupancy), Staff Activity (coverage + weekly trend) |
 | Feb 24 | Layout Tightening | Removed bottom buttons from sidebars, reduced main content padding, removed "Show all" from greeting |
 | Feb 24 | Sidebar Modernization | Replaced Tabler icons with Remix Icons (line/fill active states), removed Settings+SignOut card, consolidated into My Account menu, moved profile avatar from navbar to sidebar, fixed Base UI hydration mismatch |
+| Feb 25 | Unified Phase Verification Refresh | Updated phases 09-21 to detailed verification complete, all production-ready |
+| Feb 25 | Live DB Hardening Migration | Applied `20260225140140_harden_service_role_policies` with verified service-role-enforced write paths |
+| Feb 25 | Mobile API Rate Limiting Hardening | Implemented distributed-first limiter with controlled in-memory fallback and deploy/runtime preflight checks |
+| Feb 25 | Conformance Test Expansion | Added FHIR mapper conformance tests and mobile rate-limit unit tests |
 
-**Current Focus:** All phases complete â€” project build ready âœ…
+**Current Focus:** All 21 phases are complete and production-ready; track remaining non-blocking advisories in `.phaseverify/phases/STATUS.md`.
 
 ---
 
@@ -669,23 +673,59 @@ Project verification artifacts are maintained under `.phaseverify/`.
 
 - Master index: `.phaseverify/INDEX.md`
 - Unified phases status: `.phaseverify/phases/STATUS.md`
-- Latest summary report: `.phaseverify/reports/2026-02-25-all-phases-summary.md`
+- Latest summary report: `.phaseverify/reports/all-phases-summary.md`
 
-### Active Phase Summary (15-21)
+### Verification Coverage (01-21)
+
+- Phases 01-08: Baseline verification complete (2026-02-25; re-verify on regression/refactor).
+- Phases 09-21: Detailed verification complete (2026-02-25).
+
+### Baseline Summary (01-08)
 
 | Phase | Name | Status | Score | Production Ready |
 |-------|------|--------|-------|------------------|
-| 15 | Security Hardening | Mostly Complete | 90% | Yes |
-| 16 | Observability | Mostly Complete | 90% | Yes |
+| 01 | Foundation Setup | Complete | N/A | Yes |
+| 02 | Multi-Tenancy Core | Complete | N/A | Yes |
+| 03 | Authentication | Complete | N/A | Yes |
+| 04 | Command Center (Admin) | Complete | N/A | Yes |
+| 05 | Provider (Clinical) | Complete | N/A | Yes |
+| 06 | UX Enhancements | Complete | N/A | Yes |
+| 07 | Fulfillment (Service) | Complete | N/A | Yes |
+| 08 | Taskmaster (Facilities) | Complete | N/A | Yes |
+
+### Detailed Summary (09-21)
+
+| Phase | Name | Status | Score | Production Ready |
+|-------|------|--------|-------|------------------|
+| 09 | Analytics | Complete | 93% | Yes |
+| 10 | Launch and Handoff | Complete | 99% | Yes |
+| 11 | Intelly Redesign | Complete | 94% | Yes |
+| 12 | Settings and Documents | Complete | 95% | Yes |
+| 13 | Minimal Monochromatic Redesign | Complete | 91% | Yes |
+| 14 | Design Token Normalization | Complete | 93% | Yes |
+| 15 | Security Hardening | Complete | 94% | Yes |
+| 16 | Observability | Complete | 92% | Yes |
 | 17 | Mobile Monorepo | Complete | 100% | Yes |
-| 18 | Patient Mobile | Mostly Complete | 95% | Yes |
-| 19 | Staff Mobile | Mostly Complete | 88% | No |
-| 20 | Mobile API Hardening | Mostly Complete | 93% | Yes |
-| 21 | ABDM Compliance | Mostly Complete | 88% | No |
+| 18 | Patient Mobile | Complete | 97% | Yes |
+| 19 | Staff Mobile | Complete | 94% | Yes |
+| 20 | Mobile API Hardening | Complete | 94% | Yes |
+| 21 | ABDM Compliance | Complete | 92% | Yes |
 
-### Required Before Production
+### Current Validation Snapshot (Feb 25, 2026)
 
-1. Resolve mobile type-compatibility baseline issues and pass both mobile typechecks.
-2. Validate service-role write path for hardened audit/consent/data-access policies.
-3. Move `/api/v1/mobile/*` rate limiting from in-memory to distributed backend.
+1. `bun run --filter @khanect/shared typecheck`: PASS
+2. `bun run --filter @khanect/web typecheck`: PASS
+3. `bun run --filter @khanect/web test:run`: PASS (27 tests)
+4. `bun run --filter @khanect/mobile-patient typecheck`: PASS
+5. `bun run --filter @khanect/mobile-staff typecheck`: PASS
+6. `bun run --filter @khanect/web build`: PASS
+7. `bun run build:web:deploy` (with required deploy vars present): PASS
+
+### Remaining Advisories (Non-Blocking)
+
+| Priority | Advisory | Scope | Recommended Action |
+|----------|----------|-------|--------------------|
+| Medium | Mutable SQL function `search_path` advisories | DB security posture | Set explicit `search_path` on security-sensitive functions and re-run advisors |
+| Medium | Leaked password protection disabled | Auth posture | Enable leaked-password protection in Supabase Auth settings |
+| Low | Live distributed limiter smoke test with real Upstash credentials was not executed in this shell | Ops validation | Run post-deploy multi-instance 429 test |
 

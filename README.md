@@ -4,20 +4,22 @@
 
 Khanect Omni Health is a role-based, multi-tenant operating system for hospitals. It segments the hospital experience into four distinct personas to reduce cognitive load and improve operational efficiency.
 
-## Latest Update (February 24, 2026)
+## Latest Update (February 25, 2026)
 
-- ✅ **Completed Phase 21** - All 21 project phases finished
-- ✅ **Mobile Apps** - Patient & Staff mobile apps (Expo SDK 54, React Native 0.82.0)
-- ✅ **ABDM Compliance** - India health data compliance integration
-- ✅ **Base UI Migration** - Migrated from Radix UI to Base UI (native `render` prop pattern)
-- ✅ **TypeScript Fixes** - All pre-existing errors resolved (Zod 4 API, test setup)
-- ✅ **Context7 Integration** - Documentation context API integrated
-- ✅ **Carl + GSD Workflow** - Hybrid AI workflow system implemented
+- **Completed Phase 21** - All 21 project phases finished
+- **Mobile Apps** - Patient & Staff mobile apps (Expo SDK 54, React Native 0.82.0)
+- **ABDM Compliance** - India health data compliance integration
+- **Base UI Migration** - Migrated from Radix UI to Base UI (native `render` prop pattern)
+- **TypeScript Fixes** - All pre-existing errors resolved (Zod 4 API, test setup)
+- **Context7 Integration** - Documentation context API integrated
+- **Carl + GSD Workflow** - Hybrid AI workflow system implemented
+- **Phase Verification Refresh** - Phases 01-21 verification artifacts updated under `.phaseverify/`
+- **Deploy Preflight Validation** - `preflight:web-runtime:deploy` and `build:web:deploy` validated with required env vars
 - Added runtime color theme system with 5 palettes: `slate`, `warm`, `cool`, `sage`, `rose`
 - Theme persistence via `localStorage`
 - Semantic token cleanup across all components
 
-## 🚀 Key Features
+## Key Features
 
 ### 1. Command Center (Admin Persona)
 
@@ -39,7 +41,7 @@ Khanect Omni Health is a role-based, multi-tenant operating system for hospitals
 
 ### 4. Taskmaster (Facilities Persona)
 
-- **Goal**: "Job Open → Job Done"
+- **Goal**: "Job Open â†’ Job Done"
 - **Features**: Binary job completion, simple mobile-first UI for housekeeping/maintenance.
 - **Route**: `/facilities`
 
@@ -50,7 +52,7 @@ Khanect Omni Health is a role-based, multi-tenant operating system for hospitals
 
 ---
 
-## 🛠 Tech Stack
+## Tech Stack
 
 - **Framework**: [Next.js 16.2.0](https://nextjs.org/) (App Router)
 - **Mobile**: [Expo SDK 54](https://expo.dev/) + React Native 0.82.0
@@ -63,7 +65,7 @@ Khanect Omni Health is a role-based, multi-tenant operating system for hospitals
 
 ---
 
-## 🏁 Getting Started
+## Getting Started
 
 ### Prerequisites
 
@@ -91,6 +93,9 @@ Khanect Omni Health is a role-based, multi-tenant operating system for hospitals
    ```env
    NEXT_PUBLIC_SUPABASE_URL=your_supabase_url
    NEXT_PUBLIC_SUPABASE_ANON_KEY=your_supabase_anon_key
+   SUPABASE_SERVICE_ROLE_KEY=your_supabase_service_role_key
+   UPSTASH_REDIS_REST_URL=your_upstash_redis_rest_url
+   UPSTASH_REDIS_REST_TOKEN=your_upstash_redis_rest_token
    ```
 
 4. **Run Development Server**
@@ -101,12 +106,18 @@ Khanect Omni Health is a role-based, multi-tenant operating system for hospitals
 
 ---
 
-## 📦 Build & Deploy
+## Build & Deploy
 
 To create a production build:
 
 ```bash
 bun run build
+```
+
+For web deploy pipelines with strict runtime env preflight:
+
+```bash
+bun run build:web:deploy
 ```
 
 To run the production build locally:
@@ -115,13 +126,13 @@ To run the production build locally:
 bun start
 ```
 
-## 🤖 For AI Assistants
+## For AI Assistants
 
 This repository contains agent-specific documentation:
 
 | File | Purpose |
 |------|---------|
-| `AGENTS.md` | **Primary agent guide** — architecture, stack, conventions, phases |
+| `AGENTS.md` | **Primary agent guide** â€” architecture, stack, conventions, phases |
 | `CLAUDE.md` | Claude-specific context and phase tracking |
 | `GEMINI.md` | Gemini-specific context and phase tracking |
 | `.planning/codebase/CONCERNS.md` | Dependency version tracking and technical debt |
@@ -131,6 +142,6 @@ This repository contains agent-specific documentation:
 
 ---
 
-## 📄 License
+## License
 
 Proprietary software developed by Khanect AI Automation Agency.
