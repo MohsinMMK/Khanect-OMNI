@@ -7,57 +7,51 @@
 | **Phase** | 01 |
 | **Name** | Foundation Setup |
 | **Status** | Complete |
+| **Last Detailed Verification** | 2026-02-25 |
 
 ## Objectives
 
-- Initialize project structure
-- Set up development tooling
-- Configure build system
-- Establish version control
+- Validate monorepo foundation structure for web, mobile, and shared packages
+- Verify core toolchain health (typecheck + tests)
+- Verify runtime/deploy guardrails and production web build readiness
 
 ## Verification
 
-### Check: Project Structure
+### Check 1: Workspace structure integrity
 
-```bash
-# List project root
-ls -la
-
-# Expected structure (customize for your project):
-# - src/ or apps/
-# - package.json
-# - README.md
-# - .git/
+```powershell
+if (
+  (Test-Path "apps/web") -and
+  (Test-Path "apps/mobile-patient") -and
+  (Test-Path "apps/mobile-staff") -and
+  (Test-Path "packages/shared") -and
+  (Test-Path "bun-workspace.yaml") -and
+  (Test-Path "package.json")
+) { "workspace_layout_ok" } else { "workspace_layout_missing" }
 ```
 
-### Check: Tooling
+### Check 2: Toolchain verification
 
 ```bash
-# Check language configuration
-cat [config-file].json
-
-# Check package management
-ls [package-lock|yarn.lock|pnpm-lock].*
-
-# Check linting/formatting
-ls [.eslintrc|.prettierrc].*
+bun run typecheck
+bun run test:run
 ```
 
-### Check: Build System
+### Check 3: Runtime preflight + build validation
 
 ```bash
-# Verify build works
-[build-command]
+bun run preflight:web-runtime
+bun run --filter @khanect/web build
 ```
 
 ## Success Criteria
 
-- [ ] Project structure established
-- [ ] Development tools configured
-- [ ] Build system working
-- [ ] Version control initialized
+- [x] Workspace layout is present for web, mobile patient, mobile staff, and shared packages
+- [x] Root typecheck command passes
+- [x] Root test suite passes
+- [x] Runtime preflight command is available and passes with required env vars
+- [x] Production web build completes successfully
 
 ---
 
-**Template Version:** 1.0
-
+**Template Version:** 1.1

@@ -7,50 +7,47 @@
 | **Phase** | 03 |
 | **Name** | Authentication |
 | **Status** | Complete |
+| **Last Detailed Verification** | 2026-02-25 |
 
 ## Objectives
 
-- Set up authentication system
-- Create user data model
-- Implement login/signup flows
-- Session management
+- Verify auth route surfaces (login/signup/callback)
+- Verify Supabase auth client/server setup
+- Verify route/session gating and profile provisioning integration
 
 ## Verification
 
-### Check: Auth System
+### Check 1: Auth route surface availability
 
-```bash
-# Check auth configuration
-ls [auth-config-file]
-
-# Verify auth provider integration
-# [customize for your auth solution]
+```powershell
+if (
+  (Test-Path "apps/web/src/app/(auth)/login/page.tsx") -and
+  (Test-Path "apps/web/src/app/(auth)/signup/page.tsx") -and
+  (Test-Path "apps/web/src/app/auth/callback/route.ts")
+) { "auth_routes_ok" } else { "auth_routes_missing" }
 ```
 
-### Check: User Model
-
-```sql
--- Verify users table
-SELECT column_name FROM information_schema.columns 
-WHERE table_name = '[user-table-name]';
-```
-
-### Check: Auth Flows
+### Check 2: Supabase auth client/server setup
 
 ```bash
-# Check auth routes/pages exist
-ls [auth-routes-directory]/
+rg -n "createBrowserClient|createServerClient|createClient" apps/web/src/lib/supabase -S
+```
+
+### Check 3: Session protection and profile provisioning
+
+```bash
+rg -n "login|auth|protected|redirect" apps/web/src/proxy.ts -S
+rg -n "profile|trigger|on_auth_user_created" supabase/migrations -S
 ```
 
 ## Success Criteria
 
-- [ ] Auth system configured
-- [ ] User model defined
-- [ ] Login flow working
-- [ ] Signup flow working
-- [ ] Session management implemented
+- [x] Login, signup, and callback route files are present
+- [x] Supabase auth client/server setup is present under `lib/supabase`
+- [x] Proxy route protection and auth route handling exist
+- [x] Profile provisioning migration trigger is present
+- [x] Tenant-aware signup flow remains connected to auth onboarding
 
 ---
 
-**Template Version:** 1.0
-
+**Template Version:** 1.1
