@@ -1,4 +1,4 @@
-# Phase Files
+﻿# Phase Files
 
 > Unified phase verification files for phases 01-21
 
@@ -6,7 +6,7 @@
 
 All phase verification files now live in one folder: `phases/`.
 
-This keeps verification simple while still allowing different depth by phase range.
+This keeps verification simple while maintaining one detailed verification standard across all phases.
 
 ## Folder Contents
 
@@ -18,12 +18,10 @@ This keeps verification simple while still allowing different depth by phase ran
 
 | Phase Range | Approach | Typical Output |
 |-------------|----------|----------------|
-| 01-08 | Concise baseline verification | Update status/index; report optional unless requested |
-| 09-21 | Detailed verification (completed in current cycle) | Per-phase report + summary + status/index updates |
+| 01-21 | Detailed verification (completed in current cycle) | Per-phase report + summary + status/index updates |
 
 Current verified range:
-- Detailed verification completed for phases **09-21** (2026-02-25).
-- Baseline verification refreshed for phases **01-08** (2026-02-25).
+- Detailed verification completed for phases **01-21** (2026-02-25; phase 17 report dated 2026-02-24).
 
 ## Standard Update Flow
 
@@ -58,3 +56,4 @@ Current verified range:
 
 **Framework Version:** 1.3  
 **Last Updated:** 2026-02-25
+

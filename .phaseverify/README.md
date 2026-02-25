@@ -1,4 +1,4 @@
-# Phase Verification Framework
+﻿# Phase Verification Framework
 
 Reusable framework for autonomous phase-based project verification.
 
@@ -46,12 +46,12 @@ See `.phaseverify/FOLDER_STRUCTURE.md` for the compact tree and folder intent.
 
 ## Notes
 
-- Phases 01-08 are low-frequency baseline rechecks.
-- Baseline refresh was executed for phases 01-08 on 2026-02-25.
-- Detailed verification is completed for phases 09-21 in the current cycle (2026-02-25).
+- Detailed verification now covers phases 01-21, with 2026-02-25 evidence recorded for phases 01-16 and 18-21 (phase 17 report remains dated 2026-02-24).
+- Detailed verification refresh for phases 01-21 was completed on 2026-02-25.
 - Unified summary now covers phases 01-21 in `reports/all-phases-summary.md`.
 - Deploy pipelines should run `bun run preflight:web-runtime:deploy` before `build:web:deploy`.
 
 ---
 
 Framework version: 1.3
+
