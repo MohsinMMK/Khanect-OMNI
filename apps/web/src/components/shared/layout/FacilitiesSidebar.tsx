@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useRef, useLayoutEffect, useCallback, useEffect } from 'react'
+import { useState, useRef, useLayoutEffect, useCallback, useEffect, type ComponentPropsWithoutRef } from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import {
@@ -101,9 +101,7 @@ function NavItem({
   )
 }
 
-interface FacilitiesSidebarProps extends React.HTMLAttributes<HTMLDivElement> {
-  className?: string
-}
+interface FacilitiesSidebarProps extends ComponentPropsWithoutRef<'aside'> {}
 
 export function FacilitiesSidebar({ className, ...props }: FacilitiesSidebarProps) {
   const pathname = usePathname()
