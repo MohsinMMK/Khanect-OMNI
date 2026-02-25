@@ -18,11 +18,11 @@ Use this skill when the user asks to:
 
 1. `.phaseverify/README.md`
 2. `.phaseverify/INDEX.md`
-3. Target phase file in `phases-foundation/` or `phases-active/`
+3. Target phase file in `phases/`
 
 ## Execution Flow
 
-1. Identify phase and folder from `INDEX.md`.
+1. Identify phase from `INDEX.md`.
 2. Run the checks from the phase file.
 3. Generate report(s) in `.phaseverify/reports/`.
 4. Update status files and `INDEX.md`.
@@ -48,8 +48,7 @@ Always provide:
 | `.phaseverify/README.md` | Setup + usage |
 | `.phaseverify/INDEX.md` | Master phase list and status |
 | `.phaseverify/TEMPLATE.md` | New phase file template |
-| `.phaseverify/phases-foundation/STATUS.md` | Foundation status summary |
-| `.phaseverify/phases-active/STATUS.md` | Active status summary |
+| `.phaseverify/phases/STATUS.md` | Unified status summary |
 
 ## Best Practices
 
@@ -60,4 +59,4 @@ Always provide:
 
 ---
 
-Skill version: 1.1
+Skill version: 1.2

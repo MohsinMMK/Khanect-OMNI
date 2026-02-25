@@ -11,11 +11,7 @@ Compact map of the `.phaseverify/` layout.
 |-- FOLDER_STRUCTURE.md
 |-- INDEX.md
 |-- TEMPLATE.md
-|-- phases-foundation/
-|   |-- README.md
-|   |-- STATUS.md
-|   `-- phase-*.md
-|-- phases-active/
+|-- phases/
 |   |-- README.md
 |   |-- STATUS.md
 |   `-- phase-*.md
@@ -26,8 +22,7 @@ Compact map of the `.phaseverify/` layout.
 
 ## Folder Intent
 
-- `phases-foundation/`: concise verification for stable phases.
-- `phases-active/`: detailed verification for recent/high-priority phases.
+- `phases/`: all phase verification files in one place (01-21) with one status summary.
 - `reports/`: dated outputs generated from verification runs.
 
 ## Naming Rules
@@ -37,4 +32,4 @@ Compact map of the `.phaseverify/` layout.
 
 ---
 
-Framework version: 1.1
+Framework version: 1.2

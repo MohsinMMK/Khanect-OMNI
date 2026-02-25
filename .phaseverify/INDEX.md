@@ -14,12 +14,12 @@
 | 06 | UX Enhancements | Complete | 2026-02-23 | [2026-02-24-all-phases-summary.md](reports/2026-02-24-all-phases-summary.md) |
 | 07 | Fulfillment (Service) | Complete | 2026-02-23 | [2026-02-24-all-phases-summary.md](reports/2026-02-24-all-phases-summary.md) |
 | 08 | Taskmaster (Facilities) | Complete | 2026-02-23 | [2026-02-24-all-phases-summary.md](reports/2026-02-24-all-phases-summary.md) |
-| 09 | Analytics | Complete | 2026-02-23 | [2026-02-24-all-phases-summary.md](reports/2026-02-24-all-phases-summary.md) |
-| 10 | Launch and Handoff | Complete | 2026-02-23 | [2026-02-24-all-phases-summary.md](reports/2026-02-24-all-phases-summary.md) |
-| 11 | Intelly Redesign | Complete | 2026-02-23 | [2026-02-24-all-phases-summary.md](reports/2026-02-24-all-phases-summary.md) |
-| 12 | Settings and Documents | Complete | 2026-02-23 | [2026-02-24-all-phases-summary.md](reports/2026-02-24-all-phases-summary.md) |
-| 13 | Minimal Monochromatic Redesign | Complete | 2026-02-23 | [2026-02-24-all-phases-summary.md](reports/2026-02-24-all-phases-summary.md) |
-| 14 | Design Token Normalization | Complete | 2026-02-23 | [2026-02-24-all-phases-summary.md](reports/2026-02-24-all-phases-summary.md) |
+| 09 | Analytics | Complete | 2026-02-25 | [2026-02-25-phase-09-report.md](reports/2026-02-25-phase-09-report.md) |
+| 10 | Launch and Handoff | Complete | 2026-02-25 | [2026-02-25-phase-10-report.md](reports/2026-02-25-phase-10-report.md) |
+| 11 | Intelly Redesign | Complete | 2026-02-25 | [2026-02-25-phase-11-report.md](reports/2026-02-25-phase-11-report.md) |
+| 12 | Settings and Documents | Complete | 2026-02-25 | [2026-02-25-phase-12-report.md](reports/2026-02-25-phase-12-report.md) |
+| 13 | Minimal Monochromatic Redesign | Complete | 2026-02-25 | [2026-02-25-phase-13-report.md](reports/2026-02-25-phase-13-report.md) |
+| 14 | Design Token Normalization | Complete | 2026-02-25 | [2026-02-25-phase-14-report.md](reports/2026-02-25-phase-14-report.md) |
 | 15 | Security Hardening | Mostly Complete | 2026-02-24 | [2026-02-24-phase-15-report.md](reports/2026-02-24-phase-15-report.md) |
 | 16 | Observability | Mostly Complete | 2026-02-24 | [2026-02-24-phase-16-report.md](reports/2026-02-24-phase-16-report.md) |
 | 17 | Mobile Monorepo | Complete | 2026-02-24 | [2026-02-24-phase-17-report.md](reports/2026-02-24-phase-17-report.md) |
@@ -41,16 +41,15 @@
 
 ## Folder Locations
 
-- **Foundation phases:** `phases-foundation/` (concise verification)
-- **Active phases:** `phases-active/` (detailed verification)
+- **Phases:** `phases/` (all phase files with unified status tracking)
 - **Reports:** `reports/` (generated output)
 
 ## Current Focus
 
-- Active-phase verification summary: [phases-active/STATUS.md](phases-active/STATUS.md)
-- Latest report: [2026-02-24-all-phases-summary.md](reports/2026-02-24-all-phases-summary.md)
+- Unified phase verification summary: [phases/STATUS.md](phases/STATUS.md)
+- Latest report: [2026-02-25-all-phases-summary.md](reports/2026-02-25-all-phases-summary.md)
 
 ---
 
-**Last Updated:** 2026-02-24
+**Last Updated:** 2026-02-25
 

@@ -9,11 +9,11 @@ Use this folder to verify project phases in a consistent way, track status, and 
 ## Minimal Workflow
 
 1. Read `.phaseverify/INDEX.md`.
-2. Open the phase file in `phases-foundation/` or `phases-active/`.
+2. Open the phase file in `phases/`.
 3. Execute the checks in that phase file.
 4. Write report(s) in `.phaseverify/reports/`.
 5. Update `.phaseverify/INDEX.md`.
-6. Update `.phaseverify/phases-foundation/STATUS.md` or `.phaseverify/phases-active/STATUS.md`.
+6. Update `.phaseverify/phases/STATUS.md`.
 
 ## Core Files
 
@@ -21,8 +21,7 @@ Use this folder to verify project phases in a consistent way, track status, and 
 - `SKILL.md`: agent execution protocol
 - `INDEX.md`: master phase status table
 - `TEMPLATE.md`: template for new phase files
-- `phases-foundation/`: concise checks for stable phases
-- `phases-active/`: detailed checks for recent/high-risk phases
+- `phases/`: all phase files (01-21) + unified status
 - `reports/`: generated verification output
 
 ## Report Naming Rules
@@ -36,9 +35,8 @@ Use this folder to verify project phases in a consistent way, track status, and 
 Copy the entire `.phaseverify/` folder, then customize:
 
 1. `.phaseverify/INDEX.md`
-2. `.phaseverify/phases-foundation/phase-*.md`
-3. `.phaseverify/phases-active/phase-*.md`
-4. `.phaseverify/phases-foundation/STATUS.md` and `.phaseverify/phases-active/STATUS.md`
+2. `.phaseverify/phases/phase-*.md`
+3. `.phaseverify/phases/STATUS.md`
 
 ## Folder Structure
 
@@ -46,9 +44,9 @@ See `.phaseverify/FOLDER_STRUCTURE.md` for the compact tree and folder intent.
 
 ## Notes
 
-- Foundation phases are low-frequency rechecks.
-- Active phases should be re-verified before production.
+- Phases 01-08 are low-frequency baseline rechecks.
+- Detailed verification is completed for phases 09-21 in the current cycle.
 
 ---
 
-Framework version: 1.1
+Framework version: 1.3
