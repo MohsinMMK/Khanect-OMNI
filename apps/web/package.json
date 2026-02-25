@@ -5,8 +5,11 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
+    "build:deploy": "bun run preflight:runtime:deploy && next build",
     "start": "next start",
     "lint": "eslint",
+    "preflight:runtime": "node ../../scripts/preflight-web-runtime.mjs --mode=verify",
+    "preflight:runtime:deploy": "node ../../scripts/preflight-web-runtime.mjs --mode=deploy",
     "typecheck": "tsc --noEmit",
     "test": "vitest",
     "test:run": "vitest run"

@@ -12,6 +12,9 @@
  */
 
 import { createClient } from '@/lib/supabase/server'
+import { createServiceRoleClient } from '@/lib/supabase/service-role'
+
+let missingServiceRoleWarningEmitted = false
 
 /**
  * DPDP-relevant audit event types
@@ -73,7 +76,15 @@ export interface AuditTrailFilters {
  * breaking functionality due to audit logging failures
  */
 export async function logAuditEvent(entry: AuditLogEntry): Promise<void> {
-  const supabase = await createClient()
+  const serviceRoleClient = createServiceRoleClient()
+  if (!serviceRoleClient && !missingServiceRoleWarningEmitted) {
+    missingServiceRoleWarningEmitted = true
+    console.warn(
+      'SUPABASE_SERVICE_ROLE_KEY is not set; audit writes will rely on user context and may be denied by RLS policies.'
+    )
+  }
+
+  const supabase = serviceRoleClient ?? (await createClient())
 
   const { error } = await supabase.from('audit_log').insert({
     ...entry,

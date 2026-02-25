@@ -80,7 +80,7 @@ export async function proxy(request: NextRequest) {
 
   const isMobileApiRoute = pathname.startsWith(MOBILE_API_PREFIX)
   const mobileRateLimit = isMobileApiRoute
-    ? checkMobileRateLimit(resolveMobileRateLimitKey(request))
+    ? await checkMobileRateLimit(resolveMobileRateLimitKey(request))
     : null
 
   if (mobileRateLimit && !mobileRateLimit.allowed) {

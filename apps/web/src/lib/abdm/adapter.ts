@@ -5,6 +5,7 @@
  */
 
 import { createClient } from '@/lib/supabase/server';
+import { createServiceRoleClient } from '@/lib/supabase/service-role';
 import {
   toFhirPatient,
   toFhirEncounter,
@@ -15,6 +16,8 @@ import {
   type FhirDocumentSource,
 } from './fhir-mapper';
 import { verifyConsent } from '@/lib/compliance/consent/consent-manager';
+
+let missingServiceRoleWarningEmitted = false;
 
 export interface HealthRecordDiscoveryRequest {
   patient_id: string;
@@ -271,7 +274,15 @@ export async function logDataAccess(
   details: Record<string, unknown>
 ): Promise<void> {
   try {
-    const supabase = await createClient();
+    const serviceRoleClient = createServiceRoleClient();
+    if (!serviceRoleClient && !missingServiceRoleWarningEmitted) {
+      missingServiceRoleWarningEmitted = true;
+      console.warn(
+        'SUPABASE_SERVICE_ROLE_KEY is not set; data access audit writes will rely on user context and may be denied by RLS policies.'
+      );
+    }
+
+    const supabase = serviceRoleClient ?? await createClient();
 
     const { error } = await supabase.from('data_access_log').insert({
       consent_id: consentId,

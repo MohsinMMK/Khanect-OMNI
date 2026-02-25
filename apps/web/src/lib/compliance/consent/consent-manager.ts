@@ -4,6 +4,7 @@
  */
 
 import { createClient } from '@/lib/supabase/server';
+import { createServiceRoleClient } from '@/lib/supabase/service-role';
 import type { ConsentArtifact, ConsentRequest, ConsentVerification } from './types';
 
 const ACCESS_LEVEL_TO_DB: Record<ConsentRequest['access_level'], 'view' | 'process' | 'share'> = {
@@ -21,6 +22,8 @@ const ACCESS_LEVEL_WEIGHT: Record<string, number> = {
   write: 2,
   full: 3,
 };
+
+let missingServiceRoleWarningEmitted = false;
 
 export async function requestConsent(
   tenantId: string,
@@ -187,7 +190,15 @@ async function logConsentEvent(
   metadata?: Record<string, unknown>
 ): Promise<void> {
   try {
-    const supabase = await createClient();
+    const serviceRoleClient = createServiceRoleClient();
+    if (!serviceRoleClient && !missingServiceRoleWarningEmitted) {
+      missingServiceRoleWarningEmitted = true;
+      console.warn(
+        'SUPABASE_SERVICE_ROLE_KEY is not set; consent audit writes will rely on user context and may be denied by RLS policies.'
+      );
+    }
+
+    const supabase = serviceRoleClient ?? await createClient();
 
     const { error } = await supabase.from('consent_audit_log').insert({
       consent_id: consentId,
