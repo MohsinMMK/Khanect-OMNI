@@ -87,6 +87,11 @@ SELECT * FROM audit_log LIMIT 1;
 
 **What to verify:** Standard formats
 
+**How to verify:**
+```bash
+bun run --filter @khanect/web test:run -- src/lib/abdm/fhir-mapper.test.ts
+```
+
 **Success Criteria:**
 - [ ] Standard data formats
 - [ ] Interoperability

@@ -6,77 +6,78 @@
 
 **Location:** `phases/`  
 **Verification Model:** Unified folder, mixed depth by phase range  
-**Baseline Verification Date (01-08):** 2026-02-23  
+**Baseline Verification Date (01-08):** 2026-02-25  
 **Detailed Verification Date (09-14):** 2026-02-25  
-**Detailed Verification Date (15-21):** 2026-02-24
+**Detailed Verification Date (15-21):** 2026-02-25
 
 ## Status Summary
 
 | Phase | Name | Track | Status | Score | Production Ready | Notes |
 |-------|------|-------|--------|-------|------------------|-------|
-| 01 | Foundation Setup | Baseline | Complete | N/A | Yes | Baseline stable |
-| 02 | Multi-Tenancy Core | Baseline | Complete | N/A | Yes | Tenant model established |
-| 03 | Authentication | Baseline | Complete | N/A | Yes | Auth and session flows stable |
-| 04 | Command Center (Admin) | Baseline | Complete | N/A | Yes | Core admin persona stable |
-| 05 | Provider (Clinical) | Baseline | Complete | N/A | Yes | Provider flows stable |
-| 06 | UX Enhancements | Baseline | Complete | N/A | Yes | UX baseline stabilized |
-| 07 | Fulfillment (Service) | Baseline | Complete | N/A | Yes | Queue and ops flows stable |
-| 08 | Taskmaster (Facilities) | Baseline | Complete | N/A | Yes | Facilities workflows stable |
+| 01 | Foundation Setup | Baseline | Complete | N/A | Yes | Baseline refreshed (2026-02-25) |
+| 02 | Multi-Tenancy Core | Baseline | Complete | N/A | Yes | Baseline refreshed (2026-02-25) |
+| 03 | Authentication | Baseline | Complete | N/A | Yes | Baseline refreshed (2026-02-25) |
+| 04 | Command Center (Admin) | Baseline | Complete | N/A | Yes | Baseline refreshed (2026-02-25) |
+| 05 | Provider (Clinical) | Baseline | Complete | N/A | Yes | Baseline refreshed (2026-02-25) |
+| 06 | UX Enhancements | Baseline | Complete | N/A | Yes | Baseline refreshed (2026-02-25); low chart sizing warning observed in build logs |
+| 07 | Fulfillment (Service) | Baseline | Complete | N/A | Yes | Baseline refreshed (2026-02-25) |
+| 08 | Taskmaster (Facilities) | Baseline | Complete | N/A | Yes | Baseline refreshed (2026-02-25) |
 | 09 | Analytics | Detailed | Complete | 93% | Yes | Detailed verification refreshed (2026-02-25) |
 | 10 | Launch and Handoff | Detailed | Complete | 99% | Yes | Detailed verification refreshed (2026-02-25) |
 | 11 | Intelly Redesign | Detailed | Complete | 94% | Yes | Detailed verification refreshed (2026-02-25) |
 | 12 | Settings and Documents | Detailed | Complete | 95% | Yes | Detailed verification refreshed (2026-02-25) |
 | 13 | Minimal Monochromatic Redesign | Detailed | Complete | 91% | Yes | Detailed verification refreshed (2026-02-25) |
 | 14 | Design Token Normalization | Detailed | Complete | 93% | Yes | Detailed verification refreshed (2026-02-25) |
-| 15 | Security Hardening | Active | Mostly Complete | 90% | Yes | Minor hardening gaps remain |
-| 16 | Observability | Active | Mostly Complete | 90% | Yes | Monitoring and reliability follow-ups |
+| 15 | Security Hardening | Active | Complete | 94% | Yes | Live DB hardening migration applied and validated |
+| 16 | Observability | Active | Complete | 92% | Yes | Runtime env preflight added to verification/deploy flow |
 | 17 | Mobile Monorepo | Active | Complete | 100% | Yes | Complete |
-| 18 | Patient Mobile | Active | Mostly Complete | 95% | Yes | Mobile type baseline follow-up required |
-| 19 | Staff Mobile | Active | Mostly Complete | 88% | No | Type baseline gap blocks production readiness |
-| 20 | Mobile API Hardening | Active | Mostly Complete | 93% | Yes | Distributed rate limiting pending |
-| 21 | ABDM Compliance | Active | Mostly Complete | 88% | No | Service-role write path hardening follow-up |
+| 18 | Patient Mobile | Active | Complete | 97% | Yes | Type baseline and push/security checks verified |
+| 19 | Staff Mobile | Active | Complete | 94% | Yes | Type baseline and auth/data access checks verified |
+| 20 | Mobile API Hardening | Active | Complete | 94% | Yes | Distributed-first rate limiting implemented |
+| 21 | ABDM Compliance | Active | Complete | 92% | Yes | Service-role policy path + FHIR conformance tests verified |
 
 ## Quick Stats
 
 - **Total:** 21 phases
-- **Complete:** 15
-- **Mostly Complete:** 6
+- **Complete:** 21
+- **Mostly Complete:** 0
 - **Partial:** 0
 - **Incomplete:** 0
-- **Production Ready:** 19 / 21
-- **Recent Detailed Reports:** 13 phase reports (09-14 and 15-21)
+- **Production Ready:** 21 / 21
+- **Recent Reports:** 21 phase reports (01-21, mixed baseline/detailed depth)
 
-## Critical Issues
+## Advisories (Non-Blocking)
 
-| Priority | Issue | Phase | Fix Required |
-|----------|-------|-------|--------------|
-| High | Mobile typecheck baseline fails (React/Expo type mismatch) | 18, 19 | Align React type packages and Expo workspace TS compatibility, then re-run mobile typechecks |
-| High | Service-role policy hardening can block audit writes from user context | 21 | Route audit/consent/data-access inserts through service-role context or RPC |
-| Medium | Rate limiting is process-local (in-memory) | 20 | Move limiter backend to distributed Redis/Upstash for multi-instance enforcement |
-
-## Required Before Production
-
-1. Fix mobile type mismatch and pass `@khanect/mobile-patient` and `@khanect/mobile-staff` typechecks.
-2. Validate service-role write path for `audit_log`, `consent_audit_log`, and `data_access_log` after migration.
-3. Replace in-memory mobile API limiter with distributed store.
+| Priority | Advisory | Scope | Recommended Action |
+|----------|----------|-------|--------------------|
+| Medium | Mutable SQL function `search_path` advisories | DB security posture | Set explicit `search_path` on security-sensitive functions and re-run advisors |
+| Medium | Leaked password protection disabled | Auth posture | Enable leaked-password protection in Supabase Auth settings |
+| Low | Live distributed limiter smoke test with real Upstash credentials was not executed in this shell | Ops validation | Run post-deploy multi-instance 429 test |
 
 ## Recent Reports
 
-- [2026-02-25-all-phases-summary.md](../reports/2026-02-25-all-phases-summary.md)
-- [2026-02-25-phase-09-report.md](../reports/2026-02-25-phase-09-report.md)
-- [2026-02-25-phase-10-report.md](../reports/2026-02-25-phase-10-report.md)
-- [2026-02-25-phase-11-report.md](../reports/2026-02-25-phase-11-report.md)
-- [2026-02-25-phase-12-report.md](../reports/2026-02-25-phase-12-report.md)
-- [2026-02-25-phase-13-report.md](../reports/2026-02-25-phase-13-report.md)
-- [2026-02-25-phase-14-report.md](../reports/2026-02-25-phase-14-report.md)
-- [2026-02-24-all-phases-summary.md](../reports/2026-02-24-all-phases-summary.md)
-- [2026-02-24-phase-15-report.md](../reports/2026-02-24-phase-15-report.md)
-- [2026-02-24-phase-16-report.md](../reports/2026-02-24-phase-16-report.md)
-- [2026-02-24-phase-17-report.md](../reports/2026-02-24-phase-17-report.md)
-- [2026-02-24-phase-18-report.md](../reports/2026-02-24-phase-18-report.md)
-- [2026-02-24-phase-19-report.md](../reports/2026-02-24-phase-19-report.md)
-- [2026-02-24-phase-20-report.md](../reports/2026-02-24-phase-20-report.md)
-- [2026-02-24-phase-21-report.md](../reports/2026-02-24-phase-21-report.md)
+- [all-phases-summary.md](../reports/all-phases-summary.md)
+- [phase-01-report.md](../reports/phase-01-report.md)
+- [phase-02-report.md](../reports/phase-02-report.md)
+- [phase-03-report.md](../reports/phase-03-report.md)
+- [phase-04-report.md](../reports/phase-04-report.md)
+- [phase-05-report.md](../reports/phase-05-report.md)
+- [phase-06-report.md](../reports/phase-06-report.md)
+- [phase-07-report.md](../reports/phase-07-report.md)
+- [phase-08-report.md](../reports/phase-08-report.md)
+- [phase-09-report.md](../reports/phase-09-report.md)
+- [phase-10-report.md](../reports/phase-10-report.md)
+- [phase-11-report.md](../reports/phase-11-report.md)
+- [phase-12-report.md](../reports/phase-12-report.md)
+- [phase-13-report.md](../reports/phase-13-report.md)
+- [phase-14-report.md](../reports/phase-14-report.md)
+- [phase-15-report.md](../reports/phase-15-report.md)
+- [phase-16-report.md](../reports/phase-16-report.md)
+- [phase-17-report.md](../reports/phase-17-report.md)
+- [phase-18-report.md](../reports/phase-18-report.md)
+- [phase-19-report.md](../reports/phase-19-report.md)
+- [phase-20-report.md](../reports/phase-20-report.md)
+- [phase-21-report.md](../reports/phase-21-report.md)
 
 ## Related
 

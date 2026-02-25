@@ -22,15 +22,17 @@ Use this skill when the user asks to:
 
 ## Execution Flow
 
-1. Identify phase from `INDEX.md`.
-2. Run the checks from the phase file.
-3. Generate report(s) in `.phaseverify/reports/`.
-4. Update status files and `INDEX.md`.
+1. Run `bun run preflight:web-runtime` before runtime/API checks.
+2. Identify phase from `INDEX.md`.
+3. Run the checks from the phase file.
+4. Generate report(s) in `.phaseverify/reports/`.
+5. Update status files and `INDEX.md`.
 
 ## Report Output Rules
 
-- Summary: `YYYY-MM-DD-all-phases-summary.md`
-- Per phase: `YYYY-MM-DD-phase-XX-report.md`
+- Summary: `all-phases-summary.md`
+- Per phase: `phase-XX-report.md`
+- Date must be recorded inside the markdown file body, not in the filename/title.
 - Never create `*-active-phases-summary.md`.
 
 ## Response Format

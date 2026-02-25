@@ -22,8 +22,8 @@ This keeps verification simple while still allowing different depth by phase ran
 | 09-21 | Detailed verification (completed in current cycle) | Per-phase report + summary + status/index updates |
 
 Current verified range:
-- Detailed verification completed for phases **09-21**.
-- Baseline verification retained for phases **01-08**.
+- Detailed verification completed for phases **09-21** (2026-02-25).
+- Baseline verification refreshed for phases **01-08** (2026-02-25).
 
 ## Standard Update Flow
 
@@ -38,13 +38,14 @@ Current verified range:
 
 - Phase files: `phase-XX-*.md`
 - Status summary: `STATUS.md`
-- Summary report: `YYYY-MM-DD-all-phases-summary.md`
-- Phase report: `YYYY-MM-DD-phase-XX-report.md`
+- Summary report: `all-phases-summary.md`
+- Phase report: `phase-XX-report.md`
 
 ## Consistency Rules
 
 - Keep phase names identical in phase file, `STATUS.md`, and `INDEX.md`.
 - Use explicit dates (`YYYY-MM-DD`) for verification entries.
+- Store verification dates inside report content, not in report filenames.
 - Do not create separate folder-level status files outside `phases/`.
 
 ## Related

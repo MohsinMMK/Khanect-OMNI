@@ -87,6 +87,11 @@ ls apps/web/src/app/api/v1/mobile/push
 
 **What to verify:** Security on mobile endpoints
 
+**How to verify:**
+```bash
+bun run preflight:web-runtime
+```
+
 **Success Criteria:**
 - [ ] Auth required
 - [ ] Tenant isolation

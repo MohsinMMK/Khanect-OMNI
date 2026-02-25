@@ -16,19 +16,19 @@ Compact map of the `.phaseverify/` layout.
 |   |-- STATUS.md
 |   `-- phase-*.md
 `-- reports/
-    |-- YYYY-MM-DD-all-phases-summary.md
-    `-- YYYY-MM-DD-phase-XX-report.md
+    |-- all-phases-summary.md
+    `-- phase-XX-report.md
 ```
 
 ## Folder Intent
 
 - `phases/`: all phase verification files in one place (01-21) with one status summary.
-- `reports/`: dated outputs generated from verification runs.
+- `reports/`: verification outputs generated from verification runs (dates are stored inside files).
 
 ## Naming Rules
 
-- Summary report: `YYYY-MM-DD-all-phases-summary.md`
-- Single phase report: `YYYY-MM-DD-phase-XX-report.md`
+- Summary report: `all-phases-summary.md`
+- Single phase report: `phase-XX-report.md`
 
 ---
 

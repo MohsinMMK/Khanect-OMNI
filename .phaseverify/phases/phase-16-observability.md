@@ -70,6 +70,7 @@ rg -n "captureException|withApiTelemetry|SENTRY_DSN" apps/web/src
 
 **How to verify:**
 ```bash
+bun run preflight:web-runtime
 # Check health endpoint
 curl http://localhost:3000/api/health
 ```

@@ -38,6 +38,11 @@
 -- [customize for your database]
 ```
 
+```bash
+# Ensure hardening migration is applied in the target Supabase project
+# (expect migration name: `harden_service_role_policies`)
+```
+
 **Success Criteria:**
 - [ ] Access controls enabled on sensitive tables
 - [ ] User isolation working
