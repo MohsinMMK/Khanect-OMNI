@@ -1,5 +1,9 @@
 #!/usr/bin/env node
 
+import { loadWebEnv } from './lib/load-web-env.mjs'
+
+loadWebEnv()
+
 const VALID_MODES = new Set(['verify', 'deploy'])
 const modeArg = process.argv.find(arg => arg.startsWith('--mode='))
 const mode = modeArg ? modeArg.slice('--mode='.length) : 'verify'

@@ -5,6 +5,7 @@ import {
   getDefaultRouteForRole,
   normalizeRole,
 } from '@/features/auth/lib/rbac'
+import { env } from '@/lib/config/env'
 import {
   applyRateLimitHeaders,
   checkMobileRateLimit,
@@ -103,8 +104,8 @@ export async function proxy(request: NextRequest) {
   )
 
   const supabase = createServerClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
+    env.supabaseUrl,
+    env.supabaseAnonKey,
     {
       cookies: {
         getAll() {

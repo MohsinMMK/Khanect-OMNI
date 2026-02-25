@@ -13,6 +13,16 @@ EXPO_PUBLIC_SUPABASE_URL=
 EXPO_PUBLIC_SUPABASE_ANON_KEY=
 ```
 
+### Web Env Resolution (Hybrid Compatibility)
+
+Web runtime tooling loads variables with this precedence:
+
+1. Existing shell/CI environment (`process.env`)
+2. `apps/web/.env.local` then `apps/web/.env`
+3. `/.env.local` then `/.env`
+
+This ensures both monorepo-root and app-local env files work, while allowing app-level overrides.
+
 ### Services Used
 
 | Service | Purpose | Implementation |

@@ -4,6 +4,51 @@
 
 ---
 
+## 0. Web Runtime Env Resolution Hardening (Feb 25, 2026)
+
+### Root Cause
+
+`NEXT_PUBLIC_SUPABASE_*` variables were present in root `.env.local`, but runtime paths that executed from `apps/web` were not consistently loading them before middleware/client initialization.
+
+### Changes Made
+
+- Added hybrid env loader with deterministic precedence:
+  1. existing shell/CI `process.env`
+  2. `apps/web/.env.local`, then `apps/web/.env`
+  3. root `.env.local`, then root `.env`
+- Updated preflight to load env files before verification checks.
+- Switched proxy Supabase initialization to use validated `env` module (`@/lib/config/env`) instead of direct `process.env!`.
+- Added root/app `.env.example` templates and allowed them in `.gitignore`.
+- Added startup command wrappers so root and app-local runs share the same env behavior.
+- Added regression tests for env precedence and Windows child-process env sanitization.
+
+### Files Modified
+
+- `scripts/lib/load-web-env.mjs`
+- `scripts/run-web-command.mjs`
+- `scripts/preflight-web-runtime.mjs`
+- `apps/web/src/proxy.ts`
+- `package.json`
+- `apps/web/package.json`
+- `.env.example`
+- `apps/web/.env.example`
+- `.gitignore`
+- `packages/shared/src/load-web-env.test.ts`
+- `packages/shared/src/run-web-command-env.test.ts`
+- `AGENTS.md`
+- `.planning/codebase/INTEGRATIONS.md`
+- `.planning/codebase/STRUCTURE.md`
+
+### Verification
+
+- [x] `bun run preflight:web-runtime`
+- [x] `bun run preflight:web-runtime:deploy`
+- [x] `cd apps/web && bun run preflight:runtime`
+- [x] `bun run --filter @khanect/web typecheck`
+- [x] `bun run test:run -- packages/shared/src/load-web-env.test.ts packages/shared/src/run-web-command-env.test.ts`
+
+---
+
 ## 1. Version Updates (Context7 + Latest)
 
 ### Updated Versions

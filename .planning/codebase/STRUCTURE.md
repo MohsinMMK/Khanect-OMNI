@@ -243,7 +243,9 @@ D:\Khanect OMNI
 | `apps/web/tsconfig.json` | TypeScript config |
 | `apps/mobile-*/package.json` | Mobile app configs |
 | `packages/shared/package.json` | Shared package config |
-| `.env.local` | Environment variables |
+| `.env.local` | Root-level environment fallback for workspace tooling |
+| `apps/web/.env.local` | Web app environment overrides (preferred for Next.js local runs) |
+| `.env.example`, `apps/web/.env.example` | Safe templates for required runtime variables |
 | `AGENTS.md` | Project documentation |
 | `CLAUDE.md` | Claude-specific context |
 | `GEMINI.md` | Gemini-specific context |

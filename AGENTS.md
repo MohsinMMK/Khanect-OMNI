@@ -319,6 +319,7 @@ bun run typecheck           # Type check
 | Feb 25 | Live DB Hardening Migration | Applied `20260225140140_harden_service_role_policies` with verified service-role-enforced write paths |
 | Feb 25 | Mobile API Rate Limiting Hardening | Implemented distributed-first limiter with controlled in-memory fallback and deploy/runtime preflight checks |
 | Feb 25 | Conformance Test Expansion | Added FHIR mapper conformance tests and mobile rate-limit unit tests |
+| Feb 25 | Web Env Resolution Hardening | Added hybrid env loading (`apps/web` + root fallback), fail-fast proxy env wiring, startup/preflight wrappers, and committed `.env.example` templates |
 
 **Current Focus:** All 21 phases are complete and production-ready; track remaining non-blocking advisories in `.phaseverify/phases/STATUS.md`.
 
@@ -448,6 +449,11 @@ Required for portal components (Dialog, Popover, Select):
 | `RESEND_API_KEY` | Email |
 | `WHATSAPP_TOKEN` | WhatsApp Notifications |
 | `WHATSAPP_PHONE_NUMBER_ID` | WhatsApp Notifications |
+
+**Web env loading precedence (runtime tooling):**
+1. Existing shell/CI env (`process.env`)
+2. `apps/web/.env.local`, then `apps/web/.env`
+3. `/.env.local`, then `/.env`
 
 ---
 
