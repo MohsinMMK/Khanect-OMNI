@@ -1,4 +1,4 @@
-# Sharing Your Phase Verification Skill
+﻿# Sharing Your Phase Verification Skill
 
 > Complete guide for distributing this skill
 
@@ -137,26 +137,22 @@ You now have a complete, neutral, reusable phase verification framework in the `
 
 ```
 .phaseverify/ (entire folder)
-├── START_HERE.md
-├── SETUP.md
-├── README.md
-├── SKILL.md
-├── FOLDER_STRUCTURE.md
-├── INDEX.md
-├── QUICKSTART.md
-├── HOW_TO_USE.md
-├── TEMPLATE.md
-├── PUBLISHING.md (optional)
-├── phases-foundation/
-│   ├── README.md
-│   ├── STATUS.md
-│   └── phase-*.md (all 14 files)
-├── phases-active/
-│   ├── README.md
-│   ├── STATUS.md
-│   └── phase-*.md (all 7 files)
-└── reports/
-    └── .gitkeep
+â”œâ”€â”€ START_HERE.md
+â”œâ”€â”€ SETUP.md
+â”œâ”€â”€ README.md
+â”œâ”€â”€ SKILL.md
+â”œâ”€â”€ FOLDER_STRUCTURE.md
+â”œâ”€â”€ INDEX.md
+â”œâ”€â”€ QUICKSTART.md
+â”œâ”€â”€ HOW_TO_USE.md
+â”œâ”€â”€ TEMPLATE.md
+â”œâ”€â”€ PUBLISHING.md (optional)
+|-- phases/
+|   |-- README.md
+|   |-- STATUS.md
+|   `-- phase-*.md (all 21 files)
+â””â”€â”€ reports/
+    â””â”€â”€ .gitkeep
 ```
 
 ### Optional Files
@@ -168,7 +164,7 @@ You now have a complete, neutral, reusable phase verification framework in the `
 
 ## What NOT to Include
 
-❌ **Don't include:**
+âŒ **Don't include:**
 - Generated reports in `reports/` folder (add to .gitignore)
 - Project-specific content (keep templates generic)
 - Node modules or dependencies
@@ -260,14 +256,14 @@ Share in:
 ## Example Tweet/Post
 
 ```
-🚀 Just published Phase Verification Skill!
+ðŸš€ Just published Phase Verification Skill!
 
 A framework for AI agents to autonomously verify project phases.
 
-✅ Two-tier verification (foundation + active)
-✅ Parallel subagent execution
-✅ Automated report generation
-✅ Works with any tech stack
+âœ… Two-tier verification (foundation + active)
+âœ… Parallel subagent execution
+âœ… Automated report generation
+âœ… Works with any tech stack
 
 GitHub: github.com/YOUR_USERNAME/phase-verification-skill
 
@@ -284,13 +280,14 @@ After sharing, ask for:
 
 ## Next Steps
 
-1. ✅ Make sure everything is neutral/generic
-2. ✅ Create GitHub repo
-3. ✅ Push all files
-4. ✅ Write good README
-5. ✅ Share on social media
-6. ✅ Add to relevant directories/lists
+1. âœ… Make sure everything is neutral/generic
+2. âœ… Create GitHub repo
+3. âœ… Push all files
+4. âœ… Write good README
+5. âœ… Share on social media
+6. âœ… Add to relevant directories/lists
 
 ---
 
-**Ready to share?** Pick Option 1 (GitHub) and start there! 🚀
+**Ready to share?** Pick Option 1 (GitHub) and start there! ðŸš€
+

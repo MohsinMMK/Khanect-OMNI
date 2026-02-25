@@ -661,15 +661,15 @@ cat .gsd/templates/hipaa-checklist.md
 
 ---
 
-## Phase Verification (Updated Feb 24, 2026)
+## Phase Verification (Updated Feb 25, 2026)
 
 Project verification artifacts are maintained under `.phaseverify/`.
 
 ### Latest Status Sources
 
 - Master index: `.phaseverify/INDEX.md`
-- Active phases status: `.phaseverify/phases-active/STATUS.md`
-- Latest summary report: `.phaseverify/reports/2026-02-24-all-phases-summary.md`
+- Unified phases status: `.phaseverify/phases/STATUS.md`
+- Latest summary report: `.phaseverify/reports/2026-02-25-all-phases-summary.md`
 
 ### Active Phase Summary (15-21)
 
