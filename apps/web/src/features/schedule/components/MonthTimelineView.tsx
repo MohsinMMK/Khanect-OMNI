@@ -20,17 +20,13 @@ interface MonthTimelineViewProps {
 }
 
 const WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
-const TIME_SLOTS = ['8 AM', '9 AM', '10 AM', '11 AM', 'Noon', '1 PM', '2 PM', '3 PM', '4 PM']
+const TIME_SLOTS = ['00:00', '00:30', '01:00', '01:30', '02:00', '02:30', '03:00', '03:30', '04:00', '04:30', '05:00', '05:30', '06:00', '06:30', '07:00', '07:30', '08:00', '08:30', '09:00', '09:30', '10:00', '10:30', '11:00', '11:30', '12:00', '12:30', '13:00', '13:30', '14:00', '14:30', '15:00', '15:30', '16:00', '16:30', '17:00', '17:30', '18:00', '18:30', '19:00', '19:30', '20:00', '20:30', '21:00', '21:30', '22:00', '22:30', '23:00', '23:30']
 
-// Parse time string (e.g., "10:35 AM") to minutes from midnight
+// Parse time string (e.g., "07:30") to minutes from midnight
 const parseTimeToMinutes = (timeStr: string): number => {
   if (!timeStr) return 0
-  const [time, period] = timeStr.split(' ')
-  const [hours, minutes] = time.split(':').map(Number)
-  let totalMinutes = hours * 60 + (minutes || 0)
-  if (period === 'PM' && hours !== 12) totalMinutes += 12 * 60
-  if (period === 'AM' && hours === 12) totalMinutes = minutes || 0
-  return totalMinutes
+  const [hours, minutes] = timeStr.split(':').map(Number)
+  return hours * 60 + (minutes || 0)
 }
 
 // Get minutes from start of day
@@ -60,7 +56,7 @@ export function MonthTimelineView({
   onNext,
 }: MonthTimelineViewProps) {
   const gridRef = useRef<HTMLDivElement>(null)
-  const slotHeight = 64
+  const slotHeight = 72
 
   // Ensure referenceDate is valid
   const safeDate = referenceDate instanceof Date && !isNaN(referenceDate.getTime()) 
@@ -154,9 +150,10 @@ export function MonthTimelineView({
       ? getMinutesFromStart(new Date(event.endsAt))
       : parseTimeToMinutes(event.endTime)
     
-    // Time range: 8 AM (480 min) to 5 PM (1020 min) = 540 minutes
-    const dayStartMinutes = 8 * 60
-    const dayEndMinutes = 17 * 60
+    // Time range: 12 AM (0 min) to 11:59 PM (1439 min) = 1440 minutes
+    const dayStartMinutes = 0
+    const dayEndMinutes = 24 * 60
+    const slotDuration = 30 // 30-minute slots
     const totalDayMinutes = dayEndMinutes - dayStartMinutes
     
     const top = ((startMinutes - dayStartMinutes) / totalDayMinutes) * (TIME_SLOTS.length * slotHeight)
@@ -189,9 +186,9 @@ export function MonthTimelineView({
   }
 
   return (
-    <div className="flex h-full flex-col pt-4">
+    <div className="flex h-[calc(100vh-180px)] flex-col pt-2">
       {/* Header with Date Navigation */}
-      <div className="flex items-center justify-between px-8 pb-4">
+      <div className="flex items-center justify-between px-2 pb-2">
         <div className="flex items-center gap-1 rounded-lg border bg-muted/30 p-0.5">
           <Button variant="ghost" size="icon" className="h-7 w-7 hover:bg-background" onClick={onPrev}>
             <ChevronLeft className="h-4 w-4" />
@@ -236,12 +233,12 @@ export function MonthTimelineView({
       </div>
 
       {/* Timeline Grid */}
-      <div ref={gridRef} className="flex-1 overflow-auto px-8 pb-4">
-        <div className="min-w-full rounded-xl border bg-card">
+      <div ref={gridRef} className="flex-1 px-2 pb-2" style={{ height: 'calc(100% - 40px)', minHeight: 0 }}>
+        <div className="flex flex-col min-w-full rounded-xl border bg-card h-full">
           {/* Week Headers */}
-          <div className="flex border-b">
+          <div className="flex border-b sticky top-0 z-10 bg-card">
             {/* Time gutter */}
-            <div className="w-16 shrink-0 border-r bg-muted/30" />
+            <div className="w-24 shrink-0 border-r bg-card" />
             {/* Week columns - width proportional to number of days */}
             {weeks.map((week, weekIndex) => (
               <div key={weekIndex} className="flex-1 border-r last:border-r-0" style={{ flex: week.length }}>
@@ -260,9 +257,9 @@ export function MonthTimelineView({
           </div>
 
           {/* Day Headers (Mon Tue Wed...) */}
-          <div className="flex border-b bg-muted/30">
+          <div className="flex border-b bg-card sticky top-[33px] z-10">
             {/* Time gutter */}
-            <div className="w-16 shrink-0 border-r" />
+            <div className="w-24 shrink-0 border-r" />
             {/* Week columns with day letters */}
             {weeks.map((week, weekIndex) => (
               <div key={weekIndex} className="flex flex-1 border-r last:border-r-0" style={{ flex: week.length }}>
@@ -282,9 +279,9 @@ export function MonthTimelineView({
           </div>
 
           {/* Date Numbers */}
-          <div className="flex border-b">
+          <div className="flex border-b sticky top-[61px] z-10 bg-card">
             {/* Time gutter */}
-            <div className="w-16 shrink-0 border-r" />
+            <div className="w-24 shrink-0 border-r" />
             {/* Week columns with dates */}
             {weeks.map((week, weekIndex) => (
               <div key={weekIndex} className="flex flex-1 border-r last:border-r-0" style={{ flex: week.length }}>
@@ -305,29 +302,29 @@ export function MonthTimelineView({
             ))}
           </div>
 
-          {/* Time Grid with Events */}
-          <div className="relative flex" style={{ height: totalHeight }}>
+          {/* Time Grid with Events - Scrollable */}
+          <div className="relative flex overflow-y-auto flex-1 bg-card">
             {/* Time labels */}
-            <div className="w-16 shrink-0 border-r bg-muted/30">
+            <div className="w-24 shrink-0 border-r bg-card overflow-hidden" style={{ height: totalHeight }}>
               {TIME_SLOTS.map((slot, i) => (
                 <div
                   key={slot}
-                  className="flex items-start justify-center text-xs text-muted-foreground"
+                  className="flex items-center justify-center text-xs text-muted-foreground"
                   style={{ height: slotHeight }}
                 >
-                  <span className="-mt-2 bg-card px-1">{slot}</span>
+                  <span className="px-2 py-1 bg-muted rounded-md">{slot}</span>
                 </div>
               ))}
             </div>
 
             {/* Week columns with events */}
             {weeks.map((week, weekIndex) => (
-              <div key={weekIndex} className="relative flex flex-1 border-r last:border-r-0" style={{ flex: week.length }}>
+              <div key={weekIndex} className="relative flex flex-1 border-r last:border-r-0" style={{ flex: week.length, height: totalHeight }}>
                 {/* Day columns */}
                 {week.map((date, dayIndex) => {
                   const dayEvents = getEventsForDate(date)
                   return (
-                    <div key={dayIndex} className="relative flex-1 border-r last:border-r-0">
+                    <div key={dayIndex} className="relative flex-1 border-r last:border-r-0 bg-card overflow-hidden">
                       {/* Hour grid lines */}
                       {TIME_SLOTS.map((_, i) => (
                         <div
@@ -405,45 +402,26 @@ function CurrentTimeIndicator({
   // Only show if current week is visible
   if (currentWeekIndex === -1) return null
   
-  const dayStartMinutes = 8 * 60
-  const dayEndMinutes = 17 * 60
-  const currentMinutes = now.getHours() * 60 + now.getMinutes()
-  
-  // Only show if within business hours
-  if (currentMinutes < dayStartMinutes || currentMinutes > dayEndMinutes) return null
-  
-  const totalDayMinutes = dayEndMinutes - dayStartMinutes
-  const top = ((currentMinutes - dayStartMinutes) / totalDayMinutes) * (TIME_SLOTS.length * slotHeight)
-  
-  // Find which day column in the current week
-  const today = new Date()
-  const currentDayIndex = weeks[currentWeekIndex]?.findIndex(day => 
-    day.getDate() === today.getDate() && 
-    day.getMonth() === today.getMonth()
-  ) ?? -1
-  
-  if (currentDayIndex === -1) return null
-  
-  // Calculate total flex units and position
-  const totalDays = weeks.reduce((sum, w) => sum + w.length, 0)
-  const daysBeforeCurrentWeek = weeks.slice(0, currentWeekIndex).reduce((sum, w) => sum + w.length, 0)
-  const dayPosition = daysBeforeCurrentWeek + currentDayIndex
-  
-  // Calculate as percentage: 64px gutter + percentage of remaining width
-  const leftPercent = (dayPosition / totalDays) * 100
-  const dayWidthPercent = (1 / totalDays) * 100
+  const hours = now.getHours()
+  const minutes = now.getMinutes()
+  const currentMinutes = hours * 60 + minutes
+  const totalDayMinutes = 24 * 60
+  const totalGridHeight = TIME_SLOTS.length * slotHeight
+  const top = (currentMinutes / totalDayMinutes) * totalGridHeight
+  const timeLabel = `${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}`
   
   return (
     <div
       className="absolute z-20 flex items-center pointer-events-none"
       style={{ 
         top: `${top}px`,
-        left: `calc(64px + ${leftPercent}%)`,
-        width: `${dayWidthPercent}%`
+        left: '96px',
+        right: '0'
       }}
     >
       <div className="h-2 w-2 rounded-full bg-red-500 -ml-1" />
       <div className="h-px flex-1 bg-red-500" />
+      <span className="ml-2 text-[10px] font-medium text-red-500 bg-red-100 px-1 rounded">{timeLabel}</span>
     </div>
   )
 }

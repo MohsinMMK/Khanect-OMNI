@@ -323,6 +323,9 @@ bun run typecheck           # Type check
 | Feb 26 | Schedule UX Action Wiring | Implemented functional schedule controls across admin/provider/fulfillment/facilities routes: refresh, date picker, today/week/month views, event selection/actions, and API-backed add/edit/status flows with retry/error feedback |
 | Feb 26 | Schedule Calendar Grid Views | Redesigned Week and Month schedule views with professional calendar grid layout: ISO week numbering, equal-width day columns, current week highlighting (W9), event positioning by time, and proper month-date isolation |
 | Feb 26 | Schedule Page Overhaul | Simplified main header to greeting + action buttons only; moved all navigation to view-specific sub-headers; unified Day/Week/Month grid layouts with card-style navigation (◀ Week 9 ▶ / ◀ February 2026 ▶ / ◀ Thursday, Feb 26 ▶); removed duplicate date pickers and view tabs; added DayTimelineView component for single-day grid view |
+| Feb 27 | Schedule Header Styling | Added curved header with border and shadow; reduced overall padding; unified layout spacing across all views |
+| Feb 27 | Schedule Grid Refinements | 24-hour timeline coverage (00:00-23:30) with 30-minute slots; 72px slot height for generous spacing; 96px time column width; 24-hour time format (HH:MM); centered time labels with muted background badges |
+| Feb 27 | Schedule Current Time Indicator | Red current time line across all day columns in Week/Month/Day views; precise positioning based on actual time; sticky headers with scrollable time grid |
 
 **Current Focus:** All 21 phases are complete and production-ready; track remaining non-blocking advisories in `.phaseverify/phases/STATUS.md`.
 

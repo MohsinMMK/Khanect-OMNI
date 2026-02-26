@@ -56,7 +56,7 @@ export function ScheduleHeader({
         </Button>
 
         <Button
-          className="gap-2 rounded-full bg-foreground px-5 text-background hover:bg-foreground/90"
+          className="gap-2 rounded-xl bg-foreground px-5 text-background hover:bg-foreground/90"
           onClick={onAddEvent}
           disabled={isActionLoading}
         >

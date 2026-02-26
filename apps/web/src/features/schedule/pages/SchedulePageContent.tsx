@@ -306,8 +306,8 @@ export function SchedulePageContent() {
   }
 
   return (
-    <div className="flex flex-col">
-      <div className="border-b border-muted-foreground/10 bg-cream px-8 pb-3 pt-4">
+    <div className="flex h-[calc(100vh-64px)] flex-col">
+      <div className="mx-2 mt-2 rounded-xl border border-muted-foreground/10 bg-cream px-8 pb-4 pt-5 shadow-sm">
         <ScheduleHeader
           onRefresh={() => void loadEvents(true)}
           onAddEvent={() => void openCreateForm()}
@@ -322,9 +322,9 @@ export function SchedulePageContent() {
 
       <div className="flex-1">
         {isLoadingEvents && events.length === 0 ? (
-          <div className="flex min-h-[50vh] items-center justify-center text-muted-foreground">Loading schedule...</div>
+          <div className="flex h-full items-center justify-center text-muted-foreground">Loading schedule...</div>
         ) : (
-          <motion.div key={view} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.2 }} className="h-full">
+          <motion.div key={view} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.2 }}>
             {view === 'week' ? (
               <WeekTimelineView
                 weekDays={weekDays}

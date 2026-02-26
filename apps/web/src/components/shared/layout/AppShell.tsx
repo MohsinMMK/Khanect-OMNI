@@ -18,6 +18,7 @@ export function AppShell({ children }: AppShellProps) {
 
   // Hide RightSidebar on patient detail pages and schedule page
   const shouldShowRightSidebar = !pathname?.startsWith('/patients/') && !pathname?.startsWith('/schedule') && !pathname?.startsWith('/settings') && !pathname?.startsWith('/documents') && !pathname?.startsWith('/billing')
+  const isSchedulePage = pathname?.startsWith('/schedule')
 
   return (
     <CommandPaletteProvider>
@@ -29,8 +30,8 @@ export function AppShell({ children }: AppShellProps) {
           <Sidebar />
           {/* Main content + Right sidebar */}
           <div className="flex flex-1 min-w-0 overflow-hidden">
-            <main className="flex-1 min-w-0 overflow-y-auto">
-              <div className={cn("px-5 py-6", shouldShowRightSidebar ? "pr-4" : "pr-5")}>
+            <main className={cn("flex-1 min-w-0", isSchedulePage ? "overflow-hidden" : "overflow-y-auto")}>
+              <div className={cn("px-5 py-4", shouldShowRightSidebar ? "pr-4" : "pr-5")}>
                 {children}
               </div>
             </main>
