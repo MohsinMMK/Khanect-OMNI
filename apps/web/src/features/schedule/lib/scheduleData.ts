@@ -12,6 +12,8 @@ interface AppointmentPatientRow {
 
 interface AppointmentRow {
   id: string
+  patient_id: string
+  provider_id: string
   scheduled_at: string
   duration_minutes: number | null
   status: AppointmentStatus | null
@@ -22,6 +24,7 @@ interface AppointmentRow {
 
 interface TaskRow {
   id: string
+  assigned_to: string
   title: string
   description: string | null
   status: TaskStatus | null
@@ -35,6 +38,14 @@ interface WeekScheduleParams {
   profileId: string
   role: string | null | undefined
   weekStart: Date
+}
+
+interface ScheduleWindowParams {
+  tenantId: string
+  profileId: string
+  role: string | null | undefined
+  from: Date
+  to: Date
 }
 
 export interface WeekScheduleResult {
@@ -66,6 +77,7 @@ const ADMIN_ROLES = new Set(['admin', 'tenant_admin', 'super_admin'])
 const PROVIDER_ROLES = new Set(['provider', 'doctor', 'medical', 'nursing', 'clinician'])
 const FULFILLMENT_ROLES = new Set(['fulfillment', 'service', 'pharmacy', 'diagnostic', 'lab'])
 const FACILITIES_ROLES = new Set(['facilities', 'housekeeping', 'maintenance', 'security', 'ambulance'])
+const PROVIDER_SELECTION_ROLES = new Set(['provider', 'doctor', 'medical', 'nursing', 'clinician', 'admin'])
 
 function normalizeRole(role: string | null | undefined): string {
   if (!role) return ''
@@ -112,6 +124,15 @@ function capitalize(value: string): string {
 
 function toStatusBadge(status: string): string {
   return status.replace(/_/g, ' ').replace(/\b\w/g, (char) => char.toUpperCase())
+}
+
+function findFirstUrl(text: string): string | undefined {
+  const match = text.match(/https?:\/\/[^\s)]+/i)
+  return match?.[0]
+}
+
+function extractJoinUrl(reason?: string | null, notes?: string | null): string | undefined {
+  return findFirstUrl(`${reason ?? ''} ${notes ?? ''}`)
 }
 
 function getPatientName(patient: AppointmentRow['patient']): string | null {
@@ -179,6 +200,7 @@ function toScheduleEventFromAppointment(row: AppointmentRow): ScheduleEvent | nu
   const reason = row.reason?.trim() || null
   const inProgress = isAppointmentInProgress(start, safeDuration, status)
   const patientName = getPatientName(row.patient)
+  const joinUrl = extractJoinUrl(reason, row.notes)
 
   return {
     id: `appointment-${row.id}`,
@@ -190,7 +212,17 @@ function toScheduleEventFromAppointment(row: AppointmentRow): ScheduleEvent | nu
     type: inferEventType(reason, row.notes),
     location: patientName ? `Patient: ${patientName}` : undefined,
     badge: inProgress ? 'In progress' : status === 'confirmed' ? 'Confirmed' : undefined,
-    joinable: /virtual|online|video|tele/.test(`${reason ?? ''} ${row.notes ?? ''}`.toLowerCase()),
+    joinable: /virtual|online|video|tele/.test(`${reason ?? ''} ${row.notes ?? ''}`.toLowerCase()) || Boolean(joinUrl),
+    sourceType: 'appointment',
+    sourceId: row.id,
+    startsAt: row.scheduled_at,
+    endsAt: end.toISOString(),
+    status,
+    editable: true,
+    durationMinutes: safeDuration,
+    reason: reason ?? undefined,
+    notes: row.notes ?? undefined,
+    joinUrl,
   }
 }
 
@@ -219,6 +251,13 @@ function toScheduleEventFromTask(row: TaskRow): ScheduleEvent | null {
     location: firstDescriptionLine && firstDescriptionLine !== row.title ? firstDescriptionLine : undefined,
     tags: priority ? [capitalize(priority)] : undefined,
     badge: status === 'in_progress' || status === 'pending' ? toStatusBadge(status) : undefined,
+    sourceType: 'task',
+    sourceId: row.id,
+    startsAt: row.due_at,
+    endsAt: end.toISOString(),
+    status,
+    editable: false,
+    notes: row.description ?? undefined,
   }
 }
 
@@ -231,18 +270,19 @@ function eventSortComparator(a: ScheduleEvent, b: ScheduleEvent): number {
   return a.startTime.localeCompare(b.startTime)
 }
 
-export async function fetchWeekScheduleEvents({
+export async function fetchScheduleEventsForWindow({
   tenantId,
   profileId,
   role,
-  weekStart,
-}: WeekScheduleParams): Promise<WeekScheduleResult> {
+  from,
+  to,
+}: ScheduleWindowParams): Promise<WeekScheduleResult> {
   try {
     const supabase = createClient()
     const normalizedRole = normalizeRole(role)
-    const weekStartDate = startOfDay(weekStart)
-    const weekEndDate = addDays(weekStartDate, 7)
-    const { startIso, endIso } = toIsoRange(weekStartDate, weekEndDate)
+    const windowStart = startOfDay(from)
+    const windowEnd = new Date(to)
+    const { startIso, endIso } = toIsoRange(windowStart, windowEnd)
     const warnings: string[] = []
 
     let appointmentRows: AppointmentRow[] = []
@@ -253,7 +293,7 @@ export async function fetchWeekScheduleEvents({
     if (shouldLoadAppointments) {
       let appointmentQuery = supabase
         .from('appointments')
-        .select('id, scheduled_at, duration_minutes, status, reason, notes, patient:patients(first_name, last_name)')
+        .select('id, patient_id, provider_id, scheduled_at, duration_minutes, status, reason, notes, patient:patients(first_name, last_name)')
         .eq('tenant_id', tenantId)
         .gte('scheduled_at', startIso)
         .lt('scheduled_at', endIso)
@@ -274,7 +314,7 @@ export async function fetchWeekScheduleEvents({
 
     let taskQuery = supabase
       .from('tasks')
-      .select('id, title, description, status, priority, due_at, created_at')
+      .select('id, assigned_to, title, description, status, priority, due_at, created_at')
       .eq('tenant_id', tenantId)
       .gte('due_at', startIso)
       .lt('due_at', endIso)
@@ -305,6 +345,119 @@ export async function fetchWeekScheduleEvents({
     return {
       events: [],
       warning: 'Failed to load schedule data.',
+    }
+  }
+}
+
+export async function fetchWeekScheduleEvents({
+  tenantId,
+  profileId,
+  role,
+  weekStart,
+}: WeekScheduleParams): Promise<WeekScheduleResult> {
+  const weekStartDate = startOfDay(weekStart)
+  const weekEndDate = addDays(weekStartDate, 7)
+
+  return fetchScheduleEventsForWindow({
+    tenantId,
+    profileId,
+    role,
+    from: weekStartDate,
+    to: weekEndDate,
+  })
+}
+
+export interface SchedulePatientOption {
+  id: string
+  label: string
+}
+
+export interface ScheduleProviderOption {
+  id: string
+  label: string
+}
+
+export interface ScheduleFormOptionsResult {
+  patients: SchedulePatientOption[]
+  providers: ScheduleProviderOption[]
+  warning: string | null
+}
+
+interface SchedulePatientLookupRow {
+  id: string
+  first_name: string | null
+  last_name: string | null
+}
+
+interface ScheduleProviderLookupRow {
+  id: string
+  first_name: string | null
+  last_name: string | null
+  role_override: string | null
+  role: { name: string } | { name: string }[] | null
+}
+
+export async function fetchScheduleFormOptions(
+  tenantId: string
+): Promise<ScheduleFormOptionsResult> {
+  try {
+    const supabase = createClient()
+
+    const [patientsResult, providersResult] = await Promise.all([
+      supabase
+        .from('patients')
+        .select('id, first_name, last_name')
+        .eq('tenant_id', tenantId)
+        .order('first_name', { ascending: true })
+        .limit(300),
+      supabase
+        .from('users')
+        .select('id, first_name, last_name, role_override, role:roles(name)')
+        .eq('tenant_id', tenantId)
+        .order('first_name', { ascending: true })
+        .limit(300),
+    ])
+
+    const warnings: string[] = []
+    if (patientsResult.error) warnings.push('patients')
+    if (providersResult.error) warnings.push('providers')
+
+    const patients = ((patientsResult.data ?? []) as SchedulePatientLookupRow[]).map((patient) => {
+      const first = patient.first_name?.trim() ?? ''
+      const last = patient.last_name?.trim() ?? ''
+      const fullName = `${first} ${last}`.trim()
+      return {
+        id: patient.id,
+        label: fullName || `Patient ${patient.id.slice(0, 8)}`,
+      }
+    })
+
+    const providers = ((providersResult.data ?? []) as ScheduleProviderLookupRow[])
+      .filter((provider) => {
+        const roleName = Array.isArray(provider.role) ? provider.role[0]?.name : provider.role?.name
+        const effectiveRole = normalizeRole(provider.role_override ?? roleName ?? '')
+        return PROVIDER_SELECTION_ROLES.has(effectiveRole)
+      })
+      .map((provider) => {
+        const first = provider.first_name?.trim() ?? ''
+        const last = provider.last_name?.trim() ?? ''
+        const fullName = `${first} ${last}`.trim()
+        return {
+          id: provider.id,
+          label: fullName || `Provider ${provider.id.slice(0, 8)}`,
+        }
+      })
+
+    return {
+      patients,
+      providers,
+      warning: warnings.length > 0 ? 'Some form options could not be loaded.' : null,
+    }
+  } catch {
+    return {
+      patients: [],
+      providers: [],
+      warning: 'Failed to load schedule form options.',
     }
   }
 }

@@ -1,108 +1,138 @@
 'use client'
 
+import { ChevronDown, ChevronLeft, ChevronRight, Pencil, Plus, RefreshCw } from 'lucide-react'
 import { useTenant } from '@/features/auth/context/TenantContext'
-import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
-import { ChevronLeft, ChevronRight, ChevronDown, RefreshCw, Pencil, Plus } from 'lucide-react'
+import { cn } from '@/lib/utils'
 
 interface ScheduleHeaderProps {
-  weekStart: Date
-  weekDays: Date[]
+  rangeLabel: string
   view: 'today' | 'week' | 'month'
   onViewChange: (view: 'today' | 'week' | 'month') => void
-  onPrevWeek: () => void
-  onNextWeek: () => void
+  onPrev: () => void
+  onNext: () => void
   onToday: () => void
+  onOpenDatePicker: () => void
+  onRefresh: () => void
+  onAddEvent: () => void
+  onEditEvent: () => void
+  canEditSelectedEvent: boolean
+  isRefreshing: boolean
+  isActionLoading: boolean
 }
 
 export function ScheduleHeader({
-  weekStart,
-  weekDays,
+  rangeLabel,
   view,
   onViewChange,
-  onPrevWeek,
-  onNextWeek,
+  onPrev,
+  onNext,
   onToday,
+  onOpenDatePicker,
+  onRefresh,
+  onAddEvent,
+  onEditEvent,
+  canEditSelectedEvent,
+  isRefreshing,
+  isActionLoading,
 }: ScheduleHeaderProps) {
   const { profile } = useTenant()
   const displayName = profile?.full_name || 'Doctor'
 
-  // Week range text formatter
-  const weekEnd = new Date(weekStart)
-  weekEnd.setDate(weekStart.getDate() + 6)
-
-  const formatRange = () => {
-    const startMonth = weekStart.toLocaleDateString('en-US', { month: 'short' })
-    const endMonth = weekEnd.toLocaleDateString('en-US', { month: 'short' })
-    const startDay = weekStart.getDate()
-    const endDay = weekEnd.getDate()
-    const year = weekEnd.getFullYear()
-
-    if (startMonth === endMonth) {
-      return `${startMonth} ${startDay} – ${endDay}, ${year}`
-    }
-    return `${startMonth} ${startDay} – ${endMonth} ${endDay}, ${year}`
-  }
-
   return (
-    <div className="flex items-start justify-between mb-2">
-      {/* Left section */}
+    <div className="mb-2 flex items-start justify-between">
       <div>
-        {/* Greeting */}
         <h1 className="text-2xl font-semibold text-foreground">
           Stay up to date, Dr. {displayName}
         </h1>
 
-        {/* Date range pill with navigation arrows */}
-        <div className="flex items-center gap-2 mt-3">
-          <Button variant="ghost" size="icon" className="h-7 w-7" onClick={onPrevWeek}>
+        <div className="mt-3 flex items-center gap-2">
+          <Button
+            variant="ghost"
+            size="icon"
+            className="h-7 w-7"
+            onClick={onPrev}
+            disabled={isActionLoading}
+            aria-label="Go to previous range"
+          >
             <ChevronLeft className="h-4 w-4" />
           </Button>
-          <button className="flex items-center gap-2 px-4 py-2 bg-cream-dark rounded-full text-sm font-medium text-foreground hover:bg-cream transition-colors">
-            {formatRange()}
+          <button
+            type="button"
+            onClick={onOpenDatePicker}
+            className="flex items-center gap-2 rounded-full bg-cream-dark px-4 py-2 text-sm font-medium text-foreground transition-colors hover:bg-cream"
+            aria-label="Open date picker"
+            disabled={isActionLoading}
+          >
+            {rangeLabel}
             <ChevronDown className="h-3.5 w-3.5 text-muted-foreground" />
           </button>
-          <Button variant="ghost" size="icon" className="h-7 w-7" onClick={onNextWeek}>
+          <Button
+            variant="ghost"
+            size="icon"
+            className="h-7 w-7"
+            onClick={onNext}
+            disabled={isActionLoading}
+            aria-label="Go to next range"
+          >
             <ChevronRight className="h-4 w-4" />
           </Button>
         </div>
       </div>
 
-      {/* Right section */}
       <div className="flex items-center gap-3">
-        {/* View Toggle Pill Group */}
-        <div className="flex items-center bg-cream-dark rounded-full p-1">
-          {(['today', 'week', 'month'] as const).map((v) => (
+        <div className="flex items-center rounded-full bg-cream-dark p-1">
+          {(['today', 'week', 'month'] as const).map((candidateView) => (
             <button
-              key={v}
+              key={candidateView}
               onClick={() => {
-                onViewChange(v)
-                if (v === 'today') onToday()
+                onViewChange(candidateView)
+                if (candidateView === 'today') onToday()
               }}
+              disabled={isActionLoading}
               className={cn(
-                'px-4 py-2 rounded-full text-sm font-medium transition-colors capitalize',
-                view === v
+                'rounded-full px-4 py-2 text-sm font-medium capitalize transition-colors',
+                view === candidateView
                   ? 'bg-sidebar text-white'
                   : 'text-muted-foreground hover:text-foreground'
               )}
             >
-              {v === 'today' ? 'Today' : v === 'week' ? 'Week' : 'Month'}
+              {candidateView === 'today'
+                ? 'Today'
+                : candidateView === 'week'
+                  ? 'Week'
+                  : 'Month'}
             </button>
           ))}
         </div>
 
-        {/* Sync icon button */}
-        <Button variant="outline" size="icon" className="h-9 w-9 rounded-lg">
-          <RefreshCw className="h-4 w-4" />
+        <Button
+          variant="outline"
+          size="icon"
+          className="h-9 w-9 rounded-lg"
+          onClick={onRefresh}
+          disabled={isActionLoading}
+          aria-label="Refresh schedule"
+        >
+          <RefreshCw className={cn('h-4 w-4', isRefreshing ? 'animate-spin' : '')} />
         </Button>
 
-        {/* Edit icon button */}
-        <Button variant="outline" size="icon" className="h-9 w-9 rounded-lg">
+        <Button
+          variant="outline"
+          size="icon"
+          className="h-9 w-9 rounded-lg"
+          onClick={onEditEvent}
+          disabled={!canEditSelectedEvent || isActionLoading}
+          aria-label="Edit selected event"
+        >
           <Pencil className="h-4 w-4" />
         </Button>
 
-        {/* Add event button */}
-        <Button className="gap-2 bg-foreground text-background hover:bg-foreground/90 rounded-full px-5">
+        <Button
+          className="gap-2 rounded-full bg-foreground px-5 text-background hover:bg-foreground/90"
+          onClick={onAddEvent}
+          disabled={isActionLoading}
+        >
           <Plus className="h-4 w-4" />
           Add event
         </Button>

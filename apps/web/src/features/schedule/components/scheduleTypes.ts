@@ -56,6 +56,18 @@ export interface ScheduleEvent {
   image?: string              // Cover image URL (for article cards)
   badge?: string              // Status badge text (e.g., "In progress")
   description?: string        // Long-form text (for future detail view)
+
+  // Source metadata used for actions/editing
+  sourceType?: 'appointment' | 'task'
+  sourceId?: string
+  startsAt?: string
+  endsAt?: string
+  status?: string
+  editable?: boolean
+  durationMinutes?: number
+  reason?: string
+  notes?: string
+  joinUrl?: string
 }
 
 // ========================================

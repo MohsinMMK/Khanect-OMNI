@@ -32,9 +32,21 @@ interface ScheduleEventCardProps {
   event: ScheduleEvent
   index: number
   cardHeight?: number
+  isSelected?: boolean
+  onSelect?: (event: ScheduleEvent) => void
+  onOpenActions?: (event: ScheduleEvent) => void
+  onJoin?: (event: ScheduleEvent) => void
 }
 
-export function ScheduleEventCard({ event, index, cardHeight }: ScheduleEventCardProps) {
+export function ScheduleEventCard({
+  event,
+  index,
+  cardHeight,
+  isSelected = false,
+  onSelect,
+  onOpenActions,
+  onJoin,
+}: ScheduleEventCardProps) {
   const colorConfig = eventColorConfig[event.color]
   const IconComponent = iconMap[event.type]
   const isDark = event.color === 'dark'
@@ -50,9 +62,11 @@ export function ScheduleEventCard({ event, index, cardHeight }: ScheduleEventCar
       className={cn(
         'h-full rounded-xl p-3 overflow-hidden group cursor-pointer transition-shadow flex flex-col',
         'hover:shadow-md hover:z-10 relative',
+        isSelected ? 'ring-2 ring-ring ring-offset-2 ring-offset-background' : '',
         colorConfig.cardBg,
         colorConfig.textClass
       )}
+      onClick={() => onSelect?.(event)}
     >
       {/* Row 1: Icon + Title + 3-dot menu */}
       <div className="flex items-start gap-2">
@@ -74,10 +88,18 @@ export function ScheduleEventCard({ event, index, cardHeight }: ScheduleEventCar
           )}
         </div>
 
-        <button type="button" className={cn(
-          'opacity-0 group-hover:opacity-100 transition-opacity p-1 rounded',
-          isDark ? 'hover:bg-sidebar-foreground/10' : 'hover:bg-foreground/5'
-        )}>
+        <button
+          type="button"
+          className={cn(
+            'opacity-0 group-hover:opacity-100 transition-opacity p-1 rounded',
+            isDark ? 'hover:bg-sidebar-foreground/10' : 'hover:bg-foreground/5'
+          )}
+          onClick={(eventClick) => {
+            eventClick.stopPropagation()
+            onOpenActions?.(event)
+          }}
+          aria-label="Open event actions"
+        >
           <MoreHorizontal className={cn('h-4 w-4', isDark ? 'text-sidebar-foreground/60' : 'text-muted-foreground')} />
         </button>
       </div>
@@ -117,10 +139,16 @@ export function ScheduleEventCard({ event, index, cardHeight }: ScheduleEventCar
 
       {/* Row 4: Join button */}
       {!isCompact && event.joinable && (
-        <button type="button" className={cn(
-          'mt-2 px-3 py-1 text-accent-foreground text-[10px] font-medium rounded-full hover:bg-accent/80 transition-colors self-start',
-          'bg-accent'
-        )}>
+        <button
+          type="button"
+          className={cn(
+            'mt-2 self-start rounded-full bg-accent px-3 py-1 text-[10px] font-medium text-accent-foreground transition-colors hover:bg-accent/80'
+          )}
+          onClick={(eventClick) => {
+            eventClick.stopPropagation()
+            onJoin?.(event)
+          }}
+        >
           Join
         </button>
       )}

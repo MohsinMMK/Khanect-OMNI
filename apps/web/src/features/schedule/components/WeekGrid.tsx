@@ -19,9 +19,20 @@ import {
 interface WeekGridProps {
   weekDays: Date[]
   events: ScheduleEvent[]
+  selectedEventId?: string | null
+  onSelectEvent?: (event: ScheduleEvent) => void
+  onOpenEventActions?: (event: ScheduleEvent) => void
+  onJoinEvent?: (event: ScheduleEvent) => void
 }
 
-export function WeekGrid({ weekDays, events }: WeekGridProps) {
+export function WeekGrid({
+  weekDays,
+  events,
+  selectedEventId = null,
+  onSelectEvent,
+  onOpenEventActions,
+  onJoinEvent,
+}: WeekGridProps) {
   const gridRef = useRef<HTMLDivElement>(null)
   const timeSlots = useMemo(() => generateTimeSlots(), [])
 
@@ -146,7 +157,15 @@ export function WeekGrid({ weekDays, events }: WeekGridProps) {
                             width: `calc(${widthPercent}% - ${COLUMN_GAP}px)`,
                           }}
                         >
-                          <ScheduleEventCard event={event} index={eventIndex} cardHeight={height} />
+                          <ScheduleEventCard
+                            event={event}
+                            index={eventIndex}
+                            cardHeight={height}
+                            isSelected={selectedEventId === event.id}
+                            onSelect={onSelectEvent}
+                            onOpenActions={onOpenEventActions}
+                            onJoin={onJoinEvent}
+                          />
                         </div>
                       )
                     })}
