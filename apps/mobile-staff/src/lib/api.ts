@@ -92,6 +92,21 @@ export interface Alert {
   entityType: string;
 }
 
+export type ScheduleEventKind = 'appointment' | 'task';
+
+export interface ScheduleEvent {
+  id: string;
+  kind: ScheduleEventKind;
+  starts_at: string;
+  ends_at: string;
+  status: string;
+  title: string;
+  notes?: string;
+  patient_id?: string;
+  provider_id?: string;
+  assignee_id?: string;
+}
+
 async function getAccessToken(): Promise<string> {
   const storeSession = useAuthStore.getState().session;
   if (storeSession?.access_token) {
@@ -209,4 +224,25 @@ export async function scanBarcode(barcodeData: string): Promise<ScanResult> {
 export async function fetchAlerts(): Promise<{ alerts: Alert[]; total: number }> {
   const result = await fetchApi<{ data: Alert[]; total: number }>('/alerts');
   return { alerts: result.data, total: result.total };
+}
+
+export async function fetchScheduleEvents(params?: {
+  from?: string;
+  to?: string;
+  provider_id?: string;
+  include_tasks?: boolean;
+}): Promise<{ events: ScheduleEvent[]; total: number }> {
+  const searchParams = new URLSearchParams();
+  if (params?.from) searchParams.set('from', params.from);
+  if (params?.to) searchParams.set('to', params.to);
+  if (params?.provider_id) searchParams.set('provider_id', params.provider_id);
+  if (params?.include_tasks !== undefined) {
+    searchParams.set('include_tasks', String(params.include_tasks));
+  }
+
+  const query = searchParams.toString();
+  const result = await fetchApi<{ data: ScheduleEvent[]; total: number }>(
+    `/schedule/events${query ? `?${query}` : ''}`
+  );
+  return { events: result.data ?? [], total: result.total ?? 0 };
 }

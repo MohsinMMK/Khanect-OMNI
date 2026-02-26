@@ -1,28 +1,104 @@
 "use client"
 
-import { useState } from "react"
+import { useEffect, useMemo, useState } from "react"
 import { Plus, Clock, UserCheck, AlertCircle, Calendar as CalendarIcon } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Calendar } from "@/components/ui/calendar"
 import { cn } from "@/lib/utils"
+import { useTenant } from "@/features/auth/context/TenantContext"
+import {
+  fetchProviderSidebarData,
+  type ProviderSidebarAppointment,
+  type ProviderSidebarStats,
+} from "@/features/schedule/lib/scheduleData"
 
-// Mock data for provider's schedule
-const TODAY_APPOINTMENTS = [
-  { id: 1, time: "09:00", patient: "Sarah Johnson", type: "Follow-up", status: "completed" },
-  { id: 2, time: "09:30", patient: "Michael Chen", type: "New Consult", status: "in-progress" },
-  { id: 3, time: "10:00", patient: "Emily Davis", type: "Check-up", status: "upcoming" },
-  { id: 4, time: "10:30", patient: "Robert Wilson", type: "Follow-up", status: "upcoming" },
-  { id: 5, time: "11:00", patient: "Lisa Anderson", type: "Lab Review", status: "upcoming" },
-]
+const EMPTY_STATS: ProviderSidebarStats = {
+  seenToday: 0,
+  pending: 0,
+  alerts: 0,
+}
 
-const QUICK_STATS = [
-  { label: "Seen Today", value: 8, icon: UserCheck },
-  { label: "Pending", value: 4, icon: Clock },
-  { label: "Alerts", value: 2, icon: AlertCircle },
-]
+function isSameDay(left: Date, right: Date): boolean {
+  return (
+    left.getFullYear() === right.getFullYear() &&
+    left.getMonth() === right.getMonth() &&
+    left.getDate() === right.getDate()
+  )
+}
 
 export function ProviderRightSidebar() {
+  const { tenant, profile, isLoading: isTenantLoading } = useTenant()
   const [selectedDate, setSelectedDate] = useState<Date | undefined>(new Date())
+  const [appointments, setAppointments] = useState<ProviderSidebarAppointment[]>([])
+  const [stats, setStats] = useState<ProviderSidebarStats>(EMPTY_STATS)
+  const [isDataLoading, setIsDataLoading] = useState(true)
+  const [dataWarning, setDataWarning] = useState<string | null>(null)
+
+  const scheduleTitle = useMemo(() => {
+    const activeDate = selectedDate ?? new Date()
+    return isSameDay(activeDate, new Date()) ? "Today's Schedule" : "Schedule"
+  }, [selectedDate])
+
+  const quickStats = useMemo(
+    () => [
+      { label: "Completed", value: stats.seenToday, icon: UserCheck },
+      { label: "Pending", value: stats.pending, icon: Clock },
+      { label: "Alerts", value: stats.alerts, icon: AlertCircle },
+    ],
+    [stats]
+  )
+
+  useEffect(() => {
+    if (isTenantLoading) return
+
+    let isMounted = true
+    const date = selectedDate ?? new Date()
+
+    const loadSidebarData = async () => {
+      if (!tenant?.id || !profile?.id) {
+        if (!isMounted) return
+        setAppointments([])
+        setStats(EMPTY_STATS)
+        setDataWarning("Unable to load schedule data for this account.")
+        setIsDataLoading(false)
+        return
+      }
+
+      try {
+        setIsDataLoading(true)
+        setDataWarning(null)
+        const result = await fetchProviderSidebarData({
+          tenantId: tenant.id,
+          providerId: profile.id,
+          date,
+        })
+
+        if (!isMounted) return
+
+        setAppointments(result.appointments)
+        setStats(result.stats)
+        setDataWarning(result.warning)
+      } catch (error) {
+        if (!isMounted) return
+        const message =
+          error instanceof Error && error.message
+            ? error.message
+            : 'Failed to load provider schedule.'
+        setAppointments([])
+        setStats(EMPTY_STATS)
+        setDataWarning(message)
+      } finally {
+        if (!isMounted) return
+        setIsDataLoading(false)
+      }
+    }
+
+    void loadSidebarData()
+
+    return () => {
+      isMounted = false
+    }
+  }, [isTenantLoading, tenant?.id, profile?.id, selectedDate])
 
   return (
     <aside className="shrink-0 bg-background flex flex-col h-full w-fit">
@@ -60,32 +136,45 @@ export function ProviderRightSidebar() {
         <div>
           <h3 className="text-sm font-semibold mb-3 flex items-center gap-2">
             <Clock className="h-4 w-4 text-muted-foreground" />
-            Today&apos;s Schedule
+            {scheduleTitle}
           </h3>
+          {dataWarning ? (
+            <p className="text-xs text-muted-foreground mb-2">{dataWarning}</p>
+          ) : null}
           <div className="space-y-2">
-            {TODAY_APPOINTMENTS.map((apt) => (
-              <div
-                key={apt.id}
-                className={cn(
-                  "p-3 rounded-lg border transition-colors",
-                  apt.status === "in-progress"
-                    ? "bg-accent/10 border-accent"
-                    : apt.status === "completed"
-                    ? "bg-muted/50 border-transparent opacity-60"
-                    : "bg-card border-border hover:border-muted-foreground/30"
-                )}
-              >
-                <div className="flex items-start justify-between">
-                  <div>
-                    <p className="text-sm font-medium">{apt.patient}</p>
-                    <p className="text-xs text-muted-foreground">{apt.type}</p>
-                  </div>
-                  <span className="text-xs font-medium text-muted-foreground">
-                    {apt.time}
-                  </span>
-                </div>
+            {isDataLoading && appointments.length === 0 ? (
+              <div className="p-3 rounded-lg border bg-card border-border">
+                <p className="text-xs text-muted-foreground">Loading schedule...</p>
               </div>
-            ))}
+            ) : appointments.length === 0 ? (
+              <div className="p-3 rounded-lg border bg-card border-border">
+                <p className="text-xs text-muted-foreground">No appointments scheduled.</p>
+              </div>
+            ) : (
+              appointments.map((apt) => (
+                <div
+                  key={apt.id}
+                  className={cn(
+                    "p-3 rounded-lg border transition-colors",
+                    apt.status === "in-progress"
+                      ? "bg-accent/10 border-accent"
+                      : apt.status === "completed"
+                      ? "bg-muted/50 border-transparent opacity-60"
+                      : "bg-card border-border hover:border-muted-foreground/30"
+                  )}
+                >
+                  <div className="flex items-start justify-between">
+                    <div>
+                      <p className="text-sm font-medium">{apt.patient}</p>
+                      <p className="text-xs text-muted-foreground">{apt.type}</p>
+                    </div>
+                    <span className="text-xs font-medium text-muted-foreground">
+                      {apt.time}
+                    </span>
+                  </div>
+                </div>
+              ))
+            )}
           </div>
         </div>
 
@@ -96,7 +185,7 @@ export function ProviderRightSidebar() {
         <div>
           <h3 className="text-sm font-semibold mb-3">Quick Stats</h3>
           <div className="grid grid-cols-3 gap-2">
-            {QUICK_STATS.map((stat) => (
+            {quickStats.map((stat) => (
               <div
                 key={stat.label}
                 className="p-3 rounded-lg bg-muted/50 text-center"

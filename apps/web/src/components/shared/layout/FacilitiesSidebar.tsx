@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import {
   IconClipboardList as ClipboardText,
+  IconCalendarEvent as CalendarDots,
   IconMapPin as MapPin,
   IconClock as Clock,
   IconBell as Bell,
@@ -27,6 +28,7 @@ const COLLAPSED_WIDTH = 64
 
 const navItems: { href: string; label: string; icon: TablerIcon; activePattern: RegExp; variant?: string; badge?: string }[] = [
   { href: '/facilities', label: 'My Jobs', icon: ClipboardText, activePattern: /^\/facilities$/ },
+  { href: '/facilities/schedule', label: 'Schedule', icon: CalendarDots, activePattern: /^\/facilities\/schedule/ },
   { href: '/facilities/map', label: 'Location Map', icon: MapPin, activePattern: /^\/facilities\/map/ },
   { href: '/facilities/history', label: 'History', icon: Clock, activePattern: /^\/facilities\/history/ },
   { href: '/facilities/alerts', label: 'Alerts', icon: Bell, activePattern: /^\/facilities\/alerts/, variant: 'warning', badge: '2' },
@@ -101,7 +103,7 @@ function NavItem({
   )
 }
 
-interface FacilitiesSidebarProps extends ComponentPropsWithoutRef<'aside'> {}
+type FacilitiesSidebarProps = ComponentPropsWithoutRef<'aside'>
 
 export function FacilitiesSidebar({ className, ...props }: FacilitiesSidebarProps) {
   const pathname = usePathname()
