@@ -9,27 +9,27 @@
 ## Executive Architecture
 
 ```
-Ã¢â€Å’Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€Â¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€Â¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€Â
-Ã¢â€â€š   Web (Next.js)  Ã¢â€â€š Patient Mobile   Ã¢â€â€š  Staff Mobile    Ã¢â€â€š
-Ã¢â€â€š React 19.2.3     Ã¢â€â€š React 18.3.1     Ã¢â€â€š  React 18.3.1    Ã¢â€â€š
-Ã¢â€â€š Tailwind v4.0.14 Ã¢â€â€š NativeWind v4    Ã¢â€â€š  NativeWind v4   Ã¢â€â€š
-Ã¢â€â€š Next.js 16.2.0   Ã¢â€â€š Expo SDK 54      Ã¢â€â€š  Expo SDK 54     Ã¢â€â€š
-Ã¢â€â€š                  Ã¢â€â€š RN 0.81.0        Ã¢â€â€š  RN 0.81.0       Ã¢â€â€š
-Ã¢â€â€Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€Â¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€Â´Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€Â¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€Â´Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€Â¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€Ëœ
-         Ã¢â€â€š                  Ã¢â€â€š                  Ã¢â€â€š
-         Ã¢â€â€Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€Â¼Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€Ëœ
-                            Ã¢â€â€š
-              Ã¢â€Å’Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€“Â¼Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€Â
-              Ã¢â€â€š    @khanect/shared         Ã¢â€â€š
-              Ã¢â€â€š   Zod 4.3.6 + Types        Ã¢â€â€š
-              Ã¢â€â€Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€Â¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€Ëœ
-                            Ã¢â€â€š
-         Ã¢â€Å’Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€Â¼Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€Â
-         Ã¢â€â€š                  Ã¢â€â€š                  Ã¢â€â€š
-   Ã¢â€Å’Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€“Â¼Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€Â    Ã¢â€Å’Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€“Â¼Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€Â   Ã¢â€Å’Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€“Â¼Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€Â
-   Ã¢â€â€š Supabase  Ã¢â€â€š    Ã¢â€â€š  Next.js    Ã¢â€â€š   Ã¢â€â€š   ABDM      Ã¢â€â€š
-   Ã¢â€â€š Postgres  Ã¢â€â€š    Ã¢â€â€š    API      Ã¢â€â€š   Ã¢â€â€š  Adapter    Ã¢â€â€š
-   Ã¢â€â€Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€Ëœ    Ã¢â€â€Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€Ëœ   Ã¢â€â€Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€Ëœ
+┌──────────────────┬──────────────────┬──────────────────┐
+│   Web (Next.js)  │ Patient Mobile   │  Staff Mobile    │
+│ React 19.2.3     │ React 18.3.1     │  React 18.3.1    │
+│ Tailwind v4.0.14 │ NativeWind v4    │  NativeWind v4   │
+│ Next.js 16.2.0   │ Expo SDK 54      │  Expo SDK 54     │
+│                  │ RN 0.81.0        │  RN 0.81.0       │
+└────────┬─────────┴────────┬─────────┴────────┬─────────┘
+         │                  │                  │
+         └──────────────────┼──────────────────┘
+                            │
+              ┌─────────────▼──────────────┐
+              │    @khanect/shared         │
+              │   Zod 4.3.6 + Types        │
+              └─────────────┬──────────────┘
+                            │
+         ┌──────────────────┼──────────────────┐
+         │                  │                  │
+   ┌─────▼─────┐    ┌──────▼──────┐   ┌──────▼──────┐
+   │ Supabase  │    │  Next.js    │   │   ABDM      │
+   │ Postgres  │    │    API      │   │  Adapter    │
+   └───────────┘    └─────────────┘   └─────────────┘
 ```
 
 ### Core Principles
@@ -71,18 +71,18 @@
 ### Web App Structure (Next.js App Router)
 ```
 app/
-Ã¢â€Å“Ã¢â€â‚¬Ã¢â€â‚¬ (auth)/login, /signup           # Auth routes
-Ã¢â€Å“Ã¢â€â‚¬Ã¢â€â‚¬ (dashboard)/                    # Admin persona
-Ã¢â€â€š   Ã¢â€Å“Ã¢â€â‚¬Ã¢â€â‚¬ dashboard, /patients, /schedule
-Ã¢â€â€š   Ã¢â€Å“Ã¢â€â‚¬Ã¢â€â‚¬ billing, /documents, /settings
-Ã¢â€â€š   Ã¢â€â€Ã¢â€â‚¬Ã¢â€â‚¬ analytics, /statistics
-Ã¢â€Å“Ã¢â€â‚¬Ã¢â€â‚¬ (provider)/                     # Clinical persona
-Ã¢â€Å“Ã¢â€â‚¬Ã¢â€â‚¬ (fulfillment)/                  # Service persona  
-Ã¢â€Å“Ã¢â€â‚¬Ã¢â€â‚¬ (facilities)/                   # Facilities persona
-Ã¢â€Å“Ã¢â€â‚¬Ã¢â€â‚¬ api/v1/                         # API routes
-Ã¢â€â€š   Ã¢â€Å“Ã¢â€â‚¬Ã¢â€â‚¬ abdm/*                      # ABDM compliance
-Ã¢â€â€š   Ã¢â€â€Ã¢â€â‚¬Ã¢â€â‚¬ mobile/*                    # Mobile APIs
-Ã¢â€â€Ã¢â€â‚¬Ã¢â€â‚¬ super-admin/                    # Super admin
+├── (auth)/login, /signup           # Auth routes
+├── (dashboard)/                    # Admin persona
+│   ├── dashboard, /patients, /schedule
+│   ├── billing, /documents, /settings
+│   └── analytics, /statistics
+├── (provider)/                     # Clinical persona
+├── (fulfillment)/                  # Service persona  
+├── (facilities)/                   # Facilities persona
+├── api/v1/                         # API routes
+│   ├── abdm/*                      # ABDM compliance
+│   └── mobile/*                    # Mobile APIs
+└── super-admin/                    # Super admin
 ```
 
 ### Layout Architecture
@@ -103,25 +103,25 @@ Each persona has its own AppShell with shared or specific sidebars:
 ### Mobile Structure (Expo Router)
 ```
 mobile-patient/          mobile-staff/
-Ã¢â€Å“Ã¢â€â‚¬Ã¢â€â‚¬ (tabs)/               Ã¢â€Å“Ã¢â€â‚¬Ã¢â€â‚¬ (tabs)/
-Ã¢â€â€š   Ã¢â€Å“Ã¢â€â‚¬Ã¢â€â‚¬ index (home)      Ã¢â€â€š   Ã¢â€Å“Ã¢â€â‚¬Ã¢â€â‚¬ index (rounds)
-Ã¢â€â€š   Ã¢â€Å“Ã¢â€â‚¬Ã¢â€â‚¬ appointments      Ã¢â€â€š   Ã¢â€Å“Ã¢â€â‚¬Ã¢â€â‚¬ tasks
-Ã¢â€â€š   Ã¢â€Å“Ã¢â€â‚¬Ã¢â€â‚¬ records           Ã¢â€â€š   Ã¢â€Å“Ã¢â€â‚¬Ã¢â€â‚¬ scan
-Ã¢â€â€š   Ã¢â€â€Ã¢â€â‚¬Ã¢â€â‚¬ profile           Ã¢â€â€š   Ã¢â€â€Ã¢â€â‚¬Ã¢â€â‚¬ alerts
-Ã¢â€Å“Ã¢â€â‚¬Ã¢â€â‚¬ booking/[type]        Ã¢â€â€Ã¢â€â‚¬Ã¢â€â‚¬ patient/[id]
-Ã¢â€â€Ã¢â€â‚¬Ã¢â€â‚¬ auth/                 Ã¢â€â€Ã¢â€â‚¬Ã¢â€â‚¬ auth/
+├── (tabs)/               ├── (tabs)/
+│   ├── index (home)      │   ├── index (rounds)
+│   ├── appointments      │   ├── tasks
+│   ├── records           │   ├── scan
+│   └── profile           │   └── alerts
+├── booking/[type]        └── patient/[id]
+└── auth/                 └── auth/
 ```
 
 ### Feature Organization
 ```
 features/                           # Feature-based modules
-Ã¢â€Å“Ã¢â€â‚¬Ã¢â€â‚¬ patients/                       # Patient feature
-Ã¢â€â€š   Ã¢â€Å“Ã¢â€â‚¬Ã¢â€â‚¬ components/                 # PatientCard, PatientList
-Ã¢â€â€š   Ã¢â€Å“Ã¢â€â‚¬Ã¢â€â‚¬ lib/                        # Patient utilities
-Ã¢â€â€š   Ã¢â€â€Ã¢â€â‚¬Ã¢â€â‚¬ types.ts
-Ã¢â€Å“Ã¢â€â‚¬Ã¢â€â‚¬ auth/lib/rbac.ts                # Role-based access
-Ã¢â€Å“Ã¢â€â‚¬Ã¢â€â‚¬ abdm/                           # ABDM compliance
-Ã¢â€â€Ã¢â€â‚¬Ã¢â€â‚¬ mobile/                         # Mobile API handlers
+├── patients/                       # Patient feature
+│   ├── components/                 # PatientCard, PatientList
+│   ├── lib/                        # Patient utilities
+│   └── types.ts
+├── auth/lib/rbac.ts                # Role-based access
+├── abdm/                           # ABDM compliance
+└── mobile/                         # Mobile API handlers
 ```
 
 > **Full architecture**: See `.planning/codebase/ARCHITECTURE.md` for detailed data flow, component hierarchy, and patterns.
@@ -306,7 +306,7 @@ bun run typecheck           # Type check
 | Date | Work | Details |
 |------|------|---------|
 | Feb 24 | Base UI Migration | Removed Radix UI, standardized on `@base-ui-components/react` |
-| Feb 24 | TypeScript Fixes | Fixed Zod 4 API changes (errors Ã¢â€ â€™ issues), test setup |
+| Feb 24 | TypeScript Fixes | Fixed Zod 4 API changes (errors → issues), test setup |
 | Feb 24 | Coss UI Migration | Added `@coss/command`, `@coss/colors-neutral` for Cal.com design system |
 | Feb 24 | Command Palette Update | Migrated to coss command with Base UI Dialog + Autocomplete |
 | Feb 24 | Provider RightSidebar | Added persona-specific sidebar with today's schedule & quick stats |
@@ -321,6 +321,7 @@ bun run typecheck           # Type check
 | Feb 25 | Conformance Test Expansion | Added FHIR mapper conformance tests and mobile rate-limit unit tests |
 | Feb 25 | Web Env Resolution Hardening | Added hybrid env loading (`apps/web` + root fallback), fail-fast proxy env wiring, startup/preflight wrappers, and committed `.env.example` templates |
 | Feb 26 | Schedule UX Action Wiring | Implemented functional schedule controls across admin/provider/fulfillment/facilities routes: refresh, date picker, today/week/month views, event selection/actions, and API-backed add/edit/status flows with retry/error feedback |
+| Feb 26 | Schedule Calendar Grid Views | Redesigned Week and Month schedule views with professional calendar grid layout: ISO week numbering, equal-width day columns, current week highlighting (W9), event positioning by time, and proper month-date isolation |
 
 **Current Focus:** All 21 phases are complete and production-ready; track remaining non-blocking advisories in `.phaseverify/phases/STATUS.md`.
 
@@ -360,9 +361,9 @@ bun run typecheck           # Type check
 | `command.tsx` | `cmdk` | `@coss/command` (Base UI) | Autocomplete pattern |
 
 **Key Changes**:
-- Ã¢Å“â€¦ Using Base UI's native `render` prop (not `asChild` wrapper)
-- Ã¢Å“â€¦ `Positioner` + `Popup` pattern for tooltips
-- Ã¢Å“â€¦ No custom compatibility layers - pure Base UI
+- ✅ Using Base UI's native `render` prop (not `asChild` wrapper)
+- ✅ `Positioner` + `Popup` pattern for tooltips
+- ✅ No custom compatibility layers - pure Base UI
 
 **API Changes**:
 ```tsx
@@ -484,86 +485,86 @@ This project uses a hybrid architecture combining **Carl's Product OS** (skill-b
 ### Architecture Overview
 
 ```
-Ã¢â€Å’Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€Â
-Ã¢â€â€š                        GSD (Conductor)                           Ã¢â€â€š
-Ã¢â€â€š  Ã¢â€Å’Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€Â  Ã¢â€Å’Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€Â  Ã¢â€Å’Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€Â  Ã¢â€Å’Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€Â             Ã¢â€â€š
-Ã¢â€â€š  Ã¢â€â€š Discuss Ã¢â€â€šÃ¢â€â‚¬Ã¢â€“Â¶Ã¢â€â€š  Plan   Ã¢â€â€šÃ¢â€â‚¬Ã¢â€“Â¶Ã¢â€â€š Execute Ã¢â€â€šÃ¢â€â‚¬Ã¢â€“Â¶Ã¢â€â€š Verify  Ã¢â€â€š             Ã¢â€â€š
-Ã¢â€â€š  Ã¢â€â€š  Human  Ã¢â€â€š  Ã¢â€â€š  Human  Ã¢â€â€š  Ã¢â€â€š  Carl   Ã¢â€â€š  Ã¢â€â€š  Human  Ã¢â€â€š             Ã¢â€â€š
-Ã¢â€â€š  Ã¢â€â€šApproval Ã¢â€â€š  Ã¢â€â€šApproval Ã¢â€â€š  Ã¢â€â€š  Skill  Ã¢â€â€š  Ã¢â€â€šApproval Ã¢â€â€š             Ã¢â€â€š
-Ã¢â€â€š  Ã¢â€â€Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€Â¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€Ëœ  Ã¢â€â€Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€Â¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€Ëœ  Ã¢â€â€Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€Â¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€Ëœ  Ã¢â€â€Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€Â¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€Ëœ             Ã¢â€â€š
-Ã¢â€â€š       Ã¢â€â€š            Ã¢â€â€š            Ã¢â€â€š            Ã¢â€â€š                   Ã¢â€â€š
-Ã¢â€â€š       Ã¢â€“Â¼            Ã¢â€“Â¼            Ã¢â€“Â¼            Ã¢â€“Â¼                   Ã¢â€â€š
-Ã¢â€â€š   requirements  architecture  worktrees   security              Ã¢â€â€š
-Ã¢â€â€š   compliance    worktrees     execution   testing               Ã¢â€â€š
-Ã¢â€â€š                 security      checkpoints sign-off              Ã¢â€â€š
-Ã¢â€â€Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€Ëœ
-                              Ã¢â€â€š
-        Ã¢â€Å’Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€Â¼Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€Â
-        Ã¢â€â€š                     Ã¢â€â€š                     Ã¢â€â€š
-   Ã¢â€Å’Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€“Â¼Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€Â          Ã¢â€Å’Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€“Â¼Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€Â          Ã¢â€Å’Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€“Â¼Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€Â
-   Ã¢â€â€šsuperpowersÃ¢â€â€š         Ã¢â€â€šsuperdesignÃ¢â€â€š         Ã¢â€â€šfrontend-Ã¢â€â€š
-   Ã¢â€â€š (backend) Ã¢â€â€š         Ã¢â€â€š(design system)Ã¢â€â€š      Ã¢â€â€š design  Ã¢â€â€š
-   Ã¢â€â€š           Ã¢â€â€š         Ã¢â€â€š           Ã¢â€â€š         Ã¢â€â€š(mobile/ Ã¢â€â€š
-   Ã¢â€â€šFHIR, API, Ã¢â€â€š         Ã¢â€â€štokens,    Ã¢â€â€š         Ã¢â€â€š web)    Ã¢â€â€š
-   Ã¢â€â€šaudit, RLS Ã¢â€â€š         Ã¢â€â€šcomponents,Ã¢â€â€š         Ã¢â€â€š         Ã¢â€â€š
-   Ã¢â€â€š           Ã¢â€â€š         Ã¢â€â€ša11y       Ã¢â€â€š         Ã¢â€â€šscreens, Ã¢â€â€š
-   Ã¢â€â€Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€Ëœ         Ã¢â€â€Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€Ëœ         Ã¢â€â€šforms    Ã¢â€â€š
-                                               Ã¢â€â€Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€Ëœ
+┌─────────────────────────────────────────────────────────────────┐
+│                        GSD (Conductor)                           │
+│  ┌─────────┐  ┌─────────┐  ┌─────────┐  ┌─────────┐             │
+│  │ Discuss │─▶│  Plan   │─▶│ Execute │─▶│ Verify  │             │
+│  │  Human  │  │  Human  │  │  Carl   │  │  Human  │             │
+│  │Approval │  │Approval │  │  Skill  │  │Approval │             │
+│  └────┬────┘  └────┬────┘  └────┬────┘  └────┬────┘             │
+│       │            │            │            │                   │
+│       ▼            ▼            ▼            ▼                   │
+│   requirements  architecture  worktrees   security              │
+│   compliance    worktrees     execution   testing               │
+│                 security      checkpoints sign-off              │
+└─────────────────────────────────────────────────────────────────┘
+                              │
+        ┌─────────────────────┼─────────────────────┐
+        │                     │                     │
+   ┌────▼────┐          ┌────▼────┐          ┌────▼────┐
+   │superpowers│         │superdesign│         │frontend-│
+   │ (backend) │         │(design system)│      │ design  │
+   │           │         │           │         │(mobile/ │
+   │FHIR, API, │         │tokens,    │         │ web)    │
+   │audit, RLS │         │components,│         │         │
+   │           │         │a11y       │         │screens, │
+   └───────────┘         └───────────┘         │forms    │
+                                               └─────────┘
 ```
 
 ### Directory Structure
 
 ```
 .carl/                      # Carl Skills Registry
-Ã¢â€Å“Ã¢â€â‚¬Ã¢â€â‚¬ skills/
-Ã¢â€â€š   Ã¢â€Å“Ã¢â€â‚¬Ã¢â€â‚¬ superpowers/       # Backend/FHIR/API
-Ã¢â€â€š   Ã¢â€â€š   Ã¢â€Å“Ã¢â€â‚¬Ã¢â€â‚¬ skill.yaml
-Ã¢â€â€š   Ã¢â€â€š   Ã¢â€â€Ã¢â€â‚¬Ã¢â€â‚¬ workflows/
-Ã¢â€â€š   Ã¢â€Å“Ã¢â€â‚¬Ã¢â€â‚¬ superdesign/       # Design system
-Ã¢â€â€š   Ã¢â€â€š   Ã¢â€Å“Ã¢â€â‚¬Ã¢â€â‚¬ skill.yaml
-Ã¢â€â€š   Ã¢â€â€š   Ã¢â€â€Ã¢â€â‚¬Ã¢â€â‚¬ workflows/
-Ã¢â€â€š   Ã¢â€â€Ã¢â€â‚¬Ã¢â€â‚¬ frontend-design/   # Mobile/Web UI
-Ã¢â€â€š       Ã¢â€Å“Ã¢â€â‚¬Ã¢â€â‚¬ skill.yaml
-Ã¢â€â€š       Ã¢â€â€Ã¢â€â‚¬Ã¢â€â‚¬ workflows/
-Ã¢â€â€Ã¢â€â‚¬Ã¢â€â‚¬ contexts/              # Git worktrees (isolated)
-    Ã¢â€Å“Ã¢â€â‚¬Ã¢â€â‚¬ backend/           # Only backend code
-    Ã¢â€Å“Ã¢â€â‚¬Ã¢â€â‚¬ shared-ui/         # Only design system
-    Ã¢â€Å“Ã¢â€â‚¬Ã¢â€â‚¬ mobile-app/        # Only mobile apps
-    Ã¢â€â€Ã¢â€â‚¬Ã¢â€â‚¬ web-app/           # Only web app
+├── skills/
+│   ├── superpowers/       # Backend/FHIR/API
+│   │   ├── skill.yaml
+│   │   └── workflows/
+│   ├── superdesign/       # Design system
+│   │   ├── skill.yaml
+│   │   └── workflows/
+│   └── frontend-design/   # Mobile/Web UI
+│       ├── skill.yaml
+│       └── workflows/
+└── contexts/              # Git worktrees (isolated)
+    ├── backend/           # Only backend code
+    ├── shared-ui/         # Only design system
+    ├── mobile-app/        # Only mobile apps
+    └── web-app/           # Only web app
 
 .context7/                  # Documentation Context
-Ã¢â€Å“Ã¢â€â‚¬Ã¢â€â‚¬ config.json            # Indexed documentation sources
-Ã¢â€Å“Ã¢â€â‚¬Ã¢â€â‚¬ indexes/               # Vector indexes
-Ã¢â€â€š   Ã¢â€Å“Ã¢â€â‚¬Ã¢â€â‚¬ fhir-r4/           # HL7 FHIR R4 specs
-Ã¢â€â€š   Ã¢â€Å“Ã¢â€â‚¬Ã¢â€â‚¬ react-19/          # React documentation
-Ã¢â€â€š   Ã¢â€Å“Ã¢â€â‚¬Ã¢â€â‚¬ react-native-076/  # React Native docs
-Ã¢â€â€š   Ã¢â€Å“Ã¢â€â‚¬Ã¢â€â‚¬ supabase-js/       # Supabase client docs
-Ã¢â€â€š   Ã¢â€Å“Ã¢â€â‚¬Ã¢â€â‚¬ nextjs-16/         # Next.js documentation
-Ã¢â€â€š   Ã¢â€Å“Ã¢â€â‚¬Ã¢â€â‚¬ tailwind-v4/       # Tailwind CSS docs
-Ã¢â€â€š   Ã¢â€Å“Ã¢â€â‚¬Ã¢â€â‚¬ abdm-docs/         # ABDM documentation
-Ã¢â€â€š   Ã¢â€â€Ã¢â€â‚¬Ã¢â€â‚¬ project-docs/      # Local .planning/ docs
-Ã¢â€â€Ã¢â€â‚¬Ã¢â€â‚¬ README.md              # Context7 integration guide
+├── config.json            # Indexed documentation sources
+├── indexes/               # Vector indexes
+│   ├── fhir-r4/           # HL7 FHIR R4 specs
+│   ├── react-19/          # React documentation
+│   ├── react-native-076/  # React Native docs
+│   ├── supabase-js/       # Supabase client docs
+│   ├── nextjs-16/         # Next.js documentation
+│   ├── tailwind-v4/       # Tailwind CSS docs
+│   ├── abdm-docs/         # ABDM documentation
+│   └── project-docs/      # Local .planning/ docs
+└── README.md              # Context7 integration guide
 
 .gsd/                       # GSD Phase Gates
-Ã¢â€Å“Ã¢â€â‚¬Ã¢â€â‚¬ phases/
-Ã¢â€â€š   Ã¢â€Å“Ã¢â€â‚¬Ã¢â€â‚¬ 01-discuss/        # Requirements, compliance
-Ã¢â€â€š   Ã¢â€Å“Ã¢â€â‚¬Ã¢â€â‚¬ 02-plan/           # Architecture, security
-Ã¢â€â€š   Ã¢â€Å“Ã¢â€â‚¬Ã¢â€â‚¬ 03-execute/        # Implementation (Carl)
-Ã¢â€â€š   Ã¢â€â€Ã¢â€â‚¬Ã¢â€â‚¬ 04-verify/         # Testing, sign-off
-Ã¢â€â€Ã¢â€â‚¬Ã¢â€â‚¬ templates/
-    Ã¢â€Å“Ã¢â€â‚¬Ã¢â€â‚¬ hipaa-checklist.md
-    Ã¢â€Å“Ã¢â€â‚¬Ã¢â€â‚¬ accessibility-checklist.md
-    Ã¢â€Å“Ã¢â€â‚¬Ã¢â€â‚¬ backend-execution.md
-    Ã¢â€Å“Ã¢â€â‚¬Ã¢â€â‚¬ frontend-execution.md
-    Ã¢â€â€Ã¢â€â‚¬Ã¢â€â‚¬ design-execution.md
+├── phases/
+│   ├── 01-discuss/        # Requirements, compliance
+│   ├── 02-plan/           # Architecture, security
+│   ├── 03-execute/        # Implementation (Carl)
+│   └── 04-verify/         # Testing, sign-off
+└── templates/
+    ├── hipaa-checklist.md
+    ├── accessibility-checklist.md
+    ├── backend-execution.md
+    ├── frontend-execution.md
+    └── design-execution.md
 
 projects/                   # Active GSD Projects
-Ã¢â€Å“Ã¢â€â‚¬Ã¢â€â‚¬ _template/             # Copy for new features
-Ã¢â€â€Ã¢â€â‚¬Ã¢â€â‚¬ feature-*/             # Per-feature folders
-    Ã¢â€Å“Ã¢â€â‚¬Ã¢â€â‚¬ 01-discuss/
-    Ã¢â€Å“Ã¢â€â‚¬Ã¢â€â‚¬ 02-plan/
-    Ã¢â€Å“Ã¢â€â‚¬Ã¢â€â‚¬ 03-execute/
-    Ã¢â€â€Ã¢â€â‚¬Ã¢â€â‚¬ 04-verify/
+├── _template/             # Copy for new features
+└── feature-*/             # Per-feature folders
+    ├── 01-discuss/
+    ├── 02-plan/
+    ├── 03-execute/
+    └── 04-verify/
 ```
 
 ### Skills Reference
@@ -623,10 +624,10 @@ See full example: `projects/feature-patient-consent/`
 
 | Phase | Files | Status |
 |-------|-------|--------|
-| Discuss | `requirements.md`, `compliance-review.md` | Ã¢Å“â€¦ Done |
-| Plan | `architecture.md`, `data-flow.md` | Ã¢ÂÂ³ Active |
-| Execute | `backend-progress.md`, `frontend-progress.md` | Ã¢Â¬Å“ Pending |
-| Verify | `security-scan.md`, `audit.log` | Ã¢Â¬Å“ Pending |
+| Discuss | `requirements.md`, `compliance-review.md` | ✅ Done |
+| Plan | `architecture.md`, `data-flow.md` | ⏳ Active |
+| Execute | `backend-progress.md`, `frontend-progress.md` | ⬜ Pending |
+| Verify | `security-scan.md`, `audit.log` | ⬜ Pending |
 
 ### Context Isolation Benefits
 

@@ -17,7 +17,8 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { useTenant } from '@/features/auth/context/TenantContext'
 import { ScheduleHeader } from '@/features/schedule/components/ScheduleHeader'
-import { WeekGrid } from '@/features/schedule/components/WeekGrid'
+import { WeekTimelineView } from '@/features/schedule/components/WeekTimelineView'
+import { MonthTimelineView } from '@/features/schedule/components/MonthTimelineView'
 import type { ScheduleEvent } from '@/features/schedule/components/scheduleTypes'
 import {
   fetchScheduleEventsForWindow,
@@ -366,26 +367,50 @@ export function SchedulePageContent() {
         />
       </div>
 
-      {eventsWarning ? <div className="mx-8 mt-4 rounded-lg border bg-card px-3 py-2 text-xs text-muted-foreground">{eventsWarning}</div> : null}
+      {eventsWarning && view === 'today' ? <div className="mx-8 mt-4 rounded-lg border bg-card px-3 py-2 text-xs text-muted-foreground">{eventsWarning}</div> : null}
 
       <div className="flex-1">
         {isLoadingEvents && events.length === 0 ? (
           <div className="flex min-h-[50vh] items-center justify-center text-muted-foreground">Loading schedule...</div>
-        ) : events.length === 0 ? (
+        ) : events.length === 0 && view === 'today' ? (
           <div className="flex min-h-[50vh] items-center justify-center text-sm text-muted-foreground">No scheduled items found for this {view}.</div>
         ) : (
           <motion.div key={view} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.2 }} className="h-full">
             {view === 'week' ? (
-              <WeekGrid
+              <WeekTimelineView
                 weekDays={weekDays}
                 events={events}
                 selectedEventId={selectedEventId}
-                onSelectEvent={(event) => setSelectedEventId(event.id)}
+                onSelectEvent={(event) => {
+                  setSelectedEventId(event.id)
+                  setIsActionsOpen(true)
+                }}
                 onOpenEventActions={(event) => {
                   setSelectedEventId(event.id)
                   setIsActionsOpen(true)
                 }}
                 onJoinEvent={(event) => void joinEvent(event)}
+                onViewChange={setView}
+              />
+            ) : view === 'month' ? (
+              <MonthTimelineView
+                referenceDate={referenceDate}
+                events={events}
+                selectedEventId={selectedEventId}
+                onSelectEvent={(event) => {
+                  setSelectedEventId(event.id)
+                  setIsActionsOpen(true)
+                }}
+                onOpenEventActions={(event) => {
+                  setSelectedEventId(event.id)
+                  setIsActionsOpen(true)
+                }}
+                onJoinEvent={(event) => void joinEvent(event)}
+                onDateSelect={(date) => {
+                  setReferenceDate(date)
+                  setWeekStart(getWeekStart(date))
+                }}
+                onViewChange={setView}
               />
             ) : (
               <div className="space-y-5 px-8 py-6">
@@ -418,12 +443,20 @@ export function SchedulePageContent() {
       </div>
 
       <Dialog open={isDateOpen} onOpenChange={setIsDateOpen}>
-        <DialogContent>
+        <DialogContent className="sm:max-w-[400px]">
           <DialogHeader>
             <DialogTitle>Select schedule date</DialogTitle>
             <DialogDescription>Choose a date to move the schedule window.</DialogDescription>
           </DialogHeader>
-          <Calendar mode="single" selected={dateDraft} onSelect={setDateDraft} />
+          <Calendar
+            mode="single"
+            selected={dateDraft}
+            onSelect={setDateDraft}
+            captionLayout="dropdown"
+            fromYear={2020}
+            toYear={2030}
+            className="mx-auto"
+          />
           <DialogFooter>
             <Button variant="outline" onClick={() => setIsDateOpen(false)}>Cancel</Button>
             <Button onClick={() => { if (dateDraft) { setReferenceDate(dateDraft); setWeekStart(getWeekStart(dateDraft)); } setIsDateOpen(false) }}>Apply</Button>
