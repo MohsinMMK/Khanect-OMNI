@@ -3,7 +3,7 @@
 import { useMemo } from 'react'
 import type { ScheduleEvent } from './scheduleTypes'
 import { cn } from '@/lib/utils'
-import { ChevronDown, ChevronLeft, ChevronRight, SlidersHorizontal, User, Video, MapPin } from 'lucide-react'
+import { ChevronLeft, ChevronRight, SlidersHorizontal, User, Video, MapPin } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 
 interface WeekTimelineViewProps {
@@ -14,6 +14,8 @@ interface WeekTimelineViewProps {
   onOpenEventActions?: (event: ScheduleEvent) => void
   onJoinEvent?: (event: ScheduleEvent) => void
   onViewChange?: (view: 'today' | 'week' | 'month') => void
+  onPrev?: () => void
+  onNext?: () => void
 }
 
 const WEEKDAYS = ['MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT', 'SUN']
@@ -41,7 +43,10 @@ export function WeekTimelineView({
   selectedEventId,
   onSelectEvent,
   onOpenEventActions,
+  onJoinEvent,
   onViewChange,
+  onPrev,
+  onNext,
 }: WeekTimelineViewProps) {
   const slotHeight = 80
 
@@ -123,27 +128,14 @@ export function WeekTimelineView({
     <div className="flex h-full flex-col pt-4">
       {/* Header with Date Navigation */}
       <div className="flex items-center justify-between px-8 pb-4">
-        <div className="flex items-center gap-4">
-          <button
-            type="button"
-            className="flex items-center gap-2 text-sm font-medium text-foreground hover:text-foreground/80"
-          >
-            <span className="text-base font-semibold">
-              {weekDays[0]?.toLocaleDateString('en-US', { month: 'long', year: 'numeric' }) || ''}
-            </span>
-            <ChevronDown className="h-4 w-4" />
-          </button>
-          <div className="flex items-center gap-1">
-            <Button variant="ghost" size="icon" className="h-7 w-7">
-              <ChevronLeft className="h-4 w-4" />
-            </Button>
-            <span className="rounded-md bg-white px-2 py-1 text-xs font-medium text-gray-900">
-              W{weekNumber}
-            </span>
-            <Button variant="ghost" size="icon" className="h-7 w-7">
-              <ChevronRight className="h-4 w-4" />
-            </Button>
-          </div>
+        <div className="flex items-center gap-1 rounded-lg border bg-muted/30 p-0.5">
+          <Button variant="ghost" size="icon" className="h-7 w-7 hover:bg-background" onClick={onPrev}>
+            <ChevronLeft className="h-4 w-4" />
+          </Button>
+          <span className="px-2 text-sm font-semibold">Week {weekNumber}</span>
+          <Button variant="ghost" size="icon" className="h-7 w-7 hover:bg-background" onClick={onNext}>
+            <ChevronRight className="h-4 w-4" />
+          </Button>
         </div>
         
         <div className="flex items-center gap-3">

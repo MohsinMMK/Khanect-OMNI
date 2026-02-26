@@ -1,7 +1,7 @@
 'use client'
 
 import { useMemo, useRef, useEffect, useState } from 'react'
-import { ChevronDown, ChevronLeft, ChevronRight, SlidersHorizontal, User, Video, MapPin } from 'lucide-react'
+import { ChevronLeft, ChevronRight, SlidersHorizontal, User, Video, MapPin } from 'lucide-react'
 import type { ScheduleEvent } from './scheduleTypes'
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
@@ -15,6 +15,8 @@ interface MonthTimelineViewProps {
   onJoinEvent?: (event: ScheduleEvent) => void
   onDateSelect?: (date: Date) => void
   onViewChange?: (view: 'today' | 'week' | 'month') => void
+  onPrev?: () => void
+  onNext?: () => void
 }
 
 const WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
@@ -51,8 +53,11 @@ export function MonthTimelineView({
   selectedEventId,
   onSelectEvent,
   onOpenEventActions,
+  onJoinEvent,
   onDateSelect,
   onViewChange,
+  onPrev,
+  onNext,
 }: MonthTimelineViewProps) {
   const gridRef = useRef<HTMLDivElement>(null)
   const slotHeight = 64
@@ -187,27 +192,14 @@ export function MonthTimelineView({
     <div className="flex h-full flex-col pt-4">
       {/* Header with Date Navigation */}
       <div className="flex items-center justify-between px-8 pb-4">
-        <div className="flex items-center gap-4">
-          <button
-            type="button"
-            className="flex items-center gap-2 text-sm font-medium text-foreground hover:text-foreground/80"
-          >
-            <span className="text-base font-semibold">{safeDate.toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}</span>
-            <ChevronDown className="h-4 w-4" />
-          </button>
-          <div className="flex items-center gap-1">
-            <Button variant="ghost" size="icon" className="h-7 w-7">
-              <ChevronLeft className="h-4 w-4" />
-            </Button>
-            <span className="rounded-md bg-white px-2 py-1 text-xs font-medium text-gray-900">
-              W{currentWeekIndex >= 0 && weeks[currentWeekIndex] ? 
-                getISOWeekNumber(weeks[currentWeekIndex][0]) : 
-                (weeks[0] ? getISOWeekNumber(weeks[0][0]) : 1)}
-            </span>
-            <Button variant="ghost" size="icon" className="h-7 w-7">
-              <ChevronRight className="h-4 w-4" />
-            </Button>
-          </div>
+        <div className="flex items-center gap-1 rounded-lg border bg-muted/30 p-0.5">
+          <Button variant="ghost" size="icon" className="h-7 w-7 hover:bg-background" onClick={onPrev}>
+            <ChevronLeft className="h-4 w-4" />
+          </Button>
+          <span className="px-2 text-sm font-semibold">{safeDate.toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}</span>
+          <Button variant="ghost" size="icon" className="h-7 w-7 hover:bg-background" onClick={onNext}>
+            <ChevronRight className="h-4 w-4" />
+          </Button>
         </div>
         
         <div className="flex items-center gap-3">

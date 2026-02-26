@@ -19,6 +19,7 @@ import { useTenant } from '@/features/auth/context/TenantContext'
 import { ScheduleHeader } from '@/features/schedule/components/ScheduleHeader'
 import { WeekTimelineView } from '@/features/schedule/components/WeekTimelineView'
 import { MonthTimelineView } from '@/features/schedule/components/MonthTimelineView'
+import { DayTimelineView } from '@/features/schedule/components/DayTimelineView'
 import type { ScheduleEvent } from '@/features/schedule/components/scheduleTypes'
 import {
   fetchScheduleEventsForWindow,
@@ -100,17 +101,6 @@ const formatStatus = (status: string) => status.replace(/_/g, ' ').replace(/\b\w
 const isEditableAppointment = (event: ScheduleEvent | null) =>
   Boolean(event?.sourceType === 'appointment' && event.sourceId)
 
-const getRangeLabel = (view: ViewMode, referenceDate: Date, weekStart: Date) => {
-  if (view === 'today') return referenceDate.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
-  if (view === 'month') return referenceDate.toLocaleDateString('en-US', { month: 'long', year: 'numeric' })
-
-  const weekEnd = addDays(weekStart, 6)
-  const startMonth = weekStart.toLocaleDateString('en-US', { month: 'short' })
-  const endMonth = weekEnd.toLocaleDateString('en-US', { month: 'short' })
-  if (startMonth === endMonth) return `${startMonth} ${weekStart.getDate()} - ${weekEnd.getDate()}, ${weekEnd.getFullYear()}`
-  return `${startMonth} ${weekStart.getDate()} - ${endMonth} ${weekEnd.getDate()}, ${weekEnd.getFullYear()}`
-}
-
 export function SchedulePageContent() {
   const { isLoading: isTenantLoading, tenant, profile } = useTenant()
   const [view, setView] = useState<ViewMode>('week')
@@ -141,11 +131,6 @@ export function SchedulePageContent() {
   const weekDays = useMemo(
     () => Array.from({ length: 7 }, (_, index) => addDays(weekStart, index)),
     [weekStart]
-  )
-
-  const rangeLabel = useMemo(
-    () => getRangeLabel(view, referenceDate, weekStart),
-    [view, referenceDate, weekStart]
   )
 
   const windowRange = useMemo(() => {
@@ -316,18 +301,6 @@ export function SchedulePageContent() {
     toast.info(copied ? 'No join URL. Event details copied.' : 'No join URL for this event.')
   }
 
-  const groupedEvents = useMemo(() => {
-    const map = new Map<string, ScheduleEvent[]>()
-    for (const event of [...events].sort((a, b) => (Date.parse(a.startsAt ?? '') || 0) - (Date.parse(b.startsAt ?? '') || 0))) {
-      if (!event.startsAt) continue
-      const key = startOfDay(new Date(event.startsAt)).toISOString()
-      const list = map.get(key) ?? []
-      list.push(event)
-      map.set(key, list)
-    }
-    return Array.from(map.entries())
-  }, [events])
-
   if (isTenantLoading) {
     return <div className="flex min-h-[50vh] items-center justify-center text-muted-foreground">Loading...</div>
   }
@@ -336,28 +309,6 @@ export function SchedulePageContent() {
     <div className="flex flex-col">
       <div className="border-b border-muted-foreground/10 bg-cream px-8 pb-3 pt-4">
         <ScheduleHeader
-          rangeLabel={rangeLabel}
-          view={view}
-          onViewChange={setView}
-          onPrev={() => {
-            const next = view === 'month' ? addMonths(referenceDate, -1) : view === 'today' ? addDays(referenceDate, -1) : addDays(weekStart, -7)
-            setReferenceDate(next)
-            setWeekStart(getWeekStart(next))
-          }}
-          onNext={() => {
-            const next = view === 'month' ? addMonths(referenceDate, 1) : view === 'today' ? addDays(referenceDate, 1) : addDays(weekStart, 7)
-            setReferenceDate(next)
-            setWeekStart(getWeekStart(next))
-          }}
-          onToday={() => {
-            const now = new Date()
-            setReferenceDate(now)
-            setWeekStart(getWeekStart(now))
-          }}
-          onOpenDatePicker={() => {
-            setDateDraft(referenceDate)
-            setIsDateOpen(true)
-          }}
           onRefresh={() => void loadEvents(true)}
           onAddEvent={() => void openCreateForm()}
           onEditEvent={openEditForm}
@@ -367,13 +318,11 @@ export function SchedulePageContent() {
         />
       </div>
 
-      {eventsWarning && view === 'today' ? <div className="mx-8 mt-4 rounded-lg border bg-card px-3 py-2 text-xs text-muted-foreground">{eventsWarning}</div> : null}
+
 
       <div className="flex-1">
         {isLoadingEvents && events.length === 0 ? (
           <div className="flex min-h-[50vh] items-center justify-center text-muted-foreground">Loading schedule...</div>
-        ) : events.length === 0 && view === 'today' ? (
-          <div className="flex min-h-[50vh] items-center justify-center text-sm text-muted-foreground">No scheduled items found for this {view}.</div>
         ) : (
           <motion.div key={view} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.2 }} className="h-full">
             {view === 'week' ? (
@@ -391,6 +340,16 @@ export function SchedulePageContent() {
                 }}
                 onJoinEvent={(event) => void joinEvent(event)}
                 onViewChange={setView}
+                onPrev={() => {
+                  const next = addDays(weekStart, -7)
+                  setReferenceDate(next)
+                  setWeekStart(getWeekStart(next))
+                }}
+                onNext={() => {
+                  const next = addDays(weekStart, 7)
+                  setReferenceDate(next)
+                  setWeekStart(getWeekStart(next))
+                }}
               />
             ) : view === 'month' ? (
               <MonthTimelineView
@@ -411,32 +370,43 @@ export function SchedulePageContent() {
                   setWeekStart(getWeekStart(date))
                 }}
                 onViewChange={setView}
+                onPrev={() => {
+                  const next = addMonths(referenceDate, -1)
+                  setReferenceDate(next)
+                  setWeekStart(getWeekStart(next))
+                }}
+                onNext={() => {
+                  const next = addMonths(referenceDate, 1)
+                  setReferenceDate(next)
+                  setWeekStart(getWeekStart(next))
+                }}
               />
             ) : (
-              <div className="space-y-5 px-8 py-6">
-                {groupedEvents.map(([dayKey, dayEvents]) => (
-                  <section key={dayKey} className="space-y-2">
-                    <h2 className="text-sm font-semibold text-foreground/80">{new Date(dayKey).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' })}</h2>
-                    {dayEvents.map((event) => (
-                      <button
-                        key={event.id}
-                        type="button"
-                        onClick={() => setSelectedEventId(event.id)}
-                        className={`flex w-full items-center justify-between rounded-lg border bg-card p-3 text-left ${selectedEventId === event.id ? 'border-ring' : 'border-border hover:border-muted-foreground/40'}`}
-                      >
-                        <div>
-                          <p className="text-sm font-medium">{event.title}</p>
-                          <p className="text-xs text-muted-foreground">{event.startTime} - {event.endTime}{event.location ? ` • ${event.location}` : ''}</p>
-                        </div>
-                        <div className="flex items-center gap-2">
-                          {event.joinable ? <Button size="sm" variant="outline" onClick={(clickEvent) => { clickEvent.stopPropagation(); void joinEvent(event) }}>Join</Button> : null}
-                          <Button size="sm" variant="ghost" onClick={(clickEvent) => { clickEvent.stopPropagation(); setSelectedEventId(event.id); setIsActionsOpen(true) }}>Actions</Button>
-                        </div>
-                      </button>
-                    ))}
-                  </section>
-                ))}
-              </div>
+              <DayTimelineView
+                date={referenceDate}
+                events={events}
+                selectedEventId={selectedEventId}
+                onSelectEvent={(event) => {
+                  setSelectedEventId(event.id)
+                  setIsActionsOpen(true)
+                }}
+                onOpenEventActions={(event) => {
+                  setSelectedEventId(event.id)
+                  setIsActionsOpen(true)
+                }}
+                onJoinEvent={(event) => void joinEvent(event)}
+                onViewChange={setView}
+                onPrev={() => {
+                  const next = addDays(referenceDate, -1)
+                  setReferenceDate(next)
+                  setWeekStart(getWeekStart(next))
+                }}
+                onNext={() => {
+                  const next = addDays(referenceDate, 1)
+                  setReferenceDate(next)
+                  setWeekStart(getWeekStart(next))
+                }}
+              />
             )}
           </motion.div>
         )}

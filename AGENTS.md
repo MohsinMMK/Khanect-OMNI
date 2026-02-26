@@ -322,6 +322,7 @@ bun run typecheck           # Type check
 | Feb 25 | Web Env Resolution Hardening | Added hybrid env loading (`apps/web` + root fallback), fail-fast proxy env wiring, startup/preflight wrappers, and committed `.env.example` templates |
 | Feb 26 | Schedule UX Action Wiring | Implemented functional schedule controls across admin/provider/fulfillment/facilities routes: refresh, date picker, today/week/month views, event selection/actions, and API-backed add/edit/status flows with retry/error feedback |
 | Feb 26 | Schedule Calendar Grid Views | Redesigned Week and Month schedule views with professional calendar grid layout: ISO week numbering, equal-width day columns, current week highlighting (W9), event positioning by time, and proper month-date isolation |
+| Feb 26 | Schedule Page Overhaul | Simplified main header to greeting + action buttons only; moved all navigation to view-specific sub-headers; unified Day/Week/Month grid layouts with card-style navigation (◀ Week 9 ▶ / ◀ February 2026 ▶ / ◀ Thursday, Feb 26 ▶); removed duplicate date pickers and view tabs; added DayTimelineView component for single-day grid view |
 
 **Current Focus:** All 21 phases are complete and production-ready; track remaining non-blocking advisories in `.phaseverify/phases/STATUS.md`.
 
