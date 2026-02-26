@@ -1,4 +1,6 @@
 # The Complete Spacing Systems Playbook
+Last Updated: 2026-02-26
+
 ## A Comprehensive Guide Based on Sajid's Methodology (@whosajid / @sajidlearning)
 
 ---
@@ -1172,3 +1174,4 @@ Is it page-level separation?
 ---
 
 *"Spacing is the invisible ingredient that makes designs feel intentional. Master it, and everything else becomes easier."* — Sajid
+

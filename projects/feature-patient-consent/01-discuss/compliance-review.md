@@ -1,4 +1,6 @@
 # Compliance Review: Patient Consent
+Last Updated: 2026-02-26
+
 
 > GSD Phase: 01-Discuss
 
@@ -36,3 +38,4 @@
 - [ ] Product Owner: APPROVED
 
 **Status**: ✅ Ready for Plan phase
+

@@ -35,6 +35,8 @@
 **How to verify:**
 ```bash
 # Check sync endpoint exists
+Last Updated: 2026-02-26
+
 ls apps/web/src/app/api/v1/mobile/sync
 ```
 
@@ -122,4 +124,5 @@ bun run preflight:web-runtime
 ---
 
 **Template Version:** 1.0
+
 

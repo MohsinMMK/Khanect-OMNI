@@ -1,4 +1,6 @@
 # Architecture: Patient Consent
+Last Updated: 2026-02-26
+
 
 > GSD Phase: 02-Plan
 
@@ -72,3 +74,4 @@ CREATE TABLE consent_artifacts (
 - mobile-app: ~5,000 tokens (screen + logic)
 
 **Total**: ~14,000 tokens vs 50,000+ full codebase
+

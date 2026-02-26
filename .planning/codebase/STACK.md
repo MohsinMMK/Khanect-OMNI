@@ -1,4 +1,6 @@
 # Khanect Omni Health - Technology Stack
+Last Updated: 2026-02-26
+
 
 > Multi-tenant Hospital Management SaaS Platform
 > **Last Updated**: February 23, 2026
@@ -185,3 +187,4 @@ Each theme has both light and dark variants using CSS custom properties.
 ---
 
 **Note**: Mobile apps use Expo SDK 54 which requires React Native 0.81.0. Web app uses React 19.2.3 which is the latest stable version for Next.js 16.2.0.
+

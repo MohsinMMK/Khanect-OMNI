@@ -4,6 +4,8 @@ description: Get Shit Done (GSD) - A spec-driven development workflow for reliab
 ---
 
 # Get Shit Done (GSD)
+Last Updated: 2026-02-26
+
 
 A spec-driven development system that solves context rot through structured project initialization, research-driven planning, and wave-based parallel execution.
 
@@ -259,3 +261,4 @@ Plans with `autonomous: false` pause for user input:
    → Runs only gap closure plans
 4. Verifier re-runs automatically
 ```
+

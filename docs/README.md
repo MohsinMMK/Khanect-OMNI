@@ -1,4 +1,6 @@
 # Khanect OMNI Design System Documentation
+Last Updated: 2026-02-26
+
 
 > **Hospital Management SaaS Design System Documentation**
 
@@ -185,3 +187,4 @@ open .planning/research/playbooks/COMPONENT_DESIGN_PLAYBOOK.md
 
 **Version:** 1.1.0  
 **Last Updated:** 2026-02-23
+

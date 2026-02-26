@@ -1,4 +1,6 @@
 # Integration Examples
+Last Updated: 2026-02-26
+
 ## Khanect OMNI Design System
 
 > **Purpose:** Practical examples showing how Typography, Spacing, Color, Animation, and Layout systems work together in real components.
@@ -840,3 +842,4 @@ For every component, verify:
 
 > **Version:** 1.0.0  
 > **Last Updated:** 2026-02-13
+

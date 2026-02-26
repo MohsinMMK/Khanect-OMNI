@@ -1,4 +1,6 @@
 # Architecture: Base UI Migration
+Last Updated: 2026-02-26
+
 
 ## Current State
 
@@ -116,3 +118,4 @@ If issues arise:
 1. Revert file changes
 2. Restore `radix-ui` import
 3. Re-install dependency if removed
+

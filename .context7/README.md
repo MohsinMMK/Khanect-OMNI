@@ -1,4 +1,6 @@
 # Context7 Integration for Khanect Omni Health
+Last Updated: 2026-02-26
+
 
 > **Real-time documentation context for Carl + GSD workflow**
 
@@ -145,3 +147,4 @@ See `config.json` for:
 ---
 
 **Last Updated**: 2026-02-23
+

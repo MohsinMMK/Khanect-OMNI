@@ -1,4 +1,6 @@
 # Feature: Patient Consent Management
+Last Updated: 2026-02-26
+
 
 ## User Stories
 
@@ -25,3 +27,4 @@
 - HIPAA: PHI handling, audit logging
 - ABDM: Consent artifact format
 - DPDP: Purpose limitation, data minimization
+

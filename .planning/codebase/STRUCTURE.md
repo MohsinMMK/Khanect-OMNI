@@ -1,4 +1,6 @@
 # Khanect Omni Health - Directory Structure
+Last Updated: 2026-02-26
+
 
 ```
 D:\Khanect OMNI
@@ -249,3 +251,4 @@ D:\Khanect OMNI
 | `AGENTS.md` | Project documentation |
 | `CLAUDE.md` | Claude-specific context |
 | `GEMINI.md` | Gemini-specific context |
+

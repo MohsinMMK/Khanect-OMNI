@@ -1,4 +1,6 @@
 # Left Sidebar Component Documentation
+Last Updated: 2026-02-26
+
 
 > **File:** `src/components/shared/layout/Sidebar.tsx`
 > **Last Updated:** February 2026
@@ -376,3 +378,4 @@ When modifying the Sidebar:
 - [ ] Ensure collapsed items use `w-9 mx-auto justify-center`
 - [ ] Hide grouped card border/bg when collapsed (`border-transparent bg-transparent`)
 - [ ] Run `bun run build` to check for errors
+

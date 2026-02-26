@@ -1,4 +1,6 @@
 # Khanect Omni Health
+Last Updated: 2026-02-26
+
 
 **Multi-tenant Hospital Management SaaS Platform**
 
@@ -145,3 +147,4 @@ This repository contains agent-specific documentation:
 ## License
 
 Proprietary software developed by Khanect AI Automation Agency.
+

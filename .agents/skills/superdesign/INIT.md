@@ -1,3 +1,5 @@
+Last Updated: 2026-02-26
+
 You are performing a **SuperDesign Init** — analyzing this repository to build UI context files that SuperDesign agent will use for design tasks.
 
 ## Output Directory
@@ -111,3 +113,4 @@ Prioritize the most important/complex pages (home, dashboard, settings, etc.). S
 
 ## Key Principle: INCLUDE ACTUAL CODE
 The init files should contain **actual implementation code** (.tsx, .css, .ts), not just documentation or descriptions. SuperDesign needs real code to reproduce UI accurately. Be generous with the content — more context is always better than less.
+

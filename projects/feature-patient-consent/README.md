@@ -1,4 +1,6 @@
 # Project: Patient Consent Management
+Last Updated: 2026-02-26
+
 
 > **GSD + Carl Hybrid Workflow Demo**
 
@@ -49,3 +51,4 @@
 ---
 
 **Template**: Copy from `projects/_template/`
+

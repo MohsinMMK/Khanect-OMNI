@@ -3,6 +3,8 @@ description: Sync CLAUDE.md and GEMINI.md from AGENTS.md after editing
 ---
 
 # Sync Agent Config Files
+Last Updated: 2026-02-26
+
 
 AGENTS.md is the single source of truth. CLAUDE.md and GEMINI.md are auto-generated copies.
 
@@ -42,3 +44,4 @@ bash scripts/sync-agent-configs.sh
 1. **Never edit CLAUDE.md or GEMINI.md directly** — always edit AGENTS.md
 2. After editing AGENTS.md, either commit (auto-syncs) or run the manual script
 3. All three files should always be byte-identical
+

@@ -1,4 +1,6 @@
 # Visual Hierarchy & Fixing Boring UIs: The Complete Playbook
+Last Updated: 2026-02-26
+
 
 > **A Comprehensive Guide Based on Sajid's Design Philosophy**  
 > **Channel:** @whosajid / @sajidlearning  
@@ -1095,3 +1097,4 @@ For rapid UI improvements, focus on these high-impact changes:
 ---
 
 *This playbook is a living document. Update as design patterns evolve and new insights are gained from user testing.*
+

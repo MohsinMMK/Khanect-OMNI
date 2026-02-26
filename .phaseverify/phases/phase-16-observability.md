@@ -35,6 +35,8 @@
 **How to verify:**
 ```bash
 # Check error tracking config
+Last Updated: 2026-02-26
+
 ls apps/web/sentry.client.config.ts
 ```
 
@@ -162,6 +164,7 @@ ls apps/web/src/lib/jobs
 ---
 
 **Template Version:** 1.0
+
 
 
 

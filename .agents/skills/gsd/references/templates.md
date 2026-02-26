@@ -1,4 +1,6 @@
 # GSD File Templates
+Last Updated: 2026-02-26
+
 
 ## PROJECT.md
 
@@ -266,3 +268,4 @@ npm test
 npm run test:e2e
 ```
 ```
+

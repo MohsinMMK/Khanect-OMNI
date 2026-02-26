@@ -1,4 +1,6 @@
 # Sajid Animations Playbook
+Last Updated: 2026-02-26
+
 
 > **Ultra-Detailed Research on Purposeful Web Animations**  
 > Based on Sajid's YouTube Content (@whosajid / @sajidlearning)  
@@ -1085,3 +1087,4 @@ const buttonTransition = 'all 200ms ease-out';
 ---
 
 *This playbook was created as a UI/UX research deliverable for Khanect OMNI Hospital Management SaaS. All principles adapted from Sajid's YouTube content and general animation best practices.*
+

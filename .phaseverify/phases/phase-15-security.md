@@ -40,6 +40,8 @@
 
 ```bash
 # Ensure hardening migration is applied in the target Supabase project
+Last Updated: 2026-02-26
+
 # (expect migration name: `harden_service_role_policies`)
 ```
 
@@ -172,6 +174,7 @@ rg -n "password|secret|api[_-]?key|service_role" apps/web/src
 ---
 
 **Template Version:** 1.0
+
 
 
 

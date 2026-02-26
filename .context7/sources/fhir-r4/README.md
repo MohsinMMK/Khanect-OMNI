@@ -1,4 +1,6 @@
 # FHIR R4 Documentation
+Last Updated: 2026-02-26
+
 
 This directory contains HL7 FHIR R4 specification documentation for the Context7 index.
 
@@ -29,3 +31,4 @@ Download from: https://hl7.org/fhir/R4/downloads.html
 ## Usage
 
 These files are indexed by Context7 to provide FHIR context for the superpowers skill.
+

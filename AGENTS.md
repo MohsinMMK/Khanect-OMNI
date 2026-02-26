@@ -578,6 +578,8 @@ projects/                   # Active GSD Projects
 **1. GSD Discuss Phase** (Human)
 ```bash
 # Create project from template
+Last Updated: 2026-02-26
+
 cp -r projects/_template projects/feature-[name]
 
 # Fill in:
@@ -728,5 +730,6 @@ Project verification artifacts are maintained under `.phaseverify/`.
 | Medium | Mutable SQL function `search_path` advisories | DB security posture | Set explicit `search_path` on security-sensitive functions and re-run advisors |
 | Medium | Leaked password protection disabled | Auth posture | Enable leaked-password protection in Supabase Auth settings |
 | Low | Live distributed limiter smoke test with real Upstash credentials was not executed in this shell | Ops validation | Run post-deploy multi-instance 429 test |
+
 
 

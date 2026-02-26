@@ -1,4 +1,6 @@
 # Documents Base Page Specification
+Last Updated: 2026-02-26
+
 
 > **File:** `src/features/documents/components/DocumentsPage.tsx`
 > **Route:** `/documents`
@@ -124,3 +126,4 @@ DocumentsPage
 - [ ] Keep hover action pattern (opacity transition)
 - [ ] Verify RightSidebar hidden on this route
 - [ ] Run `bun run build` to check for errors
+

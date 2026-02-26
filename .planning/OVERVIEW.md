@@ -1,4 +1,6 @@
 # Khanect Omni Health - Project Overview
+Last Updated: 2026-02-26
+
 
 ## What This Is
 
@@ -124,3 +126,4 @@ See `.planning/FIXES.md` for details.
 ### Phase 13-21: Mobile & Compliance ✅
 
 See `AGENTS.md` for phases 13-21 (Mobile apps, ABDM compliance, etc.).
+

@@ -1,3 +1,5 @@
+Last Updated: 2026-02-26
+
 ﻿# Phase 12: Settings & Documents
 
 ## Metadata
@@ -44,3 +46,4 @@ rg -n "DocumentsPage|documents" .planning/specs/DOCUMENTS_PAGE.md -S
 ---
 
 **Template Version:** 1.1
+

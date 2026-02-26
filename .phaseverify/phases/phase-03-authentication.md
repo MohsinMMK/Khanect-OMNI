@@ -1,3 +1,5 @@
+Last Updated: 2026-02-26
+
 ﻿# Phase 03: Authentication
 
 ## Metadata
@@ -51,3 +53,4 @@ rg -n "profile|trigger|on_auth_user_created" supabase/migrations -S
 ---
 
 **Template Version:** 1.1
+

@@ -1,4 +1,6 @@
 # CSS Tips & Techniques: The Ultimate Playbook
+Last Updated: 2026-02-26
+
 ## Based on Sajid's YouTube Channel (@whosajid / @sajidlearning)
 
 ---
@@ -1967,3 +1969,4 @@ This playbook represents a comprehensive guide to modern CSS based on Sajid's Yo
 **Version**: 1.0  
 **Pages**: 10+  
 **Code Examples**: 100+
+

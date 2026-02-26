@@ -1,4 +1,6 @@
 # Design Tokens Reference
+Last Updated: 2026-02-26
+
 ## Khanect OMNI Master Token System
 
 > **Purpose:** Single source of truth for all design tokens. Resolves inconsistencies found across 9 design playbooks.
@@ -536,3 +538,4 @@ export type Tokens = typeof tokens;
 > **Version:** 1.1.0  
 > **Last Updated:** 2026-02-14  
 > **Related Playbooks:** See `../playbooks/` for detailed design guidance
+

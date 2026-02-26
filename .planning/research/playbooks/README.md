@@ -1,4 +1,6 @@
 # Design System Playbooks
+Last Updated: 2026-02-26
+
 
 > **Comprehensive Design System Reference Material**
 
@@ -88,3 +90,4 @@ Read all playbooks + source research in `.planning/research/`
 - Implementation guides: `../guides/`
 - Source research: `../../.planning/research/`
 - Project overview: `../../AGENTS.md`
+

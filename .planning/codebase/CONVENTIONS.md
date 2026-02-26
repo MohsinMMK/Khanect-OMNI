@@ -1,4 +1,6 @@
 # Khanect Omni Health - Coding Conventions
+Last Updated: 2026-02-26
+
 
 ## File Organization
 
@@ -481,3 +483,4 @@ describe('PatientCard', () => {
   });
 });
 ```
+

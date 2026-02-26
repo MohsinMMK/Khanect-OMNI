@@ -1,4 +1,6 @@
 # Implementation Guides
+Last Updated: 2026-02-26
+
 
 > **Practical Documentation for Day-to-Day Development**
 
@@ -147,3 +149,4 @@ guides/
 - Detailed theory: `../playbooks/`
 - Source research: `../../.planning/research/`
 - Project overview: `../../AGENTS.md`
+

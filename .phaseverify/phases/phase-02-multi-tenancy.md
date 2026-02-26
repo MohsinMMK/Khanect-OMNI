@@ -1,3 +1,5 @@
+Last Updated: 2026-02-26
+
 ﻿# Phase 02: Multi-Tenancy Core
 
 ## Metadata
@@ -47,3 +49,4 @@ rg -n "organization|tenant" "apps/web/src/app/(auth)/signup/page.tsx" -S
 ---
 
 **Template Version:** 1.1
+

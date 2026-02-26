@@ -1,4 +1,6 @@
 # Phase Verification Folder Structure
+Last Updated: 2026-02-26
+
 
 Compact map of the `.phaseverify/` layout.
 
@@ -33,3 +35,4 @@ Compact map of the `.phaseverify/` layout.
 ---
 
 Framework version: 1.2
+

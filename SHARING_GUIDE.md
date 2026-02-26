@@ -176,6 +176,8 @@ Replace `GITHUB_README.example.md` content with:
 
 ```markdown
 # Phase Verification Skill
+Last Updated: 2026-02-26
+
 
 > Reusable skill for autonomous phase-based project verification
 
@@ -290,4 +292,5 @@ After sharing, ask for:
 ---
 
 **Ready to share?** Pick Option 1 (GitHub) and start there! ðŸš€
+
 

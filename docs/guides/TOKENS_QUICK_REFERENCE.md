@@ -1,4 +1,6 @@
 # Tokens Quick Reference
+Last Updated: 2026-02-26
+
 ## Khanect OMNI Design System
 
 > **Purpose:** One-page cheat sheet for the most commonly used design tokens. Keep this open while coding.
@@ -342,3 +344,4 @@ rg "app-color-theme|data-color-theme|color-theme-changed" src/
 ---
 
 > **Last Updated:** 2026-02-14
+

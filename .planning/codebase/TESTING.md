@@ -1,4 +1,6 @@
 # Khanect Omni Health - Testing Guide
+Last Updated: 2026-02-26
+
 
 ## Current State
 
@@ -432,3 +434,4 @@ Add to `apps/web/package.json`:
 - [ ] Test all new features
 - [ ] Update tests for changed features
 - [ ] Regular E2E test runs
+

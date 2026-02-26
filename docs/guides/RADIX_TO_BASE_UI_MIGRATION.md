@@ -1,4 +1,6 @@
 # Radix UI to Base UI Migration Guide
+Last Updated: 2026-02-26
+
 
 > **Migration Date**: February 23, 2026  
 > **Status**: In Progress
@@ -204,3 +206,4 @@ apps/web/src/components/ui/
 - [Base UI Documentation](https://base-ui.com/react/overview/quick-start)
 - [Component API Reference](https://base-ui.com/react/components/dialog)
 - [Migration from Radix](https://base-ui.com/react/overview/migration)
+

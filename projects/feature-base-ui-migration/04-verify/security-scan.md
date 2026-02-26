@@ -1,4 +1,6 @@
 # Security Scan: Base UI Migration
+Last Updated: 2026-02-26
+
 
 ## Scope
 
@@ -74,3 +76,4 @@ The migration from Radix UI to Base UI:
 
 **Scanned By**: Carl (AI Assistant)  
 **Date**: 2026-02-24
+

@@ -1,4 +1,6 @@
 # Patient Detail Page Specification
+Last Updated: 2026-02-26
+
 
 > **Files:**
 >
@@ -125,3 +127,4 @@ bg-card rounded-2xl border border-border p-5 shadow-sm
 - [ ] Left sidebar should be `sticky top-24`
 - [ ] Charts must use `--chart-*` CSS variables
 - [ ] Run `bun run build` to check for errors
+

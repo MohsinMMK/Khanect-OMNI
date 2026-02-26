@@ -1,4 +1,6 @@
 # GSD Subagent Types
+Last Updated: 2026-02-26
+
 
 Reference for spawning GSD subagents with proper roles and context.
 
@@ -160,3 +162,4 @@ Task: {task_number}/{total}
 
 **Output:**
 - `.planning/codebase/*.md` files
+

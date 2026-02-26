@@ -1,4 +1,6 @@
 # Component Design Playbook
+Last Updated: 2026-02-26
+
 
 > **Source:** Sajid's YouTube Channel + Jan Marshal (shadcn/ui deep-dive)  
 > **Target:** Khanect OMNI Hospital SaaS  
@@ -1504,3 +1506,4 @@ src/components/
 ---
 
 *This playbook is a living document. Update it as the project evolves and new patterns emerge.*
+

@@ -1,4 +1,6 @@
 # Bento Grid Specification
+Last Updated: 2026-02-26
+
 
 > **Last Updated:** February 2026
 
@@ -320,3 +322,4 @@ export interface BentoStat {
 
 - Confirm patient list + visit detail section is unchanged.
 - Confirm spacing around bento and adjacent sections is stable.
+

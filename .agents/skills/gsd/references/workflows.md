@@ -1,4 +1,6 @@
 # GSD Workflow Details
+Last Updated: 2026-02-26
+
 
 ## new-project Workflow
 
@@ -276,3 +278,4 @@ Task(
   Verify previous commits, continue from resume point."
 )
 ```
+

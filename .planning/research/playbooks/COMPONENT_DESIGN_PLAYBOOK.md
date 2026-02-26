@@ -1,4 +1,6 @@
 # 📚 Component Design Playbook
+Last Updated: 2026-02-26
+
 ## A Comprehensive Guide to Building Scalable UI Components
 
 > **Based on:** Sajid's Design Philosophy (@whosajid) + Modern Design System Best Practices  
@@ -2654,3 +2656,4 @@ This playbook provides a comprehensive guide to component design based on:
 
 *Last Updated: February 2026*  
 *For Khanect OMNI Hospital SaaS Platform*
+

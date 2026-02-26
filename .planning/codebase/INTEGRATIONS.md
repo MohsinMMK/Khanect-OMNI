@@ -1,4 +1,6 @@
 # Khanect Omni Health - Integrations
+Last Updated: 2026-02-26
+
 
 ## Supabase
 
@@ -306,3 +308,4 @@ Response: { patient: Patient, currentBed?: Bed }
 - Audit logs: Configurable retention (default 365 days)
 - Push tokens: Cleaned up on logout/uninstall
 - Session data: Managed by Supabase Auth
+

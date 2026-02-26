@@ -1,4 +1,6 @@
 # RightSidebar Component Documentation
+Last Updated: 2026-02-26
+
 
 > **File:** `src/features/dashboard/components/RightSidebar.tsx`
 > **Child Component:** `src/features/dashboard/components/Timeline.tsx`
@@ -333,3 +335,4 @@ When modifying the RightSidebar or Timeline:
 - [ ] Test with events of different durations (30min, 45min, 60min)
 - [ ] Verify glass card blur orbs are inside `overflow-hidden` container
 - [ ] Run `bun run build` to check for errors
+

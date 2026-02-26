@@ -1,4 +1,6 @@
 # Khanect Omni Health - Architecture
+Last Updated: 2026-02-26
+
 
 ## System Overview
 
@@ -374,3 +376,4 @@ lib/abdm/
 6. **RLS** for database-level tenant isolation
 7. **Context Providers** for tenant/session state
 8. **API Standardization** with consistent error/response shapes
+

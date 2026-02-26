@@ -12,6 +12,8 @@ SuperDesign helps you (1) find design inspirations/styles and (2) generate/itera
 ---
 
 # Core scenarios (what this skill handles)
+Last Updated: 2026-02-26
+
 
 1. **superdesign init** — Analyze the repo and build UI context to `.superdesign/init/`
 2. **Help me design X** (feature/page/flow)
@@ -80,3 +82,4 @@ https://raw.githubusercontent.com/superdesigndev/superdesign-skill/main/skills/s
 ```
 
 Action accordingly based on instruction in the SUPERDESIGN.md
+

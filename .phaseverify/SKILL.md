@@ -1,4 +1,6 @@
 # Phase Verification Skill
+Last Updated: 2026-02-26
+
 
 Reusable skill for autonomous phase-based project verification.
 
@@ -62,3 +64,4 @@ Always provide:
 ---
 
 Skill version: 1.2
+

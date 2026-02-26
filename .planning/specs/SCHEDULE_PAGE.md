@@ -1,4 +1,6 @@
 # Schedule Page Specification
+Last Updated: 2026-02-26
+
 
 > **Files:**
 >
@@ -153,3 +155,4 @@ Events use muted semantic accent backgrounds with matching icon circles:
 - [ ] Test responsive behavior (scroll on smaller screens)
 - [ ] Ensure RightSidebar hidden on this route
 - [ ] Run `bun run build` to check for errors
+

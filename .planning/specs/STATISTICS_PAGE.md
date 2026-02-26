@@ -1,4 +1,6 @@
 # Statistics & Reports Page Specification
+Last Updated: 2026-02-26
+
 
 > **Files:**
 >
@@ -201,3 +203,4 @@ bg-card rounded-2xl border border-border p-5 shadow-sm
 - [ ] Verify Recharts tooltip styling matches theme
 - [ ] Export tools should generate appropriate formats
 - [ ] Run `bun run build` to check for errors
+

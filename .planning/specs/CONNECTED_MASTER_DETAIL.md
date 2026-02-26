@@ -1,4 +1,6 @@
 # Connected Master-Detail Card Specification
+Last Updated: 2026-02-26
+
 
 > **Files:**
 >
@@ -146,3 +148,4 @@ import { Badge } from "@/components/ui/badge";
 - [ ] Test scroll behavior with hidden scrollbar
 - [ ] Verify light-on-dark text contrast in VisitDetails
 - [ ] Run `bun run build` to check for errors
+

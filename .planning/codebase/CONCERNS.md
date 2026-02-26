@@ -1,4 +1,6 @@
 # Khanect Omni Health - Known Concerns & Technical Debt
+Last Updated: 2026-02-26
+
 
 ## Version Mismatches
 
@@ -277,3 +279,4 @@ cleanup_old_audit_logs(p_older_than_days INTEGER DEFAULT 365)
 1. CSS theme code-splitting
 2. Component documentation
 3. Database migration cleanup
+

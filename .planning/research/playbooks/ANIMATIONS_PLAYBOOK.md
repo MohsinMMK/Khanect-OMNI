@@ -1,4 +1,6 @@
 # 🎬 The Complete Animation Playbook
+Last Updated: 2026-02-26
+
 ## A Comprehensive Guide to Web Animations Inspired by Sajid (@whosajid)
 
 **For:** Khanect OMNI Health - Hospital Management SaaS  
@@ -1639,3 +1641,4 @@ This playbook distills Sajid's animation philosophy—**simplicity, performance,
 - Sajid's Channel: https://www.youtube.com/@whosajid
 - Website: https://www.iamsajid.com/
 - Khanect OMNI Design System: See AGENTS.md
+

@@ -1,4 +1,6 @@
 # Settings Page Specification
+Last Updated: 2026-02-26
+
 
 > **Files:**
 >
@@ -164,3 +166,4 @@ bg-foreground text-background hover:bg-foreground/90 rounded-full
 - [ ] Verify `useColorTheme` hook sync with `data-color-theme` attribute
 - [ ] Ensure RightSidebar hidden on this route
 - [ ] Run `bun run build` to check for errors
+

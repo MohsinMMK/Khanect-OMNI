@@ -1,4 +1,6 @@
 # Typography Playbook
+Last Updated: 2026-02-26
+
 ## Khanect OMNI Hospital Management SaaS
 
 > **Source:** Sajid's Typography Philosophy (@whosajid)  
@@ -387,3 +389,4 @@ export const typography: Record<TextSize, TypographyConfig> = {
 > **Version:** 1.0.0  
 > **Last Updated:** 2026-02-13  
 > **Based on:** Sajid's Typography Philosophy
+

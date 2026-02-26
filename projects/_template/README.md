@@ -1,4 +1,6 @@
 # GSD Project Template
+Last Updated: 2026-02-26
+
 
 Use this template for new features. Copy to `projects/[feature-name]/`
 
@@ -57,3 +59,4 @@ DISCUSS → PLAN → EXECUTE → VERIFY → MERGED
 Human   Human   Carl +    Human
 Approval Approval Human     Approval
 ```
+
