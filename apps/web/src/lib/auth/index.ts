@@ -173,8 +173,6 @@ export {
   refreshAccessToken,
   isAuthenticated,
   getSession,
-  getTenantIdFromToken as getTenantIdFromTokenLegacy,
-  getUserRoleFromToken as getUserRoleFromTokenLegacy,
   type AuthTokens,
 } from './token';
 
@@ -193,7 +191,6 @@ export {
 // ============================================================================
 
 export {
-  useAuth as useAuthLegacy,
   useRequireAuth,
   useRequireRole,
   type AuthState as UseAuthState,

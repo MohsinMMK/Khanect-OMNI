@@ -220,17 +220,3 @@ export {
   type AbdmApi,
 } from './clients';
 
-// Legacy API exports (for backwards compatibility during migration)
-export {
-  apiRequest,
-  apiGet,
-  apiPost,
-  apiPut,
-  apiPatch,
-  apiDelete,
-  patientsApi as legacyPatientsApi,
-  appointmentsApi as legacyAppointmentsApi,
-  billingApi as legacyBillingApi,
-  type ApiError as LegacyApiError,
-  isApiError,
-} from './client';
