@@ -2,6 +2,132 @@
 
 **Analysis Date:** 2026-02-28
 
+## System Design
+
+```
+┌─────────────────────────────────────────────────────────────────────┐
+│                           CLIENTS                                   │
+│                                                                     │
+│  Next.js 16.1.6 Web    Expo Mobile (Patient)    Expo Mobile (Staff) │
+│  apps/web/              apps/mobile-patient/     apps/mobile-staff/  │
+│  React 19 + Tailwind    React Native 0.82        React Native 0.82  │
+│  OpenAPI REST clients   Zustand + AsyncStorage   Camera + Barcode   │
+└────────┬───────────────────────┬──────────────────────┬─────────────┘
+         │ REST /api/v1/*        │ REST /api/v1/mobile/* │
+         ▼                       ▼                       ▼
+┌─────────────────────────────────────────────────────────────────────┐
+│                    NEXT.JS API GATEWAY                               │
+│                    apps/web/src/app/api/v1/                          │
+│                                                                     │
+│  ┌─────────────┐  ┌──────────────┐  ┌───────────┐  ┌────────────┐ │
+│  │ /mobile/*   │  │ /schedule/*  │  │ /abdm/*   │  │ /auth/*    │ │
+│  │ patients    │  │ events       │  │ consent   │  │ callback   │ │
+│  │ tasks       │  │ slots        │  │ records   │  │ signup     │ │
+│  │ alerts      │  │              │  │ audit     │  │            │ │
+│  │ sync        │  │              │  │           │  │            │ │
+│  │ push        │  │              │  │           │  │            │ │
+│  │ upload      │  │              │  │           │  │            │ │
+│  └──────┬──────┘  └──────┬───────┘  └─────┬─────┘  └─────┬──────┘ │
+│         │                │                │               │        │
+│  ┌──────┴────────────────┴────────────────┴───────────────┴──────┐ │
+│  │              MIDDLEWARE (src/middleware/index.ts)              │ │
+│  │  JWT Parse → Role Check → Tenant Extract → Correlation ID    │ │
+│  │  Headers: X-User-ID, X-Tenant-ID, X-User-Role, X-Corr-ID   │ │
+│  └──────────────────────────┬───────────────────────────────────┘ │
+└─────────────────────────────┼───────────────────────────────────────┘
+                              │ REST
+                              ▼
+┌─────────────────────────────────────────────────────────────────────┐
+│              GO MODULAR MONOLITH (Encore.go v1.46.2)                │
+│              services/backend/                                       │
+│                                                                     │
+│  ┌─────────┐ ┌──────────────┐ ┌─────────┐ ┌───────────┐           │
+│  │  auth   │ │ appointments │ │ billing │ │ patients  │           │
+│  │ JWT     │ │ scheduling   │ │ invoice │ │ CRUD      │           │
+│  │ verify  │ │ recurrence   │ │ payment │ │ search    │           │
+│  │ refresh │ │ conflicts    │ │ refund  │ │ history   │           │
+│  │ revoke  │ │ availability │ │ claims  │ │ idempot.  │           │
+│  └────┬────┘ └──────────────┘ └─────────┘ └───────────┘           │
+│       │                                                             │
+│  ┌────┴────┐ ┌───────────┐ ┌──────────┐ ┌────────────────┐        │
+│  │  rbac   │ │ inventory │ │ reports  │ │     abdm       │        │
+│  │ 6 roles │ │ stock     │ │ MIS      │ │ ABHA create    │        │
+│  │ perms   │ │ tracking  │ │ finance  │ │ consent mgmt   │        │
+│  └─────────┘ └───────────┘ └──────────┘ │ record fetch   │        │
+│                                          │ callback       │        │
+│  ┌─────────┐ ┌────────────┐ ┌────────┐ └────────────────┘        │
+│  │ tenant  │ │observabil. │ │security│ ┌────────────────┐        │
+│  │ isolate │ │ metrics    │ │ JWT    │ │     fhir       │        │
+│  │ context │ │ logging    │ │ replay │ │ R4 mapper      │        │
+│  │ RLS set │ │ corr. IDs  │ │ mask   │ │ bundles        │        │
+│  └─────────┘ └────────────┘ └────────┘ └────────────────┘        │
+│                                                                     │
+│  Middleware Chain: Auth → Tenant → RBAC → Handler                   │
+└─────────────────────────────┬───────────────────────────────────────┘
+                              │ SQL (Encore SDK)
+                              ▼
+┌─────────────────────────────────────────────────────────────────────┐
+│              POSTGRESQL (Supabase)                                   │
+│                                                                     │
+│  Tables: patients, appointments, invoices, inventory, tasks,        │
+│          audit_logs, consent_artifacts, documents, push_tokens,      │
+│          wards, tenants                                              │
+│                                                                     │
+│  RLS: tenant_id = current_setting('app.current_tenant'::uuid)       │
+│  Functions: set_tenant_context(), clear_tenant_context()             │
+│  Migrations: supabase/migrations/ (20+ files)                       │
+└─────────────────────────────────────────────────────────────────────┘
+
+┌─────────────────────────────────────────────────────────────────────┐
+│              AI SERVICES (Python FastAPI) ⚠ STUB                    │
+│              projects/feature-stack-migration/services/ai/           │
+│                                                                     │
+│  ┌──────────┐ ┌──────────┐ ┌──────────┐ ┌──────────┐ ┌──────────┐│
+│  │ triage   │ │ booking  │ │ billing  │ │ clinical │ │compliance││
+│  │ agent    │ │ agent    │ │ agent    │ │ agent    │ │ agent    ││
+│  └──────────┘ └──────────┘ └──────────┘ └──────────┘ └──────────┘│
+│                                                                     │
+│  Status: Scaffold only. Agno not installed. MCP servers missing.    │
+│  See FIXES_NEEDED.md Priority 3 for implementation plan.            │
+└─────────────────────────────────────────────────────────────────────┘
+
+┌─────────────────────────────────────────────────────────────────────┐
+│              EXTERNAL SERVICES                                       │
+│                                                                     │
+│  Supabase Auth     Resend (Email)     WhatsApp Business API         │
+│  JWT + GoTrue      Appointment         Appointment notifications    │
+│                    reminders                                        │
+│                                                                     │
+│  Upstash Redis     Sentry             ABDM Gateway                  │
+│  Rate limiting     Error tracking      India health data exchange   │
+│  (REST API)        (optional)          ABHA + FHIR R4              │
+│                                                                     │
+│  ⚠ NOT YET: Retell AI (voice), DO Managed Redis, pgboss            │
+└─────────────────────────────────────────────────────────────────────┘
+
+┌─────────────────────────────────────────────────────────────────────┐
+│              INFRASTRUCTURE ⚠ MISLOCATED                            │
+│              projects/feature-stack-migration/evidence/phase-06/     │
+│              (Should be at infra/)                                   │
+│                                                                     │
+│  Terraform: DOKS cluster, networking, ingress, container registry   │
+│  K8s: Namespaces, network policies, RBAC, resource quotas           │
+│  Target: DigitalOcean BLR1 (Bangalore) — DPDP Act compliance       │
+│  Docker: AI service Dockerfile exists                               │
+│  ⚠ Missing: CI/CD (.github/workflows/), backend Dockerfile         │
+└─────────────────────────────────────────────────────────────────────┘
+
+┌─────────────────────────────────────────────────────────────────────┐
+│              SHARED PACKAGE                                          │
+│              packages/shared/src/                                    │
+│                                                                     │
+│  TypeScript types (Patient, Appointment, etc.)                      │
+│  Zod validators (createPatientSchema, etc.)                         │
+│  Supabase client config                                             │
+│  Used by: apps/web, apps/mobile-patient, apps/mobile-staff          │
+└─────────────────────────────────────────────────────────────────────┘
+```
+
 ## Pattern Overview
 
 **Overall:** Polyglot distributed architecture with three independent language stacks (TypeScript/React, Go/Encore, Python/FastAPI) connected via REST APIs and shared PostgreSQL/Supabase backend. Multi-tenant, role-based access control architecture with service-to-service communication and comprehensive audit logging.
