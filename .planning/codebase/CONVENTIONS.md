@@ -1,486 +1,264 @@
-# Khanect Omni Health - Coding Conventions
-Last Updated: 2026-02-26
-
-
-## File Organization
-
-### Web App (`apps/web`)
-
-```
-src/
-├── app/                      # Next.js App Router
-│   ├── (group)/              # Route groups for layouts
-│   │   ├── page.tsx          # Page component (Server by default)
-│   │   ├── layout.tsx        # Layout wrapper
-│   │   └── loading.tsx       # Loading UI
-│   └── api/v1/               # API routes
-│       └── route/
-│           └── route.ts      # HTTP handlers
-├── components/
-│   ├── ui/                   # Primitive components (Button, Input, etc.)
-│   └── shared/               # Shared composite components
-├── features/
-│   └── feature-name/
-│       ├── components/       # Feature-specific components
-│       ├── hooks/            # Feature-specific hooks
-│       ├── lib/              # Feature utilities
-│       ├── services/         # API services
-│       └── types/            # Feature types
-├── lib/                      # Global utilities
-├── hooks/                    # Global hooks
-└── jobs/                     # Background job handlers
-```
-
-### Mobile Apps
-
-```
-src/
-├── app/                      # Expo Router
-│   ├── (tabs)/               # Tab routes
-│   │   ├── _layout.tsx       # Tab configuration
-│   │   └── index.tsx         # Tab screen
-│   └── _layout.tsx           # Root layout
-├── components/
-│   └── providers/            # Context providers
-├── lib/                      # Utilities
-└── stores/                   # Zustand stores (patient app)
-```
-
-## Naming Conventions
-
-### Files
-
-| Type | Pattern | Example |
-|------|---------|---------|
-| Components | PascalCase | `Button.tsx`, `PatientCard.tsx` |
-| Utilities | camelCase | `utils.ts`, `formatDate.ts` |
-| Hooks | camelCase with `use` prefix | `useTenant.ts`, `useAuth.ts` |
-| Types | camelCase | `types.ts`, `authTypes.ts` |
-| API Routes | `route.ts` | `app/api/users/route.ts` |
-| Page Components | `page.tsx` | `app/dashboard/page.tsx` |
-| Layouts | `layout.tsx` | `app/(dashboard)/layout.tsx` |
-| Styles | `globals.css` | `app/globals.css` |
-
-### Variables & Functions
-
-```typescript
-// Constants: UPPER_SNAKE_CASE
-const API_BASE_URL = 'https://api.example.com';
-const MAX_RETRY_COUNT = 3;
-
-// Variables: camelCase
-const patientCount = 10;
-const isLoading = false;
-
-// Functions: camelCase, verb-based
-function fetchPatients() { }
-function handleSubmit() { }
-function formatDateString() { }
-
-// Components: PascalCase
-function PatientCard() { }
-function AppointmentList() { }
-
-// Types/Interfaces: PascalCase
-interface Patient {
-  id: string;
-  name: string;
-}
-
-type UserRole = 'admin' | 'staff';
-
-// Enums: PascalCase, singular
-enum Status {
-  Pending = 'pending',
-  Active = 'active',
-}
-```
-
-## Component Patterns
-
-### UI Components (CVA Pattern)
-
-```typescript
-// apps/web/src/components/ui/button.tsx
-import { cva, type VariantProps } from "class-variance-authority"
-import { cn } from "@/lib/utils"
-
-const buttonVariants = cva(
-  "base-classes",
-  {
-    variants: {
-      variant: { /* ... */ },
-      size: { /* ... */ },
-    },
-    defaultVariants: {
-      variant: "default",
-      size: "default",
-    },
-  }
-)
-
-export interface ButtonProps
-  extends React.ButtonHTMLAttributes<HTMLButtonElement>,
-    VariantProps<typeof buttonVariants> {
-  asChild?: boolean
-}
-
-const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
-  ({ className, variant, size, asChild = false, ...props }, ref) => {
-    const Comp = asChild ? Slot : "button"
-    return (
-      <Comp
-        className={cn(buttonVariants({ variant, size, className }))}
-        ref={ref}
-        {...props}
-      />
-    )
-  }
-)
-Button.displayName = "Button"
-```
-
-### Server Components (Default)
-
-```typescript
-// apps/web/src/app/(dashboard)/patients/page.tsx
-import { createClient } from '@/lib/supabase/server'
-
-export default async function PatientsPage() {
-  const supabase = await createClient()
-  const { data: patients } = await supabase
-    .from('patients')
-    .select('*')
-  
-  return <PatientList patients={patients} />
-}
-```
-
-### Client Components
-
-```typescript
-'use client'
-
-import { useTenant } from '@/features/auth/context/TenantContext'
-
-export function PatientActions({ patientId }: { patientId: string }) {
-  const { tenant } = useTenant()
-  
-  // Client-side interactivity
-}
-```
-
-### Context Pattern
-
-```typescript
-// apps/web/src/features/auth/context/TenantContext.tsx
-'use client'
-
-import { createContext, useContext, useState, type ReactNode } from 'react'
-
-interface TenantContextValue {
-  tenant: Tenant | null
-  isLoading: boolean
-}
-
-const TenantContext = createContext<TenantContextValue | undefined>(undefined)
-
-export function TenantProvider({ children }: { children: ReactNode }) {
-  const [tenant, setTenant] = useState<Tenant | null>(null)
-  
-  return (
-    <TenantContext.Provider value={{ tenant, isLoading: false }}>
-      {children}
-    </TenantContext.Provider>
-  )
-}
-
-export function useTenant() {
-  const context = useContext(TenantContext)
-  if (!context) {
-    throw new Error('useTenant must be used within a TenantProvider')
-  }
-  return context
-}
-```
-
-## API Route Conventions
-
-### Standard Response Format
-
-```typescript
-// Success response
-return NextResponse.json({
-  data: patients,
-  total: count || 0,
-  offset,
-  limit
-})
-
-// Error response
-return NextResponse.json(
-  { 
-    error: { 
-      code: 'UNAUTHORIZED', 
-      message: 'Not authenticated' 
-    } 
-  }, 
-  { status: 401 }
-)
-```
-
-### API Route Structure
-
-```typescript
-// apps/web/src/app/api/v1/resource/route.ts
-import { NextRequest, NextResponse } from 'next/server'
-import { createClient } from '@/lib/supabase/server'
-
-export async function GET(request: NextRequest) {
-  try {
-    const supabase = await createClient()
-    
-    // 1. Auth check
-    const { data: { user }, error: authError } = await supabase.auth.getUser()
-    if (authError || !user) {
-      return NextResponse.json(
-        { error: { code: 'UNAUTHORIZED', message: 'Not authenticated' } },
-        { status: 401 }
-      )
-    }
-    
-    // 2. Role/permission check
-    // 3. Query params parsing
-    // 4. Database query with tenant isolation
-    // 5. Return standardized response
-    
-  } catch (err) {
-    return NextResponse.json(
-      { error: { code: 'INTERNAL_ERROR', message: 'Unexpected error' } },
-      { status: 500 }
-    )
-  }
-}
-```
-
-## TypeScript Conventions
-
-### Import Organization
-
-```typescript
-// 1. React/Next imports
-import React from 'react'
-import { NextRequest } from 'next/server'
-
-// 2. Third-party imports
-import { createClient } from '@supabase/supabase-js'
-import { z } from 'zod'
-
-// 3. Internal imports (absolute)
-import { cn } from '@/lib/utils'
-import { Button } from '@/components/ui/button'
-
-// 4. Internal imports (relative)
-import { PatientCard } from './PatientCard'
-```
-
-### Type Definitions
-
-```typescript
-// Prefer interfaces for objects
-interface Patient {
-  id: string;
-  name: string;
-}
-
-// Use type for unions, tuples, mapped types
-type Status = 'active' | 'inactive';
-type PatientMap = Record<string, Patient>;
-
-// Export types from shared package
-export type { Patient, Status } from '@khanect/shared';
-```
-
-### Zod Schema Pattern
-
-```typescript
-// packages/shared/src/validators/index.ts
-import { z } from 'zod';
-
-export const createPatientSchema = z.object({
-  first_name: z.string().min(1).max(100),
-  last_name: z.string().min(1).max(100),
-  date_of_birth: z.string().datetime().optional(),
-  email: z.string().email().optional(),
-});
-
-// Infer types from schemas
-export type CreatePatientInput = z.infer<typeof createPatientSchema>;
-```
-
-## Styling Conventions
-
-### Tailwind Class Order
-
-1. Layout (position, display, flex/grid, width, height)
-2. Spacing (margin, padding)
-3. Typography (font, text, leading)
-4. Visual (background, border, shadow)
-5. Interactive (hover, focus, active)
-6. Transitions
-
-```tsx
-// Example ordering
-<div className="
-  relative flex items-center
-  px-4 py-2
-  text-sm font-medium
-  bg-primary text-primary-foreground
-  rounded-md border
-  hover:bg-primary/90
-  transition-colors
-"/>
-```
-
-### CSS Custom Properties
-
-```css
-/* apps/web/src/app/globals.css */
-:root {
-  --background: #111114;
-  --foreground: #fafafa;
-  --primary: #fafafa;
-  --primary-foreground: #27272a;
-  /* ... */
-}
-
-/* Usage */
-.element {
-  background: var(--background);
-  color: var(--foreground);
-}
-```
-
-### Utility Classes
-
-```typescript
-// apps/web/src/lib/utils.ts
-import { clsx, type ClassValue } from "clsx"
-import { twMerge } from "tailwind-merge"
-
-export function cn(...inputs: ClassValue[]) {
-  return twMerge(clsx(inputs))
-}
-```
-
-## Mobile-Specific Conventions
-
-### NativeWind Usage
-
-```typescript
-// apps/mobile-staff/src/app/(tabs)/index.tsx
-import { View, Text } from 'react-native';
-
-export default function RoundsScreen() {
-  return (
-    <View className="flex-1 bg-white p-4">
-      <Text className="text-lg font-semibold text-gray-900">
-        Ward Rounds
-      </Text>
-    </View>
-  );
-}
-```
-
-### Tab Layout Pattern
-
-```typescript
-// apps/mobile-patient/src/app/(tabs)/_layout.tsx
-import { Tabs } from 'expo-router';
-import { Home, Calendar } from 'lucide-react-native';
-
-export default function TabLayout() {
-  return (
-    <Tabs screenOptions={{
-      headerShown: false,
-      tabBarActiveTintColor: '#2563eb',
-    }}>
-      <Tabs.Screen 
-        name="index" 
-        options={{ 
-          title: 'Home',
-          tabBarIcon: ({ color, size }) => <Home color={color} size={size} />
-        }} 
-      />
-    </Tabs>
-  );
-}
-```
-
-## Comments & Documentation
-
-```typescript
-/**
- * Fetches patients for the current tenant with pagination
- * @param params - Pagination and filter parameters
- * @returns Paginated patient list
- */
-export async function fetchPatients(
-  params: PaginationParams
-): Promise<PaginatedResponse<Patient>> {
-  // Implementation
-}
-
-// Section header comments
-// =====================================================
-// CONSENT MANAGEMENT
-// =====================================================
-
-// Inline comments for complex logic
-// RLS policies ensure tenant isolation at DB level
-const query = supabase.from('patients').select('*')
-```
+# Coding Conventions
+
+**Analysis Date:** 2026-02-28
+
+## Naming Patterns
+
+**Files:**
+- Components: PascalCase (e.g., `ErrorFallback.tsx`, `AppShell.tsx`)
+- Utilities and modules: camelCase (e.g., `token-manager.ts`, `board-domain.ts`)
+- Test files: match source name with `.test.ts` or `.test.tsx` suffix (e.g., `token-manager.test.ts`)
+- API client files: descriptive camelCase (e.g., `api-client.ts`, `auth-fetch.ts`)
+- Domain/business logic: descriptive camelCase (e.g., `board-domain.ts`, `schedule-mapper.ts`)
+
+**Functions:**
+- camelCase consistently throughout codebase
+- Prefix functions with action verbs: `is*`, `get*`, `create*`, `apply*`, `compute*`, `find*`, `map*`
+- Private/internal functions not prefixed with underscore; rely on module exports
+- Event handlers: `handle*` prefix (e.g., `handleUnauthorizedError`, `handleTokenRefresh`)
+
+**Variables:**
+- camelCase for all variables and parameters
+- Descriptive names over abbreviations (e.g., `tokenManager` not `tm`)
+- Boolean variables prefixed with `is*` or `should*` (e.g., `isRefreshing`, `shouldRetry`, `isExpiring`)
+- Constants in UPPER_SNAKE_CASE when truly constant (e.g., `TOKEN_REFRESH_BUFFER_MS`, `API_BASE_URL`)
+- Temporary/loop variables acceptable in abbreviated form (e.g., `i`, `e` in catch blocks)
+
+**Types:**
+- PascalCase for interfaces and type aliases (e.g., `TokenEvent`, `ApiResponse<T>`, `TokenManager`)
+- Suffix request/response types with `Request`/`Response` (e.g., `CreatePatientRequest`, `LoginResponse`)
+- Suffix summary/detail types appropriately (e.g., `PatientSummary`, `PatientDetail`)
+- Type unions suffixed with "Status" when representing state (e.g., `AppointmentStatus`, `PaymentStatus`)
+
+## Code Style
+
+**Formatting:**
+- ESLint with Next.js core config and TypeScript support
+- Config: `/d/Khanect OMNI/apps/web/eslint.config.mjs`
+- Enforces Next.js best practices and TypeScript strictness
+- No custom .prettierrc found; relies on ESLint defaults
+
+**Linting:**
+- ESLint v9 with `eslint-config-next` core-web-vitals preset
+- TypeScript support via `eslint-config-next/typescript`
+- Ignores: `.next/**`, `out/**`, `build/**`, `next-env.d.ts`
+- Run: `npm run lint`
+
+## Import Organization
+
+**Order:**
+1. External packages (`import { ... } from 'react'`, `import { describe } from 'vitest'`)
+2. Built-in Node modules (`import path from 'path'`, `import { readFile } from 'fs'`)
+3. Type imports from external packages (`import type { Session } from '@supabase/supabase-js'`)
+4. Absolute imports with @ alias (`import { cn } from '@/lib/utils'`, `import type { ApiResponse } from '@/lib/api/types'`)
+5. Relative imports as last resort
+
+**Path Aliases:**
+- `@/*` → `./src/*` (configured in `tsconfig.json`)
+- `@khanect/shared` → `../../packages/shared/dist` (workspace import)
+- Use absolute `@/` imports throughout; relative imports only within tightly coupled modules
+
+**Type Imports:**
+- Use `import type { ... }` for TypeScript-only imports to avoid unnecessary runtime overhead
+- Common in test files: `import type { Session, SupabaseClient } from '@supabase/supabase-js'`
+- Separate type imports from value imports on different lines
 
 ## Error Handling
 
+**Patterns:**
+- Use try-catch blocks for async operations with specific error types
+- Create custom error classes extending Error (e.g., `AuthFetchError extends Error`)
+- Custom errors include additional context properties (status, response, cause)
+- Error logging without exposing sensitive information: `{ name: error.name, message: error.message }`
+- Throw errors with descriptive messages including context
+
+**Examples:**
 ```typescript
-// Prefer early returns
-if (!user) {
-  return { error: 'Unauthorized' };
-}
+// From token-manager.ts
+throw new Error('Cannot update tokens: no active session');
 
-if (!validInput) {
-  return { error: 'Invalid input' };
-}
-
-// Try-catch with specific error types
-try {
-  const data = await fetchData();
-  return { data };
-} catch (error) {
-  if (error instanceof NetworkError) {
-    return { error: 'Network failed' };
+// From api/client.ts
+export class AuthFetchError extends Error {
+  constructor(
+    message: string,
+    public readonly status: number,
+    public readonly response?: Response,
+    public readonly cause?: Error
+  ) {
+    super(message);
+    this.name = 'AuthFetchError';
   }
-  throw error;
 }
+
+// From components
+useEffect(() => {
+  console.error('Component error:', {
+    name: error.name,
+    message: error.message,
+  });
+}, [error]);
 ```
 
-## Testing Conventions (To Be Implemented)
+## Logging
 
+**Framework:** console methods (console.error, console.log)
+
+**Patterns:**
+- Use console.error for errors with sanitized data only
+- Log error metadata without sensitive tokens or credentials
+- Structured logging with objects preferred over string concatenation
+- Client-side error logging for debugging; exclude PII
+- No console.log in production code paths
+
+**Examples:**
 ```typescript
-// Test file naming
-ComponentName.test.tsx
-utils.test.ts
+console.error('Component error:', {
+  name: error.name,
+  message: error.message,
+});
 
-// Test organization
-describe('PatientCard', () => {
-  describe('rendering', () => {
-    it('should display patient name', () => {});
-  });
-  
-  describe('interactions', () => {
-    it('should call onClick when clicked', () => {});
-  });
+// From token-manager.ts: Events system for state changes instead of logging
+const event: TokenEvent = {
+  type: 'token_expired',
+  timestamp: Date.now(),
+  session: null,
+};
+listeners.forEach(listener => {
+  try {
+    listener(event);
+  } catch (e) {
+    // Gracefully handle listener errors
+  }
 });
 ```
 
+## Comments
+
+**When to Comment:**
+- Document complex business logic in domain modules (e.g., `board-domain.ts`, `schedule-mapper.ts`)
+- Explain WHY, not WHAT; code should be self-documenting for WHAT
+- Add comments for non-obvious algorithm decisions
+- Security notes where applicable (token handling, auth logic)
+
+**JSDoc/TSDoc:**
+- Module-level JSDoc comments required for public exports
+- @module tag for file identity
+- @example tag for complex utilities
+- Parameter and return type documentation for public functions
+- @see and @link for cross-references
+
+**Examples from codebase:**
+```typescript
+/**
+ * Token Manager - JWT Token Lifecycle Management
+ *
+ * Handles token storage, refresh scheduling, expiration tracking,
+ * and secure token rotation for the Khanect Omni Health platform.
+ *
+ * Features:
+ * - In-memory secure token storage (no localStorage for sensitive tokens)
+ * - Automatic token refresh before expiry (5-minute buffer)
+ * - Request queueing during refresh to prevent race conditions
+ *
+ * Security Notes:
+ * - Access tokens are stored only in memory (never localStorage/sessionStorage)
+ * - Refresh tokens are managed by Supabase Auth (httpOnly cookies)
+ *
+ * @module lib/auth/token-manager
+ */
+
+/**
+ * Reusable error fallback component for use within components
+ * Can be used with React Error Boundaries or as a standalone error display
+ *
+ * @example
+ * ```tsx
+ * <ErrorBoundary FallbackComponent={ErrorFallback}>
+ *   <MyComponent />
+ * </ErrorBoundary>
+ * ```
+ */
+```
+
+## Function Design
+
+**Size:** Keep functions under 50 lines when possible; extract complex logic into smaller functions
+
+**Parameters:**
+- Prefer named objects over positional parameters for functions with 3+ params
+- Use destructuring in function signatures: `({ error, reset, title }: ErrorFallbackProps)`
+- Provide default values for optional parameters in signature
+- Type parameters explicitly for generics
+
+**Return Values:**
+- Explicitly type return values: `function getName(): string { ... }`
+- For async functions: `async function fetchData(): Promise<ApiResponse<T>> { ... }`
+- Use union types for multiple return possibilities: `Promise<string | null>`
+- Return early from functions to reduce nesting
+
+**Example patterns:**
+```typescript
+// Multiple parameters as object
+function mapAppointmentRowToScheduleContract({
+  ...baseRow,
+  notes: 'Needs follow-up',
+}) { ... }
+
+// Async with explicit typing
+async function getValidToken(): Promise<string | null> { ... }
+
+// Generic with constraints
+function cn(...inputs: ClassValue[]): string { ... }
+
+// Early returns
+function isScheduleWindowOverlapping(
+  start1: string,
+  end1: string,
+  start2: string,
+  end2: string
+): boolean {
+  if (touching) return false;
+  return overlapping;
+}
+```
+
+## Module Design
+
+**Exports:**
+- Use named exports for most cases; default exports only for components in Next.js app/page.tsx
+- Export types alongside implementations: `export type TokenEvent = ...` and `export class TokenManager { ... }`
+- Single responsibility per module; split large modules into focused modules
+
+**Barrel Files:**
+- Use in feature directories for convenient imports (e.g., `/api/clients/index.ts`)
+- Re-export all public types and implementations from barrel
+- Avoid circular dependencies
+
+**Example from codebase (`/lib/api/clients/index.ts`):**
+```typescript
+export { patientClient } from './patients';
+export { appointmentClient } from './appointments';
+export { authClient } from './auth';
+// ... other clients
+```
+
+## TypeScript
+
+**Strict Mode:** Enabled globally
+- `strict: true` in tsconfig.json
+- All variables and parameters require explicit types or inference
+- No implicit `any`
+- `noEmit: true` for type checking without code generation
+
+**Template Literals:**
+- Prefer backticks for all strings, especially with interpolation
+- Use string concatenation only for simple cases
+
+**Type Assertions:**
+- Minimize use of `as` assertions; use proper typing instead
+- When necessary, add comment explaining why: `as Session /* mock test object */`
+- Prefer type guards over assertions: `if (session && 'access_token' in session) { ... }`
+
+---
+
+*Convention analysis: 2026-02-28*

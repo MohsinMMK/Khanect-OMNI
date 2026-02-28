@@ -1,437 +1,464 @@
-# Khanect Omni Health - Testing Guide
-Last Updated: 2026-02-26
+# Testing Patterns
 
+**Analysis Date:** 2026-02-28
 
-## Current State
+## Test Framework
 
-**Status**: No automated testing infrastructure is currently implemented.
+**Runner:**
+- Vitest v3.0.0
+- Config: `vitest.config.ts` in workspace root and per-app (`apps/web/vitest.config.ts`, `apps/mobile-staff/vitest.config.ts`)
+- Global test utilities enabled (`globals: true`)
 
+**Assertion Library:**
+- Vitest's built-in expect() assertion library
+- Optional: `@testing-library/jest-dom` for DOM matchers
+
+**Run Commands:**
+```bash
+npm run test              # Run all tests
+npm run test:run          # Run tests once (CI mode)
+vitest watch             # Watch mode (auto-rerun on changes)
+vitest --coverage        # Generate coverage report
 ```
-# Root package.json scripts - NO TEST SCRIPT
-{
-  "scripts": {
-    "dev": "bun run --filter @khanect/web dev",
-    "build": "bun run --filter '*' build",
-    "lint": "eslint",
-    "typecheck": "bun run --filter '*' typecheck"
-    // Missing: "test", "test:watch", "test:e2e"
-  }
-}
-```
 
-## Recommended Testing Stack
+## Test File Organization
 
-### Unit/Integration Tests
+**Location:**
+- Co-located with source: `src/lib/auth/token-manager.test.ts` next to `src/lib/auth/token-manager.ts`
+- Alternative pattern: `src/__tests__/` directory for grouped tests (e.g., `src/__tests__/lib/auth/token-manager.test.ts`)
+- Integration tests: `src/test/integration/` directory (e.g., `src/test/integration/auth.test.ts`)
+- Security tests: `src/test/security/` directory (e.g., `src/test/security/phase22-security.test.ts`)
 
-| Tool | Purpose | Installation |
-|------|---------|--------------|
-| **Vitest** | Test runner | `bun add -D vitest` |
-| **@testing-library/react** | React component testing | `bun add -D @testing-library/react` |
-| **@testing-library/jest-dom** | DOM assertions | `bun add -D @testing-library/jest-dom` |
-| **happy-dom** or **jsdom** | DOM environment | `bun add -D happy-dom` |
-| **@testing-library/user-event** | User interactions | `bun add -D @testing-library/user-event` |
+**Naming:**
+- Test file suffix: `.test.ts` or `.test.tsx`
+- One test file per source file; don't split test files
+- Use feature/module name in filename: `board-domain.test.ts`, `token-manager.test.ts`
 
-### E2E Tests
-
-| Tool | Purpose | Installation |
-|------|---------|--------------|
-| **Playwright** | End-to-end testing | `bun add -D @playwright/test` |
-
-### API Testing
-
-| Tool | Purpose | Notes |
-|------|---------|-------|
-| **Vitest** | API route testing | Test directly against route handlers |
-| **supertest** | HTTP assertions | Alternative for API testing |
-
-## Proposed Directory Structure
-
+**Structure:**
 ```
 apps/web/
 ├── src/
-│   ├── features/
-│   │   └── auth/
-│   │       ├── components/
-│   │       │   └── LoginForm.tsx
-│   │       ├── lib/
-│   │       └── __tests__/              # Feature-level tests
-│   │           ├── LoginForm.test.tsx
-│   │           └── auth-helpers.test.ts
-│   └── lib/
-│       ├── utils.ts
-│       └── utils.test.ts               # Co-located tests
-├── __tests__/                          # Integration tests
-│   ├── api/
-│   │   ├── patients.test.ts
-│   │   └── auth.test.ts
-│   └── e2e/
-│       ├── auth.spec.ts
-│       └── patient-workflow.spec.ts
-├── vitest.config.ts
-├── playwright.config.ts
-└── test-setup.ts
-
-apps/mobile-patient/
-└── src/
-    └── components/
-        └── __tests__/
-            └── Button.test.tsx
-
-packages/shared/
-└── src/
-    └── validators/
-        └── validators.test.ts
+│   ├── lib/
+│   │   ├── auth/
+│   │   │   ├── token-manager.ts
+│   │   │   └── token-manager.test.ts     # Co-located test
+│   │   └── utils.ts
+│   │   └── utils.test.ts
+│   ├── __tests__/                        # Grouped tests (alternative pattern)
+│   │   └── lib/auth/
+│   │       └── token-manager.test.ts
+│   ├── test/
+│   │   ├── setup.ts                      # Global test setup
+│   │   ├── integration/
+│   │   │   ├── auth.test.ts
+│   │   │   ├── api.test.ts
+│   │   │   └── routing.test.ts
+│   │   └── security/
+│   │       └── phase22-security.test.ts
 ```
 
-## Testing Patterns
+## Test Structure
 
-### 1. Component Testing
-
+**Suite Organization:**
 ```typescript
-// apps/web/src/components/ui/__tests__/Button.test.tsx
-import { render, screen } from '@testing-library/react'
-import userEvent from '@testing-library/user-event'
-import { Button } from '../button'
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 
-describe('Button', () => {
-  it('renders with default variant', () => {
-    render(<Button>Click me</Button>)
-    expect(screen.getByRole('button', { name: 'Click me' })).toBeInTheDocument()
-  })
+describe('TokenManager', () => {
+  let tokenManager: TokenManager;
 
-  it('handles click events', async () => {
-    const handleClick = vi.fn()
-    render(<Button onClick={handleClick}>Click me</Button>)
-    
-    await userEvent.click(screen.getByRole('button'))
-    expect(handleClick).toHaveBeenCalledTimes(1)
-  })
-
-  it('renders as child component when asChild is true', () => {
-    render(
-      <Button asChild>
-        <a href="/link">Link Button</a>
-      </Button>
-    )
-    expect(screen.getByRole('link')).toBeInTheDocument()
-  })
-})
-```
-
-### 2. Hook Testing
-
-```typescript
-// apps/web/src/features/auth/hooks/__tests__/useTenant.test.tsx
-import { renderHook } from '@testing-library/react'
-import { TenantProvider } from '../context/TenantContext'
-import { useTenant } from '../hooks/useTenant'
-
-const wrapper = ({ children }) => (
-  <TenantProvider>{children}</TenantProvider>
-)
-
-describe('useTenant', () => {
-  it('returns tenant context', () => {
-    const { result } = renderHook(() => useTenant(), { wrapper })
-    expect(result.current.isLoading).toBe(true)
-  })
-
-  it('throws when used outside provider', () => {
-    expect(() => renderHook(() => useTenant())).toThrow(
-      'useTenant must be used within a TenantProvider'
-    )
-  })
-})
-```
-
-### 3. API Route Testing
-
-```typescript
-// apps/web/src/app/api/v1/mobile/patients/__tests__/route.test.ts
-import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { GET } from '../route'
-import { createClient } from '@/lib/supabase/server'
-
-vi.mock('@/lib/supabase/server')
-
-describe('GET /api/v1/mobile/patients', () => {
   beforeEach(() => {
-    vi.clearAllMocks()
-  })
+    tokenManager = new TokenManager();
+    vi.useFakeTimers(); // For time-based tests
+  });
 
-  it('returns 401 when not authenticated', async () => {
-    vi.mocked(createClient).mockResolvedValue({
-      auth: { getUser: () => ({ data: { user: null }, error: new Error() }) }
-    } as any)
+  afterEach(() => {
+    tokenManager.destroy();
+    vi.useRealTimers();
+  });
 
-    const response = await GET(new Request('http://localhost'))
-    expect(response.status).toBe(401)
-  })
+  describe('Initialization', () => {
+    it('should initialize with null session', () => {
+      expect(tokenManager.getSession()).toBeNull();
+    });
+  });
 
-  it('returns paginated patients for authenticated user', async () => {
-    const mockPatients = [{ id: '1', first_name: 'John' }]
-    
-    vi.mocked(createClient).mockResolvedValue({
-      auth: { getUser: () => ({ data: { user: { id: 'user-1' } }, error: null }) },
-      from: () => ({
-        select: () => ({
-          eq: () => ({
-            order: () => ({
-              range: () => Promise.resolve({ data: mockPatients, count: 1 })
-            })
-          })
-        })
-      })
-    } as any)
-
-    const response = await GET(new Request('http://localhost?limit=10'))
-    const data = await response.json()
-    
-    expect(response.status).toBe(200)
-    expect(data.data).toEqual(mockPatients)
-    expect(data.total).toBe(1)
-  })
-})
+  describe('Session Management', () => {
+    it('should set session and update tokens', () => {
+      const session = createMockSession();
+      tokenManager.setSession(session);
+      expect(tokenManager.getSession()).toEqual(session);
+    });
+  });
+});
 ```
 
-### 4. Zod Schema Testing
+**Patterns:**
+- `describe()` blocks for grouping related tests (e.g., "Initialization", "Session Management", "Token Expiration")
+- `beforeEach()` to initialize fresh state before each test
+- `afterEach()` for cleanup (destroy objects, clear timers, clear mocks)
+- Use `vi.useFakeTimers()` for time-based logic testing (e.g., token expiration, auto-refresh)
+- Use `vi.useRealTimers()` to restore normal timing
+
+## Mocking
+
+**Framework:** Vitest's `vi` module
+
+**Patterns:**
 
 ```typescript
-// packages/shared/src/validators/__tests__/index.test.ts
-import { describe, it, expect } from 'vitest'
-import { createPatientSchema, loginSchema } from '../index'
-
-describe('createPatientSchema', () => {
-  it('validates valid patient data', () => {
-    const validData = {
-      first_name: 'John',
-      last_name: 'Doe',
-      email: 'john@example.com'
-    }
-    expect(() => createPatientSchema.parse(validData)).not.toThrow()
-  })
-
-  it('rejects missing required fields', () => {
-    const invalidData = { first_name: '', last_name: '' }
-    expect(() => createPatientSchema.parse(invalidData)).toThrow()
-  })
-
-  it('validates email format', () => {
-    const invalidEmail = {
-      first_name: 'John',
-      last_name: 'Doe',
-      email: 'not-an-email'
-    }
-    expect(() => createPatientSchema.parse(invalidEmail)).toThrow('email')
-  })
-})
-```
-
-### 5. E2E Testing with Playwright
-
-```typescript
-// apps/web/__tests__/e2e/auth.spec.ts
-import { test, expect } from '@playwright/test'
-
-test.describe('Authentication', () => {
-  test('user can log in', async ({ page }) => {
-    await page.goto('/login')
-    
-    await page.fill('input[name="email"]', 'test@example.com')
-    await page.fill('input[name="password"]', 'password123')
-    await page.click('button[type="submit"]')
-    
-    await expect(page).toHaveURL('/dashboard')
-    await expect(page.locator('text=Welcome')).toBeVisible()
-  })
-
-  test('shows error for invalid credentials', async ({ page }) => {
-    await page.goto('/login')
-    
-    await page.fill('input[name="email"]', 'wrong@example.com')
-    await page.fill('input[name="password"]', 'wrongpassword')
-    await page.click('button[type="submit"]')
-    
-    await expect(page.locator('text=Invalid credentials')).toBeVisible()
-  })
-})
-
-test.describe('Patient Workflow', () => {
-  test('provider can view patient list', async ({ page }) => {
-    // Login first
-    await page.goto('/login')
-    await page.fill('input[name="email"]', 'provider@hospital.com')
-    await page.fill('input[name="password"]', 'password123')
-    await page.click('button[type="submit"]')
-    
-    // Navigate to patients
-    await page.click('text=Patients')
-    await expect(page).toHaveURL('/patients')
-    await expect(page.locator('[data-testid="patient-list"]')).toBeVisible()
-  })
-})
-```
-
-## Configuration Templates
-
-### Vitest Configuration
-
-```typescript
-// apps/web/vitest.config.ts
-import { defineConfig } from 'vitest/config'
-import react from '@vitejs/plugin-react'
-import path from 'path'
-
-export default defineConfig({
-  plugins: [react()],
-  test: {
-    environment: 'happy-dom',
-    globals: true,
-    setupFiles: ['./test-setup.ts'],
-    include: ['src/**/*.test.{ts,tsx}', '__tests__/**/*.test.{ts,tsx}'],
-    coverage: {
-      provider: 'v8',
-      reporter: ['text', 'json', 'html'],
-      exclude: [
-        'node_modules/',
-        '**/*.d.ts',
-        '**/*.config.*',
-      ]
-    }
-  },
-  resolve: {
-    alias: {
-      '@': path.resolve(__dirname, './src'),
-      '@khanect/shared': path.resolve(__dirname, '../../packages/shared/dist')
-    }
-  }
-})
-```
-
-### Test Setup File
-
-```typescript
-// apps/web/test-setup.ts
-import '@testing-library/jest-dom'
-import { vi } from 'vitest'
-
-// Mock next/navigation
+// Mock Next.js navigation
 vi.mock('next/navigation', () => ({
   useRouter: () => ({
     push: vi.fn(),
     replace: vi.fn(),
-    refresh: vi.fn()
+    refresh: vi.fn(),
+    back: vi.fn(),
+    forward: vi.fn(),
+    prefetch: vi.fn(),
   }),
-  useSearchParams: () => new URLSearchParams()
-}))
+  usePathname: () => '/',
+  useSearchParams: () => new URLSearchParams(),
+}));
 
-// Mock next/headers for server components
-vi.mock('next/headers', () => ({
-  cookies: () => ({
-    getAll: () => [],
-    set: vi.fn()
-  })
-}))
+// Mock module functions
+vi.mock('@/lib/auth/token', () => ({
+  getValidAccessToken: vi.fn(),
+  refreshAccessToken: vi.fn(),
+  getTenantId: vi.fn(),
+}));
+
+// Mock fetch globally
+global.fetch = vi.fn();
+
+// Create spies on functions
+const listener = vi.fn();
+tokenManager.subscribe(listener);
+
+// Assert function was called
+expect(listener).toHaveBeenCalledWith(expect.objectContaining({
+  type: 'token_refreshed',
+}));
+
+// Clear mocks between tests
+afterEach(() => {
+  vi.clearAllMocks();
+});
 ```
 
-### Playwright Configuration
+**What to Mock:**
+- External modules (Next.js navigation, Supabase, network libraries)
+- Browser APIs (fetch, localStorage, timers)
+- Supabase Auth objects and sessions
+- Network calls (use mock responses)
+
+**What NOT to Mock:**
+- Pure utility functions (mappers, validators, computations)
+- Business logic functions (unless testing dependency behavior)
+- DOM APIs in component tests (use @testing-library/react instead)
+- Custom error classes (test actual behavior)
+
+## Fixtures and Factories
+
+**Test Data:**
+```typescript
+// Mock session factory from token-manager.test.ts
+function createMockSession(overrides: Partial<Session> = {}): Session {
+  const now = Math.floor(Date.now() / 1000);
+  return {
+    access_token: 'test-access-token',
+    refresh_token: 'test-refresh-token',
+    expires_at: now + 3600, // 1 hour from now
+    expires_in: 3600,
+    token_type: 'bearer',
+    user: {
+      id: 'test-user-id',
+      email: 'test@example.com',
+      app_metadata: {},
+      user_metadata: {},
+      aud: 'authenticated',
+      created_at: new Date().toISOString(),
+    },
+    ...overrides,
+  } as Session;
+}
+
+// Base data object (board-domain.test.ts)
+const baseTask: FulfillmentTaskViewModel = {
+  id: 'task-1',
+  tenantId: 'tenant-1',
+  title: 'Prepare IV set',
+  patientLabel: 'ER Bed 2',
+  type: 'supply',
+  priority: 'high',
+  status: 'pending',
+  assignedTo: 'staff-1',
+  dueAt: '2026-02-24T10:15:00.000Z',
+  createdAt: '2026-02-24T09:00:00.000Z',
+  updatedAt: '2026-02-24T09:30:00.000Z',
+};
+
+// Mock token creation
+function createMockToken(payload: Record<string, unknown>, exp?: number): string {
+  const header = btoa(JSON.stringify({ alg: 'HS256', typ: 'JWT' }));
+  const body = btoa(JSON.stringify({
+    ...payload,
+    exp: exp || Math.floor(Date.now() / 1000) + 3600,
+    iat: Math.floor(Date.now() / 1000),
+  }));
+  const signature = btoa('mock-signature');
+  return `${header}.${body}.${signature}`;
+}
+```
+
+**Location:**
+- Define factories at top of test file or in shared test utilities
+- For large fixtures shared across multiple tests, create `test/fixtures/` directory
+- Prefer factories over static fixtures (easier to customize)
+
+## Coverage
+
+**Requirements:** Not enforced globally; coverage reports generated
+
+**View Coverage:**
+```bash
+npm run test:run -- --coverage    # Generate coverage report
+# Output: coverage/index.html     # HTML coverage report
+```
+
+**Provider:** v8 (built-in V8 coverage)
+
+**Configuration (vitest.config.ts):**
+```typescript
+coverage: {
+  provider: 'v8',
+  reporter: ['text', 'json', 'html'],
+  exclude: [
+    '**/node_modules/**',
+    '**/.next/**',
+    '**/*.config.*',
+    '**/types/**',
+    '**/test/**',
+  ],
+}
+```
+
+## Test Types
+
+**Unit Tests:**
+- Scope: Individual functions, classes, pure utilities
+- Approach: Test in isolation with mocked dependencies
+- Files: Co-located `.test.ts` files (e.g., `token-manager.test.ts`)
+- Example: Testing TokenManager methods individually with mocked sessions
 
 ```typescript
-// apps/web/playwright.config.ts
-import { defineConfig, devices } from '@playwright/test'
+describe('Token Expiration', () => {
+  it('should detect expiring token with default buffer', () => {
+    const expiresAt = Math.floor(Date.now() / 1000) + 4 * 60;
+    const session = createMockSession({ expires_at: expiresAt });
+    tokenManager.setSession(session);
+    expect(tokenManager.isTokenExpiringSoon()).toBe(true);
+  });
+});
+```
 
+**Integration Tests:**
+- Scope: Multiple components/modules working together
+- Approach: Test real interactions, mock external services
+- Files: `src/test/integration/` directory
+- Example: Auth flow from JWT parsing through token manager to API client
+
+```typescript
+describe('Auth Integration', () => {
+  describe('Token Manager', () => {
+    it('should manage token lifecycle', () => {
+      const tokenManager = getClientTokenManager();
+      const token = createMockToken({ sub: 'user_123' });
+
+      expect(tokenManager.getAccessToken()).toBeNull();
+
+      const mockSession = { /* ... */ };
+      tokenManager.setSession(mockSession);
+      expect(tokenManager.getAccessToken()).toBe(token);
+
+      tokenManager.clearSession();
+      expect(tokenManager.getAccessToken()).toBeNull();
+    });
+  });
+});
+```
+
+**E2E Tests:**
+- Framework: Not used in current codebase
+- Would test: Full user workflows through UI
+- Current approach: Integration tests cover cross-module behavior
+
+## Common Patterns
+
+**Async Testing:**
+```typescript
+// Using async/await
+it('should resolve queued requests after successful refresh', async () => {
+  tokenManager.beginRefresh();
+  const promise1 = tokenManager.getValidToken();
+  const promise2 = tokenManager.getValidToken();
+
+  const newSession = createMockSession({ access_token: 'new-token' });
+  tokenManager.completeRefresh(newSession);
+
+  const [token1, token2] = await Promise.all([promise1, promise2]);
+  expect(token1).toBe('new-token');
+  expect(token2).toBe('new-token');
+});
+
+// Testing rejected promises
+it('should reject queued requests on refresh failure', async () => {
+  const promise = tokenManager.getValidToken();
+  const error = new Error('Refresh failed');
+  tokenManager.failRefresh(error, false);
+
+  await expect(promise).rejects.toThrow('Refresh failed');
+});
+```
+
+**Error Testing:**
+```typescript
+// Testing thrown errors
+it('should throw when updating tokens without session', () => {
+  expect(() => {
+    tokenManager.updateTokens('token', 'refresh', 1234567890);
+  }).toThrow('Cannot update tokens: no active session');
+});
+
+// Testing error handling gracefully
+it('should handle listener errors gracefully', () => {
+  const errorListener = vi.fn(() => { throw new Error('Listener error'); });
+  const goodListener = vi.fn();
+
+  tokenManager.subscribe(errorListener);
+  tokenManager.subscribe(goodListener);
+
+  expect(() => {
+    tokenManager.setSession(createMockSession());
+  }).not.toThrow();
+
+  expect(goodListener).toHaveBeenCalled();
+});
+```
+
+**Time-based Testing (with fake timers):**
+```typescript
+describe('Auto-refresh Scheduling', () => {
+  beforeEach(() => {
+    vi.useFakeTimers();
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it('should schedule refresh before token expires', () => {
+    const listener = vi.fn();
+    tokenManager.subscribe(listener);
+
+    const expiresAt = Math.floor(Date.now() / 1000) + 10 * 60; // 10 minutes
+    const session = createMockSession({ expires_at: expiresAt });
+    tokenManager.setSession(session);
+
+    // Advance time to 5 minutes + 100ms (should trigger)
+    vi.advanceTimersByTime(5 * 60 * 1000 + 100);
+
+    expect(listener).toHaveBeenCalledWith(
+      expect.objectContaining({ type: 'token_expired' })
+    );
+  });
+});
+```
+
+**Object Equality Assertions:**
+```typescript
+// Exact object match
+expect(tokenManager.getSession()).toEqual(session);
+
+// Partial object match
+expect(listener).toHaveBeenCalledWith(
+  expect.objectContaining({
+    type: 'token_refreshed',
+    session,
+  })
+);
+
+// Array contains
+expect(result).toContain('px-4');
+expect(result).not.toContain('px-2');
+
+// Type assertions
+expect(payload).not.toBeNull();
+expect(payload?.sub).toBe('user_123');
+```
+
+## Test Setup and Configuration
+
+**Global Setup File:** `apps/web/src/test/setup.ts`
+
+```typescript
+import '@testing-library/jest-dom';
+import { vi, afterEach } from 'vitest';
+
+// Mock Next.js navigation globally
+vi.mock('next/navigation', () => ({
+  useRouter: () => ({
+    push: vi.fn(),
+    replace: vi.fn(),
+    refresh: vi.fn(),
+    back: vi.fn(),
+    forward: vi.fn(),
+    prefetch: vi.fn(),
+  }),
+  usePathname: () => '/',
+  useSearchParams: () => new URLSearchParams(),
+}));
+
+// Mock Next.js headers
+vi.mock('next/headers', () => ({
+  headers: () => new Headers(),
+  cookies: () => ({
+    get: vi.fn(),
+    set: vi.fn(),
+    delete: vi.fn(),
+  }),
+}));
+
+// Clean up after each test
+afterEach(() => {
+  vi.clearAllMocks();
+});
+```
+
+**Configuration:** `apps/web/vitest.config.ts`
+
+```typescript
 export default defineConfig({
-  testDir: './__tests__/e2e',
-  fullyParallel: true,
-  forbidOnly: !!process.env.CI,
-  retries: process.env.CI ? 2 : 0,
-  workers: process.env.CI ? 1 : undefined,
-  reporter: 'html',
-  use: {
-    baseURL: 'http://localhost:3000',
-    trace: 'on-first-retry',
-  },
-  projects: [
-    {
-      name: 'chromium',
-      use: { ...devices['Desktop Chrome'] }
+  plugins: [react()],
+  test: {
+    globals: true,                    // Use describe/it without imports
+    environment: 'jsdom',             // DOM environment for React testing
+    setupFiles: ['./src/test/setup.ts'],
+    include: ['src/**/*.test.ts', 'src/**/*.test.tsx'],
+    exclude: ['**/node_modules/**', '**/.next/**'],
+    coverage: {
+      provider: 'v8',
+      reporter: ['text', 'json', 'html'],
+      exclude: [/* ... */],
     },
-    {
-      name: 'firefox',
-      use: { ...devices['Desktop Firefox'] }
-    }
-  ],
-  webServer: {
-    command: 'bun run dev',
-    url: 'http://localhost:3000',
-    reuseExistingServer: !process.env.CI
-  }
-})
+  },
+  resolve: {
+    alias: {
+      '@': path.resolve(__dirname, './src'),
+    },
+  },
+});
 ```
 
-## Testing Scripts
+---
 
-Add to root `package.json`:
-
-```json
-{
-  "scripts": {
-    "test": "bun run --filter '*' test",
-    "test:watch": "bun run --filter '*' test:watch",
-    "test:e2e": "bun run --filter @khanect/web test:e2e",
-    "test:coverage": "bun run --filter '*' test:coverage"
-  }
-}
-```
-
-Add to `apps/web/package.json`:
-
-```json
-{
-  "scripts": {
-    "test": "vitest run",
-    "test:watch": "vitest",
-    "test:coverage": "vitest run --coverage",
-    "test:e2e": "playwright test"
-  }
-}
-```
-
-## Critical Test Paths
-
-### Priority 1: Patient Safety
-1. **Patient data access** - Verify RLS policies
-2. **Consent verification** - Ensure consent checks
-3. **Audit logging** - Verify all actions logged
-4. **Authentication** - Secure session handling
-
-### Priority 2: Core Workflows
-1. **Appointment booking** - End-to-end flow
-2. **Patient registration** - Form validation, data storage
-3. **Provider rounds** - Scan-to-chart workflow
-4. **Task management** - CRUD operations
-
-### Priority 3: Compliance
-1. **ABDM integration** - Consent flows
-2. **Data export** - Patient data portability
-3. **Audit trail** - Immutable logging
-4. **DPDP compliance** - Purpose limitation
-
-## Testing Checklist
-
-### Before First Release
-- [ ] Unit tests for all Zod validators
-- [ ] Component tests for critical UI components
-- [ ] API route tests for all `/api/v1/*` endpoints
-- [ ] E2E tests for login flow
-- [ ] E2E tests for patient registration
-- [ ] E2E tests for appointment booking
-- [ ] Mock Supabase for tests
-- [ ] CI pipeline with test execution
-
-### Ongoing
-- [ ] Maintain >70% code coverage
-- [ ] Test all new features
-- [ ] Update tests for changed features
-- [ ] Regular E2E test runs
-
+*Testing analysis: 2026-02-28*

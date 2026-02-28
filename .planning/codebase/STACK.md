@@ -1,190 +1,176 @@
-# Khanect Omni Health - Technology Stack
-Last Updated: 2026-02-26
+# Technology Stack
 
+**Analysis Date:** 2026-02-28
 
-> Multi-tenant Hospital Management SaaS Platform
-> **Last Updated**: February 23, 2026
+## Languages
 
-## Core Technologies
+**Primary:**
+- TypeScript 5.9.2 - Used across all applications (web, mobile patient, mobile staff) with strict mode enabled
+- JavaScript (ES2017+ via Babel) - For mobile app transpilation
 
-| Category | Technology | Version | Notes |
-|----------|------------|---------|-------|
-| **Runtime** | Bun | Latest | Package manager and script runner |
-| **Monorepo** | Bun Workspaces | - | apps/* and packages/* |
+**Secondary:**
+- SQL - Supabase migrations and PostgreSQL functions
 
-## Web Application (`apps/web`)
+## Runtime
 
-| Category | Technology | Version |
-|----------|------------|---------|
-| **Framework** | Next.js | 16.2.0 |
-| **React** | React | 19.2.3 |
-| **Language** | TypeScript | 5.8.2 |
-| **Styling** | Tailwind CSS | 4.0.14 |
-| **UI Components** | Base UI | ^1.0.0 |
-| **Animation** | Framer Motion | ^12.20.4 |
-| **Charts** | Recharts | ^3.7.0 |
-| **Icons** | Lucide React, Tabler Icons | ^0.563.0 / ^3.37.1 |
-| **Toast** | Sonner | ^2.0.7 |
-| **Drag/Drop** | @dnd-kit | ^6.3.1 |
-| **Validation** | Zod | ^4.3.6 |
-| **Error Tracking** | Sentry | ^10.40.0 |
+**Environment:**
+- Node.js 22 (via workspace package manager)
+- Bun - Primary package manager and task runner for workspace
 
-### Key Dependencies
+**Package Manager:**
+- Bun with npm-compatible lockfile (`bun.lock`)
+- Workspace configuration in root `package.json` with `workspaces` field pointing to `apps/*` and `packages/*`
 
-```typescript
-// Core Framework
-"next": "16.2.0"
-"react": "19.2.3"
-"react-dom": "19.2.3"
+## Frameworks
 
-// Styling (Tailwind v4)
-"tailwindcss": "^4.0.14"
-"@tailwindcss/postcss": "^4"
-"tw-animate-css": "^1.4.0"
-"class-variance-authority": "^0.7.1"
-"tailwind-merge": "^3.4.0"
-"clsx": "^2.1.1"
+**Core:**
+- Next.js 16.1.6 - Web application framework with App Router
+- React 19.2.3 - UI framework for web
+- React Native 0.82.0 - Mobile framework
+- Expo ~54.0.0 - Mobile build system and runtime for both patient and staff apps
+- Expo Router ~5.0.0 - Mobile navigation
 
-// Database/Auth
-"@supabase/supabase-js": "^2.97.0"
-"@supabase/ssr": "^0.8.0"
+**Styling & UI:**
+- Tailwind CSS 4.0.14 - Web styling (with PostCSS 4)
+- Tailwind CSS 3.4.0 - Mobile styling
+- NativeWind 4.1.0 - Tailwind CSS integration for React Native
+- Base UI Components (@base-ui-components/react 1.0.0-rc.0) - Custom base component library
+- Base UI (@base-ui/react ^1.2.0) - Base UI React library
+- Radix UI 1.4.3 - Headless component library for web
+- Lucide React 0.575.0 - Web icon library
+- Lucide React Native 0.454.0 - Mobile icon library
+- Remix Icon (@remixicon/react ^4.9.0) - Additional icon set
+- Tabler Icons React (@tabler/icons-react ^3.37.1) - Additional icon set
 
-// UI Primitives (Base UI)
-"@base-ui-components/react": "^1.0.0"
+**Animation & Motion:**
+- Framer Motion 12.20.4 - Advanced animations for web
+- GSAP 3.14.2 - Animation library for complex effects
+- React Native Reanimated ~4.0.0 - Mobile animations
 
-// Observability
-"@sentry/nextjs": "^10.40.0"
+**Data Management:**
+- Zustand 5.0.3 - State management for mobile apps
+- TanStack React Query 5.66.0 - Server state management (patient mobile app)
+- date-fns 4.1.0 - Date utilities
 
-// Animation
-"framer-motion": "^12.20.4"
-"gsap": "^3.14.2"
-```
+**Testing:**
+- Vitest 3.0.0 - Unit and integration test runner (root and apps)
+- Testing Library (@testing-library/react ^16.0.0, @testing-library/jest-dom ^6.6.0) - DOM testing
+- JSDOM 26.0.0 - DOM implementation for Node.js tests
 
-## Mobile Applications
+**Build/Dev:**
+- TypeScript 5.9.2 - Type checking with compiler
+- ESLint 9.0+ - Code linting
+- ESLint Config Next (16.1.6) - Next.js specific ESLint rules
+- PostCSS - CSS transformation (with Tailwind CSS v4)
+- Vite (via @vitejs/plugin-react) - Fast build tooling for shared packages
 
-### Patient Mobile (`apps/mobile-patient`)
+**Form & Validation:**
+- Zod 4.3.6 (web), 3.22.4 (shared) - Schema validation and type-safe forms
 
-| Category | Technology | Version |
-|----------|------------|---------|
-| **Framework** | Expo | ~54.0.0 |
-| **React** | React | 18.3.1 |
-| **React Native** | React Native | 0.81.0 |
-| **Router** | Expo Router | ~5.0.0 |
-| **Styling** | NativeWind | ^4.1.0 |
-| **State** | Zustand | ^5.0.3 |
-| **Query** | TanStack Query | ^5.66.0 |
-| **Icons** | Lucide React Native | ^0.454.0 |
+**UI Components & Enhancement:**
+- Recharts 3.7.0 - Chart library for data visualization
+- Sonner 2.0.7 - Toast notifications
+- CMDk 1.1.1 - Command palette UI
+- Class Variance Authority 0.7.1 - CSS-in-JS utility
+- CLSX 2.1.1 - Class name utility
+- React Day Picker 9.13.2 - Date picker component
+- Tailwind Merge 3.4.0 - Merge Tailwind classes
+- Next Themes 0.4.6 - Dark mode and theme management
 
-### Staff Mobile (`apps/mobile-staff`)
+**Mobile Specific:**
+- AsyncStorage (@react-native-async-storage/async-storage ^2.1.0) - Local storage for mobile
+- React Native Safe Area Context (5.0.0) - Safe area management
+- React Native Screens ~4.24.0 - Native screen management
+- React Native SVG 15.15.3 - SVG support for React Native
+- Expo Local Authentication ~16.0.0 - Biometric auth for mobile
+- Expo Secure Store ~15.0.0 - Secure credential storage
+- Expo Notifications ~0.30.0 - Push notifications
+- Expo Camera ~17.0.0 - Camera access (staff app)
+- Expo Barcode Scanner ~14.0.1 - Barcode scanning (staff app)
+- Expo Linking ~8.0.0 - Deep linking
+- React Native Community NetInfo (@react-native-community/netinfo ^12.0.1) - Network status detection
 
-| Category | Technology | Version |
-|----------|------------|---------|
-| **Framework** | Expo | ~54.0.0 |
-| **React Native** | React Native | 0.81.0 |
-| **Router** | Expo Router | ~5.0.0 |
-| **Styling** | NativeWind | ^4.1.0 |
-| **Camera** | expo-camera | ~17.0.0 |
-| **Scanner** | expo-barcode-scanner | ~15.0.0 |
+## Key Dependencies
 
-### Mobile-Exclusive Dependencies
+**Critical:**
+- @supabase/supabase-js 2.97.0 - PostgreSQL/Auth client for web and mobile
+- @supabase/ssr 0.8.0 - Server-side rendering utilities for Supabase auth
 
-```typescript
-// Core
-"expo": "~54.0.0"
-"expo-router": "~5.0.0"
-"nativewind": "^4.1.0"
+**Infrastructure & Observability:**
+- @sentry/nextjs 10.39.0 - Error tracking and performance monitoring (optional, enabled via SENTRY_DSN)
+- Upstash Redis (via REST API) - Distributed rate limiting for mobile APIs
 
-// Storage & Security
-"expo-secure-store": "~16.0.0"
-"expo-local-authentication": "~16.0.0"
-"@react-native-async-storage/async-storage": "^2.1.0"
+**Notifications & Communications:**
+- Resend (API client) - Email delivery service for appointment reminders (optional)
+- WhatsApp Business API - SMS/WhatsApp messaging for appointment reminders (optional)
 
-// Notifications
-"expo-notifications": "~0.30.0"
+**Drag & Drop:**
+- @dnd-kit/core 6.3.1 - Drag and drop library
+- @dnd-kit/sortable 10.0.0 - Sortable interface for drag-drop
+- @dnd-kit/utilities 3.2.2 - Utilities for drag-drop
 
-// Barcode/Scanning
-"expo-camera": "~17.0.0"
-"expo-barcode-scanner": "~15.0.0"
+## Configuration
 
-// Animation
-"react-native-reanimated": "~4.0.0"
-```
+**Environment:**
+Required variables defined in `.env.example`:
 
-## Shared Package (`packages/shared`)
+**Web Runtime (Critical):**
+- `NEXT_PUBLIC_SUPABASE_URL` - Supabase project URL
+- `NEXT_PUBLIC_SUPABASE_ANON_KEY` - Supabase anonymous key
 
-| Category | Technology | Version |
-|----------|------------|---------|
-| **Validation** | Zod | ^4.3.6 |
-| **Database** | Supabase JS Client | ^2.97.0 |
-| **Build** | TypeScript | ^5.8.2 |
+**Web Runtime - Deploy/Jobs:**
+- `SUPABASE_SERVICE_ROLE_KEY` - Server-side Supabase access
+- `UPSTASH_REDIS_REST_URL` - Redis REST endpoint for rate limiting
+- `UPSTASH_REDIS_REST_TOKEN` - Redis authentication token
 
-### Package Exports
+**Web Runtime - Optional Integrations:**
+- `SENTRY_DSN` - Sentry error tracking (optional, errors degrade gracefully)
+- `RESEND_API_KEY` - Resend email API key (required for email reminders)
+- `RESEND_FROM_EMAIL` - Sender email address (default: notifications@khanect.health)
+- `WHATSAPP_TOKEN` - WhatsApp API token (required for WhatsApp reminders)
+- `WHATSAPP_PHONE_NUMBER_ID` - WhatsApp phone number ID (required for WhatsApp reminders)
+- `JOB_FAILURE_WEBHOOK_URL` - Webhook for job failure notifications (optional)
 
-```typescript
-// Main exports
-"@khanect/shared"              // Main entry
-"@khanect/shared/types"        // Type definitions
-"@khanect/shared/validators"   // Zod schemas
-"@khanect/shared/supabase"     // Database types
-```
+**Mobile Runtime:**
+- `EXPO_PUBLIC_SUPABASE_URL` - Supabase project URL
+- `EXPO_PUBLIC_SUPABASE_ANON_KEY` - Supabase anonymous key
+- `EXPO_PUBLIC_API_URL` - Web API endpoint (default: http://localhost:3000/api/v1/mobile)
 
-## Database
+**Build:**
+- TypeScript configured in `apps/web/tsconfig.json` with:
+  - Target: ES2017
+  - Module resolution: bundler
+  - Path aliases: `@/*` → `./src/*`, `@khanect/shared` → shared package
+  - JSX: react-jsx
+  - Strict mode enabled
+  - Incremental builds enabled
 
-| Category | Technology |
-|----------|------------|
-| **Database** | PostgreSQL (Supabase) |
-| **Auth** | Supabase Auth |
-| **Realtime** | Supabase Realtime |
-| **Storage** | Supabase Storage |
+- Tailwind CSS 4 configured with PostCSS
+- Next.js 16 with Sentry integration (conditional on SENTRY_DSN)
 
-## Development Tools
+**Monorepo:**
+- Root workspace with `bun` as task runner
+- Shared package at `packages/shared/` compiled with TypeScript
+- Web app at `apps/web/` running Next.js 16
+- Mobile patient app at `apps/mobile-patient/` using Expo
+- Mobile staff app at `apps/mobile-staff/` using Expo
 
-| Category | Technology | Version |
-|----------|------------|---------|
-| **Linting** | ESLint | ^9 |
-| **Type Checking** | TypeScript | ^5.8.2 |
-| **Testing** | Vitest | ^3.0.0 |
-| **Formatting** | Built into ESLint |
+## Platform Requirements
 
-## Theme System
+**Development:**
+- Node.js 22
+- Bun runtime/package manager
+- TypeScript 5.9.2 compiler
 
-The application supports multiple color themes:
-- **Slate** (default) - Cool gray tones
-- **Warm** - Warm brown tones  
-- **Cool** - Blue-gray tones
-- **Sage** - Green tones
-- **Rose** - Pink/rose tones
-
-Each theme has both light and dark variants using CSS custom properties.
-
-## Version Matrix
-
-| Package | Web | Mobile-Patient | Mobile-Staff |
-|---------|-----|----------------|--------------|
-| **Next.js** | 16.2.0 | - | - |
-| **Expo** | - | ~54.0.0 | ~54.0.0 |
-| **React** | 19.2.3 | 18.3.1 | 18.3.1 |
-| **React Native** | - | 0.81.0 | 0.81.0 |
-| **Tailwind** | 4.0.14 | 3.4.0 | 3.4.0 |
-| **Zod** | ^4.3.6 | ^4.3.6 | - |
-| **Supabase JS** | ^2.97.0 | ^2.97.0 | - |
-| **TypeScript** | ^5.8.2 | ^5.8.2 | ^5.8.2 |
-
-## Recent Updates (February 2026)
-
-| Package | Previous | Updated To |
-|---------|----------|------------|
-| Next.js | 16.1.6 | 16.2.0 |
-| Expo | ~52.0.0 | ~54.0.0 |
-| React Native | 0.76.0 | 0.81.0 |
-| Supabase JS | ^2.93.3 | ^2.97.0 |
-| Framer Motion | ^12.29.2 | ^12.20.4 |
-| Sentry | ^10.39.0 | ^10.40.0 |
-| TypeScript | ^5.0 | ^5.8.2 |
-| React Query | ^5.62.0 | ^5.66.0 |
-| Zustand | ^5.0.0 | ^5.0.3 |
+**Production:**
+- Deployment: Next.js 16 compatible hosting (Vercel, AWS, etc.)
+- Database: Supabase/PostgreSQL 15+
+- Cache/Rate-limit: Upstash Redis
+- Mobile: iOS 14+, Android 9.0+ (via Expo)
+- Email: Resend service account
+- SMS/WhatsApp: WhatsApp Business API account
+- Error tracking: Sentry project (optional)
 
 ---
 
-**Note**: Mobile apps use Expo SDK 54 which requires React Native 0.81.0. Web app uses React 19.2.3 which is the latest stable version for Next.js 16.2.0.
-
+*Stack analysis: 2026-02-28*
