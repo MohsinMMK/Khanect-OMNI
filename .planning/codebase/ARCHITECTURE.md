@@ -128,6 +128,99 @@
 └─────────────────────────────────────────────────────────────────────┘
 ```
 
+## Monorepo Structure
+
+```
+khanect-omni-health/                        Bun workspace (⚠ target: Nx + pnpm)
+│
+├── apps/
+│   ├── web/                                Next.js 16.1.6 hospital dashboard
+│   │   ├── src/app/                        App Router (routes + API)
+│   │   │   ├── (auth)/                       login, signup, reset
+│   │   │   ├── (dashboard)/                  main dashboard routes
+│   │   │   ├── (provider)/provider/          provider persona (5 pages)
+│   │   │   ├── (fulfillment)/                fulfillment + inventory + queue
+│   │   │   ├── (facilities)/                 facilities management (7 pages)
+│   │   │   └── api/v1/                       API gateway → Go backend
+│   │   │       ├── mobile/                     patient/staff mobile endpoints
+│   │   │       ├── abdm/                       health data exchange
+│   │   │       └── schedule/                   appointment scheduling
+│   │   ├── src/features/                   Feature modules
+│   │   │   ├── patients/                     21 files — patient management
+│   │   │   ├── billing/                      invoices, transactions, revenue
+│   │   │   ├── schedule/                     appointment UI
+│   │   │   ├── fulfillment/                  Kanban board (920 lines)
+│   │   │   ├── provider/                     clinical UI (901 lines)
+│   │   │   ├── settings/                     profile, security, appearance
+│   │   │   ├── auth/                         RBAC, tenant context, auth service
+│   │   │   └── dashboard/                    stats, charts, overview
+│   │   ├── src/components/                 Shared UI (button, card, dialog, etc.)
+│   │   ├── src/lib/                        Core libraries
+│   │   │   ├── api/                          REST client + OpenAPI domain clients
+│   │   │   ├── auth/                         JWT, token manager, session
+│   │   │   ├── abdm/                         ABDM adapter + FHIR mapper
+│   │   │   ├── mobile/                       rate-limit, sync, upload
+│   │   │   └── supabase/                     server + client Supabase init
+│   │   └── src/middleware/                 Edge middleware (JWT, RBAC, tenant)
+│   │
+│   ├── mobile-patient/                     Expo SDK 54 patient app
+│   │   ├── src/app/(tabs)/                   appointments, records, profile, messages
+│   │   ├── src/app/booking.tsx               booking flow with validation
+│   │   ├── src/lib/api/                      API client (346 lines, token refresh)
+│   │   └── src/lib/auth/                     SecureStore token storage
+│   │
+│   └── mobile-staff/                       Expo SDK 54 staff app
+│       ├── src/app/(tabs)/                   alerts, scan, tasks, schedule
+│       ├── src/lib/api/                      API client (69 Encore endpoints)
+│       └── src/lib/auth/                     SecureStore + auth client
+│
+├── packages/
+│   └── shared/                             @khanect/shared
+│       └── src/                              types, Zod validators, Supabase client
+│
+├── services/
+│   └── backend/                            Go 1.22 + Encore.go v1.46.2
+│       ├── encore.app                        {"id":"khanect-backend","lang":"go"}
+│       ├── go.mod                            encore.dev + golang-jwt
+│       ├── auth/                             JWT verify, refresh, revoke (⚠ stray .ts file)
+│       ├── patients/                         CRUD, search, idempotency
+│       ├── appointments/                     scheduling, recurrence, conflicts
+│       ├── billing/                          invoices, payments, refunds, claims
+│       ├── inventory/                        stock tracking, management
+│       ├── reports/                          MIS dashboards, finance
+│       ├── abdm/                             ABHA, consent, health records
+│       ├── fhir/                             FHIR R4 mapper
+│       ├── rbac/                             6 roles, permission matrix
+│       ├── tenant/                           isolation middleware, RLS
+│       ├── observability/                    metrics, logging, correlation
+│       └── security/                         JWT config, replay protection
+│
+├── projects/
+│   └── feature-stack-migration/            Migration project (30 phases)
+│       ├── services/ai/                    ⚠ Python FastAPI AI service (should be at services/ai/)
+│       │   ├── app/main.py                   FastAPI entry point
+│       │   ├── agents/                       5 agents (stub — Agno not installed)
+│       │   ├── tools/                        registry, safety (ICD-11 etc. missing)
+│       │   └── Dockerfile                    production container
+│       ├── evidence/phase-06/              ⚠ Infra code (should be at infra/)
+│       │   ├── EVID-P06-terraform-*.tf       DOKS, networking, ingress, registry
+│       │   └── EVID-P06-k8s-*.yaml          namespaces, network policies, RBAC
+│       ├── phases/                           phase-01.md through phase-30.md
+│       ├── evidence/                         294 evidence files
+│       └── docs/                             TECH_STACK.md, closeout, runbooks
+│
+├── supabase/
+│   └── migrations/                         20+ SQL migrations
+│       ├── 006_core_schema_patients.sql      core tables
+│       ├── 004_rls_policies.sql              tenant isolation
+│       └── 20260228*_tenant_rls.sql          latest RLS policies
+│
+├── FIXES_NEEDED.md                         Gaps between target and actual
+├── package.json                            Bun workspace root
+├── bun-workspace.yaml                      workspace config
+└── bun.lock                                lockfile
+```
+
 ## Pattern Overview
 
 **Overall:** Polyglot distributed architecture with three independent language stacks (TypeScript/React, Go/Encore, Python/FastAPI) connected via REST APIs and shared PostgreSQL/Supabase backend. Multi-tenant, role-based access control architecture with service-to-service communication and comprehensive audit logging.
