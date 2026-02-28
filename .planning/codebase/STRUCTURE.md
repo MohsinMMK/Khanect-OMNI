@@ -6,288 +6,347 @@
 
 ```
 khanect-omni-health/
-├── apps/                                  # Monorepo apps
-│   ├── web/                               # Next.js web dashboard (primary)
-│   ├── mobile-patient/                    # React Native patient mobile app
-│   ├── mobile-staff/                      # React Native staff mobile app
-│   └── [app]/package.json
-├── packages/                              # Shared packages
-│   └── shared/                            # Shared types, validators, Supabase config
-├── supabase/                              # Database migrations and schema
-│   ├── migrations/                        # SQL migration files
-│   └── complete_schema.sql
-├── scripts/                               # Workspace utilities
-│   ├── run-web-command.mjs                # Web app command runner with preflight checks
-│   └── preflight-web-runtime.mjs          # Runtime environment validation
-├── docs/                                  # Documentation
-│   ├── auth/                              # Authentication guide
-│   └── security/                          # Security policies
-├── .planning/                             # Planning documents (this section)
-│   └── codebase/                          # Architecture and structure analysis
-├── .gsd/                                  # GSD framework config
-├── package.json                           # Workspace root
-├── bun-workspace.yaml                     # Bun monorepo config
-└── tsconfig.json                          # Root TypeScript config
+├── apps/                                    # Monorepo applications
+│   ├── web/                                 # Next.js 16 web dashboard
+│   │   ├── src/
+│   │   │   ├── app/                         # Next.js App Router routes
+│   │   │   │   ├── (auth)/                  # Unauthenticated routes (login, signup, reset)
+│   │   │   │   ├── (dashboard)/             # Authenticated dashboard routes
+│   │   │   │   ├── api/                     # API route handlers
+│   │   │   │   │   ├── health/              # Kubernetes probes
+│   │   │   │   │   ├── v1/                  # API versioning
+│   │   │   │   │   │   ├── mobile/          # Mobile app API endpoints
+│   │   │   │   │   │   ├── abdm/            # ABDM health exchange endpoints
+│   │   │   │   │   │   └── schedule/        # Schedule management endpoints
+│   │   │   │   │   └── auth/callback        # OAuth callback handler
+│   │   │   │   ├── layout.tsx               # Root layout (providers, themes)
+│   │   │   │   └── page.tsx                 # Dashboard index
+│   │   │   ├── components/                  # Shared components
+│   │   │   │   ├── shared/                  # Layout components (Header, Sidebar, Footer)
+│   │   │   │   └── ui/                      # Base UI components (Button, Modal, etc.)
+│   │   │   ├── features/                    # Feature-domain components
+│   │   │   │   ├── auth/                    # Authentication logic (hooks, services)
+│   │   │   │   ├── dashboard/               # Dashboard components (stats, charts)
+│   │   │   │   ├── patients/                # Patient management (list, detail, create)
+│   │   │   │   ├── schedule/                # Appointment scheduling (calendar, timeline)
+│   │   │   │   ├── appointments/            # Appointment management
+│   │   │   │   ├── billing/                 # Billing/invoicing
+│   │   │   │   ├── inventory/               # Stock management
+│   │   │   │   ├── facilities/              # Organization management
+│   │   │   │   ├── provider/                # Provider profiles
+│   │   │   │   ├── settings/                # User settings, theme
+│   │   │   │   ├── statistics/              # Analytics dashboards
+│   │   │   │   └── fulfillment/             # Order/task fulfillment board
+│   │   │   ├── lib/                         # Utilities and helpers
+│   │   │   │   ├── api/                     # API client factory
+│   │   │   │   │   ├── client.ts            # Base HTTP client
+│   │   │   │   │   ├── clients/             # Domain-specific API clients (patients, appointments, etc.)
+│   │   │   │   │   └── types.ts             # Shared API types
+│   │   │   │   ├── auth/                    # Authentication utilities
+│   │   │   │   │   ├── token.ts             # JWT token utils
+│   │   │   │   │   ├── jwt.ts               # JWT parsing and validation
+│   │   │   │   │   ├── client.ts            # Auth-aware API client
+│   │   │   │   │   ├── store.ts             # Zustand auth store
+│   │   │   │   │   ├── session-provider.tsx # React Context provider
+│   │   │   │   │   ├── auth-fetch.ts        # Authenticated fetch wrapper
+│   │   │   │   │   └── useAuth.ts           # Custom auth hook
+│   │   │   │   ├── supabase/                # Supabase client initialization
+│   │   │   │   │   ├── client.ts            # Browser client
+│   │   │   │   │   ├── server.ts            # Server-side client
+│   │   │   │   │   └── service-role.ts      # Admin service role client
+│   │   │   │   ├── mobile/                  # Mobile-specific utilities
+│   │   │   │   │   ├── sync/                # Delta sync for offline support
+│   │   │   │   │   ├── upload/              # Chunked file upload
+│   │   │   │   │   └── rate-limit.ts        # API rate limiting
+│   │   │   │   ├── compliance/              # Compliance utilities
+│   │   │   │   │   ├── audit/               # Audit logging
+│   │   │   │   │   └── consent/             # Consent management
+│   │   │   │   ├── abdm/                    # ABDM integration
+│   │   │   │   │   ├── adapter.ts           # ABDM gateway adapter
+│   │   │   │   │   ├── fhir-mapper.ts       # FHIR resource mapping
+│   │   │   │   │   └── types.ts             # ABDM-specific types
+│   │   │   │   ├── schedule/                # Schedule utilities
+│   │   │   │   │   ├── index.ts             # Schedule service
+│   │   │   │   │   ├── handlers.ts          # Event handlers
+│   │   │   │   │   └── types.ts             # Schedule types
+│   │   │   │   ├── config/                  # Configuration
+│   │   │   │   │   └── env.ts               # Environment variables
+│   │   │   │   ├── errors/                  # Error handling
+│   │   │   │   ├── observability/           # Logging and telemetry
+│   │   │   │   │   └── api-telemetry.ts     # Request tracing
+│   │   │   │   ├── notifications/           # Push notifications
+│   │   │   │   ├── jobs/                    # Background job triggers
+│   │   │   │   └── utils.ts                 # General utilities
+│   │   │   ├── middleware.ts                # Edge middleware (auth, tenant context)
+│   │   │   ├── proxy.ts                     # Request proxying to backend
+│   │   │   └── test/                        # Test setup and fixtures
+│   │   ├── package.json
+│   │   └── tsconfig.json
+│   ├── mobile-patient/                      # Expo/React Native patient mobile app
+│   │   ├── src/
+│   │   │   ├── app/                         # Expo Router navigation
+│   │   │   │   ├── _layout.tsx              # Root stack navigator
+│   │   │   │   ├── (auth)/                  # Auth flow screens
+│   │   │   │   ├── (app)/                   # Authenticated app screens
+│   │   │   │   └── [...]                    # Dynamic routes
+│   │   │   ├── components/                  # Reusable React Native components
+│   │   │   ├── features/                    # Feature-specific components
+│   │   │   ├── lib/                         # Utilities
+│   │   │   │   ├── api/                     # API client for mobile
+│   │   │   │   ├── auth/                    # Token storage and auth utilities
+│   │   │   │   ├── supabase.ts              # Supabase initialization
+│   │   │   │   └── push.ts                  # Push notification handler
+│   │   │   └── stores/                      # Zustand stores for state
+│   │   ├── nativewind-env.d.ts             # Tailwind types
+│   │   └── package.json
+│   └── mobile-staff/                        # Expo/React Native staff mobile app (similar structure)
+├── packages/                                # Shared packages
+│   └── shared/
+│       ├── src/
+│       │   ├── types/                       # Shared TypeScript types
+│       │   ├── validators/                  # Zod validation schemas
+│       │   ├── constants/                   # Shared constants
+│       │   ├── supabase/                    # Supabase client export
+│       │   └── index.ts                     # Barrel export
+│       └── package.json
+├── services/                                # Backend services
+│   └── backend/                             # Go Encore.dev modular monolith
+│       ├── auth/                            # Auth service (JWT verification, token refresh)
+│       │   ├── api.go                       # HTTP endpoints
+│       │   ├── service.go                   # Business logic
+│       │   ├── middleware.go                # Auth middleware
+│       │   ├── context.go                   # Context helpers
+│       │   ├── jwt/                         # JWT validation
+│       │   │   ├── config.go
+│       │   │   ├── validator.go
+│       │   │   └── replay.go
+│       │   ├── security/                    # Sensitive operations
+│       │   └── errors.go                    # Auth error types
+│       ├── patients/                        # Patient service
+│       │   ├── service.go                   # Patient CRUD operations
+│       │   ├── patient.go                   # Domain model
+│       │   └── [*]_test.go                  # Tests
+│       ├── appointments/                    # Appointment scheduling service
+│       ├── billing/                         # Invoice and payment service
+│       ├── inventory/                       # Medical inventory service
+│       ├── reports/                         # Analytics and reporting
+│       ├── abdm/                            # ABDM compliance service
+│       │   ├── service.go                   # ABDM operations
+│       │   ├── client.go                    # ABDM gateway client
+│       │   ├── repository.go                # Data access
+│       │   ├── types.go                     # Domain types
+│       │   └── security.go                  # Encryption/signing
+│       ├── rbac/                            # Role-based access control
+│       │   ├── roles.go                     # Role definitions
+│       │   ├── permissions.go               # Permission matrix
+│       │   ├── middleware.go                # RBAC middleware
+│       │   └── checker.go                   # Permission checking
+│       ├── tenant/                          # Multi-tenancy support
+│       │   ├── middleware.go                # Tenant context extraction
+│       │   ├── context.go                   # Tenant context helpers
+│       │   └── repository.go                # Tenant data access
+│       ├── fhir/                            # FHIR resource mapping
+│       │   └── mapper.go                    # Domain → FHIR transformation
+│       ├── observability/                   # Logging and metrics
+│       │   ├── auth/                        # Auth-specific observability
+│       │   └── [*].go                       # Logging, metrics, alerts
+│       ├── security/                        # Security utilities
+│       │   ├── jwt/                         # JWT configuration
+│       │   ├── validator.go                 # Token validation
+│       │   └── replay.go                    # Replay attack prevention
+│       ├── test/                            # Integration tests
+│       │   ├── integration/                 # API-level tests
+│       │   └── fixtures/                    # Test data
+│       ├── go.mod                           # Go module definition
+│       └── go.sum                           # Dependency lock file
+├── supabase/                                # Database setup
+│   ├── migrations/                          # Numbered SQL migrations
+│   │   ├── 20260228120000_tenant_rls_policies.sql  # RLS setup
+│   │   ├── 20260228160000_inventory_and_reports_tables.sql
+│   │   └── [...]_*.sql
+│   └── complete_schema.sql                  # Full schema dump
+├── projects/                                # Feature projects and research
+│   ├── feature-stack-migration/
+│   │   ├── services/
+│   │   │   ├── ai/                          # Python FastAPI AI services
+│   │   │   │   ├── agents/                  # Domain-specific agents
+│   │   │   │   │   ├── triage_agent/        # Symptom triage
+│   │   │   │   │   ├── booking_agent/       # Appointment optimization
+│   │   │   │   │   ├── billing_agent/       # Claim processing
+│   │   │   │   │   ├── clinical_agent/      # Clinical analysis
+│   │   │   │   │   └── compliance_agent/    # Audit and compliance
+│   │   │   │   ├── main.py                  # FastAPI app
+│   │   │   │   └── requirements.txt         # Python dependencies
+│   │   │   └── backend/                     # Alternative backend path
+│   │   └── evidence/
+│   │       └── phase-06/                    # Infrastructure as Code
+│   │           ├── EVID-P06-terraform-doks-20260227.tf   # K8s cluster
+│   │           ├── EVID-P06-terraform-network-20260227.tf  # VPC setup
+│   │           ├── EVID-P06-terraform-registry-20260227.tf # Container registry
+│   │           └── EVID-P06-terraform-ingress-20260227.tf  # Ingress config
+│   └── feature-base-ui-migration/           # UI component library
+├── scripts/                                 # Workspace utilities
+│   ├── run-web-command.mjs                  # Web dev/build runner with preflight
+│   ├── preflight-web-runtime.mjs            # Environment validation
+│   └── sync-agents.js                       # AI agent synchronization
+├── docs/                                    # Documentation
+│   ├── auth/                                # Authentication guides
+│   └── security/                            # Security policies and best practices
+├── .planning/                               # Planning and documentation
+│   ├── codebase/                            # Architecture analysis (this directory)
+│   │   ├── ARCHITECTURE.md                  # Overall architecture pattern
+│   │   ├── STRUCTURE.md                     # This file
+│   │   ├── STACK.md                         # Technology stack
+│   │   ├── INTEGRATIONS.md                  # External integrations
+│   │   ├── CONVENTIONS.md                   # Code conventions
+│   │   ├── TESTING.md                       # Testing patterns
+│   │   └── CONCERNS.md                      # Tech debt and issues
+│   ├── phases/                              # Phase implementation plans
+│   ├── research/                            # Design and architecture research
+│   └── specs/                               # Feature specifications
+├── .gsd/                                    # GSD framework config
+├── package.json                             # Workspace root (Bun monorepo)
+├── bun-workspace.yaml                       # Bun workspace configuration
+├── tsconfig.json                            # Root TypeScript config
+├── .eslintrc.js                             # ESLint config
+├── tailwind.config.js                       # Tailwind CSS config (web)
+├── jest.config.js                           # Jest test config
+├── vitest.config.ts                         # Vitest config
+└── README.md
 ```
-
-## Directory Purposes
-
-**apps/web:**
-- Purpose: Next.js 16 web dashboard - main user interface for hospital staff, providers, and admins
-- Contains: Page routes, API routes, React components, features, middleware
-- Key files: `src/app/layout.tsx`, `src/middleware/index.ts`
-
-**apps/web/src/app:**
-- Purpose: Next.js App Router routes organized by feature group
-- Contains: Grouped route directories (auth, dashboard, facilities, fulfillment, provider), layout files, API routes
-- Patterns: Group routes with parentheses `(auth)`, `(dashboard)` for shared layouts without URL segments
-
-**apps/web/src/app/(auth):**
-- Purpose: Unauthenticated routes for login, signup, password reset
-- Contains: `login/page.tsx`, `signup/page.tsx` with form components and auth submission
-
-**apps/web/src/app/(dashboard):**
-- Purpose: Multi-tenant authenticated dashboard for admin/provider/staff roles
-- Contains: Subdirectories for patients, appointments, schedule, analytics, billing, settings, documents, statistics
-- Each page imports feature component and renders with minimal wrapper
-
-**apps/web/src/app/(facilities):**
-- Purpose: Facilities management section (taskmaster module)
-- Contains: Facilities list, alerts, map view, schedule, settings
-
-**apps/web/src/app/(fulfillment):**
-- Purpose: Fulfillment workflow (diagnostic/pharmacy processing)
-- Contains: Fulfillment queue, inventory, alerts, schedule
-
-**apps/web/src/app/(provider):**
-- Purpose: Provider-specific dashboard (medical staff view)
-- Contains: Patient list, patient details specific to provider
-
-**apps/web/src/app/api:**
-- Purpose: Backend API routes serving mobile apps and external clients
-- Contains: Health checks, mobile API endpoints, ABDM compliance endpoints
-
-**apps/web/src/app/api/v1/mobile:**
-- Purpose: Mobile app API endpoints (patients, schedule, alerts, sync, notifications)
-- Contains: `patients/route.ts`, `schedule/route.ts`, `alerts/route.ts` with tenant filtering
-
-**apps/web/src/app/api/v1/abdm:**
-- Purpose: ABDM (Indian health records) compliance endpoints
-- Contains: Consent management, health record discovery/fetch, audit logging
-
-**apps/web/src/features:**
-- Purpose: Domain-driven feature modules organized by business capability
-- Contains: 11 feature directories (auth, billing, dashboard, documents, facilities, fulfillment, patients, provider, schedule, settings, statistics)
-
-**apps/web/src/features/{domain}:**
-- Purpose: Centralize all code for one business domain
-- Structure within each: `components/`, `pages/`, `hooks/`, `utils/`
-- Example: `patients/` contains PatientCard, PatientDetails, PatientsIndexPageContent, PatientDetailsPageContent
-
-**apps/web/src/features/patients/components:**
-- Purpose: Reusable patient-related components
-- Contains: `clinical/` (vitals, medical history), `sidebar/` (patient info panel), `visit/` (visit details)
-
-**apps/web/src/features/patients/pages:**
-- Purpose: Page-level composition components (not routing)
-- Contains: `PatientsIndexPageContent.tsx` (list page), `PatientDetailsPageContent.tsx` (detail page)
-- Pattern: Imported by route pages, can be reused across routes (dashboard vs provider)
-
-**apps/web/src/components:**
-- Purpose: Reusable UI component library
-- Contains: `ui/` (primitives) and `shared/` (domain-agnostic)
-
-**apps/web/src/components/ui:**
-- Purpose: Atomic design system components (buttons, inputs, dialogs, cards, etc.)
-- Contains: 30+ components: button, card, dialog, input, table, badge, breadcrumb, calendar, etc.
-- Built on: Radix UI, shadcn/ui patterns with Tailwind CSS
-
-**apps/web/src/components/shared:**
-- Purpose: Cross-cutting layout and provider components
-- Contains: `layout/` (AppShell sidebar/header), `providers/` (ThemeProvider, contexts)
-
-**apps/web/src/lib:**
-- Purpose: Utility modules for business logic and integration
-- Contains: `api/`, `auth/`, `supabase/`, `compliance/`, `observability/`, `schedule/`, and more
-
-**apps/web/src/lib/api:**
-- Purpose: Type-safe API client with automatic token refresh
-- Contains: `client.ts` (base HTTP client), `types.ts` (OpenAPI-generated types), `clients/` (domain clients)
-
-**apps/web/src/lib/api/clients:**
-- Purpose: Domain-specific API client factories
-- Contains: `patients.ts`, `appointments.ts`, `billing.ts`, `auth.ts`, `inventory.ts`, `reports.ts`, `abdm.ts`
-- Pattern: Each exports factory function (e.g., `createPatientsApi(apiClient)`) that returns domain client with methods
-
-**apps/web/src/lib/auth:**
-- Purpose: Authentication and authorization utilities
-- Contains: `token-manager.ts`, `jwt.ts`, `store.ts`, `session-provider.tsx`, `middleware.ts` integration
-
-**apps/web/src/lib/auth/store.ts:**
-- Purpose: Reactive auth state management with Zustand
-- Provides: useAuthStore hook, useCurrentUser, useTenantId, useUserRole hooks
-- Pattern: Syncs with Supabase session, emits events on token refresh
-
-**apps/web/src/lib/compliance:**
-- Purpose: Regulatory compliance features
-- Contains: `audit/` (audit logging), `consent/` (patient consent management)
-
-**apps/web/src/lib/supabase:**
-- Purpose: Supabase client creation and utilities
-- Contains: `server.ts` (server-side Supabase client), `browser.ts` (client-side Supabase client)
-
-**apps/web/src/middleware:**
-- Purpose: Next.js edge middleware for auth and authorization
-- Contains: `index.ts` - single middleware file handling JWT validation, role-based access, request enrichment
-
-**apps/web/src/contexts:**
-- Purpose: React Context providers
-- Contains: `CommandPaletteContext.tsx`, `TenantContext` (via features)
-
-**apps/web/src/__tests__:**
-- Purpose: Test files for web app
-- Contains: Subdirectories for API tests, auth tests, integration tests
-
-**apps/mobile-patient:**
-- Purpose: React Native Expo app for patients
-- Contains: Tabs navigation (home, appointments, records), auth screens
-- Dependencies: Expo, React Native, expo-router, Zustand (state), React Query (data fetching)
-
-**apps/mobile-staff:**
-- Purpose: React Native Expo app for hospital staff
-- Contains: Schedule, inventory, tasks navigation
-
-**packages/shared:**
-- Purpose: Shared code across all apps
-- Contains: `types/` (TypeScript types), `validators/` (Zod schemas), `supabase/` (client config)
-
-**packages/shared/src/types:**
-- Purpose: Centralized type definitions for domain models
-- Contains: Patient, Appointment, User, Invoice, and related types
-- Pattern: Imported by web app from workspace alias `@khanect/shared`
-
-**packages/shared/src/validators:**
-- Purpose: Zod runtime validators for type coercion and validation
-- Contains: Validators for Patient, Appointment, User, etc.
-
-**supabase/migrations:**
-- Purpose: Database schema versioning
-- Contains: Numbered SQL files (001, 002, ..., 011+) creating tables, RLS policies, functions
-- Order matters: Load sequentially
-
-**scripts:**
-- Purpose: Automation scripts for development and CI/CD
-- Contains: `run-web-command.mjs` (runs web commands with preflight), `preflight-web-runtime.mjs` (validates runtime config)
 
 ## Key File Locations
 
 **Entry Points:**
-- `apps/web/src/app/layout.tsx`: Root layout with theme provider, toaster, tooltip provider
-- `apps/web/src/app/page.tsx`: Public landing page (/)
-- `apps/web/src/app/(dashboard)/layout.tsx`: Dashboard layout with TenantProvider and AppShell
-- `apps/web/src/middleware/index.ts`: Edge middleware for auth/authz
-- `apps/mobile-patient/src/app/_layout.tsx`: Mobile patient app root
+- `apps/web/src/app/layout.tsx` - Web app root, initializes providers, renders layout
+- `apps/web/src/app/page.tsx` - Dashboard home page
+- `apps/mobile-patient/src/app.tsx` - Mobile patient app root
+- `apps/web/src/middleware.ts` - Edge middleware for auth, tenant context
+- `services/backend/auth/api.go` - Auth service entry point
+- `apps/web/src/app/api/v1/` - API gateway for mobile apps
 
 **Configuration:**
-- `apps/web/package.json`: Web app dependencies (Next 16, React 19, Supabase, Tailwind)
-- `apps/web/tsconfig.json`: Path aliases (@/*, @khanect/shared), module resolution
-- `bun-workspace.yaml`: Bun workspace configuration
-- `package.json`: Root workspace with scripts (dev, build, test, lint)
+- `apps/web/src/lib/config/env.ts` - Environment variable schema
+- `apps/web/src/lib/supabase/client.ts` - Supabase client initialization
+- `services/backend/go.mod` - Go module dependencies
+- `supabase/migrations/` - Database schema evolution
+- `package.json` - Workspace definition, root scripts
+- `bun-workspace.yaml` - Bun monorepo config
 
 **Core Logic:**
-- `apps/web/src/lib/api/client.ts`: Base HTTP client with auth, retry, token refresh
-- `apps/web/src/lib/auth/store.ts`: Auth state with Zustand + token manager integration
-- `apps/web/src/lib/auth/jwt.ts`: JWT parsing, claim extraction, validation
-- `apps/web/src/middleware/index.ts`: Edge middleware with role-based access control
+- `services/backend/patients/service.go` - Patient business logic
+- `services/backend/auth/service.go` - Authentication logic
+- `services/backend/appointments/service.go` - Appointment scheduling
+- `apps/web/src/features/auth/lib/rbac.ts` - Client-side RBAC
+- `apps/web/src/lib/api/clients/` - Domain-specific API clients
+
+**Shared Code:**
+- `packages/shared/src/types/` - Shared TypeScript interfaces
+- `packages/shared/src/validators/` - Zod validation schemas
+- `packages/shared/src/supabase/client.ts` - Supabase client export
 
 **Testing:**
-- `apps/web/vitest.config.ts`: Vitest configuration (if exists at app level)
-- `vitest.config.ts`: Root vitest config
-- `apps/web/src/__tests__/`: Integration, API, security tests
-
-**Database:**
-- `supabase/complete_schema.sql`: Full schema snapshot
-- `supabase/migrations/`: Numbered SQL files for schema versioning
+- `services/backend/[service]/*_test.go` - Go unit and integration tests
+- `apps/web/src/__tests__/` - Web app tests
+- `apps/web/src/**/*.test.ts` - Component/utility tests
 
 ## Naming Conventions
 
 **Files:**
-- Route files: `page.tsx` (page), `layout.tsx` (layout), `error.tsx` (error boundary), `route.ts` (API)
-- Feature files: `ComponentName.tsx` (PascalCase for components), `index.ts` (barrel export)
-- Utilities: `utils.ts`, `constants.ts`, `types.ts`
-- Tests: `*.test.ts`, `*.test.tsx`
+- Go services: `service.go` (business logic), `api.go` (HTTP handlers), `middleware.go` (middleware), `context.go` (context helpers), `types.go` (domain models), `repository.go` (data access), `errors.go` (error definitions)
+- TypeScript: `index.ts` or `[name].ts` for modules, `[name].tsx` for React components
+- React components: PascalCase (e.g., `PatientForm.tsx`), utility functions: camelCase (e.g., `formatDate.ts`)
+- Test files: `[module].test.ts` or `[module].spec.ts` (both supported)
+- API routes: Nested directory structure matching URL path (e.g., `/api/v1/patients/[id]/route.ts` → `GET /api/v1/patients/123`)
 
 **Directories:**
-- Feature directories: PascalCase for major, lowercase for subdirs (e.g., `patients/components/clinical/`)
-- Grouped routes: Parentheses for layout groups, no URL segment (e.g., `(auth)`, `(dashboard)`)
-- Bucketed API routes: `v1/` prefix for versioning, domain-based path (e.g., `/api/v1/mobile/patients`)
-
-**Components:**
-- Page components: `{Feature}PageContent.tsx` pattern for reusable page logic (e.g., PatientsIndexPageContent)
-- Utility components: PascalCase with clear purpose (ErrorFallback, MetricCard)
-- Hooks: `use{Feature}` pattern (useAuthStore, useCurrentUser, useTenantId)
-
-**Types:**
-- User roles: `'admin' | 'provider' | 'staff' | 'patient'`
-- Status enums: PascalCase with specific domain (AppointmentStatus, PatientStatus, InvoiceStatus)
+- Feature directories: kebab-case (e.g., `patient-form/`, `appointment-calendar/`)
+- Utility/lib directories: kebab-case (e.g., `error-handling/`, `api-client/`)
+- Domain packages (Go): lowercase-no-separator (e.g., `patients`, `appointments`)
+- API route groups: parentheses for layout grouping (e.g., `(auth)`, `(dashboard)`)
 
 ## Where to Add New Code
 
 **New Feature:**
-- Primary code: `apps/web/src/features/{domain}/`
-  - Create: `components/`, `pages/`, `hooks/`, `utils/`, `index.ts` (barrel)
-  - Pages: `{Feature}PageContent.tsx` composition components
-  - Components: Organize under `components/` with clear subdirectories
-- Tests: `apps/web/src/__tests__/features/{domain}/` or co-located in feature
-- Route handler: `apps/web/src/app/(route-group)/{path}/page.tsx`
+- TypeScript/React:
+  - Feature components: `apps/web/src/features/[feature-name]/`
+  - Feature API clients: `apps/web/src/lib/api/clients/[feature].ts`
+  - Feature types: `apps/web/src/lib/api/types.ts` (shared with Go)
+  - Tests: `apps/web/src/features/[feature-name]/__tests__/`
+- Go Backend:
+  - Service package: `services/backend/[feature-name]/`
+  - Service file: `services/backend/[feature-name]/service.go` (CRUD operations)
+  - API handlers: `services/backend/[feature-name]/api.go` (HTTP endpoints)
+  - Domain types: `services/backend/[feature-name]/[feature].go`
+  - Tests: `services/backend/[feature-name]/*_test.go`
 
-**New API Endpoint:**
-- Location: `apps/web/src/app/api/v{VERSION}/{domain}/{resource}/route.ts`
-- Pattern: Validate auth context from middleware headers, filter by tenant ID
-- Reuse: Create domain client in `src/lib/api/clients/{domain}.ts` if needed
+**New Shared Type:**
+- Location: `packages/shared/src/types/index.ts`
+- Export from: `packages/shared/src/index.ts`
+- Import in: All apps and services via `@khanect/shared`
 
-**New Component:**
-- Reusable UI: `apps/web/src/components/ui/{component}.tsx`
-- Domain-specific: `apps/web/src/features/{domain}/components/{SubCategory}/{Component}.tsx`
-- Shared layout: `apps/web/src/components/shared/{category}/{Component}.tsx`
+**New Validation Schema:**
+- Location: `packages/shared/src/validators/[domain].ts`
+- Pattern: Export Zod schema objects, use with `.parse()` or `.safeParse()`
+- Example: `export const createPatientSchema = z.object({ ... })`
 
-**New Utilities:**
-- Auth: `apps/web/src/lib/auth/{utility}.ts`
-- API: `apps/web/src/lib/api/{utility}.ts`
-- Business: `apps/web/src/lib/{domain}/{utility}.ts`
+**Utility/Helper:**
+- Shared across all: `packages/shared/src/` (only if truly shared)
+- Web-specific: `apps/web/src/lib/[domain]/` or `apps/web/src/utils/`
+- Mobile-specific: `apps/mobile-patient/src/lib/`
+- Backend-specific: `services/backend/[feature]/` or top-level if cross-cutting
 
-**Shared Code (used by multiple apps):**
-- Types: `packages/shared/src/types/{domain}.ts`
-- Validators: `packages/shared/src/validators/{domain}.ts`
-- Supabase: `packages/shared/src/supabase/{utility}.ts`
+**New Middleware/Cross-Cutting Concern:**
+- Web Edge Middleware: `apps/web/src/middleware.ts` (auth, tenant context extraction)
+- Go Middleware: `services/backend/[concern]/middleware.go` (auth, RBAC, tenant)
+- Shared logic: `packages/shared/src/validators/` (input validation)
+
+**Database Schema Change:**
+- Create SQL migration: `supabase/migrations/[timestamp]_[description].sql`
+- Timestamp format: `YYYYMMDDHHmmss` (e.g., `20260228120000`)
+- Naming: `{timestamp}_{verb}_{noun}.sql` (e.g., `20260228120000_add_medical_history_table.sql`)
+- Content: BEGIN/COMMIT transaction, RLS policies, helper functions
+- Example:
+  ```sql
+  -- Migration: Add medical_history table
+  BEGIN;
+  CREATE TABLE medical_history (
+    id UUID PRIMARY KEY,
+    tenant_id UUID NOT NULL REFERENCES tenants(id),
+    patient_id UUID NOT NULL REFERENCES patients(id)
+  );
+  ALTER TABLE medical_history ENABLE ROW LEVEL SECURITY;
+  CREATE POLICY "tenant_isolation" ON medical_history
+    USING (tenant_id = current_setting('app.current_tenant')::uuid);
+  COMMIT;
+  ```
 
 ## Special Directories
 
-**apps/web/src/jobs:**
-- Purpose: Background jobs, scheduled tasks (if implemented)
-- Generated: No (manually created if needed)
-- Committed: Yes
+**node_modules:**
+- Purpose: Installed npm/bun dependencies
+- Generated: Yes (via `bun install` or `npm install`)
+- Committed: No (in .gitignore, using lock file: `bun.lockb`)
 
-**apps/web/src/test:**
-- Purpose: Test utilities, test data factories, mocks
-- Contains: Helpers for integration tests, security tests
-- Generated: No
-- Committed: Yes
-
-**apps/web/.next:**
+**.next:**
 - Purpose: Next.js build output and cache
-- Generated: Yes (created by `npm/bun run build`)
+- Generated: Yes (via `npm run build`)
+- Committed: No (in .gitignore)
+
+**.turbo:**
+- Purpose: Turborepo cache
+- Generated: Yes (via build system)
 - Committed: No (in .gitignore)
 
 **supabase/migrations:**
-- Purpose: Database schema versioning
-- Generated: Manually (new files created for schema changes)
-- Committed: Yes (critical for reproducibility)
+- Purpose: Database schema change history
+- Generated: No (manually created SQL files)
+- Committed: Yes (versioned for reproducibility)
 
-**node_modules:**
-- Purpose: Installed dependencies
-- Generated: Yes (by bun install)
-- Committed: No
+**projects/feature-*/evidence:**
+- Purpose: Implementation evidence and infrastructure code for feature phases
+- Generated: Partially (Terraform generates plan files)
+- Committed: Yes (IaC should be versioned)
 
 ---
 
