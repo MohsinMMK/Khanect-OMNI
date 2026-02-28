@@ -1,0 +1,997 @@
+# Protected Endpoints Security Annotations
+# Phase 11: Auth Integration And JWT Gateway
+# OpenAPI 3.0.3
+
+openapi: 3.0.3
+info:
+  title: Khanect Omni Health - Protected Endpoints Security Annotations
+  description: |
+    Security annotations for all protected API endpoints in the Khanect Omni Health platform.
+    
+    This document defines which endpoints require authentication and what security
+    requirements apply to each route under `/api/v1/*`.
+    
+    ## Endpoint Security Matrix
+    
+    | Endpoint Pattern | Security | Required Headers | Special Notes |
+    |-----------------|----------|-----------------|---------------|
+    | `/api/v1/auth/login` | Public | None | Rate limited: 5/min |
+    | `/api/v1/auth/refresh` | Public | None | Rate limited: 10/min |
+    | `/api/v1/auth/*` | Bearer + Tenant | Auth, X-Tenant-ID | Except login/refresh |
+    | `/api/v1/patients/*` | Bearer + Tenant | Auth, X-Tenant-ID | PHI access logged |
+    | `/api/v1/appointments/*` | Bearer + Tenant | Auth, X-Tenant-ID | - |
+    | `/api/v1/billing/*` | Bearer + Tenant | Auth, X-Tenant-ID | Admin/Provider only |
+    | `/api/v1/documents/*` | Bearer + Tenant | Auth, X-Tenant-ID | Encryption required |
+    | `/api/v1/tasks/*` | Bearer + Tenant | Auth, X-Tenant-ID | - |
+    | `/api/v1/wards/*` | Bearer + Tenant | Auth, X-Tenant-ID | - |
+    | `/api/v1/analytics/*` | Bearer + Tenant | Auth, X-Tenant-ID | Admin only |
+    | `/api/v1/settings/*` | Bearer + Tenant | Auth, X-Tenant-ID | Admin only |
+    | `/api/v1/abdm/*` | Bearer + Tenant | Auth, X-Tenant-ID | ABDM compliance |
+    | `/api/v1/mobile/*` | Bearer + Tenant | Auth, X-Tenant-ID | Mobile-specific |
+    
+    ## Response Codes
+    
+    All protected endpoints may return:
+    - `401 Unauthorized` - Invalid or missing token
+    - `403 Forbidden` - Valid token but insufficient permissions
+    - `429 Too Many Requests` - Rate limit exceeded
+  version: 1.1.0
+  contact:
+    name: Khanect API Support
+    email: api@khanect.health
+
+servers:
+  - url: https://api.khanect.health/v1
+    description: Production API
+  - url: https://api.staging.khanect.health/v1
+    description: Staging API
+  - url: http://localhost:3000/api/v1
+    description: Local Development
+
+# Global security applies to all endpoints
+security:
+  - BearerAuth: []
+    TenantHeader: []
+
+paths:
+  # ============================================================================
+  # AUTHENTICATION ENDPOINTS
+  # ============================================================================
+  
+  /auth/login:
+    post:
+      summary: User Login
+      description: |
+        Authenticate user and return access token.
+        **PUBLIC ENDPOINT** - No authentication required.
+      tags:
+        - Authentication
+      security: []  # Public - no auth required
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+      responses:
+        '200':
+          description: Login successful
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LoginResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '429':
+          $ref: '#/components/responses/TooManyAuthAttempts'
+
+  /auth/refresh:
+    post:
+      summary: Refresh Access Token
+      description: |
+        Obtain new access token using refresh token.
+        **PUBLIC ENDPOINT** - No authentication required.
+      tags:
+        - Authentication
+      security: []  # Public - no auth required
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RefreshRequest'
+      responses:
+        '200':
+          description: Token refreshed successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TokenRefreshResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '429':
+          $ref: '#/components/responses/TooManyAuthAttempts'
+
+  /auth/logout:
+    post:
+      summary: User Logout
+      description: |
+        Invalidate current session and tokens.
+        **PROTECTED ENDPOINT** - Requires valid Bearer token.
+      tags:
+        - Authentication
+      security:
+        - BearerAuth: []
+          TenantHeader: []
+      responses:
+        '204':
+          description: Logout successful
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+  /auth/verify:
+    get:
+      summary: Verify Token
+      description: |
+        Verify if current access token is valid.
+        **PROTECTED ENDPOINT** - Requires valid Bearer token.
+      tags:
+        - Authentication
+      security:
+        - BearerAuth: []
+          TenantHeader: []
+      responses:
+        '200':
+          description: Token is valid
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TokenVerifyResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /auth/password/reset-request:
+    post:
+      summary: Request Password Reset
+      description: |
+        Send password reset email to user.
+        **PUBLIC ENDPOINT** - No authentication required.
+      tags:
+        - Authentication
+      security: []  # Public
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PasswordResetRequest'
+      responses:
+        '204':
+          description: Password reset email sent (if user exists)
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '429':
+          $ref: '#/components/responses/TooManyAuthAttempts'
+
+  /auth/password/reset:
+    post:
+      summary: Reset Password
+      description: |
+        Reset password using token from email.
+        **PUBLIC ENDPOINT** - No authentication required.
+      tags:
+        - Authentication
+      security: []  # Public
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PasswordResetConfirm'
+      responses:
+        '204':
+          description: Password reset successful
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  # ============================================================================
+  # USER MANAGEMENT ENDPOINTS
+  # ============================================================================
+  
+  /users:
+    get:
+      summary: List Users
+      description: |
+        Get paginated list of users in tenant.
+        **PROTECTED ENDPOINT** - Requires valid Bearer token.
+        **REQUIRED ROLE:** admin, provider, or staff
+      tags:
+        - Users
+      security:
+        - BearerAuth: []
+          TenantHeader: []
+      parameters:
+        - $ref: '#/components/parameters/PageParam'
+        - $ref: '#/components/parameters/LimitParam'
+        - $ref: '#/components/parameters/RoleFilterParam'
+        - $ref: '#/components/parameters/SearchParam'
+      responses:
+        '200':
+          description: List of users
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedUserResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+
+    post:
+      summary: Create User
+      description: |
+        Create new user (admin only).
+        **PROTECTED ENDPOINT** - Requires admin role.
+        **REQUIRED ROLE:** admin
+      tags:
+        - Users
+      security:
+        - BearerAuth: []
+          TenantHeader: []
+          # Role requirement: admin
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateUserRequest'
+      responses:
+        '201':
+          description: User created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '409':
+          $ref: '#/components/responses/Conflict'
+
+  /users/{userId}:
+    parameters:
+      - name: userId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    get:
+      summary: Get User
+      description: |
+        Get user by ID.
+        **PROTECTED ENDPOINT** - Requires valid Bearer token.
+        Users can only view users in their own tenant.
+      tags:
+        - Users
+      security:
+        - BearerAuth: []
+          TenantHeader: []
+      responses:
+        '200':
+          description: User details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+    patch:
+      summary: Update User
+      description: |
+        Update user details.
+        **PROTECTED ENDPOINT** - Requires valid Bearer token.
+        **REQUIRED ROLE:** admin for role changes, self for own profile
+      tags:
+        - Users
+      security:
+        - BearerAuth: []
+          TenantHeader: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateUserRequest'
+      responses:
+        '200':
+          description: User updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+    delete:
+      summary: Delete User
+      description: |
+        Soft delete user (admin only).
+        **PROTECTED ENDPOINT** - Requires admin role.
+        **REQUIRED ROLE:** admin
+      tags:
+        - Users
+      security:
+        - BearerAuth: []
+          TenantHeader: []
+      responses:
+        '204':
+          description: User deleted
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /users/me:
+    get:
+      summary: Get Current User
+      description: |
+        Get current authenticated user's profile.
+        **PROTECTED ENDPOINT** - Requires valid Bearer token.
+      tags:
+        - Users
+      security:
+        - BearerAuth: []
+          TenantHeader: []
+      responses:
+        '200':
+          description: Current user profile
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserProfile'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+    patch:
+      summary: Update Current User
+      description: |
+        Update current user's profile.
+        **PROTECTED ENDPOINT** - Requires valid Bearer token.
+      tags:
+        - Users
+      security:
+        - BearerAuth: []
+          TenantHeader: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateProfileRequest'
+      responses:
+        '200':
+          description: Profile updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserProfile'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /users/me/password:
+    patch:
+      summary: Change Password
+      description: |
+        Change current user's password.
+        **PROTECTED ENDPOINT** - Requires valid Bearer token.
+      tags:
+        - Users
+      security:
+        - BearerAuth: []
+          TenantHeader: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ChangePasswordRequest'
+      responses:
+        '204':
+          description: Password changed
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  # ============================================================================
+  # PATIENT ENDPOINTS
+  # ============================================================================
+  
+  /patients:
+    get:
+      summary: List Patients
+      description: |
+        Get paginated list of patients.
+        **PROTECTED ENDPOINT** - Requires valid Bearer token.
+        **REQUIRED PERMISSION:** patients:read
+        
+        **Note:** All patient data access is logged for HIPAA compliance.
+      tags:
+        - Patients
+      security:
+        - BearerAuth: []
+          TenantHeader: []
+      parameters:
+        - $ref: '#/components/parameters/PageParam'
+        - $ref: '#/components/parameters/LimitParam'
+      responses:
+        '200':
+          description: List of patients
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+
+    post:
+      summary: Create Patient
+      description: |
+        Register a new patient.
+        **PROTECTED ENDPOINT** - Requires valid Bearer token.
+        **REQUIRED PERMISSION:** patients:write
+      tags:
+        - Patients
+      security:
+        - BearerAuth: []
+          TenantHeader: []
+      responses:
+        '201':
+          description: Patient created
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+
+  /patients/{patientId}:
+    parameters:
+      - name: patientId
+        in: path
+        required: true
+        schema:
+          type: string
+    get:
+      summary: Get Patient
+      description: |
+        Get detailed patient information.
+        **PROTECTED ENDPOINT** - Requires valid Bearer token.
+        **REQUIRED PERMISSION:** patients:read
+        
+        **Note:** Access to PHI is logged for compliance.
+      tags:
+        - Patients
+      security:
+        - BearerAuth: []
+          TenantHeader: []
+      responses:
+        '200':
+          description: Patient details
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  # ============================================================================
+  # APPOINTMENT ENDPOINTS
+  # ============================================================================
+  
+  /appointments:
+    get:
+      summary: List Appointments
+      description: |
+        Get paginated list of appointments.
+        **PROTECTED ENDPOINT** - Requires valid Bearer token.
+        **REQUIRED PERMISSION:** appointments:read
+      tags:
+        - Appointments
+      security:
+        - BearerAuth: []
+          TenantHeader: []
+      responses:
+        '200':
+          description: List of appointments
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+
+    post:
+      summary: Create Appointment
+      description: |
+        Create a new appointment.
+        **PROTECTED ENDPOINT** - Requires valid Bearer token.
+        **REQUIRED PERMISSION:** appointments:write
+      tags:
+        - Appointments
+      security:
+        - BearerAuth: []
+          TenantHeader: []
+      responses:
+        '201':
+          description: Appointment created
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+
+  # ============================================================================
+  # BILLING ENDPOINTS
+  # ============================================================================
+  
+  /billing/invoices:
+    get:
+      summary: List Invoices
+      description: |
+        Get paginated list of invoices.
+        **PROTECTED ENDPOINT** - Requires valid Bearer token.
+        **REQUIRED ROLE:** admin, provider, or staff
+      tags:
+        - Billing
+      security:
+        - BearerAuth: []
+          TenantHeader: []
+      responses:
+        '200':
+          description: List of invoices
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+
+  # ============================================================================
+  # DOCUMENT ENDPOINTS
+  # ============================================================================
+  
+  /documents:
+    get:
+      summary: List Documents
+      description: |
+        Get paginated list of documents.
+        **PROTECTED ENDPOINT** - Requires valid Bearer token.
+        **REQUIRED PERMISSION:** documents:read
+      tags:
+        - Documents
+      security:
+        - BearerAuth: []
+          TenantHeader: []
+      responses:
+        '200':
+          description: List of documents
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+
+    post:
+      summary: Upload Document
+      description: |
+        Upload a new document.
+        **PROTECTED ENDPOINT** - Requires valid Bearer token.
+        **REQUIRED PERMISSION:** documents:write
+      tags:
+        - Documents
+      security:
+        - BearerAuth: []
+          TenantHeader: []
+      responses:
+        '201':
+          description: Document uploaded
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+
+  # ============================================================================
+  # ANALYTICS ENDPOINTS
+  # ============================================================================
+  
+  /analytics/dashboard:
+    get:
+      summary: Get Analytics Dashboard
+      description: |
+        Get analytics dashboard data.
+        **PROTECTED ENDPOINT** - Requires valid Bearer token.
+        **REQUIRED ROLE:** admin
+      tags:
+        - Analytics
+      security:
+        - BearerAuth: []
+          TenantHeader: []
+      responses:
+        '200':
+          description: Analytics data
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+
+  # ============================================================================
+  # SETTINGS ENDPOINTS
+  # ============================================================================
+  
+  /settings:
+    get:
+      summary: Get Tenant Settings
+      description: |
+        Get tenant settings.
+        **PROTECTED ENDPOINT** - Requires valid Bearer token.
+        **REQUIRED ROLE:** admin
+      tags:
+        - Settings
+      security:
+        - BearerAuth: []
+          TenantHeader: []
+      responses:
+        '200':
+          description: Settings data
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+
+components:
+  # Security Schemes
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: JWT access token obtained from login
+
+    TenantHeader:
+      type: apiKey
+      in: header
+      name: X-Tenant-ID
+      description: Tenant UUID for multi-tenant isolation
+
+  # Parameters
+  parameters:
+    PageParam:
+      name: page
+      in: query
+      schema:
+        type: integer
+        minimum: 1
+        default: 1
+      description: Page number for pagination
+
+    LimitParam:
+      name: limit
+      in: query
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 100
+        default: 20
+      description: Items per page
+
+    RoleFilterParam:
+      name: role
+      in: query
+      schema:
+        type: string
+        enum: [admin, provider, staff, patient]
+      description: Filter by user role
+
+    SearchParam:
+      name: q
+      in: query
+      schema:
+        type: string
+        minLength: 1
+        maxLength: 100
+      description: Search query
+
+  # Responses
+  responses:
+    BadRequest:
+      description: Invalid request
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+
+    Unauthorized:
+      description: |
+        Authentication required or credentials invalid.
+        See `auth-errors.yaml` for detailed error codes.
+      headers:
+        WWW-Authenticate:
+          schema:
+            type: string
+          description: Bearer realm="khanect-api"
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/AuthErrorResponse'
+
+    Forbidden:
+      description: |
+        Valid authentication but insufficient permissions.
+        See `auth-errors.yaml` for detailed error codes.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/AuthErrorResponse'
+
+    NotFound:
+      description: Resource not found
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+
+    Conflict:
+      description: Resource conflict
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+
+    TooManyAuthAttempts:
+      description: Rate limit exceeded
+      headers:
+        Retry-After:
+          schema:
+            type: integer
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/AuthErrorResponse'
+
+    InternalServerError:
+      description: Internal server error
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+
+  # Schemas (simplified - full schemas in backend contracts)
+  schemas:
+    LoginRequest:
+      type: object
+      required: [email, password]
+      properties:
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+
+    LoginResponse:
+      type: object
+      properties:
+        accessToken:
+          type: string
+        refreshToken:
+          type: string
+        expiresIn:
+          type: integer
+        tokenType:
+          type: string
+
+    RefreshRequest:
+      type: object
+      required: [refreshToken]
+      properties:
+        refreshToken:
+          type: string
+
+    TokenRefreshResponse:
+      type: object
+      properties:
+        accessToken:
+          type: string
+        expiresIn:
+          type: integer
+        tokenType:
+          type: string
+
+    PasswordResetRequest:
+      type: object
+      required: [email]
+      properties:
+        email:
+          type: string
+          format: email
+
+    PasswordResetConfirm:
+      type: object
+      required: [token, newPassword]
+      properties:
+        token:
+          type: string
+        newPassword:
+          type: string
+
+    TokenVerifyResponse:
+      type: object
+      properties:
+        valid:
+          type: boolean
+        userId:
+          type: string
+        tenantId:
+          type: string
+        role:
+          type: string
+        expiresAt:
+          type: string
+          format: date-time
+
+    CreateUserRequest:
+      type: object
+      required: [email, password, firstName, lastName, role]
+      properties:
+        email:
+          type: string
+        password:
+          type: string
+        firstName:
+          type: string
+        lastName:
+          type: string
+        role:
+          type: string
+
+    UpdateUserRequest:
+      type: object
+      properties:
+        firstName:
+          type: string
+        lastName:
+          type: string
+        role:
+          type: string
+        isActive:
+          type: boolean
+
+    UpdateProfileRequest:
+      type: object
+      properties:
+        firstName:
+          type: string
+        lastName:
+          type: string
+        phone:
+          type: string
+
+    ChangePasswordRequest:
+      type: object
+      required: [currentPassword, newPassword]
+      properties:
+        currentPassword:
+          type: string
+        newPassword:
+          type: string
+
+    User:
+      type: object
+      properties:
+        id:
+          type: string
+        email:
+          type: string
+        role:
+          type: string
+        tenantId:
+          type: string
+        fullName:
+          type: string
+        isActive:
+          type: boolean
+
+    UserProfile:
+      type: object
+      properties:
+        id:
+          type: string
+        email:
+          type: string
+        role:
+          type: string
+        tenantId:
+          type: string
+        fullName:
+          type: string
+        permissions:
+          type: array
+          items:
+            type: string
+
+    PaginatedUserResponse:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/User'
+        total:
+          type: integer
+        page:
+          type: integer
+        limit:
+          type: integer
+        totalPages:
+          type: integer
+
+    AuthErrorResponse:
+      type: object
+      required:
+        - status
+        - code
+        - message
+        - correlationId
+        - timestamp
+      properties:
+        status:
+          type: integer
+        code:
+          type: string
+        message:
+          type: string
+        correlationId:
+          type: string
+        timestamp:
+          type: string
+          format: date-time
+        path:
+          type: string
+        details:
+          type: object
+
+    ErrorResponse:
+      type: object
+      properties:
+        status:
+          type: integer
+        code:
+          type: string
+        message:
+          type: string
+        correlationId:
+          type: string
+        timestamp:
+          type: string
+          format: date-time

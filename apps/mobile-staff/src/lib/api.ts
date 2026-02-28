@@ -1,8 +1,14 @@
-import { supabase } from './supabase';
-import { useAuthStore } from '../stores/authStore';
+/**
+ * API Functions
+ * 
+ * Aligned with Auth Gateway for Phase 11.
+ * Uses authenticated client for all API calls with automatic token injection,
+ * refresh handling, and 401 logout management.
+ */
 
-const API_BASE = process.env.EXPO_PUBLIC_API_URL || 'http://localhost:3000/api/v1/mobile';
+import { api, TokenError } from './api/client';
 
+// Export types
 export interface Task {
   id: string;
   tenant_id: string;
@@ -107,125 +113,134 @@ export interface ScheduleEvent {
   assignee_id?: string;
 }
 
-async function getAccessToken(): Promise<string> {
-  const storeSession = useAuthStore.getState().session;
-  if (storeSession?.access_token) {
-    return storeSession.access_token;
-  }
-
-  const { data } = await supabase.auth.getSession();
-  if (!data.session?.access_token) {
-    throw new Error('Authentication required');
-  }
-
-  useAuthStore.getState().setSession(data.session);
-  return data.session.access_token;
+/**
+ * Check if an error is an authentication error
+ */
+export function isAuthError(error: unknown): boolean {
+  return error instanceof TokenError && 
+    (error.code === 'TOKEN_EXPIRED' || 
+     error.code === 'UNAUTHORIZED' || 
+     error.code === 'REFRESH_FAILED');
 }
 
-function buildHeaders(accessToken: string, options?: RequestInit): HeadersInit {
-  return {
-    'Content-Type': 'application/json',
-    Authorization: `Bearer ${accessToken}`,
-    ...options?.headers,
-  };
+// API Response wrapper types
+interface TasksResponse {
+  data: Task[];
+  total: number;
 }
 
-async function parseResponse<T>(response: Response): Promise<T> {
-  const data = await response.json().catch(() => ({}));
-
-  if (!response.ok) {
-    throw new Error((data as any).error?.message || 'API request failed');
-  }
-
-  return data as T;
+interface TaskResponse {
+  data: Task;
 }
 
-async function fetchApi<T>(path: string, options?: RequestInit): Promise<T> {
-  const token = await getAccessToken();
-  let response = await fetch(`${API_BASE}${path}`, {
-    ...options,
-    headers: buildHeaders(token, options),
-  });
-
-  if (response.status === 401) {
-    const refreshed = await useAuthStore.getState().refreshSession();
-    if (refreshed?.access_token) {
-      response = await fetch(`${API_BASE}${path}`, {
-        ...options,
-        headers: buildHeaders(refreshed.access_token, options),
-      });
-    } else {
-      useAuthStore.getState().signOut().catch(() => {});
-    }
-  }
-
-  return parseResponse<T>(response);
+interface PatientDetailResponse {
+  data: PatientDetail;
 }
 
+interface PatientsResponse {
+  data: Patient[];
+  total: number;
+}
+
+interface WardsResponse {
+  data: WardSummary[];
+  totalBeds: number;
+  occupiedBeds: number;
+  availableBeds: number;
+}
+
+interface ScanResultResponse {
+  data: ScanResult;
+}
+
+interface AlertsResponse {
+  data: Alert[];
+  total: number;
+}
+
+interface ScheduleEventsResponse {
+  data: ScheduleEvent[];
+  total: number;
+}
+
+/**
+ * Fetch tasks with filters
+ */
 export async function fetchTasks(params?: { status?: string; priority?: string }): Promise<{ tasks: Task[]; total: number }> {
   const searchParams = new URLSearchParams();
   if (params?.status) searchParams.set('status', params.status);
   if (params?.priority) searchParams.set('priority', params.priority);
   
   const query = searchParams.toString();
-  const result = await fetchApi<{ data: Task[]; total: number }>(`/tasks${query ? `?${query}` : ''}`);
-  return { tasks: result.data, total: result.total };
+  const result = await api.get<TasksResponse>(`/tasks${query ? `?${query}` : ''}`);
+  return { tasks: result.data.data, total: result.data.total };
 }
 
+/**
+ * Update task status
+ */
 export async function updateTaskStatus(taskId: string, status: 'in_progress' | 'completed'): Promise<Task> {
-  const result = await fetchApi<{ data: Task }>(`/tasks/${taskId}`, {
-    method: 'PATCH',
-    body: JSON.stringify({ status }),
-  });
-  return result.data;
+  const result = await api.patch<TaskResponse>(`/tasks/${taskId}`, { status });
+  return result.data.data;
 }
 
+/**
+ * Fetch patient details
+ */
 export async function fetchPatient(patientId: string): Promise<PatientDetail> {
-  const result = await fetchApi<{ data: PatientDetail }>(`/patients/${patientId}`);
-  return result.data;
+  const result = await api.get<PatientDetailResponse>(`/patients/${patientId}`);
+  return result.data.data;
 }
 
+/**
+ * Fetch patients list
+ */
 export async function fetchPatients(params?: { ward_id?: string }): Promise<{ patients: Patient[]; total: number }> {
   const searchParams = new URLSearchParams();
   if (params?.ward_id) searchParams.set('ward_id', params.ward_id);
   
   const query = searchParams.toString();
-  const result = await fetchApi<{ data: Patient[]; total: number }>(`/patients${query ? `?${query}` : ''}`);
-  return { patients: result.data, total: result.total };
+  const result = await api.get<PatientsResponse>(`/patients${query ? `?${query}` : ''}`);
+  return { patients: result.data.data, total: result.data.total };
 }
 
+/**
+ * Fetch wards with bed occupancy
+ */
 export async function fetchWards(): Promise<{
   wards: WardSummary[];
   totalBeds: number;
   occupiedBeds: number;
   availableBeds: number;
 }> {
-  return fetchApi<{
-    data: WardSummary[];
-    totalBeds: number;
-    occupiedBeds: number;
-    availableBeds: number;
-  }>('/wards').then(result => ({
-    wards: result.data,
-    totalBeds: result.totalBeds,
-    occupiedBeds: result.occupiedBeds,
-    availableBeds: result.availableBeds,
-  }));
+  const result = await api.get<WardsResponse>('/wards');
+  return {
+    wards: result.data.data,
+    totalBeds: result.data.totalBeds,
+    occupiedBeds: result.data.occupiedBeds,
+    availableBeds: result.data.availableBeds,
+  };
 }
 
+/**
+ * Scan barcode and get patient info
+ */
 export async function scanBarcode(barcodeData: string): Promise<ScanResult> {
-  const result = await fetchApi<{ data: ScanResult }>('/scan', {
-    method: 'POST',
-    body: JSON.stringify({ barcode: barcodeData }),
-  });
-  return result.data;
+  const result = await api.post<ScanResultResponse>('/scan', { barcode: barcodeData });
+  return result.data.data;
 }
 
+/**
+ * Fetch alerts
+ */
 export async function fetchAlerts(): Promise<{ alerts: Alert[]; total: number }> {
-  const result = await fetchApi<{ data: Alert[]; total: number }>('/alerts');
-  return { alerts: result.data, total: result.total };
+  const result = await api.get<AlertsResponse>('/alerts');
+  return { alerts: result.data.data, total: result.data.total };
 }
 
+/**
+ * Fetch schedule events
+ */
 export async function fetchScheduleEvents(params?: {
   from?: string;
   to?: string;
@@ -241,8 +256,9 @@ export async function fetchScheduleEvents(params?: {
   }
 
   const query = searchParams.toString();
-  const result = await fetchApi<{ data: ScheduleEvent[]; total: number }>(
-    `/schedule/events${query ? `?${query}` : ''}`
-  );
-  return { events: result.data ?? [], total: result.total ?? 0 };
+  const result = await api.get<ScheduleEventsResponse>(`/schedule/events${query ? `?${query}` : ''}`);
+  return { events: result.data.data ?? [], total: result.data.total ?? 0 };
 }
+
+// Re-export TokenError and other utilities
+export { TokenError } from './api/client';

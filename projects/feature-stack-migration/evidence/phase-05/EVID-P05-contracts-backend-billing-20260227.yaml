@@ -1,0 +1,1421 @@
+openapi: 3.1.0
+info:
+  title: Khanect Omni Health - Billing API
+  description: |
+    Billing and payment management API for Khanect Omni Health platform.
+    All endpoints require JWT Bearer token and X-Tenant-ID header for multi-tenant isolation.
+    
+    Features:
+    - Invoice lifecycle management (draft, sent, paid, overdue, cancelled)
+    - Payment recording and reconciliation
+    - Insurance claim tracking (submitted, approved, rejected, resubmitted)
+    - Multi-currency support with base currency normalization
+    - GST/IGST tax calculation for India compliance
+  version: 1.0.0
+  contact:
+    name: Khanect API Support
+    email: api@khanect.health
+
+servers:
+  - url: https://api.khanect.health/v1
+    description: Production API
+  - url: https://api.staging.khanect.health/v1
+    description: Staging API
+  - url: http://localhost:3000/api/v1
+    description: Local Development
+
+security:
+  - BearerAuth: []
+    TenantHeader: []
+
+tags:
+  - name: Invoices
+    description: Invoice management and lifecycle
+  - name: Payments
+    description: Payment recording and processing
+  - name: Insurance Claims
+    description: Insurance claim tracking and management
+  - name: Reports
+    description: Billing reports and analytics
+
+paths:
+  /billing/invoices:
+    get:
+      summary: List Invoices
+      description: Get paginated list of invoices with filtering
+      tags:
+        - Invoices
+      parameters:
+        - $ref: '#/components/parameters/PageParam'
+        - $ref: '#/components/parameters/LimitParam'
+        - name: patientId
+          in: query
+          schema:
+            type: string
+          description: Filter by patient
+        - name: status
+          in: query
+          schema:
+            type: array
+            items:
+              type: string
+              enum: [draft, sent, partial, paid, overdue, cancelled, refunded]
+          explode: true
+          description: Filter by invoice status
+        - name: fromDate
+          in: query
+          schema:
+            type: string
+            format: date
+        - name: toDate
+          in: query
+          schema:
+            type: string
+            format: date
+        - name: minAmount
+          in: query
+          schema:
+            type: number
+        - name: maxAmount
+          in: query
+          schema:
+            type: number
+        - name: invoiceNumber
+          in: query
+          schema:
+            type: string
+      responses:
+        '200':
+          description: List of invoices
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedInvoiceResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+
+    post:
+      summary: Create Invoice
+      description: Create a new invoice (draft status)
+      tags:
+        - Invoices
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateInvoiceRequest'
+      responses:
+        '201':
+          description: Invoice created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InvoiceDetail'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+
+  /billing/invoices/{invoiceId}:
+    get:
+      summary: Get Invoice
+      description: Get invoice details by ID
+      tags:
+        - Invoices
+      parameters:
+        - name: invoiceId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Invoice details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InvoiceDetail'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+    patch:
+      summary: Update Invoice
+      description: Update invoice details (only draft invoices)
+      tags:
+        - Invoices
+      parameters:
+        - name: invoiceId
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateInvoiceRequest'
+      responses:
+        '200':
+          description: Invoice updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InvoiceDetail'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+
+    delete:
+      summary: Cancel Invoice
+      description: Cancel an invoice (only draft or sent)
+      tags:
+        - Invoices
+      parameters:
+        - name: invoiceId
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                reason:
+                  type: string
+                  maxLength: 500
+      responses:
+        '204':
+          description: Invoice cancelled
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+
+  /billing/invoices/{invoiceId}/send:
+    post:
+      summary: Send Invoice
+      description: Send invoice to patient (changes status to sent)
+      tags:
+        - Invoices
+      parameters:
+        - name: invoiceId
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                sendMethod:
+                  type: string
+                  enum: [email, sms, whatsapp, print]
+                  default: email
+                recipientEmail:
+                  type: string
+                  format: email
+      responses:
+        '200':
+          description: Invoice sent
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InvoiceDetail'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+
+  /billing/invoices/{invoiceId}/pdf:
+    get:
+      summary: Download Invoice PDF
+      description: Generate and download invoice as PDF
+      tags:
+        - Invoices
+      parameters:
+        - name: invoiceId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: PDF file
+          content:
+            application/pdf:
+              schema:
+                type: string
+                format: binary
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /billing/payments:
+    get:
+      summary: List Payments
+      description: Get paginated list of payments
+      tags:
+        - Payments
+      parameters:
+        - $ref: '#/components/parameters/PageParam'
+        - $ref: '#/components/parameters/LimitParam'
+        - name: invoiceId
+          in: query
+          schema:
+            type: string
+        - name: patientId
+          in: query
+          schema:
+            type: string
+        - name: method
+          in: query
+          schema:
+            type: string
+            enum: [cash, card, upi, bank_transfer, insurance, wallet, other]
+        - name: fromDate
+          in: query
+          schema:
+            type: string
+            format: date
+        - name: toDate
+          in: query
+          schema:
+            type: string
+            format: date
+      responses:
+        '200':
+          description: List of payments
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedPaymentResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+
+    post:
+      summary: Record Payment
+      description: Record a new payment against an invoice
+      tags:
+        - Payments
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreatePaymentRequest'
+      responses:
+        '201':
+          description: Payment recorded
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaymentDetail'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+
+  /billing/payments/{paymentId}:
+    get:
+      summary: Get Payment
+      description: Get payment details by ID
+      tags:
+        - Payments
+      parameters:
+        - name: paymentId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Payment details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaymentDetail'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /billing/payments/{paymentId}/refund:
+    post:
+      summary: Refund Payment
+      description: Process a refund for a payment
+      tags:
+        - Payments
+      parameters:
+        - name: paymentId
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RefundRequest'
+      responses:
+        '200':
+          description: Refund processed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaymentDetail'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+
+  /billing/insurance-claims:
+    get:
+      summary: List Insurance Claims
+      description: Get paginated list of insurance claims
+      tags:
+        - Insurance Claims
+      parameters:
+        - $ref: '#/components/parameters/PageParam'
+        - $ref: '#/components/parameters/LimitParam'
+        - name: patientId
+          in: query
+          schema:
+            type: string
+        - name: insuranceProviderId
+          in: query
+          schema:
+            type: string
+        - name: status
+          in: query
+          schema:
+            type: array
+            items:
+              type: string
+              enum: [draft, submitted, pending, approved, rejected, resubmitted, closed]
+            explode: true
+        - name: claimNumber
+          in: query
+          schema:
+            type: string
+      responses:
+        '200':
+          description: List of insurance claims
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedInsuranceClaimResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+
+    post:
+      summary: Create Insurance Claim
+      description: Submit a new insurance claim
+      tags:
+        - Insurance Claims
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateInsuranceClaimRequest'
+      responses:
+        '201':
+          description: Insurance claim created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InsuranceClaimDetail'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+
+  /billing/insurance-claims/{claimId}:
+    get:
+      summary: Get Insurance Claim
+      description: Get insurance claim details by ID
+      tags:
+        - Insurance Claims
+      parameters:
+        - name: claimId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Insurance claim details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InsuranceClaimDetail'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+    patch:
+      summary: Update Insurance Claim
+      description: Update insurance claim details
+      tags:
+        - Insurance Claims
+      parameters:
+        - name: claimId
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateInsuranceClaimRequest'
+      responses:
+        '200':
+          description: Insurance claim updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InsuranceClaimDetail'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+
+  /billing/insurance-claims/{claimId}/status:
+    patch:
+      summary: Update Claim Status
+      description: Update insurance claim status with audit trail
+      tags:
+        - Insurance Claims
+      parameters:
+        - name: claimId
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateClaimStatusRequest'
+      responses:
+        '200':
+          description: Status updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InsuranceClaimDetail'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+
+  /billing/insurance-claims/{claimId}/documents:
+    post:
+      summary: Upload Claim Document
+      description: Upload supporting documents for insurance claim
+      tags:
+        - Insurance Claims
+      parameters:
+        - name: claimId
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                documentType:
+                  type: string
+                  enum: [prescription, lab_report, invoice, discharge_summary, other]
+                file:
+                  type: string
+                  format: binary
+                description:
+                  type: string
+                  maxLength: 500
+      responses:
+        '201':
+          description: Document uploaded
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ClaimDocument'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /billing/reports/summary:
+    get:
+      summary: Billing Summary Report
+      description: Get billing summary for date range
+      tags:
+        - Reports
+      parameters:
+        - name: fromDate
+          in: query
+          required: true
+          schema:
+            type: string
+            format: date
+        - name: toDate
+          in: query
+          required: true
+          schema:
+            type: string
+            format: date
+        - name: groupBy
+          in: query
+          schema:
+            type: string
+            enum: [day, week, month]
+            default: day
+      responses:
+        '200':
+          description: Billing summary
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BillingSummaryReport'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+
+components:
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: JWT access token obtained from login
+    TenantHeader:
+      type: apiKey
+      in: header
+      name: X-Tenant-ID
+      description: Tenant UUID for multi-tenant isolation
+
+  parameters:
+    PageParam:
+      name: page
+      in: query
+      schema:
+        type: integer
+        minimum: 1
+        default: 1
+
+    LimitParam:
+      name: limit
+      in: query
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 100
+        default: 20
+
+  schemas:
+    # Invoice Schemas
+    Invoice:
+      type: object
+      required: [id, tenantId, invoiceNumber, patientId, invoiceDate, dueDate, subtotal, taxAmount, totalAmount, status, currency, createdAt, updatedAt]
+      properties:
+        id:
+          type: string
+          example: "inv_123e4567-e89b-12d3-a456-426614174000"
+        tenantId:
+          type: string
+          format: uuid
+          example: "ten_123e4567-e89b-12d3-a456-426614174001"
+        invoiceNumber:
+          type: string
+          example: "INV-2026-0001"
+        patientId:
+          type: string
+          example: "pat_123e4567-e89b-12d3-a456-426614174000"
+        patientName:
+          type: string
+          example: "Rajesh Kumar"
+        invoiceDate:
+          type: string
+          format: date
+          example: "2026-02-27"
+        dueDate:
+          type: string
+          format: date
+          example: "2026-03-13"
+        subtotal:
+          type: number
+          minimum: 0
+          example: 5000.00
+        taxAmount:
+          type: number
+          minimum: 0
+          example: 900.00
+        discountAmount:
+          type: number
+          minimum: 0
+          example: 0.00
+        totalAmount:
+          type: number
+          minimum: 0
+          example: 5900.00
+        amountPaid:
+          type: number
+          minimum: 0
+          example: 0.00
+        balanceDue:
+          type: number
+          example: 5900.00
+        status:
+          type: string
+          enum: [draft, sent, partial, paid, overdue, cancelled, refunded]
+          example: "sent"
+        currency:
+          type: string
+          default: "INR"
+          example: "INR"
+        notes:
+          type: string
+          example: "Patient requested detailed bill"
+        createdAt:
+          type: string
+          format: date-time
+          example: "2026-02-27T10:00:00Z"
+        updatedAt:
+          type: string
+          format: date-time
+          example: "2026-02-27T10:00:00Z"
+
+    InvoiceDetail:
+      allOf:
+        - $ref: '#/components/schemas/Invoice'
+        - type: object
+          properties:
+            items:
+              type: array
+              items:
+                $ref: '#/components/schemas/InvoiceItem'
+            patient:
+              $ref: '#/components/schemas/PatientSummary'
+            payments:
+              type: array
+              items:
+                $ref: '#/components/schemas/Payment'
+            statusHistory:
+              type: array
+              items:
+                $ref: '#/components/schemas/InvoiceStatusChange'
+
+    InvoiceItem:
+      type: object
+      required: [id, description, quantity, unitPrice, taxPercent, taxAmount, total]
+      properties:
+        id:
+          type: string
+          example: "item_001"
+        description:
+          type: string
+          example: "General Consultation"
+        quantity:
+          type: number
+          minimum: 0
+          example: 1
+        unitPrice:
+          type: number
+          minimum: 0
+          example: 500.00
+        taxPercent:
+          type: number
+          minimum: 0
+          example: 18
+        taxAmount:
+          type: number
+          minimum: 0
+          example: 90.00
+        discountAmount:
+          type: number
+          minimum: 0
+          example: 0.00
+        total:
+          type: number
+          minimum: 0
+          example: 590.00
+
+    CreateInvoiceRequest:
+      type: object
+      required: [patientId, invoiceDate, dueDate, items]
+      properties:
+        patientId:
+          type: string
+          example: "pat_123e4567-e89b-12d3-a456-426614174000"
+        invoiceDate:
+          type: string
+          format: date
+          example: "2026-02-27"
+        dueDate:
+          type: string
+          format: date
+          example: "2026-03-13"
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/CreateInvoiceItemRequest'
+        currency:
+          type: string
+          default: "INR"
+          example: "INR"
+        notes:
+          type: string
+          maxLength: 2000
+          example: "Patient requested detailed bill"
+        discountAmount:
+          type: number
+          minimum: 0
+          example: 0.00
+
+    CreateInvoiceItemRequest:
+      type: object
+      required: [description, quantity, unitPrice]
+      properties:
+        description:
+          type: string
+          minLength: 1
+          maxLength: 500
+          example: "General Consultation"
+        quantity:
+          type: number
+          minimum: 0
+          example: 1
+        unitPrice:
+          type: number
+          minimum: 0
+          example: 500.00
+        taxPercent:
+          type: number
+          minimum: 0
+          maximum: 100
+          default: 18
+          example: 18
+        discountAmount:
+          type: number
+          minimum: 0
+          example: 0.00
+
+    UpdateInvoiceRequest:
+      type: object
+      properties:
+        invoiceDate:
+          type: string
+          format: date
+        dueDate:
+          type: string
+          format: date
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/CreateInvoiceItemRequest'
+        notes:
+          type: string
+          maxLength: 2000
+        discountAmount:
+          type: number
+          minimum: 0
+
+    PaginatedInvoiceResponse:
+      type: object
+      required: [data, total, page, limit, totalPages]
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/Invoice'
+        total:
+          type: integer
+        page:
+          type: integer
+        limit:
+          type: integer
+        totalPages:
+          type: integer
+
+    InvoiceStatusChange:
+      type: object
+      required: [status, changedAt, changedBy]
+      properties:
+        status:
+          type: string
+        previousStatus:
+          type: string
+        changedAt:
+          type: string
+          format: date-time
+        changedBy:
+          type: string
+        reason:
+          type: string
+
+    # Payment Schemas
+    Payment:
+      type: object
+      required: [id, tenantId, invoiceId, patientId, amount, method, paymentDate, status, createdAt]
+      properties:
+        id:
+          type: string
+          example: "pay_123e4567-e89b-12d3-a456-426614174000"
+        tenantId:
+          type: string
+          format: uuid
+          example: "ten_123e4567-e89b-12d3-a456-426614174001"
+        invoiceId:
+          type: string
+          example: "inv_123e4567-e89b-12d3-a456-426614174000"
+        patientId:
+          type: string
+          example: "pat_123e4567-e89b-12d3-a456-426614174000"
+        patientName:
+          type: string
+          example: "Rajesh Kumar"
+        amount:
+          type: number
+          minimum: 0
+          example: 5900.00
+        method:
+          type: string
+          enum: [cash, card, upi, bank_transfer, insurance, wallet, other]
+          example: "upi"
+        transactionId:
+          type: string
+          example: "UPI123456789"
+        paymentDate:
+          type: string
+          format: date
+          example: "2026-02-28"
+        status:
+          type: string
+          enum: [pending, completed, failed, refunded]
+          example: "completed"
+        refundAmount:
+          type: number
+          minimum: 0
+          example: 0.00
+        refundReason:
+          type: string
+        notes:
+          type: string
+          example: "Paid via Google Pay"
+        createdAt:
+          type: string
+          format: date-time
+          example: "2026-02-28T10:00:00Z"
+
+    PaymentDetail:
+      allOf:
+        - $ref: '#/components/schemas/Payment'
+        - type: object
+          properties:
+            invoice:
+              $ref: '#/components/schemas/InvoiceSummary'
+            refundHistory:
+              type: array
+              items:
+                $ref: '#/components/schemas/RefundRecord'
+
+    InvoiceSummary:
+      type: object
+      required: [id, invoiceNumber, totalAmount]
+      properties:
+        id:
+          type: string
+        invoiceNumber:
+          type: string
+        totalAmount:
+          type: number
+
+    CreatePaymentRequest:
+      type: object
+      required: [invoiceId, amount, method, paymentDate]
+      properties:
+        invoiceId:
+          type: string
+          example: "inv_123e4567-e89b-12d3-a456-426614174000"
+        amount:
+          type: number
+          minimum: 0
+          example: 5900.00
+        method:
+          type: string
+          enum: [cash, card, upi, bank_transfer, insurance, wallet, other]
+          example: "upi"
+        transactionId:
+          type: string
+          maxLength: 100
+          example: "UPI123456789"
+        paymentDate:
+          type: string
+          format: date
+          example: "2026-02-28"
+        notes:
+          type: string
+          maxLength: 1000
+          example: "Paid via Google Pay"
+
+    RefundRequest:
+      type: object
+      required: [amount, reason]
+      properties:
+        amount:
+          type: number
+          minimum: 0
+          example: 5900.00
+        reason:
+          type: string
+          minLength: 1
+          maxLength: 500
+          example: "Billing error - duplicate charge"
+        refundMethod:
+          type: string
+          enum: [original, cash, bank_transfer]
+          default: original
+
+    RefundRecord:
+      type: object
+      required: [id, amount, reason, refundedAt, refundedBy]
+      properties:
+        id:
+          type: string
+        amount:
+          type: number
+        reason:
+          type: string
+        refundedAt:
+          type: string
+          format: date-time
+        refundedBy:
+          type: string
+
+    PaginatedPaymentResponse:
+      type: object
+      required: [data, total, page, limit, totalPages]
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/Payment'
+        total:
+          type: integer
+        page:
+          type: integer
+        limit:
+          type: integer
+        totalPages:
+          type: integer
+
+    # Insurance Claim Schemas
+    InsuranceClaim:
+      type: object
+      required: [id, tenantId, claimNumber, patientId, insurancePolicyId, claimAmount, status, submissionDate, createdAt, updatedAt]
+      properties:
+        id:
+          type: string
+          example: "clm_123e4567-e89b-12d3-a456-426614174000"
+        tenantId:
+          type: string
+          format: uuid
+          example: "ten_123e4567-e89b-12d3-a456-426614174001"
+        claimNumber:
+          type: string
+          example: "CLM-2026-0001"
+        patientId:
+          type: string
+          example: "pat_123e4567-e89b-12d3-a456-426614174000"
+        patientName:
+          type: string
+          example: "Rajesh Kumar"
+        insurancePolicyId:
+          type: string
+          example: "ins_123e4567-e89b-12d3-a456-426614174000"
+        insuranceProvider:
+          type: string
+          example: "Star Health Insurance"
+        claimAmount:
+          type: number
+          minimum: 0
+          example: 50000.00
+        approvedAmount:
+          type: number
+          minimum: 0
+          example: 45000.00
+        status:
+          type: string
+          enum: [draft, submitted, pending, approved, rejected, resubmitted, closed]
+          example: "pending"
+        submissionDate:
+          type: string
+          format: date
+          example: "2026-02-27"
+        approvalDate:
+          type: string
+          format: date
+        rejectionReason:
+          type: string
+        resubmissionCount:
+          type: integer
+          minimum: 0
+          example: 0
+        notes:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+          example: "2026-02-27T10:00:00Z"
+        updatedAt:
+          type: string
+          format: date-time
+          example: "2026-02-27T10:00:00Z"
+
+    InsuranceClaimDetail:
+      allOf:
+        - $ref: '#/components/schemas/InsuranceClaim'
+        - type: object
+          properties:
+            invoiceIds:
+              type: array
+              items:
+                type: string
+            documents:
+              type: array
+              items:
+                $ref: '#/components/schemas/ClaimDocument'
+            statusHistory:
+              type: array
+              items:
+                $ref: '#/components/schemas/ClaimStatusChange'
+
+    CreateInsuranceClaimRequest:
+      type: object
+      required: [patientId, insurancePolicyId, invoiceIds, claimAmount]
+      properties:
+        patientId:
+          type: string
+          example: "pat_123e4567-e89b-12d3-a456-426614174000"
+        insurancePolicyId:
+          type: string
+          example: "ins_123e4567-e89b-12d3-a456-426614174000"
+        invoiceIds:
+          type: array
+          items:
+            type: string
+          example: ["inv_123e4567-e89b-12d3-a456-426614174000"]
+        claimAmount:
+          type: number
+          minimum: 0
+          example: 50000.00
+        notes:
+          type: string
+          maxLength: 2000
+
+    UpdateInsuranceClaimRequest:
+      type: object
+      properties:
+        claimAmount:
+          type: number
+          minimum: 0
+        notes:
+          type: string
+          maxLength: 2000
+
+    UpdateClaimStatusRequest:
+      type: object
+      required: [status]
+      properties:
+        status:
+          type: string
+          enum: [submitted, pending, approved, rejected, resubmitted, closed]
+          example: "approved"
+        approvedAmount:
+          type: number
+          minimum: 0
+          example: 45000.00
+        rejectionReason:
+          type: string
+          maxLength: 1000
+        notes:
+          type: string
+          maxLength: 1000
+
+    ClaimDocument:
+      type: object
+      required: [id, claimId, documentType, fileName, fileUrl, uploadedAt]
+      properties:
+        id:
+          type: string
+        claimId:
+          type: string
+        documentType:
+          type: string
+          enum: [prescription, lab_report, invoice, discharge_summary, other]
+        fileName:
+          type: string
+        fileUrl:
+          type: string
+          format: uri
+        description:
+          type: string
+        uploadedAt:
+          type: string
+          format: date-time
+
+    ClaimStatusChange:
+      type: object
+      required: [status, changedAt, changedBy]
+      properties:
+        status:
+          type: string
+        previousStatus:
+          type: string
+        changedAt:
+          type: string
+          format: date-time
+        changedBy:
+          type: string
+        notes:
+          type: string
+
+    PaginatedInsuranceClaimResponse:
+      type: object
+      required: [data, total, page, limit, totalPages]
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/InsuranceClaim'
+        total:
+          type: integer
+        page:
+          type: integer
+        limit:
+          type: integer
+        totalPages:
+          type: integer
+
+    # Report Schemas
+    BillingSummaryReport:
+      type: object
+      required: [fromDate, toDate, totalInvoiced, totalPaid, totalOutstanding, invoiceCount]
+      properties:
+        fromDate:
+          type: string
+          format: date
+        toDate:
+          type: string
+          format: date
+        totalInvoiced:
+          type: number
+        totalPaid:
+          type: number
+        totalOutstanding:
+          type: number
+        totalRefunded:
+          type: number
+        invoiceCount:
+          type: integer
+        paidInvoiceCount:
+          type: integer
+        overdueInvoiceCount:
+          type: integer
+        dailyBreakdown:
+          type: array
+          items:
+            $ref: '#/components/schemas/DailyBillingSummary'
+
+    DailyBillingSummary:
+      type: object
+      required: [date, invoiced, paid, outstanding, invoiceCount]
+      properties:
+        date:
+          type: string
+          format: date
+        invoiced:
+          type: number
+        paid:
+          type: number
+        outstanding:
+          type: number
+        invoiceCount:
+          type: integer
+
+    # Supporting Schemas
+    PatientSummary:
+      type: object
+      required: [id, firstName, lastName]
+      properties:
+        id:
+          type: string
+        firstName:
+          type: string
+        lastName:
+          type: string
+        phone:
+          type: string
+        medicalRecordNumber:
+          type: string
+
+    # Error Schema
+    Error:
+      type: object
+      required: [code, message]
+      properties:
+        code:
+          type: string
+        message:
+          type: string
+        details:
+          type: object
+          additionalProperties: true
+
+  responses:
+    BadRequest:
+      description: Bad Request - Invalid input data
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+
+    Unauthorized:
+      description: Unauthorized - Authentication required or invalid token
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+
+    Forbidden:
+      description: Forbidden - Insufficient permissions
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+
+    NotFound:
+      description: Not Found - Resource does not exist
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+
+    Conflict:
+      description: Conflict - Invalid state transition
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+
+    UnprocessableEntity:
+      description: Unprocessable Entity - Validation failed
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+
+    InternalServerError:
+      description: Internal Server Error
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'

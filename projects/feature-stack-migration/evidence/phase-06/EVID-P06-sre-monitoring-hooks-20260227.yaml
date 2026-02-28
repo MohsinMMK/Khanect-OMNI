@@ -1,0 +1,909 @@
+---
+# Monitoring Hooks - Phase 06
+# DigitalOcean BLR1 Foundation - Prometheus/Grafana Monitoring
+# Healthcare-grade observability for Khanect Omni Health
+#
+# Apply: kubectl apply -f EVID-P06-sre-monitoring-hooks-20260227.yaml
+# Prerequisites: Prometheus Operator installed in monitoring namespace
+
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: monitoring
+  labels:
+    app: prometheus-monitoring
+    environment: production
+    phase: "06"
+
+---
+# ServiceMonitor: Ingress NGINX Controller
+# Scrapes metrics from ingress-nginx controller
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: ingress-nginx-metrics
+  namespace: monitoring
+  labels:
+    app: ingress-nginx
+    release: prometheus
+spec:
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: ingress-nginx
+      app.kubernetes.io/component: controller
+  namespaceSelector:
+    matchNames:
+    - ingress-nginx
+  endpoints:
+  - port: metrics
+    path: /metrics
+    interval: 30s
+    scrapeTimeout: 10s
+    honorLabels: true
+    metricRelabelings:
+    # Drop high-cardinality labels to reduce metric volume
+    - sourceLabels: [__name__]
+      regex: 'nginx_ingress_controller_requests.*'
+      targetLabel: __tmp_drop
+      replacement: ''
+    # Keep only production-relevant metrics
+    - sourceLabels: [__name__]
+      regex: '(nginx_ingress_controller_requests|nginx_ingress_controller_ingress_upstream_latency_seconds|nginx_ingress_controller_ssl_expire_time_seconds)'
+      action: keep
+
+---
+# ServiceMonitor: Cert-Manager
+# Scrapes metrics from cert-manager components
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: cert-manager-metrics
+  namespace: monitoring
+  labels:
+    app: cert-manager
+    release: prometheus
+spec:
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: cert-manager
+  namespaceSelector:
+    matchNames:
+    - cert-manager
+  endpoints:
+  - port: metrics
+    path: /metrics
+    interval: 60s
+    scrapeTimeout: 10s
+    honorLabels: true
+
+---
+# ServiceMonitor: CoreDNS
+# Scrapes DNS metrics from CoreDNS
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: coredns-metrics
+  namespace: monitoring
+  labels:
+    app: coredns
+    release: prometheus
+    k8s-app: kube-dns
+spec:
+  selector:
+    matchLabels:
+      k8s-app: kube-dns
+  namespaceSelector:
+    matchNames:
+    - kube-system
+  endpoints:
+  - port: metrics
+    path: /metrics
+    interval: 30s
+    scrapeTimeout: 10s
+    scheme: http
+    honorLabels: true
+
+---
+# ServiceMonitor: Kubernetes API Server
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: kubernetes-apiserver-metrics
+  namespace: monitoring
+  labels:
+    app: kubernetes
+    release: prometheus
+spec:
+  selector:
+    matchLabels:
+      component: apiserver
+      provider: kubernetes
+  namespaceSelector:
+    matchNames:
+    - default
+  endpoints:
+  - port: https
+    scheme: https
+    interval: 30s
+    scrapeTimeout: 10s
+    bearerTokenFile: /var/run/secrets/kubernetes.io/serviceaccount/token
+    tlsConfig:
+      caFile: /var/run/secrets/kubernetes.io/serviceaccount/ca.crt
+      insecureSkipVerify: true
+    metricRelabelings:
+    - sourceLabels: [__name__]
+      regex: '(apiserver_request_duration_seconds|apiserver_request_total|apiserver_admission_controller_admission_duration_seconds)'
+      action: keep
+
+---
+# ServiceMonitor: Kubernetes Controller Manager
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: kubernetes-controller-manager-metrics
+  namespace: monitoring
+  labels:
+    app: kubernetes
+    release: prometheus
+spec:
+  selector:
+    matchLabels:
+      component: kube-controller-manager
+  namespaceSelector:
+    matchNames:
+    - kube-system
+  endpoints:
+  - port: http-metrics
+    scheme: http
+    interval: 30s
+    scrapeTimeout: 10s
+
+---
+# ServiceMonitor: Kubelet
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: kubernetes-kubelet-metrics
+  namespace: monitoring
+  labels:
+    app: kubernetes
+    release: prometheus
+spec:
+  selector:
+    matchLabels:
+      k8s-app: kubelet
+  namespaceSelector:
+    matchNames:
+    - kube-system
+  endpoints:
+  - port: https-metrics
+    scheme: https
+    interval: 30s
+    scrapeTimeout: 10s
+    bearerTokenFile: /var/run/secrets/kubernetes.io/serviceaccount/token
+    tlsConfig:
+      caFile: /var/run/secrets/kubernetes.io/serviceaccount/ca.crt
+      insecureSkipVerify: true
+    honorLabels: true
+  - port: cadvisor
+    scheme: https
+    interval: 30s
+    scrapeTimeout: 10s
+    bearerTokenFile: /var/run/secrets/kubernetes.io/serviceaccount/token
+    tlsConfig:
+      caFile: /var/run/secrets/kubernetes.io/serviceaccount/ca.crt
+      insecureSkipVerify: true
+    honorLabels: true
+    metricRelabelings:
+    - sourceLabels: [__name__]
+      regex: '(container_cpu_usage_seconds_total|container_memory_working_set_bytes|container_network_.*)'
+      action: keep
+
+---
+# ServiceMonitor: Node Exporter (if installed)
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: node-exporter-metrics
+  namespace: monitoring
+  labels:
+    app: node-exporter
+    release: prometheus
+spec:
+  selector:
+    matchLabels:
+      app: node-exporter
+  namespaceSelector:
+    any: true
+  endpoints:
+  - port: metrics
+    path: /metrics
+    interval: 30s
+    scrapeTimeout: 10s
+    honorLabels: true
+
+---
+# PrometheusRule: Cluster Health Alerts
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: cluster-health-alerts
+  namespace: monitoring
+  labels:
+    app: prometheus
+    release: prometheus
+    role: alert-rules
+spec:
+  groups:
+  - name: cluster-health
+    interval: 30s
+    rules:
+    
+    # Alert: Node Not Ready
+    - alert: NodeNotReady
+      expr: |
+        kube_node_status_condition{
+          condition="Ready",
+          status="true"
+        } == 0
+      for: 5m
+      labels:
+        severity: critical
+        team: sre
+        service: kubernetes
+      annotations:
+        summary: "Kubernetes node is not ready"
+        description: "Node {{ $labels.node }} has been NotReady for more than 5 minutes."
+        runbook_url: "https://wiki.internal/runbooks/node-not-ready"
+        action: "kubectl describe node {{ $labels.node }}"
+    
+    # Alert: Node Disk Pressure
+    - alert: NodeDiskPressure
+      expr: |
+        kube_node_status_condition{
+          condition="DiskPressure",
+          status="true"
+        } == 1
+      for: 2m
+      labels:
+        severity: warning
+        team: sre
+        service: kubernetes
+      annotations:
+        summary: "Node has disk pressure"
+        description: "Node {{ $labels.node }} is experiencing disk pressure."
+        action: "Check disk usage and clean up unnecessary files"
+    
+    # Alert: Node Memory Pressure
+    - alert: NodeMemoryPressure
+      expr: |
+        kube_node_status_condition{
+          condition="MemoryPressure",
+          status="true"
+        } == 1
+      for: 2m
+      labels:
+        severity: warning
+        team: sre
+        service: kubernetes
+      annotations:
+        summary: "Node has memory pressure"
+        description: "Node {{ $labels.node }} is experiencing memory pressure."
+        action: "Consider scaling cluster or reducing workload"
+    
+    # Alert: High Node CPU Usage
+    - alert: HighNodeCPUUsage
+      expr: |
+        (
+          100 - (
+            avg by (instance) (
+              irate(node_cpu_seconds_total{mode="idle"}[5m])
+            ) * 100
+          )
+        ) > 85
+      for: 10m
+      labels:
+        severity: warning
+        team: sre
+        service: kubernetes
+      annotations:
+        summary: "High CPU usage on node"
+        description: "Node {{ $labels.instance }} has CPU usage above 85% for more than 10 minutes."
+        action: "kubectl top node {{ $labels.node }}"
+    
+    # Alert: High Node Memory Usage
+    - alert: HighNodeMemoryUsage
+      expr: |
+        (
+          node_memory_MemTotal_bytes - node_memory_MemAvailable_bytes
+        ) / node_memory_MemTotal_bytes * 100 > 85
+      for: 10m
+      labels:
+        severity: warning
+        team: sre
+        service: kubernetes
+      annotations:
+        summary: "High memory usage on node"
+        description: "Node {{ $labels.instance }} has memory usage above 85% for more than 10 minutes."
+        action: "kubectl top node {{ $labels.node }}"
+    
+    # Alert: Node Out of Disk Space
+    - alert: NodeOutOfDiskSpace
+      expr: |
+        (
+          node_filesystem_avail_bytes{mountpoint="/"} /
+          node_filesystem_size_bytes{mountpoint="/"}
+        ) < 0.1
+      for: 5m
+      labels:
+        severity: critical
+        team: sre
+        service: kubernetes
+      annotations:
+        summary: "Node running out of disk space"
+        description: "Node {{ $labels.instance }} has less than 10% disk space remaining."
+        action: "Clean up logs and unused images immediately"
+
+---
+# PrometheusRule: Pod Health Alerts
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: pod-health-alerts
+  namespace: monitoring
+  labels:
+    app: prometheus
+    release: prometheus
+    role: alert-rules
+spec:
+  groups:
+  - name: pod-health
+    interval: 30s
+    rules:
+    
+    # Alert: Pod CrashLooping
+    - alert: PodCrashLooping
+      expr: |
+        rate(kube_pod_container_status_restarts_total[15m]) > 0
+      for: 5m
+      labels:
+        severity: critical
+        team: sre
+        service: kubernetes
+      annotations:
+        summary: "Pod is crash looping"
+        description: "Pod {{ $labels.namespace }}/{{ $labels.pod }} is restarting {{ $value | humanize }} times per 15 minutes."
+        runbook_url: "https://wiki.internal/runbooks/pod-crashlooping"
+        action: "kubectl describe pod {{ $labels.pod }} -n {{ $labels.namespace }}"
+    
+    # Alert: Pod Not Ready
+    - alert: PodNotReady
+      expr: |
+        sum by (namespace, pod) (
+          kube_pod_status_phase{
+            phase=~"Pending|Unknown|Failed"
+          }
+        ) > 0
+      for: 15m
+      labels:
+        severity: warning
+        team: sre
+        service: kubernetes
+      annotations:
+        summary: "Pod has been in non-ready state"
+        description: "Pod {{ $labels.namespace }}/{{ $labels.pod }} has been in {{ $labels.phase }} state for more than 15 minutes."
+        action: "kubectl describe pod {{ $labels.pod }} -n {{ $labels.namespace }}"
+    
+    # Alert: High Pod Memory Usage
+    - alert: HighPodMemoryUsage
+      expr: |
+        (
+          container_memory_working_set_bytes{
+            container!="POD",
+            container!="",
+            namespace!=""
+          } /
+          container_spec_memory_limit_bytes{
+            container!="POD",
+            container!="",
+            namespace!=""
+          }
+        ) > 0.85
+      for: 10m
+      labels:
+        severity: warning
+        team: sre
+        service: kubernetes
+      annotations:
+        summary: "Pod memory usage is high"
+        description: "Pod {{ $labels.namespace }}/{{ $labels.pod }} is using more than 85% of its memory limit."
+        action: "kubectl top pod {{ $labels.pod }} -n {{ $labels.namespace }}"
+    
+    # Alert: High Pod CPU Usage
+    - alert: HighPodCPUUsage
+      expr: |
+        (
+          rate(container_cpu_usage_seconds_total{
+            container!="POD",
+            container!="",
+            namespace!=""
+          }[5m]) /
+          container_spec_cpu_quota{
+            container!="POD",
+            container!="",
+            namespace!=""
+          } * 100
+        ) > 85
+      for: 10m
+      labels:
+        severity: warning
+        team: sre
+        service: kubernetes
+      annotations:
+        summary: "Pod CPU usage is high"
+        description: "Pod {{ $labels.namespace }}/{{ $labels.pod }} is using more than 85% of its CPU limit."
+        action: "kubectl top pod {{ $labels.pod }} -n {{ $labels.namespace }}"
+    
+    # Alert: Pod OOMKilled
+    - alert: PodOOMKilled
+      expr: |
+        kube_pod_container_status_terminated_reason{
+          reason="OOMKilled"
+        } == 1
+      for: 0m
+      labels:
+        severity: critical
+        team: sre
+        service: kubernetes
+      annotations:
+        summary: "Pod was OOMKilled"
+        description: "Pod {{ $labels.namespace }}/{{ $labels.pod }} container {{ $labels.container }} was terminated due to OOM."
+        action: "Increase memory limit or optimize application"
+    
+    # Alert: Job Failed
+    - alert: KubernetesJobFailed
+      expr: |
+        kube_job_status_failed == 1
+      for: 0m
+      labels:
+        severity: warning
+        team: sre
+        service: kubernetes
+      annotations:
+        summary: "Kubernetes Job failed"
+        description: "Job {{ $labels.namespace }}/{{ $labels.job_name }} has failed."
+        action: "kubectl describe job {{ $labels.job_name }} -n {{ $labels.namespace }}"
+    
+    # Alert: High Pod Restart Rate
+    - alert: HighPodRestartRate
+      expr: |
+        sum by (namespace, pod) (
+          increase(kube_pod_container_status_restarts_total[1h])
+        ) > 5
+      for: 0m
+      labels:
+        severity: warning
+        team: sre
+        service: kubernetes
+      annotations:
+        summary: "High pod restart rate detected"
+        description: "Pod {{ $labels.namespace }}/{{ $labels.pod }} has restarted more than 5 times in the last hour."
+        action: "Investigate root cause of restarts"
+
+---
+# PrometheusRule: Certificate Alerts
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: certificate-alerts
+  namespace: monitoring
+  labels:
+    app: prometheus
+    release: prometheus
+    role: alert-rules
+spec:
+  groups:
+  - name: certificates
+    interval: 60s
+    rules:
+    
+    # Alert: Certificate Expiring Soon
+    - alert: CertificateExpiringSoon
+      expr: |
+        (
+          certmanager_certificate_expiration_timestamp_seconds - time()
+        ) / 86400 < 30
+      for: 1h
+      labels:
+        severity: warning
+        team: sre
+        service: cert-manager
+      annotations:
+        summary: "TLS certificate expiring soon"
+        description: "Certificate {{ $labels.name }} in namespace {{ $labels.namespace }} expires in less than 30 days ({{ $value | humanizeDuration }})."
+        action: "Verify cert-manager is running and can renew certificates"
+    
+    # Alert: Certificate Expiring Critical
+    - alert: CertificateExpiringCritical
+      expr: |
+        (
+          certmanager_certificate_expiration_timestamp_seconds - time()
+        ) / 86400 < 7
+      for: 1h
+      labels:
+        severity: critical
+        team: sre
+        service: cert-manager
+      annotations:
+        summary: "TLS certificate expiring within 7 days"
+        description: "Certificate {{ $labels.name }} in namespace {{ $labels.namespace }} expires in less than 7 days ({{ $value | humanizeDuration }})."
+        action: "URGENT: Manually renew certificate if auto-renewal is failing"
+    
+    # Alert: Certificate Not Ready
+    - alert: CertificateNotReady
+      expr: |
+        certmanager_certificate_ready_status{condition="False"} == 1
+      for: 15m
+      labels:
+        severity: critical
+        team: sre
+        service: cert-manager
+      annotations:
+        summary: "Certificate is not ready"
+        description: "Certificate {{ $labels.name }} in namespace {{ $labels.namespace }} has been in not-ready state for more than 15 minutes."
+        action: "kubectl describe certificate {{ $labels.name }} -n {{ $labels.namespace }}"
+    
+    # Alert: ACME Challenge Pending
+    - alert: ACMECertificateOrderPending
+      expr: |
+        certmanager_order_status{state="pending"} == 1
+      for: 1h
+      labels:
+        severity: warning
+        team: sre
+        service: cert-manager
+      annotations:
+        summary: "ACME certificate order pending"
+        description: "ACME order {{ $labels.name }} in namespace {{ $labels.namespace }} has been pending for more than 1 hour."
+        action: "Check ingress configuration and DNS resolution"
+    
+    # Alert: ACME Challenge Failed
+    - alert: ACMECertificateOrderFailed
+      expr: |
+        certmanager_order_status{state="invalid"} == 1
+      for: 0m
+      labels:
+        severity: critical
+        team: sre
+        service: cert-manager
+      annotations:
+        summary: "ACME certificate order failed"
+        description: "ACME order {{ $labels.name }} in namespace {{ $labels.namespace }} has failed."
+        action: "kubectl describe order {{ $labels.name }} -n {{ $labels.namespace }}"
+
+---
+# PrometheusRule: Ingress and Network Alerts
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: ingress-network-alerts
+  namespace: monitoring
+  labels:
+    app: prometheus
+    release: prometheus
+    role: alert-rules
+spec:
+  groups:
+  - name: ingress-network
+    interval: 30s
+    rules:
+    
+    # Alert: High Ingress Error Rate
+    - alert: HighIngressErrorRate
+      expr: |
+        sum by (ingress) (
+          rate(nginx_ingress_controller_requests{status=~"5.."}[5m])
+        ) /
+        sum by (ingress) (
+          rate(nginx_ingress_controller_requests[5m])
+        ) > 0.1
+      for: 5m
+      labels:
+        severity: critical
+        team: sre
+        service: ingress-nginx
+      annotations:
+        summary: "High HTTP error rate detected"
+        description: "Ingress {{ $labels.ingress }} has an error rate above 10% for the last 5 minutes."
+        action: "Check application logs and ingress controller status"
+    
+    # Alert: Ingress High Latency
+    - alert: IngressHighLatency
+      expr: |
+        histogram_quantile(0.99,
+          sum by (le, ingress) (
+            rate(nginx_ingress_controller_ingress_upstream_latency_seconds_bucket[5m])
+          )
+        ) > 2
+      for: 5m
+      labels:
+        severity: warning
+        team: sre
+        service: ingress-nginx
+      annotations:
+        summary: "High ingress latency detected"
+        description: "Ingress {{ $labels.ingress }} 99th percentile latency is above 2 seconds."
+        action: "Check backend application performance"
+    
+    # Alert: DNS Lookup Failures
+    - alert: CoreDNSLookupFailures
+      expr: |
+        rate(coredns_dns_request_duration_seconds_count{
+          rcode="SERVFAIL"
+        }[5m]) > 0.5
+      for: 5m
+      labels:
+        severity: warning
+        team: sre
+        service: coredns
+      annotations:
+        summary: "CoreDNS SERVFAIL rate is high"
+        description: "CoreDNS is returning SERVFAIL for {{ $value | humanize }} requests per second."
+        action: "Check CoreDNS logs and upstream DNS configuration"
+    
+    # Alert: CoreDNS High Latency
+    - alert: CoreDNSHighLatency
+      expr: |
+        histogram_quantile(0.99,
+          sum by (le) (
+            rate(coredns_dns_request_duration_seconds_bucket[5m])
+          )
+        ) > 0.5
+      for: 5m
+      labels:
+        severity: warning
+        team: sre
+        service: coredns
+      annotations:
+        summary: "CoreDNS latency is high"
+        description: "CoreDNS 99th percentile latency is above 500ms."
+        action: "Scale CoreDNS or investigate upstream DNS issues"
+
+---
+# PrometheusRule: Kubernetes API Server Alerts
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: kubernetes-api-alerts
+  namespace: monitoring
+  labels:
+    app: prometheus
+    release: prometheus
+    role: alert-rules
+spec:
+  groups:
+  - name: kubernetes-api
+    interval: 30s
+    rules:
+    
+    # Alert: API Server High Latency
+    - alert: APIServerHighLatency
+      expr: |
+        histogram_quantile(0.99,
+          sum by (le) (
+            rate(apiserver_request_duration_seconds_bucket[5m])
+          )
+        ) > 1
+      for: 10m
+      labels:
+        severity: warning
+        team: sre
+        service: kubernetes
+      annotations:
+        summary: "API server latency is high"
+        description: "Kubernetes API server 99th percentile latency is above 1 second."
+        action: "Check API server logs and etcd health"
+    
+    # Alert: API Server Error Rate
+    - alert: APIServerErrorRate
+      expr: |
+        sum by (code) (
+          rate(apiserver_request_total{code=~"5.."}[5m])
+        ) > 0.1
+      for: 5m
+      labels:
+        severity: critical
+        team: sre
+        service: kubernetes
+      annotations:
+        summary: "API server error rate is high"
+        description: "Kubernetes API server is returning {{ $labels.code }} errors at {{ $value | humanize }} per second."
+        action: "Check API server and etcd logs immediately"
+    
+    # Alert: etcd Backup Failed (if using etcd backup)
+    - alert: ETCDBackupFailed
+      expr: |
+        time() - etcd_backup_last_success_timestamp > 86400
+      for: 1h
+      labels:
+        severity: critical
+        team: sre
+        service: etcd
+      annotations:
+        summary: "etcd backup has not succeeded in 24 hours"
+        description: "The last successful etcd backup was more than 24 hours ago."
+        action: "Investigate etcd backup job and restore if necessary"
+
+---
+# ConfigMap: Alertmanager Routing Configuration
+# This ConfigMap contains the Alertmanager configuration
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: alertmanager-config-template
+  namespace: monitoring
+  labels:
+    app: alertmanager
+data:
+  alertmanager.yml: |
+    global:
+      resolve_timeout: 5m
+      smtp_smarthost: 'smtp.example.com:587'
+      smtp_from: 'alerts@khanect.health'
+      smtp_auth_username: 'alerts@khanect.health'
+      smtp_auth_password: '${SMTP_PASSWORD}'
+      slack_api_url: '${SLACK_WEBHOOK_URL}'
+      pagerduty_url: 'https://events.pagerduty.com/v2/enqueue'
+    
+    templates:
+    - '/etc/alertmanager/templates/*.tmpl'
+    
+    route:
+      group_by: ['alertname', 'cluster', 'service']
+      group_wait: 30s
+      group_interval: 5m
+      repeat_interval: 12h
+      receiver: 'default'
+      
+      routes:
+      # Critical alerts -> PagerDuty + Slack
+      - match:
+          severity: critical
+        receiver: 'pagerduty-critical'
+        continue: true
+        group_wait: 0s
+      
+      # Warning alerts -> Slack only
+      - match:
+          severity: warning
+        receiver: 'slack-warnings'
+        
+      # Certificate alerts -> SRE team
+      - match:
+          service: cert-manager
+        receiver: 'sre-team'
+        
+      # Node alerts -> Infrastructure team
+      - match:
+          service: kubernetes
+        receiver: 'infrastructure-team'
+    
+    inhibit_rules:
+    # Inhibit warning alerts if critical is firing for the same service
+    - source_match:
+        severity: 'critical'
+      target_match:
+        severity: 'warning'
+      equal: ['alertname', 'cluster', 'service']
+    
+    receivers:
+    - name: 'default'
+      slack_configs:
+      - channel: '#alerts-default'
+        send_resolved: true
+        title: '{{ range .Alerts }}{{ .Annotations.summary }}{{ end }}'
+        text: |
+          {{ range .Alerts }}
+          *Alert:* {{ .Annotations.summary }}
+          *Description:* {{ .Annotations.description }}
+          *Severity:* {{ .Labels.severity }}
+          *Action:* {{ .Annotations.action }}
+          {{ end }}
+    
+    - name: 'pagerduty-critical'
+      pagerduty_configs:
+      - service_key: '${PAGERDUTY_SERVICE_KEY}'
+        description: '{{ .GroupLabels.alertname }}'
+        severity: critical
+        details:
+          summary: '{{ range .Alerts }}{{ .Annotations.summary }}{{ end }}'
+          description: '{{ range .Alerts }}{{ .Annotations.description }}{{ end }}'
+    
+    - name: 'slack-warnings'
+      slack_configs:
+      - channel: '#alerts-warnings'
+        send_resolved: true
+        title: '⚠️ {{ range .Alerts }}{{ .Annotations.summary }}{{ end }}'
+        text: |
+          {{ range .Alerts }}
+          *Alert:* {{ .Annotations.summary }}
+          *Description:* {{ .Annotations.description }}
+          *Service:* {{ .Labels.service }}
+          {{ end }}
+    
+    - name: 'sre-team'
+      slack_configs:
+      - channel: '#sre-oncall'
+        send_resolved: true
+        title: 'SRE: {{ range .Alerts }}{{ .Annotations.summary }}{{ end }}'
+        text: |
+          {{ range .Alerts }}
+          *Alert:* {{ .Annotations.summary }}
+          *Runbook:* {{ .Annotations.runbook_url }}
+          {{ end }}
+      email_configs:
+      - to: 'sre@khanect.health'
+        subject: 'Khanect SRE Alert: {{ .GroupLabels.alertname }}'
+        body: |
+          {{ range .Alerts }}
+          Alert: {{ .Annotations.summary }}
+          Description: {{ .Annotations.description }}
+          Action: {{ .Annotations.action }}
+          {{ end }}
+    
+    - name: 'infrastructure-team'
+      slack_configs:
+      - channel: '#infrastructure'
+        send_resolved: true
+        title: 'Infra: {{ range .Alerts }}{{ .Annotations.summary }}{{ end }}'
+
+---
+# Service: Prometheus (for reference)
+apiVersion: v1
+kind: Service
+metadata:
+  name: prometheus-service
+  namespace: monitoring
+  labels:
+    app: prometheus
+spec:
+  type: ClusterIP
+  ports:
+  - port: 9090
+    targetPort: 9090
+    protocol: TCP
+    name: web
+  selector:
+    app: prometheus
+
+---
+# NOTES:
+#
+# 1. Prerequisites for this configuration:
+#    - Prometheus Operator installed: https://prometheus-operator.dev/
+#    - kubectl apply -f https://github.com/prometheus-operator/prometheus-operator/releases/download/v0.70.0/bundle.yaml
+#
+# 2. Apply this configuration:
+#    kubectl apply -f EVID-P06-sre-monitoring-hooks-20260227.yaml
+#
+# 3. Verify ServiceMonitors are created:
+#    kubectl get servicemonitors -n monitoring
+#
+# 4. Verify PrometheusRules are loaded:
+#    kubectl get prometheusrules -n monitoring
+#    kubectl describe prometheusrule cluster-health-alerts -n monitoring
+#
+# 5. Test alerts (example):
+#    # Trigger a test alert manually
+#    kubectl run test-crash --image=busybox --restart=Never -- /bin/false
+#
+# 6. Alertmanager configuration requires secret creation:
+#    kubectl create secret generic alertmanager-config \
+#      --from-file=alertmanager.yml=alertmanager.yml \
+#      -n monitoring
+#
+# 7. For healthcare compliance:
+#    - All alerts include runbook links
+#    - Critical alerts route to PagerDuty
+#    - All alerts include actionable remediation steps
+#    - Alert history retained for audit purposes

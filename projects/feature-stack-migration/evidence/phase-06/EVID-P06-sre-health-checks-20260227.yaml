@@ -1,0 +1,904 @@
+---
+# Cluster Health Checks - Phase 06
+# DigitalOcean BLR1 Foundation - SRE Health Check Manifests
+# Healthcare-grade reliability monitoring for Khanect Omni Health
+# 
+# Apply: kubectl apply -f EVID-P06-sre-health-checks-20260227.yaml
+# Check status: kubectl get all -n health-checks
+
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: health-checks
+  labels:
+    app: health-checks
+    environment: production
+    phase: "06"
+    managed-by: sre
+
+---
+# ConfigMap: Health check scripts and configurations
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: health-check-scripts
+  namespace: health-checks
+data:
+  # Network connectivity test script
+  network-test.sh: |
+    #!/bin/sh
+    set -e
+    
+    echo "=== Network Health Check ==="
+    echo "Timestamp: $(date)"
+    echo "Node: $(hostname)"
+    echo ""
+    
+    # Test DNS resolution
+    echo "1. Testing DNS resolution (kubernetes.default)..."
+    if nslookup kubernetes.default > /dev/null 2>&1; then
+      echo "   ✓ DNS resolution: PASS"
+    else
+      echo "   ✗ DNS resolution: FAIL"
+      exit 1
+    fi
+    
+    # Test internal service
+    echo "2. Testing internal API access..."
+    if wget -qO- --timeout=5 https://kubernetes.default.svc.cluster.local/healthz --no-check-certificate > /dev/null 2>&1; then
+      echo "   ✓ Internal API: PASS"
+    else
+      echo "   ✗ Internal API: FAIL"
+      exit 1
+    fi
+    
+    # Test external connectivity
+    echo "3. Testing external HTTPS connectivity..."
+    if wget -qO- --timeout=10 https://httpbin.org/get > /dev/null 2>&1; then
+      echo "   ✓ External HTTPS: PASS"
+    else
+      echo "   ✗ External HTTPS: FAIL"
+      exit 1
+    fi
+    
+    echo ""
+    echo "=== All checks passed ==="
+    exit 0
+
+  # Storage health test
+  storage-test.sh: |
+    #!/bin/sh
+    set -e
+    
+    echo "=== Storage Health Check ==="
+    echo "Timestamp: $(date)"
+    echo "Node: $(hostname)"
+    echo ""
+    
+    TEST_FILE="/data/health-check-$(date +%s).txt"
+    
+    # Test write
+    echo "1. Testing write operation..."
+    if echo "health-check-$(date)" > "$TEST_FILE"; then
+      echo "   ✓ Write: PASS"
+    else
+      echo "   ✗ Write: FAIL"
+      exit 1
+    fi
+    
+    # Test read
+    echo "2. Testing read operation..."
+    if cat "$TEST_FILE" > /dev/null; then
+      echo "   ✓ Read: PASS"
+    else
+      echo "   ✗ Read: FAIL"
+      exit 1
+    fi
+    
+    # Test delete
+    echo "3. Testing delete operation..."
+    if rm "$TEST_FILE"; then
+      echo "   ✓ Delete: PASS"
+    else
+      echo "   ✗ Delete: FAIL"
+      exit 1
+    fi
+    
+    # Check disk space
+    echo "4. Checking disk space..."
+    USAGE=$(df /data | tail -1 | awk '{print $5}' | sed 's/%//')
+    if [ "$USAGE" -lt 85 ]; then
+      echo "   ✓ Disk usage ${USAGE}%: PASS"
+    else
+      echo "   ✗ Disk usage ${USAGE}%: WARNING (threshold: 85%)"
+    fi
+    
+    echo ""
+    echo "=== Storage check completed ==="
+    exit 0
+
+  # Endpoint health probe
+  endpoint-check.sh: |
+    #!/bin/sh
+    
+    check_endpoint() {
+      local url=$1
+      local expected_code=${2:-200}
+      local timeout=${3:-5}
+      
+      response=$(wget -qO- --timeout=$timeout --server-response "$url" 2>&1 | grep "HTTP/" | tail -1 | awk '{print $2}')
+      
+      if [ "$response" = "$expected_code" ]; then
+        echo "✓ $url: $response"
+        return 0
+      else
+        echo "✗ $url: $response (expected $expected_code)"
+        return 1
+      fi
+    }
+    
+    echo "=== Endpoint Health Check ==="
+    echo "Timestamp: $(date)"
+    echo ""
+    
+    failed=0
+    
+    # Check ingress health endpoint
+    if [ -n "$INGRESS_LB_IP" ]; then
+      check_endpoint "http://$INGRESS_LB_IP/healthz" 200 || failed=$((failed + 1))
+    fi
+    
+    # Check internal services
+    check_endpoint "https://kubernetes.default.svc.cluster.local/healthz" 200 || failed=$((failed + 1))
+    
+    if [ $failed -gt 0 ]; then
+      echo ""
+      echo "✗ $failed endpoint(s) failed"
+      exit 1
+    fi
+    
+    echo ""
+    echo "✓ All endpoints healthy"
+    exit 0
+
+---
+# ServiceAccount for health checks
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: health-check-sa
+  namespace: health-checks
+
+---
+# RBAC: Allow health checks to read cluster state
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: health-check-reader
+rules:
+- apiGroups: [""]
+  resources: ["nodes", "pods", "services", "endpoints", "namespaces", "events"]
+  verbs: ["get", "list", "watch"]
+- apiGroups: ["apps"]
+  resources: ["deployments", "daemonsets", "replicasets", "statefulsets"]
+  verbs: ["get", "list", "watch"]
+- apiGroups: ["metrics.k8s.io"]
+  resources: ["nodes", "pods"]
+  verbs: ["get", "list"]
+
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: health-check-reader-binding
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: health-check-reader
+subjects:
+- kind: ServiceAccount
+  name: health-check-sa
+  namespace: health-checks
+
+---
+# Example: Pod with comprehensive probes
+# This demonstrates best practices for liveness, readiness, and startup probes
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: probe-example-app
+  namespace: health-checks
+  labels:
+    app: probe-example
+    tier: demo
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: probe-example
+  template:
+    metadata:
+      labels:
+        app: probe-example
+        tier: demo
+    spec:
+      serviceAccountName: health-check-sa
+      containers:
+      - name: app
+        image: nginx:alpine
+        ports:
+        - containerPort: 80
+          name: http
+        
+        # Startup probe - gives app time to initialize
+        startupProbe:
+          httpGet:
+            path: /
+            port: 80
+          failureThreshold: 30
+          periodSeconds: 10
+          timeoutSeconds: 5
+        
+        # Liveness probe - restarts container if unhealthy
+        livenessProbe:
+          httpGet:
+            path: /healthz
+            port: 80
+            httpHeaders:
+            - name: Custom-Header
+              value: liveness-check
+          initialDelaySeconds: 10
+          periodSeconds: 15
+          timeoutSeconds: 5
+          failureThreshold: 3
+          successThreshold: 1
+        
+        # Readiness probe - removes from service endpoints when not ready
+        readinessProbe:
+          httpGet:
+            path: /ready
+            port: 80
+            httpHeaders:
+            - name: Custom-Header
+              value: readiness-check
+          initialDelaySeconds: 5
+          periodSeconds: 5
+          timeoutSeconds: 3
+          failureThreshold: 3
+          successThreshold: 1
+        
+        resources:
+          requests:
+            memory: "64Mi"
+            cpu: "50m"
+          limits:
+            memory: "128Mi"
+            cpu: "100m"
+        
+        lifecycle:
+          preStop:
+            exec:
+              command: ["/bin/sh", "-c", "sleep 10"]
+
+---
+# DaemonSet: Network connectivity tester
+# Runs on every node to verify node-level network health
+apiVersion: apps/v1
+kind: DaemonSet
+metadata:
+  name: network-health-tester
+  namespace: health-checks
+  labels:
+    app: network-health-tester
+    tier: infrastructure
+spec:
+  selector:
+    matchLabels:
+      app: network-health-tester
+  template:
+    metadata:
+      labels:
+        app: network-health-tester
+        tier: infrastructure
+    spec:
+      serviceAccountName: health-check-sa
+      hostNetwork: false
+      dnsPolicy: ClusterFirst
+      containers:
+      - name: tester
+        image: nicolaka/netshoot:latest
+        command: ["/bin/sh"]
+        args:
+        - -c
+        - |
+          echo "Network Health Tester Daemon - Starting..."
+          
+          while true; do
+            echo "=== $(date) - Health Check from $(hostname) ==="
+            
+            # DNS test
+            if nslookup kubernetes.default > /dev/null 2>&1; then
+              echo "✓ DNS (kubernetes.default): OK"
+            else
+              echo "✗ DNS (kubernetes.default): FAILED"
+            fi
+            
+            # Service resolution
+            if nslookup kube-dns.kube-system.svc.cluster.local > /dev/null 2>&1; then
+              echo "✓ Service DNS: OK"
+            else
+              echo "✗ Service DNS: FAILED"
+            fi
+            
+            # External connectivity
+            if wget -qO- --timeout=5 https://1.1.1.1 > /dev/null 2>&1; then
+              echo "✓ External HTTPS: OK"
+            else
+              echo "✗ External HTTPS: FAILED"
+            fi
+            
+            # Check node internal IP connectivity
+            NODE_IP=$(hostname -i)
+            echo "Node IP: $NODE_IP"
+            
+            echo "==================================="
+            sleep 60
+          done
+        resources:
+          requests:
+            memory: "64Mi"
+            cpu: "50m"
+          limits:
+            memory: "128Mi"
+            cpu: "100m"
+        securityContext:
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: true
+          capabilities:
+            drop:
+            - ALL
+      terminationGracePeriodSeconds: 30
+
+---
+# DaemonSet: Storage health tester
+# Verifies storage availability on nodes with storage
+apiVersion: apps/v1
+kind: DaemonSet
+metadata:
+  name: storage-health-tester
+  namespace: health-checks
+  labels:
+    app: storage-health-tester
+    tier: infrastructure
+spec:
+  selector:
+    matchLabels:
+      app: storage-health-tester
+  template:
+    metadata:
+      labels:
+        app: storage-health-tester
+        tier: infrastructure
+    spec:
+      serviceAccountName: health-check-sa
+      containers:
+      - name: tester
+        image: busybox:1.36
+        command: ["/bin/sh"]
+        args:
+        - -c
+        - |
+          echo "Storage Health Tester - Starting..."
+          TEST_DIR="/data/health-checks"
+          mkdir -p "$TEST_DIR"
+          
+          while true; do
+            TEST_FILE="$TEST_DIR/check-$(hostname)-$(date +%s).txt"
+            
+            echo "=== $(date) - Storage Check from $(hostname) ==="
+            
+            # Write test
+            if echo "$(date) - Health check data" > "$TEST_FILE"; then
+              echo "✓ Write: OK"
+            else
+              echo "✗ Write: FAILED"
+            fi
+            
+            # Read test
+            if cat "$TEST_FILE" > /dev/null 2>&1; then
+              echo "✓ Read: OK"
+            else
+              echo "✗ Read: FAILED"
+            fi
+            
+            # Cleanup
+            rm -f "$TEST_FILE"
+            
+            # Disk usage
+            USAGE=$(df "$TEST_DIR" | tail -1 | awk '{print $5}' | sed 's/%//')
+            if [ "$USAGE" -lt 85 ]; then
+              echo "✓ Disk usage: ${USAGE}% (OK)"
+            else
+              echo "⚠ Disk usage: ${USAGE}% (WARNING > 85%)"
+            fi
+            
+            echo "==================================="
+            sleep 300  # Check every 5 minutes
+          done
+        volumeMounts:
+        - name: storage-volume
+          mountPath: /data
+        resources:
+          requests:
+            memory: "32Mi"
+            cpu: "25m"
+          limits:
+            memory: "64Mi"
+            cpu: "50m"
+        securityContext:
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: true
+          capabilities:
+            drop:
+            - ALL
+      volumes:
+      - name: storage-volume
+        emptyDir:
+          sizeLimit: 100Mi
+      terminationGracePeriodSeconds: 10
+
+---
+# CronJob: Cluster health monitoring
+# Runs periodic comprehensive cluster health checks
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: cluster-health-monitor
+  namespace: health-checks
+  labels:
+    app: cluster-health-monitor
+    tier: monitoring
+spec:
+  schedule: "*/5 * * * *"  # Every 5 minutes
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 5
+  jobTemplate:
+    spec:
+      template:
+        metadata:
+          labels:
+            app: cluster-health-monitor
+        spec:
+          serviceAccountName: health-check-sa
+          restartPolicy: OnFailure
+          containers:
+          - name: monitor
+            image: bitnami/kubectl:latest
+            command: ["/bin/sh"]
+            args:
+            - -c
+            - |
+              echo "=== Cluster Health Monitor - $(date) ==="
+              
+              # Node status check
+              echo "1. Checking node status..."
+              NOT_READY_NODES=$(kubectl get nodes -o jsonpath='{.items[?(@.status.conditions[?(@.type=="Ready")].status!="True")].metadata.name}')
+              if [ -z "$NOT_READY_NODES" ]; then
+                echo "   ✓ All nodes are Ready"
+              else
+                echo "   ✗ Not Ready nodes: $NOT_READY_NODES"
+                FAILED=1
+              fi
+              
+              # Check for pods in Error/CrashLoopBackOff
+              echo "2. Checking pod status..."
+              PROBLEM_PODS=$(kubectl get pods --all-namespaces --field-selector=status.phase!=Running,status.phase!=Succeeded -o custom-columns=NAMESPACE:.metadata.namespace,NAME:.metadata.name,STATUS:.status.phase --no-headers 2>/dev/null | grep -v "Completed")
+              if [ -z "$PROBLEM_PODS" ]; then
+                echo "   ✓ No pods in error states"
+              else
+                echo "   ✗ Problem pods found:"
+                echo "$PROBLEM_PODS"
+                FAILED=1
+              fi
+              
+              # Check CrashLoopBackOff specifically
+              CRASHING=$(kubectl get pods --all-namespaces | grep CrashLoopBackOff | wc -l)
+              if [ "$CRASHING" -eq 0 ]; then
+                echo "   ✓ No CrashLoopBackOff pods"
+              else
+                echo "   ✗ $CRASHING pods in CrashLoopBackOff"
+                FAILED=1
+              fi
+              
+              # Check certificate expiration
+              echo "3. Checking certificates..."
+              EXPIRING_CERTS=$(kubectl get certificates --all-namespaces -o json 2>/dev/null | jq -r '.items[] | select(.status.conditions[]? | select(.type=="Ready" and .status=="False")) | "\(.metadata.namespace)/\(.metadata.name)"')
+              if [ -z "$EXPIRING_CERTS" ]; then
+                echo "   ✓ All certificates valid"
+              else
+                echo "   ✗ Expiring/invalid certificates: $EXPIRING_CERTS"
+                FAILED=1
+              fi
+              
+              # Check ingress controller
+              echo "4. Checking ingress controller..."
+              INGRESS_PODS=$(kubectl get pods -n ingress-nginx -l app.kubernetes.io/name=ingress-nginx -o jsonpath='{.items[*].status.phase}' 2>/dev/null)
+              if echo "$INGRESS_PODS" | grep -q "Running"; then
+                echo "   ✓ Ingress controller running"
+              else
+                echo "   ✗ Ingress controller not running properly"
+                FAILED=1
+              fi
+              
+              # Check DNS
+              echo "5. Checking CoreDNS..."
+              DNS_PODS=$(kubectl get pods -n kube-system -l k8s-app=kube-dns -o jsonpath='{.items[*].status.phase}')
+              if echo "$DNS_PODS" | grep -q "Running"; then
+                echo "   ✓ CoreDNS running"
+              else
+                echo "   ✗ CoreDNS not running properly"
+                FAILED=1
+              fi
+              
+              # Check metrics server
+              echo "6. Checking metrics server..."
+              if kubectl top nodes > /dev/null 2>&1; then
+                echo "   ✓ Metrics server responding"
+              else
+                echo "   ✗ Metrics server not responding"
+                FAILED=1
+              fi
+              
+              # Check pending PVCs
+              echo "7. Checking storage..."
+              PENDING_PVCS=$(kubectl get pvc --all-namespaces | grep Pending | wc -l)
+              if [ "$PENDING_PVCS" -eq 0 ]; then
+                echo "   ✓ No pending PVCs"
+              else
+                echo "   ✗ $PENDING_PVCS PVCs pending"
+                FAILED=1
+              fi
+              
+              # Events check (last 5 minutes)
+              echo "8. Checking recent events..."
+              RECENT_WARNINGS=$(kubectl get events --field-selector type=Warning --sort-by='.lastTimestamp' 2>/dev/null | tail -10)
+              WARNING_COUNT=$(echo "$RECENT_WARNINGS" | grep -v "No resources found" | wc -l)
+              if [ "$WARNING_COUNT" -lt 5 ]; then
+                echo "   ✓ Warning event count acceptable: $WARNING_COUNT"
+              else
+                echo "   ⚠ High warning event count: $WARNING_COUNT"
+              fi
+              
+              echo "============================================="
+              
+              if [ "$FAILED" = "1" ]; then
+                echo "✗ HEALTH CHECK FAILED"
+                exit 1
+              else
+                echo "✓ ALL HEALTH CHECKS PASSED"
+                exit 0
+              fi
+            resources:
+              requests:
+                memory: "64Mi"
+                cpu: "50m"
+              limits:
+                memory: "128Mi"
+                cpu: "100m"
+            securityContext:
+              allowPrivilegeEscalation: false
+              readOnlyRootFilesystem: true
+              capabilities:
+                drop:
+                - ALL
+      activeDeadlineSeconds: 300
+
+---
+# ConfigMap: Node Problem Detector configuration
+# Detects node-level issues and reports them as node conditions
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: node-problem-detector-config
+  namespace: health-checks
+data:
+  # Kernel monitor configuration
+  kernel-monitor.json: |
+    {
+      "plugin": "kmsg",
+      "pluginConfig": {
+        "bufferSize": 10
+      },
+      "logPath": "/dev/kmsg",
+      "lookback": "5m",
+      "rules": [
+        {
+          "type": "temporary",
+          "reason": "OOMKilling",
+          "pattern": "Killed process \\d+ (.+) total-vm:\\d+kB, anon-rss:\\d+kB, file-rss:\\d+kB.*"
+        },
+        {
+          "type": "temporary",
+          "reason": "TaskHung",
+          "pattern": "task \\S+:\\w+ blocked for more than \\w+ seconds."
+        },
+        {
+          "type": "permanent",
+          "condition": "ReadonlyFilesystem",
+          "reason": "FilesystemIsReadOnly",
+          "pattern": "Remounting filesystem read-only"
+        },
+        {
+          "type": "permanent",
+          "condition": "FrequentKubeletRestart",
+          "reason": "FrequentKubeletRestart",
+          "pattern": "kubelet is restarting frequently"
+        },
+        {
+          "type": "permanent",
+          "condition": "FrequentDockerRestart",
+          "reason": "FrequentDockerRestart",
+          "pattern": "docker daemon is restarting frequently"
+        },
+        {
+          "type": "permanent",
+          "condition": "FrequentContainerdRestart",
+          "reason": "FrequentContainerdRestart",
+          "pattern": "containerd is restarting frequently"
+        },
+        {
+          "type": "permanent",
+          "condition": "KernelDeadlock",
+          "reason": "KernelHasNoDeadlock",
+          "pattern": "task \\S+:\\w+ blocked for more than \\w+ seconds\\."
+        },
+        {
+          "type": "permanent",
+          "condition": "NetworkUnavailable",
+          "reason": "NetworkNotReady",
+          "pattern": "Network plugin returns error"
+        }
+      ]
+    }
+
+  # System log monitor configuration
+  system-monitor.json: |
+    {
+      "plugin": "filelog",
+      "pluginConfig": {
+        "timestamp": "^time=\"(\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}[^\"]*)\"",
+        "message": "msg=\"([^\"]*)\"",
+        "timestampFormat": "2006-01-02T15:04:05Z07:00"
+      },
+      "logPath": "/var/log/journal",
+      "lookback": "5m",
+      "rules": [
+        {
+          "type": "temporary",
+          "reason": "KubeletHealthCheckFailed",
+          "pattern": "kubelet health check failed"
+        },
+        {
+          "type": "temporary",
+          "reason": "ContainerRuntimeNotReady",
+          "pattern": "container runtime status check may not have completed yet"
+        }
+      ]
+    }
+
+---
+# Deployment: Node Problem Detector
+# Runs on each node to detect and report node issues
+apiVersion: apps/v1
+kind: DaemonSet
+metadata:
+  name: node-problem-detector
+  namespace: health-checks
+  labels:
+    app: node-problem-detector
+    tier: infrastructure
+spec:
+  selector:
+    matchLabels:
+      app: node-problem-detector
+  template:
+    metadata:
+      labels:
+        app: node-problem-detector
+        tier: infrastructure
+    spec:
+      serviceAccountName: health-check-sa
+      hostNetwork: true
+      hostPID: true
+      containers:
+      - name: node-problem-detector
+        image: registry.k8s.io/node-problem-detector/node-problem-detector:v0.8.17
+        command:
+        - /bin/sh
+        - -c
+        - |
+          exec /node-problem-detector \
+            --logtostderr \
+            --system-log-monitors=/config/kernel-monitor.json,/config/system-monitor.json \
+            --apiserver-override="" \
+            --address=0.0.0.0 \
+            --port=20256
+        securityContext:
+          privileged: true
+        resources:
+          requests:
+            memory: "64Mi"
+            cpu: "50m"
+          limits:
+            memory: "128Mi"
+            cpu: "100m"
+        volumeMounts:
+        - name: config
+          mountPath: /config
+          readOnly: true
+        - name: kmsg
+          mountPath: /dev/kmsg
+          readOnly: true
+        - name: localtime
+          mountPath: /etc/localtime
+          readOnly: true
+        - name: logs
+          mountPath: /var/log
+          readOnly: true
+        ports:
+        - containerPort: 20256
+          name: metrics
+          protocol: TCP
+        livenessProbe:
+          httpGet:
+            path: /healthz
+            port: 20256
+          initialDelaySeconds: 30
+          periodSeconds: 60
+          timeoutSeconds: 5
+      volumes:
+      - name: config
+        configMap:
+          name: node-problem-detector-config
+      - name: kmsg
+        hostPath:
+          path: /dev/kmsg
+      - name: localtime
+n        hostPath:
+          path: /etc/localtime
+      - name: logs
+        hostPath:
+          path: /var/log
+      tolerations:
+      - operator: Exists
+        effect: NoSchedule
+      - operator: Exists
+        effect: NoExecute
+
+---
+# Service: Expose node-problem-detector metrics
+apiVersion: v1
+kind: Service
+metadata:
+  name: node-problem-detector
+  namespace: health-checks
+  labels:
+    app: node-problem-detector
+spec:
+  type: ClusterIP
+  clusterIP: None  # Headless service for daemonset
+  ports:
+  - port: 20256
+    targetPort: 20256
+    name: metrics
+    protocol: TCP
+  selector:
+    app: node-problem-detector
+
+---
+# ServiceMonitor: For Prometheus scraping (if Prometheus operator installed)
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: health-checks-metrics
+  namespace: health-checks
+  labels:
+    app: health-checks
+    release: prometheus
+spec:
+  selector:
+    matchLabels:
+      app: node-problem-detector
+  endpoints:
+  - port: metrics
+    path: /metrics
+    interval: 30s
+    scrapeTimeout: 10s
+  namespaceSelector:
+    matchNames:
+    - health-checks
+
+---
+# NetworkPolicy: Allow health checks to function
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: health-checks-network-policy
+  namespace: health-checks
+spec:
+  podSelector:
+    matchLabels:
+      tier: infrastructure
+  policyTypes:
+  - Ingress
+  - Egress
+  ingress:
+  # Allow metrics scraping
+  - from:
+    - namespaceSelector:
+        matchLabels:
+          name: monitoring
+    ports:
+    - protocol: TCP
+      port: 20256
+  egress:
+  # Allow DNS
+  - to:
+    - namespaceSelector: {}
+      podSelector:
+        matchLabels:
+          k8s-app: kube-dns
+    ports:
+    - protocol: UDP
+      port: 53
+  # Allow API server access
+  - to:
+    - ipBlock:
+        cidr: 10.0.0.0/8  # Adjust based on cluster CIDR
+    ports:
+    - protocol: TCP
+      port: 443
+  # Allow external connectivity tests
+  - to:
+    - ipBlock:
+        cidr: 0.0.0.0/0
+        except:
+        - 10.0.0.0/8
+        - 172.16.0.0/12
+        - 192.168.0.0/16
+
+---
+# PodDisruptionBudget: Ensure health check availability during disruptions
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: network-health-tester-pdb
+  namespace: health-checks
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: network-health-tester
+
+---
+# NOTES:
+# 
+# 1. Apply this file: kubectl apply -f EVID-P06-sre-health-checks-20260227.yaml
+#
+# 2. Verify deployment:
+#    kubectl get all -n health-checks
+#
+# 3. Check logs:
+#    kubectl logs -n health-checks -l app=network-health-tester --tail=50
+#    kubectl logs -n health-checks -l app=storage-health-tester --tail=20
+#    kubectl logs -n health-checks deployment/cluster-health-monitor --tail=100
+#
+# 4. Check node conditions from problem detector:
+#    kubectl describe node <node-name> | grep -A 10 Conditions
+#
+# 5. Trigger manual health check:
+#    kubectl create job --from=cronjob/cluster-health-monitor manual-health-check -n health-checks
+#
+# 6. Clean up when needed:
+#    kubectl delete namespace health-checks

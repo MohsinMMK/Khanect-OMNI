@@ -70,9 +70,95 @@ export function createMockPatient(overrides = {}) {
   };
 }
 
+/**
+ * Create a mock Supabase session for testing
+ */
+export function createMockSession(overrides = {}) {
+  const now = Math.floor(Date.now() / 1000);
+  return {
+    access_token: 'mock-jwt-token',
+    refresh_token: 'mock-refresh-token',
+    expires_at: now + 3600,
+    expires_in: 3600,
+    token_type: 'bearer',
+    user: {
+      id: '550e8400-e29b-41d4-a716-446655440001',
+      email: 'test@example.com',
+      app_metadata: {},
+      user_metadata: {
+        tenant_id: '550e8400-e29b-41d4-a716-446655440000',
+      },
+      aud: 'authenticated',
+      created_at: new Date().toISOString(),
+    },
+    ...overrides,
+  };
+}
+
+/**
+ * Mock fetch for API tests
+ */
+export function mockFetch(response: Response | object) {
+  const mockResponse = response instanceof Response 
+    ? response 
+    : new Response(JSON.stringify(response), {
+        status: 200,
+        headers: { 'Content-Type': 'application/json' },
+      });
+  
+  global.fetch = vi.fn().mockResolvedValue(mockResponse);
+  return global.fetch;
+}
+
+/**
+ * Create a mock error response
+ */
+export function mockErrorFetch(status: number, message: string) {
+  global.fetch = vi.fn().mockResolvedValue({
+    ok: false,
+    status,
+    json: () => Promise.resolve({ message }),
+    headers: new Headers({ 'content-type': 'application/json' }),
+  });
+  return global.fetch;
+}
+
+/**
+ * Wait for a specified duration
+ */
+export function wait(ms: number): Promise<void> {
+  return new Promise(resolve => setTimeout(resolve, ms));
+}
+
+/**
+ * Run an operation with a timeout
+ */
+export async function withTimeout<T>(
+  operation: Promise<T>,
+  timeoutMs: number,
+  errorMessage: string = 'Operation timed out'
+): Promise<T> {
+  const timeout = new Promise<never>((_, reject) => {
+    setTimeout(() => reject(new Error(errorMessage)), timeoutMs);
+  });
+  return Promise.race([operation, timeout]);
+}
+
 // Clean up after each test
 export function setupTestCleanup() {
   afterEach(() => {
     vi.clearAllMocks();
   });
 }
+
+// Global beforeEach setup
+beforeEach(() => {
+  // Reset all mocks before each test
+  vi.clearAllMocks();
+});
+
+// Global afterEach cleanup
+afterEach(() => {
+  // Clean up any timers or intervals
+  vi.clearAllTimers();
+});

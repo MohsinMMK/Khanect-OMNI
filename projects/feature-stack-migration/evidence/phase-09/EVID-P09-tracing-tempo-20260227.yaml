@@ -1,0 +1,1210 @@
+# =============================================================================
+# EVID-P09-tracing-tempo-20260227.yaml
+# Distributed Tracing Infrastructure - Tempo
+# Phase 09: Observability And Incident Baseline
+# Stack Migration for Khanect Omni Health
+# =============================================================================
+# Target: BLR1 DOKS cluster
+# Namespace: observability
+# Description: Tempo trace storage with S3/Spaces backend
+# =============================================================================
+
+---
+# -----------------------------------------------------------------------------
+# Namespace
+# -----------------------------------------------------------------------------
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: observability
+  labels:
+    name: observability
+    app.kubernetes.io/part-of: khanect-observability
+    app.kubernetes.io/managed-by: kubectl
+    kubernetes.io/metadata.name: observability
+
+---
+# -----------------------------------------------------------------------------
+# Secret for S3/Spaces Credentials
+# -----------------------------------------------------------------------------
+apiVersion: v1
+kind: Secret
+metadata:
+  name: tempo-storage-credentials
+  namespace: observability
+  labels:
+    app: tempo
+    component: storage
+type: Opaque
+stringData:
+  # DigitalOcean Spaces / S3-compatible storage credentials
+  # Replace with actual values from environment variables or secret management
+  AWS_ACCESS_KEY_ID: "${DO_SPACES_ACCESS_KEY_ID}"
+  AWS_SECRET_ACCESS_KEY: "${DO_SPACES_SECRET_ACCESS_KEY}"
+  S3_BUCKET_NAME: "khanect-traces-blr1"
+  S3_ENDPOINT: "blr1.digitaloceanspaces.com"
+
+---
+# -----------------------------------------------------------------------------
+# ConfigMap - Tempo Configuration
+# -----------------------------------------------------------------------------
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: tempo-config
+  namespace: observability
+  labels:
+    app: tempo
+    component: config
+data:
+  tempo.yaml: |
+    # -------------------------------------------------------------------------
+    # Server Configuration
+    # -------------------------------------------------------------------------
+    server:
+      http_listen_port: 3100
+      grpc_listen_port: 9095
+      log_level: info
+      log_format: json
+
+    # -------------------------------------------------------------------------
+    # Distributor Configuration
+    # Receives traces from OpenTelemetry collectors
+    # -------------------------------------------------------------------------
+    distributor:
+      receivers:
+        otlp:
+          protocols:
+            grpc:
+              endpoint: "0.0.0.0:4317"
+              max_recv_msg_size_mib: 16
+            http:
+              endpoint: "0.0.0.0:4318"
+              cors:
+                allowed_origins: ["*"]
+                allowed_headers: ["*"]
+        jaeger:
+          protocols:
+            grpc:
+              endpoint: "0.0.0.0:14250"
+            thrift_http:
+              endpoint: "0.0.0.0:14268"
+            thrift_binary:
+              endpoint: "0.0.0.0:6832"
+            thrift_compact:
+              endpoint: "0.0.0.0:6831"
+        zipkin:
+          endpoint: "0.0.0.0:9411"
+        opencensus:
+          endpoint: "0.0.0.0:55678"
+
+      # Rate limiting per tenant
+      override_ring_key: distributor
+
+    # -------------------------------------------------------------------------
+    # Ingester Configuration
+    # -------------------------------------------------------------------------
+    ingester:
+      lifecycler:
+        ring:
+          kvstore:
+            store: memberlist
+          replication_factor: 3
+        final_sleep: 0s
+      trace_idle_period: 10s
+      max_block_bytes: 1_000_000_000  # 1GB
+      max_block_duration: 5m
+      complete_block_timeout: 15m
+      flush_check_period: 30s
+
+    # -------------------------------------------------------------------------
+    # Compactor Configuration
+    # -------------------------------------------------------------------------
+    compactor:
+      compaction:
+        compaction_window: 1h
+        max_compaction_objects: 1000000
+        block_retention: 168h  # 7 days
+        compacted_block_retention: 1h
+        flush_size_bytes: 52428800  # 50MB
+      ring:
+        kvstore:
+          store: memberlist
+
+    # -------------------------------------------------------------------------
+    # Storage Configuration (S3/Spaces)
+    # -------------------------------------------------------------------------
+    storage:
+      trace:
+        backend: s3
+        s3:
+          bucket: "khanect-traces-blr1"
+          endpoint: "blr1.digitaloceanspaces.com"
+          region: "blr1"
+          forcepathstyle: true
+          # Credentials from environment variables or IRSA
+        pool:
+          max_workers: 100
+          queue_depth: 10000
+        wal:
+          path: /var/tempo/wal
+        blocklist_poll: 5m
+        blocklist_poll_fallback: true
+
+    # -------------------------------------------------------------------------
+    # Memberlist Configuration (for ring discovery)
+    # -------------------------------------------------------------------------
+    memberlist:
+      node_name: "tempo-{{.PodName}}"
+      bind_port: 7946
+      join_members:
+        - tempo-gossip-ring:7946
+      min_join_backoff: 1s
+      max_join_backoff: 1m
+      max_join_retries: 10
+      abort_if_cluster_join_fails: false
+      rejoin_interval: 1m
+
+    # -------------------------------------------------------------------------
+    # Querier Configuration
+    # -------------------------------------------------------------------------
+    querier:
+      search:
+        query_timeout: 30s
+        prefer_self: 10
+        external_endpoints: []
+      max_concurrent_queries: 50
+
+    # -------------------------------------------------------------------------
+    # Query Frontend Configuration
+    # -------------------------------------------------------------------------
+    query_frontend:
+      max_outstanding_per_tenant: 2000
+      querier_forget_delay: 0s
+      search:
+        concurrent_jobs: 1000
+        target_bytes_per_job: 104857600  # 100MB
+        default_result_limit: 20
+        max_result_limit: 100
+        max_duration: 168h  # 7 days
+
+    # -------------------------------------------------------------------------
+    # Overrides Configuration (per-tenant limits)
+    # -------------------------------------------------------------------------
+    overrides:
+      max_search_bytes_per_trace: 5000
+      max_bytes_per_tag_values_query: 10485760  # 10MB
+      max_bytes_per_trace: 5000000  # 5MB
+      ingestion_rate_limit: 100000
+      ingestion_burst_size: 200000
+      max_traces_per_user: 10000000
+      max_local_traces_per_user: 1000000
+      max_global_traces_per_user: 0
+      max_bytes_per_trace: 5000000
+      max_search_bytes_per_trace: 0
+
+    # -------------------------------------------------------------------------
+    # Usage Report
+    # -------------------------------------------------------------------------
+    usage_report:
+      reporting_enabled: true
+
+    # -------------------------------------------------------------------------
+    # Metrics Generator (optional - generates metrics from traces)
+    # -------------------------------------------------------------------------
+    metrics_generator:
+      ring:
+        kvstore:
+          store: memberlist
+      processor:
+        service_graphs:
+          wait: 10s
+          max_items: 10000
+          histogram_buckets: [0.1, 0.2, 0.4, 0.8, 1.6, 3.2, 6.4, 12.8]
+          dimensions: [tenant_id, service_name, http_method, http_status_code]
+        span_metrics:
+          histogram_buckets: [0.005, 0.01, 0.025, 0.05, 0.1, 0.25, 0.5, 1, 2.5, 5, 10]
+          dimensions: [tenant_id, service_name, http_method, http_status_code, error]
+      registry:
+        collection_interval: 15s
+        stale_duration: 15m
+        external_labels:
+          source: tempo
+      storage:
+        path: /var/tempo/metrics-generator
+        remote_write:
+          - url: http://mimir:9090/api/v1/push
+            headers:
+              X-Scope-OrgID: khanect
+
+---
+# -----------------------------------------------------------------------------
+# Service - Tempo Internal Gossip Ring
+# -----------------------------------------------------------------------------
+apiVersion: v1
+kind: Service
+metadata:
+  name: tempo-gossip-ring
+  namespace: observability
+  labels:
+    app: tempo
+    component: gossip
+type: ClusterIP
+clusterIP: None
+selector:
+  app: tempo
+  component: ingester
+ports:
+  - name: gossip
+    port: 7946
+    protocol: TCP
+    targetPort: 7946
+
+---
+# -----------------------------------------------------------------------------
+# Service - Tempo OTLP Receivers
+# -----------------------------------------------------------------------------
+apiVersion: v1
+kind: Service
+metadata:
+  name: tempo-distributor
+  namespace: observability
+  labels:
+    app: tempo
+    component: distributor
+type: ClusterIP
+selector:
+  app: tempo
+  component: distributor
+ports:
+  # OTLP/gRPC
+  - name: otlp-grpc
+    port: 4317
+    protocol: TCP
+    targetPort: 4317
+  # OTLP/HTTP
+  - name: otlp-http
+    port: 4318
+    protocol: TCP
+    targetPort: 4318
+  # Jaeger
+  - name: jaeger-grpc
+    port: 14250
+    protocol: TCP
+    targetPort: 14250
+  - name: jaeger-thrift-http
+    port: 14268
+    protocol: TCP
+    targetPort: 14268
+  # Zipkin
+  - name: zipkin
+    port: 9411
+    protocol: TCP
+    targetPort: 9411
+
+---
+# -----------------------------------------------------------------------------
+# Service - Tempo Query Frontend (for Grafana)
+# -----------------------------------------------------------------------------
+apiVersion: v1
+kind: Service
+metadata:
+  name: tempo-query-frontend
+  namespace: observability
+  labels:
+    app: tempo
+    component: query-frontend
+type: ClusterIP
+selector:
+  app: tempo
+  component: query-frontend
+ports:
+  - name: http
+    port: 3100
+    protocol: TCP
+    targetPort: 3100
+  - name: grpc
+    port: 9095
+    protocol: TCP
+    targetPort: 9095
+
+---
+# -----------------------------------------------------------------------------
+# Service - Tempo Metrics Generator
+# -----------------------------------------------------------------------------
+apiVersion: v1
+kind: Service
+metadata:
+  name: tempo-metrics-generator
+  namespace: observability
+  labels:
+    app: tempo
+    component: metrics-generator
+type: ClusterIP
+selector:
+  app: tempo
+  component: metrics-generator
+ports:
+  - name: http
+    port: 3100
+    protocol: TCP
+    targetPort: 3100
+
+---
+# -----------------------------------------------------------------------------
+# StatefulSet - Tempo Ingester
+# -----------------------------------------------------------------------------
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: tempo-ingester
+  namespace: observability
+  labels:
+    app: tempo
+    component: ingester
+spec:
+  replicas: 3
+  serviceName: tempo-gossip-ring
+  podManagementPolicy: Parallel
+  selector:
+    matchLabels:
+      app: tempo
+      component: ingester
+  template:
+    metadata:
+      labels:
+        app: tempo
+        component: ingester
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "3100"
+    spec:
+      containers:
+        - name: tempo
+          image: grafana/tempo:2.4.1
+          imagePullPolicy: IfNotPresent
+          args:
+            - -config.file=/etc/tempo/tempo.yaml
+            - -target=ingester
+          ports:
+            - name: http
+              containerPort: 3100
+              protocol: TCP
+            - name: grpc
+              containerPort: 9095
+              protocol: TCP
+            - name: gossip
+              containerPort: 7946
+              protocol: TCP
+          volumeMounts:
+            - name: config
+              mountPath: /etc/tempo
+            - name: wal
+              mountPath: /var/tempo/wal
+          env:
+            - name: POD_NAME
+              valueFrom:
+                fieldRef:
+                  fieldPath: metadata.name
+            - name: AWS_ACCESS_KEY_ID
+              valueFrom:
+                secretKeyRef:
+                  name: tempo-storage-credentials
+                  key: AWS_ACCESS_KEY_ID
+            - name: AWS_SECRET_ACCESS_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: tempo-storage-credentials
+                  key: AWS_SECRET_ACCESS_KEY
+          resources:
+            limits:
+              cpu: "2000m"
+              memory: "4Gi"
+            requests:
+              cpu: "500m"
+              memory: "1Gi"
+          livenessProbe:
+            httpGet:
+              path: /ready
+              port: 3100
+            initialDelaySeconds: 30
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 3
+          readinessProbe:
+            httpGet:
+              path: /ready
+              port: 3100
+            initialDelaySeconds: 15
+            periodSeconds: 5
+            timeoutSeconds: 3
+            failureThreshold: 3
+      volumes:
+        - name: config
+          configMap:
+            name: tempo-config
+        - name: wal
+          emptyDir:
+            sizeLimit: 10Gi
+      affinity:
+        podAntiAffinity:
+          preferredDuringSchedulingIgnoredDuringExecution:
+            - weight: 100
+              podAffinityTerm:
+                labelSelector:
+                  matchLabels:
+                    app: tempo
+                    component: ingester
+                topologyKey: kubernetes.io/hostname
+
+---
+# -----------------------------------------------------------------------------
+# Deployment - Tempo Distributor
+# -----------------------------------------------------------------------------
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: tempo-distributor
+  namespace: observability
+  labels:
+    app: tempo
+    component: distributor
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: tempo
+      component: distributor
+  template:
+    metadata:
+      labels:
+        app: tempo
+        component: distributor
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "3100"
+    spec:
+      containers:
+        - name: tempo
+          image: grafana/tempo:2.4.1
+          imagePullPolicy: IfNotPresent
+          args:
+            - -config.file=/etc/tempo/tempo.yaml
+            - -target=distributor
+          ports:
+            - name: http
+              containerPort: 3100
+            - name: grpc
+              containerPort: 9095
+            - name: otlp-grpc
+              containerPort: 4317
+            - name: otlp-http
+              containerPort: 4318
+            - name: jaeger-grpc
+              containerPort: 14250
+            - name: jaeger-thrift-http
+              containerPort: 14268
+            - name: zipkin
+              containerPort: 9411
+            - name: gossip
+              containerPort: 7946
+          volumeMounts:
+            - name: config
+              mountPath: /etc/tempo
+          env:
+            - name: AWS_ACCESS_KEY_ID
+              valueFrom:
+                secretKeyRef:
+                  name: tempo-storage-credentials
+                  key: AWS_ACCESS_KEY_ID
+            - name: AWS_SECRET_ACCESS_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: tempo-storage-credentials
+                  key: AWS_SECRET_ACCESS_KEY
+          resources:
+            limits:
+              cpu: "2000m"
+              memory: "4Gi"
+            requests:
+              cpu: "500m"
+              memory: "1Gi"
+          livenessProbe:
+            httpGet:
+              path: /ready
+              port: http
+            initialDelaySeconds: 30
+            periodSeconds: 10
+          readinessProbe:
+            httpGet:
+              path: /ready
+              port: http
+            initialDelaySeconds: 15
+            periodSeconds: 5
+      volumes:
+        - name: config
+          configMap:
+            name: tempo-config
+
+---
+# -----------------------------------------------------------------------------
+# Deployment - Tempo Compactor
+# -----------------------------------------------------------------------------
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: tempo-compactor
+  namespace: observability
+  labels:
+    app: tempo
+    component: compactor
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: tempo
+      component: compactor
+  template:
+    metadata:
+      labels:
+        app: tempo
+        component: compactor
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "3100"
+    spec:
+      containers:
+        - name: tempo
+          image: grafana/tempo:2.4.1
+          imagePullPolicy: IfNotPresent
+          args:
+            - -config.file=/etc/tempo/tempo.yaml
+            - -target=compactor
+          ports:
+            - name: http
+              containerPort: 3100
+            - name: grpc
+              containerPort: 9095
+            - name: gossip
+              containerPort: 7946
+          volumeMounts:
+            - name: config
+              mountPath: /etc/tempo
+          env:
+            - name: AWS_ACCESS_KEY_ID
+              valueFrom:
+                secretKeyRef:
+                  name: tempo-storage-credentials
+                  key: AWS_ACCESS_KEY_ID
+            - name: AWS_SECRET_ACCESS_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: tempo-storage-credentials
+                  key: AWS_SECRET_ACCESS_KEY
+          resources:
+            limits:
+              cpu: "2000m"
+              memory: "4Gi"
+            requests:
+              cpu: "500m"
+              memory: "1Gi"
+          livenessProbe:
+            httpGet:
+              path: /ready
+              port: http
+            initialDelaySeconds: 60
+            periodSeconds: 30
+          readinessProbe:
+            httpGet:
+              path: /ready
+              port: http
+            initialDelaySeconds: 30
+            periodSeconds: 10
+      volumes:
+        - name: config
+          configMap:
+            name: tempo-config
+
+---
+# -----------------------------------------------------------------------------
+# Deployment - Tempo Querier
+# -----------------------------------------------------------------------------
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: tempo-querier
+  namespace: observability
+  labels:
+    app: tempo
+    component: querier
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: tempo
+      component: querier
+  template:
+    metadata:
+      labels:
+        app: tempo
+        component: querier
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "3100"
+    spec:
+      containers:
+        - name: tempo
+          image: grafana/tempo:2.4.1
+          imagePullPolicy: IfNotPresent
+          args:
+            - -config.file=/etc/tempo/tempo.yaml
+            - -target=querier
+          ports:
+            - name: http
+              containerPort: 3100
+            - name: grpc
+              containerPort: 9095
+            - name: gossip
+              containerPort: 7946
+          volumeMounts:
+            - name: config
+              mountPath: /etc/tempo
+          env:
+            - name: AWS_ACCESS_KEY_ID
+              valueFrom:
+                secretKeyRef:
+                  name: tempo-storage-credentials
+                  key: AWS_ACCESS_KEY_ID
+            - name: AWS_SECRET_ACCESS_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: tempo-storage-credentials
+                  key: AWS_SECRET_ACCESS_KEY
+          resources:
+            limits:
+              cpu: "2000m"
+              memory: "4Gi"
+            requests:
+              cpu: "500m"
+              memory: "1Gi"
+          livenessProbe:
+            httpGet:
+              path: /ready
+              port: http
+            initialDelaySeconds: 30
+            periodSeconds: 10
+          readinessProbe:
+            httpGet:
+              path: /ready
+              port: http
+            initialDelaySeconds: 15
+            periodSeconds: 5
+      volumes:
+        - name: config
+          configMap:
+            name: tempo-config
+
+---
+# -----------------------------------------------------------------------------
+# Deployment - Tempo Query Frontend
+# -----------------------------------------------------------------------------
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: tempo-query-frontend
+  namespace: observability
+  labels:
+    app: tempo
+    component: query-frontend
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: tempo
+      component: query-frontend
+  template:
+    metadata:
+      labels:
+        app: tempo
+        component: query-frontend
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "3100"
+    spec:
+      containers:
+        - name: tempo
+          image: grafana/tempo:2.4.1
+          imagePullPolicy: IfNotPresent
+          args:
+            - -config.file=/etc/tempo/tempo.yaml
+            - -target=query-frontend
+          ports:
+            - name: http
+              containerPort: 3100
+            - name: grpc
+              containerPort: 9095
+          volumeMounts:
+            - name: config
+              mountPath: /etc/tempo
+          env:
+            - name: AWS_ACCESS_KEY_ID
+              valueFrom:
+                secretKeyRef:
+                  name: tempo-storage-credentials
+                  key: AWS_ACCESS_KEY_ID
+            - name: AWS_SECRET_ACCESS_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: tempo-storage-credentials
+                  key: AWS_SECRET_ACCESS_KEY
+          resources:
+            limits:
+              cpu: "2000m"
+              memory: "4Gi"
+            requests:
+              cpu: "500m"
+              memory: "1Gi"
+          livenessProbe:
+            httpGet:
+              path: /ready
+              port: http
+            initialDelaySeconds: 30
+            periodSeconds: 10
+          readinessProbe:
+            httpGet:
+              path: /ready
+              port: http
+            initialDelaySeconds: 15
+            periodSeconds: 5
+      volumes:
+        - name: config
+          configMap:
+            name: tempo-config
+
+---
+# -----------------------------------------------------------------------------
+# Deployment - Tempo Metrics Generator
+# -----------------------------------------------------------------------------
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: tempo-metrics-generator
+  namespace: observability
+  labels:
+    app: tempo
+    component: metrics-generator
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: tempo
+      component: metrics-generator
+  template:
+    metadata:
+      labels:
+        app: tempo
+        component: metrics-generator
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "3100"
+    spec:
+      containers:
+        - name: tempo
+          image: grafana/tempo:2.4.1
+          imagePullPolicy: IfNotPresent
+          args:
+            - -config.file=/etc/tempo/tempo.yaml
+            - -target=metrics-generator
+          ports:
+            - name: http
+              containerPort: 3100
+            - name: grpc
+              containerPort: 9095
+            - name: gossip
+              containerPort: 7946
+          volumeMounts:
+            - name: config
+              mountPath: /etc/tempo
+            - name: metrics-storage
+              mountPath: /var/tempo/metrics-generator
+          env:
+            - name: AWS_ACCESS_KEY_ID
+              valueFrom:
+                secretKeyRef:
+                  name: tempo-storage-credentials
+                  key: AWS_ACCESS_KEY_ID
+            - name: AWS_SECRET_ACCESS_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: tempo-storage-credentials
+                  key: AWS_SECRET_ACCESS_KEY
+          resources:
+            limits:
+              cpu: "2000m"
+              memory: "4Gi"
+            requests:
+              cpu: "500m"
+              memory: "1Gi"
+          livenessProbe:
+            httpGet:
+              path: /ready
+              port: http
+            initialDelaySeconds: 30
+            periodSeconds: 10
+          readinessProbe:
+            httpGet:
+              path: /ready
+              port: http
+            initialDelaySeconds: 15
+            periodSeconds: 5
+      volumes:
+        - name: config
+          configMap:
+            name: tempo-config
+        - name: metrics-storage
+          emptyDir:
+            sizeLimit: 5Gi
+
+---
+# -----------------------------------------------------------------------------
+# NetworkPolicy - Tempo Distributor
+# -----------------------------------------------------------------------------
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: tempo-distributor
+  namespace: observability
+  labels:
+    app: tempo
+    component: network-policy
+spec:
+  podSelector:
+    matchLabels:
+      app: tempo
+      component: distributor
+  policyTypes:
+    - Ingress
+    - Egress
+  ingress:
+    # Allow OTLP/gRPC from application namespaces
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              name: default
+        - namespaceSelector:
+            matchLabels:
+              name: api
+        - namespaceSelector:
+            matchLabels:
+              name: web
+        - namespaceSelector:
+            matchLabels:
+              name: worker
+      ports:
+        - protocol: TCP
+          port: 4317
+        - protocol: TCP
+          port: 4318
+    # Allow Jaeger protocol from legacy services
+    - from:
+        - namespaceSelector: {}
+      ports:
+        - protocol: TCP
+          port: 14250
+        - protocol: TCP
+          port: 14268
+        - protocol: TCP
+          port: 6831
+        - protocol: TCP
+          port: 6832
+    # Allow Zipkin protocol
+    - from:
+        - namespaceSelector: {}
+      ports:
+        - protocol: TCP
+          port: 9411
+    # Allow health checks from monitoring
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              name: observability
+      ports:
+        - protocol: TCP
+          port: 3100
+  egress:
+    # Allow traffic to ingesters
+    - to:
+        - podSelector:
+            matchLabels:
+              app: tempo
+              component: ingester
+      ports:
+        - protocol: TCP
+          port: 9095
+        - protocol: TCP
+          port: 7946
+    # Allow DNS
+    - to:
+        - namespaceSelector: {}
+          podSelector:
+            matchLabels:
+              k8s-app: kube-dns
+      ports:
+        - protocol: UDP
+          port: 53
+
+---
+# -----------------------------------------------------------------------------
+# NetworkPolicy - Tempo Ingester
+# -----------------------------------------------------------------------------
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: tempo-ingester
+  namespace: observability
+  labels:
+    app: tempo
+    component: network-policy
+spec:
+  podSelector:
+    matchLabels:
+      app: tempo
+      component: ingester
+  policyTypes:
+    - Ingress
+    - Egress
+  ingress:
+    # Allow distributors to send traces
+    - from:
+        - podSelector:
+            matchLabels:
+              app: tempo
+              component: distributor
+      ports:
+        - protocol: TCP
+          port: 9095
+    # Allow gossip from other tempo components
+    - from:
+        - podSelector:
+            matchLabels:
+              app: tempo
+      ports:
+        - protocol: TCP
+          port: 7946
+    # Allow health checks
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              name: observability
+      ports:
+        - protocol: TCP
+          port: 3100
+  egress:
+    # Allow S3/Spaces access for storage
+    - to: []
+      ports:
+        - protocol: TCP
+          port: 443
+    # Allow DNS
+    - to:
+        - namespaceSelector: {}
+          podSelector:
+            matchLabels:
+              k8s-app: kube-dns
+      ports:
+        - protocol: UDP
+          port: 53
+    # Allow gossip
+    - to:
+        - podSelector:
+            matchLabels:
+              app: tempo
+      ports:
+        - protocol: TCP
+          port: 7946
+
+---
+# -----------------------------------------------------------------------------
+# NetworkPolicy - Tempo Query Frontend
+# -----------------------------------------------------------------------------
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: tempo-query-frontend
+  namespace: observability
+  labels:
+    app: tempo
+    component: network-policy
+spec:
+  podSelector:
+    matchLabels:
+      app: tempo
+      component: query-frontend
+  policyTypes:
+    - Ingress
+    - Egress
+  ingress:
+    # Allow Grafana to query traces
+    - from:
+        - podSelector:
+            matchLabels:
+              app: grafana
+      ports:
+        - protocol: TCP
+          port: 3100
+        - protocol: TCP
+          port: 9095
+    # Allow health checks
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              name: observability
+      ports:
+        - protocol: TCP
+          port: 3100
+  egress:
+    # Allow queries to queriers
+    - to:
+        - podSelector:
+            matchLabels:
+              app: tempo
+              component: querier
+      ports:
+        - protocol: TCP
+          port: 9095
+    # Allow DNS
+    - to:
+        - namespaceSelector: {}
+          podSelector:
+            matchLabels:
+              k8s-app: kube-dns
+      ports:
+        - protocol: UDP
+          port: 53
+
+---
+# -----------------------------------------------------------------------------
+# HorizontalPodAutoscaler - Tempo Distributor
+# -----------------------------------------------------------------------------
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: tempo-distributor
+  namespace: observability
+  labels:
+    app: tempo
+    component: distributor
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: tempo-distributor
+  minReplicas: 2
+  maxReplicas: 10
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target:
+          type: Utilization
+          averageUtilization: 70
+    - type: Resource
+      resource:
+        name: memory
+        target:
+          type: Utilization
+          averageUtilization: 80
+  behavior:
+    scaleDown:
+      stabilizationWindowSeconds: 300
+      policies:
+        - type: Percent
+          value: 50
+          periodSeconds: 60
+    scaleUp:
+      stabilizationWindowSeconds: 0
+      policies:
+        - type: Percent
+          value: 100
+          periodSeconds: 15
+        - type: Pods
+          value: 4
+          periodSeconds: 15
+      selectPolicy: Max
+
+---
+# -----------------------------------------------------------------------------
+# HorizontalPodAutoscaler - Tempo Querier
+# -----------------------------------------------------------------------------
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: tempo-querier
+  namespace: observability
+  labels:
+    app: tempo
+    component: querier
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: tempo-querier
+  minReplicas: 2
+  maxReplicas: 6
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target:
+          type: Utilization
+          averageUtilization: 70
+    - type: Resource
+      resource:
+        name: memory
+        target:
+          type: Utilization
+          averageUtilization: 80
+
+---
+# -----------------------------------------------------------------------------
+# PodDisruptionBudget - Tempo Ingester
+# -----------------------------------------------------------------------------
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: tempo-ingester
+  namespace: observability
+  labels:
+    app: tempo
+    component: ingester
+spec:
+  minAvailable: 2
+  selector:
+    matchLabels:
+      app: tempo
+      component: ingester
+
+---
+# -----------------------------------------------------------------------------
+# ServiceMonitor for Prometheus Operator
+# -----------------------------------------------------------------------------
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: tempo
+  namespace: observability
+  labels:
+    app: tempo
+    release: prometheus
+spec:
+  selector:
+    matchLabels:
+      app: tempo
+  namespaceSelector:
+    matchNames:
+      - observability
+  endpoints:
+    - port: http
+      interval: 15s
+      path: /metrics
+      scheme: http

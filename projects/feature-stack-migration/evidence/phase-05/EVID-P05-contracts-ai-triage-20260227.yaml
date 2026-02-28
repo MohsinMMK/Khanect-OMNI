@@ -1,0 +1,665 @@
+# EVID-P05-contracts-ai-triage-20260227.yaml
+# AI Triage Service API Contracts
+# FastAPI + Agno-based Clinical Triage Agent
+# OpenAPI 3.1.0
+
+openapi: 3.1.0
+info:
+  title: Khanect AI Triage Service
+  description: |
+    Clinical triage AI service for symptom analysis and urgency assessment.
+    Built with FastAPI and Agno framework.
+  version: 1.0.0
+  contact:
+    name: Khanect Omni Health Platform
+  license:
+    name: Proprietary
+
+servers:
+  - url: https://api.khanect.health/v1/ai
+    description: Production AI Service
+  - url: https://api-staging.khanect.health/v1/ai
+    description: Staging AI Service
+
+security:
+  - bearerAuth: []
+    tenantId: []
+
+paths:
+  /triage/analyze:
+    post:
+      summary: Comprehensive Symptom Analysis
+      description: |
+        Analyzes patient symptoms using AI to determine urgency level,
+        recommended actions, and possible conditions.
+        Returns a structured triage assessment with confidence scores.
+      operationId: analyzeSymptoms
+      tags:
+        - Triage
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TriageAnalyzeRequest'
+            examples:
+              chestPainExample:
+                summary: Chest Pain Triage
+                value:
+                  patientId: "pat-12345"
+                  symptoms:
+                    - description: "Severe chest pain"
+                      severity: 8
+                      duration: "15 minutes"
+                      onset: "sudden"
+                    - description: "Shortness of breath"
+                      severity: 7
+                      duration: "15 minutes"
+                      onset: "sudden"
+                  patientContext:
+                    age: 58
+                    gender: "MALE"
+                    vitalSigns:
+                      bloodPressure: "160/95"
+                      heartRate: 110
+                      temperature: 37.2
+                    medicalHistory:
+                      - "Hypertension"
+                      - "High cholesterol"
+                    medications:
+                      - "Lisinopril 10mg"
+                      - "Atorvastatin 20mg"
+                  context:
+                    setting: "EMERGENCY"
+                    reportedVia: "MOBILE_APP"
+                    language: "en"
+      responses:
+        '200':
+          description: Successful triage analysis
+          headers:
+            X-RateLimit-Limit:
+              $ref: '#/components/headers/X-RateLimit-Limit'
+            X-RateLimit-Remaining:
+              $ref: '#/components/headers/X-RateLimit-Remaining'
+            X-RateLimit-Reset:
+              $ref: '#/components/headers/X-RateLimit-Reset'
+            X-Request-ID:
+              $ref: '#/components/headers/X-Request-ID'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TriageAnalyzeResponse'
+              examples:
+                highUrgencyExample:
+                  summary: High Urgency Response
+                  value:
+                    urgencyScore: 5
+                    urgencyLevel: "CRITICAL"
+                    recommendedAction: "IMMEDIATE_EMERGENCY_CARE"
+                    timeToCare: "IMMEDIATE"
+                    possibleConditions:
+                      - condition: "Acute Coronary Syndrome"
+                        probability: 0.78
+                        confidence: "HIGH"
+                        icd10Codes: ["I21.9"]
+                      - condition: "Unstable Angina"
+                        probability: 0.65
+                        confidence: "MEDIUM"
+                        icd10Codes: ["I20.0"]
+                    redFlags:
+                      - "Chest pain with radiation to arm"
+                      - "Associated dyspnea"
+                      - "Diaphoresis"
+                    suggestedQuestions:
+                      - "Are you experiencing nausea or vomiting?"
+                      - "Is the pain radiating to your jaw or back?"
+                    reasoning: "Patient presents with acute chest pain and dyspnea in a high-risk demographic with cardiovascular risk factors."
+                    modelVersion: "triage-v2.1.0"
+                    processedAt: "2026-02-27T10:15:30Z"
+                    requestId: "req-triage-abc123"
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '429':
+          $ref: '#/components/responses/RateLimitExceeded'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  /triage/urgency:
+    post:
+      summary: Quick Urgency Check
+      description: |
+        Fast urgency assessment endpoint optimized for quick triage.
+        Supports both standard and streaming response modes.
+      operationId: checkUrgency
+      tags:
+        - Triage
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UrgencyCheckRequest'
+      responses:
+        '200':
+          description: Urgency assessment completed
+          headers:
+            X-RateLimit-Limit:
+              $ref: '#/components/headers/X-RateLimit-Limit'
+            X-RateLimit-Remaining:
+              $ref: '#/components/headers/X-RateLimit-Remaining'
+            X-RateLimit-Reset:
+              $ref: '#/components/headers/X-RateLimit-Reset'
+            X-Request-ID:
+              $ref: '#/components/headers/X-Request-ID'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UrgencyCheckResponse'
+        '202':
+          description: Streaming response initiated
+          headers:
+            X-RateLimit-Limit:
+              $ref: '#/components/headers/X-RateLimit-Limit'
+            X-RateLimit-Remaining:
+              $ref: '#/components/headers/X-RateLimit-Remaining'
+            X-Request-ID:
+              $ref: '#/components/headers/X-Request-ID'
+          content:
+            text/event-stream:
+              schema:
+                $ref: '#/components/schemas/TriageStreamChunk'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '429':
+          $ref: '#/components/responses/RateLimitExceeded'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  /triage/stream:
+    post:
+      summary: Streaming Triage Analysis
+      description: |
+        Real-time streaming triage analysis with progressive urgency scoring.
+        Returns Server-Sent Events (SSE) with partial results as they become available.
+      operationId: streamTriageAnalysis
+      tags:
+        - Triage
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TriageAnalyzeRequest'
+      responses:
+        '200':
+          description: Streaming triage analysis
+          headers:
+            X-RateLimit-Limit:
+              $ref: '#/components/headers/X-RateLimit-Limit'
+            X-RateLimit-Remaining:
+              $ref: '#/components/headers/X-RateLimit-Remaining'
+            Content-Type:
+              schema:
+                type: string
+                default: text/event-stream
+          content:
+            text/event-stream:
+              schema:
+                $ref: '#/components/schemas/TriageStreamChunk'
+              examples:
+                streamExample:
+                  summary: Streaming Response Example
+                  externalValue: "See TriageStreamChunk schema"
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '429':
+          $ref: '#/components/responses/RateLimitExceeded'
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: JWT access token with required claims - sub, tenant_id, roles
+    tenantId:
+      type: apiKey
+      in: header
+      name: X-Tenant-ID
+      description: Tenant identifier for multi-tenant isolation
+
+  schemas:
+    # Request Schemas
+    TriageAnalyzeRequest:
+      type: object
+      required:
+        - symptoms
+      properties:
+        patientId:
+          type: string
+          description: Optional patient identifier for context retrieval
+          example: "pat-12345"
+        symptoms:
+          type: array
+          minItems: 1
+          maxItems: 20
+          items:
+            $ref: '#/components/schemas/SymptomInput'
+        patientContext:
+          $ref: '#/components/schemas/PatientContext'
+        context:
+          $ref: '#/components/schemas/TriageContext'
+
+    SymptomInput:
+      type: object
+      required:
+        - description
+      properties:
+        description:
+          type: string
+          maxLength: 500
+          description: Natural language description of the symptom
+          example: "Severe chest pain radiating to left arm"
+        severity:
+          type: integer
+          minimum: 1
+          maximum: 10
+          description: Self-reported severity scale (1-10)
+          example: 8
+        duration:
+          type: string
+          description: Duration of the symptom (ISO 8601 duration or natural language)
+          example: "15 minutes"
+        onset:
+          type: string
+          enum: [SUDDEN, GRADUAL, INTERMITTENT, CONSTANT]
+          description: Pattern of symptom onset
+        location:
+          type: string
+          description: Body location of the symptom
+          example: "Left side of chest"
+        characteristics:
+          type: array
+          items:
+            type: string
+          description: Qualitative descriptors (sharp, dull, burning, etc.)
+
+    PatientContext:
+      type: object
+      properties:
+        age:
+          type: integer
+          minimum: 0
+          maximum: 150
+        gender:
+          type: string
+          enum: [MALE, FEMALE, OTHER, UNKNOWN]
+        vitalSigns:
+          $ref: '#/components/schemas/VitalSigns'
+        medicalHistory:
+          type: array
+          items:
+            type: string
+          description: Known medical conditions
+        medications:
+          type: array
+          items:
+            type: string
+          description: Current medications
+        allergies:
+          type: array
+          items:
+            type: string
+        pregnancyStatus:
+          type: string
+          enum: [NOT_PREGNANT, PREGNANT, UNKNOWN]
+
+    VitalSigns:
+      type: object
+      properties:
+        bloodPressure:
+          type: string
+          pattern: '^\d{2,3}/\d{2,3}$'
+          example: "120/80"
+        heartRate:
+          type: integer
+          minimum: 30
+          maximum: 250
+        temperature:
+          type: number
+          format: float
+          minimum: 30
+          maximum: 45
+        respiratoryRate:
+          type: integer
+          minimum: 5
+          maximum: 60
+        oxygenSaturation:
+          type: integer
+          minimum: 50
+          maximum: 100
+        painScale:
+          type: integer
+          minimum: 0
+          maximum: 10
+
+    TriageContext:
+      type: object
+      properties:
+        setting:
+          type: string
+          enum: [EMERGENCY, OUTPATIENT, TELEMEDICINE, HOME_CARE]
+          default: OUTPATIENT
+        reportedVia:
+          type: string
+          enum: [MOBILE_APP, WEB_PORTAL, PHONE, IN_PERSON, THIRD_PARTY]
+        language:
+          type: string
+          default: "en"
+          description: ISO 639-1 language code
+        timezone:
+          type: string
+          default: "UTC"
+          description: IANA timezone identifier
+
+    UrgencyCheckRequest:
+      type: object
+      required:
+        - symptoms
+      properties:
+        symptoms:
+          type: array
+          minItems: 1
+          maxItems: 5
+          items:
+            type: string
+          description: Quick symptom descriptions
+        patientAge:
+          type: integer
+        stream:
+          type: boolean
+          default: false
+          description: Request streaming response
+
+    # Response Schemas
+    TriageAnalyzeResponse:
+      type: object
+      required:
+        - urgencyScore
+        - urgencyLevel
+        - recommendedAction
+        - modelVersion
+        - processedAt
+        - requestId
+      properties:
+        urgencyScore:
+          type: integer
+          minimum: 1
+          maximum: 5
+          description: Numeric urgency score (1=low, 5=critical)
+        urgencyLevel:
+          type: string
+          enum: [LOW, MODERATE, HIGH, CRITICAL, EMERGENCY]
+        recommendedAction:
+          type: string
+          enum:
+            - SELF_CARE
+            - SCHEDULE_APPOINTMENT
+            - URGENT_CARE
+            - EMERGENCY_DEPARTMENT
+            - IMMEDIATE_EMERGENCY_CARE
+            - CALL_EMERGENCY_SERVICES
+        timeToCare:
+          type: string
+          enum: [ROUTINE, WITHIN_24_HOURS, WITHIN_4_HOURS, WITHIN_1_HOUR, IMMEDIATE]
+        possibleConditions:
+          type: array
+          items:
+            $ref: '#/components/schemas/ConditionAssessment'
+        redFlags:
+          type: array
+          items:
+            type: string
+          description: Critical warning signs identified
+        suggestedQuestions:
+          type: array
+          items:
+            type: string
+          description: Follow-up questions to refine assessment
+        safetyAdvice:
+          type: string
+          description: Immediate safety guidance for the patient
+        reasoning:
+          type: string
+          description: AI reasoning summary (non-technical)
+        modelVersion:
+          type: string
+          example: "triage-v2.1.0"
+        processedAt:
+          type: string
+          format: date-time
+        requestId:
+          type: string
+
+    ConditionAssessment:
+      type: object
+      required:
+        - condition
+        - probability
+      properties:
+        condition:
+          type: string
+          description: Medical condition name
+        probability:
+          type: number
+          format: float
+          minimum: 0
+          maximum: 1
+          description: Confidence probability (0-1)
+        confidence:
+          type: string
+          enum: [LOW, MEDIUM, HIGH, VERY_HIGH]
+        icd10Codes:
+          type: array
+          items:
+            type: string
+          description: Associated ICD-10 codes
+        description:
+          type: string
+          description: Brief condition description
+
+    UrgencyCheckResponse:
+      type: object
+      required:
+        - urgencyScore
+        - urgencyLevel
+        - action
+      properties:
+        urgencyScore:
+          type: integer
+          minimum: 1
+          maximum: 5
+        urgencyLevel:
+          type: string
+          enum: [LOW, MODERATE, HIGH, CRITICAL, EMERGENCY]
+        action:
+          type: string
+          enum:
+            - SELF_CARE
+            - SCHEDULE_APPOINTMENT
+            - URGENT_CARE
+            - EMERGENCY_DEPARTMENT
+            - CALL_108
+        estimatedWaitTime:
+          type: string
+          description: Estimated processing time
+        requestId:
+          type: string
+
+    # Streaming Schemas
+    TriageStreamChunk:
+      type: object
+      required:
+        - type
+        - timestamp
+      properties:
+        type:
+          type: string
+          enum: [partial, condition, flag, complete, error]
+          description: Type of stream chunk
+        partialUrgency:
+          type: integer
+          minimum: 1
+          maximum: 5
+          description: Progressive urgency score
+        reasoning:
+          type: string
+          description: Partial reasoning explanation
+        condition:
+          $ref: '#/components/schemas/ConditionAssessment'
+        redFlag:
+          type: string
+        complete:
+          type: boolean
+          description: Whether this is the final chunk
+        urgencyScore:
+          type: integer
+          minimum: 1
+          maximum: 5
+        urgencyLevel:
+          type: string
+          enum: [LOW, MODERATE, HIGH, CRITICAL, EMERGENCY]
+        recommendedAction:
+          type: string
+        timestamp:
+          type: string
+          format: date-time
+        chunkId:
+          type: integer
+          description: Sequential chunk identifier
+
+    # Error Schemas
+    Error:
+      type: object
+      required:
+        - error
+        - message
+        - requestId
+      properties:
+        error:
+          type: string
+          description: Error code
+        message:
+          type: string
+          description: Human-readable error message
+        details:
+          type: object
+          additionalProperties: true
+          description: Additional error details
+        requestId:
+          type: string
+        timestamp:
+          type: string
+          format: date-time
+
+  headers:
+    X-RateLimit-Limit:
+      schema:
+        type: integer
+      description: Maximum requests allowed per window
+    X-RateLimit-Remaining:
+      schema:
+        type: integer
+      description: Remaining requests in current window
+    X-RateLimit-Reset:
+      schema:
+        type: integer
+      description: Unix timestamp when rate limit resets
+    X-Request-ID:
+      schema:
+        type: string
+        format: uuid
+      description: Unique request identifier for tracing
+
+  responses:
+    BadRequest:
+      description: Invalid request parameters
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            error: "VALIDATION_ERROR"
+            message: "Invalid symptom description: exceeds maximum length"
+            details:
+              field: "symptoms[0].description"
+              constraint: "maxLength"
+            requestId: "req-abc123"
+            timestamp: "2026-02-27T10:15:30Z"
+
+    Unauthorized:
+      description: Missing or invalid authentication
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            error: "UNAUTHORIZED"
+            message: "Invalid or expired JWT token"
+            requestId: "req-abc123"
+            timestamp: "2026-02-27T10:15:30Z"
+
+    Forbidden:
+      description: Insufficient permissions
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            error: "FORBIDDEN"
+            message: "AI triage access not permitted for this role"
+            requestId: "req-abc123"
+            timestamp: "2026-02-27T10:15:30Z"
+
+    RateLimitExceeded:
+      description: Rate limit exceeded
+      headers:
+        X-RateLimit-Limit:
+          $ref: '#/components/headers/X-RateLimit-Limit'
+        X-RateLimit-Remaining:
+          $ref: '#/components/headers/X-RateLimit-Remaining'
+        X-RateLimit-Reset:
+          $ref: '#/components/headers/X-RateLimit-Reset'
+        Retry-After:
+          schema:
+            type: integer
+          description: Seconds until rate limit resets
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            error: "RATE_LIMIT_EXCEEDED"
+            message: "Too many triage requests. Please try again later."
+            requestId: "req-abc123"
+            timestamp: "2026-02-27T10:15:30Z"
+
+    InternalError:
+      description: Internal server error
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            error: "INTERNAL_ERROR"
+            message: "AI service temporarily unavailable"
+            requestId: "req-abc123"
+            timestamp: "2026-02-27T10:15:30Z"

@@ -1,0 +1,688 @@
+# =============================================================================
+# Khanect Omni Health - Phase 10: Security Baseline and Secrets Program
+# Network Security: Ingress Hardening
+# =============================================================================
+# Target: BLR1 DOKS Cluster
+# Component: Ingress-NGINX Controller
+# Policy Version: 2026.02.27-1
+# =============================================================================
+#
+# INGRESS HARDENING PRINCIPLES:
+# - TLS 1.3 only (disable older versions)
+# - HSTS enforcement with preload
+# - Rate limiting per client/IP
+# - Request size limits
+# - Security headers injection
+# - DDoS protection rules
+#
+# COMPLIANCE: HIPAA, DPDP, ABDM, OWASP Top 10
+# =============================================================================
+
+# =============================================================================
+# SECTION 1: INGRESS-NGINX CONFIGMAP (Global Hardening)
+# =============================================================================
+
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: ingress-nginx-controller
+  namespace: platform
+  labels:
+    app.kubernetes.io/name: ingress-nginx
+    app.kubernetes.io/part-of: ingress-nginx
+data:
+  # ---------------------------------------------------------------------------
+  # TLS CONFIGURATION - Strict
+  # ---------------------------------------------------------------------------
+  # TLS 1.3 only, no older versions
+  ssl-protocols: "TLSv1.3"
+  ssl-ciphers: "TLS_AES_256_GCM_SHA384:TLS_CHACHA20_POLY1305_SHA256:TLS_AES_128_GCM_SHA256"
+  ssl-prefer-server-ciphers: "true"
+  
+  # Certificate verification
+  ssl-verify-depth: "1"
+  ssl-session-timeout: "1d"
+  ssl-session-cache: "shared:SSL:50m"
+  ssl-session-tickets: "false"
+  
+  # ---------------------------------------------------------------------------
+  # HSTS (HTTP Strict Transport Security)
+  # ---------------------------------------------------------------------------
+  # Max age: 2 years, include subdomains, preload ready
+  hsts: "true"
+  hsts-max-age: "63072000"
+  hsts-include-subdomains: "true"
+  hsts-preload: "true"
+  
+  # ---------------------------------------------------------------------------
+  # SECURITY HEADERS
+  # ---------------------------------------------------------------------------
+  # Injected on all responses
+  add-headers: |
+    X-Frame-Options: "DENY"
+    X-Content-Type-Options: "nosniff"
+    X-XSS-Protection: "1; mode=block"
+    Referrer-Policy: "strict-origin-when-cross-origin"
+    Permissions-Policy: "accelerometer=(), camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()"
+    Content-Security-Policy: "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self'; connect-src 'self' https:; frame-ancestors 'none'; base-uri 'self'; form-action 'self';"
+  
+  # ---------------------------------------------------------------------------
+  # RATE LIMITING
+  # ---------------------------------------------------------------------------
+  # Per-IP rate limiting: 10 requests per second, burst of 20
+  limit-rps: "10"
+  limit-connections: "20"
+  limit-rpm: "600"
+  
+  # Whitelist for health checks and monitoring
+  no-timestamp-in-logs: "false"
+  
+  # ---------------------------------------------------------------------------
+  # REQUEST/RESPONSE LIMITS
+  # ---------------------------------------------------------------------------
+  # Max body size (10MB for file uploads)
+  proxy-body-size: "10m"
+  
+  # Timeouts
+  proxy-connect-timeout: "5"
+  proxy-send-timeout: "60"
+  proxy-read-timeout: "60"
+  
+  # Buffer sizes
+  proxy-buffer-size: "16k"
+  proxy-buffers: "4 16k"
+  
+  # ---------------------------------------------------------------------------
+  # DDOS PROTECTION
+  # ---------------------------------------------------------------------------
+  # Limit concurrent connections per IP
+  limit-conn-zone-variable: "$binary_remote_addr"
+  
+  # Block common attack patterns
+  server-snippet: |
+    # Block common scanner bots
+    if ($http_user_agent ~* (nikto|sqlmap|nmap|masscan|zgrab)) {
+      return 444;
+    }
+    
+    # Block requests with no User-Agent
+    if ($http_user_agent = "") {
+      return 444;
+    }
+  
+  # ---------------------------------------------------------------------------
+  # LOGGING CONFIGURATION
+  # ---------------------------------------------------------------------------
+  # Enhanced logging for security audit
+  log-format-escape-json: "true"
+  log-format-upstream: >
+    {
+    "time": "$time_iso8601",
+    "remote_addr": "$remote_addr",
+    "x_forwarded_for": "$proxy_add_x_forwarded_for",
+    "request_id": "$req_id",
+    "remote_user": "$remote_user",
+    "bytes_sent": $bytes_sent,
+    "request_time": $request_time,
+    "status": $status,
+    "vhost": "$host",
+    "request_proto": "$server_protocol",
+    "path": "$uri",
+    "request_query": "$args",
+    "request_length": $request_length,
+    "duration": $request_time,
+    "method": "$request_method",
+    "http_referrer": "$http_referer",
+    "http_user_agent": "$http_user_agent",
+    "upstream_response_time": "$upstream_response_time"
+    }
+
+# =============================================================================
+# SECTION 2: INGRESS CLASS CONFIGURATION
+# =============================================================================
+
+---
+apiVersion: networking.k8s.io/v1
+kind: IngressClass
+metadata:
+  name: nginx-secure
+  annotations:
+    ingressclass.kubernetes.io/is-default-class: "true"
+    policy.khanect.io/hardened: "true"
+spec:
+  controller: k8s.io/ingress-nginx
+
+# =============================================================================
+# SECTION 3: STAGING INGRESS RULES
+# =============================================================================
+
+---
+# Staging Web Application Ingress
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: khanect-web-staging
+  namespace: apps-staging
+  annotations:
+    # Ingress class
+    kubernetes.io/ingress.class: "nginx-secure"
+    
+    # TLS configuration
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    
+    # Rate limiting (staging: more permissive)
+    nginx.ingress.kubernetes.io/limit-rps: "20"
+    nginx.ingress.kubernetes.io/limit-connections: "30"
+    
+    # Request size
+    nginx.ingress.kubernetes.io/proxy-body-size: "20m"
+    
+    # CORS (staging: allow dev origins)
+    nginx.ingress.kubernetes.io/enable-cors: "true"
+    nginx.ingress.kubernetes.io/cors-allow-origin: "https://staging.khanect.io, http://localhost:3000"
+    nginx.ingress.kubernetes.io/cors-allow-methods: "GET, POST, PUT, DELETE, OPTIONS"
+    nginx.ingress.kubernetes.io/cors-allow-headers: "DNT,Keep-Alive,User-Agent,X-Requested-With,If-Modified-Since,Cache-Control,Content-Type,Range,Authorization,X-Tenant-ID"
+    nginx.ingress.kubernetes.io/cors-allow-credentials: "true"
+    
+    # ModSecurity WAF (optional - requires modsecurity module)
+    nginx.ingress.kubernetes.io/enable-modsecurity: "true"
+    nginx.ingress.kubernetes.io/enable-owasp-core-rules: "true"
+    nginx.ingress.kubernetes.io/modsecurity-snippet: |
+      SecRuleEngine On
+      SecRequestBodyAccess On
+      SecResponseBodyAccess On
+    
+    # Certificate management
+    cert-manager.io/cluster-issuer: "letsencrypt-staging"
+    
+    # Additional annotations
+    nginx.ingress.kubernetes.io/configuration-snippet: |
+      # Add security headers if not present
+      add_header X-Request-ID $req_id always;
+      
+      # Block trace/track methods
+      if ($request_method ~ ^(TRACE|TRACK)$) {
+        return 405;
+      }
+    
+    policy.khanect.io/environment: "staging"
+    policy.khanect.io/hipaa: "false"
+spec:
+  ingressClassName: nginx-secure
+  tls:
+    - hosts:
+        - staging.khanect.io
+        - "*.staging.khanect.io"
+      secretName: khanect-staging-tls
+  rules:
+    - host: staging.khanect.io
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: khanect-web
+                port:
+                  number: 3000
+    - host: api.staging.khanect.io
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: khanect-api
+                port:
+                  number: 8080
+
+---
+# Staging: API Specific Rate Limits
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: khanect-api-staging
+  namespace: apps-staging
+  annotations:
+    kubernetes.io/ingress.class: "nginx-secure"
+    
+    # Stricter rate limiting for API
+    nginx.ingress.kubernetes.io/limit-rps: "50"
+    nginx.ingress.kubernetes.io/limit-rpm: "3000"
+    nginx.ingress.kubernetes.io/limit-connections: "50"
+    
+    # API-specific timeout
+    nginx.ingress.kubernetes.io/proxy-connect-timeout: "10"
+    nginx.ingress.kubernetes.io/proxy-send-timeout: "120"
+    nginx.ingress.kubernetes.io/proxy-read-timeout: "120"
+    
+    # Enable response compression
+    nginx.ingress.kubernetes.io/enable-cors: "true"
+    nginx.ingress.kubernetes.io/cors-allow-origin: "*"
+    
+    cert-manager.io/cluster-issuer: "letsencrypt-staging"
+    
+    policy.khanect.io/service-type: "api"
+    policy.khanect.io/rate-limited: "true"
+spec:
+  ingressClassName: nginx-secure
+  tls:
+    - hosts:
+        - api.staging.khanect.io
+      secretName: khanect-api-staging-tls
+  rules:
+    - host: api.staging.khanect.io
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: khanect-api
+                port:
+                  number: 8080
+
+# =============================================================================
+# SECTION 4: PRODUCTION INGRESS RULES
+# =============================================================================
+
+---
+# Production Web Application Ingress (Strict)
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: khanect-web-production
+  namespace: apps-production
+  annotations:
+    # Ingress class
+    kubernetes.io/ingress.class: "nginx-secure"
+    
+    # TLS - Strict redirect
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    
+    # Rate limiting (production: strict)
+    nginx.ingress.kubernetes.io/limit-rps: "10"
+    nginx.ingress.kubernetes.io/limit-connections: "20"
+    nginx.ingress.kubernetes.io/limit-rpm: "600"
+    
+    # Request size
+    nginx.ingress.kubernetes.io/proxy-body-size: "10m"
+    
+    # CORS (production: strict whitelist)
+    nginx.ingress.kubernetes.io/enable-cors: "true"
+    nginx.ingress.kubernetes.io/cors-allow-origin: "https://khanect.io, https://app.khanect.io, https://staff.khanect.io"
+    nginx.ingress.kubernetes.io/cors-allow-methods: "GET, POST, PUT, DELETE, OPTIONS"
+    nginx.ingress.kubernetes.io/cors-allow-headers: "DNT,Keep-Alive,User-Agent,X-Requested-With,If-Modified-Since,Cache-Control,Content-Type,Range,Authorization,X-Tenant-ID,X-Request-ID"
+    nginx.ingress.kubernetes.io/cors-allow-credentials: "true"
+    nginx.ingress.kubernetes.io/cors-max-age: "86400"
+    
+    # WAF / ModSecurity
+    nginx.ingress.kubernetes.io/enable-modsecurity: "true"
+    nginx.ingress.kubernetes.io/enable-owasp-core-rules: "true"
+    nginx.ingress.kubernetes.io/modsecurity-snippet: |
+      SecRuleEngine On
+      SecRequestBodyAccess On
+      SecResponseBodyAccess On
+      SecResponseBodyLimit 524288
+      SecAuditEngine RelevantOnly
+      SecAuditLogParts ABIJDEFHZ
+      SecAuditLog /var/log/modsec_audit.log
+    
+    # Certificate management
+    cert-manager.io/cluster-issuer: "letsencrypt-prod"
+    
+    # HSTS - Preload ready
+    nginx.ingress.kubernetes.io/hsts: "true"
+    nginx.ingress.kubernetes.io/hsts-max-age: "63072000"
+    nginx.ingress.kubernetes.io/hsts-include-subdomains: "true"
+    nginx.ingress.kubernetes.io/hsts-preload: "true"
+    
+    # Additional security snippets
+    nginx.ingress.kubernetes.io/configuration-snippet: |
+      # Add request ID for tracing
+      add_header X-Request-ID $req_id always;
+      
+      # Block methods
+      if ($request_method ~ ^(TRACE|TRACK|CONNECT)$) {
+        return 405;
+      }
+      
+      # Additional clickjacking protection
+      add_header X-Frame-Options "DENY" always;
+      
+      # Cache control for sensitive pages
+      location ~ ^/(login|signup|auth|admin) {
+        add_header Cache-Control "no-store, no-cache, must-revalidate" always;
+        add_header Pragma "no-cache" always;
+      }
+    
+    policy.khanect.io/environment: "production"
+    policy.khanect.io/hipaa: "true"
+    policy.khanect.io/classification: "critical"
+spec:
+  ingressClassName: nginx-secure
+  tls:
+    - hosts:
+        - khanect.io
+        - www.khanect.io
+        - app.khanect.io
+        - staff.khanect.io
+      secretName: khanect-production-tls
+  rules:
+    - host: khanect.io
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: khanect-web
+                port:
+                  number: 3000
+    - host: www.khanect.io
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: khanect-web
+                port:
+                  number: 3000
+    - host: app.khanect.io
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: khanect-web
+                port:
+                  number: 3000
+
+---
+# Production: API Ingress (Strictest)
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: khanect-api-production
+  namespace: apps-production
+  annotations:
+    kubernetes.io/ingress.class: "nginx-secure"
+    
+    # Stricter rate limiting for API
+    nginx.ingress.kubernetes.io/limit-rps: "30"
+    nginx.ingress.kubernetes.io/limit-rpm: "1800"
+    nginx.ingress.kubernetes.io/limit-connections: "30"
+    
+    # IP whitelist for admin endpoints (if needed)
+    # nginx.ingress.kubernetes.io/whitelist-source-range: "10.0.0.0/8,172.16.0.0/12"
+    
+    # API timeouts
+    nginx.ingress.kubernetes.io/proxy-connect-timeout: "5"
+    nginx.ingress.kubernetes.io/proxy-send-timeout: "60"
+    nginx.ingress.kubernetes.io/proxy-read-timeout: "60"
+    
+    # CORS
+    nginx.ingress.kubernetes.io/enable-cors: "true"
+    nginx.ingress.kubernetes.io/cors-allow-origin: "https://khanect.io, https://app.khanect.io, https://staff.khanect.io"
+    nginx.ingress.kubernetes.io/cors-allow-credentials: "true"
+    
+    # WAF
+    nginx.ingress.kubernetes.io/enable-modsecurity: "true"
+    nginx.ingress.kubernetes.io/enable-owasp-core-rules: "true"
+    
+    cert-manager.io/cluster-issuer: "letsencrypt-prod"
+    
+    policy.khanect.io/service-type: "api"
+    policy.khanect.io/hipaa: "true"
+    policy.khanect.io/rate-limited: "strict"
+spec:
+  ingressClassName: nginx-secure
+  tls:
+    - hosts:
+        - api.khanect.io
+      secretName: khanect-api-production-tls
+  rules:
+    - host: api.khanect.io
+      http:
+        paths:
+          - path: /v1/abdm
+            pathType: Prefix
+            backend:
+              service:
+                name: khanect-api-abdm
+                port:
+                  number: 8080
+          - path: /v1
+            pathType: Prefix
+            backend:
+              service:
+                name: khanect-api
+                port:
+                  number: 8080
+
+---
+# Production: Mobile API Endpoints
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: khanect-mobile-api-production
+  namespace: apps-production
+  annotations:
+    kubernetes.io/ingress.class: "nginx-secure"
+    
+    # Mobile-specific rate limits (higher for sync operations)
+    nginx.ingress.kubernetes.io/limit-rps: "50"
+    nginx.ingress.kubernetes.io/limit-rpm: "3000"
+    nginx.ingress.kubernetes.io/limit-connections: "50"
+    
+    # Longer timeouts for mobile sync
+    nginx.ingress.kubernetes.io/proxy-read-timeout: "300"
+    nginx.ingress.kubernetes.io/proxy-send-timeout: "300"
+    
+    # Larger body for batch uploads
+    nginx.ingress.kubernetes.io/proxy-body-size: "50m"
+    
+    # Mobile app CORS
+    nginx.ingress.kubernetes.io/enable-cors: "true"
+    nginx.ingress.kubernetes.io/cors-allow-origin: "*"
+    nginx.ingress.kubernetes.io/cors-allow-headers: "Authorization,Content-Type,X-Tenant-ID,X-Device-ID,X-App-Version"
+    
+    cert-manager.io/cluster-issuer: "letsencrypt-prod"
+    
+    policy.khanect.io/service-type: "mobile-api"
+    policy.khanect.io/client-type: "mobile"
+spec:
+  ingressClassName: nginx-secure
+  tls:
+    - hosts:
+        - mobile-api.khanect.io
+      secretName: khanect-mobile-api-tls
+  rules:
+    - host: mobile-api.khanect.io
+      http:
+        paths:
+          - path: /sync
+            pathType: Prefix
+            backend:
+              service:
+                name: khanect-mobile-api
+                port:
+                  number: 8080
+          - path: /upload
+            pathType: Prefix
+            backend:
+              service:
+                name: khanect-mobile-api
+                port:
+                  number: 8080
+
+# =============================================================================
+# SECTION 5: CERTIFICATE ISSUERS
+# =============================================================================
+
+---
+# Let's Encrypt Staging Issuer
+apiVersion: cert-manager.io/v1
+kind: ClusterIssuer
+metadata:
+  name: letsencrypt-staging
+spec:
+  acme:
+    server: https://acme-staging-v02.api.letsencrypt.org/directory
+    email: security@khanect.io
+    privateKeySecretRef:
+      name: letsencrypt-staging
+    solvers:
+      - http01:
+          ingress:
+            class: nginx-secure
+
+---
+# Let's Encrypt Production Issuer
+apiVersion: cert-manager.io/v1
+kind: ClusterIssuer
+metadata:
+  name: letsencrypt-prod
+spec:
+  acme:
+    server: https://acme-v02.api.letsencrypt.org/directory
+    email: security@khanect.io
+    privateKeySecretRef:
+      name: letsencrypt-prod
+    solvers:
+      - http01:
+          ingress:
+            class: nginx-secure
+
+# =============================================================================
+# SECTION 6: RATE LIMITING CONFIGMAP
+# =============================================================================
+
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: ingress-rate-limits
+  namespace: platform
+data:
+  # Rate limit zones configuration
+  limit-req-zones: |
+    # General web traffic
+    limit_req_zone $binary_remote_addr zone=web:10m rate=10r/s;
+    
+    # API endpoints
+    limit_req_zone $binary_remote_addr zone=api:10m rate=30r/s;
+    
+    # Mobile sync (higher limits)
+    limit_req_zone $binary_remote_addr zone=mobile:10m rate=50r/s;
+    
+    # Auth endpoints (strict to prevent brute force)
+    limit_req_zone $binary_remote_addr zone=auth:10m rate=5r/m;
+  
+  # IP whitelist for monitoring/health checks
+  whitelist-ips: |
+    10.0.0.0/8      # Internal cluster
+    172.16.0.0/12   # Internal cluster
+    # Add monitoring service IPs here
+
+# =============================================================================
+# SECTION 7: NETWORK POLICY FOR INGRESS CONTROLLER
+# =============================================================================
+
+---
+# Allow ingress-nginx to receive external traffic
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: ingress-nginx-external
+  namespace: platform
+  annotations:
+    policy.khanect.io/purpose: "Allow external traffic to ingress-nginx"
+    policy.khanect.io/critical: "true"
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: ingress-nginx
+  policyTypes:
+    - Ingress
+  ingress:
+    # Allow from anywhere (LoadBalancer receives external traffic)
+    - from: []
+      ports:
+        - protocol: TCP
+          port: 80
+        - protocol: TCP
+          port: 443
+        - protocol: TCP
+          port: 8443
+
+---
+# Allow ingress-nginx to reach backend services
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: ingress-nginx-egress
+  namespace: platform
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: ingress-nginx
+  policyTypes:
+    - Egress
+  egress:
+    # To all namespaces (routes to backends)
+    - to:
+        - namespaceSelector: {}
+      ports:
+        - protocol: TCP
+          port: 80
+        - protocol: TCP
+          port: 8080
+        - protocol: TCP
+          port: 3000
+        - protocol: TCP
+          port: 443
+        - protocol: TCP
+          port: 8443
+    # DNS
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: kube-system
+      ports:
+        - protocol: UDP
+          port: 53
+
+# =============================================================================
+# DEPLOYMENT INSTRUCTIONS
+# =============================================================================
+# 1. Install ingress-nginx with custom values:
+#    helm upgrade --install ingress-nginx ingress-nginx \
+#      --repo https://kubernetes.github.io/ingress-nginx \
+#      --namespace platform \
+#      --set controller.config.name=ingress-nginx-controller
+#
+# 2. Apply ingress configurations:
+#    kubectl apply -f EVID-P10-network-ingress-20260227.yaml
+#
+# 3. Verify ingress:
+#    kubectl get ingress -A
+#    kubectl describe ingress khanect-web-production -n apps-production
+#
+# 4. Test TLS configuration:
+#    openssl s_client -connect khanect.io:443 -tls1_3
+#
+# 5. Test HSTS:
+#    curl -I https://khanect.io | grep -i strict-transport
+#
+# 6. Test rate limiting:
+#    for i in {1..20}; do curl -s -o /dev/null -w "%{http_code}\n" https://khanect.io; done
+#
+# 7. Verify WAF rules:
+#    curl -A "nikto" https://khanect.io  # Should be blocked
+# =============================================================================

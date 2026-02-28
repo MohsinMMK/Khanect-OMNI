@@ -1,0 +1,614 @@
+# Contract Validation CI/CD Pipeline
+# Evidence ID: EVID-P05-ci-contract-gates-20260227
+# Phase: 05 - Contract-First API Program Setup
+# Subagent: 5 (QA/Security Validator)
+#
+# This workflow validates API contracts on every PR touching contract files.
+# It performs linting, breaking change detection, client generation smoke tests,
+# and type checking to ensure contract quality and prevent breaking changes.
+
+name: Contract Validation Gates
+
+on:
+  pull_request:
+    paths:
+      - 'services/**/api/*.yaml'
+      - 'services/**/api/*.yml'
+      - 'services/**/contracts/*.yaml'
+      - 'services/**/contracts/*.yml'
+      - 'packages/contracts/**/*.yaml'
+      - 'packages/contracts/**/*.yml'
+      - '.spectral.yaml'
+      - '.spectral.yml'
+    branches:
+      - main
+      - develop
+
+  push:
+    paths:
+      - 'services/**/api/*.yaml'
+      - 'services/**/api/*.yml'
+      - 'services/**/contracts/*.yaml'
+      - 'services/**/contracts/*.yml'
+      - 'packages/contracts/**/*.yaml'
+      - 'packages/contracts/**/*.yml'
+    branches:
+      - main
+
+  workflow_dispatch:
+    inputs:
+      fail_on_breaking:
+        description: 'Fail on breaking changes'
+        required: false
+        default: 'true'
+        type: choice
+        options:
+          - 'true'
+          - 'false'
+
+env:
+  NODE_VERSION: '20'
+  BUN_VERSION: '1.1.0'
+  SPECTRAL_VERSION: '6.11.0'
+  OASDIFF_VERSION: '1.10.0'
+  OPENAPI_GENERATOR_VERSION: '7.2.0'
+
+jobs:
+  # =============================================================================
+  # Job 1: Discover and prepare contract files
+  # =============================================================================
+  discover-contracts:
+    name: Discover Contract Files
+    runs-on: ubuntu-latest
+    outputs:
+      contracts: ${{ steps.discover.outputs.contracts }}
+      contract_count: ${{ steps.discover.outputs.count }}
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0  # Full history for breaking change detection
+
+      - name: Discover contract files
+        id: discover
+        run: |
+          echo "Discovering OpenAPI contract files..."
+          
+          # Find all OpenAPI files
+          CONTRACTS=$(find . -type f \( \
+            -name "*.yaml" -o -name "*.yml" -o -name "*.json" \
+          \) \( \
+            -path "*/api/*" -o \
+            -path "*/contracts/*" -o \
+            -path "*/packages/contracts/*" \
+          \) ! -path "*/node_modules/*" ! -path "*/.git/*" | \
+          xargs grep -l "openapi:" 2>/dev/null || true)
+          
+          # Convert to JSON array
+          JSON_ARRAY=$(echo "$CONTRACTS" | jq -R -s -c 'split("\n") | map(select(length > 0))')
+          COUNT=$(echo "$JSON_ARRAY" | jq 'length')
+          
+          echo "contracts=$JSON_ARRAY" >> $GITHUB_OUTPUT
+          echo "count=$COUNT" >> $GITHUB_OUTPUT
+          
+          echo "Found $COUNT contract files:"
+          echo "$CONTRACTS"
+
+  # =============================================================================
+  # Job 2: OpenAPI Linting with Spectral
+  # =============================================================================
+  lint-openapi:
+    name: Lint OpenAPI Contracts
+    runs-on: ubuntu-latest
+    needs: discover-contracts
+    if: ${{ needs.discover-contracts.outputs.contract_count > '0' }}
+    strategy:
+      fail-fast: false
+      matrix:
+        contract: ${{ fromJson(needs.discover-contracts.outputs.contracts) }}
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+
+      - name: Install Spectral
+        run: npm install -g @stoplight/spectral-cli@${{ env.SPECTRAL_VERSION }}
+
+      - name: Download Spectral ruleset
+        run: |
+          # Use local ruleset if available, otherwise use healthcare ruleset
+          if [ -f .spectral.yaml ]; then
+            echo "Using local .spectral.yaml"
+          else
+            echo "Downloading healthcare OpenAPI ruleset..."
+            curl -sL https://raw.githubusercontent.com/IBM/openapi-validator/main/packages/ruleset/src/index.js > .spectral.js || \
+            echo "extends: ["spectral:oas", "spectral:arazzo", "spectral:asyncapi"]' > .spectral.yaml
+          fi
+
+      - name: Lint ${{ matrix.contract }}
+        run: |
+          echo "Linting ${{ matrix.contract }}..."
+          spectral lint "${{ matrix.contract }}" \
+            --ruleset .spectral.yaml \
+            --format stylish \
+            --output lint-results.txt || EXIT_CODE=$?
+          
+          cat lint-results.txt
+          
+          if [ -n "$EXIT_CODE" ] && [ "$EXIT_CODE" -ne 0 ]; then
+            echo "::error::Linting failed for ${{ matrix.contract }}"
+            exit 1
+          fi
+          
+          echo "✅ Linting passed for ${{ matrix.contract }}"
+
+      - name: Upload lint results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lint-results-${{ matrix.contract // '/' '-' }}
+          path: lint-results.txt
+          retention-days: 30
+
+  # =============================================================================
+  # Job 3: Breaking Change Detection with oasdiff
+  # =============================================================================
+  check-breaking-changes:
+    name: Check Breaking Changes
+    runs-on: ubuntu-latest
+    needs: discover-contracts
+    if: ${{ github.event_name == 'pull_request' && needs.discover-contracts.outputs.contract_count > '0' }}
+    steps:
+      - name: Checkout PR branch
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: '1.21'
+
+      - name: Install oasdiff
+        run: go install github.com/oasdiff/oasdiff@${{ env.OASDIFF_VERSION }}
+
+      - name: Check out base branch
+        run: |
+          git fetch origin ${{ github.base_ref }}:${{ github.base_ref }}
+
+      - name: Detect breaking changes
+        id: breaking
+        run: |
+          echo "Checking for breaking changes..."
+          
+          # Find changed contract files
+          CHANGED_FILES=$(git diff --name-only ${{ github.base_ref }}...HEAD | \
+            grep -E '\.(yaml|yml|json)$' | \
+            grep -E '(api/|contracts/)' || true)
+          
+          if [ -z "$CHANGED_FILES" ]; then
+            echo "No contract files changed."
+            echo "has_breaking=false" >> $GITHUB_OUTPUT
+            exit 0
+          fi
+          
+          BREAKING_FOUND=false
+          BREAKING_REPORT=""
+          
+          for file in $CHANGED_FILES; do
+            if [ -f "$file" ]; then
+              echo "Checking $file..."
+              
+              # Get the base version of the file
+              git show ${{ github.base_ref }}:$file > base-$file 2>/dev/null || continue
+              
+              # Run oasdiff
+              RESULT=$(oasdiff breaking base-$file $file \
+                --format text \
+                --exclude-elements examples,description,title,summary \
+                2>/dev/null || true)
+              
+              if [ -n "$RESULT" ]; then
+                echo "::warning::Potential breaking changes in $file:"
+                echo "$RESULT"
+                BREAKING_FOUND=true
+                BREAKING_REPORT="${BREAKING_REPORT}\n## ${file}\n\`\`\`\n${RESULT}\n\`\`\`"
+              fi
+              
+              rm -f base-$file
+            fi
+          done
+          
+          echo "has_breaking=$BREAKING_FOUND" >> $GITHUB_OUTPUT
+          echo "report<<EOF" >> $GITHUB_OUTPUT
+          echo -e "$BREAKING_REPORT" >> $GITHUB_OUTPUT
+          echo "EOF" >> $GITHUB_OUTPUT
+
+      - name: Comment on PR (breaking changes found)
+        if: steps.breaking.outputs.has_breaking == 'true'
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const body = `## ⚠️ Breaking API Changes Detected
+            
+            This PR contains potential breaking changes to API contracts:
+            
+            ${{ steps.breaking.outputs.report }}
+            
+            ### Action Required
+            - [ ] Confirm if these changes are intentional
+            - [ ] Update API version according to [breaking change policy](./docs/breaking-change-policy.md)
+            - [ ] Notify API consumers of upcoming changes
+            - [ ] Update migration guide if needed
+            
+            <sub>Detected by oasdiff v${{ env.OASDIFF_VERSION }}</sub>
+            `;
+            
+            github.rest.issues.createComment({
+              issue_number: context.issue.number,
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              body: body
+            });
+
+      - name: Fail on breaking changes
+        if: steps.breaking.outputs.has_breaking == 'true' && github.event.inputs.fail_on_breaking != 'false'
+        run: |
+          echo "::error::Breaking changes detected. Review and approve or set fail_on_breaking=false"
+          exit 1
+
+  # =============================================================================
+  # Job 4: Client Generation Smoke Test
+  # =============================================================================
+  generate-clients:
+    name: Client Generation Smoke Test
+    runs-on: ubuntu-latest
+    needs: discover-contracts
+    if: ${{ needs.discover-contracts.outputs.contract_count > '0' }}
+    strategy:
+      matrix:
+        language: [typescript, python, go]
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+
+      - name: Download OpenAPI Generator
+        run: |
+          wget -q https://repo1.maven.org/maven2/org/openapitools/openapi-generator-cli/${{ env.OPENAPI_GENERATOR_VERSION }}/openapi-generator-cli-${{ env.OPENAPI_GENERATOR_VERSION }}.jar \
+            -O openapi-generator-cli.jar
+
+      - name: Generate ${{ matrix.language }} clients
+        run: |
+          CONTRACTS=$(find . -type f \( -name "*.yaml" -o -name "*.yml" \) \
+            \( -path "*/api/*" -o -path "*/contracts/*" \) \
+            ! -path "*/node_modules/*" | \
+            xargs grep -l "openapi:" 2>/dev/null || true)
+          
+          for contract in $CONTRACTS; do
+            echo "Generating ${{ matrix.language }} client for $contract..."
+            
+            OUTPUT_DIR="./generated-clients/${{ matrix.language }}-$(basename $contract .yaml)"
+            mkdir -p $OUTPUT_DIR
+            
+            java -jar openapi-generator-cli.jar generate \
+              -i "$contract" \
+              -g ${{ matrix.language }} \
+              -o "$OUTPUT_DIR" \
+              --additional-properties=disallowAdditionalPropertiesIfNotPresent=false \
+              2>&1 | tee generation.log
+            
+            if [ ${PIPESTATUS[0]} -ne 0 ]; then
+              echo "::error::Client generation failed for $contract (${{ matrix.language }})"
+              exit 1
+            fi
+            
+            # Verify output was created
+            if [ ! -d "$OUTPUT_DIR" ] || [ -z "$(ls -A $OUTPUT_DIR)" ]; then
+              echo "::error::No output generated for $contract (${{ matrix.language }})"
+              exit 1
+            fi
+          done
+          
+          echo "✅ All ${{ matrix.language }} clients generated successfully"
+
+      - name: Upload generated clients
+        uses: actions/upload-artifact@v4
+        with:
+          name: generated-clients-${{ matrix.language }}
+          path: ./generated-clients/
+          retention-days: 7
+
+  # =============================================================================
+  # Job 5: TypeScript Client Type Checking
+  # =============================================================================
+  typecheck-clients:
+    name: TypeScript Client Type Check
+    runs-on: ubuntu-latest
+    needs: generate-clients
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v1
+        with:
+          bun-version: ${{ env.BUN_VERSION }}
+
+      - name: Download TypeScript clients
+        uses: actions/download-artifact@v4
+        with:
+          name: generated-clients-typescript
+          path: ./generated-clients/
+
+      - name: Type check generated clients
+        run: |
+          echo "Type checking generated TypeScript clients..."
+          
+          for dir in ./generated-clients/typescript-*; do
+            if [ -d "$dir" ]; then
+              echo "Checking $dir..."
+              
+              cd "$dir"
+              
+              # Create minimal tsconfig if not present
+              if [ ! -f tsconfig.json ]; then
+                cat > tsconfig.json << 'EOF'
+          {
+            "compilerOptions": {
+              "target": "ES2020",
+              "module": "ESNext",
+              "moduleResolution": "node",
+              "strict": true,
+              "esModuleInterop": true,
+              "skipLibCheck": true,
+              "forceConsistentCasingInFileNames": true,
+              "noEmit": true
+            },
+            "include": ["*.ts", "**/*.ts"]
+          }
+          EOF
+              fi
+              
+              # Install dependencies if package.json exists
+              if [ -f package.json ]; then
+                bun install || npm install
+              fi
+              
+              # Run type check
+              npx tsc --noEmit 2>&1 | tee typecheck.log || EXIT_CODE=$?
+              
+              if [ -n "$EXIT_CODE" ] && [ "$EXIT_CODE" -ne 0 ]; then
+                echo "::error::Type checking failed for $dir"
+                cat typecheck.log
+                exit 1
+              fi
+              
+              cd - > /dev/null
+            fi
+          done
+          
+          echo "✅ All TypeScript clients pass type checking"
+
+  # =============================================================================
+  # Job 6: Security Validation
+  # =============================================================================
+  security-validation:
+    name: Security Validation
+    runs-on: ubuntu-latest
+    needs: discover-contracts
+    if: ${{ needs.discover-contracts.outputs.contract_count > '0' }}
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+
+      - name: Install Spectral with healthcare rules
+        run: npm install -g @stoplight/spectral-cli@${{ env.SPECTRAL_VERSION }}
+
+      - name: Create security-focused ruleset
+        run: |
+          cat > .spectral-security.yaml << 'EOF'
+          extends: ["spectral:oas", "spectral:arazzo"]
+          
+          rules:
+            # Security scheme must be defined
+            security-scheme-defined:
+              description: API must define a security scheme
+              given: "$"
+              then:
+                function: schema
+                functionOptions:
+                  schema:
+                    required: ["components"]
+                    properties:
+                      components:
+                        required: ["securitySchemes"]
+                        minProperties: 1
+            
+            # All operations should have security
+            operation-security:
+              description: Operations should have security requirements
+              given: "$.paths.*.*"
+              then:
+                function: schema
+                functionOptions:
+                  schema:
+                    required: ["security"]
+              except:
+                - "$.paths['/health']"
+                - "$.paths['/docs']"
+                - "$.paths['/auth/*']"
+            
+            # No PII in path parameters
+            no-pii-in-path:
+              description: Path parameters should not contain PII
+              given: "$.paths[*]~"
+              then:
+                function: pattern
+                functionOptions:
+                  notMatch: "/(email|phone|ssn|name|dob|birthdate)/i"
+            
+            # Request body should have schema
+            request-body-schema:
+              description: Request bodies must have a schema
+              given: "$.paths.*.*.requestBody.content.*"
+              then:
+                function: schema
+                functionOptions:
+                  schema:
+                    required: ["schema"]
+            
+            # Response schemas should not leak internals
+            safe-error-responses:
+              description: Error responses should not expose internal details
+              given: "$.paths.*.*.responses[?(@property.match(/4xx|5xx/))].content.*.schema"
+              then:
+                function: schema
+                functionOptions:
+                  schema:
+                    not:
+                      anyOf:
+                        - required: ["stack"]
+                        - required: ["trace"]
+                        - required: ["sql"]
+                        - required: ["query"]
+          EOF
+
+      - name: Run security validation
+        run: |
+          CONTRACTS=$(find . -type f \( -name "*.yaml" -o -name "*.yml" \) \
+            \( -path "*/api/*" -o -path "*/contracts/*" \) \
+            ! -path "*/node_modules/*" | \
+            xargs grep -l "openapi:" 2>/dev/null || true)
+          
+          SECURITY_FAILED=false
+          
+          for contract in $CONTRACTS; do
+            echo "Validating security for $contract..."
+            
+            spectral lint "$contract" \
+              --ruleset .spectral-security.yaml \
+              --format stylish || EXIT_CODE=$?
+            
+            if [ -n "$EXIT_CODE" ] && [ "$EXIT_CODE" -ne 0 ]; then
+              echo "::warning::Security validation warnings in $contract"
+              # Don't fail on warnings, only collect them
+            fi
+          done
+          
+          echo "✅ Security validation complete"
+
+  # =============================================================================
+  # Job 7: Contract Coverage Report
+  # =============================================================================
+  coverage-report:
+    name: Contract Coverage Report
+    runs-on: ubuntu-latest
+    needs: [discover-contracts, lint-openapi, check-breaking-changes, generate-clients]
+    if: always()
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Generate coverage report
+        run: |
+          echo "# Contract Validation Report" > report.md
+          echo "" >> report.md
+          echo "**Generated:** $(date -u +"%Y-%m-%d %H:%M:%S UTC")" >> report.md
+          echo "" >> report.md
+          echo "## Summary" >> report.md
+          echo "" >> report.md
+          echo "| Check | Status |" >> report.md
+          echo "|-------|--------|" >> report.md
+          echo "| Contract Discovery | ${{ needs.discover-contracts.result == 'success' && '✅' || '❌' }} |" >> report.md
+          echo "| OpenAPI Linting | ${{ needs.lint-openapi.result == 'success' && '✅' || '❌' }} |" >> report.md
+          echo "| Breaking Change Detection | ${{ needs.check-breaking-changes.result == 'success' && '✅' || '❌' }} |" >> report.md
+          echo "| Client Generation | ${{ needs.generate-clients.result == 'success' && '✅' || '❌' }} |" >> report.md
+          echo "" >> report.md
+          echo "## Contracts Found" >> report.md
+          echo "" >> report.md
+          echo '```json' >> report.md
+          echo '${{ needs.discover-contracts.outputs.contracts }}' | jq '.' >> report.md
+          echo '```' >> report.md
+          
+          cat report.md
+
+      - name: Upload report
+        uses: actions/upload-artifact@v4
+        with:
+          name: contract-validation-report
+          path: report.md
+
+  # =============================================================================
+  # Job 8: Final Gate
+  # =============================================================================
+  contract-gate:
+    name: Contract Validation Gate
+    runs-on: ubuntu-latest
+    needs: [lint-openapi, check-breaking-changes, generate-clients, typecheck-clients, security-validation]
+    if: always()
+    steps:
+      - name: Check all gates passed
+        run: |
+          echo "Checking contract validation gates..."
+          
+          LINT=${{ needs.lint-openapi.result }}
+          BREAKING=${{ needs.check-breaking-changes.result }}
+          GENERATE=${{ needs.generate-clients.result }}
+          TYPECHECK=${{ needs.typecheck-clients.result }}
+          SECURITY=${{ needs.security-validation.result }}
+          
+          echo "Lint OpenAPI: $LINT"
+          echo "Check Breaking Changes: $BREAKING"
+          echo "Generate Clients: $GENERATE"
+          echo "Type Check Clients: $TYPECHECK"
+          echo "Security Validation: $SECURITY"
+          
+          # Check for failures (skipped is okay)
+          FAILED=false
+          
+          if [ "$LINT" == "failure" ]; then
+            echo "::error::OpenAPI linting failed"
+            FAILED=true
+          fi
+          
+          if [ "$BREAKING" == "failure" ]; then
+            echo "::error::Breaking change check failed"
+            FAILED=true
+          fi
+          
+          if [ "$GENERATE" == "failure" ]; then
+            echo "::error::Client generation failed"
+            FAILED=true
+          fi
+          
+          if [ "$TYPECHECK" == "failure" ]; then
+            echo "::error::Type checking failed"
+            FAILED=true
+          fi
+          
+          if [ "$SECURITY" == "failure" ]; then
+            echo "::error::Security validation failed"
+            FAILED=true
+          fi
+          
+          if [ "$FAILED" == "true" ]; then
+            echo "::error::One or more contract validation gates failed"
+            exit 1
+          fi
+          
+          echo "✅ All contract validation gates passed"

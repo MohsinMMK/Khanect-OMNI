@@ -1,0 +1,220 @@
+# =============================================================================
+# Khanect Omni Health - BLR1 Cluster Namespace Definitions
+# Phase 06: DigitalOcean BLR1 Foundation
+# Date: 2026-02-27
+# Description: Core namespace structure for multi-tenant Kubernetes cluster
+# =============================================================================
+# 
+# USAGE:
+#   kubectl apply -f EVID-P06-k8s-namespaces-20260227.yaml
+#
+# VERIFICATION:
+#   kubectl get namespaces --show-labels
+#   kubectl describe namespace <name>
+#
+# =============================================================================
+
+---
+# -----------------------------------------------------------------------------
+# Namespace: platform
+# Purpose: Infrastructure and platform services
+# Components: ingress-nginx, cert-manager, external-dns
+# -----------------------------------------------------------------------------
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: platform
+  labels:
+    # Environment classification
+    environment: infrastructure
+    tier: platform
+    managed-by: platform-team
+    # Cost allocation and chargeback
+    cost-center: platform-ops
+    # Security classification
+    data-classification: internal
+    # Compliance markers
+    compliance-scope: none
+    # Kubernetes standard labels
+    kubernetes.io/metadata.name: platform
+    # Backup and disaster recovery
+    backup-enabled: "true"
+    dr-tier: critical
+  annotations:
+    # Documentation links
+    khanect.omni/docs: "https://wiki.khanect.omni/platform-namespace"
+    # Ownership and contacts
+    khanect.omni/owner: "platform-team@khanect.omni"
+    khanect.omni/slack-channel: "#platform-ops"
+    # Operational metadata
+    khanect.omni/oncall: "platform-oncall"
+    khanect.omni/created-by: "phase-06-automation"
+    khanect.omni/description: "Platform infrastructure services - ingress, cert-manager, external-dns"
+    # Resource management hints
+    khanect.omni/default-priority: "system-cluster-critical"
+
+---
+# -----------------------------------------------------------------------------
+# Namespace: supabase
+# Purpose: Self-hosted Supabase database and API services
+# Phase: 07 - Supabase Migration
+# -----------------------------------------------------------------------------
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: supabase
+  labels:
+    environment: production
+    tier: data-layer
+    managed-by: platform-team
+    component: database
+    cost-center: data-services
+    data-classification: sensitive
+    compliance-scope: hipaa
+    backup-enabled: "true"
+    dr-tier: critical
+    kubernetes.io/metadata.name: supabase
+  annotations:
+    khanect.omni/docs: "https://wiki.khanect.omni/supabase-namespace"
+    khanect.omni/owner: "data-team@khanect.omni"
+    khanect.omni/slack-channel: "#data-platform"
+    khanect.omni/oncall: "data-oncall"
+    khanect.omni/created-by: "phase-06-automation"
+    khanect.omni/description: "Supabase PostgreSQL and API services - Phase 07"
+    khanect.omni/phase: "07"
+    # Security annotations
+    khanect.omni/encryption-at-rest: "true"
+    khanect.omni/encryption-in-transit: "true"
+
+---
+# -----------------------------------------------------------------------------
+# Namespace: data
+# Purpose: Data infrastructure services
+# Components: Redis, Temporal, message queues
+# Phase: 08 - Data Services
+# -----------------------------------------------------------------------------
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: data
+  labels:
+    environment: production
+    tier: data-layer
+    managed-by: platform-team
+    component: cache-queue
+    cost-center: data-services
+    data-classification: internal
+    compliance-scope: hipaa
+    backup-enabled: "true"
+    dr-tier: critical
+    kubernetes.io/metadata.name: data
+  annotations:
+    khanect.omni/docs: "https://wiki.khanect.omni/data-namespace"
+    khanect.omni/owner: "data-team@khanect.omni"
+    khanect.omni/slack-channel: "#data-platform"
+    khanect.omni/oncall: "data-oncall"
+    khanect.omni/created-by: "phase-06-automation"
+    khanect.omni/description: "Data services - Redis, Temporal, message queues - Phase 08"
+    khanect.omni/phase: "08"
+
+---
+# -----------------------------------------------------------------------------
+# Namespace: apps-staging
+# Purpose: Staging environment for application workloads
+# Access: Developers, QA, automated CI/CD
+# -----------------------------------------------------------------------------
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: apps-staging
+  labels:
+    environment: staging
+    tier: application
+    managed-by: platform-team
+    component: apps
+    cost-center: engineering
+    data-classification: internal
+    compliance-scope: none
+    backup-enabled: "false"
+    dr-tier: standard
+    kubernetes.io/metadata.name: apps-staging
+    # GitOps integration
+    argocd.argoproj.io/managed-by: argocd
+  annotations:
+    khanect.omni/docs: "https://wiki.khanect.omni/apps-staging-namespace"
+    khanect.omni/owner: "engineering@khanect.omni"
+    khanect.omni/slack-channel: "#engineering"
+    khanect.omni/oncall: "engineering-oncall"
+    khanect.omni/created-by: "phase-06-automation"
+    khanect.omni/description: "Staging environment for all application workloads"
+    # Resource lifecycle
+    khanect.omni/auto-sleep: "true"
+    khanect.omni/sleep-schedule: "0 20 * * *"
+    khanect.omni/wake-schedule: "0 8 * * 1-5"
+
+---
+# -----------------------------------------------------------------------------
+# Namespace: apps-production
+# Purpose: Production environment for application workloads
+# Access: Senior developers (read), SRE (write), automated deployment
+# -----------------------------------------------------------------------------
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: apps-production
+  labels:
+    environment: production
+    tier: application
+    managed-by: platform-team
+    component: apps
+    cost-center: engineering
+    data-classification: sensitive
+    compliance-scope: hipaa
+    backup-enabled: "true"
+    dr-tier: critical
+    kubernetes.io/metadata.name: apps-production
+    argocd.argoproj.io/managed-by: argocd
+  annotations:
+    khanect.omni/docs: "https://wiki.khanect.omni/apps-production-namespace"
+    khanect.omni/owner: "sre-team@khanect.omni"
+    khanect.omni/slack-channel: "#sre-alerts"
+    khanect.omni/oncall: "sre-oncall"
+    khanect.omni/created-by: "phase-06-automation"
+    khanect.omni/description: "Production environment for all application workloads - HIPAA compliant"
+    khanect.omni/change-approval: "required"
+    khanect.omni/deployment-window: "tue-thu 10:00-16:00 IST"
+
+---
+# -----------------------------------------------------------------------------
+# Namespace: observability
+# Purpose: Monitoring, logging, and tracing infrastructure
+# Components: Prometheus, Grafana, Loki, Tempo, Alertmanager
+# Phase: 09 - Observability Stack
+# -----------------------------------------------------------------------------
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: observability
+  labels:
+    environment: infrastructure
+    tier: observability
+    managed-by: platform-team
+    component: monitoring
+    cost-center: platform-ops
+    data-classification: internal
+    compliance-scope: hipaa
+    backup-enabled: "true"
+    dr-tier: critical
+    kubernetes.io/metadata.name: observability
+  annotations:
+    khanect.omni/docs: "https://wiki.khanect.omni/observability-namespace"
+    khanect.omni/owner: "platform-team@khanect.omni"
+    khanect.omni/slack-channel: "#observability"
+    khanect.omni/oncall: "platform-oncall"
+    khanect.omni/created-by: "phase-06-automation"
+    khanect.omni/description: "Observability stack - Prometheus, Grafana, Loki, Tempo - Phase 09"
+    khanect.omni/phase: "09"
+    # Retention policies
+    khanect.omni/metrics-retention: "90d"
+    khanect.omni/logs-retention: "30d"
+    khanect.omni/traces-retention: "7d"

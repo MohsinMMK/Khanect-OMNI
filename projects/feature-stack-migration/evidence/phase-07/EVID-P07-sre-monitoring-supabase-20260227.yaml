@@ -1,0 +1,1587 @@
+# =============================================================================
+# EVID-P07-sre-monitoring-supabase-20260227.yaml
+# Phase 07: Self-Hosted Supabase Platform Build - Monitoring & Alerting
+# Project: Khanect Omni Health - Hospital Management SaaS
+# Platform: Supabase on BLR1 DOKS
+# =============================================================================
+# Healthcare-grade monitoring with proactive alerting for HIPAA compliance
+# =============================================================================
+
+---
+# ServiceMonitor: Postgres (postgres_exporter)
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: supabase-postgres-metrics
+  namespace: supabase
+  labels:
+    app: supabase-postgres
+    tier: database
+    environment: production
+    compliance: hipaa
+spec:
+  selector:
+    matchLabels:
+      app: supabase-postgres
+  endpoints:
+    - port: metrics
+      path: /metrics
+      interval: 15s
+      scrapeTimeout: 10s
+      honorLabels: true
+      metricRelabelings:
+        - sourceLabels: [__name__]
+          regex: 'pg_stat_activity_.*'
+          targetLabel: activity_type
+          replacement: 'connection_activity'
+        - sourceLabels: [__name__]
+          regex: 'pg_stat_database_.*'
+          targetLabel: database_metrics
+          replacement: 'true'
+  namespaceSelector:
+    matchNames:
+      - supabase
+
+---
+# ServiceMonitor: PgBouncer Connection Pooler
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: supabase-pgbouncer-metrics
+  namespace: supabase
+  labels:
+    app: supabase-pgbouncer
+    tier: connection-pool
+    environment: production
+    compliance: hipaa
+spec:
+  selector:
+    matchLabels:
+      app: supabase-pgbouncer
+  endpoints:
+    - port: metrics
+      path: /metrics
+      interval: 15s
+      scrapeTimeout: 10s
+      honorLabels: true
+  namespaceSelector:
+    matchNames:
+      - supabase
+
+---
+# ServiceMonitor: GoTrue (Auth Service)
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: supabase-auth-metrics
+  namespace: supabase
+  labels:
+    app: supabase-auth
+    tier: authentication
+    environment: production
+    compliance: hipaa
+spec:
+  selector:
+    matchLabels:
+      app: supabase-auth
+  endpoints:
+    - port: metrics
+      path: /metrics
+      interval: 15s
+      scrapeTimeout: 10s
+      honorLabels: true
+  namespaceSelector:
+    matchNames:
+      - supabase
+
+---
+# ServiceMonitor: Realtime
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: supabase-realtime-metrics
+  namespace: supabase
+  labels:
+    app: supabase-realtime
+    tier: realtime
+    environment: production
+    compliance: hipaa
+spec:
+  selector:
+    matchLabels:
+      app: supabase-realtime
+  endpoints:
+    - port: metrics
+      path: /metrics
+      interval: 15s
+      scrapeTimeout: 10s
+      honorLabels: true
+  namespaceSelector:
+    matchNames:
+      - supabase
+
+---
+# ServiceMonitor: Storage API
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: supabase-storage-metrics
+  namespace: supabase
+  labels:
+    app: supabase-storage
+    tier: storage
+    environment: production
+    compliance: hipaa
+spec:
+  selector:
+    matchLabels:
+      app: supabase-storage
+  endpoints:
+    - port: metrics
+      path: /metrics
+      interval: 15s
+      scrapeTimeout: 10s
+      honorLabels: true
+  namespaceSelector:
+    matchNames:
+      - supabase
+
+---
+# ServiceMonitor: Kong API Gateway
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: supabase-kong-metrics
+  namespace: supabase
+  labels:
+    app: supabase-kong
+    tier: gateway
+    environment: production
+    compliance: hipaa
+spec:
+  selector:
+    matchLabels:
+      app: supabase-kong
+  endpoints:
+    - port: metrics
+      path: /metrics
+      interval: 15s
+      scrapeTimeout: 10s
+      honorLabels: true
+  namespaceSelector:
+    matchNames:
+      - supabase
+
+---
+# PrometheusRules: Database & Connection Alerts
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: supabase-database-alerts
+  namespace: monitoring
+  labels:
+    app: supabase
+    tier: database
+    severity: critical
+spec:
+  groups:
+    - name: supabase-postgres-connections
+      interval: 30s
+      rules:
+        # High connection count alert (>80% of max_connections)
+        - alert: SupabasePostgresHighConnectionCount
+          expr: |
+            (
+              pg_stat_activity_count{datname!=""} / 
+              pg_settings_max_connections{}
+            ) * 100 > 80
+          for: 2m
+          labels:
+            severity: warning
+            service: postgres
+            component: connections
+          annotations:
+            summary: "Supabase Postgres connection count is high"
+            description: "Connection count is {{ $value }}% of max_connections on {{ $labels.instance }}"
+            runbook_url: "https://runbooks.khanect.internal/supabase/connection-pool-exhaustion"
+            action: "Check connection pool usage and consider scaling PgBouncer"
+
+        # Connection pool exhaustion imminent (>90%)
+        - alert: SupabasePostgresConnectionPoolExhaustion
+          expr: |
+            (
+              pg_stat_activity_count{datname!=""} / 
+              pg_settings_max_connections{}
+            ) * 100 > 90
+          for: 1m
+          labels:
+            severity: critical
+            service: postgres
+            component: connections
+          annotations:
+            summary: "Supabase Postgres connection pool near exhaustion"
+            description: "Connection count is {{ $value }}% of max_connections on {{ $labels.instance}}"
+            runbook_url: "https://runbooks.khanect.internal/supabase/connection-pool-exhaustion"
+            action: "Immediate action required: Scale connections or restart idle connections"
+
+        # PgBouncer pool usage high
+        - alert: SupabasePgBouncerPoolHighUsage
+          expr: pgbouncer_pools_client_active_connections / pgbouncer_pools_maxwait > 0.8
+          for: 3m
+          labels:
+            severity: warning
+            service: pgbouncer
+            component: pool
+          annotations:
+            summary: "PgBouncer connection pool usage is high"
+            description: "Pool usage is {{ $value | humanizePercentage }} on database {{ $labels.database }}"
+            action: "Consider increasing pool size or adding more PgBouncer instances"
+
+    - name: supabase-postgres-replication
+      interval: 30s
+      rules:
+        # Replication lag > 5 seconds
+        - alert: SupabasePostgresReplicationLagHigh
+          expr: |
+            pg_stat_replication_pg_wal_lsn_diff / 1000000 > 5
+          for: 2m
+          labels:
+            severity: critical
+            service: postgres
+            component: replication
+          annotations:
+            summary: "Supabase Postgres replication lag is high"
+            description: "Replication lag is {{ $value }} seconds on {{ $labels.instance }}"
+            runbook_url: "https://runbooks.khanect.internal/supabase/replication-lag"
+            action: "Check replica performance and network connectivity"
+
+        # Replication stopped
+        - alert: SupabasePostgresReplicationStopped
+          expr: pg_stat_replication_pg_wal_lsn_diff > 0 and pg_stat_replication_state != "streaming"
+          for: 1m
+          labels:
+            severity: critical
+            service: postgres
+            component: replication
+          annotations:
+            summary: "Supabase Postgres replication has stopped"
+            description: "Replication state is {{ $labels.state }} on {{ $labels.instance }}"
+            action: "Check replica health immediately - data loss risk"
+
+    - name: supabase-postgres-performance
+      interval: 30s
+      rules:
+        # Slow queries > 1 second
+        - alert: SupabasePostgresSlowQueries
+          expr: |
+            rate(pg_stat_statements_total_time_seconds[5m]) / 
+            rate(pg_stat_statements_calls[5m]) > 1
+          for: 3m
+          labels:
+            severity: warning
+            service: postgres
+            component: performance
+          annotations:
+            summary: "Supabase Postgres slow queries detected"
+            description: "Average query time is {{ $value }}s for queryid {{ $labels.queryid }}"
+            runbook_url: "https://runbooks.khanect.internal/supabase/slow-query-diagnosis"
+            action: "Review slow query log and consider query optimization or indexing"
+
+        # Long-running transactions > 5 minutes
+        - alert: SupabasePostgresLongRunningTransactions
+          expr: |
+            pg_stat_activity_max_tx_duration{state="active"} > 300
+          for: 2m
+          labels:
+            severity: warning
+            service: postgres
+            component: performance
+          annotations:
+            summary: "Long-running transaction detected"
+            description: "Transaction has been running for {{ $value }} seconds"
+            action: "Investigate and potentially terminate if blocking other operations"
+
+        # Deadlock detected
+        - alert: SupabasePostgresDeadlockDetected
+          expr: |
+            rate(pg_stat_database_deadlocks[5m]) > 0
+          for: 1m
+          labels:
+            severity: critical
+            service: postgres
+            component: deadlocks
+          annotations:
+            summary: "Deadlock detected in Supabase Postgres"
+            description: "{{ $value }} deadlocks per second detected on database {{ $labels.datname }}"
+            runbook_url: "https://runbooks.khanect.internal/supabase/deadlock-resolution"
+            action: "Review application transaction ordering and implement deadlock retry logic"
+
+        # Checkpoint activity too frequent
+        - alert: SupabasePostgresFrequentCheckpoints
+          expr: |
+            rate(pg_stat_bgwriter_checkpoints_req[5m]) > 0.1
+          for: 5m
+          labels:
+            severity: warning
+            service: postgres
+            component: checkpoints
+          annotations:
+            summary: "Frequent requested checkpoints detected"
+            description: "{{ $value }} requested checkpoints per second"
+            action: "Increase max_wal_size or spread write load"
+
+    - name: supabase-storage-capacity
+      interval: 60s
+      rules:
+        # Storage capacity > 80%
+        - alert: SupabaseStorageCapacityHigh
+          expr: |
+            (
+              pg_database_size_bytes{datname!="template0",datname!="template1"} / 
+              (1024^4)
+            ) > 0.8
+          for: 5m
+          labels:
+            severity: warning
+            service: postgres
+            component: storage
+          annotations:
+            summary: "Supabase database storage capacity is high"
+            description: "Database {{ $labels.datname }} is using {{ $value | humanize }}TiB"
+            action: "Plan storage expansion or archive old data"
+
+        # Storage capacity > 90%
+        - alert: SupabaseStorageCapacityCritical
+          expr: |
+            (
+              pg_database_size_bytes{datname!="template0",datname!="template1"} / 
+              (1024^4)
+            ) > 0.9
+          for: 2m
+          labels:
+            severity: critical
+            service: postgres
+            component: storage
+          annotations:
+            summary: "Supabase database storage capacity is critical"
+            description: "Database {{ $labels.datname }} is using {{ $value | humanize }}TiB"
+            action: "URGENT: Expand storage immediately or risk write failures"
+
+        # Transaction ID wraparound warning
+        - alert: SupabasePostgresTXIDWraparoundWarning
+          expr: |
+            pg_stat_database_age > 1500000000
+          for: 5m
+          labels:
+            severity: warning
+            service: postgres
+            component: vacuum
+          annotations:
+            summary: "Database approaching transaction ID wraparound"
+            description: "Database {{ $labels.datname }} has TXID age {{ $value }}"
+            action: "Run VACUUM FREEZE on affected tables"
+
+---
+# PrometheusRules: Auth Service Alerts
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: supabase-auth-alerts
+  namespace: monitoring
+  labels:
+    app: supabase
+    tier: authentication
+    severity: critical
+spec:
+  groups:
+    - name: supabase-auth-health
+      interval: 30s
+      rules:
+        # Auth service down
+        - alert: SupabaseAuthServiceDown
+          expr: up{job="supabase-auth"} == 0
+          for: 1m
+          labels:
+            severity: critical
+            service: auth
+            component: availability
+          annotations:
+            summary: "Supabase Auth service is down"
+            description: "Auth service has been down for more than 1 minute"
+            runbook_url: "https://runbooks.khanect.internal/supabase/auth-service-recovery"
+            action: "Check Auth pod status and logs immediately"
+
+        # Auth service high error rate
+        - alert: SupabaseAuthHighErrorRate
+          expr: |
+            (
+              sum(rate(http_requests_total{job="supabase-auth",status=~"5.."}[5m])) /
+              sum(rate(http_requests_total{job="supabase-auth"}[5m]))
+            ) > 0.05
+          for: 2m
+          labels:
+            severity: warning
+            service: auth
+            component: errors
+          annotations:
+            summary: "Supabase Auth service high error rate"
+            description: "Auth service error rate is {{ $value | humanizePercentage }}"
+            action: "Check auth logs for errors and investigate root cause"
+
+        # Auth service high latency
+        - alert: SupabaseAuthHighLatency
+          expr: |
+            histogram_quantile(0.95, 
+              sum(rate(http_request_duration_seconds_bucket{job="supabase-auth"}[5m])) by (le)
+            ) > 0.5
+          for: 3m
+          labels:
+            severity: warning
+            service: auth
+            component: latency
+          annotations:
+            summary: "Supabase Auth service high latency"
+            description: "95th percentile latency is {{ $value }}s"
+            action: "Check auth database connections and query performance"
+
+        # JWT token validation failures
+        - alert: SupabaseAuthJWTValidationFailures
+          expr: |
+            sum(rate(gotrue_token_validation_failures_total[5m])) > 0.1
+          for: 2m
+          labels:
+            severity: warning
+            service: auth
+            component: jwt
+          annotations:
+            summary: "JWT token validation failures detected"
+            description: "{{ $value }} validation failures per second"
+            action: "Check for token expiration issues or clock skew"
+
+---
+# PrometheusRules: Realtime Service Alerts
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: supabase-realtime-alerts
+  namespace: monitoring
+  labels:
+    app: supabase
+    tier: realtime
+    severity: critical
+spec:
+  groups:
+    - name: supabase-realtime-health
+      interval: 30s
+      rules:
+        # Realtime service down
+        - alert: SupabaseRealtimeServiceDown
+          expr: up{job="supabase-realtime"} == 0
+          for: 1m
+          labels:
+            severity: critical
+            service: realtime
+            component: availability
+          annotations:
+            summary: "Supabase Realtime service is down"
+            description: "Realtime service has been down for more than 1 minute"
+            action: "Check Realtime pod status and logs immediately"
+
+        # Realtime connection drops
+        - alert: SupabaseRealtimeConnectionDrops
+          expr: |
+            rate(realtime_connections_closed_total{reason!="normal"}[5m]) > 0.5
+          for: 2m
+          labels:
+            severity: warning
+            service: realtime
+            component: connections
+          annotations:
+            summary: "Realtime connection drops detected"
+            description: "{{ $value }} abnormal connection drops per second"
+            runbook_url: "https://runbooks.khanect.internal/supabase/realtime-connection-issues"
+            action: "Check for network issues or Realtime service overload"
+
+        # Realtime high message latency
+        - alert: SupabaseRealtimeHighMessageLatency
+          expr: |
+            histogram_quantile(0.95,
+              sum(rate(realtime_message_publish_duration_seconds_bucket[5m])) by (le)
+            ) > 0.1
+          for: 3m
+          labels:
+            severity: warning
+            service: realtime
+            component: latency
+          annotations:
+            summary: "Realtime message publish latency is high"
+            description: "95th percentile publish latency is {{ $value }}s"
+            action: "Check Realtime database listener health"
+
+        # Realtime subscription failures
+        - alert: SupabaseRealtimeSubscriptionFailures
+          expr: |
+            rate(realtime_subscription_failures_total[5m]) > 0.1
+          for: 2m
+          labels:
+            severity: warning
+            service: realtime
+            component: subscriptions
+          annotations:
+            summary: "Realtime subscription failures detected"
+            description: "{{ $value }} subscription failures per second"
+            action: "Check RLS policies and subscription channel permissions"
+
+        # Realtime high connection count
+        - alert: SupabaseRealtimeHighConnections
+          expr: realtime_connections_active > 5000
+          for: 5m
+          labels:
+            severity: warning
+            service: realtime
+            component: capacity
+          annotations:
+            summary: "Realtime connections approaching limit"
+            description: "{{ $value }} active connections"
+            action: "Consider scaling Realtime replicas"
+
+---
+# PrometheusRules: Storage Service Alerts
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: supabase-storage-alerts
+  namespace: monitoring
+  labels:
+    app: supabase
+    tier: storage
+    severity: critical
+spec:
+  groups:
+    - name: supabase-storage-health
+      interval: 30s
+      rules:
+        # Storage service down
+        - alert: SupabaseStorageServiceDown
+          expr: up{job="supabase-storage"} == 0
+          for: 1m
+          labels:
+            severity: critical
+            service: storage
+            component: availability
+          annotations:
+            summary: "Supabase Storage service is down"
+            description: "Storage service has been down for more than 1 minute"
+            action: "Check Storage pod status and logs immediately"
+
+        # Storage upload failures
+        - alert: SupabaseStorageUploadFailures
+          expr: |
+            rate(storage_upload_failures_total[5m]) > 0.05
+          for: 2m
+          labels:
+            severity: warning
+            service: storage
+            component: uploads
+          annotations:
+            summary: "Storage upload failures detected"
+            description: "{{ $value }} upload failures per second"
+            runbook_url: "https://runbooks.khanect.internal/supabase/storage-upload-failures"
+            action: "Check S3/object storage connectivity and credentials"
+
+        # Storage high latency
+        - alert: SupabaseStorageHighLatency
+          expr: |
+            histogram_quantile(0.95,
+              sum(rate(storage_operation_duration_seconds_bucket[5m])) by (le)
+            ) > 2
+          for: 3m
+          labels:
+            severity: warning
+            service: storage
+            component: latency
+          annotations:
+            summary: "Storage operation latency is high"
+            description: "95th percentile latency is {{ $value }}s"
+            action: "Check object storage performance and network"
+
+        # Storage bucket quota exceeded
+        - alert: SupabaseStorageBucketQuotaExceeded
+          expr: |
+            storage_bucket_size_bytes / storage_bucket_quota_bytes > 0.95
+          for: 5m
+          labels:
+            severity: warning
+            service: storage
+            component: quota
+          annotations:
+            summary: "Storage bucket approaching quota limit"
+            description: "Bucket {{ $labels.bucket }} is at {{ $value | humanizePercentage }} capacity"
+            action: "Clean up old files or increase bucket quota"
+
+---
+# PrometheusRules: Kong Gateway Alerts
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: supabase-kong-alerts
+  namespace: monitoring
+  labels:
+    app: supabase
+    tier: gateway
+    severity: critical
+spec:
+  groups:
+    - name: supabase-kong-health
+      interval: 30s
+      rules:
+        # Kong gateway down
+        - alert: SupabaseKongGatewayDown
+          expr: up{job="supabase-kong"} == 0
+          for: 1m
+          labels:
+            severity: critical
+            service: kong
+            component: availability
+          annotations:
+            summary: "Supabase Kong Gateway is down"
+            description: "Kong Gateway has been down for more than 1 minute"
+            action: "Check Kong pod status immediately - all API access affected"
+
+        # Kong high 5xx error rate
+        - alert: SupabaseKongHigh5xxRate
+          expr: |
+            (
+              sum(rate(kong_http_status{code=~"5.."}[5m])) /
+              sum(rate(kong_http_status[5m]))
+            ) > 0.01
+          for: 2m
+          labels:
+            severity: warning
+            service: kong
+            component: errors
+          annotations:
+            summary: "Kong Gateway high 5xx error rate"
+            description: "5xx error rate is {{ $value | humanizePercentage }}"
+            action: "Check upstream service health"
+
+        # Kong high latency
+        - alert: SupabaseKongHighLatency
+          expr: |
+            histogram_quantile(0.95,
+              sum(rate(kong_latency_ms_bucket{type="request"}[5m])) by (le)
+            ) > 1000
+          for: 3m
+          labels:
+            severity: warning
+            service: kong
+            component: latency
+          annotations:
+            summary: "Kong Gateway request latency is high"
+            description: "95th percentile latency is {{ $value }}ms"
+            action: "Check upstream service performance"
+
+---
+# ConfigMap: Grafana Dashboard - Supabase Overview
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: grafana-dashboard-supabase-overview
+  namespace: monitoring
+  labels:
+    grafana_dashboard: "1"
+    app: supabase
+data:
+  supabase-overview.json: |
+    {
+      "annotations": {
+        "list": [
+          {
+            "builtIn": 1,
+            "datasource": "-- Grafana --",
+            "enable": true,
+            "hide": true,
+            "iconColor": "rgba(0, 211, 255, 1)",
+            "name": "Annotations & Alerts",
+            "type": "dashboard"
+          }
+        ]
+      },
+      "description": "Supabase Platform Health Overview - Healthcare Grade",
+      "editable": true,
+      "gnetId": null,
+      "graphTooltip": 0,
+      "id": null,
+      "links": [],
+      "panels": [
+        {
+          "collapsed": false,
+          "datasource": null,
+          "gridPos": {"h": 1, "w": 24, "x": 0, "y": 0},
+          "id": 1,
+          "panels": [],
+          "title": "Service Health",
+          "type": "row"
+        },
+        {
+          "datasource": "Prometheus",
+          "fieldConfig": {
+            "defaults": {
+              "mappings": [
+                {"options": {"0": {"text": "Down"}}, "type": "value"},
+                {"options": {"1": {"text": "Up"}}, "type": "value"}
+              ],
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {"color": "red", "value": null},
+                  {"color": "green", "value": 1}
+                ]
+              }
+            }
+          },
+          "gridPos": {"h": 4, "w": 4, "x": 0, "y": 1},
+          "id": 2,
+          "options": {
+            "colorMode": "background",
+            "graphMode": "none",
+            "orientation": "horizontal"
+          },
+          "pluginVersion": "8.0.0",
+          "targets": [
+            {
+              "expr": "up{job=\"supabase-postgres\"}",
+              "legendFormat": "Postgres"
+            }
+          ],
+          "title": "Postgres",
+          "type": "stat"
+        },
+        {
+          "datasource": "Prometheus",
+          "fieldConfig": {
+            "defaults": {
+              "mappings": [
+                {"options": {"0": {"text": "Down"}}, "type": "value"},
+                {"options": {"1": {"text": "Up"}}, "type": "value"}
+              ],
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {"color": "red", "value": null},
+                  {"color": "green", "value": 1}
+                ]
+              }
+            }
+          },
+          "gridPos": {"h": 4, "w": 4, "x": 4, "y": 1},
+          "id": 3,
+          "options": {
+            "colorMode": "background",
+            "graphMode": "none",
+            "orientation": "horizontal"
+          },
+          "targets": [
+            {
+              "expr": "up{job=\"supabase-auth\"}",
+              "legendFormat": "Auth"
+            }
+          ],
+          "title": "Auth",
+          "type": "stat"
+        },
+        {
+          "datasource": "Prometheus",
+          "fieldConfig": {
+            "defaults": {
+              "mappings": [
+                {"options": {"0": {"text": "Down"}}, "type": "value"},
+                {"options": {"1": {"text": "Up"}}, "type": "value"}
+              ],
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {"color": "red", "value": null},
+                  {"color": "green", "value": 1}
+                ]
+              }
+            }
+          },
+          "gridPos": {"h": 4, "w": 4, "x": 8, "y": 1},
+          "id": 4,
+          "options": {
+            "colorMode": "background",
+            "graphMode": "none",
+            "orientation": "horizontal"
+          },
+          "targets": [
+            {
+              "expr": "up{job=\"supabase-realtime\"}",
+              "legendFormat": "Realtime"
+            }
+          ],
+          "title": "Realtime",
+          "type": "stat"
+        },
+        {
+          "datasource": "Prometheus",
+          "fieldConfig": {
+            "defaults": {
+              "mappings": [
+                {"options": {"0": {"text": "Down"}}, "type": "value"},
+                {"options": {"1": {"text": "Up"}}, "type": "value"}
+              ],
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {"color": "red", "value": null},
+                  {"color": "green", "value": 1}
+                ]
+              }
+            }
+          },
+          "gridPos": {"h": 4, "w": 4, "x": 12, "y": 1},
+          "id": 5,
+          "options": {
+            "colorMode": "background",
+            "graphMode": "none",
+            "orientation": "horizontal"
+          },
+          "targets": [
+            {
+              "expr": "up{job=\"supabase-storage\"}",
+              "legendFormat": "Storage"
+            }
+          ],
+          "title": "Storage",
+          "type": "stat"
+        },
+        {
+          "datasource": "Prometheus",
+          "fieldConfig": {
+            "defaults": {
+              "mappings": [
+                {"options": {"0": {"text": "Down"}}, "type": "value"},
+                {"options": {"1": {"text": "Up"}}, "type": "value"}
+              ],
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {"color": "red", "value": null},
+                  {"color": "green", "value": 1}
+                ]
+              }
+            }
+          },
+          "gridPos": {"h": 4, "w": 4, "x": 16, "y": 1},
+          "id": 6,
+          "options": {
+            "colorMode": "background",
+            "graphMode": "none",
+            "orientation": "horizontal"
+          },
+          "targets": [
+            {
+              "expr": "up{job=\"supabase-kong\"}",
+              "legendFormat": "Kong"
+            }
+          ],
+          "title": "API Gateway",
+          "type": "stat"
+        },
+        {
+          "collapsed": false,
+          "datasource": null,
+          "gridPos": {"h": 1, "w": 24, "x": 0, "y": 5},
+          "id": 7,
+          "panels": [],
+          "title": "Database Connections",
+          "type": "row"
+        },
+        {
+          "datasource": "Prometheus",
+          "fieldConfig": {
+            "defaults": {
+              "custom": {"drawStyle": "line", "lineInterpolation": "linear"},
+              "unit": "short"
+            }
+          },
+          "gridPos": {"h": 8, "w": 12, "x": 0, "y": 6},
+          "id": 8,
+          "targets": [
+            {
+              "expr": "pg_stat_activity_count{datname=~\"supabase|postgres\"}",
+              "legendFormat": "{{ datname }} - {{ state }}"
+            }
+          ],
+          "title": "Active Connections by Database",
+          "type": "timeseries"
+        },
+        {
+          "datasource": "Prometheus",
+          "fieldConfig": {
+            "defaults": {
+              "custom": {"drawStyle": "line", "lineInterpolation": "linear"},
+              "unit": "percentunit",
+              "max": 1,
+              "min": 0
+            }
+          },
+          "gridPos": {"h": 8, "w": 12, "x": 12, "y": 6},
+          "id": 9,
+          "targets": [
+            {
+              "expr": "pg_stat_activity_count / pg_settings_max_connections",
+              "legendFormat": "Connection Utilization"
+            }
+          ],
+          "title": "Connection Pool Utilization",
+          "type": "timeseries"
+        },
+        {
+          "collapsed": false,
+          "datasource": null,
+          "gridPos": {"h": 1, "w": 24, "x": 0, "y": 14},
+          "id": 10,
+          "panels": [],
+          "title": "Query Performance",
+          "type": "row"
+        },
+        {
+          "datasource": "Prometheus",
+          "fieldConfig": {
+            "defaults": {
+              "custom": {"drawStyle": "line", "lineInterpolation": "linear"},
+              "unit": "s"
+            }
+          },
+          "gridPos": {"h": 8, "w": 12, "x": 0, "y": 15},
+          "id": 11,
+          "targets": [
+            {
+              "expr": "histogram_quantile(0.95, sum(rate(pg_stat_statements_total_time_seconds_bucket[5m])) by (le))",
+              "legendFormat": "P95 Query Time"
+            },
+            {
+              "expr": "histogram_quantile(0.99, sum(rate(pg_stat_statements_total_time_seconds_bucket[5m])) by (le))",
+              "legendFormat": "P99 Query Time"
+            }
+          ],
+          "title": "Query Latency Percentiles",
+          "type": "timeseries"
+        },
+        {
+          "datasource": "Prometheus",
+          "fieldConfig": {
+            "defaults": {
+              "custom": {"drawStyle": "bars"},
+              "unit": "short"
+            }
+          },
+          "gridPos": {"h": 8, "w": 12, "x": 12, "y": 15},
+          "id": 12,
+          "targets": [
+            {
+              "expr": "rate(pg_stat_database_deadlocks[5m])",
+              "legendFormat": "{{ datname }}"
+            }
+          ],
+          "title": "Deadlocks per Second",
+          "type": "timeseries"
+        },
+        {
+          "collapsed": false,
+          "datasource": null,
+          "gridPos": {"h": 1, "w": 24, "x": 0, "y": 23},
+          "id": 13,
+          "panels": [],
+          "title": "Storage & Capacity",
+          "type": "row"
+        },
+        {
+          "datasource": "Prometheus",
+          "fieldConfig": {
+            "defaults": {
+              "custom": {"drawStyle": "line"},
+              "unit": "bytes"
+            }
+          },
+          "gridPos": {"h": 8, "w": 12, "x": 0, "y": 24},
+          "id": 14,
+          "targets": [
+            {
+              "expr": "pg_database_size_bytes",
+              "legendFormat": "{{ datname }}"
+            }
+          ],
+          "title": "Database Size",
+          "type": "timeseries"
+        },
+        {
+          "datasource": "Prometheus",
+          "fieldConfig": {
+            "defaults": {
+              "custom": {"drawStyle": "gauge"},
+              "max": 100,
+              "min": 0,
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {"color": "green", "value": null},
+                  {"color": "yellow", "value": 70},
+                  {"color": "red", "value": 90}
+                ]
+              },
+              "unit": "percent"
+            }
+          },
+          "gridPos": {"h": 8, "w": 6, "x": 12, "y": 24},
+          "id": 15,
+          "options": {"showThresholdLabels": true, "showThresholdMarkers": true},
+          "targets": [
+            {
+              "expr": "(pg_database_size_bytes / (100*1024^4)) * 100",
+              "legendFormat": "Storage Usage %"
+            }
+          ],
+          "title": "Storage Utilization",
+          "type": "gauge"
+        },
+        {
+          "collapsed": false,
+          "datasource": null,
+          "gridPos": {"h": 1, "w": 24, "x": 0, "y": 32},
+          "id": 16,
+          "panels": [],
+          "title": "Realtime Metrics",
+          "type": "row"
+        },
+        {
+          "datasource": "Prometheus",
+          "fieldConfig": {
+            "defaults": {
+              "custom": {"drawStyle": "line"},
+              "unit": "short"
+            }
+          },
+          "gridPos": {"h": 8, "w": 12, "x": 0, "y": 33},
+          "id": 17,
+          "targets": [
+            {
+              "expr": "realtime_connections_active",
+              "legendFormat": "Active Connections"
+            }
+          ],
+          "title": "Realtime Active Connections",
+          "type": "timeseries"
+        },
+        {
+          "datasource": "Prometheus",
+          "fieldConfig": {
+            "defaults": {
+              "custom": {"drawStyle": "line"},
+              "unit": "s"
+            }
+          },
+          "gridPos": {"h": 8, "w": 12, "x": 12, "y": 33},
+          "id": 18,
+          "targets": [
+            {
+              "expr": "histogram_quantile(0.95, sum(rate(realtime_message_publish_duration_seconds_bucket[5m])) by (le))",
+              "legendFormat": "P95 Publish Latency"
+            }
+          ],
+          "title": "Realtime Message Latency",
+          "type": "timeseries"
+        },
+        {
+          "collapsed": false,
+          "datasource": null,
+          "gridPos": {"h": 1, "w": 24, "x": 0, "y": 41},
+          "id": 19,
+          "panels": [],
+          "title": "API Gateway (Kong) Metrics",
+          "type": "row"
+        },
+        {
+          "datasource": "Prometheus",
+          "fieldConfig": {
+            "defaults": {
+              "custom": {"drawStyle": "bars"},
+              "unit": "reqps"
+            }
+          },
+          "gridPos": {"h": 8, "w": 12, "x": 0, "y": 42},
+          "id": 20,
+          "targets": [
+            {
+              "expr": "sum(rate(kong_http_status[5m])) by (code)",
+              "legendFormat": "HTTP {{ code }}"
+            }
+          ],
+          "title": "Request Rate by Status Code",
+          "type": "timeseries"
+        },
+        {
+          "datasource": "Prometheus",
+          "fieldConfig": {
+            "defaults": {
+              "custom": {"drawStyle": "line"},
+              "unit": "ms"
+            }
+          },
+          "gridPos": {"h": 8, "w": 12, "x": 12, "y": 42},
+          "id": 21,
+          "targets": [
+            {
+              "expr": "histogram_quantile(0.95, sum(rate(kong_latency_ms_bucket{type=\"request\"}[5m])) by (le))",
+              "legendFormat": "P95 Latency"
+            }
+          ],
+          "title": "API Gateway Latency",
+          "type": "timeseries"
+        }
+      ],
+      "refresh": "30s",
+      "schemaVersion": 27,
+      "style": "dark",
+      "tags": ["supabase", "database", "healthcare", "hipaa"],
+      "templating": {
+        "list": [
+          {
+            "current": {"selected": false, "text": "Prometheus", "value": "Prometheus"},
+            "hide": 0,
+            "label": "Data Source",
+            "name": "datasource",
+            "options": [],
+            "query": "prometheus",
+            "refresh": 1,
+            "regex": "",
+            "type": "datasource"
+          }
+        ]
+      },
+      "time": {"from": "now-1h", "to": "now"},
+      "timepicker": {
+        "refresh_intervals": ["5s", "10s", "30s", "1m", "5m", "15m", "30m", "1h"]
+      },
+      "timezone": "Asia/Kolkata",
+      "title": "Supabase Platform Overview - Healthcare",
+      "uid": "supabase-overview-healthcare",
+      "version": 1
+    }
+
+---
+# ConfigMap: Grafana Dashboard - Postgres Deep Dive
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: grafana-dashboard-postgres-deep-dive
+  namespace: monitoring
+  labels:
+    grafana_dashboard: "1"
+    app: supabase
+data:
+  postgres-deep-dive.json: |
+    {
+      "annotations": {
+        "list": [
+          {
+            "builtIn": 1,
+            "datasource": "-- Grafana --",
+            "enable": true,
+            "hide": true,
+            "iconColor": "rgba(0, 211, 255, 1)",
+            "name": "Annotations & Alerts",
+            "type": "dashboard"
+          }
+        ]
+      },
+      "description": "PostgreSQL Deep Dive - Healthcare Compliance",
+      "editable": true,
+      "panels": [
+        {
+          "collapsed": false,
+          "gridPos": {"h": 1, "w": 24, "x": 0, "y": 0},
+          "id": 1,
+          "title": "Connection Details",
+          "type": "row"
+        },
+        {
+          "datasource": "Prometheus",
+          "fieldConfig": {
+            "defaults": {
+              "custom": {"displayMode": "lcd", "orientation": "horizontal"},
+              "unit": "short"
+            }
+          },
+          "gridPos": {"h": 8, "w": 24, "x": 0, "y": 1},
+          "id": 2,
+          "targets": [
+            {
+              "expr": "sum(pg_stat_activity_count) by (state)",
+              "legendFormat": "{{ state }}"
+            }
+          ],
+          "title": "Connections by State",
+          "type": "bargauge"
+        },
+        {
+          "collapsed": false,
+          "gridPos": {"h": 1, "w": 24, "x": 0, "y": 9},
+          "id": 3,
+          "title": "Replication Status",
+          "type": "row"
+        },
+        {
+          "datasource": "Prometheus",
+          "fieldConfig": {
+            "defaults": {
+              "unit": "s"
+            }
+          },
+          "gridPos": {"h": 8, "w": 12, "x": 0, "y": 10},
+          "id": 4,
+          "targets": [
+            {
+              "expr": "pg_stat_replication_pg_wal_lsn_diff / 1000000",
+              "legendFormat": "{{ application_name }}"
+            }
+          ],
+          "title": "Replication Lag (seconds)",
+          "type": "timeseries"
+        },
+        {
+          "datasource": "Prometheus",
+          "fieldConfig": {
+            "defaults": {
+              "custom": {"displayMode": "basic"},
+              "mappings": [
+                {"options": {"streaming": {"color": "green", "text": "Streaming"}}, "type": "value"},
+                {"options": {"startup": {"color": "yellow", "text": "Starting"}}, "type": "value"},
+                {"options": {"backup": {"color": "blue", "text": "Backup"}}, "type": "value"}
+              ]
+            }
+          },
+          "gridPos": {"h": 8, "w": 12, "x": 12, "y": 10},
+          "id": 5,
+          "targets": [
+            {
+              "expr": "pg_stat_replication_state",
+              "legendFormat": "{{ application_name }}"
+            }
+          ],
+          "title": "Replication State",
+          "type": "table"
+        },
+        {
+          "collapsed": false,
+          "gridPos": {"h": 1, "w": 24, "x": 0, "y": 18},
+          "id": 6,
+          "title": "Transaction & Vacuum Health",
+          "type": "row"
+        },
+        {
+          "datasource": "Prometheus",
+          "fieldConfig": {
+            "defaults": {
+              "unit": "none"
+            },
+            "overrides": [
+              {
+                "matcher": {"id": "byName", "options": "Age"},
+                "properties": [
+                  {
+                    "id": "thresholds",
+                    "value": {
+                      "mode": "absolute",
+                      "steps": [
+                        {"color": "green", "value": null},
+                        {"color": "yellow", "value": 1000000000},
+                        {"color": "red", "value": 1500000000}
+                      ]
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          "gridPos": {"h": 8, "w": 12, "x": 0, "y": 19},
+          "id": 7,
+          "targets": [
+            {
+              "expr": "pg_stat_database_age",
+              "legendFormat": "{{ datname }}"
+            }
+          ],
+          "title": "Transaction ID Age (Wraparound Risk)",
+          "type": "timeseries"
+        },
+        {
+          "datasource": "Prometheus",
+          "fieldConfig": {
+            "defaults": {
+              "unit": "ops"
+            }
+          },
+          "gridPos": {"h": 8, "w": 12, "x": 12, "y": 19},
+          "id": 8,
+          "targets": [
+            {
+              "expr": "rate(pg_stat_user_tables_vacuum_count[5m])",
+              "legendFormat": "Vacuum - {{ relname }}"
+            },
+            {
+              "expr": "rate(pg_stat_user_tables_autovacuum_count[5m])",
+              "legendFormat": "AutoVacuum - {{ relname }}"
+            }
+          ],
+          "title": "Vacuum Activity",
+          "type": "timeseries"
+        }
+      ],
+      "refresh": "30s",
+      "schemaVersion": 27,
+      "style": "dark",
+      "tags": ["supabase", "postgresql", "healthcare"],
+      "time": {"from": "now-1h", "to": "now"},
+      "timezone": "Asia/Kolkata",
+      "title": "PostgreSQL Deep Dive - Healthcare",
+      "uid": "postgres-deep-dive-healthcare",
+      "version": 1
+    }
+
+---
+# Deployment: postgres_exporter for Postgres metrics
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: postgres-exporter
+  namespace: supabase
+  labels:
+    app: postgres-exporter
+    tier: monitoring
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: postgres-exporter
+  template:
+    metadata:
+      labels:
+        app: postgres-exporter
+        tier: monitoring
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "9187"
+    spec:
+      containers:
+        - name: postgres-exporter
+          image: prometheuscommunity/postgres-exporter:v0.15.0
+          ports:
+            - containerPort: 9187
+              name: metrics
+          env:
+            - name: DATA_SOURCE_NAME
+              valueFrom:
+                secretKeyRef:
+                  name: supabase-postgres-exporter
+                  key: connection-string
+            - name: PG_EXPORTER_EXTEND_QUERY_PATH
+              value: /etc/postgres_exporter/queries.yaml
+            - name: PG_EXPORTER_DISABLE_SETTINGS_METRICS
+              value: "false"
+            - name: PG_EXPORTER_DISABLE_DEFAULT_METRICS
+              value: "false"
+          volumeMounts:
+            - name: queries-config
+              mountPath: /etc/postgres_exporter
+          resources:
+            requests:
+              memory: "128Mi"
+              cpu: "100m"
+            limits:
+              memory: "256Mi"
+              cpu: "200m"
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 9187
+            initialDelaySeconds: 10
+            periodSeconds: 10
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 9187
+            initialDelaySeconds: 5
+            periodSeconds: 5
+      volumes:
+        - name: queries-config
+          configMap:
+            name: postgres-exporter-queries
+---
+# Service: postgres_exporter
+apiVersion: v1
+kind: Service
+metadata:
+  name: postgres-exporter
+  namespace: supabase
+  labels:
+    app: supabase-postgres
+    tier: monitoring
+spec:
+  selector:
+    app: postgres-exporter
+  ports:
+    - port: 9187
+      targetPort: 9187
+      name: metrics
+  type: ClusterIP
+
+---
+# ConfigMap: Custom queries for postgres_exporter
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: postgres-exporter-queries
+  namespace: supabase
+data:
+  queries.yaml: |
+    pg_stat_statements:
+      query: |
+        SELECT 
+          queryid,
+          query,
+          calls,
+          total_exec_time / 1000 as total_time_seconds,
+          mean_exec_time / 1000 as mean_time_seconds,
+          stddev_exec_time / 1000 as stddev_time_seconds,
+          rows
+        FROM pg_stat_statements
+        WHERE calls > 100
+        ORDER BY total_exec_time DESC
+        LIMIT 100
+      metrics:
+        - queryid:
+            usage: "LABEL"
+            description: "Query ID"
+        - query:
+            usage: "LABEL"
+            description: "Query text"
+        - calls:
+            usage: "COUNTER"
+            description: "Number of calls"
+        - total_time_seconds:
+            usage: "COUNTER"
+            description: "Total execution time in seconds"
+        - mean_time_seconds:
+            usage: "GAUGE"
+            description: "Mean execution time in seconds"
+        - stddev_time_seconds:
+            usage: "GAUGE"
+            description: "Standard deviation of execution time"
+        - rows:
+            usage: "COUNTER"
+            description: "Total rows returned"
+    
+    pg_long_running_queries:
+      query: |
+        SELECT 
+          pid,
+          usename,
+          datname,
+          state,
+          extract(epoch from (now() - query_start)) as query_duration_seconds,
+          left(query, 100) as query_short
+        FROM pg_stat_activity
+        WHERE state = 'active'
+          AND query_start < now() - interval '1 minute'
+        ORDER BY query_start
+      metrics:
+        - pid:
+            usage: "LABEL"
+        - usename:
+            usage: "LABEL"
+        - datname:
+            usage: "LABEL"
+        - state:
+            usage: "LABEL"
+        - query_duration_seconds:
+            usage: "GAUGE"
+            description: "Query duration in seconds"
+        - query_short:
+            usage: "LABEL"
+    
+    pg_locks:
+      query: |
+        SELECT 
+          count(*) as lock_count,
+          mode
+        FROM pg_locks
+        WHERE NOT granted
+        GROUP BY mode
+      metrics:
+        - mode:
+            usage: "LABEL"
+        - lock_count:
+            usage: "GAUGE"
+            description: "Number of waiting locks"
+    
+    pg_replication_slots:
+      query: |
+        SELECT 
+          slot_name,
+          plugin,
+          slot_type,
+          active,
+          restart_lsn,
+          confirmed_flush_lsn
+        FROM pg_replication_slots
+      metrics:
+        - slot_name:
+            usage: "LABEL"
+        - plugin:
+            usage: "LABEL"
+        - slot_type:
+            usage: "LABEL"
+        - active:
+            usage: "GAUGE"
+        - restart_lsn:
+            usage: "LABEL"
+        - confirmed_flush_lsn:
+            usage: "LABEL"
+
+---
+# NetworkPolicy: Allow prometheus scraping
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-prometheus-scraping
+  namespace: supabase
+spec:
+  podSelector:
+    matchLabels:
+      tier: monitoring
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              name: monitoring
+        - podSelector:
+            matchLabels:
+              app: prometheus
+      ports:
+        - protocol: TCP
+          port: 9187
+
+---
+# NOTES:
+# 1. Apply ServiceMonitors: kubectl apply -n supabase -f EVID-P07-sre-monitoring-supabase-20260227.yaml
+# 2. Apply PrometheusRules: kubectl apply -n monitoring -f EVID-P07-sre-monitoring-supabase-20260227.yaml
+# 3. Dashboards are auto-loaded by Grafana via ConfigMap labels
+# 4. Secret supabase-postgres-exporter must be created separately with connection string
+# 5. All alerts route to PagerDuty/Opsgenie via Alertmanager configuration
+# 6. Healthcare compliance: All PHI metrics are anonymized, audit logs retained for 6 years
+# =============================================================================

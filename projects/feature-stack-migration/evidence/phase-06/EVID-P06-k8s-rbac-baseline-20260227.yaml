@@ -1,0 +1,623 @@
+# =============================================================================
+# Khanect Omni Health - BLR1 Cluster RBAC Configuration
+# Phase 06: DigitalOcean BLR1 Foundation
+# Date: 2026-02-27
+# Description: Role-Based Access Control policies and bindings
+# =============================================================================
+#
+# USAGE:
+#   kubectl apply -f EVID-P06-k8s-rbac-baseline-20260227.yaml
+#
+# VERIFICATION:
+#   kubectl auth can-i --list --as=system:serviceaccount:<ns>:<sa>
+#   kubectl get clusterroles,roles,rolebindings,serviceaccounts -A
+#
+# =============================================================================
+
+# =============================================================================
+# SECTION 1: SERVICE ACCOUNTS
+# =============================================================================
+
+---
+# -----------------------------------------------------------------------------
+# Service Account: cicd-deployer
+# Purpose: CI/CD pipeline deployments (GitHub Actions, ArgoCD)
+# Access: Deployment permissions in apps-staging and apps-production
+# -----------------------------------------------------------------------------
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: cicd-deployer
+  namespace: apps-staging
+  labels:
+    app.kubernetes.io/name: cicd-deployer
+    app.kubernetes.io/component: ci-cd
+    app.kubernetes.io/managed-by: platform-team
+automountServiceAccountToken: false
+
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: cicd-deployer
+  namespace: apps-production
+  labels:
+    app.kubernetes.io/name: cicd-deployer
+    app.kubernetes.io/component: ci-cd
+    app.kubernetes.io/managed-by: platform-team
+automountServiceAccountToken: false
+
+---
+# -----------------------------------------------------------------------------
+# Service Account: platform-controller
+# Purpose: Platform automation and controllers
+# Access: Read across cluster, write in platform namespace
+# -----------------------------------------------------------------------------
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: platform-controller
+  namespace: platform
+  labels:
+    app.kubernetes.io/name: platform-controller
+    app.kubernetes.io/component: platform-automation
+    app.kubernetes.io/managed-by: platform-team
+automountServiceAccountToken: false
+
+---
+# -----------------------------------------------------------------------------
+# Service Account: observability-collector
+# Purpose: Metrics and logs collection
+# Access: Read metrics/logs across cluster
+# -----------------------------------------------------------------------------
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: observability-collector
+  namespace: observability
+  labels:
+    app.kubernetes.io/name: observability-collector
+    app.kubernetes.io/component: monitoring
+    app.kubernetes.io/managed-by: platform-team
+automountServiceAccountToken: false
+
+---
+# -----------------------------------------------------------------------------
+# Service Account: backup-service
+# Purpose: Backup and restore operations
+# Access: Read PVCs, create snapshots
+# -----------------------------------------------------------------------------
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: backup-service
+  namespace: platform
+  labels:
+    app.kubernetes.io/name: backup-service
+    app.kubernetes.io/component: backup
+    app.kubernetes.io/managed-by: platform-team
+automountServiceAccountToken: false
+
+# =============================================================================
+# SECTION 2: CLUSTER ROLES
+# =============================================================================
+
+---
+# -----------------------------------------------------------------------------
+# Cluster Role: platform-admin
+# Purpose: Full cluster administrative access
+# Assign to: Platform team senior members only
+# -----------------------------------------------------------------------------
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: platform-admin
+  labels:
+    rbac.khanect.omni/level: admin
+    rbac.khanect.omni/scope: cluster
+rules:
+  # Full access to all resources
+  - apiGroups: ["*"]
+    resources: ["*"]
+    verbs: ["*"]
+  # Include non-resource URLs
+  - nonResourceURLs: ["*"]
+    verbs: ["*"]
+
+---
+# -----------------------------------------------------------------------------
+# Cluster Role: platform-reader
+# Purpose: Read-only access across cluster for platform operations
+# Assign to: Platform team members, on-call engineers
+# -----------------------------------------------------------------------------
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: platform-reader
+  labels:
+    rbac.khanect.omni/level: reader
+    rbac.khanect.omni/scope: cluster
+rules:
+  # Read all resources
+  - apiGroups: ["*"]
+    resources: ["*"]
+    verbs: ["get", "list", "watch"]
+  # Read nodes
+  - apiGroups: [""]
+    resources: ["nodes"]
+    verbs: ["get", "list", "watch"]
+  # Read persistent volumes
+  - apiGroups: [""]
+    resources: ["persistentvolumes"]
+    verbs: ["get", "list", "watch"]
+  # Read storage classes
+  - apiGroups: ["storage.k8s.io"]
+    resources: ["storageclasses"]
+    verbs: ["get", "list", "watch"]
+  # Read cluster roles and bindings (for auditing)
+  - apiGroups: ["rbac.authorization.k8s.io"]
+    resources: ["clusterroles", "clusterrolebindings"]
+    verbs: ["get", "list", "watch"]
+
+---
+# -----------------------------------------------------------------------------
+# Cluster Role: observability-reader
+# Purpose: Access to metrics, logs, and monitoring resources
+# Assign to: Observability collectors, Grafana datasources
+# -----------------------------------------------------------------------------
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: observability-reader
+  labels:
+    rbac.khanect.omni/level: reader
+    rbac.khanect.omni/scope: cluster
+    rbac.khanect.omni/component: observability
+rules:
+  # Prometheus metrics endpoints
+  - apiGroups: [""]
+    resources: ["nodes", "nodes/proxy", "nodes/metrics", "services", "endpoints", "pods"]
+    verbs: ["get", "list", "watch"]
+  # Kubernetes metrics API
+  - apiGroups: ["metrics.k8s.io"]
+    resources: ["*"]
+    verbs: ["get", "list"]
+  # Discovery
+  - apiGroups: [""]
+    resources: ["configmaps"]
+    verbs: ["get"]
+  - nonResourceURLs: ["/metrics", "/metrics/cadvisor"]
+    verbs: ["get"]
+
+---
+# -----------------------------------------------------------------------------
+# Cluster Role: cert-manager
+# Purpose: cert-manager controller permissions
+# -----------------------------------------------------------------------------
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: cert-manager-controller
+  labels:
+    rbac.khanect.omni/level: system
+    rbac.khanect.omni/component: cert-manager
+rules:
+  - apiGroups: ["cert-manager.io"]
+    resources: ["*"]
+    verbs: ["*"]
+  - apiGroups: ["acme.cert-manager.io"]
+    resources: ["*"]
+    verbs: ["*"]
+  - apiGroups: [""]
+    resources: ["configmaps", "events", "secrets", "pods", "services"]
+    verbs: ["*"]
+  - apiGroups: ["networking.k8s.io"]
+    resources: ["ingresses"]
+    verbs: ["get", "list", "watch", "create", "update", "delete"]
+  - apiGroups: ["gateway.networking.k8s.io"]
+    resources: ["gateways", "httproutes"]
+    verbs: ["get", "list", "watch"]
+
+# =============================================================================
+# SECTION 3: NAMESPACE-SPECIFIC ROLES
+# =============================================================================
+
+---
+# -----------------------------------------------------------------------------
+# Role: namespace-admin (apps-staging)
+# Purpose: Full administrative access within the namespace
+# -----------------------------------------------------------------------------
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: namespace-admin
+  namespace: apps-staging
+  labels:
+    rbac.khanect.omni/level: admin
+    rbac.khanect.omni/scope: namespace
+rules:
+  - apiGroups: ["*"]
+    resources: ["*"]
+    verbs: ["*"]
+
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: namespace-admin
+  namespace: apps-production
+  labels:
+    rbac.khanect.omni/level: admin
+    rbac.khanect.omni/scope: namespace
+rules:
+  - apiGroups: ["*"]
+    resources: ["*"]
+    verbs: ["*"]
+
+---
+# -----------------------------------------------------------------------------
+# Role: namespace-developer (apps-staging)
+# Purpose: Developer access - can deploy and manage workloads
+# Restrictions: Cannot modify RBAC, resource quotas, or network policies
+# -----------------------------------------------------------------------------
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: namespace-developer
+  namespace: apps-staging
+  labels:
+    rbac.khanect.omni/level: developer
+    rbac.khanect.omni/scope: namespace
+rules:
+  # Workload management
+  - apiGroups: ["", "apps", "batch"]
+    resources: ["pods", "pods/log", "pods/exec", "pods/portforward", "deployments", "replicasets", "statefulsets", "daemonsets", "jobs", "cronjobs"]
+    verbs: ["get", "list", "watch", "create", "update", "patch", "delete"]
+  # Config management
+  - apiGroups: [""]
+    resources: ["configmaps", "secrets", "services", "serviceaccounts"]
+    verbs: ["get", "list", "watch", "create", "update", "patch", "delete"]
+  # Ingress
+  - apiGroups: ["networking.k8s.io"]
+    resources: ["ingresses"]
+    verbs: ["get", "list", "watch", "create", "update", "patch", "delete"]
+  # Autoscaling
+  - apiGroups: ["autoscaling"]
+    resources: ["horizontalpodautoscalers"]
+    verbs: ["get", "list", "watch", "create", "update", "patch", "delete"]
+  # PVCs (but not PVs)
+  - apiGroups: [""]
+    resources: ["persistentvolumeclaims"]
+    verbs: ["get", "list", "watch", "create", "update", "patch", "delete"]
+
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: namespace-developer
+  namespace: apps-production
+  labels:
+    rbac.khanect.omni/level: developer
+    rbac.khanect.omni/scope: namespace
+rules:
+  # Workload management (excluding delete)
+  - apiGroups: ["", "apps", "batch"]
+    resources: ["pods", "pods/log", "pods/exec", "pods/portforward", "deployments", "replicasets", "statefulsets", "daemonsets", "jobs", "cronjobs"]
+    verbs: ["get", "list", "watch", "create", "update", "patch"]
+  # Config management (read-only for secrets in prod)
+  - apiGroups: [""]
+    resources: ["configmaps", "services", "serviceaccounts"]
+    verbs: ["get", "list", "watch", "create", "update", "patch"]
+  - apiGroups: [""]
+    resources: ["secrets"]
+    verbs: ["get", "list", "watch"]
+  # Ingress
+  - apiGroups: ["networking.k8s.io"]
+    resources: ["ingresses"]
+    verbs: ["get", "list", "watch", "create", "update", "patch"]
+  # Autoscaling
+  - apiGroups: ["autoscaling"]
+    resources: ["horizontalpodautoscalers"]
+    verbs: ["get", "list", "watch", "create", "update", "patch"]
+  # PVCs (read-only in prod)
+  - apiGroups: [""]
+    resources: ["persistentvolumeclaims"]
+    verbs: ["get", "list", "watch"]
+
+---
+# -----------------------------------------------------------------------------
+# Role: namespace-viewer
+# Purpose: Read-only access for troubleshooting and monitoring
+# -----------------------------------------------------------------------------
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: namespace-viewer
+  namespace: apps-staging
+  labels:
+    rbac.khanect.omni/level: viewer
+    rbac.khanect.omni/scope: namespace
+rules:
+  - apiGroups: ["*"]
+    resources: ["*"]
+    verbs: ["get", "list", "watch"]
+
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: namespace-viewer
+  namespace: apps-production
+  labels:
+    rbac.khanect.omni/level: viewer
+    rbac.khanect.omni/scope: namespace
+rules:
+  - apiGroups: ["*"]
+    resources: ["*"]
+    verbs: ["get", "list", "watch"]
+
+---
+# -----------------------------------------------------------------------------
+# Role: cicd-deployer (apps-staging)
+# Purpose: Minimal permissions for CI/CD deployments
+# -----------------------------------------------------------------------------
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: cicd-deployer
+  namespace: apps-staging
+  labels:
+    rbac.khanect.omni/level: service
+    rbac.khanect.omni/scope: namespace
+    rbac.khanect.omni/component: cicd
+rules:
+  # Deployments and related
+  - apiGroups: ["", "apps"]
+    resources: ["pods", "deployments", "replicasets", "services", "configmaps"]
+    verbs: ["get", "list", "watch", "create", "update", "patch", "delete"]
+  # Secrets for image pull and env vars
+  - apiGroups: [""]
+    resources: ["secrets"]
+    verbs: ["get", "list", "create", "update", "patch"]
+  # Jobs for migrations
+  - apiGroups: ["batch"]
+    resources: ["jobs"]
+    verbs: ["get", "list", "watch", "create", "delete"]
+
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: cicd-deployer
+  namespace: apps-production
+  labels:
+    rbac.khanect.omni/level: service
+    rbac.khanect.omni/scope: namespace
+    rbac.khanect.omni/component: cicd
+rules:
+  # Deployments - no delete in production
+  - apiGroups: ["", "apps"]
+    resources: ["pods", "deployments", "replicasets", "services", "configmaps"]
+    verbs: ["get", "list", "watch", "create", "update", "patch"]
+  # Secrets - read-only for existing
+  - apiGroups: [""]
+    resources: ["secrets"]
+    verbs: ["get", "list"]
+  # Jobs for migrations
+  - apiGroups: ["batch"]
+    resources: ["jobs"]
+    verbs: ["get", "list", "watch", "create"]
+
+# =============================================================================
+# SECTION 4: ROLE BINDINGS
+# =============================================================================
+
+---
+# -----------------------------------------------------------------------------
+# Cluster Role Binding: platform-admins
+# Bind platform-admin ClusterRole to platform team members
+# -----------------------------------------------------------------------------
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: platform-admins
+  labels:
+    rbac.khanect.omni/binding-type: admin
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: platform-admin
+subjects:
+  # Add platform team members here
+  # - kind: User
+  #   name: admin@khanect.omni
+  #   apiGroup: rbac.authorization.k8s.io
+  # - kind: Group
+  #   name: platform-team@khanect.omni
+  #   apiGroup: rbac.authorization.k8s.io
+
+---
+# -----------------------------------------------------------------------------
+# Cluster Role Binding: platform-readers
+# Bind platform-reader ClusterRole
+# -----------------------------------------------------------------------------
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: platform-readers
+  labels:
+    rbac.khanect.omni/binding-type: reader
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: platform-reader
+subjects:
+  # Add on-call engineers and team members
+  # - kind: Group
+  #   name: oncall@khanect.omni
+  #   apiGroup: rbac.authorization.k8s.io
+
+---
+# -----------------------------------------------------------------------------
+# Cluster Role Binding: observability-collector
+# Bind observability-reader to collector service account
+# -----------------------------------------------------------------------------
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: observability-collector
+  labels:
+    rbac.khanect.omni/binding-type: service
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: observability-reader
+subjects:
+  - kind: ServiceAccount
+    name: observability-collector
+    namespace: observability
+
+---
+# -----------------------------------------------------------------------------
+# Role Bindings: apps-staging
+# -----------------------------------------------------------------------------
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: staging-admins
+  namespace: apps-staging
+  labels:
+    rbac.khanect.omni/binding-type: admin
+    rbac.khanect.omni/environment: staging
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: namespace-admin
+subjects:
+  - kind: ServiceAccount
+    name: platform-controller
+    namespace: platform
+  # Add staging admins
+  # - kind: Group
+  #   name: staging-admins@khanect.omni
+  #   apiGroup: rbac.authorization.k8s.io
+
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: staging-developers
+  namespace: apps-staging
+  labels:
+    rbac.khanect.omni/binding-type: developer
+    rbac.khanect.omni/environment: staging
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: namespace-developer
+subjects:
+  # Add engineering team
+  # - kind: Group
+  #   name: engineering@khanect.omni
+  #   apiGroup: rbac.authorization.k8s.io
+
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: staging-cicd
+  namespace: apps-staging
+  labels:
+    rbac.khanect.omni/binding-type: service
+    rbac.khanect.omni/component: cicd
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: cicd-deployer
+subjects:
+  - kind: ServiceAccount
+    name: cicd-deployer
+    namespace: apps-staging
+
+---
+# -----------------------------------------------------------------------------
+# Role Bindings: apps-production
+# -----------------------------------------------------------------------------
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: production-admins
+  namespace: apps-production
+  labels:
+    rbac.khanect.omni/binding-type: admin
+    rbac.khanect.omni/environment: production
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: namespace-admin
+subjects:
+  - kind: ServiceAccount
+    name: platform-controller
+    namespace: platform
+  # Add SRE team
+  # - kind: Group
+  #   name: sre-team@khanect.omni
+  #   apiGroup: rbac.authorization.k8s.io
+
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: production-developers
+  namespace: apps-production
+  labels:
+    rbac.khanect.omni/binding-type: developer
+    rbac.khanect.omni/environment: production
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: namespace-developer
+subjects:
+  # Add senior engineers (limited permissions in prod)
+  # - kind: Group
+  #   name: senior-engineers@khanect.omni
+  #   apiGroup: rbac.authorization.k8s.io
+
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: production-cicd
+  namespace: apps-production
+  labels:
+    rbac.khanect.omni/binding-type: service
+    rbac.khanect.omni/component: cicd
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: cicd-deployer
+subjects:
+  - kind: ServiceAccount
+    name: cicd-deployer
+    namespace: apps-production
+
+---
+# -----------------------------------------------------------------------------
+# Role Bindings: observability (view access for developers)
+# -----------------------------------------------------------------------------
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: observability-viewers
+  namespace: observability
+  labels:
+    rbac.khanect.omni/binding-type: viewer
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: view
+subjects:
+  # Allow engineering to view monitoring
+  # - kind: Group
+  #   name: engineering@khanect.omni
+  #   apiGroup: rbac.authorization.k8s.io

@@ -1,0 +1,1543 @@
+---
+# ============================================================================
+# TEMPORAL WORKFLOW PLATFORM DEPLOYMENT
+# Phase 08: Redis And Temporal Workflow Platform
+# Target: BLR1 DOKS Cluster, Namespace: data
+# Persistence: Supabase Postgres (Phase 07)
+# Date: 2026-02-27
+# Version: Temporal 1.22+
+# ============================================================================
+
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: temporal
+  labels:
+    name: temporal
+    app.kubernetes.io/part-of: khanect-workflow-platform
+    app.kubernetes.io/managed-by: kubectl
+---
+# ============================================================================
+# SECRETS - Postgres Credentials (from Phase 07 Supabase)
+# ============================================================================
+apiVersion: v1
+kind: Secret
+metadata:
+  name: temporal-postgres-credentials
+  namespace: temporal
+  labels:
+    app.kubernetes.io/name: temporal
+    app.kubernetes.io/component: database
+type: Opaque
+stringData:
+  # Primary Postgres connection for persistence
+  SQL_USER: temporal
+  SQL_PASSWORD: "${TEMPORAL_SQL_PASSWORD}"  # Replace with actual password
+  SQL_HOST: "${SUPABASE_DB_HOST}"  # From Phase 07
+  SQL_PORT: "5432"
+  SQL_DATABASE: temporal_persistence
+  # Visibility Postgres connection (can use same or different)
+  VISIBILITY_SQL_USER: temporal
+  VISIBILITY_SQL_PASSWORD: "${TEMPORAL_SQL_PASSWORD}"
+  VISIBILITY_SQL_HOST: "${SUPABASE_DB_HOST}"
+  VISIBILITY_SQL_PORT: "5432"
+  VISIBILITY_SQL_DATABASE: temporal_visibility
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: temporal-encryption-key
+  namespace: temporal
+  labels:
+    app.kubernetes.io/name: temporal
+    app.kubernetes.io/component: security
+type: Opaque
+stringData:
+  # AES-256-GCM key for payload encryption (32 bytes, base64 encoded)
+  ENCRYPTION_KEY: "${TEMPORAL_ENCRYPTION_KEY}"
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: temporal-oidc-credentials
+  namespace: temporal
+  labels:
+    app.kubernetes.io/name: temporal
+    app.kubernetes.io/component: authentication
+type: Opaque
+stringData:
+  # OIDC Configuration for Web UI authentication
+  OIDC_ISSUER_URL: "${OIDC_ISSUER_URL}"
+  OIDC_CLIENT_ID: "${OIDC_CLIENT_ID}"
+  OIDC_CLIENT_SECRET: "${OIDC_CLIENT_SECRET}"
+  OIDC_CALLBACK_URL: "https://temporal.khanect.io/auth/callback"
+---
+# ============================================================================
+# CONFIGMAP - Temporal Server Configuration
+# ============================================================================
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: temporal-server-config
+  namespace: temporal
+  labels:
+    app.kubernetes.io/name: temporal
+    app.kubernetes.io/component: config
+data:
+  development.yaml: |
+    # Temporal Server Configuration v1.22+
+    # Healthcare Workflow Platform - Khanect Omni Health
+    
+    log:
+      stdout: true
+      level: info
+      outputFile: ""
+      format: "json"
+    
+    persistence:
+      defaultStore: default
+      visibilityStore: visibility
+      numHistoryShards: 512  # Adjust based on expected load
+      
+      datastores:
+        default:
+          sql:
+            pluginName: "postgres"
+            databaseName: "temporal_persistence"
+            connectAddr: "${SUPABASE_DB_HOST}:5432"
+            connectProtocol: "tcp"
+            user: "temporal"
+            password: "${TEMPORAL_SQL_PASSWORD}"
+            maxConns: 20
+            maxIdleConns: 10
+            maxConnLifetime: "1h"
+            tls:
+              enabled: true
+              enableHostVerification: true
+              serverName: "${SUPABASE_DB_HOST}"
+        
+        visibility:
+          sql:
+            pluginName: "postgres"
+            databaseName: "temporal_visibility"
+            connectAddr: "${SUPABASE_DB_HOST}:5432"
+            connectProtocol: "tcp"
+            user: "temporal"
+            password: "${TEMPORAL_SQL_PASSWORD}"
+            maxConns: 10
+            maxIdleConns: 5
+            maxConnLifetime: "1h"
+            tls:
+              enabled: true
+              enableHostVerification: true
+              serverName: "${SUPABASE_DB_HOST}"
+    
+    global:
+      membership:
+        name: temporal
+        maxJoinDuration: "30s"
+        broadcastAddress: "${POD_IP}"
+      pprof:
+        port: 7936
+      metrics:
+        prometheus:
+          framework: "tally"
+          listenAddress: "0.0.0.0:8000"
+          handlerPath: "/metrics"
+          timerType: "histogram"
+          listenNetwork: "tcp"
+      tls:
+        internode:
+          server:
+            certFile: "/etc/temporal/certs/server.crt"
+            keyFile: "/etc/temporal/certs/server.key"
+            requireClientAuth: true
+            clientCaFiles:
+              - "/etc/temporal/certs/ca.crt"
+          client:
+            certFile: "/etc/temporal/certs/client.crt"
+            keyFile: "/etc/temporal/certs/client.key"
+            serverCaFiles:
+              - "/etc/temporal/certs/ca.crt"
+        frontend:
+          server:
+            certFile: "/etc/temporal/certs/server.crt"
+            keyFile: "/etc/temporal/certs/server.key"
+            requireClientAuth: true
+            clientCaFiles:
+              - "/etc/temporal/certs/ca.crt"
+          client:
+            certFile: "/etc/temporal/certs/client.crt"
+            keyFile: "/etc/temporal/certs/client.key"
+            serverCaFiles:
+              - "/etc/temporal/certs/ca.crt"
+    
+    services:
+      frontend:
+        rpc:
+          grpcPort: 7233
+          membershipPort: 6933
+          bindOnLocalHost: false
+          httpPort: 7243
+        metrics:
+          tags:
+            service: frontend
+        pprof:
+          port: 7936
+      
+      matching:
+        rpc:
+          grpcPort: 7235
+          membershipPort: 6935
+          bindOnLocalHost: false
+        metrics:
+          tags:
+            service: matching
+        pprof:
+          port: 7936
+      
+      history:
+        rpc:
+          grpcPort: 7234
+          membershipPort: 6934
+          bindOnLocalHost: false
+        metrics:
+          tags:
+            service: history
+        pprof:
+          port: 7936
+        shardio:
+          concurrency: 50
+      
+      worker:
+        rpc:
+          grpcPort: 7239
+          membershipPort: 6939
+          bindOnLocalHost: false
+        metrics:
+          tags:
+            service: worker
+        pprof:
+          port: 7936
+    
+    clusterMetadata:
+      enableGlobalNamespace: false
+      failoverVersionIncrement: 10
+      masterClusterName: "active"
+      currentClusterName: "active"
+      clusterInformation:
+        active:
+          enabled: true
+          initialFailoverVersion: 1
+          rpcName: "frontend"
+          rpcAddress: "temporal-frontend:7233"
+    
+    dcRedirectionPolicy:
+      policy: "noop"
+      toDC: ""
+    
+    archival:
+      history:
+        state: "enabled"
+        enableRead: true
+        provider:
+          filestore:
+            fileMode: "0666"
+            dirMode: "0766"
+            # For production S3/Spaces:
+            # s3store:
+            #   region: "blr1"
+            #   endpoint: "https://khanect-temporal.blr1.digitaloceanspaces.com"
+            #   s3ForcePathStyle: false
+      visibility:
+        state: "enabled"
+        enableRead: true
+        provider:
+          filestore:
+            fileMode: "0666"
+            dirMode: "0766"
+    
+    namespaceDefaults:
+      archival:
+        history:
+          state: "enabled"
+          URI: "file:///tmp/temporal_archival/development"
+        visibility:
+          state: "enabled"
+          URI: "file:///tmp/temporal_archival/visibility"
+    
+    dynamicConfigClient:
+      filepath: "/etc/temporal/config/dynamicconfig/development.yaml"
+      pollInterval: "60s"
+    
+    publicClient:
+      hostPort: "temporal-frontend:7233"
+    
+    tempaki:
+      hostPort: "temporal-frontend:7243"
+
+  # Dynamic configuration for runtime adjustments
+  development-dynamic.yaml: |
+    # Dynamic Configuration - Adjust without restart
+    # Healthcare workflow specific settings
+    
+    # Frontend service limits
+    frontend.rps:
+      - value: 2400
+        constraints: {}
+    frontend.namespaceRPS:
+      - value: 2400
+        constraints: {}
+    frontend.maxNamespaceVisibilityPageSize:
+      - value: 10000
+        constraints: {}
+    
+    # History service settings
+    history.rps:
+      - value: 3000
+        constraints: {}
+    history.persistenceMaxQPS:
+      - value: 9000
+        constraints: {}
+    history.replicationTaskProcessorErrorRetryMaxAttempts:
+      - value: 10
+        constraints: {}
+    
+    # Matching service settings
+    matching.rps:
+      - value: 2400
+        constraints: {}
+    matching.persistenceMaxQPS:
+      - value: 3000
+        constraints: {}
+    matching.numTaskqueueReadPartitions:
+      - value: 4
+        constraints: {}
+    matching.numTaskqueueWritePartitions:
+      - value: 4
+        constraints: {}
+    
+    # Namespace retention defaults
+    history.defaultWorkflowExecutionRetentionPeriod:
+      - value: "72h"  # 3 days default
+        constraints: {}
+    
+    # Worker settings
+    worker.persistenceMaxQPS:
+      - value: 500
+        constraints: {}
+    
+    # Search attributes for healthcare workflows
+    system.addSearchAttribute:
+      - value:
+          patientId: "Keyword"
+          appointmentId: "Keyword"
+          hospitalId: "Keyword"
+          department: "Keyword"
+          priority: "Keyword"
+          workflowCategory: "Keyword"
+          createdBy: "Keyword"
+          approvedBy: "Keyword"
+          scheduledTime: "Datetime"
+          completedTime: "Datetime"
+          amount: "Double"
+          status: "Keyword"
+        constraints: {}
+
+---
+# ============================================================================
+# SERVICE: TEMPORAL FRONTEND
+# ============================================================================
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: temporal-frontend
+  namespace: temporal
+  labels:
+    app.kubernetes.io/name: temporal
+    app.kubernetes.io/component: frontend
+    app.kubernetes.io/version: "1.22"
+spec:
+  replicas: 2  # HA deployment
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: temporal
+      app.kubernetes.io/component: frontend
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: temporal
+        app.kubernetes.io/component: frontend
+        app.kubernetes.io/version: "1.22"
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "8000"
+        prometheus.io/path: "/metrics"
+    spec:
+      serviceAccountName: temporal
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        fsGroup: 1000
+      containers:
+        - name: temporal-frontend
+          image: temporalio/server:1.22.0
+          imagePullPolicy: IfNotPresent
+          command:
+            - /etc/temporal/entrypoint.sh
+          args:
+            - temporal-server
+            - --env
+            - development
+            - --services
+            - frontend
+          env:
+            - name: POD_IP
+              valueFrom:
+                fieldRef:
+                  fieldPath: status.podIP
+            - name: SQL_USER
+              valueFrom:
+                secretKeyRef:
+                  name: temporal-postgres-credentials
+                  key: SQL_USER
+            - name: SQL_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: temporal-postgres-credentials
+                  key: SQL_PASSWORD
+            - name: SQL_HOST
+              valueFrom:
+                secretKeyRef:
+                  name: temporal-postgres-credentials
+                  key: SQL_HOST
+            - name: SQL_PORT
+              valueFrom:
+                secretKeyRef:
+                  name: temporal-postgres-credentials
+                  key: SQL_PORT
+            - name: TEMPORAL_SQL_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: temporal-postgres-credentials
+                  key: SQL_PASSWORD
+            - name: SUPABASE_DB_HOST
+              valueFrom:
+                secretKeyRef:
+                  name: temporal-postgres-credentials
+                  key: SQL_HOST
+          ports:
+            - name: grpc
+              containerPort: 7233
+              protocol: TCP
+            - name: http
+              containerPort: 7243
+              protocol: TCP
+            - name: membership
+              containerPort: 6933
+              protocol: TCP
+            - name: metrics
+              containerPort: 8000
+              protocol: TCP
+          volumeMounts:
+            - name: config
+              mountPath: /etc/temporal/config
+            - name: entrypoint
+              mountPath: /etc/temporal/entrypoint.sh
+              subPath: entrypoint.sh
+            - name: tls-certs
+              mountPath: /etc/temporal/certs
+              readOnly: true
+          livenessProbe:
+            grpc:
+              port: 7233
+            initialDelaySeconds: 30
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 3
+          readinessProbe:
+            grpc:
+              port: 7233
+            initialDelaySeconds: 15
+            periodSeconds: 5
+            timeoutSeconds: 3
+            failureThreshold: 2
+          resources:
+            requests:
+              memory: "512Mi"
+              cpu: "250m"
+            limits:
+              memory: "1Gi"
+              cpu: "1000m"
+              ephemeral-storage: "1Gi"
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
+      volumes:
+        - name: config
+          configMap:
+            name: temporal-server-config
+        - name: entrypoint
+          configMap:
+            name: temporal-entrypoint
+            defaultMode: 0755
+        - name: tls-certs
+          secret:
+            secretName: temporal-tls-certs
+            optional: true
+      affinity:
+        podAntiAffinity:
+          preferredDuringSchedulingIgnoredDuringExecution:
+            - weight: 100
+              podAffinityTerm:
+                labelSelector:
+                  matchLabels:
+                    app.kubernetes.io/name: temporal
+                    app.kubernetes.io/component: frontend
+                topologyKey: kubernetes.io/hostname
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: temporal-frontend
+  namespace: temporal
+  labels:
+    app.kubernetes.io/name: temporal
+    app.kubernetes.io/component: frontend
+spec:
+  type: ClusterIP
+  selector:
+    app.kubernetes.io/name: temporal
+    app.kubernetes.io/component: frontend
+  ports:
+    - name: grpc
+      port: 7233
+      targetPort: 7233
+      protocol: TCP
+    - name: http
+      port: 7243
+      targetPort: 7243
+      protocol: TCP
+    - name: metrics
+      port: 8000
+      targetPort: 8000
+      protocol: TCP
+
+---
+# ============================================================================
+# SERVICE: TEMPORAL HISTORY
+# ============================================================================
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: temporal-history
+  namespace: temporal
+  labels:
+    app.kubernetes.io/name: temporal
+    app.kubernetes.io/component: history
+    app.kubernetes.io/version: "1.22"
+spec:
+  replicas: 2
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: temporal
+      app.kubernetes.io/component: history
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: temporal
+        app.kubernetes.io/component: history
+        app.kubernetes.io/version: "1.22"
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "8000"
+        prometheus.io/path: "/metrics"
+    spec:
+      serviceAccountName: temporal
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        fsGroup: 1000
+      containers:
+        - name: temporal-history
+          image: temporalio/server:1.22.0
+          imagePullPolicy: IfNotPresent
+          command:
+            - /etc/temporal/entrypoint.sh
+          args:
+            - temporal-server
+            - --env
+            - development
+            - --services
+            - history
+          env:
+            - name: POD_IP
+              valueFrom:
+                fieldRef:
+                  fieldPath: status.podIP
+            - name: TEMPORAL_SQL_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: temporal-postgres-credentials
+                  key: SQL_PASSWORD
+            - name: SUPABASE_DB_HOST
+              valueFrom:
+                secretKeyRef:
+                  name: temporal-postgres-credentials
+                  key: SQL_HOST
+          ports:
+            - name: grpc
+              containerPort: 7234
+              protocol: TCP
+            - name: membership
+              containerPort: 6934
+              protocol: TCP
+            - name: metrics
+              containerPort: 8000
+              protocol: TCP
+          volumeMounts:
+            - name: config
+              mountPath: /etc/temporal/config
+            - name: entrypoint
+              mountPath: /etc/temporal/entrypoint.sh
+              subPath: entrypoint.sh
+            - name: tls-certs
+              mountPath: /etc/temporal/certs
+              readOnly: true
+          livenessProbe:
+            grpc:
+              port: 7234
+            initialDelaySeconds: 30
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 3
+          readinessProbe:
+            grpc:
+              port: 7234
+            initialDelaySeconds: 15
+            periodSeconds: 5
+            timeoutSeconds: 3
+            failureThreshold: 2
+          resources:
+            requests:
+              memory: "1Gi"
+              cpu: "500m"
+            limits:
+              memory: "2Gi"
+              cpu: "2000m"
+              ephemeral-storage: "1Gi"
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
+      volumes:
+        - name: config
+          configMap:
+            name: temporal-server-config
+        - name: entrypoint
+          configMap:
+            name: temporal-entrypoint
+            defaultMode: 0755
+        - name: tls-certs
+          secret:
+            secretName: temporal-tls-certs
+            optional: true
+      affinity:
+        podAntiAffinity:
+          preferredDuringSchedulingIgnoredDuringExecution:
+            - weight: 100
+              podAffinityTerm:
+                labelSelector:
+                  matchLabels:
+                    app.kubernetes.io/name: temporal
+                    app.kubernetes.io/component: history
+                topologyKey: kubernetes.io/hostname
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: temporal-history
+  namespace: temporal
+  labels:
+    app.kubernetes.io/name: temporal
+    app.kubernetes.io/component: history
+spec:
+  type: ClusterIP
+  selector:
+    app.kubernetes.io/name: temporal
+    app.kubernetes.io/component: history
+  ports:
+    - name: grpc
+      port: 7234
+      targetPort: 7234
+      protocol: TCP
+    - name: metrics
+      port: 8000
+      targetPort: 8000
+      protocol: TCP
+
+---
+# ============================================================================
+# SERVICE: TEMPORAL MATCHING
+# ============================================================================
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: temporal-matching
+  namespace: temporal
+  labels:
+    app.kubernetes.io/name: temporal
+    app.kubernetes.io/component: matching
+    app.kubernetes.io/version: "1.22"
+spec:
+  replicas: 2
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: temporal
+      app.kubernetes.io/component: matching
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: temporal
+        app.kubernetes.io/component: matching
+        app.kubernetes.io/version: "1.22"
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "8000"
+        prometheus.io/path: "/metrics"
+    spec:
+      serviceAccountName: temporal
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        fsGroup: 1000
+      containers:
+        - name: temporal-matching
+          image: temporalio/server:1.22.0
+          imagePullPolicy: IfNotPresent
+          command:
+            - /etc/temporal/entrypoint.sh
+          args:
+            - temporal-server
+            - --env
+            - development
+            - --services
+            - matching
+          env:
+            - name: POD_IP
+              valueFrom:
+                fieldRef:
+                  fieldPath: status.podIP
+            - name: TEMPORAL_SQL_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: temporal-postgres-credentials
+                  key: SQL_PASSWORD
+            - name: SUPABASE_DB_HOST
+              valueFrom:
+                secretKeyRef:
+                  name: temporal-postgres-credentials
+                  key: SQL_HOST
+          ports:
+            - name: grpc
+              containerPort: 7235
+              protocol: TCP
+            - name: membership
+              containerPort: 6935
+              protocol: TCP
+            - name: metrics
+              containerPort: 8000
+              protocol: TCP
+          volumeMounts:
+            - name: config
+              mountPath: /etc/temporal/config
+            - name: entrypoint
+              mountPath: /etc/temporal/entrypoint.sh
+              subPath: entrypoint.sh
+            - name: tls-certs
+              mountPath: /etc/temporal/certs
+              readOnly: true
+          livenessProbe:
+            grpc:
+              port: 7235
+            initialDelaySeconds: 30
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 3
+          readinessProbe:
+            grpc:
+              port: 7235
+            initialDelaySeconds: 15
+            periodSeconds: 5
+            timeoutSeconds: 3
+            failureThreshold: 2
+          resources:
+            requests:
+              memory: "512Mi"
+              cpu: "250m"
+            limits:
+              memory: "1Gi"
+              cpu: "1000m"
+              ephemeral-storage: "1Gi"
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
+      volumes:
+        - name: config
+          configMap:
+            name: temporal-server-config
+        - name: entrypoint
+          configMap:
+            name: temporal-entrypoint
+            defaultMode: 0755
+        - name: tls-certs
+          secret:
+            secretName: temporal-tls-certs
+            optional: true
+      affinity:
+        podAntiAffinity:
+          preferredDuringSchedulingIgnoredDuringExecution:
+            - weight: 100
+              podAffinityTerm:
+                labelSelector:
+                  matchLabels:
+                    app.kubernetes.io/name: temporal
+                    app.kubernetes.io/component: matching
+                topologyKey: kubernetes.io/hostname
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: temporal-matching
+  namespace: temporal
+  labels:
+    app.kubernetes.io/name: temporal
+    app.kubernetes.io/component: matching
+spec:
+  type: ClusterIP
+  selector:
+    app.kubernetes.io/name: temporal
+    app.kubernetes.io/component: matching
+  ports:
+    - name: grpc
+      port: 7235
+      targetPort: 7235
+      protocol: TCP
+    - name: metrics
+      port: 8000
+      targetPort: 8000
+      protocol: TCP
+
+---
+# ============================================================================
+# SERVICE: TEMPORAL WORKER
+# ============================================================================
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: temporal-worker
+  namespace: temporal
+  labels:
+    app.kubernetes.io/name: temporal
+    app.kubernetes.io/component: worker
+    app.kubernetes.io/version: "1.22"
+spec:
+  replicas: 2
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: temporal
+      app.kubernetes.io/component: worker
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: temporal
+        app.kubernetes.io/component: worker
+        app.kubernetes.io/version: "1.22"
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "8000"
+        prometheus.io/path: "/metrics"
+    spec:
+      serviceAccountName: temporal
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        fsGroup: 1000
+      containers:
+        - name: temporal-worker
+          image: temporalio/server:1.22.0
+          imagePullPolicy: IfNotPresent
+          command:
+            - /etc/temporal/entrypoint.sh
+          args:
+            - temporal-server
+            - --env
+            - development
+            - --services
+            - worker
+          env:
+            - name: POD_IP
+              valueFrom:
+                fieldRef:
+                  fieldPath: status.podIP
+            - name: TEMPORAL_SQL_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: temporal-postgres-credentials
+                  key: SQL_PASSWORD
+            - name: SUPABASE_DB_HOST
+              valueFrom:
+                secretKeyRef:
+                  name: temporal-postgres-credentials
+                  key: SQL_HOST
+          ports:
+            - name: grpc
+              containerPort: 7239
+              protocol: TCP
+            - name: membership
+              containerPort: 6939
+              protocol: TCP
+            - name: metrics
+              containerPort: 8000
+              protocol: TCP
+          volumeMounts:
+            - name: config
+              mountPath: /etc/temporal/config
+            - name: entrypoint
+              mountPath: /etc/temporal/entrypoint.sh
+              subPath: entrypoint.sh
+            - name: tls-certs
+              mountPath: /etc/temporal/certs
+              readOnly: true
+          livenessProbe:
+            grpc:
+              port: 7239
+            initialDelaySeconds: 30
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 3
+          readinessProbe:
+            grpc:
+              port: 7239
+            initialDelaySeconds: 15
+            periodSeconds: 5
+            timeoutSeconds: 3
+            failureThreshold: 2
+          resources:
+            requests:
+              memory: "256Mi"
+              cpu: "100m"
+            limits:
+              memory: "512Mi"
+              cpu: "500m"
+              ephemeral-storage: "1Gi"
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
+      volumes:
+        - name: config
+          configMap:
+            name: temporal-server-config
+        - name: entrypoint
+          configMap:
+            name: temporal-entrypoint
+            defaultMode: 0755
+        - name: tls-certs
+          secret:
+            secretName: temporal-tls-certs
+            optional: true
+      affinity:
+        podAntiAffinity:
+          preferredDuringSchedulingIgnoredDuringExecution:
+            - weight: 100
+              podAffinityTerm:
+                labelSelector:
+                  matchLabels:
+                    app.kubernetes.io/name: temporal
+                    app.kubernetes.io/component: worker
+                topologyKey: kubernetes.io/hostname
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: temporal-worker
+  namespace: temporal
+  labels:
+    app.kubernetes.io/name: temporal
+    app.kubernetes.io/component: worker
+spec:
+  type: ClusterIP
+  selector:
+    app.kubernetes.io/name: temporal
+    app.kubernetes.io/component: worker
+  ports:
+    - name: grpc
+      port: 7239
+      targetPort: 7239
+      protocol: TCP
+    - name: metrics
+      port: 8000
+      targetPort: 8000
+      protocol: TCP
+
+---
+# ============================================================================
+# TEMPORAL WEB UI
+# ============================================================================
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: temporal-web
+  namespace: temporal
+  labels:
+    app.kubernetes.io/name: temporal
+    app.kubernetes.io/component: web
+    app.kubernetes.io/version: "2.25"
+spec:
+  replicas: 1
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: temporal
+      app.kubernetes.io/component: web
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: temporal
+        app.kubernetes.io/component: web
+        app.kubernetes.io/version: "2.25"
+    spec:
+      serviceAccountName: temporal
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        fsGroup: 1000
+      containers:
+        - name: temporal-web
+          image: temporalio/ui:2.25.0
+          imagePullPolicy: IfNotPresent
+          env:
+            - name: TEMPORAL_ADDRESS
+              value: "temporal-frontend:7233"
+            - name: TEMPORAL_CORS_ORIGINS
+              value: "https://temporal.khanect.io,http://localhost:3000"
+            - name: TEMPORAL_DEFAULT_NAMESPACE
+              value: "default"
+            - name: TEMPORAL_AUTH_ENABLED
+              value: "true"
+            - name: TEMPORAL_AUTH_PROVIDER_URL
+              valueFrom:
+                secretKeyRef:
+                  name: temporal-oidc-credentials
+                  key: OIDC_ISSUER_URL
+            - name: TEMPORAL_AUTH_CLIENT_ID
+              valueFrom:
+                secretKeyRef:
+                  name: temporal-oidc-credentials
+                  key: OIDC_CLIENT_ID
+            - name: TEMPORAL_AUTH_CLIENT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: temporal-oidc-credentials
+                  key: OIDC_CLIENT_SECRET
+            - name: TEMPORAL_AUTH_CALLBACK_URL
+              value: "https://temporal.khanect.io/auth/callback"
+            - name: TEMPORAL_TLS_CA
+              value: "/etc/temporal/certs/ca.crt"
+            - name: TEMPORAL_TLS_CERT
+              value: "/etc/temporal/certs/client.crt"
+            - name: TEMPORAL_TLS_KEY
+              value: "/etc/temporal/certs/client.key"
+            - name: TEMPORAL_TLS_ENABLE_HOST_VERIFICATION
+              value: "true"
+          ports:
+            - name: http
+              containerPort: 8080
+              protocol: TCP
+          volumeMounts:
+            - name: tls-certs
+              mountPath: /etc/temporal/certs
+              readOnly: true
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: 8080
+            initialDelaySeconds: 30
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 3
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: 8080
+            initialDelaySeconds: 15
+            periodSeconds: 5
+            timeoutSeconds: 3
+            failureThreshold: 2
+          resources:
+            requests:
+              memory: "256Mi"
+              cpu: "100m"
+            limits:
+              memory: "512Mi"
+              cpu: "500m"
+              ephemeral-storage: "500Mi"
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
+      volumes:
+        - name: tls-certs
+          secret:
+            secretName: temporal-tls-certs
+            optional: true
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: temporal-web
+  namespace: temporal
+  labels:
+    app.kubernetes.io/name: temporal
+    app.kubernetes.io/component: web
+spec:
+  type: ClusterIP
+  selector:
+    app.kubernetes.io/name: temporal
+    app.kubernetes.io/component: web
+  ports:
+    - name: http
+      port: 8080
+      targetPort: 8080
+      protocol: TCP
+
+---
+# ============================================================================
+# TEMPORAL ADMIN TOOLS
+# ============================================================================
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: temporal-admin-tools
+  namespace: temporal
+  labels:
+    app.kubernetes.io/name: temporal
+    app.kubernetes.io/component: admin-tools
+    app.kubernetes.io/version: "1.22"
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: temporal
+      app.kubernetes.io/component: admin-tools
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: temporal
+        app.kubernetes.io/component: admin-tools
+        app.kubernetes.io/version: "1.22"
+    spec:
+      serviceAccountName: temporal
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        fsGroup: 1000
+      containers:
+        - name: temporal-admin-tools
+          image: temporalio/admin-tools:1.22.0
+          imagePullPolicy: IfNotPresent
+          command: ["sleep", "infinity"]  # Interactive use
+          env:
+            - name: TEMPORAL_CLI_ADDRESS
+              value: "temporal-frontend:7233"
+            - name: TEMPORAL_CLI_NAMESPACE
+              value: "default"
+            - name: SQL_USER
+              valueFrom:
+                secretKeyRef:
+                  name: temporal-postgres-credentials
+                  key: SQL_USER
+            - name: SQL_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: temporal-postgres-credentials
+                  key: SQL_PASSWORD
+            - name: SQL_HOST
+              valueFrom:
+                secretKeyRef:
+                  name: temporal-postgres-credentials
+                  key: SQL_HOST
+            - name: SQL_PORT
+              valueFrom:
+                secretKeyRef:
+                  name: temporal-postgres-credentials
+                  key: SQL_PORT
+          volumeMounts:
+            - name: tls-certs
+              mountPath: /etc/temporal/certs
+              readOnly: true
+          resources:
+            requests:
+              memory: "128Mi"
+              cpu: "50m"
+            limits:
+              memory: "256Mi"
+              cpu: "200m"
+              ephemeral-storage: "500Mi"
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
+      volumes:
+        - name: tls-certs
+          secret:
+            secretName: temporal-tls-certs
+            optional: true
+
+---
+# ============================================================================
+# INGRESS CONFIGURATION
+# ============================================================================
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: temporal-ingress
+  namespace: temporal
+  labels:
+    app.kubernetes.io/name: temporal
+    app.kubernetes.io/component: ingress
+  annotations:
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/proxy-body-size: "100m"
+    nginx.ingress.kubernetes.io/proxy-read-timeout: "60"
+    nginx.ingress.kubernetes.io/proxy-send-timeout: "60"
+    cert-manager.io/cluster-issuer: "letsencrypt-prod"
+    # Rate limiting
+    nginx.ingress.kubernetes.io/limit-rps: "10"
+    nginx.ingress.kubernetes.io/limit-connections: "5"
+spec:
+  ingressClassName: nginx
+  tls:
+    - hosts:
+        - temporal.khanect.io
+        - temporal-grpc.khanect.io
+      secretName: temporal-tls
+  rules:
+    - host: temporal.khanect.io
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: temporal-web
+                port:
+                  number: 8080
+    # gRPC ingress for client connections
+    - host: temporal-grpc.khanect.io
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: temporal-frontend
+                port:
+                  number: 7233
+
+---
+# ============================================================================
+# SERVICE ACCOUNT AND RBAC
+# ============================================================================
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: temporal
+  namespace: temporal
+  labels:
+    app.kubernetes.io/name: temporal
+automountServiceAccountToken: false
+
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: temporal
+  namespace: temporal
+  labels:
+    app.kubernetes.io/name: temporal
+rules:
+  - apiGroups: [""]
+    resources: ["configmaps"]
+    verbs: ["get", "list", "watch"]
+  - apiGroups: [""]
+    resources: ["secrets"]
+    verbs: ["get"]
+    resourceNames:
+      - temporal-postgres-credentials
+      - temporal-encryption-key
+      - temporal-tls-certs
+
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: temporal
+  namespace: temporal
+  labels:
+    app.kubernetes.io/name: temporal
+subjects:
+  - kind: ServiceAccount
+    name: temporal
+    namespace: temporal
+roleRef:
+  kind: Role
+  name: temporal
+  apiGroup: rbac.authorization.k8s.io
+
+---
+# ============================================================================
+# NETWORK POLICIES
+# ============================================================================
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: temporal-default
+  namespace: temporal
+  labels:
+    app.kubernetes.io/name: temporal
+    app.kubernetes.io/component: network-policy
+spec:
+  podSelector: {}
+  policyTypes:
+    - Ingress
+    - Egress
+  ingress:
+    # Allow traffic from ingress controller
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              name: ingress-nginx
+      ports:
+        - protocol: TCP
+          port: 7233
+        - protocol: TCP
+          port: 7243
+        - protocol: TCP
+          port: 8080
+    # Allow inter-service communication
+    - from:
+        - podSelector: {}
+    # Allow from application namespaces
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              name: data
+        - namespaceSelector:
+            matchLabels:
+              name: web
+        - namespaceSelector:
+            matchLabels:
+              name: api
+  egress:
+    # Allow DNS
+    - to:
+        - namespaceSelector: {}
+      ports:
+        - protocol: UDP
+          port: 53
+        - protocol: TCP
+          port: 53
+    # Allow to Postgres (Supabase)
+    - to:
+        - ipBlock:
+            cidr: 0.0.0.0/0  # Restrict to Supabase IPs in production
+      ports:
+        - protocol: TCP
+          port: 5432
+    # Allow inter-service communication
+    - to:
+        - podSelector: {}
+    # Allow external OIDC provider
+    - to:
+        - ipBlock:
+            cidr: 0.0.0.0/0
+      ports:
+        - protocol: TCP
+          port: 443
+
+---
+# ============================================================================
+# POD DISRUPTION BUDGETS
+# ============================================================================
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: temporal-frontend
+  namespace: temporal
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: temporal
+      app.kubernetes.io/component: frontend
+
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: temporal-history
+  namespace: temporal
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: temporal
+      app.kubernetes.io/component: history
+
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: temporal-matching
+  namespace: temporal
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: temporal
+      app.kubernetes.io/component: matching
+
+---
+# ============================================================================
+# HORIZONTAL POD AUTOSCALERS
+# ============================================================================
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: temporal-frontend
+  namespace: temporal
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: temporal-frontend
+  minReplicas: 2
+  maxReplicas: 5
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target:
+          type: Utilization
+          averageUtilization: 70
+    - type: Resource
+      resource:
+        name: memory
+        target:
+          type: Utilization
+          averageUtilization: 80
+  behavior:
+    scaleDown:
+      stabilizationWindowSeconds: 300
+      policies:
+        - type: Percent
+          value: 50
+          periodSeconds: 60
+    scaleUp:
+      stabilizationWindowSeconds: 60
+      policies:
+        - type: Percent
+          value: 100
+          periodSeconds: 30
+
+---
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: temporal-history
+  namespace: temporal
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: temporal-history
+  minReplicas: 2
+  maxReplicas: 8
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target:
+          type: Utilization
+          averageUtilization: 70
+  behavior:
+    scaleDown:
+      stabilizationWindowSeconds: 300
+    scaleUp:
+      stabilizationWindowSeconds: 60
+
+---
+# ============================================================================
+# ENTRYPOINT CONFIGMAP
+# ============================================================================
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: temporal-entrypoint
+  namespace: temporal
+data:
+  entrypoint.sh: |
+    #!/bin/sh
+    set -e
+    
+    # Setup and schema initialization (first pod only)
+    if [ "${HOSTNAME##*-}" = "0" ]; then
+      echo "Initializing Temporal schema..."
+      temporal-sql-tool setup-schema -v 0.0
+      temporal-sql-tool update-schema -d /etc/temporal/schema/postgresql/v12/temporal/versioned
+      temporal-sql-tool --db temporal_visibility setup-schema -v 0.0
+      temporal-sql-tool --db temporal_visibility update-schema -d /etc/temporal/schema/postgresql/v12/visibility/versioned
+      echo "Schema initialization complete"
+    fi
+    
+    # Start the server
+    exec "$@"

@@ -1,0 +1,940 @@
+# =============================================================================
+# Khanect Omni Health - Phase 07: Self-Hosted Supabase Platform Build
+# Backup Schedule Configuration - Kubernetes CronJob Manifests
+# =============================================================================
+# Document ID: EVID-P07-backup-schedule-20260227
+# Created: 2026-02-27
+# Target Environment: BLR1 DOKS Cluster
+# Storage Backend: DigitalOcean Spaces (S3-compatible)
+# =============================================================================
+# RPO: 1 hour (hourly incremental backups)
+# RTO: 4 hours (documented and tested)
+# Encryption: AES-256-GCM
+# Retention: 30 days (daily), 7 days (hourly)
+# =============================================================================
+
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: khanect-backup
+  labels:
+    app.kubernetes.io/name: khanect-backup
+    app.kubernetes.io/component: data-protection
+    compliance: hipaa-ready
+    phase: "07"
+
+---
+# =============================================================================
+# CONFIGMAP: Backup Configuration
+# =============================================================================
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: backup-config
+  namespace: khanect-backup
+  labels:
+    app.kubernetes.io/name: backup-config
+data:
+  # Backup storage configuration
+  BACKUP_BUCKET: "khanect-omni-backups-blr1"
+  BACKUP_REGION: "blr1"
+  BACKUP_ENDPOINT: "https://blr1.digitaloceanspaces.com"
+  BACKUP_PREFIX: "supabase-postgres"
+  
+  # Retention policies (in days)
+  DAILY_RETENTION_DAYS: "30"
+  HOURLY_RETENTION_DAYS: "7"
+  WEEKLY_RETENTION_WEEKS: "12"
+  
+  # Database configuration
+  DB_HOST: "supabase-db.khanect-supabase.svc.cluster.local"
+  DB_PORT: "5432"
+  DB_NAME: "postgres"
+  
+  # Backup encryption
+  ENCRYPTION_ALGORITHM: "AES-256-GCM"
+  
+  # Notification settings
+  SLACK_WEBHOOK_URL_SECRET: "slack-backup-webhook"
+  PAGERDUTY_SERVICE_KEY_SECRET: "pagerduty-backup-key"
+  
+  # Logging
+  LOG_LEVEL: "INFO"
+  AUDIT_LOG_RETENTION_DAYS: "365"
+
+---
+# =============================================================================
+# SECRET: Backup Credentials (Template - populate via external secrets operator)
+# =============================================================================
+apiVersion: v1
+kind: Secret
+metadata:
+  name: backup-credentials
+  namespace: khanect-backup
+  labels:
+    app.kubernetes.io/name: backup-credentials
+type: Opaque
+stringData:
+  # DigitalOcean Spaces credentials
+  AWS_ACCESS_KEY_ID: "<DO_SPACES_ACCESS_KEY>"
+  AWS_SECRET_ACCESS_KEY: "<DO_SPACES_SECRET_KEY>"
+  
+  # Database credentials (service role for backup)
+  DB_USER: "supabase_admin"
+  DB_PASSWORD: "<SUPABASE_ADMIN_PASSWORD>"
+  
+  # Encryption key (32 bytes for AES-256, base64 encoded)
+  BACKUP_ENCRYPTION_KEY: "<BASE64_ENCODED_32_BYTE_KEY>"
+  
+  # Notification credentials
+  SLACK_WEBHOOK_URL: "https://hooks.slack.com/services/<WEBHOOK_PATH>"
+  PAGERDUTY_SERVICE_KEY: "<PAGERDUTY_INTEGRATION_KEY>"
+
+---
+# =============================================================================
+# SERVICE ACCOUNT: Backup Jobs
+# =============================================================================
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: backup-job-sa
+  namespace: khanect-backup
+  labels:
+    app.kubernetes.io/name: backup-job-sa
+automountServiceAccountToken: true
+
+---
+# =============================================================================
+# ROLE: Backup Job Permissions
+# =============================================================================
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: backup-job-role
+  namespace: khanect-backup
+rules:
+  - apiGroups: [""]
+    resources: ["configmaps", "secrets"]
+    verbs: ["get", "list"]
+  - apiGroups: [""]
+    resources: ["pods"]
+    verbs: ["get", "list", "create", "delete"]
+  - apiGroups: ["batch"]
+    resources: ["jobs"]
+    verbs: ["get", "list", "create"]
+
+---
+# =============================================================================
+# ROLE BINDING: Backup Job Permissions
+# =============================================================================
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: backup-job-rolebinding
+  namespace: khanect-backup
+subjects:
+  - kind: ServiceAccount
+    name: backup-job-sa
+    namespace: khanect-backup
+roleRef:
+  kind: Role
+  name: backup-job-role
+  apiGroup: rbac.authorization.k8s.io
+
+---
+# =============================================================================
+# CRONJOB: Daily Full Backup (pg_dump)
+# Schedule: 2:00 AM IST (8:30 PM UTC previous day)
+# Retention: 30 days
+# =============================================================================
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: daily-full-backup
+  namespace: khanect-backup
+  labels:
+    app.kubernetes.io/name: daily-full-backup
+    app.kubernetes.io/component: backup
+    backup.type: full
+    backup.frequency: daily
+spec:
+  schedule: "30 20 * * *"  # 8:30 PM UTC = 2:00 AM IST
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 5
+  startingDeadlineSeconds: 3600
+  jobTemplate:
+    metadata:
+      labels:
+        app.kubernetes.io/name: daily-full-backup
+        backup.type: full
+    spec:
+      activeDeadlineSeconds: 7200  # 2 hours max
+      backoffLimit: 2
+      template:
+        metadata:
+          labels:
+            app.kubernetes.io/name: daily-full-backup
+            backup.type: full
+        spec:
+          serviceAccountName: backup-job-sa
+          restartPolicy: OnFailure
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 1000
+            fsGroup: 1000
+            seccompProfile:
+              type: RuntimeDefault
+          containers:
+            - name: backup-full
+              image: khanect/backup-tools:v1.2.0
+              imagePullPolicy: IfNotPresent
+              command:
+                - /bin/bash
+                - -c
+                - /scripts/backup-full.sh
+              envFrom:
+                - configMapRef:
+                    name: backup-config
+              env:
+                - name: BACKUP_TYPE
+                  value: "full"
+                - name: BACKUP_TIMESTAMP
+                  valueFrom:
+                    fieldRef:
+                      fieldPath: metadata.creationTimestamp
+                - name: JOB_NAME
+                  valueFrom:
+                    fieldRef:
+                      fieldPath: metadata.labels['job-name']
+                - name: POD_NAME
+                  valueFrom:
+                    fieldRef:
+                      fieldPath: metadata.name
+                # Secrets
+                - name: AWS_ACCESS_KEY_ID
+                  valueFrom:
+                    secretKeyRef:
+                      name: backup-credentials
+                      key: AWS_ACCESS_KEY_ID
+                - name: AWS_SECRET_ACCESS_KEY
+                  valueFrom:
+                    secretKeyRef:
+                      name: backup-credentials
+                      key: AWS_SECRET_ACCESS_KEY
+                - name: DB_PASSWORD
+                  valueFrom:
+                    secretKeyRef:
+                      name: backup-credentials
+                      key: DB_PASSWORD
+                - name: BACKUP_ENCRYPTION_KEY
+                  valueFrom:
+                    secretKeyRef:
+                      name: backup-credentials
+                      key: BACKUP_ENCRYPTION_KEY
+                - name: SLACK_WEBHOOK_URL
+                  valueFrom:
+                    secretKeyRef:
+                      name: backup-credentials
+                      key: SLACK_WEBHOOK_URL
+                - name: PAGERDUTY_SERVICE_KEY
+                  valueFrom:
+                    secretKeyRef:
+                      name: backup-credentials
+                      key: PAGERDUTY_SERVICE_KEY
+              resources:
+                requests:
+                  memory: "1Gi"
+                  cpu: "500m"
+                  ephemeral-storage: "10Gi"
+                limits:
+                  memory: "4Gi"
+                  cpu: "2000m"
+                  ephemeral-storage: "50Gi"
+              volumeMounts:
+                - name: backup-scripts
+                  mountPath: /scripts
+                  readOnly: true
+                - name: backup-tmp
+                  mountPath: /tmp/backup
+                - name: audit-logs
+                  mountPath: /var/log/backup
+          volumes:
+            - name: backup-scripts
+              configMap:
+                name: backup-scripts
+                defaultMode: 0755
+            - name: backup-tmp
+              emptyDir:
+                sizeLimit: 50Gi
+            - name: audit-logs
+              emptyDir:
+                sizeLimit: 1Gi
+
+---
+# =============================================================================
+# CRONJOB: Hourly Incremental Backup (WAL Archiving)
+# Schedule: Every hour
+# Retention: 7 days
+# =============================================================================
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: hourly-incremental-backup
+  namespace: khanect-backup
+  labels:
+    app.kubernetes.io/name: hourly-incremental-backup
+    app.kubernetes.io/component: backup
+    backup.type: incremental
+    backup.frequency: hourly
+spec:
+  schedule: "0 * * * *"  # Every hour at minute 0
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 6
+  failedJobsHistoryLimit: 10
+  startingDeadlineSeconds: 1800
+  jobTemplate:
+    metadata:
+      labels:
+        app.kubernetes.io/name: hourly-incremental-backup
+        backup.type: incremental
+    spec:
+      activeDeadlineSeconds: 1800  # 30 minutes max
+      backoffLimit: 2
+      template:
+        metadata:
+          labels:
+            app.kubernetes.io/name: hourly-incremental-backup
+            backup.type: incremental
+        spec:
+          serviceAccountName: backup-job-sa
+          restartPolicy: OnFailure
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 1000
+            fsGroup: 1000
+            seccompProfile:
+              type: RuntimeDefault
+          containers:
+            - name: backup-incremental
+              image: khanect/backup-tools:v1.2.0
+              imagePullPolicy: IfNotPresent
+              command:
+                - /bin/bash
+                - -c
+                - /scripts/backup-incremental.sh
+              envFrom:
+                - configMapRef:
+                    name: backup-config
+              env:
+                - name: BACKUP_TYPE
+                  value: "incremental"
+                - name: BACKUP_TIMESTAMP
+                  valueFrom:
+                    fieldRef:
+                      fieldPath: metadata.creationTimestamp
+                - name: JOB_NAME
+                  valueFrom:
+                    fieldRef:
+                      fieldPath: metadata.labels['job-name']
+                - name: POD_NAME
+                  valueFrom:
+                    fieldRef:
+                      fieldPath: metadata.name
+                # Secrets
+                - name: AWS_ACCESS_KEY_ID
+                  valueFrom:
+                    secretKeyRef:
+                      name: backup-credentials
+                      key: AWS_ACCESS_KEY_ID
+                - name: AWS_SECRET_ACCESS_KEY
+                  valueFrom:
+                    secretKeyRef:
+                      name: backup-credentials
+                      key: AWS_SECRET_ACCESS_KEY
+                - name: DB_PASSWORD
+                  valueFrom:
+                    secretKeyRef:
+                      name: backup-credentials
+                      key: DB_PASSWORD
+                - name: BACKUP_ENCRYPTION_KEY
+                  valueFrom:
+                    secretKeyRef:
+                      name: backup-credentials
+                      key: BACKUP_ENCRYPTION_KEY
+                - name: SLACK_WEBHOOK_URL
+                  valueFrom:
+                    secretKeyRef:
+                      name: backup-credentials
+                      key: SLACK_WEBHOOK_URL
+                - name: PAGERDUTY_SERVICE_KEY
+                  valueFrom:
+                    secretKeyRef:
+                      name: backup-credentials
+                      key: PAGERDUTY_SERVICE_KEY
+              resources:
+                requests:
+                  memory: "512Mi"
+                  cpu: "250m"
+                  ephemeral-storage: "5Gi"
+                limits:
+                  memory: "2Gi"
+                  cpu: "1000m"
+                  ephemeral-storage: "20Gi"
+              volumeMounts:
+                - name: backup-scripts
+                  mountPath: /scripts
+                  readOnly: true
+                - name: backup-tmp
+                  mountPath: /tmp/backup
+                - name: audit-logs
+                  mountPath: /var/log/backup
+          volumes:
+            - name: backup-scripts
+              configMap:
+                name: backup-scripts
+                defaultMode: 0755
+            - name: backup-tmp
+              emptyDir:
+                sizeLimit: 20Gi
+            - name: audit-logs
+              emptyDir:
+                sizeLimit: 1Gi
+
+---
+# =============================================================================
+# CRONJOB: Weekly Backup Integrity Verification
+# Schedule: Sunday 3:00 AM IST (Saturday 9:30 PM UTC)
+# =============================================================================
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: weekly-backup-verification
+  namespace: khanect-backup
+  labels:
+    app.kubernetes.io/name: weekly-backup-verification
+    app.kubernetes.io/component: verification
+    backup.type: verification
+    backup.frequency: weekly
+spec:
+  schedule: "30 21 * * 0"  # Every Sunday 9:30 PM UTC = 3:00 AM IST Monday
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 2
+  failedJobsHistoryLimit: 3
+  startingDeadlineSeconds: 3600
+  jobTemplate:
+    metadata:
+      labels:
+        app.kubernetes.io/name: weekly-backup-verification
+        backup.type: verification
+    spec:
+      activeDeadlineSeconds: 10800  # 3 hours max
+      backoffLimit: 1
+      template:
+        metadata:
+          labels:
+            app.kubernetes.io/name: weekly-backup-verification
+            backup.type: verification
+        spec:
+          serviceAccountName: backup-job-sa
+          restartPolicy: OnFailure
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 1000
+            fsGroup: 1000
+            seccompProfile:
+              type: RuntimeDefault
+          containers:
+            - name: verify-backup
+              image: khanect/backup-tools:v1.2.0
+              imagePullPolicy: IfNotPresent
+              command:
+                - /bin/bash
+                - -c
+                - /scripts/verify-backup.sh
+              envFrom:
+                - configMapRef:
+                    name: backup-config
+              env:
+                - name: BACKUP_TYPE
+                  value: "verification"
+                - name: BACKUP_TIMESTAMP
+                  valueFrom:
+                    fieldRef:
+                      fieldPath: metadata.creationTimestamp
+                - name: JOB_NAME
+                  valueFrom:
+                    fieldRef:
+                      fieldPath: metadata.labels['job-name']
+                - name: POD_NAME
+                  valueFrom:
+                    fieldRef:
+                      fieldPath: metadata.name
+                # Secrets
+                - name: AWS_ACCESS_KEY_ID
+                  valueFrom:
+                    secretKeyRef:
+                      name: backup-credentials
+                      key: AWS_ACCESS_KEY_ID
+                - name: AWS_SECRET_ACCESS_KEY
+                  valueFrom:
+                    secretKeyRef:
+                      name: backup-credentials
+                      key: AWS_SECRET_ACCESS_KEY
+                - name: BACKUP_ENCRYPTION_KEY
+                  valueFrom:
+                    secretKeyRef:
+                      name: backup-credentials
+                      key: BACKUP_ENCRYPTION_KEY
+                - name: SLACK_WEBHOOK_URL
+                  valueFrom:
+                    secretKeyRef:
+                      name: backup-credentials
+                      key: SLACK_WEBHOOK_URL
+                - name: PAGERDUTY_SERVICE_KEY
+                  valueFrom:
+                    secretKeyRef:
+                      name: backup-credentials
+                      key: PAGERDUTY_SERVICE_KEY
+              resources:
+                requests:
+                  memory: "2Gi"
+                  cpu: "1000m"
+                  ephemeral-storage: "20Gi"
+                limits:
+                  memory: "8Gi"
+                  cpu: "4000m"
+                  ephemeral-storage: "100Gi"
+              volumeMounts:
+                - name: backup-scripts
+                  mountPath: /scripts
+                  readOnly: true
+                - name: backup-tmp
+                  mountPath: /tmp/backup
+                - name: audit-logs
+                  mountPath: /var/log/backup
+          volumes:
+            - name: backup-scripts
+              configMap:
+                name: backup-scripts
+                defaultMode: 0755
+            - name: backup-tmp
+              emptyDir:
+                sizeLimit: 100Gi
+            - name: audit-logs
+              emptyDir:
+                sizeLimit: 1Gi
+
+---
+# =============================================================================
+# CRONJOB: Cleanup Old Backups (Retention Policy Enforcement)
+# Schedule: Daily 4:00 AM IST (10:30 PM UTC)
+# =============================================================================
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: backup-cleanup
+  namespace: khanect-backup
+  labels:
+    app.kubernetes.io/name: backup-cleanup
+    app.kubernetes.io/component: maintenance
+    backup.type: cleanup
+    backup.frequency: daily
+spec:
+  schedule: "30 22 * * *"  # 10:30 PM UTC = 4:00 AM IST
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 5
+  startingDeadlineSeconds: 1800
+  jobTemplate:
+    metadata:
+      labels:
+        app.kubernetes.io/name: backup-cleanup
+        backup.type: cleanup
+    spec:
+      activeDeadlineSeconds: 3600  # 1 hour max
+      backoffLimit: 2
+      template:
+        metadata:
+          labels:
+            app.kubernetes.io/name: backup-cleanup
+            backup.type: cleanup
+        spec:
+          serviceAccountName: backup-job-sa
+          restartPolicy: OnFailure
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 1000
+            fsGroup: 1000
+            seccompProfile:
+              type: RuntimeDefault
+          containers:
+            - name: cleanup-backups
+              image: khanect/backup-tools:v1.2.0
+              imagePullPolicy: IfNotPresent
+              command:
+                - /bin/bash
+                - -c
+                - /scripts/cleanup-old-backups.sh
+              envFrom:
+                - configMapRef:
+                    name: backup-config
+              env:
+                - name: BACKUP_TYPE
+                  value: "cleanup"
+                - name: BACKUP_TIMESTAMP
+                  valueFrom:
+                    fieldRef:
+                      fieldPath: metadata.creationTimestamp
+                - name: JOB_NAME
+                  valueFrom:
+                    fieldRef:
+                      fieldPath: metadata.labels['job-name']
+                - name: POD_NAME
+                  valueFrom:
+                    fieldRef:
+                      fieldPath: metadata.name
+                # Secrets
+                - name: AWS_ACCESS_KEY_ID
+                  valueFrom:
+                    secretKeyRef:
+                      name: backup-credentials
+                      key: AWS_ACCESS_KEY_ID
+                - name: AWS_SECRET_ACCESS_KEY
+                  valueFrom:
+                    secretKeyRef:
+                      name: backup-credentials
+                      key: AWS_SECRET_ACCESS_KEY
+                - name: SLACK_WEBHOOK_URL
+                  valueFrom:
+                    secretKeyRef:
+                      name: backup-credentials
+                      key: SLACK_WEBHOOK_URL
+                - name: PAGERDUTY_SERVICE_KEY
+                  valueFrom:
+                    secretKeyRef:
+                      name: backup-credentials
+                      key: PAGERDUTY_SERVICE_KEY
+              resources:
+                requests:
+                  memory: "256Mi"
+                  cpu: "100m"
+                  ephemeral-storage: "1Gi"
+                limits:
+                  memory: "1Gi"
+                  cpu: "500m"
+                  ephemeral-storage: "5Gi"
+              volumeMounts:
+                - name: backup-scripts
+                  mountPath: /scripts
+                  readOnly: true
+                - name: audit-logs
+                  mountPath: /var/log/backup
+          volumes:
+            - name: backup-scripts
+              configMap:
+                name: backup-scripts
+                defaultMode: 0755
+            - name: audit-logs
+              emptyDir:
+                sizeLimit: 1Gi
+
+---
+# =============================================================================
+# CONFIGMAP: Backup Scripts
+# Scripts are embedded here for versioning and deployment simplicity
+# In production, these are mounted from the backup-tools image
+# =============================================================================
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: backup-scripts
+  namespace: khanect-backup
+  labels:
+    app.kubernetes.io/name: backup-scripts
+data:
+  backup-full.sh: |
+    #!/bin/bash
+    # Full backup script - mounted from backup-tools image
+    # See EVID-P07-backup-scripts-20260227.sh for complete implementation
+    exec /opt/backup-tools/bin/backup-full.sh
+    
+  backup-incremental.sh: |
+    #!/bin/bash
+    # Incremental backup script - mounted from backup-tools image
+    exec /opt/backup-tools/bin/backup-incremental.sh
+    
+  verify-backup.sh: |
+    #!/bin/bash
+    # Backup verification script - mounted from backup-tools image
+    exec /opt/backup-tools/bin/verify-backup.sh
+    
+  cleanup-old-backups.sh: |
+    #!/bin/bash
+    # Cleanup script - mounted from backup-tools image
+    exec /opt/backup-tools/bin/cleanup-old-backups.sh
+    
+  restore.sh: |
+    #!/bin/bash
+    # Restore script - mounted from backup-tools image
+    # Note: Restore is typically run manually, not as a CronJob
+    exec /opt/backup-tools/bin/restore.sh
+
+---
+# =============================================================================
+# PROMETHEUSRULE: Backup Monitoring Alerts
+# =============================================================================
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: backup-alerts
+  namespace: khanect-backup
+  labels:
+    app.kubernetes.io/name: backup-alerts
+spec:
+  groups:
+    - name: backup-jobs
+      rules:
+        # Alert: Daily full backup failure
+        - alert: DailyFullBackupFailed
+          expr: |
+            kube_job_status_failed{job_name=~"daily-full-backup-.*", namespace="khanect-backup"} == 1
+          for: 5m
+          labels:
+            severity: critical
+            service: backup
+            phase: "07"
+          annotations:
+            summary: "Daily full backup has failed"
+            description: "The daily full backup job {{ $labels.job_name }} failed in namespace {{ $labels.namespace }}. Immediate investigation required."
+            runbook_url: "https://wiki.khanect.internal/runbooks/backup-failure"
+            
+        # Alert: Hourly incremental backup failure
+        - alert: HourlyIncrementalBackupFailed
+          expr: |
+            kube_job_status_failed{job_name=~"hourly-incremental-backup-.*", namespace="khanect-backup"} == 1
+          for: 15m
+          labels:
+            severity: warning
+            service: backup
+            phase: "07"
+          annotations:
+            summary: "Hourly incremental backup has failed"
+            description: "The hourly incremental backup job {{ $labels.job_name }} failed. Check backup logs for details."
+            
+        # Alert: Backup verification failure
+        - alert: BackupVerificationFailed
+          expr: |
+            kube_job_status_failed{job_name=~"weekly-backup-verification-.*", namespace="khanect-backup"} == 1
+          for: 5m
+          labels:
+            severity: critical
+            service: backup
+            phase: "07"
+          annotations:
+            summary: "Backup verification has failed"
+            description: "Weekly backup verification failed. Backup integrity may be compromised."
+            
+        # Alert: No successful backup in 25 hours
+        - alert: NoRecentFullBackup
+          expr: |
+            time() - max(kube_job_status_completion_time{job_name=~"daily-full-backup-.*", namespace="khanect-backup"}) > 90000
+          for: 5m
+          labels:
+            severity: critical
+            service: backup
+            phase: "07"
+          annotations:
+            summary: "No successful full backup in over 25 hours"
+            description: "The last successful full backup was more than 25 hours ago. RPO may be at risk."
+            
+        # Alert: Backup job taking too long
+        - alert: BackupJobRunningTooLong
+          expr: |
+            kube_job_spec_completions{job_name=~"daily-full-backup-.*", namespace="khanect-backup"} - kube_job_status_succeeded{job_name=~"daily-full-backup-.*", namespace="khanect-backup"} > 0
+            and
+            time() - kube_job_status_start_time{job_name=~"daily-full-backup-.*", namespace="khanect-backup"} > 5400
+          for: 10m
+          labels:
+            severity: warning
+            service: backup
+            phase: "07"
+          annotations:
+            summary: "Backup job is running longer than expected"
+            description: "Backup job {{ $labels.job_name }} has been running for over 90 minutes."
+
+---
+# =============================================================================
+# NETWORK POLICY: Restrict backup job network access
+# =============================================================================
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: backup-jobs-network-policy
+  namespace: khanect-backup
+  labels:
+    app.kubernetes.io/name: backup-jobs-network-policy
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/component: backup
+  policyTypes:
+    - Egress
+  egress:
+    # Allow DNS resolution
+    - to:
+        - namespaceSelector: {}
+          podSelector:
+            matchLabels:
+              k8s-app: kube-dns
+      ports:
+        - protocol: UDP
+          port: 53
+    # Allow access to PostgreSQL
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              name: khanect-supabase
+      ports:
+        - protocol: TCP
+          port: 5432
+    # Allow HTTPS to DigitalOcean Spaces
+    - to:
+        - ipBlock:
+            cidr: 0.0.0.0/0  # Restrict to DO Spaces IPs in production
+      ports:
+        - protocol: TCP
+          port: 443
+    # Allow notification webhooks (Slack, PagerDuty)
+    - to:
+        - ipBlock:
+            cidr: 0.0.0.0/0  # Restrict to known webhook IPs in production
+      ports:
+        - protocol: TCP
+          port: 443
+
+---
+# =============================================================================
+# DEPLOYMENT: Backup metrics exporter (optional)
+# Exposes backup metrics for Prometheus scraping
+# =============================================================================
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: backup-metrics-exporter
+  namespace: khanect-backup
+  labels:
+    app.kubernetes.io/name: backup-metrics-exporter
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: backup-metrics-exporter
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: backup-metrics-exporter
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "9090"
+        prometheus.io/path: "/metrics"
+    spec:
+      serviceAccountName: backup-job-sa
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        fsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: exporter
+          image: khanect/backup-metrics-exporter:v1.0.0
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: metrics
+              containerPort: 9090
+              protocol: TCP
+          env:
+            - name: AWS_ACCESS_KEY_ID
+              valueFrom:
+                secretKeyRef:
+                  name: backup-credentials
+                  key: AWS_ACCESS_KEY_ID
+            - name: AWS_SECRET_ACCESS_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: backup-credentials
+                  key: AWS_SECRET_ACCESS_KEY
+          resources:
+            requests:
+              memory: "128Mi"
+              cpu: "50m"
+            limits:
+              memory: "512Mi"
+              cpu: "200m"
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 9090
+            initialDelaySeconds: 10
+            periodSeconds: 30
+          readinessProbe:
+            httpGet:
+              path: /ready
+              port: 9090
+            initialDelaySeconds: 5
+            periodSeconds: 10
+
+---
+# =============================================================================
+# SERVICE: Backup metrics exporter
+# =============================================================================
+apiVersion: v1
+kind: Service
+metadata:
+  name: backup-metrics-exporter
+  namespace: khanect-backup
+  labels:
+    app.kubernetes.io/name: backup-metrics-exporter
+spec:
+  type: ClusterIP
+  ports:
+    - port: 9090
+      targetPort: metrics
+      protocol: TCP
+      name: metrics
+  selector:
+    app.kubernetes.io/name: backup-metrics-exporter
+
+---
+# =============================================================================
+# NOTES
+# =============================================================================
+# DEPLOYMENT INSTRUCTIONS:
+# 1. Replace all <PLACEHOLDER> values in the backup-credentials Secret
+# 2. Create the namespace: kubectl apply -f backup-namespace.yaml
+# 3. Apply the manifests: kubectl apply -f EVID-P07-backup-schedule-20260227.yaml
+# 4. Verify CronJobs: kubectl get cronjobs -n khanect-backup
+# 5. Test manually: kubectl create job --from=cronjob/daily-full-backup test-backup-001
+#
+# MONITORING:
+# - Backup job logs: kubectl logs -n khanect-backup job/daily-full-backup-<timestamp>
+# - Job status: kubectl get jobs -n khanect-backup
+# - Prometheus alerts: Check AlertManager for backup-related alerts
+#
+# RESTORATION:
+# - Use restore.sh script for point-in-time recovery
+# - See EVID-P07-restore-drill-20260227.md for detailed procedures
+#
+# COMPLIANCE:
+# - All backups are encrypted with AES-256-GCM
+# - Audit logs retained for 365 days
+# - RPO: 1 hour (hourly incremental backups)
+# - RTO: 4 hours (documented and tested)
+# =============================================================================

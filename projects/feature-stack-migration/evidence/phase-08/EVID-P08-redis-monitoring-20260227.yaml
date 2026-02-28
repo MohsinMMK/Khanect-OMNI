@@ -1,0 +1,975 @@
+# Redis Monitoring Stack for Khanect Omni Health
+# Phase 08: Redis And Temporal Workflow Platform
+# Date: 2026-02-27
+# Target: BLR1 DOKS cluster, namespace: data
+#
+# Components:
+#   - redis_exporter: Prometheus metrics exporter
+#   - ServiceMonitor: Prometheus Operator scrape configuration
+#   - PrometheusRules: Alerting rules for Redis
+#   - ConfigMap: Grafana dashboard JSON
+#
+# Usage:
+#   kubectl apply -n data -f EVID-P08-redis-monitoring-20260227.yaml
+
+---
+# Service Account for Redis Exporter
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: redis-exporter
+  namespace: data
+  labels:
+    app: redis-exporter
+    component: monitoring
+    phase: "08"
+automountServiceAccountToken: false
+
+---
+# ConfigMap: Redis Exporter Script (for custom metrics)
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: redis-exporter-scripts
+  namespace: data
+  labels:
+    app: redis-exporter
+    component: monitoring
+    phase: "08"
+data:
+  # Lua script to get memory usage by key pattern
+  memory_by_pattern.lua: |
+    local result = {}
+    local cursor = "0"
+    repeat
+      local scan = redis.call("SCAN", cursor, "COUNT", 1000)
+      cursor = scan[1]
+      for _, key in ipairs(scan[2]) do
+        local mem = redis.call("MEMORY", "USAGE", key) or 0
+        local prefix = key:match("^([^:]+)") or "unknown"
+        result[prefix] = (result[prefix] or 0) + mem
+      end
+    until cursor == "0"
+    return redis.call("HGETALL", "__tmp_memory_stats")
+
+---
+# Deployment: Redis Exporter
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: redis-exporter
+  namespace: data
+  labels:
+    app: redis-exporter
+    component: monitoring
+    phase: "08"
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: redis-exporter
+      component: monitoring
+  template:
+    metadata:
+      labels:
+        app: redis-exporter
+        component: monitoring
+        phase: "08"
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "9121"
+        prometheus.io/path: "/metrics"
+    spec:
+      serviceAccountName: redis-exporter
+      securityContext:
+        runAsUser: 59000
+        runAsGroup: 59000
+        fsGroup: 59000
+      containers:
+        - name: redis-exporter
+          image: oliver006/redis_exporter:v1.55.0
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: metrics
+              containerPort: 9121
+              protocol: TCP
+          env:
+            # Redis connection settings
+            - name: REDIS_ADDR
+              value: "redis://redis.data.svc.cluster.local:6379"
+            - name: REDIS_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: redis-auth
+                  key: password
+            # Exporter settings
+            - name: REDIS_EXPORTER_LOG_FORMAT
+              value: "json"
+            - name: REDIS_EXPORTER_NAMESPACE
+              value: "redis"
+            # Include additional metrics
+            - name: REDIS_EXPORTER_CHECK_KEYS
+              value: "db0=khanect:*,db0=session:*,db0=cache:*"
+            - name: REDIS_EXPORTER_CHECK_SINGLE_KEYS
+              value: ""
+            # Check key groups (for memory analysis)
+            - name: REDIS_EXPORTER_CHECK_KEY_GROUPS
+              value: "khanect:*,session:*,cache:*,ratelimit:*,lock:*"
+            # Connection pool settings
+            - name: REDIS_EXPORTER_CONNECTION_TIMEOUT
+              value: "15s"
+            - name: REDIS_EXPORTER_POLL_INTERVAL
+              value: "15s"
+            # Skip TLS verification (internal cluster)
+            - name: REDIS_EXPORTER_SKIP_TLS_VERIFICATION
+              value: "true"
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "128Mi"
+            limits:
+              cpu: "500m"
+              memory: "256Mi"
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 9121
+            initialDelaySeconds: 10
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 3
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 9121
+            initialDelaySeconds: 5
+            periodSeconds: 5
+            timeoutSeconds: 3
+            failureThreshold: 3
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
+
+---
+# Service: Redis Exporter
+apiVersion: v1
+kind: Service
+metadata:
+  name: redis-exporter
+  namespace: data
+  labels:
+    app: redis-exporter
+    component: monitoring
+    phase: "08"
+  annotations:
+    prometheus.io/scrape: "true"
+    prometheus.io/port: "9121"
+    prometheus.io/path: "/metrics"
+spec:
+  type: ClusterIP
+  selector:
+    app: redis-exporter
+    component: monitoring
+  ports:
+    - name: metrics
+      port: 9121
+      targetPort: 9121
+      protocol: TCP
+
+---
+# ServiceMonitor: Prometheus Operator scrape configuration
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: redis-metrics
+  namespace: data
+  labels:
+    app: redis
+    component: monitoring
+    phase: "08"
+    # This label should match your Prometheus instance selector
+    release: prometheus
+spec:
+  namespaceSelector:
+    matchNames:
+      - data
+  selector:
+    matchLabels:
+      app: redis-exporter
+  endpoints:
+    - port: metrics
+      interval: 15s
+      scrapeTimeout: 10s
+      path: /metrics
+      honorLabels: true
+      metricRelabelings:
+        # Drop high-cardinality metrics
+        - sourceLabels: [__name__]
+          regex: 'redis_key_size.*'
+          action: drop
+        # Add cluster label
+        - targetLabel: cluster
+          replacement: blr1-doks
+        - targetLabel: namespace
+          replacement: data
+
+---
+# PrometheusRules: Alerting Rules
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: redis-alerts
+  namespace: data
+  labels:
+    app: redis
+    component: monitoring
+    phase: "08"
+    release: prometheus
+spec:
+  groups:
+    # Critical Alerts
+    - name: redis-critical
+      rules:
+        # Redis Down
+        - alert: RedisDown
+          expr: redis_up{job="redis-metrics"} == 0
+          for: 1m
+          labels:
+            severity: critical
+            component: redis
+            service: cache
+          annotations:
+            summary: "Redis instance is down"
+            description: "Redis instance {{ $labels.instance }} has been down for more than 1 minute"
+            runbook_url: "https://wiki.khanect.internal/runbooks/redis-down"
+            
+        # Redis Out of Memory
+        - alert: RedisOutOfMemory
+          expr: redis_memory_used_bytes / redis_memory_max_bytes > 0.95
+          for: 1m
+          labels:
+            severity: critical
+            component: redis
+            service: cache
+          annotations:
+            summary: "Redis is running out of memory"
+            description: "Redis memory usage is {{ $value | humanizePercentage }} on {{ $labels.instance }}"
+            
+        # Redis Too Many Connections
+        - alert: RedisConnectionsExhausted
+          expr: redis_connected_clients / redis_config_maxclients > 0.95
+          for: 2m
+          labels:
+            severity: critical
+            component: redis
+            service: cache
+          annotations:
+            summary: "Redis connections nearly exhausted"
+            description: "Redis connections at {{ $value | humanizePercentage }} on {{ $labels.instance }}"
+            
+        # Redis Rejected Connections
+        - alert: RedisRejectedConnections
+          expr: increase(redis_rejected_connections_total[5m]) > 0
+          for: 1m
+          labels:
+            severity: critical
+            component: redis
+            service: cache
+          annotations:
+            summary: "Redis rejecting connections"
+            description: "Redis has rejected {{ $value }} connections in the last 5 minutes"
+            
+        # Redis Persistence Failure
+        - alert: RedisPersistenceFailure
+          expr: redis_rdb_last_save_status == 0 or redis_aof_last_write_status == 0
+          for: 1m
+          labels:
+            severity: critical
+            component: redis
+            service: cache
+          annotations:
+            summary: "Redis persistence failure"
+            description: "Redis {{ $labels.instance }} has persistence issues (RDB or AOF)"
+            
+        # Redis Replication Broken
+        - alert: RedisReplicationBroken
+          expr: redis_master_link_up == 0
+          for: 2m
+          labels:
+            severity: critical
+            component: redis
+            service: cache
+          annotations:
+            summary: "Redis replication broken"
+            description: "Redis replica {{ $labels.instance }} is not connected to master"
+            
+    # Warning Alerts
+    - name: redis-warning
+      rules:
+        # Redis Memory High
+        - alert: RedisMemoryHigh
+          expr: redis_memory_used_bytes / redis_memory_max_bytes > 0.80
+          for: 5m
+          labels:
+            severity: warning
+            component: redis
+            service: cache
+          annotations:
+            summary: "Redis memory usage high"
+            description: "Redis memory usage is {{ $value | humanizePercentage }} on {{ $labels.instance }}"
+            action: "Consider increasing memory or reviewing eviction policies"
+            
+        # Redis Connections High
+        - alert: RedisConnectionsHigh
+          expr: redis_connected_clients / redis_config_maxclients > 0.80
+          for: 5m
+          labels:
+            severity: warning
+            component: redis
+            service: cache
+          annotations:
+            summary: "Redis connection count high"
+            description: "Redis connections at {{ $value | humanizePercentage }} on {{ $labels.instance }}"
+            action: "Review connection pool settings and client connections"
+            
+        # Redis High CPU
+        - alert: RedisCPUPerSecondHigh
+          expr: redis_cpu_sys_seconds_total + redis_cpu_user_seconds_total > 0.8
+          for: 5m
+          labels:
+            severity: warning
+            component: redis
+            service: cache
+          annotations:
+            summary: "Redis CPU usage high"
+            description: "Redis CPU usage is elevated on {{ $labels.instance }}"
+            action: "Check for expensive operations or large key operations"
+            
+        # Redis Key Eviction
+        - alert: RedisKeyEviction
+          expr: increase(redis_evicted_keys_total[5m]) > 100
+          for: 5m
+          labels:
+            severity: warning
+            component: redis
+            service: cache
+          annotations:
+            summary: "Redis is evicting keys"
+            description: "{{ $value }} keys evicted in last 5 minutes on {{ $labels.instance }}"
+            action: "Review memory configuration or increase maxmemory"
+            
+        # Redis Expired Keys Rate
+        - alert: RedisHighExpiredKeysRate
+          expr: increase(redis_expired_keys_total[5m]) > 10000
+          for: 5m
+          labels:
+            severity: warning
+            component: redis
+            service: cache
+          annotations:
+            summary: "High expired keys rate"
+            description: "{{ $value }} keys expired in last 5 minutes"
+            action: "Review TTL settings for keys"
+            
+        # Redis Slow Queries
+        - alert: RedisSlowQueries
+          expr: redis_slowlog_length > 100
+          for: 5m
+          labels:
+            severity: warning
+            component: redis
+            service: cache
+          annotations:
+            summary: "Redis slow query log growing"
+            description: "{{ $value }} slow queries logged"
+            action: "Review slow query log for optimization opportunities"
+            
+        # Redis AOF Rewrite Issues
+        - alert: RedisAOFRewriteFailing
+          expr: time() - redis_aof_last_rewrite_time_sec > 86400
+          for: 1h
+          labels:
+            severity: warning
+            component: redis
+            service: cache
+          annotations:
+            summary: "AOF rewrite not performed in 24 hours"
+            description: "Last AOF rewrite was more than 24 hours ago"
+            action: "Check AOF configuration and disk space"
+            
+        # Redis Blocked Clients
+        - alert: RedisBlockedClients
+          expr: redis_blocked_clients > 0
+          for: 2m
+          labels:
+            severity: warning
+            component: redis
+            service: cache
+          annotations:
+            summary: "Redis has blocked clients"
+            description: "{{ $value }} clients blocked on {{ $labels.instance }}"
+            action: "Check for BLPOP/BRPOP operations or slow Lua scripts"
+            
+    # Info Alerts
+    - name: redis-info
+      rules:
+        # Redis High Fragmentation
+        - alert: RedisHighFragmentation
+          expr: redis_mem_fragmentation_ratio > 1.5
+          for: 10m
+          labels:
+            severity: info
+            component: redis
+            service: cache
+          annotations:
+            summary: "Redis memory fragmentation high"
+            description: "Memory fragmentation ratio is {{ $value }}"
+            action: "Consider restarting Redis if memory pressure high"
+            
+        # Redis Key Count Growth
+        - alert: RedisKeyCountRapidGrowth
+          expr: |
+            (
+              redis_db_keys{db="db0"} 
+              - redis_db_keys{db="db0"} offset 1h
+            ) / redis_db_keys{db="db0"} offset 1h > 0.5
+          for: 15m
+          labels:
+            severity: info
+            component: redis
+            service: cache
+          annotations:
+            summary: "Redis key count growing rapidly"
+            description: "Key count increased by {{ $value | humanizePercentage }} in last hour"
+
+---
+# ConfigMap: Grafana Dashboard
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: redis-grafana-dashboard
+  namespace: data
+  labels:
+    app: redis
+    component: monitoring
+    phase: "08"
+    grafana_dashboard: "true"
+data:
+  redis-dashboard.json: |
+    {
+      "annotations": {
+        "list": [
+          {
+            "builtIn": 1,
+            "datasource": "-- Grafana --",
+            "enable": true,
+            "hide": true,
+            "iconColor": "rgba(0, 211, 255, 1)",
+            "name": "Annotations & Alerts",
+            "type": "dashboard"
+          }
+        ]
+      },
+      "description": "Redis monitoring dashboard for Khanect Omni Health",
+      "editable": true,
+      "gnetId": null,
+      "graphTooltip": 0,
+      "id": null,
+      "links": [],
+      "panels": [
+        {
+          "collapsed": false,
+          "datasource": null,
+          "gridPos": {
+            "h": 1,
+            "w": 24,
+            "x": 0,
+            "y": 0
+          },
+          "id": 26,
+          "panels": [],
+          "title": "Overview",
+          "type": "row"
+        },
+        {
+          "datasource": "prometheus",
+          "fieldConfig": {
+            "defaults": {
+              "mappings": [],
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {"color": "red", "value": 0},
+                  {"color": "green", "value": 1}
+                ]
+              }
+            },
+            "overrides": []
+          },
+          "gridPos": {
+            "h": 4,
+            "w": 4,
+            "x": 0,
+            "y": 1
+          },
+          "id": 2,
+          "options": {
+            "colorMode": "background",
+            "graphMode": "area",
+            "justifyMode": "auto",
+            "orientation": "auto",
+            "reduceOptions": {
+              "calcs": ["lastNotNull"],
+              "fields": "",
+              "values": false
+            },
+            "textMode": "auto"
+          },
+          "pluginVersion": "8.0.0",
+          "targets": [
+            {
+              "expr": "redis_up{job=\"redis-metrics\"}",
+              "refId": "A"
+            }
+          ],
+          "title": "Redis Status",
+          "type": "stat"
+        },
+        {
+          "datasource": "prometheus",
+          "fieldConfig": {
+            "defaults": {
+              "unit": "percentunit"
+            },
+            "overrides": []
+          },
+          "gridPos": {
+            "h": 4,
+            "w": 4,
+            "x": 4,
+            "y": 1
+          },
+          "id": 4,
+          "options": {
+            "colorMode": "value",
+            "graphMode": "area",
+            "reduceOptions": {
+              "calcs": ["lastNotNull"]
+            }
+          },
+          "targets": [
+            {
+              "expr": "redis_memory_used_bytes / redis_memory_max_bytes",
+              "refId": "A"
+            }
+          ],
+          "title": "Memory Usage",
+          "type": "stat"
+        },
+        {
+          "datasource": "prometheus",
+          "fieldConfig": {
+            "defaults": {
+              "unit": "percentunit"
+            },
+            "overrides": []
+          },
+          "gridPos": {
+            "h": 4,
+            "w": 4,
+            "x": 8,
+            "y": 1
+          },
+          "id": 6,
+          "options": {
+            "colorMode": "value",
+            "graphMode": "area",
+            "reduceOptions": {
+              "calcs": ["lastNotNull"]
+            }
+          },
+          "targets": [
+            {
+              "expr": "redis_connected_clients / redis_config_maxclients",
+              "refId": "A"
+            }
+          ],
+          "title": "Connection Usage",
+          "type": "stat"
+        },
+        {
+          "datasource": "prometheus",
+          "fieldConfig": {
+            "defaults": {
+              "unit": "short"
+            },
+            "overrides": []
+          },
+          "gridPos": {
+            "h": 4,
+            "w": 4,
+            "x": 12,
+            "y": 1
+          },
+          "id": 8,
+          "options": {
+            "colorMode": "value",
+            "graphMode": "area",
+            "reduceOptions": {
+              "calcs": ["lastNotNull"]
+            }
+          },
+          "targets": [
+            {
+              "expr": "redis_connected_clients",
+              "refId": "A"
+            }
+          ],
+          "title": "Connected Clients",
+          "type": "stat"
+        },
+        {
+          "datasource": "prometheus",
+          "fieldConfig": {
+            "defaults": {
+              "unit": "short"
+            },
+            "overrides": []
+          },
+          "gridPos": {
+            "h": 4,
+            "w": 4,
+            "x": 16,
+            "y": 1
+          },
+          "id": 10,
+          "options": {
+            "colorMode": "value",
+            "graphMode": "area",
+            "reduceOptions": {
+              "calcs": ["lastNotNull"]
+            }
+          },
+          "targets": [
+            {
+              "expr": "sum(redis_db_keys{db=\"db0\"})",
+              "refId": "A"
+            }
+          ],
+          "title": "Total Keys",
+          "type": "stat"
+        },
+        {
+          "datasource": "prometheus",
+          "fieldConfig": {
+            "defaults": {
+              "unit": "ops"
+            },
+            "overrides": []
+          },
+          "gridPos": {
+            "h": 4,
+            "w": 4,
+            "x": 20,
+            "y": 1
+          },
+          "id": 12,
+          "options": {
+            "colorMode": "value",
+            "graphMode": "area",
+            "reduceOptions": {
+              "calcs": ["lastNotNull"]
+            }
+          },
+          "targets": [
+            {
+              "expr": "rate(redis_commands_processed_total[5m])",
+              "refId": "A"
+            }
+          ],
+          "title": "Commands/sec",
+          "type": "stat"
+        },
+        {
+          "collapsed": false,
+          "datasource": null,
+          "gridPos": {
+            "h": 1,
+            "w": 24,
+            "x": 0,
+            "y": 5
+          },
+          "id": 27,
+          "panels": [],
+          "title": "Memory",
+          "type": "row"
+        },
+        {
+          "datasource": "prometheus",
+          "fieldConfig": {
+            "defaults": {
+              "unit": "bytes"
+            },
+            "overrides": []
+          },
+          "gridPos": {
+            "h": 8,
+            "w": 12,
+            "x": 0,
+            "y": 6
+          },
+          "id": 14,
+          "options": {
+            "legend": {"displayMode": "list", "placement": "bottom"},
+            "tooltip": {"mode": "single"}
+          },
+          "targets": [
+            {
+              "expr": "redis_memory_used_bytes",
+              "legendFormat": "Used Memory",
+              "refId": "A"
+            },
+            {
+              "expr": "redis_memory_max_bytes",
+              "legendFormat": "Max Memory",
+              "refId": "B"
+            }
+          ],
+          "title": "Memory Usage Over Time",
+          "type": "timeseries"
+        },
+        {
+          "datasource": "prometheus",
+          "fieldConfig": {
+            "defaults": {
+              "unit": "short"
+            },
+            "overrides": []
+          },
+          "gridPos": {
+            "h": 8,
+            "w": 12,
+            "x": 12,
+            "y": 6
+          },
+          "id": 16,
+          "options": {
+            "legend": {"displayMode": "list", "placement": "bottom"},
+            "tooltip": {"mode": "single"}
+          },
+          "targets": [
+            {
+              "expr": "redis_mem_fragmentation_ratio",
+              "legendFormat": "Fragmentation Ratio",
+              "refId": "A"
+            }
+          ],
+          "title": "Memory Fragmentation",
+          "type": "timeseries"
+        },
+        {
+          "collapsed": false,
+          "datasource": null,
+          "gridPos": {
+            "h": 1,
+            "w": 24,
+            "x": 0,
+            "y": 14
+          },
+          "id": 28,
+          "panels": [],
+          "title": "Operations",
+          "type": "row"
+        },
+        {
+          "datasource": "prometheus",
+          "fieldConfig": {
+            "defaults": {
+              "unit": "ops"
+            },
+            "overrides": []
+          },
+          "gridPos": {
+            "h": 8,
+            "w": 12,
+            "x": 0,
+            "y": 15
+          },
+          "id": 18,
+          "options": {
+            "legend": {"displayMode": "list", "placement": "bottom"},
+            "tooltip": {"mode": "single"}
+          },
+          "targets": [
+            {
+              "expr": "rate(redis_commands_processed_total[5m])",
+              "legendFormat": "Commands/sec",
+              "refId": "A"
+            },
+            {
+              "expr": "rate(redis_keyspace_hits_total[5m])",
+              "legendFormat": "Hits/sec",
+              "refId": "B"
+            },
+            {
+              "expr": "rate(redis_keyspace_misses_total[5m])",
+              "legendFormat": "Misses/sec",
+              "refId": "C"
+            }
+          ],
+          "title": "Command Rate",
+          "type": "timeseries"
+        },
+        {
+          "datasource": "prometheus",
+          "fieldConfig": {
+            "defaults": {
+              "unit": "percentunit"
+            },
+            "overrides": []
+          },
+          "gridPos": {
+            "h": 8,
+            "w": 12,
+            "x": 12,
+            "y": 15
+          },
+          "id": 20,
+          "options": {
+            "legend": {"displayMode": "list", "placement": "bottom"},
+            "tooltip": {"mode": "single"}
+          },
+          "targets": [
+            {
+              "expr": "rate(redis_keyspace_hits_total[5m]) / (rate(redis_keyspace_hits_total[5m]) + rate(redis_keyspace_misses_total[5m]))",
+              "legendFormat": "Hit Rate",
+              "refId": "A"
+            }
+          ],
+          "title": "Cache Hit Rate",
+          "type": "timeseries"
+        },
+        {
+          "collapsed": false,
+          "datasource": null,
+          "gridPos": {
+            "h": 1,
+            "w": 24,
+            "x": 0,
+            "y": 23
+          },
+          "id": 29,
+          "panels": [],
+          "title": "Connections",
+          "type": "row"
+        },
+        {
+          "datasource": "prometheus",
+          "fieldConfig": {
+            "defaults": {
+              "unit": "short"
+            },
+            "overrides": []
+          },
+          "gridPos": {
+            "h": 8,
+            "w": 12,
+            "x": 0,
+            "y": 24
+          },
+          "id": 22,
+          "options": {
+            "legend": {"displayMode": "list", "placement": "bottom"},
+            "tooltip": {"mode": "single"}
+          },
+          "targets": [
+            {
+              "expr": "redis_connected_clients",
+              "legendFormat": "Connected Clients",
+              "refId": "A"
+            },
+            {
+              "expr": "redis_connected_slaves",
+              "legendFormat": "Connected Replicas",
+              "refId": "B"
+            },
+            {
+              "expr": "redis_blocked_clients",
+              "legendFormat": "Blocked Clients",
+              "refId": "C"
+            }
+          ],
+          "title": "Client Connections",
+          "type": "timeseries"
+        },
+        {
+          "datasource": "prometheus",
+          "fieldConfig": {
+            "defaults": {
+              "unit": "short"
+            },
+            "overrides": []
+          },
+          "gridPos": {
+            "h": 8,
+            "w": 12,
+            "x": 12,
+            "y": 24
+          },
+          "id": 24,
+          "options": {
+            "legend": {"displayMode": "list", "placement": "bottom"},
+            "tooltip": {"mode": "single"}
+          },
+          "targets": [
+            {
+              "expr": "rate(redis_rejected_connections_total[5m])",
+              "legendFormat": "Rejected Connections/sec",
+              "refId": "A"
+            }
+          ],
+          "title": "Rejected Connections",
+          "type": "timeseries"
+        }
+      ],
+      "refresh": "30s",
+      "schemaVersion": 27,
+      "style": "dark",
+      "tags": ["redis", "cache", "khanect"],
+      "templating": {
+        "list": []
+      },
+      "time": {
+        "from": "now-1h",
+        "to": "now"
+      },
+      "timepicker": {},
+      "timezone": "Asia/Kolkata",
+      "title": "Redis - Khanect Omni Health",
+      "uid": "redis-khanect",
+      "version": 1
+    }
+
+---
+# Optional: PodMonitor for direct Redis metrics (if exporter sidecar is used)
+# apiVersion: monitoring.coreos.com/v1
+# kind: PodMonitor
+# metadata:
+#   name: redis-direct
+#   namespace: data
+#   labels:
+#     release: prometheus
+# spec:
+#   namespaceSelector:
+#     matchNames:
+#       - data
+#   selector:
+#     matchLabels:
+#       app: redis
+#   podMetricsEndpoints:
+#     - port: metrics
+#       interval: 15s
+#       path: /metrics

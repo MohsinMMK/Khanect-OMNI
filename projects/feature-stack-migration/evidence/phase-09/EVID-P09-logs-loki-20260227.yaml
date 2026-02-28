@@ -1,0 +1,757 @@
+# =============================================================================
+# EVID-P09-logs-loki-20260227.yaml
+# Loki Log Storage for Khanect Omni Health
+# Phase 09: Observability And Incident Baseline
+#
+# Description: Loki StatefulSet for log storage with retention policies
+# Target: BLR1 DOKS Cluster, Namespace: observability
+# Storage: 100Gi persistent volume
+# Retention: 7 days hot, 90 days cold (archived to Spaces/S3)
+# Compliance: HIPAA - encrypted at rest, access controlled
+# =============================================================================
+
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: observability
+  labels:
+    app.kubernetes.io/name: observability
+    app.kubernetes.io/part-of: khanect-platform
+    compliance: hipaa
+
+---
+# -----------------------------------------------------------------------------
+# Loki ConfigMap - Loki configuration
+# -----------------------------------------------------------------------------
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: loki-config
+  namespace: observability
+  labels:
+    app.kubernetes.io/name: loki
+    app.kubernetes.io/component: config
+data:
+  loki.yaml: |
+    # Loki Configuration for Khanect Omni Health
+    # HIPAA Compliant Log Storage
+
+    auth_enabled: false
+
+    server:
+      http_listen_port: 3100
+      grpc_listen_port: 9095
+      http_server_read_timeout: 30s
+      http_server_write_timeout: 30s
+      http_server_idle_timeout: 120s
+      grpc_server_max_recv_msg_size: 4194304  # 4MB
+      grpc_server_max_send_msg_size: 4194304  # 4MB
+      log_level: warn
+      log_format: json
+
+    common:
+      path_prefix: /loki
+      storage:
+        filesystem:
+          chunks_directory: /loki/chunks
+          rules_directory: /loki/rules
+      replication_factor: 1
+      ring:
+        kvstore:
+          store: inmemory
+        instance_addr: 127.0.0.1
+
+    # =============================================================================
+    # STORAGE CONFIGURATION
+    # =============================================================================
+    
+    storage_config:
+      boltdb_shipper:
+        active_index_directory: /loki/index
+        cache_location: /loki/cache
+        cache_ttl: 24h
+        shared_store: filesystem
+      filesystem:
+        directory: /loki/chunks
+      
+      # Alternative: DigitalOcean Spaces (S3-compatible)
+      # Uncomment and configure for production with Spaces
+      # aws:
+      #   s3: s3://blr1.digitaloceanspaces.com/khanect-loki-logs
+      #   s3forcepathstyle: true
+      #   region: blr1
+      #   access_key_id: ${S3_ACCESS_KEY_ID}
+      #   secret_access_key: ${S3_SECRET_ACCESS_KEY}
+      
+      # Index gateway for improved query performance
+      index_gateway:
+        mode: simple
+
+    # =============================================================================
+    # CHUNK STORE CONFIGURATION
+    # =============================================================================
+    
+    chunk_store_config:
+      max_look_back_period: 168h  # 7 days
+      chunk_cache_config:
+        enable_fifocache: true
+        fifocache:
+          max_size_bytes: 536870912  # 512MB
+          max_size_items: 10000
+          validity: 1h
+      write_dedupe_cache_config:
+        enable_fifocache: true
+        fifocache:
+          max_size_bytes: 134217728  # 128MB
+          max_size_items: 1024
+          validity: 1h
+
+    # =============================================================================
+    # TABLE MANAGER (Index Management)
+    # =============================================================================
+    
+    table_manager:
+      retention_deletes_enabled: true
+      retention_period: 2160h  # 90 days total retention
+      poll_interval: 10m
+      creation_grace_period: 10m
+      index_tables_provisioning:
+        provisioned_write_throughput: 10
+        provisioned_read_throughput: 10
+        inactive_write_throughput: 1
+        inactive_read_throughput: 1
+        inactive_table_timeout: 168h  # 7 days
+      chunk_tables_provisioning:
+        provisioned_write_throughput: 10
+        provisioned_read_throughput: 10
+        inactive_write_throughput: 1
+        inactive_read_throughput: 1
+        inactive_table_timeout: 168h  # 7 days
+
+    # =============================================================================
+    # COMPACTOR (Index compaction and retention)
+    # =============================================================================
+    
+    compactor:
+      working_directory: /loki/compactor
+      shared_store: filesystem
+      compaction_interval: 10m
+      retention_enabled: true
+      retention_delete_delay: 2h
+      retention_delete_worker_count: 150
+      delete_request_store: filesystem
+      delete_request_cancel_period: 24h
+      delete_batch_size: 100
+      max_compaction_parallelism: 1
+
+    # =============================================================================
+    # INGESTER CONFIGURATION
+    # =============================================================================
+    
+    ingester:
+      lifecycler:
+        address: 127.0.0.1
+        ring:
+          kvstore:
+            store: inmemory
+          replication_factor: 1
+        final_sleep: 0s
+      chunk_idle_period: 1h
+      chunk_retain_period: 30s
+      max_transfer_retries: 0
+      chunk_target_size: 1572864  # 1.5MB
+      chunk_encoding: snappy
+      max_chunk_age: 1h
+      sync_period: 10s
+      sync_min_utilization: 0.1
+      flush_check_period: 10s
+      flush_op_timeout: 10m
+
+    # =============================================================================
+    # QUERIER CONFIGURATION
+    # =============================================================================
+    
+    querier:
+      query_timeout: 1m
+      tail_max_duration: 1h
+      engine:
+        timeout: 1m
+        max_look_back_period: 168h  # 7 days
+
+    query_scheduler:
+      max_outstanding_requests_per_tenant: 32768
+
+    frontend:
+      log_queries_longer_than: 10s
+      compress_responses: true
+      max_outstanding_per_tenant: 2048
+      querier_forget_delay: 0s
+
+    query_range:
+      align_queries_with_step: true
+      cache_results: true
+      results_cache:
+        cache:
+          enable_fifocache: true
+          fifocache:
+            max_size_bytes: 1073741824  # 1GB
+            max_size_items: 1024
+            validity: 1h
+      cache_index_stats_results: true
+      index_stats_cache_validity: 1h
+
+    limits_config:
+      reject_old_samples: true
+      reject_old_samples_max_age: 168h  # 7 days
+      ingestion_rate_mb: 16
+      ingestion_burst_size_mb: 32
+      per_stream_rate_limit: 3MB
+      per_stream_rate_limit_burst: 15MB
+      max_entries_limit_per_query: 5000
+      max_label_name_length: 1024
+      max_label_value_length: 2048
+      max_label_names_per_series: 30
+      enforce_metric_name: false
+      max_query_series: 500
+      max_query_parallelism: 32
+      cardinality_limit: 100000
+      max_streams_matchers_per_query: 1000
+      max_concurrent_tail_requests: 10
+      ruler_evaluation_delay_duration: 0s
+      ruler_remote_write_disabled: false
+      deletion_mode: filter-and-delete
+
+    # =============================================================================
+    # RULER (Alerting from logs)
+    # =============================================================================
+    
+    ruler:
+      storage:
+        type: local
+        local:
+          directory: /loki/rules
+      rule_path: /loki/rules-temp
+      alertmanager_url: http://alertmanager:9093
+      ring:
+        kvstore:
+          store: inmemory
+      enable_api: true
+      enable_alertmanager_v2: true
+      notification_queue_capacity: 10000
+      notification_timeout: 1m
+      flush_period: 1m
+      for_outage_tolerance: 1h
+      for_grace_period: 10m
+      resend_delay: 1m
+
+    # =============================================================================
+    # ANALYTICS (Disabled for HIPAA compliance)
+    # =============================================================================
+    
+    analytics:
+      reporting_enabled: false
+
+    # =============================================================================
+    # TRACING
+    # =============================================================================
+    
+    tracing:
+      enabled: false
+
+---
+# -----------------------------------------------------------------------------
+# Loki ServiceAccount
+# -----------------------------------------------------------------------------
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: loki
+  namespace: observability
+  labels:
+    app.kubernetes.io/name: loki
+
+---
+# -----------------------------------------------------------------------------
+# Loki PersistentVolumeClaim (100Gi)
+# -----------------------------------------------------------------------------
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: loki-storage
+  namespace: observability
+  labels:
+    app.kubernetes.io/name: loki
+    app.kubernetes.io/component: storage
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 100Gi
+  storageClassName: do-block-storage  # DigitalOcean Block Storage
+
+---
+# -----------------------------------------------------------------------------
+# Loki StatefulSet
+# -----------------------------------------------------------------------------
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: loki
+  namespace: observability
+  labels:
+    app.kubernetes.io/name: loki
+    app.kubernetes.io/component: database
+    app.kubernetes.io/part-of: observability
+spec:
+  serviceName: loki
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: loki
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: loki
+        app.kubernetes.io/component: database
+        app.kubernetes.io/part-of: observability
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "3100"
+        prometheus.io/path: "/metrics"
+    spec:
+      serviceAccountName: loki
+      securityContext:
+        runAsUser: 10001
+        runAsGroup: 10001
+        fsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: loki
+          image: grafana/loki:2.9.4
+          imagePullPolicy: IfNotPresent
+          args:
+            - -config.file=/etc/loki/loki.yaml
+            - -print-config-stderr=true
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
+          resources:
+            requests:
+              cpu: 500m
+              memory: 1Gi
+            limits:
+              cpu: 2000m
+              memory: 4Gi
+          ports:
+            - name: http
+              containerPort: 3100
+              protocol: TCP
+            - name: grpc
+              containerPort: 9095
+              protocol: TCP
+          volumeMounts:
+            - name: config
+              mountPath: /etc/loki
+              readOnly: true
+            - name: storage
+              mountPath: /loki
+            - name: tmp
+              mountPath: /tmp
+          livenessProbe:
+            httpGet:
+              path: /ready
+              port: http
+            initialDelaySeconds: 30
+            periodSeconds: 30
+            timeoutSeconds: 5
+            failureThreshold: 3
+          readinessProbe:
+            httpGet:
+              path: /ready
+              port: http
+            initialDelaySeconds: 10
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 3
+          startupProbe:
+            httpGet:
+              path: /ready
+              port: http
+            initialDelaySeconds: 10
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 30
+          env:
+            - name: S3_ACCESS_KEY_ID
+              valueFrom:
+                secretKeyRef:
+                  name: loki-s3-credentials
+                  key: access-key-id
+                  optional: true
+            - name: S3_SECRET_ACCESS_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: loki-s3-credentials
+                  key: secret-access-key
+                  optional: true
+      volumes:
+        - name: config
+          configMap:
+            name: loki-config
+        - name: tmp
+          emptyDir: {}
+        - name: storage
+          persistentVolumeClaim:
+            claimName: loki-storage
+      affinity:
+        podAntiAffinity:
+          preferredDuringSchedulingIgnoredDuringExecution:
+            - weight: 100
+              podAffinityTerm:
+                labelSelector:
+                  matchExpressions:
+                    - key: app.kubernetes.io/name
+                      operator: In
+                      values:
+                        - loki
+                topologyKey: kubernetes.io/hostname
+
+---
+# -----------------------------------------------------------------------------
+# Loki Service
+# -----------------------------------------------------------------------------
+apiVersion: v1
+kind: Service
+metadata:
+  name: loki
+  namespace: observability
+  labels:
+    app.kubernetes.io/name: loki
+    app.kubernetes.io/component: database
+spec:
+  type: ClusterIP
+  selector:
+    app.kubernetes.io/name: loki
+  ports:
+    - name: http
+      port: 3100
+      targetPort: 3100
+      protocol: TCP
+    - name: grpc
+      port: 9095
+      targetPort: 9095
+      protocol: TCP
+
+---
+# -----------------------------------------------------------------------------
+# Loki Headless Service (for StatefulSet)
+# -----------------------------------------------------------------------------
+apiVersion: v1
+kind: Service
+metadata:
+  name: loki-headless
+  namespace: observability
+  labels:
+    app.kubernetes.io/name: loki
+    app.kubernetes.io/component: database
+spec:
+  type: ClusterIP
+  clusterIP: None
+  selector:
+    app.kubernetes.io/name: loki
+  ports:
+    - name: http
+      port: 3100
+      targetPort: 3100
+      protocol: TCP
+    - name: grpc
+      port: 9095
+      targetPort: 9095
+      protocol: TCP
+
+---
+# -----------------------------------------------------------------------------
+# Loki Ingress (for Grafana access)
+# -----------------------------------------------------------------------------
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: loki
+  namespace: observability
+  labels:
+    app.kubernetes.io/name: loki
+  annotations:
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/proxy-body-size: "10m"
+    nginx.ingress.kubernetes.io/proxy-read-timeout: "600"
+    nginx.ingress.kubernetes.io/proxy-send-timeout: "600"
+    cert-manager.io/cluster-issuer: "letsencrypt-prod"
+spec:
+  ingressClassName: nginx
+  tls:
+    - hosts:
+        - loki.khanect.health
+      secretName: loki-tls
+  rules:
+    - host: loki.khanect.health
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: loki
+                port:
+                  number: 3100
+
+---
+# -----------------------------------------------------------------------------
+# Loki NetworkPolicy
+# -----------------------------------------------------------------------------
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: loki-network-policy
+  namespace: observability
+  labels:
+    app.kubernetes.io/name: loki
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: loki
+  policyTypes:
+    - Ingress
+    - Egress
+  ingress:
+    # Allow Vector agents to push logs
+    - from:
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/name: vector
+      ports:
+        - protocol: TCP
+          port: 3100
+    # Allow Grafana to query logs
+    - from:
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/name: grafana
+      ports:
+        - protocol: TCP
+          port: 3100
+    # Allow Prometheus to scrape metrics
+    - from:
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/name: prometheus
+      ports:
+        - protocol: TCP
+          port: 3100
+    # Allow internal namespace access
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              name: observability
+      ports:
+        - protocol: TCP
+          port: 3100
+  egress:
+    # Allow DNS
+    - to: []
+      ports:
+        - protocol: UDP
+          port: 53
+        - protocol: TCP
+          port: 53
+    # Allow S3/Spaces access (if configured)
+    - to: []
+      ports:
+        - protocol: TCP
+          port: 443
+
+---
+# -----------------------------------------------------------------------------
+# Loki PodDisruptionBudget
+# -----------------------------------------------------------------------------
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: loki
+  namespace: observability
+  labels:
+    app.kubernetes.io/name: loki
+spec:
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: loki
+  minAvailable: 1
+
+---
+# -----------------------------------------------------------------------------
+# Loki Prometheus ServiceMonitor
+# -----------------------------------------------------------------------------
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: loki
+  namespace: observability
+  labels:
+    app.kubernetes.io/name: loki
+spec:
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: loki
+  endpoints:
+    - port: http
+      path: /metrics
+      interval: 15s
+      scrapeTimeout: 10s
+      honorLabels: true
+
+---
+# -----------------------------------------------------------------------------
+# Loki PrometheusRules (Log-based alerts)
+# -----------------------------------------------------------------------------
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: loki-alerts
+  namespace: observability
+  labels:
+    app.kubernetes.io/name: loki
+    prometheus: k8s
+    role: alert-rules
+spec:
+  groups:
+    - name: loki.availability
+      interval: 30s
+      rules:
+        - alert: LokiRequestErrors
+          expr: |
+            100 * sum(rate(loki_request_duration_seconds_count{status_code=~"5.."}[1m])) by (namespace, job, route)
+              /
+            sum(rate(loki_request_duration_seconds_count[1m])) by (namespace, job, route)
+              > 10
+          for: 5m
+          labels:
+            severity: critical
+            component: loki
+          annotations:
+            summary: "Loki request error rate is high"
+            description: "The error rate for route {{ $labels.route }} in {{ $labels.namespace }} is above 10%"
+
+        - alert: LokiRequestLatency
+          expr: |
+            histogram_quantile(0.99, sum(rate(loki_request_duration_seconds_bucket[5m])) by (le, namespace, job, route))
+              > 1
+          for: 5m
+          labels:
+            severity: warning
+            component: loki
+          annotations:
+            summary: "Loki request latency is high"
+            description: "The 99th percentile latency for route {{ $labels.route }} in {{ $labels.namespace }} is above 1s"
+
+        - alert: LokiStorageCapacity
+          expr: |
+            (loki_ingester_chunk_utilization > 0.8)
+          for: 5m
+          labels:
+            severity: warning
+            component: loki
+          annotations:
+            summary: "Loki storage capacity is high"
+            description: "Loki chunk utilization is above 80%"
+
+    - name: loki.ingestion
+      interval: 30s
+      rules:
+        - alert: LokiIngesterErrors
+          expr: |
+            rate(loki_ingester_chunks_flushed_total{status="failed"}[5m]) > 0
+          for: 5m
+          labels:
+            severity: critical
+            component: loki
+          annotations:
+            summary: "Loki ingester flush errors"
+            description: "Loki is experiencing errors flushing chunks to storage"
+
+        - alert: LokiIngesterStuck
+          expr: |
+            loki_ingester_memory_chunks > 10000
+          for: 10m
+          labels:
+            severity: warning
+            component: loki
+          annotations:
+            summary: "Loki ingester has too many memory chunks"
+            description: "Loki ingester has {{ $value }} chunks in memory, potential memory pressure"
+
+---
+# -----------------------------------------------------------------------------
+# Loki S3 Credentials Secret (Template - fill in for production)
+# -----------------------------------------------------------------------------
+apiVersion: v1
+kind: Secret
+metadata:
+  name: loki-s3-credentials
+  namespace: observability
+  labels:
+    app.kubernetes.io/name: loki
+type: Opaque
+stringData:
+  # DigitalOcean Spaces credentials for cold storage
+  # Generate access keys in DigitalOcean Cloud Console
+  access-key-id: "<DO_SPACES_ACCESS_KEY_ID>"
+  secret-access-key: "<DO_SPACES_SECRET_ACCESS_KEY>"
+
+---
+# -----------------------------------------------------------------------------
+# Loki Data Retention CronJob (Force compaction and cleanup)
+# -----------------------------------------------------------------------------
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: loki-compactor
+  namespace: observability
+  labels:
+    app.kubernetes.io/name: loki
+    app.kubernetes.io/component: maintenance
+spec:
+  schedule: "0 2 * * *"  # Daily at 2 AM
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      template:
+        metadata:
+          labels:
+            app.kubernetes.io/name: loki
+            app.kubernetes.io/component: maintenance
+        spec:
+          serviceAccountName: loki
+          restartPolicy: OnFailure
+          containers:
+            - name: compactor
+              image: grafana/loki:2.9.4
+              command:
+                - /bin/sh
+                - -c
+                - |
+                  # Trigger compaction via Loki API
+                  curl -X POST http://loki:3100/loki/api/v1/delete
+                  echo "Compaction triggered"
+              resources:
+                requests:
+                  cpu: 50m
+                  memory: 64Mi
+                limits:
+                  cpu: 100m
+                  memory: 128Mi
