@@ -4,6 +4,7 @@ package rbac
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"net/http"
 	"strings"
 
@@ -99,7 +100,7 @@ func RoleFromHeaderExtractor(headerName string) RoleExtractor {
 
 // RoleFromRequestHeaderExtractor extracts role from request headers.
 func RoleFromRequestHeaderExtractor(req middleware.Request, headerName string) Role {
-	value := req.Headers.Get(headerName)
+	value := req.Data().Headers.Get(headerName)
 	if value == "" {
 		return RoleUnknown
 	}
@@ -108,34 +109,34 @@ func RoleFromRequestHeaderExtractor(req middleware.Request, headerName string) R
 
 // RBACMiddleware is the Encore middleware function for RBAC.
 // This should be applied after the authentication middleware.
-func (m *Middleware) RBACMiddleware(next middleware.Handler) middleware.Handler {
-	return func(ctx context.Context, req middleware.Request) (middleware.Response, error) {
-		// Extract role from context (set by auth middleware)
-		role, err := m.extractRole(ctx)
-		if err != nil {
-			return m.handleForbidden(ctx, req, err)
-		}
+func (m *Middleware) RBACMiddleware(req middleware.Request, next middleware.Next) middleware.Response {
+	ctx := req.Context()
 
-		// If no role found, use default or reject
-		if role == RoleUnknown {
-			if m.config.DefaultRole != RoleUnknown {
-				role = m.config.DefaultRole
-			} else if m.config.StrictMode {
-				return m.handleForbidden(ctx, req, &RBACError{
-					Role:    RoleUnknown,
-					Message: "role required but not found in token",
-				})
-			}
-		}
-
-		// Inject role and permission set into context
-		ctx = ContextWithRole(ctx, role)
-		ctx = ContextWithPermissionSet(ctx, NewPermissionSet(role))
-		ctx = ContextWithChecker(ctx, m.checker)
-
-		// Continue to handler
-		return next(ctx, req)
+	// Extract role from context (set by auth middleware)
+	role, err := m.extractRole(ctx)
+	if err != nil {
+		return m.handleForbidden(ctx, err)
 	}
+
+	// If no role found, use default or reject
+	if role == RoleUnknown {
+		if m.config.DefaultRole != RoleUnknown {
+			role = m.config.DefaultRole
+		} else if m.config.StrictMode {
+			return m.handleForbidden(ctx, &RBACError{
+				Role:    RoleUnknown,
+				Message: "role required but not found in token",
+			})
+		}
+	}
+
+	// Inject role and permission set into context
+	ctx = ContextWithRole(ctx, role)
+	ctx = ContextWithPermissionSet(ctx, NewPermissionSet(role))
+	ctx = ContextWithChecker(ctx, m.checker)
+
+	// Continue to handler
+	return next(req.WithContext(ctx))
 }
 
 // extractRole extracts the role from the request context.
@@ -144,7 +145,7 @@ func (m *Middleware) extractRole(ctx context.Context) (Role, error) {
 }
 
 // handleForbidden handles forbidden access attempts.
-func (m *Middleware) handleForbidden(ctx context.Context, req middleware.Request, err error) (middleware.Response, error) {
+func (m *Middleware) handleForbidden(ctx context.Context, err error) middleware.Response {
 	if m.config.OnForbidden != nil {
 		// For Encore middleware, we need to convert to HTTP handler
 		// This is a simplified version
@@ -152,188 +153,157 @@ func (m *Middleware) handleForbidden(ctx context.Context, req middleware.Request
 
 	correlationID := GetCorrelationIDFromContext(ctx)
 
-	response := middleware.Response{
-		StatusCode: http.StatusForbidden,
-		Headers: map[string][]string{
-			"Content-Type": {"application/json"},
-		},
-	}
-
 	message := "Access denied"
 	if rbacErr := GetRBACError(err); rbacErr != nil {
 		message = rbacErr.Message
 	}
 
-	body := map[string]interface{}{
-		"error": map[string]interface{}{
-			"code":    "Forbidden",
-			"message": message,
-		},
+	response := middleware.Response{
+		HTTPStatus: http.StatusForbidden,
+		Err:        errors.New(message),
 	}
-
+	response.Header().Set("Content-Type", "application/json")
 	if correlationID != "" {
-		body["error"].(map[string]interface{})["correlation_id"] = correlationID
+		response.Header().Set("X-Correlation-ID", correlationID)
 	}
-
-	bodyJSON, _ := json.Marshal(body)
-	response.Body = bodyJSON
-
-	return response, nil
+	return response
 }
 
 // RequirePermission creates middleware that requires a specific permission.
-func RequirePermission(permission Permission) middleware.Middleware {
-	return func(next middleware.Handler) middleware.Handler {
-		return func(ctx context.Context, req middleware.Request) (middleware.Response, error) {
-			role := GetRoleFromContext(ctx)
-			if role == RoleUnknown {
-				return forbiddenResponse(ctx, "role not found in context")
-			}
-
-			checker := NewChecker()
-			if err := checker.Require(role, permission); err != nil {
-				return forbiddenResponse(ctx, err.Error())
-			}
-
-			return next(ctx, req)
+func RequirePermission(permission Permission) middleware.Signature {
+	return func(req middleware.Request, next middleware.Next) middleware.Response {
+		ctx := req.Context()
+		role := GetRoleFromContext(ctx)
+		if role == RoleUnknown {
+			return forbiddenResponse(ctx, "role not found in context")
 		}
+
+		checker := NewChecker()
+		if err := checker.Require(role, permission); err != nil {
+			return forbiddenResponse(ctx, err.Error())
+		}
+
+		return next(req)
 	}
 }
 
 // RequireAnyPermission creates middleware that requires any of the specified permissions.
-func RequireAnyPermission(permissions ...Permission) middleware.Middleware {
-	return func(next middleware.Handler) middleware.Handler {
-		return func(ctx context.Context, req middleware.Request) (middleware.Response, error) {
-			role := GetRoleFromContext(ctx)
-			if role == RoleUnknown {
-				return forbiddenResponse(ctx, "role not found in context")
-			}
-
-			checker := NewChecker()
-			if err := checker.RequireAny(role, permissions...); err != nil {
-				return forbiddenResponse(ctx, err.Error())
-			}
-
-			return next(ctx, req)
+func RequireAnyPermission(permissions ...Permission) middleware.Signature {
+	return func(req middleware.Request, next middleware.Next) middleware.Response {
+		ctx := req.Context()
+		role := GetRoleFromContext(ctx)
+		if role == RoleUnknown {
+			return forbiddenResponse(ctx, "role not found in context")
 		}
+
+		checker := NewChecker()
+		if err := checker.RequireAny(role, permissions...); err != nil {
+			return forbiddenResponse(ctx, err.Error())
+		}
+
+		return next(req)
 	}
 }
 
 // RequireAllPermissions creates middleware that requires all of the specified permissions.
-func RequireAllPermissions(permissions ...Permission) middleware.Middleware {
-	return func(next middleware.Handler) middleware.Handler {
-		return func(ctx context.Context, req middleware.Request) (middleware.Response, error) {
-			role := GetRoleFromContext(ctx)
-			if role == RoleUnknown {
-				return forbiddenResponse(ctx, "role not found in context")
-			}
-
-			checker := NewChecker()
-			if err := checker.RequireAll(role, permissions...); err != nil {
-				return forbiddenResponse(ctx, err.Error())
-			}
-
-			return next(ctx, req)
+func RequireAllPermissions(permissions ...Permission) middleware.Signature {
+	return func(req middleware.Request, next middleware.Next) middleware.Response {
+		ctx := req.Context()
+		role := GetRoleFromContext(ctx)
+		if role == RoleUnknown {
+			return forbiddenResponse(ctx, "role not found in context")
 		}
+
+		checker := NewChecker()
+		if err := checker.RequireAll(role, permissions...); err != nil {
+			return forbiddenResponse(ctx, err.Error())
+		}
+
+		return next(req)
 	}
 }
 
 // RequireRole creates middleware that requires at least a specific role level.
-func RequireRole(minRole Role) middleware.Middleware {
-	return func(next middleware.Handler) middleware.Handler {
-		return func(ctx context.Context, req middleware.Request) (middleware.Response, error) {
-			role := GetRoleFromContext(ctx)
-			if role == RoleUnknown {
-				return forbiddenResponse(ctx, "role not found in context")
-			}
-
-			if !role.IsAtLeast(minRole) {
-				return forbiddenResponse(ctx, "insufficient role level")
-			}
-
-			return next(ctx, req)
+func RequireRole(minRole Role) middleware.Signature {
+	return func(req middleware.Request, next middleware.Next) middleware.Response {
+		ctx := req.Context()
+		role := GetRoleFromContext(ctx)
+		if role == RoleUnknown {
+			return forbiddenResponse(ctx, "role not found in context")
 		}
+
+		if !role.IsAtLeast(minRole) {
+			return forbiddenResponse(ctx, "insufficient role level")
+		}
+
+		return next(req)
 	}
 }
 
 // RequireStaff creates middleware that requires a staff role (non-patient).
-func RequireStaff() middleware.Middleware {
-	return func(next middleware.Handler) middleware.Handler {
-		return func(ctx context.Context, req middleware.Request) (middleware.Response, error) {
-			role := GetRoleFromContext(ctx)
-			if role == RoleUnknown {
-				return forbiddenResponse(ctx, "role not found in context")
-			}
-
-			if !role.IsStaff() {
-				return forbiddenResponse(ctx, "staff access required")
-			}
-
-			return next(ctx, req)
+func RequireStaff() middleware.Signature {
+	return func(req middleware.Request, next middleware.Next) middleware.Response {
+		ctx := req.Context()
+		role := GetRoleFromContext(ctx)
+		if role == RoleUnknown {
+			return forbiddenResponse(ctx, "role not found in context")
 		}
+
+		if !role.IsStaff() {
+			return forbiddenResponse(ctx, "staff access required")
+		}
+
+		return next(req)
 	}
 }
 
 // RequireClinical creates middleware that requires a clinical role.
-func RequireClinical() middleware.Middleware {
-	return func(next middleware.Handler) middleware.Handler {
-		return func(ctx context.Context, req middleware.Request) (middleware.Response, error) {
-			role := GetRoleFromContext(ctx)
-			if role == RoleUnknown {
-				return forbiddenResponse(ctx, "role not found in context")
-			}
-
-			if !role.IsClinical() {
-				return forbiddenResponse(ctx, "clinical access required")
-			}
-
-			return next(ctx, req)
+func RequireClinical() middleware.Signature {
+	return func(req middleware.Request, next middleware.Next) middleware.Response {
+		ctx := req.Context()
+		role := GetRoleFromContext(ctx)
+		if role == RoleUnknown {
+			return forbiddenResponse(ctx, "role not found in context")
 		}
+
+		if !role.IsClinical() {
+			return forbiddenResponse(ctx, "clinical access required")
+		}
+
+		return next(req)
 	}
 }
 
 // RequireAdmin creates middleware that requires an admin role.
-func RequireAdmin() middleware.Middleware {
-	return func(next middleware.Handler) middleware.Handler {
-		return func(ctx context.Context, req middleware.Request) (middleware.Response, error) {
-			role := GetRoleFromContext(ctx)
-			if role == RoleUnknown {
-				return forbiddenResponse(ctx, "role not found in context")
-			}
-
-			if !role.IsAdmin() {
-				return forbiddenResponse(ctx, "admin access required")
-			}
-
-			return next(ctx, req)
+func RequireAdmin() middleware.Signature {
+	return func(req middleware.Request, next middleware.Next) middleware.Response {
+		ctx := req.Context()
+		role := GetRoleFromContext(ctx)
+		if role == RoleUnknown {
+			return forbiddenResponse(ctx, "role not found in context")
 		}
+
+		if !role.IsAdmin() {
+			return forbiddenResponse(ctx, "admin access required")
+		}
+
+		return next(req)
 	}
 }
 
 // forbiddenResponse creates a forbidden response.
-func forbiddenResponse(ctx context.Context, message string) (middleware.Response, error) {
+func forbiddenResponse(ctx context.Context, message string) middleware.Response {
 	correlationID := GetCorrelationIDFromContext(ctx)
 
-	body := map[string]interface{}{
-		"error": map[string]interface{}{
-			"code":    "Forbidden",
-			"message": message,
-		},
+	response := middleware.Response{
+		HTTPStatus: http.StatusForbidden,
+		Err:        errors.New(message),
 	}
-
+	response.Header().Set("Content-Type", "application/json")
 	if correlationID != "" {
-		body["error"].(map[string]interface{})["correlation_id"] = correlationID
+		response.Header().Set("X-Correlation-ID", correlationID)
 	}
-
-	bodyJSON, _ := json.Marshal(body)
-
-	return middleware.Response{
-		StatusCode: http.StatusForbidden,
-		Headers: map[string][]string{
-			"Content-Type": {"application/json"},
-		},
-		Body: bodyJSON,
-	}, nil
+	return response
 }
 
 // Context functions for injecting/extracting RBAC data.
@@ -639,13 +609,18 @@ func writeForbidden(w http.ResponseWriter, message string) {
 }
 
 // Chain combines multiple middlewares into one.
-func Chain(middlewares ...middleware.Middleware) middleware.Middleware {
-	return func(final middleware.Handler) middleware.Handler {
-		// Apply in reverse order so the first middleware is the outermost
+func Chain(middlewares ...middleware.Signature) middleware.Signature {
+	return func(req middleware.Request, next middleware.Next) middleware.Response {
+		chained := next
+		// Apply in reverse order so the first middleware is the outermost.
 		for i := len(middlewares) - 1; i >= 0; i-- {
-			final = middlewares[i](final)
+			mw := middlewares[i]
+			nextInChain := chained
+			chained = func(r middleware.Request) middleware.Response {
+				return mw(r, nextInChain)
+			}
 		}
-		return final
+		return chained(req)
 	}
 }
 
@@ -661,17 +636,16 @@ func ChainHTTP(middlewares ...func(http.Handler) http.Handler) func(http.Handler
 }
 
 // SkipPathMiddleware creates middleware that skips RBAC for certain paths.
-func SkipPathMiddleware(paths []string, rbacMiddleware middleware.Middleware) middleware.Middleware {
-	return func(next middleware.Handler) middleware.Handler {
-		return func(ctx context.Context, req middleware.Request) (middleware.Response, error) {
-			// Check if path should be skipped
-			for _, path := range paths {
-				if req.Path() == path || strings.HasPrefix(req.Path(), path+"/") {
-					return next(ctx, req)
-				}
+func SkipPathMiddleware(paths []string, rbacMiddleware middleware.Signature) middleware.Signature {
+	return func(req middleware.Request, next middleware.Next) middleware.Response {
+		reqPath := req.Data().Path
+		// Check if path should be skipped.
+		for _, path := range paths {
+			if reqPath == path || strings.HasPrefix(reqPath, path+"/") {
+				return next(req)
 			}
-			// Apply RBAC middleware
-			return rbacMiddleware(next)(ctx, req)
 		}
+		// Apply RBAC middleware.
+		return rbacMiddleware(req, next)
 	}
 }

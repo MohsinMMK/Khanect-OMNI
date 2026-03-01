@@ -159,10 +159,10 @@ func (v *SecurityValidator) ValidateToken(ctx context.Context, token string, cor
 	}
 
 	// Validate and check replay (jti)
-	jti, err := v.validateAndCheckReplay(ctx, claims, correlationID)
-	if err != nil {
-		v.logSecurityEvent(ctx, "replay_detected", correlationID, err.Error(), token)
-		result.ValidationError = err
+	jti, validationErr := v.validateAndCheckReplay(ctx, claims, correlationID)
+	if validationErr != nil {
+		v.logSecurityEvent(ctx, "replay_detected", correlationID, validationErr.Error(), token)
+		result.ValidationError = validationErr
 		return result, nil
 	}
 	result.TokenID = jti

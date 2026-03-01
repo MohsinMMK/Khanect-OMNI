@@ -19,6 +19,7 @@ import (
 )
 
 // Service provides ABDM operations.
+//encore:service
 type Service struct {
 	client    *Client
 	repo      *Repository
@@ -456,7 +457,7 @@ func (s *Service) RevokeConsent(ctx context.Context, id string) error {
 //
 //encore:api method=GET path=/abdm/consent/patient/:id auth
 func (s *Service) ListPatientConsents(ctx context.Context, id string, criteria *ConsentSearchCriteria) ([]ConsentArtifact, error) {
-	tenantID, err := requireTenant(ctx)
+	_, err := requireTenant(ctx)
 	if err != nil {
 		return nil, err
 	}
@@ -819,13 +820,6 @@ func getEnv(key, defaultValue string) string {
 	// In production, this would read from environment
 	// For Encore, use secrets management
 	return defaultValue
-}
-
-func strPtr(s string) *string {
-	if s == "" {
-		return nil
-	}
-	return &s
 }
 
 // InitService is exported for Encore service initialization.

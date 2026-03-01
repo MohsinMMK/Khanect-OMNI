@@ -4,6 +4,7 @@ package tenant
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"net/http"
 
 	"encore.dev/middleware"
@@ -13,17 +14,19 @@ import (
 const TenantHeaderKey = "X-Tenant-ID"
 
 // TenantMiddleware enforces tenant context on requests.
-func TenantMiddleware() middleware.Middleware {
+func TenantMiddleware() middleware.Signature {
 	return func(req middleware.Request, next middleware.Next) middleware.Response {
 		ctx := req.Context()
 
 		// Try to extract tenant from auth context
 		tc, err := ExtractTenantFromAuth(ctx)
 		if err != nil {
-			return middleware.Response{
-				StatusCode: http.StatusForbidden,
-				Body:       []byte(`{"error": "forbidden", "message": "tenant context required"}`),
+			res := middleware.Response{
+				HTTPStatus: http.StatusForbidden,
+				Err:        errors.New("tenant context required"),
 			}
+			res.Header().Set("Content-Type", "application/json")
+			return res
 		}
 
 		// Inject tenant context into request
@@ -32,7 +35,7 @@ func TenantMiddleware() middleware.Middleware {
 
 		// Add tenant header for downstream services
 		res := next(newReq)
-		
+
 		// Log tenant access for audit (sanitized)
 		// TODO: Send to audit service
 
@@ -41,16 +44,18 @@ func TenantMiddleware() middleware.Middleware {
 }
 
 // RequireTenant middleware ensures a valid tenant context exists.
-func RequireTenant() middleware.Middleware {
+func RequireTenant() middleware.Signature {
 	return func(req middleware.Request, next middleware.Next) middleware.Response {
 		ctx := req.Context()
 
 		tc, ok := TenantContextFrom(ctx)
 		if !ok || !tc.IsValid() {
-			return middleware.Response{
-				StatusCode: http.StatusForbidden,
-				Body:       []byte(`{"error": "forbidden", "message": "valid tenant required"}`),
+			res := middleware.Response{
+				HTTPStatus: http.StatusForbidden,
+				Err:        errors.New("valid tenant required"),
 			}
+			res.Header().Set("Content-Type", "application/json")
+			return res
 		}
 
 		return next(req)
@@ -58,12 +63,12 @@ func RequireTenant() middleware.Middleware {
 }
 
 // TenantInjector middleware injects tenant context from header (for service-to-service).
-func TenantInjector() middleware.Middleware {
+func TenantInjector() middleware.Signature {
 	return func(req middleware.Request, next middleware.Next) middleware.Response {
 		ctx := req.Context()
 
 		// Get tenant ID from header
-		tenantID := req.Header.Get(TenantHeaderKey)
+		tenantID := req.Data().Headers.Get(TenantHeaderKey)
 		if tenantID != "" {
 			tc := &TenantContext{
 				TenantID: tenantID,
@@ -86,16 +91,16 @@ func GetTenantID(ctx context.Context) string {
 }
 
 // TenantResponse adds tenant info to response headers (for debugging).
-func TenantResponse(tc *TenantContext) middleware.Middleware {
+func TenantResponse(tc *TenantContext) middleware.Signature {
 	return func(req middleware.Request, next middleware.Next) middleware.Response {
 		res := next(req)
-		
+
 		if tc != nil && tc.TenantID != "" {
 			// Add tenant ID to response headers for debugging
 			// This is safe as it's the tenant's own ID
 			res.Header().Set("X-Tenant-ID", tc.TenantID)
 		}
-		
+
 		return res
 	}
 }

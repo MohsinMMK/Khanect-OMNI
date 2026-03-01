@@ -16,6 +16,7 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"fmt"
+	"io"
 	"os"
 	"strings"
 	"time"
@@ -76,10 +77,10 @@ func NewLogger() *Logger {
 }
 
 // NewLoggerWithWriter creates a logger with a custom output
-func NewLoggerWithWriter(writer interface{ Encode(interface{}) error }) *Logger {
+func NewLoggerWithWriter(writer io.Writer) *Logger {
 	return &Logger{
 		service:  "auth-gateway",
-		output:   writer,
+		output:   json.NewEncoder(writer),
 		minLevel: LogLevelInfo,
 	}
 }

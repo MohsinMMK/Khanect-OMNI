@@ -15,15 +15,15 @@ import (
 
 // JWTClaims represents the expected claims from a Supabase JWT.
 type JWTClaims struct {
-	Sub       string                 `json:"sub"`
-	Email     string                 `json:"email"`
-	Role      string                 `json:"role"`
-	TenantID  string                 `json:"tenant_id"`
-	Aud       string                 `json:"aud"`
-	Iss       string                 `json:"iss"`
-	Exp       int64                  `json:"exp"`
-	Iat       int64                  `json:"iat"`
-	AppMetadata map[string]interface{} `json:"app_metadata"`
+	Sub          string                 `json:"sub"`
+	Email        string                 `json:"email"`
+	Role         string                 `json:"role"`
+	TenantID     string                 `json:"tenant_id"`
+	Aud          string                 `json:"aud"`
+	Iss          string                 `json:"iss"`
+	Exp          int64                  `json:"exp"`
+	Iat          int64                  `json:"iat"`
+	AppMetadata  map[string]interface{} `json:"app_metadata"`
 	UserMetadata map[string]interface{} `json:"user_metadata"`
 }
 
@@ -75,26 +75,34 @@ func ExtractBearerToken(r *http.Request) (string, error) {
 }
 
 // JWTMiddleware validates JWT tokens and injects user context.
-func JWTMiddleware(config *AuthGatewayConfig) middleware.Middleware {
+func JWTMiddleware(config *AuthGatewayConfig) middleware.Signature {
 	return func(req middleware.Request, next middleware.Next) middleware.Response {
 		ctx := req.Context()
+		unauthorized := func(err error) middleware.Response {
+			return middleware.Response{
+				HTTPStatus: http.StatusUnauthorized,
+				Err:        fmt.Errorf("unauthorized: %w", err),
+			}
+		}
 
 		// Extract token from header
-		token, err := ExtractBearerToken(req)
+		authHeader := ""
+		if data := req.Data(); data != nil {
+			authHeader = data.Headers.Get("Authorization")
+		}
+		token, err := ExtractBearerToken(&http.Request{
+			Header: http.Header{
+				"Authorization": []string{authHeader},
+			},
+		})
 		if err != nil {
-			return middleware.Response{
-				StatusCode: http.StatusUnauthorized,
-				Body:       []byte(`{"error": "unauthorized", "message": "` + err.Error() + `"}`),
-			}
+			return unauthorized(err)
 		}
 
 		// Validate token
 		claims, err := ValidateToken(ctx, token, config)
 		if err != nil {
-			return middleware.Response{
-				StatusCode: http.StatusUnauthorized,
-				Body:       []byte(`{"error": "unauthorized", "message": "` + err.Error() + `"}`),
-			}
+			return unauthorized(err)
 		}
 
 		// Create user context

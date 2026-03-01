@@ -4,8 +4,10 @@ package tenant
 import (
 	"context"
 	"fmt"
+	"net/http"
 
 	"encore.dev/beta/auth"
+	"encore.dev/middleware"
 )
 
 // TenantContext contains tenant-specific information for request isolation.
@@ -27,6 +29,9 @@ func WithTenantContext(ctx context.Context, tc *TenantContext) context.Context {
 
 // TenantContextFrom extracts tenant context from a context.
 func TenantContextFrom(ctx context.Context) (*TenantContext, bool) {
+	if ctx == nil {
+		return nil, false
+	}
 	tc, ok := ctx.Value(tenantContextKey).(*TenantContext)
 	return tc, ok
 }
@@ -43,7 +48,7 @@ func RequireTenantContext(ctx context.Context) (*TenantContext, error) {
 // ExtractTenantFromAuth extracts tenant info from Encore auth data.
 func ExtractTenantFromAuth(ctx context.Context) (*TenantContext, error) {
 	// Get user info from Encore auth
-	userInfo, ok := auth.UserData().(*map[string]interface{})
+	userInfo, ok := auth.Data().(*map[string]interface{})
 	if !ok || userInfo == nil {
 		return nil, fmt.Errorf("no user data in auth context")
 	}
@@ -70,13 +75,20 @@ func ExtractTenantFromAuth(ctx context.Context) (*TenantContext, error) {
 }
 
 // Middleware creates tenant context from JWT claims.
-func Middleware() func(context.Context) (context.Context, error) {
-	return func(ctx context.Context) (context.Context, error) {
-		tc, err := ExtractTenantFromAuth(ctx)
+func Middleware() middleware.Signature {
+	return func(req middleware.Request, next middleware.Next) middleware.Response {
+		tc, err := ExtractTenantFromAuth(req.Context())
 		if err != nil {
-			return ctx, err
+			res := middleware.Response{
+				HTTPStatus: http.StatusForbidden,
+				Err:        err,
+			}
+			res.Header().Set("Content-Type", "application/json")
+			return res
 		}
-		return WithTenantContext(ctx, tc), nil
+
+		newCtx := WithTenantContext(req.Context(), tc)
+		return next(req.WithContext(newCtx))
 	}
 }
 

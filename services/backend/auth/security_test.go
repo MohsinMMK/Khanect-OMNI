@@ -136,6 +136,8 @@ func TestSecurity_MissingCriticalClaims(t *testing.T) {
 			name: "Missing expiration",
 			claims: jwt.MapClaims{
 				"sub": "user-123",
+				"iss": "test-issuer",
+				"aud": "authenticated",
 				"iat": time.Now().Unix(),
 			},
 			wantErr: true,
@@ -144,14 +146,17 @@ func TestSecurity_MissingCriticalClaims(t *testing.T) {
 			name: "Missing subject",
 			claims: jwt.MapClaims{
 				"exp": time.Now().Add(1 * time.Hour).Unix(),
+				"iss": "test-issuer",
+				"aud": "authenticated",
 				"iat": time.Now().Unix(),
 			},
-			wantErr: false, // sub is recommended but not required
+			wantErr: false, // sub is optional in current ValidateToken flow
 		},
 		{
 			name: "Missing audience when required",
 			claims: jwt.MapClaims{
 				"sub": "user-123",
+				"iss": "test-issuer",
 				"exp": time.Now().Add(1 * time.Hour).Unix(),
 				"iat": time.Now().Unix(),
 			},
@@ -161,6 +166,7 @@ func TestSecurity_MissingCriticalClaims(t *testing.T) {
 			name: "Missing issuer when required",
 			claims: jwt.MapClaims{
 				"sub": "user-123",
+				"aud": "authenticated",
 				"exp": time.Now().Add(1 * time.Hour).Unix(),
 				"iat": time.Now().Unix(),
 			},

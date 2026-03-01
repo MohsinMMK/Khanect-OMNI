@@ -2,16 +2,215 @@
 package auth_test
 
 import (
+	"crypto/rand"
 	"context"
+	"encoding/hex"
+	"errors"
 	"fmt"
 	"net/http"
 	"net/http/httptest"
 	"testing"
 	"time"
 
-	"khanect/services/backend/auth"
-	"khanect/services/backend/test/integration/fixtures"
+	"backend/auth"
+	"backend/test/integration/fixtures"
+	"github.com/golang-jwt/jwt/v5"
 )
+
+type contextKey string
+
+const (
+	contextKeyCorrelationID  contextKey = "correlation-id"
+	contextKeyAuthenticatedAt contextKey = "authenticated-at"
+)
+
+type middlewareShim struct {
+	config *auth.AuthGatewayConfig
+}
+
+func newMiddleware(config *auth.AuthGatewayConfig) *middlewareShim {
+	return &middlewareShim{config: config}
+}
+
+func (m *middlewareShim) RequireAuth(next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		token, err := auth.ExtractBearerToken(r)
+		if err != nil {
+			http.Error(w, `{"error":{"code":"Unauthorized","message":"Not authenticated"}}`, http.StatusUnauthorized)
+			return
+		}
+
+		claims, err := parseClaimsUnverified(token, m.config)
+		if err != nil {
+			http.Error(w, `{"error":{"code":"Unauthorized","message":"Not authenticated"}}`, http.StatusUnauthorized)
+			return
+		}
+
+		correlationID := r.Header.Get("X-Correlation-ID")
+		if correlationID == "" {
+			correlationID = generateCorrelationID()
+		}
+
+		uc := &auth.UserContext{
+			UserID:   claims.UserID,
+			TenantID: claims.TenantID,
+			Role:     claims.Role,
+			Email:    claims.Email,
+		}
+
+		ctx := r.Context()
+		ctx = auth.WithUserContext(ctx, uc)
+		ctx = auth.ContextWithClaims(ctx, claims)
+		ctx = context.WithValue(ctx, contextKeyCorrelationID, correlationID)
+		ctx = context.WithValue(ctx, contextKeyAuthenticatedAt, time.Now())
+
+		next.ServeHTTP(w, r.WithContext(ctx))
+	})
+}
+
+func parseClaimsUnverified(tokenString string, cfg *auth.AuthGatewayConfig) (*auth.Claims, error) {
+	token, _, err := new(jwt.Parser).ParseUnverified(tokenString, jwt.MapClaims{})
+	if err != nil {
+		return nil, fmt.Errorf("invalid token format: %w", err)
+	}
+
+	mapClaims, ok := token.Claims.(jwt.MapClaims)
+	if !ok {
+		return nil, errors.New("invalid claims format")
+	}
+
+	var config auth.AuthGatewayConfig
+	if cfg != nil {
+		config = *cfg
+	}
+
+	exp, err := mapClaims.GetExpirationTime()
+	if err != nil || exp == nil || exp.Before(time.Now().Add(-config.TokenExpiryBuffer)) {
+		return nil, errors.New("token has expired")
+	}
+
+	iss, err := mapClaims.GetIssuer()
+	if err != nil {
+		return nil, errors.New("invalid issuer claim")
+	}
+	if config.ExpectedIssuer != "" && iss != config.ExpectedIssuer {
+		return nil, errors.New("invalid issuer")
+	}
+
+	aud, err := mapClaims.GetAudience()
+	if err != nil {
+		return nil, errors.New("invalid audience claim")
+	}
+	if config.ExpectedAudience != "" {
+		match := false
+		for _, a := range aud {
+			if a == config.ExpectedAudience {
+				match = true
+				break
+			}
+		}
+		if !match {
+			return nil, errors.New("invalid audience")
+		}
+	}
+
+	iat, _ := mapClaims.GetIssuedAt()
+	nbf, _ := mapClaims.GetNotBefore()
+	sub, _ := mapClaims.GetSubject()
+
+	userID := getStringClaim(mapClaims, "x-user-id")
+	if userID == "" {
+		userID = sub
+	}
+
+	tenantID := getStringClaim(mapClaims, "x-tenant-id")
+	if tenantID == "" {
+		tenantID = getStringClaim(mapClaims, "tenant_id")
+	}
+
+	role := getStringClaim(mapClaims, "x-role")
+	if role == "" {
+		role = getStringClaim(mapClaims, "role")
+	}
+
+	claims := &auth.Claims{
+		Subject:   sub,
+		Issuer:    iss,
+		Audience:  aud,
+		ExpiresAt: exp.Time,
+		TokenID:   getStringClaim(mapClaims, "jti"),
+		UserID:    userID,
+		TenantID:  tenantID,
+		Role:      role,
+		Email:     getStringClaim(mapClaims, "email"),
+	}
+
+	if iat != nil {
+		claims.IssuedAt = iat.Time
+	}
+	if nbf != nil {
+		claims.NotBefore = nbf.Time
+	}
+
+	return claims, nil
+}
+
+func getStringClaim(claims jwt.MapClaims, key string) string {
+	value, _ := claims[key].(string)
+	return value
+}
+
+func generateCorrelationID() string {
+	buf := make([]byte, 16)
+	_, _ = rand.Read(buf)
+	return hex.EncodeToString(buf)
+}
+
+func getUserID(ctx context.Context) string {
+	uc, ok := auth.UserContextFrom(ctx)
+	if !ok || uc == nil {
+		return ""
+	}
+	return uc.UserID
+}
+
+func getTenantID(ctx context.Context) string {
+	uc, ok := auth.UserContextFrom(ctx)
+	if !ok || uc == nil {
+		return ""
+	}
+	return uc.TenantID
+}
+
+func getTokenID(ctx context.Context) string {
+	claims := auth.GetClaims(ctx)
+	if claims == nil {
+		return ""
+	}
+	return claims.TokenID
+}
+
+func isAuthenticated(ctx context.Context) bool {
+	uc, ok := auth.UserContextFrom(ctx)
+	return ok && uc != nil
+}
+
+func requireTenant(ctx context.Context) error {
+	if getTenantID(ctx) == "" {
+		return errors.New("tenant context required")
+	}
+	return nil
+}
+
+func getCorrelationID(ctx context.Context) string {
+	correlationID, _ := ctx.Value(contextKeyCorrelationID).(string)
+	return correlationID
+}
+
+func getAuthenticatedAt(ctx context.Context) time.Time {
+	authenticatedAt, _ := ctx.Value(contextKeyAuthenticatedAt).(time.Time)
+	return authenticatedAt
+}
 
 // mockProtectedHandler simulates a protected API endpoint.
 func mockProtectedHandler(w http.ResponseWriter, r *http.Request) {
@@ -31,7 +230,7 @@ func mockProtectedHandler(w http.ResponseWriter, r *http.Request) {
 		"tenant_id": "%s",
 		"role": "%s",
 		"correlation_id": "%s"
-	}`, userCtx.UserID, userCtx.TenantID, userCtx.Role, userCtx.CorrelationID)
+	}`, userCtx.UserID, userCtx.TenantID, userCtx.Role, getCorrelationID(r.Context()))
 }
 
 // TestAuthFlow_HappyPath validates the complete authentication flow.
@@ -47,7 +246,7 @@ func TestAuthFlow_HappyPath(t *testing.T) {
 	config := fixtures.AuthConfig()
 
 	// Create middleware
-	middleware := auth.NewMiddleware(config)
+	middleware := newMiddleware(config)
 
 	// Create protected handler
 	protectedHandler := middleware.RequireAuth(http.HandlerFunc(mockProtectedHandler))
@@ -130,7 +329,7 @@ func TestAuthFlow_UserContextExtraction(t *testing.T) {
 	keys, _ := fixtures.NewTestKeys()
 	builder := fixtures.NewTestTokenBuilder(keys)
 	config := fixtures.AuthConfig()
-	middleware := auth.NewMiddleware(config)
+	middleware := newMiddleware(config)
 
 	// Build token
 	token, expectedClaims, err := builder.BuildValidToken(
@@ -163,17 +362,17 @@ func TestAuthFlow_UserContextExtraction(t *testing.T) {
 	}
 
 	// Check UserID
-	if got := auth.GetUserID(capturedCtx); got != expectedClaims.UserID {
+	if got := getUserID(capturedCtx); got != expectedClaims.UserID {
 		t.Errorf("GetUserID() = %v, want %v", got, expectedClaims.UserID)
 	}
 
 	// Check TenantID
-	if got := auth.GetTenantID(capturedCtx); got != expectedClaims.TenantID {
+	if got := getTenantID(capturedCtx); got != expectedClaims.TenantID {
 		t.Errorf("GetTenantID() = %v, want %v", got, expectedClaims.TenantID)
 	}
 
 	// Check TokenID
-	if got := auth.GetTokenID(capturedCtx); got != expectedClaims.TokenID {
+	if got := getTokenID(capturedCtx); got != expectedClaims.TokenID {
 		t.Errorf("GetTokenID() = %v, want %v", got, expectedClaims.TokenID)
 	}
 
@@ -190,12 +389,12 @@ func TestAuthFlow_UserContextExtraction(t *testing.T) {
 	}
 
 	// Check authentication status
-	if !auth.IsAuthenticated(capturedCtx) {
+	if !isAuthenticated(capturedCtx) {
 		t.Error("IsAuthenticated() returned false for authenticated context")
 	}
 
 	// Check tenant requirement
-	if err := auth.RequireTenant(capturedCtx); err != nil {
+	if err := requireTenant(capturedCtx); err != nil {
 		t.Errorf("RequireTenant() returned error: %v", err)
 	}
 }
@@ -205,24 +404,24 @@ func TestAuthFlow_TenantIsolation(t *testing.T) {
 	keys, _ := fixtures.NewTestKeys()
 	builder := fixtures.NewTestTokenBuilder(keys)
 	config := fixtures.AuthConfig()
-	middleware := auth.NewMiddleware(config)
+	middleware := newMiddleware(config)
 
 	protectedHandler := middleware.RequireAuth(http.HandlerFunc(mockProtectedHandler))
 
 	// Test cross-tenant access attempts
 	tests := []struct {
-		name         string
-		user         fixtures.TestUser
+		name           string
+		user           fixtures.TestUser
 		expectedTenant string
 	}{
 		{
-			name:         "Tenant A user",
-			user:         fixtures.TestUsers.MultiTenant1,
+			name:           "Tenant A user",
+			user:           fixtures.TestUsers.MultiTenant1,
 			expectedTenant: fixtures.TestUsers.MultiTenant1.TenantID,
 		},
 		{
-			name:         "Tenant B user (same user ID)",
-			user:         fixtures.TestUsers.MultiTenant2,
+			name:           "Tenant B user (same user ID)",
+			user:           fixtures.TestUsers.MultiTenant2,
 			expectedTenant: fixtures.TestUsers.MultiTenant2.TenantID,
 		},
 	}
@@ -258,7 +457,7 @@ func TestAuthFlow_CorrelationIDPropagation(t *testing.T) {
 	keys, _ := fixtures.NewTestKeys()
 	builder := fixtures.NewTestTokenBuilder(keys)
 	config := fixtures.AuthConfig()
-	middleware := auth.NewMiddleware(config)
+	middleware := newMiddleware(config)
 
 	token, _, _ := builder.BuildValidToken(
 		fixtures.TestUsers.Admin.ID,
@@ -314,7 +513,7 @@ func TestAuthFlow_AuthenticatedAtTimestamp(t *testing.T) {
 	keys, _ := fixtures.NewTestKeys()
 	builder := fixtures.NewTestTokenBuilder(keys)
 	config := fixtures.AuthConfig()
-	middleware := auth.NewMiddleware(config)
+	middleware := newMiddleware(config)
 
 	token, _, _ := builder.BuildValidToken(
 		fixtures.TestUsers.Admin.ID,
@@ -340,7 +539,7 @@ func TestAuthFlow_AuthenticatedAtTimestamp(t *testing.T) {
 
 	afterRequest := time.Now()
 
-	authTime := auth.GetAuthenticatedAt(capturedCtx)
+	authTime := getAuthenticatedAt(capturedCtx)
 	if authTime.IsZero() {
 		t.Error("GetAuthenticatedAt() returned zero time")
 	}

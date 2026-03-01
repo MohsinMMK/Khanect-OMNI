@@ -6,15 +6,12 @@ import (
 	"crypto/elliptic"
 	"crypto/rand"
 	"crypto/rsa"
-	"crypto/x509"
 	"encoding/base64"
 	"encoding/json"
-	"encoding/pem"
 	"fmt"
-	"math/big"
 	"time"
 
-	"khanect/services/backend/auth"
+	"backend/auth"
 )
 
 // TestKeys holds cryptographic keys for testing.
@@ -27,10 +24,10 @@ type TestKeys struct {
 
 // TestTokenBuilder builds JWT tokens for testing.
 type TestTokenBuilder struct {
-	keys       *TestKeys
-	issuer     string
-	audience   string
-	alg        string
+	keys     *TestKeys
+	issuer   string
+	audience string
+	alg      string
 }
 
 // NewTestKeys generates new test cryptographic keys.
@@ -376,12 +373,12 @@ var TestUsers = struct {
 }
 
 // AuthConfig returns a standard test auth configuration.
-func AuthConfig() auth.Config {
-	return auth.Config{
-		Issuer:          "https://test-auth.khanect.local",
-		Audience:        "khanect-test-api",
-		JWKSURL:         "https://test-auth.khanect.local/.well-known/jwks.json",
-		ClockSkewLeeway: 30 * time.Second,
+func AuthConfig() *auth.AuthGatewayConfig {
+	return &auth.AuthGatewayConfig{
+		SupabaseURL:       "https://test-auth.khanect.local",
+		ExpectedIssuer:    "https://test-auth.khanect.local",
+		ExpectedAudience:  "khanect-test-api",
+		TokenExpiryBuffer: 30 * time.Second,
 	}
 }
 

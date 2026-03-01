@@ -25,31 +25,31 @@ type TokenVerifier struct {
 	supabaseURL      string
 
 	// JWKS handling
-	jwksCache      *JWKS
-	jwksCacheMu    sync.RWMutex
-	jwksLastFetch  time.Time
-	jwksCacheTTL   time.Duration
-	httpClient     *http.Client
+	jwksCache     *JWKS
+	jwksCacheMu   sync.RWMutex
+	jwksLastFetch time.Time
+	jwksCacheTTL  time.Duration
+	httpClient    *http.Client
 
 	// Replay protection
-	seenTokens     map[string]time.Time // Token ID -> Expiration
-	seenTokensMu   sync.RWMutex
+	seenTokens           map[string]time.Time // Token ID -> Expiration
+	seenTokensMu         sync.RWMutex
 	tokenCleanupInterval time.Duration
 }
 
 // JWKS represents a JSON Web Key Set.
 type JWKS struct {
-	Keys []JWK `json:"keys"`
+	Keys []VerifierJWK `json:"keys"`
 }
 
-// JWK represents a JSON Web Key.
-type JWK struct {
-	KeyType   string   `json:"kty"`
-	KeyID     string   `json:"kid"`
-	Algorithm string   `json:"alg"`
-	Usage     string   `json:"use"`
-	Modulus   string   `json:"n"`
-	Exponent  string   `json:"e"`
+// VerifierJWK represents a JSON Web Key used by the token verifier.
+type VerifierJWK struct {
+	KeyType   string `json:"kty"`
+	KeyID     string `json:"kid"`
+	Algorithm string `json:"alg"`
+	Usage     string `json:"use"`
+	Modulus   string `json:"n"`
+	Exponent  string `json:"e"`
 }
 
 // NewTokenVerifier creates a new TokenVerifier with the given configuration.
@@ -63,10 +63,10 @@ func NewTokenVerifier(supabaseURL, expectedAudience string) *TokenVerifier {
 		seenTokens:           make(map[string]time.Time),
 		tokenCleanupInterval: 5 * time.Minute,
 	}
-	
+
 	// Start cleanup goroutine for replay protection
 	go v.cleanupSeenTokens()
-	
+
 	return v
 }
 
@@ -117,17 +117,14 @@ func (v *TokenVerifier) VerifyToken(tokenString string) (*Claims, error) {
 	}, jwt.WithValidMethods([]string{"RS256"}))
 
 	if err != nil {
-		var validationErr *jwt.ValidationError
-		if errors.As(err, &validationErr) {
-			if validationErr.Errors&jwt.ValidationErrorExpired != 0 {
-				return nil, ErrExpiredToken
-			}
-			if validationErr.Errors&jwt.ValidationErrorNotValidYet != 0 {
-				return nil, ErrTokenNotYetValid
-			}
-			if validationErr.Errors&jwt.ValidationErrorSignatureInvalid != 0 {
-				return nil, ErrInvalidSignature
-			}
+		if errors.Is(err, jwt.ErrTokenExpired) {
+			return nil, ErrExpiredToken
+		}
+		if errors.Is(err, jwt.ErrTokenNotValidYet) {
+			return nil, ErrTokenNotYetValid
+		}
+		if errors.Is(err, jwt.ErrTokenSignatureInvalid) {
+			return nil, ErrInvalidSignature
 		}
 		return nil, fmt.Errorf("%w: %v", ErrMalformedToken, err)
 	}
@@ -203,7 +200,7 @@ func (v *TokenVerifier) getPublicKey(kid string) (*rsa.PublicKey, error) {
 }
 
 // findKey searches for a key by ID in the JWKS.
-func (v *TokenVerifier) findKey(jwks *JWKS, kid string) *JWK {
+func (v *TokenVerifier) findKey(jwks *JWKS, kid string) *VerifierJWK {
 	for i := range jwks.Keys {
 		if jwks.Keys[i].KeyID == kid {
 			return &jwks.Keys[i]
@@ -213,7 +210,7 @@ func (v *TokenVerifier) findKey(jwks *JWKS, kid string) *JWK {
 }
 
 // jwkToRSAPublicKey converts a JWK to an RSA public key.
-func (v *TokenVerifier) jwkToRSAPublicKey(jwk *JWK) (*rsa.PublicKey, error) {
+func (v *TokenVerifier) jwkToRSAPublicKey(jwk *VerifierJWK) (*rsa.PublicKey, error) {
 	if jwk.KeyType != "RSA" {
 		return nil, fmt.Errorf("unsupported key type: %s", jwk.KeyType)
 	}
@@ -399,7 +396,7 @@ func (v *TokenVerifier) cleanupSeenTokens() {
 func ParseRSAPublicKeyFromPEM(pemString string) (*rsa.PublicKey, error) {
 	// Clean up the PEM string
 	pemString = strings.TrimSpace(pemString)
-	
+
 	block, _ := pem.Decode([]byte(pemString))
 	if block == nil {
 		return nil, errors.New("failed to parse PEM block")

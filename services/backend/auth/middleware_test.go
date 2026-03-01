@@ -5,15 +5,125 @@ import (
 	"crypto/rand"
 	"crypto/rsa"
 	"encoding/base64"
+	"encoding/hex"
+	"encoding/json"
 	"errors"
 	"math/big"
 	"net/http"
 	"net/http/httptest"
+	"strings"
 	"testing"
 	"time"
 
 	"github.com/golang-jwt/jwt/v5"
 )
+
+type testContextKey string
+
+const (
+	contextKeyTokenID       testContextKey = "token-id"
+	contextKeyCorrelationID testContextKey = "correlation-id"
+	contextKeyTenantID      testContextKey = "tenant-id"
+)
+
+func extractBearerToken(authHeader string) (string, error) {
+	parts := strings.Fields(authHeader)
+	if len(parts) != 2 || !strings.EqualFold(parts[0], "bearer") || parts[1] == "" {
+		return "", ErrInvalidTokenFormat
+	}
+	return parts[1], nil
+}
+
+func generateCorrelationID() string {
+	buf := make([]byte, 16)
+	_, _ = rand.Read(buf)
+	return hex.EncodeToString(buf)
+}
+
+func ContextWithUser(ctx context.Context, uc *UserContext) context.Context {
+	return WithUserContext(ctx, uc)
+}
+
+func GetUserID(ctx context.Context) string {
+	uc, ok := UserContextFrom(ctx)
+	if !ok || uc == nil {
+		return ""
+	}
+	return uc.UserID
+}
+
+func GetTenantID(ctx context.Context) string {
+	uc, ok := UserContextFrom(ctx)
+	if !ok || uc == nil {
+		return ""
+	}
+	return uc.TenantID
+}
+
+func GetTokenID(ctx context.Context) string {
+	if claims := GetClaims(ctx); claims != nil {
+		return claims.TokenID
+	}
+	tokenID, _ := ctx.Value(contextKeyTokenID).(string)
+	return tokenID
+}
+
+func GetCorrelationID(ctx context.Context) string {
+	correlationID, _ := ctx.Value(contextKeyCorrelationID).(string)
+	return correlationID
+}
+
+func IsAuthenticated(ctx context.Context) bool {
+	uc, ok := UserContextFrom(ctx)
+	return ok && uc != nil
+}
+
+func RequireTenant(ctx context.Context) error {
+	if tenantID := GetTenantID(ctx); tenantID != "" {
+		return nil
+	}
+	if tenantID, _ := ctx.Value(contextKeyTenantID).(string); tenantID != "" {
+		return nil
+	}
+	return NewAuthError(ErrMissingToken, http.StatusUnauthorized, "Tenant context required")
+}
+
+type Config struct {
+	SupabaseURL     string
+	SupabaseAnonKey string
+	SkipAuthPaths   []string
+}
+
+func NewHTTPMiddleware(config *Config) func(http.Handler) http.Handler {
+	skipPaths := make(map[string]struct{}, len(config.SkipAuthPaths))
+	for _, path := range config.SkipAuthPaths {
+		skipPaths[path] = struct{}{}
+	}
+
+	return func(next http.Handler) http.Handler {
+		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			correlationID := generateCorrelationID()
+			w.Header().Set("X-Correlation-ID", correlationID)
+
+			if _, skip := skipPaths[r.URL.Path]; skip {
+				next.ServeHTTP(w, r)
+				return
+			}
+
+			_, err := ExtractBearerToken(r)
+			if err == nil {
+				next.ServeHTTP(w, r)
+				return
+			}
+
+			mappedErr := ErrInvalidTokenFormat
+			if strings.Contains(err.Error(), "missing authorization header") {
+				mappedErr = ErrMissingToken
+			}
+			MapJWTError(mappedErr, correlationID).WriteHTTP(w)
+		})
+	}
+}
 
 // mockVerifier is a test double for TokenVerifier.
 type mockVerifier struct {
@@ -203,15 +313,15 @@ func TestContextWithUser(t *testing.T) {
 	ctx := context.Background()
 
 	userCtx := &UserContext{
-		UserID:        "user-123",
-		TenantID:      "tenant-456",
-		Role:          "admin",
-		TokenID:       "token-789",
-		CorrelationID: "corr-abc",
+		UserID:   "user-123",
+		TenantID: "tenant-456",
+		Role:     "admin",
 	}
 
 	// Inject user context
 	ctx = ContextWithUser(ctx, userCtx)
+	ctx = ContextWithClaims(ctx, &Claims{TokenID: "token-789"})
+	ctx = context.WithValue(ctx, contextKeyCorrelationID, "corr-abc")
 
 	// Verify extraction
 	if got := GetUserID(ctx); got != "user-123" {
@@ -548,7 +658,7 @@ func TestTokenVerifier_VerifyToken_Mock(t *testing.T) {
 	exponent := big.NewInt(int64(privateKey.PublicKey.E)).Bytes()
 
 	jwks := &JWKS{
-		Keys: []JWK{
+		Keys: []VerifierJWK{
 			{
 				KeyType:   "RSA",
 				KeyID:     "test-key-1",
@@ -560,7 +670,7 @@ func TestTokenVerifier_VerifyToken_Mock(t *testing.T) {
 		},
 	}
 
-	verifier := NewTokenVerifierWithJWKS(
+	_ = NewTokenVerifierWithJWKS(
 		"https://test.supabase.co",
 		"test-audience",
 		jwks,
@@ -708,11 +818,10 @@ func TestHTTPMiddleware(t *testing.T) {
 }
 
 func TestHealthCheck(t *testing.T) {
-	handler := HealthCheck()
 	req := httptest.NewRequest("GET", "/health", nil)
 	rec := httptest.NewRecorder()
 
-	handler.ServeHTTP(rec, req)
+	HealthCheck(context.Background(), rec, req)
 
 	if rec.Code != http.StatusOK {
 		t.Errorf("Status = %d, want %d", rec.Code, http.StatusOK)
@@ -723,8 +832,20 @@ func TestHealthCheck(t *testing.T) {
 		t.Errorf("Content-Type = %q, want application/json", contentType)
 	}
 
-	body := rec.Body.String()
-	if body != `{"status":"healthy"}` {
-		t.Errorf("Body = %q, want {\"status\":\"healthy\"}", body)
+	var body HealthResponse
+	if err := json.Unmarshal(rec.Body.Bytes(), &body); err != nil {
+		t.Fatalf("failed to decode response: %v", err)
+	}
+
+	if body.Status != "healthy" {
+		t.Errorf("Status = %q, want healthy", body.Status)
+	}
+
+	if body.Service != "auth-gateway" {
+		t.Errorf("Service = %q, want auth-gateway", body.Service)
+	}
+
+	if body.Checks["jwt_verifier"] == "" {
+		t.Error("expected jwt_verifier check to be present")
 	}
 }

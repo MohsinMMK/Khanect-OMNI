@@ -10,43 +10,46 @@ import (
 
 	"encore.dev/beta/auth"
 	"encore.dev/beta/errs"
+	"encore.dev/storage/sqldb"
 	"github.com/google/uuid"
-	
-	"services/backend/tenant"
+
+	"backend/tenant"
 )
 
 // Service provides patient operations.
+//
+//encore:service
 type Service struct {
 	db *sqldb.Database
 }
 
 // CreatePatientRequest represents a create request.
 type CreatePatientRequest struct {
-	ABHANumber       *string          `json:"abha_number,omitempty"`
-	FirstName        string           `json:"first_name"`
-	LastName         string           `json:"last_name"`
-	DateOfBirth      *time.Time       `json:"date_of_birth,omitempty"`
-	Gender           string           `json:"gender"`
-	Phone            string           `json:"phone"`
-	Email            *string          `json:"email,omitempty"`
-	Address          *Address         `json:"address,omitempty"`
+	ABHANumber       *string           `json:"abha_number,omitempty"`
+	FirstName        string            `json:"first_name"`
+	LastName         string            `json:"last_name"`
+	DateOfBirth      *time.Time        `json:"date_of_birth,omitempty"`
+	Gender           string            `json:"gender"`
+	Phone            string            `json:"phone"`
+	Email            *string           `json:"email,omitempty"`
+	Address          *Address          `json:"address,omitempty"`
 	EmergencyContact *EmergencyContact `json:"emergency_contact,omitempty"`
-	BloodGroup       *string          `json:"blood_group,omitempty"`
-	Allergies        []string         `json:"allergies,omitempty"`
+	BloodGroup       *string           `json:"blood_group,omitempty"`
+	Allergies        []string          `json:"allergies,omitempty"`
 }
 
 // UpdatePatientRequest represents an update request.
 type UpdatePatientRequest struct {
-	FirstName        string           `json:"first_name"`
-	LastName         string           `json:"last_name"`
-	DateOfBirth      *time.Time       `json:"date_of_birth,omitempty"`
-	Gender           string           `json:"gender"`
-	Phone            string           `json:"phone"`
-	Email            *string          `json:"email,omitempty"`
-	Address          *Address         `json:"address,omitempty"`
+	FirstName        string            `json:"first_name"`
+	LastName         string            `json:"last_name"`
+	DateOfBirth      *time.Time        `json:"date_of_birth,omitempty"`
+	Gender           string            `json:"gender"`
+	Phone            string            `json:"phone"`
+	Email            *string           `json:"email,omitempty"`
+	Address          *Address          `json:"address,omitempty"`
 	EmergencyContact *EmergencyContact `json:"emergency_contact,omitempty"`
-	BloodGroup       *string          `json:"blood_group,omitempty"`
-	Allergies        []string         `json:"allergies,omitempty"`
+	BloodGroup       *string           `json:"blood_group,omitempty"`
+	Allergies        []string          `json:"allergies,omitempty"`
 }
 
 // CreatePatient creates a new patient with idempotency.
@@ -69,22 +72,22 @@ func (s *Service) CreatePatient(ctx context.Context, req *CreatePatientRequest) 
 
 	// Create patient
 	patient := &Patient{
-		ID:               uuid.New(),
-		TenantID:         tenantID,
-		ABHANumber:       req.ABHANumber,
-		FirstName:        req.FirstName,
-		LastName:         req.LastName,
-		DateOfBirth:      req.DateOfBirth,
-		Gender:           req.Gender,
-		Phone:            req.Phone,
-		Email:            req.Email,
-		BloodGroup:       req.BloodGroup,
-		Allergies:        req.Allergies,
-		IsActive:         true,
-		CreatedAt:        time.Now(),
-		UpdatedAt:        time.Now(),
-		CreatedBy:        getUserID(ctx),
-		UpdatedBy:        getUserID(ctx),
+		ID:          uuid.New(),
+		TenantID:    tenantID,
+		ABHANumber:  req.ABHANumber,
+		FirstName:   req.FirstName,
+		LastName:    req.LastName,
+		DateOfBirth: req.DateOfBirth,
+		Gender:      req.Gender,
+		Phone:       req.Phone,
+		Email:       req.Email,
+		BloodGroup:  req.BloodGroup,
+		Allergies:   req.Allergies,
+		IsActive:    true,
+		CreatedAt:   time.Now(),
+		UpdatedAt:   time.Now(),
+		CreatedBy:   getUserID(ctx),
+		UpdatedBy:   getUserID(ctx),
 	}
 
 	// Marshal complex fields
@@ -117,7 +120,7 @@ func (s *Service) CreatePatient(ctx context.Context, req *CreatePatientRequest) 
 			$1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20
 		)
 	`
-	
+
 	_, err = s.db.Exec(ctx, query,
 		patient.ID, patient.TenantID, patient.ABHANumber, patient.FirstName,
 		patient.LastName, patient.DateOfBirth, patient.Gender, patient.Phone,

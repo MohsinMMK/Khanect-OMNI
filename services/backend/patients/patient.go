@@ -2,45 +2,43 @@
 package patients
 
 import (
-	"context"
 	"encoding/json"
 	"fmt"
 	"time"
 
-	"encore.dev/storage/sqldb"
 	"github.com/google/uuid"
 )
 
 // Patient represents a patient in the system.
 type Patient struct {
-	ID          uuid.UUID              `json:"id"`
-	TenantID    uuid.UUID              `json:"tenant_id"`
-	ABHANumber  *string                `json:"abha_number,omitempty"`
-	FirstName   string                 `json:"first_name"`
-	LastName    string                 `json:"last_name"`
-	DateOfBirth *time.Time             `json:"date_of_birth,omitempty"`
-	Gender      string                 `json:"gender"`
-	Phone       string                 `json:"phone"`
-	Email       *string                `json:"email,omitempty"`
-	Address     *Address               `json:"address,omitempty"`
+	ID               uuid.UUID         `json:"id"`
+	TenantID         uuid.UUID         `json:"tenant_id"`
+	ABHANumber       *string           `json:"abha_number,omitempty"`
+	FirstName        string            `json:"first_name"`
+	LastName         string            `json:"last_name"`
+	DateOfBirth      *time.Time        `json:"date_of_birth,omitempty"`
+	Gender           string            `json:"gender"`
+	Phone            string            `json:"phone"`
+	Email            *string           `json:"email,omitempty"`
+	Address          *Address          `json:"address,omitempty"`
 	EmergencyContact *EmergencyContact `json:"emergency_contact,omitempty"`
-	BloodGroup  *string                `json:"blood_group,omitempty"`
-	Allergies   []string               `json:"allergies,omitempty"`
-	MedicalHistory *json.RawMessage     `json:"medical_history,omitempty"`
-	IsActive    bool                   `json:"is_active"`
-	CreatedAt   time.Time              `json:"created_at"`
-	UpdatedAt   time.Time              `json:"updated_at"`
-	CreatedBy   uuid.UUID              `json:"created_by"`
-	UpdatedBy   uuid.UUID              `json:"updated_by"`
+	BloodGroup       *string           `json:"blood_group,omitempty"`
+	Allergies        []string          `json:"allergies,omitempty"`
+	MedicalHistory   *json.RawMessage  `json:"medical_history,omitempty"`
+	IsActive         bool              `json:"is_active"`
+	CreatedAt        time.Time         `json:"created_at"`
+	UpdatedAt        time.Time         `json:"updated_at"`
+	CreatedBy        uuid.UUID         `json:"created_by"`
+	UpdatedBy        uuid.UUID         `json:"updated_by"`
 }
 
 // Address represents a patient's address.
 type Address struct {
-	Street     string  `json:"street"`
-	City       string  `json:"city"`
-	State      string  `json:"state"`
-	PostalCode string  `json:"postal_code"`
-	Country    string  `json:"country"`
+	Street     string `json:"street"`
+	City       string `json:"city"`
+	State      string `json:"state"`
+	PostalCode string `json:"postal_code"`
+	Country    string `json:"country"`
 }
 
 // EmergencyContact represents emergency contact information.
@@ -118,11 +116,11 @@ func IsSensitiveChange(oldPatient, newPatient *Patient) bool {
 
 // PatientSearchCriteria defines search parameters.
 type PatientSearchCriteria struct {
-	Query     string
-	Phone     string
+	Query      string
+	Phone      string
 	ABHANumber string
-	Limit     int
-	Offset    int
+	Limit      int
+	Offset     int
 }
 
 // PatientListResponse represents a paginated patient list.

@@ -686,8 +686,8 @@ func DetectClockSkew(ctx context.Context, userID string, skew time.Duration, dir
 	defaultAlertManager.DetectClockSkew(ctx, userID, skew, direction, correlationID)
 }
 
-// RecordAuthFailure records auth failure using the default manager
-func RecordAuthFailure() {
+// RecordAuthFailureAlert records auth failure using the default manager
+func RecordAuthFailureAlert() {
 	defaultAlertManager.RecordAuthFailure()
 }
 

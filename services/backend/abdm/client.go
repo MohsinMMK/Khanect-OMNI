@@ -17,6 +17,14 @@ import (
 	"encore.dev/rlog"
 )
 
+var logRetryAttempt = func(attempt int, backoff time.Duration, err error) {
+	rlog.Info("retrying ABDM request",
+		"attempt", attempt,
+		"backoff", backoff,
+		"error", err,
+	)
+}
+
 // Client provides HTTP client for ABDM Gateway API.
 type Client struct {
 	config     *ABDMConfig
@@ -107,11 +115,7 @@ func (c *Client) doRequest(ctx context.Context, method, path string, body interf
 
 	for attempt := 0; attempt <= cfg.retries; attempt++ {
 		if attempt > 0 {
-			rlog.Info("retrying ABDM request",
-				"attempt", attempt,
-				"backoff", backoff,
-				"error", lastErr,
-			)
+			logRetryAttempt(attempt, backoff, lastErr)
 			select {
 			case <-ctx.Done():
 				return ctx.Err()

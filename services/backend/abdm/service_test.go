@@ -3,11 +3,8 @@ package abdm
 
 import (
 	"context"
-	"crypto/ecdsa"
-	"crypto/elliptic"
-	"crypto/rand"
+	"encoding/base64"
 	"encoding/json"
-	"fmt"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -210,7 +207,6 @@ func TestABHAProfile_Validate(t *testing.T) {
 func TestConsentRequest_Validate(t *testing.T) {
 	now := time.Now()
 	future := now.Add(24 * time.Hour)
-	past := now.Add(-24 * time.Hour)
 
 	tests := []struct {
 		name    string
@@ -394,7 +390,7 @@ func TestSecurityManager_VerifyCallbackSignature(t *testing.T) {
 	security := NewSecurityManager(secret, true)
 
 	data := []byte(`{"requestId": "test-123"}`)
-	signature := security.SignRequest(data)
+	signature := encodeLegacyHMACSignature(security.SignRequest(data))
 
 	// Create request with signature
 	req := httptest.NewRequest("POST", "/callback", strings.NewReader(string(data)))
@@ -418,7 +414,7 @@ func TestSecurityManager_VerifyRequestAuthenticity(t *testing.T) {
 	security := NewSecurityManager(secret, true)
 
 	data := []byte(`{"requestId": "test-123"}`)
-	signature := security.SignRequest(data)
+	signature := encodeLegacyHMACSignature(security.SignRequest(data))
 
 	req := httptest.NewRequest("POST", "/callback", strings.NewReader(string(data)))
 	req.Header.Set("X-Signature", signature)
@@ -895,6 +891,12 @@ func TestClient_signRequest(t *testing.T) {
 }
 
 func TestClient_RetryLogic(t *testing.T) {
+	originalRetryLogger := logRetryAttempt
+	logRetryAttempt = func(int, time.Duration, error) {}
+	t.Cleanup(func() {
+		logRetryAttempt = originalRetryLogger
+	})
+
 	// Create a test server that fails first 2 times
 	attempts := 0
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -967,6 +969,11 @@ func TestClient_NoRetryOnBadRequest(t *testing.T) {
 
 func decodeBase64(s string) ([]byte, error) {
 	return nil, nil // Simplified for tests
+}
+
+func encodeLegacyHMACSignature(signature string) string {
+	// verifyHMACSignature base64-decodes the incoming header before comparing.
+	return base64.StdEncoding.EncodeToString([]byte(signature))
 }
 
 // Benchmark Tests

@@ -3,6 +3,8 @@ package auth
 
 import (
 	"context"
+	"net/http"
+	"strings"
 	"testing"
 	"time"
 
@@ -174,7 +176,7 @@ func TestValidateToken_MissingClaims(t *testing.T) {
 	}
 }
 
-func TestExtractBearerToken(t *testing.T) {
+func TestExtractBearerTokenValidation(t *testing.T) {
 	tests := []struct {
 		name        string
 		authHeader  string
@@ -320,9 +322,3 @@ func TestRequireUserContext(t *testing.T) {
 		t.Errorf("Expected user ID user-123, got %s", retrieved.UserID)
 	}
 }
-
-// Import http for test
-import "net/http"
-
-// Import strings for test
-import "strings"
