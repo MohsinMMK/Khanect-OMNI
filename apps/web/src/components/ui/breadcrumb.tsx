@@ -64,7 +64,6 @@ const BreadcrumbLink = React.forwardRef<HTMLAnchorElement, BreadcrumbLinkProps>(
           className,
           (render.props as { className?: string }).className
         ),
-        ref,
         "data-slot": "breadcrumb-link",
       })
     }

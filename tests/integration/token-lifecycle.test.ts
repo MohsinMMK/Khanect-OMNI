@@ -504,13 +504,13 @@ describe('Token Lifecycle Integration', () => {
           ok: false,
           status: 401,
           json: () => Promise.resolve({ message: 'Unauthorized' }),
-          headers: new Headers(),
+          headers: new Headers({ 'content-type': 'application/json' }),
         })
         .mockResolvedValueOnce({
           ok: true,
           status: 200,
           json: () => Promise.resolve({ success: true }),
-          headers: new Headers(),
+          headers: new Headers({ 'content-type': 'application/json' }),
         });
 
       const result = await authFetch('/api/test');

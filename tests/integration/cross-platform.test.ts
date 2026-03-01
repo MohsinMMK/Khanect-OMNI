@@ -360,7 +360,7 @@ describe('Cross-Platform Integration', () => {
         ok: true,
         status: 200,
         json: () => Promise.resolve({ success: true }),
-        headers: new Headers(),
+        headers: new Headers({ 'content-type': 'application/json' }),
       });
 
       const webManager = new TokenManager(session);
@@ -374,10 +374,10 @@ describe('Cross-Platform Integration', () => {
       });
 
       const webCall = (global.fetch as ReturnType<typeof vi.fn>).mock.calls[0];
-      const webHeaders = webCall[1]?.headers;
+      const webHeaders = webCall[1]?.headers as Headers;
 
-      expect(webHeaders?.['Authorization']).toContain('Bearer');
-      expect(webHeaders?.['user-agent']).toContain('Mozilla');
+      expect(webHeaders.get('Authorization')).toContain('Bearer');
+      expect(webHeaders.get('user-agent')).toContain('Mozilla');
 
       // Mobile request
       const mobileManager = new TokenManager(session);
@@ -391,11 +391,11 @@ describe('Cross-Platform Integration', () => {
       });
 
       const mobileCall = (global.fetch as ReturnType<typeof vi.fn>).mock.calls[1];
-      const mobileHeaders = mobileCall[1]?.headers;
+      const mobileHeaders = mobileCall[1]?.headers as Headers;
 
-      expect(mobileHeaders?.['Authorization']).toContain('Bearer');
-      expect(mobileHeaders?.['x-mobile-platform']).toBe('ios');
-      expect(mobileHeaders?.['x-app-version']).toBe('1.0.0');
+      expect(mobileHeaders.get('Authorization')).toContain('Bearer');
+      expect(mobileHeaders.get('x-mobile-platform')).toBe('ios');
+      expect(mobileHeaders.get('x-app-version')).toBe('1.0.0');
 
       webManager.destroy();
       mobileManager.destroy();
@@ -599,7 +599,10 @@ describe('Cross-Platform Integration', () => {
           message: 'Too many requests',
           retry_after: 60,
         }),
-        headers: new Headers({ 'retry-after': '60' }),
+        headers: new Headers({
+          'retry-after': '60',
+          'content-type': 'application/json',
+        }),
       });
 
       const webManager = new TokenManager(session);

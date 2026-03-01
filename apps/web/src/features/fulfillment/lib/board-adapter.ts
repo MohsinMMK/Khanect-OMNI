@@ -10,6 +10,7 @@ import {
   type TransitionEvent,
   type TransitionRequest,
 } from "@/features/fulfillment/lib/board-domain";
+import { getWebTrpcClient } from "@/lib/trpc/client";
 
 function getRelativeIso(minutesFromNow: number): string {
   return new Date(Date.now() + minutesFromNow * 60 * 1000).toISOString();
@@ -357,6 +358,143 @@ export function createHttpBoardAdapter(
         const json = await readJson<ApiDetailResponse>(response);
 
         const updated = mapApiTaskToBoardTask(json.data, current);
+        tasks = mergeById(tasks, updated);
+        return updated;
+      } catch {
+        const fallbackUpdated = await fallbackAdapter.updateTaskPriority(taskId, priority);
+        if (fallbackUpdated) {
+          tasks = mergeById(tasks, fallbackUpdated);
+        }
+        return fallbackUpdated;
+      }
+    },
+
+    async logTransition(event) {
+      transitionLog.unshift(event);
+    },
+
+    getTransitionLog() {
+      return [...transitionLog];
+    },
+  };
+}
+
+export function createTrpcBoardAdapter(
+  fallbackTasks = MOCK_FULFILLMENT_TASKS,
+): BoardAdapter {
+  let tasks: FulfillmentTaskViewModel[] = [];
+  const transitionLog: TransitionEvent[] = [];
+  const fallbackAdapter = createLocalBoardAdapter(fallbackTasks);
+
+  function mapTaskRows(rows: ApiTaskRow[]) {
+    return rows.map((row) => {
+      const previous = tasks.find((task) => task.id === row.id);
+      return mapApiTaskToBoardTask(row, previous);
+    });
+  }
+
+  return {
+    async fetchTasks(filters) {
+      try {
+        const trpc = getWebTrpcClient();
+        const payload = (await trpc.mobile.tasks.list.query({
+          status: filters?.lanes,
+          priority: filters?.priorities,
+          limit: 100,
+        })) as { data?: ApiTaskRow[] };
+
+        const rows = (payload.data ?? []) as ApiTaskRow[];
+        tasks = mapTaskRows(rows);
+        return filters ? filterTasks(tasks, filters) : [...tasks];
+      } catch {
+        if (tasks.length > 0) {
+          return filters ? filterTasks(tasks, filters) : [...tasks];
+        }
+        return fallbackAdapter.fetchTasks(filters);
+      }
+    },
+
+    async transitionTask(request) {
+      try {
+        if (tasks.length === 0) {
+          await this.fetchTasks();
+        }
+
+        const optimistic = applyTransition(tasks, request);
+        if (optimistic.error) return optimistic;
+
+        const trpc = getWebTrpcClient();
+        const payload = (await trpc.mobile.tasks.update.mutate({
+          id: request.taskId,
+          status: request.to,
+        })) as { data: ApiTaskRow };
+
+        const updated = mapApiTaskToBoardTask(
+          payload.data as ApiTaskRow,
+          optimistic.tasks.find((task) => task.id === request.taskId),
+        );
+        tasks = mergeById(optimistic.tasks, updated);
+
+        return {
+          tasks,
+          event: optimistic.event,
+          error: null,
+        };
+      } catch (error) {
+        return {
+          tasks,
+          event: null,
+          error: getErrorMessage(error),
+        };
+      }
+    },
+
+    async bulkTransition(request) {
+      const events: TransitionEvent[] = [];
+      const errors: Array<{ taskId: string; message: string }> = [];
+
+      for (const taskId of request.taskIds) {
+        const result = await this.transitionTask({
+          taskId,
+          to: request.to,
+          actorId: request.actorId,
+          reason: request.reason,
+          source: request.source,
+          wipLimits: request.wipLimits,
+        });
+
+        if (result.error) {
+          errors.push({ taskId, message: result.error });
+          continue;
+        }
+
+        if (result.event) events.push(result.event);
+        tasks = result.tasks;
+      }
+
+      return {
+        tasks,
+        events,
+        errors,
+      };
+    },
+
+    async updateTaskPriority(taskId, priority) {
+      try {
+        if (tasks.length === 0) {
+          await this.fetchTasks();
+        }
+
+        const current = tasks.find((task) => task.id === taskId);
+        if (!current) return null;
+
+        const trpc = getWebTrpcClient();
+        const payload = (await trpc.mobile.tasks.update.mutate({
+          id: taskId,
+          priority,
+        })) as { data: ApiTaskRow };
+
+        const updated = mapApiTaskToBoardTask(payload.data as ApiTaskRow, current);
         tasks = mergeById(tasks, updated);
         return updated;
       } catch {

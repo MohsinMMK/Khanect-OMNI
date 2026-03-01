@@ -1,12 +1,5 @@
-/**
- * API Functions
- * 
- * Aligned with Auth Gateway for Phase 11.
- * Uses authenticated client for all API calls with automatic token injection,
- * refresh handling, and 401 logout management.
- */
-
-import { api, TokenError } from './api/client';
+import { TokenError } from './auth/token';
+import { mobileStaffTrpcClient } from './trpc/client';
 
 // Export types
 export interface Task {
@@ -117,91 +110,80 @@ export interface ScheduleEvent {
  * Check if an error is an authentication error
  */
 export function isAuthError(error: unknown): boolean {
-  return error instanceof TokenError && 
-    (error.code === 'TOKEN_EXPIRED' || 
-     error.code === 'UNAUTHORIZED' || 
-     error.code === 'REFRESH_FAILED');
+  return (
+    error instanceof TokenError &&
+    (error.code === 'TOKEN_EXPIRED' ||
+      error.code === 'UNAUTHORIZED' ||
+      error.code === 'REFRESH_FAILED')
+  );
 }
 
-// API Response wrapper types
-interface TasksResponse {
-  data: Task[];
-  total: number;
-}
+type TaskStatus = Task['status'];
+type TaskPriority = Task['priority'];
 
-interface TaskResponse {
-  data: Task;
-}
+const VALID_TASK_STATUSES: TaskStatus[] = ['pending', 'in_progress', 'completed', 'cancelled'];
+const VALID_TASK_PRIORITIES: TaskPriority[] = ['low', 'medium', 'high', 'urgent'];
 
-interface PatientDetailResponse {
-  data: PatientDetail;
-}
+function parseList<T extends string>(value: string | undefined, validValues: readonly T[]): T[] | undefined {
+  if (!value) {
+    return undefined;
+  }
 
-interface PatientsResponse {
-  data: Patient[];
-  total: number;
-}
+  const normalized = value
+    .split(',')
+    .map((entry) => entry.trim())
+    .filter((entry): entry is T => validValues.includes(entry as T));
 
-interface WardsResponse {
-  data: WardSummary[];
-  totalBeds: number;
-  occupiedBeds: number;
-  availableBeds: number;
-}
-
-interface ScanResultResponse {
-  data: ScanResult;
-}
-
-interface AlertsResponse {
-  data: Alert[];
-  total: number;
-}
-
-interface ScheduleEventsResponse {
-  data: ScheduleEvent[];
-  total: number;
+  return normalized.length > 0 ? normalized : undefined;
 }
 
 /**
  * Fetch tasks with filters
  */
 export async function fetchTasks(params?: { status?: string; priority?: string }): Promise<{ tasks: Task[]; total: number }> {
-  const searchParams = new URLSearchParams();
-  if (params?.status) searchParams.set('status', params.status);
-  if (params?.priority) searchParams.set('priority', params.priority);
-  
-  const query = searchParams.toString();
-  const result = await api.get<TasksResponse>(`/tasks${query ? `?${query}` : ''}`);
-  return { tasks: result.data.data, total: result.data.total };
+  const result = await mobileStaffTrpcClient.mobile.tasks.list.query({
+    status: parseList(params?.status, VALID_TASK_STATUSES),
+    priority: parseList(params?.priority, VALID_TASK_PRIORITIES),
+  });
+
+  return {
+    tasks: result.data ?? [],
+    total: result.total ?? 0,
+  };
 }
 
 /**
  * Update task status
  */
 export async function updateTaskStatus(taskId: string, status: 'in_progress' | 'completed'): Promise<Task> {
-  const result = await api.patch<TaskResponse>(`/tasks/${taskId}`, { status });
-  return result.data.data;
+  const result = await mobileStaffTrpcClient.mobile.tasks.update.mutate({
+    id: taskId,
+    status,
+  });
+
+  return result.data;
 }
 
 /**
  * Fetch patient details
  */
 export async function fetchPatient(patientId: string): Promise<PatientDetail> {
-  const result = await api.get<PatientDetailResponse>(`/patients/${patientId}`);
-  return result.data.data;
+  const result = await mobileStaffTrpcClient.mobile.patients.get.query({ id: patientId });
+  return result.data;
 }
 
 /**
  * Fetch patients list
  */
 export async function fetchPatients(params?: { ward_id?: string }): Promise<{ patients: Patient[]; total: number }> {
-  const searchParams = new URLSearchParams();
-  if (params?.ward_id) searchParams.set('ward_id', params.ward_id);
-  
-  const query = searchParams.toString();
-  const result = await api.get<PatientsResponse>(`/patients${query ? `?${query}` : ''}`);
-  return { patients: result.data.data, total: result.data.total };
+  const result = await mobileStaffTrpcClient.mobile.patients.list.query({
+    ward_id: params?.ward_id,
+  });
+
+  return {
+    patients: result.data ?? [],
+    total: result.total ?? 0,
+  };
 }
 
 /**
@@ -213,12 +195,13 @@ export async function fetchWards(): Promise<{
   occupiedBeds: number;
   availableBeds: number;
 }> {
-  const result = await api.get<WardsResponse>('/wards');
+  const result = await mobileStaffTrpcClient.mobile.wards.list.query({});
+
   return {
-    wards: result.data.data,
-    totalBeds: result.data.totalBeds,
-    occupiedBeds: result.data.occupiedBeds,
-    availableBeds: result.data.availableBeds,
+    wards: result.data ?? [],
+    totalBeds: result.totalBeds ?? 0,
+    occupiedBeds: result.occupiedBeds ?? 0,
+    availableBeds: result.availableBeds ?? 0,
   };
 }
 
@@ -226,16 +209,19 @@ export async function fetchWards(): Promise<{
  * Scan barcode and get patient info
  */
 export async function scanBarcode(barcodeData: string): Promise<ScanResult> {
-  const result = await api.post<ScanResultResponse>('/scan', { barcode: barcodeData });
-  return result.data.data;
+  const result = await mobileStaffTrpcClient.mobile.scan.lookup.mutate({ barcode: barcodeData });
+  return result.data;
 }
 
 /**
  * Fetch alerts
  */
 export async function fetchAlerts(): Promise<{ alerts: Alert[]; total: number }> {
-  const result = await api.get<AlertsResponse>('/alerts');
-  return { alerts: result.data.data, total: result.data.total };
+  const result = await mobileStaffTrpcClient.mobile.alerts.list.query({});
+  return {
+    alerts: result.data ?? [],
+    total: result.total ?? 0,
+  };
 }
 
 /**
@@ -247,18 +233,17 @@ export async function fetchScheduleEvents(params?: {
   provider_id?: string;
   include_tasks?: boolean;
 }): Promise<{ events: ScheduleEvent[]; total: number }> {
-  const searchParams = new URLSearchParams();
-  if (params?.from) searchParams.set('from', params.from);
-  if (params?.to) searchParams.set('to', params.to);
-  if (params?.provider_id) searchParams.set('provider_id', params.provider_id);
-  if (params?.include_tasks !== undefined) {
-    searchParams.set('include_tasks', String(params.include_tasks));
-  }
+  const result = await mobileStaffTrpcClient.mobile.schedule.events.list.query({
+    from: params?.from,
+    to: params?.to,
+    provider_id: params?.provider_id,
+    include_tasks: params?.include_tasks,
+  });
 
-  const query = searchParams.toString();
-  const result = await api.get<ScheduleEventsResponse>(`/schedule/events${query ? `?${query}` : ''}`);
-  return { events: result.data.data ?? [], total: result.data.total ?? 0 };
+  return {
+    events: result.data ?? [],
+    total: result.total ?? 0,
+  };
 }
 
-// Re-export TokenError and other utilities
-export { TokenError } from './api/client';
+export { TokenError } from './auth/token';

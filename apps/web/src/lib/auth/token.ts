@@ -1,15 +1,41 @@
 // Token management for web authentication
 import { createClient } from '@supabase/supabase-js';
 
-const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL!;
-const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!;
+type BrowserSupabaseClient = ReturnType<typeof createClient>;
 
-// Create Supabase client
-export const supabase = createClient(supabaseUrl, supabaseAnonKey, {
-  auth: {
-    autoRefreshToken: true,
-    persistSession: true,
-    detectSessionInUrl: true,
+let cachedSupabaseClient: BrowserSupabaseClient | null = null;
+
+function getSupabaseClient(): BrowserSupabaseClient {
+  if (cachedSupabaseClient) {
+    return cachedSupabaseClient;
+  }
+
+  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+
+  if (!supabaseUrl || !supabaseAnonKey) {
+    throw new Error(
+      'NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_ANON_KEY are required to initialize web auth token utilities.'
+    );
+  }
+
+  cachedSupabaseClient = createClient(supabaseUrl, supabaseAnonKey, {
+    auth: {
+      autoRefreshToken: true,
+      persistSession: true,
+      detectSessionInUrl: true,
+    },
+  });
+
+  return cachedSupabaseClient;
+}
+
+// Lazily resolve Supabase to avoid import-time crashes in non-browser test environments.
+export const supabase = new Proxy({} as BrowserSupabaseClient, {
+  get(_target, prop) {
+    const client = getSupabaseClient();
+    const value = Reflect.get(client as object, prop);
+    return typeof value === 'function' ? value.bind(client) : value;
   },
 });
 

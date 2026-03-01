@@ -1,8 +1,7 @@
 import { Platform } from 'react-native';
 import Constants from 'expo-constants';
 import * as Notifications from 'expo-notifications';
-
-const API_BASE = process.env.EXPO_PUBLIC_API_URL || 'http://localhost:3000/api/v1/mobile';
+import { mobilePatientTrpcClient } from './trpc/client';
 
 let registeredToken: string | null = null;
 
@@ -12,20 +11,18 @@ type RegisterPayload = {
   device_info?: Record<string, string>;
 };
 
-async function postWithAuth(path: string, accessToken: string, body: Record<string, unknown>) {
-  const response = await fetch(`${API_BASE}${path}`, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      Authorization: `Bearer ${accessToken}`,
-    },
-    body: JSON.stringify(body),
-  });
-
-  if (!response.ok) {
-    const data = await response.json().catch(() => null);
-    throw new Error(data?.error?.message || 'Push API request failed');
+async function postWithAuth(path: string, _accessToken: string, body: Record<string, unknown>) {
+  if (path === '/push/register') {
+    await mobilePatientTrpcClient.mobile.push.register.mutate(body as RegisterPayload);
+    return;
   }
+
+  if (path === '/push/unregister') {
+    await mobilePatientTrpcClient.mobile.push.unregister.mutate(body as { token: string });
+    return;
+  }
+
+  throw new Error(`Unsupported push path: ${path}`);
 }
 
 function getProjectId(): string | undefined {
@@ -89,4 +86,3 @@ export async function unregisterDevicePushToken(accessToken: string): Promise<vo
     registeredToken = null;
   }
 }
-

@@ -542,8 +542,7 @@ describe('JWT Authentication Security Tests', () => {
     it('should reject token with nested JSON injection', async () => {
       const injectionPayload = {
         sub: 'user-123',
-        iss: 'https://test-auth.khanect.local",
-        "aud": "khanect-test-api", "extra": "injection',
+        iss: 'https://test-auth.khanect.local","aud":"khanect-test-api","extra":"injection',
         exp: Math.floor(Date.now() / 1000) + 3600,
         'x-user-id': 'user-123',
         'x-tenant-id': 'tenant-456',
@@ -699,6 +698,15 @@ async function validateTokenRequest(
     };
   }
 
+  // Signature part must be present
+  if (!parts[2]) {
+    return {
+      status: 401,
+      error: 'Malformed authorization token',
+      correlationId: generateCorrelationId(),
+    };
+  }
+
   // Try to parse token
   try {
     const parsed = parseToken(token);
@@ -715,6 +723,15 @@ async function validateTokenRequest(
       return {
         status: 401,
         error: 'Invalid token algorithm',
+        correlationId: generateCorrelationId(),
+      };
+    }
+
+    // kid is required for key selection
+    if (typeof parsed.header.kid !== 'string' || parsed.header.kid.length === 0) {
+      return {
+        status: 401,
+        error: 'Invalid token header',
         correlationId: generateCorrelationId(),
       };
     }

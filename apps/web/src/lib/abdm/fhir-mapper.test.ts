@@ -41,19 +41,22 @@ const sampleAppointment: Appointment = {
 
 describe('FHIR mapper conformance', () => {
   it('maps patient to FHIR Patient resource shape', () => {
-    const resource = toFhirPatient(samplePatient) as Record<string, any>
+    const resource = toFhirPatient(samplePatient) as Record<string, unknown>
+    const identifiers = resource.identifier as Array<Record<string, unknown>>
+    const names = resource.name as Array<Record<string, unknown>>
+    const telecom = resource.telecom as Array<Record<string, unknown>>
 
     expect(resource.resourceType).toBe('Patient')
     expect(resource.id).toBe(samplePatient.id)
-    expect(resource.identifier[0]).toMatchObject({
+    expect(identifiers[0]).toMatchObject({
       system: 'https://khanect.com/patient-id',
       value: samplePatient.id,
     })
-    expect(resource.name[0]).toMatchObject({
+    expect(names[0]).toMatchObject({
       family: samplePatient.last_name,
       given: [samplePatient.first_name],
     })
-    expect(resource.telecom).toEqual(
+    expect(telecom).toEqual(
       expect.arrayContaining([
         expect.objectContaining({ system: 'phone', value: samplePatient.phone }),
         expect.objectContaining({ system: 'email', value: samplePatient.email }),
@@ -62,13 +65,16 @@ describe('FHIR mapper conformance', () => {
   })
 
   it('maps appointment to FHIR Encounter resource shape', () => {
-    const resource = toFhirEncounter(sampleAppointment) as Record<string, any>
+    const resource = toFhirEncounter(sampleAppointment) as Record<string, unknown>
+    const subject = resource.subject as Record<string, unknown>
+    const participants = resource.participant as Array<Record<string, unknown>>
+    const provider = participants[0]?.individual as Record<string, unknown>
 
     expect(resource.resourceType).toBe('Encounter')
     expect(resource.id).toBe(sampleAppointment.id)
     expect(resource.status).toBe('planned')
-    expect(resource.subject.reference).toBe(`Patient/${sampleAppointment.patient_id}`)
-    expect(resource.participant[0].individual.reference).toBe(
+    expect(subject.reference).toBe(`Patient/${sampleAppointment.patient_id}`)
+    expect(provider.reference).toBe(
       `Practitioner/${sampleAppointment.provider_id}`
     )
   })
@@ -88,21 +94,25 @@ describe('FHIR mapper conformance', () => {
       status: 'active',
       created_at: '2026-02-09T00:00:00.000Z',
       updated_at: '2026-02-10T00:00:00.000Z',
-    }) as Record<string, any>
+    }) as Record<string, unknown>
+    const patient = resource.patient as Record<string, unknown>
+    const provision = resource.provision as Record<string, unknown>
+    const securityLabels = provision.securityLabel as unknown[]
 
     expect(resource.resourceType).toBe('Consent')
     expect(resource.status).toBe('active')
-    expect(resource.patient.reference).toBe(`Patient/${samplePatient.id}`)
-    expect(resource.provision.type).toBe('permit')
-    expect(resource.provision.securityLabel).toHaveLength(2)
+    expect(patient.reference).toBe(`Patient/${samplePatient.id}`)
+    expect(provision.type).toBe('permit')
+    expect(securityLabels).toHaveLength(2)
   })
 
   it('maps optional FHIR Condition and Observation resources from encounter', () => {
-    const condition = toFhirConditionFromEncounter(sampleAppointment) as Record<string, any>
-    const observation = toFhirObservationFromEncounter(sampleAppointment) as Record<string, any>
+    const condition = toFhirConditionFromEncounter(sampleAppointment) as Record<string, unknown>
+    const observation = toFhirObservationFromEncounter(sampleAppointment) as Record<string, unknown>
+    const conditionSubject = condition.subject as Record<string, unknown>
 
     expect(condition.resourceType).toBe('Condition')
-    expect(condition.subject.reference).toBe(`Patient/${sampleAppointment.patient_id}`)
+    expect(conditionSubject.reference).toBe(`Patient/${sampleAppointment.patient_id}`)
     expect(observation.resourceType).toBe('Observation')
     expect(observation.valueString).toBe(sampleAppointment.notes)
   })
@@ -123,11 +133,14 @@ describe('FHIR mapper conformance', () => {
       name: 'Discharge Summary',
       mime_type: 'application/pdf',
       created_at: '2026-02-10T00:00:00.000Z',
-    }) as Record<string, any>
+    }) as Record<string, unknown>
+    const subject = resource.subject as Record<string, unknown>
+    const content = resource.content as Array<Record<string, unknown>>
+    const attachment = content[0]?.attachment as Record<string, unknown>
 
     expect(resource.resourceType).toBe('DocumentReference')
-    expect(resource.subject.reference).toBe(`Patient/${samplePatient.id}`)
-    expect(resource.content[0].attachment).toMatchObject({
+    expect(subject.reference).toBe(`Patient/${samplePatient.id}`)
+    expect(attachment).toMatchObject({
       contentType: 'application/pdf',
       title: 'Discharge Summary',
       url: 'https://example.com/file.pdf',

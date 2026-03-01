@@ -1,0 +1,167 @@
+import { z } from 'zod';
+const appointmentStatusSchema = z.enum([
+    'scheduled',
+    'confirmed',
+    'completed',
+    'cancelled',
+    'no_show',
+]);
+const taskStatusSchema = z.enum(['pending', 'in_progress', 'completed', 'cancelled']);
+const taskPrioritySchema = z.enum(['low', 'medium', 'high', 'urgent']);
+const syncEntitySchema = z.enum(['patients', 'appointments', 'tasks', 'staff']);
+const mobilePlatformSchema = z.enum(['ios', 'android', 'web']);
+const consentPurposeSchema = z.enum([
+    'treatment',
+    'payment',
+    'research',
+    'public_health',
+    'healthcare_operations',
+]);
+const dataCategorySchema = z.enum([
+    'demographic',
+    'clinical',
+    'diagnostic',
+    'prescription',
+    'financial',
+    'insurance',
+]);
+const accessLevelSchema = z.enum(['read', 'write', 'full']);
+const auditEventTypeSchema = z.enum([
+    'data_access',
+    'consent_granted',
+    'consent_revoked',
+    'data_export',
+    'data_deletion',
+    'login',
+    'logout',
+    'failed_auth',
+]);
+export const scheduleEventsListInputSchema = z.object({
+    from: z.string().datetime().optional(),
+    to: z.string().datetime().optional(),
+    provider_id: z.string().uuid().optional(),
+    patient_id: z.string().uuid().optional(),
+    status: z.array(appointmentStatusSchema).optional(),
+    include_tasks: z.boolean().optional(),
+    limit: z.number().int().min(1).max(200).optional(),
+    offset: z.number().int().min(0).optional(),
+});
+export const scheduleEventCreateInputSchema = z.object({
+    patient_id: z.string().uuid(),
+    provider_id: z.string().uuid(),
+    scheduled_at: z.string().datetime(),
+    duration_minutes: z.number().int().min(5).max(480),
+    notes: z.string().max(2000).optional(),
+    reason: z.string().max(500).optional(),
+    status: z.enum(['scheduled', 'confirmed']).optional(),
+});
+export const scheduleEventUpdateInputSchema = z
+    .object({
+    id: z.string().uuid(),
+    scheduled_at: z.string().datetime().optional(),
+    duration_minutes: z.number().int().min(5).max(480).optional(),
+    status: appointmentStatusSchema.optional(),
+    notes: z.string().max(2000).optional(),
+    reason: z.string().max(500).optional(),
+})
+    .superRefine((value, ctx) => {
+    if (value.scheduled_at === undefined &&
+        value.duration_minutes === undefined &&
+        value.status === undefined &&
+        value.notes === undefined &&
+        value.reason === undefined) {
+        ctx.addIssue({
+            code: z.ZodIssueCode.custom,
+            message: 'At least one updatable field is required',
+        });
+    }
+});
+export const scheduleEventSetStatusInputSchema = z.object({
+    id: z.string().uuid(),
+    status: appointmentStatusSchema,
+});
+export const mobileTasksListInputSchema = z.object({
+    status: z.array(taskStatusSchema).optional(),
+    priority: z.array(taskPrioritySchema).optional(),
+    limit: z.number().int().min(1).max(200).optional(),
+    offset: z.number().int().min(0).optional(),
+});
+export const mobileTaskGetInputSchema = z.object({
+    id: z.string().uuid(),
+});
+export const mobileTaskUpdateInputSchema = z.object({
+    id: z.string().uuid(),
+    status: taskStatusSchema.optional(),
+    priority: taskPrioritySchema.optional(),
+});
+export const mobilePatientsListInputSchema = z.object({
+    ward_id: z.string().uuid().optional(),
+    status: z.string().optional(),
+    limit: z.number().int().min(1).max(200).optional(),
+    offset: z.number().int().min(0).optional(),
+});
+export const mobilePatientGetInputSchema = z.object({
+    id: z.string().uuid(),
+});
+export const mobileWardsListInputSchema = z.object({});
+export const mobileAlertsListInputSchema = z.object({
+    limit: z.number().int().min(1).max(100).optional(),
+});
+export const mobileScanLookupInputSchema = z.object({
+    barcode: z.string().min(1),
+});
+export const mobileSyncDeltaInputSchema = z.object({
+    last_sync_at: z.string().datetime().optional(),
+    entities: z.array(syncEntitySchema).min(1),
+    limit: z.number().int().min(1).max(500).optional(),
+    cursor: z.string().optional(),
+});
+export const mobileUploadInitInputSchema = z.object({
+    filename: z.string().min(1).max(255),
+    mime_type: z.string().min(1).max(100),
+    size: z.number().int().min(1).max(50 * 1024 * 1024),
+});
+export const mobileUploadStatusInputSchema = z.object({
+    id: z.string().uuid(),
+});
+export const mobilePushRegisterInputSchema = z.object({
+    token: z.string().min(1),
+    platform: mobilePlatformSchema,
+    device_info: z.record(z.string(), z.string()).optional(),
+});
+export const mobilePushUnregisterInputSchema = z.object({
+    token: z.string().min(1),
+});
+export const abdmAuditListInputSchema = z.object({
+    patient_id: z.string().uuid().optional(),
+    event_type: auditEventTypeSchema.optional(),
+    date_from: z.string().datetime().optional(),
+    date_to: z.string().datetime().optional(),
+    limit: z.number().int().min(1).max(1000).optional(),
+});
+export const abdmConsentRequestInputSchema = z.object({
+    patient_id: z.string().uuid(),
+    purpose: consentPurposeSchema,
+    purpose_description: z.string().min(10).max(500),
+    data_categories: z.array(dataCategorySchema).min(1),
+    access_level: accessLevelSchema,
+    valid_until: z.string().datetime(),
+});
+const consentIdSchema = z.object({
+    id: z.string().uuid(),
+});
+export const abdmConsentGetInputSchema = consentIdSchema;
+export const abdmConsentGrantInputSchema = consentIdSchema;
+export const abdmConsentRevokeInputSchema = consentIdSchema.extend({
+    reason: z.string().optional(),
+});
+export const abdmHealthRecordsDiscoverInputSchema = z.object({
+    patient_id: z.string().uuid(),
+    hip_id: z.string().optional(),
+});
+export const abdmHealthRecordsFetchInputSchema = z.object({
+    patient_id: z.string().uuid(),
+    consent_id: z.string().uuid(),
+    date_from: z.string().datetime().optional(),
+    date_to: z.string().datetime().optional(),
+});

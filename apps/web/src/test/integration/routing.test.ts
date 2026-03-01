@@ -90,7 +90,7 @@ const ROLE_PROTECTED_ROUTES: Record<string, string[]> = {
 };
 
 const PROTECTED_API_ROUTES = [
-  '/api/v1',
+  '/api/trpc',
   '/api/protected',
 ];
 
@@ -200,7 +200,7 @@ describe('Routing Integration', () => {
         '/admin',
         '/provider',
         '/settings',
-        '/api/v1/patients',
+        '/api/trpc/mobile.tasks.list',
       ];
 
       protectedRoutes.forEach(route => {
@@ -223,8 +223,8 @@ describe('Routing Integration', () => {
     });
 
     it('should identify protected API routes', () => {
-      expect(isProtectedApiRoute('/api/v1/patients')).toBe(true);
-      expect(isProtectedApiRoute('/api/v1/appointments')).toBe(true);
+      expect(isProtectedApiRoute('/api/trpc/mobile.tasks.list')).toBe(true);
+      expect(isProtectedApiRoute('/api/trpc/schedule.events.list')).toBe(true);
       expect(isProtectedApiRoute('/api/protected/data')).toBe(true);
       expect(isProtectedApiRoute('/api/webhook')).toBe(false);
       expect(isProtectedApiRoute('/api/health')).toBe(false);

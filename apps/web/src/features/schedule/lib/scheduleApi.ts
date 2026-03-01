@@ -1,3 +1,5 @@
+import { getWebTrpcClient } from '@/lib/trpc/client'
+
 export interface ScheduleApiErrorPayload {
   code?: string
   message?: string
@@ -28,10 +30,6 @@ export class ScheduleApiError extends Error {
   }
 }
 
-interface ScheduleApiResponse<T> {
-  data: T
-}
-
 export interface CreateScheduleAppointmentPayload {
   patient_id: string
   provider_id: string
@@ -50,69 +48,49 @@ export interface UpdateScheduleAppointmentPayload {
   notes?: string
 }
 
-function toScheduleApiError(
-  status: number,
-  payload: unknown
-): ScheduleApiError {
-  const defaultMessage = 'Schedule request failed'
-
-  if (typeof payload === 'object' && payload !== null) {
-    const maybeError = (payload as { error?: ScheduleApiErrorPayload }).error
-    const message = maybeError?.message ?? defaultMessage
-    return new ScheduleApiError({
-      status,
-      code: maybeError?.code ?? 'SCHEDULE_API_ERROR',
-      message,
-      details: maybeError?.details,
-    })
+function toScheduleApiError(error: unknown): ScheduleApiError {
+  if (error instanceof ScheduleApiError) {
+    return error
   }
+
+  const defaultMessage = error instanceof Error ? error.message : 'Schedule request failed'
+  const raw = error as {
+    data?: { httpStatus?: number; code?: string }
+    shape?: { data?: { httpStatus?: number; code?: string } }
+    message?: string
+  }
+  const status = raw?.data?.httpStatus ?? raw?.shape?.data?.httpStatus ?? 500
+  const trpcCode = raw?.data?.code ?? raw?.shape?.data?.code ?? 'INTERNAL_SERVER_ERROR'
 
   return new ScheduleApiError({
     status,
-    code: 'SCHEDULE_API_ERROR',
-    message: defaultMessage,
+    code: status === 409 ? 'APPOINTMENT_CONFLICT' : trpcCode,
+    message: raw?.message ?? defaultMessage,
   })
-}
-
-async function scheduleRequest<T>(
-  path: string,
-  init?: RequestInit
-): Promise<T> {
-  const response = await fetch(path, {
-    ...init,
-    headers: {
-      'Content-Type': 'application/json',
-      ...(init?.headers ?? {}),
-    },
-  })
-
-  const payload = (await response.json().catch(() => null)) as unknown
-
-  if (!response.ok) {
-    throw toScheduleApiError(response.status, payload)
-  }
-
-  return payload as T
 }
 
 export async function createScheduleAppointment(
   payload: CreateScheduleAppointmentPayload
 ) {
-  return scheduleRequest<ScheduleApiResponse<unknown>>('/api/v1/schedule/events', {
-    method: 'POST',
-    body: JSON.stringify(payload),
-  })
+  try {
+    const trpc = getWebTrpcClient()
+    return await trpc.schedule.events.create.mutate(payload)
+  } catch (error) {
+    throw toScheduleApiError(error)
+  }
 }
 
 export async function updateScheduleAppointment(
   appointmentId: string,
   payload: UpdateScheduleAppointmentPayload
 ) {
-  return scheduleRequest<ScheduleApiResponse<unknown>>(
-    `/api/v1/schedule/events/${appointmentId}`,
-    {
-      method: 'PATCH',
-      body: JSON.stringify(payload),
-    }
-  )
+  try {
+    const trpc = getWebTrpcClient()
+    return await trpc.schedule.events.update.mutate({
+      id: appointmentId,
+      ...payload,
+    })
+  } catch (error) {
+    throw toScheduleApiError(error)
+  }
 }

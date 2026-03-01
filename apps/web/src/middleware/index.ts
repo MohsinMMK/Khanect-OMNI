@@ -84,7 +84,7 @@ const ROLE_PROTECTED_ROUTES: Record<string, string[]> = {
  * API routes that require authentication
  */
 const PROTECTED_API_ROUTES = [
-  '/api/v1',
+  '/api/trpc',
   '/api/protected',
 ];
 

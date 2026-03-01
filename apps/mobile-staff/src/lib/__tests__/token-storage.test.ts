@@ -5,6 +5,16 @@
  * Mocks the native module for testing in Node environment.
  */
 
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+// Mock expo-secure-store
+vi.mock('expo-secure-store', () => ({
+  setItemAsync: vi.fn(),
+  getItemAsync: vi.fn(),
+  deleteItemAsync: vi.fn(),
+}));
+
+import * as SecureStore from 'expo-secure-store';
 import {
   storeTokens,
   getStoredTokens,
@@ -20,15 +30,6 @@ import {
   TokenStorageError,
 } from '../auth/token-storage';
 
-// Mock expo-secure-store
-jest.mock('expo-secure-store', () => ({
-  setItemAsync: jest.fn(),
-  getItemAsync: jest.fn(),
-  deleteItemAsync: jest.fn(),
-}));
-
-import * as SecureStore from 'expo-secure-store';
-
 describe('Token Storage', () => {
   const mockTokens: StoredTokens = {
     accessToken: 'test-access-token',
@@ -38,7 +39,7 @@ describe('Token Storage', () => {
   };
 
   beforeEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
   });
 
   describe('storeTokens', () => {
@@ -52,7 +53,7 @@ describe('Token Storage', () => {
     });
 
     it('should throw TokenStorageError on failure', async () => {
-      (SecureStore.setItemAsync as jest.Mock).mockRejectedValue(new Error('Storage full'));
+      (SecureStore.setItemAsync as ReturnType<typeof vi.fn>).mockRejectedValueOnce(new Error('Storage full'));
 
       await expect(storeTokens(mockTokens)).rejects.toThrow(TokenStorageError);
     });
@@ -60,14 +61,14 @@ describe('Token Storage', () => {
 
   describe('getStoredTokens', () => {
     it('should return null when no tokens exist', async () => {
-      (SecureStore.getItemAsync as jest.Mock).mockResolvedValue(null);
+      (SecureStore.getItemAsync as ReturnType<typeof vi.fn>).mockResolvedValue(null);
 
       const result = await getStoredTokens();
       expect(result).toBeNull();
     });
 
     it('should return stored tokens', async () => {
-      (SecureStore.getItemAsync as jest.Mock)
+      (SecureStore.getItemAsync as ReturnType<typeof vi.fn>)
         .mockResolvedValueOnce(mockTokens.accessToken)
         .mockResolvedValueOnce(mockTokens.refreshToken)
         .mockResolvedValueOnce(String(mockTokens.expiresAt))
@@ -78,7 +79,7 @@ describe('Token Storage', () => {
     });
 
     it('should return null if access token is missing', async () => {
-      (SecureStore.getItemAsync as jest.Mock)
+      (SecureStore.getItemAsync as ReturnType<typeof vi.fn>)
         .mockResolvedValueOnce(null) // accessToken
         .mockResolvedValueOnce(mockTokens.refreshToken)
         .mockResolvedValueOnce(String(mockTokens.expiresAt));
@@ -88,7 +89,7 @@ describe('Token Storage', () => {
     });
 
     it('should handle invalid expiry values', async () => {
-      (SecureStore.getItemAsync as jest.Mock)
+      (SecureStore.getItemAsync as ReturnType<typeof vi.fn>)
         .mockResolvedValueOnce(mockTokens.accessToken)
         .mockResolvedValueOnce(mockTokens.refreshToken)
         .mockResolvedValueOnce('invalid'); // invalid expiry
@@ -100,14 +101,14 @@ describe('Token Storage', () => {
 
   describe('getAccessToken', () => {
     it('should return access token', async () => {
-      (SecureStore.getItemAsync as jest.Mock).mockResolvedValue(mockTokens.accessToken);
+      (SecureStore.getItemAsync as ReturnType<typeof vi.fn>).mockResolvedValue(mockTokens.accessToken);
 
       const result = await getAccessToken();
       expect(result).toBe(mockTokens.accessToken);
     });
 
     it('should return null when not found', async () => {
-      (SecureStore.getItemAsync as jest.Mock).mockResolvedValue(null);
+      (SecureStore.getItemAsync as ReturnType<typeof vi.fn>).mockResolvedValue(null);
 
       const result = await getAccessToken();
       expect(result).toBeNull();
@@ -116,7 +117,7 @@ describe('Token Storage', () => {
 
   describe('getRefreshToken', () => {
     it('should return refresh token', async () => {
-      (SecureStore.getItemAsync as jest.Mock).mockResolvedValue(mockTokens.refreshToken);
+      (SecureStore.getItemAsync as ReturnType<typeof vi.fn>).mockResolvedValue(mockTokens.refreshToken);
 
       const result = await getRefreshToken();
       expect(result).toBe(mockTokens.refreshToken);
@@ -138,7 +139,7 @@ describe('Token Storage', () => {
   describe('hasValidTokens', () => {
     it('should return true for valid non-expired tokens', async () => {
       const futureExpiry = Math.floor(Date.now() / 1000) + 3600;
-      (SecureStore.getItemAsync as jest.Mock)
+      (SecureStore.getItemAsync as ReturnType<typeof vi.fn>)
         .mockResolvedValueOnce('token')
         .mockResolvedValueOnce('refresh')
         .mockResolvedValueOnce(String(futureExpiry));
@@ -149,7 +150,7 @@ describe('Token Storage', () => {
 
     it('should return false for expired tokens', async () => {
       const pastExpiry = Math.floor(Date.now() / 1000) - 3600;
-      (SecureStore.getItemAsync as jest.Mock)
+      (SecureStore.getItemAsync as ReturnType<typeof vi.fn>)
         .mockResolvedValueOnce('token')
         .mockResolvedValueOnce('refresh')
         .mockResolvedValueOnce(String(pastExpiry));
@@ -159,7 +160,7 @@ describe('Token Storage', () => {
     });
 
     it('should return false when no tokens exist', async () => {
-      (SecureStore.getItemAsync as jest.Mock).mockResolvedValue(null);
+      (SecureStore.getItemAsync as ReturnType<typeof vi.fn>).mockResolvedValue(null);
 
       const result = await hasValidTokens();
       expect(result).toBe(false);
@@ -168,7 +169,7 @@ describe('Token Storage', () => {
     it('should use 60-second buffer for expiry check', async () => {
       // Token expires in 30 seconds (within 60s buffer)
       const nearExpiry = Math.floor(Date.now() / 1000) + 30;
-      (SecureStore.getItemAsync as jest.Mock)
+      (SecureStore.getItemAsync as ReturnType<typeof vi.fn>)
         .mockResolvedValueOnce('token')
         .mockResolvedValueOnce('refresh')
         .mockResolvedValueOnce(String(nearExpiry));
@@ -181,7 +182,7 @@ describe('Token Storage', () => {
   describe('shouldRefreshToken', () => {
     it('should return true when token expires within 5 minutes', async () => {
       const expiresIn4Minutes = Math.floor(Date.now() / 1000) + 240;
-      (SecureStore.getItemAsync as jest.Mock)
+      (SecureStore.getItemAsync as ReturnType<typeof vi.fn>)
         .mockResolvedValueOnce('token')
         .mockResolvedValueOnce('refresh')
         .mockResolvedValueOnce(String(expiresIn4Minutes));
@@ -192,7 +193,7 @@ describe('Token Storage', () => {
 
     it('should return false when token expires after 5 minutes', async () => {
       const expiresIn10Minutes = Math.floor(Date.now() / 1000) + 600;
-      (SecureStore.getItemAsync as jest.Mock)
+      (SecureStore.getItemAsync as ReturnType<typeof vi.fn>)
         .mockResolvedValueOnce('token')
         .mockResolvedValueOnce('refresh')
         .mockResolvedValueOnce(String(expiresIn10Minutes));
@@ -202,7 +203,7 @@ describe('Token Storage', () => {
     });
 
     it('should return false when no tokens exist', async () => {
-      (SecureStore.getItemAsync as jest.Mock).mockResolvedValue(null);
+      (SecureStore.getItemAsync as ReturnType<typeof vi.fn>).mockResolvedValue(null);
 
       const result = await shouldRefreshToken();
       expect(result).toBe(false);
@@ -211,21 +212,21 @@ describe('Token Storage', () => {
 
   describe('getTokenExpiry', () => {
     it('should return expiry timestamp', async () => {
-      (SecureStore.getItemAsync as jest.Mock).mockResolvedValue(String(mockTokens.expiresAt));
+      (SecureStore.getItemAsync as ReturnType<typeof vi.fn>).mockResolvedValue(String(mockTokens.expiresAt));
 
       const result = await getTokenExpiry();
       expect(result).toBe(mockTokens.expiresAt);
     });
 
     it('should return null when not found', async () => {
-      (SecureStore.getItemAsync as jest.Mock).mockResolvedValue(null);
+      (SecureStore.getItemAsync as ReturnType<typeof vi.fn>).mockResolvedValue(null);
 
       const result = await getTokenExpiry();
       expect(result).toBeNull();
     });
 
     it('should return null for invalid value', async () => {
-      (SecureStore.getItemAsync as jest.Mock).mockResolvedValue('invalid');
+      (SecureStore.getItemAsync as ReturnType<typeof vi.fn>).mockResolvedValue('invalid');
 
       const result = await getTokenExpiry();
       expect(result).toBeNull();
@@ -246,14 +247,14 @@ describe('Token Storage', () => {
 
     it('should retrieve parsed session data', async () => {
       const sessionData = { tenantId: 'tenant-123', role: 'admin' };
-      (SecureStore.getItemAsync as jest.Mock).mockResolvedValue(JSON.stringify(sessionData));
+      (SecureStore.getItemAsync as ReturnType<typeof vi.fn>).mockResolvedValue(JSON.stringify(sessionData));
 
       const result = await getSessionData<typeof sessionData>();
       expect(result).toEqual(sessionData);
     });
 
     it('should return null when no session data exists', async () => {
-      (SecureStore.getItemAsync as jest.Mock).mockResolvedValue(null);
+      (SecureStore.getItemAsync as ReturnType<typeof vi.fn>).mockResolvedValue(null);
 
       const result = await getSessionData();
       expect(result).toBeNull();

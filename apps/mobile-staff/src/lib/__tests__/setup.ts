@@ -4,8 +4,10 @@
  * Global test configuration and mocks for mobile-staff tests.
  */
 
+import { afterEach, vi } from 'vitest'
+
 // Global test timeout
-jest.setTimeout(10000);
+vi.setConfig({ testTimeout: 10000 })
 
 // Mock console methods during tests (optional - uncomment if needed)
 // global.console = {
@@ -24,9 +26,9 @@ process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY = 'test-anon-key';
 process.env.EXPO_PUBLIC_APP_VERSION = '1.0.0';
 
 // Global fetch mock for node environment
-global.fetch = jest.fn();
+global.fetch = vi.fn();
 
 // Clean up after each test
 afterEach(() => {
-  jest.clearAllMocks();
+  vi.clearAllMocks();
 });
