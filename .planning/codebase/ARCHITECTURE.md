@@ -1,653 +1,424 @@
 # Architecture
 
-**Analysis Date:** 2026-02-28
+**Analysis Date:** 2026-03-02
+**Scope:** Current local workspace snapshot (`D:\Khanect OMNI`), post-Priority 2 merge
 
-## System Design
+## System Overview
 
-```
-┌─────────────────────────────────────────────────────────────────────┐
-│                           CLIENTS                                   │
-│                                                                     │
-│  Next.js 16.1.6 Web    Expo Mobile (Patient)    Expo Mobile (Staff) │
-│  apps/web/              apps/mobile-patient/     apps/mobile-staff/  │
-│  React 19 + Tailwind    React Native 0.82        React Native 0.82  │
-│  OpenAPI REST clients   Zustand + AsyncStorage   Camera + Barcode   │
-└────────┬───────────────────────┬──────────────────────┬─────────────┘
-         │ REST /api/v1/*        │ REST /api/v1/mobile/* │
-         ▼                       ▼                       ▼
-┌─────────────────────────────────────────────────────────────────────┐
-│                    NEXT.JS API GATEWAY                               │
-│                    apps/web/src/app/api/v1/                          │
-│                                                                     │
-│  ┌─────────────┐  ┌──────────────┐  ┌───────────┐  ┌────────────┐ │
-│  │ /mobile/*   │  │ /schedule/*  │  │ /abdm/*   │  │ /auth/*    │ │
-│  │ patients    │  │ events       │  │ consent   │  │ callback   │ │
-│  │ tasks       │  │ slots        │  │ records   │  │ signup     │ │
-│  │ alerts      │  │              │  │ audit     │  │            │ │
-│  │ sync        │  │              │  │           │  │            │ │
-│  │ push        │  │              │  │           │  │            │ │
-│  │ upload      │  │              │  │           │  │            │ │
-│  └──────┬──────┘  └──────┬───────┘  └─────┬─────┘  └─────┬──────┘ │
-│         │                │                │               │        │
-│  ┌──────┴────────────────┴────────────────┴───────────────┴──────┐ │
-│  │              MIDDLEWARE (src/middleware/index.ts)              │ │
-│  │  JWT Parse → Role Check → Tenant Extract → Correlation ID    │ │
-│  │  Headers: X-User-ID, X-Tenant-ID, X-User-Role, X-Corr-ID   │ │
-│  └──────────────────────────┬───────────────────────────────────┘ │
-└─────────────────────────────┼───────────────────────────────────────┘
-                              │ REST
-                              ▼
-┌─────────────────────────────────────────────────────────────────────┐
-│              GO MODULAR MONOLITH (Encore.go v1.46.2)                │
-│              services/backend/                                       │
-│                                                                     │
-│  ┌─────────┐ ┌──────────────┐ ┌─────────┐ ┌───────────┐           │
-│  │  auth   │ │ appointments │ │ billing │ │ patients  │           │
-│  │ JWT     │ │ scheduling   │ │ invoice │ │ CRUD      │           │
-│  │ verify  │ │ recurrence   │ │ payment │ │ search    │           │
-│  │ refresh │ │ conflicts    │ │ refund  │ │ history   │           │
-│  │ revoke  │ │ availability │ │ claims  │ │ idempot.  │           │
-│  └────┬────┘ └──────────────┘ └─────────┘ └───────────┘           │
-│       │                                                             │
-│  ┌────┴────┐ ┌───────────┐ ┌──────────┐ ┌────────────────┐        │
-│  │  rbac   │ │ inventory │ │ reports  │ │     abdm       │        │
-│  │ 6 roles │ │ stock     │ │ MIS      │ │ ABHA create    │        │
-│  │ perms   │ │ tracking  │ │ finance  │ │ consent mgmt   │        │
-│  └─────────┘ └───────────┘ └──────────┘ │ record fetch   │        │
-│                                          │ callback       │        │
-│  ┌─────────┐ ┌────────────┐ ┌────────┐ └────────────────┘        │
-│  │ tenant  │ │observabil. │ │security│ ┌────────────────┐        │
-│  │ isolate │ │ metrics    │ │ JWT    │ │     fhir       │        │
-│  │ context │ │ logging    │ │ replay │ │ R4 mapper      │        │
-│  │ RLS set │ │ corr. IDs  │ │ mask   │ │ bundles        │        │
-│  └─────────┘ └────────────┘ └────────┘ └────────────────┘        │
-│                                                                     │
-│  Middleware Chain: Auth → Tenant → RBAC → Handler                   │
-└─────────────────────────────┬───────────────────────────────────────┘
-                              │ SQL (Encore SDK)
-                              ▼
-┌─────────────────────────────────────────────────────────────────────┐
-│              POSTGRESQL (Supabase)                                   │
-│                                                                     │
-│  Tables: patients, appointments, invoices, inventory, tasks,        │
-│          audit_logs, consent_artifacts, documents, push_tokens,      │
-│          wards, tenants                                              │
-│                                                                     │
-│  RLS: tenant_id = current_setting('app.current_tenant'::uuid)       │
-│  Functions: set_tenant_context(), clear_tenant_context()             │
-│  Migrations: supabase/migrations/ (20+ files)                       │
-└─────────────────────────────────────────────────────────────────────┘
+Khanect Omni Health is a multi-tenant hospital management platform targeting 5-10 hospitals in Hyderabad, India. The system is organized as a polyglot monorepo with three language stacks:
 
-┌─────────────────────────────────────────────────────────────────────┐
-│              AI SERVICES (Python FastAPI) ⚠ STUB                    │
-│              projects/feature-stack-migration/services/ai/           │
-│                                                                     │
-│  ┌──────────┐ ┌──────────┐ ┌──────────┐ ┌──────────┐ ┌──────────┐│
-│  │ triage   │ │ booking  │ │ billing  │ │ clinical │ │compliance││
-│  │ agent    │ │ agent    │ │ agent    │ │ agent    │ │ agent    ││
-│  └──────────┘ └──────────┘ └──────────┘ └──────────┘ └──────────┘│
-│                                                                     │
-│  Status: Scaffold only. Agno not installed. MCP servers missing.    │
-│  See FIXES_NEEDED.md Priority 3 for implementation plan.            │
-└─────────────────────────────────────────────────────────────────────┘
-
-┌─────────────────────────────────────────────────────────────────────┐
-│              EXTERNAL SERVICES                                       │
-│                                                                     │
-│  Supabase Auth     Resend (Email)     WhatsApp Business API         │
-│  JWT + GoTrue      Appointment         Appointment notifications    │
-│                    reminders                                        │
-│                                                                     │
-│  Upstash Redis     Sentry             ABDM Gateway                  │
-│  Rate limiting     Error tracking      India health data exchange   │
-│  (REST API)        (optional)          ABHA + FHIR R4              │
-│                                                                     │
-│  ⚠ NOT YET: Retell AI (voice), DO Managed Redis, pgboss            │
-└─────────────────────────────────────────────────────────────────────┘
-
-┌─────────────────────────────────────────────────────────────────────┐
-│              INFRASTRUCTURE ⚠ MISLOCATED                            │
-│              projects/feature-stack-migration/evidence/phase-06/     │
-│              (Should be at infra/)                                   │
-│                                                                     │
-│  Terraform: DOKS cluster, networking, ingress, container registry   │
-│  K8s: Namespaces, network policies, RBAC, resource quotas           │
-│  Target: DigitalOcean BLR1 (Bangalore) — DPDP Act compliance       │
-│  Docker: AI service Dockerfile exists                               │
-│  ⚠ Missing: CI/CD (.github/workflows/), backend Dockerfile         │
-└─────────────────────────────────────────────────────────────────────┘
-
-┌─────────────────────────────────────────────────────────────────────┐
-│              SHARED PACKAGE                                          │
-│              packages/shared/src/                                    │
-│                                                                     │
-│  TypeScript types (Patient, Appointment, etc.)                      │
-│  Zod validators (createPatientSchema, etc.)                         │
-│  Supabase client config                                             │
-│  Used by: apps/web, apps/mobile-patient, apps/mobile-staff          │
-└─────────────────────────────────────────────────────────────────────┘
-```
+- **TypeScript** — Web dashboard (Next.js) and two mobile apps (Expo/React Native)
+- **Go** — Backend modular monolith (Encore.go)
+- **Python** — AI service with domain-specific agents (FastAPI)
 
 ## Monorepo Structure
 
-```
-khanect-omni-health/                        Bun workspace (⚠ target: Nx + pnpm)
+```text
+Khanect OMNI/
+├── package.json                        # pnpm workspace root
+├── pnpm-workspace.yaml                 # Workspace: apps/* + packages/*
+├── pnpm-lock.yaml                      # Lockfile
+├── nx.json                             # Nx task runner config
+├── tsconfig.base.json                  # Shared path aliases
+├── vitest.config.ts                    # Root Vitest config
 │
 ├── apps/
-│   ├── web/                                Next.js 16.1.6 hospital dashboard
-│   │   ├── src/app/                        App Router (routes + API)
-│   │   │   ├── (auth)/                       login, signup, reset
-│   │   │   ├── (dashboard)/                  main dashboard routes
-│   │   │   ├── (provider)/provider/          provider persona (5 pages)
-│   │   │   ├── (fulfillment)/                fulfillment + inventory + queue
-│   │   │   ├── (facilities)/                 facilities management (7 pages)
-│   │   │   └── api/v1/                       API gateway → Go backend
-│   │   │       ├── mobile/                     patient/staff mobile endpoints
-│   │   │       ├── abdm/                       health data exchange
-│   │   │       └── schedule/                   appointment scheduling
-│   │   ├── src/features/                   Feature modules
-│   │   │   ├── patients/                     21 files — patient management
-│   │   │   ├── billing/                      invoices, transactions, revenue
-│   │   │   ├── schedule/                     appointment UI
-│   │   │   ├── fulfillment/                  Kanban board (920 lines)
-│   │   │   ├── provider/                     clinical UI (901 lines)
-│   │   │   ├── settings/                     profile, security, appearance
-│   │   │   ├── auth/                         RBAC, tenant context, auth service
-│   │   │   └── dashboard/                    stats, charts, overview
-│   │   ├── src/components/                 Shared UI (button, card, dialog, etc.)
-│   │   ├── src/lib/                        Core libraries
-│   │   │   ├── api/                          REST client + OpenAPI domain clients
-│   │   │   ├── auth/                         JWT, token manager, session
-│   │   │   ├── abdm/                         ABDM adapter + FHIR mapper
-│   │   │   ├── mobile/                       rate-limit, sync, upload
-│   │   │   └── supabase/                     server + client Supabase init
-│   │   └── src/middleware/                 Edge middleware (JWT, RBAC, tenant)
+│   ├── web/                            # Next.js hospital dashboard
+│   │   ├── project.json                # Nx targets
+│   │   └── src/
+│   │       ├── app/
+│   │       │   ├── (auth)/             # Login, signup
+│   │       │   ├── (dashboard)/        # Main dashboard pages
+│   │       │   ├── (facilities)/       # Facility management
+│   │       │   ├── (fulfillment)/      # Order fulfillment
+│   │       │   ├── (provider)/         # Provider views
+│   │       │   └── api/
+│   │       │       ├── health/         # Health check
+│   │       │       ├── live/           # Liveness probe
+│   │       │       ├── ready/          # Readiness probe
+│   │       │       └── trpc/[trpc]/    # tRPC handler (the ONLY public API endpoint)
+│   │       ├── server/
+│   │       │   ├── trpc/               # tRPC routers, context, procedures
+│   │       │   │   ├── context.ts      # TrpcContext from request
+│   │       │   │   ├── trpc.ts         # Procedure hierarchy
+│   │       │   │   ├── router.ts       # appRouter { schedule, mobile, abdm }
+│   │       │   │   └── routers/        # Domain routers
+│   │       │   └── legacy-api/         # Internalized route handlers (NOT public)
+│   │       │       ├── dispatch.ts     # LegacyRouteKey dispatch table
+│   │       │       └── v1/             # Actual handler functions
+│   │       ├── lib/
+│   │       │   ├── trpc/client.ts      # Web tRPC client
+│   │       │   ├── auth/               # Token manager, JWT, auth-fetch
+│   │       │   ├── abdm/               # ABDM adapter + FHIR mapper
+│   │       │   ├── schedule/           # Schedule utilities
+│   │       │   └── supabase/           # Supabase client (server, client, service-role)
+│   │       ├── features/               # Domain feature modules
+│   │       ├── components/             # Shared UI components
+│   │       └── middleware/index.ts     # Edge middleware (JWT parse, header injection)
 │   │
-│   ├── mobile-patient/                     Expo SDK 54 patient app
-│   │   ├── src/app/(tabs)/                   appointments, records, profile, messages
-│   │   ├── src/app/booking.tsx               booking flow with validation
-│   │   ├── src/lib/api/                      API client (346 lines, token refresh)
-│   │   └── src/lib/auth/                     SecureStore token storage
+│   ├── mobile-patient/                 # Expo SDK 55 patient app
+│   │   ├── project.json
+│   │   └── src/lib/trpc/client.ts      # Patient tRPC client
 │   │
-│   └── mobile-staff/                       Expo SDK 54 staff app
-│       ├── src/app/(tabs)/                   alerts, scan, tasks, schedule
-│       ├── src/lib/api/                      API client (69 Encore endpoints)
-│       └── src/lib/auth/                     SecureStore + auth client
+│   └── mobile-staff/                   # Expo SDK 55 staff app
+│       ├── project.json
+│       └── src/lib/trpc/client.ts      # Staff tRPC client
 │
 ├── packages/
-│   └── shared/                             @khanect/shared
-│       └── src/                              types, Zod validators, Supabase client
+│   ├── api-client/                     # @khanect/api-client — tRPC factory + Zod schemas
+│   │   ├── project.json
+│   │   └── src/
+│   │       ├── schemas.ts              # All 27 procedure input schemas
+│   │       └── trpc.ts                 # createApiTrpcProxyClient() factory
+│   └── shared/                         # @khanect/shared — types, validators, Supabase client
+│       └── project.json
 │
 ├── services/
-│   └── backend/                            Go 1.22 + Encore.go v1.46.2
-│       ├── encore.app                        {"id":"khanect-backend","lang":"go"}
-│       ├── go.mod                            encore.dev + golang-jwt
-│       ├── auth/                             JWT verify, refresh, revoke (⚠ stray .ts file)
-│       ├── patients/                         CRUD, search, idempotency
-│       ├── appointments/                     scheduling, recurrence, conflicts
-│       ├── billing/                          invoices, payments, refunds, claims
-│       ├── inventory/                        stock tracking, management
-│       ├── reports/                          MIS dashboards, finance
-│       ├── abdm/                             ABHA, consent, health records
-│       ├── fhir/                             FHIR R4 mapper
-│       ├── rbac/                             6 roles, permission matrix
-│       ├── tenant/                           isolation middleware, RLS
-│       ├── observability/                    metrics, logging, correlation
-│       └── security/                         JWT config, replay protection
+│   ├── backend/                        # Go 1.24 + Encore.go v1.52.1
+│   │   ├── project.json                # Nx targets (go test, go build, go vet)
+│   │   ├── auth/                       # JWT verification, token service
+│   │   ├── tenant/                     # Tenant context + middleware
+│   │   ├── rbac/                       # Role-based access control
+│   │   ├── patients/                   # Patient CRUD
+│   │   ├── appointments/               # Appointment scheduling
+│   │   ├── billing/                    # Billing + invoicing
+│   │   ├── inventory/                  # Medical inventory
+│   │   ├── reports/                    # Report generation
+│   │   ├── abdm/                       # ABDM health data exchange
+│   │   ├── observability/              # Logging, alerts, metrics
+│   │   ├── security/                   # JWT config, replay protection
+│   │   └── test/integration/           # Integration test fixtures
+│   └── ai/                             # Python FastAPI AI service
+│       ├── project.json                # Nx targets (pytest, compileall)
+│       ├── agents/                     # triage, booking, billing, clinical, compliance
+│       ├── tools/                      # Tool registry + safety guardrails
+│       ├── clients/                    # Backend HTTP clients
+│       └── tests/
 │
-├── projects/
-│   └── feature-stack-migration/            Migration project (30 phases)
-│       ├── services/ai/                    ⚠ Python FastAPI AI service (should be at services/ai/)
-│       │   ├── app/main.py                   FastAPI entry point
-│       │   ├── agents/                       5 agents (stub — Agno not installed)
-│       │   ├── tools/                        registry, safety (ICD-11 etc. missing)
-│       │   └── Dockerfile                    production container
-│       ├── evidence/phase-06/              ⚠ Infra code (should be at infra/)
-│       │   ├── EVID-P06-terraform-*.tf       DOKS, networking, ingress, registry
-│       │   └── EVID-P06-k8s-*.yaml          namespaces, network policies, RBAC
-│       ├── phases/                           phase-01.md through phase-30.md
-│       ├── evidence/                         294 evidence files
-│       └── docs/                             TECH_STACK.md, closeout, runbooks
+├── infra/
+│   ├── terraform/                      # DigitalOcean IaC (DOKS, Redis, Spaces)
+│   ├── k8s/                            # Kubernetes manifests (base + staging/production overlays)
+│   └── docker/                         # Dockerfiles + docker-compose.local.yaml
 │
-├── supabase/
-│   └── migrations/                         20+ SQL migrations
-│       ├── 006_core_schema_patients.sql      core tables
-│       ├── 004_rls_policies.sql              tenant isolation
-│       └── 20260228*_tenant_rls.sql          latest RLS policies
-│
-├── FIXES_NEEDED.md                         Gaps between target and actual
-├── package.json                            Bun workspace root
-├── bun-workspace.yaml                      workspace config
-└── bun.lock                                lockfile
+└── supabase/
+    └── migrations/                     # 29 PostgreSQL migration files
 ```
 
-## Pattern Overview
+## How Everything Connects
 
-**Overall:** Polyglot distributed architecture with three independent language stacks (TypeScript/React, Go/Encore, Python/FastAPI) connected via REST APIs and shared PostgreSQL/Supabase backend. Multi-tenant, role-based access control architecture with service-to-service communication and comprehensive audit logging.
+End-to-end request flow showing which codebase calls which:
 
-**Key Characteristics:**
-- **Three independent technology stacks** independently deployable (Next.js web, Expo mobile, Go modular monolith, Python AI services)
-- **Multi-tenant isolation** enforced at database layer (RLS policies) and application middleware (tenant context)
-- **API-first design** with Encore.dev for Go backend routing, Next.js API routes for TypeScript layer, FastAPI for Python
-- **Token-based authentication** with JWT tokens generated by Supabase, verified by Go auth gateway, consumed by web/mobile clients
-- **Role-based access control (RBAC)** with six roles: Admin, Provider, Staff, Patient, Guest, Unknown
-- **Modular monolith** in Go with independent services: auth, patients, appointments, billing, inventory, reports, ABDM, RBAC, tenant, FHIR, observability, security
-- **Shared types and utilities** via `@khanect/shared` workspace package used by web and mobile apps
-- **Event-driven compliance** with audit logging at application layer
+```mermaid
+flowchart LR
+    subgraph Clients
+        WEB[Web Dashboard<br/>apps/web]
+        MP[Mobile Patient<br/>apps/mobile-patient]
+        MS[Mobile Staff<br/>apps/mobile-staff]
+    end
 
-## Layers
+    subgraph "Next.js BFF (apps/web)"
+        MW[Edge Middleware<br/>src/middleware/index.ts]
+        TRPC["/api/trpc handler<br/>src/app/api/trpc/[trpc]/route.ts"]
+        ROUTERS[tRPC Routers<br/>src/server/trpc/routers/*]
+        LEGACY[Legacy Dispatch<br/>src/server/legacy-api/dispatch.ts]
+        HANDLERS[Route Handlers<br/>src/server/legacy-api/v1/*]
+    end
 
-**Frontend Layer (TypeScript/React):**
-- Purpose: Web UI and client-side business logic
-- Location: `apps/web/src/`
-- Contains: Next.js App Router components, API clients, hooks, features (patients, schedule, billing, dashboard)
-- Depends on: Supabase client, shared package, external APIs (Stripe for billing)
-- Used by: End users (patients, staff, providers)
+    subgraph "Go Backend (services/backend)"
+        AUTH[auth/middleware.go]
+        TENANT[tenant/middleware.go]
+        RBAC[rbac/middleware.go]
+        DOMAIN[Domain services<br/>patients, appointments,<br/>billing, inventory, etc.]
+    end
 
-**Mobile Layer (TypeScript/React Native):**
-- Purpose: Mobile applications for patients and staff
-- Location: `apps/mobile-patient/`, `apps/mobile-staff/`
-- Contains: Expo/React Native components, Zustand stores, API clients, local storage
-- Depends on: Supabase client, shared package, native modules (async storage, biometric auth)
-- Used by: Mobile users (patients, clinical staff)
+    subgraph "AI Service (services/ai)"
+        AGENTS[agents/*<br/>triage, booking, billing,<br/>clinical, compliance]
+    end
 
-**Shared Package (TypeScript):**
-- Purpose: Centralized types, validators, constants, Supabase client initialization
-- Location: `packages/shared/src/`
-- Contains: TypeScript interfaces, validation schemas, environment loaders
-- Depends on: Supabase SDK, Zod validators
-- Used by: Web, mobile-patient, mobile-staff, backend integrations
+    DB[(PostgreSQL<br/>Supabase + RLS)]
 
-**API Gateway Layer (Next.js):**
-- Purpose: Server-side API route handlers that proxy to Go backend and Supabase
-- Location: `apps/web/src/app/api/v1/`
-- Contains: Route handlers for mobile APIs, ABDM, auth callbacks, health checks
-- Depends on: Go backend (`services/backend`), Supabase, JWT token management
-- Used by: Web frontend, mobile apps via REST API
-- Routes: `/health`, `/live`, `/ready` (health checks), `/auth/callback` (OAuth), `/mobile/*` (mobile API), `/abdm/*` (health exchange), `/schedule/*` (appointments)
+    WEB -->|"lib/trpc/client.ts"| TRPC
+    MP -->|"lib/trpc/client.ts"| TRPC
+    MS -->|"lib/trpc/client.ts"| TRPC
 
-**Backend Service Layer (Go/Encore.dev):**
-- Purpose: Core business logic, database access, inter-service orchestration
-- Location: `services/backend/`
-- Services:
-  - **auth**: JWT token verification, refresh, revocation, token introspection (RFC 7662), service initialization
-  - **patients**: Patient CRUD, search, medical history, idempotency, sensitive field tracking
-  - **appointments**: Appointment scheduling, recurrence patterns, availability checking, conflict resolution
-  - **billing**: Invoices, payments, refunds, insurance claims, payment processing
-  - **inventory**: Medical inventory tracking, stock management, usage tracking
-  - **reports**: Analytics and reporting endpoints, financial summaries
-  - **abdm**: Indian health data exchange compliance (ABHA number handling, consent management, health record discovery/fetch)
-  - **rbac**: Role definitions (6 roles), permission sets, permission checking
-  - **tenant**: Tenant isolation, tenant context extraction from JWT, RLS enforcement
-  - **fhir**: FHIR resource mapping, health record format transformation
-  - **observability**: Metrics, structured logging, correlation ID tracking, alerts
-  - **security**: JWT config, token validation, replay attack protection, sensitive data masking
-- Depends on: PostgreSQL via Encore.dev SDK, `github.com/golang-jwt/jwt/v5` for token parsing
-- Used by: Web API routes, mobile API gateway, external integrations
-- Communication: RESTful via Encore routing (`:api` comments on functions)
+    MW -->|"parses JWT, injects<br/>X-User-ID, X-Tenant-ID,<br/>X-User-Role headers"| TRPC
 
-**AI Service Layer (Python/FastAPI):**
-- Purpose: Intelligent decision-making via domain-specific agents
-- Location: `projects/feature-stack-migration/services/ai/`
-- Contains: 5 agents - Triage (symptom analysis), Booking (appointment optimization), Billing (claim processing), Clinical (data analysis), Compliance (audit/consent)
-- Depends on: LLM APIs (OpenAI/similar), medical knowledge bases, healthcare datasets
-- Used by: Clinical decision support workflows, billing automation, compliance verification
-- Not yet integrated with web/mobile (candidate for Phase 23)
+    TRPC --> ROUTERS
+    ROUTERS -->|"forwardToLegacyApi()"| LEGACY
+    LEGACY --> HANDLERS
+    HANDLERS -->|"HTTP to Go backend"| AUTH
 
-**Database Layer (PostgreSQL via Supabase):**
-- Purpose: Persistent data storage with row-level security
-- Location: `supabase/migrations/`
-- Contains: Tables with tenant isolation: patients, appointments, invoices, inventory, tasks, audit_logs, consent_artifacts, documents
-- RLS Policies: All tenant-scoped tables use `tenant_id = current_setting('app.current_tenant'::uuid)` isolation
-- Functions: `set_tenant_context(uuid)`, `clear_tenant_context()`, `get_current_tenant()` for session-level tenant control
-- Used by: All backend services via Encore.dev database connection
+    AUTH -->|"verifies JWT signature"| TENANT
+    TENANT -->|"SET app.current_tenant"| RBAC
+    RBAC -->|"checks role permissions"| DOMAIN
+    DOMAIN --> DB
 
-**Infrastructure Layer (Terraform/Kubernetes):**
-- Purpose: Cloud deployment and orchestration
-- Location: `projects/feature-stack-migration/evidence/phase-06/`
-- Contains: DigitalOcean Kubernetes (DOKS) cluster config, networking, container registry, ingress
-- Deployment regions: BLR1 (Bangalore, India compliance with local data residency)
-- Node pools: Staging (2-4 nodes, auto-scaling s-2vcpu-4gb), Production (configurable auto-scaling)
-- Certificate management: DigitalOcean LoadBalancer with TLS termination
+    AGENTS -->|"clients/appointments.py"| AUTH
+    AGENTS --> DB
+```
 
-## Data Flow
+**Reading the diagram:**
+- **All three clients** (web + both mobile apps) call the same `/api/trpc` endpoint via tRPC proxy clients
+- **Edge middleware** runs first on every request — parses JWT, injects auth headers
+- **tRPC routers** receive typed procedure calls, then delegate to internalized legacy route handlers via `forwardToLegacyApi()` + `dispatchLegacyApiRequest()`
+- **Legacy handlers** (`server/legacy-api/v1/*`) are NOT public routes — they are internal functions called in-process by the dispatch table
+- **Go backend** receives HTTP requests from the handlers, passing through the 3-step middleware chain (auth -> tenant -> RBAC) before domain handlers
+- **AI service** runs independently, calls Go backend through its own HTTP client
 
-**Authentication Flow:**
+## Client Layer
 
-1. User logs in via Next.js login form (`apps/web/src/features/auth/`)
-2. Supabase handles password verification, returns JWT access/refresh tokens
-3. Client stores tokens in browser/mobile secure storage
-4. For API requests:
-   - Attach `Authorization: Bearer <token>` header
-   - Go auth service (`services/backend/auth/api.go` VerifyToken) validates JWT signature
-   - Returns claims (userID, tenantID, role, email) if valid
-5. Token refresh (5-min buffer before expiry):
-   - Client detects expiry via `isTokenExpiringSoon()` in `apps/web/src/lib/auth/jwt.ts`
-   - Calls `RefreshAccessToken` endpoint with refresh token
-   - Go backend validates refresh token via Supabase SDK
-   - Returns new access token without user re-authentication
-6. Token revocation on logout:
-   - Client calls `RevokeToken` with refresh token
-   - Go backend invalidates refresh token in Supabase
-   - Client clears local tokens
+### Web Dashboard (`apps/web/`)
 
-**Patient Data Flow (Web → API → Database):**
+- **Framework:** Next.js 16.1.6 + React 19, Tailwind CSS 4, Base UI
+- **Route groups:** `(auth)`, `(dashboard)`, `(facilities)`, `(fulfillment)`, `(provider)`
+- **How it connects:** Pages in `src/features/*/` call `lib/trpc/client.ts` (`getWebTrpcClient()`) which sends typed requests to `/api/trpc`. Auth tokens come from `lib/auth/token-manager.ts`.
 
-1. Web app calls `createPatientsApi(apiClient).create(patientData)` from `apps/web/src/lib/api/clients/`
-2. Lands on Next.js API route `apps/web/src/app/api/v1/mobile/patients/route.ts`
-3. Route handler:
-   - Extracts JWT token from `Authorization` header
-   - Calls Go auth service to verify token and extract claims
-   - Extracts tenant ID from `x-tenant-id` claim
-   - Validates user has patient creation permission
-4. Forwards request to Go backend `services/backend/patients/service.go` CreatePatient method
-5. Go service:
-   - Validates tenant context is present (from middleware)
-   - Checks idempotency key for duplicate prevention
-   - Validates patient data (name, phone, gender required)
-   - Stores patient in PostgreSQL with `tenant_id` included
-   - RLS policy enforces: row inserted only if tenant matches session variable
-   - Writes audit log to `audit_logs` table with action, before/after values, user ID
-6. Response returns to Next.js route, reformatted as JSON
-7. Frontend receives patient with ID, timestamps, created metadata
-8. React state updated via TanStack Query cache, UI reflects new patient
+### Mobile Patient (`apps/mobile-patient/`)
 
-**Appointment Scheduling (Mobile → API → Backend → Database):**
+- **Framework:** Expo SDK 55, React Native 0.83, NativeWind
+- **How it connects:** `src/lib/trpc/client.ts` (`mobilePatientTrpcClient`) sends requests to `/api/trpc`. Tokens stored in `expo-secure-store` via `src/lib/auth/token-storage.ts`. State via Zustand + React Query.
 
-1. Mobile patient app calls appointment API from Zustand store (`apps/mobile-patient/src/stores/`)
-2. Hits Next.js API route `apps/web/src/app/api/v1/mobile/schedule/events/route.ts`
-3. Next.js route:
-   - Validates token, extracts tenant/user context
-   - Validates user is patient or staff (via RBAC middleware)
-4. Forwards to Go `services/backend/appointments/service.go`:
-   - Extracts provider availability from appointments table
-   - Generates time slots respecting provider schedule
-   - Checks for conflicts with existing appointments
-   - Applies recurrence rules if recurring appointment
-   - Inserts appointment with idempotency key
-   - Triggers notification job (scheduled task)
-5. Database RLS: Row only visible to users in same tenant_id via policy
-6. Mobile app receives appointment confirmation, updates local AsyncStorage cache
-7. Mobile app syncs via delta-sync mechanism (`apps/web/src/lib/mobile/sync/delta-sync.ts`)
+### Mobile Staff (`apps/mobile-staff/`)
 
-**ABDM/Health Data Exchange Flow (Compliance):**
+- **Framework:** Expo SDK 55, React Native 0.83, NativeWind
+- **How it connects:** Same tRPC pattern as mobile-patient. Has additional hardware integration: `expo-camera` and `expo-barcode-scanner` for inventory/patient scanning.
 
-1. Patient initiates consent request from web UI (`apps/web/src/app/api/v1/abdm/consent/request/route.ts`)
-2. Request includes: ABHA number (India's unique health ID), consent scope, duration, purpose
-3. Next.js API route validates token, extracts tenant context
-4. Forwards to Go backend `services/backend/abdm/service.go`:
-   - Validates patient ABHA number format
-   - Creates consent record with scope (specific records or all), purpose (treatment/research)
-   - Stores consent artifact in `consent_artifacts` table (RLS: tenant-scoped)
-   - Registers consent with ABDM gateway (external REST API)
-5. Health provider system calls `/abdm/health-records/discover` endpoint:
-   - Provides ABHA number + consent ID
-   - Go backend validates provider credentials
-   - Queries patient's health records from `patients` table
-   - Checks patient consent status and scope in `consent_artifacts`
-   - Returns discoverable FHIR resources using `services/backend/fhir/mapper.go`
-6. Provider calls `/abdm/health-records/fetch` with record reference:
-   - Validates provider can access (consent check)
-   - Retrieves record, transforms to FHIR format
-   - Encrypts with patient's ABHA public key
-7. Audit log records: consent request, consent approval, data access, fulfillment
-8. Go observability service logs access metrics to monitoring
+## API / BFF Layer
 
-**Tenant Isolation Enforcement (Database → Go → API):**
+The Next.js app acts as a Backend-for-Frontend. **All three clients call a single endpoint: `/api/trpc`.**
 
-1. Request arrives at Go backend with JWT containing `x-tenant-id` claim (set by Supabase)
-2. `services/backend/tenant/middleware.go` TenantMiddleware runs:
-   - Extracts tenant ID from auth context set by previous auth middleware
-   - Sets PostgreSQL session variable: `SET app.current_tenant = 'tenant-uuid'`
-3. All database queries transparently use RLS policy:
-   - `WHERE tenant_id = current_setting('app.current_tenant'::uuid)`
-4. Result: Patient from tenant A cannot query/update/delete data from tenant B (DB-level guarantee)
-5. Audit logs include tenant_id to track data access, enable compliance reporting
-6. Response includes `X-Tenant-ID` response header for debugging (contains only tenant's own ID)
+### tRPC Architecture
 
-**State Management (Client-Side):**
-- Web: React Context via `SessionProvider` for auth state, TanStack Query for server state caching, React hooks for local state
-- Mobile: Zustand stores (`apps/mobile-patient/src/stores/authStore.ts`) for reactive auth/user state, local AsyncStorage for persistence across app restarts
-- Shared package: No client-state library included (each platform chooses own)
+```text
+/api/trpc (public endpoint)
+├── appRouter
+│   ├── schedule
+│   │   └── events.list / events.create / events.update
+│   ├── mobile
+│   │   ├── tasks.list / tasks.get / tasks.update
+│   │   ├── patients.list / patients.get
+│   │   ├── wards.list / alerts.list / scan.lookup
+│   │   ├── schedule.events.list / .create / .update / .setStatus
+│   │   ├── sync.delta / upload.init / upload.status
+│   │   └── push.register / push.unregister
+│   └── abdm
+│       ├── audit.list
+│       ├── consent.request / .get / .grant / .revoke
+│       └── healthRecords.discover / .fetch
+```
 
-## Key Abstractions
+### Procedure Hierarchy
 
-**Service (Go):**
-- Purpose: Encapsulates business logic, database access, validation, and orchestration
-- Examples: `Service` type in `services/backend/patients/service.go`, `services/backend/appointments/service.go`
-- Pattern: Receiver methods on `Service` struct with `db *sqldb.Database` dependency, tenant context validation
-- Methods: Create, Get, Update, List, Delete operations with error handling and audit logging
-- Example structure:
-  ```go
-  type Service struct {
-    db *sqldb.Database
-  }
-  func (s *Service) CreatePatient(ctx context.Context, req *CreatePatientRequest) (*Patient, error) {
-    tenantID, err := requireTenant(ctx)  // Extract tenant from auth context
-    // ... validate, insert to DB, audit log
-  }
-  ```
+```text
+publicProcedure
+└── authedProcedure (requires userId)
+    └── tenantProcedure (requires tenantId + role)
+        └── roleProcedure(roles[]) (requires specific role)
+```
 
-**API Handler (Encore.dev):**
-- Purpose: HTTP endpoint definition with routing and request/response marshaling
-- Examples: `VerifyToken`, `CreatePatient`, `RefreshAccessToken` in Go service files
-- Pattern: Functions with `//encore:api` directive comment for route definition
-- Route comment syntax: `//encore:api method=POST path=/patients` (auto marshals JSON)
-- Encore framework handles request parsing, response serialization, error marshaling to HTTP status codes
+### Legacy Bridge
 
-**Client API (TypeScript):**
-- Purpose: Type-safe HTTP client factory for domain-specific APIs
-- Examples: `createPatientsApi`, `createAuthApi` from `apps/web/src/lib/api/clients/`
-- Pattern: Factory function returns interface with typed methods (list, get, create, update, delete)
-- Response: Standardized `ApiResponse<T> | ApiError` from `apps/web/src/lib/api/types.ts`
-- Example:
-  ```typescript
-  const api = createPatientsApi(httpClient);
-  const result = await api.get(patientId);
-  if (result.error) { /* handle error */ } else { /* use result.data */ }
-  ```
+tRPC routers don't implement business logic directly. They call `forwardToLegacyApi()` which dispatches to internal handler functions under `server/legacy-api/v1/`. This bridge enables incremental migration — the handlers are the same code that used to be public `/api/v1/*` routes, now internalized.
 
-**Repository (Go):**
-- Purpose: Data access layer with parameterized queries to prevent SQL injection
-- Examples: `abdm/repository.go` for consent artifacts, patient queries in `patients/service.go`
-- Pattern: Methods for find/save/delete/list operations, SQL queries with $1, $2 placeholders
-- Used by: Service layer to persist/retrieve entities without exposing SQL
+### Health Probes
 
-**Middleware (Go):**
-- Purpose: Cross-cutting concerns: authentication, RBAC, tenant isolation, observability
-- Examples:
-  - `services/backend/auth/middleware.go` VerifyToken - validates JWT and sets auth context
-  - `services/backend/rbac/middleware.go` RBACMiddleware - checks role/permissions
-  - `services/backend/tenant/middleware.go` TenantMiddleware - sets PostgreSQL session tenant
-- Pattern: Encore middleware signature: `func(ctx Context, req Request) (Response, error)` wrapped in handler
-- Applied: Globally via Encore routing or per-endpoint via `//encore:middleware` directives
-- Chain order: Auth → Tenant → RBAC → Handler
+| Endpoint | Purpose |
+|---|---|
+| `/api/health` | Health check |
+| `/api/live` | Kubernetes liveness |
+| `/api/ready` | Kubernetes readiness |
 
-**Mapper (TypeScript + Go):**
-- Purpose: Transform domain models to/from API formats (especially FHIR for ABDM compliance)
-- Examples:
-  - `apps/web/src/lib/abdm/fhir-mapper.ts` (TS) - transforms patient data to FHIR Bundle
-  - `services/backend/fhir/mapper.go` (Go) - maps DB rows to FHIR resources
-- Pattern: Functions that take domain object, return formatted output
-- Used for: FHIR resource generation, OpenAPI schema compliance, external API responses
+## Backend Services
 
-**Store (Zustand/React Context):**
-- Purpose: Reactive state management for UI components
-- Examples:
-  - `apps/mobile-patient/src/stores/authStore.ts` (Zustand) - auth/user/tenant state
-  - React Context in web for modal state, sidebar state
-- Pattern: Create store factory, subscribe components via hooks, publish events on state change
-- Used by: UI components to read/write auth, user, tenant state without prop drilling
+The Go backend (`services/backend/`) is a modular monolith built with **Encore.go v1.52.1**. Each service uses `//encore:api` decorators for routing.
 
-**API Client (TypeScript):**
-- Purpose: HTTP client with automatic authentication, token refresh, error handling
-- Examples: `apps/web/src/lib/api/client.ts` (main client), `apps/web/src/lib/auth/auth-fetch.ts` (low-level fetch wrapper)
-- Pattern: Constructor takes config (base URL, token getter), methods for get/post/put/delete
-- Features:
-  - Injects `Authorization: Bearer <token>` header on all requests
-  - Intercepts 401 responses, refreshes token, retries request
-  - Marshals response to `ApiResponse<T>` with typed error handling
-  - Logs correlation ID on errors for tracing
+**Middleware services** (run on every request, in order):
 
-**Agent (Python):**
-- Purpose: AI-driven decision-making for specific business domain (not yet deployed)
-- Examples: TriageAgent (symptom analysis → triage level), BookingAgent (availability optimization)
-- Pattern: Initialize with LLM client + system prompt, invoke with domain data
-- Used by: Clinical workflows (future), billing automation (future), compliance checks (future)
+| Service | What it does | Passes to |
+|---|---|---|
+| `auth` | Verifies JWT signature, validates claims, rejects expired tokens | `tenant` |
+| `tenant` | Extracts `x-tenant-id` from context, runs `SET app.current_tenant` on the DB session | `rbac` |
+| `rbac` | Checks caller's role against required permissions for the endpoint | Domain handler |
 
-## Entry Points
+**Domain services:**
 
-**Web Frontend:**
-- Location: `apps/web/src/app/layout.tsx` (Next.js root layout)
-- Triggers: Browser navigation to https://khanect-omni.health/
-- Responsibilities: Load root layout, initialize Supabase client, render auth provider, dispatch auth state check, render dashboard or login
+| Service | Purpose | Key connections |
+|---|---|---|
+| `patients` | Patient CRUD, search, records | Reads/writes `patients` table |
+| `appointments` | Slot booking, scheduling, availability | Reads/writes `appointments` + booking tables |
+| `billing` | Invoice generation, payment tracking | Reads/writes `billing` tables |
+| `inventory` | Medical supply and equipment management | Reads/writes `inventory` tables |
+| `reports` | Report generation and export | Reads from multiple domain tables |
+| `abdm` | ABHA ID registration, consent management, health record exchange | Calls external ABDM gateway via `abdm/client.go` |
 
-**Web API Routes:**
-- Location: `apps/web/src/app/api/v1/` directory
-- Triggers: Mobile apps and frontend making REST API calls to `/api/v1/*`
-- Responsibilities: Extract/validate tenant/auth context from JWT, proxy requests to Go backend, handle response formatting/errors, return JSON
+**Cross-cutting services:**
 
-**Go Backend Entry Point:**
-- Location: `services/backend/` (Encore.dev automatically routes based on package structure)
-- Triggers: API requests from web API routes or external clients hitting `/backend/*`
-- Responsibilities: Apply auth/RBAC/tenant middleware, validate JWT, extract tenant context, route to appropriate service, execute business logic
+| Service | Purpose |
+|---|---|
+| `observability` | Structured logging, Prometheus metrics, alert definitions |
+| `security` | JWT configuration, replay attack protection, validator utilities |
 
-**Mobile App Entry:**
-- Location: `apps/mobile-patient/src/app.tsx` or `app/_layout.tsx` (Expo Router root)
-- Triggers: App launch on iOS/Android (native entry point)
-- Responsibilities: Initialize Supabase client, check local AsyncStorage for auth token, render RootStack navigation or login screen
+**Handler pattern:**
 
-**Auth Callback (OAuth):**
-- Location: `apps/web/src/app/auth/callback/route.ts` (Next.js API route)
-- Triggers: Supabase OAuth provider redirects to this URL after user approves sign-in
-- Responsibilities: Exchange auth code for JWT tokens, store in session/cookie, redirect to dashboard
+```go
+//encore:api method=POST path=/appointments auth
+func BookSlot(ctx context.Context, req *BookRequest) (*BookResponse, error) {
+    tenantID, err := requireTenant(ctx)
+    // validate, insert, audit log
+}
+```
 
-**Health Checks (Kubernetes Probes):**
-- Locations:
-  - `apps/web/src/app/api/health/route.ts` - Comprehensive health status (dependencies checked)
-  - `apps/web/src/app/api/live/route.ts` - Liveness probe (app running)
-  - `apps/web/src/app/api/ready/route.ts` - Readiness probe (ready to accept traffic)
-- Triggers: Kubernetes probes every 10 seconds during deployment and runtime
-- Responsibilities: Check database connectivity, cache availability, return HTTP 200 if healthy, 503 if degraded
+## AI Services
 
-## Error Handling
+The AI service (`services/ai/`) is a **Python FastAPI** application that runs as a separate process.
 
-**Strategy:** Layered error handling with correlation IDs for tracing across services, standardized error formats, and safe error messages for clients
+**How it connects:** Receives authenticated requests (same Supabase JWTs, verified by `app/auth.py`), calls Go backend via `clients/appointments.py`. Does NOT access PostgreSQL directly.
 
-**Patterns:**
+| Agent | Purpose | Backend services it uses |
+|---|---|---|
+| `triage` | Symptom assessment, urgency classification | `patients` (read history) |
+| `booking` | Appointment scheduling assistance | `appointments` (check availability, create bookings) |
+| `billing` | Billing inquiry handling | `billing` (read invoices) |
+| `clinical` | Clinical decision support | `patients` (read records) |
+| `compliance` | Regulatory compliance checks | `abdm` (consent status) |
 
-1. **Go Backend Errors:**
-   - Use `encore.dev/beta/errs` package with codes: Internal, InvalidArgument, PermissionDenied, NotFound, Unauthenticated, AlreadyExists, Unavailable
-   - Return error directly from handler (Encore serializes to JSON with HTTP status code)
-   - Example: `return nil, &errs.Error{Code: errs.NotFound, Message: "patient not found"}`
-   - Internal errors logged with correlation ID but return generic message to client (security)
+Supporting modules: `tools/registry.py` (agent actions), `tools/safety.py` (guardrails), `models/schemas.py` (Pydantic models).
 
-2. **TypeScript API Errors:**
-   - Wrap in `ApiResponse<T>` with `error?: ApiError` field
-   - ApiError structure: `{ code: string, message: string, details?: Record<string, any> }`
-   - Client-side consumers check `if (response.error)` before accessing data
-   - Example: `const result = await api.get(id); if (result.error) { /* show toast */ } else { /* use result.data */ }`
-   - Validation errors include `details` with field-level errors
+## Data Layer
 
-3. **Middleware Error Handling:**
-   - Auth middleware: Returns 401 Unauthenticated if token missing/expired/invalid
-   - RBAC middleware: Returns 403 Forbidden if role lacks required permission
-   - Tenant middleware: Returns 403 Forbidden if tenant context missing/invalid
-   - Error response includes correlation ID for tracing: `{"error": {"code": "Forbidden", "correlation_id": "..."}}`
+- **Database:** PostgreSQL via Supabase
+- **Migrations:** 29 files in `supabase/migrations/`
+- **Tenant isolation:** Row-Level Security (RLS) on all tables via `tenant_id`
 
-4. **Database Errors:**
-   - Go service catches `sql.ErrNoRows` → returns `errs.NotFound`
-   - Catches constraint violations (unique, foreign key) → returns `errs.InvalidArgument` with field context
-   - Logs unexpected errors with correlation ID, stack trace, query context (sanitized)
-   - Wraps DB errors in service-level error to prevent SQL details leaking to client
+**How RLS connects to the middleware chain:** The Go `tenant/middleware.go` runs `SET app.current_tenant = '<uuid>'`, and every table's RLS policy checks `current_setting('app.current_tenant')`. All queries are automatically filtered — no `WHERE tenant_id = ?` in application code.
 
-5. **Audit Trail on Error:**
-   - Security/auth middleware logs all unauthorized attempts: failed auth, permission denied, tenant mismatch
-   - Log includes: correlation ID, user ID (masked), tenant ID, resource accessed, action attempted, timestamp
-   - Enables compliance audit reports, security incident investigation
+```sql
+ALTER TABLE patients ENABLE ROW LEVEL SECURITY;
+CREATE POLICY tenant_isolation ON patients
+    USING (tenant_id = current_setting('app.current_tenant')::uuid);
+```
 
-6. **Error Recovery:**
-   - Network errors: Client implements exponential backoff with jitter (1s, 2s, 4s max)
-   - Token refresh failure: Redirect to login page
-   - Database unavailable: Return 503 Service Unavailable, Kubernetes will restart pod
-   - Validation errors: Return 400 Bad Request with field errors, don't retry
+## Auth & Security Flow
 
-## Cross-Cutting Concerns
+A concrete example — a staff member on the mobile app books an appointment:
 
-**Logging:**
-- Go: Structured logging using Encore's `rlog` package (Info, Error, Warning levels)
-- TypeScript: console.log in browser (dev), structured logging to external service in production
-- Correlation IDs: Generated per request in auth middleware via `uuid.New()`, passed to all downstream services in headers
-- Sensitive fields: Email (first 3 chars), phone (last 4 digits), patient ID (first 8 chars) masked in logs
-- Log aggregation: All logs include correlation ID, allowing cross-service request tracing
+1. **Mobile staff app** sends `mobile.schedule.events.create` via tRPC client to `/api/trpc`
+2. **Edge middleware** (`src/middleware/index.ts`) parses JWT, injects `X-User-ID`, `X-Tenant-ID`, `X-User-Role` headers
+3. **tRPC context** (`server/trpc/context.ts`) resolves user from Supabase, builds `TrpcContext`
+4. **`roleProcedure`** checks that `staff` role is allowed for this procedure
+5. **`forwardToLegacyApi()`** dispatches to the internalized schedule handler
+6. **Handler** sends HTTP request to Go backend's `/appointments` endpoint
+7. **Go `auth/middleware.go`** verifies JWT signature and checks expiry
+8. **Go `tenant/middleware.go`** runs `SET app.current_tenant = '<hospital-uuid>'`
+9. **Go `rbac/middleware.go`** checks staff permissions
+10. **Go `appointments/service.go`** inserts the appointment — RLS scopes to correct hospital
 
-**Validation:**
-- Go: Service methods call `.Validate()` on domain objects before database operations
-  - `Patient.Validate()` checks required fields, email format, phone format
-  - Returns domain-specific error (e.g., "first name is required")
-- TypeScript: Zod schemas in `packages/shared/src/validators/` validate request bodies before API calls
-  - `createPatientSchema = z.object({ firstName: z.string().min(1), ... })`
-  - Client-side validation shows immediate feedback, server-side validation is authoritative
-- API routes: Next.js route handlers use `parseRequest<T>(schema)` to validate incoming data before forwarding to Go backend
+```mermaid
+flowchart TD
+    A[Staff Mobile App] -->|"mobile.schedule.events.create<br/>via tRPC client"| B
 
-**Authentication:**
-- Supabase handles user registration and password management (out of scope for backend code)
-- JWT tokens issued by Supabase contain claims:
-  - `sub` (subject): user UUID
-  - `iss` (issuer): "https://default.supabase.co"
-  - `aud` (audience): "authenticated"
-  - `x-tenant-id`: custom claim with tenant UUID
-  - `x-role`: custom claim with user role (admin, provider, staff, patient)
-  - `x-user-id`: custom claim with user UUID (duplicate of sub for clarity)
-  - `email`: user email address
-  - `exp`, `iat`, `nbf`: standard expiry/issued-at/not-before timestamps
-- Go auth service verifies token:
-  - Fetches Supabase public key (cached, refreshed hourly)
-  - Validates signature with RS256 algorithm
-  - Checks expiry (current time < exp)
-  - Checks audience and issuer
-  - Returns claims if valid, error if invalid/expired
+    subgraph "Next.js BFF"
+        B[Edge Middleware] -->|"inject X-User-ID,<br/>X-Tenant-ID, X-User-Role"| C[tRPC Router + Procedure]
+        C -->|"forwardToLegacyApi()"| D[Legacy Handler -> HTTP to Go]
+    end
 
-**Authorization (RBAC):**
-- Roles defined in `services/backend/rbac/roles.go`:
-  - Admin: Full system access, user management, tenant settings
-  - Provider: Create/manage appointments, view patient records (own patients)
-  - Staff: View/update appointments, inventory, check-in patients
-  - Patient: View own appointments, request consent, view own health records
-  - Guest: Read-only access to public clinic information
-- Permissions matrix in `services/backend/rbac/permissions.go` defines which roles have which permissions
-- RBAC middleware extracts role from JWT, injects into context
-- Endpoint handlers call `RequireRole(RoleAdmin)` or `HasPermission(ctx, PermissionCreate)` to check access
-- Example: `CreatePatient` endpoint requires `RequireStaff()` middleware
+    subgraph "Go Backend Middleware Chain"
+        D --> E["auth/middleware.go<br/>verify JWT signature"]
+        E --> F["tenant/middleware.go<br/>SET app.current_tenant"]
+        F --> G["rbac/middleware.go<br/>check staff permissions"]
+    end
 
-**Tenant Isolation:**
-- Every table includes `tenant_id UUID NOT NULL` column (foreign key to tenants table)
-- RLS policy on all tables: `CREATE POLICY tenant_isolation ON table_name USING (tenant_id = current_setting('app.current_tenant'::uuid))`
-- Go middleware (tenant/middleware.go) sets tenant context:
-  1. Extracts tenant ID from JWT `x-tenant-id` claim
-  2. Validates tenant ID is a valid UUID
-  3. Sets PostgreSQL session variable: `SET app.current_tenant = '<tenant-uuid>'` before queries
-  4. Automatically filters all SELECT/UPDATE/DELETE by tenant
-- Result: Queries from one tenant's session never return/modify another tenant's data (database-level guarantee)
-- Bypass prevention: Application code cannot override RLS (enforced by PostgreSQL)
+    G --> H["appointments/service.go<br/>insert appointment"]
+    H --> I["PostgreSQL + RLS<br/>(auto-filtered to hospital)"]
+```
 
-**Observability:**
-- Correlation IDs:
-  - Generated per request in auth middleware via UUID
-  - Passed to all downstream services in `X-Correlation-ID` header
-  - Logged in every log entry, enabling distributed tracing
-- Metrics: Go services export Prometheus metrics via Encore:
-  - Request count/latency by endpoint, method, status code
-  - Database query count/latency
-  - Auth token verify latency
-- Alerts: Terraform configures alerts for:
-  - Error rate > 5% on any endpoint
-  - Latency p95 > 2s
-  - Database connections approaching max
-  - Pod restarts > 3 in 5 minutes
-- Tracing: Not yet implemented; candidate for Jaeger/OpenTelemetry integration in Phase 24
-- Monitoring dashboard: Grafana panels visualize metrics by service, endpoint, tenant
+**JWT claims:** `x-tenant-id`, `x-role`, `x-user-id`
 
----
+**Error handling:** `AuthError` struct with `StatusCode`, `SafeMessage`, `CorrelationID` — internal details never exposed to clients.
 
-*Architecture analysis: 2026-02-28*
+## Multi-Tenancy Model
+
+Every data table includes `tenant_id UUID NOT NULL`. Isolation enforced at three levels:
+
+1. **JWT claims** — Tenant ID embedded in token at auth time
+2. **Go middleware** — Sets PostgreSQL session variable
+3. **RLS policies** — All queries automatically filtered
+
+Cross-tenant data access is architecturally impossible when the middleware chain is intact.
+
+## RBAC Model
+
+Six roles with hierarchical permissions:
+
+| Role | Scope |
+|---|---|
+| `admin` | Full system access per tenant |
+| `provider` | Clinical data, appointments, patient records |
+| `staff` | Operational data, scheduling, inventory |
+| `patient` | Own records, appointments, billing |
+| `guest` | Read-only, limited scope |
+| `unknown` | Unauthenticated, blocked from protected routes |
+
+Enforced by `rbac/middleware.go` after auth and tenant context are established.
+
+## Workspace Management
+
+- **pnpm** manages `apps/*` and `packages/*` (TypeScript workspaces)
+- **Nx** orchestrates all 7 projects including Go backend and Python AI via `project.json` files
+- Go and Python services are outside pnpm but registered in Nx with shell-based targets
+- Path aliases defined in `tsconfig.base.json`: `@khanect/shared`, `@khanect/api-client`
+
+## Infrastructure
+
+### Docker
+
+- `infra/docker/ai.Dockerfile` — AI service container
+- `infra/docker/backend.Dockerfile` — Go backend container
+- `infra/docker/docker-compose.local.yaml` — Local development stack
+
+### Kubernetes
+
+- **Base manifests** (`infra/k8s/base/`): deployments, namespaces, network policies, resource quotas, RBAC
+- **Overlays**: `staging/`, `production/` (Kustomize)
+
+### Terraform (DigitalOcean)
+
+- `main.tf` — Provider + core resources
+- `doks.tf` — Managed Kubernetes cluster
+- `redis.tf` — Managed Redis
+- `spaces.tf` — Object storage (S3-compatible)
+- `variables.tf` — Configuration variables
+
+**Target region:** BLR1 (Bangalore) — required for DPDP Act 2023 data residency compliance.
+
+## Deployment Flow
+
+```mermaid
+flowchart TD
+    A[Source Repo] --> B[Build & Test]
+    B --> C[Container Images]
+    C --> D[Container Registry]
+    D --> E[Kubernetes Cluster]
+
+    E --> E1[Web Pod - Next.js]
+    E --> E2[Backend Pod - Go/Encore]
+    E --> E3[AI Pod - FastAPI]
+
+    E1 --> F[PostgreSQL / Supabase]
+    E2 --> F
+    E3 --> E2
+
+    G[Terraform] -->|Provisions| E
+    G -->|Provisions| F
+    G -->|Provisions| H[Redis]
+    G -->|Provisions| I[Spaces Object Storage]
+```
+
+## Testing Architecture
+
+| Stack | Framework | Location | Pattern |
+|---|---|---|---|
+| TypeScript | Vitest 4.x + @testing-library/react | `apps/*/`, `packages/*/` | Component + unit tests |
+| Go | stdlib `testing` | `services/backend/**/*_test.go` | Table-driven tests, co-located |
+| Python | pytest | `services/ai/tests/` | Agent + auth + safety tests |
+| Integration | Go | `services/backend/test/integration/` | Auth flow, fixture-based |

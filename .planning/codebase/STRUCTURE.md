@@ -1,353 +1,571 @@
-# Codebase Structure
+# Repository Structure
 
-**Analysis Date:** 2026-02-28
+**Analysis Date:** 2026-03-02
+**Post-Priority 2 merge:** pnpm + Nx workspace, tRPC at `/api/trpc`, `packages/api-client` added
 
-## Directory Layout
+## How Files Connect Across Directories
 
-```
-khanect-omni-health/
-├── apps/                                    # Monorepo applications
-│   ├── web/                                 # Next.js 16 web dashboard
-│   │   ├── src/
-│   │   │   ├── app/                         # Next.js App Router routes
-│   │   │   │   ├── (auth)/                  # Unauthenticated routes (login, signup, reset)
-│   │   │   │   ├── (dashboard)/             # Authenticated dashboard routes
-│   │   │   │   ├── api/                     # API route handlers
-│   │   │   │   │   ├── health/              # Kubernetes probes
-│   │   │   │   │   ├── v1/                  # API versioning
-│   │   │   │   │   │   ├── mobile/          # Mobile app API endpoints
-│   │   │   │   │   │   ├── abdm/            # ABDM health exchange endpoints
-│   │   │   │   │   │   └── schedule/        # Schedule management endpoints
-│   │   │   │   │   └── auth/callback        # OAuth callback handler
-│   │   │   │   ├── layout.tsx               # Root layout (providers, themes)
-│   │   │   │   └── page.tsx                 # Dashboard index
-│   │   │   ├── components/                  # Shared components
-│   │   │   │   ├── shared/                  # Layout components (Header, Sidebar, Footer)
-│   │   │   │   └── ui/                      # Base UI components (Button, Modal, etc.)
-│   │   │   ├── features/                    # Feature-domain components
-│   │   │   │   ├── auth/                    # Authentication logic (hooks, services)
-│   │   │   │   ├── dashboard/               # Dashboard components (stats, charts)
-│   │   │   │   ├── patients/                # Patient management (list, detail, create)
-│   │   │   │   ├── schedule/                # Appointment scheduling (calendar, timeline)
-│   │   │   │   ├── appointments/            # Appointment management
-│   │   │   │   ├── billing/                 # Billing/invoicing
-│   │   │   │   ├── inventory/               # Stock management
-│   │   │   │   ├── facilities/              # Organization management
-│   │   │   │   ├── provider/                # Provider profiles
-│   │   │   │   ├── settings/                # User settings, theme
-│   │   │   │   ├── statistics/              # Analytics dashboards
-│   │   │   │   └── fulfillment/             # Order/task fulfillment board
-│   │   │   ├── lib/                         # Utilities and helpers
-│   │   │   │   ├── api/                     # API client factory
-│   │   │   │   │   ├── client.ts            # Base HTTP client
-│   │   │   │   │   ├── clients/             # Domain-specific API clients (patients, appointments, etc.)
-│   │   │   │   │   └── types.ts             # Shared API types
-│   │   │   │   ├── auth/                    # Authentication utilities
-│   │   │   │   │   ├── token.ts             # JWT token utils
-│   │   │   │   │   ├── jwt.ts               # JWT parsing and validation
-│   │   │   │   │   ├── client.ts            # Auth-aware API client
-│   │   │   │   │   ├── store.ts             # Zustand auth store
-│   │   │   │   │   ├── session-provider.tsx # React Context provider
-│   │   │   │   │   ├── auth-fetch.ts        # Authenticated fetch wrapper
-│   │   │   │   │   └── useAuth.ts           # Custom auth hook
-│   │   │   │   ├── supabase/                # Supabase client initialization
-│   │   │   │   │   ├── client.ts            # Browser client
-│   │   │   │   │   ├── server.ts            # Server-side client
-│   │   │   │   │   └── service-role.ts      # Admin service role client
-│   │   │   │   ├── mobile/                  # Mobile-specific utilities
-│   │   │   │   │   ├── sync/                # Delta sync for offline support
-│   │   │   │   │   ├── upload/              # Chunked file upload
-│   │   │   │   │   └── rate-limit.ts        # API rate limiting
-│   │   │   │   ├── compliance/              # Compliance utilities
-│   │   │   │   │   ├── audit/               # Audit logging
-│   │   │   │   │   └── consent/             # Consent management
-│   │   │   │   ├── abdm/                    # ABDM integration
-│   │   │   │   │   ├── adapter.ts           # ABDM gateway adapter
-│   │   │   │   │   ├── fhir-mapper.ts       # FHIR resource mapping
-│   │   │   │   │   └── types.ts             # ABDM-specific types
-│   │   │   │   ├── schedule/                # Schedule utilities
-│   │   │   │   │   ├── index.ts             # Schedule service
-│   │   │   │   │   ├── handlers.ts          # Event handlers
-│   │   │   │   │   └── types.ts             # Schedule types
-│   │   │   │   ├── config/                  # Configuration
-│   │   │   │   │   └── env.ts               # Environment variables
-│   │   │   │   ├── errors/                  # Error handling
-│   │   │   │   ├── observability/           # Logging and telemetry
-│   │   │   │   │   └── api-telemetry.ts     # Request tracing
-│   │   │   │   ├── notifications/           # Push notifications
-│   │   │   │   ├── jobs/                    # Background job triggers
-│   │   │   │   └── utils.ts                 # General utilities
-│   │   │   ├── middleware.ts                # Edge middleware (auth, tenant context)
-│   │   │   ├── proxy.ts                     # Request proxying to backend
-│   │   │   └── test/                        # Test setup and fixtures
-│   │   ├── package.json
-│   │   └── tsconfig.json
-│   ├── mobile-patient/                      # Expo/React Native patient mobile app
-│   │   ├── src/
-│   │   │   ├── app/                         # Expo Router navigation
-│   │   │   │   ├── _layout.tsx              # Root stack navigator
-│   │   │   │   ├── (auth)/                  # Auth flow screens
-│   │   │   │   ├── (app)/                   # Authenticated app screens
-│   │   │   │   └── [...]                    # Dynamic routes
-│   │   │   ├── components/                  # Reusable React Native components
-│   │   │   ├── features/                    # Feature-specific components
-│   │   │   ├── lib/                         # Utilities
-│   │   │   │   ├── api/                     # API client for mobile
-│   │   │   │   ├── auth/                    # Token storage and auth utilities
-│   │   │   │   ├── supabase.ts              # Supabase initialization
-│   │   │   │   └── push.ts                  # Push notification handler
-│   │   │   └── stores/                      # Zustand stores for state
-│   │   ├── nativewind-env.d.ts             # Tailwind types
-│   │   └── package.json
-│   └── mobile-staff/                        # Expo/React Native staff mobile app (similar structure)
-├── packages/                                # Shared packages
-│   └── shared/
-│       ├── src/
-│       │   ├── types/                       # Shared TypeScript types
-│       │   ├── validators/                  # Zod validation schemas
-│       │   ├── constants/                   # Shared constants
-│       │   ├── supabase/                    # Supabase client export
-│       │   └── index.ts                     # Barrel export
-│       └── package.json
-├── services/                                # Backend services
-│   └── backend/                             # Go Encore.dev modular monolith
-│       ├── auth/                            # Auth service (JWT verification, token refresh)
-│       │   ├── api.go                       # HTTP endpoints
-│       │   ├── service.go                   # Business logic
-│       │   ├── middleware.go                # Auth middleware
-│       │   ├── context.go                   # Context helpers
-│       │   ├── jwt/                         # JWT validation
-│       │   │   ├── config.go
-│       │   │   ├── validator.go
-│       │   │   └── replay.go
-│       │   ├── security/                    # Sensitive operations
-│       │   └── errors.go                    # Auth error types
-│       ├── patients/                        # Patient service
-│       │   ├── service.go                   # Patient CRUD operations
-│       │   ├── patient.go                   # Domain model
-│       │   └── [*]_test.go                  # Tests
-│       ├── appointments/                    # Appointment scheduling service
-│       ├── billing/                         # Invoice and payment service
-│       ├── inventory/                       # Medical inventory service
-│       ├── reports/                         # Analytics and reporting
-│       ├── abdm/                            # ABDM compliance service
-│       │   ├── service.go                   # ABDM operations
-│       │   ├── client.go                    # ABDM gateway client
-│       │   ├── repository.go                # Data access
-│       │   ├── types.go                     # Domain types
-│       │   └── security.go                  # Encryption/signing
-│       ├── rbac/                            # Role-based access control
-│       │   ├── roles.go                     # Role definitions
-│       │   ├── permissions.go               # Permission matrix
-│       │   ├── middleware.go                # RBAC middleware
-│       │   └── checker.go                   # Permission checking
-│       ├── tenant/                          # Multi-tenancy support
-│       │   ├── middleware.go                # Tenant context extraction
-│       │   ├── context.go                   # Tenant context helpers
-│       │   └── repository.go                # Tenant data access
-│       ├── fhir/                            # FHIR resource mapping
-│       │   └── mapper.go                    # Domain → FHIR transformation
-│       ├── observability/                   # Logging and metrics
-│       │   ├── auth/                        # Auth-specific observability
-│       │   └── [*].go                       # Logging, metrics, alerts
-│       ├── security/                        # Security utilities
-│       │   ├── jwt/                         # JWT configuration
-│       │   ├── validator.go                 # Token validation
-│       │   └── replay.go                    # Replay attack prevention
-│       ├── test/                            # Integration tests
-│       │   ├── integration/                 # API-level tests
-│       │   └── fixtures/                    # Test data
-│       ├── go.mod                           # Go module definition
-│       └── go.sum                           # Dependency lock file
-├── supabase/                                # Database setup
-│   ├── migrations/                          # Numbered SQL migrations
-│   │   ├── 20260228120000_tenant_rls_policies.sql  # RLS setup
-│   │   ├── 20260228160000_inventory_and_reports_tables.sql
-│   │   └── [...]_*.sql
-│   └── complete_schema.sql                  # Full schema dump
-├── projects/                                # Feature projects and research
-│   ├── feature-stack-migration/
-│   │   ├── services/
-│   │   │   ├── ai/                          # Python FastAPI AI services
-│   │   │   │   ├── agents/                  # Domain-specific agents
-│   │   │   │   │   ├── triage_agent/        # Symptom triage
-│   │   │   │   │   ├── booking_agent/       # Appointment optimization
-│   │   │   │   │   ├── billing_agent/       # Claim processing
-│   │   │   │   │   ├── clinical_agent/      # Clinical analysis
-│   │   │   │   │   └── compliance_agent/    # Audit and compliance
-│   │   │   │   ├── main.py                  # FastAPI app
-│   │   │   │   └── requirements.txt         # Python dependencies
-│   │   │   └── backend/                     # Alternative backend path
-│   │   └── evidence/
-│   │       └── phase-06/                    # Infrastructure as Code
-│   │           ├── EVID-P06-terraform-doks-20260227.tf   # K8s cluster
-│   │           ├── EVID-P06-terraform-network-20260227.tf  # VPC setup
-│   │           ├── EVID-P06-terraform-registry-20260227.tf # Container registry
-│   │           └── EVID-P06-terraform-ingress-20260227.tf  # Ingress config
-│   └── feature-base-ui-migration/           # UI component library
-├── scripts/                                 # Workspace utilities
-│   ├── run-web-command.mjs                  # Web dev/build runner with preflight
-│   ├── preflight-web-runtime.mjs            # Environment validation
-│   └── sync-agents.js                       # AI agent synchronization
-├── docs/                                    # Documentation
-│   ├── auth/                                # Authentication guides
-│   └── security/                            # Security policies and best practices
-├── .planning/                               # Planning and documentation
-│   ├── codebase/                            # Architecture analysis (this directory)
-│   │   ├── ARCHITECTURE.md                  # Overall architecture pattern
-│   │   ├── STRUCTURE.md                     # This file
-│   │   ├── STACK.md                         # Technology stack
-│   │   ├── INTEGRATIONS.md                  # External integrations
-│   │   ├── CONVENTIONS.md                   # Code conventions
-│   │   ├── TESTING.md                       # Testing patterns
-│   │   └── CONCERNS.md                      # Tech debt and issues
-│   ├── phases/                              # Phase implementation plans
-│   ├── research/                            # Design and architecture research
-│   └── specs/                               # Feature specifications
-├── .gsd/                                    # GSD framework config
-├── package.json                             # Workspace root (Bun monorepo)
-├── bun-workspace.yaml                       # Bun workspace configuration
-├── tsconfig.json                            # Root TypeScript config
-├── .eslintrc.js                             # ESLint config
-├── tailwind.config.js                       # Tailwind CSS config (web)
-├── jest.config.js                           # Jest test config
-├── vitest.config.ts                         # Vitest config
-└── README.md
+**Web page request:**
+
+1. `apps/web/src/features/{domain}/` — UI components + hooks
+2. calls `apps/web/src/lib/trpc/client.ts` — tRPC proxy client (`getWebTrpcClient()`)
+3. sends typed procedure call to `/api/trpc` — handled by `src/app/api/trpc/[trpc]/route.ts`
+4. tRPC router (`src/server/trpc/routers/*`) calls `forwardToLegacyApi()`
+5. dispatches to `src/server/legacy-api/v1/*` handler (in-process, not HTTP)
+6. handler calls `services/backend/` over HTTP — Go auth -> tenant -> rbac -> domain handler
+7. queries PostgreSQL — schema defined in `supabase/migrations/`
+
+**Mobile app request:**
+
+1. `apps/mobile-*/src/app/(tabs)/*.tsx` — screens
+2. calls `apps/mobile-*/src/lib/trpc/client.ts` — tRPC proxy client
+3. sends procedure call to `/api/trpc` — same Next.js handler
+4. same as web steps 4-7 above
+
+**AI service request (independent):**
+
+1. `services/ai/agents/*.py` — agent logic
+2. calls `services/ai/clients/appointments.py` — HTTP client
+3. calls `services/backend/` over HTTP — same auth chain
+
+**Shared code flows:**
+- `packages/shared/` — imported by all TypeScript apps (types, validators, Supabase client)
+- `packages/api-client/` — imported by apps for tRPC client factory + Zod input schemas
+- `apps/web/src/middleware/index.ts` — sits in front of ALL `/api/*` routes, injects auth headers
+
+## Top-Level Layout
+
+```text
+Khanect OMNI/
+├── package.json                    # pnpm workspace root
+├── pnpm-workspace.yaml             # Workspace definition (apps/*, packages/*)
+├── pnpm-lock.yaml                  # Lockfile
+├── nx.json                         # Nx task runner configuration
+├── tsconfig.base.json              # Shared path aliases (@khanect/shared, @khanect/api-client)
+├── vitest.config.ts                # Root Vitest config
+├── apps/
+├── packages/
+├── services/
+├── infra/
+├── supabase/
+├── scripts/                        # Build/run helpers (run-web-command.mjs, run-go-command.mjs, etc.)
+├── projects/
+├── .planning/
+└── docs/
 ```
 
-## Key File Locations
+## Web App (`apps/web/`)
 
-**Entry Points:**
-- `apps/web/src/app/layout.tsx` - Web app root, initializes providers, renders layout
-- `apps/web/src/app/page.tsx` - Dashboard home page
-- `apps/mobile-patient/src/app.tsx` - Mobile patient app root
-- `apps/web/src/middleware.ts` - Edge middleware for auth, tenant context
-- `services/backend/auth/api.go` - Auth service entry point
-- `apps/web/src/app/api/v1/` - API gateway for mobile apps
+### App Router Pages
 
-**Configuration:**
-- `apps/web/src/lib/config/env.ts` - Environment variable schema
-- `apps/web/src/lib/supabase/client.ts` - Supabase client initialization
-- `services/backend/go.mod` - Go module dependencies
-- `supabase/migrations/` - Database schema evolution
-- `package.json` - Workspace definition, root scripts
-- `bun-workspace.yaml` - Bun monorepo config
+```text
+src/app/
+├── layout.tsx                      # Root layout
+├── page.tsx                        # Landing page
+├── error.tsx                       # Error boundary
+├── global-error.tsx                # Global error handler
+│
+├── (auth)/
+│   ├── login/page.tsx
+│   └── signup/page.tsx
+├── auth/callback/route.ts          # OAuth callback
+│
+├── (dashboard)/
+│   ├── layout.tsx
+│   ├── dashboard/page.tsx          # Main dashboard
+│   ├── patients/page.tsx           # Patient list
+│   ├── patients/[id]/page.tsx      # Patient detail
+│   ├── schedule/page.tsx           # Schedule view
+│   ├── billing/page.tsx
+│   ├── analytics/page.tsx
+│   ├── documents/page.tsx
+│   ├── settings/page.tsx
+│   ├── statistics/page.tsx
+│   └── error.tsx
+│
+├── (provider)/
+│   ├── layout.tsx
+│   └── provider/
+│       ├── page.tsx
+│       ├── patients/page.tsx
+│       ├── patients/[id]/page.tsx
+│       ├── schedule/page.tsx
+│       └── settings/page.tsx
+│
+├── (facilities)/
+│   ├── layout.tsx
+│   └── facilities/
+│       ├── page.tsx
+│       ├── alerts/page.tsx
+│       ├── history/page.tsx
+│       ├── map/page.tsx
+│       ├── schedule/page.tsx
+│       └── settings/page.tsx
+│
+└── (fulfillment)/
+    ├── layout.tsx
+    ├── fulfillment/
+    │   ├── page.tsx
+    │   ├── schedule/page.tsx
+    │   └── settings/page.tsx
+    ├── alerts/page.tsx
+    ├── inventory/page.tsx
+    └── queue/page.tsx
+```
 
-**Core Logic:**
-- `services/backend/patients/service.go` - Patient business logic
-- `services/backend/auth/service.go` - Authentication logic
-- `services/backend/appointments/service.go` - Appointment scheduling
-- `apps/web/src/features/auth/lib/rbac.ts` - Client-side RBAC
-- `apps/web/src/lib/api/clients/` - Domain-specific API clients
+### API Routes
 
-**Shared Code:**
-- `packages/shared/src/types/` - Shared TypeScript interfaces
-- `packages/shared/src/validators/` - Zod validation schemas
-- `packages/shared/src/supabase/client.ts` - Supabase client export
+```text
+src/app/api/
+├── health/route.ts                 # Health check
+├── live/route.ts                   # Liveness probe
+├── ready/route.ts                  # Readiness probe
+└── trpc/[trpc]/route.ts            # tRPC handler (single public API endpoint)
+```
 
-**Testing:**
-- `services/backend/[service]/*_test.go` - Go unit and integration tests
-- `apps/web/src/__tests__/` - Web app tests
-- `apps/web/src/**/*.test.ts` - Component/utility tests
+### Server Layer (BFF)
 
-## Naming Conventions
+```text
+src/server/
+├── trpc/
+│   ├── context.ts                  # TrpcContext: supabase, userId, tenantId, role
+│   ├── trpc.ts                     # Procedure hierarchy (public -> authed -> tenant -> role)
+│   ├── router.ts                   # appRouter { schedule, mobile, abdm }
+│   ├── legacy-proxy.ts             # forwardToLegacyApi() bridge
+│   ├── legacy-proxy.test.ts
+│   └── routers/
+│       ├── schedule.ts             # events.list / .create / .update
+│       ├── mobile.ts               # tasks, patients, wards, alerts, scan, schedule, sync, upload, push
+│       └── abdm.ts                 # audit, consent, healthRecords
+│
+└── legacy-api/
+    ├── dispatch.ts                 # dispatchLegacyApiRequest() — 27 route keys
+    └── v1/
+        ├── abdm/                   # audit/log, consent/[id], consent/request, health-records/*
+        ├── mobile/                 # alerts, patients, push, scan, schedule, sync, tasks, upload, wards
+        └── schedule/               # events, events/[id], route
+```
 
-**Files:**
-- Go services: `service.go` (business logic), `api.go` (HTTP handlers), `middleware.go` (middleware), `context.go` (context helpers), `types.go` (domain models), `repository.go` (data access), `errors.go` (error definitions)
-- TypeScript: `index.ts` or `[name].ts` for modules, `[name].tsx` for React components
-- React components: PascalCase (e.g., `PatientForm.tsx`), utility functions: camelCase (e.g., `formatDate.ts`)
-- Test files: `[module].test.ts` or `[module].spec.ts` (both supported)
-- API routes: Nested directory structure matching URL path (e.g., `/api/v1/patients/[id]/route.ts` → `GET /api/v1/patients/123`)
+### Components
 
-**Directories:**
-- Feature directories: kebab-case (e.g., `patient-form/`, `appointment-calendar/`)
-- Utility/lib directories: kebab-case (e.g., `error-handling/`, `api-client/`)
-- Domain packages (Go): lowercase-no-separator (e.g., `patients`, `appointments`)
-- API route groups: parentheses for layout grouping (e.g., `(auth)`, `(dashboard)`)
+```text
+src/components/
+├── error-fallback.tsx
+├── shared/
+│   ├── layout/
+│   │   ├── AppShell.tsx            # Dashboard shell
+│   │   ├── Sidebar.tsx             # Main sidebar nav
+│   │   ├── TopNavBar.tsx           # Top navigation
+│   │   ├── ProviderAppShell.tsx
+│   │   ├── ProviderSidebar.tsx
+│   │   ├── FacilitiesAppShell.tsx
+│   │   ├── FacilitiesSidebar.tsx
+│   │   ├── FulfillmentAppShell.tsx
+│   │   ├── FulfillmentSidebar.tsx
+│   │   ├── AnalyticsLayout.tsx
+│   │   ├── PageTransition.tsx
+│   │   └── index.ts
+│   └── providers/
+│       └── ThemeProvider.tsx
+└── ui/                             # 22 shared UI primitives
+    ├── autocomplete.tsx, avatar.tsx, badge.tsx, bento-grid.tsx,
+    │   breadcrumb.tsx, button.tsx, calendar.tsx, card.tsx,
+    │   command.tsx, dialog.tsx, input.tsx, label.tsx,
+    │   menu.tsx, scroll-area.tsx, select.tsx, separator.tsx,
+    │   skeleton.tsx, sonner.tsx, table.tsx, tabs.tsx,
+    │   tooltip.tsx, simple-tabs-with-underline-and-bold-font.tsx
+```
 
-## Where to Add New Code
+### Feature Modules
 
-**New Feature:**
-- TypeScript/React:
-  - Feature components: `apps/web/src/features/[feature-name]/`
-  - Feature API clients: `apps/web/src/lib/api/clients/[feature].ts`
-  - Feature types: `apps/web/src/lib/api/types.ts` (shared with Go)
-  - Tests: `apps/web/src/features/[feature-name]/__tests__/`
-- Go Backend:
-  - Service package: `services/backend/[feature-name]/`
-  - Service file: `services/backend/[feature-name]/service.go` (CRUD operations)
-  - API handlers: `services/backend/[feature-name]/api.go` (HTTP endpoints)
-  - Domain types: `services/backend/[feature-name]/[feature].go`
-  - Tests: `services/backend/[feature-name]/*_test.go`
+```text
+src/features/
+├── auth/                           # Login/signup flows, RBAC, tenant context
+├── billing/                        # Invoice management
+├── dashboard/                      # Dashboard widgets (analytics, bento, stats)
+├── documents/                      # Document management
+├── facilities/                     # Facility views
+├── fulfillment/                    # Order fulfillment board
+├── patients/                       # Patient CRUD + detail views
+├── provider/                       # Provider persona views
+├── schedule/                       # Calendar + event management
+├── settings/                       # App settings + theme
+└── statistics/                     # Analytics charts (clinical, financial, operations)
+```
 
-**New Shared Type:**
-- Location: `packages/shared/src/types/index.ts`
-- Export from: `packages/shared/src/index.ts`
-- Import in: All apps and services via `@khanect/shared`
+### Libraries
 
-**New Validation Schema:**
-- Location: `packages/shared/src/validators/[domain].ts`
-- Pattern: Export Zod schema objects, use with `.parse()` or `.safeParse()`
-- Example: `export const createPatientSchema = z.object({ ... })`
+```text
+src/lib/
+├── trpc/
+│   └── client.ts                   # getWebTrpcClient() — typed against AppRouter
+├── abdm/
+│   ├── adapter.ts                  # ABDM API adapter
+│   ├── fhir-mapper.ts              # FHIR R4 resource mapping
+│   └── fhir-mapper.test.ts
+├── auth/
+│   ├── auth-fetch.ts               # Authenticated fetch wrapper
+│   ├── client.ts                   # Auth client
+│   ├── jwt.ts                      # JWT utilities
+│   ├── require-tenant-access.ts    # Tenant guard
+│   ├── session-provider.tsx        # React session context
+│   ├── store.ts                    # Auth state store
+│   ├── token-manager.ts            # Token refresh/storage
+│   ├── token.ts                    # Token types
+│   └── useAuth.ts                  # Auth hook
+├── compliance/
+│   ├── audit/audit-logger.ts       # Audit trail
+│   └── consent/
+│       ├── consent-manager.ts      # DPDP consent management
+│       └── types.ts
+├── config/
+│   └── env.ts                      # Environment config
+├── errors/
+│   ├── boundary.tsx, correlation.ts, index.ts
+│   ├── messages.ts, retry.ts, types.ts
+├── jobs/
+│   └── trigger.ts                  # Background job trigger
+├── mobile/
+│   ├── rate-limit.ts               # Mobile API rate limiting
+│   ├── sync/delta-sync.ts          # Delta sync for offline
+│   └── upload/chunked-upload.ts    # Chunked file upload
+├── notifications/
+│   └── push.ts                     # Push notification service
+├── observability/
+│   └── api-telemetry.ts            # API request telemetry
+├── schedule/
+│   ├── handlers.ts, index.ts, mapper.ts, mobile-handlers.ts
+│   ├── service.ts, types.ts
+└── supabase/
+    ├── client.ts                   # Browser Supabase client
+    ├── server.ts                   # Server Supabase client
+    └── service-role.ts             # Service-role client
 
-**Utility/Helper:**
-- Shared across all: `packages/shared/src/` (only if truly shared)
-- Web-specific: `apps/web/src/lib/[domain]/` or `apps/web/src/utils/`
-- Mobile-specific: `apps/mobile-patient/src/lib/`
-- Backend-specific: `services/backend/[feature]/` or top-level if cross-cutting
+src/middleware/
+└── index.ts                        # Next.js edge middleware
 
-**New Middleware/Cross-Cutting Concern:**
-- Web Edge Middleware: `apps/web/src/middleware.ts` (auth, tenant context extraction)
-- Go Middleware: `services/backend/[concern]/middleware.go` (auth, RBAC, tenant)
-- Shared logic: `packages/shared/src/validators/` (input validation)
+src/proxy.ts                        # Proxy configuration
 
-**Database Schema Change:**
-- Create SQL migration: `supabase/migrations/[timestamp]_[description].sql`
-- Timestamp format: `YYYYMMDDHHmmss` (e.g., `20260228120000`)
-- Naming: `{timestamp}_{verb}_{noun}.sql` (e.g., `20260228120000_add_medical_history_table.sql`)
-- Content: BEGIN/COMMIT transaction, RLS policies, helper functions
-- Example:
-  ```sql
-  -- Migration: Add medical_history table
-  BEGIN;
-  CREATE TABLE medical_history (
-    id UUID PRIMARY KEY,
-    tenant_id UUID NOT NULL REFERENCES tenants(id),
-    patient_id UUID NOT NULL REFERENCES patients(id)
-  );
-  ALTER TABLE medical_history ENABLE ROW LEVEL SECURITY;
-  CREATE POLICY "tenant_isolation" ON medical_history
-    USING (tenant_id = current_setting('app.current_tenant')::uuid);
-  COMMIT;
-  ```
+src/jobs/
+├── appointment-reminders.ts        # Reminder job
+└── pdf-generator.ts                # PDF generation job
+```
 
-## Special Directories
+### Tests
 
-**node_modules:**
-- Purpose: Installed npm/bun dependencies
-- Generated: Yes (via `bun install` or `npm install`)
-- Committed: No (in .gitignore, using lock file: `bun.lockb`)
+```text
+src/__tests__/
+└── lib/auth/token-manager.test.ts
 
-**.next:**
-- Purpose: Next.js build output and cache
-- Generated: Yes (via `npm run build`)
-- Committed: No (in .gitignore)
+src/test/
+├── setup.ts                        # Vitest test setup
+├── integration/
+│   ├── auth.test.ts
+│   └── routing.test.ts
+└── security/
+    └── phase22-security.test.ts
 
-**.turbo:**
-- Purpose: Turborepo cache
-- Generated: Yes (via build system)
-- Committed: No (in .gitignore)
+# Feature-level tests (co-located):
+src/features/fulfillment/lib/board-adapter.test.ts
+src/features/fulfillment/lib/board-domain.test.ts
+src/lib/abdm/fhir-mapper.test.ts
+src/lib/mobile/rate-limit.test.ts
+src/lib/schedule/mapper.test.ts
+src/lib/utils.test.ts
+src/server/trpc/legacy-proxy.test.ts
+```
 
-**supabase/migrations:**
-- Purpose: Database schema change history
-- Generated: No (manually created SQL files)
-- Committed: Yes (versioned for reproducibility)
+## Mobile Patient App (`apps/mobile-patient/`)
 
-**projects/feature-*/evidence:**
-- Purpose: Implementation evidence and infrastructure code for feature phases
-- Generated: Partially (Terraform generates plan files)
-- Committed: Yes (IaC should be versioned)
+```text
+src/
+├── global.css
+├── app/
+│   ├── _layout.tsx                 # Root layout
+│   ├── login.tsx
+│   ├── signup.tsx
+│   ├── booking.tsx                 # Appointment booking
+│   └── (tabs)/
+│       ├── _layout.tsx             # Tab navigator
+│       ├── index.tsx               # Home
+│       ├── appointments.tsx
+│       ├── messages.tsx
+│       ├── profile.tsx
+│       └── records.tsx             # Health records
+├── components/
+│   └── providers/QueryProvider.tsx  # React Query provider
+├── lib/
+│   ├── api.ts                      # Legacy API wrapper (kept for compat)
+│   ├── api/client.ts               # API client module
+│   ├── trpc/client.ts              # mobilePatientTrpcClient
+│   ├── auth/
+│   │   ├── auth-client.ts
+│   │   ├── token-storage.ts        # Secure token storage (expo-secure-store)
+│   │   ├── token.ts
+│   │   └── useAuth.ts
+│   ├── push.ts
+│   └── supabase.ts
+└── stores/
+    └── authStore.ts                # Zustand auth store
+```
 
----
+## Mobile Staff App (`apps/mobile-staff/`)
 
-*Structure analysis: 2026-02-28*
+```text
+src/
+├── global.css
+├── app/
+│   ├── _layout.tsx                 # Root layout
+│   ├── login.tsx
+│   ├── patient/[id].tsx            # Patient detail
+│   └── (tabs)/
+│       ├── _layout.tsx             # Tab navigator
+│       ├── index.tsx               # Home
+│       ├── alerts.tsx
+│       ├── scan.tsx                # Barcode scanner
+│       ├── schedule.tsx
+│       └── tasks.tsx
+├── lib/
+│   ├── api.ts                      # Legacy API wrapper (kept for compat)
+│   ├── api/client.ts               # API client module
+│   ├── trpc/client.ts              # mobileStaffTrpcClient
+│   ├── auth/
+│   │   ├── auth-client.ts
+│   │   ├── token-storage.ts
+│   │   ├── token.ts
+│   │   └── useAuth.ts
+│   ├── supabase.ts
+│   └── __tests__/
+│       ├── api-client.test.ts
+│       ├── setup.ts
+│       └── token-storage.test.ts
+└── stores/
+    └── authStore.ts                # Zustand auth store
+```
+
+## Shared Packages
+
+### `packages/api-client/` (`@khanect/api-client`)
+
+```text
+src/
+├── index.ts                        # Re-exports schemas + trpc
+├── schemas.ts                      # All 27 Zod input schemas (schedule, mobile, abdm)
+└── trpc.ts                         # createApiTrpcProxyClient() factory, TRPC_ENDPOINT_PATH
+```
+
+### `packages/shared/` (`@khanect/shared`)
+
+```text
+src/
+├── index.ts                        # Package entry (types, validators, supabase, constants)
+├── constants/index.ts
+├── types/index.ts                  # Domain interfaces (Tenant, User, Patient, Appointment, etc.)
+├── validators/index.ts             # Zod schemas (tenant, patient, appointment, schedule, task, auth)
+├── supabase/client.ts              # Shared Supabase client factory
+├── load-web-env.test.ts
+├── run-web-command-env.test.ts
+└── validators/example.test.ts
+```
+
+## Backend Services (`services/backend/`)
+
+```text
+├── encore.app                      # Encore application config
+├── go.mod                          # Go 1.24.0, encore.dev v1.52.1
+├── go.sum
+├── project.json                    # Nx targets
+│
+├── auth/
+│   ├── api.go                      # Encore API handlers
+│   ├── compat.go                   # Compatibility layer
+│   ├── context.go                  # Auth context helpers
+│   ├── errors.go                   # AuthError types
+│   ├── middleware.go               # Auth middleware
+│   ├── service.go                  # Token service
+│   ├── validation.go               # JWT validation
+│   ├── verifier.go                 # Token verifier
+│   ├── middleware_test.go
+│   ├── security_test.go
+│   └── validation_test.go
+│
+├── tenant/
+│   ├── context.go                  # Tenant context injection
+│   ├── middleware.go               # SET app.current_tenant
+│   ├── repository.go               # Tenant data access
+│   ├── security_test.go
+│   └── tenant_test.go
+│
+├── rbac/
+│   ├── checker.go                  # Permission checker
+│   ├── middleware.go               # RBAC middleware
+│   ├── permissions.go              # Permission definitions
+│   ├── roles.go                    # Role definitions
+│   └── rbac_test.go
+│
+├── patients/
+│   ├── patient.go                  # Patient types
+│   ├── service.go                  # Patient CRUD handlers
+│   └── patient_test.go
+│
+├── appointments/
+│   ├── appointment.go              # Appointment types
+│   ├── service.go                  # Booking handlers
+│   └── appointment_test.go
+│
+├── billing/
+│   ├── billing.go
+│   ├── service.go
+│   └── billing_test.go
+│
+├── inventory/
+│   ├── inventory.go
+│   ├── service.go
+│   └── inventory_test.go
+│
+├── reports/
+│   ├── reports.go
+│   ├── service.go
+│   └── reports_test.go
+│
+├── abdm/
+│   ├── client.go                   # ABDM HTTP client
+│   ├── repository.go               # ABDM data access
+│   ├── security.go                 # ABDM security helpers
+│   ├── service.go                  # ABDM service handlers
+│   ├── types.go
+│   └── service_test.go
+│
+├── observability/
+│   └── auth/
+│       ├── alerts.go               # Alert definitions
+│       ├── logging.go              # Structured logging
+│       └── metrics.go              # Prometheus metrics
+│
+├── security/
+│   └── jwt/
+│       ├── config.go               # JWT config
+│       ├── replay.go               # Replay attack protection
+│       └── validator.go            # JWT validation
+│
+└── test/
+    └── integration/
+        ├── auth/auth_flow_test.go  # Auth integration tests
+        └── fixtures/tokens.go      # Test token fixtures
+```
+
+## AI Service (`services/ai/`)
+
+```text
+├── .env.example
+├── requirements.txt
+├── pytest.ini
+├── README.md
+├── project.json                    # Nx targets
+│
+├── app/
+│   ├── __init__.py
+│   ├── main.py                     # FastAPI application entry
+│   ├── config.py                   # Settings (pydantic-settings)
+│   ├── auth.py                     # JWT auth for AI endpoints
+│   ├── middleware.py               # Request middleware
+│   └── dependencies.py             # FastAPI dependency injection
+│
+├── agents/
+│   ├── __init__.py
+│   ├── base.py                     # Base agent class
+│   ├── triage.py                   # Symptom triage agent
+│   ├── booking.py                  # Appointment booking agent
+│   ├── billing.py                  # Billing inquiry agent
+│   ├── clinical.py                 # Clinical decision support
+│   └── compliance.py               # Regulatory compliance agent
+│
+├── tools/
+│   ├── __init__.py
+│   ├── registry.py                 # Tool registration
+│   └── safety.py                   # Safety guardrails
+│
+├── clients/
+│   ├── __init__.py
+│   └── appointments.py             # Backend appointment client
+│
+├── models/
+│   ├── __init__.py
+│   └── schemas.py                  # Pydantic request/response models
+│
+└── tests/
+    ├── __init__.py
+    ├── conftest.py                 # Pytest fixtures
+    ├── test_auth.py
+    ├── test_booking.py
+    ├── test_safety.py
+    └── test_triage.py
+```
+
+## Infrastructure (`infra/`)
+
+```text
+├── docker/
+│   ├── ai.Dockerfile               # AI service image
+│   ├── backend.Dockerfile           # Go backend image
+│   └── docker-compose.local.yaml    # Local dev stack
+│
+├── k8s/
+│   ├── base/
+│   │   ├── deployments.yaml         # Pod specs
+│   │   ├── kustomization.yaml       # Kustomize base
+│   │   ├── namespaces.yaml          # Namespace definitions
+│   │   ├── network-policies.yaml    # Network isolation
+│   │   ├── quotas.yaml              # Resource quotas
+│   │   └── rbac.yaml                # K8s RBAC
+│   └── overlays/
+│       ├── staging/kustomization.yaml
+│       └── production/kustomization.yaml
+│
+└── terraform/
+    ├── main.tf                      # Provider, VPC, registry, firewall
+    ├── doks.tf                      # DigitalOcean Kubernetes cluster
+    ├── redis.tf                     # Managed Redis
+    ├── spaces.tf                    # S3-compatible object storage
+    └── variables.tf                 # All configuration variables
+```
+
+## Database Migrations (`supabase/migrations/`)
+
+29 migration files, ordered chronologically:
+
+| File | Purpose |
+|---|---|
+| `004_rls_policies.sql` | Row-Level Security policies |
+| `005_rbac_system.sql` | RBAC tables and roles |
+| `006_audit_logs.sql` | Audit log table |
+| `006_core_schema_patients.sql` | Patient schema |
+| `007_mobile_sync.sql` | Mobile offline sync support |
+| `008_push_notifications.sql` | Push notification tokens |
+| `009_consent_management.sql` | DPDP consent tracking |
+| `010_audit_logging.sql` | Extended audit logging |
+| `011_abha_support.sql` | ABHA ID integration |
+| `20260118*` (6 files) | Booking system (tables, functions, indexes, double-booking prevention) |
+| `20260121*` (4 files) | Booking refinements (intent creation, confirmation, cleanup) |
+| `20260131*` | KV table |
+| `20260201*` (4 files) | Tenants, profiles, RLS helpers, auto-creation trigger |
+| `20260224*` | Hardened service-role policies |
+| `20260228*` (2 files) | Tenant RLS policies, inventory + reports tables |
+
+## Project Files
+
+```text
+├── projects/
+│   └── feature-stack-migration/
+│       ├── docs/                    # TECH_STACK.md, closeout docs
+│       ├── phases/                  # phase-01.md through phase-30.md
+│       └── evidence/               # Migration evidence snapshots
+│
+├── .planning/
+│   ├── codebase/                   # Architecture, stack, structure docs (this file)
+│   ├── research/                   # Design research (typography, color)
+│   └── specs/                      # UI specs (sidebar, schedule, etc.)
+│
+└── docs/
+    └── plans/                      # Implementation plans
+```
