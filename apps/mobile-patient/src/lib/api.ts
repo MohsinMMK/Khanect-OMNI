@@ -1,7 +1,4 @@
-import { supabase } from './supabase';
-import { useAuthStore } from '../stores/authStore';
-
-const API_BASE = process.env.EXPO_PUBLIC_API_URL || 'http://localhost:3000/api/v1/mobile';
+import { mobilePatientTrpcClient } from './trpc/client';
 
 export type ScheduleEventStatus = 'scheduled' | 'confirmed' | 'completed' | 'cancelled' | 'no_show';
 
@@ -35,16 +32,6 @@ function isScheduleStatus(value: unknown): value is ScheduleEventStatus {
 
 function asString(value: unknown): string | null {
   return typeof value === 'string' && value.trim().length > 0 ? value.trim() : null;
-}
-
-function extractErrorMessage(payload: unknown): string | null {
-  if (!isRecord(payload)) return null;
-
-  const error = payload.error;
-  if (!isRecord(error)) return null;
-
-  const message = error.message;
-  return typeof message === 'string' && message.trim().length > 0 ? message : null;
 }
 
 function extractEventList(payload: unknown): unknown[] {
@@ -117,43 +104,8 @@ function normalizeScheduleEvent(rawEvent: unknown, fallbackId: string): Schedule
   };
 }
 
-async function getAccessToken(): Promise<string> {
-  const sessionInStore = useAuthStore.getState().session;
-  if (sessionInStore?.access_token) {
-    return sessionInStore.access_token;
-  }
-
-  const { data } = await supabase.auth.getSession();
-  if (data.session?.access_token) {
-    return data.session.access_token;
-  }
-
-  throw new Error('Authentication required');
-}
-
-async function request(path: string, options?: RequestInit): Promise<unknown> {
-  const accessToken = await getAccessToken();
-
-  const response = await fetch(`${API_BASE}${path}`, {
-    ...options,
-    headers: {
-      'Content-Type': 'application/json',
-      Authorization: `Bearer ${accessToken}`,
-      ...options?.headers,
-    },
-  });
-
-  const payload = await response.json().catch(() => null);
-
-  if (!response.ok) {
-    throw new Error(extractErrorMessage(payload) || 'Schedule request failed');
-  }
-
-  return payload;
-}
-
 export async function fetchScheduleEvents(): Promise<ScheduleEvent[]> {
-  const payload = await request('/schedule/events');
+  const payload = await mobilePatientTrpcClient.mobile.schedule.events.list.query({});
   const events = extractEventList(payload)
     .map((event, index) => normalizeScheduleEvent(event, `event-${index + 1}`))
     .filter((event): event is ScheduleEvent => event !== null);
@@ -162,15 +114,12 @@ export async function fetchScheduleEvents(): Promise<ScheduleEvent[]> {
 }
 
 export async function createScheduleEvent(input: CreateScheduleEventInput): Promise<ScheduleEvent> {
-  const payload = await request('/schedule/events', {
-    method: 'POST',
-    body: JSON.stringify({
-      provider_id: input.providerId,
-      scheduled_at: input.scheduledAt,
-      reason: input.reason,
-      notes: input.notes,
-      duration_minutes: input.durationMinutes ?? 30,
-    }),
+  const payload = await mobilePatientTrpcClient.mobile.schedule.events.create.mutate({
+    provider_id: input.providerId,
+    scheduled_at: input.scheduledAt,
+    reason: input.reason,
+    notes: input.notes,
+    duration_minutes: input.durationMinutes ?? 30,
   });
 
   const createdEvent = normalizeScheduleEvent(extractSingleEvent(payload), `event-${Date.now()}`);

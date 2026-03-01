@@ -1,0 +1,727 @@
+# =============================================================================
+# EVID-P09-logs-alerting-20260227.yaml
+# Log-Based Alerting for Khanect Omni Health
+# Phase 09: Observability And Incident Baseline
+#
+# Description: PrometheusRules for log-based alerting
+# Target: BLR1 DOKS Cluster, Namespace: observability
+# Integration: Alertmanager for routing
+# Compliance: HIPAA audit logging
+# =============================================================================
+
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: log-based-alerts
+  namespace: observability
+  labels:
+    app.kubernetes.io/name: loki
+    app.kubernetes.io/component: alerting
+    prometheus: k8s
+    role: alert-rules
+spec:
+  groups:
+    # =========================================================================
+    # Group: High Error Rate Alerts
+    # =========================================================================
+    - name: error_rate
+      interval: 30s
+      rules:
+        # Alert: High Error Rate
+        # Triggers when ERROR logs exceed 10 per minute
+        - alert: HighErrorRate
+          expr: |
+            sum by (service, namespace) (
+              rate({level="ERROR"}[1m])
+            ) > 0.166  # 10 per minute = 10/60 = 0.166 per second
+          for: 2m
+          labels:
+            severity: critical
+            category: reliability
+            team: platform
+            source: logs
+          annotations:
+            summary: "High error rate detected in {{ $labels.service }}"
+            description: "Service {{ $labels.service }} in namespace {{ $labels.namespace }} is generating more than 10 ERROR logs per minute."
+            runbook_url: "https://wiki.khanect.health/runbooks/high-error-rate"
+            dashboard_url: "https://grafana.khanect.health/d/logs-errors"
+            log_query: '{% raw %}{{ $labels.service }}{% endraw %} |= "ERROR"'
+
+        # Alert: Sustained High Error Rate
+        # More severe - sustained for 10 minutes
+        - alert: SustainedHighErrorRate
+          expr: |
+            sum by (service, namespace) (
+              rate({level="ERROR"}[5m])
+            ) > 0.166
+          for: 10m
+          labels:
+            severity: critical
+            category: reliability
+            team: platform
+            source: logs
+            escalation: page
+          annotations:
+            summary: "Sustained high error rate in {{ $labels.service }}"
+            description: "Service {{ $labels.service }} has sustained >10 ERROR/min for 10+ minutes. Immediate attention required."
+            runbook_url: "https://wiki.khanect.health/runbooks/high-error-rate"
+
+        # Alert: Error Rate Spike
+        # Sudden spike compared to baseline
+        - alert: ErrorRateSpike
+          expr: |
+            (
+              sum by (service) (rate({level="ERROR"}[5m]))
+              /
+              sum by (service) (rate({level=~"INFO|WARN|ERROR"}[5m]))
+            ) > 0.1
+          for: 5m
+          labels:
+            severity: warning
+            category: reliability
+            team: platform
+            source: logs
+          annotations:
+            summary: "Error rate spike in {{ $labels.service }}"
+            description: "Error rate for {{ $labels.service }} is {{ $value | humanizePercentage }} of total logs."
+
+    # =========================================================================
+    # Group: Fatal Error Alerts
+    # =========================================================================
+    - name: fatal_errors
+      interval: 10s
+      rules:
+        # Alert: Fatal Error Detected
+        # Immediate alert for any FATAL log
+        - alert: FatalErrorDetected
+          expr: |
+            sum by (service, namespace, pod) (
+              rate({level="FATAL"}[1m])
+            ) > 0
+          for: 0m
+          labels:
+            severity: critical
+            category: stability
+            team: platform
+            source: logs
+            escalation: immediate
+          annotations:
+            summary: "FATAL error detected in {{ $labels.service }}"
+            description: "A fatal error has been logged in {{ $labels.service }}/{{ $labels.pod }}. Application may be crashing."
+            runbook_url: "https://wiki.khanect.health/runbooks/fatal-errors"
+            log_query: '{% raw %}{{ $labels.service }}{% endraw %} |= "FATAL"'
+
+        # Alert: Multiple Fatal Errors
+        # Multiple FATAL logs indicate systemic issue
+        - alert: MultipleFatalErrors
+          expr: |
+            sum by (service, namespace) (
+              rate({level="FATAL"}[5m])
+            ) > 0.066  # 4 per minute
+          for: 1m
+          labels:
+            severity: critical
+            category: stability
+            team: platform
+            source: logs
+            escalation: page
+          annotations:
+            summary: "Multiple fatal errors in {{ $labels.service }}"
+            description: "Service {{ $labels.service }} has logged multiple fatal errors. Check immediately."
+
+    # =========================================================================
+    # Group: Slow Query Alerts
+    # =========================================================================
+    - name: slow_queries
+      interval: 30s
+      rules:
+        # Alert: Slow Database Query
+        # Queries taking > 1 second
+        - alert: SlowDatabaseQuery
+          expr: |
+            sum by (service, database) (
+              rate({slow_query="true"}[5m])
+            ) > 0
+          for: 2m
+          labels:
+            severity: warning
+            category: performance
+            team: platform
+            source: logs
+          annotations:
+            summary: "Slow queries detected in {{ $labels.service }}"
+            description: "Database queries in {{ $labels.service }} are taking >1 second."
+            runbook_url: "https://wiki.khanect.health/runbooks/slow-queries"
+
+        # Alert: High Slow Query Rate
+        # Multiple slow queries per minute
+        - alert: HighSlowQueryRate
+          expr: |
+            sum by (service) (
+              rate({slow_query="true"}[5m])
+            ) > 0.33  # > 1 per 5 minutes
+          for: 5m
+          labels:
+            severity: warning
+            category: performance
+            team: platform
+            source: logs
+          annotations:
+            summary: "High slow query rate in {{ $labels.service }}"
+            description: "Service {{ $labels.service }} has multiple slow queries. Database may be under load."
+
+        # Alert: Slow API Response
+        # API requests taking > 2 seconds
+        - alert: SlowAPIResponse
+          expr: |
+            sum by (service, http_path) (
+              rate({duration_ms > 2000}[5m])
+            ) > 0
+          for: 3m
+          labels:
+            severity: warning
+            category: performance
+            team: platform
+            source: logs
+          annotations:
+            summary: "Slow API responses in {{ $labels.service }}"
+            description: "API endpoint {{ $labels.http_path }} in {{ $labels.service }} has responses >2s."
+
+    # =========================================================================
+    # Group: Authentication & Authorization Alerts
+    # =========================================================================
+    - name: auth_security
+      interval: 30s
+      rules:
+        # Alert: Authentication Failures
+        # Failed login attempts
+        - alert: AuthenticationFailures
+          expr: |
+            sum by (service, tenant_id) (
+              rate({message=~"(?i)(auth.*fail|login.*fail|authentication.*fail)"}[5m])
+            ) > 0.33  # 1 per 5 minutes
+          for: 2m
+          labels:
+            severity: warning
+            category: security
+            team: security
+            source: logs
+          annotations:
+            summary: "Authentication failures in {{ $labels.service }}"
+            description: "Multiple authentication failures detected in {{ $labels.service }} for tenant {{ $labels.tenant_id }}."
+            runbook_url: "https://wiki.khanect.health/runbooks/auth-failures"
+
+        # Alert: High Authentication Failure Rate
+        # Potential brute force attack
+        - alert: HighAuthFailureRate
+          expr: |
+            sum by (service, tenant_id) (
+              rate({message=~"(?i)(auth.*fail|login.*fail)"}[5m])
+            ) > 1.0  # 5 per 5 minutes
+          for: 1m
+          labels:
+            severity: critical
+            category: security
+            team: security
+            source: logs
+            escalation: security-team
+          annotations:
+            summary: "Possible brute force attack on {{ $labels.service }}"
+            description: "High rate of authentication failures. Possible brute force attack on tenant {{ $labels.tenant_id }}."
+            log_query: '{% raw %}{{ $labels.service }}{% endraw %} |= "auth" |~ "(?i)(fail|error|denied)"'
+
+        # Alert: Authorization Failures
+        # Permission denied errors
+        - alert: AuthorizationFailures
+          expr: |
+            sum by (service, user_id) (
+              rate({message=~"(?i)(forbidden|unauthorized|permission.*denied|access.*denied)"}[5m])
+            ) > 0.33
+          for: 2m
+          labels:
+            severity: warning
+            category: security
+            team: security
+            source: logs
+          annotations:
+            summary: "Authorization failures in {{ $labels.service }}"
+            description: "User {{ $labels.user_id }} is experiencing authorization failures in {{ $labels.service }}."
+
+        # Alert: Suspicious Access Pattern
+        # User accessing unusual resources
+        - alert: SuspiciousAccessPattern
+          expr: |
+            sum by (user_id, tenant_id) (
+              rate({message=~"(?i)(unusual.*access|abnormal.*pattern|privilege.*escalation)"}[5m])
+            ) > 0
+          for: 0m
+          labels:
+            severity: warning
+            category: security
+            team: security
+            source: logs
+          annotations:
+            summary: "Suspicious access pattern by {{ $labels.user_id }}"
+            description: "User {{ $labels.user_id }} in tenant {{ $labels.tenant_id }} showing suspicious access patterns."
+
+    # =========================================================================
+    # Group: HIPAA Compliance Alerts
+    # =========================================================================
+    - name: hipaa_compliance
+      interval: 30s
+      rules:
+        # Alert: PHI Access Without Consent
+        # Healthcare data accessed without proper consent
+        - alert: PHIAccessWithoutConsent
+          expr: |
+            sum by (service, user_id, tenant_id) (
+              rate({phi_accessed="true", consent_verified="false"}[5m])
+            ) > 0
+          for: 0m
+          labels:
+            severity: critical
+            category: compliance
+            team: security
+            source: logs
+            escalation: compliance-team
+          annotations:
+            summary: "Potential HIPAA violation: PHI accessed without consent"
+            description: "User {{ $labels.user_id }} accessed PHI without verified consent in {{ $labels.service }}."
+            runbook_url: "https://wiki.khanect.health/runbooks/hipaa-violations"
+
+        # Alert: Bulk PHI Export
+        # Large amount of PHI data accessed
+        - alert: BulkPHIExport
+          expr: |
+            sum by (user_id, tenant_id) (
+              rate({phi_records_accessed > 100}[5m])
+            ) > 0
+          for: 1m
+          labels:
+            severity: warning
+            category: compliance
+            team: security
+            source: logs
+          annotations:
+            summary: "Bulk PHI access by {{ $labels.user_id }}"
+            description: "User {{ $labels.user_id }} accessed >100 PHI records. Verify legitimate business need."
+
+        # Alert: PHI Redaction Failure
+        # Redaction system not working
+        - alert: PHIRedactionFailure
+          expr: |
+            sum by (service) (
+              rate({phi_redacted="false", is_healthcare_service="true"}[5m])
+            ) > 0
+          for: 0m
+          labels:
+            severity: critical
+            category: compliance
+            team: platform
+            source: logs
+            escalation: immediate
+          annotations:
+            summary: "PHI redaction failure in {{ $labels.service }}"
+            description: "PHI may not be redacted in logs from {{ $labels.service }}. Immediate investigation required."
+
+        # Alert: Audit Log Gap
+        # Missing audit logs for PHI access
+        - alert: AuditLogGap
+          expr: |
+            (
+              sum(rate({phi_accessed="true"}[5m]))
+              -
+              sum(rate({audit_logged="true"}[5m]))
+            ) > 0
+          for: 2m
+          labels:
+            severity: critical
+            category: compliance
+            team: platform
+            source: logs
+          annotations:
+            summary: "Audit log gap detected"
+            description: "PHI access events are not being properly audited. Compliance violation."
+
+    # =========================================================================
+    # Group: Infrastructure Alerts
+    # =========================================================================
+    - name: infrastructure
+      interval: 30s
+      rules:
+        # Alert: Log Collection Failure
+        # Vector not collecting logs
+        - alert: LogCollectionFailure
+          expr: |
+            absent(up{job="vector"}) or up{job="vector"} == 0
+          for: 1m
+          labels:
+            severity: critical
+            category: infrastructure
+            team: platform
+            source: metrics
+          annotations:
+            summary: "Vector log collection is down"
+            description: "Vector agents are not collecting logs. Log visibility lost."
+
+        # Alert: Loki Ingestion Lag
+        # Logs not being written to Loki
+        - alert: LokiIngestionLag
+          expr: |
+            (
+              sum(rate(vector_component_received_bytes_total{component_type="source"}[5m]))
+              -
+              sum(rate(loki_request_duration_seconds_count[5m]))
+            ) > 1000
+          for: 5m
+          labels:
+            severity: warning
+            category: infrastructure
+            team: platform
+            source: metrics
+          annotations:
+            summary: "Loki ingestion lag detected"
+            description: "Vector is collecting logs faster than Loki can ingest. Check Loki resources."
+
+        # Alert: Log Storage Capacity
+        # Loki storage running low
+        - alert: LogStorageCapacity
+          expr: |
+            loki_ingester_chunk_utilization > 0.8
+          for: 5m
+          labels:
+            severity: warning
+            category: infrastructure
+            team: platform
+            source: metrics
+          annotations:
+            summary: "Loki storage capacity warning"
+            description: "Loki chunk utilization is above 80%. Consider increasing storage or adjusting retention."
+
+    # =========================================================================
+    # Group: Application Health Alerts
+    # =========================================================================
+    - name: application_health
+      interval: 30s
+      rules:
+        # Alert: Service Startup Failure
+        # Service repeatedly failing to start
+        - alert: ServiceStartupFailure
+          expr: |
+            sum by (service, pod) (
+              rate({message=~"(?i)(startup.*fail|boot.*fail|init.*error)"}[5m])
+            ) > 0
+          for: 0m
+          labels:
+            severity: critical
+            category: stability
+            team: platform
+            source: logs
+          annotations:
+            summary: "Service startup failure: {{ $labels.service }}"
+            description: "Pod {{ $labels.pod }} of service {{ $labels.service }} is failing to start."
+
+        # Alert: OutOfMemory Errors
+        # Container OOM kills
+        - alert: OutOfMemoryErrors
+          expr: |
+            sum by (service, pod) (
+              rate({message=~"(?i)(out of memory|oom|killed.*oom)"}[5m])
+            ) > 0
+          for: 0m
+          labels:
+            severity: critical
+            category: stability
+            team: platform
+            source: logs
+          annotations:
+            summary: "OOM error in {{ $labels.service }}"
+            description: "Pod {{ $labels.pod }} was killed due to out of memory. Increase memory limits."
+
+        # Alert: Database Connection Errors
+        # Cannot connect to database
+        - alert: DatabaseConnectionErrors
+          expr: |
+            sum by (service, database) (
+              rate({message=~"(?i)(connection.*refused|cannot.*connect|database.*unavailable)"}[5m])
+            ) > 0
+          for: 1m
+          labels:
+            severity: critical
+            category: stability
+            team: platform
+            source: logs
+          annotations:
+            summary: "Database connection errors in {{ $labels.service }}"
+            description: "Service {{ $labels.service }} cannot connect to database {{ $labels.database }}."
+
+        # Alert: External Service Errors
+        # Third-party service failures
+        - alert: ExternalServiceErrors
+          expr: |
+            sum by (service, external_service) (
+              rate({message=~"(?i)(external.*error|third.party.*fail|api.*error)", external_service!=""}[5m])
+            ) > 0.33
+          for: 3m
+          labels:
+            severity: warning
+            category: reliability
+            team: platform
+            source: logs
+          annotations:
+            summary: "External service errors affecting {{ $labels.service }}"
+            description: "Service {{ $labels.service }} is experiencing errors with {{ $labels.external_service }}."
+
+    # =========================================================================
+    # Group: Business Logic Alerts
+    # =========================================================================
+    - name: business_logic
+      interval: 60s
+      rules:
+        # Alert: Appointment Booking Failures
+        - alert: AppointmentBookingFailures
+          expr: |
+            sum by (tenant_id) (
+              rate({message=~"(?i)(appointment.*fail|booking.*error|schedule.*fail)"}[5m])
+            ) > 0.33
+          for: 2m
+          labels:
+            severity: warning
+            category: business
+            team: product
+            source: logs
+          annotations:
+            summary: "Appointment booking failures in tenant {{ $labels.tenant_id }}"
+            description: "Multiple appointment booking failures detected. Patient experience may be impacted."
+
+        # Alert: Payment Processing Errors
+        - alert: PaymentProcessingErrors
+          expr: |
+            sum by (tenant_id) (
+              rate({message=~"(?i)(payment.*fail|transaction.*error|billing.*fail)"}[5m])
+            ) > 0
+          for: 1m
+          labels:
+            severity: critical
+            category: business
+            team: product
+            source: logs
+          annotations:
+            summary: "Payment processing errors in tenant {{ $labels.tenant_id }}"
+            description: "Payment processing is failing. Revenue impact likely."
+
+        # Alert: ABDM Integration Failures
+        - alert: ABDMIntegrationFailures
+          expr: |
+            sum by (service) (
+              rate({service="abdm-adapter", level="ERROR"}[5m])
+            ) > 0.1
+          for: 2m
+          labels:
+            severity: critical
+            category: compliance
+            team: integrations
+            source: logs
+          annotations:
+            summary: "ABDM integration failures"
+            description: "ABDM adapter is experiencing errors. Health data exchange may be impacted."
+
+---
+# =============================================================================
+# Alertmanager Routing Configuration
+# =============================================================================
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: alertmanager-log-routing
+  namespace: observability
+data:
+  routing.yaml: |
+    route:
+      receiver: default
+      group_by: ['alertname', 'severity', 'service']
+      group_wait: 30s
+      group_interval: 5m
+      repeat_interval: 4h
+      routes:
+        # Critical alerts - immediate page
+        - match:
+            severity: critical
+          receiver: pagerduty-critical
+          continue: true
+        
+        # Security alerts - security team
+        - match:
+            category: security
+          receiver: security-team
+          continue: true
+        
+        # Compliance alerts - compliance team
+        - match:
+            category: compliance
+          receiver: compliance-team
+          continue: true
+        
+        # HIPAA violations - immediate escalation
+        - match_re:
+            alertname: PHI.*|AuditLogGap
+          receiver: hipaa-escalation
+          continue: true
+        
+        # Platform team alerts
+        - match:
+            team: platform
+          receiver: platform-team
+        
+        # Product team alerts
+        - match:
+            team: product
+          receiver: product-team
+    
+    receivers:
+      - name: default
+        slack_configs:
+          - channel: '#alerts'
+            send_resolved: true
+      
+      - name: pagerduty-critical
+        pagerduty_configs:
+          - service_key: '<PAGERDUTY_SERVICE_KEY>'
+            severity: critical
+      
+      - name: security-team
+        slack_configs:
+          - channel: '#security-alerts'
+            send_resolved: true
+        email_configs:
+          - to: 'security@khanect.health'
+            send_resolved: true
+      
+      - name: compliance-team
+        slack_configs:
+          - channel: '#compliance-alerts'
+            send_resolved: true
+        email_configs:
+          - to: 'compliance@khanect.health'
+            send_resolved: true
+      
+      - name: hipaa-escalation
+        pagerduty_configs:
+          - service_key: '<PAGERDUTY_HIPAA_KEY>'
+            severity: critical
+        email_configs:
+          - to: 'cso@khanect.health,dpo@khanect.health'
+            send_resolved: true
+      
+      - name: platform-team
+        slack_configs:
+          - channel: '#platform-alerts'
+            send_resolved: true
+      
+      - name: product-team
+        slack_configs:
+          - channel: '#product-alerts'
+            send_resolved: true
+
+---
+# =============================================================================
+# Log Alert Dashboard ConfigMap
+# =============================================================================
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: log-alert-dashboards
+  namespace: observability
+  labels:
+    grafana_dashboard: "1"
+data:
+  log-alerts.json: |
+    {
+      "dashboard": {
+        "title": "Log-Based Alert Overview",
+        "tags": ["logs", "alerts", "observability"],
+        "timezone": "UTC",
+        "panels": [
+          {
+            "title": "Error Rate by Service",
+            "type": "graph",
+            "targets": [
+              {
+                "expr": "sum by (service) (rate({level=\"ERROR\"}[5m]))",
+                "legendFormat": "{{service}}"
+              }
+            ]
+          },
+          {
+            "title": "Fatal Errors",
+            "type": "table",
+            "targets": [
+              {
+                "expr": "{level=\"FATAL\"}",
+                "format": "table"
+              }
+            ]
+          },
+          {
+            "title": "Slow Queries",
+            "type": "graph",
+            "targets": [
+              {
+                "expr": "sum by (service) (rate({slow_query=\"true\"}[5m]))",
+                "legendFormat": "{{service}}"
+              }
+            ]
+          },
+          {
+            "title": "Auth Failures",
+            "type": "graph",
+            "targets": [
+              {
+                "expr": "sum by (tenant_id) (rate({message=~\"(?i)(auth.*fail|login.*fail)\"}[5m]))",
+                "legendFormat": "{{tenant_id}}"
+              }
+            ]
+          }
+        ]
+      }
+    }
+
+---
+# =============================================================================
+# Log Alert Testing Job
+# =============================================================================
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: log-alert-test
+  namespace: observability
+  labels:
+    app.kubernetes.io/name: log-test
+spec:
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: log-generator
+          image: busybox
+          command:
+            - /bin/sh
+            - -c
+            - |
+              # Generate test ERROR log
+              echo '{"timestamp":"'$(date -Iseconds)'","level":"ERROR","service":"test","trace_id":"test-123","message":"Test error for alerting"}'
+              
+              # Generate test FATAL log
+              echo '{"timestamp":"'$(date -Iseconds)'","level":"FATAL","service":"test","trace_id":"test-456","message":"Test fatal error"}'
+              
+              # Generate test slow query log
+              echo '{"timestamp":"'$(date -Iseconds)'","level":"WARN","service":"api","trace_id":"test-789","message":"Slow query detected","slow_query":"true","query_duration_ms":1500}'
+              
+              echo "Test logs generated"
+          resources:
+            requests:
+              cpu: 10m
+              memory: 32Mi
+            limits:
+              cpu: 50m
+              memory: 64Mi

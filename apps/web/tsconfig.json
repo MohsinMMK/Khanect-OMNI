@@ -20,6 +20,8 @@
     ],
     "paths": {
       "@/*": ["./src/*"],
+      "@khanect/api-client": ["../../packages/api-client/dist"],
+      "@khanect/api-client/*": ["../../packages/api-client/dist/*"],
       "@khanect/shared": ["../../packages/shared/dist"],
       "@khanect/shared/*": ["../../packages/shared/dist/*"]
     }

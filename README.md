@@ -63,7 +63,7 @@ Khanect Omni Health is a role-based, multi-tenant operating system for hospitals
 - **UI Components**: [Base UI](https://base-ui.com/)
 - **Database**: [Supabase](https://supabase.com/) (PostgreSQL)
 - **Auth**: Supabase Auth
-- **Package Manager**: [Bun](https://bun.sh/)
+- **Package Manager**: [pnpm](https://pnpm.io/) + [Nx](https://nx.dev/)
 
 ---
 
@@ -71,7 +71,7 @@ Khanect Omni Health is a role-based, multi-tenant operating system for hospitals
 
 ### Prerequisites
 
-- Node.js 18+ or Bun 1.0+
+- Node.js 18+ and pnpm 10+
 - Supabase Account
 
 ### Installation
@@ -86,7 +86,7 @@ Khanect Omni Health is a role-based, multi-tenant operating system for hospitals
 2. **Install dependencies**
 
    ```bash
-   bun install
+   pnpm install
    ```
 
 3. **Environment Setup**
@@ -102,7 +102,7 @@ Khanect Omni Health is a role-based, multi-tenant operating system for hospitals
 
 4. **Run Development Server**
    ```bash
-   bun dev
+   pnpm nx run web:dev
    ```
    Open [http://localhost:3000](http://localhost:3000) in your browser.
 
@@ -113,19 +113,19 @@ Khanect Omni Health is a role-based, multi-tenant operating system for hospitals
 To create a production build:
 
 ```bash
-bun run build
+pnpm nx run-many -t build --all
 ```
 
 For web deploy pipelines with strict runtime env preflight:
 
 ```bash
-bun run build:web:deploy
+pnpm nx run web:build-deploy
 ```
 
 To run the production build locally:
 
 ```bash
-bun start
+pnpm nx run web:start
 ```
 
 ## For AI Assistants
@@ -147,4 +147,3 @@ This repository contains agent-specific documentation:
 ## License
 
 Proprietary software developed by Khanect AI Automation Agency.
-

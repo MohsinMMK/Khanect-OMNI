@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useRef, useLayoutEffect, useCallback, useEffect } from 'react'
+import { useState, useRef, useLayoutEffect, useCallback, useEffect, useSyncExternalStore } from 'react'
 import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
 import {
@@ -59,6 +59,14 @@ function labelClasses(collapsed: boolean, ml = 'ml-3') {
 }
 
 /** Standalone NavItem – extracted outside Sidebar to avoid re-creation every render */
+function subscribeNoop() {
+  return () => {}
+}
+
+function useIsClient() {
+  return useSyncExternalStore(subscribeNoop, () => true, () => false)
+}
+
 function NavItem({
   href,
   label,
@@ -113,14 +121,13 @@ export function Sidebar() {
 
   // Collapse state – initialize false to avoid SSR/hydration mismatch
   const [collapsed, setCollapsed] = useState(false)
-  const [mounted, setMounted] = useState(false)
+  const mounted = useIsClient()
 
   // Ref for GSAP sidebar width animation
   const sidebarRef = useRef<HTMLElement>(null)
 
   // Hydrate collapsed state from localStorage on mount
   useEffect(() => {
-    setMounted(true)
     const stored = localStorage.getItem(STORAGE_KEY)
     if (stored === 'true') {
       setTimeout(() => setCollapsed(true), 0)

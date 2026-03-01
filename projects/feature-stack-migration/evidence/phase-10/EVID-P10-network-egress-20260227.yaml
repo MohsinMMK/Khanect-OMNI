@@ -1,0 +1,482 @@
+# =============================================================================
+# Khanect Omni Health - Phase 10: Security Baseline and Secrets Program
+# Network Security: Egress Controls
+# =============================================================================
+# Target: BLR1 DOKS Cluster
+# Namespaces: platform, data, apps-staging, apps-production
+# Policy Version: 2026.02.27-1
+# =============================================================================
+# 
+# EGRESS CONTROL PRINCIPLES:
+# - Default deny all egress traffic
+# - Allow only essential services: DNS, NTP, HTTPS
+# - Database connections via explicit internal routes only
+# - External API access via whitelist or egress gateway
+# - All egress logged and monitored
+#
+# COMPLIANCE: HIPAA, DPDP, ABDM
+# =============================================================================
+
+# =============================================================================
+# SECTION 1: PLATFORM NAMESPACE EGRESS CONTROLS
+# =============================================================================
+
+---
+# Platform: Allow NTP Time Synchronization
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: platform-allow-ntp
+  namespace: platform
+  annotations:
+    policy.khanect.io/purpose: "Allow NTP time synchronization"
+    policy.khanect.io/service: "ntp"
+    policy.khanect.io/compliance: "audit-trail-requirement"
+spec:
+  podSelector: {}
+  policyTypes:
+    - Egress
+  egress:
+    - to:
+        - ipBlock:
+            cidr: 0.0.0.0/0
+      ports:
+        - protocol: UDP
+          port: 123
+        - protocol: TCP
+          port: 123
+
+---
+# Platform: Allow HTTPS External Access (Controlled)
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: platform-allow-https
+  namespace: platform
+  annotations:
+    policy.khanect.io/purpose: "Allow HTTPS egress for platform services"
+    policy.khanect.io/ports: "443"
+    policy.khanect.io/monitoring: "required"
+spec:
+  podSelector:
+    matchLabels:
+      network.khanect.io/external-https: "true"
+  policyTypes:
+    - Egress
+  egress:
+    - to:
+        - ipBlock:
+            cidr: 0.0.0.0/0
+            except:
+              - 10.0.0.0/8
+              - 172.16.0.0/12
+              - 192.168.0.0/16
+              - 169.254.0.0/16
+      ports:
+        - protocol: TCP
+          port: 443
+
+---
+# Platform: Allow Kubernetes API Access
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: platform-allow-k8s-api
+  namespace: platform
+  annotations:
+    policy.khanect.io/purpose: "Allow access to Kubernetes API server"
+    policy.khanect.io/critical: "true"
+spec:
+  podSelector:
+    matchLabels:
+      network.khanect.io/k8s-api-client: "true"
+  policyTypes:
+    - Egress
+  egress:
+    - to:
+        - ipBlock:
+            cidr: 10.245.0.1/32  # K8s API server (DOKS specific)
+      ports:
+        - protocol: TCP
+          port: 443
+        - protocol: TCP
+          port: 6443
+
+---
+# Platform: Allow Internal Cluster Services
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: platform-allow-cluster-services
+  namespace: platform
+  annotations:
+    policy.khanect.io/purpose: "Allow access to cluster-internal services"
+spec:
+  podSelector: {}
+  policyTypes:
+    - Egress
+  egress:
+    # Allow to all cluster-internal services
+    - to:
+        - namespaceSelector: {}
+
+# =============================================================================
+# SECTION 2: DATA NAMESPACE EGRESS CONTROLS (RESTRICTED)
+# =============================================================================
+# Data namespace has minimal external access - only DNS and NTP
+# No direct internet access from data services
+
+---
+# Data: Allow NTP Only
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: data-allow-ntp
+  namespace: data
+  annotations:
+    policy.khanect.io/purpose: "Allow NTP time synchronization"
+    policy.khanect.io/classification: "critical-data"
+    policy.khanect.io/compliance: "HIPAA-data-isolation"
+spec:
+  podSelector: {}
+  policyTypes:
+    - Egress
+  egress:
+    - to:
+        - ipBlock:
+            cidr: 0.0.0.0/0
+      ports:
+        - protocol: UDP
+          port: 123
+
+---
+# Data: Allow Backup to Object Storage (S3-compatible)
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: data-allow-backup-storage
+  namespace: data
+  annotations:
+    policy.khanect.io/purpose: "Allow backup to S3-compatible object storage"
+    policy.khanect.io/service: "velero-backup"
+    policy.khanect.io/exception: "true"
+    policy.khanect.io/justification: "Required for encrypted backup operations"
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: velero
+  policyTypes:
+    - Egress
+  egress:
+    - to:
+        - ipBlock:
+            cidr: 0.0.0.0/0
+      ports:
+        - protocol: TCP
+          port: 443
+        - protocol: TCP
+          port: 9000
+
+---
+# Data: Deny All External Access (Explicit Deny for Documentation)
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: data-deny-external
+  namespace: data
+  annotations:
+    policy.khanect.io/purpose: "Explicit deny for external internet access"
+    policy.khanect.io/classification: "critical-data"
+    policy.khanect.io/note: "Data services should not access internet directly"
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/component: database
+  policyTypes:
+    - Egress
+  egress:
+    # Empty egress - denies all external
+    []
+
+# =============================================================================
+# SECTION 3: APPS-STAGING EGRESS CONTROLS
+# =============================================================================
+
+---
+# Staging: Allow NTP
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: staging-allow-ntp
+  namespace: apps-staging
+  annotations:
+    policy.khanect.io/purpose: "Allow NTP time synchronization"
+spec:
+  podSelector: {}
+  policyTypes:
+    - Egress
+  egress:
+    - to:
+        - ipBlock:
+            cidr: 0.0.0.0/0
+      ports:
+        - protocol: UDP
+          port: 123
+
+---
+# Staging: Allow HTTPS to External APIs (Broad for Testing)
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: staging-allow-https-external
+  namespace: apps-staging
+  annotations:
+    policy.khanect.io/purpose: "Allow HTTPS to external APIs for staging"
+    policy.khanect.io/environment: "staging"
+    policy.khanect.io/note: "Broader access allowed in staging for testing"
+spec:
+  podSelector:
+    matchLabels:
+      app.khanect.io/external-api: "true"
+  policyTypes:
+    - Egress
+  egress:
+    - to:
+        - ipBlock:
+            cidr: 0.0.0.0/0
+            except:
+              - 10.0.0.0/8
+              - 172.16.0.0/12
+              - 192.168.0.0/16
+      ports:
+        - protocol: TCP
+          port: 443
+
+---
+# Staging: Allow Supabase External (if using cloud Supabase)
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: staging-allow-supabase-cloud
+  namespace: apps-staging
+  annotations:
+    policy.khanect.io/purpose: "Allow connection to cloud Supabase"
+    policy.khanect.io/service: "supabase-cloud"
+spec:
+  podSelector:
+    matchLabels:
+      app.khanect.io/supabase-client: "true"
+  policyTypes:
+    - Egress
+  egress:
+    - to:
+        - ipBlock:
+            cidr: 0.0.0.0/0
+      ports:
+        - protocol: TCP
+          port: 443
+        - protocol: TCP
+          port: 6543
+        - protocol: TCP
+          port: 5432
+
+# =============================================================================
+# SECTION 4: APPS-PRODUCTION EGRESS CONTROLS (RESTRICTED)
+# =============================================================================
+
+---
+# Production: Allow NTP
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: production-allow-ntp
+  namespace: apps-production
+  annotations:
+    policy.khanect.io/purpose: "Allow NTP time synchronization"
+    policy.khanect.io/classification: "production"
+spec:
+  podSelector: {}
+  policyTypes:
+    - Egress
+  egress:
+    - to:
+        - ipBlock:
+            cidr: 0.0.0.0/0
+      ports:
+        - protocol: UDP
+          port: 123
+
+---
+# Production: Allow HTTPS to Whitelisted External APIs Only
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: production-allow-https-whitelist
+  namespace: apps-production
+  annotations:
+    policy.khanect.io/purpose: "Allow HTTPS to approved external APIs only"
+    policy.khanect.io/classification: "production"
+    policy.khanect.io/review-required: "quarterly"
+spec:
+  podSelector:
+    matchLabels:
+      app.khanect.io/external-api: "approved"
+  policyTypes:
+    - Egress
+  egress:
+    # Supabase Cloud (managed database)
+    - to:
+        - ipBlock:
+            cidr: 0.0.0.0/0  # Restricted via external firewall/gateway
+      ports:
+        - protocol: TCP
+          port: 443
+
+---
+# Production: Explicit Deny for Non-Approved External Access
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: production-deny-external-default
+  namespace: apps-production
+  annotations:
+    policy.khanect.io/purpose: "Default deny for non-approved external access"
+    policy.khanect.io/classification: "production"
+spec:
+  podSelector: {}
+  policyTypes:
+    - Egress
+  egress:
+    # Only internal cluster communication allowed by default
+    - to:
+        - namespaceSelector: {}
+
+# =============================================================================
+# SECTION 5: EGRESS GATEWAY CONFIGURATION (Cilium/Istio)
+# =============================================================================
+# These policies work with an egress gateway for centralized egress control
+
+---
+# Egress Gateway Policy for Production
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: production-egress-gateway
+  namespace: apps-production
+  annotations:
+    policy.khanect.io/purpose: "Route all external traffic through egress gateway"
+    policy.khanect.io/egress-gateway: "enabled"
+spec:
+  podSelector:
+    matchLabels:
+      app.khanect.io/use-egress-gateway: "true"
+  policyTypes:
+    - Egress
+  egress:
+    # Allow to egress gateway only
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: platform
+          podSelector:
+            matchLabels:
+              app.kubernetes.io/name: egress-gateway
+      ports:
+        - protocol: TCP
+          port: 8080
+        - protocol: TCP
+          port: 8443
+
+# =============================================================================
+# SECTION 6: OBSERVABILITY NAMESPACE EGRESS
+# =============================================================================
+
+---
+# Observability: Allow External Metrics/Logs Export
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: observability-allow-remote-write
+  namespace: observability
+  annotations:
+    policy.khanect.io/purpose: "Allow metrics/logs export to external systems"
+    policy.khanect.io/services: "grafana-cloud,sentry"
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/part-of: observability
+  policyTypes:
+    - Egress
+  egress:
+    - to:
+        - ipBlock:
+            cidr: 0.0.0.0/0
+      ports:
+        - protocol: TCP
+          port: 443
+        - protocol: TCP
+          port: 8086  # InfluxDB
+        - protocol: TCP
+          port: 9200  # Elasticsearch
+
+# =============================================================================
+# SECTION 7: EXTERNAL API WHITELIST CONFIGMAP
+# =============================================================================
+# This ConfigMap documents approved external APIs for compliance
+
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: external-api-whitelist
+  namespace: platform
+  annotations:
+    policy.khanect.io/type: "whitelist-documentation"
+    policy.khanect.io/review-date: "2026-03-27"
+data:
+  # Format: service|hostname|port|purpose|owner|approval-date
+  whitelist: |
+    # Cloud Infrastructure
+    supabase|*.supabase.co|443|Managed Database|platform-team|2026-02-27
+    supabase|*.supabase.in|443|Managed Database (India)|platform-team|2026-02-27
+    digitalocean|*.digitaloceanspaces.com|443|Object Storage|platform-team|2026-02-27
+    
+    # ABDM Integration
+    abdm|*.abdm.gov.in|443|Health Exchange|compliance-team|2026-02-27
+    abdm|*.ndhm.gov.in|443|Health Exchange (Legacy)|compliance-team|2026-02-27
+    
+    # Communication Services
+    whatsapp|graph.facebook.com|443|WhatsApp Business API|platform-team|2026-02-27
+    resend|api.resend.com|443|Email Service|platform-team|2026-02-27
+    
+    # Observability
+    sentry|*.sentry.io|443|Error Tracking|sre-team|2026-02-27
+    grafana|*.grafana.net|443|Metrics Dashboard|sre-team|2026-02-27
+    
+    # AI/ML Services (if used)
+    openai|api.openai.com|443|AI Completion|ai-team|2026-02-27
+    anthropic|api.anthropic.com|443|AI Completion|ai-team|2026-02-27
+
+# =============================================================================
+# DEPLOYMENT INSTRUCTIONS
+# =============================================================================
+# 1. Verify egress gateway is deployed (if using):
+#    kubectl get pods -n platform -l app.kubernetes.io/name=egress-gateway
+#
+# 2. Apply egress policies:
+#    kubectl apply -f EVID-P10-network-egress-20260227.yaml
+#
+# 3. Verify policies:
+#    kubectl get networkpolicy --all-namespaces
+#
+# 4. Test egress connectivity:
+#    kubectl run test-egress --rm -it -n apps-staging --image=nicolaka/netshoot -- /bin/bash
+#    curl -I https://api.example.com  # Should work for allowed
+#    curl -I http://malicious.site     # Should timeout/be denied
+#
+# 5. Monitor blocked egress:
+#    kubectl logs -n kube-system -l k8s-app=kube-network-policies | grep DROP
+#
+# 6. Update whitelist quarterly:
+#    kubectl edit configmap external-api-whitelist -n platform
+# =============================================================================

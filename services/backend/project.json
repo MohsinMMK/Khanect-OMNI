@@ -1,0 +1,40 @@
+{
+  "name": "backend",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "services/backend",
+  "projectType": "application",
+  "targets": {
+    "test": {
+      "executor": "nx:run-commands",
+      "options": {
+        "cwd": "services/backend",
+        "command": "node ../../scripts/run-go-command.mjs test ./..."
+      }
+    },
+    "build": {
+      "executor": "nx:run-commands",
+      "options": {
+        "cwd": "services/backend",
+        "command": "node ../../scripts/run-go-command.mjs build ./..."
+      }
+    },
+    "lint": {
+      "executor": "nx:run-commands",
+      "options": {
+        "cwd": "services/backend",
+        "command": "node ../../scripts/run-go-command.mjs vet ./..."
+      }
+    },
+    "typecheck": {
+      "executor": "nx:run-commands",
+      "options": {
+        "cwd": "services/backend",
+        "command": "node ../../scripts/run-go-command.mjs test ./... -run TestNonExistentPattern"
+      }
+    }
+  },
+  "tags": [
+    "scope:backend",
+    "type:service"
+  ]
+}

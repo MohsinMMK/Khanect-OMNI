@@ -1,0 +1,1024 @@
+# =============================================================================
+# Khanect Omni Health - BLR1 Cluster Network Policies
+# Phase 06: DigitalOcean BLR1 Foundation
+# Date: 2026-02-27
+# Description: Zero-trust network segmentation and traffic rules
+# =============================================================================
+#
+# USAGE:
+#   kubectl apply -f EVID-P06-k8s-network-policies-20260227.yaml
+#
+# VERIFICATION:
+#   kubectl get networkpolicies -A
+#   kubectl describe networkpolicy <name> -n <namespace>
+#
+# NOTES:
+#   - Default-deny is enforced via namespace-wide policies
+#   - All allowed traffic must be explicitly defined
+#   - Label selectors are used for pod-level granularity
+#   - Network policies are additive (union of rules)
+# =============================================================================
+
+# =============================================================================
+# SECTION 1: GLOBAL DEFAULT-DENY POLICIES
+# =============================================================================
+# These policies deny all ingress and egress traffic by default.
+# They must be applied first, then explicit allow policies added.
+
+---
+# Default deny all ingress in platform namespace
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: default-deny-ingress
+  namespace: platform
+  labels:
+    policy.khanect.omni/type: default-deny
+    policy.khanect.omni/direction: ingress
+spec:
+  podSelector: {}
+  policyTypes:
+    - Ingress
+
+---
+# Default deny all egress in platform namespace
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: default-deny-egress
+  namespace: platform
+  labels:
+    policy.khanect.omni/type: default-deny
+    policy.khanect.omni/direction: egress
+spec:
+  podSelector: {}
+  policyTypes:
+    - Egress
+
+---
+# Default deny all ingress in supabase namespace
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: default-deny-ingress
+  namespace: supabase
+  labels:
+    policy.khanect.omni/type: default-deny
+    policy.khanect.omni/direction: ingress
+    policy.khanect.omni/hipaa: "true"
+spec:
+  podSelector: {}
+  policyTypes:
+    - Ingress
+
+---
+# Default deny all egress in supabase namespace
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: default-deny-egress
+  namespace: supabase
+  labels:
+    policy.khanect.omni/type: default-deny
+    policy.khanect.omni/direction: egress
+    policy.khanect.omni/hipaa: "true"
+spec:
+  podSelector: {}
+  policyTypes:
+    - Egress
+
+---
+# Default deny all ingress in data namespace
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: default-deny-ingress
+  namespace: data
+  labels:
+    policy.khanect.omni/type: default-deny
+    policy.khanect.omni/direction: ingress
+    policy.khanect.omni/hipaa: "true"
+spec:
+  podSelector: {}
+  policyTypes:
+    - Ingress
+
+---
+# Default deny all egress in data namespace
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: default-deny-egress
+  namespace: data
+  labels:
+    policy.khanect.omni/type: default-deny
+    policy.khanect.omni/direction: egress
+    policy.khanect.omni/hipaa: "true"
+spec:
+  podSelector: {}
+  policyTypes:
+    - Egress
+
+---
+# Default deny all ingress in apps-staging namespace
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: default-deny-ingress
+  namespace: apps-staging
+  labels:
+    policy.khanect.omni/type: default-deny
+    policy.khanect.omni/direction: ingress
+spec:
+  podSelector: {}
+  policyTypes:
+    - Ingress
+
+---
+# Default deny all egress in apps-staging namespace
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: default-deny-egress
+  namespace: apps-staging
+  labels:
+    policy.khanect.omni/type: default-deny
+    policy.khanect.omni/direction: egress
+spec:
+  podSelector: {}
+  policyTypes:
+    - Egress
+
+---
+# Default deny all ingress in apps-production namespace
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: default-deny-ingress
+  namespace: apps-production
+  labels:
+    policy.khanect.omni/type: default-deny
+    policy.khanect.omni/direction: ingress
+    policy.khanect.omni/hipaa: "true"
+spec:
+  podSelector: {}
+  policyTypes:
+    - Ingress
+
+---
+# Default deny all egress in apps-production namespace
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: default-deny-egress
+  namespace: apps-production
+  labels:
+    policy.khanect.omni/type: default-deny
+    policy.khanect.omni/direction: egress
+    policy.khanect.omni/hipaa: "true"
+spec:
+  podSelector: {}
+  policyTypes:
+    - Egress
+
+---
+# Default deny all ingress in observability namespace
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: default-deny-ingress
+  namespace: observability
+  labels:
+    policy.khanect.omni/type: default-deny
+    policy.khanect.omni/direction: ingress
+spec:
+  podSelector: {}
+  policyTypes:
+    - Ingress
+
+---
+# Default deny all egress in observability namespace
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: default-deny-egress
+  namespace: observability
+  labels:
+    policy.khanect.omni/type: default-deny
+    policy.khanect.omni/direction: egress
+spec:
+  podSelector: {}
+  policyTypes:
+    - Egress
+
+# =============================================================================
+# SECTION 2: ALLOW DNS RESOLUTION (ALL NAMESPACES)
+# =============================================================================
+# Pods need DNS resolution for service discovery
+
+---
+# Allow DNS egress to kube-system (coredns)
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-dns-egress
+  namespace: platform
+  labels:
+    policy.khanect.omni/type: allow
+    policy.khanect.omni/service: dns
+spec:
+  podSelector: {}
+  policyTypes:
+    - Egress
+  egress:
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: kube-system
+          podSelector:
+            matchLabels:
+              k8s-app: kube-dns
+      ports:
+        - protocol: UDP
+          port: 53
+        - protocol: TCP
+          port: 53
+
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-dns-egress
+  namespace: supabase
+  labels:
+    policy.khanect.omni/type: allow
+    policy.khanect.omni/service: dns
+spec:
+  podSelector: {}
+  policyTypes:
+    - Egress
+  egress:
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: kube-system
+          podSelector:
+            matchLabels:
+              k8s-app: kube-dns
+      ports:
+        - protocol: UDP
+          port: 53
+        - protocol: TCP
+          port: 53
+
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-dns-egress
+  namespace: data
+  labels:
+    policy.khanect.omni/type: allow
+    policy.khanect.omni/service: dns
+spec:
+  podSelector: {}
+  policyTypes:
+    - Egress
+  egress:
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: kube-system
+          podSelector:
+            matchLabels:
+              k8s-app: kube-dns
+      ports:
+        - protocol: UDP
+          port: 53
+        - protocol: TCP
+          port: 53
+
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-dns-egress
+  namespace: apps-staging
+  labels:
+    policy.khanect.omni/type: allow
+    policy.khanect.omni/service: dns
+spec:
+  podSelector: {}
+  policyTypes:
+    - Egress
+  egress:
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: kube-system
+          podSelector:
+            matchLabels:
+              k8s-app: kube-dns
+      ports:
+        - protocol: UDP
+          port: 53
+        - protocol: TCP
+          port: 53
+
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-dns-egress
+  namespace: apps-production
+  labels:
+    policy.khanect.omni/type: allow
+    policy.khanect.omni/service: dns
+spec:
+  podSelector: {}
+  policyTypes:
+    - Egress
+  egress:
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: kube-system
+          podSelector:
+            matchLabels:
+              k8s-app: kube-dns
+      ports:
+        - protocol: UDP
+          port: 53
+        - protocol: TCP
+          port: 53
+
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-dns-egress
+  namespace: observability
+  labels:
+    policy.khanect.omni/type: allow
+    policy.khanect.omni/service: dns
+spec:
+  podSelector: {}
+  policyTypes:
+    - Egress
+  egress:
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: kube-system
+          podSelector:
+            matchLabels:
+              k8s-app: kube-dns
+      ports:
+        - protocol: UDP
+          port: 53
+        - protocol: TCP
+          port: 53
+
+# =============================================================================
+# SECTION 3: INGRESS-NGINX TRAFFIC RULES
+# =============================================================================
+# Allow ingress-nginx to route traffic to application pods
+
+---
+# Allow ingress-nginx to reach apps-staging pods
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-ingress-nginx
+  namespace: apps-staging
+  labels:
+    policy.khanect.omni/type: allow
+    policy.khanect.omni/source: ingress-nginx
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/part-of: khanect-omni
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: platform
+          podSelector:
+            matchLabels:
+              app.kubernetes.io/name: ingress-nginx
+      ports:
+        - protocol: TCP
+          port: 80
+        - protocol: TCP
+          port: 8080
+
+---
+# Allow ingress-nginx to reach apps-production pods
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-ingress-nginx
+  namespace: apps-production
+  labels:
+    policy.khanect.omni/type: allow
+    policy.khanect.omni/source: ingress-nginx
+    policy.khanect.omni/hipaa: "true"
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/part-of: khanect-omni
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: platform
+          podSelector:
+            matchLabels:
+              app.kubernetes.io/name: ingress-nginx
+      ports:
+        - protocol: TCP
+          port: 80
+        - protocol: TCP
+          port: 8080
+        - protocol: TCP
+          port: 443
+
+# =============================================================================
+# SECTION 4: INTRA-NAMESPACE COMMUNICATION
+# =============================================================================
+# Allow pods within the same namespace to communicate
+
+---
+# Allow intra-namespace communication in apps-staging
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-intra-namespace
+  namespace: apps-staging
+  labels:
+    policy.khanect.omni/type: allow
+    policy.khanect.omni/scope: intra-namespace
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/part-of: khanect-omni
+  policyTypes:
+    - Ingress
+    - Egress
+  ingress:
+    - from:
+        - podSelector: {}
+  egress:
+    - to:
+        - podSelector: {}
+
+---
+# Allow intra-namespace communication in apps-production
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-intra-namespace
+  namespace: apps-production
+  labels:
+    policy.khanect.omni/type: allow
+    policy.khanect.omni/scope: intra-namespace
+    policy.khanect.omni/hipaa: "true"
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/part-of: khanect-omni
+  policyTypes:
+    - Ingress
+    - Egress
+  ingress:
+    - from:
+        - podSelector: {}
+  egress:
+    - to:
+        - podSelector: {}
+
+---
+# Allow intra-namespace communication in supabase
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-intra-namespace
+  namespace: supabase
+  labels:
+    policy.khanect.omni/type: allow
+    policy.khanect.omni/scope: intra-namespace
+    policy.khanect.omni/hipaa: "true"
+spec:
+  podSelector: {}
+  policyTypes:
+    - Ingress
+    - Egress
+  ingress:
+    - from:
+        - podSelector: {}
+  egress:
+    - to:
+        - podSelector: {}
+
+---
+# Allow intra-namespace communication in data
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-intra-namespace
+  namespace: data
+  labels:
+    policy.khanect.omni/type: allow
+    policy.khanect.omni/scope: intra-namespace
+    policy.khanect.omni/hipaa: "true"
+spec:
+  podSelector: {}
+  policyTypes:
+    - Ingress
+    - Egress
+  ingress:
+    - from:
+        - podSelector: {}
+  egress:
+    - to:
+        - podSelector: {}
+
+# =============================================================================
+# SECTION 5: CROSS-NAMESPACE DATA ACCESS
+# =============================================================================
+# Allow apps to access Supabase, Redis, and Temporal
+
+---
+# Allow apps-staging to access supabase
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-supabase-access
+  namespace: supabase
+  labels:
+    policy.khanect.omni/type: allow
+    policy.khanect.omni/source: apps-staging
+    policy.khanect.omni/service: postgresql
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/component: database
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: apps-staging
+      ports:
+        - protocol: TCP
+          port: 5432
+        - protocol: TCP
+          port: 6543  # PgBouncer
+
+---
+# Allow apps-production to access supabase
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-apps-production-access
+  namespace: supabase
+  labels:
+    policy.khanect.omni/type: allow
+    policy.khanect.omni/source: apps-production
+    policy.khanect.omni/service: postgresql
+    policy.khanect.omni/hipaa: "true"
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/component: database
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: apps-production
+      ports:
+        - protocol: TCP
+          port: 5432
+        - protocol: TCP
+          port: 6543  # PgBouncer
+
+---
+# Allow apps-staging to access data services (Redis, Temporal)
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-apps-staging-access
+  namespace: data
+  labels:
+    policy.khanect.omni/type: allow
+    policy.khanect.omni/source: apps-staging
+spec:
+  podSelector: {}
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: apps-staging
+      ports:
+        # Redis
+        - protocol: TCP
+          port: 6379
+        # Temporal Frontend
+        - protocol: TCP
+          port: 7233
+        # Temporal Web
+        - protocol: TCP
+          port: 8088
+
+---
+# Allow apps-production to access data services
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-apps-production-access
+  namespace: data
+  labels:
+    policy.khanect.omni/type: allow
+    policy.khanect.omni/source: apps-production
+    policy.khanect.omni/hipaa: "true"
+spec:
+  podSelector: {}
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: apps-production
+      ports:
+        - protocol: TCP
+          port: 6379
+        - protocol: TCP
+          port: 7233
+        - protocol: TCP
+          port: 8088
+
+---
+# Allow apps-staging to egress to supabase
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-supabase-egress
+  namespace: apps-staging
+  labels:
+    policy.khanect.omni/type: allow
+    policy.khanect.omni/destination: supabase
+    policy.khanect.omni/service: postgresql
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/part-of: khanect-omni
+  policyTypes:
+    - Egress
+  egress:
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: supabase
+      ports:
+        - protocol: TCP
+          port: 5432
+        - protocol: TCP
+          port: 6543
+
+---
+# Allow apps-production to egress to supabase
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-supabase-egress
+  namespace: apps-production
+  labels:
+    policy.khanect.omni/type: allow
+    policy.khanect.omni/destination: supabase
+    policy.khanect.omni/service: postgresql
+    policy.khanect.omni/hipaa: "true"
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/part-of: khanect-omni
+  policyTypes:
+    - Egress
+  egress:
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: supabase
+      ports:
+        - protocol: TCP
+          port: 5432
+        - protocol: TCP
+          port: 6543
+
+---
+# Allow apps-staging to egress to data services
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-data-egress
+  namespace: apps-staging
+  labels:
+    policy.khanect.omni/type: allow
+    policy.khanect.omni/destination: data
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/part-of: khanect-omni
+  policyTypes:
+    - Egress
+  egress:
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: data
+      ports:
+        - protocol: TCP
+          port: 6379
+        - protocol: TCP
+          port: 7233
+        - protocol: TCP
+          port: 8088
+
+---
+# Allow apps-production to egress to data services
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-data-egress
+  namespace: apps-production
+  labels:
+    policy.khanect.omni/type: allow
+    policy.khanect.omni/destination: data
+    policy.khanect.omni/hipaa: "true"
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/part-of: khanect-omni
+  policyTypes:
+    - Egress
+  egress:
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: data
+      ports:
+        - protocol: TCP
+          port: 6379
+        - protocol: TCP
+          port: 7233
+        - protocol: TCP
+          port: 8088
+
+# =============================================================================
+# SECTION 6: OBSERVABILITY ACCESS
+# =============================================================================
+# Allow observability tools to scrape metrics and collect logs
+
+---
+# Allow observability namespace to scrape metrics from all namespaces
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-observability-scrape
+  namespace: platform
+  labels:
+    policy.khanect.omni/type: allow
+    policy.khanect.omni/source: observability
+    policy.khanect.omni/service: metrics
+spec:
+  podSelector: {}
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: observability
+      ports:
+        - protocol: TCP
+          port: 9090
+        - protocol: TCP
+          port: 10254  # ingress-nginx metrics
+
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-observability-scrape
+  namespace: supabase
+  labels:
+    policy.khanect.omni/type: allow
+    policy.khanect.omni/source: observability
+    policy.khanect.omni/service: metrics
+spec:
+  podSelector: {}
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: observability
+      ports:
+        - protocol: TCP
+          port: 9090
+        - protocol: TCP
+          port: 9187  # postgres_exporter
+
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-observability-scrape
+  namespace: data
+  labels:
+    policy.khanect.omni/type: allow
+    policy.khanect.omni/source: observability
+    policy.khanect.omni/service: metrics
+spec:
+  podSelector: {}
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: observability
+      ports:
+        - protocol: TCP
+          port: 9090
+        - protocol: TCP
+          port: 9121  # redis_exporter
+
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-observability-scrape
+  namespace: apps-staging
+  labels:
+    policy.khanect.omni/type: allow
+    policy.khanect.omni/source: observability
+    policy.khanect.omni/service: metrics
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/part-of: khanect-omni
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: observability
+      ports:
+        - protocol: TCP
+          port: 9090
+        - protocol: TCP
+          port: 9091  # Pushgateway
+
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-observability-scrape
+  namespace: apps-production
+  labels:
+    policy.khanect.omni/type: allow
+    policy.khanect.omni/source: observability
+    policy.khanect.omni/service: metrics
+    policy.khanect.omni/hipaa: "true"
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/part-of: khanect-omni
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: observability
+      ports:
+        - protocol: TCP
+          port: 9090
+        - protocol: TCP
+          port: 9091
+
+---
+# Allow observability pods to scrape metrics and send data
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-observability-egress
+  namespace: observability
+  labels:
+    policy.khanect.omni/type: allow
+    policy.khanect.omni/service: observability
+spec:
+  podSelector: {}
+  policyTypes:
+    - Egress
+  egress:
+    # Scrape metrics from all namespaces
+    - to:
+        - namespaceSelector: {}
+      ports:
+        - protocol: TCP
+          port: 9090
+        - protocol: TCP
+          port: 10254
+        - protocol: TCP
+          port: 9187
+        - protocol: TCP
+          port: 9121
+        - protocol: TCP
+          port: 9091
+    # Push metrics to external (if needed)
+    - to:
+        - ipBlock:
+            cidr: 0.0.0.0/0
+      ports:
+        - protocol: TCP
+          port: 443
+
+# =============================================================================
+# SECTION 7: INTERNET ACCESS (CONTROLLED)
+# =============================================================================
+# Allow specific egress to internet for external APIs and webhooks
+
+---
+# Allow apps-production to access external APIs
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-internet-egress
+  namespace: apps-production
+  labels:
+    policy.khanect.omni/type: allow
+    policy.khanect.omni/destination: internet
+    policy.khanect.omni/hipaa: "true"
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/part-of: khanect-omni
+      network.khanect.omni/internet-access: "true"
+  policyTypes:
+    - Egress
+  egress:
+    - to:
+        - ipBlock:
+            cidr: 0.0.0.0/0
+            except:
+              - 10.0.0.0/8      # Private RFC1918
+              - 172.16.0.0/12   # Private RFC1918
+              - 192.168.0.0/16  # Private RFC1918
+      ports:
+        - protocol: TCP
+          port: 443
+        - protocol: TCP
+          port: 80
+
+---
+# Allow apps-staging to access external APIs
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-internet-egress
+  namespace: apps-staging
+  labels:
+    policy.khanect.omni/type: allow
+    policy.khanect.omni/destination: internet
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/part-of: khanect-omni
+  policyTypes:
+    - Egress
+  egress:
+    - to:
+        - ipBlock:
+            cidr: 0.0.0.0/0
+            except:
+              - 10.0.0.0/8
+              - 172.16.0.0/12
+              - 192.168.0.0/16
+      ports:
+        - protocol: TCP
+          port: 443
+        - protocol: TCP
+          port: 80

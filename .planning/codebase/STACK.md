@@ -1,190 +1,237 @@
-# Khanect Omni Health - Technology Stack
-Last Updated: 2026-02-26
+# Technology Stack
 
+**Analysis Date:** 2026-02-28
 
-> Multi-tenant Hospital Management SaaS Platform
-> **Last Updated**: February 23, 2026
+## Languages
 
-## Core Technologies
+**TypeScript (Primary - Frontend)**
+- Version: 5.9.2
+- Used in: `apps/web/` Next.js frontend, `apps/mobile-patient/`, `apps/mobile-staff/` React Native apps, `packages/shared/` shared types
+- JSX/TSX for React components
 
-| Category | Technology | Version | Notes |
-|----------|------------|---------|-------|
-| **Runtime** | Bun | Latest | Package manager and script runner |
-| **Monorepo** | Bun Workspaces | - | apps/* and packages/* |
+**Go (Backend - Microservices)**
+- Version: 1.22
+- Used in: `services/backend/` with Encore.dev framework
+- Modules: `auth/`, `appointments/`, `patients/`, `billing/`, `abdm/`, `inventory/`, `reports/`, `rbac/`, `tenant/`, `observability/`, `fhir/`, `security/`
+- Key dependencies: `encore.dev v1.46.2`, `github.com/golang-jwt/jwt/v5 v5.2.0`, `github.com/jackc/pgx/v5 v5.5.5` (PostgreSQL driver)
 
-## Web Application (`apps/web`)
+**Python (AI Service)**
+- Version: 3.8+ (not pinned)
+- Used in: `projects/feature-stack-migration/services/ai/` - FastAPI-based AI service
+- Framework: FastAPI 0.115.0 with Uvicorn 0.32.0 ASGI server
+- ML/AI: OpenAI API client 1.52.0, Anthropic Claude 0.39.0
 
-| Category | Technology | Version |
-|----------|------------|---------|
-| **Framework** | Next.js | 16.2.0 |
-| **React** | React | 19.2.3 |
-| **Language** | TypeScript | 5.8.2 |
-| **Styling** | Tailwind CSS | 4.0.14 |
-| **UI Components** | Base UI | ^1.0.0 |
-| **Animation** | Framer Motion | ^12.20.4 |
-| **Charts** | Recharts | ^3.7.0 |
-| **Icons** | Lucide React, Tabler Icons | ^0.563.0 / ^3.37.1 |
-| **Toast** | Sonner | ^2.0.7 |
-| **Drag/Drop** | @dnd-kit | ^6.3.1 |
-| **Validation** | Zod | ^4.3.6 |
-| **Error Tracking** | Sentry | ^10.40.0 |
+**SQL (Database)**
+- PostgreSQL (via Supabase)
+- Database migrations in `supabase/migrations/`
+- Schema includes: patients, appointments, invoices, users, push_tokens, audit_logs, consent_records, wards, inventory, reports tables
 
-### Key Dependencies
+## Runtime
 
-```typescript
-// Core Framework
-"next": "16.2.0"
-"react": "19.2.3"
-"react-dom": "19.2.3"
+**Environment:**
+- Node.js (version compatible with Next.js 16+)
+- Bun package manager and runtime (primary for monorepo)
+- Go 1.22 runtime for backend services
+- Python 3.8+ for AI service (Uvicorn ASGI)
+- Kubernetes 1.29+ for production deployment
 
-// Styling (Tailwind v4)
-"tailwindcss": "^4.0.14"
-"@tailwindcss/postcss": "^4"
-"tw-animate-css": "^1.4.0"
-"class-variance-authority": "^0.7.1"
-"tailwind-merge": "^3.4.0"
-"clsx": "^2.1.1"
+**Package Manager:**
+- Bun (primary for monorepo workspace)
+- npm/yarn compatible (Next.js, Mobile apps)
+- go mod (Go backend)
+- pip (Python AI service)
 
-// Database/Auth
-"@supabase/supabase-js": "^2.97.0"
-"@supabase/ssr": "^0.8.0"
+## Frameworks
 
-// UI Primitives (Base UI)
-"@base-ui-components/react": "^1.0.0"
+**Core Web:**
+- **Next.js** 16.1.6 (`apps/web/`) - React SSR with App Router, built-in API routes, middleware
+- **React** 19.2.3 (web) / 18.3.1 (mobile) - UI library
 
-// Observability
-"@sentry/nextjs": "^10.40.0"
+**Core Mobile:**
+- **React Native** 0.82.0 (`apps/mobile-patient/`, `apps/mobile-staff/`)
+- **Expo** 54.0.0 - Build system, runtime, tooling for iOS/Android
+- **Expo Router** 5.0.0 - Navigation for mobile
 
-// Animation
-"framer-motion": "^12.20.4"
-"gsap": "^3.14.2"
-```
+**Core Backend:**
+- **Encore.dev** 1.46.2 - Go microservices framework with automatic API generation, infrastructure as code
+- **FastAPI** 0.115.0 - Python async web framework (AI service)
 
-## Mobile Applications
+**UI & Styling:**
+- **Base UI** 1.2.0 + Base UI Components 1.0.0-rc.0 (`apps/web/`)
+- **Radix UI** 1.4.3 - Headless component library
+- **Tailwind CSS** 4.0.14 (web) / 3.4.0 (mobile)
+- **Tailwind PostCSS** 4 - PostCSS plugin
+- **NativeWind** 4.1.0 - Tailwind for React Native
 
-### Patient Mobile (`apps/mobile-patient`)
+**Form & Validation:**
+- **Zod** 4.3.6 - TypeScript schema validation
+- **Pydantic** 2.9.0 (Python AI service) - Data validation
 
-| Category | Technology | Version |
-|----------|------------|---------|
-| **Framework** | Expo | ~54.0.0 |
-| **React** | React | 18.3.1 |
-| **React Native** | React Native | 0.81.0 |
-| **Router** | Expo Router | ~5.0.0 |
-| **Styling** | NativeWind | ^4.1.0 |
-| **State** | Zustand | ^5.0.3 |
-| **Query** | TanStack Query | ^5.66.0 |
-| **Icons** | Lucide React Native | ^0.454.0 |
+**State Management:**
+- **Zustand** 5.0.3 (`apps/mobile-patient/`, `apps/mobile-staff/`)
+- **TanStack React Query** 5.66.0 (`apps/mobile-patient/`)
 
-### Staff Mobile (`apps/mobile-staff`)
+**Animation:**
+- **Framer Motion** 12.20.4 (`apps/web/`)
+- **GSAP** 3.14.2 (`apps/web/`)
+- **React Native Reanimated** 4.0.0 (mobile)
 
-| Category | Technology | Version |
-|----------|------------|---------|
-| **Framework** | Expo | ~54.0.0 |
-| **React Native** | React Native | 0.81.0 |
-| **Router** | Expo Router | ~5.0.0 |
-| **Styling** | NativeWind | ^4.1.0 |
-| **Camera** | expo-camera | ~17.0.0 |
-| **Scanner** | expo-barcode-scanner | ~15.0.0 |
+**Data & Utilities:**
+- **Recharts** 3.7.0 (charting, web)
+- **date-fns** 4.1.0 (date utilities)
+- **dnd-kit** 6.3.1 (drag-drop, web)
 
-### Mobile-Exclusive Dependencies
+**Icon Libraries:**
+- **lucide-react** 0.575.0 (web) / lucide-react-native 0.454.0 (mobile)
+- **@tabler/icons-react** 3.37.1 (web)
+- **@remixicon/react** 4.9.0 (web)
 
-```typescript
-// Core
-"expo": "~54.0.0"
-"expo-router": "~5.0.0"
-"nativewind": "^4.1.0"
+**Database & Auth:**
+- **@supabase/supabase-js** 2.97.0 - Supabase client (web, mobile)
+- **@supabase/ssr** 0.8.0 (`apps/web/`) - SSR utilities
+- **github.com/golang-jwt/jwt** v5.2.0 - JWT for Go
+- **python-jose** 3.3.0 - JWT for Python
 
-// Storage & Security
-"expo-secure-store": "~16.0.0"
-"expo-local-authentication": "~16.0.0"
-"@react-native-async-storage/async-storage": "^2.1.0"
+**Mobile Native Features:**
+- **@react-native-async-storage/async-storage** 2.1.0
+- **@react-native-community/netinfo** 12.0.1 - Network status
+- **expo-secure-store** 15.0.0 - Secure storage
+- **expo-local-authentication** 16.0.0 - Biometric auth
+- **expo-notifications** 0.30.0 - Push notifications
+- **expo-barcode-scanner** 14.0.1 (`apps/mobile-staff/`)
+- **expo-camera** 17.0.0 (`apps/mobile-staff/`)
+- **react-native-screens** 4.24.0
+- **react-native-safe-area-context** 5.0.0
+- **react-native-svg** 15.15.3
 
-// Notifications
-"expo-notifications": "~0.30.0"
+**Observability:**
+- **@sentry/nextjs** 10.39.0 (`apps/web/`) - Error tracking
+- **structlog** 24.4.0 (Python AI service) - Structured logging
 
-// Barcode/Scanning
-"expo-camera": "~17.0.0"
-"expo-barcode-scanner": "~15.0.0"
+**Testing:**
+- **vitest** 3.0.0 - Test runner (web, staff app)
+- **@testing-library/react** 16.0.0
+- **@testing-library/jest-dom** 6.6.0
+- **jsdom** 26.0.0
+- **pytest** 8.3.0 (Python)
+- **pytest-asyncio** 0.24.0
+- **pytest-cov** 5.0.0
 
-// Animation
-"react-native-reanimated": "~4.0.0"
-```
+**Build & Dev:**
+- **TypeScript** 5.9.2 - Type checking
+- **ESLint** 9 - Linting
+- **eslint-config-next** 16.1.6
+- **@vitejs/plugin-react** 4.3.0
+- **@tailwindcss/postcss** 4
 
-## Shared Package (`packages/shared`)
+**Python Dev Tools:**
+- **python-dotenv** 1.0.0 - Environment variables
+- **black** 24.10.0 - Code formatter
+- **ruff** 0.7.0 - Linter
+- **mypy** 1.13.0 - Type checker
 
-| Category | Technology | Version |
-|----------|------------|---------|
-| **Validation** | Zod | ^4.3.6 |
-| **Database** | Supabase JS Client | ^2.97.0 |
-| **Build** | TypeScript | ^5.8.2 |
+## Key Dependencies
 
-### Package Exports
+**Critical (Deployment Blocking):**
+- `@supabase/supabase-js` 2.97.0 - Database and auth
+- `next` 16.1.6 - Web framework
+- `react` 19.2.3, 18.3.1 - UI rendering
+- `encore.dev` 1.46.2 - Go backend runtime
+- `fastapi` 0.115.0 - AI service
 
-```typescript
-// Main exports
-"@khanect/shared"              // Main entry
-"@khanect/shared/types"        // Type definitions
-"@khanect/shared/validators"   // Zod schemas
-"@khanect/shared/supabase"     // Database types
-```
+**Infrastructure:**
+- `github.com/jackc/pgx/v5` v5.5.5 - PostgreSQL driver (Go)
+- `uvicorn[standard]` 0.32.0 - ASGI server (Python)
+- `@sentry/nextjs` 10.39.0 - Error tracking
 
-## Database
+**AI/ML:**
+- `openai` 1.52.0 - OpenAI integration
+- `anthropic` 0.39.0 - Claude integration
 
-| Category | Technology |
-|----------|------------|
-| **Database** | PostgreSQL (Supabase) |
-| **Auth** | Supabase Auth |
-| **Realtime** | Supabase Realtime |
-| **Storage** | Supabase Storage |
+**Integration Services:**
+- Resend - Email delivery
+- WhatsApp Business API - Messaging
+- Upstash Redis - Caching and rate limiting
 
-## Development Tools
+## Configuration
 
-| Category | Technology | Version |
-|----------|------------|---------|
-| **Linting** | ESLint | ^9 |
-| **Type Checking** | TypeScript | ^5.8.2 |
-| **Testing** | Vitest | ^3.0.0 |
-| **Formatting** | Built into ESLint |
+**Environment Variables:**
 
-## Theme System
+*Web Runtime (Critical):*
+- `NEXT_PUBLIC_SUPABASE_URL` - Supabase endpoint
+- `NEXT_PUBLIC_SUPABASE_ANON_KEY` - Public auth key
 
-The application supports multiple color themes:
-- **Slate** (default) - Cool gray tones
-- **Warm** - Warm brown tones  
-- **Cool** - Blue-gray tones
-- **Sage** - Green tones
-- **Rose** - Pink/rose tones
+*Web Runtime (Server/Deploy):*
+- `SUPABASE_SERVICE_ROLE_KEY` - Server database access
+- `UPSTASH_REDIS_REST_URL` - Redis endpoint
+- `UPSTASH_REDIS_REST_TOKEN` - Redis auth
 
-Each theme has both light and dark variants using CSS custom properties.
+*Integrations (Optional):*
+- `SENTRY_DSN` - Error tracking
+- `RESEND_API_KEY` - Email service
+- `RESEND_FROM_EMAIL` - Sender address
+- `WHATSAPP_TOKEN` - WhatsApp API
+- `WHATSAPP_PHONE_NUMBER_ID` - WhatsApp sender ID
+- `JOB_FAILURE_WEBHOOK_URL` - Job failure webhook
 
-## Version Matrix
+*Mobile Runtime:*
+- `EXPO_PUBLIC_SUPABASE_URL` - Supabase endpoint
+- `EXPO_PUBLIC_SUPABASE_ANON_KEY` - Public auth key
+- `EXPO_PUBLIC_API_URL` - Mobile API endpoint
 
-| Package | Web | Mobile-Patient | Mobile-Staff |
-|---------|-----|----------------|--------------|
-| **Next.js** | 16.2.0 | - | - |
-| **Expo** | - | ~54.0.0 | ~54.0.0 |
-| **React** | 19.2.3 | 18.3.1 | 18.3.1 |
-| **React Native** | - | 0.81.0 | 0.81.0 |
-| **Tailwind** | 4.0.14 | 3.4.0 | 3.4.0 |
-| **Zod** | ^4.3.6 | ^4.3.6 | - |
-| **Supabase JS** | ^2.97.0 | ^2.97.0 | - |
-| **TypeScript** | ^5.8.2 | ^5.8.2 | ^5.8.2 |
+*Python AI Service:*
+- `JWT_SECRET` - Supabase JWT secret
+- `OPENAI_API_KEY` - OpenAI key
+- `ANTHROPIC_API_KEY` - Anthropic key
+- `LOG_LEVEL` - Logging level
+- Additional rate limiting, CORS, and safety config
 
-## Recent Updates (February 2026)
+**Build Configuration:**
+- TypeScript: `tsconfig.json` in each app
+- Tailwind: Tailwind 4 with PostCSS
+- Next.js: Configured with Sentry (conditional)
+- Bun: Monorepo with workspaces
+- Encore: `encore.app` config file in `services/backend/`
+- FastAPI: Standard uvicorn/Python setup
 
-| Package | Previous | Updated To |
-|---------|----------|------------|
-| Next.js | 16.1.6 | 16.2.0 |
-| Expo | ~52.0.0 | ~54.0.0 |
-| React Native | 0.76.0 | 0.81.0 |
-| Supabase JS | ^2.93.3 | ^2.97.0 |
-| Framer Motion | ^12.29.2 | ^12.20.4 |
-| Sentry | ^10.39.0 | ^10.40.0 |
-| TypeScript | ^5.0 | ^5.8.2 |
-| React Query | ^5.62.0 | ^5.66.0 |
-| Zustand | ^5.0.0 | ^5.0.3 |
+**Web Runtime Preflight:**
+- Custom script: `scripts/run-web-command.mjs`
+- Verifies runtime before build/deploy
+
+## Platform Requirements
+
+**Development:**
+- Bun or Node.js + npm
+- Go 1.22+ (backend)
+- Python 3.8+ (AI service)
+- TypeScript 5.9.2
+- Docker (optional)
+- Terraform (infrastructure)
+
+**Production:**
+
+*Compute:*
+- DigitalOcean Kubernetes Service (DOKS) 1.29+
+- Multiple node pools (system, app, data)
+- Staging: 2-4 nodes (s-2vcpu-4gb)
+- Production: 3-10 nodes (s-4vcpu-8gb), HA control plane
+- Region: Bangalore (blr1) for India compliance
+
+*Data & Storage:*
+- Supabase (PostgreSQL managed)
+- DigitalOcean Spaces or Supabase Storage
+- Upstash Redis (serverless)
+
+*Infrastructure:*
+- Terraform 1.6.0+ (DigitalOcean 2.34.0+, Kubernetes 2.24.0+)
+- nginx-ingress for routing
+- cert-manager for TLS
+- DigitalOcean DNS
+
+*CI/CD:*
+- GitHub Actions (implied by contract tests)
+- Container registry for deployments
 
 ---
 
-**Note**: Mobile apps use Expo SDK 54 which requires React Native 0.81.0. Web app uses React 19.2.3 which is the latest stable version for Next.js 16.2.0.
-
+*Stack analysis: 2026-02-28*

@@ -1,0 +1,790 @@
+# =============================================================================
+# EVID-P09-logs-vector-20260227.yaml
+# Vector Log Collector for Khanect Omni Health
+# Phase 09: Observability And Incident Baseline
+# 
+# Description: Vector DaemonSet for log collection with PHI/PII redaction
+# Target: BLR1 DOKS Cluster, Namespace: observability
+# Compliance: HIPAA - PHI/PII redaction enforced
+# =============================================================================
+
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: observability
+  labels:
+    app.kubernetes.io/name: observability
+    app.kubernetes.io/part-of: khanect-platform
+    compliance: hipaa
+
+---
+# -----------------------------------------------------------------------------
+# Vector ConfigMap - Pipeline Configuration
+# -----------------------------------------------------------------------------
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: vector-config
+  namespace: observability
+  labels:
+    app.kubernetes.io/name: vector
+    app.kubernetes.io/component: config
+data:
+  vector.yaml: |
+    # Vector Configuration for Khanect Omni Health
+    # HIPAA Compliant Log Collection with PHI/PII Redaction
+
+    api:
+      enabled: true
+      address: "127.0.0.1:8686"
+      playground: false
+
+    # Data directory for buffering
+    data_dir: /vector-data-dir
+
+    # =============================================================================
+    # SOURCES
+    # =============================================================================
+    
+    sources:
+      # Kubernetes container logs
+      kubernetes_logs:
+        type: kubernetes_logs
+        pod_annotation_fields:
+          container_image: "container_image"
+          container_name: "container_name"
+          pod_name: "pod_name"
+          pod_namespace: "pod_namespace"
+          pod_labels: "pod_labels"
+        namespace_annotation_fields:
+          namespace_labels: "namespace_labels"
+        node_annotation_fields:
+          node_labels: "node_labels"
+        use_apiserver_cache: true
+        delay_deletion_ms: 60000
+        glob_minimum_cooldown_ms: 1000
+        ingestion_timestamp_field: ".ingestion_timestamp"
+        timezone: "UTC"
+
+      # Vector internal metrics
+      internal_metrics:
+        type: internal_metrics
+        scrape_interval_secs: 15
+        namespace: vector
+
+      # Host system logs (journald on systemd systems)
+      host_logs:
+        type: journald
+        journal_directory: /var/log/journal
+        current_boot_only: true
+        batch_size: 16
+
+    # =============================================================================
+    # TRANSFORMS
+    # =============================================================================
+
+    transforms:
+      # -----------------------------------------------------------------------------
+      # Transform: Parse and structure container logs
+      # -----------------------------------------------------------------------------
+      parse_container_logs:
+        type: remap
+        inputs:
+          - kubernetes_logs
+        source: |
+          # Initialize structured log object
+          . = {
+            "timestamp": .timestamp,
+            "source_type": "kubernetes",
+            "kubernetes": {
+              "pod_name": .pod_name,
+              "namespace": .pod_namespace,
+              "container_name": .container_name,
+              "container_image": .container_image,
+              "pod_labels": .pod_labels,
+              "node_name": .kubernetes.node_name
+            }
+          }
+
+          # Try to parse JSON logs
+          if is_string(.message) {
+            # Store original message for processing
+            original_message = string!(.message)
+            
+            # Attempt JSON parsing
+            parsed, err = parse_json(original_message)
+            if err == null {
+              # Successfully parsed JSON log
+              .structured = true
+              .log_level = parsed.level ?? parsed.level ?? "INFO"
+              .service = parsed.service ?? parsed.app ?? .kubernetes.container_name
+              .trace_id = parsed.trace_id ?? parsed.traceId ?? null
+              .message = parsed.message ?? original_message
+              .tenant_id = parsed.tenant_id ?? parsed.tenantId ?? null
+              .user_id = parsed.user_id ?? parsed.userId ?? null
+              .request_id = parsed.request_id ?? parsed.requestId ?? null
+              .duration_ms = parsed.duration_ms ?? parsed.duration ?? null
+              
+              # Preserve additional fields
+              .fields = parsed
+            } else {
+              # Plain text log - extract what we can
+              .structured = false
+              .message = original_message
+              .log_level = "INFO"
+              .service = .kubernetes.container_name
+              
+              # Try to detect log level from text patterns
+              if contains(string!(original_message), "ERROR") || contains(string!(original_message), "FATAL") {
+                .log_level = "ERROR"
+              } else if contains(string!(original_message), "WARN") {
+                .log_level = "WARN"
+              } else if contains(string!(original_message), "DEBUG") {
+                .log_level = "DEBUG"
+              }
+            }
+          }
+
+          # Normalize log level to uppercase
+          if exists(.log_level) {
+            .log_level = upcase(string!(.log_level))
+          }
+
+          # Add ingestion metadata
+          .vector_ingestion_timestamp = now()
+          .vector_hostname = get_hostname!()
+
+      # -----------------------------------------------------------------------------
+      # Transform: PHI/PII Redaction (HIPAA Compliant)
+      # -----------------------------------------------------------------------------
+      redact_phi:
+        type: remap
+        inputs:
+          - parse_container_logs
+        source: |
+          # HIPAA PHI/PII Redaction Rules
+          # All redaction happens BEFORE storage
+
+          # Helper function to redact Aadhaar numbers
+          redact_aadhaar = |msg| {
+            # Pattern: 1234-5678-9012 or 123456789012
+            replace(msg, r'\b(\d{4})[-\s]?(\d{4})[-\s]?(\d{4})\b', "XXXX-XXXX-$3")
+          }
+
+          # Helper function to redact phone numbers
+          redact_phone = |msg| {
+            # Indian phone numbers: +91-XXXXXXXXXX, 0XXXXXXXXXX, +91 XXXXX XXXXX
+            # Replace with XXX-XXX-last4
+            replace(msg, r'\b(?:\+91[-\s]?)?(?:0)?(\d{3})[-\s]?(\d{3})[-\s]?(\d{4})\b', "XXX-XXX-$3")
+          }
+
+          # Helper function to redact email addresses
+          redact_email = |msg| {
+            # Pattern: local@domain.com -> x***@domain.com
+            replace(msg, r'\b([a-zA-Z0-9._%+-])([a-zA-Z0-9._%+-]*)@([a-zA-Z0-9.-]+\.[a-zA-Z]{2,})\b', "$1***@$3")
+          }
+
+          # Helper function to redact names (common patterns)
+          redact_names = |msg| {
+            # Simple name patterns - replace with [REDACTED-NAME]
+            # Note: This is a basic implementation; production may need ML-based NER
+            m = msg
+            m = replace(m, r'"name"\s*:\s*"[^"]+"', '"name":"[REDACTED-NAME]"')
+            m = replace(m, r'"fullName"\s*:\s*"[^"]+"', '"fullName":"[REDACTED-NAME]"')
+            m = replace(m, r'"firstName"\s*:\s*"[^"]+"', '"firstName":"[REDACTED-NAME]"')
+            m = replace(m, r'"lastName"\s*:\s*"[^"]+"', '"lastName":"[REDACTED-NAME]"')
+            m = replace(m, r'"patientName"\s*:\s*"[^"]+"', '"patientName":"[REDACTED-NAME]"')
+            m = replace(m, r'"doctorName"\s*:\s*"[^"]+"', '"doctorName":"[REDACTED-NAME]"')
+            m = replace(m, r'Name:\s*[^\s,]+', "Name: [REDACTED-NAME]")
+            m
+          }
+
+          # Helper function to redact addresses
+          redact_address = |msg| {
+            m = msg
+            m = replace(m, r'"address"\s*:\s*"[^"]+"', '"address":"[REDACTED-ADDRESS]"')
+            m = replace(m, r'"addressLine1"\s*:\s*"[^"]+"', '"addressLine1":"[REDACTED-ADDRESS]"')
+            m = replace(m, r'"addressLine2"\s*:\s*"[^"]+"', '"addressLine2":"[REDACTED-ADDRESS]"')
+            m = replace(m, r'"street"\s*:\s*"[^"]+"', '"street":"[REDACTED-ADDRESS]"')
+            m = replace(m, r'"city"\s*:\s*"[^"]+"', '"city":"[REDACTED]"')
+            m = replace(m, r'"pincode"\s*:\s*"[^"]+"', '"pincode":"[REDACTED]"')
+            m = replace(m, r'"postalCode"\s*:\s*"[^"]+"', '"postalCode":"[REDACTED]"')
+            m
+          }
+
+          # Helper function to redact medical record numbers
+          redact_mrn = |msg| {
+            m = msg
+            m = replace(m, r'"mrn"\s*:\s*"[^"]+"', '"mrn":"[REDACTED-MRN]"')
+            m = replace(m, r'"medicalRecordNumber"\s*:\s*"[^"]+"', '"medicalRecordNumber":"[REDACTED-MRN]"')
+            m = replace(m, r'"patientId"\s*:\s*"[^"]+"', '"patientId":"[REDACTED-ID]"')
+            m
+          }
+
+          # Helper function to redact UPI/Financial info
+          redact_financial = |msg| {
+            m = msg
+            # UPI IDs
+            m = replace(m, r'\b[a-zA-Z0-9._-]+@[a-zA-Z]+\b', "[REDACTED-UPI]")
+            # Account numbers (keep last 4)
+            m = replace(m, r'"accountNumber"\s*:\s*"[^"]+"', '"accountNumber":"[REDACTED]"')
+            m = replace(m, r'"cardNumber"\s*:\s*"[^"]+"', '"cardNumber":"[REDACTED]"')
+            m
+          }
+
+          # Apply redactions to message
+          if exists(.message) && is_string(.message) {
+            msg = string!(.message)
+            msg = redact_aadhaar(msg)
+            msg = redact_phone(msg)
+            msg = redact_email(msg)
+            msg = redact_names(msg)
+            msg = redact_address(msg)
+            msg = redact_mrn(msg)
+            msg = redact_financial(msg)
+            .message = msg
+          }
+
+          # Apply redactions to nested fields object if exists
+          if exists(.fields) {
+            fields_str = encode_json(.fields)
+            fields_str = redact_aadhaar(fields_str)
+            fields_str = redact_phone(fields_str)
+            fields_str = redact_email(fields_str)
+            fields_str = redact_names(fields_str)
+            fields_str = redact_address(fields_str)
+            fields_str = redact_mrn(fields_str)
+            fields_str = redact_financial(fields_str)
+            .fields, err = parse_json(fields_str)
+            if err != null {
+              # If parsing fails, remove fields to be safe
+              del(.fields)
+            }
+          }
+
+          # Mark as redacted
+          .phi_redacted = true
+          .redaction_timestamp = now()
+
+          # Skip redaction for allowlisted non-PHI services (e.g., infrastructure)
+          non_phi_services = ["kube-proxy", "coredns", "metrics-server", "calico-node"]
+          if includes(non_phi_services, .kubernetes.container_name) {
+            .phi_redacted = false
+          }
+
+      # -----------------------------------------------------------------------------
+      # Transform: Route logs by severity and service type
+      # -----------------------------------------------------------------------------
+      route_by_severity:
+        type: route
+        inputs:
+          - redact_phi
+        route:
+          fatal: '.log_level == "FATAL"'
+          error: '.log_level == "ERROR"'
+          warn: '.log_level == "WARN"'
+          info: '.log_level == "INFO"'
+          debug: '.log_level == "DEBUG"'
+
+      # -----------------------------------------------------------------------------
+      # Transform: Enrich with metadata for healthcare services
+      # -----------------------------------------------------------------------------
+      enrich_healthcare_logs:
+        type: remap
+        inputs:
+          - route_by_severity.*
+        source: |
+          # Add healthcare-specific metadata
+          healthcare_services = ["web", "api", "mobile-patient", "mobile-staff", "abdm-adapter"]
+          
+          if exists(.service) && includes(healthcare_services, .service) {
+            .is_healthcare_service = true
+            .compliance_framework = "HIPAA"
+            .data_classification = "PHI"
+          } else {
+            .is_healthcare_service = false
+          }
+
+          # Add log retention classification
+          if .log_level == "FATAL" || .log_level == "ERROR" {
+            .retention_class = "long_term"
+            .retention_days = 365
+          } else {
+            .retention_class = "standard"
+            .retention_days = 90
+          }
+
+          # Calculate message hash for deduplication
+          .message_hash = sha256(string!(.message))
+
+    # =============================================================================
+    # SINKS
+    # =============================================================================
+
+    sinks:
+      # -----------------------------------------------------------------------------
+      # Sink: Loki - Primary log storage
+      # -----------------------------------------------------------------------------
+      loki:
+        type: loki
+        inputs:
+          - enrich_healthcare_logs
+        endpoint: http://loki:3100
+        encoding:
+          codec: json
+          timestamp_format: rfc3339
+        labels:
+          source: "{{ source_type }}"
+          service: "{{ service }}"
+          namespace: "{{ kubernetes.namespace }}"
+          pod: "{{ kubernetes.pod_name }}"
+          container: "{{ kubernetes.container_name }}"
+          level: "{{ log_level }}"
+          healthcare_service: "{{ is_healthcare_service }}"
+          retention_class: "{{ retention_class }}"
+        remove_label_fields: true
+        out_of_order_action: accept
+        batch:
+          max_bytes: 1048576  # 1MB
+          max_events: 10000
+          timeout_secs: 1
+        buffer:
+          type: disk
+          max_size: 10737418240  # 10GB
+          when_full: block
+        request:
+          concurrency: 10
+          retry_attempts: 5
+          retry_max_duration_secs: 300
+          timeout_secs: 30
+        healthcheck:
+          enabled: true
+          uri: http://loki:3100/ready
+
+      # -----------------------------------------------------------------------------
+      # Sink: Prometheus metrics for Vector internal metrics
+      # -----------------------------------------------------------------------------
+      prometheus:
+        type: prometheus_exporter
+        inputs:
+          - internal_metrics
+        address: 0.0.0.0:9598
+        flush_period_secs: 60
+
+      # -----------------------------------------------------------------------------
+      # Sink: Console output for fatal errors (immediate visibility)
+      # -----------------------------------------------------------------------------
+      console_fatal:
+        type: console
+        inputs:
+          - route_by_severity.fatal
+        encoding:
+          codec: json
+          pretty: true
+          timestamp_format: rfc3339
+        target: stderr
+
+---
+# -----------------------------------------------------------------------------
+# Vector ServiceAccount
+# -----------------------------------------------------------------------------
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: vector
+  namespace: observability
+  labels:
+    app.kubernetes.io/name: vector
+
+---
+# -----------------------------------------------------------------------------
+# Vector ClusterRole (for accessing Kubernetes resources)
+# -----------------------------------------------------------------------------
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: vector
+  labels:
+    app.kubernetes.io/name: vector
+rules:
+  - apiGroups: [""]
+    resources:
+      - namespaces
+      - pods
+      - pods/log
+      - nodes
+      - nodes/proxy
+    verbs:
+      - get
+      - list
+      - watch
+  - apiGroups: ["apps"]
+    resources:
+      - replicasets
+      - deployments
+      - daemonsets
+      - statefulsets
+    verbs:
+      - get
+      - list
+      - watch
+
+---
+# -----------------------------------------------------------------------------
+# Vector ClusterRoleBinding
+# -----------------------------------------------------------------------------
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: vector
+  labels:
+    app.kubernetes.io/name: vector
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: vector
+subjects:
+  - kind: ServiceAccount
+    name: vector
+    namespace: observability
+
+---
+# -----------------------------------------------------------------------------
+# Vector DaemonSet - Runs on all nodes
+# -----------------------------------------------------------------------------
+apiVersion: apps/v1
+kind: DaemonSet
+metadata:
+  name: vector
+  namespace: observability
+  labels:
+    app.kubernetes.io/name: vector
+    app.kubernetes.io/component: agent
+    app.kubernetes.io/part-of: observability
+spec:
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: vector
+  updateStrategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 1
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: vector
+        app.kubernetes.io/component: agent
+        app.kubernetes.io/part-of: observability
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "9598"
+        prometheus.io/path: "/metrics"
+    spec:
+      serviceAccountName: vector
+      hostNetwork: true
+      dnsPolicy: ClusterFirstWithHostNet
+      securityContext:
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: vector
+          image: timberio/vector:0.35.0-distroless-libc
+          imagePullPolicy: IfNotPresent
+          args:
+            - --config
+            - /etc/vector/vector.yaml
+          env:
+            - name: VECTOR_LOG
+              value: "warn"
+            - name: VECTOR_INTERNAL_METRICS_ENABLED
+              value: "true"
+            - name: VECTOR_REQUIRE_HEALTHY
+              value: "true"
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              cpu: 500m
+              memory: 512Mi
+          volumeMounts:
+            - name: vector-config
+              mountPath: /etc/vector
+              readOnly: true
+            - name: var-log
+              mountPath: /var/log
+              readOnly: true
+            - name: var-lib
+              mountPath: /var/lib
+              readOnly: true
+            - name: data
+              mountPath: /vector-data-dir
+            - name: proc
+              mountPath: /host/proc
+              readOnly: true
+            - name: sys
+              mountPath: /host/sys
+              readOnly: true
+          ports:
+            - name: metrics
+              containerPort: 9598
+              protocol: TCP
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 8686
+            initialDelaySeconds: 30
+            periodSeconds: 30
+            timeoutSeconds: 5
+            failureThreshold: 3
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 8686
+            initialDelaySeconds: 10
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 3
+      volumes:
+        - name: vector-config
+          configMap:
+            name: vector-config
+        - name: var-log
+          hostPath:
+            path: /var/log
+        - name: var-lib
+          hostPath:
+            path: /var/lib
+        - name: data
+          hostPath:
+            path: /var/lib/vector
+            type: DirectoryOrCreate
+        - name: proc
+          hostPath:
+            path: /proc
+        - name: sys
+          hostPath:
+            path: /sys
+      tolerations:
+        - operator: Exists
+          effect: NoSchedule
+      affinity:
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+              - matchExpressions:
+                  - key: kubernetes.io/os
+                    operator: In
+                    values:
+                      - linux
+
+---
+# -----------------------------------------------------------------------------
+# Vector Aggregator Service (for high-volume buffering)
+# -----------------------------------------------------------------------------
+apiVersion: v1
+kind: Service
+metadata:
+  name: vector-aggregator
+  namespace: observability
+  labels:
+    app.kubernetes.io/name: vector
+    app.kubernetes.io/component: aggregator
+spec:
+  selector:
+    app.kubernetes.io/name: vector
+  ports:
+    - name: api
+      port: 8686
+      targetPort: 8686
+      protocol: TCP
+    - name: metrics
+      port: 9598
+      targetPort: 9598
+      protocol: TCP
+  clusterIP: None
+
+---
+# -----------------------------------------------------------------------------
+# Vector Aggregator StatefulSet (optional - for high availability)
+# -----------------------------------------------------------------------------
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: vector-aggregator
+  namespace: observability
+  labels:
+    app.kubernetes.io/name: vector
+    app.kubernetes.io/component: aggregator
+spec:
+  serviceName: vector-aggregator
+  replicas: 2
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: vector-aggregator
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: vector-aggregator
+        app.kubernetes.io/component: aggregator
+    spec:
+      serviceAccountName: vector
+      securityContext:
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+      containers:
+        - name: vector
+          image: timberio/vector:0.35.0-distroless-libc
+          args:
+            - --config
+            - /etc/vector/vector.yaml
+          env:
+            - name: VECTOR_LOG
+              value: "info"
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
+          resources:
+            requests:
+              cpu: 250m
+              memory: 256Mi
+            limits:
+              cpu: 1000m
+              memory: 1Gi
+          volumeMounts:
+            - name: vector-config
+              mountPath: /etc/vector
+              readOnly: true
+            - name: data
+              mountPath: /vector-data-dir
+          ports:
+            - name: api
+              containerPort: 8686
+            - name: metrics
+              containerPort: 9598
+  volumeClaimTemplates:
+    - metadata:
+        name: data
+      spec:
+        accessModes: ["ReadWriteOnce"]
+        resources:
+          requests:
+            storage: 10Gi
+
+---
+# -----------------------------------------------------------------------------
+# Vector NetworkPolicy (restrict egress to only necessary endpoints)
+# -----------------------------------------------------------------------------
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: vector-network-policy
+  namespace: observability
+  labels:
+    app.kubernetes.io/name: vector
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: vector
+  policyTypes:
+    - Ingress
+    - Egress
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              name: observability
+      ports:
+        - protocol: TCP
+          port: 9598
+        - protocol: TCP
+          port: 8686
+  egress:
+    # Allow DNS
+    - to: []
+      ports:
+        - protocol: UDP
+          port: 53
+        - protocol: TCP
+          port: 53
+    # Allow access to Kubernetes API
+    - to:
+        - namespaceSelector: {}
+          podSelector:
+            matchLabels:
+              component: apiserver
+      ports:
+        - protocol: TCP
+          port: 443
+    # Allow access to Loki
+    - to:
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/name: loki
+      ports:
+        - protocol: TCP
+          port: 3100
+    # Allow access to Prometheus
+    - to:
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/name: prometheus
+      ports:
+        - protocol: TCP
+          port: 9090
+
+---
+# -----------------------------------------------------------------------------
+# Vector PodDisruptionBudget
+# -----------------------------------------------------------------------------
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: vector
+  namespace: observability
+  labels:
+    app.kubernetes.io/name: vector
+spec:
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: vector
+  minAvailable: 1
+
+---
+# -----------------------------------------------------------------------------
+# Vector Prometheus ServiceMonitor (for metrics collection)
+# -----------------------------------------------------------------------------
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: vector
+  namespace: observability
+  labels:
+    app.kubernetes.io/name: vector
+spec:
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: vector
+  endpoints:
+    - port: metrics
+      path: /metrics
+      interval: 15s
+      scrapeTimeout: 10s
+      honorLabels: true
+      metricRelabelings:
+        - sourceLabels: [__name__]
+          regex: 'vector_.*'
+          action: keep

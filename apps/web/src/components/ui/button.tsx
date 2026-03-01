@@ -55,7 +55,6 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
       return React.cloneElement(render, {
         ...props,
         className: cn(classes, (render.props as { className?: string }).className),
-        ref,
       })
     }
 

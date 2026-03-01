@@ -1,0 +1,1009 @@
+# EVID-P05-contracts-ai-copilot-20260227.yaml
+# AI Clinical Copilot Service API Contracts
+# FastAPI + Agno-based Clinical Copilot Agent
+# OpenAPI 3.1.0
+
+openapi: 3.1.0
+info:
+  title: Khanect AI Clinical Copilot Service
+  description: |
+    Clinical AI copilot for healthcare providers. Provides contextual
+    assistance, document summarization, and real-time clinical decision support.
+    Built with FastAPI and Agno framework.
+  version: 1.0.0
+  contact:
+    name: Khanect Omni Health Platform
+  license:
+    name: Proprietary
+
+servers:
+  - url: https://api.khanect.health/v1/ai
+    description: Production AI Service
+  - url: https://api-staging.khanect.health/v1/ai
+    description: Staging AI Service
+
+security:
+  - bearerAuth: []
+    tenantId: []
+
+paths:
+  /copilot/assist:
+    post:
+      summary: Contextual Clinical Assistance
+      description: |
+        Provides AI-powered clinical assistance based on patient context
+        and current task. Supports diagnosis suggestions, treatment guidelines,
+        drug interactions, and clinical documentation help.
+      operationId: clinicalAssist
+      tags:
+        - Copilot
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AssistRequest'
+            examples:
+              diagnosisHelp:
+                summary: Diagnosis Assistance
+                value:
+                  context:
+                    patientId: "pat-78901"
+                    patientName: "Rajesh Kumar"
+                    age: 62
+                    gender: "MALE"
+                    currentEncounter:
+                      type: "OPD_FOLLOWUP"
+                      chiefComplaint: "Chest pain on exertion"
+                      vitals:
+                        bp: "145/90"
+                        hr: 88
+                    relevantHistory:
+                      - "Hypertension (2019)"
+                      - "Type 2 Diabetes (2020)"
+                    currentMedications:
+                      - "Metformin 500mg BD"
+                      - "Amlodipine 5mg OD"
+                    recentLabs:
+                      - name: "HbA1c"
+                        value: "7.2%"
+                        date: "2026-01-15"
+                  query: "What are the most likely differential diagnoses given the chest pain on exertion with these risk factors?"
+                  task:
+                    type: "DIAGNOSIS_SUPPORT"
+                    priority: "NORMAL"
+              documentationHelp:
+                summary: Documentation Assistance
+                value:
+                  context:
+                    patientId: "pat-78901"
+                    currentEncounter:
+                      type: "INITIAL_CONSULTATION"
+                  query: "Help me write a structured clinical note for a 45-year-old with new-onset migraine"
+                  task:
+                    type: "DOCUMENTATION"
+                    priority: "NORMAL"
+      responses:
+        '200':
+          description: Clinical assistance response
+          headers:
+            X-RateLimit-Limit:
+              $ref: '#/components/headers/X-RateLimit-Limit'
+            X-RateLimit-Remaining:
+              $ref: '#/components/headers/X-RateLimit-Remaining'
+            X-RateLimit-Reset:
+              $ref: '#/components/headers/X-RateLimit-Reset'
+            X-Request-ID:
+              $ref: '#/components/headers/X-Request-ID'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AssistResponse'
+              examples:
+                diagnosisResponse:
+                  summary: Diagnosis Assistance Response
+                  value:
+                    assistanceText: |
+                      Based on the patient's presentation of chest pain on exertion with cardiovascular risk factors (hypertension, diabetes, age >60, male), the primary differential diagnoses to consider are:
+
+                      1. **Stable Angina Pectoris** (Most likely)
+                         - Typical exertional chest pain in high-risk patient
+                         - Recommendation: Exercise stress test or coronary CT
+
+                      2. **Acute Coronary Syndrome** (Rule out)
+                         - Must exclude given risk profile
+                         - Check troponins if any rest pain
+
+                      3. **Hypertensive Heart Disease**
+                         - Elevated BP with exertional symptoms
+
+                      Red flags requiring immediate attention:
+                      - Pain at rest or increasing frequency
+                      - Associated dyspnea, diaphoresis, or nausea
+                      - Pain radiating to arm, jaw, or back
+                    references:
+                      - title: "2021 AHA/ACC Chest Pain Guidelines"
+                        source: "American Heart Association"
+                        url: "https://professional.heart.org/chest-pain-guidelines"
+                        relevanceScore: 0.95
+                      - title: "ESC Guidelines on Cardiovascular Prevention"
+                        source: "European Society of Cardiology"
+                        url: "https://escardio.org/guidelines"
+                        relevanceScore: 0.88
+                    suggestedActions:
+                      - action: "ORDER_TEST"
+                        description: "Order exercise stress test"
+                        priority: "HIGH"
+                      - action: "PRESCRIBE"
+                        description: "Consider aspirin 75mg daily"
+                        priority: "MEDIUM"
+                        warnings:
+                          - "Verify no contraindications before prescribing"
+                    confidence: 0.87
+                    disclaimer: "This is AI-assisted guidance. Clinical judgment required."
+                    modelVersion: "copilot-v3.2.0"
+                    processedAt: "2026-02-27T14:30:00Z"
+                    requestId: "req-copilot-abc456"
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '429':
+          $ref: '#/components/responses/RateLimitExceeded'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  /copilot/summarize:
+    post:
+      summary: Generate Clinical Summary
+      description: |
+        Generates concise summaries of clinical documents, patient histories,
+        lab results, or consultations. Supports multiple summary types
+        and detail levels.
+      operationId: generateSummary
+      tags:
+        - Copilot
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SummarizeRequest'
+            examples:
+              patientSummary:
+                summary: Patient History Summary
+                value:
+                  documentType: "PATIENT_HISTORY"
+                  content:
+                    patientId: "pat-78901"
+                    lookbackPeriod: "2_YEARS"
+                  summaryOptions:
+                    format: "STRUCTURED"
+                    detailLevel: "COMPREHENSIVE"
+                    include:
+                      - DIAGNOSES
+                      - MEDICATIONS
+                      - PROCEDURES
+                      - LABS
+                    maxLength: 2000
+              dischargeSummary:
+                summary: Discharge Summary Request
+                value:
+                  documentType: "DISCHARGE_NOTE"
+                  content:
+                    admissionId: "adm-12345"
+                    narrative: "Patient admitted for acute appendicitis..."
+                  summaryOptions:
+                    format: "BULLET_POINTS"
+                    detailLevel: "EXECUTIVE"
+                    maxLength: 500
+      responses:
+        '200':
+          description: Generated summary
+          headers:
+            X-RateLimit-Limit:
+              $ref: '#/components/headers/X-RateLimit-Limit'
+            X-RateLimit-Remaining:
+              $ref: '#/components/headers/X-RateLimit-Remaining'
+            X-RateLimit-Reset:
+              $ref: '#/components/headers/X-RateLimit-Reset'
+            X-Request-ID:
+              $ref: '#/components/headers/X-Request-ID'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SummarizeResponse'
+              examples:
+                patientSummaryResponse:
+                  summary: Patient Summary Response
+                  value:
+                    summaryText: |
+                      **Patient Summary: Rajesh Kumar (62M)**
+
+                      **Active Diagnoses:**
+                      • Hypertension (dx 2019, controlled on Amlodipine)
+                      • Type 2 Diabetes Mellitus (dx 2020, HbA1c 7.2%)
+
+                      **Current Medications:**
+                      • Metformin 500mg twice daily
+                      • Amlodipine 5mg once daily
+
+                      **Recent Encounters:**
+                      • 2026-01-15: Routine diabetes follow-up
+                      • 2025-12-03: Hypertension check
+
+                      **Key Labs (last 6 months):**
+                      • HbA1c: 7.2% (target <7%)
+                      • Creatinine: 1.1 mg/dL
+                      • LDL: 98 mg/dL
+
+                      **Care Gaps:**
+                      ⚠️ Due for annual eye exam
+                      ⚠️ Lipid panel >6 months old
+                    keyPoints:
+                      - "Well-controlled diabetes (HbA1c 7.2%)"
+                      - "Hypertension adequately managed"
+                      - "Two care gaps identified"
+                    structuredData:
+                      diagnoses:
+                        - name: "Hypertension"
+                          icd10: "I10"
+                          status: "ACTIVE"
+                        - name: "Type 2 Diabetes"
+                          icd10: "E11.9"
+                          status: "ACTIVE"
+                    sourceReferences:
+                      - sourceType: "DIAGNOSIS"
+                        count: 2
+                        dateRange:
+                          from: "2026-01-15"
+                          to: "2026-02-27"
+                    modelVersion: "copilot-v3.2.0"
+                    processedAt: "2026-02-27T14:35:00Z"
+                    requestId: "req-copilot-summary-xyz789"
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '429':
+          $ref: '#/components/responses/RateLimitExceeded'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  /copilot/stream:
+    get:
+      summary: WebSocket Real-time Copilot Stream
+      description: |
+        WebSocket endpoint for real-time clinical assistance streaming.
+        Maintains conversation context and provides incremental responses.
+        Connection requires JWT authentication in subprotocol.
+      operationId: copilotStream
+      tags:
+        - Copilot
+      parameters:
+        - name: patientId
+          in: query
+          schema:
+            type: string
+          description: Patient context for the session
+        - name: encounterId
+          in: query
+          schema:
+            type: string
+          description: Current encounter context
+      responses:
+        '101':
+          description: WebSocket connection established
+          headers:
+            Sec-WebSocket-Protocol:
+              schema:
+                type: string
+              description: JWT authentication protocol
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '429':
+          $ref: '#/components/responses/RateLimitExceeded'
+
+  /copilot/drug-check:
+    post:
+      summary: Drug Interaction Check
+      description: |
+        Checks for drug-drug interactions, contraindications, and
+        allergy alerts based on patient medication profile.
+      operationId: checkDrugInteractions
+      tags:
+        - Copilot
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DrugCheckRequest'
+      responses:
+        '200':
+          description: Drug interaction analysis
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DrugCheckResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '429':
+          $ref: '#/components/responses/RateLimitExceeded'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: JWT with claims - sub, tenant_id, provider_id, roles
+    tenantId:
+      type: apiKey
+      in: header
+      name: X-Tenant-ID
+
+  schemas:
+    # Request Schemas
+    AssistRequest:
+      type: object
+      required:
+        - query
+      properties:
+        context:
+          $ref: '#/components/schemas/ClinicalContext'
+        query:
+          type: string
+          maxLength: 5000
+          description: Clinical query or request for assistance
+        task:
+          $ref: '#/components/schemas/AssistTask'
+        conversationId:
+          type: string
+          description: For multi-turn conversations
+        previousMessages:
+          type: array
+          maxItems: 20
+          items:
+            $ref: '#/components/schemas/ConversationMessage'
+
+    ClinicalContext:
+      type: object
+      properties:
+        patientId:
+          type: string
+        patientName:
+          type: string
+        age:
+          type: integer
+        gender:
+          type: string
+          enum: [MALE, FEMALE, OTHER, UNKNOWN]
+        currentEncounter:
+          $ref: '#/components/schemas/EncounterContext'
+        relevantHistory:
+          type: array
+          items:
+            type: string
+        currentMedications:
+          type: array
+          items:
+            type: string
+        allergies:
+          type: array
+          items:
+            type: string
+        recentLabs:
+          type: array
+          items:
+            $ref: '#/components/schemas/LabResult'
+        imagingResults:
+          type: array
+          items:
+            $ref: '#/components/schemas/ImagingResult'
+
+    EncounterContext:
+      type: object
+      properties:
+        encounterId:
+          type: string
+        type:
+          type: string
+          enum:
+            - INITIAL_CONSULTATION
+            - OPD_FOLLOWUP
+            - EMERGENCY
+            - INPATIENT_ROUND
+            - DISCHARGE
+            - PREOPERATIVE
+            - POSTOPERATIVE
+            - TELEMEDICINE
+        chiefComplaint:
+          type: string
+        vitals:
+          type: object
+          properties:
+            bp:
+              type: string
+            hr:
+              type: integer
+            rr:
+              type: integer
+            temp:
+              type: number
+            spo2:
+              type: integer
+            pain:
+              type: integer
+
+    LabResult:
+      type: object
+      properties:
+        name:
+          type: string
+        value:
+          type: string
+        unit:
+          type: string
+        referenceRange:
+          type: string
+        date:
+          type: string
+          format: date
+        isAbnormal:
+          type: boolean
+
+    ImagingResult:
+      type: object
+      properties:
+        type:
+          type: string
+          enum: [XRAY, CT, MRI, ULTRASOUND, ECG, ECHO, OTHER]
+        description:
+          type: string
+        findings:
+          type: string
+        impression:
+          type: string
+        date:
+          type: string
+          format: date
+
+    AssistTask:
+      type: object
+      required:
+        - type
+      properties:
+        type:
+          type: string
+          enum:
+            - DIAGNOSIS_SUPPORT
+            - TREATMENT_GUIDELINES
+            - DRUG_INFO
+            - DOCUMENTATION
+            - CODING_ASSISTANCE
+            - REFERRAL_GUIDANCE
+            - PROCEDURE_PREP
+            - FOLLOWUP_PLANNING
+        priority:
+          type: string
+          enum: [LOW, NORMAL, HIGH, URGENT]
+          default: NORMAL
+        specialty:
+          type: string
+          description: Medical specialty context
+
+    ConversationMessage:
+      type: object
+      required:
+        - role
+        - content
+      properties:
+        role:
+          type: string
+          enum: [USER, ASSISTANT, SYSTEM]
+        content:
+          type: string
+        timestamp:
+          type: string
+          format: date-time
+
+    # Response Schemas
+    AssistResponse:
+      type: object
+      required:
+        - assistanceText
+        - confidence
+        - modelVersion
+        - requestId
+      properties:
+        assistanceText:
+          type: string
+          description: Primary AI-generated assistance content
+        references:
+          type: array
+          items:
+            $ref: '#/components/schemas/ClinicalReference'
+        suggestedActions:
+          type: array
+          items:
+            $ref: '#/components/schemas/SuggestedAction'
+        differentialDiagnoses:
+          type: array
+          items:
+            $ref: '#/components/schemas/DifferentialDiagnosis'
+        confidence:
+          type: number
+          format: float
+          minimum: 0
+          maximum: 1
+        disclaimer:
+          type: string
+          default: "This is AI-assisted guidance. Clinical judgment required."
+        modelVersion:
+          type: string
+        processedAt:
+          type: string
+          format: date-time
+        requestId:
+          type: string
+        conversationId:
+          type: string
+
+    ClinicalReference:
+      type: object
+      required:
+        - title
+        - source
+      properties:
+        title:
+          type: string
+        source:
+          type: string
+        url:
+          type: string
+          format: uri
+        doi:
+          type: string
+        publicationYear:
+          type: integer
+        relevanceScore:
+          type: number
+          format: float
+          minimum: 0
+          maximum: 1
+        evidenceLevel:
+          type: string
+          enum: [A, B, C, EXPERT_OPINION]
+
+    SuggestedAction:
+      type: object
+      required:
+        - action
+        - description
+      properties:
+        action:
+          type: string
+          enum:
+            - ORDER_TEST
+            - PRESCRIBE
+            - REFER
+            - SCHEDULE_FOLLOWUP
+            - DOCUMENT
+            - ALERT
+            - REVIEW_GUIDELINE
+        description:
+          type: string
+        priority:
+          type: string
+          enum: [LOW, MEDIUM, HIGH, CRITICAL]
+        warnings:
+          type: array
+          items:
+            type: string
+        relatedGuideline:
+          type: string
+
+    DifferentialDiagnosis:
+      type: object
+      required:
+        - condition
+        - probability
+      properties:
+        condition:
+          type: string
+        icd10Code:
+          type: string
+        probability:
+          type: string
+          enum: [HIGH, MODERATE, LOW, RULE_OUT]
+        keyFeatures:
+          type: array
+          items:
+            type: string
+        recommendedTests:
+          type: array
+          items:
+            type: string
+
+    # Summary Schemas
+    SummarizeRequest:
+      type: object
+      required:
+        - documentType
+        - content
+      properties:
+        documentType:
+          type: string
+          enum:
+            - PATIENT_HISTORY
+            - ENCOUNTER_NOTE
+            - DISCHARGE_NOTE
+            - LAB_RESULTS
+            - IMAGING_REPORT
+            - CONSULTATION_NOTE
+            - OPERATIVE_NOTE
+            - MEDICATION_LIST
+            - CARE_PLAN
+        content:
+          oneOf:
+            - $ref: '#/components/schemas/PatientContentRef'
+            - $ref: '#/components/schemas/NarrativeContent'
+        summaryOptions:
+          $ref: '#/components/schemas/SummaryOptions'
+
+    PatientContentRef:
+      type: object
+      required:
+        - patientId
+      properties:
+        patientId:
+          type: string
+        lookbackPeriod:
+          type: string
+          enum: [1_MONTH, 3_MONTHS, 6_MONTHS, 1_YEAR, 2_YEARS, ALL]
+        encounterIds:
+          type: array
+          items:
+            type: string
+
+    NarrativeContent:
+      type: object
+      required:
+        - narrative
+      properties:
+        narrative:
+          type: string
+          maxLength: 50000
+        admissionId:
+          type: string
+        encounterId:
+          type: string
+
+    SummaryOptions:
+      type: object
+      properties:
+        format:
+          type: string
+          enum: [NARRATIVE, STRUCTURED, BULLET_POINTS, EXECUTIVE]
+          default: STRUCTURED
+        detailLevel:
+          type: string
+          enum: [BRIEF, STANDARD, COMPREHENSIVE, EXECUTIVE]
+          default: STANDARD
+        include:
+          type: array
+          items:
+            type: string
+            enum:
+              - DIAGNOSES
+              - MEDICATIONS
+              - PROCEDURES
+              - LABS
+              - VITALS
+              - ALLERGIES
+              - IMMUNIZATIONS
+              - SOCIAL_HISTORY
+              - FAMILY_HISTORY
+        exclude:
+          type: array
+          items:
+            type: string
+        maxLength:
+          type: integer
+          default: 2000
+        language:
+          type: string
+          default: "en"
+
+    SummarizeResponse:
+      type: object
+      required:
+        - summaryText
+        - modelVersion
+        - requestId
+      properties:
+        summaryText:
+          type: string
+        keyPoints:
+          type: array
+          items:
+            type: string
+        structuredData:
+          type: object
+          additionalProperties: true
+        sourceReferences:
+          type: array
+          items:
+            $ref: '#/components/schemas/SourceReference'
+        modelVersion:
+          type: string
+        processedAt:
+          type: string
+          format: date-time
+        requestId:
+          type: string
+
+    SourceReference:
+      type: object
+      properties:
+        sourceType:
+          type: string
+          enum: [DIAGNOSIS, MEDICATION, LAB, IMAGING, ENCOUNTER, PROCEDURE]
+        sourceId:
+          type: string
+        count:
+          type: integer
+        dateRange:
+          type: object
+          properties:
+            from:
+              type: string
+              format: date
+            to:
+              type: string
+              format: date
+
+    # Drug Check Schemas
+    DrugCheckRequest:
+      type: object
+      required:
+        - patientId
+        - proposedMedications
+      properties:
+        patientId:
+          type: string
+        currentMedications:
+          type: array
+          items:
+            type: string
+        proposedMedications:
+          type: array
+          items:
+            type: string
+        allergies:
+          type: array
+          items:
+            type: string
+        conditions:
+          type: array
+          items:
+            type: string
+
+    DrugCheckResponse:
+      type: object
+      required:
+        - interactions
+        - safetyStatus
+      properties:
+        interactions:
+          type: array
+          items:
+            $ref: '#/components/schemas/DrugInteraction'
+        contraindications:
+          type: array
+          items:
+            $ref: '#/components/schemas/Contraindication'
+        allergyAlerts:
+          type: array
+          items:
+            $ref: '#/components/schemas/AllergyAlert'
+        safetyStatus:
+          type: string
+          enum: [SAFE, CAUTION, CONTRAINDICATED, REQUIRES_MONITORING]
+        recommendations:
+          type: array
+          items:
+            type: string
+
+    DrugInteraction:
+      type: object
+      required:
+        - drug1
+        - drug2
+        - severity
+      properties:
+        drug1:
+          type: string
+        drug2:
+          type: string
+        severity:
+          type: string
+          enum: [MINOR, MODERATE, MAJOR, CONTRAINDICATED]
+        description:
+          type: string
+        mechanism:
+          type: string
+        recommendation:
+          type: string
+
+    Contraindication:
+      type: object
+      required:
+        - medication
+        - reason
+      properties:
+        medication:
+          type: string
+        reason:
+          type: string
+        condition:
+          type: string
+        severity:
+          type: string
+          enum: [RELATIVE, ABSOLUTE]
+
+    AllergyAlert:
+      type: object
+      required:
+        - allergen
+        - medication
+      properties:
+        allergen:
+          type: string
+        medication:
+          type: string
+        crossSensitivity:
+          type: boolean
+        severity:
+          type: string
+          enum: [MILD, MODERATE, SEVERE, LIFE_THREATENING]
+
+    # WebSocket Message Schemas
+    WebSocketMessage:
+      type: object
+      required:
+        - type
+      discriminator:
+        propertyName: type
+        mapping:
+          query: '#/components/schemas/WSQueryMessage'
+          response: '#/components/schemas/WSResponseMessage'
+          context_update: '#/components/schemas/WSContextUpdate'
+          ping: '#/components/schemas/WSPingMessage'
+
+    WSQueryMessage:
+      type: object
+      properties:
+        type:
+          type: string
+          const: query
+        queryId:
+          type: string
+        query:
+          type: string
+        task:
+          $ref: '#/components/schemas/AssistTask'
+
+    WSResponseMessage:
+      type: object
+      properties:
+        type:
+          type: string
+          const: response
+        queryId:
+          type: string
+        partial:
+          type: boolean
+        content:
+          type: string
+        references:
+          type: array
+          items:
+            $ref: '#/components/schemas/ClinicalReference'
+
+    WSContextUpdate:
+      type: object
+      properties:
+        type:
+          type: string
+          const: context_update
+        context:
+          $ref: '#/components/schemas/ClinicalContext'
+
+    WSPingMessage:
+      type: object
+      properties:
+        type:
+          type: string
+          const: ping
+        timestamp:
+          type: string
+          format: date-time
+
+    # Error Schemas
+    Error:
+      type: object
+      required:
+        - error
+        - message
+        - requestId
+      properties:
+        error:
+          type: string
+        message:
+          type: string
+        details:
+          type: object
+        requestId:
+          type: string
+        timestamp:
+          type: string
+          format: date-time
+
+  headers:
+    X-RateLimit-Limit:
+      schema:
+        type: integer
+    X-RateLimit-Remaining:
+      schema:
+        type: integer
+    X-RateLimit-Reset:
+      schema:
+        type: integer
+    X-Request-ID:
+      schema:
+        type: string
+        format: uuid
+
+  responses:
+    BadRequest:
+      description: Invalid request parameters
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+
+    Unauthorized:
+      description: Authentication required
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+
+    Forbidden:
+      description: Insufficient permissions for clinical data
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+
+    RateLimitExceeded:
+      description: Rate limit exceeded
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+
+    InternalError:
+      description: Internal server error
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'

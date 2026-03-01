@@ -1,6 +1,4 @@
-#!/usr/bin/env node
-
-import { spawn } from 'node:child_process'
+import { spawn, spawnSync } from 'node:child_process'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { loadWebEnv } from './lib/load-web-env.mjs'
@@ -26,6 +24,59 @@ export function createChildEnv(sourceEnv = process.env) {
   return childEnv
 }
 
+export function resolvePackageManager() {
+  const childEnv = createChildEnv()
+  const npmExecPath = process.env.npm_execpath
+
+  if (npmExecPath) {
+    return {
+      command: process.execPath,
+      prefixArgs: [npmExecPath],
+    }
+  }
+
+  const pnpmProbe = spawnSync('pnpm', ['--version'], {
+    stdio: 'ignore',
+    env: childEnv,
+  })
+
+  if (pnpmProbe.status === 0) {
+    return {
+      command: 'pnpm',
+      prefixArgs: [],
+    }
+  }
+
+  const npxProbe = spawnSync('npx', ['--version'], {
+    stdio: 'ignore',
+    env: childEnv,
+  })
+
+  if (npxProbe.status === 0) {
+    return {
+      command: 'npx',
+      prefixArgs: ['--yes', 'pnpm@10.6.2'],
+    }
+  }
+
+  const npmProbe = spawnSync('npm', ['--version'], {
+    stdio: 'ignore',
+    env: childEnv,
+  })
+
+  if (npmProbe.status === 0) {
+    return {
+      command: 'npm',
+      prefixArgs: ['exec', '--yes', 'pnpm@10.6.2', '--'],
+    }
+  }
+
+  return {
+    command: process.execPath,
+    prefixArgs: ['-e', 'throw new Error("No package manager available: expected pnpm, npx, npm, or npm_execpath")'],
+  }
+}
+
 export function runWebCommand(argv = process.argv.slice(2)) {
   const [command, ...commandArgs] = argv
   if (!command) {
@@ -41,11 +92,11 @@ export function runWebCommand(argv = process.argv.slice(2)) {
   }
 
   const { appDir } = loadWebEnv()
-  const bunCommand = 'bun'
+  const { command: packageManagerCommand, prefixArgs } = resolvePackageManager()
   const scriptName = SCRIPT_BY_COMMAND[command]
-  const bunArgs = ['run', '--cwd', appDir, scriptName, ...commandArgs]
+  const packageManagerArgs = [...prefixArgs, '--dir', appDir, 'run', scriptName, ...commandArgs]
 
-  const child = spawn(bunCommand, bunArgs, {
+  const child = spawn(packageManagerCommand, packageManagerArgs, {
     stdio: 'inherit',
     env: createChildEnv(),
   })

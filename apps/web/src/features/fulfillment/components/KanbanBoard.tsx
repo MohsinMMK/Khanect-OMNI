@@ -21,7 +21,7 @@ import { useTenant } from "@/features/auth/context/TenantContext";
 import { KanbanCard } from "@/features/fulfillment/components/KanbanCard";
 import { KanbanColumn } from "@/features/fulfillment/components/KanbanColumn";
 import {
-  createHttpBoardAdapter,
+  createTrpcBoardAdapter,
   MOCK_FULFILLMENT_TASKS,
 } from "@/features/fulfillment/lib/board-adapter";
 import {
@@ -35,7 +35,7 @@ import {
 } from "@/features/fulfillment/lib/board-domain";
 import { cn } from "@/lib/utils";
 
-const boardAdapter = createHttpBoardAdapter("/api/v1/mobile/tasks", MOCK_FULFILLMENT_TASKS);
+const boardAdapter = createTrpcBoardAdapter(MOCK_FULFILLMENT_TASKS);
 const LANE_ORDER: FulfillmentLaneId[] = ["pending", "in_progress", "completed", "cancelled"];
 const PRIORITY_FILTERS: Array<{ label: string; value: TaskPriority | "all" }> = [
   { label: "All", value: "all" },

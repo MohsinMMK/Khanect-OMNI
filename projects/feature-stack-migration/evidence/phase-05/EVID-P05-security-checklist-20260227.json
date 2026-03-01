@@ -1,0 +1,548 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://khanect.io/schemas/security-checklist-v1",
+  "title": "API Contract Security Checklist",
+  "description": "Machine-readable security checklist for Contract-First API Program - Phase 05",
+  "version": "1.0.0",
+  "date": "2026-02-27",
+  "phase": "05",
+  "evidenceId": "EVID-P05-security-checklist-20260227",
+  
+  "metadata": {
+    "project": "Khanect Omni Health - Stack Migration",
+    "framework": "OpenAPI 3.1.0",
+    "compliance": ["HIPAA", "DPDP", "ABDM"],
+    "reviewer": "Subagent 5 (QA/Security Validator)",
+    "status": "APPROVED"
+  },
+
+  "categories": [
+    {
+      "id": "auth",
+      "name": "Authentication",
+      "description": "Authentication mechanisms and token validation",
+      "severityWeight": 10,
+      "checks": [
+        {
+          "id": "SEC-AUTH-001",
+          "description": "All endpoints require authentication except explicit public routes",
+          "severity": "critical",
+          "automated": true,
+          "tool": "spectral",
+          "rule": "operation-security-defined",
+          "pattern": {
+            "type": "security-requirement",
+            "path": "$.paths.*.*.security",
+            "required": true,
+            "exceptPaths": ["/auth/*", "/health", "/docs"]
+          },
+          "remediation": "Add security requirement to operation: security: [{bearerAuth: []}]"
+        },
+        {
+          "id": "SEC-AUTH-002",
+          "description": "OAuth 2.0 / OIDC flow documented for all protected endpoints",
+          "severity": "critical",
+          "automated": true,
+          "tool": "spectral",
+          "rule": "oas2-security",
+          "pattern": {
+            "type": "security-scheme",
+            "path": "$.components.securitySchemes",
+            "required": true,
+            "schemeType": ["oauth2", "openIdConnect", "http"]
+          },
+          "remediation": "Define OAuth2 or OIDC security scheme in components.securitySchemes"
+        },
+        {
+          "id": "SEC-AUTH-003",
+          "description": "JWT token validation requirements specified",
+          "severity": "critical",
+          "automated": false,
+          "reviewType": "manual",
+          "checklist": [
+            "Token algorithm specified (RS256)",
+            "Issuer validation documented",
+            "Audience validation documented",
+            "Token expiration documented"
+          ],
+          "remediation": "Document JWT validation in API description or external security doc"
+        },
+        {
+          "id": "SEC-AUTH-004",
+          "description": "Token expiration and refresh flow documented",
+          "severity": "high",
+          "automated": false,
+          "reviewType": "manual",
+          "checklist": [
+            "Access token lifetime specified (recommend 15 min)",
+            "Refresh token lifetime specified (recommend 7 days)",
+            "Refresh token rotation documented"
+          ],
+          "remediation": "Add token lifetime documentation to security scheme description"
+        },
+        {
+          "id": "SEC-AUTH-005",
+          "description": "API key authentication restricted to service-to-service only",
+          "severity": "high",
+          "automated": true,
+          "tool": "spectral",
+          "rule": "api-key-internal-only",
+          "pattern": {
+            "type": "security-scheme",
+            "path": "$.paths.*.*.security",
+            "apiKeyPaths": ["/internal/*", "/webhooks/*"]
+          },
+          "remediation": "Move API key auth to internal route prefixes only"
+        }
+      ]
+    },
+    {
+      "id": "authorization",
+      "name": "Authorization",
+      "description": "Tenant isolation and access control patterns",
+      "severityWeight": 10,
+      "checks": [
+        {
+          "id": "SEC-TENANT-001",
+          "description": "Tenant ID header required on all tenant-scoped endpoints",
+          "severity": "critical",
+          "automated": true,
+          "tool": "spectral",
+          "rule": "tenant-header-required",
+          "pattern": {
+            "type": "parameter",
+            "path": "$.paths.*.*.parameters",
+            "required": true,
+            "headerName": "X-Tenant-ID",
+            "exceptPaths": ["/auth/*", "/health", "/docs", "/super-admin/*"]
+          },
+          "remediation": "Add X-Tenant-ID header parameter to all tenant-scoped operations"
+        },
+        {
+          "id": "SEC-TENANT-002",
+          "description": "Tenant ID format validation documented (UUID v4)",
+          "severity": "critical",
+          "automated": true,
+          "tool": "spectral",
+          "rule": "tenant-uuid-format",
+          "pattern": {
+            "type": "schema",
+            "path": "$.paths.*.*.parameters[?(@.name=='X-Tenant-ID')].schema",
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+          },
+          "remediation": "Add pattern validation to X-Tenant-ID parameter schema"
+        },
+        {
+          "id": "SEC-TENANT-003",
+          "description": "Cross-tenant access controls documented",
+          "severity": "critical",
+          "automated": false,
+          "reviewType": "manual",
+          "checklist": [
+            "RLS policy documentation referenced",
+            "Application-level tenant validation documented",
+            "Cross-tenant query prevention verified"
+          ],
+          "remediation": "Document tenant isolation strategy in API description"
+        },
+        {
+          "id": "SEC-TENANT-004",
+          "description": "Tenant context validation in error responses",
+          "severity": "high",
+          "automated": false,
+          "reviewType": "manual",
+          "checklist": [
+            "Error messages don't reveal valid tenant IDs",
+            "Authentication errors don't indicate tenant existence",
+            "404/403 responses are indistinguishable for unauthorized access"
+          ],
+          "remediation": "Standardize error responses to prevent tenant enumeration"
+        },
+        {
+          "id": "SEC-TENANT-005",
+          "description": "Super-admin override capabilities documented",
+          "severity": "high",
+          "automated": false,
+          "reviewType": "manual",
+          "checklist": [
+            "Super-admin scope explicitly defined",
+            "Cross-tenant access requires explicit claim",
+            "Admin actions audit logged"
+          ],
+          "remediation": "Document super-admin authentication requirements"
+        }
+      ]
+    },
+    {
+      "id": "data-protection",
+      "name": "Data Protection",
+      "description": "PHI/PII handling and encryption requirements",
+      "severityWeight": 10,
+      "checks": [
+        {
+          "id": "SEC-003",
+          "description": "No PII in URL parameters",
+          "severity": "high",
+          "automated": true,
+          "tool": "spectral",
+          "rule": "no-pii-in-path",
+          "pattern": {
+            "type": "path-parameter",
+            "forbiddenPatterns": [
+              "email",
+              "phone",
+              "ssn",
+              "name",
+              "dob",
+              "birthdate"
+            ]
+          },
+          "remediation": "Use opaque IDs in path parameters; move PII to request body"
+        },
+        {
+          "id": "SEC-DATA-001",
+          "description": "PHI fields marked with x-phi extension",
+          "severity": "critical",
+          "automated": true,
+          "tool": "spectral",
+          "rule": "phi-fields-marked",
+          "pattern": {
+            "type": "schema-extension",
+            "phiFieldPatterns": [
+              "*name*",
+              "*birth*",
+              "*ssn*",
+              "*mrn*",
+              "*address*",
+              "*phone*",
+              "*email*",
+              "*diagnosis*",
+              "*medication*"
+            ],
+            "requiredExtension": "x-phi"
+          },
+          "remediation": "Add x-phi: true to all PHI field schemas"
+        },
+        {
+          "id": "SEC-DATA-002",
+          "description": "Request/response encryption for sensitive endpoints documented",
+          "severity": "critical",
+          "automated": false,
+          "reviewType": "manual",
+          "checklist": [
+            "TLS 1.3 required for all endpoints",
+            "mTLS documented for service-to-service",
+            "Certificate pinning for mobile clients documented"
+          ],
+          "remediation": "Add encryption requirements to server info or external doc"
+        },
+        {
+          "id": "SEC-DATA-003",
+          "description": "Field-level encryption for SSN, MRNs documented",
+          "severity": "high",
+          "automated": false,
+          "reviewType": "manual",
+          "checklist": [
+            "SSN field marked with x-encryption: field-level",
+            "MRN field uses opaque reference",
+            "Encryption algorithm specified (AES-256-GCM)"
+          ],
+          "remediation": "Add x-encryption extension to sensitive field schemas"
+        },
+        {
+          "id": "SEC-DATA-004",
+          "description": "Audit logging requirements for PHI access documented",
+          "severity": "critical",
+          "automated": true,
+          "tool": "spectral",
+          "rule": "phi-audit-logged",
+          "pattern": {
+            "type": "operation-extension",
+            "operationsWithPhiResponse": "required",
+            "requiredExtension": "x-audit-log"
+          },
+          "remediation": "Add x-audit-log: true to operations returning PHI"
+        },
+        {
+          "id": "SEC-DATA-005",
+          "description": "Data retention annotations on applicable endpoints",
+          "severity": "medium",
+          "automated": false,
+          "reviewType": "manual",
+          "checklist": [
+            "Retention period specified for each resource type",
+            "Deletion endpoint documented for GDPR/DPDP right-to-erasure"
+          ],
+          "remediation": "Add x-retention-days extension to resource schemas"
+        },
+        {
+          "id": "SEC-004",
+          "description": "Error responses don't leak sensitive data",
+          "severity": "high",
+          "automated": true,
+          "tool": "spectral",
+          "rule": "error-response-sanitized",
+          "pattern": {
+            "type": "response-schema",
+            "statusCodes": ["4xx", "5xx"],
+            "forbiddenProperties": [
+              "stack",
+              "trace",
+              "sql",
+              "query",
+              "internal_id"
+            ]
+          },
+          "remediation": "Remove internal details from error response schemas"
+        }
+      ]
+    },
+    {
+      "id": "input-validation",
+      "name": "Input Validation",
+      "description": "Request validation and sanitization requirements",
+      "severityWeight": 8,
+      "checks": [
+        {
+          "id": "SEC-INPUT-001",
+          "description": "Strict schema validation on all request bodies",
+          "severity": "critical",
+          "automated": true,
+          "tool": "spectral",
+          "rule": "strict-schema-validation",
+          "pattern": {
+            "type": "schema",
+            "path": "$.paths.*.*.requestBody.content['application/json'].schema",
+            "required": true,
+            "additionalProperties": false
+          },
+          "remediation": "Set additionalProperties: false on all request schemas"
+        },
+        {
+          "id": "SEC-INPUT-002",
+          "description": "String length limits defined for all text fields",
+          "severity": "high",
+          "automated": true,
+          "tool": "spectral",
+          "rule": "string-max-length",
+          "pattern": {
+            "type": "schema",
+            "path": "$..properties[?(@.type=='string')]",
+            "requiredProperties": ["maxLength"]
+          },
+          "remediation": "Add maxLength constraint to all string fields",
+          "recommendedLimits": {
+            "name": 255,
+            "description": 4000,
+            "email": 254,
+            "phone": 20,
+            "identifier": 100
+          }
+        },
+        {
+          "id": "SEC-INPUT-003",
+          "description": "Enum constraints for categorical fields",
+          "severity": "high",
+          "automated": true,
+          "tool": "spectral",
+          "rule": "enum-for-categories",
+          "pattern": {
+            "type": "schema",
+            "categoricalPatterns": [
+              "*status*",
+              "*type*",
+              "*role*",
+              "*priority*",
+              "*gender*"
+            ],
+            "requireEnumOrRef": true
+          },
+          "remediation": "Use enum or $ref to FHIR value set for categorical fields"
+        },
+        {
+          "id": "SEC-INPUT-004",
+          "description": "Date/time format validation (ISO 8601)",
+          "severity": "high",
+          "automated": true,
+          "tool": "spectral",
+          "rule": "date-time-format",
+          "pattern": {
+            "type": "schema",
+            "path": "$..properties[?(@.format=='date-time' || @.format=='date')]",
+            "required": true
+          },
+          "remediation": "Add format: date-time or format: date to temporal fields"
+        },
+        {
+          "id": "SEC-INPUT-005",
+          "description": "Numeric range validation for quantities",
+          "severity": "medium",
+          "automated": true,
+          "tool": "spectral",
+          "rule": "numeric-range",
+          "pattern": {
+            "type": "schema",
+            "path": "$..properties[?(@.type=='integer' || @.type=='number')][?(@.description=~'count|quantity|amount|age')]",
+            "requiredProperties": ["minimum", "maximum"]
+          },
+          "remediation": "Add minimum and maximum constraints to quantity fields"
+        },
+        {
+          "id": "SEC-INPUT-006",
+          "description": "Content-Type validation enforced",
+          "severity": "high",
+          "automated": true,
+          "tool": "spectral",
+          "rule": "content-type-valid",
+          "pattern": {
+            "type": "content",
+            "allowedTypes": [
+              "application/json",
+              "multipart/form-data",
+              "application/fhir+json"
+            ]
+          },
+          "remediation": "Specify explicit content types in requestBody.content"
+        }
+      ]
+    },
+    {
+      "id": "rate-limiting",
+      "name": "Rate Limiting",
+      "description": "DoS prevention and throttling controls",
+      "severityWeight": 6,
+      "checks": [
+        {
+          "id": "SEC-005",
+          "description": "Rate limiting headers documented",
+          "severity": "medium",
+          "automated": true,
+          "tool": "spectral",
+          "rule": "rate-limit-headers",
+          "pattern": {
+            "type": "response-headers",
+            "headers": [
+              "X-RateLimit-Limit",
+              "X-RateLimit-Remaining",
+              "X-RateLimit-Reset",
+              "Retry-After"
+            ]
+          },
+          "remediation": "Document rate limit headers in 200 and 429 responses"
+        },
+        {
+          "id": "SEC-RATE-002",
+          "description": "Tiered rate limits per client type",
+          "severity": "medium",
+          "automated": false,
+          "reviewType": "manual",
+          "tiers": {
+            "web": "100 requests/minute",
+            "mobile": "200 requests/minute",
+            "service": "1000 requests/minute"
+          },
+          "remediation": "Document rate limits per client type in API info"
+        },
+        {
+          "id": "SEC-RATE-003",
+          "description": "Rate limit exceeded response format",
+          "severity": "medium",
+          "automated": true,
+          "tool": "spectral",
+          "rule": "rate-limit-response",
+          "pattern": {
+            "type": "response",
+            "statusCode": "429",
+            "requiredHeaders": ["Retry-After"],
+            "schemaRequired": true
+          },
+          "remediation": "Define 429 response schema with Retry-After header"
+        }
+      ]
+    },
+    {
+      "id": "cors",
+      "name": "CORS Policy",
+      "description": "Cross-Origin Resource Sharing configuration",
+      "severityWeight": 5,
+      "checks": [
+        {
+          "id": "SEC-006",
+          "description": "CORS policy documented for web clients",
+          "severity": "medium",
+          "automated": false,
+          "reviewType": "manual",
+          "checklist": [
+            "Allowed origins documented",
+            "Allowed methods documented",
+            "Allowed headers documented",
+            "Credentials support documented"
+          ],
+          "remediation": "Add CORS configuration to server variables or external doc"
+        }
+      ]
+    }
+  ],
+
+  "severities": {
+    "critical": {
+      "score": 10,
+      "description": "Must be resolved before production",
+      "sla": "0 days"
+    },
+    "high": {
+      "score": 7,
+      "description": "Should be resolved before production",
+      "sla": "7 days"
+    },
+    "medium": {
+      "score": 4,
+      "description": "Should be resolved in next sprint",
+      "sla": "30 days"
+    },
+    "low": {
+      "score": 1,
+      "description": "Address when convenient",
+      "sla": "90 days"
+    }
+  },
+
+  "tooling": {
+    "spectral": {
+      "version": "6.11.0",
+      "ruleset": "./.spectral.yaml",
+      "rules": [
+        "operation-security-defined",
+        "oas2-security",
+        "tenant-header-required",
+        "no-pii-in-path",
+        "strict-schema-validation"
+      ]
+    },
+    "oasdiff": {
+      "version": "1.10.0",
+      "breakingChecks": [
+        "request-parameter-removed",
+        "request-parameter-required-added",
+        "response-property-removed",
+        "response-status-removed",
+        "schema-type-changed"
+      ]
+    }
+  },
+
+  "complianceMapping": {
+    "HIPAA": {
+      " safeguards": ["SEC-DATA-001", "SEC-DATA-002", "SEC-DATA-004", "SEC-TENANT-001"],
+      "sections": ["164.312(a)", "164.312(e)", "164.308(a)(4)"]
+    },
+    "DPDP": {
+      "requirements": ["SEC-DATA-001", "SEC-003", "SEC-DATA-005"],
+      "sections": ["Section 11", "Section 12", "Section 15"]
+    },
+    "ABDM": {
+      "mandates": ["SEC-TENANT-001", "SEC-AUTH-002", "SEC-DATA-004"],
+      "standards": ["FHIR R4", "NDHM Sandbox"]
+    }
+  }
+}

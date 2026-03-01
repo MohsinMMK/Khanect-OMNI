@@ -1,0 +1,785 @@
+# =============================================================================
+# EVID-P09: Prometheus Rules (Recording + Alerting)
+# Phase 09: Observability And Incident Baseline
+# Project: Khanect Omni Health - Stack Migration
+# Target: BLR1 DOKS Cluster, Namespace: observability
+# Date: 2026-02-27
+# =============================================================================
+
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: prometheus-rules
+  namespace: observability
+  labels:
+    app: prometheus
+    component: rules
+data:
+  recording_rules.yml: |
+    groups:
+      # =============================================================================
+      # Recording Rules: Infrastructure
+      # =============================================================================
+      - name: node_recording_rules
+        interval: 30s
+        rules:
+          # CPU Usage Percentage
+          - record: node:cpu_utilization:rate5m
+            expr: |
+              100 - (avg by (instance, node) (irate(node_cpu_seconds_total{mode="idle"}[5m])) * 100)
+          
+          # Memory Usage Percentage
+          - record: node:memory_utilization:ratio
+            expr: |
+              (node_memory_MemTotal_bytes - node_memory_MemAvailable_bytes) / node_memory_MemTotal_bytes
+          
+          - record: node:memory_utilization:percent
+            expr: |
+              node:memory_utilization:ratio * 100
+          
+          # Disk Usage Percentage
+          - record: node:disk_utilization:percent
+            expr: |
+              (node_filesystem_size_bytes{fstype!="tmpfs",fstype!="ramfs"} - node_filesystem_avail_bytes{fstype!="tmpfs",fstype!="ramfs"}) / node_filesystem_size_bytes{fstype!="tmpfs",fstype!="ramfs"} * 100
+          
+          # Disk IO Utilization
+          - record: node:disk_io_utilization:percent
+            expr: |
+              rate(node_disk_io_time_seconds_total[5m]) * 100
+          
+          # Network Receive Rate
+          - record: node:network_receive_bytes:rate5m
+            expr: |
+              rate(node_network_receive_bytes_total{device!~"lo|veth.*|docker.*|flannel.*|cali.*|cbr.*"}[5m])
+          
+          # Network Transmit Rate
+          - record: node:network_transmit_bytes:rate5m
+            expr: |
+              rate(node_network_transmit_bytes_total{device!~"lo|veth.*|docker.*|flannel.*|cali.*|cbr.*"}[5m])
+          
+          # Load Average per CPU
+          - record: node:load_average_per_cpu:ratio
+            expr: |
+              node_load1 / count by (instance, job) (node_cpu_seconds_total{mode="idle"})
+
+      # =============================================================================
+      # Recording Rules: Kubernetes
+      # =============================================================================
+      - name: kubernetes_recording_rules
+        interval: 30s
+        rules:
+          # Container CPU Usage
+          - record: container:cpu_usage:rate5m
+            expr: |
+              rate(container_cpu_usage_seconds_total{container!=""}[5m])
+          
+          # Container Memory Usage
+          - record: container:memory_usage:bytes
+            expr: |
+              container_memory_working_set_bytes{container!=""}
+          
+          # Container Memory Usage Percentage
+          - record: container:memory_utilization:percent
+            expr: |
+              container_memory_working_set_bytes{container!=""} / container_spec_memory_limit_bytes{container!=""} * 100
+          
+          # Pod Restart Rate
+          - record: pod:restart_rate:sum5m
+            expr: |
+              rate(kube_pod_container_status_restarts_total[5m])
+          
+          # Pod CPU Request Utilization
+          - record: pod:cpu_request_utilization:percent
+            expr: |
+              (rate(container_cpu_usage_seconds_total{container!=""}[5m])) / 
+              (kube_pod_container_resource_requests{resource="cpu"}) * 100
+          
+          # Pod Memory Request Utilization
+          - record: pod:memory_request_utilization:percent
+            expr: |
+              (container_memory_working_set_bytes{container!=""}) / 
+              (kube_pod_container_resource_requests{resource="memory"}) * 100
+          
+          # Available Pods per Deployment
+          - record: deployment:pods_available:percent
+            expr: |
+              kube_deployment_status_replicas_available / kube_deployment_status_replicas * 100
+          
+          # Persistent Volume Usage
+          - record: pv:utilization:percent
+            expr: |
+              (kubelet_volume_stats_capacity_bytes - kubelet_volume_stats_available_bytes) / kubelet_volume_stats_capacity_bytes * 100
+
+      # =============================================================================
+      # Recording Rules: Application Performance (Golden Signals)
+      # =============================================================================
+      - name: application_recording_rules
+        interval: 15s
+        rules:
+          # Request Rate per Service
+          - record: service:request_rate:rate5m
+            expr: |
+              sum by (service, namespace) (rate(http_requests_total[5m]))
+          
+          # Error Rate per Service
+          - record: service:error_rate:rate5m
+            expr: |
+              sum by (service, namespace) (rate(http_requests_total{status=~"5.."}[5m]))
+          
+          # Error Ratio per Service
+          - record: service:error_ratio:percent
+            expr: |
+              (sum by (service, namespace) (rate(http_requests_total{status=~"5.."}[5m]))) / 
+              (sum by (service, namespace) (rate(http_requests_total[5m]))) * 100
+          
+          # Latency Histogram Buckets
+          - record: service:latency:p50
+            expr: |
+              histogram_quantile(0.5, sum by (service, namespace, le) (rate(http_request_duration_seconds_bucket[5m])))
+          
+          - record: service:latency:p95
+            expr: |
+              histogram_quantile(0.95, sum by (service, namespace, le) (rate(http_request_duration_seconds_bucket[5m])))
+          
+          - record: service:latency:p99
+            expr: |
+              histogram_quantile(0.99, sum by (service, namespace, le) (rate(http_request_duration_seconds_bucket[5m])))
+          
+          # Request Duration Average
+          - record: service:latency:avg
+            expr: |
+              sum by (service, namespace) (rate(http_request_duration_seconds_sum[5m])) / 
+              sum by (service, namespace) (rate(http_request_duration_seconds_count[5m]))
+          
+          # Saturation - Concurrent Requests
+          - record: service:saturation:concurrent_requests
+            expr: |
+              sum by (service, namespace) (http_requests_active)
+
+      # =============================================================================
+      # Recording Rules: Supabase
+      # =============================================================================
+      - name: supabase_recording_rules
+        interval: 30s
+        rules:
+          # PostgreSQL Connection Utilization
+          - record: supabase:postgres:connection_utilization:percent
+            expr: |
+              pg_stat_activity_count / pg_settings_max_connections * 100
+          
+          # PostgreSQL Transaction Rate
+          - record: supabase:postgres:transaction_rate:rate5m
+            expr: |
+              rate(pg_stat_database_xact_commit[5m]) + rate(pg_stat_database_xact_rollback[5m])
+          
+          # PostgreSQL Cache Hit Ratio
+          - record: supabase:postgres:cache_hit_ratio:percent
+            expr: |
+              sum by (datname) (pg_stat_database_blks_hit) / 
+              (sum by (datname) (pg_stat_database_blks_hit) + sum by (datname) (pg_stat_database_blks_read)) * 100
+          
+          # Auth Request Rate
+          - record: supabase:auth:request_rate:rate5m
+            expr: |
+              rate(supabase_auth_requests_total[5m])
+          
+          # Realtime Connection Rate
+          - record: supabase:realtime:connection_rate:rate5m
+            expr: |
+              rate(supabase_realtime_connections_total[5m])
+
+      # =============================================================================
+      # Recording Rules: Redis
+      # =============================================================================
+      - name: redis_recording_rules
+        interval: 30s
+        rules:
+          # Redis Memory Utilization
+          - record: redis:memory_utilization:percent
+            expr: |
+              redis_memory_used_bytes / redis_memory_max_bytes * 100
+          
+          # Redis Operation Rate
+          - record: redis:operation_rate:rate5m
+            expr: |
+              rate(redis_commands_processed_total[5m])
+          
+          # Redis Hit Ratio
+          - record: redis:hit_ratio:percent
+            expr: |
+              rate(redis_keyspace_hits_total[5m]) / 
+              (rate(redis_keyspace_hits_total[5m]) + rate(redis_keyspace_misses_total[5m])) * 100
+
+      # =============================================================================
+      # Recording Rules: Temporal
+      # =============================================================================
+      - name: temporal_recording_rules
+        interval: 30s
+        rules:
+          # Workflow Execution Rate
+          - record: temporal:workflow_execution_rate:rate5m
+            expr: |
+              rate(temporal_workflow_completed_total[5m]) + rate(temporal_workflow_failed_total[5m])
+          
+          # Workflow Success Rate
+          - record: temporal:workflow_success_rate:percent
+            expr: |
+              rate(temporal_workflow_completed_total[5m]) / 
+              (rate(temporal_workflow_completed_total[5m]) + rate(temporal_workflow_failed_total[5m])) * 100
+          
+          # Activity Execution Rate
+          - record: temporal:activity_execution_rate:rate5m
+            expr: |
+              rate(temporal_activity_execution_completed_total[5m]) + rate(temporal_activity_execution_failed_total[5m])
+          
+          # Task Poll Latency
+          - record: temporal:task_poll_latency:p99
+            expr: |
+              histogram_quantile(0.99, sum by (temporal_service, le) (rate(temporal_task_poll_latency_bucket[5m])))
+
+      # =============================================================================
+      # Recording Rules: Ingress
+      # =============================================================================
+      - name: ingress_recording_rules
+        interval: 30s
+        rules:
+          # Ingress Request Rate
+          - record: ingress:request_rate:rate5m
+            expr: |
+              sum by (ingress, service) (rate(nginx_ingress_controller_requests[5m]))
+          
+          # Ingress Error Rate (4xx + 5xx)
+          - record: ingress:error_rate:rate5m
+            expr: |
+              sum by (ingress, service) (rate(nginx_ingress_controller_requests{status=~"[45].."}[5m]))
+          
+          # Ingress Latency p99
+          - record: ingress:latency:p99
+            expr: |
+              histogram_quantile(0.99, sum by (ingress, service, le) (rate(nginx_ingress_controller_request_duration_seconds_bucket[5m])))
+          
+          # Ingress Success Rate
+          - record: ingress:success_rate:percent
+            expr: |
+              (sum by (ingress, service) (rate(nginx_ingress_controller_requests{status!~"[45].."}[5m]))) / 
+              (sum by (ingress, service) (rate(nginx_ingress_controller_requests[5m]))) * 100
+
+  # =============================================================================
+  # Alerting Rules
+  # =============================================================================
+  alerting_rules.yml: |
+    groups:
+      # =============================================================================
+      # Critical Alerts: Node/Infrastructure
+      # =============================================================================
+      - name: infrastructure_critical_alerts
+        interval: 30s
+        rules:
+          # High CPU Alert
+          - alert: HighCPUUtilization
+            expr: node:cpu_utilization:rate5m > 80
+            for: 5m
+            labels:
+              severity: warning
+              category: infrastructure
+              team: platform
+            annotations:
+              summary: "High CPU utilization on {{ $labels.node }}"
+              description: "CPU utilization is above 80% for more than 5 minutes. Current value: {{ $value | humanizePercentage }}"
+              runbook_url: "https://runbooks.khanect.health/infrastructure/high-cpu"
+              dashboard_url: "https://grafana.khanect.health/d/cluster-overview"
+          
+          # Critical CPU Alert
+          - alert: CriticalCPUUtilization
+            expr: node:cpu_utilization:rate5m > 95
+            for: 2m
+            labels:
+              severity: critical
+              category: infrastructure
+              team: platform
+            annotations:
+              summary: "Critical CPU utilization on {{ $labels.node }}"
+              description: "CPU utilization is above 95% for more than 2 minutes. Current value: {{ $value | humanizePercentage }}"
+              runbook_url: "https://runbooks.khanect.health/infrastructure/critical-cpu"
+          
+          # High Memory Alert
+          - alert: HighMemoryUtilization
+            expr: node:memory_utilization:percent > 85
+            for: 5m
+            labels:
+              severity: warning
+              category: infrastructure
+              team: platform
+            annotations:
+              summary: "High memory utilization on {{ $labels.node }}"
+              description: "Memory utilization is above 85% for more than 5 minutes. Current value: {{ $value | humanizePercentage }}"
+              runbook_url: "https://runbooks.khanect.health/infrastructure/high-memory"
+              dashboard_url: "https://grafana.khanect.health/d/cluster-overview"
+          
+          # Critical Memory Alert
+          - alert: CriticalMemoryUtilization
+            expr: node:memory_utilization:percent > 95
+            for: 2m
+            labels:
+              severity: critical
+              category: infrastructure
+              team: platform
+            annotations:
+              summary: "Critical memory utilization on {{ $labels.node }}"
+              description: "Memory utilization is above 95% for more than 2 minutes. Current value: {{ $value | humanizePercentage }}"
+              runbook_url: "https://runbooks.khanect.health/infrastructure/critical-memory"
+          
+          # Disk Space Low Alert
+          - alert: DiskSpaceLow
+            expr: node:disk_utilization:percent > 85
+            for: 5m
+            labels:
+              severity: warning
+              category: infrastructure
+              team: platform
+            annotations:
+              summary: "Low disk space on {{ $labels.node }}"
+              description: "Disk utilization is above 85% (less than 15% free). Current value: {{ $value | humanizePercentage }}"
+              runbook_url: "https://runbooks.khanect.health/infrastructure/disk-space"
+          
+          # Disk Space Critical Alert
+          - alert: DiskSpaceCritical
+            expr: node:disk_utilization:percent > 90
+            for: 2m
+            labels:
+              severity: critical
+              category: infrastructure
+              team: platform
+            annotations:
+              summary: "Critical disk space on {{ $labels.node }}"
+              description: "Disk utilization is above 90% (less than 10% free). Current value: {{ $value | humanizePercentage }}"
+              runbook_url: "https://runbooks.khanect.health/infrastructure/critical-disk"
+          
+          # Node Down Alert
+          - alert: NodeDown
+            expr: up{job="kubernetes-nodes"} == 0
+            for: 2m
+            labels:
+              severity: critical
+              category: infrastructure
+              team: platform
+            annotations:
+              summary: "Node {{ $labels.node }} is down"
+              description: "Node has been down for more than 2 minutes."
+              runbook_url: "https://runbooks.khanect.health/infrastructure/node-down"
+
+      # =============================================================================
+      # Critical Alerts: Kubernetes Pods
+      # =============================================================================
+      - name: kubernetes_critical_alerts
+        interval: 30s
+        rules:
+          # Pod CrashLooping
+          - alert: PodCrashLooping
+            expr: rate(kube_pod_container_status_restarts_total[10m]) > 0.1
+            for: 5m
+            labels:
+              severity: critical
+              category: kubernetes
+              team: platform
+            annotations:
+              summary: "Pod {{ $labels.pod }} in namespace {{ $labels.namespace }} is crash looping"
+              description: "Pod has restarted more than 0.1 times per minute for the last 10 minutes."
+              runbook_url: "https://runbooks.khanect.health/kubernetes/crash-loop"
+              dashboard_url: "https://grafana.khanect.health/d/cluster-overview"
+          
+          # Pod Not Ready
+          - alert: PodNotReady
+            expr: kube_pod_status_phase{phase!="Running",phase!="Succeeded"} == 1
+            for: 10m
+            labels:
+              severity: warning
+              category: kubernetes
+              team: platform
+            annotations:
+              summary: "Pod {{ $labels.pod }} in namespace {{ $labels.namespace }} is not ready"
+              description: "Pod has been in a non-running state for more than 10 minutes."
+              runbook_url: "https://runbooks.khanect.health/kubernetes/pod-not-ready"
+          
+          # Deployment Replicas Unavailable
+          - alert: DeploymentReplicasUnavailable
+            expr: kube_deployment_status_replicas_unavailable / kube_deployment_status_replicas > 0.25
+            for: 10m
+            labels:
+              severity: warning
+              category: kubernetes
+              team: platform
+            annotations:
+              summary: "Deployment {{ $labels.deployment }} has unavailable replicas"
+              description: "More than 25% of replicas are unavailable for more than 10 minutes."
+              runbook_url: "https://runbooks.khanect.health/kubernetes/deployment-unavailable"
+          
+          # Container Waiting
+          - alert: ContainerWaiting
+            expr: kube_pod_container_status_waiting_reason{reason!="ContainerCreating"} == 1
+            for: 10m
+            labels:
+              severity: warning
+              category: kubernetes
+              team: platform
+            annotations:
+              summary: "Container {{ $labels.container }} in pod {{ $labels.pod }} is waiting"
+              description: "Container has been waiting for more than 10 minutes with reason: {{ $labels.reason }}"
+              runbook_url: "https://runbooks.khanect.health/kubernetes/container-waiting"
+          
+          # Persistent Volume Full
+          - alert: PersistentVolumeFull
+            expr: pv:utilization:percent > 85
+            for: 5m
+            labels:
+              severity: warning
+              category: kubernetes
+              team: platform
+            annotations:
+              summary: "Persistent volume {{ $labels.persistentvolumeclaim }} is nearly full"
+              description: "Persistent volume is {{ $value | humanizePercentage }} full."
+              runbook_url: "https://runbooks.khanect.health/kubernetes/pv-full"
+
+      # =============================================================================
+      # Service Down Alerts
+      # =============================================================================
+      - name: service_availability_alerts
+        interval: 30s
+        rules:
+          # Service Down
+          - alert: ServiceDown
+            expr: up == 0
+            for: 2m
+            labels:
+              severity: critical
+              category: availability
+              team: platform
+            annotations:
+              summary: "Service {{ $labels.job }} is down"
+              description: "Service has been down for more than 2 minutes."
+              runbook_url: "https://runbooks.khanect.health/availability/service-down"
+          
+          # Target Down
+          - alert: TargetDown
+            expr: (count by (job) (up == 0) / count by (job) (up)) > 0.1
+            for: 5m
+            labels:
+              severity: warning
+              category: availability
+              team: platform
+            annotations:
+              summary: "More than 10% of targets for job {{ $labels.job }} are down"
+              description: "{{ $value | humanizePercentage }} of targets are down."
+              runbook_url: "https://runbooks.khanect.health/availability/target-down"
+          
+          # Blackbox Probe Failed
+          - alert: BlackboxProbeFailed
+            expr: probe_success == 0
+            for: 2m
+            labels:
+              severity: critical
+              category: availability
+              team: platform
+            annotations:
+              summary: "Blackbox probe failed for {{ $labels.instance }}"
+              description: "Probe has been failing for more than 2 minutes."
+
+      # =============================================================================
+      # Application Performance Alerts (Golden Signals)
+      # =============================================================================
+      - name: application_performance_alerts
+        interval: 30s
+        rules:
+          # High Latency
+          - alert: HighLatency
+            expr: service:latency:p99 > 0.5
+            for: 5m
+            labels:
+              severity: warning
+              category: performance
+              team: application
+            annotations:
+              summary: "High latency on service {{ $labels.service }}"
+              description: "P99 latency is above 500ms for more than 5 minutes. Current value: {{ $value | humanizeDuration }}"
+              runbook_url: "https://runbooks.khanect.health/performance/high-latency"
+              dashboard_url: "https://grafana.khanect.health/d/api-performance"
+          
+          # Critical Latency
+          - alert: CriticalLatency
+            expr: service:latency:p99 > 2
+            for: 2m
+            labels:
+              severity: critical
+              category: performance
+              team: application
+            annotations:
+              summary: "Critical latency on service {{ $labels.service }}"
+              description: "P99 latency is above 2 seconds for more than 2 minutes. Current value: {{ $value | humanizeDuration }}"
+              runbook_url: "https://runbooks.khanect.health/performance/critical-latency"
+          
+          # High Error Rate
+          - alert: HighErrorRate
+            expr: service:error_ratio:percent > 1
+            for: 5m
+            labels:
+              severity: warning
+              category: performance
+              team: application
+            annotations:
+              summary: "High error rate on service {{ $labels.service }}"
+              description: "Error rate is above 1% for more than 5 minutes. Current value: {{ $value | humanizePercentage }}"
+              runbook_url: "https://runbooks.khanect.health/performance/high-errors"
+              dashboard_url: "https://grafana.khanect.health/d/api-performance"
+          
+          # Critical Error Rate
+          - alert: CriticalErrorRate
+            expr: service:error_ratio:percent > 5
+            for: 2m
+            labels:
+              severity: critical
+              category: performance
+              team: application
+            annotations:
+              summary: "Critical error rate on service {{ $labels.service }}"
+              description: "Error rate is above 5% for more than 2 minutes. Current value: {{ $value | humanizePercentage }}"
+              runbook_url: "https://runbooks.khanect.health/performance/critical-errors"
+          
+          # High Request Rate
+          - alert: HighRequestRate
+            expr: service:request_rate:rate5m > 10000
+            for: 5m
+            labels:
+              severity: info
+              category: performance
+              team: application
+            annotations:
+              summary: "High request rate on service {{ $labels.service }}"
+              description: "Request rate is above 10,000 req/s. Current value: {{ $value | humanize }}/s"
+
+      # =============================================================================
+      # Supabase Alerts
+      # =============================================================================
+      - name: supabase_alerts
+        interval: 30s
+        rules:
+          # PostgreSQL High Connection Count
+          - alert: PostgreSQLHighConnections
+            expr: supabase:postgres:connection_utilization:percent > 80
+            for: 5m
+            labels:
+              severity: warning
+              category: database
+              team: database
+            annotations:
+              summary: "PostgreSQL high connection utilization"
+              description: "Connection utilization is above 80%. Current value: {{ $value | humanizePercentage }}"
+              runbook_url: "https://runbooks.khanect.health/supabase/high-connections"
+              dashboard_url: "https://grafana.khanect.health/d/supabase-overview"
+          
+          # PostgreSQL Low Cache Hit Ratio
+          - alert: PostgreSQLLowCacheHitRatio
+            expr: supabase:postgres:cache_hit_ratio:percent < 90
+            for: 10m
+            labels:
+              severity: warning
+              category: database
+              team: database
+            annotations:
+              summary: "PostgreSQL low cache hit ratio"
+              description: "Cache hit ratio is below 90%. Current value: {{ $value | humanizePercentage }}"
+              runbook_url: "https://runbooks.khanect.health/supabase/low-cache-hit"
+          
+          # Auth Service Down
+          - alert: SupabaseAuthDown
+            expr: up{job="supabase-auth"} == 0
+            for: 2m
+            labels:
+              severity: critical
+              category: database
+              team: database
+            annotations:
+              summary: "Supabase Auth service is down"
+              description: "Auth service has been down for more than 2 minutes."
+              runbook_url: "https://runbooks.khanect.health/supabase/auth-down"
+
+      # =============================================================================
+      # Redis Alerts
+      # =============================================================================
+      - name: redis_alerts
+        interval: 30s
+        rules:
+          # Redis High Memory
+          - alert: RedisHighMemory
+            expr: redis:memory_utilization:percent > 80
+            for: 5m
+            labels:
+              severity: warning
+              category: cache
+              team: platform
+            annotations:
+              summary: "Redis high memory utilization"
+              description: "Memory utilization is above 80%. Current value: {{ $value | humanizePercentage }}"
+              runbook_url: "https://runbooks.khanect.health/redis/high-memory"
+              dashboard_url: "https://grafana.khanect.health/d/redis-overview"
+          
+          # Redis Connection Limit
+          - alert: RedisConnectionLimit
+            expr: redis_connected_clients / redis_config_maxclients > 0.8
+            for: 5m
+            labels:
+              severity: warning
+              category: cache
+              team: platform
+            annotations:
+              summary: "Redis approaching connection limit"
+              description: "Connection usage is above 80% of max."
+              runbook_url: "https://runbooks.khanect.health/redis/connection-limit"
+          
+          # Redis Low Hit Ratio
+          - alert: RedisLowHitRatio
+            expr: redis:hit_ratio:percent < 50
+            for: 10m
+            labels:
+              severity: warning
+              category: cache
+              team: platform
+            annotations:
+              summary: "Redis low hit ratio"
+              description: "Hit ratio is below 50%. Current value: {{ $value | humanizePercentage }}"
+
+      # =============================================================================
+      # Temporal Alerts
+      # =============================================================================
+      - name: temporal_alerts
+        interval: 30s
+        rules:
+          # Temporal Workflow Failure Rate
+          - alert: TemporalHighWorkflowFailure
+            expr: temporal:workflow_success_rate:percent < 95
+            for: 10m
+            labels:
+              severity: warning
+              category: workflow
+              team: platform
+            annotations:
+              summary: "Temporal high workflow failure rate"
+              description: "Workflow success rate is below 95%. Current value: {{ $value | humanizePercentage }}"
+              runbook_url: "https://runbooks.khanect.health/temporal/workflow-failures"
+              dashboard_url: "https://grafana.khanect.health/d/temporal-overview"
+          
+          # Temporal High Task Latency
+          - alert: TemporalHighTaskLatency
+            expr: temporal:task_poll_latency:p99 > 0.1
+            for: 5m
+            labels:
+              severity: warning
+              category: workflow
+              team: platform
+            annotations:
+              summary: "Temporal high task poll latency"
+              description: "P99 task poll latency is above 100ms. Current value: {{ $value | humanizeDuration }}"
+              runbook_url: "https://runbooks.khanect.health/temporal/high-latency"
+          
+          # Temporal Worker Down
+          - alert: TemporalWorkerDown
+            expr: up{job="temporal-worker"} == 0
+            for: 2m
+            labels:
+              severity: critical
+              category: workflow
+              team: platform
+            annotations:
+              summary: "Temporal worker is down"
+              description: "Temporal worker has been down for more than 2 minutes."
+
+      # =============================================================================
+      # Ingress Alerts
+      # =============================================================================
+      - name: ingress_alerts
+        interval: 30s
+        rules:
+          # Ingress High Error Rate
+          - alert: IngressHighErrorRate
+            expr: (ingress:error_rate:rate5m / ingress:request_rate:rate5m * 100) > 5
+            for: 5m
+            labels:
+              severity: warning
+              category: ingress
+              team: platform
+            annotations:
+              summary: "Ingress high error rate for {{ $labels.ingress }}"
+              description: "Error rate is above 5% for more than 5 minutes."
+              runbook_url: "https://runbooks.khanect.health/ingress/high-errors"
+          
+          # Ingress High Latency
+          - alert: IngressHighLatency
+            expr: ingress:latency:p99 > 1
+            for: 5m
+            labels:
+              severity: warning
+              category: ingress
+              team: platform
+            annotations:
+              summary: "Ingress high latency for {{ $labels.ingress }}"
+              description: "P99 latency is above 1 second. Current value: {{ $value | humanizeDuration }}"
+              runbook_url: "https://runbooks.khanect.health/ingress/high-latency"
+          
+          # Ingress SSL Certificate Expiry
+          - alert: IngressSSLCertificateExpiry
+            expr: (nginx_ingress_controller_ssl_expire_time_seconds - time()) < 86400 * 7
+            for: 1h
+            labels:
+              severity: warning
+              category: ingress
+              team: platform
+            annotations:
+              summary: "SSL certificate expiring soon for {{ $labels.host }}"
+              description: "SSL certificate will expire in less than 7 days."
+              runbook_url: "https://runbooks.khanect.health/ingress/ssl-expiry"
+
+      # =============================================================================
+      # Healthcare Compliance Alerts
+      # =============================================================================
+      - name: healthcare_compliance_alerts
+        interval: 60s
+        rules:
+          # PHI Access Anomaly
+          - alert: PHIAccessAnomaly
+            expr: increase(phl_access_count{resource_type="phi"}[1h]) > 1000
+            for: 5m
+            labels:
+              severity: critical
+              category: compliance
+              team: security
+              hipaa: "true"
+            annotations:
+              summary: "Unusual PHI access detected"
+              description: "PHI access count is unusually high in the last hour."
+              runbook_url: "https://runbooks.khanect.health/compliance/phi-access"
+          
+          # Audit Log Gap
+          - alert: AuditLogGap
+            expr: time() - audit_log_last_timestamp > 300
+            for: 2m
+            labels:
+              severity: critical
+              category: compliance
+              team: security
+              hipaa: "true"
+            annotations:
+              summary: "Audit log gap detected"
+              description: "No audit logs have been recorded for more than 5 minutes."
+              runbook_url: "https://runbooks.khanect.health/compliance/audit-gap"
+          
+          # Failed Authentication Spike
+          - alert: FailedAuthSpike
+            expr: rate(auth_failed_total[5m]) > 10
+            for: 5m
+            labels:
+              severity: warning
+              category: security
+              team: security
+            annotations:
+              summary: "Authentication failure spike"
+              description: "Failed authentication rate is above 10/sec."
+              runbook_url: "https://runbooks.khanect.health/security/auth-spike"

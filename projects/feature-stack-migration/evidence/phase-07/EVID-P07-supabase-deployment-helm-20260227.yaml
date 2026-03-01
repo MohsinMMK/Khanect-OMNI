@@ -1,0 +1,895 @@
+# =============================================================================
+# Supabase Self-Hosted Platform Deployment - Helm Values
+# Phase 07: Self-Hosted Supabase Platform Build
+# Project: Khanect Omni Health - Hospital Management SaaS
+# Target: BLR1 DOKS Cluster (Namespace: supabase)
+# Date: 2026-02-27
+# =============================================================================
+
+# -----------------------------------------------------------------------------
+# GLOBAL CONFIGURATION
+# -----------------------------------------------------------------------------
+global:
+  # Storage class for persistent volumes (DOKS default)
+  storageClass: "do-block-storage"
+  
+  # Resource constraints per Phase 06 quotas (8 CPU, 16Gi, 15 pods max)
+  resources:
+    requests:
+      cpu: 100m
+      memory: 128Mi
+    limits:
+      cpu: 2000m
+      memory: 4096Mi
+
+# -----------------------------------------------------------------------------
+# KONG API GATEWAY CONFIGURATION
+# -----------------------------------------------------------------------------
+kong:
+  enabled: true
+  replicaCount: 2
+  
+  image:
+    repository: kong
+    tag: "3.5.0"
+    pullPolicy: IfNotPresent
+  
+  resources:
+    requests:
+      cpu: 250m
+      memory: 512Mi
+    limits:
+      cpu: 1000m
+      memory: 2048Mi
+  
+  # Kong configuration for Supabase services routing
+  env:
+    KONG_DATABASE: "off"
+    KONG_DECLARATIVE_CONFIG: "/kong/declarative/kong.yml"
+    KONG_PROXY_ACCESS_LOG: "/dev/stdout"
+    KONG_ADMIN_ACCESS_LOG: "/dev/stdout"
+    KONG_PROXY_ERROR_LOG: "/dev/stderr"
+    KONG_ADMIN_ERROR_LOG: "/dev/stderr"
+    KONG_PLUGINS: "request-transformer,cors,key-auth,rate-limiting"
+    # HIPAA compliance: Disable server tokens
+    KONG_HEADERS: "off"
+    KONG_SERVER_TOKENS: "off"
+    # Security headers
+    KONG_SSL_CERT: "/etc/kong/ssl/tls.crt"
+    KONG_SSL_CERT_KEY: "/etc/kong/ssl/tls.key"
+  
+  # Service ports
+  service:
+    type: ClusterIP
+    http:
+      enabled: true
+      port: 8000
+      targetPort: 8000
+    https:
+      enabled: true
+      port: 8443
+      targetPort: 8443
+  
+  # Ingress configuration for supabase.blr1.khanect.io
+  ingress:
+    enabled: true
+    className: "nginx"
+    annotations:
+      cert-manager.io/cluster-issuer: "letsencrypt-prod"
+      nginx.ingress.kubernetes.io/ssl-redirect: "true"
+      nginx.ingress.kubernetes.io/proxy-body-size: "50m"
+      nginx.ingress.kubernetes.io/proxy-read-timeout: "300"
+      nginx.ingress.kubernetes.io/proxy-send-timeout: "300"
+      nginx.ingress.kubernetes.io/rate-limit: "1000"
+      nginx.ingress.kubernetes.io/rate-limit-window: "1m"
+      # Security headers for HIPAA compliance
+      nginx.ingress.kubernetes.io/configuration-snippet: |
+        add_header X-Frame-Options "SAMEORIGIN" always;
+        add_header X-Content-Type-Options "nosniff" always;
+        add_header X-XSS-Protection "1; mode=block" always;
+        add_header Referrer-Policy "strict-origin-when-cross-origin" always;
+        add_header Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' wss://supabase.blr1.khanect.io; frame-ancestors 'none';" always;
+    hosts:
+      - host: supabase.blr1.khanect.io
+        paths:
+          - path: /
+            pathType: Prefix
+    tls:
+      - secretName: supabase-tls
+        hosts:
+          - supabase.blr1.khanect.io
+  
+  # Health probes
+  livenessProbe:
+    httpGet:
+      path: /status
+      port: 8001
+    initialDelaySeconds: 30
+    periodSeconds: 10
+    timeoutSeconds: 5
+    failureThreshold: 3
+  
+  readinessProbe:
+    httpGet:
+      path: /status
+      port: 8001
+    initialDelaySeconds: 10
+    periodSeconds: 5
+    timeoutSeconds: 3
+    failureThreshold: 3
+
+# -----------------------------------------------------------------------------
+# POSTGRES CONFIGURATION
+# -----------------------------------------------------------------------------
+database:
+  enabled: true
+  
+  image:
+    repository: supabase/postgres
+    tag: "15.1.1.78"
+    pullPolicy: IfNotPresent
+  
+  replicaCount: 1  # Single instance within resource constraints
+  
+  # Persistent volume for healthcare data
+  persistence:
+    enabled: true
+    size: 100Gi
+    storageClass: "do-block-storage"
+    accessMode: ReadWriteOnce
+    annotations:
+      backup.velero.io/backup-volumes: postgres-data
+  
+  resources:
+    requests:
+      cpu: 1000m
+      memory: 2048Mi
+    limits:
+      cpu: 4000m
+      memory: 8192Mi
+  
+  # Postgres configuration for healthcare workloads
+  postgresql:
+    username: postgres
+    # Password set via secretRef below
+    database: postgres
+    
+    # Connection settings for PgBouncer
+    maxConnections: 200
+    sharedBuffers: "512MB"
+    effectiveCacheSize: "1536MB"
+    maintenanceWorkMem: "128MB"
+    checkpointCompletionTarget: 0.9
+    walBuffers: "16MB"
+    defaultStatisticsTarget: 100
+    randomPageCost: 1.1
+    effectiveIoConcurrency: 200
+    workMem: "2621kB"
+    minWalSize: "1GB"
+    maxWalSize: "4GB"
+    
+    # Logging for HIPAA audit trails
+    logMinDurationStatement: 1000
+    logCheckpoints: "on"
+    logConnections: "on"
+    logDisconnections: "on"
+    logLockWaits: "on"
+    logTempFiles: 0
+    logAutovacuumMinDuration: 0
+    logLinePrefix: "%t [%p]: [%l-1] user=%u,db=%d,app=%a,client=%h "
+    logStatement: "ddl"
+    
+    # Autovacuum tuning for healthcare data
+    autovacuum: "on"
+    autovacuumMaxWorkers: 3
+    autovacuumNaptime: "1min"
+    autovacuumVacuumThreshold: 50
+    autovacuumAnalyzeThreshold: 50
+    autovacuumVacuumScaleFactor: 0.1
+    autovacuumAnalyzeScaleFactor: 0.1
+  
+  # Extension initialization
+  initdb:
+    scripts:
+      00-extensions.sql: |
+        -- Healthcare-required extensions
+        CREATE EXTENSION IF NOT EXISTS "pgjwt";
+        CREATE EXTENSION IF NOT EXISTS "uuid-ossp";
+        CREATE EXTENSION IF NOT EXISTS "pgcrypto";
+        CREATE EXTENSION IF NOT EXISTS "pg_stat_statements";
+        
+        -- Additional extensions for analytics
+        CREATE EXTENSION IF NOT EXISTS "pg_trgm";
+        CREATE EXTENSION IF NOT EXISTS "fuzzystrmatch";
+        
+        -- Realtime publication
+        CREATE PUBLICATION supabase_realtime FOR ALL TABLES;
+  
+  # Health probes
+  livenessProbe:
+    exec:
+      command:
+        - pg_isready
+        - -U
+        - postgres
+    initialDelaySeconds: 30
+    periodSeconds: 10
+    timeoutSeconds: 5
+    failureThreshold: 3
+  
+  readinessProbe:
+    exec:
+      command:
+        - pg_isready
+        - -U
+        - postgres
+    initialDelaySeconds: 5
+    periodSeconds: 5
+    timeoutSeconds: 3
+    failureThreshold: 3
+  
+  # Secret reference for credentials
+  secretRef: supabase-db-credentials
+
+# -----------------------------------------------------------------------------
+# PGBOUNCER - CONNECTION POOLING
+# -----------------------------------------------------------------------------
+pgbouncer:
+  enabled: true
+  replicaCount: 1
+  
+  image:
+    repository: pgbouncer/pgbouncer
+    tag: "1.21.0"
+    pullPolicy: IfNotPresent
+  
+  resources:
+    requests:
+      cpu: 100m
+      memory: 128Mi
+    limits:
+      cpu: 500m
+      memory: 512Mi
+  
+  config:
+    # Pool settings for healthcare application
+    max_client_conn: 1000
+    default_pool_size: 20
+    min_pool_size: 5
+    reserve_pool_size: 10
+    reserve_pool_timeout: 3
+    max_db_connections: 100
+    max_user_connections: 100
+    
+    # Connection settings
+    server_idle_timeout: 600
+    server_lifetime: 3600
+    server_connect_timeout: 15
+    client_login_timeout: 60
+    autodb_idle_timeout: 3600
+    
+    # Logging
+    log_connections: 1
+    log_disconnections: 1
+    log_pooler_errors: 1
+    stats_period: 60
+    
+    # Security
+    auth_type: scram-sha-256
+    pool_mode: transaction
+    admin_users: postgres
+
+# -----------------------------------------------------------------------------
+# AUTH SERVICE (GOTRUE)
+# -----------------------------------------------------------------------------
+auth:
+  enabled: true
+  replicaCount: 2
+  
+  image:
+    repository: supabase/gotrue
+    tag: "v2.145.0"
+    pullPolicy: IfNotPresent
+  
+  resources:
+    requests:
+      cpu: 100m
+      memory: 128Mi
+    limits:
+      cpu: 500m
+      memory: 512Mi
+  
+  environment:
+    # API configuration
+    GOTRUE_API_HOST: "0.0.0.0"
+    GOTRUE_API_PORT: "9999"
+    GOTRUE_API_ENDPOINT: "/auth/v1"
+    
+    # Site URL and redirects
+    GOTRUE_SITE_URL: "https://khanect.io"
+    GOTRUE_URI_ALLOW_LIST: "https://khanect.io/*,https://app.khanect.io/*,https://patient.khanect.io/*,https://staff.khanect.io/*,io.khanect.patient://*,io.khanect.staff://*"
+    
+    # JWT configuration (256-bit secret from secrets)
+    GOTRUE_JWT_EXP: "3600"
+    GOTRUE_JWT_AUD: "authenticated"
+    GOTRUE_JWT_DEFAULT_GROUP_NAME: "authenticated"
+    
+    # Password policy (HIPAA-compliant)
+    GOTRUE_PASSWORD_MIN_LENGTH: "12"
+    GOTRUE_PASSWORD_REQUIRED_CHARACTERS: "abcdefghijklmnopqrstuvwxyz:1,ABCDEFGHIJKLMNOPQRSTUVWXYZ:1,0123456789:1,!@#$%^&*():1"
+    
+    # Security settings
+    GOTRUE_DISABLE_SIGNUP: "false"
+    GOTRUE_ENABLE_SIGNUP_WITH_EMAIL: "true"
+    GOTRUE_ENABLE_SIGNUP_WITH_PHONE: "true"
+    GOTRUE_EXTERNAL_EMAIL_ENABLED: "true"
+    GOTRUE_EXTERNAL_PHONE_ENABLED: "true"
+    GOTRUE_MAILER_AUTOCONFIRM: "false"
+    GOTRUE_SMS_AUTOCONFIRM: "false"
+    GOTRUE_MAILER_SECURE_EMAIL_CHANGE_ENABLED: "true"
+    GOTRUE_SMS_MAX_FREQUENCY: "60s"
+    GOTRUE_RATE_LIMIT_HEADER: "X-Forwarded-For"
+    GOTRUE_RATE_LIMIT_EMAIL_SENT: "5"
+    GOTRUE_RATE_LIMIT_SMS_SENT: "5"
+    GOTRUE_RATE_LIMIT_VERIFY: "10"
+    GOTRUE_RATE_LIMIT_TOKEN_REFRESH: "150"
+    GOTRUE_RATE_LIMIT_SIGNUP: "10"
+    
+    # Email provider (Resend)
+    GOTRUE_SMTP_ADMIN_EMAIL: "noreply@khanect.io"
+    GOTRUE_SMTP_HOST: "smtp.resend.com"
+    GOTRUE_SMTP_PORT: "587"
+    GOTRUE_SMTP_USER: "resend"
+    GOTRUE_SMTP_MAX_FREQUENCY: "1s"
+    
+    # MFA configuration
+    GOTRUE_MFA_ENABLED: "true"
+    GOTRUE_MFA_CHALLENGE_EXPIRY_DURATION: "300"
+    GOTRUE_MFA_FACTOR_MAX_ENROLLED: "10"
+    GOTRUE_MFA_TOTP_ENROLLED: "true"
+    GOTRUE_MFA_PHONE_ENROLLED: "true"
+    GOTRUE_MFA_PHONE_OTP_LENGTH: "6"
+    GOTRUE_MFA_PHONE_TEMPLATE: "Your Khanect verification code is {{ .Code }}"
+    
+    # Webhook configuration
+    GOTRUE_WEBHOOK_URL: "https://api.khanect.io/v1/auth/webhook"
+    GOTRUE_WEBHOOK_EVENTS: "user.signup,user.confirmed,user.login"
+    GOTRUE_WEBHOOK_RETRIES: "3"
+    GOTRUE_WEBHOOK_TIMEOUT_SEC: "5"
+    GOTRUE_WEBHOOK_SECRET: "${GOTRUE_WEBHOOK_SECRET}"
+    
+    # OAuth providers
+    GOTRUE_EXTERNAL_GOOGLE_ENABLED: "true"
+    GOTRUE_EXTERNAL_GOOGLE_CLIENT_ID: "${GOOGLE_CLIENT_ID}"
+    GOTRUE_EXTERNAL_GOOGLE_SECRET: "${GOOGLE_CLIENT_SECRET}"
+    GOTRUE_EXTERNAL_GOOGLE_REDIRECT_URI: "https://supabase.blr1.khanect.io/auth/v1/callback"
+    GOTRUE_EXTERNAL_GOOGLE_SKIP_NONCE_CHECK: "false"
+    
+    GOTRUE_EXTERNAL_APPLE_ENABLED: "true"
+    GOTRUE_EXTERNAL_APPLE_CLIENT_ID: "${APPLE_CLIENT_ID}"
+    GOTRUE_EXTERNAL_APPLE_SECRET: "${APPLE_CLIENT_SECRET}"
+    GOTRUE_EXTERNAL_APPLE_REDIRECT_URI: "https://supabase.blr1.khanect.io/auth/v1/callback"
+    
+    # Phone/SMS provider (Twilio for India)
+    GOTRUE_SMS_PROVIDER: "twilio"
+    GOTRUE_SMS_TWILIO_ACCOUNT_SID: "${TWILIO_ACCOUNT_SID}"
+    GOTRUE_SMS_TWILIO_AUTH_TOKEN: "${TWILIO_AUTH_TOKEN}"
+    GOTRUE_SMS_TWILIO_MESSAGE_SERVICE_SID: "${TWILIO_MESSAGE_SERVICE_SID}"
+    GOTRUE_SMS_TEMPLATE: "Your Khanect verification code is {{ .Code }}"
+    GOTRUE_SMS_OTP_EXP: "600"
+    GOTRUE_SMS_OTP_LENGTH: "6"
+    GOTRUE_SMS_TEST_OTP: ""
+    GOTRUE_SMS_TEST_OTP_VALID_UNTIL: ""
+  
+  # Secrets reference
+  secretRef: supabase-auth-secrets
+  
+  # Health probes
+  livenessProbe:
+    httpGet:
+      path: /health
+      port: 9999
+    initialDelaySeconds: 10
+    periodSeconds: 10
+    timeoutSeconds: 5
+    failureThreshold: 3
+  
+  readinessProbe:
+    httpGet:
+      path: /health
+      port: 9999
+    initialDelaySeconds: 5
+    periodSeconds: 5
+    timeoutSeconds: 3
+    failureThreshold: 3
+
+# -----------------------------------------------------------------------------
+# REALTIME SERVICE
+# -----------------------------------------------------------------------------
+realtime:
+  enabled: true
+  replicaCount: 2
+  
+  image:
+    repository: supabase/realtime
+    tag: "v2.28.32"
+    pullPolicy: IfNotPresent
+  
+  resources:
+    requests:
+      cpu: 100m
+      memory: 256Mi
+    limits:
+      cpu: 500m
+      memory: 512Mi
+  
+  environment:
+    # Realtime configuration
+    PORT: "4000"
+    DB_HOST: "supabase-database"
+    DB_PORT: "5432"
+    DB_NAME: "postgres"
+    DB_USER: "postgres"
+    DB_SSL: "false"
+    DB_POOL_SIZE: "10"
+    
+    # Replication settings
+    DB_AFTER_CONNECT_QUERY: "SET search_path TO _realtime"
+    REPLICATION_MODE: "RLS"
+    REPLICATION_POLL_INTERVAL: "100"
+    REPLICATION_SLOT_NAME: "supabase_realtime_replication_slot"
+    
+    # Channel authorization
+    SECURE_CHANNELS: "true"
+    JWT_SECRET: "${JWT_SECRET}"
+    JWT_CLAIMS_VALIDATORS: "{\"iss\": \"supabase\", \"aud\": \"authenticated\"}"
+    
+    # Connection limits
+    MAX_CONNECTIONS: "1000"
+    MAX_EVENTS_PER_SECOND: "100"
+    
+    # Broadcast settings
+    MAX_JOIN_POINTS: "100"
+    MAX_CHANNEL_JOIN_RATE: "100"
+    MAX_CONCURRENT_USERS: "1000"
+    
+    # Presence settings
+    PRESENCE_MAX_PARTICIPANTS: "100"
+    PRESENCE_MAX_KEY_LENGTH: "100"
+    PRESENCE_MAX_VALUE_SIZE: "10240"
+    
+    # WebSocket settings
+    WEBSOCKET_TIMEOUT: "60000"
+    WEBSOCKET_TRANSPORT: "websocket"
+    
+    # Logging
+    LOG_LEVEL: "info"
+    METRICS_PORT: "4001"
+    
+    # Slot handling
+    SLOT_NAME_SUFFIX: ""
+    TEMPORARY_SLOT: "false"
+  
+  # Secrets reference
+  secretRef: supabase-realtime-secrets
+  
+  # Health probes
+  livenessProbe:
+    httpGet:
+      path: /health
+      port: 4000
+    initialDelaySeconds: 30
+    periodSeconds: 10
+    timeoutSeconds: 5
+    failureThreshold: 3
+  
+  readinessProbe:
+    httpGet:
+      path: /health
+      port: 4000
+    initialDelaySeconds: 10
+    periodSeconds: 5
+    timeoutSeconds: 3
+    failureThreshold: 3
+
+# -----------------------------------------------------------------------------
+# STORAGE SERVICE
+# -----------------------------------------------------------------------------
+storage:
+  enabled: true
+  replicaCount: 2
+  
+  image:
+    repository: supabase/storage-api
+    tag: "v1.10.1"
+    pullPolicy: IfNotPresent
+  
+  resources:
+    requests:
+      cpu: 100m
+      memory: 256Mi
+    limits:
+      cpu: 500m
+      memory: 1024Mi
+  
+  environment:
+    # API configuration
+    ANON_KEY: "${ANON_KEY}"
+    SERVICE_KEY: "${SERVICE_ROLE_KEY}"
+    TENANT_ID: "khanect"
+    REGION: "blr1"
+    POSTGREST_URL: "http://supabase-rest:3000"
+    PGRST_JWT_SECRET: "${JWT_SECRET}"
+    DATABASE_URL: "postgresql://postgres:${DB_PASSWORD}@supabase-database:5432/postgres"
+    
+    # File upload settings (HIPAA compliance)
+    FILE_SIZE_LIMIT: "52428800"  # 50MB
+    FILE_STORAGE_BACKEND_PATH: "/var/lib/storage"
+    STORAGE_BACKEND: "s3"
+    
+    # S3-compatible backend (DigitalOcean Spaces)
+    STORAGE_S3_BUCKET: "khanect-healthcare-storage"
+    STORAGE_S3_ENDPOINT: "https://blr1.digitaloceanspaces.com"
+    STORAGE_S3_REGION: "blr1"
+    STORAGE_S3_FORCE_PATH_STYLE: "false"
+    STORAGE_S3_ACCESS_KEY_ID: "${SPACES_ACCESS_KEY_ID}"
+    STORAGE_S3_SECRET_ACCESS_KEY: "${SPACES_SECRET_ACCESS_KEY}"
+    
+    # Image transformation (imgproxy)
+    IMGPROXY_URL: "http://supabase-imgproxy:5001"
+    IMGPROXY_REQUEST_TIMEOUT: "15"
+    ENABLE_IMAGE_TRANSFORMATION: "true"
+    
+    # Security
+    ENABLE_RATE_LIMITER: "true"
+    RATE_LIMITER_DRIVER: "memory"
+    RATE_LIMITER_RENDEZVOUS_KEY: ""
+    RATE_LIMITER_SKIP_SUCCESSFUL_REQUESTS: "false"
+    
+    # CORS settings
+    ENABLE_CORS: "true"
+    CORS_ALLOW_ORIGIN: "https://khanect.io,https://app.khanect.io,https://patient.khanect.io,https://staff.khanect.io"
+    CORS_ALLOW_METHODS: "GET,POST,PUT,DELETE,OPTIONS,PATCH"
+    CORS_ALLOW_HEADERS: "authorization,x-client-info,apikey,content-type,x-request-id"
+    
+    # Logging
+    LOG_LEVEL: "info"
+    LOG_FLAVOR: "json"
+    
+    # TUS (resumable uploads)
+    TUS_URL_PATH: "/upload/resumable"
+    TUS_ENABLED: "true"
+    TUS_ALLOW_S3_MULTIPART: "true"
+    
+    # URL signing
+    SIGNED_URL_EXPIRATION_TIME: "600"  # 10 minutes
+    
+    # Multipart upload
+    MULTIPART_UPLOAD_LIMIT: "100"
+  
+  # Secrets reference
+  secretRef: supabase-storage-secrets
+  
+  # Health probes
+  livenessProbe:
+    httpGet:
+      path: /health
+      port: 5000
+    initialDelaySeconds: 30
+    periodSeconds: 10
+    timeoutSeconds: 5
+    failureThreshold: 3
+  
+  readinessProbe:
+    httpGet:
+      path: /health
+      port: 5000
+    initialDelaySeconds: 10
+    periodSeconds: 5
+    timeoutSeconds: 3
+    failureThreshold: 3
+  
+  # Persistent volume for temporary storage
+  persistence:
+    enabled: true
+    size: 10Gi
+    storageClass: "do-block-storage"
+
+# -----------------------------------------------------------------------------
+# REST API (POSTGREST)
+# -----------------------------------------------------------------------------
+rest:
+  enabled: true
+  replicaCount: 2
+  
+  image:
+    repository: postgrest/postgrest
+    tag: "v12.0.2"
+    pullPolicy: IfNotPresent
+  
+  resources:
+    requests:
+      cpu: 100m
+      memory: 128Mi
+    limits:
+      cpu: 500m
+      memory: 512Mi
+  
+  environment:
+    PGRST_DB_URI: "postgresql://authenticator:${DB_PASSWORD}@supabase-database:5432/postgres"
+    PGRST_DB_SCHEMAS: "public,storage,graphql_public"
+    PGRST_DB_ANON_ROLE: "anon"
+    PGRST_DB_USE_LEGACY_GUCS: "false"
+    PGRST_JWT_SECRET: "${JWT_SECRET}"
+    PGRST_JWT_AUD: "authenticated"
+    PGRST_OPENAPI_SERVER_PROXY_URI: "https://supabase.blr1.khanect.io/rest/v1"
+    PGRST_ADMIN_SERVER_PORT: "3001"
+    PGRST_SERVER_PORT: "3000"
+  
+  # Secrets reference
+  secretRef: supabase-rest-secrets
+  
+  # Health probes
+  livenessProbe:
+    httpGet:
+      path: /live
+      port: 3001
+    initialDelaySeconds: 10
+    periodSeconds: 10
+    timeoutSeconds: 5
+    failureThreshold: 3
+  
+  readinessProbe:
+    httpGet:
+      path: /ready
+      port: 3001
+    initialDelaySeconds: 5
+    periodSeconds: 5
+    timeoutSeconds: 3
+    failureThreshold: 3
+
+# -----------------------------------------------------------------------------
+# GRAPHQL SERVICE
+# -----------------------------------------------------------------------------
+graphql:
+  enabled: false  # Disabled to stay within resource constraints
+
+# -----------------------------------------------------------------------------
+# META SERVICE
+# -----------------------------------------------------------------------------
+meta:
+  enabled: true
+  replicaCount: 1
+  
+  image:
+    repository: supabase/postgres-meta
+    tag: "v0.80.0"
+    pullPolicy: IfNotPresent
+  
+  resources:
+    requests:
+      cpu: 50m
+      memory: 128Mi
+    limits:
+      cpu: 250m
+      memory: 256Mi
+  
+  environment:
+    PG_META_PORT: "8080"
+    PG_META_DB_HOST: "supabase-database"
+    PG_META_DB_PORT: "5432"
+    PG_META_DB_NAME: "postgres"
+    PG_META_DB_USER: "supabase_admin"
+  
+  # Secrets reference
+  secretRef: supabase-meta-secrets
+
+# -----------------------------------------------------------------------------
+# STUDIO (ADMIN UI)
+# -----------------------------------------------------------------------------
+studio:
+  enabled: true
+  replicaCount: 1
+  
+  image:
+    repository: supabase/studio
+    tag: "20240701-ce42639"
+    pullPolicy: IfNotPresent
+  
+  resources:
+    requests:
+      cpu: 50m
+      memory: 256Mi
+    limits:
+      cpu: 250m
+      memory: 512Mi
+  
+  environment:
+    STUDIO_PORT: "3000"
+    POSTGRES_PASSWORD: "${DB_PASSWORD}"
+    SUPABASE_URL: "http://supabase-kong:8000"
+    SUPABASE_REST_URL: "http://supabase-rest:3000"
+    SUPABASE_ANON_KEY: "${ANON_KEY}"
+    SUPABASE_SERVICE_KEY: "${SERVICE_ROLE_KEY}"
+    AUTH_JWT_SECRET: "${JWT_SECRET}"
+    AUTH_JWT_AUD: "authenticated"
+    DEFAULT_ORGANIZATION: "Khanect Healthcare"
+    DEFAULT_PROJECT: "Khanect Omni Health"
+    OPENAI_API_KEY: ""
+    SECRET_KEY_BASE: "${STUDIO_SECRET_KEY_BASE}"
+    ENABLE_PROMETHEUS_EXPORTER: "false"
+    LOG_LEVEL: "info"
+  
+  # Secrets reference
+  secretRef: supabase-studio-secrets
+  
+  # Ingress for Studio (admin only)
+  ingress:
+    enabled: true
+    className: "nginx"
+    annotations:
+      cert-manager.io/cluster-issuer: "letsencrypt-prod"
+      nginx.ingress.kubernetes.io/ssl-redirect: "true"
+      nginx.ingress.kubernetes.io/auth-type: "basic"
+      nginx.ingress.kubernetes.io/auth-secret: "studio-basic-auth"
+      nginx.ingress.kubernetes.io/auth-realm: "Authentication Required - Khanect Studio"
+    hosts:
+      - host: studio.blr1.khanect.io
+        paths:
+          - path: /
+            pathType: Prefix
+    tls:
+      - secretName: studio-tls
+        hosts:
+          - studio.blr1.khanect.io
+
+# -----------------------------------------------------------------------------
+# IMGPROXY (IMAGE TRANSFORMATION)
+# -----------------------------------------------------------------------------
+imgproxy:
+  enabled: true
+  replicaCount: 1
+  
+  image:
+    repository: darthsim/imgproxy
+    tag: "v3.23.0"
+    pullPolicy: IfNotPresent
+  
+  resources:
+    requests:
+      cpu: 50m
+      memory: 128Mi
+    limits:
+      cpu: 250m
+      memory: 512Mi
+  
+  environment:
+    IMGPROXY_BIND: ":5001"
+    IMGPROXY_READ_TIMEOUT: "10"
+    IMGPROXY_WRITE_TIMEOUT: "10"
+    IMGPROXY_KEEP_ALIVE_TIMEOUT: "10"
+    IMGPROXY_MAX_SRC_RESOLUTION: "50"
+    IMGPROXY_MAX_SRC_FILE_SIZE: "52428800"  # 50MB
+    IMGPROXY_MAX_ANIMATION_FRAMES: "100"
+    IMGPROXY_SECRET: "${IMGPROXY_SECRET}"
+    IMGPROXY_SALT: "${IMGPROXY_SALT}"
+    IMGPROXY_ALLOW_ORIGIN: "*"
+    IMGPROXY_ALLOW_HOSTS: ""
+    IMGPROXY_DENY_HOSTS: ""
+    IMGPROXY_ENABLE_WEBP_DETECTION: "true"
+    IMGPROXY_ENABLE_AVIF_DETECTION: "true"
+    IMGPROXY_ENABLE_CLIENT_HINTS: "true"
+    IMGPROXY_PREFERRED_FORMATS: "avif,webp,jpeg"
+    IMGPROXY_FORMAT_QUALITY: "avif=80,webp=85,jpeg=85"
+  
+  # Secrets reference
+  secretRef: supabase-imgproxy-secrets
+
+# -----------------------------------------------------------------------------
+# ANALYTICS (LOGFLARE) - DISABLED FOR RESOURCE CONSTRAINTS
+# -----------------------------------------------------------------------------
+analytics:
+  enabled: false
+
+# -----------------------------------------------------------------------------
+# VECTOR - DISABLED FOR RESOURCE CONSTRAINTS
+# -----------------------------------------------------------------------------
+vector:
+  enabled: false
+
+# -----------------------------------------------------------------------------
+# MINIO - DISABLED (USING DIGITALOCEAN SPACES)
+# -----------------------------------------------------------------------------
+minio:
+  enabled: false
+
+# -----------------------------------------------------------------------------
+# EXTERNAL SECRETS CONFIGURATION
+# -----------------------------------------------------------------------------
+secrets:
+  # JWT secrets
+  jwt:
+    secretName: supabase-jwt
+    keys:
+      - name: anon-key
+        key: ANON_KEY
+      - name: service-role-key
+        key: SERVICE_ROLE_KEY
+      - name: jwt-secret
+        key: JWT_SECRET
+  
+  # Database credentials
+  db:
+    secretName: supabase-db-credentials
+    keys:
+      - name: password
+        key: DB_PASSWORD
+  
+  # Studio secrets
+  studio:
+    secretName: supabase-studio-secrets
+    keys:
+      - name: secret-key-base
+        key: STUDIO_SECRET_KEY_BASE
+
+# -----------------------------------------------------------------------------
+# NETWORK POLICIES (HIPAA COMPLIANCE)
+# -----------------------------------------------------------------------------
+networkPolicy:
+  enabled: true
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              name: supabase
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/name: kong
+  egress:
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              name: supabase
+
+# -----------------------------------------------------------------------------
+# SERVICE MONITOR (PROMETHEUS INTEGRATION)
+# -----------------------------------------------------------------------------
+serviceMonitor:
+  enabled: true
+  labels:
+    release: prometheus
+  interval: 30s
+  scrapeTimeout: 10s
+
+# -----------------------------------------------------------------------------
+# POD DISRUPTION BUDGETS
+# -----------------------------------------------------------------------------
+podDisruptionBudget:
+  enabled: true
+  minAvailable: 1
+
+# -----------------------------------------------------------------------------
+# HORIZONTAL POD AUTOSCALER
+# -----------------------------------------------------------------------------
+horizontalPodAutoscaler:
+  enabled: false  # Disabled to stay within pod limits
+
+# -----------------------------------------------------------------------------
+# NODE SELECTOR AND AFFINITY
+# -----------------------------------------------------------------------------
+nodeSelector: {}
+
+tolerations: []
+
+affinity:
+  podAntiAffinity:
+    preferredDuringSchedulingIgnoredDuringExecution:
+      - weight: 100
+        podAffinityTerm:
+          labelSelector:
+            matchExpressions:
+              - key: app.kubernetes.io/name
+                operator: In
+                values:
+                  - supabase
+          topologyKey: kubernetes.io/hostname

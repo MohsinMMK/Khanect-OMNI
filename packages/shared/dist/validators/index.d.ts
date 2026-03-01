@@ -99,6 +99,7 @@ export declare const updatePatientSchema: z.ZodObject<{
 /**
  * Appointment validation schemas
  */
+export declare const appointmentStatusSchema: z.ZodEnum<["scheduled", "confirmed", "completed", "cancelled", "no_show"]>;
 export declare const createAppointmentSchema: z.ZodObject<{
     patient_id: z.ZodString;
     provider_id: z.ZodString;
@@ -136,6 +137,73 @@ export declare const updateAppointmentSchema: z.ZodObject<{
     scheduled_at?: string | undefined;
     duration_minutes?: number | undefined;
     notes?: string | undefined;
+}>;
+export declare const scheduleQuerySchema: z.ZodEffects<z.ZodObject<{
+    from: z.ZodString;
+    to: z.ZodString;
+    provider_id: z.ZodOptional<z.ZodString>;
+    patient_id: z.ZodOptional<z.ZodString>;
+    status: z.ZodEffects<z.ZodOptional<z.ZodArray<z.ZodEnum<["scheduled", "confirmed", "completed", "cancelled", "no_show"]>, "many">>, ("scheduled" | "confirmed" | "completed" | "cancelled" | "no_show")[] | undefined, unknown>;
+    limit: z.ZodDefault<z.ZodNumber>;
+    offset: z.ZodDefault<z.ZodNumber>;
+}, "strip", z.ZodTypeAny, {
+    from: string;
+    to: string;
+    limit: number;
+    offset: number;
+    status?: ("scheduled" | "confirmed" | "completed" | "cancelled" | "no_show")[] | undefined;
+    patient_id?: string | undefined;
+    provider_id?: string | undefined;
+}, {
+    from: string;
+    to: string;
+    status?: unknown;
+    patient_id?: string | undefined;
+    provider_id?: string | undefined;
+    limit?: number | undefined;
+    offset?: number | undefined;
+}>, {
+    from: string;
+    to: string;
+    limit: number;
+    offset: number;
+    status?: ("scheduled" | "confirmed" | "completed" | "cancelled" | "no_show")[] | undefined;
+    patient_id?: string | undefined;
+    provider_id?: string | undefined;
+}, {
+    from: string;
+    to: string;
+    status?: unknown;
+    patient_id?: string | undefined;
+    provider_id?: string | undefined;
+    limit?: number | undefined;
+    offset?: number | undefined;
+}>;
+export declare const createScheduleAppointmentSchema: z.ZodObject<{
+    patient_id: z.ZodString;
+    provider_id: z.ZodString;
+    scheduled_at: z.ZodString;
+    duration_minutes: z.ZodNumber;
+    notes: z.ZodOptional<z.ZodString>;
+    reason: z.ZodOptional<z.ZodString>;
+} & {
+    status: z.ZodDefault<z.ZodEnum<["scheduled", "confirmed"]>>;
+}, "strip", z.ZodTypeAny, {
+    status: "scheduled" | "confirmed";
+    patient_id: string;
+    provider_id: string;
+    scheduled_at: string;
+    duration_minutes: number;
+    notes?: string | undefined;
+    reason?: string | undefined;
+}, {
+    patient_id: string;
+    provider_id: string;
+    scheduled_at: string;
+    duration_minutes: number;
+    status?: "scheduled" | "confirmed" | undefined;
+    notes?: string | undefined;
+    reason?: string | undefined;
 }>;
 /**
  * Task validation schemas
@@ -221,6 +289,8 @@ export type CreatePatientInput = z.infer<typeof createPatientSchema>;
 export type UpdatePatientInput = z.infer<typeof updatePatientSchema>;
 export type CreateAppointmentInput = z.infer<typeof createAppointmentSchema>;
 export type UpdateAppointmentInput = z.infer<typeof updateAppointmentSchema>;
+export type ScheduleQueryInput = z.infer<typeof scheduleQuerySchema>;
+export type CreateScheduleAppointmentInput = z.infer<typeof createScheduleAppointmentSchema>;
 export type CreateTaskInput = z.infer<typeof createTaskSchema>;
 export type UpdateTaskInput = z.infer<typeof updateTaskSchema>;
 export type LoginInput = z.infer<typeof loginSchema>;

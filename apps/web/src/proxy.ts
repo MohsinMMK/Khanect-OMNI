@@ -32,7 +32,7 @@ const PUBLIC_API_ROUTES = [
   '/api/ready',
   '/api/live',
 ]
-const MOBILE_API_PREFIX = '/api/v1/mobile/'
+const MOBILE_TRPC_PREFIX = '/api/trpc/mobile.'
 
 // Check if a path is public
 function isPublicRoute(pathname: string): boolean {
@@ -79,7 +79,7 @@ function attachMobileRateLimitHeaders(
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl
 
-  const isMobileApiRoute = pathname.startsWith(MOBILE_API_PREFIX)
+  const isMobileApiRoute = pathname.startsWith(MOBILE_TRPC_PREFIX)
   const mobileRateLimit = isMobileApiRoute
     ? await checkMobileRateLimit(resolveMobileRateLimitKey(request))
     : null
