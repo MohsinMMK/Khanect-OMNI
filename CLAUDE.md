@@ -10,66 +10,22 @@ Khanect Omni Health is a **multi-tenant hospital management platform** targeting
 **Known gaps tracked in:** `FIXES_NEEDED.md`
 **Codebase documentation:** `.planning/codebase/` (7 docs, auto-generated)
 
-## Priority 2 Status (2026-03-01)
+## Current Status (2026-03-02)
 
-### Done
-- Baseline tests fixed and green:
-  - `21` test files passed
-  - `349` tests passed
-- Priority 2 Batch 1 completed:
-  - Bun workspace artifacts removed
-  - pnpm + Nx workspace foundation added
-  - Nx project registration added for web/mobile/shared/api-client/backend/ai
-  - Root scripts moved to pnpm/Nx pattern
-  - `packages/api-client` scaffold created
-- Priority 2 Batch 2 completed:
-  - Added tRPC endpoint `/api/trpc` in `apps/web/src/app/api/trpc/[trpc]/route.ts`
-  - Added tRPC server core (`context.ts`, `trpc.ts`, `router.ts`)
-  - Added domain routers (`schedule`, `mobile`, `abdm`)
-  - Added shared schema + client bootstrap exports in `@khanect/api-client`
-  - Added bridge helper for incremental migration from `/api/v1/*`
-  - Verification complete: web/api-client typechecks and full Vitest (`352` tests)
-- Priority 2 Batch 3 completed:
-  - Migrated web schedule + fulfillment board callers to tRPC
-  - Migrated mobile staff API layer to tRPC
-  - Migrated mobile patient schedule + push API layers to tRPC
-  - Added app-level tRPC client helpers for web and both mobile apps
-  - Removed legacy web API route tree: `apps/web/src/app/api/v1/**`
-  - Removed legacy web REST client layer: `apps/web/src/lib/api/**`
-  - Removed legacy tests tied to removed web REST layer:
-    - `apps/web/src/__tests__/lib/api/client.test.ts`
-    - `apps/web/src/test/integration/api.test.ts`
-  - Updated `/api/v1` assumptions to `/api/trpc` in:
-    - `apps/web/src/proxy.ts`
-    - `apps/web/src/middleware/index.ts`
-    - `apps/web/src/test/integration/routing.test.ts`
-  - Removed runtime `/api/v1` bridge path strings from the tRPC bridge:
-    - `apps/web/src/server/trpc/routers/{schedule,mobile,abdm}.ts` now use symbolic route keys
-    - `apps/web/src/server/legacy-api/dispatch.ts` now routes by internal route identifiers
-  - Fixed blocker-level verification issues:
-    - mobile staff Vitest setup now uses Vitest globals (`apps/mobile-staff/src/lib/__tests__/setup.ts`)
-    - web lint errors in shared UI bridge files resolved (`Sidebar.tsx`, `breadcrumb.tsx`, `button.tsx`)
-    - web build pnpm spawn resolution fixed (`scripts/run-web-command.mjs`)
-    - mobile web builds fixed via Expo export script + deps (`react-dom`, `react-native-web`)
-  - Added environment-resilient tooling runners:
-    - `scripts/run-go-command.mjs` for Go command resolution
-    - `scripts/run-pytest-command.mjs` for pytest execution (treat exit code 5 as success)
-  - Verification snapshot:
-    - `web:typecheck`, `web:test`, `web:lint`, `web:build` all pass
-    - `mobile-staff:test`, `mobile-staff:build`, `mobile-patient:build` all pass
-    - `ai:test` passes in current environment
-- Priority 2 Batch 4 completed (backend stabilization + strict gate):
-  - backend compile/test fixes completed across auth/tenant/rbac/observability + ABDM paths
-  - `go test ./...` in `services/backend` passes
-  - strict gate now passes:
-    - `npx pnpm@10.6.2 nx run-many -t lint,typecheck,test,build --all`
-  - non-blocking warnings remain in lint/build outputs and are tracked for cleanup
+### Completed
+- **Priority 1:** Baseline tests fixed and green (21 test files, 349 tests)
+- **Priority 2:** Full stack migration completed and merged to `main`:
+  - pnpm + Nx workspace (replaced Bun)
+  - tRPC at `/api/trpc` (replaced `/api/v1/*` public routes)
+  - `packages/api-client` with Zod schemas + tRPC client factory
+  - Legacy route handlers internalized under `src/server/legacy-api/v1/*`
+  - Mobile tRPC clients in both apps
+  - Backend Go stabilization (auth/tenant/rbac/observability/ABDM)
+  - Strict gate green: `pnpm nx run-many -t lint,typecheck,test,build --all`
 
 ### Next
-- Priority 2 closeout:
-  - publish synchronized release notes for web + mobile
-  - create follow-up cleanup tasks for non-blocking warnings
-- Next implementation sequence:
+- Priority 2 closeout: cleanup non-blocking warnings
+- Priority 3 implementation:
   - 3.1 Agno integration
   - 3.2 MCP servers
   - 3.3 AI tools
@@ -80,20 +36,20 @@ Khanect Omni Health is a **multi-tenant hospital management platform** targeting
 ```
 apps/
   web/                    Next.js 16.1.6 hospital dashboard (TypeScript)
-  mobile-patient/         Expo SDK 54 patient app (React Native)
-  mobile-staff/           Expo SDK 54 staff app (React Native)
+  mobile-patient/         Expo SDK 55 patient app (React Native)
+  mobile-staff/           Expo SDK 55 staff app (React Native)
 packages/
+  api-client/             @khanect/api-client - tRPC client factory, Zod input schemas
   shared/                 @khanect/shared - types, Zod validators, Supabase client
 services/
-  backend/                Go 1.22 + Encore.go v1.52.1 modular monolith
+  backend/                Go 1.24 + Encore.go v1.52.1 modular monolith
   ai/                     Python FastAPI AI service
-projects/
-  feature-stack-migration/
-    docs/                 TECH_STACK.md, closeout docs
-    phases/               phase-01.md through phase-30.md
-    evidence/             migration evidence snapshots
+infra/
+  docker/                 Dockerfiles + docker-compose.local.yaml
+  k8s/                    Kubernetes manifests (base + staging/production overlays)
+  terraform/              DigitalOcean IaC (DOKS, Redis, Spaces)
 supabase/
-  migrations/             PostgreSQL migrations (20+ files)
+  migrations/             PostgreSQL migrations (29 files)
 .planning/
   codebase/               ARCHITECTURE.md, STACK.md, STRUCTURE.md, etc.
   research/               Design research (typography, color theory, etc.)
@@ -105,13 +61,13 @@ supabase/
 | Layer | Technology | Location |
 |-------|-----------|----------|
 | **Web frontend** | Next.js 16.1.6, React 19, Tailwind CSS 4, Base UI | `apps/web/` |
-| **Mobile** | React Native 0.82, Expo SDK 54, NativeWind | `apps/mobile-{patient,staff}/` |
-| **Backend** | Go 1.22, Encore.go v1.52.1 | `services/backend/` |
-| **AI services** | Python, FastAPI 0.115.0 | `services/ai/` |
+| **Mobile** | React Native 0.83, Expo SDK 55, NativeWind | `apps/mobile-{patient,staff}/` |
+| **Backend** | Go 1.24, Encore.go v1.52.1 | `services/backend/` |
+| **AI services** | Python, FastAPI 0.135.0 | `services/ai/` |
 | **Database** | PostgreSQL via Supabase, RLS tenant isolation | `supabase/migrations/` |
 | **Auth** | Supabase Auth (JWT), Go auth service verifies | `services/backend/auth/` |
 | **Package manager** | pnpm + Nx (workspace root) | `pnpm-lock.yaml`, `pnpm-workspace.yaml`, `nx.json` |
-| **Testing** | Vitest 3.0 (TS), Go stdlib (Go) | `vitest.config.ts` |
+| **Testing** | Vitest 4.x (TS), Go stdlib (Go), pytest (Python) | `vitest.config.ts` |
 
 ## Commands
 
@@ -132,6 +88,11 @@ pnpm run test:coverage                       # Run tests with coverage
 pnpm nx run-many -t lint --all               # ESLint
 ```
 
+### Strict Gate (full verification)
+```bash
+pnpm nx run-many -t lint,typecheck,test,build --all
+```
+
 ### Workspace-Filtered Commands
 ```bash
 pnpm nx run web:typecheck
@@ -145,7 +106,7 @@ pnpm nx run mobile-staff:typecheck
 ```bash
 cd services/backend
 encore run                     # Start Encore dev server
-encore test ./...              # Run all Go tests
+go test ./...                  # Run all Go tests
 ```
 
 ### Python AI Service
@@ -166,15 +127,17 @@ uvicorn app.main:app --reload  # Start FastAPI dev server
 ### Auth Flow
 1. Supabase Auth issues JWT with custom claims (tenant_id, role)
 2. Next.js edge middleware parses JWT, injects headers (X-User-ID, X-Tenant-ID, X-User-Role)
-3. Go auth service (`services/backend/auth/`) verifies signature, validates claims
-4. RBAC middleware checks role permissions before handler execution
-5. Chain: Auth -> Tenant -> RBAC -> Handler
+3. tRPC context resolves user from Supabase, builds typed context
+4. tRPC procedure middleware enforces auth + tenant + role requirements
+5. Legacy handler dispatches to Go backend over HTTP
+6. Go auth service verifies signature, tenant middleware sets RLS context, RBAC checks permissions
+7. Chain: Edge MW -> tRPC Context -> Procedure Auth -> Legacy Handler -> Go Auth -> Tenant -> RBAC -> Handler
 
 ### RBAC Roles
 Six roles: `admin`, `provider`, `staff`, `patient`, `guest`, `unknown`
 
 ### Go Backend Services
-12 services in `services/backend/`: auth, patients, appointments, billing, inventory, reports, abdm, fhir, rbac, tenant, observability, security
+11 service packages in `services/backend/`: auth, patients, appointments, billing, inventory, reports, abdm, rbac, tenant, observability, security
 
 Each service uses `//encore:api` decorators for routing:
 ```go
@@ -183,11 +146,11 @@ func CreatePatient(ctx context.Context, req *CreatePatientRequest) (*Patient, er
 ```
 
 ### API Communication
-- Web/Mobile -> Next.js tRPC BFF endpoint (`/api/trpc`) -> web tRPC routers -> backend integrations
-- Public Next.js `/api/v1/*` routes have been removed from `apps/web`
-- Web app callers use tRPC clients/adapters in `apps/web/src/lib/trpc/` and feature libs
-- Mobile apps use app-local tRPC clients in `apps/mobile-*/src/lib/trpc/`
-- Internal bridge code still maps procedures to legacy path keys for incremental parity
+- All clients (web + mobile) -> `/api/trpc` (single public endpoint)
+- tRPC routers (`src/server/trpc/routers/*`) dispatch to internalized legacy handlers
+- Legacy handlers (`src/server/legacy-api/v1/*`) call Go backend over HTTP
+- No public `/api/v1/*` routes exist — they are internal-only
+- `packages/api-client` provides shared Zod schemas and tRPC client factory
 
 ## Coding Conventions
 
@@ -215,7 +178,7 @@ func CreatePatient(ctx context.Context, req *CreatePatientRequest) (*Patient, er
 - **Files:** snake_case (`triage.py`, `booking.py`)
 - **Classes:** PascalCase (`TriageAgent`, `BookingAgent`)
 - **Functions:** snake_case (`process_request`)
-- **Framework:** FastAPI with Pydantic models, async handlers
+- **Framework:** FastAPI with Pydantic v2 models, async handlers
 
 ## Testing
 
@@ -223,13 +186,17 @@ func CreatePatient(ctx context.Context, req *CreatePatientRequest) (*Patient, er
 - Config: `vitest.config.ts` (root + per-app)
 - Environment: jsdom for web, node for packages
 - Library: @testing-library/react for component tests
-- **181 tests across 12 files** (as of last runtime check)
 - Run: `pnpm run test:run`
 
 ### Go (stdlib)
 - Table-driven tests with `*_test.go` co-located files
-- Run: `encore test ./...` or `go test ./...`
-- Key test files: `services/backend/auth/security_test.go`, `validation_test.go`
+- Run: `go test ./...` from `services/backend/`
+- Key test files: `auth/security_test.go`, `auth/middleware_test.go`, `auth/validation_test.go`
+
+### Python (pytest)
+- Config: `services/ai/pytest.ini`, `asyncio_mode = auto`
+- Markers: `unit`, `integration`, `slow`, `auth`, `safety`
+- Run: `cd services/ai && pytest`
 
 ## Key File Locations
 
@@ -239,36 +206,39 @@ func CreatePatient(ctx context.Context, req *CreatePatientRequest) (*Patient, er
 - Provider persona: `apps/web/src/app/(provider)/provider/`
 - Fulfillment: `apps/web/src/app/(fulfillment)/`
 - Facilities: `apps/web/src/app/(facilities)/`
-- API routes: `apps/web/src/app/api/trpc/[trpc]/route.ts`
-- Middleware/guards:
-  - `apps/web/src/proxy.ts`
-  - `apps/web/src/middleware/index.ts`
+- API endpoint: `apps/web/src/app/api/trpc/[trpc]/route.ts`
+- Edge middleware: `apps/web/src/middleware/index.ts`
 
 ### Core Libraries
 - tRPC client: `apps/web/src/lib/trpc/client.ts`
 - tRPC routers: `apps/web/src/server/trpc/routers/*.ts`
-- Legacy bridge dispatcher: `apps/web/src/server/legacy-api/dispatch.ts`
+- tRPC context: `apps/web/src/server/trpc/context.ts`
+- tRPC procedures: `apps/web/src/server/trpc/trpc.ts`
+- Legacy bridge: `apps/web/src/server/legacy-api/dispatch.ts`
 - Auth: `apps/web/src/lib/auth/` (token-manager, jwt, auth-fetch)
 - Supabase: `apps/web/src/lib/supabase/` (server.ts, client.ts)
 - ABDM: `apps/web/src/lib/abdm/` (adapter, fhir-mapper)
 
+### Shared Packages
+- API client: `packages/api-client/src/` (schemas.ts, trpc.ts)
+- Shared types: `packages/shared/src/` (types, validators, supabase, constants)
+
 ### Go Backend
 - Entry: `services/backend/encore.app`
-- Auth service: `services/backend/auth/` (api.go, middleware.go, validation.go)
+- Auth service: `services/backend/auth/` (api.go, middleware.go, validation.go, verifier.go)
 - Patient service: `services/backend/patients/service.go`
 - ABDM service: `services/backend/abdm/service.go`
-- FHIR mapper: `services/backend/fhir/mapper.go`
 
 ### Mobile
-- Patient API layer: `apps/mobile-patient/src/lib/api.ts`
-- Staff API layer: `apps/mobile-staff/src/lib/api.ts`
+- Patient tRPC client: `apps/mobile-patient/src/lib/trpc/client.ts`
+- Staff tRPC client: `apps/mobile-staff/src/lib/trpc/client.ts`
 - Token storage: `apps/mobile-patient/src/lib/auth/token-storage.ts`
 
 ### Database
 - Migrations: `supabase/migrations/`
 - Core schema: `supabase/migrations/006_core_schema_patients.sql`
 - RLS policies: `supabase/migrations/004_rls_policies.sql`
-- Latest: `supabase/migrations/20260228120000_tenant_rls_policies.sql`
+- Latest: `supabase/migrations/20260228160000_inventory_and_reports_tables.sql`
 
 ## Important Patterns
 
@@ -291,7 +261,7 @@ func BookSlot(ctx context.Context, req *BookRequest) (*BookResponse, error) {
 ```sql
 ALTER TABLE patients ENABLE ROW LEVEL SECURITY;
 CREATE POLICY tenant_isolation ON patients
-    USING (tenant_id = current_setting('app.current_tenant'::uuid));
+    USING (tenant_id = current_setting('app.current_tenant')::uuid);
 ```
 
 ### Feature Module Structure
@@ -319,5 +289,5 @@ features/{domain}/
 - Never skip JWT validation in API routes
 - Never mix tenant data across requests
 - Never commit `.env` files or API keys
-- Nx + pnpm are the active monorepo toolchain
-- Priority 2 tRPC cutover is in place at `/api/trpc`; strict gate is green and release notes are ready
+- Never introduce new public `/api/v1/*` routes - all API traffic goes through `/api/trpc`
+- pnpm + Nx are the active monorepo toolchain - do not use Bun
