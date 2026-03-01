@@ -63,6 +63,80 @@ export interface Appointment {
     updated_at: string;
 }
 /**
+ * Appointment shape used by schedule APIs with computed end time
+ */
+export interface ScheduleAppointment extends Appointment {
+    ends_at: string;
+}
+/**
+ * Unified schedule timeline event kind
+ */
+export type ScheduleEventKind = 'appointment' | 'task';
+/**
+ * Unified schedule timeline event contract
+ */
+export interface ScheduleTimelineEvent {
+    id: string;
+    kind: ScheduleEventKind;
+    tenant_id: string;
+    starts_at: string;
+    ends_at: string;
+    status: string;
+    title: string;
+    notes?: string;
+    patient_id?: string;
+    provider_id?: string;
+    assignee_id?: string;
+}
+/**
+ * Query contract for schedule listing APIs
+ */
+export interface ScheduleQuery {
+    from: string;
+    to: string;
+    provider_id?: string;
+    patient_id?: string;
+    status?: AppointmentStatus[];
+    limit: number;
+    offset: number;
+}
+/**
+ * Unified schedule listing response
+ */
+export interface ScheduleListResponse {
+    data: ScheduleTimelineEvent[];
+    total: number;
+    from: string;
+    to: string;
+    limit: number;
+    offset: number;
+}
+/**
+ * Schedule creation request contract
+ */
+export interface ScheduleCreateRequest {
+    patient_id: string;
+    provider_id: string;
+    scheduled_at: string;
+    duration_minutes: number;
+    status?: Extract<AppointmentStatus, 'scheduled' | 'confirmed'>;
+    notes?: string;
+    reason?: string;
+}
+/**
+ * Conflict payload returned when requested slot overlaps an existing appointment
+ */
+export interface ScheduleConflictResponse {
+    conflict: true;
+    requested_slot: {
+        scheduled_at: string;
+        ends_at: string;
+        provider_id: string;
+        patient_id: string;
+    };
+    conflicting_appointments: ScheduleAppointment[];
+}
+/**
  * Department in a hospital
  */
 export interface Department {

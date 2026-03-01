@@ -12,6 +12,10 @@ node_modules/
 
 # testing
 /coverage
+.coverage
+coverage.xml
+htmlcov/
+.pytest_cache/
 
 # next.js
 .next/
@@ -45,6 +49,16 @@ next-env.d.ts
 
 # git worktrees
 .worktrees/
+.nx/
+nx-web-build.log
+
+# python artifacts
+__pycache__/
+*.py[cod]
+
+# mobile/export artifacts
+apps/mobile-patient/dist/
+apps/mobile-staff/dist/
 
 # local tooling
 .claude/

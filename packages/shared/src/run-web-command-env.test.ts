@@ -1,4 +1,5 @@
 import path from 'node:path'
+import { pathToFileURL } from 'node:url'
 import { describe, expect, it } from 'vitest'
 
 describe('createChildEnv', () => {
@@ -8,7 +9,8 @@ describe('createChildEnv', () => {
       'scripts',
       'run-web-command.mjs'
     )
-    const { createChildEnv } = await import(modulePath)
+    const moduleUrl = pathToFileURL(modulePath).href
+    const { createChildEnv } = await import(moduleUrl)
 
     const result = createChildEnv({
       VALID_KEY: 'valid',

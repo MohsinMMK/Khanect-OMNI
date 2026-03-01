@@ -1,0 +1,19 @@
+{
+  "compilerOptions": {
+    "baseUrl": ".",
+    "paths": {
+      "@khanect/shared": [
+        "packages/shared/src/index.ts"
+      ],
+      "@khanect/shared/*": [
+        "packages/shared/src/*"
+      ],
+      "@khanect/api-client": [
+        "packages/api-client/src/index.ts"
+      ],
+      "@khanect/api-client/*": [
+        "packages/api-client/src/*"
+      ]
+    }
+  }
+}

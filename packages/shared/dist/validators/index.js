@@ -30,6 +30,13 @@ export const updatePatientSchema = createPatientSchema.partial();
 /**
  * Appointment validation schemas
  */
+export const appointmentStatusSchema = z.enum([
+    'scheduled',
+    'confirmed',
+    'completed',
+    'cancelled',
+    'no_show',
+]);
 export const createAppointmentSchema = z.object({
     patient_id: z.string().uuid(),
     provider_id: z.string().uuid(),
@@ -41,8 +48,54 @@ export const createAppointmentSchema = z.object({
 export const updateAppointmentSchema = z.object({
     scheduled_at: z.string().datetime().optional(),
     duration_minutes: z.number().min(5).max(480).optional(),
-    status: z.enum(['scheduled', 'confirmed', 'completed', 'cancelled', 'no_show']).optional(),
+    status: appointmentStatusSchema.optional(),
     notes: z.string().max(2000).optional(),
+});
+const scheduleStatusFilterSchema = z.preprocess((value) => {
+    if (typeof value !== 'string')
+        return value;
+    return value
+        .split(',')
+        .map((entry) => entry.trim())
+        .filter(Boolean);
+}, z.array(appointmentStatusSchema).optional());
+export const scheduleQuerySchema = z
+    .object({
+    from: z.string().datetime(),
+    to: z.string().datetime(),
+    provider_id: z.string().uuid().optional(),
+    patient_id: z.string().uuid().optional(),
+    status: scheduleStatusFilterSchema,
+    limit: z.coerce.number().int().min(1).max(200).default(50),
+    offset: z.coerce.number().int().min(0).default(0),
+})
+    .superRefine((value, ctx) => {
+    const fromTs = Date.parse(value.from);
+    const toTs = Date.parse(value.to);
+    if (Number.isNaN(fromTs)) {
+        ctx.addIssue({
+            code: z.ZodIssueCode.custom,
+            path: ['from'],
+            message: 'Invalid from datetime',
+        });
+    }
+    if (Number.isNaN(toTs)) {
+        ctx.addIssue({
+            code: z.ZodIssueCode.custom,
+            path: ['to'],
+            message: 'Invalid to datetime',
+        });
+    }
+    if (!Number.isNaN(fromTs) && !Number.isNaN(toTs) && toTs <= fromTs) {
+        ctx.addIssue({
+            code: z.ZodIssueCode.custom,
+            path: ['to'],
+            message: '`to` must be later than `from`',
+        });
+    }
+});
+export const createScheduleAppointmentSchema = createAppointmentSchema.extend({
+    status: z.enum(['scheduled', 'confirmed']).default('scheduled'),
 });
 /**
  * Task validation schemas
