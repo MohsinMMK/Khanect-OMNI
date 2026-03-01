@@ -818,10 +818,15 @@ func TestHTTPMiddleware(t *testing.T) {
 }
 
 func TestHealthCheck(t *testing.T) {
+	service, err := initService()
+	if err != nil {
+		t.Fatalf("initService() error = %v", err)
+	}
+
 	req := httptest.NewRequest("GET", "/health", nil)
 	rec := httptest.NewRecorder()
 
-	HealthCheck(context.Background(), rec, req)
+	service.HealthCheck(context.Background(), rec, req)
 
 	if rec.Code != http.StatusOK {
 		t.Errorf("Status = %d, want %d", rec.Code, http.StatusOK)

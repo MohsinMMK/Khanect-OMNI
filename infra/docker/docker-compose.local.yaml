@@ -1,0 +1,25 @@
+﻿services:
+  backend:
+    build:
+      context: ../..
+      dockerfile: infra/docker/backend.Dockerfile
+    image: khanect/backend:local
+    ports:
+      - "4000:4000"
+    environment:
+      - GO_ENV=development
+
+  ai-service:
+    build:
+      context: ../..
+      dockerfile: infra/docker/ai.Dockerfile
+    image: khanect/ai:local
+    ports:
+      - "8000:8000"
+    environment:
+      - ENVIRONMENT=development
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"

@@ -16,6 +16,7 @@ import (
 )
 
 // Service provides appointment operations.
+//encore:service
 type Service struct {
 	db *sqldb.Database
 }

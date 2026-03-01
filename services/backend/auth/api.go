@@ -4,12 +4,20 @@ package auth
 import (
 	"context"
 	"encoding/json"
+	"fmt"
 	"net/http"
 	"time"
 
 	"encore.dev/beta/errs"
 	"encore.dev/rlog"
 )
+
+// Service provides auth gateway API operations.
+//encore:service
+type Service struct {
+	verifier     *TokenVerifier
+	tokenService *TokenService
+}
 
 // VerifyRequest represents a token verification request
 type VerifyRequest struct {
@@ -120,17 +128,45 @@ func LoadConfig() (*ServiceConfig, error) {
 	return config, nil
 }
 
+// initService initializes the auth service dependencies.
+func initService() (*Service, error) {
+	config, err := LoadConfig()
+	if err != nil {
+		return nil, fmt.Errorf("load auth config: %w", err)
+	}
+
+	verifier := NewTokenVerifier(config.SupabaseURL, config.Audience)
+	tokenService := NewTokenService(nil)
+
+	return &Service{
+		verifier:     verifier,
+		tokenService: tokenService,
+	}, nil
+}
+
 // encore:api public raw path=/auth/health
 // HealthCheck returns the health status of the auth service
-func HealthCheck(ctx context.Context, w http.ResponseWriter, req *http.Request) {
+func (s *Service) HealthCheck(ctx context.Context, w http.ResponseWriter, req *http.Request) {
+	_ = ctx
+	_ = req
+
+	verifierStatus := "ok"
+	tokenServiceStatus := "ok"
+	if s.verifier == nil {
+		verifierStatus = "uninitialized"
+	}
+	if s.tokenService == nil {
+		tokenServiceStatus = "uninitialized"
+	}
+
 	response := HealthResponse{
 		Status:    "healthy",
 		Service:   "auth-gateway",
 		Version:   "1.0.0",
 		Timestamp: time.Now().UTC(),
 		Checks: map[string]string{
-			"jwt_verifier":    "ok",
-			"token_service":   "ok",
+			"jwt_verifier":    verifierStatus,
+			"token_service":   tokenServiceStatus,
 			"middleware":      "ok",
 		},
 	}
@@ -143,7 +179,7 @@ func HealthCheck(ctx context.Context, w http.ResponseWriter, req *http.Request) 
 
 // encore:api public path=/auth/verify
 // VerifyToken verifies a JWT token and returns the claims
-func VerifyToken(ctx context.Context, req *VerifyRequest) (*VerifyResponse, error) {
+func (s *Service) VerifyToken(ctx context.Context, req *VerifyRequest) (*VerifyResponse, error) {
 	// Extract Bearer token from header if present
 	token := req.Token
 	if len(token) > 7 && token[:7] == "Bearer " {
@@ -158,9 +194,7 @@ func VerifyToken(ctx context.Context, req *VerifyRequest) (*VerifyResponse, erro
 		}, nil
 	}
 
-	// Get global verifier from service initialization
-	verifier := getGlobalVerifier()
-	if verifier == nil {
+	if s.verifier == nil {
 		rlog.Error("verifier not initialized")
 		return nil, &errs.Error{
 			Code:    errs.Internal,
@@ -169,7 +203,7 @@ func VerifyToken(ctx context.Context, req *VerifyRequest) (*VerifyResponse, erro
 	}
 
 	// Verify the token
-	claims, err := verifier.VerifyToken(token)
+	claims, err := s.verifier.VerifyToken(token)
 	if err != nil {
 		rlog.Info("token verification failed",
 			"error", err.Error(),
@@ -209,16 +243,16 @@ func VerifyToken(ctx context.Context, req *VerifyRequest) (*VerifyResponse, erro
 
 // encore:api public path=/auth/introspect
 // IntrospectToken provides RFC 7662 compliant token introspection
-func IntrospectToken(ctx context.Context, req *IntrospectRequest) (*IntrospectResponse, error) {
+func (s *Service) IntrospectToken(ctx context.Context, req *IntrospectRequest) (*IntrospectResponse, error) {
+	_ = ctx
+
 	if req.Token == "" {
 		return &IntrospectResponse{
 			Active: false,
 		}, nil
 	}
 
-	// Get global verifier
-	verifier := getGlobalVerifier()
-	if verifier == nil {
+	if s.verifier == nil {
 		rlog.Error("verifier not initialized")
 		return &IntrospectResponse{
 			Active: false,
@@ -226,7 +260,7 @@ func IntrospectToken(ctx context.Context, req *IntrospectRequest) (*IntrospectRe
 	}
 
 	// Verify the token
-	claims, err := verifier.VerifyToken(req.Token)
+	claims, err := s.verifier.VerifyToken(req.Token)
 	if err != nil {
 		// Token is invalid or expired
 		return &IntrospectResponse{
@@ -266,7 +300,7 @@ func IntrospectToken(ctx context.Context, req *IntrospectRequest) (*IntrospectRe
 
 // encore:api public path=/auth/refresh
 // RefreshAccessToken refreshes an access token using a refresh token
-func RefreshAccessToken(ctx context.Context, req *TokenRefreshRequest) (*TokenRefreshResponse, error) {
+func (s *Service) RefreshAccessToken(ctx context.Context, req *TokenRefreshRequest) (*TokenRefreshResponse, error) {
 	if req.RefreshToken == "" {
 		return nil, &errs.Error{
 			Code:    errs.InvalidArgument,
@@ -274,9 +308,7 @@ func RefreshAccessToken(ctx context.Context, req *TokenRefreshRequest) (*TokenRe
 		}
 	}
 
-	// Get global token service
-	tokenService := getGlobalTokenService()
-	if tokenService == nil {
+	if s.tokenService == nil {
 		rlog.Error("token service not initialized")
 		return nil, &errs.Error{
 			Code:    errs.Internal,
@@ -289,7 +321,7 @@ func RefreshAccessToken(ctx context.Context, req *TokenRefreshRequest) (*TokenRe
 		RefreshToken: req.RefreshToken,
 	}
 
-	refreshResp, err := tokenService.RefreshToken(ctx, refreshReq)
+	refreshResp, err := s.tokenService.RefreshToken(ctx, refreshReq)
 	if err != nil {
 		authErr, ok := err.(*AuthError)
 		if ok {
@@ -315,7 +347,7 @@ func RefreshAccessToken(ctx context.Context, req *TokenRefreshRequest) (*TokenRe
 
 // encore:api auth path=/auth/revoke
 // RevokeToken revokes a token (requires authentication)
-func RevokeToken(ctx context.Context, req *RevokeRequest) (*RevokeResponse, error) {
+func (s *Service) RevokeToken(ctx context.Context, req *RevokeRequest) (*RevokeResponse, error) {
 	if req.Token == "" {
 		return nil, &errs.Error{
 			Code:    errs.InvalidArgument,
@@ -323,9 +355,7 @@ func RevokeToken(ctx context.Context, req *RevokeRequest) (*RevokeResponse, erro
 		}
 	}
 
-	// Get global token service
-	tokenService := getGlobalTokenService()
-	if tokenService == nil {
+	if s.tokenService == nil {
 		rlog.Error("token service not initialized")
 		return nil, &errs.Error{
 			Code:    errs.Internal,
@@ -334,7 +364,7 @@ func RevokeToken(ctx context.Context, req *RevokeRequest) (*RevokeResponse, erro
 	}
 
 	// Revoke the token
-	err := tokenService.RevokeRefreshToken(ctx, req.Token)
+	err := s.tokenService.RevokeRefreshToken(ctx, req.Token)
 	if err != nil {
 		authErr, ok := err.(*AuthError)
 		if ok {
@@ -359,7 +389,9 @@ func RevokeToken(ctx context.Context, req *RevokeRequest) (*RevokeResponse, erro
 
 // encore:api auth path=/auth/me
 // GetCurrentUser returns the current authenticated user's information
-func GetCurrentUser(ctx context.Context) (*ClaimsDTO, error) {
+func (s *Service) GetCurrentUser(ctx context.Context) (*ClaimsDTO, error) {
+	_ = s
+
 	// Extract user context from request
 	userCtx := GetUserContext(ctx)
 	if userCtx == nil {
@@ -392,18 +424,5 @@ func GetCurrentUser(ctx context.Context) (*ClaimsDTO, error) {
 	}, nil
 }
 
-// Global service instances (initialized in initService)
-var (
-	globalVerifier     *TokenVerifier
-	globalTokenService *TokenService
-)
-
-// getGlobalVerifier returns the global token verifier instance
-func getGlobalVerifier() *TokenVerifier {
-	return globalVerifier
-}
-
-// getGlobalTokenService returns the global token service instance
-func getGlobalTokenService() *TokenService {
-	return globalTokenService
-}
+// initService is called on service startup.
+var _ = initService

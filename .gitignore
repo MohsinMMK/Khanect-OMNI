@@ -28,6 +28,11 @@ htmlcov/
 .DS_Store
 nul
 *.pem
+__pycache__/
+*.py[cod]
+*.coverage
+coverage.xml
+htmlcov/
 
 # debug
 npm-debug.log*

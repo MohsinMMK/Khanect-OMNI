@@ -16,6 +16,7 @@ import (
 )
 
 // Service provides billing operations.
+//encore:service
 type Service struct {
 	db *sqldb.Database
 }

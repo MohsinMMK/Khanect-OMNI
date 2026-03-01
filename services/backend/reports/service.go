@@ -16,6 +16,7 @@ import (
 )
 
 // Service provides report generation operations.
+//encore:service
 type Service struct {
 	db *sqldb.Database
 }
