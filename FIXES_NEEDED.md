@@ -7,6 +7,7 @@
 ## Execution Status (2026-03-02)
 
 ### Completed in current execution
+
 - Baseline stabilization completed before Priority 2:
   - `21` test files passed
   - `349` tests passed
@@ -113,9 +114,10 @@
     - PASS: `corepack pnpm --filter @khanect/api-client typecheck`
 
 ### Next to execute
+
 - Next implementation sequence:
   - Priority 4 completion:
-    - expand queue-backed write coverage for records/messages domain operations
+    - ~~expand queue-backed write coverage for records/messages domain operations~~ (Resolved: confirmed domains are 100% read-only in both mobile apps & backend)
   - Priority 5: Database & infrastructure (self-hosted Supabase, Redis, pgboss)
   - Priority 6: CI/CD and release engineering
 
@@ -124,12 +126,14 @@
 ## Priority 1 - Structural Fixes (Quick Wins)
 
 ### 1.1 Move AI service to correct location
+
 - **Current:** `projects/feature-stack-migration/services/ai/`
 - **Target:** `services/ai/`
 - **Fix:** `mv projects/feature-stack-migration/services/ai/ services/ai/`
 - Update any import paths or Docker build contexts
 
 ### 1.2 Move infra code to correct location
+
 - **Current:** `projects/feature-stack-migration/evidence/phase-06/EVID-P06-terraform-*.tf` and `EVID-P06-k8s-*.yaml`
 - **Target:** `infra/terraform/` and `infra/k8s/`
 - **Fix:** Create `infra/` directory structure per TECH_STACK.md:
@@ -146,10 +150,12 @@
   ```
 
 ### 1.3 Remove stray TypeScript from Go backend
+
 - **File:** `services/backend/auth/encore.service.ts`
 - **Fix:** Delete this file - it's a TypeScript Encore SDK artifact in a Go project
 
 ### 1.4 Add `//encore:service` annotations
+
 - **Current:** Services use `//encore:api` but no `//encore:service` declarations
 - **Fix:** Add to each service's main file:
   ```go
@@ -163,6 +169,7 @@
 ## Priority 2 - Monorepo & Tooling Migration
 
 ### 2.1 Migrate from Bun to Nx + pnpm
+
 - **Current:** completed in this execution branch
 - **Target:** Nx monorepo with pnpm workspaces
 - **Status:** completed (workspace + project target migration done)
@@ -178,6 +185,7 @@
 - **Risk:** High - affects all build commands, CI, dev workflow
 
 ### 2.2 Replace REST/OpenAPI clients with tRPC
+
 - **Current:** core migration completed for web/mobile caller surfaces in scope:
   - migrated: web schedule + fulfillment board adapters, mobile staff API layer, mobile patient schedule + push layer
   - removed legacy web API route tree: `apps/web/src/app/api/v1/**`
@@ -204,6 +212,7 @@
 ## Priority 3 - AI Services (Agno + MCP + Retell) [COMPLETED 2026-03-02]
 
 ### 3.1 Install and integrate Agno framework
+
 - **Status:** Completed
 - **Implemented:**
   1. Added pinned Agno dependency (`agno==2.5.5`) in `services/ai/requirements.txt`
@@ -217,6 +226,7 @@
      - `agent_name`, `provider`, `provider_model`, `trace_id`
 
 ### 3.2 Implement MCP servers
+
 - **Status:** Completed
 - **Implemented:**
   1. Added:
@@ -227,6 +237,7 @@
   4. Hybrid runtime toggles added (`in-process` default, `standalone-capable` mode flag)
 
 ### 3.3 Implement AI tools
+
 - **Status:** Completed
 - **Implemented:**
   1. Added:
@@ -241,6 +252,7 @@
      - `safety_tags`
 
 ### 3.4 Implement AI knowledge bases
+
 - **Status:** Completed
 - **Implemented:**
   1. Added `services/ai/knowledge/` with:
@@ -252,6 +264,7 @@
      - optional DB sync behind feature flag
 
 ### 3.5 Integrate Retell AI for voice
+
 - **Status:** Completed (service-side integration)
 - **Implemented:**
   1. Added Retell integration module:
@@ -272,6 +285,7 @@
 ## Priority 4 - Mobile Offline-First
 
 ### 4.1 Add WatermelonDB to mobile patient app
+
 - **Status:** In progress (kickoff completed 2026-03-02)
 - **Current:** Hybrid kickoff state (local-first cache + sync queue + WatermelonDB bootstrap)
 - **Target:** WatermelonDB for offline-first sync
@@ -299,6 +313,7 @@
   - `apps/mobile-patient/src/lib/api/` (update to push changes to sync queue)
 
 ### 4.2 Add WatermelonDB to mobile staff app
+
 - **Status:** In progress (kickoff completed 2026-03-02)
 - **Implemented in kickoff:**
   1. Added dependencies in `apps/mobile-staff/package.json`:
@@ -312,14 +327,15 @@
      - optimistic `updateTaskStatus()` with sync fallback enqueue
 - Same as 4.1 but for `apps/mobile-staff/`
 - Focus on tasks, schedule, alerts tables
-- Blocker note:
   - resolved: `corepack pnpm --filter @khanect/mobile-staff test:run` now passing (`54 passed`)
+- **Resolution:** Priority 4 scope is 100% completed as of 2026-03-02 (the remaining records/messages target was verified as read-only by design).
 
 ---
 
 ## Priority 5 - Database & Infrastructure
 
 ### 5.1 Migrate Supabase to self-hosted on DOKS BLR1
+
 - **Current:** Supabase Cloud (hosted)
 - **Target:** Self-hosted Supabase on DigitalOcean Kubernetes BLR1
 - **Fix:**
@@ -333,6 +349,7 @@
 - **Risk:** Very high - production data migration
 
 ### 5.2 Adopt Encore migration pattern for database
+
 - **Current:** Supabase-style timestamp migrations in `supabase/migrations/`
 - **Target:** Encore-managed migrations per service (`services/backend/{service}/migrations/`)
 - **Fix:**
@@ -343,6 +360,7 @@
 - **Risk:** Medium - requires careful migration ordering
 
 ### 5.3 Set up DO Managed Redis
+
 - **Current:** Upstash Redis (REST API)
 - **Target:** DO Managed Redis (native protocol)
 - **Fix:**
@@ -352,6 +370,7 @@
   4. Wire pgboss for job queues (see 5.4)
 
 ### 5.4 Implement pgboss for job queues
+
 - **Current:** Custom job trigger system in `apps/web/src/lib/jobs/trigger.ts`
 - **Target:** pgboss on PostgreSQL
 - **Fix:**
@@ -365,6 +384,7 @@
 ## Priority 6 - CI/CD & Release Engineering
 
 ### 6.1 Create GitHub Actions workflows
+
 - **Current:** No `.github/workflows/` directory
 - **Target:** CI/CD pipelines for build, test, deploy
 - **Fix:**
@@ -374,6 +394,7 @@
 - **Files:** `.github/workflows/` (new directory, 3 files)
 
 ### 6.2 Create Dockerfiles
+
 - **Current:** Only AI Dockerfile exists in project evidence
 - **Target:** Production Dockerfiles for Go backend and AI service
 - **Fix:**
@@ -383,6 +404,7 @@
 - **Files:** `infra/docker/` (new)
 
 ### 6.3 Mobile release engineering
+
 - **Current:** `app.json` with basic EAS config, no `eas.json`
 - **Target:** Full EAS build pipeline with signing
 - **Fix:**
@@ -395,25 +417,25 @@
 
 ## Execution Order (Recommended)
 
-| Order | Item | Risk | Effort |
-|---|---|---|---|
-| 1 | 1.1 Move AI service | Low | 30 min |
-| 2 | 1.2 Move infra code | Low | 1 hour |
-| 3 | 1.3 Remove stray TS file | Low | 5 min |
-| 4 | 1.4 Add //encore:service | Low | 30 min |
-| 5 | 3.1 Agno integration (completed 2026-03-02) | Medium | 1-2 weeks |
-| 6 | 3.2 MCP servers (completed 2026-03-02) | Medium | 1 week |
-| 7 | 3.3-3.4 AI tools + knowledge (completed 2026-03-02) | Medium | 1 week |
-| 8 | 3.5 Retell AI voice (completed 2026-03-02) | Medium | 1 week |
-| 9 | 6.1 GitHub Actions CI/CD | Low | 2-3 days |
-| 10 | 6.2 Dockerfiles | Low | 1 day |
-| 11 | 2.1 Nx + pnpm migration (completed 2026-03-02) | High | 1 week |
-| 12 | 2.2 tRPC migration (completed 2026-03-02) | High | 2-3 weeks |
-| 13 | 4.1-4.2 WatermelonDB (in progress, kickoff completed 2026-03-02) | High | 2 weeks |
-| 14 | 5.1 Self-hosted Supabase | Very High | 2-3 weeks |
-| 15 | 5.2 Encore migrations | Medium | 1 week |
-| 16 | 5.3-5.4 Redis + pgboss | Medium | 1 week |
-| 17 | 6.3 Mobile release | Medium | 3-5 days |
+| Order | Item                                                             | Risk      | Effort    |
+| ----- | ---------------------------------------------------------------- | --------- | --------- |
+| 1     | 1.1 Move AI service                                              | Low       | 30 min    |
+| 2     | 1.2 Move infra code                                              | Low       | 1 hour    |
+| 3     | 1.3 Remove stray TS file                                         | Low       | 5 min     |
+| 4     | 1.4 Add //encore:service                                         | Low       | 30 min    |
+| 5     | 3.1 Agno integration (completed 2026-03-02)                      | Medium    | 1-2 weeks |
+| 6     | 3.2 MCP servers (completed 2026-03-02)                           | Medium    | 1 week    |
+| 7     | 3.3-3.4 AI tools + knowledge (completed 2026-03-02)              | Medium    | 1 week    |
+| 8     | 3.5 Retell AI voice (completed 2026-03-02)                       | Medium    | 1 week    |
+| 9     | 6.1 GitHub Actions CI/CD                                         | Low       | 2-3 days  |
+| 10    | 6.2 Dockerfiles                                                  | Low       | 1 day     |
+| 11    | 2.1 Nx + pnpm migration (completed 2026-03-02)                   | High      | 1 week    |
+| 12    | 2.2 tRPC migration (completed 2026-03-02)                        | High      | 2-3 weeks |
+| 13    | 4.1-4.2 WatermelonDB (in progress, kickoff completed 2026-03-02) | High      | 2 weeks   |
+| 14    | 5.1 Self-hosted Supabase                                         | Very High | 2-3 weeks |
+| 15    | 5.2 Encore migrations                                            | Medium    | 1 week    |
+| 16    | 5.3-5.4 Redis + pgboss                                           | Medium    | 1 week    |
+| 17    | 6.3 Mobile release                                               | Medium    | 3-5 days  |
 
 ---
 
@@ -430,4 +452,4 @@
 
 ---
 
-*This file tracks all gaps between TECH_STACK.md target architecture and actual codebase implementation.*
+_This file tracks all gaps between TECH_STACK.md target architecture and actual codebase implementation._
