@@ -1,0 +1,86 @@
+name: Deploy Staging
+
+on:
+  push:
+    branches: [main, master]
+
+concurrency:
+  group: deploy-staging
+  cancel-in-progress: false
+
+env:
+  DOCR_REGISTRY: registry.digitalocean.com/omni
+
+jobs:
+  ci-gate:
+    name: CI gate
+    uses: ./.github/workflows/ci.yaml
+
+  build-and-push:
+    name: Build & push ${{ matrix.service }}
+    runs-on: ubuntu-latest
+    needs: ci-gate
+    strategy:
+      matrix:
+        include:
+          - service: backend
+            dockerfile: infra/docker/backend.Dockerfile
+            image: backend
+          - service: ai
+            dockerfile: infra/docker/ai.Dockerfile
+            image: ai
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install doctl
+        uses: digitalocean/action-doctl@v2
+        with:
+          token: ${{ secrets.DIGITALOCEAN_ACCESS_TOKEN }}
+
+      - name: Log in to DOCR
+        run: doctl registry login --expiry-seconds 600
+
+      - name: Build image
+        run: |
+          docker build \
+            -f ${{ matrix.dockerfile }} \
+            -t ${{ env.DOCR_REGISTRY }}/${{ matrix.image }}:${{ github.sha }} \
+            -t ${{ env.DOCR_REGISTRY }}/${{ matrix.image }}:staging \
+            .
+
+      - name: Push image
+        run: |
+          docker push ${{ env.DOCR_REGISTRY }}/${{ matrix.image }}:${{ github.sha }}
+          docker push ${{ env.DOCR_REGISTRY }}/${{ matrix.image }}:staging
+
+  deploy:
+    name: Deploy to staging
+    runs-on: ubuntu-latest
+    needs: build-and-push
+    environment: staging
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install doctl
+        uses: digitalocean/action-doctl@v2
+        with:
+          token: ${{ secrets.DIGITALOCEAN_ACCESS_TOKEN }}
+
+      - name: Configure kubectl
+        run: doctl kubernetes cluster kubeconfig save ${{ secrets.DOKS_CLUSTER_ID }}
+
+      - name: Set image tags
+        working-directory: infra/k8s/overlays/staging
+        run: |
+          cd ../..
+          kustomize edit set image \
+            registry.digitalocean.com/omni/backend:${{ github.sha }} \
+            registry.digitalocean.com/omni/ai:${{ github.sha }}
+
+      - name: Apply manifests
+        run: kubectl apply -k infra/k8s/overlays/staging
+
+      - name: Wait for rollout
+        run: |
+          kubectl -n apps-staging rollout status deployment/backend --timeout=300s
+          kubectl -n apps-staging rollout status deployment/ai-service --timeout=300s

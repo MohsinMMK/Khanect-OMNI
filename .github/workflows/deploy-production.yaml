@@ -1,0 +1,58 @@
+name: Deploy Production
+
+on:
+  workflow_dispatch:
+    inputs:
+      image_tag:
+        description: "Image tag to deploy (commit SHA from staging)"
+        required: true
+        type: string
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+env:
+  DOCR_REGISTRY: registry.digitalocean.com/omni
+
+jobs:
+  deploy:
+    name: Deploy to production
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install doctl
+        uses: digitalocean/action-doctl@v2
+        with:
+          token: ${{ secrets.DIGITALOCEAN_ACCESS_TOKEN }}
+
+      - name: Log in to DOCR
+        run: doctl registry login --expiry-seconds 600
+
+      - name: Verify images exist
+        run: |
+          docker manifest inspect ${{ env.DOCR_REGISTRY }}/backend:${{ inputs.image_tag }}
+          docker manifest inspect ${{ env.DOCR_REGISTRY }}/ai:${{ inputs.image_tag }}
+
+      - name: Tag as production
+        run: |
+          docker pull ${{ env.DOCR_REGISTRY }}/backend:${{ inputs.image_tag }}
+          docker tag ${{ env.DOCR_REGISTRY }}/backend:${{ inputs.image_tag }} ${{ env.DOCR_REGISTRY }}/backend:production
+          docker push ${{ env.DOCR_REGISTRY }}/backend:production
+
+          docker pull ${{ env.DOCR_REGISTRY }}/ai:${{ inputs.image_tag }}
+          docker tag ${{ env.DOCR_REGISTRY }}/ai:${{ inputs.image_tag }} ${{ env.DOCR_REGISTRY }}/ai:production
+          docker push ${{ env.DOCR_REGISTRY }}/ai:production
+
+      - name: Configure kubectl
+        run: doctl kubernetes cluster kubeconfig save ${{ secrets.DOKS_CLUSTER_ID_PROD }}
+
+      - name: Apply manifests
+        run: kubectl apply -k infra/k8s/overlays/production
+
+      - name: Wait for rollout
+        run: |
+          kubectl -n apps-production rollout status deployment/backend --timeout=300s
+          kubectl -n apps-production rollout status deployment/ai-service --timeout=300s
