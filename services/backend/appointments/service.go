@@ -21,6 +21,14 @@ type Service struct {
 	db *sqldb.Database
 }
 
+// initService initializes the appointments service with its database.
+func initService() (*Service, error) {
+	db := sqldb.NewDatabase("appointments", sqldb.DatabaseConfig{
+		Migrations: "./migrations",
+	})
+	return &Service{db: db}, nil
+}
+
 // CreateAppointment creates a new appointment with conflict detection.
 //
 //encore:api method=POST path=/appointments

@@ -21,6 +21,14 @@ type Service struct {
 	db *sqldb.Database
 }
 
+// initService initializes the reports service with its database.
+func initService() (*Service, error) {
+	db := sqldb.NewDatabase("reports", sqldb.DatabaseConfig{
+		Migrations: "./migrations",
+	})
+	return &Service{db: db}, nil
+}
+
 // GenerateInventorySummary generates a comprehensive inventory summary report.
 //
 //encore:api method=GET path=/reports/inventory/summary

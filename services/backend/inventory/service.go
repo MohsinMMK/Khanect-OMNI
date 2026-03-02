@@ -21,6 +21,14 @@ type Service struct {
 	db *sqldb.Database
 }
 
+// initService initializes the inventory service with its database.
+func initService() (*Service, error) {
+	db := sqldb.NewDatabase("inventory", sqldb.DatabaseConfig{
+		Migrations: "./migrations",
+	})
+	return &Service{db: db}, nil
+}
+
 // CreateInventoryItem creates a new inventory item with initial stock.
 //
 //encore:api method=POST path=/inventory

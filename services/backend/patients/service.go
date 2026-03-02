@@ -23,6 +23,14 @@ type Service struct {
 	db *sqldb.Database
 }
 
+// initService initializes the patients service with its database.
+func initService() (*Service, error) {
+	db := sqldb.NewDatabase("patients", sqldb.DatabaseConfig{
+		Migrations: "./migrations",
+	})
+	return &Service{db: db}, nil
+}
+
 // CreatePatientRequest represents a create request.
 type CreatePatientRequest struct {
 	ABHANumber       *string           `json:"abha_number,omitempty"`

@@ -21,6 +21,14 @@ type Service struct {
 	db *sqldb.Database
 }
 
+// initService initializes the billing service with its database.
+func initService() (*Service, error) {
+	db := sqldb.NewDatabase("billing", sqldb.DatabaseConfig{
+		Migrations: "./migrations",
+	})
+	return &Service{db: db}, nil
+}
+
 // ================== Invoice Endpoints ==================
 
 // CreateInvoice creates a new invoice in draft status.
