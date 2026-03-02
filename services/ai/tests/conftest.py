@@ -18,7 +18,7 @@ from models.schemas import TenantContext, UserRole
 
 
 # Test configuration
-TEST_JWT_SECRET = "test-secret-key-for-unit-tests-only"
+TEST_JWT_SECRET = "test-secret-key"
 TEST_TENANT_ID = "test-tenant-123"
 TEST_TENANT_SLUG = "test-hospital"
 TEST_USER_ID = "test-user-456"
