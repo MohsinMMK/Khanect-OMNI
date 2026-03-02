@@ -1,25 +1,10 @@
 import type { NextRequest } from 'next/server'
+import { getRedisClient } from '../redis/client'
 
 const DEFAULT_WINDOW_MS = 60_000
 const DEFAULT_LIMIT = 120
 const MAX_BUCKETS = 10_000
 const REDIS_KEY_PREFIX = 'mobile-rate-limit'
-const REDIS_REQUEST_TIMEOUT_MS = 2_000
-const DISTRIBUTED_REQUIRED_ENV = ['UPSTASH_REDIS_REST_URL', 'UPSTASH_REDIS_REST_TOKEN'] as const
-const DISTRIBUTED_RATE_LIMIT_SCRIPT = `
-local key = KEYS[1]
-local limit = tonumber(ARGV[1])
-local window_ms = tonumber(ARGV[2])
-local current = redis.call('INCR', key)
-if current == 1 then
-  redis.call('PEXPIRE', key, window_ms)
-end
-local ttl = redis.call('PTTL', key)
-if ttl < 0 then
-  ttl = window_ms
-end
-return { current, ttl }
-`
 
 type RateLimitBucket = {
   count: number
@@ -94,85 +79,10 @@ function createRateLimitResult({
   }
 }
 
-function getDistributedRateLimitConfig() {
-  const url = process.env.UPSTASH_REDIS_REST_URL?.trim()
-  const token = process.env.UPSTASH_REDIS_REST_TOKEN?.trim()
-
-  if (!url || !token) {
-    return null
-  }
-
-  return { url, token }
-}
-
-function getDistributedRateLimitMissingEnv() {
-  return DISTRIBUTED_REQUIRED_ENV.filter(name => !process.env[name])
-}
-
-function buildDistributedRateLimitKey(rawKey: string) {
-  return `${REDIS_KEY_PREFIX}:${rawKey}`
-}
-
-type UpstashRedisResponse = {
-  result?: unknown
-  error?: string
-}
-
-async function executeRedisCommand(
-  config: { url: string; token: string },
-  command: (string | number)[]
-): Promise<unknown> {
-  const controller = new AbortController()
-  const timeout = setTimeout(() => controller.abort(), REDIS_REQUEST_TIMEOUT_MS)
-
-  try {
-    const response = await fetch(config.url, {
-      method: 'POST',
-      headers: {
-        Authorization: `Bearer ${config.token}`,
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify(command),
-      cache: 'no-store',
-      signal: controller.signal,
-    })
-
-    if (!response.ok) {
-      throw new Error(`Redis request failed with status ${response.status}`)
-    }
-
-    const payload = (await response.json()) as UpstashRedisResponse
-    if (payload.error) {
-      throw new Error(payload.error)
-    }
-
-    return payload.result
-  } finally {
-    clearTimeout(timeout)
-  }
-}
-
-function parseDistributedResult(result: unknown, windowMs: number) {
-  if (!Array.isArray(result) || result.length < 2) {
-    return null
-  }
-
-  const count = Number(result[0])
-  const ttlMsRaw = Number(result[1])
-
-  if (!Number.isFinite(count) || count <= 0) {
-    return null
-  }
-
-  const ttlMs = Number.isFinite(ttlMsRaw) && ttlMsRaw > 0 ? ttlMsRaw : windowMs
-  return { count, ttlMs }
-}
-
 function reportDistributedFallback(error: unknown) {
   if (distributedFallbackLogged) return
   distributedFallbackLogged = true
 
-  const missingEnv = getDistributedRateLimitMissingEnv()
   const reason =
     error instanceof Error
       ? error.message
@@ -182,7 +92,7 @@ function reportDistributedFallback(error: unknown) {
 
   console.warn('[mobile.rate_limit] falling back to in-memory limiter', {
     reason,
-    distributedMissingEnv: missingEnv,
+    distributedMissingEnv: process.env.REDIS_URL ? [] : ['REDIS_URL'],
   })
 }
 
@@ -190,34 +100,25 @@ async function checkDistributedMobileRateLimit(
   key: string,
   now: number
 ): Promise<MobileRateLimitResult | null> {
-  const config = getDistributedRateLimitConfig()
-  if (!config) {
-    return null
-  }
+  const redis = getRedisClient()
+  if (!redis) return null
 
   const limit = getLimit()
   const windowMs = getWindowMs()
-  const redisKey = buildDistributedRateLimitKey(key)
+  const redisKey = `${REDIS_KEY_PREFIX}:${key}`
 
   try {
-    const result = await executeRedisCommand(config, [
-      'EVAL',
-      DISTRIBUTED_RATE_LIMIT_SCRIPT,
-      1,
-      redisKey,
-      String(limit),
-      String(windowMs),
-    ])
-
-    const parsed = parseDistributedResult(result, windowMs)
-    if (!parsed) {
-      throw new Error('Unexpected distributed rate limit response shape')
+    const count = await redis.incr(redisKey)
+    if (count === 1) {
+      await redis.pexpire(redisKey, windowMs)
     }
+    const ttl = await redis.pttl(redisKey)
+    const ttlMs = ttl > 0 ? ttl : windowMs
 
     return createRateLimitResult({
-      count: parsed.count,
+      count,
       limit,
-      resetAtMs: now + parsed.ttlMs,
+      resetAtMs: now + ttlMs,
       now,
     })
   } catch (error) {
@@ -275,4 +176,3 @@ export function createRateLimitExceededPayload(retryAfterSeconds: number) {
     retryAfterSeconds,
   }
 }
-

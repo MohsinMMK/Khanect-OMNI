@@ -1,21 +1,30 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
+
+const mockRedis = {
+  incr: vi.fn().mockResolvedValue(1),
+  pexpire: vi.fn().mockResolvedValue(1),
+  pttl: vi.fn().mockResolvedValue(60000),
+  on: vi.fn(),
+}
+
+vi.mock('../redis/client', () => ({
+  getRedisClient: vi.fn().mockReturnValue(null),
+}))
+
 import { checkMobileRateLimit } from './rate-limit'
+import { getRedisClient } from '../redis/client'
 
 const originalEnv = {
   MOBILE_API_RATE_LIMIT_MAX: process.env.MOBILE_API_RATE_LIMIT_MAX,
   MOBILE_API_RATE_LIMIT_WINDOW_MS: process.env.MOBILE_API_RATE_LIMIT_WINDOW_MS,
-  UPSTASH_REDIS_REST_URL: process.env.UPSTASH_REDIS_REST_URL,
-  UPSTASH_REDIS_REST_TOKEN: process.env.UPSTASH_REDIS_REST_TOKEN,
+  REDIS_URL: process.env.REDIS_URL,
 }
-
-const originalFetch = global.fetch
 
 afterEach(() => {
   process.env.MOBILE_API_RATE_LIMIT_MAX = originalEnv.MOBILE_API_RATE_LIMIT_MAX
   process.env.MOBILE_API_RATE_LIMIT_WINDOW_MS = originalEnv.MOBILE_API_RATE_LIMIT_WINDOW_MS
-  process.env.UPSTASH_REDIS_REST_URL = originalEnv.UPSTASH_REDIS_REST_URL
-  process.env.UPSTASH_REDIS_REST_TOKEN = originalEnv.UPSTASH_REDIS_REST_TOKEN
-  global.fetch = originalFetch
+  process.env.REDIS_URL = originalEnv.REDIS_URL
+  vi.mocked(getRedisClient).mockReturnValue(null)
   vi.restoreAllMocks()
 })
 
@@ -23,8 +32,7 @@ describe('mobile rate-limit', () => {
   it('enforces in-memory limits when distributed backend is not configured', async () => {
     process.env.MOBILE_API_RATE_LIMIT_MAX = '2'
     process.env.MOBILE_API_RATE_LIMIT_WINDOW_MS = '60000'
-    delete process.env.UPSTASH_REDIS_REST_URL
-    delete process.env.UPSTASH_REDIS_REST_TOKEN
+    delete process.env.REDIS_URL
 
     const key = `memory-test-${Date.now()}`
     const now = Date.now()
@@ -39,25 +47,19 @@ describe('mobile rate-limit', () => {
     expect(third.remaining).toBe(0)
   })
 
-  it('uses distributed Redis backend when Upstash env is configured', async () => {
+  it('uses distributed Redis backend when REDIS_URL is configured', async () => {
     process.env.MOBILE_API_RATE_LIMIT_MAX = '10'
     process.env.MOBILE_API_RATE_LIMIT_WINDOW_MS = '60000'
-    process.env.UPSTASH_REDIS_REST_URL = 'https://example-upstash.upstash.io'
-    process.env.UPSTASH_REDIS_REST_TOKEN = 'token'
+    process.env.REDIS_URL = 'redis://localhost:6379'
 
-    const fetchMock = vi.fn().mockResolvedValue(
-      new Response(
-        JSON.stringify({
-          result: [1, 60000],
-        }),
-        { status: 200, headers: { 'content-type': 'application/json' } }
-      )
-    )
-    global.fetch = fetchMock as typeof global.fetch
+    mockRedis.incr.mockResolvedValue(1)
+    mockRedis.pexpire.mockResolvedValue(1)
+    mockRedis.pttl.mockResolvedValue(60000)
+    vi.mocked(getRedisClient).mockReturnValue(mockRedis as never)
 
     const result = await checkMobileRateLimit(`distributed-test-${Date.now()}`, Date.now())
 
-    expect(fetchMock).toHaveBeenCalledTimes(1)
+    expect(mockRedis.incr).toHaveBeenCalledTimes(1)
     expect(result.allowed).toBe(true)
     expect(result.limit).toBe(10)
     expect(result.remaining).toBe(9)
