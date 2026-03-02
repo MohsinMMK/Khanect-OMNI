@@ -7,6 +7,7 @@ import { QueryProvider } from '../components/providers/QueryProvider';
 import { useAuthStore } from '../stores/authStore';
 import { ActivityIndicator, View } from 'react-native';
 import { registerDevicePushToken } from '../lib/push';
+import { startPatientSyncWorker, stopPatientSyncWorker } from '../lib/sync/worker';
 
 export default function RootLayout() {
   const router = useRouter();
@@ -30,6 +31,18 @@ export default function RootLayout() {
       // Push registration failures should not block the app shell.
     });
   }, [isAuthenticated, session?.access_token]);
+
+  useEffect(() => {
+    if (!isAuthenticated) {
+      stopPatientSyncWorker();
+      return;
+    }
+
+    const stop = startPatientSyncWorker();
+    return () => {
+      stop();
+    };
+  }, [isAuthenticated]);
 
   if (isLoading) {
     return (

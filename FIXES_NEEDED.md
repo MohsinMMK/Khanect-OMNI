@@ -1,10 +1,10 @@
-﻿# Fixes Needed â€” Align Codebase to TECH_STACK.md
+# Fixes Needed - Align Codebase to TECH_STACK.md
 
 > **Created:** 2026-02-28
 > **Reference:** `projects/feature-stack-migration/docs/TECH_STACK.md`
 > **Goal:** Make the actual implementation match the target architecture
 
-## Execution Status (2026-03-01)
+## Execution Status (2026-03-02)
 
 ### Completed in current execution
 - Baseline stabilization completed before Priority 2:
@@ -42,20 +42,86 @@
   - PASS: strict full gate:
     - `npx pnpm@10.6.2 nx run-many -t lint,typecheck,test,build --all`
   - NOTE: non-blocking warnings remain in web/mobile/ai targets; tracked for cleanup
+- Priority 3 implementation completed (3.1 to 3.5):
+  - Runtime/provider layer added under `services/ai/runtime/` with model routing + feature flags
+  - `AgnoAgent` migrated from stub to runtime-backed orchestration
+  - Agent migration completed for triage/booking/billing/clinical/compliance query runtime path
+  - Domain tool bootstrap and tools implemented:
+    - `icd11.py`, `drug_interactions.py`, `slot_checker.py`, `gst_calculator.py`
+  - Hybrid knowledge layer implemented under `services/ai/knowledge/` with seeded datasets
+  - MCP adapters implemented under `services/ai/mcp_servers/` (FHIR + billing)
+  - Retell webhook endpoint implemented:
+    - `POST /api/ai/booking/retell-webhook`
+    - signature verification + replay protection
+  - Internal web bridge endpoint implemented:
+    - `POST /internal/ai/booking-confirmation`
+    - triggers existing `runAppointmentRemindersJob`
+  - Additive API metadata fields added to agent query response:
+    - `agent_name`, `provider`, `provider_model`, `trace_id`
+  - AI docs and feature flag runbook updated
+  - Verification:
+    - PASS: `cd services/ai && python -m pytest` (`116 passed`)
+- Priority 2 closeout completed:
+  - published synchronized release notes with strict gate evidence:
+    - `docs/plans/2026-03-01-priority-2-release-notes.md`
+  - opened warning cleanup follow-up tracker:
+    - `docs/plans/2026-03-02-priority-2-warning-cleanup-followup.md`
+- Priority 4 kickoff started (subagent execution):
+  - added WatermelonDB dependencies in both mobile apps:
+    - `@nozbe/watermelondb`
+    - `@nozbe/with-observables`
+  - added offline data layers:
+    - `apps/mobile-patient/src/db/`
+    - `apps/mobile-staff/src/db/`
+  - migrated mobile APIs to local-first behavior:
+    - patient: schedule list/create in `apps/mobile-patient/src/lib/api.ts`
+    - staff: tasks/alerts/schedule + optimistic task status in `apps/mobile-staff/src/lib/api.ts`
+  - published kickoff execution note:
+    - `docs/plans/2026-03-02-priority-4-offline-first-kickoff.md`
+  - blocker fixes completed:
+    - queue-drain reconciliation workers added:
+      - `apps/mobile-patient/src/lib/sync/worker.ts`
+      - `apps/mobile-staff/src/lib/sync/worker.ts`
+    - deterministic staff conflict policy added:
+      - `apps/mobile-staff/src/lib/sync/conflictPolicy.ts`
+    - offline-first coverage expanded:
+      - patient `records/messages` moved to offline repository-backed reads
+      - staff `patient details/wards` switched to local-first cache strategy
+    - patient schedule create sync unblock:
+      - made `patient_id` optional in shared `scheduleEventCreateInputSchema`
+      - allows patient role server-side patient binding without client-provided `patient_id`
+    - mobile staff Vitest blocker resolved:
+      - `corepack pnpm --filter @khanect/mobile-staff test:run` now passes
+    - persisted reconciliation telemetry sinks added:
+      - `apps/mobile-staff/src/lib/sync/reconciliationTelemetry.ts`
+      - `apps/mobile-patient/src/lib/sync/reconciliationTelemetry.ts`
+    - telemetry debug command helpers added:
+      - `runStaffReconciliationTelemetryCommand('inspect' | 'clear')`
+      - `runPatientReconciliationTelemetryCommand('inspect' | 'clear')`
+    - offline replay network-flap coverage added:
+      - `apps/mobile-staff/src/lib/sync/__tests__/worker.replay.test.ts`
+      - `apps/mobile-patient/src/lib/sync/__tests__/worker.replay.test.ts`
+    - queue coverage expanded beyond initial scope:
+      - staff: added `updateTaskPriority()` + queue replay operation `update_priority`
+      - patient: added `setScheduleEventStatus()` + queue replay operation `set_schedule_event_status`
+  - verification:
+    - PASS: `corepack pnpm install`
+    - PASS: `corepack pnpm --filter @khanect/mobile-patient test:run` (`6 passed`)
+    - PASS: `corepack pnpm --filter @khanect/mobile-staff test:run` (`54 passed`)
+    - PASS: `corepack pnpm --filter @khanect/mobile-patient typecheck`
+    - PASS: `corepack pnpm --filter @khanect/mobile-staff typecheck`
+    - PASS: `corepack pnpm --filter @khanect/api-client typecheck`
 
 ### Next to execute
-- Priority 2 closeout:
-  - Publish synchronized release notes with strict gate evidence
-  - Track non-blocking warnings as cleanup items
 - Next implementation sequence:
-  - 3.1 Agno integration
-  - 3.2 MCP servers
-  - 3.3 AI tools
-  - 3.4 AI knowledge bases
+  - Priority 4 completion:
+    - expand queue-backed write coverage for records/messages domain operations
+  - Priority 5: Database & infrastructure (self-hosted Supabase, Redis, pgboss)
+  - Priority 6: CI/CD and release engineering
 
 ---
 
-## Priority 1 â€” Structural Fixes (Quick Wins)
+## Priority 1 - Structural Fixes (Quick Wins)
 
 ### 1.1 Move AI service to correct location
 - **Current:** `projects/feature-stack-migration/services/ai/`
@@ -69,19 +135,19 @@
 - **Fix:** Create `infra/` directory structure per TECH_STACK.md:
   ```
   infra/
-  â”œâ”€â”€ terraform/  (main.tf, doks.tf, spaces.tf, redis.tf, variables.tf)
-  â”œâ”€â”€ k8s/
-  â”‚   â”œâ”€â”€ base/   (namespaces, deployments, network policies, RBAC, quotas)
-  â”‚   â””â”€â”€ overlays/ (staging/, production/)
-  â””â”€â”€ docker/
-      â”œâ”€â”€ backend.Dockerfile
-      â”œâ”€â”€ ai.Dockerfile
-      â””â”€â”€ docker-compose.local.yaml
+  |- terraform/  (main.tf, doks.tf, spaces.tf, redis.tf, variables.tf)
+  |- k8s/
+  |   |- base/   (namespaces, deployments, network policies, RBAC, quotas)
+  |   `- overlays/ (staging/, production/)
+  `- docker/
+      |- backend.Dockerfile
+      |- ai.Dockerfile
+      `- docker-compose.local.yaml
   ```
 
 ### 1.3 Remove stray TypeScript from Go backend
 - **File:** `services/backend/auth/encore.service.ts`
-- **Fix:** Delete this file â€” it's a TypeScript Encore SDK artifact in a Go project
+- **Fix:** Delete this file - it's a TypeScript Encore SDK artifact in a Go project
 
 ### 1.4 Add `//encore:service` annotations
 - **Current:** Services use `//encore:api` but no `//encore:service` declarations
@@ -94,7 +160,7 @@
 
 ---
 
-## Priority 2 â€” Monorepo & Tooling Migration
+## Priority 2 - Monorepo & Tooling Migration
 
 ### 2.1 Migrate from Bun to Nx + pnpm
 - **Current:** completed in this execution branch
@@ -135,73 +201,92 @@
 
 ---
 
-## Priority 3 â€” AI Services (Agno + MCP + Retell)
+## Priority 3 - AI Services (Agno + MCP + Retell) [COMPLETED 2026-03-02]
 
 ### 3.1 Install and integrate Agno framework
-- **Current:** `agno` commented out in `requirements.txt`, `AgnoAgent` is a stub returning hardcoded strings
-- **Target:** Agno 2.5.3 with real LLM-powered agents
-- **Fix:**
-  1. Add `agno>=2.5.3` to `requirements.txt` (or `pyproject.toml`)
-  2. Rewrite `services/ai/agents/base.py` to use real Agno `Agent` class
-  3. Rewrite each agent file to use Agno patterns:
-     - `agents/triage.py` â€” Claude Sonnet 4.5, ICD-11 tools, department routing
-     - `agents/booking.py` â€” GPT-4.1, slot checking, appointment booking tools
-     - `agents/billing.py` â€” Invoice generation, GST calculation tools
-     - `agents/clinical.py` â€” Prescription, drug interaction tools
-     - `agents/compliance.py` â€” FHIR validation, ABDM compliance tools
-  4. Implement `AgentOS` pattern from TECH_STACK.md (`services/ai/agent_os.py`)
-  5. Wire agents to real LLM APIs (Claude, GPT) with proper API keys
-- **Files:** `services/ai/agents/*.py`, `services/ai/agent_os.py` (new)
+- **Status:** Completed
+- **Implemented:**
+  1. Added pinned Agno dependency (`agno==2.5.5`) in `services/ai/requirements.txt`
+  2. Added runtime orchestration layer in `services/ai/runtime/`
+  3. Migrated `AgnoAgent` to runtime-backed provider execution
+  4. Added provider/model routing defaults:
+     - triage/compliance/clinical -> Anthropic
+     - booking/billing -> OpenAI
+     - all overridable via environment variables
+  5. Added additive metadata to agent query responses:
+     - `agent_name`, `provider`, `provider_model`, `trace_id`
 
 ### 3.2 Implement MCP servers
-- **Current:** Don't exist
-- **Target:** FHIR MCP server + Billing MCP server
-- **Fix:**
-  1. Create `services/ai/mcp_servers/fhir_server.py`:
-     - `get_patient_record` tool (by ABHA number)
-     - `validate_fhir_bundle` tool (ABDM IG v6.5)
-     - `search_observations` tool (by LOINC code)
-  2. Create `services/ai/mcp_servers/billing_server.py`:
-     - Invoice tools, GST calculation, insurance processing
-  3. Register MCP servers in `agent_os.py`
-- **Files:** `services/ai/mcp_servers/` (new directory)
+- **Status:** Completed
+- **Implemented:**
+  1. Added:
+     - `services/ai/mcp_servers/fhir_server.py`
+     - `services/ai/mcp_servers/billing_server.py`
+  2. Runtime MCP registration and capability mapping added in `services/ai/runtime/agent_runtime.py`
+  3. Tenant-aware context propagation and cross-tenant blocking enforced in MCP calls
+  4. Hybrid runtime toggles added (`in-process` default, `standalone-capable` mode flag)
 
 ### 3.3 Implement AI tools
-- **Current:** `services/ai/tools/` has only `__init__.py`, `registry.py`, `safety.py`
-- **Target:** Domain-specific tools for agents
-- **Fix:**
-  1. Create `services/ai/tools/icd11.py` â€” ICD-11 symptom coding
-  2. Create `services/ai/tools/drug_interactions.py` â€” Drug interaction checking
-  3. Create `services/ai/tools/slot_checker.py` â€” Real-time slot availability (calls Go backend)
-  4. Create `services/ai/tools/gst_calculator.py` â€” Indian GST calculation
-- **Files:** `services/ai/tools/` (4 new files)
+- **Status:** Completed
+- **Implemented:**
+  1. Added:
+     - `services/ai/tools/icd11.py`
+     - `services/ai/tools/drug_interactions.py`
+     - `services/ai/tools/slot_checker.py`
+     - `services/ai/tools/gst_calculator.py`
+  2. Added centralized domain tool bootstrap:
+     - `services/ai/tools/bootstrap.py`
+  3. Extended tool metadata additively in registry:
+     - `risk_level`
+     - `safety_tags`
 
 ### 3.4 Implement AI knowledge bases
-- **Current:** Don't exist
-- **Target:** Knowledge bases for agent reasoning
-- **Fix:**
-  1. Create `services/ai/knowledge/drug_database.py`
-  2. Create `services/ai/knowledge/icd11_codes.py`
-- **Files:** `services/ai/knowledge/` (new directory)
+- **Status:** Completed
+- **Implemented:**
+  1. Added `services/ai/knowledge/` with:
+     - `contracts.py`
+     - `store.py`
+     - seeded local datasets in `knowledge/seeds/`
+  2. Hybrid mode implemented:
+     - deterministic local reads by default
+     - optional DB sync behind feature flag
 
 ### 3.5 Integrate Retell AI for voice
-- **Current:** Zero implementation
-- **Target:** Retell AI for Hindi/English/Telugu STT/TTS with PSTN/SIP
-- **Fix:**
-  1. Add Retell AI SDK to `requirements.txt`
-  2. Create webhook handler: `POST /api/ai/booking/retell-webhook`
-  3. Wire Retell â†’ booking agent â†’ Go backend slot API â†’ WhatsApp confirmation
-  4. Configure Retell AI dashboard with phone numbers and language settings
-  5. Add `RETELL_API_KEY` to environment config
-- **Files:** `services/ai/app/main.py` (new route), `services/ai/integrations/retell.py` (new)
+- **Status:** Completed (service-side integration)
+- **Implemented:**
+  1. Added Retell integration module:
+     - `services/ai/integrations/retell.py`
+  2. Added webhook route:
+     - `POST /api/ai/booking/retell-webhook`
+  3. Added signature verification + replay protection (event-id dedupe with TTL)
+  4. Added language defaults via config:
+     - `RETELL_DEFAULT_LANGUAGES=en,hi,te`
+  5. Added internal web bridge dispatch for WhatsApp reminder path:
+     - `apps/web/src/app/internal/ai/booking-confirmation/route.ts`
+  6. Added environment variables:
+     - `RETELL_API_KEY`, `RETELL_WEBHOOK_SECRET`
+     - `WEB_INTERNAL_BASE_URL`, `WEB_INTERNAL_SHARED_SECRET`
 
 ---
 
-## Priority 4 â€” Mobile Offline-First
+## Priority 4 - Mobile Offline-First
 
 ### 4.1 Add WatermelonDB to mobile patient app
-- **Current:** AsyncStorage + SecureStore + React Query (no local DB)
+- **Status:** In progress (kickoff completed 2026-03-02)
+- **Current:** Hybrid kickoff state (local-first cache + sync queue + WatermelonDB bootstrap)
 - **Target:** WatermelonDB for offline-first sync
+- **Implemented in kickoff:**
+  1. Added dependencies in `apps/mobile-patient/package.json`:
+     - `@nozbe/watermelondb`
+     - `@nozbe/with-observables`
+  2. Added `apps/mobile-patient/src/db/`:
+     - `schema.ts`
+     - `database.ts`
+     - `appointmentRepository.ts`
+     - `syncQueue.ts`
+  3. Updated `apps/mobile-patient/src/lib/api.ts`:
+     - local-first `fetchScheduleEvents()`
+     - optimistic `createScheduleEvent()` + enqueue on remote failure
 - **Fix:**
   1. Install: `pnpm add @nozbe/watermelondb @nozbe/with-observables`
   2. Create database schema mirroring key tables (patients, appointments, records)
@@ -210,16 +295,29 @@
   5. Replace direct API calls with WatermelonDB queries + background sync
   6. Handle conflict resolution for concurrent edits
 - **Files:**
-  - `apps/mobile-patient/src/db/` (new directory â€” schema, models, sync)
+  - `apps/mobile-patient/src/db/` (new directory - schema, models, sync)
   - `apps/mobile-patient/src/lib/api/` (update to push changes to sync queue)
 
 ### 4.2 Add WatermelonDB to mobile staff app
+- **Status:** In progress (kickoff completed 2026-03-02)
+- **Implemented in kickoff:**
+  1. Added dependencies in `apps/mobile-staff/package.json`:
+     - `@nozbe/watermelondb`
+     - `@nozbe/with-observables`
+  2. Added `apps/mobile-staff/src/db/`:
+     - `schema.ts`, `models.ts`, `database.ts`
+     - repositories for `tasks`, `alerts`, `schedule_events`, `sync_queue`
+  3. Updated `apps/mobile-staff/src/lib/api.ts`:
+     - local-first `fetchTasks()`, `fetchAlerts()`, `fetchScheduleEvents()`
+     - optimistic `updateTaskStatus()` with sync fallback enqueue
 - Same as 4.1 but for `apps/mobile-staff/`
 - Focus on tasks, schedule, alerts tables
+- Blocker note:
+  - resolved: `corepack pnpm --filter @khanect/mobile-staff test:run` now passing (`54 passed`)
 
 ---
 
-## Priority 5 â€” Database & Infrastructure
+## Priority 5 - Database & Infrastructure
 
 ### 5.1 Migrate Supabase to self-hosted on DOKS BLR1
 - **Current:** Supabase Cloud (hosted)
@@ -229,10 +327,10 @@
   2. Create Helm chart or K8s manifests in `infra/k8s/base/supabase/`
   3. Configure for BLR1 region (DPDP Act 2023 compliance)
   4. Set up PostgreSQL 16, GoTrue Auth, Storage, Realtime
-  5. Data migration plan from Cloud â†’ self-hosted
+  5. Data migration plan from Cloud -> self-hosted
   6. Update all `NEXT_PUBLIC_SUPABASE_URL` env vars
   7. Set up backup pipeline to DO Spaces BLR1
-- **Risk:** Very high â€” production data migration
+- **Risk:** Very high - production data migration
 
 ### 5.2 Adopt Encore migration pattern for database
 - **Current:** Supabase-style timestamp migrations in `supabase/migrations/`
@@ -242,7 +340,7 @@
   2. Convert existing SQL migrations to `.up.sql` / `.down.sql` format
   3. Move relevant migrations to their owning service
   4. Update Encore database config in each service
-- **Risk:** Medium â€” requires careful migration ordering
+- **Risk:** Medium - requires careful migration ordering
 
 ### 5.3 Set up DO Managed Redis
 - **Current:** Upstash Redis (REST API)
@@ -264,22 +362,22 @@
 
 ---
 
-## Priority 6 â€” CI/CD & Release Engineering
+## Priority 6 - CI/CD & Release Engineering
 
 ### 6.1 Create GitHub Actions workflows
 - **Current:** No `.github/workflows/` directory
 - **Target:** CI/CD pipelines for build, test, deploy
 - **Fix:**
-  1. Create `.github/workflows/ci.yaml` â€” lint, test, build (all apps + Go + Python)
-  2. Create `.github/workflows/deploy-staging.yaml` â€” deploy to staging K8s
-  3. Create `.github/workflows/deploy-production.yaml` â€” deploy to production K8s
+  1. Create `.github/workflows/ci.yaml` - lint, test, build (all apps + Go + Python)
+  2. Create `.github/workflows/deploy-staging.yaml` - deploy to staging K8s
+  3. Create `.github/workflows/deploy-production.yaml` - deploy to production K8s
 - **Files:** `.github/workflows/` (new directory, 3 files)
 
 ### 6.2 Create Dockerfiles
 - **Current:** Only AI Dockerfile exists in project evidence
 - **Target:** Production Dockerfiles for Go backend and AI service
 - **Fix:**
-  1. Create `infra/docker/backend.Dockerfile` â€” multi-stage Go build
+  1. Create `infra/docker/backend.Dockerfile` - multi-stage Go build
   2. Move existing AI Dockerfile to `infra/docker/ai.Dockerfile`
   3. Create `infra/docker/docker-compose.local.yaml` for local dev
 - **Files:** `infra/docker/` (new)
@@ -303,15 +401,15 @@
 | 2 | 1.2 Move infra code | Low | 1 hour |
 | 3 | 1.3 Remove stray TS file | Low | 5 min |
 | 4 | 1.4 Add //encore:service | Low | 30 min |
-| 5 | 3.1 Agno integration | Medium | 1-2 weeks |
-| 6 | 3.2 MCP servers | Medium | 1 week |
-| 7 | 3.3-3.4 AI tools + knowledge | Medium | 1 week |
-| 8 | 3.5 Retell AI voice | Medium | 1 week |
+| 5 | 3.1 Agno integration (completed 2026-03-02) | Medium | 1-2 weeks |
+| 6 | 3.2 MCP servers (completed 2026-03-02) | Medium | 1 week |
+| 7 | 3.3-3.4 AI tools + knowledge (completed 2026-03-02) | Medium | 1 week |
+| 8 | 3.5 Retell AI voice (completed 2026-03-02) | Medium | 1 week |
 | 9 | 6.1 GitHub Actions CI/CD | Low | 2-3 days |
 | 10 | 6.2 Dockerfiles | Low | 1 day |
-| 11 | 2.1 Nx + pnpm migration | High | 1 week |
-| 12 | 2.2 tRPC migration | High | 2-3 weeks |
-| 13 | 4.1-4.2 WatermelonDB | High | 2 weeks |
+| 11 | 2.1 Nx + pnpm migration (completed 2026-03-02) | High | 1 week |
+| 12 | 2.2 tRPC migration (completed 2026-03-02) | High | 2-3 weeks |
+| 13 | 4.1-4.2 WatermelonDB (in progress, kickoff completed 2026-03-02) | High | 2 weeks |
 | 14 | 5.1 Self-hosted Supabase | Very High | 2-3 weeks |
 | 15 | 5.2 Encore migrations | Medium | 1 week |
 | 16 | 5.3-5.4 Redis + pgboss | Medium | 1 week |
@@ -333,4 +431,3 @@
 ---
 
 *This file tracks all gaps between TECH_STACK.md target architecture and actual codebase implementation.*
-

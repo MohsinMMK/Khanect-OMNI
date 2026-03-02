@@ -16,8 +16,10 @@ from typing import Any, Dict, List, Optional
 
 import structlog
 
+from app.config import get_settings
 from agents.base import AssistantAgent, AgentContext, AgentResponse, RiskLevel
 from models.schemas import UserRole
+from runtime.agent_runtime import AgentRuntime
 from tools.registry import registry
 from clients.appointments import AppointmentsClient
 
@@ -54,6 +56,7 @@ class BookingAgent(AssistantAgent):
         super().__init__(context)
         self.logger = logger.bind(agent=self.AGENT_NAME, tenant_id=context.tenant_id)
         self.appointments_client = AppointmentsClient(tenant_context)
+        self.runtime = AgentRuntime(settings=get_settings())
     
     async def find_available_slots(
         self,
@@ -424,6 +427,17 @@ class BookingAgent(AssistantAgent):
                 success=False,
                 message=f"Unable to process booking request: {str(e)}",
             )
+
+    async def process_request(self, request: Any):
+        """Runtime-backed generic query handler for /api/ai/query flows."""
+        return await self.runtime.query(
+            agent_name=self.AGENT_NAME,
+            query=request.query,
+            session_id=request.session_id or self.context.session_id,
+            context=request.context or {},
+            tenant_id=self.context.tenant_id,
+            user_id=self.context.user_id,
+        )
     
     async def _execute_assistant_tool(
         self,

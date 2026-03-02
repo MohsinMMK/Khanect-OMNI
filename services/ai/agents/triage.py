@@ -14,8 +14,10 @@ from typing import Any, Dict, List, Optional
 
 import structlog
 
+from app.config import get_settings
 from agents.base import BaseAgent, ReadOnlyAgent, AgentContext, AgentResponse, RiskLevel
 from models.schemas import UserRole
+from runtime.agent_runtime import AgentRuntime
 from tools.registry import registry
 
 logger = structlog.get_logger()
@@ -134,6 +136,7 @@ class TriageAgent(ReadOnlyAgent):
         )
         super().__init__(context)
         self.logger = logger.bind(agent=self.AGENT_NAME, tenant_id=context.tenant_id)
+        self.runtime = AgentRuntime(settings=get_settings())
     
     async def assess_urgency(
         self,
@@ -359,6 +362,17 @@ class TriageAgent(ReadOnlyAgent):
                 message=f"Unable to complete triage assessment: {str(e)}",
                 risk_level=RiskLevel.MEDIUM,
             )
+
+    async def process_request(self, request: Any):
+        """Runtime-backed generic query handler for /api/ai/query flows."""
+        return await self.runtime.query(
+            agent_name=self.AGENT_NAME,
+            query=request.query,
+            session_id=request.session_id or self.context.session_id,
+            context=request.context or {},
+            tenant_id=self.context.tenant_id,
+            user_id=self.context.user_id,
+        )
     
     def _extract_symptoms(self, query: str) -> List[str]:
         """Extract symptoms from natural language query."""

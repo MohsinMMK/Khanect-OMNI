@@ -65,14 +65,15 @@ Priority 2 target remains:
 - `npx pnpm@10.6.2 nx run-many -t lint,typecheck,test,build --all` -> pass
 - Known non-blocking warnings remain (lint warnings + build/runtime warnings in web/mobile/ai targets).
 
-## Next Steps (What to Do Next)
+## Closeout Status (2026-03-02)
 
-### Priority 2 Closeout
-1. Publish synchronized release notes for web + mobile with strict gate evidence.
-2. Open follow-up cleanup issue for non-blocking warnings (`web:lint`, web/mobile build warnings, `ai:compileall` message).
+### Priority 2 Closeout Completed
+1. Published synchronized release notes with strict gate evidence:
+   - [`docs/plans/2026-03-01-priority-2-release-notes.md`](/D:/Khanect OMNI/docs/plans/2026-03-01-priority-2-release-notes.md)
+2. Opened warning cleanup follow-up tracker for non-blocking warnings:
+   - [`docs/plans/2026-03-02-priority-2-warning-cleanup-followup.md`](/D:/Khanect OMNI/docs/plans/2026-03-02-priority-2-warning-cleanup-followup.md)
 
 ### Next Implementation Sequence
-1. Priority 3.1 - Agno framework integration.
-2. Priority 3.2 - MCP servers (FHIR + billing).
-3. Priority 3.3 - AI domain tools (ICD11, drug interactions, slot checker, GST).
-4. Priority 3.4 - AI knowledge bases.
+1. Priority 4 - Mobile offline-first (WatermelonDB).
+2. Priority 5 - Database and infrastructure migration.
+3. Priority 6 - CI/CD and release engineering.

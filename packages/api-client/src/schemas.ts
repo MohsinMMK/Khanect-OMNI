@@ -55,7 +55,7 @@ export const scheduleEventsListInputSchema = z.object({
 })
 
 export const scheduleEventCreateInputSchema = z.object({
-  patient_id: z.string().uuid(),
+  patient_id: z.string().uuid().optional(),
   provider_id: z.string().uuid(),
   scheduled_at: z.string().datetime(),
   duration_minutes: z.number().int().min(5).max(480),

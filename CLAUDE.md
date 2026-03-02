@@ -22,14 +22,20 @@ Khanect Omni Health is a **multi-tenant hospital management platform** targeting
   - Mobile tRPC clients in both apps
   - Backend Go stabilization (auth/tenant/rbac/observability/ABDM)
   - Strict gate green: `pnpm nx run-many -t lint,typecheck,test,build --all`
+- **Priority 2 closeout:** completed
+  - published release notes with strict gate evidence
+  - warning cleanup follow-up tracker opened
+- **Priority 3:** AI runtime + MCP + tools + knowledge + Retell integration completed (3.1-3.5)
+- **Priority 4:** started (offline-first kickoff in progress for both mobile apps)
+  - WatermelonDB dependencies and `src/db/` scaffolding added to patient + staff apps
+  - local-first API behavior added for patient schedule and staff tasks/alerts/schedule
 
 ### Next
-- Priority 2 closeout: cleanup non-blocking warnings
-- Priority 3 implementation:
-  - 3.1 Agno integration
-  - 3.2 MCP servers
-  - 3.3 AI tools
-  - 3.4 AI knowledge bases
+- Priority 4 completion:
+  - background sync worker + retry policies
+  - remaining surface migration and conflict resolution
+- Priority 5: Database and infrastructure migration
+- Priority 6: CI/CD and release engineering
 
 ## Monorepo Structure
 

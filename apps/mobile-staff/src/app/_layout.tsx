@@ -5,6 +5,7 @@ import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 import { ActivityIndicator, View } from 'react-native';
 import { useAuthStore } from '../stores/authStore';
+import { startStaffSyncWorker, stopStaffSyncWorker } from '../lib/sync/worker';
 
 export default function RootLayout() {
   const router = useRouter();
@@ -28,6 +29,18 @@ export default function RootLayout() {
       router.replace('/');
     }
   }, [isAuthenticated, isLoading, pathname]);
+
+  useEffect(() => {
+    if (!isAuthenticated) {
+      stopStaffSyncWorker();
+      return;
+    }
+
+    const stop = startStaffSyncWorker();
+    return () => {
+      stop();
+    };
+  }, [isAuthenticated]);
 
   if (isLoading) {
     return (

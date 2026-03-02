@@ -16,7 +16,7 @@ export declare const scheduleEventsListInputSchema: z.ZodObject<{
     offset: z.ZodOptional<z.ZodNumber>;
 }, z.core.$strip>;
 export declare const scheduleEventCreateInputSchema: z.ZodObject<{
-    patient_id: z.ZodString;
+    patient_id: z.ZodOptional<z.ZodString>;
     provider_id: z.ZodString;
     scheduled_at: z.ZodString;
     duration_minutes: z.ZodNumber;

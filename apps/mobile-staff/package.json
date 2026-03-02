@@ -13,7 +13,11 @@
   },
   "dependencies": {
     "@khanect/shared": "workspace:*",
+    "@nozbe/watermelondb": "^0.28.0",
+    "@nozbe/with-observables": "^1.6.0",
+    "@react-native-async-storage/async-storage": "^2.1.0",
     "@react-native-community/netinfo": "11.5.2",
+    "@trpc/client": "^11.7.1",
     "@supabase/supabase-js": "^2.97.0",
     "expo": "~55.0.0",
     "expo-barcode-scanner": "~14.0.1",

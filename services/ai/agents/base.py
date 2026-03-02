@@ -20,6 +20,9 @@ import hashlib
 import time
 from datetime import datetime
 
+from app.config import get_settings
+from runtime.agent_runtime import AgentRuntime
+
 
 class AgentRole(Enum):
     """Agent roles define permission levels."""
@@ -486,13 +489,19 @@ class EchoAgent(BaseAgent):
         """Process an agent query request."""
         from models.schemas import AgentQueryResponse
         import time
+        import uuid
         
         start = time.time()
+        trace_id = str(uuid.uuid4())
         
         return AgentQueryResponse(
             content=f"Echo: {request.query}",
             session_id=request.session_id or self.context.session_id,
             model="echo",
+            agent_name=self.AGENT_NAME,
+            provider="echo",
+            provider_model="echo",
+            trace_id=trace_id,
             processing_time_ms=(time.time() - start) * 1000,
         )
     
@@ -531,41 +540,52 @@ class AgnoAgent(BaseAgent):
             request_id='test-request',
         )
         super().__init__(context)
+        self.runtime = AgentRuntime(settings=get_settings())
     
     async def process(self, query: str, **kwargs) -> AgentResponse:
-        """Process query using AI (stub - returns helpful message)."""
-        import time
-        start = time.time()
-        
+        """Process query using runtime-backed provider orchestration."""
+        response = await self.runtime.query(
+            agent_name=kwargs.get("agent_name", self.AGENT_NAME),
+            query=query,
+            session_id=kwargs.get("session_id") or self.context.session_id,
+            context=kwargs.get("context", {}),
+            tenant_id=self.context.tenant_id,
+            user_id=self.context.user_id,
+        )
         return AgentResponse(
             success=True,
-            message=f"AI Response: I understand you're asking about '{query[:50]}...'. This is a stub implementation.",
-            data={"query": query, "note": "Stub implementation"},
-            processing_time_ms=(time.time() - start) * 1000,
+            message=response.content,
+            data={
+                "model": response.model,
+                "provider": response.provider,
+                "trace_id": response.trace_id,
+                "agent_name": response.agent_name,
+            },
+            processing_time_ms=response.processing_time_ms,
         )
     
     async def process_request(self, request: Any) -> Any:
-        """Process an agent query request."""
-        from models.schemas import AgentQueryResponse
-        import time
-        
-        start = time.time()
-        
-        return AgentQueryResponse(
-            content=f"AI Response to: {request.query[:100]}...",
+        """Process an agent query request via runtime."""
+        context = request.context or {}
+        target_agent = context.get("agent_name", self.AGENT_NAME)
+        return await self.runtime.query(
+            agent_name=target_agent,
+            query=request.query,
             session_id=request.session_id or self.context.session_id,
-            model="stub-model",
-            processing_time_ms=(time.time() - start) * 1000,
+            context=context,
+            tenant_id=self.context.tenant_id,
+            user_id=self.context.user_id,
         )
     
     async def stream(self, query: str, context: Dict = None):
-        """Stream response (stub)."""
-        from models.schemas import StreamChunk
-        
-        yield StreamChunk(
-            type="content",
-            content=f"AI: Processing '{query[:50]}...'",
-        )
+        """Stream runtime chunks for the requested agent."""
+        target_agent = (context or {}).get("agent_name", self.AGENT_NAME)
+        async for chunk in self.runtime.stream(
+            agent_name=target_agent,
+            query=query,
+            context=context,
+        ):
+            yield chunk
     
     async def _execute_tool(self, tool_name: str, parameters: Dict[str, Any]) -> Any:
         """Execute tool via AI reasoning (stub)."""

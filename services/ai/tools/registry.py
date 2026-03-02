@@ -24,6 +24,8 @@ class ToolMetadata:
         read_only: bool = True,
         timeout_seconds: int = 30,
         category: str = "general",
+        risk_level: str = "low",
+        safety_tags: Optional[List[str]] = None,
     ):
         self.name = name
         self.description = description
@@ -31,6 +33,8 @@ class ToolMetadata:
         self.read_only = read_only
         self.timeout_seconds = timeout_seconds
         self.category = category
+        self.risk_level = risk_level
+        self.safety_tags = safety_tags or []
         self.signature = inspect.signature(self._get_dummy_func())
         self.created_at = time.time()
     
@@ -49,6 +53,8 @@ class ToolMetadata:
             "read_only": self.read_only,
             "timeout_seconds": self.timeout_seconds,
             "category": self.category,
+            "risk_level": self.risk_level,
+            "safety_tags": self.safety_tags,
         }
 
 
@@ -77,6 +83,8 @@ class ToolRegistry:
         read_only: bool = True,
         timeout_seconds: int = 30,
         category: str = "general",
+        risk_level: str = "low",
+        safety_tags: Optional[List[str]] = None,
     ) -> Callable:
         """
         Decorator to register a tool.
@@ -114,6 +122,8 @@ class ToolRegistry:
                 read_only=read_only,
                 timeout_seconds=timeout_seconds,
                 category=category,
+                risk_level=risk_level,
+                safety_tags=safety_tags,
             )
             
             # Extract function signature

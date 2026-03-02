@@ -62,12 +62,12 @@ async def get_current_tenant(
     settings = get_settings()
     
     if not credentials:
-        raise AuthenticationError("Authorization header missing")
+        raise AuthorizationError("Authorization header missing")
     
     token = credentials.credentials
     
     if not token:
-        raise AuthenticationError("Token missing")
+        raise AuthorizationError("Token missing")
     
     try:
         # Decode and validate JWT

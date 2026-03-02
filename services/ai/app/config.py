@@ -40,11 +40,47 @@ class Settings(BaseSettings):
     OPENAI_MODEL: str = "gpt-4o"
     OPENAI_TEMPERATURE: float = 0.7
     OPENAI_MAX_TOKENS: int = 4000
-    
+
     # Claude Settings (optional)
     ANTHROPIC_API_KEY: str | None = None
     ANTHROPIC_MODEL: str = "claude-3-5-sonnet-20241022"
-    
+
+    # AI Runtime and Agno
+    AGNO_ENABLED: bool = True
+    AGNO_VERSION: str = "2.5.5"
+    AI_PROVIDER_MODE: str = "mock"  # mock | live | hybrid
+
+    # Provider model overrides (agent + provider specific)
+    AI_MODEL_BOOKING_OPENAI: str | None = None
+    AI_MODEL_BILLING_OPENAI: str | None = None
+    AI_MODEL_TRIAGE_ANTHROPIC: str | None = None
+    AI_MODEL_CLINICAL_ANTHROPIC: str | None = None
+    AI_MODEL_COMPLIANCE_ANTHROPIC: str | None = None
+    AI_MODEL_BOOKING_ANTHROPIC: str | None = None
+    AI_MODEL_BILLING_ANTHROPIC: str | None = None
+    AI_MODEL_TRIAGE_OPENAI: str | None = None
+    AI_MODEL_CLINICAL_OPENAI: str | None = None
+    AI_MODEL_COMPLIANCE_OPENAI: str | None = None
+
+    # Backend and integrations
+    BACKEND_URL: str = "http://backend:8080"
+    RETELL_API_KEY: str | None = None
+    RETELL_WEBHOOK_SECRET: str | None = None
+    RETELL_DEFAULT_LANGUAGES: str = "en,hi,te"
+    WEB_INTERNAL_BASE_URL: str | None = None
+    WEB_INTERNAL_SHARED_SECRET: str | None = None
+
+    # MCP runtime toggles
+    MCP_ENABLED: bool = True
+    MCP_STANDALONE_MODE: bool = False
+    MCP_FHIR_ENABLED: bool = True
+    MCP_BILLING_ENABLED: bool = True
+    MCP_REQUEST_TIMEOUT_SECONDS: int = 20
+
+    # Knowledge base mode toggles
+    KNOWLEDGE_HYBRID_ENABLED: bool = True
+    KNOWLEDGE_DB_SYNC_ENABLED: bool = False
+
     # Safety Settings
     MAX_TOKENS_PER_REQUEST: int = 4000
     PII_REDACTION_ENABLED: bool = True

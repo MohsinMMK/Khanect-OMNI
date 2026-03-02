@@ -1,5 +1,18 @@
 import { TokenError } from './auth/token';
 import { mobileStaffTrpcClient } from './trpc/client';
+import {
+  enqueueSyncItem,
+  getTaskById,
+  listAlerts,
+  listScheduleEvents,
+  listTasks,
+  replaceAlerts,
+  updateTaskPriorityOptimistic,
+  updateTaskStatusOptimistic,
+  upsertScheduleEvents,
+  upsertTask,
+  upsertTasks,
+} from '../db';
 
 // Export types
 export interface Task {
@@ -123,6 +136,11 @@ type TaskPriority = Task['priority'];
 
 const VALID_TASK_STATUSES: TaskStatus[] = ['pending', 'in_progress', 'completed', 'cancelled'];
 const VALID_TASK_PRIORITIES: TaskPriority[] = ['low', 'medium', 'high', 'urgent'];
+const EMPTY_WARD_STATS = { totalBeds: 0, occupiedBeds: 0, availableBeds: 0 };
+
+const patientDetailCache = new Map<string, PatientDetail>();
+let wardsCache: WardSummary[] = [];
+let wardStatsCache = { ...EMPTY_WARD_STATS };
 
 function parseList<T extends string>(value: string | undefined, validValues: readonly T[]): T[] | undefined {
   if (!value) {
@@ -141,35 +159,131 @@ function parseList<T extends string>(value: string | undefined, validValues: rea
  * Fetch tasks with filters
  */
 export async function fetchTasks(params?: { status?: string; priority?: string }): Promise<{ tasks: Task[]; total: number }> {
-  const result = await mobileStaffTrpcClient.mobile.tasks.list.query({
-    status: parseList(params?.status, VALID_TASK_STATUSES),
-    priority: parseList(params?.priority, VALID_TASK_PRIORITIES),
+  const statusFilters = parseList(params?.status, VALID_TASK_STATUSES);
+  const priorityFilters = parseList(params?.priority, VALID_TASK_PRIORITIES);
+  const cachedTasks = await listTasks({
+    status: statusFilters,
+    priority: priorityFilters,
   });
 
-  return {
-    tasks: result.data ?? [],
-    total: result.total ?? 0,
+  const refreshFromRemote = async (): Promise<{ tasks: Task[]; total: number }> => {
+    const result = await mobileStaffTrpcClient.mobile.tasks.list.query({
+      status: statusFilters,
+      priority: priorityFilters,
+    });
+
+    const remoteTasks: Task[] = result.data ?? [];
+    await upsertTasks(remoteTasks);
+
+    return {
+      tasks: remoteTasks,
+      total: result.total ?? remoteTasks.length,
+    };
   };
+
+  if (cachedTasks.length > 0) {
+    // Return immediately with local cache and refresh in the background.
+    void refreshFromRemote().catch(() => undefined);
+    return {
+      tasks: cachedTasks,
+      total: cachedTasks.length,
+    };
+  }
+
+  return refreshFromRemote();
 }
 
 /**
  * Update task status
  */
 export async function updateTaskStatus(taskId: string, status: 'in_progress' | 'completed'): Promise<Task> {
-  const result = await mobileStaffTrpcClient.mobile.tasks.update.mutate({
-    id: taskId,
-    status,
-  });
+  const optimisticTask = await updateTaskStatusOptimistic(taskId, status);
 
-  return result.data;
+  try {
+    const result = await mobileStaffTrpcClient.mobile.tasks.update.mutate({
+      id: taskId,
+      status,
+    });
+
+    await upsertTask(result.data);
+    return result.data;
+  } catch (error) {
+    await enqueueSyncItem({
+      entityType: 'task',
+      entityId: taskId,
+      operation: 'update_status',
+      payload: { id: taskId, status },
+      lastError: error instanceof Error ? error.message : 'Remote update failed',
+    });
+
+    if (optimisticTask) {
+      return optimisticTask;
+    }
+
+    const cachedTask = await getTaskById(taskId);
+    if (cachedTask) {
+      return cachedTask;
+    }
+
+    throw error;
+  }
+}
+
+/**
+ * Update task priority
+ */
+export async function updateTaskPriority(taskId: string, priority: TaskPriority): Promise<Task> {
+  const optimisticTask = await updateTaskPriorityOptimistic(taskId, priority);
+
+  try {
+    const result = await mobileStaffTrpcClient.mobile.tasks.update.mutate({
+      id: taskId,
+      priority,
+    });
+
+    await upsertTask(result.data);
+    return result.data;
+  } catch (error) {
+    await enqueueSyncItem({
+      entityType: 'task',
+      entityId: taskId,
+      operation: 'update_priority',
+      payload: { id: taskId, priority },
+      lastError: error instanceof Error ? error.message : 'Remote update failed',
+    });
+
+    if (optimisticTask) {
+      return optimisticTask;
+    }
+
+    const cachedTask = await getTaskById(taskId);
+    if (cachedTask) {
+      return cachedTask;
+    }
+
+    throw error;
+  }
 }
 
 /**
  * Fetch patient details
  */
 export async function fetchPatient(patientId: string): Promise<PatientDetail> {
-  const result = await mobileStaffTrpcClient.mobile.patients.get.query({ id: patientId });
-  return result.data;
+  const cachedPatient = patientDetailCache.get(patientId);
+
+  const refreshFromRemote = async (): Promise<PatientDetail> => {
+    const result = await mobileStaffTrpcClient.mobile.patients.get.query({ id: patientId });
+    const remotePatient: PatientDetail = result.data;
+    patientDetailCache.set(patientId, remotePatient);
+    return remotePatient;
+  };
+
+  if (cachedPatient) {
+    void refreshFromRemote().catch(() => undefined);
+    return cachedPatient;
+  }
+
+  return refreshFromRemote();
 }
 
 /**
@@ -195,14 +309,39 @@ export async function fetchWards(): Promise<{
   occupiedBeds: number;
   availableBeds: number;
 }> {
-  const result = await mobileStaffTrpcClient.mobile.wards.list.query({});
+  const refreshFromRemote = async (): Promise<{
+    wards: WardSummary[];
+    totalBeds: number;
+    occupiedBeds: number;
+    availableBeds: number;
+  }> => {
+    const result = await mobileStaffTrpcClient.mobile.wards.list.query({});
+    const remoteWards: WardSummary[] = result.data ?? [];
 
-  return {
-    wards: result.data ?? [],
-    totalBeds: result.totalBeds ?? 0,
-    occupiedBeds: result.occupiedBeds ?? 0,
-    availableBeds: result.availableBeds ?? 0,
+    wardsCache = remoteWards;
+    wardStatsCache = {
+      totalBeds: result.totalBeds ?? remoteWards.reduce((sum, ward) => sum + ward.beds.length, 0),
+      occupiedBeds: result.occupiedBeds ?? remoteWards.reduce((sum, ward) => sum + ward.occupied, 0),
+      availableBeds:
+        result.availableBeds ??
+        remoteWards.reduce((sum, ward) => sum + ward.available, 0),
+    };
+
+    return {
+      wards: remoteWards,
+      ...wardStatsCache,
+    };
   };
+
+  if (wardsCache.length > 0) {
+    void refreshFromRemote().catch(() => undefined);
+    return {
+      wards: wardsCache,
+      ...wardStatsCache,
+    };
+  }
+
+  return refreshFromRemote();
 }
 
 /**
@@ -217,11 +356,28 @@ export async function scanBarcode(barcodeData: string): Promise<ScanResult> {
  * Fetch alerts
  */
 export async function fetchAlerts(): Promise<{ alerts: Alert[]; total: number }> {
-  const result = await mobileStaffTrpcClient.mobile.alerts.list.query({});
-  return {
-    alerts: result.data ?? [],
-    total: result.total ?? 0,
+  const cachedAlerts = await listAlerts();
+
+  const refreshFromRemote = async (): Promise<{ alerts: Alert[]; total: number }> => {
+    const result = await mobileStaffTrpcClient.mobile.alerts.list.query({});
+    const remoteAlerts: Alert[] = result.data ?? [];
+    await replaceAlerts(remoteAlerts);
+
+    return {
+      alerts: remoteAlerts,
+      total: result.total ?? remoteAlerts.length,
+    };
   };
+
+  if (cachedAlerts.length > 0) {
+    void refreshFromRemote().catch(() => undefined);
+    return {
+      alerts: cachedAlerts,
+      total: cachedAlerts.length,
+    };
+  }
+
+  return refreshFromRemote();
 }
 
 /**
@@ -233,17 +389,38 @@ export async function fetchScheduleEvents(params?: {
   provider_id?: string;
   include_tasks?: boolean;
 }): Promise<{ events: ScheduleEvent[]; total: number }> {
-  const result = await mobileStaffTrpcClient.mobile.schedule.events.list.query({
+  const cachedEvents = await listScheduleEvents({
     from: params?.from,
     to: params?.to,
     provider_id: params?.provider_id,
-    include_tasks: params?.include_tasks,
   });
 
-  return {
-    events: result.data ?? [],
-    total: result.total ?? 0,
+  const refreshFromRemote = async (): Promise<{ events: ScheduleEvent[]; total: number }> => {
+    const result = await mobileStaffTrpcClient.mobile.schedule.events.list.query({
+      from: params?.from,
+      to: params?.to,
+      provider_id: params?.provider_id,
+      include_tasks: params?.include_tasks,
+    });
+
+    const remoteEvents: ScheduleEvent[] = result.data ?? [];
+    await upsertScheduleEvents(remoteEvents);
+
+    return {
+      events: remoteEvents,
+      total: result.total ?? remoteEvents.length,
+    };
   };
+
+  if (cachedEvents.length > 0) {
+    void refreshFromRemote().catch(() => undefined);
+    return {
+      events: cachedEvents,
+      total: cachedEvents.length,
+    };
+  }
+
+  return refreshFromRemote();
 }
 
 export { TokenError } from './auth/token';

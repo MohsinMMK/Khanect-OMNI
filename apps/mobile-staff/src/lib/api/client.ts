@@ -6,7 +6,6 @@
  * Phase 11 (Auth Integration And JWT Gateway).
  */
 
-import { Platform } from 'react-native';
 import type { NetInfoState } from '@react-native-community/netinfo';
 import {
   TokenError,
@@ -19,6 +18,7 @@ import {
 
 // API Configuration
 const API_BASE_URL = process.env.EXPO_PUBLIC_API_URL || 'http://localhost:3000/api/v1/mobile';
+const CLIENT_PLATFORM = resolveClientPlatform();
 
 // Request timeout in milliseconds
 const REQUEST_TIMEOUT = 30000;
@@ -51,6 +51,24 @@ export interface RequestConfig {
 // Network state
 let isOnline = true;
 
+function resolveClientPlatform(): string {
+  try {
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    const reactNative = require('react-native') as { Platform?: { OS?: string } };
+    if (typeof reactNative?.Platform?.OS === 'string' && reactNative.Platform.OS.length > 0) {
+      return reactNative.Platform.OS;
+    }
+  } catch {
+    // Fall through to generic runtime detection.
+  }
+
+  if (typeof navigator !== 'undefined' && typeof navigator.userAgent === 'string') {
+    return 'web';
+  }
+
+  return 'node';
+}
+
 // Dynamically import NetInfo to avoid issues if not installed
 let NetInfo: typeof import('@react-native-community/netinfo') | null = null;
 try {
@@ -80,7 +98,7 @@ function buildUrl(path: string): string {
 async function buildHeaders(config?: RequestConfig): Promise<HeadersInit> {
   const headers: Record<string, string> = {
     'Accept': 'application/json',
-    'X-Client-Platform': Platform.OS,
+    'X-Client-Platform': CLIENT_PLATFORM,
     'X-Client-Version': process.env.EXPO_PUBLIC_APP_VERSION || '1.0.0',
     ...config?.headers,
   };

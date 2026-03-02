@@ -8,7 +8,7 @@ Provides AI agent capabilities with tenant isolation and safety guardrails.
 import time
 from contextlib import asynccontextmanager
 from datetime import datetime
-from typing import AsyncGenerator, Optional
+from typing import AsyncGenerator, List, Optional
 
 import structlog
 from fastapi import Depends, FastAPI, HTTPException, Request, status
@@ -16,8 +16,11 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse, StreamingResponse
 
 from agents.base import AgnoAgent, BaseAgent, EchoAgent
+from agents.billing import BillingAgent
 from agents.triage import TriageAgent
 from agents.booking import BookingAgent
+from agents.clinical import ClinicalAgent
+from agents.compliance import ComplianceAgent
 from app.auth import (
     AuthenticationError,
     AuthorizationError,
@@ -28,6 +31,12 @@ from app.auth import (
 from app.config import get_settings
 from app.dependencies import get_logger
 from app.middleware import setup_middleware
+from integrations.retell import (
+    RetellEventDeduplicator,
+    RetellWebhookVerifier,
+    dispatch_booking_confirmation_to_web,
+    map_retell_event_to_booking_action,
+)
 from models.schemas import (
     AgentQueryRequest,
     AgentQueryResponse,
@@ -50,6 +59,7 @@ from models.schemas import (
 )
 from tools.registry import registry
 from tools.safety import SafetyGuardrails
+from tools.bootstrap import bootstrap_domain_tools
 
 # Configure structured logging
 structlog.configure(
@@ -77,6 +87,7 @@ app_state = {
     "start_time": None,
     "request_count": 0,
     "error_count": 0,
+    "retell_deduplicator": RetellEventDeduplicator(),
 }
 
 
@@ -99,8 +110,8 @@ async def lifespan(app: FastAPI) -> AsyncGenerator:
         debug=settings.DEBUG,
     )
     
-    # Register example tools
-    _register_example_tools()
+    # Register domain tools (idempotent bootstrap)
+    bootstrap_domain_tools()
     
     yield
     
@@ -111,60 +122,6 @@ async def lifespan(app: FastAPI) -> AsyncGenerator:
         uptime_seconds=round(uptime, 2),
         total_requests=app_state["request_count"],
         total_errors=app_state["error_count"],
-    )
-
-
-def _register_example_tools() -> None:
-    """Register example tools for demonstration."""
-    
-    @registry.register(
-        name="get_patient_count",
-        description="Get the total count of patients in the tenant",
-        required_role=UserRole.STAFF,
-        read_only=True,
-        category="patients",
-    )
-    async def get_patient_count() -> dict:
-        """Get patient count (placeholder)."""
-        return {"count": 150, "tenant_aware": True}
-    
-    @registry.register(
-        name="get_appointment_schedule",
-        description="Get today's appointment schedule",
-        required_role=UserRole.STAFF,
-        read_only=True,
-        category="appointments",
-    )
-    async def get_appointment_schedule() -> dict:
-        """Get appointment schedule (placeholder)."""
-        return {
-            "date": datetime.now().isoformat(),
-            "appointments": [
-                {"time": "09:00", "patient": "John Doe", "type": "Checkup"},
-                {"time": "10:30", "patient": "Jane Smith", "type": "Follow-up"},
-            ]
-        }
-    
-    @registry.register(
-        name="create_task",
-        description="Create a new task for staff",
-        required_role=UserRole.PROVIDER,
-        read_only=False,
-        category="tasks",
-    )
-    async def create_task(title: str, assignee: str, priority: str = "normal") -> dict:
-        """Create a task (placeholder)."""
-        return {
-            "task_id": "task-123",
-            "title": title,
-            "assignee": assignee,
-            "priority": priority,
-            "status": "created",
-        }
-    
-    logger.info(
-        "example_tools_registered",
-        count=len(registry.list_tools()),
     )
 
 
@@ -207,7 +164,7 @@ async def auth_exception_handler(request: Request, exc: AuthenticationError):
             error="AuthenticationError",
             message=exc.detail,
             request_id=correlation_id,
-        ).model_dump(),
+        ).model_dump(mode="json"),
     )
 
 
@@ -223,7 +180,7 @@ async def authorization_exception_handler(request: Request, exc: AuthorizationEr
             error="AuthorizationError",
             message=exc.detail,
             request_id=correlation_id,
-        ).model_dump(),
+        ).model_dump(mode="json"),
     )
 
 
@@ -331,7 +288,7 @@ async def list_tool_categories(
 @app.post("/api/ai/query", response_model=AgentQueryResponse, tags=["Agent"])
 async def query_agent(
     request: AgentQueryRequest,
-    current_tenant: TenantContext = Depends(get_current_tenant),
+    current_tenant: Optional[TenantContext] = Depends(optional_tenant),
     log=Depends(get_logger),
 ) -> AgentQueryResponse:
     """
@@ -341,7 +298,12 @@ async def query_agent(
     Supports tool calling and maintains conversation context via session_id.
     """
     app_state["request_count"] += 1
-    
+    if current_tenant is None:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail="Authentication required",
+        )
+
     log.info("agent_query_received", query_length=len(request.query))
     
     # Create agent instance
@@ -363,6 +325,9 @@ async def query_agent(
         "agent_query_completed",
         tokens_used=response.tokens_used,
         processing_time_ms=response.processing_time_ms,
+        agent_name=response.agent_name,
+        provider=response.provider,
+        trace_id=response.trace_id,
     )
     
     return response
@@ -371,7 +336,7 @@ async def query_agent(
 @app.post("/api/ai/query/stream", tags=["Agent"])
 async def query_agent_stream(
     request: AgentQueryRequest,
-    current_tenant: TenantContext = Depends(get_current_tenant),
+    current_tenant: Optional[TenantContext] = Depends(optional_tenant),
     log=Depends(get_logger),
 ) -> StreamingResponse:
     """
@@ -380,14 +345,70 @@ async def query_agent_stream(
     Streams response chunks as they are generated.
     """
     app_state["request_count"] += 1
-    
+    if current_tenant is None:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail="Authentication required",
+        )
+
     log.info("agent_stream_query_received", query_length=len(request.query))
     
     # Create agent instance
-    agent: BaseAgent = EchoAgent(
-        tenant_context=current_tenant,
-        session_id=request.session_id,
-    )
+    if get_settings().DEBUG:
+        agent: BaseAgent = EchoAgent(
+            tenant_context=current_tenant,
+            session_id=request.session_id,
+        )
+    else:
+        target_agent_name = (request.context or {}).get("agent_name", "agno_agent")
+        context_payload = {
+            "id": current_tenant.id,
+            "slug": current_tenant.slug,
+            "role": current_tenant.role.value,
+            "user_id": current_tenant.user_id,
+            "session_id": request.session_id,
+            "request_id": getattr(log, "correlation_id", "api-query"),
+        }
+
+        if target_agent_name in {"triage", "triage_agent"}:
+            agent = TriageAgent(context_payload)
+        elif target_agent_name in {"booking", "booking_agent"}:
+            agent = BookingAgent(context_payload)
+        elif target_agent_name in {"billing", "billing_copilot"}:
+            from agents.base import AgentContext
+
+            agent = BillingAgent(AgentContext(**{
+                "tenant_id": context_payload["id"],
+                "user_id": context_payload["user_id"] or "unknown",
+                "user_role": context_payload["role"],
+                "session_id": context_payload["session_id"] or "api-session",
+                "request_id": context_payload["request_id"],
+            }))
+        elif target_agent_name in {"clinical", "clinical_copilot"}:
+            from agents.base import AgentContext
+
+            agent = ClinicalAgent(AgentContext(**{
+                "tenant_id": context_payload["id"],
+                "user_id": context_payload["user_id"] or "unknown",
+                "user_role": context_payload["role"],
+                "session_id": context_payload["session_id"] or "api-session",
+                "request_id": context_payload["request_id"],
+            }))
+        elif target_agent_name in {"compliance", "compliance_copilot"}:
+            from agents.base import AgentContext
+
+            agent = ComplianceAgent(AgentContext(**{
+                "tenant_id": context_payload["id"],
+                "user_id": context_payload["user_id"] or "unknown",
+                "user_role": context_payload["role"],
+                "session_id": context_payload["session_id"] or "api-session",
+                "request_id": context_payload["request_id"],
+            }))
+        else:
+            agent = AgnoAgent(
+                tenant_context=current_tenant,
+                session_id=request.session_id,
+            )
     
     async def event_stream() -> AsyncGenerator[str, None]:
         """Generate SSE events."""
@@ -812,6 +833,131 @@ async def booking_list(
         "appointments": appointments,
         "total": len(appointments),
         "patient_id": target_patient,
+    }
+
+
+@app.post("/api/ai/booking/retell-webhook", tags=["Booking"])
+async def booking_retell_webhook(
+    request: Request,
+    tenant: Optional[TenantContext] = Depends(optional_tenant),
+) -> dict:
+    """
+    Retell webhook endpoint for voice/omni-channel booking events.
+
+    Validates signature, blocks replayed event IDs, maps intent, and
+    bridges successful booking confirmations to the internal web endpoint.
+    """
+    app_state["request_count"] += 1
+    settings = get_settings()
+
+    payload_bytes = await request.body()
+    signature = request.headers.get("x-retell-signature")
+
+    if settings.RETELL_WEBHOOK_SECRET:
+        verifier = RetellWebhookVerifier(settings.RETELL_WEBHOOK_SECRET)
+        if not verifier.verify(payload=payload_bytes, signature=signature):
+            raise HTTPException(
+                status_code=status.HTTP_401_UNAUTHORIZED,
+                detail="Invalid Retell webhook signature",
+            )
+
+    try:
+        event_payload = await request.json()
+    except Exception:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Invalid JSON payload",
+        )
+
+    mapped = map_retell_event_to_booking_action(event_payload)
+    event_id = mapped.get("event_id")
+    if event_id:
+        deduplicator: RetellEventDeduplicator = app_state["retell_deduplicator"]
+        if deduplicator.seen_or_mark(event_id):
+            return {"status": "ignored", "reason": "duplicate_event", "event_id": event_id}
+
+    tenant_context = {
+        "id": mapped.get("tenant_id") or (tenant.id if tenant else "retell-tenant"),
+        "slug": tenant.slug if tenant else mapped.get("tenant_slug", "retell"),
+        "role": tenant.role.value if tenant else "patient",
+        "user_id": mapped.get("patient_id") or (tenant.user_id if tenant else "retell-user"),
+    }
+    agent = BookingAgent(tenant_context)
+
+    action = mapped.get("action", "query")
+    action_result: dict
+    if action == "book":
+        from datetime import date as dt_date
+
+        try:
+            booking_date = (
+                dt_date.fromisoformat(mapped["date"])
+                if mapped.get("date")
+                else dt_date.today()
+            )
+        except ValueError:
+            booking_date = dt_date.today()
+
+        slots = await agent.find_available_slots(
+            department=mapped.get("department", "general_medicine"),
+            date=booking_date,
+        )
+        selected_slot = slots[0] if slots else {}
+        action_result = await agent.book_appointment(
+            patient_id=mapped.get("patient_id") or tenant_context["user_id"],
+            slot=selected_slot,
+            reason=f"Retell voice booking ({mapped.get('language', 'en')})",
+            confirmation_required=False,
+        )
+    elif action == "cancel":
+        appointment_id = event_payload.get("data", {}).get("appointment_id")
+        if not appointment_id:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="appointment_id is required for cancel action",
+            )
+        action_result = await agent.cancel_appointment(
+            appointment_id=appointment_id,
+            reason="Retell cancellation request",
+        )
+    elif action == "reschedule":
+        appointment_id = event_payload.get("data", {}).get("appointment_id")
+        new_slot = event_payload.get("data", {}).get("new_slot") or {}
+        if not appointment_id:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="appointment_id is required for reschedule action",
+            )
+        action_result = await agent.reschedule_appointment(
+            appointment_id=appointment_id,
+            new_slot=new_slot,
+            confirmation_required=False,
+        )
+    else:
+        response = await agent.process(
+            query=event_payload.get("data", {}).get("transcript", "Booking assistance request"),
+            context={"patient_id": tenant_context["user_id"]},
+        )
+        action_result = {"status": "processed", "message": response.message}
+
+    bridge_payload = {
+        "tenantId": tenant_context["id"],
+        "initiatedBy": "ai-retell",
+        "reason": "retell-booking-confirmation",
+        "channels": ["whatsapp"],
+    }
+    bridge_result = await dispatch_booking_confirmation_to_web(
+        settings=settings,
+        payload=bridge_payload,
+    )
+
+    return {
+        "status": "ok",
+        "event_id": event_id,
+        "action": action,
+        "languages_supported": [lang.strip() for lang in settings.RETELL_DEFAULT_LANGUAGES.split(",") if lang.strip()],
+        "result": action_result,
+        "bridge": bridge_result,
     }
 
 

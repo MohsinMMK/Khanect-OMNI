@@ -14,6 +14,8 @@ from typing import Any, Dict, List, Optional
 from datetime import datetime, timedelta
 import json
 
+from app.config import get_settings
+from runtime.agent_runtime import AgentRuntime
 from .base import (
     BaseAgent, AgentContext, AgentResponse, AgentRole, SafetyLevel,
     RiskLevel, ConfirmationRequiredException
@@ -49,6 +51,7 @@ class BillingAgent(BaseAgent):
         super().__init__(context)
         self._billing_client = None  # Initialize with billing service client
         self._cache = {}  # Simple cache for repeated queries
+        self.runtime = AgentRuntime(settings=get_settings())
         
     async def process(self, query: str, **kwargs) -> AgentResponse:
         """
@@ -415,6 +418,17 @@ class BillingAgent(BaseAgent):
                 },
             },
             action_taken="summarized_billing_history"
+        )
+
+    async def process_request(self, request: Any):
+        """Runtime-backed generic query handler for /api/ai/query flows."""
+        return await self.runtime.query(
+            agent_name=self.AGENT_NAME,
+            query=request.query,
+            session_id=request.session_id or self.context.session_id,
+            context=request.context or {},
+            tenant_id=self.context.tenant_id,
+            user_id=self.context.user_id,
         )
     
     async def _request_refund_confirmation(self, invoice_id: str, 

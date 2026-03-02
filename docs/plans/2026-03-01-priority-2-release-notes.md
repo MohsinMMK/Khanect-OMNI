@@ -1,8 +1,8 @@
-# Priority 2 Release Notes (Draft)
+# Priority 2 Release Notes
 
-Date: 2026-03-01
+Date: 2026-03-02
 Branch: `priority-2-batch1`
-Status: ready (strict gate green)
+Status: published (strict gate green)
 
 ## Included Changes
 
@@ -39,5 +39,5 @@ Status: ready (strict gate green)
 Synchronized Priority 2 release can proceed.
 
 Post-release follow-up:
-1. Track and reduce lint/build warning volume.
+1. Track and reduce lint/build warning volume in [`docs/plans/2026-03-02-priority-2-warning-cleanup-followup.md`](/D:/Khanect OMNI/docs/plans/2026-03-02-priority-2-warning-cleanup-followup.md).
 2. Confirm mobile release binaries use `EXPO_PUBLIC_TRPC_URL` in production environments.

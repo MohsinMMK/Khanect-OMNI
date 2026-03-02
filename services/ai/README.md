@@ -1,161 +1,139 @@
 # Khanect AI Service
 
-AI-powered service for Khanect Omni Health platform using FastAPI and Agno framework.
+FastAPI AI service for Khanect Omni Health with tenant-safe runtime orchestration, tool execution, MCP adapters, and Retell webhook support.
 
-## Features
+## Key Capabilities
 
-- **Multi-tenant Architecture**: JWT-based tenant isolation with role-based access control
-- **AI Agent Framework**: Extensible base agent class with tool registry
-- **Safety Guardrails**: PII redaction, cross-tenant protection, content filtering
-- **Observability**: Structured logging with correlation IDs, request tracing
-- **Healthcare Compliance**: ABHA/Aadhaar redaction, HIPAA-aligned safety controls
+- Multi-tenant JWT auth with role-based access control.
+- Runtime provider routing:
+  - `triage`, `clinical`, `compliance` -> Anthropic (default)
+  - `booking`, `billing` -> OpenAI (default)
+  - Per-agent model overrides via environment variables.
+- Additive metadata on query responses: `agent_name`, `provider`, `provider_model`, `trace_id`.
+- Tool registry with role, category, risk, and safety tags.
+- Hybrid knowledge base:
+  - Local deterministic seed datasets by default
+  - Optional DB sync path behind feature flag.
+- MCP server adapters (hybrid mode):
+  - In-process default
+  - Standalone-capable mode via runtime toggle.
+- Retell booking webhook with signature validation and replay protection.
+- Internal bridge to `apps/web` for booking-confirmation reminder dispatch.
 
-## Architecture
+## Project Structure
 
-```
+```text
 services/ai/
-├── app/              # FastAPI application
-│   ├── main.py       # Application entry point
-│   ├── auth.py       # JWT authentication
-│   ├── config.py     # Configuration management
-│   ├── middleware.py # Request middleware
-│   └── dependencies.py # FastAPI dependencies
-├── agents/           # AI agent implementations
-│   └── base.py       # Base agent class
-├── tools/            # Agent tools
-│   ├── registry.py   # Tool registration
-│   └── safety.py     # Safety guardrails
-├── models/           # Pydantic schemas
-│   └── schemas.py    # Data models
-└── tests/            # Test suite
-```
-
-## Quick Start
-
-### Installation
-
-```bash
-# Create virtual environment
-python -m venv venv
-source venv/bin/activate  # Windows: venv\Scripts\activate
-
-# Install dependencies
-pip install -r requirements.txt
-```
-
-### Configuration
-
-```bash
-# Copy example environment file
-cp .env.example .env
-
-# Edit .env with your configuration
-nano .env
-```
-
-### Running
-
-```bash
-# Development with auto-reload
-uvicorn app.main:app --reload
-
-# Production
-uvicorn app.main:app --host 0.0.0.0 --port 8000
-```
-
-### Docker
-
-```bash
-# Build production image
-docker build --target production -t khanect-ai:latest .
-
-# Run container
-docker run -p 8000:8000 --env-file .env khanect-ai:latest
+  app/
+    main.py
+    auth.py
+    config.py
+    middleware.py
+  agents/
+    base.py
+    triage.py
+    booking.py
+    billing.py
+    clinical.py
+    compliance.py
+  runtime/
+    agent_runtime.py
+    provider_base.py
+    openai_provider.py
+    anthropic_provider.py
+    feature_flags.py
+    errors.py
+  tools/
+    registry.py
+    bootstrap.py
+    icd11.py
+    drug_interactions.py
+    slot_checker.py
+    gst_calculator.py
+  knowledge/
+    store.py
+    contracts.py
+    seeds/
+  mcp_servers/
+    fhir_server.py
+    billing_server.py
+  integrations/
+    retell.py
+  tests/
 ```
 
 ## API Endpoints
 
-### Health Checks
-- `GET /health` - Service health status
-- `GET /ready` - Kubernetes readiness probe
-
-### Authentication
-- `GET /api/ai/tenant` - Get current tenant context
-
-### Agent
-- `POST /api/ai/query` - Query the AI agent
-- `POST /api/ai/query/stream` - Stream agent response
-
-### Tools
-- `GET /api/ai/tools` - List available tools
-- `GET /api/ai/tools/categories` - List tool categories
-
-### Safety
-- `POST /api/ai/safety/check` - Check content for PII
-
-### Admin
-- `GET /api/ai/admin/stats` - Service statistics (admin only)
-
-## Testing
-
-```bash
-# Run all tests
-pytest
-
-# Run with coverage
-pytest --cov=app --cov-report=html
-
-# Run specific test file
-pytest tests/test_auth.py
-
-# Run with markers
-pytest -m "unit"
-pytest -m "safety"
-```
+- `GET /health`
+- `GET /ready`
+- `GET /api/ai/tenant`
+- `POST /api/ai/query`
+- `POST /api/ai/query/stream`
+- `GET /api/ai/tools`
+- `GET /api/ai/tools/categories`
+- `POST /api/ai/safety/check`
+- `GET /api/ai/admin/stats`
+- `POST /api/ai/triage/assess`
+- `POST /api/ai/triage/department`
+- `POST /api/ai/booking/slots`
+- `POST /api/ai/booking/create`
+- `POST /api/ai/booking/confirm`
+- `POST /api/ai/booking/cancel`
+- `POST /api/ai/booking/reschedule`
+- `GET /api/ai/booking/appointments`
+- `POST /api/ai/booking/retell-webhook`
 
 ## Environment Variables
 
-| Variable | Description | Default |
-|----------|-------------|---------|
-| `JWT_SECRET` | Supabase JWT secret | Required |
-| `OPENAI_API_KEY` | OpenAI API key | Required |
-| `ANTHROPIC_API_KEY` | Claude API key | Optional |
-| `ALLOWED_ORIGINS` | CORS origins | `https://app.khanect.in` |
-| `PII_REDACTION_ENABLED` | Enable PII redaction | `true` |
-| `LOG_LEVEL` | Logging level | `INFO` |
+Core:
 
-## Creating Custom Agents
+- `JWT_SECRET` (required)
+- `OPENAI_API_KEY` (optional in mock mode)
+- `ANTHROPIC_API_KEY` (optional in mock mode)
+- `AI_PROVIDER_MODE` (`mock` | `live` | `hybrid`)
+- `AGNO_ENABLED`
+- `AGNO_VERSION`
 
-```python
-from agents.base import BaseAgent, AgentResponse
+Model routing overrides:
 
-class MyCustomAgent(BaseAgent):
-    async def process(self, query: str, context: dict | None = None) -> AgentResponse:
-        # Your agent logic here
-        return AgentResponse(
-            content=f"Response to: {query}",
-            tool_calls=[],
-            tokens_used=100,
-            safety_checks_passed=True,
-        )
+- `AI_MODEL_BOOKING_OPENAI`
+- `AI_MODEL_BILLING_OPENAI`
+- `AI_MODEL_TRIAGE_ANTHROPIC`
+- `AI_MODEL_CLINICAL_ANTHROPIC`
+- `AI_MODEL_COMPLIANCE_ANTHROPIC`
+- `AI_MODEL_BOOKING_ANTHROPIC`
+- `AI_MODEL_BILLING_ANTHROPIC`
+- `AI_MODEL_TRIAGE_OPENAI`
+- `AI_MODEL_CLINICAL_OPENAI`
+- `AI_MODEL_COMPLIANCE_OPENAI`
+
+Retell and bridge:
+
+- `RETELL_API_KEY`
+- `RETELL_WEBHOOK_SECRET`
+- `RETELL_DEFAULT_LANGUAGES`
+- `WEB_INTERNAL_BASE_URL`
+- `WEB_INTERNAL_SHARED_SECRET`
+
+MCP and knowledge:
+
+- `MCP_ENABLED`
+- `MCP_STANDALONE_MODE`
+- `MCP_FHIR_ENABLED`
+- `MCP_BILLING_ENABLED`
+- `MCP_REQUEST_TIMEOUT_SECONDS`
+- `KNOWLEDGE_HYBRID_ENABLED`
+- `KNOWLEDGE_DB_SYNC_ENABLED`
+
+## Verification
+
+```bash
+cd services/ai
+python -m pytest tests/test_auth.py
+python -m pytest tests/test_runtime.py tests/test_runtime_integrations.py
+python -m pytest tests/test_retell_webhook.py tests/test_web_bridge.py
 ```
 
-## Registering Tools
+## Runbook
 
-```python
-from tools.registry import registry
-from models.schemas import UserRole
-
-@registry.register(
-    name="my_tool",
-    description="My custom tool",
-    required_role=UserRole.PROVIDER,
-    read_only=True,
-)
-async def my_tool(param: str) -> dict:
-    return {"result": param}
-```
-
-## License
-
-Proprietary - Khanect Health Technologies
+See `services/ai/docs/feature-flag-runbook.md`.
