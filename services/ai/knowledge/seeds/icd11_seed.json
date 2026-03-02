@@ -1,0 +1,22 @@
+[
+  {
+    "code": "BA41.0",
+    "title": "Essential (primary) hypertension",
+    "aliases": ["high blood pressure", "hypertension"]
+  },
+  {
+    "code": "CA40.00",
+    "title": "Type 2 diabetes mellitus",
+    "aliases": ["diabetes type 2", "t2dm"]
+  },
+  {
+    "code": "MD90.1",
+    "title": "Acute upper respiratory infection",
+    "aliases": ["common cold", "uri", "runny nose"]
+  },
+  {
+    "code": "BD11.1",
+    "title": "Acute myocardial infarction",
+    "aliases": ["heart attack", "chest pain emergency"]
+  }
+]

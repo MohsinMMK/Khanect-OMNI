@@ -1,0 +1,20 @@
+[
+  {
+    "drug_a": "warfarin",
+    "drug_b": "aspirin",
+    "severity": "high",
+    "description": "Increased bleeding risk when combined."
+  },
+  {
+    "drug_a": "metformin",
+    "drug_b": "cimetidine",
+    "severity": "moderate",
+    "description": "May increase metformin concentration."
+  },
+  {
+    "drug_a": "lisinopril",
+    "drug_b": "spironolactone",
+    "severity": "moderate",
+    "description": "Risk of elevated potassium."
+  }
+]
