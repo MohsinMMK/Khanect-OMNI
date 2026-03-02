@@ -1,6 +1,7 @@
 # Testing and Verification
 
-**Analysis Date:** 2026-03-02
+**Analysis Date:** 2026-03-03
+**Post:** Priorities 1-6 completed
 
 ## Test Layers
 
@@ -12,7 +13,7 @@
 - **Test files:**
   - `src/__tests__/lib/auth/token-manager.test.ts` — token refresh/storage
   - `src/lib/abdm/fhir-mapper.test.ts` — FHIR resource mapping
-  - `src/lib/mobile/rate-limit.test.ts` — mobile rate limiting
+  - `src/lib/mobile/rate-limit.test.ts` — mobile rate limiting (ioredis mock)
   - `src/lib/schedule/mapper.test.ts` — schedule event mapping
   - `src/lib/utils.test.ts` — utility functions
   - `src/features/fulfillment/lib/board-adapter.test.ts` — fulfillment board
@@ -35,9 +36,15 @@
 - **Test files:**
   - `src/lib/__tests__/api-client.test.ts` — API client behavior
   - `src/lib/__tests__/token-storage.test.ts` — secure token storage
+  - `src/lib/sync/__tests__/worker.replay.test.ts` — offline replay network-flap coverage
 - **Setup:** `src/lib/__tests__/setup.ts` (Vitest globals)
 
-### 4. Backend Go (stdlib `testing`)
+### 4. Mobile Patient (Vitest)
+
+- **Test files:**
+  - `src/lib/sync/__tests__/worker.replay.test.ts` — offline replay network-flap coverage
+
+### 5. Backend Go (stdlib `testing`)
 
 - **Run:** `go test ./...` from `services/backend/`
 - **Pattern:** Table-driven tests with `[]struct{}`, co-located `*_test.go` files
@@ -53,21 +60,34 @@
   - `billing/billing_test.go` — invoice logic
   - `inventory/inventory_test.go` — stock management
   - `reports/reports_test.go` — report generation
+  - `security/redis_client_test.go` — Redis TCP client (unit + integration)
   - `test/integration/auth/auth_flow_test.go` — full auth flow
+  - `jobs/` — **no test files yet** (compiles, needs tests)
 
-### 5. AI Python (pytest)
+### 6. AI Python (pytest)
 
 - **Config:** `services/ai/pytest.ini`
 - **Mode:** `asyncio_mode = auto`
-- **Coverage:** `app`, `tools`, `agents`, `models`
+- **Coverage:** `app`, `tools`, `agents`, `models`, `runtime`, `knowledge`, `mcp_servers`, `integrations`
 - **Markers:** `unit`, `integration`, `slow`, `auth`, `safety`
+- **Test count:** 116 tests passing
 - **Test files:**
   - `tests/test_auth.py` — JWT verification
   - `tests/test_booking.py` — booking agent
   - `tests/test_safety.py` — safety guardrails
   - `tests/test_triage.py` — triage agent
 
-## Nx Test Targets
+## CI/CD Integration
+
+### GitHub Actions Workflows
+
+| Workflow | Trigger | What it runs |
+|---|---|---|
+| `ci.yaml` | PR + push to main | TS matrix (lint/typecheck/test/build), Go matrix (build/vet/test), Python (pytest) |
+| `deploy-staging.yaml` | Push to main (after CI) | Docker build + push to DOCR, K8s apply staging overlay |
+| `deploy-production.yaml` | Manual (`workflow_dispatch`) | Verify images, re-tag, K8s apply production overlay |
+
+### Nx Test Targets
 
 Each project has a `test` target in its `project.json`:
 
@@ -75,7 +95,7 @@ Each project has a `test` target in its `project.json`:
 |---|---|
 | `web` | `pnpm --dir apps/web run test:run` |
 | `mobile-staff` | `pnpm --dir apps/mobile-staff run test:run` |
-| `mobile-patient` | `pnpm --dir apps/mobile-patient run typecheck` (no tests yet) |
+| `mobile-patient` | `pnpm --dir apps/mobile-patient run typecheck` (limited tests) |
 | `api-client` | `echo "No tests yet"` (placeholder) |
 | `shared` | `vitest run` on 3 specific test files |
 | `backend` | `go test ./...` via `scripts/run-go-command.mjs` |
@@ -96,12 +116,6 @@ pnpm nx run-many -t lint,typecheck,test,build --all
 | `scripts/run-web-command.mjs` | Resolves pnpm for web app commands |
 | `scripts/run-go-command.mjs` | Resolves Go command for backend targets |
 | `scripts/run-pytest-command.mjs` | Runs pytest, treats exit code 5 (no tests collected) as success |
-
-## Current Status
-
-- Priority 2 verification passed with strict full gate green
-- Non-blocking warnings remain in lint/build outputs (tracked for cleanup)
-- All Nx targets pass: lint, typecheck, test, build
 
 ## Completion Standard
 

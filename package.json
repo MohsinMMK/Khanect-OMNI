@@ -27,6 +27,7 @@
   "devDependencies": {
     "@types/node": "^25.3.3",
     "eslint": "^10.0.2",
+    "nx": "^22.5.3",
     "typescript": "^5.9.3",
     "vitest": "^4.0.18"
   },
@@ -35,6 +36,7 @@
     "unrs-resolver"
   ],
   "trustedDependencies": [
+    "nx",
     "sharp",
     "unrs-resolver"
   ]

@@ -1,7 +1,7 @@
 # Repository Structure
 
-**Analysis Date:** 2026-03-02
-**Post-Priority 2 merge:** pnpm + Nx workspace, tRPC at `/api/trpc`, `packages/api-client` added
+**Analysis Date:** 2026-03-03
+**Post:** Priorities 1-6 completed (pnpm + Nx, tRPC, AI runtime, offline-first, Encore migrations, Redis, job queue, CI/CD, EAS)
 
 ## How Files Connect Across Directories
 
@@ -48,6 +48,8 @@ Khanect OMNI/
 ├── services/
 ├── infra/
 ├── supabase/
+├── .github/
+│   └── workflows/                  # CI/CD (ci.yaml, deploy-staging.yaml, deploy-production.yaml)
 ├── scripts/                        # Build/run helpers (run-web-command.mjs, run-go-command.mjs, etc.)
 ├── projects/
 ├── .planning/
@@ -278,6 +280,8 @@ src/server/trpc/legacy-proxy.test.ts
 ## Mobile Patient App (`apps/mobile-patient/`)
 
 ```text
+├── eas.json                        # EAS build profiles (dev/preview/production)
+├── .env.example                    # Environment variable template
 src/
 ├── global.css
 ├── app/
@@ -305,6 +309,10 @@ src/
 │   │   └── useAuth.ts
 │   ├── push.ts
 │   └── supabase.ts
+├── db/                             # WatermelonDB offline-first layer
+│   ├── schema.ts, database.ts
+│   ├── appointmentRepository.ts
+│   └── syncQueue.ts
 └── stores/
     └── authStore.ts                # Zustand auth store
 ```
@@ -312,6 +320,8 @@ src/
 ## Mobile Staff App (`apps/mobile-staff/`)
 
 ```text
+├── eas.json                        # EAS build profiles (dev/preview/production)
+├── .env.example                    # Environment variable template
 src/
 ├── global.css
 ├── app/
@@ -335,10 +345,17 @@ src/
 │   │   ├── token.ts
 │   │   └── useAuth.ts
 │   ├── supabase.ts
+│   ├── sync/
+│   │   ├── worker.ts               # Queue-drain reconciliation
+│   │   ├── conflictPolicy.ts       # Deterministic conflict resolution
+│   │   └── reconciliationTelemetry.ts
 │   └── __tests__/
 │       ├── api-client.test.ts
 │       ├── setup.ts
 │       └── token-storage.test.ts
+├── db/                             # WatermelonDB offline-first layer
+│   ├── schema.ts, models.ts, database.ts
+│   └── repositories (tasks, alerts, schedule_events, sync_queue)
 └── stores/
     └── authStore.ts                # Zustand auth store
 ```
@@ -443,10 +460,22 @@ src/
 │       └── metrics.go              # Prometheus metrics
 │
 ├── security/
-│   └── jwt/
-│       ├── config.go               # JWT config
-│       ├── replay.go               # Replay attack protection
-│       └── validator.go            # JWT validation
+│   ├── jwt/
+│   │   ├── config.go               # JWT config
+│   │   ├── replay.go               # Replay attack protection
+│   │   └── validator.go            # JWT validation
+│   ├── redis_client.go             # TCPRedisClient (go-redis/v9)
+│   └── redis_client_test.go
+│
+├── jobs/                           # PostgreSQL SKIP LOCKED job queue
+│   ├── service.go                  # //encore:service, initService(), background worker
+│   ├── api.go                      # POST /jobs/enqueue, GET /jobs/:id, POST /jobs/:id/cancel
+│   ├── repository.go               # Enqueue, dequeue (SKIP LOCKED), complete, fail
+│   ├── worker.go                   # Background dispatcher (2s poll, handler registry)
+│   ├── types.go                    # Job struct, status constants
+│   └── migrations/
+│       ├── 001_jobs_tables.up.sql
+│       └── 001_jobs_tables.down.sql
 │
 └── test/
     └── integration/
@@ -480,10 +509,30 @@ src/
 │   ├── clinical.py                 # Clinical decision support
 │   └── compliance.py               # Regulatory compliance agent
 │
+├── runtime/                        # Agno-backed provider/model routing + feature flags
+│   └── agent_runtime.py
+│
 ├── tools/
 │   ├── __init__.py
 │   ├── registry.py                 # Tool registration
-│   └── safety.py                   # Safety guardrails
+│   ├── safety.py                   # Safety guardrails
+│   ├── bootstrap.py                # Domain tool bootstrap
+│   ├── icd11.py                    # ICD-11 lookup
+│   ├── drug_interactions.py        # Drug interaction checker
+│   ├── slot_checker.py             # Appointment slot availability
+│   └── gst_calculator.py           # GST calculation
+│
+├── mcp_servers/                    # Model Context Protocol adapters
+│   ├── fhir_server.py              # FHIR R4 MCP server
+│   └── billing_server.py           # Billing MCP server
+│
+├── knowledge/                      # Hybrid knowledge base
+│   ├── contracts.py
+│   ├── store.py
+│   └── seeds/                      # Seeded local datasets
+│
+├── integrations/
+│   └── retell.py                   # Retell AI voice webhook
 │
 ├── clients/
 │   ├── __init__.py
@@ -500,6 +549,14 @@ src/
     ├── test_booking.py
     ├── test_safety.py
     └── test_triage.py
+```
+
+## CI/CD (`.github/workflows/`)
+
+```text
+├── ci.yaml                         # PR + push gate: TS (lint/typecheck/test/build), Go (build/vet/test), Python (pytest)
+├── deploy-staging.yaml             # Auto on merge: Docker build + DOCR push + K8s staging apply
+└── deploy-production.yaml          # Manual: verify images + re-tag + K8s production apply
 ```
 
 ## Infrastructure (`infra/`)
@@ -530,9 +587,21 @@ src/
     └── variables.tf                 # All configuration variables
 ```
 
-## Database Migrations (`supabase/migrations/`)
+## Database Migrations
 
-29 migration files, ordered chronologically:
+### Encore Per-Service Migrations (active)
+
+Each Go service has its own `migrations/` directory with `.up.sql`/`.down.sql` files, wired via `sqldb.NewDatabase()`:
+
+| Service | Files | Source |
+|---|---|---|
+| `tenant`, `auth`, `rbac`, `observability`, `security` | 1-2 migration pairs each | Sourced from `supabase/migrations/` |
+| `patients`, `appointments`, `billing`, `inventory`, `reports` | 1-3 migration pairs each | Sourced from `supabase/migrations/` |
+| `jobs` | 1 migration pair | New (SKIP LOCKED job queue) |
+
+### Legacy Supabase Migrations (historical record)
+
+`supabase/migrations/` — 29 migration files, ordered chronologically:
 
 | File | Purpose |
 |---|---|

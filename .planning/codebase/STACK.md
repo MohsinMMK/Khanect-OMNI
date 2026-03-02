@@ -1,6 +1,6 @@
 # Technology Stack
 
-**Analysis Date:** 2026-03-02
+**Analysis Date:** 2026-03-03
 **Version Source:** `package.json` (root + per-app), `services/backend/go.mod`, `services/ai/requirements.txt`, `infra/terraform/*.tf`
 
 ## Monorepo and Tooling
@@ -178,8 +178,21 @@
 | Database | Supabase / PostgreSQL | Version not pinned in repo manifests |
 | Schema management | SQL migrations | 29 files in `supabase/migrations/` |
 
+### Additional Backend Dependencies (Priority 5)
+
+| Area | Module | Version |
+|---|---|---|
+| Redis | `github.com/redis/go-redis/v9` | latest |
+| Encore SQL | `encore.dev/storage/sqldb` | via `encore.dev v1.52.1` |
+
+### Additional Web Dependencies (Priority 5)
+
+| Area | Package | Version |
+|---|---|---|
+| Redis | `ioredis` | latest |
+
 ## Notes
 
 1. Versions shown are declared ranges from package manifests, not resolved/installed versions. Exact installed versions are in `pnpm-lock.yaml`.
-2. The `agno` AI framework is referenced in `requirements.txt` as a commented-out dependency (`# agno==0.1.0`) pending source availability.
+2. The `agno` AI framework is pinned at `agno==2.5.5` in `requirements.txt`.
 3. `services/` (Go, Python) is outside the pnpm workspace but registered in Nx via `project.json` files with shell-based targets.

@@ -1,7 +1,7 @@
 # Architecture
 
-**Analysis Date:** 2026-03-02
-**Scope:** Current local workspace snapshot (`D:\Khanect OMNI`), post-Priority 2 merge
+**Analysis Date:** 2026-03-03
+**Scope:** Current local workspace snapshot (`D:\Khanect OMNI`), post-Priority 6 (all priorities completed except 5.1)
 
 ## System Overview
 
@@ -250,6 +250,7 @@ The Go backend (`services/backend/`) is a modular monolith built with **Encore.g
 | `inventory` | Medical supply and equipment management | Reads/writes `inventory` tables |
 | `reports` | Report generation and export | Reads from multiple domain tables |
 | `abdm` | ABHA ID registration, consent management, health record exchange | Calls external ABDM gateway via `abdm/client.go` |
+| `jobs` | Durable job queue (PostgreSQL SKIP LOCKED) | Background dispatcher, handler registry |
 
 **Cross-cutting services:**
 
