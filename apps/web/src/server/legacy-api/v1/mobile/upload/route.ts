@@ -1,5 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { z } from 'zod'
+import { canUploadReportsAndScans, resolveEffectiveRole } from '@/lib/auth/role-capabilities'
+import { authorizeAccess } from '@/lib/auth/openfga'
 import { createClient } from '@/lib/supabase/server'
 import {
   createUploadSession,
@@ -43,13 +45,39 @@ export async function POST(request: NextRequest) {
         // Get user's tenant
         const { data: userData, error: userError } = await supabase
           .from('users')
-          .select('tenant_id')
+          .select('tenant_id, role, role_override')
           .eq('id', user.id)
           .single()
 
         if (userError || !userData?.tenant_id) {
           return NextResponse.json(
             { error: { code: 'TENANT_NOT_FOUND', message: 'Tenant not found' } },
+            { status: 403 }
+          )
+        }
+
+        const effectiveRole = resolveEffectiveRole({
+          role: userData.role,
+          role_override: userData.role_override,
+        })
+
+        if (!canUploadReportsAndScans(effectiveRole)) {
+          return NextResponse.json(
+            { error: { code: 'FORBIDDEN', message: 'Only fulfillment or providers can upload reports and scans' } },
+            { status: 403 }
+          )
+        }
+
+        const uploadDecision = await authorizeAccess({
+          action: 'report.upload',
+          userId: user.id,
+          tenantId: userData.tenant_id,
+          role: effectiveRole,
+        })
+
+        if (!uploadDecision.allowed) {
+          return NextResponse.json(
+            { error: { code: 'FORBIDDEN', message: 'Access denied by authorization policy' } },
             { status: 403 }
           )
         }

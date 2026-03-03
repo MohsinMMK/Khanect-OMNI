@@ -1,4 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { canReadPatientProfiles, resolveEffectiveRole } from '@/lib/auth/role-capabilities'
+import { authorizeAccess } from '@/lib/auth/openfga'
 import { createClient } from '@/lib/supabase/server'
 
 export async function POST(request: NextRequest) {
@@ -12,7 +14,7 @@ export async function POST(request: NextRequest) {
 
     const { data: userData, error: userError } = await supabase
       .from('users')
-      .select('tenant_id, role')
+      .select('tenant_id, role, role_override, patient_id')
       .eq('id', user.id)
       .single()
 
@@ -20,7 +22,16 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: { code: 'USER_NOT_FOUND', message: 'User profile not found' } }, { status: 404 })
     }
 
-    if (!['staff', 'provider', 'admin'].includes(userData.role)) {
+    if (!userData.tenant_id) {
+      return NextResponse.json({ error: { code: 'TENANT_NOT_FOUND', message: 'Tenant not found' } }, { status: 403 })
+    }
+
+    const effectiveRole = resolveEffectiveRole({
+      role: userData.role,
+      role_override: userData.role_override,
+    })
+
+    if (!canReadPatientProfiles(effectiveRole)) {
       return NextResponse.json({ error: { code: 'FORBIDDEN', message: 'Insufficient permissions' } }, { status: 403 })
     }
 
@@ -38,6 +49,21 @@ export async function POST(request: NextRequest) {
     }
 
     const patientId = patientIdMatch[1]
+    const lookupDecision = await authorizeAccess({
+      action: 'scan.lookup',
+      userId: user.id,
+      tenantId: userData.tenant_id,
+      role: effectiveRole,
+      patientId,
+      isPatientSelf: userData.patient_id === patientId,
+    })
+
+    if (!lookupDecision.allowed) {
+      return NextResponse.json(
+        { error: { code: 'FORBIDDEN', message: 'Access denied by authorization policy' } },
+        { status: 403 }
+      )
+    }
 
     const { data: patient, error } = await supabase
       .from('patients')
@@ -72,7 +98,7 @@ export async function POST(request: NextRequest) {
         currentBed: bed || null
       }
     })
-  } catch (err) {
+  } catch {
     return NextResponse.json({ error: { code: 'INTERNAL_ERROR', message: 'An unexpected error occurred' } }, { status: 500 })
   }
 }
