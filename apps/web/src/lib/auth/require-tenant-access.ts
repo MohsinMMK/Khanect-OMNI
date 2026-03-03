@@ -1,11 +1,11 @@
-import type { UserRole } from '@khanect/shared'
 import { createClient } from '@/lib/supabase/server'
+import { hasAnyRole, resolveEffectiveRole } from '@/lib/auth/role-capabilities'
 
 export interface TenantAccessContext {
   supabase: Awaited<ReturnType<typeof createClient>>
   userId: string
   tenantId: string
-  role: UserRole
+  role: string
   patientId: string | null
 }
 
@@ -21,12 +21,13 @@ export interface TenantAccessError {
 
 interface TenantUserRow {
   tenant_id: string | null
-  role: UserRole | null
+  role: string | null
+  role_override: string | null
   patient_id: string | null
 }
 
 export async function requireTenantAccess(
-  allowedRoles: readonly UserRole[]
+  allowedRoles: readonly string[]
 ): Promise<
   | { context: TenantAccessContext; error: null }
   | { context: null; error: TenantAccessError }
@@ -50,7 +51,7 @@ export async function requireTenantAccess(
 
   const { data: rawUserData, error: userError } = await supabase
     .from('users')
-    .select('tenant_id, role, patient_id')
+    .select('tenant_id, role, role_override, patient_id')
     .eq('id', user.id)
     .single()
 
@@ -76,7 +77,12 @@ export async function requireTenantAccess(
     }
   }
 
-  if (!userData.role || !allowedRoles.includes(userData.role)) {
+  const effectiveRole = resolveEffectiveRole({
+    role: userData.role,
+    role_override: userData.role_override,
+  })
+
+  if (!effectiveRole || !hasAnyRole(effectiveRole, allowedRoles)) {
     return {
       context: null,
       error: {
@@ -91,7 +97,7 @@ export async function requireTenantAccess(
       supabase,
       userId: user.id,
       tenantId: userData.tenant_id,
-      role: userData.role,
+      role: effectiveRole,
       patientId: userData.patient_id ?? null,
     },
     error: null,

@@ -9,7 +9,7 @@ interface PersonaRouteRule {
 const SHARED_ROLES = new Set(['staff'])
 
 const ROLE_ACCESS: Record<AppPersona, ReadonlySet<string>> = {
-  admin: new Set(['admin', 'tenant_admin', 'super_admin', 'accounts', 'it', 'supervisor', 'manager']),
+  admin: new Set(['admin', 'tenant_admin', 'super_admin', 'accounts', 'it', 'supervisor', 'manager', 'receptionist', 'front_desk', 'registration']),
   provider: new Set(['provider', 'doctor', 'medical', 'nursing', 'emergency', 'dietician', 'clinician']),
   fulfillment: new Set(['fulfillment', 'service', 'pharmacy', 'diagnostic', 'lab']),
   facilities: new Set(['facilities', 'housekeeping', 'maintenance', 'security', 'ambulance']),

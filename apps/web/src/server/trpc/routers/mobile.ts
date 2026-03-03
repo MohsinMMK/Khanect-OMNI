@@ -17,11 +17,31 @@ import {
   scheduleEventSetStatusInputSchema,
   scheduleEventUpdateInputSchema,
 } from '@khanect/api-client'
+import {
+  APPOINTMENT_BOOKING_ROLES,
+  PATIENT_READ_ROLES,
+  REPORT_AND_SCAN_UPLOAD_ROLES,
+} from '@/lib/auth/role-capabilities'
 import { forwardToLegacyApi } from '@/server/trpc/legacy-proxy'
 import { roleProcedure, router, tenantProcedure } from '@/server/trpc/trpc'
 
 const clinicalRoleProcedure = roleProcedure(['staff', 'provider', 'admin'])
-const mobileScheduleProcedure = roleProcedure(['staff', 'provider', 'admin', 'patient'])
+const patientReadProcedure = roleProcedure(PATIENT_READ_ROLES)
+const reportUploadProcedure = roleProcedure(REPORT_AND_SCAN_UPLOAD_ROLES)
+const mobileScheduleProcedure = roleProcedure([
+  ...APPOINTMENT_BOOKING_ROLES,
+  'patient',
+  'fulfillment',
+  'service',
+  'pharmacy',
+  'diagnostic',
+  'lab',
+  'facilities',
+  'housekeeping',
+  'maintenance',
+  'security',
+  'ambulance',
+])
 
 export const mobileRouter = router({
   tasks: router({
@@ -64,7 +84,7 @@ export const mobileRouter = router({
   }),
 
   patients: router({
-    list: clinicalRoleProcedure
+    list: patientReadProcedure
       .input(mobilePatientsListInputSchema)
       .query(async ({ ctx, input }) => {
         return forwardToLegacyApi({
@@ -75,7 +95,7 @@ export const mobileRouter = router({
         })
       }),
 
-    get: clinicalRoleProcedure
+    get: patientReadProcedure
       .input(mobilePatientGetInputSchema)
       .query(async ({ ctx, input }) => {
         return forwardToLegacyApi({
@@ -113,7 +133,7 @@ export const mobileRouter = router({
   }),
 
   scan: router({
-    lookup: clinicalRoleProcedure
+    lookup: patientReadProcedure
       .input(mobileScanLookupInputSchema)
       .mutation(async ({ ctx, input }) => {
         return forwardToLegacyApi({
@@ -193,7 +213,7 @@ export const mobileRouter = router({
   }),
 
   upload: router({
-    init: tenantProcedure
+    init: reportUploadProcedure
       .input(mobileUploadInitInputSchema)
       .mutation(async ({ ctx, input }) => {
         return forwardToLegacyApi({
@@ -204,7 +224,7 @@ export const mobileRouter = router({
         })
       }),
 
-    status: tenantProcedure
+    status: reportUploadProcedure
       .input(mobileUploadStatusInputSchema)
       .query(async ({ ctx, input }) => {
         return forwardToLegacyApi({

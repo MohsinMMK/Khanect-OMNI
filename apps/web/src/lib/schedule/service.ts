@@ -1,6 +1,7 @@
 import type { AppointmentStatus } from '@khanect/shared'
 import { z } from 'zod'
 import type { TenantAccessContext } from '@/lib/auth/require-tenant-access'
+import { canActAsProvider } from '@/lib/auth/role-capabilities'
 import {
   calculateAppointmentEnd,
   findOverlappingAppointments,
@@ -23,7 +24,6 @@ const TASK_SELECT =
   'id, tenant_id, assigned_to, title, description, status, priority, due_at, created_at, updated_at'
 
 const CONFLICT_STATUS_VALUES: AppointmentStatus[] = ['scheduled', 'confirmed']
-const PROVIDER_ROLE_VALUES = ['provider', 'admin'] as const
 
 const scheduleStatusSchema = z.enum([
   'scheduled',
@@ -319,7 +319,7 @@ export async function createScheduleAppointment(
     }
   }
 
-  if (!PROVIDER_ROLE_VALUES.includes(provider.role as (typeof PROVIDER_ROLE_VALUES)[number])) {
+  if (!canActAsProvider(provider.role)) {
     return {
       kind: 'error',
       error: {

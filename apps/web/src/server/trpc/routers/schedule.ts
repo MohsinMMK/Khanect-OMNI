@@ -3,10 +3,11 @@ import {
   scheduleEventsListInputSchema,
   scheduleEventUpdateInputSchema,
 } from '@khanect/api-client'
+import { APPOINTMENT_BOOKING_ROLES } from '@/lib/auth/role-capabilities'
 import { forwardToLegacyApi } from '@/server/trpc/legacy-proxy'
 import { roleProcedure, router } from '@/server/trpc/trpc'
 
-const scheduleAccessProcedure = roleProcedure(['staff', 'provider', 'admin'])
+const scheduleAccessProcedure = roleProcedure(APPOINTMENT_BOOKING_ROLES)
 
 export const scheduleRouter = router({
   events: router({

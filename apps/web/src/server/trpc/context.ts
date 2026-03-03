@@ -1,13 +1,14 @@
-import type { UserRole } from '@khanect/shared'
 import type { FetchCreateContextFnOptions } from '@trpc/server/adapters/fetch'
 import { createClient } from '@/lib/supabase/server'
+import { resolveEffectiveRole } from '@/lib/auth/role-capabilities'
 
 type SupabaseServerClient = Awaited<ReturnType<typeof createClient>>
 type AuthSource = 'bearer' | 'cookie' | 'none'
 
 interface UserTenantRow {
   tenant_id: string | null
-  role: UserRole | null
+  role: string | null
+  role_override: string | null
   patient_id: string | null
 }
 
@@ -19,7 +20,7 @@ export interface TrpcContext {
   authSource: AuthSource
   userId: string | null
   tenantId: string | null
-  role: UserRole | null
+  role: string | null
   patientId: string | null
 }
 
@@ -67,17 +68,21 @@ export async function createTrpcContext({
 
   const { data: rawUserRow } = await supabase
     .from('users')
-    .select('tenant_id, role, patient_id')
+    .select('tenant_id, role, role_override, patient_id')
     .eq('id', user.id)
     .single()
 
   const userRow = (rawUserRow as UserTenantRow | null) ?? null
+  const effectiveRole = resolveEffectiveRole({
+    role: userRow?.role ?? null,
+    role_override: userRow?.role_override ?? null,
+  })
 
   return {
     ...baseContext,
     userId: user.id,
     tenantId: userRow?.tenant_id ?? null,
-    role: userRow?.role ?? null,
+    role: effectiveRole,
     patientId: userRow?.patient_id ?? null,
   }
 }

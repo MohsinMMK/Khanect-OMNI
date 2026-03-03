@@ -1,4 +1,3 @@
-import type { UserRole } from '@khanect/shared'
 import { initTRPC, TRPCError } from '@trpc/server'
 import type { TrpcContext } from './context'
 
@@ -45,9 +44,9 @@ const enforceTenantContext = t.middleware(({ ctx, next }) => {
 export const authedProcedure = publicProcedure.use(enforceAuthenticated)
 export const tenantProcedure = authedProcedure.use(enforceTenantContext)
 
-export function roleProcedure(roles: readonly UserRole[]) {
+export function roleProcedure(roles: readonly string[]) {
   return tenantProcedure.use(({ ctx, next }) => {
-    if (!roles.includes(ctx.role)) {
+    if (!ctx.role || !roles.includes(ctx.role)) {
       throw new TRPCError({
         code: 'FORBIDDEN',
         message: 'Insufficient permissions',
