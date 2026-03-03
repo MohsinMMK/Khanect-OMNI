@@ -255,6 +255,11 @@ src/jobs/
 
 ### Tests
 
+Auth-specific files added for centralized and fine-grained authorization:
+- `src/lib/auth/role-capabilities.ts` - effective-role resolution and role capability constants
+- `src/lib/auth/openfga.ts` - OpenFGA adapter (`authorizeAccess`) with `disabled|shadow|enforce`
+- `src/lib/auth/require-tenant-access.ts` - coarse tenant role gate using resolved effective role
+
 ```text
 src/__tests__/
 └── lib/auth/token-manager.test.ts
@@ -275,6 +280,7 @@ src/lib/mobile/rate-limit.test.ts
 src/lib/schedule/mapper.test.ts
 src/lib/utils.test.ts
 src/server/trpc/legacy-proxy.test.ts
+src/lib/auth/openfga.test.ts
 ```
 
 ## Mobile Patient App (`apps/mobile-patient/`)

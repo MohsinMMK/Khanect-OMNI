@@ -1,7 +1,7 @@
 # Testing and Verification
 
 **Analysis Date:** 2026-03-03
-**Post:** Priorities 1-6 completed
+**Post:** Priorities 1-7 completed (OpenFGA authorization coverage added)
 
 ## Test Layers
 
@@ -12,6 +12,7 @@
 - **Libraries:** `@testing-library/react`, `@testing-library/jest-dom`
 - **Test files:**
   - `src/__tests__/lib/auth/token-manager.test.ts` — token refresh/storage
+  - `src/lib/auth/openfga.test.ts` — OpenFGA mode behavior + contextual tuple mapping
   - `src/lib/abdm/fhir-mapper.test.ts` — FHIR resource mapping
   - `src/lib/mobile/rate-limit.test.ts` — mobile rate limiting (ioredis mock)
   - `src/lib/schedule/mapper.test.ts` — schedule event mapping
