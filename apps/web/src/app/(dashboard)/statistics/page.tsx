@@ -14,7 +14,7 @@ export default function StatisticsPage() {
   const [department, setDepartment] = useState('all')
 
   return (
-    <div className="space-y-6">
+    <div className="app-layout-gap-x space-y-6">
       <StatisticsHeader
         dateRange={dateRange}
         onDateRangeChange={setDateRange}

@@ -114,7 +114,7 @@ export function DayTimelineView({
   return (
     <div className="flex h-[calc(100vh-180px)] flex-col pt-2">
       {/* Header with Date Navigation */}
-      <div className="flex items-center justify-between px-2 pb-2">
+      <div className="app-layout-gap-x flex items-center justify-between pb-2">
         <div className="flex items-center gap-1 rounded-lg border bg-muted/30 p-0.5">
           <Button variant="ghost" size="icon" className="h-7 w-7 hover:bg-background" onClick={onPrev}>
             <ChevronLeft className="h-4 w-4" />
@@ -159,7 +159,7 @@ export function DayTimelineView({
       </div>
 
       {/* Timeline Grid */}
-      <div className="flex-1 px-2 pb-2" style={{ height: 'calc(100% - 40px)', minHeight: 0 }}>
+      <div className="app-layout-gap-x flex-1 pb-2" style={{ height: 'calc(100% - 40px)', minHeight: 0 }}>
         <div className="flex flex-col min-w-full rounded-xl border bg-card h-full">
           {/* Header Row */}
           <div className="flex border-b sticky top-0 z-10 bg-card">

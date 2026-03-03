@@ -15,9 +15,10 @@ interface AppShellProps {
 
 export function AppShell({ children }: AppShellProps) {
   const pathname = usePathname()
+  const isStatisticsPage = pathname?.startsWith('/statistics')
 
-  // Hide RightSidebar on patient detail pages and schedule page
-  const shouldShowRightSidebar = !pathname?.startsWith('/patients') && !pathname?.startsWith('/schedule') && !pathname?.startsWith('/settings') && !pathname?.startsWith('/documents') && !pathname?.startsWith('/billing')
+  // Hide RightSidebar on pages with full-width primary content
+  const shouldShowRightSidebar = !pathname?.startsWith('/patients') && !pathname?.startsWith('/schedule') && !isStatisticsPage && !pathname?.startsWith('/settings') && !pathname?.startsWith('/documents') && !pathname?.startsWith('/billing')
   const isSchedulePage = pathname?.startsWith('/schedule')
 
   return (
@@ -29,9 +30,14 @@ export function AppShell({ children }: AppShellProps) {
         <div className="flex flex-1 min-h-0 overflow-hidden">
           <Sidebar />
           {/* Main content + Right sidebar */}
-          <div className="flex flex-1 min-w-0 overflow-hidden">
+          <div
+            className={cn(
+              "flex flex-1 min-w-0 overflow-hidden",
+              !isSchedulePage && !isStatisticsPage && "app-layout-gap-left"
+            )}
+          >
             <main className={cn("flex-1 min-w-0", isSchedulePage ? "overflow-hidden" : "overflow-y-auto")}>
-              <div className={cn("px-5 py-4", shouldShowRightSidebar ? "pr-4" : "pr-5")}>
+              <div className={cn("p-0", !isSchedulePage && !isStatisticsPage && !shouldShowRightSidebar && "app-layout-gap-right")}>
                 {children}
               </div>
             </main>
