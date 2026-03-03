@@ -90,7 +90,7 @@ function NavItem({
         'flex items-center rounded-[10px] py-2 text-sm transition-all duration-200 ease-in-out overflow-hidden',
         collapsed ? 'w-9 mx-auto justify-center' : 'w-full pl-3 pr-3',
         active
-          ? 'bg-sidebar-accent text-sidebar-foreground'
+          ? 'bg-sidebar-accent text-sidebar-foreground sidebar-tab-gel'
           : 'text-sidebar-foreground/55 hover:bg-sidebar-accent/70 hover:text-sidebar-foreground'
       )}
     >
@@ -167,7 +167,7 @@ export function Sidebar() {
   return (
     <aside
       ref={sidebarRef}
-      className="flex h-full flex-col border-r border-sidebar-border bg-sidebar py-2 shrink-0 overflow-hidden"
+      className="flex h-full flex-col border-r border-sidebar-border bg-sidebar/70 backdrop-blur-2xl backdrop-saturate-150 sidebar-gel-shade py-2 shrink-0 overflow-hidden"
       style={{ width: collapsed ? COLLAPSED_WIDTH : EXPANDED_WIDTH }}
     >
       {/* Navigation */}
@@ -235,7 +235,7 @@ export function Sidebar() {
         {mounted ? <Menu>
           <MenuTrigger
             className={cn(
-              'flex w-full cursor-pointer items-center rounded-[10px] border border-sidebar-border bg-sidebar-accent py-2 transition-all duration-200 ease-in-out',
+              'flex w-full cursor-pointer items-center rounded-[10px] border border-sidebar-border bg-sidebar-accent/75 backdrop-blur-lg py-2 transition-all duration-200 ease-in-out',
               collapsed ? 'w-9 mx-auto justify-center' : 'pl-2 pr-2 justify-between'
             )}
           >
@@ -294,7 +294,7 @@ export function Sidebar() {
           </MenuPopup>
         </Menu> : (
           <div className={cn(
-            'flex items-center rounded-[10px] border border-sidebar-border bg-sidebar-accent py-2 transition-all duration-200 ease-in-out',
+            'flex items-center rounded-[10px] border border-sidebar-border bg-sidebar-accent/75 backdrop-blur-lg py-2 transition-all duration-200 ease-in-out',
             collapsed ? 'w-9 mx-auto justify-center' : 'pl-2 pr-2 justify-between'
           )}>
             <div className="flex items-center">

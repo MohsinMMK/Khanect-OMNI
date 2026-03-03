@@ -66,7 +66,7 @@ function NavItem({
         'flex items-center rounded-[10px] py-2 text-sm transition-all duration-200 ease-in-out overflow-hidden',
         collapsed ? 'w-9 mx-auto justify-center' : 'w-full pl-3 pr-3',
         active
-          ? (isWarning ? 'bg-destructive/10 text-destructive' : 'bg-sidebar-accent text-sidebar-foreground')
+          ? (isWarning ? 'bg-destructive/10 text-destructive sidebar-tab-gel' : 'bg-sidebar-accent text-sidebar-foreground sidebar-tab-gel')
           : (isWarning ? 'text-destructive/80 hover:bg-destructive/10 hover:text-destructive' : 'text-sidebar-foreground/55 hover:bg-sidebar-accent/70 hover:text-sidebar-foreground')
       )}
     >
@@ -150,7 +150,7 @@ export function FulfillmentSidebar() {
         'flex items-center rounded-[10px] py-2 text-sm transition-all duration-200 ease-in-out overflow-hidden',
         collapsed ? 'w-9 mx-auto justify-center' : 'w-full pl-3 pr-3',
         /^\/fulfillment\/settings/.test(pathname)
-          ? 'bg-sidebar-accent text-sidebar-foreground'
+          ? 'bg-sidebar-accent text-sidebar-foreground sidebar-tab-gel'
           : 'text-sidebar-foreground/70 hover:bg-sidebar-accent hover:text-sidebar-foreground'
       )}
     >
@@ -177,7 +177,7 @@ export function FulfillmentSidebar() {
   return (
     <aside
       ref={sidebarRef}
-      className="flex h-full flex-col border-r border-sidebar-border bg-sidebar py-2 shrink-0 overflow-hidden"
+      className="flex h-full flex-col border-r border-sidebar-border bg-sidebar/70 backdrop-blur-2xl backdrop-saturate-150 sidebar-gel-shade py-2 shrink-0 overflow-hidden"
       style={{ width: collapsed ? COLLAPSED_WIDTH : EXPANDED_WIDTH }}
     >
       {/* Navigation */}
@@ -234,7 +234,7 @@ export function FulfillmentSidebar() {
         {/* Settings + Sign Out grouped card */}
         <div className={cn(
           'mb-3 rounded-xl p-1 transition-all duration-200',
-          collapsed ? 'border-transparent bg-transparent' : 'border border-sidebar-border bg-sidebar-accent/40'
+          collapsed ? 'border-transparent bg-transparent' : 'border border-sidebar-border bg-sidebar-accent/55 backdrop-blur-lg'
         )}>
           {collapsed ? (
             <>
@@ -257,7 +257,7 @@ export function FulfillmentSidebar() {
 
         {/* Account card */}
         <div className={cn(
-          'flex items-center rounded-[10px] border border-sidebar-border bg-sidebar-accent py-2 transition-all duration-200 ease-in-out',
+          'flex items-center rounded-[10px] border border-sidebar-border bg-sidebar-accent/75 backdrop-blur-lg py-2 transition-all duration-200 ease-in-out',
           collapsed ? 'w-9 mx-auto justify-center p-0 border-transparent bg-transparent' : 'w-full pl-2 pr-2 justify-between'
         )}>
           {collapsed ? (

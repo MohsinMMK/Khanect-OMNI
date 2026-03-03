@@ -58,7 +58,7 @@ function NavItem({
         'flex items-center rounded-[10px] py-2 text-sm transition-all duration-200 ease-in-out overflow-hidden',
         collapsed ? 'w-9 mx-auto justify-center' : 'w-full pl-3 pr-3',
         active
-          ? 'bg-sidebar-accent text-sidebar-foreground'
+          ? 'bg-sidebar-accent text-sidebar-foreground sidebar-tab-gel'
           : 'text-sidebar-foreground/55 hover:bg-sidebar-accent/70 hover:text-sidebar-foreground'
       )}
     >
@@ -147,7 +147,7 @@ export function ProviderSidebar() {
         'flex items-center rounded-[10px] py-2 text-sm transition-all duration-200 ease-in-out overflow-hidden',
         collapsed ? 'w-9 mx-auto justify-center' : 'w-full pl-3 pr-3',
         isActive('/provider/settings')
-          ? 'bg-sidebar-accent text-sidebar-foreground'
+          ? 'bg-sidebar-accent text-sidebar-foreground sidebar-tab-gel'
           : 'text-sidebar-foreground/70 hover:bg-sidebar-accent hover:text-sidebar-foreground'
       )}
     >
@@ -174,7 +174,7 @@ export function ProviderSidebar() {
   return (
     <aside
       ref={sidebarRef}
-      className="flex h-full flex-col border-r border-sidebar-border bg-sidebar py-2 shrink-0 overflow-hidden"
+      className="flex h-full flex-col border-r border-sidebar-border bg-sidebar/70 backdrop-blur-2xl backdrop-saturate-150 sidebar-gel-shade py-2 shrink-0 overflow-hidden"
       style={{ width: collapsed ? COLLAPSED_WIDTH : EXPANDED_WIDTH }}
     >
       {/* Navigation */}
@@ -221,7 +221,7 @@ export function ProviderSidebar() {
             <input
               type="text"
               placeholder="Search patients..."
-              className="w-full pl-8 pr-3 py-2 text-xs bg-sidebar-accent hover:bg-sidebar-accent/80 transition-colors rounded-lg text-sidebar-foreground placeholder:text-sidebar-foreground/50 border-0 focus:outline-none focus:ring-1 focus:ring-accent"
+              className="w-full pl-8 pr-3 py-2 text-xs bg-sidebar-accent/75 backdrop-blur-md hover:bg-sidebar-accent/90 transition-colors rounded-lg text-sidebar-foreground placeholder:text-sidebar-foreground/50 border-0 focus:outline-none focus:ring-1 focus:ring-accent"
             />
           </div>
         </div>
@@ -238,7 +238,7 @@ export function ProviderSidebar() {
         {/* Settings + Sign Out grouped card */}
         <div className={cn(
           'mb-3 rounded-xl p-1 transition-all duration-200',
-          collapsed ? 'border-transparent bg-transparent' : 'border border-sidebar-border bg-sidebar-accent/40'
+          collapsed ? 'border-transparent bg-transparent' : 'border border-sidebar-border bg-sidebar-accent/55 backdrop-blur-lg'
         )}>
           {collapsed ? (
             <>
@@ -261,7 +261,7 @@ export function ProviderSidebar() {
 
         {/* Account card */}
         <div className={cn(
-          'flex items-center rounded-[10px] border border-sidebar-border bg-sidebar-accent py-2 transition-all duration-200 ease-in-out',
+          'flex items-center rounded-[10px] border border-sidebar-border bg-sidebar-accent/75 backdrop-blur-lg py-2 transition-all duration-200 ease-in-out',
           collapsed ? 'w-9 mx-auto justify-center p-0 border-transparent bg-transparent' : 'w-full pl-2 pr-2 justify-between'
         )}>
           {collapsed ? (
