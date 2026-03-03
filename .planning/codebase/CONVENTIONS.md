@@ -27,8 +27,12 @@
 - **Public endpoint:** `/api/trpc` only — do not introduce new public `/api/v1/*` routes
 - **Procedure naming:** domain grouping — `schedule.*`, `mobile.*`, `abdm.*`
 - **Procedure hierarchy:** `publicProcedure` -> `authedProcedure` -> `tenantProcedure` -> `roleProcedure(roles[])`
+- **Role source of truth:** Resolve role via `resolveEffectiveRole({ role, role_override })` from `src/lib/auth/role-capabilities.ts`
+- **Policy constants:** Reuse exported role sets (`PATIENT_READ_ROLES`, `APPOINTMENT_BOOKING_ROLES`, etc.) instead of inline role arrays
 - **Input validation:** Zod schemas defined in `packages/api-client/src/schemas.ts`
 - **Legacy handlers:** Internalized under `src/server/legacy-api/v1/*`, accessed via dispatch table — do not expose as public routes
+- **Fine-grained auth:** Use `authorizeAccess()` (OpenFGA adapter) for action-level checks in handlers after coarse role gate
+- **OpenFGA modes:** `disabled`, `shadow`, `enforce` (`enforce` fails closed when OpenFGA is not configured)
 
 ## Go Conventions
 

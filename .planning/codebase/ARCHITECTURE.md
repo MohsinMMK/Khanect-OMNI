@@ -216,6 +216,10 @@ publicProcedure
         └── roleProcedure(roles[]) (requires specific role)
 ```
 
+Role resolution for this chain is centralized in
+`src/lib/auth/role-capabilities.ts` with effective-role precedence:
+`role_override -> role`.
+
 ### Legacy Bridge
 
 tRPC routers don't implement business logic directly. They call `forwardToLegacyApi()` which dispatches to internal handler functions under `server/legacy-api/v1/`. This bridge enables incremental migration — the handlers are the same code that used to be public `/api/v1/*` routes, now internalized.
@@ -314,6 +318,9 @@ A concrete example — a staff member on the mobile app books an appointment:
 9. **Go `rbac/middleware.go`** checks staff permissions
 10. **Go `appointments/service.go`** inserts the appointment — RLS scopes to correct hospital
 
+For mobile/admin schedule and patient/upload flows, legacy handlers also run
+`authorizeAccess()` from `src/lib/auth/openfga.ts` before side-effecting operations.
+
 ```mermaid
 flowchart TD
     A[Staff Mobile App] -->|"mobile.schedule.events.create<br/>via tRPC client"| B
@@ -349,18 +356,24 @@ Cross-tenant data access is architecturally impossible when the middleware chain
 
 ## RBAC Model
 
-Six roles with hierarchical permissions:
+Authorization is now split into two layers:
 
-| Role | Scope |
-|---|---|
-| `admin` | Full system access per tenant |
-| `provider` | Clinical data, appointments, patient records |
-| `staff` | Operational data, scheduling, inventory |
-| `patient` | Own records, appointments, billing |
-| `guest` | Read-only, limited scope |
-| `unknown` | Unauthenticated, blocked from protected routes |
+| Layer | Responsibility | Implementation |
+|---|---|---|
+| Coarse route gate | Persona-level role access | `roleProcedure()` + `role-capabilities.ts` |
+| Fine-grained action gate | Resource and context checks | `authorizeAccess()` in `lib/auth/openfga.ts` |
 
-Enforced by `rbac/middleware.go` after auth and tenant context are established.
+OpenFGA-backed actions currently integrated in web legacy handlers include:
+
+- `patient.read`, `patient.register`, `patient.edit_profile`, `patient.edit_clinical`
+- `appointment.book`, `appointment.update`
+- `report.upload`, `scan.lookup`
+
+OpenFGA enforcement modes:
+
+- `disabled` - skip OpenFGA checks
+- `shadow` - evaluate but do not block on deny/error
+- `enforce` - block on deny/error (including missing OpenFGA configuration)
 
 ## Workspace Management
 

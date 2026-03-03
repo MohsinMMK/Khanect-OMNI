@@ -20,8 +20,8 @@
 | Area                | Package                     | Version      |
 | ------------------- | --------------------------- | ------------ |
 | Framework           | `next`                      | `16.1.6`     |
-| UI runtime          | `react`                     | `19.2.4`     |
-| DOM runtime         | `react-dom`                 | `19.2.4`     |
+| UI runtime          | `react`                     | `19.2.3`     |
+| DOM runtime         | `react-dom`                 | `19.2.3`     |
 | Styling             | `tailwindcss`               | `^4.2.1`     |
 | PostCSS plugin      | `@tailwindcss/postcss`      | `^4`         |
 | UI primitives       | `@base-ui/react`            | `^1.2.0`     |
@@ -191,6 +191,13 @@
 | Area  | Package   | Version |
 | ----- | --------- | ------- |
 | Redis | `ioredis` | latest  |
+
+### Authorization Service Integration
+
+| Area | Technology | Version |
+| --- | --- | --- |
+| Fine-grained auth engine | OpenFGA HTTP API | external service |
+| Web adapter | `apps/web/src/lib/auth/openfga.ts` | in-repo adapter |
 
 ## Notes
 

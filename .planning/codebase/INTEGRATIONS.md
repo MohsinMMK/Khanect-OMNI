@@ -1,7 +1,7 @@
 # External Integrations
 
 **Analysis Date:** 2026-03-03
-**Post:** Priorities 1-6 completed
+**Post:** Priorities 1-7 completed (OpenFGA auth integration added in web BFF)
 
 ## Core Platforms
 
@@ -24,6 +24,13 @@
 - **Usage:** Distributed rate limiting (web), JWT replay protection (backend)
 - **Fallback:** In-memory when `REDIS_URL` absent
 
+### OpenFGA (Fine-Grained Authorization)
+- **Adapter:** `apps/web/src/lib/auth/openfga.ts` (`authorizeAccess`)
+- **Mode env var:** `OPENFGA_ENFORCEMENT_MODE` (`disabled` | `shadow` | `enforce`)
+- **Config env vars:** `OPENFGA_API_URL`, `OPENFGA_STORE_ID`, `OPENFGA_AUTHORIZATION_MODEL_ID`, `OPENFGA_API_TOKEN`
+- **Current usage:** Patient, schedule, scan, and upload mobile/admin legacy handlers
+- **Behavior:** `enforce` mode denies when OpenFGA denies/errors or is not configured
+
 ### Notification and Messaging
 - **Push:** `apps/web/src/lib/notifications/push.ts`, mobile via `expo-notifications`
 - **tRPC procedures:** `mobile.push.register`, `mobile.push.unregister`
@@ -44,6 +51,7 @@ External clients (web, mobile)
 - All external traffic enters through `/api/trpc`
 - Legacy server route handlers are internalized under `src/server/legacy-api/*` (not public)
 - `packages/api-client` provides `createApiTrpcProxyClient()` factory and all 27 Zod input schemas
+- Handler-level OpenFGA checks are executed in web legacy handlers after role gates and before domain side effects
 
 ## AI Integration
 
