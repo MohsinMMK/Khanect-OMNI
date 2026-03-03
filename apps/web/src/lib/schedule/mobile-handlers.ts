@@ -1,6 +1,12 @@
-import type { AppointmentStatus, UserRole } from '@khanect/shared'
+import type { AppointmentStatus } from '@khanect/shared'
 import { NextRequest, NextResponse } from 'next/server'
+import { authorizeAccess } from '@/lib/auth/openfga'
 import { requireTenantAccess } from '@/lib/auth/require-tenant-access'
+import {
+  APPOINTMENT_BOOKING_ROLES,
+  isPatientRole,
+  isProviderRole,
+} from '@/lib/auth/role-capabilities'
 import { mapAppointmentRowToScheduleContract } from './mapper'
 import {
   createScheduleAppointment,
@@ -11,18 +17,31 @@ import {
   updateScheduleAppointment,
 } from './service'
 
-const MOBILE_ALLOWED_ROLES = [
-  'staff',
-  'provider',
-  'admin',
+const MOBILE_SCHEDULE_VIEW_ROLES = [
+  ...APPOINTMENT_BOOKING_ROLES,
   'patient',
-] as const satisfies readonly UserRole[]
+  'fulfillment',
+  'service',
+  'pharmacy',
+  'diagnostic',
+  'lab',
+  'facilities',
+  'housekeeping',
+  'maintenance',
+  'security',
+  'ambulance',
+] as const
+
+const MOBILE_SCHEDULE_MUTATION_ROLES = [
+  ...APPOINTMENT_BOOKING_ROLES,
+  'patient',
+] as const
 
 async function assertAppointmentAccess(
   request: NextRequest,
   appointmentId: string
 ) {
-  const access = await requireTenantAccess(MOBILE_ALLOWED_ROLES)
+  const access = await requireTenantAccess(MOBILE_SCHEDULE_MUTATION_ROLES)
   if (access.error) {
     return { access: null, response: NextResponse.json(access.error.body, { status: access.error.status }) }
   }
@@ -44,7 +63,7 @@ async function assertAppointmentAccess(
     }
   }
 
-  if (access.context.role === 'patient') {
+  if (isPatientRole(access.context.role)) {
     if (!access.context.patientId || appointmentRow.patient_id !== access.context.patientId) {
       return {
         access: null,
@@ -56,14 +75,32 @@ async function assertAppointmentAccess(
     }
   }
 
-  if (
-    access.context.role === 'provider' &&
-    appointmentRow.provider_id !== access.context.userId
-  ) {
+  if (isProviderRole(access.context.role) && appointmentRow.provider_id !== access.context.userId) {
     return {
       access: null,
       response: NextResponse.json(
         { error: { code: 'FORBIDDEN', message: 'Insufficient permissions' } },
+        { status: 403 }
+      ),
+    }
+  }
+
+  const updateDecision = await authorizeAccess({
+    action: 'appointment.update',
+    userId: access.context.userId,
+    tenantId: access.context.tenantId,
+    role: access.context.role,
+    appointmentId,
+    patientId: appointmentRow.patient_id ?? undefined,
+    isPatientSelf: access.context.patientId === appointmentRow.patient_id,
+    isAssignedProvider: appointmentRow.provider_id === access.context.userId,
+  })
+
+  if (!updateDecision.allowed) {
+    return {
+      access: null,
+      response: NextResponse.json(
+        { error: { code: 'FORBIDDEN', message: 'Access denied by authorization policy' } },
         { status: 403 }
       ),
     }
@@ -74,7 +111,7 @@ async function assertAppointmentAccess(
 
 export async function handleMobileScheduleGet(request: NextRequest) {
   try {
-    const access = await requireTenantAccess(MOBILE_ALLOWED_ROLES)
+    const access = await requireTenantAccess(MOBILE_SCHEDULE_VIEW_ROLES)
     if (access.error) {
       return NextResponse.json(access.error.body, { status: access.error.status })
     }
@@ -93,7 +130,7 @@ export async function handleMobileScheduleGet(request: NextRequest) {
     }
 
     const effectiveQuery = { ...parsedQuery.data }
-    if (access.context.role === 'patient') {
+    if (isPatientRole(access.context.role)) {
       if (!access.context.patientId) {
         return NextResponse.json(
           {
@@ -107,7 +144,7 @@ export async function handleMobileScheduleGet(request: NextRequest) {
       }
       effectiveQuery.patient_id = access.context.patientId
       delete effectiveQuery.provider_id
-    } else if (access.context.role === 'provider' && !effectiveQuery.provider_id) {
+    } else if (isProviderRole(access.context.role) && !effectiveQuery.provider_id) {
       effectiveQuery.provider_id = access.context.userId
     }
 
@@ -136,7 +173,7 @@ export async function handleMobileScheduleGet(request: NextRequest) {
 
 export async function handleMobileSchedulePost(request: NextRequest) {
   try {
-    const access = await requireTenantAccess(MOBILE_ALLOWED_ROLES)
+    const access = await requireTenantAccess(MOBILE_SCHEDULE_MUTATION_ROLES)
     if (access.error) {
       return NextResponse.json(access.error.body, { status: access.error.status })
     }
@@ -153,19 +190,19 @@ export async function handleMobileSchedulePost(request: NextRequest) {
 
     const bodyObject = typeof body === 'object' && body !== null ? body as Record<string, unknown> : {}
     const normalizedBody: unknown =
-      access.context.role === 'patient'
+      isPatientRole(access.context.role)
         ? {
             ...bodyObject,
             patient_id: access.context.patientId,
           }
-        : access.context.role === 'provider'
+        : isProviderRole(access.context.role)
           ? {
               ...bodyObject,
               provider_id: bodyObject.provider_id ?? access.context.userId,
             }
           : bodyObject
 
-    if (access.context.role === 'patient' && !access.context.patientId) {
+    if (isPatientRole(access.context.role) && !access.context.patientId) {
       return NextResponse.json(
         {
           error: {
@@ -187,6 +224,23 @@ export async function handleMobileSchedulePost(request: NextRequest) {
           },
         },
         { status: 400 }
+      )
+    }
+
+    const bookingDecision = await authorizeAccess({
+      action: 'appointment.book',
+      userId: access.context.userId,
+      tenantId: access.context.tenantId,
+      role: access.context.role,
+      patientId: parsedBody.data.patient_id,
+      isPatientSelf: access.context.patientId === parsedBody.data.patient_id,
+      isAssignedProvider: parsedBody.data.provider_id === access.context.userId,
+    })
+
+    if (!bookingDecision.allowed) {
+      return NextResponse.json(
+        { error: { code: 'FORBIDDEN', message: 'Access denied by authorization policy' } },
+        { status: 403 }
       )
     }
 
@@ -264,7 +318,7 @@ export async function handleMobileSchedulePatch(
     }
 
     if (
-      accessCheck.access.role === 'patient' &&
+      isPatientRole(accessCheck.access.role) &&
       parsedBody.data.status &&
       parsedBody.data.status !== 'cancelled'
     ) {
@@ -335,7 +389,7 @@ export async function handleMobileScheduleStatusUpdate(
 
   const status = (body as { status: string }).status as AppointmentStatus
   if (
-    accessCheck.access.role === 'patient' &&
+    isPatientRole(accessCheck.access.role) &&
     status !== 'cancelled'
   ) {
     return NextResponse.json(

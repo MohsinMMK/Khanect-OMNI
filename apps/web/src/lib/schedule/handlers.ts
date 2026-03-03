@@ -1,6 +1,7 @@
-import type { UserRole } from '@khanect/shared'
 import { NextRequest, NextResponse } from 'next/server'
+import { authorizeAccess } from '@/lib/auth/openfga'
 import { requireTenantAccess } from '@/lib/auth/require-tenant-access'
+import { APPOINTMENT_BOOKING_ROLES } from '@/lib/auth/role-capabilities'
 import { mapAppointmentRowToScheduleContract } from './mapper'
 import {
   createScheduleAppointment,
@@ -11,7 +12,7 @@ import {
   updateScheduleAppointment,
 } from './service'
 
-const SCHEDULE_ALLOWED_ROLES = ['staff', 'provider', 'admin'] as const satisfies readonly UserRole[]
+const SCHEDULE_ALLOWED_ROLES = APPOINTMENT_BOOKING_ROLES
 
 export async function handleScheduleGet(request: NextRequest) {
   try {
@@ -87,6 +88,22 @@ export async function handleSchedulePost(request: NextRequest) {
       )
     }
 
+    const bookingDecision = await authorizeAccess({
+      action: 'appointment.book',
+      userId: access.context.userId,
+      tenantId: access.context.tenantId,
+      role: access.context.role,
+      patientId: parsedBody.data.patient_id,
+      isPatientSelf: access.context.patientId === parsedBody.data.patient_id,
+    })
+
+    if (!bookingDecision.allowed) {
+      return NextResponse.json(
+        { error: { code: 'FORBIDDEN', message: 'Access denied by authorization policy' } },
+        { status: 403 }
+      )
+    }
+
     const createResult = await createScheduleAppointment(access.context, parsedBody.data)
 
     if (createResult.kind === 'error') {
@@ -157,6 +174,23 @@ export async function handleSchedulePatch(
           },
         },
         { status: 400 }
+      )
+    }
+
+    const updateDecision = await authorizeAccess({
+      action: 'appointment.update',
+      userId: access.context.userId,
+      tenantId: access.context.tenantId,
+      role: access.context.role,
+      appointmentId,
+      isPatientSelf: false,
+      isAssignedProvider: false,
+    })
+
+    if (!updateDecision.allowed) {
+      return NextResponse.json(
+        { error: { code: 'FORBIDDEN', message: 'Access denied by authorization policy' } },
+        { status: 403 }
       )
     }
 
