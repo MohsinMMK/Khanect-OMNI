@@ -130,6 +130,14 @@ function roleToTenantRelation(role: string | null | undefined): string | null {
     return 'fulfillment'
   }
 
+  if (
+    ['facilities', 'housekeeping', 'maintenance', 'security', 'ambulance'].includes(
+      normalizedRole
+    )
+  ) {
+    return 'fulfillment'
+  }
+
   if (['patient'].includes(normalizedRole)) {
     return 'patient'
   }
@@ -261,12 +269,30 @@ async function runCheck(
 export async function authorizeAccess(input: AuthorizationInput): Promise<AuthorizationDecision> {
   const config = getConfig()
 
-  if (config.mode === 'disabled' || !isConfigured(config)) {
+  if (config.mode === 'disabled') {
     return {
       allowed: true,
       mode: config.mode,
       source: 'fallback',
-      reason: 'openfga_disabled_or_not_configured',
+      reason: 'openfga_disabled',
+    }
+  }
+
+  if (!isConfigured(config)) {
+    if (config.mode === 'enforce') {
+      return {
+        allowed: false,
+        mode: config.mode,
+        source: 'fallback',
+        reason: 'openfga_not_configured',
+      }
+    }
+
+    return {
+      allowed: true,
+      mode: config.mode,
+      source: 'fallback',
+      reason: 'openfga_not_configured',
     }
   }
 
