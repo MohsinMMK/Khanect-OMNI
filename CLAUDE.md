@@ -17,6 +17,7 @@ Khanect Omni Health is a **multi-tenant hospital management platform** targeting
 - **P4:** Mobile offline-first (WatermelonDB + sync workers + conflict resolution)
 - **P5 local:** Encore per-service migrations, Redis refactor (ioredis/go-redis), job queue (SKIP LOCKED)
 - **P6:** GitHub Actions CI/CD (ci + staging + production), Mobile EAS build profiles
+- **P7:** Web authorization hardening with centralized role capabilities and OpenFGA RBAC + ABAC checks (patient/upload/schedule)
 
 ### Remaining Work
 
@@ -31,12 +32,18 @@ Khanect Omni Health is a **multi-tenant hospital management platform** targeting
 - Apple: `appleId`, `ascAppId`, `appleTeamId` in `eas.json`
 - Android: `serviceAccountKeyPath` (Google Play service account)
 
+#### 7.1 - OpenFGA rollout completion
+- OpenFGA adapter and auth wiring are in place in web handlers
+- `OPENFGA_ENFORCEMENT_MODE` supports `disabled`, `shadow`, `enforce`
+- Production rollout still requires store/model tuple strategy validation before full `enforce`
+
 #### Known tech debt
 - `services/backend/jobs/` — no test files
 - Mobile tRPC clients — `createTRPCProxyClient<any>` (untyped)
 - Root `package.json` — some scripts still reference `bun run --filter`
 - Non-blocking lint/build warnings across targets
 - Legacy bridge: 27 route keys in `forwardToLegacyApi()` to collapse eventually
+- OpenFGA model and tuple lifecycle are not yet automated in infra/deploy pipelines
 
 ## Commands
 

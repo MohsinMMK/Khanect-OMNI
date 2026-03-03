@@ -1,7 +1,7 @@
 # Codebase Concerns
 
 **Analysis Date:** 2026-03-03
-**Post:** Priorities 1-6 completed (except 5.1 infra deployment)
+**Post:** Priorities 1-7 completed (except 5.1 infra deployment and OpenFGA enforce cutover)
 
 ## High-Priority Concerns
 
@@ -38,9 +38,14 @@
    - `eas.json` files have empty Apple/Google credentials in the submit section.
    - Impact: Builds work but store submission requires credential setup.
 
+5. **OpenFGA rollout not fully enforced yet**
+   - Adapter and checks are integrated in web handlers, but deployment defaults can remain in `shadow`.
+   - Impact: Fine-grained policy is observable but may not be fully blocking until enforce rollout is completed.
+
 ## Resolved (since last analysis)
 
 - ~~AI service remains scaffold-level~~ — Priority 3 completed (Agno, MCP, tools, knowledge, Retell)
 - ~~CI/CD standardization gap~~ — Priority 6 completed (GitHub Actions ci/staging/production workflows)
 - ~~Mobile offline-first not implemented~~ — Priority 4 completed (WatermelonDB + sync workers)
 - ~~Infrastructure and data platform roadmap incomplete~~ — Priority 5 local items completed (Encore migrations, Redis refactor, job queue)
+- ~~No fine-grained authorization layer in web handlers~~ - OpenFGA adapter + role-capabilities integration completed for patient/schedule/upload flows
