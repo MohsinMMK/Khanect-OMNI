@@ -81,6 +81,7 @@ It provides:
   - `disabled`
   - `shadow`
   - `enforce`
+- Fail-closed behavior for `enforce` mode when OpenFGA is not configured.
 - Contextual tuple support for ABAC flags:
   - `isPatientSelf`
   - `isAssignedProvider`
@@ -103,6 +104,7 @@ Current action mapping:
 RBAC:
 
 - Roles are mapped to OpenFGA tenant relations (`admin`, `provider`, `receptionist`, `fulfillment`, `patient`) via contextual tuples.
+- Facilities-family roles (`facilities`, `housekeeping`, `maintenance`, `security`, `ambulance`) are mapped to `fulfillment` relation for compatibility with existing patient-read pathways.
 
 ABAC:
 
