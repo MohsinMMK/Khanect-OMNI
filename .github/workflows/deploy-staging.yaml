@@ -16,10 +16,29 @@ jobs:
     name: CI gate
     uses: ./.github/workflows/ci.yaml
 
+  deploy-prereq:
+    name: Check staging deploy secrets
+    runs-on: ubuntu-latest
+    outputs:
+      can_deploy: ${{ steps.check.outputs.can_deploy }}
+    steps:
+      - id: check
+        env:
+          DO_TOKEN: ${{ secrets.DIGITALOCEAN_ACCESS_TOKEN }}
+          DOKS_CLUSTER_ID: ${{ secrets.DOKS_CLUSTER_ID }}
+        run: |
+          if [ -n "$DO_TOKEN" ] && [ -n "$DOKS_CLUSTER_ID" ]; then
+            echo "can_deploy=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "can_deploy=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::Skipping staging deploy because DIGITALOCEAN_ACCESS_TOKEN and/or DOKS_CLUSTER_ID is not configured."
+          fi
+
   build-and-push:
     name: Build & push ${{ matrix.service }}
     runs-on: ubuntu-latest
-    needs: ci-gate
+    if: ${{ needs.deploy-prereq.outputs.can_deploy == 'true' }}
+    needs: [ci-gate, deploy-prereq]
     strategy:
       matrix:
         include:
@@ -56,7 +75,8 @@ jobs:
   deploy:
     name: Deploy to staging
     runs-on: ubuntu-latest
-    needs: build-and-push
+    if: ${{ needs.deploy-prereq.outputs.can_deploy == 'true' }}
+    needs: [build-and-push, deploy-prereq]
     environment: staging
     steps:
       - uses: actions/checkout@v4
