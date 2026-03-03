@@ -23,33 +23,34 @@ const defaultData: WeightData[] = [
 export function WeightChart({ data = defaultData }: WeightChartProps) {
   const minWeight = Math.min(...data.map(d => d.weight));
   const maxWeight = Math.max(...data.map(d => d.weight));
-  const maxIndex = data.findIndex(d => d.weight === maxWeight);
 
   return (
-    <div className="bg-transparent space-y-4">
+    <div className="bg-white/60 dark:bg-zinc-900/40 backdrop-blur-xl rounded-[28px] p-6 shadow-xl shadow-black/5 dark:shadow-black/20 border border-zinc-200/50 dark:border-white/5 space-y-6">
       <div className="flex justify-between items-center">
-        <h3 className="text-lg font-bold text-foreground">Weight</h3>
-        <button className="bg-black text-white text-xs px-3 py-1.5 rounded-full flex items-center gap-2">
-          Year <ChevronDown className="w-3 h-3" />
+        <h3 className="text-xl font-semibold text-zinc-900 dark:text-zinc-100 tracking-tight">Weight</h3>
+        <button className="bg-pink-500 hover:bg-pink-400 text-white text-xs px-4 py-2 rounded-full flex items-center gap-2 font-semibold shadow-[0_0_15px_rgba(236,72,153,0.4)] transition-all transform hover:scale-105">
+          Year <ChevronDown className="w-4 h-4" />
         </button>
       </div>
 
-      <div className="h-[180px] w-full">
+      <div className="h-[200px] w-full">
         <ResponsiveContainer width="100%" height="100%">
-          <BarChart data={data} barSize={24}>
+          <BarChart data={data} barSize={28} margin={{ top: 10, right: 10, left: 10, bottom: 0 }}>
             <XAxis 
                dataKey="month" 
                axisLine={false} 
                tickLine={false} 
-               tick={{ fontSize: 10, fill: '#888' }} 
+               tick={{ fontSize: 11, fill: '#71717a', fontWeight: 600 }} 
                tickFormatter={(value, index) => index === 0 || index === data.length - 1 ? value : ''} 
-               dy={10}
+               dy={15}
             />
-            <Bar dataKey="weight" radius={[6, 6, 6, 6]}>
+            <Bar dataKey="weight" radius={[8, 8, 8, 8]}>
               {data.map((entry, index) => (
                 <Cell 
                   key={`cell-${index}`} 
-                  fill={index === 3 ? '#000000' : '#8EABC8'} 
+                  fill={index === 3 ? '#ec4899' : '#fbcfe8'} 
+                  className={index === 3 ? 'drop-shadow-[0_0_8px_rgba(236,72,153,0.6)]' : ''}
+                  style={index !== 3 ? { filter: 'opacity(0.4) grayscale(0.5)' } : {}}
                 />
               ))}
             </Bar>
@@ -57,14 +58,14 @@ export function WeightChart({ data = defaultData }: WeightChartProps) {
         </ResponsiveContainer>
       </div>
 
-      <div className="flex gap-8 border-t border-transparent pt-2">
-         <div className="flex flex-col">
-            <span className="text-xl font-bold text-foreground">{minWeight} kg</span>
-            <span className="text-[10px] text-muted-foreground uppercase tracking-wide font-bold">MINIMUM</span>
+      <div className="grid grid-cols-2 gap-4 border-t border-zinc-200 dark:border-zinc-800 pt-6">
+         <div className="flex flex-col items-center bg-zinc-50 dark:bg-zinc-800/30 rounded-2xl p-3">
+            <span className="text-2xl font-bold text-zinc-900 dark:text-zinc-100">{minWeight} <span className="text-sm text-zinc-500 font-semibold">kg</span></span>
+            <span className="text-[10px] text-zinc-500 dark:text-zinc-400 uppercase tracking-widest font-bold mt-1">MINIMUM</span>
          </div>
-         <div className="flex flex-col">
-            <span className="text-xl font-bold text-foreground">{maxWeight} kg</span>
-            <span className="text-[10px] text-muted-foreground uppercase tracking-wide font-bold">MAXIMUM</span>
+         <div className="flex flex-col items-center bg-zinc-50 dark:bg-zinc-800/30 rounded-2xl p-3">
+            <span className="text-2xl font-bold text-zinc-900 dark:text-zinc-100">{maxWeight} <span className="text-sm text-zinc-500 font-semibold">kg</span></span>
+            <span className="text-[10px] text-zinc-500 dark:text-zinc-400 uppercase tracking-widest font-bold mt-1">MAXIMUM</span>
          </div>
       </div>
     </div>

@@ -31,23 +31,25 @@ export function PatientDetailsPageContent({
   const data = patientData
 
   return (
-    <div className="min-h-screen bg-cream p-6 md:p-8 font-sans text-sidebar-foreground">
-      <div className="grid grid-cols-1 xl:grid-cols-[400px_1fr] gap-8 items-start">
+    <div className="min-h-screen bg-zinc-50 dark:bg-zinc-950 p-6 md:p-8 lg:p-10 font-sans text-sidebar-foreground transition-colors duration-300">
+      <div className="grid grid-cols-1 xl:grid-cols-[400px_1fr] gap-8 xl:gap-12 items-start max-w-[1800px] mx-auto">
         <aside className="flex flex-col gap-6">
-          <div className="flex items-center text-muted-foreground text-sm gap-2 h-10">
+          <div className="flex items-center text-zinc-500 dark:text-zinc-400 text-sm gap-3 h-10 mb-2">
             <Link
               href={allPatientsHref}
-              className="w-8 h-8 flex items-center justify-center rounded-full border border-dashed border-gray-300 hover:border-gray-400 hover:text-foreground transition-colors bg-transparent"
+              className="w-10 h-10 flex items-center justify-center rounded-full border border-zinc-200 dark:border-zinc-800 hover:border-zinc-300 dark:hover:border-zinc-700 hover:text-zinc-900 dark:hover:text-zinc-100 transition-all bg-white/50 dark:bg-zinc-900/50 backdrop-blur-sm shadow-sm"
             >
               <ArrowLeft className="w-4 h-4" />
             </Link>
-            <Link href={allPatientsHref} className="hover:text-foreground transition-colors">
-              All patients
-            </Link>
-            <span className="text-gray-300">{'>'}</span>
-            <span className="font-semibold text-foreground truncate">
-              {patientId} - {data.name}
-            </span>
+            <div className="flex items-center gap-2 px-4 py-2 rounded-full bg-white/50 dark:bg-zinc-900/50 backdrop-blur-sm border border-zinc-200 dark:border-zinc-800 shadow-sm">
+              <Link href={allPatientsHref} className="hover:text-zinc-900 dark:hover:text-zinc-100 transition-colors font-medium">
+                All patients
+              </Link>
+              <span className="text-zinc-300 dark:text-zinc-600">/</span>
+              <span className="font-semibold text-zinc-900 dark:text-zinc-100 truncate">
+                {patientId} - {data.name}
+              </span>
+            </div>
           </div>
 
           <PatientProfileCard name={data.name} id={data.id} avatar={data.avatar} />
@@ -63,37 +65,37 @@ export function PatientDetailsPageContent({
 
         <main className="flex flex-col">
           <Tabs defaultValue="clinical" className="w-full">
-            <div className="flex flex-col gap-4 mb-4">
+            <div className="flex flex-col gap-6 mb-8">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                <h2 className="text-3xl md:text-4xl font-semibold text-foreground tracking-tight">
+                <h2 className="text-4xl md:text-5xl font-semibold text-zinc-900 dark:text-white tracking-tight">
                   11H-Emergency visit
                 </h2>
-                <div className="bg-black text-white text-xs px-3 py-1.5 rounded-full flex items-center gap-2 w-fit shadow-md">
-                  <div className="w-2 h-2 rounded-full bg-green-500 animate-pulse"></div>
+                <div className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100 text-sm px-5 py-2.5 rounded-full flex items-center gap-3 w-fit shadow-lg shadow-black/5 dark:shadow-black/20 backdrop-blur-md">
+                  <div className="w-2.5 h-2.5 rounded-full bg-emerald-500 shadow-[0_0_12px_rgba(16,185,129,0.6)] animate-pulse"></div>
                   <span className="font-medium">In progress 02:15</span>
                 </div>
               </div>
 
-              <TabsList className="bg-transparent w-full justify-start h-auto p-0 rounded-none gap-4">
+              <TabsList className="bg-transparent w-full justify-start h-auto p-0 rounded-none gap-3">
                 <TabsTrigger
                   value="clinical"
-                  className="relative after:absolute after:inset-x-0 after:bottom-0 after:-mb-1 after:h-0.5 hover:bg-cream-dark hover:text-foreground data-[state=active]:bg-transparent data-[state=active]:shadow-none data-[state=active]:after:bg-black data-[state=active]:hover:bg-cream-dark pb-2 px-2 text-sm font-bold text-muted-foreground transition-all"
+                  className="rounded-full px-6 py-2.5 text-sm font-medium transition-all data-[state=active]:bg-white dark:data-[state=active]:bg-zinc-800 data-[state=active]:text-zinc-900 dark:data-[state=active]:text-white data-[state=active]:shadow-xl dark:data-[state=active]:shadow-black/40 data-[state=active]:border-zinc-200 dark:data-[state=active]:border-zinc-700 border border-transparent hover:bg-zinc-100 dark:hover:bg-zinc-800/50 text-zinc-500 dark:text-zinc-400"
                 >
                   Clinical history
                 </TabsTrigger>
                 <TabsTrigger
                   value="visit"
-                  className="relative after:absolute after:inset-x-0 after:bottom-0 after:-mb-1 after:h-0.5 hover:bg-cream-dark hover:text-foreground data-[state=active]:bg-transparent data-[state=active]:shadow-none data-[state=active]:after:bg-black data-[state=active]:hover:bg-cream-dark pb-2 px-2 text-sm font-bold text-muted-foreground transition-all"
+                  className="rounded-full px-6 py-2.5 text-sm font-medium transition-all data-[state=active]:bg-white dark:data-[state=active]:bg-zinc-800 data-[state=active]:text-zinc-900 dark:data-[state=active]:text-white data-[state=active]:shadow-xl dark:data-[state=active]:shadow-black/40 data-[state=active]:border-zinc-200 dark:data-[state=active]:border-zinc-700 border border-transparent hover:bg-zinc-100 dark:hover:bg-zinc-800/50 text-zinc-500 dark:text-zinc-400"
                 >
                   Visit Details
                 </TabsTrigger>
               </TabsList>
             </div>
 
-            <TabsContent value="clinical" className="mt-0 grid grid-cols-1 xl:grid-cols-12 gap-6">
-              <div className="xl:col-span-7 flex flex-col gap-6">
-                <div className="flex flex-col gap-4">
-                  <h3 className="text-xl font-semibold text-foreground">
+            <TabsContent value="clinical" className="mt-0 grid grid-cols-1 xl:grid-cols-12 gap-8 outline-none">
+              <div className="xl:col-span-7 flex flex-col gap-8">
+                <div className="flex flex-col gap-5">
+                  <h3 className="text-2xl font-semibold text-zinc-900 dark:text-zinc-100 pl-1">
                     Health systems & general overview
                   </h3>
                   <HealthBodySystems systems={data.clinicalHistory.systems} />
@@ -101,8 +103,8 @@ export function PatientDetailsPageContent({
                 <HeartRateChart data={data.clinicalHistory.vitals.heartRate} />
               </div>
 
-              <div className="xl:col-span-5 flex flex-col gap-6">
-                <div className="grid grid-cols-1 gap-6">
+              <div className="xl:col-span-5 flex flex-col gap-8">
+                <div className="grid grid-cols-1 gap-8">
                   <WeightChart data={data.clinicalHistory.vitals.weight} />
                 </div>
                 <RecentDocuments documents={data.clinicalHistory.documents} />
@@ -110,13 +112,13 @@ export function PatientDetailsPageContent({
               </div>
             </TabsContent>
 
-            <TabsContent value="visit" className="mt-0">
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <TabsContent value="visit" className="mt-0 outline-none">
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
                 <VisitSummary
                   complaints={data.currentVisit.complaints}
                   observation={data.currentVisit.observation}
                 />
-                <div className="space-y-6">
+                <div className="space-y-8">
                   <LabResults results={data.currentVisit.labResults} />
                   <ExaminationCard exam={data.currentVisit.examination} />
                 </div>

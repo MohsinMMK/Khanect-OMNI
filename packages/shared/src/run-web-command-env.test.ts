@@ -29,3 +29,35 @@ describe('createChildEnv', () => {
     expect(result).not.toHaveProperty('NULL_VALUE')
   })
 })
+
+describe('resolvePackageManager', () => {
+  it('uses cmd.exe with pnpm on Windows when pnpm is available', async () => {
+    const modulePath = path.resolve(
+      process.cwd(),
+      'scripts',
+      'run-web-command.mjs'
+    )
+    const moduleUrl = pathToFileURL(modulePath).href
+    const { resolvePackageManager } = await import(moduleUrl)
+
+    const probeCalls: string[] = []
+
+    const result = resolvePackageManager({
+      platform: 'win32',
+      npmExecPath: '',
+      sourceEnv: {
+        Path: 'C:\\fake-bin',
+      },
+      probeCommand(command: string, args: string[]) {
+        probeCalls.push(command)
+        return command === 'cmd.exe' && args[3] === 'pnpm'
+      },
+    })
+
+    expect(probeCalls[0]).toBe('cmd.exe')
+    expect(result).toEqual({
+      command: 'cmd.exe',
+      prefixArgs: ['/d', '/s', '/c', 'pnpm'],
+    })
+  })
+})

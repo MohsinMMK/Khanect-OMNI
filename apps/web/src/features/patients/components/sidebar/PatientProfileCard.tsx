@@ -13,40 +13,39 @@ export function PatientProfileCard({
   avatar 
 }: PatientProfileCardProps) {
   return (
-    <div className="flex gap-5 items-start">
+    <div className="flex gap-5 items-start p-2">
       {/* Avatar Section */}
       <div className="relative shrink-0">
-        <Avatar className="w-32 h-32 rounded-[2rem] border-0">
+        <div className="absolute inset-0 bg-blue-500/20 blur-2xl rounded-full" />
+        <Avatar className="relative w-32 h-32 rounded-[28px] border border-white/10 shadow-2xl shadow-black/40">
           <AvatarImage src={avatar} className="object-cover" />
-          <AvatarFallback className="rounded-[2rem] text-3xl font-bold bg-gray-200 text-gray-500">
+          <AvatarFallback className="rounded-[28px] text-3xl font-bold bg-zinc-800 text-zinc-300">
             {name.split(" ").map(n => n[0]).join("")}
           </AvatarFallback>
         </Avatar>
         {/* Decorative Star Sticker */}
-        <div className="absolute -top-3 -right-3 w-10 h-10 flex items-center justify-center">
-            <svg viewBox="0 0 24 24" fill="none" className="w-full h-full drop-shadow-sm" xmlns="http://www.w3.org/2000/svg">
-                <path d="M12 0L13.5 8.5L22 10L13.5 11.5L12 20L10.5 11.5L2 10L10.5 8.5L12 0Z" fill="#8EABC8" /> 
-                {/* Note: Simple 4-point star might not match the multi-point one perfectly, let's try a polygon for a burst effect closer to the image */}
-                 <path d="M12 1.5L14.2 8.3L21.3 9.4L16.2 14.5L17.4 21.6L12 18.2L6.6 21.6L7.8 14.5L2.7 9.4L9.8 8.3L12 1.5Z" fill="#8EABC8" stroke="#8EABC8" strokeWidth="1" strokeLinejoin="round"/>
+        <div className="absolute -top-3 -right-3 w-10 h-10 flex items-center justify-center drop-shadow-md z-10 transition-transform hover:scale-110">
+            <svg viewBox="0 0 24 24" fill="none" className="w-full h-full drop-shadow-[0_0_10px_rgba(59,130,246,0.5)]" xmlns="http://www.w3.org/2000/svg">
+                 <path d="M12 1.5L14.2 8.3L21.3 9.4L16.2 14.5L17.4 21.6L12 18.2L6.6 21.6L7.8 14.5L2.7 9.4L9.8 8.3L12 1.5Z" fill="#60A5FA" stroke="#3B82F6" strokeWidth="0.5" strokeLinejoin="round"/>
             </svg>
-            <span className="absolute text-foreground font-serif italic text-sm font-bold pb-0.5">a</span>
+            <span className="absolute text-white font-serif italic text-sm font-bold pb-0.5">a</span>
         </div>
       </div>
       
       {/* Info Section */}
-      <div className="flex flex-col pt-1">
-        <h1 className="text-4xl font-bold text-foreground mb-4">
+      <div className="flex flex-col pt-3">
+        <h1 className="text-4xl font-bold text-zinc-900 dark:text-white mb-4 tracking-tight">
           {name.split(" ").map((n, i) => (
              <span key={i} className="block">{n}</span>
           ))}
         </h1>
 
-        <div className="grid grid-cols-[auto_auto] gap-x-6 gap-y-0.5">
-            <span className="text-sm font-bold text-foreground/80 whitespace-nowrap">{id}</span>
-            <span className="text-sm font-bold text-foreground/80 whitespace-nowrap">11H - Follow up - 09:15</span>
+        <div className="grid grid-cols-[auto_auto] gap-x-6 gap-y-1">
+            <span className="text-sm font-bold text-zinc-700 dark:text-zinc-200 whitespace-nowrap">{id}</span>
+            <span className="text-sm font-bold text-zinc-700 dark:text-zinc-200 whitespace-nowrap">11H - Follow up - 09:15</span>
             
-            <span className="text-[10px] font-bold text-muted-foreground/60 uppercase tracking-wider">PATIENT ID</span>
-            <span className="text-[10px] font-bold text-muted-foreground/60 uppercase tracking-wider">VISIT INFO</span>
+            <span className="text-[10px] font-bold text-zinc-500 dark:text-zinc-500 uppercase tracking-widest mt-0.5">PATIENT ID</span>
+            <span className="text-[10px] font-bold text-zinc-500 dark:text-zinc-500 uppercase tracking-widest mt-0.5">VISIT INFO</span>
         </div>
       </div>
     </div>

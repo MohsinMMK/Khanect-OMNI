@@ -24,56 +24,97 @@ export function createChildEnv(sourceEnv = process.env) {
   return childEnv
 }
 
-export function resolvePackageManager() {
-  const childEnv = createChildEnv()
-  const npmExecPath = process.env.npm_execpath
-
-  if (npmExecPath) {
-    return {
-      command: process.execPath,
-      prefixArgs: [npmExecPath],
+export function resolvePackageManager(options = {}) {
+  const sourceEnv = options.sourceEnv ?? process.env
+  const childEnv = createChildEnv(sourceEnv)
+  const platform = options.platform ?? process.platform
+  const probeCommand =
+    options.probeCommand ??
+    ((command, args) => {
+      const probe = spawnSync(command, args, {
+        stdio: 'ignore',
+        env: childEnv,
+      })
+      return probe.status === 0
+    })
+  const npmExecPath = options.npmExecPath ?? sourceEnv.npm_execpath
+  const probePackageManager = baseCommand => {
+    if (platform === 'win32') {
+      return probeCommand(
+        'cmd.exe',
+        ['/d', '/s', '/c', baseCommand, '--version'],
+        childEnv
+      )
     }
+
+    return probeCommand(baseCommand, ['--version'], childEnv)
   }
 
-  const pnpmProbe = spawnSync('pnpm', ['--version'], {
-    stdio: 'ignore',
-    env: childEnv,
-  })
+  const createRunner = baseCommand => {
+    if (platform === 'win32') {
+      return {
+        command: 'cmd.exe',
+        prefixArgs: ['/d', '/s', '/c', baseCommand],
+      }
+    }
 
-  if (pnpmProbe.status === 0) {
     return {
-      command: 'pnpm',
+      command: baseCommand,
       prefixArgs: [],
     }
   }
 
-  const npxProbe = spawnSync('npx', ['--version'], {
-    stdio: 'ignore',
-    env: childEnv,
-  })
+  if (npmExecPath) {
+    const lowerExecPath = npmExecPath.toLowerCase()
+    const isNodeScript =
+      lowerExecPath.endsWith('.js') ||
+      lowerExecPath.endsWith('.cjs') ||
+      lowerExecPath.endsWith('.mjs')
+    const isWindowsCmd =
+      platform === 'win32' &&
+      (lowerExecPath.endsWith('.cmd') || lowerExecPath.endsWith('.bat'))
 
-  if (npxProbe.status === 0) {
     return {
-      command: 'npx',
-      prefixArgs: ['--yes', 'pnpm@10.6.2'],
+      command: isWindowsCmd
+        ? 'cmd.exe'
+        : isNodeScript
+          ? process.execPath
+          : npmExecPath,
+      prefixArgs: isWindowsCmd
+        ? ['/d', '/s', '/c', npmExecPath]
+        : isNodeScript
+          ? [npmExecPath]
+          : [],
     }
   }
 
-  const npmProbe = spawnSync('npm', ['--version'], {
-    stdio: 'ignore',
-    env: childEnv,
-  })
+  if (probePackageManager('pnpm')) {
+    return createRunner('pnpm')
+  }
 
-  if (npmProbe.status === 0) {
+  if (probePackageManager('npx')) {
+    const runner = createRunner('npx')
     return {
-      command: 'npm',
-      prefixArgs: ['exec', '--yes', 'pnpm@10.6.2', '--'],
+      command: runner.command,
+      prefixArgs: [...runner.prefixArgs, '--yes', 'pnpm@10.6.2'],
+    }
+  }
+
+  if (probePackageManager('npm')) {
+    const runner = createRunner('npm')
+    return {
+      command: runner.command,
+      prefixArgs: [...runner.prefixArgs, 'exec', '--yes', 'pnpm@10.6.2', '--'],
     }
   }
 
   return {
     command: process.execPath,
-    prefixArgs: ['-e', 'throw new Error("No package manager available: expected pnpm, npx, npm, or npm_execpath")'],
+    prefixArgs: [
+      '-e',
+      'throw new Error("No package manager available: expected pnpm, npx, npm, or npm_execpath")',
+      '--',
+    ],
   }
 }
 
