@@ -15,6 +15,8 @@ interface ProviderAppShellProps {
 export function ProviderAppShell({ children }: ProviderAppShellProps) {
   const pathname = usePathname();
   const isSchedulePage = pathname?.startsWith("/provider/schedule");
+  const isPatientsPage = pathname?.startsWith("/provider/patients");
+  const shouldShowRightSidebar = !isSchedulePage && !isPatientsPage;
 
   return (
     <CommandPaletteProvider>
@@ -28,7 +30,7 @@ export function ProviderAppShell({ children }: ProviderAppShellProps) {
                 {children}
               </div>
             </main>
-            <ProviderRightSidebar />
+            {shouldShowRightSidebar && <ProviderRightSidebar />}
           </div>
         </div>
         <CommandPalette />
