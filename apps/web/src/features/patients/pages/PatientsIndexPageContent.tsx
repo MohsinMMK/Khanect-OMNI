@@ -3,9 +3,18 @@
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { FormEvent, useState } from 'react'
-import { Mail, Phone, Plus, Search, User } from 'lucide-react'
+import { CalendarIcon, Mail, Phone, Plus, Search, User } from 'lucide-react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
+import { Calendar } from '@/components/ui/calendar'
+import {
+  Combobox,
+  ComboboxEmpty,
+  ComboboxInput,
+  ComboboxItem,
+  ComboboxList,
+  ComboboxPopup,
+} from '@/components/ui/combobox'
 import { Input } from '@/components/ui/input'
 import {
   InputGroup,
@@ -14,13 +23,7 @@ import {
   InputGroupText,
 } from '@/components/ui/input-group'
 import { Label } from '@/components/ui/label'
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select'
+import { Popover, PopoverPopup, PopoverTrigger } from '@/components/ui/popover'
 import {
   Sheet,
   SheetDescription,
@@ -60,13 +63,88 @@ const INITIAL_NEW_PATIENT_FORM: NewPatientFormState = {
   address: '',
   emergencyContactName: '',
   emergencyContactPhone: '',
-  bloodGroup: '',
+  bloodGroup: 'unknown',
   allergies: '',
+}
+
+const SHEET_CONTROL_RADIUS_CLASS = 'rounded-lg'
+const SHEET_FIELD_INPUT_CLASS =
+  `h-10 ${SHEET_CONTROL_RADIUS_CLASS} [&_[data-slot=input]]:h-10 [&_[data-slot=input]]:leading-10`
+const SHEET_INPUT_GROUP_CLASS = `h-10 ${SHEET_CONTROL_RADIUS_CLASS}`
+const SHEET_SELECT_TRIGGER_CLASS = `h-10 w-full ${SHEET_CONTROL_RADIUS_CLASS} bg-background`
+const SHEET_TEXTAREA_CLASS =
+  `min-h-[88px] w-full ${SHEET_CONTROL_RADIUS_CLASS} border border-input bg-background px-3 py-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring`
+
+const DATE_OF_BIRTH_FORMATTER = new Intl.DateTimeFormat('en-US', {
+  day: 'numeric',
+  month: 'long',
+  year: 'numeric',
+})
+
+interface IntakeOption {
+  label: string
+  value: string
+}
+
+const GENDER_OPTIONS: readonly IntakeOption[] = [
+  { value: 'unknown', label: 'Prefer not to say / unknown' },
+  { value: 'male', label: 'Male' },
+  { value: 'female', label: 'Female' },
+  { value: 'other', label: 'Other' },
+]
+
+const BLOOD_GROUP_OPTIONS: readonly IntakeOption[] = [
+  { value: 'unknown', label: 'Unknown / not provided' },
+  { value: 'A+', label: 'A+' },
+  { value: 'A-', label: 'A-' },
+  { value: 'B+', label: 'B+' },
+  { value: 'B-', label: 'B-' },
+  { value: 'AB+', label: 'AB+' },
+  { value: 'AB-', label: 'AB-' },
+  { value: 'O+', label: 'O+' },
+  { value: 'O-', label: 'O-' },
+]
+
+function getSelectedOption(options: readonly IntakeOption[], value: string): IntakeOption | null {
+  return options.find((option) => option.value === value) ?? null
 }
 
 function optionalValue(value: string): string | undefined {
   const trimmed = value.trim()
   return trimmed.length > 0 ? trimmed : undefined
+}
+
+function parseIsoDate(value: string): Date | undefined {
+  if (!value) {
+    return undefined
+  }
+
+  const [yearRaw, monthRaw, dayRaw] = value.split('-')
+  const year = Number(yearRaw)
+  const month = Number(monthRaw)
+  const day = Number(dayRaw)
+
+  if (!year || !month || !day) {
+    return undefined
+  }
+
+  const date = new Date(year, month - 1, day)
+  return Number.isNaN(date.getTime()) ? undefined : date
+}
+
+function toIsoDate(date: Date): string {
+  const year = date.getFullYear()
+  const month = String(date.getMonth() + 1).padStart(2, '0')
+  const day = String(date.getDate()).padStart(2, '0')
+  return `${year}-${month}-${day}`
+}
+
+function getDobDisplayValue(value: string): string {
+  const parsedDate = parseIsoDate(value)
+  if (!parsedDate) {
+    return 'mm / dd / yyyy'
+  }
+  return DATE_OF_BIRTH_FORMATTER.format(parsedDate)
 }
 
 interface PatientsIndexPageContentProps {
@@ -87,8 +165,11 @@ export function PatientsIndexPageContent({
     ? detailsBasePath.slice(0, -1)
     : detailsBasePath
   const [isCreateSheetOpen, setIsCreateSheetOpen] = useState(false)
+  const [isDobPopoverOpen, setIsDobPopoverOpen] = useState(false)
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [newPatientForm, setNewPatientForm] = useState<NewPatientFormState>(INITIAL_NEW_PATIENT_FORM)
+  const selectedGenderOption = getSelectedOption(GENDER_OPTIONS, newPatientForm.gender)
+  const selectedBloodGroupOption = getSelectedOption(BLOOD_GROUP_OPTIONS, newPatientForm.bloodGroup)
 
   const handleCreatePatient = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
@@ -110,7 +191,10 @@ export function PatientsIndexPageContent({
         address: optionalValue(newPatientForm.address),
         emergency_contact_name: optionalValue(newPatientForm.emergencyContactName),
         emergency_contact_phone: optionalValue(newPatientForm.emergencyContactPhone),
-        blood_group: optionalValue(newPatientForm.bloodGroup),
+        blood_group:
+          newPatientForm.bloodGroup === 'unknown'
+            ? undefined
+            : optionalValue(newPatientForm.bloodGroup),
         allergies: optionalValue(newPatientForm.allergies),
       })
 
@@ -136,7 +220,7 @@ export function PatientsIndexPageContent({
 
         <div className="flex w-full flex-col gap-3 md:w-auto md:flex-row md:items-center">
           <div className="w-full md:w-80">
-            <InputGroup className="h-10 rounded-md">
+            <InputGroup className={SHEET_INPUT_GROUP_CLASS}>
               <InputGroupInput
                 id="patient-search-input"
                 placeholder="Search patients..."
@@ -220,7 +304,11 @@ export function PatientsIndexPageContent({
 
       {createHref ? (
         <Sheet open={isCreateSheetOpen} onOpenChange={setIsCreateSheetOpen}>
-          <SheetPopup side="right" variant="inset">
+          <SheetPopup
+            side="right"
+            variant="inset"
+            className="bg-white/80 dark:bg-zinc-900/55 backdrop-blur-2xl border-zinc-200/60 dark:border-white/10 shadow-xl shadow-black/10 dark:shadow-black/30 before:bg-white/28 dark:before:bg-white/6 after:pointer-events-none after:absolute after:-right-16 after:-top-20 after:h-56 after:w-56 after:rounded-full after:bg-white/35 after:blur-3xl dark:after:bg-white/8"
+          >
             <SheetHeader>
               <SheetTitle className="text-lg font-semibold">New Patient Intake</SheetTitle>
               <SheetDescription className="mt-1 text-sm text-muted-foreground">
@@ -243,7 +331,7 @@ export function PatientsIndexPageContent({
                     value={newPatientForm.firstName}
                     onChange={(event) => setNewPatientForm((current) => ({ ...current, firstName: event.target.value }))}
                     placeholder="John"
-                    className="rounded-md"
+                    className={SHEET_FIELD_INPUT_CLASS}
                     required
                   />
                 </div>
@@ -255,43 +343,83 @@ export function PatientsIndexPageContent({
                     value={newPatientForm.lastName}
                     onChange={(event) => setNewPatientForm((current) => ({ ...current, lastName: event.target.value }))}
                     placeholder="Doe"
-                    className="rounded-md"
+                    className={SHEET_FIELD_INPUT_CLASS}
                     required
                   />
                 </div>
 
                 <div className="space-y-1.5">
                   <Label htmlFor="sheet-dob">Date of birth</Label>
-                  <Input
-                    id="sheet-dob"
-                    type="date"
-                    value={newPatientForm.dateOfBirth}
-                    onChange={(event) => setNewPatientForm((current) => ({ ...current, dateOfBirth: event.target.value }))}
-                    className="rounded-md"
-                  />
+                  <Popover open={isDobPopoverOpen} onOpenChange={setIsDobPopoverOpen}>
+                    <PopoverTrigger
+                      id="sheet-dob"
+                      render={(
+                        <Button
+                          type="button"
+                          variant="outline"
+                          className={`h-10 w-full justify-between gap-2 ${SHEET_CONTROL_RADIUS_CLASS} border-input bg-background px-3 text-left font-normal hover:bg-background ${!newPatientForm.dateOfBirth ? 'text-muted-foreground' : 'text-foreground'}`}
+                        />
+                      )}
+                    >
+                      <span className="truncate">{getDobDisplayValue(newPatientForm.dateOfBirth)}</span>
+                      <CalendarIcon className="h-4 w-4 shrink-0 opacity-70" />
+                    </PopoverTrigger>
+                    <PopoverPopup className="w-[var(--anchor-width)] max-w-[var(--available-width)] p-2">
+                      <Calendar
+                        mode="single"
+                        selected={parseIsoDate(newPatientForm.dateOfBirth)}
+                        onSelect={(date) => {
+                          setNewPatientForm((current) => ({
+                            ...current,
+                            dateOfBirth: date ? toIsoDate(date) : '',
+                          }))
+                          if (date) {
+                            setIsDobPopoverOpen(false)
+                          }
+                        }}
+                        captionLayout="dropdown"
+                        startMonth={new Date(1900, 0)}
+                        endMonth={new Date()}
+                        className="mx-auto"
+                      />
+                    </PopoverPopup>
+                  </Popover>
                 </div>
 
                 <div className="space-y-1.5">
                   <Label htmlFor="sheet-gender">Gender</Label>
-                  <Select
-                    value={newPatientForm.gender}
-                    onValueChange={(value) => setNewPatientForm((current) => ({ ...current, gender: value as PatientGender }))}
+                  <Combobox
+                    items={GENDER_OPTIONS}
+                    value={selectedGenderOption}
+                    onValueChange={(value) => {
+                      const selectedValue = (value as IntakeOption | null)?.value ?? 'unknown'
+                      setNewPatientForm((current) => ({ ...current, gender: selectedValue as PatientGender }))
+                    }}
+                    openOnInputClick
+                    autoHighlight
                   >
-                    <SelectTrigger id="sheet-gender" className="h-10 w-full rounded-md bg-background">
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="unknown">Prefer not to say / unknown</SelectItem>
-                      <SelectItem value="male">Male</SelectItem>
-                      <SelectItem value="female">Female</SelectItem>
-                      <SelectItem value="other">Other</SelectItem>
-                    </SelectContent>
-                  </Select>
+                    <ComboboxInput
+                      id="sheet-gender"
+                      placeholder="Select gender"
+                      className={SHEET_SELECT_TRIGGER_CLASS}
+                      showClear={false}
+                    />
+                    <ComboboxPopup sideOffset={12} className="w-[var(--anchor-width)] max-w-[var(--available-width)] p-1.5">
+                      <ComboboxEmpty>No results found.</ComboboxEmpty>
+                      <ComboboxList>
+                        {(item: IntakeOption) => (
+                          <ComboboxItem key={item.value} value={item}>
+                            {item.label}
+                          </ComboboxItem>
+                        )}
+                      </ComboboxList>
+                    </ComboboxPopup>
+                  </Combobox>
                 </div>
 
                 <div className="space-y-1.5">
                   <Label htmlFor="sheet-phone">Phone</Label>
-                  <InputGroup className="h-10 rounded-md">
+                  <InputGroup className={SHEET_INPUT_GROUP_CLASS}>
                     <InputGroupInput
                       id="sheet-phone"
                       value={newPatientForm.phone}
@@ -309,7 +437,7 @@ export function PatientsIndexPageContent({
 
                 <div className="space-y-1.5">
                   <Label htmlFor="sheet-email">Email</Label>
-                  <InputGroup className="h-10 rounded-md">
+                  <InputGroup className={SHEET_INPUT_GROUP_CLASS}>
                     <InputGroupInput
                       id="sheet-email"
                       type="email"
@@ -332,7 +460,7 @@ export function PatientsIndexPageContent({
                     value={newPatientForm.address}
                     onChange={(event) => setNewPatientForm((current) => ({ ...current, address: event.target.value }))}
                     placeholder="Street, locality, city"
-                    className="rounded-md"
+                    className={SHEET_FIELD_INPUT_CLASS}
                   />
                 </div>
 
@@ -343,13 +471,13 @@ export function PatientsIndexPageContent({
                     value={newPatientForm.emergencyContactName}
                     onChange={(event) => setNewPatientForm((current) => ({ ...current, emergencyContactName: event.target.value }))}
                     placeholder="Family member name"
-                    className="rounded-md"
+                    className={SHEET_FIELD_INPUT_CLASS}
                   />
                 </div>
 
                 <div className="space-y-1.5">
                   <Label htmlFor="sheet-emergency-contact-phone">Emergency contact phone</Label>
-                  <InputGroup className="h-10 rounded-md">
+                  <InputGroup className={SHEET_INPUT_GROUP_CLASS}>
                     <InputGroupInput
                       id="sheet-emergency-contact-phone"
                       value={newPatientForm.emergencyContactPhone}
@@ -366,20 +494,40 @@ export function PatientsIndexPageContent({
 
                 <div className="space-y-1.5">
                   <Label htmlFor="sheet-blood-group">Blood group</Label>
-                  <Input
-                    id="sheet-blood-group"
-                    value={newPatientForm.bloodGroup}
-                    onChange={(event) => setNewPatientForm((current) => ({ ...current, bloodGroup: event.target.value }))}
-                    placeholder="B+, O-, AB+"
-                    className="rounded-md"
-                  />
+                  <Combobox
+                    items={BLOOD_GROUP_OPTIONS}
+                    value={selectedBloodGroupOption}
+                    onValueChange={(value) => {
+                      const selectedValue = (value as IntakeOption | null)?.value ?? 'unknown'
+                      setNewPatientForm((current) => ({ ...current, bloodGroup: selectedValue }))
+                    }}
+                    openOnInputClick
+                    autoHighlight
+                  >
+                    <ComboboxInput
+                      id="sheet-blood-group"
+                      placeholder="Select blood group"
+                      className={SHEET_SELECT_TRIGGER_CLASS}
+                      showClear={false}
+                    />
+                    <ComboboxPopup sideOffset={12} className="w-[var(--anchor-width)] max-w-[var(--available-width)] p-1.5">
+                      <ComboboxEmpty>No results found.</ComboboxEmpty>
+                      <ComboboxList>
+                        {(item: IntakeOption) => (
+                          <ComboboxItem key={item.value} value={item}>
+                            {item.label}
+                          </ComboboxItem>
+                        )}
+                      </ComboboxList>
+                    </ComboboxPopup>
+                  </Combobox>
                 </div>
 
                 <div className="space-y-1.5 md:col-span-2">
                   <Label htmlFor="sheet-allergies">Allergies</Label>
                   <textarea
                     id="sheet-allergies"
-                    className="min-h-[88px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    className={SHEET_TEXTAREA_CLASS}
                     value={newPatientForm.allergies}
                     onChange={(event) => setNewPatientForm((current) => ({ ...current, allergies: event.target.value }))}
                     placeholder="Known allergies, if any"
@@ -389,10 +537,10 @@ export function PatientsIndexPageContent({
             </SheetPanel>
 
             <SheetFooter>
-              <Button type="button" variant="outline" className="rounded-md" onClick={() => setIsCreateSheetOpen(false)}>
+              <Button type="button" variant="outline" className={SHEET_CONTROL_RADIUS_CLASS} onClick={() => setIsCreateSheetOpen(false)}>
                 Cancel
               </Button>
-              <Button type="submit" form="new-patient-intake-form" className="rounded-md" disabled={isSubmitting}>
+              <Button type="submit" form="new-patient-intake-form" className={SHEET_CONTROL_RADIUS_CLASS} disabled={isSubmitting}>
                 {isSubmitting ? 'Saving...' : 'Create Patient'}
               </Button>
             </SheetFooter>

@@ -9,6 +9,7 @@ interface UserTenantRow {
   tenant_id: string | null
   role: string | null
   role_override: string | null
+  role_id: string | null
   patient_id: string | null
 }
 
@@ -68,20 +69,44 @@ export async function createTrpcContext({
 
   const { data: rawUserRow } = await supabase
     .from('users')
-    .select('tenant_id, role, role_override, patient_id')
+    .select('tenant_id, role, role_override, role_id, patient_id')
     .eq('id', user.id)
     .single()
 
   const userRow = (rawUserRow as UserTenantRow | null) ?? null
-  const effectiveRole = resolveEffectiveRole({
+  let effectiveRole = resolveEffectiveRole({
     role: userRow?.role ?? null,
     role_override: userRow?.role_override ?? null,
   })
 
+  // Some accounts are assigned through role_id; resolve that name when direct role fields are empty.
+  if (!effectiveRole && userRow?.role_id) {
+    const { data: roleData } = await supabase
+      .from('roles')
+      .select('name')
+      .eq('id', userRow.role_id)
+      .single()
+
+    effectiveRole = resolveEffectiveRole({
+      role: roleData?.name ?? null,
+      role_override: userRow.role_override ?? null,
+    })
+  }
+
+  const resolvedTenantId = userRow?.tenant_id ?? null
+
+  if (resolvedTenantId) {
+    headers.set('x-tenant-id', resolvedTenantId)
+  }
+
+  if (effectiveRole) {
+    headers.set('x-user-role', effectiveRole)
+  }
+
   return {
     ...baseContext,
     userId: user.id,
-    tenantId: userRow?.tenant_id ?? null,
+    tenantId: resolvedTenantId,
     role: effectiveRole,
     patientId: userRow?.patient_id ?? null,
   }
