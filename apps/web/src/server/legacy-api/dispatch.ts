@@ -9,7 +9,7 @@ import { POST as abdmConsentRevokePost } from '@/server/legacy-api/v1/abdm/conse
 import { POST as abdmHealthDiscoverPost } from '@/server/legacy-api/v1/abdm/health-records/discover/route'
 import { POST as abdmHealthFetchPost } from '@/server/legacy-api/v1/abdm/health-records/fetch/route'
 import { GET as mobileAlertsGet } from '@/server/legacy-api/v1/mobile/alerts/route'
-import { GET as mobilePatientsGet } from '@/server/legacy-api/v1/mobile/patients/route'
+import { GET as mobilePatientsGet, POST as mobilePatientsPost } from '@/server/legacy-api/v1/mobile/patients/route'
 import { GET as mobilePatientsIdGet } from '@/server/legacy-api/v1/mobile/patients/[id]/route'
 import { POST as mobilePushRegisterPost } from '@/server/legacy-api/v1/mobile/push/register/route'
 import { POST as mobilePushUnregisterPost } from '@/server/legacy-api/v1/mobile/push/unregister/route'
@@ -36,6 +36,7 @@ export type LegacyRouteKey =
   | 'mobile.tasks.update'
   | 'mobile.patients.list'
   | 'mobile.patients.get'
+  | 'mobile.patients.create'
   | 'mobile.wards.list'
   | 'mobile.alerts.list'
   | 'mobile.scan.lookup'
@@ -177,6 +178,9 @@ export async function dispatchLegacyApiRequest(
       const id = requireParam(route, params, 'id')
       return toDispatchResponse(await mobilePatientsIdGet(request, { params: Promise.resolve({ id }) }))
     }
+    case 'mobile.patients.create':
+      assertMethod(route, 'POST', method)
+      return toDispatchResponse(await mobilePatientsPost(request))
     case 'mobile.wards.list':
       assertMethod(route, 'GET', method)
       return toDispatchResponse(await mobileWardsGet(request))

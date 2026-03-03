@@ -38,3 +38,8 @@
 - `/agent improve the patient detail page hierarchy without changing brand colors`
 - `/ux-research analyze why appointment booking drop-off increased on mobile`
 - `/ux-research design a usability study for provider dashboard onboarding`
+
+## Skills
+
+- `coss-ui-ux`: Use when implementing or restyling frontend UI with COSS-style Base UI/shadcn component patterns (forms, sheets, selects, skeleton/loading states). Includes official COSS catalog reference in `references/coss-ui-catalog.md`.  
+  File: `.agents/skills/coss-ui-ux/SKILL.md`

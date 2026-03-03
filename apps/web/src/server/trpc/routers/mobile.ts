@@ -1,5 +1,6 @@
 import {
   mobileAlertsListInputSchema,
+  mobilePatientCreateInputSchema,
   mobilePatientGetInputSchema,
   mobilePatientsListInputSchema,
   mobilePushRegisterInputSchema,
@@ -19,6 +20,7 @@ import {
 } from '@khanect/api-client'
 import {
   APPOINTMENT_BOOKING_ROLES,
+  PATIENT_REGISTRATION_ROLES,
   PATIENT_READ_ROLES,
   REPORT_AND_SCAN_UPLOAD_ROLES,
 } from '@/lib/auth/role-capabilities'
@@ -27,6 +29,7 @@ import { roleProcedure, router, tenantProcedure } from '@/server/trpc/trpc'
 
 const clinicalRoleProcedure = roleProcedure(['staff', 'provider', 'admin'])
 const patientReadProcedure = roleProcedure(PATIENT_READ_ROLES)
+const patientRegistrationProcedure = roleProcedure(PATIENT_REGISTRATION_ROLES)
 const reportUploadProcedure = roleProcedure(REPORT_AND_SCAN_UPLOAD_ROLES)
 const mobileScheduleProcedure = roleProcedure([
   ...APPOINTMENT_BOOKING_ROLES,
@@ -103,6 +106,17 @@ export const mobileRouter = router({
           method: 'GET',
           headers: ctx.headers,
           params: { id: input.id },
+        })
+      }),
+
+    create: patientRegistrationProcedure
+      .input(mobilePatientCreateInputSchema)
+      .mutation(async ({ ctx, input }) => {
+        return forwardToLegacyApi({
+          route: 'mobile.patients.create',
+          method: 'POST',
+          headers: ctx.headers,
+          body: input,
         })
       }),
   }),

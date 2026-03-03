@@ -94,6 +94,24 @@ export declare const mobilePatientsListInputSchema: z.ZodObject<{
 export declare const mobilePatientGetInputSchema: z.ZodObject<{
     id: z.ZodString;
 }, z.core.$strip>;
+export declare const mobilePatientCreateInputSchema: z.ZodObject<{
+    first_name: z.ZodString;
+    last_name: z.ZodString;
+    date_of_birth: z.ZodOptional<z.ZodString>;
+    gender: z.ZodEnum<{
+        unknown: "unknown";
+        male: "male";
+        female: "female";
+        other: "other";
+    }>;
+    phone: z.ZodString;
+    email: z.ZodOptional<z.ZodString>;
+    address: z.ZodOptional<z.ZodString>;
+    emergency_contact_name: z.ZodOptional<z.ZodString>;
+    emergency_contact_phone: z.ZodOptional<z.ZodString>;
+    blood_group: z.ZodOptional<z.ZodString>;
+    allergies: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodArray<z.ZodString>]>>;
+}, z.core.$strip>;
 export declare const mobileWardsListInputSchema: z.ZodObject<{}, z.core.$strip>;
 export declare const mobileAlertsListInputSchema: z.ZodObject<{
     limit: z.ZodOptional<z.ZodNumber>;

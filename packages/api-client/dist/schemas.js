@@ -103,6 +103,21 @@ export const mobilePatientsListInputSchema = z.object({
 export const mobilePatientGetInputSchema = z.object({
     id: z.string().uuid(),
 });
+export const mobilePatientCreateInputSchema = z.object({
+    first_name: z.string().trim().min(1).max(120),
+    last_name: z.string().trim().min(1).max(120),
+    date_of_birth: z.string().date().optional(),
+    gender: z.enum(['male', 'female', 'other', 'unknown']),
+    phone: z.string().trim().min(3).max(32),
+    email: z.string().trim().email().max(320).optional(),
+    address: z.string().trim().max(500).optional(),
+    emergency_contact_name: z.string().trim().max(120).optional(),
+    emergency_contact_phone: z.string().trim().max(32).optional(),
+    blood_group: z.string().trim().max(10).optional(),
+    allergies: z
+        .union([z.string().trim().max(1000), z.array(z.string().trim().max(120)).max(20)])
+        .optional(),
+});
 export const mobileWardsListInputSchema = z.object({});
 export const mobileAlertsListInputSchema = z.object({
     limit: z.number().int().min(1).max(100).optional(),

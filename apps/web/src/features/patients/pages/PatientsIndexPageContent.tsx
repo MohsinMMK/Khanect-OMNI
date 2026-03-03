@@ -1,25 +1,130 @@
 'use client'
 
 import Link from 'next/link'
-import { Search, User } from 'lucide-react'
+import { useRouter } from 'next/navigation'
+import { FormEvent, useState } from 'react'
+import { Mail, Phone, Plus, Search, User } from 'lucide-react'
+import { toast } from 'sonner'
+import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import { cn } from '@/lib/utils'
+import {
+  InputGroup,
+  InputGroupAddon,
+  InputGroupInput,
+  InputGroupText,
+} from '@/components/ui/input-group'
+import { Label } from '@/components/ui/label'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
+import {
+  Sheet,
+  SheetDescription,
+  SheetFooter,
+  SheetHeader,
+  SheetPanel,
+  SheetPopup,
+  SheetTitle,
+} from '@/components/ui/sheet'
+import { Skeleton } from '@/components/ui/skeleton'
 import { patients, visitTypeConfig } from '@/features/patients/components'
+import { createPatient } from '@/features/patients/lib/patientApi'
+
+type PatientGender = 'male' | 'female' | 'other' | 'unknown'
+
+interface NewPatientFormState {
+  firstName: string
+  lastName: string
+  dateOfBirth: string
+  gender: PatientGender
+  phone: string
+  email: string
+  address: string
+  emergencyContactName: string
+  emergencyContactPhone: string
+  bloodGroup: string
+  allergies: string
+}
+
+const INITIAL_NEW_PATIENT_FORM: NewPatientFormState = {
+  firstName: '',
+  lastName: '',
+  dateOfBirth: '',
+  gender: 'unknown',
+  phone: '',
+  email: '',
+  address: '',
+  emergencyContactName: '',
+  emergencyContactPhone: '',
+  bloodGroup: '',
+  allergies: '',
+}
+
+function optionalValue(value: string): string | undefined {
+  const trimmed = value.trim()
+  return trimmed.length > 0 ? trimmed : undefined
+}
 
 interface PatientsIndexPageContentProps {
   title: string
   description: string
   detailsBasePath: string
+  createHref?: string
 }
 
 export function PatientsIndexPageContent({
   title,
   description,
   detailsBasePath,
+  createHref,
 }: PatientsIndexPageContentProps) {
+  const router = useRouter()
   const normalizedBasePath = detailsBasePath.endsWith('/')
     ? detailsBasePath.slice(0, -1)
     : detailsBasePath
+  const [isCreateSheetOpen, setIsCreateSheetOpen] = useState(false)
+  const [isSubmitting, setIsSubmitting] = useState(false)
+  const [newPatientForm, setNewPatientForm] = useState<NewPatientFormState>(INITIAL_NEW_PATIENT_FORM)
+
+  const handleCreatePatient = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault()
+
+    if (!newPatientForm.firstName.trim() || !newPatientForm.lastName.trim() || !newPatientForm.phone.trim()) {
+      toast.error('First name, last name, and phone are required.')
+      return
+    }
+
+    setIsSubmitting(true)
+    try {
+      const result = await createPatient({
+        first_name: newPatientForm.firstName.trim(),
+        last_name: newPatientForm.lastName.trim(),
+        date_of_birth: optionalValue(newPatientForm.dateOfBirth),
+        gender: newPatientForm.gender,
+        phone: newPatientForm.phone.trim(),
+        email: optionalValue(newPatientForm.email),
+        address: optionalValue(newPatientForm.address),
+        emergency_contact_name: optionalValue(newPatientForm.emergencyContactName),
+        emergency_contact_phone: optionalValue(newPatientForm.emergencyContactPhone),
+        blood_group: optionalValue(newPatientForm.bloodGroup),
+        allergies: optionalValue(newPatientForm.allergies),
+      })
+
+      toast.success('Patient added successfully.')
+      setIsCreateSheetOpen(false)
+      setNewPatientForm(INITIAL_NEW_PATIENT_FORM)
+      router.push(`${normalizedBasePath}/${result.data.id}`)
+    } catch (error) {
+      const message = error instanceof Error ? error.message : 'Failed to add patient.'
+      toast.error(message)
+    } finally {
+      setIsSubmitting(false)
+    }
+  }
 
   return (
     <div className="p-6 md:p-8 min-h-screen bg-zinc-50 dark:bg-zinc-950 font-sans">
@@ -29,13 +134,30 @@ export function PatientsIndexPageContent({
           <p className="text-zinc-500 dark:text-zinc-400 font-medium mt-2">{description}</p>
         </div>
 
-        <div className="relative w-full md:w-80">
-          <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-zinc-400 dark:text-zinc-500" />
-          <Input
-            id="patient-search-input"
-            placeholder="Search patients..."
-            className="pl-12 bg-white/60 dark:bg-zinc-900/40 backdrop-blur-xl border border-zinc-200/50 dark:border-white/5 shadow-inner rounded-full h-12 text-zinc-900 dark:text-zinc-100 font-medium placeholder:text-zinc-400 focus-visible:ring-1 focus-visible:ring-blue-500/50 transition-all text-base"
-          />
+        <div className="flex w-full flex-col gap-3 md:w-auto md:flex-row md:items-center">
+          <div className="w-full md:w-80">
+            <InputGroup className="h-10 rounded-md">
+              <InputGroupInput
+                id="patient-search-input"
+                placeholder="Search patients..."
+                className="text-sm font-medium"
+              />
+              <InputGroupAddon align="inline-start">
+                <InputGroupText>
+                  <Search className="size-4" />
+                </InputGroupText>
+              </InputGroupAddon>
+            </InputGroup>
+          </div>
+          {createHref ? (
+            <Button
+              className="h-10 rounded-md px-4 font-medium"
+              onClick={() => setIsCreateSheetOpen(true)}
+            >
+              <Plus className="mr-2 h-4 w-4" />
+              Add Patient
+            </Button>
+          ) : null}
         </div>
       </div>
 
@@ -95,6 +217,188 @@ export function PatientsIndexPageContent({
           )
         })}
       </div>
+
+      {createHref ? (
+        <Sheet open={isCreateSheetOpen} onOpenChange={setIsCreateSheetOpen}>
+          <SheetPopup side="right" variant="inset">
+            <SheetHeader>
+              <SheetTitle className="text-lg font-semibold">New Patient Intake</SheetTitle>
+              <SheetDescription className="mt-1 text-sm text-muted-foreground">
+                Register initial patient details at check-in.
+              </SheetDescription>
+              {isSubmitting ? (
+                <div className="mt-3 flex items-center gap-2">
+                  <Skeleton className="h-2 w-2 rounded-full" />
+                  <Skeleton className="h-3 w-36" />
+                </div>
+              ) : null}
+            </SheetHeader>
+
+            <SheetPanel>
+              <form id="new-patient-intake-form" className="grid grid-cols-1 gap-4 md:grid-cols-2" onSubmit={(event) => void handleCreatePatient(event)}>
+                <div className="space-y-1.5">
+                  <Label htmlFor="sheet-first-name">First name</Label>
+                  <Input
+                    id="sheet-first-name"
+                    value={newPatientForm.firstName}
+                    onChange={(event) => setNewPatientForm((current) => ({ ...current, firstName: event.target.value }))}
+                    placeholder="John"
+                    className="rounded-md"
+                    required
+                  />
+                </div>
+
+                <div className="space-y-1.5">
+                  <Label htmlFor="sheet-last-name">Last name</Label>
+                  <Input
+                    id="sheet-last-name"
+                    value={newPatientForm.lastName}
+                    onChange={(event) => setNewPatientForm((current) => ({ ...current, lastName: event.target.value }))}
+                    placeholder="Doe"
+                    className="rounded-md"
+                    required
+                  />
+                </div>
+
+                <div className="space-y-1.5">
+                  <Label htmlFor="sheet-dob">Date of birth</Label>
+                  <Input
+                    id="sheet-dob"
+                    type="date"
+                    value={newPatientForm.dateOfBirth}
+                    onChange={(event) => setNewPatientForm((current) => ({ ...current, dateOfBirth: event.target.value }))}
+                    className="rounded-md"
+                  />
+                </div>
+
+                <div className="space-y-1.5">
+                  <Label htmlFor="sheet-gender">Gender</Label>
+                  <Select
+                    value={newPatientForm.gender}
+                    onValueChange={(value) => setNewPatientForm((current) => ({ ...current, gender: value as PatientGender }))}
+                  >
+                    <SelectTrigger id="sheet-gender" className="h-10 w-full rounded-md bg-background">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="unknown">Prefer not to say / unknown</SelectItem>
+                      <SelectItem value="male">Male</SelectItem>
+                      <SelectItem value="female">Female</SelectItem>
+                      <SelectItem value="other">Other</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+
+                <div className="space-y-1.5">
+                  <Label htmlFor="sheet-phone">Phone</Label>
+                  <InputGroup className="h-10 rounded-md">
+                    <InputGroupInput
+                      id="sheet-phone"
+                      value={newPatientForm.phone}
+                      onChange={(event) => setNewPatientForm((current) => ({ ...current, phone: event.target.value }))}
+                      placeholder="+91 98XXXXXX10"
+                      required
+                    />
+                    <InputGroupAddon align="inline-end">
+                      <InputGroupText>
+                        <Phone className="size-4" />
+                      </InputGroupText>
+                    </InputGroupAddon>
+                  </InputGroup>
+                </div>
+
+                <div className="space-y-1.5">
+                  <Label htmlFor="sheet-email">Email</Label>
+                  <InputGroup className="h-10 rounded-md">
+                    <InputGroupInput
+                      id="sheet-email"
+                      type="email"
+                      value={newPatientForm.email}
+                      onChange={(event) => setNewPatientForm((current) => ({ ...current, email: event.target.value }))}
+                      placeholder="patient@email.com"
+                    />
+                    <InputGroupAddon align="inline-end">
+                      <InputGroupText>
+                        <Mail className="size-4" />
+                      </InputGroupText>
+                    </InputGroupAddon>
+                  </InputGroup>
+                </div>
+
+                <div className="space-y-1.5 md:col-span-2">
+                  <Label htmlFor="sheet-address">Address</Label>
+                  <Input
+                    id="sheet-address"
+                    value={newPatientForm.address}
+                    onChange={(event) => setNewPatientForm((current) => ({ ...current, address: event.target.value }))}
+                    placeholder="Street, locality, city"
+                    className="rounded-md"
+                  />
+                </div>
+
+                <div className="space-y-1.5">
+                  <Label htmlFor="sheet-emergency-contact-name">Emergency contact name</Label>
+                  <Input
+                    id="sheet-emergency-contact-name"
+                    value={newPatientForm.emergencyContactName}
+                    onChange={(event) => setNewPatientForm((current) => ({ ...current, emergencyContactName: event.target.value }))}
+                    placeholder="Family member name"
+                    className="rounded-md"
+                  />
+                </div>
+
+                <div className="space-y-1.5">
+                  <Label htmlFor="sheet-emergency-contact-phone">Emergency contact phone</Label>
+                  <InputGroup className="h-10 rounded-md">
+                    <InputGroupInput
+                      id="sheet-emergency-contact-phone"
+                      value={newPatientForm.emergencyContactPhone}
+                      onChange={(event) => setNewPatientForm((current) => ({ ...current, emergencyContactPhone: event.target.value }))}
+                      placeholder="+91 98XXXXXX20"
+                    />
+                    <InputGroupAddon align="inline-end">
+                      <InputGroupText>
+                        <Phone className="size-4" />
+                      </InputGroupText>
+                    </InputGroupAddon>
+                  </InputGroup>
+                </div>
+
+                <div className="space-y-1.5">
+                  <Label htmlFor="sheet-blood-group">Blood group</Label>
+                  <Input
+                    id="sheet-blood-group"
+                    value={newPatientForm.bloodGroup}
+                    onChange={(event) => setNewPatientForm((current) => ({ ...current, bloodGroup: event.target.value }))}
+                    placeholder="B+, O-, AB+"
+                    className="rounded-md"
+                  />
+                </div>
+
+                <div className="space-y-1.5 md:col-span-2">
+                  <Label htmlFor="sheet-allergies">Allergies</Label>
+                  <textarea
+                    id="sheet-allergies"
+                    className="min-h-[88px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    value={newPatientForm.allergies}
+                    onChange={(event) => setNewPatientForm((current) => ({ ...current, allergies: event.target.value }))}
+                    placeholder="Known allergies, if any"
+                  />
+                </div>
+              </form>
+            </SheetPanel>
+
+            <SheetFooter>
+              <Button type="button" variant="outline" className="rounded-md" onClick={() => setIsCreateSheetOpen(false)}>
+                Cancel
+              </Button>
+              <Button type="submit" form="new-patient-intake-form" className="rounded-md" disabled={isSubmitting}>
+                {isSubmitting ? 'Saving...' : 'Create Patient'}
+              </Button>
+            </SheetFooter>
+          </SheetPopup>
+        </Sheet>
+      ) : null}
     </div>
   )
 }
