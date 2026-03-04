@@ -1,3 +1,4 @@
+import { TRPCError } from '@trpc/server'
 import {
   mobileAlertsListInputSchema,
   mobilePatientCreateInputSchema,
@@ -24,7 +25,29 @@ import {
   PATIENT_READ_ROLES,
   REPORT_AND_SCAN_UPLOAD_ROLES,
 } from '@/lib/auth/role-capabilities'
-import { forwardToLegacyApi } from '@/server/trpc/legacy-proxy'
+import { authorizeAccess } from '@/lib/auth/openfga'
+import { listTasks, getTask, updateTask } from '@/lib/mobile/tasks/service'
+import { listWards } from '@/lib/mobile/wards/service'
+import { listAlerts } from '@/lib/mobile/alerts/service'
+import { lookupScan } from '@/lib/mobile/scan/service'
+import {
+  listPatients,
+  getPatient,
+  createPatient,
+  updatePatient,
+} from '@/lib/mobile/patients/service'
+import {
+  listScheduleEvents,
+  createScheduleEvent,
+  updateScheduleEvent,
+  setScheduleEventStatus,
+} from '@/lib/mobile/schedule/service'
+import { registerPushToken, unregisterPushToken } from '@/lib/notifications/push'
+import { getDeltaSync } from '@/lib/mobile/sync/delta-sync'
+import {
+  createUploadSession,
+  getUploadSession,
+} from '@/lib/mobile/upload/chunked-upload'
 import { roleProcedure, router, tenantProcedure } from '@/server/trpc/trpc'
 
 const clinicalRoleProcedure = roleProcedure(['staff', 'provider', 'admin'])
@@ -46,43 +69,58 @@ const mobileScheduleProcedure = roleProcedure([
   'ambulance',
 ])
 
+function toTRPCError(err: unknown): TRPCError {
+  const message = err instanceof Error ? err.message : 'An unexpected error occurred'
+  if (message.startsWith('FORBIDDEN:')) {
+    return new TRPCError({ code: 'FORBIDDEN', message: message.slice(10) })
+  }
+  if (message.startsWith('VALIDATION_ERROR:')) {
+    return new TRPCError({ code: 'BAD_REQUEST', message: message.slice(17) })
+  }
+  if (message.startsWith('APPOINTMENT_CONFLICT:')) {
+    return new TRPCError({ code: 'CONFLICT', message: message.slice(21) })
+  }
+  if (
+    message.includes('not found') ||
+    message.startsWith('APPOINTMENT_NOT_FOUND:') ||
+    message.startsWith('PATIENT_NOT_FOUND:')
+  ) {
+    return new TRPCError({ code: 'NOT_FOUND', message })
+  }
+  return new TRPCError({ code: 'INTERNAL_SERVER_ERROR', message })
+}
+
 export const mobileRouter = router({
   tasks: router({
     list: clinicalRoleProcedure
       .input(mobileTasksListInputSchema)
       .query(async ({ ctx, input }) => {
-        return forwardToLegacyApi({
-          route: 'mobile.tasks.list',
-          method: 'GET',
-          headers: ctx.headers,
-          query: {
-            ...input,
-            status: input.status?.join(','),
-            priority: input.priority?.join(','),
-          },
-        })
+        try {
+          const tenantId = ctx.tenantId!
+          const userId = ctx.userId!
+          return await listTasks(ctx.supabase, tenantId, userId, input)
+        } catch (err) {
+          throw toTRPCError(err)
+        }
       }),
 
     get: tenantProcedure.input(mobileTaskGetInputSchema).query(async ({ ctx, input }) => {
-      return forwardToLegacyApi({
-        route: 'mobile.tasks.get',
-        method: 'GET',
-        headers: ctx.headers,
-        params: { id: input.id },
-      })
+      try {
+        return await getTask(ctx.supabase, ctx.tenantId!, input.id)
+      } catch (err) {
+        throw toTRPCError(err)
+      }
     }),
 
     update: tenantProcedure
       .input(mobileTaskUpdateInputSchema)
       .mutation(async ({ ctx, input }) => {
-        const { id, ...updates } = input
-        return forwardToLegacyApi({
-          route: 'mobile.tasks.update',
-          method: 'PATCH',
-          headers: ctx.headers,
-          params: { id },
-          body: updates,
-        })
+        try {
+          const { id, ...updates } = input
+          return await updateTask(ctx.supabase, ctx.tenantId!, id, updates)
+        } catch (err) {
+          throw toTRPCError(err)
+        }
       }),
   }),
 
@@ -90,34 +128,44 @@ export const mobileRouter = router({
     list: patientReadProcedure
       .input(mobilePatientsListInputSchema)
       .query(async ({ ctx, input }) => {
-        return forwardToLegacyApi({
-          route: 'mobile.patients.list',
-          method: 'GET',
-          headers: ctx.headers,
-          query: input,
-        })
+        try {
+          return await listPatients(ctx.supabase, ctx.tenantId!, ctx.userId!, ctx.role!, input)
+        } catch (err) {
+          throw toTRPCError(err)
+        }
       }),
 
     get: patientReadProcedure
       .input(mobilePatientGetInputSchema)
       .query(async ({ ctx, input }) => {
-        return forwardToLegacyApi({
-          route: 'mobile.patients.get',
-          method: 'GET',
-          headers: ctx.headers,
-          params: { id: input.id },
-        })
+        try {
+          return await getPatient(
+            ctx.supabase,
+            ctx.tenantId!,
+            ctx.userId!,
+            ctx.role!,
+            ctx.patientId,
+            input.id
+          )
+        } catch (err) {
+          throw toTRPCError(err)
+        }
       }),
 
     create: patientRegistrationProcedure
       .input(mobilePatientCreateInputSchema)
       .mutation(async ({ ctx, input }) => {
-        return forwardToLegacyApi({
-          route: 'mobile.patients.create',
-          method: 'POST',
-          headers: ctx.headers,
-          body: input,
-        })
+        try {
+          return await createPatient(
+            ctx.supabase,
+            ctx.tenantId!,
+            ctx.userId!,
+            ctx.role!,
+            input as Record<string, unknown>
+          )
+        } catch (err) {
+          throw toTRPCError(err)
+        }
       }),
   }),
 
@@ -125,11 +173,11 @@ export const mobileRouter = router({
     list: clinicalRoleProcedure
       .input(mobileWardsListInputSchema)
       .query(async ({ ctx }) => {
-        return forwardToLegacyApi({
-          route: 'mobile.wards.list',
-          method: 'GET',
-          headers: ctx.headers,
-        })
+        try {
+          return await listWards(ctx.supabase, ctx.tenantId!)
+        } catch (err) {
+          throw toTRPCError(err)
+        }
       }),
   }),
 
@@ -137,12 +185,11 @@ export const mobileRouter = router({
     list: clinicalRoleProcedure
       .input(mobileAlertsListInputSchema)
       .query(async ({ ctx, input }) => {
-        return forwardToLegacyApi({
-          route: 'mobile.alerts.list',
-          method: 'GET',
-          headers: ctx.headers,
-          query: input,
-        })
+        try {
+          return await listAlerts(ctx.supabase, ctx.tenantId!, input)
+        } catch (err) {
+          throw toTRPCError(err)
+        }
       }),
   }),
 
@@ -150,66 +197,93 @@ export const mobileRouter = router({
     lookup: patientReadProcedure
       .input(mobileScanLookupInputSchema)
       .mutation(async ({ ctx, input }) => {
-        return forwardToLegacyApi({
-          route: 'mobile.scan.lookup',
-          method: 'POST',
-          headers: ctx.headers,
-          body: input,
-        })
+        try {
+          return await lookupScan(
+            ctx.supabase,
+            ctx.tenantId!,
+            ctx.userId!,
+            ctx.role!,
+            ctx.patientId ?? undefined,
+            input
+          )
+        } catch (err) {
+          throw toTRPCError(err)
+        }
       }),
   }),
 
   schedule: router({
     events: router({
       list: mobileScheduleProcedure
-      .input(scheduleEventsListInputSchema)
-      .query(async ({ ctx, input }) => {
-        return forwardToLegacyApi({
-          route: 'mobile.schedule.events.list',
-          method: 'GET',
-          headers: ctx.headers,
-          query: {
-              ...input,
-              status: input.status?.join(','),
-            },
-          })
+        .input(scheduleEventsListInputSchema)
+        .query(async ({ ctx, input }) => {
+          try {
+            return await listScheduleEvents(
+              ctx.supabase,
+              ctx.tenantId!,
+              ctx.userId!,
+              ctx.role!,
+              ctx.patientId,
+              input as Record<string, unknown>
+            )
+          } catch (err) {
+            throw toTRPCError(err)
+          }
         }),
 
       create: mobileScheduleProcedure
-      .input(scheduleEventCreateInputSchema)
-      .mutation(async ({ ctx, input }) => {
-        return forwardToLegacyApi({
-          route: 'mobile.schedule.events.create',
-          method: 'POST',
-          headers: ctx.headers,
-          body: input,
-          })
+        .input(scheduleEventCreateInputSchema)
+        .mutation(async ({ ctx, input }) => {
+          try {
+            return await createScheduleEvent(
+              ctx.supabase,
+              ctx.tenantId!,
+              ctx.userId!,
+              ctx.role!,
+              ctx.patientId,
+              input as Record<string, unknown>
+            )
+          } catch (err) {
+            throw toTRPCError(err)
+          }
         }),
 
       update: mobileScheduleProcedure
         .input(scheduleEventUpdateInputSchema)
-      .mutation(async ({ ctx, input }) => {
-        const { id, ...updates } = input
-        return forwardToLegacyApi({
-          route: 'mobile.schedule.events.update',
-          method: 'PATCH',
-          headers: ctx.headers,
-          params: { id },
-          body: updates,
-        })
-      }),
+        .mutation(async ({ ctx, input }) => {
+          try {
+            const { id, ...updates } = input
+            return await updateScheduleEvent(
+              ctx.supabase,
+              ctx.tenantId!,
+              ctx.userId!,
+              ctx.role!,
+              ctx.patientId,
+              id,
+              updates as Record<string, unknown>
+            )
+          } catch (err) {
+            throw toTRPCError(err)
+          }
+        }),
 
       setStatus: mobileScheduleProcedure
-      .input(scheduleEventSetStatusInputSchema)
-      .mutation(async ({ ctx, input }) => {
-        return forwardToLegacyApi({
-          route: 'mobile.schedule.events.setStatus',
-          method: 'POST',
-          headers: ctx.headers,
-          params: { id: input.id },
-          body: { status: input.status },
-        })
-      }),
+        .input(scheduleEventSetStatusInputSchema)
+        .mutation(async ({ ctx, input }) => {
+          try {
+            return await setScheduleEventStatus(
+              ctx.supabase,
+              ctx.tenantId!,
+              ctx.userId!,
+              ctx.role!,
+              ctx.patientId,
+              input.id,
+              input.status
+            )
+          } catch (err) {
+            throw toTRPCError(err)
+          }
+        }),
     }),
   }),
 
@@ -217,12 +291,11 @@ export const mobileRouter = router({
     delta: tenantProcedure
       .input(mobileSyncDeltaInputSchema)
       .mutation(async ({ ctx, input }) => {
-        return forwardToLegacyApi({
-          route: 'mobile.sync.delta',
-          method: 'POST',
-          headers: ctx.headers,
-          body: input,
-        })
+        try {
+          return await getDeltaSync(ctx.tenantId!, input)
+        } catch (err) {
+          throw toTRPCError(err)
+        }
       }),
   }),
 
@@ -230,23 +303,33 @@ export const mobileRouter = router({
     init: reportUploadProcedure
       .input(mobileUploadInitInputSchema)
       .mutation(async ({ ctx, input }) => {
-        return forwardToLegacyApi({
-          route: 'mobile.upload.init',
-          method: 'POST',
-          headers: ctx.headers,
-          body: input,
-        })
+        try {
+          const uploadDecision = await authorizeAccess({
+            action: 'report.upload',
+            userId: ctx.userId!,
+            tenantId: ctx.tenantId!,
+            role: ctx.role,
+          })
+          if (!uploadDecision.allowed) {
+            throw new Error('FORBIDDEN:Access denied by authorization policy')
+          }
+          const session = await createUploadSession(ctx.tenantId!, ctx.userId!, input)
+          return { data: session }
+        } catch (err) {
+          throw toTRPCError(err)
+        }
       }),
 
     status: reportUploadProcedure
       .input(mobileUploadStatusInputSchema)
       .query(async ({ ctx, input }) => {
-        return forwardToLegacyApi({
-          route: 'mobile.upload.status',
-          method: 'GET',
-          headers: ctx.headers,
-          params: { id: input.id },
-        })
+        try {
+          const session = await getUploadSession(input.id, ctx.userId!)
+          if (!session) throw new Error('Upload session not found')
+          return { data: session }
+        } catch (err) {
+          throw toTRPCError(err)
+        }
       }),
   }),
 
@@ -254,23 +337,29 @@ export const mobileRouter = router({
     register: tenantProcedure
       .input(mobilePushRegisterInputSchema)
       .mutation(async ({ ctx, input }) => {
-        return forwardToLegacyApi({
-          route: 'mobile.push.register',
-          method: 'POST',
-          headers: ctx.headers,
-          body: input,
-        })
+        try {
+          await registerPushToken(
+            ctx.userId!,
+            ctx.tenantId!,
+            input.token,
+            input.platform,
+            input.device_info
+          )
+          return { success: true }
+        } catch (err) {
+          throw toTRPCError(err)
+        }
       }),
 
     unregister: tenantProcedure
       .input(mobilePushUnregisterInputSchema)
       .mutation(async ({ ctx, input }) => {
-        return forwardToLegacyApi({
-          route: 'mobile.push.unregister',
-          method: 'POST',
-          headers: ctx.headers,
-          body: input,
-        })
+        try {
+          await unregisterPushToken(ctx.userId!, input.token)
+          return { success: true }
+        } catch (err) {
+          throw toTRPCError(err)
+        }
       }),
   }),
 })
