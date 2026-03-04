@@ -3,7 +3,7 @@
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { FormEvent, useState } from 'react'
-import { CalendarIcon, Mail, Phone, Plus, Search, User } from 'lucide-react'
+import { CalendarIcon, Mail, Phone, Plus, Search, User, Filter, X } from 'lucide-react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { Calendar } from '@/components/ui/calendar'
@@ -24,6 +24,13 @@ import {
 } from '@/components/ui/input-group'
 import { Label } from '@/components/ui/label'
 import { Popover, PopoverPopup, PopoverTrigger } from '@/components/ui/popover'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
 import {
   Sheet,
   SheetDescription,
@@ -69,9 +76,9 @@ const INITIAL_NEW_PATIENT_FORM: NewPatientFormState = {
 
 const SHEET_CONTROL_RADIUS_CLASS = 'rounded-lg'
 const SHEET_FIELD_INPUT_CLASS =
-  `h-10 ${SHEET_CONTROL_RADIUS_CLASS} [&_[data-slot=input]]:h-10 [&_[data-slot=input]]:leading-10`
-const SHEET_INPUT_GROUP_CLASS = `h-10 ${SHEET_CONTROL_RADIUS_CLASS}`
-const SHEET_SELECT_TRIGGER_CLASS = `h-10 w-full ${SHEET_CONTROL_RADIUS_CLASS} bg-background`
+  `h-10 ${SHEET_CONTROL_RADIUS_CLASS} flex items-center`
+const SHEET_INPUT_GROUP_CLASS = `h-10 ${SHEET_CONTROL_RADIUS_CLASS} flex items-center`
+const SHEET_SELECT_TRIGGER_CLASS = `h-10 w-full ${SHEET_CONTROL_RADIUS_CLASS} bg-background flex items-center`
 const SHEET_TEXTAREA_CLASS =
   `min-h-[88px] w-full ${SHEET_CONTROL_RADIUS_CLASS} border border-input bg-background px-3 py-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring`
 
@@ -168,6 +175,10 @@ export function PatientsIndexPageContent({
   const [isDobPopoverOpen, setIsDobPopoverOpen] = useState(false)
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [newPatientForm, setNewPatientForm] = useState<NewPatientFormState>(INITIAL_NEW_PATIENT_FORM)
+  const [searchQuery, setSearchQuery] = useState('')
+  const [isFilterOpen, setIsFilterOpen] = useState(false)
+  const [ageRange, setAgeRange] = useState<{ min: string, max: string }>({ min: '', max: '' })
+  const [genderFilter, setGenderFilter] = useState<string>('all')
   const selectedGenderOption = getSelectedOption(GENDER_OPTIONS, newPatientForm.gender)
   const selectedBloodGroupOption = getSelectedOption(BLOOD_GROUP_OPTIONS, newPatientForm.bloodGroup)
 
@@ -225,6 +236,8 @@ export function PatientsIndexPageContent({
                 id="patient-search-input"
                 placeholder="Search patients..."
                 className="text-sm font-medium"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
               />
               <InputGroupAddon align="inline-start">
                 <InputGroupText>
@@ -233,20 +246,140 @@ export function PatientsIndexPageContent({
               </InputGroupAddon>
             </InputGroup>
           </div>
-          {createHref ? (
-            <Button
-              className="h-10 rounded-md px-4 font-medium"
-              onClick={() => setIsCreateSheetOpen(true)}
-            >
-              <Plus className="mr-2 h-4 w-4" />
-              Add Patient
-            </Button>
-          ) : null}
+          
+          <div className="flex items-center gap-2">
+            <Popover open={isFilterOpen} onOpenChange={setIsFilterOpen}>
+              <PopoverTrigger
+                render={<Button type="button" variant="outline" className="h-10 rounded-md px-4 font-medium" />}
+              >
+                <Filter className="mr-2 h-4 w-4" />
+                Filters
+              </PopoverTrigger>
+              <PopoverPopup className="w-80 p-4" align="end">
+                <div className="flex justify-between items-center mb-4">
+                  <h3 className="font-semibold text-zinc-900 dark:text-zinc-100">Filter</h3>
+                  <Button variant="ghost" size="icon" className="h-6 w-6 rounded-full" onClick={() => setIsFilterOpen(false)}>
+                    <X className="h-4 w-4" />
+                  </Button>
+                </div>
+
+                <div className="space-y-4">
+                  <div className="space-y-2">
+                    <div className="flex justify-between items-center">
+                      <Label>Age Range</Label>
+                      <button 
+                        type="button"
+                        className="text-blue-600 dark:text-blue-400 text-xs hover:underline"
+                        onClick={() => setAgeRange({ min: '', max: '' })}
+                      >
+                        Clear
+                      </button>
+                    </div>
+                    <div className="flex gap-2">
+                       <Input 
+                         placeholder="Min age" 
+                         type="number" 
+                         value={ageRange.min}
+                         onChange={(e) => setAgeRange(prev => ({ ...prev, min: e.target.value }))}
+                       />
+                       <Input 
+                         placeholder="Max age" 
+                         type="number" 
+                         value={ageRange.max}
+                         onChange={(e) => setAgeRange(prev => ({ ...prev, max: e.target.value }))}
+                       />
+                    </div>
+                  </div>
+
+                  <div className="space-y-2">
+                    <div className="flex justify-between items-center">
+                      <Label>Gender</Label>
+                      <button 
+                        type="button"
+                        className="text-blue-600 dark:text-blue-400 text-xs hover:underline"
+                        onClick={() => setGenderFilter('all')}
+                      >
+                        Clear
+                      </button>
+                    </div>
+                    <Select value={genderFilter} onValueChange={setGenderFilter}>
+                      <SelectTrigger className="w-full bg-white dark:bg-zinc-900">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent className="z-[70]" popupClassName="min-w-[140px]">
+                        <SelectItem value="all">All Genders</SelectItem>
+                        <SelectItem value="female">Female</SelectItem>
+                        <SelectItem value="male">Male</SelectItem>
+                        <SelectItem value="other">Other</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                </div>
+
+                <div className="mt-6 flex justify-between gap-3">
+                  <Button 
+                    type="button"
+                    variant="outline" 
+                    className="flex-1"
+                    onClick={() => {
+                      setAgeRange({ min: '', max: '' })
+                      setGenderFilter('all')
+                    }}
+                  >
+                    Reset
+                  </Button>
+                  <Button 
+                    type="button"
+                    className="flex-1 bg-blue-600 text-white hover:bg-blue-700 dark:bg-blue-600 dark:hover:bg-blue-700"
+                    onClick={() => setIsFilterOpen(false)}
+                  >
+                    Apply Now
+                  </Button>
+                </div>
+              </PopoverPopup>
+            </Popover>
+
+            {createHref ? (
+              <Button
+                className="h-10 rounded-md px-4 font-medium"
+                onClick={() => setIsCreateSheetOpen(true)}
+              >
+                <Plus className="mr-2 h-4 w-4" />
+                Add Patient
+              </Button>
+            ) : null}
+          </div>
         </div>
       </div>
 
       <div className="max-w-[1800px] mx-auto grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-        {patients.map((patient) => {
+        {patients.filter((patient) => {
+          if (searchQuery.trim()) {
+            const query = searchQuery.toLowerCase().trim();
+            if (
+              !patient.name.toLowerCase().includes(query) &&
+              !patient.patientId.toLowerCase().includes(query)
+            ) {
+              return false;
+            }
+          }
+          
+          if (ageRange.min) {
+            const min = parseInt(ageRange.min, 10);
+            if (!isNaN(min) && patient.age < min) return false;
+          }
+          
+          if (ageRange.max) {
+            const max = parseInt(ageRange.max, 10);
+            if (!isNaN(max) && patient.age > max) return false;
+          }
+          
+          if (genderFilter !== 'all' && patient.gender.toLowerCase() !== genderFilter.toLowerCase()) {
+            return false;
+          }
+          
+          return true;
+        }).map((patient) => {
           const config = visitTypeConfig[patient.visitType] || visitTypeConfig.Consultation
           const IconComponent = config.icon
 
@@ -256,7 +389,7 @@ export function PatientsIndexPageContent({
               key={patient.id}
               className="group block"
             >
-              <div className="bg-white/60 dark:bg-zinc-900/40 backdrop-blur-xl rounded-[28px] p-6 shadow-xl shadow-black/5 dark:shadow-black/20 border border-zinc-200/50 dark:border-white/5 transition-all duration-300 hover:shadow-2xl hover:-translate-y-1 h-full flex flex-col relative overflow-hidden">
+              <div className="bg-white/60 dark:bg-zinc-900/40 backdrop-blur-xl rounded-2xl p-6 shadow-lg shadow-black/5 dark:shadow-black/20 border border-zinc-200/50 dark:border-white/5 transition-all duration-300 hover:shadow-xl hover:-translate-y-0.5 h-full flex flex-col relative overflow-hidden">
                 {/* Decorative glow */}
                 <div className="absolute top-0 right-0 -mr-8 -mt-8 w-32 h-32 rounded-full bg-blue-500/5 dark:bg-blue-500/10 blur-2xl group-hover:bg-blue-500/10 dark:group-hover:bg-blue-500/20 transition-colors" />
 
@@ -323,7 +456,7 @@ export function PatientsIndexPageContent({
             </SheetHeader>
 
             <SheetPanel>
-              <form id="new-patient-intake-form" className="grid grid-cols-1 gap-4 md:grid-cols-2" onSubmit={(event) => void handleCreatePatient(event)}>
+              <form id="new-patient-intake-form" className="grid grid-cols-1 gap-x-4 gap-y-6 md:grid-cols-2" onSubmit={(event) => void handleCreatePatient(event)}>
                 <div className="space-y-1.5">
                   <Label htmlFor="sheet-first-name">First name</Label>
                   <Input
