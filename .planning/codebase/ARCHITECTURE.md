@@ -43,14 +43,14 @@ Khanect OMNI/
 │   │       │   │   ├── trpc.ts         # Procedure hierarchy
 │   │       │   │   ├── router.ts       # appRouter { schedule, mobile, abdm }
 │   │       │   │   └── routers/        # Domain routers
-│   │       │   └── legacy-api/         # Internalized route handlers (NOT public)
-│   │       │       ├── dispatch.ts     # LegacyRouteKey dispatch table
-│   │       │       └── v1/             # Actual handler functions
 │   │       ├── lib/
 │   │       │   ├── trpc/client.ts      # Web tRPC client
-│   │       │   ├── auth/               # Token manager, JWT, auth-fetch
+│   │       │   ├── auth/               # Token manager, JWT, auth-fetch, OpenFGA
 │   │       │   ├── abdm/               # ABDM adapter + FHIR mapper
-│   │       │   ├── schedule/           # Schedule utilities
+│   │       │   ├── compliance/         # Consent manager, audit logger
+│   │       │   ├── mobile/             # Mobile service modules (tasks, wards, alerts, scan, patients, schedule)
+│   │       │   ├── notifications/      # Push token management
+│   │       │   ├── schedule/           # Schedule service, mapper, parsers
 │   │       │   └── supabase/           # Supabase client (server, client, service-role)
 │   │       ├── features/               # Domain feature modules
 │   │       ├── components/             # Shared UI components
@@ -120,8 +120,7 @@ flowchart LR
         MW[Edge Middleware<br/>src/middleware/index.ts]
         TRPC["/api/trpc handler<br/>src/app/api/trpc/[trpc]/route.ts"]
         ROUTERS[tRPC Routers<br/>src/server/trpc/routers/*]
-        LEGACY[Legacy Dispatch<br/>src/server/legacy-api/dispatch.ts]
-        HANDLERS[Route Handlers<br/>src/server/legacy-api/v1/*]
+        SERVICES[Service Modules<br/>src/lib/mobile/*, schedule/*, abdm/*, compliance/*]
     end
 
     subgraph "Go Backend (services/backend)"
@@ -144,9 +143,9 @@ flowchart LR
     MW -->|"parses JWT, injects<br/>X-User-ID, X-Tenant-ID,<br/>X-User-Role headers"| TRPC
 
     TRPC --> ROUTERS
-    ROUTERS -->|"forwardToLegacyApi()"| LEGACY
-    LEGACY --> HANDLERS
-    HANDLERS -->|"HTTP to Go backend"| AUTH
+    ROUTERS -->|"direct calls"| SERVICES
+    SERVICES -->|"Supabase queries"| DB
+    SERVICES -->|"HTTP to Go backend"| AUTH
 
     AUTH -->|"verifies JWT signature"| TENANT
     TENANT -->|"SET app.current_tenant"| RBAC
@@ -160,9 +159,9 @@ flowchart LR
 **Reading the diagram:**
 - **All three clients** (web + both mobile apps) call the same `/api/trpc` endpoint via tRPC proxy clients
 - **Edge middleware** runs first on every request — parses JWT, injects auth headers
-- **tRPC routers** receive typed procedure calls, then delegate to internalized legacy route handlers via `forwardToLegacyApi()` + `dispatchLegacyApiRequest()`
-- **Legacy handlers** (`server/legacy-api/v1/*`) are NOT public routes — they are internal functions called in-process by the dispatch table
-- **Go backend** receives HTTP requests from the handlers, passing through the 3-step middleware chain (auth -> tenant -> RBAC) before domain handlers
+- **tRPC routers** receive typed procedure calls, then call service modules directly with context (supabase, tenantId, userId, role, patientId)
+- **Service modules** (`lib/mobile/*`, `lib/schedule/*`, `lib/abdm/*`, `lib/compliance/*`) contain business logic, OpenFGA authorization checks, and Supabase queries
+- **Go backend** receives HTTP requests from services, passing through the 3-step middleware chain (auth -> tenant -> RBAC) before domain handlers
 - **AI service** runs independently, calls Go backend through its own HTTP client
 
 ## Client Layer
@@ -220,9 +219,25 @@ Role resolution for this chain is centralized in
 `src/lib/auth/role-capabilities.ts` with effective-role precedence:
 `role_override -> role`.
 
-### Legacy Bridge
+### Service Architecture
 
-tRPC routers don't implement business logic directly. They call `forwardToLegacyApi()` which dispatches to internal handler functions under `server/legacy-api/v1/`. This bridge enables incremental migration — the handlers are the same code that used to be public `/api/v1/*` routes, now internalized.
+tRPC routers call service modules directly with the context they already have (supabase client, tenantId, userId, role, patientId). Service modules under `src/lib/` contain the business logic:
+
+| Module | Responsibility |
+|---|---|
+| `lib/mobile/tasks/service.ts` | Task CRUD scoped to assigned user |
+| `lib/mobile/wards/service.ts` | Ward/bed occupancy aggregation |
+| `lib/mobile/alerts/service.ts` | Composite alerts (urgent tasks + allergies) |
+| `lib/mobile/scan/service.ts` | Barcode lookup with OpenFGA `scan.lookup` |
+| `lib/mobile/patients/service.ts` | Patient CRUD with OpenFGA (read/register/edit_profile/edit_clinical) |
+| `lib/mobile/schedule/service.ts` | Mobile schedule with patient/provider auto-scoping |
+| `lib/schedule/service.ts` | Core schedule (list/create/update appointments, conflict detection) |
+| `lib/abdm/adapter.ts` | ABDM health records discovery + FHIR R4 bundle generation |
+| `lib/compliance/consent/consent-manager.ts` | Consent lifecycle (request/grant/revoke/verify) |
+| `lib/compliance/audit/audit-logger.ts` | Audit trail queries |
+| `lib/mobile/sync/delta-sync.ts` | Incremental entity sync for offline-first mobile |
+| `lib/mobile/upload/chunked-upload.ts` | Chunked file upload sessions |
+| `lib/notifications/push.ts` | Push token registration/management |
 
 ### Health Probes
 
@@ -311,14 +326,11 @@ A concrete example — a staff member on the mobile app books an appointment:
 2. **Edge middleware** (`src/middleware/index.ts`) parses JWT, injects `X-User-ID`, `X-Tenant-ID`, `X-User-Role` headers
 3. **tRPC context** (`server/trpc/context.ts`) resolves user from Supabase, builds `TrpcContext`
 4. **`roleProcedure`** checks that `staff` role is allowed for this procedure
-5. **`forwardToLegacyApi()`** dispatches to the internalized schedule handler
-6. **Handler** sends HTTP request to Go backend's `/appointments` endpoint
-7. **Go `auth/middleware.go`** verifies JWT signature and checks expiry
-8. **Go `tenant/middleware.go`** runs `SET app.current_tenant = '<hospital-uuid>'`
-9. **Go `rbac/middleware.go`** checks staff permissions
-10. **Go `appointments/service.go`** inserts the appointment — RLS scopes to correct hospital
+5. **tRPC router** calls `createScheduleEvent()` from `lib/mobile/schedule/service.ts` with context
+6. **Service module** runs OpenFGA `authorizeAccess()` check, then calls `createScheduleAppointment()` from `lib/schedule/service.ts`
+7. **Schedule service** validates input, checks conflicts, inserts appointment via Supabase (RLS scopes to correct hospital)
 
-For mobile/admin schedule and patient/upload flows, legacy handlers also run
+For schedule, patient, scan, and upload flows, service modules call
 `authorizeAccess()` from `src/lib/auth/openfga.ts` before side-effecting operations.
 
 ```mermaid
@@ -327,7 +339,7 @@ flowchart TD
 
     subgraph "Next.js BFF"
         B[Edge Middleware] -->|"inject X-User-ID,<br/>X-Tenant-ID, X-User-Role"| C[tRPC Router + Procedure]
-        C -->|"forwardToLegacyApi()"| D[Legacy Handler -> HTTP to Go]
+        C -->|"direct call with context"| D[Service Module + OpenFGA check]
     end
 
     subgraph "Go Backend Middleware Chain"
@@ -363,7 +375,7 @@ Authorization is now split into two layers:
 | Coarse route gate | Persona-level role access | `roleProcedure()` + `role-capabilities.ts` |
 | Fine-grained action gate | Resource and context checks | `authorizeAccess()` in `lib/auth/openfga.ts` |
 
-OpenFGA-backed actions currently integrated in web legacy handlers include:
+OpenFGA-backed actions currently integrated in service modules include:
 
 - `patient.read`, `patient.register`, `patient.edit_profile`, `patient.edit_clinical`
 - `appointment.book`, `appointment.update`

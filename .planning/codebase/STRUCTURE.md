@@ -1,7 +1,7 @@
 # Repository Structure
 
-**Analysis Date:** 2026-03-03
-**Post:** Priorities 1-6 completed (pnpm + Nx, tRPC, AI runtime, offline-first, Encore migrations, Redis, job queue, CI/CD, EAS)
+**Analysis Date:** 2026-03-05
+**Post:** Priorities 1-7 completed + legacy bridge removed
 
 ## How Files Connect Across Directories
 
@@ -10,9 +10,9 @@
 1. `apps/web/src/features/{domain}/` — UI components + hooks
 2. calls `apps/web/src/lib/trpc/client.ts` — tRPC proxy client (`getWebTrpcClient()`)
 3. sends typed procedure call to `/api/trpc` — handled by `src/app/api/trpc/[trpc]/route.ts`
-4. tRPC router (`src/server/trpc/routers/*`) calls `forwardToLegacyApi()`
-5. dispatches to `src/server/legacy-api/v1/*` handler (in-process, not HTTP)
-6. handler calls `services/backend/` over HTTP — Go auth -> tenant -> rbac -> domain handler
+4. tRPC router (`src/server/trpc/routers/*`) calls service modules directly with context (supabase, tenantId, userId, role, patientId)
+5. service module (`src/lib/mobile/*`, `src/lib/schedule/*`, etc.) runs business logic + Supabase queries
+6. some flows call `services/backend/` over HTTP — Go auth -> tenant -> rbac -> domain handler
 7. queries PostgreSQL — schema defined in `supabase/migrations/`
 
 **Mobile app request:**
@@ -128,24 +128,14 @@ src/app/api/
 ### Server Layer (BFF)
 
 ```text
-src/server/
-├── trpc/
-│   ├── context.ts                  # TrpcContext: supabase, userId, tenantId, role
-│   ├── trpc.ts                     # Procedure hierarchy (public -> authed -> tenant -> role)
-│   ├── router.ts                   # appRouter { schedule, mobile, abdm }
-│   ├── legacy-proxy.ts             # forwardToLegacyApi() bridge
-│   ├── legacy-proxy.test.ts
-│   └── routers/
-│       ├── schedule.ts             # events.list / .create / .update
-│       ├── mobile.ts               # tasks, patients, wards, alerts, scan, schedule, sync, upload, push
-│       └── abdm.ts                 # audit, consent, healthRecords
-│
-└── legacy-api/
-    ├── dispatch.ts                 # dispatchLegacyApiRequest() — 27 route keys
-    └── v1/
-        ├── abdm/                   # audit/log, consent/[id], consent/request, health-records/*
-        ├── mobile/                 # alerts, patients, push, scan, schedule, sync, tasks, upload, wards
-        └── schedule/               # events, events/[id], route
+src/server/trpc/
+├── context.ts                      # TrpcContext: supabase, userId, tenantId, role, patientId
+├── trpc.ts                         # Procedure hierarchy (public -> authed -> tenant -> role)
+├── router.ts                       # appRouter { schedule, mobile, abdm }
+└── routers/
+    ├── schedule.ts                 # events.list / .create / .update (calls lib/schedule/service.ts)
+    ├── mobile.ts                   # 18 routes: tasks, patients, wards, alerts, scan, schedule, sync, upload, push
+    └── abdm.ts                     # 7 routes: audit, consent, healthRecords
 ```
 
 ### Components
@@ -229,6 +219,12 @@ src/lib/
 │   └── trigger.ts                  # Background job trigger
 ├── mobile/
 │   ├── rate-limit.ts               # Mobile API rate limiting
+│   ├── tasks/service.ts            # Task CRUD (list, get, update)
+│   ├── wards/service.ts            # Ward/bed occupancy aggregation
+│   ├── alerts/service.ts           # Composite alerts (urgent tasks + allergies)
+│   ├── scan/service.ts             # Barcode lookup + OpenFGA scan.lookup
+│   ├── patients/service.ts         # Patient CRUD + OpenFGA (read/register/edit)
+│   ├── schedule/service.ts         # Mobile schedule with patient/provider scoping
 │   ├── sync/delta-sync.ts          # Delta sync for offline
 │   └── upload/chunked-upload.ts    # Chunked file upload
 ├── notifications/
@@ -236,8 +232,11 @@ src/lib/
 ├── observability/
 │   └── api-telemetry.ts            # API request telemetry
 ├── schedule/
-│   ├── handlers.ts, index.ts, mapper.ts, mobile-handlers.ts
-│   ├── service.ts, types.ts
+│   ├── service.ts                  # Core schedule CRUD + conflict detection
+│   ├── mapper.ts                   # DB row -> API contract mapping
+│   ├── handlers.ts                 # NextRequest wrappers (web schedule routes)
+│   ├── mobile-handlers.ts          # NextRequest wrappers (mobile schedule routes)
+│   ├── index.ts, types.ts
 └── supabase/
     ├── client.ts                   # Browser Supabase client
     ├── server.ts                   # Server Supabase client
@@ -279,7 +278,6 @@ src/lib/abdm/fhir-mapper.test.ts
 src/lib/mobile/rate-limit.test.ts
 src/lib/schedule/mapper.test.ts
 src/lib/utils.test.ts
-src/server/trpc/legacy-proxy.test.ts
 src/lib/auth/openfga.test.ts
 ```
 

@@ -1,49 +1,53 @@
 # CLAUDE.md - Khanect Omni Health
 
-> Claude Code project instructions. This file is automatically loaded into context.
+> Claude Code project instructions. Automatically loaded into context.
 
 ## Project Overview
 
-Khanect Omni Health is a **multi-tenant hospital management platform** targeting 5-10 hospitals in Hyderabad, India. Polyglot monorepo: TypeScript (frontend + mobile), Go (backend), Python (AI).
+Multi-tenant hospital management platform for 5-10 hospitals in Hyderabad, India. Polyglot monorepo: TypeScript (frontend + mobile), Go (backend), Python (AI).
 
 **Detailed docs:** `.planning/codebase/` — ARCHITECTURE.md, STACK.md, STRUCTURE.md, CONVENTIONS.md, TESTING.md, INTEGRATIONS.md, CONCERNS.md
 
-## Current Status (2026-03-03)
+## Architecture
 
-### Completed
-- **P1:** Baseline tests fixed (349 tests green)
-- **P2:** pnpm + Nx workspace, tRPC at `/api/trpc`, `packages/api-client`, Go stabilization
-- **P3:** AI runtime (Agno + MCP + tools + knowledge + Retell voice)
-- **P4:** Mobile offline-first (WatermelonDB + sync workers + conflict resolution)
-- **P5 local:** Encore per-service migrations, Redis refactor (ioredis/go-redis), job queue (SKIP LOCKED)
-- **P6:** GitHub Actions CI/CD (ci + staging + production), Mobile EAS build profiles
-- **P7:** Web authorization hardening with centralized role capabilities and OpenFGA RBAC + ABAC checks (patient/upload/schedule)
+```
+Client (web/mobile) → /api/trpc → tRPC routers → service modules (lib/) → Supabase + Go backend
+```
 
-### Remaining Work
+- **Web:** Next.js 16 dashboard (`apps/web/`)
+- **Mobile:** Expo/React Native — patient (`apps/mobile-patient/`) + staff (`apps/mobile-staff/`)
+- **Backend:** Go modular monolith with Encore.go (`services/backend/`)
+- **AI:** FastAPI + Agno agents (`services/ai/`)
+- **Database:** PostgreSQL via Supabase Cloud (not yet self-hosted)
 
-#### 5.1 — Self-hosted Supabase on DOKS BLR1 (requires DigitalOcean credentials)
-- Helm chart / K8s manifests in `infra/k8s/base/supabase/`
-- BLR1 region for DPDP Act compliance
-- PostgreSQL 16, GoTrue Auth, Storage, Realtime
-- Data migration from Supabase Cloud -> self-hosted
-- Backup pipeline to DO Spaces BLR1
+### Key file locations
 
-#### 6.3 — Mobile EAS submit credentials (scaffolded, needs accounts)
-- Apple: `appleId`, `ascAppId`, `appleTeamId` in `eas.json`
-- Android: `serviceAccountKeyPath` (Google Play service account)
+| What | Where |
+|---|---|
+| tRPC routers | `apps/web/src/server/trpc/routers/{schedule,mobile,abdm}.ts` |
+| tRPC context | `apps/web/src/server/trpc/context.ts` — provides `supabase`, `userId`, `tenantId`, `role`, `patientId` |
+| Service modules | `apps/web/src/lib/{mobile/*,schedule/*,abdm/*,compliance/*}` |
+| OpenFGA auth | `apps/web/src/lib/auth/openfga.ts` — `authorizeAccess()` |
+| Role capabilities | `apps/web/src/lib/auth/role-capabilities.ts` — role sets + guards |
+| Input schemas | `packages/api-client/src/schemas.ts` — Zod schemas for all tRPC procedures |
+| Shared package | `packages/shared/` — validators, env loaders |
+| DB migrations | `supabase/migrations/` |
 
-#### 7.1 - OpenFGA rollout completion
-- OpenFGA adapter and auth wiring are in place in web handlers
-- `OPENFGA_ENFORCEMENT_MODE` supports `disabled`, `shadow`, `enforce`
-- Production rollout still requires store/model tuple strategy validation before full `enforce`
+## Current State (2026-03-05)
 
-#### Known tech debt
+Priorities 1-7 complete. Legacy bridge removed — all tRPC routers call service modules directly.
+
+### Remaining work
+- **5.1:** Self-hosted Supabase on DOKS BLR1 (blocked on DigitalOcean credentials)
+- **6.3:** Mobile EAS submit credentials (needs Apple/Google accounts)
+- **7.1:** OpenFGA enforce mode rollout (adapter works, needs tuple strategy validation)
+
+### Known tech debt
 - `services/backend/jobs/` — no test files
-- Mobile tRPC clients — `createTRPCProxyClient<any>` (untyped)
+- Mobile tRPC clients use `createTRPCProxyClient<any>` (untyped)
 - Root `package.json` — some scripts still reference `bun run --filter`
 - Non-blocking lint/build warnings across targets
-- Legacy bridge: 27 route keys in `forwardToLegacyApi()` to collapse eventually
-- OpenFGA model and tuple lifecycle are not yet automated in infra/deploy pipelines
+- OpenFGA model/tuple lifecycle not automated in deploy pipelines
 
 ## Commands
 
@@ -65,6 +69,19 @@ cd services/backend && go test ./...
 cd services/ai && pytest
 ```
 
+### Test expectations
+- **web, mobile-patient, mobile-staff:** Should pass clean
+- **shared:test:** May fail on `load-web-env.test.ts` without `.env` — pre-existing, not a regression
+- **ai:test:** May fail without `JWT_SECRET` env var — pre-existing, not a regression
+
+## Conventions
+
+- **Commits:** Conventional commits (`feat`, `fix`, `refactor`, `test`, `docs`, `chore`) with scope
+- **Toolchain:** pnpm + Nx — do not use Bun
+- **API:** All traffic through `/api/trpc` — no public REST routes
+- **Auth flow:** Edge middleware parses JWT → tRPC context resolves user → `roleProcedure` gates → service module runs `authorizeAccess()` for fine-grained checks
+- **OpenFGA modes:** `OPENFGA_ENFORCEMENT_MODE` = `disabled` | `shadow` | `enforce`
+
 ## Hard Rules
 
 ### Compliance
@@ -80,5 +97,3 @@ cd services/ai && pytest
 - Never skip JWT validation in API routes
 - Never mix tenant data across requests
 - Never commit `.env` files or API keys
-- Never introduce new public `/api/v1/*` routes — all traffic goes through `/api/trpc`
-- pnpm + Nx are the active toolchain — do not use Bun

@@ -1,7 +1,7 @@
 # Codebase Concerns
 
-**Analysis Date:** 2026-03-03
-**Post:** Priorities 1-7 completed (except 5.1 infra deployment and OpenFGA enforce cutover)
+**Analysis Date:** 2026-03-05
+**Post:** Priorities 1-7 completed + legacy bridge removed (except 5.1 infra deployment and OpenFGA enforce cutover)
 
 ## High-Priority Concerns
 
@@ -10,15 +10,11 @@
    - Requires DigitalOcean credentials to proceed.
    - Impact: DPDP Act data residency compliance depends on this.
 
-2. **Legacy bridge overhead**
-   - tRPC routers delegate to internalized legacy handlers via `forwardToLegacyApi()` + `dispatchLegacyApiRequest()` (27 route keys). These handlers are the old `/api/v1/*` code, now internal.
-   - Impact: Extra indirection layer. Should be collapsed once all handlers are migrated to native tRPC procedures.
-
-3. **Warning debt after strict gate pass**
+2. **Warning debt after strict gate pass**
    - Strict gate is green, but non-trivial warning volume remains in web/mobile/ai targets.
    - Impact: Reduced signal-to-noise in CI, potential hidden regressions.
 
-4. **Job queue has no tests**
+3. **Job queue has no tests**
    - `services/backend/jobs/` compiles but has `[no test files]`.
    - Impact: Untested production code path.
 
@@ -44,6 +40,7 @@
 
 ## Resolved (since last analysis)
 
+- ~~Legacy bridge overhead (27 route keys)~~ — All tRPC routers now call service modules directly. `legacy-api/`, `legacy-proxy.ts`, mobile API clients deleted.
 - ~~AI service remains scaffold-level~~ — Priority 3 completed (Agno, MCP, tools, knowledge, Retell)
 - ~~CI/CD standardization gap~~ — Priority 6 completed (GitHub Actions ci/staging/production workflows)
 - ~~Mobile offline-first not implemented~~ — Priority 4 completed (WatermelonDB + sync workers)

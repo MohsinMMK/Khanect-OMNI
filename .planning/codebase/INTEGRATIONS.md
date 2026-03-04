@@ -28,7 +28,7 @@
 - **Adapter:** `apps/web/src/lib/auth/openfga.ts` (`authorizeAccess`)
 - **Mode env var:** `OPENFGA_ENFORCEMENT_MODE` (`disabled` | `shadow` | `enforce`)
 - **Config env vars:** `OPENFGA_API_URL`, `OPENFGA_STORE_ID`, `OPENFGA_AUTHORIZATION_MODEL_ID`, `OPENFGA_API_TOKEN`
-- **Current usage:** Patient, schedule, scan, and upload mobile/admin legacy handlers
+- **Current usage:** Patient, schedule, scan, and upload service modules
 - **Behavior:** `enforce` mode denies when OpenFGA denies/errors or is not configured
 
 ### Notification and Messaging
@@ -43,15 +43,14 @@
 External clients (web, mobile)
   └── /api/trpc (single public endpoint)
        └── tRPC routers (schedule, mobile, abdm)
-            └── forwardToLegacyApi() bridge
-                 └── Internalized legacy handlers (server/legacy-api/v1/*)
-                      └── HTTP to Go backend (services/backend/)
+            └── Service modules (src/lib/mobile/*, schedule/*, abdm/*, compliance/*)
+                 └── Supabase queries + HTTP to Go backend (services/backend/)
 ```
 
 - All external traffic enters through `/api/trpc`
-- Legacy server route handlers are internalized under `src/server/legacy-api/*` (not public)
-- `packages/api-client` provides `createApiTrpcProxyClient()` factory and all 27 Zod input schemas
-- Handler-level OpenFGA checks are executed in web legacy handlers after role gates and before domain side effects
+- tRPC routers call service modules directly with context (supabase, tenantId, userId, role, patientId)
+- `packages/api-client` provides `createApiTrpcProxyClient()` factory and all Zod input schemas
+- OpenFGA checks are executed in service modules after role gates and before domain side effects
 
 ## AI Integration
 

@@ -19,7 +19,6 @@
   - `src/lib/utils.test.ts` — utility functions
   - `src/features/fulfillment/lib/board-adapter.test.ts` — fulfillment board
   - `src/features/fulfillment/lib/board-domain.test.ts` — board domain logic
-  - `src/server/trpc/legacy-proxy.test.ts` — tRPC-to-legacy bridge
   - `src/test/integration/auth.test.ts` — auth integration
   - `src/test/integration/routing.test.ts` — route middleware
   - `src/test/security/phase22-security.test.ts` — security validation
