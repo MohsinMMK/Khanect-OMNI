@@ -12,7 +12,7 @@ function InputGroup({
     <div
       data-slot="input-group"
       className={cn(
-        "relative inline-flex w-full rounded-md border border-input bg-background not-dark:bg-clip-padding text-foreground shadow-xs/5 ring-ring/24 transition-shadow before:pointer-events-none before:absolute before:inset-0 before:rounded-[calc(var(--radius-md)-1px)] not-has-disabled:not-has-focus-visible:not-has-aria-invalid:before:shadow-[0_1px_--theme(--color-black/4%)] has-focus-visible:has-aria-invalid:border-destructive/64 has-focus-visible:has-aria-invalid:ring-destructive/16 has-aria-invalid:border-destructive/36 has-focus-visible:border-ring has-disabled:opacity-64 has-focus-visible:ring-[3px] dark:bg-input/32 dark:not-has-disabled:not-has-focus-visible:not-has-aria-invalid:before:shadow-[0_-1px_--theme(--color-white/6%)] [&:has([data-slot=input-group-addon][data-align=inline-start])_[data-slot=input]]:ps-9 [&:has([data-slot=input-group-addon][data-align=inline-end])_[data-slot=input]]:pe-9",
+        "relative flex items-center w-full rounded-md border border-input bg-background not-dark:bg-clip-padding text-foreground shadow-xs/5 ring-ring/24 transition-shadow before:pointer-events-none before:absolute before:inset-0 before:rounded-[calc(var(--radius-md)-1px)] not-has-disabled:not-has-focus-visible:not-has-aria-invalid:before:shadow-[0_1px_--theme(--color-black/4%)] has-focus-visible:has-aria-invalid:border-destructive/64 has-focus-visible:has-aria-invalid:ring-destructive/16 has-aria-invalid:border-destructive/36 has-focus-visible:border-ring has-disabled:opacity-64 has-focus-visible:ring-[3px] dark:bg-input/32 dark:not-has-disabled:not-has-focus-visible:not-has-aria-invalid:before:shadow-[0_-1px_--theme(--color-white/6%)] [&:has([data-slot=input-group-addon][data-align=inline-start])_[data-slot=input-group-input]]:ps-9 [&:has([data-slot=input-group-addon][data-align=inline-end])_[data-slot=input-group-input]]:pe-9",
         className
       )}
       {...props}
@@ -70,7 +70,7 @@ function InputGroupInput({
   return (
     <Input
       unstyled
-      className={cn("w-full rounded-[inherit]", className)}
+      className={cn("w-full rounded-[inherit] flex items-center h-full", className)}
       data-slot="input-group-input"
       {...props}
     />

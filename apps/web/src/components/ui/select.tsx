@@ -61,6 +61,7 @@ function SelectContent({
   className,
   popupClassName,
   children,
+  sideOffset = 4,
   ...props
 }: React.ComponentProps<typeof SelectPrimitive.Positioner> & {
   popupClassName?: string
@@ -69,8 +70,9 @@ function SelectContent({
     <SelectPrimitive.Portal>
       <SelectPrimitive.Positioner
         data-slot="select-content"
+        sideOffset={sideOffset}
         className={cn(
-          "z-50 max-h-[var(--available-height)] min-w-[var(--anchor-width)] max-w-[var(--available-width)]",
+          "z-50 max-h-[var(--available-height)] w-[var(--anchor-width)] min-w-[var(--anchor-width)] max-w-[var(--available-width)]",
           className
         )}
         {...props}
@@ -113,7 +115,7 @@ function SelectItem({
     <SelectPrimitive.Item
       data-slot="select-item"
       className={cn(
-        "focus:bg-accent focus:text-accent-foreground [&_svg:not([class*='text-'])]:text-muted-foreground relative flex h-10 w-full cursor-default items-center gap-2 rounded-lg pr-8 pl-3 text-sm outline-hidden select-none data-[disabled]:pointer-events-none data-[disabled]:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 *:[span]:last:flex *:[span]:last:items-center *:[span]:last:gap-2",
+        "focus:bg-accent focus:text-accent-foreground [data-highlighted]:bg-blue-50 dark:[data-highlighted]:bg-blue-900/20 [data-highlighted]:text-blue-900 dark:[data-highlighted]:text-blue-100 data-[highlighted]:bg-blue-50 dark:data-[highlighted]:bg-blue-900/20 data-[highlighted]:text-blue-900 dark:data-[highlighted]:text-blue-100 [&_svg:not([class*='text-'])]:text-muted-foreground relative flex h-10 w-full cursor-default items-center gap-2 rounded-lg pr-8 pl-3 text-sm outline-hidden select-none data-[disabled]:pointer-events-none data-[disabled]:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 *:[span]:last:flex *:[span]:last:items-center *:[span]:last:gap-2",
         className
       )}
       {...props}
