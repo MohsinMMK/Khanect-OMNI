@@ -6,19 +6,10 @@ resources:
 images:
   - name: registry.digitalocean.com/omni/backend
     newTag: staging
-  - name: registry.digitalocean.com/omni/ai
-    newTag: staging
 patches:
   - target:
       kind: Deployment
       name: backend
-    patch: |-
-      - op: replace
-        path: /spec/replicas
-        value: 1
-  - target:
-      kind: Deployment
-      name: ai-service
     patch: |-
       - op: replace
         path: /spec/replicas

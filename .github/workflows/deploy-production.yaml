@@ -34,17 +34,12 @@ jobs:
       - name: Verify images exist
         run: |
           docker manifest inspect ${{ env.DOCR_REGISTRY }}/backend:${{ inputs.image_tag }}
-          docker manifest inspect ${{ env.DOCR_REGISTRY }}/ai:${{ inputs.image_tag }}
 
       - name: Tag as production
         run: |
           docker pull ${{ env.DOCR_REGISTRY }}/backend:${{ inputs.image_tag }}
           docker tag ${{ env.DOCR_REGISTRY }}/backend:${{ inputs.image_tag }} ${{ env.DOCR_REGISTRY }}/backend:production
           docker push ${{ env.DOCR_REGISTRY }}/backend:production
-
-          docker pull ${{ env.DOCR_REGISTRY }}/ai:${{ inputs.image_tag }}
-          docker tag ${{ env.DOCR_REGISTRY }}/ai:${{ inputs.image_tag }} ${{ env.DOCR_REGISTRY }}/ai:production
-          docker push ${{ env.DOCR_REGISTRY }}/ai:production
 
       - name: Configure kubectl
         run: doctl kubernetes cluster kubeconfig save ${{ secrets.DOKS_CLUSTER_ID_PROD }}
@@ -55,4 +50,3 @@ jobs:
       - name: Wait for rollout
         run: |
           kubectl -n apps-production rollout status deployment/backend --timeout=300s
-          kubectl -n apps-production rollout status deployment/ai-service --timeout=300s

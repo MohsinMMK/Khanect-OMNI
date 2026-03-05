@@ -9,16 +9,6 @@
     environment:
       - GO_ENV=development
 
-  ai-service:
-    build:
-      context: ../..
-      dockerfile: infra/docker/ai.Dockerfile
-    image: khanect/ai:local
-    ports:
-      - "8000:8000"
-    environment:
-      - ENVIRONMENT=development
-
   redis:
     image: redis:7-alpine
     ports:

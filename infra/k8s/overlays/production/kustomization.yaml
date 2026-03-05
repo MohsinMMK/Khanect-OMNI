@@ -6,19 +6,10 @@ resources:
 images:
   - name: registry.digitalocean.com/omni/backend
     newTag: production
-  - name: registry.digitalocean.com/omni/ai
-    newTag: production
 patches:
   - target:
       kind: Deployment
       name: backend
-    patch: |-
-      - op: replace
-        path: /spec/replicas
-        value: 3
-  - target:
-      kind: Deployment
-      name: ai-service
     patch: |-
       - op: replace
         path: /spec/replicas

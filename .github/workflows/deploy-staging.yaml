@@ -45,9 +45,6 @@ jobs:
           - service: backend
             dockerfile: infra/docker/backend.Dockerfile
             image: backend
-          - service: ai
-            dockerfile: infra/docker/ai.Dockerfile
-            image: ai
     steps:
       - uses: actions/checkout@v4
 
@@ -94,8 +91,7 @@ jobs:
         run: |
           cd ../..
           kustomize edit set image \
-            registry.digitalocean.com/omni/backend:${{ github.sha }} \
-            registry.digitalocean.com/omni/ai:${{ github.sha }}
+            registry.digitalocean.com/omni/backend:${{ github.sha }}
 
       - name: Apply manifests
         run: kubectl apply -k infra/k8s/overlays/staging
@@ -103,4 +99,3 @@ jobs:
       - name: Wait for rollout
         run: |
           kubectl -n apps-staging rollout status deployment/backend --timeout=300s
-          kubectl -n apps-staging rollout status deployment/ai-service --timeout=300s
