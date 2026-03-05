@@ -26,7 +26,9 @@ func initService() (*Service, error) {
 	db := sqldb.NewDatabase("appointments", sqldb.DatabaseConfig{
 		Migrations: "./migrations",
 	})
-	return &Service{db: db}, nil
+	service := &Service{db: db}
+	setDefaultService(service)
+	return service, nil
 }
 
 // CreateAppointment creates a new appointment with conflict detection.

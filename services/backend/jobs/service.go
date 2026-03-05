@@ -15,6 +15,8 @@ type Service struct {
 	worker *Worker
 }
 
+var defaultService *Service
+
 func initService() (*Service, error) {
 	db := sqldb.NewDatabase("jobs", sqldb.DatabaseConfig{
 		Migrations: "./migrations",
@@ -25,13 +27,26 @@ func initService() (*Service, error) {
 	worker.RegisterQueue("default")
 	worker.Start(context.Background())
 
-	return &Service{
+	service := &Service{
 		repo:   repo,
 		worker: worker,
-	}, nil
+	}
+	setDefaultService(service)
+	return service, nil
 }
 
 // RegisterHandler allows other services to register job handlers.
 func (s *Service) RegisterHandler(jobName string, handler HandlerFunc) {
 	s.worker.RegisterHandler(jobName, handler)
+}
+
+func setDefaultService(service *Service) {
+	defaultService = service
+}
+
+func getDefaultService() (*Service, error) {
+	if defaultService != nil {
+		return defaultService, nil
+	}
+	return initService()
 }

@@ -23,12 +23,16 @@ type Service struct {
 	db *sqldb.Database
 }
 
+var defaultService *Service
+
 // initService initializes the patients service with its database.
 func initService() (*Service, error) {
 	db := sqldb.NewDatabase("patients", sqldb.DatabaseConfig{
 		Migrations: "./migrations",
 	})
-	return &Service{db: db}, nil
+	service := &Service{db: db}
+	setDefaultService(service)
+	return service, nil
 }
 
 // CreatePatientRequest represents a create request.
@@ -61,6 +65,7 @@ type UpdatePatientRequest struct {
 }
 
 // CreatePatient creates a new patient with idempotency.
+//
 //encore:api method=POST path=/patients
 func (s *Service) CreatePatient(ctx context.Context, req *CreatePatientRequest) (*Patient, error) {
 	// Get tenant context
@@ -147,6 +152,7 @@ func (s *Service) CreatePatient(ctx context.Context, req *CreatePatientRequest) 
 }
 
 // GetPatient retrieves a patient by ID.
+//
 //encore:api method=GET path=/patients/:id
 func (s *Service) GetPatient(ctx context.Context, id string) (*Patient, error) {
 	patientID, err := uuid.Parse(id)
@@ -171,6 +177,7 @@ func (s *Service) GetPatient(ctx context.Context, id string) (*Patient, error) {
 }
 
 // UpdatePatient updates a patient.
+//
 //encore:api method=PUT path=/patients/:id
 func (s *Service) UpdatePatient(ctx context.Context, id string, req *UpdatePatientRequest) (*Patient, error) {
 	patientID, err := uuid.Parse(id)
@@ -241,6 +248,7 @@ func (s *Service) UpdatePatient(ctx context.Context, id string, req *UpdatePatie
 }
 
 // ListPatients lists patients with search and pagination.
+//
 //encore:api method=GET path=/patients
 func (s *Service) ListPatients(ctx context.Context, criteria *PatientSearchCriteria) (*PatientListResponse, error) {
 	tenantID, err := requireTenant(ctx)
@@ -325,6 +333,17 @@ func (s *Service) ListPatients(ctx context.Context, criteria *PatientSearchCrite
 		Limit:    criteria.Limit,
 		Offset:   criteria.Offset,
 	}, nil
+}
+
+func setDefaultService(service *Service) {
+	defaultService = service
+}
+
+func getDefaultService() (*Service, error) {
+	if defaultService != nil {
+		return defaultService, nil
+	}
+	return initService()
 }
 
 // Helper functions

@@ -1,0 +1,116 @@
+package agent
+
+import (
+	"sort"
+)
+
+type ToolDefinition struct {
+	Name           string
+	Description    string
+	RequiredRole   CompatRole
+	ReadOnly       bool
+	Category       string
+	RiskLevel      string
+	SafetyTags     []string
+	TimeoutSeconds int
+}
+
+func (t ToolDefinition) ToInfo() ToolInfo {
+	info := ToolInfo{
+		Name:        t.Name,
+		Description: t.Description,
+		ReadOnly:    t.ReadOnly,
+	}
+	if t.RequiredRole != "" {
+		info.RequiredRole = string(t.RequiredRole)
+	}
+	return info
+}
+
+type ToolCatalog struct {
+	tools []ToolDefinition
+}
+
+func NewToolCatalog() *ToolCatalog {
+	return &ToolCatalog{tools: defaultTools()}
+}
+
+func (c *ToolCatalog) List(role CompatRole, category string, readOnly *bool) []ToolInfo {
+	var filtered []ToolInfo
+	for _, tool := range c.tools {
+		if roleRank(role) < roleRank(tool.RequiredRole) {
+			continue
+		}
+		if category != "" && tool.Category != category {
+			continue
+		}
+		if readOnly != nil && tool.ReadOnly != *readOnly {
+			continue
+		}
+		filtered = append(filtered, tool.ToInfo())
+	}
+	sort.Slice(filtered, func(i, j int) bool { return filtered[i].Name < filtered[j].Name })
+	return filtered
+}
+
+func (c *ToolCatalog) Categories() []string {
+	set := map[string]struct{}{}
+	for _, tool := range c.tools {
+		set[tool.Category] = struct{}{}
+	}
+
+	categories := make([]string, 0, len(set))
+	for category := range set {
+		categories = append(categories, category)
+	}
+	sort.Strings(categories)
+	return categories
+}
+
+func (c *ToolCatalog) Stats() map[string]any {
+	readOnlyCount := 0
+	for _, tool := range c.tools {
+		if tool.ReadOnly {
+			readOnlyCount++
+		}
+	}
+
+	return map[string]any{
+		"total_tools":     len(c.tools),
+		"categories":      c.Categories(),
+		"read_only_tools": readOnlyCount,
+		"mutating_tools":  len(c.tools) - readOnlyCount,
+	}
+}
+
+func roleRank(role CompatRole) int {
+	switch role {
+	case CompatRoleAdmin:
+		return 4
+	case CompatRoleProvider:
+		return 3
+	case CompatRoleNurse:
+		return 2
+	case CompatRoleStaff:
+		return 1
+	default:
+		return 0
+	}
+}
+
+func defaultTools() []ToolDefinition {
+	return []ToolDefinition{
+		{Name: "assess_symptoms", Description: "Assess symptom urgency without diagnosis. Returns urgency level, routing recommendation, and red flags.", RequiredRole: CompatRolePatient, ReadOnly: true, Category: "triage", RiskLevel: "medium", SafetyTags: []string{"read_only", "medical_triage"}, TimeoutSeconds: 30},
+		{Name: "get_department_hours", Description: "Get department availability hours", RequiredRole: CompatRolePatient, ReadOnly: true, Category: "triage", RiskLevel: "low", SafetyTags: []string{"read_only"}, TimeoutSeconds: 30},
+		{Name: "recommend_specialty", Description: "Recommend medical specialty based on symptoms", RequiredRole: CompatRolePatient, ReadOnly: true, Category: "triage", RiskLevel: "medium", SafetyTags: []string{"read_only", "medical_triage"}, TimeoutSeconds: 30},
+		{Name: "search_slots", Description: "Search available appointment slots by department and date", RequiredRole: CompatRolePatient, ReadOnly: true, Category: "booking", RiskLevel: "low", SafetyTags: []string{"read_only", "booking"}, TimeoutSeconds: 30},
+		{Name: "create_booking", Description: "Create appointment booking (requires confirmation)", RequiredRole: CompatRolePatient, ReadOnly: false, Category: "booking", RiskLevel: "high", SafetyTags: []string{"mutation", "booking"}, TimeoutSeconds: 30},
+		{Name: "cancel_booking", Description: "Cancel existing appointment", RequiredRole: CompatRolePatient, ReadOnly: false, Category: "booking", RiskLevel: "high", SafetyTags: []string{"mutation", "booking"}, TimeoutSeconds: 30},
+		{Name: "get_patient_bookings", Description: "Get list of patient's appointments", RequiredRole: CompatRolePatient, ReadOnly: true, Category: "booking", RiskLevel: "low", SafetyTags: []string{"read_only", "booking"}, TimeoutSeconds: 30},
+		{Name: "check_slot_availability", Description: "Check whether a booking slot is available by date/time metadata", RequiredRole: CompatRolePatient, ReadOnly: true, Category: "booking", RiskLevel: "low", SafetyTags: []string{"read_only", "booking"}, TimeoutSeconds: 30},
+		{Name: "get_patient_count", Description: "Get total patient count for the current tenant", RequiredRole: CompatRoleStaff, ReadOnly: true, Category: "patients", RiskLevel: "low", SafetyTags: []string{"read_only", "tenant_scoped"}, TimeoutSeconds: 30},
+		{Name: "calculate_gst", Description: "Calculate GST split (CGST/SGST or IGST) for a taxable amount", RequiredRole: CompatRoleStaff, ReadOnly: true, Category: "billing", RiskLevel: "low", SafetyTags: []string{"read_only", "billing"}, TimeoutSeconds: 30},
+		{Name: "lookup_icd11_code", Description: "Lookup likely ICD-11 codes from symptom or condition text", RequiredRole: CompatRoleProvider, ReadOnly: true, Category: "clinical_coding", RiskLevel: "medium", SafetyTags: []string{"read_only", "clinical_reference"}, TimeoutSeconds: 30},
+		{Name: "check_drug_interactions", Description: "Check known drug interactions between two medicines", RequiredRole: CompatRoleProvider, ReadOnly: true, Category: "medication_safety", RiskLevel: "medium", SafetyTags: []string{"read_only", "medication"}, TimeoutSeconds: 30},
+	}
+}

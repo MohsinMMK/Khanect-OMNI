@@ -1,0 +1,2 @@
+DROP POLICY IF EXISTS agent_booking_confirmations_tenant_isolation ON agent_booking_confirmations;
+DROP TABLE IF EXISTS agent_booking_confirmations;
