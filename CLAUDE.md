@@ -4,20 +4,22 @@
 
 ## Project Overview
 
-Multi-tenant hospital management platform for 5-10 hospitals in Hyderabad, India. Polyglot monorepo: TypeScript (frontend + mobile), Go (backend), Python (AI).
+Multi-tenant hospital management platform for 5-10 hospitals in Hyderabad, India. Monorepo with TypeScript clients and a Go Encore backend that also owns the AI compatibility surface.
 
-**Detailed docs:** `.planning/codebase/` — ARCHITECTURE.md, STACK.md, STRUCTURE.md, CONVENTIONS.md, TESTING.md, INTEGRATIONS.md, CONCERNS.md
+**Detailed docs:** `.planning/codebase/` - `ARCHITECTURE.md`, `STACK.md`, `STRUCTURE.md`, `CONVENTIONS.md`, `TESTING.md`, `INTEGRATIONS.md`, `CONCERNS.md`
 
 ## Architecture
 
-```
-Client (web/mobile) → /api/trpc → tRPC routers → service modules (lib/) → Supabase + Go backend
+```text
+Client (web/mobile) -> /api/trpc -> tRPC routers -> service modules (lib/) -> Supabase + Go backend
+                                      \
+                                       -> /api/ai/* compatibility endpoints on the Go agent service
 ```
 
 - **Web:** Next.js 16 dashboard (`apps/web/`)
-- **Mobile:** Expo/React Native — patient (`apps/mobile-patient/`) + staff (`apps/mobile-staff/`)
+- **Mobile:** Expo/React Native - patient (`apps/mobile-patient/`) + staff (`apps/mobile-staff/`)
 - **Backend:** Go modular monolith with Encore.go (`services/backend/`)
-- **AI:** FastAPI + Agno agents (`services/ai/`)
+- **AI:** Go `agent` service inside the Encore backend (`services/backend/agent/`)
 - **Database:** PostgreSQL via Supabase Cloud (not yet self-hosted)
 
 ### Key file locations
@@ -25,17 +27,18 @@ Client (web/mobile) → /api/trpc → tRPC routers → service modules (lib/) �
 | What | Where |
 |---|---|
 | tRPC routers | `apps/web/src/server/trpc/routers/{schedule,mobile,abdm}.ts` |
-| tRPC context | `apps/web/src/server/trpc/context.ts` — provides `supabase`, `userId`, `tenantId`, `role`, `patientId` |
+| tRPC context | `apps/web/src/server/trpc/context.ts` - provides `supabase`, `userId`, `tenantId`, `role`, `patientId` |
 | Service modules | `apps/web/src/lib/{mobile/*,schedule/*,abdm/*,compliance/*}` |
-| OpenFGA auth | `apps/web/src/lib/auth/openfga.ts` — `authorizeAccess()` |
-| Role capabilities | `apps/web/src/lib/auth/role-capabilities.ts` — role sets + guards |
-| Input schemas | `packages/api-client/src/schemas.ts` — Zod schemas for all tRPC procedures |
-| Shared package | `packages/shared/` — validators, env loaders |
+| OpenFGA auth | `apps/web/src/lib/auth/openfga.ts` - `authorizeAccess()` |
+| Role capabilities | `apps/web/src/lib/auth/role-capabilities.ts` - role sets + guards |
+| Input schemas | `packages/api-client/src/schemas.ts` - Zod schemas for all tRPC procedures |
+| Shared package | `packages/shared/` - validators, env loaders |
+| Agent service | `services/backend/agent/` |
 | DB migrations | `supabase/migrations/` |
 
-## Current State (2026-03-05)
+## Current State (2026-03-06)
 
-Priorities 1-7 complete. Legacy bridge removed — all tRPC routers call service modules directly.
+Priorities 1-7 complete. The Go `agent` service now serves Retell-compatible `/api/ai/*` endpoints from the Encore backend.
 
 ### Remaining work
 - **5.1:** Self-hosted Supabase on DOKS BLR1 (blocked on DigitalOcean credentials)
@@ -43,9 +46,9 @@ Priorities 1-7 complete. Legacy bridge removed — all tRPC routers call service
 - **7.1:** OpenFGA enforce mode rollout (adapter works, needs tuple strategy validation)
 
 ### Known tech debt
-- `services/backend/jobs/` — no test files
+- `services/backend/jobs/` - no test files
 - Mobile tRPC clients use `createTRPCProxyClient<any>` (untyped)
-- Root `package.json` — some scripts still reference `bun run --filter`
+- Root `package.json` - some scripts still reference `bun run --filter`
 - Non-blocking lint/build warnings across targets
 - OpenFGA model/tuple lifecycle not automated in deploy pipelines
 
@@ -56,30 +59,25 @@ Priorities 1-7 complete. Legacy bridge removed — all tRPC routers call service
 pnpm nx run web:dev                              # Web app
 pnpm nx run mobile-patient:dev                   # Patient mobile
 pnpm nx run mobile-staff:dev                     # Staff mobile
-cd services/backend && encore run                # Go backend
-cd services/ai && uvicorn app.main:app --reload  # AI service
+cd services/backend && encore run                # Go backend + AI agent APIs
 
 # Strict gate (full verification)
 pnpm nx run-many -t lint,typecheck,test,build --all
 
 # Go
 cd services/backend && go test ./...
-
-# Python
-cd services/ai && pytest
 ```
 
 ### Test expectations
 - **web, mobile-patient, mobile-staff:** Should pass clean
-- **shared:test:** May fail on `load-web-env.test.ts` without `.env` — pre-existing, not a regression
-- **ai:test:** May fail without `JWT_SECRET` env var — pre-existing, not a regression
+- **shared:test:** May fail on `load-web-env.test.ts` without `.env` - pre-existing, not a regression
 
 ## Conventions
 
 - **Commits:** Conventional commits (`feat`, `fix`, `refactor`, `test`, `docs`, `chore`) with scope
-- **Toolchain:** pnpm + Nx — do not use Bun
-- **API:** All traffic through `/api/trpc` — no public REST routes
-- **Auth flow:** Edge middleware parses JWT → tRPC context resolves user → `roleProcedure` gates → service module runs `authorizeAccess()` for fine-grained checks
+- **Toolchain:** pnpm + Nx - do not use Bun
+- **API:** App traffic goes through `/api/trpc`; AI compatibility and Retell endpoints are exposed from Go under `/api/ai/*`
+- **Auth flow:** Edge middleware parses JWT -> tRPC context resolves user -> `roleProcedure` gates -> service module runs `authorizeAccess()` for fine-grained checks
 - **OpenFGA modes:** `OPENFGA_ENFORCEMENT_MODE` = `disabled` | `shadow` | `enforce`
 
 ## Hard Rules
@@ -91,9 +89,9 @@ cd services/ai && pytest
 - **Audit logging:** All data access logged with correlation IDs
 
 ### What NOT to Do
-- Never bypass tenant isolation — all queries MUST go through RLS
-- Never expose internal error details to clients — use SafeMessage pattern
-- Never store secrets in code — use environment variables
+- Never bypass tenant isolation - all queries MUST go through RLS
+- Never expose internal error details to clients - use SafeMessage pattern
+- Never store secrets in code - use environment variables
 - Never skip JWT validation in API routes
 - Never mix tenant data across requests
 - Never commit `.env` files or API keys

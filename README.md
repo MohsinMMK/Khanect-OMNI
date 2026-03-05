@@ -31,12 +31,12 @@ Khanect Omni Health is a role-based, multi-tenant operating system for hospitals
 - **Route**: `/analytics`
 
 ### 6. Mobile Apps
-- **Patient app** — appointments, health records, messages, profile
-- **Staff app** — tasks, alerts, barcode scanning, schedule
+- **Patient app** - appointments, health records, messages, profile
+- **Staff app** - tasks, alerts, barcode scanning, schedule
 
 ### 7. AI Agents
 - Triage, booking, billing, clinical decision support, and compliance agents
-- FastAPI service with safety guardrails
+- Go Encore `agent` service with Genkit runtime, safety guardrails, and `/api/ai/*` compatibility endpoints
 
 ---
 
@@ -47,12 +47,12 @@ Khanect Omni Health is a role-based, multi-tenant operating system for hospitals
 | **Web** | [Next.js 16.1.6](https://nextjs.org/) (App Router), React 19, [Tailwind CSS 4](https://tailwindcss.com/), [Base UI](https://base-ui.com/) |
 | **Mobile** | [Expo SDK 55](https://expo.dev/), React Native 0.83, NativeWind |
 | **Backend** | Go 1.24, [Encore.go](https://encore.dev/) v1.52.1 |
-| **AI** | Python, [FastAPI](https://fastapi.tiangolo.com/) 0.135.0 |
-| **API** | [tRPC](https://trpc.io/) v11 (single `/api/trpc` endpoint) |
+| **AI** | Go Encore `agent` service + [Genkit](https://firebase.google.com/docs/genkit) runtime |
+| **API** | [tRPC](https://trpc.io/) v11 for app traffic, `/api/ai/*` compatibility endpoints for agent and voice flows |
 | **Database** | PostgreSQL via [Supabase](https://supabase.com/), RLS tenant isolation |
 | **Auth** | Supabase Auth (JWT) |
 | **Workspace** | [pnpm](https://pnpm.io/) + [Nx](https://nx.dev/) |
-| **Testing** | Vitest (TS), Go stdlib (Go), pytest (Python) |
+| **Testing** | Vitest (TS), Go stdlib (Go) |
 | **Infra** | DigitalOcean (Terraform), Kubernetes (Kustomize), Docker |
 
 ---
@@ -63,7 +63,6 @@ Khanect Omni Health is a role-based, multi-tenant operating system for hospitals
 
 - Node.js 18+ and pnpm 10+
 - Go 1.24+ (for backend)
-- Python 3.12+ (for AI service)
 - Supabase account
 
 ### Installation
@@ -100,13 +99,6 @@ Khanect Omni Health is a role-based, multi-tenant operating system for hospitals
    encore run
    ```
 
-6. **Run AI Service** (optional)
-   ```bash
-   cd services/ai
-   pip install -r requirements.txt
-   uvicorn app.main:app --reload
-   ```
-
 ---
 
 ## Build & Test
@@ -123,16 +115,13 @@ pnpm nx run web:build
 
 # Go backend tests
 cd services/backend && go test ./...
-
-# AI service tests
-cd services/ai && pytest
 ```
 
 ---
 
 ## Project Structure
 
-```
+```text
 apps/
   web/                    Next.js hospital dashboard
   mobile-patient/         Expo patient app
@@ -141,22 +130,21 @@ packages/
   api-client/             tRPC client factory + Zod input schemas
   shared/                 Shared types, validators, Supabase client
 services/
-  backend/                Go backend (12 service packages)
-  ai/                     Python AI service (5 agents)
+  backend/                Go backend (including the agent AI service)
 infra/
   docker/                 Dockerfiles + docker-compose
   k8s/                    Kubernetes manifests
   terraform/              DigitalOcean IaC
 supabase/
-  migrations/             29 PostgreSQL migration files
+  migrations/             PostgreSQL migration files
 ```
 
 ## For AI Assistants
 
 | File | Purpose |
 |------|---------|
-| `CLAUDE.md` | Claude Code project instructions — architecture, conventions, commands |
-| `.planning/codebase/` | Detailed codebase documentation (ARCHITECTURE, STACK, STRUCTURE, CONVENTIONS, CONCERNS, INTEGRATIONS, TESTING) |
+| `CLAUDE.md` | Project instructions - architecture, conventions, commands |
+| `.planning/codebase/` | Detailed codebase documentation (`ARCHITECTURE`, `STACK`, `STRUCTURE`, `CONVENTIONS`, `CONCERNS`, `INTEGRATIONS`, `TESTING`) |
 | `FIXES_NEEDED.md` | Known gaps and priority tracking |
 
 ---

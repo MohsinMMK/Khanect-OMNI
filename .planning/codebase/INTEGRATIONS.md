@@ -1,7 +1,6 @@
 # External Integrations
 
-**Analysis Date:** 2026-03-03
-**Post:** Priorities 1-7 completed (OpenFGA auth integration added in web BFF)
+**Analysis Date:** 2026-03-06
 
 ## Core Platforms
 
@@ -10,93 +9,74 @@
 - **Data:** PostgreSQL with RLS for tenant isolation
 - **Clients:** `@supabase/supabase-js` (all apps), `@supabase/ssr` (web SSR)
 - **Env vars:** `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`
-- **Migrations:** Legacy in `supabase/migrations/` (29 files), Encore per-service in `services/backend/{service}/migrations/`
+- **Migrations:** Legacy root migrations in `supabase/migrations/`, Encore per-service migrations in `services/backend/{service}/migrations/`
 
-### ABDM (Ayushman Bharat Digital Mission)
-- **Web:** `src/lib/abdm/adapter.ts` (API adapter), `src/lib/abdm/fhir-mapper.ts` (FHIR R4 mapping)
-- **Backend:** `services/backend/abdm/` (client, service, repository, security)
-- **tRPC procedures:** `abdm.audit.list`, `abdm.consent.*`, `abdm.healthRecords.*`
+### ABDM
+- **Web:** `apps/web/src/lib/abdm/adapter.ts`, `apps/web/src/lib/abdm/fhir-mapper.ts`
+- **Backend:** `services/backend/abdm/`
 - **Capabilities:** ABHA ID registration, consent management, health records discovery/fetch
 
 ### Redis
-- **Web:** `apps/web/src/lib/redis/client.ts` — ioredis singleton, `REDIS_URL` env var
-- **Backend:** `services/backend/security/redis_client.go` — go-redis/v9 `TCPRedisClient`
-- **Usage:** Distributed rate limiting (web), JWT replay protection (backend)
-- **Fallback:** In-memory when `REDIS_URL` absent
+- **Web:** `apps/web/src/lib/redis/client.ts`
+- **Backend:** `services/backend/security/redis_client.go`
+- **Usage:** Distributed rate limiting, replay protection, queue support
 
-### OpenFGA (Fine-Grained Authorization)
-- **Adapter:** `apps/web/src/lib/auth/openfga.ts` (`authorizeAccess`)
-- **Mode env var:** `OPENFGA_ENFORCEMENT_MODE` (`disabled` | `shadow` | `enforce`)
+### OpenFGA
+- **Adapter:** `apps/web/src/lib/auth/openfga.ts`
+- **Mode env var:** `OPENFGA_ENFORCEMENT_MODE`
 - **Config env vars:** `OPENFGA_API_URL`, `OPENFGA_STORE_ID`, `OPENFGA_AUTHORIZATION_MODEL_ID`, `OPENFGA_API_TOKEN`
-- **Current usage:** Patient, schedule, scan, and upload service modules
-- **Behavior:** `enforce` mode denies when OpenFGA denies/errors or is not configured
 
 ### Notification and Messaging
 - **Push:** `apps/web/src/lib/notifications/push.ts`, mobile via `expo-notifications`
-- **tRPC procedures:** `mobile.push.register`, `mobile.push.unregister`
-- **Jobs:** `src/jobs/appointment-reminders.ts`, `src/jobs/pdf-generator.ts`
-- **Job queue:** `services/backend/jobs/` — PostgreSQL SKIP LOCKED pattern
+- **Jobs:** `apps/web/src/jobs/appointment-reminders.ts`, `apps/web/src/jobs/pdf-generator.ts`
+- **Backend queue:** `services/backend/jobs/`
+- **Delivery providers:** Resend (`RESEND_API_KEY`), WhatsApp (`WHATSAPP_TOKEN`, `WHATSAPP_PHONE_NUMBER_ID`)
 
 ## API and Client Integration Model
 
 ```text
 External clients (web, mobile)
-  └── /api/trpc (single public endpoint)
-       └── tRPC routers (schedule, mobile, abdm)
-            └── Service modules (src/lib/mobile/*, schedule/*, abdm/*, compliance/*)
-                 └── Supabase queries + HTTP to Go backend (services/backend/)
+  -> /api/trpc
+       -> tRPC routers
+            -> service modules
+                 -> Supabase queries + HTTP to Go backend
+
+Integrations (voice / compat clients)
+  -> /api/ai/*
+       -> services/backend/agent
+            -> Go domain adapters + jobs + notifications
 ```
 
-- All external traffic enters through `/api/trpc`
-- tRPC routers call service modules directly with context (supabase, tenantId, userId, role, patientId)
-- `packages/api-client` provides `createApiTrpcProxyClient()` factory and all Zod input schemas
-- OpenFGA checks are executed in service modules after role gates and before domain side effects
+- App traffic enters through `/api/trpc`.
+- AI compatibility and Retell traffic enters through `/api/ai/*`.
+- `packages/api-client` provides the shared tRPC client factory and Zod schemas.
 
 ## AI Integration
 
-- **Service:** `services/ai/` (FastAPI, 5 agents, Agno framework)
-- **LLM clients:** OpenAI (`openai` 2.24.0) + Anthropic (`anthropic` 0.84.0)
-- **Runtime:** `services/ai/runtime/` — provider/model routing, feature flags
-- **MCP servers:** `services/ai/mcp_servers/` — FHIR + billing (tenant-aware)
-- **Domain tools:** `services/ai/tools/` — icd11, drug_interactions, slot_checker, gst_calculator
-- **Knowledge:** `services/ai/knowledge/` — hybrid local/DB with seeded datasets
-- **Voice:** Retell AI integration (`POST /api/ai/booking/retell-webhook`)
-- **Backend integration:** `services/ai/clients/appointments.py` (HTTP client to Go backend)
-- **Auth:** Same Supabase JWT verification (`app/auth.py`)
-- **Cross-service:** `WEB_INTERNAL_SHARED_SECRET` shared between web and AI for internal calls
+- **Service:** `services/backend/agent/`
+- **Runtime:** Genkit with Anthropic + Google GenAI providers, deterministic fallback when no provider credentials are configured
+- **Endpoints:** `/api/ai/query`, `/api/ai/query/stream`, booking endpoints, triage endpoints, tools/safety/admin, deep-work job APIs
+- **Voice:** Retell webhook intake at `POST /api/ai/booking/retell-webhook`
+- **Notifications:** direct Go delivery and queued reminder dispatch
+- **Auth:** tenant and user context resolved inside the Encore backend
 
 ## Infrastructure Integrations
 
 ### DigitalOcean
 - **Kubernetes:** DOKS cluster (`infra/terraform/doks.tf`)
 - **Redis:** Managed Redis v7 (`infra/terraform/redis.tf`)
-- **Object storage:** Spaces S3-compatible (`infra/terraform/spaces.tf`)
 - **Container registry:** DOCR (`registry.digitalocean.com/omni/`)
-- **Region:** BLR1 (Bangalore) — DPDP Act data residency
+- **Region:** BLR1 (Bangalore)
 
 ### Monitoring
-- **Metrics:** Prometheus via `github.com/prometheus/client_golang` (Go backend)
-- **Logging:** structlog (Python AI), custom logging (Go `observability/auth/logging.go`)
-- **Error tracking:** Sentry (`@sentry/nextjs` in web app)
-- **Alerts:** Go-side alert definitions (`observability/auth/alerts.go`)
+- **Metrics:** Prometheus via `github.com/prometheus/client_golang`
+- **Logging:** Go-side logging in backend services
+- **Error tracking:** Sentry in the web app
 
 ## CI/CD Pipeline
 
-- **CI:** `.github/workflows/ci.yaml` — TS + Go + Python gates on PRs
-- **Staging:** `.github/workflows/deploy-staging.yaml` — auto-deploy on merge to main
-- **Production:** `.github/workflows/deploy-production.yaml` — manual workflow_dispatch
-- **Docker:** `infra/docker/` — multi-stage builds for backend + AI
-- **K8s:** Kustomize overlays (`infra/k8s/overlays/staging/`, `production/`)
-
-## Mobile Release
-
-- **EAS:** `apps/mobile-patient/eas.json`, `apps/mobile-staff/eas.json`
-- **Profiles:** development (internal APK/simulator), preview (internal), production (store)
-- **Submit:** Scaffolded, Apple/Google credentials pending
-
-## Ops and Release Integration
-
-- **Nx:** Workspace orchestration for lint/typecheck/test/build across all 7 projects
-- **Docker:** Multi-stage builds for AI (`infra/docker/ai.Dockerfile`) and backend (`infra/docker/backend.Dockerfile`)
-- **Local dev:** `infra/docker/docker-compose.local.yaml`
-- **Kubernetes:** Kustomize overlays for staging and production (`infra/k8s/overlays/`)
+- **CI:** `.github/workflows/ci.yaml` - TypeScript + Go gates
+- **Staging:** `.github/workflows/deploy-staging.yaml` - backend image build/push + staging apply
+- **Production:** `.github/workflows/deploy-production.yaml` - backend image verification/re-tag + production apply
+- **Docker:** `infra/docker/` - backend image + local compose
+- **K8s:** Kustomize overlays in `infra/k8s/overlays/`

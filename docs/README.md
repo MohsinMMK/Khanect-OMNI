@@ -38,6 +38,8 @@ docs/                           # Daily developer documentation
 │   ├── INTEGRATION_EXAMPLES.md       # Practical component patterns
 │   ├── IMPLEMENTATION_CHECKLIST.md   # Prioritized action items
 │   └── IMPLEMENTATION_LAYER_GUIDE.md # How to use these docs
+├── auth/                          # Authentication design and operations docs
+├── security/                      # Security implementation references
 └── REFACTOR_PHASES_HANDOFF.md     # Active refactoring work
 
 .planning/                      # Reference & planning docs
@@ -48,10 +50,6 @@ docs/                           # Daily developer documentation
 │   │   └── ...
 │   ├── sajid-*.md               # Source research
 │   └── FIGMA_SOFTWARE_COLORS_ANALYSIS.md
-├── phases/
-│   └── plans/                   # Historical phase docs (moved from docs/)
-│       ├── 2026-02-23-phase17-monorepo-plan.md
-│       └── ...
 └── codebase/                    # Architecture docs
     ├── STACK.md
     ├── ARCHITECTURE.md
@@ -97,9 +95,6 @@ Research specs in `.planning/research/`:
 
 **Source Research**: `.planning/research/sajid-*.md`
 - `sajid-typography.md`, `sajid-spacing-systems.md`, etc.
-
-**Phase Plans**: `.planning/phases/plans/`
-- Historical phase documentation (17-21)
 
 ---
 
