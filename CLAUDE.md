@@ -6,7 +6,18 @@
 
 Multi-tenant hospital management platform for 5-10 hospitals in Hyderabad, India. Monorepo with TypeScript clients and a Go Encore backend that also owns the AI compatibility surface.
 
-**Detailed docs:** `.planning/codebase/` - `ARCHITECTURE.md`, `STACK.md`, `STRUCTURE.md`, `CONVENTIONS.md`, `TESTING.md`, `INTEGRATIONS.md`, `CONCERNS.md`
+**Codebase docs:** `.planning/codebase/` - `ARCHITECTURE.md`, `STACK.md`, `STRUCTURE.md`, `CONVENTIONS.md`, `TESTING.md`, `INTEGRATIONS.md`, `CONCERNS.md`
+
+**UI reference docs:** `docs/reference/README.md`
+- `01-color-and-theme/`
+- `02-spacing-and-layout/`
+- `03-typography-and-data-display/`
+- `04-components-and-patterns/`
+- `05-motion-and-interaction/`
+- `06-implementation-and-audit/`
+- `07-screen-specifications/`
+
+**Operational docs:** `docs/auth/`, `docs/security/`
 
 ## Architecture
 
@@ -35,6 +46,7 @@ Client (web/mobile) -> /api/trpc -> tRPC routers -> service modules (lib/) -> Su
 | Shared package | `packages/shared/` - validators, env loaders |
 | Agent service | `services/backend/agent/` |
 | DB migrations | `supabase/migrations/` |
+| UI reference docs | `docs/reference/` |
 
 ## Current State (2026-03-06)
 
@@ -79,6 +91,7 @@ cd services/backend && go test ./...
 - **API:** App traffic goes through `/api/trpc`; AI compatibility and Retell endpoints are exposed from Go under `/api/ai/*`
 - **Auth flow:** Edge middleware parses JWT -> tRPC context resolves user -> `roleProcedure` gates -> service module runs `authorizeAccess()` for fine-grained checks
 - **OpenFGA modes:** `OPENFGA_ENFORCEMENT_MODE` = `disabled` | `shadow` | `enforce`
+- **Docs usage:** Use `docs/reference/` for UI and design-system work, `.planning/codebase/` for architecture, `docs/auth/` and `docs/security/` for operational concerns
 
 ## Hard Rules
 
