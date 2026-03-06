@@ -85,6 +85,32 @@ It provides:
 - Contextual tuple support for ABAC flags:
   - `isPatientSelf`
   - `isAssignedProvider`
+- Decision observability through [`apps/web/src/lib/auth/openfga-observability.ts`](/D:/Khanect%20OMNI/apps/web/src/lib/auth/openfga-observability.ts) for:
+  - `shadow` denies
+  - fallback reasons
+  - runtime failures
+
+### Decision observability
+
+The adapter now records bounded authorization signals through the existing audit log path.
+
+Current signal categories:
+
+- `openfga.shadow_deny`
+- `openfga.denied`
+- `openfga.fallback`
+
+Recorded metadata includes:
+
+- OpenFGA action
+- enforcement mode
+- decision source
+- reason
+- role
+- patient/self and assigned-provider flags
+- correlation ID
+
+This keeps rollout validation anchored in reusable server-side primitives rather than ad hoc caller logging.
 
 ### Action to relation mapping
 
@@ -145,49 +171,46 @@ Variables:
 - `OPENFGA_AUTHORIZATION_MODEL_ID`
 - `OPENFGA_API_TOKEN` (optional bearer token)
 
+## Repo-Owned Lifecycle Boundary
+
+The repo now owns the following OpenFGA lifecycle artifacts:
+
+- `config/openfga/authorization-model.fga` - canonical model artifact tracked in git
+- `config/openfga/lifecycle.json` - required env vars, recommended mode, and manual handoff steps
+- `scripts/preflight-release-readiness.mjs` - release-path validator exposed as `pnpm run preflight:release`
+
+What this does:
+
+- validates that the canonical model artifact exists
+- validates the required runtime env vars are present
+- surfaces manual operator steps explicitly
+
+What this does not do:
+
+- publish the model to the target store
+- sync tuples into OpenFGA
+- switch production from `shadow` to `enforce`
+
+Those steps still require external OpenFGA admin credentials and Phase 2 parity signoff.
+
 ## Recommended Rollout
 
 1. Start with `OPENFGA_ENFORCEMENT_MODE=shadow`.
 2. Mirror existing RBAC rules in your OpenFGA authorization model.
-3. Validate deny decisions against expected behavior in logs.
-4. Move to `OPENFGA_ENFORCEMENT_MODE=enforce` once false-deny rate is zero.
+3. Run `pnpm run preflight:release` to validate the repo-owned lifecycle boundary before deploy or release handoff.
+4. Validate deny decisions against expected behavior in logs.
+5. Move to `OPENFGA_ENFORCEMENT_MODE=enforce` once false-deny rate is zero and the Phase 2 checklist is signed off.
 
-## Minimal OpenFGA Model Skeleton (illustrative)
+Phase 2 rollout artifacts now live under:
 
-```fga
-model
-  schema 1.1
+- [02-1-AUTHORIZATION-MATRIX.md](/D:/Khanect%20OMNI/.planning/phases/02-openfga-enforce-rollout/02-1-AUTHORIZATION-MATRIX.md)
+- [02-ENFORCE-ROLLBACK-CHECKLIST.md](/D:/Khanect%20OMNI/.planning/phases/02-openfga-enforce-rollout/02-ENFORCE-ROLLBACK-CHECKLIST.md)
 
-type user
-type tenant
-  relations
-    define member: [user]
-    define admin: [user]
-    define provider: [user]
-    define receptionist: [user]
-    define fulfillment: [user]
-    define patient: [user]
-    define can_read_patient: admin or provider or receptionist or fulfillment
-    define can_register_patient: admin or provider or receptionist
-    define can_book_appointment: admin or provider or receptionist
-    define can_upload_report: admin or provider or fulfillment
-    define can_scan_patient: can_read_patient
+Current recommendation:
+- keep production in `shadow` until the parity gaps in the Phase 2 matrix are resolved or explicitly waived
 
-type patient
-  relations
-    define tenant: [tenant]
-    define self_user: [user]
-    define assigned_provider: [user]
-    define can_read: self_user or assigned_provider or tenant#can_read_patient
-    define can_update_profile: tenant#can_register_patient or self_user
-    define can_edit_clinical: assigned_provider or tenant#provider or tenant#admin
+## Canonical Model Artifact
 
-type appointment
-  relations
-    define tenant: [tenant]
-    define patient: [patient]
-    define assigned_provider: [user]
-    define can_update: assigned_provider or patient#self_user or tenant#can_book_appointment
-```
+The canonical model now lives at `config/openfga/authorization-model.fga`.
 
-Use this skeleton as a starting point and align it to your final policy semantics.
+It is intentionally a repo-owned starting point, not proof that the live store has already been published or synchronized. Treat `config/openfga/lifecycle.json` and the Phase 2 checklist as the operator handoff boundary for publish, tuple sync, and eventual `enforce` cutover.

@@ -55,14 +55,12 @@ Priorities 1-7 complete. The Go `agent` service now serves Retell-compatible `/a
 ### Remaining work
 - **5.1:** Self-hosted Supabase on DOKS BLR1 (blocked on DigitalOcean credentials)
 - **6.3:** Mobile EAS submit credentials (needs Apple/Google accounts)
-- **7.1:** OpenFGA enforce mode rollout (adapter works, needs tuple strategy validation)
+- **7.1:** OpenFGA enforce mode cutover (validation artifacts exist; parity blockers still keep production in `shadow`)
 
 ### Known tech debt
-- `services/backend/jobs/` - no test files
-- Mobile tRPC clients use `createTRPCProxyClient<any>` (untyped)
-- Root `package.json` - some scripts still reference `bun run --filter`
 - Non-blocking lint/build warnings across targets
-- OpenFGA model/tuple lifecycle not automated in deploy pipelines
+- OpenFGA publish and tuple sync are still manual even though the repo now owns `config/openfga/` artifacts and a release preflight
+- `packages/api-client` currently validates the shared mobile contract through typecheck/build and downstream app tests, but it still lacks dedicated runtime unit coverage
 
 ## Commands
 
@@ -76,13 +74,17 @@ cd services/backend && encore run                # Go backend + AI agent APIs
 # Strict gate (full verification)
 pnpm nx run-many -t lint,typecheck,test,build --all
 
+# Release readiness (report or fail on blocked prereqs)
+pnpm run preflight:release
+pnpm run preflight:release:strict
+
 # Go
 cd services/backend && go test ./...
 ```
 
 ### Test expectations
 - **web, mobile-patient, mobile-staff:** Should pass clean
-- **shared:test:** May fail on `load-web-env.test.ts` without `.env` - pre-existing, not a regression
+- **shared script tests:** Should pass clean, including the env-loader and release-readiness suites
 
 ## Conventions
 
@@ -91,6 +93,7 @@ cd services/backend && go test ./...
 - **API:** App traffic goes through `/api/trpc`; AI compatibility and Retell endpoints are exposed from Go under `/api/ai/*`
 - **Auth flow:** Edge middleware parses JWT -> tRPC context resolves user -> `roleProcedure` gates -> service module runs `authorizeAccess()` for fine-grained checks
 - **OpenFGA modes:** `OPENFGA_ENFORCEMENT_MODE` = `disabled` | `shadow` | `enforce`
+- **Release preflight:** `pnpm run preflight:release` reports repo-owned OpenFGA/mobile release blockers without requiring secrets in git
 - **Docs usage:** Use `docs/reference/` for UI and design-system work, `.planning/codebase/` for architecture, `docs/auth/` and `docs/security/` for operational concerns
 
 ## Hard Rules

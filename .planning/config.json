@@ -1,0 +1,12 @@
+{
+  "mode": "interactive",
+  "depth": "standard",
+  "workflowAgents": {
+    "research": true,
+    "plan_check": true,
+    "verifier": true
+  },
+  "initialized_at": "2026-03-06",
+  "current_phase": 1,
+  "current_phase_name": "Production Hardening"
+}

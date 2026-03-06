@@ -64,6 +64,14 @@ __pycache__/
 # mobile/export artifacts
 apps/mobile-patient/dist/
 apps/mobile-staff/dist/
+apps/mobile-patient/google-services.json
+apps/mobile-staff/google-services.json
+apps/mobile-patient/GoogleService-Info.plist
+apps/mobile-staff/GoogleService-Info.plist
+apps/mobile-patient/google-play-service-account*.json
+apps/mobile-staff/google-play-service-account*.json
+apps/mobile-patient/AuthKey_*.p8
+apps/mobile-staff/AuthKey_*.p8
 
 # local tooling
 .claude/

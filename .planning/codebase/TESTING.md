@@ -26,8 +26,8 @@
 
 ### 3. Mobile Staff (Vitest)
 
-- `src/lib/__tests__/api-client.test.ts`
 - `src/lib/__tests__/token-storage.test.ts`
+- `src/lib/sync/__tests__/worker.test.ts`
 - `src/lib/sync/__tests__/worker.replay.test.ts`
 
 ### 4. Mobile Patient (Vitest)
@@ -46,6 +46,8 @@
   - `billing/billing_test.go`
   - `inventory/inventory_test.go`
   - `reports/reports_test.go`
+  - `jobs/repository_test.go`
+  - `jobs/worker_test.go`
   - `test/integration/auth/auth_flow_test.go`
 
 ### 6. Agent Service (Go)
@@ -75,8 +77,8 @@
 | --- | --- |
 | `web` | `pnpm --dir apps/web run test:run` |
 | `mobile-staff` | `pnpm --dir apps/mobile-staff run test:run` |
-| `mobile-patient` | `pnpm --dir apps/mobile-patient run typecheck` |
-| `api-client` | placeholder / limited coverage |
+| `mobile-patient` | `pnpm --dir apps/mobile-patient run test:run` |
+| `api-client` | `pnpm --dir packages/api-client run typecheck` + `pnpm --dir packages/api-client run build` |
 | `shared` | `vitest run` |
 | `backend` | `go test ./...` via `scripts/run-go-command.mjs` |
 
@@ -86,12 +88,22 @@
 pnpm nx run-many -t lint,typecheck,test,build --all
 ```
 
+## Release Readiness Verification
+
+```bash
+pnpm run preflight:release
+pnpm run preflight:release:strict
+```
+
+Use `preflight:release` for an operator-readable report and `preflight:release:strict` when blocked OpenFGA or mobile submission prerequisites should fail the shell.
+
 ## Helper Scripts
 
 | Script | Purpose |
 | --- | --- |
 | `scripts/run-web-command.mjs` | Resolves pnpm for web app commands |
 | `scripts/run-go-command.mjs` | Resolves Go command for backend targets |
+| `scripts/preflight-release-readiness.mjs` | Validates repo-owned OpenFGA and mobile release prerequisites |
 
 ## Completion Standard
 

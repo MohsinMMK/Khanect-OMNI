@@ -1,0 +1,34 @@
+model
+  schema 1.1
+
+type user
+
+type tenant
+  relations
+    define member: [user]
+    define admin: [user]
+    define provider: [user]
+    define receptionist: [user]
+    define fulfillment: [user]
+    define patient: [user]
+    define can_read_patient: admin or provider or receptionist or fulfillment
+    define can_register_patient: admin or provider or receptionist
+    define can_book_appointment: admin or provider or receptionist
+    define can_upload_report: admin or provider or fulfillment
+    define can_scan_patient: can_read_patient
+
+type patient
+  relations
+    define tenant: [tenant]
+    define self_user: [user]
+    define assigned_provider: [user]
+    define can_read: self_user or assigned_provider or tenant#can_read_patient
+    define can_update_profile: tenant#can_register_patient or self_user
+    define can_edit_clinical: assigned_provider or tenant#provider or tenant#admin
+
+type appointment
+  relations
+    define tenant: [tenant]
+    define patient: [patient]
+    define assigned_provider: [user]
+    define can_update: assigned_provider or patient#self_user or tenant#can_book_appointment

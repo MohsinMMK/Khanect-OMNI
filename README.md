@@ -25,7 +25,7 @@ Core platform characteristics:
 | Staff mobile app | `apps/mobile-staff/` | Expo SDK 55, React Native 0.83 |
 | Backend | `services/backend/` | Go 1.24 modular monolith using Encore.go |
 | AI service | `services/backend/agent/` | Retell-compatible and agent-facing `/api/ai/*` endpoints |
-| Shared API package | `packages/api-client/` | Zod schemas and tRPC client-facing types |
+| Shared API package | `packages/api-client/` | Zod schemas, shared mobile tRPC contract, and client helpers |
 | Shared utilities | `packages/shared/` | Validators, environment loaders, shared helpers |
 
 ## Getting Started
@@ -61,6 +61,22 @@ cd services/backend && encore run
 
 Environment setup depends on the target app or service. Use the app-local environment files and shared loaders already present in the repo rather than copying old examples forward.
 
+### Release Readiness
+
+```bash
+# Report repo-owned release blockers without failing the shell
+pnpm run preflight:release
+
+# Fail when OpenFGA or mobile release prerequisites are still blocked
+pnpm run preflight:release:strict
+```
+
+The release preflight validates what the repo can safely own today:
+- OpenFGA model artifact and required runtime environment variables
+- Mobile EAS submit config, Google Play service-account file paths, and iOS submit credential wiring
+
+It does not publish the OpenFGA model, sync tuples, or submit mobile builds to Apple or Google. Those steps still require external credentials and human action.
+
 ## Verification
 
 ```bash
@@ -73,7 +89,8 @@ cd services/backend && go test ./...
 
 Verification notes:
 - `web`, `mobile-patient`, and `mobile-staff` are expected to pass cleanly
-- `shared:test` may fail on `load-web-env.test.ts` without a local `.env`; this is a known pre-existing caveat
+- shared script tests under `packages/shared/src/` are expected to pass cleanly
+- `pnpm run preflight:release` is the repo-owned readiness check for OpenFGA and mobile submission blockers
 
 ## Documentation Map
 
@@ -112,10 +129,9 @@ supabase/
 
 ## Current Caveats
 
-- Prefer `pnpm + Nx` for repo workflows; some root `package.json` scripts still reference Bun and are legacy tech debt
 - Self-hosted Supabase on DigitalOcean BLR1 remains blocked on credentials
-- Mobile EAS submit credentials still require Apple and Google account setup
-- OpenFGA enforce-mode rollout still needs tuple-strategy validation before full enforcement
+- Mobile EAS submit credentials still require Apple and Google account setup, and `pnpm run preflight:release` will report the missing local files and identifiers until they exist
+- OpenFGA now has a repo-owned model artifact and lifecycle manifest under `config/openfga/`, but publish and tuple sync remain manual and production stays intentionally in `shadow`
 
 ## License
 

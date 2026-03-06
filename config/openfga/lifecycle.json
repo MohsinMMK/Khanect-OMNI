@@ -1,0 +1,21 @@
+{
+  "artifactPath": "config/openfga/authorization-model.fga",
+  "requiredEnvVars": [
+    "OPENFGA_API_URL",
+    "OPENFGA_STORE_ID",
+    "OPENFGA_AUTHORIZATION_MODEL_ID"
+  ],
+  "optionalEnvVars": [
+    "OPENFGA_API_TOKEN"
+  ],
+  "recommendedMode": "shadow",
+  "manualSteps": [
+    "Publish the model artifact to the target OpenFGA store with external admin credentials.",
+    "Synchronize tenant, patient, and appointment tuples outside the repo-owned release preflight.",
+    "Resolve or explicitly waive the Phase 2 parity blockers before switching OPENFGA_ENFORCEMENT_MODE to enforce."
+  ],
+  "references": [
+    "docs/security/openfga-rbac-abac-implementation.md",
+    ".planning/phases/02-openfga-enforce-rollout/02-ENFORCE-ROLLBACK-CHECKLIST.md"
+  ]
+}

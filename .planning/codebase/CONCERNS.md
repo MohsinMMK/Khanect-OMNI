@@ -1,6 +1,6 @@
 # Codebase Concerns
 
-**Analysis Date:** 2026-03-05
+**Analysis Date:** 2026-03-06
 **Post:** Priorities 1-7 completed + legacy bridge removed (except 5.1 infra deployment and OpenFGA enforce cutover)
 
 ## High-Priority Concerns
@@ -12,37 +12,35 @@
 
 2. **Warning debt after strict gate pass**
    - Strict gate is green, but non-trivial warning volume remains in web/mobile/ai targets.
+   - Main root workflow drift has been cleaned up; remaining warning debt is now primarily application/runtime noise and ancillary legacy scripts.
    - Impact: Reduced signal-to-noise in CI, potential hidden regressions.
-
-3. **Job queue has no tests**
-   - `services/backend/jobs/` compiles but has `[no test files]`.
-   - Impact: Untested production code path.
 
 ## Medium-Priority Concerns
 
 1. **Documentation drift risk**
-   - Fast-moving architecture changes require synchronized updates across `CLAUDE.md`, `FIXES_NEEDED.md`, and `.planning/codebase/*`.
+   - Fast-moving architecture changes require synchronized updates across `CLAUDE.md`, `README.md`, and `.planning/codebase/*`.
 
-2. **Mobile tRPC clients untyped**
-   - Both mobile apps use `createTRPCProxyClient<any>` instead of the typed `AppRouter`. Only the web app has full type safety.
-   - Impact: No compile-time validation of mobile API calls.
+2. **Shared mobile contract has limited direct test coverage**
+   - Both mobile apps now use the typed shared contract from `packages/api-client`, but the package itself is still covered primarily by typecheck/build and downstream mobile sync tests.
+   - Impact: Contract regressions are caught at compile time, but dedicated package-level runtime tests are still thin.
 
-3. **Root `package.json` still has `bun run` references**
-   - Several root scripts (`dev:mobile-patient`, `dev:mobile-staff`, `build`, `typecheck`) still reference `bun run --filter`. Should be migrated to `pnpm nx run` pattern.
+3. **External mobile store credentials are still blocked**
+   - `pnpm run preflight:release` now validates the EAS submit surface and credential file paths, but both mobile apps still require Apple and Google store credentials before real submission.
+   - Impact: Build profiles exist, but store release remains blocked on external accounts and local or CI-managed secret files.
 
-4. **EAS submit credentials placeholder**
-   - `eas.json` files have empty Apple/Google credentials in the submit section.
-   - Impact: Builds work but store submission requires credential setup.
-
-5. **OpenFGA rollout not fully enforced yet**
-   - Adapter and checks are integrated in web handlers, but deployment defaults can remain in `shadow`.
-   - Impact: Fine-grained policy is observable but may not be fully blocking until enforce rollout is completed.
+4. **OpenFGA publish and tuple sync remain manual**
+   - The repo now owns `config/openfga/authorization-model.fga`, `config/openfga/lifecycle.json`, and a release preflight command.
+   - Production still remains in `shadow`, and live store publish or tuple synchronization still need external credentials plus Phase 2 signoff.
+   - Impact: Lifecycle drift is reduced, but full operational automation is still incomplete by design.
 
 ## Resolved (since last analysis)
 
-- ~~Legacy bridge overhead (27 route keys)~~ — All tRPC routers now call service modules directly. `legacy-api/`, `legacy-proxy.ts`, mobile API clients deleted.
-- ~~AI service remains scaffold-level~~ — Priority 3 completed (Agno, MCP, tools, knowledge, Retell)
-- ~~CI/CD standardization gap~~ — Priority 6 completed (GitHub Actions ci/staging/production workflows)
-- ~~Mobile offline-first not implemented~~ — Priority 4 completed (WatermelonDB + sync workers)
-- ~~Infrastructure and data platform roadmap incomplete~~ — Priority 5 local items completed (Encore migrations, Redis refactor, job queue)
-- ~~No fine-grained authorization layer in web handlers~~ - OpenFGA adapter + role-capabilities integration completed for patient/schedule/upload flows
+- ~~Legacy bridge overhead (27 route keys)~~ - All tRPC routers now call service modules directly. `legacy-api/`, `legacy-proxy.ts`, and mobile API clients were deleted.
+- ~~Mobile tRPC clients untyped~~ - Both mobile apps now consume the shared `MobileAppRouter` contract from `packages/api-client`, and high-value wrappers/sync paths were normalized to typed payloads.
+- ~~AI service remains scaffold-level~~ - Priority 3 completed (Agno, MCP, tools, knowledge, Retell).
+- ~~CI/CD standardization gap~~ - Priority 6 completed (GitHub Actions ci/staging/production workflows).
+- ~~Mobile offline-first not implemented~~ - Priority 4 completed (WatermelonDB + sync workers).
+- ~~Infrastructure and data platform roadmap incomplete~~ - Priority 5 local items completed (Encore migrations, Redis refactor, job queue).
+- ~~No fine-grained authorization layer in web handlers~~ - OpenFGA adapter + role-capabilities integration completed for patient/schedule/upload flows.
+- ~~Job queue has no tests~~ - `services/backend/jobs/` now has repository and worker coverage for queue transitions and dispatch behavior.
+- ~~Root `package.json` still has `bun run` references~~ - Main root workflows now use `pnpm + Nx` or direct `node` helpers; residual Bun mentions are limited to ancillary scripts and reports.
