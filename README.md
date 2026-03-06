@@ -1,125 +1,92 @@
 # Khanect Omni Health
 
-**Multi-tenant Hospital Management SaaS Platform**
+Khanect Omni Health is a multi-tenant hospital management platform for 5-10 hospitals in Hyderabad, India. This repository contains the web dashboard, two mobile apps, a Go Encore backend, and the AI compatibility surface served from the backend `agent` service.
 
-Khanect Omni Health is a role-based, multi-tenant operating system for hospitals. It segments the hospital experience into four distinct personas to reduce cognitive load and improve operational efficiency.
+## Architecture
 
-## Key Features
+```text
+Client (web/mobile) -> /api/trpc -> tRPC routers -> service modules (lib/) -> Supabase + Go backend
+                                      \
+                                       -> /api/ai/* compatibility endpoints on the Go agent service
+```
 
-### 1. Command Center (Admin Persona)
-- **Goal**: "See business health in 3 seconds"
-- Occupancy charts, financial metrics, staff heatmaps, global oversight
-- **Route**: `/dashboard`
+Core platform characteristics:
+- Multi-tenant isolation enforced at the hospital level
+- Web and mobile clients share domain models and validation where practical
+- App traffic goes through tRPC, while AI and voice integrations use `/api/ai/*`
+- UI and design-system guidance lives under `docs/reference/`
 
-### 2. Provider (Clinical Persona)
-- **Goal**: "Reduce clicks, get to patient context immediately"
-- Swipeable patient cards, prioritized task streams, smart clinical alerts
-- **Route**: `/provider`
+## Applications And Services
 
-### 3. Fulfillment (Service Persona)
-- **Goal**: "Process ticket, move to next"
-- Kanban boards for Pharmacy/Lab, inventory warnings, high-density queues
-- **Route**: `/fulfillment`
-
-### 4. Taskmaster (Facilities Persona)
-- **Goal**: "Job Open -> Job Done"
-- Binary job completion, simple mobile-first UI for housekeeping/maintenance
-- **Route**: `/facilities`
-
-### 5. Analytics Engine
-- Recharts-based visualization of occupancy, revenue, and efficiency trends
-- **Route**: `/analytics`
-
-### 6. Mobile Apps
-- **Patient app** - appointments, health records, messages, profile
-- **Staff app** - tasks, alerts, barcode scanning, schedule
-
-### 7. AI Agents
-- Triage, booking, billing, clinical decision support, and compliance agents
-- Go Encore `agent` service with Genkit runtime, safety guardrails, and `/api/ai/*` compatibility endpoints
-
----
-
-## Tech Stack
-
-| Layer | Technology |
-|-------|-----------|
-| **Web** | [Next.js 16.1.6](https://nextjs.org/) (App Router), React 19, [Tailwind CSS 4](https://tailwindcss.com/), [Base UI](https://base-ui.com/) |
-| **Mobile** | [Expo SDK 55](https://expo.dev/), React Native 0.83, NativeWind |
-| **Backend** | Go 1.24, [Encore.go](https://encore.dev/) v1.52.1 |
-| **AI** | Go Encore `agent` service + [Genkit](https://firebase.google.com/docs/genkit) runtime |
-| **API** | [tRPC](https://trpc.io/) v11 for app traffic, `/api/ai/*` compatibility endpoints for agent and voice flows |
-| **Database** | PostgreSQL via [Supabase](https://supabase.com/), RLS tenant isolation |
-| **Auth** | Supabase Auth (JWT) |
-| **Workspace** | [pnpm](https://pnpm.io/) + [Nx](https://nx.dev/) |
-| **Testing** | Vitest (TS), Go stdlib (Go) |
-| **Infra** | DigitalOcean (Terraform), Kubernetes (Kustomize), Docker |
-
----
+| Surface | Path | Notes |
+| --- | --- | --- |
+| Web dashboard | `apps/web/` | Next.js 16, React 19, Tailwind CSS 4, Base UI |
+| Patient mobile app | `apps/mobile-patient/` | Expo SDK 55, React Native 0.83 |
+| Staff mobile app | `apps/mobile-staff/` | Expo SDK 55, React Native 0.83 |
+| Backend | `services/backend/` | Go 1.24 modular monolith using Encore.go |
+| AI service | `services/backend/agent/` | Retell-compatible and agent-facing `/api/ai/*` endpoints |
+| Shared API package | `packages/api-client/` | Zod schemas and tRPC client-facing types |
+| Shared utilities | `packages/shared/` | Validators, environment loaders, shared helpers |
 
 ## Getting Started
 
 ### Prerequisites
 
-- Node.js 18+ and pnpm 10+
-- Go 1.24+ (for backend)
-- Supabase account
+- Node.js 22 and `pnpm` 10
+- Go 1.24
+- Encore CLI for backend development
+- Access to the required Supabase and project environment variables
 
-### Installation
-
-1. **Clone the repository**
-   ```bash
-   git clone https://github.com/khanect/omni-health.git
-   cd omni-health
-   ```
-
-2. **Install dependencies**
-   ```bash
-   pnpm install
-   ```
-
-3. **Environment Setup**
-
-   Create `.env.local` in `apps/web/`:
-   ```env
-   NEXT_PUBLIC_SUPABASE_URL=your_supabase_url
-   NEXT_PUBLIC_SUPABASE_ANON_KEY=your_supabase_anon_key
-   SUPABASE_SERVICE_ROLE_KEY=your_supabase_service_role_key
-   ```
-
-4. **Run Development Server**
-   ```bash
-   pnpm nx run web:dev
-   ```
-   Open [http://localhost:3000](http://localhost:3000) in your browser.
-
-5. **Run Backend** (optional)
-   ```bash
-   cd services/backend
-   encore run
-   ```
-
----
-
-## Build & Test
+### Clone And Install
 
 ```bash
-# Build all workspaces
-pnpm nx run-many -t build --all
+git clone https://github.com/MohsinMMK/Khanect-OMNI.git
+cd Khanect-OMNI
+pnpm install
+```
 
-# Full verification gate (lint + typecheck + test + build)
+### Preferred Local Commands
+
+```bash
+# Web
+pnpm nx run web:dev
+
+# Mobile
+pnpm nx run mobile-patient:dev
+pnpm nx run mobile-staff:dev
+
+# Backend + AI endpoints
+cd services/backend && encore run
+```
+
+Environment setup depends on the target app or service. Use the app-local environment files and shared loaders already present in the repo rather than copying old examples forward.
+
+## Verification
+
+```bash
+# Full TypeScript verification gate
 pnpm nx run-many -t lint,typecheck,test,build --all
 
-# Web only
-pnpm nx run web:build
-
-# Go backend tests
+# Go backend verification
 cd services/backend && go test ./...
 ```
 
----
+Verification notes:
+- `web`, `mobile-patient`, and `mobile-staff` are expected to pass cleanly
+- `shared:test` may fail on `load-web-env.test.ts` without a local `.env`; this is a known pre-existing caveat
 
-## Project Structure
+## Documentation Map
+
+| Path | Use It For |
+| --- | --- |
+| [`CLAUDE.md`](./CLAUDE.md) | Project operating guide: architecture, commands, conventions, constraints |
+| [`docs/reference/README.md`](./docs/reference/README.md) | UI and design-system entry point |
+| [`docs/auth/`](./docs/auth/) | Authentication architecture and operational docs |
+| [`docs/security/`](./docs/security/) | Security implementation notes |
+| [`.planning/codebase/`](./.planning/codebase/) | Detailed architecture, stack, structure, testing, integrations, concerns |
+| [`docs/README.md`](./docs/README.md) | Documentation index for the `docs/` tree |
+
+## Repository Structure
 
 ```text
 apps/
@@ -127,27 +94,28 @@ apps/
   mobile-patient/         Expo patient app
   mobile-staff/           Expo staff app
 packages/
-  api-client/             tRPC client factory + Zod input schemas
-  shared/                 Shared types, validators, Supabase client
+  api-client/             Zod schemas and tRPC-facing types
+  shared/                 Shared validators, env loaders, helpers
 services/
-  backend/                Go backend (including the agent AI service)
+  backend/                Go backend and AI agent service
+docs/
+  reference/              UI reference and screen specifications
+  auth/                   Auth docs
+  security/               Security docs
 infra/
-  docker/                 Dockerfiles + docker-compose
+  docker/                 Docker assets
   k8s/                    Kubernetes manifests
-  terraform/              DigitalOcean IaC
+  terraform/              DigitalOcean infrastructure as code
 supabase/
   migrations/             PostgreSQL migration files
 ```
 
-## For AI Assistants
+## Current Caveats
 
-| File | Purpose |
-|------|---------|
-| `CLAUDE.md` | Project instructions - architecture, conventions, commands |
-| `.planning/codebase/` | Detailed codebase documentation (`ARCHITECTURE`, `STACK`, `STRUCTURE`, `CONVENTIONS`, `CONCERNS`, `INTEGRATIONS`, `TESTING`) |
-| `FIXES_NEEDED.md` | Known gaps and priority tracking |
-
----
+- Prefer `pnpm + Nx` for repo workflows; some root `package.json` scripts still reference Bun and are legacy tech debt
+- Self-hosted Supabase on DigitalOcean BLR1 remains blocked on credentials
+- Mobile EAS submit credentials still require Apple and Google account setup
+- OpenFGA enforce-mode rollout still needs tuple-strategy validation before full enforcement
 
 ## License
 
