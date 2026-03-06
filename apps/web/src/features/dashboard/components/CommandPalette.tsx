@@ -4,35 +4,30 @@ import * as React from "react"
 import { useRouter } from "next/navigation"
 import { useTheme } from "next-themes"
 import {
+  AlertTriangle,
+  BarChart3Icon,
   CalendarIcon,
+  ClipboardList,
   CreditCardIcon,
+  FileTextIcon,
+  LaptopIcon,
   LayoutDashboardIcon,
+  MoonIcon,
+  Package,
   SettingsIcon,
+  SunIcon,
   UserIcon,
   UsersIcon,
-  MoonIcon,
-  SunIcon,
-  LaptopIcon,
-  Package,
-  ClipboardList,
-  AlertTriangle,
-  FileTextIcon,
-  BarChart3Icon,
 } from "@/components/icons/phosphor"
 
 import {
   Command,
-  CommandCollection,
   CommandDialog,
-  CommandDialogPopup,
   CommandEmpty,
-  CommandFooter,
   CommandGroup,
-  CommandGroupLabel,
   CommandInput,
   CommandItem,
   CommandList,
-  CommandPanel,
   CommandSeparator,
   CommandShortcut,
 } from "@/components/ui/command"
@@ -58,15 +53,15 @@ export function CommandPalette() {
   const { setTheme } = useTheme()
 
   React.useEffect(() => {
-    const down = (e: KeyboardEvent) => {
-      if (e.key === "k" && (e.metaKey || e.ctrlKey)) {
-        e.preventDefault()
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "k" && (event.metaKey || event.ctrlKey)) {
+        event.preventDefault()
         setOpen(!open)
       }
     }
 
-    document.addEventListener("keydown", down)
-    return () => document.removeEventListener("keydown", down)
+    document.addEventListener("keydown", onKeyDown)
+    return () => document.removeEventListener("keydown", onKeyDown)
   }, [open, setOpen])
 
   const runCommand = React.useCallback(
@@ -87,14 +82,14 @@ export function CommandPalette() {
             id: "dashboard",
             label: "Dashboard",
             icon: <LayoutDashboardIcon className="mr-2 h-4 w-4" />,
-            shortcut: "⌘D",
+            shortcut: "âŒ˜D",
             onSelect: () => runCommand(() => router.push("/dashboard")),
           },
           {
             id: "patients",
             label: "Patients",
             icon: <UsersIcon className="mr-2 h-4 w-4" />,
-            shortcut: "⌘P",
+            shortcut: "âŒ˜P",
             onSelect: () => runCommand(() => router.push("/patients")),
           },
           {
@@ -119,7 +114,7 @@ export function CommandPalette() {
             id: "billing",
             label: "Billing",
             icon: <CreditCardIcon className="mr-2 h-4 w-4" />,
-            shortcut: "⌘B",
+            shortcut: "âŒ˜B",
             onSelect: () => runCommand(() => router.push("/billing")),
           },
         ],
@@ -168,7 +163,7 @@ export function CommandPalette() {
             id: "settings",
             label: "Settings",
             icon: <SettingsIcon className="mr-2 h-4 w-4" />,
-            shortcut: "⌘S",
+            shortcut: "âŒ˜S",
             onSelect: () => runCommand(() => router.push("/settings")),
           },
         ],
@@ -203,56 +198,49 @@ export function CommandPalette() {
 
   return (
     <CommandDialog open={open} onOpenChange={setOpen}>
-      <CommandDialogPopup>
-        <Command items={groupedItems}>
-          <CommandInput placeholder="Type a command or search..." />
-          <CommandPanel>
-            <CommandEmpty>No results found.</CommandEmpty>
-            <CommandList>
-              {(group: CommandGroupData, index: number) => (
-                <React.Fragment key={group.value}>
-                  <CommandGroup items={group.items}>
-                    <CommandGroupLabel>{group.label}</CommandGroupLabel>
-                    <CommandCollection>
-                      {(item: CommandItemData) => (
-                        <CommandItem
-                          key={item.id}
-                          value={item.id}
-                          onClick={item.onSelect}
-                        >
-                          {item.icon}
-                          <span>{item.label}</span>
-                          {item.shortcut && (
-                            <CommandShortcut>{item.shortcut}</CommandShortcut>
-                          )}
-                        </CommandItem>
-                      )}
-                    </CommandCollection>
-                  </CommandGroup>
-                  {index < groupedItems.length - 1 && <CommandSeparator />}
-                </React.Fragment>
-              )}
-            </CommandList>
-          </CommandPanel>
-          <CommandFooter>
-            <div className="flex items-center gap-2">
-              <kbd className="inline-flex h-5 items-center rounded border px-1.5 font-medium text-[10px]">
-                ↑
-              </kbd>
-              <kbd className="inline-flex h-5 items-center rounded border px-1.5 font-medium text-[10px]">
-                ↓
-              </kbd>
-              <span>to navigate</span>
-            </div>
-            <div className="flex items-center gap-2">
-              <kbd className="inline-flex h-5 items-center rounded border px-1.5 font-medium text-[10px]">
-                ↵
-              </kbd>
-              <span>to select</span>
-            </div>
-          </CommandFooter>
-        </Command>
-      </CommandDialogPopup>
+      <Command>
+        <CommandInput placeholder="Type a command or search..." />
+        <CommandList>
+          <CommandEmpty>No results found.</CommandEmpty>
+          {groupedItems.map((group, index) => (
+            <React.Fragment key={group.value}>
+              <CommandGroup heading={group.label}>
+                {group.items.map((item) => (
+                  <CommandItem
+                    key={item.id}
+                    value={item.id}
+                    onSelect={item.onSelect}
+                  >
+                    {item.icon}
+                    <span>{item.label}</span>
+                    {item.shortcut ? (
+                      <CommandShortcut>{item.shortcut}</CommandShortcut>
+                    ) : null}
+                  </CommandItem>
+                ))}
+              </CommandGroup>
+              {index < groupedItems.length - 1 ? <CommandSeparator /> : null}
+            </React.Fragment>
+          ))}
+        </CommandList>
+        <div className="flex items-center justify-between border-t px-3 py-2 text-xs text-muted-foreground">
+          <div className="flex items-center gap-2">
+            <kbd className="inline-flex h-5 items-center rounded border px-1.5 font-medium text-[10px]">
+              â†‘
+            </kbd>
+            <kbd className="inline-flex h-5 items-center rounded border px-1.5 font-medium text-[10px]">
+              â†“
+            </kbd>
+            <span>to navigate</span>
+          </div>
+          <div className="flex items-center gap-2">
+            <kbd className="inline-flex h-5 items-center rounded border px-1.5 font-medium text-[10px]">
+              â†µ
+            </kbd>
+            <span>to select</span>
+          </div>
+        </div>
+      </Command>
     </CommandDialog>
   )
 }

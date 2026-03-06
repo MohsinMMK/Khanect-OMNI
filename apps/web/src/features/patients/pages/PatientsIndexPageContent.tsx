@@ -9,11 +9,11 @@ import { Button } from '@/components/ui/button'
 import { Calendar } from '@/components/ui/calendar'
 import {
   Combobox,
+  ComboboxContent,
   ComboboxEmpty,
   ComboboxInput,
   ComboboxItem,
   ComboboxList,
-  ComboboxPopup,
 } from '@/components/ui/combobox'
 import { Input } from '@/components/ui/input'
 import {
@@ -23,7 +23,7 @@ import {
   InputGroupText,
 } from '@/components/ui/input-group'
 import { Label } from '@/components/ui/label'
-import { Popover, PopoverPopup, PopoverTrigger } from '@/components/ui/popover'
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import {
   Select,
   SelectContent,
@@ -36,8 +36,7 @@ import {
   SheetDescription,
   SheetFooter,
   SheetHeader,
-  SheetPanel,
-  SheetPopup,
+  SheetContent,
   SheetTitle,
 } from '@/components/ui/sheet'
 import { Skeleton } from '@/components/ui/skeleton'
@@ -255,7 +254,7 @@ export function PatientsIndexPageContent({
                 <Filter className="mr-2 h-4 w-4" />
                 Filters
               </PopoverTrigger>
-              <PopoverPopup className="w-80 p-4" align="end">
+              <PopoverContent className="w-80 p-4" align="end">
                 <div className="flex justify-between items-center mb-4">
                   <h3 className="font-semibold text-zinc-900 dark:text-zinc-100">Filter</h3>
                   <Button variant="ghost" size="icon" className="h-6 w-6 rounded-full" onClick={() => setIsFilterOpen(false)}>
@@ -302,11 +301,14 @@ export function PatientsIndexPageContent({
                         Clear
                       </button>
                     </div>
-                    <Select value={genderFilter} onValueChange={setGenderFilter}>
+                    <Select
+                      value={genderFilter}
+                      onValueChange={(nextValue) => setGenderFilter(nextValue ?? 'all')}
+                    >
                       <SelectTrigger className="w-full bg-white dark:bg-zinc-900">
                         <SelectValue />
                       </SelectTrigger>
-                      <SelectContent className="z-[70]" popupClassName="min-w-[140px]">
+                      <SelectContent className="z-[70] min-w-[140px]">
                         <SelectItem value="all">All Genders</SelectItem>
                         <SelectItem value="female">Female</SelectItem>
                         <SelectItem value="male">Male</SelectItem>
@@ -336,7 +338,7 @@ export function PatientsIndexPageContent({
                     Apply Now
                   </Button>
                 </div>
-              </PopoverPopup>
+              </PopoverContent>
             </Popover>
 
             {createHref ? (
@@ -437,9 +439,8 @@ export function PatientsIndexPageContent({
 
       {createHref ? (
         <Sheet open={isCreateSheetOpen} onOpenChange={setIsCreateSheetOpen}>
-          <SheetPopup
+          <SheetContent
             side="right"
-            variant="inset"
             className="bg-white/80 dark:bg-zinc-900/55 backdrop-blur-2xl border-zinc-200/60 dark:border-white/10 shadow-xl shadow-black/10 dark:shadow-black/30 before:bg-white/28 dark:before:bg-white/6 after:pointer-events-none after:absolute after:-right-16 after:-top-20 after:h-56 after:w-56 after:rounded-full after:bg-white/35 after:blur-3xl dark:after:bg-white/8"
           >
             <SheetHeader>
@@ -455,7 +456,7 @@ export function PatientsIndexPageContent({
               ) : null}
             </SheetHeader>
 
-            <SheetPanel>
+            <div className="px-4">
               <form id="new-patient-intake-form" className="grid grid-cols-1 gap-x-4 gap-y-6 md:grid-cols-2" onSubmit={(event) => void handleCreatePatient(event)}>
                 <div className="space-y-1.5">
                   <Label htmlFor="sheet-first-name">First name</Label>
@@ -497,7 +498,7 @@ export function PatientsIndexPageContent({
                       <span className="truncate">{getDobDisplayValue(newPatientForm.dateOfBirth)}</span>
                       <CalendarIcon className="h-4 w-4 shrink-0 opacity-70" />
                     </PopoverTrigger>
-                    <PopoverPopup className="w-[var(--anchor-width)] max-w-[var(--available-width)] p-2">
+                    <PopoverContent className="w-[var(--anchor-width)] max-w-[var(--available-width)] p-2">
                       <Calendar
                         mode="single"
                         selected={parseIsoDate(newPatientForm.dateOfBirth)}
@@ -515,7 +516,7 @@ export function PatientsIndexPageContent({
                         endMonth={new Date()}
                         className="mx-auto"
                       />
-                    </PopoverPopup>
+                    </PopoverContent>
                   </Popover>
                 </div>
 
@@ -537,7 +538,7 @@ export function PatientsIndexPageContent({
                       className={SHEET_SELECT_TRIGGER_CLASS}
                       showClear={false}
                     />
-                    <ComboboxPopup sideOffset={12} className="w-[var(--anchor-width)] max-w-[var(--available-width)] p-1.5">
+                    <ComboboxContent sideOffset={12} className="w-[var(--anchor-width)] max-w-[var(--available-width)] p-1.5">
                       <ComboboxEmpty>No results found.</ComboboxEmpty>
                       <ComboboxList>
                         {(item: IntakeOption) => (
@@ -546,7 +547,7 @@ export function PatientsIndexPageContent({
                           </ComboboxItem>
                         )}
                       </ComboboxList>
-                    </ComboboxPopup>
+                    </ComboboxContent>
                   </Combobox>
                 </div>
 
@@ -643,7 +644,7 @@ export function PatientsIndexPageContent({
                       className={SHEET_SELECT_TRIGGER_CLASS}
                       showClear={false}
                     />
-                    <ComboboxPopup sideOffset={12} className="w-[var(--anchor-width)] max-w-[var(--available-width)] p-1.5">
+                    <ComboboxContent sideOffset={12} className="w-[var(--anchor-width)] max-w-[var(--available-width)] p-1.5">
                       <ComboboxEmpty>No results found.</ComboboxEmpty>
                       <ComboboxList>
                         {(item: IntakeOption) => (
@@ -652,7 +653,7 @@ export function PatientsIndexPageContent({
                           </ComboboxItem>
                         )}
                       </ComboboxList>
-                    </ComboboxPopup>
+                    </ComboboxContent>
                   </Combobox>
                 </div>
 
@@ -667,7 +668,7 @@ export function PatientsIndexPageContent({
                   />
                 </div>
               </form>
-            </SheetPanel>
+            </div>
 
             <SheetFooter>
               <Button type="button" variant="outline" className={SHEET_CONTROL_RADIUS_CLASS} onClick={() => setIsCreateSheetOpen(false)}>
@@ -677,7 +678,7 @@ export function PatientsIndexPageContent({
                 {isSubmitting ? 'Saving...' : 'Create Patient'}
               </Button>
             </SheetFooter>
-          </SheetPopup>
+          </SheetContent>
         </Sheet>
       ) : null}
     </div>

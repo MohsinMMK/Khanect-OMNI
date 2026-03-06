@@ -42,6 +42,8 @@ describe('loadWebEnv', () => {
       { encoding: 'utf8', flag: 'w' }
     )
 
+    delete process.env.NEXT_PUBLIC_SUPABASE_URL
+    delete process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
     process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY = 'process-anon'
 
     const modulePath = path.resolve(

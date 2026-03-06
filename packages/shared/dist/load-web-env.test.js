@@ -28,6 +28,8 @@ describe('loadWebEnv', () => {
             'NEXT_PUBLIC_SUPABASE_URL=https://app.supabase.co',
             'NEXT_PUBLIC_SUPABASE_ANON_KEY=app-anon',
         ].join('\n'), { encoding: 'utf8', flag: 'w' });
+        delete process.env.NEXT_PUBLIC_SUPABASE_URL;
+        delete process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
         process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY = 'process-anon';
         const modulePath = path.resolve(process.cwd(), 'scripts', 'lib', 'load-web-env.mjs');
         const { loadWebEnv } = await import(modulePath);

@@ -37,7 +37,10 @@ export function StatisticsHeader({
       <div className="flex flex-wrap items-center gap-2">
         <DepartmentFilter value={department} onChange={onDepartmentChange} />
         <div className="h-6 w-px bg-border mx-2 hidden sm:block" />
-        <Select value={dateRange} onValueChange={onDateRangeChange}>
+        <Select
+          value={dateRange}
+          onValueChange={(nextValue) => onDateRangeChange(nextValue ?? dateRange)}
+        >
           <SelectTrigger className="w-[180px] bg-card">
             <CalendarIcon className="mr-2 h-4 w-4 opacity-50" />
             <SelectValue />

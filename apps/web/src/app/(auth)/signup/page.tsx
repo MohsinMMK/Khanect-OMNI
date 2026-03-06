@@ -143,7 +143,11 @@ export default function SignupPage() {
 
             <div className="space-y-2">
               <Label htmlFor="tenant">Organization</Label>
-              <Select value={tenantId} onValueChange={setTenantId} disabled={isLoadingTenants}>
+              <Select
+                value={tenantId}
+                onValueChange={(value) => setTenantId(value ?? '')}
+                disabled={isLoadingTenants}
+              >
                 <SelectTrigger>
                   <SelectValue>
                     {(value: unknown) => {

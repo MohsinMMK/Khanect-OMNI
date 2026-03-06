@@ -1,5 +1,5 @@
 import * as React from "react";
-import type { Icon, IconProps } from "@phosphor-icons/react";
+import type { Icon, IconProps } from "@phosphor-icons/react/lib";
 import {
   Ambulance as PhosphorAmbulance,
   ArrowDown as PhosphorArrowDown,
@@ -99,7 +99,7 @@ import {
   Wrench as PhosphorWrench,
   X as PhosphorX,
   XCircle as PhosphorXCircle,
-} from "@phosphor-icons/react";
+} from "@phosphor-icons/react/ssr";
 
 // Compatibility layer: preserve Lucide call sites while rendering Phosphor icons.
 export type LucideProps = IconProps & {
