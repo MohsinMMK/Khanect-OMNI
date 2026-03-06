@@ -1,12 +1,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { authorizeAccess } from '@/lib/auth/openfga'
-import {
-  canEditClinicalPatientProfile,
-  canRegisterPatients,
-  isProviderRole,
-} from '@/lib/auth/role-capabilities'
-
-const CLINICAL_FIELDS = new Set(['blood_group', 'allergies'])
+import { isProviderRole } from '@/lib/auth/role-capabilities'
 
 async function isAssignedProviderForPatient(
   supabase: SupabaseClient,
@@ -196,77 +190,5 @@ export async function createPatient(
     .single()
 
   if (error || !data) throw new Error(error?.message ?? 'Failed to create patient')
-  return { data }
-}
-
-export async function updatePatient(
-  supabase: SupabaseClient,
-  tenantId: string,
-  userId: string,
-  role: string,
-  selfPatientId: string | null,
-  patientId: string,
-  updates: Record<string, unknown>
-) {
-  const updateKeys = Object.keys(updates)
-  if (updateKeys.length === 0) throw new Error('At least one field is required')
-
-  const hasClinicalChange = updateKeys.some((key) => CLINICAL_FIELDS.has(key))
-  const hasNonClinicalChange = updateKeys.some((key) => !CLINICAL_FIELDS.has(key))
-
-  if (hasNonClinicalChange && !canRegisterPatients(role)) {
-    throw new Error('FORBIDDEN:Insufficient permissions to update patient profile')
-  }
-  if (hasClinicalChange && !canEditClinicalPatientProfile(role)) {
-    throw new Error('FORBIDDEN:Only providers can update clinical profile fields')
-  }
-
-  const assignedProvider = await isAssignedProviderForPatient(
-    supabase,
-    tenantId,
-    patientId,
-    userId,
-    role
-  )
-
-  if (hasNonClinicalChange) {
-    const profileDecision = await authorizeAccess({
-      action: 'patient.edit_profile',
-      userId,
-      tenantId,
-      role,
-      patientId,
-      isPatientSelf: selfPatientId === patientId,
-      isAssignedProvider: assignedProvider,
-    })
-    if (!profileDecision.allowed)
-      throw new Error('FORBIDDEN:Access denied by authorization policy')
-  }
-
-  if (hasClinicalChange) {
-    const clinicalDecision = await authorizeAccess({
-      action: 'patient.edit_clinical',
-      userId,
-      tenantId,
-      role,
-      patientId,
-      isPatientSelf: selfPatientId === patientId,
-      isAssignedProvider: assignedProvider,
-    })
-    if (!clinicalDecision.allowed)
-      throw new Error('FORBIDDEN:Access denied by authorization policy')
-  }
-
-  const { data, error } = await supabase
-    .from('patients')
-    .update({ ...updates, updated_by: userId })
-    .eq('id', patientId)
-    .eq('tenant_id', tenantId)
-    .select(
-      'id, first_name, last_name, date_of_birth, gender, phone, email, address, emergency_contact_name, emergency_contact_phone, blood_group, allergies, created_at, updated_at'
-    )
-    .single()
-
-  if (error || !data) throw new Error(error?.message ?? 'Failed to update patient')
   return { data }
 }

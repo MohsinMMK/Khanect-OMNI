@@ -6,14 +6,14 @@
 
 ## Workflow Position
 
-- GSD status: `phase_5_completed`
-- Last completed step: `execute-phase 5`
-- Current step: `phase_6_blocked`
-- Next recommended step: `unblock DigitalOcean access before Phase 6 or add a new non-blocked phase`
+- GSD status: `phase_7_completed`
+- Last completed step: `execute-phase 7`
+- Current step: `manual_staging_openfga_enforce`
+- Next recommended step: `run the staging OpenFGA enforce runbook or unblock DigitalOcean for Phase 6`
 
 ## Current Focus
 
-Phase 6 `Self-Hosted Supabase On BLR1` remains blocked, so the repo is back at a blocked-infra checkpoint after Phase 5.
+Phase 7 `OpenFGA Enforce Readiness` is complete. The next auth step is a manual staging rehearsal while Phase 6 `Self-Hosted Supabase On BLR1` remains infra-blocked.
 
 Recently completed:
 - Phase 4 `Release Workflow Cleanup`
@@ -23,10 +23,13 @@ Recently completed:
 - Phase 5 `OpenFGA Parity Closure`
 - shared schedule authorization helpers and patient self-booking parity
 - tighter rollout docs for remaining non-OpenFGA and business-scope decisions
+- Phase 7 discussion kickoff for explicit `enforce` readiness decisions and staging procedure planning
+- Phase 7 planning split into patient-surface intent, boundary cleanup, and staging runbook execution plans
 
 ## Blockers
 
 - Self-hosted Supabase work remains blocked because DigitalOcean access is not available.
+- OpenFGA still remains in `shadow` until the staging runbook is executed successfully with real environment and tuple state.
 
 ## Active Decisions
 
@@ -34,6 +37,7 @@ Recently completed:
 - `pnpm + Nx` is the repo-standard workflow and should replace legacy root Bun drift.
 - Mobile apps now consume a shared typed tRPC contract from `packages/api-client`.
 - OpenFGA remains a rollout candidate, not a blindly enforced default.
+- The repo-side OpenFGA ambiguity cleanup is complete; the remaining work is external operator setup plus a staging rehearsal.
 - Production hardening takes priority over new infrastructure work.
 
 ## Recent Operational Context
@@ -44,10 +48,12 @@ Recently completed:
 - Phase 3 completed the typed mobile tRPC boundary and normalized the highest-value mobile API/sync call sites.
 - Phase 4 added `pnpm run preflight:release` plus canonical OpenFGA lifecycle artifacts and mobile release guardrails.
 - The latest CI lockfile drift was fixed with `9eedb48d`, so current follow-on work can focus on OpenFGA parity instead of repo plumbing.
+- Phase 5 shipped in commit `625dccc0`, so the next auth work is decision and rollout readiness rather than parity cleanup.
+- Phase 7 completed the staging-ready rollout boundary, retired duplicate auth surfaces, and added a dedicated staging `enforce` runbook.
 
 ## Next Command
 
-Unblock DigitalOcean access before Phase 6 or add a new non-blocked roadmap phase.
+Run the staging OpenFGA enforce runbook or unblock DigitalOcean for Phase 6.
 
 ## Notes
 
@@ -66,3 +72,5 @@ Unblock DigitalOcean access before Phase 6 or add a new non-blocked roadmap phas
 - Phase 4 execution summaries and verification live in `.planning/phases/04-release-workflow-cleanup/`.
 - Phase 5 context is defined in `.planning/phases/05-openfga-parity-closure/05-CONTEXT.md`.
 - Phase 5 execution summaries and verification live in `.planning/phases/05-openfga-parity-closure/`.
+- Phase 7 context is defined in `.planning/phases/07-openfga-enforce-readiness/07-CONTEXT.md`.
+- Phase 7 research, execution summaries, and verification live in `.planning/phases/07-openfga-enforce-readiness/`.

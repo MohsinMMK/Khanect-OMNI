@@ -38,35 +38,42 @@ Added [`apps/web/src/lib/auth/role-capabilities.ts`](/D:/Khanect%20OMNI/apps/web
 
 All now use resolved effective role (`role_override` -> `role`) and shared role checks.
 
-### 3) Role policy wired into mobile/admin routes
+### 3) Role policy wired into the live tRPC routes
 
-Updated mobile and schedule routing/handlers to use shared role constants and consistent role behavior:
+The live authorization surface is the tRPC router tree, not the deleted legacy REST bridge.
+
+Key files:
 
 - [`apps/web/src/server/trpc/routers/mobile.ts`](/D:/Khanect%20OMNI/apps/web/src/server/trpc/routers/mobile.ts)
 - [`apps/web/src/server/trpc/routers/schedule.ts`](/D:/Khanect%20OMNI/apps/web/src/server/trpc/routers/schedule.ts)
-- [`apps/web/src/lib/schedule/handlers.ts`](/D:/Khanect%20OMNI/apps/web/src/lib/schedule/handlers.ts)
-- [`apps/web/src/lib/schedule/mobile-handlers.ts`](/D:/Khanect%20OMNI/apps/web/src/lib/schedule/mobile-handlers.ts)
-- [`apps/web/src/lib/schedule/service.ts`](/D:/Khanect%20OMNI/apps/web/src/lib/schedule/service.ts)
+- [`apps/web/src/lib/mobile/patients/service.ts`](/D:/Khanect%20OMNI/apps/web/src/lib/mobile/patients/service.ts)
+- [`apps/web/src/lib/mobile/scan/service.ts`](/D:/Khanect%20OMNI/apps/web/src/lib/mobile/scan/service.ts)
+- [`apps/web/src/lib/mobile/schedule/service.ts`](/D:/Khanect%20OMNI/apps/web/src/lib/mobile/schedule/service.ts)
+- [`apps/web/src/lib/schedule/authorization.ts`](/D:/Khanect%20OMNI/apps/web/src/lib/schedule/authorization.ts)
 
-### 4) Patient lifecycle split by persona responsibility
+### 4) Active patient surface
 
-Implemented role-separated patient operations:
+The current active tRPC patient surface is intentionally narrower than the full OpenFGA model:
 
-- Registration (reception/front-desk/provider/admin): `POST /api/v1/mobile/patients`
-- Read profile (role-gated): `GET /api/v1/mobile/patients`, `GET /api/v1/mobile/patients/:id`
-- Clinical edits (provider/admin only): `PATCH /api/v1/mobile/patients/:id` clinical fields
-- Non-clinical profile edits (registration-capable roles): `PATCH /api/v1/mobile/patients/:id`
+- `mobile.patients.list` -> tenant-scoped patient read
+- `mobile.patients.get` -> patient read with patient and provider context
+- `mobile.patients.create` -> patient registration
 
-Files:
+Not currently active:
 
-- [`apps/web/src/server/legacy-api/v1/mobile/patients/route.ts`](/D:/Khanect%20OMNI/apps/web/src/server/legacy-api/v1/mobile/patients/route.ts)
-- [`apps/web/src/server/legacy-api/v1/mobile/patients/[id]/route.ts`](/D:/Khanect%20OMNI/apps/web/src/server/legacy-api/v1/mobile/patients/[id]/route.ts)
+- patient profile edit routes
+- patient self-read routes for patient-role actors
+- patient self-edit routes
 
-### 5) Reports/scans and scan lookup role gating
+Those edit and self-service surfaces are not part of the current rollout boundary and should not be treated as staging `enforce` prerequisites.
 
-- [`apps/web/src/server/legacy-api/v1/mobile/scan/route.ts`](/D:/Khanect%20OMNI/apps/web/src/server/legacy-api/v1/mobile/scan/route.ts)
-- [`apps/web/src/server/legacy-api/v1/mobile/upload/route.ts`](/D:/Khanect%20OMNI/apps/web/src/server/legacy-api/v1/mobile/upload/route.ts)
-- [`apps/web/src/server/legacy-api/v1/mobile/upload/[id]/status/route.ts`](/D:/Khanect%20OMNI/apps/web/src/server/legacy-api/v1/mobile/upload/[id]/status/route.ts)
+### 5) Scan and upload surface
+
+Current live behavior:
+
+- `mobile.scan.lookup` is OpenFGA-backed and intentionally tenant-scoped
+- `mobile.upload.init` is OpenFGA-backed
+- `mobile.upload.status` remains application-owned and intentionally outside the OpenFGA surface
 
 ## OpenFGA Integration
 
@@ -139,29 +146,30 @@ ABAC:
 - Provider assignment is represented through contextual tuple `assigned_provider`.
 - Resource-to-tenant linkage is represented via contextual tuples (`patient -> tenant`, `appointment -> tenant`).
 
-### Endpoints now calling OpenFGA
+### Active tRPC procedures now calling OpenFGA
 
 - Patient:
-  - `GET /api/v1/mobile/patients` -> `patient.read`
-  - `POST /api/v1/mobile/patients` -> `patient.register`
-  - `GET /api/v1/mobile/patients/:id` -> `patient.read` (+ ABAC context)
-  - `PATCH /api/v1/mobile/patients/:id` -> `patient.edit_profile` and/or `patient.edit_clinical` (+ ABAC context)
+  - `mobile.patients.list` -> `patient.read`
+  - `mobile.patients.get` -> `patient.read` (+ ABAC context)
+  - `mobile.patients.create` -> `patient.register`
 - Scan:
-  - `POST /api/v1/mobile/scan` -> `scan.lookup` (tenant-scoped relation with patient/self context kept for observability and future policy evolution)
+  - `mobile.scan.lookup` -> `scan.lookup` (tenant-scoped relation with patient/self context kept for observability and future policy evolution)
 - Upload:
-  - `POST /api/v1/mobile/upload` -> `report.upload`
-  - `GET /api/v1/mobile/upload/:id/status` is still ownership-checked in application code and is intentionally not OpenFGA-backed yet
+  - `mobile.upload.init` -> `report.upload`
+  - `mobile.upload.status` is still ownership-checked in application code and is intentionally not OpenFGA-backed
 - Schedule:
-  - Admin schedule create -> `appointment.book`
-  - Admin schedule patch -> `appointment.update` with appointment ownership/assignment context
-  - Mobile schedule create -> `appointment.book`
-  - Mobile schedule patch/status -> `appointment.update` (+ ABAC context from appointment ownership/assignment)
+  - `schedule.events.create` -> `appointment.book`
+  - `schedule.events.update` -> `appointment.update` with appointment ownership or assignment context
+  - `mobile.schedule.events.create` -> `appointment.book`
+  - `mobile.schedule.events.update` -> `appointment.update`
+  - `mobile.schedule.events.setStatus` -> `appointment.update`
 
 Additional active-surface notes:
 
 - Mobile schedule list still has a broader view surface than the mutation surface by design; fulfillment/facilities roles remain view-only.
-- Patient self-read and self-edit support still exists in the service/model layer, but the active patient tRPC surface does not expose those paths yet.
-- Secondary schedule handler modules now share the same authorization helpers as the active routers, which reduces drift if they are mounted again later.
+- Patient self-read and self-edit are intentionally outside the active tRPC rollout surface.
+- `patient.edit_profile` and `patient.edit_clinical` still exist in the model vocabulary, but no active route currently calls them.
+- Duplicate schedule handler modules were retired once the repo confirmed the live router tree does not import them.
 
 ## Environment Variables
 
@@ -198,26 +206,28 @@ What this does not do:
 - sync tuples into OpenFGA
 - switch production from `shadow` to `enforce`
 
-Those steps still require external OpenFGA admin credentials and Phase 2 parity signoff.
+Those steps still require external OpenFGA admin credentials and a successful staging rollout rehearsal.
 
 ## Recommended Rollout
 
 1. Start with `OPENFGA_ENFORCEMENT_MODE=shadow`.
 2. Mirror existing RBAC rules in your OpenFGA authorization model.
 3. Run `pnpm run preflight:release` to validate the repo-owned lifecycle boundary before deploy or release handoff.
-4. Validate deny decisions against expected behavior in logs.
-5. Move to `OPENFGA_ENFORCEMENT_MODE=enforce` once false-deny rate is zero and the Phase 2 checklist is signed off.
+4. Review shadow-mode audit events for intended-allow traffic before any mode change.
+5. Follow the staging procedure in [`openfga-enforce-staging-runbook.md`](/D:/Khanect%20OMNI/docs/security/openfga-enforce-staging-runbook.md).
+6. Move production to `OPENFGA_ENFORCEMENT_MODE=enforce` only after staging passes and rollback ownership is agreed.
 
 Phase 2 rollout artifacts now live under:
 
 - [02-1-AUTHORIZATION-MATRIX.md](/D:/Khanect%20OMNI/.planning/phases/02-openfga-enforce-rollout/02-1-AUTHORIZATION-MATRIX.md)
 - [02-ENFORCE-ROLLBACK-CHECKLIST.md](/D:/Khanect%20OMNI/.planning/phases/02-openfga-enforce-rollout/02-ENFORCE-ROLLBACK-CHECKLIST.md)
+- [openfga-enforce-staging-runbook.md](/D:/Khanect%20OMNI/docs/security/openfga-enforce-staging-runbook.md)
 
 Current recommendation:
-- keep production in `shadow` until the remaining active-surface waivers in the Phase 2 matrix are resolved or explicitly approved
+- keep production in `shadow` until the staging runbook passes with the current explicit surface waivers
 
 ## Canonical Model Artifact
 
 The canonical model now lives at `config/openfga/authorization-model.fga`.
 
-It is intentionally a repo-owned starting point, not proof that the live store has already been published or synchronized. Treat `config/openfga/lifecycle.json` and the Phase 2 checklist as the operator handoff boundary for publish, tuple sync, and eventual `enforce` cutover.
+It is intentionally a repo-owned starting point, not proof that the live store has already been published or synchronized. Treat `config/openfga/lifecycle.json`, the Phase 2 checklist, and the staging runbook as the operator handoff boundary for publish, tuple sync, and eventual `enforce` cutover.

@@ -7,7 +7,7 @@ This artifact maps the current OpenFGA-backed caller surface to the actual route
 How this matrix was derived:
 - searched every `authorizeAccess(...)` call under `apps/web/src`
 - treated tRPC router entrypoints as the primary live surface
-- treated `lib/schedule/*handlers.ts` as secondary handler surfaces because they exist in code but are not referenced from the current `apps/web/src/server/trpc/router.ts` tree
+- retired duplicate schedule handlers are no longer part of the active rollout surface as of Phase 7
 
 Personas used below:
 - `admin-family`: `admin`, `tenant_admin`, `super_admin`, `accounts`, `it`, `supervisor`, `manager`
@@ -22,7 +22,7 @@ Personas used below:
 | Caller path | Route-level RBAC preconditions | OpenFGA action -> relation | Required resource context | Expected allow | Expected deny | Notes |
 | --- | --- | --- | --- | --- | --- | --- |
 | `mobile.patients.list` via `apps/web/src/server/trpc/routers/mobile.ts` -> `listPatients()` | `roleProcedure(PATIENT_READ_ROLES)` -> admin-family, provider-family, receptionist/staff, fulfillment/facilities | `patient.read` -> tenant `can_read_patient` | `tenantId`, normalized role. No `patientId`. | admin-family, provider-family, receptionist/staff, fulfillment/facilities | patient self, patient non-self, unauthenticated | This is tenant-wide read. Patient-self ABAC is not reachable here. |
-| `mobile.patients.get` via `apps/web/src/server/trpc/routers/mobile.ts` -> `getPatient()` | `roleProcedure(PATIENT_READ_ROLES)` -> admin-family, provider-family, receptionist/staff, fulfillment/facilities | `patient.read` -> patient `can_read` | `patientId`, `isPatientSelf`, `isAssignedProvider`, plus patient -> tenant tuple | admin-family, provider-family, receptionist/staff, fulfillment/facilities. OpenFGA would also allow patient self. | patient non-self, unauthenticated | Current route guard blocks patient actors entirely, so the self-access tuple exists in service/model but is not reachable through the active tRPC route. |
+| `mobile.patients.get` via `apps/web/src/server/trpc/routers/mobile.ts` -> `getPatient()` | `roleProcedure(PATIENT_READ_ROLES)` -> admin-family, provider-family, receptionist/staff, fulfillment/facilities | `patient.read` -> patient `can_read` | `patientId`, `isPatientSelf`, `isAssignedProvider`, plus patient -> tenant tuple | admin-family, provider-family, receptionist/staff, fulfillment/facilities | patient self, patient non-self, unauthenticated | Patient self-read is intentionally outside the active tRPC rollout surface. The tuple model still supports self context, but the supported route boundary does not expose it. |
 | `mobile.patients.create` via `apps/web/src/server/trpc/routers/mobile.ts` -> `createPatient()` | `roleProcedure(PATIENT_REGISTRATION_ROLES)` -> admin-family, provider-family, receptionist/staff | `patient.register` -> tenant `can_register_patient` | `tenantId`, normalized role | admin-family, provider-family, receptionist/staff | fulfillment/facilities, patient self, patient non-self, unauthenticated | `staff` maps to OpenFGA tenant relation `receptionist`, so the route and tuple model align here. |
 | `mobile.scan.lookup` via `apps/web/src/server/trpc/routers/mobile.ts` -> `lookupScan()` | `roleProcedure(PATIENT_READ_ROLES)` -> admin-family, provider-family, receptionist/staff, fulfillment/facilities | `scan.lookup` -> tenant `can_scan_patient` | `tenantId`, scanned `patientId`, `isPatientSelf` is passed but the tuple key is tenant-scoped | admin-family, provider-family, receptionist/staff, fulfillment/facilities | patient self, patient non-self, unauthenticated | The scanned patient id is used later for DB reads, but the OpenFGA check itself is tenant-scoped. Patient-specific ABAC does not affect the authorization result today. |
 | `mobile.upload.init` via `apps/web/src/server/trpc/routers/mobile.ts` | `roleProcedure(REPORT_AND_SCAN_UPLOAD_ROLES)` -> admin-family, provider-family, fulfillment roles only | `report.upload` -> tenant `can_upload_report` | `tenantId`, normalized role | admin-family, provider-family, fulfillment roles | facilities-family roles, receptionist/staff, patient self, patient non-self, unauthenticated | This surface matches the current role constants. Facilities-family roles are not in the upload route guard. |
@@ -32,22 +32,10 @@ Personas used below:
 | `schedule.events.create` via `apps/web/src/server/trpc/routers/schedule.ts` | `roleProcedure(APPOINTMENT_BOOKING_ROLES)` -> admin-family, provider-family, receptionist/staff | `appointment.book` -> tenant `can_book_appointment` | `tenantId`, request `patientId`, `isPatientSelf` when patient context exists | admin-family, provider-family, receptionist/staff | patient self, patient non-self, fulfillment/facilities, unauthenticated | Coarse but aligned. This path does not rely on provider assignment tuples. |
 | `schedule.events.update` via `apps/web/src/server/trpc/routers/schedule.ts` | `roleProcedure(APPOINTMENT_BOOKING_ROLES)` -> admin-family, provider-family, receptionist/staff | `appointment.update` -> appointment `can_update` | `appointmentId`, `patientId`, `isPatientSelf`, `isAssignedProvider` | admin-family, provider-family, receptionist/staff | patient self, patient non-self, fulfillment/facilities, unauthenticated | Phase 5 aligned the admin update path with the shared appointment authorization context used by the mobile service path. |
 
-## Secondary Handler Surfaces Present In Code
+## Retired Duplicate And Dormant Surfaces
 
-These modules still call `authorizeAccess(...)`, but I did not find them referenced from the current `apps/web/src/server/trpc/router.ts` tree. Treat them as secondary surfaces that still need binding confirmation before rollout.
-
-| Caller path | Current semantics | Rollout note |
-| --- | --- | --- |
-| `apps/web/src/lib/schedule/handlers.ts` `handleSchedulePost()` | Mirrors `schedule.events.create` with the same coarse route role set and tenant-scoped `appointment.book` check. | If these handlers are still mounted anywhere, they share the same coarse-grained update risk as the admin schedule tRPC route. |
-| `apps/web/src/lib/schedule/handlers.ts` `handleSchedulePatch()` | Now mirrors `schedule.events.update` with the shared appointment authorization helper. | Binding still needs confirmation, but Phase 5 removed the old admin update context drift. |
-| `apps/web/src/lib/schedule/mobile-handlers.ts` `handleMobileSchedulePost()` | Mirrors the mobile schedule create semantics with the shared mutation role set. | Binding still needs confirmation, but the route-to-policy mismatch with fulfillment/facilities is gone. |
-| `apps/web/src/lib/schedule/mobile-handlers.ts` `assertAppointmentAccess()` + patch/status handlers | Mirrors the mobile appointment update semantics and now uses the shared appointment authorization helper. | If mounted, these handlers should now track the same ownership context as the tRPC mobile schedule service path. |
-
-## Service-only OpenFGA Surface Not Currently Exposed Through Active tRPC Routes
-
-| Service function | Current state | Rollout note |
-| --- | --- | --- |
-| `apps/web/src/lib/mobile/patients/service.ts` `updatePatient()` | Contains OpenFGA checks for `patient.edit_profile` and `patient.edit_clinical`, plus local capability checks. I did not find a current tRPC route that calls it. | This path should not be treated as production-validated until its active entry surface is confirmed. It also reveals a patient-self parity issue: OpenFGA would allow self profile edits, but the local `canRegisterPatients()` gate blocks patient actors before the policy check runs. |
+- `apps/web/src/lib/schedule/handlers.ts` and `apps/web/src/lib/schedule/mobile-handlers.ts` were retired in Phase 7 after confirming they were not referenced from the live router tree.
+- `apps/web/src/lib/mobile/patients/service.ts` no longer exposes a dormant `updatePatient()` path, so patient profile edits are not part of the active rollout surface today.
 
 ## Explicit Exclusions From The OpenFGA-backed Matrix
 
@@ -58,17 +46,16 @@ These adjacent surfaces exist, but they are not currently OpenFGA-backed:
 
 They still matter for rollout because the security doc currently implies broader OpenFGA coverage than the code actually provides.
 
-## Highest-risk Parity Gaps
+## Explicit Scope Decisions For Staging Enforce
 
-### 1. Patient self-access still exists in the service/model, but the current tRPC patient routes block patient actors
+### 1. Patient self-read and self-edit are out of scope for the active rollout surface
 
-Observed in:
-- `getPatient()`
-- `updatePatient()`
+Current decision:
+- keep patient self-read and self-edit outside the active tRPC and shared mobile contract surface until a future product phase adds them deliberately
 
 Impact:
-- the tuple strategy supports `self_user`, but the current primary patient read route does not expose a patient-role path
-- rollout validation still needs an explicit decision on whether self-access is intended product behavior or an intentionally dormant service-level path
+- patient-role actors are denied on `mobile.patients.get` and there is no active patient edit procedure
+- staging `enforce` should treat this as denied-by-design, not as missing parity work
 
 ### 2. Scan lookup passes patient context that does not currently influence the OpenFGA relation
 
@@ -81,22 +68,23 @@ Current behavior:
 
 Impact:
 - patient-scoped nuance is not yet part of scan authorization
-- rollout reviewers could incorrectly assume patient-self logic is protecting this path when it is not
+- rollout reviewers should treat scan authorization as intentionally tenant-scoped today
 
-### 3. Secondary handler modules still need binding confirmation
+### 3. Non-OpenFGA surfaces remain intentional exclusions
 
 Observed in:
-- `apps/web/src/lib/schedule/handlers.ts`
-- `apps/web/src/lib/schedule/mobile-handlers.ts`
+- `schedule.events.list`
+- `mobile.schedule.events.list`
+- `mobile.upload.status`
 
 Impact:
-- if these handlers are still mounted through non-tRPC routes, they now share the same helper semantics as the active routers
-- if they are not mounted, they remain cleanup candidates rather than active parity blockers
+- these routes still rely on local RBAC or ownership rules rather than OpenFGA
+- staging `enforce` should keep them explicitly outside the protected-policy surface until a later expansion phase changes that
 
 ## Rollout Implications For Phase 2
 
 Before `OPENFGA_ENFORCEMENT_MODE=enforce` is considered safe:
-1. Decide whether patient self-read/self-edit should be reachable through a supported route, or remain intentionally outside the active patient tRPC surface.
+1. Keep patient self-read and self-edit out of the staging rollout surface unless a future product phase adds active routes and coverage.
 2. Treat `mobile.upload.status` and schedule list endpoints as intentional non-OpenFGA surfaces until the code says otherwise.
 3. Keep scan lookup documented as tenant-scoped unless the policy model is expanded intentionally.
-4. Confirm whether the schedule handler modules are actually mounted anywhere in the active app.
+4. Use the Phase 7 staging runbook as the operator procedure for any staging `enforce` attempt.

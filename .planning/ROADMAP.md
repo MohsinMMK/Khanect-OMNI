@@ -107,3 +107,25 @@ Expected deliverables:
 - Infra prerequisites checklist
 - Terraform and operational rollout plan
 - Migration and cutover strategy
+
+## Phase 7: OpenFGA Enforce Readiness
+
+Status: `completed`
+
+Objective:
+Turn the remaining OpenFGA rollout decisions into explicit route intent, documented scope, and a staging-ready `enforce` procedure.
+
+Mapped requirements:
+- `AUTH-04`
+- `DOC-01`
+
+Expected deliverables:
+- Explicit decision or implementation for patient self-read and self-edit route intent
+- Confirmed status for secondary schedule handler surfaces
+- Final documented scope for scan lookup, schedule lists, and upload status
+- Staging `enforce` runbook, smoke checks, and rollback ownership notes
+
+Exit criteria:
+- No remaining `enforce` blocker depends on ambiguous route ownership or undocumented scope
+- Staging `enforce` can be attempted from a clear checklist rather than interpretation
+- Phase 6 remains isolated as infra-only blocked work

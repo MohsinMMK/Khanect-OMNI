@@ -67,6 +67,15 @@ Acceptance signals:
 - Documented OpenFGA coverage matches the actual code paths
 - Remaining `enforce` blockers are reduced to explicit, reviewable business decisions rather than accidental drift
 
+### AUTH-04: OpenFGA Enforce Readiness
+
+The remaining OpenFGA rollout decisions must be converted into explicit route intent, documented scope, and a staging-ready operational procedure before any `enforce` attempt.
+
+Acceptance signals:
+- Patient self-access and secondary handler surfaces are either supported through active routes or explicitly removed from the expected rollout surface
+- Scan lookup, schedule list, and upload status scope are documented as either intentional exclusions or newly protected policy surfaces
+- A staging `OPENFGA_ENFORCEMENT_MODE=enforce` runbook exists with smoke checks, observability expectations, and rollback steps that match the current code
+
 ### INFRA-01: Self-Hosted Supabase Readiness
 
 Self-hosted Supabase on BLR1 should be planned and executed once infrastructure access and budget exist.

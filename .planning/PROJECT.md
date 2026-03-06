@@ -15,7 +15,7 @@ The core platform is live enough to build and deploy, but several production-rea
 - `services/backend/jobs/` has no automated tests.
 - Root workflow scripts still mix legacy Bun commands with the repo-standard `pnpm + Nx` flow.
 - CI output still carries warning debt, which reduces signal during real failures.
-- OpenFGA is integrated but not yet fully validated for enforce-mode rollout.
+- OpenFGA is integrated and now has an explicit staging-ready rollout path, but production `enforce` is still pending external operator steps.
 - Self-hosted Supabase remains blocked because DigitalOcean access is not available.
 
 ## Current Runtime Context
@@ -37,7 +37,7 @@ The core platform is live enough to build and deploy, but several production-rea
 
 ### Near-Term Goals
 
-1. Complete OpenFGA rollout from `shadow` to validated `enforce`.
+1. Complete the staging rehearsal and final cutover decision for OpenFGA `enforce`.
 2. Restore end-to-end type safety in mobile API clients.
 3. Prepare infrastructure work so self-hosted Supabase can start once budget and access exist.
 
@@ -60,7 +60,7 @@ The core platform is live enough to build and deploy, but several production-rea
 - Phase 1 hardening tasks are traceable, executable, and verified.
 - Root workflows are aligned on `pnpm + Nx`.
 - Job queue behavior has meaningful automated coverage.
-- OpenFGA rollout has an explicit validation path instead of implicit assumptions.
+- OpenFGA rollout has an explicit staging runbook and validation path instead of implicit assumptions.
 - Blocked infrastructure work is documented without blocking current delivery.
 
 ## Source References

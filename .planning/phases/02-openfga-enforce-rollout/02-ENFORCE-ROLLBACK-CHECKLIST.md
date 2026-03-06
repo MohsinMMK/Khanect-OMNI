@@ -5,7 +5,7 @@
 Remain in `OPENFGA_ENFORCEMENT_MODE=shadow`.
 
 Reason:
-- Phase 2 validation is complete, but the authorization matrix still shows parity gaps that make an immediate `enforce` cutover unsafe.
+- Production remains in `shadow` until staging `enforce` succeeds through the current runbook and external publish or tuple prerequisites are in place.
 
 ## Preconditions Before Staging Enforce
 
@@ -15,59 +15,58 @@ Reason:
   - `OPENFGA_AUTHORIZATION_MODEL_ID`
   - `OPENFGA_ENFORCEMENT_MODE`
 - Shadow-mode observability is deployed and reviewable.
-- The current authorization matrix is reviewed against intended product behavior.
+- The current authorization matrix and Phase 7 runbook are reviewed against intended product behavior.
 - Caller-level OpenFGA tests pass in the web app.
 
-## Blockers That Must Be Resolved Before Enforce
+## Locked Scope Decisions For Staging Enforce
 
-### 1. Patient Self-Access Policy Decision
+### 1. Patient self-read and self-edit are intentionally out of scope
 
-Current tuple strategy supports patient self-context, but active patient tRPC routes do not expose a patient-role read path.
+- The active tRPC surface does not expose patient-role profile reads or edits.
+- Staging `enforce` should treat patient profile self-access as denied-by-design until a future phase adds active routes and tests.
 
-Required decision:
-- either support patient self-read/self-edit as a real product path
-- or remove it from the expected rollout surface
-
-### 2. Intentional Non-OpenFGA Surfaces
+### 2. Intentional non-OpenFGA surfaces remain excluded
 
 `mobile.upload.status` and the schedule list routes are still not OpenFGA-backed.
 
-Required decision:
-- either add policy coverage later
-- or keep them explicitly out of scope in the security docs
+Current decision:
+- keep them explicitly out of scope for the staging rollout surface
 
-### 3. Scan Lookup Scope
+### 3. Scan lookup remains tenant-scoped
 
 `scan.lookup` remains tenant-scoped even though patient/self context is logged and forwarded.
 
-Required decision:
-- either keep the current tenant-scoped semantics explicit
-- or expand the policy model later
+Current decision:
+- keep the current tenant-scoped semantics explicit and revisit only in a future policy-expansion phase
 
-### 4. Secondary Schedule Handler Binding
+### 4. Duplicate schedule handlers are retired
 
-`apps/web/src/lib/schedule/handlers.ts` and `apps/web/src/lib/schedule/mobile-handlers.ts` still call OpenFGA.
-
-Required decision:
-- confirm whether they are mounted
-- or treat them as dead duplicate surfaces and handle them in cleanup work
+- `apps/web/src/lib/schedule/handlers.ts` and `apps/web/src/lib/schedule/mobile-handlers.ts` were removed after confirming they were not part of the live router tree.
 
 ## Staging Enforce Checklist
 
-- Resolve or explicitly waive each blocker above.
+- Re-run `pnpm run preflight:release -- --surface=openfga` or the equivalent OpenFGA-only preflight validation path.
 - Re-run focused OpenFGA tests and caller-context tests.
 - Re-run web typecheck.
 - Validate shadow-mode events for:
   - `openfga.shadow_deny`
   - `openfga.denied`
   - `openfga.fallback`
+- Confirm the active rollout surface matches the docs:
+  - `mobile.patients.list`, `mobile.patients.get`, `mobile.patients.create`
+  - `mobile.scan.lookup`
+  - `mobile.upload.init`
+  - `mobile.schedule.events.create`, `mobile.schedule.events.update`, `mobile.schedule.events.setStatus`
+  - `schedule.events.create`, `schedule.events.update`
 - Enable `OPENFGA_ENFORCEMENT_MODE=enforce` in staging only.
 - Execute manual smoke checks for:
-  - patient detail read
+  - patient detail read for admin-family or provider-family actors
   - patient registration
-  - mobile schedule create/update
+  - patient self-booking and patient self-cancel on mobile schedule
+  - mobile schedule create or update for admin, receptionist, and assigned provider actors
   - scan lookup
   - upload init
+- Follow the detailed operator sequence in `docs/security/openfga-enforce-staging-runbook.md`.
 
 ## Production Enforce Checklist
 

@@ -34,7 +34,6 @@ import {
   listPatients,
   getPatient,
   createPatient,
-  updatePatient,
 } from '@/lib/mobile/patients/service'
 import {
   listScheduleEvents,

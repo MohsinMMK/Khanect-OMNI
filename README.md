@@ -91,6 +91,7 @@ Verification notes:
 - `web`, `mobile-patient`, and `mobile-staff` are expected to pass cleanly
 - shared script tests under `packages/shared/src/` are expected to pass cleanly
 - `pnpm run preflight:release` is the repo-owned readiness check for OpenFGA and mobile submission blockers
+- `docs/security/openfga-enforce-staging-runbook.md` is the operator procedure for the first staging `OPENFGA_ENFORCEMENT_MODE=enforce` trial
 
 ## Documentation Map
 
@@ -132,7 +133,7 @@ supabase/
 - Self-hosted Supabase on DigitalOcean BLR1 remains blocked on credentials
 - Mobile EAS submit credentials still require Apple and Google account setup, and `pnpm run preflight:release` will report the missing local files and identifiers until they exist
 - OpenFGA now has a repo-owned model artifact and lifecycle manifest under `config/openfga/`, but publish and tuple sync remain manual and production stays intentionally in `shadow`
-- The remaining OpenFGA `enforce` blockers are now explicit scope decisions: patient self-read/edit route intent, intentionally non-OpenFGA list/upload-status surfaces, and secondary handler binding confirmation
+- The staging `enforce` path is now documented, but patient self-read/edit remains intentionally out of the active rollout surface, schedule list and `mobile.upload.status` remain intentionally outside OpenFGA, and `scan.lookup` remains tenant-scoped by design
 
 ## License
 
