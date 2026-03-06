@@ -213,3 +213,22 @@ export const abdmHealthRecordsFetchInputSchema = z.object({
   date_from: z.string().datetime().optional(),
   date_to: z.string().datetime().optional(),
 })
+
+export type ScheduleEventsListInput = z.infer<typeof scheduleEventsListInputSchema>
+export type ScheduleEventCreateInput = z.infer<typeof scheduleEventCreateInputSchema>
+export type ScheduleEventUpdateInput = z.infer<typeof scheduleEventUpdateInputSchema>
+export type ScheduleEventSetStatusInput = z.infer<typeof scheduleEventSetStatusInputSchema>
+export type MobileTasksListInput = z.infer<typeof mobileTasksListInputSchema>
+export type MobileTaskGetInput = z.infer<typeof mobileTaskGetInputSchema>
+export type MobileTaskUpdateInput = z.infer<typeof mobileTaskUpdateInputSchema>
+export type MobilePatientsListInput = z.infer<typeof mobilePatientsListInputSchema>
+export type MobilePatientGetInput = z.infer<typeof mobilePatientGetInputSchema>
+export type MobilePatientCreateInput = z.infer<typeof mobilePatientCreateInputSchema>
+export type MobileWardsListInput = z.infer<typeof mobileWardsListInputSchema>
+export type MobileAlertsListInput = z.infer<typeof mobileAlertsListInputSchema>
+export type MobileScanLookupInput = z.infer<typeof mobileScanLookupInputSchema>
+export type MobileSyncDeltaInput = z.infer<typeof mobileSyncDeltaInputSchema>
+export type MobileUploadInitInput = z.infer<typeof mobileUploadInitInputSchema>
+export type MobileUploadStatusInput = z.infer<typeof mobileUploadStatusInputSchema>
+export type MobilePushRegisterInput = z.infer<typeof mobilePushRegisterInputSchema>
+export type MobilePushUnregisterInput = z.infer<typeof mobilePushUnregisterInputSchema>

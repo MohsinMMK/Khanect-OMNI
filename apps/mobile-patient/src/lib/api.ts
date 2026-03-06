@@ -1,3 +1,9 @@
+import type {
+  MobileScheduleEvent as RemoteScheduleAppointment,
+  MobileScheduleTimelineEvent as RemoteScheduleTimelineEvent,
+  ScheduleEventCreateInput as RemoteScheduleEventCreateInput,
+  ScheduleEventSetStatusInput as RemoteScheduleEventSetStatusInput,
+} from '@khanect/api-client';
 import {
   getCachedAppointmentById,
   listCachedAppointments,
@@ -41,10 +47,6 @@ export interface CreateScheduleEventInput {
 
 export type { MedicalRecord, NotificationMessage };
 
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null;
-}
-
 function isScheduleStatus(value: unknown): value is ScheduleEventStatus {
   return typeof value === 'string' && VALID_STATUSES.includes(value as ScheduleEventStatus);
 }
@@ -53,73 +55,46 @@ function asString(value: unknown): string | null {
   return typeof value === 'string' && value.trim().length > 0 ? value.trim() : null;
 }
 
-function extractEventList(payload: unknown): unknown[] {
-  if (Array.isArray(payload)) return payload;
-  if (!isRecord(payload)) return [];
-
-  if (Array.isArray(payload.data)) return payload.data;
-  if (Array.isArray(payload.events)) return payload.events;
-
-  if (isRecord(payload.data)) {
-    if (Array.isArray(payload.data.events)) return payload.data.events;
-    if (Array.isArray(payload.data.items)) return payload.data.items;
-  }
-
-  return [];
+function toOptionalString(value: string | null | undefined): string | undefined {
+  return value ?? undefined;
 }
 
-function extractSingleEvent(payload: unknown): unknown | null {
-  if (isRecord(payload)) {
-    if (isRecord(payload.data)) return payload.data;
-    if (isRecord(payload.event)) return payload.event;
-  }
-
-  if (isRecord(payload)) return payload;
-  return null;
-}
-
-function normalizeScheduleEvent(rawEvent: unknown, fallbackId: string): ScheduleEvent | null {
-  if (!isRecord(rawEvent)) return null;
-
-  const scheduledAt =
-    asString(rawEvent.scheduled_at) ||
-    asString(rawEvent.scheduledAt) ||
-    asString(rawEvent.start_at) ||
-    asString(rawEvent.starts_at);
-
-  if (!scheduledAt || Number.isNaN(new Date(scheduledAt).getTime())) {
+function normalizeTimelineEvent(event: RemoteScheduleTimelineEvent): ScheduleEvent | null {
+  if (event.kind !== 'appointment') {
     return null;
   }
 
-  const provider =
-    (isRecord(rawEvent.provider) ? rawEvent.provider : null) ||
-    (isRecord(rawEvent.doctor) ? rawEvent.doctor : null);
-
-  const providerName =
-    asString(rawEvent.provider_name) ||
-    asString(rawEvent.providerName) ||
-    (provider ? asString(provider.name) : null) ||
-    asString(rawEvent.doctor_name) ||
-    asString(rawEvent.doctorName) ||
-    'Provider';
-
-  const specialty =
-    asString(rawEvent.specialty) ||
-    asString(rawEvent.provider_specialty) ||
-    (provider ? asString(provider.specialty) : null) ||
-    asString(rawEvent.department) ||
-    'General Consultation';
-
-  const rawStatus = asString(rawEvent.status);
+  if (Number.isNaN(new Date(event.starts_at).getTime())) {
+    return null;
+  }
 
   return {
-    id: asString(rawEvent.id) || fallbackId,
-    providerName,
-    specialty,
-    scheduledAt,
-    status: isScheduleStatus(rawStatus) ? rawStatus : 'scheduled',
-    reason: asString(rawEvent.reason) || undefined,
-    notes: asString(rawEvent.notes) || undefined,
+    id: event.id,
+    providerName: 'Provider',
+    specialty: 'General Consultation',
+    scheduledAt: event.starts_at,
+    status: isScheduleStatus(event.status) ? event.status : 'scheduled',
+    reason: event.title,
+    notes: toOptionalString(event.notes),
+  };
+}
+
+function normalizeAppointmentResponse(
+  event: RemoteScheduleAppointment,
+  fallbackId: string,
+): ScheduleEvent | null {
+  if (Number.isNaN(new Date(event.scheduled_at).getTime())) {
+    return null;
+  }
+
+  return {
+    id: event.id || fallbackId,
+    providerName: 'Provider',
+    specialty: 'General Consultation',
+    scheduledAt: event.scheduled_at,
+    status: isScheduleStatus(event.status) ? event.status : 'scheduled',
+    reason: toOptionalString(event.reason),
+    notes: toOptionalString(event.notes),
   };
 }
 
@@ -153,9 +128,9 @@ async function readCachedScheduleEvents(): Promise<ScheduleEvent[]> {
 }
 
 async function refreshScheduleEventsFromRemote(): Promise<ScheduleEvent[]> {
-  const payload = await mobilePatientTrpcClient.mobile.schedule.events.list.query({});
-  const events = extractEventList(payload)
-    .map((event, index) => normalizeScheduleEvent(event, `event-${index + 1}`))
+  const result = await mobilePatientTrpcClient.mobile.schedule.events.list.query({});
+  const events = result.data
+    .map((event) => normalizeTimelineEvent(event))
     .filter((event): event is ScheduleEvent => event !== null);
 
   if (events.length > 0) {
@@ -199,15 +174,16 @@ export async function createScheduleEvent(input: CreateScheduleEventInput): Prom
   const optimisticEvent = fromCachedAppointment(optimisticCachedEvent);
 
   try {
-    const payload = await mobilePatientTrpcClient.mobile.schedule.events.create.mutate({
+    const payload: RemoteScheduleEventCreateInput = {
       provider_id: input.providerId,
       scheduled_at: input.scheduledAt,
       reason: input.reason,
       notes: input.notes,
       duration_minutes: input.durationMinutes ?? 30,
-    });
+    };
+    const result = await mobilePatientTrpcClient.mobile.schedule.events.create.mutate(payload);
 
-    const createdEvent = normalizeScheduleEvent(extractSingleEvent(payload), optimisticEvent.id) ?? optimisticEvent;
+    const createdEvent = normalizeAppointmentResponse(result.data, optimisticEvent.id) ?? optimisticEvent;
     const syncedAppointment = await markAppointmentSynced(optimisticEvent.id, toAppointmentCachePayload(createdEvent));
     return fromCachedAppointment(syncedAppointment);
   } catch {
@@ -231,13 +207,13 @@ export async function setScheduleEventStatus(
   const optimisticEvent = optimisticCached ? fromCachedAppointment(optimisticCached) : null;
 
   try {
-    const payload = await mobilePatientTrpcClient.mobile.schedule.events.setStatus.mutate({
+    const payload: RemoteScheduleEventSetStatusInput = {
       id: scheduleEventId,
       status,
-    });
+    };
+    const result = await mobilePatientTrpcClient.mobile.schedule.events.setStatus.mutate(payload);
 
-    const syncedEvent =
-      normalizeScheduleEvent(extractSingleEvent(payload), scheduleEventId) ?? optimisticEvent;
+    const syncedEvent = normalizeAppointmentResponse(result.data, scheduleEventId) ?? optimisticEvent;
 
     if (!syncedEvent) {
       throw new Error('Unable to reconcile schedule status update');

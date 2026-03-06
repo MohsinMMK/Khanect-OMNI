@@ -5,6 +5,8 @@
     "jsx": "react-native",
     "types": ["jest", "node"],
     "paths": {
+      "@khanect/api-client": ["../../packages/api-client/src/index.ts"],
+      "@khanect/api-client/*": ["../../packages/api-client/src/*"],
       "@khanect/shared": ["../../packages/shared/dist"],
       "@khanect/shared/*": ["../../packages/shared/dist/*"]
     }

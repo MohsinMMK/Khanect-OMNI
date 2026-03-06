@@ -5,6 +5,8 @@
     "skipLibCheck": true,
     "jsx": "react-native",
     "paths": {
+      "@khanect/api-client": ["../../packages/api-client/src/index.ts"],
+      "@khanect/api-client/*": ["../../packages/api-client/src/*"],
       "@khanect/shared": ["../../packages/shared/dist"],
       "@khanect/shared/*": ["../../packages/shared/dist/*"]
     }

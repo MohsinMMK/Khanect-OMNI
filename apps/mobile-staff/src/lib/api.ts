@@ -1,5 +1,14 @@
+import type {
+  MobilePatientDetail as RemotePatientDetail,
+  MobilePatientSummary as RemotePatientSummary,
+  MobileScanResult as RemoteScanResult,
+  MobileScheduleTimelineEvent as RemoteScheduleEvent,
+  MobileTask as RemoteTask,
+  MobileWardSummary as RemoteWardSummary,
+} from '@khanect/api-client';
 import { TokenError } from './auth/token';
 import { mobileStaffTrpcClient } from './trpc/client';
+import { normalizeTask } from './trpc/task-normalizer';
 import {
   enqueueSyncItem,
   getTaskById,
@@ -47,6 +56,17 @@ export interface Patient {
   updated_at: string;
 }
 
+export interface PatientSummary {
+  id: string;
+  first_name: string;
+  last_name: string;
+  date_of_birth?: string;
+  phone?: string;
+  blood_group?: string;
+  allergies?: string;
+  created_at: string;
+}
+
 export interface PatientDetail extends Patient {
   appointments: Array<{
     id: string;
@@ -84,8 +104,18 @@ export interface WardSummary {
   available: number;
 }
 
+export interface ScannedPatient {
+  id: string;
+  first_name: string;
+  last_name: string;
+  date_of_birth?: string;
+  blood_group?: string;
+  allergies?: string;
+  phone?: string;
+}
+
 export interface ScanResult {
-  patient: Patient;
+  patient: ScannedPatient;
   currentBed?: {
     id: string;
     bed_number: string;
@@ -142,6 +172,82 @@ const patientDetailCache = new Map<string, PatientDetail>();
 let wardsCache: WardSummary[] = [];
 let wardStatsCache = { ...EMPTY_WARD_STATS };
 
+function toOptionalString(value: string | null | undefined): string | undefined {
+  return value ?? undefined;
+}
+
+function normalizePatientSummary(patient: RemotePatientSummary): PatientSummary {
+  return {
+    ...patient,
+    date_of_birth: toOptionalString(patient.date_of_birth),
+    phone: toOptionalString(patient.phone),
+    blood_group: toOptionalString(patient.blood_group),
+    allergies: toOptionalString(patient.allergies),
+  };
+}
+
+function normalizePatientDetail(patient: RemotePatientDetail): PatientDetail {
+  return {
+    ...patient,
+    date_of_birth: toOptionalString(patient.date_of_birth),
+    phone: toOptionalString(patient.phone),
+    email: toOptionalString(patient.email),
+    address: toOptionalString(patient.address),
+    emergency_contact_name: toOptionalString(patient.emergency_contact_name),
+    emergency_contact_phone: toOptionalString(patient.emergency_contact_phone),
+    blood_group: toOptionalString(patient.blood_group),
+    allergies: toOptionalString(patient.allergies),
+    appointments: patient.appointments.map((appointment) => ({
+      ...appointment,
+      reason: toOptionalString(appointment.reason),
+      notes: toOptionalString(appointment.notes),
+    })),
+    tasks: patient.tasks.map((task) => ({
+      ...task,
+      due_at: toOptionalString(task.due_at),
+    })),
+    currentBed: patient.currentBed ?? null,
+  };
+}
+
+function normalizeWardSummary(ward: RemoteWardSummary): WardSummary {
+  return {
+    ...ward,
+    beds: ward.beds.map((bed) => ({
+      id: bed.id,
+      bed_number: bed.bed_number,
+      status: bed.status,
+      ward_id: bed.ward_id,
+      patient_id: toOptionalString(bed.patient_id),
+    })),
+  };
+}
+
+function normalizeScanResult(result: RemoteScanResult): ScanResult {
+  return {
+    patient: {
+      id: result.patient.id,
+      first_name: result.patient.first_name,
+      last_name: result.patient.last_name,
+      date_of_birth: toOptionalString(result.patient.date_of_birth),
+      blood_group: toOptionalString(result.patient.blood_group),
+      allergies: toOptionalString(result.patient.allergies),
+      phone: toOptionalString(result.patient.phone),
+    },
+    currentBed: result.currentBed ?? null,
+  };
+}
+
+function normalizeScheduleEvent(event: RemoteScheduleEvent): ScheduleEvent {
+  return {
+    ...event,
+    notes: toOptionalString(event.notes),
+    patient_id: toOptionalString(event.patient_id),
+    provider_id: toOptionalString(event.provider_id),
+    assignee_id: toOptionalString(event.assignee_id),
+  };
+}
+
 function parseList<T extends string>(value: string | undefined, validValues: readonly T[]): T[] | undefined {
   if (!value) {
     return undefined;
@@ -172,12 +278,12 @@ export async function fetchTasks(params?: { status?: string; priority?: string }
       priority: priorityFilters,
     });
 
-    const remoteTasks: Task[] = result.data ?? [];
+    const remoteTasks = result.data.map((task) => normalizeTask(task));
     await upsertTasks(remoteTasks);
 
     return {
       tasks: remoteTasks,
-      total: result.total ?? remoteTasks.length,
+      total: result.total,
     };
   };
 
@@ -205,8 +311,9 @@ export async function updateTaskStatus(taskId: string, status: 'in_progress' | '
       status,
     });
 
-    await upsertTask(result.data);
-    return result.data;
+    const normalizedTask = normalizeTask(result.data);
+    await upsertTask(normalizedTask);
+    return normalizedTask;
   } catch (error) {
     await enqueueSyncItem({
       entityType: 'task',
@@ -241,8 +348,9 @@ export async function updateTaskPriority(taskId: string, priority: TaskPriority)
       priority,
     });
 
-    await upsertTask(result.data);
-    return result.data;
+    const normalizedTask = normalizeTask(result.data);
+    await upsertTask(normalizedTask);
+    return normalizedTask;
   } catch (error) {
     await enqueueSyncItem({
       entityType: 'task',
@@ -273,7 +381,7 @@ export async function fetchPatient(patientId: string): Promise<PatientDetail> {
 
   const refreshFromRemote = async (): Promise<PatientDetail> => {
     const result = await mobileStaffTrpcClient.mobile.patients.get.query({ id: patientId });
-    const remotePatient: PatientDetail = result.data;
+    const remotePatient = normalizePatientDetail(result.data);
     patientDetailCache.set(patientId, remotePatient);
     return remotePatient;
   };
@@ -289,14 +397,14 @@ export async function fetchPatient(patientId: string): Promise<PatientDetail> {
 /**
  * Fetch patients list
  */
-export async function fetchPatients(params?: { ward_id?: string }): Promise<{ patients: Patient[]; total: number }> {
+export async function fetchPatients(params?: { ward_id?: string }): Promise<{ patients: PatientSummary[]; total: number }> {
   const result = await mobileStaffTrpcClient.mobile.patients.list.query({
     ward_id: params?.ward_id,
   });
 
   return {
-    patients: result.data ?? [],
-    total: result.total ?? 0,
+    patients: result.data.map((patient) => normalizePatientSummary(patient)),
+    total: result.total,
   };
 }
 
@@ -316,15 +424,13 @@ export async function fetchWards(): Promise<{
     availableBeds: number;
   }> => {
     const result = await mobileStaffTrpcClient.mobile.wards.list.query({});
-    const remoteWards: WardSummary[] = result.data ?? [];
+    const remoteWards = result.data.map((ward) => normalizeWardSummary(ward));
 
     wardsCache = remoteWards;
     wardStatsCache = {
-      totalBeds: result.totalBeds ?? remoteWards.reduce((sum, ward) => sum + ward.beds.length, 0),
-      occupiedBeds: result.occupiedBeds ?? remoteWards.reduce((sum, ward) => sum + ward.occupied, 0),
-      availableBeds:
-        result.availableBeds ??
-        remoteWards.reduce((sum, ward) => sum + ward.available, 0),
+      totalBeds: result.totalBeds,
+      occupiedBeds: result.occupiedBeds,
+      availableBeds: result.availableBeds,
     };
 
     return {
@@ -349,7 +455,7 @@ export async function fetchWards(): Promise<{
  */
 export async function scanBarcode(barcodeData: string): Promise<ScanResult> {
   const result = await mobileStaffTrpcClient.mobile.scan.lookup.mutate({ barcode: barcodeData });
-  return result.data;
+  return normalizeScanResult(result.data);
 }
 
 /**
@@ -360,12 +466,12 @@ export async function fetchAlerts(): Promise<{ alerts: Alert[]; total: number }>
 
   const refreshFromRemote = async (): Promise<{ alerts: Alert[]; total: number }> => {
     const result = await mobileStaffTrpcClient.mobile.alerts.list.query({});
-    const remoteAlerts: Alert[] = result.data ?? [];
+    const remoteAlerts: Alert[] = result.data;
     await replaceAlerts(remoteAlerts);
 
     return {
       alerts: remoteAlerts,
-      total: result.total ?? remoteAlerts.length,
+      total: result.total,
     };
   };
 
@@ -403,12 +509,12 @@ export async function fetchScheduleEvents(params?: {
       include_tasks: params?.include_tasks,
     });
 
-    const remoteEvents: ScheduleEvent[] = result.data ?? [];
+    const remoteEvents = result.data.map((event) => normalizeScheduleEvent(event));
     await upsertScheduleEvents(remoteEvents);
 
     return {
       events: remoteEvents,
-      total: result.total ?? remoteEvents.length,
+      total: result.total,
     };
   };
 

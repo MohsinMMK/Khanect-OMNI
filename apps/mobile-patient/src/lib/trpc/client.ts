@@ -1,4 +1,4 @@
-import { createTRPCProxyClient, httpBatchLink } from '@trpc/client'
+import { createApiTrpcProxyClient, type MobileAppRouter } from '@khanect/api-client'
 import { getValidAccessToken } from '../auth/token'
 
 function resolveTrpcBaseUrl(): string {
@@ -15,24 +15,13 @@ function resolveTrpcBaseUrl(): string {
   return 'http://localhost:3000'
 }
 
-export const mobilePatientTrpcClient: any = createTRPCProxyClient<any>({
-  links: [
-    httpBatchLink({
-      url: `${resolveTrpcBaseUrl()}/api/trpc`,
-      async headers() {
-        try {
-          const token = await getValidAccessToken()
-          if (!token) {
-            return {}
-          }
-
-          return {
-            authorization: `Bearer ${token}`,
-          }
-        } catch {
-          return {}
-        }
-      },
-    }),
-  ],
+export const mobilePatientTrpcClient = createApiTrpcProxyClient<MobileAppRouter>({
+  baseUrl: resolveTrpcBaseUrl(),
+  async getAuthToken() {
+    try {
+      return await getValidAccessToken()
+    } catch {
+      return null
+    }
+  },
 })

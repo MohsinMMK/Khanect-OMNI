@@ -1,3 +1,8 @@
+import type {
+  MobileScheduleEvent as RemoteScheduleAppointment,
+  ScheduleEventCreateInput as RemoteScheduleEventCreateInput,
+  ScheduleEventSetStatusInput as RemoteScheduleEventSetStatusInput,
+} from '@khanect/api-client';
 import {
   getCachedAppointmentById,
   markAppointmentSynced,
@@ -18,7 +23,9 @@ const DEFAULT_SYNC_INTERVAL_MS = 30_000;
 const BASE_RETRY_DELAY_MS = 30_000;
 const MAX_RETRY_DELAY_MS = 15 * 60_000;
 const MAX_RETRY_ATTEMPTS = 5;
-const VALID_SCHEDULE_STATUSES = new Set(['scheduled', 'confirmed', 'completed', 'cancelled', 'no_show']);
+const VALID_SCHEDULE_STATUSES = ['scheduled', 'confirmed', 'completed', 'cancelled', 'no_show'] as const;
+type SyncableScheduleStatus = (typeof VALID_SCHEDULE_STATUSES)[number];
+const validScheduleStatusSet = new Set<SyncableScheduleStatus>(VALID_SCHEDULE_STATUSES);
 
 let workerInterval: ReturnType<typeof setInterval> | null = null;
 let drainInProgress = false;
@@ -42,56 +49,33 @@ function asString(value: unknown): string | null {
   return typeof value === 'string' && value.trim().length > 0 ? value.trim() : null;
 }
 
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null;
-}
-
-function parseScheduleEventPayload(payload: unknown): Record<string, unknown> {
-  if (isRecord(payload) && isRecord(payload.data)) {
-    return payload.data;
-  }
-
-  if (isRecord(payload)) {
-    return payload;
-  }
-
-  return {};
-}
-
 function normalizeSyncedAppointment(
-  responsePayload: unknown,
+  responsePayload: RemoteScheduleAppointment,
   fallbackEntityId: string,
   queuedPayload: Record<string, unknown>,
   fallbackAppointment?: AppointmentCachePayload | null,
 ): AppointmentCachePayload {
-  const raw = parseScheduleEventPayload(responsePayload);
-
   return {
-    id: asString(raw.id) ?? fallbackEntityId,
-    providerName:
-      asString(raw.provider_name) ??
-      asString(raw.providerName) ??
-      fallbackAppointment?.providerName ??
-      'Provider',
-    specialty: asString(raw.specialty) ?? fallbackAppointment?.specialty ?? 'General Consultation',
+    id: responsePayload.id || fallbackEntityId,
+    providerName: fallbackAppointment?.providerName ?? 'Provider',
+    specialty: fallbackAppointment?.specialty ?? 'General Consultation',
     scheduledAt:
-      asString(raw.scheduled_at) ??
-      asString(raw.scheduledAt) ??
+      responsePayload.scheduled_at ??
       asString(queuedPayload.scheduledAt) ??
       fallbackAppointment?.scheduledAt ??
       new Date().toISOString(),
     status:
-      asString(raw.status) ??
+      responsePayload.status ??
       asString(queuedPayload.status) ??
       fallbackAppointment?.status ??
       'scheduled',
     reason:
-      asString(raw.reason) ??
+      responsePayload.reason ??
       asString(queuedPayload.reason) ??
       fallbackAppointment?.reason ??
       undefined,
     notes:
-      asString(raw.notes) ??
+      responsePayload.notes ??
       asString(queuedPayload.notes) ??
       fallbackAppointment?.notes ??
       undefined,
@@ -127,13 +111,7 @@ function calculateRetryDelayMs(attempt: number): number {
   return Math.round(exponential * jitterMultiplier);
 }
 
-function buildCreatePayload(item: SyncQueueItem): {
-  provider_id: string;
-  scheduled_at: string;
-  reason?: string;
-  notes?: string;
-  duration_minutes: number;
-} | null {
+function buildCreatePayload(item: SyncQueueItem): RemoteScheduleEventCreateInput | null {
   const providerId = asString(item.payload.providerId);
   const scheduledAt = asString(item.payload.scheduledAt);
 
@@ -156,20 +134,17 @@ function buildCreatePayload(item: SyncQueueItem): {
   };
 }
 
-function buildSetStatusPayload(item: SyncQueueItem): {
-  id: string;
-  status: string;
-} | null {
+function buildSetStatusPayload(item: SyncQueueItem): RemoteScheduleEventSetStatusInput | null {
   const status = asString(item.payload.status);
   const id = asString(item.payload.id) ?? item.entityId;
 
-  if (!id || !status || !VALID_SCHEDULE_STATUSES.has(status)) {
+  if (!id || !status || !validScheduleStatusSet.has(status as SyncableScheduleStatus)) {
     return null;
   }
 
   return {
     id,
-    status,
+    status: status as SyncableScheduleStatus,
   };
 }
 
@@ -181,7 +156,7 @@ async function processItem(item: SyncQueueItem): Promise<void> {
     }
 
     const response = await mobilePatientTrpcClient.mobile.schedule.events.create.mutate(createPayload);
-    const normalized = normalizeSyncedAppointment(response, item.entityId, item.payload);
+    const normalized = normalizeSyncedAppointment(response.data, item.entityId, item.payload);
     await markAppointmentSynced(item.entityId, normalized);
     await replaceSyncQueueEntityId(item.entityId, normalized.id);
     return;
@@ -208,7 +183,7 @@ async function processItem(item: SyncQueueItem): Promise<void> {
 
     const response = await mobilePatientTrpcClient.mobile.schedule.events.setStatus.mutate(statusPayload);
     const normalized = normalizeSyncedAppointment(
-      response,
+      response.data,
       statusPayload.id,
       item.payload,
       fallbackAppointment,

@@ -1,4 +1,5 @@
 import type { Task } from '../api';
+import { normalizeTask } from '../trpc/task-normalizer';
 import {
   isSyncableTaskPriority,
   isSyncableTaskStatus,
@@ -86,17 +87,31 @@ async function getDefaultDeps(): Promise<StaffSyncWorkerDeps> {
   const db = await import('../../db');
   const trpc = await import('../trpc/client');
 
-  loadedDefaultDeps = {
+  const defaultDeps: StaffSyncWorkerDeps = {
     listPendingSyncItems: db.listPendingSyncItems,
     markSyncItemProcessing: db.markSyncItemProcessing,
     markSyncItemCompleted: db.markSyncItemCompleted,
     markSyncItemFailed: db.markSyncItemFailed,
     upsertTask: db.upsertTask,
-    trpcClient: trpc.mobileStaffTrpcClient,
+    trpcClient: {
+      mobile: {
+        tasks: {
+          update: {
+            mutate: async (input) => {
+              const result = await trpc.mobileStaffTrpcClient.mobile.tasks.update.mutate(input);
+              return {
+                data: result.data ? normalizeTask(result.data) : undefined,
+              };
+            },
+          },
+        },
+      },
+    },
     logger: console,
   };
 
-  return loadedDefaultDeps;
+  loadedDefaultDeps = defaultDeps;
+  return defaultDeps;
 }
 
 let workerInterval: ReturnType<typeof setInterval> | null = null;
