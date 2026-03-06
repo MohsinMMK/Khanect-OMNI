@@ -23,6 +23,8 @@
 - **AI compatibility traffic:** `/api/ai/*` from the Go agent service
 - **Input validation:** Zod at TypeScript boundaries, typed request/response structs in Go
 - **Service modules:** Business logic stays out of tRPC routers and UI components
+- **Feature modules:** `apps/web/src/features/` organizes UI by domain (auth, billing, dashboard, documents, facilities, fulfillment, patients, provider, schedule, settings, statistics)
+- **Error handling:** `apps/web/src/lib/errors/` provides SafeMessage pattern, error boundaries, correlation IDs, and retry utilities
 
 ## Go Conventions
 

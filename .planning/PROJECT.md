@@ -8,6 +8,18 @@ Khanect Omni Health
 
 Brownfield stabilization and rollout planning for an existing multi-tenant hospital management platform.
 
+## What This Is
+
+A multi-tenant hospital management platform serving 5-10 hospitals in Hyderabad, India — covering scheduling, patient records, staff workflows, ABDM health data exchange, and AI-assisted voice interactions.
+
+## Core Value
+
+Unified, compliant hospital operations across multiple tenants with strict data residency (India), ABDM interoperability, and fine-grained authorization — replacing fragmented per-hospital tooling.
+
+## Requirements
+
+See `.planning/REQUIREMENTS.md` for the full requirements matrix.
+
 ## Problem Statement
 
 The core platform is live enough to build and deploy, but several production-readiness gaps still create avoidable risk:

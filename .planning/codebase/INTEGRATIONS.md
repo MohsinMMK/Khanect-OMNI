@@ -23,6 +23,8 @@
 
 ### OpenFGA
 - **Adapter:** `apps/web/src/lib/auth/openfga.ts`
+- **Repo-owned model:** `config/openfga/authorization-model.fga`
+- **Lifecycle metadata:** `config/openfga/lifecycle.json`
 - **Mode env var:** `OPENFGA_ENFORCEMENT_MODE`
 - **Config env vars:** `OPENFGA_API_URL`, `OPENFGA_STORE_ID`, `OPENFGA_AUTHORIZATION_MODEL_ID`, `OPENFGA_API_TOKEN`
 
@@ -49,7 +51,7 @@ Integrations (voice / compat clients)
 
 - App traffic enters through `/api/trpc`.
 - AI compatibility and Retell traffic enters through `/api/ai/*`.
-- `packages/api-client` provides the shared tRPC client factory and Zod schemas.
+- `packages/api-client` provides the shared tRPC client factory, Zod schemas, and typed mobile contract.
 
 ## AI Integration
 

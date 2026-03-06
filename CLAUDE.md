@@ -14,10 +14,10 @@ Multi-tenant hospital management platform for 5-10 hospitals in Hyderabad, India
 - `03-typography-and-data-display/`
 - `04-components-and-patterns/`
 - `05-motion-and-interaction/`
-- `06-implementation-and-audit/`
-- `07-screen-specifications/`
+- `06-implementation-and-audit/` (includes `radix-to-base-ui-migration.md`)
+- `07-screen-specifications/` (bento-grid, connected-master-detail, documents, left/right sidebar, patient-detail, schedule, settings, statistics)
 
-**Operational docs:** `docs/auth/`, `docs/security/`
+**Operational docs:** `docs/auth/` (architecture, api-guide, troubleshooting, security-incident), `docs/security/` (auth-configuration, replay-protection, tenant-isolation, openfga-rbac-abac-implementation, openfga-enforce-staging-runbook)
 
 ## Architecture
 
@@ -27,11 +27,12 @@ Client (web/mobile) -> /api/trpc -> tRPC routers -> service modules (lib/) -> Su
                                        -> /api/ai/* compatibility endpoints on the Go agent service
 ```
 
-- **Web:** Next.js 16 dashboard (`apps/web/`)
-- **Mobile:** Expo/React Native - patient (`apps/mobile-patient/`) + staff (`apps/mobile-staff/`)
-- **Backend:** Go modular monolith with Encore.go (`services/backend/`)
-- **AI:** Go `agent` service inside the Encore backend (`services/backend/agent/`)
-- **Database:** PostgreSQL via Supabase Cloud (not yet self-hosted)
+- **Web:** Next.js 16.1.6 dashboard (`apps/web/`) with React 19.2.3
+- **Mobile:** Expo 55 / React Native 0.83.2 - patient (`apps/mobile-patient/`) + staff (`apps/mobile-staff/`)
+- **Backend:** Go 1.24.1 modular monolith with Encore.go v1.52.1 (`services/backend/`)
+- **AI:** Go `agent` service inside the Encore backend (`services/backend/agent/`) using Genkit v1.4.0
+- **Database:** PostgreSQL via Supabase Cloud (not yet self-hosted); 28 shared migrations in `supabase/migrations/` plus per-service Encore migrations
+- **Auth:** OpenFGA fine-grained authorization with repo-owned model at `config/openfga/`
 
 ### Key file locations
 
@@ -39,30 +40,41 @@ Client (web/mobile) -> /api/trpc -> tRPC routers -> service modules (lib/) -> Su
 |---|---|
 | tRPC routers | `apps/web/src/server/trpc/routers/{schedule,mobile,abdm}.ts` |
 | tRPC context | `apps/web/src/server/trpc/context.ts` - provides `supabase`, `userId`, `tenantId`, `role`, `patientId` |
-| Service modules | `apps/web/src/lib/{mobile/*,schedule/*,abdm/*,compliance/*}` |
+| Feature modules | `apps/web/src/features/{auth,billing,dashboard,documents,facilities,fulfillment,patients,provider,schedule,settings,statistics}/` |
+| Service modules | `apps/web/src/lib/{abdm,auth,compliance,config,errors,jobs,mobile,notifications,observability,redis,schedule,supabase,trpc}/` |
 | OpenFGA auth | `apps/web/src/lib/auth/openfga.ts` - `authorizeAccess()` |
+| OpenFGA model | `config/openfga/authorization-model.fga` + `config/openfga/lifecycle.json` |
 | Role capabilities | `apps/web/src/lib/auth/role-capabilities.ts` - role sets + guards |
+| Error handling | `apps/web/src/lib/errors/` - SafeMessage, correlation IDs, boundaries, retry |
 | Input schemas | `packages/api-client/src/schemas.ts` - Zod schemas for all tRPC procedures |
-| Shared package | `packages/shared/` - validators, env loaders |
-| Agent service | `services/backend/agent/` |
-| DB migrations | `supabase/migrations/` |
+| Mobile contract | `packages/api-client/src/mobile-contract.ts` - typed shared tRPC contract |
+| Shared package | `packages/shared/` - validators, env loaders, constants, types, Supabase helpers |
+| Agent service | `services/backend/agent/` (22 Go files + 14 test files) |
+| Agent adapters | `services/backend/{appointments,patients,jobs}/agent_adapter.go` |
+| DB migrations | `supabase/migrations/` (shared) + `services/backend/*/migrations/` (per-service) |
 | UI reference docs | `docs/reference/` |
+| Scripts | `scripts/` - preflight, env loading, Go/web runners, agent sync |
+| Infra | `infra/docker/`, `infra/k8s/`, `infra/terraform/` |
+
+### Backend services
+
+`auth`, `tenant`, `rbac`, `patients`, `appointments`, `billing`, `inventory`, `reports`, `abdm`, `jobs`, `security`, `observability`, `agent` - each with its own `migrations/` directory.
 
 ## Current State (2026-03-06)
 
-Priorities 1-7 complete. The Go `agent` service now serves Retell-compatible `/api/ai/*` endpoints from the Encore backend.
+Phases 1-7 complete. The Go `agent` service serves Retell-compatible `/api/ai/*` endpoints. OpenFGA parity gaps are closed. Mobile apps use typed shared contract.
 
 ### Remaining work
-- **5.1:** Self-hosted Supabase on DOKS BLR1 (blocked on DigitalOcean credentials)
-- **6.3:** Mobile EAS submit credentials (needs Apple/Google accounts)
-- **7.1:** OpenFGA staging `enforce` rehearsal and production cutover decision
+- **Phase 6:** Self-hosted Supabase on DOKS BLR1 (blocked on DigitalOcean credentials)
+- **Mobile EAS:** Store submit credentials (needs Apple/Google accounts)
+- **OpenFGA enforce:** Staging rehearsal and production cutover (needs external operator steps per `docs/security/openfga-enforce-staging-runbook.md`)
 
 ### Known tech debt
 - Non-blocking lint/build warnings across targets
-- OpenFGA publish and tuple sync are still manual even though the repo now owns `config/openfga/` artifacts and a release preflight
+- OpenFGA publish and tuple sync are still manual even though the repo owns `config/openfga/` artifacts and a release preflight
 - Some live routes remain intentionally outside the OpenFGA surface (`mobile.upload.status`, schedule list endpoints), while patient self-read/edit is intentionally out of the active route surface, so docs and rollout checks must stay precise
 - The first staging `enforce` attempt should follow `docs/security/openfga-enforce-staging-runbook.md`, not ad hoc interpretation of older parity notes
-- `packages/api-client` currently validates the shared mobile contract through typecheck/build and downstream app tests, but it still lacks dedicated runtime unit coverage
+- `packages/api-client` validates the shared mobile contract through typecheck/build and downstream app tests, but still lacks dedicated runtime unit coverage
 
 ## Commands
 
@@ -80,13 +92,33 @@ pnpm nx run-many -t lint,typecheck,test,build --all
 pnpm run preflight:release
 pnpm run preflight:release:strict
 
+# Web runtime preflight
+pnpm run preflight:web-runtime
+
 # Go
 cd services/backend && go test ./...
 ```
 
+### Root scripts
+
+| Script | Purpose |
+|---|---|
+| `scripts/preflight-release-readiness.mjs` | OpenFGA + mobile release blockers |
+| `scripts/preflight-web-runtime.mjs` | Web runtime verification |
+| `scripts/run-web-command.mjs` | Resolves pnpm for web targets |
+| `scripts/run-go-command.mjs` | Resolves Go for backend targets |
+| `scripts/lib/load-web-env.mjs` | Env resolution helper |
+| `scripts/lib/release-readiness.mjs` | Release readiness logic |
+| `scripts/sync-agent-configs.{sh,ps1}` | Agent config sync (cross-platform) |
+| `scripts/sync-agents.js` | Agent sync orchestrator |
+
 ### Test expectations
-- **web, mobile-patient, mobile-staff:** Should pass clean
-- **shared script tests:** Should pass clean, including the env-loader and release-readiness suites
+- **web:** 13 test files (auth, openfga, mobile, schedule, fulfillment, abdm, utils, integration, security)
+- **mobile-patient:** 2 test files (sync worker replay, reconciliation telemetry)
+- **mobile-staff:** 4 test files (token storage, sync worker, replay, reconciliation telemetry)
+- **shared:** 4 test files (validators, env-loader, web-command-env, release-readiness)
+- **backend Go:** 16 test files across domain services + 14 agent test files
+- All should pass clean
 
 ## Conventions
 
@@ -95,6 +127,10 @@ cd services/backend && go test ./...
 - **API:** App traffic goes through `/api/trpc`; AI compatibility and Retell endpoints are exposed from Go under `/api/ai/*`
 - **Auth flow:** Edge middleware parses JWT -> tRPC context resolves user -> `roleProcedure` gates -> service module runs `authorizeAccess()` for fine-grained checks
 - **OpenFGA modes:** `OPENFGA_ENFORCEMENT_MODE` = `disabled` | `shadow` | `enforce`
+- **Feature modules:** `apps/web/src/features/` organizes UI by domain (auth, billing, dashboard, documents, facilities, fulfillment, patients, provider, schedule, settings, statistics)
+- **Service modules:** `apps/web/src/lib/` holds cross-cutting logic (auth, errors, mobile, schedule, etc.)
+- **Error handling:** `apps/web/src/lib/errors/` provides SafeMessage pattern, error boundaries, correlation IDs, and retry utilities
+- **Agent adapters:** Domain services expose `agent_adapter.go` for cross-service integration with the agent service
 - **Release preflight:** `pnpm run preflight:release` reports repo-owned OpenFGA/mobile release blockers without requiring secrets in git
 - **Docs usage:** Use `docs/reference/` for UI and design-system work, `.planning/codebase/` for architecture, `docs/auth/` and `docs/security/` for operational concerns
 

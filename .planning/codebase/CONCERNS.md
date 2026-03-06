@@ -1,7 +1,7 @@
 # Codebase Concerns
 
 **Analysis Date:** 2026-03-06
-**Post:** Priorities 1-7 completed + legacy bridge removed (except 5.1 infra deployment and OpenFGA enforce cutover)
+**Post:** Phases 1-7 completed + legacy bridge removed. Phase 6 (self-hosted Supabase) blocked on DigitalOcean access. OpenFGA enforce cutover pending external operator steps.
 
 ## High-Priority Concerns
 
@@ -44,3 +44,5 @@
 - ~~No fine-grained authorization layer in web handlers~~ - OpenFGA adapter + role-capabilities integration completed for patient/schedule/upload flows.
 - ~~Job queue has no tests~~ - `services/backend/jobs/` now has repository and worker coverage for queue transitions and dispatch behavior.
 - ~~Root `package.json` still has `bun run` references~~ - Main root workflows now use `pnpm + Nx` or direct `node` helpers; residual Bun mentions are limited to ancillary scripts and reports.
+- ~~OpenFGA parity gaps~~ - Phases 2, 5, and 7 closed all route-to-policy mismatches; repo owns model, lifecycle, and staging runbook.
+- ~~Mobile tRPC contract untyped~~ - Phase 3 restored typed shared contract via `packages/api-client/mobile-contract.ts`.

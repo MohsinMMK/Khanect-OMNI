@@ -1,7 +1,7 @@
 # Architecture
 
 **Analysis Date:** 2026-03-06
-**Scope:** Current local workspace snapshot (`D:\Khanect OMNI`) after the Go agent cutover
+**Scope:** Current local workspace snapshot (`D:\Khanect OMNI`) after phases 1-7 completed
 
 ## System Overview
 
@@ -29,8 +29,9 @@ AI compatibility clients / voice integrations
 ### Web and Mobile
 
 - `apps/web/` is the Next.js BFF and the only public web/mobile API entrypoint through `/api/trpc`
+- `apps/web/src/features/` holds feature modules: auth, billing, dashboard, documents, facilities, fulfillment, patients, provider, schedule, settings, statistics
+- `apps/web/src/lib/` holds service modules: abdm, auth, compliance, config, errors, jobs, mobile, notifications, observability, redis, schedule, supabase, trpc
 - `apps/mobile-patient/` and `apps/mobile-staff/` use shared tRPC contracts from `packages/api-client/`
-- service modules under `apps/web/src/lib/` hold application logic, authorization checks, and Supabase access
 
 ### Go Backend
 
@@ -45,6 +46,8 @@ AI compatibility clients / voice integrations
 - `jobs/`
 - `security/`
 - `observability/`
+
+Every domain service has its own Encore-managed `migrations/` directory.
 
 Cross-cutting request middleware still flows through:
 
@@ -66,7 +69,7 @@ Cross-cutting request middleware still flows through:
 The agent service uses:
 
 - Genkit-backed model routing with deterministic fallback
-- adapter calls into backend domains directly
+- adapter calls into backend domains via `agent_adapter.go` files in `appointments/`, `patients/`, and `jobs/`
 - `services/backend/jobs/` for asynchronous notification delivery
 - its own `agent` database for job and confirmation state
 
@@ -74,7 +77,7 @@ The agent service uses:
 
 - Supabase / PostgreSQL remains the primary data platform
 - tenant isolation is enforced with RLS and tenant context propagation
-- Encore service databases are used where service-owned state is appropriate, including the new `agent` database
+- Encore service databases are used where service-owned state is appropriate, including the `agent` database
 - job execution is durable through PostgreSQL-backed queue semantics in `services/backend/jobs/`
 
 ## AI and Notification Flow
@@ -95,6 +98,13 @@ The agent service uses:
 4. notification requests are queued through `services/backend/jobs/`
 5. async handlers enrich recipient data from backend patient and appointment services before dispatch
 
+## Authorization
+
+- **OpenFGA:** Repo-owned model at `config/openfga/authorization-model.fga` with lifecycle metadata at `config/openfga/lifecycle.json`
+- **Enforcement modes:** `OPENFGA_ENFORCEMENT_MODE` = `disabled` | `shadow` | `enforce`
+- **Web integration:** `apps/web/src/lib/auth/openfga.ts` (`authorizeAccess()`), `role-capabilities.ts` (role sets + guards)
+- **Status:** All parity gaps closed (phases 2, 5, 7); staging enforce rehearsal pending external operator steps
+
 ## Infrastructure
 
 ### Containers
@@ -104,7 +114,7 @@ The agent service uses:
 
 ### Kubernetes
 
-- `infra/k8s/base/` contains backend deployment/service manifests
+- `infra/k8s/base/` contains deployment, service, namespace, network-policy, quota, and RBAC manifests
 - `infra/k8s/overlays/staging/` and `production/` set environment-specific image tags and replica counts
 
 ### CI/CD
@@ -119,9 +129,4 @@ The agent service uses:
 - Go: stdlib tests in `services/backend/**/*_test.go`
 - integration: `services/backend/test/integration/`
 
-Agent-specific coverage now lives in:
-
-- `services/backend/agent/query_api_test.go`
-- `services/backend/agent/booking_confirmation_service_test.go`
-- `services/backend/agent/notification_queue_test.go`
-- `services/backend/agent/retell_test.go`
+Agent-specific coverage now lives in 15 test files covering API, booking, confirmations, genkit, notifications, query, retell, safety, tools, triage, and types.

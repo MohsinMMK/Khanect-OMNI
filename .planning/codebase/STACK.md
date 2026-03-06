@@ -39,9 +39,9 @@
 | Router | `expo-router` | `~55.0.0` |
 | UI runtime | `react` | `19.2.0` |
 | Native runtime | `react-native` | `0.83.2` |
-| Styling | `nativewind` | `^4.2.0` |
-| State | `zustand` | `^5.0.8` |
-| Data fetching | `@tanstack/react-query` | `^5.84.1` |
+| Styling | `nativewind` | `^4.1.0` |
+| State | `zustand` | `^5.0.3` |
+| Data fetching | `@tanstack/react-query` | `^5.66.0` |
 
 ### Mobile Staff (`apps/mobile-staff`)
 
@@ -51,8 +51,8 @@
 | Router | `expo-router` | `~55.0.0` |
 | UI runtime | `react` | `19.2.0` |
 | Native runtime | `react-native` | `0.83.2` |
-| Styling | `nativewind` | `^4.2.0` |
-| State | `zustand` | `^5.0.8` |
+| Styling | `nativewind` | `^4.1.0` |
+| State | `zustand` | `^5.0.3` |
 
 ## Shared Packages
 
@@ -71,6 +71,8 @@
 | tRPC client | `@trpc/client` | `^11.7.1` |
 | tRPC server | `@trpc/server` | `^11.7.1` |
 | Validation | `zod` | `^4.3.6` |
+
+Exports: tRPC client factory, Zod schemas, typed mobile contract (`mobile-contract.ts`) with compile-time typecheck guard.
 
 ## Backend (`services/backend`)
 

@@ -1,7 +1,7 @@
 # Repository Structure
 
 **Analysis Date:** 2026-03-06
-**Post:** Go agent cutover completed
+**Post:** All phases 1-7 completed, phase 6 blocked on DigitalOcean access
 
 ## Request Flows
 
@@ -27,11 +27,14 @@ Khanect OMNI/
 ├── packages/                       # Shared TypeScript packages
 ├── services/
 │   └── backend/                    # Encore monolith and agent service
+├── config/
+│   └── openfga/                    # Repo-owned OpenFGA model and lifecycle
 ├── infra/                          # Docker, Kubernetes, Terraform
+├── scripts/                        # Build, preflight, and sync helpers
 ├── supabase/                       # Shared PostgreSQL migrations
 ├── .github/workflows/              # CI/CD
 ├── .planning/codebase/             # Current architecture notes
-└── docs/                           # Plans and design docs
+└── docs/                           # Plans, auth, security, and UI reference docs
 ```
 
 ## Web App (`apps/web/`)
@@ -43,31 +46,52 @@ src/app/
 ├── (provider)/
 ├── (facilities)/
 ├── (fulfillment)/
+├── auth/
+│   └── callback/
+├── internal/
 └── api/
     ├── health/route.ts
     ├── live/route.ts
     ├── ready/route.ts
     └── trpc/[trpc]/route.ts
 
+src/features/
+├── auth/                           # context, hooks, lib, services, types
+├── billing/components/
+├── dashboard/components/           # analytics, bento, StatsCards
+├── documents/components/
+├── facilities/components/
+├── fulfillment/                    # components, lib (board-adapter, board-domain)
+├── patients/                       # components (clinical, sidebar, visit), lib, pages
+├── provider/components/
+├── schedule/                       # components, lib, pages
+├── settings/                       # components (appearance, notifications, profile, security, system), hooks, pages
+└── statistics/                     # components (clinical, financial, operations, overview)
+
 src/server/trpc/
 ├── context.ts
 ├── trpc.ts
 ├── router.ts
 └── routers/
+    ├── abdm.ts
+    ├── mobile.ts
+    └── schedule.ts
 
 src/lib/
-├── auth/
 ├── abdm/
+├── auth/
 ├── compliance/
+├── config/                         # env.ts
+├── errors/                         # boundary, correlation, messages, retry, types
 ├── jobs/
 ├── mobile/
 ├── notifications/
+├── observability/                  # api-telemetry.ts
+├── redis/                          # client.ts
 ├── schedule/
 ├── supabase/
 └── trpc/
 ```
-
-The old internal AI booking confirmation route is no longer part of the live structure.
 
 ## Mobile Apps
 
@@ -76,7 +100,7 @@ The old internal AI booking confirmation route is no longer part of the live str
 - Expo app routes
 - auth/token storage
 - tRPC client wiring
-- sync and offline helpers where applicable
+- sync and offline helpers with reconciliation telemetry
 
 ## Backend (`services/backend/`)
 
@@ -85,21 +109,28 @@ services/backend/
 ├── encore.app
 ├── go.mod
 ├── project.json
-├── auth/
-├── tenant/
-├── rbac/
-├── patients/
-├── appointments/
-├── billing/
-├── inventory/
-├── reports/
-├── abdm/
-├── jobs/
-├── security/
-├── observability/
-├── agent/
+├── auth/                           # + migrations/
+├── tenant/                         # + migrations/
+├── rbac/                           # + migrations/
+├── patients/                       # + migrations/
+├── appointments/                   # + migrations/
+├── billing/                        # + migrations/
+├── inventory/                      # + migrations/
+├── reports/                        # + migrations/
+├── abdm/                           # + migrations/
+├── jobs/                           # + migrations/
+├── security/                       # + migrations/
+├── observability/                  # + migrations/
+├── agent/                          # + migrations/
 └── test/integration/
 ```
+
+Every domain service has its own `migrations/` directory for Encore-managed schema.
+
+Agent adapter files exist in domain services for cross-service integration:
+- `appointments/agent_adapter.go`
+- `patients/agent_adapter.go`
+- `jobs/agent_adapter.go`
 
 ## Agent Service (`services/backend/agent/`)
 
@@ -120,7 +151,7 @@ services/backend/agent/
 ├── triage.go
 ├── context.go
 ├── migrations/
-└── *_test.go
+└── *_test.go                       # 15 test files
 ```
 
 Key responsibilities:
@@ -130,6 +161,34 @@ Key responsibilities:
 - Retell webhook mapping and dispatch
 - queued notification processing
 - deep-work job state and replay
+
+## Shared Packages
+
+- `packages/api-client/`: tRPC client factory, Zod schemas, typed mobile contract (`mobile-contract.ts`, `mobile-contract.typecheck.ts`)
+- `packages/shared/`: common types, validators, constants, env loaders, Supabase helpers, release-readiness checks
+
+## Config (`config/`)
+
+```text
+config/
+└── openfga/
+    ├── authorization-model.fga     # Repo-owned OpenFGA model
+    └── lifecycle.json              # Publish/sync lifecycle metadata
+```
+
+## Scripts (`scripts/`)
+
+| Script | Purpose |
+| --- | --- |
+| `run-web-command.mjs` | Resolves pnpm for web app commands |
+| `run-go-command.mjs` | Resolves Go command for backend targets |
+| `preflight-release-readiness.mjs` | Validates repo-owned OpenFGA and mobile release prerequisites |
+| `preflight-web-runtime.mjs` | Web runtime verification |
+| `lib/load-web-env.mjs` | Env resolution helper |
+| `lib/release-readiness.mjs` | Release readiness logic |
+| `sync-agent-configs.sh` / `.ps1` | Agent config sync (cross-platform) |
+| `sync-agents.js` | Agent sync orchestrator |
+| `test-auth.sh` | Auth integration test runner |
 
 ## CI/CD (`.github/workflows/`)
 
@@ -149,19 +208,44 @@ infra/
 │   └── docker-compose.local.yaml
 ├── k8s/
 │   ├── base/
+│   │   ├── deployments.yaml
+│   │   ├── kustomization.yaml
+│   │   ├── namespaces.yaml
+│   │   ├── network-policies.yaml
+│   │   ├── quotas.yaml
+│   │   └── rbac.yaml
 │   └── overlays/
-│       ├── staging/
-│       └── production/
+│       ├── staging/kustomization.yaml
+│       └── production/kustomization.yaml
 └── terraform/
+    ├── main.tf
+    ├── variables.tf
+    ├── doks.tf
+    ├── redis.tf
+    └── spaces.tf
 ```
 
-## Shared Packages
+## Docs (`docs/`)
 
-- `packages/api-client/`: tRPC client factory and schemas
-- `packages/shared/`: common types, validators, and shared Supabase helpers
+```text
+docs/
+├── auth/                           # Auth documentation
+├── plans/                          # Planning documents
+├── security/                       # Security docs and runbooks
+└── reference/                      # UI reference docs
+    ├── 01-color-and-theme/
+    ├── 02-spacing-and-layout/
+    ├── 03-typography-and-data-display/
+    ├── 04-components-and-patterns/
+    ├── 05-motion-and-interaction/
+    ├── 06-implementation-and-audit/
+    └── 07-screen-specifications/
+```
 
 ## Verification-Relevant Paths
 
 - backend tests: `services/backend/**/*_test.go`
 - web tests: `apps/web/src/**/*.test.ts*`
 - integration tests: `services/backend/test/integration/`
+- shared tests: `packages/shared/src/**/*.test.ts`
+- mobile tests: `apps/mobile-*/src/**/*.test.ts`
