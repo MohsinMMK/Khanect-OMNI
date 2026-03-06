@@ -6,14 +6,26 @@ import (
 	"time"
 
 	"encore.dev/rlog"
+	"github.com/google/uuid"
 )
 
 // HandlerFunc is the function signature for job handlers.
 type HandlerFunc func(ctx context.Context, job *Job) error
 
+var (
+	logInfo  = rlog.Info
+	logError = rlog.Error
+)
+
+type workerRepository interface {
+	Dequeue(ctx context.Context, queue string) (*Job, error)
+	Complete(ctx context.Context, jobID uuid.UUID) error
+	Fail(ctx context.Context, job *Job, errMsg string) error
+}
+
 // Worker polls for and dispatches jobs.
 type Worker struct {
-	repo         *Repository
+	repo         workerRepository
 	handlers     map[string]HandlerFunc
 	mu           sync.RWMutex
 	pollInterval time.Duration
@@ -22,7 +34,7 @@ type Worker struct {
 }
 
 // NewWorker creates a new job worker.
-func NewWorker(repo *Repository, pollInterval time.Duration) *Worker {
+func NewWorker(repo workerRepository, pollInterval time.Duration) *Worker {
 	return &Worker{
 		repo:         repo,
 		handlers:     make(map[string]HandlerFunc),
@@ -73,7 +85,7 @@ func (w *Worker) poll(ctx context.Context) {
 	for _, queue := range w.queues {
 		job, err := w.repo.Dequeue(ctx, queue)
 		if err != nil {
-			rlog.Error("failed to dequeue job", "queue", queue, "error", err)
+			logError("failed to dequeue job", "queue", queue, "error", err)
 			continue
 		}
 		if job == nil {
@@ -91,26 +103,26 @@ func (w *Worker) dispatch(ctx context.Context, job *Job) {
 
 	if !ok {
 		errMsg := "no handler registered for job: " + job.JobName
-		rlog.Error(errMsg, "job_id", job.ID, "job_name", job.JobName)
-		if err := w.repo.Fail(ctx, job.ID, errMsg); err != nil {
-			rlog.Error("failed to mark job as failed", "job_id", job.ID, "error", err)
+		logError(errMsg, "job_id", job.ID, "job_name", job.JobName)
+		if err := w.repo.Fail(ctx, job, errMsg); err != nil {
+			logError("failed to mark job as failed", "job_id", job.ID, "error", err)
 		}
 		return
 	}
 
-	rlog.Info("dispatching job", "job_id", job.ID, "job_name", job.JobName, "attempt", job.Attempt)
+	logInfo("dispatching job", "job_id", job.ID, "job_name", job.JobName, "attempt", job.Attempt)
 
 	if err := handler(ctx, job); err != nil {
-		rlog.Error("job handler failed", "job_id", job.ID, "job_name", job.JobName, "error", err)
-		if failErr := w.repo.Fail(ctx, job.ID, err.Error()); failErr != nil {
-			rlog.Error("failed to mark job as failed", "job_id", job.ID, "error", failErr)
+		logError("job handler failed", "job_id", job.ID, "job_name", job.JobName, "error", err)
+		if failErr := w.repo.Fail(ctx, job, err.Error()); failErr != nil {
+			logError("failed to mark job as failed", "job_id", job.ID, "error", failErr)
 		}
 		return
 	}
 
 	if err := w.repo.Complete(ctx, job.ID); err != nil {
-		rlog.Error("failed to mark job as completed", "job_id", job.ID, "error", err)
+		logError("failed to mark job as completed", "job_id", job.ID, "error", err)
 	}
 
-	rlog.Info("job completed", "job_id", job.ID, "job_name", job.JobName)
+	logInfo("job completed", "job_id", job.ID, "job_name", job.JobName)
 }

@@ -5,19 +5,44 @@ import (
 	"database/sql"
 	"encoding/json"
 	"fmt"
+	"math"
+	"time"
 
 	"encore.dev/storage/sqldb"
 	"github.com/google/uuid"
 )
 
+type rowScanner interface {
+	Scan(dest ...interface{}) error
+}
+
+type queryExecutor interface {
+	Exec(ctx context.Context, query string, args ...interface{}) (sqldb.ExecResult, error)
+	QueryRow(ctx context.Context, query string, args ...interface{}) rowScanner
+}
+
+type sqldbExecutor struct {
+	db *sqldb.Database
+}
+
+func (e sqldbExecutor) Exec(ctx context.Context, query string, args ...interface{}) (sqldb.ExecResult, error) {
+	return e.db.Exec(ctx, query, args...)
+}
+
+func (e sqldbExecutor) QueryRow(ctx context.Context, query string, args ...interface{}) rowScanner {
+	return e.db.QueryRow(ctx, query, args...)
+}
+
+var timeNow = time.Now
+
 // Repository handles job persistence.
 type Repository struct {
-	db *sqldb.Database
+	db queryExecutor
 }
 
 // NewRepository creates a new job repository.
 func NewRepository(db *sqldb.Database) *Repository {
-	return &Repository{db: db}
+	return &Repository{db: sqldbExecutor{db: db}}
 }
 
 // Enqueue inserts a new job into the queue.
@@ -92,16 +117,23 @@ func (r *Repository) Complete(ctx context.Context, jobID uuid.UUID) error {
 }
 
 // Fail marks a job as failed. If attempts remain, resets to pending for retry.
-func (r *Repository) Fail(ctx context.Context, jobID uuid.UUID, errMsg string) error {
+func (r *Repository) Fail(ctx context.Context, job *Job, errMsg string) error {
+	nextStatus := JobStatusFailed
+	nextRunAt := job.RunAt
+	if job.Attempt < job.MaxAttempts {
+		nextStatus = JobStatusPending
+		nextRunAt = timeNow().UTC().Add(time.Second * time.Duration(math.Pow(2, float64(job.Attempt))))
+	}
+
 	query := `
 		UPDATE jobs SET
-			status = CASE WHEN attempt < max_attempts THEN 'pending' ELSE 'failed' END,
-			last_error = $2,
-			run_at = CASE WHEN attempt < max_attempts THEN NOW() + (INTERVAL '1 second' * POWER(2, attempt)) ELSE run_at END,
+			status = $2,
+			last_error = $3,
+			run_at = $4,
 			updated_at = NOW()
 		WHERE id = $1
 	`
-	_, err := r.db.Exec(ctx, query, jobID, errMsg)
+	_, err := r.db.Exec(ctx, query, job.ID, nextStatus, errMsg, nextRunAt)
 	if err != nil {
 		return fmt.Errorf("failed to fail job: %w", err)
 	}
