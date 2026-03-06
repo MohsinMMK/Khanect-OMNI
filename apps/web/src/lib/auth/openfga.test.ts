@@ -1,4 +1,16 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
+
+const logAuditEventMock = vi.hoisted(() => vi.fn().mockResolvedValue(undefined))
+const getCorrelationIdMock = vi.hoisted(() => vi.fn(() => 'corr_1740743605123_test1234'))
+
+vi.mock('@/lib/compliance/audit/audit-logger', () => ({
+  logAuditEvent: logAuditEventMock,
+}))
+
+vi.mock('@/lib/errors/correlation', () => ({
+  getCorrelationId: getCorrelationIdMock,
+}))
+
 import { authorizeAccess } from '@/lib/auth/openfga'
 
 const OPENFGA_ENV_KEYS = [
@@ -59,6 +71,8 @@ function mockOpenFgaCheck(allowed: boolean) {
 describe('authorizeAccess', () => {
   afterEach(() => {
     vi.restoreAllMocks()
+    logAuditEventMock.mockClear()
+    getCorrelationIdMock.mockClear()
     restoreOpenFgaEnv()
   })
 
@@ -76,6 +90,7 @@ describe('authorizeAccess', () => {
       reason: 'openfga_disabled',
     })
     expect(fetchSpy).not.toHaveBeenCalled()
+    expect(logAuditEventMock).not.toHaveBeenCalled()
   })
 
   it('fails closed in enforce mode when OpenFGA is not configured', async () => {
@@ -92,6 +107,14 @@ describe('authorizeAccess', () => {
       reason: 'openfga_not_configured',
     })
     expect(fetchSpy).not.toHaveBeenCalled()
+    expect(logAuditEventMock).toHaveBeenCalledWith(
+      expect.objectContaining({
+        action: 'openfga.fallback',
+        reason: 'openfga_not_configured',
+        resource_id: 'tenant_1',
+        resource_type: 'tenant',
+      })
+    )
   })
 
   it('keeps shadow mode fail-open when OpenFGA is not configured', async () => {
@@ -108,6 +131,12 @@ describe('authorizeAccess', () => {
       reason: 'openfga_not_configured',
     })
     expect(fetchSpy).not.toHaveBeenCalled()
+    expect(logAuditEventMock).toHaveBeenCalledWith(
+      expect.objectContaining({
+        action: 'openfga.fallback',
+        reason: 'openfga_not_configured',
+      })
+    )
   })
 
   it('allows in shadow mode when OpenFGA denies', async () => {
@@ -122,6 +151,14 @@ describe('authorizeAccess', () => {
       source: 'openfga',
       reason: 'shadow_mode_denied',
     })
+    expect(logAuditEventMock).toHaveBeenCalledWith(
+      expect.objectContaining({
+        action: 'openfga.shadow_deny',
+        patient_id: undefined,
+        resource_id: 'tenant_1',
+        resource_type: 'tenant',
+      })
+    )
   })
 
   it('denies in enforce mode when OpenFGA denies', async () => {
@@ -136,6 +173,12 @@ describe('authorizeAccess', () => {
       source: 'openfga',
       reason: 'openfga_denied',
     })
+    expect(logAuditEventMock).toHaveBeenCalledWith(
+      expect.objectContaining({
+        action: 'openfga.denied',
+        reason: 'openfga_denied',
+      })
+    )
   })
 
   it('maps facilities roles into contextual tenant tuples for compatibility', async () => {
@@ -161,5 +204,40 @@ describe('authorizeAccess', () => {
       relation: 'fulfillment',
       object: 'tenant:tenant_1',
     })
+    expect(logAuditEventMock).not.toHaveBeenCalled()
+  })
+
+  it('records runtime failures with correlation metadata', async () => {
+    configureOpenFga('shadow')
+    vi.spyOn(globalThis, 'fetch').mockRejectedValue(new Error('network_unavailable'))
+
+    const decision = await authorizeAccess(
+      createInput({
+        patientId: 'patient_1',
+        isPatientSelf: true,
+      })
+    )
+
+    expect(decision).toEqual({
+      allowed: true,
+      mode: 'shadow',
+      source: 'fallback',
+      reason: 'network_unavailable',
+    })
+    expect(logAuditEventMock).toHaveBeenCalledWith(
+      expect.objectContaining({
+        action: 'openfga.fallback',
+        patient_id: 'patient_1',
+        resource_id: 'patient_1',
+        resource_type: 'patient',
+        metadata: expect.objectContaining({
+          authorization_action: 'patient.read',
+          correlation_id: 'corr_1740743605123_test1234',
+          enforcement_mode: 'shadow',
+          is_patient_self: true,
+          openfga_source: 'fallback',
+        }),
+      })
+    )
   })
 })

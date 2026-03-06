@@ -1,4 +1,5 @@
 import { normalizeAccessRole } from '@/lib/auth/role-capabilities'
+import { recordOpenFgaDecision } from '@/lib/auth/openfga-observability'
 
 type EnforcementMode = 'disabled' | 'shadow' | 'enforce'
 
@@ -266,34 +267,42 @@ async function runCheck(
   return payload
 }
 
+async function finalizeDecision(
+  input: AuthorizationInput,
+  decision: AuthorizationDecision
+): Promise<AuthorizationDecision> {
+  await recordOpenFgaDecision(input, decision)
+  return decision
+}
+
 export async function authorizeAccess(input: AuthorizationInput): Promise<AuthorizationDecision> {
   const config = getConfig()
 
   if (config.mode === 'disabled') {
-    return {
+    return finalizeDecision(input, {
       allowed: true,
       mode: config.mode,
       source: 'fallback',
       reason: 'openfga_disabled',
-    }
+    })
   }
 
   if (!isConfigured(config)) {
     if (config.mode === 'enforce') {
-      return {
+      return finalizeDecision(input, {
         allowed: false,
         mode: config.mode,
         source: 'fallback',
         reason: 'openfga_not_configured',
-      }
+      })
     }
 
-    return {
+    return finalizeDecision(input, {
       allowed: true,
       mode: config.mode,
       source: 'fallback',
       reason: 'openfga_not_configured',
-    }
+    })
   }
 
   try {
@@ -302,39 +311,39 @@ export async function authorizeAccess(input: AuthorizationInput): Promise<Author
 
     const result = await runCheck(config, tupleKey, contextualTuples)
     if (result.allowed) {
-      return { allowed: true, mode: config.mode, source: 'openfga' }
+      return finalizeDecision(input, { allowed: true, mode: config.mode, source: 'openfga' })
     }
 
     if (config.mode === 'shadow') {
-      return {
+      return finalizeDecision(input, {
         allowed: true,
         mode: config.mode,
         source: 'openfga',
         reason: 'shadow_mode_denied',
-      }
+      })
     }
 
-    return {
+    return finalizeDecision(input, {
       allowed: false,
       mode: config.mode,
       source: 'openfga',
       reason: 'openfga_denied',
-    }
+    })
   } catch (error) {
     if (config.mode === 'enforce') {
-      return {
+      return finalizeDecision(input, {
         allowed: false,
         mode: config.mode,
         source: 'openfga',
         reason: error instanceof Error ? error.message : 'openfga_error',
-      }
+      })
     }
 
-    return {
+    return finalizeDecision(input, {
       allowed: true,
       mode: config.mode,
       source: 'fallback',
       reason: error instanceof Error ? error.message : 'openfga_error',
-    }
+    })
   }
 }
