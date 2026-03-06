@@ -6,24 +6,27 @@
 
 ## Workflow Position
 
-- GSD status: `phase_4_completed`
-- Last completed step: `execute-phase 4`
-- Current step: `phase_5_blocked`
-- Next recommended step: `unblock DigitalOcean access before Phase 5`
+- GSD status: `phase_5_completed`
+- Last completed step: `execute-phase 5`
+- Current step: `phase_6_blocked`
+- Next recommended step: `unblock DigitalOcean access before Phase 6 or add a new non-blocked phase`
 
 ## Current Focus
 
-Phase 5 `Self-Hosted Supabase On BLR1` is the next roadmap item, but it remains blocked on DigitalOcean access.
+Phase 6 `Self-Hosted Supabase On BLR1` remains blocked, so the repo is back at a blocked-infra checkpoint after Phase 5.
 
 Recently completed:
 - Phase 4 `Release Workflow Cleanup`
 - repo-owned OpenFGA lifecycle boundary under `config/openfga/`
 - mobile release readiness validation and secret-handling guardrails
 - release-path docs and command surface sync
+- Phase 5 `OpenFGA Parity Closure`
+- shared schedule authorization helpers and patient self-booking parity
+- tighter rollout docs for remaining non-OpenFGA and business-scope decisions
 
 ## Blockers
 
-- Self-hosted Supabase work is blocked because DigitalOcean access is not available.
+- Self-hosted Supabase work remains blocked because DigitalOcean access is not available.
 
 ## Active Decisions
 
@@ -40,10 +43,11 @@ Recently completed:
 - A tenant admin test login was created in Supabase for operational testing.
 - Phase 3 completed the typed mobile tRPC boundary and normalized the highest-value mobile API/sync call sites.
 - Phase 4 added `pnpm run preflight:release` plus canonical OpenFGA lifecycle artifacts and mobile release guardrails.
+- The latest CI lockfile drift was fixed with `9eedb48d`, so current follow-on work can focus on OpenFGA parity instead of repo plumbing.
 
 ## Next Command
 
-Unblock DigitalOcean access before starting Phase 5.
+Unblock DigitalOcean access before Phase 6 or add a new non-blocked roadmap phase.
 
 ## Notes
 
@@ -60,3 +64,5 @@ Unblock DigitalOcean access before starting Phase 5.
 - Phase 4 context is defined in `.planning/phases/04-release-workflow-cleanup/04-CONTEXT.md`.
 - Phase 4 plans are defined in `.planning/phases/04-release-workflow-cleanup/04-1-PLAN.md`, `.planning/phases/04-release-workflow-cleanup/04-2-PLAN.md`, and `.planning/phases/04-release-workflow-cleanup/04-3-PLAN.md`.
 - Phase 4 execution summaries and verification live in `.planning/phases/04-release-workflow-cleanup/`.
+- Phase 5 context is defined in `.planning/phases/05-openfga-parity-closure/05-CONTEXT.md`.
+- Phase 5 execution summaries and verification live in `.planning/phases/05-openfga-parity-closure/`.

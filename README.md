@@ -132,6 +132,7 @@ supabase/
 - Self-hosted Supabase on DigitalOcean BLR1 remains blocked on credentials
 - Mobile EAS submit credentials still require Apple and Google account setup, and `pnpm run preflight:release` will report the missing local files and identifiers until they exist
 - OpenFGA now has a repo-owned model artifact and lifecycle manifest under `config/openfga/`, but publish and tuple sync remain manual and production stays intentionally in `shadow`
+- The remaining OpenFGA `enforce` blockers are now explicit scope decisions: patient self-read/edit route intent, intentionally non-OpenFGA list/upload-status surfaces, and secondary handler binding confirmation
 
 ## License
 

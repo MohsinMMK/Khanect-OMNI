@@ -7,6 +7,7 @@ import {
 import { authorizeAccess } from '@/lib/auth/openfga'
 import { APPOINTMENT_BOOKING_ROLES } from '@/lib/auth/role-capabilities'
 import { mapAppointmentRowToScheduleContract } from '@/lib/schedule/mapper'
+import { getAppointmentAuthorizationContext } from '@/lib/schedule/authorization'
 import {
   createScheduleAppointment,
   listScheduleAppointments,
@@ -111,9 +112,13 @@ export const scheduleRouter = router({
           userId: ctx.userId!,
           tenantId: ctx.tenantId,
           role: ctx.role,
-          appointmentId: id,
-          isPatientSelf: false,
-          isAssignedProvider: false,
+          ...(await getAppointmentAuthorizationContext({
+            supabase: ctx.supabase,
+            tenantId: ctx.tenantId,
+            appointmentId: id,
+            userId: ctx.userId!,
+            selfPatientId: ctx.patientId,
+          })),
         })
 
         if (!updateDecision.allowed) {

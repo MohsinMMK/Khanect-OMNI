@@ -3,6 +3,7 @@ import { authorizeAccess } from '@/lib/auth/openfga'
 import { requireTenantAccess } from '@/lib/auth/require-tenant-access'
 import { APPOINTMENT_BOOKING_ROLES } from '@/lib/auth/role-capabilities'
 import { mapAppointmentRowToScheduleContract } from './mapper'
+import { getAppointmentAuthorizationContext } from './authorization'
 import {
   createScheduleAppointment,
   listScheduleAppointments,
@@ -182,9 +183,13 @@ export async function handleSchedulePatch(
       userId: access.context.userId,
       tenantId: access.context.tenantId,
       role: access.context.role,
-      appointmentId,
-      isPatientSelf: false,
-      isAssignedProvider: false,
+      ...(await getAppointmentAuthorizationContext({
+        supabase: access.context.supabase,
+        tenantId: access.context.tenantId,
+        appointmentId,
+        userId: access.context.userId,
+        selfPatientId: access.context.patientId,
+      })),
     })
 
     if (!updateDecision.allowed) {

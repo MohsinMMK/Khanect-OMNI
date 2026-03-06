@@ -23,6 +23,7 @@ type patient
     define self_user: [user]
     define assigned_provider: [user]
     define can_read: self_user or assigned_provider or tenant#can_read_patient
+    define can_book_appointment: self_user or tenant#can_book_appointment
     define can_update_profile: tenant#can_register_patient or self_user
     define can_edit_clinical: assigned_provider or tenant#provider or tenant#admin
 

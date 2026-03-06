@@ -120,7 +120,7 @@ Current action mapping:
 - `patient.register` -> `can_register_patient`
 - `patient.edit_profile` -> `can_update_profile`
 - `patient.edit_clinical` -> `can_edit_clinical`
-- `appointment.book` -> `can_book_appointment`
+- `appointment.book` -> `can_book_appointment` on `patient` for patient self-booking, otherwise `tenant`
 - `appointment.update` -> `can_update`
 - `report.upload` -> `can_upload_report`
 - `scan.lookup` -> `can_scan_patient`
@@ -135,6 +135,7 @@ RBAC:
 ABAC:
 
 - Patient-self access is represented through contextual tuple `self_user`.
+- Patient-self booking is represented by targeting patient `can_book_appointment` during booking checks when the caller is booking for their own linked patient record.
 - Provider assignment is represented through contextual tuple `assigned_provider`.
 - Resource-to-tenant linkage is represented via contextual tuples (`patient -> tenant`, `appointment -> tenant`).
 
@@ -146,15 +147,21 @@ ABAC:
   - `GET /api/v1/mobile/patients/:id` -> `patient.read` (+ ABAC context)
   - `PATCH /api/v1/mobile/patients/:id` -> `patient.edit_profile` and/or `patient.edit_clinical` (+ ABAC context)
 - Scan:
-  - `POST /api/v1/mobile/scan` -> `scan.lookup`
+  - `POST /api/v1/mobile/scan` -> `scan.lookup` (tenant-scoped relation with patient/self context kept for observability and future policy evolution)
 - Upload:
   - `POST /api/v1/mobile/upload` -> `report.upload`
-  - `GET /api/v1/mobile/upload/:id/status` -> `report.upload`
+  - `GET /api/v1/mobile/upload/:id/status` is still ownership-checked in application code and is intentionally not OpenFGA-backed yet
 - Schedule:
   - Admin schedule create -> `appointment.book`
-  - Admin schedule patch -> `appointment.update`
+  - Admin schedule patch -> `appointment.update` with appointment ownership/assignment context
   - Mobile schedule create -> `appointment.book`
   - Mobile schedule patch/status -> `appointment.update` (+ ABAC context from appointment ownership/assignment)
+
+Additional active-surface notes:
+
+- Mobile schedule list still has a broader view surface than the mutation surface by design; fulfillment/facilities roles remain view-only.
+- Patient self-read and self-edit support still exists in the service/model layer, but the active patient tRPC surface does not expose those paths yet.
+- Secondary schedule handler modules now share the same authorization helpers as the active routers, which reduces drift if they are mounted again later.
 
 ## Environment Variables
 
@@ -207,7 +214,7 @@ Phase 2 rollout artifacts now live under:
 - [02-ENFORCE-ROLLBACK-CHECKLIST.md](/D:/Khanect%20OMNI/.planning/phases/02-openfga-enforce-rollout/02-ENFORCE-ROLLBACK-CHECKLIST.md)
 
 Current recommendation:
-- keep production in `shadow` until the parity gaps in the Phase 2 matrix are resolved or explicitly waived
+- keep production in `shadow` until the remaining active-surface waivers in the Phase 2 matrix are resolved or explicitly approved
 
 ## Canonical Model Artifact
 

@@ -55,11 +55,12 @@ Priorities 1-7 complete. The Go `agent` service now serves Retell-compatible `/a
 ### Remaining work
 - **5.1:** Self-hosted Supabase on DOKS BLR1 (blocked on DigitalOcean credentials)
 - **6.3:** Mobile EAS submit credentials (needs Apple/Google accounts)
-- **7.1:** OpenFGA enforce mode cutover (validation artifacts exist; parity blockers still keep production in `shadow`)
+- **7.1:** OpenFGA enforce mode cutover (validation artifacts exist; the remaining blockers are explicit route-scope decisions rather than accidental schedule drift)
 
 ### Known tech debt
 - Non-blocking lint/build warnings across targets
 - OpenFGA publish and tuple sync are still manual even though the repo now owns `config/openfga/` artifacts and a release preflight
+- Some live routes remain intentionally outside the OpenFGA surface (`mobile.upload.status`, schedule list endpoints), so docs and rollout checks must stay precise
 - `packages/api-client` currently validates the shared mobile contract through typecheck/build and downstream app tests, but it still lacks dedicated runtime unit coverage
 
 ## Commands

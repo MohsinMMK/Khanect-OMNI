@@ -2,6 +2,7 @@ import type { AppointmentStatus } from '@khanect/shared'
 import { authorizeAccess } from '@/lib/auth/openfga'
 import { isPatientRole, isProviderRole } from '@/lib/auth/role-capabilities'
 import { mapAppointmentRowToScheduleContract } from '@/lib/schedule/mapper'
+import { getAppointmentAuthorizationContext } from '@/lib/schedule/authorization'
 import {
   createScheduleAppointment,
   listScheduleAppointments,
@@ -115,22 +116,19 @@ export async function updateScheduleEvent(
 ) {
   const context = toAccessContext(supabase, tenantId, userId, role, patientId)
 
-  // Verify appointment exists and check ownership
-  const { data: appointmentRow, error: appointmentError } = await supabase
-    .from('appointments')
-    .select('id, patient_id, provider_id')
-    .eq('id', appointmentId)
-    .eq('tenant_id', tenantId)
-    .single()
-
-  if (appointmentError || !appointmentRow)
-    throw new Error('Appointment not found')
+  const authorizationContext = await getAppointmentAuthorizationContext({
+    supabase,
+    tenantId,
+    appointmentId,
+    userId,
+    selfPatientId: patientId,
+  })
 
   if (isPatientRole(role)) {
-    if (!patientId || appointmentRow.patient_id !== patientId)
+    if (!patientId || authorizationContext.patientId !== patientId)
       throw new Error('FORBIDDEN:Insufficient permissions')
   }
-  if (isProviderRole(role) && appointmentRow.provider_id !== userId)
+  if (isProviderRole(role) && !authorizationContext.isAssignedProvider)
     throw new Error('FORBIDDEN:Insufficient permissions')
 
   const updateDecision = await authorizeAccess({
@@ -138,10 +136,7 @@ export async function updateScheduleEvent(
     userId,
     tenantId,
     role,
-    appointmentId,
-    patientId: appointmentRow.patient_id ?? undefined,
-    isPatientSelf: patientId === appointmentRow.patient_id,
-    isAssignedProvider: appointmentRow.provider_id === userId,
+    ...authorizationContext,
   })
   if (!updateDecision.allowed)
     throw new Error('FORBIDDEN:Access denied by authorization policy')
@@ -174,21 +169,19 @@ export async function setScheduleEventStatus(
 ) {
   const context = toAccessContext(supabase, tenantId, userId, role, patientId)
 
-  const { data: appointmentRow, error: appointmentError } = await supabase
-    .from('appointments')
-    .select('id, patient_id, provider_id')
-    .eq('id', appointmentId)
-    .eq('tenant_id', tenantId)
-    .single()
-
-  if (appointmentError || !appointmentRow)
-    throw new Error('Appointment not found')
+  const authorizationContext = await getAppointmentAuthorizationContext({
+    supabase,
+    tenantId,
+    appointmentId,
+    userId,
+    selfPatientId: patientId,
+  })
 
   if (isPatientRole(role)) {
-    if (!patientId || appointmentRow.patient_id !== patientId)
+    if (!patientId || authorizationContext.patientId !== patientId)
       throw new Error('FORBIDDEN:Insufficient permissions')
   }
-  if (isProviderRole(role) && appointmentRow.provider_id !== userId)
+  if (isProviderRole(role) && !authorizationContext.isAssignedProvider)
     throw new Error('FORBIDDEN:Insufficient permissions')
 
   const updateDecision = await authorizeAccess({
@@ -196,10 +189,7 @@ export async function setScheduleEventStatus(
     userId,
     tenantId,
     role,
-    appointmentId,
-    patientId: appointmentRow.patient_id ?? undefined,
-    isPatientSelf: patientId === appointmentRow.patient_id,
-    isAssignedProvider: appointmentRow.provider_id === userId,
+    ...authorizationContext,
   })
   if (!updateDecision.allowed)
     throw new Error('FORBIDDEN:Access denied by authorization policy')

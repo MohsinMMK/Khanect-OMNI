@@ -58,6 +58,15 @@ Both mobile apps must stop using untyped tRPC proxies and adopt shared router ty
 
 OpenFGA model and tuple lifecycle should be incorporated into deployment or environment setup workflows.
 
+### AUTH-03: OpenFGA Authorization Parity Closure
+
+The current OpenFGA rollout blockers must be resolved or explicitly waived so `shadow` decisions match intended product behavior closely enough for a future `enforce` cutover.
+
+Acceptance signals:
+- Route guards and OpenFGA policy semantics agree for the live patient, schedule, scan, and upload surfaces
+- Documented OpenFGA coverage matches the actual code paths
+- Remaining `enforce` blockers are reduced to explicit, reviewable business decisions rather than accidental drift
+
 ### INFRA-01: Self-Hosted Supabase Readiness
 
 Self-hosted Supabase on BLR1 should be planned and executed once infrastructure access and budget exist.

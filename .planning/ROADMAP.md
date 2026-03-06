@@ -74,7 +74,23 @@ Expected deliverables:
 - Mobile EAS submission readiness checks plus secret-handling guardrails
 - Release-path docs and verification synced to the real workflow state
 
-## Phase 5: Self-Hosted Supabase On BLR1
+## Phase 5: OpenFGA Parity Closure
+
+Status: `completed`
+
+Objective:
+Resolve or explicitly waive the real caller-to-policy mismatches that still keep OpenFGA in `shadow`.
+
+Mapped requirements:
+- `AUTH-03`
+- `DOC-01`
+
+Expected deliverables:
+- Narrowed or intentionally expanded schedule and patient authorization surfaces
+- Clean documentation of actual OpenFGA-backed routes
+- Updated rollout criteria for a future staging `enforce` attempt
+
+## Phase 6: Self-Hosted Supabase On BLR1
 
 Status: `blocked`
 

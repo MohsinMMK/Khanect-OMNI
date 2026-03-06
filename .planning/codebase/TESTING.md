@@ -12,6 +12,8 @@
 - **Representative tests:**
   - `src/__tests__/lib/auth/token-manager.test.ts`
   - `src/lib/auth/openfga.test.ts`
+  - `src/lib/mobile/openfga-caller-context.test.ts`
+  - `src/lib/schedule/authorization.test.ts`
   - `src/lib/abdm/fhir-mapper.test.ts`
   - `src/lib/mobile/rate-limit.test.ts`
   - `src/test/integration/auth.test.ts`

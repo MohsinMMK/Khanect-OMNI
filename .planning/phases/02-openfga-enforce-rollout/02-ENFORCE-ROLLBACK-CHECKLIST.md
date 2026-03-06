@@ -20,19 +20,7 @@ Reason:
 
 ## Blockers That Must Be Resolved Before Enforce
 
-### 1. Mobile Schedule Persona Mismatch
-
-Current route guard allows:
-- `patient`
-- fulfillment/facilities-family roles
-
-Current OpenFGA booking/update policy does not.
-
-Required decision:
-- either narrow the route surface
-- or expand policy/model semantics intentionally
-
-### 2. Patient Self-Access Policy Drift
+### 1. Patient Self-Access Policy Decision
 
 Current tuple strategy supports patient self-context, but active patient tRPC routes do not expose a patient-role read path.
 
@@ -40,23 +28,23 @@ Required decision:
 - either support patient self-read/self-edit as a real product path
 - or remove it from the expected rollout surface
 
-### 3. Admin Schedule Update Coarseness
+### 2. Intentional Non-OpenFGA Surfaces
 
-Current admin schedule update path passes only `appointmentId` and lacks ownership/assignment context.
-
-Required decision:
-- either keep this tenant-role-based by design and document it
-- or align it with the stricter mobile ownership semantics
-
-### 4. Documented Vs Actual Coverage Drift
-
-`mobile.upload.status` is not currently OpenFGA-backed.
+`mobile.upload.status` and the schedule list routes are still not OpenFGA-backed.
 
 Required decision:
-- either add policy coverage
-- or keep it explicitly out of scope in the security docs
+- either add policy coverage later
+- or keep them explicitly out of scope in the security docs
 
-### 5. Secondary Schedule Handler Binding
+### 3. Scan Lookup Scope
+
+`scan.lookup` remains tenant-scoped even though patient/self context is logged and forwarded.
+
+Required decision:
+- either keep the current tenant-scoped semantics explicit
+- or expand the policy model later
+
+### 4. Secondary Schedule Handler Binding
 
 `apps/web/src/lib/schedule/handlers.ts` and `apps/web/src/lib/schedule/mobile-handlers.ts` still call OpenFGA.
 

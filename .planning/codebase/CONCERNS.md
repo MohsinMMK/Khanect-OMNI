@@ -28,10 +28,10 @@
    - `pnpm run preflight:release` now validates the EAS submit surface and credential file paths, but both mobile apps still require Apple and Google store credentials before real submission.
    - Impact: Build profiles exist, but store release remains blocked on external accounts and local or CI-managed secret files.
 
-4. **OpenFGA publish and tuple sync remain manual**
+4. **OpenFGA `enforce` cutover still needs explicit product-surface decisions**
    - The repo now owns `config/openfga/authorization-model.fga`, `config/openfga/lifecycle.json`, and a release preflight command.
-   - Production still remains in `shadow`, and live store publish or tuple synchronization still need external credentials plus Phase 2 signoff.
-   - Impact: Lifecycle drift is reduced, but full operational automation is still incomplete by design.
+   - Phase 5 closed the accidental schedule parity drift, but production still remains in `shadow` until patient self-access scope, intentional non-OpenFGA surfaces, and handler binding are explicitly settled.
+   - Impact: the remaining blocker set is smaller and clearer, but `enforce` is still not a flip-now change.
 
 ## Resolved (since last analysis)
 

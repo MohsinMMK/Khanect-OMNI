@@ -42,6 +42,10 @@ import {
   updateScheduleEvent,
   setScheduleEventStatus,
 } from '@/lib/mobile/schedule/service'
+import {
+  MOBILE_SCHEDULE_MUTATION_ROLES,
+  MOBILE_SCHEDULE_VIEW_ROLES,
+} from '@/lib/schedule/authorization'
 import { registerPushToken, unregisterPushToken } from '@/lib/notifications/push'
 import { getDeltaSync } from '@/lib/mobile/sync/delta-sync'
 import {
@@ -54,20 +58,8 @@ const clinicalRoleProcedure = roleProcedure(['staff', 'provider', 'admin'])
 const patientReadProcedure = roleProcedure(PATIENT_READ_ROLES)
 const patientRegistrationProcedure = roleProcedure(PATIENT_REGISTRATION_ROLES)
 const reportUploadProcedure = roleProcedure(REPORT_AND_SCAN_UPLOAD_ROLES)
-const mobileScheduleProcedure = roleProcedure([
-  ...APPOINTMENT_BOOKING_ROLES,
-  'patient',
-  'fulfillment',
-  'service',
-  'pharmacy',
-  'diagnostic',
-  'lab',
-  'facilities',
-  'housekeeping',
-  'maintenance',
-  'security',
-  'ambulance',
-])
+const mobileScheduleViewProcedure = roleProcedure(MOBILE_SCHEDULE_VIEW_ROLES)
+const mobileScheduleMutationProcedure = roleProcedure(MOBILE_SCHEDULE_MUTATION_ROLES)
 
 function toTRPCError(err: unknown): TRPCError {
   const message = err instanceof Error ? err.message : 'An unexpected error occurred'
@@ -214,7 +206,7 @@ export const mobileRouter = router({
 
   schedule: router({
     events: router({
-      list: mobileScheduleProcedure
+      list: mobileScheduleViewProcedure
         .input(scheduleEventsListInputSchema)
         .query(async ({ ctx, input }) => {
           try {
@@ -231,7 +223,7 @@ export const mobileRouter = router({
           }
         }),
 
-      create: mobileScheduleProcedure
+      create: mobileScheduleMutationProcedure
         .input(scheduleEventCreateInputSchema)
         .mutation(async ({ ctx, input }) => {
           try {
@@ -248,7 +240,7 @@ export const mobileRouter = router({
           }
         }),
 
-      update: mobileScheduleProcedure
+      update: mobileScheduleMutationProcedure
         .input(scheduleEventUpdateInputSchema)
         .mutation(async ({ ctx, input }) => {
           try {
@@ -267,7 +259,7 @@ export const mobileRouter = router({
           }
         }),
 
-      setStatus: mobileScheduleProcedure
+      setStatus: mobileScheduleMutationProcedure
         .input(scheduleEventSetStatusInputSchema)
         .mutation(async ({ ctx, input }) => {
           try {

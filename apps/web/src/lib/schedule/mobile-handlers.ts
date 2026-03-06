@@ -9,6 +9,11 @@ import {
 } from '@/lib/auth/role-capabilities'
 import { mapAppointmentRowToScheduleContract } from './mapper'
 import {
+  getAppointmentAuthorizationContext,
+  MOBILE_SCHEDULE_MUTATION_ROLES,
+  MOBILE_SCHEDULE_VIEW_ROLES,
+} from './authorization'
+import {
   createScheduleAppointment,
   listScheduleAppointments,
   parseCreateScheduleAppointment,
@@ -16,26 +21,6 @@ import {
   parseUpdateScheduleAppointment,
   updateScheduleAppointment,
 } from './service'
-
-const MOBILE_SCHEDULE_VIEW_ROLES = [
-  ...APPOINTMENT_BOOKING_ROLES,
-  'patient',
-  'fulfillment',
-  'service',
-  'pharmacy',
-  'diagnostic',
-  'lab',
-  'facilities',
-  'housekeeping',
-  'maintenance',
-  'security',
-  'ambulance',
-] as const
-
-const MOBILE_SCHEDULE_MUTATION_ROLES = [
-  ...APPOINTMENT_BOOKING_ROLES,
-  'patient',
-] as const
 
 async function assertAppointmentAccess(
   request: NextRequest,
@@ -46,14 +31,16 @@ async function assertAppointmentAccess(
     return { access: null, response: NextResponse.json(access.error.body, { status: access.error.status }) }
   }
 
-  const { data: appointmentRow, error: appointmentError } = await access.context.supabase
-    .from('appointments')
-    .select('id, patient_id, provider_id')
-    .eq('id', appointmentId)
-    .eq('tenant_id', access.context.tenantId)
-    .single()
-
-  if (appointmentError || !appointmentRow) {
+  let authorizationContext: Awaited<ReturnType<typeof getAppointmentAuthorizationContext>>
+  try {
+    authorizationContext = await getAppointmentAuthorizationContext({
+      supabase: access.context.supabase,
+      tenantId: access.context.tenantId,
+      appointmentId,
+      userId: access.context.userId,
+      selfPatientId: access.context.patientId,
+    })
+  } catch {
     return {
       access: null,
       response: NextResponse.json(
@@ -64,7 +51,7 @@ async function assertAppointmentAccess(
   }
 
   if (isPatientRole(access.context.role)) {
-    if (!access.context.patientId || appointmentRow.patient_id !== access.context.patientId) {
+    if (!access.context.patientId || authorizationContext.patientId !== access.context.patientId) {
       return {
         access: null,
         response: NextResponse.json(
@@ -75,7 +62,7 @@ async function assertAppointmentAccess(
     }
   }
 
-  if (isProviderRole(access.context.role) && appointmentRow.provider_id !== access.context.userId) {
+  if (isProviderRole(access.context.role) && !authorizationContext.isAssignedProvider) {
     return {
       access: null,
       response: NextResponse.json(
@@ -90,10 +77,7 @@ async function assertAppointmentAccess(
     userId: access.context.userId,
     tenantId: access.context.tenantId,
     role: access.context.role,
-    appointmentId,
-    patientId: appointmentRow.patient_id ?? undefined,
-    isPatientSelf: access.context.patientId === appointmentRow.patient_id,
-    isAssignedProvider: appointmentRow.provider_id === access.context.userId,
+    ...authorizationContext,
   })
 
   if (!updateDecision.allowed) {

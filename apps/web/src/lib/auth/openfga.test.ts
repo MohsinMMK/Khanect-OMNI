@@ -207,6 +207,39 @@ describe('authorizeAccess', () => {
     expect(logAuditEventMock).not.toHaveBeenCalled()
   })
 
+  it('uses patient-scoped booking tuples for patient self-booking', async () => {
+    configureOpenFga('shadow')
+    const fetchSpy = mockOpenFgaCheck(true)
+
+    await authorizeAccess(
+      createInput({
+        action: 'appointment.book',
+        role: 'patient',
+        patientId: 'patient_1',
+        isPatientSelf: true,
+      })
+    )
+
+    expect(fetchSpy).toHaveBeenCalledOnce()
+
+    const requestInit = fetchSpy.mock.calls[0]?.[1]
+    const body = JSON.parse((requestInit?.body as string) ?? '{}') as {
+      tuple_key?: { user: string; relation: string; object: string }
+      contextual_tuples?: { tuple_keys?: Array<{ user: string; relation: string; object: string }> }
+    }
+
+    expect(body.tuple_key).toEqual({
+      user: 'user:user_1',
+      relation: 'can_book_appointment',
+      object: 'patient:patient_1',
+    })
+    expect(body.contextual_tuples?.tuple_keys).toContainEqual({
+      user: 'user:user_1',
+      relation: 'self_user',
+      object: 'patient:patient_1',
+    })
+  })
+
   it('records runtime failures with correlation metadata', async () => {
     configureOpenFga('shadow')
     vi.spyOn(globalThis, 'fetch').mockRejectedValue(new Error('network_unavailable'))

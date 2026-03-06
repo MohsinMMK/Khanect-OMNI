@@ -172,7 +172,13 @@ function actionToTuple(action: AuthorizationAction, input: AuthorizationInput): 
         object: toPatientObject(requireResourceId(input.patientId, 'patient')),
       }
     case 'appointment.book':
-      return { user, relation: 'can_book_appointment', object: tenant }
+      return input.patientId && input.isPatientSelf
+        ? {
+            user,
+            relation: 'can_book_appointment',
+            object: toPatientObject(requireResourceId(input.patientId, 'patient')),
+          }
+        : { user, relation: 'can_book_appointment', object: tenant }
     case 'appointment.update':
       return {
         user,
