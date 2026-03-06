@@ -26,6 +26,9 @@ importers:
 
   apps/mobile-patient:
     dependencies:
+      '@khanect/api-client':
+        specifier: workspace:*
+        version: link:../../packages/api-client
       '@khanect/shared':
         specifier: workspace:*
         version: link:../../packages/shared
@@ -129,6 +132,9 @@ importers:
 
   apps/mobile-staff:
     dependencies:
+      '@khanect/api-client':
+        specifier: workspace:*
+        version: link:../../packages/api-client
       '@khanect/shared':
         specifier: workspace:*
         version: link:../../packages/shared
