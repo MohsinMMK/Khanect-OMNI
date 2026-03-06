@@ -1,5 +1,5 @@
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Sparkles } from "lucide-react";
+import { Sparkles } from "@/components/icons/phosphor";
 
 interface PatientProfileCardProps {
   name?: string;

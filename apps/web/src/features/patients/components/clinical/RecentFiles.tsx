@@ -1,4 +1,4 @@
-import { MoreVertical, FileText } from "lucide-react";
+import { MoreVertical, FileText } from "@/components/icons/phosphor";
 import Image from "next/image";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";

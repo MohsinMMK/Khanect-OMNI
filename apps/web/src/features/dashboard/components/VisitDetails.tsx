@@ -2,7 +2,7 @@
 
 import { useRef, useEffect } from 'react'
 import { Badge } from '@/components/ui/badge'
-import { AlertCircle, Clock, CheckCircle2, Calendar, FileText, Pill, Stethoscope } from 'lucide-react'
+import { AlertCircle, Clock, CheckCircle2, Calendar, FileText, Pill, Stethoscope } from '@/components/icons/phosphor'
 import gsap from 'gsap'
 import { cn } from '@/lib/utils'
 import type { PriorityLevel } from './PatientList'

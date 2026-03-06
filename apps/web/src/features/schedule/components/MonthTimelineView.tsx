@@ -1,7 +1,7 @@
 'use client'
 
 import { useMemo, useRef, useEffect, useState } from 'react'
-import { ChevronLeft, ChevronRight, SlidersHorizontal, User, Video, MapPin } from 'lucide-react'
+import { ChevronLeft, ChevronRight, SlidersHorizontal, User, Video, MapPin } from '@/components/icons/phosphor'
 import type { ScheduleEvent } from './scheduleTypes'
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'

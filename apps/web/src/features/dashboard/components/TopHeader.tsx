@@ -1,7 +1,7 @@
 'use client'
 
 import { useState } from 'react'
-import { Search, User, Bell, Settings } from 'lucide-react'
+import { Search, User, Bell, Settings } from '@/components/icons/phosphor'
 import { cn } from '@/lib/utils'
 
 const filterTabs = [

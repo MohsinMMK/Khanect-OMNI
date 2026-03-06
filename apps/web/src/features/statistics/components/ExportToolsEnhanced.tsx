@@ -1,6 +1,6 @@
 'use client'
 
-import { Download, FileText, Printer } from 'lucide-react'
+import { Download, FileText, Printer } from '@/components/icons/phosphor'
 import { Button } from '@/components/ui/button'
 import { toast } from 'sonner'
 

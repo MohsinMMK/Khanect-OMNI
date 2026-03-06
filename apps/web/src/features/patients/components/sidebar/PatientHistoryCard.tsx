@@ -1,4 +1,4 @@
-import { Briefcase, ArrowUpRight } from "lucide-react";
+import { Briefcase, ArrowUpRight } from "@/components/icons/phosphor";
 
 interface HistoryItem {
   condition: string;

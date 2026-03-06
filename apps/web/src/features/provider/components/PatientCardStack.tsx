@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, useCallback, useEffect } from 'react'
-import { ChevronLeft, ChevronRight } from 'lucide-react'
+import { ChevronLeft, ChevronRight } from '@/components/icons/phosphor'
 import { PatientCard, PatientData } from './PatientCard'
 import { cn } from '@/lib/utils'
 

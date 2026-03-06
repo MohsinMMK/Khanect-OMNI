@@ -1,7 +1,7 @@
 
 "use client";
 
-import { Crown, Home, ChevronRight } from "lucide-react";
+import { Crown, Home, ChevronRight } from "@/components/icons/phosphor";
 import Link from "next/link";
 import { TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {

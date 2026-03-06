@@ -1,7 +1,7 @@
 "use client";
 
 import { BarChart, Bar, Cell, ResponsiveContainer, XAxis } from 'recharts';
-import { ChevronDown } from "lucide-react";
+import { ChevronDown } from "@/components/icons/phosphor";
 
 interface WeightData {
   month: string;

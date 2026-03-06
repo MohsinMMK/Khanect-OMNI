@@ -2,7 +2,7 @@
 
 import { useEffect } from 'react'
 import { Button } from '@/components/ui/button'
-import { AlertCircle } from 'lucide-react'
+import { AlertCircle } from '@/components/icons/phosphor'
 
 export default function ErrorBoundary({
   error,

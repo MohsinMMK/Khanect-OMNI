@@ -7,7 +7,7 @@ import {
   FileText, 
   Check,
   ChevronRight
-} from 'lucide-react'
+} from '@/components/icons/phosphor'
 import { motion, AnimatePresence } from 'framer-motion'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Skeleton } from '@/components/ui/skeleton'

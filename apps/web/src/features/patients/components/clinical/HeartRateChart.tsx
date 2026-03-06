@@ -1,7 +1,7 @@
 "use client";
 
 import { LineChart, Line, XAxis, Tooltip, ResponsiveContainer } from 'recharts';
-import { ChevronDown } from "lucide-react";
+import { ChevronDown } from "@/components/icons/phosphor";
 
 interface HeartRateData {
   time: string;

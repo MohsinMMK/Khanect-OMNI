@@ -1,5 +1,5 @@
 import { cn } from '@/lib/utils'
-import { Activity, BedDouble, UserCheck, Siren, HeartPulse, Share2 } from 'lucide-react'
+import { Activity, BedDouble, UserCheck, Siren, HeartPulse, Share2 } from '@/components/icons/phosphor'
 import type { CensusSlice } from './types'
 
 const censusIcons: Record<string, typeof Activity> = {

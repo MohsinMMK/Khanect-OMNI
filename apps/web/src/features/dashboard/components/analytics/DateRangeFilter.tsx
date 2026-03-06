@@ -1,7 +1,7 @@
 "use client"
 
 import * as React from "react"
-import { CalendarIcon } from "lucide-react"
+import { CalendarIcon } from "@/components/icons/phosphor"
 import {
   Select,
   SelectContent,

@@ -1,6 +1,6 @@
 'use client'
 
-import { User, Bell, Shield, Palette, Wrench } from 'lucide-react'
+import { User, Bell, Shield, Palette, Wrench } from '@/components/icons/phosphor'
 
 export type SettingsTab = 'profile' | 'notifications' | 'security' | 'appearance' | 'system'
 

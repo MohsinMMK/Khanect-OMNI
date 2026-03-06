@@ -1,7 +1,7 @@
 'use client'
 
 import { motion } from 'framer-motion'
-import { Stethoscope, ClipboardCheck, Video, Plus, AlertCircle, Clock, CheckCircle2 } from 'lucide-react'
+import { Stethoscope, ClipboardCheck, Video, Plus, AlertCircle, Clock, CheckCircle2 } from '@/components/icons/phosphor'
 import { Skeleton } from '@/components/ui/skeleton'
 import { cn } from '@/lib/utils'
 import { InvertedCorner } from './InvertedCorner'

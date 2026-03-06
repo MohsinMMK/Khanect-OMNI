@@ -1,7 +1,7 @@
 "use client"
 
 import * as React from "react"
-import { Camera, RefreshCw, Check } from "lucide-react"
+import { Camera, RefreshCw, Check } from "@/components/icons/phosphor"
 import { Button } from "@/components/ui/button"
 import { motion } from "framer-motion"
 

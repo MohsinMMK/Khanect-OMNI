@@ -18,7 +18,7 @@ import {
   AlertTriangle,
   FileTextIcon,
   BarChart3Icon,
-} from "lucide-react"
+} from "@/components/icons/phosphor"
 
 import {
   Command,

@@ -1,4 +1,4 @@
-import { Pencil, Cookie, Factory } from "lucide-react";
+import { Pencil, Cookie, Factory } from "@/components/icons/phosphor";
 
 export function PatientAllergiesCard() {
   return (

@@ -4,7 +4,7 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
-import { AlertTriangle, Package, RefreshCw } from "lucide-react"
+import { AlertTriangle, Package, RefreshCw } from "@/components/icons/phosphor"
 
 const inventoryItems = [
   { id: 1, name: "Amoxicillin 500mg", stock: 45, threshold: 100, status: "LOW" },

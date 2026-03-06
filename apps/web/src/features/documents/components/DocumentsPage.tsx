@@ -12,7 +12,7 @@ import {
   FileSpreadsheet,
   Download,
   Eye,
-} from 'lucide-react'
+} from '@/components/icons/phosphor'
 
 const documents = [
   { name: 'Patient Admission Form', type: 'Forms', size: '245 KB', author: 'Dr. Sarah Mitchell', date: 'Feb 8, 2026', Icon: FileText },

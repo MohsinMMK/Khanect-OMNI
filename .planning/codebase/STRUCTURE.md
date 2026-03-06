@@ -1,6 +1,6 @@
 # Repository Structure
 
-**Analysis Date:** 2026-03-06
+**Analysis Date:** 2026-03-07
 **Post:** All phases 1-7 completed, phase 6 blocked on DigitalOcean access
 
 ## Request Flows
@@ -23,74 +23,81 @@
 
 ```text
 Khanect OMNI/
-├── apps/                           # Next.js web + Expo mobile apps
-├── packages/                       # Shared TypeScript packages
-├── services/
-│   └── backend/                    # Encore monolith and agent service
-├── config/
-│   └── openfga/                    # Repo-owned OpenFGA model and lifecycle
-├── infra/                          # Docker, Kubernetes, Terraform
-├── scripts/                        # Build, preflight, and sync helpers
-├── supabase/                       # Shared PostgreSQL migrations
-├── .github/workflows/              # CI/CD
-├── .planning/codebase/             # Current architecture notes
-└── docs/                           # Plans, auth, security, and UI reference docs
+|-- apps/                           # Next.js web + Expo mobile apps
+|-- packages/                       # Shared TypeScript packages
+|-- services/
+|   `-- backend/                    # Encore monolith and agent service
+|-- config/
+|   `-- openfga/                    # Repo-owned OpenFGA model and lifecycle
+|-- infra/                          # Docker, Kubernetes, Terraform
+|-- scripts/                        # Build, preflight, and sync helpers
+|-- supabase/                       # Shared PostgreSQL migrations
+|-- .github/workflows/              # CI/CD
+|-- .planning/codebase/             # Current architecture notes
+`-- docs/                           # Plans, auth, security, and UI reference docs
 ```
 
 ## Web App (`apps/web/`)
 
 ```text
 src/app/
-├── (auth)/
-├── (dashboard)/
-├── (provider)/
-├── (facilities)/
-├── (fulfillment)/
-├── auth/
-│   └── callback/
-├── internal/
-└── api/
-    ├── health/route.ts
-    ├── live/route.ts
-    ├── ready/route.ts
-    └── trpc/[trpc]/route.ts
+|-- (auth)/
+|-- (dashboard)/
+|-- (provider)/
+|-- (facilities)/
+|-- (fulfillment)/
+|-- auth/
+|   `-- callback/
+|-- internal/
+`-- api/
+    |-- health/route.ts
+    |-- live/route.ts
+    |-- ready/route.ts
+    `-- trpc/[trpc]/route.ts
 
 src/features/
-├── auth/                           # context, hooks, lib, services, types
-├── billing/components/
-├── dashboard/components/           # analytics, bento, StatsCards
-├── documents/components/
-├── facilities/components/
-├── fulfillment/                    # components, lib (board-adapter, board-domain)
-├── patients/                       # components (clinical, sidebar, visit), lib, pages
-├── provider/components/
-├── schedule/                       # components, lib, pages
-├── settings/                       # components (appearance, notifications, profile, security, system), hooks, pages
-└── statistics/                     # components (clinical, financial, operations, overview)
+|-- auth/                           # context, hooks, lib, services, types
+|-- billing/components/
+|-- dashboard/components/           # analytics, bento, StatsCards
+|-- documents/components/
+|-- facilities/components/
+|-- fulfillment/                    # components, lib (board-adapter, board-domain)
+|-- patients/                       # components (clinical, sidebar, visit), lib, pages
+|-- provider/components/
+|-- schedule/                       # components, lib, pages
+|-- settings/                       # components (appearance, notifications, profile, security, system), hooks, pages
+`-- statistics/                     # components (clinical, financial, operations, overview)
+
+src/components/
+|-- icons/
+|   `-- phosphor.tsx                # Lucide-compatible wrapper around Phosphor exports
+|-- shared/
+|   `-- layout/
+`-- ui/                             # Base UI-backed local primitives, including textarea.tsx
 
 src/server/trpc/
-├── context.ts
-├── trpc.ts
-├── router.ts
-└── routers/
-    ├── abdm.ts
-    ├── mobile.ts
-    └── schedule.ts
+|-- context.ts
+|-- trpc.ts
+|-- router.ts
+`-- routers/
+    |-- abdm.ts
+    |-- mobile.ts
+    `-- schedule.ts
 
 src/lib/
-├── abdm/
-├── auth/
-├── compliance/
-├── config/                         # env.ts
-├── errors/                         # boundary, correlation, messages, retry, types
-├── jobs/
-├── mobile/
-├── notifications/
-├── observability/                  # api-telemetry.ts
-├── redis/                          # client.ts
-├── schedule/
-├── supabase/
-└── trpc/
+|-- abdm/
+|-- auth/
+|-- compliance/
+|-- config/                         # env.ts
+|-- errors/                         # boundary, correlation, messages, retry, types
+|-- jobs/
+|-- mobile/
+|-- notifications/
+|-- observability/                  # api-telemetry.ts
+|-- redis/                          # client.ts
+|-- schedule/
+|-- supabase/
+`-- trpc/
 ```
 
 ## Mobile Apps
@@ -106,28 +113,29 @@ src/lib/
 
 ```text
 services/backend/
-├── encore.app
-├── go.mod
-├── project.json
-├── auth/                           # + migrations/
-├── tenant/                         # + migrations/
-├── rbac/                           # + migrations/
-├── patients/                       # + migrations/
-├── appointments/                   # + migrations/
-├── billing/                        # + migrations/
-├── inventory/                      # + migrations/
-├── reports/                        # + migrations/
-├── abdm/                           # + migrations/
-├── jobs/                           # + migrations/
-├── security/                       # + migrations/
-├── observability/                  # + migrations/
-├── agent/                          # + migrations/
-└── test/integration/
+|-- encore.app
+|-- go.mod
+|-- project.json
+|-- auth/                           # + migrations/
+|-- tenant/                         # + migrations/
+|-- rbac/                           # + migrations/
+|-- patients/                       # + migrations/
+|-- appointments/                   # + migrations/
+|-- billing/                        # + migrations/
+|-- inventory/                      # + migrations/
+|-- reports/                        # + migrations/
+|-- abdm/                           # + migrations/
+|-- jobs/                           # + migrations/
+|-- security/                       # + migrations/
+|-- observability/                  # + migrations/
+|-- agent/                          # + migrations/
+`-- test/integration/
 ```
 
 Every domain service has its own `migrations/` directory for Encore-managed schema.
 
 Agent adapter files exist in domain services for cross-service integration:
+
 - `appointments/agent_adapter.go`
 - `patients/agent_adapter.go`
 - `jobs/agent_adapter.go`
@@ -136,22 +144,22 @@ Agent adapter files exist in domain services for cross-service integration:
 
 ```text
 services/backend/agent/
-├── api.go
-├── service.go
-├── types.go
-├── repository.go
-├── query.go
-├── genkit.go
-├── booking.go
-├── notifications.go
-├── notification_queue.go
-├── retell.go
-├── safety.go
-├── tools.go
-├── triage.go
-├── context.go
-├── migrations/
-└── *_test.go                       # 15 test files
+|-- api.go
+|-- service.go
+|-- types.go
+|-- repository.go
+|-- query.go
+|-- genkit.go
+|-- booking.go
+|-- notifications.go
+|-- notification_queue.go
+|-- retell.go
+|-- safety.go
+|-- tools.go
+|-- triage.go
+|-- context.go
+|-- migrations/
+`-- *_test.go                       # 15 test files
 ```
 
 Key responsibilities:
@@ -171,9 +179,9 @@ Key responsibilities:
 
 ```text
 config/
-└── openfga/
-    ├── authorization-model.fga     # Repo-owned OpenFGA model
-    └── lifecycle.json              # Publish/sync lifecycle metadata
+`-- openfga/
+    |-- authorization-model.fga     # Repo-owned OpenFGA model
+    `-- lifecycle.json              # Publish/sync lifecycle metadata
 ```
 
 ## Scripts (`scripts/`)
@@ -194,58 +202,59 @@ config/
 
 ```text
 .github/workflows/
-├── ci.yaml                 # TypeScript + Go verification
-├── deploy-staging.yaml     # Backend image build and staging rollout
-└── deploy-production.yaml  # Backend image promotion and production rollout
+|-- ci.yaml                 # TypeScript + Go verification
+|-- deploy-staging.yaml     # Backend image build and staging rollout
+`-- deploy-production.yaml  # Backend image promotion and production rollout
 ```
 
 ## Infrastructure (`infra/`)
 
 ```text
 infra/
-├── docker/
-│   ├── backend.Dockerfile
-│   └── docker-compose.local.yaml
-├── k8s/
-│   ├── base/
-│   │   ├── deployments.yaml
-│   │   ├── kustomization.yaml
-│   │   ├── namespaces.yaml
-│   │   ├── network-policies.yaml
-│   │   ├── quotas.yaml
-│   │   └── rbac.yaml
-│   └── overlays/
-│       ├── staging/kustomization.yaml
-│       └── production/kustomization.yaml
-└── terraform/
-    ├── main.tf
-    ├── variables.tf
-    ├── doks.tf
-    ├── redis.tf
-    └── spaces.tf
+|-- docker/
+|   |-- backend.Dockerfile
+|   `-- docker-compose.local.yaml
+|-- k8s/
+|   |-- base/
+|   |   |-- deployments.yaml
+|   |   |-- kustomization.yaml
+|   |   |-- namespaces.yaml
+|   |   |-- network-policies.yaml
+|   |   |-- quotas.yaml
+|   |   `-- rbac.yaml
+|   `-- overlays/
+|       |-- staging/kustomization.yaml
+|       `-- production/kustomization.yaml
+`-- terraform/
+    |-- main.tf
+    |-- variables.tf
+    |-- doks.tf
+    |-- redis.tf
+    `-- spaces.tf
 ```
 
 ## Docs (`docs/`)
 
 ```text
 docs/
-├── auth/                           # Auth documentation
-├── plans/                          # Planning documents
-├── security/                       # Security docs and runbooks
-└── reference/                      # UI reference docs
-    ├── 01-color-and-theme/
-    ├── 02-spacing-and-layout/
-    ├── 03-typography-and-data-display/
-    ├── 04-components-and-patterns/
-    ├── 05-motion-and-interaction/
-    ├── 06-implementation-and-audit/
-    └── 07-screen-specifications/
+|-- auth/                           # Auth documentation
+|-- plans/                          # Planning documents
+|-- security/                       # Security docs and runbooks
+`-- reference/                      # UI reference docs
+    |-- 01-color-and-theme/
+    |-- 02-spacing-and-layout/
+    |-- 03-typography-and-data-display/
+    |-- 04-components-and-patterns/
+    |-- 05-motion-and-interaction/
+    |-- 06-implementation-and-audit/
+    `-- 07-screen-specifications/
 ```
 
 ## Verification-Relevant Paths
 
 - backend tests: `services/backend/**/*_test.go`
 - web tests: `apps/web/src/**/*.test.ts*`
+- icon regression test: `apps/web/src/test/icon-migration.test.ts`
 - integration tests: `services/backend/test/integration/`
 - shared tests: `packages/shared/src/**/*.test.ts`
 - mobile tests: `apps/mobile-*/src/**/*.test.ts`

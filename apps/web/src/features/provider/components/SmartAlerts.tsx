@@ -8,7 +8,7 @@ import {
   X,
   BellRing,
   ChevronRight
-} from 'lucide-react'
+} from '@/components/icons/phosphor'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { cn } from '@/lib/utils'
 

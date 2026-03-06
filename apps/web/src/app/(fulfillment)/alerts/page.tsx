@@ -1,7 +1,7 @@
 
 import { Metadata } from "next"
 import { InventoryAlerts } from "@/features/fulfillment/components/InventoryAlerts"
-import { AlertTriangle, TrendingUp } from "lucide-react"
+import { AlertTriangle, TrendingUp } from "@/components/icons/phosphor"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 
 export const metadata: Metadata = {

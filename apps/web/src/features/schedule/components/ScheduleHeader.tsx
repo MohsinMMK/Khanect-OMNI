@@ -1,6 +1,6 @@
 'use client'
 
-import { Pencil, Plus, RefreshCw } from 'lucide-react'
+import { Pencil, Plus, RefreshCw } from '@/components/icons/phosphor'
 import { useTenant } from '@/features/auth/context/TenantContext'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'

@@ -2,7 +2,7 @@
 
 import { useState } from 'react'
 import { PriorityAlert } from '@/features/facilities'
-import { Info } from 'lucide-react'
+import { Info } from '@/components/icons/phosphor'
 
 const INITIAL_ALERTS = [
   { id: '1', title: 'URGENT: Water Leak Detected', message: 'Maintenance team needed immediately at Ward 5, Room 512. Water leak from ceiling affecting patient area. Shut-off valve location: Utility Room 5B.' },

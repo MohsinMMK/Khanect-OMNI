@@ -5,7 +5,7 @@ import { JobCard } from "./JobCard"
 import { PhotoProofUpload } from "./PhotoProofUpload"
 import { motion, AnimatePresence } from "framer-motion"
 import { toast } from "sonner"
-import { CheckCircle2 } from "lucide-react"
+import { CheckCircle2 } from "@/components/icons/phosphor"
 
 // Mock data type
 type Job = {

@@ -1,5 +1,5 @@
 import { Card, CardContent } from "@/components/ui/card"
-import { ArrowDown, ArrowUp, Minus } from "lucide-react"
+import { ArrowDown, ArrowUp, Minus } from "@/components/icons/phosphor"
 
 interface MetricCardProps {
   title: string

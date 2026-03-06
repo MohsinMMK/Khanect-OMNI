@@ -2,7 +2,7 @@
 
 import { Card, CardContent } from '@/components/ui/card'
 import { PieChart, Pie, Cell, ResponsiveContainer } from 'recharts'
-import { DollarSign } from 'lucide-react'
+import { DollarSign } from '@/components/icons/phosphor'
 
 const data = [
   { name: 'In clinic', value: 14568, color: '#5E83AE' },

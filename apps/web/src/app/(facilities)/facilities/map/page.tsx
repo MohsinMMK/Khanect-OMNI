@@ -1,6 +1,6 @@
 'use client'
 
-import { MapPin } from 'lucide-react'
+import { MapPin } from '@/components/icons/phosphor'
 
 export default function FacilitiesMapPage() {
   return (

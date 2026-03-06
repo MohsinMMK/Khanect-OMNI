@@ -1,4 +1,4 @@
-import { AlertCircle, Eye } from "lucide-react";
+import { AlertCircle, Eye } from "@/components/icons/phosphor";
 import { Badge } from "@/components/ui/badge";
 
 interface VisitSummaryProps {

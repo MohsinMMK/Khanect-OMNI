@@ -1,6 +1,6 @@
 # Technology Stack
 
-**Analysis Date:** 2026-03-06
+**Analysis Date:** 2026-03-07
 **Version Source:** `package.json` (root + per-app), `services/backend/go.mod`, `infra/terraform/*.tf`
 
 ## Monorepo and Tooling
@@ -22,12 +22,20 @@
 | UI runtime | `react` | `19.2.3` |
 | DOM runtime | `react-dom` | `19.2.3` |
 | Styling | `tailwindcss` | `^4.2.1` |
+| Shared primitive wrappers | `@base-ui-components/react` | `1.0.0-rc.0` |
 | UI primitives | `@base-ui/react` | `^1.2.0` |
+| Icon library | `@phosphor-icons/react` | `^2.1.10` |
+| Font package | `@fontsource-variable/dm-sans` | `^5.2.8` |
 | Validation | `zod` | `^4.3.6` |
 | tRPC client | `@trpc/client` | `^11.7.1` |
 | tRPC server | `@trpc/server` | `^11.7.1` |
 | Supabase client | `@supabase/supabase-js` | `^2.97.0` |
 | Error tracking | `@sentry/nextjs` | `^10.39.0` |
+
+Web UI notes:
+
+- Shared UI primitives live behind local wrappers in `apps/web/src/components/ui/`.
+- Web source icon imports route through `apps/web/src/components/icons/phosphor.tsx` for Lucide-compatible naming on top of Phosphor.
 
 ## Mobile Apps
 

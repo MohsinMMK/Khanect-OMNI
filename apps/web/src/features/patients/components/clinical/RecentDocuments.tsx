@@ -1,4 +1,4 @@
-import { FileText, Download } from "lucide-react";
+import { FileText, Download } from "@/components/icons/phosphor";
 import { Button } from "@/components/ui/button";
 
 interface DocumentItem {

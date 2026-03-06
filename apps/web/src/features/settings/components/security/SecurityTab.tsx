@@ -4,7 +4,7 @@ import { useState } from 'react'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
-import { Shield, Smartphone, Monitor, Globe, LogOut } from 'lucide-react'
+import { Shield, Smartphone, Monitor, Globe, LogOut } from '@/components/icons/phosphor'
 
 const sessions = [
   { icon: Monitor, device: 'Chrome on MacOS', ip: '192.168.1.42', time: 'Current session', current: true },

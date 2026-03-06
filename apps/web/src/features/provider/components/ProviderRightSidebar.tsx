@@ -1,7 +1,7 @@
 "use client"
 
 import { useEffect, useMemo, useState } from "react"
-import { Plus, Clock, UserCheck, AlertCircle, Calendar as CalendarIcon } from "lucide-react"
+import { Plus, Clock, UserCheck, AlertCircle, Calendar as CalendarIcon } from "@/components/icons/phosphor"
 import { Button } from "@/components/ui/button"
 import { Calendar } from "@/components/ui/calendar"
 import { cn } from "@/lib/utils"

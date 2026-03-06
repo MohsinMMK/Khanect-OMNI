@@ -3,7 +3,7 @@
 import { useState } from 'react'
 import { Card, CardContent } from '@/components/ui/card'
 import { cn } from '@/lib/utils'
-import { Copy, Download, Send } from 'lucide-react'
+import { Copy, Download, Send } from '@/components/icons/phosphor'
 
 const filters = ['All', 'Telemedicine', 'In clinic', 'Insurance']
 

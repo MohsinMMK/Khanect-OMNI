@@ -12,7 +12,7 @@ import {
 import type { Patient } from '@/features/dashboard/components'
 import type { PriorityLevel } from '@/features/dashboard/components/PatientList'
 import { StatsBentoCards } from '@/features/dashboard/components/StatsBentoCards'
-import { ChevronDown } from 'lucide-react'
+import { ChevronDown } from '@/components/icons/phosphor'
 
 export default function DashboardPage() {
   const { profile, isLoading } = useTenant()

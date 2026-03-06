@@ -38,3 +38,9 @@ rg "duration-|transition-|gsap" apps/web/src
 ## Migration Reference
 
 - [radix-to-base-ui-migration.md](/D:/Khanect%20OMNI/docs/reference/06-implementation-and-audit/radix-to-base-ui-migration.md)
+
+## Current Migration Notes
+
+- `apps/web` now uses the Base UI preset defined in [`components.json`](/D:/Khanect%20OMNI/apps/web/components.json).
+- Shared icon usage in web source should go through [`src/components/icons/phosphor.tsx`](/D:/Khanect%20OMNI/apps/web/src/components/icons/phosphor.tsx), not direct `lucide-react` imports.
+- Source-level enforcement lives in [`src/test/icon-migration.test.ts`](/D:/Khanect%20OMNI/apps/web/src/test/icon-migration.test.ts).

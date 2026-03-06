@@ -2,7 +2,7 @@
 
 import { usePathname, useRouter } from 'next/navigation'
 import { useState, useRef, useEffect } from 'react'
-import { Search, Bell, ChevronDown } from 'lucide-react'
+import { Search, Bell, ChevronDown } from '@/components/icons/phosphor'
 import { useCommandPalette } from '@/contexts/CommandPaletteContext'
 import { getPersonaForPath, type AppPersona } from '@/features/auth/lib/rbac'
 import { cn } from '@/lib/utils'

@@ -1,6 +1,6 @@
 'use client'
 
-import { Clock, CheckCircle2, XCircle } from 'lucide-react'
+import { Clock, CheckCircle2, XCircle } from '@/components/icons/phosphor'
 import { Badge } from '@/components/ui/badge'
 
 const MOCK_HISTORY = [

@@ -2,7 +2,7 @@
 
 import { Card, CardContent } from '@/components/ui/card'
 import { Avatar, AvatarFallback } from '@/components/ui/avatar'
-import { Clock } from 'lucide-react'
+import { Clock } from '@/components/icons/phosphor'
 
 const waitingPatients = [
   { name: 'Emma Wilson', visit: 'In clinic', time: '2h ago', initials: 'EW', color: 'bg-accent-pink' },

@@ -3,7 +3,7 @@
 import { useMemo } from 'react'
 import type { ScheduleEvent } from './scheduleTypes'
 import { cn } from '@/lib/utils'
-import { ChevronLeft, ChevronRight, SlidersHorizontal, User, Video, MapPin } from 'lucide-react'
+import { ChevronLeft, ChevronRight, SlidersHorizontal, User, Video, MapPin } from '@/components/icons/phosphor'
 import { Button } from '@/components/ui/button'
 
 interface DayTimelineViewProps {

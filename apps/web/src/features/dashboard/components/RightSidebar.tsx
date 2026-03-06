@@ -1,7 +1,7 @@
 'use client'
 
 import { useState } from 'react'
-import { Plus, RefreshCw, Calendar as CalendarIcon } from 'lucide-react'
+import { Plus, RefreshCw, Calendar as CalendarIcon } from '@/components/icons/phosphor'
 import { Button } from '@/components/ui/button'
 import { Calendar } from '@/components/ui/calendar'
 import { Timeline } from './Timeline'

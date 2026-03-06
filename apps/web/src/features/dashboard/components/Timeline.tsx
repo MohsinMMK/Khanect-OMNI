@@ -4,7 +4,7 @@ import { useState } from 'react'
 import { cn } from '@/lib/utils'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { Button } from '@/components/ui/button'
-import { ChevronDown, Stethoscope, FlaskConical, Users, Ambulance, Activity } from 'lucide-react'
+import { ChevronDown, Stethoscope, FlaskConical, Users, Ambulance, Activity } from '@/components/icons/phosphor'
 
 type TimelineEvent = {
   id: string

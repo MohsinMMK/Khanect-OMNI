@@ -1,7 +1,7 @@
 'use client'
 
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
-import { Building2, Download, Globe, Key, Copy, ChevronDown } from 'lucide-react'
+import { Building2, Download, Globe, Key, Copy, ChevronDown } from '@/components/icons/phosphor'
 
 function InfoRow({ label, children, border = true }: { label: string; children: React.ReactNode; border?: boolean }) {
   return (

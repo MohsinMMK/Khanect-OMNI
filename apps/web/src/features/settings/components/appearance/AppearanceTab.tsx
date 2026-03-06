@@ -4,7 +4,7 @@ import { useState } from 'react'
 import { useTheme } from 'next-themes'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { cn } from '@/lib/utils'
-import { Sun, Moon, Monitor } from 'lucide-react'
+import { Sun, Moon, Monitor } from '@/components/icons/phosphor'
 import { useColorTheme } from '@/features/settings/hooks/useColorTheme'
 
 const themes = [

@@ -1,4 +1,4 @@
-import { FlaskConical, Droplets, Activity } from "lucide-react";
+import { FlaskConical, Droplets, Activity } from "@/components/icons/phosphor";
 
 interface ResultItem {
   id: string;

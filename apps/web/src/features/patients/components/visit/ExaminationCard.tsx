@@ -1,4 +1,4 @@
-import { Stethoscope } from "lucide-react";
+import { Stethoscope } from "@/components/icons/phosphor";
 import { Button } from "@/components/ui/button";
 
 interface ExaminationCardProps {

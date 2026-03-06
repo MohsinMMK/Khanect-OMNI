@@ -11,7 +11,7 @@ import {
 } from "@/components/ui/table"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
-import { MoreHorizontal } from "lucide-react"
+import { MoreHorizontal } from "@/components/icons/phosphor"
 
 const queueItems = [
   { id: "RX-9012", patient: "Sarah Connor", item: "Amoxicillin 500mg", type: "RX", status: "PENDING", time: "12m" },

@@ -1,6 +1,6 @@
 # Testing and Verification
 
-**Analysis Date:** 2026-03-06
+**Analysis Date:** 2026-03-07
 
 ## Test Layers
 
@@ -20,9 +20,14 @@
   - `src/lib/schedule/authorization.test.ts`
   - `src/lib/schedule/mapper.test.ts`
   - `src/lib/utils.test.ts`
+  - `src/test/icon-migration.test.ts`
   - `src/test/integration/auth.test.ts`
   - `src/test/integration/routing.test.ts`
   - `src/test/security/phase22-security.test.ts`
+
+Focused regression coverage:
+
+- `src/test/icon-migration.test.ts` asserts that `apps/web/src` does not import `lucide-react` directly.
 
 ### 2. Shared Package (Vitest)
 
@@ -107,6 +112,11 @@
 | `api-client` | `pnpm --dir packages/api-client run typecheck` + `pnpm --dir packages/api-client run build` |
 | `shared` | `vitest run` |
 | `backend` | `go test ./...` via `scripts/run-go-command.mjs` |
+
+Targeted web migration checks:
+
+- `pnpm --dir apps/web exec vitest run src/test/icon-migration.test.ts`
+- `pnpm --dir apps/web run typecheck`
 
 ## Primary Verification Command
 

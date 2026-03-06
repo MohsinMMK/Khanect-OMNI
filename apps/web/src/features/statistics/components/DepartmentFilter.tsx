@@ -1,6 +1,6 @@
 'use client'
 
-import { Building2 } from 'lucide-react'
+import { Building2 } from '@/components/icons/phosphor'
 import {
   Select,
   SelectContent,

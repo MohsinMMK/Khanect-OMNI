@@ -1,5 +1,5 @@
 
-import { AlertCircle } from "lucide-react";
+import { AlertCircle } from "@/components/icons/phosphor";
 import { Badge } from "@/components/ui/badge";
 
 interface AllergiesCardProps {

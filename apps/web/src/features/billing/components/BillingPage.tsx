@@ -5,7 +5,7 @@ import { BillingStatCard } from './BillingStatCard'
 import { WaitingBills } from './WaitingBills'
 import { LatestTransactions } from './LatestTransactions'
 import { InvoiceTable } from './InvoiceTable'
-import { ArrowDownLeft, ArrowUpRight, ShieldOff } from 'lucide-react'
+import { ArrowDownLeft, ArrowUpRight, ShieldOff } from '@/components/icons/phosphor'
 
 export function BillingPage() {
   return (

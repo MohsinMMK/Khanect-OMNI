@@ -1,5 +1,5 @@
 import { cn } from "@/lib/utils";
-import { Dna, Shield, Bone, Heart, Brain, Wind, Activity, ChevronRight, Stethoscope } from "lucide-react";
+import { Dna, Shield, Bone, Heart, Brain, Wind, Activity, ChevronRight, Stethoscope } from "@/components/icons/phosphor";
 
 interface SystemItem {
   name: string;

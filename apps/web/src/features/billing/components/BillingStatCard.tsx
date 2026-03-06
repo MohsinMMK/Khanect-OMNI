@@ -1,7 +1,7 @@
 'use client'
 
 import { Card, CardContent } from '@/components/ui/card'
-import { TrendingUp, TrendingDown, LucideIcon } from 'lucide-react'
+import { TrendingUp, TrendingDown, LucideIcon } from '@/components/icons/phosphor'
 import { cn } from '@/lib/utils'
 
 interface BillingStatCardProps {

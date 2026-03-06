@@ -1,5 +1,5 @@
 
-import { Activity, Clock } from "lucide-react";
+import { Activity, Clock } from "@/components/icons/phosphor";
 
 interface Diagnosis {
   title: string;

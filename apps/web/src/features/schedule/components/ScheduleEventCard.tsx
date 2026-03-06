@@ -13,7 +13,7 @@ import {
   BookOpen,
   ClipboardList,
   Paperclip,
-} from 'lucide-react'
+} from '@/components/icons/phosphor'
 import { ScheduleEvent, EventType, eventColorConfig } from './scheduleTypes'
 
 const iconMap: Record<EventType, React.ComponentType<{ className?: string }>> = {

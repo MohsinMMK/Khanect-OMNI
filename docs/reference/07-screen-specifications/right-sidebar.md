@@ -292,7 +292,7 @@ import {
   Plus,
   RefreshCw,
   Calendar,
-} from "lucide-react";
+} from "@/components/icons/phosphor";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { Timeline } from "./Timeline";
@@ -306,7 +306,7 @@ import {
   Ambulance,
   Activity,
   ChevronDown,
-} from "lucide-react";
+} from "@/components/icons/phosphor";
 ```
 
 ---
@@ -334,5 +334,5 @@ When modifying the RightSidebar or Timeline:
 - [ ] Maintain card height calculation: `slots * slotHeight - gap`
 - [ ] Test with events of different durations (30min, 45min, 60min)
 - [ ] Verify glass card blur orbs are inside `overflow-hidden` container
-- [ ] Run `bun run build` to check for errors
+- [ ] Run `pnpm --dir apps/web run build` to check for errors
 
