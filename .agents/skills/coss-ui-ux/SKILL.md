@@ -29,13 +29,35 @@ Do not use this skill for backend-only work.
 
 ## Component Mapping
 
-- Input with icon/addon: `InputGroup`, `InputGroupInput`, `InputGroupAddon`, `InputGroupText`
-- Plain input: `Input`
-- Select dropdown: `Select`, `SelectTrigger`, `SelectValue`, `SelectContent`, `SelectItem`
-- Side flyout: `Sheet`, `SheetPopup`, `SheetHeader`, `SheetPanel`, `SheetFooter`
-- Loading placeholders: `Skeleton`
-- Actions: `Button`
-- Field labels: `Label`
+Available primitives in `apps/web/src/components/ui/`:
+
+| Need | Component(s) |
+|------|-------------|
+| Input with icon/addon | `InputGroup`, `InputGroupInput`, `InputGroupAddon`, `InputGroupText`, `InputGroupButton`, `InputGroupTextarea` |
+| Plain input | `Input` |
+| Textarea | `Textarea` |
+| Select dropdown | `Select`, `SelectTrigger`, `SelectValue`, `SelectContent`, `SelectItem` |
+| Autocomplete/search | `Autocomplete`, `Combobox`, `Command` |
+| Side flyout | `Sheet`, `SheetTrigger`, `SheetContent`, `SheetHeader`, `SheetTitle`, `SheetDescription`, `SheetFooter`, `SheetClose` |
+| Modal dialog | `Dialog` |
+| Toast notifications | `sonner` |
+| Data table | `Table` |
+| Tabs | `Tabs` (also `simple-tabs-with-underline-and-bold-font`) |
+| Navigation breadcrumb | `Breadcrumb` |
+| Loading placeholders | `Skeleton` |
+| Actions | `Button` |
+| Field labels | `Label` |
+| Cards | `Card` |
+| Avatars | `Avatar` |
+| Badges | `Badge` |
+| Date picking | `Calendar` |
+| Tooltips | `Tooltip`, `Popover` |
+| Menus | `Menu` |
+| Dividers | `Separator` |
+| Scrollable areas | `ScrollArea` |
+| Dashboard layouts | `BentoGrid` |
+
+Icons use **Phosphor** via a local barrel re-export at `@/components/icons/phosphor`. Always import from the barrel, never directly from `@phosphor-icons/react`. Lucide is fully deprecated — do not re-introduce it.
 
 ## Implementation Workflow
 
@@ -56,6 +78,8 @@ Do not use this skill for backend-only work.
 - Do not hardcode one-off palettes if semantic tokens exist.
 - Avoid pill-heavy or overly rounded controls unless requested.
 - Do not bypass `Label` + control associations.
+- Use `dark:` Tailwind variants for dark mode — semantic tokens (`bg-background`, `text-foreground`) handle most cases but verify contrast in both modes.
+- Shared layout components live in `apps/web/src/components/shared/layout/` (e.g., `TopNavBar.tsx`) — check there before building layout-level components from scratch.
 
 ## Verification
 

@@ -43,11 +43,16 @@ Skip any step = lying, not verifying
 |-------|----------|----------------|
 | Tests pass | Test command output: 0 failures | Previous run, "should pass" |
 | Linter clean | Linter output: 0 errors | Partial check, extrapolation |
-| Build succeeds | Build command: exit 0 | Linter passing, logs look good |
+| Typecheck passes | Typecheck command: exit 0 | Linter passing (linter != compiler) |
+| Build succeeds | Build command: exit 0 | Linter or typecheck passing |
 | Bug fixed | Test original symptom: passes | Code changed, assumed fixed |
 | Regression test works | Red-green cycle verified | Test passes once |
 | Agent completed | VCS diff shows changes | Agent reports "success" |
 | Requirements met | Line-by-line checklist | Tests passing |
+
+**ALL gates must pass.** Partial pass (tests green but build fails) is NOT verification. Consult project instructions (CLAUDE.md) for the exact verification commands and run every gate listed there.
+
+**Multi-target projects:** If the project has multiple runtimes (e.g., web + backend), verify EACH target independently. Passing web tests does not verify the Go backend.
 
 ## Red Flags - STOP
 
@@ -108,7 +113,7 @@ Skip any step = lying, not verifying
 ## Why This Matters
 
 From 24 failure memories:
-- your human partner said "I don't believe you" - trust broken
+- the user said "I don't believe you" - trust broken
 - Undefined functions shipped - would crash
 - Missing requirements shipped - incomplete features
 - Time wasted on false completion → redirect → rework

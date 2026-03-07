@@ -162,9 +162,17 @@ npx shadcn@latest docs button dialog select
 
 **When creating, fixing, debugging, or using a component, always run `npx shadcn@latest docs` and fetch the URLs first.** This ensures you're working with the correct API and usage patterns rather than guessing.
 
+## Project-Specific Notes (Khanect OMNI)
+
+- **CLI runner:** Use `pnpm dlx shadcn@latest` (this is a pnpm monorepo)
+- **Run from:** `apps/web/` directory — `components.json` lives there, not the repo root
+- **Icon barrel:** Icons re-exported via `@/components/icons/phosphor` — import from there, not directly from `@phosphor-icons/react`
+- **Base UI migration:** Project migrated from Radix to Base UI. Newly added shadcn components may ship with Radix primitives — check and migrate per `docs/reference/06-implementation-and-audit/radix-to-base-ui-migration.md`
+- **React 19 / Next.js 16:** Watch for peer dependency warnings with `@radix-ui/*` packages
+
 ## Workflow
 
-1. **Get project context** — already injected above. Run `npx shadcn@latest info` again if you need to refresh.
+1. **Get project context** — already injected above. Run `pnpm dlx shadcn@latest info` again if you need to refresh.
 2. **Check installed components first** — before running `add`, always check the `components` list from project context or list the `resolvedPaths.ui` directory. Don't import components that haven't been added, and don't re-add ones already installed.
 3. **Find components** — `npx shadcn@latest search`.
 4. **Get docs and examples** — run `npx shadcn@latest docs <component>` to get URLs, then fetch them. Use `npx shadcn@latest view` to browse registry items you haven't installed. To preview changes to installed components, use `npx shadcn@latest add --diff`.
