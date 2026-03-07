@@ -1,6 +1,6 @@
 ---
 name: test-driven-development
-description: Use when implementing any feature or bugfix, before writing implementation code
+description: Use when implementing any feature, bugfix, or refactoring, before writing implementation code
 ---
 
 # Test-Driven Development (TDD)
@@ -323,6 +323,13 @@ PASS
 
 **REFACTOR**
 Extract validation for multiple fields if needed.
+
+## Project-Specific Notes
+
+- **Test runners:** Use the project's actual runner — `pnpm` (not npm). Web: `pnpm nx run web:test`. Go: `cd services/backend && go test ./...`
+- **tRPC testing:** tRPC procedures need context setup (`supabase`, `userId`, `tenantId`, `role`). Check existing test files in `apps/web/src/` for caller patterns.
+- **Go conventions:** Use table-driven tests and subtests for Go backend code.
+- **RLS testing:** Multi-tenant queries go through RLS. Test with different tenant contexts to verify isolation.
 
 ## Verification Checklist
 

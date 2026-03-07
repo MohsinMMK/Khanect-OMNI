@@ -208,9 +208,9 @@ You MUST complete each phase before proceeding to the next.
    - Are we "sticking with it through sheer inertia"?
    - Should we refactor architecture vs. continue fixing symptoms?
 
-   **Discuss with the user before attempting more fixes**
+   **Discuss with the user before attempting more fixes.**
 
-   This is NOT a failed hypothesis - this is a wrong architecture.
+   This is NOT a failed hypothesis — this is a wrong architecture.
 
 ## Red Flags - STOP and Follow Process
 
@@ -274,6 +274,14 @@ If systematic investigation reveals issue is truly environmental, timing-depende
 4. Add monitoring/logging for future investigation
 
 **But:** 95% of "no root cause" cases are incomplete investigation.
+
+## Project-Specific Notes
+
+- **Correlation IDs:** This project logs all data access with correlation IDs. Use them to trace requests across web → tRPC → Go backend → DB layers.
+- **RLS/tenant debugging:** Check `current_setting('app.tenant_id')` in Supabase, verify RLS policies, confirm tRPC context propagates `tenantId`.
+- **OpenFGA modes:** Authorization runs in `disabled`, `shadow`, or `enforce` mode. Check `OPENFGA_ENFORCEMENT_MODE` when debugging permission failures.
+- **Cross-language tracing:** Web (TypeScript) and backend (Go) have separate log streams. Check both when debugging API calls that cross the JS/Go boundary.
+- **Performance:** Use `EXPLAIN ANALYZE` for slow queries, React DevTools profiler for render issues, and tRPC procedure timing for API latency.
 
 ## Supporting Techniques
 
