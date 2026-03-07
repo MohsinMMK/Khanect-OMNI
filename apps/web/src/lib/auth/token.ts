@@ -1,7 +1,9 @@
 // Token management for web authentication
 import { createClient } from '@supabase/supabase-js';
+import type { SupabaseClient } from '@supabase/supabase-js';
+import { withBrowserAuthRecovery } from '@/lib/supabase/browser-auth-recovery';
 
-type BrowserSupabaseClient = ReturnType<typeof createClient>;
+type BrowserSupabaseClient = SupabaseClient;
 
 let cachedSupabaseClient: BrowserSupabaseClient | null = null;
 
@@ -19,13 +21,15 @@ function getSupabaseClient(): BrowserSupabaseClient {
     );
   }
 
-  cachedSupabaseClient = createClient(supabaseUrl, supabaseAnonKey, {
+  const supabaseClient = createClient(supabaseUrl, supabaseAnonKey, {
     auth: {
       autoRefreshToken: true,
       persistSession: true,
       detectSessionInUrl: true,
     },
   });
+
+  cachedSupabaseClient = withBrowserAuthRecovery(supabaseClient);
 
   return cachedSupabaseClient;
 }
