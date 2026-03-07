@@ -3,6 +3,7 @@
 import { usePathname, useRouter } from 'next/navigation'
 import { useState, useRef, useEffect } from 'react'
 import { Search, Bell, ChevronDown } from '@/components/icons/phosphor'
+import { SidebarTrigger } from '@/components/ui/sidebar'
 import { useCommandPalette } from '@/contexts/CommandPaletteContext'
 import { getPersonaForPath, type AppPersona } from '@/features/auth/lib/rbac'
 import { cn } from '@/lib/utils'
@@ -122,8 +123,11 @@ export function TopNavBar() {
 
   return (
     <header className="h-12 bg-sidebar/80 backdrop-blur-xl flex items-center px-4 shrink-0 sticky top-0 z-50 border-b border-sidebar-border">
-      {/* Left: Logo + Breadcrumbs */}
+      {/* Left: Toggle + Logo + Breadcrumbs */}
       <div className="flex items-center gap-1 min-w-0">
+        {/* Sidebar Toggle */}
+        <SidebarTrigger className="mr-1 h-8 w-8" />
+
         {/* Logo */}
         <div className="flex items-center gap-2 mr-1">
           <div className="relative h-5 w-5 shrink-0">
