@@ -3,6 +3,7 @@ Last Updated: 2026-02-26
 
 
 > **File:** `src/components/shared/layout/Sidebar.tsx`
+> **Feature:** `src/features/auth/` (hooks, context, services)
 > **Last Updated:** February 2026
 
 ---
@@ -377,5 +378,5 @@ When modifying the Sidebar:
 - [ ] Test GSAP animation on rapid toggle clicks (`overwrite: 'auto'`)
 - [ ] Ensure collapsed items use `w-9 mx-auto justify-center`
 - [ ] Hide grouped card border/bg when collapsed (`border-transparent bg-transparent`)
-- [ ] Run `bun run build` to check for errors
+- [ ] Run `pnpm nx run web:build` to check for errors
 

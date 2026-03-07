@@ -6,21 +6,146 @@ Use this folder when the task is about reusable UI patterns, component architect
 
 - Build from tokens upward. Components should not own their own color or spacing system.
 - Favor reusable, typed patterns over one-off markup.
-- Use CVA or equivalent variant patterns where component variants are real product concepts.
+- Use CVA (class-variance-authority) for component variants tied to product concepts.
 - Prefer composition (`asChild`, slot-like patterns, compound components) over prop explosion.
 - Encode medical urgency with layout, typography, and semantic state before adding color or motion.
 
+## UI Component Inventory
+
+**Location:** `apps/web/src/components/ui/`
+
+### Base UI Primitives (27 components)
+
+| Component | Base | Use |
+| --- | --- | --- |
+| `avatar.tsx` | Base UI | User avatars with fallback |
+| `badge.tsx` | Base UI | Status labels, counts |
+| `breadcrumb.tsx` | Base UI | Navigation hierarchy |
+| `button.tsx` | Base UI | Actions, toggles |
+| `calendar.tsx` | Base UI | Date picker |
+| `card.tsx` | Base UI | Content containers |
+| `command.tsx` | Base UI | Command palette |
+| `dialog.tsx` | Base UI | Modal overlays |
+| `input.tsx` | Base UI | Text inputs |
+| `input-group.tsx` | Base UI | Input with addons |
+| `label.tsx` | Base UI | Form labels |
+| `menu.tsx` | Base UI | Dropdown menus |
+| `popover.tsx` | Base UI | Floating content |
+| `scroll-area.tsx` | Base UI | Custom scrollbars |
+| `select.tsx` | Base UI | Dropdown selection |
+| `separator.tsx` | Base UI | Visual dividers |
+| `sheet.tsx` | Base UI | Side panels |
+| `skeleton.tsx` | Base UI | Loading placeholders |
+| `sonner.tsx` | Base UI | Toast notifications |
+| `table.tsx` | Base UI | Data tables |
+| `tabs.tsx` | Base UI | Tab navigation |
+| `textarea.tsx` | Base UI | Multi-line text |
+| `tooltip.tsx` | Base UI | Hover information |
+| `autocomplete.tsx` | Base UI | Autocomplete input |
+| `combobox.tsx` | Base UI | Combo selection |
+| `bento-grid.tsx` | Custom | Dashboard bento layout |
+| `simple-tabs-with-underline-and-bold-font.tsx` | Custom | Alternative tabs |
+
+### Button Variants
+
+```tsx
+<Button variant="default">Primary</Button>
+<Button variant="secondary">Secondary</Button>
+<Button variant="outline">Outline</Button>
+<Button variant="ghost">Ghost</Button>
+<Button variant="destructive">Destructive</Button>
+<Button variant="link">Link</Button>
+```
+
+**Sizes:** `default`, `xs`, `sm`, `lg`, `icon`, `icon-xs`, `icon-sm`, `icon-lg`
+
+### Card Composition
+
+```tsx
+<Card>
+  <CardHeader>
+    <CardTitle>Title</CardTitle>
+    <CardDescription>Description</CardDescription>
+    <CardAction>Action</CardAction>
+  </CardHeader>
+  <CardContent>Content</CardContent>
+  <CardFooter>Footer</CardFooter>
+</Card>
+```
+
+**Sizes:** `default`, `sm`
+
 ## Pattern Set
 
-| Pattern | Default treatment | See |
+| Pattern | Default Treatment | Location |
 | --- | --- | --- |
-| Patient cards | semantic surface, left-priority emphasis, dense scan order | `connected-master-detail.md` |
+| Patient cards | Semantic surface, left-priority emphasis | `connected-master-detail.md` |
 | Stats cards | `bg-card`, `rounded-2xl`, `border`, `p-5` | `statistics-page.md` |
-| Sidebar navigation | `200px/64px`, icon-first collapsed state, sidebar tokens | `left-sidebar.md` |
-| Settings forms | `bg-card`, `rounded-2xl`, `p-6`, neutral controls | `settings-page.md` |
-| Alerts | semantic urgency, minimal animation, instant critical display | screen-specific |
-| Master-detail | locked shell and shared selected-state treatment | `connected-master-detail.md` |
-| Data-dense panels | scanning over decoration | `patient-detail-page.md`, `statistics-page.md` |
+| Bento cards | `bg-card`, `rounded-3xl`, `border`, glass effect | `bento-grid.md` |
+| Sidebar navigation | `200px/64px`, icon-first collapsed | `left-sidebar.md` |
+| Settings forms | `bg-card`, `rounded-2xl`, `p-6` | `settings-page.md` |
+| Master-detail | Locked shell, shared selected-state | `connected-master-detail.md` |
+| Timeline cards | Glass card, hover lift | `right-sidebar.md` |
+| Data-dense panels | Scanning over decoration | `patient-detail-page.md` |
+
+## Icon System
+
+**Import from:** `@/components/icons/phosphor`
+
+```tsx
+import { House, CalendarDots, Users } from "@/components/icons/phosphor";
+```
+
+- Phosphor icons (configured in `components.json`)
+- Lucide-compatible naming via wrapper
+- Direct Phosphor imports also available
+
+## Glassmorphism Patterns
+
+### Standard Glass Card
+
+```tsx
+className="bg-card rounded-3xl border border-border shadow-elevated
+  transition-all duration-200 hover:-translate-y-0.5 hover:border-border/80 hover:shadow-xl"
+```
+
+### With Decorative Blur Orbs
+
+```tsx
+<div className="relative overflow-hidden">
+  {/* Top-right orb */}
+  <div className="pointer-events-none absolute -right-20 -top-20 h-52 w-52 
+    rounded-full bg-foreground/5 blur-3xl transition-opacity duration-200 group-hover:opacity-90" />
+  {/* Bottom-left orb */}
+  <div className="pointer-events-none absolute -bottom-20 -left-16 h-52 w-52 
+    rounded-full bg-muted blur-3xl" />
+  {/* Content */}
+</div>
+```
+
+## Form Patterns
+
+### Input Group
+
+```tsx
+<InputGroup>
+  <InputGroupText>Prefix</InputGroupText>
+  <InputGroupInput />
+  <InputGroupButton>
+    <Button>Action</Button>
+  </InputGroupButton>
+</InputGroup>
+```
+
+### Field Layout
+
+```tsx
+<div className="space-y-1.5">
+  <Label htmlFor="email">Email</Label>
+  <Input id="email" type="email" />
+  <p className="text-sm text-muted-foreground">Helper text</p>
+</div>
+```
 
 ## Hard Rules
 
@@ -38,9 +163,10 @@ Use this folder when the task is about reusable UI patterns, component architect
 
 ## Common Checks
 
-- If a component needs a one-off magic number, check the relevant screen spec first.
-- If a component variant exists only for visual taste and not product meaning, remove it.
-- If a reusable component knows too much about screen layout, push that concern upward.
+- [ ] If a component needs a one-off magic number, check the relevant screen spec first.
+- [ ] If a component variant exists only for visual taste and not product meaning, remove it.
+- [ ] If a reusable component knows too much about screen layout, push that concern upward.
+- [ ] If icons are imported from `lucide-react` directly, use `@/components/icons/phosphor` instead.
 
 ## Open This Next
 

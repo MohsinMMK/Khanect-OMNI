@@ -8,15 +8,15 @@ The structure is topic-first. Start with the smallest folder that matches the ta
 
 | Folder | Use it for |
 | --- | --- |
-| `01-color-and-theme` | Palette, semantic colors, runtime themes, contrast rules |
-| `02-spacing-and-layout` | Spacing scale, grid, density, sidebar and card measurements |
+| `01-color-and-theme` | Palette, semantic colors, runtime themes (slate/warm/cool/sage/rose), contrast rules |
+| `02-spacing-and-layout` | Spacing scale, grid, density, sidebar (200px/64px) and card measurements |
 | `03-typography-and-data-display` | Type scale, body text, codes, vitals, and dense data display |
 | `04-components-and-patterns` | Reusable patterns, CVA usage, cards, forms, alerts, master-detail |
-| `05-motion-and-interaction` | Duration, easing, feedback, reduced motion, when not to animate |
-| `06-implementation-and-audit` | Reading order, workflow, audits, migration references |
+| `05-motion-and-interaction` | Duration, easing, feedback, reduced motion, GSAP sidebar animation |
+| `06-implementation-and-audit` | Reading order, workflow, audits, Base UI migration references |
 | `07-screen-specifications` | Screen-level specifications and locked UI measurements |
 
-## Most Common Tasks
+## Quick Start
 
 | Task | Open first |
 | --- | --- |
@@ -28,11 +28,15 @@ The structure is topic-first. Start with the smallest folder that matches the ta
 | Review UI work before merging | `06-implementation-and-audit/README.md` |
 | Modify a specific screen shell or locked layout | `07-screen-specifications/README.md` |
 
-## Fast Path
+## Current Design System
 
-1. Open the topic folder that matches the work.
-2. Read that folder's `README.md`.
-3. Open the linked spec if the task is screen-specific.
+**Stack:** Base UI + Nova style + Neutral base + Phosphor icons + Outfit font
+
+**Key files:**
+- `apps/web/components.json` - shadcn/ui configuration
+- `apps/web/src/app/globals.css` - CSS variables and themes
+- `apps/web/src/components/ui/` - Base UI-backed primitives (27 components)
+- `apps/web/src/components/icons/phosphor.tsx` - Icon compatibility layer
 
 ## Source Of Truth Rules
 
@@ -48,3 +52,4 @@ This reference set covers design-system and UI documentation only.
 - For backend or system architecture, use `.planning/codebase/`.
 - For authentication, use `docs/auth/`.
 - For security, use `docs/security/`.
+- For API/client contracts, see `packages/api-client/`.

@@ -297,7 +297,7 @@ export interface BentoStat {
 
 ### Build
 
-- Run: `bun run build`
+- Run: `pnpm nx run web:build`
 - Must pass TypeScript and route generation.
 
 ### Manual QA

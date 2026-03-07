@@ -11,38 +11,74 @@ Use this folder when the task changes spacing, density, page structure, grids, s
 
 ## Core Scale
 
-| Class or token | Value | Use |
-| --- | --- | --- |
-| `4px` | micro step | icon padding, tight offsets |
-| `8px` | unit | tight spacing, small gaps |
-| `12px` | compact step | compact internal spacing |
-| `16px` | standard | default card padding |
-| `20px` | grid gap | dashboard and bento gaps |
-| `24px` | relaxed | section and card padding |
-| `32px` | major | page section spacing |
-| `48px` | layout | outer margins and strong separation |
-| `64px` | page | wide page separation |
+| Token | Value | Tailwind | Use |
+| --- | --- | --- | --- |
+| `1` | `4px` | `p-1`, `gap-1` | Micro step, icon padding |
+| `2` | `8px` | `p-2`, `gap-2` | Unit, tight spacing |
+| `3` | `12px` | `p-3`, `gap-3` | Compact step |
+| `4` | `16px` | `p-4`, `gap-4` | Standard card padding |
+| `5` | `20px` | `p-5`, `gap-5` | Dashboard/bento gaps |
+| `6` | `24px` | `p-6`, `gap-6` | Section padding |
+| `8` | `32px` | `p-8`, `gap-8` | Major section spacing |
+| `10` | `40px` | `p-10` | Page section spacing |
+| `12` | `48px` | `p-12` | Layout separation |
+| `16` | `64px` | `p-16` | Wide page separation |
 
-## Locked Measurements
-
-- Expanded sidebar width: `200px`
-- Collapsed sidebar width: `64px`
-- Typical stats-card height: `242px`
-- Bento/dashboard gap: `20px`
-- Minimum touch target: `44px`
-- Desktop page structure: `12-column` grid
-
-## Live Layout Constants
+## Layout Constants
 
 | Concern | Value | Source |
 | --- | --- | --- |
-| Sidebar width | `200px` | current sidebar components |
-| Sidebar collapsed width | `64px` | current sidebar components |
-| Sidebar label max width | `200px` | current sidebar components |
-| Nav item height | `40px` | current sidebar pattern |
-| Stats grid card shell | `p-5`, `rounded-2xl` | statistics screen |
-| Settings card shell | `p-6`, `rounded-2xl` | settings screen |
-| Patient detail grid | `320px + 1fr` | patient detail screen |
+| Sidebar width (expanded) | `200px` | Sidebar component |
+| Sidebar width (collapsed) | `64px` | Sidebar component |
+| RightSidebar width | `384px` (`w-96`) | RightSidebar component |
+| Bento/dashboard gap | `20px` (`gap-5`) | StatsBentoCards |
+| Stats card height | `290px` (`auto-rows-[290px]`) | Bento grid |
+| Minimum touch target | `44px` | WCAG accessibility |
+| Desktop page grid | `12-column` | Responsive layouts |
+| Layout content gap | `12px` (`--layout-content-gap`) | globals.css |
+| TopNav height | `48px` (`--topnav-height`) | globals.css |
+| SubNav height | `40px` (`--subnav-height`) | globals.css |
+
+## Component Measurements
+
+### Card Shells
+
+| Card Type | Classes |
+| --- | --- |
+| Standard card | `bg-card rounded-2xl border border-border p-5` |
+| Settings card | `bg-card rounded-2xl border border-border p-6` |
+| Bento card | `bg-card rounded-3xl border border-border` |
+| Glass card | `bg-card/80 backdrop-blur-xl border border-border` |
+| Sidebar item | `h-10` nav items, `40px` height |
+
+### Grid Patterns
+
+```tsx
+// Bento grid (12-column asymmetric)
+grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-12 lg:auto-rows-[290px]
+
+// Stats cards (responsive)
+grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4
+
+// Documents grid
+grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3
+
+// Patient detail layout
+grid-cols-[320px_1fr] gap-6
+
+// Settings layout
+grid-cols-[240px_1fr] gap-6
+```
+
+### Responsive Breakpoints
+
+| Breakpoint | Width | Use |
+| --- | --- | --- |
+| `sm` | `640px` | Mobile landscape |
+| `md` | `768px` | Tablet |
+| `lg` | `1024px` | Desktop |
+| `xl` | `1280px` | Large desktop |
+| `2xl` | `1536px` | Extra large |
 
 ## Layout Rules
 
@@ -54,15 +90,26 @@ Use this folder when the task changes spacing, density, page structure, grids, s
 ## Hard Rules
 
 - Do not introduce arbitrary values like `15px`, `23px`, or `35px`.
-- If a screen already has an explicit measurement in its spec, use that measurement instead of creating a new one.
+- If a screen already has an explicit measurement in its spec, use that measurement.
 - Separate internal spacing from inter-component spacing.
 - Use whitespace to communicate relationship, not decoration.
 
 ## Common Checks
 
-- If spacing is not divisible by `4`, it is suspect.
-- If a sidebar-related change assumes `272px`, it is stale. The live implementation is `200px`.
-- If a new dashboard card breaks the `20px` gap rhythm, it will look out of place.
+- [ ] If spacing is not divisible by `4`, it is suspect.
+- [ ] If a sidebar-related change assumes `272px`, it is stale. The live implementation is `200px`.
+- [ ] If a new dashboard card breaks the `20px` gap rhythm, it will look out of place.
+- [ ] If layout uses `space-x-*` or `space-y-*`, use `gap-*` with flex instead.
+
+## Layout Utilities
+
+From `globals.css`:
+
+```css
+.app-layout-gap-left { padding-left: var(--layout-content-gap); }
+.app-layout-gap-right { padding-right: var(--layout-content-gap); }
+.app-layout-gap-x { padding-left: var(--layout-content-gap); padding-right: var(--layout-content-gap); }
+```
 
 ## Open This Next
 

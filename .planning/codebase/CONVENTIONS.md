@@ -21,7 +21,7 @@
 
 - Shared primitives belong in `apps/web/src/components/ui/` and should wrap Base UI rather than expose raw primitive APIs in feature code.
 - Web icon imports should come from `@/components/icons/phosphor`, not `lucide-react`.
-- Design-system defaults for the current web batch are Base UI + Nova + Neutral + Emerald + Phosphor + DM Sans + small radius.
+- Design-system defaults for the current web batch are Base UI + Nova + Neutral + Emerald + Phosphor + Outfit + small radius.
 - Migration guardrails live in `apps/web/src/test/icon-migration.test.ts`.
 
 ## API Conventions

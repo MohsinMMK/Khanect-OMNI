@@ -334,5 +334,5 @@ When modifying the RightSidebar or Timeline:
 - [ ] Maintain card height calculation: `slots * slotHeight - gap`
 - [ ] Test with events of different durations (30min, 45min, 60min)
 - [ ] Verify glass card blur orbs are inside `overflow-hidden` container
-- [ ] Run `pnpm --dir apps/web run build` to check for errors
+- [ ] Run `pnpm nx run web:build` to check for errors
 
