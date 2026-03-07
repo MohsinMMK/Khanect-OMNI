@@ -49,12 +49,12 @@ export function LandingRoleStrip() {
 
       <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
         {ROLE_STRIP_CARDS.map((roleCard) => (
-          <Card key={roleCard.title} size="sm" className="h-full">
+          <Card key={roleCard.title} size="sm" className="h-full justify-between">
             <CardHeader>
               <CardTitle>{roleCard.title}</CardTitle>
               <CardDescription>{roleCard.description}</CardDescription>
             </CardHeader>
-            <CardContent>
+            <CardContent className="flex-1">
               <p className="text-sm leading-6 text-muted-foreground">
                 One operating layer, translated into the right context for each
                 role.

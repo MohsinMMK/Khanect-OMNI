@@ -46,9 +46,9 @@ export function LandingLeadershipSlice() {
     <section
       id="leadership"
       aria-labelledby="landing-leadership-heading"
-      className="mx-auto grid w-full max-w-7xl gap-6 px-6 pb-12 md:pb-16 lg:grid-cols-2 lg:items-start"
+      className="mx-auto grid w-full max-w-7xl gap-6 px-6 pb-12 md:pb-16 lg:grid-cols-[minmax(0,0.65fr)_minmax(0,0.35fr)] lg:items-start"
     >
-      <div className="flex flex-col gap-4">
+      <div className="flex max-w-sm flex-col gap-5 lg:order-2 lg:py-3">
         <p className="text-sm font-medium text-muted-foreground">
           Leadership command view
         </p>
@@ -58,12 +58,12 @@ export function LandingLeadershipSlice() {
         >
           Leadership visibility
         </h2>
-        <p className="max-w-2xl text-sm text-muted-foreground md:text-base">
+        <p className="text-sm text-muted-foreground md:text-base">
           Command-center visibility across capacity, queue pressure, and
           escalation paths without waiting for manual rollups.
         </p>
         <div className="grid gap-3 sm:grid-cols-2">
-          <div className="rounded-xl bg-muted/40 p-4">
+          <div className="rounded-xl bg-muted/40 p-3">
             <p className="text-sm font-medium text-foreground">
               One place to scan service health
             </p>
@@ -72,7 +72,7 @@ export function LandingLeadershipSlice() {
               follow-through before delays reach patients.
             </p>
           </div>
-          <div className="rounded-xl bg-muted/40 p-4">
+          <div className="rounded-xl bg-muted/40 p-3">
             <p className="text-sm font-medium text-foreground">
               Confident operational oversight
             </p>
@@ -84,7 +84,7 @@ export function LandingLeadershipSlice() {
         </div>
       </div>
 
-      <Card>
+      <Card className="justify-between lg:order-1">
         <CardHeader>
           <CardTitle>Live operating view</CardTitle>
           <CardDescription>
@@ -92,12 +92,12 @@ export function LandingLeadershipSlice() {
             escalations.
           </CardDescription>
         </CardHeader>
-        <CardContent className="flex flex-col gap-4">
+        <CardContent className="flex flex-1 flex-col gap-3">
           <div className="grid gap-3 sm:grid-cols-3">
             {LEADERSHIP_METRICS.map((leadershipMetric) => (
               <div
                 key={leadershipMetric.label}
-                className="rounded-xl bg-muted/40 p-4"
+                className="rounded-xl bg-muted/40 p-3"
               >
                 <p className="text-xs uppercase tracking-widest text-muted-foreground">
                   {leadershipMetric.label}
@@ -118,7 +118,7 @@ export function LandingLeadershipSlice() {
             {LEADERSHIP_PANEL_GROUPS.map((leadershipPanelGroup) => (
               <div
                 key={leadershipPanelGroup.title}
-                className="rounded-xl bg-muted/40 p-4"
+                className="rounded-xl bg-muted/40 p-3"
               >
                 <p className="text-sm font-medium text-foreground">
                   {leadershipPanelGroup.title}

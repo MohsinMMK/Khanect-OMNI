@@ -43,30 +43,28 @@ export function LandingOperationsSlice() {
     <section
       id="operations"
       aria-labelledby="landing-operations-heading"
-      className="mx-auto grid w-full max-w-7xl gap-6 px-6 pb-12 md:pb-16 lg:grid-cols-2 lg:items-start"
+      className="mx-auto flex w-full max-w-7xl flex-col gap-6 px-6 pb-12 md:pb-16"
     >
-      <div className="flex flex-col gap-4 lg:order-2">
+      <div className="mx-auto flex max-w-3xl flex-col items-center gap-5 text-center">
         <Badge variant="outline">Operational execution</Badge>
-        <div className="flex flex-col gap-3">
-          <h2
-            id="landing-operations-heading"
-            className="text-2xl font-semibold tracking-tight md:text-3xl"
-          >
-            Fulfillment and facilities
-          </h2>
-          <p className="max-w-2xl text-sm text-muted-foreground md:text-base">
-            Diagnostics, pharmacy, and facilities teams work from the same live
-            state so queues move, jobs close, and service proof stays attached.
-          </p>
-          <p className="max-w-2xl text-sm text-muted-foreground md:text-base">
-            The interface makes execution visible to leadership without losing
-            the detail teams need to resolve work confidently.
-          </p>
-        </div>
+        <h2
+          id="landing-operations-heading"
+          className="text-2xl font-semibold tracking-tight md:text-3xl"
+        >
+          Fulfillment and facilities
+        </h2>
+        <p className="text-sm text-muted-foreground md:text-base">
+          Diagnostics, pharmacy, and facilities teams work from the same live
+          state so queues move, jobs close, and service proof stays attached.
+        </p>
+        <p className="text-sm text-muted-foreground md:text-base">
+          Execution stays visible to leadership without losing the detail teams
+          need to resolve work confidently.
+        </p>
       </div>
 
-      <div className="grid gap-4 lg:order-1">
-        <Card>
+      <div className="grid gap-4 lg:grid-cols-2 lg:items-stretch">
+        <Card className="h-full">
           <CardHeader>
             <div className="flex flex-wrap gap-2">
               {QUEUE_STATUS_BADGES.map((queueStatusBadge) => (
@@ -83,7 +81,7 @@ export function LandingOperationsSlice() {
           </CardHeader>
           <CardContent className="grid gap-3">
             {SERVICE_QUEUE_ROWS.map((queueRow) => (
-              <div key={queueRow.label} className="rounded-xl bg-muted/40 p-4">
+              <div key={queueRow.label} className="rounded-xl bg-muted/40 p-3">
                 <div className="flex items-center justify-between gap-3">
                   <p className="text-sm font-medium text-foreground">
                     {queueRow.label}
@@ -104,7 +102,7 @@ export function LandingOperationsSlice() {
           </CardFooter>
         </Card>
 
-        <Card>
+        <Card className="h-full justify-between">
           <CardHeader>
             <Badge variant="outline">Facilities execution</Badge>
             <CardTitle>Photo proof</CardTitle>
@@ -113,10 +111,10 @@ export function LandingOperationsSlice() {
               verify completion instead of chasing confirmation manually.
             </CardDescription>
           </CardHeader>
-          <CardContent>
+          <CardContent className="flex-1">
             <ul className="flex list-none flex-col gap-3 text-sm text-muted-foreground">
               {FACILITIES_PROOF_ROWS.map((proofRow) => (
-                <li key={proofRow} className="rounded-xl bg-muted/40 p-4">
+                <li key={proofRow} className="rounded-xl bg-muted/40 p-3">
                   {proofRow}
                 </li>
               ))}

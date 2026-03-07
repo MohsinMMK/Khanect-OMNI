@@ -1,7 +1,7 @@
 import Link from "next/link";
 
 import { Badge } from "@/components/ui/badge";
-import { buttonVariants } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button-variants";
 import { cn } from "@/lib/utils";
 
 import { LandingProductMosaic } from "./landing-product-mosaic";
@@ -17,10 +17,20 @@ export function LandingHero() {
     <section
       id="platform"
       aria-labelledby="landing-hero-heading"
-      className="mx-auto grid w-full max-w-7xl gap-8 px-6 py-12 md:gap-10 md:py-16 xl:grid-cols-[minmax(0,0.9fr)_minmax(0,1fr)] xl:items-center xl:gap-12"
+      className="relative mx-auto flex w-full max-w-7xl flex-col gap-8 overflow-hidden px-6 pt-6 pb-12 md:gap-10 md:pt-8 md:pb-16"
     >
-      <div className="flex flex-col gap-6 xl:py-6">
-        <Badge variant="secondary">Hospital operating system</Badge>
+      <div
+        aria-hidden="true"
+        className="absolute inset-x-0 inset-y-0 -z-10 bg-gradient-to-b from-emerald-500/[0.08] via-muted/20 via-45% to-transparent"
+      />
+
+      <div className="mx-auto flex max-w-3xl flex-col items-center gap-6 text-center">
+        <Badge
+          variant="outline"
+          className="border-emerald-500/20 bg-emerald-500/10 text-emerald-700 dark:border-emerald-400/25 dark:bg-emerald-400/10 dark:text-emerald-300"
+        >
+          Hospital operating system
+        </Badge>
 
         <div className="flex flex-col gap-4">
           <h1
@@ -29,13 +39,16 @@ export function LandingHero() {
           >
             Operate a modern hospital with less friction.
           </h1>
-          <p className="max-w-2xl text-base text-muted-foreground md:text-lg">
+          <p className="mx-auto max-w-2xl text-base text-muted-foreground md:text-lg">
             One platform for visibility, clinical flow, service coordination, and
             operational control.
           </p>
         </div>
 
-        <div id="contact-sales" className="flex flex-wrap items-center gap-3">
+        <div
+          id="contact-sales"
+          className="flex flex-wrap items-center justify-center gap-3"
+        >
           <Link
             href="#contact-sales"
             className={cn(buttonVariants({ size: "lg" }), "min-h-11")}
@@ -53,7 +66,7 @@ export function LandingHero() {
           </Link>
         </div>
 
-        <div className="flex flex-wrap gap-2.5">
+        <div className="flex flex-wrap justify-center gap-2.5">
           {HERO_TRUST_CUES.map((heroTrustCue) => (
             <Badge key={heroTrustCue} variant="outline">
               {heroTrustCue}
@@ -62,7 +75,7 @@ export function LandingHero() {
         </div>
       </div>
 
-      <div className="xl:pl-4">
+      <div className="mx-auto w-full max-w-5xl">
         <LandingProductMosaic />
       </div>
     </section>

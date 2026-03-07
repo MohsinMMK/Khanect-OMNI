@@ -59,7 +59,12 @@ export function LandingPlatformTrust() {
       className="mx-auto flex w-full max-w-7xl flex-col gap-6 px-6 pb-12 md:pb-16"
     >
       <div className="flex max-w-3xl flex-col gap-4">
-        <Badge variant="outline">Platform trust</Badge>
+        <Badge
+          variant="outline"
+          className="border-emerald-500/20 bg-emerald-500/10 text-emerald-700 dark:border-emerald-400/25 dark:bg-emerald-400/10 dark:text-emerald-300"
+        >
+          Platform trust
+        </Badge>
         <div className="flex flex-col gap-3">
           <h2
             id="landing-trust-heading"
@@ -76,12 +81,12 @@ export function LandingPlatformTrust() {
 
       <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-5">
         {TRUST_CARDS.map((trustCard) => (
-          <Card key={trustCard.title} size="sm" className="h-full">
+          <Card key={trustCard.title} size="sm" className="h-full justify-between">
             <CardHeader>
               <CardTitle>{trustCard.title}</CardTitle>
               <CardDescription>{trustCard.description}</CardDescription>
             </CardHeader>
-            <CardContent>
+            <CardContent className="flex-1">
               <p className="text-sm leading-6 text-foreground">
                 {trustCard.detail}
               </p>

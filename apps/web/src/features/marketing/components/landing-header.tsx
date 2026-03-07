@@ -1,6 +1,6 @@
 import Link from "next/link";
 
-import { buttonVariants } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button-variants";
 import { cn } from "@/lib/utils";
 
 const NAVIGATION_LINKS = [
@@ -14,7 +14,7 @@ const NAVIGATION_LINK_CLASS_NAME =
 
 export function LandingHeader() {
   return (
-    <header className="border-b border-border/70 bg-background/80 backdrop-blur">
+    <header className="sticky top-0 z-50 border-b border-border/70 bg-background/80 backdrop-blur">
       <div className="mx-auto flex w-full max-w-7xl flex-col gap-4 px-6 py-4 md:flex-row md:items-center md:justify-between">
         <Link
           href="/"

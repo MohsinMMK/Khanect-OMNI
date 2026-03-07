@@ -10,16 +10,7 @@ import { LandingRoleStrip } from "./landing-role-strip";
 
 export function LandingPage() {
   return (
-    <main className="relative min-h-screen overflow-hidden bg-background text-foreground">
-      <div
-        aria-hidden="true"
-        className="absolute inset-x-0 top-0 h-80 bg-gradient-to-br from-muted/60 via-background to-background md:h-96"
-      />
-      <div
-        aria-hidden="true"
-        className="absolute inset-x-0 top-24 h-px bg-gradient-to-r from-transparent via-border/70 to-transparent"
-      />
-
+    <main className="relative min-h-screen overflow-x-clip bg-background text-foreground">
       <div className="relative">
         <LandingHeader />
         <LandingHero />
