@@ -2,6 +2,7 @@
 
 import { ReactNode } from "react";
 import { usePathname } from "next/navigation";
+import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
 import { ProviderSidebar } from "./ProviderSidebar";
 import { TopNavBar } from "./TopNavBar";
 import { CommandPalette } from "@/features/dashboard/components/CommandPalette";
@@ -20,21 +21,21 @@ export function ProviderAppShell({ children }: ProviderAppShellProps) {
 
   return (
     <CommandPaletteProvider>
-      <div className="flex flex-col h-screen bg-background overflow-hidden">
-        <TopNavBar />
-        <div className="flex flex-1 min-h-0 overflow-hidden">
+      <SidebarProvider>
+        <div className="flex min-h-svh w-full">
           <ProviderSidebar />
-          <div className={isSchedulePage ? "flex flex-1 min-w-0 overflow-hidden" : "flex flex-1 min-w-0 overflow-hidden app-layout-gap-left"}>
-            <main className="flex-1 min-w-0 overflow-y-auto">
-              <div className="p-0">
-                {children}
-              </div>
-            </main>
-            {shouldShowRightSidebar && <ProviderRightSidebar />}
-          </div>
+          <SidebarInset>
+            <TopNavBar />
+            <div className="flex flex-1 min-w-0 overflow-hidden">
+              <main className="flex-1 min-w-0 overflow-y-auto">
+                <div className="p-0">{children}</div>
+              </main>
+              {shouldShowRightSidebar && <ProviderRightSidebar />}
+            </div>
+          </SidebarInset>
         </div>
         <CommandPalette />
-      </div>
+      </SidebarProvider>
     </CommandPaletteProvider>
   );
 }

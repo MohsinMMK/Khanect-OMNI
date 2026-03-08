@@ -1,12 +1,29 @@
 'use client'
 
 import { usePathname, useRouter } from 'next/navigation'
-import { useState, useRef, useEffect } from 'react'
-import { Search, Bell, ChevronDown } from '@/components/icons/phosphor'
+import Link from 'next/link'
+import { Search, Bell } from '@/components/icons/phosphor'
 import { SidebarTrigger, useOptionalSidebar } from '@/components/ui/sidebar'
 import { useCommandPalette } from '@/contexts/CommandPaletteContext'
 import { getPersonaForPath, type AppPersona } from '@/features/auth/lib/rbac'
+import { useIsClient } from '@/hooks/use-mobile'
 import { cn } from '@/lib/utils'
+import {
+  Breadcrumb,
+  BreadcrumbItem,
+  BreadcrumbLink,
+  BreadcrumbList,
+  BreadcrumbPage,
+  BreadcrumbSeparator,
+} from '@/components/ui/breadcrumb'
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuGroup,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu'
+import { ChevronDownIcon, DotIcon } from 'lucide-react'
 
 const PERSONA_CONFIG: Record<AppPersona, { label: string; defaultPath: string }> = {
   admin: { label: 'Admin', defaultPath: '/dashboard' },
@@ -43,9 +60,7 @@ const PAGE_LABELS: Record<string, string> = {
 }
 
 function getPageLabel(pathname: string): string {
-  // Exact match first
   if (PAGE_LABELS[pathname]) return PAGE_LABELS[pathname]
-  // Try parent path for dynamic routes like /patients/[id]
   const segments = pathname.split('/')
   while (segments.length > 1) {
     segments.pop()
@@ -55,118 +70,104 @@ function getPageLabel(pathname: string): string {
   return 'Dashboard'
 }
 
-function Dropdown({
-  label,
-  items,
-  onSelect
+function AppBreadcrumb({
+  currentPersona,
+  pageLabel,
+  onPersonaSelect,
 }: {
-  label: string
-  items: { label: string; value: string }[]
-  onSelect: (value: string) => void
+  currentPersona: AppPersona
+  pageLabel: string
+  onPersonaSelect: (value: string) => void
 }) {
-  const [open, setOpen] = useState(false)
-  const ref = useRef<HTMLDivElement>(null)
-
-  useEffect(() => {
-    function handleClickOutside(e: MouseEvent) {
-      if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false)
-    }
-    document.addEventListener('mousedown', handleClickOutside)
-    return () => document.removeEventListener('mousedown', handleClickOutside)
-  }, [])
-
-  return (
-    <div ref={ref} className="relative">
-      <button
-        type="button"
-        onClick={() => setOpen(!open)}
-        className="flex items-center gap-1 text-sm text-sidebar-foreground/70 hover:text-sidebar-foreground transition-colors rounded px-1.5 py-0.5 hover:bg-sidebar-accent"
-      >
-        {label}
-        <ChevronDown className="h-3 w-3" />
-      </button>
-      {open && (
-        <div className="absolute top-full left-0 mt-1 min-w-[160px] rounded-lg border border-border bg-popover p-1 shadow-elevated z-50">
-          {items.map((item) => (
-            <button
-              key={item.value}
-              type="button"
-              onClick={() => { onSelect(item.value); setOpen(false) }}
-              className={cn(
-                'w-full text-left px-3 py-1.5 text-sm rounded-md transition-colors',
-                item.label === label
-                  ? 'bg-accent/20 text-foreground'
-                  : 'text-muted-foreground hover:bg-muted hover:text-foreground'
-              )}
-            >
-              {item.label}
-            </button>
-          ))}
-        </div>
-      )}
-    </div>
-  )
-}
-
-
-export function TopNavBar() {
-  const pathname = usePathname()
-  const router = useRouter()
-  const { setOpen } = useCommandPalette()
-  const sidebarContext = useOptionalSidebar()
-  const currentPersona = getPersonaForPath(pathname) ?? 'admin'
-  const pageLabel = getPageLabel(pathname)
-
+  const mounted = useIsClient()
   const personaItems = Object.entries(PERSONA_CONFIG).map(([key, cfg]) => ({
     label: cfg.label,
     value: key,
   }))
 
   return (
+    <Breadcrumb className="text-sidebar-foreground/80">
+      <BreadcrumbList>
+        <BreadcrumbItem>
+          <BreadcrumbLink render={<Link href="/">Home</Link>} />
+        </BreadcrumbItem>
+
+        <BreadcrumbSeparator>
+          <DotIcon className="h-3 w-3 text-sidebar-foreground/50" />
+        </BreadcrumbSeparator>
+
+        <BreadcrumbItem>
+          {mounted ? (
+            <DropdownMenu>
+              <DropdownMenuTrigger
+                render={(
+                  <button
+                    type="button"
+                    className="flex items-center gap-1 text-sm text-sidebar-foreground/90 transition-colors hover:text-sidebar-foreground"
+                  >
+                    {PERSONA_CONFIG[currentPersona].label}
+                    <ChevronDownIcon className="h-3.5 w-3.5" />
+                  </button>
+                )}
+              />
+              <DropdownMenuContent align="start">
+                <DropdownMenuGroup>
+                  {personaItems.map((item) => (
+                    <DropdownMenuItem
+                      key={item.value}
+                      onClick={() => onPersonaSelect(item.value)}
+                      className={cn(
+                        item.label === PERSONA_CONFIG[currentPersona].label && "text-foreground bg-accent/20"
+                      )}
+                    >
+                      {item.label}
+                    </DropdownMenuItem>
+                  ))}
+                </DropdownMenuGroup>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          ) : (
+            <span className="flex items-center gap-1 text-sm text-sidebar-foreground/90">
+              {PERSONA_CONFIG[currentPersona].label}
+              <ChevronDownIcon className="h-3.5 w-3.5 opacity-60" />
+            </span>
+          )}
+        </BreadcrumbItem>
+
+        <BreadcrumbSeparator>
+          <DotIcon className="h-3 w-3 text-sidebar-foreground/50" />
+        </BreadcrumbSeparator>
+
+        <BreadcrumbItem>
+          <BreadcrumbPage>{pageLabel}</BreadcrumbPage>
+        </BreadcrumbItem>
+      </BreadcrumbList>
+    </Breadcrumb>
+  )
+}
+
+export function TopNavBar() {
+  const pathname = usePathname()
+  const router = useRouter()
+  const { setOpen } = useCommandPalette()
+  const sidebar = useOptionalSidebar()
+  const currentPersona = getPersonaForPath(pathname) ?? 'admin'
+  const pageLabel = getPageLabel(pathname)
+
+  return (
     <header className="h-12 bg-sidebar/80 backdrop-blur-xl flex items-center px-4 shrink-0 sticky top-0 z-50 border-b border-sidebar-border">
-      {/* Left: Toggle + Logo + Breadcrumbs */}
-      <div className="flex items-center gap-1 min-w-0">
-        {/* Sidebar Toggle */}
-        {sidebarContext && <SidebarTrigger className="mr-1 h-8 w-8" />}
-
-        {/* Logo */}
-        <div className="flex items-center gap-2 mr-1">
-          <div className="relative h-5 w-5 shrink-0">
-            <span className="absolute left-0 top-0.5 h-2.5 w-2.5 rotate-45 rounded-[2px] border border-accent/50 bg-accent/20" />
-            <span className="absolute right-0 top-0.5 h-2.5 w-2.5 rotate-45 rounded-[2px] border border-accent/50 bg-accent/20" />
-            <span className="absolute bottom-0 left-0.5 h-2.5 w-2.5 rotate-45 rounded-[2px] border border-accent bg-accent/40" />
-          </div>
-          <span className="text-base font-semibold text-sidebar-foreground tracking-tight">Omni</span>
-        </div>
-
-        <span className="text-sidebar-foreground/30 mx-1">/</span>
-
-        {/* Org name */}
-        <Dropdown
-          label="Mina Hospital"
-          items={[{ label: 'Mina Hospital', value: 'mina' }]}
-          onSelect={() => {}}
-        />
-
-        <span className="text-sidebar-foreground/30 mx-1">/</span>
-
-        {/* Persona switcher */}
-        <Dropdown
-          label={PERSONA_CONFIG[currentPersona].label}
-          items={personaItems}
-          onSelect={(value) => {
+      <div className="flex items-center gap-2 min-w-0">
+        {sidebar ? <SidebarTrigger className="md:hidden h-8 w-8 shrink-0" /> : null}
+        <AppBreadcrumb
+          currentPersona={currentPersona}
+          pageLabel={pageLabel}
+          onPersonaSelect={(value) => {
             const cfg = PERSONA_CONFIG[value as AppPersona]
             if (cfg) router.push(cfg.defaultPath)
           }}
         />
-
-        <span className="text-sidebar-foreground/30 mx-1">/</span>
-
-        {/* Current page */}
-        <span className="text-sm text-sidebar-foreground">{pageLabel}</span>
       </div>
 
-      {/* Right: Search + Bell + Avatar */}
       <div className="ml-auto flex items-center gap-2">
         <button
           type="button"
@@ -176,7 +177,7 @@ export function TopNavBar() {
           <Search className="h-3.5 w-3.5" />
           <span className="hidden sm:inline">Search</span>
           <kbd className="hidden sm:inline-flex items-center gap-0.5 rounded border border-sidebar-border bg-sidebar/70 backdrop-blur-md px-1.5 py-0.5 text-[10px] text-sidebar-foreground/40">
-            ⌘K
+            {'\u2318K'}
           </kbd>
         </button>
 
@@ -184,8 +185,6 @@ export function TopNavBar() {
           <Bell className="h-4 w-4 text-sidebar-foreground/60" />
           <span className="absolute top-1 right-1 h-1.5 w-1.5 bg-destructive rounded-full" />
         </button>
-
-
       </div>
     </header>
   )

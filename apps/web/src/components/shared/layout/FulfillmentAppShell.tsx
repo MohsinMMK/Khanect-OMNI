@@ -1,29 +1,26 @@
 "use client"
 
-import { usePathname } from "next/navigation"
-import { TopNavBar } from "./TopNavBar"
+import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar"
 import { FulfillmentSidebar } from "./FulfillmentSidebar"
 import { CommandPalette } from "@/features/dashboard/components/CommandPalette"
 import { CommandPaletteProvider } from "@/contexts/CommandPaletteContext"
 import { Toaster } from "@/components/ui/sonner"
+import { TopNavBar } from "./TopNavBar"
 
 export function FulfillmentAppShell({ children }: { children: React.ReactNode }) {
-  const pathname = usePathname()
-  const isSchedulePage = pathname?.startsWith("/fulfillment/schedule")
-
   return (
     <CommandPaletteProvider>
-      <div className="flex flex-col h-screen bg-background overflow-hidden">
-        <TopNavBar />
-        <div className="flex flex-1 min-h-0 overflow-hidden">
+      <SidebarProvider>
+        <div className="flex min-h-svh w-full">
           <FulfillmentSidebar />
-          <main className={isSchedulePage ? "flex-1 min-w-0 overflow-y-auto" : "flex-1 min-w-0 overflow-y-auto app-layout-gap-left"}>
-            {children}
-          </main>
+          <SidebarInset>
+            <TopNavBar />
+            <main className="flex-1 min-w-0 overflow-y-auto">{children}</main>
+          </SidebarInset>
         </div>
         <CommandPalette />
         <Toaster />
-      </div>
+      </SidebarProvider>
     </CommandPaletteProvider>
   )
 }
