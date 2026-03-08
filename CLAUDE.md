@@ -142,6 +142,11 @@ cd services/backend && go test ./...
 - **Multi-tenant:** Hospital-level RLS isolation, never cross tenant boundaries
 - **Audit logging:** All data access logged with correlation IDs
 
+### Verification Before Done
+- Never claim work is complete without running the relevant verification commands (tests, typecheck, lint, build)
+- Diff behavior between main and your changes when relevant
+- For non-trivial changes, pause and ask: "is there a more elegant way?" before presenting
+
 ### What NOT to Do
 - Never bypass tenant isolation - all queries MUST go through RLS
 - Never expose internal error details to clients - use SafeMessage pattern
