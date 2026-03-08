@@ -42,6 +42,8 @@ jobs:
     defaults:
       run:
         working-directory: services/backend
+    env:
+      ENCORE_AUTH_KEY: ${{ secrets.ENCORE_AUTH_KEY }}
     steps:
       - uses: actions/checkout@v4
 
@@ -56,18 +58,20 @@ jobs:
           echo "$HOME/.encore/bin" >> "$GITHUB_PATH"
 
       - name: Authenticate Encore CLI
-        if: ${{ secrets.ENCORE_AUTH_KEY != '' }}
-        env:
-          ENCORE_AUTH_KEY: ${{ secrets.ENCORE_AUTH_KEY }}
-        run: encore auth login --auth-key="$ENCORE_AUTH_KEY"
+        run: |
+          if [ -n "$ENCORE_AUTH_KEY" ]; then
+            encore auth login --auth-key="$ENCORE_AUTH_KEY"
+          else
+            echo "::notice::Skipping Encore auth because ENCORE_AUTH_KEY is not configured."
+          fi
 
       - name: Run Encore schema and test compile checks
         run: encore check --tests
 
       - name: Run Encore tests
-        if: ${{ secrets.ENCORE_AUTH_KEY != '' }}
-        run: encore test ./...
-
-      - name: Skip Encore runtime tests
-        if: ${{ secrets.ENCORE_AUTH_KEY == '' }}
-        run: echo "::notice::Skipping encore test because ENCORE_AUTH_KEY is not configured."
+        run: |
+          if [ -n "$ENCORE_AUTH_KEY" ]; then
+            encore test ./...
+          else
+            echo "::notice::Skipping encore test because ENCORE_AUTH_KEY is not configured."
+          fi
