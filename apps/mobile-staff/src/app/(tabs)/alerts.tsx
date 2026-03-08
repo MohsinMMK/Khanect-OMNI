@@ -1,4 +1,4 @@
-import { View, Text, TouchableOpacity, ScrollView, RefreshControl } from 'react-native';
+import { View, Text, TouchableOpacity, FlatList, RefreshControl } from 'react-native';
 import { useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useState, useCallback, useEffect } from 'react';
@@ -38,11 +38,44 @@ export default function AlertsScreen() {
     loadAlerts();
   }, [loadAlerts]);
 
-  const handlePress = (alert: Alert) => {
+  const handlePress = useCallback((alert: Alert) => {
     if (alert.entityType === 'patient') {
       router.push(`/patient/${alert.entityId}`);
     }
-  };
+  }, [router]);
+
+  const keyExtractor = useCallback((item: Alert) => item.id, []);
+
+  const renderAlert = useCallback(({ item: alert }: { item: Alert }) => {
+    const colors = severityColors[alert.severity as keyof typeof severityColors] || severityColors.low;
+    return (
+      <TouchableOpacity
+        onPress={() => handlePress(alert)}
+        className={`bg-white p-4 rounded-2xl border ${colors.border} mb-3`}
+      >
+        <View className="flex-row justify-between items-start mb-2">
+          <View className="flex-row items-center flex-1">
+            <View className={`${colors.bg} px-2 py-1 rounded mr-2`}>
+              <Text className={`${colors.text} text-xs font-medium uppercase`}>
+                {alert.severity}
+              </Text>
+            </View>
+            <View className={`${colors.bg} px-2 py-1 rounded`}>
+              <Text className={`${colors.text} text-xs`}>
+                {alert.type}
+              </Text>
+            </View>
+          </View>
+        </View>
+        <Text className="text-gray-900 font-semibold text-lg mb-1">
+          {alert.title}
+        </Text>
+        <Text className="text-gray-600 text-sm" numberOfLines={2}>
+          {alert.description}
+        </Text>
+      </TouchableOpacity>
+    );
+  }, [handlePress]);
 
   if (loading) {
     return (
@@ -59,51 +92,18 @@ export default function AlertsScreen() {
         <Text className="text-gray-600 mb-4">Critical notifications</Text>
       </View>
 
-      <ScrollView
-        className="flex-1 px-6"
+      <FlatList
+        data={alerts}
+        keyExtractor={keyExtractor}
+        renderItem={renderAlert}
+        contentContainerStyle={{ paddingHorizontal: 24, paddingBottom: 24 }}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
-      >
-        {alerts.map((alert) => {
-          const colors = severityColors[alert.severity as keyof typeof severityColors] || severityColors.low;
-          
-          return (
-            <TouchableOpacity
-              key={alert.id}
-              onPress={() => handlePress(alert)}
-              className={`bg-white p-4 rounded-2xl border ${colors.border} mb-3`}
-            >
-              <View className="flex-row justify-between items-start mb-2">
-                <View className="flex-row items-center flex-1">
-                  <View className={`${colors.bg} px-2 py-1 rounded mr-2`}>
-                    <Text className={`${colors.text} text-xs font-medium uppercase`}>
-                      {alert.severity}
-                    </Text>
-                  </View>
-                  <View className={`${colors.bg} px-2 py-1 rounded`}>
-                    <Text className={`${colors.text} text-xs`}>
-                      {alert.type}
-                    </Text>
-                  </View>
-                </View>
-              </View>
-              
-              <Text className="text-gray-900 font-semibold text-lg mb-1">
-                {alert.title}
-              </Text>
-              
-              <Text className="text-gray-600 text-sm" numberOfLines={2}>
-                {alert.description}
-              </Text>
-            </TouchableOpacity>
-          );
-        })}
-
-        {alerts.length === 0 && (
+        ListEmptyComponent={
           <View className="items-center py-8">
             <Text className="text-gray-500">No alerts</Text>
           </View>
-        )}
-      </ScrollView>
+        }
+      />
     </SafeAreaView>
   );
 }

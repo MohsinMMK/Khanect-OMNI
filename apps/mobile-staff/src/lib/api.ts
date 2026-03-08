@@ -168,7 +168,17 @@ const VALID_TASK_STATUSES: TaskStatus[] = ['pending', 'in_progress', 'completed'
 const VALID_TASK_PRIORITIES: TaskPriority[] = ['low', 'medium', 'high', 'urgent'];
 const EMPTY_WARD_STATS = { totalBeds: 0, occupiedBeds: 0, availableBeds: 0 };
 
+const PATIENT_CACHE_MAX = 50;
 const patientDetailCache = new Map<string, PatientDetail>();
+
+function setCachedPatient(id: string, detail: PatientDetail) {
+  if (patientDetailCache.size >= PATIENT_CACHE_MAX) {
+    // Evict oldest entry (first key in insertion order)
+    const firstKey = patientDetailCache.keys().next().value;
+    if (firstKey !== undefined) patientDetailCache.delete(firstKey);
+  }
+  setCachedPatient(id, detail);
+}
 let wardsCache: WardSummary[] = [];
 let wardStatsCache = { ...EMPTY_WARD_STATS };
 
@@ -382,7 +392,7 @@ export async function fetchPatient(patientId: string): Promise<PatientDetail> {
   const refreshFromRemote = async (): Promise<PatientDetail> => {
     const result = await mobileStaffTrpcClient.mobile.patients.get.query({ id: patientId });
     const remotePatient = normalizePatientDetail(result.data);
-    patientDetailCache.set(patientId, remotePatient);
+    setCachedPatient(patientId, remotePatient);
     return remotePatient;
   };
 

@@ -1,4 +1,4 @@
-import { View, Text, TouchableOpacity, ScrollView, RefreshControl } from 'react-native';
+import { View, Text, TouchableOpacity, FlatList, RefreshControl } from 'react-native';
 import { useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useState, useCallback, useEffect } from 'react';
@@ -17,6 +17,20 @@ const statusColors = {
   completed: { bg: 'bg-green-100', text: 'text-green-700' },
   cancelled: { bg: 'bg-red-100', text: 'text-red-700' },
 };
+
+function formatDueTime(dueAt?: string): string {
+  if (!dueAt) return 'No deadline';
+  const date = new Date(dueAt);
+  const now = new Date();
+  const diffMs = date.getTime() - now.getTime();
+  const diffMins = Math.round(diffMs / 60000);
+
+  if (diffMins < 0) return `${Math.abs(diffMins)}m ago`;
+  if (diffMins < 60) return `${diffMins}m`;
+  const diffHours = Math.round(diffMins / 60);
+  if (diffHours < 24) return `${diffHours}h`;
+  return date.toLocaleDateString();
+}
 
 export default function TasksScreen() {
   const router = useRouter();
@@ -47,28 +61,62 @@ export default function TasksScreen() {
     loadTasks();
   }, [loadTasks]);
 
-  const handleStatusUpdate = async (taskId: string, newStatus: 'in_progress' | 'completed') => {
+  const handleStatusUpdate = useCallback(async (taskId: string, newStatus: 'in_progress' | 'completed') => {
     try {
       await updateTaskStatus(taskId, newStatus);
       loadTasks();
     } catch (err) {
       console.error('Failed to update task:', err);
     }
-  };
+  }, [loadTasks]);
 
-  const formatDueTime = (dueAt?: string) => {
-    if (!dueAt) return 'No deadline';
-    const date = new Date(dueAt);
-    const now = new Date();
-    const diffMs = date.getTime() - now.getTime();
-    const diffMins = Math.round(diffMs / 60000);
-    
-    if (diffMins < 0) return `${Math.abs(diffMins)}m ago`;
-    if (diffMins < 60) return `${diffMins}m`;
-    const diffHours = Math.round(diffMins / 60);
-    if (diffHours < 24) return `${diffHours}h`;
-    return date.toLocaleDateString();
-  };
+  const keyExtractor = useCallback((item: Task) => item.id, []);
+
+  const renderTask = useCallback(({ item: task }: { item: Task }) => {
+    const priority = priorityColors[task.priority];
+    return (
+      <View className="bg-white p-4 rounded-2xl border border-gray-200 mb-3">
+        <View className="flex-row justify-between items-start mb-2">
+          <Text className="text-gray-900 font-semibold flex-1" numberOfLines={1}>
+            {task.title}
+          </Text>
+          <View className={`${priority.bg} px-2 py-1 rounded ml-2`}>
+            <Text className={`${priority.text} text-xs font-medium uppercase`}>
+              {task.priority}
+            </Text>
+          </View>
+        </View>
+        {task.description && (
+          <Text className="text-gray-600 text-sm mb-2" numberOfLines={2}>
+            {task.description}
+          </Text>
+        )}
+        <View className="flex-row justify-between items-center">
+          <Text className="text-gray-500 text-sm">
+            Due: {formatDueTime(task.due_at)}
+          </Text>
+          <View className="flex-row gap-2">
+            {task.status === 'pending' && (
+              <TouchableOpacity
+                onPress={() => handleStatusUpdate(task.id, 'in_progress')}
+                className="bg-primary-600 px-3 py-1.5 rounded-lg"
+              >
+                <Text className="text-white text-sm font-medium">Start</Text>
+              </TouchableOpacity>
+            )}
+            {task.status === 'in_progress' && (
+              <TouchableOpacity
+                onPress={() => handleStatusUpdate(task.id, 'completed')}
+                className="bg-green-600 px-3 py-1.5 rounded-lg"
+              >
+                <Text className="text-white text-sm font-medium">Complete</Text>
+              </TouchableOpacity>
+            )}
+          </View>
+        </View>
+      </View>
+    );
+  }, [handleStatusUpdate]);
 
   if (loading) {
     return (
@@ -99,66 +147,18 @@ export default function TasksScreen() {
         </View>
       </View>
 
-      <ScrollView
-        className="flex-1 px-6"
+      <FlatList
+        data={tasks}
+        keyExtractor={keyExtractor}
+        renderItem={renderTask}
+        contentContainerStyle={{ paddingHorizontal: 24, paddingBottom: 24 }}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
-      >
-        {tasks.map((task) => {
-          const priority = priorityColors[task.priority];
-          const status = statusColors[task.status];
-          
-          return (
-            <View key={task.id} className="bg-white p-4 rounded-2xl border border-gray-200 mb-3">
-              <View className="flex-row justify-between items-start mb-2">
-                <Text className="text-gray-900 font-semibold flex-1" numberOfLines={1}>
-                  {task.title}
-                </Text>
-                <View className={`${priority.bg} px-2 py-1 rounded ml-2`}>
-                  <Text className={`${priority.text} text-xs font-medium uppercase`}>
-                    {task.priority}
-                  </Text>
-                </View>
-              </View>
-              
-              {task.description && (
-                <Text className="text-gray-600 text-sm mb-2" numberOfLines={2}>
-                  {task.description}
-                </Text>
-              )}
-              
-              <View className="flex-row justify-between items-center">
-                <Text className="text-gray-500 text-sm">
-                  Due: {formatDueTime(task.due_at)}
-                </Text>
-                <View className="flex-row gap-2">
-                  {task.status === 'pending' && (
-                    <TouchableOpacity
-                      onPress={() => handleStatusUpdate(task.id, 'in_progress')}
-                      className="bg-primary-600 px-3 py-1.5 rounded-lg"
-                    >
-                      <Text className="text-white text-sm font-medium">Start</Text>
-                    </TouchableOpacity>
-                  )}
-                  {task.status === 'in_progress' && (
-                    <TouchableOpacity
-                      onPress={() => handleStatusUpdate(task.id, 'completed')}
-                      className="bg-green-600 px-3 py-1.5 rounded-lg"
-                    >
-                      <Text className="text-white text-sm font-medium">Complete</Text>
-                    </TouchableOpacity>
-                  )}
-                </View>
-              </View>
-            </View>
-          );
-        })}
-
-        {tasks.length === 0 && (
+        ListEmptyComponent={
           <View className="items-center py-8">
             <Text className="text-gray-500">No tasks found</Text>
           </View>
-        )}
-      </ScrollView>
+        }
+      />
     </SafeAreaView>
   );
 }

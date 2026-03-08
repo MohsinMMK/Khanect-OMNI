@@ -1,4 +1,4 @@
-import { View, Text, ScrollView, RefreshControl, TouchableOpacity, ActivityIndicator } from 'react-native';
+import { View, Text, FlatList, RefreshControl, TouchableOpacity, ActivityIndicator } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Plus, Calendar, Clock, ChevronRight } from 'lucide-react-native';
@@ -76,89 +76,104 @@ export default function AppointmentsScreen() {
     return { upcomingEvents: upcoming, pastEvents: past };
   }, [events]);
 
+  const renderAppointmentItem = useCallback(({ item: appointment }: { item: ScheduleEvent }) => {
+    const isPast = PAST_STATUSES.includes(appointment.status) || toTimestamp(appointment.scheduledAt) < Date.now();
+    return (
+      <TouchableOpacity className="bg-white rounded-xl border border-gray-100 p-4 mb-3 flex-row items-center">
+        <View className="flex-1">
+          <View className="flex-row items-center gap-2 mb-1">
+            <Text className="text-base font-semibold text-gray-900">{appointment.providerName}</Text>
+            <View className={`px-2 py-0.5 rounded-full ${statusColors[appointment.status]}`}>
+              <Text className="text-xs font-medium capitalize">{appointment.status.replace('_', ' ')}</Text>
+            </View>
+          </View>
+          <Text className="text-gray-600 text-sm mb-2">{appointment.specialty}</Text>
+          {isPast ? (
+            <Text className="text-gray-500 text-sm mt-1">{formatDateTime(appointment.scheduledAt, 'EEE, MMM d - h:mm a')}</Text>
+          ) : (
+            <View className="flex-row items-center gap-4">
+              <View className="flex-row items-center gap-1">
+                <Calendar color="#6b7280" size={14} />
+                <Text className="text-gray-500 text-sm">{formatDateTime(appointment.scheduledAt, 'EEE, MMM d')}</Text>
+              </View>
+              <View className="flex-row items-center gap-1">
+                <Clock color="#6b7280" size={14} />
+                <Text className="text-gray-500 text-sm">{formatDateTime(appointment.scheduledAt, 'h:mm a')}</Text>
+              </View>
+            </View>
+          )}
+        </View>
+        <ChevronRight color="#9ca3af" size={20} />
+      </TouchableOpacity>
+    );
+  }, []);
+
+  const keyExtractor = useCallback((item: ScheduleEvent) => item.id, []);
+
+  const allSections = useMemo(() => {
+    const items: (ScheduleEvent | { type: 'header'; title: string; id: string } | { type: 'empty'; message: string; id: string })[] = [];
+    items.push({ type: 'header' as const, title: 'Upcoming', id: 'header-upcoming' });
+    if (upcomingEvents.length === 0) {
+      items.push({ type: 'empty' as const, message: 'No upcoming appointments yet.', id: 'empty-upcoming' });
+    }
+    items.push(...upcomingEvents);
+    items.push({ type: 'header' as const, title: 'Past', id: 'header-past' });
+    if (pastEvents.length === 0) {
+      items.push({ type: 'empty' as const, message: 'No past appointments yet.', id: 'empty-past' });
+    }
+    items.push(...pastEvents);
+    return items;
+  }, [upcomingEvents, pastEvents]);
+
+  const renderItem = useCallback(({ item }: { item: typeof allSections[number] }) => {
+    if ('type' in item && item.type === 'header') {
+      return <Text className="text-lg font-semibold text-gray-900 mb-3 mt-4">{item.title}</Text>;
+    }
+    if ('type' in item && item.type === 'empty') {
+      return (
+        <View className="rounded-xl border border-dashed border-gray-200 bg-white p-4 mb-3">
+          <Text className="text-sm text-gray-500">{item.message}</Text>
+        </View>
+      );
+    }
+    return renderAppointmentItem({ item: item as ScheduleEvent });
+  }, [renderAppointmentItem]);
+
+  const flatKeyExtractor = useCallback((item: typeof allSections[number]) => {
+    if ('type' in item) return item.id;
+    return item.id;
+  }, []);
+
   return (
     <SafeAreaView className="flex-1 bg-gray-50">
-      <ScrollView className="flex-1 px-4" showsVerticalScrollIndicator={false}
-        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => loadEvents('refresh')} />}>
-        <View className="py-6 flex-row items-center justify-between">
-          <Text className="text-2xl font-bold text-gray-900">Appointments</Text>
-          <TouchableOpacity className="bg-primary-600 rounded-full p-2" onPress={() => router.push('/booking')}>
-            <Plus color="white" size={24} />
-          </TouchableOpacity>
-        </View>
+      <View className="px-4 py-6 flex-row items-center justify-between">
+        <Text className="text-2xl font-bold text-gray-900">Appointments</Text>
+        <TouchableOpacity className="bg-primary-600 rounded-full p-2" onPress={() => router.push('/booking')}>
+          <Plus color="white" size={24} />
+        </TouchableOpacity>
+      </View>
 
-        {error && (
-          <View className="mb-4 rounded-xl border border-red-200 bg-red-50 p-3">
-            <Text className="text-sm text-red-700">{error}</Text>
-          </View>
-        )}
-
-        {loading ? (
-          <View className="py-12 items-center">
-            <ActivityIndicator size="large" color="#2563eb" />
-            <Text className="text-gray-500 mt-3">Loading appointments...</Text>
-          </View>
-        ) : (
-          <>
-        <View className="mb-6">
-          <Text className="text-lg font-semibold text-gray-900 mb-3">Upcoming</Text>
-                {upcomingEvents.length === 0 && (
-                  <View className="rounded-xl border border-dashed border-gray-200 bg-white p-4">
-                    <Text className="text-sm text-gray-500">No upcoming appointments yet.</Text>
-                  </View>
-                )}
-                {upcomingEvents.map((appointment) => (
-            <TouchableOpacity key={appointment.id} className="bg-white rounded-xl border border-gray-100 p-4 mb-3 flex-row items-center">
-              <View className="flex-1">
-                <View className="flex-row items-center gap-2 mb-1">
-                  <Text className="text-base font-semibold text-gray-900">{appointment.providerName}</Text>
-                        <View className={`px-2 py-0.5 rounded-full ${statusColors[appointment.status]}`}>
-                          <Text className="text-xs font-medium capitalize">{appointment.status.replace('_', ' ')}</Text>
-                  </View>
-                </View>
-                <Text className="text-gray-600 text-sm mb-2">{appointment.specialty}</Text>
-                <View className="flex-row items-center gap-4">
-                  <View className="flex-row items-center gap-1">
-                    <Calendar color="#6b7280" size={14} />
-                          <Text className="text-gray-500 text-sm">{formatDateTime(appointment.scheduledAt, 'EEE, MMM d')}</Text>
-                  </View>
-                  <View className="flex-row items-center gap-1">
-                    <Clock color="#6b7280" size={14} />
-                          <Text className="text-gray-500 text-sm">{formatDateTime(appointment.scheduledAt, 'h:mm a')}</Text>
-                  </View>
-                </View>
-              </View>
-              <ChevronRight color="#9ca3af" size={20} />
-            </TouchableOpacity>
-          ))}
+      {error && (
+        <View className="mx-4 mb-4 rounded-xl border border-red-200 bg-red-50 p-3">
+          <Text className="text-sm text-red-700">{error}</Text>
         </View>
+      )}
 
-        <View className="mb-6">
-          <Text className="text-lg font-semibold text-gray-900 mb-3">Past</Text>
-                {pastEvents.length === 0 && (
-                  <View className="rounded-xl border border-dashed border-gray-200 bg-white p-4">
-                    <Text className="text-sm text-gray-500">No past appointments yet.</Text>
-                  </View>
-                )}
-                {pastEvents.map((appointment) => (
-            <TouchableOpacity key={appointment.id} className="bg-white rounded-xl border border-gray-100 p-4 mb-3 flex-row items-center">
-              <View className="flex-1">
-                      <View className="flex-row items-center gap-2 mb-1">
-                        <Text className="text-base font-semibold text-gray-900">{appointment.providerName}</Text>
-                        <View className={`px-2 py-0.5 rounded-full ${statusColors[appointment.status]}`}>
-                          <Text className="text-xs font-medium capitalize">{appointment.status.replace('_', ' ')}</Text>
-                        </View>
-                      </View>
-                      <Text className="text-gray-600 text-sm">{appointment.specialty}</Text>
-                      <Text className="text-gray-500 text-sm mt-1">{formatDateTime(appointment.scheduledAt, 'EEE, MMM d - h:mm a')}</Text>
-              </View>
-              <ChevronRight color="#9ca3af" size={20} />
-            </TouchableOpacity>
-          ))}
+      {loading ? (
+        <View className="py-12 items-center">
+          <ActivityIndicator size="large" color="#2563eb" />
+          <Text className="text-gray-500 mt-3">Loading appointments...</Text>
         </View>
-          </>
-        )}
-      </ScrollView>
+      ) : (
+        <FlatList
+          data={allSections}
+          renderItem={renderItem}
+          keyExtractor={flatKeyExtractor}
+          contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: 24 }}
+          refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => loadEvents('refresh')} />}
+          showsVerticalScrollIndicator={false}
+        />
+      )}
     </SafeAreaView>
   );
 }
