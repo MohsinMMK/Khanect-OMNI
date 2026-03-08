@@ -33,33 +33,33 @@ export function BedOccupancyChart() {
           <AreaChart data={data}>
             <defs>
               <linearGradient id="colorBedOccupancy" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="5%" stopColor="#B7CBDF" stopOpacity={0.3} />
-                <stop offset="95%" stopColor="#B7CBDF" stopOpacity={0} />
+                <stop offset="5%" stopColor="var(--chart-series-4)" stopOpacity={0.3} />
+                <stop offset="95%" stopColor="var(--chart-series-4)" stopOpacity={0} />
               </linearGradient>
             </defs>
-            <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#E5E7EB" />
+            <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="var(--chart-grid)" />
             <XAxis
               dataKey="date"
               axisLine={false}
               tickLine={false}
-              tick={{ fill: '#6B7280', fontSize: 12 }}
+              tick={{ fill: 'var(--chart-axis)', fontSize: 12 }}
               dy={10}
             />
             <YAxis
               axisLine={false}
               tickLine={false}
-              tick={{ fill: '#6B7280', fontSize: 12 }}
+              tick={{ fill: 'var(--chart-axis)', fontSize: 12 }}
               domain={[0, 100]}
               unit="%"
             />
             <Tooltip
               contentStyle={{ borderRadius: '8px', border: 'none', boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)' }}
             />
-            <ReferenceLine y={90} stroke="#ef4444" strokeDasharray="5 5" label="Threshold" />
+            <ReferenceLine y={90} stroke="var(--chart-destructive)" strokeDasharray="5 5" label="Threshold" />
             <Area
               type="monotone"
               dataKey="occupancy"
-              stroke="#B7CBDF"
+              stroke="var(--chart-series-4)"
               strokeWidth={3}
               fillOpacity={1}
               fill="url(#colorBedOccupancy)"

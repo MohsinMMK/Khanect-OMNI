@@ -31,18 +31,18 @@ export function CostAnalysisChart() {
       <CardContent className="h-[300px]">
         <ResponsiveContainer width="100%" height="100%">
           <BarChart data={data}>
-            <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#E5E7EB" />
+            <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="var(--chart-grid)" />
             <XAxis
               dataKey="month"
               axisLine={false}
               tickLine={false}
-              tick={{ fill: '#6B7280', fontSize: 12 }}
+              tick={{ fill: 'var(--chart-axis)', fontSize: 12 }}
               dy={10}
             />
             <YAxis
               axisLine={false}
               tickLine={false}
-              tick={{ fill: '#6B7280', fontSize: 12 }}
+              tick={{ fill: 'var(--chart-axis)', fontSize: 12 }}
               tickFormatter={(value) => `$${value / 1000}k`}
             />
             <Tooltip
@@ -50,10 +50,10 @@ export function CostAnalysisChart() {
               formatter={(value) => [`$${(Number(value) / 1000).toFixed(0)}k`, undefined]}
             />
             <Legend verticalAlign="top" align="right" />
-            <Bar dataKey="staff" name="Staff" stackId="a" fill="#8EABC8" radius={[0, 0, 0, 0]} maxBarSize={40} />
-            <Bar dataKey="supplies" name="Supplies" stackId="a" fill="#5E83AE" radius={[0, 0, 0, 0]} maxBarSize={40} />
-            <Bar dataKey="equipment" name="Equipment" stackId="a" fill="#E3ECF4" radius={[0, 0, 0, 0]} maxBarSize={40} />
-            <Bar dataKey="overhead" name="Overhead" stackId="a" fill="#B7CBDF" radius={[4, 4, 0, 0]} maxBarSize={40} />
+            <Bar dataKey="staff" name="Staff" stackId="a" fill="var(--chart-series-1)" radius={[0, 0, 0, 0]} maxBarSize={40} />
+            <Bar dataKey="supplies" name="Supplies" stackId="a" fill="var(--chart-series-2)" radius={[0, 0, 0, 0]} maxBarSize={40} />
+            <Bar dataKey="equipment" name="Equipment" stackId="a" fill="var(--chart-series-3)" radius={[0, 0, 0, 0]} maxBarSize={40} />
+            <Bar dataKey="overhead" name="Overhead" stackId="a" fill="var(--chart-series-4)" radius={[4, 4, 0, 0]} maxBarSize={40} />
           </BarChart>
         </ResponsiveContainer>
       </CardContent>

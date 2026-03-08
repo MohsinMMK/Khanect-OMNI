@@ -30,19 +30,19 @@ export function ReadmissionChart() {
       </CardHeader>
       <CardContent className="h-[300px]">
         <ResponsiveContainer width="100%" height="100%">
-          <LineChart data={data}>
-            <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#E5E7EB" />
+            <LineChart data={data}>
+            <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="var(--chart-grid)" />
             <XAxis
               dataKey="month"
               axisLine={false}
               tickLine={false}
-              tick={{ fill: '#6B7280', fontSize: 12 }}
+              tick={{ fill: 'var(--chart-axis)', fontSize: 12 }}
               dy={10}
             />
             <YAxis
               axisLine={false}
               tickLine={false}
-              tick={{ fill: '#6B7280', fontSize: 12 }}
+              tick={{ fill: 'var(--chart-axis)', fontSize: 12 }}
               domain={[0, 10]}
               unit="%"
             />
@@ -50,13 +50,13 @@ export function ReadmissionChart() {
               contentStyle={{ borderRadius: '8px', border: 'none', boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)' }}
               formatter={(value) => [`${value}%`, 'Rate']}
             />
-            <ReferenceLine y={5} stroke="#10b981" strokeDasharray="5 5" label="Target" />
+            <ReferenceLine y={5} stroke="var(--chart-positive)" strokeDasharray="5 5" label="Target" />
             <Line
               type="monotone"
               dataKey="rate"
-              stroke="#8EABC8"
+              stroke="var(--chart-series-1)"
               strokeWidth={3}
-              dot={{ r: 4, fill: '#8EABC8', strokeWidth: 0 }}
+              dot={{ r: 4, fill: 'var(--chart-series-1)', strokeWidth: 0 }}
               activeDot={{ r: 6, strokeWidth: 0 }}
             />
           </LineChart>

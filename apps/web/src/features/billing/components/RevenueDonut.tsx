@@ -5,9 +5,9 @@ import { PieChart, Pie, Cell, ResponsiveContainer } from 'recharts'
 import { DollarSign } from '@/components/icons/phosphor'
 
 const data = [
-  { name: 'In clinic', value: 14568, color: '#5E83AE' },
-  { name: 'Telemedicine', value: 6234, color: '#8EABC8' },
-  { name: 'Insurance', value: 3786, color: '#E3ECF4' },
+  { name: 'In clinic', value: 14568, color: 'var(--chart-series-2)' },
+  { name: 'Telemedicine', value: 6234, color: 'var(--chart-series-1)' },
+  { name: 'Insurance', value: 3786, color: 'var(--chart-series-3)' },
 ]
 
 export function RevenueDonut() {

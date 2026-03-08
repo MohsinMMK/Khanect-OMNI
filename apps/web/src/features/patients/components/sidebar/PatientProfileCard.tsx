@@ -1,5 +1,4 @@
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Sparkles } from "@/components/icons/phosphor";
 
 interface PatientProfileCardProps {
   name?: string;
@@ -16,7 +15,10 @@ export function PatientProfileCard({
     <div className="flex gap-5 items-start p-2">
       {/* Avatar Section */}
       <div className="relative shrink-0">
-        <div className="absolute inset-0 bg-blue-500/20 blur-2xl rounded-full" />
+        <div
+          className="absolute inset-0 blur-2xl rounded-full"
+          style={{ backgroundColor: `color-mix(in srgb, var(--chart-series-1) 20%, transparent)` }}
+        />
         <Avatar className="relative w-32 h-32 rounded-[28px] border border-white/10 shadow-2xl shadow-black/40">
           <AvatarImage src={avatar} className="object-cover" />
           <AvatarFallback className="rounded-[28px] text-3xl font-bold bg-zinc-800 text-zinc-300">
@@ -25,8 +27,14 @@ export function PatientProfileCard({
         </Avatar>
         {/* Decorative Star Sticker */}
         <div className="absolute -top-3 -right-3 w-10 h-10 flex items-center justify-center drop-shadow-md z-10 transition-transform hover:scale-110">
-            <svg viewBox="0 0 24 24" fill="none" className="w-full h-full drop-shadow-[0_0_10px_rgba(59,130,246,0.5)]" xmlns="http://www.w3.org/2000/svg">
-                 <path d="M12 1.5L14.2 8.3L21.3 9.4L16.2 14.5L17.4 21.6L12 18.2L6.6 21.6L7.8 14.5L2.7 9.4L9.8 8.3L12 1.5Z" fill="#60A5FA" stroke="#3B82F6" strokeWidth="0.5" strokeLinejoin="round"/>
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              className="w-full h-full"
+              style={{ color: 'var(--chart-highlight)', filter: 'drop-shadow(0 0 10px color-mix(in srgb, var(--chart-highlight) 70%, transparent))' }}
+              xmlns="http://www.w3.org/2000/svg"
+            >
+                 <path d="M12 1.5L14.2 8.3L21.3 9.4L16.2 14.5L17.4 21.6L12 18.2L6.6 21.6L7.8 14.5L2.7 9.4L9.8 8.3L12 1.5Z" fill="currentColor" stroke="currentColor" strokeWidth="0.5" strokeLinejoin="round"/>
             </svg>
             <span className="absolute text-white font-serif italic text-sm font-bold pb-0.5">a</span>
         </div>

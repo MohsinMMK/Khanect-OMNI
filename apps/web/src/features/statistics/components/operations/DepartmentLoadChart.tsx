@@ -16,9 +16,9 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { generateDepartmentLoadData } from '../mock-data'
 
 function getCapacityColor(percentage: number) {
-  if (percentage > 85) return '#8EABC8'
-  if (percentage >= 70) return '#5E83AE'
-  return '#B7CBDF'
+  if (percentage > 85) return 'var(--chart-series-1)'
+  if (percentage >= 70) return 'var(--chart-series-2)'
+  return 'var(--chart-series-4)'
 }
 
 export function DepartmentLoadChart() {
@@ -42,12 +42,12 @@ export function DepartmentLoadChart() {
       <CardContent className="h-[300px]">
         <ResponsiveContainer width="100%" height="100%">
           <BarChart data={data} layout="vertical">
-            <CartesianGrid strokeDasharray="3 3" horizontal={false} stroke="#E5E7EB" />
+            <CartesianGrid strokeDasharray="3 3" horizontal={false} stroke="var(--chart-grid)" />
             <XAxis
               type="number"
               axisLine={false}
               tickLine={false}
-              tick={{ fill: '#6B7280', fontSize: 12 }}
+              tick={{ fill: 'var(--chart-axis)', fontSize: 12 }}
               domain={[0, 100]}
               unit="%"
             />
@@ -56,7 +56,7 @@ export function DepartmentLoadChart() {
               dataKey="department"
               axisLine={false}
               tickLine={false}
-              tick={{ fill: '#6B7280', fontSize: 12 }}
+              tick={{ fill: 'var(--chart-axis)', fontSize: 12 }}
               width={110}
             />
             <Tooltip

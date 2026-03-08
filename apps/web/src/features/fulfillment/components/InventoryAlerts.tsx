@@ -2,7 +2,6 @@
 "use client"
 
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { AlertTriangle, Package, RefreshCw } from "@/components/icons/phosphor"
 
@@ -14,22 +13,29 @@ const inventoryItems = [
 ]
 
 export function InventoryAlerts() {
+  const statusColor = (status: string) =>
+    status === 'CRITICAL'
+      ? 'var(--chart-destructive)'
+      : status === 'LOW'
+      ? 'var(--chart-warning)'
+      : 'var(--chart-positive)'
+
   return (
     <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
       {inventoryItems.map((item) => (
         <Card key={item.id} className="border-l-4" style={{
-            borderLeftColor: item.status === 'CRITICAL' ? '#ef4444' : item.status === 'LOW' ? '#f59e0b' : '#22c55e'
+            borderLeftColor: statusColor(item.status)
         }}>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">
               {item.name}
             </CardTitle>
             {item.status === 'CRITICAL' ? (
-                <AlertTriangle className="h-4 w-4 text-red-500" />
+                <AlertTriangle className="h-4 w-4" style={{ color: statusColor(item.status) }} />
             ) : item.status === 'LOW' ? (
-                <Package className="h-4 w-4 text-orange-500" />
+                <Package className="h-4 w-4" style={{ color: statusColor(item.status) }} />
             ) : (
-                <Package className="h-4 w-4 text-green-500" />
+                <Package className="h-4 w-4" style={{ color: statusColor(item.status) }} />
             )}
           </CardHeader>
           <CardContent>

@@ -16,13 +16,15 @@ interface StatsCardProps {
 }
 
 const accentColors = {
-  yellow: '#5E83AE',
-  pink: '#8EABC8',
-  sage: '#B7CBDF',
-  sky: '#E3ECF4',
+  yellow: 'var(--chart-series-2)',
+  pink: 'var(--chart-series-1)',
+  sage: 'var(--chart-series-4)',
+  sky: 'var(--chart-series-3)',
 }
 
 export function StatsCard({ title, value, icon: Icon, trend, accentColor }: StatsCardProps) {
+  const accent = accentColors[accentColor]
+
   return (
     <motion.div
       whileHover={{ y: -5 }}
@@ -30,7 +32,7 @@ export function StatsCard({ title, value, icon: Icon, trend, accentColor }: Stat
     >
       <Card 
         className="border-l-4 transition-all duration-200 hover:shadow-lg"
-        style={{ borderLeftColor: accentColors[accentColor] }}
+        style={{ borderLeftColor: accent }}
       >
         <CardHeader className="flex flex-row items-center justify-between pb-2">
           <CardTitle className="text-sm font-medium text-muted-foreground">
@@ -38,9 +40,9 @@ export function StatsCard({ title, value, icon: Icon, trend, accentColor }: Stat
           </CardTitle>
           <div 
             className="h-8 w-8 rounded-lg flex items-center justify-center"
-            style={{ backgroundColor: `${accentColors[accentColor]}20` }}
+            style={{ backgroundColor: `color-mix(in srgb, ${accent} 16%, transparent)` }}
           >
-            <Icon className="h-4 w-4" style={{ color: accentColors[accentColor] }} />
+            <Icon className="h-4 w-4" style={{ color: accent }} />
           </div>
         </CardHeader>
         <CardContent>

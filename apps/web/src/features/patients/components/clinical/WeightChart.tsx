@@ -40,7 +40,7 @@ export function WeightChart({ data = defaultData }: WeightChartProps) {
                dataKey="month" 
                axisLine={false} 
                tickLine={false} 
-               tick={{ fontSize: 11, fill: '#71717a', fontWeight: 600 }} 
+               tick={{ fontSize: 11, fill: 'var(--chart-axis)', fontWeight: 600 }} 
                tickFormatter={(value, index) => index === 0 || index === data.length - 1 ? value : ''} 
                dy={15}
             />
@@ -48,7 +48,7 @@ export function WeightChart({ data = defaultData }: WeightChartProps) {
               {data.map((entry, index) => (
                 <Cell 
                   key={`cell-${index}`} 
-                  fill={index === 3 ? '#ec4899' : '#fbcfe8'} 
+                  fill={index === 3 ? 'var(--chart-highlight)' : 'var(--chart-series-3)'} 
                   className={index === 3 ? 'drop-shadow-[0_0_8px_rgba(236,72,153,0.6)]' : ''}
                   style={index !== 3 ? { filter: 'opacity(0.4) grayscale(0.5)' } : {}}
                 />
@@ -71,3 +71,5 @@ export function WeightChart({ data = defaultData }: WeightChartProps) {
     </div>
   );
 }
+
+

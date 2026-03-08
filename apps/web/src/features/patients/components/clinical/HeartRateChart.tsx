@@ -61,22 +61,22 @@ export function HeartRateChart({ data = defaultData }: HeartRateChartProps) {
 
         <ResponsiveContainer width="100%" height="100%">
           <LineChart data={data} margin={{ top: 20, right: 10, left: 10, bottom: 0 }}>
-            <XAxis 
+           <XAxis 
                dataKey="time" 
                axisLine={false} 
                tickLine={false} 
-               tick={{ fontSize: 11, fill: '#71717a', fontWeight: 600 }} 
+               tick={{ fontSize: 11, fill: 'var(--chart-axis)', fontWeight: 600 }} 
                dy={15}
                interval="preserveStartEnd"
             />
-            <Tooltip content={<CustomTooltip />} cursor={{ stroke: '#3b82f6', strokeWidth: 1, strokeDasharray: '4 4', opacity: 0.5 }} />
+            <Tooltip content={<CustomTooltip />} cursor={{ stroke: 'var(--chart-highlight)', strokeWidth: 1, strokeDasharray: '4 4', opacity: 0.5 }} />
             <Line 
                type="monotone" 
                dataKey="bpm" 
-               stroke="#3b82f6" 
+               stroke="var(--chart-highlight)" 
                strokeWidth={4} 
                dot={false}
-               activeDot={{ r: 8, fill: '#3b82f6', strokeWidth: 4, stroke: '#ffffff', className: 'drop-shadow-[0_0_8px_rgba(59,130,246,0.8)]' }}
+               activeDot={{ r: 8, fill: 'var(--chart-highlight)', strokeWidth: 4, stroke: 'var(--background)' }}
                style={{ filter: 'drop-shadow(0px 10px 8px rgba(59, 130, 246, 0.2))' }}
             />
           </LineChart>
