@@ -1,6 +1,7 @@
 'use client'
 
 import { cn } from '@/lib/utils'
+import type { StatisticsTabKey } from '../lib/statistics-route-state'
 
 const tabs = [
   { key: 'overview', label: 'Overview' },
@@ -10,8 +11,8 @@ const tabs = [
 ] as const
 
 interface StatisticsTabsProps {
-  activeTab: string
-  onTabChange: (tab: 'overview' | 'operations' | 'financial' | 'clinical') => void
+  activeTab: StatisticsTabKey
+  onTabChange: (tab: StatisticsTabKey) => void
 }
 
 export function StatisticsTabs({ activeTab, onTabChange }: StatisticsTabsProps) {

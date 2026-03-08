@@ -10,10 +10,11 @@ import {
 } from '@/components/ui/select'
 import { DepartmentFilter } from './DepartmentFilter'
 import { ExportToolsEnhanced } from './ExportToolsEnhanced'
+import type { StatisticsDateRangeKey } from '../lib/statistics-route-state'
 
 interface StatisticsHeaderProps {
-  dateRange: string
-  onDateRangeChange: (value: string) => void
+  dateRange: StatisticsDateRangeKey
+  onDateRangeChange: (value: StatisticsDateRangeKey) => void
   department: string
   onDepartmentChange: (value: string) => void
 }
@@ -39,7 +40,7 @@ export function StatisticsHeader({
         <div className="h-6 w-px bg-border mx-2 hidden sm:block" />
         <Select
           value={dateRange}
-          onValueChange={(nextValue) => onDateRangeChange(nextValue ?? dateRange)}
+          onValueChange={(nextValue) => onDateRangeChange((nextValue ?? dateRange) as StatisticsDateRangeKey)}
         >
           <SelectTrigger className="w-[180px] bg-card">
             <CalendarIcon className="mr-2 h-4 w-4 opacity-50" />

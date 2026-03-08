@@ -7,10 +7,14 @@ import { OverviewTab } from '@/features/statistics/components/overview/OverviewT
 import { OperationsTab } from '@/features/statistics/components/operations/OperationsTab'
 import { FinancialTab } from '@/features/statistics/components/financial/FinancialTab'
 import { ClinicalTab } from '@/features/statistics/components/clinical/ClinicalTab'
+import type {
+  StatisticsDateRangeKey,
+  StatisticsTabKey,
+} from '@/features/statistics/lib/statistics-route-state'
 
 export default function StatisticsPage() {
-  const [activeTab, setActiveTab] = useState<'overview' | 'operations' | 'financial' | 'clinical'>('overview')
-  const [dateRange, setDateRange] = useState('30d')
+  const [activeTab, setActiveTab] = useState<StatisticsTabKey>('overview')
+  const [dateRange, setDateRange] = useState<StatisticsDateRangeKey>('30d')
   const [department, setDepartment] = useState('all')
 
   return (
