@@ -345,25 +345,31 @@ export async function createScheduleAppointment(
   const requestedStart = Date.parse(input.scheduled_at)
   const conflictLookupStart = new Date(requestedStart - 24 * 60 * 60 * 1000).toISOString()
 
-  const { data: potentialConflicts, error: conflictLookupError } = await context.supabase
-    .from('appointments')
-    .select(APPOINTMENT_SELECT)
-    .eq('tenant_id', context.tenantId)
-    .in('status', CONFLICT_STATUS_VALUES)
-    .gte('scheduled_at', conflictLookupStart)
-    .lt('scheduled_at', requestedEnd)
-    .or(`provider_id.eq.${input.provider_id},patient_id.eq.${input.patient_id}`)
-
-  if (conflictLookupError) {
-    return {
-      kind: 'error',
-      error: {
-        status: 500,
-        code: 'QUERY_ERROR',
-        message: conflictLookupError.message,
-      },
-    }
-  }
+  const conflictSelect = 'id, scheduled_at, duration_minutes, provider_id, patient_id, status'
+  const [{ data: providerConflicts }, { data: patientConflicts }] = await Promise.all([
+    context.supabase
+      .from('appointments')
+      .select(conflictSelect)
+      .eq('tenant_id', context.tenantId)
+      .eq('provider_id', input.provider_id)
+      .in('status', CONFLICT_STATUS_VALUES)
+      .gte('scheduled_at', conflictLookupStart)
+      .lt('scheduled_at', requestedEnd),
+    context.supabase
+      .from('appointments')
+      .select(conflictSelect)
+      .eq('tenant_id', context.tenantId)
+      .eq('patient_id', input.patient_id)
+      .in('status', CONFLICT_STATUS_VALUES)
+      .gte('scheduled_at', conflictLookupStart)
+      .lt('scheduled_at', requestedEnd),
+  ])
+  const seenIds = new Set<string>()
+  const potentialConflicts = [...(providerConflicts ?? []), ...(patientConflicts ?? [])].filter((c) => {
+    if (seenIds.has(c.id)) return false
+    seenIds.add(c.id)
+    return true
+  })
 
   const overlappingAppointments = findOverlappingAppointments(
     (potentialConflicts ?? []) as AppointmentRow[],
