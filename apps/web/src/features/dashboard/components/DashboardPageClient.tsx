@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useCallback, useState } from 'react'
 import { ChevronDown } from '@/components/icons/phosphor'
 import { useTenant } from '@/features/auth/context/TenantContext'
 import { GreetingHeader } from './GreetingHeader'
@@ -12,6 +12,9 @@ export function DashboardPageClient() {
   const [selectedPatient, setSelectedPatient] = useState<(Patient & { priority: PriorityLevel }) | null>(
     patients[0],
   )
+  const handleSelectPatient = useCallback((patient: Patient & { priority: PriorityLevel }) => {
+    setSelectedPatient(patient)
+  }, [])
 
   if (isLoading) {
     return (
@@ -44,7 +47,7 @@ export function DashboardPageClient() {
           <div className="flex h-[488px] flex-col lg:flex-row">
             <div className="relative z-10 flex-1 overflow-x-visible overflow-y-auto scrollbar-hide">
               <PatientList
-                onSelectPatient={setSelectedPatient}
+                onSelectPatient={handleSelectPatient}
                 selectedPatientId={selectedPatient?.id}
               />
             </div>

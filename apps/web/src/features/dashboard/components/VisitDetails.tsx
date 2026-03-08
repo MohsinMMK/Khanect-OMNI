@@ -1,9 +1,8 @@
 'use client'
 
-import { useRef, useEffect } from 'react'
+import { useRef, useEffect, memo } from 'react'
 import { Badge } from '@/components/ui/badge'
 import { AlertCircle, Clock, CheckCircle2, Calendar, FileText, Pill, Stethoscope } from '@/components/icons/phosphor'
-import gsap from 'gsap'
 import { cn } from '@/lib/utils'
 import type { PriorityLevel } from './PatientList'
 
@@ -63,7 +62,7 @@ const priorityConfig: Record<PriorityLevel, {
   },
 }
 
-export function VisitDetails({ patient, visitTypeColor, selectedIndex = -1, totalPatients = 0 }: VisitDetailsProps) {
+export const VisitDetails = memo(function VisitDetails({ patient, visitTypeColor, selectedIndex = -1, totalPatients = 0 }: VisitDetailsProps) {
   const isFirst = selectedIndex === 0
   const isLast = selectedIndex === totalPatients - 1
   const containerRef = useRef<HTMLDivElement>(null)
@@ -72,38 +71,44 @@ export function VisitDetails({ patient, visitTypeColor, selectedIndex = -1, tota
 
   useEffect(() => {
     if (!patient || !containerRef.current || !contentRef.current) return
-    
+
     if (prevPatientId.current === patient.id) return
     prevPatientId.current = patient.id
 
-    const ctx = gsap.context(() => {
-      const header = contentRef.current?.querySelector('.patient-header')
-      const badges = contentRef.current?.querySelectorAll('.condition-badge')
-      const infoRows = contentRef.current?.querySelectorAll('.info-row')
-      const priorityBadge = contentRef.current?.querySelector('.priority-badge')
+    let ctx: { revert: () => void } | null = null
 
-      const tl = gsap.timeline({ defaults: { ease: 'power2.out', duration: 0.2 } })
+    import('gsap').then(({ default: gsap }) => {
+      if (!containerRef.current || !contentRef.current) return
 
-      tl.fromTo(containerRef.current, { opacity: 0.8 }, { opacity: 1 })
+      ctx = gsap.context(() => {
+        const header = contentRef.current?.querySelector('.patient-header')
+        const badges = contentRef.current?.querySelectorAll('.condition-badge')
+        const infoRows = contentRef.current?.querySelectorAll('.info-row')
+        const priorityBadge = contentRef.current?.querySelector('.priority-badge')
 
-      if (priorityBadge) {
-        tl.fromTo(priorityBadge, { opacity: 0, y: -5 }, { opacity: 1, y: 0 }, '-=0.1')
-      }
+        const tl = gsap.timeline({ defaults: { ease: 'power2.out', duration: 0.2 } })
 
-      if (header) {
-        tl.fromTo(header, { opacity: 0 }, { opacity: 1 }, '-=0.1')
-      }
+        tl.fromTo(containerRef.current, { opacity: 0.8 }, { opacity: 1 })
 
-      if (badges && badges.length > 0) {
-        tl.fromTo(badges, { opacity: 0 }, { opacity: 1, stagger: 0.03 }, '-=0.1')
-      }
+        if (priorityBadge) {
+          tl.fromTo(priorityBadge, { opacity: 0, y: -5 }, { opacity: 1, y: 0 }, '-=0.1')
+        }
 
-      if (infoRows && infoRows.length > 0) {
-        tl.fromTo(infoRows, { opacity: 0, x: -5 }, { opacity: 1, x: 0, stagger: 0.05 }, '-=0.1')
-      }
-    }, containerRef)
+        if (header) {
+          tl.fromTo(header, { opacity: 0 }, { opacity: 1 }, '-=0.1')
+        }
 
-    return () => ctx.revert()
+        if (badges && badges.length > 0) {
+          tl.fromTo(badges, { opacity: 0 }, { opacity: 1, stagger: 0.03 }, '-=0.1')
+        }
+
+        if (infoRows && infoRows.length > 0) {
+          tl.fromTo(infoRows, { opacity: 0, x: -5 }, { opacity: 1, x: 0, stagger: 0.05 }, '-=0.1')
+        }
+      }, containerRef)
+    })
+
+    return () => { ctx?.revert() }
   }, [patient])
 
   if (!patient) {
@@ -240,4 +245,4 @@ export function VisitDetails({ patient, visitTypeColor, selectedIndex = -1, tota
       </div>
     </div>
   )
-}
+})

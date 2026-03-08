@@ -1,5 +1,6 @@
 'use client'
 
+import * as React from 'react'
 import { useState } from 'react'
 import { cn } from '@/lib/utils'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
@@ -92,7 +93,7 @@ const iconComponents = {
   activity: Activity,
 }
 
-export function Timeline() {
+export const Timeline = React.memo(function Timeline() {
   const [filter, setFilter] = useState<string>('all')
 
   const today = new Date()
@@ -209,4 +210,4 @@ export function Timeline() {
 
     </div>
   )
-}
+})

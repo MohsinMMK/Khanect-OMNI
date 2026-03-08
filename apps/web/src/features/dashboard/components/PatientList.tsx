@@ -1,5 +1,6 @@
 'use client'
 
+import * as React from 'react'
 import { motion } from 'framer-motion'
 import { Stethoscope, ClipboardCheck, Video, Plus, AlertCircle, Clock, CheckCircle2 } from '@/components/icons/phosphor'
 import { Skeleton } from '@/components/ui/skeleton'
@@ -215,7 +216,7 @@ interface PatientListProps {
   selectedPatientId?: string
 }
 
-export function PatientList({ isLoading = false, onSelectPatient, selectedPatientId }: PatientListProps) {
+export const PatientList = React.memo(function PatientList({ isLoading = false, onSelectPatient, selectedPatientId }: PatientListProps) {
   if (isLoading) {
     return (
       <div className="space-y-2">
@@ -310,4 +311,4 @@ export function PatientList({ isLoading = false, onSelectPatient, selectedPatien
       })}
     </div>
   )
-}
+})
