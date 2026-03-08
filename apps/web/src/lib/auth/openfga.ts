@@ -95,55 +95,24 @@ function requireResourceId(
   return normalized
 }
 
+const ROLE_TO_RELATION = new Map<string, string>([
+  ['admin', 'admin'], ['tenant_admin', 'admin'], ['super_admin', 'admin'],
+  ['accounts', 'admin'], ['it', 'admin'], ['supervisor', 'admin'], ['manager', 'admin'],
+  ['provider', 'provider'], ['doctor', 'provider'], ['medical', 'provider'],
+  ['nursing', 'provider'], ['emergency', 'provider'], ['dietician', 'provider'], ['clinician', 'provider'],
+  ['receptionist', 'receptionist'], ['front_desk', 'receptionist'],
+  ['frontdesk', 'receptionist'], ['registration', 'receptionist'], ['staff', 'receptionist'],
+  ['fulfillment', 'fulfillment'], ['service', 'fulfillment'], ['pharmacy', 'fulfillment'],
+  ['diagnostic', 'fulfillment'], ['lab', 'fulfillment'],
+  ['facilities', 'fulfillment'], ['housekeeping', 'fulfillment'], ['maintenance', 'fulfillment'],
+  ['security', 'fulfillment'], ['ambulance', 'fulfillment'],
+  ['patient', 'patient'],
+])
+
 function roleToTenantRelation(role: string | null | undefined): string | null {
   const normalizedRole = normalizeAccessRole(role)
   if (!normalizedRole) return null
-
-  if (
-    [
-      'admin',
-      'tenant_admin',
-      'super_admin',
-      'accounts',
-      'it',
-      'supervisor',
-      'manager',
-    ].includes(normalizedRole)
-  ) {
-    return 'admin'
-  }
-
-  if (
-    ['provider', 'doctor', 'medical', 'nursing', 'emergency', 'dietician', 'clinician'].includes(
-      normalizedRole
-    )
-  ) {
-    return 'provider'
-  }
-
-  if (
-    ['receptionist', 'front_desk', 'frontdesk', 'registration', 'staff'].includes(normalizedRole)
-  ) {
-    return 'receptionist'
-  }
-
-  if (['fulfillment', 'service', 'pharmacy', 'diagnostic', 'lab'].includes(normalizedRole)) {
-    return 'fulfillment'
-  }
-
-  if (
-    ['facilities', 'housekeeping', 'maintenance', 'security', 'ambulance'].includes(
-      normalizedRole
-    )
-  ) {
-    return 'fulfillment'
-  }
-
-  if (['patient'].includes(normalizedRole)) {
-    return 'patient'
-  }
-
-  return null
+  return ROLE_TO_RELATION.get(normalizedRole) ?? null
 }
 
 function actionToTuple(action: AuthorizationAction, input: AuthorizationInput): OpenFgaTupleKey {

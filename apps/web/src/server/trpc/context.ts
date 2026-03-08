@@ -69,26 +69,20 @@ export async function createTrpcContext({
 
   const { data: rawUserRow } = await supabase
     .from('users')
-    .select('tenant_id, role, role_override, role_id, patient_id')
+    .select('tenant_id, role, role_override, role_id, patient_id, roles(name)')
     .eq('id', user.id)
     .single()
 
-  const userRow = (rawUserRow as UserTenantRow | null) ?? null
+  const userRow = (rawUserRow as (UserTenantRow & { roles: { name: string } | null }) | null) ?? null
   let effectiveRole = resolveEffectiveRole({
     role: userRow?.role ?? null,
     role_override: userRow?.role_override ?? null,
   })
 
-  // Some accounts are assigned through role_id; resolve that name when direct role fields are empty.
+  // Some accounts are assigned through role_id; resolve via the joined roles row.
   if (!effectiveRole && userRow?.role_id) {
-    const { data: roleData } = await supabase
-      .from('roles')
-      .select('name')
-      .eq('id', userRow.role_id)
-      .single()
-
     effectiveRole = resolveEffectiveRole({
-      role: roleData?.name ?? null,
+      role: userRow.roles?.name ?? null,
       role_override: userRow.role_override ?? null,
     })
   }

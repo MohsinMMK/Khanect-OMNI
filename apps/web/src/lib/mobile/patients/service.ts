@@ -130,6 +130,7 @@ export async function getPatient(
       .from('tasks')
       .select('id, title, status, priority, due_at')
       .eq('tenant_id', tenantId)
+      .eq('patient_id', patientId)
       .in('status', ['pending', 'in_progress'])
       .limit(20),
     supabase
