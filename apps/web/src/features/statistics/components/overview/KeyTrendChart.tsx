@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useEffect, useMemo } from 'react'
+import { ResponsiveChartContainer } from '@/components/ui/responsive-chart-container'
 import {
   AreaChart,
   Area,
@@ -8,7 +9,6 @@ import {
   YAxis,
   CartesianGrid,
   Tooltip,
-  ResponsiveContainer,
 } from 'recharts'
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card'
 import { Skeleton } from '@/components/ui/skeleton'
@@ -28,7 +28,7 @@ export function KeyTrendChart() {
         <CardDescription>Daily patient volume over selected period</CardDescription>
       </CardHeader>
       <CardContent className="h-[300px]">
-        <ResponsiveContainer width="100%" height="100%">
+        <ResponsiveChartContainer>
           <AreaChart data={data}>
             <defs>
               <linearGradient id="colorTrend" x1="0" y1="0" x2="0" y2="1">
@@ -64,7 +64,7 @@ export function KeyTrendChart() {
               activeDot={{ r: 6, strokeWidth: 0 }}
             />
           </AreaChart>
-        </ResponsiveContainer>
+        </ResponsiveChartContainer>
       </CardContent>
     </Card>
   )

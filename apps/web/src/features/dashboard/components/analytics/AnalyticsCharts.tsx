@@ -1,6 +1,7 @@
 "use client"
 
 import * as React from "react"
+import { ResponsiveChartContainer } from "@/components/ui/responsive-chart-container"
 import {
   LineChart,
   Line,
@@ -13,7 +14,6 @@ import {
   YAxis,
   CartesianGrid,
   Tooltip,
-  ResponsiveContainer,
   Legend,
   AreaChart,
   Area
@@ -70,7 +70,7 @@ export function OccupancyTrendChart({ title, description, className }: ChartProp
         <CardDescription>{description}</CardDescription>
       </CardHeader>
       <CardContent className="h-[300px]">
-        <ResponsiveContainer width="100%" height="100%">
+        <ResponsiveChartContainer>
           <AreaChart data={data}>
             <defs>
               <linearGradient id="colorOccupancy" x1="0" y1="0" x2="0" y2="1">
@@ -106,7 +106,7 @@ export function OccupancyTrendChart({ title, description, className }: ChartProp
                 activeDot={{ r: 6, strokeWidth: 0 }}
             />
           </AreaChart>
-        </ResponsiveContainer>
+        </ResponsiveChartContainer>
       </CardContent>
     </Card>
   )
@@ -125,7 +125,7 @@ export function DepartmentDistributionChart({ title, description, className }: C
         <CardDescription>{description}</CardDescription>
       </CardHeader>
       <CardContent className="h-[300px]">
-        <ResponsiveContainer width="100%" height="100%">
+        <ResponsiveChartContainer>
           <PieChart>
             <Pie
               data={DEPARTMENT_DATA}
@@ -143,7 +143,7 @@ export function DepartmentDistributionChart({ title, description, className }: C
             <Tooltip />
             <Legend verticalAlign="bottom" height={36}/>
           </PieChart>
-        </ResponsiveContainer>
+        </ResponsiveChartContainer>
       </CardContent>
     </Card>
   )
@@ -162,7 +162,7 @@ export function FinancialComparisonChart({ title, description, className }: Char
         <CardDescription>{description}</CardDescription>
       </CardHeader>
       <CardContent className="h-[300px]">
-        <ResponsiveContainer width="100%" height="100%">
+        <ResponsiveChartContainer>
           <BarChart data={FINANCIAL_DATA}>
             <CartesianGrid strokeDasharray="3 3" vertical={false}  stroke="var(--border)"/>
             <XAxis dataKey="month" axisLine={false} tickLine={false} tick={{fill: 'var(--muted-foreground)', fontSize: 12}} dy={10} />
@@ -176,7 +176,7 @@ export function FinancialComparisonChart({ title, description, className }: Char
             <Bar dataKey="revenue" name="Revenue" fill="var(--foreground)" radius={[4, 4, 0, 0]} maxBarSize={40} />
             <Bar dataKey="expenses" name="Expenses" fill="var(--muted-foreground)" radius={[4, 4, 0, 0]} maxBarSize={40} />
           </BarChart>
-        </ResponsiveContainer>
+        </ResponsiveChartContainer>
       </CardContent>
     </Card>
   )

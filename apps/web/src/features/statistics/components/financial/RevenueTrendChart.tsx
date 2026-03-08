@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useEffect, useMemo } from 'react'
+import { ResponsiveChartContainer } from '@/components/ui/responsive-chart-container'
 import {
   AreaChart,
   Area,
@@ -8,7 +9,6 @@ import {
   YAxis,
   CartesianGrid,
   Tooltip,
-  ResponsiveContainer,
   Legend,
 } from 'recharts'
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card'
@@ -29,7 +29,7 @@ export function RevenueTrendChart() {
         <CardDescription>Monthly comparison over the last 6 months</CardDescription>
       </CardHeader>
       <CardContent className="h-[300px]">
-        <ResponsiveContainer width="100%" height="100%">
+        <ResponsiveChartContainer>
           <AreaChart data={data}>
             <defs>
               <linearGradient id="colorRevenue" x1="0" y1="0" x2="0" y2="1">
@@ -79,7 +79,7 @@ export function RevenueTrendChart() {
               fill="url(#colorExpenses)"
             />
           </AreaChart>
-        </ResponsiveContainer>
+        </ResponsiveChartContainer>
       </CardContent>
     </Card>
   )

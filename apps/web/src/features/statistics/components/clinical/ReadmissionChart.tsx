@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useEffect, useMemo } from 'react'
+import { ResponsiveChartContainer } from '@/components/ui/responsive-chart-container'
 import {
   LineChart,
   Line,
@@ -8,7 +9,6 @@ import {
   YAxis,
   CartesianGrid,
   Tooltip,
-  ResponsiveContainer,
   ReferenceLine,
 } from 'recharts'
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card'
@@ -29,7 +29,7 @@ export function ReadmissionChart() {
         <CardDescription>Monthly readmission percentage trend</CardDescription>
       </CardHeader>
       <CardContent className="h-[300px]">
-        <ResponsiveContainer width="100%" height="100%">
+        <ResponsiveChartContainer>
             <LineChart data={data}>
             <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="var(--chart-grid)" />
             <XAxis
@@ -60,7 +60,7 @@ export function ReadmissionChart() {
               activeDot={{ r: 6, strokeWidth: 0 }}
             />
           </LineChart>
-        </ResponsiveContainer>
+        </ResponsiveChartContainer>
       </CardContent>
     </Card>
   )

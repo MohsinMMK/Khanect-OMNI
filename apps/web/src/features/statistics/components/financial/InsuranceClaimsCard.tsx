@@ -1,7 +1,8 @@
 'use client'
 
 import { Card, CardContent } from '@/components/ui/card'
-import { PieChart, Pie, Cell, ResponsiveContainer } from 'recharts'
+import { ResponsiveChartContainer } from '@/components/ui/responsive-chart-container'
+import { PieChart, Pie, Cell } from 'recharts'
 import { generateInsuranceData } from '../mock-data'
 
 const insuranceData = generateInsuranceData()
@@ -15,7 +16,7 @@ export function InsuranceClaimsCard() {
         <div className="flex items-center gap-4 flex-1">
           {/* Small donut chart */}
           <div className="w-24 h-24">
-            <ResponsiveContainer width="100%" height="100%">
+            <ResponsiveChartContainer>
               <PieChart>
                 <Pie
                   data={insuranceData}
@@ -31,7 +32,7 @@ export function InsuranceClaimsCard() {
                   ))}
                 </Pie>
               </PieChart>
-            </ResponsiveContainer>
+            </ResponsiveChartContainer>
           </div>
 
           {/* Legend */}

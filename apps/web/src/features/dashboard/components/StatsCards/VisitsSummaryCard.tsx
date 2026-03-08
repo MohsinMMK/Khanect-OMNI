@@ -1,7 +1,8 @@
 'use client'
 
 import { Card, CardContent } from '@/components/ui/card'
-import { LineChart, Line, ResponsiveContainer, XAxis, ReferenceDot } from 'recharts'
+import { ResponsiveChartContainer } from '@/components/ui/responsive-chart-container'
+import { LineChart, Line, XAxis, ReferenceDot } from 'recharts'
 
 const visitData = [
   { time: '10:30', visits: 20 },
@@ -37,7 +38,7 @@ export function VisitsSummaryCard() {
 
         {/* Line Chart */}
         <div className="flex-1 min-h-[80px]">
-          <ResponsiveContainer width="100%" height="100%">
+          <ResponsiveChartContainer>
             <LineChart data={visitData}>
               <XAxis
                 dataKey="time"
@@ -54,7 +55,7 @@ export function VisitsSummaryCard() {
               />
               <ReferenceDot x="12:00" y={35} r={6} fill="var(--foreground)" stroke="none" />
             </LineChart>
-          </ResponsiveContainer>
+          </ResponsiveChartContainer>
         </div>
 
         {/* Decorative Heart Shape */}

@@ -1,12 +1,12 @@
 'use client'
 
 import { useState, useEffect } from 'react'
+import { ResponsiveChartContainer } from '@/components/ui/responsive-chart-container'
 import {
   PieChart,
   Pie,
   Cell,
   Tooltip,
-  ResponsiveContainer,
   Legend,
 } from 'recharts'
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card'
@@ -33,7 +33,7 @@ export function DepartmentOverviewChart() {
         <CardDescription>Patient volume by department</CardDescription>
       </CardHeader>
       <CardContent className="h-[300px]">
-        <ResponsiveContainer width="100%" height="100%">
+        <ResponsiveChartContainer>
           <PieChart>
             <Pie
               data={DEPARTMENT_DATA}
@@ -51,7 +51,7 @@ export function DepartmentOverviewChart() {
             <Tooltip />
             <Legend verticalAlign="bottom" height={36} />
           </PieChart>
-        </ResponsiveContainer>
+        </ResponsiveChartContainer>
       </CardContent>
     </Card>
   )

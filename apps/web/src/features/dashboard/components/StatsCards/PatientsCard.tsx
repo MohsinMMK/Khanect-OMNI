@@ -1,7 +1,8 @@
 'use client'
 
 import { Card, CardContent } from '@/components/ui/card'
-import { BarChart, Bar, ResponsiveContainer, XAxis } from 'recharts'
+import { ResponsiveChartContainer } from '@/components/ui/responsive-chart-container'
+import { BarChart, Bar, XAxis } from 'recharts'
 
 const chartData = [
   { time: '07:30', v1: 30, v2: 45, v3: 20 },
@@ -42,7 +43,7 @@ export function PatientsCard() {
 
         {/* Bar Chart */}
         <div className="flex-1 min-h-[80px]">
-          <ResponsiveContainer width="100%" height="100%">
+          <ResponsiveChartContainer>
             <BarChart data={chartData} barGap={1}>
               <XAxis
                 dataKey="time"
@@ -55,7 +56,7 @@ export function PatientsCard() {
               <Bar dataKey="v2" fill="var(--foreground)" radius={[2, 2, 0, 0]} barSize={4} />
               <Bar dataKey="v3" fill="var(--foreground)" radius={[2, 2, 0, 0]} barSize={4} />
             </BarChart>
-          </ResponsiveContainer>
+          </ResponsiveChartContainer>
         </div>
 
         {/* Decorative Shape */}

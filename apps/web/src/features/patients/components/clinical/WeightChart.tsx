@@ -1,7 +1,8 @@
 "use client";
 
-import { BarChart, Bar, Cell, ResponsiveContainer, XAxis } from 'recharts';
+import { BarChart, Bar, Cell, XAxis } from 'recharts';
 import { ChevronDown } from "@/components/icons/phosphor";
+import { ResponsiveChartContainer } from '@/components/ui/responsive-chart-container';
 
 interface WeightData {
   month: string;
@@ -34,7 +35,7 @@ export function WeightChart({ data = defaultData }: WeightChartProps) {
       </div>
 
       <div className="h-[200px] w-full">
-        <ResponsiveContainer width="100%" height="100%">
+        <ResponsiveChartContainer>
           <BarChart data={data} barSize={28} margin={{ top: 10, right: 10, left: 10, bottom: 0 }}>
             <XAxis 
                dataKey="month" 
@@ -55,7 +56,7 @@ export function WeightChart({ data = defaultData }: WeightChartProps) {
               ))}
             </Bar>
           </BarChart>
-        </ResponsiveContainer>
+        </ResponsiveChartContainer>
       </div>
 
       <div className="grid grid-cols-2 gap-4 border-t border-zinc-200 dark:border-zinc-800 pt-6">

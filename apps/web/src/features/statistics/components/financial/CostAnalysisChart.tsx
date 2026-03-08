@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useEffect, useMemo } from 'react'
+import { ResponsiveChartContainer } from '@/components/ui/responsive-chart-container'
 import {
   BarChart,
   Bar,
@@ -8,7 +9,6 @@ import {
   YAxis,
   CartesianGrid,
   Tooltip,
-  ResponsiveContainer,
   Legend,
 } from 'recharts'
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card'
@@ -29,7 +29,7 @@ export function CostAnalysisChart() {
         <CardDescription>Monthly cost distribution by category</CardDescription>
       </CardHeader>
       <CardContent className="h-[300px]">
-        <ResponsiveContainer width="100%" height="100%">
+        <ResponsiveChartContainer>
           <BarChart data={data}>
             <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="var(--chart-grid)" />
             <XAxis
@@ -55,7 +55,7 @@ export function CostAnalysisChart() {
             <Bar dataKey="equipment" name="Equipment" stackId="a" fill="var(--chart-series-3)" radius={[0, 0, 0, 0]} maxBarSize={40} />
             <Bar dataKey="overhead" name="Overhead" stackId="a" fill="var(--chart-series-4)" radius={[4, 4, 0, 0]} maxBarSize={40} />
           </BarChart>
-        </ResponsiveContainer>
+        </ResponsiveChartContainer>
       </CardContent>
     </Card>
   )

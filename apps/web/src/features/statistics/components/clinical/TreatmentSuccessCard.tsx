@@ -1,7 +1,8 @@
 'use client'
 
 import { Card, CardContent } from '@/components/ui/card'
-import { LineChart, Line, ResponsiveContainer } from 'recharts'
+import { ResponsiveChartContainer } from '@/components/ui/responsive-chart-container'
+import { LineChart, Line } from 'recharts'
 import { generateTreatmentData } from '../mock-data'
 
 const treatmentData = generateTreatmentData()
@@ -17,7 +18,7 @@ export function TreatmentSuccessCard() {
 
         {/* Sparkline */}
         <div className="flex-1 min-h-[60px] mt-4">
-          <ResponsiveContainer width="100%" height="100%">
+          <ResponsiveChartContainer>
             <LineChart data={treatmentData}>
               <Line
                 type="monotone"
@@ -27,7 +28,7 @@ export function TreatmentSuccessCard() {
                 dot={false}
               />
             </LineChart>
-          </ResponsiveContainer>
+          </ResponsiveChartContainer>
         </div>
 
         {/* Decorative Circles */}

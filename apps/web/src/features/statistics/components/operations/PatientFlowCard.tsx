@@ -1,7 +1,8 @@
 'use client'
 
 import { Card, CardContent } from '@/components/ui/card'
-import { BarChart, Bar, ResponsiveContainer, XAxis } from 'recharts'
+import { ResponsiveChartContainer } from '@/components/ui/responsive-chart-container'
+import { BarChart, Bar, XAxis } from 'recharts'
 import { generatePatientFlowData } from '../mock-data'
 
 const flowData = generatePatientFlowData()
@@ -28,7 +29,7 @@ export function PatientFlowCard() {
         </div>
 
         <div className="flex-1 min-h-[80px]">
-          <ResponsiveContainer width="100%" height="100%">
+          <ResponsiveChartContainer>
             <BarChart data={flowData} barGap={1}>
               <XAxis
                 dataKey="date"
@@ -40,7 +41,7 @@ export function PatientFlowCard() {
               <Bar dataKey="discharges" fill="var(--chart-series-5)" radius={[2, 2, 0, 0]} barSize={4} opacity={0.6} />
               <Bar dataKey="transfers" fill="var(--chart-series-5)" radius={[2, 2, 0, 0]} barSize={4} opacity={0.3} />
             </BarChart>
-          </ResponsiveContainer>
+          </ResponsiveChartContainer>
         </div>
 
         {/* Decorative Heart Shape */}

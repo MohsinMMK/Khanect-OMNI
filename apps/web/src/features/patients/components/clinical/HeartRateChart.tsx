@@ -1,7 +1,8 @@
 "use client";
 
-import { LineChart, Line, XAxis, Tooltip, ResponsiveContainer } from 'recharts';
+import { LineChart, Line, XAxis, Tooltip } from 'recharts';
 import { ChevronDown } from "@/components/icons/phosphor";
+import { ResponsiveChartContainer } from '@/components/ui/responsive-chart-container';
 
 interface HeartRateData {
   time: string;
@@ -59,7 +60,7 @@ export function HeartRateChart({ data = defaultData }: HeartRateChartProps) {
              <div className="w-px h-10 border-l-2 border-dashed border-blue-400/50 mt-1"></div>
         </div>
 
-        <ResponsiveContainer width="100%" height="100%">
+        <ResponsiveChartContainer>
           <LineChart data={data} margin={{ top: 20, right: 10, left: 10, bottom: 0 }}>
            <XAxis 
                dataKey="time" 
@@ -80,7 +81,7 @@ export function HeartRateChart({ data = defaultData }: HeartRateChartProps) {
                style={{ filter: 'drop-shadow(0px 10px 8px rgba(59, 130, 246, 0.2))' }}
             />
           </LineChart>
-        </ResponsiveContainer>
+        </ResponsiveChartContainer>
       </div>
 
       <div className="grid grid-cols-3 gap-4 border-t border-zinc-200 dark:border-zinc-800 pt-6">

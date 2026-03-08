@@ -1,7 +1,8 @@
 'use client'
 
 import { Card, CardContent } from '@/components/ui/card'
-import { PieChart, Pie, Cell, ResponsiveContainer } from 'recharts'
+import { ResponsiveChartContainer } from '@/components/ui/responsive-chart-container'
+import { PieChart, Pie, Cell } from 'recharts'
 import { DollarSign } from '@/components/icons/phosphor'
 
 const data = [
@@ -19,7 +20,7 @@ export function RevenueDonut() {
           <span className="text-xs text-foreground/50 bg-cream px-3 py-1 rounded-full">This week</span>
         </div>
         <div className="relative w-full max-w-[200px] h-[200px] mx-auto">
-          <ResponsiveContainer width="100%" height="100%">
+          <ResponsiveChartContainer>
             <PieChart>
               <Pie
                 data={data}
@@ -36,7 +37,7 @@ export function RevenueDonut() {
                 ))}
               </Pie>
             </PieChart>
-          </ResponsiveContainer>
+          </ResponsiveChartContainer>
           <div className="absolute inset-0 flex flex-col items-center justify-center">
             <DollarSign className="w-4 h-4 text-foreground/40 mb-1" />
             <span className="text-2xl font-bold text-foreground">23,4k</span>
