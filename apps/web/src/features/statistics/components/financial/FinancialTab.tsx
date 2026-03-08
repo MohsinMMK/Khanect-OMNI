@@ -1,9 +1,9 @@
-'use client'
-
-import { RevenueTrendChart } from './RevenueTrendChart'
 import { BillingSummaryCard } from './BillingSummaryCard'
-import { CostAnalysisChart } from './CostAnalysisChart'
-import { InsuranceClaimsCard } from './InsuranceClaimsCard'
+import {
+  FinancialCostAnalysisPanel,
+  FinancialInsuranceClaimsPanel,
+  FinancialRevenueTrendPanel,
+} from './FinancialChartPanels'
 
 interface FinancialTabProps {
   dateRange: string
@@ -11,11 +11,14 @@ interface FinancialTabProps {
 }
 
 export function FinancialTab({ dateRange: _dateRange, department: _department }: FinancialTabProps) {
+  void _dateRange
+  void _department
+
   return (
     <div className="grid gap-5">
       <div className="grid lg:grid-cols-7 gap-5">
         <div className="lg:col-span-4">
-          <RevenueTrendChart />
+          <FinancialRevenueTrendPanel />
         </div>
         <div className="lg:col-span-3">
           <BillingSummaryCard />
@@ -23,10 +26,10 @@ export function FinancialTab({ dateRange: _dateRange, department: _department }:
       </div>
       <div className="grid lg:grid-cols-7 gap-5">
         <div className="lg:col-span-4">
-          <CostAnalysisChart />
+          <FinancialCostAnalysisPanel />
         </div>
         <div className="lg:col-span-3">
-          <InsuranceClaimsCard />
+          <FinancialInsuranceClaimsPanel />
         </div>
       </div>
     </div>
