@@ -48,9 +48,6 @@ export function resolveColorTheme(theme: string | null | undefined): ColorThemeI
 
 export function applyColorThemeToDocument(theme: ColorThemeId) {
   document.documentElement.dataset.colorTheme = theme
-  if (document.body) {
-    document.body.dataset.colorTheme = theme
-  }
 }
 
 function getInitialColorTheme(): ColorThemeId {
