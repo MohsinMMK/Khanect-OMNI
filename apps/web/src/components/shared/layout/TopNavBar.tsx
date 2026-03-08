@@ -2,7 +2,7 @@
 
 import { usePathname, useRouter } from 'next/navigation'
 import Link from 'next/link'
-import { Search, Bell } from '@/components/icons/phosphor'
+import { Search, Bell, ChevronDownIcon } from '@/components/icons/phosphor'
 import { SidebarTrigger, useOptionalSidebar } from '@/components/ui/sidebar'
 import { useCommandPalette } from '@/contexts/CommandPaletteContext'
 import { getPersonaForPath, type AppPersona } from '@/features/auth/lib/rbac'
@@ -23,7 +23,6 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
-import { ChevronDownIcon, DotIcon } from 'lucide-react'
 
 const PERSONA_CONFIG: Record<AppPersona, { label: string; defaultPath: string }> = {
   admin: { label: 'Admin', defaultPath: '/dashboard' },
@@ -93,7 +92,7 @@ function AppBreadcrumb({
         </BreadcrumbItem>
 
         <BreadcrumbSeparator>
-          <DotIcon className="h-3 w-3 text-sidebar-foreground/50" />
+          <span className="block h-1.5 w-1.5 rounded-full bg-sidebar-foreground/35" />
         </BreadcrumbSeparator>
 
         <BreadcrumbItem>
@@ -135,7 +134,7 @@ function AppBreadcrumb({
         </BreadcrumbItem>
 
         <BreadcrumbSeparator>
-          <DotIcon className="h-3 w-3 text-sidebar-foreground/50" />
+          <span className="block h-1.5 w-1.5 rounded-full bg-sidebar-foreground/35" />
         </BreadcrumbSeparator>
 
         <BreadcrumbItem>
