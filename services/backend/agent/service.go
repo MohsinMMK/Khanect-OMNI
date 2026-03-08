@@ -23,19 +23,19 @@ type Service struct {
 	startedAt          time.Time
 }
 
-func initService() (*Service, error) {
-	db := sqldb.NewDatabase("agent", sqldb.DatabaseConfig{
-		Migrations: "./migrations",
-	})
+var dbAgent = sqldb.NewDatabase("agent", sqldb.DatabaseConfig{
+	Migrations: "./migrations",
+})
 
-	repo := NewRepository(db)
+func initService() (*Service, error) {
+	repo := NewRepository(dbAgent)
 	dispatcher := NewHTTPNotificationDispatcher(nil)
 	notificationQueue := NewNotificationQueueProcessor(JobsServiceScheduler{}, BackendNotificationRecipientResolver{}, dispatcher)
 	if err := notificationQueue.Register(); err != nil {
 		return nil, err
 	}
 	return &Service{
-		db:                 db,
+		db:                 dbAgent,
 		repo:               repo,
 		toolCatalog:        NewToolCatalog(),
 		triage:             NewTriageEngine(),

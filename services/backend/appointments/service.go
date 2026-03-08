@@ -16,19 +16,19 @@ import (
 )
 
 // Service provides appointment operations.
+//
 //encore:service
 type Service struct {
 	db *sqldb.Database
 }
 
+var dbAppointments = sqldb.NewDatabase("appointments", sqldb.DatabaseConfig{
+	Migrations: "./migrations",
+})
+
 // initService initializes the appointments service with its database.
 func initService() (*Service, error) {
-	db := sqldb.NewDatabase("appointments", sqldb.DatabaseConfig{
-		Migrations: "./migrations",
-	})
-	service := &Service{db: db}
-	setDefaultService(service)
-	return service, nil
+	return &Service{db: dbAppointments}, nil
 }
 
 // CreateAppointment creates a new appointment with conflict detection.
@@ -470,15 +470,15 @@ func (s *Service) ListAppointments(ctx context.Context, criteria *AppointmentLis
 		query += fmt.Sprintf(" AND status = ANY($%d)", argN)
 		args = append(args, criteria.Status)
 	}
-	if criteria.From != nil {
+	if criteria.From != "" {
 		argN++
 		query += fmt.Sprintf(" AND scheduled_at >= $%d", argN)
-		args = append(args, *criteria.From)
+		args = append(args, criteria.From)
 	}
-	if criteria.To != nil {
+	if criteria.To != "" {
 		argN++
 		query += fmt.Sprintf(" AND scheduled_at <= $%d", argN)
-		args = append(args, *criteria.To)
+		args = append(args, criteria.To)
 	}
 
 	query += fmt.Sprintf(" ORDER BY scheduled_at ASC LIMIT $%d OFFSET $%d", argN+1, argN+2)
@@ -619,7 +619,7 @@ func (s *Service) GetProviderAvailability(ctx context.Context, id string) (*Avai
 // CheckMultiProviderAvailability finds available slots across multiple providers.
 //
 //encore:api method=POST path=/availability/providers
-func (s *Service) CheckMultiProviderAvailability(ctx context.Context, req *MultiProviderAvailabilityRequest) ([]AvailabilityResponse, error) {
+func (s *Service) CheckMultiProviderAvailability(ctx context.Context, req *MultiProviderAvailabilityRequest) (*MultiProviderAvailabilityResponse, error) {
 	_, err := requireTenant(ctx)
 	if err != nil {
 		return nil, err
@@ -634,7 +634,10 @@ func (s *Service) CheckMultiProviderAvailability(ctx context.Context, req *Multi
 		results = append(results, *avail)
 	}
 
-	return results, nil
+	return &MultiProviderAvailabilityResponse{
+		Data:  results,
+		Total: len(results),
+	}, nil
 }
 
 // GetScheduleTimeline returns a unified timeline of appointments.
@@ -662,15 +665,15 @@ func (s *Service) GetScheduleTimeline(ctx context.Context, criteria *ScheduleTim
 	args := []interface{}{tenantID, criteria.From, criteria.To}
 	argN := 3
 
-	if criteria.ProviderID != nil {
+	if criteria.ProviderID != "" {
 		argN++
 		query += fmt.Sprintf(" AND provider_id = $%d", argN)
-		args = append(args, *criteria.ProviderID)
+		args = append(args, criteria.ProviderID)
 	}
-	if criteria.PatientID != nil {
+	if criteria.PatientID != "" {
 		argN++
 		query += fmt.Sprintf(" AND patient_id = $%d", argN)
-		args = append(args, *criteria.PatientID)
+		args = append(args, criteria.PatientID)
 	}
 	if len(criteria.Status) > 0 {
 		argN++

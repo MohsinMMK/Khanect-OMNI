@@ -24,10 +24,10 @@ func TestIsValidReportType(t *testing.T) {
 
 func TestParsePeriod(t *testing.T) {
 	tests := []struct {
-		name      string
-		start     string
-		end       string
-		wantErr   bool
+		name    string
+		start   string
+		end     string
+		wantErr bool
 	}{
 		{"valid dates", "2026-01-01", "2026-01-31", false},
 		{"empty dates", "", "", false}, // Should use defaults
@@ -290,9 +290,9 @@ func TestGenerateReportRequest_Validation(t *testing.T) {
 	endDate := "2026-01-31"
 
 	req := &GenerateReportRequest{
-		ReportType: ReportTypeUsage,
-		StartDate:  &startDate,
-		EndDate:    &endDate,
+		ReportType: string(ReportTypeUsage),
+		StartDate:  startDate,
+		EndDate:    endDate,
 	}
 
 	if !IsValidReportType(string(req.ReportType)) {

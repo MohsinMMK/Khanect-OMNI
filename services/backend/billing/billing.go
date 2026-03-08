@@ -153,12 +153,12 @@ type Invoice struct {
 	PatientID      uuid.UUID     `json:"patient_id"`
 	InvoiceDate    string        `json:"invoice_date"`
 	DueDate        string        `json:"due_date"`
-	Subtotal       int64         `json:"subtotal"`       // paisa (1/100 INR)
-	TaxAmount      int64         `json:"tax_amount"`     // paisa
+	Subtotal       int64         `json:"subtotal"`        // paisa (1/100 INR)
+	TaxAmount      int64         `json:"tax_amount"`      // paisa
 	DiscountAmount int64         `json:"discount_amount"` // paisa
-	TotalAmount    int64         `json:"total_amount"`   // paisa
-	AmountPaid     int64         `json:"amount_paid"`    // paisa
-	BalanceDue     int64         `json:"balance_due"`    // paisa
+	TotalAmount    int64         `json:"total_amount"`    // paisa
+	AmountPaid     int64         `json:"amount_paid"`     // paisa
+	BalanceDue     int64         `json:"balance_due"`     // paisa
 	Status         InvoiceStatus `json:"status"`
 	Currency       string        `json:"currency"`
 	Notes          *string       `json:"notes,omitempty"`
@@ -198,12 +198,12 @@ func (inv *Invoice) Validate() error {
 type InvoiceItem struct {
 	ID             string `json:"id"`
 	Description    string `json:"description"`
-	Quantity       int64  `json:"quantity"`       // fixed-point: quantity * 100
-	UnitPrice      int64  `json:"unit_price"`     // paisa
-	TaxPercent     int64  `json:"tax_percent"`    // basis points (18% = 1800)
-	TaxAmount      int64  `json:"tax_amount"`     // paisa
+	Quantity       int64  `json:"quantity"`        // fixed-point: quantity * 100
+	UnitPrice      int64  `json:"unit_price"`      // paisa
+	TaxPercent     int64  `json:"tax_percent"`     // basis points (18% = 1800)
+	TaxAmount      int64  `json:"tax_amount"`      // paisa
 	DiscountAmount int64  `json:"discount_amount"` // paisa
-	Total          int64  `json:"total"`          // paisa
+	Total          int64  `json:"total"`           // paisa
 }
 
 // ComputeItemTotals calculates tax and total for a line item.
@@ -242,7 +242,7 @@ type Payment struct {
 	TenantID      uuid.UUID     `json:"tenant_id"`
 	InvoiceID     uuid.UUID     `json:"invoice_id"`
 	PatientID     uuid.UUID     `json:"patient_id"`
-	Amount        int64         `json:"amount"`      // paisa
+	Amount        int64         `json:"amount"` // paisa
 	Method        PaymentMethod `json:"method"`
 	TransactionID *string       `json:"transaction_id,omitempty"`
 	PaymentDate   string        `json:"payment_date"`
@@ -276,25 +276,25 @@ func (p *Payment) Validate() error {
 
 // InsuranceClaim represents an insurance claim.
 type InsuranceClaim struct {
-	ID                  uuid.UUID   `json:"id"`
-	TenantID            uuid.UUID   `json:"tenant_id"`
-	ClaimNumber         string      `json:"claim_number"`
-	PatientID           uuid.UUID   `json:"patient_id"`
-	InsurancePolicyID   string      `json:"insurance_policy_id"`
-	InsuranceProvider   *string     `json:"insurance_provider,omitempty"`
-	ClaimAmount         int64       `json:"claim_amount"`    // paisa
-	ApprovedAmount      int64       `json:"approved_amount"` // paisa
-	Status              ClaimStatus `json:"status"`
-	SubmissionDate      string      `json:"submission_date"`
-	ApprovalDate        *string     `json:"approval_date,omitempty"`
-	RejectionReason     *string     `json:"rejection_reason,omitempty"`
-	ResubmissionCount   int         `json:"resubmission_count"`
-	Notes               *string     `json:"notes,omitempty"`
-	InvoiceIDs          []string    `json:"invoice_ids,omitempty"`
-	CreatedAt           time.Time   `json:"created_at"`
-	UpdatedAt           time.Time   `json:"updated_at"`
-	CreatedBy           uuid.UUID   `json:"created_by"`
-	UpdatedBy           uuid.UUID   `json:"updated_by"`
+	ID                uuid.UUID   `json:"id"`
+	TenantID          uuid.UUID   `json:"tenant_id"`
+	ClaimNumber       string      `json:"claim_number"`
+	PatientID         uuid.UUID   `json:"patient_id"`
+	InsurancePolicyID string      `json:"insurance_policy_id"`
+	InsuranceProvider *string     `json:"insurance_provider,omitempty"`
+	ClaimAmount       int64       `json:"claim_amount"`    // paisa
+	ApprovedAmount    int64       `json:"approved_amount"` // paisa
+	Status            ClaimStatus `json:"status"`
+	SubmissionDate    string      `json:"submission_date"`
+	ApprovalDate      *string     `json:"approval_date,omitempty"`
+	RejectionReason   *string     `json:"rejection_reason,omitempty"`
+	ResubmissionCount int         `json:"resubmission_count"`
+	Notes             *string     `json:"notes,omitempty"`
+	InvoiceIDs        []string    `json:"invoice_ids,omitempty"`
+	CreatedAt         time.Time   `json:"created_at"`
+	UpdatedAt         time.Time   `json:"updated_at"`
+	CreatedBy         uuid.UUID   `json:"created_by"`
+	UpdatedBy         uuid.UUID   `json:"updated_by"`
 }
 
 // GetTenantID returns the tenant ID for tenant scoping.
@@ -328,10 +328,10 @@ type GSTRate struct {
 
 // Standard Indian healthcare GST rates.
 var (
-	GSTExempt  = GSTRate{CGST: 0, SGST: 0, IGST: 0}     // Healthcare services
-	GST5       = GSTRate{CGST: 2.5, SGST: 2.5, IGST: 5}  // Pharma
-	GST12      = GSTRate{CGST: 6, SGST: 6, IGST: 12}     // Medical devices
-	GST18      = GSTRate{CGST: 9, SGST: 9, IGST: 18}     // General services
+	GSTExempt = GSTRate{CGST: 0, SGST: 0, IGST: 0}     // Healthcare services
+	GST5      = GSTRate{CGST: 2.5, SGST: 2.5, IGST: 5} // Pharma
+	GST12     = GSTRate{CGST: 6, SGST: 6, IGST: 12}    // Medical devices
+	GST18     = GSTRate{CGST: 9, SGST: 9, IGST: 18}    // General services
 )
 
 // CalculateGST computes GST on an amount (paisa) at a given rate.
@@ -361,13 +361,13 @@ func PaisaToRupees(paisa int64) float64 {
 // ---- Request/Response Types ----
 
 type CreateInvoiceRequest struct {
-	PatientID      string                    `json:"patient_id"`
-	InvoiceDate    string                    `json:"invoice_date"`
-	DueDate        string                    `json:"due_date"`
+	PatientID      string                     `json:"patient_id"`
+	InvoiceDate    string                     `json:"invoice_date"`
+	DueDate        string                     `json:"due_date"`
 	Items          []CreateInvoiceItemRequest `json:"items"`
-	Currency       *string                   `json:"currency,omitempty"`
-	Notes          *string                   `json:"notes,omitempty"`
-	DiscountAmount *float64                  `json:"discount_amount,omitempty"`
+	Currency       *string                    `json:"currency,omitempty"`
+	Notes          *string                    `json:"notes,omitempty"`
+	DiscountAmount *float64                   `json:"discount_amount,omitempty"`
 }
 
 type CreateInvoiceItemRequest struct {
@@ -387,7 +387,7 @@ type UpdateInvoiceRequest struct {
 }
 
 type CancelInvoiceRequest struct {
-	Reason *string `json:"reason,omitempty"`
+	Reason string `json:"reason,omitempty"`
 }
 
 type SendInvoiceRequest struct {
@@ -435,30 +435,30 @@ type UpdateClaimStatusRequest struct {
 type InvoiceListCriteria struct {
 	PatientID     string   `json:"patient_id,omitempty"`
 	Status        []string `json:"status,omitempty"`
-	FromDate      *string  `json:"from_date,omitempty"`
-	ToDate        *string  `json:"to_date,omitempty"`
-	MinAmount     *float64 `json:"min_amount,omitempty"`
-	MaxAmount     *float64 `json:"max_amount,omitempty"`
-	InvoiceNumber *string  `json:"invoice_number,omitempty"`
+	FromDate      string   `json:"from_date,omitempty"`
+	ToDate        string   `json:"to_date,omitempty"`
+	MinAmount     float64  `json:"min_amount,omitempty"`
+	MaxAmount     float64  `json:"max_amount,omitempty"`
+	InvoiceNumber string   `json:"invoice_number,omitempty"`
 	Page          int      `json:"page"`
 	Limit         int      `json:"limit"`
 }
 
 type PaymentListCriteria struct {
-	InvoiceID string  `json:"invoice_id,omitempty"`
-	PatientID string  `json:"patient_id,omitempty"`
-	Method    *string `json:"method,omitempty"`
-	FromDate  *string `json:"from_date,omitempty"`
-	ToDate    *string `json:"to_date,omitempty"`
-	Page      int     `json:"page"`
-	Limit     int     `json:"limit"`
+	InvoiceID string `json:"invoice_id,omitempty"`
+	PatientID string `json:"patient_id,omitempty"`
+	Method    string `json:"method,omitempty"`
+	FromDate  string `json:"from_date,omitempty"`
+	ToDate    string `json:"to_date,omitempty"`
+	Page      int    `json:"page"`
+	Limit     int    `json:"limit"`
 }
 
 type ClaimListCriteria struct {
 	PatientID           string   `json:"patient_id,omitempty"`
-	InsuranceProviderID *string  `json:"insurance_provider_id,omitempty"`
+	InsuranceProviderID string   `json:"insurance_provider_id,omitempty"`
 	Status              []string `json:"status,omitempty"`
-	ClaimNumber         *string  `json:"claim_number,omitempty"`
+	ClaimNumber         string   `json:"claim_number,omitempty"`
 	Page                int      `json:"page"`
 	Limit               int      `json:"limit"`
 }
@@ -492,18 +492,18 @@ type ClaimListResponse struct {
 // ---- Report Types ----
 
 type BillingSummaryRequest struct {
-	FromDate string  `json:"from_date"`
-	ToDate   string  `json:"to_date"`
-	GroupBy  *string `json:"group_by,omitempty"` // day, week, month
+	FromDate string `json:"from_date"`
+	ToDate   string `json:"to_date"`
+	GroupBy  string `json:"group_by,omitempty"` // day, week, month
 }
 
 type BillingSummaryReport struct {
 	FromDate            string                `json:"from_date"`
 	ToDate              string                `json:"to_date"`
-	TotalInvoiced       int64                 `json:"total_invoiced"`   // paisa
-	TotalPaid           int64                 `json:"total_paid"`       // paisa
+	TotalInvoiced       int64                 `json:"total_invoiced"`    // paisa
+	TotalPaid           int64                 `json:"total_paid"`        // paisa
 	TotalOutstanding    int64                 `json:"total_outstanding"` // paisa
-	TotalRefunded       int64                 `json:"total_refunded"`   // paisa
+	TotalRefunded       int64                 `json:"total_refunded"`    // paisa
 	InvoiceCount        int                   `json:"invoice_count"`
 	PaidInvoiceCount    int                   `json:"paid_invoice_count"`
 	OverdueInvoiceCount int                   `json:"overdue_invoice_count"`

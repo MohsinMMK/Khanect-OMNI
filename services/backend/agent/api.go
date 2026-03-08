@@ -9,6 +9,7 @@ import (
 	"os"
 	"strconv"
 	"strings"
+	"sync"
 	"time"
 
 	"encore.dev/beta/errs"
@@ -29,7 +30,28 @@ type ListJobsRequest struct {
 	Limit int `json:"limit,omitempty"`
 }
 
+var defaultAgentService = sync.OnceValues(initService)
+
+func getDefaultAgentService(w http.ResponseWriter) (*Service, bool) {
+	service, err := defaultAgentService()
+	if err != nil {
+		writeError(w, http.StatusInternalServerError, "InternalError", "failed to initialize agent service")
+		return nil, false
+	}
+	return service, true
+}
+
 //encore:api public raw method=POST path=/api/ai/query
+func QueryAgent(w http.ResponseWriter, req *http.Request) {
+	service, ok := getDefaultAgentService(w)
+	if !ok {
+		return
+	}
+
+	service.QueryAgent(req.Context(), w, req)
+}
+
+// QueryAgent handles synchronous compatibility requests.
 func (s *Service) QueryAgent(ctx context.Context, w http.ResponseWriter, req *http.Request) {
 	identity, err := resolveIdentity(ctx)
 	if err != nil {
@@ -57,6 +79,16 @@ func (s *Service) QueryAgent(ctx context.Context, w http.ResponseWriter, req *ht
 }
 
 //encore:api public raw method=POST path=/api/ai/query/stream
+func QueryAgentStream(w http.ResponseWriter, req *http.Request) {
+	service, ok := getDefaultAgentService(w)
+	if !ok {
+		return
+	}
+
+	service.QueryAgentStream(req.Context(), w, req)
+}
+
+// QueryAgentStream handles streamed compatibility requests.
 func (s *Service) QueryAgentStream(ctx context.Context, w http.ResponseWriter, req *http.Request) {
 	identity, err := resolveIdentity(ctx)
 	if err != nil {
@@ -107,6 +139,16 @@ func (s *Service) QueryAgentStream(ctx context.Context, w http.ResponseWriter, r
 }
 
 //encore:api public raw method=GET path=/api/ai/tenant
+func GetTenantContext(w http.ResponseWriter, req *http.Request) {
+	service, ok := getDefaultAgentService(w)
+	if !ok {
+		return
+	}
+
+	service.GetTenantContext(req.Context(), w, req)
+}
+
+// GetTenantContext exposes the resolved AI compatibility identity.
 func (s *Service) GetTenantContext(ctx context.Context, w http.ResponseWriter, req *http.Request) {
 	_ = req
 
@@ -120,6 +162,16 @@ func (s *Service) GetTenantContext(ctx context.Context, w http.ResponseWriter, r
 }
 
 //encore:api public raw method=GET path=/api/ai/tools
+func ListAvailableTools(w http.ResponseWriter, req *http.Request) {
+	service, ok := getDefaultAgentService(w)
+	if !ok {
+		return
+	}
+
+	service.ListAvailableTools(req.Context(), w, req)
+}
+
+// ListAvailableTools returns the current tool catalog.
 func (s *Service) ListAvailableTools(ctx context.Context, w http.ResponseWriter, req *http.Request) {
 	identity, err := resolveIdentity(ctx)
 	if err != nil {
@@ -147,6 +199,16 @@ func (s *Service) ListAvailableTools(ctx context.Context, w http.ResponseWriter,
 }
 
 //encore:api public raw method=GET path=/api/ai/tools/categories
+func ListToolCategories(w http.ResponseWriter, req *http.Request) {
+	service, ok := getDefaultAgentService(w)
+	if !ok {
+		return
+	}
+
+	service.ListToolCategories(req.Context(), w, req)
+}
+
+// ListToolCategories returns the current tool category list.
 func (s *Service) ListToolCategories(ctx context.Context, w http.ResponseWriter, req *http.Request) {
 	_ = req
 
@@ -159,6 +221,16 @@ func (s *Service) ListToolCategories(ctx context.Context, w http.ResponseWriter,
 }
 
 //encore:api public raw method=POST path=/api/ai/safety/check
+func CheckContentSafety(w http.ResponseWriter, req *http.Request) {
+	service, ok := getDefaultAgentService(w)
+	if !ok {
+		return
+	}
+
+	service.CheckContentSafety(req.Context(), w, req)
+}
+
+// CheckContentSafety evaluates the provided content query parameter.
 func (s *Service) CheckContentSafety(ctx context.Context, w http.ResponseWriter, req *http.Request) {
 	if _, err := resolveIdentity(ctx); err != nil {
 		writeError(w, http.StatusForbidden, "AuthorizationError", "Authentication required")
@@ -170,6 +242,16 @@ func (s *Service) CheckContentSafety(ctx context.Context, w http.ResponseWriter,
 }
 
 //encore:api public raw method=GET path=/api/ai/admin/stats
+func GetServiceStats(w http.ResponseWriter, req *http.Request) {
+	service, ok := getDefaultAgentService(w)
+	if !ok {
+		return
+	}
+
+	service.GetServiceStats(req.Context(), w, req)
+}
+
+// GetServiceStats returns aggregate service stats for admins.
 func (s *Service) GetServiceStats(ctx context.Context, w http.ResponseWriter, req *http.Request) {
 	_ = req
 
@@ -196,7 +278,7 @@ func (s *Service) TriageAssess(ctx context.Context, req *TriageRequest) (*Triage
 	}
 
 	started := time.Now()
-	response, err := s.triage.Assess(req.Symptoms, req.PatientContext)
+	response, err := s.triage.Assess(req.Symptoms, req.PatientContextJSON)
 	if err != nil {
 		return nil, &errs.Error{Code: errs.InvalidArgument, Message: err.Error()}
 	}
@@ -326,7 +408,7 @@ func (s *Service) BookingConfirm(ctx context.Context, req *ConfirmationRequest) 
 }
 
 //encore:api public method=POST path=/api/ai/booking/cancel
-func (s *Service) BookingCancel(ctx context.Context, req *CancelBookingRequest) (map[string]any, error) {
+func (s *Service) BookingCancel(ctx context.Context, req *CancelBookingRequest) (*BookingResponse, error) {
 	identity, err := resolveIdentity(ctx)
 	if err != nil {
 		return nil, &errs.Error{Code: errs.PermissionDenied, Message: "authentication required"}
@@ -350,7 +432,7 @@ func (s *Service) BookingCancel(ctx context.Context, req *CancelBookingRequest) 
 }
 
 //encore:api public method=POST path=/api/ai/booking/reschedule
-func (s *Service) BookingReschedule(ctx context.Context, req *RescheduleRequest) (map[string]any, error) {
+func (s *Service) BookingReschedule(ctx context.Context, req *RescheduleRequest) (*BookingResponse, error) {
 	identity, err := resolveIdentity(ctx)
 	if err != nil {
 		return nil, &errs.Error{Code: errs.PermissionDenied, Message: "authentication required"}
@@ -377,7 +459,7 @@ func (s *Service) BookingReschedule(ctx context.Context, req *RescheduleRequest)
 		}
 
 		pending := buildPendingBookingResponse(appt.PatientID.String(), req.NewSlot, "Reschedule appointment", confirmation.Token)
-		return bookingResponseMap(pending), nil
+		return pending, nil
 	}
 
 	updated, err := s.appointmentAdapter.Reschedule(ctx, req)
@@ -385,19 +467,29 @@ func (s *Service) BookingReschedule(ctx context.Context, req *RescheduleRequest)
 		return nil, err
 	}
 
-	return map[string]any{
-		"status":         "booked",
-		"appointment_id": updated.ID.String(),
-		"message":        "Appointment rescheduled successfully.",
-		"details": map[string]any{
-			"scheduled_at":     updated.ScheduledAt.Format(time.RFC3339),
-			"duration_minutes": updated.DurationMinutes,
-			"provider_id":      updated.ProviderID.String(),
+	return &BookingResponse{
+		Status:        "booked",
+		AppointmentID: updated.ID.String(),
+		Message:       "Appointment rescheduled successfully.",
+		Details: &BookingDetails{
+			ScheduledAt:     updated.ScheduledAt.Format(time.RFC3339),
+			DurationMinutes: updated.DurationMinutes,
+			ProviderID:      updated.ProviderID.String(),
 		},
 	}, nil
 }
 
 //encore:api public raw method=GET path=/api/ai/booking/appointments
+func BookingList(w http.ResponseWriter, req *http.Request) {
+	service, ok := getDefaultAgentService(w)
+	if !ok {
+		return
+	}
+
+	service.BookingList(req.Context(), w, req)
+}
+
+// BookingList returns appointments in the compatibility format.
 func (s *Service) BookingList(ctx context.Context, w http.ResponseWriter, req *http.Request) {
 	identity, err := resolveIdentity(ctx)
 	if err != nil {
@@ -433,6 +525,16 @@ func (s *Service) BookingList(ctx context.Context, w http.ResponseWriter, req *h
 }
 
 //encore:api public raw method=POST path=/api/ai/booking/retell-webhook
+func BookingRetellWebhook(w http.ResponseWriter, req *http.Request) {
+	service, ok := getDefaultAgentService(w)
+	if !ok {
+		return
+	}
+
+	service.BookingRetellWebhook(req.Context(), w, req)
+}
+
+// BookingRetellWebhook processes Retell webhook actions.
 func (s *Service) BookingRetellWebhook(ctx context.Context, w http.ResponseWriter, req *http.Request) {
 	payloadBytes, err := io.ReadAll(req.Body)
 	if err != nil {
@@ -511,7 +613,7 @@ func (s *Service) BookingRetellWebhook(ctx context.Context, w http.ResponseWrite
 			writeDetailError(w, http.StatusBadRequest, err.Error())
 			return
 		}
-		result = cancelled
+		result = bookingResponseMap(cancelled)
 	case "reschedule":
 		if strings.TrimSpace(mapped.AppointmentID) == "" {
 			writeDetailError(w, http.StatusBadRequest, "appointment_id is required for reschedule action")
@@ -531,7 +633,7 @@ func (s *Service) BookingRetellWebhook(ctx context.Context, w http.ResponseWrite
 			writeDetailError(w, http.StatusBadRequest, err.Error())
 			return
 		}
-		result = rescheduled
+		result = bookingResponseMap(rescheduled)
 	default:
 		response := buildDeterministicQueryResponse("booking_agent", AgentQueryRequest{
 			Query: firstNonEmpty(mapped.Transcript, "Booking assistance request"),
@@ -701,9 +803,9 @@ func newAgentJob(identity *Identity, req *DeepWorkRequest) (*AgentJob, *AgentJob
 		return nil, nil, fmt.Errorf("tenant id must be a UUID")
 	}
 
-	contextJSON, err := json.Marshal(req.Context)
-	if err != nil {
-		return nil, nil, fmt.Errorf("marshal job context: %w", err)
+	contextJSON := []byte(req.ContextJSON)
+	if !json.Valid(contextJSON) {
+		return nil, nil, fmt.Errorf("context_json must be valid JSON")
 	}
 
 	now := time.Now().UTC()

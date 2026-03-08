@@ -16,17 +16,19 @@ import (
 )
 
 // Service provides inventory operations.
+//
 //encore:service
 type Service struct {
 	db *sqldb.Database
 }
 
+var dbInventory = sqldb.NewDatabase("inventory", sqldb.DatabaseConfig{
+	Migrations: "./migrations",
+})
+
 // initService initializes the inventory service with its database.
 func initService() (*Service, error) {
-	db := sqldb.NewDatabase("inventory", sqldb.DatabaseConfig{
-		Migrations: "./migrations",
-	})
-	return &Service{db: db}, nil
+	return &Service{db: dbInventory}, nil
 }
 
 // CreateInventoryItem creates a new inventory item with initial stock.
@@ -507,7 +509,7 @@ func (s *Service) ListInventoryItems(ctx context.Context, criteria *InventoryLis
 
 // GetLowStockItems returns items below their reorder point.
 //
-//encore:api method=GET path=/inventory/low-stock
+//encore:api method=GET path=/inventory-alerts/low-stock
 func (s *Service) GetLowStockItems(ctx context.Context, criteria *InventoryListCriteria) (*InventoryListResponse, error) {
 	if criteria == nil {
 		criteria = &InventoryListCriteria{}
@@ -590,8 +592,8 @@ func (s *Service) ListStockAdjustments(ctx context.Context, id string, criteria 
 
 	// Count total
 	var total int
-	err = s.db.QueryRow(ctx, 
-		"SELECT COUNT(*) FROM stock_adjustments WHERE tenant_id = $1 AND inventory_id = $2", 
+	err = s.db.QueryRow(ctx,
+		"SELECT COUNT(*) FROM stock_adjustments WHERE tenant_id = $1 AND inventory_id = $2",
 		tenantID, itemID).Scan(&total)
 	if err != nil {
 		return nil, err
@@ -614,7 +616,7 @@ func (s *Service) ListStockAdjustments(ctx context.Context, id string, criteria 
 // CheckReorder checks and triggers reorder alerts for low stock items.
 // Can be called manually or via scheduled job.
 //
-//encore:api method=POST path=/inventory/check-reorder
+//encore:api method=POST path=/inventory-actions/check-reorder
 func (s *Service) CheckReorder(ctx context.Context) (*ReorderCheckResult, error) {
 	tenantID, err := requireTenant(ctx)
 	if err != nil {
@@ -637,7 +639,7 @@ func (s *Service) CheckReorder(ctx context.Context) (*ReorderCheckResult, error)
 	var alerts []ReorderAlert
 	for rows.Next() {
 		var alert ReorderAlert
-		err := rows.Scan(&alert.InventoryID, &alert.ItemName, &alert.SKU, 
+		err := rows.Scan(&alert.InventoryID, &alert.ItemName, &alert.SKU,
 			&alert.CurrentQuantity, &alert.ReorderPoint, &alert.SuggestedOrder)
 		if err != nil {
 			continue
@@ -645,7 +647,7 @@ func (s *Service) CheckReorder(ctx context.Context) (*ReorderCheckResult, error)
 		alert.TenantID = tenantID
 		alert.Status = "pending"
 		alert.CreatedAt = time.Now()
-		
+
 		// Create or update alert
 		s.createReorderAlert(ctx, &InventoryItem{
 			ID:              alert.InventoryID,
@@ -699,7 +701,7 @@ func (s *Service) getByID(ctx context.Context, tenantID, itemID uuid.UUID) (*Inv
 
 func (s *Service) skuExists(ctx context.Context, tenantID uuid.UUID, sku string) (bool, error) {
 	var count int
-	err := s.db.QueryRow(ctx, 
+	err := s.db.QueryRow(ctx,
 		"SELECT COUNT(*) FROM inventory WHERE tenant_id = $1 AND sku = $2 AND is_active = true",
 		tenantID, sku).Scan(&count)
 	if err != nil {

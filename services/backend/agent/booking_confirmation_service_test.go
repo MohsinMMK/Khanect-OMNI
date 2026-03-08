@@ -332,11 +332,10 @@ func TestBookingReschedulePersistsConfirmation(t *testing.T) {
 	if err != nil {
 		t.Fatalf("BookingReschedule() error = %v", err)
 	}
-	if response["status"] != "pending_confirmation" {
-		t.Fatalf("response.status = %v, want pending_confirmation", response["status"])
+	if response.Status != "pending_confirmation" {
+		t.Fatalf("response.Status = %q, want pending_confirmation", response.Status)
 	}
-	token, _ := response["confirmation_token"].(string)
-	stored := store.confirmations[token]
+	stored := store.confirmations[response.ConfirmationToken]
 	if stored == nil {
 		t.Fatal("expected persisted reschedule confirmation")
 	}

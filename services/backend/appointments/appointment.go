@@ -177,6 +177,12 @@ type AvailabilityResponse struct {
 	} `json:"working_hours,omitempty"`
 }
 
+// MultiProviderAvailabilityResponse wraps availability results for Encore APIs.
+type MultiProviderAvailabilityResponse struct {
+	Data  []AvailabilityResponse `json:"data"`
+	Total int                    `json:"total"`
+}
+
 // CreateAppointmentRequest represents a create request.
 type CreateAppointmentRequest struct {
 	PatientID       string             `json:"patient_id"`
@@ -217,8 +223,8 @@ type AppointmentListCriteria struct {
 	PatientID    string   `json:"patient_id,omitempty"`
 	ProviderID   string   `json:"provider_id,omitempty"`
 	Status       []string `json:"status,omitempty"`
-	From         *string  `json:"from,omitempty"`
-	To           *string  `json:"to,omitempty"`
+	From         string   `json:"from,omitempty"`
+	To           string   `json:"to,omitempty"`
 	DepartmentID string   `json:"department_id,omitempty"`
 	Page         int      `json:"page"`
 	Limit        int      `json:"limit"`
@@ -245,8 +251,8 @@ type MultiProviderAvailabilityRequest struct {
 type ScheduleTimelineCriteria struct {
 	From       string   `json:"from"`
 	To         string   `json:"to"`
-	ProviderID *string  `json:"provider_id,omitempty"`
-	PatientID  *string  `json:"patient_id,omitempty"`
+	ProviderID string   `json:"provider_id,omitempty"`
+	PatientID  string   `json:"patient_id,omitempty"`
 	Status     []string `json:"status,omitempty"`
 	Limit      int      `json:"limit"`
 	Offset     int      `json:"offset"`

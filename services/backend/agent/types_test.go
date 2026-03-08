@@ -16,8 +16,8 @@ func TestDeepWorkRequestNormalizeDefaults(t *testing.T) {
 	if req.MaxCostCents != DefaultDeepWorkMaxCostCents {
 		t.Fatalf("MaxCostCents = %d, want %d", req.MaxCostCents, DefaultDeepWorkMaxCostCents)
 	}
-	if req.Context == nil {
-		t.Fatal("Context should be initialized")
+	if req.ContextJSON != "{}" {
+		t.Fatalf("ContextJSON = %q, want {}", req.ContextJSON)
 	}
 }
 

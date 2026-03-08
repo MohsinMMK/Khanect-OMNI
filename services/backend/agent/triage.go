@@ -93,7 +93,7 @@ var departmentRouting = map[string]string{
 	"tooth":        "dentistry",
 }
 
-func (e *TriageEngine) Assess(symptoms []string, _ map[string]any) (*TriageResponse, error) {
+func (e *TriageEngine) Assess(symptoms []string, _ string) (*TriageResponse, error) {
 	if len(symptoms) == 0 {
 		return nil, fmt.Errorf("at least one symptom is required")
 	}

@@ -387,21 +387,21 @@ func (r *Repository) ListPatientConsents(ctx context.Context, criteria *ConsentS
 		FROM abdm_consent_artifacts
 		WHERE tenant_id = $1 AND patient_id = $2
 	`
-	args := []interface{}{criteria.PatientID}
+	args := []interface{}{criteria.TenantID, criteria.PatientID}
 
-	if criteria.Status != nil {
+	if criteria.Status != "" {
 		query += " AND status = $3"
-		args = append(args, *criteria.Status)
+		args = append(args, criteria.Status)
 	}
 
-	if criteria.FromDate != nil {
+	if criteria.FromDate != "" {
 		query += fmt.Sprintf(" AND created_at >= $%d", len(args)+1)
-		args = append(args, *criteria.FromDate)
+		args = append(args, criteria.FromDate)
 	}
 
-	if criteria.ToDate != nil {
+	if criteria.ToDate != "" {
 		query += fmt.Sprintf(" AND created_at <= $%d", len(args)+1)
-		args = append(args, *criteria.ToDate)
+		args = append(args, criteria.ToDate)
 	}
 
 	query += " ORDER BY created_at DESC"

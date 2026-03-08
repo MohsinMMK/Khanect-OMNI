@@ -150,21 +150,19 @@ func syntheticDepartmentSlots(department, date string, duration int) []SlotInfo 
 }
 
 func buildPendingBookingResponse(patientID string, slot SlotInfo, reason, token string) *BookingResponse {
-	draft := map[string]any{
-		"patient_id":       patientID,
-		"doctor_id":        slot.DoctorID,
-		"doctor_name":      slot.DoctorName,
-		"department":       slot.Department,
-		"scheduled_at":     slot.StartTime,
-		"duration_minutes": slot.DurationMinutes,
-		"reason":           reason,
-		"status":           "draft",
-	}
-
 	return &BookingResponse{
 		Status:            "pending_confirmation",
 		ConfirmationToken: token,
-		Draft:             draft,
+		Draft: &BookingDraft{
+			PatientID:       patientID,
+			DoctorID:        slot.DoctorID,
+			DoctorName:      slot.DoctorName,
+			Department:      slot.Department,
+			ScheduledAt:     slot.StartTime,
+			DurationMinutes: slot.DurationMinutes,
+			Reason:          reason,
+			Status:          "draft",
+		},
 		Message: fmt.Sprintf(
 			"Please confirm your appointment with %s on %s for %s. Reply with CONFIRM and token %s to proceed.",
 			slot.DoctorName,
@@ -257,10 +255,10 @@ func executeBookingConfirmation(ctx context.Context, service AppointmentService,
 			Status:        "booked",
 			AppointmentID: appt.ID.String(),
 			Message:       "Appointment rescheduled successfully.",
-			Details: map[string]any{
-				"scheduled_at":     appt.ScheduledAt.Format(time.RFC3339),
-				"duration_minutes": appt.DurationMinutes,
-				"provider_id":      appt.ProviderID.String(),
+			Details: &BookingDetails{
+				ScheduledAt:     appt.ScheduledAt.Format(time.RFC3339),
+				DurationMinutes: appt.DurationMinutes,
+				ProviderID:      appt.ProviderID.String(),
 			},
 		}, nil
 	default:
@@ -269,14 +267,14 @@ func executeBookingConfirmation(ctx context.Context, service AppointmentService,
 }
 
 func buildBookedResponse(appt *appointments.Appointment) *BookingResponse {
-	details := map[string]any{
-		"status":           string(appt.Status),
-		"scheduled_at":     appt.ScheduledAt.Format(time.RFC3339),
-		"duration_minutes": appt.DurationMinutes,
-		"provider_id":      appt.ProviderID.String(),
+	details := &BookingDetails{
+		Status:          string(appt.Status),
+		ScheduledAt:     appt.ScheduledAt.Format(time.RFC3339),
+		DurationMinutes: appt.DurationMinutes,
+		ProviderID:      appt.ProviderID.String(),
 	}
 	if appt.DepartmentID != nil {
-		details["department_id"] = *appt.DepartmentID
+		details.DepartmentID = *appt.DepartmentID
 	}
 
 	return &BookingResponse{
@@ -287,10 +285,11 @@ func buildBookedResponse(appt *appointments.Appointment) *BookingResponse {
 	}
 }
 
-func buildCancelledResponse(appointmentID string) map[string]any {
-	return map[string]any{
-		"status":         "cancelled",
-		"appointment_id": appointmentID,
+func buildCancelledResponse(appointmentID string) *BookingResponse {
+	return &BookingResponse{
+		Status:        "cancelled",
+		AppointmentID: appointmentID,
+		Message:       "Appointment cancelled successfully.",
 	}
 }
 

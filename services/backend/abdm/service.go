@@ -4,9 +4,11 @@ package abdm
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"net/http"
+	"sync"
 	"time"
 
 	"encore.dev/beta/auth"
@@ -19,13 +21,18 @@ import (
 )
 
 // Service provides ABDM operations.
+//
 //encore:service
 type Service struct {
-	client    *Client
-	repo      *Repository
-	security  *SecurityManager
-	config    *ABDMConfig
+	client   *Client
+	repo     *Repository
+	security *SecurityManager
+	config   *ABDMConfig
 }
+
+var dbABDM = sqldb.NewDatabase("abdm", sqldb.DatabaseConfig{
+	Migrations: "./migrations",
+})
 
 // initService initializes the ABDM service.
 var secrets struct {
@@ -61,16 +68,56 @@ func initService() (*Service, error) {
 		}
 	}
 
-	db := sqldb.NewDatabase("abdm", sqldb.DatabaseConfig{
-		// Encore will use the application's default database connection
-	})
-
 	return &Service{
 		client:   client,
-		repo:     NewRepository(db),
+		repo:     NewRepository(dbABDM),
 		security: security,
 		config:   config,
 	}, nil
+}
+
+var defaultABDMService = sync.OnceValues(initService)
+
+func getDefaultABDMService() (*Service, error) {
+	return defaultABDMService()
+}
+
+func writeABDMJSON(w http.ResponseWriter, status int, payload any) {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(status)
+	_ = json.NewEncoder(w).Encode(payload)
+}
+
+func writeABDMRawError(w http.ResponseWriter, err error) {
+	var encoreErr *errs.Error
+	if errors.As(err, &encoreErr) {
+		writeABDMJSON(w, encoreErr.Code.HTTPStatus(), map[string]any{
+			"code":    encoreErr.Code.String(),
+			"message": encoreErr.Message,
+			"details": encoreErr.Details,
+		})
+		return
+	}
+
+	rlog.Error("unexpected ABDM raw handler error", "error", err)
+	writeABDMJSON(w, http.StatusInternalServerError, map[string]any{
+		"code":    errs.Internal.String(),
+		"message": "internal error",
+		"details": nil,
+	})
+}
+
+func getDefaultABDMServiceForRaw(w http.ResponseWriter) (*Service, bool) {
+	service, err := getDefaultABDMService()
+	if err != nil {
+		rlog.Error("failed to initialize ABDM service", "error", err)
+		writeABDMRawError(w, &errs.Error{
+			Code:    errs.Internal,
+			Message: "failed to initialize ABDM service",
+		})
+		return nil, false
+	}
+	return service, true
 }
 
 // CreateABHA creates a new ABHA via ABDM gateway.
@@ -157,17 +204,17 @@ func (s *Service) LinkABHA(ctx context.Context, req *LinkABHARequest) (*LinkABHA
 
 	// Create ABHA record
 	record := &ABHARecord{
-		ID:         uuid.New(),
-		TenantID:   tenantID,
-		PatientID:  req.PatientID,
-		ABHANumber: req.ABHANumber,
+		ID:          uuid.New(),
+		TenantID:    tenantID,
+		PatientID:   req.PatientID,
+		ABHANumber:  req.ABHANumber,
 		ABHAAddress: req.ABHANumber + s.config.CMSuffix,
-		Status:     "LINKED",
-		LinkedAt:   time.Now(),
-		LinkedBy:   getUserID(ctx),
-		KYCStatus:  status.KYCStatus,
-		CreatedAt:  time.Now(),
-		UpdatedAt:  time.Now(),
+		Status:      "LINKED",
+		LinkedAt:    time.Now(),
+		LinkedBy:    getUserID(ctx),
+		KYCStatus:   status.KYCStatus,
+		CreatedAt:   time.Now(),
+		UpdatedAt:   time.Now(),
 	}
 
 	if err := s.repo.CreateABHARecord(ctx, record); err != nil {
@@ -267,7 +314,7 @@ func (s *Service) GetABHAStatus(ctx context.Context, id string) (*ABHAStatusResp
 
 // RequestConsent requests consent from a patient.
 //
-//encore:api method=POST path=/abdm/consent/request auth
+//encore:api method=POST path=/abdm/consent-requests auth
 func (s *Service) RequestConsent(ctx context.Context, req *ConsentRequest) (*ConsentResponse, error) {
 	tenantID, err := requireTenant(ctx)
 	if err != nil {
@@ -455,9 +502,9 @@ func (s *Service) RevokeConsent(ctx context.Context, id string) error {
 
 // ListPatientConsents lists consents for a patient.
 //
-//encore:api method=GET path=/abdm/consent/patient/:id auth
-func (s *Service) ListPatientConsents(ctx context.Context, id string, criteria *ConsentSearchCriteria) ([]ConsentArtifact, error) {
-	_, err := requireTenant(ctx)
+//encore:api method=GET path=/abdm/patients/:id/consents auth
+func (s *Service) ListPatientConsents(ctx context.Context, id string, criteria *ConsentSearchCriteria) (*ConsentListResponse, error) {
+	tenantID, err := requireTenant(ctx)
 	if err != nil {
 		return nil, err
 	}
@@ -473,7 +520,8 @@ func (s *Service) ListPatientConsents(ctx context.Context, id string, criteria *
 	if criteria == nil {
 		criteria = &ConsentSearchCriteria{Limit: 50, Offset: 0}
 	}
-	criteria.PatientID = patientID
+	criteria.PatientID = patientID.String()
+	criteria.TenantID = tenantID.String()
 
 	if criteria.Limit <= 0 || criteria.Limit > 100 {
 		criteria.Limit = 50
@@ -484,14 +532,34 @@ func (s *Service) ListPatientConsents(ctx context.Context, id string, criteria *
 		return nil, fmt.Errorf("failed to list consents: %w", err)
 	}
 
-	return consents, nil
+	return &ConsentListResponse{
+		Data:   consents,
+		Total:  len(consents),
+		Limit:  criteria.Limit,
+		Offset: criteria.Offset,
+	}, nil
 }
 
 // Callback Handlers
 
 // HandleHIPConsent handles consent notifications from ABDM (HIP role).
 //
-//encore:api method=POST path=/abdm/callback/hip/consent raw
+//encore:api public raw method=POST path=/abdm/callback/hip/consent
+func HandleHIPConsent(w http.ResponseWriter, req *http.Request) {
+	service, ok := getDefaultABDMServiceForRaw(w)
+	if !ok {
+		return
+	}
+
+	if err := service.HandleHIPConsent(req.Context(), req); err != nil {
+		writeABDMRawError(w, err)
+		return
+	}
+
+	w.WriteHeader(http.StatusOK)
+}
+
+// HandleHIPConsent handles consent notifications from ABDM (HIP role).
 func (s *Service) HandleHIPConsent(ctx context.Context, req *http.Request) error {
 	body, err := io.ReadAll(req.Body)
 	if err != nil {
@@ -560,7 +628,28 @@ func (s *Service) HandleHIPConsent(ctx context.Context, req *http.Request) error
 
 // HandleHIPDataRequest handles data requests from ABDM (HIP role).
 //
-//encore:api method=POST path=/abdm/callback/hip/data raw
+//encore:api public raw method=POST path=/abdm/callback/hip/data
+func HandleHIPDataRequest(w http.ResponseWriter, req *http.Request) {
+	service, ok := getDefaultABDMServiceForRaw(w)
+	if !ok {
+		return
+	}
+
+	response, err := service.HandleHIPDataRequest(req.Context(), req)
+	if err != nil {
+		writeABDMRawError(w, err)
+		return
+	}
+
+	if response == nil {
+		w.WriteHeader(http.StatusOK)
+		return
+	}
+
+	writeABDMJSON(w, http.StatusOK, response)
+}
+
+// HandleHIPDataRequest handles data requests from ABDM (HIP role).
 func (s *Service) HandleHIPDataRequest(ctx context.Context, req *http.Request) (*HIPDataResponse, error) {
 	body, err := io.ReadAll(req.Body)
 	if err != nil {
@@ -676,7 +765,22 @@ func (s *Service) HandleHIPDataRequest(ctx context.Context, req *http.Request) (
 
 // HandleHIUNotify handles notifications from ABDM (HIU role).
 //
-//encore:api method=POST path=/abdm/callback/hiu/notify raw
+//encore:api public raw method=POST path=/abdm/callback/hiu/notify
+func HandleHIUNotify(w http.ResponseWriter, req *http.Request) {
+	service, ok := getDefaultABDMServiceForRaw(w)
+	if !ok {
+		return
+	}
+
+	if err := service.HandleHIUNotify(req.Context(), req); err != nil {
+		writeABDMRawError(w, err)
+		return
+	}
+
+	w.WriteHeader(http.StatusOK)
+}
+
+// HandleHIUNotify handles notifications from ABDM (HIU role).
 func (s *Service) HandleHIUNotify(ctx context.Context, req *http.Request) error {
 	body, err := io.ReadAll(req.Body)
 	if err != nil {
@@ -755,7 +859,22 @@ func (s *Service) HandleHIUNotify(ctx context.Context, req *http.Request) error 
 
 // HandleGatewayError handles error callbacks from ABDM gateway.
 //
-//encore:api method=POST path=/abdm/callback/gateway/error raw
+//encore:api public raw method=POST path=/abdm/callback/gateway/error
+func HandleGatewayError(w http.ResponseWriter, req *http.Request) {
+	service, ok := getDefaultABDMServiceForRaw(w)
+	if !ok {
+		return
+	}
+
+	if err := service.HandleGatewayError(req.Context(), req); err != nil {
+		writeABDMRawError(w, err)
+		return
+	}
+
+	w.WriteHeader(http.StatusOK)
+}
+
+// HandleGatewayError handles error callbacks from ABDM gateway.
 func (s *Service) HandleGatewayError(ctx context.Context, req *http.Request) error {
 	body, err := io.ReadAll(req.Body)
 	if err != nil {

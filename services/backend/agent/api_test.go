@@ -47,7 +47,7 @@ func TestNewAgentJob(t *testing.T) {
 	req := &DeepWorkRequest{
 		Goal:         "Draft operational summary",
 		AgentName:    "orchestrator",
-		Context:      map[string]any{"department": "ops"},
+		ContextJSON:  `{"department":"ops"}`,
 		MaxSteps:     5,
 		MaxCostCents: 1000,
 	}

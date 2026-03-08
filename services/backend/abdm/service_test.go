@@ -92,8 +92,8 @@ func (m *mockRepository) GetConsentArtifactByConsentID(ctx context.Context, tena
 func (m *mockRepository) ListPatientConsents(ctx context.Context, criteria *ConsentSearchCriteria) ([]ConsentArtifact, error) {
 	var results []ConsentArtifact
 	for _, artifact := range m.consentArtifacts {
-		if artifact.PatientID == criteria.PatientID {
-			if criteria.Status == nil || artifact.Status == *criteria.Status {
+		if artifact.PatientID.String() == criteria.PatientID {
+			if criteria.Status == "" || string(artifact.Status) == criteria.Status {
 				results = append(results, *artifact)
 			}
 		}
@@ -710,7 +710,8 @@ func TestMockRepository_ConsentOperations(t *testing.T) {
 
 	// Test List
 	criteria := &ConsentSearchCriteria{
-		PatientID: patientID,
+		TenantID:  tenantID.String(),
+		PatientID: patientID.String(),
 		Limit:     10,
 	}
 	consents, err := repo.ListPatientConsents(ctx, criteria)

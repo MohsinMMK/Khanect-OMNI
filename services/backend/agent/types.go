@@ -129,8 +129,27 @@ type DepartmentRecommendation struct {
 }
 
 type TriageRequest struct {
-	Symptoms       []string       `json:"symptoms"`
-	PatientContext map[string]any `json:"patient_context,omitempty"`
+	Symptoms           []string `json:"symptoms"`
+	PatientContextJSON string   `json:"patient_context_json,omitempty"`
+}
+
+type BookingDraft struct {
+	PatientID       string `json:"patient_id,omitempty"`
+	DoctorID        string `json:"doctor_id,omitempty"`
+	DoctorName      string `json:"doctor_name,omitempty"`
+	Department      string `json:"department,omitempty"`
+	ScheduledAt     string `json:"scheduled_at,omitempty"`
+	DurationMinutes int    `json:"duration_minutes,omitempty"`
+	Reason          string `json:"reason,omitempty"`
+	Status          string `json:"status,omitempty"`
+}
+
+type BookingDetails struct {
+	Status          string `json:"status,omitempty"`
+	ScheduledAt     string `json:"scheduled_at,omitempty"`
+	DurationMinutes int    `json:"duration_minutes,omitempty"`
+	ProviderID      string `json:"provider_id,omitempty"`
+	DepartmentID    string `json:"department_id,omitempty"`
 }
 
 type TriageResponse struct {
@@ -177,12 +196,12 @@ type BookingRequest struct {
 }
 
 type BookingResponse struct {
-	Status            string         `json:"status"`
-	AppointmentID     string         `json:"appointment_id,omitempty"`
-	ConfirmationToken string         `json:"confirmation_token,omitempty"`
-	Draft             map[string]any `json:"draft,omitempty"`
-	Message           string         `json:"message"`
-	Details           map[string]any `json:"details,omitempty"`
+	Status            string          `json:"status"`
+	AppointmentID     string          `json:"appointment_id,omitempty"`
+	ConfirmationToken string          `json:"confirmation_token,omitempty"`
+	Draft             *BookingDraft   `json:"draft,omitempty"`
+	Message           string          `json:"message"`
+	Details           *BookingDetails `json:"details,omitempty"`
 }
 
 type CancelBookingRequest struct {
@@ -233,11 +252,11 @@ type BookingConfirmation struct {
 }
 
 type DeepWorkRequest struct {
-	Goal         string         `json:"goal"`
-	AgentName    string         `json:"agent_name,omitempty"`
-	Context      map[string]any `json:"context,omitempty"`
-	MaxSteps     int            `json:"max_steps,omitempty"`
-	MaxCostCents int            `json:"max_cost_cents,omitempty"`
+	Goal         string `json:"goal"`
+	AgentName    string `json:"agent_name,omitempty"`
+	ContextJSON  string `json:"context_json,omitempty"`
+	MaxSteps     int    `json:"max_steps,omitempty"`
+	MaxCostCents int    `json:"max_cost_cents,omitempty"`
 }
 
 const (
@@ -256,8 +275,8 @@ func (r *DeepWorkRequest) Normalize() {
 	if r.MaxCostCents <= 0 {
 		r.MaxCostCents = DefaultDeepWorkMaxCostCents
 	}
-	if r.Context == nil {
-		r.Context = map[string]any{}
+	if strings.TrimSpace(r.ContextJSON) == "" {
+		r.ContextJSON = "{}"
 	}
 }
 

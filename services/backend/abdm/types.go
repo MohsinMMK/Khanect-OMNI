@@ -430,12 +430,20 @@ func (r *ConsentRequest) Validate() error {
 
 // ConsentSearchCriteria for listing patient consents.
 type ConsentSearchCriteria struct {
-	PatientID   uuid.UUID
-	Status      *ConsentStatus
-	FromDate    *time.Time
-	ToDate      *time.Time
-	Limit       int
-	Offset      int
+	TenantID  string `json:"-"`
+	PatientID string `json:"patient_id,omitempty"`
+	Status    string `json:"status,omitempty"`
+	FromDate  string `json:"from_date,omitempty"`
+	ToDate    string `json:"to_date,omitempty"`
+	Limit     int    `json:"limit"`
+	Offset    int    `json:"offset"`
+}
+
+type ConsentListResponse struct {
+	Data   []ConsentArtifact `json:"data"`
+	Total  int               `json:"total"`
+	Limit  int               `json:"limit"`
+	Offset int               `json:"offset"`
 }
 
 // CallbackLog represents a logged callback for idempotency.

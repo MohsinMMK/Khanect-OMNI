@@ -12,7 +12,7 @@ import (
 
 // Enqueue adds a new job to the queue.
 //
-//encore:api method=POST path=/jobs/enqueue auth
+//encore:api method=POST path=/job-actions/enqueue auth
 func (s *Service) Enqueue(ctx context.Context, req *EnqueueRequest) (*EnqueueResponse, error) {
 	tenantID, err := requireTenant(ctx)
 	if err != nil {

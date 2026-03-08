@@ -8,7 +8,7 @@ import (
 func TestTriageAssessEmergencySymptoms(t *testing.T) {
 	engine := NewTriageEngine()
 
-	response, err := engine.Assess([]string{"Chest pain", "difficulty breathing"}, nil)
+	response, err := engine.Assess([]string{"Chest pain", "difficulty breathing"}, "")
 	if err != nil {
 		t.Fatalf("Assess() error = %v", err)
 	}

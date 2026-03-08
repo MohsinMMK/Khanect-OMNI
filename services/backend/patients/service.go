@@ -23,16 +23,13 @@ type Service struct {
 	db *sqldb.Database
 }
 
-var defaultService *Service
+var dbPatients = sqldb.NewDatabase("patients", sqldb.DatabaseConfig{
+	Migrations: "./migrations",
+})
 
 // initService initializes the patients service with its database.
 func initService() (*Service, error) {
-	db := sqldb.NewDatabase("patients", sqldb.DatabaseConfig{
-		Migrations: "./migrations",
-	})
-	service := &Service{db: db}
-	setDefaultService(service)
-	return service, nil
+	return &Service{db: dbPatients}, nil
 }
 
 // CreatePatientRequest represents a create request.
@@ -333,17 +330,6 @@ func (s *Service) ListPatients(ctx context.Context, criteria *PatientSearchCrite
 		Limit:    criteria.Limit,
 		Offset:   criteria.Offset,
 	}, nil
-}
-
-func setDefaultService(service *Service) {
-	defaultService = service
-}
-
-func getDefaultService() (*Service, error) {
-	if defaultService != nil {
-		return defaultService, nil
-	}
-	return initService()
 }
 
 // Helper functions

@@ -135,6 +135,7 @@ func JWTMiddleware(config *AuthGatewayConfig) middleware.Signature {
 	}
 }
 
+//encore:authhandler
 // EncoreAuthHandler implements Encore's auth handler.
 func EncoreAuthHandler(ctx context.Context, token string) (auth.UID, *UserContext, error) {
 	config := DefaultConfig()

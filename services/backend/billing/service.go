@@ -16,17 +16,19 @@ import (
 )
 
 // Service provides billing operations.
+//
 //encore:service
 type Service struct {
 	db *sqldb.Database
 }
 
+var dbBilling = sqldb.NewDatabase("billing", sqldb.DatabaseConfig{
+	Migrations: "./migrations",
+})
+
 // initService initializes the billing service with its database.
 func initService() (*Service, error) {
-	db := sqldb.NewDatabase("billing", sqldb.DatabaseConfig{
-		Migrations: "./migrations",
-	})
-	return &Service{db: db}, nil
+	return &Service{db: dbBilling}, nil
 }
 
 // ================== Invoice Endpoints ==================
@@ -420,30 +422,30 @@ func (s *Service) ListInvoices(ctx context.Context, criteria *InvoiceListCriteri
 		query += fmt.Sprintf(" AND status = ANY($%d)", argN)
 		args = append(args, criteria.Status)
 	}
-	if criteria.FromDate != nil {
+	if criteria.FromDate != "" {
 		argN++
 		query += fmt.Sprintf(" AND invoice_date >= $%d", argN)
-		args = append(args, *criteria.FromDate)
+		args = append(args, criteria.FromDate)
 	}
-	if criteria.ToDate != nil {
+	if criteria.ToDate != "" {
 		argN++
 		query += fmt.Sprintf(" AND invoice_date <= $%d", argN)
-		args = append(args, *criteria.ToDate)
+		args = append(args, criteria.ToDate)
 	}
-	if criteria.MinAmount != nil {
+	if criteria.MinAmount != 0 {
 		argN++
 		query += fmt.Sprintf(" AND total_amount >= $%d", argN)
-		args = append(args, RupeesToPaisa(*criteria.MinAmount))
+		args = append(args, RupeesToPaisa(criteria.MinAmount))
 	}
-	if criteria.MaxAmount != nil {
+	if criteria.MaxAmount != 0 {
 		argN++
 		query += fmt.Sprintf(" AND total_amount <= $%d", argN)
-		args = append(args, RupeesToPaisa(*criteria.MaxAmount))
+		args = append(args, RupeesToPaisa(criteria.MaxAmount))
 	}
-	if criteria.InvoiceNumber != nil {
+	if criteria.InvoiceNumber != "" {
 		argN++
 		query += fmt.Sprintf(" AND invoice_number = $%d", argN)
-		args = append(args, *criteria.InvoiceNumber)
+		args = append(args, criteria.InvoiceNumber)
 	}
 
 	query += fmt.Sprintf(" ORDER BY created_at DESC LIMIT $%d OFFSET $%d", argN+1, argN+2)
@@ -744,20 +746,20 @@ func (s *Service) ListPayments(ctx context.Context, criteria *PaymentListCriteri
 		query += fmt.Sprintf(" AND patient_id = $%d", argN)
 		args = append(args, criteria.PatientID)
 	}
-	if criteria.Method != nil {
+	if criteria.Method != "" {
 		argN++
 		query += fmt.Sprintf(" AND method = $%d", argN)
-		args = append(args, *criteria.Method)
+		args = append(args, criteria.Method)
 	}
-	if criteria.FromDate != nil {
+	if criteria.FromDate != "" {
 		argN++
 		query += fmt.Sprintf(" AND payment_date >= $%d", argN)
-		args = append(args, *criteria.FromDate)
+		args = append(args, criteria.FromDate)
 	}
-	if criteria.ToDate != nil {
+	if criteria.ToDate != "" {
 		argN++
 		query += fmt.Sprintf(" AND payment_date <= $%d", argN)
-		args = append(args, *criteria.ToDate)
+		args = append(args, criteria.ToDate)
 	}
 
 	query += fmt.Sprintf(" ORDER BY created_at DESC LIMIT $%d OFFSET $%d", argN+1, argN+2)
@@ -1085,10 +1087,10 @@ func (s *Service) ListInsuranceClaims(ctx context.Context, criteria *ClaimListCr
 		query += fmt.Sprintf(" AND status = ANY($%d)", argN)
 		args = append(args, criteria.Status)
 	}
-	if criteria.ClaimNumber != nil {
+	if criteria.ClaimNumber != "" {
 		argN++
 		query += fmt.Sprintf(" AND claim_number = $%d", argN)
-		args = append(args, *criteria.ClaimNumber)
+		args = append(args, criteria.ClaimNumber)
 	}
 
 	query += fmt.Sprintf(" ORDER BY created_at DESC LIMIT $%d OFFSET $%d", argN+1, argN+2)

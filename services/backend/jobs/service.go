@@ -15,14 +15,14 @@ type Service struct {
 	worker *Worker
 }
 
+var dbJobs = sqldb.NewDatabase("jobs", sqldb.DatabaseConfig{
+	Migrations: "./migrations",
+})
+
 var defaultService *Service
 
 func initService() (*Service, error) {
-	db := sqldb.NewDatabase("jobs", sqldb.DatabaseConfig{
-		Migrations: "./migrations",
-	})
-
-	repo := NewRepository(db)
+	repo := NewRepository(dbJobs)
 	worker := NewWorker(repo, 2*time.Second)
 	worker.RegisterQueue("default")
 	worker.Start(context.Background())

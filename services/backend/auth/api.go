@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"net/http"
+	"sync"
 	"time"
 
 	"encore.dev/beta/errs"
@@ -13,6 +14,7 @@ import (
 )
 
 // Service provides auth gateway API operations.
+//
 //encore:service
 type Service struct {
 	verifier     *TokenVerifier
@@ -55,19 +57,19 @@ type IntrospectRequest struct {
 
 // IntrospectResponse represents a token introspection response (RFC 7662 compliant)
 type IntrospectResponse struct {
-	Active    bool       `json:"active"`
-	Scope     string     `json:"scope,omitempty"`
-	ClientID  string     `json:"client_id,omitempty"`
-	Username  string     `json:"username,omitempty"`
-	TokenType string     `json:"token_type"`
-	Exp       int64      `json:"exp,omitempty"`
-	Iat       int64      `json:"iat,omitempty"`
-	Nbf       int64      `json:"nbf,omitempty"`
-	Sub       string     `json:"sub,omitempty"`
-	Aud       []string   `json:"aud,omitempty"`
-	Iss       string     `json:"iss,omitempty"`
-	Jti       string     `json:"jti,omitempty"`
-	
+	Active    bool     `json:"active"`
+	Scope     string   `json:"scope,omitempty"`
+	ClientID  string   `json:"client_id,omitempty"`
+	Username  string   `json:"username,omitempty"`
+	TokenType string   `json:"token_type"`
+	Exp       int64    `json:"exp,omitempty"`
+	Iat       int64    `json:"iat,omitempty"`
+	Nbf       int64    `json:"nbf,omitempty"`
+	Sub       string   `json:"sub,omitempty"`
+	Aud       []string `json:"aud,omitempty"`
+	Iss       string   `json:"iss,omitempty"`
+	Jti       string   `json:"jti,omitempty"`
+
 	// Custom Khanect claims
 	TenantID string `json:"x-tenant-id,omitempty"`
 	Role     string `json:"x-role,omitempty"`
@@ -144,8 +146,25 @@ func initService() (*Service, error) {
 	}, nil
 }
 
+var defaultAuthService = sync.OnceValues(initService)
+
+func getDefaultAuthService() (*Service, error) {
+	return defaultAuthService()
+}
+
 // encore:api public raw path=/auth/health
-// HealthCheck returns the health status of the auth service
+func HealthCheck(w http.ResponseWriter, req *http.Request) {
+	service, err := getDefaultAuthService()
+	if err != nil {
+		rlog.Error("failed to initialize auth service", "error", err)
+		http.Error(w, http.StatusText(http.StatusInternalServerError), http.StatusInternalServerError)
+		return
+	}
+
+	service.HealthCheck(req.Context(), w, req)
+}
+
+// HealthCheck returns the health status of the auth service.
 func (s *Service) HealthCheck(ctx context.Context, w http.ResponseWriter, req *http.Request) {
 	_ = ctx
 	_ = req
@@ -165,9 +184,9 @@ func (s *Service) HealthCheck(ctx context.Context, w http.ResponseWriter, req *h
 		Version:   "1.0.0",
 		Timestamp: time.Now().UTC(),
 		Checks: map[string]string{
-			"jwt_verifier":    verifierStatus,
-			"token_service":   tokenServiceStatus,
-			"middleware":      "ok",
+			"jwt_verifier":  verifierStatus,
+			"token_service": tokenServiceStatus,
+			"middleware":    "ok",
 		},
 	}
 

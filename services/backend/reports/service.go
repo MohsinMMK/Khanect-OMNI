@@ -5,6 +5,7 @@ import (
 	"context"
 	"database/sql"
 	"fmt"
+	"strconv"
 	"time"
 
 	"encore.dev/beta/auth"
@@ -16,17 +17,19 @@ import (
 )
 
 // Service provides report generation operations.
+//
 //encore:service
 type Service struct {
 	db *sqldb.Database
 }
 
+var dbReports = sqldb.NewDatabase("reports", sqldb.DatabaseConfig{
+	Migrations: "./migrations",
+})
+
 // initService initializes the reports service with its database.
 func initService() (*Service, error) {
-	db := sqldb.NewDatabase("reports", sqldb.DatabaseConfig{
-		Migrations: "./migrations",
-	})
-	return &Service{db: db}, nil
+	return &Service{db: dbReports}, nil
 }
 
 // GenerateInventorySummary generates a comprehensive inventory summary report.
@@ -195,8 +198,8 @@ func (s *Service) GenerateUsageReport(ctx context.Context, req *GenerateReportRe
 	}
 
 	startDate, endDate, err := ParsePeriod(
-		getStringOrDefault(req.StartDate, ""),
-		getStringOrDefault(req.EndDate, ""),
+		req.StartDate,
+		req.EndDate,
 	)
 	if err != nil {
 		return nil, &errs.Error{Code: errs.InvalidArgument, Message: err.Error()}
@@ -431,8 +434,8 @@ func (s *Service) GenerateStockMovementReport(ctx context.Context, req *Generate
 	}
 
 	startDate, endDate, err := ParsePeriod(
-		getStringOrDefault(req.StartDate, ""),
-		getStringOrDefault(req.EndDate, ""),
+		req.StartDate,
+		req.EndDate,
 	)
 	if err != nil {
 		return nil, &errs.Error{Code: errs.InvalidArgument, Message: err.Error()}
@@ -528,7 +531,7 @@ func (s *Service) GenerateStockMovementReport(ctx context.Context, req *Generate
 // ListReportHistory returns previously generated reports.
 //
 //encore:api method=GET path=/reports/history
-func (s *Service) ListReportHistory(ctx context.Context, criteria *ReportListCriteria) ([]ReportMetadata, error) {
+func (s *Service) ListReportHistory(ctx context.Context, criteria *ReportListCriteria) (*ReportHistoryResponse, error) {
 	tenantID, err := requireTenant(ctx)
 	if err != nil {
 		return nil, err
@@ -550,6 +553,9 @@ func (s *Service) ListReportHistory(ctx context.Context, criteria *ReportListCri
 	argN := 1
 
 	if criteria.ReportType != "" {
+		if !IsValidReportType(criteria.ReportType) {
+			return nil, &errs.Error{Code: errs.InvalidArgument, Message: "invalid report_type"}
+		}
 		argN++
 		query += fmt.Sprintf(" AND report_type = $%d", argN)
 		args = append(args, criteria.ReportType)
@@ -585,7 +591,10 @@ func (s *Service) ListReportHistory(ctx context.Context, criteria *ReportListCri
 		reports = append(reports, r)
 	}
 
-	return reports, nil
+	return &ReportHistoryResponse{
+		Data:  reports,
+		Total: len(reports),
+	}, nil
 }
 
 // ---- Scheduled Reports (stub implementations for Phase 16) ----
@@ -670,10 +679,14 @@ func (s *Service) ListScheduledReports(ctx context.Context, criteria *ScheduledR
 	args := []interface{}{tenantID}
 	argN := 1
 
-	if criteria.IsActive != nil {
+	if criteria.IsActive != "" {
 		argN++
+		active, err := strconv.ParseBool(criteria.IsActive)
+		if err != nil {
+			return nil, &errs.Error{Code: errs.InvalidArgument, Message: "is_active must be true or false"}
+		}
 		query += fmt.Sprintf(" AND is_active = $%d", argN)
-		args = append(args, *criteria.IsActive)
+		args = append(args, active)
 	}
 
 	query += fmt.Sprintf(" ORDER BY created_at DESC LIMIT $%d OFFSET $%d", argN+1, argN+2)
@@ -835,11 +848,4 @@ func getUserID(ctx context.Context) uuid.UUID {
 	}
 	uid, _ := uuid.Parse(string(userID))
 	return uid
-}
-
-func getStringOrDefault(s *string, defaultValue string) string {
-	if s == nil {
-		return defaultValue
-	}
-	return *s
 }

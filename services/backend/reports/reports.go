@@ -42,70 +42,70 @@ func IsValidReportType(s string) bool {
 
 // ScheduledReport represents a scheduled report configuration.
 type ScheduledReport struct {
-	ID          uuid.UUID    `json:"id"`
-	TenantID    uuid.UUID    `json:"tenant_id"`
-	Name        string       `json:"name"`
-	ReportType  ReportType   `json:"report_type"`
-	Format      ReportFormat `json:"format"`
-	Schedule    string       `json:"schedule"` // cron expression
-	Recipients  []string     `json:"recipients"`
-	Parameters  *ReportParameters `json:"parameters,omitempty"`
-	IsActive    bool         `json:"is_active"`
-	LastRunAt   *time.Time   `json:"last_run_at,omitempty"`
-	NextRunAt   *time.Time   `json:"next_run_at,omitempty"`
-	CreatedAt   time.Time    `json:"created_at"`
-	UpdatedAt   time.Time    `json:"updated_at"`
-	CreatedBy   uuid.UUID    `json:"created_by"`
+	ID         uuid.UUID         `json:"id"`
+	TenantID   uuid.UUID         `json:"tenant_id"`
+	Name       string            `json:"name"`
+	ReportType ReportType        `json:"report_type"`
+	Format     ReportFormat      `json:"format"`
+	Schedule   string            `json:"schedule"` // cron expression
+	Recipients []string          `json:"recipients"`
+	Parameters *ReportParameters `json:"parameters,omitempty"`
+	IsActive   bool              `json:"is_active"`
+	LastRunAt  *time.Time        `json:"last_run_at,omitempty"`
+	NextRunAt  *time.Time        `json:"next_run_at,omitempty"`
+	CreatedAt  time.Time         `json:"created_at"`
+	UpdatedAt  time.Time         `json:"updated_at"`
+	CreatedBy  uuid.UUID         `json:"created_by"`
 }
 
 // ReportParameters contains configurable report parameters.
 type ReportParameters struct {
-	Category   *string `json:"category,omitempty"`
-	Location   *string `json:"location,omitempty"`
-	StartDate  *string `json:"start_date,omitempty"`
-	EndDate    *string `json:"end_date,omitempty"`
+	Category  *string `json:"category,omitempty"`
+	Location  *string `json:"location,omitempty"`
+	StartDate *string `json:"start_date,omitempty"`
+	EndDate   *string `json:"end_date,omitempty"`
 }
 
 // ---- Inventory Reports ----
 
 // InventorySummaryReport provides a high-level overview of inventory.
 type InventorySummaryReport struct {
-	GeneratedAt      time.Time                 `json:"generated_at"`
-	TenantID         uuid.UUID                 `json:"tenant_id"`
-	TotalItems       int                       `json:"total_items"`
-	TotalCategories  int                       `json:"total_categories"`
-	TotalValue       int64                     `json:"total_value"`      // paisa
-	LowStockItems    int                       `json:"low_stock_items"`
-	OutOfStockItems  int                       `json:"out_of_stock_items"`
-	CategorySummary  []CategorySummary         `json:"category_summary"`
-	LocationSummary  []LocationSummary         `json:"location_summary"`
+	GeneratedAt     time.Time         `json:"generated_at"`
+	TenantID        uuid.UUID         `json:"tenant_id"`
+	TotalItems      int               `json:"total_items"`
+	TotalCategories int               `json:"total_categories"`
+	TotalValue      int64             `json:"total_value"` // paisa
+	LowStockItems   int               `json:"low_stock_items"`
+	OutOfStockItems int               `json:"out_of_stock_items"`
+	CategorySummary []CategorySummary `json:"category_summary"`
+	LocationSummary []LocationSummary `json:"location_summary"`
 }
 
 // CategorySummary represents summary by category.
 type CategorySummary struct {
-	Category        string `json:"category"`
-	ItemCount       int    `json:"item_count"`
-	TotalQuantity   int    `json:"total_quantity"`
-	TotalValue      int64  `json:"total_value"`     // paisa
-	LowStockCount   int    `json:"low_stock_count"`
+	Category      string `json:"category"`
+	ItemCount     int    `json:"item_count"`
+	TotalQuantity int    `json:"total_quantity"`
+	TotalValue    int64  `json:"total_value"` // paisa
+	LowStockCount int    `json:"low_stock_count"`
 }
 
 // LocationSummary represents summary by location.
 type LocationSummary struct {
-	Location        string `json:"location"`
-	ItemCount       int    `json:"item_count"`
-	TotalQuantity   int    `json:"total_quantity"`
-	TotalValue      int64  `json:"total_value"`     // paisa
-	LowStockCount   int    `json:"low_stock_count"`
+	Location      string `json:"location"`
+	ItemCount     int    `json:"item_count"`
+	TotalQuantity int    `json:"total_quantity"`
+	TotalValue    int64  `json:"total_value"` // paisa
+	LowStockCount int    `json:"low_stock_count"`
 }
 
 // LowStockReport lists items below reorder point.
 type LowStockReport struct {
-	GeneratedAt    time.Time         `json:"generated_at"`
-	TenantID       uuid.UUID         `json:"tenant_id"`
-	TotalItems     int               `json:"total_items"`
-	TotalValue     int64             `json:"total_value_at_risk"` // paisa
-	Items          []LowStockItem    `json:"items"`
+	GeneratedAt time.Time      `json:"generated_at"`
+	TenantID    uuid.UUID      `json:"tenant_id"`
+	TotalItems  int            `json:"total_items"`
+	TotalValue  int64          `json:"total_value_at_risk"` // paisa
+	Items       []LowStockItem `json:"items"`
 }
 
 // LowStockItem represents a single low stock item in report.
@@ -124,32 +124,32 @@ type LowStockItem struct {
 
 // UsageReport represents consumption over time.
 type UsageReport struct {
-	GeneratedAt      time.Time          `json:"generated_at"`
-	TenantID         uuid.UUID          `json:"tenant_id"`
-	PeriodStart      string             `json:"period_start"`
-	PeriodEnd        string             `json:"period_end"`
-	TotalConsumed    int                `json:"total_consumed"`
-	TotalValue       int64              `json:"total_value"`     // paisa
-	DailyBreakdown   []DailyUsage       `json:"daily_breakdown"`
-	CategoryBreakdown []CategoryUsage   `json:"category_breakdown"`
-	TopItems         []ItemUsage        `json:"top_items"`
+	GeneratedAt       time.Time       `json:"generated_at"`
+	TenantID          uuid.UUID       `json:"tenant_id"`
+	PeriodStart       string          `json:"period_start"`
+	PeriodEnd         string          `json:"period_end"`
+	TotalConsumed     int             `json:"total_consumed"`
+	TotalValue        int64           `json:"total_value"` // paisa
+	DailyBreakdown    []DailyUsage    `json:"daily_breakdown"`
+	CategoryBreakdown []CategoryUsage `json:"category_breakdown"`
+	TopItems          []ItemUsage     `json:"top_items"`
 }
 
 // DailyUsage represents usage for a single day.
 type DailyUsage struct {
-	Date        string `json:"date"`
-	ItemsUsed   int    `json:"items_used"`
-	TotalQty    int    `json:"total_quantity"`
-	TotalValue  int64  `json:"total_value"`     // paisa
+	Date       string `json:"date"`
+	ItemsUsed  int    `json:"items_used"`
+	TotalQty   int    `json:"total_quantity"`
+	TotalValue int64  `json:"total_value"` // paisa
 }
 
 // CategoryUsage represents usage by category.
 type CategoryUsage struct {
-	Category    string `json:"category"`
-	ItemsUsed   int    `json:"items_used"`
-	TotalQty    int    `json:"total_quantity"`
-	TotalValue  int64  `json:"total_value"`     // paisa
-	Percentage  float64 `json:"percentage"`
+	Category   string  `json:"category"`
+	ItemsUsed  int     `json:"items_used"`
+	TotalQty   int     `json:"total_quantity"`
+	TotalValue int64   `json:"total_value"` // paisa
+	Percentage float64 `json:"percentage"`
 }
 
 // ItemUsage represents usage for a specific item.
@@ -159,7 +159,7 @@ type ItemUsage struct {
 	SKU          string    `json:"sku"`
 	Category     string    `json:"category"`
 	TotalQty     int       `json:"total_quantity"`
-	TotalValue   int64     `json:"total_value"`     // paisa
+	TotalValue   int64     `json:"total_value"` // paisa
 	Transactions int       `json:"transaction_count"`
 }
 
@@ -176,74 +176,74 @@ type ValuationReport struct {
 
 // CategoryValuation represents valuation by category.
 type CategoryValuation struct {
-	Category       string `json:"category"`
-	ItemCount      int    `json:"item_count"`
-	TotalQuantity  int    `json:"total_quantity"`
-	TotalValue     int64  `json:"total_value"`     // paisa
-	AvgUnitCost    int64  `json:"avg_unit_cost"`   // paisa
-	Percentage     float64 `json:"percentage"`
+	Category      string  `json:"category"`
+	ItemCount     int     `json:"item_count"`
+	TotalQuantity int     `json:"total_quantity"`
+	TotalValue    int64   `json:"total_value"`   // paisa
+	AvgUnitCost   int64   `json:"avg_unit_cost"` // paisa
+	Percentage    float64 `json:"percentage"`
 }
 
 // LocationValuation represents valuation by location.
 type LocationValuation struct {
-	Location       string `json:"location"`
-	ItemCount      int    `json:"item_count"`
-	TotalQuantity  int    `json:"total_quantity"`
-	TotalValue     int64  `json:"total_value"`     // paisa
-	AvgUnitCost    int64  `json:"avg_unit_cost"`   // paisa
+	Location      string `json:"location"`
+	ItemCount     int    `json:"item_count"`
+	TotalQuantity int    `json:"total_quantity"`
+	TotalValue    int64  `json:"total_value"`   // paisa
+	AvgUnitCost   int64  `json:"avg_unit_cost"` // paisa
 }
 
 // StockMovementReport tracks all adjustments.
 type StockMovementReport struct {
-	GeneratedAt      time.Time           `json:"generated_at"`
-	TenantID         uuid.UUID           `json:"tenant_id"`
-	PeriodStart      string              `json:"period_start"`
-	PeriodEnd        string              `json:"period_end"`
-	TotalMovements   int                 `json:"total_movements"`
-	NetChange        int                 `json:"net_change"`
-	MovementSummary  []MovementSummary   `json:"movement_summary"`
-	DailyMovements   []DailyMovement     `json:"daily_movements"`
+	GeneratedAt     time.Time         `json:"generated_at"`
+	TenantID        uuid.UUID         `json:"tenant_id"`
+	PeriodStart     string            `json:"period_start"`
+	PeriodEnd       string            `json:"period_end"`
+	TotalMovements  int               `json:"total_movements"`
+	NetChange       int               `json:"net_change"`
+	MovementSummary []MovementSummary `json:"movement_summary"`
+	DailyMovements  []DailyMovement   `json:"daily_movements"`
 }
 
 // MovementSummary aggregates by reason.
 type MovementSummary struct {
-	Reason       string `json:"reason"`
-	Count        int    `json:"count"`
-	TotalIn      int    `json:"total_in"`
-	TotalOut     int    `json:"total_out"`
-	NetChange    int    `json:"net_change"`
+	Reason    string `json:"reason"`
+	Count     int    `json:"count"`
+	TotalIn   int    `json:"total_in"`
+	TotalOut  int    `json:"total_out"`
+	NetChange int    `json:"net_change"`
 }
 
 // DailyMovement represents movements for a single day.
 type DailyMovement struct {
-	Date        string `json:"date"`
-	Movements   int    `json:"movements"`
-	NetChange   int    `json:"net_change"`
+	Date      string `json:"date"`
+	Movements int    `json:"movements"`
+	NetChange int    `json:"net_change"`
 }
 
 // ---- Request/Response Types ----
 
 type GenerateReportRequest struct {
-	ReportType ReportType       `json:"report_type"`
-	Format     *ReportFormat    `json:"format,omitempty"`
-	StartDate  *string          `json:"start_date,omitempty"`
-	EndDate    *string          `json:"end_date,omitempty"`
-	Category   *string          `json:"category,omitempty"`
-	Location   *string          `json:"location,omitempty"`
+	ReportType string `json:"report_type"`
+	Format     string `json:"format,omitempty"`
+	StartDate  string `json:"start_date,omitempty"`
+	EndDate    string `json:"end_date,omitempty"`
+	Category   string `json:"category,omitempty"`
+	Location   string `json:"location,omitempty"`
 }
 
 type ReportListCriteria struct {
-	ReportType ReportType `json:"report_type,omitempty"`
-	FromDate   string     `json:"from_date,omitempty"`
-	ToDate     string     `json:"to_date,omitempty"`
-	Page       int        `json:"page"`
-	Limit      int        `json:"limit"`
+	ReportType string `json:"report_type,omitempty"`
+	FromDate   string `json:"from_date,omitempty"`
+	ToDate     string `json:"to_date,omitempty"`
+	Page       int    `json:"page"`
+	Limit      int    `json:"limit"`
 }
 
 type ScheduledReportListCriteria struct {
-	IsActive *bool `json:"is_active,omitempty"`
-	Page     int   `json:"page"`
-	Limit    int   `json:"limit"`
+	IsActive string `json:"is_active,omitempty"`
+	Page     int    `json:"page"`
+	Limit    int    `json:"limit"`
 }
 
 type ScheduledReportListResponse struct {
@@ -254,12 +254,17 @@ type ScheduledReportListResponse struct {
 	TotalPages int               `json:"total_pages"`
 }
 
+type ReportHistoryResponse struct {
+	Data  []ReportMetadata `json:"data"`
+	Total int              `json:"total"`
+}
+
 type CreateScheduledReportRequest struct {
-	Name       string           `json:"name"`
-	ReportType ReportType       `json:"report_type"`
-	Format     ReportFormat     `json:"format"`
-	Schedule   string           `json:"schedule"` // cron expression
-	Recipients []string         `json:"recipients"`
+	Name       string            `json:"name"`
+	ReportType ReportType        `json:"report_type"`
+	Format     ReportFormat      `json:"format"`
+	Schedule   string            `json:"schedule"` // cron expression
+	Recipients []string          `json:"recipients"`
 	Parameters *ReportParameters `json:"parameters,omitempty"`
 }
 
@@ -290,14 +295,14 @@ type ReportMetadata struct {
 
 // ReportJob represents a scheduled report job execution.
 type ReportJob struct {
-	ID              uuid.UUID    `json:"id"`
+	ID                uuid.UUID  `json:"id"`
 	ScheduledReportID uuid.UUID  `json:"scheduled_report_id"`
-	TenantID        uuid.UUID    `json:"tenant_id"`
-	Status          string       `json:"status"` // pending, running, completed, failed
-	StartedAt       time.Time    `json:"started_at"`
-	CompletedAt     *time.Time   `json:"completed_at,omitempty"`
-	ErrorMessage    *string      `json:"error_message,omitempty"`
-	ReportID        *uuid.UUID   `json:"report_id,omitempty"`
+	TenantID          uuid.UUID  `json:"tenant_id"`
+	Status            string     `json:"status"` // pending, running, completed, failed
+	StartedAt         time.Time  `json:"started_at"`
+	CompletedAt       *time.Time `json:"completed_at,omitempty"`
+	ErrorMessage      *string    `json:"error_message,omitempty"`
+	ReportID          *uuid.UUID `json:"report_id,omitempty"`
 }
 
 // ---- Helper Functions ----

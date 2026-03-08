@@ -80,7 +80,7 @@ func deterministicQueryContent(agentName, query string) string {
 	switch agentName {
 	case "triage_agent":
 		engine := NewTriageEngine()
-		assessment, err := engine.Assess([]string{query}, nil)
+		assessment, err := engine.Assess([]string{query}, "")
 		if err != nil {
 			return "I can help with triage guidance, but I need symptom details to assess urgency."
 		}
