@@ -3,7 +3,7 @@
 import { usePathname, useRouter } from 'next/navigation'
 import { useState, useRef, useEffect } from 'react'
 import { Search, Bell, ChevronDown } from '@/components/icons/phosphor'
-import { SidebarTrigger } from '@/components/ui/sidebar'
+import { SidebarTrigger, useOptionalSidebar } from '@/components/ui/sidebar'
 import { useCommandPalette } from '@/contexts/CommandPaletteContext'
 import { getPersonaForPath, type AppPersona } from '@/features/auth/lib/rbac'
 import { cn } from '@/lib/utils'
@@ -113,6 +113,7 @@ export function TopNavBar() {
   const pathname = usePathname()
   const router = useRouter()
   const { setOpen } = useCommandPalette()
+  const sidebarContext = useOptionalSidebar()
   const currentPersona = getPersonaForPath(pathname) ?? 'admin'
   const pageLabel = getPageLabel(pathname)
 
@@ -126,7 +127,7 @@ export function TopNavBar() {
       {/* Left: Toggle + Logo + Breadcrumbs */}
       <div className="flex items-center gap-1 min-w-0">
         {/* Sidebar Toggle */}
-        <SidebarTrigger className="mr-1 h-8 w-8" />
+        {sidebarContext && <SidebarTrigger className="mr-1 h-8 w-8" />}
 
         {/* Logo */}
         <div className="flex items-center gap-2 mr-1">
