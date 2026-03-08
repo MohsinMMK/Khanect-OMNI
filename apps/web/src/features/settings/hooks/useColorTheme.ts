@@ -7,19 +7,14 @@ export const COLOR_THEME_CHANGED_EVENT = 'color-theme-changed'
 
 export const THEME_OPTIONS = [
   {
-    id: 'slate',
-    label: 'Slate',
-    preview: { sidebar: '#09090b', background: '#fafafa', accent: '#64748b' },
+    id: 'black',
+    label: 'Black',
+    preview: { sidebar: '#09090b', background: '#0f172a', accent: '#64748b' },
   },
   {
     id: 'warm',
     label: 'Warm',
     preview: { sidebar: '#1c1917', background: '#fafaf9', accent: '#78716c' },
-  },
-  {
-    id: 'cool',
-    label: 'Cool',
-    preview: { sidebar: '#0c1222', background: '#f8fafc', accent: '#64748b' },
   },
   {
     id: 'sage',
@@ -37,7 +32,7 @@ export type ColorThemeId = (typeof THEME_OPTIONS)[number]['id']
 
 const THEME_IDS = new Set<ColorThemeId>(THEME_OPTIONS.map(({ id }) => id))
 
-export const DEFAULT_COLOR_THEME: ColorThemeId = 'slate'
+export const DEFAULT_COLOR_THEME: ColorThemeId = 'black'
 
 export function isColorTheme(value: string): value is ColorThemeId {
   return THEME_IDS.has(value as ColorThemeId)
