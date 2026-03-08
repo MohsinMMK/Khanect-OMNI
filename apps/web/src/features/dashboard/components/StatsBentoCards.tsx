@@ -1,5 +1,3 @@
-'use client'
-
 import { BentoMediaCard } from './bento/BentoMediaCard'
 import { PatientCensusCard } from './bento/DevicesDonutCard'
 import type { CensusSlice } from './bento/types'

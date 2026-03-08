@@ -84,6 +84,7 @@ describe('DashboardPageClient', () => {
   it('defaults the selected patient to the first patient', () => {
     render(<DashboardPageClient />)
 
+    expect(screen.queryByText('Stats Bento Cards')).not.toBeInTheDocument()
     expect(screen.getByTestId('visit-details-patient')).toHaveTextContent('patient-1')
     expect(screen.getByTestId('selected-patient-id')).toHaveTextContent('patient-1')
   })

@@ -1,5 +1,11 @@
 import { DashboardPageClient } from '@/features/dashboard/components'
+import { StatsBentoCards } from '@/features/dashboard/components/StatsBentoCards'
 
 export default function DashboardPage() {
-  return <DashboardPageClient />
+  return (
+    <div>
+      <StatsBentoCards />
+      <DashboardPageClient />
+    </div>
+  )
 }

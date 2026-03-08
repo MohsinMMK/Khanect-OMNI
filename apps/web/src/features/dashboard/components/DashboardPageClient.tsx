@@ -5,7 +5,6 @@ import { ChevronDown } from '@/components/icons/phosphor'
 import { useTenant } from '@/features/auth/context/TenantContext'
 import { GreetingHeader } from './GreetingHeader'
 import { PatientList, patients, visitTypeConfig, type PriorityLevel } from './PatientList'
-import { StatsBentoCards } from './StatsBentoCards'
 import { VisitDetails, type Patient } from './VisitDetails'
 
 export function DashboardPageClient() {
@@ -25,8 +24,6 @@ export function DashboardPageClient() {
   return (
     <div>
       <GreetingHeader />
-
-      <StatsBentoCards />
 
       <div className="mt-6">
         <div className="rounded-3xl border border-border bg-card p-12 shadow-soft">
