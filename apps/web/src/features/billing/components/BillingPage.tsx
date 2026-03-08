@@ -1,10 +1,10 @@
-'use client'
-
-import { RevenueDonut } from './RevenueDonut'
 import { BillingStatCard } from './BillingStatCard'
 import { WaitingBills } from './WaitingBills'
 import { LatestTransactions } from './LatestTransactions'
-import { InvoiceTable } from './InvoiceTable'
+import {
+  BillingInvoiceTablePanel,
+  BillingRevenueDonutPanel,
+} from './BillingClientIslands'
 import { ArrowDownLeft, ArrowUpRight, ShieldOff } from '@/components/icons/phosphor'
 
 export function BillingPage() {
@@ -18,7 +18,7 @@ export function BillingPage() {
       <div className="flex gap-5">
         {/* Left column */}
         <div className="w-[38%] flex flex-col gap-4">
-          <RevenueDonut />
+          <BillingRevenueDonutPanel />
           <BillingStatCard
             title="Payments received"
             amount="$14,568"
@@ -49,7 +49,7 @@ export function BillingPage() {
         <div className="flex-1 flex flex-col gap-5">
           <WaitingBills />
           <LatestTransactions />
-          <InvoiceTable />
+          <BillingInvoiceTablePanel />
         </div>
       </div>
     </div>
