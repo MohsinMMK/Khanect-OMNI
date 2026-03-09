@@ -2,17 +2,17 @@
 
 This folder is the single entry point for design-system reference work.
 
-The structure is topic-first. Start with the smallest folder that matches the task. Each numbered folder is intentionally neutral and scoped to a single kind of decision.
+The structure is topic-first. Start with the smallest folder that matches the task. Each numbered folder is scoped to one kind of decision.
 
 ## Reference Map
 
 | Folder | Use it for |
 | --- | --- |
-| `01-color-and-theme` | Palette, semantic colors, runtime themes (slate/warm/cool/sage/rose), contrast rules |
-| `02-spacing-and-layout` | Spacing scale, grid, density, sidebar (200px/64px) and card measurements |
+| `01-color-and-theme` | Palette, semantic tokens, runtime themes (`emerald`/`sky`/`teal`), contrast rules, chart colors |
+| `02-spacing-and-layout` | Spacing scale, grid, density, sidebar and card measurements |
 | `03-typography-and-data-display` | Type scale, body text, codes, vitals, and dense data display |
 | `04-components-and-patterns` | Reusable patterns, CVA usage, cards, forms, alerts, master-detail |
-| `05-motion-and-interaction` | Duration, easing, feedback, reduced motion, GSAP sidebar animation |
+| `05-motion-and-interaction` | Duration, easing, feedback, reduced motion, shell interaction behavior |
 | `06-implementation-and-audit` | Reading order, workflow, audits, Base UI migration references |
 | `07-screen-specifications` | Screen-level specifications and locked UI measurements |
 
@@ -30,26 +30,27 @@ The structure is topic-first. Start with the smallest folder that matches the ta
 
 ## Current Design System
 
-**Stack:** Base UI + Nova style + Neutral base + Phosphor icons + Outfit font
+**Stack:** shadcn `base-nova` style + Base UI-backed local primitives + neutral base + Phosphor icons + semantic OKLCH tokens
 
 **Key files:**
 - `apps/web/components.json` - shadcn/ui configuration
-- `apps/web/src/app/globals.css` - CSS variables and themes
-- `apps/web/src/components/ui/` - Base UI-backed primitives (27 components)
+- `apps/web/src/app/globals.css` - CSS variables, theme variants, and utility tokens
+- `apps/web/src/components/ui/` - Base UI-backed primitives
 - `apps/web/src/components/icons/phosphor.tsx` - Icon compatibility layer
+- `apps/web/src/features/settings/hooks/useColorTheme.ts` - runtime theme variants
 
 ## Source Of Truth Rules
 
-- Folder `01` through `06` define cross-cutting UI decisions.
+- Folders `01` through `06` define cross-cutting UI decisions.
 - Folder `07` defines screen-specific locked behavior and measurements.
 - If a cross-cutting rule and a screen spec disagree, prefer the live implementation and then update the stale doc.
-- Do not create new one-off design docs outside this tree for UI work unless there is a product-level design change.
+- Do not create one-off design docs outside this tree unless the change is product-level and intentionally broader than the design system.
 
 ## Scope
 
 This reference set covers design-system and UI documentation only.
 
-- For backend or system architecture, use `.planning/codebase/`.
-- For authentication, use `docs/auth/`.
+- For architecture and system state, use `.planning/codebase/`.
+- For auth, use `docs/auth/`.
 - For security, use `docs/security/`.
-- For API/client contracts, see `packages/api-client/`.
+- For dated implementation history, use `docs/plans/`.

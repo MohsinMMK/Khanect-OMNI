@@ -1,13 +1,13 @@
 # Coding Conventions
 
-**Analysis Date:** 2026-03-07
+**Analysis Date:** 2026-03-10
 
 ## Repository-Level Conventions
 
 - **Package manager:** pnpm workspaces (`apps/*`, `packages/*`)
 - **Task runner:** Nx with `project.json` per workspace
 - **Strict gate:** `pnpm nx run-many -t lint,typecheck,test,build --all`
-- Keep docs and status files updated with each major batch.
+- Keep docs and status files updated with each major batch, especially `CLAUDE.md` and `.planning/codebase/*`.
 
 ## TypeScript and React
 
@@ -16,13 +16,16 @@
 - **Constants:** UPPER_SNAKE_CASE
 - **Formatting:** 2 spaces, single quotes, Prettier via ESLint
 - Prefer shared contracts from `@khanect/api-client` and `@khanect/shared`.
+- On Next.js app routes, follow current generated route contracts for `params` and `searchParams` rather than loosely typed custom page props.
 
 ## Web UI Conventions
 
 - Shared primitives belong in `apps/web/src/components/ui/` and should wrap Base UI rather than expose raw primitive APIs in feature code.
-- Web icon imports should come from `@/components/icons/phosphor`, not `lucide-react`.
-- Design-system defaults for the current web batch are Base UI + Nova + Neutral + Emerald + Phosphor + Outfit + small radius.
-- Migration guardrails live in `apps/web/src/test/icon-migration.test.ts`.
+- Web icon imports should come from `@/components/icons/phosphor`, not direct feature-level `lucide-react` imports.
+- Design-system defaults in `apps/web/components.json` are `base-nova`, neutral base color, CSS variables enabled, and `phosphor` icons.
+- Runtime color themes currently exposed by `useColorTheme` are `emerald`, `sky`, and `teal`.
+- Component code should use semantic tokens and local utility classes from `globals.css`, not ad hoc hex, rgb, or `shadow-black/*` literals.
+- Migration guardrails live in `apps/web/src/test/icon-migration.test.ts` and `apps/web/src/components/ui/color-migration-scope.test.ts`.
 
 ## API Conventions
 

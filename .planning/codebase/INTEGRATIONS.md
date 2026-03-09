@@ -1,6 +1,6 @@
 # External Integrations
 
-**Analysis Date:** 2026-03-06
+**Analysis Date:** 2026-03-10
 
 ## Core Platforms
 
@@ -82,3 +82,8 @@ Integrations (voice / compat clients)
 - **Production:** `.github/workflows/deploy-production.yaml` - backend image verification/re-tag + production apply
 - **Docker:** `infra/docker/` - backend image + local compose
 - **K8s:** Kustomize overlays in `infra/k8s/overlays/`
+
+## Current Operational Notes
+
+- The current `master` workflow behavior uses GitHub Actions concurrency on the `ci-refs/heads/master` key, so standalone `CI` runs may be canceled in favor of the newer `Deploy Staging` workflow for the same ref.
+- As of 2026-03-10, the `Deploy Staging` workflow successfully exercised the CI gate jobs for backend, web build, lint, typecheck, and tests, but the actual deploy steps were skipped because `DIGITALOCEAN_ACCESS_TOKEN`, `DOKS_CLUSTER_ID`, and `ENCORE_AUTH_KEY` are not configured.

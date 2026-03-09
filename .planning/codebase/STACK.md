@@ -1,7 +1,7 @@
 # Technology Stack
 
-**Analysis Date:** 2026-03-07
-**Version Source:** `package.json` (root + per-app), `services/backend/go.mod`, `infra/terraform/*.tf`
+**Analysis Date:** 2026-03-10
+**Version Source:** `package.json` (root + per-app), `apps/web/components.json`, `services/backend/go.mod`, `infra/terraform/*.tf`
 
 ## Monorepo and Tooling
 
@@ -22,20 +22,26 @@
 | UI runtime | `react` | `19.2.3` |
 | DOM runtime | `react-dom` | `19.2.3` |
 | Styling | `tailwindcss` | `^4.2.1` |
+| Registry tooling | `shadcn` | `^4.0.2` |
 | Shared primitive wrappers | `@base-ui-components/react` | `1.0.0-rc.0` |
 | UI primitives | `@base-ui/react` | `^1.2.0` |
 | Icon library | `@phosphor-icons/react` | `^2.1.10` |
+| Secondary icon packages | `@remixicon/react`, `@tabler/icons-react`, `lucide-react` | installed; local app imports should route through wrapper where expected |
 | Font package | `@fontsource-variable/dm-sans` | `^5.2.8` |
 | Validation | `zod` | `^4.3.6` |
 | tRPC client | `@trpc/client` | `^11.7.1` |
 | tRPC server | `@trpc/server` | `^11.7.1` |
 | Supabase client | `@supabase/supabase-js` | `^2.97.0` |
 | Error tracking | `@sentry/nextjs` | `^10.39.0` |
+| Charts | `recharts` | `^3.7.0` |
 
 Web UI notes:
 
-- Shared UI primitives live behind local wrappers in `apps/web/src/components/ui/`.
-- Web source icon imports route through `apps/web/src/components/icons/phosphor.tsx` for Lucide-compatible naming on top of Phosphor.
+- `apps/web/components.json` is configured for `base-nova`, neutral base color, CSS variables, and `phosphor` icons.
+- The active theme system is semantic-token driven from `apps/web/src/app/globals.css`.
+- Runtime color themes currently exposed in the app are `emerald`, `sky`, and `teal` via `useColorTheme`.
+- `apps/web/src/components/ui/` remains the local wrapper layer over Base UI and shadcn-style primitives.
+- `scripts/run-web-command.mjs` now prefers the local Next CLI when available and falls back to package-manager execution only when necessary.
 
 ## Mobile Apps
 

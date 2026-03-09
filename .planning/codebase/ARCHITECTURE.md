@@ -1,7 +1,7 @@
 # Architecture
 
-**Analysis Date:** 2026-03-06
-**Scope:** Current local workspace snapshot (`D:\Khanect OMNI`) after phases 1-7 completed
+**Analysis Date:** 2026-03-10
+**Scope:** Current local workspace snapshot (`D:\Khanect OMNI`) after phases 1-7 plus the March 9-10 dashboard/theme cleanup, route-prop fixes, lint cleanup, and web runner hardening
 
 ## System Overview
 
@@ -31,7 +31,14 @@ AI compatibility clients / voice integrations
 - `apps/web/` is the Next.js BFF and the only public web/mobile API entrypoint through `/api/trpc`
 - `apps/web/src/features/` holds feature modules: auth, billing, dashboard, documents, facilities, fulfillment, patients, provider, schedule, settings, statistics
 - `apps/web/src/lib/` holds service modules: abdm, auth, compliance, config, errors, jobs, mobile, notifications, observability, redis, schedule, supabase, trpc
+- `apps/web/src/app/globals.css` is part of the live architecture: it defines semantic design tokens, runtime palette overrides (`emerald`, `sky`, `teal`), and shared utility shadows used across the primary web surfaces
 - `apps/mobile-patient/` and `apps/mobile-staff/` use shared tRPC contracts from `packages/api-client/`
+
+The web runtime path was also standardized during the March cleanup:
+
+- `apps/web/package.json` routes `dev`, `build`, and `start` through `scripts/run-web-command.mjs`
+- `scripts/run-web-command.mjs` now prefers direct execution of the local Next CLI and falls back to package-manager resolution only when needed
+- this script is now the canonical command bridge for local shells and GitHub Actions
 
 ### Go Backend
 
@@ -122,6 +129,8 @@ The agent service uses:
 - `.github/workflows/ci.yaml` runs TypeScript and Go verification
 - `.github/workflows/deploy-staging.yaml` builds and deploys the backend image
 - `.github/workflows/deploy-production.yaml` verifies, tags, and rolls out the backend image
+
+Operationally, `deploy-staging.yaml` now acts as the most reliable gate signal for `master` pushes because it reuses `ci.yaml` as `ci-gate`. On 2026-03-10 those gate jobs passed while actual deploy steps were skipped because deploy secrets were not configured.
 
 ## Testing Architecture
 

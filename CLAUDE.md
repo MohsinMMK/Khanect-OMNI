@@ -60,21 +60,29 @@ Client (web/mobile) -> /api/trpc -> tRPC routers -> service modules (lib/) -> Su
 
 `auth`, `tenant`, `rbac`, `patients`, `appointments`, `billing`, `inventory`, `reports`, `abdm`, `jobs`, `security`, `observability`, `agent` - each with its own `migrations/` directory.
 
-## Current State (2026-03-06)
+## Current State (2026-03-10)
 
-Phases 1-7 complete. The Go `agent` service serves Retell-compatible `/api/ai/*` endpoints. OpenFGA parity gaps are closed. Mobile apps use typed shared contract.
+Phases 1-7 complete. The Go `agent` service serves Retell-compatible `/api/ai/*` endpoints. OpenFGA parity gaps are closed. Mobile apps use typed shared contract. The March 2026 web cleanup batches also landed:
+
+- shared admin/provider dashboard control-tower UI
+- mock-data adapters for dashboard development
+- shadcn/Base UI token cleanup across dashboard, patients, schedule, statistics, settings, billing, fulfillment, and marketing
+- route prop contract fixes for Next.js 16 page typing
+- lint warning cleanup for the web target
 
 ### Remaining work
 - **Phase 6:** Self-hosted Supabase on DOKS BLR1 (blocked on DigitalOcean credentials)
 - **Mobile EAS:** Store submit credentials (needs Apple/Google accounts)
 - **OpenFGA enforce:** Staging rehearsal and production cutover (needs external operator steps per `docs/security/openfga-enforce-staging-runbook.md`)
+- **GitHub deploy secrets:** `DIGITALOCEAN_ACCESS_TOKEN`, `DOKS_CLUSTER_ID`, and `ENCORE_AUTH_KEY` are still required for full staging deploy execution in Actions
 
 ### Known tech debt
-- Non-blocking lint/build warnings across targets
+- Web production builds still emit non-blocking Sentry/OpenTelemetry webpack warnings during instrumentation bundling
 - OpenFGA publish and tuple sync are still manual even though the repo owns `config/openfga/` artifacts and a release preflight
 - Some live routes remain intentionally outside the OpenFGA surface (`mobile.upload.status`, schedule list endpoints), while patient self-read/edit is intentionally out of the active route surface, so docs and rollout checks must stay precise
 - The first staging `enforce` attempt should follow `docs/security/openfga-enforce-staging-runbook.md`, not ad hoc interpretation of older parity notes
 - `packages/api-client` validates the shared mobile contract through typecheck/build and downstream app tests, but still lacks dedicated runtime unit coverage
+- Staging deploy steps are workflow-ready, but actual rollout remains blocked until `DIGITALOCEAN_ACCESS_TOKEN`, `DOKS_CLUSTER_ID`, and `ENCORE_AUTH_KEY` are configured in GitHub
 
 ## Commands
 
@@ -105,15 +113,25 @@ cd services/backend && go test ./...
 |---|---|
 | `scripts/preflight-release-readiness.mjs` | OpenFGA + mobile release blockers |
 | `scripts/preflight-web-runtime.mjs` | Web runtime verification |
-| `scripts/run-web-command.mjs` | Resolves pnpm for web targets |
+| `scripts/run-web-command.mjs` | Resolves Next CLI or pnpm execution for web targets in local and CI environments |
 | `scripts/run-go-command.mjs` | Resolves Go for backend targets |
 | `scripts/lib/load-web-env.mjs` | Env resolution helper |
 | `scripts/lib/release-readiness.mjs` | Release readiness logic |
 | `scripts/sync-agent-configs.{sh,ps1}` | Agent config sync (cross-platform) |
 | `scripts/sync-agents.js` | Agent sync orchestrator |
 
+### Current web verification commands
+
+```bash
+pnpm --filter @khanect/web run lint
+pnpm --filter @khanect/web exec next typegen
+pnpm --filter @khanect/web run typecheck
+pnpm --filter @khanect/web exec vitest run
+pnpm --filter @khanect/web run build
+```
+
 ### Test expectations
-- **web:** 13 test files (auth, openfga, mobile, schedule, fulfillment, abdm, utils, integration, security)
+- **web:** 36 Vitest files / 202 tests currently pass, including dashboard, provider, settings, routing, security, token, schedule, fulfillment, and statistics coverage
 - **mobile-patient:** 2 test files (sync worker replay, reconciliation telemetry)
 - **mobile-staff:** 4 test files (token storage, sync worker, replay, reconciliation telemetry)
 - **shared:** 4 test files (validators, env-loader, web-command-env, release-readiness)
@@ -130,6 +148,7 @@ cd services/backend && go test ./...
 - **Feature modules:** `apps/web/src/features/` organizes UI by domain (auth, billing, dashboard, documents, facilities, fulfillment, patients, provider, schedule, settings, statistics)
 - **Service modules:** `apps/web/src/lib/` holds cross-cutting logic (auth, errors, mobile, schedule, etc.)
 - **Error handling:** `apps/web/src/lib/errors/` provides SafeMessage pattern, error boundaries, correlation IDs, and retry utilities
+- **Current web UI system:** shadcn/base-nova registry setup, Base UI-backed local primitives, Phosphor icon wrapper, and semantic OKLCH theme tokens with `emerald`, `sky`, and `teal` runtime variants
 - **Agent adapters:** Domain services expose `agent_adapter.go` for cross-service integration with the agent service
 - **Release preflight:** `pnpm run preflight:release` reports repo-owned OpenFGA/mobile release blockers without requiring secrets in git
 - **Docs usage:** Use `docs/reference/` for UI and design-system work, `.planning/codebase/` for architecture, `docs/auth/` and `docs/security/` for operational concerns
@@ -146,6 +165,7 @@ cd services/backend && go test ./...
 - Never claim work is complete without running the relevant verification commands (tests, typecheck, lint, build)
 - Diff behavior between main and your changes when relevant
 - For non-trivial changes, pause and ask: "is there a more elegant way?" before presenting
+- For web-only batches, use `pnpm --filter @khanect/web run lint`, `pnpm --filter @khanect/web exec next typegen; pnpm --filter @khanect/web run typecheck`, `pnpm --filter @khanect/web exec vitest run`, and `pnpm --filter @khanect/web run build`
 
 ### What NOT to Do
 - Never bypass tenant isolation - all queries MUST go through RLS

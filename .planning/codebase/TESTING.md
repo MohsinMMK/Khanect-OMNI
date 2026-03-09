@@ -1,6 +1,6 @@
 # Testing and Verification
 
-**Analysis Date:** 2026-03-07
+**Analysis Date:** 2026-03-10
 
 ## Test Layers
 
@@ -9,25 +9,44 @@
 - **Config:** Root `vitest.config.ts` + `apps/web/vitest.config.ts`
 - **Environment:** jsdom (web components), node (packages)
 - **Libraries:** `@testing-library/react`, `@testing-library/jest-dom`
-- **Test files:**
-  - `src/__tests__/lib/auth/token-manager.test.ts`
-  - `src/features/fulfillment/lib/board-adapter.test.ts`
-  - `src/features/fulfillment/lib/board-domain.test.ts`
-  - `src/lib/abdm/fhir-mapper.test.ts`
-  - `src/lib/auth/openfga.test.ts`
-  - `src/lib/mobile/openfga-caller-context.test.ts`
-  - `src/lib/mobile/rate-limit.test.ts`
-  - `src/lib/schedule/authorization.test.ts`
-  - `src/lib/schedule/mapper.test.ts`
-  - `src/lib/utils.test.ts`
-  - `src/test/icon-migration.test.ts`
-  - `src/test/integration/auth.test.ts`
-  - `src/test/integration/routing.test.ts`
-  - `src/test/security/phase22-security.test.ts`
+- **Current verified run (2026-03-10):** `36` test files, `202` tests
+
+Representative suites:
+
+- `src/__tests__/lib/auth/token-manager.test.ts`
+- `src/app/(provider)/provider/page.test.tsx`
+- `src/components/ui/color-migration-scope.test.ts`
+- `src/components/ui/responsive-chart-container.test.tsx`
+- `src/features/dashboard/components/DashboardPageClient.test.tsx`
+- `src/features/dashboard/components/RightSidebar.test.tsx`
+- `src/features/dashboard/components/StatsBentoCards.test.tsx`
+- `src/features/dashboard/components/VisitDetails.test.tsx`
+- `src/features/dashboard/components/ClinicalWorklistPanel.test.tsx`
+- `src/features/dashboard/hooks/useDashboardControlTowerData.test.ts`
+- `src/features/settings/hooks/useColorTheme.test.ts`
+- `src/features/statistics/components/StatisticsActiveTab.test.tsx`
+- `src/features/statistics/components/StatisticsControls.test.tsx`
+- `src/features/statistics/lib/statistics-route-state.test.ts`
+- `src/features/fulfillment/lib/board-adapter.test.ts`
+- `src/features/fulfillment/lib/board-domain.test.ts`
+- `src/lib/abdm/fhir-mapper.test.ts`
+- `src/lib/auth/openfga.test.ts`
+- `src/lib/auth/token.test.ts`
+- `src/lib/mobile/openfga-caller-context.test.ts`
+- `src/lib/mobile/rate-limit.test.ts`
+- `src/lib/schedule/authorization.test.ts`
+- `src/lib/schedule/mapper.test.ts`
+- `src/lib/utils.test.ts`
+- `src/test/icon-migration.test.ts`
+- `src/test/integration/auth.test.ts`
+- `src/test/integration/routing.test.ts`
+- `src/test/security/phase22-security.test.ts`
 
 Focused regression coverage:
 
-- `src/test/icon-migration.test.ts` asserts that `apps/web/src` does not import `lucide-react` directly.
+- `src/test/icon-migration.test.ts` guards against reintroducing direct `lucide-react` usage in app code.
+- `src/components/ui/color-migration-scope.test.ts` guards the semantic token migration surface.
+- Dashboard date and theme migration coverage now lives in dedicated dashboard/settings tests.
 
 ### 2. Shared Package (Vitest)
 
@@ -76,21 +95,7 @@ Focused regression coverage:
 
 - **Location:** `services/backend/agent/`
 - **Coverage:** API compatibility, query runtime routing, booking confirmations, safety, tools, Retell webhook flow, queued notifications, triage, types
-- **Test files:**
-  - `agent/api_test.go`
-  - `agent/booking_test.go`
-  - `agent/booking_confirmation_service_test.go`
-  - `agent/confirmation_test.go`
-  - `agent/genkit_test.go`
-  - `agent/notification_queue_test.go`
-  - `agent/notification_test.go`
-  - `agent/query_api_test.go`
-  - `agent/query_test.go`
-  - `agent/retell_test.go`
-  - `agent/safety_test.go`
-  - `agent/tools_test.go`
-  - `agent/triage_test.go`
-  - `agent/types_test.go`
+- **Test files:** `api_test.go`, `booking_test.go`, `booking_confirmation_service_test.go`, `confirmation_test.go`, `genkit_test.go`, `notification_queue_test.go`, `notification_test.go`, `query_api_test.go`, `query_test.go`, `retell_test.go`, `safety_test.go`, `tools_test.go`, `triage_test.go`, `types_test.go`
 
 ## CI/CD Integration
 
@@ -98,25 +103,29 @@ Focused regression coverage:
 
 | Workflow | Trigger | What it runs |
 | --- | --- | --- |
-| `ci.yaml` | PR + push to main | TS matrix (lint/typecheck/test/build), Go matrix (vet/test) |
-| `deploy-staging.yaml` | Push to main | Backend image build/push + staging K8s apply |
-| `deploy-production.yaml` | Manual (`workflow_dispatch`) | Backend image verification/re-tag + production K8s apply |
+| `ci.yaml` | PR + push to `main`/`master` + `workflow_call` | TS matrix (`lint`, `typecheck`, `test`, `build`) plus Encore checks |
+| `deploy-staging.yaml` | Push to `main`/`master` | Reuses `ci.yaml` as `ci-gate`, then conditionally builds/pushes and deploys staging |
+| `deploy-production.yaml` | Manual (`workflow_dispatch`) | Backend image verification/re-tag + production rollout |
 
-### Nx Test Targets
+Observed workflow behavior on 2026-03-10:
 
-| Project | Test command |
+- Direct `CI` runs on `master` can be cancelled by workflow concurrency (`ci-${github.ref}`) when a newer push or a workflow caller supersedes them.
+- `Deploy Staging` is the more reliable gate signal for `master` pushes because it runs the reusable `ci.yaml` checks under `CI gate / ...` jobs.
+- Staging deploy steps are skipped when `DIGITALOCEAN_ACCESS_TOKEN` or `DOKS_CLUSTER_ID` is absent.
+
+### Nx and Local Verification Targets
+
+| Project | Verification command |
 | --- | --- |
-| `web` | `pnpm --dir apps/web run test:run` |
+| `web` | `pnpm --filter @khanect/web run lint` |
+| `web` | `pnpm --filter @khanect/web exec next typegen; pnpm --filter @khanect/web run typecheck` |
+| `web` | `pnpm --filter @khanect/web exec vitest run` |
+| `web` | `pnpm --filter @khanect/web run build` |
 | `mobile-staff` | `pnpm --dir apps/mobile-staff run test:run` |
 | `mobile-patient` | `pnpm --dir apps/mobile-patient run test:run` |
 | `api-client` | `pnpm --dir packages/api-client run typecheck` + `pnpm --dir packages/api-client run build` |
 | `shared` | `vitest run` |
 | `backend` | `go test ./...` via `scripts/run-go-command.mjs` |
-
-Targeted web migration checks:
-
-- `pnpm --dir apps/web exec vitest run src/test/icon-migration.test.ts`
-- `pnpm --dir apps/web run typecheck`
 
 ## Primary Verification Command
 
@@ -137,7 +146,7 @@ Use `preflight:release` for an operator-readable report and `preflight:release:s
 
 | Script | Purpose |
 | --- | --- |
-| `scripts/run-web-command.mjs` | Resolves pnpm for web app commands |
+| `scripts/run-web-command.mjs` | Runs Next.js commands reliably, preferring the local Next CLI and falling back to package-manager execution |
 | `scripts/run-go-command.mjs` | Resolves Go command for backend targets |
 | `scripts/preflight-release-readiness.mjs` | Validates repo-owned OpenFGA and mobile release prerequisites |
 | `scripts/preflight-web-runtime.mjs` | Web runtime verification |
@@ -146,5 +155,6 @@ Use `preflight:release` for an operator-readable report and `preflight:release:s
 
 A batch is considered complete only when:
 1. Relevant targets pass locally.
-2. The touched deployment/config/docs state matches the actual runtime architecture.
-3. Status docs (`CLAUDE.md`, `README.md`, plan notes when applicable) are updated.
+2. If applicable, the corresponding GitHub workflow gates pass on the pushed commit.
+3. The touched deployment/config/docs state matches the actual runtime architecture.
+4. Status docs (`CLAUDE.md`, `README.md`, `.planning/codebase/*`, and plan notes when applicable) are updated.

@@ -1,7 +1,7 @@
 # Repository Structure
 
-**Analysis Date:** 2026-03-07
-**Post:** All phases 1-7 completed, phase 6 blocked on DigitalOcean access
+**Analysis Date:** 2026-03-10
+**Post:** All phases 1-7 completed, phase 6 blocked on DigitalOcean access, and the March 9-10 web cleanup batches are merged
 
 ## Request Flows
 
@@ -73,7 +73,7 @@ src/components/
 |   `-- phosphor.tsx                # Lucide-compatible wrapper around Phosphor exports
 |-- shared/
 |   `-- layout/
-`-- ui/                             # Base UI-backed local primitives, including textarea.tsx
+`-- ui/                             # Base UI/shadcn-backed local primitives, token-aligned wrappers, and migration guard surfaces
 
 src/server/trpc/
 |-- context.ts
@@ -99,6 +99,11 @@ src/lib/
 |-- supabase/
 `-- trpc/
 ```
+
+Additional web structure notes:
+
+- `src/app/globals.css` is now a central structural artifact, not just styling glue. It contains semantic token definitions, palette overrides, and shared utilities (`shadow-soft`, `shadow-elevated`, layout gap helpers) consumed across dashboard, patients, provider, schedule, settings, and statistics flows.
+- `src/features/settings/hooks/useColorTheme.ts` is the runtime bridge for supported accent variants (`emerald`, `sky`, `teal`).
 
 ## Mobile Apps
 
@@ -188,7 +193,7 @@ config/
 
 | Script | Purpose |
 | --- | --- |
-| `run-web-command.mjs` | Resolves pnpm for web app commands |
+| `run-web-command.mjs` | Runs web `dev` / `build` / `start` through the local Next CLI when possible, with package-manager fallback |
 | `run-go-command.mjs` | Resolves Go command for backend targets |
 | `preflight-release-readiness.mjs` | Validates repo-owned OpenFGA and mobile release prerequisites |
 | `preflight-web-runtime.mjs` | Web runtime verification |
@@ -238,7 +243,7 @@ infra/
 ```text
 docs/
 |-- auth/                           # Auth documentation
-|-- plans/                          # Planning documents
+|-- plans/                          # Dated planning and release-cleanup documents
 |-- security/                       # Security docs and runbooks
 `-- reference/                      # UI reference docs
     |-- 01-color-and-theme/
@@ -249,6 +254,8 @@ docs/
     |-- 06-implementation-and-audit/
     `-- 07-screen-specifications/
 ```
+
+Recent docs additions under `docs/plans/` capture the March 9-10 dashboard release cleanup, shared dashboard waves, mock API/adapters, preset merge, and palette cleanup work.
 
 ## Verification-Relevant Paths
 

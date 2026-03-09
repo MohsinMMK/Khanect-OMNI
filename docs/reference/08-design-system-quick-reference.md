@@ -1,99 +1,66 @@
 # Design System Quick Reference
 
-> One-page reference for the Khanect OMNI design system.  
-> **Last Updated:** March 2026
+> One-page reference for the Khanect OMNI web design system.
+> **Last Updated:** 2026-03-10
 
 ## At a Glance
 
 | Aspect | Value |
 | --- | --- |
-| **UI Framework** | Base UI |
-| **Style Preset** | Nova |
+| **Registry Style** | shadcn `base-nova` |
+| **Primitive Layer** | Base UI-backed local wrappers |
 | **Base Color** | Neutral |
-| **Icons** | Phosphor |
-| **Font** | Outfit |
-| **Radius** | Small (0.25rem) |
+| **Default Accent** | Emerald |
+| **Runtime Themes** | `emerald`, `sky`, `teal` |
+| **Icons** | Phosphor wrapper |
+| **CSS Theme Model** | Semantic CSS variables in `src/app/globals.css` |
 | **Package Manager** | pnpm |
-| **Build Tool** | Nx |
+| **Task Runner** | Nx |
 
-## Tokens
+## Core Tokens
 
-### Colors
+| Token | Light | Dark | Use |
+| --- | --- | --- | --- |
+| `--background` | `oklch(1 0 0)` | `oklch(0.145 0 0)` | Page background |
+| `--foreground` | `oklch(0.145 0 0)` | `oklch(0.985 0 0)` | Primary text |
+| `--card` | `oklch(1 0 0)` | `oklch(0.205 0 0)` | Elevated surfaces |
+| `--muted` | `oklch(0.97 0 0)` | `oklch(0.269 0 0)` | Secondary surfaces |
+| `--border` | `oklch(0.922 0 0)` | `oklch(1 0 0 / 10%)` | Dividers and outlines |
+| `--primary` | theme variant value | theme variant value | Primary actions and selected state |
+| `--chart-1` ... `--chart-5` | theme variant value | theme variant value | Data visualization |
 
-| Token | Light | Dark |
-| --- | --- | --- |
-| `--background` | `#fafafa` | `#000000` |
-| `--foreground` | `#18181b` | `#fafafa` |
-| `--card` | `rgba(255,255,255,0.58)` | `rgba(9,9,11,0.4)` |
-| `--border` | `rgba(24,24,27,0.1)` | `#3f3f46` |
-| `--muted` | `#f4f4f5` | `#27272a` |
-| `--primary` | `#18181b` | `#fafafa` |
-| `--destructive` | `#ef4444` | `#ef4444` |
+## Theme Rules
 
-### Spacing
+- Use semantic classes such as `bg-card`, `text-muted-foreground`, `border-border`, and `bg-primary`.
+- Theme variants override tokens, not component contracts.
+- Do not add direct `hex`, `rgb(...)`, `bg-white`, `text-black`, or `shadow-black/*` values in feature code.
+- Use `.shadow-soft` and `.shadow-elevated` when a tokenized shadow helper is enough.
 
-```
-1  = 4px   (p-1, gap-1)
-2  = 8px   (p-2, gap-2)
-3  = 12px  (p-3, gap-3)
-4  = 16px  (p-4, gap-4)
-5  = 20px  (p-5, gap-5)
-6  = 24px  (p-6, gap-6)
-8  = 32px  (p-8, gap-8)
-10 = 40px  (p-10)
-12 = 48px  (p-12)
-```
+## Layout
 
-### Layout
-
-| Element | Size |
+| Element | Value |
 | --- | --- |
-| Sidebar (expanded) | `200px` |
-| Sidebar (collapsed) | `64px` |
-| RightSidebar | `384px` |
-| Bento row height | `290px` |
-| TopNav height | `48px` |
-| Layout gap | `12px` |
+| Top nav height | `48px` |
+| Subnav height | `40px` |
+| Shared content gap | `12px` |
+| Sidebar expanded width | `200px` |
+| Sidebar collapsed width | `64px` |
+| Right sidebar width | `384px` |
 
-## Components
-
-### Button
+## Preferred Patterns
 
 ```tsx
-<Button variant="default|secondary|outline|ghost|destructive|link" 
-        size="default|xs|sm|lg|icon">
-  Label
-</Button>
-```
-
-### Card
-
-```tsx
-<Card>
-  <CardHeader>
-    <CardTitle>Title</CardTitle>
-    <CardDescription>Description</CardDescription>
-  </CardHeader>
-  <CardContent>Content</CardContent>
-  <CardFooter>Footer</CardFooter>
-</Card>
-```
-
-### Common Patterns
-
-```tsx
-// Glass card with hover
-<div className="bg-card rounded-3xl border border-border shadow-elevated
-  transition-all duration-200 hover:-translate-y-0.5 hover:shadow-xl">
+// Tokenized card shell
+<div className="rounded-3xl border border-border bg-card shadow-soft">
   {/* Content */}
 </div>
 
-// Stats card
-<div className="bg-card rounded-2xl border border-border p-5">
+// Elevated interactive surface
+<div className="rounded-2xl border border-border bg-card shadow-elevated transition-all duration-200 hover:-translate-y-0.5">
   {/* Content */}
 </div>
 
-// Form field
+// Standard form field
 <div className="space-y-1.5">
   <Label htmlFor="field">Label</Label>
   <Input id="field" />
@@ -103,98 +70,47 @@
 ## Icons
 
 ```tsx
-// Always import from phosphor wrapper
-import { House, CalendarDots, Users } from "@/components/icons/phosphor";
+import { House, CalendarDots, Users } from '@/components/icons/phosphor'
 
-// Usage
 <House className="size-4" />
-```
-
-## Animation
-
-```tsx
-// Standard transition
-className="transition-all duration-200"
-
-// Hover lift
-className="transition-all duration-200 hover:-translate-y-0.5 hover:shadow-xl"
-
-// Fade
-className="transition-opacity duration-200"
-```
-
-## Responsive
-
-| Breakpoint | Width | Usage |
-| --- | --- | --- |
-| `sm` | `640px` | Mobile landscape |
-| `md` | `768px` | Tablet |
-| `lg` | `1024px` | Desktop |
-| `xl` | `1280px` | Large desktop |
-
-## Grid Patterns
-
-```tsx
-// Bento grid
-className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-12 lg:auto-rows-[290px]"
-
-// Stats cards
-className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4"
-
-// Documents
-className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3"
 ```
 
 ## Commands
 
 ```bash
-# Development
+# Local web dev
 pnpm nx run web:dev
 
-# Typecheck
-pnpm nx run web:typecheck
+# Web lint
+pnpm --filter @khanect/web run lint
 
-# Lint
-pnpm --dir apps/web exec eslint src/
+# Web typecheck
+pnpm --filter @khanect/web exec next typegen
+pnpm --filter @khanect/web run typecheck
 
-# Test
-pnpm nx run web:test
+# Web tests
+pnpm --filter @khanect/web exec vitest run
 
-# Build
-pnpm nx run web:build
-
-# Full check
-pnpm nx run-many -t lint,typecheck,test,build --all
+# Web production build
+pnpm --filter @khanect/web run build
 ```
 
 ## File Locations
 
 | Type | Location |
 | --- | --- |
+| Theme tokens | `apps/web/src/app/globals.css` |
+| Theme hook | `apps/web/src/features/settings/hooks/useColorTheme.ts` |
 | UI primitives | `apps/web/src/components/ui/` |
 | Icons | `apps/web/src/components/icons/phosphor.tsx` |
-| Features | `apps/web/src/features/[feature]/` |
-| Layout | `apps/web/src/components/shared/layout/` |
-| Styles | `apps/web/src/app/globals.css` |
-| Config | `apps/web/components.json` |
-
-## Hard Rules
-
-1. **Colors:** Use semantic tokens (`bg-card`), not hex values
-2. **Spacing:** Must be divisible by 4
-3. **Icons:** Import from `@/components/icons/phosphor`
-4. **Sizing:** Use `size-*` for equal width/height
-5. **Gaps:** Use `gap-*`, not `space-x-*`
-6. **Motion:** Respect `prefers-reduced-motion`
-7. **Types:** Export proper TypeScript types
+| shadcn registry config | `apps/web/components.json` |
 
 ## Common Mistakes
 
-| ❌ Wrong | ✅ Correct |
+| Wrong | Correct |
 | --- | --- |
 | `bg-[#ffffff]` | `bg-card` |
 | `text-zinc-500` | `text-muted-foreground` |
-| `w-4 h-4` | `size-4` |
-| `space-y-4` | `gap-4` with flex |
+| `shadow-black/20` | `shadow-soft` or `shadow-elevated` |
 | `from 'lucide-react'` | `from '@/components/icons/phosphor'` |
-| `p-[15px]` | `p-4` (16px) |
+| component-specific dark/light literal overrides | semantic tokens with shared names |
