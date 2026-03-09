@@ -9,13 +9,17 @@ Multi-tenant hospital management platform for 5-10 hospitals in Hyderabad, India
 **Codebase docs:** `.planning/codebase/` - `ARCHITECTURE.md`, `STACK.md`, `STRUCTURE.md`, `CONVENTIONS.md`, `TESTING.md`, `INTEGRATIONS.md`, `CONCERNS.md`
 
 **UI reference docs:** `docs/reference/README.md`
-- `01-color-and-theme/`
-- `02-spacing-and-layout/`
-- `03-typography-and-data-display/`
-- `04-components-and-patterns/`
-- `05-motion-and-interaction/`
-- `06-implementation-and-audit/` (includes `radix-to-base-ui-migration.md`)
-- `07-screen-specifications/` (bento-grid, connected-master-detail, documents, left/right sidebar, patient-detail, schedule, settings, statistics)
+- `01-color-and-theme/` - Palette, semantic tokens, runtime themes
+- `02-spacing-and-layout/` - Spacing scale, grid, UniversalLayout (16px standard)
+- `03-typography-and-data-display/` - Type scale, body text, codes
+- `04-components-and-patterns/` - Reusable patterns, CVA, cards, forms
+- `05-motion-and-interaction/` - Duration, easing, feedback
+- `06-implementation-and-audit/` - Workflow, audits, Base UI migration
+- `07-screen-specifications/` - Screen-level specs (bento-grid, sidebars, etc.)
+- `08-design-system-quick-reference.md` - One-page cheat sheet
+- `09-frontend-optimization.md` - Config system, feature flags, i18n, hooks
+- `10-shadcn-compliance.md` - shadcn/ui rules and patterns
+- `11-frontend-optimization-summary.md` - Optimization summary
 
 **Operational docs:** `docs/auth/` (architecture, api-guide, troubleshooting, security-incident), `docs/security/` (auth-configuration, replay-protection, tenant-isolation, openfga-rbac-abac-implementation, openfga-enforce-staging-runbook)
 
@@ -102,6 +106,11 @@ pnpm run preflight:release:strict
 
 # Web runtime preflight
 pnpm run preflight:web-runtime
+
+# Web audits (from apps/web directory)
+pnpm run lint:layout                             # Check 16px spacing compliance
+pnpm run audit:shadcn                            # Check shadcn/ui compliance
+pnpm run audit:hardcoded                         # Find hardcoded values
 
 # Go
 cd services/backend && go test ./...

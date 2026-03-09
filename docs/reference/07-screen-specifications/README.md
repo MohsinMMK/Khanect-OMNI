@@ -45,32 +45,57 @@ Use these files when the task is tied to a specific screen, panel, or locked com
 | `/documents` | `documents-page.md` | RightSidebar hidden |
 | `/analytics` | `statistics-page.md` | Uses AnalyticsLayout |
 
-## Layout Patterns
+## Layout System
 
-### Dashboard Layout (with RightSidebar)
+All layouts use the **UniversalLayout** component with standardized 16px padding.
+
+### UniversalLayout Usage
+
+```tsx
+// Admin layout (dashboard, analytics, etc.)
+<UniversalLayout persona="admin">{children}</UniversalLayout>
+
+// Provider layout
+<UniversalLayout persona="provider">{children}</UniversalLayout>
+
+// Facilities layout
+<UniversalLayout persona="facilities">{children}</UniversalLayout>
+
+// Fulfillment layout
+<UniversalLayout persona="fulfillment">{children}</UniversalLayout>
+```
+
+### Layout Patterns
+
+#### Dashboard Layout (with RightSidebar)
 
 ```
 ┌─────────────────────────────────────────────────────────────┐
-│  LeftSidebar    │          Main Content      │  RightSidebar │
-│  (200px/64px)   │          (flex-1)          │  (384px)      │
+│ 16px │  LeftSidebar    │     Main Content      │ RightSidebar│
+│ pad  │ (200px/64px)    │     (flex-1)          │   (384px)   │
+│ ding │                 │                       │             │
 └─────────────────────────────────────────────────────────────┘
 ```
 
-### Full-Width Layout (RightSidebar hidden)
+**Note:** All layouts include 16px (`p-4`) padding around content via UniversalLayout.
+
+#### Full-Width Layout (RightSidebar hidden)
 
 ```
 ┌─────────────────────────────────────────────────────────────┐
-│  LeftSidebar    │          Main Content                     │
-│  (200px/64px)   │          (flex-1)                         │
+│ 16px │  LeftSidebar    │          Main Content              │
+│ pad  │ (200px/64px)    │          (flex-1)                  │
+│ ding │                 │                                    │
 └─────────────────────────────────────────────────────────────┘
 ```
 
-### Patient Detail Layout
+#### Patient Detail Layout
 
 ```
 ┌─────────────────────────────────────────────────────────────┐
-│  LeftSidebar    │  Sidebar (320px)  │   Main Content        │
-│  (200px/64px)   │  [sticky]         │   (flex-1)            │
+│ 16px │  LeftSidebar    │  Sidebar (320px)  │   Main Content │
+│ pad  │ (200px/64px)    │  [sticky]         │   (flex-1)     │
+│ ding │                 │                   │                │
 └─────────────────────────────────────────────────────────────┘
 ```
 

@@ -1,10 +1,12 @@
 # Left Sidebar Component Documentation
-Last Updated: 2026-02-26
+Last Updated: 2026-03-10
 
 
 > **File:** `src/components/shared/layout/Sidebar.tsx`
-> **Feature:** `src/features/auth/` (hooks, context, services)
-> **Last Updated:** February 2026
+> **Used By:** `UniversalLayout` (via `persona="admin"`)
+> **Last Updated:** March 2026
+
+> **Note:** This component is now managed by `UniversalLayout`. See [UniversalLayout](../02-spacing-and-layout/README.md#universallayout) for usage.
 
 ---
 

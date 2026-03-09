@@ -141,6 +141,20 @@ The following AppShells exist for backward compatibility but should migrate to `
 
 **Do not create new AppShells.** Extend `UniversalLayout` instead.
 
+## Layout Constants (16px Standard)
+
+All layouts use **16px (p-4)** as the standard content padding.
+
+| Element | Value | Notes |
+|---------|-------|-------|
+| Content padding | `16px` (`p-4`) | Enforced by UniversalLayout |
+| Layout content gap | `16px` (`--layout-content-gap`) | CSS variable in globals.css |
+| Sidebar expanded | `200px` | -- |
+| Sidebar collapsed | `64px` | -- |
+| RightSidebar width | `384px` (`w-96`) | -- |
+| TopNav height | `48px` | -- |
+| Bento/dashboard gap | `20px` (`gap-5`) | Between cards |
+
 ## Layout Utilities
 
 From `globals.css`:

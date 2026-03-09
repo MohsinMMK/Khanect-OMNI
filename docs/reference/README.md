@@ -6,15 +6,19 @@ The structure is topic-first. Start with the smallest folder that matches the ta
 
 ## Reference Map
 
-| Folder | Use it for |
+| Folder/File | Use it for |
 | --- | --- |
 | `01-color-and-theme` | Palette, semantic tokens, runtime themes (`emerald`/`sky`/`teal`), contrast rules, chart colors |
-| `02-spacing-and-layout` | Spacing scale, grid, density, sidebar and card measurements |
+| `02-spacing-and-layout` | Spacing scale, grid, density, sidebar and card measurements, UniversalLayout |
 | `03-typography-and-data-display` | Type scale, body text, codes, vitals, and dense data display |
 | `04-components-and-patterns` | Reusable patterns, CVA usage, cards, forms, alerts, master-detail |
 | `05-motion-and-interaction` | Duration, easing, feedback, reduced motion, shell interaction behavior |
 | `06-implementation-and-audit` | Reading order, workflow, audits, Base UI migration references |
 | `07-screen-specifications` | Screen-level specifications and locked UI measurements |
+| `08-design-system-quick-reference.md` | One-page cheat sheet for common patterns |
+| `09-frontend-optimization.md` | Configuration system, feature flags, i18n, smart hooks |
+| `10-shadcn-compliance.md` | shadcn/ui rules and best practices |
+| `11-frontend-optimization-summary.md` | Summary of optimization changes |
 
 ## Quick Start
 
@@ -27,6 +31,9 @@ The structure is topic-first. Start with the smallest folder that matches the ta
 | Change motion or feedback behavior | `05-motion-and-interaction/README.md` |
 | Review UI work before merging | `06-implementation-and-audit/README.md` |
 | Modify a specific screen shell or locked layout | `07-screen-specifications/README.md` |
+| Quick lookup of common patterns | `08-design-system-quick-reference.md` |
+| Use configuration system or feature flags | `09-frontend-optimization.md` |
+| Check shadcn/ui compliance | `10-shadcn-compliance.md` |
 
 ## Current Design System
 
@@ -37,7 +44,14 @@ The structure is topic-first. Start with the smallest folder that matches the ta
 - `apps/web/src/app/globals.css` - CSS variables, theme variants, and utility tokens
 - `apps/web/src/components/ui/` - Base UI-backed primitives
 - `apps/web/src/components/icons/phosphor.tsx` - Icon compatibility layer
+- `apps/web/src/components/shared/layout/UniversalLayout.tsx` - Single layout component for all personas
+- `apps/web/src/config/index.ts` - Centralized configuration system
 - `apps/web/src/features/settings/hooks/useColorTheme.ts` - runtime theme variants
+
+**Standards:**
+- **16px padding** (`p-4`) on all layouts via UniversalLayout
+- **gap-*** for spacing (never `space-x/y-*`)
+- **Semantic tokens** for colors (never raw hex/rgb)
 
 ## Source Of Truth Rules
 

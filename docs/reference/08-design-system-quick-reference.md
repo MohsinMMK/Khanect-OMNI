@@ -12,6 +12,8 @@
 | **Base Color** | Neutral |
 | **Default Accent** | Emerald |
 | **Runtime Themes** | `emerald`, `sky`, `teal` |
+| **Layout** | `UniversalLayout` with 16px padding |
+| **Spacing** | `gap-*` (not `space-x/y-*`) |
 | **Icons** | Phosphor wrapper |
 | **CSS Theme Model** | Semantic CSS variables in `src/app/globals.css` |
 | **Package Manager** | pnpm |
@@ -38,14 +40,26 @@
 
 ## Layout
 
+All layouts use **UniversalLayout** with standardized 16px padding.
+
 | Element | Value |
 | --- | --- |
+| Content padding | `16px` (`p-4`) |
 | Top nav height | `48px` |
 | Subnav height | `40px` |
-| Shared content gap | `12px` |
 | Sidebar expanded width | `200px` |
 | Sidebar collapsed width | `64px` |
 | Right sidebar width | `384px` |
+
+### UniversalLayout
+
+```tsx
+import { UniversalLayout } from '@/components/shared/layout'
+
+<UniversalLayout persona="admin|provider|facilities|fulfillment">
+  {children}
+</UniversalLayout>
+```
 
 ## Preferred Patterns
 
@@ -60,10 +74,16 @@
   {/* Content */}
 </div>
 
-// Standard form field
-<div className="space-y-1.5">
+// Standard form field (use flex + gap, not space-y)
+<div className="flex flex-col gap-1.5">
   <Label htmlFor="field">Label</Label>
   <Input id="field" />
+</div>
+
+// Horizontal spacing
+<div className="flex gap-4">
+  <Button>Save</Button>
+  <Button variant="outline">Cancel</Button>
 </div>
 ```
 
@@ -85,7 +105,6 @@ pnpm nx run web:dev
 pnpm --filter @khanect/web run lint
 
 # Web typecheck
-pnpm --filter @khanect/web exec next typegen
 pnpm --filter @khanect/web run typecheck
 
 # Web tests
@@ -93,6 +112,11 @@ pnpm --filter @khanect/web exec vitest run
 
 # Web production build
 pnpm --filter @khanect/web run build
+
+# Audit commands
+pnpm --filter @khanect/web run lint:layout      # Check 16px spacing
+pnpm --filter @khanect/web run audit:shadcn     # Check shadcn compliance
+pnpm --filter @khanect/web run audit:hardcoded  # Find hardcoded values
 ```
 
 ## File Locations
@@ -113,4 +137,15 @@ pnpm --filter @khanect/web run build
 | `text-zinc-500` | `text-muted-foreground` |
 | `shadow-black/20` | `shadow-soft` or `shadow-elevated` |
 | `from 'lucide-react'` | `from '@/components/icons/phosphor'` |
+| `space-y-4` | `flex flex-col gap-4` |
+| `space-x-2` | `flex gap-2` |
+| `w-4 h-4` | `size-4` |
+| Manual `dark:` overrides | Semantic tokens (handle dark automatically) |
+| Hardcoded padding values | `p-4` (16px standard) |
 | component-specific dark/light literal overrides | semantic tokens with shared names |
+
+## Resources
+
+- [Spacing & Layout](./02-spacing-and-layout/README.md)
+- [shadcn Compliance](./10-shadcn-compliance.md)
+- [Frontend Optimization](./09-frontend-optimization.md)
