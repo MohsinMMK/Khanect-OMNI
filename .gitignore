@@ -77,3 +77,4 @@ apps/mobile-staff/AuthKey_*.p8
 .claude/
 .mcp.json
 .codex-web-dev.log
+.codex/logs/
