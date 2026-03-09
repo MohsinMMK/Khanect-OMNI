@@ -1,11 +1,11 @@
 'use client'
 
 import * as React from 'react'
-import { useState } from 'react'
 import { cn } from '@/lib/utils'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { Button } from '@/components/ui/button'
 import { ChevronDown, Stethoscope, FlaskConical, Users, Ambulance, Activity } from '@/components/icons/phosphor'
+import { DASHBOARD_REFERENCE_DATE_LABEL } from '../lib/reference-date'
 
 type TimelineEvent = {
   id: string
@@ -13,7 +13,6 @@ type TimelineEvent = {
   endTime: string
   title: string
   location?: string
-  color: 'pink' | 'yellow' | 'sage' | 'sky'
   icon: 'stethoscope' | 'flask' | 'users' | 'ambulance' | 'activity'
   participants?: { name: string; avatar?: string }[]
   isHighlighted?: boolean
@@ -26,7 +25,6 @@ const todayEvents: TimelineEvent[] = [
     endTime: '07:30',
     title: 'Emergency visit',
     location: 'West camp, Room 312',
-    color: 'pink',
     icon: 'ambulance',
   },
   {
@@ -35,7 +33,6 @@ const todayEvents: TimelineEvent[] = [
     endTime: '07:55',
     title: 'Diagnostic test',
     location: 'East camp, Laboratory, floor 5',
-    color: 'sky',
     icon: 'flask',
   },
   {
@@ -44,7 +41,6 @@ const todayEvents: TimelineEvent[] = [
     endTime: '09:00',
     title: 'Team daily planning',
     location: 'East camp, Room 200',
-    color: 'yellow',
     icon: 'users',
     participants: [
       { name: 'Dr. Smith' },
@@ -59,7 +55,6 @@ const todayEvents: TimelineEvent[] = [
     endTime: '09:45',
     title: 'Patient Consultation',
     location: 'West camp, Room 312',
-    color: 'sage',
     icon: 'stethoscope',
   },
 ]
@@ -78,13 +73,6 @@ function getEventSlots(startTime: string, endTime: string): number {
   return Math.max(1, Math.ceil((endMinutes - startMinutes) / 30))
 }
 
-const colorClasses = {
-  pink: 'bg-accent-pink',
-  yellow: 'bg-accent-yellow',
-  sage: 'bg-accent-sage',
-  sky: 'bg-accent-green',
-}
-
 const iconComponents = {
   stethoscope: Stethoscope,
   flask: FlaskConical,
@@ -94,10 +82,7 @@ const iconComponents = {
 }
 
 export const Timeline = React.memo(function Timeline() {
-  const [filter, setFilter] = useState<string>('all')
-
-  const today = new Date()
-  const dateString = today.toLocaleDateString('en-US', { month: 'long', day: 'numeric' })
+  const dateString = DASHBOARD_REFERENCE_DATE_LABEL
 
   return (
     <div>

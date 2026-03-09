@@ -48,7 +48,7 @@ export default function SystemTab() {
             <span className="text-sm font-mono text-muted-foreground">mina-general</span>
           </InfoRow>
           <InfoRow label="Subscription">
-            <span className="bg-accent-sage/20 text-accent-sage rounded-full px-3 py-1 text-xs font-medium">
+            <span className="bg-chart-4/20 text-chart-4 rounded-full px-3 py-1 text-xs font-medium">
               Active
             </span>
           </InfoRow>
@@ -129,7 +129,7 @@ export default function SystemTab() {
             <CopyButton />
           </InfoRow>
           <InfoRow label="Status">
-            <span className="bg-accent-sage/20 text-accent-sage rounded-full px-3 py-1 text-xs font-medium">
+            <span className="bg-chart-4/20 text-chart-4 rounded-full px-3 py-1 text-xs font-medium">
               Connected
             </span>
           </InfoRow>

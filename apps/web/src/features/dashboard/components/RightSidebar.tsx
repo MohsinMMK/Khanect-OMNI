@@ -5,9 +5,10 @@ import { Plus, RefreshCw, Calendar as CalendarIcon } from '@/components/icons/ph
 import { Button } from '@/components/ui/button'
 import { Calendar } from '@/components/ui/calendar'
 import { Timeline } from './Timeline'
+import { createDashboardReferenceDate } from '../lib/reference-date'
 
 export function RightSidebar() {
-  const [selectedDate, setSelectedDate] = useState<Date | undefined>(new Date())
+  const [selectedDate, setSelectedDate] = useState<Date | undefined>(() => createDashboardReferenceDate())
 
   return (
     <aside className="shrink-0 bg-background flex flex-col h-full w-fit">
@@ -18,6 +19,7 @@ export function RightSidebar() {
           <Calendar
             mode="single"
             showWeekNumber
+            month={selectedDate}
             selected={selectedDate}
             onSelect={setSelectedDate}
             formatters={{ formatWeekNumberHeader: () => "W" }}

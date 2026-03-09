@@ -41,7 +41,7 @@ export function PatientCardStack({ patients, onPatientChange }: PatientCardStack
 
   if (patients.length === 0) {
     return (
-      <div className="flex items-center justify-center h-64 bg-cream rounded-2xl border border-dashed">
+      <div className="flex h-64 items-center justify-center rounded-2xl border border-dashed bg-muted/60">
         <p className="text-muted-foreground">No patients assigned</p>
       </div>
     )
@@ -52,14 +52,14 @@ export function PatientCardStack({ patients, onPatientChange }: PatientCardStack
       {/* Navigation Buttons */}
       <button
         onClick={goToPrevious}
-        className="absolute left-0 top-1/2 -translate-y-1/2 -translate-x-4 z-10 p-2 bg-white rounded-full shadow-md hover:shadow-lg transition-shadow"
+        className="absolute left-0 top-1/2 z-10 -translate-x-4 -translate-y-1/2 rounded-full border border-border bg-card p-2 text-foreground shadow-sm transition-colors hover:bg-muted"
         aria-label="Previous patient"
       >
         <ChevronLeft className="h-5 w-5 text-muted-foreground" />
       </button>
       <button
         onClick={goToNext}
-        className="absolute right-0 top-1/2 -translate-y-1/2 translate-x-4 z-10 p-2 bg-white rounded-full shadow-md hover:shadow-lg transition-shadow"
+        className="absolute right-0 top-1/2 z-10 translate-x-4 -translate-y-1/2 rounded-full border border-border bg-card p-2 text-foreground shadow-sm transition-colors hover:bg-muted"
         aria-label="Next patient"
       >
         <ChevronRight className="h-5 w-5 text-muted-foreground" />
@@ -70,7 +70,7 @@ export function PatientCardStack({ patients, onPatientChange }: PatientCardStack
         {patients.map((patient, index) => {
           const offset = index - currentIndex
           const isVisible = Math.abs(offset) <= 2
-          
+
           if (!isVisible) return null
 
           return (
@@ -78,14 +78,12 @@ export function PatientCardStack({ patients, onPatientChange }: PatientCardStack
               key={patient.id}
               className={cn(
                 'transition-all duration-300 ease-out',
-                offset === 0 
-                  ? 'relative z-30' 
-                  : 'absolute inset-0',
+                offset === 0 ? 'relative z-30' : 'absolute inset-0',
                 offset === 1 && 'translate-x-3 translate-y-2 scale-[0.97] opacity-60 z-20',
                 offset === -1 && '-translate-x-3 translate-y-2 scale-[0.97] opacity-60 z-20',
                 offset === 2 && 'translate-x-6 translate-y-4 scale-[0.94] opacity-30 z-10',
                 offset === -2 && '-translate-x-6 translate-y-4 scale-[0.94] opacity-30 z-10',
-                Math.abs(offset) > 2 && 'opacity-0'
+                Math.abs(offset) > 2 && 'opacity-0',
               )}
             >
               <PatientCard patient={patient} isActive={offset === 0} />
@@ -95,7 +93,7 @@ export function PatientCardStack({ patients, onPatientChange }: PatientCardStack
       </div>
 
       {/* Pagination Dots */}
-      <div className="flex items-center justify-center gap-2 mt-6">
+      <div className="mt-6 flex items-center justify-center gap-2">
         {patients.map((_, index) => (
           <button
             key={index}
@@ -105,9 +103,9 @@ export function PatientCardStack({ patients, onPatientChange }: PatientCardStack
             }}
             className={cn(
               'h-2 rounded-full transition-all',
-              index === currentIndex 
-                ? 'w-6 bg-accent-green' 
-                : 'w-2 bg-muted-foreground/30 hover:bg-muted-foreground/50'
+              index === currentIndex
+                ? 'w-6 bg-chart-3'
+                : 'w-2 bg-muted-foreground/30 hover:bg-muted-foreground/50',
             )}
             aria-label={`Go to patient ${index + 1}`}
           />
@@ -115,13 +113,13 @@ export function PatientCardStack({ patients, onPatientChange }: PatientCardStack
       </div>
 
       {/* Patient Counter */}
-      <p className="text-center text-xs text-muted-foreground mt-2">
+      <p className="mt-2 text-center text-xs text-muted-foreground">
         Patient {currentIndex + 1} of {patients.length}
       </p>
 
       {/* Keyboard Hint */}
-      <p className="text-center text-[10px] text-muted-foreground/60 mt-1">
-        Use ← → arrow keys to navigate
+      <p className="mt-1 text-center text-[10px] text-muted-foreground/60">
+        Use left and right arrow keys to navigate
       </p>
     </div>
   )

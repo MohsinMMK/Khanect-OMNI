@@ -14,7 +14,7 @@ export function DateRangeFilter() {
   return (
     <div className="flex items-center gap-2">
       <Select defaultValue="30d">
-        <SelectTrigger className="w-[180px] bg-white">
+        <SelectTrigger className="w-[180px] bg-background">
           <CalendarIcon className="mr-2 h-4 w-4 opacity-50" />
           <SelectValue />
         </SelectTrigger>

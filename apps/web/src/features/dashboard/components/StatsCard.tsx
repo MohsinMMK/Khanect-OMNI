@@ -12,18 +12,18 @@ interface StatsCardProps {
     label: string
     positive?: boolean
   }
-  accentColor: 'yellow' | 'pink' | 'sage' | 'sky'
+  accentTone: 'tone1' | 'tone2' | 'tone3' | 'tone4'
 }
 
 const accentColors = {
-  yellow: 'var(--chart-series-2)',
-  pink: 'var(--chart-series-1)',
-  sage: 'var(--chart-series-4)',
-  sky: 'var(--chart-series-3)',
+  tone1: 'var(--chart-series-1)',
+  tone2: 'var(--chart-series-2)',
+  tone3: 'var(--chart-series-3)',
+  tone4: 'var(--chart-series-4)',
 }
 
-export function StatsCard({ title, value, icon: Icon, trend, accentColor }: StatsCardProps) {
-  const accent = accentColors[accentColor]
+export function StatsCard({ title, value, icon: Icon, trend, accentTone }: StatsCardProps) {
+  const accent = accentColors[accentTone]
 
   return (
     <motion.div
@@ -50,7 +50,7 @@ export function StatsCard({ title, value, icon: Icon, trend, accentColor }: Stat
           {trend && (
             <p className={cn(
               'text-xs mt-1',
-              trend.positive ? 'text-accent-sage' : 'text-destructive'
+              trend.positive ? 'text-success' : 'text-destructive'
             )}>
               {trend.positive ? '↑' : '↓'} {Math.abs(trend.value)}% {trend.label}
             </p>

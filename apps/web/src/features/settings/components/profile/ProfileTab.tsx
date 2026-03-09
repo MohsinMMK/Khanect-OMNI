@@ -26,8 +26,8 @@ export default function ProfileTab() {
       <CardContent className="space-y-8">
         {/* Avatar */}
         <div className="flex flex-col items-center gap-3">
-          <div className="flex h-20 w-20 items-center justify-center rounded-full bg-accent-pink/20">
-            <User className="h-8 w-8 text-accent-pink" />
+          <div className="flex h-20 w-20 items-center justify-center rounded-full bg-chart-1/20">
+            <User className="h-8 w-8 text-chart-1" />
           </div>
           <button type="button" className="flex items-center gap-1.5 text-sm font-medium text-muted-foreground hover:text-foreground">
             <Camera className="h-4 w-4" />
@@ -57,7 +57,7 @@ export default function ProfileTab() {
           <div className="space-y-2">
             <Label className="text-sm font-medium">Role</Label>
             <div className="flex h-9 items-center">
-              <span className="rounded-full bg-accent-pink/20 px-3 py-1 text-sm font-medium text-foreground">
+              <span className="rounded-full bg-chart-1/20 px-3 py-1 text-sm font-medium text-foreground">
                 Administrator
               </span>
             </div>

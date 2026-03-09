@@ -52,8 +52,8 @@ export default function SecurityTab() {
         </CardHeader>
         <CardContent>
           <div className="flex items-center gap-4">
-            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-accent-pink/10">
-              <Shield className="h-5 w-5 text-accent-pink" />
+            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-chart-1/10">
+              <Shield className="h-5 w-5 text-chart-1" />
             </div>
             <div className="flex-1">
               <p className="text-sm font-medium text-foreground">Two-Factor Authentication</p>
@@ -62,7 +62,7 @@ export default function SecurityTab() {
             <span
               className={`rounded-full px-3 py-1 text-xs font-medium ${
                 twoFactorEnabled
-                  ? 'bg-accent-sage/20 text-accent-sage'
+                  ? 'bg-chart-4/20 text-chart-4'
                   : 'bg-muted text-muted-foreground'
               }`}
             >
@@ -103,7 +103,7 @@ export default function SecurityTab() {
                 <span
                   className={`rounded-full px-3 py-1 text-xs font-medium ${
                     session.current
-                      ? 'bg-accent-sage/20 text-accent-sage'
+                      ? 'bg-chart-4/20 text-chart-4'
                       : 'text-muted-foreground'
                   }`}
                 >

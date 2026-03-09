@@ -12,7 +12,7 @@ interface InvertedCornerProps {
 export function InvertedCorner({
   position,
   size = 12,
-  color = 'bg-zinc-700',
+  color = 'bg-muted',
   className
 }: InvertedCornerProps) {
   const isTop = position === 'top-right'

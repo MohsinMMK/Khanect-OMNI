@@ -39,7 +39,7 @@ const staffRoles = [
   { label: 'Doctors', onDuty: 18, total: 24, color: 'bg-chart-1' },
   { label: 'Nurses', onDuty: 42, total: 56, color: 'bg-chart-2' },
   { label: 'Technicians', onDuty: 12, total: 16, color: 'bg-chart-4' },
-  { label: 'Admin', onDuty: 8, total: 10, color: 'bg-foreground/60' },
+  { label: 'Admin', onDuty: 8, total: 10, color: 'bg-chart-3/65' },
 ]
 
 const weeklyActivity = [
@@ -76,11 +76,11 @@ export function StatsBentoCards() {
             {/* Legend */}
             <div className="flex items-center justify-center gap-4 text-[11px] text-foreground/60">
               <span className="flex items-center gap-1.5">
-                <span className="h-2 w-2 rounded-full bg-foreground/75" />
+                <span className="h-2 w-2 rounded-full bg-chart-1/85" />
                 OPD
               </span>
               <span className="flex items-center gap-1.5">
-                <span className="h-2 w-2 rounded-full bg-chart-4/80" />
+                <span className="h-2 w-2 rounded-full bg-chart-2/75" />
                 IPD
               </span>
             </div>
@@ -94,11 +94,11 @@ export function StatsBentoCards() {
                   <div key={hour.time} className="flex flex-1 flex-col items-center gap-0.5">
                     <div className="w-full flex flex-col justify-end" style={{ height: '72px' }}>
                       <div
-                        className="w-full rounded-t-sm bg-foreground/75"
+                        className="w-full rounded-t-sm bg-chart-1/85"
                         style={{ height: `${opdH}%` }}
                       />
                       <div
-                        className="w-full rounded-b-sm bg-chart-4/80"
+                        className="w-full rounded-b-sm bg-chart-2/75"
                         style={{ height: `${ipdH}%` }}
                       />
                     </div>
@@ -164,7 +164,7 @@ export function StatsBentoCards() {
                       </div>
                       <div className="mt-1.5 h-1.5 rounded-full bg-background/12">
                         <div
-                          className={`h-full rounded-full ${isHigh ? 'bg-destructive' : 'bg-foreground/60'}`}
+                          className={`h-full rounded-full ${isHigh ? 'bg-destructive' : 'bg-chart-3/65'}`}
                           style={{ width: `${pct}%` }}
                         />
                       </div>

@@ -173,7 +173,7 @@ export function TaskStream({ tasks, onComplete, onViewAll, isLoading = false }: 
                     'flex-shrink-0 h-8 w-8 rounded-lg flex items-center justify-center',
                     task.type === 'medication' && 'bg-accent/20',
                     task.type === 'vitals' && 'bg-destructive/20',
-                    task.type === 'documentation' && 'bg-accent-yellow/20',
+                    task.type === 'documentation' && 'bg-chart-2/20',
                     task.type === 'other' && 'bg-muted'
                   )}>
                     <Icon className="h-4 w-4 text-foreground/70" />
