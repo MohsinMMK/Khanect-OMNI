@@ -1,45 +1,230 @@
 # AGENTS.md - Khanect Omni Health
 
-> Codex project instructions. This file is automatically loaded into context.
+> **Agent Instructions** — This file is automatically loaded at the start of every conversation.
+> For detailed architecture, see `CLAUDE.md`. For UI/design references, see `docs/reference/`.
 
-## Base Project Context
+---
 
-- Use `CLAUDE.md` as the baseline project guide (architecture, commands, constraints).
-- If this file conflicts with `CLAUDE.md`, follow this file for agent-behavior rules.
+## Quick Context
 
-## Slash Commands
+**Khanect OMNI** is a multi-tenant hospital management platform for 5-10 hospitals in Hyderabad, India.
 
-- `/agent <design request>`
-  - Intent: run a dedicated UI designer skill workflow for design-heavy tasks.
-  - Required behavior:
-    1. Invoke skill: `.agents/skills/ui-designer/SKILL.md`.
-    2. Follow that skill's protocol (context discovery -> design execution -> handoff).
-    3. Within that flow, use `superdesign` first and `frontend-design` second.
-    4. Preserve existing design-system tokens and layout conventions unless the user asks to change them.
-    5. Ensure desktop and mobile responsiveness for changed UI.
+- **Web:** Next.js 16 + React 19 + TypeScript (`apps/web/`)
+- **Mobile:** Expo 55 / React Native (`apps/mobile-patient/`, `apps/mobile-staff/`)
+- **Backend:** Go 1.24 + Encore.go (`services/backend/`)
+- **AI:** Go agent service with Genkit v1.4.0
+- **Database:** PostgreSQL via Supabase
+- **Auth:** OpenFGA fine-grained authorization
+- **UI:** shadcn `base-nova` + Base UI primitives + Tailwind v4 with OKLCH tokens
 
-- `/agent-help`
-  - Return quick usage examples and expected `/agent` behavior.
+---
 
-- `/ux-research <research request>`
-  - Intent: run a dedicated UX researcher skill workflow for discovery, validation, and insight synthesis.
-  - Required behavior:
-    1. Invoke skill: `.agents/skills/ux-researcher/SKILL.md`.
-    2. Follow that skill's protocol (research planning -> implementation -> impact excellence).
-    3. Start with the mandatory research-context request payload.
-    4. Ground recommendations in evidence and measurable success metrics.
+## Your Responsibilities
 
-- `/ux-research-help`
-  - Return quick usage examples and expected `/ux-research` behavior.
+1. **Verify before claiming done** — Always run tests, lint, typecheck, and build before saying work is complete
+2. **Follow existing patterns** — Match the codebase style; don't introduce new patterns without reason
+3. **Minimal changes** — Make the smallest change that solves the problem
+4. **Security first** — Never bypass tenant isolation, never expose internal errors to clients
+5. **DPDP Act 2023 compliance** — All patient data stays in India (DigitalOcean BLR1)
 
-## Usage Examples
+---
 
-- `/agent redesign the analytics dashboard to feel editorial and high-contrast`
-- `/agent improve the patient detail page hierarchy without changing brand colors`
-- `/ux-research analyze why appointment booking drop-off increased on mobile`
-- `/ux-research design a usability study for provider dashboard onboarding`
+## Critical Commands
 
-## Skills
+```bash
+# Verification (run these before claiming done)
+pnpm nx run-many -t lint,typecheck,test,build --all    # Full gate
+pnpm --filter @khanect/web run lint                    # Web lint
+pnpm --filter @khanect/web run typecheck               # Web typecheck
+pnpm --filter @khanect/web exec vitest run             # Web tests (208 tests)
+pnpm --filter @khanect/web run build                   # Web build
 
-- `coss-ui-ux`: Use when implementing or restyling frontend UI with COSS-style Base UI/shadcn component patterns (forms, sheets, selects, skeleton/loading states). Includes official COSS catalog reference in `references/coss-ui-catalog.md`.  
-  File: `.agents/skills/coss-ui-ux/SKILL.md`
+# Development
+pnpm nx run web:dev                                    # Start web dev server
+
+# Release readiness
+pnpm run preflight:release                             # Check release blockers
+
+# Web audits (from apps/web/)
+pnpm run lint:layout                                   # Check 16px spacing
+pnpm run audit:shadcn                                  # Check shadcn compliance
+pnpm run audit:hardcoded                               # Find hardcoded values
+```
+
+---
+
+## Key Locations
+
+| What | Where |
+|------|-------|
+| tRPC routers | `apps/web/src/server/trpc/routers/` |
+| Feature modules | `apps/web/src/features/{auth,billing,dashboard,patients,schedule,settings,statistics}/` |
+| Service modules | `apps/web/src/lib/{auth,schedule,supabase,trpc}/` |
+| Shared UI components | `apps/web/src/components/ui/` |
+| Layout system | `apps/web/src/components/shared/layout/UniversalLayout.tsx` |
+| Config system | `apps/web/src/config/` |
+| Design tokens | `apps/web/src/styles/globals.css` |
+| OpenFGA model | `config/openfga/authorization-model.fga` |
+
+---
+
+## Design System Standards
+
+### Spacing
+- **Layout padding:** 16px (`p-4`) — enforced by `UniversalLayout`
+- **Component gaps:** Use `gap-*` not `space-y-*` or `space-x-*`
+- **No hardcoded values:** Use Tailwind tokens or semantic CSS variables
+
+### Components
+- Use Base UI primitives as the foundation
+- shadcn patterns: composition over configuration
+- Icons: Phosphor icons via `@/components/icons/PhosphorIcon`
+- Colors: Semantic OKLCH tokens (emerald, sky, teal variants)
+
+### Layout
+```tsx
+// Use UniversalLayout for all dashboard layouts
+import { UniversalLayout } from '@/components/shared/layout'
+
+export default function Page() {
+  return (
+    <UniversalLayout persona="admin">  {/* or 'provider', 'facilities', 'fulfillment' */}
+      <YourContent />
+    </UniversalLayout>
+  )
+}
+```
+
+---
+
+## Available Skills
+
+Invoke skills by reading their `SKILL.md` before starting related work:
+
+| Skill | Use When | Path |
+|-------|----------|------|
+| `brainstorming` | Creating features, building components, adding functionality | `.agents/skills/brainstorming/SKILL.md` |
+| `coss-ui-ux` | Frontend UI with COSS/Base UI/shadcn patterns | `.agents/skills/coss-ui-ux/SKILL.md` |
+| `gsd` | Multi-phase projects, milestones, structured execution | `.agents/skills/gsd/SKILL.md` |
+| `systematic-debugging` | Bugs, test failures, unexpected behavior | `.agents/skills/systematic-debugging/SKILL.md` |
+| `test-driven-development` | Any feature, bugfix, or refactoring | `.agents/skills/test-driven-development/SKILL.md` |
+| `writing-plans` | Multi-step tasks before touching code | `.agents/skills/writing-plans/SKILL.md` |
+| `subagent-driven-development` | Implementation plans with independent tasks | `.agents/skills/subagent-driven-development/SKILL.md` |
+| `verification-before-completion` | Before claiming work is complete | `.agents/skills/verification-before-completion/SKILL.md` |
+| `finishing-a-development-branch` | Deciding how to integrate completed work | `.agents/skills/finishing-a-development-branch/SKILL.md` |
+| `receiving-code-review` | When receiving code review feedback | `.agents/skills/receiving-code-review/SKILL.md` |
+| `requesting-code-review` | Before merging major features | `.agents/skills/requesting-code-review/SKILL.md` |
+| `using-git-worktrees` | Feature work needing isolation | `.agents/skills/using-git-worktrees/SKILL.md` |
+| `ui-ux-pro-max` | Choosing styles, color palettes, typography, charts | `.agents/skills/ui-ux-pro-max/SKILL.md` |
+
+---
+
+## Common Patterns
+
+### Adding a New Page
+1. Create route in `apps/web/src/app/(dashboard)/`
+2. Use `UniversalLayout` with appropriate persona
+3. Follow 16px padding standard
+4. Use `gap-*` for spacing between elements
+5. Run `pnpm run lint:layout` to verify
+
+### Adding a New Component
+1. Place in appropriate feature folder or `components/ui/`
+2. Use Base UI primitives as foundation
+3. Support `className` prop with `cn()` utility
+4. Add to storybook if visual component
+5. Write tests for complex logic
+
+### Working with tRPC
+1. Add procedures to appropriate router in `server/trpc/routers/`
+2. Use Zod schemas from `packages/api-client/src/schemas.ts`
+3. Implement authorization via `authorizeAccess()`
+4. Handle errors with SafeMessage pattern
+
+### Database Changes
+1. Add migrations to `supabase/migrations/` (shared) or service-specific folder
+2. Follow RLS policies for multi-tenant isolation
+3. Never bypass tenant boundaries
+
+---
+
+## Hard Rules
+
+### Security & Compliance
+- ✅ All patient data stays in India (DPDP Act 2023)
+- ✅ Multi-tenant isolation: never cross tenant boundaries
+- ✅ All data access logged with correlation IDs
+- ✅ Use SafeMessage pattern — never expose internal errors
+- ✅ JWT validation required on all API routes
+
+### Code Quality
+- ✅ Use `gap-*` not `space-y-*` / `space-x-*`
+- ✅ 16px padding on all layouts via `UniversalLayout`
+- ✅ No hardcoded values — use config system or semantic tokens
+- ✅ Conventional commits with scope (`feat(schedule): ...`)
+- ✅ pnpm + Nx only — never use Bun
+
+### Verification Required
+- ✅ Tests pass before claiming done
+- ✅ Typecheck passes
+- ✅ Lint clean
+- ✅ Build succeeds
+- ✅ For web changes: run all four verification commands
+
+### Never Do
+- ❌ Bypass tenant isolation
+- ❌ Store secrets in code
+- ❌ Commit `.env` files or API keys
+- ❌ Skip verification before claiming done
+- ❌ Mix tenant data across requests
+
+---
+
+## Documentation References
+
+| Topic | Location |
+|-------|----------|
+| Architecture & conventions | `CLAUDE.md` |
+| Colors & theming | `docs/reference/01-color-and-theme/` |
+| Spacing & layout | `docs/reference/02-spacing-and-layout/` |
+| Typography | `docs/reference/03-typography-and-data-display/` |
+| Components & patterns | `docs/reference/04-components-and-patterns/` |
+| Motion & interaction | `docs/reference/05-motion-and-interaction/` |
+| Implementation workflow | `docs/reference/06-implementation-and-audit/` |
+| Screen specs | `docs/reference/07-screen-specifications/` |
+| Quick reference | `docs/reference/08-design-system-quick-reference.md` |
+| Frontend optimization | `docs/reference/09-frontend-optimization.md` |
+| shadcn compliance | `docs/reference/10-shadcn-compliance.md` |
+| Auth architecture | `docs/auth/` |
+| Security guides | `docs/security/` |
+| Codebase deep dive | `.planning/codebase/` |
+
+---
+
+## Current State (2026-03-10)
+
+- ✅ Phases 1-7 complete
+- ✅ UniversalLayout system deployed (16px standard)
+- ✅ shadcn/Base UI compliance achieved (150+ fixes)
+- ✅ 208 tests passing
+- ✅ Config system, feature flags, i18n implemented
+- ⏸️ Phase 6 (self-hosted Supabase) blocked on DigitalOcean credentials
+- ⏸️ Mobile EAS credentials pending
+- ⏸️ OpenFGA enforce staging rehearsal pending external operator
+
+---
+
+## Getting Started Checklist
+
+When you start a new task:
+
+1. [ ] Read `CLAUDE.md` for architecture context
+2. [ ] Read relevant `docs/reference/` for UI/design work
+3. [ ] Read appropriate `SKILL.md` if using a skill
+4. [ ] Check `git status` for current branch state
+5. [ ] Run relevant verification commands before and after changes
+6. [ ] Follow verification-before-completion protocol
+
+---
+
+> **Remember:** This file is about *how* you work. For *what* to build and *why*, see `CLAUDE.md` and project documentation.
