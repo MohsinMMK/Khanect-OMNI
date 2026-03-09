@@ -19,9 +19,9 @@ export function PatientProfileCard({
           className="absolute inset-0 blur-2xl rounded-full"
           style={{ backgroundColor: `color-mix(in srgb, var(--chart-series-1) 20%, transparent)` }}
         />
-        <Avatar className="relative w-32 h-32 rounded-[28px] border border-white/10 shadow-2xl shadow-black/40">
+        <Avatar className="relative w-32 h-32 rounded-[28px] border border-border/10 shadow-elevated">
           <AvatarImage src={avatar} className="object-cover" />
-          <AvatarFallback className="rounded-[28px] text-3xl font-bold bg-zinc-800 text-zinc-300">
+          <AvatarFallback className="rounded-[28px] text-3xl font-bold bg-muted text-muted-foreground">
             {name.split(" ").map(n => n[0]).join("")}
           </AvatarFallback>
         </Avatar>
@@ -36,24 +36,24 @@ export function PatientProfileCard({
             >
                  <path d="M12 1.5L14.2 8.3L21.3 9.4L16.2 14.5L17.4 21.6L12 18.2L6.6 21.6L7.8 14.5L2.7 9.4L9.8 8.3L12 1.5Z" fill="currentColor" stroke="currentColor" strokeWidth="0.5" strokeLinejoin="round"/>
             </svg>
-            <span className="absolute text-white font-serif italic text-sm font-bold pb-0.5">a</span>
+            <span className="absolute text-foreground font-serif italic text-sm font-bold pb-0.5">a</span>
         </div>
       </div>
       
       {/* Info Section */}
       <div className="flex flex-col pt-3">
-        <h1 className="text-4xl font-bold text-zinc-900 dark:text-white mb-4 tracking-tight">
+        <h1 className="text-4xl font-bold text-foreground dark:text-foreground mb-4 tracking-tight">
           {name.split(" ").map((n, i) => (
              <span key={i} className="block">{n}</span>
           ))}
         </h1>
 
         <div className="grid grid-cols-[auto_auto] gap-x-6 gap-y-1">
-            <span className="text-sm font-bold text-zinc-700 dark:text-zinc-200 whitespace-nowrap">{id}</span>
-            <span className="text-sm font-bold text-zinc-700 dark:text-zinc-200 whitespace-nowrap">11H - Follow up - 09:15</span>
+            <span className="text-sm font-bold text-muted-foreground dark:text-muted-foreground whitespace-nowrap">{id}</span>
+            <span className="text-sm font-bold text-muted-foreground dark:text-muted-foreground whitespace-nowrap">11H - Follow up - 09:15</span>
             
-            <span className="text-[10px] font-bold text-zinc-500 dark:text-zinc-500 uppercase tracking-widest mt-0.5">PATIENT ID</span>
-            <span className="text-[10px] font-bold text-zinc-500 dark:text-zinc-500 uppercase tracking-widest mt-0.5">VISIT INFO</span>
+            <span className="text-[10px] font-bold text-muted-foreground dark:text-muted-foreground uppercase tracking-widest mt-0.5">PATIENT ID</span>
+            <span className="text-[10px] font-bold text-muted-foreground dark:text-muted-foreground uppercase tracking-widest mt-0.5">VISIT INFO</span>
         </div>
       </div>
     </div>

@@ -53,6 +53,9 @@ interface ChartProps {
   className?: string
 }
 
+const CHART_TOOLTIP_CONTENT_SHADOW = "0 4px 6px -1px color-mix(in oklch, var(--muted-foreground) 22%, transparent)"
+const CHART_TOOLTIP_CONTENT_SHADOW_ALT = "0 10px 15px -3px color-mix(in oklch, var(--muted-foreground) 24%, transparent)"
+
 export function OccupancyTrendChart({ title, description, className }: ChartProps) {
   const data = React.useMemo(() => generateTrendData(14), [])
   const [mounted, setMounted] = React.useState(false)
@@ -94,7 +97,11 @@ export function OccupancyTrendChart({ title, description, className }: ChartProp
                 unit="%"
             />
             <Tooltip 
-                contentStyle={{ borderRadius: '8px', border: 'none', boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)' }}
+                contentStyle={{
+                  borderRadius: '8px',
+                  border: 'none',
+                  boxShadow: CHART_TOOLTIP_CONTENT_SHADOW,
+                }}
             />
             <Area 
                 type="monotone" 
@@ -170,7 +177,11 @@ export function FinancialComparisonChart({ title, description, className }: Char
             <Tooltip 
                  formatter={(value) => [`$${value}`, undefined]}
                  cursor={{fill: 'transparent'}}
-                 contentStyle={{ borderRadius: '8px', border: 'none', boxShadow: '0 10px 15px -3px rgb(0 0 0 / 0.1)' }}
+                 contentStyle={{
+                   borderRadius: '8px',
+                   border: 'none',
+                   boxShadow: CHART_TOOLTIP_CONTENT_SHADOW_ALT,
+                 }}
             />
             <Legend verticalAlign="top" align="right" />
             <Bar dataKey="revenue" name="Revenue" fill="var(--foreground)" radius={[4, 4, 0, 0]} maxBarSize={40} />

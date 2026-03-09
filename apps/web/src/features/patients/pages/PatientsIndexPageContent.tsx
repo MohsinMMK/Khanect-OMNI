@@ -221,11 +221,11 @@ export function PatientsIndexPageContent({
   }
 
   return (
-    <div className="p-6 md:p-8 min-h-screen bg-zinc-50 dark:bg-zinc-950 font-sans">
+    <div className="p-6 md:p-8 min-h-screen bg-muted dark:bg-background font-sans">
       <div className="mb-10 max-w-[1800px] mx-auto flex flex-col md:flex-row md:items-center justify-between gap-6">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight text-zinc-900 dark:text-zinc-100">{title}</h1>
-          <p className="text-zinc-500 dark:text-zinc-400 font-medium mt-2">{description}</p>
+          <h1 className="text-3xl font-bold tracking-tight text-foreground dark:text-foreground">{title}</h1>
+          <p className="text-muted-foreground dark:text-muted-foreground font-medium mt-2">{description}</p>
         </div>
 
         <div className="flex w-full flex-col gap-3 md:w-auto md:flex-row md:items-center">
@@ -256,7 +256,7 @@ export function PatientsIndexPageContent({
               </PopoverTrigger>
               <PopoverContent className="w-80 p-4" align="end">
                 <div className="flex justify-between items-center mb-4">
-                  <h3 className="font-semibold text-zinc-900 dark:text-zinc-100">Filter</h3>
+                  <h3 className="font-semibold text-foreground dark:text-foreground">Filter</h3>
                   <Button variant="ghost" size="icon" className="h-6 w-6 rounded-full" onClick={() => setIsFilterOpen(false)}>
                     <X className="h-4 w-4" />
                   </Button>
@@ -268,7 +268,7 @@ export function PatientsIndexPageContent({
                       <Label>Age Range</Label>
                       <button 
                         type="button"
-                        className="text-blue-600 dark:text-blue-400 text-xs hover:underline"
+                        className="text-primary text-xs hover:underline"
                         onClick={() => setAgeRange({ min: '', max: '' })}
                       >
                         Clear
@@ -295,7 +295,7 @@ export function PatientsIndexPageContent({
                       <Label>Gender</Label>
                       <button 
                         type="button"
-                        className="text-blue-600 dark:text-blue-400 text-xs hover:underline"
+                        className="text-primary text-xs hover:underline"
                         onClick={() => setGenderFilter('all')}
                       >
                         Clear
@@ -305,7 +305,7 @@ export function PatientsIndexPageContent({
                       value={genderFilter}
                       onValueChange={(nextValue) => setGenderFilter(nextValue ?? 'all')}
                     >
-                      <SelectTrigger className="w-full bg-white dark:bg-zinc-900">
+                      <SelectTrigger className="w-full bg-card dark:bg-card">
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent className="z-[70] min-w-[140px]">
@@ -332,7 +332,7 @@ export function PatientsIndexPageContent({
                   </Button>
                   <Button 
                     type="button"
-                    className="flex-1 bg-blue-600 text-white hover:bg-blue-700 dark:bg-blue-600 dark:hover:bg-blue-700"
+                    className="flex-1 bg-primary text-primary-foreground hover:bg-primary/90"
                     onClick={() => setIsFilterOpen(false)}
                   >
                     Apply Now
@@ -391,42 +391,42 @@ export function PatientsIndexPageContent({
               key={patient.id}
               className="group block"
             >
-              <div className="bg-white/60 dark:bg-zinc-900/40 backdrop-blur-xl rounded-2xl p-6 shadow-lg shadow-black/5 dark:shadow-black/20 border border-zinc-200/50 dark:border-white/5 transition-all duration-300 hover:shadow-xl hover:-translate-y-0.5 h-full flex flex-col relative overflow-hidden">
+              <div className="bg-card/60 dark:bg-card/40 backdrop-blur-xl rounded-2xl p-6 shadow-soft border border-border/50 dark:border-border/50 transition-all duration-300 hover:shadow-elevated hover:-translate-y-0.5 h-full flex flex-col relative overflow-hidden">
                 {/* Decorative glow */}
-                <div className="absolute top-0 right-0 -mr-8 -mt-8 w-32 h-32 rounded-full bg-blue-500/5 dark:bg-blue-500/10 blur-2xl group-hover:bg-blue-500/10 dark:group-hover:bg-blue-500/20 transition-colors" />
+                <div className="absolute top-0 right-0 -mr-8 -mt-8 w-32 h-32 rounded-full bg-primary/5 blur-2xl transition-colors group-hover:bg-primary/10" />
 
                 <div className="flex justify-between items-start mb-5 relative z-10">
-                  <div className="h-14 w-14 rounded-full bg-zinc-100 dark:bg-zinc-800 flex items-center justify-center border border-zinc-200/50 dark:border-zinc-700/50 shadow-inner group-hover:border-blue-500/30 transition-colors">
-                    <User className="h-6 w-6 text-zinc-400 dark:text-zinc-500 drop-shadow-sm group-hover:text-blue-500 transition-colors" />
+                  <div className="h-14 w-14 rounded-full bg-muted dark:bg-muted flex items-center justify-center border border-border/50 dark:border-border/50 shadow-inner transition-colors group-hover:border-primary/30">
+                    <User className="h-6 w-6 text-muted-foreground dark:text-muted-foreground drop-shadow-sm transition-colors group-hover:text-primary" />
                   </div>
-                  <span className="text-[10px] font-bold uppercase tracking-widest px-3 py-1.5 rounded-full bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300 border border-zinc-200/50 dark:border-zinc-700/50 shadow-sm transition-colors group-hover:bg-blue-500/10 group-hover:text-blue-600 dark:group-hover:text-blue-400 group-hover:border-blue-500/20">
+                  <span className="text-[10px] font-bold uppercase tracking-widest px-3 py-1.5 rounded-full bg-muted dark:bg-muted text-muted-foreground dark:text-muted-foreground border border-border/50 dark:border-border/50 shadow-sm transition-colors group-hover:bg-primary/10 group-hover:text-primary group-hover:border-primary/20">
                     {patient.time}
                   </span>
                 </div>
 
                 <div className="mb-6 relative z-10">
-                  <h3 className="font-bold text-xl text-zinc-900 dark:text-zinc-100 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors tracking-tight">
+                  <h3 className="font-bold text-xl text-foreground dark:text-foreground transition-colors tracking-tight group-hover:text-primary">
                     {patient.name}
                   </h3>
-                  <p className="text-xs font-semibold text-zinc-500 dark:text-zinc-400 mt-1 uppercase tracking-wider">{patient.patientId}</p>
+                  <p className="text-xs font-semibold text-muted-foreground dark:text-muted-foreground mt-1 uppercase tracking-wider">{patient.patientId}</p>
                 </div>
 
                 <div className="mt-auto space-y-3 relative z-10">
                   <div className="flex items-center justify-between text-sm">
-                    <span className="font-semibold text-zinc-500 dark:text-zinc-400">Age</span>
-                    <span className="font-bold text-zinc-900 dark:text-zinc-100">{patient.age} <span className="text-xs font-semibold text-zinc-500 dark:text-zinc-400">Y.O</span></span>
+                    <span className="font-semibold text-muted-foreground dark:text-muted-foreground">Age</span>
+                    <span className="font-bold text-foreground dark:text-foreground">{patient.age} <span className="text-xs font-semibold text-muted-foreground dark:text-muted-foreground">Y.O</span></span>
                   </div>
                   <div className="flex items-center justify-between text-sm">
-                    <span className="font-semibold text-zinc-500 dark:text-zinc-400">Gender</span>
-                    <span className="font-bold text-zinc-900 dark:text-zinc-100">{patient.gender}</span>
+                    <span className="font-semibold text-muted-foreground dark:text-muted-foreground">Gender</span>
+                    <span className="font-bold text-foreground dark:text-foreground">{patient.gender}</span>
                   </div>
                   
                   {/* Divider line invisible but adds spacing */}
-                  <div className="pt-4 mt-2 border-t border-zinc-200/50 dark:border-zinc-800/50 flex items-center gap-2">
-                    <div className="w-6 h-6 rounded-full bg-zinc-100 dark:bg-zinc-800 flex items-center justify-center border border-zinc-200/50 dark:border-zinc-700/50 group-hover:bg-blue-500/10 transition-colors">
-                       <IconComponent className="h-3 w-3 text-zinc-500 dark:text-zinc-400 group-hover:text-blue-500 transition-colors" />
+                  <div className="pt-4 mt-2 border-t border-border/50 dark:border-border/50 flex items-center gap-2">
+                    <div className="w-6 h-6 rounded-full bg-muted dark:bg-muted flex items-center justify-center border border-border/50 dark:border-border/50 transition-colors group-hover:bg-primary/10">
+                       <IconComponent className="h-3 w-3 text-muted-foreground dark:text-muted-foreground transition-colors group-hover:text-primary" />
                     </div>
-                    <p className="text-xs font-bold text-zinc-600 dark:text-zinc-300 truncate group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">
+                    <p className="text-xs font-bold text-muted-foreground dark:text-muted-foreground truncate transition-colors group-hover:text-primary">
                       {patient.visitType}
                     </p>
                   </div>
@@ -441,7 +441,7 @@ export function PatientsIndexPageContent({
         <Sheet open={isCreateSheetOpen} onOpenChange={setIsCreateSheetOpen}>
           <SheetContent
             side="right"
-            className="bg-white/80 dark:bg-zinc-900/55 backdrop-blur-2xl border-zinc-200/60 dark:border-white/10 shadow-xl shadow-black/10 dark:shadow-black/30 before:bg-white/28 dark:before:bg-white/6 after:pointer-events-none after:absolute after:-right-16 after:-top-20 after:h-56 after:w-56 after:rounded-full after:bg-white/35 after:blur-3xl dark:after:bg-white/8"
+            className="bg-card/80 dark:bg-card/55 backdrop-blur-2xl border-border/60 dark:border-border/10 shadow-soft before:bg-card/28 dark:before:bg-card/6 after:pointer-events-none after:absolute after:-right-16 after:-top-20 after:h-56 after:w-56 after:rounded-full after:bg-card/35 after:blur-3xl dark:after:bg-card/8"
           >
             <SheetHeader>
               <SheetTitle className="text-lg font-semibold">New Patient Intake</SheetTitle>

@@ -1,69 +1,67 @@
-import { Pencil, Cookie, Factory } from "@/components/icons/phosphor";
+import { Cookie, Factory, Pencil } from "@/components/icons/phosphor";
 
 export function PatientAllergiesCard() {
   return (
     <div className="w-full">
-      <div className="flex justify-between items-center mb-5 px-2">
-         <div className="flex items-center gap-3">
-            <h3 className="font-semibold text-xl text-zinc-900 dark:text-zinc-100 tracking-tight">Allergies</h3>
-            <div className="flex items-center gap-1.5 bg-red-500/10 px-2.5 py-1 rounded-full border border-red-500/20 shadow-[0_0_10px_rgba(239,68,68,0.1)]">
-               <div className="w-1.5 h-1.5 rounded-full bg-red-500 shadow-[0_0_8px_rgba(239,68,68,0.6)] animate-pulse" />
-               <span className="text-red-500 font-semibold text-xs tracking-wide">2 alerts</span>
-            </div>
-         </div>
-         <button className="text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 transition-colors p-2 hover:bg-zinc-100 dark:hover:bg-zinc-800 rounded-full">
-            <Pencil className="w-4 h-4" />
-         </button>
+      <div className="mb-5 flex items-center justify-between px-2">
+        <div className="flex items-center gap-3">
+          <h3 className="text-xl font-semibold tracking-tight text-foreground dark:text-foreground">Allergies</h3>
+          <div className="flex items-center gap-1.5 rounded-full border border-destructive/20 bg-destructive/10 px-2.5 py-1">
+            <div className="h-1.5 w-1.5 animate-pulse rounded-full bg-destructive" />
+            <span className="text-xs font-semibold tracking-wide text-destructive">2 alerts</span>
+          </div>
+        </div>
+        <button className="rounded-full p-2 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground dark:hover:bg-muted dark:hover:text-foreground">
+          <Pencil className="h-4 w-4" />
+        </button>
       </div>
 
       <div className="grid grid-cols-2 gap-4">
-         {/* Food Allergy Card */}
-         <div className="bg-white/60 dark:bg-zinc-900/40 backdrop-blur-xl rounded-[24px] p-5 flex flex-col gap-4 shadow-xl shadow-black/5 dark:shadow-black/20 border border-zinc-200/50 dark:border-white/5 transition-transform hover:-translate-y-1 duration-300">
-            <div className="flex items-center gap-3">
-               <div className="w-10 h-10 rounded-full bg-white dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 flex items-center justify-center text-zinc-700 dark:text-zinc-300 shadow-sm">
-                  <Cookie className="w-4 h-4" />
-               </div>
-               <span className="font-semibold text-zinc-900 dark:text-zinc-100">Food</span>
+        <div className="flex flex-col gap-4 rounded-[24px] border border-border/50 bg-card/60 p-5 shadow-soft backdrop-blur-xl transition-transform duration-300 hover:-translate-y-1 dark:border-border/50 dark:bg-card/40">
+          <div className="flex items-center gap-3">
+            <div className="flex h-10 w-10 items-center justify-center rounded-full border border-border bg-card text-muted-foreground shadow-sm dark:border-border dark:bg-muted dark:text-muted-foreground">
+              <Cookie className="h-4 w-4" />
             </div>
-            <div className="space-y-4">
-               <div className="grid grid-cols-2 gap-4 text-[10px] uppercase font-bold text-zinc-500 tracking-widest border-b border-zinc-200/50 dark:border-zinc-800/50 pb-2">
-                  <span>TYPE</span>
-                  <span>STATUS</span>
-               </div>
-               <div className="space-y-3">
-                 <div className="grid grid-cols-2 gap-4 text-xs font-semibold text-zinc-900 dark:text-zinc-100">
-                    <span>BLUEBERRIES</span>
-                    <span className="text-zinc-400">OK</span>
-                 </div>
-                 <div className="grid grid-cols-2 gap-4 text-xs font-semibold text-zinc-900 dark:text-zinc-100">
-                    <span>NUTS</span>
-                    <span className="text-red-500 drop-shadow-[0_0_8px_rgba(239,68,68,0.4)]">ATTENTION!</span>
-                 </div>
-               </div>
+            <span className="font-semibold text-foreground dark:text-foreground">Food</span>
+          </div>
+          <div className="space-y-4">
+            <div className="grid grid-cols-2 gap-4 border-b border-border/50 pb-2 text-[10px] font-bold tracking-widest text-muted-foreground uppercase dark:border-border/50">
+              <span>TYPE</span>
+              <span>STATUS</span>
             </div>
-         </div>
+            <div className="space-y-3">
+              <div className="grid grid-cols-2 gap-4 text-xs font-semibold text-foreground dark:text-foreground">
+                <span>BLUEBERRIES</span>
+                <span className="text-muted-foreground">OK</span>
+              </div>
+              <div className="grid grid-cols-2 gap-4 text-xs font-semibold text-foreground dark:text-foreground">
+                <span>NUTS</span>
+                <span className="text-destructive">ATTENTION!</span>
+              </div>
+            </div>
+          </div>
+        </div>
 
-         {/* Environment Allergy Card */}
-         <div className="bg-white/40 dark:bg-zinc-900/20 backdrop-blur-md rounded-[24px] p-5 flex flex-col gap-4 border border-zinc-200/50 dark:border-white/5 transition-transform hover:-translate-y-1 duration-300">
-             <div className="flex items-center gap-3">
-               <div className="w-10 h-10 rounded-full bg-zinc-100 dark:bg-zinc-800/50 border border-transparent flex items-center justify-center text-zinc-500">
-                  <Factory className="w-4 h-4" />
-               </div>
-               <span className="font-semibold text-zinc-900 dark:text-zinc-100">Enviroment</span>
+        <div className="flex flex-col gap-4 rounded-[24px] border border-border/50 bg-card/40 p-5 backdrop-blur-md transition-transform duration-300 hover:-translate-y-1 dark:border-border/50 dark:bg-card/20">
+          <div className="flex items-center gap-3">
+            <div className="flex h-10 w-10 items-center justify-center rounded-full border border-transparent bg-muted text-muted-foreground dark:bg-muted/50">
+              <Factory className="h-4 w-4" />
             </div>
-            <div className="space-y-4">
-               <div className="grid grid-cols-2 gap-4 text-[10px] uppercase font-bold text-zinc-500 tracking-widest border-b border-zinc-200/50 dark:border-zinc-800/50 pb-2">
-                  <span>TYPE</span>
-                  <span>STATUS</span>
-               </div>
-               <div className="space-y-3">
-                 <div className="grid grid-cols-2 gap-4 text-xs font-semibold text-zinc-900 dark:text-zinc-100">
-                    <span>DUST</span>
-                    <span className="text-red-500 drop-shadow-[0_0_8px_rgba(239,68,68,0.4)]">ATTENTION!</span>
-                 </div>
-               </div>
+            <span className="font-semibold text-foreground dark:text-foreground">Enviroment</span>
+          </div>
+          <div className="space-y-4">
+            <div className="grid grid-cols-2 gap-4 border-b border-border/50 pb-2 text-[10px] font-bold tracking-widest text-muted-foreground uppercase dark:border-border/50">
+              <span>TYPE</span>
+              <span>STATUS</span>
             </div>
-         </div>
+            <div className="space-y-3">
+              <div className="grid grid-cols-2 gap-4 text-xs font-semibold text-foreground dark:text-foreground">
+                <span>DUST</span>
+                <span className="text-destructive">ATTENTION!</span>
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
   );

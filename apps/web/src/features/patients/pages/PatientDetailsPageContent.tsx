@@ -31,22 +31,22 @@ export function PatientDetailsPageContent({
   const data = patientData
 
   return (
-    <div className="min-h-screen bg-zinc-50 dark:bg-zinc-950 p-6 md:p-8 lg:p-10 font-sans text-sidebar-foreground transition-colors duration-300">
+    <div className="min-h-screen bg-muted dark:bg-background p-6 md:p-8 lg:p-10 font-sans text-sidebar-foreground transition-colors duration-300">
       <div className="grid grid-cols-1 xl:grid-cols-[400px_1fr] gap-8 xl:gap-12 items-start max-w-[1800px] mx-auto">
         <aside className="flex flex-col gap-6">
-          <div className="flex items-center text-zinc-500 dark:text-zinc-400 text-sm gap-3 h-10 mb-2">
+          <div className="flex items-center text-muted-foreground dark:text-muted-foreground text-sm gap-3 h-10 mb-2">
             <Link
               href={allPatientsHref}
-              className="w-10 h-10 flex items-center justify-center rounded-full border border-zinc-200 dark:border-zinc-800 hover:border-zinc-300 dark:hover:border-zinc-700 hover:text-zinc-900 dark:hover:text-zinc-100 transition-all bg-white/50 dark:bg-zinc-900/50 backdrop-blur-sm shadow-sm"
+              className="w-10 h-10 flex items-center justify-center rounded-full border border-border dark:border-border hover:border-border/50 dark:hover:border-border hover:text-foreground dark:hover:text-foreground transition-all bg-card/50 dark:bg-card/50 backdrop-blur-sm shadow-sm"
             >
               <ArrowLeft className="w-4 h-4" />
             </Link>
-            <div className="flex items-center gap-2 px-4 py-2 rounded-full bg-white/50 dark:bg-zinc-900/50 backdrop-blur-sm border border-zinc-200 dark:border-zinc-800 shadow-sm">
-              <Link href={allPatientsHref} className="hover:text-zinc-900 dark:hover:text-zinc-100 transition-colors font-medium">
+            <div className="flex items-center gap-2 px-4 py-2 rounded-full bg-card/50 dark:bg-card/50 backdrop-blur-sm border border-border dark:border-border shadow-sm">
+              <Link href={allPatientsHref} className="hover:text-foreground dark:hover:text-foreground transition-colors font-medium">
                 All patients
               </Link>
-              <span className="text-zinc-300 dark:text-zinc-600">/</span>
-              <span className="font-semibold text-zinc-900 dark:text-zinc-100 truncate">
+              <span className="text-muted-foreground dark:text-muted-foreground">/</span>
+              <span className="font-semibold text-foreground dark:text-foreground truncate">
                 {patientId} - {data.name}
               </span>
             </div>
@@ -67,11 +67,11 @@ export function PatientDetailsPageContent({
           <Tabs defaultValue="clinical" className="w-full">
             <div className="flex flex-col gap-6 mb-8">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                <h2 className="text-4xl md:text-5xl font-semibold text-zinc-900 dark:text-white tracking-tight">
+                <h2 className="text-4xl md:text-5xl font-semibold text-foreground dark:text-foreground tracking-tight">
                   11H-Emergency visit
                 </h2>
-                <div className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100 text-sm px-5 py-2.5 rounded-full flex items-center gap-3 w-fit shadow-lg shadow-black/5 dark:shadow-black/20 backdrop-blur-md">
-                  <div className="w-2.5 h-2.5 rounded-full bg-emerald-500 shadow-[0_0_12px_rgba(16,185,129,0.6)] animate-pulse"></div>
+                <div className="bg-card dark:bg-card border border-border dark:border-border text-foreground dark:text-foreground text-sm px-5 py-2.5 rounded-full flex items-center gap-3 w-fit shadow-soft backdrop-blur-md">
+                  <div className="w-2.5 h-2.5 rounded-full bg-success shadow-sm animate-pulse"></div>
                   <span className="font-medium">In progress 02:15</span>
                 </div>
               </div>
@@ -79,13 +79,13 @@ export function PatientDetailsPageContent({
               <TabsList className="bg-transparent w-full justify-start h-auto p-0 rounded-none gap-3">
                 <TabsTrigger
                   value="clinical"
-                  className="rounded-full px-6 py-2.5 text-sm font-medium transition-all data-[state=active]:bg-white dark:data-[state=active]:bg-zinc-800 data-[state=active]:text-zinc-900 dark:data-[state=active]:text-white data-[state=active]:shadow-xl dark:data-[state=active]:shadow-black/40 data-[state=active]:border-zinc-200 dark:data-[state=active]:border-zinc-700 border border-transparent hover:bg-zinc-100 dark:hover:bg-zinc-800/50 text-zinc-500 dark:text-zinc-400"
+                  className="rounded-full px-6 py-2.5 text-sm font-medium transition-all data-[state=active]:bg-card dark:data-[state=active]:bg-muted data-[state=active]:text-foreground dark:data-[state=active]:text-foreground data-[state=active]:shadow-elevated data-[state=active]:border-border dark:data-[state=active]:border-border border border-transparent hover:bg-muted dark:hover:bg-muted/50 text-muted-foreground dark:text-muted-foreground"
                 >
                   Clinical history
                 </TabsTrigger>
                 <TabsTrigger
                   value="visit"
-                  className="rounded-full px-6 py-2.5 text-sm font-medium transition-all data-[state=active]:bg-white dark:data-[state=active]:bg-zinc-800 data-[state=active]:text-zinc-900 dark:data-[state=active]:text-white data-[state=active]:shadow-xl dark:data-[state=active]:shadow-black/40 data-[state=active]:border-zinc-200 dark:data-[state=active]:border-zinc-700 border border-transparent hover:bg-zinc-100 dark:hover:bg-zinc-800/50 text-zinc-500 dark:text-zinc-400"
+                  className="rounded-full px-6 py-2.5 text-sm font-medium transition-all data-[state=active]:bg-card dark:data-[state=active]:bg-muted data-[state=active]:text-foreground dark:data-[state=active]:text-foreground data-[state=active]:shadow-elevated data-[state=active]:border-border dark:data-[state=active]:border-border border border-transparent hover:bg-muted dark:hover:bg-muted/50 text-muted-foreground dark:text-muted-foreground"
                 >
                   Visit Details
                 </TabsTrigger>
@@ -95,7 +95,7 @@ export function PatientDetailsPageContent({
             <TabsContent value="clinical" className="mt-0 grid grid-cols-1 xl:grid-cols-12 gap-8 outline-none">
               <div className="xl:col-span-7 flex flex-col gap-8">
                 <div className="flex flex-col gap-5">
-                  <h3 className="text-2xl font-semibold text-zinc-900 dark:text-zinc-100 pl-1">
+                  <h3 className="text-2xl font-semibold text-foreground dark:text-foreground pl-1">
                     Health systems & general overview
                   </h3>
                   <HealthBodySystems systems={data.clinicalHistory.systems} />

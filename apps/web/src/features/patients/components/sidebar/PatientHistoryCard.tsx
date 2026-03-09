@@ -1,4 +1,4 @@
-import { Briefcase, ArrowUpRight } from "@/components/icons/phosphor";
+import { ArrowUpRight, Briefcase } from "@/components/icons/phosphor";
 
 interface HistoryItem {
   condition: string;
@@ -11,39 +11,41 @@ interface PatientHistoryCardProps {
 }
 
 export function PatientHistoryCard({
-  history = [
-    { condition: "Ophthalmological consultation", date: "12/12/2023", code: "2ghdy756" },
-  ]
+  history = [{ condition: "Ophthalmological consultation", date: "12/12/2023", code: "2ghdy756" }],
 }: PatientHistoryCardProps) {
   return (
     <div className="w-full">
-      <h3 className="font-semibold text-xl text-zinc-900 dark:text-zinc-100 mb-5 px-2 tracking-tight">Previous diagnosis</h3>
+      <h3 className="mb-5 px-2 text-xl font-semibold tracking-tight text-foreground dark:text-foreground">
+        Previous diagnosis
+      </h3>
 
       <div className="space-y-3">
         {history.map((item, index) => (
-          <div key={index} className="flex items-start gap-4 p-5 bg-white/60 dark:bg-zinc-900/40 backdrop-blur-xl border border-zinc-200/50 dark:border-white/5 rounded-[24px] shadow-xl shadow-black/5 dark:shadow-black/20 relative group transition-all duration-300 hover:-translate-y-1 hover:shadow-2xl">
-            {/* Icon */}
-            <div className="w-12 h-12 rounded-full flex items-center justify-center shrink-0 bg-white dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 border border-zinc-200 dark:border-zinc-700 shadow-sm transition-transform group-hover:scale-110 duration-300">
-               <Briefcase className="w-5 h-5" />
+          <div
+            key={index}
+            className="group relative flex items-start gap-4 rounded-[24px] border border-border/50 bg-card/60 p-5 shadow-soft backdrop-blur-xl transition-all duration-300 hover:-translate-y-1 hover:shadow-elevated dark:border-border/50 dark:bg-card/40"
+          >
+            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-border bg-card text-muted-foreground shadow-sm transition-transform duration-300 group-hover:scale-110 dark:border-border dark:bg-muted dark:text-muted-foreground">
+              <Briefcase className="h-5 w-5" />
             </div>
 
-            {/* Content */}
-            <div className="flex flex-col gap-2 flex-1 min-w-0">
-               <span className="font-semibold text-zinc-900 dark:text-zinc-100 text-sm leading-tight group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">{item.condition}</span>
+            <div className="flex min-w-0 flex-1 flex-col gap-2">
+              <span className="text-sm leading-tight font-semibold text-foreground transition-colors group-hover:text-primary dark:text-foreground">
+                {item.condition}
+              </span>
 
-               {item.code && (
-                  <span className="bg-zinc-100 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 text-zinc-500 dark:text-zinc-400 text-[10px] uppercase font-bold tracking-widest px-2.5 py-1 rounded-full w-fit">
-                    {item.code}
-                  </span>
-               )}
+              {item.code && (
+                <span className="w-fit rounded-full border border-border bg-muted px-2.5 py-1 text-[10px] font-bold tracking-widest text-muted-foreground uppercase dark:border-border dark:bg-muted dark:text-muted-foreground">
+                  {item.code}
+                </span>
+              )}
             </div>
 
-            {/* Date & Arrow */}
-            <div className="flex flex-col items-end gap-1 shrink-0">
-               <div className="w-8 h-8 rounded-full flex justify-center items-center bg-zinc-50 dark:bg-zinc-800/50 group-hover:bg-blue-50 dark:group-hover:bg-blue-900/20 transition-colors">
-                  <ArrowUpRight className="w-4 h-4 text-zinc-400 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors" />
-               </div>
-               <span className="text-[11px] text-zinc-500 font-bold mt-auto pt-4">{item.date}</span>
+            <div className="flex shrink-0 flex-col items-end gap-1">
+              <div className="flex h-8 w-8 items-center justify-center rounded-full bg-muted transition-colors group-hover:bg-primary/10 dark:bg-muted/50">
+                <ArrowUpRight className="h-4 w-4 text-muted-foreground transition-colors group-hover:text-primary" />
+              </div>
+              <span className="mt-auto pt-4 text-[11px] font-bold text-muted-foreground">{item.date}</span>
             </div>
           </div>
         ))}

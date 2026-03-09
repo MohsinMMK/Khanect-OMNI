@@ -85,7 +85,7 @@ export function NewPatientPageContent() {
   }
 
   return (
-    <div className="min-h-screen bg-zinc-50 p-6 font-sans text-zinc-900 transition-colors dark:bg-zinc-950 dark:text-zinc-100 md:p-8">
+    <div className="min-h-screen bg-muted p-6 font-sans text-foreground transition-colors dark:bg-background dark:text-foreground md:p-8">
       <div className="mx-auto flex w-full max-w-5xl flex-col gap-6">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-3">
@@ -93,13 +93,13 @@ export function NewPatientPageContent() {
               variant="outline"
               size="icon"
               render={<Link href="/patients" />}
-              className="h-10 w-10 rounded-full border-zinc-200 bg-white/70 shadow-sm backdrop-blur-sm dark:border-zinc-700 dark:bg-zinc-900/60"
+              className="h-10 w-10 rounded-full border-border bg-card/70 shadow-sm backdrop-blur-sm dark:border-border dark:bg-card/60"
             >
               <ArrowLeft className="h-4 w-4" />
             </Button>
             <div>
               <h1 className="text-3xl font-bold tracking-tight">New Patient Intake</h1>
-              <p className="mt-1 text-sm text-zinc-500 dark:text-zinc-400">
+              <p className="mt-1 text-sm text-muted-foreground dark:text-muted-foreground">
                 Register patient demographics and contact details at first visit.
               </p>
             </div>
@@ -108,7 +108,7 @@ export function NewPatientPageContent() {
 
         <form
           onSubmit={(event) => void handleSubmit(event)}
-          className="rounded-3xl border border-zinc-200/70 bg-white/70 p-6 shadow-xl shadow-black/5 backdrop-blur-xl dark:border-zinc-800 dark:bg-zinc-900/50 md:p-8"
+          className="rounded-3xl border border-border/70 bg-card/70 p-6 shadow-soft backdrop-blur-xl dark:border-border dark:bg-card/50 md:p-8"
         >
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             <div className="space-y-1.5">
