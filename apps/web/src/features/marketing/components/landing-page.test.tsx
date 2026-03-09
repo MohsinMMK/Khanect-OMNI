@@ -61,8 +61,8 @@ describe("LandingPage", () => {
     expect(primaryNavigation).toBeInTheDocument();
     expect(mainRegion).toHaveClass("overflow-x-clip");
     expect(
-      mainRegion.querySelector('[class*="from-emerald-500/"][class*="md:h-96"]'),
-    ).not.toBeInTheDocument();
+      mainRegion.querySelector('[class*="from-primary/"][class*="via-muted/20"]'),
+    ).toBeInTheDocument();
     expect(
       mainRegion.querySelector('[class*="top-24"][class*="h-px"][class*="via-border/70"]'),
     ).not.toBeInTheDocument();
@@ -115,7 +115,7 @@ describe("LandingPage", () => {
     expect(heroRegion).toHaveClass("pb-12");
     expect(heroRegion).toHaveClass("md:pb-16");
     expect(
-      heroRegion.querySelector('[class*="from-emerald-500/"][class*="to-transparent"]'),
+      heroRegion.querySelector('[class*="from-primary/"][class*="to-transparent"]'),
     ).toBeInTheDocument();
     expect(heroIntro).toHaveClass("mx-auto");
     expect(heroIntro).toHaveClass("max-w-3xl");
@@ -129,20 +129,20 @@ describe("LandingPage", () => {
     expect(document.getElementById("contact-sales")).toHaveClass("justify-center");
     expect(heroRegion.querySelectorAll('[data-slot="card"]')).toHaveLength(1);
     expect(heroRegion.querySelector('[data-slot="card"]')).toHaveClass(
-      "border-emerald-500/15",
+      "border-primary/15",
     );
     expect(within(heroRegion).getByText(/role-based workflows/i)).toBeInTheDocument();
     expect(within(heroRegion).getByText(/auditability/i)).toBeInTheDocument();
     expect(within(heroRegion).getByText(/india-hosted posture/i)).toBeInTheDocument();
     expect(
       within(heroRegion).getByText(/^hospital operating system$/i),
-    ).toHaveClass("bg-emerald-500/10");
+    ).toHaveClass("bg-primary/10");
     expect(
       within(heroRegion).getByText(/^hospital operating system$/i),
-    ).toHaveClass("border-emerald-500/20");
+    ).toHaveClass("border-primary/20");
     expect(
       within(heroRegion).getByText(/^hospital operating system$/i),
-    ).toHaveClass("text-emerald-700");
+    ).toHaveClass("text-primary");
     expect(
       within(heroRegion).getByRole("heading", {
         level: 3,
@@ -150,25 +150,25 @@ describe("LandingPage", () => {
       }),
     ).toBeInTheDocument();
     expect(within(heroRegion).getByText(/live hospital state/i)).toHaveClass(
-      "bg-emerald-500/10",
+      "bg-primary/10",
     );
     expect(within(heroRegion).getByText(/live hospital state/i)).toHaveClass(
-      "border-emerald-500/20",
+      "border-primary/20",
     );
     expect(within(heroRegion).getByText(/live hospital state/i)).toHaveClass(
-      "text-emerald-700",
+      "text-primary",
     );
     expect(within(heroRegion).queryByText(/bed occupancy/i)).not.toBeInTheDocument();
     expect(within(heroRegion).queryByText(/queue watch/i)).not.toBeInTheDocument();
     expect(within(heroRegion).queryByText(/escalations/i)).not.toBeInTheDocument();
     expect(within(heroRegion).getByText(/^labs ready$/i)).toHaveClass(
-      "bg-emerald-500/10",
+      "bg-primary/10",
     );
     expect(within(heroRegion).getByText(/^labs ready$/i)).toHaveClass(
-      "border-emerald-500/20",
+      "border-primary/20",
     );
     expect(within(heroRegion).getByText(/^labs ready$/i)).toHaveClass(
-      "text-emerald-700",
+      "text-primary",
     );
     expect(within(heroRegion).getByText(/leadership visibility/i)).toBeInTheDocument();
     expect(within(heroRegion).getByText(/provider workflow/i)).toBeInTheDocument();
@@ -364,21 +364,21 @@ describe("LandingPage", () => {
         selector: '[data-slot="badge"]',
       }),
     ).toHaveClass(
-      "bg-emerald-500/10",
+      "bg-primary/10",
     );
     expect(
       within(trustSection).getByText(/^platform trust$/i, {
         selector: '[data-slot="badge"]',
       }),
     ).toHaveClass(
-      "border-emerald-500/20",
+      "border-primary/20",
     );
     expect(
       within(trustSection).getByText(/^platform trust$/i, {
         selector: '[data-slot="badge"]',
       }),
     ).toHaveClass(
-      "text-emerald-700",
+      "text-primary",
     );
     expect(trustSection).toHaveClass("flex");
     expect(trustSection).toHaveClass("flex-col");
@@ -402,10 +402,10 @@ describe("LandingPage", () => {
     expect(within(roleStripSection).getByText(/^staff$/i)).toBeInTheDocument();
     expect(finalCtaSection.querySelectorAll('[data-slot="card"]')).toHaveLength(1);
     expect(finalCtaSection.querySelector('[data-slot="card"]')).toHaveClass(
-      "border-emerald-500/15",
+      "border-primary/15",
     );
     expect(finalCtaSection.querySelector('[data-slot="card"]')).toHaveClass(
-      "from-emerald-500/[0.08]",
+      "from-primary/10",
     );
     expect(finalCtaSection.querySelector('[data-slot="card"]')).toHaveClass(
       "justify-between",

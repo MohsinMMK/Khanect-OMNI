@@ -25,7 +25,7 @@ export default function InventoryPage() {
       {/* Placeholder for full inventory list */}
       <section className="pt-8">
         <h2 className="text-lg font-semibold mb-4">All Inventory</h2>
-        <div className="bg-white border border-dashed rounded-lg h-64 flex items-center justify-center text-muted-foreground">
+        <div className="bg-muted border border-dashed rounded-lg h-64 flex items-center justify-center text-muted-foreground">
             Full Inventory Table Placeholder
         </div>
       </section>
