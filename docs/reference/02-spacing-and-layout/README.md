@@ -35,7 +35,7 @@ Use this folder when the task changes spacing, density, page structure, grids, s
 | Stats card height | `290px` (`auto-rows-[290px]`) | Bento grid |
 | Minimum touch target | `44px` | WCAG accessibility |
 | Desktop page grid | `12-column` | Responsive layouts |
-| Layout content gap | `12px` (`--layout-content-gap`) | globals.css |
+| Layout content gap | `16px` (`--layout-content-gap`) | globals.css |
 | TopNav height | `48px` (`--topnav-height`) | globals.css |
 | SubNav height | `40px` (`--subnav-height`) | globals.css |
 
@@ -101,6 +101,46 @@ grid-cols-[240px_1fr] gap-6
 - [ ] If a new dashboard card breaks the `20px` gap rhythm, it will look out of place.
 - [ ] If layout uses `space-x-*` or `space-y-*`, use `gap-*` with flex instead.
 
+## Layout Components (Single Source of Truth)
+
+### UniversalLayout Component
+
+All persona layouts MUST use the `UniversalLayout` component:
+
+```tsx
+// ✅ CORRECT - Uses UniversalLayout
+import { UniversalLayout } from '@/components/shared/layout'
+
+export default function MyPage() {
+  return (
+    <UniversalLayout persona="admin">
+      <MyContent />
+    </UniversalLayout>
+  )
+}
+```
+
+**Available personas:** `admin` | `provider` | `facilities` | `fulfillment`
+
+### Layout Checklist
+
+When creating or modifying layouts:
+
+- [ ] Uses `UniversalLayout` component (not standalone AppShell)
+- [ ] Correct `persona` prop passed
+- [ ] No additional padding on page components (handled by layout)
+- [ ] Run `pnpm run lint:layout` to verify consistency
+
+### Legacy AppShells (Deprecated)
+
+The following AppShells exist for backward compatibility but should migrate to `UniversalLayout`:
+- `AppShell.tsx` 
+- `ProviderAppShell.tsx`
+- `FacilitiesAppShell.tsx`
+- `FulfillmentAppShell.tsx`
+
+**Do not create new AppShells.** Extend `UniversalLayout` instead.
+
 ## Layout Utilities
 
 From `globals.css`:
@@ -110,6 +150,8 @@ From `globals.css`:
 .app-layout-gap-right { padding-right: var(--layout-content-gap); }
 .app-layout-gap-x { padding-left: var(--layout-content-gap); padding-right: var(--layout-content-gap); }
 ```
+
+**Note:** `--layout-content-gap` is `16px` and enforced by `UniversalLayout`.
 
 ## Open This Next
 
