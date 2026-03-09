@@ -21,7 +21,6 @@ import type {
   AppError,
   ErrorCategory,
 } from './types';
-import { generateCorrelationId } from './correlation';
 
 // Circuit breaker storage
 const circuitBreakers = new Map<string, CircuitBreakerState>();
@@ -134,10 +133,7 @@ function sleep(ms: number): Promise<void> {
 /**
  * Get or create circuit breaker state for an endpoint
  */
-function getCircuitBreakerState(
-  endpoint: string,
-  config: CircuitBreakerConfig
-): CircuitBreakerState {
+function getCircuitBreakerState(endpoint: string): CircuitBreakerState {
   const existing = circuitBreakers.get(endpoint);
   if (existing) {
     return existing;
@@ -159,7 +155,7 @@ function recordFailure(
   endpoint: string,
   config: CircuitBreakerConfig
 ): void {
-  const state = getCircuitBreakerState(endpoint, config);
+  const state = getCircuitBreakerState(endpoint);
   const now = Date.now();
   
   // Reset failure count if outside the failure window
@@ -186,7 +182,7 @@ function recordSuccess(
   endpoint: string,
   config: CircuitBreakerConfig
 ): void {
-  const state = getCircuitBreakerState(endpoint, config);
+  const state = getCircuitBreakerState(endpoint);
   
   if (state.state === 'half-open') {
     state.successCount++;
@@ -208,7 +204,7 @@ export function isCircuitBreakerOpen(
   endpoint: string,
   config: CircuitBreakerConfig = DEFAULT_CIRCUIT_BREAKER_CONFIG
 ): boolean {
-  const state = getCircuitBreakerState(endpoint, config);
+  const state = getCircuitBreakerState(endpoint);
   
   if (state.state === 'open') {
     // Check if cooldown period has passed
@@ -228,10 +224,9 @@ export function isCircuitBreakerOpen(
  * Get circuit breaker state for an endpoint
  */
 export function getCircuitBreakerStatus(
-  endpoint: string,
-  config: CircuitBreakerConfig = DEFAULT_CIRCUIT_BREAKER_CONFIG
+  endpoint: string
 ): CircuitBreakerState {
-  return getCircuitBreakerState(endpoint, config);
+  return getCircuitBreakerState(endpoint);
 }
 
 /**
@@ -299,7 +294,6 @@ export async function executeWithRetry<T>(
   
   // Check circuit breaker
   if (isCircuitBreakerOpen(endpoint, circuitConfig)) {
-    const state = getCircuitBreakerState(endpoint, circuitConfig);
     const error = new Error(
       `Circuit breaker is OPEN for endpoint: ${endpoint}. ` +
       `Retry after cooldown period.`
@@ -445,7 +439,7 @@ export function createCircuitBreakerPolicy(config: Partial<CircuitBreakerConfig>
   return {
     config: mergedConfig,
     isOpen: (endpoint: string) => isCircuitBreakerOpen(endpoint, mergedConfig),
-    getState: (endpoint: string) => getCircuitBreakerState(endpoint, mergedConfig),
+    getState: (endpoint: string) => getCircuitBreakerState(endpoint),
     reset: resetCircuitBreaker,
     resetAll: resetAllCircuitBreakers,
   };

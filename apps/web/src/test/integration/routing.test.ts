@@ -11,7 +11,7 @@
  * @module test/integration/routing
  */
 
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 import type { NextRequest } from 'next/server';
 import { 
   checkAuth,

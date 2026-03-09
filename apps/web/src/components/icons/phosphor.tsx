@@ -110,9 +110,12 @@ export type LucideIcon = React.ForwardRefExoticComponent<LucideProps>;
 
 function createIcon(PhosphorIcon: Icon): LucideIcon {
   const WrappedIcon = React.forwardRef<SVGSVGElement, LucideProps>(function WrappedIcon(
-    { absoluteStrokeWidth: _absoluteStrokeWidth, weight = "regular", ...props },
+    iconProps,
     ref
   ) {
+    const { absoluteStrokeWidth, weight = "regular", ...props } = iconProps;
+    void absoluteStrokeWidth;
+
     return <PhosphorIcon ref={ref} weight={weight} {...props} />;
   });
 

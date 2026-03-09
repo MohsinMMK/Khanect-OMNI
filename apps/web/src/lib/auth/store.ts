@@ -265,7 +265,7 @@ export function useAuthStore(
             }));
             tokenManagerRef.current.setSession(session);
           } else {
-            setState(prev => ({
+            setState(() => ({
               ...createInitialState(),
               isLoading: false,
               isInitialized: true,
@@ -280,7 +280,7 @@ export function useAuthStore(
         }
       } catch (error) {
         if (mounted) {
-          setState(prev => ({
+          setState(() => ({
             ...createInitialState(),
             isLoading: false,
             isInitialized: true,
@@ -331,7 +331,7 @@ export function useAuthStore(
             session: newSession,
           });
         } else if (event === 'SIGNED_OUT') {
-          setState(prev => ({
+          setState(() => ({
             ...createInitialState(),
             isLoading: false,
             isInitialized: true,
@@ -427,7 +427,7 @@ export function useAuthStore(
           break;
 
         case 'session_cleared':
-          setState(prev => ({
+          setState(() => ({
             ...createInitialState(),
             isLoading: false,
             isInitialized: true,
@@ -464,7 +464,7 @@ export function useAuthStore(
       }));
       tokenManagerRef.current.setSession(session);
     } else {
-      setState(prev => ({
+      setState(() => ({
         ...createInitialState(),
         isLoading: false,
         isInitialized: true,
@@ -474,7 +474,7 @@ export function useAuthStore(
   }, []);
 
   const clearSession = useCallback(() => {
-    setState(prev => ({
+    setState(() => ({
       ...createInitialState(),
       isLoading: false,
       isInitialized: true,
@@ -561,7 +561,7 @@ export function useAuthStore(
     } catch (error) {
       console.error('Sign out error:', error);
     } finally {
-      setState(prev => ({
+      setState(() => ({
         ...createInitialState(),
         isLoading: false,
         isInitialized: true,

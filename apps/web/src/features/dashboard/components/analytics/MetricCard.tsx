@@ -12,6 +12,7 @@ interface MetricCardProps {
 export function MetricCard({ title, value, trend, trendLabel = "vs last month", neutral }: MetricCardProps) {
   const isPositive = trend > 0
   const isZero = trend === 0
+  const isNeutral = neutral ?? isZero
   
   return (
     <Card>
@@ -21,7 +22,7 @@ export function MetricCard({ title, value, trend, trendLabel = "vs last month", 
            <span className="text-3xl font-bold text-foreground">{value}</span>
         </div>
         <div className="mt-2 flex items-center gap-1.5 text-xs font-medium">
-           {isZero ? (
+           {isNeutral ? (
              <span className="text-muted-foreground flex items-center">
                 <Minus className="mr-1 h-3 w-3" /> 0%
              </span>

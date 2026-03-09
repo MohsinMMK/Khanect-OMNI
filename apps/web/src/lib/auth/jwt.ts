@@ -13,7 +13,7 @@
  * @module lib/auth/jwt
  */
 
-import type { Session, User } from '@supabase/supabase-js';
+import type { Session } from '@supabase/supabase-js';
 
 // ============================================================================
 // Constants
@@ -506,7 +506,7 @@ export {
 };
 
 // Default export
-export default {
+const jwtUtils = {
   extractBearerToken,
   createAuthHeaders,
   createFullAuthHeaders,
@@ -530,3 +530,5 @@ export default {
   isAuthErrorStatus,
   shouldRefreshToken,
 };
+
+export default jwtUtils;

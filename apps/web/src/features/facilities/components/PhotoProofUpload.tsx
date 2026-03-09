@@ -1,6 +1,7 @@
 "use client"
 
 import * as React from "react"
+import Image from "next/image"
 import { Camera, RefreshCw, Check } from "@/components/icons/phosphor"
 import { Button } from "@/components/ui/button"
 import { motion } from "framer-motion"
@@ -27,10 +28,12 @@ export function PhotoProofUpload({ onCapture, onCancel }: PhotoProofUploadProps)
   if (captured) {
     return (
         <div className="bg-card rounded-2xl overflow-hidden aspect-video relative group border border-border">
-            <img 
+            <Image
               src="https://images.unsplash.com/photo-1584634731339-252c581abfc5?w=800&q=80" 
               alt="Proof" 
-              className="w-full h-full object-cover opacity-80" 
+              fill
+              sizes="(max-width: 768px) 100vw, 50vw"
+              className="object-cover opacity-80"
             />
             <div className="absolute inset-0 flex flex-col items-center justify-center gap-4 bg-foreground/40 backdrop-blur-[2px]">
                 <div className="bg-accent rounded-full p-4 shadow-elevated">

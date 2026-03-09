@@ -24,14 +24,6 @@ import {
 import { getClientTokenManager } from '@/lib/auth/token-manager';
 import type { Session } from '@supabase/supabase-js';
 
-// Mock session data
-const mockUser = {
-  id: 'user_123',
-  email: 'test@example.com',
-  role: 'admin',
-  tenant_id: 'tenant_456',
-};
-
 // Create a mock JWT token (base64 encoded JSON)
 function createMockToken(payload: Record<string, unknown>, exp?: number): string {
   const header = btoa(JSON.stringify({ alg: 'HS256', typ: 'JWT' }));

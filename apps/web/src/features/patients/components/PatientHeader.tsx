@@ -1,8 +1,7 @@
 
 "use client";
 
-import { Crown, Home, ChevronRight } from "@/components/icons/phosphor";
-import Link from "next/link";
+import { Home, ChevronRight } from "@/components/icons/phosphor";
 import { TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
   Breadcrumb,
@@ -16,7 +15,7 @@ import { Badge } from "@/components/ui/badge";
 
 export function PatientHeader({ name, id, status }: { name: string; id: string; status: string }) {
   return (
-    <div className="flex flex-col gap-6 mb-8">
+    <div className="flex flex-col gap-6 mb-8" data-patient-id={id}>
       {/* Breadcrumbs */}
       <Breadcrumb>
         <BreadcrumbList>

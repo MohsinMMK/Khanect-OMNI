@@ -3,8 +3,6 @@
 import * as React from "react"
 import { ResponsiveChartContainer } from "@/components/ui/responsive-chart-container"
 import {
-  LineChart,
-  Line,
   BarChart,
   Bar,
   PieChart,

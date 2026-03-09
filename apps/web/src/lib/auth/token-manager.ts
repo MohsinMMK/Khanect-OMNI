@@ -24,7 +24,6 @@ import type { Session } from '@supabase/supabase-js';
 
 // Token refresh configuration
 const TOKEN_REFRESH_BUFFER_MS = 5 * 60 * 1000; // 5 minutes before expiry
-const TOKEN_REFRESH_RETRY_DELAY_MS = 1000;
 const MAX_REFRESH_RETRIES = 3;
 
 // Token event types

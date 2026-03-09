@@ -238,9 +238,7 @@ export const PatientList = React.memo(function PatientList({ isLoading = false, 
     <div className="space-y-2 overflow-visible">
       {patients.map((patient, index) => {
         const config = visitTypeConfig[patient.visitType] || visitTypeConfig['Consultation']
-        const priority = priorityConfig[patient.priority]
         const IconComponent = config.icon
-        const PriorityIcon = priority.icon
         const isSelected = selectedPatientId === patient.id
 
         return (

@@ -11,7 +11,7 @@
  */
 
 import type { Session, SupabaseClient } from '@supabase/supabase-js';
-import { TokenManager, getClientTokenManager, type TokenEvent } from './token-manager';
+import { TokenManager, getClientTokenManager } from './token-manager';
 
 // Configuration
 const DEFAULT_RETRY_COUNT = 1;

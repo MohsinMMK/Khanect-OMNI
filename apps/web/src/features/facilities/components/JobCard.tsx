@@ -54,6 +54,7 @@ export function JobCard({
       transition={{ duration: 0.2 }}
     >
       <Card 
+        data-job-id={id}
         className={cn(
           "overflow-hidden border-2 transition-colors relative cursor-pointer group",
           status === 'in_progress' ? "border-primary/50 shadow-elevated" : "border-border shadow-soft hover:shadow-elevated",

@@ -321,6 +321,11 @@ export function SchedulePageContent() {
 
 
       <div className="flex-1">
+        {eventsWarning ? (
+          <div className="app-layout-gap-mx mt-3 rounded-lg border border-warning/40 bg-warning/10 px-4 py-3 text-sm text-warning-foreground">
+            {eventsWarning}
+          </div>
+        ) : null}
         {isLoadingEvents && events.length === 0 ? (
           <div className="flex h-full items-center justify-center text-muted-foreground">Loading schedule...</div>
         ) : (

@@ -1,6 +1,6 @@
 'use client'
 
-import { useRef, useEffect, useMemo, useState, useCallback } from 'react'
+import { useRef, useEffect, useMemo, useState } from 'react'
 import WeekColumnHeaders from './WeekColumnHeaders'
 import { ScheduleEventCard } from './ScheduleEventCard'
 import { CurrentTimeIndicator } from './CurrentTimeIndicator'
@@ -74,7 +74,7 @@ export function WeekGrid({
     const nowMinutes = now.getHours() * 60 + now.getMinutes()
     const scrollTop = ((nowMinutes - FIRST_SLOT_MINUTES) / SLOT_MINUTES) * slotHeight - 100
     gridRef.current.scrollTop = Math.max(0, scrollTop)
-  }, [])
+  }, [slotHeight])
 
   return (
     <div className="flex flex-col" style={{ height: 'calc(100vh - 220px)' }}>

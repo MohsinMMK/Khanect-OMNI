@@ -20,7 +20,6 @@ import {
   scheduleEventUpdateInputSchema,
 } from '@khanect/api-client'
 import {
-  APPOINTMENT_BOOKING_ROLES,
   PATIENT_REGISTRATION_ROLES,
   PATIENT_READ_ROLES,
   REPORT_AND_SCAN_UPLOAD_ROLES,

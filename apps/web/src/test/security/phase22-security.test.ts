@@ -12,7 +12,7 @@
  * @module test/security/phase22
  */
 
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { describe, it, expect } from 'vitest';
 import { isValidTokenFormat, parseJwtPayload, getTenantIdFromToken } from '@/lib/auth/jwt';
 import { isRetryableError, calculateRetryDelay } from '@/lib/errors/retry';
 import { DEFAULT_RETRY_CONFIG } from '@/lib/errors/types';
@@ -67,7 +67,7 @@ describe('Phase 22 Security Validation', () => {
       const adminOnlyRoles = ['admin'];
 
       // Validate that admin routes require admin role
-      adminRoutes.forEach(route => {
+      adminRoutes.forEach(() => {
         // Simulate role check
         const hasAccess = adminOnlyRoles.includes('admin');
         expect(hasAccess).toBe(true);
@@ -78,7 +78,7 @@ describe('Phase 22 Security Validation', () => {
       const providerRoutes = ['/provider', '/provider/schedule'];
       const providerAllowedRoles = ['provider', 'admin'];
 
-      providerRoutes.forEach(route => {
+      providerRoutes.forEach(() => {
         // Both provider and admin should have access
         expect(providerAllowedRoles).toContain('provider');
         expect(providerAllowedRoles).toContain('admin');
@@ -91,7 +91,7 @@ describe('Phase 22 Security Validation', () => {
       const adminOnlyRoutes = ['/admin/users'];
       const adminOnlyRoles = ['admin'];
 
-      adminOnlyRoutes.forEach(route => {
+      adminOnlyRoutes.forEach(() => {
         const hasAccess = adminOnlyRoles.includes(staffRole);
         expect(hasAccess).toBe(false);
       });

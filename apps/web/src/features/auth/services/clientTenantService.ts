@@ -1,5 +1,5 @@
 import { createClient } from '@/lib/supabase/client'
-import type { ActiveTenant, Profile, Tenant, TenantContextRecord } from '@/features/auth/types/auth'
+import type { ActiveTenant, Tenant, TenantContextRecord } from '@/features/auth/types/auth'
 
 interface UserWithTenantRow {
   id: string
