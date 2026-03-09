@@ -47,16 +47,20 @@ export function ReadmissionChart() {
               unit="%"
             />
             <Tooltip
-              contentStyle={{ borderRadius: '8px', border: 'none', boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)' }}
+              contentStyle={{
+                borderRadius: '8px',
+                border: 'none',
+                boxShadow: '0 4px 6px -1px color-mix(in oklab, var(--foreground) 8%, transparent)',
+              }}
               formatter={(value) => [`${value}%`, 'Rate']}
             />
             <ReferenceLine y={5} stroke="var(--chart-positive)" strokeDasharray="5 5" label="Target" />
             <Line
               type="monotone"
               dataKey="rate"
-              stroke="var(--chart-series-1)"
+              stroke="var(--chart-1)"
               strokeWidth={3}
-              dot={{ r: 4, fill: 'var(--chart-series-1)', strokeWidth: 0 }}
+              dot={{ r: 4, fill: 'var(--chart-1)', strokeWidth: 0 }}
               activeDot={{ r: 6, strokeWidth: 0 }}
             />
           </LineChart>

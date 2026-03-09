@@ -46,14 +46,18 @@ export function CostAnalysisChart() {
               tickFormatter={(value) => `$${value / 1000}k`}
             />
             <Tooltip
-              contentStyle={{ borderRadius: '8px', border: 'none', boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)' }}
+              contentStyle={{
+                borderRadius: '8px',
+                border: 'none',
+                boxShadow: '0 4px 6px -1px color-mix(in oklab, var(--foreground) 8%, transparent)',
+              }}
               formatter={(value) => [`$${(Number(value) / 1000).toFixed(0)}k`, undefined]}
             />
             <Legend verticalAlign="top" align="right" />
-            <Bar dataKey="staff" name="Staff" stackId="a" fill="var(--chart-series-1)" radius={[0, 0, 0, 0]} maxBarSize={40} />
-            <Bar dataKey="supplies" name="Supplies" stackId="a" fill="var(--chart-series-2)" radius={[0, 0, 0, 0]} maxBarSize={40} />
-            <Bar dataKey="equipment" name="Equipment" stackId="a" fill="var(--chart-series-3)" radius={[0, 0, 0, 0]} maxBarSize={40} />
-            <Bar dataKey="overhead" name="Overhead" stackId="a" fill="var(--chart-series-4)" radius={[4, 4, 0, 0]} maxBarSize={40} />
+            <Bar dataKey="staff" name="Staff" stackId="a" fill="var(--chart-1)" radius={[0, 0, 0, 0]} maxBarSize={40} />
+            <Bar dataKey="supplies" name="Supplies" stackId="a" fill="var(--chart-2)" radius={[0, 0, 0, 0]} maxBarSize={40} />
+            <Bar dataKey="equipment" name="Equipment" stackId="a" fill="var(--chart-3)" radius={[0, 0, 0, 0]} maxBarSize={40} />
+            <Bar dataKey="overhead" name="Overhead" stackId="a" fill="var(--chart-4)" radius={[4, 4, 0, 0]} maxBarSize={40} />
           </BarChart>
         </ResponsiveChartContainer>
       </CardContent>

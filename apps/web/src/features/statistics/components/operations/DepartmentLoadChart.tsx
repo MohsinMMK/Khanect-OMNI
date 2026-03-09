@@ -16,9 +16,9 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { generateDepartmentLoadData } from '../mock-data'
 
 function getCapacityColor(percentage: number) {
-  if (percentage > 85) return 'var(--chart-series-1)'
-  if (percentage >= 70) return 'var(--chart-series-2)'
-  return 'var(--chart-series-4)'
+  if (percentage > 85) return 'var(--chart-1)'
+  if (percentage >= 70) return 'var(--chart-2)'
+  return 'var(--chart-4)'
 }
 
 export function DepartmentLoadChart() {
@@ -60,7 +60,11 @@ export function DepartmentLoadChart() {
               width={110}
             />
             <Tooltip
-              contentStyle={{ borderRadius: '8px', border: 'none', boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)' }}
+              contentStyle={{
+                borderRadius: '8px',
+                border: 'none',
+                boxShadow: '0 4px 6px -1px color-mix(in oklab, var(--foreground) 8%, transparent)',
+              }}
               formatter={(value) => [`${value}%`, 'Load']}
             />
             <Bar dataKey="percentage" radius={[0, 4, 4, 0]} maxBarSize={24}>

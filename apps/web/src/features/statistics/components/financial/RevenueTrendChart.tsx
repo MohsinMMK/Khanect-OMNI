@@ -33,12 +33,12 @@ export function RevenueTrendChart() {
           <AreaChart data={data}>
             <defs>
               <linearGradient id="colorRevenue" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="5%" stopColor="var(--chart-series-3)" stopOpacity={0.3} />
-                <stop offset="95%" stopColor="var(--chart-series-3)" stopOpacity={0} />
+                <stop offset="5%" stopColor="var(--chart-3)" stopOpacity={0.3} />
+                <stop offset="95%" stopColor="var(--chart-3)" stopOpacity={0} />
               </linearGradient>
               <linearGradient id="colorExpenses" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="5%" stopColor="var(--chart-series-1)" stopOpacity={0.3} />
-                <stop offset="95%" stopColor="var(--chart-series-1)" stopOpacity={0} />
+                <stop offset="5%" stopColor="var(--chart-1)" stopOpacity={0.3} />
+                <stop offset="95%" stopColor="var(--chart-1)" stopOpacity={0} />
               </linearGradient>
             </defs>
             <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="var(--chart-grid)" />
@@ -56,7 +56,11 @@ export function RevenueTrendChart() {
               tickFormatter={(value) => `$${value / 1000}k`}
             />
             <Tooltip
-              contentStyle={{ borderRadius: '8px', border: 'none', boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)' }}
+              contentStyle={{
+                borderRadius: '8px',
+                border: 'none',
+                boxShadow: '0 4px 6px -1px color-mix(in oklab, var(--foreground) 8%, transparent)',
+              }}
               formatter={(value) => [`$${(Number(value) / 1000).toFixed(0)}k`, undefined]}
             />
             <Legend verticalAlign="top" align="right" />
@@ -64,7 +68,7 @@ export function RevenueTrendChart() {
               type="monotone"
               dataKey="revenue"
               name="Revenue"
-              stroke="var(--chart-series-3)"
+              stroke="var(--chart-3)"
               strokeWidth={2}
               fillOpacity={1}
               fill="url(#colorRevenue)"
@@ -73,7 +77,7 @@ export function RevenueTrendChart() {
               type="monotone"
               dataKey="expenses"
               name="Expenses"
-              stroke="var(--chart-series-1)"
+              stroke="var(--chart-1)"
               strokeWidth={2}
               fillOpacity={1}
               fill="url(#colorExpenses)"

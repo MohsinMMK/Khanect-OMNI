@@ -47,11 +47,15 @@ export function DiagnosisTrendsChart() {
               tick={{ fill: 'var(--chart-axis)', fontSize: 12 }}
             />
             <Tooltip
-              contentStyle={{ borderRadius: '8px', border: 'none', boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)' }}
+              contentStyle={{
+                borderRadius: '8px',
+                border: 'none',
+                boxShadow: '0 4px 6px -1px color-mix(in oklab, var(--foreground) 8%, transparent)',
+              }}
             />
             <Bar
               dataKey="count"
-              fill="var(--chart-series-3)"
+              fill="var(--chart-3)"
               radius={[4, 4, 0, 0]}
               maxBarSize={40}
             />

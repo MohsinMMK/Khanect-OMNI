@@ -32,8 +32,8 @@ export function KeyTrendChart() {
           <AreaChart data={data}>
             <defs>
               <linearGradient id="colorTrend" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="5%" stopColor="var(--chart-series-1)" stopOpacity={0.3} />
-                <stop offset="95%" stopColor="var(--chart-series-1)" stopOpacity={0} />
+                <stop offset="5%" stopColor="var(--chart-1)" stopOpacity={0.3} />
+                <stop offset="95%" stopColor="var(--chart-1)" stopOpacity={0} />
               </linearGradient>
             </defs>
             <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="var(--chart-grid)" />
@@ -52,12 +52,16 @@ export function KeyTrendChart() {
               unit="%"
             />
             <Tooltip
-              contentStyle={{ borderRadius: '8px', border: 'none', boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)' }}
+              contentStyle={{
+                borderRadius: '8px',
+                border: 'none',
+                boxShadow: '0 4px 6px -1px color-mix(in oklab, var(--foreground) 8%, transparent)',
+              }}
             />
             <Area
               type="monotone"
               dataKey="occupancy"
-              stroke="var(--chart-series-1)"
+              stroke="var(--chart-1)"
               strokeWidth={3}
               fillOpacity={1}
               fill="url(#colorTrend)"
