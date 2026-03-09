@@ -3,7 +3,7 @@ import { StatsBentoCards } from '@/features/dashboard/components/StatsBentoCards
 
 export default function DashboardPage() {
   return (
-    <div>
+    <div className="flex flex-col gap-4">
       <StatsBentoCards />
       <DashboardPageClient />
     </div>

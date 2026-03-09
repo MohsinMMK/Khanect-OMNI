@@ -24,12 +24,12 @@ export function PatientAllergiesCard() {
             </div>
             <span className="font-semibold text-foreground dark:text-foreground">Food</span>
           </div>
-          <div className="space-y-4">
+          <div className="flex flex-col gap-4">
             <div className="grid grid-cols-2 gap-4 border-b border-border/50 pb-2 text-[10px] font-bold tracking-widest text-muted-foreground uppercase dark:border-border/50">
               <span>TYPE</span>
               <span>STATUS</span>
             </div>
-            <div className="space-y-3">
+            <div className="flex flex-col gap-3">
               <div className="grid grid-cols-2 gap-4 text-xs font-semibold text-foreground dark:text-foreground">
                 <span>BLUEBERRIES</span>
                 <span className="text-muted-foreground">OK</span>
@@ -49,12 +49,12 @@ export function PatientAllergiesCard() {
             </div>
             <span className="font-semibold text-foreground dark:text-foreground">Enviroment</span>
           </div>
-          <div className="space-y-4">
+          <div className="flex flex-col gap-4">
             <div className="grid grid-cols-2 gap-4 border-b border-border/50 pb-2 text-[10px] font-bold tracking-widest text-muted-foreground uppercase dark:border-border/50">
               <span>TYPE</span>
               <span>STATUS</span>
             </div>
-            <div className="space-y-3">
+            <div className="flex flex-col gap-3">
               <div className="grid grid-cols-2 gap-4 text-xs font-semibold text-foreground dark:text-foreground">
                 <span>DUST</span>
                 <span className="text-destructive">ATTENTION!</span>

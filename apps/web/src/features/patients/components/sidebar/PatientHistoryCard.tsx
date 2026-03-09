@@ -19,7 +19,7 @@ export function PatientHistoryCard({
         Previous diagnosis
       </h3>
 
-      <div className="space-y-3">
+      <div className="flex flex-col gap-3">
         {history.map((item, index) => (
           <div
             key={index}

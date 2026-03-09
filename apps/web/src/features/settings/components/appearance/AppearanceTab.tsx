@@ -61,7 +61,7 @@ export default function AppearanceTab() {
 
 
   return (
-    <div className="space-y-6">
+    <div className="flex flex-col gap-6">
       {/* Theme */}
       <Card className="rounded-2xl border border-border bg-card">
         <CardHeader>
@@ -156,9 +156,9 @@ export default function AppearanceTab() {
         <CardHeader>
           <CardTitle className="text-base font-semibold">Display</CardTitle>
         </CardHeader>
-        <CardContent className="space-y-6">
+        <CardContent className="flex flex-col gap-6">
           {/* Font Size */}
-          <div className="space-y-2">
+          <div className="flex flex-col gap-2">
             <label className="text-sm font-medium">Font Size</label>
             <div className="flex overflow-hidden rounded-lg border border-border">
               {fontSizes.map((size) => (

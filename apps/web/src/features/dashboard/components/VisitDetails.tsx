@@ -137,7 +137,7 @@ export const VisitDetails = memo(function VisitDetails({
     <div
       ref={containerRef}
       className={cn(
-        "h-full p-6 space-y-5 bg-muted/50 backdrop-blur-[2px] border-border border-y border-r rounded-r-3xl overflow-hidden shadow-none",
+        "h-full p-6 flex flex-col gap-5 bg-muted/50 backdrop-blur-[2px] border-border border-y border-r rounded-r-3xl overflow-hidden shadow-none",
         isFirst ? "rounded-tl-none border-t-0" : "rounded-tl-2xl",
         isLast ? "rounded-bl-none border-b-0" : "rounded-bl-2xl",
       )}
@@ -183,7 +183,7 @@ export const VisitDetails = memo(function VisitDetails({
         <div className="h-px bg-border my-5" />
 
         {/* Info Rows */}
-        <div className="space-y-4 flex-1">
+        <div className="flex flex-col gap-4 flex-1">
           {patient.lastChecked && (
             <div className="info-row flex items-start gap-4">
               <div className="flex items-center gap-2 w-28 shrink-0">
@@ -220,7 +220,7 @@ export const VisitDetails = memo(function VisitDetails({
                 <Pill className="h-4 w-4 text-muted-foreground" />
                 <span className="text-sm text-muted-foreground">Prescription</span>
               </div>
-              <div className="text-sm text-foreground flex-1 space-y-2">
+              <div className="text-sm text-foreground flex-1 flex flex-col gap-2">
                 {patient.prescription.map((rx, idx) => (
                   <div key={idx} className="flex items-center gap-2">
                     <span className="h-1 w-1 rounded-full bg-muted-foreground" />

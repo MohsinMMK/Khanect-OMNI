@@ -40,7 +40,7 @@ const defaultFiles: RecentFileItem[] = [
 
 export function RecentFiles({ files = defaultFiles }: RecentFilesProps) {
   return (
-    <div className="space-y-4">
+    <div className="flex flex-col gap-4">
       <div className="flex items-center justify-between px-2">
         <h3 className="flex items-center gap-2 text-xl font-semibold tracking-tight text-foreground dark:text-foreground">
           <FileText className="h-5 w-5 text-primary" />
@@ -55,7 +55,7 @@ export function RecentFiles({ files = defaultFiles }: RecentFilesProps) {
         {files.map((file) => (
           <div
             key={file.id}
-            className="group space-y-4 rounded-[24px] border border-border/50 bg-card/60 p-5 shadow-soft transition-all duration-300 hover:-translate-y-1 hover:shadow-elevated dark:border-border/50 dark:bg-card/40"
+            className="group flex flex-col gap-4 rounded-[24px] border border-border/50 bg-card/60 p-5 shadow-soft transition-all duration-300 hover:-translate-y-1 hover:shadow-elevated dark:border-border/50 dark:bg-card/40"
           >
             <div className="flex items-center justify-between">
               <Badge

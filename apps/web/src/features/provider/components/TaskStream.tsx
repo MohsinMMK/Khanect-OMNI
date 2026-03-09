@@ -67,12 +67,12 @@ export function TaskStream({ tasks, onComplete, onViewAll, isLoading = false }: 
             <Skeleton className="h-4 w-16" />
           </div>
         </CardHeader>
-        <CardContent className="space-y-2">
+        <CardContent className="flex flex-col gap-2">
           {[1, 2, 3].map((i) => (
             <div key={i} className="flex items-center gap-3 p-3 border rounded-lg">
               <Skeleton className="h-5 w-5 rounded" />
               <Skeleton className="h-8 w-8 rounded-lg" />
-              <div className="flex-1 space-y-2">
+              <div className="flex-1 flex flex-col gap-2">
                 <Skeleton className="h-4 w-3/4" />
                 <Skeleton className="h-3 w-1/2" />
               </div>
@@ -126,7 +126,7 @@ export function TaskStream({ tasks, onComplete, onViewAll, isLoading = false }: 
           )}
         </div>
       </CardHeader>
-      <CardContent className="space-y-2">
+      <CardContent className="flex flex-col gap-2">
         {sortedTasks.length === 0 ? (
           <p className="text-sm text-muted-foreground text-center py-4">
             No pending tasks

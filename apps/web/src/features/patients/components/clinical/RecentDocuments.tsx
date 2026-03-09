@@ -21,7 +21,7 @@ const defaultDocs: DocumentItem[] = [
 
 export function RecentDocuments({ documents = defaultDocs }: RecentDocumentsProps) {
   return (
-    <div className="space-y-4 bg-transparent">
+    <div className="flex flex-col gap-4 bg-transparent">
       <div className="flex items-center justify-between px-2">
         <h3 className="flex items-center gap-2 text-xl font-semibold tracking-tight text-foreground dark:text-foreground">
           <FileText className="h-5 w-5 text-chart-4" />
@@ -35,7 +35,7 @@ export function RecentDocuments({ documents = defaultDocs }: RecentDocumentsProp
         </Button>
       </div>
 
-      <div className="space-y-3">
+      <div className="flex flex-col gap-3">
         {documents.map((doc) => (
           <div
             key={doc.id}

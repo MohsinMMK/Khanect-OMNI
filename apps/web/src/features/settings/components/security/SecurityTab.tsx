@@ -16,7 +16,7 @@ export default function SecurityTab() {
   const [twoFactorEnabled, setTwoFactorEnabled] = useState(false)
 
   return (
-    <div className="space-y-6">
+    <div className="flex flex-col gap-6">
       {/* Change Password */}
       <Card className="rounded-2xl border border-border bg-card">
         <CardHeader>
@@ -24,15 +24,15 @@ export default function SecurityTab() {
         </CardHeader>
         <CardContent>
           <div className="grid grid-cols-1 gap-4">
-            <div className="space-y-2">
+            <div className="flex flex-col gap-2">
               <Label htmlFor="current-password">Current Password</Label>
               <Input id="current-password" type="password" placeholder="Enter current password" />
             </div>
-            <div className="space-y-2">
+            <div className="flex flex-col gap-2">
               <Label htmlFor="new-password">New Password</Label>
               <Input id="new-password" type="password" placeholder="Enter new password" />
             </div>
-            <div className="space-y-2">
+            <div className="flex flex-col gap-2">
               <Label htmlFor="confirm-password">Confirm Password</Label>
               <Input id="confirm-password" type="password" placeholder="Confirm new password" />
             </div>

@@ -30,7 +30,7 @@ export function SettingsPageContent({
   const [activeTab, setActiveTab] = useState<SettingsTab>('profile')
 
   return (
-    <div className={cn('space-y-6', className)}>
+    <div className={cn('flex flex-col gap-6', className)}>
       <SettingsHeader />
       <SettingsTabs activeTab={activeTab} onTabChange={setActiveTab} tabs={tabs} />
       {activeTab === 'profile' && <ProfileTab />}

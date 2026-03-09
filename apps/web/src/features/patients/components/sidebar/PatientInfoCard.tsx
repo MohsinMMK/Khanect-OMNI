@@ -29,7 +29,7 @@ export function PatientInfoCard({
        </div>
 
        {/* Info List */}
-      <div className="space-y-5">
+      <div className="flex flex-col gap-5">
         
         <div className="grid grid-cols-[120px_1fr] items-center">
             <span className="text-sm text-muted-foreground dark:text-muted-foreground font-medium tracking-wide">Gender:</span>

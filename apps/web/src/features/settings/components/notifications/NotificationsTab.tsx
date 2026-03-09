@@ -56,7 +56,7 @@ export default function NotificationsTab() {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="flex flex-col gap-6">
       <Card className="rounded-2xl border border-border bg-card">
         <CardHeader>
           <CardTitle>Communication Preferences</CardTitle>

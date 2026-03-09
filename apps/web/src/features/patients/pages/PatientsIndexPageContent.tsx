@@ -221,7 +221,7 @@ export function PatientsIndexPageContent({
   }
 
   return (
-    <div className="p-6 md:p-8 min-h-screen bg-muted dark:bg-background font-sans">
+    <div className="min-h-screen bg-muted dark:bg-background font-sans">
       <div className="mb-10 max-w-[1800px] mx-auto flex flex-col md:flex-row md:items-center justify-between gap-6">
         <div>
           <h1 className="text-3xl font-bold tracking-tight text-foreground dark:text-foreground">{title}</h1>
@@ -262,8 +262,8 @@ export function PatientsIndexPageContent({
                   </Button>
                 </div>
 
-                <div className="space-y-4">
-                  <div className="space-y-2">
+                <div className="flex flex-col gap-4">
+                  <div className="flex flex-col gap-2">
                     <div className="flex justify-between items-center">
                       <Label>Age Range</Label>
                       <button 
@@ -290,7 +290,7 @@ export function PatientsIndexPageContent({
                     </div>
                   </div>
 
-                  <div className="space-y-2">
+                  <div className="flex flex-col gap-2">
                     <div className="flex justify-between items-center">
                       <Label>Gender</Label>
                       <button 
@@ -411,7 +411,7 @@ export function PatientsIndexPageContent({
                   <p className="text-xs font-semibold text-muted-foreground dark:text-muted-foreground mt-1 uppercase tracking-wider">{patient.patientId}</p>
                 </div>
 
-                <div className="mt-auto space-y-3 relative z-10">
+                <div className="mt-auto flex flex-col gap-3 relative z-10">
                   <div className="flex items-center justify-between text-sm">
                     <span className="font-semibold text-muted-foreground dark:text-muted-foreground">Age</span>
                     <span className="font-bold text-foreground dark:text-foreground">{patient.age} <span className="text-xs font-semibold text-muted-foreground dark:text-muted-foreground">Y.O</span></span>
@@ -458,7 +458,7 @@ export function PatientsIndexPageContent({
 
             <div className="px-4">
               <form id="new-patient-intake-form" className="grid grid-cols-1 gap-x-4 gap-y-6 md:grid-cols-2" onSubmit={(event) => void handleCreatePatient(event)}>
-                <div className="space-y-1.5">
+                <div className="flex flex-col gap-1.5">
                   <Label htmlFor="sheet-first-name">First name</Label>
                   <Input
                     id="sheet-first-name"
@@ -470,7 +470,7 @@ export function PatientsIndexPageContent({
                   />
                 </div>
 
-                <div className="space-y-1.5">
+                <div className="flex flex-col gap-1.5">
                   <Label htmlFor="sheet-last-name">Last name</Label>
                   <Input
                     id="sheet-last-name"
@@ -482,7 +482,7 @@ export function PatientsIndexPageContent({
                   />
                 </div>
 
-                <div className="space-y-1.5">
+                <div className="flex flex-col gap-1.5">
                   <Label htmlFor="sheet-dob">Date of birth</Label>
                   <Popover open={isDobPopoverOpen} onOpenChange={setIsDobPopoverOpen}>
                     <PopoverTrigger
@@ -520,7 +520,7 @@ export function PatientsIndexPageContent({
                   </Popover>
                 </div>
 
-                <div className="space-y-1.5">
+                <div className="flex flex-col gap-1.5">
                   <Label htmlFor="sheet-gender">Gender</Label>
                   <Combobox
                     items={GENDER_OPTIONS}
@@ -551,7 +551,7 @@ export function PatientsIndexPageContent({
                   </Combobox>
                 </div>
 
-                <div className="space-y-1.5">
+                <div className="flex flex-col gap-1.5">
                   <Label htmlFor="sheet-phone">Phone</Label>
                   <InputGroup className={SHEET_INPUT_GROUP_CLASS}>
                     <InputGroupInput
@@ -569,7 +569,7 @@ export function PatientsIndexPageContent({
                   </InputGroup>
                 </div>
 
-                <div className="space-y-1.5">
+                <div className="flex flex-col gap-1.5">
                   <Label htmlFor="sheet-email">Email</Label>
                   <InputGroup className={SHEET_INPUT_GROUP_CLASS}>
                     <InputGroupInput
@@ -587,7 +587,7 @@ export function PatientsIndexPageContent({
                   </InputGroup>
                 </div>
 
-                <div className="space-y-1.5 md:col-span-2">
+                <div className="flex flex-col gap-1.5 md:col-span-2">
                   <Label htmlFor="sheet-address">Address</Label>
                   <Input
                     id="sheet-address"
@@ -598,7 +598,7 @@ export function PatientsIndexPageContent({
                   />
                 </div>
 
-                <div className="space-y-1.5">
+                <div className="flex flex-col gap-1.5">
                   <Label htmlFor="sheet-emergency-contact-name">Emergency contact name</Label>
                   <Input
                     id="sheet-emergency-contact-name"
@@ -609,7 +609,7 @@ export function PatientsIndexPageContent({
                   />
                 </div>
 
-                <div className="space-y-1.5">
+                <div className="flex flex-col gap-1.5">
                   <Label htmlFor="sheet-emergency-contact-phone">Emergency contact phone</Label>
                   <InputGroup className={SHEET_INPUT_GROUP_CLASS}>
                     <InputGroupInput
@@ -626,7 +626,7 @@ export function PatientsIndexPageContent({
                   </InputGroup>
                 </div>
 
-                <div className="space-y-1.5">
+                <div className="flex flex-col gap-1.5">
                   <Label htmlFor="sheet-blood-group">Blood group</Label>
                   <Combobox
                     items={BLOOD_GROUP_OPTIONS}
@@ -657,7 +657,7 @@ export function PatientsIndexPageContent({
                   </Combobox>
                 </div>
 
-                <div className="space-y-1.5 md:col-span-2">
+                <div className="flex flex-col gap-1.5 md:col-span-2">
                   <Label htmlFor="sheet-allergies">Allergies</Label>
                   <textarea
                     id="sheet-allergies"

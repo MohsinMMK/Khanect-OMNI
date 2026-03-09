@@ -46,7 +46,7 @@ export function DocumentsPage() {
   })
 
   return (
-    <div className="space-y-6">
+    <div className="flex flex-col gap-6">
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
@@ -60,7 +60,7 @@ export function DocumentsPage() {
       </div>
 
       {/* Search + Filter */}
-      <div className="space-y-3">
+      <div className="flex flex-col gap-3">
         <div className="relative w-full max-w-md">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
           <Input

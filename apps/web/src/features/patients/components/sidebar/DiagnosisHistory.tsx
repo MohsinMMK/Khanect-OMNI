@@ -25,7 +25,7 @@ export function DiagnosisHistory({
         <h3 className="font-semibold text-foreground">Diagnosis History</h3>
       </div>
 
-      <div className="relative space-y-6 border-l-2 border-border pl-4">
+      <div className="relative flex flex-col gap-6 border-l-2 border-border pl-4">
         {history.map((item, index) => (
           <div key={index} className="relative">
             <div className="absolute -left-[21px] top-1 h-3 w-3 rounded-full border-2 border-warning/30 bg-muted/60" />

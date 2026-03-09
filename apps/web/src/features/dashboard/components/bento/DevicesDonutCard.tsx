@@ -137,7 +137,7 @@ export function PatientCensusCard({
       </div>
 
       {/* Legend */}
-      <div className="relative z-10 mt-4 space-y-1.5">
+      <div className="relative z-10 mt-4 flex flex-col gap-1.5">
         {slices.map((slice) => {
           const Icon = censusIcons[slice.key] || Activity
           return (

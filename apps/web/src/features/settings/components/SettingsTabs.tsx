@@ -25,7 +25,7 @@ const defaultTabs: SettingsTab[] = ['profile', 'notifications', 'security', 'app
 
 export function SettingsTabs({ activeTab, onTabChange, tabs = defaultTabs }: SettingsTabsProps) {
   return (
-    <div className="flex space-x-6 border-b border-border">
+    <div className="flex gap-6 border-b border-border">
       {tabs.map((id) => {
         const { label, icon: Icon } = tabDefinitions[id]
 

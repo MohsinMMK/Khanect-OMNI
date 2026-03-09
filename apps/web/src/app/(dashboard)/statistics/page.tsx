@@ -13,7 +13,7 @@ export default async function StatisticsPage({ searchParams }: StatisticsPagePro
   const state = parseStatisticsRouteState(resolvedSearchParams)
 
   return (
-    <div className="app-layout-gap-x space-y-6">
+    <div className="flex flex-col gap-6">
       <StatisticsControls state={state} />
       <StatisticsActiveTab
         activeTab={state.tab}

@@ -54,7 +54,7 @@ const statusClasses: Record<ResultItem["status"], string> = {
 
 export function LabResults({ results = defaultResults }: LabResultsProps) {
   return (
-    <div className="space-y-4">
+    <div className="flex flex-col gap-4">
       <h3 className="mb-5 px-2 text-xl font-semibold tracking-tight text-foreground dark:text-foreground">Lab Results</h3>
 
       {results.map((result) => (

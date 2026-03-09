@@ -111,7 +111,7 @@ export function NewPatientPageContent() {
           className="rounded-3xl border border-border/70 bg-card/70 p-6 shadow-soft backdrop-blur-xl dark:border-border dark:bg-card/50 md:p-8"
         >
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-            <div className="space-y-1.5">
+            <div className="flex flex-col gap-1.5">
               <Label htmlFor="firstName">First name</Label>
               <Input
                 id="firstName"
@@ -122,7 +122,7 @@ export function NewPatientPageContent() {
               />
             </div>
 
-            <div className="space-y-1.5">
+            <div className="flex flex-col gap-1.5">
               <Label htmlFor="lastName">Last name</Label>
               <Input
                 id="lastName"
@@ -133,7 +133,7 @@ export function NewPatientPageContent() {
               />
             </div>
 
-            <div className="space-y-1.5">
+            <div className="flex flex-col gap-1.5">
               <Label htmlFor="dob">Date of birth</Label>
               <Input
                 id="dob"
@@ -143,7 +143,7 @@ export function NewPatientPageContent() {
               />
             </div>
 
-            <div className="space-y-1.5">
+            <div className="flex flex-col gap-1.5">
               <Label htmlFor="gender">Gender</Label>
               <select
                 id="gender"
@@ -158,7 +158,7 @@ export function NewPatientPageContent() {
               </select>
             </div>
 
-            <div className="space-y-1.5">
+            <div className="flex flex-col gap-1.5">
               <Label htmlFor="phone">Phone</Label>
               <Input
                 id="phone"
@@ -169,7 +169,7 @@ export function NewPatientPageContent() {
               />
             </div>
 
-            <div className="space-y-1.5">
+            <div className="flex flex-col gap-1.5">
               <Label htmlFor="email">Email</Label>
               <Input
                 id="email"
@@ -180,7 +180,7 @@ export function NewPatientPageContent() {
               />
             </div>
 
-            <div className="space-y-1.5 md:col-span-2">
+            <div className="flex flex-col gap-1.5 md:col-span-2">
               <Label htmlFor="address">Address</Label>
               <Input
                 id="address"
@@ -190,7 +190,7 @@ export function NewPatientPageContent() {
               />
             </div>
 
-            <div className="space-y-1.5">
+            <div className="flex flex-col gap-1.5">
               <Label htmlFor="emergencyContactName">Emergency contact name</Label>
               <Input
                 id="emergencyContactName"
@@ -200,7 +200,7 @@ export function NewPatientPageContent() {
               />
             </div>
 
-            <div className="space-y-1.5">
+            <div className="flex flex-col gap-1.5">
               <Label htmlFor="emergencyContactPhone">Emergency contact phone</Label>
               <Input
                 id="emergencyContactPhone"
@@ -210,7 +210,7 @@ export function NewPatientPageContent() {
               />
             </div>
 
-            <div className="space-y-1.5">
+            <div className="flex flex-col gap-1.5">
               <Label htmlFor="bloodGroup">Blood group</Label>
               <Input
                 id="bloodGroup"
@@ -220,7 +220,7 @@ export function NewPatientPageContent() {
               />
             </div>
 
-            <div className="space-y-1.5 md:col-span-2">
+            <div className="flex flex-col gap-1.5 md:col-span-2">
               <Label htmlFor="allergies">Allergies</Label>
               <textarea
                 id="allergies"

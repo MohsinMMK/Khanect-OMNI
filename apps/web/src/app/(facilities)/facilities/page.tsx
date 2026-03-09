@@ -5,7 +5,7 @@ import { JobStream, PriorityAlert } from '@/features/facilities'
 
 export default function FacilitiesPage() {
   return (
-    <div className="space-y-6">
+    <div className="flex flex-col gap-6">
         <header className="flex items-center justify-between pb-4">
           <div>
             <h1 className="text-2xl md:text-3xl font-bold tracking-tight text-foreground">

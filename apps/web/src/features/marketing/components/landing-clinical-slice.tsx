@@ -60,11 +60,11 @@ export function LandingClinicalSlice() {
           Patient context, schedule awareness, and next actions stay visible so
           providers can move faster with less cognitive switching.
         </p>
-        <div className="space-y-3 rounded-xl bg-muted/40 p-4">
+        <div className="flex flex-col gap-3 rounded-xl bg-muted/40 p-4">
           {CLINICAL_SUPPORT_ROWS.map((supportRow, index) => (
             <div
               key={supportRow.title}
-              className={index === 0 ? "space-y-2" : "space-y-2 border-t border-border/60 pt-3"}
+              className={index === 0 ? "flex flex-col gap-2" : "flex flex-col gap-2 border-t border-border/60 pt-3"}
             >
               <p className="text-sm font-medium text-foreground">{supportRow.title}</p>
               <p className="text-sm leading-6 text-muted-foreground">{supportRow.description}</p>

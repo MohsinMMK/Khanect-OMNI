@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 
 export default function AlertsPage() {
   return (
-    <div className="h-full p-6 space-y-6">
+    <div className="h-full p-6 flex flex-col gap-6">
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-bold tracking-tight">Operational Alerts</h1>
@@ -21,7 +21,7 @@ export default function AlertsPage() {
       
       <div className="grid gap-4 md:grid-cols-3">
          <Card className="border-l-4 border-l-destructive">
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardHeader className="flex flex-row items-center justify-between flex flex-col gap-0 pb-2">
                 <CardTitle className="text-sm font-medium">Critical Stock Levels</CardTitle>
                 <AlertTriangle className="h-4 w-4 text-destructive" />
             </CardHeader>
@@ -31,7 +31,7 @@ export default function AlertsPage() {
             </CardContent>
          </Card>
           <Card className="border-l-4 border-l-warning">
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardHeader className="flex flex-row items-center justify-between flex flex-col gap-0 pb-2">
                 <CardTitle className="text-sm font-medium">Pending Urgent Orders</CardTitle>
                 <TrendingUp className="h-4 w-4 text-warning" />
             </CardHeader>

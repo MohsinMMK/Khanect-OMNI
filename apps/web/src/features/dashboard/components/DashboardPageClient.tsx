@@ -117,7 +117,7 @@ function AdminMetricGrid({
           <CardHeader className="pb-2">
             <CardTitle className="text-sm font-medium text-muted-foreground">{card.label}</CardTitle>
           </CardHeader>
-          <CardContent className="space-y-1">
+          <CardContent className="flex flex-col gap-1">
             <p className="text-3xl font-semibold tabular-nums text-foreground">{card.value}</p>
             <p className="text-sm text-muted-foreground">{card.note}</p>
           </CardContent>
@@ -154,9 +154,9 @@ export function DashboardPageClient({
 
   if (isProviderView) {
     return (
-      <div className="space-y-6">
+      <div className="flex flex-col gap-6">
         <section className="rounded-3xl border border-border bg-card px-6 py-7 shadow-soft lg:px-8">
-          <div className="space-y-2">
+          <div className="flex flex-col gap-2">
             <h1 className="text-3xl font-semibold text-foreground">Provider quick access</h1>
             <p className="max-w-3xl text-sm text-muted-foreground">
               This shared route stays lightweight for providers. Continue detailed clinical work from the provider workspace.
@@ -174,9 +174,9 @@ export function DashboardPageClient({
 
   if (!isAdminControlTower) {
     return (
-      <div className="space-y-6">
+      <div className="flex flex-col gap-6">
         <section className="rounded-3xl border border-border bg-card px-6 py-7 shadow-soft lg:px-8">
-          <div className="space-y-2">
+          <div className="flex flex-col gap-2">
             <h1 className="text-3xl font-semibold text-foreground">Shared quick access</h1>
             <p className="max-w-3xl text-sm text-muted-foreground">
               Use the shared dashboard as a neutral launch point, then continue work in the persona surface mapped to your team.
@@ -193,9 +193,9 @@ export function DashboardPageClient({
   }
 
   return (
-    <div className="space-y-6">
+    <div className="flex flex-col gap-6">
       <section className="rounded-3xl border border-border bg-card px-6 py-7 shadow-soft lg:px-8">
-        <div className="space-y-2">
+        <div className="flex flex-col gap-2">
           <h1 className="text-3xl font-semibold text-foreground">Today&apos;s admin priorities</h1>
           <p className="max-w-3xl text-sm text-muted-foreground">
             Use the shared dashboard to review decisions, clear exceptions, and hand work to the operational teams that own execution.
@@ -233,7 +233,7 @@ export function DashboardPageClient({
             <CardHeader className="pb-2">
               <h3 className="text-lg font-semibold text-foreground">{card.label}</h3>
             </CardHeader>
-            <CardContent className="space-y-1">
+            <CardContent className="flex flex-col gap-1">
               <p className="text-2xl font-semibold tabular-nums text-foreground">{card.value}</p>
               <p className="text-sm text-muted-foreground">{card.note}</p>
             </CardContent>

@@ -110,7 +110,7 @@ export function SmartAlerts({ alerts, onDismiss, onViewAll }: SmartAlertsProps) 
           )}
         </div>
       </CardHeader>
-      <CardContent className="space-y-2">
+      <CardContent className="flex flex-col gap-2">
         {visibleAlerts.length === 0 ? (
           <div className="text-center py-4">
             <BellRing className="h-8 w-8 mx-auto text-muted-foreground/30 mb-2" />

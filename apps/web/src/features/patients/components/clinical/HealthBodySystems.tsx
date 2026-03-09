@@ -51,7 +51,7 @@ export function HealthBodySystems({ systems = defaultSystems }: HealthBodySystem
   const displaySystems = systems.length > 0 ? systems : defaultSystems;
 
   return (
-    <div className="space-y-4">
+    <div className="flex flex-col gap-4">
       {displaySystems.map((system, idx) => (
         <div
           key={idx}
@@ -66,7 +66,7 @@ export function HealthBodySystems({ systems = defaultSystems }: HealthBodySystem
             {getIcon(system.name)}
           </div>
 
-          <div className="flex-1 space-y-2">
+          <div className="flex-1 flex flex-col gap-2">
             <div className="flex items-center justify-between">
               <span className="text-sm font-semibold text-foreground dark:text-foreground">{system.name}</span>
             </div>

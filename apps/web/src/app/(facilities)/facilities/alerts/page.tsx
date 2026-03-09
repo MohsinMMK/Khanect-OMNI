@@ -18,13 +18,13 @@ export default function FacilitiesAlertsPage() {
   }
 
   return (
-    <div className="p-8 space-y-6">
+    <div className="p-8 flex flex-col gap-6">
       <div>
         <h1 className="text-2xl font-semibold text-foreground">Alerts</h1>
         <p className="text-sm text-muted-foreground mt-1">Priority notifications and broadcasts</p>
       </div>
 
-      <div className="space-y-2">
+      <div className="flex flex-col gap-2">
         {alerts.map((alert) => (
           <PriorityAlert
             key={alert.id}

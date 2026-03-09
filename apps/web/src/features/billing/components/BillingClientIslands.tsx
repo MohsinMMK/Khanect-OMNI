@@ -50,7 +50,7 @@ function BillingInvoiceTableFallback() {
           <Skeleton className="h-7 w-20 rounded-full" />
         </div>
       </div>
-      <div className="space-y-3">
+      <div className="flex flex-col gap-3">
         <Skeleton className="h-8 w-full rounded-xl" />
         <Skeleton className="h-12 w-full rounded-xl" />
         <Skeleton className="h-12 w-full rounded-xl" />

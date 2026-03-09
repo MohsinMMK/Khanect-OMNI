@@ -141,7 +141,7 @@ export function ProviderRightSidebar() {
           {dataWarning ? (
             <p className="text-xs text-muted-foreground mb-2">{dataWarning}</p>
           ) : null}
-          <div className="space-y-2">
+          <div className="flex flex-col gap-2">
             {isDataLoading && appointments.length === 0 ? (
               <div className="p-3 rounded-lg border bg-card border-border">
                 <p className="text-xs text-muted-foreground">Loading schedule...</p>

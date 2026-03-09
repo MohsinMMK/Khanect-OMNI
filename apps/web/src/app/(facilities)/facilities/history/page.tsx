@@ -15,7 +15,7 @@ const MOCK_HISTORY = [
 
 export default function FacilitiesHistoryPage() {
   return (
-    <div className="p-8 space-y-6">
+    <div className="p-8 flex flex-col gap-6">
       <div>
         <h1 className="text-2xl font-semibold text-foreground">Job History</h1>
         <p className="text-sm text-muted-foreground mt-1">View completed and past jobs</p>

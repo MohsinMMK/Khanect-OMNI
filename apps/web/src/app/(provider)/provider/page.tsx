@@ -99,7 +99,7 @@ export default function ProviderDashboard() {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="flex flex-col gap-6">
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
@@ -136,7 +136,7 @@ export default function ProviderDashboard() {
         </div>
 
         {/* Right Column - Tasks & Alerts */}
-        <div className="space-y-6">
+        <div className="flex flex-col gap-6">
           <TaskStream tasks={mockTasks} />
           
           <SmartAlerts alerts={mockAlerts} />

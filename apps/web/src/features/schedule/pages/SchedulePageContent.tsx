@@ -307,7 +307,7 @@ export function SchedulePageContent() {
 
   return (
     <div className="flex h-[calc(100vh-64px)] flex-col">
-      <div className="app-layout-gap-mx mt-2 rounded-xl border border-muted-foreground/10 bg-muted/60 px-8 pb-4 pt-5 shadow-sm">
+      <div className="mt-2 rounded-xl border border-muted-foreground/10 bg-muted/60 px-8 pb-4 pt-5 shadow-sm">
         <ScheduleHeader
           onRefresh={() => void loadEvents(true)}
           onAddEvent={() => void openCreateForm()}
@@ -322,7 +322,7 @@ export function SchedulePageContent() {
 
       <div className="flex-1">
         {eventsWarning ? (
-          <div className="app-layout-gap-mx mt-3 rounded-lg border border-warning/40 bg-warning/10 px-4 py-3 text-sm text-warning-foreground">
+          <div className="mt-3 rounded-lg border border-warning/40 bg-warning/10 px-4 py-3 text-sm text-warning-foreground">
             {eventsWarning}
           </div>
         ) : null}
@@ -445,17 +445,17 @@ export function SchedulePageContent() {
             <DialogTitle>{formMode === 'create' ? 'Create appointment' : 'Edit appointment'}</DialogTitle>
             <DialogDescription>{formMode === 'create' ? 'Add a new appointment to the schedule.' : 'Update selected appointment details.'}</DialogDescription>
           </DialogHeader>
-          <form className="space-y-3" onSubmit={(event) => void submitForm(event)}>
+          <form className="flex flex-col gap-3" onSubmit={(event) => void submitForm(event)}>
             {formMode === 'create' ? (
               <>
-                <div className="space-y-1">
+                <div className="flex flex-col gap-1">
                   <Label htmlFor="form-patient">Patient</Label>
                   <select id="form-patient" className="h-9 w-full rounded-md border border-input bg-background px-3 text-sm" value={form.patientId} onChange={(event) => setForm((current) => ({ ...current, patientId: event.target.value }))}>
                     <option value="">Select patient</option>
                     {patients.map((patient) => <option key={patient.id} value={patient.id}>{patient.label}</option>)}
                   </select>
                 </div>
-                <div className="space-y-1">
+                <div className="flex flex-col gap-1">
                   <Label htmlFor="form-provider">Provider</Label>
                   <select id="form-provider" className="h-9 w-full rounded-md border border-input bg-background px-3 text-sm" value={form.providerId} onChange={(event) => setForm((current) => ({ ...current, providerId: event.target.value }))}>
                     <option value="">Select provider</option>
@@ -465,26 +465,26 @@ export function SchedulePageContent() {
               </>
             ) : null}
             <div className="grid grid-cols-2 gap-2">
-              <div className="space-y-1">
+              <div className="flex flex-col gap-1">
                 <Label htmlFor="form-time">Date & time</Label>
                 <Input id="form-time" type="datetime-local" value={form.scheduledAt} onChange={(event) => setForm((current) => ({ ...current, scheduledAt: event.target.value }))} />
               </div>
-              <div className="space-y-1">
+              <div className="flex flex-col gap-1">
                 <Label htmlFor="form-duration">Duration (mins)</Label>
                 <Input id="form-duration" type="number" min={5} max={480} value={form.durationMinutes} onChange={(event) => setForm((current) => ({ ...current, durationMinutes: event.target.value }))} />
               </div>
             </div>
-            <div className="space-y-1">
+            <div className="flex flex-col gap-1">
               <Label htmlFor="form-status">Status</Label>
               <select id="form-status" className="h-9 w-full rounded-md border border-input bg-background px-3 text-sm" value={form.status} onChange={(event) => setForm((current) => ({ ...current, status: event.target.value as AppointmentStatus }))}>
                 {(formMode === 'create' ? STATUS_LIST.slice(0, 2) : STATUS_LIST).map((status) => <option key={status} value={status}>{formatStatus(status)}</option>)}
               </select>
             </div>
-            <div className="space-y-1">
+            <div className="flex flex-col gap-1">
               <Label htmlFor="form-reason">Reason</Label>
               <Input id="form-reason" value={form.reason} onChange={(event) => setForm((current) => ({ ...current, reason: event.target.value }))} />
             </div>
-            <div className="space-y-1">
+            <div className="flex flex-col gap-1">
               <Label htmlFor="form-notes">Notes</Label>
               <textarea id="form-notes" className="min-h-[84px] w-full rounded-lg border border-input bg-background px-3 py-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring" value={form.notes} onChange={(event) => setForm((current) => ({ ...current, notes: event.target.value }))} />
             </div>
@@ -503,7 +503,7 @@ export function SchedulePageContent() {
             <DialogDescription>Run actions for the selected event.</DialogDescription>
           </DialogHeader>
           {selectedEvent ? (
-            <div className="space-y-3">
+            <div className="flex flex-col gap-3">
               <div className="rounded-md border border-border bg-card p-3">
                 <p className="text-sm font-medium">{selectedEvent.title}</p>
                 <p className="text-xs text-muted-foreground">{selectedEvent.startTime} - {selectedEvent.endTime}</p>

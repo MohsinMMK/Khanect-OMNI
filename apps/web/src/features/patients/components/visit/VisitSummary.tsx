@@ -19,7 +19,7 @@ export function VisitSummary({
   observation = defaultProps.observation,
 }: VisitSummaryProps) {
   return (
-    <div className="h-full space-y-6 rounded-[28px] border border-border/50 bg-card/60 p-6 shadow-soft backdrop-blur-xl dark:border-border/50 dark:bg-card/40">
+    <div className="h-full flex flex-col gap-6 rounded-[28px] border border-border/50 bg-card/60 p-6 shadow-soft backdrop-blur-xl dark:border-border/50 dark:bg-card/40">
       <div>
         <h3 className="mb-4 flex items-center gap-3 text-lg font-semibold tracking-tight text-foreground dark:text-foreground">
           <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-chart-1/10">

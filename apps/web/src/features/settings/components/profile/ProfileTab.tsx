@@ -23,7 +23,7 @@ export default function ProfileTab() {
       <CardHeader>
         <CardTitle className="text-lg font-semibold">Profile Information</CardTitle>
       </CardHeader>
-      <CardContent className="space-y-8">
+      <CardContent className="flex flex-col gap-8">
         {/* Avatar */}
         <div className="flex flex-col items-center gap-3">
           <div className="flex h-20 w-20 items-center justify-center rounded-full bg-chart-1/20">
@@ -37,7 +37,7 @@ export default function ProfileTab() {
 
         {/* Form grid */}
         <div className="grid grid-cols-2 gap-6">
-          <div className="space-y-2">
+          <div className="flex flex-col gap-2">
             <Label className="text-sm font-medium">Full Name</Label>
             <Input
               value={form.fullName}
@@ -45,7 +45,7 @@ export default function ProfileTab() {
             />
           </div>
 
-          <div className="space-y-2">
+          <div className="flex flex-col gap-2">
             <Label className="text-sm font-medium">Email</Label>
             <Input
               type="email"
@@ -54,7 +54,7 @@ export default function ProfileTab() {
             />
           </div>
 
-          <div className="space-y-2">
+          <div className="flex flex-col gap-2">
             <Label className="text-sm font-medium">Role</Label>
             <div className="flex h-9 items-center">
               <span className="rounded-full bg-chart-1/20 px-3 py-1 text-sm font-medium text-foreground">
@@ -63,7 +63,7 @@ export default function ProfileTab() {
             </div>
           </div>
 
-          <div className="space-y-2">
+          <div className="flex flex-col gap-2">
             <Label className="text-sm font-medium">Phone</Label>
             <Input
               value={form.phone}
@@ -71,7 +71,7 @@ export default function ProfileTab() {
             />
           </div>
 
-          <div className="space-y-2">
+          <div className="flex flex-col gap-2">
             <Label className="text-sm font-medium">Department</Label>
             <Input
               value={form.department}
@@ -79,14 +79,14 @@ export default function ProfileTab() {
             />
           </div>
 
-          <div className="space-y-2">
+          <div className="flex flex-col gap-2">
             <Label className="text-sm font-medium">Employee ID</Label>
             <Input value="EMP-2024-0142" readOnly className="bg-muted text-muted-foreground" />
           </div>
         </div>
 
         {/* Bio */}
-        <div className="space-y-2">
+        <div className="flex flex-col gap-2">
           <Label className="text-sm font-medium">Bio</Label>
           <textarea
             rows={4}

@@ -118,7 +118,7 @@ export function PatientDetailsPageContent({
                   complaints={data.currentVisit.complaints}
                   observation={data.currentVisit.observation}
                 />
-                <div className="space-y-8">
+                <div className="flex flex-col gap-8">
                   <LabResults results={data.currentVisit.labResults} />
                   <ExaminationCard exam={data.currentVisit.examination} />
                 </div>

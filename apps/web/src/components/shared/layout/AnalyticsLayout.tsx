@@ -20,9 +20,9 @@ export function AnalyticsLayout({ children }: AnalyticsLayoutProps) {
   ]
 
   return (
-    <div className="space-y-6">
+    <div className="flex flex-col gap-6">
       <div className="sticky top-0 z-10 border-b border-border bg-background pt-2 pb-0">
-         <nav className="flex space-x-6 px-1" aria-label="Tabs">
+         <nav className="flex gap-6 px-1" aria-label="Tabs">
             {tabs.map((tab) => {
                const isActive = pathname === tab.href
                return (

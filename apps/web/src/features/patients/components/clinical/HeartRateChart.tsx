@@ -45,7 +45,7 @@ export function HeartRateChart({ data = defaultData }: HeartRateChartProps) {
   const avgBpm = Math.round(data.reduce((total, entry) => total + entry.bpm, 0) / data.length);
 
   return (
-    <div className="space-y-6 rounded-[28px] border border-border/50 bg-card/60 p-6 shadow-soft backdrop-blur-xl dark:border-border/50 dark:bg-card/40">
+    <div className="flex flex-col gap-6 rounded-[28px] border border-border/50 bg-card/60 p-6 shadow-soft backdrop-blur-xl dark:border-border/50 dark:bg-card/40">
       <div className="flex items-center justify-between">
         <h3 className="text-xl font-semibold tracking-tight text-foreground dark:text-foreground">Heart rate data</h3>
         <button className="flex items-center gap-2 rounded-full bg-primary px-4 py-2 text-xs font-semibold text-primary-foreground transition-all hover:scale-105 hover:bg-primary/90">

@@ -31,7 +31,7 @@ function MockSelect({ value }: { value: string }) {
 
 export default function SystemTab() {
   return (
-    <div className="space-y-6">
+    <div className="flex flex-col gap-6">
       {/* Organization */}
       <Card className="rounded-2xl border border-border bg-card">
         <CardHeader>
@@ -67,7 +67,7 @@ export default function SystemTab() {
             Localization
           </CardTitle>
         </CardHeader>
-        <CardContent className="space-y-3">
+        <CardContent className="flex flex-col gap-3">
           <div>
             <label className="text-sm text-muted-foreground mb-1.5 block">Language</label>
             <MockSelect value="English (US)" />
@@ -91,7 +91,7 @@ export default function SystemTab() {
             Data Management
           </CardTitle>
         </CardHeader>
-        <CardContent className="space-y-3">
+        <CardContent className="flex flex-col gap-3">
           <button type="button" className="flex w-full items-center gap-2 rounded-lg border border-border px-4 py-3 text-sm hover:bg-muted">
             <Download className="w-4 h-4" />
             Export Patient Data

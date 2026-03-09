@@ -59,7 +59,7 @@ export function KanbanColumn({
           LANE_SURFACE[id],
         )}
       >
-        <div className="space-y-0.5">
+        <div className="flex flex-col gap-0.5">
           <h3 className="text-sm font-semibold tracking-tight">{title}</h3>
           <p className="text-[11px] text-muted-foreground">Operational lane</p>
         </div>
@@ -75,7 +75,7 @@ export function KanbanColumn({
 
       <div
         className={cn(
-          "flex-1 space-y-2 overflow-y-auto p-2.5",
+          "flex-1 flex flex-col gap-2 overflow-y-auto p-2.5",
           isOver && "bg-primary/5",
           isOver && isWipBlocked && "bg-destructive/5",
         )}
