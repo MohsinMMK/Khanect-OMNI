@@ -1,16 +1,9 @@
-import { TenantProvider } from '@/features/auth/context/TenantContext'
-import { FacilitiesAppShell } from '@/components/shared/layout/FacilitiesAppShell'
+import { UniversalLayout } from '@/components/shared/layout'
 
 export default function FacilitiesLayout({
   children,
 }: {
   children: React.ReactNode
 }) {
-  return (
-    <TenantProvider>
-      <FacilitiesAppShell>
-        {children}
-      </FacilitiesAppShell>
-    </TenantProvider>
-  )
+  return <UniversalLayout persona="facilities">{children}</UniversalLayout>
 }

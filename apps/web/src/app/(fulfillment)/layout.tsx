@@ -1,16 +1,9 @@
-import { FulfillmentAppShell } from "@/components/shared/layout/FulfillmentAppShell"
-import { TenantProvider } from "@/features/auth/context/TenantContext"
+import { UniversalLayout } from '@/components/shared/layout'
 
 export default function FulfillmentLayout({
   children,
 }: {
   children: React.ReactNode
 }) {
-  return (
-    <TenantProvider>
-      <FulfillmentAppShell>
-        {children}
-      </FulfillmentAppShell>
-    </TenantProvider>
-  )
+  return <UniversalLayout persona="fulfillment">{children}</UniversalLayout>
 }
