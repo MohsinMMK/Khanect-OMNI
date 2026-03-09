@@ -9,7 +9,7 @@ import { ArrowDownLeft, ArrowUpRight, ShieldOff } from '@/components/icons/phosp
 
 export function BillingPage() {
   return (
-    <div className="py-6">
+    <div>
       <div className="mb-6">
         <h1 className="text-2xl font-semibold text-foreground">Your patients billing & invoices</h1>
         <p className="text-sm text-foreground/50 mt-1">Overview of payments and transactions</p>
