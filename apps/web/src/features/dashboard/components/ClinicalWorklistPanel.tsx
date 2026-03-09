@@ -2,7 +2,7 @@
 
 import { useState } from 'react'
 import { ChevronDown } from '@/components/icons/phosphor'
-import { PatientList, patients, visitTypeConfig, type PriorityLevel } from './PatientList'
+import { PatientList, patients, type PriorityLevel } from './PatientList'
 import { VisitDetails, type Patient } from './VisitDetails'
 
 interface ClinicalWorklistPanelProps {
@@ -49,7 +49,6 @@ export function ClinicalWorklistPanel({
         <div className="h-full flex-1">
           <VisitDetails
             patient={selectedPatient}
-            visitTypeColor={selectedPatient ? visitTypeConfig[selectedPatient.visitType]?.selectedBg : undefined}
             selectedIndex={selectedPatient ? patients.findIndex((patient) => patient.id === selectedPatient.id) : -1}
             totalPatients={patients.length}
             profileHref={patientProfileHref}
