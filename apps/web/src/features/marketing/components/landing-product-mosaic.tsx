@@ -53,11 +53,11 @@ export function LandingProductMosaic() {
   return (
     <Card
       id="workflows"
-      className="relative overflow-hidden border border-emerald-500/15 bg-card/95 shadow-sm shadow-foreground/[0.04]"
+      className="relative overflow-hidden border border-primary/15 bg-card/95 shadow-sm shadow-foreground/[0.04]"
     >
       <div
         aria-hidden="true"
-        className="absolute inset-x-0 top-0 h-20 bg-gradient-to-b from-emerald-500/[0.10] to-transparent"
+        className="absolute inset-x-0 top-0 h-20 bg-gradient-to-b from-primary/10 to-transparent"
       />
       <CardHeader className="gap-4 border-b border-border/70 bg-muted/20 pb-5">
         <div className="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
@@ -75,7 +75,7 @@ export function LandingProductMosaic() {
             </p>
           </div>
 
-          <div className="inline-flex w-fit items-center rounded-full border border-emerald-500/20 bg-emerald-500/10 px-3 py-1.5 text-xs font-medium tracking-wide text-emerald-700 dark:border-emerald-400/25 dark:bg-emerald-400/10 dark:text-emerald-300">
+          <div className="inline-flex w-fit items-center rounded-full border border-primary/20 bg-primary/10 px-3 py-1.5 text-xs font-medium tracking-wide text-primary">
             Live hospital state
           </div>
         </div>
@@ -106,7 +106,7 @@ export function LandingProductMosaic() {
                   </div>
 
                   <div className="flex justify-start sm:justify-end">
-                    <span className="inline-flex min-h-9 items-center rounded-full border border-emerald-500/20 bg-emerald-500/10 px-3 py-1 text-xs font-medium tracking-wide text-emerald-700 dark:border-emerald-400/25 dark:bg-emerald-400/10 dark:text-emerald-300">
+                    <span className="inline-flex min-h-9 items-center rounded-full border border-primary/20 bg-primary/10 px-3 py-1 text-xs font-medium tracking-wide text-primary">
                       {workflowLane.status}
                     </span>
                   </div>

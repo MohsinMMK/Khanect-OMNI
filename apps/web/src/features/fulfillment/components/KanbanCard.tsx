@@ -42,27 +42,27 @@ const TYPE_META: Record<TaskType, { label: string; icon: ComponentType<{ classNa
 };
 
 const PRIORITY_META: Record<TaskPriority, string> = {
-  low: "bg-slate-100 text-slate-700",
-  medium: "bg-blue-100 text-blue-700",
-  high: "bg-amber-100 text-amber-800",
-  urgent: "bg-red-100 text-red-700",
+  low: "bg-muted text-muted-foreground",
+  medium: "bg-info/10 text-info",
+  high: "bg-warning/10 text-warning",
+  urgent: "bg-destructive/10 text-destructive",
 };
 
 const SLA_META = {
   on_track: {
     label: "On Track",
-    className: "bg-emerald-500/15 text-emerald-700",
-    strip: "from-emerald-400/90 to-emerald-600/90",
+    className: "bg-success/15 text-success",
+    strip: "from-success/80 to-success",
   },
   warning: {
     label: "At Risk",
-    className: "bg-amber-500/15 text-amber-700",
-    strip: "from-amber-400/90 to-amber-600/90",
+    className: "bg-warning/15 text-warning",
+    strip: "from-warning/80 to-warning",
   },
   breached: {
     label: "Breached",
-    className: "bg-red-500/15 text-red-700",
-    strip: "from-red-400/90 to-red-600/90",
+    className: "bg-destructive/15 text-destructive",
+    strip: "from-destructive/80 to-destructive",
   },
 } as const;
 
@@ -172,7 +172,7 @@ export function KanbanCard({
               </div>
 
               <div className="flex items-center gap-1 text-[11px] text-muted-foreground">
-                {slaState === "breached" ? <TriangleAlert className="h-3.5 w-3.5 text-red-600" /> : <UserRound className="h-3.5 w-3.5" />}
+                {slaState === "breached" ? <TriangleAlert className="h-3.5 w-3.5 text-destructive" /> : <UserRound className="h-3.5 w-3.5" />}
                 <span className="truncate">{getAuditLabel(task)}</span>
               </div>
 

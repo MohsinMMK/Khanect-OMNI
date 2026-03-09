@@ -21,13 +21,13 @@ export function LandingHero() {
     >
       <div
         aria-hidden="true"
-        className="absolute inset-x-0 inset-y-0 -z-10 bg-gradient-to-b from-emerald-500/[0.08] via-muted/20 via-45% to-transparent"
+        className="absolute inset-x-0 inset-y-0 -z-10 bg-gradient-to-b from-primary/10 via-muted/20 via-45% to-transparent"
       />
 
       <div className="mx-auto flex max-w-3xl flex-col items-center gap-6 text-center">
         <Badge
           variant="outline"
-          className="border-emerald-500/20 bg-emerald-500/10 text-emerald-700 dark:border-emerald-400/25 dark:bg-emerald-400/10 dark:text-emerald-300"
+          className="border-primary/20 bg-primary/10 text-primary"
         >
           Hospital operating system
         </Badge>

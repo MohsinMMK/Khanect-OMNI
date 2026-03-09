@@ -61,7 +61,7 @@ export function LandingPlatformTrust() {
       <div className="flex max-w-3xl flex-col gap-4">
         <Badge
           variant="outline"
-          className="border-emerald-500/20 bg-emerald-500/10 text-emerald-700 dark:border-emerald-400/25 dark:bg-emerald-400/10 dark:text-emerald-300"
+          className="border-primary/20 bg-primary/10 text-primary"
         >
           Platform trust
         </Badge>

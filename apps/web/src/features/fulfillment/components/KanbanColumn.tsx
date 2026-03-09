@@ -23,10 +23,10 @@ interface KanbanColumnProps {
 }
 
 const LANE_SURFACE: Record<FulfillmentLaneId, string> = {
-  pending: "bg-amber-50/45",
-  in_progress: "bg-blue-50/50",
-  completed: "bg-emerald-50/50",
-  cancelled: "bg-slate-50/65",
+  pending: "bg-warning/10",
+  in_progress: "bg-info/10",
+  completed: "bg-success/10",
+  cancelled: "bg-muted/65",
 };
 
 const EMPTY_COPY: Record<FulfillmentLaneId, string> = {
@@ -66,7 +66,7 @@ export function KanbanColumn({
         <div className="flex items-center gap-1.5">
           <Badge className="border-0 bg-background text-foreground">{tasks.length}</Badge>
           {typeof wipLimit === "number" ? (
-            <Badge className={cn("border-0", isWipBlocked ? "bg-red-100 text-red-700" : "bg-blue-100 text-blue-700")}>
+            <Badge className={cn("border-0", isWipBlocked ? "bg-destructive/10 text-destructive" : "bg-info/10 text-info")}>
               WIP {tasks.length}/{wipLimit}
             </Badge>
           ) : null}
@@ -77,7 +77,7 @@ export function KanbanColumn({
         className={cn(
           "flex-1 space-y-2 overflow-y-auto p-2.5",
           isOver && "bg-primary/5",
-          isOver && isWipBlocked && "bg-red-50",
+          isOver && isWipBlocked && "bg-destructive/5",
         )}
         ref={setNodeRef}
       >

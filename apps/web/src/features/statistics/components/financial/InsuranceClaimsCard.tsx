@@ -9,7 +9,7 @@ const insuranceData = generateInsuranceData()
 
 export function InsuranceClaimsCard() {
   return (
-    <Card className="bg-accent-sage border-none h-full overflow-hidden relative rounded-2xl">
+    <Card className="bg-chart-4 border-none h-full overflow-hidden relative rounded-2xl">
       <CardContent className="p-5 h-full flex flex-col">
         <h3 className="text-lg font-semibold text-foreground mb-4">Insurance Claims:</h3>
 

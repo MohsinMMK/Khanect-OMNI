@@ -172,9 +172,9 @@ export function generateCostData(): CostPoint[] {
 
 export function generateInsuranceData(): InsuranceSlice[] {
   return [
-    { name: "Approved", value: 68, color: "var(--chart-series-4)" },
-    { name: "Pending", value: 22, color: "var(--chart-series-2)" },
-    { name: "Denied", value: 10, color: "var(--chart-series-1)" },
+    { name: "Approved", value: 68, color: "var(--chart-4)" },
+    { name: "Pending", value: 22, color: "var(--chart-2)" },
+    { name: "Denied", value: 10, color: "var(--chart-1)" },
   ];
 }
 

@@ -8,7 +8,7 @@ const stats = [
 
 export function BillingSummaryCard() {
   return (
-    <Card className="bg-accent-green border-none h-full overflow-hidden relative rounded-2xl">
+    <Card className="bg-chart-3 border-none h-full overflow-hidden relative rounded-2xl">
       <CardContent className="p-5 h-full flex flex-col">
         <h3 className="text-lg font-semibold text-foreground mb-4">Billing Summary:</h3>
 

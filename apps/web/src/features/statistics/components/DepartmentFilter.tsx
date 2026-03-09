@@ -17,7 +17,7 @@ interface DepartmentFilterProps {
 export function DepartmentFilter({ value, onChange }: DepartmentFilterProps) {
   return (
     <Select value={value} onValueChange={(nextValue) => onChange(nextValue ?? 'all')}>
-      <SelectTrigger className="w-[200px] bg-white">
+      <SelectTrigger className="w-[200px] bg-background">
         <Building2 className="mr-2 h-4 w-4 opacity-50" />
         <SelectValue />
       </SelectTrigger>

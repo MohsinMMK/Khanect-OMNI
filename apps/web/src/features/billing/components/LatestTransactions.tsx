@@ -2,10 +2,10 @@ import { Card, CardContent } from '@/components/ui/card'
 import { Avatar, AvatarFallback } from '@/components/ui/avatar'
 
 const transactions = [
-  { provider: 'Dr. Sarah Mitchell', amount: '+$320.00', id: 'TXN-4821', time: '2 min ago', initials: 'SM', color: 'bg-accent-pink' },
-  { provider: 'Dr. James Wilson', amount: '+$185.00', id: 'TXN-4820', time: '15 min ago', initials: 'JW', color: 'bg-accent-green' },
-  { provider: 'Dr. Emily Chen', amount: '+$450.00', id: 'TXN-4819', time: '1h ago', initials: 'EC', color: 'bg-accent-yellow' },
-  { provider: 'Dr. Michael Ross', amount: '+$210.00', id: 'TXN-4818', time: '2h ago', initials: 'MR', color: 'bg-accent-sage' },
+  { provider: 'Dr. Sarah Mitchell', amount: '+$320.00', id: 'TXN-4821', time: '2 min ago', initials: 'SM', color: 'bg-chart-1' },
+  { provider: 'Dr. James Wilson', amount: '+$185.00', id: 'TXN-4820', time: '15 min ago', initials: 'JW', color: 'bg-chart-3' },
+  { provider: 'Dr. Emily Chen', amount: '+$450.00', id: 'TXN-4819', time: '1h ago', initials: 'EC', color: 'bg-chart-2' },
+  { provider: 'Dr. Michael Ross', amount: '+$210.00', id: 'TXN-4818', time: '2h ago', initials: 'MR', color: 'bg-chart-4' },
 ]
 
 export function LatestTransactions() {
@@ -17,7 +17,7 @@ export function LatestTransactions() {
       </div>
       <div className="flex gap-3 overflow-x-auto pb-1">
         {transactions.map((tx, i) => (
-          <Card key={i} className="border-none bg-white rounded-2xl min-w-[200px] flex-shrink-0">
+          <Card key={i} className="min-w-[200px] flex-shrink-0 rounded-2xl border-none bg-card">
             <CardContent className="p-3">
               <div className="flex items-center gap-2 mb-2">
                 <Avatar className="w-8 h-8">
@@ -31,7 +31,7 @@ export function LatestTransactions() {
                 </div>
               </div>
               <div className="flex items-center justify-between">
-                <span className="text-xs font-semibold text-green-600 bg-green-50 px-2 py-1 rounded-full">
+                <span className="rounded-full bg-success/15 px-2 py-1 text-xs font-semibold text-success">
                   {tx.amount}
                 </span>
                 <span className="text-xs text-foreground/40">{tx.time}</span>

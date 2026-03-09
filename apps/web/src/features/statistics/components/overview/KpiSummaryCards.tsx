@@ -5,7 +5,7 @@ const kpis = [
     title: 'Total Patients',
     value: '1,247',
     trend: '+12% from last month',
-    bg: 'bg-accent-yellow',
+    bg: 'bg-chart-2',
     decorative: (
       <>
         <div className="absolute -right-6 -bottom-6 w-24 h-24 rounded-full bg-accent opacity-60" />
@@ -17,7 +17,7 @@ const kpis = [
     title: 'Revenue',
     value: '$425.2k',
     trend: '+8% from last month',
-    bg: 'bg-accent-green',
+    bg: 'bg-chart-3',
     decorative: (
       <>
         <div className="absolute right-4 bottom-2 text-accent opacity-60">
@@ -37,7 +37,7 @@ const kpis = [
     title: 'Avg Stay',
     value: '4.2 days',
     trend: '-0.3 days from last month',
-    bg: 'bg-accent-sage',
+    bg: 'bg-chart-4',
     decorative: (
       <>
         <div className="absolute -right-4 -bottom-4 w-20 h-20 rounded-full bg-accent opacity-50" />
@@ -50,7 +50,7 @@ const kpis = [
     title: 'Satisfaction',
     value: '94.2%',
     trend: '+2.1% from last month',
-    bg: 'bg-accent-pink',
+    bg: 'bg-chart-1',
     decorative: (
       <div className="absolute right-4 top-4 text-accent opacity-60">
         <svg width="48" height="48" viewBox="0 0 24 24" fill="currentColor">

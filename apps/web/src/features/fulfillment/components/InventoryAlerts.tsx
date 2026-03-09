@@ -51,7 +51,7 @@ export function InventoryAlerts() {
           </CardContent>
         </Card>
       ))}
-       <Card className="flex flex-col items-center justify-center border-dashed bg-slate-50">
+       <Card className="flex flex-col items-center justify-center border-dashed bg-muted/60">
             <CardContent className="flex flex-col items-center justify-center py-6 text-center">
                 <RefreshCw className="h-8 w-8 text-muted-foreground mb-2" />
                 <p className="text-sm font-medium text-muted-foreground">Sync Inventory</p>

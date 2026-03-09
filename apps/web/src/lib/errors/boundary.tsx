@@ -13,8 +13,8 @@
 import React, { Component, ReactNode, ErrorInfo } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from '@/components/ui/card';
-import type { AppError, ErrorCategory, ErrorSeverity, ErrorDisplayProps } from './types';
-import { createAppError, getErrorDisplayTitle, getSuggestedAction, ERROR_SEVERITY_CONFIG, ERROR_CATEGORY_TITLES } from './messages';
+import type { AppError, ErrorDisplayProps } from './types';
+import { createAppError, getErrorDisplayTitle, getSuggestedAction, ERROR_SEVERITY_CONFIG } from './messages';
 import { formatCorrelationIdForDisplay } from './correlation';
 
 // Icons as inline SVGs to avoid extra dependencies
@@ -221,17 +221,17 @@ export function ErrorDisplay({
   
   // Color classes based on severity
   const colorClasses = {
-    critical: 'text-red-600 border-red-200 bg-red-50 dark:bg-red-950/20 dark:border-red-900',
-    error: 'text-red-500 border-red-200 bg-red-50 dark:bg-red-950/20 dark:border-red-900',
-    warning: 'text-amber-500 border-amber-200 bg-amber-50 dark:bg-amber-950/20 dark:border-amber-900',
-    info: 'text-blue-500 border-blue-200 bg-blue-50 dark:bg-blue-950/20 dark:border-blue-900',
+    critical: 'text-destructive border-destructive/20 bg-destructive/10',
+    error: 'text-destructive border-destructive/20 bg-destructive/10',
+    warning: 'text-warning border-warning/20 bg-warning/10',
+    info: 'text-info border-info/20 bg-info/10',
   }[error.severity];
 
   const iconBgClasses = {
-    critical: 'bg-red-100 dark:bg-red-900/30',
-    error: 'bg-red-100 dark:bg-red-900/30',
-    warning: 'bg-amber-100 dark:bg-amber-900/30',
-    info: 'bg-blue-100 dark:bg-blue-900/30',
+    critical: 'bg-destructive/10',
+    error: 'bg-destructive/10',
+    warning: 'bg-warning/10',
+    info: 'bg-info/10',
   }[error.severity];
 
   if (compact) {
@@ -452,11 +452,9 @@ export function InlineError({
  */
 export function SectionErrorBoundary({
   children,
-  title = 'Section',
   onError,
 }: {
   children: ReactNode;
-  title?: string;
   onError?: (error: AppError) => void;
 }): React.ReactElement {
   return (

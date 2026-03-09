@@ -4,9 +4,9 @@
 
 /**
  * Visual color variants for event cards.
- * Maps to accent colors from design system + neutral variants.
+ * Uses chart tones plus neutral and inverse surfaces.
  */
-export type EventVariant = 'yellow' | 'pink' | 'sky' | 'sage' | 'cream' | 'dark'
+export type EventVariant = 'chart1' | 'chart2' | 'chart3' | 'chart4' | 'neutral' | 'inverse'
 
 /**
  * Semantic event types for hospital schedule.
@@ -86,42 +86,42 @@ export const eventColorConfig: Record<EventVariant, {
   tagBg: string         // Tag badge background
   tagText: string       // Tag badge text color
 }> = {
-  yellow: {
-    cardBg: 'bg-accent-yellow/30',
-    iconBg: 'bg-accent-yellow',
+  chart1: {
+    cardBg: 'bg-chart-1/30',
+    iconBg: 'bg-chart-1',
     textClass: '',
-    tagBg: 'bg-accent-yellow/40',
+    tagBg: 'bg-chart-1/40',
     tagText: 'text-foreground',
   },
-  pink: {
-    cardBg: 'bg-accent-pink/30',
-    iconBg: 'bg-accent-pink',
+  chart2: {
+    cardBg: 'bg-chart-2/30',
+    iconBg: 'bg-chart-2',
     textClass: '',
-    tagBg: 'bg-accent-pink/40',
+    tagBg: 'bg-chart-2/40',
     tagText: 'text-foreground',
   },
-  sky: {
-    cardBg: 'bg-accent-green/30',
-    iconBg: 'bg-accent-green',
+  chart3: {
+    cardBg: 'bg-chart-3/30',
+    iconBg: 'bg-chart-3',
     textClass: '',
-    tagBg: 'bg-accent-green/40',
+    tagBg: 'bg-chart-3/40',
     tagText: 'text-foreground',
   },
-  sage: {
-    cardBg: 'bg-accent-sage/30',
-    iconBg: 'bg-accent-sage',
+  chart4: {
+    cardBg: 'bg-chart-4/30',
+    iconBg: 'bg-chart-4',
     textClass: '',
-    tagBg: 'bg-accent-sage/40',
+    tagBg: 'bg-chart-4/40',
     tagText: 'text-foreground',
   },
-  cream: {
-    cardBg: 'bg-cream-dark',
+  neutral: {
+    cardBg: 'bg-muted',
     iconBg: 'bg-card',
     textClass: '',
     tagBg: 'bg-card',
     tagText: 'text-foreground',
   },
-  dark: {
+  inverse: {
     cardBg: 'bg-sidebar',
     iconBg: 'bg-sidebar-foreground/20',
     textClass: 'text-sidebar-foreground',
@@ -187,7 +187,7 @@ export function getResponsiveSlotHeight(): number {
 /**
  * Generate array of time labels for grid.
  * Returns ["07:00", "07:30", "08:00", ..., "18:30"]
- * Total: 24 slots (12 hours × 2 slots per hour)
+ * Total: 24 slots (12 hours Ã— 2 slots per hour)
  */
 export function generateTimeSlots(): string[] {
   const slots: string[] = []

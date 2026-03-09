@@ -17,7 +17,7 @@ export function LandingFinalCta() {
       aria-labelledby="landing-final-cta-heading"
       className="mx-auto w-full max-w-7xl px-6 pb-16 md:pb-20"
     >
-      <Card className="justify-between border-emerald-500/15 bg-gradient-to-br from-emerald-500/[0.08] via-background to-background">
+      <Card className="justify-between border-primary/15 bg-gradient-to-br from-primary/10 via-background to-background">
         <CardHeader>
           <Badge variant="secondary">Leadership CTA</Badge>
           <CardTitle

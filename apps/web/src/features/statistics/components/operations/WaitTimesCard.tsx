@@ -11,7 +11,7 @@ const stats = [
 
 export function WaitTimesCard() {
   return (
-    <Card className="bg-accent-yellow border-none h-full overflow-hidden relative rounded-2xl">
+    <Card className="bg-chart-2 border-none h-full overflow-hidden relative rounded-2xl">
       <CardContent className="p-5 h-full flex flex-col">
         <h3 className="text-lg font-semibold text-foreground mb-4">Wait Times:</h3>
 

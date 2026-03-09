@@ -160,19 +160,19 @@ function inferEventType(primary?: string | null, secondary?: string | null): Eve
 }
 
 function mapAppointmentColor(status: string, isInProgress: boolean): EventVariant {
-  if (status === 'completed') return 'cream'
-  if (status === 'cancelled' || status === 'no_show') return 'sage'
-  if (isInProgress) return 'yellow'
-  if (status === 'confirmed') return 'sky'
-  return 'pink'
+  if (status === 'completed') return 'neutral'
+  if (status === 'cancelled' || status === 'no_show') return 'chart4'
+  if (isInProgress) return 'chart2'
+  if (status === 'confirmed') return 'chart3'
+  return 'chart1'
 }
 
 function mapTaskColor(status: string, priority: string): EventVariant {
-  if (status === 'completed') return 'cream'
-  if (status === 'cancelled') return 'sage'
-  if (priority === 'high' || priority === 'urgent') return 'yellow'
-  if (status === 'in_progress') return 'sky'
-  return 'sage'
+  if (status === 'completed') return 'neutral'
+  if (status === 'cancelled') return 'chart4'
+  if (priority === 'high' || priority === 'urgent') return 'chart2'
+  if (status === 'in_progress') return 'chart3'
+  return 'chart4'
 }
 
 function hasValidDate(value: string | null | undefined): value is string {
@@ -573,3 +573,4 @@ export async function fetchProviderSidebarData({
     }
   }
 }
+

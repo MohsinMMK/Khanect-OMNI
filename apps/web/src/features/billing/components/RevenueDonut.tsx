@@ -6,18 +6,18 @@ import { PieChart, Pie, Cell } from 'recharts'
 import { DollarSign } from '@/components/icons/phosphor'
 
 const data = [
-  { name: 'In clinic', value: 14568, color: 'var(--chart-series-2)' },
-  { name: 'Telemedicine', value: 6234, color: 'var(--chart-series-1)' },
-  { name: 'Insurance', value: 3786, color: 'var(--chart-series-3)' },
+  { name: 'In clinic', value: 14568, color: 'var(--chart-2)' },
+  { name: 'Telemedicine', value: 6234, color: 'var(--chart-1)' },
+  { name: 'Insurance', value: 3786, color: 'var(--chart-3)' },
 ]
 
 export function RevenueDonut() {
   return (
-    <Card className="border-none bg-white rounded-2xl">
+    <Card className="rounded-2xl border-none bg-card">
       <CardContent className="p-5">
         <div className="flex items-center justify-between mb-2">
           <h3 className="text-sm font-semibold text-foreground">Total revenue</h3>
-          <span className="text-xs text-foreground/50 bg-cream px-3 py-1 rounded-full">This week</span>
+          <span className="text-xs text-foreground/50 bg-muted/60 px-3 py-1 rounded-full">This week</span>
         </div>
         <div className="relative w-full max-w-[200px] h-[200px] mx-auto">
           <ResponsiveChartContainer>

@@ -82,7 +82,7 @@ export function LandingOperatingThesis() {
                 <p className="text-sm leading-6 text-foreground">
                   {operatingOutcome.detail}
                 </p>
-                <div className="flex flex-col gap-1 border-l-2 border-emerald-500/25 pl-3 pt-1">
+                <div className="flex flex-col gap-1 border-l-2 border-primary/25 pl-3 pt-1">
                   <p className="text-[11px] font-medium uppercase tracking-[0.18em] text-muted-foreground">
                     {operatingOutcome.footerLabel}
                   </p>

@@ -48,9 +48,6 @@ export function MonthTimelineView({
   events,
   selectedEventId,
   onSelectEvent,
-  onOpenEventActions,
-  onJoinEvent,
-  onDateSelect,
   onViewChange,
   onPrev,
   onNext,
@@ -58,10 +55,10 @@ export function MonthTimelineView({
   const gridRef = useRef<HTMLDivElement>(null)
   const slotHeight = 72
 
-  // Ensure referenceDate is valid
-  const safeDate = referenceDate instanceof Date && !isNaN(referenceDate.getTime()) 
-    ? referenceDate 
-    : new Date()
+  const safeDate = useMemo(
+    () => (referenceDate instanceof Date && !isNaN(referenceDate.getTime()) ? referenceDate : new Date()),
+    [referenceDate],
+  )
 
   // Generate weeks by ISO week number
   const weeks = useMemo(() => {
@@ -153,7 +150,6 @@ export function MonthTimelineView({
     // Time range: 12 AM (0 min) to 11:59 PM (1439 min) = 1440 minutes
     const dayStartMinutes = 0
     const dayEndMinutes = 24 * 60
-    const slotDuration = 30 // 30-minute slots
     const totalDayMinutes = dayEndMinutes - dayStartMinutes
     
     const top = ((startMinutes - dayStartMinutes) / totalDayMinutes) * (TIME_SLOTS.length * slotHeight)
@@ -164,10 +160,10 @@ export function MonthTimelineView({
 
   // Get event color based on type/status
   const getEventColor = (event: ScheduleEvent) => {
-    if (event.status === 'completed') return 'bg-green-100 text-green-700 border-green-200'
-    if (event.status === 'cancelled') return 'bg-red-100 text-red-700 border-red-200'
-    if (event.joinable) return 'bg-blue-100 text-blue-700 border-blue-200'
-    return 'bg-purple-100 text-purple-700 border-purple-200'
+    if (event.status === 'completed') return 'bg-success/10 text-success border-success/20'
+    if (event.status === 'cancelled') return 'bg-destructive/10 text-destructive border-destructive/20'
+    if (event.joinable) return 'bg-info/10 text-info border-info/20'
+    return 'bg-primary/10 text-primary border-primary/20'
   }
 
   // Get event icon
@@ -246,8 +242,8 @@ export function MonthTimelineView({
                   <span className={cn(
                     "text-xs font-medium px-2 py-0.5 rounded",
                     weekIndex === currentWeekIndex 
-                      ? "bg-white text-gray-900" 
-                      : "text-white"
+                      ? "bg-background text-foreground"
+                      : "text-muted-foreground"
                   )}>
                     W{getISOWeekNumber(week[0])}
                   </span>
@@ -306,7 +302,7 @@ export function MonthTimelineView({
           <div className="relative flex overflow-y-auto flex-1 bg-card">
             {/* Time labels */}
             <div className="w-24 shrink-0 border-r bg-card overflow-hidden" style={{ height: totalHeight }}>
-              {TIME_SLOTS.map((slot, i) => (
+              {TIME_SLOTS.map((slot) => (
                 <div
                   key={slot}
                   className="flex items-center justify-center text-xs text-muted-foreground"
@@ -372,7 +368,6 @@ export function MonthTimelineView({
             {/* Current time indicator */}
             <CurrentTimeIndicator 
               slotHeight={slotHeight} 
-              weeks={weeks} 
               currentWeekIndex={currentWeekIndex}
             />
           </div>
@@ -385,11 +380,9 @@ export function MonthTimelineView({
 // Current time indicator component
 function CurrentTimeIndicator({ 
   slotHeight, 
-  weeks, 
   currentWeekIndex 
 }: { 
   slotHeight: number
-  weeks: Date[][]
   currentWeekIndex: number 
 }) {
   const [now, setNow] = useState(new Date())
@@ -419,9 +412,12 @@ function CurrentTimeIndicator({
         right: '0'
       }}
     >
-      <div className="h-2 w-2 rounded-full bg-red-500 -ml-1" />
-      <div className="h-px flex-1 bg-red-500" />
-      <span className="ml-2 text-[10px] font-medium text-red-500 bg-red-100 px-1 rounded">{timeLabel}</span>
+      <div className="h-2 w-2 rounded-full bg-primary -ml-1" />
+      <div className="h-px flex-1 bg-primary" />
+      <span className="ml-2 rounded bg-primary/10 px-1 text-[10px] font-medium text-primary">{timeLabel}</span>
     </div>
   )
 }
+
+
+

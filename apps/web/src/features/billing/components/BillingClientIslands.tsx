@@ -21,7 +21,7 @@ export const BillingInvoiceTablePanel = dynamic(
 
 function BillingChartFallback() {
   return (
-    <div className="rounded-2xl bg-white p-5">
+    <div className="rounded-2xl bg-card p-5">
       <div className="mb-2 flex items-center justify-between">
         <Skeleton className="h-4 w-28 rounded-full" />
         <Skeleton className="h-6 w-20 rounded-full" />

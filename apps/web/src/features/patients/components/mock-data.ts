@@ -24,14 +24,14 @@ export const patientData = {
   clinicalHistory: {
     healthScore: 83,
     systems: [
-      { name: "Endocrine system", score: 83, status: "Normal", color: "bg-accent-yellow" },
-      { name: "Urinary and reproductive system", score: 93, status: "Normal", color: "bg-accent-pink" },
-      { name: "Skeletal system", score: 47, status: "Attention", color: "bg-blue-300" },
-      { name: "Immune system", score: 25, status: "Critical", color: "bg-accent-yellow" },
-      { name: "Digestive system", score: 78, status: "Normal", color: "bg-green-700" },
-      { name: "Cardiovascular system", score: 87, status: "Normal", color: "bg-accent-pink" },
-      { name: "Nervous system", score: 90, status: "Normal", color: "bg-blue-300" },
-      { name: "Respiratory system", score: 30, status: "Critical", color: "bg-green-700" },
+      { name: "Endocrine system", score: 83, status: "Normal", color: "bg-chart-2" },
+      { name: "Urinary and reproductive system", score: 93, status: "Normal", color: "bg-chart-1" },
+      { name: "Skeletal system", score: 47, status: "Attention", color: "bg-primary" },
+      { name: "Immune system", score: 25, status: "Critical", color: "bg-chart-2" },
+      { name: "Digestive system", score: 78, status: "Normal", color: "bg-success" },
+      { name: "Cardiovascular system", score: 87, status: "Normal", color: "bg-chart-1" },
+      { name: "Nervous system", score: 90, status: "Normal", color: "bg-primary" },
+      { name: "Respiratory system", score: 30, status: "Critical", color: "bg-success" },
     ],
     vitals: {
       heartRate: [

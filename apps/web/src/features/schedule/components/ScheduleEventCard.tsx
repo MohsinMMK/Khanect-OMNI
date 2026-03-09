@@ -1,5 +1,6 @@
 'use client'
 
+import Image from 'next/image'
 import { cn } from '@/lib/utils'
 import { motion } from 'framer-motion'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
@@ -49,7 +50,7 @@ export function ScheduleEventCard({
 }: ScheduleEventCardProps) {
   const colorConfig = eventColorConfig[event.color]
   const IconComponent = iconMap[event.type]
-  const isDark = event.color === 'dark'
+  const isInverse = event.color === 'inverse'
   // Hide secondary content on small cards
   const isCompact = cardHeight !== undefined && cardHeight < 90
   const isTiny = cardHeight !== undefined && cardHeight < 65
@@ -74,15 +75,15 @@ export function ScheduleEventCard({
           'h-7 w-7 rounded-full flex items-center justify-center shrink-0',
           colorConfig.iconBg
         )}>
-          <IconComponent className={cn('h-3 w-3', isDark ? 'text-sidebar-foreground' : 'text-foreground/70')} />
+          <IconComponent className={cn('h-3 w-3', isInverse ? 'text-sidebar-foreground' : 'text-foreground/70')} />
         </div>
 
         <div className="flex-1 min-w-0">
-          <p className={cn('text-[13px] font-semibold leading-tight line-clamp-3', isDark ? 'text-sidebar-foreground' : 'text-foreground')}>
+          <p className={cn('text-[13px] font-semibold leading-tight line-clamp-3', isInverse ? 'text-sidebar-foreground' : 'text-foreground')}>
             {event.title}
           </p>
           {event.location && (
-            <p className={cn('text-[11px] leading-tight line-clamp-3 mt-1', isDark ? 'text-sidebar-foreground/60' : 'text-muted-foreground')}>
+            <p className={cn('text-[11px] leading-tight line-clamp-3 mt-1', isInverse ? 'text-sidebar-foreground/60' : 'text-muted-foreground')}>
               {event.location}
             </p>
           )}
@@ -92,7 +93,7 @@ export function ScheduleEventCard({
           type="button"
           className={cn(
             'opacity-0 group-hover:opacity-100 transition-opacity p-1 rounded',
-            isDark ? 'hover:bg-sidebar-foreground/10' : 'hover:bg-foreground/5'
+            isInverse ? 'hover:bg-sidebar-foreground/10' : 'hover:bg-foreground/5'
           )}
           onClick={(eventClick) => {
             eventClick.stopPropagation()
@@ -100,14 +101,14 @@ export function ScheduleEventCard({
           }}
           aria-label="Open event actions"
         >
-          <MoreHorizontal className={cn('h-4 w-4', isDark ? 'text-sidebar-foreground/60' : 'text-muted-foreground')} />
+          <MoreHorizontal className={cn('h-4 w-4', isInverse ? 'text-sidebar-foreground/60' : 'text-muted-foreground')} />
         </button>
       </div>
 
       {/* Row 2: Time range */}
       {!isTiny && (
-        <p className={cn('text-[11px] mt-2', isDark ? 'text-sidebar-foreground/50' : 'text-muted-foreground')}>
-          {event.startTime} – {event.endTime}
+        <p className={cn('text-[11px] mt-2', isInverse ? 'text-sidebar-foreground/50' : 'text-muted-foreground')}>
+          {event.startTime} - {event.endTime}
         </p>
       )}
 
@@ -126,7 +127,7 @@ export function ScheduleEventCard({
             {event.participants.length > 4 && (
               <div className={cn(
                 'h-6 w-6 rounded-full border-2 flex items-center justify-center text-[9px] font-medium',
-                isDark
+                isInverse
                   ? 'bg-sidebar-foreground/20 border-sidebar-foreground/30 text-sidebar-foreground'
                   : 'bg-card border-border text-muted-foreground'
               )}>
@@ -155,7 +156,7 @@ export function ScheduleEventCard({
 
       {/* Row 5: Attachment link */}
       {!isCompact && event.attachment && (
-        <div className={cn('flex items-center gap-1 mt-2', isDark ? 'text-sidebar-foreground/60' : 'text-muted-foreground')}>
+        <div className={cn('flex items-center gap-1 mt-2', isInverse ? 'text-sidebar-foreground/60' : 'text-muted-foreground')}>
           <Paperclip className="h-3 w-3 shrink-0" />
           <span className="text-[10px] underline truncate">{event.attachment}</span>
         </div>
@@ -179,13 +180,15 @@ export function ScheduleEventCard({
         </div>
       )}
 
-      {/* Row 7: Image — fills remaining space */}
+      {/* Row 7: Image fills remaining space */}
       {!isCompact && event.image && (
-        <div className="mt-2 rounded-lg overflow-hidden flex-1 min-h-0">
-          <img
+        <div className="relative mt-2 min-h-0 flex-1 overflow-hidden rounded-lg">
+          <Image
             src={event.image}
             alt={event.title}
-            className="w-full h-full object-cover rounded-lg"
+            fill
+            className="rounded-lg object-cover"
+            sizes="(max-width: 768px) 100vw, 320px"
           />
         </div>
       )}
@@ -202,3 +205,5 @@ export function ScheduleEventCard({
     </motion.div>
   )
 }
+
+

@@ -3,10 +3,10 @@ import { Avatar, AvatarFallback } from '@/components/ui/avatar'
 import { Clock } from '@/components/icons/phosphor'
 
 const waitingPatients = [
-  { name: 'Emma Wilson', visit: 'In clinic', time: '2h ago', initials: 'EW', color: 'bg-accent-pink' },
-  { name: 'James Lee', visit: 'Telemedicine', time: '3h ago', initials: 'JL', color: 'bg-accent-green' },
-  { name: 'Sofia Garcia', visit: 'In clinic', time: '5h ago', initials: 'SG', color: 'bg-accent-yellow' },
-  { name: 'Oliver Brown', visit: 'Insurance', time: '1d ago', initials: 'OB', color: 'bg-accent-sage' },
+  { name: 'Emma Wilson', visit: 'In clinic', time: '2h ago', initials: 'EW', color: 'bg-chart-1' },
+  { name: 'James Lee', visit: 'Telemedicine', time: '3h ago', initials: 'JL', color: 'bg-chart-3' },
+  { name: 'Sofia Garcia', visit: 'In clinic', time: '5h ago', initials: 'SG', color: 'bg-chart-2' },
+  { name: 'Oliver Brown', visit: 'Insurance', time: '1d ago', initials: 'OB', color: 'bg-chart-4' },
 ]
 
 export function WaitingBills() {
@@ -18,7 +18,7 @@ export function WaitingBills() {
       </div>
       <div className="flex gap-3 overflow-x-auto pb-1">
         {waitingPatients.map((patient, i) => (
-          <Card key={i} className="border-none bg-white rounded-2xl min-w-[180px] flex-shrink-0">
+          <Card key={i} className="min-w-[180px] flex-shrink-0 rounded-2xl border-none bg-card">
             <CardContent className="p-3">
               <div className="flex items-center gap-2 mb-2">
                 <Avatar className="w-8 h-8">
@@ -36,7 +36,7 @@ export function WaitingBills() {
                   <Clock className="w-3 h-3" />
                   {patient.time}
                 </div>
-                <button className="text-xs font-medium text-accent-pink hover:underline">
+                <button className="text-xs font-medium text-chart-1 hover:underline">
                   Request payment
                 </button>
               </div>

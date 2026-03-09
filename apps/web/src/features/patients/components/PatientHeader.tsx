@@ -49,7 +49,7 @@ export function PatientHeader({ name, id, status }: { name: string; id: string; 
             </Badge>
         </div>
 
-        <TabsList className="w-full md:w-auto grid grid-cols-2 h-11 p-1 bg-cream-dark/50 self-start md:self-auto">
+        <TabsList className="w-full md:w-auto grid grid-cols-2 h-11 p-1 bg-muted/50 self-start md:self-auto">
           <TabsTrigger 
             value="clinical"
             className="rounded-lg data-[state=active]:bg-card data-[state=active]:shadow-sm data-[state=active]:text-foreground text-muted-foreground font-medium transition-all"

@@ -28,7 +28,7 @@ export function BillingStatCard({ title, amount, trend, subtitle, bgColor, icon:
           </div>
           <div className={cn(
             'flex items-center gap-1 text-xs font-medium px-2 py-1 rounded-full',
-            isPositive ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-600'
+            isPositive ? 'bg-success/15 text-success' : 'bg-destructive/15 text-destructive'
           )}>
             {isPositive ? <TrendingUp className="w-3 h-3" /> : <TrendingDown className="w-3 h-3" />}
             {isPositive ? '+' : ''}{trend}%

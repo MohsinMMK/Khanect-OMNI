@@ -24,7 +24,7 @@ export function BillingPage() {
             amount="$14,568"
             trend={13}
             subtitle="vs last week"
-            bgColor="bg-accent-pink"
+            bgColor="bg-chart-1"
             icon={ArrowDownLeft}
           />
           <BillingStatCard
@@ -32,7 +32,7 @@ export function BillingPage() {
             amount="$6,234"
             trend={-6}
             subtitle="vs last week"
-            bgColor="bg-accent-green"
+            bgColor="bg-chart-3"
             icon={ArrowUpRight}
           />
           <BillingStatCard
@@ -40,7 +40,7 @@ export function BillingPage() {
             amount="$3,786"
             trend={-17}
             subtitle="vs last week"
-            bgColor="bg-accent-sage"
+            bgColor="bg-chart-4"
             icon={ShieldOff}
           />
         </div>

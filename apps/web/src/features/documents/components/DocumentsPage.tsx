@@ -29,10 +29,10 @@ const documents = [
 const filters = ['All', 'Reports', 'Forms', 'Policies', 'Templates']
 
 const typeColors: Record<string, { bg: string; text: string }> = {
-  Reports: { bg: 'bg-accent-yellow/20', text: 'text-accent-yellow' },
-  Forms: { bg: 'bg-accent-pink/20', text: 'text-accent-pink' },
-  Policies: { bg: 'bg-accent-sage/20', text: 'text-accent-sage' },
-  Templates: { bg: 'bg-accent-green/20', text: 'text-accent-green' },
+  Reports: { bg: 'bg-chart-2/20', text: 'text-chart-2' },
+  Forms: { bg: 'bg-chart-1/20', text: 'text-chart-1' },
+  Policies: { bg: 'bg-chart-4/20', text: 'text-chart-4' },
+  Templates: { bg: 'bg-chart-3/20', text: 'text-chart-3' },
 }
 
 export function DocumentsPage() {

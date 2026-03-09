@@ -314,11 +314,11 @@ export function KanbanBoard() {
         </div>
         <div className="rounded-xl border border-border/60 bg-card px-3 py-2">
           <p className="text-[11px] uppercase tracking-wide text-muted-foreground">Overdue</p>
-          <p className="mt-1 text-xl font-semibold text-amber-700 tabular-nums">{metrics.overdue}</p>
+          <p className="mt-1 text-xl font-semibold text-warning tabular-nums">{metrics.overdue}</p>
         </div>
         <div className="rounded-xl border border-border/60 bg-card px-3 py-2">
           <p className="text-[11px] uppercase tracking-wide text-muted-foreground">SLA Breached</p>
-          <p className="mt-1 text-xl font-semibold text-red-700 tabular-nums">{metrics.breached}</p>
+          <p className="mt-1 text-xl font-semibold text-destructive tabular-nums">{metrics.breached}</p>
         </div>
         <div className="rounded-xl border border-border/60 bg-card px-3 py-2">
           <p className="text-[11px] uppercase tracking-wide text-muted-foreground">Visible Cards</p>
@@ -393,8 +393,8 @@ export function KanbanBoard() {
           <div
             className={cn(
               "mt-3 rounded-lg border px-3 py-2 text-sm",
-              notice.tone === "error" && "border-red-200 bg-red-50 text-red-700",
-              notice.tone === "success" && "border-emerald-200 bg-emerald-50 text-emerald-700",
+              notice.tone === "error" && "border-destructive/20 bg-destructive/10 text-destructive",
+              notice.tone === "success" && "border-success/20 bg-success/10 text-success",
               notice.tone === "neutral" && "border-border bg-muted/40 text-foreground/80",
             )}
           >

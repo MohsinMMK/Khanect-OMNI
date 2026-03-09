@@ -10,7 +10,7 @@
 
 import { PII_PATTERNS } from './types';
 import type { AppError, ErrorCategory, ErrorSeverity, ApiErrorResponse } from './types';
-import { generateCorrelationId, getCorrelationId } from './correlation';
+import { getCorrelationId } from './correlation';
 
 /**
  * Backend error code to user-friendly message mapping
@@ -128,22 +128,22 @@ export const ERROR_SEVERITY_CONFIG: Record<ErrorSeverity, {
 }> = {
   critical: {
     icon: 'AlertOctagon',
-    color: 'text-red-600',
+    color: 'text-destructive',
     title: 'Critical Error',
   },
   error: {
     icon: 'AlertCircle',
-    color: 'text-red-500',
+    color: 'text-destructive',
     title: 'Error',
   },
   warning: {
     icon: 'AlertTriangle',
-    color: 'text-amber-500',
+    color: 'text-warning',
     title: 'Warning',
   },
   info: {
     icon: 'Info',
-    color: 'text-blue-500',
+    color: 'text-info',
     title: 'Information',
   },
 };

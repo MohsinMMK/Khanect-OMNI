@@ -307,7 +307,7 @@ export function SchedulePageContent() {
 
   return (
     <div className="flex h-[calc(100vh-64px)] flex-col">
-      <div className="app-layout-gap-mx mt-2 rounded-xl border border-muted-foreground/10 bg-cream px-8 pb-4 pt-5 shadow-sm">
+      <div className="app-layout-gap-mx mt-2 rounded-xl border border-muted-foreground/10 bg-muted/60 px-8 pb-4 pt-5 shadow-sm">
         <ScheduleHeader
           onRefresh={() => void loadEvents(true)}
           onAddEvent={() => void openCreateForm()}

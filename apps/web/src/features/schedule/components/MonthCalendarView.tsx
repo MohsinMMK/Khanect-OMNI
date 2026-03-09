@@ -12,7 +12,6 @@ interface MonthCalendarViewProps {
   selectedEventId?: string | null
   onSelectEvent?: (event: ScheduleEvent) => void
   onOpenEventActions?: (event: ScheduleEvent) => void
-  onJoinEvent?: (event: ScheduleEvent) => void
   onDateSelect?: (date: Date) => void
   onViewChange?: (view: 'today' | 'week' | 'month') => void
 }
@@ -28,10 +27,10 @@ export function MonthCalendarView({
   onDateSelect,
   onViewChange,
 }: MonthCalendarViewProps) {
-  // Ensure referenceDate is valid
-  const safeDate = referenceDate instanceof Date && !isNaN(referenceDate.getTime()) 
-    ? referenceDate 
-    : new Date()
+  const safeDate = useMemo(
+    () => (referenceDate instanceof Date && !isNaN(referenceDate.getTime()) ? referenceDate : new Date()),
+    [referenceDate],
+  )
 
   // Group events by date
   const eventsByDate = useMemo(() => {
@@ -94,14 +93,6 @@ export function MonthCalendarView({
   }, [safeDate])
 
   // Chunk into weeks
-  const weeks = useMemo(() => {
-    const result: (Date | null)[][] = []
-    for (let i = 0; i < calendarDays.length; i += 7) {
-      result.push(calendarDays.slice(i, i + 7))
-    }
-    return result
-  }, [calendarDays])
-
   const isToday = (date: Date) => {
     const today = new Date()
     return (
@@ -122,10 +113,10 @@ export function MonthCalendarView({
 
   // Get event color
   const getEventColor = (event: ScheduleEvent) => {
-    if (event.status === 'completed') return 'bg-green-100 text-green-700 border-green-200'
-    if (event.status === 'cancelled') return 'bg-red-100 text-red-700 border-red-200'
-    if (event.joinable) return 'bg-blue-100 text-blue-700 border-blue-200'
-    return 'bg-purple-100 text-purple-700 border-purple-200'
+    if (event.status === 'completed') return 'bg-success/10 text-success border-success/20'
+    if (event.status === 'cancelled') return 'bg-destructive/10 text-destructive border-destructive/20'
+    if (event.joinable) return 'bg-info/10 text-info border-info/20'
+    return 'bg-primary/10 text-primary border-primary/20'
   }
 
   // Get event icon
@@ -151,7 +142,7 @@ export function MonthCalendarView({
             <Button variant="ghost" size="icon" className="h-7 w-7">
               <ChevronLeft className="h-4 w-4" />
             </Button>
-            <span className="rounded-md bg-gray-100 px-2 py-1 text-xs font-medium text-gray-700">
+            <span className="rounded-md bg-muted px-2 py-1 text-xs font-medium text-foreground/70">
               Week {safeDate ? getISOWeekNumber(safeDate) : 1}
             </span>
             <Button variant="ghost" size="icon" className="h-7 w-7">
@@ -290,3 +281,4 @@ export function MonthCalendarView({
     </div>
   )
 }
+

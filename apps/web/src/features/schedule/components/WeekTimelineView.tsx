@@ -33,17 +33,16 @@ const getMinutesFromStart = (date: Date): number => {
   return date.getHours() * 60 + date.getMinutes()
 }
 
-export function WeekTimelineView({
-  weekDays,
-  events,
-  selectedEventId,
-  onSelectEvent,
-  onOpenEventActions,
-  onJoinEvent,
-  onViewChange,
-  onPrev,
-  onNext,
-}: WeekTimelineViewProps) {
+export function WeekTimelineView(props: WeekTimelineViewProps) {
+  const {
+    weekDays,
+    events,
+    selectedEventId,
+    onSelectEvent,
+    onViewChange,
+    onPrev,
+    onNext,
+  } = props
   const slotHeight = 72
 
   // Group events by date
@@ -85,7 +84,6 @@ export function WeekTimelineView({
     // Time range: 12 AM (0 min) to 11:59 PM (1439 min) = 1440 minutes
     const dayStartMinutes = 0
     const dayEndMinutes = 24 * 60
-    const slotDuration = 30 // 30-minute slots
     const totalDayMinutes = dayEndMinutes - dayStartMinutes
     
     const top = ((startMinutes - dayStartMinutes) / totalDayMinutes) * (TIME_SLOTS.length * slotHeight)
@@ -96,10 +94,10 @@ export function WeekTimelineView({
 
   // Get event color based on type/status
   const getEventColor = (event: ScheduleEvent) => {
-    if (event.status === 'completed') return 'bg-green-100 text-green-700 border-green-200'
-    if (event.status === 'cancelled') return 'bg-red-100 text-red-700 border-red-200'
-    if (event.joinable) return 'bg-blue-100 text-blue-700 border-blue-200'
-    return 'bg-purple-100 text-purple-700 border-purple-200'
+    if (event.status === 'completed') return 'bg-success/10 text-success border-success/20'
+    if (event.status === 'cancelled') return 'bg-destructive/10 text-destructive border-destructive/20'
+    if (event.joinable) return 'bg-info/10 text-info border-info/20'
+    return 'bg-primary/10 text-primary border-primary/20'
   }
 
   // Get event icon
@@ -210,7 +208,7 @@ export function WeekTimelineView({
           <div className="relative flex overflow-y-auto flex-1 bg-card">
             {/* Time labels */}
             <div className="w-24 shrink-0 border-r bg-card overflow-hidden" style={{ height: totalHeight }}>
-              {TIME_SLOTS.map((slot, i) => (
+              {TIME_SLOTS.map((slot) => (
                 <div
                   key={slot}
                   className="relative flex items-center justify-center"
@@ -338,9 +336,12 @@ function CurrentTimeIndicator({
         right: '0'
       }}
     >
-      <div className="h-2 w-2 rounded-full bg-red-500 -ml-1" />
-      <div className="h-px flex-1 bg-red-500" />
-      <span className="ml-2 text-[10px] font-medium text-red-500 bg-red-100 px-1 rounded">{timeLabel}</span>
+      <div className="h-2 w-2 rounded-full bg-primary -ml-1" />
+      <div className="h-px flex-1 bg-primary" />
+      <span className="ml-2 rounded bg-primary/10 px-1 text-[10px] font-medium text-primary">{timeLabel}</span>
     </div>
   )
 }
+
+
+
