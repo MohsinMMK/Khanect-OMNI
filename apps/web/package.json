@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "__next-dev": "next dev",
-    "__next-build": "next build",
+    "__next-build": "next build --webpack",
     "__next-start": "next start",
     "dev": "node ../../scripts/run-web-command.mjs dev",
     "build": "node ../../scripts/run-web-command.mjs build",
@@ -49,7 +49,7 @@
     "react-day-picker": "^9.14.0",
     "react-dom": "19.2.3",
     "recharts": "^3.7.0",
-    "shadcn": "^4.0.0",
+    "shadcn": "^4.0.2",
     "sonner": "^2.0.7",
     "tailwind-merge": "^3.5.0",
     "zod": "^4.3.6"

@@ -6,11 +6,11 @@ import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 
 const colorVariants = {
-  default: 'bg-white dark:bg-black',
-  yellow: 'bg-accent-yellow',
-  pink: 'bg-accent-pink',
-  sage: 'bg-accent-sage',
-  sky: 'bg-accent-green',
+  default: 'bg-card',
+  tone1: 'bg-chart-1',
+  tone2: 'bg-chart-2',
+  tone3: 'bg-chart-3',
+  tone4: 'bg-chart-4',
 }
 
 export interface BentoGridProps {

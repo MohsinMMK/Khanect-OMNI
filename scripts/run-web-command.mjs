@@ -1,3 +1,4 @@
+import { existsSync } from 'node:fs'
 import { spawn, spawnSync } from 'node:child_process'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -8,6 +9,11 @@ const SCRIPT_BY_COMMAND = {
   dev: '__next-dev',
   build: '__next-build',
   start: '__next-start',
+}
+const NEXT_CLI_ARGS_BY_COMMAND = {
+  dev: ['dev'],
+  build: ['build', '--webpack'],
+  start: ['start'],
 }
 
 export function createChildEnv(sourceEnv = process.env) {
@@ -133,6 +139,28 @@ export function runWebCommand(argv = process.argv.slice(2)) {
   }
 
   const { appDir } = loadWebEnv()
+  const nextCliPath = path.join(appDir, 'node_modules', 'next', 'dist', 'bin', 'next')
+  const canRunNextCliDirectly = existsSync(nextCliPath)
+
+  if (canRunNextCliDirectly) {
+    const nextArgs = [...NEXT_CLI_ARGS_BY_COMMAND[command], ...commandArgs]
+    const child = spawn(process.execPath, [nextCliPath, ...nextArgs], {
+      cwd: appDir,
+      stdio: 'inherit',
+      env: createChildEnv(),
+    })
+
+    child.on('error', error => {
+      console.error(`[run-web-command] failed to start Next CLI: ${error.message}`)
+      process.exit(1)
+    })
+
+    child.on('exit', code => {
+      process.exit(code ?? 1)
+    })
+    return
+  }
+
   const { command: packageManagerCommand, prefixArgs } = resolvePackageManager()
   const scriptName = SCRIPT_BY_COMMAND[command]
   const packageManagerArgs = [...prefixArgs, '--dir', appDir, 'run', scriptName, ...commandArgs]

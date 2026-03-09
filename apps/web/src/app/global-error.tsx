@@ -23,9 +23,9 @@ export default function GlobalError({
       <body className="font-sans antialiased bg-background text-foreground">
         <div className="flex min-h-screen items-center justify-center p-4">
           <div className="w-full max-w-md rounded-xl bg-card p-8 text-center shadow-sm border">
-            <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-red-500/10">
+            <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-destructive/10">
               <svg
-                className="h-6 w-6 text-red-500"
+                className="h-6 w-6 text-destructive"
                 fill="none"
                 stroke="currentColor"
                 viewBox="0 0 24 24"
