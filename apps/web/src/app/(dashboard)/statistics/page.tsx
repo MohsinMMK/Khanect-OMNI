@@ -5,11 +5,11 @@ import { parseStatisticsRouteState } from '@/features/statistics/lib/statistics-
 type StatisticsPageSearchParams = Record<string, string | string[] | undefined>
 
 interface StatisticsPageProps {
-  searchParams?: Promise<StatisticsPageSearchParams> | StatisticsPageSearchParams
+  searchParams?: Promise<StatisticsPageSearchParams>
 }
 
 export default async function StatisticsPage({ searchParams }: StatisticsPageProps) {
-  const resolvedSearchParams = (await Promise.resolve(searchParams)) ?? {}
+  const resolvedSearchParams = (await searchParams) ?? {}
   const state = parseStatisticsRouteState(resolvedSearchParams)
 
   return (
