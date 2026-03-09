@@ -1,101 +1,21 @@
 'use client'
 
 import { useTenant } from '@/features/auth/context/TenantContext'
+import { patients as clinicalPatients } from '@/features/dashboard/components/PatientList'
+import { ClinicalWorklistPanel } from '@/features/dashboard/components/ClinicalWorklistPanel'
 import { 
-  PatientCardStack, 
   TaskStream, 
   SmartAlerts,
-  type PatientData,
   type TaskItem,
   type AlertItem
 } from '@/features/provider/components'
-
-// Mock data for demonstration
-const mockPatients: PatientData[] = [
-  {
-    id: '1',
-    name: 'Rajesh Kumar',
-    age: 45,
-    gender: 'M',
-    room: '301',
-    bed: 'A',
-    admissionDate: '2026-01-28',
-    diagnosis: 'Acute Myocardial Infarction',
-    diagnosisCategory: 'critical',
-    vitals: {
-      heartRate: 92,
-      bloodPressure: { systolic: 140, diastolic: 90 },
-      spO2: 96,
-      temperature: 37.2,
-    },
-    recentNotes: 'Patient stable post-procedure. Continue monitoring cardiac enzymes.',
-    attendingDoctor: 'Dr. Sharma',
-  },
-  {
-    id: '2',
-    name: 'Priya Patel',
-    age: 32,
-    gender: 'F',
-    room: '205',
-    bed: 'B',
-    admissionDate: '2026-01-30',
-    diagnosis: 'Type 2 Diabetes - Glycemic Control',
-    diagnosisCategory: 'observation',
-    vitals: {
-      heartRate: 78,
-      bloodPressure: { systolic: 125, diastolic: 82 },
-      spO2: 99,
-      temperature: 36.8,
-    },
-    recentNotes: 'Insulin regimen adjusted. Fasting glucose improving.',
-    attendingDoctor: 'Dr. Reddy',
-  },
-  {
-    id: '3',
-    name: 'Amit Singh',
-    age: 58,
-    gender: 'M',
-    room: '401',
-    bed: 'A',
-    admissionDate: '2026-01-25',
-    diagnosis: 'Post-operative Recovery (Appendectomy)',
-    diagnosisCategory: 'stable',
-    vitals: {
-      heartRate: 72,
-      bloodPressure: { systolic: 118, diastolic: 76 },
-      spO2: 98,
-      temperature: 36.9,
-    },
-    recentNotes: 'Recovery progressing well. Plan for discharge tomorrow.',
-    attendingDoctor: 'Dr. Gupta',
-  },
-  {
-    id: '4',
-    name: 'Sunita Devi',
-    age: 67,
-    gender: 'F',
-    room: '302',
-    bed: 'C',
-    admissionDate: '2026-01-29',
-    diagnosis: 'Pneumonia (Community Acquired)',
-    diagnosisCategory: 'observation',
-    vitals: {
-      heartRate: 88,
-      bloodPressure: { systolic: 130, diastolic: 85 },
-      spO2: 93,
-      temperature: 38.1,
-    },
-    recentNotes: 'Started on IV antibiotics. O2 supplementation continued.',
-    attendingDoctor: 'Dr. Sharma',
-  },
-]
 
 const mockTasks: TaskItem[] = [
   {
     id: 't1',
     type: 'medication',
     title: 'Administer Insulin (10 units)',
-    patientName: 'Priya Patel',
+    patientName: clinicalPatients[1].name,
     priority: 'high',
     dueTime: '10:30 AM',
   },
@@ -103,7 +23,7 @@ const mockTasks: TaskItem[] = [
     id: 't2',
     type: 'vitals',
     title: 'Record vitals - Q4H monitoring',
-    patientName: 'Rajesh Kumar',
+    patientName: clinicalPatients[0].name,
     priority: 'critical',
     dueTime: '11:00 AM',
   },
@@ -111,7 +31,7 @@ const mockTasks: TaskItem[] = [
     id: 't3',
     type: 'documentation',
     title: 'Complete discharge summary',
-    patientName: 'Amit Singh',
+    patientName: clinicalPatients[2].name,
     priority: 'normal',
     dueTime: '2:00 PM',
   },
@@ -119,7 +39,7 @@ const mockTasks: TaskItem[] = [
     id: 't4',
     type: 'medication',
     title: 'Start IV Antibiotics - 2nd dose',
-    patientName: 'Sunita Devi',
+    patientName: clinicalPatients[0].name,
     priority: 'high',
     dueTime: '12:00 PM',
   },
@@ -127,7 +47,7 @@ const mockTasks: TaskItem[] = [
     id: 't5',
     type: 'vitals',
     title: 'Check SpO2 levels',
-    patientName: 'Sunita Devi',
+    patientName: clinicalPatients[1].name,
     priority: 'critical',
     dueTime: '10:45 AM',
   },
@@ -139,7 +59,7 @@ const mockAlerts: AlertItem[] = [
     type: 'critical',
     title: 'Low SpO2 Alert',
     message: 'Oxygen saturation dropped below 94%. Requires immediate attention.',
-    patientName: 'Sunita Devi',
+    patientName: clinicalPatients[0].name,
     timestamp: new Date(Date.now() - 5 * 60000).toISOString(), // 5 mins ago
   },
   {
@@ -147,7 +67,7 @@ const mockAlerts: AlertItem[] = [
     type: 'lab',
     title: 'Lab Results Ready',
     message: 'Cardiac enzyme panel results are now available. Troponin elevated.',
-    patientName: 'Rajesh Kumar',
+    patientName: clinicalPatients[1].name,
     timestamp: new Date(Date.now() - 25 * 60000).toISOString(), // 25 mins ago
   },
   {
@@ -155,7 +75,7 @@ const mockAlerts: AlertItem[] = [
     type: 'medication',
     title: 'Medication Due',
     message: 'Scheduled medication due in 15 minutes.',
-    patientName: 'Priya Patel',
+    patientName: clinicalPatients[0].name,
     timestamp: new Date(Date.now() - 2 * 60000).toISOString(), // 2 mins ago
   },
 ]
@@ -187,7 +107,7 @@ export default function ProviderDashboard() {
             {getGreeting()}, {profile?.full_name?.split(' ')[0] || 'Doctor'}
           </h1>
           <p className="text-sm text-muted-foreground mt-1">
-            You have {mockPatients.length} patients assigned today
+            Clinical worklist, pending tasks, and smart alerts for your shift.
           </p>
         </div>
         <div className="text-right">
@@ -209,30 +129,17 @@ export default function ProviderDashboard() {
         {/* Patient Cards - Takes 2 columns */}
         <div className="lg:col-span-2">
           <div className="mb-4">
-            <h2 className="text-lg font-semibold">My Patients</h2>
-            <p className="text-xs text-muted-foreground">Swipe or use arrow keys to navigate</p>
+            <h2 className="text-lg font-semibold">Clinical worklist</h2>
+            <p className="text-xs text-muted-foreground">Review today&apos;s patients and open visit details.</p>
           </div>
-          <PatientCardStack 
-            patients={mockPatients}
-            onPatientChange={(patient, index) => {
-              console.log('Current patient:', patient.name, 'Index:', index)
-            }}
-          />
+          <ClinicalWorklistPanel patientProfileBasePath="/provider/patients" />
         </div>
 
         {/* Right Column - Tasks & Alerts */}
         <div className="space-y-6">
-          <TaskStream 
-            tasks={mockTasks}
-            onComplete={(taskId) => console.log('Task completed:', taskId)}
-            onViewAll={() => console.log('View all tasks')}
-          />
+          <TaskStream tasks={mockTasks} />
           
-          <SmartAlerts 
-            alerts={mockAlerts}
-            onDismiss={(alertId) => console.log('Alert dismissed:', alertId)}
-            onViewAll={() => console.log('View all alerts')}
-          />
+          <SmartAlerts alerts={mockAlerts} />
         </div>
       </div>
     </div>

@@ -1,4 +1,5 @@
 export { GreetingHeader } from './GreetingHeader'
+export { ClinicalWorklistPanel } from './ClinicalWorklistPanel'
 export { DashboardPageClient } from './DashboardPageClient'
 export { StatsCard } from './StatsCard'
 export { MiniCalendar } from './MiniCalendar'

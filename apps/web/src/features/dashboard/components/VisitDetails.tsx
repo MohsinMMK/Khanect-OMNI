@@ -2,7 +2,7 @@
 
 import { useRef, useEffect, memo } from 'react'
 import { Badge } from '@/components/ui/badge'
-import { AlertCircle, Clock, CheckCircle2, Calendar, FileText, Pill, Stethoscope } from '@/components/icons/phosphor'
+import { AlertCircle, Clock, CheckCircle2, Calendar, Pill, Stethoscope } from '@/components/icons/phosphor'
 import { cn } from '@/lib/utils'
 import type { PriorityLevel } from './PatientList'
 
@@ -29,9 +29,9 @@ export type Patient = {
 
 interface VisitDetailsProps {
   patient: Patient | null
-  visitTypeColor?: string
   selectedIndex?: number
   totalPatients?: number
+  profileHref?: string
 }
 
 // Minimal priority configuration
@@ -62,7 +62,12 @@ const priorityConfig: Record<PriorityLevel, {
   },
 }
 
-export const VisitDetails = memo(function VisitDetails({ patient, visitTypeColor, selectedIndex = -1, totalPatients = 0 }: VisitDetailsProps) {
+export const VisitDetails = memo(function VisitDetails({
+  patient,
+  selectedIndex = -1,
+  totalPatients = 0,
+  profileHref,
+}: VisitDetailsProps) {
   const isFirst = selectedIndex === 0
   const isLast = selectedIndex === totalPatients - 1
   const containerRef = useRef<HTMLDivElement>(null)
@@ -126,6 +131,7 @@ export const VisitDetails = memo(function VisitDetails({ patient, visitTypeColor
 
   const priority = patient.priority ? priorityConfig[patient.priority] : null
   const PriorityIcon = priority?.icon
+  const resolvedProfileHref = profileHref ?? `/patients/${patient.id}`
 
   return (
     <div
@@ -236,7 +242,7 @@ export const VisitDetails = memo(function VisitDetails({ patient, visitTypeColor
         {/* View Full Profile Link */}
         <div className="pt-4 mt-auto">
           <a
-            href={`/patients/${patient.id}`}
+            href={resolvedProfileHref}
             className="flex items-center justify-center w-full py-2 text-sm font-medium text-foreground bg-muted hover:bg-muted/80 border border-border rounded-lg transition-colors"
           >
             View Full Profile
