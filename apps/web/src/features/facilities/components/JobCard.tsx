@@ -76,7 +76,7 @@ export function JobCard({
 
         <div className="p-5 flex flex-col gap-4">
           <div className="flex items-start justify-between">
-            <div className="space-y-1">
+            <div className="flex flex-col gap-1">
               <div className="flex items-center gap-2 mb-1">
                  <Badge variant="outline" className={cn("font-bold uppercase tracking-wider text-[10px]", priorityColor[priority])}>
                     {priority}

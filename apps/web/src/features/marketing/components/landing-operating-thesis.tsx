@@ -72,7 +72,7 @@ export function LandingOperatingThesis() {
                 .filter(Boolean)
                 .join(" ")}
             >
-              <div className="space-y-3">
+              <div className="flex flex-col gap-3">
                 <h3 className="text-base font-semibold tracking-tight text-foreground">
                   {operatingOutcome.title}
                 </h3>

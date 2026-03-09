@@ -76,7 +76,7 @@ export function JobStream() {
   }
 
   return (
-    <div className="space-y-4">
+    <div className="flex flex-col gap-4">
       <AnimatePresence mode="popLayout">
         <div className="text-sm font-medium text-muted-foreground uppercase tracking-widest pl-1">
             Current Queue ({jobs.filter(j => j.status !== 'completed').length})

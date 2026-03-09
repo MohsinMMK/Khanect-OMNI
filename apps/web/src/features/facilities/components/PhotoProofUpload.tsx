@@ -54,7 +54,7 @@ export function PhotoProofUpload({ onCapture, onCancel }: PhotoProofUploadProps)
 
   return (
     <div className="bg-card rounded-2xl overflow-hidden aspect-video relative flex flex-col items-center justify-center p-6 border-2 border-dashed border-border">
-        <div className="text-center space-y-4">
+        <div className="text-center flex flex-col gap-4">
              <div className="bg-muted rounded-full p-6 mx-auto inline-flex items-center justify-center mb-4">
                  <Camera className="h-10 w-10 text-muted-foreground" />
              </div>

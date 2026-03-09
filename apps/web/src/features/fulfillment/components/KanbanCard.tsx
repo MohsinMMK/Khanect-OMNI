@@ -146,9 +146,9 @@ export function KanbanCard({
               <GripVertical className="h-3.5 w-3.5" />
             </button>
 
-            <div className="min-w-0 flex-1 space-y-2">
+            <div className="min-w-0 flex-1 flex flex-col gap-2">
               <div className="flex items-start justify-between gap-2">
-                <div className="space-y-1">
+                <div className="flex flex-col gap-1">
                   <div className="flex items-center gap-1.5">
                     <Icon className="h-3.5 w-3.5 text-muted-foreground" />
                     <Badge className="h-5 px-1.5 text-[10px]" variant="outline">
