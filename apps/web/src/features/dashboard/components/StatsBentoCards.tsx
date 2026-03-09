@@ -54,7 +54,7 @@ const weeklyActivity = [
 
 export function StatsBentoCards() {
   return (
-    <section className="mb-4 grid grid-cols-1 gap-5 md:grid-cols-2 lg:auto-rows-auto lg:grid-cols-12">
+    <section className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:auto-rows-auto lg:grid-cols-12">
       <PatientCensusCard
         className="lg:col-span-4"
         slices={censusSlices}
@@ -129,7 +129,7 @@ export function StatsBentoCards() {
         media={(
           <div className="flex h-full w-full flex-col gap-4">
             {/* Acuity breakdown */}
-            <div className="space-y-3">
+            <div className="flex flex-col gap-3">
               <p className="text-[11px] font-medium uppercase tracking-wide text-muted-foreground">Triage Severity</p>
               {acuityRows.map((row) => (
                 <div key={row.label}>
@@ -148,7 +148,7 @@ export function StatsBentoCards() {
             </div>
 
             {/* Bed occupancy */}
-            <div className="space-y-2">
+            <div className="flex flex-col gap-2">
               <p className="text-[11px] font-medium uppercase tracking-wide text-muted-foreground">Bed Occupancy</p>
               <div className="grid grid-cols-2 gap-2">
                 {bedOccupancy.map((ward) => {
@@ -197,7 +197,7 @@ export function StatsBentoCards() {
         media={(
           <div className="grid h-full w-full gap-4 md:grid-cols-[1.25fr_1fr]">
             {/* Shift coverage bars */}
-            <div className="space-y-3">
+            <div className="flex flex-col gap-3">
               {staffRoles.map((role) => {
                 const pct = Math.round((role.onDuty / role.total) * 100)
                 return (

@@ -15,7 +15,10 @@
     "preflight:runtime:deploy": "node ../../scripts/preflight-web-runtime.mjs --mode=deploy",
     "typecheck": "tsc --noEmit",
     "test": "vitest",
-    "test:run": "vitest run"
+    "test:run": "vitest run",
+    "lint:layout": "node ../../scripts/check-layout-spacing.mjs",
+    "audit:hardcoded": "node ../../scripts/audit-hardcoded-values.mjs",
+    "audit:shadcn": "node ../../scripts/audit-shadcn-compliance.mjs"
   },
   "dependencies": {
     "@base-ui-components/react": "1.0.0-rc.0",

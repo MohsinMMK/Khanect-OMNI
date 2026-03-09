@@ -30,14 +30,9 @@ export function AppShell({ children }: AppShellProps) {
           <SidebarInset>
             <TopNavBar />
             {/* Main content + Right sidebar */}
-            <div
-              className={cn(
-                "flex flex-1 min-w-0 overflow-hidden",
-                !isSchedulePage && !isStatisticsPage && "app-layout-gap-left"
-              )}
-            >
+            <div className="flex flex-1 min-w-0 overflow-hidden p-4">
               <main className={cn("flex-1 min-w-0", isSchedulePage ? "overflow-hidden" : "overflow-y-auto")}>
-                <div className={cn("p-0", !isSchedulePage && !isStatisticsPage && !shouldShowRightSidebar && "app-layout-gap-right")}>
+                <div className="p-0">
                   {children}
                 </div>
               </main>

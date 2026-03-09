@@ -26,7 +26,7 @@ export function ProviderAppShell({ children }: ProviderAppShellProps) {
           <ProviderSidebar />
           <SidebarInset>
             <TopNavBar />
-            <div className="flex flex-1 min-w-0 overflow-hidden">
+            <div className="flex flex-1 min-w-0 overflow-hidden p-4">
               <main className="flex-1 min-w-0 overflow-y-auto">
                 <div className="p-0">{children}</div>
               </main>

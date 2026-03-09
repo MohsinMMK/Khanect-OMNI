@@ -15,7 +15,7 @@ export function FulfillmentAppShell({ children }: { children: React.ReactNode })
           <FulfillmentSidebar />
           <SidebarInset>
             <TopNavBar />
-            <main className="flex-1 min-w-0 overflow-y-auto">{children}</main>
+            <main className="flex-1 min-w-0 overflow-y-auto p-4">{children}</main>
           </SidebarInset>
         </div>
         <CommandPalette />

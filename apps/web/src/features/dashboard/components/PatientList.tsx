@@ -219,11 +219,11 @@ interface PatientListProps {
 export const PatientList = React.memo(function PatientList({ isLoading = false, onSelectPatient, selectedPatientId }: PatientListProps) {
   if (isLoading) {
     return (
-      <div className="space-y-2">
+      <div className="flex flex-col gap-2">
         {[1, 2, 3, 4].map((i) => (
           <div key={i} className="flex items-center gap-3 p-4 bg-card rounded-2xl border border-border">
             <Skeleton className="h-10 w-10 rounded-full" />
-            <div className="flex-1 space-y-2">
+            <div className="flex-1 flex flex-col gap-2">
               <Skeleton className="h-4 w-32" />
               <Skeleton className="h-3 w-24" />
             </div>
@@ -235,7 +235,7 @@ export const PatientList = React.memo(function PatientList({ isLoading = false, 
   }
 
   return (
-    <div className="space-y-2 overflow-visible">
+    <div className="flex flex-col gap-2 overflow-visible">
       {patients.map((patient, index) => {
         const config = visitTypeConfig[patient.visitType] || visitTypeConfig['Consultation']
         const IconComponent = config.icon

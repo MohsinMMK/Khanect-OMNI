@@ -19,7 +19,7 @@ export function FacilitiesAppShell({ children }: FacilitiesAppShellProps) {
           <FacilitiesSidebar />
           <SidebarInset>
             <TopNavBar />
-            <main className="flex-1 min-w-0 overflow-x-hidden overflow-y-auto">
+            <main className="flex-1 min-w-0 overflow-x-hidden overflow-y-auto p-4">
               <div className="h-full">{children}</div>
             </main>
           </SidebarInset>
