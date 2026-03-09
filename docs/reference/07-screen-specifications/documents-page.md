@@ -10,7 +10,7 @@ Last Updated: 2026-02-26
 
 ## Overview
 
-A document management interface with search, category filtering, and a responsive card grid. The page uses the dashboard AppShell layout with the RightSidebar hidden.
+A document management interface with search, category filtering, and a responsive card grid. Uses `UniversalLayout` persona="admin" with RightSidebar hidden.
 
 ---
 
@@ -35,7 +35,7 @@ DocumentsPage
 ## Route Integration
 
 - Layout: `src/app/(dashboard)/layout.tsx`
-- Shell: `src/components/shared/layout/AppShell.tsx`
+- Layout Component: `UniversalLayout` with `persona="admin"`
 - RightSidebar: **hidden** on `/documents` route
 
 ---

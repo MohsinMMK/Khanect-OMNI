@@ -1,12 +1,13 @@
 // Layout exports
-// Use UniversalLayout for all new pages - it's the single source of truth for spacing
+// UniversalLayout is the single source of truth for all persona layouts
 export { UniversalLayout, type PersonaType } from './UniversalLayout'
 
-// Legacy AppShells (deprecated - migrate to UniversalLayout)
+// Sidebar components
 export { Sidebar } from './Sidebar'
-export { AppShell } from './AppShell'
 export { ProviderSidebar } from './ProviderSidebar'
-export { ProviderAppShell } from './ProviderAppShell'
-export { FulfillmentAppShell } from './FulfillmentAppShell'
-export { FacilitiesAppShell } from './FacilitiesAppShell'
+export { FacilitiesSidebar } from './FacilitiesSidebar'
+export { FulfillmentSidebar } from './FulfillmentSidebar'
+
+// Navigation
+export { TopNavBar } from './TopNavBar'
 export { PageTransition } from './PageTransition'

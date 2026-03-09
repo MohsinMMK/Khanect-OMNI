@@ -1,8 +1,11 @@
 # Shared Sidebar Refactor Implementation Plan
 
-> **For Claude:** REQUIRED SUB-SKILL: Use superpowers:executing-plans to implement this plan task-by-task.
+> **STATUS: COMPLETED / SUPERSEDED**  
+> This plan has been superseded by the `UniversalLayout` migration. All personas now use `UniversalLayout` with shared sidebar configuration via `SharedSidebar`.
 
-**Goal:** Refactor provider, fulfillment, and facilities to use the same shared sidebar implementation as admin so all personas stay visually and behaviorally aligned.
+**Original Goal:** Refactor provider, fulfillment, and facilities to use the same shared sidebar implementation as admin so all personas stay visually and behaviorally aligned.
+
+**Outcome:** Instead of refactoring individual AppShells, we created `UniversalLayout` as a single source of truth for all persona layouts. The legacy AppShells (`AppShell.tsx`, `ProviderAppShell.tsx`, `FacilitiesAppShell.tsx`, `FulfillmentAppShell.tsx`) have been removed.
 
 **Architecture:** Create a reusable configurable sidebar component in the shared layout layer and drive persona differences through configuration objects instead of separate implementations. Keep app shells responsible for content/right-rail layout while the shared sidebar owns collapse behavior, header rendering, section labels, nav items, and account menu rendering.
 

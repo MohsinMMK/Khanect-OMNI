@@ -126,20 +126,10 @@ export default function MyPage() {
 
 When creating or modifying layouts:
 
-- [ ] Uses `UniversalLayout` component (not standalone AppShell)
-- [ ] Correct `persona` prop passed
+- [ ] Uses `UniversalLayout` component
+- [ ] Correct `persona` prop passed (`admin`, `provider`, `facilities`, `fulfillment`)
 - [ ] No additional padding on page components (handled by layout)
 - [ ] Run `pnpm run lint:layout` to verify consistency
-
-### Legacy AppShells (Deprecated)
-
-The following AppShells exist for backward compatibility but should migrate to `UniversalLayout`:
-- `AppShell.tsx` 
-- `ProviderAppShell.tsx`
-- `FacilitiesAppShell.tsx`
-- `FulfillmentAppShell.tsx`
-
-**Do not create new AppShells.** Extend `UniversalLayout` instead.
 
 ## Layout Constants (16px Standard)
 

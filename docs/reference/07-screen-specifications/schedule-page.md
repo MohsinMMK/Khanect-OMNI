@@ -41,7 +41,7 @@ SchedulePageContent
 ## Route Integration
 
 - Layout: `src/app/(dashboard)/layout.tsx`
-- Shell: `src/components/shared/layout/AppShell.tsx`
+- Layout Component: `UniversalLayout` with `persona="admin"`
 - RightSidebar: **hidden** on `/schedule` route
 
 ---

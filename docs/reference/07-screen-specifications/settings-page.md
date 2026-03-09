@@ -15,7 +15,7 @@ Last Updated: 2026-02-26
 
 ## Overview
 
-A tabbed settings interface with 5 sections: Profile, Notifications, Security, Appearance, and System. Uses the dashboard AppShell with RightSidebar hidden.
+A tabbed settings interface with 5 sections: Profile, Notifications, Security, Appearance, and System. Uses `UniversalLayout` persona="admin" with RightSidebar hidden.
 
 ---
 
@@ -39,7 +39,7 @@ SettingsPageContent
 ## Route Integration
 
 - Layout: `src/app/(dashboard)/layout.tsx`
-- Shell: `src/components/shared/layout/AppShell.tsx`
+- Layout Component: `UniversalLayout` with `persona="admin"`
 - RightSidebar: **hidden** on `/settings` route
 
 ---

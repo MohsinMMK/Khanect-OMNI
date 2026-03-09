@@ -90,7 +90,7 @@ Returns animation classes for collapsible text labels. Used by NavItem, Settings
 | Element       | Expanded      | Collapsed        | Notes                               |
 | ------------- | ------------- | ---------------- | ----------------------------------- |
 | Sidebar Width | 200px         | 64px             | GSAP animated                       |
-| Position      | Static (flex) | Same             | `shrink-0`, flex layout in AppShell |
+| Position      | Static (flex) | Same             | `shrink-0`, flex layout in UniversalLayout |
 | Height        | `h-screen`    | Same             | Full viewport height                |
 | Border        | `border-r`    | Same             | Right border only                   |
 | Logo area     | `px-4`        | `px-1.5`         | Matches nav container when collapsed|
