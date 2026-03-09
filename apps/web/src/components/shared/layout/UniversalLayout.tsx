@@ -6,6 +6,7 @@ import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar"
 import { TopNavBar } from "./TopNavBar"
 import { CommandPalette } from "@/features/dashboard/components/CommandPalette"
 import { CommandPaletteProvider } from "@/contexts/CommandPaletteContext"
+import { TenantProvider } from "@/features/auth/context/TenantContext"
 import { Toaster } from "@/components/ui/sonner"
 import { cn } from "@/lib/utils"
 
@@ -94,37 +95,39 @@ export function UniversalLayout({ children, persona }: UniversalLayoutProps) {
   const isSchedulePage = pathname?.startsWith("/schedule") || pathname?.startsWith("/provider/schedule")
 
   return (
-    <CommandPaletteProvider>
-      <SidebarProvider>
-        <div className="flex min-h-svh w-full">
-          <SidebarComponent />
-          <SidebarInset>
-            <TopNavBar />
-            {/* 
-              LAYOUT SPACING: 16px (p-4) 
-              This is the single source of truth for content padding.
-              All personas must use this value for consistency.
-              
-              See: docs/reference/02-spacing-and-layout/README.md
-            */}
-            <div className="flex flex-1 min-w-0 overflow-hidden p-4">
-              <main
-                className={cn(
-                  "flex-1 min-w-0",
-                  isSchedulePage ? "overflow-hidden" : "overflow-y-auto"
+    <TenantProvider>
+      <CommandPaletteProvider>
+        <SidebarProvider>
+          <div className="flex min-h-svh w-full">
+            <SidebarComponent />
+            <SidebarInset>
+              <TopNavBar />
+              {/* 
+                LAYOUT SPACING: 16px (p-4) 
+                This is the single source of truth for content padding.
+                All personas must use this value for consistency.
+                
+                See: docs/reference/02-spacing-and-layout/README.md
+              */}
+              <div className="flex flex-1 min-w-0 overflow-hidden p-4">
+                <main
+                  className={cn(
+                    "flex-1 min-w-0",
+                    isSchedulePage ? "overflow-hidden" : "overflow-y-auto"
+                  )}
+                >
+                  <div className="p-0">{children}</div>
+                </main>
+                {shouldShowRightSidebar && RightSidebarComponent && (
+                  <RightSidebarComponent />
                 )}
-              >
-                <div className="p-0">{children}</div>
-              </main>
-              {shouldShowRightSidebar && RightSidebarComponent && (
-                <RightSidebarComponent />
-              )}
-            </div>
-          </SidebarInset>
-        </div>
-        <CommandPalette />
-        <Toaster />
-      </SidebarProvider>
-    </CommandPaletteProvider>
+              </div>
+            </SidebarInset>
+          </div>
+          <CommandPalette />
+          <Toaster />
+        </SidebarProvider>
+      </CommandPaletteProvider>
+    </TenantProvider>
   )
 }
