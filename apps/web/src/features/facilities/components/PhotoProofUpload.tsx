@@ -32,7 +32,7 @@ export function PhotoProofUpload({ onCapture, onCancel }: PhotoProofUploadProps)
               alt="Proof" 
               className="w-full h-full object-cover opacity-80" 
             />
-            <div className="absolute inset-0 flex flex-col items-center justify-center gap-4 bg-black/40 backdrop-blur-[2px]">
+            <div className="absolute inset-0 flex flex-col items-center justify-center gap-4 bg-foreground/40 backdrop-blur-[2px]">
                 <div className="bg-accent rounded-full p-4 shadow-elevated">
                     <Check className="h-8 w-8 text-accent-foreground" />
                 </div>

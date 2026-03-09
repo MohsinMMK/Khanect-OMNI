@@ -7,24 +7,19 @@ export const COLOR_THEME_CHANGED_EVENT = 'color-theme-changed'
 
 export const THEME_OPTIONS = [
   {
-    id: 'black',
-    label: 'Black',
-    preview: { sidebar: '#09090b', background: '#0f172a', accent: '#64748b' },
+    id: 'emerald',
+    label: 'Emerald',
+    preview: { sidebar: 'oklch(1 0 0)', background: 'oklch(1 0 0)', accent: 'oklch(0.508 0.118 165.612)' },
   },
   {
-    id: 'warm',
-    label: 'Warm',
-    preview: { sidebar: '#1c1917', background: '#fafaf9', accent: '#78716c' },
+    id: 'sky',
+    label: 'Sky',
+    preview: { sidebar: 'oklch(1 0 0)', background: 'oklch(1 0 0)', accent: 'oklch(0.5 0.134 242.749)' },
   },
   {
-    id: 'sage',
-    label: 'Sage',
-    preview: { sidebar: '#0f1a14', background: '#f8faf8', accent: '#6b7d72' },
-  },
-  {
-    id: 'rose',
-    label: 'Rose',
-    preview: { sidebar: '#1a0f14', background: '#faf8f9', accent: '#8a6a78' },
+    id: 'teal',
+    label: 'Teal',
+    preview: { sidebar: 'oklch(1 0 0)', background: 'oklch(1 0 0)', accent: 'oklch(0.511 0.096 186.391)' },
   },
 ] as const
 
@@ -32,7 +27,7 @@ export type ColorThemeId = (typeof THEME_OPTIONS)[number]['id']
 
 const THEME_IDS = new Set<ColorThemeId>(THEME_OPTIONS.map(({ id }) => id))
 
-export const DEFAULT_COLOR_THEME: ColorThemeId = 'black'
+export const DEFAULT_COLOR_THEME: ColorThemeId = 'emerald'
 
 export function isColorTheme(value: string): value is ColorThemeId {
   return THEME_IDS.has(value as ColorThemeId)
