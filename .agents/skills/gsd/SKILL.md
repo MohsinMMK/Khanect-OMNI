@@ -1,3 +1,8 @@
+---
+name: gsd
+description: Wrapper skill for the comprehensive GSD project management system in `.claude/get-shit-done/`
+---
+
 # GSD (Get Shit Done) Skill
 
 > Wrapper skill for the comprehensive GSD project management system in `.claude/get-shit-done/`
