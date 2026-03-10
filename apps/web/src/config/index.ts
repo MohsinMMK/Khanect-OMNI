@@ -29,6 +29,9 @@ export const APP_CONFIG = {
     aiAssistant: false,
     darkMode: true,
     multiLanguage: false, // Enable when i18n is ready
+    timeline: {
+      useRealData: process.env.NEXT_PUBLIC_FEATURE_TIMELINE_REAL_DATA === 'true',
+    },
   },
   
   // API Configuration
