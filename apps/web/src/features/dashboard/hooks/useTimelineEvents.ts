@@ -12,6 +12,7 @@ export function useTimelineEvents(selectedDate: Date): UseTimelineEventsReturn {
   const [isLoading, setIsLoading] = useState(true)
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setIsLoading(true)
 
     // TODO: When useRealData is true, fetch from API

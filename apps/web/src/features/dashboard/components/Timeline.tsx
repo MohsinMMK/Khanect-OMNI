@@ -51,7 +51,7 @@ export const Timeline = React.memo(function Timeline({ selectedDate }: TimelineP
     const minutes = now.getMinutes()
     const slotIndex = hours * 2 + minutes / 30
     return slotIndex * SLOT_HEIGHT
-  }, [selectedDate]) // Recalculate when date changes (for demo purposes)
+  }, []) // Calculate once on mount
 
   // Auto-scroll to current time on mount
   useEffect(() => {
@@ -65,7 +65,7 @@ export const Timeline = React.memo(function Timeline({ selectedDate }: TimelineP
       top: Math.max(0, scrollPosition),
       behavior: 'smooth',
     })
-  }, []) // Only on mount
+  }, [currentTimePosition]) // Scroll when position is calculated
 
   const dateString = selectedDate
     ? selectedDate.toLocaleDateString('en-US', { month: 'long', day: 'numeric' })
@@ -125,10 +125,10 @@ export const Timeline = React.memo(function Timeline({ selectedDate }: TimelineP
           style={{ top: `${currentTimePosition}px`, transform: 'translateY(-50%)' }}
         >
           <div className="flex items-center">
-            <span className="w-14 text-xs font-medium text-red-500 text-right pr-2">
+            <span className="w-14 text-xs font-medium text-destructive text-right pr-2">
               {currentTimeString}
             </span>
-            <div className="flex-1 h-0.5 bg-red-500" />
+            <div className="flex-1 h-0.5 bg-destructive" />
           </div>
         </div>
 
