@@ -28,16 +28,25 @@ function isSameDay(left: Date, right: Date): boolean {
 
 export function ProviderRightSidebar() {
   const { tenant, profile, isLoading: isTenantLoading } = useTenant()
-  const [selectedDate, setSelectedDate] = useState<Date | undefined>(new Date())
+  // Initialize as undefined to avoid hydration mismatch
+  // Date will be set on client-side mount
+  const [selectedDate, setSelectedDate] = useState<Date | undefined>(undefined)
+  const [isClient, setIsClient] = useState(false)
+
+  // Set date and client flag on mount to avoid hydration issues
+  useEffect(() => {
+    setSelectedDate(new Date())
+    setIsClient(true)
+  }, [])
   const [appointments, setAppointments] = useState<ProviderSidebarAppointment[]>([])
   const [stats, setStats] = useState<ProviderSidebarStats>(EMPTY_STATS)
   const [isDataLoading, setIsDataLoading] = useState(true)
   const [dataWarning, setDataWarning] = useState<string | null>(null)
 
   const scheduleTitle = useMemo(() => {
-    const activeDate = selectedDate ?? new Date()
-    return isSameDay(activeDate, new Date()) ? "Today's Schedule" : "Schedule"
-  }, [selectedDate])
+    if (!isClient || !selectedDate) return "Schedule"
+    return isSameDay(selectedDate, new Date()) ? "Today's Schedule" : "Schedule"
+  }, [selectedDate, isClient])
 
   const quickStats = useMemo(
     () => [
@@ -49,10 +58,10 @@ export function ProviderRightSidebar() {
   )
 
   useEffect(() => {
-    if (isTenantLoading) return
+    if (isTenantLoading || !selectedDate) return
 
     let isMounted = true
-    const date = selectedDate ?? new Date()
+    const date = selectedDate
 
     const loadSidebarData = async () => {
       if (!tenant?.id || !profile?.id) {
