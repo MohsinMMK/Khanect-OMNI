@@ -92,17 +92,38 @@ const [selectedDate, setSelectedDate] = useState<Date | undefined>(
 
 ### File: `apps/web/src/features/dashboard/components/Timeline.tsx`
 
+### Time Range
+
+- **Hours:** 00:00 - 24:00 (24-hour format)
+- **Slots:** 48 slots × 30 minutes each
+- **Slot Height:** 64px
+- **Total Height:** 3,072px (scrollable)
+
+### Current Time Indicator
+
+- Red horizontal line at current time
+- Shows current time label (HH:mm format)
+- Auto-scrolls to center current time on load
+
+### Event Generation
+
+- Events are generated deterministically based on selected date
+- Same date = same events (for demo consistency)
+- Different dates = different events
+- 3-12 events per day with realistic hospital distribution
+
 ### Layout Measurements
 
 | Element | Size | Notes |
 |---------|------|-------|
 | Container | Full width | Flex row layout |
-| Time Column | `w-12` (48px) | Fixed width, centered text |
+| Time Column | `w-14` (56px) | Fixed width, 24h labels |
 | Events Column | `flex-1 ml-2` | Fills remaining space |
-| Slot Height | `88px` (`h-22`) | Each 30-min interval |
-| Card Gap | `6px` | Subtracted from card height |
-| Card Padding | `p-3` | Internal padding |
-| Card Radius | `rounded-xl` | 12px border radius |
+| Slot Height | `64px` | Each 30-min interval |
+| Card Gap | `4px` | Subtracted from card height |
+| Card Padding | `p-2` | Internal padding |
+| Card Radius | `rounded-lg` | 8px border radius |
+| Timeline Height | `400px` | Scrollable container |
 
 ### Time Column Structure
 
