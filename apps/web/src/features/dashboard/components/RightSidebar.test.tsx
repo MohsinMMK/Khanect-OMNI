@@ -13,10 +13,11 @@ describe('RightSidebar', () => {
     vi.useRealTimers()
   })
 
-  it('renders the fixed dashboard mock date instead of the current runtime date', () => {
+  it('renders the current date from system time', () => {
     render(<RightSidebar />)
 
-    expect(screen.getByText('March 2026')).toBeInTheDocument()
-    expect(screen.getByRole('heading', { name: 'March 9' })).toBeInTheDocument()
+    // January 2027 based on the mocked system time
+    expect(screen.getByText('January 2027')).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'January 15' })).toBeInTheDocument()
   })
 })
