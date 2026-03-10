@@ -27,9 +27,9 @@
     "test:coverage": "vitest run --coverage"
   },
   "devDependencies": {
-    "@types/node": "^25.3.3",
-    "eslint": "^10.0.2",
-    "nx": "^22.5.3",
+    "@types/node": "^25.4.0",
+    "eslint": "^10.0.3",
+    "nx": "^22.5.4",
     "typescript": "^5.9.3",
     "vitest": "^4.0.18"
   },

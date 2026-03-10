@@ -50,7 +50,7 @@ export function useAuth(): UseAuthReturn {
   const [error, setError] = useState<Error | null>(null);
   
   // Refs for managing intervals and state
-  const refreshIntervalRef = useRef<NodeJS.Timeout | null>(null);
+  const refreshIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const appStateRef = useRef<AppStateStatus>(AppState.currentState);
   const isMountedRef = useRef(true);
 
