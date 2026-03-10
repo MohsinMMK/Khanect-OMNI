@@ -28,20 +28,21 @@ function isSameDay(left: Date, right: Date): boolean {
 
 export function ProviderRightSidebar() {
   const { tenant, profile, isLoading: isTenantLoading } = useTenant()
+  
   // Initialize as undefined to avoid hydration mismatch
   // Date will be set on client-side mount
   const [selectedDate, setSelectedDate] = useState<Date | undefined>(undefined)
   const [isClient, setIsClient] = useState(false)
+  const [appointments, setAppointments] = useState<ProviderSidebarAppointment[]>([])
+  const [stats, setStats] = useState<ProviderSidebarStats>(EMPTY_STATS)
+  const [isDataLoading, setIsDataLoading] = useState(true)
+  const [dataWarning, setDataWarning] = useState<string | null>(null)
 
   // Set date and client flag on mount to avoid hydration issues
   useEffect(() => {
     setSelectedDate(new Date())
     setIsClient(true)
   }, [])
-  const [appointments, setAppointments] = useState<ProviderSidebarAppointment[]>([])
-  const [stats, setStats] = useState<ProviderSidebarStats>(EMPTY_STATS)
-  const [isDataLoading, setIsDataLoading] = useState(true)
-  const [dataWarning, setDataWarning] = useState<string | null>(null)
 
   const scheduleTitle = useMemo(() => {
     if (!isClient || !selectedDate) return "Schedule"
@@ -57,6 +58,7 @@ export function ProviderRightSidebar() {
     [stats]
   )
 
+  // Load schedule data when date or tenant changes
   useEffect(() => {
     if (isTenantLoading || !selectedDate) return
 
@@ -109,6 +111,60 @@ export function ProviderRightSidebar() {
     }
   }, [isTenantLoading, tenant?.id, profile?.id, selectedDate])
 
+  // Handle date selection from calendar
+  const handleDateSelect = (date: Date | undefined) => {
+    setSelectedDate(date)
+  }
+
+  // Handle new appointment button click
+  const handleNewAppointment = () => {
+    // TODO: Implement new appointment modal/navigation
+    console.log("New appointment clicked")
+  }
+
+  // Handle calendar icon button click
+  const handleCalendarView = () => {
+    // TODO: Navigate to full calendar view
+    console.log("Calendar view clicked")
+  }
+
+  // Show loading state while initializing
+  if (!isClient || !selectedDate) {
+    return (
+      <aside className="shrink-0 bg-background flex flex-col h-full w-fit">
+        <div className="flex-1 overflow-y-auto p-6 flex flex-col gap-4 scrollbar-hide">
+          {/* Calendar Skeleton */}
+          <div className="w-fit">
+            <div className="h-[280px] w-[280px] bg-muted/50 rounded-lg animate-pulse" />
+            <div className="flex gap-2 mt-6">
+              <div className="flex-1 h-8 bg-muted/50 rounded-lg animate-pulse" />
+              <div className="h-8 w-8 bg-muted/50 rounded-lg animate-pulse" />
+            </div>
+          </div>
+          <div className="h-px bg-border" />
+          {/* Schedule Skeleton */}
+          <div>
+            <div className="h-4 w-32 bg-muted/50 rounded animate-pulse mb-3" />
+            <div className="flex flex-col gap-2">
+              <div className="h-16 bg-muted/50 rounded-lg animate-pulse" />
+              <div className="h-16 bg-muted/50 rounded-lg animate-pulse" />
+            </div>
+          </div>
+          <div className="h-px bg-border" />
+          {/* Stats Skeleton */}
+          <div>
+            <div className="h-4 w-24 bg-muted/50 rounded animate-pulse mb-3" />
+            <div className="grid grid-cols-3 gap-2">
+              <div className="h-20 bg-muted/50 rounded-lg animate-pulse" />
+              <div className="h-20 bg-muted/50 rounded-lg animate-pulse" />
+              <div className="h-20 bg-muted/50 rounded-lg animate-pulse" />
+            </div>
+          </div>
+        </div>
+      </aside>
+    )
+  }
+
   return (
     <aside className="shrink-0 bg-background flex flex-col h-full w-fit">
       <div className="flex-1 overflow-y-auto p-6 flex flex-col gap-4 scrollbar-hide">
@@ -117,8 +173,9 @@ export function ProviderRightSidebar() {
           <Calendar
             mode="single"
             showWeekNumber
+            month={selectedDate}
             selected={selectedDate}
-            onSelect={setSelectedDate}
+            onSelect={handleDateSelect}
             formatters={{ formatWeekNumberHeader: () => "W" }}
             classNames={{ week_number_header: "text-muted-foreground/20 text-xs font-medium" }}
           />
@@ -128,11 +185,17 @@ export function ProviderRightSidebar() {
             <Button
               size="sm"
               className="flex-1 gap-2 bg-foreground text-background hover:bg-foreground/90 rounded-lg"
+              onClick={handleNewAppointment}
             >
               <Plus className="h-4 w-4" />
               New Appointment
             </Button>
-            <Button variant="outline" size="icon" className="h-8 w-8">
+            <Button 
+              variant="outline" 
+              size="icon" 
+              className="h-8 w-8"
+              onClick={handleCalendarView}
+            >
               <CalendarIcon className="h-4 w-4" />
             </Button>
           </div>
@@ -164,13 +227,14 @@ export function ProviderRightSidebar() {
                 <div
                   key={apt.id}
                   className={cn(
-                    "p-3 rounded-lg border transition-colors",
+                    "p-3 rounded-lg border transition-colors cursor-pointer",
                     apt.status === "in-progress"
                       ? "bg-accent/10 border-accent"
                       : apt.status === "completed"
                       ? "bg-muted/50 border-transparent opacity-60"
                       : "bg-card border-border hover:border-muted-foreground/30"
                   )}
+                  onClick={() => console.log("Appointment clicked:", apt.id)}
                 >
                   <div className="flex items-start justify-between">
                     <div>
@@ -197,7 +261,8 @@ export function ProviderRightSidebar() {
             {quickStats.map((stat) => (
               <div
                 key={stat.label}
-                className="p-3 rounded-lg bg-muted/50 text-center"
+                className="p-3 rounded-lg bg-muted/50 text-center cursor-pointer hover:bg-muted transition-colors"
+                onClick={() => console.log("Stat clicked:", stat.label)}
               >
                 <stat.icon className="h-4 w-4 mx-auto mb-1 text-muted-foreground" />
                 <p className="text-lg font-semibold">{stat.value}</p>

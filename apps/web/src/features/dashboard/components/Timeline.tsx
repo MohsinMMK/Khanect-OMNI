@@ -81,8 +81,14 @@ const iconComponents = {
   activity: Activity,
 }
 
-export const Timeline = React.memo(function Timeline() {
-  const dateString = DASHBOARD_REFERENCE_DATE_LABEL
+interface TimelineProps {
+  selectedDate?: Date
+}
+
+export const Timeline = React.memo(function Timeline({ selectedDate }: TimelineProps) {
+  const dateString = selectedDate 
+    ? selectedDate.toLocaleDateString('en-US', { month: 'long', day: 'numeric' })
+    : DASHBOARD_REFERENCE_DATE_LABEL
 
   return (
     <div>
@@ -97,7 +103,12 @@ export const Timeline = React.memo(function Timeline() {
           <span className="w-12 text-center text-muted-foreground">Time</span>
           <span className="ml-2 font-medium text-foreground">Today&apos;s timeline</span>
         </div>
-        <Button variant="outline" size="sm" className="h-7 gap-1 text-xs">
+        <Button 
+          variant="outline" 
+          size="sm" 
+          className="h-7 gap-1 text-xs"
+          onClick={() => console.log("Filter clicked")}
+        >
           All
           <ChevronDown className="h-3 w-3" />
         </Button>
@@ -142,8 +153,16 @@ export const Timeline = React.memo(function Timeline() {
             return (
               <div
                 key={event.id}
-                className="group absolute left-0 right-0 rounded-xl border border-border bg-card shadow-elevated p-3 overflow-hidden transition-all duration-200 hover:-translate-y-0.5 hover:border-border/80 hover:shadow-xl"
+                className="group absolute left-0 right-0 rounded-xl border border-border bg-card shadow-elevated p-3 overflow-hidden transition-all duration-200 hover:-translate-y-0.5 hover:border-border/80 hover:shadow-xl cursor-pointer"
                 style={{ top: `${topPosition}px`, height: `${cardHeight}px` }}
+                onClick={() => console.log("Event clicked:", event.id, event.title)}
+                role="button"
+                tabIndex={0}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    console.log("Event clicked via keyboard:", event.id, event.title)
+                  }
+                }}
               >
                 {/* Decorative blur orbs - same as bento cards */}
                 <div aria-hidden="true" className="pointer-events-none absolute -right-10 -top-10 h-24 w-24 rounded-full bg-foreground/5 blur-3xl transition-opacity duration-200 group-hover:opacity-90" />
