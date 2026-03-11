@@ -4,6 +4,7 @@ import "./globals.css";
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { ThemeProvider } from "@/components/shared/providers/ThemeProvider";
+import { TRPCProvider } from "@/lib/trpc/react";
 import { cn } from "@/lib/utils";
 
 const outfit = Outfit({ subsets: ["latin"], variable: "--font-sans" });
@@ -33,14 +34,16 @@ export default function RootLayout({
       className={cn("font-sans", outfit.variable)}
     >
       <body className={`${outfit.variable} font-sans antialiased relative`}>
-        <ThemeProvider attribute="class" defaultTheme="light" enableSystem>
-          <TooltipProvider>
-            <div className="isolate relative flex min-h-svh flex-col">
-              {children}
-            </div>
-          </TooltipProvider>
-          <Toaster />
-        </ThemeProvider>
+        <TRPCProvider>
+          <ThemeProvider attribute="class" defaultTheme="light" enableSystem>
+            <TooltipProvider>
+              <div className="isolate relative flex min-h-svh flex-col">
+                {children}
+              </div>
+            </TooltipProvider>
+            <Toaster />
+          </ThemeProvider>
+        </TRPCProvider>
       </body>
     </html>
   );
