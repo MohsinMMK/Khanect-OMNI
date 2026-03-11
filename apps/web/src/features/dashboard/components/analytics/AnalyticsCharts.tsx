@@ -19,16 +19,26 @@ import {
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card"
 
 // --- Mock Data Generators (Simulated) ---
-// Use static date for SSR compatibility with cacheComponents
-const STATIC_DATE = new Date('2026-03-11T00:00:00Z')
+// Use static data for SSR compatibility with cacheComponents
+// Dynamic data will be used on client side only
 
-const generateTrendData = (days = 30, useStaticDate = false) => {
-  const baseDate = useStaticDate ? STATIC_DATE.getTime() : Date.now()
-  return Array.from({ length: days }, (_, i) => ({
-    date: new Date(baseDate - (days - 1 - i) * 24 * 60 * 60 * 1000).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }),
-    occupancy: 65 + Math.floor(Math.random() * 25), // 65-90%
-    revenue: 40000 + Math.floor(Math.random() * 15000),
-  }))
+// Seeded pseudo-random for consistent SSR/CSR
+const seededRandom = (seed: number) => {
+  const x = Math.sin(seed++) * 10000
+  return x - Math.floor(x)
+}
+
+const generateTrendData = (days = 30, seedOffset = 0) => {
+  return Array.from({ length: days }, (_, i) => {
+    const seed = i + seedOffset
+    // Use static date for SSR consistency
+    const baseDate = new Date('2026-03-11T00:00:00Z').getTime()
+    return {
+      date: new Date(baseDate - (days - 1 - i) * 24 * 60 * 60 * 1000).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }),
+      occupancy: 65 + Math.floor(seededRandom(seed) * 25), // 65-90%
+      revenue: 40000 + Math.floor(seededRandom(seed + 1000) * 15000),
+    }
+  })
 }
 
 const DEPARTMENT_DATA = [
@@ -59,10 +69,8 @@ const CHART_TOOLTIP_CONTENT_SHADOW = "0 4px 6px -1px color-mix(in oklch, var(--m
 const CHART_TOOLTIP_CONTENT_SHADOW_ALT = "0 10px 15px -3px color-mix(in oklch, var(--muted-foreground) 24%, transparent)"
 
 export function OccupancyTrendChart({ title, description, className }: ChartProps) {
+  const data = React.useMemo(() => generateTrendData(14), [])
   const [mounted, setMounted] = React.useState(false)
-  
-  // Use static date for SSR, dynamic date on client
-  const data = React.useMemo(() => generateTrendData(14, !mounted), [mounted])
 
   React.useEffect(() => {
     setMounted(true)
