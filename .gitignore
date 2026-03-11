@@ -78,3 +78,16 @@ apps/mobile-staff/AuthKey_*.p8
 .mcp.json
 .codex-web-dev.log
 .codex/logs/
+.pnpm-store/
+.python-version
+.npmrc
+debug.log
+tmp-*.txt
+.continue-here.md
+
+# bun (project uses pnpm)
+bun.lock
+
+# package build outputs (rebuilt by Nx pipeline)
+packages/shared/dist/
+packages/api-client/dist/
