@@ -21,6 +21,8 @@
     "audit:shadcn": "node ../../scripts/audit-shadcn-compliance.mjs"
   },
   "dependencies": {
+    "@ai-sdk/openai-compatible": "^2.0.35",
+    "@ai-sdk/react": "^3.0.118",
     "@base-ui-components/react": "1.0.0-rc.0",
     "@base-ui/react": "^1.2.0",
     "@dnd-kit/core": "^6.3.1",
@@ -31,12 +33,17 @@
     "@khanect/shared": "workspace:*",
     "@phosphor-icons/react": "^2.1.10",
     "@remixicon/react": "^4.9.0",
+    "@scalar/api-reference-react": "^0.9.6",
     "@sentry/nextjs": "^10.43.0",
     "@supabase/ssr": "^0.9.0",
     "@supabase/supabase-js": "^2.99.0",
     "@tabler/icons-react": "^3.40.0",
+    "@tanstack/react-query": "^5.90.21",
     "@trpc/client": "^11.12.0",
+    "@trpc/react-query": "^11.12.0",
     "@trpc/server": "^11.12.0",
+    "ai": "^6.0.116",
+    "babel-plugin-react-compiler": "19.0.0-beta-af1b7da-20250417",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "cmdk": "^1.1.1",
@@ -58,6 +65,7 @@
     "zod": "^4.3.6"
   },
   "devDependencies": {
+    "@playwright/test": "^1.58.2",
     "@tailwindcss/postcss": "^4",
     "@testing-library/jest-dom": "^6.6.0",
     "@testing-library/react": "^16.0.0",

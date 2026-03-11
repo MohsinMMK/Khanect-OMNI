@@ -6,6 +6,8 @@ const nextConfig: NextConfig = {
   turbopack: {
     root: path.resolve(__dirname, '../..'),
   },
+  reactCompiler: true,
+  cacheComponents: true,
   images: {
     remotePatterns: [
       {
