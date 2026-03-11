@@ -7,7 +7,7 @@ const nextConfig: NextConfig = {
     root: path.resolve(__dirname, '../..'),
   },
   reactCompiler: true,
-  cacheComponents: true,
+  // cacheComponents: true, // Disabled - requires fixing Date.now()/new Date() in client components
   images: {
     remotePatterns: [
       {
