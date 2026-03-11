@@ -85,6 +85,10 @@ debug.log
 tmp-*.txt
 .continue-here.md
 
+# encore generated files
+services/backend/.encore/
+services/backend/**/encore.gen.go
+
 # bun (project uses pnpm)
 bun.lock
 
