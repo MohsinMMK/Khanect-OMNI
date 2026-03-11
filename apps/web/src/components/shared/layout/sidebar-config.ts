@@ -17,6 +17,8 @@ import {
   RiGroupLine,
   RiHomeFill,
   RiHomeLine,
+  RiTeamFill,
+  RiTeamLine,
 } from "@remixicon/react"
 import type { ComponentType } from "react"
 
@@ -54,6 +56,7 @@ export const adminSidebarConfig: SharedSidebarConfig = {
       label: "General",
       items: [
         { href: "/dashboard", label: "Dashboard", icon: RiHomeLine, activeIcon: RiHomeFill, match: "root-or-exact" },
+        { href: "/staff", label: "Staff", icon: RiTeamLine, activeIcon: RiTeamFill },
         { href: "/schedule", label: "Schedule", icon: RiCalendarScheduleLine, activeIcon: RiCalendarScheduleFill },
         { href: "/patients", label: "Patients", icon: RiGroupLine, activeIcon: RiGroupFill },
         { href: "/statistics", label: "Statistics & reports", icon: RiBarChartBoxLine, activeIcon: RiBarChartBoxFill },
