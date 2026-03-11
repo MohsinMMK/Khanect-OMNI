@@ -40,6 +40,14 @@ jobs:
           node-version: 22
           cache: pnpm
 
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build shared packages
+        run: |
+          pnpm --filter @khanect/shared run build
+          pnpm --filter @khanect/api-client run build
+
       - name: Install Vercel CLI
         run: pnpm add --global vercel@latest
 
@@ -71,6 +79,14 @@ jobs:
         with:
           node-version: 22
           cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build shared packages
+        run: |
+          pnpm --filter @khanect/shared run build
+          pnpm --filter @khanect/api-client run build
 
       - name: Install Vercel CLI
         run: pnpm add --global vercel@latest
