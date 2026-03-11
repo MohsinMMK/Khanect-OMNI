@@ -58,14 +58,7 @@ export function UniversalLayout({ children, persona }: UniversalLayoutProps) {
   const shouldShowRightSidebar = (() => {
     switch (persona) {
       case "admin":
-        return (
-          !pathname?.startsWith("/patients") &&
-          !pathname?.startsWith("/schedule") &&
-          !pathname?.startsWith("/statistics") &&
-          !pathname?.startsWith("/settings") &&
-          !pathname?.startsWith("/documents") &&
-          !pathname?.startsWith("/billing")
-        )
+        return false
       case "provider":
         return (
           !pathname?.startsWith("/provider/schedule") &&
