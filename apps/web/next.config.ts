@@ -32,3 +32,5 @@ const configWithSentry =
 
 export default configWithSentry
 // Deployment test: 2026-03-11 22:08:48
+
+// Vercel deployment fix verified
