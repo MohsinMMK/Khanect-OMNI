@@ -33,6 +33,11 @@ jobs:
 
       - run: pnpm install --frozen-lockfile
 
+      - name: Build shared packages
+        run: |
+          pnpm --filter @khanect/shared run build
+          pnpm --filter @khanect/api-client run build
+
       - name: Run ${{ matrix.target }}
         run: pnpm nx run-many -t ${{ matrix.target }} --all --exclude=backend
 
