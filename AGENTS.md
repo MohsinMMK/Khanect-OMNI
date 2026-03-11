@@ -36,7 +36,7 @@
 pnpm nx run-many -t lint,typecheck,test,build --all    # Full gate
 pnpm --filter @khanect/web run lint                    # Web lint
 pnpm --filter @khanect/web run typecheck               # Web typecheck
-pnpm --filter @khanect/web exec vitest run             # Web tests (208 tests)
+pnpm --filter @khanect/web exec vitest run             # Web tests (218 tests)
 pnpm --filter @khanect/web run build                   # Web build
 
 # Development
@@ -63,7 +63,7 @@ pnpm run audit:hardcoded                               # Find hardcoded values
 | Shared UI components | `apps/web/src/components/ui/` |
 | Layout system | `apps/web/src/components/shared/layout/UniversalLayout.tsx` |
 | Config system | `apps/web/src/config/` |
-| Design tokens | `apps/web/src/styles/globals.css` |
+| Design tokens | `apps/web/src/app/globals.css` |
 | OpenFGA model | `config/openfga/authorization-model.fga` |
 
 ---
@@ -201,16 +201,18 @@ Invoke skills by reading their `SKILL.md` before starting related work:
 
 ---
 
-## Current State (2026-03-10)
+## Current State (2026-03-11)
 
-- ✅ Phases 1-7 complete
-- ✅ UniversalLayout system deployed (16px standard)
-- ✅ shadcn/Base UI compliance achieved (150+ fixes)
-- ✅ 208 tests passing
-- ✅ Config system, feature flags, i18n implemented
-- ⏸️ Phase 6 (self-hosted Supabase) blocked on DigitalOcean credentials
-- ⏸️ Mobile EAS credentials pending
-- ⏸️ OpenFGA enforce staging rehearsal pending external operator
+- Phases 1-7 complete
+- UniversalLayout system deployed (16px standard)
+- shadcn/Base UI compliance achieved (150+ fixes)
+- 218 tests passing (39 web test files)
+- Config system, feature flags, i18n implemented
+- Supported-latest dependency refresh merged (React 19.2.4, tRPC ^11.12.0, Supabase ^2.99.0, Expo ~55.0.5)
+- Repo gitignore cleaned: bun.lock, dist/, encore generated files, local tooling all properly ignored
+- Phase 6 (self-hosted Supabase) blocked on DigitalOcean credentials
+- Mobile EAS credentials pending
+- OpenFGA enforce staging rehearsal pending external operator
 
 ---
 

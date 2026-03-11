@@ -1,6 +1,6 @@
 # Technology Stack
 
-**Analysis Date:** 2026-03-10
+**Analysis Date:** 2026-03-11
 **Version Source:** `package.json` (root + per-app), `apps/web/components.json`, `services/backend/go.mod`, `infra/terraform/*.tf`
 
 ## Monorepo and Tooling
@@ -10,30 +10,30 @@
 | Workspace manager | pnpm workspaces | - | `pnpm-workspace.yaml`, `pnpm-lock.yaml` |
 | Task runner | Nx | - | `nx.json`, `project.json` per workspace |
 | TypeScript | TypeScript | `^5.9.3` | root `package.json` |
-| Linting | ESLint | `^10.0.2` (root), `^9` (web) | root + web `package.json` |
+| Linting | ESLint | `^10.0.3` (root), `^9` (web) | root + web `package.json` |
 | Test runner | Vitest | `^4.0.18` | root `package.json` |
-| Node typings | `@types/node` | `^25.3.3` (root), `^22` (web) | root + web `package.json` |
+| Node typings | `@types/node` | `^25.4.0` (root), `^22` (web) | root + web `package.json` |
 
 ## Web App (`apps/web`)
 
 | Area | Package | Version |
 | --- | --- | --- |
 | Framework | `next` | `16.1.6` |
-| UI runtime | `react` | `19.2.3` |
-| DOM runtime | `react-dom` | `19.2.3` |
+| UI runtime | `react` | `19.2.4` |
+| DOM runtime | `react-dom` | `19.2.4` |
 | Styling | `tailwindcss` | `^4.2.1` |
-| Registry tooling | `shadcn` | `^4.0.2` |
+| Registry tooling | `shadcn` | `^4.0.3` |
 | Shared primitive wrappers | `@base-ui-components/react` | `1.0.0-rc.0` |
 | UI primitives | `@base-ui/react` | `^1.2.0` |
 | Icon library | `@phosphor-icons/react` | `^2.1.10` |
 | Secondary icon packages | `@remixicon/react`, `@tabler/icons-react`, `lucide-react` | installed; local app imports should route through wrapper where expected |
 | Font package | `@fontsource-variable/dm-sans` | `^5.2.8` |
 | Validation | `zod` | `^4.3.6` |
-| tRPC client | `@trpc/client` | `^11.7.1` |
-| tRPC server | `@trpc/server` | `^11.7.1` |
-| Supabase client | `@supabase/supabase-js` | `^2.97.0` |
-| Error tracking | `@sentry/nextjs` | `^10.39.0` |
-| Charts | `recharts` | `^3.7.0` |
+| tRPC client | `@trpc/client` | `^11.12.0` |
+| tRPC server | `@trpc/server` | `^11.12.0` |
+| Supabase client | `@supabase/supabase-js` | `^2.99.0` |
+| Error tracking | `@sentry/nextjs` | `^10.43.0` |
+| Charts | `recharts` | `^3.8.0` |
 
 Web UI notes:
 
@@ -49,8 +49,8 @@ Web UI notes:
 
 | Area | Package | Version |
 | --- | --- | --- |
-| Framework | `expo` | `~55.0.0` |
-| Router | `expo-router` | `~55.0.0` |
+| Framework | `expo` | `~55.0.5` |
+| Router | `expo-router` | `~55.0.4` |
 | UI runtime | `react` | `19.2.0` |
 | Native runtime | `react-native` | `0.83.2` |
 | Styling | `nativewind` | `^4.1.0` |
@@ -61,8 +61,8 @@ Web UI notes:
 
 | Area | Package | Version |
 | --- | --- | --- |
-| Framework | `expo` | `~55.0.0` |
-| Router | `expo-router` | `~55.0.0` |
+| Framework | `expo` | `~55.0.5` |
+| Router | `expo-router` | `~55.0.4` |
 | UI runtime | `react` | `19.2.0` |
 | Native runtime | `react-native` | `0.83.2` |
 | Styling | `nativewind` | `^4.1.0` |
@@ -75,15 +75,15 @@ Web UI notes:
 | Area | Package | Version |
 | --- | --- | --- |
 | Validation | `zod` | `^4.3.6` |
-| Auth/data | `@supabase/supabase-js` | `^2.97.0` |
+| Auth/data | `@supabase/supabase-js` | `^2.99.0` |
 | TypeScript | `typescript` | `^5.9.3` |
 
 ### `packages/api-client` (`@khanect/api-client`)
 
 | Area | Package | Version |
 | --- | --- | --- |
-| tRPC client | `@trpc/client` | `^11.7.1` |
-| tRPC server | `@trpc/server` | `^11.7.1` |
+| tRPC client | `@trpc/client` | `^11.12.0` |
+| tRPC server | `@trpc/server` | `^11.12.0` |
 | Validation | `zod` | `^4.3.6` |
 
 Exports: tRPC client factory, Zod schemas, typed mobile contract (`mobile-contract.ts`) with compile-time typecheck guard.

@@ -1,6 +1,6 @@
 # Testing and Verification
 
-**Analysis Date:** 2026-03-10
+**Analysis Date:** 2026-03-11
 
 ## Test Layers
 
@@ -9,7 +9,7 @@
 - **Config:** Root `vitest.config.ts` + `apps/web/vitest.config.ts`
 - **Environment:** jsdom (web components), node (packages)
 - **Libraries:** `@testing-library/react`, `@testing-library/jest-dom`
-- **Current verified run (2026-03-10):** `36` test files, `202` tests
+- **Current verified run (2026-03-11):** `39` test files, `218` tests
 
 Representative suites:
 
@@ -95,7 +95,7 @@ Focused regression coverage:
 
 - **Location:** `services/backend/agent/`
 - **Coverage:** API compatibility, query runtime routing, booking confirmations, safety, tools, Retell webhook flow, queued notifications, triage, types
-- **Test files:** `api_test.go`, `booking_test.go`, `booking_confirmation_service_test.go`, `confirmation_test.go`, `genkit_test.go`, `notification_queue_test.go`, `notification_test.go`, `query_api_test.go`, `query_test.go`, `retell_test.go`, `safety_test.go`, `tools_test.go`, `triage_test.go`, `types_test.go`
+- **Test files (14):** `api_test.go`, `booking_test.go`, `booking_confirmation_service_test.go`, `confirmation_test.go`, `genkit_test.go`, `notification_queue_test.go`, `notification_test.go`, `query_api_test.go`, `query_test.go`, `retell_test.go`, `safety_test.go`, `tools_test.go`, `triage_test.go`, `types_test.go`
 
 ## CI/CD Integration
 

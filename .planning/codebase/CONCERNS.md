@@ -1,7 +1,7 @@
 # Codebase Concerns
 
-**Analysis Date:** 2026-03-10
-**Post:** Web theme/token cleanup, route-prop fixes, lint cleanup, and docs refresh completed. Web gates are green locally and on GitHub. External deployment prerequisites still block full rollout.
+**Analysis Date:** 2026-03-11
+**Post:** Web theme/token cleanup, route-prop fixes, lint cleanup, docs refresh, supported-latest dependency refresh (PR #2), and repo gitignore cleanup all completed. Web gates are green locally and on GitHub. External deployment prerequisites still block full rollout.
 
 ## High-Priority Concerns
 
@@ -39,3 +39,7 @@
 - Next.js page prop typing issues on statistics and provider patient routes were fixed.
 - `scripts/run-web-command.mjs` was hardened so web commands prefer the local Next CLI and fall back cleanly when needed.
 - GitHub web CI gates for the latest web cleanup passed under the `Deploy Staging` workflow on 2026-03-10.
+- Supported-latest dependency refresh landed via PR #2 on 2026-03-11: React 19.2.4, tRPC ^11.12.0, Supabase ^2.99.0, Expo ~55.0.5, Sentry ^10.43.0, recharts ^3.8.0, and other bumps. All 8 CI checks passed green.
+- `NodeJS.Timeout` type incompatibility fixed in both mobile apps' `useAuth.ts` using portable `ReturnType<typeof setInterval>`.
+- Repo gitignore cleaned up: `bun.lock` untracked (project uses pnpm), `packages/*/dist/` untracked (Nx rebuilds), encore generated files ignored, local tooling files (`.pnpm-store/`, `.python-version`, `.npmrc`, temp files) ignored.
+- Web test suite grew from 36 files / 202 tests to 39 files / 218 tests.

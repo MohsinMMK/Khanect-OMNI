@@ -1,7 +1,7 @@
 # Architecture
 
-**Analysis Date:** 2026-03-10
-**Scope:** Current local workspace snapshot (`D:\Khanect OMNI`) after phases 1-7 plus the March 9-10 dashboard/theme cleanup, route-prop fixes, lint cleanup, and web runner hardening
+**Analysis Date:** 2026-03-11
+**Scope:** Current local workspace snapshot (`D:\Khanect OMNI`) after phases 1-7, the March 9-10 dashboard/theme cleanup, the March 11 supported-latest dependency refresh (PR #2), and the repo gitignore cleanup
 
 ## System Overview
 
@@ -138,4 +138,4 @@ Operationally, `deploy-staging.yaml` now acts as the most reliable gate signal f
 - Go: stdlib tests in `services/backend/**/*_test.go`
 - integration: `services/backend/test/integration/`
 
-Agent-specific coverage now lives in 15 test files covering API, booking, confirmations, genkit, notifications, query, retell, safety, tools, triage, and types.
+Agent-specific coverage now lives in 14 test files covering API, booking, confirmations, genkit, notifications, query, retell, safety, tools, triage, and types.

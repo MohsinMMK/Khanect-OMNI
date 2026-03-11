@@ -1,6 +1,6 @@
 # Coding Conventions
 
-**Analysis Date:** 2026-03-10
+**Analysis Date:** 2026-03-11
 
 ## Repository-Level Conventions
 
@@ -45,6 +45,14 @@
 - **Tests:** table-driven where useful, co-located `*_test.go`
 - **Routing:** Encore annotations such as `//encore:api method=POST path=/resource auth`
 - **Middleware chain:** Auth -> Tenant -> RBAC -> Handler
+
+## Source Control Hygiene
+
+- **Build outputs:** `packages/*/dist/` is gitignored — Nx rebuilds them in the pipeline.
+- **Lockfiles:** Only `pnpm-lock.yaml` is tracked. `bun.lock` is gitignored.
+- **Generated files:** Encore-generated files (`encore.gen.go`, `.encore/`) are gitignored.
+- **Local tooling:** `.pnpm-store/`, `.python-version`, `.npmrc`, `debug.log`, and temp files are gitignored.
+- **Commits:** Conventional commits (`feat`, `fix`, `refactor`, `test`, `docs`, `chore`) with scope.
 
 ## Security and Tenant Boundaries
 

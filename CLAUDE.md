@@ -31,7 +31,7 @@ Client (web/mobile) -> /api/trpc -> tRPC routers -> service modules (lib/) -> Su
                                        -> /api/ai/* compatibility endpoints on the Go agent service
 ```
 
-- **Web:** Next.js 16.1.6 dashboard (`apps/web/`) with React 19.2.3
+- **Web:** Next.js 16.1.6 dashboard (`apps/web/`) with React 19.2.4
 - **Mobile:** Expo 55 / React Native 0.83.2 - patient (`apps/mobile-patient/`) + staff (`apps/mobile-staff/`)
 - **Backend:** Go 1.24.1 modular monolith with Encore.go v1.52.1 (`services/backend/`)
 - **AI:** Go `agent` service inside the Encore backend (`services/backend/agent/`) using Genkit v1.4.0
@@ -64,15 +64,17 @@ Client (web/mobile) -> /api/trpc -> tRPC routers -> service modules (lib/) -> Su
 
 `auth`, `tenant`, `rbac`, `patients`, `appointments`, `billing`, `inventory`, `reports`, `abdm`, `jobs`, `security`, `observability`, `agent` - each with its own `migrations/` directory.
 
-## Current State (2026-03-10)
+## Current State (2026-03-11)
 
-Phases 1-7 complete. The Go `agent` service serves Retell-compatible `/api/ai/*` endpoints. OpenFGA parity gaps are closed. Mobile apps use typed shared contract. The March 2026 web cleanup batches also landed:
+Phases 1-7 complete. The Go `agent` service serves Retell-compatible `/api/ai/*` endpoints. OpenFGA parity gaps are closed. Mobile apps use typed shared contract. Recent work:
 
 - shared admin/provider dashboard control-tower UI
 - mock-data adapters for dashboard development
 - shadcn/Base UI token cleanup across dashboard, patients, schedule, statistics, settings, billing, fulfillment, and marketing
 - route prop contract fixes for Next.js 16 page typing
 - lint warning cleanup for the web target
+- **Supported-latest dependency refresh** (PR #2): React 19.2.4, tRPC ^11.12.0, Supabase ^2.99.0, Expo ~55.0.5, Sentry ^10.43.0, recharts ^3.8.0
+- **Repo gitignore cleanup:** `bun.lock` untracked (project uses pnpm), `packages/*/dist/` untracked (Nx rebuilds), encore generated files and local tooling files ignored
 
 ### Remaining work
 - **Phase 6:** Self-hosted Supabase on DOKS BLR1 (blocked on DigitalOcean credentials)
@@ -81,7 +83,6 @@ Phases 1-7 complete. The Go `agent` service serves Retell-compatible `/api/ai/*`
 - **GitHub deploy secrets:** `DIGITALOCEAN_ACCESS_TOKEN`, `DOKS_CLUSTER_ID`, and `ENCORE_AUTH_KEY` are still required for full staging deploy execution in Actions
 
 ### Known tech debt
-- Web production builds still emit non-blocking Sentry/OpenTelemetry webpack warnings during instrumentation bundling
 - OpenFGA publish and tuple sync are still manual even though the repo owns `config/openfga/` artifacts and a release preflight
 - Some live routes remain intentionally outside the OpenFGA surface (`mobile.upload.status`, schedule list endpoints), while patient self-read/edit is intentionally out of the active route surface, so docs and rollout checks must stay precise
 - The first staging `enforce` attempt should follow `docs/security/openfga-enforce-staging-runbook.md`, not ad hoc interpretation of older parity notes
@@ -140,7 +141,7 @@ pnpm --filter @khanect/web run build
 ```
 
 ### Test expectations
-- **web:** 36 Vitest files / 202 tests currently pass, including dashboard, provider, settings, routing, security, token, schedule, fulfillment, and statistics coverage
+- **web:** 39 Vitest files / 218 tests currently pass, including dashboard, provider, settings, routing, security, token, schedule, fulfillment, and statistics coverage
 - **mobile-patient:** 2 test files (sync worker replay, reconciliation telemetry)
 - **mobile-staff:** 4 test files (token storage, sync worker, replay, reconciliation telemetry)
 - **shared:** 4 test files (validators, env-loader, web-command-env, release-readiness)
@@ -150,7 +151,8 @@ pnpm --filter @khanect/web run build
 ## Conventions
 
 - **Commits:** Conventional commits (`feat`, `fix`, `refactor`, `test`, `docs`, `chore`) with scope
-- **Toolchain:** pnpm + Nx - do not use Bun
+- **Toolchain:** pnpm + Nx - do not use Bun. `bun.lock` is gitignored.
+- **Build outputs:** `packages/*/dist/` is gitignored (Nx rebuilds). Encore-generated files (`encore.gen.go`, `.encore/`) are also gitignored.
 - **API:** App traffic goes through `/api/trpc`; AI compatibility and Retell endpoints are exposed from Go under `/api/ai/*`
 - **Auth flow:** Edge middleware parses JWT -> tRPC context resolves user -> `roleProcedure` gates -> service module runs `authorizeAccess()` for fine-grained checks
 - **OpenFGA modes:** `OPENFGA_ENFORCEMENT_MODE` = `disabled` | `shadow` | `enforce`

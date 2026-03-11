@@ -1,7 +1,7 @@
 # Repository Structure
 
-**Analysis Date:** 2026-03-10
-**Post:** All phases 1-7 completed, phase 6 blocked on DigitalOcean access, and the March 9-10 web cleanup batches are merged
+**Analysis Date:** 2026-03-11
+**Post:** All phases 1-7 completed, phase 6 blocked on DigitalOcean access, March 9-10 web cleanup batches merged, March 11 dependency refresh and repo gitignore cleanup merged
 
 ## Request Flows
 
@@ -164,7 +164,7 @@ services/backend/agent/
 |-- triage.go
 |-- context.go
 |-- migrations/
-`-- *_test.go                       # 15 test files
+`-- *_test.go                       # 14 test files
 ```
 
 Key responsibilities:
