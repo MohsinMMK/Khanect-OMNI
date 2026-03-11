@@ -5,6 +5,7 @@ on:
     branches: [main, master]
   push:
     branches: [main, master]
+  workflow_dispatch:
   workflow_call:
 
 concurrency:
@@ -33,13 +34,16 @@ jobs:
 
       - run: pnpm install --frozen-lockfile
 
+      - name: Setup Nx
+        run: pnpm dlx nx@latest --version
+
       - name: Build shared packages
         run: |
           pnpm --filter @khanect/shared run build
           pnpm --filter @khanect/api-client run build
 
       - name: Run ${{ matrix.target }}
-        run: pnpm nx run-many -t ${{ matrix.target }} --all --exclude=backend
+        run: pnpm exec nx run-many -t ${{ matrix.target }} --all --exclude=backend
 
   backend:
     name: Backend (Encore)

@@ -89,9 +89,8 @@ jobs:
       - name: Set image tags
         working-directory: infra/k8s/overlays/staging
         run: |
-          cd ../..
           kustomize edit set image \
-            registry.digitalocean.com/omni/backend:${{ github.sha }}
+            registry.digitalocean.com/omni/backend=${{ env.DOCR_REGISTRY }}/backend:${{ github.sha }}
 
       - name: Apply manifests
         run: kubectl apply -k infra/k8s/overlays/staging
