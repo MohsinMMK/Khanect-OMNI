@@ -21,6 +21,16 @@ jobs:
     runs-on: ubuntu-latest
     environment: production
     steps:
+      - id: check
+        env:
+          DO_TOKEN: ${{ secrets.DIGITALOCEAN_ACCESS_TOKEN }}
+          DOKS_CLUSTER_ID_PROD: ${{ secrets.DOKS_CLUSTER_ID_PROD }}
+        run: |
+          if [ -z "$DO_TOKEN" ] || [ -z "$DOKS_CLUSTER_ID_PROD" ]; then
+            echo "::error::DIGITALOCEAN_ACCESS_TOKEN and/or DOKS_CLUSTER_ID_PROD is not configured. See .github/SECRETS.md"
+            exit 1
+          fi
+
       - uses: actions/checkout@v4
 
       - name: Install doctl

@@ -31,7 +31,7 @@ jobs:
             echo "can_deploy=true" >> "$GITHUB_OUTPUT"
           else
             echo "can_deploy=false" >> "$GITHUB_OUTPUT"
-            echo "::notice::Skipping staging deploy because DIGITALOCEAN_ACCESS_TOKEN and/or DOKS_CLUSTER_ID is not configured."
+            echo "::notice::Skipping staging deploy because DIGITALOCEAN_ACCESS_TOKEN and/or DOKS_CLUSTER_ID is not configured. See .github/SECRETS.md for setup instructions."
           fi
 
   build-and-push:
