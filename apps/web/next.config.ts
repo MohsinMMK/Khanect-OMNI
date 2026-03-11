@@ -36,3 +36,5 @@ export default configWithSentry
 // Vercel deployment fix verified
 
 // Deployment fix: build shared packages
+
+// Final deployment test
