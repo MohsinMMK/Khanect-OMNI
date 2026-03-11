@@ -19,9 +19,13 @@ import {
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card"
 
 // --- Mock Data Generators (Simulated) ---
-const generateTrendData = (days = 30) => {
+// Use static date for SSR compatibility with cacheComponents
+const STATIC_DATE = new Date('2026-03-11T00:00:00Z')
+
+const generateTrendData = (days = 30, useStaticDate = false) => {
+  const baseDate = useStaticDate ? STATIC_DATE.getTime() : Date.now()
   return Array.from({ length: days }, (_, i) => ({
-    date: new Date(Date.now() - (days - 1 - i) * 24 * 60 * 60 * 1000).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }),
+    date: new Date(baseDate - (days - 1 - i) * 24 * 60 * 60 * 1000).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }),
     occupancy: 65 + Math.floor(Math.random() * 25), // 65-90%
     revenue: 40000 + Math.floor(Math.random() * 15000),
   }))
@@ -55,8 +59,10 @@ const CHART_TOOLTIP_CONTENT_SHADOW = "0 4px 6px -1px color-mix(in oklch, var(--m
 const CHART_TOOLTIP_CONTENT_SHADOW_ALT = "0 10px 15px -3px color-mix(in oklch, var(--muted-foreground) 24%, transparent)"
 
 export function OccupancyTrendChart({ title, description, className }: ChartProps) {
-  const data = React.useMemo(() => generateTrendData(14), [])
   const [mounted, setMounted] = React.useState(false)
+  
+  // Use static date for SSR, dynamic date on client
+  const data = React.useMemo(() => generateTrendData(14, !mounted), [mounted])
 
   React.useEffect(() => {
     setMounted(true)
