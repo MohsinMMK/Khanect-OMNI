@@ -84,6 +84,10 @@ apps/mobile-staff/AuthKey_*.p8
 debug.log
 tmp-*.txt
 .continue-here.md
+skills-lock.json
+web-dev.err
+web-dev.out
+web-dev.pid
 
 # encore generated files
 services/backend/.encore/
