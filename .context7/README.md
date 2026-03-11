@@ -129,6 +129,20 @@ See `config.json` for:
 
 ---
 
+## MCP Setup
+
+For Model Context Protocol (MCP) integration with your AI editor:
+
+📖 **[MCP Setup Guide](./MCP_SETUP.md)** - Configure Context7 MCP for Cursor, VS Code, Claude, and more
+
+Quick setup for Cursor (already configured in `.cursor/mcp.json`):
+```bash
+# Context7 MCP is ready to use!
+# Just open Cursor and the MCP server will be available
+```
+
+---
+
 ## Workflow Integration
 
 ```
