@@ -11,6 +11,17 @@
 - **Libraries:** `@testing-library/react`, `@testing-library/jest-dom`
 - **Current verified run (2026-03-11):** `39` test files, `218` tests
 
+### 2. Web E2E (Playwright)
+
+- **Config:** `apps/web/playwright.config.ts`
+- **Browsers:** Chromium, Firefox, WebKit
+- **Mobile viewports:** Pixel 5, iPhone 12
+- **Test files:**
+  - `e2e/auth.spec.ts` - Authentication flows
+  - `e2e/navigation.spec.ts` - Routing and navigation
+  - `e2e/critical-paths.spec.ts` - Health checks and API tests
+- **Run:** `pnpm exec playwright test` (requires `pnpm exec playwright install`)
+
 Representative suites:
 
 - `src/__tests__/lib/auth/token-manager.test.ts`
@@ -48,7 +59,7 @@ Focused regression coverage:
 - `src/components/ui/color-migration-scope.test.ts` guards the semantic token migration surface.
 - Dashboard date and theme migration coverage now lives in dedicated dashboard/settings tests.
 
-### 2. Shared Package (Vitest)
+### 3. Shared Package (Vitest)
 
 - **Config:** `packages/shared/vitest.config.ts`
 - **Test files:**
@@ -57,19 +68,19 @@ Focused regression coverage:
   - `src/run-web-command-env.test.ts`
   - `src/release-readiness.test.ts`
 
-### 3. Mobile Staff (Vitest)
+### 4. Mobile Staff (Vitest)
 
 - `src/lib/__tests__/token-storage.test.ts`
 - `src/lib/sync/__tests__/worker.test.ts`
 - `src/lib/sync/__tests__/worker.replay.test.ts`
 - `src/lib/sync/__tests__/reconciliationTelemetry.command.test.ts`
 
-### 4. Mobile Patient (Vitest)
+### 5. Mobile Patient (Vitest)
 
 - `src/lib/sync/__tests__/worker.replay.test.ts`
 - `src/lib/sync/reconciliationTelemetry.command.test.ts`
 
-### 5. Backend Go (stdlib `testing`)
+### 6. Backend Go (stdlib `testing`)
 
 - **Run:** `go test ./...` from `services/backend/`
 - **Pattern:** Table-driven tests with co-located `*_test.go` files
@@ -91,7 +102,7 @@ Focused regression coverage:
   - `tenant/tenant_test.go`
   - `test/integration/auth/auth_flow_test.go`
 
-### 6. Agent Service (Go)
+### 7. Agent Service (Go)
 
 - **Location:** `services/backend/agent/`
 - **Coverage:** API compatibility, query runtime routing, booking confirmations, safety, tools, Retell webhook flow, queued notifications, triage, types

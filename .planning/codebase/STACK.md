@@ -13,6 +13,7 @@
 | Linting | ESLint | `^10.0.3` (root), `^9` (web) | root + web `package.json` |
 | Test runner | Vitest | `^4.0.18` | root `package.json` |
 | Node typings | `@types/node` | `^25.4.0` (root), `^22` (web) | root + web `package.json` |
+| Node.js version | `.nvmrc` | `20.11.0` | pinned for consistency |
 
 ## Web App (`apps/web`)
 
@@ -31,6 +32,13 @@
 | Validation | `zod` | `^4.3.6` |
 | tRPC client | `@trpc/client` | `^11.12.0` |
 | tRPC server | `@trpc/server` | `^11.12.0` |
+| tRPC React | `@trpc/react-query` | `^11.12.0` |
+| React Query | `@tanstack/react-query` | `^5.66.0` |
+| AI SDK | `ai` | `^6.0.0` |
+| AI SDK React | `@ai-sdk/react` | `latest` |
+| AI SDK OpenAI | `@ai-sdk/openai-compatible` | `latest` |
+| API Docs | `@scalar/api-reference-react` | `latest` |
+| E2E Testing | `@playwright/test` | `latest` |
 | Supabase client | `@supabase/supabase-js` | `^2.99.0` |
 | Error tracking | `@sentry/nextjs` | `^10.43.0` |
 | Charts | `recharts` | `^3.8.0` |
@@ -42,6 +50,9 @@ Web UI notes:
 - Runtime color themes currently exposed in the app are `emerald`, `sky`, and `teal` via `useColorTheme`.
 - `apps/web/src/components/ui/` remains the local wrapper layer over Base UI and shadcn-style primitives.
 - `scripts/run-web-command.mjs` now prefers the local Next CLI when available and falls back to package-manager execution only when necessary.
+- **React Compiler** (`babel-plugin-react-compiler`) is enabled for automatic memoization.
+- **tRPC React Query** integration provides `useQuery`, `useMutation`, and `useSuspenseQuery` hooks.
+- **Vercel AI SDK** powers the AI assistant chat interface with streaming support.
 
 ## Mobile Apps
 

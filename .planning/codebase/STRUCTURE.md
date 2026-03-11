@@ -43,6 +43,18 @@ Khanect OMNI/
 src/app/
 |-- (auth)/
 |-- (dashboard)/
+|   |-- ai-assistant/          # AI chat interface
+|   |-- api-docs/              # API documentation (Scalar)
+|   |-- analytics/
+|   |-- billing/
+|   |-- dashboard/
+|   |-- documents/
+|   |-- facilities/
+|   |-- patients/
+|   |-- schedule/
+|   |-- settings/
+|   |-- staff/
+|   `-- statistics/
 |-- (provider)/
 |-- (facilities)/
 |-- (fulfillment)/
@@ -50,6 +62,7 @@ src/app/
 |   `-- callback/
 |-- internal/
 `-- api/
+    |-- ai/chat/route.ts       # AI streaming chat endpoint
     |-- health/route.ts
     |-- live/route.ts
     |-- ready/route.ts
@@ -97,7 +110,10 @@ src/lib/
 |-- redis/                          # client.ts
 |-- schedule/
 |-- supabase/
-`-- trpc/
+|-- trpc/
+|   |-- client.ts                  # Legacy proxy client
+|   |-- react.tsx                  # tRPC + React Query provider
+|   `-- query-client.ts            # SSR-safe QueryClient factory
 ```
 
 Additional web structure notes:
@@ -261,6 +277,7 @@ Recent docs additions under `docs/plans/` capture the March 9-10 dashboard relea
 
 - backend tests: `services/backend/**/*_test.go`
 - web tests: `apps/web/src/**/*.test.ts*`
+- e2e tests: `apps/web/e2e/*.spec.ts` (Playwright)
 - icon regression test: `apps/web/src/test/icon-migration.test.ts`
 - integration tests: `services/backend/test/integration/`
 - shared tests: `packages/shared/src/**/*.test.ts`

@@ -39,6 +39,10 @@ The web runtime path was also standardized during the March cleanup:
 - `apps/web/package.json` routes `dev`, `build`, and `start` through `scripts/run-web-command.mjs`
 - `scripts/run-web-command.mjs` now prefers direct execution of the local Next CLI and falls back to package-manager resolution only when needed
 - this script is now the canonical command bridge for local shells and GitHub Actions
+- **React Compiler** is enabled for automatic memoization (30-50% performance improvement)
+- **tRPC React Query** provides type-safe hooks: `useQuery`, `useMutation`, `useSuspenseQuery`
+- **AI Assistant** at `/ai-assistant` with streaming chat via Vercel AI SDK
+- **API Docs** at `/api-docs` with OpenAPI specification via Scalar
 
 ### Go Backend
 
