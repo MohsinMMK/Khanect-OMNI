@@ -112,7 +112,7 @@ Turn the remaining OpenFGA rollout decisions into explicit route intent, documen
 
 ## Phase 8: Remove Retell and Foundation
 
-**Status:** `not started`
+**Status:** `completed`
 **Phase Number:** 8
 
 **Objective:**

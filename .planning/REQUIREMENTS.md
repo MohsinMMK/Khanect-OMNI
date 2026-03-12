@@ -127,7 +127,7 @@ Acceptance signals:
 - All Retell-specific environment variables removed from code
 - Existing tests updated and passing
 
-Status: 🔄 Not started
+Status: ✅ Completed
 
 ### AGENT-02: Voice Gateway WebSocket Endpoint
 
@@ -517,7 +517,7 @@ CompatRolePatient:  ["read:ai", "write:self"]
 | AUTH-03 | 5 | ✅ Completed |
 | AUTH-04 | 7 | ✅ Completed |
 | INFRA-01 | 6 | 🚫 Blocked |
-| AGENT-01 | 8 | 🔄 Not started |
+| AGENT-01 | 8 | ✅ Completed |
 | AGENT-02 | 11 | 🔄 Not started |
 | AGENT-03 | 10 | 🔄 Not started |
 | AGENT-04 | 10 | 🔄 Not started |
