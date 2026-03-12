@@ -2,15 +2,15 @@
 gsd_state_version: 1.0
 milestone: v1.1
 milestone_name: Agent Architecture Implementation
-current_phase: Phase 9
-status: Completed - Voice Session and Context Management
-last_updated: "2026-03-12T11:05:00.000Z"
+current_phase: Phase 10
+status: Completed - Sarvam Clients and Circuit Breaker
+last_updated: "2026-03-12T06:00:00.000Z"
 progress:
   total_phases: 13
-  completed_phases: 1
-  current_phase: 9
-  total_plans: 1
-  completed_plans: 1
+  completed_phases: 3
+  current_phase: 10
+  total_plans: 4
+  completed_plans: 4
 ---
 
 # Session State
@@ -22,8 +22,8 @@ See: .planning/PROJECT.md
 ## Position
 
 **Milestone:** v1.1 Agent Architecture Implementation
-**Current phase:** Phase 9
-**Status:** Phase 8 Complete - Ready for Voice Session Management
+**Current phase:** Phase 10
+**Status:** Phase 10 Complete - Ready for Voice Gateway
 
 ## Architecture Decision
 
@@ -44,6 +44,8 @@ Sarvam TTS → WAV → Server → WebSocket → Mobile App
 2. Mobile sends Opus (compressed), server converts to WAV for Sarvam
 3. Emergency escalation shows in-app screen (not phone call)
 4. Exotel deferred for future SMS/WhatsApp/phone integration
+5. Circuit breaker per service (STT/TTS isolated) using `sony/gobreaker`
+6. Mock mode for all clients when `AI_PROVIDER_MODE=mock`
 
 ## Role-to-Agent Access Matrix Alignment
 
@@ -75,8 +77,27 @@ This milestone implements:
 - Phase 14: Exotel integration (deferred)
 - Phase 15+: Full Clinical, Billing, Compliance agents per target matrix
 
+## Phase 10 Deliverables
+
+**Backend:**
+- `circuit_breaker.go` - Circuit breaker foundation with STT/TTS breakers
+- `stt_client.go` - Sarvam STT WebSocket client (saaras:v3)
+- `tts_client.go` - Sarvam TTS WebSocket client (bulbul:v3)
+- `language_detector.go` - Language detection with 0.7 threshold
+- `audio/decoder.go` - Opus → PCM/WAV decoder
+- `audio/encoder.go` - PCM → Opus encoder
+- `audio/wav.go` - WAV format utilities
+- All with comprehensive test coverage
+
+**Requirements Completed:**
+- AGENT-03: Sarvam STT Client ✅
+- AGENT-04: Sarvam TTS Client ✅
+- AGENT-09: Circuit Breaker and Resilience ✅
+
 ## Session Log
 
+- 2026-03-12: **Phase 10 Complete** - Sarvam STT/TTS clients, circuit breaker, audio encoder/decoder
+- 2026-03-12: **Phase 9 Complete** - Voice session management, context manager, mobile WebSocket foundation
 - 2026-03-12: **Phase 8 Complete** - Retell integration removed, foundation migrations created (003, 004)
 - 2026-03-12: **Role-to-Agent matrix fully documented** - shows current vs target state, gap analysis
 - 2026-03-12: Architecture clarified - in-app voice via WebSocket, Exotel deferred

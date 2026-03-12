@@ -164,7 +164,7 @@ Acceptance signals:
 
 Dependencies: `github.com/pion/opus` for audio conversion
 
-Status: 🔄 Not started
+Status: ✅ Completed (2026-03-12)
 
 ### AGENT-04: Sarvam TTS Client
 
@@ -275,7 +275,7 @@ Acceptance signals:
 - Configurable thresholds and timeouts
 - Metrics and alerting hooks
 
-Status: 🔄 Not started
+Status: ✅ Completed (2026-03-12) - STT/TTS circuit breakers implemented, Exotel deferred
 
 ### AGENT-10: Database Migrations
 
@@ -519,13 +519,13 @@ CompatRolePatient:  ["read:ai", "write:self"]
 | INFRA-01 | 6 | 🚫 Blocked |
 | AGENT-01 | 8 | ✅ Completed |
 | AGENT-02 | 11 | 🔄 Not started |
-| AGENT-03 | 10 | 🔄 Not started |
-| AGENT-04 | 10 | 🔄 Not started |
+| AGENT-03 | 10 | ✅ Completed |
+| AGENT-04 | 10 | ✅ Completed |
 | AGENT-05 | 9 | ✅ Completed |
 | AGENT-06 | 12 | 🔄 Not started |
 | AGENT-07 | 12 | 🔄 Not started |
 | AGENT-08 | 14 | 🚫 Deferred |
-| AGENT-09 | 10 | 🔄 Not started |
+| AGENT-09 | 10 | ✅ Completed |
 | AGENT-10 | 8, 9 | ✅ Completed |
 | AGENT-11 | 9 | ✅ Completed |
 | AGENT-12 | 13 | 🔄 Not started |
