@@ -13,24 +13,6 @@ type DetectedLanguage struct {
 	IsReliable bool    `json:"is_reliable"` // Confidence >= threshold
 }
 
-// TTSLanguage represents the language codes supported by Sarvam TTS.
-type TTSLanguage string
-
-// Supported TTS languages (from Sarvam TTS API)
-const (
-	TTSLanguageEnglish     TTSLanguage = "en-IN"
-	TTSLanguageHindi       TTSLanguage = "hi-IN"
-	TTSLanguageTelugu      TTSLanguage = "te-IN"
-	TTSLanguageUrdu        TTSLanguage = "ur-IN"
-	TTSLanguageTamil       TTSLanguage = "ta-IN"
-	TTSLanguageKannada     TTSLanguage = "kn-IN"
-	TTSLanguageMalayalam   TTSLanguage = "ml-IN"
-	TTSLanguageMarathi     TTSLanguage = "mr-IN"
-	TTSLanguageGujarati    TTSLanguage = "gu-IN"
-	TTSLanguagePunjabi     TTSLanguage = "pa-IN"
-	TTSLanguageBengali     TTSLanguage = "bn-IN"
-)
-
 // LanguageDetector handles language detection with confidence threshold.
 type LanguageDetector struct {
 	confidenceThreshold float64
