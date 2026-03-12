@@ -8,6 +8,8 @@ on:
   workflow_dispatch:
   workflow_call:
 
+# Runner refresh after Hostinger dependency fix
+
 concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
