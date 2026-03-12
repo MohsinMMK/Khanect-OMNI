@@ -1,43 +1,28 @@
-// circuit_breaker.go - Circuit breaker foundation for Sarvam STT/TTS clients
-//
-// This package provides resilience against Sarvam provider failures using
-// the sony/gobreaker library with separate failure domains for STT and TTS.
-//
-// Environment Variables:
-//   - CIRCUIT_BREAKER_STT_FAILURE_THRESHOLD: Consecutive failures to open STT circuit (default: 5)
-//   - CIRCUIT_BREAKER_STT_INTERVAL_SECONDS: Statistical window for STT failures (default: 60)
-//   - CIRCUIT_BREAKER_STT_TIMEOUT_SECONDS: Open state duration for STT (default: 30)
-//   - CIRCUIT_BREAKER_TTS_FAILURE_THRESHOLD: Consecutive failures to open TTS circuit (default: 5)
-//   - CIRCUIT_BREAKER_TTS_INTERVAL_SECONDS: Statistical window for TTS failures (default: 60)
-//   - CIRCUIT_BREAKER_TTS_TIMEOUT_SECONDS: Open state duration for TTS (default: 30)
-//   - AI_PROVIDER_MODE: Set to "mock" to enable mock fallback mode
-
+// Circuit breaker foundation for Sarvam STT/TTS clients
 package agent
 
 import (
-	"errors"
+	"fmt"
 	"os"
 	"strconv"
-	"strings"
 	"time"
 
-	"github.com/sony/gobreaker/v2"
+	"github.com/sony/gobreaker"
 )
 
-// CircuitBreakerConfig holds configuration for circuit breaker behavior
+// MockTTSFallback is the fallback function for TTS when circuit is open
+// This is set by the TTS client during init
+var MockTTSFallback func() ([]byte, error)
+
+// CircuitBreakerConfig holds configuration for circuit breakers
 type CircuitBreakerConfig struct {
-	// MaxRequests is the maximum number of requests allowed in half-open state
-	MaxRequests uint32
-	// Interval is the statistical time window for counting failures
-	Interval time.Duration
-	// Timeout is the duration the circuit stays open before transitioning to half-open
-	Timeout time.Duration
-	// FailureThreshold is the number of consecutive failures required to open the circuit
-	FailureThreshold uint32
+	MaxRequests      uint32        // Max requests in half-open state
+	Interval         time.Duration // Statistical window
+	Timeout          time.Duration // Open state duration
+	FailureThreshold uint32        // Consecutive failures to trip
 }
 
-// DefaultCircuitBreakerConfig returns sensible default configuration
-// Defaults: 5 failures in 60 seconds, 30s timeout, 3 max requests in half-open
+// DefaultCircuitBreakerConfig returns sensible defaults
 func DefaultCircuitBreakerConfig() CircuitBreakerConfig {
 	return CircuitBreakerConfig{
 		MaxRequests:      3,
@@ -47,42 +32,59 @@ func DefaultCircuitBreakerConfig() CircuitBreakerConfig {
 	}
 }
 
-// ServerError represents a 5xx server error that should count toward circuit breaker
-type ServerError struct {
-	Message string
-	Code    int
+// LoadCircuitBreakerConfig loads config from environment variables
+func LoadCircuitBreakerConfig() CircuitBreakerConfig {
+	cfg := DefaultCircuitBreakerConfig()
+
+	if v := os.Getenv("CIRCUIT_BREAKER_STT_FAILURE_THRESHOLD"); v != "" {
+		if n, err := strconv.Atoi(v); err == nil && n > 0 {
+			cfg.FailureThreshold = uint32(n)
+		}
+	}
+	if v := os.Getenv("CIRCUIT_BREAKER_STT_INTERVAL_SECONDS"); v != "" {
+		if n, err := strconv.Atoi(v); err == nil && n > 0 {
+			cfg.Interval = time.Duration(n) * time.Second
+		}
+	}
+	if v := os.Getenv("CIRCUIT_BREAKER_STT_TIMEOUT_SECONDS"); v != "" {
+		if n, err := strconv.Atoi(v); err == nil && n > 0 {
+			cfg.Timeout = time.Duration(n) * time.Second
+		}
+	}
+
+	return cfg
 }
 
-func (e ServerError) Error() string {
-	return e.Message
+// MetricsCollector is called when circuit breaker state changes
+type MetricsCollector interface {
+	RecordCircuitBreakerStateChange(name string, from, to gobreaker.State)
 }
 
-// ClientError represents a 4xx client error that should NOT count toward circuit breaker
-type ClientError struct {
-	Message string
-	Code    int
+// noopMetrics is a no-op metrics collector
+type noopMetrics struct{}
+
+func (n noopMetrics) RecordCircuitBreakerStateChange(name string, from, to gobreaker.State) {}
+
+// CircuitBreakers holds circuit breakers for different services
+type CircuitBreakers struct {
+	STT *gobreaker.CircuitBreaker
+	TTS *gobreaker.CircuitBreaker
 }
 
-func (e ClientError) Error() string {
-	return e.Message
+// NewCircuitBreakers creates circuit breakers for STT and TTS
+func NewCircuitBreakers(cfg CircuitBreakerConfig, metrics MetricsCollector) *CircuitBreakers {
+	if metrics == nil {
+		metrics = noopMetrics{}
+	}
+
+	return &CircuitBreakers{
+		STT: NewSTTCircuitBreaker(cfg, metrics.RecordCircuitBreakerStateChange),
+		TTS: NewTTSCircuitBreaker(cfg, metrics.RecordCircuitBreakerStateChange),
+	}
 }
 
-// IsServerError checks if an error is a server error (5xx)
-func IsServerError(err error) bool {
-	var serverErr ServerError
-	return errors.As(err, &serverErr)
-}
-
-// IsClientError checks if an error is a client error (4xx)
-func IsClientError(err error) bool {
-	var clientErr ClientError
-	return errors.As(err, &clientErr)
-}
-
-// NewSTTCircuitBreaker creates a circuit breaker for Sarvam STT
-// Name: "sarvam-stt"
-// Separate failure domain from TTS to prevent cascading failures
-func NewSTTCircuitBreaker(cfg CircuitBreakerConfig, onStateChange func(name string, from, to gobreaker.State)) *gobreaker.CircuitBreaker[any] {
+// NewSTTCircuitBreaker creates a circuit breaker for STT service
+func NewSTTCircuitBreaker(cfg CircuitBreakerConfig, onStateChange func(name string, from, to gobreaker.State)) *gobreaker.CircuitBreaker {
 	settings := gobreaker.Settings{
 		Name:        "sarvam-stt",
 		MaxRequests: cfg.MaxRequests,
@@ -97,26 +99,23 @@ func NewSTTCircuitBreaker(cfg CircuitBreakerConfig, onStateChange func(name stri
 			}
 		},
 		IsSuccessful: func(err error) bool {
-			// 4xx client errors are "successful" - don't count toward threshold
-			// 5xx server errors and connection errors count toward threshold
+			// 4xx client errors don't count as failures
 			if err == nil {
 				return true
 			}
-			// Client errors (4xx) are not considered failures for circuit breaker
-			if IsClientError(err) {
+			// Check if it's a client error (4xx)
+			if isClientError(err) {
 				return true
 			}
-			// Everything else (5xx, connection errors, timeouts) counts as failure
 			return false
 		},
 	}
-	return gobreaker.NewCircuitBreaker[any](settings)
+
+	return gobreaker.NewCircuitBreaker(settings)
 }
 
-// NewTTSCircuitBreaker creates a circuit breaker for Sarvam TTS
-// Name: "sarvam-tts"
-// Separate failure domain from STT to prevent cascading failures
-func NewTTSCircuitBreaker(cfg CircuitBreakerConfig, onStateChange func(name string, from, to gobreaker.State)) *gobreaker.CircuitBreaker[any] {
+// NewTTSCircuitBreaker creates a circuit breaker for TTS service
+func NewTTSCircuitBreaker(cfg CircuitBreakerConfig, onStateChange func(name string, from, to gobreaker.State)) *gobreaker.CircuitBreaker {
 	settings := gobreaker.Settings{
 		Name:        "sarvam-tts",
 		MaxRequests: cfg.MaxRequests,
@@ -134,122 +133,122 @@ func NewTTSCircuitBreaker(cfg CircuitBreakerConfig, onStateChange func(name stri
 			if err == nil {
 				return true
 			}
-			if IsClientError(err) {
+			if isClientError(err) {
 				return true
 			}
 			return false
 		},
 	}
-	return gobreaker.NewCircuitBreaker[any](settings)
+
+	return gobreaker.NewCircuitBreaker(settings)
 }
 
-// MetricsCollector interface for emitting circuit breaker metrics
-type MetricsCollector interface {
-	RecordCircuitBreakerStateChange(name, fromState, toState string)
-}
-
-// CircuitBreakers holds both STT and TTS circuit breakers
-type CircuitBreakers struct {
-	STT *gobreaker.CircuitBreaker[any]
-	TTS *gobreaker.CircuitBreaker[any]
-}
-
-// NewCircuitBreakers creates both STT and TTS circuit breakers with state change callbacks
-func NewCircuitBreakers(cfg CircuitBreakerConfig, metrics MetricsCollector) *CircuitBreakers {
-	onStateChange := func(name string, from, to gobreaker.State) {
-		if metrics != nil {
-			metrics.RecordCircuitBreakerStateChange(name, from.String(), to.String())
-		}
+// ExecuteWithFallback executes an operation with circuit breaker and fallback
+func ExecuteWithFallback(
+	breaker *gobreaker.CircuitBreaker,
+	operation func() (interface{}, error),
+	fallback func() (interface{}, error),
+) (interface{}, error) {
+	result, err := breaker.Execute(operation)
+	if err == gobreaker.ErrOpenState && fallback != nil {
+		return fallback()
 	}
-
-	return &CircuitBreakers{
-		STT: NewSTTCircuitBreaker(cfg, onStateChange),
-		TTS: NewTTSCircuitBreaker(cfg, onStateChange),
-	}
+	return result, err
 }
 
-// IsCircuitOpen checks if an error indicates the circuit breaker is open
+// IsCircuitOpen checks if an error is due to open circuit
 func IsCircuitOpen(err error) bool {
-	return errors.Is(err, gobreaker.ErrOpenState)
+	return err == gobreaker.ErrOpenState
 }
 
-// FallbackFunc is a function that provides fallback behavior when circuit is open
-type FallbackFunc func() ([]byte, error)
-
-// WithFallback executes an operation through a circuit breaker with fallback support
-// If the circuit is open, the fallback function is called instead
-func WithFallback(
-	breaker *gobreaker.CircuitBreaker[any],
-	operation func() ([]byte, error),
-	fallback FallbackFunc,
-) ([]byte, error) {
-	result, err := breaker.Execute(func() (any, error) {
-		return operation()
-	})
-	if err != nil && errors.Is(err, gobreaker.ErrOpenState) {
-		if fallback != nil {
-			return fallback()
-		}
-	}
-	if result == nil {
-		return nil, err
-	}
-	return result.([]byte), err
-}
-
-// MockSTTFallback is a placeholder for STT fallback when circuit is open
-// Actual implementation will be set by stt_client.go in Plan 10-02
-var MockSTTFallback FallbackFunc = nil
-
-// MockTTSFallback is a placeholder for TTS fallback when circuit is open
-// Actual implementation will be set by tts_client.go in Plan 10-03
-var MockTTSFallback FallbackFunc = nil
-
-// IsMockMode checks if AI_PROVIDER_MODE environment variable is set to "mock"
-// When in mock mode, fallback implementations are used instead of real providers
+// IsMockMode checks if AI_PROVIDER_MODE is set to "mock"
 func IsMockMode() bool {
-	mode := os.Getenv("AI_PROVIDER_MODE")
-	return strings.EqualFold(mode, "mock")
+	return os.Getenv("AI_PROVIDER_MODE") == "mock"
 }
 
-// CircuitBreakerEnvConfig holds environment-based configuration for circuit breakers
-type CircuitBreakerEnvConfig struct {
-	STTFailureThreshold int `env:"CIRCUIT_BREAKER_STT_FAILURE_THRESHOLD,default=5"`
-	STTIntervalSeconds  int `env:"CIRCUIT_BREAKER_STT_INTERVAL_SECONDS,default=60"`
-	STTTimeoutSeconds   int `env:"CIRCUIT_BREAKER_STT_TIMEOUT_SECONDS,default=30"`
-	TTSFailureThreshold int `env:"CIRCUIT_BREAKER_TTS_FAILURE_THRESHOLD,default=5"`
-	TTSIntervalSeconds  int `env:"CIRCUIT_BREAKER_TTS_INTERVAL_SECONDS,default=60"`
-	TTSTimeoutSeconds   int `env:"CIRCUIT_BREAKER_TTS_TIMEOUT_SECONDS,default=30"`
+// isClientError checks if an error represents a 4xx client error
+func isClientError(err error) bool {
+	if err == nil {
+		return false
+	}
+	errStr := err.Error()
+	clientErrorPatterns := []string{
+		"400", "401", "403", "404", "405", "406", "407", "408",
+		"409", "410", "411", "412", "413", "414", "415", "416",
+		"417", "418", "421", "422", "423", "424", "425", "426",
+		"428", "429", "431", "451",
+		"bad request", "unauthorized", "forbidden", "not found",
+		"invalid", "validation", "bad credentials",
+	}
+	for _, pattern := range clientErrorPatterns {
+		if containsSubstring(errStr, pattern) {
+			return true
+		}
+	}
+	return false
 }
 
-// LoadCircuitBreakerConfigFromEnv loads configuration from environment variables
-// Falls back to defaults for any unset variables
-func LoadCircuitBreakerConfigFromEnv() CircuitBreakerConfig {
-	cfg := DefaultCircuitBreakerConfig()
+func containsSubstring(s, substr string) bool {
+	return len(s) >= len(substr) && (s == substr || len(s) > 0 && containsSubstringHelper(s, substr))
+}
 
-	// Helper to parse int with fallback
-	parseInt := func(key string, defaultVal int) int {
-		if val := os.Getenv(key); val != "" {
-			if parsed, err := strconv.Atoi(val); err == nil && parsed > 0 {
-				return parsed
-			}
+func containsSubstringHelper(s, substr string) bool {
+	for i := 0; i <= len(s)-len(substr); i++ {
+		if s[i:i+len(substr)] == substr {
+			return true
 		}
-		return defaultVal
 	}
+	return false
+}
 
-	// Helper to parse duration in seconds
-	parseDuration := func(key string, defaultVal time.Duration) time.Duration {
-		if val := os.Getenv(key); val != "" {
-			if parsed, err := strconv.Atoi(val); err == nil && parsed > 0 {
-				return time.Duration(parsed) * time.Second
-			}
-		}
-		return defaultVal
+// CircuitBreakerError wraps errors with additional context
+type CircuitBreakerError struct {
+	Op  string
+	Err error
+}
+
+func (e *CircuitBreakerError) Error() string {
+	return fmt.Sprintf("circuit breaker %s: %v", e.Op, e.Err)
+}
+
+func (e *CircuitBreakerError) Unwrap() error {
+	return e.Err
+}
+
+// ClientError represents a 4xx client error (doesn't count toward circuit breaker)
+type ClientError struct {
+	Code    int
+	Message string
+}
+
+func (e ClientError) Error() string {
+	return fmt.Sprintf("client error %d: %s", e.Code, e.Message)
+}
+
+// IsClientError checks if error is a ClientError
+func IsClientError(err error) bool {
+	if err == nil {
+		return false
 	}
+	_, ok := err.(ClientError)
+	return ok
+}
 
-	cfg.FailureThreshold = uint32(parseInt("CIRCUIT_BREAKER_STT_FAILURE_THRESHOLD", int(cfg.FailureThreshold)))
-	cfg.Interval = parseDuration("CIRCUIT_BREAKER_STT_INTERVAL_SECONDS", cfg.Interval)
-	cfg.Timeout = parseDuration("CIRCUIT_BREAKER_STT_TIMEOUT_SECONDS", cfg.Timeout)
+// ServerError represents a 5xx server error (counts toward circuit breaker)
+type ServerError struct {
+	Code    int
+	Message string
+}
 
-	return cfg
+func (e ServerError) Error() string {
+	return fmt.Sprintf("server error %d: %s", e.Code, e.Message)
+}
+
+// IsServerError checks if error is a ServerError
+func IsServerError(err error) bool {
+	if err == nil {
+		return false
+	}
+	_, ok := err.(ServerError)
+	return ok
 }

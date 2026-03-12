@@ -61,6 +61,27 @@ func (f *fakeAgentStore) GetBookingConfirmationByToken(_ context.Context, tenant
 	return &copyConfirmation, nil
 }
 
+// Voice session methods - not implemented for these tests
+func (f *fakeAgentStore) CreateVoiceSession(_ context.Context, _ *VoiceSession) error {
+	return nil
+}
+
+func (f *fakeAgentStore) GetVoiceSessionBySessionID(_ context.Context, _ uuid.UUID) (*VoiceSession, error) {
+	return nil, nil
+}
+
+func (f *fakeAgentStore) UpdateVoiceSession(_ context.Context, _ uuid.UUID, _ map[string]any) error {
+	return nil
+}
+
+func (f *fakeAgentStore) ExpireVoiceSessions(_ context.Context, _ time.Time) (int, error) {
+	return 0, nil
+}
+
+func (f *fakeAgentStore) ListActiveVoiceSessions(_ context.Context, _ uuid.UUID, _ int) ([]VoiceSession, error) {
+	return nil, nil
+}
+
 func (f *fakeAgentStore) ResolveBookingConfirmation(_ context.Context, tenantID uuid.UUID, token string, mutate BookingConfirmationMutator) (*BookingConfirmation, error) {
 	confirmation, ok := f.confirmations[token]
 	if !ok || confirmation.TenantID != tenantID {

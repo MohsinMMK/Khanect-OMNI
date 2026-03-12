@@ -42,7 +42,7 @@ import (
 	"time"
 
 	"github.com/gorilla/websocket"
-	"github.com/sony/gobreaker/v2"
+	"github.com/sony/gobreaker"
 )
 
 // STTMode represents the transcription mode for Sarvam STT API
@@ -196,10 +196,11 @@ func IsLanguageSupported(code string) bool {
 
 // NormalizeLanguageCode converts language codes to BCP-47 format
 func NormalizeLanguageCode(code string) string {
-	code = strings.ToLower(strings.TrimSpace(code))
+	code = strings.TrimSpace(code)
+	lowerCode := strings.ToLower(code)
 
 	// Handle common 2-letter codes
-	switch code {
+	switch lowerCode {
 	case "en":
 		return "en-IN"
 	case "hi":
@@ -214,16 +215,16 @@ func NormalizeLanguageCode(code string) string {
 		return "ur-IN"
 	}
 
-	// Already in BCP-47 format
-	if languageCodePattern.MatchString(code) {
+	// Already in BCP-47 format or similar
+	if languageCodePattern.MatchString(lowerCode) {
 		// Ensure country code is uppercase
-		parts := strings.Split(code, "-")
+		parts := strings.Split(lowerCode, "-")
 		if len(parts) == 2 {
 			return strings.ToLower(parts[0]) + "-" + strings.ToUpper(parts[1])
 		}
 	}
 
-	return code
+	return lowerCode
 }
 
 // ProcessLanguageDetection processes language detection with confidence threshold
@@ -238,14 +239,14 @@ func ProcessLanguageDetection(result STTResult, threshold float64) LanguageDetec
 // STTClient handles Sarvam STT WebSocket communication
 type STTClient struct {
 	config   STTConfig
-	breaker  *gobreaker.CircuitBreaker[any]
+	breaker  *gobreaker.CircuitBreaker
 	dialer   *websocket.Dialer
 	baseURL  string
 	mockMode bool
 }
 
 // NewSTTClient creates a new STT client
-func NewSTTClient(cfg STTConfig, breaker *gobreaker.CircuitBreaker[any]) *STTClient {
+func NewSTTClient(cfg STTConfig, breaker *gobreaker.CircuitBreaker) *STTClient {
 	return &STTClient{
 		config:   cfg,
 		breaker:  breaker,
@@ -293,11 +294,11 @@ func (c *STTClient) TranscribeStream(ctx context.Context, audioCh <-chan []byte,
 		return c.doTranscribeStream(ctx, audioCh, resultCh)
 	}
 
-	_, err := WithFallback(c.breaker,
-		func() ([]byte, error) {
+	_, err := ExecuteWithFallback(c.breaker,
+		func() (interface{}, error) {
 			return nil, c.doTranscribeStream(ctx, audioCh, resultCh)
 		},
-		func() ([]byte, error) {
+		func() (interface{}, error) {
 			return nil, c.mockTranscribeStream(ctx, audioCh, resultCh)
 		},
 	)
