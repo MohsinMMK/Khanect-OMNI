@@ -18,7 +18,12 @@ env:
 jobs:
   deploy:
     name: Deploy to production
-    runs-on: ubuntu-latest
+    runs-on:
+      - self-hosted
+      - Linux
+      - X64
+      - khanect-omni
+      - v11
     environment: production
     steps:
       - id: check
