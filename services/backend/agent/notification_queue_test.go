@@ -4,9 +4,6 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
-	"net/http"
-	"net/http/httptest"
-	"strings"
 	"testing"
 	"time"
 
@@ -72,7 +69,7 @@ type fakeNotificationDispatcher struct {
 	result      map[string]any
 }
 
-func (f *fakeNotificationDispatcher) DispatchRetellBookingConfirmation(ctx context.Context, req *BookingNotificationRequest) map[string]any {
+func (f *fakeNotificationDispatcher) DispatchBookingConfirmation(ctx context.Context, req *BookingNotificationRequest) map[string]any {
 	f.dispatchCtx = ctx
 	f.dispatchReq = req
 	if f.result != nil {
@@ -333,76 +330,4 @@ func TestBackendNotificationRecipientResolverUsesPatientLookupForMissingContactW
 	}
 }
 
-func TestBookingRetellWebhookQueuesNotification(t *testing.T) {
-	tenantID := uuid.NewString()
-	patientID := uuid.NewString()
-	scheduledAt := time.Date(2026, 3, 20, 9, 0, 0, 0, time.UTC)
-	queue := &recordingNotificationQueue{
-		result: map[string]any{
-			"queued": true,
-			"job_id": "job-123",
-		},
-	}
-	service := &Service{
-		appointmentAdapter: &fakeAppointmentService{
-			createResp: &appointments.Appointment{
-				ID:              uuid.New(),
-				PatientID:       uuid.MustParse(patientID),
-				ProviderID:      uuid.New(),
-				ScheduledAt:     scheduledAt,
-				DurationMinutes: 30,
-				Status:          appointments.StatusScheduled,
-			},
-			slotsResp: []SlotInfo{{
-				SlotID:          "slot-1",
-				DoctorID:        uuid.NewString(),
-				DoctorName:      "Dr. Test",
-				Department:      "cardiology",
-				StartTime:       scheduledAt.Format(time.RFC3339),
-				EndTime:         scheduledAt.Add(30 * time.Minute).Format(time.RFC3339),
-				DurationMinutes: 30,
-				Date:            "2026-03-20",
-			}},
-		},
-		notificationQueue:  queue,
-		retellDeduplicator: NewRetellEventDeduplicator(),
-	}
 
-	body := `{"event_id":"evt-1","tenant_id":"` + tenantID + `","intent":"book","data":{"patient_id":"` + patientID + `","department":"cardiology","date":"2026-03-20","language":"en"}}`
-	req := httptest.NewRequest(http.MethodPost, "/api/ai/booking/retell-webhook", strings.NewReader(body))
-	res := httptest.NewRecorder()
-
-	service.BookingRetellWebhook(context.Background(), res, req)
-
-	if res.Code != http.StatusOK {
-		t.Fatalf("status = %d, want 200, body=%s", res.Code, res.Body.String())
-	}
-	if queue.req == nil {
-		t.Fatal("expected notification queue request")
-	}
-	if queue.req.Action != "book" {
-		t.Fatalf("queue action = %q, want book", queue.req.Action)
-	}
-	if got := tenant.GetTenantID(queue.ctx); got != tenantID {
-		t.Fatalf("queue tenant = %q, want %q", got, tenantID)
-	}
-	userCtx, ok := authctx.UserContextFrom(queue.ctx)
-	if !ok {
-		t.Fatal("expected queue auth context")
-	}
-	if userCtx.UserID != patientID {
-		t.Fatalf("queue user = %q, want %q", userCtx.UserID, patientID)
-	}
-
-	var response map[string]any
-	if err := json.Unmarshal(res.Body.Bytes(), &response); err != nil {
-		t.Fatalf("json.Unmarshal() error = %v", err)
-	}
-	bridge, ok := response["bridge"].(map[string]any)
-	if !ok {
-		t.Fatalf("bridge = %#v, want object", response["bridge"])
-	}
-	if queued, _ := bridge["queued"].(bool); !queued {
-		t.Fatalf("bridge = %#v, want queued=true", bridge)
-	}
-}

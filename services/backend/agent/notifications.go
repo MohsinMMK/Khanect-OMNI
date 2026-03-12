@@ -13,7 +13,7 @@ import (
 )
 
 type NotificationDispatcher interface {
-	DispatchRetellBookingConfirmation(ctx context.Context, req *BookingNotificationRequest) map[string]any
+	DispatchBookingConfirmation(ctx context.Context, req *BookingNotificationRequest) map[string]any
 }
 
 type BookingNotificationRequest struct {
@@ -41,7 +41,7 @@ func NewHTTPNotificationDispatcher(client *http.Client) *HTTPNotificationDispatc
 	return &HTTPNotificationDispatcher{client: client}
 }
 
-func (d *HTTPNotificationDispatcher) DispatchRetellBookingConfirmation(ctx context.Context, req *BookingNotificationRequest) map[string]any {
+func (d *HTTPNotificationDispatcher) DispatchBookingConfirmation(ctx context.Context, req *BookingNotificationRequest) map[string]any {
 	if req == nil {
 		return map[string]any{
 			"dispatched": false,

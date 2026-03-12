@@ -19,7 +19,6 @@ type Service struct {
 	queryRuntime       QueryRuntime
 	notificationBridge NotificationDispatcher
 	notificationQueue  NotificationQueue
-	retellDeduplicator *RetellEventDeduplicator
 	startedAt          time.Time
 }
 
@@ -43,7 +42,6 @@ func initService() (*Service, error) {
 		queryRuntime:       NewDefaultQueryRuntime(context.Background()),
 		notificationBridge: dispatcher,
 		notificationQueue:  notificationQueue,
-		retellDeduplicator: NewRetellEventDeduplicator(),
 		startedAt:          time.Now().UTC(),
 	}, nil
 }

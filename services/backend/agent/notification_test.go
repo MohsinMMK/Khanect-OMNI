@@ -23,7 +23,7 @@ func TestHTTPNotificationDispatcherSkipsWhenNoNotificationRequired(t *testing.T)
 		}),
 	})
 
-	result := dispatcher.DispatchRetellBookingConfirmation(context.Background(), &BookingNotificationRequest{
+	result := dispatcher.DispatchBookingConfirmation(context.Background(), &BookingNotificationRequest{
 		Action: "query",
 	})
 
@@ -60,7 +60,7 @@ func TestHTTPNotificationDispatcherSendsWhatsApp(t *testing.T) {
 	})
 
 	scheduledAt := time.Date(2026, 3, 20, 9, 0, 0, 0, time.UTC)
-	result := dispatcher.DispatchRetellBookingConfirmation(context.Background(), &BookingNotificationRequest{
+	result := dispatcher.DispatchBookingConfirmation(context.Background(), &BookingNotificationRequest{
 		Action:      "book",
 		Phone:       "+919999999999",
 		Channels:    []string{"whatsapp"},

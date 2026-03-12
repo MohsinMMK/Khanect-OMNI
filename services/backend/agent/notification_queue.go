@@ -142,7 +142,7 @@ func (p *NotificationQueueProcessor) HandleJob(ctx context.Context, job *jobs.Jo
 		return err
 	}
 
-	result := p.dispatcher.DispatchRetellBookingConfirmation(handlerCtx, enrichedReq)
+	result := p.dispatcher.DispatchBookingConfirmation(handlerCtx, enrichedReq)
 	if reason, _ := result["reason"].(string); reason == "no_notification_required" {
 		return nil
 	}
@@ -212,8 +212,12 @@ func withNotificationTenantContext(ctx context.Context, req BookingNotificationR
 	ctx = tenant.WithTenantContext(ctx, &tenant.TenantContext{
 		TenantID: tenantID,
 	})
+	userID := strings.TrimSpace(req.PatientID)
+	if userID == "" {
+		userID = "agent-notifier"
+	}
 	ctx = authctx.WithUserContext(ctx, &authctx.UserContext{
-		UserID:   firstNonEmpty(strings.TrimSpace(req.PatientID), "agent-notifier"),
+		UserID:   userID,
 		TenantID: tenantID,
 		Role:     "patient",
 	})

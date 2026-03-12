@@ -81,7 +81,7 @@ func (f *fakeAgentStore) ResolveBookingConfirmation(_ context.Context, tenantID 
 	return confirmation, err
 }
 
-func (noopNotificationDispatcher) DispatchRetellBookingConfirmation(context.Context, *BookingNotificationRequest) map[string]any {
+func (noopNotificationDispatcher) DispatchBookingConfirmation(context.Context, *BookingNotificationRequest) map[string]any {
 	return map[string]any{"dispatched": false, "reason": "test_noop"}
 }
 
@@ -93,7 +93,6 @@ func newTestAgentService(store AgentStore, appointments AppointmentService) *Ser
 		appointmentAdapter: appointments,
 		queryRuntime:       &DeterministicQueryRuntime{},
 		notificationBridge: noopNotificationDispatcher{},
-		retellDeduplicator: NewRetellEventDeduplicator(),
 		startedAt:          time.Now().UTC(),
 	}
 }
