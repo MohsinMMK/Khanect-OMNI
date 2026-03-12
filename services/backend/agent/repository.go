@@ -26,6 +26,13 @@ type AgentStore interface {
 	CreateBookingConfirmation(ctx context.Context, confirmation *BookingConfirmation) error
 	GetBookingConfirmationByToken(ctx context.Context, tenantID uuid.UUID, token string) (*BookingConfirmation, error)
 	ResolveBookingConfirmation(ctx context.Context, tenantID uuid.UUID, token string, mutate BookingConfirmationMutator) (*BookingConfirmation, error)
+
+	// Voice session methods
+	CreateVoiceSession(ctx context.Context, session *VoiceSession) error
+	GetVoiceSessionBySessionID(ctx context.Context, sessionID uuid.UUID) (*VoiceSession, error)
+	UpdateVoiceSession(ctx context.Context, sessionID uuid.UUID, updates map[string]any) error
+	ExpireVoiceSessions(ctx context.Context, now time.Time) (int, error)
+	ListActiveVoiceSessions(ctx context.Context, tenantID uuid.UUID, limit int) ([]VoiceSession, error)
 }
 
 func NewRepository(db *sqldb.Database) *Repository {
