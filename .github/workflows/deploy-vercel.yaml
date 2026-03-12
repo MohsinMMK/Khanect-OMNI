@@ -26,7 +26,11 @@ concurrency:
 jobs:
   deploy-preview:
     name: Deploy Preview to Vercel
-    runs-on: ubuntu-latest
+    runs-on:
+      - self-hosted
+      - linux
+      - x64
+      - khanect-omni
     if: github.event_name == 'pull_request'
     steps:
       - uses: actions/checkout@v4
@@ -65,7 +69,11 @@ jobs:
 
   deploy-production:
     name: Deploy Production to Vercel
-    runs-on: ubuntu-latest
+    runs-on:
+      - self-hosted
+      - linux
+      - x64
+      - khanect-omni
     if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master')
     environment: production
     steps:
