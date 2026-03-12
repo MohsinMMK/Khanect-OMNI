@@ -22,8 +22,30 @@ on:
 concurrency:
   group: vercel-${{ github.ref }}
   cancel-in-progress: true
-
+  
 jobs:
+  vercel-prereq:
+    name: Check Vercel deploy secrets
+    runs-on:
+      - self-hosted
+      - Linux
+      - X64
+      - khanect-omni
+      - v11
+    outputs:
+      can_deploy: ${{ steps.check.outputs.can_deploy }}
+    steps:
+      - id: check
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+        run: |
+          if [ -n "$VERCEL_TOKEN" ]; then
+            echo "can_deploy=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "can_deploy=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::Skipping Vercel deploy because VERCEL_TOKEN is not configured. See .github/SECRETS.md"
+          fi
+
   deploy-preview:
     name: Deploy Preview to Vercel
     runs-on:
@@ -32,7 +54,8 @@ jobs:
       - X64
       - khanect-omni
       - v11
-    if: github.event_name == 'pull_request'
+    needs: [vercel-prereq]
+    if: ${{ needs.vercel-prereq.outputs.can_deploy == 'true' && github.event_name == 'pull_request' }}
     steps:
       - uses: actions/checkout@v4
 
@@ -76,7 +99,8 @@ jobs:
       - X64
       - khanect-omni
       - v11
-    if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master')
+    needs: [vercel-prereq]
+    if: ${{ needs.vercel-prereq.outputs.can_deploy == 'true' && github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master') }}
     environment: production
     steps:
       - uses: actions/checkout@v4

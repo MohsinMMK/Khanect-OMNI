@@ -16,8 +16,33 @@ env:
   DOCR_REGISTRY: registry.digitalocean.com/omni
 
 jobs:
+  deploy-prereq:
+    name: Check production deploy secrets
+    runs-on:
+      - self-hosted
+      - Linux
+      - X64
+      - khanect-omni
+      - v11
+    outputs:
+      can_deploy: ${{ steps.check.outputs.can_deploy }}
+    steps:
+      - id: check
+        env:
+          DO_TOKEN: ${{ secrets.DIGITALOCEAN_ACCESS_TOKEN }}
+          DOKS_CLUSTER_ID_PROD: ${{ secrets.DOKS_CLUSTER_ID_PROD }}
+        run: |
+          if [ -n "$DO_TOKEN" ] && [ -n "$DOKS_CLUSTER_ID_PROD" ]; then
+            echo "can_deploy=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "can_deploy=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::Skipping production deploy because DIGITALOCEAN_ACCESS_TOKEN and/or DOKS_CLUSTER_ID_PROD is not configured. See .github/SECRETS.md"
+          fi
+
   deploy:
     name: Deploy to production
+    needs: [deploy-prereq]
+    if: ${{ needs.deploy-prereq.outputs.can_deploy == 'true' }}
     runs-on:
       - self-hosted
       - Linux
@@ -26,16 +51,6 @@ jobs:
       - v11
     environment: production
     steps:
-      - id: check
-        env:
-          DO_TOKEN: ${{ secrets.DIGITALOCEAN_ACCESS_TOKEN }}
-          DOKS_CLUSTER_ID_PROD: ${{ secrets.DOKS_CLUSTER_ID_PROD }}
-        run: |
-          if [ -z "$DO_TOKEN" ] || [ -z "$DOKS_CLUSTER_ID_PROD" ]; then
-            echo "::error::DIGITALOCEAN_ACCESS_TOKEN and/or DOKS_CLUSTER_ID_PROD is not configured. See .github/SECRETS.md"
-            exit 1
-          fi
-
       - uses: actions/checkout@v4
 
       - name: Install doctl
