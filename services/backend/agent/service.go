@@ -19,6 +19,7 @@ type Service struct {
 	queryRuntime       QueryRuntime
 	notificationBridge NotificationDispatcher
 	notificationQueue  NotificationQueue
+	voiceGateway       *VoiceGateway
 	startedAt          time.Time
 }
 
@@ -33,6 +34,13 @@ func initService() (*Service, error) {
 	if err := notificationQueue.Register(); err != nil {
 		return nil, err
 	}
+	breakers := NewCircuitBreakers(LoadCircuitBreakerConfig(), nil)
+	sttConfig, err := LoadSTTConfigFromEnv()
+	if err != nil {
+		return nil, err
+	}
+	ttsConfig := LoadTTSConfigFromEnv()
+	sessionManager := NewVoiceSessionManager(repo)
 	return &Service{
 		db:                 dbAgent,
 		repo:               repo,
@@ -42,6 +50,12 @@ func initService() (*Service, error) {
 		queryRuntime:       NewDefaultQueryRuntime(context.Background()),
 		notificationBridge: dispatcher,
 		notificationQueue:  notificationQueue,
+		voiceGateway: NewVoiceGateway(
+			sessionManager,
+			NewSTTClient(sttConfig, breakers.STT),
+			NewTTSClient(ttsConfig, breakers.TTS),
+			newVoiceGatewayDecoder,
+		),
 		startedAt:          time.Now().UTC(),
 	}, nil
 }
