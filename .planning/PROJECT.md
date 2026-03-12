@@ -18,7 +18,10 @@ Unified, compliant hospital operations across multiple tenants with strict data 
 
 ## Requirements
 
-See `.planning/REQUIREMENTS.md` for the full requirements matrix.
+See `.planning/REQUIREMENTS.md` for the full requirements matrix, including:
+- Phase-by-phase requirements (AGENT-01 through AGENT-12)
+- **Role-to-Agent Access Matrix** (target vs current implementation)
+- Gap analysis driving the Phase 15+ backlog
 
 ## Problem Statement
 
@@ -75,6 +78,55 @@ The core platform is live enough to build and deploy, but several production-rea
 - OpenFGA rollout has an explicit staging runbook and validation path instead of implicit assumptions.
 - Blocked infrastructure work is documented without blocking current delivery.
 
+## Current Milestone: v1.1 Agent Architecture Implementation
+
+**Goal:** Implement the Omni Health agent platform architecture per `docs/architecture/agents/` and remove Retell integration.
+
+**Architecture:** In-App Voice via WebSocket (not phone/PSTN)
+- Patient speaks into mobile app microphone
+- Audio streams via WebSocket to backend
+- Server processes via Sarvam STT/TTS
+- Emergency escalation shows in-app screen
+
+**Target features (Phases 8-13):**
+- Remove Retell webhook integration
+- Implement voice gateway with WebSocket support (in-app voice)
+- Create Sarvam STT/TTS clients with Opus→WAV conversion
+- Build voice session management
+- Implement escalation and safety systems (in-app)
+- Add circuit breaker and resilience patterns
+- Create database migrations for voice sessions and audit logs
+- Build service adapters (appointments, patients)
+- Add observability (metrics, alerts, logging)
+
+**Future features (Phases 15+):**
+- **Clinical Agent** with role-appropriate access (Patient READ, Nurse/Provider FULL)
+- **Billing Agent** with role-appropriate access (Patient/Nurse/Provider READ, Staff FULL)
+- **Compliance Agent** (Provider READ, Admin FULL)
+
+See `.planning/REQUIREMENTS.md` **"Role-to-Agent Access Matrix"** for target vs current state.
+
+**Non-Goals for this milestone:**
+- Production voice deployment (infrastructure only)
+- Clinical agent full implementation (Phase 15+)
+- Billing agent full implementation (Phase 15+)
+- Compliance agent full implementation (Phase 15+)
+- **Exotel integration** (deferred to Phase 14)
+- **Phone-based voice** (PSTN/SIP) - using in-app voice only
+
+## Role-to-Agent Access Control
+
+See `.planning/REQUIREMENTS.md` Section **"Role-to-Agent Access Matrix"** for:
+- **Target matrix**: What the product should support
+- **Current matrix**: What's implemented today
+- **Gap analysis**: What's missing and in which phase it will be built
+
+**Key alignment notes:**
+- Document "Doctor" = Code `CompatRoleProvider`
+- Document "Receptionist" = Code `CompatRoleStaff` (maps from `fulfillment`, `facilities`, `staff`)
+- Current: Patients have Triage/Booking only (no Clinical/Billing tools yet)
+- Target: Patients get Clinical READ (own records), Billing READ (own invoices)
+
 ## Source References
 
 - `CLAUDE.md`
@@ -83,3 +135,5 @@ The core platform is live enough to build and deploy, but several production-rea
 - `.planning/codebase/CONCERNS.md`
 - `.planning/codebase/STACK.md`
 - `.planning/codebase/TESTING.md`
+- `.planning/REQUIREMENTS.md` (Role-to-Agent Access Matrix)
+- `.planning/ROADMAP.md` (Phase 15+ for Clinical/Billing/Compliance)

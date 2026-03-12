@@ -24,6 +24,7 @@
     "date-fns": "^4.1.0",
     "expo": "~55.0.5",
     "expo-asset": "~55.0.8",
+    "expo-av": "~15.0.2",
     "expo-constants": "~55.0.7",
     "expo-font": "~55.0.4",
     "expo-linking": "~55.0.7",
