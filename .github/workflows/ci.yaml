@@ -15,7 +15,12 @@ concurrency:
 jobs:
   typescript:
     name: TypeScript (${{ matrix.target }})
-    runs-on: ubuntu-latest
+    runs-on:
+      - self-hosted
+      - Linux
+      - X64
+      - khanect-omni
+      - v11
     strategy:
       fail-fast: false
       matrix:
@@ -47,7 +52,12 @@ jobs:
 
   backend:
     name: Backend (Encore)
-    runs-on: ubuntu-latest
+    runs-on:
+      - self-hosted
+      - Linux
+      - X64
+      - khanect-omni
+      - v11
     defaults:
       run:
         working-directory: services/backend
