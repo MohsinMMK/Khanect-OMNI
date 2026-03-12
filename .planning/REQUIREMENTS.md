@@ -526,7 +526,7 @@ CompatRolePatient:  ["read:ai", "write:self"]
 | AGENT-07 | 12 | 🔄 Not started |
 | AGENT-08 | 14 | 🚫 Deferred |
 | AGENT-09 | 10 | 🔄 Not started |
-| AGENT-10 | 8, 9 | 🔄 Not started |
+| AGENT-10 | 8, 9 | 🔄 Partial (003, 004 done; 005 pending Phase 9) |
 | AGENT-11 | 9 | 🔄 Not started |
 | AGENT-12 | 13 | 🔄 Not started |
 
