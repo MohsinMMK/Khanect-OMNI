@@ -1,171 +1,162 @@
 # Testing and Verification
 
-**Analysis Date:** 2026-03-11
+**Analysis Date:** 2026-03-14
 
 ## Test Layers
 
-### 1. Web TypeScript (Vitest)
+## 1. Web Unit / Integration Tests
 
-- **Config:** Root `vitest.config.ts` + `apps/web/vitest.config.ts`
-- **Environment:** jsdom (web components), node (packages)
-- **Libraries:** `@testing-library/react`, `@testing-library/jest-dom`
-- **Current verified run (2026-03-11):** `39` test files, `218` tests
+- Runner: Vitest
+- Config: root `vitest.config.ts` and `apps/web/vitest.config.ts`
+- Test count currently visible in the repo: **39 web test files**
+- Libraries: `@testing-library/react`, `@testing-library/jest-dom`, jsdom
 
-### 2. Web E2E (Playwright)
+Representative coverage areas:
 
-- **Config:** `apps/web/playwright.config.ts`
-- **Browsers:** Chromium, Firefox, WebKit
-- **Mobile viewports:** Pixel 5, iPhone 12
-- **Test files:**
-  - `e2e/auth.spec.ts` - Authentication flows
-  - `e2e/navigation.spec.ts` - Routing and navigation
-  - `e2e/critical-paths.spec.ts` - Health checks and API tests
-- **Run:** `pnpm exec playwright test` (requires `pnpm exec playwright install`)
+- dashboard UI and control-tower behavior
+- settings and theme hooks
+- fulfillment board logic
+- statistics state
+- auth/token/openfga helpers
+- schedule authorization/mapping
+- security and routing integration tests
+- icon/design-system regression guards
 
-Representative suites:
+## 2. Web E2E
 
-- `src/__tests__/lib/auth/token-manager.test.ts`
-- `src/app/(provider)/provider/page.test.tsx`
-- `src/components/ui/color-migration-scope.test.ts`
-- `src/components/ui/responsive-chart-container.test.tsx`
-- `src/features/dashboard/components/DashboardPageClient.test.tsx`
-- `src/features/dashboard/components/RightSidebar.test.tsx`
-- `src/features/dashboard/components/StatsBentoCards.test.tsx`
-- `src/features/dashboard/components/VisitDetails.test.tsx`
-- `src/features/dashboard/components/ClinicalWorklistPanel.test.tsx`
-- `src/features/dashboard/hooks/useDashboardControlTowerData.test.ts`
-- `src/features/settings/hooks/useColorTheme.test.ts`
-- `src/features/statistics/components/StatisticsActiveTab.test.tsx`
-- `src/features/statistics/components/StatisticsControls.test.tsx`
-- `src/features/statistics/lib/statistics-route-state.test.ts`
-- `src/features/fulfillment/lib/board-adapter.test.ts`
-- `src/features/fulfillment/lib/board-domain.test.ts`
-- `src/lib/abdm/fhir-mapper.test.ts`
-- `src/lib/auth/openfga.test.ts`
-- `src/lib/auth/token.test.ts`
-- `src/lib/mobile/openfga-caller-context.test.ts`
-- `src/lib/mobile/rate-limit.test.ts`
-- `src/lib/schedule/authorization.test.ts`
-- `src/lib/schedule/mapper.test.ts`
-- `src/lib/utils.test.ts`
-- `src/test/icon-migration.test.ts`
-- `src/test/integration/auth.test.ts`
-- `src/test/integration/routing.test.ts`
-- `src/test/security/phase22-security.test.ts`
+- Tool: Playwright
+- Config: `apps/web/playwright.config.ts`
+- Coverage focus: auth, navigation, and critical-path flows
 
-Focused regression coverage:
+## 3. Mobile Tests
 
-- `src/test/icon-migration.test.ts` guards against reintroducing direct `lucide-react` usage in app code.
-- `src/components/ui/color-migration-scope.test.ts` guards the semantic token migration surface.
-- Dashboard date and theme migration coverage now lives in dedicated dashboard/settings tests.
+### `apps/mobile-patient`
 
-### 3. Shared Package (Vitest)
+Current coverage is focused and lightweight:
 
-- **Config:** `packages/shared/vitest.config.ts`
-- **Test files:**
-  - `src/validators/example.test.ts`
-  - `src/load-web-env.test.ts`
-  - `src/run-web-command-env.test.ts`
-  - `src/release-readiness.test.ts`
+- sync worker replay
+- reconciliation telemetry
 
-### 4. Mobile Staff (Vitest)
+### `apps/mobile-staff`
 
-- `src/lib/__tests__/token-storage.test.ts`
-- `src/lib/sync/__tests__/worker.test.ts`
-- `src/lib/sync/__tests__/worker.replay.test.ts`
-- `src/lib/sync/__tests__/reconciliationTelemetry.command.test.ts`
+Current coverage includes:
 
-### 5. Mobile Patient (Vitest)
+- token storage
+- sync worker behavior
+- replay logic
+- reconciliation telemetry
 
-- `src/lib/sync/__tests__/worker.replay.test.ts`
-- `src/lib/sync/reconciliationTelemetry.command.test.ts`
+## 4. Shared Package Tests
 
-### 6. Backend Go (stdlib `testing`)
+`packages/shared` currently carries utility-level tests around:
 
-- **Run:** `go test ./...` from `services/backend/`
-- **Pattern:** Table-driven tests with co-located `*_test.go` files
-- **Key suites:**
-  - `abdm/service_test.go`
-  - `appointments/appointment_test.go`
-  - `auth/middleware_test.go`
-  - `auth/security_test.go`
-  - `auth/validation_test.go`
-  - `billing/billing_test.go`
-  - `inventory/inventory_test.go`
-  - `jobs/repository_test.go`
-  - `jobs/worker_test.go`
-  - `patients/patient_test.go`
-  - `rbac/rbac_test.go`
-  - `reports/reports_test.go`
-  - `security/redis_client_test.go`
-  - `tenant/security_test.go`
-  - `tenant/tenant_test.go`
-  - `test/integration/auth/auth_flow_test.go`
+- validators
+- env loading
+- web command env handling
+- release readiness logic
 
-### 7. Agent Service (Go)
+## 5. API Client Package
 
-- **Location:** `services/backend/agent/`
-- **Coverage:** API compatibility, query runtime routing, booking confirmations, safety, tools, Retell webhook flow, queued notifications, triage, types
-- **Test files (14):** `api_test.go`, `booking_test.go`, `booking_confirmation_service_test.go`, `confirmation_test.go`, `genkit_test.go`, `notification_queue_test.go`, `notification_test.go`, `query_api_test.go`, `query_test.go`, `retell_test.go`, `safety_test.go`, `tools_test.go`, `triage_test.go`, `types_test.go`
+`packages/api-client` currently has:
 
-## CI/CD Integration
+- `typecheck`
+- `build`
+- no real runtime unit suite yet
 
-### GitHub Actions Workflows
+This remains a real testing gap because the package is an important cross-runtime contract boundary.
 
-| Workflow | Trigger | What it runs |
-| --- | --- | --- |
-| `ci.yaml` | PR + push to `main`/`master` + `workflow_call` | TS matrix (`lint`, `typecheck`, `test`, `build`) plus Encore checks |
-| `deploy-staging.yaml` | Push to `main`/`master` | Reuses `ci.yaml` as `ci-gate`, then conditionally builds/pushes and deploys staging |
-| `deploy-production.yaml` | Manual (`workflow_dispatch`) | Backend image verification/re-tag + production rollout |
+## 6. Backend Go Tests
 
-Observed workflow behavior on 2026-03-10:
+- Runner: standard `go test ./...`
+- Current repository inventory: **37 Go test files** across backend services
+- Includes both domain services and integration coverage under `services/backend/test/integration`
 
-- Direct `CI` runs on `master` can be cancelled by workflow concurrency (`ci-${github.ref}`) when a newer push or a workflow caller supersedes them.
-- `Deploy Staging` is the more reliable gate signal for `master` pushes because it runs the reusable `ci.yaml` checks under `CI gate / ...` jobs.
-- Staging deploy steps are skipped when `DIGITALOCEAN_ACCESS_TOKEN` or `DOKS_CLUSTER_ID` is absent.
+Representative backend coverage areas:
 
-### Nx and Local Verification Targets
+- auth and tenant security
+- appointments
+- patients
+- billing
+- inventory
+- jobs
+- reports
+- ABDM
+- Redis/security helpers
 
-| Project | Verification command |
-| --- | --- |
-| `web` | `pnpm --filter @khanect/web run lint` |
-| `web` | `pnpm --filter @khanect/web exec next typegen; pnpm --filter @khanect/web run typecheck` |
-| `web` | `pnpm --filter @khanect/web exec vitest run` |
-| `web` | `pnpm --filter @khanect/web run build` |
-| `mobile-staff` | `pnpm --dir apps/mobile-staff run test:run` |
-| `mobile-patient` | `pnpm --dir apps/mobile-patient run test:run` |
-| `api-client` | `pnpm --dir packages/api-client run typecheck` + `pnpm --dir packages/api-client run build` |
-| `shared` | `vitest run` |
-| `backend` | `go test ./...` via `scripts/run-go-command.mjs` |
+## 7. Agent Service Tests
 
-## Primary Verification Command
+`services/backend/agent/` now has broader coverage than the earlier codebase map reflected.
+
+Current covered areas include:
+
+- API compatibility surface
+- booking flows
+- confirmations
+- Genkit/provider routing
+- notification queueing
+- query logic
+- STT/TTS clients
+- circuit breakers
+- language detection
+- context management
+- voice gateway
+- voice sessions
+- audio encoding
+- tools, triage, safety, and types
+
+## Primary Verification Commands
+
+### Intended global gate
 
 ```bash
 pnpm nx run-many -t lint,typecheck,test,build --all
 ```
 
-## Release Readiness Verification
+### Web-focused gate
+
+```bash
+pnpm --filter @khanect/web run lint
+pnpm --filter @khanect/web exec next typegen
+pnpm --filter @khanect/web run typecheck
+pnpm --filter @khanect/web exec vitest run
+pnpm --filter @khanect/web run build
+```
+
+### Mobile
+
+```bash
+pnpm --filter @khanect/mobile-patient run typecheck
+pnpm --filter @khanect/mobile-patient run test:run
+pnpm --filter @khanect/mobile-staff run typecheck
+pnpm --filter @khanect/mobile-staff run test:run
+```
+
+### Backend
+
+```bash
+cd services/backend && go test ./...
+```
+
+### Release readiness
 
 ```bash
 pnpm run preflight:release
 pnpm run preflight:release:strict
 ```
 
-Use `preflight:release` for an operator-readable report and `preflight:release:strict` when blocked OpenFGA or mobile submission prerequisites should fail the shell.
+## Current Verification Caveats
 
-## Helper Scripts
+These are important because they affect how "green" should be interpreted:
 
-| Script | Purpose |
-| --- | --- |
-| `scripts/run-web-command.mjs` | Runs Next.js commands reliably, preferring the local Next CLI and falling back to package-manager execution |
-| `scripts/run-go-command.mjs` | Resolves Go command for backend targets |
-| `scripts/preflight-release-readiness.mjs` | Validates repo-owned OpenFGA and mobile release prerequisites |
-| `scripts/preflight-web-runtime.mjs` | Web runtime verification |
+- In restricted/sandboxed environments, Nx and some Vite/esbuild-backed commands can fail with `spawn EPERM` before evaluating code quality.
+- Web `typecheck` depends on generated `.next/types` state. If those files are stale or missing, `tsc --noEmit` fails until `next typegen` has regenerated them.
+- Some deployment workflows are CI-gated but deployment-blocked by missing secrets rather than code failures.
 
 ## Completion Standard
 
-A batch is considered complete only when:
-1. Relevant targets pass locally.
-2. If applicable, the corresponding GitHub workflow gates pass on the pushed commit.
-3. The touched deployment/config/docs state matches the actual runtime architecture.
-4. Status docs (`CLAUDE.md`, `README.md`, `.planning/codebase/*`, and plan notes when applicable) are updated.
+Work should be considered complete only when:
+
+1. Relevant local verification passes for the touched area.
+2. Generated artifacts required by the toolchain are in a valid state.
+3. CI workflows align with local results.
+4. Docs and planning artifacts reflect the implementation that was actually verified.

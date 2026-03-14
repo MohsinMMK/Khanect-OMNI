@@ -1,89 +1,181 @@
 # External Integrations
 
-**Analysis Date:** 2026-03-11
+**Analysis Date:** 2026-03-14
 
-## Core Platforms
+## Core Data and Auth Integrations
 
-### Supabase / PostgreSQL
-- **Auth:** Supabase Auth issues JWTs with custom claims (`x-tenant-id`, `x-role`, `x-user-id`)
-- **Data:** PostgreSQL with RLS for tenant isolation
-- **Clients:** `@supabase/supabase-js` (all apps), `@supabase/ssr` (web SSR)
-- **Env vars:** `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`
-- **Migrations:** Legacy root migrations in `supabase/migrations/`, Encore per-service migrations in `services/backend/{service}/migrations/`
+## Supabase / PostgreSQL
 
-### ABDM
-- **Web:** `apps/web/src/lib/abdm/adapter.ts`, `apps/web/src/lib/abdm/fhir-mapper.ts`
-- **Backend:** `services/backend/abdm/`
-- **Capabilities:** ABHA ID registration, consent management, health records discovery/fetch
+Used for:
 
-### Redis
-- **Web:** `apps/web/src/lib/redis/client.ts`
-- **Backend:** `services/backend/security/redis_client.go`
-- **Usage:** Distributed rate limiting, replay protection, queue support
+- authentication
+- shared application data
+- row-level tenant isolation
+- client access in web and mobile apps
 
-### OpenFGA
-- **Adapter:** `apps/web/src/lib/auth/openfga.ts`
-- **Repo-owned model:** `config/openfga/authorization-model.fga`
-- **Lifecycle metadata:** `config/openfga/lifecycle.json`
-- **Mode env var:** `OPENFGA_ENFORCEMENT_MODE`
-- **Config env vars:** `OPENFGA_API_URL`, `OPENFGA_STORE_ID`, `OPENFGA_AUTHORIZATION_MODEL_ID`, `OPENFGA_API_TOKEN`
+Repo touchpoints:
 
-### Notification and Messaging
-- **Push:** `apps/web/src/lib/notifications/push.ts`, mobile via `expo-notifications`
-- **Jobs:** `apps/web/src/jobs/appointment-reminders.ts`, `apps/web/src/jobs/pdf-generator.ts`
-- **Backend queue:** `services/backend/jobs/`
-- **Delivery providers:** Resend (`RESEND_API_KEY`), WhatsApp (`WHATSAPP_TOKEN`, `WHATSAPP_PHONE_NUMBER_ID`)
+- `@supabase/supabase-js` in apps and shared packages
+- `@supabase/ssr` in the web app
+- shared migrations in `supabase/migrations/`
 
-## API and Client Integration Model
+Key environment surface:
+
+- `NEXT_PUBLIC_SUPABASE_URL`
+- `NEXT_PUBLIC_SUPABASE_ANON_KEY`
+- `SUPABASE_SERVICE_ROLE_KEY`
+
+## OpenFGA
+
+Used for fine-grained authorization.
+
+Repo touchpoints:
+
+- `apps/web/src/lib/auth/openfga.ts`
+- `apps/web/src/lib/auth/role-capabilities.ts`
+- `config/openfga/authorization-model.fga`
+- `config/openfga/lifecycle.json`
+- `docs/security/openfga-enforce-staging-runbook.md`
+
+Key environment surface:
+
+- `OPENFGA_API_URL`
+- `OPENFGA_STORE_ID`
+- `OPENFGA_AUTHORIZATION_MODEL_ID`
+- `OPENFGA_API_TOKEN`
+- `OPENFGA_ENFORCEMENT_MODE`
+
+Current integration status:
+
+- model and lifecycle are repo-owned
+- rollout to `enforce` still requires operator execution and staging rehearsal
+
+## ABDM
+
+Used for India healthcare interoperability flows.
+
+Repo touchpoints:
+
+- `apps/web/src/lib/abdm/*`
+- `services/backend/abdm/`
+
+Current purpose:
+
+- ABHA and health record related workflows
+- consent- and FHIR-oriented integration boundaries
+
+## Messaging and Notifications
+
+Repo touchpoints:
+
+- web-side notification/job helpers in `apps/web/src/lib/notifications/` and related job modules
+- backend job and notification handling in `services/backend/jobs/` and `services/backend/agent/`
+- Expo notifications in mobile apps
+
+Known provider/config surface:
+
+- `RESEND_API_KEY`
+- `WHATSAPP_TOKEN`
+- `WHATSAPP_PHONE_NUMBER_ID`
+
+## Redis
+
+Used for:
+
+- replay protection
+- rate limiting
+- cache/distributed coordination responsibilities
+
+Repo touchpoints:
+
+- `apps/web/src/lib/redis/client.ts`
+- `services/backend/security/redis_client.go`
+- backend operational helpers
+
+## AI and Voice Integrations
+
+## Genkit Providers
+
+The Go agent service integrates with Genkit-based provider routing and can use external model providers when configured.
+
+Repo touchpoints:
+
+- `services/backend/agent/genkit.go`
+- related tests and provider fallback logic
+
+Current behavior:
+
+- provider-backed when credentials are present
+- deterministic mock mode when `AI_PROVIDER_MODE=mock`
+
+## Sarvam Voice Stack
+
+The repo now contains concrete voice-provider integration points:
+
+- `services/backend/agent/stt_client.go`
+- `services/backend/agent/tts_client.go`
+- `services/backend/agent/language_detector.go`
+- `services/backend/agent/voice_gateway.go`
+- `services/backend/agent/voice_session.go`
+
+This is a meaningful shift from the earlier codebase map: voice infrastructure is now implemented enough to be part of the current integration model.
+
+## WebSocket Voice Flow
+
+The planned/implemented in-app voice flow is:
 
 ```text
-External clients (web, mobile)
-  -> /api/trpc
-       -> tRPC routers
-            -> service modules
-                 -> Supabase queries + HTTP to Go backend
-
-Integrations (voice / compat clients)
-  -> /api/ai/*
-       -> services/backend/agent
-            -> Go domain adapters + jobs + notifications
+Mobile microphone
+  -> WebSocket voice gateway
+  -> server-side audio conversion and orchestration
+  -> STT/TTS provider clients
+  -> agent + domain workflows
 ```
-
-- App traffic enters through `/api/trpc`.
-- AI compatibility and Retell traffic enters through `/api/ai/*`.
-- `packages/api-client` provides the shared tRPC client factory, Zod schemas, and typed mobile contract.
-
-## AI Integration
-
-- **Service:** `services/backend/agent/`
-- **Runtime:** Genkit with Anthropic + Google GenAI providers, deterministic fallback when no provider credentials are configured
-- **Endpoints:** `/api/ai/query`, `/api/ai/query/stream`, booking endpoints, triage endpoints, tools/safety/admin, deep-work job APIs
-- **Voice:** Retell webhook intake at `POST /api/ai/booking/retell-webhook`
-- **Notifications:** direct Go delivery and queued reminder dispatch
-- **Auth:** tenant and user context resolved inside the Encore backend
 
 ## Infrastructure Integrations
 
-### DigitalOcean
-- **Kubernetes:** DOKS cluster (`infra/terraform/doks.tf`)
-- **Redis:** Managed Redis v7 (`infra/terraform/redis.tf`)
-- **Container registry:** DOCR (`registry.digitalocean.com/omni/`)
-- **Region:** BLR1 (Bangalore)
+## DigitalOcean
 
-### Monitoring
-- **Metrics:** Prometheus via `github.com/prometheus/client_golang`
-- **Logging:** Go-side logging in backend services
-- **Error tracking:** Sentry in the web app
+Repo-managed infrastructure targets:
 
-## CI/CD Pipeline
+- DOKS cluster
+- managed Redis
+- DOCR image registry
+- BLR1 region deployment
 
-- **CI:** `.github/workflows/ci.yaml` - TypeScript + Go gates
-- **Staging:** `.github/workflows/deploy-staging.yaml` - backend image build/push + staging apply
-- **Production:** `.github/workflows/deploy-production.yaml` - backend image verification/re-tag + production apply
-- **Docker:** `infra/docker/` - backend image + local compose
-- **K8s:** Kustomize overlays in `infra/k8s/overlays/`
+Repo touchpoints:
 
-## Current Operational Notes
+- `infra/terraform/*.tf`
+- `.github/workflows/deploy-staging.yaml`
+- `.github/workflows/deploy-production.yaml`
 
-- The current `master` workflow behavior uses GitHub Actions concurrency on the `ci-refs/heads/master` key, so standalone `CI` runs may be canceled in favor of the newer `Deploy Staging` workflow for the same ref.
-- As of 2026-03-10, the `Deploy Staging` workflow successfully exercised the CI gate jobs for backend, web build, lint, typecheck, and tests, but the actual deploy steps were skipped because `DIGITALOCEAN_ACCESS_TOKEN`, `DOKS_CLUSTER_ID`, and `ENCORE_AUTH_KEY` are not configured.
+Deployment-blocking secrets currently called out in project docs:
+
+- `DIGITALOCEAN_ACCESS_TOKEN`
+- `DOKS_CLUSTER_ID`
+- `DOKS_CLUSTER_ID_PROD`
+- `ENCORE_AUTH_KEY`
+
+## Vercel
+
+The repository now includes `deploy-vercel.yaml`, so web deployment is part of the automation surface alongside the backend delivery workflows.
+
+## Monitoring and Error Tracking
+
+- Sentry is integrated on the web side via `@sentry/nextjs`
+- Prometheus client instrumentation exists in the Go backend
+- additional operational monitoring details are tracked in `CLAUDE.md`
+
+## CI / Delivery Integrations
+
+Current GitHub Actions workflows:
+
+- `ci.yaml`
+- `deploy-staging.yaml`
+- `deploy-production.yaml`
+- `deploy-vercel.yaml`
+
+Current practical reality:
+
+- CI can go green while deployment remains blocked by external secret/config readiness
+- backend and infrastructure rollout are therefore partly code-driven and partly operator-gated

@@ -1,145 +1,202 @@
 # Architecture
 
-**Analysis Date:** 2026-03-11
-**Scope:** Current local workspace snapshot (`D:\Khanect OMNI`) after phases 1-7, the March 9-10 dashboard/theme cleanup, the March 11 supported-latest dependency refresh (PR #2), and the repo gitignore cleanup
+**Analysis Date:** 2026-03-14  
+**Scope:** Current workspace state including milestone `v1.1`, phases 8-10 voice-agent work, current web/mobile clients, and the Go Encore backend
 
 ## System Overview
 
-Khanect Omni Health is a multi-tenant hospital management platform for hospitals in Hyderabad, India. The runtime is now split across two language stacks:
+Khanect Omni is a multi-tenant hospital operations platform with three runtime layers:
 
-- **TypeScript**: web dashboard and mobile apps
-- **Go**: Encore modular monolith, including domain services and the AI agent service
+- **Web BFF and dashboard** in Next.js
+- **Two mobile clients** in Expo / React Native
+- **A Go Encore modular monolith** that owns domain services and the AI compatibility surface
+
+The codebase is split by runtime responsibility, but domain contracts are shared through TypeScript packages and repo-owned auth/config artifacts.
 
 ## Runtime Topology
 
 ```text
-Clients (web + mobile)
-  -> /api/trpc on apps/web
+Web / Mobile Clients
+  -> apps/web /api/trpc
+  -> tRPC routers
   -> service modules in apps/web/src/lib/*
-  -> Supabase + Go backend services
+  -> Supabase and backend domain services
 
-AI compatibility clients / voice integrations
-  -> /api/ai/* on services/backend/agent
-  -> backend domain adapters (appointments, patients, billing, jobs)
-  -> Supabase / service-owned Encore databases
+AI / Voice Clients
+  -> services/backend/agent /api/ai/*
+  -> agent orchestration + adapters
+  -> backend domain services + jobs + service DB state
 ```
 
-## Major Components
+## Architectural Layers
 
-### Web and Mobile
+## 1. Client Layer
 
-- `apps/web/` is the Next.js BFF and the only public web/mobile API entrypoint through `/api/trpc`
-- `apps/web/src/features/` holds feature modules: auth, billing, dashboard, documents, facilities, fulfillment, patients, provider, schedule, settings, statistics
-- `apps/web/src/lib/` holds service modules: abdm, auth, compliance, config, errors, jobs, mobile, notifications, observability, redis, schedule, supabase, trpc
-- `apps/web/src/app/globals.css` is part of the live architecture: it defines semantic design tokens, runtime palette overrides (`emerald`, `sky`, `teal`), and shared utility shadows used across the primary web surfaces
-- `apps/mobile-patient/` and `apps/mobile-staff/` use shared tRPC contracts from `packages/api-client/`
+### Web
 
-The web runtime path was also standardized during the March cleanup:
+`apps/web` is both UI and backend-for-frontend:
 
-- `apps/web/package.json` routes `dev`, `build`, and `start` through `scripts/run-web-command.mjs`
-- `scripts/run-web-command.mjs` now prefers direct execution of the local Next CLI and falls back to package-manager resolution only when needed
-- this script is now the canonical command bridge for local shells and GitHub Actions
-- **React Compiler** is enabled for automatic memoization (30-50% performance improvement)
-- **tRPC React Query** provides type-safe hooks: `useQuery`, `useMutation`, `useSuspenseQuery`
-- **AI Assistant** at `/ai-assistant` with streaming chat via Vercel AI SDK
-- **API Docs** at `/api-docs` with OpenAPI specification via Scalar
+- renders dashboard, provider, facilities, fulfillment, auth, and public routes
+- terminates browser requests
+- exposes `/api/trpc`
+- integrates Supabase SSR/session context
+- centralizes most frontend authorization and orchestration logic
 
-### Go Backend
+### Mobile
 
-`services/backend/` is the system of record for business operations:
+`apps/mobile-patient` and `apps/mobile-staff` are thinner clients:
 
-- `patients/`
-- `appointments/`
-- `billing/`
-- `inventory/`
-- `reports/`
-- `abdm/`
-- `jobs/`
-- `security/`
-- `observability/`
+- use shared contract/types from `packages/api-client`
+- use Expo Router for navigation
+- contain auth/token storage, sync workers, and reconciliation telemetry
+- depend on shared APIs rather than duplicating backend contracts
 
-Every domain service has its own Encore-managed `migrations/` directory.
+## 2. BFF / Application Layer
 
-Cross-cutting request middleware still flows through:
+`apps/web/src/server/trpc/` is the application boundary for app traffic.
 
-1. `auth`
-2. `tenant`
-3. `rbac`
+Responsibilities:
 
-### Agent Service
+- resolve user / tenant / role / patient context
+- validate inputs through shared Zod schemas
+- dispatch to feature-specific service modules
+- keep transport concerns out of UI components
 
-`services/backend/agent/` owns the AI compatibility and deep-work surface:
+This layer is intentionally separate from feature rendering in `src/features/`.
 
-- `/api/ai/query`
-- `/api/ai/query/stream`
-- triage and safety endpoints
-- booking parity endpoints
-- Retell webhook intake
-- deep-work job creation and replay endpoints
+## 3. Service Module Layer
 
-The agent service uses:
+`apps/web/src/lib/` holds cross-cutting service logic:
 
-- Genkit-backed model routing with deterministic fallback
-- adapter calls into backend domains via `agent_adapter.go` files in `appointments/`, `patients/`, and `jobs/`
-- `services/backend/jobs/` for asynchronous notification delivery
-- its own `agent` database for job and confirmation state
+- auth and OpenFGA checks
+- schedule logic
+- mobile-specific API helpers
+- compliance and observability helpers
+- config loading
+- error shaping via SafeMessage patterns
+- Redis integrations and job helpers
 
-## Data Model and Isolation
+This layer is the web-side application/domain boundary. UI components should consume it indirectly via routers, hooks, and feature-specific facades rather than embed business logic.
 
-- Supabase / PostgreSQL remains the primary data platform
-- tenant isolation is enforced with RLS and tenant context propagation
-- Encore service databases are used where service-owned state is appropriate, including the `agent` database
-- job execution is durable through PostgreSQL-backed queue semantics in `services/backend/jobs/`
+## 4. Domain Backend Layer
 
-## AI and Notification Flow
+`services/backend` is a Go modular monolith organized by business domain:
 
-### Query and Tooling
+- `patients`
+- `appointments`
+- `billing`
+- `inventory`
+- `reports`
+- `abdm`
+- `jobs`
+- `security`
+- `observability`
+- foundational services `auth`, `tenant`, `rbac`
+- AI surface `agent`
 
-1. client calls `/api/ai/*`
-2. `agent/api.go` resolves identity and tenant context
-3. runtime selection happens in `agent/genkit.go`
-4. domain work happens through adapters into backend services
-5. results are returned on the compatibility contract
+Each service owns its own migrations and tests. The backend is not just a persistence layer; it owns durable workflows, domain operations, agent integrations, and operational concerns.
 
-### Retell Booking Flow
+## Current AI / Voice Architecture
 
-1. Retell hits `POST /api/ai/booking/retell-webhook`
-2. `agent/retell.go` verifies and maps the event
-3. booking actions execute through the agent booking layer
-4. notification requests are queued through `services/backend/jobs/`
-5. async handlers enrich recipient data from backend patient and appointment services before dispatch
+The biggest architectural change since the earlier codebase map is the expansion of `services/backend/agent/` into a voice-capable subsystem.
 
-## Authorization
+Current responsibilities include:
 
-- **OpenFGA:** Repo-owned model at `config/openfga/authorization-model.fga` with lifecycle metadata at `config/openfga/lifecycle.json`
-- **Enforcement modes:** `OPENFGA_ENFORCEMENT_MODE` = `disabled` | `shadow` | `enforce`
-- **Web integration:** `apps/web/src/lib/auth/openfga.ts` (`authorizeAccess()`), `role-capabilities.ts` (role sets + guards)
-- **Status:** All parity gaps closed (phases 2, 5, 7); staging enforce rehearsal pending external operator steps
+- `/api/ai/*` compatibility endpoints
+- query and streaming query support
+- booking and triage workflows
+- notification queueing and reminders
+- voice sessions and voice gateway orchestration
+- Sarvam STT and TTS clients
+- audio encode/decode utilities
+- language detection
+- service-level circuit breakers
 
-## Infrastructure
+The intended voice path is:
 
-### Containers
+```text
+Mobile App (voice capture)
+  -> WebSocket / voice gateway
+  -> server-side audio conversion and routing
+  -> STT / TTS provider clients
+  -> backend agent orchestration
+  -> domain adapters and notifications
+```
 
-- `infra/docker/backend.Dockerfile` builds the backend image
-- `infra/docker/docker-compose.local.yaml` runs backend plus Redis for local parity
+This means the agent service is now a first-class subsystem, not a sidecar experiment.
 
-### Kubernetes
+## Data and Isolation Model
 
-- `infra/k8s/base/` contains deployment, service, namespace, network-policy, quota, and RBAC manifests
-- `infra/k8s/overlays/staging/` and `production/` set environment-specific image tags and replica counts
+The system uses a mixed persistence model:
 
-### CI/CD
+- **Supabase PostgreSQL** for shared application data and auth
+- **RLS** for tenant isolation
+- **Encore service migrations** for service-owned schema evolution
+- **Agent service persistence** for confirmation, usage, audit, and voice-session state
 
-- `.github/workflows/ci.yaml` runs TypeScript and Go verification
-- `.github/workflows/deploy-staging.yaml` builds and deploys the backend image
-- `.github/workflows/deploy-production.yaml` verifies, tags, and rolls out the backend image
+Tenant isolation remains a cross-cutting rule:
 
-Operationally, `deploy-staging.yaml` now acts as the most reliable gate signal for `master` pushes because it reuses `ci.yaml` as `ci-gate`. On 2026-03-10 those gate jobs passed while actual deploy steps were skipped because deploy secrets were not configured.
+- JWT context is resolved at the edge/BFF
+- tenant and role context flow through tRPC
+- backend services and authorization layers are expected to preserve that context
+- OpenFGA is repo-owned, but rollout still depends on operator-managed publish/enforce steps
 
-## Testing Architecture
+## Authorization Architecture
 
-- TypeScript: Vitest in `apps/*` and `packages/*`
-- Go: stdlib tests in `services/backend/**/*_test.go`
-- integration: `services/backend/test/integration/`
+Authorization is layered:
 
-Agent-specific coverage now lives in 14 test files covering API, booking, confirmations, genkit, notifications, query, retell, safety, tools, triage, and types.
+1. **Session/JWT validation**
+2. **Role-level routing and capability guards**
+3. **OpenFGA fine-grained checks**
+4. **Database-level tenant isolation**
+
+Key implementation anchors:
+
+- `apps/web/src/server/trpc/context.ts`
+- `apps/web/src/lib/auth/openfga.ts`
+- `apps/web/src/lib/auth/role-capabilities.ts`
+- `config/openfga/authorization-model.fga`
+
+## Frontend Architecture
+
+The web app follows a feature-first structure:
+
+- routes in `src/app`
+- domain UI in `src/features`
+- reusable primitives in `src/components/ui`
+- shared layout/pattern wrappers in `src/components/shared`
+
+The design system is architecture-relevant because the app uses semantic tokens and audited layout rules:
+
+- `UniversalLayout` enforces dashboard padding conventions
+- semantic OKLCH tokens live in `globals.css`
+- Base UI and shadcn composition patterns are standardized
+
+## Build and Delivery Architecture
+
+Delivery is split across:
+
+- local pnpm/Nx workflows
+- GitHub Actions CI
+- Docker/Kubernetes/Terraform assets for backend infrastructure
+- Vercel deployment workflow for web hosting
+
+Important current nuance:
+
+- some verification commands depend on child-process spawning that can fail in restricted sandbox environments
+- web typecheck currently depends on `.next/types` generation state, so `next typegen` is part of the effective verification flow
+
+## Architectural Strengths
+
+- clear monorepo separation between apps, shared packages, backend services, infra, and docs
+- typed contract sharing between web/mobile
+- repo-owned OpenFGA model and security documentation
+- backend agent service now has a concrete voice-oriented implementation path
+- release/readiness logic is automated in scripts rather than held only in tribal knowledge
+
+## Architectural Pressure Points
+
+- OpenFGA rollout is not fully automated end-to-end
+- self-hosted India-region data residency target is not yet complete
+- verification depends on generated artifacts and environment behavior in several places
+- the web app still acts as a dense BFF and can accumulate cross-domain coupling if service-module boundaries are not preserved
