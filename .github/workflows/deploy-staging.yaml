@@ -18,12 +18,7 @@ jobs:
 
   deploy-prereq:
     name: Check staging deploy secrets
-    runs-on:
-      - self-hosted
-      - Linux
-      - X64
-      - khanect-omni
-      - v11
+    runs-on: self-hosted
     outputs:
       can_deploy: ${{ steps.check.outputs.can_deploy }}
     steps:
@@ -41,12 +36,7 @@ jobs:
 
   build-and-push:
     name: Build & push ${{ matrix.service }}
-    runs-on:
-      - self-hosted
-      - Linux
-      - X64
-      - khanect-omni
-      - v11
+    runs-on: self-hosted
     if: ${{ needs.deploy-prereq.outputs.can_deploy == 'true' }}
     needs: [ci-gate, deploy-prereq]
     strategy:
@@ -81,12 +71,7 @@ jobs:
 
   deploy:
     name: Deploy to staging
-    runs-on:
-      - self-hosted
-      - Linux
-      - X64
-      - khanect-omni
-      - v11
+    runs-on: self-hosted
     if: ${{ needs.deploy-prereq.outputs.can_deploy == 'true' }}
     needs: [build-and-push, deploy-prereq]
     environment: staging

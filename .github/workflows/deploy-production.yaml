@@ -18,12 +18,7 @@ env:
 jobs:
   deploy-prereq:
     name: Check production deploy secrets
-    runs-on:
-      - self-hosted
-      - Linux
-      - X64
-      - khanect-omni
-      - v11
+    runs-on: self-hosted
     outputs:
       can_deploy: ${{ steps.check.outputs.can_deploy }}
     steps:
@@ -43,12 +38,7 @@ jobs:
     name: Deploy to production
     needs: [deploy-prereq]
     if: ${{ needs.deploy-prereq.outputs.can_deploy == 'true' }}
-    runs-on:
-      - self-hosted
-      - Linux
-      - X64
-      - khanect-omni
-      - v11
+    runs-on: self-hosted
     environment: production
     steps:
       - uses: actions/checkout@v4
