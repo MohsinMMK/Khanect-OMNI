@@ -16,6 +16,8 @@ env:
   # Shared cache locations (mounted volumes on self-hosted runners)
   PNPM_STORE_DIR: /root/.local/share/pnpm/store
   NX_CACHE_DIRECTORY: /tmp/nx-cache
+  # Memory optimization for 2GB runners
+  NODE_OPTIONS: "--max-old-space-size=1536"
 
 jobs:
   typescript:
