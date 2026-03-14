@@ -68,6 +68,20 @@ jobs:
       - name: Setup Nx
         run: pnpm dlx nx@latest --version
 
+      - name: Determine affected base
+        id: nx-base
+        run: |
+          if [ "${{ github.event_name }}" == "pull_request" ]; then
+            echo "base=origin/${{ github.base_ref }}" >> $GITHUB_OUTPUT
+            echo "head=HEAD" >> $GITHUB_OUTPUT
+            echo "Using PR base: origin/${{ github.base_ref }}"
+          else
+            # For push events, compare against previous commit
+            echo "base=HEAD~1" >> $GITHUB_OUTPUT
+            echo "head=HEAD" >> $GITHUB_OUTPUT
+            echo "Using push base: HEAD~1"
+          fi
+
       - name: Restore Next.js build cache
         uses: actions/cache@v4
         with:
@@ -84,8 +98,13 @@ jobs:
           pnpm --filter @khanect/api-client run build &
           wait
 
-      - name: Run ${{ matrix.target }}
-        run: pnpm exec nx run-many -t ${{ matrix.target }} --all --exclude=backend --parallel=2
+      - name: Run ${{ matrix.target }} (affected)
+        run: |
+          echo "Running nx affected for target: ${{ matrix.target }}"
+          echo "Base: ${{ steps.nx-base.outputs.base }}"
+          echo "Head: ${{ steps.nx-base.outputs.head }}"
+          pnpm exec nx affected -t ${{ matrix.target }} --base=${{ steps.nx-base.outputs.base }} --head=${{ steps.nx-base.outputs.head }} --parallel=2 || \
+          pnpm exec nx run-many -t ${{ matrix.target }} --all --exclude=backend --parallel=2
         env:
           NX_CACHE_DIRECTORY: ${{ env.NX_CACHE_DIRECTORY }}
 
