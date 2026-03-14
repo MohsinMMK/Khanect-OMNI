@@ -99,3 +99,13 @@ bun.lock
 # package build outputs (rebuilt by Nx pipeline)
 packages/shared/dist/
 packages/api-client/dist/
+
+# terraform
+infra/terraform/.terraform/
+infra/terraform/terraform.tfstate
+infra/terraform/terraform.tfstate.backup
+infra/terraform/*.tfvars
+!infra/terraform/testing.tfvars
+
+# deploy artifacts
+*.tar.gz

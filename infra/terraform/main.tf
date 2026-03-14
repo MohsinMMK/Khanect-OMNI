@@ -32,7 +32,8 @@ resource "digitalocean_container_registry" "main" {
 resource "digitalocean_firewall" "k8s_nodes" {
   name = "${local.name_prefix}-k8s-fw"
 
-  tags = ["${var.project_name}-k8s-node", var.environment]
+  # Reference K8s node tag created by the cluster, not the environment tag
+  tags = ["${var.project_name}-k8s-node"]
 
   inbound_rule {
     protocol         = "tcp"

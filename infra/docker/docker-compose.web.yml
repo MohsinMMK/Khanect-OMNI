@@ -1,0 +1,24 @@
+services:
+  web:
+    container_name: khanect-web
+    build:
+      context: ../..
+      dockerfile: infra/docker/web.Dockerfile
+    restart: unless-stopped
+    networks:
+      - edge
+    environment:
+      - NODE_ENV=production
+      - PORT=3000
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.khanect-web.rule=Host(`omni.khanect.com`)"
+      - "traefik.http.routers.khanect-web.entrypoints=websecure"
+      - "traefik.http.routers.khanect-web.tls.certresolver=letsencrypt"
+      - "traefik.http.services.khanect-web.loadbalancer.server.port=3000"
+      - "traefik.http.routers.khanect-web.middlewares=security-headers@file"
+    mem_limit: 512m
+
+networks:
+  edge:
+    external: true

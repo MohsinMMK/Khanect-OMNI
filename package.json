@@ -2,16 +2,19 @@
   "name": "khanect-omni-health",
   "version": "0.1.0",
   "private": true,
+  "main": "index.js",
   "workspaces": [
     "apps/*",
     "packages/*"
   ],
   "scripts": {
+    "start": "node index.js",
     "dev": "node scripts/run-web-command.mjs dev",
     "dev:web": "node scripts/run-web-command.mjs dev",
-    "dev:mobile-patient": "pnpm nx run mobile-patient:dev",
-    "dev:mobile-staff": "pnpm nx run mobile-staff:dev",
-    "build": "pnpm nx run-many -t build --all --exclude=backend",
+    "dev:mobile-patient": "nx run mobile-patient:dev",
+    "dev:mobile-staff": "nx run mobile-staff:dev",
+    "build": "node scripts/build-hostinger.mjs",
+    "build:nx": "nx run-many -t build --all --exclude=backend",
     "build:web": "node scripts/run-web-command.mjs build",
     "build:web:deploy": "node scripts/preflight-web-runtime.mjs --mode=deploy && node scripts/run-web-command.mjs build",
     "preflight:release": "node scripts/preflight-release-readiness.mjs --surface=all --mode=report",
@@ -21,7 +24,7 @@
     "preflight:web-runtime:deploy": "node scripts/preflight-web-runtime.mjs --mode=deploy",
     "verify:runtime": "node scripts/preflight-web-runtime.mjs --mode=verify",
     "sync-agents": "node scripts/sync-agents.js",
-    "typecheck": "pnpm nx run-many -t typecheck --all --exclude=backend",
+    "typecheck": "nx run-many -t typecheck --all --exclude=backend",
     "test": "vitest",
     "test:run": "vitest run",
     "test:coverage": "vitest run --coverage"

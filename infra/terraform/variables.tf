@@ -42,7 +42,7 @@ variable "allowed_admin_cidrs" {
 variable "k8s_version" {
   description = "DOKS Kubernetes version"
   type        = string
-  default     = "1.29.1-do.0"
+  default     = "1.32.13-do.0"
 }
 
 variable "system_node_size" {

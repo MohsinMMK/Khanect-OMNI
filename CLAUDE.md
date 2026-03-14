@@ -57,14 +57,14 @@ Client (web/mobile) -> /api/trpc -> tRPC routers -> service modules (lib/) -> Su
 | Agent adapters | `services/backend/{appointments,patients,jobs}/agent_adapter.go` |
 | DB migrations | `supabase/migrations/` (shared) + `services/backend/*/migrations/` (per-service) |
 | UI reference docs | `docs/reference/` |
-| Scripts | `scripts/` - preflight, env loading, Go/web runners, agent sync |
+| Scripts | `scripts/` - preflight, env loading, Go/web runners, agent sync, Hostinger build |
 | Infra | `infra/docker/`, `infra/k8s/`, `infra/terraform/` |
 
 ### Backend services
 
 `auth`, `tenant`, `rbac`, `patients`, `appointments`, `billing`, `inventory`, `reports`, `abdm`, `jobs`, `security`, `observability`, `agent` - each with its own `migrations/` directory.
 
-## Current State (2026-03-14)
+## Current State (2026-03-15)
 
 Phases 1-7 complete. The Go `agent` service serves Retell-compatible `/api/ai/*` endpoints. OpenFGA parity gaps are closed. Mobile apps use typed shared contract. **CI/CD fully optimized** - 57% faster builds with NX affected. Recent work:
 
@@ -76,14 +76,40 @@ Phases 1-7 complete. The Go `agent` service serves Retell-compatible `/api/ai/*`
 - **Supported-latest dependency refresh** (PR #2): React 19.2.4, tRPC ^11.12.0, Supabase ^2.99.0, Expo ~55.0.5, Sentry ^10.43.0, recharts ^3.8.0
 - **Repo gitignore cleanup:** `bun.lock` untracked (project uses pnpm), `packages/*/dist/` untracked (Nx rebuilds), encore generated files and local tooling files ignored
 - **CI/CD Optimization:** 2 runners × 3GB, NX affected builds, caching, 12min total (was 28min)
+- **DOKS BLR1 provisioned:** K8s cluster `khanect-omni-staging` live with 2 nodes (system s-2vcpu-4gb + app s-4vcpu-8gb), VPC, container registry, firewall
+- **Web deployed to VPS Docker:** `omni.khanect.com` via Docker on Hostinger VPS with Traefik reverse proxy, standalone Next.js build
 
 ### Remaining work
-- **Phase 6:** Self-hosted Supabase on DOKS BLR1 (blocked on DigitalOcean credentials)
+- **Phase 6:** Self-hosted Supabase on DOKS BLR1 (cluster ready, deploy Supabase next)
+- **DNS:** Point `omni.khanect.com` A record to VPS IP `194.164.149.3`
 - **Mobile EAS:** Store submit credentials (needs Apple/Google accounts)
 - **OpenFGA enforce:** Staging rehearsal and production cutover (needs external operator steps per `docs/security/openfga-enforce-staging-runbook.md`)
-- **GitHub deploy secrets:** `DIGITALOCEAN_ACCESS_TOKEN`, `DOKS_CLUSTER_ID`, `DOKS_CLUSTER_ID_PROD`, and `ENCORE_AUTH_KEY` required for staging/production deploys
+- **GitHub deploy secrets:** `DOKS_CLUSTER_ID_PROD` and `ENCORE_AUTH_KEY` still needed for production deploys
 
-## Infrastructure & CI/CD (Verified 2026-03-14)
+## Infrastructure & CI/CD (Verified 2026-03-15)
+
+### Hosting Split
+| What | Where |
+|------|-------|
+| Web App (Next.js) | Hostinger VPS Docker at `omni.khanect.com` |
+| Domain & DNS | Hostinger |
+| CI Runners + Monitoring | Hostinger VPS |
+| Backend (Go + Supabase + OpenFGA) | DigitalOcean DOKS BLR1 |
+
+### DigitalOcean DOKS (khanect-omni-staging)
+- **Cluster ID:** `333fde02-fa8d-421a-9df6-245640e1fb11`
+- **Region:** BLR1 (Bangalore) — DPDP compliance
+- **K8s Version:** 1.32.13
+- **System Node:** 1x s-2vcpu-4gb (auto-scale 1-1)
+- **App Node:** 1x s-4vcpu-8gb (auto-scale 1-2)
+- **VPC:** `khanect-omni-staging-vpc` (10.10.0.0/16)
+- **Container Registry:** `khanect-omni` (starter tier)
+- **Firewall:** HTTP/HTTPS open, SSH restricted
+- **Managed Redis:** Disabled for testing (BLR1 supports Valkey, not Redis — enable in `infra/terraform/redis.tf`)
+- **Spaces:** Disabled for testing (needs Spaces access keys — enable in `infra/terraform/spaces.tf`)
+- **Terraform:** `infra/terraform/testing.tfvars` for minimal 1-hospital config
+- **K8s manifests:** `infra/k8s/` ready but not applied — skip for testing, apply for production
+- **kubectl context:** `do-blr1-khanect-omni-staging`
 
 ### Hostinger VPS (srv1222580 / 194.164.149.3)
 - **VM ID:** 1222580, Project: `github-runner-khanect-omni-v2`
@@ -104,6 +130,7 @@ Phases 1-7 complete. The Go `agent` service serves Retell-compatible `/api/ai/*`
 | `grafana` | 🟢 Up | Monitoring dashboard (port 3000) |
 | `prometheus` | 🟢 Up | Metrics collection (port 9090) |
 | `cadvisor` | 🟢 Up | Container metrics (port 8080) |
+| `khanect-web` | 🟢 Up | Next.js web app (port 3000, Traefik-routed) |
 | `edge-traefik` | 🟢 Up | Reverse proxy (ports 80/443) |
 
 ### GitHub Self-Hosted Runners (All Online)
@@ -140,9 +167,9 @@ Phases 1-7 complete. The Go `agent` service serves Retell-compatible `/api/ai/*`
 ### CI/CD Workflows
 - **CI workflow:** Runs on self-hosted runners with affected detection - lint, typecheck, build, test, Backend (Encore)
 - **Check Status:** `gh run list --limit 3` or `bash scripts/check-ci.sh`
-- **Deploy Staging:** Blocked - needs `DIGITALOCEAN_ACCESS_TOKEN`, `DOKS_CLUSTER_ID`
-- **Deploy Production:** Blocked - needs `DIGITALOCEAN_ACCESS_TOKEN`, `DOKS_CLUSTER_ID_PROD`
-- **Deploy to Vercel:** Working (last run succeeded)
+- **Deploy Staging:** DOKS cluster ready, GitHub secrets configured (`DIGITALOCEAN_ACCESS_TOKEN`, `DOKS_CLUSTER_ID`)
+- **Deploy Production:** Blocked - needs `DOKS_CLUSTER_ID_PROD`
+- **Deploy Web to VPS:** `omni.khanect.com` — Docker build on VPS via `infra/docker/docker-compose.web.yml` + Traefik routing with Let's Encrypt TLS
 
 ### Known tech debt
 - OpenFGA publish and tuple sync are still manual even though the repo owns `config/openfga/` artifacts and a release preflight
@@ -197,6 +224,7 @@ cd services/backend && go test ./...
 | `scripts/lib/release-readiness.mjs` | Release readiness logic |
 | `scripts/sync-agent-configs.{sh,ps1}` | Agent config sync (cross-platform) |
 | `scripts/sync-agents.js` | Agent sync orchestrator |
+| `scripts/build-hostinger.mjs` | Direct build script (bypasses pnpm/nx), used by VPS Docker builds |
 
 ### Current web verification commands
 
