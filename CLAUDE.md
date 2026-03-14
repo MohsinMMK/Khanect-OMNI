@@ -80,14 +80,48 @@ Phases 1-7 complete. The Go `agent` service serves Retell-compatible `/api/ai/*`
 - **Phase 6:** Self-hosted Supabase on DOKS BLR1 (blocked on DigitalOcean credentials)
 - **Mobile EAS:** Store submit credentials (needs Apple/Google accounts)
 - **OpenFGA enforce:** Staging rehearsal and production cutover (needs external operator steps per `docs/security/openfga-enforce-staging-runbook.md`)
-- **GitHub deploy secrets:** `DIGITALOCEAN_ACCESS_TOKEN`, `DOKS_CLUSTER_ID`, and `ENCORE_AUTH_KEY` are still required for full staging deploy execution in Actions
+- **GitHub deploy secrets:** `DIGITALOCEAN_ACCESS_TOKEN`, `DOKS_CLUSTER_ID`, `DOKS_CLUSTER_ID_PROD`, and `ENCORE_AUTH_KEY` required for staging/production deploys
+
+## Infrastructure & CI/CD (Verified 2026-03-14)
+
+### Hostinger VPS (srv1222580 / 194.164.149.3)
+- **VM ID:** 1222580, Project: `github-runner-khanect-omni-v2`
+- **OS:** Ubuntu 24.04.4 LTS (Kernel 6.8.0-90-generic)
+- **Specs:** 8GB RAM, 96GB disk (10% used), KVM virtualization
+- **SSH Access:** `ssh -i ~/.ssh/codex-hostinger-admin root@194.164.149.3`
+
+### Docker Containers (All Healthy)
+| Container | Status | Purpose |
+|-----------|--------|---------|
+| `github-runner-omni` | 🟢 Up | Khanect-OMNI CI runner (v2.332.0) |
+| `github-runner-web` | 🟢 Up | Khanect-web CI runner (v2.332.0) |
+| `github-runner-eventconnect` | 🟢 Up | EventConnect CI runner (v2.332.0) |
+| `omni-api` | 🟢 Up | API service (port 4000) |
+| `agno-app` | 🟢 Up | Agno app (port 8000) |
+| `grafana` | 🟢 Up | Monitoring dashboard (port 3000) |
+| `prometheus` | 🟢 Up | Metrics collection (port 9090) |
+| `cadvisor` | 🟢 Up | Container metrics (port 8080) |
+| `edge-traefik` | 🟢 Up | Reverse proxy (ports 80/443) |
+
+### GitHub Self-Hosted Runners (All Online)
+| Repository | Runner Name | Status | Labels |
+|------------|-------------|--------|--------|
+| Khanect-OMNI | `hostinger-khanect-omni` | 🟢 Online | `self-hosted`, `Linux`, `X64`, `khanect-omni`, `v11`, `hostinger` |
+| khanect-web | `hostinger-khanect-web` | 🟢 Online | `self-hosted`, `Linux`, `X64`, `khanect-omni`, `v11` |
+| eventconnect | `hostinger-eventconnect` | 🟢 Online | `self-hosted`, `Linux`, `X64`, `khanect-omni`, `v11` |
+
+### CI/CD Workflows
+- **CI workflow:** Runs on self-hosted runners - lint, typecheck, build, test, Backend (Encore)
+- **Deploy Staging:** Blocked - needs `DIGITALOCEAN_ACCESS_TOKEN`, `DOKS_CLUSTER_ID`
+- **Deploy Production:** Blocked - needs `DIGITALOCEAN_ACCESS_TOKEN`, `DOKS_CLUSTER_ID_PROD`
+- **Deploy to Vercel:** Working (last run succeeded)
 
 ### Known tech debt
 - OpenFGA publish and tuple sync are still manual even though the repo owns `config/openfga/` artifacts and a release preflight
 - Some live routes remain intentionally outside the OpenFGA surface (`mobile.upload.status`, schedule list endpoints), while patient self-read/edit is intentionally out of the active route surface, so docs and rollout checks must stay precise
 - The first staging `enforce` attempt should follow `docs/security/openfga-enforce-staging-runbook.md`, not ad hoc interpretation of older parity notes
 - `packages/api-client` validates the shared mobile contract through typecheck/build and downstream app tests, but still lacks dedicated runtime unit coverage
-- Staging deploy steps are workflow-ready, but actual rollout remains blocked until `DIGITALOCEAN_ACCESS_TOKEN`, `DOKS_CLUSTER_ID`, and `ENCORE_AUTH_KEY` are configured in GitHub
+- Staging deploy steps are workflow-ready, but actual rollout remains blocked until DigitalOcean and Encore secrets are configured in GitHub (see Infrastructure section)
 
 ## Commands
 
