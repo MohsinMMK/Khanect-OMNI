@@ -20,6 +20,10 @@ env:
   NODE_OPTIONS: "--max-old-space-size=2560"
   # Limit Next.js build workers to reduce memory usage
   NEXT_BUILD_WORKERS: "2"
+  # Enable Turbopack for faster builds
+  NEXT_TURBO: "1"
+  # Skip source maps in CI for faster builds
+  NEXT_GENERATE_SOURCEMAP: "false"
 
 jobs:
   typescript:
@@ -31,10 +35,22 @@ jobs:
         target: [lint, typecheck, test, build]
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0  # Required for NX affected commands
 
       - uses: pnpm/action-setup@v4
         with:
           version: 10
+
+      - name: Restore node_modules cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            **/node_modules
+            !**/node_modules/.cache
+          key: node-modules-${{ hashFiles('pnpm-lock.yaml') }}
+          restore-keys: |
+            node-modules-
 
       - uses: actions/setup-node@v4
         with:
@@ -42,21 +58,34 @@ jobs:
           cache: pnpm
 
       - name: Configure pnpm store
-        run: pnpm config set store-dir ${{ env.PNPM_STORE_DIR }}
+        run: |
+          pnpm config set store-dir ${{ env.PNPM_STORE_DIR }}
+          pnpm config set prefer-offline true
 
       - name: Install dependencies
-        run: pnpm install --frozen-lockfile
+        run: pnpm install --frozen-lockfile --prefer-offline
 
       - name: Setup Nx
         run: pnpm dlx nx@latest --version
 
-      - name: Build shared packages
+      - name: Restore Next.js build cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            apps/web/.next/cache
+            apps/docs/.next/cache
+          key: nextjs-build-cache-${{ hashFiles('apps/**/package.json', 'pnpm-lock.yaml') }}
+          restore-keys: |
+            nextjs-build-cache-
+
+      - name: Build shared packages (parallel)
         run: |
-          pnpm --filter @khanect/shared run build
-          pnpm --filter @khanect/api-client run build
+          pnpm --filter @khanect/shared run build &
+          pnpm --filter @khanect/api-client run build &
+          wait
 
       - name: Run ${{ matrix.target }}
-        run: pnpm exec nx run-many -t ${{ matrix.target }} --all --exclude=backend
+        run: pnpm exec nx run-many -t ${{ matrix.target }} --all --exclude=backend --parallel=2
         env:
           NX_CACHE_DIRECTORY: ${{ env.NX_CACHE_DIRECTORY }}
 
