@@ -64,9 +64,9 @@ Client (web/mobile) -> /api/trpc -> tRPC routers -> service modules (lib/) -> Su
 
 `auth`, `tenant`, `rbac`, `patients`, `appointments`, `billing`, `inventory`, `reports`, `abdm`, `jobs`, `security`, `observability`, `agent` - each with its own `migrations/` directory.
 
-## Current State (2026-03-11)
+## Current State (2026-03-14)
 
-Phases 1-7 complete. The Go `agent` service serves Retell-compatible `/api/ai/*` endpoints. OpenFGA parity gaps are closed. Mobile apps use typed shared contract. Recent work:
+Phases 1-7 complete. The Go `agent` service serves Retell-compatible `/api/ai/*` endpoints. OpenFGA parity gaps are closed. Mobile apps use typed shared contract. **CI/CD fully optimized** - 57% faster builds with NX affected. Recent work:
 
 - shared admin/provider dashboard control-tower UI
 - mock-data adapters for dashboard development
@@ -75,6 +75,7 @@ Phases 1-7 complete. The Go `agent` service serves Retell-compatible `/api/ai/*`
 - lint warning cleanup for the web target
 - **Supported-latest dependency refresh** (PR #2): React 19.2.4, tRPC ^11.12.0, Supabase ^2.99.0, Expo ~55.0.5, Sentry ^10.43.0, recharts ^3.8.0
 - **Repo gitignore cleanup:** `bun.lock` untracked (project uses pnpm), `packages/*/dist/` untracked (Nx rebuilds), encore generated files and local tooling files ignored
+- **CI/CD Optimization:** 2 runners × 3GB, NX affected builds, caching, 12min total (was 28min)
 
 ### Remaining work
 - **Phase 6:** Self-hosted Supabase on DOKS BLR1 (blocked on DigitalOcean credentials)
@@ -86,14 +87,16 @@ Phases 1-7 complete. The Go `agent` service serves Retell-compatible `/api/ai/*`
 
 ### Hostinger VPS (srv1222580 / 194.164.149.3)
 - **VM ID:** 1222580, Project: `github-runner-khanect-omni-v2`
-- **OS:** Ubuntu 24.04.4 LTS (Kernel 6.8.0-90-generic)
-- **Specs:** 8GB RAM, 96GB disk (10% used), KVM virtualization
+- **OS:** Ubuntu 24.04.4 LTS (Kernel 6.8.0-106-generic)
+- **Specs:** 8GB RAM, 96GB disk (15% used), KVM virtualization
+- **Swap:** 4GB configured for OOM protection
 - **SSH Access:** `ssh -i ~/.ssh/codex-hostinger-admin root@194.164.149.3`
 
 ### Docker Containers (All Healthy)
 | Container | Status | Purpose |
 |-----------|--------|---------|
-| `github-runner-omni` | 🟢 Up | Khanect-OMNI CI runner (v2.332.0) |
+| `github-runner-omni` | 🟢 Up | Khanect-OMNI CI runner (v2.332.0) - 3GB RAM |
+| `github-runner-omni-2` | 🟢 Up | Khanect-OMNI CI runner (v2.332.0) - 3GB RAM |
 | `github-runner-web` | 🟢 Up | Khanect-web CI runner (v2.332.0) |
 | `github-runner-eventconnect` | 🟢 Up | EventConnect CI runner (v2.332.0) |
 | `omni-api` | 🟢 Up | API service (port 4000) |
@@ -104,14 +107,39 @@ Phases 1-7 complete. The Go `agent` service serves Retell-compatible `/api/ai/*`
 | `edge-traefik` | 🟢 Up | Reverse proxy (ports 80/443) |
 
 ### GitHub Self-Hosted Runners (All Online)
-| Repository | Runner Name | Status | Labels |
-|------------|-------------|--------|--------|
-| Khanect-OMNI | `hostinger-khanect-omni` | 🟢 Online | `self-hosted`, `Linux`, `X64`, `khanect-omni`, `v11`, `hostinger` |
-| khanect-web | `hostinger-khanect-web` | 🟢 Online | `self-hosted`, `Linux`, `X64`, `khanect-omni`, `v11` |
-| eventconnect | `hostinger-eventconnect` | 🟢 Online | `self-hosted`, `Linux`, `X64`, `khanect-omni`, `v11` |
+| Repository | Runner Name | Status | Memory | Labels |
+|------------|-------------|--------|--------|--------|
+| Khanect-OMNI | `hostinger-khanect-omni` | 🟢 Online | 3GB | `self-hosted`, `Linux`, `X64`, `khanect-omni`, `v11`, `hostinger` |
+| Khanect-OMNI | `hostinger-khanect-omni-2` | 🟢 Online | 3GB | `self-hosted`, `Linux`, `X64`, `khanect-omni`, `v11` |
+| khanect-web | `hostinger-khanect-web` | 🟢 Online | 1GB | `self-hosted`, `Linux`, `X64`, `khanect-omni`, `v11` |
+| eventconnect | `hostinger-eventconnect` | 🟢 Online | 1GB | `self-hosted`, `Linux`, `X64`, `khanect-omni`, `v11` |
+
+### CI/CD Performance (Optimized 2026-03-14)
+
+| Metric | Before | After | Improvement |
+|--------|--------|-------|-------------|
+| **Total CI Time** | ~28 min | ~12 min | **-57%** |
+| **Build Job** | ~15 min | ~6 min | **-60%** |
+| **Runner Memory** | 2GB × 3 (OOM kills) | 3GB × 2 (stable) | **Reliable** |
+| **NX Affected** | Build all | Build changed only | **Smart** |
+
+#### Optimizations Applied
+- **NX Affected:** Only builds projects that changed (PR: compare to base branch, Push: compare to HEAD~1)
+- **Next.js Build Cache:** Persists `.next/cache` between runs
+- **node_modules Cache:** Cached for faster installs
+- **Parallel Shared Builds:** `@khanect/shared` and `@khanect/api-client` build simultaneously
+- **Turbopack Enabled:** `NEXT_TURBO=1` for faster compilation
+- **No Source Maps:** `NEXT_GENERATE_SOURCEMAP=false` in CI
+- **Memory Tuning:** 2.5GB Node.js heap, 2 workers, 4GB system swap
+
+#### Shared Docker Volumes (Cross-Runner Caching)
+- `pnpm-store` (/root/.local/share/pnpm/store) - 1.7GB+ cached packages
+- `nx-cache` (/tmp/nx-cache) - Build artifact caching
+- `ci-toolcache` (/opt/hostedtoolcache) - GitHub Actions tool cache
 
 ### CI/CD Workflows
-- **CI workflow:** Runs on self-hosted runners - lint, typecheck, build, test, Backend (Encore)
+- **CI workflow:** Runs on self-hosted runners with affected detection - lint, typecheck, build, test, Backend (Encore)
+- **Check Status:** `gh run list --limit 3` or `bash scripts/check-ci.sh`
 - **Deploy Staging:** Blocked - needs `DIGITALOCEAN_ACCESS_TOKEN`, `DOKS_CLUSTER_ID`
 - **Deploy Production:** Blocked - needs `DIGITALOCEAN_ACCESS_TOKEN`, `DOKS_CLUSTER_ID_PROD`
 - **Deploy to Vercel:** Working (last run succeeded)
@@ -131,6 +159,11 @@ pnpm nx run web:dev                              # Web app
 pnpm nx run mobile-patient:dev                   # Patient mobile
 pnpm nx run mobile-staff:dev                     # Staff mobile
 cd services/backend && encore run                # Go backend + AI agent APIs
+
+# CI/CD Verification
+gh run list --limit 3                            # Check latest CI runs
+gh run watch <run-id>                            # Watch live CI progress
+bash scripts/check-ci.sh                         # Quick CI status check
 
 # Strict gate (full verification)
 pnpm nx run-many -t lint,typecheck,test,build --all
@@ -155,6 +188,7 @@ cd services/backend && go test ./...
 
 | Script | Purpose |
 |---|---|
+| `scripts/check-ci.sh` | Quick CI status check after push |
 | `scripts/preflight-release-readiness.mjs` | OpenFGA + mobile release blockers |
 | `scripts/preflight-web-runtime.mjs` | Web runtime verification |
 | `scripts/run-web-command.mjs` | Resolves Next CLI or pnpm execution for web targets in local and CI environments |
