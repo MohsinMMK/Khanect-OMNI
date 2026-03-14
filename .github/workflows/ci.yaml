@@ -12,6 +12,11 @@ concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
 
+env:
+  # Shared cache locations (mounted volumes on self-hosted runners)
+  PNPM_STORE_DIR: /root/.local/share/pnpm/store
+  NX_CACHE_DIRECTORY: /tmp/nx-cache
+
 jobs:
   typescript:
     name: TypeScript (${{ matrix.target }})
@@ -32,7 +37,11 @@ jobs:
           node-version: 22
           cache: pnpm
 
-      - run: pnpm install --frozen-lockfile
+      - name: Configure pnpm store
+        run: pnpm config set store-dir ${{ env.PNPM_STORE_DIR }}
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
 
       - name: Setup Nx
         run: pnpm dlx nx@latest --version
@@ -44,6 +53,8 @@ jobs:
 
       - name: Run ${{ matrix.target }}
         run: pnpm exec nx run-many -t ${{ matrix.target }} --all --exclude=backend
+        env:
+          NX_CACHE_DIRECTORY: ${{ env.NX_CACHE_DIRECTORY }}
 
   backend:
     name: Backend (Encore)
