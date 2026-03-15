@@ -7,10 +7,7 @@
   },
   "sql_servers": [
     {
-      "host": "${MANAGED_PG_HOST}:25060",
-      "tls_config": {
-        "ca": "${MANAGED_PG_CA_CERT}"
-      },
+      "host": "khanect-pg-rw.supabase.svc.cluster.local:5432",
       "databases": {
         "agent": {
           "database": "agent",

@@ -28,13 +28,12 @@ jobs:
           DO_TOKEN: ${{ secrets.DIGITALOCEAN_ACCESS_TOKEN }}
           DOKS_CLUSTER_ID: ${{ secrets.DOKS_CLUSTER_ID }}
           ENCORE_KEY: ${{ secrets.ENCORE_AUTH_KEY }}
-          PG_HOST: ${{ secrets.MANAGED_PG_HOST }}
         run: |
-          if [ -n "$DO_TOKEN" ] && [ -n "$DOKS_CLUSTER_ID" ] && [ -n "$ENCORE_KEY" ] && [ -n "$PG_HOST" ]; then
+          if [ -n "$DO_TOKEN" ] && [ -n "$DOKS_CLUSTER_ID" ] && [ -n "$ENCORE_KEY" ]; then
             echo "can_deploy=true" >> "$GITHUB_OUTPUT"
           else
             echo "can_deploy=false" >> "$GITHUB_OUTPUT"
-            echo "::notice::Skipping staging deploy — missing secrets. Required: DIGITALOCEAN_ACCESS_TOKEN, DOKS_CLUSTER_ID, ENCORE_AUTH_KEY, MANAGED_PG_HOST"
+            echo "::notice::Skipping staging deploy — missing secrets. Required: DIGITALOCEAN_ACCESS_TOKEN, DOKS_CLUSTER_ID, ENCORE_AUTH_KEY"
           fi
 
   build-and-push:
@@ -58,9 +57,7 @@ jobs:
 
       - name: Generate infra-config from template
         env:
-          MANAGED_PG_HOST: ${{ secrets.MANAGED_PG_HOST }}
           MANAGED_PG_PASSWORD: ${{ secrets.MANAGED_PG_PASSWORD }}
-          MANAGED_PG_CA_CERT: ${{ secrets.MANAGED_PG_CA_CERT }}
           REDIS_PASSWORD: ${{ secrets.REDIS_PASSWORD }}
           ABDM_CLIENT_ID: ${{ secrets.ABDM_CLIENT_ID }}
           ABDM_CLIENT_SECRET: ${{ secrets.ABDM_CLIENT_SECRET }}
@@ -105,6 +102,13 @@ jobs:
 
       - name: Configure kubectl
         run: doctl kubernetes cluster kubeconfig save ${{ secrets.DOKS_CLUSTER_ID }}
+
+      - name: Install CloudNativePG operator
+        run: |
+          kubectl apply --server-side -f \
+            https://raw.githubusercontent.com/cloudnative-pg/cloudnative-pg/release-1.25/releases/cnpg-1.25.1.yaml
+          kubectl wait --for=condition=Available deployment/cnpg-controller-manager \
+            -n cnpg-system --timeout=120s
 
       - name: Apply Supabase manifests
         run: kubectl apply -k infra/k8s/supabase

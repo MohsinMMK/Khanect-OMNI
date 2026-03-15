@@ -1,0 +1,176 @@
+# CloudNativePG Cluster — in-cluster PostgreSQL 16
+# Replaces DO Managed PG ($30/mo) with operator-managed PG on existing DOKS nodes
+# Features: automated backups, PITR, TLS, monitoring, failover
+# Namespace: supabase (co-located with GoTrue, PostgREST, Realtime, Kong)
+#
+# PREREQUISITES:
+#   kubectl apply --server-side -f \
+#     https://raw.githubusercontent.com/cloudnative-pg/cloudnative-pg/release-1.25/releases/cnpg-1.25.1.yaml
+#
+# VERIFICATION:
+#   kubectl get clusters -n supabase
+#   kubectl get pods -n supabase -l cnpg.io/cluster=khanect-pg
+#   kubectl exec -it khanect-pg-1 -n supabase -- psql -U postgres -c '\l'
+
+---
+# Bootstrap SQL — create databases + users for Encore and Supabase services
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: pg-init-sql
+  namespace: supabase
+  labels:
+    app.kubernetes.io/part-of: supabase
+    app.kubernetes.io/component: database
+data:
+  init.sql: |
+    -- Encore backend databases
+    CREATE DATABASE agent;
+    CREATE DATABASE abdm;
+    CREATE DATABASE appointments;
+    CREATE DATABASE billing;
+    CREATE DATABASE inventory;
+    CREATE DATABASE jobs;
+    CREATE DATABASE patients;
+    CREATE DATABASE reports;
+
+    -- Supabase web database (default 'app' db is used by the cluster)
+    CREATE DATABASE supabase_web;
+
+    -- Encore backend user
+    CREATE ROLE encore_backend WITH LOGIN PASSWORD 'CHANGEME-encore-password';
+    GRANT ALL PRIVILEGES ON DATABASE agent TO encore_backend;
+    GRANT ALL PRIVILEGES ON DATABASE abdm TO encore_backend;
+    GRANT ALL PRIVILEGES ON DATABASE appointments TO encore_backend;
+    GRANT ALL PRIVILEGES ON DATABASE billing TO encore_backend;
+    GRANT ALL PRIVILEGES ON DATABASE inventory TO encore_backend;
+    GRANT ALL PRIVILEGES ON DATABASE jobs TO encore_backend;
+    GRANT ALL PRIVILEGES ON DATABASE patients TO encore_backend;
+    GRANT ALL PRIVILEGES ON DATABASE reports TO encore_backend;
+
+    -- Supabase service roles
+    CREATE ROLE supabase_services WITH LOGIN PASSWORD 'CHANGEME-supabase-password';
+    GRANT ALL PRIVILEGES ON DATABASE supabase_web TO supabase_services;
+
+    -- Supabase RLS roles (required by GoTrue/PostgREST)
+    CREATE ROLE anon NOLOGIN;
+    CREATE ROLE authenticated NOLOGIN;
+    CREATE ROLE service_role NOLOGIN;
+
+    -- Grant schema access in supabase_web
+    \connect supabase_web
+    GRANT USAGE ON SCHEMA public TO anon, authenticated, service_role;
+    ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT SELECT ON TABLES TO anon;
+    ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT ALL ON TABLES TO authenticated;
+    ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT ALL ON TABLES TO service_role;
+
+---
+# CloudNativePG Cluster resource
+apiVersion: postgresql.cnpg.io/v1
+kind: Cluster
+metadata:
+  name: khanect-pg
+  namespace: supabase
+  labels:
+    app.kubernetes.io/part-of: supabase
+    app.kubernetes.io/component: database
+    app.kubernetes.io/managed-by: cloudnative-pg
+spec:
+  description: "Khanect Omni Health — PostgreSQL 16 (BLR1, DPDP compliant)"
+  imageName: ghcr.io/cloudnative-pg/postgresql:16.8
+
+  # Single instance for staging (set to 3 for production HA)
+  instances: 1
+
+  # Storage — DigitalOcean Block Storage
+  storage:
+    size: 10Gi
+    storageClass: do-block-storage
+
+  # WAL storage — separate volume for better I/O
+  walStorage:
+    size: 2Gi
+    storageClass: do-block-storage
+
+  # Resource limits — fits within s-4vcpu-8gb node
+  resources:
+    requests:
+      memory: 512Mi
+      cpu: 250m
+    limits:
+      memory: 1Gi
+      cpu: "1"
+
+  # PostgreSQL configuration
+  postgresql:
+    parameters:
+      # Memory (tuned for 512Mi-1Gi)
+      shared_buffers: "128MB"
+      effective_cache_size: "384MB"
+      work_mem: "4MB"
+      maintenance_work_mem: "64MB"
+
+      # WAL
+      wal_buffers: "4MB"
+      max_wal_size: "512MB"
+
+      # Connections
+      max_connections: "100"
+
+      # Logging
+      log_statement: "ddl"
+      log_min_duration_statement: "1000"
+
+      # Timezone
+      timezone: "Asia/Kolkata"
+
+    # HBA rules — trust within cluster, require password from outside
+    pg_hba:
+      - "local all all trust"
+      - "host all all 10.244.0.0/16 md5"   # Pod CIDR
+      - "host all all 10.10.0.0/16 md5"     # VPC CIDR
+
+  # Bootstrap with init SQL
+  bootstrap:
+    initdb:
+      database: app
+      owner: postgres
+      postInitSQL:
+        - CREATE EXTENSION IF NOT EXISTS "uuid-ossp";
+        - CREATE EXTENSION IF NOT EXISTS "pgcrypto";
+      postInitApplicationSQLRefs:
+        configMapRefs:
+          - name: pg-init-sql
+            key: init.sql
+
+  # Monitoring — Prometheus metrics
+  monitoring:
+    enablePodMonitor: false  # Enable when Prometheus operator is installed
+
+  # Affinity — prefer app node pool
+  affinity:
+    nodeAffinity:
+      preferredDuringSchedulingIgnoredDuringExecution:
+        - weight: 100
+          preference:
+            matchExpressions:
+              - key: doks.digitalocean.com/node-pool
+                operator: In
+                values:
+                  - app
+
+---
+# Service for external access (apps-staging, apps-production)
+# CloudNativePG creates khanect-pg-rw (read-write) and khanect-pg-r (read) services
+# automatically, but we add an ExternalName for easier cross-namespace access
+apiVersion: v1
+kind: Service
+metadata:
+  name: postgres
+  namespace: supabase
+  labels:
+    app.kubernetes.io/part-of: supabase
+    app.kubernetes.io/component: database
+spec:
+  type: ExternalName
+  externalName: khanect-pg-rw.supabase.svc.cluster.local

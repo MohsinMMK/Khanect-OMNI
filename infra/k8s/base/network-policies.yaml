@@ -481,82 +481,11 @@ spec:
           port: 8000
 
 # =============================================================================
-# SECTION 3.6: SUPABASE → MANAGED PG (EXTERNAL)
+# SECTION 3.6: SUPABASE → IN-CLUSTER CLOUDNATIVE-PG
 # =============================================================================
-
----
-# Allow supabase services to reach managed PostgreSQL (private VPC networking)
-apiVersion: networking.k8s.io/v1
-kind: NetworkPolicy
-metadata:
-  name: allow-managed-pg-egress
-  namespace: supabase
-  labels:
-    policy.khanect.omni/type: allow
-    policy.khanect.omni/destination: managed-pg
-    policy.khanect.omni/service: postgresql
-spec:
-  podSelector: {}
-  policyTypes:
-    - Egress
-  egress:
-    - to:
-        - ipBlock:
-            cidr: 10.10.0.0/16
-      ports:
-        - protocol: TCP
-          port: 25060
-
----
-# Allow apps-staging to reach managed PostgreSQL (for Encore backend)
-apiVersion: networking.k8s.io/v1
-kind: NetworkPolicy
-metadata:
-  name: allow-managed-pg-egress
-  namespace: apps-staging
-  labels:
-    policy.khanect.omni/type: allow
-    policy.khanect.omni/destination: managed-pg
-    policy.khanect.omni/service: postgresql
-spec:
-  podSelector:
-    matchLabels:
-      app.kubernetes.io/part-of: khanect-omni
-  policyTypes:
-    - Egress
-  egress:
-    - to:
-        - ipBlock:
-            cidr: 10.10.0.0/16
-      ports:
-        - protocol: TCP
-          port: 25060
-
----
-# Allow apps-production to reach managed PostgreSQL
-apiVersion: networking.k8s.io/v1
-kind: NetworkPolicy
-metadata:
-  name: allow-managed-pg-egress
-  namespace: apps-production
-  labels:
-    policy.khanect.omni/type: allow
-    policy.khanect.omni/destination: managed-pg
-    policy.khanect.omni/service: postgresql
-    policy.khanect.omni/hipaa: "true"
-spec:
-  podSelector:
-    matchLabels:
-      app.kubernetes.io/part-of: khanect-omni
-  policyTypes:
-    - Egress
-  egress:
-    - to:
-        - ipBlock:
-            cidr: 10.10.0.0/16
-      ports:
-        - protocol: TCP
-          port: 25060
+# CloudNativePG runs in the supabase namespace — intra-namespace rules (Section 4)
+# already allow supabase services to reach it on port 5432.
+# The rules below allow apps-staging and apps-production to egress to PG.
 
 # =============================================================================
 # SECTION 4: INTRA-NAMESPACE COMMUNICATION
