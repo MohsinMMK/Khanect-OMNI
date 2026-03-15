@@ -77,11 +77,11 @@ Phases 1-7 complete. The Go `agent` service serves Retell-compatible `/api/ai/*`
 - **Repo gitignore cleanup:** `bun.lock` untracked (project uses pnpm), `packages/*/dist/` untracked (Nx rebuilds), encore generated files and local tooling files ignored
 - **CI/CD Optimization:** 2 runners × 3GB, NX affected builds, caching, 12min total (was 28min)
 - **DOKS BLR1 provisioned:** K8s cluster `khanect-omni-staging` live with 2 nodes (system s-2vcpu-4gb + app s-4vcpu-8gb), VPC, container registry, firewall
-- **Web deployed to VPS Docker:** `omni.khanect.com` via Docker on Hostinger VPS with Traefik reverse proxy, standalone Next.js build
+- **Web deployed to VPS Docker:** `omni.khanect.com` live via Docker on Hostinger VPS with Traefik reverse proxy, Let's Encrypt TLS, standalone Next.js build
 
 ### Remaining work
 - **Phase 6:** Self-hosted Supabase on DOKS BLR1 (cluster ready, deploy Supabase next)
-- **DNS:** Point `omni.khanect.com` A record to VPS IP `194.164.149.3`
+- **Web env vars:** Pass real Supabase URL/keys as `--build-arg` and rebuild Docker image (currently uses placeholders)
 - **Mobile EAS:** Store submit credentials (needs Apple/Google accounts)
 - **OpenFGA enforce:** Staging rehearsal and production cutover (needs external operator steps per `docs/security/openfga-enforce-staging-runbook.md`)
 - **GitHub deploy secrets:** `DOKS_CLUSTER_ID_PROD` and `ENCORE_AUTH_KEY` still needed for production deploys
