@@ -83,7 +83,7 @@ Phases 1-7 complete. The Go `agent` service serves Retell-compatible `/api/ai/*`
 - **Phase 6:** Self-hosted Supabase on DOKS BLR1 (cluster ready, deploy Supabase next)
 - **Mobile EAS:** Store submit credentials (needs Apple/Google accounts) — **blocked**
 - **OpenFGA enforce:** Staging rehearsal and production cutover per `docs/security/openfga-enforce-staging-runbook.md` — **blocked** (needs external operator steps)
-- **GitHub deploy secrets:** `DOKS_CLUSTER_ID_PROD` and `ENCORE_AUTH_KEY` for production CI/CD — **blocked**
+- **GitHub deploy secrets:** `DOKS_CLUSTER_ID_PROD` still needed for production CI/CD — **blocked**
 
 ## Infrastructure & CI/CD (Verified 2026-03-15)
 
