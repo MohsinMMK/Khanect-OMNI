@@ -5,7 +5,7 @@ resources:
   # to avoid kustomize namespace-transformation conflicts
   - deployments.yaml
   - redis.yaml
-  - ingress.yaml
+  # ingress.yaml excluded — requires cert-manager CRDs (install cert-manager first, then re-enable)
   - network-policies.yaml
   - rbac.yaml
   - quotas.yaml
