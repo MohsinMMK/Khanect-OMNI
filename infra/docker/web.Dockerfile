@@ -30,11 +30,13 @@ COPY --from=shared-builder /app/packages/api-client/ ./packages/api-client/
 COPY apps/web/ apps/web/
 COPY package.json pnpm-workspace.yaml tsconfig.base.json ./
 
-# Build args for public env vars (baked into client bundle)
-ARG NEXT_PUBLIC_SUPABASE_URL
-ARG NEXT_PUBLIC_SUPABASE_ANON_KEY
+# Build args for public env vars (baked into client bundle at build time)
+# Provide defaults so the build succeeds without secrets; override at build time
+# with --build-arg when real values are available.
+ARG NEXT_PUBLIC_SUPABASE_URL=http://placeholder.supabase.local
+ARG NEXT_PUBLIC_SUPABASE_ANON_KEY=placeholder-anon-key
 ARG NEXT_PUBLIC_SITE_URL=https://omni.khanect.com
-ARG NEXT_PUBLIC_API_URL
+ARG NEXT_PUBLIC_API_URL=
 
 ENV NEXT_PUBLIC_SUPABASE_URL=$NEXT_PUBLIC_SUPABASE_URL
 ENV NEXT_PUBLIC_SUPABASE_ANON_KEY=$NEXT_PUBLIC_SUPABASE_ANON_KEY
