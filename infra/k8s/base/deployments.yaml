@@ -17,10 +17,12 @@ spec:
         app.kubernetes.io/name: backend
         app.kubernetes.io/part-of: khanect-omni
     spec:
+      imagePullSecrets:
+        - name: registry-khanect-omni
       containers:
         - name: backend
-          image: registry.digitalocean.com/omni/backend:latest
-          imagePullPolicy: IfNotPresent
+          image: registry.digitalocean.com/khanect-omni/backend:staging
+          imagePullPolicy: Always
           ports:
             - containerPort: 4000
           env:

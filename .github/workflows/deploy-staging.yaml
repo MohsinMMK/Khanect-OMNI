@@ -132,6 +132,13 @@ jobs:
             kubectl create namespace "$ns" --dry-run=client -o yaml | kubectl apply -f -
           done
 
+      - name: Configure DOCR pull secret
+        working-directory: .
+        run: |
+          for ns in apps-staging apps-production; do
+            doctl registry kubernetes-manifest | sed "s/namespace: kube-system/namespace: $ns/" | kubectl apply -f -
+          done
+
       - name: Apply Supabase manifests
         working-directory: .
         run: kubectl apply -k infra/k8s/supabase
