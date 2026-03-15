@@ -107,5 +107,8 @@ infra/terraform/terraform.tfstate.backup
 infra/terraform/*.tfvars
 !infra/terraform/testing.tfvars
 
+# encore infra config with real secrets (CI generates from template)
+services/backend/infra-config.resolved.json
+
 # deploy artifacts
 *.tar.gz

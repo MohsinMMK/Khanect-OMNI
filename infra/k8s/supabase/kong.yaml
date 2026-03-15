@@ -1,0 +1,150 @@
+# Kong — Supabase API Gateway
+# Routes: /auth/v1 → GoTrue, /rest/v1 → PostgREST, /realtime/v1 → Realtime
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: kong-config
+  namespace: supabase
+  labels:
+    app.kubernetes.io/name: kong
+    app.kubernetes.io/part-of: supabase
+data:
+  kong.yml: |
+    _format_version: "2.1"
+    _transform: true
+
+    consumers:
+      - username: anon
+        keyauth_credentials:
+          - key: CHANGEME-anon-key
+      - username: service_role
+        keyauth_credentials:
+          - key: CHANGEME-service-role-key
+
+    services:
+      - name: auth-v1
+        url: http://gotrue.supabase.svc.cluster.local:9999/
+        routes:
+          - name: auth-v1-route
+            strip_path: true
+            paths:
+              - /auth/v1/
+        plugins:
+          - name: cors
+          - name: key-auth
+            config:
+              hide_credentials: false
+
+      - name: rest-v1
+        url: http://postgrest.supabase.svc.cluster.local:3000/
+        routes:
+          - name: rest-v1-route
+            strip_path: true
+            paths:
+              - /rest/v1/
+        plugins:
+          - name: cors
+          - name: key-auth
+            config:
+              hide_credentials: false
+
+      - name: realtime-v1
+        url: http://realtime.supabase.svc.cluster.local:4000/socket/
+        routes:
+          - name: realtime-v1-route
+            strip_path: true
+            paths:
+              - /realtime/v1/
+        plugins:
+          - name: cors
+          - name: key-auth
+            config:
+              hide_credentials: false
+
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: kong
+  namespace: supabase
+  labels:
+    app.kubernetes.io/name: kong
+    app.kubernetes.io/part-of: supabase
+    app.kubernetes.io/component: gateway
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: kong
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: kong
+        app.kubernetes.io/part-of: supabase
+        app.kubernetes.io/component: gateway
+    spec:
+      containers:
+        - name: kong
+          image: kong:3.8
+          ports:
+            - containerPort: 8000
+              name: proxy
+            - containerPort: 8443
+              name: proxy-ssl
+          env:
+            - name: KONG_DATABASE
+              value: "off"
+            - name: KONG_DECLARATIVE_CONFIG
+              value: "/usr/local/kong/kong.yml"
+            - name: KONG_DNS_ORDER
+              value: "LAST,A,SRV"
+            - name: KONG_PLUGINS
+              value: "request-transformer,cors,key-auth,acl"
+            - name: KONG_NGINX_PROXY_PROXY_BUFFER_SIZE
+              value: "160k"
+            - name: KONG_NGINX_PROXY_PROXY_BUFFERS
+              value: "64 160k"
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              cpu: 250m
+              memory: 256Mi
+          readinessProbe:
+            tcpSocket:
+              port: 8000
+            initialDelaySeconds: 10
+            periodSeconds: 10
+          livenessProbe:
+            tcpSocket:
+              port: 8000
+            initialDelaySeconds: 20
+            periodSeconds: 20
+          volumeMounts:
+            - name: kong-config
+              mountPath: /usr/local/kong/kong.yml
+              subPath: kong.yml
+              readOnly: true
+      volumes:
+        - name: kong-config
+          configMap:
+            name: kong-config
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: kong
+  namespace: supabase
+  labels:
+    app.kubernetes.io/name: kong
+    app.kubernetes.io/part-of: supabase
+spec:
+  selector:
+    app.kubernetes.io/name: kong
+  ports:
+    - name: proxy
+      port: 8000
+      targetPort: 8000

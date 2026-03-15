@@ -23,3 +23,6 @@ redis_node_count = 1
 
 # Container registry
 registry_tier = "starter"
+
+# Managed PostgreSQL (DPDP-compliant, BLR1)
+pg_size = "db-s-1vcpu-2gb"

@@ -448,6 +448,117 @@ spec:
           port: 443
 
 # =============================================================================
+# SECTION 3.5: INGRESS-NGINX → SUPABASE (Kong API Gateway)
+# =============================================================================
+
+---
+# Allow ingress-nginx to reach Kong in supabase namespace
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-ingress-nginx
+  namespace: supabase
+  labels:
+    policy.khanect.omni/type: allow
+    policy.khanect.omni/source: ingress-nginx
+    policy.khanect.omni/service: supabase-api
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: kong
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: platform
+          podSelector:
+            matchLabels:
+              app.kubernetes.io/name: ingress-nginx
+      ports:
+        - protocol: TCP
+          port: 8000
+
+# =============================================================================
+# SECTION 3.6: SUPABASE → MANAGED PG (EXTERNAL)
+# =============================================================================
+
+---
+# Allow supabase services to reach managed PostgreSQL (private VPC networking)
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-managed-pg-egress
+  namespace: supabase
+  labels:
+    policy.khanect.omni/type: allow
+    policy.khanect.omni/destination: managed-pg
+    policy.khanect.omni/service: postgresql
+spec:
+  podSelector: {}
+  policyTypes:
+    - Egress
+  egress:
+    - to:
+        - ipBlock:
+            cidr: 10.10.0.0/16
+      ports:
+        - protocol: TCP
+          port: 25060
+
+---
+# Allow apps-staging to reach managed PostgreSQL (for Encore backend)
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-managed-pg-egress
+  namespace: apps-staging
+  labels:
+    policy.khanect.omni/type: allow
+    policy.khanect.omni/destination: managed-pg
+    policy.khanect.omni/service: postgresql
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/part-of: khanect-omni
+  policyTypes:
+    - Egress
+  egress:
+    - to:
+        - ipBlock:
+            cidr: 10.10.0.0/16
+      ports:
+        - protocol: TCP
+          port: 25060
+
+---
+# Allow apps-production to reach managed PostgreSQL
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-managed-pg-egress
+  namespace: apps-production
+  labels:
+    policy.khanect.omni/type: allow
+    policy.khanect.omni/destination: managed-pg
+    policy.khanect.omni/service: postgresql
+    policy.khanect.omni/hipaa: "true"
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/part-of: khanect-omni
+  policyTypes:
+    - Egress
+  egress:
+    - to:
+        - ipBlock:
+            cidr: 10.10.0.0/16
+      ports:
+        - protocol: TCP
+          port: 25060
+
+# =============================================================================
 # SECTION 4: INTRA-NAMESPACE COMMUNICATION
 # =============================================================================
 # Allow pods within the same namespace to communicate

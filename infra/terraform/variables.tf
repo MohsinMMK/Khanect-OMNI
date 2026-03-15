@@ -128,3 +128,15 @@ variable "redis_node_count" {
   type        = number
   default     = 1
 }
+
+variable "pg_version" {
+  description = "Managed PostgreSQL version"
+  type        = string
+  default     = "16"
+}
+
+variable "pg_size" {
+  description = "Managed PostgreSQL node size"
+  type        = string
+  default     = "db-s-1vcpu-2gb"
+}

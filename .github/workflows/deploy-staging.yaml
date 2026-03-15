@@ -15,6 +15,7 @@ jobs:
   ci-gate:
     name: CI gate
     uses: ./.github/workflows/ci.yaml
+    secrets: inherit
 
   deploy-prereq:
     name: Check staging deploy secrets
@@ -27,12 +28,13 @@ jobs:
           DO_TOKEN: ${{ secrets.DIGITALOCEAN_ACCESS_TOKEN }}
           DOKS_CLUSTER_ID: ${{ secrets.DOKS_CLUSTER_ID }}
           ENCORE_KEY: ${{ secrets.ENCORE_AUTH_KEY }}
+          PG_HOST: ${{ secrets.MANAGED_PG_HOST }}
         run: |
-          if [ -n "$DO_TOKEN" ] && [ -n "$DOKS_CLUSTER_ID" ] && [ -n "$ENCORE_KEY" ]; then
+          if [ -n "$DO_TOKEN" ] && [ -n "$DOKS_CLUSTER_ID" ] && [ -n "$ENCORE_KEY" ] && [ -n "$PG_HOST" ]; then
             echo "can_deploy=true" >> "$GITHUB_OUTPUT"
           else
             echo "can_deploy=false" >> "$GITHUB_OUTPUT"
-            echo "::notice::Skipping staging deploy — missing one or more secrets: DIGITALOCEAN_ACCESS_TOKEN, DOKS_CLUSTER_ID, ENCORE_AUTH_KEY"
+            echo "::notice::Skipping staging deploy — missing secrets. Required: DIGITALOCEAN_ACCESS_TOKEN, DOKS_CLUSTER_ID, ENCORE_AUTH_KEY, MANAGED_PG_HOST"
           fi
 
   build-and-push:
@@ -54,8 +56,19 @@ jobs:
       - name: Authenticate Encore CLI
         run: encore auth login --auth-key=${{ secrets.ENCORE_AUTH_KEY }}
 
+      - name: Generate infra-config from template
+        env:
+          MANAGED_PG_HOST: ${{ secrets.MANAGED_PG_HOST }}
+          MANAGED_PG_PASSWORD: ${{ secrets.MANAGED_PG_PASSWORD }}
+          MANAGED_PG_CA_CERT: ${{ secrets.MANAGED_PG_CA_CERT }}
+          REDIS_PASSWORD: ${{ secrets.REDIS_PASSWORD }}
+          ABDM_CLIENT_ID: ${{ secrets.ABDM_CLIENT_ID }}
+          ABDM_CLIENT_SECRET: ${{ secrets.ABDM_CLIENT_SECRET }}
+          ABDM_CALLBACK_KEY: ${{ secrets.ABDM_CALLBACK_KEY }}
+        run: envsubst < infra-config.staging.json > infra-config.resolved.json
+
       - name: Build Docker image with Encore
-        run: encore build docker khanect-backend:${{ github.sha }}
+        run: encore build docker --config infra-config.resolved.json khanect-backend:${{ github.sha }}
 
       - name: Install doctl
         uses: digitalocean/action-doctl@v2
@@ -71,6 +84,10 @@ jobs:
           docker tag khanect-backend:${{ github.sha }} ${{ env.DOCR_REGISTRY }}/backend:staging
           docker push ${{ env.DOCR_REGISTRY }}/backend:${{ github.sha }}
           docker push ${{ env.DOCR_REGISTRY }}/backend:staging
+
+      - name: Clean up resolved config
+        if: always()
+        run: rm -f infra-config.resolved.json
 
   deploy:
     name: Deploy to staging
@@ -89,13 +106,16 @@ jobs:
       - name: Configure kubectl
         run: doctl kubernetes cluster kubeconfig save ${{ secrets.DOKS_CLUSTER_ID }}
 
+      - name: Apply Supabase manifests
+        run: kubectl apply -k infra/k8s/supabase
+
       - name: Set image tags
         working-directory: infra/k8s/overlays/staging
         run: |
           kustomize edit set image \
             registry.digitalocean.com/khanect-omni/backend=${{ env.DOCR_REGISTRY }}/backend:${{ github.sha }}
 
-      - name: Apply manifests
+      - name: Apply app manifests
         run: kubectl apply -k infra/k8s/overlays/staging
 
       - name: Wait for rollout
