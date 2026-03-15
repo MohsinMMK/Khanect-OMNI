@@ -4,6 +4,7 @@ node_modules
 .env*
 !.env.example
 *.md
+*.tar.gz
 .planning
 .claude
 .agents

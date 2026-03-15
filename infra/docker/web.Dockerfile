@@ -2,22 +2,21 @@
 # Build context: repo root (D:\Khanect OMNI)
 
 FROM node:20-alpine AS base
-RUN corepack enable && corepack prepare pnpm@latest --activate
+RUN corepack enable && corepack prepare pnpm@10.12.1 --activate
 WORKDIR /app
 
 # --- Dependencies ---
+# Use hoisted node-linker so COPY between stages works (pnpm symlinks break COPY --from)
 FROM base AS deps
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml .npmrc* ./
 COPY apps/web/package.json apps/web/
 COPY packages/shared/package.json packages/shared/
 COPY packages/api-client/package.json packages/api-client/
-RUN pnpm install --frozen-lockfile
+RUN pnpm install --frozen-lockfile --node-linker=hoisted
 
 # --- Build shared packages ---
 FROM base AS shared-builder
 COPY --from=deps /app/node_modules ./node_modules
-COPY --from=deps /app/packages/shared/node_modules ./packages/shared/node_modules
-COPY --from=deps /app/packages/api-client/node_modules ./packages/api-client/node_modules
 COPY packages/shared/ packages/shared/
 COPY packages/api-client/ packages/api-client/
 COPY tsconfig.base.json ./
@@ -26,7 +25,6 @@ RUN cd packages/shared && npx tsc && cd ../api-client && npx tsc -p tsconfig.jso
 # --- Build Next.js app ---
 FROM base AS builder
 COPY --from=deps /app/node_modules ./node_modules
-COPY --from=deps /app/apps/web/node_modules ./apps/web/node_modules
 COPY --from=shared-builder /app/packages/shared/ ./packages/shared/
 COPY --from=shared-builder /app/packages/api-client/ ./packages/api-client/
 COPY apps/web/ apps/web/
@@ -45,6 +43,10 @@ ENV NEXT_PUBLIC_API_URL=$NEXT_PUBLIC_API_URL
 ENV NEXT_TELEMETRY_DISABLED=1
 
 WORKDIR /app/apps/web
+
+# Verify source files exist before building
+RUN ls src/config/index.ts src/lib/config/env.ts
+
 RUN npx next build --webpack
 
 # --- Production runner ---
