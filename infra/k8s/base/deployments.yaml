@@ -24,20 +24,20 @@ spec:
           image: registry.digitalocean.com/khanect-omni/backend:staging
           imagePullPolicy: Always
           ports:
-            - containerPort: 4000
+            - containerPort: 8080
           env:
             - name: GO_ENV
               value: production
           readinessProbe:
             httpGet:
-              path: /api/ready
-              port: 4000
+              path: /__encore/healthz
+              port: 8080
             initialDelaySeconds: 10
             periodSeconds: 10
           livenessProbe:
             httpGet:
-              path: /api/live
-              port: 4000
+              path: /__encore/healthz
+              port: 8080
             initialDelaySeconds: 20
             periodSeconds: 20
 ---
@@ -53,5 +53,5 @@ spec:
     app.kubernetes.io/name: backend
   ports:
     - name: http
-      port: 4000
-      targetPort: 4000
+      port: 8080
+      targetPort: 8080

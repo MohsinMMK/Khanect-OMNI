@@ -39,7 +39,7 @@ data:
     CREATE DATABASE supabase_web;
 
     -- Encore backend user
-    CREATE ROLE encore_backend WITH LOGIN PASSWORD 'CHANGEME-encore-password';
+    CREATE ROLE encore_backend WITH LOGIN PASSWORD 'CHANGEME-set-via-alter-role';
     GRANT ALL PRIVILEGES ON DATABASE agent TO encore_backend;
     GRANT ALL PRIVILEGES ON DATABASE abdm TO encore_backend;
     GRANT ALL PRIVILEGES ON DATABASE appointments TO encore_backend;
@@ -51,7 +51,7 @@ data:
     GRANT ALL PRIVILEGES ON DATABASE reports TO encore_backend;
 
     -- Supabase service roles
-    CREATE ROLE supabase_services WITH LOGIN PASSWORD 'CHANGEME-supabase-password';
+    CREATE ROLE supabase_services WITH LOGIN PASSWORD 'CHANGEME-set-via-alter-role';
     GRANT ALL PRIVILEGES ON DATABASE supabase_web TO supabase_services;
 
     -- Supabase RLS roles (required by GoTrue/PostgREST)
@@ -134,6 +134,9 @@ spec:
       - "host all all 10.10.0.0/16 md5"     # VPC CIDR
 
   # Bootstrap with init SQL
+  # NOTE: CREATE DATABASE cannot run inside a transaction block, so we use
+  # postInitSQL (runs each statement outside a transaction) instead of
+  # postInitApplicationSQLRefs (wraps everything in a transaction).
   bootstrap:
     initdb:
       database: app
@@ -141,16 +144,40 @@ spec:
       postInitSQL:
         - CREATE EXTENSION IF NOT EXISTS "uuid-ossp";
         - CREATE EXTENSION IF NOT EXISTS "pgcrypto";
-      postInitApplicationSQLRefs:
-        configMapRefs:
-          - name: pg-init-sql
-            key: init.sql
+        # Encore backend databases
+        - CREATE DATABASE agent;
+        - CREATE DATABASE abdm;
+        - CREATE DATABASE appointments;
+        - CREATE DATABASE billing;
+        - CREATE DATABASE inventory;
+        - CREATE DATABASE jobs;
+        - CREATE DATABASE patients;
+        - CREATE DATABASE reports;
+        # Supabase web database
+        - CREATE DATABASE supabase_web;
+        # Encore backend user
+        - CREATE ROLE encore_backend WITH LOGIN PASSWORD 'CHANGEME-set-via-alter-role';
+        - GRANT ALL PRIVILEGES ON DATABASE agent TO encore_backend;
+        - GRANT ALL PRIVILEGES ON DATABASE abdm TO encore_backend;
+        - GRANT ALL PRIVILEGES ON DATABASE appointments TO encore_backend;
+        - GRANT ALL PRIVILEGES ON DATABASE billing TO encore_backend;
+        - GRANT ALL PRIVILEGES ON DATABASE inventory TO encore_backend;
+        - GRANT ALL PRIVILEGES ON DATABASE jobs TO encore_backend;
+        - GRANT ALL PRIVILEGES ON DATABASE patients TO encore_backend;
+        - GRANT ALL PRIVILEGES ON DATABASE reports TO encore_backend;
+        # Supabase service user
+        - CREATE ROLE supabase_services WITH LOGIN PASSWORD 'CHANGEME-set-via-alter-role';
+        - GRANT ALL PRIVILEGES ON DATABASE supabase_web TO supabase_services;
+        # Supabase RLS roles (required by GoTrue/PostgREST)
+        - CREATE ROLE anon NOLOGIN;
+        - CREATE ROLE authenticated NOLOGIN;
+        - CREATE ROLE service_role NOLOGIN;
 
   # Monitoring — Prometheus metrics
   monitoring:
     enablePodMonitor: false  # Enable when Prometheus operator is installed
 
-  # Affinity — prefer app node pool
+  # Affinity — prefer system node pool (app node has K8s API connectivity issues)
   affinity:
     nodeAffinity:
       preferredDuringSchedulingIgnoredDuringExecution:
@@ -160,7 +187,7 @@ spec:
               - key: doks.digitalocean.com/node-pool
                 operator: In
                 values:
-                  - app
+                  - system
 
 ---
 # Service for external access (apps-staging, apps-production)

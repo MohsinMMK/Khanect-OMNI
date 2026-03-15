@@ -56,7 +56,9 @@ spec:
                   name: supabase-db
                   key: POSTGRES_PASSWORD
             - name: DB_SSL
-              value: "true"
+              value: "false"
+            - name: RLIMIT_NOFILE
+              value: "65536"
             - name: API_JWT_SECRET
               valueFrom:
                 secretKeyRef:
@@ -67,6 +69,8 @@ spec:
                 secretKeyRef:
                   name: supabase-jwt
                   key: JWT_SECRET
+            - name: APP_NAME
+              value: "realtime"
             - name: ERL_AFLAGS
               value: "-proto_dist inet_tcp"
             - name: ENABLE_TAILSCALE
@@ -81,14 +85,12 @@ spec:
               cpu: 500m
               memory: 512Mi
           readinessProbe:
-            httpGet:
-              path: /api/ping
+            tcpSocket:
               port: 4000
             initialDelaySeconds: 10
             periodSeconds: 10
           livenessProbe:
-            httpGet:
-              path: /api/ping
+            tcpSocket:
               port: 4000
             initialDelaySeconds: 20
             periodSeconds: 20

@@ -481,7 +481,65 @@ spec:
           port: 8000
 
 # =============================================================================
-# SECTION 3.6: SUPABASE → IN-CLUSTER CLOUDNATIVE-PG
+# SECTION 3.6: K8S API SERVER EGRESS (OPERATOR PODS)
+# =============================================================================
+# CloudNativePG init/operator pods must reach the K8s API server to read CRDs.
+# Without this rule, default-deny-egress blocks CNPG bootstrap.
+
+---
+# Allow supabase pods to reach K8s API server (CNPG operator requirement)
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-apiserver-egress
+  namespace: supabase
+  labels:
+    policy.khanect.omni/type: allow
+    policy.khanect.omni/destination: apiserver
+    policy.khanect.omni/service: cnpg
+spec:
+  podSelector: {}
+  policyTypes:
+    - Egress
+  egress:
+    # ClusterIP (10.245.0.1) and actual API server endpoint
+    - to:
+        - ipBlock:
+            cidr: 10.245.0.0/16
+        - ipBlock:
+            cidr: 100.65.0.0/16
+      ports:
+        - protocol: TCP
+          port: 443
+
+---
+# Allow CNPG operator (cnpg-system) to reach instance status endpoint
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-cnpg-operator-ingress
+  namespace: supabase
+  labels:
+    policy.khanect.omni/type: allow
+    policy.khanect.omni/source: cnpg-system
+    policy.khanect.omni/service: cnpg
+spec:
+  podSelector:
+    matchLabels:
+      cnpg.io/cluster: khanect-pg
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: cnpg-system
+      ports:
+        - protocol: TCP
+          port: 8000
+
+# =============================================================================
+# SECTION 3.7: SUPABASE → IN-CLUSTER CLOUDNATIVE-PG
 # =============================================================================
 # CloudNativePG runs in the supabase namespace — intra-namespace rules (Section 4)
 # already allow supabase services to reach it on port 5432.
@@ -593,7 +651,7 @@ spec:
 # Allow apps to access Supabase, Redis, and Temporal
 
 ---
-# Allow apps-staging to access supabase
+# Allow apps-staging to access supabase (CloudNativePG)
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
@@ -606,7 +664,7 @@ metadata:
 spec:
   podSelector:
     matchLabels:
-      app.kubernetes.io/component: database
+      cnpg.io/cluster: khanect-pg
   policyTypes:
     - Ingress
   ingress:
@@ -621,7 +679,7 @@ spec:
           port: 6543  # PgBouncer
 
 ---
-# Allow apps-production to access supabase
+# Allow apps-production to access supabase (CloudNativePG)
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
@@ -635,7 +693,7 @@ metadata:
 spec:
   podSelector:
     matchLabels:
-      app.kubernetes.io/component: database
+      cnpg.io/cluster: khanect-pg
   policyTypes:
     - Ingress
   ingress:
