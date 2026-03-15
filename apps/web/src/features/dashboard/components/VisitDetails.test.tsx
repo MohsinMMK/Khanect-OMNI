@@ -1,6 +1,14 @@
 import { render, screen } from '@testing-library/react'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { VisitDetails } from './VisitDetails'
+
+// Prevent dynamic import('gsap') from leaving a pending fetch after the worker closes
+vi.mock('gsap', () => ({
+  default: {
+    context: () => ({ revert: () => {} }),
+    timeline: () => ({ fromTo: () => ({ fromTo: () => ({}) }) }),
+  },
+}))
 
 const patient = {
   id: 'patient-42',
