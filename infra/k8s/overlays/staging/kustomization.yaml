@@ -1,6 +1,6 @@
 ﻿apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
-namespace: apps-staging
+# No namespace override — base manifests already have explicit namespaces
 resources:
   - ../../base
 images:
