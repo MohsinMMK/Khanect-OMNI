@@ -79,7 +79,9 @@
     "security": {
       "host": "redis.data.svc.cluster.local:6379",
       "auth": {
-        "auth_string": "${REDIS_PASSWORD}"
+        "type": "acl",
+        "username": "default",
+        "password": "${REDIS_PASSWORD}"
       }
     }
   },
