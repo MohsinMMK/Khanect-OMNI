@@ -36,20 +36,28 @@ jobs:
             echo "::notice::Skipping staging deploy — missing secrets. Required: DIGITALOCEAN_ACCESS_TOKEN, DOKS_CLUSTER_ID, ENCORE_AUTH_KEY"
           fi
 
-  build-and-push:
-    name: Build & push backend
+  # Single job: build backend image + push to DOCR + deploy to DOKS
+  # Avoids runner queue wait between build and deploy
+  build-and-deploy:
+    name: Build & deploy to staging
     runs-on: self-hosted
     if: ${{ needs.deploy-prereq.outputs.can_deploy == 'true' }}
     needs: [ci-gate, deploy-prereq]
+    environment: staging
     defaults:
       run:
         working-directory: services/backend
     steps:
       - uses: actions/checkout@v4
 
+      # --- Build backend Docker image ---
       - name: Install Encore CLI
         run: |
-          curl -L https://encore.dev/install.sh | bash
+          if command -v encore &> /dev/null; then
+            echo "Encore already installed"
+          else
+            curl -L https://encore.dev/install.sh | bash
+          fi
           echo "$HOME/.encore/bin" >> "$GITHUB_PATH"
 
       - name: Authenticate Encore CLI
@@ -67,40 +75,31 @@ jobs:
       - name: Build Docker image with Encore
         run: encore build docker --config infra-config.resolved.json khanect-backend:${{ github.sha }}
 
+      - name: Clean up resolved config
+        if: always()
+        run: rm -f infra-config.resolved.json
+
+      # --- Push to DOCR ---
       - name: Install doctl
         uses: digitalocean/action-doctl@v2
         with:
           token: ${{ secrets.DIGITALOCEAN_ACCESS_TOKEN }}
 
       - name: Log in to DOCR
+        working-directory: .
         run: doctl registry login --expiry-seconds 600
 
       - name: Tag and push image
+        working-directory: .
         run: |
           docker tag khanect-backend:${{ github.sha }} ${{ env.DOCR_REGISTRY }}/backend:${{ github.sha }}
           docker tag khanect-backend:${{ github.sha }} ${{ env.DOCR_REGISTRY }}/backend:staging
           docker push ${{ env.DOCR_REGISTRY }}/backend:${{ github.sha }}
           docker push ${{ env.DOCR_REGISTRY }}/backend:staging
 
-      - name: Clean up resolved config
-        if: always()
-        run: rm -f infra-config.resolved.json
-
-  deploy:
-    name: Deploy to staging
-    runs-on: self-hosted
-    if: ${{ needs.deploy-prereq.outputs.can_deploy == 'true' }}
-    needs: [build-and-push, deploy-prereq]
-    environment: staging
-    steps:
-      - uses: actions/checkout@v4
-
-      - name: Install doctl
-        uses: digitalocean/action-doctl@v2
-        with:
-          token: ${{ secrets.DIGITALOCEAN_ACCESS_TOKEN }}
-
+      # --- Deploy to DOKS ---
       - name: Install kubectl + kustomize
+        working-directory: .
         run: |
           if ! command -v kubectl &> /dev/null; then
             curl -LO "https://dl.k8s.io/release/$(curl -L -s https://dl.k8s.io/release/stable.txt)/bin/linux/amd64/kubectl"
@@ -115,9 +114,11 @@ jobs:
           kustomize version
 
       - name: Configure kubectl
+        working-directory: .
         run: doctl kubernetes cluster kubeconfig save ${{ secrets.DOKS_CLUSTER_ID }}
 
       - name: Install CloudNativePG operator
+        working-directory: .
         run: |
           kubectl apply --server-side -f \
             https://raw.githubusercontent.com/cloudnative-pg/cloudnative-pg/release-1.25/releases/cnpg-1.25.1.yaml
@@ -125,12 +126,14 @@ jobs:
             -n cnpg-system --timeout=120s
 
       - name: Create namespaces
+        working-directory: .
         run: |
           kubectl create namespace supabase --dry-run=client -o yaml | kubectl apply -f -
           kubectl create namespace data --dry-run=client -o yaml | kubectl apply -f -
           kubectl create namespace apps-staging --dry-run=client -o yaml | kubectl apply -f -
 
       - name: Apply Supabase manifests
+        working-directory: .
         run: kubectl apply -k infra/k8s/supabase
 
       - name: Set image tags
@@ -140,8 +143,10 @@ jobs:
             registry.digitalocean.com/khanect-omni/backend=${{ env.DOCR_REGISTRY }}/backend:${{ github.sha }}
 
       - name: Apply app manifests
+        working-directory: .
         run: kubectl apply -k infra/k8s/overlays/staging
 
       - name: Wait for rollout
+        working-directory: .
         run: |
           kubectl -n apps-staging rollout status deployment/backend --timeout=300s

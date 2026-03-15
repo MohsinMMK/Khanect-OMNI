@@ -11,49 +11,72 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  # Shared cache locations (mounted volumes on self-hosted runners)
+  # Self-hosted runners have persistent volumes — skip remote cache
   PNPM_STORE_DIR: /root/.local/share/pnpm/store
   NX_CACHE_DIRECTORY: /tmp/nx-cache
-  # Memory optimization for 3GB runners (2 runners instead of 3)
   NODE_OPTIONS: "--max-old-space-size=2560"
-  # Limit Next.js build workers to reduce memory usage
   NEXT_BUILD_WORKERS: "2"
-  # Enable Turbopack for faster builds
   NEXT_TURBO: "1"
-  # Skip source maps in CI for faster builds
   NEXT_GENERATE_SOURCEMAP: "false"
 
 jobs:
-  typescript:
-    name: TypeScript (${{ matrix.target }})
+  # Detect what changed — skip TS CI for infra-only changes
+  changes:
+    name: Detect changes
     runs-on: self-hosted
-    strategy:
-      fail-fast: false
-      matrix:
-        target: [lint, typecheck, test, build]
+    outputs:
+      typescript: ${{ steps.filter.outputs.typescript }}
+      backend: ${{ steps.filter.outputs.backend }}
     steps:
       - uses: actions/checkout@v4
         with:
-          fetch-depth: 0  # Required for NX affected commands
+          fetch-depth: 2
+
+      - id: filter
+        run: |
+          # Compare against parent commit (push) or base branch (PR)
+          if [ "${{ github.event_name }}" == "pull_request" ]; then
+            BASE="origin/${{ github.base_ref }}"
+          else
+            BASE="HEAD~1"
+          fi
+
+          CHANGED=$(git diff --name-only "$BASE" HEAD 2>/dev/null || echo "force-all")
+
+          # TypeScript: anything outside infra/, .github/workflows/deploy-*, services/backend/
+          if echo "$CHANGED" | grep -qvE '^(infra/|\.github/workflows/deploy|services/backend/|\.env)' || echo "$CHANGED" | grep -q "force-all"; then
+            echo "typescript=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "typescript=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::Skipping TypeScript CI — only infra/backend files changed"
+          fi
+
+          # Backend: services/backend/ changed
+          if echo "$CHANGED" | grep -qE '^services/backend/' || echo "$CHANGED" | grep -q "force-all"; then
+            echo "backend=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "backend=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::Skipping Backend CI — no backend files changed"
+          fi
+
+  typescript:
+    name: TypeScript (all checks)
+    runs-on: self-hosted
+    needs: changes
+    if: ${{ needs.changes.outputs.typescript == 'true' }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - uses: pnpm/action-setup@v4
         with:
           version: 10
 
-      - name: Restore node_modules cache
-        uses: actions/cache@v4
-        with:
-          path: |
-            **/node_modules
-            !**/node_modules/.cache
-          key: node-modules-${{ hashFiles('pnpm-lock.yaml') }}
-          restore-keys: |
-            node-modules-
-
+      # Use local pnpm store — no remote cache needed on self-hosted
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-          cache: pnpm
 
       - name: Configure pnpm store
         run: |
@@ -63,52 +86,48 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile --prefer-offline
 
-      - name: Setup Nx
-        run: pnpm dlx nx@latest --version
-
       - name: Determine affected base
         id: nx-base
         run: |
           if [ "${{ github.event_name }}" == "pull_request" ]; then
             echo "base=origin/${{ github.base_ref }}" >> $GITHUB_OUTPUT
-            echo "head=HEAD" >> $GITHUB_OUTPUT
-            echo "Using PR base: origin/${{ github.base_ref }}"
           else
-            # For push events, compare against previous commit
             echo "base=HEAD~1" >> $GITHUB_OUTPUT
-            echo "head=HEAD" >> $GITHUB_OUTPUT
-            echo "Using push base: HEAD~1"
           fi
+          echo "head=HEAD" >> $GITHUB_OUTPUT
 
-      - name: Restore Next.js build cache
-        uses: actions/cache@v4
-        with:
-          path: |
-            apps/web/.next/cache
-            apps/docs/.next/cache
-          key: nextjs-build-cache-${{ hashFiles('apps/**/package.json', 'pnpm-lock.yaml') }}
-          restore-keys: |
-            nextjs-build-cache-
-
-      - name: Build shared packages (parallel)
+      - name: Build shared packages
         run: |
           pnpm --filter @khanect/shared run build &
           pnpm --filter @khanect/api-client run build &
           wait
 
-      - name: Run ${{ matrix.target }} (affected)
+      # Run all checks sequentially in one job — avoids 4x cache restore overhead
+      - name: Lint
         run: |
-          echo "Running nx affected for target: ${{ matrix.target }}"
-          echo "Base: ${{ steps.nx-base.outputs.base }}"
-          echo "Head: ${{ steps.nx-base.outputs.head }}"
-          pnpm exec nx affected -t ${{ matrix.target }} --base=${{ steps.nx-base.outputs.base }} --head=${{ steps.nx-base.outputs.head }} --parallel=2 || \
-          pnpm exec nx run-many -t ${{ matrix.target }} --all --exclude=backend --parallel=2
-        env:
-          NX_CACHE_DIRECTORY: ${{ env.NX_CACHE_DIRECTORY }}
+          pnpm exec nx affected -t lint --base=${{ steps.nx-base.outputs.base }} --head=${{ steps.nx-base.outputs.head }} --parallel=2 || \
+          pnpm exec nx run-many -t lint --all --exclude=backend --parallel=2
+
+      - name: Typecheck
+        run: |
+          pnpm exec nx affected -t typecheck --base=${{ steps.nx-base.outputs.base }} --head=${{ steps.nx-base.outputs.head }} --parallel=2 || \
+          pnpm exec nx run-many -t typecheck --all --exclude=backend --parallel=2
+
+      - name: Test
+        run: |
+          pnpm exec nx affected -t test --base=${{ steps.nx-base.outputs.base }} --head=${{ steps.nx-base.outputs.head }} --parallel=2 || \
+          pnpm exec nx run-many -t test --all --exclude=backend --parallel=2
+
+      - name: Build
+        run: |
+          pnpm exec nx affected -t build --base=${{ steps.nx-base.outputs.base }} --head=${{ steps.nx-base.outputs.head }} --parallel=2 || \
+          pnpm exec nx run-many -t build --all --exclude=backend --parallel=2
 
   backend:
     name: Backend (Encore)
     runs-on: self-hosted
+    needs: changes
+    if: ${{ needs.changes.outputs.backend == 'true' }}
     defaults:
       run:
         working-directory: services/backend
