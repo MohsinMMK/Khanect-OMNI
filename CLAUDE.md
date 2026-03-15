@@ -166,7 +166,7 @@ Phases 1-7 complete. The Go `agent` service serves Retell-compatible `/api/ai/*`
 ### CI/CD Workflows
 - **CI workflow:** Runs on self-hosted runners with affected detection - lint, typecheck, build, test, Backend (Encore)
 - **Check Status:** `gh run list --limit 3` or `bash scripts/check-ci.sh`
-- **Deploy Staging:** DOKS cluster ready, GitHub secrets configured (`DIGITALOCEAN_ACCESS_TOKEN`, `DOKS_CLUSTER_ID`)
+- **Deploy Staging:** `encore build docker` → DOCR → DOKS. Requires secrets: `DIGITALOCEAN_ACCESS_TOKEN`, `DOKS_CLUSTER_ID`, `ENCORE_AUTH_KEY`
 - **Deploy Production:** Blocked - needs `DOKS_CLUSTER_ID_PROD`
 - **Deploy Web to VPS:** `omni.khanect.com` — Docker build on VPS via `infra/docker/docker-compose.web.yml` + Traefik routing with Let's Encrypt TLS
 
@@ -176,7 +176,7 @@ Phases 1-7 complete. The Go `agent` service serves Retell-compatible `/api/ai/*`
 - The first staging `enforce` attempt should follow `docs/security/openfga-enforce-staging-runbook.md`, not ad hoc interpretation of older parity notes
 - `packages/api-client` validates the shared mobile contract through typecheck/build and downstream app tests, but still lacks dedicated runtime unit coverage
 - Staging deploy steps are workflow-ready, but actual rollout remains blocked until DigitalOcean and Encore secrets are configured in GitHub (see Infrastructure section)
-- `infra/docker/backend.Dockerfile` is a stub (`go build` — doesn't work with Encore modular monolith); Deploy Staging build-and-push job disabled with `if: false` until Dockerfile is rewritten for Encore or self-hosted backend deploy
+- Deploy Staging workflow uses `encore build docker` for backend images; requires `ENCORE_AUTH_KEY` secret to be configured in GitHub before it will run
 
 ## Commands
 
