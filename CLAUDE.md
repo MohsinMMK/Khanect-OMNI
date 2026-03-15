@@ -35,7 +35,7 @@ Client (web/mobile) -> /api/trpc -> tRPC routers -> service modules (lib/) -> Su
 - **Mobile:** Expo 55 / React Native 0.83.2 - patient (`apps/mobile-patient/`) + staff (`apps/mobile-staff/`)
 - **Backend:** Go 1.24.1 modular monolith with Encore.go v1.52.1 (`services/backend/`)
 - **AI:** Go `agent` service inside the Encore backend (`services/backend/agent/`) using Genkit v1.4.0
-- **Database:** DigitalOcean Managed PostgreSQL (BLR1) — 8 Encore databases + 1 Supabase web database; self-hosted Supabase services (GoTrue, PostgREST, Realtime, Kong) on DOKS; 28 shared migrations in `supabase/migrations/` plus per-service Encore migrations
+- **Database:** CloudNativePG (PG 16) in-cluster on DOKS BLR1 — 8 Encore databases + 1 Supabase web database; self-hosted Supabase services (GoTrue, PostgREST, Realtime, Kong) on DOKS; 28 shared migrations in `supabase/migrations/` plus per-service Encore migrations
 - **Auth:** OpenFGA fine-grained authorization with repo-owned model at `config/openfga/`
 
 ### Key file locations
@@ -82,7 +82,7 @@ Phases 1-7 complete. Phase 6 infrastructure provisioned: Managed PostgreSQL on D
 - **Web deployed to VPS Docker:** `omni.khanect.com` live via Docker on Hostinger VPS with Traefik reverse proxy, Let's Encrypt TLS, standalone Next.js build, real Supabase credentials baked into client bundle
 
 ### Remaining work
-- **Phase 6 apply:** Run `terraform apply` for managed PG, deploy Redis + Supabase K8s manifests, configure GitHub Secrets (`MANAGED_PG_HOST`, `MANAGED_PG_PASSWORD`, `MANAGED_PG_CA_CERT`, `REDIS_PASSWORD`, `SUPABASE_JWT_SECRET`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`), create PG roles (anon, authenticated, service_role), run Supabase migrations, configure DNS `db.khanect.com` → DO LB, update `docker-compose.web.yml` with self-hosted Supabase URL
+- **Phase 6 apply:** CloudNativePG + GitHub Secrets configured; remaining: deploy CNPG operator + Supabase manifests to DOKS (first deploy in progress), run 28 Supabase shared migrations, generate JWT keys (replace CHANGEME placeholders in `infra/k8s/supabase/secrets.yaml`), configure DNS `db.khanect.com` → DO LB, update `docker-compose.web.yml` with self-hosted Supabase URL
 - **Mobile EAS:** Store submit credentials (needs Apple/Google accounts) — **blocked**
 - **OpenFGA enforce:** Staging rehearsal and production cutover per `docs/security/openfga-enforce-staging-runbook.md` — **blocked** (needs external operator steps)
 - **GitHub deploy secrets:** `DOKS_CLUSTER_ID_PROD` still needed for production CI/CD — **blocked**
@@ -97,7 +97,7 @@ Phases 1-7 complete. Phase 6 infrastructure provisioned: Managed PostgreSQL on D
 | CI Runners + Monitoring | Hostinger VPS |
 | Backend (Go Encore) | DigitalOcean DOKS BLR1 (`apps-staging` namespace) |
 | Supabase Services | DigitalOcean DOKS BLR1 (`supabase` namespace) — GoTrue, PostgREST, Realtime, Kong at `db.khanect.com` |
-| PostgreSQL (Managed) | DigitalOcean Managed PG, BLR1, private VPC — 9 databases (8 Encore + 1 Supabase) |
+| PostgreSQL (CNPG) | CloudNativePG in-cluster on DOKS BLR1 — PG 16, 10Gi data + 2Gi WAL, 9 databases (8 Encore + 1 Supabase) |
 | Redis (In-cluster) | DOKS BLR1 (`data` namespace) — Bitnami Redis 7.4 StatefulSet |
 
 ### DigitalOcean DOKS (khanect-omni-staging)
@@ -111,10 +111,10 @@ Phases 1-7 complete. Phase 6 infrastructure provisioned: Managed PostgreSQL on D
 - **Firewall:** HTTP/HTTPS open, SSH restricted
 - **Managed Redis:** Disabled for testing (BLR1 supports Valkey, not Redis — enable in `infra/terraform/redis.tf`)
 - **Spaces:** Disabled for testing (needs Spaces access keys — enable in `infra/terraform/spaces.tf`)
-- **Managed PostgreSQL:** `db-s-1vcpu-2gb`, PG 16, private VPC, 9 databases (agent, abdm, appointments, billing, inventory, jobs, patients, reports, supabase_web), 2 users (encore_backend, supabase_services)
+- **CloudNativePG:** PG 16 in-cluster (replaces DO Managed PG), 10Gi data + 2Gi WAL on do-block-storage, 9 databases (agent, abdm, appointments, billing, inventory, jobs, patients, reports, supabase_web), 3 users (encore_backend, supabase_services, postgres), 3 Supabase roles (anon, authenticated, service_role)
 - **In-cluster Redis:** Bitnami Redis 7.4 StatefulSet in `data` namespace, 2Gi PVC
 - **Supabase Services:** GoTrue + PostgREST + Realtime + Kong in `supabase` namespace, exposed via `db.khanect.com`
-- **Terraform:** `infra/terraform/testing.tfvars` for minimal 1-hospital config; `database.tf` provisions managed PG
+- **Terraform:** `infra/terraform/testing.tfvars` for minimal 1-hospital config; `database.tf` commented out (using CloudNativePG instead)
 - **K8s manifests:** `infra/k8s/base/` (core) + `infra/k8s/supabase/` (Supabase services)
 - **kubectl context:** `do-blr1-khanect-omni-staging`
 
@@ -174,7 +174,7 @@ Phases 1-7 complete. Phase 6 infrastructure provisioned: Managed PostgreSQL on D
 ### CI/CD Workflows
 - **CI workflow:** Runs on self-hosted runners with affected detection - lint, typecheck, build, test, Backend (Encore)
 - **Check Status:** `gh run list --limit 3` or `bash scripts/check-ci.sh`
-- **Deploy Staging:** `encore build docker --config infra-config` → DOCR → DOKS. Requires secrets: `DIGITALOCEAN_ACCESS_TOKEN`, `DOKS_CLUSTER_ID`, `ENCORE_AUTH_KEY`, `MANAGED_PG_HOST`, `MANAGED_PG_PASSWORD`, `MANAGED_PG_CA_CERT`, `REDIS_PASSWORD`, `ABDM_CLIENT_ID`, `ABDM_CLIENT_SECRET`, `ABDM_CALLBACK_KEY`
+- **Deploy Staging:** `encore build docker --config infra-config` → DOCR → DOKS. Requires secrets: `DIGITALOCEAN_ACCESS_TOKEN`, `DOKS_CLUSTER_ID`, `ENCORE_AUTH_KEY`, `MANAGED_PG_PASSWORD`, `REDIS_PASSWORD`, `ABDM_CLIENT_ID`, `ABDM_CLIENT_SECRET`, `ABDM_CALLBACK_KEY` (all configured)
 - **Deploy Production:** Blocked - needs `DOKS_CLUSTER_ID_PROD`
 - **Deploy Web to VPS:** `omni.khanect.com` — Docker build on VPS via `infra/docker/docker-compose.web.yml` + Traefik routing with Let's Encrypt TLS
 
@@ -183,8 +183,8 @@ Phases 1-7 complete. Phase 6 infrastructure provisioned: Managed PostgreSQL on D
 - Some live routes remain intentionally outside the OpenFGA surface (`mobile.upload.status`, schedule list endpoints), while patient self-read/edit is intentionally out of the active route surface, so docs and rollout checks must stay precise
 - The first staging `enforce` attempt should follow `docs/security/openfga-enforce-staging-runbook.md`, not ad hoc interpretation of older parity notes
 - `packages/api-client` validates the shared mobile contract through typecheck/build and downstream app tests, but still lacks dedicated runtime unit coverage
-- Staging deploy workflow is infrastructure-ready (Terraform, K8s manifests, infra-config template complete); actual rollout requires `terraform apply` + configuring GitHub Secrets (see Remaining Work)
-- Supabase migration to self-hosted requires creating PG roles (anon, authenticated, service_role), running 28 shared migrations, generating JWT keys, and DNS cutover
+- Staging deploy workflow is infrastructure-ready (CloudNativePG, K8s manifests, infra-config, GitHub Secrets all configured); first deploy in progress
+- Supabase migration to self-hosted: PG roles created via CloudNativePG init SQL; still needs 28 shared migrations, JWT key generation (replace CHANGEME placeholders), and DNS cutover
 
 ## Commands
 
