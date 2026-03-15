@@ -64,6 +64,13 @@
           "password": "${MANAGED_PG_PASSWORD}",
           "max_connections": 10,
           "min_connections": 2
+        },
+        "auth": {
+          "database": "auth",
+          "username": "encore_backend",
+          "password": "${MANAGED_PG_PASSWORD}",
+          "max_connections": 10,
+          "min_connections": 2
         }
       }
     }
@@ -72,8 +79,7 @@
     "security": {
       "host": "redis.data.svc.cluster.local:6379",
       "auth": {
-        "type": "password",
-        "password": "${REDIS_PASSWORD}"
+        "auth_string": "${REDIS_PASSWORD}"
       }
     }
   },
