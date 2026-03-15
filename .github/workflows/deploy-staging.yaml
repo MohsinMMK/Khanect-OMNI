@@ -37,7 +37,9 @@ jobs:
   build-and-push:
     name: Build & push ${{ matrix.service }}
     runs-on: self-hosted
-    if: ${{ needs.deploy-prereq.outputs.can_deploy == 'true' }}
+    # Disabled: backend uses Encore (not plain go build), Dockerfile is a stub.
+    # Re-enable when backend.Dockerfile is updated for Encore or self-hosted deploy.
+    if: false && needs.deploy-prereq.outputs.can_deploy == 'true'
     needs: [ci-gate, deploy-prereq]
     strategy:
       matrix:

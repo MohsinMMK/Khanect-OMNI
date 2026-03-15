@@ -176,6 +176,7 @@ Phases 1-7 complete. The Go `agent` service serves Retell-compatible `/api/ai/*`
 - The first staging `enforce` attempt should follow `docs/security/openfga-enforce-staging-runbook.md`, not ad hoc interpretation of older parity notes
 - `packages/api-client` validates the shared mobile contract through typecheck/build and downstream app tests, but still lacks dedicated runtime unit coverage
 - Staging deploy steps are workflow-ready, but actual rollout remains blocked until DigitalOcean and Encore secrets are configured in GitHub (see Infrastructure section)
+- `infra/docker/backend.Dockerfile` is a stub (`go build` — doesn't work with Encore modular monolith); Deploy Staging build-and-push job disabled with `if: false` until Dockerfile is rewritten for Encore or self-hosted backend deploy
 
 ## Commands
 
