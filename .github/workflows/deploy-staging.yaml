@@ -143,6 +143,21 @@ jobs:
         working-directory: .
         run: kubectl apply -k infra/k8s/supabase
 
+      - name: Wait for PostgreSQL cluster
+        working-directory: .
+        run: |
+          echo "Waiting for CloudNativePG cluster to be ready..."
+          for i in $(seq 1 60); do
+            STATUS=$(kubectl -n supabase get cluster khanect-pg -o jsonpath='{.status.phase}' 2>/dev/null || echo "Pending")
+            echo "  Attempt $i/60: status=$STATUS"
+            if [ "$STATUS" = "Cluster in healthy state" ]; then
+              echo "PostgreSQL cluster is ready!"
+              exit 0
+            fi
+            sleep 10
+          done
+          echo "::warning::PostgreSQL cluster not ready after 10 minutes — backend may fail health checks"
+
       - name: Set image tags
         working-directory: infra/k8s/overlays/staging
         run: |
