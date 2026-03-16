@@ -101,10 +101,16 @@ jobs:
         working-directory: .
         run: |
           # Delete all commit SHA tags except the one we just pushed
-          OLD_TAGS=$(doctl registry repository list-tags backend --format Tag --no-header | grep -v '^staging$' | grep -v '^${{ github.sha }}$')
+          OLD_TAGS=$(doctl registry repository list-tags backend --format Tag --no-header \
+            | awk '{print $1}' \
+            | grep -v '^staging$' \
+            | grep -v '^${{ github.sha }}$' \
+            | grep -v '^Tag$')
           if [ -n "$OLD_TAGS" ]; then
             echo "Deleting old tags: $OLD_TAGS"
-            echo "$OLD_TAGS" | xargs doctl registry repository delete-tag backend --force
+            for tag in $OLD_TAGS; do
+              doctl registry repository delete-tag backend "$tag" --force || true
+            done
           else
             echo "No old tags to clean up"
           fi
