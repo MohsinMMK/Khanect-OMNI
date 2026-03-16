@@ -87,7 +87,11 @@ jobs:
 
       - name: Log in to DOCR
         working-directory: .
-        run: doctl registry login --expiry-seconds 600
+        run: |
+          # Export Docker config for authentication
+          doctl registry login --expiry-seconds 600
+          # Also authenticate via docker login directly as fallback
+          echo "${{ secrets.DIGITALOCEAN_ACCESS_TOKEN }}" | docker login registry.digitalocean.com -u doctl --password-stdin
 
       - name: Tag and push image
         working-directory: .
