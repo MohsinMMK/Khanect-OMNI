@@ -199,6 +199,46 @@ Phases 1-7 complete. Phase 6 infrastructure provisioned: Managed PostgreSQL on D
 - Staging deploy workflow is fully operational (CloudNativePG, K8s manifests, infra-config, GitHub Secrets, migrations, JWT keys, cert-manager, TLS ingress, DNS, network policies all done); remaining: real Redis password
 - Supabase migration to self-hosted: Complete — PG roles, shared migrations (9/9), JWT keys, cert-manager, TLS ingress at `db.khanect.com`, network policies all operational
 
+## Secret Management
+
+### Local Development
+
+Create `.env.local` from template:
+```bash
+cp .env.example .env.local
+```
+
+**Required secrets for local dev:**
+
+| Variable | Get From | File |
+|----------|----------|------|
+| `SUPABASE_SERVICE_ROLE_KEY` | Supabase Dashboard > Settings > API | `.env.local` |
+| `UPSTASH_REDIS_REST_TOKEN` | Upstash Console > REST API | `.env.local` |
+
+**Public values (already in `.env.example`):**
+- `NEXT_PUBLIC_SUPABASE_URL`
+- `NEXT_PUBLIC_SUPABASE_ANON_KEY`
+
+### Production Secrets
+
+| Environment | Location | How to Update |
+|-------------|----------|---------------|
+| **CI/CD** | GitHub Secrets | Settings > Secrets and variables > Actions |
+| **DOKS (Backend)** | K8s Secrets | `kubectl patch secret` or deployment workflow |
+| **VPS (Web)** | File on server | SSH to `root@194.164.149.3`, edit `/opt/khanect/.env.production` |
+
+### Rotating Secrets
+
+**If a secret is compromised:**
+1. Generate new secret at source (Supabase, Upstash, etc.)
+2. Update GitHub Secrets (if used in CI/CD)
+3. Update K8s Secrets (for DOKS): `kubectl patch secret <name> -n <namespace>`
+4. Update VPS file (for Hostinger): SSH and edit
+5. Update local `.env.local`
+6. Restart/redeploy services
+
+**Never commit `.env.local` to git** - it's gitignored by default.
+
 ## Commands
 
 ```bash
