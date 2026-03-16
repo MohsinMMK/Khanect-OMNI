@@ -214,8 +214,8 @@ Comprehensive documentation available in `.planning/codebase/` (5,188 lines, ref
 | Typography | `docs/reference/03-typography-and-data-display/` |
 | Components & patterns | `docs/reference/04-components-and-patterns/` |
 | Motion & interaction | `docs/reference/05-motion-and-interaction/` |
-| Implementation workflow | `docs/reference/06-implementation-and-audit/` |
-| Screen specs | `docs/reference/07-screen-specifications/` |
+
+| Screen specs | `docs/reference/07-screen-specifications/` (admin/provider/facilities/fulfillment) |
 | Quick reference | `docs/reference/08-design-system-quick-reference.md` |
 | Frontend optimization | `docs/reference/09-frontend-optimization.md` |
 | shadcn compliance | `docs/reference/10-shadcn-compliance.md` |

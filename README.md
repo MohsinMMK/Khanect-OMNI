@@ -91,7 +91,7 @@ Verification notes:
 - `web`, `mobile-patient`, and `mobile-staff` are expected to pass cleanly
 - shared script tests under `packages/shared/src/` are expected to pass cleanly
 - `pnpm run preflight:release` is the repo-owned readiness check for OpenFGA and mobile submission blockers
-- `docs/security/openfga-enforce-staging-runbook.md` is the operator procedure for the first staging `OPENFGA_ENFORCEMENT_MODE=enforce` trial
+- `.planning/phases/02-openfga-enforce-rollout/` contains the operator procedure for the first staging `OPENFGA_ENFORCEMENT_MODE=enforce` trial
 
 ## Documentation Map
 

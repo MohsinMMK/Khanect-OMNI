@@ -23,14 +23,13 @@ Multi-tenant hospital management platform for 5-10 hospitals in Hyderabad, India
 - `03-typography-and-data-display/` - Type scale, body text, codes
 - `04-components-and-patterns/` - Reusable patterns, CVA, cards, forms
 - `05-motion-and-interaction/` - Duration, easing, feedback
-- `06-implementation-and-audit/` - Workflow, audits, Base UI migration
-- `07-screen-specifications/` - Screen-level specs (bento-grid, sidebars, etc.)
+- `07-screen-specifications/` - Screen-level specs by persona (admin/provider/facilities/fulfillment)
 - `08-design-system-quick-reference.md` - One-page cheat sheet
 - `09-frontend-optimization.md` - Config system, feature flags, i18n, hooks
 - `10-shadcn-compliance.md` - shadcn/ui rules and patterns
 - `11-frontend-optimization-summary.md` - Optimization summary
 
-**Operational docs:** `docs/auth/` (architecture, api-guide, troubleshooting, security-incident), `docs/security/` (auth-configuration, replay-protection, tenant-isolation, openfga-rbac-abac-implementation, openfga-enforce-staging-runbook)
+**Operational docs:** `docs/auth/` (architecture, api-guide, troubleshooting, security-incident), `docs/security/` (auth-configuration, replay-protection, tenant-isolation)
 
 ## Architecture
 
@@ -98,7 +97,7 @@ Phases 1-7 complete. Phase 6 infrastructure provisioned: Managed PostgreSQL on D
 - **End-to-end staging smoke test:** Verify full auth flow (GoTrue signup/login → JWT → backend API → PostgREST) through `db.khanect.com` and `api.khanect.com`
 - **Production cluster:** Provision DOKS production cluster, set `DOKS_CLUSTER_ID_PROD` secret, create `deploy-production.yaml` workflow
 - **Mobile EAS:** Store submit credentials (needs Apple/Google accounts) — **blocked**
-- **OpenFGA enforce:** Staging rehearsal and production cutover per `docs/security/openfga-enforce-staging-runbook.md` — **blocked** (needs external operator steps)
+- **OpenFGA enforce:** Staging rehearsal and production cutover per `.planning/phases/02-openfga-enforce-rollout/` — **blocked** (needs external operator steps)
 
 ## Infrastructure & CI/CD (Verified 2026-03-16)
 
@@ -194,7 +193,7 @@ Phases 1-7 complete. Phase 6 infrastructure provisioned: Managed PostgreSQL on D
 ### Known tech debt
 - OpenFGA publish and tuple sync are still manual even though the repo owns `config/openfga/` artifacts and a release preflight
 - Some live routes remain intentionally outside the OpenFGA surface (`mobile.upload.status`, schedule list endpoints), while patient self-read/edit is intentionally out of the active route surface, so docs and rollout checks must stay precise
-- The first staging `enforce` attempt should follow `docs/security/openfga-enforce-staging-runbook.md`, not ad hoc interpretation of older parity notes
+- The first staging `enforce` attempt should follow `.planning/phases/02-openfga-enforce-rollout/`, not ad hoc interpretation of older parity notes
 - `packages/api-client` validates the shared mobile contract through typecheck/build and downstream app tests, but still lacks dedicated runtime unit coverage
 - Staging deploy workflow is fully operational (CloudNativePG, K8s manifests, infra-config, GitHub Secrets, migrations, JWT keys, cert-manager, TLS ingress, DNS, network policies all done); remaining: real Redis password
 - Supabase migration to self-hosted: Complete — PG roles, shared migrations (9/9), JWT keys, cert-manager, TLS ingress at `db.khanect.com`, network policies all operational
