@@ -1,7 +1,7 @@
 "use client"
 
 import { useState } from "react"
-import { CaretRight, CaretLeft, Calendar } from "@/components/icons/phosphor"
+import { Calendar } from "@/components/icons/phosphor"
 import { cn } from "@/lib/utils"
 import { RightSidebar } from "@/features/dashboard/components/RightSidebar"
 import { ProviderRightSidebar } from "@/features/provider/components/ProviderRightSidebar"
@@ -19,31 +19,37 @@ export function RightSidebarDrawer({ persona }: RightSidebarDrawerProps) {
 
   return (
     <>
-      {/* Fixed Toggle Button - always visible on right edge */}
-      <button
-        onClick={() => setIsOpen(!isOpen)}
+      {/* Fixed Slim Sidebar - Right Edge */}
+      <div
         className={cn(
-          "fixed right-0 top-1/2 -translate-y-1/2 z-50",
-          "flex items-center justify-center",
-          "w-8 h-24",
-          "bg-background hover:bg-muted transition-all duration-200",
-          "border border-r-0 rounded-l-lg shadow-md",
-          isOpen ? "opacity-0 pointer-events-none" : "opacity-100"
+          "fixed right-0 top-16 bottom-0 z-40",
+          "w-12",
+          "bg-background/80 backdrop-blur-sm",
+          "border-l border-border/50",
+          "flex flex-col items-center pt-4"
         )}
-        title="Open sidebar"
       >
-        <div className="flex flex-col items-center gap-2">
-          <Calendar className="h-4 w-4 text-muted-foreground" />
-          <CaretLeft className="h-3 w-3 text-muted-foreground" />
-        </div>
-      </button>
+        {/* Calendar Icon - Opens Drawer */}
+        <button
+          onClick={() => setIsOpen(true)}
+          className={cn(
+            "flex items-center justify-center",
+            "w-8 h-8 rounded-md",
+            "text-muted-foreground hover:text-foreground hover:bg-muted",
+            "transition-colors"
+          )}
+          title="Open calendar"
+        >
+          <Calendar className="h-4 w-4" />
+        </button>
+      </div>
 
-      {/* Floating Drawer */}
+      {/* Floating Drawer - Opens when calendar clicked */}
       {isOpen && (
         <>
           {/* Backdrop - click to close */}
           <div
-            className="fixed inset-0 z-40 bg-black/20"
+            className="fixed inset-0 z-50 bg-black/20"
             onClick={() => setIsOpen(false)}
           />
           
@@ -56,21 +62,6 @@ export function RightSidebarDrawer({ persona }: RightSidebarDrawerProps) {
               "animate-in slide-in-from-right duration-200"
             )}
           >
-            {/* Close button inside drawer */}
-            <button
-              onClick={() => setIsOpen(false)}
-              className={cn(
-                "absolute -left-8 top-1/2 -translate-y-1/2",
-                "flex items-center justify-center",
-                "w-8 h-24",
-                "bg-background hover:bg-muted transition-all duration-200",
-                "border border-r-0 rounded-l-lg shadow-md"
-              )}
-              title="Close sidebar"
-            >
-              <CaretRight className="h-4 w-4 text-muted-foreground" />
-            </button>
-            
             <SidebarComponent />
           </div>
         </>
