@@ -3,13 +3,13 @@
 > **Route:** `/dashboard`  
 > **Layout:** `UniversalLayout persona="admin"`  
 > **RightSidebar:** Yes (Calendar + Timeline)  
-> **Last Updated:** 2026-03-16
+> **Last Updated:** 2026-03-17
 
 ---
 
 ## Overview
 
-The Admin Dashboard is the primary landing page for administrators, providing a comprehensive overview of hospital operations through bento-grid metrics, patient worklist, and contextual sidebar with calendar and timeline.
+The Admin Dashboard is the primary landing page for administrators, providing a comprehensive overview of hospital operations through a bento-grid metrics section and administrative control tower cards for live patient flow, resource utilization, and command center tasks.
 
 ---
 
@@ -18,15 +18,17 @@ The Admin Dashboard is the primary landing page for administrators, providing a 
 ```
 DashboardPage
 ├── Header (title + subtitle)
-├── StatsBentoCards (4-card asymmetric grid)
-│   ├── DevicesDonutCard (col-span-4)
-│   ├── VisitsSummaryCard (col-span-4)
-│   ├── ConditionMixCard (col-span-4, row-span-2, tall)
-│   └── SessionsCard (col-span-8, wide)
+├── StatsBentoCards (5-card responsive grid)
+│   ├── Revenue Today (tall left, row-span-2)
+│   ├── Today's Appointments (bar chart)
+│   ├── Patient Census (semi-circle gauge)
+│   ├── Bed Occupancy (progress bars)
+│   └── Staff On Duty (progress bars)
 └── DashboardPageClient
-    ├── GreetingHeader (personalized welcome)
-    ├── DashboardAdminOptions (admin quick actions)
-    └── ConnectedMasterDetail (PatientList + VisitDetails)
+    ├── AdminMetricGrid (loading/empty/error states)
+    ├── LivePatientFlow (5-stage patient journey)
+    ├── CriticalResourceMatrix (4 resources with progress)
+    └── AdminCommandCenter (pending action tasks)
 ```
 
 ---
@@ -37,11 +39,14 @@ DashboardPage
 |-----------|-----------|
 | `DashboardPage` | `src/app/(dashboard)/dashboard/page.tsx` |
 | `StatsBentoCards` | `src/features/dashboard/components/StatsBentoCards.tsx` |
+| `PatientCensusCard` | `src/features/dashboard/components/bento/DevicesDonutCard.tsx` |
+| `BentoMediaCard` | `src/features/dashboard/components/bento/BentoMediaCard.tsx` |
 | `DashboardPageClient` | `src/features/dashboard/components/DashboardPageClient.tsx` |
-| `GreetingHeader` | `src/features/dashboard/components/GreetingHeader.tsx` |
-| `DashboardAdminOptions` | `src/features/dashboard/components/DashboardAdminOptions.tsx` |
-| `PatientList` | `src/features/dashboard/components/PatientList.tsx` |
-| `VisitDetails` | `src/features/dashboard/components/VisitDetails.tsx` |
+| `LivePatientFlow` | `src/features/dashboard/components/DashboardAdminOptions.tsx` |
+| `CriticalResourceMatrix` | `src/features/dashboard/components/DashboardAdminOptions.tsx` |
+| `AdminCommandCenter` | `src/features/dashboard/components/DashboardAdminOptions.tsx` |
+| `RightSidebar` | `src/features/dashboard/components/RightSidebar.tsx` |
+| `Timeline` | `src/features/dashboard/components/Timeline.tsx` |
 
 ---
 
@@ -76,128 +81,184 @@ DashboardPage
 ### Grid Container
 
 ```tsx
-<div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-12 lg:auto-rows-[290px]">
+<section className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
   {/* Cards */}
-</div>
+</section>
 ```
 
-| Breakpoint | Columns | Row Height |
-|------------|---------|------------|
-| Mobile (<768px) | 1 | Auto |
-| Tablet (>=768px) | 2 | Auto |
-| Desktop (>=1024px) | 12 | 290px |
+| Breakpoint | Columns | Notes |
+|------------|---------|-------|
+| Mobile (<768px) | 1 | Stack vertically |
+| Tablet (>=768px) | 2 | 2-column grid |
+| Desktop (>=1024px) | 3 | 3-column with row spans |
 
-### Card 1: Devices (Top-Left)
-
-| Property | Value |
-|----------|-------|
-| Grid span | `lg:col-span-4` |
-| Title | "Devices" |
-| Subtitle | "Traffic distribution by device type" |
-| Badge | "Last Month" |
-| Center value | "1735" |
-| Center label | "Clicks" |
-
-**Legend Data:**
-| Device | Count | Percent | Color Token |
-|--------|-------|---------|-------------|
-| Monitor | 1341 | 76.1% | `var(--chart-1)` |
-| Laptop | 217 | 13.4% | `var(--chart-2)` |
-| Mobile | 124 | 6.2% | `var(--chart-4)` |
-| Tablet | 53 | 3.4% | `var(--destructive)` |
-
-### Card 2: Visits Summary (Top-Middle)
+### Card 1: Revenue Today (Tall Left)
 
 | Property | Value |
 |----------|-------|
-| Grid span | `lg:col-span-4` |
-| Title | "Visits Summary" |
-| Description | "Consultation duration and flow trend." |
+| Grid span | `md:col-span-1 lg:row-span-2` |
+| Title | "Revenue Today" |
+| Description | "Billing by department." |
+| Badge | Total revenue formatted (e.g., "₹10.5L") |
+
+**Revenue Streams:**
+| Department | Amount | Color Token |
+|------------|--------|-------------|
+| Consultations (OPD/IPD) | ₹184,000 | `bg-chart-1/85` |
+| Surgeries & Procedures | ₹312,000 | `bg-chart-2/75` |
+| Pharmacy & Dispensary | ₹96,000 | `bg-chart-4/70` |
+| Lab & Diagnostics | ₹128,000 | `bg-chart-3/65` |
+| Radiology & Imaging | ₹74,000 | `bg-chart-1/70` |
+| Room & Bed Charges | ₹156,000 | `bg-chart-2/60` |
+| Emergency Services | ₹62,000 | `bg-destructive/70` |
+| Physiotherapy & Rehab | ₹38,000 | `bg-chart-4/55` |
+
+### Card 2: Today's Appointments
+
+| Property | Value |
+|----------|-------|
+| Grid span | `md:col-span-1` |
+| Title | "Today's Appointments" |
+| Description | "Hourly booking distribution." |
 | Badge | "Today" |
-| Stats | Avg: 24m, Min: 15m, Max: 1h 30m |
+| Stats | Total, Completed (68), Peak hour |
 
-### Card 3: Condition Mix (Right, Tall)
+**Hourly Data (8AM-4PM):**
+| Time | Count |
+|------|-------|
+| 8AM | 6 |
+| 9AM | 14 |
+| 10AM | 22 |
+| 11AM | 28 |
+| 12PM | 18 |
+| 1PM | 10 |
+| 2PM | 20 |
+| 3PM | 16 |
+| 4PM | 8 |
+
+### Card 3: Patient Census
 
 | Property | Value |
 |----------|-------|
-| Grid span | `md:col-span-2 lg:col-span-4 lg:row-span-2` |
-| Title | "Condition Mix" |
-| Description | "Current census grouped by patient acuity." |
+| Grid span | `md:col-span-1` |
+| Title | "Patient Census" |
+| Component | `PatientCensusCard` (semi-circle gauge) |
+| Total | 271 patients |
+
+**Census Breakdown:**
+| Category | Count | Percent | Color Token |
+|----------|-------|---------|-------------|
+| Inpatient | 142 | 52.4% | `var(--chart-1)` |
+| Outpatient | 87 | 32.1% | `var(--chart-2)` |
+| Emergency | 28 | 10.3% | `var(--chart-4)` |
+| ICU | 14 | 5.2% | `var(--destructive)` |
+
+### Card 4: Bed Occupancy
+
+| Property | Value |
+|----------|-------|
+| Grid span | `md:col-span-1` |
+| Title | "Bed Occupancy" |
+| Description | "Ward-level availability." |
 | Badge | "Live" |
-| Stats | Stable: 14, Fair: 5, Critical: 1 |
+| Stats | Filled: 80, Available: 20 |
 
-**Progress Bars:**
-| Condition | Count | Color |
-|-----------|-------|-------|
-| Stable | 14 | `bg-muted-foreground` |
-| Fair | 5 | `bg-muted-foreground` |
-| Critical | 1 | `bg-destructive` |
+**Ward Data:**
+| Ward | Filled | Total | Status |
+|------|--------|-------|--------|
+| General | 42 | 50 | Normal |
+| ICU | 12 | 14 | High (>85% = destructive) |
+| Emergency | 18 | 24 | Normal |
+| Maternity | 8 | 12 | Normal |
 
-### Card 4: Sessions (Bottom, Wide)
+### Card 5: Staff On Duty
 
 | Property | Value |
 |----------|-------|
-| Grid span | `md:col-span-2 lg:col-span-8` |
-| Title | "Sessions" |
-| Description | "Interaction channel mix and activity intensity." |
-| Badge | "This Week" |
-| Stats | In Clinic: 3h 45m, Video: 2h 00m, Chat: 0h 24m |
+| Grid span | `md:col-span-1` |
+| Title | "Staff On Duty" |
+| Description | "Current shift coverage." |
+| Badge | "This Shift" |
+| Stats | On Duty: 72, Capacity: 96, Coverage: 75% |
+
+**Staff Data:**
+| Role | On Duty | Total |
+|------|---------|-------|
+| Doctors | 18 | 24 |
+| Nurses | 42 | 56 |
+| Technicians | 12 | 16 |
 
 ---
 
 ## DashboardPageClient Section
 
-### GreetingHeader
+### Admin Control Tower Layout
 
-| Property | Value |
-|----------|-------|
-| Title | "Today's admin priorities" |
-| Dynamic greeting | Yes (based on time) |
-
-### DashboardAdminOptions
-
-**Admin Quick Actions:**
-| Action | Icon | Color Token |
-|--------|------|-------------|
-| Live Patient Flow | Activity | `text-emerald-500` |
-| Resource Utilization Matrix | Users | `text-sky-500` |
-| Command Center | Zap | `text-amber-500` |
-
-### Connected Master-Detail
-
-**Container:**
 ```tsx
-<div className="bg-card rounded-3xl border-border p-10">
-  <div className="flex h-[485px] gap-0">
-    <PatientList />
-    <VisitDetails />
-  </div>
+<div className="flex flex-col gap-6">
+  <section className="rounded-3xl border border-border bg-card px-6 py-7 shadow-soft lg:px-8">
+    <h1 className="text-3xl font-semibold text-foreground">Today's admin priorities</h1>
+    <p className="max-w-3xl text-sm text-muted-foreground">
+      Use the shared dashboard to review decisions, clear exceptions, and hand work to the operational teams.
+    </p>
+    <AdminMetricGrid metrics={...} previewState={...} />
+  </section>
+
+  <LivePatientFlow />
+  <CriticalResourceMatrix />
+  <AdminCommandCenter />
 </div>
 ```
 
-| Property | Value |
-|----------|-------|
-| Background | `bg-card` |
-| Border | `border-border` |
-| Radius | `rounded-3xl` |
-| Padding | `p-10` (40px) |
-| Inner height | `h-[485px]` |
-| Layout | `flex gap-0` |
+### AdminMetricGrid States
 
-**PatientList:**
-| Property | Value |
-|----------|-------|
-| Width | Proportional (flex) |
-| Scroll | `overflow-y-auto` |
-| Visible items | 6 patients |
-| Total mock items | 8 patients |
+| State | Visual |
+|-------|--------|
+| `loading` | 4 skeleton cards |
+| `empty` | "No admin metrics configured yet" state card |
+| `error` | "Dashboard preview unavailable" with retry |
+| `ready` | 4 metric cards with label, value, note |
 
-**VisitDetails:**
-| Property | Value |
-|----------|-------|
-| Background | `bg-zinc-700/80 backdrop-blur-xl` |
-| Text | Light-on-dark (`text-white`, `text-zinc-200`, `text-zinc-400`) |
-| Rounding | Dynamic based on selection |
+### Card 1: Live Patient Flow
+
+**Visual:** 5-stage horizontal pipeline with connecting line
+
+| Stage | Icon | Status | Badge |
+|-------|------|--------|-------|
+| ER intake | Siren | 14 waiting | "High Wait" (destructive) |
+| Admission | Users | 8 processing | "Warning" (outline) |
+| Procedures | Stethoscope | 5 active | "On Track" (success) |
+| Clearance | BedDouble | 12 ready | "On Track" (success) |
+| Discharged | ArrowRight | 34 today | "Completed" (secondary) |
+
+### Card 2: Critical Resource Matrix
+
+**Visual:** 2x2 grid of resource cards with progress bars
+
+| Resource | Usage | Status | Label |
+|----------|-------|--------|-------|
+| Operating Rooms | 82% | warning | 8/10 active |
+| ICU Beds | 92% | destructive | 13/14 occupied |
+| MRI Scanners | 45% | optimal | 1/2 active |
+| Emergency Bays | 88% | warning | 21/24 filled |
+
+**Styling:**
+- Progress bar: `h-2` with color based on usage
+- Container: `rounded-2xl border border-border bg-muted/20 p-4`
+- Status colors: optimal (default), warning (amber), destructive (red)
+
+### Card 3: Admin Command Center
+
+**Visual:** Scrollable task list (280px height) with action buttons
+
+| Task | Type | Time | Priority | Actions |
+|------|------|------|----------|---------|
+| Approve $150k Medical Supply PO | Finance | 10 min ago | high | Decline / Approve |
+| VIP Admission to Suite 4A | Operations | 1 hr ago | medium | Decline / Approve |
+| Surgeon Credential Renewal | Compliance | 2 hrs ago | low | Decline / Approve |
+| System Downtime Notification | IT | 3 hrs ago | medium | Decline / Approve |
+
+**Header:** Shows "4 pending actions" badge
 
 ---
 
@@ -205,13 +266,15 @@ DashboardPage
 
 See full specification: `../components/right-sidebar.md`
 
-**Quick Reference:**
-| Section | Component | Width |
-|---------|-----------|-------|
-| Calendar | shadcn `Calendar` | ~280px |
-| Actions | Button row | Full width |
-| Timeline | `Timeline` component | Full width |
-| Footer | (removed in recent update) | - |
+**Components:**
+- `Calendar` - shadcn calendar with week numbers
+- Action buttons: Add event, Refresh, Calendar view
+- `Timeline` - Daily schedule events
+
+**Date Behavior:**
+- Default: Current date (`new Date()`)
+- Uses `createDashboardReferenceDate()` helper
+- Label displays "Today" dynamically
 
 ---
 
@@ -247,34 +310,19 @@ hover:-translate-y-0.5 border-border/80 shadow-xl
   rounded-full bg-muted blur-3xl" />
 ```
 
-### Connected Card Selected State
+### Admin Control Tower Cards
 
 ```tsx
-// Selected patient + VisitDetails
-bg-zinc-700/80 backdrop-blur-xl
+// Card wrapper
+<Card className="rounded-3xl border border-border shadow-soft lg:p-2 mb-6">
 
-// Text hierarchy
-text-white        // Headings
-text-zinc-200     // Secondary
-text-zinc-400     // Tertiary
+// Content sections
+<CardHeader className="pb-4">
+  <h2 className="text-xl font-semibold text-foreground">Title</h2>
+  <p className="text-sm text-muted-foreground">Description</p>
+</CardHeader>
+<CardContent>{/* Content */}</CardContent>
 ```
-
----
-
-## Reference Date System
-
-The dashboard uses a **fixed reference date** for consistent demo/development:
-
-```typescript
-// apps/web/src/features/dashboard/lib/reference-date.ts
-const DASHBOARD_REFERENCE_TIMESTAMP = Date.UTC(2026, 2, 9, 12, 0, 0)
-export const DASHBOARD_REFERENCE_DATE_LABEL = 'March 9'
-```
-
-**Usage:**
-- Calendar displays "March 2026"
-- Timeline shows "March 9"
-- All mock data is deterministic based on this date
 
 ---
 
@@ -282,10 +330,13 @@ export const DASHBOARD_REFERENCE_DATE_LABEL = 'March 9'
 
 | Token | Usage |
 |-------|-------|
-| `--chart-1` | Donut segment: Monitor |
-| `--chart-2` | Donut segment: Laptop |
-| `--chart-4` | Donut segment: Mobile |
-| `--destructive` | Donut segment: Tablet, Critical condition |
+| `--chart-1` | Inpatient census, revenue bars |
+| `--chart-2` | Outpatient census, staff bars |
+| `--chart-3` | Lab revenue, bed occupancy |
+| `--chart-4` | Emergency census, pharmacy |
+| `--destructive` | ICU census, high wait badges, critical priority |
+| `--success` | On Track badges (procedures, clearance) |
+| `--warning` | Warning states (admission stage, resource usage 80-90%) |
 | `--background` | Page background |
 | `--foreground` | Primary text |
 | `--muted-foreground` | Secondary text |
@@ -298,9 +349,9 @@ export const DASHBOARD_REFERENCE_DATE_LABEL = 'March 9'
 
 | Breakpoint | Layout Changes |
 |------------|----------------|
-| Mobile | Bento cards stack vertically, RightSidebar hidden |
-| Tablet | 2-column bento grid |
-| Desktop | Full 12-column asymmetric grid, RightSidebar visible |
+| Mobile | Bento cards stack vertically (1 col), RightSidebar hidden |
+| Tablet | 2-column bento grid, patient flow wraps |
+| Desktop | 3-column bento grid, RightSidebar visible |
 
 ---
 
@@ -309,21 +360,36 @@ export const DASHBOARD_REFERENCE_DATE_LABEL = 'March 9'
 | File | Purpose |
 |------|---------|
 | `StatsBentoCards.tsx` | Bento grid composition |
-| `DevicesDonutCard.tsx` | Donut chart card |
-| `BentoMediaCard.tsx` | Media card shell |
-| `DonutRing.tsx` | SVG donut renderer |
-| `DashboardPageClient.tsx` | Main dashboard client |
-| `PatientList.tsx` | Patient master list |
-| `VisitDetails.tsx` | Visit detail panel |
-| `reference-date.ts` | Fixed reference date |
+| `PatientCensusCard.tsx` | Semi-circle gauge card |
+| `BentoMediaCard.tsx` | Media card shell for revenue/appointments |
+| `DashboardPageClient.tsx` | Main dashboard client with role-based views |
+| `DashboardAdminOptions.tsx` | LivePatientFlow, CriticalResourceMatrix, AdminCommandCenter |
+| `useDashboardControlTowerData.ts` | Hook for admin metrics data |
+| `dashboard-fixtures.ts` | Mock data for preview states |
+| `RightSidebar.tsx` | Calendar + Timeline sidebar |
+| `Timeline.tsx` | Daily schedule events |
+| `reference-date.ts` | Date helper (now dynamic) |
+
+---
+
+## Role-Based Behavior
+
+The `DashboardPageClient` shows different views based on user role:
+
+| Role | View |
+|------|------|
+| `isAdminControlTower` (super_admin, admin, operations_manager) | Full admin priorities + metrics + control tower cards |
+| Other authenticated users | Shared command center (LivePatientFlow, ResourceMatrix, CommandCenter only) |
+| Provider view | Provider quick access with shortcuts |
 
 ---
 
 ## Modification Checklist
 
-- [ ] Maintain 12-column bento grid on desktop
-- [ ] Keep `h-[485px]` for connected master-detail
-- [ ] Use reference date system for consistency
-- [ ] Verify glass card hover effects
-- [ ] Test responsive breakpoints
+- [ ] Maintain 3-column bento grid on desktop (was 12-column in old design)
+- [ ] Use INR formatting helper `formatINR()` for revenue display
+- [ ] Use semantic chart colors for data visualization
+- [ ] Verify admin control tower cards show appropriate actions
+- [ ] Test role-based view switching
 - [ ] Run `pnpm nx run web:build` to verify
+- [ ] Run `pnpm --filter @khanect/web exec vitest run` for tests

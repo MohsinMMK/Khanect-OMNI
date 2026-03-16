@@ -123,9 +123,8 @@ Hidden on all other routes for more content space.
 
 See individual component specs in `./components/`:
 
-- `bento-grid.md` - Dashboard bento cards
-- `patient-list-card.md` - Connected master-detail patient list
-- `visit-details-card.md` - Visit detail panel
+- `bento-grid.md` - Dashboard bento cards (Revenue, Appointments, Census, Bed Occupancy, Staff)
+- `clinical-worklist-panel.md` - Connected master-detail patient list (used in provider dashboard)
 - `left-sidebar.md` - Navigation sidebar (shared across personas)
 - `right-sidebar.md` - Calendar/Timeline sidebar
 - `schedule-grid.md` - Weekly calendar grid
