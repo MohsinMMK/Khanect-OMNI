@@ -180,11 +180,35 @@ Invoke skills by reading their `SKILL.md` before starting related work:
 
 ---
 
+## Codebase Documentation
+
+Comprehensive documentation available in `.planning/codebase/` (5,188 lines, refreshed 2026-03-16):
+
+| Document | Lines | Purpose | Key Contents |
+|----------|-------|---------|--------------|
+| `STACK.md` | 473 | Technology stack | Languages, frameworks, dependencies, config files |
+| `INTEGRATIONS.md` | 658 | External services | APIs, databases, auth, monitoring, CI/CD, hosting |
+| `ARCHITECTURE.md` | 842 | System design | Patterns, layers, data flows, abstractions, entry points |
+| `STRUCTURE.md` | 853 | File organization | Directory tree, naming conventions, where to add code |
+| `CONVENTIONS.md` | 846 | Coding standards | Naming, imports, error handling, function design |
+| `TESTING.md` | 967 | Testing patterns | Frameworks, test structure, mocking, coverage gaps |
+| `CONCERNS.md` | 549 | Known issues | Tech debt, security gaps, performance, fragile areas |
+
+**Use these docs when:**
+- Adding new features (check STRUCTURE.md for where to put files)
+- Understanding patterns (check ARCHITECTURE.md for data flows)
+- Debugging issues (check CONCERNS.md for known problems)
+- Writing tests (check TESTING.md for patterns)
+- Setting up locally (check INTEGRATIONS.md for env vars)
+
+---
+
 ## Documentation References
 
 | Topic | Location |
 |-------|----------|
 | Architecture & conventions | `CLAUDE.md` |
+| **Codebase deep dive** | `.planning/codebase/` (5,188 lines) - See `STACK.md`, `ARCHITECTURE.md`, `STRUCTURE.md`, `CONVENTIONS.md`, `TESTING.md`, `INTEGRATIONS.md`, `CONCERNS.md` |
 | Colors & theming | `docs/reference/01-color-and-theme/` |
 | Spacing & layout | `docs/reference/02-spacing-and-layout/` |
 | Typography | `docs/reference/03-typography-and-data-display/` |

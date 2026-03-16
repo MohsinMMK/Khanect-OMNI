@@ -6,7 +6,16 @@
 
 Multi-tenant hospital management platform for 5-10 hospitals in Hyderabad, India. Monorepo with TypeScript clients and a Go Encore backend that also owns the AI compatibility surface.
 
-**Codebase docs:** `.planning/codebase/` - `ARCHITECTURE.md`, `STACK.md`, `STRUCTURE.md`, `CONVENTIONS.md`, `TESTING.md`, `INTEGRATIONS.md`, `CONCERNS.md`
+**Codebase docs:** `.planning/codebase/` (5,188 lines total - refreshed 2026-03-16)
+| Document | Lines | Purpose |
+|----------|-------|---------|
+| `STACK.md` (473) | Technology stack, frameworks, dependencies |
+| `INTEGRATIONS.md` (658) | External APIs, databases, auth, monitoring |
+| `ARCHITECTURE.md` (842) | System patterns, layers, data flows, abstractions |
+| `STRUCTURE.md` (853) | Directory layout, file locations, naming conventions |
+| `CONVENTIONS.md` (846) | Coding standards, error handling, imports |
+| `TESTING.md` (967) | Test frameworks, patterns, coverage gaps |
+| `CONCERNS.md` (549) | Tech debt, security, performance, known issues |
 
 **UI reference docs:** `docs/reference/README.md`
 - `01-color-and-theme/` - Palette, semantic tokens, runtime themes
