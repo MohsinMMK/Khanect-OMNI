@@ -51,6 +51,11 @@ export function CommandPalette() {
   const { open, setOpen } = useCommandPalette()
   const router = useRouter()
   const { setTheme } = useTheme()
+  const [mounted, setMounted] = React.useState(false)
+
+  React.useEffect(() => {
+    setMounted(true)
+  }, [])
 
   React.useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
@@ -195,6 +200,11 @@ export function CommandPalette() {
     ],
     [router, setTheme, runCommand]
   )
+
+  // Prevent hydration mismatch - only render dialog on client
+  if (!mounted) {
+    return null
+  }
 
   return (
     <CommandDialog open={open} onOpenChange={setOpen}>
