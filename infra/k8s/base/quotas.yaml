@@ -150,8 +150,8 @@ spec:
         cpu: "4"
         memory: 8Gi
       min:
-        cpu: "50m"
-        memory: 128Mi
+        cpu: "10m"
+        memory: 32Mi
     - type: Pod
       max:
         cpu: "8"

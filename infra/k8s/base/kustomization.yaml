@@ -5,7 +5,7 @@ resources:
   # to avoid kustomize namespace-transformation conflicts
   - deployments.yaml
   - redis.yaml
-  # ingress.yaml excluded — requires cert-manager CRDs (install cert-manager first, then re-enable)
+  - ingress.yaml
   # network-policies.yaml excluded for staging — default-deny-egress blocks
   # CNPG init pods from reaching K8s API. Re-enable with API server egress rule for production.
   - rbac.yaml

@@ -66,7 +66,7 @@ Client (web/mobile) -> /api/trpc -> tRPC routers -> service modules (lib/) -> Su
 
 `auth`, `tenant`, `rbac`, `patients`, `appointments`, `billing`, `inventory`, `reports`, `abdm`, `jobs`, `security`, `observability`, `agent` - each with its own `migrations/` directory.
 
-## Current State (2026-03-15)
+## Current State (2026-03-16)
 
 Phases 1-7 complete. Phase 6 infrastructure provisioned: Managed PostgreSQL on DO BLR1 (DPDP compliant), in-cluster Redis, self-hosted Supabase services (GoTrue, PostgREST, Realtime, Kong) on DOKS, Encore infra-config template with CI/CD integration. The Go `agent` service serves Retell-compatible `/api/ai/*` endpoints. OpenFGA parity gaps are closed. Mobile apps use typed shared contract. **CI/CD fully optimized** - 57% faster builds with NX affected. Recent work:
 
@@ -80,14 +80,15 @@ Phases 1-7 complete. Phase 6 infrastructure provisioned: Managed PostgreSQL on D
 - **CI/CD Optimization:** 2 runners × 3GB, NX affected builds, caching, 12min total (was 28min)
 - **DOKS BLR1 provisioned:** K8s cluster `khanect-omni-staging` live with 2 nodes (system s-2vcpu-4gb + app s-4vcpu-8gb), VPC, container registry, firewall
 - **Web deployed to VPS Docker:** `omni.khanect.com` live via Docker on Hostinger VPS with Traefik reverse proxy, Let's Encrypt TLS, standalone Next.js build, real Supabase credentials baked into client bundle
+- **Staging deploy pipeline live:** Automated Encore migrations (8 databases), Supabase shared migrations (9 to `supabase_web`), JWT key generation, and backend rollout — all in `deploy-staging.yaml`
 
 ### Remaining work
-- **Phase 6 apply:** CloudNativePG + GitHub Secrets configured; Supabase shared migrations scripted (`scripts/apply-supabase-migrations.sh` — 9 safe migrations in dependency order) and JWT key generation scripted (`scripts/generate-supabase-jwt.sh`), both added to `deploy-staging.yaml`; remaining: first deploy run to apply migrations + JWT keys, configure DNS `db.khanect.com` → DO LB, update `docker-compose.web.yml` with self-hosted Supabase URL
+- **Phase 6 apply:** Staging deploy pipeline fully operational — Encore migrations (8 databases), Supabase shared migrations (9/9 applied to `supabase_web`), and JWT key generation all automated in `deploy-staging.yaml`. Remaining: cert-manager + ingress for `db.khanect.com` / `api.khanect.com`, DNS cutover, Redis ImagePullBackOff fix, re-enable network policies, update `docker-compose.web.yml` with self-hosted Supabase URL
 - **Mobile EAS:** Store submit credentials (needs Apple/Google accounts) — **blocked**
 - **OpenFGA enforce:** Staging rehearsal and production cutover per `docs/security/openfga-enforce-staging-runbook.md` — **blocked** (needs external operator steps)
 - **GitHub deploy secrets:** `DOKS_CLUSTER_ID_PROD` still needed for production CI/CD — **blocked**
 
-## Infrastructure & CI/CD (Verified 2026-03-15)
+## Infrastructure & CI/CD (Verified 2026-03-16)
 
 ### Hosting Split
 | What | Where |
@@ -111,7 +112,7 @@ Phases 1-7 complete. Phase 6 infrastructure provisioned: Managed PostgreSQL on D
 - **Firewall:** HTTP/HTTPS open, SSH restricted
 - **Managed Redis:** Disabled for testing (BLR1 supports Valkey, not Redis — enable in `infra/terraform/redis.tf`)
 - **Spaces:** Disabled for testing (needs Spaces access keys — enable in `infra/terraform/spaces.tf`)
-- **CloudNativePG:** PG 16 in-cluster (replaces DO Managed PG), 10Gi data + 2Gi WAL on do-block-storage, 9 databases (agent, abdm, appointments, billing, inventory, jobs, patients, reports, supabase_web), 3 users (encore_backend, supabase_services, postgres), 3 Supabase roles (anon, authenticated, service_role)
+- **CloudNativePG:** PG 16 in-cluster (replaces DO Managed PG), 10Gi data + 2Gi WAL on do-block-storage, 10 databases (agent, abdm, appointments, auth, billing, inventory, jobs, patients, reports, supabase_web), 3 users (encore_backend, supabase_services, postgres), 3 Supabase roles (anon, authenticated, service_role). All Encore + Supabase migrations applied, JWT keys generated.
 - **In-cluster Redis:** Bitnami Redis 7.4 StatefulSet in `data` namespace, 2Gi PVC
 - **Supabase Services:** GoTrue + PostgREST + Realtime + Kong in `supabase` namespace, exposed via `db.khanect.com`
 - **Terraform:** `infra/terraform/testing.tfvars` for minimal 1-hospital config; `database.tf` commented out (using CloudNativePG instead)
@@ -183,8 +184,8 @@ Phases 1-7 complete. Phase 6 infrastructure provisioned: Managed PostgreSQL on D
 - Some live routes remain intentionally outside the OpenFGA surface (`mobile.upload.status`, schedule list endpoints), while patient self-read/edit is intentionally out of the active route surface, so docs and rollout checks must stay precise
 - The first staging `enforce` attempt should follow `docs/security/openfga-enforce-staging-runbook.md`, not ad hoc interpretation of older parity notes
 - `packages/api-client` validates the shared mobile contract through typecheck/build and downstream app tests, but still lacks dedicated runtime unit coverage
-- Staging deploy workflow is infrastructure-ready (CloudNativePG, K8s manifests, infra-config, GitHub Secrets all configured); first deploy in progress
-- Supabase migration to self-hosted: PG roles created via CloudNativePG init SQL; still needs 28 shared migrations, JWT key generation (replace CHANGEME placeholders), and DNS cutover
+- Staging deploy workflow is fully operational (CloudNativePG, K8s manifests, infra-config, GitHub Secrets, migrations, JWT keys all automated); remaining: cert-manager, ingress, DNS, network policies
+- Supabase migration to self-hosted: PG roles, shared migrations (9/9), and JWT keys all automated; remaining: cert-manager + ingress for external access, DNS cutover (`db.khanect.com` → DO LB)
 
 ## Commands
 

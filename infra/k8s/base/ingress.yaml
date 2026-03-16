@@ -85,4 +85,4 @@ spec:
               service:
                 name: backend
                 port:
-                  number: 4000
+                  number: 8080
