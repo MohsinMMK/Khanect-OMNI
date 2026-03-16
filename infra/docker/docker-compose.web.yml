@@ -4,6 +4,10 @@ services:
     build:
       context: ../..
       dockerfile: infra/docker/web.Dockerfile
+      args:
+        NEXT_PUBLIC_SUPABASE_URL: https://db.khanect.com
+        NEXT_PUBLIC_SUPABASE_ANON_KEY: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImtqYmV4aGlzcWloc2ljcnV0bWdjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzE4NzY1MTUsImV4cCI6MjA4NzQ1MjUxNX0.1nRyYcu83SSTrG07TJ2Ugyh9d9EIsEncv9W-n791_64
+        NEXT_PUBLIC_API_URL: https://api.khanect.com
     restart: unless-stopped
     networks:
       - edge

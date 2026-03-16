@@ -83,7 +83,7 @@ Phases 1-7 complete. Phase 6 infrastructure provisioned: Managed PostgreSQL on D
 - **Staging deploy pipeline live:** Automated Encore migrations (8 databases), Supabase shared migrations (9 to `supabase_web`), JWT key generation, and backend rollout — all in `deploy-staging.yaml`
 
 ### Remaining work
-- **Phase 6 apply:** Staging deploy pipeline fully operational — Encore migrations (8 databases), Supabase shared migrations (9/9 applied to `supabase_web`), and JWT key generation all automated in `deploy-staging.yaml`. Remaining: cert-manager + ingress for `db.khanect.com` / `api.khanect.com`, DNS cutover, Redis ImagePullBackOff fix, re-enable network policies, update `docker-compose.web.yml` with self-hosted Supabase URL
+- **Phase 6 apply:** Staging deploy pipeline fully operational — migrations, JWT, cert-manager, TLS ingress, DNS, network policies, web compose all done. Remaining: set real Redis password in `redis-credentials` secret + update backend config
 - **Mobile EAS:** Store submit credentials (needs Apple/Google accounts) — **blocked**
 - **OpenFGA enforce:** Staging rehearsal and production cutover per `docs/security/openfga-enforce-staging-runbook.md` — **blocked** (needs external operator steps)
 - **GitHub deploy secrets:** `DOKS_CLUSTER_ID_PROD` still needed for production CI/CD — **blocked**
@@ -184,8 +184,8 @@ Phases 1-7 complete. Phase 6 infrastructure provisioned: Managed PostgreSQL on D
 - Some live routes remain intentionally outside the OpenFGA surface (`mobile.upload.status`, schedule list endpoints), while patient self-read/edit is intentionally out of the active route surface, so docs and rollout checks must stay precise
 - The first staging `enforce` attempt should follow `docs/security/openfga-enforce-staging-runbook.md`, not ad hoc interpretation of older parity notes
 - `packages/api-client` validates the shared mobile contract through typecheck/build and downstream app tests, but still lacks dedicated runtime unit coverage
-- Staging deploy workflow is fully operational (CloudNativePG, K8s manifests, infra-config, GitHub Secrets, migrations, JWT keys all automated); remaining: cert-manager, ingress, DNS, network policies
-- Supabase migration to self-hosted: PG roles, shared migrations (9/9), and JWT keys all automated; remaining: cert-manager + ingress for external access, DNS cutover (`db.khanect.com` → DO LB)
+- Staging deploy workflow is fully operational (CloudNativePG, K8s manifests, infra-config, GitHub Secrets, migrations, JWT keys, cert-manager, TLS ingress, DNS, network policies all done); remaining: real Redis password
+- Supabase migration to self-hosted: Complete — PG roles, shared migrations (9/9), JWT keys, cert-manager, TLS ingress at `db.khanect.com`, network policies all operational
 
 ## Commands
 

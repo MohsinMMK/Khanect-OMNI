@@ -404,7 +404,7 @@ spec:
     - from:
         - namespaceSelector:
             matchLabels:
-              kubernetes.io/metadata.name: platform
+              kubernetes.io/metadata.name: ingress-nginx
           podSelector:
             matchLabels:
               app.kubernetes.io/name: ingress-nginx
@@ -435,7 +435,7 @@ spec:
     - from:
         - namespaceSelector:
             matchLabels:
-              kubernetes.io/metadata.name: platform
+              kubernetes.io/metadata.name: ingress-nginx
           podSelector:
             matchLabels:
               app.kubernetes.io/name: ingress-nginx
@@ -472,13 +472,72 @@ spec:
     - from:
         - namespaceSelector:
             matchLabels:
-              kubernetes.io/metadata.name: platform
+              kubernetes.io/metadata.name: ingress-nginx
           podSelector:
             matchLabels:
               app.kubernetes.io/name: ingress-nginx
       ports:
         - protocol: TCP
           port: 8000
+
+# =============================================================================
+# SECTION 3.55: CERT-MANAGER ACME HTTP-01 SOLVER PODS
+# =============================================================================
+# cert-manager creates temporary solver pods in the Ingress namespace to serve
+# ACME HTTP-01 challenges. These pods listen on port 8089 and need ingress from
+# ingress-nginx. They lack khanect-omni labels, so they need dedicated policies.
+
+---
+# Allow ingress-nginx to reach ACME solver pods in supabase namespace
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-acme-solver
+  namespace: supabase
+  labels:
+    policy.khanect.omni/type: allow
+    policy.khanect.omni/source: ingress-nginx
+    policy.khanect.omni/service: cert-manager
+spec:
+  podSelector:
+    matchLabels:
+      acme.cert-manager.io/http01-solver: "true"
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: ingress-nginx
+      ports:
+        - protocol: TCP
+          port: 8089
+
+---
+# Allow ingress-nginx to reach ACME solver pods in apps-staging namespace
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-acme-solver
+  namespace: apps-staging
+  labels:
+    policy.khanect.omni/type: allow
+    policy.khanect.omni/source: ingress-nginx
+    policy.khanect.omni/service: cert-manager
+spec:
+  podSelector:
+    matchLabels:
+      acme.cert-manager.io/http01-solver: "true"
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: ingress-nginx
+      ports:
+        - protocol: TCP
+          port: 8089
 
 # =============================================================================
 # SECTION 3.6: K8S API SERVER EGRESS (OPERATOR PODS)
