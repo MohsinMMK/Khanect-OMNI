@@ -74,7 +74,7 @@ export function UniversalLayout({ children, persona }: UniversalLayoutProps) {
                 
                 See: docs/reference/02-spacing-and-layout/README.md
               */}
-              <div className="flex flex-1 min-w-0 overflow-hidden p-4">
+              <div className="flex flex-1 min-w-0 overflow-hidden p-4 pr-16">
                 <main
                   className={cn(
                     "flex-1 min-w-0",
