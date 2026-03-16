@@ -3,7 +3,7 @@ import { Progress } from '@/components/ui/progress'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { ScrollArea } from '@/components/ui/scroll-area'
-import { cn } from '@/lib/utils'
+
 import { 
   Users, 
   Activity, 
@@ -38,7 +38,7 @@ export function LivePatientFlow() {
           <div className="grid gap-4 md:grid-cols-5 relative z-10 w-full">
             {/* Stage 1: ER */}
             <div className="flex flex-col items-center gap-3">
-              <div className="flex size-12 items-center justify-center rounded-full bg-destructive/15 ring-8 ring-card">
+              <div className="flex size-12 items-center justify-center rounded-full bg-destructive/10 ring-8 ring-card">
                 <Siren className="size-5 text-destructive" />
               </div>
               <div className="flex flex-col items-center text-center">
@@ -50,37 +50,37 @@ export function LivePatientFlow() {
 
             {/* Stage 2: Admission */}
             <div className="flex flex-col items-center gap-3">
-              <div className="flex size-12 items-center justify-center rounded-full bg-amber-500/15 ring-8 ring-card">
-                <Users className="size-5 text-amber-500" />
+              <div className="flex size-12 items-center justify-center rounded-full bg-warning/10 ring-8 ring-card">
+                <Users className="size-5 text-warning" />
               </div>
               <div className="flex flex-col items-center text-center">
                 <span className="text-sm font-medium">Admission</span>
                 <span className="text-xs text-muted-foreground mt-0.5">8 processing</span>
-                <Badge variant="outline" className="mt-1 border-amber-500 text-amber-500">Warning</Badge>
+                <Badge variant="outline" className="mt-1 border-warning text-warning">Warning</Badge>
               </div>
             </div>
 
             {/* Stage 3: Surgery/Procedures */}
             <div className="flex flex-col items-center gap-3">
-              <div className="flex size-12 items-center justify-center rounded-full bg-emerald-500/15 ring-8 ring-card">
-                <Stethoscope className="size-5 text-emerald-500" />
+              <div className="flex size-12 items-center justify-center rounded-full bg-success/10 ring-8 ring-card">
+                <Stethoscope className="size-5 text-success" />
               </div>
               <div className="flex flex-col items-center text-center">
                 <span className="text-sm font-medium">Procedures</span>
                 <span className="text-xs text-muted-foreground mt-0.5">5 active</span>
-                <Badge variant="secondary" className="mt-1 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">On Track</Badge>
+                <Badge variant="secondary" className="mt-1 bg-success/10 text-success dark:text-success">On Track</Badge>
               </div>
             </div>
 
             {/* Stage 4: Discharge Ready */}
             <div className="flex flex-col items-center gap-3">
-              <div className="flex size-12 items-center justify-center rounded-full bg-emerald-500/15 ring-8 ring-card">
-                <BedDouble className="size-5 text-emerald-500" />
+              <div className="flex size-12 items-center justify-center rounded-full bg-success/10 ring-8 ring-card">
+                <BedDouble className="size-5 text-success" />
               </div>
               <div className="flex flex-col items-center text-center">
                 <span className="text-sm font-medium">Clearance</span>
                 <span className="text-xs text-muted-foreground mt-0.5">12 ready</span>
-                <Badge variant="secondary" className="mt-1 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">On Track</Badge>
+                <Badge variant="secondary" className="mt-1 bg-success/10 text-success dark:text-success">On Track</Badge>
               </div>
             </div>
 
@@ -106,10 +106,10 @@ export function LivePatientFlow() {
 // Option 2: Critical Resource Matrix
 export function CriticalResourceMatrix() {
   const resources = [
-    { name: 'Operating Rooms', usage: 82, status: 'warning', label: '8/10 active', colorClass: '[&>div]:bg-amber-500' },
-    { name: 'ICU Beds', usage: 92, status: 'destructive', label: '13/14 occupied', colorClass: '[&>div]:bg-destructive' },
-    { name: 'MRI Scanners', usage: 45, status: 'optimal', label: '1/2 active', colorClass: '[&>div]:bg-emerald-500' },
-    { name: 'Emergency Bays', usage: 88, status: 'warning', label: '21/24 filled', colorClass: '[&>div]:bg-amber-500' }
+    { name: 'Operating Rooms', usage: 82, status: 'warning', label: '8/10 active' },
+    { name: 'ICU Beds', usage: 92, status: 'destructive', label: '13/14 occupied' },
+    { name: 'MRI Scanners', usage: 45, status: 'optimal', label: '1/2 active' },
+    { name: 'Emergency Bays', usage: 88, status: 'warning', label: '21/24 filled' }
   ]
 
   return (
@@ -135,7 +135,7 @@ export function CriticalResourceMatrix() {
                 <span className="font-medium text-foreground">{res.name}</span>
                 <span className="text-sm text-muted-foreground">{res.label}</span>
               </div>
-              <Progress value={res.usage} className={cn("h-2", res.colorClass)} />
+              <Progress value={res.usage} className="h-2" />
               <div className="flex justify-end">
                 <span className="text-xs font-semibold tabular-nums text-foreground">{res.usage}% capacity</span>
               </div>
