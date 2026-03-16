@@ -6,8 +6,8 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { getDefaultRouteForRole, normalizeRole } from '@/features/auth/lib/rbac'
 import { useTenant } from '@/features/auth/context/TenantContext'
 import { useDashboardControlTowerData } from '../hooks/useDashboardControlTowerData'
-import { DashboardAttentionPanel } from './DashboardAttentionPanel'
 import { DashboardStateCard } from './DashboardStateCard'
+import { LivePatientFlow, CriticalResourceMatrix, AdminCommandCenter } from './DashboardAdminOptions'
 import type {
   ActionCard,
   DashboardMetric,
@@ -177,17 +177,19 @@ export function DashboardPageClient({
       <div className="flex flex-col gap-6">
         <section className="rounded-3xl border border-border bg-card px-6 py-7 shadow-soft lg:px-8">
           <div className="flex flex-col gap-2">
-            <h1 className="text-3xl font-semibold text-foreground">Shared quick access</h1>
+            <h1 className="text-3xl font-semibold text-foreground">Shared command center</h1>
             <p className="max-w-3xl text-sm text-muted-foreground">
-              Use the shared dashboard as a neutral launch point, then continue work in the persona surface mapped to your team.
+              Review live hospital flow, asset utilization, and critical commands.
               {tenant?.name ? ` Viewing ${tenant.name}.` : ''}
             </p>
           </div>
-
-          <div className="mt-6">
-            <ShortcutGrid shortcuts={sharedShortcutCards} columnsClassName="grid gap-4 md:grid-cols-2 xl:grid-cols-3" />
-          </div>
         </section>
+
+        <div className="flex flex-col">
+          <LivePatientFlow />
+          <CriticalResourceMatrix />
+          <AdminCommandCenter />
+        </div>
       </div>
     )
   }
@@ -209,37 +211,11 @@ export function DashboardPageClient({
         />
       </section>
 
-      <div className="grid gap-6 xl:grid-cols-[1.2fr_0.8fr]">
-        <DashboardAttentionPanel
-          items={controlTowerData.attentionItems}
-          previewState={controlTowerData.state}
-        />
-
-        <section className="rounded-3xl border border-border bg-card p-6 shadow-soft lg:p-8">
-          <div className="mb-5">
-            <h2 className="text-xl font-semibold text-foreground">Role handoff</h2>
-            <p className="mt-1 text-sm text-muted-foreground">
-              Open the team surfaces that own detailed follow-through.
-            </p>
-          </div>
-
-          <ShortcutGrid shortcuts={controlTowerData.actionCards} columnsClassName="grid gap-4" />
-        </section>
+      <div className="flex flex-col">
+        <LivePatientFlow />
+        <CriticalResourceMatrix />
+        <AdminCommandCenter />
       </div>
-
-      <section className="grid gap-4 md:grid-cols-3">
-        {controlTowerData.summaryCards.map((card) => (
-          <Card key={card.label} className="border border-border bg-card shadow-soft">
-            <CardHeader className="pb-2">
-              <h3 className="text-lg font-semibold text-foreground">{card.label}</h3>
-            </CardHeader>
-            <CardContent className="flex flex-col gap-1">
-              <p className="text-2xl font-semibold tabular-nums text-foreground">{card.value}</p>
-              <p className="text-sm text-muted-foreground">{card.note}</p>
-            </CardContent>
-          </Card>
-        ))}
-      </section>
     </div>
   )
 }
