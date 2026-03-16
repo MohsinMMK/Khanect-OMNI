@@ -81,12 +81,15 @@ Phases 1-7 complete. Phase 6 infrastructure provisioned: Managed PostgreSQL on D
 - **DOKS BLR1 provisioned:** K8s cluster `khanect-omni-staging` live with 2 nodes (system s-2vcpu-4gb + app s-4vcpu-8gb), VPC, container registry, firewall
 - **Web deployed to VPS Docker:** `omni.khanect.com` live via Docker on Hostinger VPS with Traefik reverse proxy, Let's Encrypt TLS, standalone Next.js build, real Supabase credentials baked into client bundle
 - **Staging deploy pipeline live:** Automated Encore migrations (8 databases), Supabase shared migrations (9 to `supabase_web`), JWT key generation, and backend rollout — all in `deploy-staging.yaml`
+- **Full staging infra operational:** cert-manager + TLS ingress (`db.khanect.com`, `api.khanect.com`), DNS, network policies (fixed namespace selectors + ACME solver), web compose pointed at self-hosted Supabase
 
 ### Remaining work
-- **Phase 6 apply:** Staging deploy pipeline fully operational — migrations, JWT, cert-manager, TLS ingress, DNS, network policies, web compose all done. Remaining: set real Redis password in `redis-credentials` secret + update backend config
+- **Redis password:** Set real password in `redis-credentials` K8s secret (data namespace) + update backend config — currently CHANGEME placeholder
+- **Web redeploy on VPS:** Rebuild `khanect-web` container with new Supabase build args (`docker-compose up -d --build` on VPS)
+- **End-to-end staging smoke test:** Verify full auth flow (GoTrue signup/login → JWT → backend API → PostgREST) through `db.khanect.com` and `api.khanect.com`
+- **Production cluster:** Provision DOKS production cluster, set `DOKS_CLUSTER_ID_PROD` secret, create `deploy-production.yaml` workflow
 - **Mobile EAS:** Store submit credentials (needs Apple/Google accounts) — **blocked**
 - **OpenFGA enforce:** Staging rehearsal and production cutover per `docs/security/openfga-enforce-staging-runbook.md` — **blocked** (needs external operator steps)
-- **GitHub deploy secrets:** `DOKS_CLUSTER_ID_PROD` still needed for production CI/CD — **blocked**
 
 ## Infrastructure & CI/CD (Verified 2026-03-16)
 
