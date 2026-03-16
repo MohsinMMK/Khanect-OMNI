@@ -123,7 +123,7 @@ All screen specifications follow these standards:
 ## File Organization
 
 ```
-07-screen-specifications/
+screen-specs/
 ├── README.md                          # This file
 ├── admin/
 │   ├── README.md                      # Admin persona overview
@@ -202,8 +202,8 @@ export const fulfillmentSidebarConfig: SharedSidebarConfig = { /* ... */ };
 
 | Document | Purpose |
 |----------|---------|
-| `../02-spacing-and-layout/README.md` | Layout system details |
-| `../04-components-and-patterns/README.md` | Component patterns |
+| `../spacing-and-layout/README.md` | Layout system details |
+| `../components/README.md` | Component patterns |
 | `../../../CLAUDE.md` | Architecture overview |
 | `../../../AGENTS.md` | Development guidelines |
 

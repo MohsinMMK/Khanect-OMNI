@@ -171,8 +171,8 @@ className="bg-card rounded-3xl border border-border shadow-elevated
 ## Open This Next
 
 - Screen-specific patterns:
-  - [connected-master-detail.md](/D:/Khanect%20OMNI/docs/reference/07-screen-specifications/admin/dashboard.md)
-  - [left-sidebar.md](/D:/Khanect%20OMNI/docs/reference/07-screen-specifications/admin/components/left-sidebar.md)
-  - [right-sidebar.md](/D:/Khanect%20OMNI/docs/reference/07-screen-specifications/admin/components/right-sidebar.md)
-  - [settings-page.md](/D:/Khanect%20OMNI/docs/reference/07-screen-specifications/admin/settings.md)
-  - [statistics-page.md](/D:/Khanect%20OMNI/docs/reference/07-screen-specifications/admin/statistics.md)
+  - [connected-master-detail.md](/D:/Khanect%20OMNI/docs/reference/screen-specs/admin/dashboard.md)
+  - [left-sidebar.md](/D:/Khanect%20OMNI/docs/reference/screen-specs/admin/components/left-sidebar.md)
+  - [right-sidebar.md](/D:/Khanect%20OMNI/docs/reference/screen-specs/admin/components/right-sidebar.md)
+  - [settings-page.md](/D:/Khanect%20OMNI/docs/reference/screen-specs/admin/settings.md)
+  - [statistics-page.md](/D:/Khanect%20OMNI/docs/reference/screen-specs/admin/statistics.md)

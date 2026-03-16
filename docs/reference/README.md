@@ -1,37 +1,38 @@
 # UI Reference Index
 
-This folder is the single entry point for design-system reference work.
+> This folder is the single entry point for design-system reference work.
 
-The structure is topic-first. Start with the smallest folder that matches the task. Each numbered folder is scoped to one kind of decision.
+## Quick Start
+
+| Task | Open First |
+|------|------------|
+| Change color tokens or theme behavior | [`color-and-theme/`](./color-and-theme/) |
+| Fix spacing or layout density | [`spacing-and-layout/`](./spacing-and-layout/) |
+| Adjust text hierarchy or numeric display | [`typography/`](./typography/) |
+| Build or refactor a shared component | [`components/`](./components/) |
+| Change motion or feedback behavior | [`motion/`](./motion/) |
+| Accessibility concerns | [`accessibility/`](./accessibility/) |
+| Modify a specific screen shell | [`screen-specs/`](./screen-specs/) → choose persona |
+| Configuration, i18n, data fetching | [`frontend-patterns/`](./frontend-patterns/) |
+| Quick token lookup | [`INDEX.md`](./INDEX.md) |
+| Quick patterns cheat sheet | [`08-design-system-quick-reference.md`](./08-design-system-quick-reference.md) |
+| shadcn/ui compliance | [`10-shadcn-compliance.md`](./10-shadcn-compliance.md) |
 
 ## Reference Map
 
 | Folder/File | Use it for |
-| --- | --- |
-| `01-color-and-theme` | Palette, semantic tokens, runtime themes (`emerald`/`sky`/`teal`), contrast rules, chart colors |
-| `02-spacing-and-layout` | Spacing scale, grid, density, sidebar and card measurements, UniversalLayout |
-| `03-typography-and-data-display` | Type scale, body text, codes, vitals, and dense data display |
-| `04-components-and-patterns` | Reusable patterns, CVA usage, cards, forms, alerts, master-detail |
-| `05-motion-and-interaction` | Duration, easing, feedback, reduced motion, shell interaction behavior |
-| `07-screen-specifications` | Screen-level specifications by persona (admin/provider/facilities/fulfillment) and locked UI measurements |
-| `08-design-system-quick-reference.md` | One-page cheat sheet for common patterns |
-| `09-frontend-optimization.md` | Configuration system, feature flags, i18n, smart hooks |
+|-------------|------------|
+| `color-and-theme/` | Palette, semantic tokens, runtime themes, contrast rules |
+| `spacing-and-layout/` | Spacing scale, grid, density, sidebar measurements |
+| `typography/` | Type scale, body text, codes, vitals display |
+| `components/` | Reusable patterns, CVA, cards, forms, alerts |
+| `motion/` | Duration, easing, feedback, reduced motion |
+| `accessibility/` | A11y patterns, keyboard nav, screen readers, contrast |
+| `screen-specs/` | Screen specs by persona (admin/provider/facilities/fulfillment) |
+| `frontend-patterns/` | Config system, feature flags, i18n, data fetching |
+| `INDEX.md` | Master token reference and decision tree |
+| `08-design-system-quick-reference.md` | One-page cheat sheet |
 | `10-shadcn-compliance.md` | shadcn/ui rules and best practices |
-| `11-frontend-optimization-summary.md` | Summary of optimization changes |
-
-## Quick Start
-
-| Task | Open first |
-| --- | --- |
-| Change color tokens or theme behavior | `01-color-and-theme/README.md` |
-| Fix spacing or layout density | `02-spacing-and-layout/README.md` |
-| Adjust text hierarchy or numeric display | `03-typography-and-data-display/README.md` |
-| Build or refactor a shared component | `04-components-and-patterns/README.md` |
-| Change motion or feedback behavior | `05-motion-and-interaction/README.md` |
-| Modify a specific screen shell or locked layout | `07-screen-specifications/README.md` → choose persona folder |
-| Quick lookup of common patterns | `08-design-system-quick-reference.md` |
-| Use configuration system or feature flags | `09-frontend-optimization.md` |
-| Check shadcn/ui compliance | `10-shadcn-compliance.md` |
 
 ## Current Design System
 
@@ -39,12 +40,11 @@ The structure is topic-first. Start with the smallest folder that matches the ta
 
 **Key files:**
 - `apps/web/components.json` - shadcn/ui configuration
-- `apps/web/src/app/globals.css` - CSS variables, theme variants, and utility tokens
+- `apps/web/src/app/globals.css` - CSS variables and utility tokens
 - `apps/web/src/components/ui/` - Base UI-backed primitives
-- `apps/web/src/components/icons/phosphor.tsx` - Icon compatibility layer
-- `apps/web/src/components/shared/layout/UniversalLayout.tsx` - Single layout component for all personas
-- `apps/web/src/config/index.ts` - Centralized configuration system
-- `apps/web/src/features/settings/hooks/useColorTheme.ts` - runtime theme variants
+- `apps/web/src/components/shared/layout/UniversalLayout.tsx` - Single layout for all personas
+- `apps/web/src/config/index.ts` - Centralized configuration
+- `apps/web/src/features/settings/hooks/useColorTheme.ts` - Runtime theme variants
 
 **Standards:**
 - **16px padding** (`p-4`) on all layouts via UniversalLayout
@@ -53,16 +53,16 @@ The structure is topic-first. Start with the smallest folder that matches the ta
 
 ## Source Of Truth Rules
 
-- Folders `01` through `05` define cross-cutting UI decisions.
-- Folder `07` defines screen-specific locked behavior and measurements, organized by persona (admin, provider, facilities, fulfillment).
+- Cross-cutting folders (color, spacing, typography, components, motion, accessibility) define shared UI decisions.
+- Screen specs define persona-specific locked behavior and measurements.
 - If a cross-cutting rule and a screen spec disagree, prefer the live implementation and then update the stale doc.
-- Do not create one-off design docs outside this tree unless the change is product-level and intentionally broader than the design system.
+- Do not create one-off design docs outside this tree unless the change is product-level.
 
 ## Scope
 
 This reference set covers design-system and UI documentation only.
 
-- For architecture and system state, use `.planning/codebase/`.
-- For auth, use `docs/auth/`.
-- For security, use `docs/security/`.
-- For dated implementation history, use `docs/plans/`.
+- For architecture: `.planning/codebase/`
+- For auth: `docs/auth/`
+- For security: `docs/security/`
+- For implementation history: `docs/plans/`

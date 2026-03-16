@@ -147,6 +147,6 @@ From `globals.css`:
 ## Open This Next
 
 - Component-specific motion:
-  - [left-sidebar.md](/D:/Khanect%20OMNI/docs/reference/07-screen-specifications/admin/components/left-sidebar.md)
-  - [right-sidebar.md](/D:/Khanect%20OMNI/docs/reference/07-screen-specifications/admin/components/right-sidebar.md)
-  - [schedule-page.md](/D:/Khanect%20OMNI/docs/reference/07-screen-specifications/admin/schedule.md)
+  - [left-sidebar.md](/D:/Khanect%20OMNI/docs/reference/screen-specs/admin/components/left-sidebar.md)
+  - [right-sidebar.md](/D:/Khanect%20OMNI/docs/reference/screen-specs/admin/components/right-sidebar.md)
+  - [schedule-page.md](/D:/Khanect%20OMNI/docs/reference/screen-specs/admin/schedule.md)

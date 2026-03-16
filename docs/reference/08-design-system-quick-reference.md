@@ -146,6 +146,6 @@ pnpm --filter @khanect/web run audit:hardcoded  # Find hardcoded values
 
 ## Resources
 
-- [Spacing & Layout](./02-spacing-and-layout/README.md)
+- [Spacing & Layout](./spacing-and-layout/README.md)
 - [shadcn Compliance](./10-shadcn-compliance.md)
-- [Frontend Optimization](./09-frontend-optimization.md)
+- [Frontend Optimization](./frontend-patterns/README.md)
