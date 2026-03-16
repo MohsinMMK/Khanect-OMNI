@@ -2,6 +2,7 @@ import * as React from "react";
 import type { Icon, IconProps } from "@phosphor-icons/react/lib";
 import {
   Ambulance as PhosphorAmbulance,
+  SidebarSimple as PhosphorSidebarSimple,
   ArrowDown as PhosphorArrowDown,
   ArrowDownLeft as PhosphorArrowDownLeft,
   ArrowLeft as PhosphorArrowLeft,
@@ -215,6 +216,7 @@ export const Send = createIcon(PhosphorPaperPlaneTilt);
 export const Settings = createIcon(PhosphorGearSix);
 export const SettingsIcon = createIcon(PhosphorGearSix);
 export const Share2 = createIcon(PhosphorShareNetwork);
+export const SidebarSimple = createIcon(PhosphorSidebarSimple);
 export const Shield = createIcon(PhosphorShield);
 export const ShieldOff = createIcon(PhosphorShieldSlash);
 export const Siren = createIcon(PhosphorSiren);

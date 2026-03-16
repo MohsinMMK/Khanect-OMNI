@@ -17,8 +17,7 @@ import { FacilitiesSidebar } from "./FacilitiesSidebar"
 import { FulfillmentSidebar } from "./FulfillmentSidebar"
 
 // Right sidebar imports
-import { RightSidebar } from "@/features/dashboard/components/RightSidebar"
-import { ProviderRightSidebar } from "@/features/provider/components/ProviderRightSidebar"
+import { RightSidebarDrawer } from "./RightSidebarDrawer"
 
 export type PersonaType = "admin" | "provider" | "facilities" | "fulfillment"
 
@@ -54,35 +53,8 @@ export function UniversalLayout({ children, persona }: UniversalLayoutProps) {
     fulfillment: FulfillmentSidebar,
   }[persona]
 
-  // Right sidebar visibility logic per persona
-  const shouldShowRightSidebar = (() => {
-    switch (persona) {
-      case "admin":
-        return false
-      case "provider":
-        return (
-          !pathname?.startsWith("/provider/schedule") &&
-          !pathname?.startsWith("/provider/patients")
-        )
-      case "facilities":
-      case "fulfillment":
-        return false
-      default:
-        return false
-    }
-  })()
-
-  // Right sidebar component per persona
-  const RightSidebarComponent = (() => {
-    switch (persona) {
-      case "admin":
-        return RightSidebar
-      case "provider":
-        return ProviderRightSidebar
-      default:
-        return null
-    }
-  })()
+  // Right sidebar drawer enabled for admin and provider
+  const showRightSidebarDrawer = persona === "admin" || persona === "provider"
 
   // Scroll behavior per persona/page
   const isSchedulePage = pathname?.startsWith("/schedule") || pathname?.startsWith("/provider/schedule")
@@ -111,8 +83,8 @@ export function UniversalLayout({ children, persona }: UniversalLayoutProps) {
                 >
                   <div className="p-0">{children}</div>
                 </main>
-                {shouldShowRightSidebar && RightSidebarComponent && (
-                  <RightSidebarComponent />
+                {showRightSidebarDrawer && (
+                  <RightSidebarDrawer persona={persona} />
                 )}
               </div>
             </SidebarInset>
