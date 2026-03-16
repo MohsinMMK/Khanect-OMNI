@@ -97,6 +97,18 @@ jobs:
           docker push ${{ env.DOCR_REGISTRY }}/backend:${{ github.sha }}
           docker push ${{ env.DOCR_REGISTRY }}/backend:staging
 
+      - name: Clean up old DOCR tags
+        working-directory: .
+        run: |
+          # Delete all commit SHA tags except the one we just pushed
+          OLD_TAGS=$(doctl registry repository list-tags backend --format Tag --no-header | grep -v '^staging$' | grep -v '^${{ github.sha }}$')
+          if [ -n "$OLD_TAGS" ]; then
+            echo "Deleting old tags: $OLD_TAGS"
+            echo "$OLD_TAGS" | xargs doctl registry repository delete-tag backend --force
+          else
+            echo "No old tags to clean up"
+          fi
+
       # --- Deploy to DOKS ---
       - name: Install kubectl + kustomize
         working-directory: .
