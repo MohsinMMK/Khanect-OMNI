@@ -160,9 +160,9 @@ From `globals.css`:
 ## Open This Next
 
 - Screen-specific layout measurements:
-  - [bento-grid.md](/D:/Khanect%20OMNI/docs/reference/07-screen-specifications/bento-grid.md)
-  - [left-sidebar.md](/D:/Khanect%20OMNI/docs/reference/07-screen-specifications/left-sidebar.md)
-  - [right-sidebar.md](/D:/Khanect%20OMNI/docs/reference/07-screen-specifications/right-sidebar.md)
-  - [schedule-page.md](/D:/Khanect%20OMNI/docs/reference/07-screen-specifications/schedule-page.md)
-  - [connected-master-detail.md](/D:/Khanect%20OMNI/docs/reference/07-screen-specifications/connected-master-detail.md)
-  - [patient-detail-page.md](/D:/Khanect%20OMNI/docs/reference/07-screen-specifications/patient-detail-page.md)
+  - [bento-grid.md](/D:/Khanect%20OMNI/docs/reference/07-screen-specifications/admin/dashboard.md)
+  - [left-sidebar.md](/D:/Khanect%20OMNI/docs/reference/07-screen-specifications/admin/components/left-sidebar.md)
+  - [right-sidebar.md](/D:/Khanect%20OMNI/docs/reference/07-screen-specifications/admin/components/right-sidebar.md)
+  - [schedule-page.md](/D:/Khanect%20OMNI/docs/reference/07-screen-specifications/admin/schedule.md)
+  - [connected-master-detail.md](/D:/Khanect%20OMNI/docs/reference/07-screen-specifications/admin/dashboard.md)
+  - [patient-detail-page.md](/D:/Khanect%20OMNI/docs/reference/07-screen-specifications/admin/patients.md)

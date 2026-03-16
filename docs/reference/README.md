@@ -13,8 +13,7 @@ The structure is topic-first. Start with the smallest folder that matches the ta
 | `03-typography-and-data-display` | Type scale, body text, codes, vitals, and dense data display |
 | `04-components-and-patterns` | Reusable patterns, CVA usage, cards, forms, alerts, master-detail |
 | `05-motion-and-interaction` | Duration, easing, feedback, reduced motion, shell interaction behavior |
-| `06-implementation-and-audit` | Reading order, workflow, audits, Base UI migration references |
-| `07-screen-specifications` | Screen-level specifications and locked UI measurements |
+| `07-screen-specifications` | Screen-level specifications by persona (admin/provider/facilities/fulfillment) and locked UI measurements |
 | `08-design-system-quick-reference.md` | One-page cheat sheet for common patterns |
 | `09-frontend-optimization.md` | Configuration system, feature flags, i18n, smart hooks |
 | `10-shadcn-compliance.md` | shadcn/ui rules and best practices |
@@ -29,8 +28,7 @@ The structure is topic-first. Start with the smallest folder that matches the ta
 | Adjust text hierarchy or numeric display | `03-typography-and-data-display/README.md` |
 | Build or refactor a shared component | `04-components-and-patterns/README.md` |
 | Change motion or feedback behavior | `05-motion-and-interaction/README.md` |
-| Review UI work before merging | `06-implementation-and-audit/README.md` |
-| Modify a specific screen shell or locked layout | `07-screen-specifications/README.md` |
+| Modify a specific screen shell or locked layout | `07-screen-specifications/README.md` → choose persona folder |
 | Quick lookup of common patterns | `08-design-system-quick-reference.md` |
 | Use configuration system or feature flags | `09-frontend-optimization.md` |
 | Check shadcn/ui compliance | `10-shadcn-compliance.md` |
@@ -55,8 +53,8 @@ The structure is topic-first. Start with the smallest folder that matches the ta
 
 ## Source Of Truth Rules
 
-- Folders `01` through `06` define cross-cutting UI decisions.
-- Folder `07` defines screen-specific locked behavior and measurements.
+- Folders `01` through `05` define cross-cutting UI decisions.
+- Folder `07` defines screen-specific locked behavior and measurements, organized by persona (admin, provider, facilities, fulfillment).
 - If a cross-cutting rule and a screen spec disagree, prefer the live implementation and then update the stale doc.
 - Do not create one-off design docs outside this tree unless the change is product-level and intentionally broader than the design system.
 

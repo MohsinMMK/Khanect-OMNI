@@ -102,7 +102,7 @@ p {
 ## Open This Next
 
 - Pattern-specific examples:
-  - [connected-master-detail.md](/D:/Khanect%20OMNI/docs/reference/07-screen-specifications/connected-master-detail.md)
-  - [patient-detail-page.md](/D:/Khanect%20OMNI/docs/reference/07-screen-specifications/patient-detail-page.md)
-  - [statistics-page.md](/D:/Khanect%20OMNI/docs/reference/07-screen-specifications/statistics-page.md)
-  - [settings-page.md](/D:/Khanect%20OMNI/docs/reference/07-screen-specifications/settings-page.md)
+  - [connected-master-detail.md](/D:/Khanect%20OMNI/docs/reference/07-screen-specifications/admin/dashboard.md)
+  - [patient-detail-page.md](/D:/Khanect%20OMNI/docs/reference/07-screen-specifications/admin/patients.md)
+  - [statistics-page.md](/D:/Khanect%20OMNI/docs/reference/07-screen-specifications/admin/statistics.md)
+  - [settings-page.md](/D:/Khanect%20OMNI/docs/reference/07-screen-specifications/admin/settings.md)

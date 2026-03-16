@@ -21,8 +21,11 @@ docs/
 |   |-- 03-typography-and-data-display/
 |   |-- 04-components-and-patterns/
 |   |-- 05-motion-and-interaction/
-|   |-- 06-implementation-and-audit/
 |   `-- 07-screen-specifications/
+|       |-- admin/
+|       |-- provider/
+|       |-- facilities/
+|       `-- fulfillment/
 |-- auth/
 |-- security/
 `-- plans/
@@ -35,6 +38,5 @@ docs/
 - Open `reference/03-typography-and-data-display/` for font choices, type scale, numeric data display, and legibility rules.
 - Open `reference/04-components-and-patterns/` for reusable patterns, component rules, and screen composition guidance.
 - Open `reference/05-motion-and-interaction/` for transitions, reduced-motion policy, and interaction feedback rules.
-- Open `reference/06-implementation-and-audit/` for workflow, audit order, and migration-specific guidance.
-- Open `reference/07-screen-specifications/` for page or component-specific specifications.
+- Open `reference/07-screen-specifications/` for page or component-specific specifications, organized by persona (admin, provider, facilities, fulfillment).
 - Open `plans/` when you need the dated design/plan pair for a recent implementation or cleanup batch.

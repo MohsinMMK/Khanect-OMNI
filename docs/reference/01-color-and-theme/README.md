@@ -72,8 +72,8 @@ The March 2026 cleanup batches removed the remaining hardcoded black/white overl
 
 ## Open This Next
 
-- [left-sidebar.md](/D:/Khanect%20OMNI/docs/reference/07-screen-specifications/left-sidebar.md)
-- [right-sidebar.md](/D:/Khanect%20OMNI/docs/reference/07-screen-specifications/right-sidebar.md)
-- [patient-detail-page.md](/D:/Khanect%20OMNI/docs/reference/07-screen-specifications/patient-detail-page.md)
-- [statistics-page.md](/D:/Khanect%20OMNI/docs/reference/07-screen-specifications/statistics-page.md)
-- [settings-page.md](/D:/Khanect%20OMNI/docs/reference/07-screen-specifications/settings-page.md)
+- [left-sidebar.md](/D:/Khanect%20OMNI/docs/reference/07-screen-specifications/admin/components/left-sidebar.md)
+- [right-sidebar.md](/D:/Khanect%20OMNI/docs/reference/07-screen-specifications/admin/components/right-sidebar.md)
+- [patient-detail-page.md](/D:/Khanect%20OMNI/docs/reference/07-screen-specifications/admin/patients.md)
+- [statistics-page.md](/D:/Khanect%20OMNI/docs/reference/07-screen-specifications/admin/statistics.md)
+- [settings-page.md](/D:/Khanect%20OMNI/docs/reference/07-screen-specifications/admin/settings.md)
