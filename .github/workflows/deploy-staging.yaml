@@ -158,6 +158,18 @@ jobs:
           done
           echo "::warning::PostgreSQL cluster not ready after 10 minutes — backend may fail health checks"
 
+      - name: Apply Encore service migrations
+        working-directory: .
+        run: bash scripts/apply-encore-migrations.sh
+
+      - name: Apply Supabase shared migrations
+        working-directory: .
+        run: bash scripts/apply-supabase-migrations.sh
+
+      - name: Generate Supabase JWT keys
+        working-directory: .
+        run: bash scripts/generate-supabase-jwt.sh
+
       - name: Set image tags
         working-directory: infra/k8s/overlays/staging
         run: |

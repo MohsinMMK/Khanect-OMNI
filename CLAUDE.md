@@ -82,7 +82,7 @@ Phases 1-7 complete. Phase 6 infrastructure provisioned: Managed PostgreSQL on D
 - **Web deployed to VPS Docker:** `omni.khanect.com` live via Docker on Hostinger VPS with Traefik reverse proxy, Let's Encrypt TLS, standalone Next.js build, real Supabase credentials baked into client bundle
 
 ### Remaining work
-- **Phase 6 apply:** CloudNativePG + GitHub Secrets configured; remaining: deploy CNPG operator + Supabase manifests to DOKS (first deploy in progress), run 28 Supabase shared migrations, generate JWT keys (replace CHANGEME placeholders in `infra/k8s/supabase/secrets.yaml`), configure DNS `db.khanect.com` → DO LB, update `docker-compose.web.yml` with self-hosted Supabase URL
+- **Phase 6 apply:** CloudNativePG + GitHub Secrets configured; Supabase shared migrations scripted (`scripts/apply-supabase-migrations.sh` — 9 safe migrations in dependency order) and JWT key generation scripted (`scripts/generate-supabase-jwt.sh`), both added to `deploy-staging.yaml`; remaining: first deploy run to apply migrations + JWT keys, configure DNS `db.khanect.com` → DO LB, update `docker-compose.web.yml` with self-hosted Supabase URL
 - **Mobile EAS:** Store submit credentials (needs Apple/Google accounts) — **blocked**
 - **OpenFGA enforce:** Staging rehearsal and production cutover per `docs/security/openfga-enforce-staging-runbook.md` — **blocked** (needs external operator steps)
 - **GitHub deploy secrets:** `DOKS_CLUSTER_ID_PROD` still needed for production CI/CD — **blocked**

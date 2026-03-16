@@ -148,6 +148,7 @@ spec:
         - CREATE DATABASE agent;
         - CREATE DATABASE abdm;
         - CREATE DATABASE appointments;
+        - CREATE DATABASE auth;
         - CREATE DATABASE billing;
         - CREATE DATABASE inventory;
         - CREATE DATABASE jobs;
@@ -160,6 +161,7 @@ spec:
         - GRANT ALL PRIVILEGES ON DATABASE agent TO encore_backend;
         - GRANT ALL PRIVILEGES ON DATABASE abdm TO encore_backend;
         - GRANT ALL PRIVILEGES ON DATABASE appointments TO encore_backend;
+        - GRANT ALL PRIVILEGES ON DATABASE auth TO encore_backend;
         - GRANT ALL PRIVILEGES ON DATABASE billing TO encore_backend;
         - GRANT ALL PRIVILEGES ON DATABASE inventory TO encore_backend;
         - GRANT ALL PRIVILEGES ON DATABASE jobs TO encore_backend;

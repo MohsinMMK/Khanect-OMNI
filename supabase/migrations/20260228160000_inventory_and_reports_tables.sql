@@ -83,10 +83,13 @@ CREATE TABLE IF NOT EXISTS reorder_alerts (
     status VARCHAR(20) NOT NULL DEFAULT 'pending',
     created_at TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT NOW(),
     acknowledged_at TIMESTAMP WITH TIME ZONE,
-    acknowledged_by UUID,
-    
-    UNIQUE(tenant_id, inventory_id, status) WHERE status = 'pending'
+    acknowledged_by UUID
 );
+
+-- Partial unique index: only one pending alert per item per tenant
+CREATE UNIQUE INDEX IF NOT EXISTS idx_reorder_alerts_unique_pending
+  ON reorder_alerts(tenant_id, inventory_id)
+  WHERE status = 'pending';
 
 -- Indexes for reorder alerts
 CREATE INDEX idx_reorder_alerts_tenant_id ON reorder_alerts(tenant_id);
