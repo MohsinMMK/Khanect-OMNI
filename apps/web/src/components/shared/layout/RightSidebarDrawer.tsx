@@ -1,7 +1,7 @@
 "use client"
 
 import { useState } from "react"
-import { SidebarSimple, CaretRight, CaretLeft } from "@/components/icons/phosphor"
+import { CaretRight, CaretLeft } from "@/components/icons/phosphor"
 import { cn } from "@/lib/utils"
 import { RightSidebar } from "@/features/dashboard/components/RightSidebar"
 import { ProviderRightSidebar } from "@/features/provider/components/ProviderRightSidebar"
@@ -20,26 +20,17 @@ export function RightSidebarDrawer({ persona }: RightSidebarDrawerProps) {
   const toggleSidebar = () => setIsOpen(!isOpen)
 
   return (
-    <div className="flex shrink-0 h-full">
-      {/* Sidebar Panel - slides in from right */}
-      <div
-        className={cn(
-          "h-full bg-background border-l transition-all duration-200 ease-in-out overflow-hidden",
-          isOpen ? "w-fit opacity-100" : "w-0 opacity-0 border-l-0"
-        )}
-      >
-        {isOpen && <SidebarComponent />}
-      </div>
-
-      {/* Toggle Bar - always visible on the right edge */}
+    <>
+      {/* Floating Toggle Button - fixed on right edge */}
       <button
         onClick={toggleSidebar}
         className={cn(
-          "flex flex-col items-center justify-center",
-          "w-8 h-24 shrink-0",
-          "bg-background hover:bg-muted transition-colors",
-          "border-l",
-          isOpen ? "rounded-none" : "rounded-l-lg border-l shadow-sm"
+          "fixed right-0 top-1/2 -translate-y-1/2 z-50",
+          "flex items-center justify-center",
+          "w-6 h-20",
+          "bg-background hover:bg-muted transition-all duration-200",
+          "border border-r-0 rounded-l-md shadow-md",
+          isOpen && "translate-x-0"
         )}
         title={isOpen ? "Close sidebar" : "Open sidebar"}
       >
@@ -49,6 +40,28 @@ export function RightSidebarDrawer({ persona }: RightSidebarDrawerProps) {
           <CaretLeft className="h-4 w-4 text-muted-foreground" />
         )}
       </button>
-    </div>
+
+      {/* Floating Drawer - overlays content */}
+      {isOpen && (
+        <>
+          {/* Backdrop */}
+          <div
+            className="fixed inset-0 z-40 bg-transparent"
+            onClick={() => setIsOpen(false)}
+          />
+          {/* Drawer Panel */}
+          <div
+            className={cn(
+              "fixed right-0 top-0 bottom-0 z-50",
+              "w-fit h-full",
+              "bg-background border-l shadow-xl",
+              "animate-in slide-in-from-right duration-200"
+            )}
+          >
+            <SidebarComponent />
+          </div>
+        </>
+      )}
+    </>
   )
 }
