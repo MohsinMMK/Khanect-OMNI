@@ -17,55 +17,51 @@ export function RightSidebarDrawer({ persona }: RightSidebarDrawerProps) {
 
   const SidebarComponent = persona === "admin" ? RightSidebar : ProviderRightSidebar
 
+  const toggleDrawer = () => setIsOpen(!isOpen)
+
   return (
     <>
       {/* Fixed Slim Sidebar - Right Edge */}
       <div
         className={cn(
-          "fixed right-0 top-16 bottom-0 z-40",
+          "fixed right-0 top-16 bottom-0 z-50",
           "w-12",
           "bg-background/80 backdrop-blur-sm",
           "border-l border-border/50",
           "flex flex-col items-center pt-4"
         )}
       >
-        {/* Calendar Icon - Opens Drawer */}
+        {/* Calendar Icon - Toggles Drawer */}
         <button
-          onClick={() => setIsOpen(true)}
+          onClick={toggleDrawer}
           className={cn(
             "flex items-center justify-center",
             "w-8 h-8 rounded-md",
-            "text-muted-foreground hover:text-foreground hover:bg-muted",
-            "transition-colors"
+            "transition-colors",
+            isOpen 
+              ? "text-foreground bg-muted" 
+              : "text-muted-foreground hover:text-foreground hover:bg-muted"
           )}
-          title="Open calendar"
+          title={isOpen ? "Close calendar" : "Open calendar"}
         >
           <Calendar className="h-4 w-4" />
         </button>
       </div>
 
-      {/* Floating Drawer - Opens when calendar clicked */}
-      {isOpen && (
-        <>
-          {/* Backdrop - click to close */}
-          <div
-            className="fixed inset-0 z-50 bg-black/20"
-            onClick={() => setIsOpen(false)}
-          />
-          
-          {/* Drawer Panel */}
-          <div
-            className={cn(
-              "fixed right-0 top-0 bottom-0 z-50",
-              "w-fit h-full",
-              "bg-background border-l shadow-2xl",
-              "animate-in slide-in-from-right duration-200"
-            )}
-          >
-            <SidebarComponent />
-          </div>
-        </>
-      )}
+      {/* Drawer - Slides out from behind the slim sidebar */}
+      <div
+        className={cn(
+          "fixed top-16 bottom-0 z-40",
+          "transition-all duration-200 ease-in-out",
+          isOpen 
+            ? "right-12 opacity-100 visible" 
+            : "right-0 opacity-0 invisible"
+        )}
+      >
+        <div className="h-full w-fit bg-background border-l shadow-xl">
+          <SidebarComponent />
+        </div>
+      </div>
     </>
   )
 }
