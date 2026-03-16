@@ -98,19 +98,21 @@ jobs:
           docker push ${{ env.DOCR_REGISTRY }}/backend:staging
 
       - name: Clean up old DOCR tags
+        continue-on-error: true
         working-directory: .
         run: |
           # Delete all commit SHA tags except the one we just pushed
           OLD_TAGS=$(doctl registry repository list-tags backend --format Tag --no-header \
             | awk '{print $1}' \
-            | grep -v '^staging$' \
-            | grep -v '^${{ github.sha }}$' \
-            | grep -v '^Tag$')
+            | grep -E '^[0-9a-f]{40}$' \
+            | grep -v '^${{ github.sha }}$')
           if [ -n "$OLD_TAGS" ]; then
             echo "Deleting old tags: $OLD_TAGS"
             for tag in $OLD_TAGS; do
               doctl registry repository delete-tag backend "$tag" --force || true
             done
+            # Run GC to free space from untagged manifests
+            doctl registry garbage-collection start --include-untagged-manifests --force || true
           else
             echo "No old tags to clean up"
           fi
