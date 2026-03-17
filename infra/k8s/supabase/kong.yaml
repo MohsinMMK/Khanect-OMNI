@@ -17,10 +17,10 @@ data:
     consumers:
       - username: anon
         keyauth_credentials:
-          - key: CHANGEME-anon-key
+          - key: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoiYW5vbiIsImlzcyI6InN1cGFiYXNlIiwiaWF0IjoxNzczNzczNDQ2LCJleHAiOjIwODkxMzM0NDZ9.ntHR_RGieK9Ecd65krhPH95elUggk1vTsu7ZssDnnXU
       - username: service_role
         keyauth_credentials:
-          - key: CHANGEME-service-role-key
+          - key: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoic2VydmljZV9yb2xlIiwiaXNzIjoic3VwYWJhc2UiLCJpYXQiOjE3NzM3NzM0NDYsImV4cCI6MjA4OTEzMzQ0Nn0.7Xc53m4hEC403RBiwj0_-bPGVRO6NuoGOVzVnkyimG8
 
     services:
       - name: auth-v1

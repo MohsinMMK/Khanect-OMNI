@@ -3,9 +3,13 @@ name: Deploy Production
 on:
   workflow_dispatch:
     inputs:
-      image_tag:
-        description: "Image tag to deploy (commit SHA from staging)"
+      confirm:
+        description: 'Type "deploy-production" to confirm'
         required: true
+        type: string
+      image_tag:
+        description: "Image tag to deploy (commit SHA from staging). Leave empty to build fresh from HEAD."
+        required: false
         type: string
 
 concurrency:
@@ -13,60 +17,249 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  DOCR_REGISTRY: registry.digitalocean.com/omni
+  DOCR_REGISTRY: registry.digitalocean.com/khanect-omni
 
 jobs:
+  # ── Gate: require explicit confirmation ──
+  confirm-gate:
+    name: Confirm deployment
+    runs-on: self-hosted
+    steps:
+      - name: Validate confirmation input
+        run: |
+          if [ "${{ inputs.confirm }}" != "deploy-production" ]; then
+            echo "::error::Deployment aborted. You must type 'deploy-production' to confirm."
+            exit 1
+          fi
+          echo "Confirmation accepted — proceeding with production deployment"
+
+  # ── Gate: CI must pass on current HEAD ──
+  ci-gate:
+    name: CI gate
+    needs: [confirm-gate]
+    uses: ./.github/workflows/ci.yaml
+    secrets: inherit
+
+  # ── Gate: check required secrets ──
   deploy-prereq:
     name: Check production deploy secrets
     runs-on: self-hosted
     outputs:
       can_deploy: ${{ steps.check.outputs.can_deploy }}
+      build_fresh: ${{ steps.mode.outputs.build_fresh }}
     steps:
       - id: check
         env:
           DO_TOKEN: ${{ secrets.DIGITALOCEAN_ACCESS_TOKEN }}
           DOKS_CLUSTER_ID_PROD: ${{ secrets.DOKS_CLUSTER_ID_PROD }}
+          ENCORE_KEY: ${{ secrets.ENCORE_AUTH_KEY }}
         run: |
-          if [ -n "$DO_TOKEN" ] && [ -n "$DOKS_CLUSTER_ID_PROD" ]; then
+          if [ -n "$DO_TOKEN" ] && [ -n "$DOKS_CLUSTER_ID_PROD" ] && [ -n "$ENCORE_KEY" ]; then
             echo "can_deploy=true" >> "$GITHUB_OUTPUT"
           else
             echo "can_deploy=false" >> "$GITHUB_OUTPUT"
-            echo "::notice::Skipping production deploy because DIGITALOCEAN_ACCESS_TOKEN and/or DOKS_CLUSTER_ID_PROD is not configured. See .github/SECRETS.md"
+            echo "::notice::Skipping production deploy — missing secrets. Required: DIGITALOCEAN_ACCESS_TOKEN, DOKS_CLUSTER_ID_PROD, ENCORE_AUTH_KEY"
           fi
 
-  deploy:
-    name: Deploy to production
-    needs: [deploy-prereq]
-    if: ${{ needs.deploy-prereq.outputs.can_deploy == 'true' }}
+      - id: mode
+        run: |
+          if [ -z "${{ inputs.image_tag }}" ]; then
+            echo "build_fresh=true" >> "$GITHUB_OUTPUT"
+            echo "Will build fresh image from HEAD"
+          else
+            echo "build_fresh=false" >> "$GITHUB_OUTPUT"
+            echo "Will promote existing image: ${{ inputs.image_tag }}"
+          fi
+
+  # ── Build & deploy ──
+  build-and-deploy:
+    name: Build & deploy to production
     runs-on: self-hosted
+    if: ${{ needs.deploy-prereq.outputs.can_deploy == 'true' }}
+    needs: [ci-gate, deploy-prereq]
     environment: production
+    defaults:
+      run:
+        working-directory: services/backend
     steps:
       - uses: actions/checkout@v4
 
+      # ── Conditionally build a fresh image ──
+      - name: Install Encore CLI
+        if: ${{ needs.deploy-prereq.outputs.build_fresh == 'true' }}
+        run: |
+          if command -v encore &> /dev/null; then
+            echo "Encore already installed"
+          else
+            curl -L https://encore.dev/install.sh | bash
+          fi
+          echo "$HOME/.encore/bin" >> "$GITHUB_PATH"
+
+      - name: Authenticate Encore CLI
+        if: ${{ needs.deploy-prereq.outputs.build_fresh == 'true' }}
+        run: encore auth login --auth-key=${{ secrets.ENCORE_AUTH_KEY }}
+
+      - name: Generate infra-config from template
+        if: ${{ needs.deploy-prereq.outputs.build_fresh == 'true' }}
+        env:
+          MANAGED_PG_PASSWORD: ${{ secrets.MANAGED_PG_PASSWORD_PROD }}
+          REDIS_PASSWORD: ${{ secrets.REDIS_PASSWORD_PROD }}
+          ABDM_CLIENT_ID: ${{ secrets.ABDM_CLIENT_ID }}
+          ABDM_CLIENT_SECRET: ${{ secrets.ABDM_CLIENT_SECRET }}
+          ABDM_CALLBACK_KEY: ${{ secrets.ABDM_CALLBACK_KEY }}
+        run: envsubst < infra-config.production.json > infra-config.resolved.json
+
+      - name: Build Docker image with Encore
+        if: ${{ needs.deploy-prereq.outputs.build_fresh == 'true' }}
+        run: encore build docker --config infra-config.resolved.json khanect-backend:${{ github.sha }}
+
+      - name: Clean up resolved config
+        if: always()
+        run: rm -f infra-config.resolved.json
+
+      # ── Push to DOCR ──
       - name: Install doctl
         uses: digitalocean/action-doctl@v2
         with:
           token: ${{ secrets.DIGITALOCEAN_ACCESS_TOKEN }}
 
       - name: Log in to DOCR
-        run: doctl registry login --expiry-seconds 600
-
-      - name: Verify images exist
+        working-directory: .
         run: |
-          docker manifest inspect ${{ env.DOCR_REGISTRY }}/backend:${{ inputs.image_tag }}
+          docker logout registry.digitalocean.com || true
+          doctl registry login --expiry-seconds 600
 
-      - name: Tag as production
+      - name: Determine image tag
+        id: image
+        working-directory: .
         run: |
-          docker pull ${{ env.DOCR_REGISTRY }}/backend:${{ inputs.image_tag }}
-          docker tag ${{ env.DOCR_REGISTRY }}/backend:${{ inputs.image_tag }} ${{ env.DOCR_REGISTRY }}/backend:production
+          if [ "${{ needs.deploy-prereq.outputs.build_fresh }}" == "true" ]; then
+            echo "sha=${{ github.sha }}" >> "$GITHUB_OUTPUT"
+          else
+            echo "sha=${{ inputs.image_tag }}" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Promote existing image (if not building fresh)
+        if: ${{ needs.deploy-prereq.outputs.build_fresh == 'false' }}
+        working-directory: .
+        run: |
+          echo "Pulling existing image ${{ steps.image.outputs.sha }}..."
+          docker pull ${{ env.DOCR_REGISTRY }}/backend:${{ steps.image.outputs.sha }}
+
+      - name: Tag and push image
+        working-directory: .
+        run: |
+          # Tag with SHA (idempotent if already exists for fresh builds)
+          if [ "${{ needs.deploy-prereq.outputs.build_fresh }}" == "true" ]; then
+            docker tag khanect-backend:${{ github.sha }} ${{ env.DOCR_REGISTRY }}/backend:${{ steps.image.outputs.sha }}
+          fi
+          # Tag as production
+          docker tag ${{ env.DOCR_REGISTRY }}/backend:${{ steps.image.outputs.sha }} ${{ env.DOCR_REGISTRY }}/backend:production
+          # Push both
+          docker push ${{ env.DOCR_REGISTRY }}/backend:${{ steps.image.outputs.sha }}
           docker push ${{ env.DOCR_REGISTRY }}/backend:production
 
+      # ── Deploy to DOKS Production ──
+      - name: Install kubectl + kustomize
+        working-directory: .
+        run: |
+          if ! command -v kubectl &> /dev/null; then
+            curl -LO "https://dl.k8s.io/release/$(curl -L -s https://dl.k8s.io/release/stable.txt)/bin/linux/amd64/kubectl"
+            chmod +x kubectl
+            sudo mv kubectl /usr/local/bin/
+          fi
+          if ! command -v kustomize &> /dev/null; then
+            curl -s "https://raw.githubusercontent.com/kubernetes-sigs/kustomize/master/hack/install_kustomize.sh" | bash
+            sudo mv kustomize /usr/local/bin/
+          fi
+          kubectl version --client
+          kustomize version
+
       - name: Configure kubectl
+        working-directory: .
         run: doctl kubernetes cluster kubeconfig save ${{ secrets.DOKS_CLUSTER_ID_PROD }}
 
-      - name: Apply manifests
+      - name: Install CloudNativePG operator
+        working-directory: .
+        run: |
+          kubectl apply --server-side -f \
+            https://raw.githubusercontent.com/cloudnative-pg/cloudnative-pg/release-1.25/releases/cnpg-1.25.1.yaml
+          kubectl wait --for=condition=Available deployment/cnpg-controller-manager \
+            -n cnpg-system --timeout=120s
+
+      - name: Create namespaces
+        working-directory: .
+        run: |
+          for ns in platform supabase data apps-production observability; do
+            kubectl create namespace "$ns" --dry-run=client -o yaml | kubectl apply -f -
+          done
+
+      - name: Configure DOCR pull secret
+        working-directory: .
+        run: |
+          doctl registry kubernetes-manifest | sed "s/namespace: kube-system/namespace: apps-production/" | kubectl apply -f -
+
+      - name: Apply Supabase manifests
+        working-directory: .
+        run: kubectl apply -k infra/k8s/supabase
+
+      - name: Wait for PostgreSQL cluster
+        working-directory: .
+        run: |
+          echo "Waiting for CloudNativePG cluster to be ready..."
+          for i in $(seq 1 60); do
+            STATUS=$(kubectl -n supabase get cluster khanect-pg -o jsonpath='{.status.phase}' 2>/dev/null || echo "Pending")
+            echo "  Attempt $i/60: status=$STATUS"
+            if [ "$STATUS" = "Cluster in healthy state" ]; then
+              echo "PostgreSQL cluster is ready!"
+              exit 0
+            fi
+            sleep 10
+          done
+          echo "::error::PostgreSQL cluster not ready after 10 minutes — aborting production deploy"
+          exit 1
+
+      - name: Apply Encore service migrations
+        working-directory: .
+        run: bash scripts/apply-encore-migrations.sh
+
+      - name: Apply Supabase shared migrations
+        working-directory: .
+        run: bash scripts/apply-supabase-migrations.sh
+
+      - name: Generate Supabase JWT keys
+        working-directory: .
+        run: bash scripts/generate-supabase-jwt.sh
+
+      - name: Set image tags
+        working-directory: infra/k8s/overlays/production
+        run: |
+          kustomize edit set image \
+            registry.digitalocean.com/khanect-omni/backend=${{ env.DOCR_REGISTRY }}/backend:${{ steps.image.outputs.sha }}
+
+      - name: Apply app manifests
+        working-directory: .
         run: kubectl apply -k infra/k8s/overlays/production
 
       - name: Wait for rollout
+        working-directory: .
         run: |
           kubectl -n apps-production rollout status deployment/backend --timeout=300s
+
+      - name: Verify deployment health
+        working-directory: .
+        run: |
+          echo "=== Production deployment summary ==="
+          echo "Image: ${{ env.DOCR_REGISTRY }}/backend:${{ steps.image.outputs.sha }}"
+          echo ""
+          kubectl -n apps-production get pods -l app.kubernetes.io/name=backend -o wide
+          echo ""
+          echo "=== Checking readiness ==="
+          READY=$(kubectl -n apps-production get deployment/backend -o jsonpath='{.status.readyReplicas}')
+          DESIRED=$(kubectl -n apps-production get deployment/backend -o jsonpath='{.spec.replicas}')
+          echo "Ready: $READY / $DESIRED"
+          if [ "$READY" != "$DESIRED" ]; then
+            echo "::warning::Not all replicas are ready ($READY/$DESIRED)"
+          else
+            echo "All replicas healthy"
+          fi

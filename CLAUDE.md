@@ -92,10 +92,8 @@ Phases 1-7 complete. Phase 6 infrastructure provisioned: Managed PostgreSQL on D
 - **Full staging infra operational:** cert-manager + TLS ingress (`db.khanect.com`, `api.khanect.com`), DNS, network policies (fixed namespace selectors + ACME solver), web compose pointed at self-hosted Supabase
 
 ### Remaining work
-- **Redis password:** Set real password in `redis-credentials` K8s secret (data namespace) + update backend config — currently CHANGEME placeholder
-- **Web redeploy on VPS:** Rebuild `khanect-web` container with new Supabase build args (`docker-compose up -d --build` on VPS)
-- **End-to-end staging smoke test:** Verify full auth flow (GoTrue signup/login → JWT → backend API → PostgREST) through `db.khanect.com` and `api.khanect.com`
-- **Production cluster:** Provision DOKS production cluster, set `DOKS_CLUSTER_ID_PROD` secret, create `deploy-production.yaml` workflow
+- **PostgREST role grant:** `anon` PG role needs `SET ROLE` permission for PostgREST queries to work through Kong
+- **Production cluster:** Provision DOKS production cluster, set `DOKS_CLUSTER_ID_PROD` + `MANAGED_PG_PASSWORD_PROD` + `REDIS_PASSWORD_PROD` secrets (workflow + overlay ready)
 - **Mobile EAS:** Store submit credentials (needs Apple/Google accounts) — **blocked**
 - **OpenFGA enforce:** Staging rehearsal and production cutover per `.planning/phases/02-openfga-enforce-rollout/` — **blocked** (needs external operator steps)
 
@@ -124,7 +122,7 @@ Phases 1-7 complete. Phase 6 infrastructure provisioned: Managed PostgreSQL on D
 - **Managed Redis:** Disabled for testing (BLR1 supports Valkey, not Redis — enable in `infra/terraform/redis.tf`)
 - **Spaces:** Disabled for testing (needs Spaces access keys — enable in `infra/terraform/spaces.tf`)
 - **CloudNativePG:** PG 16 in-cluster (replaces DO Managed PG), 10Gi data + 2Gi WAL on do-block-storage, 10 databases (agent, abdm, appointments, auth, billing, inventory, jobs, patients, reports, supabase_web), 3 users (encore_backend, supabase_services, postgres), 3 Supabase roles (anon, authenticated, service_role). All Encore + Supabase migrations applied, JWT keys generated.
-- **In-cluster Redis:** Bitnami Redis 7.4 StatefulSet in `data` namespace, 2Gi PVC
+- **In-cluster Redis:** Redis 7.4-alpine StatefulSet in `data` namespace, 2Gi PVC, password-authenticated via `redis-credentials` secret
 - **Supabase Services:** GoTrue + PostgREST + Realtime + Kong in `supabase` namespace, exposed via `db.khanect.com`
 - **Terraform:** `infra/terraform/testing.tfvars` for minimal 1-hospital config; `database.tf` commented out (using CloudNativePG instead)
 - **K8s manifests:** `infra/k8s/base/` (core) + `infra/k8s/supabase/` (Supabase services)
@@ -195,7 +193,7 @@ Phases 1-7 complete. Phase 6 infrastructure provisioned: Managed PostgreSQL on D
 - Some live routes remain intentionally outside the OpenFGA surface (`mobile.upload.status`, schedule list endpoints), while patient self-read/edit is intentionally out of the active route surface, so docs and rollout checks must stay precise
 - The first staging `enforce` attempt should follow `.planning/phases/02-openfga-enforce-rollout/`, not ad hoc interpretation of older parity notes
 - `packages/api-client` validates the shared mobile contract through typecheck/build and downstream app tests, but still lacks dedicated runtime unit coverage
-- Staging deploy workflow is fully operational (CloudNativePG, K8s manifests, infra-config, GitHub Secrets, migrations, JWT keys, cert-manager, TLS ingress, DNS, network policies all done); remaining: real Redis password
+- Staging deploy workflow is fully operational (CloudNativePG, K8s manifests, infra-config, GitHub Secrets, migrations, JWT keys, cert-manager, TLS ingress, DNS, network policies, Redis password all done)
 - Supabase migration to self-hosted: Complete — PG roles, shared migrations (9/9), JWT keys, cert-manager, TLS ingress at `db.khanect.com`, network policies all operational
 
 ## Secret Management

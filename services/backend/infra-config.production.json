@@ -1,0 +1,93 @@
+{
+  "$schema": "https://encore.dev/schemas/infra.schema.json",
+  "metadata": {
+    "app_id": "khanect-backend",
+    "env_name": "production",
+    "env_type": "production"
+  },
+  "sql_servers": [
+    {
+      "host": "khanect-pg-rw.supabase.svc.cluster.local:5432",
+      "databases": {
+        "agent": {
+          "database": "agent",
+          "username": "encore_backend",
+          "password": "${MANAGED_PG_PASSWORD}",
+          "max_connections": 20,
+          "min_connections": 5
+        },
+        "abdm": {
+          "database": "abdm",
+          "username": "encore_backend",
+          "password": "${MANAGED_PG_PASSWORD}",
+          "max_connections": 20,
+          "min_connections": 5
+        },
+        "appointments": {
+          "database": "appointments",
+          "username": "encore_backend",
+          "password": "${MANAGED_PG_PASSWORD}",
+          "max_connections": 20,
+          "min_connections": 5
+        },
+        "billing": {
+          "database": "billing",
+          "username": "encore_backend",
+          "password": "${MANAGED_PG_PASSWORD}",
+          "max_connections": 20,
+          "min_connections": 5
+        },
+        "inventory": {
+          "database": "inventory",
+          "username": "encore_backend",
+          "password": "${MANAGED_PG_PASSWORD}",
+          "max_connections": 20,
+          "min_connections": 5
+        },
+        "jobs": {
+          "database": "jobs",
+          "username": "encore_backend",
+          "password": "${MANAGED_PG_PASSWORD}",
+          "max_connections": 20,
+          "min_connections": 5
+        },
+        "patients": {
+          "database": "patients",
+          "username": "encore_backend",
+          "password": "${MANAGED_PG_PASSWORD}",
+          "max_connections": 20,
+          "min_connections": 5
+        },
+        "reports": {
+          "database": "reports",
+          "username": "encore_backend",
+          "password": "${MANAGED_PG_PASSWORD}",
+          "max_connections": 10,
+          "min_connections": 2
+        },
+        "auth": {
+          "database": "auth",
+          "username": "encore_backend",
+          "password": "${MANAGED_PG_PASSWORD}",
+          "max_connections": 20,
+          "min_connections": 5
+        }
+      }
+    }
+  ],
+  "redis": {
+    "security": {
+      "host": "redis.data.svc.cluster.local:6379",
+      "auth": {
+        "type": "acl",
+        "username": "default",
+        "password": "${REDIS_PASSWORD}"
+      }
+    }
+  },
+  "secrets": {
+    "ABDMClientID": "${ABDM_CLIENT_ID}",
+    "ABDMClientSecret": "${ABDM_CLIENT_SECRET}",
+    "ABDMCallbackKey": "${ABDM_CALLBACK_KEY}"
+  }
+}
