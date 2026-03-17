@@ -99,7 +99,7 @@ Phases 1-7 complete. Phase 6 infrastructure provisioned: Managed PostgreSQL on D
 - **Encore Cloud auto-deploy disabled:** Switched to manual — self-hosted on DOKS via GitHub Actions
 - **PostgREST role grant fixed:** `GRANT anon, authenticated, service_role TO supabase_services;` added to CNPG bootstrap SQL, migration script, and applied on live cluster. PostgREST verified working: Kong → PostgREST → `SET ROLE anon` → RLS query returns data. Also fixed `supabase_services` password mismatch and cleaned up 15 stale ReplicaSets in supabase namespace.
 - **JWT keys aligned:** Kong consumer credentials, web app, and PostgREST all use keys from `supabase-jwt` K8s secret. Full E2E verified: web (omni.khanect.com) → Kong apikey → PostgREST JWT → SET ROLE → RLS query → 200 OK
-- **Deploy staging optimized:** Added path filter (only backend/infra/migration changes trigger deploy) and re-auth before docker push (fixes intermittent DOCR token expiry)
+- **Deploy staging optimized:** Added path filter (only backend/infra/migration changes trigger deploy), `doctl registry docker-config --read-write` for reliable DOCR push (bypasses credential helpers), and fixed DO API token scope (was read-only, now read+write)
 
 ### Remaining work
 - **Production cluster:** Provision DOKS production cluster, set `DOKS_CLUSTER_ID_PROD` + `MANAGED_PG_PASSWORD_PROD` + `REDIS_PASSWORD_PROD` secrets (workflow + overlay ready)
