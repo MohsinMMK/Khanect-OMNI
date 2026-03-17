@@ -2,7 +2,7 @@
 
 > **Route:** `/dashboard`  
 > **Layout:** `UniversalLayout persona="admin"`  
-> **RightSidebar:** Yes (Calendar + Timeline)  
+> **RightSidebar:** Slim sidebar with calendar icon → Floating drawer (Calendar + Timeline)  
 > **Last Updated:** 2026-03-17
 
 ---
@@ -45,7 +45,9 @@ DashboardPage
 | `LivePatientFlow` | `src/features/dashboard/components/DashboardAdminOptions.tsx` |
 | `CriticalResourceMatrix` | `src/features/dashboard/components/DashboardAdminOptions.tsx` |
 | `AdminCommandCenter` | `src/features/dashboard/components/DashboardAdminOptions.tsx` |
-| `RightSidebar` | `src/features/dashboard/components/RightSidebar.tsx` |
+| `RightSidebarDrawer` | `src/components/shared/layout/RightSidebarDrawer.tsx` |
+| `AdminCalendarSidebar` | `src/components/shared/layout/AdminCalendarSidebar.tsx` |
+| `CalendarSidebar` | `src/components/shared/layout/CalendarSidebar.tsx` |
 | `Timeline` | `src/features/dashboard/components/Timeline.tsx` |
 
 ---
@@ -262,19 +264,64 @@ DashboardPage
 
 ---
 
-## RightSidebar (Calendar + Timeline)
+## Right Sidebar (Slim + Floating Drawer)
 
-See full specification: `../components/right-sidebar.md`
+### Slim Sidebar
+
+**File:** `src/components/shared/layout/RightSidebarDrawer.tsx`
+
+| Property | Value |
+|----------|-------|
+| Position | Fixed right edge |
+| Width | `w-12` (48px) |
+| Top offset | `top-16` (below TopNavBar) |
+| Bottom | Full height |
+| Background | `bg-background/80 backdrop-blur-sm` |
+| Border | Left border only |
+| Icon | Calendar icon (📅) |
+
+**Behavior:** Click calendar icon → opens floating drawer
+
+### Floating Drawer (Admin)
+
+**File:** `src/components/shared/layout/AdminCalendarSidebar.tsx`
+
+| Property | Value |
+|----------|-------|
+| Position | Fixed, slides from right |
+| Width | `w-[480px]` |
+| Spacing | 16px from top/bottom/right, 8px from slim sidebar |
+| Border radius | `rounded-xl` |
+| Shadow | `shadow-2xl` |
+| Animation | `slide-in-from-right duration-200` |
 
 **Components:**
 - `Calendar` - shadcn calendar with week numbers
-- Action buttons: Add event, Refresh, Calendar view
+- **Action buttons:**
+  - "Add event" (primary, full width)
+  - Refresh (outline icon)
+  - Calendar view (outline icon)
 - `Timeline` - Daily schedule events
 
 **Date Behavior:**
 - Default: Current date (`new Date()`)
 - Uses `createDashboardReferenceDate()` helper
 - Label displays "Today" dynamically
+
+**Layout:**
+```
+┌─────────────────────────────┬─────╭──────────────────╮
+│                             │  📅 │  Calendar        │
+│  Bento Grid                 │     │  + Add event btn │
+│  (main content)             │     │  + Refresh btn   │
+│                             │     │  + View btn      │
+│                             │     │  ─────────────── │
+│                             │     │  Timeline        │
+└─────────────────────────────┴─────╰──────────────────╯
+            ↑                      ↑      ↑
+      Content area            Slim   Floating Drawer
+                              Sidebar (16px margin)
+```
 
 ---
 

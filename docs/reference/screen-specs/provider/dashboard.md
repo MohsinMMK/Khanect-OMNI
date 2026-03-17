@@ -2,7 +2,7 @@
 
 > **Route:** `/provider`  
 > **Layout:** `UniversalLayout persona="provider"`  
-> **RightSidebar:** Yes (Live Schedule + Quick Stats)  
+> **RightSidebar:** Slim sidebar with calendar icon → Floating drawer (Calendar + Schedule + Quick Stats)  
 > **Last Updated:** 2026-03-16
 
 ---
@@ -41,7 +41,9 @@ ProviderDashboard
 | `ClinicalWorklistPanel` | `src/features/dashboard/components/ClinicalWorklistPanel.tsx` |
 | `TaskStream` | `src/features/provider/components/TaskStream.tsx` |
 | `SmartAlerts` | `src/features/provider/components/SmartAlerts.tsx` |
-| `ProviderRightSidebar` | `src/features/provider/components/ProviderRightSidebar.tsx` |
+| `RightSidebarDrawer` | `src/components/shared/layout/RightSidebarDrawer.tsx` |
+| `ProviderCalendarSidebar` | `src/components/shared/layout/ProviderCalendarSidebar.tsx` |
+| `CalendarSidebar` | `src/components/shared/layout/CalendarSidebar.tsx` |
 
 ---
 
@@ -198,6 +200,72 @@ const priorityStyles = {
     styles.border
   )}
 >
+```
+
+---
+
+## Right Sidebar (Slim + Floating Drawer)
+
+### Slim Sidebar
+
+**File:** `src/components/shared/layout/RightSidebarDrawer.tsx`
+
+| Property | Value |
+|----------|-------|
+| Position | Fixed right edge |
+| Width | `w-12` (48px) |
+| Top offset | `top-16` (below TopNavBar) |
+| Bottom | Full height |
+| Background | `bg-background/80 backdrop-blur-sm` |
+| Border | Left border only |
+| Icon | Calendar icon (📅) |
+
+**Behavior:** Click calendar icon → opens floating drawer
+
+### Floating Drawer (Provider)
+
+**File:** `src/components/shared/layout/ProviderCalendarSidebar.tsx`
+
+| Property | Value |
+|----------|-------|
+| Position | Fixed, slides from right |
+| Width | `w-[480px]` |
+| Spacing | 16px from top/bottom/right, 8px from slim sidebar |
+| Border radius | `rounded-xl` |
+| Shadow | `shadow-2xl` |
+| Animation | `slide-in-from-right duration-200` |
+
+**Components:**
+- `Calendar` - shadcn calendar with week numbers
+- **Action buttons:**
+  - "New Appointment" (primary, full width)
+  - Calendar view (outline icon)
+- **Today's Schedule** - Live appointments list
+- **Quick Stats** - 3-column grid:
+  - Completed (with UserCheck icon)
+  - Pending (with Clock icon)
+  - Alerts (with AlertCircle icon)
+
+**Date Behavior:**
+- Default: Current date (`new Date()`)
+- Dynamic title: "Today's Schedule" or "Schedule"
+- Live data from `fetchProviderSidebarData()`
+
+**Layout:**
+```
+┌─────────────────────────────┬─────╭──────────────────╮
+│                             │  📅 │  Calendar        │
+│  Clinical Worklist          │     │  + New Appt btn  │
+│  (main content)             │     │  + View btn      │
+│                             │     │  ─────────────── │
+│                             │     │  Today's Schedule│
+│                             │     │  ─────────────── │
+│                             │     │  Quick Stats     │
+│                             │     │  [Done][Wait][!] │
+└─────────────────────────────┴─────╰──────────────────╯
+            ↑                      ↑      ↑
+      Content area            Slim   Floating Drawer
+                              Sidebar (16px margin)
 ```
 
 ---

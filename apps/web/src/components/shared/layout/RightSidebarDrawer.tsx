@@ -3,8 +3,7 @@
 import { useState } from "react"
 import { Calendar } from "@/components/icons/phosphor"
 import { cn } from "@/lib/utils"
-import { RightSidebar } from "@/features/dashboard/components/RightSidebar"
-import { ProviderRightSidebar } from "@/features/provider/components/ProviderRightSidebar"
+import { CalendarSidebar } from "./CalendarSidebar"
 
 export type PersonaType = "admin" | "provider" | "facilities" | "fulfillment"
 
@@ -15,7 +14,7 @@ interface RightSidebarDrawerProps {
 export function RightSidebarDrawer({ persona }: RightSidebarDrawerProps) {
   const [isOpen, setIsOpen] = useState(false)
 
-  const SidebarComponent = persona === "admin" ? RightSidebar : ProviderRightSidebar
+  // Use CalendarSidebar for all personas (admin and provider)
 
   const toggleDrawer = () => setIsOpen(!isOpen)
 
@@ -61,8 +60,8 @@ export function RightSidebarDrawer({ persona }: RightSidebarDrawerProps) {
             : "right-12 opacity-0 invisible"
         )}
       >
-        <div className="h-full w-fit">
-          <SidebarComponent />
+        <div className="h-full w-full">
+          <CalendarSidebar persona={persona} />
         </div>
       </div>
     </>
