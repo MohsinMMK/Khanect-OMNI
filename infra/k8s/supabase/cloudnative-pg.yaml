@@ -59,6 +59,11 @@ data:
     CREATE ROLE authenticated NOLOGIN;
     CREATE ROLE service_role NOLOGIN;
 
+    -- PostgREST role switching — supabase_services must be a member of RLS roles
+    GRANT anon TO supabase_services;
+    GRANT authenticated TO supabase_services;
+    GRANT service_role TO supabase_services;
+
     -- Grant schema access in supabase_web (applied post-bootstrap via kubectl exec)
     -- Cannot use \connect in plain SQL; run manually after cluster boots:
     --   kubectl exec -it khanect-pg-1 -n supabase -- psql -U postgres -d supabase_web -c \
@@ -174,6 +179,10 @@ spec:
         - CREATE ROLE anon NOLOGIN;
         - CREATE ROLE authenticated NOLOGIN;
         - CREATE ROLE service_role NOLOGIN;
+        # PostgREST role switching — supabase_services must be a member of RLS roles
+        - GRANT anon TO supabase_services;
+        - GRANT authenticated TO supabase_services;
+        - GRANT service_role TO supabase_services;
 
   # Monitoring — Prometheus metrics
   monitoring:

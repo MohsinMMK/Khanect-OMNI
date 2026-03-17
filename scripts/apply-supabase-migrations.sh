@@ -155,6 +155,13 @@ apply_migration "inventory_and_reports" "$MIGRATIONS_DIR/20260228160000_inventor
 echo ""
 echo "=== Step 4: Supabase role grants ==="
 
+echo "  --> Granting PostgREST role switching (SET ROLE) to supabase_services..."
+psql_run -c "GRANT anon TO supabase_services;"
+psql_run -c "GRANT authenticated TO supabase_services;"
+psql_run -c "GRANT service_role TO supabase_services;"
+echo "  [ok] Role membership grants applied"
+echo ""
+
 echo "  --> Granting schema access to Supabase roles..."
 # Schema usage
 psql_run -c "GRANT USAGE ON SCHEMA public TO anon, authenticated, service_role;"
@@ -182,7 +189,7 @@ echo "Migrations applied (9 safe, skipped 20 with cross-DB dependencies):"
 echo "  Step 1: tenants, profiles, rls_helper_functions, profile_auto_creation_trigger"
 echo "  Step 2: rls_policies, rbac_system, audit_logs"
 echo "  Step 3: kv_store, inventory_and_reports"
-echo "  Step 4: role grants (anon, authenticated, service_role)"
+echo "  Step 4: role membership + schema grants (anon, authenticated, service_role)"
 echo ""
 echo "Verify with:"
 echo "  kubectl exec $POD -n $NS -- psql -U $PG_USER -d $DB -c '\\dt public.*'"
