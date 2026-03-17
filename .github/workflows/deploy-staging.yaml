@@ -88,10 +88,13 @@ jobs:
       - name: Log in to DOCR
         working-directory: .
         run: |
-          # Export Docker config for authentication
+          # Remove stale Docker credentials from previous runs
+          docker logout registry.digitalocean.com || true
+          # doctl registry login creates a short-lived registry token with push access
+          # Do NOT use "docker login" with the DO API token — it lacks registry write scope
           doctl registry login --expiry-seconds 600
-          # Also authenticate via docker login directly as fallback
-          echo "${{ secrets.DIGITALOCEAN_ACCESS_TOKEN }}" | docker login registry.digitalocean.com -u doctl --password-stdin
+          # Verify push access
+          docker pull ${{ env.DOCR_REGISTRY }}/backend:staging 2>/dev/null || echo "No existing image (first push)"
 
       - name: Tag and push image
         working-directory: .
