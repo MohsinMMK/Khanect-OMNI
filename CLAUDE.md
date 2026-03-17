@@ -64,7 +64,8 @@ Client (web/mobile) -> /api/trpc -> tRPC routers -> service modules (lib/) -> Su
 | Agent service | `services/backend/agent/` (22 Go files + 14 test files) |
 | Agent adapters | `services/backend/{appointments,patients,jobs}/agent_adapter.go` |
 | DB migrations | `supabase/migrations/` (shared) + `services/backend/*/migrations/` (per-service) |
-| Encore infra config | `services/backend/infra-config.staging.json` (template — CI fills secrets via envsubst) |
+| Encore app config | `services/backend/encore.app` (app ID: `khanect-backend-66p2`) |
+| Encore infra config | `services/backend/infra-config.{staging,production}.json` (templates — CI fills secrets via envsubst) |
 | Supabase K8s | `infra/k8s/supabase/` - GoTrue, PostgREST, Realtime, Kong manifests |
 | UI reference docs | `docs/reference/` |
 | Scripts | `scripts/` - preflight, env loading, Go/web runners, agent sync, Hostinger build |
@@ -74,7 +75,7 @@ Client (web/mobile) -> /api/trpc -> tRPC routers -> service modules (lib/) -> Su
 
 `auth`, `tenant`, `rbac`, `patients`, `appointments`, `billing`, `inventory`, `reports`, `abdm`, `jobs`, `security`, `observability`, `agent` - each with its own `migrations/` directory.
 
-## Current State (2026-03-16)
+## Current State (2026-03-18)
 
 Phases 1-7 complete. Phase 6 infrastructure provisioned: Managed PostgreSQL on DO BLR1 (DPDP compliant), in-cluster Redis, self-hosted Supabase services (GoTrue, PostgREST, Realtime, Kong) on DOKS, Encore infra-config template with CI/CD integration. The Go `agent` service serves Retell-compatible `/api/ai/*` endpoints. OpenFGA parity gaps are closed. Mobile apps use typed shared contract. **CI/CD fully optimized** - 57% faster builds with NX affected. Recent work:
 
@@ -90,6 +91,12 @@ Phases 1-7 complete. Phase 6 infrastructure provisioned: Managed PostgreSQL on D
 - **Web deployed to VPS Docker:** `omni.khanect.com` live via Docker on Hostinger VPS with Traefik reverse proxy, Let's Encrypt TLS, standalone Next.js build, real Supabase credentials baked into client bundle
 - **Staging deploy pipeline live:** Automated Encore migrations (8 databases), Supabase shared migrations (9 to `supabase_web`), JWT key generation, and backend rollout — all in `deploy-staging.yaml`
 - **Full staging infra operational:** cert-manager + TLS ingress (`db.khanect.com`, `api.khanect.com`), DNS, network policies (fixed namespace selectors + ACME solver), web compose pointed at self-hosted Supabase
+- **Kong API gateway fixed:** Real JWT anon/service_role keys replacing placeholders, web rebuilt with self-hosted anon key
+- **Redis password synced:** K8s secret + GitHub secret consistent, Redis authenticated
+- **DOCR push auth fixed:** `doctl registry login` only (no `docker login` overwrite)
+- **Encore app ID corrected:** `khanect-backend-66p2` matches Encore Cloud dashboard, CI backend tests passing
+- **Production deploy workflow ready:** `deploy-production.yaml` (manual trigger + confirmation), production K8s overlay (3 replicas, PDB, topology spread), production infra-config template
+- **Encore Cloud auto-deploy disabled:** Switched to manual — self-hosted on DOKS via GitHub Actions
 
 ### Remaining work
 - **PostgREST role grant:** `anon` PG role needs `SET ROLE` permission for PostgREST queries to work through Kong
@@ -97,7 +104,7 @@ Phases 1-7 complete. Phase 6 infrastructure provisioned: Managed PostgreSQL on D
 - **Mobile EAS:** Store submit credentials (needs Apple/Google accounts) — **blocked**
 - **OpenFGA enforce:** Staging rehearsal and production cutover per `.planning/phases/02-openfga-enforce-rollout/` — **blocked** (needs external operator steps)
 
-## Infrastructure & CI/CD (Verified 2026-03-16)
+## Infrastructure & CI/CD (Verified 2026-03-18)
 
 ### Hosting Split
 | What | Where |
@@ -185,7 +192,7 @@ Phases 1-7 complete. Phase 6 infrastructure provisioned: Managed PostgreSQL on D
 - **CI workflow:** Runs on self-hosted runners with affected detection - lint, typecheck, build, test, Backend (Encore)
 - **Check Status:** `gh run list --limit 3` or `bash scripts/check-ci.sh`
 - **Deploy Staging:** `encore build docker --config infra-config` → DOCR → DOKS. Requires secrets: `DIGITALOCEAN_ACCESS_TOKEN`, `DOKS_CLUSTER_ID`, `ENCORE_AUTH_KEY`, `MANAGED_PG_PASSWORD`, `REDIS_PASSWORD`, `ABDM_CLIENT_ID`, `ABDM_CLIENT_SECRET`, `ABDM_CALLBACK_KEY` (all configured)
-- **Deploy Production:** Blocked - needs `DOKS_CLUSTER_ID_PROD`
+- **Deploy Production:** Manual `workflow_dispatch` with confirmation gate. Requires `DOKS_CLUSTER_ID_PROD`, `MANAGED_PG_PASSWORD_PROD`, `REDIS_PASSWORD_PROD` secrets. Workflow + K8s overlay ready.
 - **Deploy Web to VPS:** `omni.khanect.com` — Docker build on VPS via `infra/docker/docker-compose.web.yml` + Traefik routing with Let's Encrypt TLS
 
 ### Known tech debt
@@ -193,7 +200,8 @@ Phases 1-7 complete. Phase 6 infrastructure provisioned: Managed PostgreSQL on D
 - Some live routes remain intentionally outside the OpenFGA surface (`mobile.upload.status`, schedule list endpoints), while patient self-read/edit is intentionally out of the active route surface, so docs and rollout checks must stay precise
 - The first staging `enforce` attempt should follow `.planning/phases/02-openfga-enforce-rollout/`, not ad hoc interpretation of older parity notes
 - `packages/api-client` validates the shared mobile contract through typecheck/build and downstream app tests, but still lacks dedicated runtime unit coverage
-- Staging deploy workflow is fully operational (CloudNativePG, K8s manifests, infra-config, GitHub Secrets, migrations, JWT keys, cert-manager, TLS ingress, DNS, network policies, Redis password all done)
+- Staging deploy workflow is fully operational (CloudNativePG, K8s manifests, infra-config, GitHub Secrets, migrations, JWT keys, cert-manager, TLS ingress, DNS, network policies, Redis password, Kong API keys all done)
+- Encore Cloud auto-deploy disabled (manual only) — self-hosted via DOKS; Encore Cloud test env has migration ordering issue (`tenants` table) but doesn't affect self-hosted deploys
 - Supabase migration to self-hosted: Complete — PG roles, shared migrations (9/9), JWT keys, cert-manager, TLS ingress at `db.khanect.com`, network policies all operational
 
 ## Secret Management
