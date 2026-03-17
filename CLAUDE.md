@@ -97,10 +97,10 @@ Phases 1-7 complete. Phase 6 infrastructure provisioned: Managed PostgreSQL on D
 - **Encore app ID corrected:** `khanect-backend-66p2` matches Encore Cloud dashboard, CI backend tests passing
 - **Production deploy workflow ready:** `deploy-production.yaml` (manual trigger + confirmation), production K8s overlay (3 replicas, PDB, topology spread), production infra-config template
 - **Encore Cloud auto-deploy disabled:** Switched to manual — self-hosted on DOKS via GitHub Actions
-- **PostgREST role grant fixed:** `GRANT anon, authenticated, service_role TO supabase_services;` added to CNPG bootstrap SQL, migration script, and one-shot hotfix script (`scripts/fix-postgrest-role-grant.sh`)
+- **PostgREST role grant fixed:** `GRANT anon, authenticated, service_role TO supabase_services;` added to CNPG bootstrap SQL, migration script, and applied on live cluster. PostgREST verified working: Kong → PostgREST → `SET ROLE anon` → RLS query returns data. Also fixed `supabase_services` password mismatch and cleaned up 15 stale ReplicaSets in supabase namespace.
 
 ### Remaining work
-- **PostgREST role grant — apply on live cluster:** Run `bash scripts/fix-postgrest-role-grant.sh` on staging, then `kubectl rollout restart deployment/postgrest -n supabase`
+- **JWT key alignment:** Kong consumer credentials and web app use old JWT keys (signed with different secret than PostgREST's current `JWT_SECRET`). Kong apikey auth works, but Bearer tokens must use keys from `supabase-jwt` K8s secret. Web app needs rebuild with correct ANON_KEY.
 - **Production cluster:** Provision DOKS production cluster, set `DOKS_CLUSTER_ID_PROD` + `MANAGED_PG_PASSWORD_PROD` + `REDIS_PASSWORD_PROD` secrets (workflow + overlay ready)
 - **Mobile EAS:** Store submit credentials (needs Apple/Google accounts) — **blocked**
 - **OpenFGA enforce:** Staging rehearsal and production cutover per `.planning/phases/02-openfga-enforce-rollout/` — **blocked** (needs external operator steps)
