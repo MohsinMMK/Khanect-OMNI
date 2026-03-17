@@ -3,6 +3,14 @@ name: Deploy Staging
 on:
   push:
     branches: [main, master]
+    paths:
+      - 'services/backend/**'
+      - 'infra/k8s/**'
+      - 'infra/terraform/**'
+      - 'scripts/apply-*.sh'
+      - 'scripts/generate-*.sh'
+      - 'supabase/migrations/**'
+      - '.github/workflows/deploy-staging.yaml'
 
 concurrency:
   group: deploy-staging
@@ -99,6 +107,8 @@ jobs:
       - name: Tag and push image
         working-directory: .
         run: |
+          # Re-authenticate right before push (token may have expired during build)
+          doctl registry login --expiry-seconds 600
           docker tag khanect-backend:${{ github.sha }} ${{ env.DOCR_REGISTRY }}/backend:${{ github.sha }}
           docker tag khanect-backend:${{ github.sha }} ${{ env.DOCR_REGISTRY }}/backend:staging
           docker push ${{ env.DOCR_REGISTRY }}/backend:${{ github.sha }}
