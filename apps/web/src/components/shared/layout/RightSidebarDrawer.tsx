@@ -48,16 +48,16 @@ export function RightSidebarDrawer({ persona }: RightSidebarDrawerProps) {
         </button>
       </div>
 
-      {/* Drawer - Floating panel with rounded corners */}
+      {/* Drawer - Floating panel with rounded corners, positioned left of slim sidebar */}
       <div
         className={cn(
-          "fixed top-20 bottom-4 right-4 z-40",
+          "fixed top-20 bottom-4 z-40",
           "rounded-xl shadow-2xl overflow-hidden",
           "bg-background border",
           "transition-all duration-200 ease-in-out",
           isOpen 
-            ? "opacity-100 visible translate-x-0" 
-            : "opacity-0 invisible translate-x-4"
+            ? "right-16 opacity-100 visible" 
+            : "right-12 opacity-0 invisible"
         )}
       >
         <div className="h-full w-fit">
