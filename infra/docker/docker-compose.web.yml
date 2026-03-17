@@ -6,7 +6,7 @@ services:
       dockerfile: infra/docker/web.Dockerfile
       args:
         NEXT_PUBLIC_SUPABASE_URL: https://db.khanect.com
-        NEXT_PUBLIC_SUPABASE_ANON_KEY: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoiYW5vbiIsImlzcyI6InN1cGFiYXNlIiwiaWF0IjoxNzczNzczNDQ2LCJleHAiOjIwODkxMzM0NDZ9.ntHR_RGieK9Ecd65krhPH95elUggk1vTsu7ZssDnnXU
+        NEXT_PUBLIC_SUPABASE_ANON_KEY: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoiYW5vbiIsImlzcyI6InN1cGFiYXNlIiwiaWF0IjoxNzczNzg3MzQ4LCJleHAiOjIwODkxNDczNDh9.IWXCqdIxOqBBp7JB0blnpWRyRWwv042e83LKAR35KlI
         NEXT_PUBLIC_API_URL: https://api.khanect.com
     restart: unless-stopped
     networks:
