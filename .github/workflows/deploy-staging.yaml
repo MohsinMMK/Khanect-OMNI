@@ -93,22 +93,17 @@ jobs:
         with:
           token: ${{ secrets.DIGITALOCEAN_ACCESS_TOKEN }}
 
-      - name: Log in to DOCR
-        working-directory: .
-        run: |
-          # Remove stale Docker credentials from previous runs
-          docker logout registry.digitalocean.com || true
-          # doctl registry login creates a short-lived registry token with push access
-          # Do NOT use "docker login" with the DO API token — it lacks registry write scope
-          doctl registry login --expiry-seconds 600
-          # Verify push access
-          docker pull ${{ env.DOCR_REGISTRY }}/backend:staging 2>/dev/null || echo "No existing image (first push)"
-
       - name: Tag and push image
         working-directory: .
         run: |
-          # Re-authenticate right before push (token may have expired during build)
-          doctl registry login --expiry-seconds 600
+          # Write Docker config directly from doctl (bypasses credential helpers)
+          # This is more reliable than doctl registry login on self-hosted runners
+          mkdir -p ~/.docker
+          doctl registry docker-config --read-write --expiry-seconds 600 > ~/.docker/config.json
+
+          # Verify credentials before push
+          docker pull ${{ env.DOCR_REGISTRY }}/backend:staging 2>/dev/null || echo "No existing image (first push)"
+
           docker tag khanect-backend:${{ github.sha }} ${{ env.DOCR_REGISTRY }}/backend:${{ github.sha }}
           docker tag khanect-backend:${{ github.sha }} ${{ env.DOCR_REGISTRY }}/backend:staging
           docker push ${{ env.DOCR_REGISTRY }}/backend:${{ github.sha }}
