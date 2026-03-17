@@ -52,11 +52,12 @@ export function RightSidebarDrawer({ persona }: RightSidebarDrawerProps) {
       <div
         className={cn(
           "fixed top-20 bottom-4 z-40",
+          "w-[480px]",
           "rounded-xl shadow-2xl overflow-hidden",
           "bg-background border",
           "transition-all duration-200 ease-in-out",
           isOpen 
-            ? "right-16 opacity-100 visible" 
+            ? "right-14 opacity-100 visible" 
             : "right-12 opacity-0 invisible"
         )}
       >
