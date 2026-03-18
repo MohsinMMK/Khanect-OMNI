@@ -335,7 +335,7 @@ Audio chunks → Decoder → [Speaker]
 
 ## Phase 11: Voice Gateway (LiveKit SFU)
 
-**Status:** `backend complete, deployed to staging` | Mobile client pending
+**Status:** `completed`
 **Phase Number:** 11
 
 **Objective:**
@@ -356,28 +356,45 @@ Replace raw WebSocket voice gateway with LiveKit SFU architecture for production
 
 **Key dependencies:** `server-sdk-go/v2 v2.16.0`, `protocol v1.45.0`, `pion/webrtc/v4 v4.2.6`
 
-### Frontend/Mobile (Pending)
+### Frontend/Mobile (Complete)
 
-| Task | Location | Details |
-|------|----------|---------|
-| Voice room hook | `apps/mobile-patient/src/hooks/useVoiceRoom.ts` | LiveKit room connection via `@livekit/react-native` |
-| Voice button | `apps/mobile-patient/src/components/voice/VoiceButton.tsx` | Floating action button to initiate call |
-| Voice call screen | `apps/mobile-patient/src/app/voice-call.tsx` | Full-screen voice UI with LiveKit |
-| Booking confirmation | `apps/mobile-patient/src/components/voice/BookingConfirmation.tsx` | Visual confirmation card overlay |
+| File | Description |
+|------|-------------|
+| `useVoiceRoom.ts` | LiveKit room connection hook via `@livekit/react-native` (replaces `useVoiceSocket.ts`) |
+| `VoiceButton.tsx` | Floating action button to initiate voice call |
+| `voice-call.tsx` | Full-screen voice call screen with LiveKit |
+| `BookingConfirmation.tsx` | Visual booking confirmation card overlay |
+| `types/voice.ts` | Cleaned up: removed WS types, added `VoiceTokenResponse`, `BookingPayload`, `DataMessage` |
+| `VoiceContext.tsx` | Updated to pass transcript/booking state |
+| `_layout.tsx` | VoiceProvider wrapper added |
+| `(tabs)/index.tsx` | VoiceButton FAB integrated |
 
-### Remaining Work
+**LiveKit deps:** `@livekit/react-native`, `@livekit/react-native-webrtc`, `livekit-client`
+**Note:** Requires development build (not Expo Go) — native WebRTC modules.
 
-- Mobile client LiveKit integration (`@livekit/react-native` SDK)
+### TTS Audio Publish (Complete)
+
+| File | Description |
+|------|-------------|
+| `audio_publish.go` | `AudioPublisher` interface definition |
+| `audio_publish_cgo.go` | `//go:build livekit_audio` — `PCMLocalTrack`, publishes Opus to room, converts S16LE→int16 samples. Requires `libopus-dev` + `libsoxr-dev` |
+| `audio_publish_stub.go` | `//go:build !livekit_audio` — noop stub, silently drops audio (transcripts still arrive via data channel) |
+
+- `publisherTTSHandler` replaces old `agentTTSHandler` — extracts PCM from WAV and writes to track
+- `synthesizeResponse`, `handleUtterance`, `processAudioLoop` updated to thread `audioPublisher` through
+- Deploy Docker image must add `apt-get install libopus-dev libsoxr-dev` and pass `-tags livekit_audio` to `go build`
+
+### Remaining Work (Infra Only)
+
 - LiveKit Cloud API keys (create project, request India region pinning)
 - Add `LIVEKIT_URL`, `LIVEKIT_API_KEY`, `LIVEKIT_API_SECRET` to GitHub Secrets + K8s secrets
-- TTS audio publish back to LiveKit (build-tag-guarded for Linux/DOKS where CGO is available)
 
 **Mapped requirements:**
 - `AGENT-02`: Voice Gateway (LiveKit replaces WebSocket)
 
 **Exit criteria:**
 - Backend: ✅ All tests pass, deployed to staging
-- Mobile: Pending — LiveKit React Native SDK integration
+- Mobile: ✅ LiveKit React Native SDK integration complete
 
 ---
 
@@ -698,25 +715,25 @@ Implement full Clinical, Billing, and Compliance agents with proper role-based a
 apps/mobile-patient/
 ├── src/
 │   ├── app/
-│   │   ├── voice-call.tsx              # Main voice call screen (LiveKit)
+│   │   ├── voice-call.tsx              # ✅ Phase 11 — Main voice call screen (LiveKit)
 │   │   ├── emergency.tsx               # Emergency screen (P0)
 │   │   └── voice-history.tsx           # Past voice sessions
 │   ├── components/
 │   │   └── voice/
-│   │       ├── VoiceButton.tsx         # FAB to start call
+│   │       ├── VoiceButton.tsx         # ✅ Phase 11 — FAB to start call
 │   │       ├── EmergencyScreen.tsx     # Emergency UI
-│   │       └── BookingConfirmation.tsx # Slot confirmation UI
+│   │       └── BookingConfirmation.tsx # ✅ Phase 11 — Slot confirmation UI
 │   ├── hooks/
-│   │   └── useVoiceRoom.ts            # LiveKit room connection
+│   │   └── useVoiceRoom.ts            # ✅ Phase 11 — LiveKit room connection
 │   ├── lib/
 │   │   ├── voice/
 │   │   │   ├── errors.ts               # Voice error handling
 │   │   │   └── analytics.ts            # Voice metrics
 │   │   └── feature-flags.ts            # Feature flag client
 │   ├── contexts/
-│   │   └── VoiceContext.tsx            # Global voice state
+│   │   └── VoiceContext.tsx            # ✅ Phase 11 — Global voice state (updated)
 │   └── stores/
-│       └── voiceStore.ts               # Zustand voice store
+│       └── voiceStore.ts               # Zustand voice store (reused unchanged)
 ├── assets/
 │   └── emergency/                      # Pre-recorded emergency audio
 └── app.json                            # Mic permission config
@@ -773,9 +790,9 @@ Phase 8 (Remove Retell) ✅
 Phase 9 (Session & Context) ✅ — backend reused by Phase 11
 Phase 10 (Sarvam Clients & CB) ✅ — backend reused by Phase 11
     ↓
-Phase 11 (LiveKit Voice Gateway) ✅ backend | ⏳ mobile pending
+Phase 11 (LiveKit Voice Gateway) ✅
     ↓
-Phase 12 (Escalation & Safety)
+Phase 12 (Escalation & Safety) ← next
     ↓
 Phase 13 (Adapters & Observability)
     ↓
@@ -784,9 +801,9 @@ Phase 14 (Exotel - Deferred)
 Phase 15+ (Clinical, Billing, Compliance Agents - Future)
 ```
 
-- Phases 8-10 completed, Phase 11 superseded the WebSocket transport from 9-10
-- Phase 11 backend deployed to staging; mobile LiveKit integration is next
-- Phase 12+ builds on Phase 11's LiveKit infrastructure
+- Phases 8-11 completed, Phase 11 superseded the WebSocket transport from 9-10
+- Phase 11 fully complete: backend deployed to staging, mobile LiveKit UI done, TTS audio publish done
+- Phase 12 is next, building on Phase 11's LiveKit infrastructure
 - Phase 14 (Exotel) is optional and can be added later without breaking changes
 - Phase 15+ (full agents) extends the platform with new capabilities
 

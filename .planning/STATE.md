@@ -1,16 +1,15 @@
 ---
 gsd_state_version: 1.0
-milestone: v1.1
-milestone_name: Agent Architecture Implementation
-current_phase: Phase 10
-status: Completed - Sarvam Clients and Circuit Breaker
-last_updated: "2026-03-12T06:00:00.000Z"
+milestone: v2.16
+milestone_name: milestone
+current_phase: Phase 11 (Complete)
+status: completed
+last_updated: "2026-03-18T12:54:07.150Z"
 progress:
-  total_phases: 13
-  completed_phases: 3
-  current_phase: 10
-  total_plans: 4
-  completed_plans: 4
+  total_phases: 14
+  completed_phases: 8
+  total_plans: 26
+  completed_plans: 29
 ---
 
 # Session State
@@ -22,30 +21,33 @@ See: .planning/PROJECT.md
 ## Position
 
 **Milestone:** v1.1 Agent Architecture Implementation
-**Current phase:** Phase 10
-**Status:** Phase 10 Complete - Ready for Voice Gateway
+**Current phase:** Phase 11 (Complete)
+**Status:** Phase 11 Complete - Ready for Escalation & Safety (Phase 12)
 
 ## Architecture Decision
 
-**Voice Type:** In-App Voice (WebSocket-based)
+**Voice Type:** In-App Voice (LiveKit SFU + WebRTC)
 - Patient speaks into mobile app microphone
-- Audio streams via WebSocket to backend
+- Audio streams via LiveKit room (WebRTC) to backend
 - NOT phone/PSTN based
 - NOT using Exotel for voice
 
 **Audio Flow:**
 ```
-Mobile App (Opus) → WebSocket → Server (opus→WAV) → Sarvam STT
-Sarvam TTS → WAV → Server → WebSocket → Mobile App
+Mobile App → LiveKit Room (WebRTC/Opus) → Go Agent (server-sdk-go/v2) → Sarvam STT → Genkit Pipeline → Sarvam TTS → LiveKit Room → Mobile App
 ```
 
 **Key Decisions:**
-1. Use `gorilla/websocket` via Encore raw endpoints (streaming APIs not available in Go)
-2. Mobile sends Opus (compressed), server converts to WAV for Sarvam
-3. Emergency escalation shows in-app screen (not phone call)
-4. Exotel deferred for future SMS/WhatsApp/phone integration
-5. Circuit breaker per service (STT/TTS isolated) using `sony/gobreaker`
-6. Mock mode for all clients when `AI_PROVIDER_MODE=mock`
+1. LiveKit SFU replaces gorilla/websocket — production-grade WebRTC infrastructure
+2. LiveKit handles WebRTC, STUN/TURN, codec negotiation, adaptive bitrate
+3. Mobile uses `@livekit/react-native` for room connection
+4. Agent joins rooms via `server-sdk-go/v2` — subscribes to patient audio tracks
+5. TTS audio published via PCMLocalTrack with `livekit_audio` build tag (requires libopus-dev + libsoxr-dev)
+6. Data channel for transcripts, state updates, and booking metadata
+7. Emergency escalation shows in-app screen (not phone call)
+8. Exotel deferred for future SMS/WhatsApp/phone integration
+9. Circuit breaker per service (STT/TTS isolated) using `sony/gobreaker`
+10. Mock mode for all clients when `AI_PROVIDER_MODE=mock`
 
 ## Role-to-Agent Access Matrix Alignment
 
@@ -77,25 +79,39 @@ This milestone implements:
 - Phase 14: Exotel integration (deferred)
 - Phase 15+: Full Clinical, Billing, Compliance agents per target matrix
 
-## Phase 10 Deliverables
+Phases 8-11 are now complete. Phase 11 replaced the WebSocket voice gateway (Phase 9) with LiveKit SFU architecture — WebRTC transport, server-side agent via server-sdk-go/v2, multi-step Genkit voice pipeline, and build-tag-guarded TTS audio publish. Mobile patient app has full LiveKit voice UI (VoiceButton FAB, voice-call screen, booking confirmation). All CI passing. Next: Phase 12 (Escalation and Safety).
+
+## Phase 11 Deliverables
 
 **Backend:**
-- `circuit_breaker.go` - Circuit breaker foundation with STT/TTS breakers
-- `stt_client.go` - Sarvam STT WebSocket client (saaras:v3)
-- `tts_client.go` - Sarvam TTS WebSocket client (bulbul:v3)
-- `language_detector.go` - Language detection with 0.7 threshold
-- `audio/decoder.go` - Opus → PCM/WAV decoder
-- `audio/encoder.go` - PCM → Opus encoder
-- `audio/wav.go` - WAV format utilities
-- All with comprehensive test coverage
+- `livekit_config.go` - LiveKit environment config
+- `livekit_token.go` - JWT token generation, room creation, agent dispatch
+- `livekit_agent.go` - Server-side agent: joins rooms, subscribes to audio, STT→Pipeline→TTS loop
+- `genkit_voice_pipeline.go` - Multi-step Genkit voice pipeline (intent classification → entity extraction → tool calling → response generation)
+- `audio_publish.go` - audioPublisher interface + publisherTTSHandler
+- `audio_publish_cgo.go` - PCMLocalTrack publisher (`//go:build livekit_audio`) — Opus encoding, S16LE→int16
+- `audio_publish_stub.go` - noop publisher (`//go:build !livekit_audio`) — transcripts via data channel only
+- 22 tests covering config, tokens, intent classification, pipeline, WAV helpers, agent lifecycle
+
+**Mobile:**
+- `useVoiceRoom.ts` - LiveKit room connection hook (replaces useVoiceSocket.ts)
+- `VoiceButton.tsx` - FAB for home screen
+- `voice-call.tsx` - Full-screen voice call screen
+- `BookingConfirmation.tsx` - Booking overlay card
+- Updated: `types/voice.ts`, `config/audio.ts`, `VoiceContext.tsx`, `_layout.tsx`, `(tabs)/index.tsx`
 
 **Requirements Completed:**
-- AGENT-03: Sarvam STT Client ✅
-- AGENT-04: Sarvam TTS Client ✅
-- AGENT-09: Circuit Breaker and Resilience ✅
+- AGENT-02: Voice Gateway (LiveKit) ✅
+- AGENT-03: Sarvam STT Client ✅ (Phase 10, reused)
+- AGENT-04: Sarvam TTS Client ✅ (Phase 10, reused)
+- AGENT-09: Circuit Breaker ✅ (Phase 10, reused)
 
 ## Session Log
 
+- 2026-03-18: **Phase 11 Fully Complete** - LiveKit backend + mobile UI + TTS audio publish. All CI passing.
+- 2026-03-18: Build tag fix — custom `livekit_audio` instead of `cgo` to avoid CI failures on Linux without libopus
+- 2026-03-18: TTS audio publish — build-tag-guarded PCMLocalTrack publisher
+- 2026-03-18: Mobile LiveKit voice UI — useVoiceRoom, VoiceButton, voice-call screen, BookingConfirmation
 - 2026-03-12: **Phase 10 Complete** - Sarvam STT/TTS clients, circuit breaker, audio encoder/decoder
 - 2026-03-12: **Phase 9 Complete** - Voice session management, context manager, mobile WebSocket foundation
 - 2026-03-12: **Phase 8 Complete** - Retell integration removed, foundation migrations created (003, 004)
