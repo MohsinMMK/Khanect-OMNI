@@ -1,508 +1,333 @@
-# Khanect OMNI Health - Architecture Document
+# ARCHITECTURE.md - Khanect OMNI System Architecture
 
-> **Document Type:** Technical Architecture Reference  
-> **Last Updated:** 2026-03-16  
-> **Scope:** Full-stack multi-tenant hospital management platform
-
----
-
-## Table of Contents
-
-1. [Pattern Overview](#1-pattern-overview)
-2. [Architecture Layers](#2-architecture-layers)
-3. [Data Flows](#3-data-flows)
-4. [Key Abstractions](#4-key-abstractions)
-5. [Entry Points](#5-entry-points)
-6. [Cross-Cutting Concerns](#6-cross-cutting-concerns)
+> **System Design Document** — Architecture patterns, layers, data flows, and key abstractions.
+> Last updated: 2026-03-18
 
 ---
 
-## 1. Pattern Overview
+## 1. Overview
 
-### 1.1 System Architecture
+Khanect OMNI is a multi-tenant hospital management platform serving 5-10 hospitals in Hyderabad, India. The architecture follows a **modular monolith** pattern with clear separation of concerns across multiple technology stacks.
 
-Khanect OMNI Health is a **multi-tenant SaaS platform** designed for hospital management in India, specifically targeting 5-10 hospitals in Hyderabad. The architecture follows a **modular monolith** pattern with clear separation of concerns.
+### 1.1 Core Principles
+
+| Principle | Implementation |
+|-----------|---------------|
+| **Multi-tenancy** | Hospital-level RLS isolation via PostgreSQL |
+| **Zero-trust security** | JWT validation + OpenFGA fine-grained authorization |
+| **Compliance-first** | DPDP Act 2023 — all patient data in India (BLR1) |
+| **Type safety** | End-to-end TypeScript + Zod schemas + Go static types |
+| **API-first** | tRPC for internal, REST compatibility for AI/voice endpoints |
+
+---
+
+## 2. High-Level Architecture
 
 ```
 ┌─────────────────────────────────────────────────────────────────────────────┐
-│                           CLIENT LAYER                                      │
-│  ┌──────────────┐  ┌──────────────┐  ┌──────────────┐                      │
-│  │   Web App    │  │Mobile Patient│  │ Mobile Staff │                      │
-│  │  (Next.js)   │  │   (Expo)     │  │   (Expo)     │                      │
-│  └──────┬───────┘  └──────┬───────┘  └──────┬───────┘                      │
-└─────────┼─────────────────┼─────────────────┼──────────────────────────────┘
-          │                 │                 │
-          └─────────────────┼─────────────────┘
-                            │ HTTPS/WebSocket
-┌───────────────────────────▼─────────────────────────────────────────────────┐
-│                          API GATEWAY                                        │
-│  ┌─────────────────────────────────────────────────────────────────────┐   │
-│  │                    Next.js API Routes                               │   │
-│  │  ┌──────────────┐  ┌──────────────┐  ┌──────────────┐              │   │
-│  │  │  /api/trpc/* │  │ /api/ai/*    │  │ /api/health  │              │   │
-│  │  │  (tRPC)      │  │ (AI Compat)  │  │  (Health)    │              │   │
-│  │  └──────┬───────┘  └──────┬───────┘  └──────────────┘              │   │
-│  └─────────┼─────────────────┼────────────────────────────────────────┘   │
-└────────────┼─────────────────┼──────────────────────────────────────────────┘
-             │                 │
-             │                 └──────────────────────┐
-             │                                        │
-┌────────────▼────────────────────────────────────────▼──────────────────────┐
-│                         SERVICE LAYER                                       │
-│  ┌─────────────────────────────────────────────────────────────────────┐   │
-│  │                    Go Encore Backend (13 Services)                  │   │
-│  │  ┌────────┬────────┬────────┬────────┬────────┬────────┬────────┐  │   │
-│  │  │  auth  │ tenant │  rbac  │patients│appoint │ billing│inventory│  │   │
-│  │  └────────┴────────┴────────┴────────┴────────┴────────┴────────┘  │   │
-│  │  ┌────────┬────────┬────────┬────────┬────────┬────────┐            │   │
-│  │  │ reports│  abdm  │  jobs  │observab│security│ agent  │            │   │
-│  │  └────────┴────────┴────────┴────────┴────────┴────────┘            │   │
-│  └─────────────────────────────────────────────────────────────────────┘   │
-└─────────────────────────────────────────────────────────────────────────────┘
-                                      │
-┌─────────────────────────────────────▼───────────────────────────────────────┐
-│                          DATA LAYER                                         │
-│  ┌─────────────────┐  ┌─────────────────┐  ┌─────────────────┐             │
-│  │   PostgreSQL    │  │     Redis       │  │   OpenFGA       │             │
-│  │  (CloudNativePG)│  │  (In-cluster)   │  │  (Fine-grained  │             │
-│  │   9 databases   │  │                 │  │   auth model)   │             │
-│  └─────────────────┘  └─────────────────┘  └─────────────────┘             │
-└─────────────────────────────────────────────────────────────────────────────┘
+│                              CLIENT LAYER                                    │
+├─────────────────┬─────────────────┬─────────────────┬───────────────────────┤
+│   Web Dashboard │  Patient Mobile │   Staff Mobile  │    External APIs      │
+│   (Next.js 16)  │   (Expo 55)     │   (Expo 55)     │    (ABDM/FHIR)        │
+└────────┬────────┴────────┬────────┴────────┬────────┴───────────┬───────────┘
+         │                 │                 │                    │
+         └─────────────────┴────────┬────────┴────────────────────┘
+                                    │
+                    ┌───────────────▼────────────────┐
+                    │      Next.js API Routes        │
+                    │    /api/trpc/*  /api/ai/*      │
+                    └───────────────┬────────────────┘
+                                    │
+         ┌──────────────────────────┼──────────────────────────┐
+         │                          │                          │
+┌────────▼─────────┐    ┌───────────▼────────────┐   ┌────────▼─────────┐
+│   tRPC Routers   │    │   AI/Voice Gateway     │   │  ABDM Adapter    │
+│  (apps/web/src)  │    │  (Go agent service)    │   │  (lib/abdm/)     │
+└────────┬─────────┘    └───────────┬────────────┘   └────────┬─────────┘
+         │                          │                         │
+         │              ┌───────────▼────────────┐            │
+         │              │   LiveKit WebRTC       │            │
+         │              │   Voice Pipeline       │            │
+         │              └───────────┬────────────┘            │
+         │                          │                         │
+         └──────────────────────────┼─────────────────────────┘
+                                    │
+┌───────────────────────────────────▼───────────────────────────────────────┐
+│                         BACKEND LAYER (Go + Encore)                        │
+│  ┌─────────┬─────────┬─────────┬─────────┬─────────┬──────────────────┐  │
+│  │  Auth   │ Tenant  │ Patients│Appts    │ Billing │      Agent       │  │
+│  │ Service │ Service │ Service │Service  │ Service │     Service      │  │
+│  └────┬────┴────┬────┴────┬────┴────┬────┴────┬────┴────────┬─────────┘  │
+│       │         │         │         │         │             │            │
+│       └─────────┴─────────┴────┬────┴─────────┴─────────────┘            │
+│                                │                                         │
+│                    ┌───────────▼────────────┐                             │
+│                    │   Encore.go Runtime    │                             │
+│                    │ (RPC, Tracing, Secrets)│                             │
+│                    └───────────┬────────────┘                             │
+└────────────────────────────────┼─────────────────────────────────────────┘
+                                 │
+┌────────────────────────────────▼─────────────────────────────────────────┐
+│                           DATA LAYER                                       │
+│  ┌──────────────┐  ┌──────────────┐  ┌──────────────┐  ┌──────────────┐  │
+│  │  PostgreSQL  │  │    Redis     │  │  OpenFGA     │  │   LiveKit    │  │
+│  │  (CNPG 16)   │  │  (in-cluster)│  │  (pending)   │  │    Cloud     │  │
+│  └──────────────┘  └──────────────┘  └──────────────┘  └──────────────┘  │
+└──────────────────────────────────────────────────────────────────────────┘
 ```
 
-### 1.2 Technology Stack
-
-| Layer | Technology | Version | Purpose |
-|-------|-----------|---------|---------|
-| Web Frontend | Next.js | 16.1.6 | React framework with App Router |
-| Web UI | React | 19.2.4 | UI library |
-| Mobile | Expo | 55.0.5 | React Native platform |
-| Backend | Go | 1.24.1 | Service implementation |
-| Backend Framework | Encore.go | 1.52.1 | Modular monolith framework |
-| AI Runtime | Genkit | 1.4.0 | AI/ML orchestration |
-| Database | PostgreSQL | 16 | Primary data store |
-| Cache | Redis | 7.4 | Session & rate limiting |
-| Auth | OpenFGA | - | Fine-grained authorization |
-| Package Manager | pnpm | - | Monorepo package management |
-| Build System | Nx | 22.5.4 | Task orchestration |
-
-### 1.3 Monorepo Structure
-
-The project uses **pnpm workspaces** with **Nx** for task orchestration:
-
-- **Apps:** `apps/web`, `apps/mobile-patient`, `apps/mobile-staff`
-- **Packages:** `packages/api-client`, `packages/shared`
-- **Services:** `services/backend/*` (Go Encore services)
-
 ---
 
-## 2. Architecture Layers
+## 3. System Layers
 
-### 2.1 Presentation Layer
+### 3.1 Web Layer (Next.js 16)
 
-**Purpose:** User interface rendering and interaction handling
+**Location:** `apps/web/src/`
 
-**Location:** 
-- Web: `apps/web/src/app/` (Next.js App Router)
-- Mobile: `apps/mobile-*/src/app/` (Expo Router)
+| Component | Purpose | Key Files |
+|-----------|---------|-----------|
+| **App Router** | File-based routing with layouts | `app/(dashboard)/`, `app/(provider)/`, `app/(facilities)/`, `app/(fulfillment)/` |
+| **API Routes** | tRPC handler + AI compatibility | `app/api/trpc/[trpc]/route.ts`, `app/api/ai/chat/route.ts` |
+| **Middleware** | JWT parsing, tenant headers | `middleware/index.ts` |
+| **Edge Runtime** | Auth at the edge | `app/auth/callback/route.ts` |
 
-**Contains:**
-- Page components (`page.tsx`)
-- Layout components (`layout.tsx`)
-- React Native screens
-- Client-side state management
+**Route Groups (Persona-based):**
 
-**Key Files:**
-| File | Purpose |
-|------|---------|
-| `apps/web/src/app/(dashboard)/layout.tsx` | Dashboard layout wrapper |
-| `apps/web/src/app/(dashboard)/dashboard/page.tsx` | Main dashboard page |
-| `apps/web/src/app/(auth)/login/page.tsx` | Authentication pages |
-| `apps/web/src/app/page.tsx` | Landing/marketing page |
+| Route Group | Persona | Layout |
+|-------------|---------|--------|
+| `(dashboard)` | Admin/Super Admin | `UniversalLayout persona="admin"` |
+| `(provider)` | Doctors/Nurses | `UniversalLayout persona="provider"` |
+| `(facilities)` | Facilities staff | `UniversalLayout persona="facilities"` |
+| `(fulfillment)` | Lab/Pharmacy | `UniversalLayout persona="fulfillment"` |
+| `(auth)` | Unauthenticated | Minimal layout |
 
-**Depends On:**
-- API Layer (tRPC clients)
-- Shared UI components
-- Feature modules
-
-**Used By:**
-- End users (web browsers)
-- Mobile app users (iOS/Android)
-
----
-
-### 2.2 API Layer
-
-**Purpose:** HTTP request handling, routing, and protocol translation
+### 3.2 tRPC Layer
 
 **Location:** `apps/web/src/server/trpc/`
 
-**Contains:**
-- tRPC router definitions
-- Procedure implementations
-- Input/output validation (Zod)
-- API middleware
+```
+Request → tRPC Handler → Context Factory → Procedure Pipeline → Service Module
+                              ↓
+                    ┌────────┴────────┐
+                    ↓                 ↓
+              JWT Decode      Tenant Resolution
+              Supabase Auth   Role Resolution
+```
 
-**Key Files:**
-| File | Purpose |
-|------|---------|
-| `apps/web/src/server/trpc/trpc.ts` | tRPC initialization, procedures |
-| `apps/web/src/server/trpc/context.ts` | Request context creation |
-| `apps/web/src/server/trpc/router.ts` | Main router composition |
-| `apps/web/src/server/trpc/routers/schedule.ts` | Schedule domain router |
-| `apps/web/src/server/trpc/routers/mobile.ts` | Mobile API router |
-| `apps/web/src/server/trpc/routers/abdm.ts` | ABDM integration router |
-| `apps/web/src/server/trpc/routers/dashboard.ts` | Dashboard data router |
+**Procedure Types:**
 
-**Router Structure:**
 ```typescript
-// apps/web/src/server/trpc/trpc.ts
-export const publicProcedure = t.procedure
-export const authedProcedure = publicProcedure.use(enforceAuthenticated)
-export const tenantProcedure = authedProcedure.use(enforceTenantContext)
-export function roleProcedure(roles: readonly string[])
+// Public - no auth required
+publicProcedure
+
+// Authenticated - must have valid JWT
+authedProcedure
+
+// Tenant-scoped - must have tenant context
+tenantProcedure
+
+// Role-gated - specific role required
+roleProcedure(['admin', 'provider'])
 ```
 
-**Depends On:**
-- Service Layer (feature modules)
-- Data Layer (Supabase clients)
-- Auth Layer (OpenFGA helpers)
+**Router Composition:**
 
-**Used By:**
-- Presentation Layer (tRPC client hooks)
-- Mobile apps (via tRPC contract)
-- External AI agents (REST compatibility endpoints)
+| Router | Domain | File |
+|--------|--------|------|
+| `dashboard` | Control tower, analytics | `routers/dashboard.ts` |
+| `schedule` | Appointments, calendar | `routers/schedule.ts` |
+| `mobile` | Mobile app contract | `routers/mobile.ts` |
+| `abdm` | Health data exchange | `routers/abdm.ts` |
+
+### 3.3 Service Layer (lib/)
+
+**Location:** `apps/web/src/lib/`
+
+Service modules encapsulate business logic and external integrations:
+
+| Module | Purpose | Key Exports |
+|--------|---------|-------------|
+| `auth/` | Authentication & OpenFGA | `authorizeAccess()`, `useAuth()`, token manager |
+| `schedule/` | Appointment logic | `ScheduleService`, mappers, authorization |
+| `supabase/` | Database clients | `createClient()` (server/browser/service-role) |
+| `trpc/` | Client setup | `api` client, React provider |
+| `errors/` | Error handling | `SafeMessage`, error boundaries, correlation IDs |
+| `mobile/` | Mobile backend | Sync, upload, task services |
+| `abdm/` | Health exchange | FHIR mapper, ABDM adapter |
+| `compliance/` | Audit & consent | `AuditLogger`, `ConsentManager` |
+| `observability/` | Telemetry | API telemetry, logging |
+| `redis/` | Caching | Redis client |
+| `config/` | Environment | `env.ts` with validation |
+| `features/` | Feature flags | `FeatureFlagPanel`, i18n |
+
+### 3.4 Feature Layer
+
+**Location:** `apps/web/src/features/`
+
+Feature-based organization following **Clean Architecture** principles:
+
+```
+features/{domain}/
+├── components/        # React components (UI layer)
+│   └── __tests__/     # Component tests
+├── pages/             # Page-level components
+├── hooks/             # React hooks
+├── lib/               # Domain logic (pure functions)
+├── services/          # External service calls
+├── types/             # TypeScript types
+└── index.ts           # Public API
+```
+
+| Feature | Domain | Components |
+|---------|--------|------------|
+| `auth/` | Login, signup, RBAC | `TenantContext`, auth hooks |
+| `billing/` | Invoices, payments | `BillingPage`, `InvoiceTable` |
+| `dashboard/` | Control tower | `DashboardPageClient`, `StatsCards`, `Timeline` |
+| `documents/` | File management | `DocumentsPage` |
+| `facilities/` | Facilities mgmt | `JobStream`, `PriorityAlert` |
+| `fulfillment/` | Lab/pharmacy | `KanbanBoard`, `ServiceQueue` |
+| `patients/` | Patient records | `PatientDetailsPageContent`, clinical charts |
+| `provider/` | Provider view | `PatientCardStack`, `TaskStream` |
+| `schedule/` | Calendar | `SchedulePageContent`, timeline views |
+| `settings/` | User preferences | `SettingsTabs`, `AppearanceTab` |
+| `staff/` | Staff management | `StaffPageContent` |
+| `statistics/` | Analytics | Multi-tab analytics with charts |
+
+### 3.5 Backend Layer (Go + Encore)
+
+**Location:** `services/backend/`
+
+Encore.go provides:
+- Service discovery and RPC
+- Secret management
+- Distributed tracing
+- Infrastructure provisioning
+
+**Service Structure:**
+
+```
+services/backend/
+├── {service}/
+│   ├── service.go           # Service definition + API methods
+│   ├── *.go                 # Domain logic
+│   ├── *_test.go            # Unit tests
+│   ├── migrations/          # Database migrations
+│   │   ├── {NNN}_{name}.up.sql
+│   │   └── {NNN}_{name}.down.sql
+│   └── encore.gen.go        # Generated (gitignored)
+```
+
+| Service | Responsibility | Key Files |
+|---------|---------------|-----------|
+| `auth/` | JWT validation, session mgmt | `verifier.go`, `middleware.go` |
+| `tenant/` | Multi-tenancy, isolation | `context.go`, `middleware.go` |
+| `rbac/` | Role-based permissions | `checker.go`, `permissions.go` |
+| `patients/` | Patient CRUD | `patient.go`, `service.go` |
+| `appointments/` | Scheduling | `appointment.go`, `booking.go` |
+| `billing/` | Payments, invoices | `billing.go` |
+| `inventory/` | Stock management | `inventory.go` |
+| `jobs/` | Background jobs | `worker.go`, `agent_adapter.go` |
+| `abdm/` | Health data exchange | `client.go`, `fhir-mapper.go` |
+| `reports/` | Reporting | `reports.go` |
+| `agent/` | AI/Voice gateway | 26 Go files (see AI section) |
+| `observability/` | Monitoring | `logging.go`, `metrics.go` |
+| `security/` | JWT, replay protection | `jwt/`, `redis_client.go` |
 
 ---
 
-### 2.3 Service Layer
+## 4. Data Flow
 
-**Purpose:** Business logic implementation and domain operations
+### 4.1 Web → Database Flow
 
-**Location:**
-- Web: `apps/web/src/lib/`, `apps/web/src/features/`
-- Backend: `services/backend/*`
+```
+┌─────────────┐     ┌──────────────┐     ┌──────────────┐     ┌──────────────┐
+│   Browser   │────▶│  Next.js App │────▶│  tRPC Router │────▶│    Supabase  │
+│             │◀────│   (App Dir)  │◀────│   (Server)   │◀────│  (Postgres)  │
+└─────────────┘     └──────────────┘     └──────────────┘     └──────────────┘
+                           │                    │
+                           │              ┌─────┴─────┐
+                           │              ↓           ↓
+                           │      Service Module  OpenFGA Auth
+                           │      (lib/schedule/) (authorizeAccess)
+                           │
+                    ┌──────▼──────┐
+                    │  Go Backend │
+                    │ (Encore RPC)│
+                    └──────┬──────┘
+                           │
+                    ┌──────▼──────┐
+                    │   CNPG DB   │
+                    └─────────────┘
+```
 
-**Web Feature Modules (`apps/web/src/features/`):**
-| Module | Purpose | Key Files |
-|--------|---------|-----------|
-| `auth/` | Authentication flows | `hooks/useSignOut.ts`, `services/clientAuthService.ts` |
-| `billing/` | Invoice & payments | `components/BillingPage.tsx`, `components/InvoiceTable.tsx` |
-| `dashboard/` | Control tower UI | `components/DashboardPageClient.tsx`, `components/StatsBentoCards.tsx` |
-| `patients/` | Patient management | `pages/PatientDetailsPageContent.tsx`, `components/clinical/` |
-| `provider/` | Doctor interface | `components/PatientCardStack.tsx`, `components/TaskStream.tsx` |
-| `schedule/` | Appointment scheduling | `components/SchedulePageContent.tsx`, `lib/scheduleApi.ts` |
-| `settings/` | User preferences | `pages/SettingsPageContent.tsx`, `components/*Tab.tsx` |
-| `statistics/` | Analytics & reports | `components/overview/`, `components/clinical/`, `components/financial/` |
-| `facilities/` | Facilities mgmt | `components/JobStream.tsx`, `components/PriorityAlert.tsx` |
-| `fulfillment/` | Service fulfillment | `components/KanbanBoard.tsx`, `lib/board-adapter.ts` |
-| `documents/` | Document handling | `components/DocumentsPage.tsx` |
+### 4.2 AI/Voice Flow (LiveKit)
 
-**Backend Services (`services/backend/`):**
-| Service | Files | Purpose |
-|---------|-------|---------|
-| `agent/` | 22 Go files, 14 test files | AI orchestration & Genkit integration |
-| `auth/` | `api.go`, `middleware.go`, `service.go` | JWT validation, authentication |
-| `tenant/` | `context.go`, `middleware.go`, `repository.go` | Multi-tenant isolation |
-| `rbac/` | `checker.go`, `middleware.go`, `permissions.go`, `roles.go` | Role-based access |
-| `patients/` | `patient.go`, `service.go` | Patient domain logic |
-| `appointments/` | `appointment.go`, `service.go` | Scheduling logic |
-| `billing/` | `billing.go`, `service.go` | Invoice & payment logic |
-| `inventory/` | `inventory.go`, `service.go` | Stock management |
-| `reports/` | `reports.go`, `service.go` | Report generation |
-| `abdm/` | `client.go`, `service.go`, `security.go` | ABDM (Ayushman Bharat) integration |
-| `jobs/` | `api.go`, `worker.go`, `repository.go`, `agent_adapter.go` | Async job processing |
-| `security/` | `jwt/`, `redis_client.go` | Security utilities |
-| `observability/` | `auth/`, `logging.go`, `metrics.go` | Monitoring & alerting |
+```
+Mobile App ──▶ POST /api/ai/voice/token ──▶ Go Agent Service
+                                                  │
+                                                  ▼
+                                         ┌──────────────────┐
+                                         │  LiveKit Cloud   │
+                                         │  (WebRTC/SFU)    │
+                                         └────────┬─────────┘
+                                                  │
+                          ┌───────────────────────┼───────────────────────┐
+                          │                       │                       │
+                          ▼                       ▼                       ▼
+                   Patient Audio            Agent Joins              TTS Audio
+                   (Microphone)              Room                    Playback
+                                                  │
+                    ┌─────────────────────────────┼─────────────────────────────┐
+                    │                             ▼                             │
+                    │  ┌─────────────────────────────────────────────────────┐  │
+                    │  │              Genkit Voice Pipeline                  │  │
+                    │  │  ┌──────────┐  ┌──────────┐  ┌──────────┐           │  │
+                    │  │  │  Intent  │─▶│ Entities │─▶│  Tools   │           │  │
+                    │  │  │Classifier│  │Extraction│  │  Call    │           │  │
+                    │  │  └──────────┘  └──────────┘  └──────────┘           │  │
+                    │  │        │                                    │        │  │
+                    │  │        └────────────────────────────────────┘        │  │
+                    │  │                          │                          │  │
+                    │  │                          ▼                          │  │
+                    │  │              ┌─────────────────────┐                │  │
+                    │  │              │  Response Generator │                │  │
+                    │  │              │  (Gemini 2.5 Flash) │                │  │
+                    │  │              └─────────────────────┘                │  │
+                    │  └─────────────────────────────────────────────────────┘  │
+                    │                              │                            │
+                    │                              ▼                            │
+                    │  ┌─────────────────────────────────────────────────────┐  │
+                    │  │              audio_publish_cgo.go                     │  │
+                    │  │         (PCMLocalTrack + Opus encoding)               │  │
+                    │  └─────────────────────────────────────────────────────┘  │
+                    └───────────────────────────────────────────────────────────┘
+```
 
-**Depends On:**
-- Data Layer (database clients)
-- Auth Layer (permission checks)
+### 4.3 Mobile Sync Flow
 
-**Used By:**
-- API Layer (tRPC routers)
-- AI Agent (via adapter pattern)
+```
+Mobile App ──▶ tRPC (mobile router) ──▶ Delta Sync Engine
+                                               │
+                         ┌─────────────────────┼─────────────────────┐
+                         ▼                     ▼                     ▼
+                    Sync Queue            Conflict Res.          Background
+                    (SQLite)              (last-write-wins)      Jobs (Go)
+                         │                     │                     │
+                         └─────────────────────┴─────────────────────┘
+                                               │
+                                               ▼
+                                         Supabase DB
+                                      (with RLS policies)
+```
 
 ---
 
-### 2.4 Data Layer
+## 5. Key Abstractions
 
-**Purpose:** Data persistence, retrieval, and access control
+### 5.1 tRPC Context
 
-**Location:**
-- Web: `apps/web/src/lib/supabase/`
-- Backend: Service-specific repositories
-- Shared: `supabase/migrations/`
-
-**Key Files:**
-| File | Purpose |
-|------|---------|
-| `apps/web/src/lib/supabase/client.ts` | Browser Supabase client |
-| `apps/web/src/lib/supabase/server.ts` | Server-side Supabase client |
-| `apps/web/src/lib/supabase/service-role.ts` | Admin operations client |
-| `packages/shared/src/supabase/client.ts` | Shared Supabase utilities |
-
-**Database Architecture:**
-- **CloudNativePG** in-cluster on DOKS BLR1
-- **9 databases:** agent, abdm, appointments, auth, billing, inventory, jobs, patients, reports, supabase_web
-- **Shared migrations:** `supabase/migrations/` (28+ migrations)
-- **Per-service migrations:** `services/backend/*/migrations/`
-
-**Row Level Security (RLS):**
-All tables enforce tenant isolation via PostgreSQL RLS policies:
-```sql
-CREATE POLICY tenant_isolation ON patients
-  USING (tenant_id = current_setting('app.current_tenant')::UUID);
-```
-
-**Depends On:**
-- PostgreSQL (CloudNativePG)
-- Redis (session/cache)
-
-**Used By:**
-- Service Layer (repositories)
-- Auth Layer (user/tenant lookups)
-
----
-
-### 2.5 Auth Layer
-
-**Purpose:** Identity verification and authorization enforcement
-
-**Location:**
-- Web: `apps/web/src/lib/auth/`, `apps/web/src/middleware/`
-- Backend: `services/backend/auth/`, `services/backend/rbac/`, `services/backend/tenant/`
-- Config: `config/openfga/`
-
-**Key Files:**
-| File | Purpose |
-|------|---------|
-| `apps/web/src/middleware/index.ts` | Next.js auth middleware (516 lines) |
-| `apps/web/src/lib/auth/openfga.ts` | OpenFGA `authorizeAccess()` helper |
-| `apps/web/src/lib/auth/role-capabilities.ts` | Role-to-capability mapping |
-| `apps/web/src/lib/auth/token-manager.ts` | JWT token handling |
-| `apps/web/src/lib/auth/session-provider.tsx` | React auth context |
-| `services/backend/auth/middleware.go` | Go JWT middleware |
-| `services/backend/rbac/permissions.go` | RBAC permission definitions |
-| `config/openfga/authorization-model.fga` | OpenFGA authorization model |
-
-**Three-Layer Auth System:**
-
-1. **Supabase Auth (Identity):** JWT issuance with custom claims
-2. **OpenFGA (Fine-grained):** Relationship-based authorization
-3. **RBAC (Application):** Role capability checks
-
-**OpenFGA Model Types:**
-```
-type user
-type tenant
-  relations: member, admin, provider, receptionist, fulfillment, patient
-type patient
-  relations: tenant, self_user, assigned_provider, can_read, can_edit_clinical
-type appointment
-  relations: tenant, patient, assigned_provider, can_update
-```
-
-**Depends On:**
-- Data Layer (user/tenant lookups)
-- OpenFGA API
-
-**Used By:**
-- All layers for permission checks
-
----
-
-## 3. Data Flows
-
-### 3.1 Web Request Flow
-
-```
-┌──────────┐     ┌──────────┐     ┌──────────┐     ┌──────────┐     ┌──────────┐
-│  Browser │────▶│  Traefik │────▶│ Next.js  │────▶│  tRPC    │────▶│ Service  │
-│          │     │  (VPS)   │     │  App     │     │  Router  │     │  Layer   │
-└──────────┘     └──────────┘     └────┬─────┘     └────┬─────┘     └────┬─────┘
-                                       │                │                │
-                                       ▼                ▼                ▼
-                                  ┌──────────┐     ┌──────────┐     ┌──────────┐
-                                  │Middleware│     │  Context │     │ Supabase │
-                                  │   Auth   │     │  Create  │     │   Query  │
-                                  └──────────┘     └──────────┘     └──────────┘
-```
-
-**Step-by-Step:**
-
-1. **Browser Request:** User navigates to `/dashboard` or calls API
-2. **Traefik Routing:** Reverse proxy routes to Next.js container (port 3000)
-3. **Middleware Auth (`apps/web/src/middleware/index.ts`):**
-   - Validates JWT from cookie/header
-   - Checks role-based route access
-   - Injects `X-Tenant-ID`, `X-User-ID`, `X-Correlation-ID` headers
-4. **Next.js Routing:** App Router directs to page or API route
-5. **tRPC Router (`apps/web/src/server/trpc/[trpc]/route.ts`):**
-   - Creates context via `createTrpcContext()`
-   - Extracts `userId`, `tenantId`, `role`, `patientId`
-6. **Procedure Execution:**
-   - Validates input with Zod schemas
-   - Calls `authorizeAccess()` for OpenFGA checks
-   - Invokes service layer functions
-7. **Service Layer:**
-   - Applies business logic
-   - Queries Supabase with RLS
-8. **Response:** JSON response → tRPC → Client
-
----
-
-### 3.2 Mobile Request Flow
-
-```
-┌──────────┐     ┌──────────┐     ┌──────────┐     ┌──────────┐     ┌──────────┐
-│   App    │────▶│  tRPC    │────▶│ Next.js  │────▶│  tRPC    │────▶│ Backend  │
-│ (Expo)   │     │ Contract │     │  API     │     │  Router  │     │ Services │
-└──────────┘     └──────────┘     └──────────┘     └──────────┘     └──────────┘
-```
-
-**Step-by-Step:**
-
-1. **Mobile App:** Expo app calls tRPC procedure via shared contract
-2. **tRPC Contract (`packages/api-client/src/mobile-contract.ts`):**
-   - Type-safe API definitions
-   - Shared between mobile and web
-3. **Next.js API:** `/api/trpc/*` handles request
-4. **Mobile Router (`apps/web/src/server/trpc/routers/mobile.ts`):**
-   - Mobile-specific procedures
-   - Optimized for app usage patterns
-5. **Backend Integration:** Calls Go services for heavy operations
-
----
-
-### 3.3 AI Request Flow
-
-```
-┌──────────┐     ┌──────────┐     ┌──────────┐     ┌──────────┐     ┌──────────┐
-│  Retell  │────▶│  Agent   │────▶│  Triage  │────▶│   Go     │────▶│ Service  │
-│  Voice   │     │   API    │     │  Router  │     │  Genkit  │     │ Adapters │
-└──────────┘     └────┬─────┘     └──────────┘     └──────────┘     └────┬─────┘
-                      │                                                   │
-                      ▼                                                   ▼
-               ┌──────────┐                                         ┌──────────┐
-               │  Safety  │                                         │appointments│
-               │  Check   │                                         │ patients  │
-               └──────────┘                                         │   jobs    │
-                                                                    └──────────┘
-```
-
-**Step-by-Step:**
-
-1. **Incoming Request:** Retell voice gateway or direct HTTP to `/api/ai/*`
-2. **Agent API (`services/backend/agent/api.go`):**
-   - `QueryAgent()` - Synchronous queries
-   - `QueryAgentStream()` - Streaming responses
-   - Identity resolution via `resolveIdentity()`
-3. **Safety Check (`services/backend/agent/safety.go`):**
-   - `DetectSensitiveContent()` - PII detection
-   - `SanitizeInput()` - Input validation
-4. **Triage Router (`services/backend/agent/triage.go`):**
-   - Intent classification
-   - Agent selection (triage, booking, clinical)
-5. **Genkit Runtime (`services/backend/agent/genkit.go`):**
-   - Model selection (deterministic fallback if AI unavailable)
-   - Prompt construction
-6. **Tool Execution (`services/backend/agent/tools.go`):**
-   - Tool catalog lookup
-   - Permission validation
-7. **Service Adapter (`services/backend/jobs/agent_adapter.go`):**
-   - `appointmentAdapter.GetSlots()`
-   - `appointmentAdapter.Create()`
-   - Tenant-scoped database calls
-8. **Response Aggregation:** Results compiled and returned
-
----
-
-### 3.4 Auth Flow
-
-```
-┌──────────┐     ┌──────────┐     ┌──────────┐     ┌──────────┐     ┌──────────┐
-│   User   │────▶│  GoTrue  │────▶│   JWT    │────▶│Middleware│────▶│ OpenFGA  │
-│  Login   │     │ (Supabase)│     │  Token   │     │  Check   │     │  Check   │
-└──────────┘     └──────────┘     └──────────┘     └──────────┘     └────┬─────┘
-                                                                          │
-                                                                          ▼
-                                                                   ┌──────────┐
-                                                                   │ Resource │
-                                                                   │  Access  │
-                                                                   └──────────┘
-```
-
-**Step-by-Step:**
-
-1. **User Login:** Credentials → Supabase GoTrue
-2. **JWT Issuance:** Token with claims:
-   - `sub` - User ID
-   - `app_metadata.tenant_id` - Tenant ID
-   - `app_metadata.role` - User role
-3. **Token Validation:**
-   - Next.js middleware parses JWT
-   - Go backend `auth/middleware.go` validates signature
-4. **Context Creation:**
-   - `userId`, `tenantId`, `role` extracted
-   - Headers injected for downstream services
-5. **OpenFGA Check (`authorizeAccess()`):**
-   - Maps action to tuple (user, relation, object)
-   - Builds contextual tuples for role/patient relationships
-   - Calls OpenFGA Check API
-6. **Enforcement Modes:**
-   - `disabled` - Skip checks, allow all
-   - `shadow` - Log denials but allow
-   - `enforce` - Strict enforcement
-
----
-
-## 4. Key Abstractions
-
-### 4.1 UniversalLayout
-
-**Purpose:** Single source of truth for all persona-based dashboard layouts
-
-**Location:** `apps/web/src/components/shared/layout/UniversalLayout.tsx`
-
-**Features:**
-- Enforces 16px (`p-4`) padding standard across all personas
-- Persona-specific sidebar selection
-- Right sidebar visibility per persona
-- Consistent scroll behavior
-
-**Usage:**
-```tsx
-import { UniversalLayout } from '@/components/shared/layout'
-
-export default function Page() {
-  return (
-    <UniversalLayout persona="admin">  {/* or 'provider', 'facilities', 'fulfillment' */}
-      <YourContent />
-    </UniversalLayout>
-  )
-}
-```
-
-**Personas:**
-| Persona | Sidebar | Right Sidebar | Use Case |
-|---------|---------|---------------|----------|
-| `admin` | AdminSidebar | None | Hospital administrators |
-| `provider` | ProviderSidebar | ProviderRightSidebar | Doctors/nurses |
-| `facilities` | FacilitiesSidebar | None | Facilities staff |
-| `fulfillment` | FulfillmentSidebar | None | Service fulfillment |
-
----
-
-### 4.2 tRPC Context
-
-**Purpose:** Request-scoped context for all tRPC procedures
-
-**Location:** `apps/web/src/server/trpc/context.ts`
-
-**Interface:**
 ```typescript
-export interface TrpcContext {
+interface TrpcContext {
   req: Request
   headers: Headers
   origin: string
@@ -515,55 +340,25 @@ export interface TrpcContext {
 }
 ```
 
-**Creation Flow:**
-1. Extract Supabase session
-2. Query `users` table for tenant/role/patient_id
-3. Resolve effective role (handles role_override)
-4. Inject headers for backend propagation
-5. Return populated context
+Context is built at request time:
+1. Parse JWT from cookie or bearer token
+2. Query `users` table for tenant/role
+3. Resolve effective role (handling overrides)
+4. Set `x-tenant-id` and `x-user-role` headers
 
-**Usage in Procedures:**
+### 5.2 OpenFGA Authorization
+
 ```typescript
-export const createAppointment = tenantProcedure
-  .input(createAppointmentSchema)
-  .mutation(async ({ ctx, input }) => {
-    // ctx.userId, ctx.tenantId, ctx.role available
-  })
-```
-
----
-
-### 4.3 authorizeAccess()
-
-**Purpose:** OpenFGA authorization helper with shadow mode support
-
-**Location:** `apps/web/src/lib/auth/openfga.ts`
-
-**Interface:**
-```typescript
-export interface AuthorizationInput {
-  action: AuthorizationAction
+interface AuthorizationInput {
+  action: 'patient.read' | 'patient.register' | 'appointment.book' | ...
   userId: string
   tenantId: string
-  role?: string | null
   patientId?: string
   appointmentId?: string
   isPatientSelf?: boolean
   isAssignedProvider?: boolean
 }
 
-export async function authorizeAccess(
-  input: AuthorizationInput
-): Promise<AuthorizationDecision>
-```
-
-**Actions:**
-- `patient.read`, `patient.register`, `patient.edit_profile`, `patient.edit_clinical`
-- `appointment.book`, `appointment.update`
-- `report.upload`, `scan.lookup`
-
-**Decision:**
-```typescript
 interface AuthorizationDecision {
   allowed: boolean
   mode: 'disabled' | 'shadow' | 'enforce'
@@ -572,271 +367,381 @@ interface AuthorizationDecision {
 }
 ```
 
----
+**Enforcement Modes:**
+- `disabled`: Skip authorization (not recommended)
+- `shadow`: Log but allow (default during rollout)
+- `enforce`: Deny if check fails
 
-### 4.4 SafeMessage Pattern
+### 5.3 Service Module Pattern
 
-**Purpose:** User-friendly error messages with PII masking
-
-**Location:** `apps/web/src/lib/errors/messages.ts`
-
-**Features:**
-- Backend error code mapping (`AUTH_001` → friendly message)
-- HTTP status code mapping
-- PII masking (emails, phones, SSNs, API keys)
-- Localization structure
-- Error severity configuration
-
-**Key Functions:**
 ```typescript
-export function getErrorMessageForCode(code: string): string
-export function maskPII(text: string): string
-export function createAppError(error: unknown, overrides?: Partial<AppError>): AppError
-```
-
-**Error Categories:**
-- `api` - Connection errors
-- `auth` - Authentication failures
-- `validation` - Input validation
-- `business` - Business rule violations
-- `timeout` - Request timeouts
-- `unknown` - Unclassified errors
-
----
-
-### 4.5 Agent Adapters (Go)
-
-**Purpose:** Bridge between AI agent layer and business services
-
-**Location:** `services/backend/*/agent_adapter.go`
-
-**Implemented Adapters:**
-| Adapter | Location | Methods |
-|---------|----------|---------|
-| Jobs | `services/backend/jobs/agent_adapter.go` | Async job creation, notifications |
-| Appointments | `services/backend/appointments/` | `GetSlots`, `Create`, `Cancel`, `Reschedule` |
-| Patients | `services/backend/patients/` | Patient lookup, history |
-| Billing | `services/backend/billing/` | Invoice queries |
-
-**Pattern:**
-```go
-// Each adapter validates tenant_id independently
-func (a *AppointmentAdapter) GetSlots(ctx context.Context, req *SlotsRequest) ([]Slot, error) {
-    // Validate tenant isolation
-    // Call service methods
-    // Return domain-specific types
-}
-```
-
-**Agent Tools:**
-- `triage.Assess()` - Symptom assessment
-- `booking.GetSlots()` - Available appointments
-- `booking.Create()` - Book appointment
-- `deep_work.Start()` - Async job creation
-
----
-
-### 4.6 Config System with Feature Flags
-
-**Purpose:** Centralized, runtime-configurable settings
-
-**Location:** `apps/web/src/config/index.ts`
-
-**Configuration Categories:**
-
-1. **APP_CONFIG:**
-   - `features.analytics`, `features.aiAssistant`
-   - `api.timeout`, `api.retryAttempts`
-   - `auth.sessionTimeout`
-   - `compliance.dpdpEnabled`
-
-2. **UI_CONFIG:**
-   - `layout.sidebar.expandedWidth` (200px)
-   - `layout.content.padding` (16px)
-   - `zIndex.modal` (500)
-   - `animation.fast` (150ms)
-
-3. **THEME_CONFIG:**
-   - `colorThemes` - emerald, sky, teal
-   - `defaultMode` - system
-   - `radius` - border radius scale
-
-4. **NAV_CONFIG:**
-   - Persona route definitions
-   - Default routes per persona
-
-**Feature Flags:**
-```typescript
-features: {
-  timeline: {
-    useRealData: process.env.NEXT_PUBLIC_FEATURE_TIMELINE_REAL_DATA === 'true',
+// Pure function with explicit dependencies
+export async function scheduleService(
+  deps: {
+    supabase: SupabaseClient
+    authorize: typeof authorizeAccess
   },
+  input: ScheduleInput
+): Promise<ScheduleResult> {
+  // 1. Authorization check
+  await deps.authorize({ action: 'appointment.book', ... })
+  
+  // 2. Business logic
+  // 3. Database operations
+  // 4. Return result
+}
+```
+
+### 5.4 Go Service Pattern (Encore)
+
+```go
+// Service definition with API endpoints
+package appointments
+
+import "encore.dev/api"
+
+//encore:api public
+type BookAppointmentParams struct {
+    PatientID string `json:"patient_id"`
+    // ...
+}
+
+type BookAppointmentResponse struct {
+    AppointmentID string `json:"appointment_id"`
+}
+
+//encore:api public
+func BookAppointment(ctx context.Context, p *BookAppointmentParams) (*BookAppointmentResponse, error) {
+    // Implementation
 }
 ```
 
 ---
 
-## 5. Entry Points
+## 6. Entry Points
 
-### 5.1 Web Application Entry Points
+### 6.1 Web Application
 
-| Entry Point | Location | Triggers | Responsibilities |
-|-------------|----------|----------|------------------|
-| **Root Layout** | `apps/web/src/app/layout.tsx` | All page loads | Providers, fonts, metadata, global styles |
-| **Landing Page** | `apps/web/src/app/page.tsx` | `GET /` | Marketing content, CTAs |
-| **Dashboard Layout** | `apps/web/src/app/(dashboard)/layout.tsx` | `/dashboard/*` | Auth wrapper, UniversalLayout injection |
-| **Login Page** | `apps/web/src/app/(auth)/login/page.tsx` | `/login` | Authentication form |
-| **tRPC API** | `apps/web/src/app/api/trpc/[trpc]/route.ts` | `/api/trpc/*` | tRPC request handler |
-| **AI API** | `apps/web/src/app/api/ai/chat/route.ts` | `/api/ai/chat` | AI chat endpoint |
-| **Health Check** | `apps/web/src/app/api/health/route.ts` | `/api/health` | Liveness probe |
+| Entry Point | File | Purpose |
+|-------------|------|---------|
+| Root layout | `app/layout.tsx` | Global providers, fonts, metadata |
+| Dashboard layout | `app/(dashboard)/layout.tsx` | Persona wrapper, auth guards |
+| API handler | `app/api/trpc/[trpc]/route.ts` | tRPC HTTP handler |
+| AI routes | `app/api/ai/*/route.ts` | AI compatibility endpoints |
+| Health checks | `app/api/{health,live,ready}/route.ts` | K8s probes |
 
-### 5.2 Backend Service Entry Points
+### 6.2 Mobile Applications
 
-| Service | Entry Point | Triggers | Responsibilities |
-|---------|-------------|----------|------------------|
-| **Agent API** | `services/backend/agent/api.go` | `/api/ai/*` | AI orchestration endpoints |
-| **Auth Handler** | `services/backend/auth/api.go` | Encore auth | JWT validation |
-| **Appointments** | `services/backend/appointments/service.go` | Internal calls | Scheduling logic |
-| **Patients** | `services/backend/patients/service.go` | Internal calls | Patient CRUD |
-| **Jobs Worker** | `services/backend/jobs/worker.go` | Background | Async job processing |
+| Entry Point | Location | Purpose |
+|-------------|----------|---------|
+| Root layout | `app/_layout.tsx` | Providers, navigation setup |
+| Tab navigation | `app/(tabs)/_layout.tsx` | Main app navigation |
+| Voice call | `app/voice-call.tsx` | LiveKit voice UI |
+| Booking | `app/booking.tsx` | Appointment booking flow |
 
-### 5.3 Mobile Application Entry Points
+### 6.3 Backend Services
 
-| App | Entry Point | Purpose |
-|-----|-------------|---------|
-| **mobile-patient** | `apps/mobile-patient/src/app/index.tsx` | Patient-facing mobile app |
-| **mobile-staff** | `apps/mobile-staff/src/app/index.tsx` | Staff-facing mobile app |
-
----
-
-## 6. Cross-Cutting Concerns
-
-### 6.1 Tenant Isolation
-
-**Mechanism:** Multi-layered approach
-
-1. **RLS (Row Level Security):**
-   - PostgreSQL policies on all tables
-   - `tenant_id` column on every record
-   - `current_setting('app.current_tenant')` enforcement
-
-2. **Middleware Enforcement (`apps/web/src/middleware/index.ts`):**
-   - Extracts `tenant_id` from JWT
-   - Injects `X-Tenant-ID` header
-   - Validates tenant access
-
-3. **Backend Validation (`services/backend/tenant/middleware.go`):**
-   - Re-validates tenant context
-   - Sets database session variable
-
-4. **Repository Pattern:**
-   - All queries include `WHERE tenant_id = ?`
-   - Service layer validates tenant match
+| Service | Entry Point | Protocol |
+|---------|-------------|----------|
+| All services | `encore.app` (config) | Encore RPC |
+| Agent HTTP | `agent/api.go` | REST for `/api/ai/*` |
+| WebSocket | `agent/voice_gateway.go` | WebSocket (legacy) |
+| LiveKit | `agent/livekit_agent.go` | WebRTC via LiveKit SDK |
 
 ---
 
-### 6.2 Correlation IDs
+## 7. Multi-Tenancy Architecture
 
-**Purpose:** Request tracing across services
+### 7.1 Tenant Isolation Model
 
-**Location:** `apps/web/src/lib/errors/correlation.ts`
-
-**Flow:**
-1. Middleware generates `X-Correlation-ID` (or uses incoming)
-2. Header propagated to all downstream calls
-3. Included in all error responses
-4. Logged with every request
-
-**Format:**
-```typescript
-`${Date.now().toString(36)}-${Math.random().toString(36).substring(2, 11)}`
-// Example: "lxtg3z2h-9k2m8p4q5r"
+```
+┌────────────────────────────────────────────────────────────────┐
+│                        Database Level                           │
+│  ┌─────────────────────────────────────────────────────────┐  │
+│  │  RLS Policy: tenant_id = current_setting('app.tenant_id')│  │
+│  └─────────────────────────────────────────────────────────┘  │
+└────────────────────────────────────────────────────────────────┘
+                              │
+┌────────────────────────────────────────────────────────────────┐
+│                     Application Level                          │
+│  ┌─────────────────────────────────────────────────────────┐  │
+│  │  tRPC Context: tenantId from JWT + users table lookup   │  │
+│  └─────────────────────────────────────────────────────────┘  │
+└────────────────────────────────────────────────────────────────┘
+                              │
+┌────────────────────────────────────────────────────────────────┐
+│                      Authorization Level                        │
+│  ┌─────────────────────────────────────────────────────────┐  │
+│  │  OpenFGA: user → tenant relation checks                 │  │
+│  └─────────────────────────────────────────────────────────┘  │
+└────────────────────────────────────────────────────────────────┘
 ```
 
----
+### 7.2 Tenant Resolution Flow
 
-### 6.3 Error Boundaries
-
-**Location:** `apps/web/src/lib/errors/boundary.tsx`
-
-**Features:**
-- React error boundaries for component crashes
-- Safe error rendering (no PII exposure)
-- Recovery options (retry, reload)
-- Correlation ID display for support
-
-**Usage:**
-```tsx
-<ErrorBoundary fallback={<ErrorFallback />}>
-  <YourComponent />
-</ErrorBoundary>
+```
+JWT (sub claim)
+     │
+     ▼
+Supabase Auth (validate)
+     │
+     ▼
+users table lookup ──▶ tenant_id, role, role_override
+     │
+     ▼
+resolveEffectiveRole() ──▶ effectiveRole
+     │
+     ▼
+Set headers: x-tenant-id, x-user-role
+     │
+     ▼
+All queries include tenant_id filter
 ```
 
+### 7.3 Data Segregation
+
+| Level | Mechanism | Implementation |
+|-------|-----------|----------------|
+| Database | Row-Level Security | PostgreSQL RLS policies on all tables |
+| API | Context propagation | tRPC context enforces tenant scoping |
+| Auth | OpenFGA tuples | `user:X member tenant:Y` relationships |
+| Cache | Key prefixing | `tenant:{id}:key` pattern in Redis |
+
 ---
 
-### 6.4 Feature Flags
+## 8. AI/Voice Agent Architecture
 
-**Location:** `apps/web/src/lib/features/feature-flags.tsx`
+### 8.1 Agent Service Structure
 
-**Implementation:**
-- Environment variable-based
-- Runtime evaluation
-- Component-level gating
+**Location:** `services/backend/agent/` (26 Go files + 14 test files)
 
-**Example:**
-```typescript
-const features = {
-  timelineRealData: process.env.NEXT_PUBLIC_FEATURE_TIMELINE_REAL_DATA === 'true',
-  aiAssistant: false, // Controlled rollout
-}
+| Component | File | Purpose |
+|-----------|------|---------|
+| API endpoints | `api.go` | HTTP handlers for `/api/ai/*` |
+| Voice pipeline | `genkit_voice_pipeline.go` | Multi-step LLM pipeline |
+| LiveKit agent | `livekit_agent.go` | Room join, track subscription |
+| Token generator | `livekit_token.go` | JWT generation for LiveKit |
+| Config | `livekit_config.go` | LiveKit Cloud connection |
+| Audio publishing | `audio_publish*.go` | TTS audio to room (CGO/Stub) |
+| STT client | `stt_client.go` | Speech-to-text (Sarvam/Google) |
+| TTS client | `tts_client.go` | Text-to-speech |
+| Intent classifier | `genkit.go` | Intent detection |
+| Context manager | `context_manager.go` | Session state |
+| Safety layer | `safety.go` | PHI filtering, validation |
+| Booking logic | `booking.go` | Appointment booking |
+| Tools | `tools.go` | Function calling |
+
+### 8.2 Voice Pipeline Stages
+
+```
+┌─────────────────────────────────────────────────────────────────┐
+│                     Voice Pipeline Stages                        │
+├─────────────────────────────────────────────────────────────────┤
+│  1. AUDIO CAPTURE                                                │
+│     Patient speech → LiveKit track → PCM decoder                 │
+├─────────────────────────────────────────────────────────────────┤
+│  2. SPEECH RECOGNITION (STT)                                     │
+│     PCM → STT client → Transcript text                           │
+├─────────────────────────────────────────────────────────────────┤
+│  3. INTENT CLASSIFICATION                                        │
+│     Transcript → Genkit/Gemini → Intent + Entities               │
+├─────────────────────────────────────────────────────────────────┤
+│  4. SAFETY CHECK                                                 │
+│     Intent → PHI filter → Medical safety validation              │
+├─────────────────────────────────────────────────────────────────┤
+│  5. TOOL CALLING                                                 │
+│     Intent → Tool selection → Parameter extraction               │
+├─────────────────────────────────────────────────────────────────┤
+│  6. EXECUTION                                                    │
+│     Tool call → Backend service → Result                         │
+├─────────────────────────────────────────────────────────────────┤
+│  7. RESPONSE GENERATION                                          │
+│     Result → Gemini 2.5 Flash → Natural language response        │
+├─────────────────────────────────────────────────────────────────┤
+│  8. SPEECH SYNTHESIS (TTS)                                       │
+│     Response → TTS client → PCM audio → LiveKit publish          │
+└─────────────────────────────────────────────────────────────────┘
 ```
 
----
+### 8.3 Deterministic Fallback
 
-### 6.5 Observability
-
-**Components:**
-
-| Component | Location | Purpose |
-|-----------|----------|---------|
-| **API Telemetry** | `apps/web/src/lib/observability/api-telemetry.ts` | Request/response logging |
-| **Auth Observability** | `apps/web/src/lib/auth/openfga-observability.ts` | OpenFGA decision logging |
-| **Backend Metrics** | `services/backend/observability/metrics.go` | Service metrics |
-| **Backend Alerts** | `services/backend/observability/auth/alerts.go` | Security alerting |
-
-**Metrics Collected:**
-- Request latency
-- Error rates
-- Auth failure patterns
-- OpenFGA decision latency
+When LLM is unavailable, keyword-based fallback handles:
+- "book appointment" → Booking flow
+- "cancel" → Cancellation flow
+- "doctor available" → Availability check
+- "emergency" → Urgent escalation
 
 ---
 
-## Appendix A: File Count Summary
+## 9. Security Architecture
 
-| Category | Count | Location |
-|----------|-------|----------|
-| Web TypeScript files | 145+ | `apps/web/src/**/*.ts` |
-| Web TSX files | 233+ | `apps/web/src/**/*.tsx` |
-| Go backend files | 113+ | `services/backend/**/*.go` |
-| Test files | 39 web files + Go tests | Various |
-| Supabase migrations | 28+ | `supabase/migrations/` |
+### 9.1 Authentication Flow
+
+```
+┌─────────────┐         ┌──────────────┐         ┌──────────────┐
+│   Client    │────────▶│   Supabase   │────────▶│   GoTrue     │
+│             │         │   Auth       │         │  (self-hosted)│
+└─────────────┘         └──────────────┘         └──────────────┘
+                               │
+                               ▼
+                        ┌──────────────┐
+                        │  JWT Token   │
+                        │  (RS256)     │
+                        └──────┬───────┘
+                               │
+         ┌─────────────────────┼─────────────────────┐
+         │                     │                     │
+         ▼                     ▼                     ▼
+┌─────────────────┐   ┌─────────────────┐   ┌─────────────────┐
+│  Web Middleware │   │  tRPC Context   │   │  Go Backend     │
+│  (edge)         │   │  (resolve user) │   │  (JWT verify)   │
+└─────────────────┘   └─────────────────┘   └─────────────────┘
+```
+
+### 9.2 Authorization Layers
+
+```
+┌──────────────────────────────────────────────────────────────┐
+│  Layer 1: Role-Based (RBAC)                                   │
+│  roleProcedure(['admin', 'provider'])                         │
+├──────────────────────────────────────────────────────────────┤
+│  Layer 2: Resource-Based (OpenFGA)                            │
+│  authorizeAccess({ action: 'patient.read', ... })             │
+├──────────────────────────────────────────────────────────────┤
+│  Layer 3: Database (RLS)                                      │
+│  tenant_id check in PostgreSQL                                │
+└──────────────────────────────────────────────────────────────┘
+```
+
+### 9.3 Replay Protection
+
+JWT tokens include `jti` claim + Redis-backed replay cache:
+- Tokens validated against `security/jwt/replay.go`
+- 24-hour replay window
+- Automatic cleanup of expired entries
 
 ---
 
-## Appendix B: Key Dependencies
+## 10. Observability
 
-| Package | Version | Purpose |
-|---------|---------|---------|
-| next | 16.1.6 | Web framework |
-| react | 19.2.4 | UI library |
-| @trpc/server | ^11.12.0 | API layer |
-| @supabase/supabase-js | ^2.99.0 | Database client |
-| encore.dev | v1.52.1 | Go backend framework |
-| genkit | 1.4.0 | AI runtime |
-| tailwindcss | v4 | Styling |
-| zod | ^3.24.2 | Validation |
+### 10.1 Correlation IDs
+
+All requests carry `x-correlation-id`:
+- Generated at edge middleware
+- Propagated through tRPC context
+- Included in all logs
+- Returned in response headers
+
+### 10.2 Telemetry Flow
+
+```
+Request ──▶ API Telemetry Middleware ──▶ Prometheus Metrics
+                │
+                ├──▶ Structured Logs (correlation ID)
+                │
+                └──▶ Encore Distributed Tracing
+```
+
+### 10.3 Health Checks
+
+| Endpoint | Purpose | K8s Usage |
+|----------|---------|-----------|
+| `/api/health` | Service health | livenessProbe |
+| `/api/ready` | Ready for traffic | readinessProbe |
+| `/api/live` | Basic alive check | startupProbe |
 
 ---
 
-*Document generated by GSD Codebase Mapper - Architecture Focus*
+## 11. Infrastructure
+
+### 11.1 Hosting Architecture
+
+```
+┌────────────────────────────────────────────────────────────────┐
+│                      Hostinger VPS                              │
+│  ┌─────────────┐  ┌─────────────┐  ┌─────────────────────────┐ │
+│  │  Next.js    │  │  GitHub     │  │  Monitoring (Grafana)   │ │
+│  │  Web App    │  │  Runners    │  │  Prometheus, cAdvisor   │ │
+│  │  (Docker)   │  │  (Docker)   │  │                         │ │
+│  └──────┬──────┘  └─────────────┘  └─────────────────────────┘ │
+│         │                                                       │
+│  ┌──────▼──────┐                                               │
+│  │   Traefik   │  Reverse Proxy + TLS (Let's Encrypt)          │
+│  └──────┬──────┘                                               │
+└─────────┼───────────────────────────────────────────────────────┘
+          │
+          │ HTTPS
+          ▼
+┌────────────────────────────────────────────────────────────────┐
+│               DigitalOcean DOKS (BLR1)                          │
+│  ┌─────────────┐  ┌─────────────┐  ┌─────────────────────────┐ │
+│  │  Encore Go  │  │  Supabase   │  │  CloudNativePG          │ │
+│  │  Backend    │  │  Services   │  │  (PostgreSQL 16)        │ │
+│  │             │  │  (GoTrue,   │  │                         │ │
+│  │             │  │   PostgREST)│  │  10 databases           │ │
+│  └─────────────┘  └─────────────┘  └─────────────────────────┘ │
+│                                                                 │
+│  ┌─────────────┐  ┌─────────────┐  ┌─────────────────────────┐ │
+│  │  Redis      │  │  LiveKit    │  │  OpenFGA (pending)      │ │
+│  │  (Cache)    │  │  (Voice)    │  │                         │ │
+│  └─────────────┘  └─────────────┘  └─────────────────────────┘ │
+└────────────────────────────────────────────────────────────────┘
+```
+
+### 11.2 Database Topology
+
+| Database | Service | Purpose |
+|----------|---------|---------|
+| `auth` | `auth` | User sessions, credentials |
+| `tenant` | `tenant` | Tenant metadata |
+| `patients` | `patients` | Patient records |
+| `appointments` | `appointments` | Scheduling |
+| `billing` | `billing` | Invoices, payments |
+| `inventory` | `inventory` | Stock management |
+| `jobs` | `jobs` | Background job queue |
+| `agent` | `agent` | Voice sessions, bookings |
+| `abdm` | `abdm` | Health exchange data |
+| `reports` | `reports` | Analytics data |
+| `supabase_web` | Web app | Web-specific data |
+
+---
+
+## 12. Key Design Decisions
+
+### 12.1 Why tRPC?
+- End-to-end type safety
+- Automatic client generation
+- Built-in middleware pipeline
+- React Query integration
+
+### 12.2 Why Encore.go?
+- Infrastructure from code
+- Built-in distributed tracing
+- Secret management
+- Service discovery
+
+### 12.3 Why LiveKit for Voice?
+- SFU architecture (scalable)
+- Native WebRTC
+- Cross-platform SDKs
+- Production-grade at scale
+
+### 12.4 Why OpenFGA?
+- Fine-grained authorization
+- Relationship-based (ReBAC)
+- Google Zanzibar-inspired
+- Audit-friendly permissions
+
+---
+
+## 13. Related Documentation
+
+| Document | Purpose |
+|----------|---------|
+| `STRUCTURE.md` | Directory organization |
+| `CONVENTIONS.md` | Coding standards |
+| `TESTING.md` | Test patterns |
+| `INTEGRATIONS.md` | External services |
+| `CONCERNS.md` | Known issues |
+| `docs/auth/` | Auth architecture |
+| `docs/security/` | Security guides |

@@ -1,549 +1,522 @@
-# Khanect OMNI Health - Codebase Concerns
+# CONCERNS.md - Khanect OMNI Known Issues & Technical Debt
 
-**Analysis Date:** 2026-03-16  
-**Project:** Multi-tenant hospital management platform for 5-10 hospitals in Hyderabad, India  
-**Compliance:** DPDP Act 2023 (India data residency required)
-
----
-
-## 1. Tech Debt
-
-### 1.1 Redis Password Placeholder (CRITICAL)
-- **Location:** `infra/k8s/base/redis.yaml:15`
-- **Issue:** `REDIS_PASSWORD: "CHANGEME-use-sealed-secret"`
-- **Impact:** Redis authentication bypass risk in staging/production
-- **Action:** Generate sealed secret with `kubeseal` or update via `kubectl patch`
-- **Related:** Backend config needs sync after password change
-
-### 1.2 Supabase Secrets Placeholders (CRITICAL)
-- **Locations:**
-  - `infra/k8s/supabase/secrets.yaml:18` - `POSTGRES_PASSWORD: "CHANGEME-use-sealed-secret"`
-  - `infra/k8s/supabase/secrets.yaml:20` - `DATABASE_URL` with placeholder password
-  - `infra/k8s/supabase/secrets.yaml:34` - `JWT_SECRET: "CHANGEME-generate-jwt-secret"`
-  - `infra/k8s/supabase/secrets.yaml:36` - `ANON_KEY: "CHANGEME-generate-anon-jwt"`
-  - `infra/k8s/supabase/secrets.yaml:37` - `SERVICE_ROLE_KEY: "CHANGEME-generate-service-role-jwt"`
-  - `infra/k8s/supabase/kong.yaml:20-23` - Placeholder API keys
-- **Action:** Run `scripts/generate-supabase-jwt.sh` to generate real JWT keys
-
-### 1.3 Database User Passwords (CRITICAL)
-- **Locations:**
-  - `infra/k8s/supabase/cloudnative-pg.yaml:42` - `encore_backend` role password
-  - `infra/k8s/supabase/cloudnative-pg.yaml:54` - `supabase_services` role password
-  - `infra/k8s/supabase/cloudnative-pg.yaml:160-171` - Bootstrap SQL with placeholders
-- **Action:** Execute ALTER ROLE commands via kubectl exec after cluster bootstrap
-
-### 1.4 Web Container Redeploy Required
-- **Issue:** Web container needs rebuild with new Supabase build args
-- **Location:** `infra/docker/web.Dockerfile:36-37`
-- **Current:** Uses placeholder values for `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY`
-- **Action:** Rebuild `khanect-web` container on VPS with real credentials
-
-### 1.5 Mobile EAS Credentials Pending (BLOCKED)
-- **Status:** Cannot submit to app stores without Apple Developer and Google Play Console accounts
-- **Impact:** Mobile distribution blocked
-- **Action Required:** 
-  - Apple Developer Program enrollment ($99/year)
-  - Google Play Console registration ($25 one-time)
-  - EAS credentials configuration in `apps/mobile-patient/` and `apps/mobile-staff/`
-
-### 1.6 OpenFGA Enforce Staging Blocked
-- **Status:** Staging rehearsal blocked pending external operator
-- **Location:** `docs/security/openfga-enforce-staging-runbook.md`
-- **Current Mode:** `shadow` (logs denials but allows)
-- **Blockers:**
-  - OpenFGA model publish to production store
-  - Tuple synchronization verification
-  - External operator sign-off required
-- **Impact:** Authorization not fully enforced in production
-
-### 1.7 TODO Comments Requiring Attention
-- **Backend Audit Logging (INCOMPLETE):**
-  - `services/backend/tenant/middleware.go:40` - "Send to audit service"
-  - `services/backend/reports/service.go:833` - "Implement audit logging"
-  - `services/backend/patients/service.go:384` - "Implement audit logging"
-  - `services/backend/inventory/service.go:778` - "Implement audit logging"
-  - `services/backend/billing/service.go:1282` - "Implement audit logging"
-  - `services/backend/appointments/service.go:769` - "Implement audit logging"
-  
-- **Auth Implementation Gaps:**
-  - `services/backend/auth/security_test.go:41` - "Implement nonce storage to prevent replay"
-  - `services/backend/auth/middleware.go:142` - "Load from secrets/env" (JWT config hardcoded fallback)
-  
-- **ABDM Integration (INCOMPLETE):**
-  - `services/backend/abdm/service.go:750` - Production implementation notes
-  
-- **Frontend Placeholder Implementations:**
-  - `apps/web/src/features/provider/components/ProviderRightSidebar.tsx:121` - New appointment modal
-  - `apps/web/src/features/provider/components/ProviderRightSidebar.tsx:127` - Calendar view navigation
-  - `apps/web/src/features/dashboard/hooks/useTimelineEvents.ts:18` - Real data API integration
-  - `apps/web/src/features/dashboard/components/RightSidebar.tsx:20,26,34` - Multiple TODOs for dashboard features
+> Document of concerns, technical debt, risks, and areas requiring attention.
+> Last updated: 2026-03-18
 
 ---
 
-## 2. Known Issues
+## Table of Contents
 
-### 2.1 Race Conditions & Concurrency
-- **Location:** `services/backend/agent/` - Voice session handling
-- **Risk:** Concurrent voice session state mutations
-- **Evidence:** `sync.Mutex` usage in `agent/api.go`, `agent/query.go`
-- **Mitigation:** Circuit breaker pattern implemented but needs load testing
-
-### 2.2 Async Operation Gaps
-- **Mobile Sync:** WatermelonDB sync worker replay logic may have race conditions during concurrent syncs
-- **File Upload:** `mobile.upload.init` and `mobile.upload.status` lack OpenFGA backing
-- **AI Agent:** Genkit flows may have unhandled promise rejections in edge cases
-
-### 2.3 Webhook Handler Vulnerabilities
-- **Status:** No explicit webhook handlers found in web app
-- **Risk:** If added without signature verification, could allow replay attacks
-- **Action:** Implement webhook signature verification before deploying any webhook endpoints
-
-### 2.4 Middleware Chain Order Sensitivity
-- **Current Order:** JWT parsing -> tRPC context -> Role gating -> OpenFGA authorization
-- **Risk:** Incorrect ordering could bypass authorization
-- **Location:** `apps/web/src/server/trpc/trpc.ts`, `services/backend/auth/middleware.go`, `services/backend/tenant/middleware.go`
+1. [Critical Blockers](#critical-blockers)
+2. [Security Concerns](#security-concerns)
+3. [Performance Risks](#performance-risks)
+4. [Technical Debt](#technical-debt)
+5. [Stub Implementations](#stub-implementations)
+6. [Test Coverage Gaps](#test-coverage-gaps)
+7. [Infrastructure Gaps](#infrastructure-gaps)
+8. [Code Quality Issues](#code-quality-issues)
 
 ---
 
-## 3. Security Considerations
+## Critical Blockers
 
-### 3.1 DPDP Act 2023 Compliance (CRITICAL)
-- **Requirement:** All patient data must stay in India
-- **Current State:** BLR1 (Bangalore) region configured
-- **Verification:** DigitalOcean DOKS cluster in BLR1 ✓
-- **Risk:** Cloudflare or CDN configuration could cache data outside India
-- **Action:** Audit all CDN/cache configurations for geo-restriction
+### 1. OpenFGA Server Not Deployed (Authorization in Shadow Mode Only)
 
-### 3.2 Tenant Isolation (HIGH)
-- **RLS Policies:** Implemented in `supabase/migrations/004_rls_policies.sql`
-- **Middleware:** `services/backend/tenant/middleware.go` enforces tenant context
-- **Risk Areas:**
-  - Direct database queries bypassing RLS
-  - Admin queries without tenant filtering
-  - Cross-tenant appointment lookups
-- **Verification:** All queries must include `tenant_id` filter
+**Location:** `apps/web/src/lib/auth/openfga.ts:265-280`
 
-### 3.3 JWT Validation Gaps (HIGH)
-- **Location:** `services/backend/auth/middleware.go:142-144`
-- **Issue:** Hardcoded fallback values for `SupabaseURL` and `JWTSecret`
-- **Risk:** JWT validation may fail or use weak secrets
-- **Action:** Ensure env vars `SUPABASE_URL` and `JWT_SECRET` are always set
+**Status:** 🚨 CRITICAL
 
-### 3.4 OpenFGA Authorization Gaps (HIGH)
-- **Current Mode:** `shadow` (not enforcing)
-- **Excluded Routes (Intentional but tracked):**
-  - `mobile.upload.status` - Not OpenFGA-backed
-  - `mobile.schedule.events.list` - Not OpenFGA-backed
-  - `schedule.events.list` - Not OpenFGA-backed
-  - Patient self-read/edit - Outside active rollout surface
-- **Risk:** Unauthorized access possible until `enforce` mode enabled
+**Issue:** The OpenFGA fine-grained authorization system is currently operating in `shadow` mode with no actual OpenFGA server deployed. All authorization requests fall through to the fallback `allow-all` behavior.
 
-### 3.5 Secret Management (MEDIUM)
-- **Good:** Kubernetes secrets used, no secrets in code
-- **Concern:** Some secrets still use placeholder values in manifests
-- **Locations:** See Tech Debt section 1.1-1.3
-- **Action:** Implement sealed-secrets or external-secrets operator
+**Evidence:**
+- No OpenFGA pods on DOKS (`kubectl get pods --all-namespaces`)
+- No OpenFGA container on Hostinger VPS
+- No `OPENFGA_*` environment variables configured
+- Web app hits `!isConfigured(config)` branch and allows all requests
 
-### 3.6 API Key Exposure Risk (MEDIUM)
-- **Location:** `apps/web/src/lib/config/env.ts:19`
-- **Issue:** Fallback placeholder key for build time
-- **Risk:** Accidental deployment with placeholder key
-- **Mitigation:** Build-time validation in `scripts/preflight-web-runtime.mjs`
+**Impact:**
+- Authorization decisions are NOT being enforced
+- All requests are allowed regardless of actual permissions
+- Shadow denies are logged but not blocking
 
-### 3.7 File Upload Validation (MEDIUM)
-- **Location:** Mobile upload functionality
-- **Status:** Basic validation implemented
-- **Risk:** Malicious file uploads if MIME type validation bypassed
-- **Action:** Implement server-side file type verification
+**Prerequisites Before Enforce:**
+1. Deploy OpenFGA server (recommended: DOKS `supabase` or new `openfga` namespace)
+2. Create store and publish authorization model from `config/openfga/authorization-model.fga`
+3. Write relationship tuples for tenant memberships (users → tenants → roles)
+4. Configure web container env vars: `OPENFGA_API_URL`, `OPENFGA_STORE_ID`, `OPENFGA_AUTHORIZATION_MODEL_ID`
+5. Set `OPENFGA_ENFORCEMENT_MODE=shadow` and validate observability events
+6. Follow rollout checklist in `.planning/phases/02-openfga-enforce-rollout/02-ENFORCE-ROLLBACK-CHECKLIST.md`
 
-### 3.8 SQL Injection Prevention (LOW)
-- **Status:** Parameterized queries via Supabase client
-- **Risk:** Low - ORM/Query builder usage
-- **Audit Locations:**
-  - `apps/web/src/lib/schedule/service.ts`
-  - `apps/web/src/lib/patients/service.ts`
-
-### 3.9 XSS Prevention (LOW)
-- **Status:** React's built-in escaping + CSP headers
-- **Risk:** Low but verify all `dangerouslySetInnerHTML` usages
-- **Locations to Audit:**
-  - `apps/web/src/features/documents/` - Document rendering
-  - `apps/web/src/features/statistics/` - Chart tooltips
-
-### 3.10 Replay Attack Prevention (MEDIUM)
-- **Location:** `services/backend/auth/security_test.go:41`
-- **Issue:** Nonce storage not implemented
-- **Risk:** JWT replay attacks possible within token expiry window
-- **Mitigation:** Short token expiry (5 min buffer configured)
+**References:**
+- Rollout checklist: `.planning/phases/02-openfga-enforce-rollout/02-ENFORCE-ROLLBACK-CHECKLIST.md`
+- Context: `.planning/phases/02-openfga-enforce-rollout/02-CONTEXT.md`
 
 ---
 
-## 4. Performance Bottlenecks
+### 2. Mobile EAS Credentials Pending
 
-### 4.1 Database N+1 Queries (HIGH)
-- **Locations:**
-  - `apps/web/src/lib/schedule/service.ts` - Appointment list with patient details
-  - `apps/web/src/lib/patients/service.ts` - Patient list with related records
-- **Risk:** O(n) queries for n records
-- **Solution:** Implement data loader pattern or JOIN queries
-- **Connection Pool:** Currently 10 per service (see `infra-config.staging.json`)
+**Status:** 🚨 BLOCKED
 
-### 4.2 tRPC Batching (MEDIUM)
-- **Current:** Individual tRPC procedures
-- **Opportunity:** Batch related queries (dashboard data, patient lists)
-- **Implementation:** Use `@trpc/client` batching or create composite procedures
+**Issue:** Mobile app store submission is blocked pending Apple and Google account setup.
 
-### 4.3 Mobile Sync Performance (MEDIUM)
-- **Technology:** WatermelonDB with sync worker
-- **Risk:** Large sync payloads on initial app load
-- **Optimization:** Implement pagination and incremental sync
+**Impact:**
+- Cannot submit to App Store or Play Store
+- `pnpm run preflight:release` reports missing credentials
 
-### 4.4 AI Agent Latency (HIGH)
-- **Location:** `services/backend/agent/`
-- **Components:**
-  - Voice gateway handling
-  - STT/TTS clients
-  - Genkit flows
-- **Risk:** >3s response times for voice interactions
-- **SLA Target:** <100ms for adapter DB calls, <500ms for AI responses
-
-### 4.5 Dashboard Waterfall Loading (MEDIUM)
-- **Location:** `apps/web/src/features/dashboard/`
-- **Issue:** Sequential data fetching for timeline, stats, appointments
-- **Solution:** Parallel data fetching with `Promise.all()` or React Query parallel queries
-- **Current:** Some components use `useTimelineEvents` with 300ms simulated delay
-
-### 4.6 Bundle Sizes (MEDIUM)
-- **Web:** Next.js 16 with Turbopack
-- **Concerns:**
-  - Recharts library for statistics (tree-shakeable)
-  - Framer Motion for animations
-  - AI SDK for chat features
-- **Monitoring:** No bundle analyzer configured
-- **Action:** Add `@next/bundle-analyzer` to build pipeline
-
-### 4.7 Redis Memory Limit (LOW)
-- **Current:** 2Gi PVC for Redis (`infra/k8s/base/redis.yaml`)
-- **Usage:** JWT blacklist, session state
-- **Risk:** Cache eviction under high load
-- **Monitor:** Redis memory usage alerts needed
+**Resolution:** Requires Apple Developer account and Google Play Console account setup.
 
 ---
 
-## 5. Fragile Areas
+## Security Concerns
 
-### 5.1 Middleware Chain Order (CRITICAL)
-- **Chain:** Edge Middleware → tRPC Context → Role Procedure → OpenFGA
-- **File:** `apps/web/src/server/trpc/trpc.ts`
-- **Risk:** Reordering could bypass authorization checks
-- **Test:** `apps/web/src/lib/auth/openfga.test.ts`
+### 3. JWT Replay Protection Not Implemented
 
-### 5.2 tRPC Context Construction (HIGH)
-- **Location:** `apps/web/src/server/trpc/context.ts`
-- **Provides:** `supabase`, `userId`, `tenantId`, `role`, `patientId`
-- **Risk:** Context corruption if JWT parsing fails silently
-- **Validation:** Must verify all required fields present
+**Location:** `services/backend/auth/security_test.go:14-41`
 
-### 5.3 Migration Dependencies (HIGH)
-- **Shared Migrations:** `supabase/migrations/` (28 files)
-- **Per-Service Migrations:** `services/backend/*/migrations/`
-- **Risk:** Migration ordering conflicts between Encore and Supabase
-- **Critical Files:**
-  - `004_rls_policies.sql` - Must run after RBAC setup
-  - `010_audit_logging.sql` - Depends on core schema
+**Status:** ⚠️ MEDIUM
 
-### 5.4 Feature Flag System (MEDIUM)
-- **Locations:**
-  - `apps/web/src/lib/features/feature-flags.tsx`
-  - `apps/web/src/components/config/FeatureFlagPanel.tsx`
-- **Risk:** Feature flags cached in localStorage may cause stale UI state
-- **Validation:** Ensure server-side flag evaluation for security-sensitive features
+**Issue:** Full replay protection requires nonce storage (Redis/cache) which is not implemented.
 
-### 5.5 OpenFGA Tuple Synchronization (HIGH)
-- **Model:** `config/openfga/authorization-model.fga`
-- **Risk:** Tuples out of sync with actual user roles
-- **Manual Steps Required:**
-  1. Publish model to OpenFGA store
-  2. Sync user-tenant tuples
-  3. Verify with `preflight:release`
+**Current Mitigation:**
+- Short token expiry (1 hour)
+- Token binding to client context
+- Clock skew tolerance (5 minutes)
 
-### 5.6 Mobile Sync Worker (MEDIUM)
-- **Technology:** WatermelonDB
-- **Risk:** Sync conflicts during concurrent edits
-- **Files:**
-  - `apps/mobile-patient/src/sync/` (if exists)
-  - `apps/mobile-staff/src/sync/` (if exists)
+**Missing Implementation:**
+- JTI claim in tokens
+- Redis nonce storage for active tokens
+- Request signing for sensitive operations
 
-### 5.7 Voice Gateway Circuit Breaker (MEDIUM)
-- **Location:** `services/backend/agent/voice_gateway.go`
-- **Risk:** Circuit breaker may trip prematurely under load
-- **Files:** `services/backend/agent/voice_gateway_test.go`
+**Reference:** `docs/security/replay-protection.md`
 
 ---
 
-## 6. Scaling Limits
+### 4. JWT Secret Key Hardcoded (Development Only)
 
-### 6.1 DOKS Node Configuration
-- **System Node:** s-2vcpu-4gb (1-1 auto-scale)
-- **App Node:** s-4vcpu-8gb (1-2 auto-scale)
-- **Limits:**
-  - Max 2 app nodes = 16GB RAM, 8 vCPU
-  - Suitable for 5-10 hospitals (current target)
-- **Bottleneck:** Single PG instance (no read replicas)
+**Location:** `services/backend/auth/middleware.go:142`
 
-### 6.2 Database Connection Limits
-- **PostgreSQL:** `max_connections: 100` (`cloudnative-pg.yaml:121`)
-- **Per-Service Pools:** 10 connections each (`infra-config.staging.json`)
-  - 9 services × 10 = 90 connections reserved
-  - 10 connections remaining for ad-hoc queries
-- **Risk:** Connection exhaustion under load
-- **Action:** Implement connection pool monitoring
+**Status:** ⚠️ MEDIUM
 
-### 6.3 Redis Limits
-- **Memory:** 2Gi (`redis.yaml:82`)
-- **Usage:** JWT blacklist, session state
-- **Eviction Policy:** Not explicitly configured (defaults to `noeviction`)
-- **Risk:** OOM errors if cache fills
+**Issue:** Contains TODO comment indicating secret should be loaded from secrets/env.
 
-### 6.4 Supabase Service Limits (Self-Hosted)
-- **GoTrue:** Single instance, no horizontal scaling configured
-- **PostgREST:** Connection pool through PgBouncer (not configured)
-- **Realtime:** Single instance, may become bottleneck
-
-### 6.5 Encore Backend Limits
-- **Architecture:** Encore.go handles auto-scaling
-- **Constraint:** Database connection pool limits (see 6.2)
-- **API Rate Limits:** Not configured
-
-### 6.6 Storage Limits
-- **PG Data:** 10Gi (`cloudnative-pg.yaml:90`)
-- **PG WAL:** 2Gi (`cloudnative-pg.yaml:95`)
-- **Redis:** 2Gi (`redis.yaml:82`)
-- **Growth Projection:** 10Gi supports ~2-3 years at 5-10 hospitals
-
----
-
-## 7. Dependencies at Risk
-
-### 7.1 Expo 55 (HIGH)
-- **Current:** `~55.0.5`
-- **Risk:** Expo SDK updates may break native modules
-- **Watch:**
-  - `@nozbe/watermelondb` - Native SQLite bindings
-  - `expo-av` - Audio for voice features
-  - `react-native-reanimated` - Animation library
-
-### 7.2 React 19.2.4 (MEDIUM)
-- **Status:** Latest stable
-- **Risk:** React Compiler (`babel-plugin-react-compiler`) is beta
-- **Issue:** `cacheComponents` disabled due to Date.now()/new Date() issues
-- **File:** `apps/web/next.config.ts:11`
-
-### 7.3 Genkit v1.4.0 (MEDIUM)
-- **Location:** `services/backend/agent/`
-- **Risk:** Google's Genkit is evolving rapidly
-- **Files:** `services/backend/agent/genkit.go`
-- **Action:** Pin version and test before updates
-
-### 7.4 Tailwind v4 (MEDIUM)
-- **Current:** `^4.2.1`
-- **Risk:** Breaking changes from v3
-- **NativeWind:** v4.1.0 may have peer dependency warnings with Tailwind v4
-- **Files:** `apps/mobile-patient/package.json:44`
-
-### 7.5 Encore.go v1.52.1 (LOW)
-- **Status:** Stable
-- **Risk:** Platform updates may require migration
-- **Action:** Monitor Encore changelog
-
-### 7.6 tRPC v11.12.0 (LOW)
-- **Current:** `^11.12.0`
-- **Status:** Recently upgraded from v10
-- **Risk:** Breaking changes in v11 (already handled)
-
----
-
-## 8. Test Coverage Gaps
-
-### 8.1 Backend Integration Tests (CRITICAL)
-- **Coverage:** Unit tests exist (16 test files)
-- **Gap:** No end-to-end backend integration tests
-- **Missing:**
-  - Full auth flow (GoTrue → JWT → API)
-  - Multi-tenant data isolation verification
-  - Database migration rollback testing
-
-### 8.2 E2E Critical Flows (HIGH)
-- **Current:** 3 Playwright tests (`apps/web/e2e/`)
-  - `auth.spec.ts` - Basic auth page visibility
-  - `critical-paths.spec.ts` - Not examined
-  - `navigation.spec.ts` - Not examined
-- **Missing:**
-  - Patient registration flow
-  - Appointment booking flow
-  - Billing workflow
-  - Report upload/download
-  - Cross-browser testing
-
-### 8.3 Mobile UI Tests (HIGH)
-- **Current:** 6 test files across mobile apps
-- **Gap:** No automated UI/E2E tests for mobile
-- **Missing:**
-  - Detox or Maestro E2E tests
-  - Sync worker reliability tests
-  - Offline mode tests
-
-### 8.4 ABDM Integration Tests (CRITICAL)
-- **Location:** `services/backend/abdm/`
-- **Status:** Partially implemented with placeholder
-- **File:** `services/backend/abdm/service.go:750` - Production TODO
-- **Missing:**
-  - ABHA ID verification flow
-  - Consent management flow
-  - FHIR R4 data exchange tests
-
-### 8.5 AI Agent Tests (MEDIUM)
-- **Current:** 14 test files in `services/backend/agent/`
-- **Coverage:** Unit tests for audio, gateway, queries
-- **Gap:** 
-  - Voice session end-to-end tests
-  - Load testing for concurrent sessions
-  - STT/TTS integration mocks
-
-### 8.6 OpenFGA Authorization Tests (MEDIUM)
-- **Current:** `apps/web/src/lib/auth/openfga.test.ts`
-- **Gap:** Shadow mode testing (no deny enforcement)
-- **Missing:**
-  - Full matrix of role-action-permission tests
-  - Performance tests for authorization checks
-
----
-
-## 9. Missing Features
-
-### 9.1 Production Cluster (CRITICAL)
-- **Status:** Staging only (`khanect-omni-staging`)
-- **Missing:**
-  - `DOKS_CLUSTER_ID_PROD` secret not configured
-  - `deploy-production.yaml` workflow exists but blocked
-- **Action:** Provision production DOKS cluster in BLR1
-
-### 9.2 Mobile App Store Submissions (CRITICAL)
-- **Status:** EAS builds configured, submissions blocked
-- **Blockers:**
-  - Apple Developer account
-  - Google Play Console account
-  - App store listing assets
-
-### 9.3 OpenFGA Full Enforcement (HIGH)
-- **Current Mode:** `shadow`
-- **Target Mode:** `enforce`
-- **Blockers:** See section 1.5
-
-### 9.4 Backup Verification (HIGH)
-- **Current:** CloudNativePG automated backups configured
-- **Missing:**
-  - Regular restore testing
-  - Backup integrity verification
-  - Documented RTO/RPO targets
-
-### 9.5 Disaster Recovery (HIGH)
-- **Status:** Not documented
-- **Missing:**
-  - Runbook for complete cluster recovery
-  - Cross-region backup strategy (for metadata only - data stays in India)
-  - Database PITR testing
-
-### 9.6 Performance Alerting (MEDIUM)
-- **Current:** Prometheus + Grafana configured
-- **Missing:**
-  - Alertmanager configuration
-  - PagerDuty/OpsGenie integration
-  - SLO/SLA definitions
-
-### 9.7 Audit Log Aggregation (MEDIUM)
-- **Status:** TODO comments in multiple services (see section 1.7)
-- **Missing:**
-  - Centralized audit log storage
-  - Audit log querying interface
-  - Tamper-proof audit trail
-
-### 9.8 Rate Limiting (MEDIUM)
-- **Status:** Not implemented
-- **Risk:** API abuse, brute force attacks
-- **Locations to Protect:**
-  - `/api/trpc` - tRPC procedures
-  - `/api/ai/*` - AI agent endpoints
-  - Auth endpoints
-
-### 9.9 WebSocket Scaling (MEDIUM)
-- **Usage:** Real-time notifications, voice sessions
-- **Current:** Single instance
-- **Risk:** WebSocket connections limited by node resources
-
-### 9.10 CDN Configuration (LOW)
-- **Status:** Not configured
-- **Impact:** Higher latency for static assets outside India
-- **Constraint:** Must use India-only CDN edge nodes (DPDP compliance)
-
----
-
-## 10. Operational Concerns
-
-### 10.1 Documentation Drift
-- **Risk:** Multiple doc locations may become inconsistent
-- **Locations:**
-  - `CLAUDE.md` - Project overview
-  - `AGENTS.md` - Agent instructions
-  - `.planning/codebase/` - Architecture docs
-  - `docs/reference/` - UI/design docs
-  - `docs/security/` - Security runbooks
-- **Action:** Quarterly doc audit
-
-### 10.2 CI/CD Environment Sensitivity
-- **Issue:** Verification commands may fail in restricted environments
-- **Symptoms:** `spawn EPERM`, child process spawn restrictions
-- **Mitigation:** Document environment requirements
-
-### 10.3 Secret Rotation Process
-- **Status:** Not documented
-- **Critical Secrets Requiring Rotation:**
-  - JWT signing keys
-  - Database passwords
-  - API keys (ABDM, etc.)
-- **Action:** Create secret rotation runbook
-
----
-
-## Appendix A: File Locations Quick Reference
-
-### Critical Security Files
-```
-apps/web/src/server/trpc/context.ts	services/backend/auth/middleware.go
-apps/web/src/lib/auth/openfga.ts		config/openfga/authorization-model.fga
-apps/web/src/lib/auth/role-capabilities.ts	services/backend/tenant/middleware.go
+```go
+// TODO: Load from secrets/env
 ```
 
-### Infrastructure Files
-```
-infra/k8s/base/redis.yaml			infra/k8s/supabase/secrets.yaml
-infra/k8s/supabase/cloudnative-pg.yaml		infra/docker/web.Dockerfile
-services/backend/infra-config.staging.json
+**Mitigation:** Currently using Encore's secret management for production.
+
+---
+
+### 5. Console Logging in Production Code
+
+**Status:** ⚠️ LOW
+
+**Issue:** Multiple `console.log`, `console.warn`, and `console.error` statements exist in production code paths.
+
+**Locations:**
+- `apps/web/src/middleware/index.ts:313,364` - Session/refresh errors
+- `apps/web/src/lib/auth/client.ts:640` - API URL warnings
+- `apps/web/src/lib/auth/useAuth.ts:63` - Auth init errors
+- `apps/web/src/lib/auth/token.ts:61,78,125,147` - Token/session errors
+- `apps/web/src/config/index.ts:324` - Config debug logging
+- `apps/web/src/components/shared/layout/ProviderCalendarSidebar.tsx:112,116,226,252` - Debug logs
+- `apps/web/src/components/shared/layout/AdminCalendarSidebar.tsx:18,22,27` - Debug logs
+
+**Risk:** Potential information disclosure in production logs.
+
+**Recommendation:** Replace with structured logging that respects log levels and PII masking.
+
+---
+
+### 6. SafeMessage Pattern Relies on Developer Discipline
+
+**Location:** `apps/web/src/lib/errors/index.ts`
+
+**Status:** ⚠️ LOW
+
+**Issue:** While SafeMessage pattern exists, its correct usage relies on developer discipline. There's no automated enforcement that internal errors are never exposed.
+
+**Risk:** Internal error details could leak to clients if developers use raw `error.message`.
+
+---
+
+## Performance Risks
+
+### 7. Rate Limiting Falls Back to In-Memory
+
+**Location:** `apps/web/src/lib/mobile/rate-limit.ts:93`
+
+**Status:** ⚠️ MEDIUM
+
+**Issue:** When Redis is unavailable, rate limiting falls back to in-memory implementation which doesn't share state across serverless instances.
+
+```typescript
+console.warn('[mobile.rate_limit] falling back to in-memory limiter', {
 ```
 
-### Test Files
-```
-apps/web/e2e/*.spec.ts				services/backend/*/*_test.go
-apps/web/src/**/*.test.ts*			apps/mobile-*/src/**/*.test.ts*
+**Impact:** Rate limits can be bypassed by distributing requests across multiple instances.
+
+---
+
+### 8. LocalStorage Error Handling May Mask Issues
+
+**Location:** `apps/web/src/lib/hooks/use-local-storage.ts:26,56,70`
+
+**Status:** ⚠️ LOW
+
+**Issue:** LocalStorage errors are caught and warned but operations silently fail.
+
+**Risk:** May mask storage quota exceeded or private browsing mode issues.
+
+---
+
+## Technical Debt
+
+### 9. Audit Logging TODOs Throughout Backend
+
+**Status:** ⚠️ MEDIUM
+
+**Multiple locations with unimplemented audit logging:**
+- `services/backend/tenant/middleware.go:40` - `// TODO: Send to audit service`
+- `services/backend/reports/service.go:833` - `// TODO: Implement audit logging`
+- `services/backend/billing/service.go:1282` - `// TODO: Implement audit logging`
+- `services/backend/patients/service.go:384` - `// TODO: Implement audit logging`
+- `services/backend/appointments/service.go:769` - `// TODO: Implement audit logging`
+- `services/backend/inventory/service.go:778` - `// TODO: Implement audit logging`
+
+**Impact:** Compliance requirements (HIPAA, DPDP 2023) may not be fully met without audit trails.
+
+---
+
+### 10. Idempotency Key Implementation Missing
+
+**Location:** `services/backend/patients/service.go:405-407`
+
+**Status:** ⚠️ MEDIUM
+
+```go
+func getIdempotencyKey(ctx context.Context) string {
+	// Extract from request header
+	return "" // TODO: Implement
+}
 ```
 
-### Migration Files
+**Impact:** Duplicate requests may not be properly deduplicated.
+
+---
+
+### 11. Dashboard Timeline Real Data Not Implemented
+
+**Location:** `apps/web/src/features/dashboard/hooks/useTimelineEvents.ts:18`
+
+**Status:** ⚠️ LOW
+
+```typescript
+// TODO: When useRealData is true, fetch from API
 ```
-supabase/migrations/				services/backend/*/migrations/
+
+**Impact:** Dashboard timeline shows mock data only.
+
+---
+
+### 12. Provider Dashboard TODOs
+
+**Location:** `apps/web/src/features/provider/components/ProviderRightSidebar.tsx:121,127`
+
+```typescript
+// TODO: Implement new appointment modal/navigation
+// TODO: Navigate to full calendar view
 ```
 
 ---
 
-**Next Review Date:** 2026-03-30  
-**Owner:** Platform Team  
-**Distribution:** All Engineers
+### 13. Admin Dashboard TODOs
+
+**Location:** `apps/web/src/features/dashboard/components/RightSidebar.tsx:20,26,34`
+
+```typescript
+// TODO: Implement add event modal/navigation
+// TODO: Implement refresh/sync functionality
+// TODO: Navigate to full schedule page
+```
+
+---
+
+## Stub Implementations
+
+### 14. Audio Encoder is Stub Only
+
+**Location:** `services/backend/agent/audio/encoder.go`
+
+**Status:** ⚠️ MEDIUM
+
+**Issue:** Opus encoding is not implemented. The `pion/opus` library is decode-only.
+
+**All methods return `ErrEncodingNotImplemented`:**
+- `Encode()`
+- `EncodeFromWAV()`
+- `EncodeMultiple()`
+- `EncodeWAVToPackets()`
+
+**Options for implementation:**
+1. Use `github.com/hraban/opus` (requires CGO + libopus)
+2. Use `gopus` (requires CGO + libopus)
+3. Implement server-side encoding using separate service
+4. Have mobile clients send pre-encoded Opus
+
+**Current workaround:** TTS response format negotiation handles encoding client-side.
+
+---
+
+### 15. Billing Invoice PDF Generation is Stub
+
+**Location:** `services/backend/billing/service.go:377-382`
+
+```go
+// GetInvoicePDF generates invoice PDF (stub — returns metadata).
+// For now, return the invoice data as a placeholder.
+```
+
+---
+
+### 16. Billing Claim Document Upload is Stub
+
+**Location:** `services/backend/billing/service.go:1024-1044`
+
+Returns placeholder document metadata instead of actual upload handling.
+
+---
+
+### 17. ABDM Production Implementation Incomplete
+
+**Location:** `services/backend/abdm/service.go:750`
+
+```go
+// TODO: In production, this would:
+// 1. Call ABDM Gateway API
+// 2. Handle callbacks asynchronously
+// 3. Store response in database
+```
+
+---
+
+## Test Coverage Gaps
+
+### 18. API Client Package Lacks Runtime Unit Tests
+
+**Status:** ⚠️ MEDIUM
+
+**Issue:** `packages/api-client` validates the shared mobile contract through typecheck/build and downstream app tests, but still lacks dedicated runtime unit coverage.
+
+**Location:** `packages/api-client/src/`
+
+---
+
+### 19. Component Registry Uses `any` Types
+
+**Location:** `apps/web/src/lib/features/component-registry.tsx:30,44,61`
+
+```typescript
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+component: React.ComponentType<any>
+```
+
+**Issue:** Three locations using explicit `any` types bypassing TypeScript strictness.
+
+---
+
+### 20. Statistics Charts Disable ESLint Rules
+
+**Multiple locations using hydration guards:**
+- `apps/web/src/features/statistics/components/financial/RevenueTrendChart.tsx:21`
+- `apps/web/src/features/statistics/components/overview/KeyTrendChart.tsx:20`
+- `apps/web/src/features/statistics/components/financial/CostAnalysisChart.tsx:21`
+- `apps/web/src/features/statistics/components/overview/DepartmentOverviewChart.tsx:25`
+- `apps/web/src/features/statistics/components/clinical/ReadmissionChart.tsx:21`
+- `apps/web/src/features/statistics/components/clinical/DiagnosisTrendsChart.tsx:20`
+- `apps/web/src/features/statistics/components/operations/DepartmentLoadChart.tsx:32`
+- `apps/web/src/features/statistics/components/operations/BedOccupancyChart.tsx:21`
+
+All disable `react-hooks/set-state-in-effect` with `-- hydration guard` comment.
+
+---
+
+## Infrastructure Gaps
+
+### 21. Phase 6 Self-Hosted Supabase Blocked
+
+**Status:** 🚨 BLOCKED
+
+**Issue:** Phase 6 (self-hosted Supabase) blocked on DigitalOcean credentials.
+
+**Note:** Self-hosted Supabase was completed on DOKS BLR1 as of 2026-03-18 per CLAUDE.md, but original Phase 6 was deferred.
+
+---
+
+### 22. LiveKit Cloud API Keys Needed for Production
+
+**Status:** ⚠️ MEDIUM
+
+**Issue:** Phase 11 (Voice Gateway) backend is complete but requires LiveKit Cloud API keys for production deployment.
+
+**Required Secrets:**
+- `LIVEKIT_URL`
+- `LIVEKIT_API_KEY`
+- `LIVEKIT_API_SECRET`
+
+---
+
+### 23. Managed Redis on DigitalOcean Disabled
+
+**Location:** `CLAUDE.md:141`
+
+**Status:** ⚠️ LOW
+
+**Issue:** BLR1 supports Valkey, not Redis. Currently using in-cluster Redis (Bitnami).
+
+---
+
+### 24. DigitalOcean Spaces Disabled
+
+**Location:** `CLAUDE.md:142`
+
+**Status:** ⚠️ LOW
+
+**Issue:** Spaces access keys not configured. File storage using alternative methods.
+
+---
+
+## Code Quality Issues
+
+### 25. Middleware Token Extraction Comment
+
+**Location:** `apps/web/src/lib/auth/jwt.ts:215`
+
+```typescript
+/**
+ * NOTE: This is a client-side check only. Always verify on server.
+ */
+```
+
+This is good practice but the comment suggests potential for misuse if developers rely on client-side checks alone.
+
+---
+
+### 26. Auth Middleware Test Mock Comment
+
+**Location:** `services/backend/auth/middleware_test.go:700`
+
+```go
+// Note: In real implementation, we'd properly inject the kid
+```
+
+Indicates test may not fully represent production key handling.
+
+---
+
+### 27. RBAC Middleware Integration Note
+
+**Location:** `services/backend/rbac/middleware.go:388`
+
+```go
+// Note: This should integrate with the actual auth.GetClaims function.
+```
+
+**Risk:** Middleware may be using mock/stub claims instead of actual auth.
+
+---
+
+### 28. Serverless Environment Limitations
+
+**Location:** `apps/web/src/lib/compliance/audit/audit-logger.ts:159`
+
+```typescript
+// Note: This may not be available in all serverless environments
+```
+
+Async resource cleanup may not work correctly in all deployment targets.
+
+---
+
+## Fragile Areas Requiring Care
+
+### 29. OpenFGA Role Mapping Compatibility
+
+**Location:** `apps/web/src/lib/auth/openfga.ts:98-110`
+
+**Issue:** Complex role-to-relation mapping with many aliases. Changes here can break authorization for entire role families.
+
+```typescript
+const ROLE_TO_RELATION = new Map<string, string>([
+  ['admin', 'admin'], ['tenant_admin', 'admin'], ['super_admin', 'admin'],
+  ['accounts', 'admin'], ['it', 'admin'], ['supervisor', 'admin'], ['manager', 'admin'],
+  // ... many more mappings
+])
+```
+
+**Testing:** Any changes MUST be validated against `apps/web/src/lib/auth/openfga.test.ts`.
+
+---
+
+### 30. Multi-Tenant Isolation Boundaries
+
+**Status:** CRITICAL
+
+**File locations to verify on any tenant-related changes:**
+- `apps/web/src/lib/auth/openfga.ts` - Fine-grained authorization
+- `services/backend/tenant/middleware.go` - Tenant context extraction
+- `services/backend/tenant/repository.go` - Scoped repository
+- `supabase/migrations/20260228120000_tenant_rls_policies.sql` - RLS policies
+
+**Risk:** Changes to tenant context propagation can bypass isolation.
+
+---
+
+### 31. Patient Data Access Logging
+
+**Locations:**
+- `apps/web/src/lib/abdm/adapter.ts:280-302` - Data access logging with try/catch that prevents failures
+- `apps/web/src/lib/compliance/consent/consent-manager.ts:196-216` - Consent audit logging
+
+**Issue:** Audit logging is wrapped in try/catch to prevent failures, but this may silently drop audit events.
+
+---
+
+## Summary Matrix
+
+| Priority | Count | Categories |
+|----------|-------|------------|
+| 🚨 Critical | 2 | OpenFGA deployment, Mobile credentials |
+| ⚠️ Medium | 13 | Security, audit logging, stubs, performance |
+| ⚠️ Low | 16 | Code quality, logging, documentation |
+
+---
+
+## Action Items by Owner
+
+### Infrastructure/DevOps
+1. Deploy OpenFGA server on DOKS
+2. Configure LiveKit Cloud API keys
+3. Set up Apple/Google developer accounts for mobile
+
+### Backend Team
+1. Implement audit logging across all services
+2. Complete idempotency key extraction
+3. Implement Opus audio encoding (CGO option)
+4. Add JWT replay protection with Redis
+
+### Frontend Team
+1. Remove or guard console logging
+2. Implement dashboard TODOs
+3. Add dedicated api-client unit tests
+4. Resolve statistics chart ESLint disables properly
+
+### Security Team
+1. Review OpenFGA authorization matrix
+2. Validate tenant isolation boundaries
+3. Implement nonce-based replay protection
+4. Audit SafeMessage pattern usage
+
+---
+
+> **Note:** This document should be reviewed and updated monthly or after significant architectural changes.

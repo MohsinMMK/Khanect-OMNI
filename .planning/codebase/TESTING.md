@@ -1,33 +1,34 @@
-# Khanect OMNI - Testing Standards
+# Testing Practices - Khanect OMNI
 
-> **Comprehensive testing guidelines for the Khanect OMNI Health platform.**
-> This document defines testing frameworks, organization patterns, test structure, mocking strategies, and coverage requirements.
+> **Testing frameworks, patterns, and strategies** for the Khanect OMNI hospital management platform.
 
 ---
 
 ## Table of Contents
 
-1. [Framework Overview](#1-framework-overview)
-2. [Test Organization](#2-test-organization)
-3. [Test Commands](#3-test-commands)
-4. [Test Structure](#4-test-structure)
-5. [Mocking Patterns](#5-mocking-patterns)
-6. [Coverage Requirements](#6-coverage-requirements)
-7. [Test Types by Location](#7-test-types-by-location)
-8. [Writing Effective Tests](#8-writing-effective-tests)
-9. [Examples by Type](#9-examples-by-type)
+- [Test Frameworks](#test-frameworks)
+- [Test File Locations](#test-file-locations)
+- [Test Patterns & Structure](#test-patterns--structure)
+- [Mocking Strategies](#mocking-strategies)
+- [Coverage Approach](#coverage-approach)
+- [Known Coverage Gaps](#known-coverage-gaps)
 
 ---
 
-## 1. Framework Overview
+## Test Frameworks
 
-### Vitest (Frontend)
+### Frontend (Web)
 
-**Version:** 4.x
+| Framework | Purpose | Version |
+|-----------|---------|---------|
+| **Vitest** | Unit/integration tests | ^4.0.18 |
+| **@testing-library/react** | React component testing | ^16.0.0 |
+| **@testing-library/jest-dom** | DOM assertions | ^6.6.0 |
+| **Playwright** | E2E testing | ^1.58.2 |
 
-**Configuration:** `vitest.config.ts` (root)
-
+**Configuration:**
 ```typescript
+// vitest.config.ts
 import { defineConfig } from 'vitest/config';
 import path from 'node:path';
 
@@ -57,414 +58,419 @@ export default defineConfig({
 });
 ```
 
-### Go Testing (Backend)
-
-**Location:** `services/backend/`
-
-Standard Go testing with `testing` package:
-
-```bash
-# Run all Go tests
-cd services/backend && go test ./...
-
-# Run specific package tests
-cd services/backend && go test ./patients/...
-
-# Run with verbose output
-cd services/backend && go test -v ./appointments/...
-```
-
-### Test Summary (Current State)
-
-| Component | Files | Tests | Status |
-|-----------|-------|-------|--------|
-| Web (Vitest) | 39 files | 218 tests | ✅ Passing |
-| Mobile Patient | 2 files | - | ⚠️ Gaps |
-| Mobile Staff | 4 files | - | ⚠️ Gaps |
-| Shared Package | 4 files | - | ✅ Passing |
-| Backend Go | 37 files | - | ✅ Passing |
-| Agent Service | 22 files + 14 test files | - | ✅ Passing |
-
----
-
-## 2. Test Organization
-
-### Test File Locations
-
-```
-apps/web/src/
-├── __tests__/                    # Integration tests
-│   ├── lib/
-│   │   └── auth/
-│   │       └── token-manager.test.ts
-│   └── integration/
-│       ├── auth.test.ts
-│       └── routing.test.ts
-├── components/
-│   └── ui/
-│       ├── color-migration-scope.test.ts
-│       └── responsive-chart-container.test.tsx
-├── features/
-│   ├── dashboard/
-│   │   └── hooks/
-│   │       ├── useDashboardControlTowerData.test.ts
-│   │       └── useTimelineEvents.test.ts
-│   │   └── lib/
-│   │       ├── dashboard-control-tower.test.ts
-│   │       └── timeline-events.test.ts
-│   ├── fulfillment/
-│   │   └── lib/
-│   │       ├── board-adapter.test.ts
-│   │       └── board-domain.test.ts
-│   ├── settings/
-│   │   └── hooks/
-│   │       └── useColorTheme.test.ts
-│   └── statistics/
-│       └── lib/
-│           └── statistics-route-state.test.ts
-├── lib/
-│   ├── abdm/
-│   │   └── fhir-mapper.test.ts
-│   ├── auth/
-│   │   ├── openfga.test.ts
-│   │   └── token.test.ts
-│   ├── mobile/
-│   │   ├── openfga-caller-context.test.ts
-│   │   └── rate-limit.test.ts
-│   ├── schedule/
-│   │   ├── authorization.test.ts
-│   │   └── mapper.test.ts
-│   ├── supabase/
-│   │   └── client.test.ts
-│   └── utils.test.ts
-└── test/                        # Cross-cutting tests
-    ├── billing-route-boundaries.test.ts
-    ├── icon-migration.test.ts
-    ├── next-config.test.ts
-    ├── recharts-container-usage.test.ts
-    ├── security/
-    │   └── phase22-security.test.ts
-    └── statistics-route-boundaries.test.ts
-
-services/backend/
-├── agent/                       # AI agent service
-│   ├── api_test.go
-│   ├── audio/
-│   │   └── encoder_test.go
-│   ├── booking_test.go
-│   ├── booking_confirmation_service_test.go
-│   ├── circuit_breaker_test.go
-│   ├── confirmation_test.go
-│   ├── context_manager_test.go
-│   ├── genkit_test.go
-│   ├── language_detector_test.go
-│   ├── notification_test.go
-│   ├── notification_queue_test.go
-│   ├── query_test.go
-│   ├── query_api_test.go
-│   ├── safety_test.go
-│   ├── stt_client_test.go
-│   ├── tools_test.go
-│   ├── triage_test.go
-│   ├── tts_client_test.go
-│   ├── types_test.go
-│   ├── voice_gateway_test.go
-│   └── voice_session_test.go
-├── appointments/
-│   └── appointment_test.go
-├── auth/
-│   ├── middleware_test.go
-│   ├── security_test.go
-│   └── validation_test.go
-├── billing/
-│   └── billing_test.go
-├── inventory/
-│   └── inventory_test.go
-├── jobs/
-│   ├── repository_test.go
-│   └── worker_test.go
-├── patients/
-│   └── patient_test.go
-├── rbac/
-│   └── rbac_test.go
-├── reports/
-│   └── reports_test.go
-├── security/
-│   └── redis_client_test.go
-├── tenant/
-│   ├── security_test.go
-│   └── tenant_test.go
-└── test/
-    └── integration/
-        └── auth/
-            └── auth_flow_test.go
-```
-
-### Naming Conventions
-
-| Type | Pattern | Example |
-|------|---------|---------|
-| Unit test file | `*.test.ts` | `utils.test.ts` |
-| Go test file | `*_test.go` | `patient_test.go` |
-| Test suite | `describe('ModuleName', ...)` | `describe('cn utility', ...)` |
-| Test case | `it('should ...', ...)` | `it('should merge class names', ...)` |
-| Test group | `describe('Feature', ...)` | `describe('JWT Token Parsing', ...)` |
-
----
-
-## 3. Test Commands
-
-### Root-Level Commands
-
-```bash
-# Run all tests
-pnpm test
-
-# Run tests once (CI mode)
-pnpm test:run
-
-# Run tests with coverage
-pnpm test:coverage
-
-# Run full verification gate
-pnpm nx run-many -t lint,typecheck,test,build --all
-```
-
-### Web-Specific Commands
-
-```bash
-# Web unit tests (39 files, 218 tests)
-pnpm --filter @khanect/web exec vitest run
-
-# Web tests with watch mode (development)
-pnpm --filter @khanect/web exec vitest
-
-# Web tests with coverage
-pnpm --filter @khanect/web exec vitest run --coverage
-```
-
-### Backend Commands
-
-```bash
-# All Go tests
-cd services/backend && go test ./...
-
-# Specific package
-cd services/backend && go test ./agent/...
-
-# With coverage
-cd services/backend && go test -cover ./...
-
-# Verbose output
-cd services/backend && go test -v ./patients/...
-```
-
-### Mobile Commands
-
-```bash
-# Mobile patient tests
-pnpm nx run mobile-patient:test
-
-# Mobile staff tests
-pnpm nx run mobile-staff:test
-```
-
----
-
-## 4. Test Structure
-
-### AAA Pattern (Arrange-Act-Assert)
-
+**Test Setup:**
 ```typescript
-// apps/web/src/lib/utils.test.ts
-describe('cn (className utility)', () => {
-  it('should merge class names correctly', () => {
-    // Arrange
-    const classNames = ['class1', 'class2']
-    
-    // Act
-    const result = cn(...classNames)
-    
-    // Assert
-    expect(result).toBe('class1 class2')
-  })
+// apps/web/src/test/setup.ts
+import '@testing-library/jest-dom';
+import { vi, afterEach } from 'vitest';
 
-  it('should handle conditional class names', () => {
-    // Arrange
-    const isActive = true
-    const isDisabled = false
-    
-    // Act
-    const result = cn(
-      'base-class',
-      isActive && 'active',
-      isDisabled && 'disabled'
-    )
-    
-    // Assert
-    expect(result).toBe('base-class active')
-  })
-})
+// Mock Next.js navigation
+vi.mock('next/navigation', () => ({
+  useRouter: () => ({
+    push: vi.fn(),
+    replace: vi.fn(),
+    refresh: vi.fn(),
+    back: vi.fn(),
+    forward: vi.fn(),
+    prefetch: vi.fn(),
+  }),
+  usePathname: () => '/',
+  useSearchParams: () => new URLSearchParams(),
+}));
+
+// Clean up after each test
+afterEach(() => {
+  vi.clearAllMocks();
+});
 ```
 
-### Test Hooks
+### Backend (Go)
 
-```typescript
-import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
+| Framework | Purpose | Usage |
+|-----------|---------|-------|
+| **testing** (stdlib) | Core testing | All Go tests |
+| **stretchr/testify** | Assertions, suites | `assert`, `require` |
+| **google/uuid** | Test UUIDs | Fixture generation |
 
-describe('Token Manager', () => {
-  beforeEach(() => {
-    // Setup before each test
-    getClientTokenManager().clearSession()
-  })
+**Example:**
+```go
+import (
+    "testing"
+    "github.com/google/uuid"
+    "github.com/stretchr/testify/assert"
+)
 
-  afterEach(() => {
-    // Cleanup after each test
-    getClientTokenManager().clearSession()
-    vi.restoreAllMocks()
-  })
-
-  it('should manage token lifecycle', () => {
-    // Test implementation
-  })
-})
-```
-
-### Table-Driven Tests
-
-```typescript
-// TypeScript equivalent of Go's table-driven tests
-describe('Error categorization', () => {
-  const testCases = [
-    { status: 401, expected: 'auth' },
-    { status: 403, expected: 'auth' },
-    { status: 400, expected: 'validation' },
-    { status: 422, expected: 'validation' },
-    { status: 500, expected: 'api' },
-    { status: 408, expected: 'timeout' },
-  ]
-
-  testCases.forEach(({ status, expected }) => {
-    it(`should categorize status ${status} as ${expected}`, () => {
-      const result = determineErrorCategory({ status })
-      expect(result).toBe(expected)
-    })
-  })
-})
-```
-
----
-
-## 5. Mocking Patterns
-
-### Vitest Mocking
-
-#### Function Mocks
-
-```typescript
-import { describe, it, expect, vi } from 'vitest'
-
-// Basic mock
-const mockFn = vi.fn()
-mockFn.mockReturnValue('mocked value')
-
-// Mock with implementation
-const mockFn = vi.fn((x: number) => x * 2)
-
-// Mock resolved/rejected values
-const asyncMock = vi.fn().mockResolvedValue('success')
-const asyncMock = vi.fn().mockRejectedValue(new Error('failed'))
-```
-
-#### Module Mocks
-
-```typescript
-// apps/web/src/lib/auth/openfga.test.ts
-import { vi } from 'vitest'
-
-// Hoisted mocks (executed before imports)
-const logAuditEventMock = vi.hoisted(() => vi.fn().mockResolvedValue(undefined))
-const getCorrelationIdMock = vi.hoisted(() => vi.fn(() => 'corr_test123'))
-
-vi.mock('@/lib/compliance/audit/audit-logger', () => ({
-  logAuditEvent: logAuditEventMock,
-}))
-
-vi.mock('@/lib/errors/correlation', () => ({
-  getCorrelationId: getCorrelationIdMock,
-}))
-
-import { authorizeAccess } from '@/lib/auth/openfga'
-
-describe('authorizeAccess', () => {
-  afterEach(() => {
-    vi.restoreAllMocks()
-    logAuditEventMock.mockClear()
-  })
-})
-```
-
-#### Global Fetch Mock
-
-```typescript
-// Mock fetch API
-function mockOpenFgaCheck(allowed: boolean) {
-  return vi.spyOn(globalThis, 'fetch').mockResolvedValue(
-    new Response(JSON.stringify({ allowed }), {
-      status: 200,
-      headers: { 'Content-Type': 'application/json' },
-    })
-  )
+func TestPatient_Validate(t *testing.T) {
+    patient := Patient{FirstName: "John", LastName: "Doe"}
+    err := patient.Validate()
+    assert.NoError(t, err)
 }
-
-// Usage
-it('should handle OpenFGA response', async () => {
-  mockOpenFgaCheck(true)
-  const result = await authorizeAccess(input)
-  expect(result.allowed).toBe(true)
-})
 ```
 
-### Go Mocking
+### Mobile
 
-#### Interface-Based Mocks
+| Framework | Purpose | Location |
+|-----------|---------|----------|
+| **Vitest** | Unit tests | `apps/mobile-*/src/lib/__tests__/` |
+| **Jest** (via Expo) | Component tests | Mobile app directories |
+
+---
+
+## Test File Locations
+
+### Web App (`apps/web/`)
+
+| Pattern | Location | Example |
+|---------|----------|---------|
+| Co-located tests | Next to source files | `lib/utils.test.ts` |
+| Component tests | `__tests__/` subdirs | `components/shared/layout/__tests__/layout-spacing.test.tsx` |
+| Integration tests | `src/test/integration/` | `test/integration/auth.test.ts` |
+| Security tests | `src/test/security/` | `test/security/phase22-security.test.ts` |
+| Route tests | `src/test/` root | `test/billing-route-boundaries.test.ts` |
+| Feature lib tests | Feature directories | `features/dashboard/lib/dashboard-control-tower.test.ts` |
+
+**Current Test File Count:** ~40 test files in web app
+
+### Backend (`services/backend/`)
+
+| Pattern | Location | Example |
+|---------|----------|---------|
+| Co-located tests | Same package | `billing/billing_test.go` |
+| Integration tests | `test/integration/` | `test/integration/auth/auth_flow_test.go` |
+| Test fixtures | `test/integration/fixtures/` | `test/integration/fixtures/tokens.go` |
+
+**Current Test File Count:** ~30+ test files in Go backend
+
+### File Naming Conventions
+
+| Language | Pattern | Example |
+|----------|---------|---------|
+| TypeScript | `*.test.ts` | `token-manager.test.ts` |
+| TypeScript React | `*.test.tsx` | `DashboardPageClient.test.tsx` |
+| Go | `*_test.go` | `patient_test.go` |
+
+---
+
+## Test Patterns & Structure
+
+### Vitest Test Structure
+
+```typescript
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+
+describe('FeatureName', () => {
+  // Setup/teardown
+  beforeEach(() => {
+    // Reset state before each test
+    vi.useFakeTimers();
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.clearAllMocks();
+  });
+
+  describe('SubFeature', () => {
+    it('should do something specific', () => {
+      // Arrange
+      const input = { value: 42 };
+      
+      // Act
+      const result = processInput(input);
+      
+      // Assert
+      expect(result).toBe(84);
+    });
+
+    it('handles edge case', () => {
+      // Edge case test
+    });
+  });
+});
+```
+
+### Table-Driven Tests (TypeScript)
+
+```typescript
+describe('cn utility', () => {
+  const testCases = [
+    { name: 'merges classes', input: ['class1', 'class2'], expected: 'class1 class2' },
+    { name: 'handles conditionals', input: ['base', true && 'active'], expected: 'base active' },
+    { name: 'filters falsy', input: ['class1', null, undefined, 'class2'], expected: 'class1 class2' },
+  ];
+
+  testCases.forEach(({ name, input, expected }) => {
+    it(name, () => {
+      expect(cn(...input)).toBe(expected);
+    });
+  });
+});
+```
+
+### Table-Driven Tests (Go)
 
 ```go
-// Define interface for testability
-type TenantProvider interface {
-	GetTenant(ctx context.Context, id string) (*Tenant, error)
+func TestInvoice_Validate(t *testing.T) {
+    valid := Invoice{
+        PatientID:   uuid.New(),
+        InvoiceDate: "2026-02-28",
+        Status:      InvoiceStatusDraft,
+    }
+
+    tests := []struct {
+        name    string
+        mod     func(*Invoice)
+        wantErr bool
+    }{
+        {"valid invoice", func(inv *Invoice) {}, false},
+        {"missing patient_id", func(inv *Invoice) { inv.PatientID = uuid.Nil }, true},
+        {"negative total", func(inv *Invoice) { inv.TotalAmount = -1 }, true},
+    }
+
+    for _, tt := range tests {
+        t.Run(tt.name, func(t *testing.T) {
+            inv := valid
+            tt.mod(&inv)
+            err := inv.Validate()
+            if (err != nil) != tt.wantErr {
+                t.Errorf("Validate() error = %v, wantErr %v", err, tt.wantErr)
+            }
+        })
+    }
+}
+```
+
+### React Component Testing
+
+```typescript
+import { render, screen } from '@testing-library/react';
+import { describe, it, expect, vi } from 'vitest';
+import { StatsBentoCards } from './StatsBentoCards';
+
+describe('StatsBentoCards', () => {
+  it('uses themed chart tokens for dashboard fills', () => {
+    const { container } = render(<StatsBentoCards />);
+
+    expect(container.innerHTML).toContain('bg-chart-1/85');
+    expect(container.innerHTML).not.toContain('bg-foreground/75');
+  });
+});
+
+// With mocking
+describe('ProviderDashboard', () => {
+  vi.mock('@/features/auth/context/TenantContext', () => ({
+    useTenant: () => ({
+      profile: { full_name: 'Dr. Asha Rao' },
+      isLoading: false,
+    }),
+  }));
+
+  it('renders clinical worklist', () => {
+    render(<ProviderDashboard />);
+    expect(screen.getByRole('heading', { name: 'Clinical worklist' })).toBeInTheDocument();
+  });
+});
+```
+
+### Integration Test Pattern
+
+```typescript
+// apps/web/src/test/integration/auth.test.ts
+describe('Auth Integration', () => {
+  describe('JWT Token Parsing', () => {
+    it('should parse valid JWT payload', () => {
+      const token = createMockToken({ sub: 'user_123' });
+      const payload = parseJwtPayload(token);
+      
+      expect(payload?.sub).toBe('user_123');
+    });
+
+    it('should handle malformed tokens gracefully', () => {
+      const malformedTokens = ['not.a.token', 'Bearer ', 'header.only'];
+      
+      malformedTokens.forEach(token => {
+        expect(() => parseJwtPayload(token)).not.toThrow();
+        expect(parseJwtPayload(token)).toBeNull();
+      });
+    });
+  });
+});
+```
+
+---
+
+## Mocking Strategies
+
+### Vitest Mocks
+
+**Module Mocking (vi.mock):**
+```typescript
+// Hoisted mocks - declared at module level
+const createSupabaseClientMock = vi.hoisted(() => vi.fn());
+
+vi.mock('@supabase/supabase-js', () => ({
+  createClient: createSupabaseClientMock,
+}));
+
+describe('auth tests', () => {
+  beforeEach(() => {
+    vi.resetModules();
+    createSupabaseClientMock.mockReset();
+  });
+
+  it('handles session errors', async () => {
+    createSupabaseClientMock.mockReturnValue({
+      auth: { getSession: vi.fn().mockResolvedValue({ error: { code: 'refresh_token_not_found' } }) },
+    });
+
+    const { supabase } = await import('./token');
+    const result = await supabase.auth.getSession();
+    expect(result.error).toBeNull();
+  });
+});
+```
+
+**Function/Spy Mocking:**
+```typescript
+const listener = vi.fn();
+tokenManager.subscribe(listener);
+tokenManager.setSession(mockSession);
+
+expect(listener).toHaveBeenCalledWith(expect.objectContaining({
+  type: 'token_refreshed',
+}));
+
+// Cleanup
+const unsubscribe = tokenManager.subscribe(listener);
+unsubscribe();
+```
+
+**Timer Mocking:**
+```typescript
+beforeEach(() => {
+  vi.useFakeTimers();
+});
+
+afterEach(() => {
+  vi.useRealTimers();
+});
+
+it('schedules refresh before token expires', () => {
+  tokenManager.setSession(session);
+  vi.advanceTimersByTime(5 * 60 * 1000 + 100);
+  
+  expect(listener).toHaveBeenCalledWith(expect.objectContaining({
+    type: 'token_expired',
+  }));
+});
+```
+
+**Window/DOM Mocking:**
+```typescript
+// Mock matchMedia
+Object.defineProperty(window, 'matchMedia', {
+  writable: true,
+  value: vi.fn().mockImplementation((query: string) => ({
+    matches: false,
+    media: query,
+    addEventListener: vi.fn(),
+    removeEventListener: vi.fn(),
+  })),
+});
+
+// Simulate client/server environment
+const originalWindow = global.window;
+global.window = {} as Window & typeof globalThis;  // Client
+global.window = undefined;  // Server
+```
+
+### Go Mocks
+
+**Interface-based Mocking:**
+```go
+// Create mock implementations
+mockRepo := &mockPatientRepository{
+    patients: map[string]*Patient{
+        "patient-1": {ID: uuid.New(), FirstName: "John"},
+    },
 }
 
-// Production implementation
-type DBTenantProvider struct {
-	db *sql.DB
+// Inject into service
+service := &Service{repo: mockRepo}
+```
+
+**Test Fixtures:**
+```go
+// services/backend/test/integration/fixtures/tokens.go
+func CreateTestToken(userID string, tenantID string) string {
+    // Generate test JWT
 }
 
-// Mock implementation for tests
-type MockTenantProvider struct {
-	GetTenantFunc func(ctx context.Context, id string) (*Tenant, error)
-}
-
-func (m *MockTenantProvider) GetTenant(ctx context.Context, id string) (*Tenant, error) {
-	return m.GetTenantFunc(ctx, id)
+func CreateTestPatient() *patients.Patient {
+    return &patients.Patient{
+        ID:        uuid.New(),
+        FirstName: "Test",
+        LastName:  "Patient",
+    }
 }
 ```
 
 ---
 
-## 6. Coverage Requirements
+## Coverage Approach
 
-### Current Coverage (2026-03-16)
+### Current Test Coverage
 
-| Area | Coverage | Target | Status |
-|------|----------|--------|--------|
-| Web - Unit Tests | ~75% | 80% | ⚠️ Near target |
-| Web - Integration | ~60% | 70% | ⚠️ Gaps |
-| Backend - Core Services | ~70% | 75% | ⚠️ Near target |
-| Backend - Agent Service | ~65% | 75% | ⚠️ Gaps |
-| Mobile Patient | ~30% | 60% | ❌ Major gaps |
-| Mobile Staff | ~40% | 60% | ❌ Major gaps |
-| Shared Package | ~80% | 80% | ✅ At target |
+| Area | Files | Tests | Notes |
+|------|-------|-------|-------|
+| Web Unit Tests | ~40 files | ~218 tests | Vitest |
+| Go Unit Tests | ~30 files | ~200+ tests | Go test |
+| Integration Tests | 5 files | ~50 tests | Auth, routing, security |
+| E2E Tests | Minimal | N/A | Playwright configured |
+
+### Coverage Priorities
+
+**High Priority (Business Critical):**
+- Authentication/authorization flows
+- Patient data operations
+- Billing calculations (GST, amounts)
+- Multi-tenant isolation
+- Appointment scheduling logic
+
+**Medium Priority:**
+- UI component rendering
+- Dashboard data transformations
+- Form validation
+- API response mapping
+
+**Lower Priority:**
+- Styling/snapshot tests
+- Third-party integration wrappers
+- Configuration parsing
+
+### Running Tests
+
+```bash
+# Web app tests
+pnpm --filter @khanect/web exec vitest run
+
+# Web with coverage
+pnpm --filter @khanect/web exec vitest run --coverage
+
+# Specific test file
+pnpm --filter @khanect/web exec vitest run src/lib/auth/token-manager.test.ts
+
+# Go backend tests
+cd services/backend && go test ./...
+
+# Go with coverage
+go test -cover ./...
+go test -coverprofile=coverage.out ./...
+go tool cover -html=coverage.out
+
+# Full test suite
+pnpm test:run
+```
 
 ### Coverage Configuration
 
@@ -479,489 +485,146 @@ coverage: {
     '**/.next/**',
     '**/*.config.*',
     '**/types/**',
-    '**/test/**',        // Test utilities
-    '**/*.d.ts',         // Type definitions
+    '**/test/**',        // Exclude test helpers
+    '**/*.d.ts',         // Exclude type definitions
   ],
-  thresholds: {
-    lines: 70,
-    functions: 70,
-    branches: 60,
-    statements: 70,
-  },
-}
-```
-
-### Priority Areas for Coverage
-
-1. **Critical Business Logic:**
-   - `apps/web/src/lib/auth/openfga.ts`
-   - `apps/web/src/lib/schedule/service.ts`
-   - `services/backend/patients/patient.go`
-   - `services/backend/appointments/appointment.go`
-
-2. **Security-Critical:**
-   - `apps/web/src/lib/auth/jwt.ts`
-   - `apps/web/src/lib/auth/token-manager.ts`
-   - `services/backend/auth/middleware.go`
-
-3. **Error Handling:**
-   - `apps/web/src/lib/errors/*.ts`
-   - Circuit breaker patterns
-   - Retry logic
-
----
-
-## 7. Test Types by Location
-
-### Unit Tests (Alongside Source)
-
-```typescript
-// apps/web/src/lib/utils.ts
-export function cn(...inputs: ClassValue[]) {
-  return twMerge(clsx(inputs))
-}
-
-// apps/web/src/lib/utils.test.ts
-import { describe, it, expect } from 'vitest'
-import { cn } from './utils'
-
-describe('cn (className utility)', () => {
-  it('should merge class names correctly', () => {
-    const result = cn('class1', 'class2')
-    expect(result).toBe('class1 class2')
-  })
-})
-```
-
-### Integration Tests (`__tests__/`)
-
-```typescript
-// apps/web/src/__tests__/lib/auth/token-manager.test.ts
-import { describe, it, expect, beforeEach, afterEach } from 'vitest'
-import { getClientTokenManager } from '@/lib/auth/token-manager'
-
-describe('Token Manager Integration', () => {
-  beforeEach(() => {
-    getClientTokenManager().clearSession()
-  })
-
-  afterEach(() => {
-    getClientTokenManager().clearSession()
-  })
-
-  it('should persist tokens across operations', () => {
-    const tokenManager = getClientTokenManager()
-    const mockSession = createMockSession()
-    
-    tokenManager.setSession(mockSession)
-    expect(tokenManager.getAccessToken()).toBe(mockSession.access_token)
-  })
-})
-```
-
-### E2E Tests (Playwright)
-
-```typescript
-// apps/web/e2e/auth.spec.ts
-import { test, expect } from '@playwright/test'
-
-test('user can sign in', async ({ page }) => {
-  await page.goto('/login')
-  await page.fill('[name="email"]', 'test@example.com')
-  await page.fill('[name="password"]', 'password123')
-  await page.click('button[type="submit"]')
-  
-  await expect(page).toHaveURL('/dashboard')
-  await expect(page.locator('h1')).toContainText('Dashboard')
-})
-```
-
-### Go Tests (`*_test.go`)
-
-```go
-// services/backend/patients/patient_test.go
-package patients
-
-import (
-	"testing"
-	"time"
-
-	"github.com/google/uuid"
-)
-
-func TestPatient_Validate(t *testing.T) {
-	tests := []struct {
-		name    string
-		patient Patient
-		wantErr bool
-	}{
-		{
-			name: "Valid patient",
-			patient: Patient{
-				FirstName: "John",
-				LastName:  "Doe",
-				Phone:     "+911234567890",
-				Gender:    "male",
-			},
-			wantErr: false,
-		},
-		{
-			name: "Missing first name",
-			patient: Patient{
-				LastName: "Doe",
-				Phone:    "+911234567890",
-				Gender:   "male",
-			},
-			wantErr: true,
-		},
-	}
-
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			err := tt.patient.Validate()
-			if (err != nil) != tt.wantErr {
-				t.Errorf("Validate() error = %v, wantErr %v", err, tt.wantErr)
-			}
-		})
-	}
 }
 ```
 
 ---
 
-## 8. Writing Effective Tests
+## Known Coverage Gaps
 
-### Test Independence
+### Current Gaps (As of 2026-03-18)
 
-```typescript
-// ✅ Good - Each test is independent
-describe('Schedule Service', () => {
-  beforeEach(() => {
-    // Reset state before each test
-    resetScheduleStore()
-  })
+| Area | Gap | Priority | Tracking |
+|------|-----|----------|----------|
+| **Mobile apps** | Limited test coverage | High | `apps/mobile-*/` |
+| **tRPC routers** | Router integration tests | High | `server/trpc/routers/` |
+| **OpenFGA authorization** | Policy enforcement tests | High | `lib/auth/openfga.ts` |
+| **Database layer** | Repository tests | Medium | Supabase RLS policies |
+| **Real-time features** | WebSocket/Supabase Realtime | Medium | Live updates |
+| **File uploads** | Chunked upload logic | Medium | `lib/mobile/upload/` |
+| **AI/Agent features** | Voice pipeline, STT/TTS | Low | `services/backend/agent/` |
+| **E2E flows** | Critical user journeys | High | Playwright needed |
 
-  it('should create appointment', async () => {
-    // Test implementation
-  })
+### Specific Untested Modules
 
-  it('should update appointment', async () => {
-    // Test implementation - fresh state
-  })
-})
+```
+# Web app - needs tests
+apps/web/src/server/trpc/routers/*.ts    # tRPC procedures
+apps/web/src/lib/abdm/adapter.ts         # ABDM integration
+apps/web/src/lib/compliance/             # Audit logging, consent
+apps/web/src/lib/jobs/                   # Background jobs
+apps/web/src/lib/notifications/          # Push notifications
+
+# Backend - needs tests
+services/backend/abdm/*.go               # ABDM FHIR mapping
+services/backend/reports/*.go            # Reporting service
+services/backend/observability/          # Metrics, alerts
 ```
 
-### Test Descriptions
+### Testing TODOs
+
+**Priority 1 (Security/Compliance):**
+- [ ] OpenFGA authorization decision coverage
+- [ ] Tenant isolation verification tests
+- [ ] PII masking in error messages
+- [ ] Audit log emission verification
+
+**Priority 2 (Business Logic):**
+- [ ] Complete billing calculation edge cases
+- [ ] Appointment conflict resolution
+- [ ] Inventory stock management
+- [ ] Insurance claim status transitions
+
+**Priority 3 (Integration):**
+- [ ] Supabase RLS policy testing
+- [ ] tRPC error handling paths
+- [ ] Redis caching layer
+- [ ] Webhook handlers
+
+---
+
+## Test Quality Guidelines
+
+### Good Test Characteristics
+
+1. **Fast**: Unit tests < 100ms
+2. **Isolated**: No dependencies on other tests
+3. **Repeatable**: Same result every run
+4. **Self-verifying**: Clear pass/fail
+5. **Timely**: Written with or before code
+
+### Anti-Patterns to Avoid
 
 ```typescript
-// ✅ Good - Clear, descriptive names
-describe('Appointment scheduling', () => {
-  it('should create a new appointment when slot is available', () => { })
-  it('should reject appointment creation when slot is occupied', () => { })
-  it('should send notification to patient after booking', () => { })
-})
+// ❌ Don't test implementation details
+it('sets internal state', () => {
+  component.setState({ count: 5 });  // Bad
+});
 
-// ❌ Bad - Vague names
-describe('Schedule', () => {
-  it('works', () => { })
-  it('handles errors', () => { })
-})
+// ✅ Test behavior
+it('increments count when clicked', () => {
+  fireEvent.click(button);
+  expect(screen.getByText('Count: 1')).toBeInTheDocument();
+});
+
+// ❌ Don't mock what you don't own (without caution)
+vi.mock('some-library', ...);  // Can hide real bugs
+
+// ❌ Don't have conditional assertions
+if (condition) {
+  expect(result).toBe('a');
+} else {
+  expect(result).toBe('b');
+}
+
+// ✅ Use separate tests or table-driven
+test.each([
+  [true, 'a'],
+  [false, 'b'],
+])('handles condition %s', (condition, expected) => { });
 ```
 
-### Testing Edge Cases
+### Assertion Style
 
 ```typescript
-describe('JWT Token Parsing', () => {
-  it('should parse valid JWT payload', () => {
-    const token = createMockToken({ sub: 'user_123' })
-    expect(parseJwtPayload(token)).toHaveProperty('sub', 'user_123')
-  })
+// Prefer specific assertions
+expect(element).toBeInTheDocument();
+expect(element).toHaveTextContent('Expected');
+expect(element).toHaveClass('active');
+expect(mockFn).toHaveBeenCalledWith(expectedArg);
 
-  it('should return null for invalid token format', () => {
-    expect(parseJwtPayload('invalid')).toBeNull()
-    expect(parseJwtPayload('')).toBeNull()
-    expect(parseJwtPayload('one.two')).toBeNull()
-  })
-
-  it('should handle tokens with special characters', () => {
-    const token = createMockToken({ 
-      email: 'test+special@example.com',
-      name: 'User with "quotes"'
-    })
-    const payload = parseJwtPayload(token)
-    expect(payload?.email).toBe('test+special@example.com')
-  })
-})
-```
-
-### Avoid Testing Implementation Details
-
-```typescript
-// ❌ Bad - Testing implementation
-it('should call setState with correct arguments', () => {
-  const setState = vi.fn()
-  useCustomHook({ setState })
-  expect(setState).toHaveBeenCalledWith({ loading: true })
-})
-
-// ✅ Good - Testing behavior
-it('should show loading state while fetching', () => {
-  const { result } = renderHook(() => useCustomHook())
-  expect(result.current.isLoading).toBe(true)
-})
+// Avoid generic truthy checks
+expect(element).toBeTruthy();  // Less informative
 ```
 
 ---
 
-## 9. Examples by Type
+## CI/CD Integration
 
-### Component Test Example
+### Pre-commit Checks
 
-```typescript
-// apps/web/src/components/ui/button.test.tsx
-import { describe, it, expect } from 'vitest'
-import { render, screen, fireEvent } from '@testing-library/react'
-import { Button } from './button'
-
-describe('Button', () => {
-  it('should render with default variant', () => {
-    render(<Button>Click me</Button>)
-    expect(screen.getByRole('button')).toHaveTextContent('Click me')
-  })
-
-  it('should apply variant classes', () => {
-    render(<Button variant="destructive">Delete</Button>)
-    const button = screen.getByRole('button')
-    expect(button.className).toContain('destructive')
-  })
-
-  it('should handle click events', () => {
-    const handleClick = vi.fn()
-    render(<Button onClick={handleClick}>Click</Button>)
-    fireEvent.click(screen.getByRole('button'))
-    expect(handleClick).toHaveBeenCalledOnce()
-  })
-
-  it('should be disabled when loading', () => {
-    render(<Button disabled>Loading</Button>)
-    expect(screen.getByRole('button')).toBeDisabled()
-  })
-})
-```
-
-### Hook Test Example
-
-```typescript
-// apps/web/src/features/dashboard/hooks/useColorTheme.test.ts
-import { describe, it, expect, beforeEach } from 'vitest'
-import { renderHook, act } from '@testing-library/react'
-import { useColorTheme } from './useColorTheme'
-
-describe('useColorTheme', () => {
-  beforeEach(() => {
-    localStorage.clear()
-  })
-
-  it('should default to emerald theme', () => {
-    const { result } = renderHook(() => useColorTheme())
-    expect(result.current.theme).toBe('emerald')
-  })
-
-  it('should set theme', () => {
-    const { result } = renderHook(() => useColorTheme())
-    
-    act(() => {
-      result.current.setTheme('sky')
-    })
-    
-    expect(result.current.theme).toBe('sky')
-    expect(localStorage.getItem('theme')).toBe('sky')
-  })
-})
-```
-
-### Service Test Example
-
-```typescript
-// apps/web/src/lib/auth/openfga.test.ts
-describe('authorizeAccess', () => {
-  afterEach(() => {
-    vi.restoreAllMocks()
-    restoreOpenFgaEnv()
-  })
-
-  it('returns fallback allow when mode is disabled', async () => {
-    clearOpenFgaEnv()
-    process.env.OPENFGA_ENFORCEMENT_MODE = 'disabled'
-    const fetchSpy = vi.spyOn(globalThis, 'fetch')
-
-    const decision = await authorizeAccess(createInput())
-
-    expect(decision).toEqual({
-      allowed: true,
-      mode: 'disabled',
-      source: 'fallback',
-      reason: 'openfga_disabled',
-    })
-    expect(fetchSpy).not.toHaveBeenCalled()
-  })
-
-  it('denies in enforce mode when OpenFGA denies', async () => {
-    configureOpenFga('enforce')
-    mockOpenFgaCheck(false)
-
-    const decision = await authorizeAccess(createInput())
-
-    expect(decision).toEqual({
-      allowed: false,
-      mode: 'enforce',
-      source: 'openfga',
-      reason: 'openfga_denied',
-    })
-  })
-})
-```
-
-### Go Domain Model Test
-
-```go
-// services/backend/appointments/appointment_test.go
-package appointments
-
-import (
-	"testing"
-	"time"
-
-	"github.com/google/uuid"
-)
-
-func TestAppointment_Validate(t *testing.T) {
-	valid := Appointment{
-		PatientID:       uuid.New(),
-		ProviderID:      uuid.New(),
-		ScheduledAt:     time.Now().Add(time.Hour),
-		DurationMinutes: 30,
-		Status:          StatusScheduled,
-	}
-
-	tests := []struct {
-		name    string
-		mod     func(*Appointment)
-		wantErr bool
-	}{
-		{"valid appointment", func(a *Appointment) {}, false},
-		{"missing patient_id", func(a *Appointment) { a.PatientID = uuid.Nil }, true},
-		{"duration too short", func(a *Appointment) { a.DurationMinutes = 2 }, true},
-		{"invalid status", func(a *Appointment) { a.Status = "invalid" }, true},
-	}
-
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			a := valid
-			tt.mod(&a)
-			err := a.Validate()
-			if (err != nil) != tt.wantErr {
-				t.Errorf("Validate() error = %v, wantErr %v", err, tt.wantErr)
-			}
-		})
-	}
-}
-
-func TestIsValidTransition(t *testing.T) {
-	tests := []struct {
-		from, to AppointmentStatus
-		valid    bool
-	}{
-		{StatusScheduled, StatusConfirmed, true},
-		{StatusScheduled, StatusCancelled, true},
-		{StatusScheduled, StatusCompleted, false},
-		{StatusCompleted, StatusScheduled, false},
-	}
-
-	for _, tt := range tests {
-		name := string(tt.from) + "->" + string(tt.to)
-		t.Run(name, func(t *testing.T) {
-			if got := IsValidTransition(tt.from, tt.to); got != tt.valid {
-				t.Errorf("IsValidTransition(%s, %s) = %v, want %v", tt.from, tt.to, got, tt.valid)
-			}
-		})
-	}
-}
-
-func TestAppointment_IsConflicting(t *testing.T) {
-	provider := uuid.New()
-	base := time.Date(2026, 2, 28, 10, 0, 0, 0, time.UTC)
-
-	a1 := &Appointment{
-		ProviderID:  provider,
-		ScheduledAt: base,
-		EndsAt:      base.Add(30 * time.Minute),
-	}
-
-	tests := []struct {
-		name     string
-		other    *Appointment
-		conflict bool
-	}{
-		{"overlapping", &Appointment{ProviderID: provider, ScheduledAt: base.Add(15 * time.Minute), EndsAt: base.Add(45 * time.Minute)}, true},
-		{"adjacent non-overlapping", &Appointment{ProviderID: provider, ScheduledAt: base.Add(30 * time.Minute), EndsAt: base.Add(60 * time.Minute)}, false},
-		{"different provider", &Appointment{ProviderID: uuid.New(), ScheduledAt: base, EndsAt: base.Add(30 * time.Minute)}, false},
-	}
-
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			if got := a1.IsConflicting(tt.other); got != tt.conflict {
-				t.Errorf("IsConflicting() = %v, want %v", got, tt.conflict)
-			}
-		})
-	}
-}
-```
-
----
-
-## Verification Checklist
-
-Before committing tests:
-
-- [ ] All new code has corresponding tests
-- [ ] Tests follow AAA pattern (Arrange-Act-Assert)
-- [ ] Test names are descriptive and specific
-- [ ] Mocks are properly cleaned up (afterEach)
-- [ ] Tests are independent and don't rely on execution order
-- [ ] Edge cases are covered (null, empty, invalid input)
-- [ ] Error scenarios are tested
-- [ ] `pnpm test:run` passes
-- [ ] `pnpm test:coverage` meets thresholds
-- [ ] Go tests pass: `cd services/backend && go test ./...`
-- [ ] No test.only or describe.only left in code
-
----
-
-## Troubleshooting
-
-### Common Issues
-
-**1. Tests failing with "Cannot find module"**
 ```bash
-# Solution: Ensure tsconfig paths are set
-# Check vitest.config.ts resolve.alias matches tsconfig.json paths
+# Run before committing
+pnpm --filter @khanect/web exec vitest run
+pnpm --filter @khanect/web run typecheck
+pnpm --filter @khanect/web run lint
 ```
 
-**2. Async tests timing out**
-```typescript
-// Increase timeout for slow operations
-it('should fetch large dataset', async () => {
-  // test
-}, 10000) // 10 second timeout
-```
+### Nx Affected Tests
 
-**3. Go tests failing with "no test files"**
 ```bash
-# Ensure files follow *_test.go naming
-# Ensure package declaration matches source files
+# Run tests for affected projects
+pnpm nx affected -t test
+
+# Run all tests
+pnpm nx run-many -t test --all
 ```
 
 ---
 
-*Last updated: 2026-03-16*
+*Last updated: 2026-03-18*
+*Total web tests: 218+
+*Total Go tests: 200+*
