@@ -2,13 +2,13 @@
   "name": "khanect-omni-health",
   "version": "0.1.0",
   "private": true,
-  "main": "index.js",
+  "main": "scripts/hostinger-entry.js",
   "workspaces": [
     "apps/*",
     "packages/*"
   ],
   "scripts": {
-    "start": "node index.js",
+    "start": "node scripts/hostinger-entry.js",
     "dev": "node scripts/run-web-command.mjs dev",
     "dev:web": "node scripts/run-web-command.mjs dev",
     "dev:mobile-patient": "nx run mobile-patient:dev",
@@ -23,7 +23,6 @@
     "preflight:web-runtime": "node scripts/preflight-web-runtime.mjs --mode=verify",
     "preflight:web-runtime:deploy": "node scripts/preflight-web-runtime.mjs --mode=deploy",
     "verify:runtime": "node scripts/preflight-web-runtime.mjs --mode=verify",
-    "sync-agents": "node scripts/sync-agents.js",
     "typecheck": "nx run-many -t typecheck --all --exclude=backend",
     "test": "vitest",
     "test:run": "vitest run",

@@ -8,8 +8,6 @@ node_modules
 .planning
 .claude
 .agents
-.cursor
-.vscode
 infra/terraform
 infra/k8s
 apps/mobile-patient
