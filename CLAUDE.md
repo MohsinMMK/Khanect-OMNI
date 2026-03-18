@@ -78,7 +78,7 @@ Client (web/mobile) -> /api/trpc -> tRPC routers -> service modules (lib/) -> Su
 
 ## Current State (2026-03-18)
 
-Phases 1-7 complete. Phases 9-10 (voice session/context, Sarvam clients) superseded by Phase 11. Phase 11 (voice gateway) backend complete and deployed to staging. The Go `agent` service exposes LiveKit-based voice endpoints under `/api/ai/*` alongside existing AI compatibility endpoints. OpenFGA parity gaps are closed. Mobile apps use typed shared contract. **CI/CD fully optimized** - 57% faster builds with NX affected. Recent work:
+Phases 1-7 complete. Phases 9-10 (voice session/context, Sarvam clients) superseded by Phase 11. Phase 11 backend + mobile UI complete. The Go `agent` service exposes LiveKit-based voice endpoints under `/api/ai/*`. Mobile patient app has LiveKit voice UI (VoiceButton FAB, voice-call screen, booking confirmation). OpenFGA parity gaps are closed. Mobile apps use typed shared contract. **CI/CD fully optimized** - 57% faster builds with NX affected. Recent work:
 
 - **Phase 11 — LiveKit Voice Gateway (backend complete, deployed to staging):**
   - Replaced raw WebSocket voice gateway with LiveKit SFU architecture (WebRTC transport)
@@ -91,7 +91,7 @@ Phases 1-7 complete. Phases 9-10 (voice session/context, Sarvam clients) superse
   - 22 tests covering config, tokens, intent classification, pipeline, WAV helpers, agent lifecycle
   - LiveKit SDK: `server-sdk-go/v2 v2.16.0`, `protocol v1.45.0`, `pion/webrtc/v4 v4.2.6`
   - Existing STT/TTS clients, circuit breakers, session management, context manager all reused
-  - **Remaining:** LiveKit Cloud API keys, TTS audio publish back to LiveKit (needs CGO on Linux/DOKS)
+  - **Remaining:** LiveKit Cloud API keys for production
 - **Phase 11 — Mobile LiveKit Voice UI (complete):**
   - Replaced `useVoiceSocket.ts` (WebSocket) with `useVoiceRoom.ts` (LiveKit Room SDK)
   - New files: `useVoiceRoom.ts`, `VoiceButton.tsx`, `BookingConfirmation.tsx`, `voice-call.tsx`
@@ -99,13 +99,18 @@ Phases 1-7 complete. Phases 9-10 (voice session/context, Sarvam clients) superse
   - LiveKit deps: `@livekit/react-native`, `@livekit/react-native-webrtc`, `livekit-client`
   - Requires development build (not Expo Go) — native WebRTC modules
   - Zustand `voiceStore.ts` reused unchanged
+- **Phase 11 — TTS Audio Publish (complete):**
+  - Build-tag-guarded audio publish: `audio_publish.go` (interface), `audio_publish_cgo.go` (PCMLocalTrack + Opus), `audio_publish_stub.go` (noop)
+  - CGO build (`//go:build cgo`) creates `PCMLocalTrack`, publishes to room, converts S16LE→int16 samples
+  - Non-CGO build (`//go:build !cgo`) silently drops audio — transcripts still arrive via data channel
+  - `publisherTTSHandler` replaces old `agentTTSHandler` — extracts PCM from WAV and writes to track
+  - `synthesizeResponse`, `handleUtterance`, `processAudioLoop` updated to thread `audioPublisher` through
 - Production deploy workflow ready, staging infra fully operational
 - CI/CD optimized: 2 runners × 3GB, NX affected builds, ~12min total
 
 ### Remaining work
 - **Phase 11 device testing:** Test voice flow on physical device with development build (Expo Go unsupported)
 - **Phase 11 infra:** Add `LIVEKIT_URL`, `LIVEKIT_API_KEY`, `LIVEKIT_API_SECRET` to GitHub Secrets and K8s secrets after LiveKit Cloud setup
-- **Phase 11 audio publish:** TTS audio publish back to LiveKit via `lkmedia.PCMLocalTrack` (build-tag-guarded for Linux/DOKS where CGO is available)
 - **Production deploy:** Trigger `deploy-production` workflow (uses staging cluster's `apps-production` namespace). Separate DOKS cluster deferred until first hospital goes live.
 - **Mobile EAS:** Store submit credentials (needs Apple/Google accounts) — **blocked**
 - **OpenFGA enforce:** **blocked** — no OpenFGA server is deployed (verified 2026-03-18: no OpenFGA pods on DOKS, no container on VPS, no `OPENFGA_*` env vars in web container). Current state: web app has no OpenFGA config, so `authorizeAccess()` falls back to allow-all in shadow mode. Switching to `enforce` without a server would deny all requests. Prerequisites before enforce rollout: (1) deploy OpenFGA server on DOKS, (2) create store + publish authorization model from `config/openfga/`, (3) write tuple data for tenant memberships, (4) set `OPENFGA_API_URL`, `OPENFGA_STORE_ID`, `OPENFGA_AUTHORIZATION_MODEL_ID` on web container, (5) run shadow mode with observability, (6) then follow `.planning/phases/02-openfga-enforce-rollout/02-ENFORCE-ROLLBACK-CHECKLIST.md`
@@ -309,9 +314,9 @@ pnpm --filter @khanect/web run build
 ```
 
 ### Test expectations
-- **web:** 39 Vitest files / 218 tests currently pass, including dashboard, provider, settings, routing, security, token, schedule, fulfillment, and statistics coverage
-- **mobile-patient:** 2 test files (sync worker replay, reconciliation telemetry)
-- **mobile-staff:** 4 test files (token storage, sync worker, replay, reconciliation telemetry)
+- **web:** 39 Vitest files / 217 tests currently pass, including dashboard, provider, settings, routing, security, token, schedule, fulfillment, and statistics coverage
+- **mobile-patient:** 2 test files / 6 tests (sync worker replay, reconciliation telemetry)
+- **mobile-staff:** 4 test files / 35 tests (token storage, sync worker, replay, reconciliation telemetry)
 - **shared:** 4 test files (validators, env-loader, web-command-env, release-readiness)
 - **backend Go:** 16 test files across domain services + 14 agent test files
 - All should pass clean

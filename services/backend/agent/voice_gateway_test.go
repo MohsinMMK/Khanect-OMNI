@@ -462,7 +462,7 @@ func TestLiveKitAgent_HandleUtterance(t *testing.T) {
 	}
 
 	// handleUtterance processes audio through the full pipeline
-	agent.handleUtterance(context.Background(), []byte("wav-data"), session, state)
+	agent.handleUtterance(context.Background(), []byte("wav-data"), session, state, &noopFallback{})
 
 	// Verify language was set
 	sessionManager.mu.Lock()
@@ -540,7 +540,7 @@ func TestProcessAudioLoop_InactivityTimeout(t *testing.T) {
 
 	done := make(chan struct{})
 	go func() {
-		agent.processAudioLoop(ctx, audioCh, session, state, inactivityTimer)
+		agent.processAudioLoop(ctx, audioCh, session, state, inactivityTimer, &noopFallback{})
 		close(done)
 	}()
 

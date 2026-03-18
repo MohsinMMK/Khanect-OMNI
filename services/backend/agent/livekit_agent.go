@@ -101,6 +101,16 @@ func (a *LiveKitAgent) JoinAndServe(ctx context.Context, roomName string, sessio
 	}
 	defer room.Disconnect()
 
+	// Create and publish an audio track for TTS responses.
+	// On CGO-enabled platforms (Linux/DOKS), this creates a PCMLocalTrack with Opus encoding.
+	// On non-CGO platforms (Windows dev), this is a noop — transcripts still arrive via data channel.
+	pub, pubErr := createAndPublishTrack(room, 16000)
+	if pubErr != nil {
+		// Non-fatal: agent can still process and send transcripts via data channel
+		pub = &noopFallback{}
+	}
+	defer pub.Close()
+
 	// Pipeline state (in-memory, passed between steps)
 	state := &VoicePipelineState{
 		SessionID: session.SessionID,
@@ -111,7 +121,7 @@ func (a *LiveKitAgent) JoinAndServe(ctx context.Context, roomName string, sessio
 	}
 
 	// Main processing loop: accumulate audio, detect silence, transcribe, respond
-	a.processAudioLoop(ctx, audioCh, session, state, inactivityTimer)
+	a.processAudioLoop(ctx, audioCh, session, state, inactivityTimer, pub)
 }
 
 // readRemoteTrack reads RTP packets from a WebRTC audio track and sends
@@ -147,6 +157,12 @@ func (a *LiveKitAgent) readRemoteTrack(ctx context.Context, track *webrtc.TrackR
 	}
 }
 
+// noopFallback is used when audio publishing fails to initialize.
+type noopFallback struct{}
+
+func (n *noopFallback) WritePCM(_ []byte) error { return nil }
+func (n *noopFallback) Close() error            { return nil }
+
 // processAudioLoop collects audio from the patient, runs STT when silence is detected,
 // passes the transcript through the voice pipeline, and publishes TTS audio back.
 func (a *LiveKitAgent) processAudioLoop(
@@ -155,6 +171,7 @@ func (a *LiveKitAgent) processAudioLoop(
 	session *VoiceSession,
 	state *VoicePipelineState,
 	inactivityTimer *time.Timer,
+	pub audioPublisher,
 ) {
 	// Accumulation buffer for VAD-based chunking
 	var audioBuffer [][]byte
@@ -196,7 +213,7 @@ func (a *LiveKitAgent) processAudioLoop(
 
 			if wavData != nil {
 				// Run STT → Pipeline → TTS
-				a.handleUtterance(ctx, wavData, session, state)
+				a.handleUtterance(ctx, wavData, session, state, pub)
 			}
 
 			_ = a.sessions.UpdateSessionState(ctx, session.SessionID, SessionStateListening)
@@ -232,6 +249,7 @@ func (a *LiveKitAgent) handleUtterance(
 	audioData []byte,
 	session *VoiceSession,
 	state *VoicePipelineState,
+	pub audioPublisher,
 ) {
 	// 1. STT: audio → transcript
 	transcript, lang, err := a.transcribe(ctx, audioData)
@@ -254,9 +272,9 @@ func (a *LiveKitAgent) handleUtterance(
 	// 3. Check for farewell intent — close session after response
 	isFarewell := state.Intent == "farewell"
 
-	// 4. TTS: response text → audio (published via data channel or separate mechanism)
+	// 4. TTS: response text → audio (published to LiveKit room as audio track)
 	_ = a.sessions.UpdateSessionState(ctx, session.SessionID, SessionStateResponding)
-	a.synthesizeResponse(ctx, response, state.Language)
+	a.synthesizeResponse(ctx, response, state.Language, pub)
 
 	if isFarewell {
 		_ = a.sessions.CleanupSession(ctx, session.SessionID, "farewell")
@@ -320,15 +338,13 @@ func (a *LiveKitAgent) transcribe(ctx context.Context, audioData []byte) (transc
 	}
 }
 
-// synthesizeResponse converts text to speech. The audio output is handled by the
-// TTS handler — in production, this would publish audio back through LiveKit or
-// a data channel.
-func (a *LiveKitAgent) synthesizeResponse(ctx context.Context, text string, language string) {
+// synthesizeResponse converts text to speech and publishes audio to the LiveKit room.
+func (a *LiveKitAgent) synthesizeResponse(ctx context.Context, text string, language string, pub audioPublisher) {
 	if a.tts == nil {
 		return
 	}
 
-	handler := &agentTTSHandler{}
+	handler := &publisherTTSHandler{pub: pub}
 	_ = a.tts.Synthesize(ctx, text, handler)
 }
 
@@ -349,19 +365,6 @@ func (a *LiveKitAgent) Shutdown() {
 		delete(a.activeRooms, roomName)
 	}
 }
-
-// agentTTSHandler captures TTS audio output for publishing back to LiveKit.
-type agentTTSHandler struct {
-	chunks [][]byte
-}
-
-func (h *agentTTSHandler) OnAudioChunk(chunk []byte) {
-	h.chunks = append(h.chunks, append([]byte(nil), chunk...))
-}
-
-func (h *agentTTSHandler) OnComplete() {}
-
-func (h *agentTTSHandler) OnError(_ error) {}
 
 // buildWAV creates a WAV file from raw PCM byte data.
 func buildWAV(pcmData []byte, sampleRate, channels int) []byte {
