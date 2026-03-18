@@ -182,17 +182,17 @@ Invoke skills by reading their `SKILL.md` before starting related work:
 
 ## Codebase Documentation
 
-Comprehensive documentation available in `.planning/codebase/` (5,188 lines, refreshed 2026-03-16):
+Comprehensive documentation available in `.planning/codebase/` (4,500 lines, refreshed 2026-03-18):
 
 | Document | Lines | Purpose | Key Contents |
 |----------|-------|---------|--------------|
-| `STACK.md` | 473 | Technology stack | Languages, frameworks, dependencies, config files |
-| `INTEGRATIONS.md` | 658 | External services | APIs, databases, auth, monitoring, CI/CD, hosting |
-| `ARCHITECTURE.md` | 842 | System design | Patterns, layers, data flows, abstractions, entry points |
-| `STRUCTURE.md` | 853 | File organization | Directory tree, naming conventions, where to add code |
-| `CONVENTIONS.md` | 846 | Coding standards | Naming, imports, error handling, function design |
-| `TESTING.md` | 967 | Testing patterns | Frameworks, test structure, mocking, coverage gaps |
-| `CONCERNS.md` | 549 | Known issues | Tech debt, security gaps, performance, fragile areas |
+| `STACK.md` | 333 | Technology stack | Languages, frameworks, dependencies, config files |
+| `INTEGRATIONS.md` | 570 | External services | APIs, databases, auth, monitoring, CI/CD, hosting |
+| `ARCHITECTURE.md` | 747 | System design | Patterns, layers, data flows, abstractions, entry points |
+| `STRUCTURE.md` | 1,018 | File organization | Directory tree, naming conventions, where to add code |
+| `CONVENTIONS.md` | 680 | Coding standards | Naming, imports, error handling, function design |
+| `TESTING.md` | 630 | Testing patterns | Frameworks, test structure, mocking, coverage gaps |
+| `CONCERNS.md` | 522 | Known issues | Tech debt, security gaps, performance, fragile areas |
 
 **Use these docs when:**
 - Adding new features (check STRUCTURE.md for where to put files)
@@ -208,7 +208,7 @@ Comprehensive documentation available in `.planning/codebase/` (5,188 lines, ref
 | Topic | Location |
 |-------|----------|
 | Architecture & conventions | `CLAUDE.md` |
-| **Codebase deep dive** | `.planning/codebase/` (5,188 lines) - See `STACK.md`, `ARCHITECTURE.md`, `STRUCTURE.md`, `CONVENTIONS.md`, `TESTING.md`, `INTEGRATIONS.md`, `CONCERNS.md` |
+| **Codebase deep dive** | `.planning/codebase/` (4,500 lines, refreshed 2026-03-18) - See `STACK.md`, `ARCHITECTURE.md`, `STRUCTURE.md`, `CONVENTIONS.md`, `TESTING.md`, `INTEGRATIONS.md`, `CONCERNS.md` |
 | Colors & theming | `docs/reference/color-and-theme/` |
 | Spacing & layout | `docs/reference/spacing-and-layout/` |
 | Typography | `docs/reference/typography/` |
@@ -226,18 +226,20 @@ Comprehensive documentation available in `.planning/codebase/` (5,188 lines, ref
 
 ---
 
-## Current State (2026-03-11)
+## Current State (2026-03-18)
 
 - Phases 1-7 complete
+- **Phase 11 complete** — LiveKit Voice Gateway (backend + mobile UI) deployed to staging
 - UniversalLayout system deployed (16px standard)
 - shadcn/Base UI compliance achieved (150+ fixes)
 - 218 tests passing (39 web test files)
 - Config system, feature flags, i18n implemented
 - Supported-latest dependency refresh merged (React 19.2.4, tRPC ^11.12.0, Supabase ^2.99.0, Expo ~55.0.5)
 - Repo gitignore cleaned: bun.lock, dist/, encore generated files, local tooling all properly ignored
-- Phase 6 (self-hosted Supabase) blocked on DigitalOcean credentials
+- **Self-hosted Supabase operational** on DOKS BLR1 (CloudNativePG + GoTrue + PostgREST + Realtime + Kong)
+- **CI/CD optimized** — 57% faster builds with NX affected, Node.js 24 opt-in fix applied
 - Mobile EAS credentials pending
-- OpenFGA enforce staging rehearsal pending external operator
+- OpenFGA server deployment pending (shadow mode only)
 
 ---
 
