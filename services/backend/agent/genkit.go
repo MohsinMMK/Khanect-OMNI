@@ -200,7 +200,7 @@ func resolveRuntimeRoute(agentName string, availableProviders map[string]struct{
 
 func preferredProviderForAgent(agentName string) string {
 	switch normalizeAgentName(agentName) {
-	case "booking_agent", "billing_copilot":
+	case "booking_agent", "billing_copilot", "voice_agent":
 		return ProviderGoogle
 	default:
 		return ProviderAnthropic
@@ -271,6 +271,8 @@ func agentModelEnvKey(agentName string) string {
 		return "CLINICAL"
 	case "compliance_copilot":
 		return "COMPLIANCE"
+	case "voice_agent":
+		return "VOICE"
 	case "agno_agent":
 		return "ORCHESTRATOR"
 	default:
@@ -290,6 +292,8 @@ func systemPromptForAgent(agentName string) string {
 		return "You are a clinical copilot. Summarize information conservatively, avoid diagnosis claims, and tell the user when clinician review is required."
 	case "compliance_copilot":
 		return "You are a healthcare compliance assistant. Give policy-oriented guidance, highlight uncertainty, and avoid inventing regulations."
+	case "voice_agent":
+		return voiceAgentSystemPrompt()
 	default:
 		return "You are Khanect Omni's healthcare operations assistant. Be concise, safe, and explicit about uncertainty."
 	}

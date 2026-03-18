@@ -2,21 +2,17 @@ package agent
 
 import (
 	"context"
-	"encoding/base64"
 	"encoding/json"
-	"net/http"
-	"net/http/httptest"
-	"strings"
 	"sync"
 	"testing"
 	"time"
 
-	authctx "backend/auth"
-	"backend/tenant"
-
 	"github.com/google/uuid"
-	"github.com/gorilla/websocket"
+	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
 )
+
+// --- Fake implementations for testing ---
 
 type fakeVoiceSessionManager struct {
 	mu              sync.Mutex
@@ -37,7 +33,7 @@ func newFakeVoiceSessionManager() *fakeVoiceSessionManager {
 	}
 }
 
-func (m *fakeVoiceSessionManager) CreateSession(ctx context.Context, tenantID uuid.UUID, userID, correlationID string, clientInfo json.RawMessage) (*VoiceSession, error) {
+func (m *fakeVoiceSessionManager) CreateSession(_ context.Context, tenantID uuid.UUID, userID, correlationID string, _ json.RawMessage) (*VoiceSession, error) {
 	m.mu.Lock()
 	defer m.mu.Unlock()
 
@@ -55,7 +51,7 @@ func (m *fakeVoiceSessionManager) CreateSession(ctx context.Context, tenantID uu
 	return session, nil
 }
 
-func (m *fakeVoiceSessionManager) UpdateSessionState(ctx context.Context, sessionID uuid.UUID, newState SessionState) error {
+func (m *fakeVoiceSessionManager) UpdateSessionState(_ context.Context, sessionID uuid.UUID, newState SessionState) error {
 	m.mu.Lock()
 	defer m.mu.Unlock()
 
@@ -66,7 +62,7 @@ func (m *fakeVoiceSessionManager) UpdateSessionState(ctx context.Context, sessio
 	return nil
 }
 
-func (m *fakeVoiceSessionManager) SetLanguage(ctx context.Context, sessionID uuid.UUID, language string, confidence float64) error {
+func (m *fakeVoiceSessionManager) SetLanguage(_ context.Context, _ uuid.UUID, language string, confidence float64) error {
 	m.mu.Lock()
 	defer m.mu.Unlock()
 
@@ -75,7 +71,7 @@ func (m *fakeVoiceSessionManager) SetLanguage(ctx context.Context, sessionID uui
 	return nil
 }
 
-func (m *fakeVoiceSessionManager) CleanupSession(ctx context.Context, sessionID uuid.UUID, reason string) error {
+func (m *fakeVoiceSessionManager) CleanupSession(_ context.Context, _ uuid.UUID, reason string) error {
 	m.mu.Lock()
 	defer m.mu.Unlock()
 
@@ -89,14 +85,14 @@ func (m *fakeVoiceSessionManager) CleanupSession(ctx context.Context, sessionID 
 }
 
 type fakeVoiceTranscriber struct {
-	mu       sync.Mutex
-	audio    [][]byte
-	result   STTResult
-	err      error
-	sendVAD  bool
+	mu      sync.Mutex
+	audio   [][]byte
+	result  STTResult
+	err     error
+	sendVAD bool
 }
 
-func (t *fakeVoiceTranscriber) TranscribeStream(ctx context.Context, audioCh <-chan []byte, resultCh chan<- STTResult) error {
+func (t *fakeVoiceTranscriber) TranscribeStream(_ context.Context, audioCh <-chan []byte, resultCh chan<- STTResult) error {
 	for chunk := range audioCh {
 		t.mu.Lock()
 		t.audio = append(t.audio, chunk)
@@ -110,13 +106,13 @@ func (t *fakeVoiceTranscriber) TranscribeStream(ctx context.Context, audioCh <-c
 }
 
 type fakeVoiceSynthesizer struct {
-	mu     sync.Mutex
-	texts  []string
-	audio  [][]byte
-	err    error
+	mu    sync.Mutex
+	texts []string
+	audio [][]byte
+	err   error
 }
 
-func (s *fakeVoiceSynthesizer) Synthesize(ctx context.Context, text string, handler TTSStreamHandler) error {
+func (s *fakeVoiceSynthesizer) Synthesize(_ context.Context, text string, handler TTSStreamHandler) error {
 	s.mu.Lock()
 	s.texts = append(s.texts, text)
 	audioChunks := append([][]byte(nil), s.audio...)
@@ -136,291 +132,427 @@ func (s *fakeVoiceSynthesizer) Synthesize(ctx context.Context, text string, hand
 	return nil
 }
 
-type fakeVoiceDecoder struct {
-	mu      sync.Mutex
-	inputs  [][]byte
-	output  []byte
-	err     error
+// --- LiveKit Config Tests ---
+
+func TestLoadLiveKitConfigFromEnv_AllSet(t *testing.T) {
+	t.Setenv("LIVEKIT_URL", "wss://test.livekit.cloud")
+	t.Setenv("LIVEKIT_API_KEY", "APItest123")
+	t.Setenv("LIVEKIT_API_SECRET", "secretXYZ")
+
+	config, err := LoadLiveKitConfigFromEnv()
+	require.NoError(t, err)
+	require.NotNil(t, config)
+
+	assert.Equal(t, "wss://test.livekit.cloud", config.URL)
+	assert.Equal(t, "APItest123", config.APIKey)
+	assert.Equal(t, "secretXYZ", config.APISecret)
 }
 
-func (d *fakeVoiceDecoder) DecodeToWAV(opusData []byte) ([]byte, error) {
-	d.mu.Lock()
-	defer d.mu.Unlock()
+func TestLoadLiveKitConfigFromEnv_NoneSet(t *testing.T) {
+	t.Setenv("LIVEKIT_URL", "")
+	t.Setenv("LIVEKIT_API_KEY", "")
+	t.Setenv("LIVEKIT_API_SECRET", "")
 
-	d.inputs = append(d.inputs, append([]byte(nil), opusData...))
-	if d.err != nil {
-		return nil, d.err
-	}
-	return append([]byte(nil), d.output...), nil
+	config, err := LoadLiveKitConfigFromEnv()
+	require.NoError(t, err)
+	assert.Nil(t, config, "should return nil config when no env vars are set")
 }
 
-func TestVoiceGatewayRejectsMissingIdentity(t *testing.T) {
-	gateway := NewVoiceGateway(newFakeVoiceSessionManager(), &fakeVoiceTranscriber{}, &fakeVoiceSynthesizer{}, func(sampleRate, channels int) (voiceDecoder, error) {
-		return &fakeVoiceDecoder{output: []byte("wav")}, nil
-	})
+func TestLoadLiveKitConfigFromEnv_PartialConfig(t *testing.T) {
+	t.Setenv("LIVEKIT_URL", "wss://test.livekit.cloud")
+	t.Setenv("LIVEKIT_API_KEY", "APItest123")
+	t.Setenv("LIVEKIT_API_SECRET", "")
 
-	req := httptest.NewRequest(http.MethodGet, "/api/ai/voice/stream", nil)
-	recorder := httptest.NewRecorder()
+	_, err := LoadLiveKitConfigFromEnv()
+	assert.Error(t, err, "should error when API secret is missing")
+}
 
-	gateway.ServeHTTP(context.Background(), recorder, req)
+// --- Token Generation Tests ---
 
-	if recorder.Code != http.StatusUnprocessableEntity {
-		t.Fatalf("status = %d, want %d", recorder.Code, http.StatusUnprocessableEntity)
+func TestGenerateRoomName(t *testing.T) {
+	tenantID := "e62c5952-b470-47a2-a982-f107f1dd0ca0"
+	sessionID := "a1b2c3d4-e5f6-7890-abcd-ef0123456789"
+
+	roomName := generateRoomName(tenantID, sessionID)
+
+	assert.Equal(t, "voice-e62c5952-a1b2c3d4", roomName)
+	assert.True(t, len(roomName) < 64, "room name should be under 64 chars")
+}
+
+func TestGenerateClientToken(t *testing.T) {
+	config := &LiveKitConfig{
+		URL:       "wss://test.livekit.cloud",
+		APIKey:    "APItestKey",
+		APISecret: "testSecretThatIsLongEnough1234",
 	}
-	if !strings.Contains(recorder.Body.String(), "Authentication required") {
-		t.Fatalf("body = %q, want authentication error", recorder.Body.String())
+
+	token, err := generateClientToken(config, "voice-test-room", "patient-123")
+	require.NoError(t, err)
+	assert.NotEmpty(t, token)
+	// JWT tokens have 3 parts separated by dots
+	parts := splitByDot(token)
+	assert.Equal(t, 3, len(parts), "should be a valid JWT with 3 parts")
+}
+
+func TestGenerateAgentToken(t *testing.T) {
+	config := &LiveKitConfig{
+		URL:       "wss://test.livekit.cloud",
+		APIKey:    "APItestKey",
+		APISecret: "testSecretThatIsLongEnough1234",
+	}
+
+	token, err := generateAgentToken(config, "voice-test-room")
+	require.NoError(t, err)
+	assert.NotEmpty(t, token)
+}
+
+func splitByDot(s string) []string {
+	var parts []string
+	current := ""
+	for _, c := range s {
+		if c == '.' {
+			parts = append(parts, current)
+			current = ""
+		} else {
+			current += string(c)
+		}
+	}
+	if current != "" {
+		parts = append(parts, current)
+	}
+	return parts
+}
+
+// --- Voice Pipeline Tests ---
+
+func TestClassifyIntentDeterministic(t *testing.T) {
+	tests := []struct {
+		transcript string
+		expected   string
+	}{
+		{"Hello doctor", "greeting"},
+		{"I want to book an appointment", "book_appointment"},
+		{"Cancel my appointment", "cancel_appointment"},
+		{"When is the doctor available?", "check_slots"},
+		{"I have a headache and fever", "triage"},
+		{"Goodbye, thank you", "farewell"},
+		{"What are your visiting hours?", "general_query"},
+		{"Namaste ji", "greeting"},
+		{"Dhanyavaad", "farewell"},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.transcript, func(t *testing.T) {
+			intent := classifyIntentDeterministic(tt.transcript)
+			assert.Equal(t, tt.expected, intent)
+		})
 	}
 }
 
-func TestVoiceGatewayCreatesSessionAndEmitsReady(t *testing.T) {
-	manager := newFakeVoiceSessionManager()
-	gateway := NewVoiceGateway(manager, &fakeVoiceTranscriber{}, &fakeVoiceSynthesizer{}, func(sampleRate, channels int) (voiceDecoder, error) {
-		return &fakeVoiceDecoder{output: []byte("wav")}, nil
-	})
+func TestParseIntentResponse_ValidJSON(t *testing.T) {
+	input := `{"intent": "book_appointment", "entities": {"doctor": "Dr. Sharma", "department": "cardiology"}}`
+	intent, entities, err := parseIntentResponse(input)
 
-	server := newVoiceGatewayTestServer(t, gateway)
-	defer server.Close()
+	require.NoError(t, err)
+	assert.Equal(t, "book_appointment", intent)
+	assert.Equal(t, "Dr. Sharma", entities["doctor"])
+	assert.Equal(t, "cardiology", entities["department"])
+}
 
-	conn := dialVoiceGateway(t, server.URL)
-	defer conn.Close()
+func TestParseIntentResponse_WithMarkdownFences(t *testing.T) {
+	input := "```json\n{\"intent\": \"triage\", \"entities\": {\"symptoms\": \"headache, fever\"}}\n```"
+	intent, entities, err := parseIntentResponse(input)
 
-	if err := conn.WriteJSON(map[string]any{
-		"type": "session.init",
-		"client_info": map[string]any{
-			"platform": "ios",
-		},
-	}); err != nil {
-		t.Fatalf("WriteJSON() error = %v", err)
+	require.NoError(t, err)
+	assert.Equal(t, "triage", intent)
+	assert.Equal(t, "headache, fever", entities["symptoms"])
+}
+
+func TestParseIntentResponse_InvalidJSON(t *testing.T) {
+	intent, entities, err := parseIntentResponse("not json at all")
+
+	assert.Error(t, err)
+	assert.Equal(t, "general_query", intent)
+	assert.Empty(t, entities)
+}
+
+func TestParseIntentResponse_EmptyIntent(t *testing.T) {
+	intent, _, err := parseIntentResponse(`{"intent": "", "entities": {}}`)
+	require.NoError(t, err)
+	assert.Equal(t, "general_query", intent)
+}
+
+func TestVoiceFlowPipeline_FallbackResponses(t *testing.T) {
+	pipeline := NewVoiceFlowPipeline(nil, nil, nil) // nil runtime = deterministic
+
+	tests := []struct {
+		intent   string
+		contains string
+	}{
+		{"greeting", "Welcome"},
+		{"farewell", "good day"},
+		{"check_slots", "department"},
+		{"triage", "symptoms"},
+		{"book_appointment", "appointment"},
+		{"general_query", "help"},
 	}
 
-	var message voiceServerMessage
-	if err := conn.ReadJSON(&message); err != nil {
-		t.Fatalf("ReadJSON() error = %v", err)
-	}
-
-	if message.Type != "session.ready" {
-		t.Fatalf("message.Type = %q, want session.ready", message.Type)
-	}
-	if message.SessionID == "" {
-		t.Fatal("expected session id in ready message")
-	}
-	if message.State != SessionStateListening {
-		t.Fatalf("message.State = %q, want %q", message.State, SessionStateListening)
-	}
-
-	manager.mu.Lock()
-	defer manager.mu.Unlock()
-	if manager.createCalls != 1 {
-		t.Fatalf("createCalls = %d, want 1", manager.createCalls)
-	}
-	if len(manager.updateStates) != 3 {
-		t.Fatalf("updateStates = %d, want 3", len(manager.updateStates))
+	for _, tt := range tests {
+		t.Run(tt.intent, func(t *testing.T) {
+			state := &VoicePipelineState{Intent: tt.intent}
+			response := pipeline.fallbackResponse(state)
+			assert.Contains(t, response, tt.contains)
+		})
 	}
 }
 
-func TestVoiceGatewayStreamsTranscriptAndAudio(t *testing.T) {
-	manager := newFakeVoiceSessionManager()
+func TestVoiceFlowPipeline_ProcessWithDeterministicRuntime(t *testing.T) {
+	pipeline := NewVoiceFlowPipeline(nil, NewTriageEngine(), nil) // nil runtime = fallback
+
+	state := &VoicePipelineState{
+		SessionID: uuid.New(),
+		TenantID:  uuid.New(),
+		UserID:    "patient-1",
+		Language:  "en-IN",
+		Turns:     []Turn{},
+	}
+
+	response, err := pipeline.Process(context.Background(), state, "Hello doctor")
+	require.NoError(t, err)
+	assert.NotEmpty(t, response)
+	assert.Equal(t, "greeting", state.Intent)
+	assert.Len(t, state.Turns, 2) // user + assistant
+}
+
+func TestVoiceFlowPipeline_TriageIntent(t *testing.T) {
+	pipeline := NewVoiceFlowPipeline(nil, NewTriageEngine(), nil)
+
+	state := &VoicePipelineState{
+		SessionID: uuid.New(),
+		TenantID:  uuid.New(),
+		UserID:    "patient-1",
+		Language:  "en-IN",
+		Turns:     []Turn{},
+	}
+
+	response, err := pipeline.Process(context.Background(), state, "I have a bad headache and fever")
+	require.NoError(t, err)
+	assert.NotEmpty(t, response)
+	assert.Equal(t, "triage", state.Intent)
+}
+
+// --- WAV/PCM Helper Tests ---
+
+func TestBuildWAV_ValidFormat(t *testing.T) {
+	pcmData := []byte{0x01, 0x00, 0x02, 0x00}
+	wav := buildWAV(pcmData, 16000, 1)
+
+	assert.True(t, len(wav) >= 44+4, "WAV should have header + data")
+	assert.Equal(t, "RIFF", string(wav[:4]))
+	assert.Equal(t, "WAVE", string(wav[8:12]))
+}
+
+func TestBuildWAV_RoundTrip(t *testing.T) {
+	pcmData := []byte{0x01, 0x00, 0x02, 0x00, 0x03, 0x00}
+	wav := buildWAV(pcmData, 16000, 1)
+
+	extracted := extractPCMFromWAV(wav)
+	assert.Equal(t, pcmData, extracted)
+}
+
+func TestExtractPCMFromWAV_RawPCM(t *testing.T) {
+	raw := []byte{0x01, 0x02, 0x03}
+	result := extractPCMFromWAV(raw)
+	assert.Equal(t, raw, result)
+}
+
+// --- LiveKit Agent Tests ---
+
+func TestLiveKitAgent_ActiveRoomCount(t *testing.T) {
+	agent := NewLiveKitAgent(
+		&LiveKitConfig{URL: "wss://test", APIKey: "k", APISecret: "s"},
+		newFakeVoiceSessionManager(),
+		&fakeVoiceTranscriber{},
+		&fakeVoiceSynthesizer{},
+		NewVoiceFlowPipeline(nil, nil, nil),
+	)
+
+	assert.Equal(t, 0, agent.ActiveRoomCount())
+}
+
+func TestLiveKitAgent_Shutdown(t *testing.T) {
+	agent := NewLiveKitAgent(
+		&LiveKitConfig{URL: "wss://test", APIKey: "k", APISecret: "s"},
+		newFakeVoiceSessionManager(),
+		&fakeVoiceTranscriber{},
+		&fakeVoiceSynthesizer{},
+		NewVoiceFlowPipeline(nil, nil, nil),
+	)
+
+	// Manually add a fake room
+	_, cancel := context.WithCancel(context.Background())
+	agent.mu.Lock()
+	agent.activeRooms["test-room"] = cancel
+	agent.mu.Unlock()
+
+	assert.Equal(t, 1, agent.ActiveRoomCount())
+
+	agent.Shutdown()
+	assert.Equal(t, 0, agent.ActiveRoomCount())
+}
+
+func TestLiveKitAgent_Transcribe(t *testing.T) {
 	transcriber := &fakeVoiceTranscriber{
 		result: STTResult{
-			Transcript: "hello doctor",
+			Transcript: "book appointment with Dr Sharma",
 			Language:   "en-IN",
-			Confidence: 0.94,
+			Confidence: 0.95,
+			IsFinal:    true,
+		},
+	}
+
+	agent := NewLiveKitAgent(
+		&LiveKitConfig{URL: "wss://test", APIKey: "k", APISecret: "s"},
+		newFakeVoiceSessionManager(),
+		transcriber,
+		&fakeVoiceSynthesizer{},
+		NewVoiceFlowPipeline(nil, nil, nil),
+	)
+
+	transcript, lang, err := agent.transcribe(context.Background(), []byte("fake-wav-data"))
+	require.NoError(t, err)
+	assert.Equal(t, "book appointment with Dr Sharma", transcript)
+	assert.Equal(t, "en-IN", lang)
+}
+
+func TestLiveKitAgent_HandleUtterance(t *testing.T) {
+	sessionManager := newFakeVoiceSessionManager()
+	transcriber := &fakeVoiceTranscriber{
+		result: STTResult{
+			Transcript: "Hello doctor",
+			Language:   "en-IN",
+			Confidence: 0.9,
 			IsFinal:    true,
 		},
 	}
 	synthesizer := &fakeVoiceSynthesizer{
-		audio: [][]byte{[]byte("wav-response")},
-	}
-	decoder := &fakeVoiceDecoder{output: []byte("wav-request")}
-	gateway := NewVoiceGateway(manager, transcriber, synthesizer, func(sampleRate, channels int) (voiceDecoder, error) {
-		return decoder, nil
-	})
-
-	server := newVoiceGatewayTestServer(t, gateway)
-	defer server.Close()
-
-	conn := dialVoiceGateway(t, server.URL)
-	defer conn.Close()
-
-	writeVoiceInit(t, conn)
-	readVoiceReady(t, conn)
-
-	if err := conn.WriteJSON(map[string]any{
-		"type":  "audio.append",
-		"audio": base64.StdEncoding.EncodeToString([]byte("opus-request")),
-	}); err != nil {
-		t.Fatalf("WriteJSON(audio.append) error = %v", err)
+		audio: [][]byte{[]byte("tts-output")},
 	}
 
-	var transcriptMessage voiceServerMessage
-	if err := conn.ReadJSON(&transcriptMessage); err != nil {
-		t.Fatalf("ReadJSON(transcript) error = %v", err)
+	agent := NewLiveKitAgent(
+		&LiveKitConfig{URL: "wss://test", APIKey: "k", APISecret: "s"},
+		sessionManager,
+		transcriber,
+		synthesizer,
+		NewVoiceFlowPipeline(nil, nil, nil),
+	)
+
+	session := &VoiceSession{
+		SessionID: uuid.New(),
+		TenantID:  uuid.New(),
+		UserID:    "patient-1",
 	}
-	if transcriptMessage.Type != "transcript" {
-		t.Fatalf("transcript type = %q, want transcript", transcriptMessage.Type)
-	}
-	if transcriptMessage.Transcript != "hello doctor" {
-		t.Fatalf("transcript = %q, want hello doctor", transcriptMessage.Transcript)
+	sessionManager.sessions[session.SessionID] = session
+
+	state := &VoicePipelineState{
+		SessionID: session.SessionID,
+		TenantID:  session.TenantID,
+		UserID:    session.UserID,
+		Language:  "en-IN",
 	}
 
-	if err := conn.WriteJSON(map[string]any{
-		"type": "response.create",
-		"text": "Please proceed to triage",
-	}); err != nil {
-		t.Fatalf("WriteJSON(response.create) error = %v", err)
-	}
+	// handleUtterance processes audio through the full pipeline
+	agent.handleUtterance(context.Background(), []byte("wav-data"), session, state)
 
-	var audioMessage voiceServerMessage
-	if err := conn.ReadJSON(&audioMessage); err != nil {
-		t.Fatalf("ReadJSON(audio.output) error = %v", err)
-	}
-	if audioMessage.Type != "audio.output" {
-		t.Fatalf("audio type = %q, want audio.output", audioMessage.Type)
-	}
-	if audioMessage.Encoding != "audio/wav" {
-		t.Fatalf("encoding = %q, want audio/wav", audioMessage.Encoding)
-	}
+	// Verify language was set
+	sessionManager.mu.Lock()
+	assert.Equal(t, "en-IN", sessionManager.language)
+	sessionManager.mu.Unlock()
 
-	decodedAudio, err := base64.StdEncoding.DecodeString(audioMessage.Audio)
-	if err != nil {
-		t.Fatalf("DecodeString(audio) error = %v", err)
-	}
-	if string(decodedAudio) != "wav-response" {
-		t.Fatalf("decoded audio = %q, want wav-response", string(decodedAudio))
-	}
-
-	transcriber.mu.Lock()
-	if len(transcriber.audio) != 1 || string(transcriber.audio[0]) != "wav-request" {
-		t.Fatalf("transcriber audio = %q, want wav-request", transcriber.audio)
-	}
-	transcriber.mu.Unlock()
-
-	decoder.mu.Lock()
-	if len(decoder.inputs) != 1 || string(decoder.inputs[0]) != "opus-request" {
-		t.Fatalf("decoder inputs = %q, want opus-request", decoder.inputs)
-	}
-	decoder.mu.Unlock()
-
-	manager.mu.Lock()
-	if manager.language != "en-IN" {
-		t.Fatalf("language = %q, want en-IN", manager.language)
-	}
-	manager.mu.Unlock()
+	// Verify TTS was called
+	synthesizer.mu.Lock()
+	assert.NotEmpty(t, synthesizer.texts, "TTS should have been called with response text")
+	synthesizer.mu.Unlock()
 }
 
-func TestVoiceGatewayCleansUpOnDisconnect(t *testing.T) {
-	manager := newFakeVoiceSessionManager()
-	gateway := NewVoiceGateway(manager, &fakeVoiceTranscriber{}, &fakeVoiceSynthesizer{}, func(sampleRate, channels int) (voiceDecoder, error) {
-		return &fakeVoiceDecoder{output: []byte("wav")}, nil
-	})
+// --- Pipeline State Tests ---
 
-	server := newVoiceGatewayTestServer(t, gateway)
-	defer server.Close()
+func TestVoicePipelineState_TurnTrimming(t *testing.T) {
+	pipeline := NewVoiceFlowPipeline(nil, nil, nil)
 
-	conn := dialVoiceGateway(t, server.URL)
-
-	writeVoiceInit(t, conn)
-	readVoiceReady(t, conn)
-
-	if err := conn.Close(); err != nil {
-		t.Fatalf("Close() error = %v", err)
+	state := &VoicePipelineState{
+		SessionID: uuid.New(),
+		TenantID:  uuid.New(),
+		UserID:    "patient-1",
+		Language:  "en-IN",
+		Turns:     make([]Turn, 0),
 	}
+
+	// Process enough utterances to exceed 10 turns
+	for i := 0; i < 8; i++ {
+		_, err := pipeline.Process(context.Background(), state, "test message")
+		require.NoError(t, err)
+	}
+
+	// Each Process adds 2 turns (user + assistant), so 8 * 2 = 16 but trimmed to 10
+	assert.LessOrEqual(t, len(state.Turns), 10, "turns should be trimmed to 10")
+}
+
+func TestVoiceAgentSystemPrompt(t *testing.T) {
+	prompt := voiceAgentSystemPrompt()
+	assert.Contains(t, prompt, "Khanect Health")
+	assert.Contains(t, prompt, "voice")
+	assert.Contains(t, prompt, "SHORT")
+}
+
+// --- Inactivity Timer Test ---
+
+func TestProcessAudioLoop_InactivityTimeout(t *testing.T) {
+	sessionManager := newFakeVoiceSessionManager()
+	agent := NewLiveKitAgent(
+		&LiveKitConfig{URL: "wss://test", APIKey: "k", APISecret: "s"},
+		sessionManager,
+		&fakeVoiceTranscriber{},
+		&fakeVoiceSynthesizer{},
+		NewVoiceFlowPipeline(nil, nil, nil),
+	)
+
+	session := &VoiceSession{
+		SessionID: uuid.New(),
+		TenantID:  uuid.New(),
+		UserID:    "patient-1",
+	}
+	sessionManager.sessions[session.SessionID] = session
+
+	state := &VoicePipelineState{
+		SessionID: session.SessionID,
+		TenantID:  session.TenantID,
+		UserID:    session.UserID,
+		Language:  "en-IN",
+	}
+
+	audioCh := make(chan []byte, 1)
+	// Use a very short inactivity timer for testing
+	inactivityTimer := time.NewTimer(50 * time.Millisecond)
+
+	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Second)
+	defer cancel()
+
+	done := make(chan struct{})
+	go func() {
+		agent.processAudioLoop(ctx, audioCh, session, state, inactivityTimer)
+		close(done)
+	}()
 
 	select {
-	case <-manager.cleanupSignalCh:
+	case <-done:
+		// Expected: loop exited due to inactivity timeout
 	case <-time.After(2 * time.Second):
-		t.Fatal("timed out waiting for cleanup")
+		t.Fatal("processAudioLoop did not exit on inactivity timeout")
 	}
 
-	manager.mu.Lock()
-	defer manager.mu.Unlock()
-	if manager.cleanupCalls == 0 {
-		t.Fatal("expected at least one cleanup call")
-	}
-}
-
-func TestVoiceGatewaySupportsConcurrentConnections(t *testing.T) {
-	manager := newFakeVoiceSessionManager()
-	gateway := NewVoiceGateway(manager, &fakeVoiceTranscriber{}, &fakeVoiceSynthesizer{}, func(sampleRate, channels int) (voiceDecoder, error) {
-		return &fakeVoiceDecoder{output: []byte("wav")}, nil
-	})
-
-	server := newVoiceGatewayTestServer(t, gateway)
-	defer server.Close()
-
-	connA := dialVoiceGateway(t, server.URL)
-	defer connA.Close()
-	connB := dialVoiceGateway(t, server.URL)
-	defer connB.Close()
-
-	writeVoiceInit(t, connA)
-	writeVoiceInit(t, connB)
-
-	messageA := readVoiceReady(t, connA)
-	messageB := readVoiceReady(t, connB)
-
-	if messageA.SessionID == messageB.SessionID {
-		t.Fatal("expected unique session IDs across concurrent connections")
-	}
-
-	manager.mu.Lock()
-	defer manager.mu.Unlock()
-	if manager.createCalls != 2 {
-		t.Fatalf("createCalls = %d, want 2", manager.createCalls)
-	}
-}
-
-func newVoiceGatewayTestServer(t *testing.T, gateway *VoiceGateway) *httptest.Server {
-	t.Helper()
-
-	return httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		ctx := tenant.WithTenantContext(r.Context(), &tenant.TenantContext{
-			TenantID:   "e62c5952-b470-47a2-a982-f107f1dd0ca0",
-			TenantName: "City Hospital",
-		})
-		ctx = authctx.WithUserContext(ctx, &authctx.UserContext{
-			UserID:   "user-123",
-			TenantID: "e62c5952-b470-47a2-a982-f107f1dd0ca0",
-			Role:     "patient",
-		})
-
-		gateway.ServeHTTP(ctx, w, r.WithContext(ctx))
-	}))
-}
-
-func dialVoiceGateway(t *testing.T, serverURL string) *websocket.Conn {
-	t.Helper()
-
-	wsURL := "ws" + strings.TrimPrefix(serverURL, "http")
-	conn, _, err := websocket.DefaultDialer.Dial(wsURL, nil)
-	if err != nil {
-		t.Fatalf("Dial() error = %v", err)
-	}
-	return conn
-}
-
-func writeVoiceInit(t *testing.T, conn *websocket.Conn) {
-	t.Helper()
-
-	if err := conn.WriteJSON(map[string]any{
-		"type": "session.init",
-		"client_info": map[string]any{
-			"platform": "ios",
-		},
-	}); err != nil {
-		t.Fatalf("WriteJSON(session.init) error = %v", err)
-	}
-}
-
-func readVoiceReady(t *testing.T, conn *websocket.Conn) voiceServerMessage {
-	t.Helper()
-
-	var message voiceServerMessage
-	if err := conn.ReadJSON(&message); err != nil {
-		t.Fatalf("ReadJSON(session.ready) error = %v", err)
-	}
-	if message.Type != "session.ready" {
-		t.Fatalf("message.Type = %q, want session.ready", message.Type)
-	}
-	return message
+	sessionManager.mu.Lock()
+	assert.Greater(t, sessionManager.cleanupCalls, 0, "session should be cleaned up on timeout")
+	assert.Contains(t, sessionManager.cleanupReasons, "inactivity_timeout")
+	sessionManager.mu.Unlock()
 }

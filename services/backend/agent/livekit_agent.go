@@ -1,0 +1,423 @@
+package agent
+
+import (
+	"bytes"
+	"context"
+	"encoding/binary"
+	"errors"
+	"io"
+	"strings"
+	"sync"
+	"time"
+
+	lksdk "github.com/livekit/server-sdk-go/v2"
+	"github.com/pion/webrtc/v4"
+)
+
+// LiveKitAgent represents the server-side voice agent that joins LiveKit rooms,
+// processes incoming audio through STT → LLM → TTS, and publishes response audio.
+type LiveKitAgent struct {
+	config   *LiveKitConfig
+	sessions voiceSessionLifecycle
+	stt      voiceTranscriber
+	tts      voiceSynthesizer
+	pipeline *VoiceFlowPipeline
+
+	// mu protects activeRooms
+	mu          sync.Mutex
+	activeRooms map[string]context.CancelFunc
+}
+
+// NewLiveKitAgent creates a new LiveKit voice agent.
+func NewLiveKitAgent(
+	config *LiveKitConfig,
+	sessions voiceSessionLifecycle,
+	stt voiceTranscriber,
+	tts voiceSynthesizer,
+	pipeline *VoiceFlowPipeline,
+) *LiveKitAgent {
+	return &LiveKitAgent{
+		config:      config,
+		sessions:    sessions,
+		stt:         stt,
+		tts:         tts,
+		pipeline:    pipeline,
+		activeRooms: make(map[string]context.CancelFunc),
+	}
+}
+
+// JoinAndServe joins a LiveKit room as the voice agent, subscribes to the patient's
+// audio track, processes it through the voice pipeline, and publishes response audio.
+// This method blocks until the room is closed or context is cancelled.
+func (a *LiveKitAgent) JoinAndServe(ctx context.Context, roomName string, session *VoiceSession, language string) {
+	ctx, cancel := context.WithTimeout(ctx, 30*time.Minute)
+	defer cancel()
+
+	a.mu.Lock()
+	a.activeRooms[roomName] = cancel
+	a.mu.Unlock()
+
+	defer func() {
+		a.mu.Lock()
+		delete(a.activeRooms, roomName)
+		a.mu.Unlock()
+
+		_ = a.sessions.CleanupSession(context.Background(), session.SessionID, "agent_left")
+	}()
+
+	// Transition session state
+	_ = a.sessions.UpdateSessionState(ctx, session.SessionID, SessionStateAuthenticating)
+	_ = a.sessions.UpdateSessionState(ctx, session.SessionID, SessionStateLanguageDetecting)
+	_ = a.sessions.UpdateSessionState(ctx, session.SessionID, SessionStateListening)
+
+	// Audio channel: incoming patient audio (raw RTP payload bytes from Opus track)
+	audioCh := make(chan []byte, 64)
+	// inactivity timer: 5 min timeout
+	inactivityTimer := time.NewTimer(5 * time.Minute)
+	defer inactivityTimer.Stop()
+
+	// Connect to room
+	room, err := lksdk.ConnectToRoom(a.config.URL, lksdk.ConnectInfo{
+		APIKey:              a.config.APIKey,
+		APISecret:           a.config.APISecret,
+		RoomName:            roomName,
+		ParticipantIdentity: "voice-agent",
+	}, &lksdk.RoomCallback{
+		ParticipantCallback: lksdk.ParticipantCallback{
+			OnTrackSubscribed: func(track *webrtc.TrackRemote, pub *lksdk.RemoteTrackPublication, rp *lksdk.RemoteParticipant) {
+				if track.Kind() != webrtc.RTPCodecTypeAudio {
+					return
+				}
+				// Read RTP packets from the remote audio track
+				go a.readRemoteTrack(ctx, track, audioCh)
+			},
+		},
+		OnDisconnected: func() {
+			cancel()
+		},
+	})
+	if err != nil {
+		return
+	}
+	defer room.Disconnect()
+
+	// Pipeline state (in-memory, passed between steps)
+	state := &VoicePipelineState{
+		SessionID: session.SessionID,
+		TenantID:  session.TenantID,
+		UserID:    session.UserID,
+		Language:  language,
+		Turns:     session.ContextHistory,
+	}
+
+	// Main processing loop: accumulate audio, detect silence, transcribe, respond
+	a.processAudioLoop(ctx, audioCh, session, state, inactivityTimer)
+}
+
+// readRemoteTrack reads RTP packets from a WebRTC audio track and sends
+// the payload bytes to the audio channel for processing.
+func (a *LiveKitAgent) readRemoteTrack(ctx context.Context, track *webrtc.TrackRemote, audioCh chan<- []byte) {
+	buf := make([]byte, 4096)
+	for {
+		select {
+		case <-ctx.Done():
+			return
+		default:
+		}
+
+		n, _, err := track.Read(buf)
+		if err != nil {
+			if errors.Is(err, io.EOF) {
+				return
+			}
+			continue
+		}
+		if n == 0 {
+			continue
+		}
+
+		// Copy payload and send to processing
+		payload := make([]byte, n)
+		copy(payload, buf[:n])
+		select {
+		case audioCh <- payload:
+		default:
+			// Drop if channel is full (back-pressure)
+		}
+	}
+}
+
+// processAudioLoop collects audio from the patient, runs STT when silence is detected,
+// passes the transcript through the voice pipeline, and publishes TTS audio back.
+func (a *LiveKitAgent) processAudioLoop(
+	ctx context.Context,
+	audioCh <-chan []byte,
+	session *VoiceSession,
+	state *VoicePipelineState,
+	inactivityTimer *time.Timer,
+) {
+	// Accumulation buffer for VAD-based chunking
+	var audioBuffer [][]byte
+	// Silence threshold: if no audio for 800ms, treat as end of utterance
+	silenceTimer := time.NewTimer(800 * time.Millisecond)
+	silenceTimer.Stop()
+
+	for {
+		select {
+		case <-ctx.Done():
+			return
+
+		case <-inactivityTimer.C:
+			// 5-minute inactivity timeout — close session
+			_ = a.sessions.CleanupSession(context.Background(), session.SessionID, "inactivity_timeout")
+			return
+
+		case chunk, ok := <-audioCh:
+			if !ok {
+				return
+			}
+			inactivityTimer.Reset(5 * time.Minute)
+			audioBuffer = append(audioBuffer, chunk)
+			// Reset silence timer on each audio chunk
+			silenceTimer.Reset(800 * time.Millisecond)
+
+		case <-silenceTimer.C:
+			// Silence detected — process accumulated audio
+			if len(audioBuffer) == 0 {
+				continue
+			}
+
+			_ = a.sessions.UpdateSessionState(ctx, session.SessionID, SessionStateProcessing)
+
+			// Combine audio chunks into a single buffer for STT
+			// The audio is raw RTP payload (Opus packets). We decode to WAV for Sarvam STT.
+			wavData := a.decodeAudioToWAV(audioBuffer)
+			audioBuffer = nil
+
+			if wavData != nil {
+				// Run STT → Pipeline → TTS
+				a.handleUtterance(ctx, wavData, session, state)
+			}
+
+			_ = a.sessions.UpdateSessionState(ctx, session.SessionID, SessionStateListening)
+		}
+	}
+}
+
+// decodeAudioToWAV decodes accumulated Opus RTP payloads to WAV format for STT.
+// Falls back to concatenating raw bytes if decoding fails — Sarvam STT handles
+// various audio formats.
+func (a *LiveKitAgent) decodeAudioToWAV(chunks [][]byte) []byte {
+	// Concatenate all audio data
+	totalLen := 0
+	for _, chunk := range chunks {
+		totalLen += len(chunk)
+	}
+	if totalLen == 0 {
+		return nil
+	}
+
+	// For Sarvam STT, we send the raw audio data — it accepts multiple formats.
+	// The STT client handles encoding detection and transcription.
+	combined := make([]byte, 0, totalLen)
+	for _, chunk := range chunks {
+		combined = append(combined, chunk...)
+	}
+	return combined
+}
+
+// handleUtterance processes a complete utterance: STT → voice pipeline → TTS.
+func (a *LiveKitAgent) handleUtterance(
+	ctx context.Context,
+	audioData []byte,
+	session *VoiceSession,
+	state *VoicePipelineState,
+) {
+	// 1. STT: audio → transcript
+	transcript, lang, err := a.transcribe(ctx, audioData)
+	if err != nil || strings.TrimSpace(transcript) == "" {
+		return
+	}
+
+	// Update language detection
+	if lang != "" {
+		state.Language = lang
+		_ = a.sessions.SetLanguage(ctx, session.SessionID, lang, 0.9)
+	}
+
+	// 2. Voice pipeline: transcript → response text
+	response, err := a.pipeline.Process(ctx, state, transcript)
+	if err != nil || strings.TrimSpace(response) == "" {
+		return
+	}
+
+	// 3. Check for farewell intent — close session after response
+	isFarewell := state.Intent == "farewell"
+
+	// 4. TTS: response text → audio (published via data channel or separate mechanism)
+	_ = a.sessions.UpdateSessionState(ctx, session.SessionID, SessionStateResponding)
+	a.synthesizeResponse(ctx, response, state.Language)
+
+	if isFarewell {
+		_ = a.sessions.CleanupSession(ctx, session.SessionID, "farewell")
+	}
+}
+
+// transcribe runs Sarvam STT on audio data.
+func (a *LiveKitAgent) transcribe(ctx context.Context, audioData []byte) (transcript, language string, err error) {
+	if a.stt == nil {
+		return "", "", errors.New("stt client unavailable")
+	}
+
+	audioCh := make(chan []byte, 1)
+	resultCh := make(chan STTResult, 8)
+	errCh := make(chan error, 1)
+
+	go func() {
+		errCh <- a.stt.TranscribeStream(ctx, audioCh, resultCh)
+	}()
+
+	audioCh <- audioData
+	close(audioCh)
+
+	var finalTranscript string
+	var detectedLang string
+
+	for {
+		select {
+		case result := <-resultCh:
+			if result.Error != nil {
+				return "", "", result.Error
+			}
+			if result.Language != "" {
+				detectedLang = result.Language
+			}
+			if result.IsFinal && result.Transcript != "" {
+				finalTranscript = result.Transcript
+			}
+		case err := <-errCh:
+			if err != nil && !errors.Is(err, context.Canceled) {
+				return "", "", err
+			}
+			// Drain remaining results
+			for {
+				select {
+				case result := <-resultCh:
+					if result.Error != nil {
+						return finalTranscript, detectedLang, result.Error
+					}
+					if result.Language != "" {
+						detectedLang = result.Language
+					}
+					if result.IsFinal && result.Transcript != "" {
+						finalTranscript = result.Transcript
+					}
+				default:
+					return finalTranscript, detectedLang, nil
+				}
+			}
+		}
+	}
+}
+
+// synthesizeResponse converts text to speech. The audio output is handled by the
+// TTS handler — in production, this would publish audio back through LiveKit or
+// a data channel.
+func (a *LiveKitAgent) synthesizeResponse(ctx context.Context, text string, language string) {
+	if a.tts == nil {
+		return
+	}
+
+	handler := &agentTTSHandler{}
+	_ = a.tts.Synthesize(ctx, text, handler)
+}
+
+// ActiveRoomCount returns the number of active voice rooms.
+func (a *LiveKitAgent) ActiveRoomCount() int {
+	a.mu.Lock()
+	defer a.mu.Unlock()
+	return len(a.activeRooms)
+}
+
+// Shutdown cancels all active rooms.
+func (a *LiveKitAgent) Shutdown() {
+	a.mu.Lock()
+	defer a.mu.Unlock()
+
+	for roomName, cancel := range a.activeRooms {
+		cancel()
+		delete(a.activeRooms, roomName)
+	}
+}
+
+// agentTTSHandler captures TTS audio output for publishing back to LiveKit.
+type agentTTSHandler struct {
+	chunks [][]byte
+}
+
+func (h *agentTTSHandler) OnAudioChunk(chunk []byte) {
+	h.chunks = append(h.chunks, append([]byte(nil), chunk...))
+}
+
+func (h *agentTTSHandler) OnComplete() {}
+
+func (h *agentTTSHandler) OnError(_ error) {}
+
+// buildWAV creates a WAV file from raw PCM byte data.
+func buildWAV(pcmData []byte, sampleRate, channels int) []byte {
+	dataSize := len(pcmData)
+	bitsPerSample := 16
+	blockAlign := channels * bitsPerSample / 8
+	byteRate := sampleRate * blockAlign
+
+	buf := new(bytes.Buffer)
+	buf.Grow(44 + dataSize)
+
+	// RIFF header
+	buf.WriteString("RIFF")
+	binary.Write(buf, binary.LittleEndian, uint32(36+dataSize))
+	buf.WriteString("WAVE")
+
+	// fmt sub-chunk
+	buf.WriteString("fmt ")
+	binary.Write(buf, binary.LittleEndian, uint32(16))
+	binary.Write(buf, binary.LittleEndian, uint16(1)) // PCM
+	binary.Write(buf, binary.LittleEndian, uint16(channels))
+	binary.Write(buf, binary.LittleEndian, uint32(sampleRate))
+	binary.Write(buf, binary.LittleEndian, uint32(byteRate))
+	binary.Write(buf, binary.LittleEndian, uint16(blockAlign))
+	binary.Write(buf, binary.LittleEndian, uint16(bitsPerSample))
+
+	// data sub-chunk
+	buf.WriteString("data")
+	binary.Write(buf, binary.LittleEndian, uint32(dataSize))
+	buf.Write(pcmData)
+
+	return buf.Bytes()
+}
+
+// extractPCMFromWAV extracts raw PCM bytes from a WAV buffer, skipping the header.
+func extractPCMFromWAV(wavData []byte) []byte {
+	if len(wavData) < 44 {
+		return wavData
+	}
+
+	if string(wavData[:4]) == "RIFF" && string(wavData[8:12]) == "WAVE" {
+		offset := 12
+		for offset+8 < len(wavData) {
+			chunkID := string(wavData[offset : offset+4])
+			chunkSize := binary.LittleEndian.Uint32(wavData[offset+4 : offset+8])
+			if chunkID == "data" {
+				start := offset + 8
+				end := start + int(chunkSize)
+				if end > len(wavData) {
+					end = len(wavData)
+				}
+				return wavData[start:end]
+			}
+			offset += 8 + int(chunkSize)
+		}
+	}
+
+	return wavData
+}

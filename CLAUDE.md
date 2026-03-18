@@ -105,7 +105,7 @@ Phases 1-7 complete. Phase 6 infrastructure provisioned: Managed PostgreSQL on D
 ### Remaining work
 - **Production deploy:** Trigger `deploy-production` workflow (uses staging cluster's `apps-production` namespace). Separate DOKS cluster deferred until first hospital goes live.
 - **Mobile EAS:** Store submit credentials (needs Apple/Google accounts) — **blocked**
-- **OpenFGA enforce:** Staging rehearsal and production cutover per `.planning/phases/02-openfga-enforce-rollout/` — **blocked** (needs external operator steps: review shadow deny logs, run 8-flow smoke test, set `OPENFGA_ENFORCEMENT_MODE=enforce`)
+- **OpenFGA enforce:** **blocked** — no OpenFGA server is deployed (verified 2026-03-18: no OpenFGA pods on DOKS, no container on VPS, no `OPENFGA_*` env vars in web container). Current state: web app has no OpenFGA config, so `authorizeAccess()` falls back to allow-all in shadow mode. Switching to `enforce` without a server would deny all requests. Prerequisites before enforce rollout: (1) deploy OpenFGA server on DOKS, (2) create store + publish authorization model from `config/openfga/`, (3) write tuple data for tenant memberships, (4) set `OPENFGA_API_URL`, `OPENFGA_STORE_ID`, `OPENFGA_AUTHORIZATION_MODEL_ID` on web container, (5) run shadow mode with observability, (6) then follow `.planning/phases/02-openfga-enforce-rollout/02-ENFORCE-ROLLBACK-CHECKLIST.md`
 
 ## Infrastructure & CI/CD (Verified 2026-03-18)
 
@@ -199,7 +199,7 @@ Phases 1-7 complete. Phase 6 infrastructure provisioned: Managed PostgreSQL on D
 - **Deploy Web to VPS:** `omni.khanect.com` — Docker build on VPS via `infra/docker/docker-compose.web.yml` + Traefik routing with Let's Encrypt TLS
 
 ### Known tech debt
-- OpenFGA publish and tuple sync are still manual even though the repo owns `config/openfga/` artifacts and a release preflight
+- **OpenFGA server not deployed** — no OpenFGA instance exists on DOKS or VPS; web app runs in unconfigured shadow fallback (allow-all). Repo owns model at `config/openfga/` but publish, tuple sync, and server deploy are all pending
 - Some live routes remain intentionally outside the OpenFGA surface (`mobile.upload.status`, schedule list endpoints), while patient self-read/edit is intentionally out of the active route surface, so docs and rollout checks must stay precise
 - The first staging `enforce` attempt should follow `.planning/phases/02-openfga-enforce-rollout/`, not ad hoc interpretation of older parity notes
 - `packages/api-client` validates the shared mobile contract through typecheck/build and downstream app tests, but still lacks dedicated runtime unit coverage

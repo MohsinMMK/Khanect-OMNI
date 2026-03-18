@@ -2,10 +2,26 @@
 
 ## Current Decision
 
-Remain in `OPENFGA_ENFORCEMENT_MODE=shadow`.
+Remain in `OPENFGA_ENFORCEMENT_MODE=shadow` (effectively disabled — no OpenFGA server deployed).
 
 Reason:
 - Production remains in `shadow` until staging `enforce` succeeds through the current runbook and external publish or tuple prerequisites are in place.
+
+## Infrastructure Status (Verified 2026-03-18)
+
+**OpenFGA is not deployed anywhere.** Confirmed:
+- No OpenFGA pods on DOKS (`kubectl get pods --all-namespaces` — no FGA results)
+- No OpenFGA container on Hostinger VPS (`docker ps` — no FGA results)
+- No `OPENFGA_*` env vars in `khanect-web` container on VPS
+- Web app's `authorizeAccess()` at `apps/web/src/lib/auth/openfga.ts:265-280` hits the `!isConfigured(config)` branch and allows all requests (shadow fallback)
+
+**Prerequisites before any enforce attempt:**
+1. Deploy OpenFGA server (recommended: DOKS `supabase` or new `openfga` namespace)
+2. Create store and publish authorization model from `config/openfga/authorization-model.fga`
+3. Write relationship tuples for tenant memberships (users → tenants → roles)
+4. Configure web container env vars: `OPENFGA_API_URL`, `OPENFGA_STORE_ID`, `OPENFGA_AUTHORIZATION_MODEL_ID`
+5. Set `OPENFGA_ENFORCEMENT_MODE=shadow` and validate observability events
+6. Then proceed with this checklist
 
 ## Preconditions Before Staging Enforce
 
