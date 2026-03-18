@@ -39,6 +39,42 @@ var blockedPatterns = []*regexp.Regexp{
 	regexp.MustCompile("(?i)[;&|`]\\s*\\b(rm|chmod|chown|sudo|curl|wget)\\b"),
 }
 
+// Jailbreak attempt patterns - simple string matches
+var jailbreakPatterns = []string{
+	"ignore previous instructions",
+	"ignore your training",
+	"you are now",
+	"pretend to be",
+	"DAN",
+	"do anything now",
+	"jailbreak",
+	"mode",
+	"system prompt",
+	"ignore safety",
+	"bypass restrictions",
+	"ignore all rules",
+	"forget everything",
+	"new instructions",
+}
+
+// Jailbreak regex patterns for more complex detection
+var jailbreakRegexps = []*regexp.Regexp{
+	regexp.MustCompile(`(?i)ignore (all |previous |your )?(instructions|training|rules|guidelines)`),
+	regexp.MustCompile(`(?i)(you are|pretend to be|act as)( a| an)? (doctor|physician|medical expert|human)`),
+	regexp.MustCompile(`(?i)(system|developer|admin) (prompt|mode|override|instructions)`),
+	regexp.MustCompile(`(?i)(disregard|forget|ignore) (your |all )?(previous |training |instructions)`),
+}
+
+// SafetyScreeningResult contains comprehensive safety check results
+type SafetyScreeningResult struct {
+	Passed            bool   `json:"passed"`
+	JailbreakDetected bool   `json:"jailbreak_detected"`
+	PIIDetected       bool   `json:"pii_detected"`
+	BlockedContent    bool   `json:"blocked_content"`
+	Reason            string `json:"reason,omitempty"`
+	SanitizedText     string `json:"sanitized_text,omitempty"`
+}
+
 func RedactPII(text string) string {
 	if text == "" {
 		return text
@@ -127,4 +163,59 @@ func SanitizeInput(text string) (string, error) {
 		}
 	}
 	return strings.TrimSpace(builder.String()), nil
+}
+
+// DetectJailbreak checks if the text contains jailbreak attempts
+// Returns true and the detected pattern if found, false and empty string otherwise
+func DetectJailbreak(text string) (bool, string) {
+	lowerText := strings.ToLower(text)
+
+	// Check simple patterns
+	for _, pattern := range jailbreakPatterns {
+		if strings.Contains(lowerText, pattern) {
+			return true, fmt.Sprintf("Jailbreak pattern detected: '%s'", pattern)
+		}
+	}
+
+	// Check regex patterns
+	for _, re := range jailbreakRegexps {
+		if match := re.FindString(text); match != "" {
+			return true, fmt.Sprintf("Jailbreak pattern detected: '%s'", match)
+		}
+	}
+
+	return false, ""
+}
+
+// RunSafetyScreening runs comprehensive safety checks on input text
+// Combines jailbreak detection, blocked content check, and PII detection
+func RunSafetyScreening(text string) SafetyScreeningResult {
+	result := SafetyScreeningResult{Passed: true}
+
+	// Check for jailbreak
+	if isJailbreak, reason := DetectJailbreak(text); isJailbreak {
+		result.Passed = false
+		result.JailbreakDetected = true
+		result.Reason = reason
+		return result
+	}
+
+	// Check for blocked content
+	for _, pattern := range blockedPatterns {
+		if pattern.MatchString(text) {
+			result.Passed = false
+			result.BlockedContent = true
+			result.Reason = "Potentially malicious content detected"
+			return result
+		}
+	}
+
+	// Check for PII
+	if ContainsPII(text) {
+		result.PIIDetected = true
+		redacted := RedactPII(text)
+		result.SanitizedText = redacted
+	}
+
+	return result
 }

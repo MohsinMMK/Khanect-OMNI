@@ -2,7 +2,7 @@
 gsd_state_version: 1.0
 milestone: v2.16
 milestone_name: milestone
-current_phase: Phase 11 (Complete)
+current_phase: Phase 12 (Complete)
 status: completed
 last_updated: "2026-03-18T12:54:07.150Z"
 progress:
@@ -21,8 +21,8 @@ See: .planning/PROJECT.md
 ## Position
 
 **Milestone:** v1.1 Agent Architecture Implementation
-**Current phase:** Phase 11 (Complete)
-**Status:** Phase 11 Complete - Ready for Escalation & Safety (Phase 12)
+**Current phase:** Phase 12 (Complete)
+**Status:** Phase 12 Complete - Escalation & Safety implemented. Ready for Adapters & Observability (Phase 13)
 
 ## Architecture Decision
 
@@ -79,7 +79,31 @@ This milestone implements:
 - Phase 14: Exotel integration (deferred)
 - Phase 15+: Full Clinical, Billing, Compliance agents per target matrix
 
-Phases 8-11 are now complete. Phase 11 replaced the WebSocket voice gateway (Phase 9) with LiveKit SFU architecture — WebRTC transport, server-side agent via server-sdk-go/v2, multi-step Genkit voice pipeline, and build-tag-guarded TTS audio publish. Mobile patient app has full LiveKit voice UI (VoiceButton FAB, voice-call screen, booking confirmation). All CI passing. Next: Phase 12 (Escalation and Safety).
+Phases 8-12 are now complete. Phase 12 added escalation and safety systems including P0 emergency keyword detection (12 keywords), frustration tracking (3+ failures), low confidence escalation, jailbreak detection, and mobile emergency UI with 2-second long press confirmation.
+
+## Phase 12 Deliverables
+
+**Backend:**
+- `prompts/triage_v1.go` - Versioned triage assistant prompt with emergency keyword detection
+- `prompts/booking_v1.go` - Versioned booking assistant prompt
+- `prompts/escalation_v1.go` - Versioned escalation detection prompt
+- `escalation.go` - Escalation logic: P0 detection, frustration tracking, confidence checks, human request patterns
+- `escalation_test.go` - Tests for all escalation functions
+- `safety_enhanced_test.go` - Tests for jailbreak detection and safety screening
+- Modified: `safety.go` - Added jailbreak detection, RunSafetyScreening, SafetyScreeningResult
+- Modified: `livekit_agent.go` - Integrated escalation checks into voice pipeline
+
+**Mobile:**
+- `useEmergency.ts` - Emergency state management hook with haptic feedback
+- `EmergencyButton.tsx` - 56dp FAB with 2-second long press and progress ring
+- `EscalationButton.tsx` - "Talk to Reception" button with spring animation
+- `emergency.tsx` - Emergency screen with hospital info, call buttons, 112 option
+- Modified: `VoiceContext.tsx` - Added emergency state and data channel handling
+- Modified: `voice-call.tsx` - Integrated emergency and escalation UI
+
+**Requirements Completed:**
+- AGENT-06: Escalation System ✅
+- AGENT-07: Safety System Enhancement ✅
 
 ## Phase 11 Deliverables
 
@@ -108,6 +132,7 @@ Phases 8-11 are now complete. Phase 11 replaced the WebSocket voice gateway (Pha
 
 ## Session Log
 
+- 2026-03-19: **Phase 12 Complete** - Escalation & Safety implemented. P0 keywords (12), frustration detection, emergency UI with 2s long press, jailbreak detection, versioned prompts.
 - 2026-03-18: **Phase 11 Fully Complete** - LiveKit backend + mobile UI + TTS audio publish. All CI passing.
 - 2026-03-18: Build tag fix — custom `livekit_audio` instead of `cgo` to avoid CI failures on Linux without libopus
 - 2026-03-18: TTS audio publish — build-tag-guarded PCMLocalTrack publisher

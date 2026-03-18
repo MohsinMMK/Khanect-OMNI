@@ -1,21 +1,27 @@
 ---
 name: gsd
-description: Wrapper skill for the comprehensive GSD project management system in `.claude/get-shit-done/`
+description: Get Shit Done - Universal project management system for AI agents (Kimi, Claude, Codex, Gemini)
 ---
 
 # GSD (Get Shit Done) Skill
 
-> Wrapper skill for the comprehensive GSD project management system in `.claude/get-shit-done/`
+> Universal project management system for AI agents — works with **Kimi Code**, **Claude Code**, **Codex**, **Gemini CLI**, and more.
 
 ## Overview
 
-GSD is a complete project management system for solo developers using AI agents. It provides structured workflows for planning, executing, verifying, and completing development work.
+GSD v1.26.0 is a complete meta-prompting and spec-driven development system. It provides structured workflows for planning, executing, verifying, and completing development work across any LLM tool.
 
-**Location:** `.claude/get-shit-done/` (90+ files)
+| Component | Location |
+|-----------|----------|
+| **Commands** | `.claude/commands/gsd/*.md` (44 commands) |
+| **Workflows** | `.claude/get-shit-done/workflows/*.md` |
+| **Templates** | `.claude/get-shit-done/templates/*.md` |
+| **References** | `.claude/get-shit-done/references/*.md` |
+| **Agents** | `.claude/get-shit-done/agents/*.md` |
 
 ## When to Use GSD
 
-Use this skill when:
+Use GSD when:
 - Starting a **new project** or milestone
 - Planning **multi-phase work** with dependencies
 - Need **structured verification** before completion
@@ -33,175 +39,217 @@ Use this skill when:
 | Code review | `requesting-code-review` / `receiving-code-review` |
 | Writing tests | `test-driven-development` |
 
-## How to Use
+## Cross-Model Usage
 
-GSD commands are defined in `.claude/get-shit-done/commands.cjs` and implemented as `.cjs` files.
+### For Kimi Code
+Read the command file directly, then execute the referenced workflow:
 
-### Core Commands
+```markdown
+User: "Start a new milestone for user authentication"
 
-| Command | File | Purpose |
-|---------|------|---------|
-| `init` | `init.cjs` | Initialize GSD for this project |
-| `new-project` | `new-project.cjs` | Create a new project structure |
-| `new-milestone` | `new-milestone.cjs` | Start a new milestone |
-| `plan-phase` | `plan-phase.cjs` | Plan a phase of work |
-| `execute-phase` | `execute-phase.cjs` | Execute a planned phase |
-| `execute-plan` | `execute-plan.cjs` | Execute a full plan |
-| `verify-work` | `verify-work.cjs` | Verify work before completion |
-| `verify-phase` | `verify-phase.cjs` | Verify a phase |
-| `complete-milestone` | `complete-milestone.cjs` | Complete a milestone |
-| `audit-milestone` | `audit-milestone.cjs` | Audit milestone progress |
-| `resume-project` | `resume-project.cjs` | Resume a paused project |
-| `discuss-phase` | `discuss-phase.cjs` | Discuss phase details |
+Agent:
+1. Read .claude/commands/gsd/new-milestone.md
+2. Read the workflow it references (.claude/get-shit-done/workflows/new-milestone.md)
+3. Follow the workflow steps
+```
 
-### Quick Reference Commands
+### For Claude Code
+Use slash commands if configured:
+```
+/gsd:new-project
+/gsd:new-milestone
+/gsd:plan-phase
+/gsd:execute-phase
+/gsd:verify-work
+```
 
-| Command | File | Purpose |
-|---------|------|---------|
-| `quick` | `quick.cjs` | Quick task execution |
-| `help` | `help.cjs` | Show GSD help |
-| `progress` | `progress.cjs` | Show project progress |
-| `check-todos` | `check-todos.cjs` | Check todo items |
-| `state` | `state.cjs` | Show current state |
+### For Codex / Gemini CLI
+Read the command markdown file and follow its instructions, or directly read workflows from `.claude/get-shit-done/workflows/`.
+
+## Core Commands (44 Total)
+
+### Lifecycle Commands
+| Command | Purpose | File |
+|---------|---------|------|
+| `new-project` | Initialize a new project | `.claude/commands/gsd/new-project.md` |
+| `new-milestone` | Start a new milestone | `.claude/commands/gsd/new-milestone.md` |
+| `complete-milestone` | Finish a milestone | `.claude/commands/gsd/complete-milestone.md` |
+| `audit-milestone` | Audit milestone progress | `.claude/commands/gsd/audit-milestone.md` |
+| `pause-work` | Pause current work | `.claude/commands/gsd/pause-work.md` |
+| `resume-work` | Resume paused work | `.claude/commands/gsd/resume-work.md` |
 
 ### Planning Commands
+| Command | Purpose | File |
+|---------|---------|------|
+| `plan-phase` | Plan a phase of work | `.claude/commands/gsd/plan-phase.md` |
+| `research-phase` | Research before planning | `.claude/commands/gsd/research-phase.md` |
+| `discovery-phase` | Discovery work | `.claude/commands/gsd/discovery-phase.md` |
+| `plan-milestone-gaps` | Plan gap filling | `.claude/commands/gsd/plan-milestone-gaps.md` |
+| `add-phase` | Add a phase to milestone | `.claude/commands/gsd/add-phase.md` |
+| `insert-phase` | Insert phase at position | `.claude/commands/gsd/insert-phase.md` |
+| `remove-phase` | Remove a phase | `.claude/commands/gsd/remove-phase.md` |
 
-| Command | File | Purpose |
-|---------|------|---------|
-| `plan-phase` | `plan-phase.cjs` | Plan a phase |
-| `plan-milestone-gaps` | `plan-milestone-gaps.cjs` | Plan gap filling |
-| `research` | `research.cjs` | Research phase |
-| `discovery-phase` | `discovery-phase.cjs` | Discovery work |
+### Execution Commands
+| Command | Purpose | File |
+|---------|---------|------|
+| `execute-phase` | Execute a planned phase | `.claude/commands/gsd/execute-phase.md` |
+| `do` | Quick execution | `.claude/commands/gsd/do.md` |
+| `quick` | Quick task execution | `.claude/commands/gsd/quick.md` |
+| `autonomous` | Autonomous mode | `.claude/commands/gsd/autonomous.md` |
+| `add-tests` | Add tests to code | `.claude/commands/gsd/add-tests.md` |
+| `add-todo` | Add a todo item | `.claude/commands/gsd/add-todo.md` |
 
 ### Verification Commands
+| Command | Purpose | File |
+|---------|---------|------|
+| `verify-work` | Verify work before completion | `.claude/commands/gsd/verify-work.md` |
+| `validate-phase` | Validate phase completion | `.claude/commands/gsd/validate-phase.md` |
+| `ui-review` | UI/UX review | `.claude/commands/gsd/ui-review.md` |
+| `health` | Project health check | `.claude/commands/gsd/health.md` |
 
-| Command | File | Purpose |
-|---------|------|---------|
-| `verify-work` | `verify-work.cjs` | Verify work |
-| `verify-phase` | `verify-phase.cjs` | Verify phase |
-| `verify.cjs` | `verify.cjs` | Core verification logic |
-| `validate-phase` | `validate-phase.cjs` | Validate phase |
+### Information Commands
+| Command | Purpose | File |
+|---------|---------|------|
+| `progress` | Show project progress | `.claude/commands/gsd/progress.md` |
+| `check-todos` | Check todo items | `.claude/commands/gsd/check-todos.md` |
+| `stats` | Show project stats | `.claude/commands/gsd/stats.md` |
+| `help` | Show GSD help | `.claude/commands/gsd/help.md` |
+| `settings` | View/edit settings | `.claude/commands/gsd/settings.md` |
 
 ## Protocol
 
 ### Starting GSD Work
 
-1. **Check if GSD is initialized:**
-   ```bash
-   Test-Path .gsd/state.json
+1. **Read the command file** for what you want to do:
+   ```
+   Read: .claude/commands/gsd/new-milestone.md
    ```
 
-2. **If not initialized:**
-   - Read `.claude/get-shit-done/init.cjs`
-   - Run initialization logic
+2. **Follow the command's execution_context** — it references workflows:
+   ```yaml
+   execution_context:
+     @.claude/get-shit-done/workflows/new-milestone.md
+   ```
 
-3. **For new work:**
-   - Read `.claude/get-shit-done/new-milestone.cjs` or `new-project.cjs`
-   - Follow the command's protocol
+3. **Execute the workflow** end-to-end
 
-### During Work
+### Project Structure Created by GSD
 
-- Use `plan-phase.cjs` before starting complex work
-- Use `execute-phase.cjs` or `execute-plan.cjs` to run planned work
-- Use `verify-work.cjs` before claiming completion
+```
+.planning/
+├── PROJECT.md          # Project context and overview
+├── config.json         # Workflow preferences
+├── STATE.md            # Current project state
+├── REQUIREMENTS.md     # Scoped requirements
+├── ROADMAP.md          # Phase structure
+├── research/           # Domain research
+└── sessions/           # Session records
 
-### Completing Work
+.gsd/                   # GSD state (if used)
+└── state.json
+```
 
-- Always run `verify-phase.cjs` or `verify-work.cjs`
-- Use `complete-milestone.cjs` when milestone is done
-- Use `audit-milestone.cjs` for progress review
+### Typical Workflow
 
-## Key Files
+```markdown
+1. User: "Build a payment integration feature"
 
-| File | Purpose |
-|------|---------|
-| `.claude/get-shit-done/core.cjs` | Core GSD logic |
-| `.claude/get-shit-done/state.cjs` | State management |
-| `.claude/get-shit-done/phase.cjs` | Phase management |
-| `.claude/get-shit-done/milestone.cjs` | Milestone management |
-| `.claude/get-shit-done/commands.cjs` | Command definitions |
-| `.claude/get-shit-done/gsd-tools.cjs` | Tool utilities |
-| `.claude/get-shit-done/context.cjs` | Context management |
-| `.claude/get-shit-done/verify.cjs` | Verification logic |
-| `.claude/get-shit-done/checkpoints.md` | Checkpoint patterns |
-| `.claude/get-shit-done/verification-patterns.md` | Verification patterns |
+2. Agent reads: .claude/commands/gsd/new-milestone.md
+   → References: .claude/get-shit-done/workflows/new-milestone.md
 
-## Project State
+3. Agent executes workflow:
+   → Gather context → Research → Requirements → Roadmap
 
-GSD stores project state in `.gsd/` directory:
-- `.gsd/state.json` — Current project state
-- `.gsd/milestones/` — Milestone definitions
-- `.gsd/phases/` — Phase plans
-- `.gsd/checkpoints/` — Checkpoint records
+4. Agent: "Milestone created. Run plan-phase for Phase 1?"
+
+5. Agent reads: .claude/commands/gsd/plan-phase.md
+   → References: .claude/get-shit-done/workflows/plan-phase.md
+
+6. Agent executes phase planning
+
+7. Agent reads: .claude/commands/gsd/execute-phase.md
+   → References: .claude/get-shit-done/workflows/execute-phase.md
+
+8. Agent executes implementation
+
+9. Agent reads: .claude/commands/gsd/verify-work.md
+   → References: .claude/get-shit-done/workflows/verify-work.md
+
+10. Agent verifies and completes
+```
+
+## Key Workflow Files
+
+| Workflow | Purpose |
+|----------|---------|
+| `new-project.md` | Initialize new project |
+| `new-milestone.md` | Create milestone |
+| `plan-phase.md` | Plan phase implementation |
+| `execute-phase.md` | Execute planned work |
+| `verify-work.md` | Verify before completion |
+| `complete-milestone.md` | Finish milestone |
+| `autonomous.md` | Autonomous execution mode |
+| `add-tests.md` | Add tests to code |
+
+## Templates
+
+Available in `.claude/get-shit-done/templates/`:
+- `project.md` — Project template
+- `requirements.md` — Requirements template
+- `roadmap.md` — Roadmap template
+- `phase.md` — Phase plan template
+- `session.md` — Session record template
 
 ## Integration with Other Skills
 
-GSD can invoke other skills:
+GSD works alongside other skills:
 - **Planning phase:** May use `writing-plans` skill
 - **Execution phase:** May use `subagent-driven-development` skill
 - **Verification:** Uses `verification-before-completion` patterns
 - **Debugging:** Can delegate to `systematic-debugging`
+- **UI/UX:** Can use `coss-ui-ux` or `ui-ux-pro-max` skills
 
-## Example Usage
+## Model-Specific Notes
 
-```markdown
-User: "I need to implement a new appointment booking feature"
+### Kimi Code
+- Commands are markdown files — read them as skills
+- Workflows are also markdown — follow the process sections
+- Use relative paths starting from project root
 
-Agent:
-1. Read SKILL.md for GSD
-2. Check if GSD is initialized
-3. Read `.claude/get-shit-done/new-milestone.cjs`
-4. Create milestone: "Appointment Booking Feature"
-5. Plan phases:
-   - Phase 1: Research and design
-   - Phase 2: Database schema
-   - Phase 3: API implementation
-   - Phase 4: UI components
-   - Phase 5: Testing and verification
-6. Execute phases using `execute-phase.cjs`
-7. Verify using `verify-work.cjs`
-8. Complete using `complete-milestone.cjs`
-```
+### Claude Code
+- Can use `/gsd:<command>` if commands are registered
+- Otherwise read `.claude/commands/gsd/<command>.md`
 
-## Reference Documentation
-
-For detailed GSD documentation, see:
-- `.claude/get-shit-done/SUMMARY.md` (if exists)
-- `.claude/get-shit-done/ARCHITECTURE.md`
-- `.claude/get-shit-done/STACK.md`
-- `.claude/get-shit-done/PITFALLS.md`
-- `.claude/get-shit-done/VALIDATION.md`
+### Codex / Gemini CLI
+- Read command files directly
+- Follow the `<process>` sections in workflow files
+- Use file references in `execution_context`
 
 ## Commands Quick Reference
 
-```bash
+```
 # Lifecycle
-init              - Initialize GSD
-new-project       - Create new project
-new-milestone     - Start new milestone
-complete-milestone - Finish milestone
+new-project, new-milestone, complete-milestone, audit-milestone
+pause-work, resume-work
 
 # Planning
-plan-phase        - Plan a phase
-plan-milestone-gaps - Plan gap filling
-discovery-phase   - Discovery work
-research          - Research phase
+plan-phase, research-phase, discovery-phase, plan-milestone-gaps
+add-phase, insert-phase, remove-phase
 
 # Execution
-execute-phase     - Execute a phase
-execute-plan      - Execute full plan
-quick             - Quick execution
+execute-phase, do, quick, autonomous, add-tests, add-todo
 
 # Verification
-verify-work       - Verify work
-verify-phase      - Verify phase
-validate-phase    - Validate phase
-audit-milestone   - Audit milestone
+verify-work, validate-phase, ui-review, health
 
 # Information
-help              - Show help
-progress          - Show progress
-state             - Show state
-check-todos       - Check todos
-resume-project    - Resume project
+progress, check-todos, stats, help, settings
+map-codebase, diagnose-issues, cleanup
+
+# Communication
+note, discuss-phase, profile-user, set-profile
+session-report, ship, next, reapply-patches
+
+# Community
+join-discord
 ```

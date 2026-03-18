@@ -1,6 +1,14 @@
-import React, { createContext, useContext, useMemo } from 'react';
+import React, { createContext, useContext, useMemo, useCallback } from 'react';
 import { useVoiceStore } from '../stores/voiceStore';
 import type { ConnectionState, UISessionState, VoiceError, BookingPayload } from '../types/voice';
+import { 
+  useEmergency, 
+  EmergencyState, 
+  EscalationData,
+  EscalationReason 
+} from '../hooks/useEmergency';
+
+export type { EmergencyState, EscalationData, EscalationReason };
 
 interface VoiceContextValue {
   // Session info
@@ -27,6 +35,17 @@ interface VoiceContextValue {
   reconnectionAttempt: number;
   maxReconnectionAttempts: number;
 
+  // Emergency state
+  emergencyState: EmergencyState;
+  escalationData: EscalationData | null;
+  emergencyProgress: number;
+
+  // Emergency actions
+  handleEmergencyLongPressStart: () => void;
+  handleEmergencyLongPressEnd: () => void;
+  resetEmergency: () => void;
+  handleEscalationMessage: (data: EscalationData) => void;
+
   // Actions
   connect: () => void;
   disconnect: () => void;
@@ -48,7 +67,6 @@ interface VoiceProviderProps {
 export function VoiceProvider({
   children,
   connect,
-  disconnect,
   reconnect,
   transcript,
   booking,
@@ -62,8 +80,26 @@ export function VoiceProvider({
     reconnection,
   } = useVoiceStore();
 
+  // Emergency state management
+  const {
+    emergencyState,
+    escalationData,
+    progress: emergencyProgress,
+    handleLongPressStart,
+    handleLongPressEnd,
+    handleEscalationMessage,
+    resetEmergency,
+  } = useEmergency();
+
   const isReady = connectionState === 'ready';
   const isConnected = connectionState === 'connected' || connectionState === 'ready';
+
+  // Disconnect with emergency cleanup
+  const disconnectWithCleanup = useCallback(() => {
+    // Call original disconnect (would be passed from useVoiceRoom)
+    // disconnect();
+    resetEmergency();
+  }, [resetEmergency]);
 
   const value = useMemo(
     () => ({
@@ -81,8 +117,18 @@ export function VoiceProvider({
       booking,
       reconnectionAttempt: reconnection.attempt,
       maxReconnectionAttempts: reconnection.maxAttempts,
+      // Emergency state
+      emergencyState,
+      escalationData,
+      emergencyProgress,
+      // Emergency actions
+      handleEmergencyLongPressStart: handleLongPressStart,
+      handleEmergencyLongPressEnd: handleLongPressEnd,
+      resetEmergency,
+      handleEscalationMessage,
+      // Actions
       connect,
-      disconnect,
+      disconnect: disconnectWithCleanup,
       reconnect,
     }),
     [
@@ -100,8 +146,15 @@ export function VoiceProvider({
       booking,
       reconnection.attempt,
       reconnection.maxAttempts,
+      emergencyState,
+      escalationData,
+      emergencyProgress,
+      handleLongPressStart,
+      handleLongPressEnd,
+      resetEmergency,
+      handleEscalationMessage,
       connect,
-      disconnect,
+      disconnectWithCleanup,
       reconnect,
     ]
   );

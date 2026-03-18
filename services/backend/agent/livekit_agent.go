@@ -4,12 +4,14 @@ import (
 	"bytes"
 	"context"
 	"encoding/binary"
+	"encoding/json"
 	"errors"
 	"io"
 	"strings"
 	"sync"
 	"time"
 
+	"github.com/google/uuid"
 	lksdk "github.com/livekit/server-sdk-go/v2"
 	"github.com/pion/webrtc/v4"
 )
@@ -23,9 +25,13 @@ type LiveKitAgent struct {
 	tts      voiceSynthesizer
 	pipeline *VoiceFlowPipeline
 
-	// mu protects activeRooms
-	mu          sync.Mutex
-	activeRooms map[string]context.CancelFunc
+	// mu protects activeRooms and sessionRooms
+	mu           sync.RWMutex
+	activeRooms  map[string]context.CancelFunc
+	sessionRooms map[uuid.UUID]*lksdk.Room // sessionID -> room mapping for data channel
+
+	// Escalation tracking
+	failureTracker *FailureTracker
 }
 
 // NewLiveKitAgent creates a new LiveKit voice agent.
@@ -37,12 +43,14 @@ func NewLiveKitAgent(
 	pipeline *VoiceFlowPipeline,
 ) *LiveKitAgent {
 	return &LiveKitAgent{
-		config:      config,
-		sessions:    sessions,
-		stt:         stt,
-		tts:         tts,
-		pipeline:    pipeline,
-		activeRooms: make(map[string]context.CancelFunc),
+		config:         config,
+		sessions:       sessions,
+		stt:            stt,
+		tts:            tts,
+		pipeline:       pipeline,
+		activeRooms:    make(map[string]context.CancelFunc),
+		sessionRooms:   make(map[uuid.UUID]*lksdk.Room),
+		failureTracker: NewFailureTracker(),
 	}
 }
 
@@ -60,7 +68,11 @@ func (a *LiveKitAgent) JoinAndServe(ctx context.Context, roomName string, sessio
 	defer func() {
 		a.mu.Lock()
 		delete(a.activeRooms, roomName)
+		delete(a.sessionRooms, session.SessionID)
 		a.mu.Unlock()
+
+		// Clean up escalation tracking for this session
+		a.failureTracker.CleanupSession(session.SessionID)
 
 		_ = a.sessions.CleanupSession(context.Background(), session.SessionID, "agent_left")
 	}()
@@ -100,6 +112,11 @@ func (a *LiveKitAgent) JoinAndServe(ctx context.Context, roomName string, sessio
 		return
 	}
 	defer room.Disconnect()
+
+	// Track room for data channel messages
+	a.mu.Lock()
+	a.sessionRooms[session.SessionID] = room
+	a.mu.Unlock()
 
 	// Create and publish an audio track for TTS responses.
 	// On CGO-enabled platforms (Linux/DOKS), this creates a PCMLocalTrack with Opus encoding.
@@ -257,28 +274,108 @@ func (a *LiveKitAgent) handleUtterance(
 		return
 	}
 
+	// 2. Check for P0 emergency FIRST (before anything else)
+	if emergency := CheckP0Emergency(transcript); emergency != nil {
+		// Send emergency message via data channel
+		a.sendDataMessage(session, map[string]interface{}{
+			"type":      "emergency",
+			"reason":      emergency.Reason,
+			"keyword":     emergency.Keyword,
+			"message":     emergency.Message,
+			"timestamp":   time.Now().UTC().Format(time.RFC3339),
+		})
+		// Log and return - don't process further
+		return
+	}
+
+	// 3. Check for explicit human request
+	if humanReq := CheckExplicitHumanRequest(transcript); humanReq != nil {
+		a.sendDataMessage(session, map[string]interface{}{
+			"type":      "escalation",
+			"reason":      humanReq.Reason,
+			"message":     humanReq.Message,
+			"timestamp":   time.Now().UTC().Format(time.RFC3339),
+		})
+		return
+	}
+
+	// 4. Run safety screening
+	screening := RunSafetyScreening(transcript)
+	if !screening.Passed {
+		if screening.JailbreakDetected {
+			a.sendDataMessage(session, map[string]interface{}{
+				"type":      "escalation",
+				"reason":      "safety_jailbreak",
+				"message":     "I'm not able to process that request. Let me connect you with reception.",
+				"timestamp":   time.Now().UTC().Format(time.RFC3339),
+			})
+			return
+		}
+	}
+
+	// If PII was detected, use sanitized text
+	if screening.PIIDetected && screening.SanitizedText != "" {
+		transcript = screening.SanitizedText
+	}
+
 	// Update language detection
 	if lang != "" {
 		state.Language = lang
 		_ = a.sessions.SetLanguage(ctx, session.SessionID, lang, 0.9)
 	}
 
-	// 2. Voice pipeline: transcript → response text
+	// 5. Voice pipeline: transcript → response text
 	response, err := a.pipeline.Process(ctx, state, transcript)
 	if err != nil || strings.TrimSpace(response) == "" {
+		// Track failure for frustration detection
+		a.failureTracker.TrackFailure(session.SessionID, "pipeline_error")
+		// Check if we should escalate due to frustration
+		if frustration := a.failureTracker.CheckFrustration(session.SessionID); frustration != nil {
+			a.sendDataMessage(session, map[string]interface{}{
+				"type":      "escalation",
+				"reason":      frustration.Reason,
+				"message":     frustration.Message,
+				"timestamp":   time.Now().UTC().Format(time.RFC3339),
+			})
+		}
 		return
 	}
 
-	// 3. Check for farewell intent — close session after response
+	// Success - reset failure count
+	a.failureTracker.ResetFailures(session.SessionID)
+
+	// 6. Check for farewell intent — close session after response
 	isFarewell := state.Intent == "farewell"
 
-	// 4. TTS: response text → audio (published to LiveKit room as audio track)
+	// 7. TTS: response text → audio (published to LiveKit room as audio track)
 	_ = a.sessions.UpdateSessionState(ctx, session.SessionID, SessionStateResponding)
 	a.synthesizeResponse(ctx, response, state.Language, pub)
 
 	if isFarewell {
 		_ = a.sessions.CleanupSession(ctx, session.SessionID, "farewell")
 	}
+}
+
+// sendDataMessage sends a data message to the client via the session's data channel
+func (a *LiveKitAgent) sendDataMessage(session *VoiceSession, data map[string]interface{}) {
+	a.mu.RLock()
+	room, ok := a.sessionRooms[session.SessionID]
+	a.mu.RUnlock()
+
+	if !ok || room == nil {
+		// Room not found, log and return
+		return
+	}
+
+	// Serialize the data
+	payload, err := json.Marshal(data)
+	if err != nil {
+		return
+	}
+
+	// Publish to room's data channel
+	// This sends to all participants in the room via reliable channel
+	_ = room.LocalParticipant.PublishData(payload, lksdk.WithDataPublishReliable(true))
 }
 
 // transcribe runs Sarvam STT on audio data.

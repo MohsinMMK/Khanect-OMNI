@@ -1,9 +1,12 @@
+import React, { useEffect } from 'react';
 import { View, Text, TouchableOpacity } from 'react-native';
 import { useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Phone, Mic, MicOff } from 'lucide-react-native';
 import { useVoice } from '../contexts/VoiceContext';
 import { BookingConfirmation } from '../components/voice/BookingConfirmation';
+import { EmergencyButton } from '../components/voice/EmergencyButton';
+import { EscalationButton } from '../components/voice/EscalationButton';
 
 const STATE_LABELS: Record<string, string> = {
   idle: 'Ready',
@@ -30,10 +33,31 @@ export default function VoiceCallScreen() {
     error: voiceError,
     booking,
     transcript,
+    // Emergency state
+    emergencyState,
+    escalationData,
+    emergencyProgress,
+    handleEmergencyLongPressStart,
+    handleEmergencyLongPressEnd,
+    handleEscalationMessage,
   } = useVoice();
+
+  // Navigate to emergency screen when triggered
+  useEffect(() => {
+    if (emergencyState === 'triggered') {
+      router.push('/emergency');
+    }
+  }, [emergencyState, router]);
 
   const handleEndCall = () => {
     disconnect();
+    router.back();
+  };
+
+  const handleEscalationPress = () => {
+    // End voice session and show reception contact options
+    disconnect();
+    // TODO: Navigate to reception contact screen or show modal
     router.back();
   };
 
@@ -49,6 +73,9 @@ export default function VoiceCallScreen() {
   const isActive = connectionState !== 'disconnected';
   const stateLabel = STATE_LABELS[sessionState] || sessionState;
   const stateColor = STATE_COLORS[sessionState] || 'bg-gray-400';
+
+  // Show escalation button based on data or frustration
+  const showEscalation = escalationData !== null || sessionState === 'error';
 
   return (
     <SafeAreaView className="flex-1 bg-gray-900">
@@ -91,6 +118,31 @@ export default function VoiceCallScreen() {
             </Text>
           </View>
         )}
+
+        {/* Spacer */}
+        <View className="flex-1" />
+
+        {/* Escalation Button */}
+        <EscalationButton
+          visible={showEscalation}
+          reason={escalationData?.reason}
+          onPress={handleEscalationPress}
+        />
+
+        {/* Emergency Button - positioned above end call */}
+        <View className="mb-6 items-center">
+          <EmergencyButton
+            size={56}
+            progress={emergencyProgress}
+            isPressing={emergencyState === 'long_pressing'}
+            onPressIn={handleEmergencyLongPressStart}
+            onPressOut={handleEmergencyLongPressEnd}
+            onTrigger={() => {}} // Handled by useEmergency hook
+          />
+          <Text className="text-gray-400 text-xs text-center mt-2">
+            Hold for emergency
+          </Text>
+        </View>
 
         {/* End call button */}
         {isActive && (
