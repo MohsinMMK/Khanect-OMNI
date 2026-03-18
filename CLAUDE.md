@@ -6,16 +6,16 @@
 
 Multi-tenant hospital management platform for 5-10 hospitals in Hyderabad, India. Monorepo with TypeScript clients and a Go Encore backend that also owns the AI compatibility surface.
 
-**Codebase docs:** `.planning/codebase/` (5,188 lines total - refreshed 2026-03-16)
+**Codebase docs:** `.planning/codebase/` (4,500 lines total - refreshed 2026-03-18)
 | Document | Lines | Purpose |
 |----------|-------|---------|
-| `STACK.md` (473) | Technology stack, frameworks, dependencies |
-| `INTEGRATIONS.md` (658) | External APIs, databases, auth, monitoring |
-| `ARCHITECTURE.md` (842) | System patterns, layers, data flows, abstractions |
-| `STRUCTURE.md` (853) | Directory layout, file locations, naming conventions |
-| `CONVENTIONS.md` (846) | Coding standards, error handling, imports |
-| `TESTING.md` (967) | Test frameworks, patterns, coverage gaps |
-| `CONCERNS.md` (549) | Tech debt, security, performance, known issues |
+| `STACK.md` (333) | Technology stack, frameworks, dependencies |
+| `INTEGRATIONS.md` (570) | External APIs, databases, auth, monitoring |
+| `ARCHITECTURE.md` (747) | System patterns, layers, data flows, abstractions |
+| `STRUCTURE.md` (1,018) | Directory layout, file locations, naming conventions |
+| `CONVENTIONS.md` (680) | Coding standards, error handling, imports |
+| `TESTING.md` (630) | Test frameworks, patterns, coverage gaps |
+| `CONCERNS.md` (522) | Tech debt, security, performance, known issues |
 
 **UI reference docs:** `docs/reference/README.md`
 - `01-color-and-theme/` - Palette, semantic tokens, runtime themes
@@ -78,7 +78,7 @@ Client (web/mobile) -> /api/trpc -> tRPC routers -> service modules (lib/) -> Su
 
 ## Current State (2026-03-18)
 
-Phases 1-7 complete. Phases 9-10 (voice session/context, Sarvam clients) superseded by Phase 11. Phase 11 backend + mobile UI complete. The Go `agent` service exposes LiveKit-based voice endpoints under `/api/ai/*`. Mobile patient app has LiveKit voice UI (VoiceButton FAB, voice-call screen, booking confirmation). OpenFGA parity gaps are closed. Mobile apps use typed shared contract. **CI/CD fully optimized** - 57% faster builds with NX affected. Recent work:
+Phases 1-7 complete. Phases 9-10 (voice session/context, Sarvam clients) superseded by Phase 11. **Phase 11 complete** — LiveKit voice gateway backend + mobile UI deployed to staging. The Go `agent` service exposes LiveKit-based voice endpoints under `/api/ai/*`. Mobile patient app has LiveKit voice UI (VoiceButton FAB, voice-call screen, booking confirmation). OpenFGA parity gaps are closed. Mobile apps use typed shared contract. **CI/CD fully optimized** - 57% faster builds with NX affected. **Node.js 24 opt-in fix applied** to all workflows. Recent work:
 
 - **Phase 11 — LiveKit Voice Gateway (backend complete, deployed to staging):**
   - Replaced raw WebSocket voice gateway with LiveKit SFU architecture (WebRTC transport)
@@ -202,6 +202,7 @@ Phases 1-7 complete. Phases 9-10 (voice session/context, Sarvam clients) superse
 
 ### CI/CD Workflows
 - **CI workflow:** Runs on self-hosted runners with affected detection - lint, typecheck, build, test, Backend (Encore)
+- **Node.js 24:** All workflows set `FORCE_JAVASCRIPT_ACTIONS_TO_NODE24=true` to fix GitHub Actions deprecation warnings
 - **Check Status:** `gh run list --limit 3` or `bash scripts/check-ci.sh`
 - **Deploy Staging:** `encore build docker --config infra-config` → DOCR → DOKS. Requires secrets: `DIGITALOCEAN_ACCESS_TOKEN`, `DOKS_CLUSTER_ID`, `ENCORE_AUTH_KEY`, `MANAGED_PG_PASSWORD`, `REDIS_PASSWORD`, `ABDM_CLIENT_ID`, `ABDM_CLIENT_SECRET`, `ABDM_CALLBACK_KEY` (all configured)
 - **Deploy Production:** Manual `workflow_dispatch` with confirmation gate. Requires `DOKS_CLUSTER_ID_PROD`, `MANAGED_PG_PASSWORD_PROD`, `REDIS_PASSWORD_PROD` secrets. Workflow + K8s overlay ready.
@@ -315,11 +316,11 @@ pnpm --filter @khanect/web run build
 ```
 
 ### Test expectations
-- **web:** 39 Vitest files / 217 tests currently pass, including dashboard, provider, settings, routing, security, token, schedule, fulfillment, and statistics coverage
+- **web:** 39 Vitest files / 218 tests currently pass, including dashboard, provider, settings, routing, security, token, schedule, fulfillment, and statistics coverage
 - **mobile-patient:** 2 test files / 6 tests (sync worker replay, reconciliation telemetry)
 - **mobile-staff:** 4 test files / 35 tests (token storage, sync worker, replay, reconciliation telemetry)
 - **shared:** 4 test files (validators, env-loader, web-command-env, release-readiness)
-- **backend Go:** 16 test files across domain services + 14 agent test files
+- **backend Go:** 16 test files across domain services + 14 agent test files (22 tests covering config, tokens, intent classification, pipeline, WAV helpers, agent lifecycle)
 - All should pass clean
 
 ## Conventions
