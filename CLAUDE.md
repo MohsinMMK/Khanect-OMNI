@@ -101,8 +101,9 @@ Phases 1-7 complete. Phases 9-10 (voice session/context, Sarvam clients) superse
   - Zustand `voiceStore.ts` reused unchanged
 - **Phase 11 — TTS Audio Publish (complete):**
   - Build-tag-guarded audio publish: `audio_publish.go` (interface), `audio_publish_cgo.go` (PCMLocalTrack + Opus), `audio_publish_stub.go` (noop)
-  - CGO build (`//go:build cgo`) creates `PCMLocalTrack`, publishes to room, converts S16LE→int16 samples
-  - Non-CGO build (`//go:build !cgo`) silently drops audio — transcripts still arrive via data channel
+  - `livekit_audio` build tag (`//go:build livekit_audio`) creates `PCMLocalTrack`, publishes to room, converts S16LE→int16 samples — requires `libopus-dev` + `libsoxr-dev`
+  - Without tag (`//go:build !livekit_audio`) silently drops audio — transcripts still arrive via data channel
+  - Deploy Docker image must add `apt-get install libopus-dev libsoxr-dev` and pass `-tags livekit_audio` to `go build`
   - `publisherTTSHandler` replaces old `agentTTSHandler` — extracts PCM from WAV and writes to track
   - `synthesizeResponse`, `handleUtterance`, `processAudioLoop` updated to thread `audioPublisher` through
 - Production deploy workflow ready, staging infra fully operational
