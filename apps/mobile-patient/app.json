@@ -39,6 +39,13 @@
           "microphonePermission": "Allow Khanect to access your microphone for voice calls with the hospital.",
           "recordAudioAndroid": true
         }
+      ],
+      [
+        "@livekit/react-native-webrtc",
+        {
+          "cameraPermission": false,
+          "microphonePermission": "Allow Khanect to access your microphone for voice calls with the hospital."
+        }
       ]
     ]
   }

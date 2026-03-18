@@ -8,6 +8,23 @@ import { useAuthStore } from '../stores/authStore';
 import { ActivityIndicator, View } from 'react-native';
 import { registerDevicePushToken } from '../lib/push';
 import { startPatientSyncWorker, stopPatientSyncWorker } from '../lib/sync/worker';
+import { VoiceProvider } from '../contexts/VoiceContext';
+import { useVoiceRoom } from '../hooks/useVoiceRoom';
+
+function VoiceProviderWrapper({ children }: { children: React.ReactNode }) {
+  const { connect, disconnect, reconnect, booking, transcript } = useVoiceRoom();
+  return (
+    <VoiceProvider
+      connect={connect}
+      disconnect={disconnect}
+      reconnect={reconnect}
+      booking={booking}
+      transcript={transcript}
+    >
+      {children}
+    </VoiceProvider>
+  );
+}
 
 export default function RootLayout() {
   const router = useRouter();
@@ -56,7 +73,9 @@ export default function RootLayout() {
     <QueryProvider>
       <SafeAreaProvider>
         <StatusBar style="auto" />
-        <Slot />
+        <VoiceProviderWrapper>
+          <Slot />
+        </VoiceProviderWrapper>
       </SafeAreaProvider>
     </QueryProvider>
   );

@@ -91,12 +91,19 @@ Phases 1-7 complete. Phases 9-10 (voice session/context, Sarvam clients) superse
   - 22 tests covering config, tokens, intent classification, pipeline, WAV helpers, agent lifecycle
   - LiveKit SDK: `server-sdk-go/v2 v2.16.0`, `protocol v1.45.0`, `pion/webrtc/v4 v4.2.6`
   - Existing STT/TTS clients, circuit breakers, session management, context manager all reused
-  - **Remaining:** Mobile client LiveKit integration (`@livekit/react-native`), LiveKit Cloud API keys, TTS audio publish back to LiveKit (needs CGO on Linux/DOKS)
+  - **Remaining:** LiveKit Cloud API keys, TTS audio publish back to LiveKit (needs CGO on Linux/DOKS)
+- **Phase 11 — Mobile LiveKit Voice UI (complete):**
+  - Replaced `useVoiceSocket.ts` (WebSocket) with `useVoiceRoom.ts` (LiveKit Room SDK)
+  - New files: `useVoiceRoom.ts`, `VoiceButton.tsx`, `BookingConfirmation.tsx`, `voice-call.tsx`
+  - Updated: `types/voice.ts` (removed WS types, added `VoiceTokenResponse`, `BookingPayload`, `DataMessage`), `config/audio.ts` (simplified for LiveKit), `VoiceContext.tsx` (passes transcript/booking), `_layout.tsx` (VoiceProvider wrapper), `(tabs)/index.tsx` (VoiceButton FAB)
+  - LiveKit deps: `@livekit/react-native`, `@livekit/react-native-webrtc`, `livekit-client`
+  - Requires development build (not Expo Go) — native WebRTC modules
+  - Zustand `voiceStore.ts` reused unchanged
 - Production deploy workflow ready, staging infra fully operational
 - CI/CD optimized: 2 runners × 3GB, NX affected builds, ~12min total
 
 ### Remaining work
-- **Phase 11 mobile:** Create `useVoiceRoom.ts`, `VoiceButton.tsx`, `BookingConfirmation.tsx`, `voice-call.tsx` with `@livekit/react-native` SDK
+- **Phase 11 device testing:** Test voice flow on physical device with development build (Expo Go unsupported)
 - **Phase 11 infra:** Add `LIVEKIT_URL`, `LIVEKIT_API_KEY`, `LIVEKIT_API_SECRET` to GitHub Secrets and K8s secrets after LiveKit Cloud setup
 - **Phase 11 audio publish:** TTS audio publish back to LiveKit via `lkmedia.PCMLocalTrack` (build-tag-guarded for Linux/DOKS where CGO is available)
 - **Production deploy:** Trigger `deploy-production` workflow (uses staging cluster's `apps-production` namespace). Separate DOKS cluster deferred until first hospital goes live.

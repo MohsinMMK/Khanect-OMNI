@@ -1,17 +1,6 @@
 /**
- * Voice-related types for in-app voice interactions
+ * Voice-related types for in-app voice interactions via LiveKit
  */
-
-// WebSocket message types
-export type VoiceMessageType =
-  | 'audio_chunk'
-  | 'transcript'
-  | 'response'
-  | 'error'
-  | 'ping'
-  | 'pong'
-  | 'state_change'
-  | 'emergency';
 
 // Voice session states (matches backend state machine)
 export type SessionState =
@@ -41,34 +30,34 @@ export type UISessionState =
   | 'responding'
   | 'error';
 
-// WebSocket message structure
-export interface VoiceMessage {
-  type: VoiceMessageType;
-  payload: unknown;
-  timestamp: number;
+// Response from POST /api/ai/voice/token
+export interface VoiceTokenResponse {
+  token: string;
+  url: string;
+  room_name: string;
   session_id: string;
 }
 
-// Audio chunk payload
-export interface AudioChunkPayload {
-  data: string; // Base64 encoded audio
-  format: 'opus' | 'pcm';
-  sampleRate: number;
+// Data channel message types from the agent
+export type DataMessageType =
+  | 'transcript'
+  | 'state_change'
+  | 'error'
+  | 'emergency'
+  | 'booking';
+
+// Data channel message structure
+export interface DataMessage {
+  type: DataMessageType;
+  payload: unknown;
+  timestamp: number;
 }
 
-// Transcript payload
+// Transcript payload (received via data channel)
 export interface TranscriptPayload {
   text: string;
   isFinal: boolean;
-  confidence: number;
-  language?: string;
-}
-
-// Response payload (TTS audio)
-export interface ResponsePayload {
-  audio: string; // Base64 encoded audio
-  text: string;
-  format: 'wav' | 'pcm';
+  role: 'user' | 'assistant';
 }
 
 // State change payload
@@ -92,23 +81,14 @@ export interface EmergencyPayload {
   hospitalAddress?: string;
 }
 
-// Connection configuration
-export interface VoiceConnectionConfig {
-  baseUrl: string;
-  reconnectAttempts: number;
-  reconnectInterval: number; // milliseconds
-  heartbeatInterval: number; // milliseconds
-  connectionTimeout: number; // milliseconds
+// Booking confirmation payload
+export interface BookingPayload {
+  bookingId: string;
+  doctorName: string;
+  department: string;
+  dateTime: string;
+  location?: string;
 }
-
-// Default configuration
-export const defaultVoiceConfig: VoiceConnectionConfig = {
-  baseUrl: process.env.EXPO_PUBLIC_VOICE_URL || 'wss://api.khanect.com',
-  reconnectAttempts: 6, // Will try for ~60s with exponential backoff
-  reconnectInterval: 1000,
-  heartbeatInterval: 5000,
-  connectionTimeout: 30000,
-};
 
 // Conversation turn
 export interface Turn {

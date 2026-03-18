@@ -1,6 +1,6 @@
-import React, { createContext, useContext, useCallback, useMemo } from 'react';
+import React, { createContext, useContext, useMemo } from 'react';
 import { useVoiceStore } from '../stores/voiceStore';
-import type { ConnectionState, UISessionState, VoiceError } from '../types/voice';
+import type { ConnectionState, UISessionState, VoiceError, BookingPayload } from '../types/voice';
 
 interface VoiceContextValue {
   // Session info
@@ -19,11 +19,15 @@ interface VoiceContextValue {
   turnCount: number;
   emergencyFlag: boolean;
 
+  // LiveKit-specific
+  transcript: string;
+  booking: BookingPayload | null;
+
   // Reconnection info
   reconnectionAttempt: number;
   maxReconnectionAttempts: number;
 
-  // Actions (these will be implemented by the hook that provides the context)
+  // Actions
   connect: () => void;
   disconnect: () => void;
   reconnect: () => void;
@@ -33,10 +37,12 @@ const VoiceContext = createContext<VoiceContextValue | null>(null);
 
 interface VoiceProviderProps {
   children: React.ReactNode;
-  // These functions will be provided by useVoiceSocket
+  // These functions are provided by useVoiceRoom
   connect: () => void;
   disconnect: () => void;
   reconnect: () => void;
+  transcript: string;
+  booking: BookingPayload | null;
 }
 
 export function VoiceProvider({
@@ -44,6 +50,8 @@ export function VoiceProvider({
   connect,
   disconnect,
   reconnect,
+  transcript,
+  booking,
 }: VoiceProviderProps) {
   const {
     sessionId,
@@ -69,6 +77,8 @@ export function VoiceProvider({
       language: session.language,
       turnCount: session.turnCount,
       emergencyFlag: session.emergencyFlag,
+      transcript,
+      booking,
       reconnectionAttempt: reconnection.attempt,
       maxReconnectionAttempts: reconnection.maxAttempts,
       connect,
@@ -86,6 +96,8 @@ export function VoiceProvider({
       session.language,
       session.turnCount,
       session.emergencyFlag,
+      transcript,
+      booking,
       reconnection.attempt,
       reconnection.maxAttempts,
       connect,

@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { Calendar, FileText, Pill, Stethoscope, Clock, MapPin, Lightbulb } from 'lucide-react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useAuthStore } from '../../stores/authStore';
+import { VoiceButton } from '../../components/voice/VoiceButton';
 
 export default function HomeScreen() {
   const router = useRouter();
@@ -89,6 +90,7 @@ export default function HomeScreen() {
           </View>
         </View>
       </ScrollView>
+      <VoiceButton />
     </SafeAreaView>
   );
 }
