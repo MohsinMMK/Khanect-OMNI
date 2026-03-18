@@ -51,14 +51,14 @@ jobs:
       - id: check
         env:
           DO_TOKEN: ${{ secrets.DIGITALOCEAN_ACCESS_TOKEN }}
-          DOKS_CLUSTER_ID_PROD: ${{ secrets.DOKS_CLUSTER_ID_PROD }}
+          DOKS_CLUSTER_ID: ${{ secrets.DOKS_CLUSTER_ID }}
           ENCORE_KEY: ${{ secrets.ENCORE_AUTH_KEY }}
         run: |
-          if [ -n "$DO_TOKEN" ] && [ -n "$DOKS_CLUSTER_ID_PROD" ] && [ -n "$ENCORE_KEY" ]; then
+          if [ -n "$DO_TOKEN" ] && [ -n "$DOKS_CLUSTER_ID" ] && [ -n "$ENCORE_KEY" ]; then
             echo "can_deploy=true" >> "$GITHUB_OUTPUT"
           else
             echo "can_deploy=false" >> "$GITHUB_OUTPUT"
-            echo "::notice::Skipping production deploy — missing secrets. Required: DIGITALOCEAN_ACCESS_TOKEN, DOKS_CLUSTER_ID_PROD, ENCORE_AUTH_KEY"
+            echo "::notice::Skipping production deploy — missing secrets. Required: DIGITALOCEAN_ACCESS_TOKEN, DOKS_CLUSTER_ID, ENCORE_AUTH_KEY"
           fi
 
       - id: mode
@@ -72,6 +72,8 @@ jobs:
           fi
 
   # ── Build & deploy ──
+  # Uses the same DOKS staging cluster — production runs in apps-production namespace.
+  # CNPG, Supabase services, migrations, and JWT keys are shared with staging.
   build-and-deploy:
     name: Build & deploy to production
     runs-on: self-hosted
@@ -102,8 +104,8 @@ jobs:
       - name: Generate infra-config from template
         if: ${{ needs.deploy-prereq.outputs.build_fresh == 'true' }}
         env:
-          MANAGED_PG_PASSWORD: ${{ secrets.MANAGED_PG_PASSWORD_PROD }}
-          REDIS_PASSWORD: ${{ secrets.REDIS_PASSWORD_PROD }}
+          MANAGED_PG_PASSWORD: ${{ secrets.MANAGED_PG_PASSWORD }}
+          REDIS_PASSWORD: ${{ secrets.REDIS_PASSWORD }}
           ABDM_CLIENT_ID: ${{ secrets.ABDM_CLIENT_ID }}
           ABDM_CLIENT_SECRET: ${{ secrets.ABDM_CLIENT_SECRET }}
           ABDM_CALLBACK_KEY: ${{ secrets.ABDM_CALLBACK_KEY }}
@@ -159,7 +161,7 @@ jobs:
           docker push ${{ env.DOCR_REGISTRY }}/backend:${{ steps.image.outputs.sha }}
           docker push ${{ env.DOCR_REGISTRY }}/backend:production
 
-      # ── Deploy to DOKS Production ──
+      # ── Deploy to DOKS (same cluster as staging, apps-production namespace) ──
       - name: Install kubectl + kustomize
         working-directory: .
         run: |
@@ -175,61 +177,18 @@ jobs:
           kubectl version --client
           kustomize version
 
-      - name: Configure kubectl
+      - name: Configure kubectl (same staging cluster)
         working-directory: .
-        run: doctl kubernetes cluster kubeconfig save ${{ secrets.DOKS_CLUSTER_ID_PROD }}
+        run: doctl kubernetes cluster kubeconfig save ${{ secrets.DOKS_CLUSTER_ID }}
 
-      - name: Install CloudNativePG operator
+      - name: Create apps-production namespace
         working-directory: .
-        run: |
-          kubectl apply --server-side -f \
-            https://raw.githubusercontent.com/cloudnative-pg/cloudnative-pg/release-1.25/releases/cnpg-1.25.1.yaml
-          kubectl wait --for=condition=Available deployment/cnpg-controller-manager \
-            -n cnpg-system --timeout=120s
-
-      - name: Create namespaces
-        working-directory: .
-        run: |
-          for ns in platform supabase data apps-production observability; do
-            kubectl create namespace "$ns" --dry-run=client -o yaml | kubectl apply -f -
-          done
+        run: kubectl create namespace apps-production --dry-run=client -o yaml | kubectl apply -f -
 
       - name: Configure DOCR pull secret
         working-directory: .
         run: |
           doctl registry kubernetes-manifest | sed "s/namespace: kube-system/namespace: apps-production/" | kubectl apply -f -
-
-      - name: Apply Supabase manifests (production HA overlay)
-        working-directory: .
-        run: kubectl apply -k infra/k8s/overlays/production-supabase
-
-      - name: Wait for PostgreSQL cluster
-        working-directory: .
-        run: |
-          echo "Waiting for CloudNativePG cluster to be ready..."
-          for i in $(seq 1 60); do
-            STATUS=$(kubectl -n supabase get cluster khanect-pg -o jsonpath='{.status.phase}' 2>/dev/null || echo "Pending")
-            echo "  Attempt $i/60: status=$STATUS"
-            if [ "$STATUS" = "Cluster in healthy state" ]; then
-              echo "PostgreSQL cluster is ready!"
-              exit 0
-            fi
-            sleep 10
-          done
-          echo "::error::PostgreSQL cluster not ready after 10 minutes — aborting production deploy"
-          exit 1
-
-      - name: Apply Encore service migrations
-        working-directory: .
-        run: bash scripts/apply-encore-migrations.sh
-
-      - name: Apply Supabase shared migrations
-        working-directory: .
-        run: bash scripts/apply-supabase-migrations.sh
-
-      - name: Generate Supabase JWT keys
-        working-directory: .
-        run: bash scripts/generate-supabase-jwt.sh
 
       - name: Set image tags
         working-directory: infra/k8s/overlays/production

@@ -3,62 +3,19 @@ kind: Kustomization
 namespace: apps-production
 resources:
   - ../../base
-  - pdb.yaml
 images:
   - name: registry.digitalocean.com/khanect-omni/backend
     newTag: production
 patches:
-  # Production: 3 replicas for HA
+  # Demo: single replica (no HA needed)
   - target:
       kind: Deployment
       name: backend
     patch: |-
       - op: replace
         path: /spec/replicas
-        value: 3
-  # Production: higher resource limits
-  - target:
-      kind: Deployment
-      name: backend
-    patch: |-
-      - op: add
-        path: /spec/template/spec/containers/0/resources
-        value:
-          requests:
-            cpu: "500m"
-            memory: "512Mi"
-          limits:
-            cpu: "2000m"
-            memory: "2Gi"
-  # Production: tighter health check timing
-  - target:
-      kind: Deployment
-      name: backend
-    patch: |-
-      - op: replace
-        path: /spec/template/spec/containers/0/readinessProbe/initialDelaySeconds
-        value: 5
-      - op: replace
-        path: /spec/template/spec/containers/0/readinessProbe/periodSeconds
-        value: 5
-      - op: replace
-        path: /spec/template/spec/containers/0/livenessProbe/periodSeconds
-        value: 15
-  # Production: pod disruption budget via topology spread
-  - target:
-      kind: Deployment
-      name: backend
-    patch: |-
-      - op: add
-        path: /spec/template/spec/topologySpreadConstraints
-        value:
-          - maxSkew: 1
-            topologyKey: kubernetes.io/hostname
-            whenUnsatisfiable: DoNotSchedule
-            labelSelector:
-              matchLabels:
-                app.kubernetes.io/name: backend
-  # Production: rolling update strategy
+        value: 1
+  # Rolling update strategy
   - target:
       kind: Deployment
       name: backend

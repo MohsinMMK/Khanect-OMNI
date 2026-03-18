@@ -95,15 +95,15 @@ Phases 1-7 complete. Phase 6 infrastructure provisioned: Managed PostgreSQL on D
 - **Redis password synced:** K8s secret + GitHub secret consistent, Redis authenticated
 - **DOCR push auth fixed:** `doctl registry login` only (no `docker login` overwrite)
 - **Encore app ID corrected:** `khanect-backend-66p2` matches Encore Cloud dashboard, CI backend tests passing
-- **Production deploy workflow ready:** `deploy-production.yaml` (manual trigger + confirmation), production K8s overlay (3 replicas, PDB, topology spread), production infra-config template
+- **Production deploy workflow ready:** `deploy-production.yaml` (manual trigger + confirmation) deploys to `apps-production` namespace on the same staging DOKS cluster — no separate production cluster (demo setup, scale up when first hospital goes live)
 - **Encore Cloud auto-deploy disabled:** Switched to manual — self-hosted on DOKS via GitHub Actions
 - **PostgREST role grant fixed:** `GRANT anon, authenticated, service_role TO supabase_services;` added to CNPG bootstrap SQL, migration script, and applied on live cluster. PostgREST verified working: Kong → PostgREST → `SET ROLE anon` → RLS query returns data. Also fixed `supabase_services` password mismatch and cleaned up 15 stale ReplicaSets in supabase namespace.
 - **JWT keys aligned:** Kong consumer credentials, web app, and PostgREST all use keys from `supabase-jwt` K8s secret. Full E2E verified: web (omni.khanect.com) → Kong apikey → PostgREST JWT → SET ROLE → RLS query → 200 OK
 - **Deploy staging optimized:** Added path filter (only backend/infra/migration changes trigger deploy), `doctl registry docker-config --read-write` for reliable DOCR push (bypasses credential helpers), and fixed DO API token scope (was read-only, now read+write)
-- **Production cluster config ready:** `production.tfvars` (HA: 2 system + 3 app nodes), CNPG production overlay (3 instances, 50Gi storage, tuned PG params, pod anti-affinity), deploy-production workflow updated to use supabase HA overlay
+- **Production simplified to shared cluster:** Tore down separate production DOKS cluster (droplet limit = 3), production now deploys to `apps-production` namespace on staging cluster. Separate cluster deferred until first hospital goes live.
 
 ### Remaining work
-- **Production cluster:** Provision DOKS production cluster via `terraform apply -var-file="production.tfvars"`, set `DOKS_CLUSTER_ID_PROD` + `MANAGED_PG_PASSWORD_PROD` + `REDIS_PASSWORD_PROD` secrets, trigger `deploy-production` workflow (Terraform config + CNPG HA overlay + workflow ready)
+- **Production deploy:** Trigger `deploy-production` workflow (uses staging cluster's `apps-production` namespace). Separate DOKS cluster deferred until first hospital goes live.
 - **Mobile EAS:** Store submit credentials (needs Apple/Google accounts) — **blocked**
 - **OpenFGA enforce:** Staging rehearsal and production cutover per `.planning/phases/02-openfga-enforce-rollout/` — **blocked** (needs external operator steps: review shadow deny logs, run 8-flow smoke test, set `OPENFGA_ENFORCEMENT_MODE=enforce`)
 
@@ -134,8 +134,8 @@ Phases 1-7 complete. Phase 6 infrastructure provisioned: Managed PostgreSQL on D
 - **CloudNativePG:** PG 16 in-cluster (replaces DO Managed PG), 10Gi data + 2Gi WAL on do-block-storage, 10 databases (agent, abdm, appointments, auth, billing, inventory, jobs, patients, reports, supabase_web), 3 users (encore_backend, supabase_services, postgres), 3 Supabase roles (anon, authenticated, service_role). All Encore + Supabase migrations applied, JWT keys generated.
 - **In-cluster Redis:** Redis 7.4-alpine StatefulSet in `data` namespace, 2Gi PVC, password-authenticated via `redis-credentials` secret
 - **Supabase Services:** GoTrue + PostgREST + Realtime + Kong in `supabase` namespace, exposed via `db.khanect.com`
-- **Terraform:** `infra/terraform/testing.tfvars` for staging, `infra/terraform/production.tfvars` for production HA; `database.tf` commented out (using CloudNativePG instead)
-- **K8s manifests:** `infra/k8s/base/` (core) + `infra/k8s/supabase/` (Supabase services) + `infra/k8s/overlays/production-supabase/` (CNPG HA: 3 instances, 50Gi, tuned PG params)
+- **Terraform:** `infra/terraform/testing.tfvars` for staging; `database.tf` commented out (using CloudNativePG instead)
+- **K8s manifests:** `infra/k8s/base/` (core) + `infra/k8s/supabase/` (Supabase services) + `infra/k8s/overlays/production/` (1 replica, rolling update for demo)
 - **kubectl context:** `do-blr1-khanect-omni-staging`
 
 ### Hostinger VPS (srv1222580 / 194.164.149.3)
