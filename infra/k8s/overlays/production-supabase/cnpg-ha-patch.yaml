@@ -1,0 +1,56 @@
+# CloudNativePG production HA patch
+# Overrides staging defaults: 3 instances, larger storage, tuned PG params
+apiVersion: postgresql.cnpg.io/v1
+kind: Cluster
+metadata:
+  name: khanect-pg
+  namespace: supabase
+spec:
+  # 3 instances for production HA (1 primary + 2 replicas)
+  instances: 3
+
+  # Larger storage for production workload
+  storage:
+    size: 50Gi
+    storageClass: do-block-storage
+
+  walStorage:
+    size: 10Gi
+    storageClass: do-block-storage
+
+  # Higher resource limits for production
+  resources:
+    requests:
+      memory: 1Gi
+      cpu: 500m
+    limits:
+      memory: 2Gi
+      cpu: "2"
+
+  # Production-tuned PostgreSQL parameters
+  postgresql:
+    parameters:
+      shared_buffers: "512MB"
+      effective_cache_size: "1536MB"
+      work_mem: "8MB"
+      maintenance_work_mem: "128MB"
+      wal_buffers: "16MB"
+      max_wal_size: "1GB"
+      max_connections: "200"
+      log_statement: "ddl"
+      log_min_duration_statement: "500"
+      timezone: "Asia/Kolkata"
+
+  # Anti-affinity: spread replicas across nodes
+  affinity:
+    enablePodAntiAffinity: true
+    topologyKey: kubernetes.io/hostname
+    nodeAffinity:
+      preferredDuringSchedulingIgnoredDuringExecution:
+        - weight: 100
+          preference:
+            matchExpressions:
+              - key: doks.digitalocean.com/node-pool
+                operator: In
+                values:
+                  - system

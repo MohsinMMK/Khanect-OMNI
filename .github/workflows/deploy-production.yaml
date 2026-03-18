@@ -199,9 +199,9 @@ jobs:
         run: |
           doctl registry kubernetes-manifest | sed "s/namespace: kube-system/namespace: apps-production/" | kubectl apply -f -
 
-      - name: Apply Supabase manifests
+      - name: Apply Supabase manifests (production HA overlay)
         working-directory: .
-        run: kubectl apply -k infra/k8s/supabase
+        run: kubectl apply -k infra/k8s/overlays/production-supabase
 
       - name: Wait for PostgreSQL cluster
         working-directory: .
