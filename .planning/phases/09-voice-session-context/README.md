@@ -1,16 +1,22 @@
 # Phase 9: Voice Session and Context Management
 
-**Status:** Planned ✓ | **Ready for Execution**
+**Status:** Superseded by Phase 11 (LiveKit Voice Gateway)
 
 ---
 
-## Overview
+> **Note:** This phase was superseded by Phase 11 (LiveKit Voice Gateway). The voice session
+> lifecycle (`voice_session.go`) and context manager (`context_manager.go`) from this phase
+> were implemented and are reused by the LiveKit agent. The WebSocket transport layer was
+> replaced by LiveKit SFU + WebRTC. Mobile WebSocket hooks were replaced by LiveKit React
+> Native SDK integration (pending in Phase 11).
+
+## Overview (Original — Superseded)
 
 Implement voice session lifecycle, bounded context management, and mobile WebSocket foundation for in-app voice interactions.
 
-**Architecture:** In-App Voice via WebSocket (not phone/PSTN)
+**Architecture:** ~~In-App Voice via WebSocket~~ → Replaced by LiveKit SFU + WebRTC
 - Patient speaks into mobile app microphone
-- Audio streams via WebSocket to backend
+- ~~Audio streams via WebSocket to backend~~ → Audio via LiveKit WebRTC
 - Session state persisted in PostgreSQL
 - Context managed with automatic summarization
 

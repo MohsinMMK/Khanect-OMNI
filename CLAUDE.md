@@ -42,7 +42,7 @@ Client (web/mobile) -> /api/trpc -> tRPC routers -> service modules (lib/) -> Su
 - **Web:** Next.js 16.1.6 dashboard (`apps/web/`) with React 19.2.4
 - **Mobile:** Expo 55 / React Native 0.83.2 - patient (`apps/mobile-patient/`) + staff (`apps/mobile-staff/`)
 - **Backend:** Go 1.24.1 modular monolith with Encore.go v1.52.1 (`services/backend/`)
-- **AI:** Go `agent` service inside the Encore backend (`services/backend/agent/`) using Genkit v1.4.0
+- **AI:** Go `agent` service inside the Encore backend (`services/backend/agent/`) using Genkit v1.4.0, LiveKit voice gateway (`server-sdk-go/v2`)
 - **Database:** CloudNativePG (PG 16) in-cluster on DOKS BLR1 — 8 Encore databases + 1 Supabase web database; self-hosted Supabase services (GoTrue, PostgREST, Realtime, Kong) on DOKS; 28 shared migrations in `supabase/migrations/` plus per-service Encore migrations
 - **Auth:** OpenFGA fine-grained authorization with repo-owned model at `config/openfga/`
 
@@ -61,7 +61,8 @@ Client (web/mobile) -> /api/trpc -> tRPC routers -> service modules (lib/) -> Su
 | Input schemas | `packages/api-client/src/schemas.ts` - Zod schemas for all tRPC procedures |
 | Mobile contract | `packages/api-client/src/mobile-contract.ts` - typed shared tRPC contract |
 | Shared package | `packages/shared/` - validators, env loaders, constants, types, Supabase helpers |
-| Agent service | `services/backend/agent/` (22 Go files + 14 test files) |
+| Agent service | `services/backend/agent/` (26 Go files + 14 test files) |
+| Voice gateway | `services/backend/agent/livekit_{config,token,agent}.go`, `genkit_voice_pipeline.go` |
 | Agent adapters | `services/backend/{appointments,patients,jobs}/agent_adapter.go` |
 | DB migrations | `supabase/migrations/` (shared) + `services/backend/*/migrations/` (per-service) |
 | Encore app config | `services/backend/encore.app` (app ID: `khanect-backend-66p2`) |
@@ -77,32 +78,27 @@ Client (web/mobile) -> /api/trpc -> tRPC routers -> service modules (lib/) -> Su
 
 ## Current State (2026-03-18)
 
-Phases 1-7 complete. Phase 6 infrastructure provisioned: Managed PostgreSQL on DO BLR1 (DPDP compliant), in-cluster Redis, self-hosted Supabase services (GoTrue, PostgREST, Realtime, Kong) on DOKS, Encore infra-config template with CI/CD integration. The Go `agent` service serves Retell-compatible `/api/ai/*` endpoints. OpenFGA parity gaps are closed. Mobile apps use typed shared contract. **CI/CD fully optimized** - 57% faster builds with NX affected. Recent work:
+Phases 1-7 complete. Phases 9-10 (voice session/context, Sarvam clients) superseded by Phase 11. Phase 11 (voice gateway) backend complete and deployed to staging. The Go `agent` service exposes LiveKit-based voice endpoints under `/api/ai/*` alongside existing AI compatibility endpoints. OpenFGA parity gaps are closed. Mobile apps use typed shared contract. **CI/CD fully optimized** - 57% faster builds with NX affected. Recent work:
 
-- shared admin/provider dashboard control-tower UI
-- mock-data adapters for dashboard development
-- shadcn/Base UI token cleanup across dashboard, patients, schedule, statistics, settings, billing, fulfillment, and marketing
-- route prop contract fixes for Next.js 16 page typing
-- lint warning cleanup for the web target
-- **Supported-latest dependency refresh** (PR #2): React 19.2.4, tRPC ^11.12.0, Supabase ^2.99.0, Expo ~55.0.5, Sentry ^10.43.0, recharts ^3.8.0
-- **Repo gitignore cleanup:** `bun.lock` untracked (project uses pnpm), `packages/*/dist/` untracked (Nx rebuilds), encore generated files and local tooling files ignored
-- **CI/CD Optimization:** 2 runners × 3GB, NX affected builds, caching, 12min total (was 28min)
-- **DOKS BLR1 provisioned:** K8s cluster `khanect-omni-staging` live with 2 nodes (system s-2vcpu-4gb + app s-4vcpu-8gb), VPC, container registry, firewall
-- **Web deployed to VPS Docker:** `omni.khanect.com` live via Docker on Hostinger VPS with Traefik reverse proxy, Let's Encrypt TLS, standalone Next.js build, real Supabase credentials baked into client bundle
-- **Staging deploy pipeline live:** Automated Encore migrations (8 databases), Supabase shared migrations (9 to `supabase_web`), JWT key generation, and backend rollout — all in `deploy-staging.yaml`
-- **Full staging infra operational:** cert-manager + TLS ingress (`db.khanect.com`, `api.khanect.com`), DNS, network policies (fixed namespace selectors + ACME solver), web compose pointed at self-hosted Supabase
-- **Kong API gateway fixed:** Real JWT anon/service_role keys replacing placeholders, web rebuilt with self-hosted anon key
-- **Redis password synced:** K8s secret + GitHub secret consistent, Redis authenticated
-- **DOCR push auth fixed:** `doctl registry login` only (no `docker login` overwrite)
-- **Encore app ID corrected:** `khanect-backend-66p2` matches Encore Cloud dashboard, CI backend tests passing
-- **Production deploy workflow ready:** `deploy-production.yaml` (manual trigger + confirmation) deploys to `apps-production` namespace on the same staging DOKS cluster — no separate production cluster (demo setup, scale up when first hospital goes live)
-- **Encore Cloud auto-deploy disabled:** Switched to manual — self-hosted on DOKS via GitHub Actions
-- **PostgREST role grant fixed:** `GRANT anon, authenticated, service_role TO supabase_services;` added to CNPG bootstrap SQL, migration script, and applied on live cluster. PostgREST verified working: Kong → PostgREST → `SET ROLE anon` → RLS query returns data. Also fixed `supabase_services` password mismatch and cleaned up 15 stale ReplicaSets in supabase namespace.
-- **JWT keys aligned:** Kong consumer credentials, web app, and PostgREST all use keys from `supabase-jwt` K8s secret. Full E2E verified: web (omni.khanect.com) → Kong apikey → PostgREST JWT → SET ROLE → RLS query → 200 OK
-- **Deploy staging optimized:** Added path filter (only backend/infra/migration changes trigger deploy), `doctl registry docker-config --read-write` for reliable DOCR push (bypasses credential helpers), and fixed DO API token scope (was read-only, now read+write)
-- **Production simplified to shared cluster:** Tore down separate production DOKS cluster (droplet limit = 3), production now deploys to `apps-production` namespace on staging cluster. Separate cluster deferred until first hospital goes live.
+- **Phase 11 — LiveKit Voice Gateway (backend complete, deployed to staging):**
+  - Replaced raw WebSocket voice gateway with LiveKit SFU architecture (WebRTC transport)
+  - New files: `livekit_config.go`, `livekit_token.go`, `livekit_agent.go`, `genkit_voice_pipeline.go`
+  - `POST /api/ai/voice/token` generates LiveKit JWT, creates room, dispatches agent
+  - Server-side agent joins LiveKit rooms, subscribes to patient audio tracks
+  - Multi-step Genkit voice pipeline: intent classification → entity extraction → tool calling → response generation
+  - Deterministic keyword-based fallback when LLM is unavailable
+  - Voice agent routes to Google provider (Gemini 2.5 Flash) for low-latency responses
+  - 22 tests covering config, tokens, intent classification, pipeline, WAV helpers, agent lifecycle
+  - LiveKit SDK: `server-sdk-go/v2 v2.16.0`, `protocol v1.45.0`, `pion/webrtc/v4 v4.2.6`
+  - Existing STT/TTS clients, circuit breakers, session management, context manager all reused
+  - **Remaining:** Mobile client LiveKit integration (`@livekit/react-native`), LiveKit Cloud API keys, TTS audio publish back to LiveKit (needs CGO on Linux/DOKS)
+- Production deploy workflow ready, staging infra fully operational
+- CI/CD optimized: 2 runners × 3GB, NX affected builds, ~12min total
 
 ### Remaining work
+- **Phase 11 mobile:** Create `useVoiceRoom.ts`, `VoiceButton.tsx`, `BookingConfirmation.tsx`, `voice-call.tsx` with `@livekit/react-native` SDK
+- **Phase 11 infra:** Add `LIVEKIT_URL`, `LIVEKIT_API_KEY`, `LIVEKIT_API_SECRET` to GitHub Secrets and K8s secrets after LiveKit Cloud setup
+- **Phase 11 audio publish:** TTS audio publish back to LiveKit via `lkmedia.PCMLocalTrack` (build-tag-guarded for Linux/DOKS where CGO is available)
 - **Production deploy:** Trigger `deploy-production` workflow (uses staging cluster's `apps-production` namespace). Separate DOKS cluster deferred until first hospital goes live.
 - **Mobile EAS:** Store submit credentials (needs Apple/Google accounts) — **blocked**
 - **OpenFGA enforce:** **blocked** — no OpenFGA server is deployed (verified 2026-03-18: no OpenFGA pods on DOKS, no container on VPS, no `OPENFGA_*` env vars in web container). Current state: web app has no OpenFGA config, so `authorizeAccess()` falls back to allow-all in shadow mode. Switching to `enforce` without a server would deny all requests. Prerequisites before enforce rollout: (1) deploy OpenFGA server on DOKS, (2) create store + publish authorization model from `config/openfga/`, (3) write tuple data for tenant memberships, (4) set `OPENFGA_API_URL`, `OPENFGA_STORE_ID`, `OPENFGA_AUTHORIZATION_MODEL_ID` on web container, (5) run shadow mode with observability, (6) then follow `.planning/phases/02-openfga-enforce-rollout/02-ENFORCE-ROLLBACK-CHECKLIST.md`
@@ -318,7 +314,7 @@ pnpm --filter @khanect/web run build
 - **Commits:** Conventional commits (`feat`, `fix`, `refactor`, `test`, `docs`, `chore`) with scope
 - **Toolchain:** pnpm + Nx - do not use Bun. `bun.lock` is gitignored.
 - **Build outputs:** `packages/*/dist/` is gitignored (Nx rebuilds). Encore-generated files (`encore.gen.go`, `.encore/`) are also gitignored.
-- **API:** App traffic goes through `/api/trpc`; AI compatibility and Retell endpoints are exposed from Go under `/api/ai/*`
+- **API:** App traffic goes through `/api/trpc`; AI compatibility endpoints exposed from Go under `/api/ai/*` including `POST /api/ai/voice/token` (LiveKit voice gateway)
 - **Auth flow:** Edge middleware parses JWT -> tRPC context resolves user -> `roleProcedure` gates -> service module runs `authorizeAccess()` for fine-grained checks
 - **OpenFGA modes:** `OPENFGA_ENFORCEMENT_MODE` = `disabled` | `shadow` | `enforce`
 - **Feature modules:** `apps/web/src/features/` organizes UI by domain (auth, billing, dashboard, documents, facilities, fulfillment, patients, provider, schedule, settings, statistics)

@@ -2,7 +2,7 @@
 
 ## Planning Horizon
 
-This roadmap covers production hardening (completed), authorization rollout (completed), and agent architecture implementation (active) with **in-app voice** (WebSocket-based, not phone/Exotel).
+This roadmap covers production hardening (completed), authorization rollout (completed), and agent architecture implementation (active) with **in-app voice** (LiveKit SFU + WebRTC, not phone/Exotel).
 
 ---
 
@@ -79,7 +79,7 @@ Resolve or explicitly waive the real caller-to-policy mismatches that still keep
 
 ## Phase 6: Self-Hosted Supabase On BLR1
 
-**Status:** `blocked`
+**Status:** `completed`
 
 **Objective:**
 Move data platform hosting toward regional infrastructure requirements once access and budget exist.
@@ -87,8 +87,7 @@ Move data platform hosting toward regional infrastructure requirements once acce
 **Mapped requirements:**
 - `INFRA-01`
 
-**Current blocker:**
-- No DigitalOcean access is available in the current operating context.
+**Completed:** DOKS BLR1 provisioned, CloudNativePG (PG 16) in-cluster, self-hosted Supabase (GoTrue, PostgREST, Realtime, Kong), staging deploy pipeline, cert-manager + TLS ingress, production deploy workflow ready.
 
 ---
 
@@ -172,13 +171,13 @@ Remove the legacy Retell integration, create foundational database migrations, a
 
 ## Phase 9: Voice Session and Context Management
 
-**Status:** `completed`
+**Status:** `completed` (superseded by Phase 11 — LiveKit replaces WebSocket transport)
 **Phase Number:** 9
 
 **Objective:**
 Implement voice session lifecycle, bounded context management, and mobile WebSocket connection for in-app voice interactions.
 
-**Architecture Note:** This is for **in-app voice** where patient speaks into mobile app microphone, audio streams via WebSocket to backend, not phone/Exotel integration.
+**Architecture Note:** Backend deliverables (`voice_session.go`, `context_manager.go`, migration 005) were implemented and are reused by the Phase 11 LiveKit agent. The WebSocket transport and mobile WebSocket hooks were replaced by LiveKit SFU + `@livekit/react-native`.
 
 **Mapped requirements:**
 - `AGENT-05`: Voice Session Management
@@ -250,13 +249,13 @@ Implement voice session lifecycle, bounded context management, and mobile WebSoc
 
 ## Phase 10: Sarvam Clients and Circuit Breaker
 
-**Status:** `completed`
+**Status:** `completed` (superseded by Phase 11 — audio transport now via LiveKit WebRTC, not WebSocket)
 **Phase Number:** 10
 
 **Objective:**
 Implement Sarvam AI STT/TTS clients, mobile audio encoding, and circuit breaker protection for resilience.
 
-**Architecture Note:** Audio flows: Mobile App (Opus/AAC) → WebSocket → Server (opus→WAV conversion) → Sarvam STT. Response: Sarvam TTS → WAV → Server → WebSocket → Mobile App.
+**Architecture Note:** Backend deliverables (`stt_client.go`, `tts_client.go`, `circuit_breaker.go`, `audio/` codecs) were implemented and are reused by the Phase 11 LiveKit agent. The WebSocket audio transport was replaced by LiveKit WebRTC. Mobile audio encoding/decoding is handled by LiveKit SDK.
 
 ### Frontend/Mobile Work
 
@@ -334,84 +333,51 @@ Audio chunks → Decoder → [Speaker]
 
 ---
 
-## Phase 11: Voice Gateway
+## Phase 11: Voice Gateway (LiveKit SFU)
 
-**Status:** `not started`
+**Status:** `backend complete, deployed to staging` | Mobile client pending
 **Phase Number:** 11
 
 **Objective:**
-Implement WebSocket-based voice gateway and integrate with mobile app for bidirectional audio streaming.
+Replace raw WebSocket voice gateway with LiveKit SFU architecture for production-grade voice: WebRTC transport, NAT traversal, adaptive bitrate, and real-time media routing.
 
-**Architecture Note:** Uses Encore raw endpoints with `gorilla/websocket` (already in go.mod). Handles simultaneous audio streams: Client→Server→STT and TTS→Server→Client.
+**Architecture Note:** LiveKit Cloud (India region) handles WebRTC, STUN/TURN, codec negotiation. Go agent joins rooms via `server-sdk-go/v2`. Mobile connects via `@livekit/react-native`. Replaced `gorilla/websocket` approach from original plan.
 
-### Frontend/Mobile Work
+### Backend (Complete, Deployed)
+
+| File | Description |
+|------|-------------|
+| `livekit_config.go` | Environment-based LiveKit configuration (optional — service works without it) |
+| `livekit_token.go` | JWT token generation, room creation, agent dispatch |
+| `livekit_agent.go` | Server-side agent: joins rooms, subscribes to audio tracks, STT→Pipeline→TTS loop |
+| `genkit_voice_pipeline.go` | Multi-step voice pipeline: intent classification → entity extraction → tool calling → response generation |
+| `voice_gateway.go` | Rewritten: interfaces + `POST /api/ai/voice/token` + deprecated `GET /api/ai/voice/stream` stub |
+| `voice_gateway_test.go` | 22 tests: config, tokens, intent classification, pipeline, WAV helpers, agent lifecycle |
+
+**Key dependencies:** `server-sdk-go/v2 v2.16.0`, `protocol v1.45.0`, `pion/webrtc/v4 v4.2.6`
+
+### Frontend/Mobile (Pending)
 
 | Task | Location | Details |
 |------|----------|---------|
-| Integrate gateway | `apps/mobile-patient/src/hooks/useVoiceSocket.ts` | Connect to `/api/ai/voice/stream` |
-| Heartbeat handling | `apps/mobile-patient/src/hooks/useVoiceSocket.ts` | Send ping every 5s, expect pong |
-| Disconnect detection | `apps/mobile-patient/src/hooks/useVoiceSocket.ts` | 3 missed heartbeats = dropped |
-| Reconnection UI | `apps/mobile-patient/src/app/voice-call.tsx` | Show "Reconnecting..." with countdown |
-| Rate limit handling | `apps/mobile-patient/src/lib/voice/errors.ts` | Handle 429 responses gracefully |
-| Concurrent calls | `apps/mobile-patient/src/stores/voiceStore.ts` | Ensure single voice session at a time |
+| Voice room hook | `apps/mobile-patient/src/hooks/useVoiceRoom.ts` | LiveKit room connection via `@livekit/react-native` |
+| Voice button | `apps/mobile-patient/src/components/voice/VoiceButton.tsx` | Floating action button to initiate call |
+| Voice call screen | `apps/mobile-patient/src/app/voice-call.tsx` | Full-screen voice UI with LiveKit |
+| Booking confirmation | `apps/mobile-patient/src/components/voice/BookingConfirmation.tsx` | Visual confirmation card overlay |
 
-### Mobile Voice Gateway Protocol
+### Remaining Work
 
-```typescript
-// WebSocket message types
-interface VoiceMessage {
-  type: 'audio_chunk' | 'transcript' | 'response' | 'error' | 'ping' | 'pong' | 'emergency';
-  payload: any;
-  timestamp: number;
-  session_id: string;
-}
-
-// Connection flow
-1. Open WebSocket with JWT in header
-2. Server validates, creates session
-3. Send 'audio_chunk' messages (Opus encoded)
-4. Receive 'transcript' (patient speech)
-5. Receive 'response' (agent TTS audio)
-6. Heartbeat ping/pong every 5s
-```
-
-### Backend Work
-
-| Task | File | Details |
-|------|------|---------|
-| Voice gateway | `voice_gateway.go` | WebSocket handler, raw endpoint |
-| Connection mgmt | `voice_gateway.go` | Connection pooling, rate limiting |
-| Protocol handler | `voice_gateway.go` | Message routing, heartbeat |
-| Session binding | `voice_gateway.go` | Bind WebSocket to voice session |
+- Mobile client LiveKit integration (`@livekit/react-native` SDK)
+- LiveKit Cloud API keys (create project, request India region pinning)
+- Add `LIVEKIT_URL`, `LIVEKIT_API_KEY`, `LIVEKIT_API_SECRET` to GitHub Secrets + K8s secrets
+- TTS audio publish back to LiveKit (build-tag-guarded for Linux/DOKS where CGO is available)
 
 **Mapped requirements:**
-- `AGENT-02`: Voice Gateway WebSocket Endpoint
-
-**Expected deliverables:**
-- Created: `voice_gateway.go` with WebSocket handler
-- Endpoint: `/api/ai/voice/stream` (Encore raw endpoint)
-- JWT authentication enforcement for voice sessions
-- Session initialization with tenant context
-- Bidirectional audio stream handling:
-  - Incoming: Audio chunks from app → Opus decode → Sarvam STT
-  - Outgoing: Sarvam TTS → WAV → Audio chunks to app
-- Concurrent goroutines for read/write operations
-- Graceful disconnect and cleanup handling
-- Connection pooling and management
-- Rate limiting per tenant
-
-**Success criteria:**
-1. WebSocket connection accepts JWT authentication
-2. Audio streams bidirectionally without blocking
-3. Session context properly maintained across stream
-4. Disconnects are handled gracefully
-5. Concurrent connections from multiple tenants work
-6. Rate limiting prevents abuse
+- `AGENT-02`: Voice Gateway (LiveKit replaces WebSocket)
 
 **Exit criteria:**
-- Voice gateway unit tests pass
-- WebSocket endpoint responds to connections
-- Load test with concurrent connections passes
+- Backend: ✅ All tests pass, deployed to staging
+- Mobile: Pending — LiveKit React Native SDK integration
 
 ---
 
@@ -732,7 +698,7 @@ Implement full Clinical, Billing, and Compliance agents with proper role-based a
 apps/mobile-patient/
 ├── src/
 │   ├── app/
-│   │   ├── voice-call.tsx              # Main voice call screen
+│   │   ├── voice-call.tsx              # Main voice call screen (LiveKit)
 │   │   ├── emergency.tsx               # Emergency screen (P0)
 │   │   └── voice-history.tsx           # Past voice sessions
 │   ├── components/
@@ -741,23 +707,16 @@ apps/mobile-patient/
 │   │       ├── EmergencyScreen.tsx     # Emergency UI
 │   │       └── BookingConfirmation.tsx # Slot confirmation UI
 │   ├── hooks/
-│   │   ├── useVoiceSocket.ts           # WebSocket management
-│   │   └── useAudioStream.ts           # Audio streaming
+│   │   └── useVoiceRoom.ts            # LiveKit room connection
 │   ├── lib/
-│   │   ├── audio/
-│   │   │   ├── recorder.ts             # Mic recording, Opus encode
-│   │   │   ├── player.ts               # Audio playback
-│   │   │   └── buffer.ts               # Jitter buffer
 │   │   ├── voice/
 │   │   │   ├── errors.ts               # Voice error handling
 │   │   │   └── analytics.ts            # Voice metrics
 │   │   └── feature-flags.ts            # Feature flag client
 │   ├── contexts/
 │   │   └── VoiceContext.tsx            # Global voice state
-│   ├── stores/
-│   │   └── voiceStore.ts               # Zustand voice store
-│   └── config/
-│       └── audio.ts                    # Audio settings
+│   └── stores/
+│       └── voiceStore.ts               # Zustand voice store
 ├── assets/
 │   └── emergency/                      # Pre-recorded emergency audio
 └── app.json                            # Mic permission config
@@ -768,26 +727,9 @@ apps/mobile-patient/
 ```json
 {
   "dependencies": {
-    "expo-av": "~14.0.0",           // Audio recording/playback
-    "react-native-webrtc": "^124.0.0", // WebSocket alternative (if needed)
-    "@config-plugins/react-native-webrtc": "^9.0.0"
-  }
-}
-```
-
-### App Permissions (app.json)
-
-```json
-{
-  "expo": {
-    "plugins": [
-      [
-        "expo-av",
-        {
-          "microphonePermission": "Allow $(PRODUCT_NAME) to access your microphone for voice calls."
-        }
-      ]
-    ]
+    "@livekit/react-native": "^2.x",
+    "@livekit/react-native-webrtc": "^x.x",
+    "expo-av": "~14.0.0"
   }
 }
 ```
@@ -796,8 +738,8 @@ apps/mobile-patient/
 
 | Test Type | Tool | Coverage |
 |-----------|------|----------|
-| Unit | Jest | Audio encoding/decoding, state management |
-| Integration | Detox | Full voice flow, WebSocket connection |
+| Unit | Jest | State management, token flow |
+| Integration | Detox | Full voice flow, LiveKit room connection |
 | Manual | Physical device | Audio quality, network resilience |
 
 ---
@@ -826,13 +768,12 @@ pnpm --filter @khanect/web exec vitest run
 ```
 Phase 1-7 (v1.0 - Completed)
     ↓
-Phase 8 (Remove Retell)
+Phase 8 (Remove Retell) ✅
     ↓
-Phase 9 (Session & Context)
+Phase 9 (Session & Context) ✅ — backend reused by Phase 11
+Phase 10 (Sarvam Clients & CB) ✅ — backend reused by Phase 11
     ↓
-Phase 10 (Sarvam Clients & Circuit Breaker)
-    ↓
-Phase 11 (Voice Gateway)
+Phase 11 (LiveKit Voice Gateway) ✅ backend | ⏳ mobile pending
     ↓
 Phase 12 (Escalation & Safety)
     ↓
@@ -843,8 +784,9 @@ Phase 14 (Exotel - Deferred)
 Phase 15+ (Clinical, Billing, Compliance Agents - Future)
 ```
 
-- Phase 8 must complete first (removes blocking code)
-- Phases 9-13 build sequentially (each depends on previous)
+- Phases 8-10 completed, Phase 11 superseded the WebSocket transport from 9-10
+- Phase 11 backend deployed to staging; mobile LiveKit integration is next
+- Phase 12+ builds on Phase 11's LiveKit infrastructure
 - Phase 14 (Exotel) is optional and can be added later without breaking changes
 - Phase 15+ (full agents) extends the platform with new capabilities
 
@@ -873,30 +815,31 @@ See `.planning/REQUIREMENTS.md` Section **"Role-to-Agent Access Matrix"** for:
 
 ## Architecture Summary
 
-### Voice Flow (In-App)
+### Voice Flow (In-App — LiveKit SFU)
 
 ```
-┌─────────────┐      WebSocket       ┌─────────────────┐
-│ Mobile App  │ ◄──────────────────► │  Voice Gateway  │
-│ (Microphone)│   Audio streaming    │  (gorilla/ws)   │
-└─────────────┘                      └────────┬────────┘
-       │                                      │
-       │ Opus audio                    STT/TTS
-       │ (compressed)                  Circuit Breaker
-       │                                      │
-       ▼                                      ▼
-┌─────────────┐                      ┌─────────────────┐
-│   pion/opus │ ◄──── Decode ────────┤  Sarvam Clients │
-│  (decode to │      Encode          │  (STT/TTS)      │
-│    WAV)     │                      └─────────────────┘
-└─────────────┘
+Patient taps mic → Permission Check → WebRTC Init → Token from Go backend
+    ↓
+LiveKit Room (SFU) ← AI Agent joins as Bot Participant
+    ↓                        ↓
+Opus/WebRTC audio    LiveKit Agent (Go server-sdk-go/v2)
+STUN/TURN/ICE           ↓
+Adaptive bitrate    Audio Subscription → Sarvam STT
+FEC                     ↓
+                    Genkit Pipeline (separate flows):
+                    [Transcript] → [Intent Classification]
+                        → [Entity Extraction] → [Context Retrieval]
+                        → [Tool Calling] → [Response Generation]
+                        → [TTS] → [Stream back via LiveKit]
 ```
 
 ### Key Decisions
 
-1. **In-app voice only** - No phone/Exotel for initial implementation
-2. **WebSocket via raw endpoint** - Encore Go doesn't support streaming APIs
-3. **Opus from mobile** - Compressed audio, server-side conversion to WAV for Sarvam
-4. **Emergency in-app** - Show emergency screen in app, not phone transfer
-5. **Exotel deferred** - Can be added later for SMS/WhatsApp without breaking changes
-6. **Role access phased** - Current: Triage/Booking only. Future: Clinical/Billing/Compliance per target matrix.
+1. **LiveKit SFU** - Replaces raw WebSocket; handles WebRTC, NAT traversal, codec negotiation, adaptive bitrate
+2. **LiveKit Cloud** - India regions (DPDP compliant), Build tier free 1000 min/mo
+3. **In-app voice only** - No phone/Exotel for initial implementation
+4. **Gemini 2.5 Flash** - Voice LLM (320-800ms TTFT, $0.30/$2.50 per 1M tokens)
+5. **Genkit pipeline** - Multi-step flows with in-memory state (not single agentic flow)
+6. **Emergency in-app** - Show emergency screen in app, not phone transfer
+7. **Exotel deferred** - Can be added later for SMS/WhatsApp without breaking changes
+8. **Role access phased** - Current: Triage/Booking only. Future: Clinical/Billing/Compliance per target matrix.

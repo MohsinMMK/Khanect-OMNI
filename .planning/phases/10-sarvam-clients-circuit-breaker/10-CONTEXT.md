@@ -1,7 +1,7 @@
 # Phase 10: Sarvam Clients and Circuit Breaker - Context
 
 **Gathered:** 2026-03-12
-**Status:** Ready for planning
+**Status:** Superseded by Phase 11 (LiveKit Voice Gateway) — STT/TTS clients, circuit breakers, and audio codecs were implemented as part of this phase's work and are reused by the LiveKit agent. The WebSocket transport was replaced by LiveKit SFU.
 **Source:** ROADMAP.md Phase 10 specification
 
 <domain>
