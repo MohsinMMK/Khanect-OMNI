@@ -19,10 +19,14 @@ on:
       - 'vercel.json'
   workflow_dispatch:
 
+env:
+  # Opt into Node.js 24 for GitHub Actions (fixes deprecation warnings)
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+
 concurrency:
   group: vercel-${{ github.ref }}
   cancel-in-progress: true
-  
+
 jobs:
   vercel-prereq:
     name: Check Vercel deploy secrets

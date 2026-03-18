@@ -17,6 +17,8 @@ concurrency:
   cancel-in-progress: false
 
 env:
+  # Opt into Node.js 24 for GitHub Actions (fixes deprecation warnings)
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
   DOCR_REGISTRY: registry.digitalocean.com/khanect-omni
 
 jobs:
