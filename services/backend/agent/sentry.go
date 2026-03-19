@@ -19,7 +19,7 @@ type SentryConfig struct {
 // InitSentry initializes Sentry with configuration
 func InitSentry(cfg SentryConfig) error {
 	return sentry.Init(sentry.ClientOptions{
-		DSN:              cfg.DSN,
+		Dsn:              cfg.DSN,
 		Environment:      cfg.Environment,
 		Release:          cfg.Release,
 		TracesSampleRate: cfg.SampleRate,

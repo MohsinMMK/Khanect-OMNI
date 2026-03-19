@@ -1,0 +1,81 @@
+package agent
+
+import (
+	"context"
+	"errors"
+	"testing"
+
+	"github.com/getsentry/sentry-go"
+)
+
+func TestHashForSentry(t *testing.T) {
+	tests := []struct {
+		input    string
+		expected string
+	}{
+		{"", ""},
+		{"abc", "hash:abc"},
+		{"1234567890", "hash:12345678"},
+		{"short", "hash:short"},
+	}
+
+	for _, tt := range tests {
+		result := hashForSentry(tt.input)
+		if result != tt.expected {
+			t.Errorf("hashForSentry(%q) = %q, want %q", tt.input, result, tt.expected)
+		}
+	}
+}
+
+func TestSanitizeSentryEvent(t *testing.T) {
+	event := &sentry.Event{
+		Tags: map[string]string{
+			"session_id": "session-123-uuid",
+			"tenant_id":  "tenant-456-uuid",
+			"user_id":    "user-789-uuid",
+			"component":  "voice_agent",
+		},
+		Message: "Test message",
+	}
+
+	sanitized := sanitizeSentryEvent(event)
+
+	if sanitized.Tags["session_id"] != "hash:session-" {
+		t.Errorf("Expected session_id to be hashed, got %q", sanitized.Tags["session_id"])
+	}
+	if sanitized.Tags["tenant_id"] != "hash:tenant-4" {
+		t.Errorf("Expected tenant_id to be hashed, got %q", sanitized.Tags["tenant_id"])
+	}
+	if sanitized.Tags["component"] != "voice_agent" {
+		t.Errorf("Expected component tag unchanged, got %q", sanitized.Tags["component"])
+	}
+}
+
+func TestSanitizeSentryEvent_Nil(t *testing.T) {
+	result := sanitizeSentryEvent(nil)
+	if result != nil {
+		t.Error("Expected nil for nil input")
+	}
+}
+
+func TestRecoverPanic(t *testing.T) {
+	// Test that RecoverPanic catches panics
+	ctx := context.Background()
+	
+	func() {
+		defer RecoverPanic(ctx, "test-session")
+		panic("test panic")
+	}()
+	
+	// If we reach here, RecoverPanic worked (re-panics after capture)
+	t.Error("Expected re-panic after capture")
+}
+
+func TestCaptureAgentError_DoesNotPanic(t *testing.T) {
+	// Ensure CaptureAgentError doesn't panic without Sentry init
+	ctx := context.Background()
+	err := errors.New("test error")
+	
+	// Should not panic
+	CaptureAgentError(ctx, err, "session-123", "tenant-456", "user-789", nil)
+}

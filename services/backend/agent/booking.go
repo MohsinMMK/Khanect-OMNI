@@ -16,6 +16,7 @@ import (
 
 const bookingConfirmationTTL = 30 * time.Minute
 
+// AppointmentService defines the interface for appointment operations
 type AppointmentService interface {
 	GetSlots(ctx context.Context, req *SlotsRequest) ([]SlotInfo, error)
 	Create(ctx context.Context, req *BookingRequest) (*appointments.Appointment, error)
@@ -25,13 +26,21 @@ type AppointmentService interface {
 	ListByPatient(ctx context.Context, patientID string, statuses []string) (*appointments.AppointmentListResponse, error)
 }
 
-type AppointmentAdapter struct{}
+// AppointmentAdapter wraps the appointments service for agent use
+type AppointmentAdapter struct {
+	svc *appointments.Service
+}
 
-func NewAppointmentAdapter() *AppointmentAdapter {
-	return &AppointmentAdapter{}
+// NewAppointmentAdapter creates a new appointment adapter with the given service
+// If svc is nil, methods will return an error indicating the service is not configured
+func NewAppointmentAdapter(svc *appointments.Service) *AppointmentAdapter {
+	return &AppointmentAdapter{svc: svc}
 }
 
 func (a *AppointmentAdapter) GetSlots(ctx context.Context, req *SlotsRequest) ([]SlotInfo, error) {
+	if a.svc == nil {
+		return nil, fmt.Errorf("appointment service not configured")
+	}
 	date := strings.TrimSpace(req.Date)
 	if date == "" {
 		return nil, &errs.Error{Code: errs.InvalidArgument, Message: "date is required"}
@@ -49,7 +58,7 @@ func (a *AppointmentAdapter) GetSlots(ctx context.Context, req *SlotsRequest) ([
 		return syntheticDepartmentSlots(req.Department, date, duration), nil
 	}
 
-	availability, err := appointments.GetProviderAvailability(ctx, req.DoctorID)
+	availability, err := a.svc.GetProviderAvailability(ctx, req.DoctorID)
 	if err != nil {
 		return nil, err
 	}
@@ -58,6 +67,9 @@ func (a *AppointmentAdapter) GetSlots(ctx context.Context, req *SlotsRequest) ([
 }
 
 func (a *AppointmentAdapter) Create(ctx context.Context, req *BookingRequest) (*appointments.Appointment, error) {
+	if a.svc == nil {
+		return nil, fmt.Errorf("appointment service not configured")
+	}
 	scheduledAt, err := time.Parse(time.RFC3339, req.Slot.StartTime)
 	if err != nil {
 		return nil, &errs.Error{Code: errs.InvalidArgument, Message: "slot.start_time must be RFC3339"}
@@ -72,18 +84,27 @@ func (a *AppointmentAdapter) Create(ctx context.Context, req *BookingRequest) (*
 		Notes:           req.Notes,
 		DepartmentID:    stringPtr(req.Slot.Department),
 	}
-	return appointments.CreateAppointment(ctx, payload)
+	return a.svc.CreateAppointment(ctx, payload)
 }
 
 func (a *AppointmentAdapter) Cancel(ctx context.Context, appointmentID string) error {
-	return appointments.CancelAppointment(ctx, appointmentID)
+	if a.svc == nil {
+		return fmt.Errorf("appointment service not configured")
+	}
+	return a.svc.CancelAppointment(ctx, appointmentID)
 }
 
 func (a *AppointmentAdapter) Get(ctx context.Context, appointmentID string) (*appointments.Appointment, error) {
-	return appointments.GetAppointment(ctx, appointmentID)
+	if a.svc == nil {
+		return nil, fmt.Errorf("appointment service not configured")
+	}
+	return a.svc.GetAppointment(ctx, appointmentID)
 }
 
 func (a *AppointmentAdapter) Reschedule(ctx context.Context, req *RescheduleRequest) (*appointments.Appointment, error) {
+	if a.svc == nil {
+		return nil, fmt.Errorf("appointment service not configured")
+	}
 	scheduledAt, err := time.Parse(time.RFC3339, req.NewSlot.StartTime)
 	if err != nil {
 		return nil, &errs.Error{Code: errs.InvalidArgument, Message: "new_slot.start_time must be RFC3339"}
@@ -95,17 +116,20 @@ func (a *AppointmentAdapter) Reschedule(ctx context.Context, req *RescheduleRequ
 		DurationMinutes: &duration,
 		ProviderID:      &providerID,
 	}
-	return appointments.UpdateAppointment(ctx, req.AppointmentID, updateReq)
+	return a.svc.UpdateAppointment(ctx, req.AppointmentID, updateReq)
 }
 
 func (a *AppointmentAdapter) ListByPatient(ctx context.Context, patientID string, statuses []string) (*appointments.AppointmentListResponse, error) {
+	if a.svc == nil {
+		return nil, fmt.Errorf("appointment service not configured")
+	}
 	criteria := &appointments.AppointmentListCriteria{
 		PatientID: patientID,
 		Status:    statuses,
 		Page:      1,
 		Limit:     50,
 	}
-	return appointments.ListAppointments(ctx, criteria)
+	return a.svc.ListAppointments(ctx, criteria)
 }
 
 func mapAvailabilityToSlots(availability *appointments.AvailabilityResponse, department string, duration int) []SlotInfo {

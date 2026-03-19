@@ -45,7 +45,7 @@ func initService() (*Service, error) {
 	sessionManager := NewVoiceSessionManager(repo)
 	queryRuntime := NewDefaultQueryRuntime(context.Background())
 	triageEngine := NewTriageEngine()
-	appointmentAdapter := NewAppointmentAdapter()
+	appointmentAdapter := NewAppointmentAdapter(nil)
 
 	// Initialize LiveKit voice gateway (optional — runs without it if env vars not set)
 	livekitConfig, err := LoadLiveKitConfigFromEnv()

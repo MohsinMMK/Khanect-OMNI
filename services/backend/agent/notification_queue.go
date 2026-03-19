@@ -193,14 +193,14 @@ func (r BackendNotificationRecipientResolver) lookupAppointment(ctx context.Cont
 	if r.appointmentLookup != nil {
 		return r.appointmentLookup(ctx, id)
 	}
-	return appointments.GetAppointment(ctx, id)
+	return nil, fmt.Errorf("appointment lookup not configured")
 }
 
 func (r BackendNotificationRecipientResolver) lookupPatient(ctx context.Context, id string) (*patients.Patient, error) {
 	if r.patientLookup != nil {
 		return r.patientLookup(ctx, id)
 	}
-	return patients.GetPatient(ctx, id)
+	return nil, fmt.Errorf("patient lookup not configured")
 }
 
 func withNotificationTenantContext(ctx context.Context, req BookingNotificationRequest) context.Context {
