@@ -310,14 +310,14 @@ Status: 🔄 Not started
 Agent-specific observability patterns must be implemented.
 
 Acceptance signals:
-- `observability/agent/metrics.go` - Prometheus metrics
-- `observability/agent/alerts.go` - Alert definitions
-- `observability/agent/logging.go` - Structured JSON logs
-- Metrics: escalation counts, P0 triggers, latency histograms
-- Correlation ID propagation
-- Tenant/user ID hashing in logs
+- ✅ `observability/agent/metrics.go` - Prometheus metrics
+- ✅ `observability/agent/alerts.go` - Alert definitions
+- ✅ `observability/agent/logging.go` - Structured JSON logs
+- ✅ Metrics: escalation counts, P0 triggers, latency histograms
+- ✅ Correlation ID propagation
+- ✅ Tenant/user ID hashing in logs
 
-Status: 🔄 Not started
+Status: ✅ Completed in Phase 13 (2026-03-19)
 
 ---
 

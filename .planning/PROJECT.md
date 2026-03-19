@@ -23,6 +23,23 @@ See `.planning/REQUIREMENTS.md` for the full requirements matrix, including:
 - **Role-to-Agent Access Matrix** (target vs current implementation)
 - Gap analysis driving the Phase 15+ backlog
 
+## Validated Requirements
+
+| Requirement | Phase | Status |
+|-------------|-------|--------|
+| AGENT-01: Remove Retell | 8 | ✅ Complete |
+| AGENT-02: Voice Gateway (LiveKit) | 11 | ✅ Complete |
+| AGENT-03: Sarvam STT | 10 | ✅ Complete |
+| AGENT-04: Sarvam TTS | 10 | ✅ Complete |
+| AGENT-05: Voice Session Management | 9 | ✅ Complete |
+| AGENT-06: Escalation System | 12 | ✅ Complete |
+| AGENT-07: Safety System Enhancement | 12 | ✅ Complete |
+| AGENT-08: Exotel Client | 14 | ⏸️ Deferred |
+| AGENT-09: Circuit Breaker | 10 | ✅ Complete |
+| AGENT-10: Database Migrations | 8-9 | ✅ Complete |
+| AGENT-11: Context Manager | 9 | ✅ Complete |
+| AGENT-12: Observability Integration | 13 | ✅ Complete |
+
 ## Problem Statement
 
 The core platform is live enough to build and deploy, but several production-readiness gaps still create avoidable risk:
@@ -82,11 +99,12 @@ The core platform is live enough to build and deploy, but several production-rea
 
 **Goal:** Implement the Omni Health agent platform architecture per `docs/architecture/agents/` and remove Retell integration.
 
-**Architecture:** In-App Voice via WebSocket (not phone/PSTN)
+**Architecture:** In-App Voice via LiveKit SFU + WebRTC (not phone/PSTN)
 - Patient speaks into mobile app microphone
-- Audio streams via WebSocket to backend
+- Audio streams via LiveKit Room (WebRTC/Opus) to backend
 - Server processes via Sarvam STT/TTS
 - Emergency escalation shows in-app screen
+- TTS audio published via PCMLocalTrack with `livekit_audio` build tag
 
 **Target features (Phases 8-13):**
 - Remove Retell webhook integration
