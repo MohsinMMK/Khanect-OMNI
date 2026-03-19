@@ -18,6 +18,8 @@ import {
   scheduleEventsListInputSchema,
   scheduleEventSetStatusInputSchema,
   scheduleEventUpdateInputSchema,
+  complianceSummaryInputSchema,
+  patientComplianceSummarySchema,
 } from './schemas.js'
 
 const t = initTRPC.create()
@@ -159,6 +161,10 @@ const mobilePatientClinicalSummarySchema = z.object({
 
 const mobilePatientClinicalSummaryResponseSchema = z.object({
   data: mobilePatientClinicalSummarySchema,
+})
+
+const mobilePatientComplianceSummaryResponseSchema = z.object({
+  data: patientComplianceSummarySchema,
 })
 
 // Billing schemas (defined here, exported from schemas.ts)
@@ -389,6 +395,12 @@ export const mobileAppRouter = router({
         .output(mobileScanLookupResponseSchema)
         .mutation(createTypeOnlyResolver<z.infer<typeof mobileScanLookupResponseSchema>>()),
     }),
+    compliance: router({
+      summary: procedure
+        .input(complianceSummaryInputSchema)
+        .output(mobilePatientComplianceSummaryResponseSchema)
+        .query(createTypeOnlyResolver<z.infer<typeof mobilePatientComplianceSummaryResponseSchema>>()),
+    }),
     schedule: router({
       events: router({
         list: procedure
@@ -441,3 +453,6 @@ export type MobileScheduleTimelineEvent = z.infer<typeof mobileScheduleTimelineE
 export type MobileScheduleEventsListResponse = z.infer<typeof mobileScheduleEventsListResponseSchema>
 export type MobileScheduleEvent = z.infer<typeof mobileScheduleEventSchema>
 export type MobileScheduleEventResponse = z.infer<typeof mobileScheduleEventResponseSchema>
+export type MobilePatientComplianceSummaryResponse = z.infer<typeof mobilePatientComplianceSummaryResponseSchema>
+export type MobilePatientComplianceSummaryInput = z.infer<typeof complianceSummaryInputSchema>
+export type MobilePatientBillingSummaryResponse = z.infer<typeof mobilePatientBillingSummaryResponseSchema>
