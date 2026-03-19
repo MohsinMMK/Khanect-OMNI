@@ -2,13 +2,13 @@
 gsd_state_version: 1.0
 milestone: v2.16
 milestone_name: milestone
-current_phase: Phase 16 (Planning)
-status: in_progress
+current_phase: Phase 17 (Ready for Execution)
+status: planned
 last_updated: "2026-03-19T17:19:07.641Z"
 progress:
   total_phases: 17
-  completed_phases: 9
-  total_plans: 39
+  completed_phases: 10
+  total_plans: 42
   completed_plans: 36
 ---
 
@@ -38,15 +38,15 @@ See: .planning/PROJECT.md
 **Current phase:** Phase 16 (Planning)
 **Status:** in_progress
 
-## Phase 16 Plans
+## Phase 17 Plans
 
 | Plan | Description | Status |
 |------|-------------|--------|
-| 16-01 | Billing Access Contract | Planned |
-| 16-02 | Patient Self-Read Billing | Planned |
-| 16-03 | Staff Billing Workflow | Planned |
+| 17-01 | Backend Compliance Access Contract | Planned |
+| 17-02 | Provider Compliance Read | Planned |
+| 17-03 | Admin Compliance Dashboard | Planned |
 
-**Goal:** Implement Billing Agent with role-appropriate access (Patient/Nurse/Provider READ, Staff/Admin FULL)
+**Goal:** Implement Compliance Agent with role-appropriate access (Provider READ, Admin FULL)
 
 ## Architecture Decision
 
