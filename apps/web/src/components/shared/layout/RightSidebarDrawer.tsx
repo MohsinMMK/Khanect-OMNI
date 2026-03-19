@@ -1,67 +1,215 @@
 "use client"
 
-import { useState } from "react"
-import { Calendar } from "@/components/icons/phosphor"
+import { createContext, useContext, useState, type ReactNode } from "react"
+import { Calendar, Sparkles } from "@/components/icons/phosphor"
+import { ProviderClinicalCopilotSidebar } from "@/features/provider/components/ProviderClinicalCopilotSidebar"
 import { cn } from "@/lib/utils"
 import { CalendarSidebar } from "./CalendarSidebar"
 
 export type PersonaType = "admin" | "provider" | "facilities" | "fulfillment"
+export type RightSidebarPanel = "calendar" | "clinical-copilot"
+export type ProviderClinicalCopilotSource = "worklist" | "patient-detail"
+
+export interface ProviderClinicalCopilotContext {
+  source: ProviderClinicalCopilotSource
+  patientId?: string
+  patientName?: string
+  visitLabel?: string
+  priority?: string
+  summary?: string
+  conditions?: string[]
+  profileHref?: string
+}
 
 interface RightSidebarDrawerProps {
   persona: PersonaType
 }
 
+interface RightSidebarDrawerState {
+  isOpen: boolean
+  panel: RightSidebarPanel
+  clinicalContext: ProviderClinicalCopilotContext | null
+}
+
+interface RightSidebarDrawerContextValue {
+  state: RightSidebarDrawerState
+  openCalendar: () => void
+  toggleCalendar: () => void
+  openClinicalCopilot: (context: ProviderClinicalCopilotContext) => void
+  toggleClinicalCopilot: (context?: ProviderClinicalCopilotContext) => void
+  closeDrawer: () => void
+}
+
+const DEFAULT_PROVIDER_CLINICAL_COPILOT_CONTEXT: ProviderClinicalCopilotContext = {
+  source: "worklist",
+  summary:
+    "Open the clinical copilot from the worklist or a patient detail page to preload patient-specific context.",
+}
+
+const RightSidebarDrawerContext = createContext<RightSidebarDrawerContextValue | null>(null)
+
+export function RightSidebarDrawerProvider({ children }: { children: ReactNode }) {
+  const [state, setState] = useState<RightSidebarDrawerState>({
+    isOpen: false,
+    panel: "calendar",
+    clinicalContext: null,
+  })
+
+  const openCalendar = () => {
+    setState((current) => ({
+      ...current,
+      isOpen: true,
+      panel: "calendar",
+    }))
+  }
+
+  const toggleCalendar = () => {
+    setState((current) => {
+      if (current.isOpen && current.panel === "calendar") {
+        return {
+          ...current,
+          isOpen: false,
+        }
+      }
+
+      return {
+        ...current,
+        isOpen: true,
+        panel: "calendar",
+      }
+    })
+  }
+
+  const openClinicalCopilot = (context: ProviderClinicalCopilotContext) => {
+    setState({
+      isOpen: true,
+      panel: "clinical-copilot",
+      clinicalContext: context,
+    })
+  }
+
+  const toggleClinicalCopilot = (context?: ProviderClinicalCopilotContext) => {
+    setState((current) => {
+      const nextClinicalContext =
+        context ?? current.clinicalContext ?? DEFAULT_PROVIDER_CLINICAL_COPILOT_CONTEXT
+
+      if (current.isOpen && current.panel === "clinical-copilot") {
+        return {
+          ...current,
+          isOpen: false,
+          clinicalContext: nextClinicalContext,
+        }
+      }
+
+      return {
+        isOpen: true,
+        panel: "clinical-copilot",
+        clinicalContext: nextClinicalContext,
+      }
+    })
+  }
+
+  const closeDrawer = () => {
+    setState((current) => ({
+      ...current,
+      isOpen: false,
+    }))
+  }
+
+  return (
+    <RightSidebarDrawerContext.Provider
+      value={{
+        state,
+        openCalendar,
+        toggleCalendar,
+        openClinicalCopilot,
+        toggleClinicalCopilot,
+        closeDrawer,
+      }}
+    >
+      {children}
+    </RightSidebarDrawerContext.Provider>
+  )
+}
+
+export function useRightSidebarDrawer() {
+  const context = useContext(RightSidebarDrawerContext)
+
+  if (!context) {
+    throw new Error("useRightSidebarDrawer must be used within RightSidebarDrawerProvider")
+  }
+
+  return context
+}
+
 export function RightSidebarDrawer({ persona }: RightSidebarDrawerProps) {
-  const [isOpen, setIsOpen] = useState(false)
-
-  // Use CalendarSidebar for all personas (admin and provider)
-
-  const toggleDrawer = () => setIsOpen(!isOpen)
+  const { state, toggleCalendar, toggleClinicalCopilot, closeDrawer } = useRightSidebarDrawer()
+  const isCalendarActive = state.isOpen && state.panel === "calendar"
+  const isClinicalCopilotActive = state.isOpen && state.panel === "clinical-copilot"
+  const clinicalContext = state.clinicalContext ?? DEFAULT_PROVIDER_CLINICAL_COPILOT_CONTEXT
 
   return (
     <>
-      {/* Fixed Slim Sidebar - Right Edge */}
       <div
         className={cn(
           "fixed right-0 top-16 bottom-0 z-50",
           "w-12",
           "bg-background/80 backdrop-blur-sm",
           "border-l border-border/50",
-          "flex flex-col items-center pt-4"
+          "flex flex-col items-center gap-3 pt-4"
         )}
       >
-        {/* Calendar Icon - Toggles Drawer */}
         <button
-          onClick={toggleDrawer}
+          type="button"
+          onClick={toggleCalendar}
+          aria-pressed={isCalendarActive}
           className={cn(
             "flex items-center justify-center",
-            "w-8 h-8 rounded-md",
+            "h-8 w-8 rounded-md",
             "transition-colors",
-            isOpen 
-              ? "text-foreground bg-muted" 
-              : "text-muted-foreground hover:text-foreground hover:bg-muted"
+            isCalendarActive
+              ? "bg-muted text-foreground"
+              : "text-muted-foreground hover:bg-muted hover:text-foreground"
           )}
-          title={isOpen ? "Close calendar" : "Open calendar"}
+          title={isCalendarActive ? "Close calendar" : "Open calendar"}
         >
           <Calendar className="h-4 w-4" />
         </button>
+
+        {persona === "provider" ? (
+          <button
+            type="button"
+            onClick={() => toggleClinicalCopilot()}
+            aria-pressed={isClinicalCopilotActive}
+            className={cn(
+              "flex items-center justify-center",
+              "h-8 w-8 rounded-md",
+              "transition-colors",
+              isClinicalCopilotActive
+                ? "bg-emerald-100 text-emerald-700"
+                : "text-muted-foreground hover:bg-muted hover:text-foreground"
+            )}
+            title={isClinicalCopilotActive ? "Close clinical copilot" : "Open clinical copilot"}
+          >
+            <Sparkles className="h-4 w-4" />
+          </button>
+        ) : null}
       </div>
 
-      {/* Drawer - Floating panel with rounded corners, positioned left of slim sidebar */}
       <div
         className={cn(
           "fixed top-20 bottom-4 z-40",
-          "w-[480px]",
-          "rounded-xl shadow-2xl overflow-hidden",
-          "bg-background border",
+          "w-[480px] overflow-hidden rounded-xl border bg-background shadow-2xl",
           "transition-all duration-200 ease-in-out",
-          isOpen 
-            ? "right-14 opacity-100 visible" 
-            : "right-12 opacity-0 invisible"
+          state.isOpen ? "right-14 visible opacity-100" : "right-12 invisible opacity-0"
         )}
       >
         <div className="h-full w-full">
-          <CalendarSidebar persona={persona} />
+          {persona === "provider" && isClinicalCopilotActive ? (
+            <ProviderClinicalCopilotSidebar context={clinicalContext} onClose={closeDrawer} />
+          ) : (
+            <CalendarSidebar persona={persona} />
+          )}
         </div>
       </div>
     </>

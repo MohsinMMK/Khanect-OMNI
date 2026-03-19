@@ -1,6 +1,11 @@
 import { fireEvent, render, screen } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
+import { RightSidebarDrawer, RightSidebarDrawerProvider } from '@/components/shared/layout/RightSidebarDrawer'
 import { ClinicalWorklistPanel } from './ClinicalWorklistPanel'
+
+vi.mock('@/components/shared/layout/CalendarSidebar', () => ({
+  CalendarSidebar: () => <div data-testid="calendar-sidebar" />,
+}))
 
 vi.mock('./PatientList', () => {
   const patients = [
@@ -67,28 +72,41 @@ vi.mock('./VisitDetails', () => ({
   }) => <div data-testid="visit-details-patient">{patient?.id ?? 'none'}::{profileHref ?? 'none'}</div>,
 }))
 
+function renderWithProviderSidebar() {
+  return render(
+    <RightSidebarDrawerProvider>
+      <ClinicalWorklistPanel patientProfileBasePath="/provider/patients" />
+      <RightSidebarDrawer persona="provider" />
+    </RightSidebarDrawerProvider>,
+  )
+}
+
 describe('ClinicalWorklistPanel', () => {
   it('defaults the selected patient to the first patient', () => {
-    render(<ClinicalWorklistPanel />)
+    renderWithProviderSidebar()
 
-    expect(screen.getByTestId('visit-details-patient')).toHaveTextContent('patient-1::/patients/patient-1')
+    expect(screen.getByTestId('visit-details-patient')).toHaveTextContent('patient-1::/provider/patients/patient-1')
     expect(screen.getByTestId('selected-patient-id')).toHaveTextContent('patient-1')
   })
 
   it('updates the selected patient when the list selection changes', () => {
-    render(<ClinicalWorklistPanel />)
-
-    fireEvent.click(screen.getByRole('button', { name: 'Patient Two' }))
-
-    expect(screen.getByTestId('visit-details-patient')).toHaveTextContent('patient-2::/patients/patient-2')
-    expect(screen.getByTestId('selected-patient-id')).toHaveTextContent('patient-2')
-  })
-
-  it('builds provider profile links from the supplied base path', () => {
-    render(<ClinicalWorklistPanel patientProfileBasePath="/provider/patients" />)
+    renderWithProviderSidebar()
 
     fireEvent.click(screen.getByRole('button', { name: 'Patient Two' }))
 
     expect(screen.getByTestId('visit-details-patient')).toHaveTextContent('patient-2::/provider/patients/patient-2')
+    expect(screen.getByTestId('selected-patient-id')).toHaveTextContent('patient-2')
+  })
+
+  it('opens the clinical copilot with the selected patient context', () => {
+    renderWithProviderSidebar()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Patient Two' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Open clinical copilot for Patient Two' }))
+
+    expect(screen.getByTestId('provider-clinical-copilot-sidebar')).toBeVisible()
+    expect(screen.getByTestId('provider-clinical-copilot-patient')).toHaveTextContent('Patient Two')
+    expect(screen.getByTestId('provider-clinical-copilot-patient')).toHaveTextContent('PT-2')
+    expect(screen.getByText('Routine Check-Up - 09:30 AM')).toBeInTheDocument()
   })
 })

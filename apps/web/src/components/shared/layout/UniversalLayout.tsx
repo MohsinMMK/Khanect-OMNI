@@ -10,14 +10,12 @@ import { TenantProvider } from "@/features/auth/context/TenantContext"
 import { Toaster } from "@/components/ui/sonner"
 import { cn } from "@/lib/utils"
 
-// Sidebar imports
 import { Sidebar as AdminSidebar } from "./Sidebar"
 import { ProviderSidebar } from "./ProviderSidebar"
 import { FacilitiesSidebar } from "./FacilitiesSidebar"
 import { FulfillmentSidebar } from "./FulfillmentSidebar"
 
-// Right sidebar imports
-import { RightSidebarDrawer } from "./RightSidebarDrawer"
+import { RightSidebarDrawer, RightSidebarDrawerProvider } from "./RightSidebarDrawer"
 
 export type PersonaType = "admin" | "provider" | "facilities" | "fulfillment"
 
@@ -26,26 +24,9 @@ interface UniversalLayoutProps {
   persona: PersonaType
 }
 
-/**
- * UniversalLayout - Single source of truth for all persona layouts
- * 
- * Enforces consistent:
- * - 16px (p-4) padding on main content
- * - Layout structure (sidebar + main + optional right sidebar)
- * - Scroll behavior
- * - Command palette and toast providers
- * 
- * @example
- * // Admin layout
- * <UniversalLayout persona="admin">{children}</UniversalLayout>
- * 
- * // Provider layout  
- * <UniversalLayout persona="provider">{children}</UniversalLayout>
- */
 export function UniversalLayout({ children, persona }: UniversalLayoutProps) {
   const pathname = usePathname()
 
-  // Sidebar selection
   const SidebarComponent = {
     admin: AdminSidebar,
     provider: ProviderSidebar,
@@ -53,10 +34,7 @@ export function UniversalLayout({ children, persona }: UniversalLayoutProps) {
     fulfillment: FulfillmentSidebar,
   }[persona]
 
-  // Right sidebar drawer enabled for admin and provider
   const showRightSidebarDrawer = persona === "admin" || persona === "provider"
-
-  // Scroll behavior per persona/page
   const isSchedulePage = pathname?.startsWith("/schedule") || pathname?.startsWith("/provider/schedule")
 
   return (
@@ -67,26 +45,19 @@ export function UniversalLayout({ children, persona }: UniversalLayoutProps) {
             <SidebarComponent />
             <SidebarInset>
               <TopNavBar />
-              {/* 
-                LAYOUT SPACING: 16px (p-4) 
-                This is the single source of truth for content padding.
-                All personas must use this value for consistency.
-                
-                See: docs/reference/02-spacing-and-layout/README.md
-              */}
-              <div className="flex flex-1 min-w-0 overflow-hidden p-4 pr-16">
-                <main
-                  className={cn(
-                    "flex-1 min-w-0",
-                    isSchedulePage ? "overflow-hidden" : "overflow-y-auto"
-                  )}
-                >
-                  <div className="p-0">{children}</div>
-                </main>
-                {showRightSidebarDrawer && (
-                  <RightSidebarDrawer persona={persona} />
-                )}
-              </div>
+              <RightSidebarDrawerProvider>
+                <div className="flex flex-1 min-w-0 overflow-hidden p-4 pr-16">
+                  <main
+                    className={cn(
+                      "flex-1 min-w-0",
+                      isSchedulePage ? "overflow-hidden" : "overflow-y-auto"
+                    )}
+                  >
+                    <div className="p-0">{children}</div>
+                  </main>
+                  {showRightSidebarDrawer ? <RightSidebarDrawer persona={persona} /> : null}
+                </div>
+              </RightSidebarDrawerProvider>
             </SidebarInset>
           </div>
           <CommandPalette />

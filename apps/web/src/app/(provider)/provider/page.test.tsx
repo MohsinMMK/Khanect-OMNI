@@ -10,7 +10,9 @@ vi.mock('@/features/auth/context/TenantContext', () => ({
 }))
 
 vi.mock('@/features/dashboard/components/ClinicalWorklistPanel', () => ({
-  ClinicalWorklistPanel: () => <div>Clinical Worklist Panel</div>,
+  ClinicalWorklistPanel: ({ patientProfileBasePath }: { patientProfileBasePath?: string }) => (
+    <div>Clinical Worklist Panel::{patientProfileBasePath}</div>
+  ),
 }))
 
 vi.mock('@/features/provider/components', () => ({
@@ -27,7 +29,7 @@ describe('ProviderDashboard', () => {
     render(<ProviderDashboard />)
 
     expect(screen.getByRole('heading', { name: 'Clinical worklist' })).toBeInTheDocument()
-    expect(screen.getByText('Clinical Worklist Panel')).toBeInTheDocument()
+    expect(screen.getByText('Clinical Worklist Panel::/provider/patients')).toBeInTheDocument()
     expect(screen.getByText(/Task Stream::/)).toBeInTheDocument()
     expect(screen.getByText(/Smart Alerts::/)).toBeInTheDocument()
     expect(screen.queryByText('Swipe or use arrow keys to navigate')).not.toBeInTheDocument()

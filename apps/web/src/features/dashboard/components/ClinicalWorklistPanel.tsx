@@ -1,7 +1,8 @@
 'use client'
 
 import { useState } from 'react'
-import { ChevronDown } from '@/components/icons/phosphor'
+import { ChevronDown, Sparkles } from '@/components/icons/phosphor'
+import { useRightSidebarDrawer } from '@/components/shared/layout/RightSidebarDrawer'
 import { PatientList, patients, type PriorityLevel } from './PatientList'
 import { VisitDetails, type Patient } from './VisitDetails'
 
@@ -15,9 +16,27 @@ export function ClinicalWorklistPanel({
   const [selectedPatient, setSelectedPatient] = useState<(Patient & { priority: PriorityLevel }) | null>(
     patients[0],
   )
+  const { openClinicalCopilot } = useRightSidebarDrawer()
   const patientProfileHref = selectedPatient
     ? `${patientProfileBasePath}/${selectedPatient.id}`
     : undefined
+
+  const handleOpenClinicalCopilot = () => {
+    if (!selectedPatient) {
+      return
+    }
+
+    openClinicalCopilot({
+      source: 'worklist',
+      patientId: selectedPatient.patientId,
+      patientName: selectedPatient.name,
+      visitLabel: `${selectedPatient.visitType} - ${selectedPatient.time}`,
+      priority: selectedPatient.priority,
+      conditions: selectedPatient.conditions,
+      profileHref: patientProfileHref,
+      summary: `Review ${selectedPatient.name}'s active worklist context, current conditions, and visit timing before responding in the provider workspace.`,
+    })
+  }
 
   return (
     <div className="rounded-3xl border border-border bg-card p-6 shadow-soft lg:p-8">
@@ -33,8 +52,18 @@ export function ClinicalWorklistPanel({
           </button>
         </div>
 
-        <div className="flex-1">
+        <div className="flex flex-1 flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <h2 className="text-lg font-semibold text-foreground">Visit details</h2>
+          <button
+            type="button"
+            onClick={handleOpenClinicalCopilot}
+            disabled={!selectedPatient}
+            aria-label={selectedPatient ? `Open clinical copilot for ${selectedPatient.name}` : 'Open clinical copilot'}
+            className="inline-flex items-center justify-center gap-2 rounded-full border border-emerald-200 bg-emerald-50 px-4 py-2 text-sm font-medium text-emerald-700 transition-colors hover:bg-emerald-100 disabled:cursor-not-allowed disabled:opacity-60"
+          >
+            <Sparkles className="h-4 w-4" />
+            Open clinical copilot
+          </button>
         </div>
       </div>
 

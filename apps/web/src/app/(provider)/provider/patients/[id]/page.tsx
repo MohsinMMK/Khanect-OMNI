@@ -8,6 +8,10 @@ export default async function ProviderPatientPage({ params }: ProviderPatientPag
   const { id } = await params
 
   return (
-    <PatientDetailsPageContent patientId={id} allPatientsHref="/provider/patients" />
+    <PatientDetailsPageContent
+      patientId={id}
+      allPatientsHref="/provider/patients"
+      showClinicalCopilot
+    />
   )
 }
