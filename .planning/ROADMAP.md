@@ -869,3 +869,32 @@ FEC                     ↓
 6. **Emergency in-app** - Show emergency screen in app, not phone transfer
 7. **Exotel deferred** - Can be added later for SMS/WhatsApp without breaking changes
 8. **Role access phased** - Current: Triage/Booking only. Future: Clinical/Billing/Compliance per target matrix.
+
+---
+
+## Phase 16: Billing Agent Implementation
+
+**Status:** `planned`
+**Goal:** Implement Billing Agent with role-appropriate access per the target matrix: Patient/Nurse/Provider READ, Staff/Admin FULL.
+
+**Requirements**:
+- `BILL-01` Billing role matrix and access-level enforcement
+- `BILL-02` Invoice lookup and payment status tools
+- `BILL-03` Insurance verification capabilities
+- `BILL-04` Staff billing workflow with mutation tools
+- `BILL-05` Patient self-read billing (own invoices only)
+
+**Depends on:** Phase 15
+
+---
+
+## Phase 17: Compliance Agent Implementation
+
+**Status:** `planned`
+**Goal:** Implement Compliance Agent with role-appropriate access: Provider READ, Admin FULL.
+
+**Requirements**:
+- `COMP-01` Compliance role matrix and access-level enforcement
+- `COMP-02` Consent audit and DPDP compliance tools
+- `COMP-03` ABDM compliance verification
+- `COMP-04` Audit report generation for administrators

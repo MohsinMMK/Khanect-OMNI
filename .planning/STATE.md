@@ -20,9 +20,19 @@ See: .planning/PROJECT.md
 
 ## Position
 
-**Milestone:** v2.16 Clinical Agent Access and Foundation
-**Status:** ✅ Complete - All 15 phases finished, UAT 10/10 passed
-**Archived:** See `.planning/milestones/v2.16-ROADMAP.md`
+**Milestone:** v2.17 Billing Agent Implementation
+**Current phase:** Phase 16 (Planning)
+**Status:** Phase 16 planning complete - ready for execution
+
+## Phase 16 Plans
+
+| Plan | Description | Status |
+|------|-------------|--------|
+| 16-01 | Billing Access Contract | Planned |
+| 16-02 | Patient Self-Read Billing | Planned |
+| 16-03 | Staff Billing Workflow | Planned |
+
+**Goal:** Implement Billing Agent with role-appropriate access (Patient/Nurse/Provider READ, Staff/Admin FULL)
 
 ## Architecture Decision
 
