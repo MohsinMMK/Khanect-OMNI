@@ -4,7 +4,7 @@
 
 CREATE TABLE IF NOT EXISTS agent_audit_logs (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-    tenant_id UUID NOT NULL REFERENCES tenants(id) ON DELETE CASCADE,
+    tenant_id UUID NOT NULL,
     session_id UUID,                              -- Voice/chat session ID (nullable for non-session actions)
     user_id UUID,                                 -- User who triggered the action
     agent_name VARCHAR(64) NOT NULL,              -- Name of the agent handling the request

@@ -7,7 +7,7 @@ CREATE TABLE IF NOT EXISTS voice_sessions (
     
     -- Identity and ownership
     session_id UUID NOT NULL UNIQUE,              -- External session identifier (for WebSocket)
-    tenant_id UUID NOT NULL REFERENCES tenants(id) ON DELETE CASCADE,
+    tenant_id UUID NOT NULL,
     user_id UUID NOT NULL,                        -- User who owns the session
     
     -- Session state

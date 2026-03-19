@@ -4,7 +4,7 @@
 
 CREATE TABLE IF NOT EXISTS llm_usage_records (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-    tenant_id UUID NOT NULL REFERENCES tenants(id) ON DELETE CASCADE,
+    tenant_id UUID NOT NULL,
     session_id UUID,                              -- Voice/chat session ID
     user_id UUID,                                 -- User who made the request
     
