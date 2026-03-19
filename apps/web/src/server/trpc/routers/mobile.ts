@@ -3,6 +3,7 @@ import {
   mobileAlertsListInputSchema,
   mobilePatientCreateInputSchema,
   mobilePatientGetInputSchema,
+  mobilePatientClinicalSummaryInputSchema,
   mobilePatientsListInputSchema,
   mobilePushRegisterInputSchema,
   mobilePushUnregisterInputSchema,
@@ -32,6 +33,7 @@ import { lookupScan } from '@/lib/mobile/scan/service'
 import {
   listPatients,
   getPatient,
+  getPatientClinicalSummary,
   createPatient,
 } from '@/lib/mobile/patients/service'
 import {
@@ -54,6 +56,7 @@ import { roleProcedure, router, tenantProcedure } from '@/server/trpc/trpc'
 
 const clinicalRoleProcedure = roleProcedure(['staff', 'provider', 'admin'])
 const patientReadProcedure = roleProcedure(PATIENT_READ_ROLES)
+const patientSelfProcedure = roleProcedure(['patient'])
 const patientRegistrationProcedure = roleProcedure(PATIENT_REGISTRATION_ROLES)
 const reportUploadProcedure = roleProcedure(REPORT_AND_SCAN_UPLOAD_ROLES)
 const mobileScheduleViewProcedure = roleProcedure(MOBILE_SCHEDULE_VIEW_ROLES)
@@ -130,6 +133,23 @@ export const mobileRouter = router({
       .query(async ({ ctx, input }) => {
         try {
           return await getPatient(
+            ctx.supabase,
+            ctx.tenantId!,
+            ctx.userId!,
+            ctx.role!,
+            ctx.patientId,
+            input.id
+          )
+        } catch (err) {
+          throw toTRPCError(err)
+        }
+      }),
+
+    clinicalSummary: patientSelfProcedure
+      .input(mobilePatientClinicalSummaryInputSchema)
+      .query(async ({ ctx, input }) => {
+        try {
+          return await getPatientClinicalSummary(
             ctx.supabase,
             ctx.tenantId!,
             ctx.userId!,

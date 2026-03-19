@@ -5,7 +5,7 @@
 
 import { createClient } from '@/lib/supabase/server';
 import { createServiceRoleClient } from '@/lib/supabase/service-role';
-import type { ConsentArtifact, ConsentRequest, ConsentVerification } from './types';
+import type { ConsentArtifact, ConsentRequest, ConsentVerification, DataCategory } from './types';
 
 const ACCESS_LEVEL_TO_DB: Record<ConsentRequest['access_level'], 'view' | 'process' | 'share'> = {
   read: 'view',
@@ -23,6 +23,14 @@ const ACCESS_LEVEL_WEIGHT: Record<string, number> = {
   full: 3,
 };
 
+export const CLINICAL_SUMMARY_CONSENT_CATEGORIES: DataCategory[] = [
+  'demographic',
+  'clinical',
+  'diagnostic',
+];
+
+export const CLINICAL_SUMMARY_CONSENT_ACCESS_LEVEL: ConsentRequest['access_level'] = 'read';
+
 let missingServiceRoleWarningEmitted = false;
 
 export async function requestConsent(
@@ -32,7 +40,6 @@ export async function requestConsent(
 ): Promise<ConsentArtifact> {
   const supabase = await createClient();
 
-  // Validate patient exists and belongs to tenant
   const { data: patient } = await supabase
     .from('patients')
     .select('id')
@@ -44,13 +51,13 @@ export async function requestConsent(
     throw new Error('Patient not found');
   }
 
-  // Create consent artifact
   const { data, error } = await supabase
     .from('consent_artifacts')
     .insert({
       tenant_id: tenantId,
       patient_id: request.patient_id,
       requester_id: requesterId,
+      requester_type: 'application',
       purpose: request.purpose,
       purpose_description: request.purpose_description,
       data_categories: request.data_categories,
@@ -65,7 +72,6 @@ export async function requestConsent(
 
   if (error) throw error;
 
-  // Log consent request
   await logConsentEvent(data.id, 'created', requesterId, {
     purpose: request.purpose,
     data_categories: request.data_categories,
@@ -145,9 +151,7 @@ export async function verifyConsent(
     return { valid: false };
   }
 
-  // Check expiration
   if (new Date(consent.valid_until) < new Date()) {
-    // Auto-update status
     await supabase
       .from('consent_artifacts')
       .update({ status: 'expired' })
@@ -156,7 +160,6 @@ export async function verifyConsent(
     return { valid: false };
   }
 
-  // Check data categories
   const hasRequiredCategories = requestedCategories.every(cat =>
     consent.data_categories.includes(cat)
   );
@@ -165,7 +168,6 @@ export async function verifyConsent(
     return { valid: false };
   }
 
-  // Check access level
   const requestedWeight = ACCESS_LEVEL_WEIGHT[requestedAccess] ?? 0;
   const consentWeight = ACCESS_LEVEL_WEIGHT[consent.access_level] ?? 0;
   if (requestedWeight > consentWeight) {
@@ -181,6 +183,42 @@ export async function verifyConsent(
       access_level: consent.access_level,
     },
   };
+}
+
+export async function verifyPatientClinicalSummaryConsent(
+  tenantId: string,
+  patientId: string,
+  requesterId: string
+): Promise<ConsentVerification> {
+  const supabase = await createClient();
+
+  const { data: activeConsents, error } = await supabase
+    .from('consent_artifacts')
+    .select('id')
+    .eq('tenant_id', tenantId)
+    .eq('patient_id', patientId)
+    .eq('requester_id', requesterId)
+    .eq('purpose', 'treatment')
+    .eq('status', 'active')
+    .order('valid_until', { ascending: false, nullsFirst: false })
+    .limit(10);
+
+  if (error) {
+    throw error;
+  }
+
+  for (const consent of activeConsents ?? []) {
+    const verification = await verifyConsent(
+      consent.id,
+      CLINICAL_SUMMARY_CONSENT_CATEGORIES,
+      CLINICAL_SUMMARY_CONSENT_ACCESS_LEVEL
+    );
+    if (verification.valid) {
+      return verification;
+    }
+  }
+
+  return { valid: false };
 }
 
 async function logConsentEvent(
@@ -212,7 +250,6 @@ async function logConsentEvent(
       console.error('Failed to write consent audit log:', error);
     }
   } catch (error) {
-    // Audit logging should not block primary consent workflows.
     console.error('Consent audit logging error:', error);
   }
 }
