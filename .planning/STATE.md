@@ -101,6 +101,12 @@ This milestone implements:
 
 Phases 8-12 are complete. Phase 12 added escalation and safety systems including P0 emergency keyword detection (12 keywords), frustration tracking (3+ failures), low confidence escalation, jailbreak detection, and mobile emergency UI with 2-second long press confirmation.
 
+Phase 13 Plan 01 (Observability Foundation) is complete. Implemented agent-specific observability infrastructure:
+- Prometheus metrics: VoiceSessionsTotal, EscalationsTotal, P0TriggersTotal, ToolCallsTotal, RequestDuration, ActiveSessions, CircuitBreakerState
+- Structured JSON logging with correlation ID support and privacy-compliant ID hashing (hash:first8chars)
+- Extended MetricsCollector interface with voice-specific methods
+- Alert definitions: AgentHighEscalationRate, AgentP0Emergency, AgentCircuitBreakerOpen, AgentHighLatency, AgentNoSessions
+
 Phase 13 Plan 02 (Service Adapters) is complete. Created voice-friendly service adapters for appointments and patients to support voice-based booking flows:
 - appointments/agent_adapter.go with FindAvailableSlots, CreateBookingFromVoice, GetPatientUpcomingAppointments, CancelBookingFromVoice
 - patients/agent_adapter.go with GetPatientForVoice, FindPatientByPhone, GetPatientHistory, VerifyPatientIdentity
@@ -164,6 +170,7 @@ Phase 13 Plan 02 (Service Adapters) is complete. Created voice-friendly service 
 
 ## Session Log
 
+- 2026-03-19: **Phase 13 Plan 01 Complete** - Observability Foundation. Prometheus metrics, structured JSON logging, privacy-compliant ID hashing, alert definitions.
 - 2026-03-19: **Phase 12 Complete** - Escalation & Safety implemented. P0 keywords (12), frustration detection, emergency UI with 2s long press, jailbreak detection, versioned prompts.
 - 2026-03-18: **Phase 11 Fully Complete** - LiveKit backend + mobile UI + TTS audio publish. All CI passing.
 - 2026-03-18: Build tag fix — custom `livekit_audio` instead of `cgo` to avoid CI failures on Linux without libopus

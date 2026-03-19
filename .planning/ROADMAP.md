@@ -542,7 +542,7 @@ Implement service adapters for voice booking, finalize mobile voice experience, 
 |------|------|---------|--------|
 | Appointments adapter | `appointments/agent_adapter.go` | Slot lookup, booking creation | ✅ Complete |
 | Patients adapter | `patients/agent_adapter.go` | Patient lookup, history | ✅ Complete |
-| Observability | `observability/agent/*` | Metrics, alerts, logging | Not started |
+| Observability | `observability/agent/*` | Metrics, alerts, logging | ✅ Complete |
 | Sentry integration | `sentry.go` | Error tracking | Not started |
 | Feature flags | Config system | `AGENT_VOICE_ENABLED`, etc. | Not started |
 
