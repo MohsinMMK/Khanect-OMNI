@@ -84,6 +84,21 @@ func (s *Service) auditClinicalMutations(ctx context.Context, identity *Identity
 	}
 }
 
+func (s *Service) auditComplianceMutations(ctx context.Context, identity *Identity, req *AgentQueryRequest, response *AgentQueryResponse) {
+	if s == nil || s.auditWriter == nil || identity == nil || req == nil || response == nil {
+		return
+	}
+
+	catalog := s.toolCatalog
+	if catalog == nil {
+		catalog = NewToolCatalog(s.featureFlags)
+	}
+
+	for _, entry := range buildComplianceMutationAuditEntries(identity, req, response, catalog) {
+		_ = s.auditWriter.Write(ctx, entry)
+	}
+}
+
 func buildClinicalMutationAuditEntries(identity *Identity, req *AgentQueryRequest, response *AgentQueryResponse, catalog *ToolCatalog) []AgentAuditLogEntry {
 	if identity == nil || req == nil || response == nil || catalog == nil {
 		return nil
@@ -146,6 +161,68 @@ func buildClinicalMutationAuditEntries(identity *Identity, req *AgentQueryReques
 	return entries
 }
 
+func buildComplianceMutationAuditEntries(identity *Identity, req *AgentQueryRequest, response *AgentQueryResponse, catalog *ToolCatalog) []AgentAuditLogEntry {
+	if identity == nil || req == nil || response == nil || catalog == nil {
+		return nil
+	}
+
+	tenantID, err := uuid.Parse(strings.TrimSpace(identity.TenantID))
+	if err != nil {
+		return nil
+	}
+
+	correlationID := strings.TrimSpace(response.TraceID)
+	if correlationID == "" {
+		correlationID = uuid.NewString()
+	}
+
+	agentName := strings.TrimSpace(response.AgentName)
+	if agentName == "" {
+		agentName = "compliance_copilot"
+	}
+
+	entries := make([]AgentAuditLogEntry, 0, len(response.ToolCalls))
+	for _, toolCall := range response.ToolCalls {
+		definition, ok := catalog.Definition(toolCall.ToolName)
+		if !ok || definition.AgentType != "compliance" || definition.ReadOnly {
+			continue
+		}
+
+		requestPayload, err := json.Marshal(map[string]any{
+			"tool_name":        toolCall.ToolName,
+			"tool_arguments":   sanitizeToolArguments(toolCall.Arguments),
+			"query_session_id": strings.TrimSpace(req.SessionID),
+		})
+		if err != nil {
+			continue
+		}
+
+		responsePayload, err := json.Marshal(map[string]any{
+			"tool_name":         toolCall.ToolName,
+			"had_error":         strings.TrimSpace(toolCall.Error) != "",
+			"execution_time_ms": toolCall.ExecutionTimeMS,
+		})
+		if err != nil {
+			continue
+		}
+
+		entries = append(entries, AgentAuditLogEntry{
+			TenantID:        tenantID,
+			SessionID:       parseOptionalUUID(req.SessionID),
+			UserID:          parseOptionalUUID(identity.UserID),
+			AgentName:       agentName,
+			ActionType:      "query",
+			ActionSubtype:   toolCall.ToolName,
+			RequestPayload:  requestPayload,
+			ResponsePayload: responsePayload,
+			CorrelationID:   correlationID,
+			CreatedAt:       time.Now().UTC(),
+		})
+	}
+
+	return entries
+}
+
 func sanitizeToolArguments(arguments map[string]any) map[string]any {
 	if len(arguments) == 0 {
 		return nil
@@ -170,7 +247,7 @@ func sanitizeToolArguments(arguments map[string]any) map[string]any {
 
 func isAuditSafeArgumentKey(key string) bool {
 	switch key {
-	case "patientid", "appointmentid", "careplanid", "recordid", "resourceid":
+	case "patientid", "appointmentid", "careplanid", "recordid", "resourceid", "consentid", "auditid", "reportid":
 		return true
 	default:
 		return strings.HasSuffix(key, "_id")
