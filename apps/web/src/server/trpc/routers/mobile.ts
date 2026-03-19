@@ -4,6 +4,7 @@ import {
   mobilePatientCreateInputSchema,
   mobilePatientGetInputSchema,
   mobilePatientClinicalSummaryInputSchema,
+  mobilePatientBillingSummaryInputSchema,
   mobilePatientsListInputSchema,
   mobilePushRegisterInputSchema,
   mobilePushUnregisterInputSchema,
@@ -36,6 +37,7 @@ import {
   getPatientClinicalSummary,
   createPatient,
 } from '@/lib/mobile/patients/service'
+import { getPatientBillingSummary } from '@/lib/mobile/billing/service'
 import {
   listScheduleEvents,
   createScheduleEvent,
@@ -150,6 +152,23 @@ export const mobileRouter = router({
       .query(async ({ ctx, input }) => {
         try {
           return await getPatientClinicalSummary(
+            ctx.supabase,
+            ctx.tenantId!,
+            ctx.userId!,
+            ctx.role!,
+            ctx.patientId,
+            input.id
+          )
+        } catch (err) {
+          throw toTRPCError(err)
+        }
+      }),
+
+    billingSummary: patientSelfProcedure
+      .input(mobilePatientBillingSummaryInputSchema)
+      .query(async ({ ctx, input }) => {
+        try {
+          return await getPatientBillingSummary(
             ctx.supabase,
             ctx.tenantId!,
             ctx.userId!,

@@ -178,6 +178,68 @@ export const mobilePushUnregisterInputSchema = z.object({
   token: z.string().min(1),
 })
 
+// Billing schemas
+const invoiceStatusSchema = z.enum([
+  'draft',
+  'sent',
+  'partial',
+  'paid',
+  'overdue',
+  'cancelled',
+  'refunded',
+])
+
+const paymentStatusSchema = z.enum(['pending', 'completed', 'failed', 'refunded'])
+const paymentMethodSchema = z.enum([
+  'cash',
+  'card',
+  'upi',
+  'bank_transfer',
+  'insurance',
+  'wallet',
+  'other',
+])
+
+export const mobilePatientBillingSummaryInputSchema = z.object({
+  id: z.string().uuid(),
+})
+
+const mobileInvoiceSchema = z.object({
+  id: z.string(),
+  invoice_number: z.string(),
+  invoice_date: z.string(),
+  due_date: z.string(),
+  total_amount: z.number(),
+  amount_paid: z.number(),
+  balance_due: z.number(),
+  status: invoiceStatusSchema,
+  currency: z.string(),
+})
+
+const mobilePaymentSchema = z.object({
+  id: z.string(),
+  amount: z.number(),
+  method: paymentMethodSchema,
+  payment_date: z.string(),
+  status: paymentStatusSchema,
+})
+
+const mobileBillingSummarySchema = z.object({
+  patient_id: z.string(),
+  display_name: z.string(),
+  current_balance: z.number(),
+  total_invoiced: z.number(),
+  total_paid: z.number(),
+  invoices: z.array(mobileInvoiceSchema),
+  payments: z.array(mobilePaymentSchema),
+  summary: z.string(),
+  disclaimer: z.string(),
+})
+
+export const mobilePatientBillingSummaryResponseSchema = z.object({
+  data: mobileBillingSummarySchema,
+})
+
 export const abdmAuditListInputSchema = z.object({
   patient_id: z.string().uuid().optional(),
   event_type: auditEventTypeSchema.optional(),

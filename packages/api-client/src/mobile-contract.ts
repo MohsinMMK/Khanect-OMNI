@@ -5,6 +5,7 @@ import {
   mobilePatientCreateInputSchema,
   mobilePatientGetInputSchema,
   mobilePatientClinicalSummaryInputSchema,
+  mobilePatientBillingSummaryInputSchema,
   mobilePatientsListInputSchema,
   mobilePushRegisterInputSchema,
   mobilePushUnregisterInputSchema,
@@ -158,6 +159,43 @@ const mobilePatientClinicalSummarySchema = z.object({
 
 const mobilePatientClinicalSummaryResponseSchema = z.object({
   data: mobilePatientClinicalSummarySchema,
+})
+
+// Billing schemas (defined here, exported from schemas.ts)
+const mobileBillingInvoiceSchema = z.object({
+  id: z.string(),
+  invoice_number: z.string(),
+  invoice_date: z.string(),
+  due_date: z.string(),
+  total_amount: z.number(),
+  amount_paid: z.number(),
+  balance_due: z.number(),
+  status: z.enum(['draft', 'sent', 'partial', 'paid', 'overdue', 'cancelled', 'refunded']),
+  currency: z.string(),
+})
+
+const mobileBillingPaymentSchema = z.object({
+  id: z.string(),
+  amount: z.number(),
+  method: z.enum(['cash', 'card', 'upi', 'bank_transfer', 'insurance', 'wallet', 'other']),
+  payment_date: z.string(),
+  status: z.enum(['pending', 'completed', 'failed', 'refunded']),
+})
+
+const mobileBillingSummarySchema = z.object({
+  patient_id: z.string(),
+  display_name: z.string(),
+  current_balance: z.number(),
+  total_invoiced: z.number(),
+  total_paid: z.number(),
+  invoices: z.array(mobileBillingInvoiceSchema),
+  payments: z.array(mobileBillingPaymentSchema),
+  summary: z.string(),
+  disclaimer: z.string(),
+})
+
+const mobilePatientBillingSummaryResponseSchema = z.object({
+  data: mobileBillingSummarySchema,
 })
 
 const mobilePatientCreateResponseSchema = z.object({
@@ -324,6 +362,10 @@ export const mobileAppRouter = router({
         .input(mobilePatientClinicalSummaryInputSchema)
         .output(mobilePatientClinicalSummaryResponseSchema)
         .query(createTypeOnlyResolver<z.infer<typeof mobilePatientClinicalSummaryResponseSchema>>()),
+      billingSummary: procedure
+        .input(mobilePatientBillingSummaryInputSchema)
+        .output(mobilePatientBillingSummaryResponseSchema)
+        .query(createTypeOnlyResolver<z.infer<typeof mobilePatientBillingSummaryResponseSchema>>()),
       create: procedure
         .input(mobilePatientCreateInputSchema)
         .output(mobilePatientCreateResponseSchema)
