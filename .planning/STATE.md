@@ -6,9 +6,9 @@ current_phase: Phase 17 (Complete)
 status: completed
 last_updated: "2026-03-19T17:19:07.641Z"
 progress:
-  total_phases: 17
+  total_phases: 18
   completed_phases: 11
-  total_plans: 42
+  total_plans: 45
   completed_plans: 39
 ---
 
@@ -49,6 +49,23 @@ See: .planning/PROJECT.md
 **Goal:** Implement Compliance Agent with role-appropriate access (Provider READ, Admin FULL)
 
 **Result:** All 3 waves completed. 25/25 UAT tests passed.
+
+## Phase 18 Plans
+
+| Plan | Description | Status |
+|------|-------------|--------|
+| 18-01 | Mobile Patient Compliance & Billing Views | Planned |
+| 18-02 | Automated Compliance Alerts | Planned |
+| 18-03 | Scheduled Audits & Reports | Planned |
+
+**Goal:** Mobile enhancements and additional compliance automation features
+
+**Features:**
+- Patient compliance view in mobile app (DPDP right to access)
+- Patient billing view in mobile app
+- Automated compliance violation alerts
+- Scheduled audits and report generation
+- Email delivery of compliance reports
 
 ## Architecture Decision
 

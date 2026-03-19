@@ -904,3 +904,46 @@ FEC                     ↓
 - Provider UI: Compliance copilot sidebar with consent/DPDP/ABDM status
 - Admin UI: Full compliance dashboard at /compliance with metrics, audit reports
 - tRPC: compliance router with read (provider) and mutate (admin) endpoints
+
+----
+
+## Phase 18: Mobile & Compliance Enhancement
+
+**Status:** `planned`
+**Goal:** Extend mobile experience and add compliance automation features.
+
+**Requirements**:
+- `MOBILE-01` Patient compliance view in mobile app (DPDP right to access)
+- `MOBILE-02` Patient billing view in mobile app
+- `COMP-05` Automated compliance violation alerts
+- `COMP-06` Push notifications for compliance events
+- `COMP-07` Scheduled compliance audits
+- `COMP-08` Automated report generation and email delivery
+
+**Waves**:
+- **18-01**: Mobile Patient Compliance & Billing Views
+  - Patient compliance screen (consent, DPDP, ABDM status)
+  - Patient billing screen (invoices, payments, balance)
+  - Mobile service layer with tRPC integration
+  - Navigation integration
+
+- **18-02**: Automated Compliance Alerts
+  - Daily scan for compliance violations
+  - Alert configuration UI
+  - Push notifications to mobile
+  - Email notifications for critical alerts
+  - Webhook support
+
+- **18-03**: Scheduled Audits & Reports
+  - Scheduled audit configuration (daily/weekly/monthly)
+  - Automated report generation
+  - Email delivery of reports
+  - Schedule management UI
+  - Execution history
+
+**Success Criteria**:
+1. Patients can view compliance status in mobile app
+2. Patients can view billing summary in mobile app
+3. Admins receive automated alerts for violations
+4. Compliance reports generated and emailed automatically
+5. Scheduled audits run without manual intervention
