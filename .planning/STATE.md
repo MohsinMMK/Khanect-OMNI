@@ -3,13 +3,13 @@ gsd_state_version: 1.0
 milestone: v2.16
 milestone_name: milestone
 current_phase: 15
-status: completed
+status: archived
 last_updated: "2026-03-19T20:56:00+05:30"
 progress:
   total_phases: 15
-  completed_phases: 13
+  completed_phases: 15
   total_plans: 37
-  completed_plans: 35
+  completed_plans: 37
 ---
 
 # Session State
@@ -20,9 +20,9 @@ See: .planning/PROJECT.md
 
 ## Position
 
-**Milestone:** v1.1 Agent Architecture Implementation
-**Current phase:** Phase 15 (Execution)
-**Status:** Phase 15 execution in progress - Wave 1 backend foundations are in place, Wave 2 consent and audit behavior is implemented, and Waves 3-4 provider/mobile surfaces are verified.
+**Milestone:** v2.16 Clinical Agent Access and Foundation
+**Status:** ✅ Complete - All 15 phases finished, UAT 10/10 passed
+**Archived:** See `.planning/milestones/v2.16-ROADMAP.md`
 
 ## Architecture Decision
 

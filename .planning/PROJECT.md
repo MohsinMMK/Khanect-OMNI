@@ -95,42 +95,39 @@ The core platform is live enough to build and deploy, but several production-rea
 - OpenFGA rollout has an explicit staging runbook and validation path instead of implicit assumptions.
 - Blocked infrastructure work is documented without blocking current delivery.
 
-## Current Milestone: v1.1 Agent Architecture Implementation
+## Current State: v2.16 Clinical Agent Access Complete ✅
 
-**Goal:** Implement the Omni Health agent platform architecture per `docs/architecture/agents/` and remove Retell integration.
+**Shipped:** 2026-03-19  
+**Archive:** `.planning/milestones/v2.16-ROADMAP.md`
 
-**Architecture:** In-App Voice via LiveKit SFU + WebRTC (not phone/PSTN)
-- Patient speaks into mobile app microphone
-- Audio streams via LiveKit Room (WebRTC/Opus) to backend
-- Server processes via Sarvam STT/TTS
-- Emergency escalation shows in-app screen
-- TTS audio published via PCMLocalTrack with `livekit_audio` build tag
+### Completed (Phases 8-15)
+- ✅ LiveKit voice gateway with WebRTC (in-app voice)
+- ✅ Sarvam STT/TTS with circuit breaker protection
+- ✅ Escalation & safety (P0 keywords, emergency UI)
+- ✅ Observability (metrics, alerts, Sentry)
+- ✅ **Clinical Agent Access** - Role-based (Patient READ, Nurse/Provider/Admin FULL, Staff NONE)
+- ✅ **Consent & Audit** - DPDP-compliant consent, PII-free audit logging
+- ✅ **Provider Copilot** - Embedded sidebar with contextual preload
+- ✅ **Patient Summaries** - Self-read clinical summaries on mobile
 
-**Target features (Phases 8-13):**
-- Remove Retell webhook integration
-- Implement voice gateway with WebSocket support (in-app voice)
-- Create Sarvam STT/TTS clients with Opus→WAV conversion
-- Build voice session management
-- Implement escalation and safety systems (in-app)
-- Add circuit breaker and resilience patterns
-- Create database migrations for voice sessions and audit logs
-- Build service adapters (appointments, patients)
-- Add observability (metrics, alerts, logging)
+### Deferred
+- ⏸️ Phase 14: Exotel (SMS/WhatsApp/phone)
+- 📋 Phase 16+: Billing Agent (Staff FULL)
+- 📋 Phase 17+: Compliance Agent (Admin FULL)
 
-**Future features (Phases 15+):**
-- **Clinical Agent** with role-appropriate access (Patient READ, Nurse/Provider FULL)
-- **Billing Agent** with role-appropriate access (Patient/Nurse/Provider READ, Staff FULL)
-- **Compliance Agent** (Provider READ, Admin FULL)
+---
 
-See `.planning/REQUIREMENTS.md` **"Role-to-Agent Access Matrix"** for target vs current state.
+## Next Milestone Goals
 
-**Non-Goals for this milestone:**
-- Production voice deployment (infrastructure only)
-- Clinical agent full implementation (Phase 15+)
-- Billing agent full implementation (Phase 15+)
-- Compliance agent full implementation (Phase 15+)
-- **Exotel integration** (deferred to Phase 14)
-- **Phone-based voice** (PSTN/SIP) - using in-app voice only
+**Target: v2.17** - Billing Agent Implementation
+- Staff FULL billing access
+- Patient/Nurse/Provider READ billing access
+- Invoice lookup, payment status, insurance verification tools
+
+**Target: v2.18** - Compliance Agent Implementation
+- Admin FULL compliance access
+- Provider READ compliance access
+- Consent audit, DPDP checks, ABDM compliance tools
 
 ## Role-to-Agent Access Control
 
