@@ -504,7 +504,7 @@ Implement escalation system for human handoff, emergency UI, and enhanced safety
 
 ## Phase 13: Adapters and Observability
 
-**Status:** `in progress`
+**Status:** `completed`
 **Phase Number:** 13
 
 **Objective:**
@@ -543,8 +543,9 @@ Implement service adapters for voice booking, finalize mobile voice experience, 
 | Appointments adapter | `appointments/agent_adapter.go` | Slot lookup, booking creation | ✅ Complete |
 | Patients adapter | `patients/agent_adapter.go` | Patient lookup, history | ✅ Complete |
 | Observability | `observability/agent/*` | Metrics, alerts, logging | ✅ Complete |
-| Sentry integration | `sentry.go` | Error tracking | Not started |
-| Feature flags | Config system | `AGENT_VOICE_ENABLED`, etc. | Not started |
+| Sentry integration | `agent/sentry.go` | Error tracking with PII filtering | ✅ Complete |
+| Pricing tracker | `agent/pricing.go` | LLM usage cost tracking | ✅ Complete |
+| Feature flags | `agent/feature_flags.go` | `AGENT_VOICE_ENABLED`, etc. | ✅ Complete |
 
 **Mapped requirements:**
 - `AGENT-12`: Observability Integration
@@ -803,8 +804,8 @@ Phase 15+ (Clinical, Billing, Compliance Agents - Future)
 
 - Phases 8-11 completed, Phase 11 superseded the WebSocket transport from 9-10
 - Phase 11 fully complete: backend deployed to staging, mobile LiveKit UI done, TTS audio publish done
-- Phase 13 Plans 01-04 complete: Observability Foundation, Service Adapters, Mobile Analytics & UI complete
-- Phase 13 remaining: Sentry backend integration, Feature flags
+- Phase 12 complete: Escalation & Safety with P0 detection, emergency UI
+- Phase 13 complete: Observability Foundation, Service Adapters, Error Tracking & Pricing, Mobile Analytics & UI
 - Phase 14 (Exotel) is optional and can be added later without breaking changes
 - Phase 15+ (full agents) extends the platform with new capabilities
 
