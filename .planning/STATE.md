@@ -2,42 +2,14 @@
 gsd_state_version: 1.0
 milestone: v2.16
 milestone_name: milestone
-current_phase: 13
-status: planning
-last_updated: "2026-03-19T01:29:57.387Z"
-progress:
-  total_phases: 14
-  completed_phases: 8
-  total_plans: 32
-  completed_plans: 33
----
-
----
-gsd_state_version: 1.0
-milestone: v2.16
-milestone_name: milestone
-current_phase: 13
+current_phase: 15
 status: completed
-last_updated: "2026-03-19T08:00:00Z"
+last_updated: "2026-03-19T20:56:00+05:30"
 progress:
-  total_phases: 14
-  completed_phases: 9
-  total_plans: 33
-  completed_plans: 33
----
-
----
-gsd_state_version: 1.0
-milestone: v2.16
-milestone_name: milestone
-current_phase: Phase 12 (Complete)
-status: completed
-last_updated: "2026-03-18T12:54:07.150Z"
-progress:
-  total_phases: 14
-  completed_phases: 8
-  total_plans: 26
-  completed_plans: 29
+  total_phases: 15
+  completed_phases: 13
+  total_plans: 37
+  completed_plans: 35
 ---
 
 # Session State
@@ -49,8 +21,8 @@ See: .planning/PROJECT.md
 ## Position
 
 **Milestone:** v1.1 Agent Architecture Implementation
-**Current phase:** Phase 13 (Complete)
-**Status:** Phase 13 Complete - Adapters & Observability implemented. CI/CD passing. Ready for Phase 14 (deferred) or Phase 15+.
+**Current phase:** Phase 15 (Execution)
+**Status:** Phase 15 execution in progress - Wave 1 backend foundations are in place, Wave 2 consent and audit behavior is implemented, and Waves 3-4 provider/mobile surfaces are verified.
 
 ## Architecture Decision
 
@@ -101,11 +73,15 @@ Mobile App → LiveKit Room (WebRTC/Opus) → Go Agent (server-sdk-go/v2) → Sa
 - Admin: + Compliance FULL
 
 **Gap documented in:** `.planning/REQUIREMENTS.md` Section "Role-to-Agent Access Matrix"
-**Future implementation:** Phase 15+ (Clinical, Billing, Compliance agents)
+**Current implementation focus:** Phase 15 (Clinical Agent Access and Foundation); Billing and Compliance remain later follow-on phases
 
 ## Accumulated Context
 
 Previous milestone (v1.0) completed production hardening and OpenFGA rollout readiness.
+
+### Roadmap Evolution
+
+- 2026-03-19: Phase 15 added: Clinical Agent Access and Foundation
 
 This milestone implements:
 
@@ -205,6 +181,10 @@ Phase 13 Plan 04 (Mobile Analytics & UI) is complete. Implemented voice analytic
 - AGENT-09: Circuit Breaker ✅ (Phase 10, reused)
 
 ## Session Log
+
+- 2026-03-19: **Phase 15 Execution Update** - Wave 2 consent and audit behavior implemented and verified in web/service tests. Wave 3 provider sidebar attachment completed and verified with focused web tests plus typecheck. Wave 4 patient records summary surface completed and verified with mobile service tests plus typecheck. Backend Encore verification remains blocked by the pre-existing migration ordering issue in `services/backend/agent/migrations/003_agent_audit_log.up.sql`.
+- 2026-03-19: **Phase 15 Planned** - Clinical context captured, research completed, validation strategy created, and four execution plans added for backend access, consent/audit, provider UI, and patient mobile self-read.
+
 
 - 2026-03-19: **Phase 13 Plan 03 Complete** - Error Tracking & Pricing. Sentry integration, LLM usage cost tracking, feature flags with role-based access control.
 - 2026-03-19: **Phase 13 Plan 04 Complete** - Mobile Analytics & UI. Voice analytics tracking, typed error handling, Sentry integration, voice history screen, 8 tests passing.

@@ -807,7 +807,8 @@ Phase 15+ (Clinical, Billing, Compliance Agents - Future)
 - Phase 12 complete: Escalation & Safety with P0 detection, emergency UI
 - Phase 13 complete: Observability Foundation, Service Adapters, Error Tracking & Pricing, Mobile Analytics & UI
 - Phase 14 (Exotel) is optional and can be added later without breaking changes
-- Phase 15+ (full agents) extends the platform with new capabilities
+- Phase 15 complete: Clinical Agent Access and Foundation
+- Phase 16+ (Billing/Compliance agents) extends the platform with new capabilities
 
 ---
 
@@ -829,6 +830,31 @@ See `.planning/REQUIREMENTS.md` Section **"Role-to-Agent Access Matrix"** for:
 | Nurse → `CompatRoleNurse` | Triage/Booking FULL | + Clinical FULL, Billing READ |
 | Receptionist → `CompatRoleStaff` | Triage/Booking FULL, Billing PARTIAL | + Billing FULL |
 | Admin → `CompatRoleAdmin` | All FULL (except Compliance) | + Compliance FULL |
+
+### Phase 15: Clinical Agent Access and Foundation
+
+**Status:** `in progress`
+**Goal:** Deliver the clinical-first slice of the Phase 15+ backlog by aligning backend clinical access control, provider workflow attachment, and patient self-read clinical summaries without expanding to billing/compliance or enabling OpenFGA enforce.
+**Requirements**:
+- `CLIN-01` Clinical role matrix and access-level enforcement
+- `CLIN-02` In-scope clinical mutations only: notes, vitals, care plans
+- `CLIN-03` Provider workflow attachment via embedded entry points and right sidebar
+- `CLIN-04` Patient self-read clinical summaries inside the records surface
+- `CLIN-05` Consent-aware and auditable clinical access behavior
+**Depends on:** Phase 13
+**Plans:** 4 plans
+
+Plan status:
+- [x] 15-01 Clinical Access Contract
+- [x] 15-02 Scoped Clinical Reads, Consent, and Audit
+- [x] 15-03 Provider Clinical Workspace Attachment
+- [x] 15-04 Patient Self-Read Clinical Summaries
+
+**Execution notes:**
+- ✅ Wave 1 backend clinical access foundations implemented, migration blocker resolved (removed cross-service FK constraints).
+- ✅ Wave 2 consent-aware patient summaries and sanitized mutation audit hooks verified.
+- ✅ Wave 3 provider clinical sidebar attachment verified.
+- ✅ Wave 4 patient records clinical summaries verified.
 
 ---
 
