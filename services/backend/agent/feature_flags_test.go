@@ -45,7 +45,10 @@ func TestIsAgentEnabled_Voice(t *testing.T) {
 func TestIsAgentEnabled_Clinical(t *testing.T) {
 	flags := &FeatureFlags{ClinicalEnabled: true}
 
-	// Should work for Provider, Nurse, Admin
+	// Should work for Patient (READ), Provider, Nurse, Admin
+	if !flags.IsAgentEnabled("clinical", CompatRolePatient) {
+		t.Error("Expected clinical enabled for Patient when flag is true")
+	}
 	if !flags.IsAgentEnabled("clinical", CompatRoleProvider) {
 		t.Error("Expected clinical enabled for Provider when flag is true")
 	}
@@ -56,10 +59,7 @@ func TestIsAgentEnabled_Clinical(t *testing.T) {
 		t.Error("Expected clinical enabled for Admin when flag is true")
 	}
 
-	// Should NOT work for Patient, Staff
-	if flags.IsAgentEnabled("clinical", CompatRolePatient) {
-		t.Error("Expected clinical disabled for Patient")
-	}
+	// Should NOT work for Staff
 	if flags.IsAgentEnabled("clinical", CompatRoleStaff) {
 		t.Error("Expected clinical disabled for Staff")
 	}
@@ -74,29 +74,30 @@ func TestIsAgentEnabled_Clinical(t *testing.T) {
 func TestIsAgentEnabled_Billing(t *testing.T) {
 	flags := &FeatureFlags{BillingEnabled: true}
 
-	// Should work for Staff, Provider, Admin
+	// Should work for Patient (READ), Nurse (READ), Staff, Provider, Admin
+	if !flags.IsAgentEnabled("billing", CompatRolePatient) {
+		t.Error("Expected billing enabled for Patient when flag is true")
+	}
+	if !flags.IsAgentEnabled("billing", CompatRoleNurse) {
+		t.Error("Expected billing enabled for Nurse when flag is true")
+	}
 	if !flags.IsAgentEnabled("billing", CompatRoleStaff) {
 		t.Error("Expected billing enabled for Staff when flag is true")
 	}
 	if !flags.IsAgentEnabled("billing", CompatRoleProvider) {
 		t.Error("Expected billing enabled for Provider when flag is true")
 	}
-
-	// Should NOT work for Patient
-	if flags.IsAgentEnabled("billing", CompatRolePatient) {
-		t.Error("Expected billing disabled for Patient")
-	}
 }
 
 func TestIsAgentEnabled_Compliance(t *testing.T) {
 	flags := &FeatureFlags{ComplianceEnabled: true}
 
-	// Should work ONLY for Admin
+	// Should work for Provider (READ) and Admin (FULL)
 	if !flags.IsAgentEnabled("compliance", CompatRoleAdmin) {
 		t.Error("Expected compliance enabled for Admin when flag is true")
 	}
-	if flags.IsAgentEnabled("compliance", CompatRoleProvider) {
-		t.Error("Expected compliance disabled for Provider")
+	if !flags.IsAgentEnabled("compliance", CompatRoleProvider) {
+		t.Error("Expected compliance enabled for Provider")
 	}
 	if flags.IsAgentEnabled("compliance", CompatRolePatient) {
 		t.Error("Expected compliance disabled for Patient")
@@ -109,7 +110,38 @@ func TestIsAgentEnabled_Compliance(t *testing.T) {
 	}
 }
 
-func TestIsMockMode(t *testing.T) {
+func TestAgentAccessLevel(t *testing.T) {
+	flags := &FeatureFlags{
+		ClinicalEnabled:   true,
+		BillingEnabled:    true,
+		ComplianceEnabled: true,
+	}
+
+	tests := []struct {
+		name      string
+		agentType string
+		role      CompatRole
+		want      AgentAccessLevel
+	}{
+		{name: "patient clinical read", agentType: "clinical", role: CompatRolePatient, want: AgentAccessRead},
+		{name: "nurse clinical full", agentType: "clinical", role: CompatRoleNurse, want: AgentAccessFull},
+		{name: "staff clinical none", agentType: "clinical", role: CompatRoleStaff, want: AgentAccessNone},
+		{name: "patient billing read", agentType: "billing", role: CompatRolePatient, want: AgentAccessRead},
+		{name: "staff billing full", agentType: "billing", role: CompatRoleStaff, want: AgentAccessFull},
+		{name: "provider compliance read", agentType: "compliance", role: CompatRoleProvider, want: AgentAccessRead},
+		{name: "admin compliance full", agentType: "compliance", role: CompatRoleAdmin, want: AgentAccessFull},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			if got := flags.AgentAccessLevel(tt.agentType, tt.role); got != tt.want {
+				t.Fatalf("AgentAccessLevel(%q, %q) = %q, want %q", tt.agentType, tt.role, got, tt.want)
+			}
+		})
+	}
+}
+
+func TestFeatureFlagsIsMockMode(t *testing.T) {
 	flags := &FeatureFlags{AIProviderMode: "mock"}
 	if !flags.IsMockMode() {
 		t.Error("Expected IsMockMode=true when AI_PROVIDER_MODE=mock")

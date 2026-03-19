@@ -48,6 +48,68 @@ func (f *fakeAppointmentService) ListByPatient(context.Context, string, []string
 	return nil, nil
 }
 
+func (f *fakeAppointmentService) GetProviderAvailability(context.Context, string) (*appointments.AvailabilityResponse, error) {
+	return &appointments.AvailabilityResponse{}, nil
+}
+
+func (f *fakeAppointmentService) CreateAppointment(ctx context.Context, req *appointments.CreateAppointmentRequest) (*appointments.Appointment, error) {
+	slot := SlotInfo{
+		DoctorID:        req.ProviderID,
+		Department:      "",
+		StartTime:       req.ScheduledAt.Format(time.RFC3339),
+		EndTime:         req.ScheduledAt.Add(time.Duration(req.DurationMinutes) * time.Minute).Format(time.RFC3339),
+		DurationMinutes: req.DurationMinutes,
+	}
+	bookingReq := &BookingRequest{
+		PatientID: req.PatientID,
+		Slot:      slot,
+	}
+	if req.Reason != nil {
+		bookingReq.Reason = *req.Reason
+	}
+	return f.Create(ctx, bookingReq)
+}
+
+func (f *fakeAppointmentService) CancelAppointment(ctx context.Context, appointmentID string) error {
+	return f.Cancel(ctx, appointmentID)
+}
+
+func (f *fakeAppointmentService) GetAppointment(ctx context.Context, appointmentID string) (*appointments.Appointment, error) {
+	return f.Get(ctx, appointmentID)
+}
+
+func (f *fakeAppointmentService) UpdateAppointment(ctx context.Context, appointmentID string, req *appointments.UpdateAppointmentRequest) (*appointments.Appointment, error) {
+	slot := SlotInfo{
+		DoctorID:        valueOrDefault(req.ProviderID, uuid.NewString()),
+		Department:      "",
+		StartTime:       time.Now().UTC().Format(time.RFC3339),
+		EndTime:         time.Now().UTC().Add(30 * time.Minute).Format(time.RFC3339),
+		DurationMinutes: 30,
+	}
+	if req.ScheduledAt != nil {
+		slot.StartTime = req.ScheduledAt.Format(time.RFC3339)
+	}
+	if req.DurationMinutes != nil {
+		slot.DurationMinutes = *req.DurationMinutes
+		slot.EndTime = time.Unix(0, 0).UTC().Add(time.Duration(*req.DurationMinutes) * time.Minute).Format(time.RFC3339)
+	}
+	return f.Reschedule(ctx, &RescheduleRequest{
+		AppointmentID: appointmentID,
+		NewSlot:       slot,
+	})
+}
+
+func (f *fakeAppointmentService) ListAppointments(context.Context, *appointments.AppointmentListCriteria) (*appointments.AppointmentListResponse, error) {
+	return &appointments.AppointmentListResponse{}, nil
+}
+
+func valueOrDefault(value *string, fallback string) string {
+	if value == nil || *value == "" {
+		return fallback
+	}
+	return *value
+}
+
 func TestBuildCreateBookingConfirmation(t *testing.T) {
 	tenantID := uuid.New()
 	slot := SlotInfo{
