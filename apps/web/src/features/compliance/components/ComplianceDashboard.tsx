@@ -1,12 +1,14 @@
 "use client"
 
 import { useEffect, useState } from "react"
-import { Shield, FileText, Users, Activity, Bell, CheckCircle2 as CheckCircle } from "@/components/icons/phosphor"
+import { Shield, FileText, Users, Activity, Bell, CheckCircle2 as CheckCircle, Calendar } from "@/components/icons/phosphor"
 import { trpc } from "@/lib/trpc/react"
 import { DPDPMetricsPanel } from "./DPDPMetricsPanel"
 import { ABDMStatusPanel } from "./ABDMStatusPanel"
 import { AuditReportGenerator } from "./AuditReportGenerator"
 import { AlertConfiguration } from "./AlertConfiguration"
+import { ScheduleManager } from "./ScheduleManager"
+import { ScheduledReports } from "./ScheduledReports"
 import type { TenantComplianceOverview, AuditHistoryEntry } from "@/lib/compliance/admin-service"
 
 export function ComplianceDashboard() {
@@ -14,13 +16,14 @@ export function ComplianceDashboard() {
   const [auditHistory, setAuditHistory] = useState<AuditHistoryEntry[]>([])
   const [alerts, setAlerts] = useState<any[]>([])
   const [showConfig, setShowConfig] = useState(false)
+  const [showScheduler, setShowConfigScheduler] = useState(false)
   const [isLoading, setIsLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)     
 
   const tenantOverviewQuery = trpc.compliance.tenantOverview.useQuery({})
   const auditHistoryQuery = trpc.compliance.auditHistory.useQuery({ limit: 5, offset: 0 })
-  const alertsQuery = trpc.compliance.alerts.useQuery({ isResolved: false }, { 
-    refetchInterval: 60000 
+  const alertsQuery = trpc.compliance.alerts.useQuery({ isResolved: false }, {
+    refetchInterval: 60000
   })
   const resolveAlertMutation = trpc.compliance.resolveAlert.useMutation()
 
@@ -46,8 +49,8 @@ export function ComplianceDashboard() {
     }
   }, [alertsQuery.data])
 
-  const handleResolveAlert = async (alertId: string) => {
-    await resolveAlertMutation.mutateAsync({ alertId })
+  const handleResolveAlert = async (alertId: string) => {     
+    await resolveAlertMutation.mutateAsync({ alertId })       
     alertsQuery.refetch()
   }
 
@@ -56,6 +59,7 @@ export function ComplianceDashboard() {
     auditHistoryQuery.refetch()
     alertsQuery.refetch()
   }
+
   if (isLoading) {
     return (
       <div className="space-y-6">
@@ -77,7 +81,7 @@ export function ComplianceDashboard() {
     return (
       <div className="rounded-2xl border border-red-200 bg-red-50 p-6">
         <h2 className="text-lg font-semibold text-red-800 mb-2">Error loading compliance data</h2>
-        <p className="text-sm text-red-700">{error}</p>
+        <p className="text-sm text-red-700">{error}</p>       
       </div>
     )
   }
@@ -90,9 +94,9 @@ export function ComplianceDashboard() {
     )
   }
 
-  const scoreColor = overview.overall_score >= 80 ? 'text-emerald-600' : 
+  const scoreColor = overview.overall_score >= 80 ? 'text-emerald-600' :
                      overview.overall_score >= 50 ? 'text-amber-600' : 'text-red-600'
-  const scoreBg = overview.overall_score >= 80 ? 'bg-emerald-50' : 
+  const scoreBg = overview.overall_score >= 80 ? 'bg-emerald-50' :
                   overview.overall_score >= 50 ? 'bg-amber-50' : 'bg-red-50'
 
   return (
@@ -101,18 +105,33 @@ export function ComplianceDashboard() {
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold text-foreground">Compliance Dashboard</h1>
-          <p className="text-sm text-muted-foreground">
+          <p className="text-sm text-muted-foreground">       
             Monitor DPDP compliance, ABDM integration, and consent status
           </p>
         </div>
-        <div className={`${scoreBg} rounded-xl px-4 py-2 flex items-center gap-3`}>
-          <Shield className={`h-5 w-5 ${scoreColor}`} />
-          <div>
-            <p className="text-xs text-muted-foreground">Overall Score</p>
-            <p className={`text-lg font-bold ${scoreColor}`}>{overview.overall_score}%</p>
+        <div className="flex items-center gap-3">
+          <button
+            onClick={() => setShowConfigScheduler(!showScheduler)}
+            className="px-4 py-2 bg-background border border-border rounded-xl text-sm font-medium hover:bg-muted transition-colors flex items-center gap-2"
+          >
+            <Calendar className="h-4 w-4" />
+            {showScheduler ? "Hide Scheduler" : "Manage Schedules"}
+          </button>
+          <div className={`${scoreBg} rounded-xl px-4 py-2 flex items-center gap-3`}>
+            <Shield className={`h-5 w-5 ${scoreColor}`} />    
+            <div>
+              <p className="text-xs text-muted-foreground">Overall Score</p>
+              <p className={`text-lg font-bold ${scoreColor}`}>{overview.overall_score}%</p>
+            </div>
           </div>
         </div>
       </div>
+
+      {showScheduler && (
+        <div className="grid grid-cols-1 gap-6 animate-in fade-in slide-in-from-top-4 duration-300">
+          <ScheduleManager />
+        </div>
+      )}
 
       {/* Metric Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -130,7 +149,7 @@ export function ComplianceDashboard() {
             <span className="text-xs font-medium">Consent Rate</span>
           </div>
           <p className="text-2xl font-bold">{overview.consent_stats.collection_rate}%</p>
-          <p className="text-xs text-muted-foreground">
+          <p className="text-xs text-muted-foreground">       
             {overview.consent_stats.consent_granted} granted / {overview.consent_stats.consent_pending} pending
           </p>
         </div>
@@ -141,7 +160,7 @@ export function ComplianceDashboard() {
             <span className="text-xs font-medium">DPDP Compliance</span>
           </div>
           <p className="text-2xl font-bold">{overview.dpdp_metrics.compliance_rate}%</p>
-          <p className="text-xs text-muted-foreground">
+          <p className="text-xs text-muted-foreground">       
             {overview.dpdp_metrics.overall_status}
           </p>
         </div>
@@ -152,19 +171,19 @@ export function ComplianceDashboard() {
             <span className="text-xs font-medium">ABDM Linkage</span>
           </div>
           <p className="text-2xl font-bold">{overview.abdm_metrics.linkage_rate}%</p>
-          <p className="text-xs text-muted-foreground">
-            {overview.abdm_metrics.health_id_linked} linked
+          <p className="text-xs text-muted-foreground">       
+            {overview.abdm_metrics.health_id_linked} linked   
           </p>
         </div>
       </div>
 
       {/* Main Content */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <DPDPMetricsPanel 
-          metrics={overview.dpdp_metrics} 
-          totalPatients={overview.consent_stats.total_patients} 
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6"> 
+        <DPDPMetricsPanel
+          metrics={overview.dpdp_metrics}
+          totalPatients={overview.consent_stats.total_patients}
         />
-        <ABDMStatusPanel metrics={overview.abdm_metrics} />
+        <ABDMStatusPanel metrics={overview.abdm_metrics} />   
       </div>
 
       {/* Alerts and Audit */}
@@ -181,8 +200,8 @@ export function ComplianceDashboard() {
                 </span>
               )}
             </div>
-            <button 
-              onClick={() => setShowConfig(!showConfig)}
+            <button
+              onClick={() => setShowConfig(!showConfig)}      
               className="text-xs text-primary hover:underline font-medium"
             >
               {showConfig ? "Hide Config" : "Configure Alerts"}
@@ -202,13 +221,13 @@ export function ComplianceDashboard() {
             <div className="space-y-3 max-h-[400px] overflow-y-auto pr-1">
               {alerts.map((alert) => (
                 <div key={alert.id} className={`p-3 rounded-xl border border-border flex items-start justify-between gap-3 ${
-                  alert.severity === 'critical' ? 'bg-red-50/30' : 
+                  alert.severity === 'critical' ? 'bg-red-50/30' :
                   alert.severity === 'warning' ? 'bg-amber-50/30' : 'bg-blue-50/30'
                 }`}>
                   <div className="flex-1">
                     <div className="flex items-center gap-2 mb-1">
                       <span className={`h-2 w-2 rounded-full ${
-                        alert.severity === 'critical' ? 'bg-red-500' : 
+                        alert.severity === 'critical' ? 'bg-red-500' :
                         alert.severity === 'warning' ? 'bg-amber-500' : 'bg-blue-500'
                       }`} />
                       <p className="text-sm font-semibold text-foreground">{alert.title}</p>
@@ -218,12 +237,12 @@ export function ComplianceDashboard() {
                       {new Date(alert.created_at).toLocaleString()}
                     </p>
                   </div>
-                  <button 
+                  <button
                     onClick={() => handleResolveAlert(alert.id)}
                     className="p-1.5 text-muted-foreground hover:text-emerald-600 hover:bg-emerald-50 rounded-lg transition-colors"
                     title="Mark as Resolved"
                   >
-                    <CheckCircle className="h-4 w-4" />
+                    <CheckCircle className="h-4 w-4" />       
                   </button>
                 </div>
               ))}
@@ -235,7 +254,10 @@ export function ComplianceDashboard() {
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6"> 
-        {/* Recent Audit History */}        <div className="rounded-2xl border border-border bg-card p-5 shadow-soft">
+        <ScheduledReports />
+
+        {/* Recent Audit History */}
+        <div className="rounded-2xl border border-border bg-card p-5 shadow-soft">
           <div className="flex items-center gap-2 text-sm font-medium text-foreground mb-4">
             <FileText className="h-4 w-4 text-muted-foreground" />
             Recent Audit History

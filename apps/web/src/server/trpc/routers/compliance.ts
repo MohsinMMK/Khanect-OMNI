@@ -251,5 +251,85 @@ export const complianceRouter = router({
 
       if (error) throw error
       return { success: true }
-    }),
-  })
+      }),
+
+      /**
+      * Get audit schedules
+      * Accessible by: admin only
+      */
+      auditSchedules: roleProcedure(['admin'])
+      .input(z.object({}).optional())
+      .query(async ({ ctx }): Promise<{ data: any[] }> => {
+      if (!ctx.tenantId) throw new Error('Unauthorized')
+
+      const { data, error } = await ctx.supabase
+        .from('compliance_audit_schedules')
+        .select('*')
+        .eq('tenant_id', ctx.tenantId)
+        .order('created_at', { ascending: false })
+
+      if (error) throw error
+      return { data: data || [] }
+      }),
+
+      /**
+      * Get report schedules
+      * Accessible by: admin only
+      */
+      reportSchedules: roleProcedure(['admin'])
+      .input(z.object({}).optional())
+      .query(async ({ ctx }): Promise<{ data: any[] }> => {
+      if (!ctx.tenantId) throw new Error('Unauthorized')
+
+      const { data, error } = await ctx.supabase
+        .from('compliance_report_schedules')
+        .select('*')
+        .eq('tenant_id', ctx.tenantId)
+        .order('created_at', { ascending: false })
+
+      if (error) throw error
+      return { data: data || [] }
+      }),
+
+      /**
+      * Get schedule jobs execution history
+      * Accessible by: admin only
+      */
+      scheduleJobs: roleProcedure(['admin'])
+      .input(z.object({
+      type: z.enum(['audit', 'report']).optional(),
+      limit: z.number().int().min(1).max(100).default(10),
+      }))
+      .query(async ({ ctx, input }): Promise<{ data: any[] }> => {
+      if (!ctx.tenantId) throw new Error('Unauthorized')
+
+      let query = ctx.supabase
+        .from('compliance_schedule_jobs')
+        .select('*')
+        .eq('tenant_id', ctx.tenantId)
+        .order('created_at', { ascending: false })
+        .limit(input.limit)
+
+      if (input.type) {
+        query = query.eq('schedule_type', input.type)
+      }
+
+      const { data, error } = await query
+
+      if (error) throw error
+      return { data: data || [] }
+      }),
+
+      /**
+      * Run a schedule immediately
+      * Accessible by: admin only
+      */
+      runScheduleNow: roleProcedure(['admin'])
+      .input(z.object({ scheduleId: z.string().uuid() }))
+      .mutation(async ({ ctx, input }): Promise<{ success: boolean }> => {
+      if (!ctx.tenantId) throw new Error('Unauthorized')
+
+      // In a real implementation this would trigger a background job
+      return { success: true }
+      }),
+      })
