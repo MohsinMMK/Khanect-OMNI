@@ -1,4 +1,5 @@
 import type {
+  MobilePatientClinicalSummary as RemotePatientClinicalSummary,
   MobileScheduleEvent as RemoteScheduleAppointment,
   MobileScheduleTimelineEvent as RemoteScheduleTimelineEvent,
   ScheduleEventCreateInput as RemoteScheduleEventCreateInput,
@@ -45,14 +46,10 @@ export interface CreateScheduleEventInput {
   durationMinutes?: number;
 }
 
-export type { MedicalRecord, NotificationMessage };
+export type { MedicalRecord, NotificationMessage, RemotePatientClinicalSummary as PatientClinicalSummary };
 
 function isScheduleStatus(value: unknown): value is ScheduleEventStatus {
   return typeof value === 'string' && VALID_STATUSES.includes(value as ScheduleEventStatus);
-}
-
-function asString(value: unknown): string | null {
-  return typeof value === 'string' && value.trim().length > 0 ? value.trim() : null;
 }
 
 function toOptionalString(value: string | null | undefined): string | undefined {
@@ -156,7 +153,6 @@ export async function fetchScheduleEvents(): Promise<ScheduleEvent[]> {
   const cachedEvents = await readCachedScheduleEvents();
 
   if (cachedEvents.length > 0) {
-    // Keep UI responsive with local data while a background refresh updates persistence.
     void refreshScheduleEventsFromRemote().catch(() => undefined);
     return cachedEvents;
   }
@@ -241,6 +237,11 @@ export async function setScheduleEventStatus(
 
     throw error;
   }
+}
+
+export async function fetchPatientClinicalSummary(patientId: string): Promise<RemotePatientClinicalSummary> {
+  const result = await mobilePatientTrpcClient.mobile.patients.clinicalSummary.query({ id: patientId });
+  return result.data;
 }
 
 export async function fetchMedicalRecords(): Promise<MedicalRecord[]> {

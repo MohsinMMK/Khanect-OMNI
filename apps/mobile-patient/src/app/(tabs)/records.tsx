@@ -4,7 +4,18 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Plus, ChevronRight } from 'lucide-react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { format } from 'date-fns';
-import { fetchMedicalRecords, type MedicalRecord } from '../../lib/api';
+import {
+  fetchMedicalRecords,
+  fetchPatientClinicalSummary,
+  type MedicalRecord,
+} from '../../lib/api';
+import {
+  LOADING_CLINICAL_SUMMARY_STATE,
+  loadClinicalSummaryCardState,
+  resolvePatientRecordId,
+  type ClinicalSummaryCardState,
+} from '../../lib/clinical-summary';
+import { useAuthStore } from '../../stores/authStore';
 
 const categoryIcons: Record<MedicalRecord['category'], string> = {
   'Lab Results': 'LAB',
@@ -13,18 +24,81 @@ const categoryIcons: Record<MedicalRecord['category'], string> = {
   Report: 'DOC',
 };
 
+function ClinicalSummaryCard({ state }: { state: ClinicalSummaryCardState }) {
+  const toneClasses: Record<ClinicalSummaryCardState['kind'], string> = {
+    loading: 'border-blue-100 bg-blue-50',
+    ready: 'border-emerald-100 bg-emerald-50',
+    'consent-required': 'border-amber-200 bg-amber-50',
+    unavailable: 'border-gray-200 bg-white',
+    error: 'border-rose-200 bg-rose-50',
+  };
+
+  return (
+    <View className={`mb-5 rounded-3xl border p-5 ${toneClasses[state.kind]}`}>
+      <View className="gap-2">
+        <Text className="text-lg font-semibold text-gray-900">{state.title}</Text>
+        <Text className="text-sm leading-6 text-gray-600">{state.description}</Text>
+      </View>
+
+      {state.kind === 'ready' ? (
+        <View className="mt-4 gap-4">
+          <View className="rounded-2xl bg-white/80 p-4">
+            <Text className="text-xs font-semibold uppercase tracking-wide text-emerald-700">
+              Read-only overview
+            </Text>
+            <Text className="mt-2 text-sm leading-6 text-gray-700">{state.summary.summary}</Text>
+          </View>
+
+          {state.highlights.length > 0 ? (
+            <View className="flex-row flex-wrap gap-2">
+              {state.highlights.map((highlight) => (
+                <View key={highlight} className="rounded-full bg-white px-3 py-2">
+                  <Text className="text-xs font-medium text-gray-700">{highlight}</Text>
+                </View>
+              ))}
+            </View>
+          ) : null}
+
+          {state.metadata.length > 0 ? (
+            <View className="flex-row flex-wrap gap-3">
+              {state.metadata.map((entry) => (
+                <Text key={entry} className="text-xs text-gray-500">
+                  {entry}
+                </Text>
+              ))}
+            </View>
+          ) : null}
+
+          <Text className="text-xs leading-5 text-gray-500">{state.summary.disclaimer}</Text>
+        </View>
+      ) : null}
+    </View>
+  );
+}
+
 export default function RecordsScreen() {
   const router = useRouter();
+  const { user } = useAuthStore();
   const [records, setRecords] = useState<MedicalRecord[]>([]);
   const [refreshing, setRefreshing] = useState(false);
   const [activeFilter, setActiveFilter] = useState<'All' | MedicalRecord['category']>('All');
+  const [clinicalSummaryState, setClinicalSummaryState] =
+    useState<ClinicalSummaryCardState>(LOADING_CLINICAL_SUMMARY_STATE);
+
+  const patientRecordId = useMemo(() => resolvePatientRecordId(user), [user]);
 
   const loadRecords = useCallback(async () => {
-    const nextRecords = await fetchMedicalRecords();
+    const [nextRecords, nextClinicalSummaryState] = await Promise.all([
+      fetchMedicalRecords(),
+      loadClinicalSummaryCardState(patientRecordId, fetchPatientClinicalSummary),
+    ]);
+
     setRecords(nextRecords);
-  }, []);
+    setClinicalSummaryState(nextClinicalSummaryState);
+  }, [patientRecordId]);
 
   useEffect(() => {
+    setClinicalSummaryState(LOADING_CLINICAL_SUMMARY_STATE);
     void loadRecords();
   }, [loadRecords]);
 
@@ -51,22 +125,24 @@ export default function RecordsScreen() {
         showsVerticalScrollIndicator={false}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
       >
-        <View className="py-6 flex-row items-center justify-between">
+        <View className="flex-row items-center justify-between py-6">
           <Text className="text-2xl font-bold text-gray-900">Medical Records</Text>
-          <TouchableOpacity className="bg-primary-600 rounded-full p-2" onPress={() => router.push('/records/upload')}>
+          <TouchableOpacity className="rounded-full bg-primary-600 p-2" onPress={() => router.push('/records/upload')}>
             <Plus color="white" size={24} />
           </TouchableOpacity>
         </View>
 
-        <View className="flex-row gap-2 mb-4">
+        <ClinicalSummaryCard state={clinicalSummaryState} />
+
+        <View className="mb-4 flex-row gap-2">
           {(['All', 'Lab Results', 'Prescription', 'Imaging'] as const).map((filterName, index) => (
             <TouchableOpacity
               key={filterName}
               onPress={() => setActiveFilter(filterName)}
-              className={`px-4 py-2 rounded-full ${
+              className={`rounded-full px-4 py-2 ${
                 activeFilter === filterName || (index === 0 && activeFilter === 'All')
                   ? 'bg-primary-600'
-                  : 'bg-white border border-gray-200'
+                  : 'border border-gray-200 bg-white'
               }`}
             >
               <Text className={`font-medium ${activeFilter === filterName ? 'text-white' : 'text-gray-700'}`}>
@@ -78,16 +154,16 @@ export default function RecordsScreen() {
 
         <View className="mb-6">
           {filteredRecords.map((record) => (
-            <TouchableOpacity key={record.id} className="bg-white rounded-xl border border-gray-100 p-4 mb-3 flex-row items-center">
-              <View className="w-12 h-12 rounded-xl bg-gray-100 items-center justify-center mr-3">
+            <TouchableOpacity key={record.id} className="mb-3 flex-row items-center rounded-xl border border-gray-100 bg-white p-4">
+              <View className="mr-3 h-12 w-12 items-center justify-center rounded-xl bg-gray-100">
                 <Text className="text-xs font-semibold text-gray-600">{categoryIcons[record.category]}</Text>
               </View>
               <View className="flex-1">
                 <Text className="text-base font-semibold text-gray-900">{record.title}</Text>
-                <View className="flex-row items-center gap-2 mt-1">
-                  <Text className="text-gray-500 text-sm">{record.category}</Text>
+                <View className="mt-1 flex-row items-center gap-2">
+                  <Text className="text-sm text-gray-500">{record.category}</Text>
                   <Text className="text-gray-300">|</Text>
-                  <Text className="text-gray-500 text-sm">{format(new Date(record.uploadedAt), 'MMM d, yyyy')}</Text>
+                  <Text className="text-sm text-gray-500">{format(new Date(record.uploadedAt), 'MMM d, yyyy')}</Text>
                 </View>
               </View>
               <ChevronRight color="#9ca3af" size={20} />
