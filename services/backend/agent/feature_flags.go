@@ -6,6 +6,14 @@ import (
 	"strings"
 )
 
+type AgentAccessLevel string
+
+const (
+	AgentAccessNone AgentAccessLevel = "none"
+	AgentAccessRead AgentAccessLevel = "read"
+	AgentAccessFull AgentAccessLevel = "full"
+)
+
 // FeatureFlags holds all feature flag configurations
 type FeatureFlags struct {
 	VoiceEnabled      bool
@@ -34,29 +42,70 @@ func LoadFeatureFlagsFromEnv() FeatureFlags {
 
 // IsAgentEnabled checks if a specific agent type is enabled for a role
 func (f *FeatureFlags) IsAgentEnabled(agentType string, role CompatRole) bool {
+	return f.AgentAccessLevel(agentType, role) != AgentAccessNone
+}
+
+func (f *FeatureFlags) AgentAccessLevel(agentType string, role CompatRole) AgentAccessLevel {
 	switch agentType {
 	case "voice":
-		return f.VoiceEnabled
+		if f.VoiceEnabled {
+			return AgentAccessFull
+		}
+		return AgentAccessNone
 	case "clinical":
 		if !f.ClinicalEnabled {
-			return false
+			return AgentAccessNone
 		}
-		return role == CompatRoleProvider || role == CompatRoleNurse || role == CompatRoleAdmin
+		switch role {
+		case CompatRolePatient:
+			return AgentAccessRead
+		case CompatRoleProvider, CompatRoleNurse, CompatRoleAdmin:
+			return AgentAccessFull
+		default:
+			return AgentAccessNone
+		}
 	case "billing":
 		if !f.BillingEnabled {
-			return false
+			return AgentAccessNone
 		}
-		return role == CompatRoleStaff || role == CompatRoleProvider || role == CompatRoleAdmin
+		switch role {
+		case CompatRolePatient, CompatRoleProvider, CompatRoleNurse:
+			return AgentAccessRead
+		case CompatRoleStaff, CompatRoleAdmin:
+			return AgentAccessFull
+		default:
+			return AgentAccessNone
+		}
 	case "compliance":
-		return f.ComplianceEnabled && role == CompatRoleAdmin
+		if !f.ComplianceEnabled {
+			return AgentAccessNone
+		}
+		switch role {
+		case CompatRoleProvider:
+			return AgentAccessRead
+		case CompatRoleAdmin:
+			return AgentAccessFull
+		default:
+			return AgentAccessNone
+		}
+	case "triage", "booking":
+		return AgentAccessFull
 	default:
-		return false
+		return AgentAccessNone
 	}
 }
 
 // IsMockMode returns true if AI_PROVIDER_MODE is "mock"
 func (f *FeatureFlags) IsMockMode() bool {
 	return f.AIProviderMode == "mock"
+}
+
+func (f *FeatureFlags) CanUseAgentTool(agentType string, role CompatRole, readOnly bool) bool {
+	access := f.AgentAccessLevel(agentType, role)
+	if access == AgentAccessFull {
+		return true
+	}
+	return access == AgentAccessRead && readOnly
 }
 
 func getBoolEnv(key string, defaultVal bool) bool {

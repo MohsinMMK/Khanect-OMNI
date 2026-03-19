@@ -64,6 +64,10 @@ func (s *Service) QueryAgent(ctx context.Context, w http.ResponseWriter, req *ht
 	}
 
 	agentName := selectQueryAgentName(queryReq.Context, queryReq.Query)
+	if !canQueryAgent(agentName, NormalizeCompatRole(identity.Role), s.featureFlags) {
+		writeError(w, http.StatusForbidden, "AuthorizationError", "Agent access denied")
+		return
+	}
 	runtime := s.queryRuntime
 	if runtime == nil {
 		runtime = &DeterministicQueryRuntime{}
@@ -74,6 +78,7 @@ func (s *Service) QueryAgent(ctx context.Context, w http.ResponseWriter, req *ht
 		writeError(w, http.StatusInternalServerError, "InternalError", "failed to generate agent response")
 		return
 	}
+	s.auditClinicalMutations(ctx, identity, queryReq, response)
 	writeJSON(w, http.StatusOK, response)
 }
 
@@ -101,6 +106,10 @@ func (s *Service) QueryAgentStream(ctx context.Context, w http.ResponseWriter, r
 	}
 
 	agentName := selectQueryAgentName(queryReq.Context, queryReq.Query)
+	if !canQueryAgent(agentName, NormalizeCompatRole(identity.Role), s.featureFlags) {
+		writeError(w, http.StatusForbidden, "AuthorizationError", "Agent access denied")
+		return
+	}
 	runtime := s.queryRuntime
 	if runtime == nil {
 		runtime = &DeterministicQueryRuntime{}
@@ -110,7 +119,7 @@ func (s *Service) QueryAgentStream(ctx context.Context, w http.ResponseWriter, r
 	w.Header().Set("Cache-Control", "no-cache")
 	w.Header().Set("Connection", "keep-alive")
 
-	if _, err := runtime.Stream(ctx, identity, agentName, *queryReq, func(chunk StreamChunk) error {
+	response, err := runtime.Stream(ctx, identity, agentName, *queryReq, func(chunk StreamChunk) error {
 		data, err := json.Marshal(chunk)
 		if err != nil {
 			return err
@@ -122,7 +131,8 @@ func (s *Service) QueryAgentStream(ctx context.Context, w http.ResponseWriter, r
 			flusher.Flush()
 		}
 		return nil
-	}); err != nil {
+	})
+	if err != nil {
 		errorChunk, marshalErr := json.Marshal(StreamChunk{
 			Type:  "error",
 			Error: "failed to generate agent response",
@@ -131,6 +141,7 @@ func (s *Service) QueryAgentStream(ctx context.Context, w http.ResponseWriter, r
 			_, _ = fmt.Fprintf(w, "data: %s\n\n", errorChunk)
 		}
 	}
+	s.auditClinicalMutations(ctx, identity, queryReq, response)
 	_, _ = io.WriteString(w, "data: [DONE]\n\n")
 	if flusher, ok := w.(http.Flusher); ok {
 		flusher.Flush()

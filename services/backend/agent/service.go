@@ -13,6 +13,7 @@ import (
 type Service struct {
 	db                  *sqldb.Database
 	repo                AgentStore
+	featureFlags        FeatureFlags
 	toolCatalog         *ToolCatalog
 	triage              *TriageEngine
 	appointmentAdapter  AppointmentService
@@ -22,6 +23,7 @@ type Service struct {
 	livekitConfig       *LiveKitConfig
 	livekitAgent        *LiveKitAgent
 	voiceSessionManager *VoiceSessionManager
+	auditWriter         AgentAuditWriter
 	startedAt           time.Time
 }
 
@@ -37,6 +39,7 @@ func initService() (*Service, error) {
 		return nil, err
 	}
 	breakers := NewCircuitBreakers(LoadCircuitBreakerConfig(), nil)
+	featureFlags := LoadFeatureFlagsFromEnv()
 	sttConfig, err := LoadSTTConfigFromEnv()
 	if err != nil {
 		return nil, err
@@ -65,7 +68,8 @@ func initService() (*Service, error) {
 	return &Service{
 		db:                  dbAgent,
 		repo:                repo,
-		toolCatalog:         NewToolCatalog(),
+		featureFlags:        featureFlags,
+		toolCatalog:         NewToolCatalog(featureFlags),
 		triage:              triageEngine,
 		appointmentAdapter:  appointmentAdapter,
 		queryRuntime:        queryRuntime,
@@ -74,6 +78,7 @@ func initService() (*Service, error) {
 		livekitConfig:       livekitConfig,
 		livekitAgent:        livekitAgent,
 		voiceSessionManager: sessionManager,
+		auditWriter:         NewAgentAuditWriter(dbAgent),
 		startedAt:           time.Now().UTC(),
 	}, nil
 }

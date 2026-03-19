@@ -8,6 +8,8 @@ type ToolDefinition struct {
 	Name           string
 	Description    string
 	RequiredRole   CompatRole
+	AllowedRoles   []CompatRole
+	AgentType      string
 	ReadOnly       bool
 	Category       string
 	RiskLevel      string
@@ -29,16 +31,24 @@ func (t ToolDefinition) ToInfo() ToolInfo {
 
 type ToolCatalog struct {
 	tools []ToolDefinition
+	flags FeatureFlags
 }
 
-func NewToolCatalog() *ToolCatalog {
-	return &ToolCatalog{tools: defaultTools()}
+func NewToolCatalog(flags ...FeatureFlags) *ToolCatalog {
+	catalogFlags := LoadFeatureFlagsFromEnv()
+	if len(flags) > 0 {
+		catalogFlags = flags[0]
+	}
+	return &ToolCatalog{
+		tools: defaultTools(),
+		flags: catalogFlags,
+	}
 }
 
 func (c *ToolCatalog) List(role CompatRole, category string, readOnly *bool) []ToolInfo {
 	var filtered []ToolInfo
 	for _, tool := range c.tools {
-		if roleRank(role) < roleRank(tool.RequiredRole) {
+		if !c.canAccessTool(tool, role) {
 			continue
 		}
 		if category != "" && tool.Category != category {
@@ -53,6 +63,15 @@ func (c *ToolCatalog) List(role CompatRole, category string, readOnly *bool) []T
 	return filtered
 }
 
+func (c *ToolCatalog) Definition(name string) (ToolDefinition, bool) {
+	for _, tool := range c.tools {
+		if tool.Name == name {
+			return tool, true
+		}
+	}
+	return ToolDefinition{}, false
+}
+
 func (c *ToolCatalog) Categories() []string {
 	set := map[string]struct{}{}
 	for _, tool := range c.tools {
@@ -65,6 +84,19 @@ func (c *ToolCatalog) Categories() []string {
 	}
 	sort.Strings(categories)
 	return categories
+}
+
+func (c *ToolCatalog) canAccessTool(tool ToolDefinition, role CompatRole) bool {
+	if len(tool.AllowedRoles) > 0 && !hasRole(role, tool.AllowedRoles) {
+		return false
+	}
+	if tool.AgentType != "" && !c.flags.CanUseAgentTool(tool.AgentType, role, tool.ReadOnly) {
+		return false
+	}
+	if len(tool.AllowedRoles) == 0 && tool.AgentType == "" && roleRank(role) < roleRank(tool.RequiredRole) {
+		return false
+	}
+	return true
 }
 
 func (c *ToolCatalog) Stats() map[string]any {
@@ -98,6 +130,15 @@ func roleRank(role CompatRole) int {
 	}
 }
 
+func hasRole(role CompatRole, allowed []CompatRole) bool {
+	for _, candidate := range allowed {
+		if role == candidate {
+			return true
+		}
+	}
+	return false
+}
+
 func defaultTools() []ToolDefinition {
 	return []ToolDefinition{
 		{Name: "assess_symptoms", Description: "Assess symptom urgency without diagnosis. Returns urgency level, routing recommendation, and red flags.", RequiredRole: CompatRolePatient, ReadOnly: true, Category: "triage", RiskLevel: "medium", SafetyTags: []string{"read_only", "medical_triage"}, TimeoutSeconds: 30},
@@ -109,8 +150,18 @@ func defaultTools() []ToolDefinition {
 		{Name: "get_patient_bookings", Description: "Get list of patient's appointments", RequiredRole: CompatRolePatient, ReadOnly: true, Category: "booking", RiskLevel: "low", SafetyTags: []string{"read_only", "booking"}, TimeoutSeconds: 30},
 		{Name: "check_slot_availability", Description: "Check whether a booking slot is available by date/time metadata", RequiredRole: CompatRolePatient, ReadOnly: true, Category: "booking", RiskLevel: "low", SafetyTags: []string{"read_only", "booking"}, TimeoutSeconds: 30},
 		{Name: "get_patient_count", Description: "Get total patient count for the current tenant", RequiredRole: CompatRoleStaff, ReadOnly: true, Category: "patients", RiskLevel: "low", SafetyTags: []string{"read_only", "tenant_scoped"}, TimeoutSeconds: 30},
-		{Name: "calculate_gst", Description: "Calculate GST split (CGST/SGST or IGST) for a taxable amount", RequiredRole: CompatRoleStaff, ReadOnly: true, Category: "billing", RiskLevel: "low", SafetyTags: []string{"read_only", "billing"}, TimeoutSeconds: 30},
-		{Name: "lookup_icd11_code", Description: "Lookup likely ICD-11 codes from symptom or condition text", RequiredRole: CompatRoleProvider, ReadOnly: true, Category: "clinical_coding", RiskLevel: "medium", SafetyTags: []string{"read_only", "clinical_reference"}, TimeoutSeconds: 30},
-		{Name: "check_drug_interactions", Description: "Check known drug interactions between two medicines", RequiredRole: CompatRoleProvider, ReadOnly: true, Category: "medication_safety", RiskLevel: "medium", SafetyTags: []string{"read_only", "medication"}, TimeoutSeconds: 30},
+		{Name: "view_clinical_summary", Description: "View a clinical summary for an allowed patient scope", AgentType: "clinical", ReadOnly: true, Category: "clinical", RiskLevel: "medium", SafetyTags: []string{"read_only", "clinical"}, TimeoutSeconds: 30},
+		{Name: "summarize_lab_results", Description: "Summarize recent lab results for an allowed patient scope", AgentType: "clinical", ReadOnly: true, Category: "clinical", RiskLevel: "medium", SafetyTags: []string{"read_only", "clinical"}, TimeoutSeconds: 30},
+		{Name: "record_care_note", Description: "Record a non-prescribing clinical care note", AgentType: "clinical", AllowedRoles: []CompatRole{CompatRoleNurse, CompatRoleProvider, CompatRoleAdmin}, ReadOnly: false, Category: "clinical", RiskLevel: "high", SafetyTags: []string{"mutation", "clinical"}, TimeoutSeconds: 30},
+		{Name: "record_vitals", Description: "Record or update patient vitals for an allowed patient scope", AgentType: "clinical", AllowedRoles: []CompatRole{CompatRoleNurse, CompatRoleProvider, CompatRoleAdmin}, ReadOnly: false, Category: "clinical", RiskLevel: "high", SafetyTags: []string{"mutation", "clinical", "vitals"}, TimeoutSeconds: 30},
+		{Name: "update_care_plan", Description: "Create or update a non-prescribing patient care plan", AgentType: "clinical", AllowedRoles: []CompatRole{CompatRoleNurse, CompatRoleProvider, CompatRoleAdmin}, ReadOnly: false, Category: "clinical", RiskLevel: "high", SafetyTags: []string{"mutation", "clinical", "care_plan"}, TimeoutSeconds: 30},
+		{Name: "review_care_plan", Description: "Review and finalize a care plan update before completion", AgentType: "clinical", AllowedRoles: []CompatRole{CompatRoleProvider, CompatRoleAdmin}, ReadOnly: false, Category: "clinical", RiskLevel: "high", SafetyTags: []string{"mutation", "clinical", "care_plan_review"}, TimeoutSeconds: 30},
+		{Name: "lookup_icd11_code", Description: "Lookup likely ICD-11 codes from symptom or condition text", AgentType: "clinical", AllowedRoles: []CompatRole{CompatRoleProvider, CompatRoleAdmin}, ReadOnly: true, Category: "clinical_coding", RiskLevel: "medium", SafetyTags: []string{"read_only", "clinical_reference"}, TimeoutSeconds: 30},
+		{Name: "check_drug_interactions", Description: "Check known drug interactions between medicines", AgentType: "clinical", AllowedRoles: []CompatRole{CompatRoleProvider, CompatRoleAdmin}, ReadOnly: true, Category: "medication_safety", RiskLevel: "medium", SafetyTags: []string{"read_only", "medication"}, TimeoutSeconds: 30},
+		{Name: "calculate_gst", Description: "Calculate GST split (CGST/SGST or IGST) for a taxable amount", AllowedRoles: []CompatRole{CompatRoleStaff, CompatRoleAdmin}, ReadOnly: true, Category: "billing", RiskLevel: "low", SafetyTags: []string{"read_only", "billing"}, TimeoutSeconds: 30},
+		{Name: "get_invoice_status", Description: "Get invoice, payment, and balance status for an allowed billing scope", AgentType: "billing", ReadOnly: true, Category: "billing", RiskLevel: "low", SafetyTags: []string{"read_only", "billing"}, TimeoutSeconds: 30},
+		{Name: "create_invoice_draft", Description: "Create a draft invoice for billing operations", AgentType: "billing", AllowedRoles: []CompatRole{CompatRoleStaff, CompatRoleAdmin}, ReadOnly: false, Category: "billing", RiskLevel: "high", SafetyTags: []string{"mutation", "billing"}, TimeoutSeconds: 30},
+		{Name: "get_compliance_report", Description: "View compliance findings and consent posture for an allowed tenant scope", AgentType: "compliance", ReadOnly: true, Category: "compliance", RiskLevel: "medium", SafetyTags: []string{"read_only", "compliance"}, TimeoutSeconds: 30},
+		{Name: "run_compliance_audit", Description: "Run a compliance audit and generate remediation items", AgentType: "compliance", AllowedRoles: []CompatRole{CompatRoleAdmin}, ReadOnly: false, Category: "compliance", RiskLevel: "high", SafetyTags: []string{"mutation", "compliance"}, TimeoutSeconds: 30},
 	}
 }

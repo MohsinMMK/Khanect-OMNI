@@ -8,6 +8,27 @@ import (
 	"github.com/google/uuid"
 )
 
+func canQueryAgent(agentName string, role CompatRole, flags FeatureFlags) bool {
+	agentType := restrictedAgentType(agentName)
+	if agentType == "" {
+		return true
+	}
+	return flags.IsAgentEnabled(agentType, role)
+}
+
+func restrictedAgentType(agentName string) string {
+	switch normalizeAgentName(agentName) {
+	case "clinical_copilot":
+		return "clinical"
+	case "billing_copilot":
+		return "billing"
+	case "compliance_copilot":
+		return "compliance"
+	default:
+		return ""
+	}
+}
+
 func selectQueryAgentName(context map[string]any, query string) string {
 	if context != nil {
 		if rawAgent, ok := context["agent_name"].(string); ok && strings.TrimSpace(rawAgent) != "" {
