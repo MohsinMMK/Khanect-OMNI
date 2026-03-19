@@ -125,6 +125,25 @@ Phases 1-7 complete. Phases 9-10 superseded by Phase 11. **Phases 11-17 complete
   - Full test coverage: 15/15 tests passing
   - All TypeScript checks pass
 
+- **Phase 17 — Compliance Agent Implementation (complete):**
+  - Role-based access: Provider READ, Admin FULL
+  - Backend compliance tools (6 total): `get_compliance_report`, `get_consent_audit_log`, `verify_dpdp_compliance`, `check_abdm_status`, `generate_compliance_report`, `run_compliance_audit`
+  - Compliance audit logging: Extended `audit.go` with compliance mutation tracking
+  - Provider compliance copilot: `ProviderComplianceCopilotSidebar` with consent status, DPDP indicators, ABDM status
+  - Admin compliance dashboard: Full dashboard at `/compliance` with metrics, DPDP panel, ABDM panel, audit report generator
+  - tRPC compliance router: Read endpoints (provider/admin), Admin-only mutations (tenantOverview, runAudit, generateReport, auditHistory)
+  - Schema updates: `ConsentStatus`, `DPDPCompliance`, `ABDMStatus`, `PatientComplianceSummary` in api-client
+  - Access contract tests: 5 test functions covering role matrix (Provider READ / Admin FULL)
+  - Full test coverage: 25/25 UAT tests passing
+  - TypeScript: All checks pass
+
+- **Phase 18 — Mobile & Compliance Enhancement (planned):**
+  - Mobile patient compliance view: DPDP right to access in mobile app
+  - Mobile patient billing view: Invoice/payment summary in mobile app
+  - Automated compliance alerts: Daily scans, push notifications, email alerts
+  - Scheduled audits and reports: Daily/weekly/monthly automation with email delivery
+  - Status: 3 waves planned (18-01, 18-02, 18-03), ready for execution
+
 ### Remaining work
 - **Phase 11 device testing:** Test voice flow on physical device with development build (Expo Go unsupported)
 - **Phase 11 infra:** Add `LIVEKIT_URL`, `LIVEKIT_API_KEY`, `LIVEKIT_API_SECRET` to GitHub Secrets and K8s secrets after LiveKit Cloud setup
@@ -332,11 +351,11 @@ pnpm --filter @khanect/web run build
 ```
 
 ### Test expectations
-- **web:** 39 Vitest files / 218 tests currently pass, including dashboard, provider, settings, routing, security, token, schedule, fulfillment, and statistics coverage
+- **web:** 39+ Vitest files / 230+ tests currently pass, including dashboard, provider, settings, routing, security, token, schedule, fulfillment, statistics, and compliance coverage
 - **mobile-patient:** 2 test files / 6 tests (sync worker replay, reconciliation telemetry)
 - **mobile-staff:** 4 test files / 35 tests (token storage, sync worker, replay, reconciliation telemetry)
 - **shared:** 4 test files (validators, env-loader, web-command-env, release-readiness)
-- **backend Go:** 16 test files across domain services + 14 agent test files (22 tests covering config, tokens, intent classification, pipeline, WAV helpers, agent lifecycle)
+- **backend Go:** 16 test files across domain services + 15 agent test files (30+ tests covering config, tokens, intent classification, pipeline, WAV helpers, agent lifecycle, billing access, compliance access)
 - All should pass clean
 
 ## Conventions

@@ -30,7 +30,7 @@ cd services/backend && encore run                # Backend + AI
 
 # Verification (MUST run before claiming done)
 pnpm nx run-many -t lint,typecheck,test,build --all
-pnpm --filter @khanect/web exec vitest run       # 218 tests
+pnpm --filter @khanect/web exec vitest run       # 230+ tests
 pnpm run preflight:release                       # Release blockers
 
 # Backend
@@ -49,7 +49,7 @@ encore check --tests                             # Schema check
 | `apps/web/src/features/` | Domain modules (auth, billing, patients, schedule, etc.) |
 | `apps/web/src/lib/` | Service modules (auth, errors, supabase, trpc) |
 | `apps/web/src/components/ui/` | Reusable UI (shadcn/Base UI) |
-| `services/backend/agent/` | AI voice/chat service (26 files + 14 tests) |
+| `services/backend/agent/` | AI voice/chat service (26 files + 15 tests, including billing/compliance access) |
 | `packages/api-client/` | Zod schemas, tRPC types |
 | `supabase/migrations/` | PostgreSQL migrations |
 
@@ -59,8 +59,8 @@ encore check --tests                             # Schema check
 | `CLAUDE.md` | Architecture & operating guide |
 | `.planning/codebase/` | Deep docs: STACK, ARCHITECTURE, STRUCTURE, CONVENTIONS, TESTING, CONCERNS |
 | `.planning/PROJECT.md` | Project overview |
-| `.planning/ROADMAP.md` | Phases 1-15+ roadmap |
-| `.planning/STATE.md` | Current state (Phase 11 complete, Phase 12 next) |
+| `.planning/ROADMAP.md` | Phases 1-18+ roadmap |
+| `.planning/STATE.md` | Current state (Phase 17 complete, Phase 18 planned) |
 | `docs/reference/` | UI/design system (colors, spacing, typography, components, motion) |
 | `docs/auth/` | Authentication architecture |
 | `docs/security/` | Security guides |
@@ -171,17 +171,55 @@ pnpm nx run-many -t lint,typecheck,test,build --all
 | Phase 13 (Adapters & Observability) | ✅ Complete — Prometheus metrics, Sentry, service adapters |
 | Phase 15 (Clinical Agent) | ✅ Complete — Role-based access, consent, audit, provider sidebar |
 | **Milestone v2.16** | ✅ **Archived** — See `.planning/milestones/v2.16-ROADMAP.md` |
-| Phase 16 (Billing Agent) | 🔄 Planned — Ready for execution |
+| Phase 16 (Billing Agent) | ✅ **Complete** — Backend access, patient self-read, staff copilot |
+| Phase 17 (Compliance Agent) | ✅ **Complete** — Backend tools, provider copilot, admin dashboard |
+| **Milestone v2.17** | ✅ **Complete** — All agent types (Triage, Booking, Clinical, Billing, Compliance) |
+| Phase 18 (Mobile & Compliance) | 🔄 **Planned** — Mobile compliance/billing views, automated alerts, scheduled audits |
 | Self-hosted Supabase | ✅ Operational on DOKS BLR1 |
 | CI/CD | ✅ 57% faster builds |
 | OpenFGA Enforcement | ⏸️ Blocked — server not deployed |
 | Mobile EAS Credentials | ⏸️ Blocked — pending Apple/Google accounts |
 
 ### Test Status
-- **Web:** 42+ files, 230+ tests passing (includes clinical/billing service tests)
+- **Web:** 42+ files, 230+ tests passing (includes clinical/billing/compliance service tests)
 - **Backend Go:** 32+ files, 230+ tests passing (includes agent access tests)
 - **Mobile Patient:** 3+ files, 10+ tests
 - **Mobile Staff:** 4 files, 35 tests
+
+---
+
+## Agent Architecture
+
+### Implemented Agents
+
+| Agent | Access Level | Key Features |
+|-------|--------------|--------------|
+| **Triage** | All roles FULL | Symptom assessment, department routing, urgency detection |
+| **Booking** | All roles FULL | Appointment search, booking, cancellation, slot availability |
+| **Clinical** | Patient READ, Nurse/Provider/Admin FULL | Patient records, lab summaries, care plans, vitals |
+| **Billing** | Patient/Nurse/Provider READ, Staff/Admin FULL | Invoices, payments, insurance, GST calculation |
+| **Compliance** | Provider READ, Admin FULL | Consent audit, DPDP checks, ABDM verification, reports |
+
+### Compliance Agent (Phase 17 Complete)
+
+**Backend Tools:**
+- `get_compliance_report` — View compliance findings for tenant/patient scope
+- `get_consent_audit_log` — Retrieve consent collection history
+- `verify_dpdp_compliance` — Check DPDP Act 2023 compliance status
+- `check_abdm_status` — Verify ABDM integration and Health ID linkage
+- `generate_compliance_report` — Generate comprehensive audit report (Admin only)
+- `run_compliance_audit` — Execute compliance audit with remediation items (Admin only)
+
+**Access Control:**
+- **Provider READ:** Can view compliance reports, consent status, DPDP indicators, ABDM status for assigned patients
+- **Admin FULL:** Can run audits, generate reports, view tenant-wide compliance dashboard
+- **Other roles:** No compliance access
+
+**Key Files:**
+- Backend: `services/backend/agent/tools.go`, `compliance_access_test.go`
+- Services: `apps/web/src/lib/compliance/service.ts`, `admin-service.ts`
+- Components: `apps/web/src/features/compliance/components/`
+- tRPC: `apps/web/src/server/trpc/routers/compliance.ts`
 
 ---
 
