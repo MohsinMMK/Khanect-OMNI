@@ -58,6 +58,7 @@ import {
   Info as PhosphorInfo,
   Key as PhosphorKey,
   Laptop as PhosphorLaptop,
+  Link as PhosphorLink,
   MagnifyingGlass as PhosphorMagnifyingGlass,
   MapPin as PhosphorMapPin,
   Minus as PhosphorMinus,
@@ -70,6 +71,7 @@ import {
   Pencil as PhosphorPencil,
   Phone as PhosphorPhone,
   Pill as PhosphorPill,
+  Play as PhosphorPlay,
   Plus as PhosphorPlus,
   Printer as PhosphorPrinter,
   Pulse as PhosphorPulse,
@@ -193,7 +195,10 @@ export const InfoIcon = createIcon(PhosphorInfo);
 export const Key = createIcon(PhosphorKey);
 export const LaptopIcon = createIcon(PhosphorLaptop);
 export const LayoutDashboardIcon = createIcon(PhosphorSquaresFour);
+export const Link2 = createIcon(PhosphorLink);
+export const Loader2 = createIcon(PhosphorSpinnerGap);
 export const Loader2Icon = createIcon(PhosphorSpinnerGap);
+export const Play = createIcon(PhosphorPlay);
 export const LogOut = createIcon(PhosphorSignOut);
 export const Mail = createIcon(PhosphorEnvelope);
 export const MapPin = createIcon(PhosphorMapPin);

@@ -6,6 +6,16 @@ import {
   checkDPDPCompliance,
   checkABDMStatus,
 } from '@/lib/compliance/service'
+import {
+  getTenantComplianceOverview,
+  runComplianceAudit,
+  generateComplianceReport,
+  getAuditHistory,
+  type TenantComplianceOverview,
+  type ComplianceAuditResult,
+  type ComplianceReport,
+  type AuditHistoryEntry,
+} from '@/lib/compliance/admin-service'
 import type { 
   PatientComplianceSummary, 
   ConsentStatus, 
@@ -84,5 +94,76 @@ export const complianceRouter = router({
       }
 
       return checkABDMStatus(ctx.supabase, ctx.tenantId, input.patientId)
+    }),
+
+  // Admin-only endpoints
+
+  /**
+   * Get tenant-wide compliance overview
+   * Accessible by: admin only
+   */
+  tenantOverview: roleProcedure(['admin'])
+    .input(z.object({}).optional())
+    .query(async ({ ctx }): Promise<{ data: TenantComplianceOverview }> => {
+      if (!ctx.tenantId || !ctx.userId) {
+        throw new Error('Unauthorized')
+      }
+
+      return getTenantComplianceOverview(ctx.supabase, ctx.tenantId)
+    }),
+
+  /**
+   * Run a compliance audit
+   * Accessible by: admin only
+   */
+  runAudit: roleProcedure(['admin'])
+    .input(z.object({ auditType: z.enum(['dpdp', 'abdm', 'full']) }))
+    .mutation(async ({ ctx, input }): Promise<{ data: ComplianceAuditResult }> => {
+      if (!ctx.tenantId || !ctx.userId) {
+        throw new Error('Unauthorized')
+      }
+
+      return runComplianceAudit(ctx.supabase, ctx.tenantId, input.auditType, ctx.userId)
+    }),
+
+  /**
+   * Generate compliance report
+   * Accessible by: admin only
+   */
+  generateReport: roleProcedure(['admin'])
+    .input(z.object({
+      format: z.enum(['json', 'csv']),
+      dateRange: z.object({
+        from: z.string().datetime(),
+        to: z.string().datetime(),
+      }).optional(),
+    }))
+    .mutation(async ({ ctx, input }): Promise<{ data: ComplianceReport }> => {
+      if (!ctx.tenantId || !ctx.userId) {
+        throw new Error('Unauthorized')
+      }
+
+      return generateComplianceReport(ctx.supabase, ctx.tenantId, {
+        format: input.format,
+        dateRange: input.dateRange,
+        executedBy: ctx.userId,
+      })
+    }),
+
+  /**
+   * Get audit history
+   * Accessible by: admin only
+   */
+  auditHistory: roleProcedure(['admin'])
+    .input(z.object({
+      limit: z.number().int().min(1).max(100).default(10),
+      offset: z.number().int().min(0).default(0),
+    }))
+    .query(async ({ ctx, input }): Promise<{ data: AuditHistoryEntry[]; total: number }> => {
+      if (!ctx.tenantId) {
+        throw new Error('Unauthorized')
+      }
+
+      return getAuditHistory(ctx.supabase, ctx.tenantId, input.limit, input.offset)
     }),
 })
