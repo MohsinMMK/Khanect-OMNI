@@ -75,7 +75,9 @@ import {
   Pulse as PhosphorPulse,
   ShareNetwork as PhosphorShareNetwork,
   Shield as PhosphorShield,
+  ShieldCheck as PhosphorShieldCheck,
   ShieldSlash as PhosphorShieldSlash,
+  ShieldWarning as PhosphorShieldWarning,
   SignOut as PhosphorSignOut,
   Siren as PhosphorSiren,
   SlidersHorizontal as PhosphorSlidersHorizontal,
@@ -220,7 +222,9 @@ export const SettingsIcon = createIcon(PhosphorGearSix);
 export const Share2 = createIcon(PhosphorShareNetwork);
 export const SidebarSimple = createIcon(PhosphorSidebarSimple);
 export const Shield = createIcon(PhosphorShield);
+export const ShieldCheck = createIcon(PhosphorShieldCheck);
 export const ShieldOff = createIcon(PhosphorShieldSlash);
+export const ShieldWarning = createIcon(PhosphorShieldWarning);
 export const Siren = createIcon(PhosphorSiren);
 export const SlidersHorizontal = createIcon(PhosphorSlidersHorizontal);
 export const Smartphone = createIcon(PhosphorDeviceMobile);

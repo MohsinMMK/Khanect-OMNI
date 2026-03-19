@@ -1,14 +1,15 @@
 "use client"
 
 import { createContext, useContext, useState, type ReactNode } from "react"
-import { Calendar, CreditCardIcon, Sparkles } from "@/components/icons/phosphor"
+import { Calendar, CreditCardIcon, Shield, Sparkles } from "@/components/icons/phosphor"
 import { ProviderClinicalCopilotSidebar } from "@/features/provider/components/ProviderClinicalCopilotSidebar"
+import { ProviderComplianceCopilotSidebar, type ProviderComplianceCopilotContext } from "@/features/provider/components/ProviderComplianceCopilotSidebar"
 import { StaffBillingCopilotSidebar } from "@/features/staff/components/StaffBillingCopilotSidebar"
 import { cn } from "@/lib/utils"
 import { CalendarSidebar } from "./CalendarSidebar"
 
 export type PersonaType = "admin" | "provider" | "facilities" | "fulfillment"
-export type RightSidebarPanel = "calendar" | "clinical-copilot" | "billing-copilot"
+export type RightSidebarPanel = "calendar" | "clinical-copilot" | "billing-copilot" | "compliance-copilot"
 export type ProviderClinicalCopilotSource = "worklist" | "patient-detail"
 export type StaffBillingCopilotSource = "patient-search" | "billing-dashboard"
 
@@ -33,6 +34,8 @@ export interface StaffBillingCopilotContext {
   summary?: string
 }
 
+export type ProviderComplianceCopilotSource = "patient-detail" | "provider-dashboard"
+
 interface RightSidebarDrawerProps {
   persona: PersonaType
 }
@@ -42,6 +45,7 @@ interface RightSidebarDrawerState {
   panel: RightSidebarPanel
   clinicalContext: ProviderClinicalCopilotContext | null
   billingContext: StaffBillingCopilotContext | null
+  complianceContext: ProviderComplianceCopilotContext | null
 }
 
 interface RightSidebarDrawerContextValue {
@@ -52,6 +56,8 @@ interface RightSidebarDrawerContextValue {
   toggleClinicalCopilot: (context?: ProviderClinicalCopilotContext) => void
   openBillingCopilot: (context: StaffBillingCopilotContext) => void
   toggleBillingCopilot: (context?: StaffBillingCopilotContext) => void
+  openComplianceCopilot: (context: ProviderComplianceCopilotContext) => void
+  toggleComplianceCopilot: (context?: ProviderComplianceCopilotContext) => void
   closeDrawer: () => void
 }
 
@@ -67,6 +73,10 @@ const DEFAULT_STAFF_BILLING_COPILOT_CONTEXT: StaffBillingCopilotContext = {
     "Open the billing copilot from the patient search or billing dashboard to preload patient billing details.",
 }
 
+const DEFAULT_PROVIDER_COMPLIANCE_COPILOT_CONTEXT: ProviderComplianceCopilotContext = {
+  source: "provider-dashboard",
+}
+
 const RightSidebarDrawerContext = createContext<RightSidebarDrawerContextValue | null>(null)
 
 export function RightSidebarDrawerProvider({ children }: { children: ReactNode }) {
@@ -75,6 +85,7 @@ export function RightSidebarDrawerProvider({ children }: { children: ReactNode }
     panel: "calendar",
     clinicalContext: null,
     billingContext: null,
+    complianceContext: null,
   })
 
   const openCalendar = () => {
@@ -108,6 +119,7 @@ export function RightSidebarDrawerProvider({ children }: { children: ReactNode }
       panel: "clinical-copilot",
       clinicalContext: context,
       billingContext: null,
+      complianceContext: null,
     })
   }
 
@@ -139,6 +151,7 @@ export function RightSidebarDrawerProvider({ children }: { children: ReactNode }
       panel: "billing-copilot",
       clinicalContext: null,
       billingContext: context,
+      complianceContext: null,
     })
   }
 
@@ -164,6 +177,38 @@ export function RightSidebarDrawerProvider({ children }: { children: ReactNode }
     })
   }
 
+  const openComplianceCopilot = (context: ProviderComplianceCopilotContext) => {
+    setState({
+      isOpen: true,
+      panel: "compliance-copilot",
+      clinicalContext: null,
+      billingContext: null,
+      complianceContext: context,
+    })
+  }
+
+  const toggleComplianceCopilot = (context?: ProviderComplianceCopilotContext) => {
+    setState((current) => {
+      const nextComplianceContext =
+        context ?? current.complianceContext ?? DEFAULT_PROVIDER_COMPLIANCE_COPILOT_CONTEXT
+
+      if (current.isOpen && current.panel === "compliance-copilot") {
+        return {
+          ...current,
+          isOpen: false,
+          complianceContext: nextComplianceContext,
+        }
+      }
+
+      return {
+        ...current,
+        isOpen: true,
+        panel: "compliance-copilot",
+        complianceContext: nextComplianceContext,
+      }
+    })
+  }
+
   const closeDrawer = () => {
     setState((current) => ({
       ...current,
@@ -181,6 +226,8 @@ export function RightSidebarDrawerProvider({ children }: { children: ReactNode }
         toggleClinicalCopilot,
         openBillingCopilot,
         toggleBillingCopilot,
+        openComplianceCopilot,
+        toggleComplianceCopilot,
         closeDrawer,
       }}
     >
@@ -200,12 +247,14 @@ export function useRightSidebarDrawer() {
 }
 
 export function RightSidebarDrawer({ persona }: RightSidebarDrawerProps) {
-  const { state, toggleCalendar, toggleClinicalCopilot, toggleBillingCopilot, closeDrawer } = useRightSidebarDrawer()
+  const { state, toggleCalendar, toggleClinicalCopilot, toggleBillingCopilot, toggleComplianceCopilot, closeDrawer } = useRightSidebarDrawer()
   const isCalendarActive = state.isOpen && state.panel === "calendar"
   const isClinicalCopilotActive = state.isOpen && state.panel === "clinical-copilot"
   const isBillingCopilotActive = state.isOpen && state.panel === "billing-copilot"
+  const isComplianceCopilotActive = state.isOpen && state.panel === "compliance-copilot"
   const clinicalContext = state.clinicalContext ?? DEFAULT_PROVIDER_CLINICAL_COPILOT_CONTEXT
   const billingContext = state.billingContext ?? DEFAULT_STAFF_BILLING_COPILOT_CONTEXT
+  const complianceContext = state.complianceContext ?? DEFAULT_PROVIDER_COMPLIANCE_COPILOT_CONTEXT
 
   return (
     <>
@@ -272,6 +321,25 @@ export function RightSidebarDrawer({ persona }: RightSidebarDrawerProps) {
             <CreditCardIcon className="h-4 w-4" />
           </button>
         ) : null}
+
+        {persona === "provider" ? (
+          <button
+            type="button"
+            onClick={() => toggleComplianceCopilot()}
+            aria-pressed={isComplianceCopilotActive}
+            className={cn(
+              "flex items-center justify-center",
+              "h-8 w-8 rounded-md",
+              "transition-colors",
+              isComplianceCopilotActive
+                ? "bg-indigo-100 text-indigo-700"
+                : "text-muted-foreground hover:bg-muted hover:text-foreground"
+            )}
+            title={isComplianceCopilotActive ? "Close compliance copilot" : "Open compliance copilot"}
+          >
+            <Shield className="h-4 w-4" />
+          </button>
+        ) : null}
       </div>
 
       <div
@@ -285,6 +353,8 @@ export function RightSidebarDrawer({ persona }: RightSidebarDrawerProps) {
         <div className="h-full w-full">
           {persona === "provider" && isClinicalCopilotActive ? (
             <ProviderClinicalCopilotSidebar context={clinicalContext} onClose={closeDrawer} />
+          ) : persona === "provider" && isComplianceCopilotActive ? (
+            <ProviderComplianceCopilotSidebar context={complianceContext} onClose={closeDrawer} />
           ) : (persona === "admin" || persona === "fulfillment") && isBillingCopilotActive ? (
             <StaffBillingCopilotSidebar context={billingContext} onClose={closeDrawer} />
           ) : (

@@ -280,6 +280,50 @@ export const abdmHealthRecordsFetchInputSchema = z.object({
   date_to: z.string().datetime().optional(),
 })
 
+// Compliance schemas
+export const consentStatusSchema = z.object({
+  patient_id: z.string().uuid(),
+  status: z.enum(['granted', 'pending', 'revoked', 'expired']),
+  date: z.string().datetime().optional(),
+  type: z.string().optional(),
+  version: z.string().optional(),
+  purpose: z.string().optional(),
+})
+
+export const dpdpComplianceSchema = z.object({
+  retention_compliant: z.boolean(),
+  access_logs_available: z.boolean(),
+  last_audit_date: z.string().datetime().optional(),
+  findings: z.array(z.string()).optional(),
+  overall_status: z.enum(['compliant', 'non_compliant', 'partial']),
+})
+
+export const abdmStatusSchema = z.object({
+  health_id_linked: z.boolean(),
+  health_id: z.string().optional(),
+  linkage_date: z.string().datetime().optional(),
+  fhir_compliant: z.boolean(),
+  consent_manager_status: z.enum(['active', 'inactive', 'pending']),
+})
+
+export const patientComplianceSummarySchema = z.object({
+  patient_id: z.string().uuid(),
+  consent: consentStatusSchema,
+  dpdp: dpdpComplianceSchema,
+  abdm: abdmStatusSchema,
+  generated_at: z.string().datetime(),
+})
+
+export const complianceSummaryInputSchema = z.object({
+  patient_id: z.string().uuid(),
+})
+
+export type ConsentStatus = z.infer<typeof consentStatusSchema>
+export type DPDPCompliance = z.infer<typeof dpdpComplianceSchema>
+export type ABDMStatus = z.infer<typeof abdmStatusSchema>
+export type PatientComplianceSummary = z.infer<typeof patientComplianceSummarySchema>
+export type ComplianceSummaryInput = z.infer<typeof complianceSummaryInputSchema>
+
 export type ScheduleEventsListInput = z.infer<typeof scheduleEventsListInputSchema>
 export type ScheduleEventCreateInput = z.infer<typeof scheduleEventCreateInputSchema>
 export type ScheduleEventUpdateInput = z.infer<typeof scheduleEventUpdateInputSchema>
