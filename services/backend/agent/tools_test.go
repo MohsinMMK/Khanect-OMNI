@@ -39,11 +39,14 @@ func TestToolCatalogFiltersByCategoryAndReadOnly(t *testing.T) {
 	readOnly := true
 	tools := catalog.List(CompatRoleAdmin, "billing", &readOnly)
 
-	if len(tools) != 2 {
-		t.Fatalf("len(tools) = %d, want 2", len(tools))
+	// calculate_gst + get_invoice_status + get_payment_history + verify_insurance = 4
+	if len(tools) != 4 {
+		t.Fatalf("len(tools) = %d, want 4", len(tools))
 	}
 	assertContainsTool(t, tools, "calculate_gst")
 	assertContainsTool(t, tools, "get_invoice_status")
+	assertContainsTool(t, tools, "get_payment_history")
+	assertContainsTool(t, tools, "verify_insurance")
 }
 
 func TestToolCatalogCategoriesSorted(t *testing.T) {
