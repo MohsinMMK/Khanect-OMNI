@@ -1,5 +1,7 @@
 import { View, Text, TouchableOpacity } from 'react-native';
 import { Calendar, MapPin, User } from 'lucide-react-native';
+import { voiceAnalytics } from '../../lib/analytics/voice';
+import { VoiceErrorType, createVoiceError, reportVoiceError } from '../../lib/errors';
 import type { BookingPayload } from '../../types/voice';
 
 interface BookingConfirmationProps {
@@ -13,6 +15,38 @@ export function BookingConfirmation({
   onConfirm,
   onCancel,
 }: BookingConfirmationProps) {
+  const handleConfirm = () => {
+    try {
+      // Track booking confirmation
+      voiceAnalytics.trackBookingConfirmed();
+      onConfirm();
+    } catch (error) {
+      // Report error to analytics but don't block user
+      reportVoiceError(
+        createVoiceError(
+          VoiceErrorType.UNKNOWN_ERROR,
+          'Booking confirmation failed',
+          error instanceof Error ? error : undefined
+        )
+      );
+      onConfirm();
+    }
+  };
+
+  const handleCancel = () => {
+    try {
+      onCancel();
+    } catch (error) {
+      reportVoiceError(
+        createVoiceError(
+          VoiceErrorType.UNKNOWN_ERROR,
+          'Booking cancellation failed',
+          error instanceof Error ? error : undefined
+        )
+      );
+      onCancel();
+    }
+  };
   return (
     <View className="absolute bottom-0 left-0 right-0 bg-white rounded-t-3xl p-6 shadow-lg">
       <Text className="text-lg font-bold text-gray-900 mb-4">
@@ -46,13 +80,13 @@ export function BookingConfirmation({
       <View className="flex-row gap-3">
         <TouchableOpacity
           className="flex-1 bg-gray-100 rounded-xl py-3 items-center"
-          onPress={onCancel}
+          onPress={handleCancel}
         >
           <Text className="text-base font-semibold text-gray-700">Cancel</Text>
         </TouchableOpacity>
         <TouchableOpacity
           className="flex-1 bg-primary-600 rounded-xl py-3 items-center"
-          onPress={onConfirm}
+          onPress={handleConfirm}
         >
           <Text className="text-base font-semibold text-white">Confirm</Text>
         </TouchableOpacity>
