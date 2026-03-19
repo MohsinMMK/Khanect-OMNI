@@ -27,7 +27,7 @@ func TestRecordUsage_CostCalculation(t *testing.T) {
 
 	// Google pricing: $0.30/1M input = $0.0003/1K, $2.50/1M output = $0.0025/1K
 	// For 1000 input + 500 output: (1000/1000)*0.03 + (500/1000)*0.25 = 0.03 + 0.125 = 0.155 cents
-	tracker.RecordUsage(ctx, "tenant-123", "session-456", ProviderGoogle, "gemini-2.5-flash", 1000, 500, "test_op", 100)
+	tracker.RecordUsage(ctx, "tenant-123", "session-456", LLMProvider(ProviderGoogle), "gemini-2.5-flash", 1000, 500, "test_op", 100)
 
 	record := tracker.records[0]
 	expectedCost := 0.03 + 0.125 // 0.155 cents
@@ -44,8 +44,8 @@ func TestGetDailyUsage(t *testing.T) {
 	today := time.Now().UTC().Format("2006-01-02")
 
 	// Record usage
-	tracker.RecordUsage(ctx, "tenant-123", "session-456", ProviderGoogle, "gemini", 1000, 1000, "op1", 100)
-	tracker.RecordUsage(ctx, "tenant-123", "session-457", ProviderGoogle, "gemini", 2000, 2000, "op2", 100)
+	tracker.RecordUsage(ctx, "tenant-123", "session-456", LLMProvider(ProviderGoogle), "gemini", 1000, 1000, "op1", 100)
+	tracker.RecordUsage(ctx, "tenant-123", "session-457", LLMProvider(ProviderGoogle), "gemini", 2000, 2000, "op2", 100)
 
 	// Check daily aggregate
 	daily := tracker.GetDailyUsage("tenant-123", today)
@@ -70,7 +70,7 @@ func TestGetTotalCostCents(t *testing.T) {
 	now := time.Now().UTC()
 	yesterday := now.Add(-24 * time.Hour)
 
-	tracker.RecordUsage(ctx, "tenant-123", "session-1", ProviderGoogle, "gemini", 1000, 1000, "op", 100)
+	tracker.RecordUsage(ctx, "tenant-123", "session-1", LLMProvider(ProviderGoogle), "gemini", 1000, 1000, "op", 100)
 
 	total := tracker.GetTotalCostCents("tenant-123", yesterday, now.Add(time.Hour))
 	if total <= 0 {
@@ -93,7 +93,7 @@ func TestRecordUsage_Concurrent(t *testing.T) {
 	for i := 0; i < 10; i++ {
 		go func(idx int) {
 			sessionID := uuid.New().String()
-			tracker.RecordUsage(ctx, "tenant-123", sessionID, ProviderGoogle, "gemini", 100, 100, "op", 10)
+			tracker.RecordUsage(ctx, "tenant-123", sessionID, LLMProvider(ProviderGoogle), "gemini", 100, 100, "op", 10)
 			done <- true
 		}(i)
 	}
@@ -111,7 +111,7 @@ func TestRecordUsage_Concurrent(t *testing.T) {
 
 func TestDefaultPricing(t *testing.T) {
 	// Verify Google pricing is set
-	googlePricing := defaultPricing[ProviderGoogle]
+	googlePricing := defaultPricing[LLMProvider(ProviderGoogle)]
 	if googlePricing.InputTokenCostCents != 0.03 {
 		t.Errorf("Expected Google input cost 0.03, got %f", googlePricing.InputTokenCostCents)
 	}

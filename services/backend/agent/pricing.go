@@ -7,13 +7,9 @@ import (
 )
 
 // LLMProvider represents supported LLM providers
-type LLMProvider string
+// Uses Provider* constants from genkit.go to avoid redeclaration
 
-const (
-	ProviderGoogle    LLMProvider = "google"
-	ProviderOpenAI    LLMProvider = "openai"
-	ProviderAnthropic LLMProvider = "anthropic"
-)
+type LLMProvider string
 
 // PricingConfig holds per-provider pricing (cents per 1K tokens)
 type PricingConfig struct {
@@ -22,15 +18,16 @@ type PricingConfig struct {
 }
 
 var defaultPricing = map[LLMProvider]PricingConfig{
-	ProviderGoogle: {
+	// Use constants from genkit.go (cast to LLMProvider)
+	LLMProvider(ProviderGoogle): {
 		InputTokenCostCents:  0.03, // $0.30 per 1M tokens = $0.0003 per 1K
 		OutputTokenCostCents: 0.25, // $2.50 per 1M tokens = $0.0025 per 1K
 	},
-	ProviderOpenAI: {
+	LLMProvider("openai"): {
 		InputTokenCostCents:  0.15, // Placeholder
 		OutputTokenCostCents: 0.60, // Placeholder
 	},
-	ProviderAnthropic: {
+	LLMProvider(ProviderAnthropic): {
 		InputTokenCostCents:  0.80, // Placeholder
 		OutputTokenCostCents: 2.40, // Placeholder
 	},
