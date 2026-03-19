@@ -890,11 +890,17 @@ FEC                     ↓
 
 ## Phase 17: Compliance Agent Implementation
 
-**Status:** `planned`
+**Status:** `completed` ✅
 **Goal:** Implement Compliance Agent with role-appropriate access: Provider READ, Admin FULL.
 
 **Requirements**:
-- `COMP-01` Compliance role matrix and access-level enforcement
-- `COMP-02` Consent audit and DPDP compliance tools
-- `COMP-03` ABDM compliance verification
-- `COMP-04` Audit report generation for administrators
+- ✅ `COMP-01` Compliance role matrix and access-level enforcement
+- ✅ `COMP-02` Consent audit and DPDP compliance tools
+- ✅ `COMP-03` ABDM compliance verification
+- ✅ `COMP-04` Audit report generation for administrators
+
+**Deliverables**:
+- Backend: Compliance tools (6 tools), access contract, audit logging
+- Provider UI: Compliance copilot sidebar with consent/DPDP/ABDM status
+- Admin UI: Full compliance dashboard at /compliance with metrics, audit reports
+- tRPC: compliance router with read (provider) and mutate (admin) endpoints

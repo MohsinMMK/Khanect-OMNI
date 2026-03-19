@@ -76,9 +76,9 @@ Client (web/mobile) -> /api/trpc -> tRPC routers -> service modules (lib/) -> Su
 
 `auth`, `tenant`, `rbac`, `patients`, `appointments`, `billing`, `inventory`, `reports`, `abdm`, `jobs`, `security`, `observability`, `agent` - each with its own `migrations/` directory.
 
-## Current State (2026-03-18)
+## Current State (2026-03-19)
 
-Phases 1-7 complete. Phases 9-10 (voice session/context, Sarvam clients) superseded by Phase 11. **Phase 11 complete** — LiveKit voice gateway backend + mobile UI deployed to staging. The Go `agent` service exposes LiveKit-based voice endpoints under `/api/ai/*`. Mobile patient app has LiveKit voice UI (VoiceButton FAB, voice-call screen, booking confirmation). OpenFGA parity gaps are closed. Mobile apps use typed shared contract. **CI/CD fully optimized** - 57% faster builds with NX affected. **Node.js 24 opt-in fix applied** to all workflows. Recent work:
+Phases 1-7 complete. Phases 9-10 superseded by Phase 11. **Phases 11-17 complete** — LiveKit voice, Escalation & Safety, Adapters & Observability, Clinical Agent, Billing Agent, and Compliance Agent all implemented. Current milestone **v2.17 complete**. All agent types (Triage, Booking, Clinical, Billing, Compliance) now available with proper role-based access. OpenFGA parity gaps closed. Mobile apps use typed shared contract. **CI/CD fully optimized** - 57% faster builds with NX affected. Recent work:
 
 - **Phase 11 — LiveKit Voice Gateway (backend complete, deployed to staging):**
   - Replaced raw WebSocket voice gateway with LiveKit SFU architecture (WebRTC transport)
@@ -108,6 +108,22 @@ Phases 1-7 complete. Phases 9-10 (voice session/context, Sarvam clients) superse
   - `synthesizeResponse`, `handleUtterance`, `processAudioLoop` updated to thread `audioPublisher` through
 - Production deploy workflow ready, staging infra fully operational
 - CI/CD optimized: 2 runners × 3GB, NX affected builds, ~12min total
+
+- **Phase 15 — Clinical Agent Access (complete):**
+  - Role-based access: Patient READ, Nurse/Provider/Admin FULL
+  - Backend: `AgentAccessLevel()` with clinical permissions
+  - Patient self-read: `getPatientClinicalSummary()` with consent verification
+  - Provider copilot: `ProviderClinicalCopilotSidebar` with contextual preload
+  - Audit logging for all clinical access
+  - 10/10 UAT tests passed
+
+- **Phase 16 — Billing Agent Implementation (complete):**
+  - Role-based access: Patient/Nurse/Provider READ, Staff/Admin FULL
+  - Backend billing tools: `get_invoice_status`, `get_payment_history`, `verify_insurance`, `create_invoice_draft`, `process_payment`
+  - Patient self-read billing: `getPatientBillingSummary()` with balance, invoices, payments
+  - Staff billing copilot: `StaffBillingCopilotSidebar` for admin/fulfillment personas
+  - Full test coverage: 15/15 tests passing
+  - All TypeScript checks pass
 
 ### Remaining work
 - **Phase 11 device testing:** Test voice flow on physical device with development build (Expo Go unsupported)
