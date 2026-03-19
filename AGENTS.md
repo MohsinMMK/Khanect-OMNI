@@ -168,16 +168,19 @@ pnpm nx run-many -t lint,typecheck,test,build --all
 | Phases 1-7 | ✅ Complete |
 | Phase 11 (LiveKit Voice) | ✅ Complete — backend + mobile UI on staging |
 | Phase 12 (Escalation & Safety) | ✅ Complete — P0 detection, emergency UI, safety guardrails |
+| Phase 13 (Adapters & Observability) | ✅ Complete — Prometheus metrics, Sentry, service adapters |
+| Phase 15 (Clinical Agent) | ✅ Complete — Role-based access, consent, audit, provider sidebar |
+| **Milestone v2.16** | ✅ **Archived** — See `.planning/milestones/v2.16-ROADMAP.md` |
+| Phase 16 (Billing Agent) | 🔄 Planned — Ready for execution |
 | Self-hosted Supabase | ✅ Operational on DOKS BLR1 |
 | CI/CD | ✅ 57% faster builds |
-| Phase 13 (Adapters & Observability) | 🔄 Next up |
 | OpenFGA Enforcement | ⏸️ Blocked — server not deployed |
 | Mobile EAS Credentials | ⏸️ Blocked — pending Apple/Google accounts |
 
 ### Test Status
-- **Web:** 39 files, 218+ tests passing
-- **Backend Go:** 30 files, 200+ tests passing
-- **Mobile Patient:** 2 files, 6 tests
+- **Web:** 42+ files, 230+ tests passing (includes clinical/billing service tests)
+- **Backend Go:** 32+ files, 230+ tests passing (includes agent access tests)
+- **Mobile Patient:** 3+ files, 10+ tests
 - **Mobile Staff:** 4 files, 35 tests
 
 ---

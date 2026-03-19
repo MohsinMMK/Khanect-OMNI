@@ -49,7 +49,7 @@ Each sub-agent is a specialized module that the orchestrator can invoke. Sub-age
 |-------|---------|----------|---------|--------|
 | **Triage Agent** | Symptom assessment, urgency scoring, department routing | Patient voice call, chat message, receptionist handoff | Urgency score, recommended department, escalation flag | Implemented |
 | **Booking Agent** | Appointment CRUD, slot availability, rescheduling, cancellation | Triage routing, patient direct request, receptionist action | Confirmed appointment, calendar update, SMS/WhatsApp notification | Implemented |
-| **Clinical Agent** | Patient history lookup, medication checks, lab result summaries | Doctor/nurse query, pre-appointment prep, clinical decision support | Patient summary, drug interactions, lab trends, ABDM record fetch | Planned |
+| **Clinical Agent** | Patient history lookup, medication checks, lab result summaries | Doctor/nurse query, pre-appointment prep, clinical decision support | Patient summary, drug interactions, lab trends, ABDM record fetch | **Implemented** (v2.16) |
 | **Billing Agent** | Invoice generation, payment status, insurance verification | Post-appointment billing, patient balance inquiry, receptionist billing action | Invoice, payment receipt, outstanding balance, insurance claim status | Planned |
 | **Compliance Agent** | ABDM compliance checks, consent audit, DPDP Act validation, data retention | Admin audit request, automated compliance scan, pre-report validation | Compliance report, consent status, violation alerts, remediation actions | Planned |
 
