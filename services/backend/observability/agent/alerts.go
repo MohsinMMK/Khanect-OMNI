@@ -60,5 +60,4 @@
 //	        annotations:
 //	          summary: "No voice sessions detected"
 //	          description: "Verify voice service is operational"
-//
 package agent
