@@ -517,9 +517,9 @@ Implement service adapters for voice booking, finalize mobile voice experience, 
 | Booking confirmation UI | `apps/mobile-patient/src/components/voice/BookingConfirmation.tsx` | Show slot options from voice |
 | Slot selection | `apps/mobile-patient/src/app/voice-call.tsx` | Display available slots, confirm |
 | Notification prefs | `apps/mobile-patient/src/app/settings/notifications.tsx` | SMS/WhatsApp toggle |
-| Voice session history | `apps/mobile-patient/src/app/voice-history.tsx` | Past voice calls, transcripts |
-| Analytics integration | `apps/mobile-patient/src/lib/analytics/voice.ts` | Track voice usage, completion rates |
-| Error telemetry | `apps/mobile-patient/src/lib/errors/voice.ts` | Sentry integration for voice errors |
+| Voice session history | `apps/mobile-patient/src/app/voice-history.tsx` | Past voice calls, transcripts | ✅ Complete |
+| Analytics integration | `apps/mobile-patient/src/lib/analytics/voice.ts` | Track voice usage, completion rates | ✅ Complete |
+| Error telemetry | `apps/mobile-patient/src/lib/errors/voice.ts` | Sentry integration for voice errors | ✅ Complete |
 | Feature flag UI | `apps/mobile-patient/src/components/FeatureGate.tsx` | Show/hide voice button per flags |
 
 ### Voice-to-Booking Flow (Mobile)
@@ -803,7 +803,8 @@ Phase 15+ (Clinical, Billing, Compliance Agents - Future)
 
 - Phases 8-11 completed, Phase 11 superseded the WebSocket transport from 9-10
 - Phase 11 fully complete: backend deployed to staging, mobile LiveKit UI done, TTS audio publish done
-- Phase 13 Plan 02 (Service Adapters) complete. Phase 13 remaining: Observability, Sentry, Feature flags
+- Phase 13 Plans 01-04 complete: Observability Foundation, Service Adapters, Mobile Analytics & UI complete
+- Phase 13 remaining: Sentry backend integration, Feature flags
 - Phase 14 (Exotel) is optional and can be added later without breaking changes
 - Phase 15+ (full agents) extends the platform with new capabilities
 
