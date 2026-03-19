@@ -2,6 +2,20 @@
 gsd_state_version: 1.0
 milestone: v2.16
 milestone_name: milestone
+current_phase: Phase 16 (Planning)
+status: in_progress
+last_updated: "2026-03-19T17:19:07.641Z"
+progress:
+  total_phases: 17
+  completed_phases: 9
+  total_plans: 39
+  completed_plans: 36
+---
+
+---
+gsd_state_version: 1.0
+milestone: v2.16
+milestone_name: milestone
 current_phase: 15
 status: archived
 last_updated: "2026-03-19T20:56:00+05:30"
@@ -22,7 +36,7 @@ See: .planning/PROJECT.md
 
 **Milestone:** v2.17 Billing Agent Implementation
 **Current phase:** Phase 16 (Planning)
-**Status:** Phase 16 planning complete - ready for execution
+**Status:** in_progress
 
 ## Phase 16 Plans
 
@@ -194,7 +208,6 @@ Phase 13 Plan 04 (Mobile Analytics & UI) is complete. Implemented voice analytic
 
 - 2026-03-19: **Phase 15 Execution Update** - Wave 2 consent and audit behavior implemented and verified in web/service tests. Wave 3 provider sidebar attachment completed and verified with focused web tests plus typecheck. Wave 4 patient records summary surface completed and verified with mobile service tests plus typecheck. Backend Encore verification remains blocked by the pre-existing migration ordering issue in `services/backend/agent/migrations/003_agent_audit_log.up.sql`.
 - 2026-03-19: **Phase 15 Planned** - Clinical context captured, research completed, validation strategy created, and four execution plans added for backend access, consent/audit, provider UI, and patient mobile self-read.
-
 
 - 2026-03-19: **Phase 13 Plan 03 Complete** - Error Tracking & Pricing. Sentry integration, LLM usage cost tracking, feature flags with role-based access control.
 - 2026-03-19: **Phase 13 Plan 04 Complete** - Mobile Analytics & UI. Voice analytics tracking, typed error handling, Sentry integration, voice history screen, 8 tests passing.
