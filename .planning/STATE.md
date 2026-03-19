@@ -2,6 +2,20 @@
 gsd_state_version: 1.0
 milestone: v2.16
 milestone_name: milestone
+current_phase: 13
+status: executing
+last_updated: "2026-03-19T06:43:00Z"
+progress:
+  total_phases: 14
+  completed_phases: 8
+  total_plans: 32
+  completed_plans: 31
+---
+
+---
+gsd_state_version: 1.0
+milestone: v2.16
+milestone_name: milestone
 current_phase: Phase 12 (Complete)
 status: completed
 last_updated: "2026-03-18T12:54:07.150Z"
@@ -21,23 +35,26 @@ See: .planning/PROJECT.md
 ## Position
 
 **Milestone:** v1.1 Agent Architecture Implementation
-**Current phase:** Phase 12 (Complete)
-**Status:** Phase 12 Complete - Escalation & Safety implemented. Ready for Adapters & Observability (Phase 13)
+**Current phase:** 13
+**Status:** Executing Phase 13
 
 ## Architecture Decision
 
 **Voice Type:** In-App Voice (LiveKit SFU + WebRTC)
+
 - Patient speaks into mobile app microphone
 - Audio streams via LiveKit room (WebRTC) to backend
 - NOT phone/PSTN based
 - NOT using Exotel for voice
 
 **Audio Flow:**
+
 ```
 Mobile App → LiveKit Room (WebRTC/Opus) → Go Agent (server-sdk-go/v2) → Sarvam STT → Genkit Pipeline → Sarvam TTS → LiveKit Room → Mobile App
 ```
 
 **Key Decisions:**
+
 1. LiveKit SFU replaces gorilla/websocket — production-grade WebRTC infrastructure
 2. LiveKit handles WebRTC, STUN/TURN, codec negotiation, adaptive bitrate
 3. Mobile uses `@livekit/react-native` for room connection
@@ -54,6 +71,7 @@ Mobile App → LiveKit Room (WebRTC/Opus) → Go Agent (server-sdk-go/v2) → Sa
 **Status:** Documented and aligned
 
 **Current Implementation:**
+
 - Patient: Triage/Booking FULL only
 - Nurse: Triage/Booking FULL only
 - Provider: Triage/Booking FULL, Clinical PARTIAL
@@ -61,6 +79,7 @@ Mobile App → LiveKit Room (WebRTC/Opus) → Go Agent (server-sdk-go/v2) → Sa
 - Admin: Triage/Booking FULL, Clinical FULL, Billing PARTIAL
 
 **Target (Product Intent):**
+
 - Patient: + Clinical READ, Billing READ (own data)
 - Nurse: + Clinical FULL, Billing READ
 - Provider: + Clinical FULL, Billing READ
@@ -75,15 +94,23 @@ Mobile App → LiveKit Room (WebRTC/Opus) → Go Agent (server-sdk-go/v2) → Sa
 Previous milestone (v1.0) completed production hardening and OpenFGA rollout readiness.
 
 This milestone implements:
+
 - Phases 8-13: Core voice infrastructure, session management, escalation, observability
 - Phase 14: Exotel integration (deferred)
 - Phase 15+: Full Clinical, Billing, Compliance agents per target matrix
 
-Phases 8-12 are now complete. Phase 12 added escalation and safety systems including P0 emergency keyword detection (12 keywords), frustration tracking (3+ failures), low confidence escalation, jailbreak detection, and mobile emergency UI with 2-second long press confirmation.
+Phases 8-12 are complete. Phase 12 added escalation and safety systems including P0 emergency keyword detection (12 keywords), frustration tracking (3+ failures), low confidence escalation, jailbreak detection, and mobile emergency UI with 2-second long press confirmation.
+
+Phase 13 Plan 02 (Service Adapters) is complete. Created voice-friendly service adapters for appointments and patients to support voice-based booking flows:
+- appointments/agent_adapter.go with FindAvailableSlots, CreateBookingFromVoice, GetPatientUpcomingAppointments, CancelBookingFromVoice
+- patients/agent_adapter.go with GetPatientForVoice, FindPatientByPhone, GetPatientHistory, VerifyPatientIdentity
+- VoiceSlotInfo and VoicePatientContext structures for voice-optimized data representation
+- All methods maintain tenant isolation and return voice-friendly error messages
 
 ## Phase 12 Deliverables
 
 **Backend:**
+
 - `prompts/triage_v1.go` - Versioned triage assistant prompt with emergency keyword detection
 - `prompts/booking_v1.go` - Versioned booking assistant prompt
 - `prompts/escalation_v1.go` - Versioned escalation detection prompt
@@ -94,6 +121,7 @@ Phases 8-12 are now complete. Phase 12 added escalation and safety systems inclu
 - Modified: `livekit_agent.go` - Integrated escalation checks into voice pipeline
 
 **Mobile:**
+
 - `useEmergency.ts` - Emergency state management hook with haptic feedback
 - `EmergencyButton.tsx` - 56dp FAB with 2-second long press and progress ring
 - `EscalationButton.tsx` - "Talk to Reception" button with spring animation
@@ -102,12 +130,14 @@ Phases 8-12 are now complete. Phase 12 added escalation and safety systems inclu
 - Modified: `voice-call.tsx` - Integrated emergency and escalation UI
 
 **Requirements Completed:**
+
 - AGENT-06: Escalation System ✅
 - AGENT-07: Safety System Enhancement ✅
 
 ## Phase 11 Deliverables
 
 **Backend:**
+
 - `livekit_config.go` - LiveKit environment config
 - `livekit_token.go` - JWT token generation, room creation, agent dispatch
 - `livekit_agent.go` - Server-side agent: joins rooms, subscribes to audio, STT→Pipeline→TTS loop
@@ -118,6 +148,7 @@ Phases 8-12 are now complete. Phase 12 added escalation and safety systems inclu
 - 22 tests covering config, tokens, intent classification, pipeline, WAV helpers, agent lifecycle
 
 **Mobile:**
+
 - `useVoiceRoom.ts` - LiveKit room connection hook (replaces useVoiceSocket.ts)
 - `VoiceButton.tsx` - FAB for home screen
 - `voice-call.tsx` - Full-screen voice call screen
@@ -125,6 +156,7 @@ Phases 8-12 are now complete. Phase 12 added escalation and safety systems inclu
 - Updated: `types/voice.ts`, `config/audio.ts`, `VoiceContext.tsx`, `_layout.tsx`, `(tabs)/index.tsx`
 
 **Requirements Completed:**
+
 - AGENT-02: Voice Gateway (LiveKit) ✅
 - AGENT-03: Sarvam STT Client ✅ (Phase 10, reused)
 - AGENT-04: Sarvam TTS Client ✅ (Phase 10, reused)
