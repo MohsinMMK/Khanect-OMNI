@@ -874,15 +874,15 @@ FEC                     ↓
 
 ## Phase 16: Billing Agent Implementation
 
-**Status:** `planned`
+**Status:** `completed` ✅
 **Goal:** Implement Billing Agent with role-appropriate access per the target matrix: Patient/Nurse/Provider READ, Staff/Admin FULL.
 
 **Requirements**:
-- `BILL-01` Billing role matrix and access-level enforcement
-- `BILL-02` Invoice lookup and payment status tools
-- `BILL-03` Insurance verification capabilities
-- `BILL-04` Staff billing workflow with mutation tools
-- `BILL-05` Patient self-read billing (own invoices only)
+- ✅ `BILL-01` Billing role matrix and access-level enforcement
+- ✅ `BILL-02` Invoice lookup and payment status tools
+- ✅ `BILL-03` Insurance verification capabilities
+- ✅ `BILL-04` Staff billing workflow with mutation tools
+- ✅ `BILL-05` Patient self-read billing (own invoices only)
 
 **Depends on:** Phase 15
 
@@ -909,16 +909,16 @@ FEC                     ↓
 
 ## Phase 18: Mobile & Compliance Enhancement
 
-**Status:** `planned`
+**Status:** `completed` ✅
 **Goal:** Extend mobile experience and add compliance automation features.
 
 **Requirements**:
-- `MOBILE-01` Patient compliance view in mobile app (DPDP right to access)
-- `MOBILE-02` Patient billing view in mobile app
-- `COMP-05` Automated compliance violation alerts
-- `COMP-06` Push notifications for compliance events
-- `COMP-07` Scheduled compliance audits
-- `COMP-08` Automated report generation and email delivery
+- ✅ `MOBILE-01` Patient compliance view in mobile app (DPDP right to access)
+- ✅ `MOBILE-02` Patient billing view in mobile app
+- ✅ `COMP-05` Automated compliance violation alerts
+- ✅ `COMP-06` Push notifications for compliance events
+- ✅ `COMP-07` Scheduled compliance audits
+- ✅ `COMP-08` Automated report generation and email delivery
 
 **Waves**:
 - **18-01**: Mobile Patient Compliance & Billing Views

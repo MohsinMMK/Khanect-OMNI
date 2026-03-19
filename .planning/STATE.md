@@ -4,12 +4,12 @@ milestone: v2.16
 milestone_name: milestone
 current_phase: 18
 status: completed
-last_updated: "2026-03-19T23:21:51.399Z"
+last_updated: "2026-03-20T05:20:00.000Z"
 progress:
   total_phases: 18
-  completed_phases: 10
+  completed_phases: 18
   total_plans: 45
-  completed_plans: 39
+  completed_plans: 45
 ---
 
 ---
@@ -34,9 +34,19 @@ See: .planning/PROJECT.md
 
 ## Position
 
-**Milestone:** v2.17 Billing Agent Implementation
+**Milestone:** v2.16 Mobile & Compliance Enhancement
 **Current phase:** 18
 **Status:** Milestone complete
+
+## Phase 16 Plans
+
+| Plan | Description | Status |
+|------|-------------|--------|
+| 16-01 | Backend Billing Access Contract | ✅ Complete |
+| 16-02 | Patient Self-Read Billing | ✅ Complete |
+| 16-03 | Staff Billing Workflow | ✅ Complete |
+
+**Goal:** Implement Billing Agent with role-appropriate access
 
 ## Phase 17 Plans
 
@@ -54,9 +64,9 @@ See: .planning/PROJECT.md
 
 | Plan | Description | Status |
 |------|-------------|--------|
-| 18-01 | Mobile Patient Compliance & Billing Views | Planned |
-| 18-02 | Automated Compliance Alerts | Planned |
-| 18-03 | Scheduled Audits & Reports | Planned |
+| 18-01 | Mobile Patient Compliance & Billing Views | ✅ Complete |
+| 18-02 | Automated Compliance Alerts | ✅ Complete |
+| 18-03 | Scheduled Audits & Reports | ✅ Complete |
 
 **Goal:** Mobile enhancements and additional compliance automation features
 
