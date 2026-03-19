@@ -24,16 +24,23 @@ type AppointmentService interface {
 	Get(ctx context.Context, appointmentID string) (*appointments.Appointment, error)
 	Reschedule(ctx context.Context, req *RescheduleRequest) (*appointments.Appointment, error)
 	ListByPatient(ctx context.Context, patientID string, statuses []string) (*appointments.AppointmentListResponse, error)
+	// Internal methods used by adapter implementations
+	GetProviderAvailability(ctx context.Context, providerID string) (*appointments.AvailabilityResponse, error)
+	CreateAppointment(ctx context.Context, req *appointments.CreateAppointmentRequest) (*appointments.Appointment, error)
+	CancelAppointment(ctx context.Context, appointmentID string) error
+	GetAppointment(ctx context.Context, appointmentID string) (*appointments.Appointment, error)
+	UpdateAppointment(ctx context.Context, appointmentID string, req *appointments.UpdateAppointmentRequest) (*appointments.Appointment, error)
+	ListAppointments(ctx context.Context, criteria *appointments.AppointmentListCriteria) (*appointments.AppointmentListResponse, error)
 }
 
 // AppointmentAdapter wraps the appointments service for agent use
 type AppointmentAdapter struct {
-	svc *appointments.Service
+	svc AppointmentService
 }
 
 // NewAppointmentAdapter creates a new appointment adapter with the given service
 // If svc is nil, methods will return an error indicating the service is not configured
-func NewAppointmentAdapter(svc *appointments.Service) *AppointmentAdapter {
+func NewAppointmentAdapter(svc AppointmentService) *AppointmentAdapter {
 	return &AppointmentAdapter{svc: svc}
 }
 
@@ -128,6 +135,50 @@ func (a *AppointmentAdapter) ListByPatient(ctx context.Context, patientID string
 		Status:    statuses,
 		Page:      1,
 		Limit:     50,
+	}
+	return a.svc.ListAppointments(ctx, criteria)
+}
+
+// Raw service methods for interface compliance
+
+func (a *AppointmentAdapter) GetProviderAvailability(ctx context.Context, providerID string) (*appointments.AvailabilityResponse, error) {
+	if a.svc == nil {
+		return nil, fmt.Errorf("appointment service not configured")
+	}
+	return a.svc.GetProviderAvailability(ctx, providerID)
+}
+
+func (a *AppointmentAdapter) CreateAppointment(ctx context.Context, req *appointments.CreateAppointmentRequest) (*appointments.Appointment, error) {
+	if a.svc == nil {
+		return nil, fmt.Errorf("appointment service not configured")
+	}
+	return a.svc.CreateAppointment(ctx, req)
+}
+
+func (a *AppointmentAdapter) CancelAppointment(ctx context.Context, appointmentID string) error {
+	if a.svc == nil {
+		return fmt.Errorf("appointment service not configured")
+	}
+	return a.svc.CancelAppointment(ctx, appointmentID)
+}
+
+func (a *AppointmentAdapter) GetAppointment(ctx context.Context, appointmentID string) (*appointments.Appointment, error) {
+	if a.svc == nil {
+		return nil, fmt.Errorf("appointment service not configured")
+	}
+	return a.svc.GetAppointment(ctx, appointmentID)
+}
+
+func (a *AppointmentAdapter) UpdateAppointment(ctx context.Context, appointmentID string, req *appointments.UpdateAppointmentRequest) (*appointments.Appointment, error) {
+	if a.svc == nil {
+		return nil, fmt.Errorf("appointment service not configured")
+	}
+	return a.svc.UpdateAppointment(ctx, appointmentID, req)
+}
+
+func (a *AppointmentAdapter) ListAppointments(ctx context.Context, criteria *appointments.AppointmentListCriteria) (*appointments.AppointmentListResponse, error) {
+	if a.svc == nil {
+		return nil, fmt.Errorf("appointment service not configured")
 	}
 	return a.svc.ListAppointments(ctx, criteria)
 }
