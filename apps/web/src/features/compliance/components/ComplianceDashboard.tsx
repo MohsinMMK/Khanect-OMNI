@@ -1,21 +1,28 @@
 "use client"
 
 import { useEffect, useState } from "react"
-import { Shield, FileText, Users, Activity } from "@/components/icons/phosphor"
+import { Shield, FileText, Users, Activity, Bell, CheckCircle2 as CheckCircle } from "@/components/icons/phosphor"
 import { trpc } from "@/lib/trpc/react"
 import { DPDPMetricsPanel } from "./DPDPMetricsPanel"
 import { ABDMStatusPanel } from "./ABDMStatusPanel"
 import { AuditReportGenerator } from "./AuditReportGenerator"
+import { AlertConfiguration } from "./AlertConfiguration"
 import type { TenantComplianceOverview, AuditHistoryEntry } from "@/lib/compliance/admin-service"
 
 export function ComplianceDashboard() {
   const [overview, setOverview] = useState<TenantComplianceOverview | null>(null)
   const [auditHistory, setAuditHistory] = useState<AuditHistoryEntry[]>([])
+  const [alerts, setAlerts] = useState<any[]>([])
+  const [showConfig, setShowConfig] = useState(false)
   const [isLoading, setIsLoading] = useState(true)
-  const [error, setError] = useState<string | null>(null)
+  const [error, setError] = useState<string | null>(null)     
 
   const tenantOverviewQuery = trpc.compliance.tenantOverview.useQuery({})
   const auditHistoryQuery = trpc.compliance.auditHistory.useQuery({ limit: 5, offset: 0 })
+  const alertsQuery = trpc.compliance.alerts.useQuery({ isResolved: false }, { 
+    refetchInterval: 60000 
+  })
+  const resolveAlertMutation = trpc.compliance.resolveAlert.useMutation()
 
   useEffect(() => {
     if (tenantOverviewQuery.data) {
@@ -33,11 +40,22 @@ export function ComplianceDashboard() {
     }
   }, [auditHistoryQuery.data])
 
+  useEffect(() => {
+    if (alertsQuery.data) {
+      setAlerts(alertsQuery.data.data)
+    }
+  }, [alertsQuery.data])
+
+  const handleResolveAlert = async (alertId: string) => {
+    await resolveAlertMutation.mutateAsync({ alertId })
+    alertsQuery.refetch()
+  }
+
   const refresh = () => {
     tenantOverviewQuery.refetch()
     auditHistoryQuery.refetch()
+    alertsQuery.refetch()
   }
-
   if (isLoading) {
     return (
       <div className="space-y-6">
@@ -149,11 +167,75 @@ export function ComplianceDashboard() {
         <ABDMStatusPanel metrics={overview.abdm_metrics} />
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <AuditReportGenerator />
-        
-        {/* Recent Audit History */}
+      {/* Alerts and Audit */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6"> 
+        {/* Active Alerts */}
         <div className="rounded-2xl border border-border bg-card p-5 shadow-soft">
+          <div className="flex items-center justify-between mb-4">
+            <div className="flex items-center gap-2 text-sm font-medium text-foreground">
+              <Bell className="h-4 w-4 text-muted-foreground" />
+              Active Compliance Alerts
+              {alerts.length > 0 && (
+                <span className="ml-1 px-1.5 py-0.5 bg-red-100 text-red-700 rounded-full text-[10px] font-bold">
+                  {alerts.length}
+                </span>
+              )}
+            </div>
+            <button 
+              onClick={() => setShowConfig(!showConfig)}
+              className="text-xs text-primary hover:underline font-medium"
+            >
+              {showConfig ? "Hide Config" : "Configure Alerts"}
+            </button>
+          </div>
+
+          {showConfig ? (
+            <AlertConfiguration />
+          ) : alerts.length === 0 ? (
+            <div className="py-8 text-center">
+              <div className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-emerald-50 text-emerald-600 mb-2">
+                <CheckCircle className="h-6 w-6" />
+              </div>
+              <p className="text-sm text-muted-foreground">No active compliance alerts.</p>
+            </div>
+          ) : (
+            <div className="space-y-3 max-h-[400px] overflow-y-auto pr-1">
+              {alerts.map((alert) => (
+                <div key={alert.id} className={`p-3 rounded-xl border border-border flex items-start justify-between gap-3 ${
+                  alert.severity === 'critical' ? 'bg-red-50/30' : 
+                  alert.severity === 'warning' ? 'bg-amber-50/30' : 'bg-blue-50/30'
+                }`}>
+                  <div className="flex-1">
+                    <div className="flex items-center gap-2 mb-1">
+                      <span className={`h-2 w-2 rounded-full ${
+                        alert.severity === 'critical' ? 'bg-red-500' : 
+                        alert.severity === 'warning' ? 'bg-amber-500' : 'bg-blue-500'
+                      }`} />
+                      <p className="text-sm font-semibold text-foreground">{alert.title}</p>
+                    </div>
+                    <p className="text-xs text-muted-foreground line-clamp-2">{alert.message}</p>
+                    <p className="text-[10px] text-muted-foreground mt-2">
+                      {new Date(alert.created_at).toLocaleString()}
+                    </p>
+                  </div>
+                  <button 
+                    onClick={() => handleResolveAlert(alert.id)}
+                    className="p-1.5 text-muted-foreground hover:text-emerald-600 hover:bg-emerald-50 rounded-lg transition-colors"
+                    title="Mark as Resolved"
+                  >
+                    <CheckCircle className="h-4 w-4" />
+                  </button>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+
+        <AuditReportGenerator />
+      </div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6"> 
+        {/* Recent Audit History */}        <div className="rounded-2xl border border-border bg-card p-5 shadow-soft">
           <div className="flex items-center gap-2 text-sm font-medium text-foreground mb-4">
             <FileText className="h-4 w-4 text-muted-foreground" />
             Recent Audit History
