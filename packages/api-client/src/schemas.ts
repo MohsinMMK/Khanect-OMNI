@@ -121,6 +121,10 @@ export const mobilePatientGetInputSchema = z.object({
   id: z.string().uuid(),
 })
 
+export const mobilePatientClinicalSummaryInputSchema = z.object({
+  id: z.string().uuid(),
+})
+
 export const mobilePatientCreateInputSchema = z.object({
   first_name: z.string().trim().min(1).max(120),
   last_name: z.string().trim().min(1).max(120),
@@ -223,6 +227,7 @@ export type MobileTaskGetInput = z.infer<typeof mobileTaskGetInputSchema>
 export type MobileTaskUpdateInput = z.infer<typeof mobileTaskUpdateInputSchema>
 export type MobilePatientsListInput = z.infer<typeof mobilePatientsListInputSchema>
 export type MobilePatientGetInput = z.infer<typeof mobilePatientGetInputSchema>
+export type MobilePatientClinicalSummaryInput = z.infer<typeof mobilePatientClinicalSummaryInputSchema>
 export type MobilePatientCreateInput = z.infer<typeof mobilePatientCreateInputSchema>
 export type MobileWardsListInput = z.infer<typeof mobileWardsListInputSchema>
 export type MobileAlertsListInput = z.infer<typeof mobileAlertsListInputSchema>

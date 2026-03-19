@@ -4,6 +4,7 @@ import {
   mobileAlertsListInputSchema,
   mobilePatientCreateInputSchema,
   mobilePatientGetInputSchema,
+  mobilePatientClinicalSummaryInputSchema,
   mobilePatientsListInputSchema,
   mobilePushRegisterInputSchema,
   mobilePushUnregisterInputSchema,
@@ -126,6 +127,37 @@ const mobilePatientDetailSchema = z.object({
 
 const mobilePatientDetailResponseSchema = z.object({
   data: mobilePatientDetailSchema,
+})
+
+const mobilePatientClinicalVisitSchema = z.object({
+  id: z.string(),
+  scheduled_at: z.string(),
+  status: z.string(),
+  reason: nullableStringSchema,
+})
+
+const mobilePatientClinicalDocumentSchema = z.object({
+  id: z.string(),
+  title: z.string(),
+  mime_type: nullableStringSchema,
+  created_at: z.string(),
+})
+
+const mobilePatientClinicalSummarySchema = z.object({
+  patient_id: z.string(),
+  display_name: z.string(),
+  summary: z.string(),
+  disclaimer: z.string(),
+  blood_group: nullableStringSchema,
+  allergies: nullableStringSchema,
+  last_visit_at: nullableStringSchema,
+  recent_visits: z.array(mobilePatientClinicalVisitSchema),
+  recent_documents: z.array(mobilePatientClinicalDocumentSchema),
+  updated_at: nullableStringSchema,
+})
+
+const mobilePatientClinicalSummaryResponseSchema = z.object({
+  data: mobilePatientClinicalSummarySchema,
 })
 
 const mobilePatientCreateResponseSchema = z.object({
@@ -288,6 +320,10 @@ export const mobileAppRouter = router({
         .input(mobilePatientGetInputSchema)
         .output(mobilePatientDetailResponseSchema)
         .query(createTypeOnlyResolver<z.infer<typeof mobilePatientDetailResponseSchema>>()),
+      clinicalSummary: procedure
+        .input(mobilePatientClinicalSummaryInputSchema)
+        .output(mobilePatientClinicalSummaryResponseSchema)
+        .query(createTypeOnlyResolver<z.infer<typeof mobilePatientClinicalSummaryResponseSchema>>()),
       create: procedure
         .input(mobilePatientCreateInputSchema)
         .output(mobilePatientCreateResponseSchema)
@@ -352,6 +388,8 @@ export type MobilePatientSummary = z.infer<typeof mobilePatientSummarySchema>
 export type MobilePatientListResponse = z.infer<typeof mobilePatientListResponseSchema>
 export type MobilePatientDetail = z.infer<typeof mobilePatientDetailSchema>
 export type MobilePatientDetailResponse = z.infer<typeof mobilePatientDetailResponseSchema>
+export type MobilePatientClinicalSummary = z.infer<typeof mobilePatientClinicalSummarySchema>
+export type MobilePatientClinicalSummaryResponse = z.infer<typeof mobilePatientClinicalSummaryResponseSchema>
 export type MobileWardSummary = z.infer<typeof mobileWardSummarySchema>
 export type MobileWardsListResponse = z.infer<typeof mobileWardsListResponseSchema>
 export type MobileAlert = z.infer<typeof mobileAlertSchema>
