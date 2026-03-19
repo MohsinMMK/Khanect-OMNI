@@ -58,12 +58,25 @@ func LoadCircuitBreakerConfig() CircuitBreakerConfig {
 // MetricsCollector is called when circuit breaker state changes
 type MetricsCollector interface {
 	RecordCircuitBreakerStateChange(name string, from, to gobreaker.State)
+	RecordVoiceSessionStarted(tenantID, language string)
+	RecordVoiceSessionEnded(tenantID, language, outcome string, duration time.Duration)
+	RecordEscalation(tenantID string, reason EscalationReason)
+	RecordP0Trigger(tenantID, keyword string)
+	RecordToolCall(tenantID, toolName string)
+	RecordRequestDuration(operation string, duration time.Duration)
 }
 
 // noopMetrics is a no-op metrics collector
 type noopMetrics struct{}
 
 func (n noopMetrics) RecordCircuitBreakerStateChange(name string, from, to gobreaker.State) {}
+func (n noopMetrics) RecordVoiceSessionStarted(tenantID, language string)                   {}
+func (n noopMetrics) RecordVoiceSessionEnded(tenantID, language, outcome string, duration time.Duration) {
+}
+func (n noopMetrics) RecordEscalation(tenantID string, reason EscalationReason)      {}
+func (n noopMetrics) RecordP0Trigger(tenantID, keyword string)                       {}
+func (n noopMetrics) RecordToolCall(tenantID, toolName string)                       {}
+func (n noopMetrics) RecordRequestDuration(operation string, duration time.Duration) {}
 
 // CircuitBreakers holds circuit breakers for different services
 type CircuitBreakers struct {
