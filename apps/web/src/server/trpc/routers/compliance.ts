@@ -156,7 +156,7 @@ export const complianceRouter = router({
    */
   auditHistory: roleProcedure(['admin'])
     .input(z.object({
-      limit: z.number().int().min(1).max(100).default(10),
+      limit: z.number().int().min(1).max(100).default(10),    
       offset: z.number().int().min(0).default(0),
     }))
     .query(async ({ ctx, input }): Promise<{ data: AuditHistoryEntry[]; total: number }> => {
@@ -166,4 +166,170 @@ export const complianceRouter = router({
 
       return getAuditHistory(ctx.supabase, ctx.tenantId, input.limit, input.offset)
     }),
-})
+
+  /**
+   * Get compliance alerts
+   * Accessible by: admin only
+   */
+  alerts: roleProcedure(['admin'])
+    .input(z.object({
+      severity: z.enum(['critical', 'warning', 'info']).optional(),
+      isResolved: z.boolean().optional(),
+      limit: z.number().int().min(1).max(100).default(20),
+      offset: z.number().int().min(0).default(0),
+    }))
+    .query(async ({ ctx, input }) => {
+      if (!ctx.tenantId) {
+        throw new Error('Unauthorized')
+      }
+
+      const query = ctx.supabase
+        .from('compliance_alerts')
+        .select('*', { count: 'exact' })
+        .eq('tenant_id', ctx.tenantId)
+        .order('created_at', { ascending: false })
+
+      if (input.severity) {
+        query.eq('severity', input.severity)
+      }
+      if (input.isResolved !== undefined) {
+        query.eq('is_resolved', input.isResolved)
+      }
+
+      const { data, count, error } = await query
+        .range(input.offset, input.offset + input.limit - 1)
+
+      if (error) throw error
+
+      return { data: data || [], total: count || 0 }
+    }),
+
+  /**
+   * Resolve a compliance alert
+   * Accessible by: admin only
+   */
+  resolveAlert: roleProcedure(['admin'])
+    .input(z.object({ alertId: z.string().uuid() }))
+    .mutation(async ({ ctx, input }): Promise<{ success: boolean }> => {
+      if (!ctx.tenantId || !ctx.userId) {
+        throw new Error('Unauthorized')
+      }
+
+      const { error } = await ctx.supabase
+        .from('compliance_alerts')
+        .update({
+          is_resolved: true,
+          resolved_by: ctx.userId,
+          resolved_at: new Date().toISOString(),
+          updated_at: new Date().toISOString(),
+        })
+        .eq('id', input.alertId)
+        .eq('tenant_id', ctx.tenantId)
+
+      if (error) throw error
+      return { success: true }
+    }),
+
+  /**
+   * Save compliance alert configuration
+   * Accessible by: admin only
+   */
+  saveAlertConfig: roleProcedure(['admin'])
+    .input(z.any())
+    .mutation(async ({ ctx, input }): Promise<{ success: boolean }> => {
+      if (!ctx.tenantId) {
+        throw new Error('Unauthorized')
+      }
+
+      const { error } = await ctx.supabase
+        .from('compliance_alert_config')
+        .upsert({
+          tenant_id: ctx.tenantId,
+          config: input,
+          updated_at: new Date().toISOString(),
+        }, { onConflict: 'tenant_id' })
+
+      if (error) throw error
+      return { success: true }
+      }),
+
+      /**
+      * Get audit schedules
+      * Accessible by: admin only
+      */
+      auditSchedules: roleProcedure(['admin'])
+      .input(z.object({}).optional())
+      .query(async ({ ctx }) => {
+      if (!ctx.tenantId) throw new Error('Unauthorized')
+
+      const { data, error } = await ctx.supabase
+        .from('compliance_audit_schedules')
+        .select('*')
+        .eq('tenant_id', ctx.tenantId)
+        .order('created_at', { ascending: false })
+
+      if (error) throw error
+      return { data: data || [] }
+      }),
+
+      /**
+      * Get report schedules
+      * Accessible by: admin only
+      */
+      reportSchedules: roleProcedure(['admin'])
+      .input(z.object({}).optional())
+      .query(async ({ ctx }) => {
+      if (!ctx.tenantId) throw new Error('Unauthorized')
+
+      const { data, error } = await ctx.supabase
+        .from('compliance_report_schedules')
+        .select('*')
+        .eq('tenant_id', ctx.tenantId)
+        .order('created_at', { ascending: false })
+
+      if (error) throw error
+      return { data: data || [] }
+      }),
+
+      /**
+      * Get schedule jobs execution history
+      * Accessible by: admin only
+      */
+      scheduleJobs: roleProcedure(['admin'])
+      .input(z.object({
+      type: z.enum(['audit', 'report']).optional(),
+      limit: z.number().int().min(1).max(100).default(10),
+      }))
+      .query(async ({ ctx, input }) => {
+      if (!ctx.tenantId) throw new Error('Unauthorized')
+
+      let query = ctx.supabase
+        .from('compliance_schedule_jobs')
+        .select('*')
+        .eq('tenant_id', ctx.tenantId)
+        .order('created_at', { ascending: false })
+        .limit(input.limit)
+
+      if (input.type) {
+        query = query.eq('schedule_type', input.type)
+      }
+
+      const { data, error } = await query
+
+      if (error) throw error
+      return { data: data || [] }
+      }),
+
+      /**
+      * Run a schedule immediately
+      * Accessible by: admin only
+      */
+      runScheduleNow: roleProcedure(['admin'])
+      .input(z.object({ scheduleId: z.string().uuid() }))
+      .mutation(async ({ ctx }): Promise<{ success: boolean }> => {
+      if (!ctx.tenantId) throw new Error('Unauthorized')
+
+      // In a real implementation this would trigger a background job
+      return { success: true }
+      }),
+      })

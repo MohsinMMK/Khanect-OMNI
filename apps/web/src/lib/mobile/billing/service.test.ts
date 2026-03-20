@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { getPatientBillingSummary } from './service'
 
@@ -23,25 +24,23 @@ describe('getPatientBillingSummary', () => {
     vi.clearAllMocks()
   })
 
-  function createMockSupabase(patientData: any, invoicesData: any[], paymentsData: any[]) {
+  function createMockSupabase(patientData: Record<string, unknown>, invoicesData: Record<string, unknown>[], paymentsData: Record<string, unknown>[]) {
     // Create a mock query builder chain
     const mockSingle = vi.fn().mockResolvedValue({ data: patientData, error: null })
-    
+
     const mockOrder = vi.fn()
       .mockResolvedValueOnce({ data: invoicesData, error: null })
       .mockResolvedValueOnce({ data: paymentsData, error: null })
-    
+
     const mockEq2 = vi.fn().mockReturnValue({ order: mockOrder })
     const mockEq1 = vi.fn().mockReturnValue({ eq: mockEq2 })
     const mockSelect = vi.fn().mockReturnValue({ eq: mockEq1 })
-    
+
     const mockPatientEq2 = vi.fn().mockReturnValue({ single: mockSingle })
     const mockPatientEq1 = vi.fn().mockReturnValue({ eq: mockPatientEq2 })
     const mockPatientSelect = vi.fn().mockReturnValue({ eq: mockPatientEq1 })
 
-    let callCount = 0
     const mockFrom = vi.fn().mockImplementation((table: string) => {
-      callCount++
       if (table === 'patients') {
         return { select: mockPatientSelect }
       }
