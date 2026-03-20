@@ -6,149 +6,118 @@ Khanect Omni Health
 
 ## Type
 
-Brownfield stabilization and rollout planning for an existing multi-tenant hospital management platform.
+Multi-tenant hospital management platform with AI-assisted voice interactions, clinical/billing/compliance agents, and DPDP-compliant data handling.
 
 ## What This Is
 
-A multi-tenant hospital management platform serving 5-10 hospitals in Hyderabad, India — covering scheduling, patient records, staff workflows, ABDM health data exchange, and AI-assisted voice interactions.
+A multi-tenant hospital management platform serving 5-10 hospitals in Hyderabad, India — covering scheduling, patient records, staff workflows, ABDM health data exchange, and AI-assisted voice interactions with role-based agent access (Clinical, Billing, Compliance).
 
 ## Core Value
 
-Unified, compliant hospital operations across multiple tenants with strict data residency (India), ABDM interoperability, and fine-grained authorization — replacing fragmented per-hospital tooling.
+Unified, compliant hospital operations across multiple tenants with strict data residency (India), ABDM interoperability, fine-grained authorization, and AI agents that adapt access by role — replacing fragmented per-hospital tooling.
 
 ## Requirements
 
-See `.planning/REQUIREMENTS.md` for the full requirements matrix, including:
-- Phase-by-phase requirements (AGENT-01 through AGENT-12)
-- **Role-to-Agent Access Matrix** (target vs current implementation)
-- Gap analysis driving the Phase 15+ backlog
+### Validated
 
-## Validated Requirements
+- ✓ HARDEN-01: Job Queue Test Coverage — v1.0
+- ✓ HARDEN-02: Root Workflow Standardization — v1.0
+- ✓ HARDEN-03: CI Warning Signal Improvement — v1.0
+- ✓ AUTH-01: OpenFGA Rollout Validation — v1.0
+- ✓ AUTH-02: OpenFGA Lifecycle Automation — v1.0
+- ✓ AUTH-03: OpenFGA Authorization Parity Closure — v1.0
+- ✓ AUTH-04: OpenFGA Enforce Readiness — v1.0
+- ✓ DOC-01: Planning And Status Sync — v1.0
+- ✓ MOBILE-01: Typed Mobile API Clients — v1.0
+- ✓ RELEASE-01: Mobile Store Submission Readiness — v1.0
+- ✓ INFRA-01: Self-Hosted Supabase On BLR1 — v2.16
+- ✓ AGENT-01: Remove Retell Integration — v2.16
+- ✓ AGENT-02: Voice Gateway (LiveKit SFU) — v2.16
+- ✓ AGENT-03: Sarvam STT Client — v2.16
+- ✓ AGENT-04: Sarvam TTS Client — v2.16
+- ✓ AGENT-05: Voice Session Management — v2.16
+- ✓ AGENT-06: Escalation System — v2.16
+- ✓ AGENT-07: Safety System Enhancement — v2.16
+- ✓ AGENT-09: Circuit Breaker & Resilience — v2.16
+- ✓ AGENT-10: Database Migrations — v2.16
+- ✓ AGENT-11: Context Manager — v2.16
+- ✓ AGENT-12: Observability Integration — v2.16
+- ✓ Clinical Agent (Patient READ, Nurse/Provider/Admin FULL) — v2.16
+- ✓ Billing Agent (Patient/Nurse/Provider READ, Staff/Admin FULL) — v2.16
+- ✓ Compliance Agent (Provider READ, Admin FULL) — v2.16
+- ✓ Mobile Patient Compliance & Billing Views — v2.16
+- ✓ Automated Compliance Alerts — v2.16
+- ✓ Scheduled Audits & Reports — v2.16
 
-| Requirement | Phase | Status |
-|-------------|-------|--------|
-| AGENT-01: Remove Retell | 8 | ✅ Complete |
-| AGENT-02: Voice Gateway (LiveKit) | 11 | ✅ Complete |
-| AGENT-03: Sarvam STT | 10 | ✅ Complete |
-| AGENT-04: Sarvam TTS | 10 | ✅ Complete |
-| AGENT-05: Voice Session Management | 9 | ✅ Complete |
-| AGENT-06: Escalation System | 12 | ✅ Complete |
-| AGENT-07: Safety System Enhancement | 12 | ✅ Complete |
-| AGENT-08: Exotel Client | 14 | ⏸️ Deferred |
-| AGENT-09: Circuit Breaker | 10 | ✅ Complete |
-| AGENT-10: Database Migrations | 8-9 | ✅ Complete |
-| AGENT-11: Context Manager | 9 | ✅ Complete |
-| AGENT-12: Observability Integration | 13 | ✅ Complete |
+### Active
 
-## Problem Statement
+(None — next milestone not yet planned. Use `/gsd:new-milestone` to define.)
 
-The core platform is live enough to build and deploy, but several production-readiness gaps still create avoidable risk:
+### Out of Scope
 
-- `services/backend/jobs/` has no automated tests.
-- Root workflow scripts still mix legacy Bun commands with the repo-standard `pnpm + Nx` flow.
-- CI output still carries warning debt, which reduces signal during real failures.
-- OpenFGA is integrated and now has an explicit staging-ready rollout path, but production `enforce` is still pending external operator steps.
-- Self-hosted Supabase remains blocked because DigitalOcean access is not available.
+- Phone-based voice (PSTN/SIP) — current implementation uses in-app voice only
+- Exotel integration — SMS/WhatsApp/phone escalation deferred (AGENT-08)
+- Production voice infrastructure deployment — LiveKit Cloud keys pending
+- ABDM integration for Clinical agent — future milestone
+- Model evaluation and quality gates automation — future milestone
+- OpenFGA enforce production cutover — server not deployed, pending operator steps
 
-## Current Runtime Context
+## Key Decisions
 
-- Web dashboard: Next.js 16 in `apps/web`
-- Mobile apps: Expo in `apps/mobile-patient` and `apps/mobile-staff`
-- Backend: Go Encore modular monolith in `services/backend`
-- Auth and primary data: Supabase Cloud
-- Fine-grained authorization: OpenFGA integration in the web BFF
-- Deployment status: Vercel web deployment is healthy after switching to `pnpm` and supplying required Supabase env vars
-
-## Goals
-
-### Immediate Goals
-
-1. Stabilize the current production path before adding new infrastructure.
-2. Improve verification quality around job processing, authorization rollout, and CI workflows.
-3. Remove repo-level tooling drift that conflicts with the current `pnpm + Nx` standard.
-
-### Near-Term Goals
-
-1. Complete the staging rehearsal and final cutover decision for OpenFGA `enforce`.
-2. Restore end-to-end type safety in mobile API clients.
-3. Prepare infrastructure work so self-hosted Supabase can start once budget and access exist.
-
-## Non-Goals
-
-- Re-platforming away from Supabase Cloud right now
-- Large frontend redesign work
-- New feature expansion before hardening the live path
-- Production infrastructure execution that requires unavailable DigitalOcean access
+| Decision | Outcome | Milestone |
+|----------|---------|-----------|
+| LiveKit SFU over raw WebSocket | ✓ Good — production-grade WebRTC | v2.16 |
+| In-app voice only (no phone) | ✓ Good — simpler, DPDP compliant | v2.16 |
+| Gemini 2.5 Flash for voice LLM | ✓ Good — low latency, good cost | v2.16 |
+| Genkit multi-step pipeline | ✓ Good — clear separation of concerns | v2.16 |
+| Build-tag-guarded audio publish | ✓ Good — CI works without libopus | v2.16 |
+| Role-based agent access via feature flags | ✓ Good — phased rollout capability | v2.16 |
+| CloudNativePG over DO Managed PG | ✓ Good — cost savings, full control | v2.16 |
+| Self-hosted Supabase on DOKS | ✓ Good — DPDP data residency | v2.16 |
+| OpenFGA shadow mode default | — Pending — enforce requires server deploy | v1.0 |
 
 ## Constraints
 
-- No DigitalOcean access is currently available.
-- Production still depends on Supabase Cloud.
-- Changes must preserve tenant isolation and existing auth guarantees.
-- Verification should prefer existing repo standards: `pnpm nx ...` and `go test ./...`.
+- DPDP Act 2023: All patient data must stay in India (DigitalOcean BLR1)
+- ABDM: Health data exchange via ABHA IDs, consent management, FHIR R4
+- Multi-tenant: Hospital-level RLS isolation, never cross tenant boundaries
+- Verification: `pnpm nx ...` and `go test ./...`
 
-## Success Criteria
+## Context
 
-- Phase 1 hardening tasks are traceable, executable, and verified.
-- Root workflows are aligned on `pnpm + Nx`.
-- Job queue behavior has meaningful automated coverage.
-- OpenFGA rollout has an explicit staging runbook and validation path instead of implicit assumptions.
-- Blocked infrastructure work is documented without blocking current delivery.
+Shipped v2.16 with 18 phases over 14 days. Codebase: ~95K lines added across 873 files.
+Tech stack: Next.js 16, Expo 55, Go 1.24 (Encore), LiveKit, Sarvam AI, OpenFGA, CloudNativePG.
+45 Vitest files / 242 tests, 30+ Go agent tests, CI fully green.
 
-## Current State: v2.16 Clinical Agent Access Complete ✅
+Infrastructure: Hostinger VPS (web), DOKS BLR1 (backend + Supabase), 2 CI runners.
 
-**Shipped:** 2026-03-19  
+## Current State: v2.16 Complete
+
+**Shipped:** 2026-03-20
 **Archive:** `.planning/milestones/v2.16-ROADMAP.md`
 
-### Completed (Phases 8-15)
-- ✅ LiveKit voice gateway with WebRTC (in-app voice)
-- ✅ Sarvam STT/TTS with circuit breaker protection
-- ✅ Escalation & safety (P0 keywords, emergency UI)
-- ✅ Observability (metrics, alerts, Sentry)
-- ✅ **Clinical Agent Access** - Role-based (Patient READ, Nurse/Provider/Admin FULL, Staff NONE)
-- ✅ **Consent & Audit** - DPDP-compliant consent, PII-free audit logging
-- ✅ **Provider Copilot** - Embedded sidebar with contextual preload
-- ✅ **Patient Summaries** - Self-read clinical summaries on mobile
-
-### Deferred
-- ⏸️ Phase 14: Exotel (SMS/WhatsApp/phone)
-- 📋 Phase 16+: Billing Agent (Staff FULL)
-- 📋 Phase 17+: Compliance Agent (Admin FULL)
-
----
+All agents (Triage, Booking, Clinical, Billing, Compliance) implemented with role-based access.
+Mobile patient app has compliance and billing views.
+Automated compliance alerts and scheduled audits operational.
+Voice gateway deployed to staging (LiveKit Cloud keys pending for production).
 
 ## Next Milestone Goals
 
-**Target: v2.17** - Billing Agent Implementation
-- Staff FULL billing access
-- Patient/Nurse/Provider READ billing access
-- Invoice lookup, payment status, insurance verification tools
-
-**Target: v2.18** - Compliance Agent Implementation
-- Admin FULL compliance access
-- Provider READ compliance access
-- Consent audit, DPDP checks, ABDM compliance tools
-
-## Role-to-Agent Access Control
-
-See `.planning/REQUIREMENTS.md` Section **"Role-to-Agent Access Matrix"** for:
-- **Target matrix**: What the product should support
-- **Current matrix**: What's implemented today
-- **Gap analysis**: What's missing and in which phase it will be built
-
-**Key alignment notes:**
-- Document "Doctor" = Code `CompatRoleProvider`
-- Document "Receptionist" = Code `CompatRoleStaff` (maps from `fulfillment`, `facilities`, `staff`)
-- Current: Patients have Triage/Booking only (no Clinical/Billing tools yet)
-- Target: Patients get Clinical READ (own records), Billing READ (own invoices)
+To be defined via `/gsd:new-milestone`. Candidates:
+- OpenFGA enforce production rollout
+- Exotel integration (SMS/WhatsApp/phone)
+- Production voice deployment (LiveKit Cloud)
+- ABDM integration for Clinical agent
+- Nurse-specific clinical tools
 
 ## Source References
 
 - `CLAUDE.md`
-- `README.md`
-- `.planning/codebase/ARCHITECTURE.md`
-- `.planning/codebase/CONCERNS.md`
-- `.planning/codebase/STACK.md`
-- `.planning/codebase/TESTING.md`
-- `.planning/REQUIREMENTS.md` (Role-to-Agent Access Matrix)
-- `.planning/ROADMAP.md` (Phase 15+ for Clinical/Billing/Compliance)
+- `.planning/codebase/` (ARCHITECTURE.md, STACK.md, STRUCTURE.md, etc.)
+- `.planning/milestones/v2.16-ROADMAP.md`
+- `.planning/milestones/v2.16-REQUIREMENTS.md`
+- `docs/reference/` (UI reference docs)
+- `docs/auth/`, `docs/security/` (operational docs)
+
+---
+*Last updated: 2026-03-20 after v2.16 milestone*
