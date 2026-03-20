@@ -2,11 +2,11 @@
 gsd_state_version: 1.0
 milestone: v2.17
 milestone_name: Production Auth, Voice & ABDM
-current_phase: null
-status: defining_requirements
-last_updated: "2026-03-20T07:00:00+05:30"
+current_phase: 19
+status: roadmap_ready
+last_updated: "2026-03-20T08:00:00+05:30"
 progress:
-  total_phases: 0
+  total_phases: 5
   completed_phases: 0
   total_plans: 0
   completed_plans: 0
@@ -19,19 +19,38 @@ progress:
 See: .planning/PROJECT.md (updated 2026-03-20)
 
 **Core value:** Unified, compliant hospital operations with AI agents
-**Current focus:** Milestone v2.17 — defining requirements
+**Current focus:** Milestone v2.17 — roadmap created, ready to plan Phase 19
 
 ## Position
 
 **Milestone:** v2.17 Production Auth, Voice & ABDM
-**Status:** Defining requirements
+**Phase:** 19 — OpenFGA Production Deploy
+**Status:** Roadmap ready — begin with `/gsd:plan-phase 19`
 
-## Target Features
+## Phase Structure
 
-1. OpenFGA enforce production rollout
-2. Production voice deployment (LiveKit Cloud)
-3. ABDM integration for Clinical agent
-4. Nurse-specific clinical tools
+| Phase | Goal | Dependencies |
+|-------|------|--------------|
+| 19. OpenFGA Production Deploy | Server on DOKS, tuples seeded, shadow connected | None |
+| 20. LiveKit Cloud Production | DPDP-compliant voice in production | None (independent) |
+| 21. ABDM Clinical Agent Integration | ABHA linking, consent, FHIR HIP push | None (independent) |
+| 22. Nurse Clinical Tools | Vitals, MAR, handoffs, nurse OpenFGA relation | Phase 19 |
+| 23. OpenFGA Enforce Cutover | Staging + production enforce mode active | Phases 19, 22 |
+
+## Dependency Chain
+
+```
+Phase 19 ──────────────────────────────────────────► Phase 22 ──► Phase 23
+Phase 20 (independent — run in parallel with 19)
+Phase 21 (independent — run after 19 or in parallel)
+```
+
+## Key Risks (from research)
+
+- OpenFGA enforce with incomplete tuples = total user lockout — preflight script required before any enforce attempt
+- FHIR data push stub at `abdm/service.go:750` returns OK without transmitting data — must be replaced before ABDM certification
+- LiveKit Cloud India/AP region availability unconfirmed — DPDP decision blocks Phase 20
+- ABDM ECDH Curve25519 encryption parameters need spec verification before implementing `fhir_builder.go`
 
 ## Deferred Work (from v2.16)
 
@@ -41,3 +60,4 @@ See: .planning/PROJECT.md (updated 2026-03-20)
 ## Session Log
 
 - 2026-03-20: **Milestone v2.17 started** — defining requirements
+- 2026-03-20: **Roadmap created** — 5 phases (19-23), 23 requirements mapped, 100% coverage

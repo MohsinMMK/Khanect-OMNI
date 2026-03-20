@@ -4,6 +4,7 @@
 
 - ✅ **v1.0 Production Hardening** — Phases 1-7 (shipped 2026-03-12)
 - ✅ **v2.16 Mobile & Compliance Enhancement** — Phases 8-18 (shipped 2026-03-20)
+- 🔄 **v2.17 Production Auth, Voice & ABDM** — Phases 19-23 (active)
 
 ## Phases
 
@@ -37,12 +38,84 @@
 
 </details>
 
+### v2.17 Production Auth, Voice & ABDM (Phases 19-23) — ACTIVE
+
+- [ ] **Phase 19: OpenFGA Production Deploy** - Deploy server on DOKS, seed tuples, connect shadow mode to real server
+- [ ] **Phase 20: LiveKit Cloud Production** - Resolve DPDP region, configure secrets, enable audio build, validate on device
+- [ ] **Phase 21: ABDM Clinical Agent Integration** - ABHA linking, consent management, FHIR R4 HIP push, agent tools
+- [ ] **Phase 22: Nurse Clinical Tools** - Vitals, MAR, shift handoffs, OpenFGA nurse relation, web + mobile UI
+- [ ] **Phase 23: OpenFGA Enforce Cutover** - Shadow validation, staging enforce, production enforce
+
+## Phase Details
+
+### Phase 19: OpenFGA Production Deploy
+**Goal**: The authorization system enforces real access decisions backed by a live OpenFGA server — replacing the current allow-all shadow fallback with verified tuple coverage
+**Depends on**: Nothing (first phase of milestone)
+**Requirements**: ENFORCE-01, ENFORCE-02, ENFORCE-03, ENFORCE-04
+**Success Criteria** (what must be TRUE):
+  1. Admin can verify OpenFGA server pod is running and healthy in the `auth` namespace on DOKS
+  2. Shadow mode logs show structured `shadow_mode_denied` events in Grafana — not silence — proving the server is reachable and evaluating requests
+  3. All existing tenant role memberships have corresponding OpenFGA tuples and the preflight script reports zero uncovered tenants
+  4. Preflight script exits non-zero when any tenant has zero admin-relation tuples, blocking any enforce cutover attempt
+**Plans**: TBD
+
+### Phase 20: LiveKit Cloud Production
+**Goal**: Voice calls work on physical devices in production with DPDP-compliant infrastructure and observable health metrics
+**Depends on**: Nothing (independent of Phase 19)
+**Requirements**: VOICE-01, VOICE-02, VOICE-03, VOICE-04, VOICE-05
+**Success Criteria** (what must be TRUE):
+  1. A developer can place a voice call on a physical device using the Expo development build and complete a full booking flow
+  2. The Docker image builds successfully with the `livekit_audio` tag and audio is published to the LiveKit room (not silently dropped)
+  3. LiveKit connection and track metrics are visible in the Grafana dashboard alongside existing backend metrics
+  4. LiveKit credentials are absent from source code and present only in K8s secrets and GitHub Secrets
+  5. DPDP compliance is documented — either LiveKit Cloud India/AP region confirmed, or self-hosted LiveKit on DOKS BLR1 is deployed
+**Plans**: TBD
+
+### Phase 21: ABDM Clinical Agent Integration
+**Goal**: Patients can link their ABHA ID, grant consent, and have their health records securely exchanged — completing the HIP/HIU data flow that currently stubs with a false OK
+**Depends on**: Nothing (independent; ABDM service is stable)
+**Requirements**: ABDM-01, ABDM-02, ABDM-03, ABDM-04, ABDM-05, ABDM-06
+**Success Criteria** (what must be TRUE):
+  1. Patient can link their ABHA ID via OTP verification flow in the web app and see it confirmed on their profile
+  2. Staff can create, poll, and revoke consent artifacts for a patient's health records via tRPC endpoints with full audit trail
+  3. An out-of-cluster HTTP POST to the ABDM callback URL succeeds, confirming the gateway is publicly reachable from NIC infrastructure
+  4. FHIR R4 bundle is constructed and pushed to the HIU data push URL with ECDH Curve25519 encryption — not returned as a stub OK
+  5. Clinical Agent returns ABDM health record data when provider queries a patient with linked ABHA ID and active consent
+**Plans**: TBD
+
+### Phase 22: Nurse Clinical Tools
+**Goal**: Nurses can document vitals, medication administration, and shift handoffs through dedicated workflows — and the OpenFGA model covers nurse actions before enforce cutover
+**Depends on**: Phase 19 (OpenFGA server must be live in shadow mode to validate nurse model changes)
+**Requirements**: NURSE-01, NURSE-02, NURSE-03, NURSE-04, NURSE-05, NURSE-06
+**Success Criteria** (what must be TRUE):
+  1. Nurse can enter a patient's vitals through the web UI and see the record persisted with correct tenant isolation
+  2. Nurse can record a medication administration event in the MAR and see it in the patient's medication history
+  3. Nurse can generate a shift handoff summary that includes agent-generated content from the current patient list
+  4. OpenFGA shadow mode logs show nurse actions being evaluated — not falling through to the default `member` deny — confirming model coverage
+  5. Nurse can enter vitals and MAR records on the mobile-staff app from a phone
+**Plans**: TBD
+
+### Phase 23: OpenFGA Enforce Cutover
+**Goal**: Authorization is enforced by the real OpenFGA server in both staging and production — ending the allow-all shadow fallback that has existed since v1.0
+**Depends on**: Phase 19 (server live, tuples seeded), Phase 22 (nurse model validated in shadow)
+**Requirements**: ENFORCE-05, ENFORCE-06
+**Success Criteria** (what must be TRUE):
+  1. Staging runs in enforce mode for 24+ hours with zero unexpected user lockouts and all existing test scenarios passing
+  2. Rollback from enforce to shadow completes in under 2 minutes by reverting a single environment variable, with no data loss
+  3. Production enforce mode is active and the preflight script confirms all tenants have tuple coverage before the cutover is committed
+**Plans**: TBD
+
 ## Progress
 
-| Phase | Milestone | Plans | Status | Completed |
-|-------|-----------|-------|--------|-----------|
-| 1-7 | v1.0 | 21 | Complete | 2026-03-12 |
-| 8-18 | v2.16 | 45 | Complete | 2026-03-20 |
+| Phase | Milestone | Plans Complete | Status | Completed |
+|-------|-----------|----------------|--------|-----------|
+| 1-7 | v1.0 | 21/21 | Complete | 2026-03-12 |
+| 8-18 | v2.16 | 45/45 | Complete | 2026-03-20 |
+| 19. OpenFGA Production Deploy | v2.17 | 0/? | Not started | - |
+| 20. LiveKit Cloud Production | v2.17 | 0/? | Not started | - |
+| 21. ABDM Clinical Agent Integration | v2.17 | 0/? | Not started | - |
+| 22. Nurse Clinical Tools | v2.17 | 0/? | Not started | - |
+| 23. OpenFGA Enforce Cutover | v2.17 | 0/? | Not started | - |
 
 ## Archives
 
