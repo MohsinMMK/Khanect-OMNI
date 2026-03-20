@@ -2,9 +2,9 @@
 gsd_state_version: 1.0
 milestone: v2.17
 milestone_name: Production Auth, Voice & ABDM
-status: planned
-stopped_at: Phase 19 planned
-last_updated: "2026-03-20T08:26:51.2506395+05:30"
+status: executing
+stopped_at: Phase 20 context gathered
+last_updated: "2026-03-20T10:24:30.060Z"
 progress:
   total_phases: 5
   completed_phases: 0
@@ -66,6 +66,6 @@ Phase 21 (independent - can run after 19 or in parallel)
 
 ## Session
 
-**Last Date:** 2026-03-20T08:26:51.2506395+05:30
-**Stopped At:** Phase 19 planned
-**Resume File:** .planning/phases/19-openfga-production-deploy/19-01-PLAN.md
+**Last Date:** 2026-03-20T10:24:30.042Z
+**Stopped At:** Phase 20 context gathered
+**Resume File:** .planning/phases/20-livekit-cloud-production/20-CONTEXT.md
