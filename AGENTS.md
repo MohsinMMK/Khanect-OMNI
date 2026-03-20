@@ -11,7 +11,7 @@
 
 | Component | Tech | Location |
 |-----------|------|----------|
-| Web Dashboard | Next.js 16 + React 19 | `apps/web/` |
+| Web Dashboard | Next.js 16.2.0 + React 19 | `apps/web/` |
 | Patient Mobile | Expo 55 / React Native | `apps/mobile-patient/` |
 | Staff Mobile | Expo 55 / React Native | `apps/mobile-staff/` |
 | Backend | Go 1.24 + Encore.go | `services/backend/` |
@@ -151,7 +151,7 @@ Before claiming work complete, run:
 ```bash
 # Web changes
 pnpm --filter @khanect/web run lint
-pnpm --filter @khanect/web run typecheck
+pnpm --filter @khanect/web run typecheck   # regenerates Next route types before tsc
 pnpm --filter @khanect/web exec vitest run
 pnpm --filter @khanect/web run build
 

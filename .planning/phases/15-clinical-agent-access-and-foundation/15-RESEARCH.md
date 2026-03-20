@@ -1,4 +1,4 @@
-﻿# Phase 15: Clinical Agent Access and Foundation - Research
+# Phase 15: Clinical Agent Access and Foundation - Research
 
 **Researched:** 2026-03-19
 **Domain:** Clinical agent access, role gating, provider web workflows, patient self-read clinical surfaces
@@ -74,7 +74,7 @@ Synthesized from the clinical rows in `.planning/REQUIREMENTS.md` and the Phase 
 |---------|---------|---------|--------------|
 | Go | 1.24 | Agent orchestrator, clinical runtime, API handlers | Existing backend agent service and tests already use it |
 | Encore.go | current repo target | Backend service runtime | Current backend execution model |
-| Next.js | 16.1.6 | Provider web app and server routes | Existing web workspace |
+| Next.js | 16.2.0 | Provider web app and server routes | Existing web workspace |
 | React | 19.2.4 | Provider UI components | Existing UI runtime |
 | Expo | 55 | Patient mobile app | Existing mobile runtime |
 | React Native | 0.83.2 | Patient mobile UI | Existing mobile runtime |
@@ -107,26 +107,26 @@ No new packages are required to plan this phase. Reuse the existing workspace de
 ### Recommended Project Structure
 ```
 services/backend/agent/
-├── feature_flags.go        # coarse clinical enablement and access levels
-├── query.go                # clinical_copilot routing and dispatch gate
-├── tools.go                # role-aware clinical tool catalog
-├── genkit.go               # clinical runtime prompt/model routing
-└── prompts/                # versioned prompts as the runtime matures
++-- feature_flags.go        # coarse clinical enablement and access levels
++-- query.go                # clinical_copilot routing and dispatch gate
++-- tools.go                # role-aware clinical tool catalog
++-- genkit.go               # clinical runtime prompt/model routing
++-- prompts/                # versioned prompts as the runtime matures
 
 apps/web/src/server/trpc/routers/
-└── mobile.ts               # patient/provider mobile-facing read and mutation surface
++-- mobile.ts               # patient/provider mobile-facing read and mutation surface
 
 apps/web/src/lib/
-├── auth/openfga.ts         # patient read and role-context authorization
-├── compliance/consent/     # consent/audit helpers
-└── mobile/patients/        # patient read service layer
++-- auth/openfga.ts         # patient read and role-context authorization
++-- compliance/consent/     # consent/audit helpers
++-- mobile/patients/        # patient read service layer
 
 apps/web/src/features/provider/
-├── components/ProviderRightSidebar.tsx
-└── ...                     # provider clinical attachment points
++-- components/ProviderRightSidebar.tsx
++-- ...                     # provider clinical attachment points
 
 apps/mobile-patient/src/app/(tabs)/
-└── records.tsx             # patient self-read entry point
++-- records.tsx             # patient self-read entry point
 ```
 
 ### Pattern 1: Orchestrator-first clinical dispatch
@@ -335,12 +335,12 @@ const readDecision = await authorizeAccess({
 ### Phase Requirements -> Test Map
 | Req ID | Behavior | Test Type | Automated Command | File Exists? |
 |--------|----------|-----------|-------------------|-------------|
-| CLIN-01 | Clinical access enabled for provider/nurse/admin and read-only for patient | unit | `cd services/backend && go test ./agent/... -run 'TestIsAgentEnabled_Clinical|TestAgentAccessLevel' -count=1` | ✅ |
-| CLIN-02 | Notes, vitals, and care-plan tooling is exposed; prescribing/orders stay blocked | unit | `cd services/backend && go test ./agent/... -run 'TestToolCatalogFiltersByRole' -count=1` | ✅ partial coverage; no order-entry feature yet |
-| CLIN-03 | Provider dashboard keeps the clinical worklist and can open an attached copilot sidebar | component | `pnpm --filter @khanect/web exec vitest run src/features/dashboard/components/ClinicalWorklistPanel.test.tsx src/app/(provider)/provider/page.test.tsx` | ✅ current worklist coverage; ❌ no clinical-sidebar test yet |
-| CLIN-04 | Patient self-read summary is read-only and policy-aware | service/unit | `pnpm --filter @khanect/web exec vitest run src/lib/auth/openfga.test.ts src/lib/mobile/openfga-caller-context.test.ts` | ✅ policy-context coverage; ❌ no patient-summary test yet |
-| CLIN-05 | Consent/audit behavior is non-blocking and traceable | unit | `pnpm --filter @khanect/web exec vitest run src/lib/compliance/consent/consent-manager.test.ts` | ❌ no consent tests found |
-| CLIN-06 | Mobile records UI renders the clinical summary and preserves read-only boundaries | mobile service/component | `pnpm --filter @khanect/mobile-patient exec vitest run` after adding the test file or config update | ❌ no mobile clinical test file found |
+| CLIN-01 | Clinical access enabled for provider/nurse/admin and read-only for patient | unit | `cd services/backend && go test ./agent/... -run 'TestIsAgentEnabled_Clinical|TestAgentAccessLevel' -count=1` | ? |
+| CLIN-02 | Notes, vitals, and care-plan tooling is exposed; prescribing/orders stay blocked | unit | `cd services/backend && go test ./agent/... -run 'TestToolCatalogFiltersByRole' -count=1` | ? partial coverage; no order-entry feature yet |
+| CLIN-03 | Provider dashboard keeps the clinical worklist and can open an attached copilot sidebar | component | `pnpm --filter @khanect/web exec vitest run src/features/dashboard/components/ClinicalWorklistPanel.test.tsx src/app/(provider)/provider/page.test.tsx` | ? current worklist coverage; ? no clinical-sidebar test yet |
+| CLIN-04 | Patient self-read summary is read-only and policy-aware | service/unit | `pnpm --filter @khanect/web exec vitest run src/lib/auth/openfga.test.ts src/lib/mobile/openfga-caller-context.test.ts` | ? policy-context coverage; ? no patient-summary test yet |
+| CLIN-05 | Consent/audit behavior is non-blocking and traceable | unit | `pnpm --filter @khanect/web exec vitest run src/lib/compliance/consent/consent-manager.test.ts` | ? no consent tests found |
+| CLIN-06 | Mobile records UI renders the clinical summary and preserves read-only boundaries | mobile service/component | `pnpm --filter @khanect/mobile-patient exec vitest run` after adding the test file or config update | ? no mobile clinical test file found |
 
 ### Sampling Rate
 - Per task commit: run the focused backend or web command that covers the files touched.
@@ -387,3 +387,4 @@ const readDecision = await authorizeAccess({
 
 **Research date:** 2026-03-19
 **Valid until:** 2026-04-18
+

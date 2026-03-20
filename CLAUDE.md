@@ -39,7 +39,7 @@ Client (web/mobile) -> /api/trpc -> tRPC routers -> service modules (lib/) -> Su
                                        -> /api/ai/* compatibility endpoints on the Go agent service
 ```
 
-- **Web:** Next.js 16.1.6 dashboard (`apps/web/`) with React 19.2.4
+- **Web:** Next.js 16.2.0 dashboard (`apps/web/`) with React 19.2.4
 - **Mobile:** Expo 55 / React Native 0.83.2 - patient (`apps/mobile-patient/`) + staff (`apps/mobile-staff/`)
 - **Backend:** Go 1.24.1 modular monolith with Encore.go v1.52.1 (`services/backend/`)
 - **AI:** Go `agent` service inside the Encore backend (`services/backend/agent/`) using Genkit v1.4.0, LiveKit voice gateway (`server-sdk-go/v2`)
@@ -348,8 +348,7 @@ cd services/backend && go test ./...
 
 ```bash
 pnpm --filter @khanect/web run lint
-pnpm --filter @khanect/web exec next typegen
-pnpm --filter @khanect/web run typecheck
+pnpm --filter @khanect/web run typecheck  # regenerates Next route types before tsc
 pnpm --filter @khanect/web exec vitest run
 pnpm --filter @khanect/web run build
 ```
@@ -390,7 +389,7 @@ pnpm --filter @khanect/web run build
 - Never claim work is complete without running the relevant verification commands (tests, typecheck, lint, build)
 - Diff behavior between main and your changes when relevant
 - For non-trivial changes, pause and ask: "is there a more elegant way?" before presenting
-- For web-only batches, use `pnpm --filter @khanect/web run lint`, `pnpm --filter @khanect/web exec next typegen; pnpm --filter @khanect/web run typecheck`, `pnpm --filter @khanect/web exec vitest run`, and `pnpm --filter @khanect/web run build`
+- For web-only batches, use `pnpm --filter @khanect/web run lint`, `pnpm --filter @khanect/web run typecheck`, `pnpm --filter @khanect/web exec vitest run`, and `pnpm --filter @khanect/web run build`
 
 ### What NOT to Do
 - Never bypass tenant isolation - all queries MUST go through RLS

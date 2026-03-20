@@ -58,7 +58,7 @@ Khanect OMNI is a multi-tenant hospital management platform built with a modern 
 ### Build Tools
 | Tool | Version | Usage |
 |------|---------|-------|
-| **Next.js** | 16.1.6 | Web app bundling and SSR |
+| **Next.js** | 16.2.0 | Web app bundling and SSR |
 | **Webpack** | (via Next.js) | Production builds (`--webpack` flag) |
 | **Turbopack** | (via Next.js) | Development builds (`NEXT_TURBO=1`) |
 | **tsc** | ^5.9.3 | TypeScript compilation for packages |
@@ -73,7 +73,7 @@ Khanect OMNI is a multi-tenant hospital management platform built with a modern 
 
 | Technology | Version | Purpose |
 |------------|---------|---------|
-| **Next.js** | 16.1.6 | React framework with App Router |
+| **Next.js** | 16.2.0 | React framework with App Router |
 | **React** | 19.2.4 | UI library |
 | **React DOM** | 19.2.4 | DOM renderer |
 | **TypeScript** | ^5.9.3 | Type safety |
@@ -272,7 +272,7 @@ Same core stack as patient app with additional scanner capabilities.
 | Tool | Version | Configuration |
 |------|---------|---------------|
 | **ESLint** | ^10.0.3 / ^9 | `eslint.config.*` |
-| **eslint-config-next** | 16.1.6 | Next.js rules |
+| **eslint-config-next** | 16.2.0 | Next.js rules |
 | **TypeScript** | ^5.9.3 | `tsconfig.base.json` |
 
 ---
@@ -298,7 +298,7 @@ Same core stack as patient app with additional scanner capabilities.
 ### Critical Versions (Locked)
 | Package | Version | Notes |
 |---------|---------|-------|
-| next | 16.1.6 | Locked for stability |
+| next | 16.2.0 | Locked for stability |
 | react | 19.2.4 | Latest stable |
 | react-dom | 19.2.4 | Matches React |
 | expo | ~55.0.5 | Expo SDK 55 |
