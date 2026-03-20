@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useState } from "react"
+import { useState } from "react"
 import { Shield, FileText, Users, Activity, Bell, CheckCircle2 as CheckCircle, Calendar } from "@/components/icons/phosphor"
 import { trpc } from "@/lib/trpc/react"
 import { DPDPMetricsPanel } from "./DPDPMetricsPanel"
@@ -9,16 +9,10 @@ import { AuditReportGenerator } from "./AuditReportGenerator"
 import { AlertConfiguration } from "./AlertConfiguration"
 import { ScheduleManager } from "./ScheduleManager"
 import { ScheduledReports } from "./ScheduledReports"
-import type { TenantComplianceOverview, AuditHistoryEntry } from "@/lib/compliance/admin-service"
 
 export function ComplianceDashboard() {
-  const [overview, setOverview] = useState<TenantComplianceOverview | null>(null)
-  const [auditHistory, setAuditHistory] = useState<AuditHistoryEntry[]>([])
-  const [alerts, setAlerts] = useState<any[]>([])
   const [showConfig, setShowConfig] = useState(false)
   const [showScheduler, setShowConfigScheduler] = useState(false)
-  const [isLoading, setIsLoading] = useState(true)
-  const [error, setError] = useState<string | null>(null)     
 
   const tenantOverviewQuery = trpc.compliance.tenantOverview.useQuery({})
   const auditHistoryQuery = trpc.compliance.auditHistory.useQuery({ limit: 5, offset: 0 })
@@ -27,36 +21,14 @@ export function ComplianceDashboard() {
   })
   const resolveAlertMutation = trpc.compliance.resolveAlert.useMutation()
 
-  useEffect(() => {
-    if (tenantOverviewQuery.data) {
-      setOverview(tenantOverviewQuery.data.data)
-    }
-    if (tenantOverviewQuery.error) {
-      setError(tenantOverviewQuery.error.message)
-    }
-    setIsLoading(tenantOverviewQuery.isLoading)
-  }, [tenantOverviewQuery.data, tenantOverviewQuery.error, tenantOverviewQuery.isLoading])
+  const overview = tenantOverviewQuery.data?.data ?? null
+  const auditHistory = auditHistoryQuery.data?.data ?? []
+  const alerts = alertsQuery.data?.data ?? []
+  const isLoading = tenantOverviewQuery.isLoading
+  const error = tenantOverviewQuery.error?.message ?? null
 
-  useEffect(() => {
-    if (auditHistoryQuery.data) {
-      setAuditHistory(auditHistoryQuery.data.data)
-    }
-  }, [auditHistoryQuery.data])
-
-  useEffect(() => {
-    if (alertsQuery.data) {
-      setAlerts(alertsQuery.data.data)
-    }
-  }, [alertsQuery.data])
-
-  const handleResolveAlert = async (alertId: string) => {     
-    await resolveAlertMutation.mutateAsync({ alertId })       
-    alertsQuery.refetch()
-  }
-
-  const refresh = () => {
-    tenantOverviewQuery.refetch()
-    auditHistoryQuery.refetch()
+  const handleResolveAlert = async (alertId: string) => {
+    await resolveAlertMutation.mutateAsync({ alertId })
     alertsQuery.refetch()
   }
 

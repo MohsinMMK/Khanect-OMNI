@@ -178,7 +178,7 @@ export const complianceRouter = router({
       limit: z.number().int().min(1).max(100).default(20),
       offset: z.number().int().min(0).default(0),
     }))
-    .query(async ({ ctx, input }): Promise<{ data: any[]; total: number }> => {
+    .query(async ({ ctx, input }) => {
       if (!ctx.tenantId) {
         throw new Error('Unauthorized')
       }
@@ -259,7 +259,7 @@ export const complianceRouter = router({
       */
       auditSchedules: roleProcedure(['admin'])
       .input(z.object({}).optional())
-      .query(async ({ ctx }): Promise<{ data: any[] }> => {
+      .query(async ({ ctx }) => {
       if (!ctx.tenantId) throw new Error('Unauthorized')
 
       const { data, error } = await ctx.supabase
@@ -278,7 +278,7 @@ export const complianceRouter = router({
       */
       reportSchedules: roleProcedure(['admin'])
       .input(z.object({}).optional())
-      .query(async ({ ctx }): Promise<{ data: any[] }> => {
+      .query(async ({ ctx }) => {
       if (!ctx.tenantId) throw new Error('Unauthorized')
 
       const { data, error } = await ctx.supabase
@@ -300,7 +300,7 @@ export const complianceRouter = router({
       type: z.enum(['audit', 'report']).optional(),
       limit: z.number().int().min(1).max(100).default(10),
       }))
-      .query(async ({ ctx, input }): Promise<{ data: any[] }> => {
+      .query(async ({ ctx, input }) => {
       if (!ctx.tenantId) throw new Error('Unauthorized')
 
       let query = ctx.supabase
@@ -326,7 +326,7 @@ export const complianceRouter = router({
       */
       runScheduleNow: roleProcedure(['admin'])
       .input(z.object({ scheduleId: z.string().uuid() }))
-      .mutation(async ({ ctx, input }): Promise<{ success: boolean }> => {
+      .mutation(async ({ ctx }): Promise<{ success: boolean }> => {
       if (!ctx.tenantId) throw new Error('Unauthorized')
 
       // In a real implementation this would trigger a background job

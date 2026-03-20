@@ -1,6 +1,5 @@
 "use client"
 
-import { useState } from "react"
 import { FileText, Download, Clock, ArrowRight, Eye } from "@/components/icons/phosphor"
 import { trpc } from "@/lib/trpc/react"
 
@@ -23,7 +22,7 @@ export function ScheduledReports() {
         {reportsQuery.data?.data.length === 0 ? (
           <p className="text-sm text-muted-foreground py-4 text-center">No reports generated yet.</p>
         ) : (
-          reportsQuery.data?.data.map((job: any) => (
+          reportsQuery.data?.data.map((job) => (
             <div key={job.id} className="p-3 rounded-xl border border-border flex items-center justify-between hover:bg-muted/30 transition-colors">
               <div className="flex items-center gap-3">
                 <div className="h-8 w-8 rounded-lg bg-primary/10 flex items-center justify-center text-primary">

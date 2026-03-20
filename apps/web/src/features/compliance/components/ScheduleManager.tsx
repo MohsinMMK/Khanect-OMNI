@@ -1,12 +1,12 @@
 "use client"
 
 import { useState } from "react"
-import { Calendar, Clock, Plus, XCircle as Trash, Pencil as Edit, Play, CheckCircle2 as CheckCircle } from "@/components/icons/phosphor"
+import { Calendar, Plus, XCircle as Trash, Pencil as Edit, Play } from "@/components/icons/phosphor"
 import { trpc } from "@/lib/trpc/react"
 
 export function ScheduleManager() {
   const [activeTab, setActiveTab] = useState<'audit' | 'report'>('audit')
-  const [isCreating, setIsCreating] = useState(false)
+  const [, setIsCreating] = useState(false)
 
   const auditSchedulesQuery = trpc.compliance.auditSchedules.useQuery()
   const reportSchedulesQuery = trpc.compliance.reportSchedules.useQuery()
@@ -54,7 +54,7 @@ export function ScheduleManager() {
           auditSchedulesQuery.data?.data.length === 0 ? (
             <p className="text-center py-8 text-sm text-muted-foreground">No audit schedules configured.</p>
           ) : (
-            auditSchedulesQuery.data?.data.map((s: any) => (
+            auditSchedulesQuery.data?.data.map((s) => (
               <div key={s.id} className="p-4 rounded-xl border border-border flex items-center justify-between">
                 <div>
                   <p className="text-sm font-semibold">{s.name}</p>
@@ -79,7 +79,7 @@ export function ScheduleManager() {
           reportSchedulesQuery.data?.data.length === 0 ? (
             <p className="text-center py-8 text-sm text-muted-foreground">No report schedules configured.</p>
           ) : (
-            reportSchedulesQuery.data?.data.map((s: any) => (
+            reportSchedulesQuery.data?.data.map((s) => (
               <div key={s.id} className="p-4 rounded-xl border border-border flex items-center justify-between">
                 <div>
                   <p className="text-sm font-semibold">{s.name}</p>
