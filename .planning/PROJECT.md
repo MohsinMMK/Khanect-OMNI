@@ -51,16 +51,16 @@ Unified, compliant hospital operations across multiple tenants with strict data 
 
 ### Active
 
-(None — next milestone not yet planned. Use `/gsd:new-milestone` to define.)
+- [ ] OpenFGA enforce production rollout (deploy server, publish model, tuple sync, shadow→enforce)
+- [ ] Production voice deployment (LiveKit Cloud keys, production config, device testing)
+- [ ] ABDM integration for Clinical agent (ABHA IDs, consent management, FHIR R4 exchange)
+- [ ] Nurse-specific clinical tools (dedicated nurse workflows, vitals, medication, handoffs)
 
 ### Out of Scope
 
 - Phone-based voice (PSTN/SIP) — current implementation uses in-app voice only
 - Exotel integration — SMS/WhatsApp/phone escalation deferred (AGENT-08)
-- Production voice infrastructure deployment — LiveKit Cloud keys pending
-- ABDM integration for Clinical agent — future milestone
 - Model evaluation and quality gates automation — future milestone
-- OpenFGA enforce production cutover — server not deployed, pending operator steps
 
 ## Key Decisions
 
@@ -91,24 +91,17 @@ Tech stack: Next.js 16, Expo 55, Go 1.24 (Encore), LiveKit, Sarvam AI, OpenFGA, 
 
 Infrastructure: Hostinger VPS (web), DOKS BLR1 (backend + Supabase), 2 CI runners.
 
-## Current State: v2.16 Complete
+## Current Milestone: v2.17 Production Auth, Voice & ABDM
 
-**Shipped:** 2026-03-20
-**Archive:** `.planning/milestones/v2.16-ROADMAP.md`
+**Goal:** Deploy production-grade authorization (OpenFGA enforce), production voice (LiveKit Cloud), ABDM health data exchange, and nurse-specific clinical tools — completing the path from staging to production-ready platform.
 
-All agents (Triage, Booking, Clinical, Billing, Compliance) implemented with role-based access.
-Mobile patient app has compliance and billing views.
-Automated compliance alerts and scheduled audits operational.
-Voice gateway deployed to staging (LiveKit Cloud keys pending for production).
+**Target features:**
+1. OpenFGA enforce production rollout — deploy server on DOKS, publish model, sync tuples, shadow→enforce cutover
+2. Production voice deployment — LiveKit Cloud keys, production config, physical device testing
+3. ABDM integration for Clinical agent — ABHA ID linking, consent management, FHIR R4 HIP/HIU flows
+4. Nurse-specific clinical tools — vitals entry, medication administration, shift handoffs, dedicated nurse workflows
 
-## Next Milestone Goals
-
-To be defined via `/gsd:new-milestone`. Candidates:
-- OpenFGA enforce production rollout
-- Exotel integration (SMS/WhatsApp/phone)
-- Production voice deployment (LiveKit Cloud)
-- ABDM integration for Clinical agent
-- Nurse-specific clinical tools
+**Previous milestone:** v2.16 shipped 2026-03-20 (archive: `.planning/milestones/v2.16-ROADMAP.md`)
 
 ## Source References
 
@@ -120,4 +113,4 @@ To be defined via `/gsd:new-milestone`. Candidates:
 - `docs/auth/`, `docs/security/` (operational docs)
 
 ---
-*Last updated: 2026-03-20 after v2.16 milestone*
+*Last updated: 2026-03-20 after v2.17 milestone start*
