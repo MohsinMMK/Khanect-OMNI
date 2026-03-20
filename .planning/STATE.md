@@ -3,12 +3,12 @@ gsd_state_version: 1.0
 milestone: v2.17
 milestone_name: Production Auth, Voice & ABDM
 status: executing
-stopped_at: Phase 20 context gathered
-last_updated: "2026-03-20T10:24:30.060Z"
+stopped_at: Phase 20 planned
+last_updated: "2026-03-20T11:10:26.812Z"
 progress:
   total_phases: 5
   completed_phases: 0
-  total_plans: 4
+  total_plans: 8
   completed_plans: 0
 ---
 
@@ -49,7 +49,7 @@ Phase 21 (independent - can run after 19 or in parallel)
 
 - OpenFGA enforce with incomplete tuples = total user lockout; preflight script required before any enforce attempt.
 - FHIR data push stub at `abdm/service.go:750` returns OK without transmitting data; must be replaced before ABDM certification.
-- LiveKit Cloud India/AP region availability is still unconfirmed; DPDP decision blocks Phase 20.
+- Phase 20 now plans for self-hosted LiveKit on DOKS BLR1; execution risk is the dedicated networking/TURN setup plus enforcing the `livekit_audio` production build path.
 - ABDM ECDH Curve25519 encryption parameters still need spec verification before implementing `fhir_builder.go`.
 
 ## Deferred Work (from v2.16)
@@ -63,9 +63,10 @@ Phase 21 (independent - can run after 19 or in parallel)
 - 2026-03-20: **Roadmap created** - 5 phases (19-23), 23 requirements mapped, 100% coverage
 - 2026-03-20: **Phase 19 context gathered** - OpenFGA deployment boundary, tuple coverage, and shadow validation decisions captured
 - 2026-03-20: **Phase 19 planned** - research, validation strategy, and 4 execution plans created for OpenFGA production deploy
+- 2026-03-20: **Phase 20 planned** - research, validation strategy, and 4 execution plans created for LiveKit production voice
 
 ## Session
 
-**Last Date:** 2026-03-20T10:24:30.042Z
-**Stopped At:** Phase 20 context gathered
-**Resume File:** .planning/phases/20-livekit-cloud-production/20-CONTEXT.md
+**Last Date:** 2026-03-20T11:10:26.808Z
+**Stopped At:** Phase 20 planned
+**Resume File:** .planning/phases/20-livekit-cloud-production/20-01-PLAN.md

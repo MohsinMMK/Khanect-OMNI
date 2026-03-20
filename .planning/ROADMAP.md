@@ -41,7 +41,7 @@
 ### v2.17 Production Auth, Voice & ABDM (Phases 19-23) — ACTIVE
 
 - [ ] **Phase 19: OpenFGA Production Deploy** - Deploy server on DOKS, seed tuples, connect shadow mode to real server (4 plans)
-- [ ] **Phase 20: LiveKit Cloud Production** - Resolve DPDP region, configure secrets, enable audio build, validate on device
+- [ ] **Phase 20: LiveKit Cloud Production** - Resolve DPDP region, configure secrets, enable audio build, validate on device (4 plans)
 - [ ] **Phase 21: ABDM Clinical Agent Integration** - ABHA linking, consent management, FHIR R4 HIP push, agent tools
 - [ ] **Phase 22: Nurse Clinical Tools** - Vitals, MAR, shift handoffs, OpenFGA nurse relation, web + mobile UI
 - [ ] **Phase 23: OpenFGA Enforce Cutover** - Shadow validation, staging enforce, production enforce
@@ -71,7 +71,15 @@
   3. LiveKit connection and track metrics are visible in the Grafana dashboard alongside existing backend metrics
   4. LiveKit credentials are absent from source code and present only in K8s secrets and GitHub Secrets
   5. DPDP compliance is documented — either LiveKit Cloud India/AP region confirmed, or self-hosted LiveKit on DOKS BLR1 is deployed
-**Plans**: TBD
+**Plans**: 4 plans
+**Plan list**:
+- [ ] 20-01-PLAN.md — Self-hosted LiveKit media-plane infra and BLR1 residency topology
+- [ ] 20-02-PLAN.md — Backend secret injection, audio-tagged build path, and runtime env contract
+- [ ] 20-03-PLAN.md — LiveKit plus backend metrics wiring, scrape rules, and Grafana artifacts
+- [ ] 20-04-PLAN.md — Mobile fallback UX, Android device evidence, and pilot rollout runbook
+**Wave Structure**:
+  - Wave 1: `20-01` production media-plane infra, `20-02` backend secrets/build/runtime wiring
+  - Wave 2: `20-03` observability/dashboard integration, `20-04` mobile runtime/device validation/rollout
 
 ### Phase 21: ABDM Clinical Agent Integration
 **Goal**: Patients can link their ABHA ID, grant consent, and have their health records securely exchanged — completing the HIP/HIU data flow that currently stubs with a false OK
@@ -114,7 +122,7 @@
 | 1-7 | v1.0 | 21/21 | Complete | 2026-03-12 |
 | 8-18 | v2.16 | 45/45 | Complete | 2026-03-20 |
 | 19. OpenFGA Production Deploy | v2.17 | 0/4 | Planned | - |
-| 20. LiveKit Cloud Production | v2.17 | 0/? | Not started | - |
+| 20. LiveKit Cloud Production | v2.17 | 0/4 | Planned | - |
 | 21. ABDM Clinical Agent Integration | v2.17 | 0/? | Not started | - |
 | 22. Nurse Clinical Tools | v2.17 | 0/? | Not started | - |
 | 23. OpenFGA Enforce Cutover | v2.17 | 0/? | Not started | - |
