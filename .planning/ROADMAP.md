@@ -40,7 +40,7 @@
 
 ### v2.17 Production Auth, Voice & ABDM (Phases 19-23) — ACTIVE
 
-- [ ] **Phase 19: OpenFGA Production Deploy** - Deploy server on DOKS, seed tuples, connect shadow mode to real server
+- [ ] **Phase 19: OpenFGA Production Deploy** - Deploy server on DOKS, seed tuples, connect shadow mode to real server (4 plans)
 - [ ] **Phase 20: LiveKit Cloud Production** - Resolve DPDP region, configure secrets, enable audio build, validate on device
 - [ ] **Phase 21: ABDM Clinical Agent Integration** - ABHA linking, consent management, FHIR R4 HIP push, agent tools
 - [ ] **Phase 22: Nurse Clinical Tools** - Vitals, MAR, shift handoffs, OpenFGA nurse relation, web + mobile UI
@@ -57,7 +57,9 @@
   2. Shadow mode logs show structured `shadow_mode_denied` events in Grafana — not silence — proving the server is reachable and evaluating requests
   3. All existing tenant role memberships have corresponding OpenFGA tuples and the preflight script reports zero uncovered tenants
   4. Preflight script exits non-zero when any tenant has zero admin-relation tuples, blocking any enforce cutover attempt
-**Plans**: TBD
+**Plans**:
+  - Wave 1: `19-01` runtime deployment, `19-02` tuple bootstrap and sync
+  - Wave 2: `19-03` shadow integration and observability, `19-04` coverage preflight gate
 
 ### Phase 20: LiveKit Cloud Production
 **Goal**: Voice calls work on physical devices in production with DPDP-compliant infrastructure and observable health metrics
@@ -111,7 +113,7 @@
 |-------|-----------|----------------|--------|-----------|
 | 1-7 | v1.0 | 21/21 | Complete | 2026-03-12 |
 | 8-18 | v2.16 | 45/45 | Complete | 2026-03-20 |
-| 19. OpenFGA Production Deploy | v2.17 | 0/? | Not started | - |
+| 19. OpenFGA Production Deploy | v2.17 | 0/4 | Planned | - |
 | 20. LiveKit Cloud Production | v2.17 | 0/? | Not started | - |
 | 21. ABDM Clinical Agent Integration | v2.17 | 0/? | Not started | - |
 | 22. Nurse Clinical Tools | v2.17 | 0/? | Not started | - |
