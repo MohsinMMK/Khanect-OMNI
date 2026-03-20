@@ -793,13 +793,19 @@ Phase 10 (Sarvam Clients & CB) ✅ — backend reused by Phase 11
     ↓
 Phase 11 (LiveKit Voice Gateway) ✅
     ↓
-Phase 12 (Escalation & Safety) ← next
+Phase 12 (Escalation & Safety) ✅
     ↓
-Phase 13 (Adapters & Observability)
+Phase 13 (Adapters & Observability) ✅
     ↓
 Phase 14 (Exotel - Deferred)
     ↓
-Phase 15+ (Clinical, Billing, Compliance Agents - Future)
+Phase 15 (Clinical Agent) ✅
+    ↓
+Phase 16 (Billing Agent) ✅
+    ↓
+Phase 17 (Compliance Agent) ✅
+    ↓
+Phase 18 (Mobile & Compliance Enhancement) ✅
 ```
 
 - Phases 8-11 completed, Phase 11 superseded the WebSocket transport from 9-10
@@ -807,8 +813,11 @@ Phase 15+ (Clinical, Billing, Compliance Agents - Future)
 - Phase 12 complete: Escalation & Safety with P0 detection, emergency UI
 - Phase 13 complete: Observability Foundation, Service Adapters, Error Tracking & Pricing, Mobile Analytics & UI
 - Phase 14 (Exotel) is optional and can be added later without breaking changes
-- Phase 15 complete: Clinical Agent Access and Foundation
-- Phase 16+ (Billing/Compliance agents) extends the platform with new capabilities
+- Phase 15 complete: Clinical Agent Access and Foundation (10/10 UAT)
+- Phase 16 complete: Billing Agent Implementation (15/15 tests)
+- Phase 17 complete: Compliance Agent Implementation (25/25 UAT)
+- Phase 18 complete: Mobile & Compliance Enhancement (10/10 UAT, CI green, PR #4)
+- **Milestone v2.16 complete** — all 18 phases done
 
 ---
 

@@ -43,16 +43,16 @@ Client (web/mobile) -> /api/trpc -> tRPC routers -> service modules (lib/) -> Su
 - **Mobile:** Expo 55 / React Native 0.83.2 - patient (`apps/mobile-patient/`) + staff (`apps/mobile-staff/`)
 - **Backend:** Go 1.24.1 modular monolith with Encore.go v1.52.1 (`services/backend/`)
 - **AI:** Go `agent` service inside the Encore backend (`services/backend/agent/`) using Genkit v1.4.0, LiveKit voice gateway (`server-sdk-go/v2`)
-- **Database:** CloudNativePG (PG 16) in-cluster on DOKS BLR1 — 8 Encore databases + 1 Supabase web database; self-hosted Supabase services (GoTrue, PostgREST, Realtime, Kong) on DOKS; 28 shared migrations in `supabase/migrations/` plus per-service Encore migrations
+- **Database:** CloudNativePG (PG 16) in-cluster on DOKS BLR1 — 8 Encore databases + 1 Supabase web database; self-hosted Supabase services (GoTrue, PostgREST, Realtime, Kong) on DOKS; 30 shared migrations in `supabase/migrations/` (includes 020_compliance_alerts, 021_compliance_scheduler) plus per-service Encore migrations
 - **Auth:** OpenFGA fine-grained authorization with repo-owned model at `config/openfga/`
 
 ### Key file locations
 
 | What | Where |
 |---|---|
-| tRPC routers | `apps/web/src/server/trpc/routers/{schedule,mobile,abdm}.ts` |
+| tRPC routers | `apps/web/src/server/trpc/routers/{schedule,mobile,abdm,compliance}.ts` |
 | tRPC context | `apps/web/src/server/trpc/context.ts` - provides `supabase`, `userId`, `tenantId`, `role`, `patientId` |
-| Feature modules | `apps/web/src/features/{auth,billing,dashboard,documents,facilities,fulfillment,patients,provider,schedule,settings,statistics}/` |
+| Feature modules | `apps/web/src/features/{auth,billing,compliance,dashboard,documents,facilities,fulfillment,patients,provider,schedule,settings,statistics}/` |
 | Service modules | `apps/web/src/lib/{abdm,auth,compliance,config,errors,jobs,mobile,notifications,observability,redis,schedule,supabase,trpc}/` |
 | OpenFGA auth | `apps/web/src/lib/auth/openfga.ts` - `authorizeAccess()` |
 | OpenFGA model | `config/openfga/authorization-model.fga` + `config/openfga/lifecycle.json` |
@@ -76,9 +76,9 @@ Client (web/mobile) -> /api/trpc -> tRPC routers -> service modules (lib/) -> Su
 
 `auth`, `tenant`, `rbac`, `patients`, `appointments`, `billing`, `inventory`, `reports`, `abdm`, `jobs`, `security`, `observability`, `agent` - each with its own `migrations/` directory.
 
-## Current State (2026-03-19)
+## Current State (2026-03-20)
 
-Phases 1-7 complete. Phases 9-10 superseded by Phase 11. **Phases 11-17 complete** — LiveKit voice, Escalation & Safety, Adapters & Observability, Clinical Agent, Billing Agent, and Compliance Agent all implemented. Current milestone **v2.17 complete**. All agent types (Triage, Booking, Clinical, Billing, Compliance) now available with proper role-based access. OpenFGA parity gaps closed. Mobile apps use typed shared contract. **CI/CD fully optimized** - 57% faster builds with NX affected. Recent work:
+Phases 1-7 complete. Phases 9-10 superseded by Phase 11. **Phases 11-18 complete** — LiveKit voice, Escalation & Safety, Adapters & Observability, Clinical Agent, Billing Agent, Compliance Agent, and Mobile & Compliance Enhancement all implemented. Current milestone **v2.16 complete** (all 18 phases). All agent types (Triage, Booking, Clinical, Billing, Compliance) now available with proper role-based access. Mobile patient app has compliance and billing views. Automated compliance alerts and scheduled audits operational. OpenFGA parity gaps closed. Mobile apps use typed shared contract. **CI/CD fully optimized** - 57% faster builds with NX affected. Recent work:
 
 - **Phase 11 — LiveKit Voice Gateway (backend complete, deployed to staging):**
   - Replaced raw WebSocket voice gateway with LiveKit SFU architecture (WebRTC transport)
@@ -137,14 +137,18 @@ Phases 1-7 complete. Phases 9-10 superseded by Phase 11. **Phases 11-17 complete
   - Full test coverage: 25/25 UAT tests passing
   - TypeScript: All checks pass
 
-- **Phase 18 — Mobile & Compliance Enhancement (planned):**
-  - Mobile patient compliance view: DPDP right to access in mobile app
-  - Mobile patient billing view: Invoice/payment summary in mobile app
-  - Automated compliance alerts: Daily scans, push notifications, email alerts
-  - Scheduled audits and reports: Daily/weekly/monthly automation with email delivery
-  - Status: 3 waves planned (18-01, 18-02, 18-03), ready for execution
+- **Phase 18 — Mobile & Compliance Enhancement (complete):**
+  - Mobile patient compliance view: DPDP right to access in mobile app (`apps/mobile-patient/src/app/compliance.tsx`)
+  - Mobile patient billing view: Invoice/payment summary in mobile app (`apps/mobile-patient/src/app/billing.tsx`)
+  - Automated compliance alerts: Daily scans, alert configuration, resolution workflow (`compliance_alerts.go`, `AlertConfiguration.tsx`)
+  - Scheduled audits and reports: Daily/weekly/monthly automation with management UI (`compliance_scheduler.go`, `ScheduleManager.tsx`, `ScheduledReports.tsx`)
+  - Database: 2 new migrations (`020_compliance_alerts.sql`, `021_compliance_scheduler.sql`)
+  - tRPC: Extended compliance router with alerts, schedules, and job execution endpoints
+  - UAT: 10/10 tests passed, CI fully green (PR #4)
+  - Status: All 3 waves complete (18-01, 18-02, 18-03)
 
 ### Remaining work
+- **Milestone v2.16 complete** — all 18 phases done, ready for `/gsd:complete-milestone`
 - **Phase 11 device testing:** Test voice flow on physical device with development build (Expo Go unsupported)
 - **Phase 11 infra:** Add `LIVEKIT_URL`, `LIVEKIT_API_KEY`, `LIVEKIT_API_SECRET` to GitHub Secrets and K8s secrets after LiveKit Cloud setup
 - **Production deploy:** Trigger `deploy-production` workflow (uses staging cluster's `apps-production` namespace). Separate DOKS cluster deferred until first hospital goes live.
@@ -351,7 +355,7 @@ pnpm --filter @khanect/web run build
 ```
 
 ### Test expectations
-- **web:** 39+ Vitest files / 230+ tests currently pass, including dashboard, provider, settings, routing, security, token, schedule, fulfillment, statistics, and compliance coverage
+- **web:** 45 Vitest files / 242 tests currently pass, including dashboard, provider, settings, routing, security, token, schedule, fulfillment, statistics, and compliance coverage
 - **mobile-patient:** 2 test files / 6 tests (sync worker replay, reconciliation telemetry)
 - **mobile-staff:** 4 test files / 35 tests (token storage, sync worker, replay, reconciliation telemetry)
 - **shared:** 4 test files (validators, env-loader, web-command-env, release-readiness)
