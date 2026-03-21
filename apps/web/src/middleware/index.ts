@@ -116,15 +116,17 @@ function parseJwtPayload(token: string): Record<string, unknown> | null {
 }
 
 /**
- * Extract user role from token
+ * Extract user role from token.
+ * Super admins get role 'super_admin' if app_metadata.is_super_admin is true,
+ * regardless of the role field — so /platform access works correctly.
  */
 function getRoleFromToken(token: string): string | null {
   const payload = parseJwtPayload(token);
   if (!payload) return null;
-  
-  // Check app_metadata first (Supabase custom claims)
-  const appMetadata = payload.app_metadata as Record<string, string> | undefined;
-  return appMetadata?.role || (payload.role as string) || null;
+
+  const appMetadata = payload.app_metadata as Record<string, unknown> | undefined;
+  if (appMetadata?.is_super_admin === true) return 'super_admin';
+  return (appMetadata?.role as string) || (payload.role as string) || null;
 }
 
 /**
