@@ -8,9 +8,7 @@ type AuthSource = 'bearer' | 'cookie' | 'none'
 interface UserTenantRow {
   tenant_id: string | null
   role: string | null
-  role_override: string | null
-  role_id: string | null
-  patient_id: string | null
+  is_super_admin: boolean | null
 }
 
 export interface TrpcContext {
@@ -68,24 +66,15 @@ export async function createTrpcContext({
   }
 
   const { data: rawUserRow } = await supabase
-    .from('users')
-    .select('tenant_id, role, role_override, role_id, patient_id, roles(name)')
+    .from('profiles')
+    .select('tenant_id, role, is_super_admin')
     .eq('id', user.id)
     .single()
 
-  const userRow = (rawUserRow as (UserTenantRow & { roles: { name: string } | null }) | null) ?? null
-  let effectiveRole = resolveEffectiveRole({
+  const userRow = (rawUserRow as UserTenantRow | null) ?? null
+  const effectiveRole = resolveEffectiveRole({
     role: userRow?.role ?? null,
-    role_override: userRow?.role_override ?? null,
   })
-
-  // Some accounts are assigned through role_id; resolve via the joined roles row.
-  if (!effectiveRole && userRow?.role_id) {
-    effectiveRole = resolveEffectiveRole({
-      role: userRow.roles?.name ?? null,
-      role_override: userRow.role_override ?? null,
-    })
-  }
 
   const resolvedTenantId = userRow?.tenant_id ?? null
 
@@ -102,6 +91,6 @@ export async function createTrpcContext({
     userId: user.id,
     tenantId: resolvedTenantId,
     role: effectiveRole,
-    patientId: userRow?.patient_id ?? null,
+    patientId: null,
   }
 }

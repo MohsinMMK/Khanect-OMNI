@@ -22,8 +22,7 @@ export interface TenantAccessError {
 interface TenantUserRow {
   tenant_id: string | null
   role: string | null
-  role_override: string | null
-  patient_id: string | null
+  is_super_admin: boolean | null
 }
 
 export async function requireTenantAccess(
@@ -50,8 +49,8 @@ export async function requireTenantAccess(
   }
 
   const { data: rawUserData, error: userError } = await supabase
-    .from('users')
-    .select('tenant_id, role, role_override, patient_id')
+    .from('profiles')
+    .select('tenant_id, role, is_super_admin')
     .eq('id', user.id)
     .single()
 
@@ -79,7 +78,6 @@ export async function requireTenantAccess(
 
   const effectiveRole = resolveEffectiveRole({
     role: userData.role,
-    role_override: userData.role_override,
   })
 
   if (!effectiveRole || !hasAnyRole(effectiveRole, allowedRoles)) {
@@ -98,7 +96,7 @@ export async function requireTenantAccess(
       userId: user.id,
       tenantId: userData.tenant_id,
       role: effectiveRole,
-      patientId: userData.patient_id ?? null,
+      patientId: null,
     },
     error: null,
   }

@@ -155,8 +155,8 @@ export async function proxy(request: NextRequest) {
   }
 
   const { data: profile, error: profileError } = await supabase
-    .from('users')
-    .select('id, tenant_id, role_override, role_id')
+    .from('profiles')
+    .select('id, tenant_id, role, is_super_admin')
     .eq('id', user.id)
     .single()
 
@@ -175,19 +175,8 @@ export async function proxy(request: NextRequest) {
     return attachMobileRateLimitHeaders(supabaseResponse, mobileRateLimit)
   }
 
-  // If role_override is set, use it directly. Otherwise look up from roles table.
-  let roleName = profile.role_override ?? 'staff'
-  if (!profile.role_override && profile.role_id) {
-    const { data: roleData } = await supabase
-      .from('roles')
-      .select('name')
-      .eq('id', profile.role_id)
-      .single()
-    if (roleData?.name) {
-      roleName = roleData.name
-    }
-  }
-  const isSuperAdmin = roleName === 'super_admin'
+  const roleName = profile.role ?? 'staff'
+  const isSuperAdmin = profile.is_super_admin === true || roleName === 'super_admin'
 
   if (!profile.tenant_id && !isSuperAdmin) {
     if (pathname !== '/settings' && !pathname.startsWith('/settings/')) {
