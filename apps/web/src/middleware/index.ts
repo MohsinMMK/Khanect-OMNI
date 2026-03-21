@@ -78,6 +78,7 @@ const ROLE_PROTECTED_ROUTES: Record<string, string[]> = {
   '/analytics': ['admin', 'provider'],
   '/billing': ['admin', 'staff'],
   '/settings': ['admin', 'provider', 'staff'],
+  '/platform': ['super_admin'],
 };
 
 /**
@@ -399,6 +400,11 @@ export async function middleware(request: NextRequest): Promise<NextResponse> {
       
       return redirectToUnauthorized(request);
     }
+  }
+
+  // Redirect super_admin from hospital dashboard to platform dashboard
+  if (userRole === 'super_admin' && (pathname === '/dashboard' || pathname.startsWith('/dashboard/'))) {
+    return NextResponse.redirect(new URL('/platform', request.url));
   }
 
   // Inject auth context headers for backend API consumption
