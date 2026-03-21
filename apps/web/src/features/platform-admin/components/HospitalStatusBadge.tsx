@@ -2,14 +2,13 @@
 
 import { Badge } from '@/components/ui/badge'
 
-export function HospitalStatusBadge({ status }: { status: string }) {
-  if (status === 'active') {
-    return <Badge variant="default">{status}</Badge>
-  }
-
-  if (status === 'trial') {
-    return <Badge variant="outline">{status}</Badge>
-  }
-
-  return <Badge variant="secondary">{status}</Badge>
+export function HospitalStatusBadge({ isActive, planType }: { isActive: boolean; planType: string }) {
+  return (
+    <div className="flex items-center gap-1.5">
+      <Badge variant={isActive ? 'default' : 'secondary'}>
+        {isActive ? 'Active' : 'Inactive'}
+      </Badge>
+      <Badge variant="outline" className="text-xs capitalize">{planType}</Badge>
+    </div>
+  )
 }

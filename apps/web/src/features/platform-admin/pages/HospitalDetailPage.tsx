@@ -12,11 +12,10 @@ type HospitalDetail = {
   id: string
   name: string
   slug: string
-  subscriptionStatus: string
-  createdAt: string
-  brandColor: string | null
-  logoUrl: string | null
-  featuresEnabled: Record<string, unknown> | null
+  planType: string
+  isActive: boolean
+  isVerified: boolean
+  insertedAt: string
   users: PlatformUser[]
 }
 
@@ -88,8 +87,8 @@ export function HospitalDetailPage({ paramsPromise }: Props) {
         <h1 className="text-2xl font-bold">{hospital.name}</h1>
         <div className="flex items-center gap-3 text-sm text-muted-foreground">
           <span>{hospital.slug}</span>
-          <HospitalStatusBadge status={hospital.subscriptionStatus} />
-          <span>Created {new Date(hospital.createdAt).toLocaleDateString()}</span>
+          <HospitalStatusBadge isActive={hospital.isActive} planType={hospital.planType} />
+          <span>Created {new Date(hospital.insertedAt).toLocaleDateString()}</span>
         </div>
       </div>
 

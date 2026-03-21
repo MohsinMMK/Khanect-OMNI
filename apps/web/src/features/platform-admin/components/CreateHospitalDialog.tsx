@@ -19,7 +19,7 @@ const schema = z.object({
     .string()
     .min(1, 'Slug is required')
     .regex(/^[a-z0-9-]+$/, 'Slug must be lowercase alphanumeric with hyphens only'),
-  subscriptionStatus: z.enum(['active', 'inactive', 'trial']),
+  planType: z.enum(['trial', 'starter', 'pro']),
 })
 
 type FormValues = z.infer<typeof schema>
@@ -41,7 +41,7 @@ export function CreateHospitalDialog({ onSuccess }: Props) {
   } = useForm<FormValues>({
     resolver: zodResolver(schema),
     defaultValues: {
-      subscriptionStatus: 'active',
+      planType: 'trial',
     },
   })
 
@@ -89,24 +89,24 @@ export function CreateHospitalDialog({ onSuccess }: Props) {
             </Field>
 
             <Field>
-              <FieldLabel>Status</FieldLabel>
+              <FieldLabel>Plan</FieldLabel>
               <Controller
-                name="subscriptionStatus"
+                name="planType"
                 control={control}
                 render={({ field }) => (
                   <Select value={field.value} onValueChange={field.onChange}>
                     <SelectTrigger>
-                      <SelectValue placeholder="Select status" />
+                      <SelectValue placeholder="Select plan" />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="active">Active</SelectItem>
-                      <SelectItem value="inactive">Inactive</SelectItem>
                       <SelectItem value="trial">Trial</SelectItem>
+                      <SelectItem value="starter">Starter</SelectItem>
+                      <SelectItem value="pro">Pro</SelectItem>
                     </SelectContent>
                   </Select>
                 )}
               />
-              <FieldError errors={errors.subscriptionStatus ? [errors.subscriptionStatus] : []} />
+              <FieldError errors={errors.planType ? [errors.planType] : []} />
             </Field>
           </FieldGroup>
 

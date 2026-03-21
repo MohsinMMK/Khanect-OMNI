@@ -27,14 +27,12 @@ function HospitalRow({ hospital, onRefresh }: { hospital: Hospital; onRefresh: (
   const [editOpen, setEditOpen] = useState(false)
   const [isToggling, setIsToggling] = useState(false)
 
-  const isActive = hospital.subscriptionStatus === 'active'
-
   const handleToggle = async () => {
     setIsToggling(true)
     try {
       await getWebTrpcClient().platform.toggleHospitalActive.mutate({
         id: hospital.id,
-        isActive: !isActive,
+        isActive: !hospital.isActive,
       })
       onRefresh()
     } finally {
@@ -50,10 +48,10 @@ function HospitalRow({ hospital, onRefresh }: { hospital: Hospital; onRefresh: (
           <div className="text-sm text-muted-foreground">{hospital.slug}</div>
         </TableCell>
         <TableCell>
-          <HospitalStatusBadge status={hospital.subscriptionStatus} />
+          <HospitalStatusBadge isActive={hospital.isActive} planType={hospital.planType} />
         </TableCell>
         <TableCell>{hospital.userCount}</TableCell>
-        <TableCell>{new Date(hospital.createdAt).toLocaleDateString()}</TableCell>
+        <TableCell>{new Date(hospital.insertedAt).toLocaleDateString()}</TableCell>
         <TableCell>
           <div className="flex items-center gap-2">
             <Button
@@ -70,9 +68,9 @@ function HospitalRow({ hospital, onRefresh }: { hospital: Hospital; onRefresh: (
               size="sm"
               onClick={handleToggle}
               disabled={isToggling}
-              aria-label={isActive ? 'Deactivate hospital' : 'Activate hospital'}
+              aria-label={hospital.isActive ? 'Deactivate hospital' : 'Activate hospital'}
             >
-              {isActive ? (
+              {hospital.isActive ? (
                 <XCircle className="h-4 w-4" />
               ) : (
                 <CheckCircle className="h-4 w-4" />

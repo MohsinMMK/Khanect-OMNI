@@ -5,8 +5,10 @@ export type Hospital = {
   id: string
   name: string
   slug: string
-  subscriptionStatus: string
-  createdAt: string
+  planType: string
+  isActive: boolean
+  isVerified: boolean
+  insertedAt: string
   userCount: number
 }
 

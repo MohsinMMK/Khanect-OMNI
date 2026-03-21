@@ -19,7 +19,8 @@ const schema = z.object({
     .string()
     .min(1, 'Slug is required')
     .regex(/^[a-z0-9-]+$/, 'Slug must be lowercase alphanumeric with hyphens only'),
-  subscriptionStatus: z.enum(['active', 'inactive', 'trial']),
+  planType: z.enum(['trial', 'starter', 'pro']),
+  isActive: z.boolean(),
 })
 
 type FormValues = z.infer<typeof schema>
@@ -28,7 +29,8 @@ type HospitalInput = {
   id: string
   name: string
   slug: string
-  subscriptionStatus: string
+  planType: string
+  isActive: boolean
 }
 
 type Props = {
@@ -53,7 +55,8 @@ export function EditHospitalSheet({ hospital, open, onOpenChange, onSuccess }: P
     defaultValues: {
       name: hospital.name,
       slug: hospital.slug,
-      subscriptionStatus: hospital.subscriptionStatus as 'active' | 'inactive' | 'trial',
+      planType: hospital.planType as 'trial' | 'starter' | 'pro',
+      isActive: hospital.isActive,
     },
   })
 
@@ -62,7 +65,8 @@ export function EditHospitalSheet({ hospital, open, onOpenChange, onSuccess }: P
       reset({
         name: hospital.name,
         slug: hospital.slug,
-        subscriptionStatus: hospital.subscriptionStatus as 'active' | 'inactive' | 'trial',
+        planType: hospital.planType as 'trial' | 'starter' | 'pro',
+        isActive: hospital.isActive,
       })
       setServerError(null)
     }
@@ -83,10 +87,9 @@ export function EditHospitalSheet({ hospital, open, onOpenChange, onSuccess }: P
     setIsToggling(true)
     setServerError(null)
     try {
-      const isCurrentlyActive = hospital.subscriptionStatus === 'active'
       await getWebTrpcClient().platform.toggleHospitalActive.mutate({
         id: hospital.id,
-        isActive: !isCurrentlyActive,
+        isActive: !hospital.isActive,
       })
       onOpenChange(false)
       onSuccess()
@@ -96,8 +99,6 @@ export function EditHospitalSheet({ hospital, open, onOpenChange, onSuccess }: P
       setIsToggling(false)
     }
   }
-
-  const isActive = hospital.subscriptionStatus === 'active'
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
@@ -128,24 +129,24 @@ export function EditHospitalSheet({ hospital, open, onOpenChange, onSuccess }: P
               </Field>
 
               <Field>
-                <FieldLabel>Status</FieldLabel>
+                <FieldLabel>Plan</FieldLabel>
                 <Controller
-                  name="subscriptionStatus"
+                  name="planType"
                   control={control}
                   render={({ field }) => (
                     <Select value={field.value} onValueChange={field.onChange}>
                       <SelectTrigger>
-                        <SelectValue placeholder="Select status" />
+                        <SelectValue placeholder="Select plan" />
                       </SelectTrigger>
                       <SelectContent>
-                        <SelectItem value="active">Active</SelectItem>
-                        <SelectItem value="inactive">Inactive</SelectItem>
                         <SelectItem value="trial">Trial</SelectItem>
+                        <SelectItem value="starter">Starter</SelectItem>
+                        <SelectItem value="pro">Pro</SelectItem>
                       </SelectContent>
                     </Select>
                   )}
                 />
-                <FieldError errors={errors.subscriptionStatus ? [errors.subscriptionStatus] : []} />
+                <FieldError errors={errors.planType ? [errors.planType] : []} />
               </Field>
             </FieldGroup>
 
@@ -157,7 +158,7 @@ export function EditHospitalSheet({ hospital, open, onOpenChange, onSuccess }: P
                 disabled={isToggling || isSubmitting}
               >
                 {isToggling && <CircleNotch className="mr-2 h-4 w-4 animate-spin" />}
-                {isActive ? 'Deactivate' : 'Activate'}
+                {hospital.isActive ? 'Deactivate' : 'Activate'}
               </Button>
 
               <Button type="submit" disabled={isSubmitting || isToggling}>

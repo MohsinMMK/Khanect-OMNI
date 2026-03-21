@@ -19,7 +19,7 @@ export const platformRouter = router({
       supabase
         .from('tenants')
         .select('*', { count: 'exact', head: true })
-        .eq('subscription_status', 'active'),
+        .eq('is_active', true),
       supabase
         .from('profiles')
         .select('*', { count: 'exact', head: true })
@@ -32,7 +32,7 @@ export const platformRouter = router({
     const { count: newThisMonth } = await supabase
       .from('tenants')
       .select('*', { count: 'exact', head: true })
-      .gte('created_at', firstOfMonth)
+      .gte('inserted_at', firstOfMonth)
 
     return {
       totalHospitals: totalHospitals ?? 0,
@@ -47,8 +47,8 @@ export const platformRouter = router({
 
     const { data: tenants, error } = await supabase
       .from('tenants')
-      .select('id, name, slug, subscription_status, created_at')
-      .order('created_at', { ascending: false })
+      .select('id, name, slug, plan_type, is_active, is_verified, inserted_at')
+      .order('inserted_at', { ascending: false })
 
     if (error) {
       throw new TRPCError({ code: 'INTERNAL_SERVER_ERROR', message: error.message })
@@ -77,8 +77,10 @@ export const platformRouter = router({
       id: t.id as string,
       name: t.name as string,
       slug: t.slug as string,
-      subscriptionStatus: t.subscription_status as string,
-      createdAt: t.created_at as string,
+      planType: t.plan_type as string,
+      isActive: t.is_active as boolean,
+      isVerified: t.is_verified as boolean,
+      insertedAt: t.inserted_at as string,
       userCount: countByTenant[t.id as string] ?? 0,
     }))
   }),
@@ -90,7 +92,7 @@ export const platformRouter = router({
 
       const { data: tenant, error: tenantError } = await supabase
         .from('tenants')
-        .select('id, name, slug, subscription_status, created_at, brand_color, logo_url, features_enabled')
+        .select('id, name, slug, plan_type, is_active, is_verified, inserted_at')
         .eq('id', input.id)
         .single()
 
@@ -111,11 +113,10 @@ export const platformRouter = router({
         id: tenant.id as string,
         name: tenant.name as string,
         slug: tenant.slug as string,
-        subscriptionStatus: tenant.subscription_status as string,
-        createdAt: tenant.created_at as string,
-        brandColor: tenant.brand_color as string | null,
-        logoUrl: tenant.logo_url as string | null,
-        featuresEnabled: tenant.features_enabled as Record<string, unknown> | null,
+        planType: tenant.plan_type as string,
+        isActive: tenant.is_active as boolean,
+        isVerified: tenant.is_verified as boolean,
+        insertedAt: tenant.inserted_at as string,
         users: (users ?? []).map((u) => ({
           id: u.id as string,
           fullName: u.full_name as string | null,
@@ -174,7 +175,8 @@ export const platformRouter = router({
       z.object({
         name: z.string().min(1),
         slug: z.string().min(1).regex(/^[a-z0-9-]+$/, 'Slug must be lowercase alphanumeric with hyphens'),
-        subscriptionStatus: z.enum(['active', 'inactive', 'trial']).default('active'),
+        planType: z.enum(['trial', 'starter', 'pro']).default('trial'),
+        isActive: z.boolean().default(true),
       }),
     )
     .mutation(async ({ ctx, input }) => {
@@ -185,9 +187,10 @@ export const platformRouter = router({
         .insert({
           name: input.name,
           slug: input.slug,
-          subscription_status: input.subscriptionStatus,
+          plan_type: input.planType,
+          is_active: input.isActive,
         })
-        .select('id, name, slug, subscription_status, created_at')
+        .select('id, name, slug, plan_type, is_active, is_verified, inserted_at')
         .single()
 
       if (error) {
@@ -198,8 +201,10 @@ export const platformRouter = router({
         id: data.id as string,
         name: data.name as string,
         slug: data.slug as string,
-        subscriptionStatus: data.subscription_status as string,
-        createdAt: data.created_at as string,
+        planType: data.plan_type as string,
+        isActive: data.is_active as boolean,
+        isVerified: data.is_verified as boolean,
+        insertedAt: data.inserted_at as string,
       }
     }),
 
@@ -209,17 +214,19 @@ export const platformRouter = router({
         id: z.string().uuid(),
         name: z.string().min(1).optional(),
         slug: z.string().min(1).regex(/^[a-z0-9-]+$/).optional(),
-        subscriptionStatus: z.enum(['active', 'inactive', 'trial']).optional(),
+        planType: z.enum(['trial', 'starter', 'pro']).optional(),
+        isActive: z.boolean().optional(),
       }),
     )
     .mutation(async ({ ctx, input }) => {
       const { supabase } = ctx
-      const { id, name, slug, subscriptionStatus } = input
+      const { id, name, slug, planType, isActive } = input
 
       const updates: Record<string, unknown> = {}
       if (name !== undefined) updates.name = name
       if (slug !== undefined) updates.slug = slug
-      if (subscriptionStatus !== undefined) updates.subscription_status = subscriptionStatus
+      if (planType !== undefined) updates.plan_type = planType
+      if (isActive !== undefined) updates.is_active = isActive
 
       if (Object.keys(updates).length === 0) {
         throw new TRPCError({ code: 'BAD_REQUEST', message: 'No fields to update' })
@@ -229,7 +236,7 @@ export const platformRouter = router({
         .from('tenants')
         .update(updates)
         .eq('id', id)
-        .select('id, name, slug, subscription_status, created_at')
+        .select('id, name, slug, plan_type, is_active, is_verified, inserted_at')
         .single()
 
       if (error) {
@@ -244,8 +251,10 @@ export const platformRouter = router({
         id: data.id as string,
         name: data.name as string,
         slug: data.slug as string,
-        subscriptionStatus: data.subscription_status as string,
-        createdAt: data.created_at as string,
+        planType: data.plan_type as string,
+        isActive: data.is_active as boolean,
+        isVerified: data.is_verified as boolean,
+        insertedAt: data.inserted_at as string,
       }
     }),
 
@@ -256,9 +265,9 @@ export const platformRouter = router({
 
       const { data, error } = await supabase
         .from('tenants')
-        .update({ subscription_status: input.isActive ? 'active' : 'inactive' })
+        .update({ is_active: input.isActive })
         .eq('id', input.id)
-        .select('id, subscription_status')
+        .select('id, is_active')
         .single()
 
       if (error) {
@@ -269,7 +278,7 @@ export const platformRouter = router({
         throw new TRPCError({ code: 'NOT_FOUND', message: 'Hospital not found' })
       }
 
-      return { id: data.id as string, subscriptionStatus: data.subscription_status as string }
+      return { id: data.id as string, isActive: data.is_active as boolean }
     }),
 
   updateUserRole: superAdminProcedure
