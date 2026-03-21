@@ -44,6 +44,15 @@ const enforceTenantContext = t.middleware(({ ctx, next }) => {
 export const authedProcedure = publicProcedure.use(enforceAuthenticated)
 export const tenantProcedure = authedProcedure.use(enforceTenantContext)
 
+const enforceSuperAdmin = t.middleware(({ ctx, next }) => {
+  if (!ctx.isSuperAdmin) {
+    throw new TRPCError({ code: 'FORBIDDEN', message: 'Super admin access required' })
+  }
+  return next({ ctx: { ...ctx, isSuperAdmin: true as const } })
+})
+
+export const superAdminProcedure = authedProcedure.use(enforceSuperAdmin)
+
 export function roleProcedure(roles: readonly string[]) {
   return tenantProcedure.use(({ ctx, next }) => {
     if (!ctx.role || !roles.includes(ctx.role)) {

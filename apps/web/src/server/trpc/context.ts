@@ -21,6 +21,7 @@ export interface TrpcContext {
   tenantId: string | null
   role: string | null
   patientId: string | null
+  isSuperAdmin: boolean
 }
 
 function detectAuthSource(headers: Headers): AuthSource {
@@ -54,6 +55,7 @@ export async function createTrpcContext({
     tenantId: null,
     role: null,
     patientId: null,
+    isSuperAdmin: false,
   }
 
   const {
@@ -92,5 +94,6 @@ export async function createTrpcContext({
     tenantId: resolvedTenantId,
     role: effectiveRole,
     patientId: null,
+    isSuperAdmin: userRow?.is_super_admin ?? false,
   }
 }
