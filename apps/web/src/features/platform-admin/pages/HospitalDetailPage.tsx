@@ -25,9 +25,8 @@ type Props = {
 }
 
 export function HospitalDetailPage({ paramsPromise }: Props) {
-  const [hospital, setHospital] = useState<HospitalDetail | null>(null)
-  const [isLoading, setIsLoading] = useState(true)
-  const [error, setError] = useState<string | null>(null)
+  type DetailState = { hospital: HospitalDetail | null; isLoading: boolean; error: string | null }
+  const [state, setState] = useState<DetailState>({ hospital: null, isLoading: true, error: null })
   const [refetchCount, setRefetchCount] = useState(0)
   const [resolvedId, setResolvedId] = useState<string | null>(null)
 
@@ -39,21 +38,15 @@ export function HospitalDetailPage({ paramsPromise }: Props) {
     if (!resolvedId) return
 
     let isCancelled = false
-    setIsLoading(true)
-    setError(null)
 
     void getWebTrpcClient()
       .platform.getHospital.query({ id: resolvedId })
       .then((d) => {
-        if (!isCancelled) {
-          setHospital(d)
-          setIsLoading(false)
-        }
+        if (!isCancelled) setState({ hospital: d, isLoading: false, error: null })
       })
       .catch((e: unknown) => {
         if (!isCancelled) {
-          setError(e instanceof Error ? e.message : 'Failed to load hospital')
-          setIsLoading(false)
+          setState({ hospital: null, isLoading: false, error: e instanceof Error ? e.message : 'Failed to load hospital' })
         }
       })
 
@@ -62,7 +55,11 @@ export function HospitalDetailPage({ paramsPromise }: Props) {
     }
   }, [resolvedId, refetchCount])
 
-  const refetch = () => setRefetchCount((c) => c + 1)
+  const { hospital, isLoading, error } = state
+  const refetch = () => {
+    setState((prev) => ({ ...prev, isLoading: true, error: null }))
+    setRefetchCount((c) => c + 1)
+  }
 
   if (isLoading) {
     return (
