@@ -9,14 +9,15 @@ import {
   FileText,
   Shield,
   Sparkles,
-  X,
 } from "@/components/icons/phosphor"
 import type { StaffBillingCopilotContext } from "@/components/shared/layout/RightSidebarDrawer"
-import { Button } from "@/components/ui/button"
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import { Badge } from "@/components/ui/badge"
+import { toast } from "sonner"
 
 interface StaffBillingCopilotSidebarProps {
   context: StaffBillingCopilotContext
-  onClose: () => void
+  onClose?: () => void // Kept for interface compatibility, though we removed the close button
 }
 
 const sourceLabels: Record<StaffBillingCopilotContext["source"], string> = {
@@ -44,185 +45,206 @@ function buildSuggestedPrompts(context: StaffBillingCopilotContext) {
 
 export function StaffBillingCopilotSidebar({
   context,
-  onClose,
 }: StaffBillingCopilotSidebarProps) {
   const suggestedPrompts = buildSuggestedPrompts(context)
   const hasOutstandingBalance = (context.balanceDue ?? 0) > 0
+
+  const handleAction = (actionName: string) => {
+    toast.success(`Action initiated: ${actionName}`, {
+      description: "This feature will be connected to the AI agent in a future update."
+    })
+  }
 
   return (
     <div
       data-testid="staff-billing-copilot-sidebar"
       className="flex h-full flex-col bg-background"
     >
-      <div className="border-b border-border px-6 py-5">
-        <div className="flex items-start justify-between gap-4">
-          <div className="flex flex-col gap-2">
-            <div className="inline-flex w-fit items-center gap-2 rounded-full border border-sky-200 bg-sky-50 px-3 py-1 text-xs font-medium text-sky-700">
-              <Sparkles className="h-3.5 w-3.5" />
-              Billing copilot
-            </div>
-            <div>
-              <h2 className="text-lg font-semibold text-foreground">Billing operations support</h2>
-              <p className="text-sm text-muted-foreground">
-                {sourceLabels[context.source]} loaded into the billing workspace sidebar.
-              </p>
-            </div>
-          </div>
-
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon-sm"
-            onClick={onClose}
-            aria-label="Close billing copilot"
+      <div className="border-b px-6 py-5">
+        <div className="flex flex-col gap-3">
+          <Badge 
+            variant="secondary" 
+            className="w-fit border-sky-200 bg-sky-50 text-sky-700 hover:bg-sky-50 dark:border-sky-900 dark:bg-sky-900/30 dark:text-sky-300"
           >
-            <X className="h-4 w-4" />
-          </Button>
+            <Sparkles data-icon="inline-start" className="size-3.5" />
+            Billing copilot
+          </Badge>
+          <div>
+            <h2 className="text-lg font-semibold tracking-tight">Billing operations support</h2>
+            <p className="text-sm text-muted-foreground">
+              {sourceLabels[context.source]} loaded into the billing workspace.
+            </p>
+          </div>
         </div>
       </div>
 
-      <div className="flex flex-1 flex-col gap-6 overflow-y-auto px-6 py-6">
-        <section className="flex flex-col gap-4 rounded-2xl border border-border bg-card p-5 shadow-soft">
-          <div className="flex items-center gap-2 text-sm font-medium text-foreground">
-            <DollarSign className="h-4 w-4 text-muted-foreground" />
-            Patient billing context
-          </div>
-
-          <div
-            data-testid="staff-billing-copilot-patient"
-            className="rounded-2xl border border-border/70 bg-muted/40 p-4"
-          >
-            <p className="text-base font-semibold text-foreground">
-              {context.patientName ?? "No patient preloaded"}
-            </p>
-            {context.patientId ? (
-              <p className="mt-1 text-xs text-muted-foreground">ID: {context.patientId}</p>
-            ) : null}
-
-            {context.balanceDue !== undefined ? (
-              <div className="mt-3 flex items-center justify-between rounded-lg bg-background p-3">
-                <span className="text-sm text-muted-foreground">Current balance</span>
-                <span
-                  className={`text-base font-semibold ${
-                    hasOutstandingBalance ? "text-amber-600" : "text-emerald-600"
-                  }`}
-                >
-                  {formatCurrency(context.balanceDue, context.currency)}
-                </span>
+      <div className="flex-1 overflow-y-auto">
+        <div className="flex flex-col gap-5 p-6">
+          {/* Patient Billing Context */}
+          <Card className="flex flex-col">
+          <CardHeader className="pb-3">
+            <CardTitle className="flex items-center gap-2 text-sm font-medium text-foreground">
+              <DollarSign className="size-4 text-muted-foreground" />
+              Patient billing context
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div
+              data-testid="staff-billing-copilot-patient"
+              className="flex flex-col gap-3 rounded-lg border bg-muted/40 p-4"
+            >
+              <div>
+                <p className="font-medium text-foreground">
+                  {context.patientName ?? "No patient preloaded"}
+                </p>
+                {context.patientId ? (
+                  <p className="text-xs text-muted-foreground">ID: {context.patientId}</p>
+                ) : null}
               </div>
-            ) : null}
 
-            {context.insuranceStatus ? (
-              <div className="mt-2 flex items-center gap-2 text-xs">
-                <Shield className="h-3.5 w-3.5 text-sky-500" />
-                <span className="text-muted-foreground">Insurance:</span>
-                <span
-                  className={`font-medium ${
-                    context.insuranceStatus === "verified"
-                      ? "text-emerald-600"
-                      : context.insuranceStatus === "pending"
-                        ? "text-amber-600"
-                        : "text-red-600"
-                  }`}
-                >
-                  {context.insuranceStatus.charAt(0).toUpperCase() +
-                    context.insuranceStatus.slice(1)}
-                </span>
-              </div>
-            ) : null}
-          </div>
-        </section>
+              {context.balanceDue !== undefined ? (
+                <div className="flex items-center justify-between rounded-md border bg-background px-3 py-2 shadow-sm">
+                  <span className="text-sm text-muted-foreground">Current balance</span>
+                  <span
+                    className={`font-semibold tracking-tight ${
+                      hasOutstandingBalance ? "text-destructive" : "text-emerald-600 dark:text-emerald-500"
+                    }`}
+                  >
+                    {formatCurrency(context.balanceDue, context.currency)}
+                  </span>
+                </div>
+              ) : null}
 
-        <section className="flex flex-col gap-3 rounded-2xl border border-border bg-card p-5 shadow-soft">
-          <div className="flex items-center gap-2 text-sm font-medium text-foreground">
-            <CreditCardIcon className="h-4 w-4 text-muted-foreground" />
-            Quick actions
-          </div>
-          <div className="flex flex-col gap-2">
+              {context.insuranceStatus ? (
+                <div className="flex items-center gap-2 pt-1">
+                  <Shield className="size-4 text-sky-500" />
+                  <span className="text-xs text-muted-foreground">Insurance:</span>
+                  <Badge
+                    variant="outline"
+                    className={
+                      context.insuranceStatus === "verified"
+                        ? "border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-900 dark:bg-emerald-900/30 dark:text-emerald-400"
+                        : context.insuranceStatus === "pending"
+                          ? "border-amber-200 bg-amber-50 text-amber-700 dark:border-amber-900 dark:bg-amber-900/30 dark:text-amber-400"
+                          : "border-destructive/30 bg-destructive/10 text-destructive"
+                    }
+                  >
+                    {context.insuranceStatus.charAt(0).toUpperCase() +
+                      context.insuranceStatus.slice(1)}
+                  </Badge>
+                </div>
+              ) : null}
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* Quick Actions */}
+        <Card className="flex flex-col">
+          <CardHeader className="pb-3">
+            <CardTitle className="flex items-center gap-2 text-sm font-medium text-foreground">
+              <CreditCardIcon className="size-4 text-muted-foreground" />
+              Quick actions
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="flex flex-col gap-2">
             <button
               type="button"
+              onClick={() => handleAction("Create invoice")}
               data-testid="create-invoice-button"
-              className="flex items-center gap-3 rounded-xl border border-border bg-background px-4 py-3 text-left text-sm text-foreground transition-colors hover:bg-muted"
+              className="group flex w-full items-center gap-3 rounded-lg border bg-card p-3 text-left text-sm transition-all hover:bg-accent focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
             >
-              <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-sky-100">
-                <FileText className="h-4 w-4 text-sky-600" />
+              <div className="flex size-8 shrink-0 items-center justify-center rounded-md bg-sky-100 dark:bg-sky-900/40">
+                <FileText className="size-4 text-sky-600 dark:text-sky-400" />
               </div>
-              <div className="flex flex-col">
-                <span className="font-medium">Create invoice</span>
+              <div className="flex flex-col gap-0.5">
+                <span className="font-medium group-hover:text-accent-foreground">Create invoice</span>
                 <span className="text-xs text-muted-foreground">Generate new invoice for patient</span>
               </div>
             </button>
 
             <button
               type="button"
+              onClick={() => handleAction("Process payment")}
               data-testid="process-payment-button"
               disabled={!hasOutstandingBalance}
-              className="flex items-center gap-3 rounded-xl border border-border bg-background px-4 py-3 text-left text-sm text-foreground transition-colors hover:bg-muted disabled:opacity-50 disabled:cursor-not-allowed"
+              className="group flex w-full items-center gap-3 rounded-lg border bg-card p-3 text-left text-sm transition-all hover:bg-accent focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50"
             >
-              <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-100">
-                <CreditCardIcon className="h-4 w-4 text-emerald-600" />
+              <div className="flex size-8 shrink-0 items-center justify-center rounded-md bg-emerald-100 dark:bg-emerald-900/40">
+                <CreditCardIcon className="size-4 text-emerald-600 dark:text-emerald-400" />
               </div>
-              <div className="flex flex-col">
-                <span className="font-medium">Process payment</span>
+              <div className="flex flex-col gap-0.5">
+                <span className="font-medium group-hover:text-accent-foreground">Process payment</span>
                 <span className="text-xs text-muted-foreground">Record payment against balance</span>
               </div>
             </button>
 
             <button
               type="button"
+              onClick={() => handleAction("Verify insurance")}
               data-testid="verify-insurance-button"
-              className="flex items-center gap-3 rounded-xl border border-border bg-background px-4 py-3 text-left text-sm text-foreground transition-colors hover:bg-muted"
+              className="group flex w-full items-center gap-3 rounded-lg border bg-card p-3 text-left text-sm transition-all hover:bg-accent focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
             >
-              <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-violet-100">
-                <CheckCircle2 className="h-4 w-4 text-violet-600" />
+              <div className="flex size-8 shrink-0 items-center justify-center rounded-md bg-violet-100 dark:bg-violet-900/40">
+                <CheckCircle2 className="size-4 text-violet-600 dark:text-violet-400" />
               </div>
-              <div className="flex flex-col">
-                <span className="font-medium">Verify insurance</span>
+              <div className="flex flex-col gap-0.5">
+                <span className="font-medium group-hover:text-accent-foreground">Verify insurance</span>
                 <span className="text-xs text-muted-foreground">Check coverage and eligibility</span>
               </div>
             </button>
-          </div>
-        </section>
+          </CardContent>
+        </Card>
 
-        <section className="flex flex-col gap-3 rounded-2xl border border-border bg-card p-5 shadow-soft">
-          <div className="flex items-center gap-2 text-sm font-medium text-foreground">
-            <Brain className="h-4 w-4 text-muted-foreground" />
-            Prepared context
-          </div>
-          <p className="text-sm leading-6 text-muted-foreground">
-            {context.summary ??
-              "Open the billing copilot from the patient search or billing dashboard to preload patient billing details, outstanding balances, and insurance status."}
-          </p>
-        </section>
+        {/* Prepared Context */}
+        <Card className="flex flex-col">
+          <CardHeader className="pb-3">
+            <CardTitle className="flex items-center gap-2 text-sm font-medium text-foreground">
+              <Brain className="size-4 text-muted-foreground" />
+              Prepared context
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <p className="text-sm leading-relaxed text-muted-foreground">
+              {context.summary ??
+                "Open the billing copilot from the patient search or billing dashboard to preload patient billing details, outstanding balances, and insurance status."}
+            </p>
+          </CardContent>
+        </Card>
 
-        <section className="flex flex-col gap-3 rounded-2xl border border-border bg-card p-5 shadow-soft">
-          <div className="flex items-center gap-2 text-sm font-medium text-foreground">
-            <FileText className="h-4 w-4 text-muted-foreground" />
-            Suggested tasks
-          </div>
-          <div className="flex flex-col gap-3">
+        {/* Suggested Tasks */}
+        <Card className="flex flex-col">
+          <CardHeader className="pb-3">
+            <CardTitle className="flex items-center gap-2 text-sm font-medium text-foreground">
+              <FileText className="size-4 text-muted-foreground" />
+              Suggested tasks
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="flex flex-col gap-2">
             {suggestedPrompts.map((prompt) => (
               <button
                 key={prompt}
                 type="button"
-                className="rounded-2xl border border-border bg-background px-4 py-3 text-left text-sm text-foreground transition-colors hover:bg-muted"
+                onClick={() => handleAction("Suggested prompt")}
+                className="rounded-lg border bg-card px-3 py-2 text-left text-sm text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
               >
                 {prompt}
               </button>
             ))}
-          </div>
-        </section>
+          </CardContent>
+        </Card>
 
-        <section className="flex flex-col gap-3 rounded-2xl border border-amber-200 bg-amber-50 p-5 shadow-soft">
-          <div className="flex items-center gap-2 text-sm font-medium text-amber-800">
-            <AlertCircle className="h-4 w-4" />
+        {/* Guardrails */}
+        <div className="rounded-xl border border-amber-500/20 bg-amber-500/10 p-4 text-amber-900 dark:text-amber-200">
+          <div className="flex items-center gap-2 font-medium">
+            <AlertCircle className="size-4" />
             Billing guardrails
           </div>
-          <div className="grid gap-2 text-sm text-amber-900">
+          <div className="mt-2 text-sm leading-relaxed opacity-90">
             <p>Use the copilot for invoice creation, payment processing, and insurance verification.</p>
-            <p>All financial transactions require confirmation and are logged for audit purposes.</p>
+            <p className="mt-1">All financial transactions require confirmation and are logged for audit purposes.</p>
           </div>
-        </section>
+        </div>
+        </div>
       </div>
     </div>
   )
