@@ -109,11 +109,11 @@ patch_kong_config() {
       const updated = input
         .replace(
           /(- username: anon\\s+keyauth_credentials:\\s+- key: ).+/m,
-          \`$1\${anonKey}\`
+          (_, prefix) => prefix + anonKey
         )
         .replace(
           /(- username: service_role\\s+keyauth_credentials:\\s+- key: ).+/m,
-          \`$1\${serviceRoleKey}\`
+          (_, prefix) => prefix + serviceRoleKey
         );
 
       if (updated === input) {
