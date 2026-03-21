@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Generate Supabase JWT secret + ANON_KEY + SERVICE_ROLE_KEY and patch K8s secret.
+# Generate Supabase JWT secret + ANON_KEY + SERVICE_ROLE_KEY, patch the K8s secret,
+# and keep Kong's declarative key-auth config in sync.
 # Idempotent: skips generation if real keys already exist (not CHANGEME placeholders).
 #
 # Usage:
@@ -90,6 +91,53 @@ kubectl -n "$NS" create secret generic "$SECRET_NAME" \
   --dry-run=client -o yaml | kubectl apply -f -
 
 echo "  [ok] Secret $SECRET_NAME updated"
+
+# --- Patch Kong key-auth config ---
+
+patch_kong_config() {
+  local current_config updated_config temp_file
+
+  current_config=$(kubectl -n "$NS" get configmap kong-config -o jsonpath='{.data.kong\.yml}')
+
+  updated_config=$(
+    ANON_KEY="$ANON_KEY" SERVICE_ROLE_KEY="$SERVICE_ROLE_KEY" node -e "
+      const fs = require('fs');
+      const input = fs.readFileSync(0, 'utf8');
+      const anonKey = process.env.ANON_KEY;
+      const serviceRoleKey = process.env.SERVICE_ROLE_KEY;
+
+      const updated = input
+        .replace(
+          /(- username: anon\\s+keyauth_credentials:\\s+- key: ).+/m,
+          \`$1\${anonKey}\`
+        )
+        .replace(
+          /(- username: service_role\\s+keyauth_credentials:\\s+- key: ).+/m,
+          \`$1\${serviceRoleKey}\`
+        );
+
+      if (updated === input) {
+        console.error('Failed to patch kong-config with generated JWT keys');
+        process.exit(1);
+      }
+
+      process.stdout.write(updated);
+    " <<<"$current_config"
+  )
+
+  temp_file=$(mktemp)
+  printf '%s' "$updated_config" > "$temp_file"
+
+  kubectl -n "$NS" create configmap kong-config \
+    --from-file=kong.yml="$temp_file" \
+    --dry-run=client -o yaml | kubectl apply -f -
+
+  rm -f "$temp_file"
+}
+
+echo "  --> Patching kong-config in namespace $NS..."
+patch_kong_config
+echo "  [ok] kong-config updated"
 
 # --- Restart services that use JWT ---
 

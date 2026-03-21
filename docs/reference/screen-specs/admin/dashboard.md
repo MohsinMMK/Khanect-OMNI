@@ -278,13 +278,18 @@ DashboardPage
 | Bottom | Full height |
 | Background | `bg-background/80 backdrop-blur-sm` |
 | Border | Left border only |
-| Icon | Calendar icon (📅) |
+| Icons | Calendar, Clinical (Provider), Billing (Admin/Fulfillment), Compliance (Provider) |
 
-**Behavior:** Click calendar icon → opens floating drawer
+**Behavior:** Clicking an icon opens the corresponding floating drawer panel. 
+The system manages states for `calendar`, `clinical-copilot`, `billing-copilot`, and `compliance-copilot`.
 
-### Floating Drawer (Admin)
+### Floating Drawer (Multi-Panel)
 
-**File:** `src/components/shared/layout/AdminCalendarSidebar.tsx`
+**Key Files:**
+- `src/components/shared/layout/AdminCalendarSidebar.tsx`
+- `src/features/staff/components/StaffBillingCopilotSidebar.tsx`
+- `src/features/provider/components/ProviderClinicalCopilotSidebar.tsx`
+- `src/features/provider/components/ProviderComplianceCopilotSidebar.tsx`
 
 | Property | Value |
 |----------|-------|
@@ -293,15 +298,13 @@ DashboardPage
 | Spacing | 16px from top/bottom/right, 8px from slim sidebar |
 | Border radius | `rounded-xl` |
 | Shadow | `shadow-2xl` |
-| Animation | `slide-in-from-right duration-200` |
+| Animation | `transition-all duration-200 ease-in-out` |
 
-**Components:**
-- `Calendar` - shadcn calendar with week numbers
-- **Action buttons:**
-  - "Add event" (primary, full width)
-  - Refresh (outline icon)
-  - Calendar view (outline icon)
-- `Timeline` - Daily schedule events
+**Copilot Composition:**
+- Uses shadcn `Card`, `CardHeader`, `CardTitle`, `CardContent` components with `flex-col` layout to prevent content compression.
+- Includes preloaded context cards (e.g., Patient ID, Balance, Insurance).
+- Interactive quick action buttons triggering `sonner` toasts.
+- Scrollable content area distinct from the fixed header/badge section.
 
 **Date Behavior:**
 - Default: Current date (`new Date()`)

@@ -126,7 +126,8 @@ See individual component specs in `./components/`:
 - `bento-grid.md` - Dashboard bento cards (Revenue, Appointments, Census, Bed Occupancy, Staff)
 - `clinical-worklist-panel.md` - Connected master-detail patient list (used in provider dashboard)
 - `left-sidebar.md` - Navigation sidebar (shared across personas)
-- `right-sidebar.md` - Calendar/Timeline sidebar
+- `right-sidebar.md` - Calendar/Timeline sidebar and multi-panel drawer
+- `staff-billing-copilot.md` - AI Billing Copilot panel for RightSidebarDrawer
 - `schedule-grid.md` - Weekly calendar grid
 - `billing-dashboard.md` - Billing interface
 - `documents-grid.md` - Document management

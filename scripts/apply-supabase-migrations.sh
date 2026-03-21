@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Apply Supabase shared migrations to the supabase_web database via kubectl exec.
-# Only applies the 9 safe migrations in correct dependency order.
+# Only applies the 11 safe migrations in correct dependency order.
 # Skips migrations that reference tables in separate Encore databases.
 #
 # Usage:
@@ -122,6 +122,9 @@ else
   apply_migration "001_tenants" "$F"
 fi
 
+# 014 — self-hosted Supabase collision repair + public signup directory
+apply_migration "014_tenant_signup_directory" "$MIGRATIONS_DIR/20260321123000_014_tenant_signup_directory.sql"
+
 # 002 — profiles linked to auth.users
 apply_migration "002_profiles" "$MIGRATIONS_DIR/20260201042552_002_profiles.sql"
 
@@ -183,13 +186,23 @@ psql_run -c "ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT USAGE ON SEQUENCES 
 echo "  [ok] Role grants applied"
 
 echo ""
+echo "=== Step 5: Self-hosted auth compatibility ==="
+
+# Re-apply after broad grants so compatibility views stay locked down and
+# supabase_services keeps auth-first search_path on fresh rollouts.
+apply_migration \
+  "013_auth_compatibility" \
+  "$MIGRATIONS_DIR/20260320181500_013_restore_public_users_compat_view.sql"
+
+echo ""
 echo "=== Supabase shared migrations complete ==="
 echo ""
-echo "Migrations applied (9 safe, skipped 20 with cross-DB dependencies):"
-echo "  Step 1: tenants, profiles, rls_helper_functions, profile_auto_creation_trigger"
+echo "Migrations applied (11 safe, skipped 20 with cross-DB dependencies):"
+echo "  Step 1: tenants, tenant_signup_directory, profiles, rls_helper_functions, profile_auto_creation_trigger"
 echo "  Step 2: rls_policies, rbac_system, audit_logs"
 echo "  Step 3: kv_store, inventory_and_reports"
 echo "  Step 4: role membership + schema grants (anon, authenticated, service_role)"
+echo "  Step 5: auth_compatibility"
 echo ""
 echo "Verify with:"
 echo "  kubectl exec $POD -n $NS -- psql -U $PG_USER -d $DB -c '\\dt public.*'"

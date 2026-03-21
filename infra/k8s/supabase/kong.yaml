@@ -17,10 +17,10 @@ data:
     consumers:
       - username: anon
         keyauth_credentials:
-          - key: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoiYW5vbiIsImlzcyI6InN1cGFiYXNlIiwiaWF0IjoxNzczNzg3MzQ4LCJleHAiOjIwODkxNDczNDh9.IWXCqdIxOqBBp7JB0blnpWRyRWwv042e83LKAR35KlI
+          - key: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoiYW5vbiIsImlzcyI6InN1cGFiYXNlIiwiaWF0IjoxNzczOTY5MTM5LCJleHAiOjIwODkzMjkxMzl9.S2U0EEAgKg9Z2QO_UOBJNOdVAULdHd3DcsBRs9Im64A
       - username: service_role
         keyauth_credentials:
-          - key: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoic2VydmljZV9yb2xlIiwiaXNzIjoic3VwYWJhc2UiLCJpYXQiOjE3NzM3ODczNDksImV4cCI6MjA4OTE0NzM0OX0.aavN2vskt0F2rswfTo-ahr26BbCV0LxXc2ZhL6zF2hI
+          - key: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoic2VydmljZV9yb2xlIiwiaXNzIjoic3VwYWJhc2UiLCJpYXQiOjE3NzM5NjkxNDAsImV4cCI6MjA4OTMyOTE0MH0.f6W66s_bYY7cHbeBohOryqG3biQFYUI8ZQ4EvOX0T_Y
 
     services:
       - name: auth-v1
