@@ -27,14 +27,67 @@ type voiceSynthesizer interface {
 	Synthesize(ctx context.Context, text string, handler TTSStreamHandler) error
 }
 
+// VoiceTokenResponse is the public API response type alias.
+type VoiceTokenAPIResponse = VoiceTokenResponse
+
 //encore:api public method=POST path=/api/ai/voice/token
-func (s *Service) VoiceToken(ctx context.Context, req *VoiceTokenRequest) (*VoiceTokenResponse, error) {
+func (s *Service) VoiceToken(ctx context.Context, req *VoiceTokenRequest) (*VoiceTokenAPIResponse, error) {
 	identity, err := resolveIdentity(ctx)
 	if err != nil {
-		return nil, &errs.Error{Code: errs.PermissionDenied, Message: "authentication required"}
+		return nil, &errs.Error{
+			Code:    errs.PermissionDenied,
+			Message: "Authentication required",
+			Details: map[string]any{
+				"code":        AuthRequired,
+				"recoverable": false,
+			},
+		}
 	}
 
-	return s.createVoiceToken(ctx, identity, req)
+	response, voiceErr, internalErr := s.createVoiceToken(ctx, identity, req)
+	if internalErr != nil {
+		return nil, &errs.Error{
+			Code:    errs.Internal,
+			Message: "Voice service error",
+			Details: map[string]any{
+				"code":        UnknownError,
+				"recoverable": true,
+				"message":     internalErr.Error(),
+			},
+		}
+	}
+
+	if voiceErr != nil {
+		// Map voice error codes to HTTP status codes
+		statusCode := http.StatusServiceUnavailable
+		switch voiceErr.Code {
+		case AuthRequired:
+			statusCode = http.StatusUnauthorized
+		case VoiceNotEnabled:
+			statusCode = http.StatusForbidden
+		case RateLimited:
+			statusCode = http.StatusTooManyRequests
+		case VoiceUnavailable:
+			statusCode = http.StatusServiceUnavailable
+		case ReconnectRequired:
+			statusCode = http.StatusConflict
+		case HandoffRequired:
+			statusCode = http.StatusGone
+		}
+
+		return nil, &errs.Error{
+			Code:    errs.ErrorCode(statusCode),
+			Message: voiceErr.Message,
+			Details: map[string]any{
+				"code":            voiceErr.Code,
+				"recoverable":     voiceErr.Recoverable,
+				"retry_after":     voiceErr.RetryAfter,
+				"handoff_options": voiceErr.HandoffOptions,
+			},
+		}
+	}
+
+	return response, nil
 }
 
 // VoiceStream is kept for backward compatibility — returns an error directing

@@ -2,8 +2,10 @@ package agent
 
 import (
 	"context"
+	"os"
 	"time"
 
+	"backend/observability/agent"
 	"encore.dev/storage/sqldb"
 )
 
@@ -38,7 +40,14 @@ func initService() (*Service, error) {
 	if err := notificationQueue.Register(); err != nil {
 		return nil, err
 	}
-	breakers := NewCircuitBreakers(LoadCircuitBreakerConfig(), nil)
+
+	// Initialize metrics collector when Prometheus is enabled
+	var metricsCollector MetricsCollector
+	if os.Getenv("AGENT_PROMETHEUS_ENABLED") == "true" {
+		metricsCollector = agent.NewPrometheusMetricsCollector()
+	}
+
+	breakers := NewCircuitBreakers(LoadCircuitBreakerConfig(), metricsCollector)
 	featureFlags := LoadFeatureFlagsFromEnv()
 	sttConfig, err := LoadSTTConfigFromEnv()
 	if err != nil {
@@ -62,7 +71,7 @@ func initService() (*Service, error) {
 	var livekitAgent *LiveKitAgent
 	if livekitConfig != nil {
 		pipeline := NewVoiceFlowPipeline(queryRuntime, triageEngine, appointmentAdapter)
-		livekitAgent = NewLiveKitAgent(livekitConfig, sessionManager, sttClient, ttsClient, pipeline)
+		livekitAgent = NewLiveKitAgent(livekitConfig, sessionManager, sttClient, ttsClient, pipeline, metricsCollector)
 	}
 
 	return &Service{

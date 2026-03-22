@@ -30,6 +30,29 @@ export type UISessionState =
   | 'responding'
   | 'error';
 
+// Voice availability error codes
+export type VoiceAvailabilityCode =
+  | 'VOICE_NOT_ENABLED'      // Feature flag disabled for this tenant
+  | 'VOICE_UNAVAILABLE'      // Service temporarily unavailable (infra issue)
+  | 'RECONNECT_REQUIRED'     // Session lost, can attempt reconnect
+  | 'HANDOFF_REQUIRED'       // Unrecoverable, needs human handoff
+  | 'AUTH_REQUIRED'          // Authentication error
+  | 'RATE_LIMITED'           // Too many requests
+  | 'UNKNOWN_ERROR';         // Unclassified error
+
+// Extended error payload with availability semantics
+export interface VoiceErrorPayload {
+  code: VoiceAvailabilityCode;
+  message: string;
+  recoverable: boolean;
+  retryAfter?: number;       // Seconds to wait before retry (if applicable)
+  handoffOptions?: {         // Available handoff options when handoff is required
+    type: 'reception' | 'emergency' | 'support';
+    label: string;
+    action: string;
+  }[];
+}
+
 // Response from POST /api/ai/voice/token
 export interface VoiceTokenResponse {
   token: string;
@@ -38,13 +61,19 @@ export interface VoiceTokenResponse {
   session_id: string;
 }
 
+// Error response structure when token cannot be issued
+export interface VoiceTokenErrorResponse {
+  error: VoiceErrorPayload;
+}
+
 // Data channel message types from the agent
 export type DataMessageType =
   | 'transcript'
   | 'state_change'
   | 'error'
   | 'emergency'
-  | 'booking';
+  | 'booking'
+  | 'availability';
 
 // Data channel message structure
 export interface DataMessage {
@@ -67,7 +96,7 @@ export interface StateChangePayload {
   reason?: string;
 }
 
-// Error payload
+// Error payload (legacy, kept for backward compatibility)
 export interface ErrorPayload {
   code: string;
   message: string;
@@ -120,4 +149,13 @@ export interface ReconnectionState {
   maxAttempts: number;
   nextRetryIn: number; // milliseconds
   isReconnecting: boolean;
+}
+
+// Voice availability state for UI
+export interface VoiceAvailabilityState {
+  isAvailable: boolean;
+  code: VoiceAvailabilityCode | null;
+  message: string;
+  retryable: boolean;
+  handoffRequired: boolean;
 }

@@ -32,6 +32,9 @@ type LiveKitAgent struct {
 
 	// Escalation tracking
 	failureTracker *FailureTracker
+
+	// Metrics collector for observability
+	metrics MetricsCollector
 }
 
 // NewLiveKitAgent creates a new LiveKit voice agent.
@@ -41,7 +44,11 @@ func NewLiveKitAgent(
 	stt voiceTranscriber,
 	tts voiceSynthesizer,
 	pipeline *VoiceFlowPipeline,
+	metrics MetricsCollector,
 ) *LiveKitAgent {
+	if metrics == nil {
+		metrics = noopMetrics{}
+	}
 	return &LiveKitAgent{
 		config:         config,
 		sessions:       sessions,
@@ -51,6 +58,7 @@ func NewLiveKitAgent(
 		activeRooms:    make(map[string]context.CancelFunc),
 		sessionRooms:   make(map[uuid.UUID]*lksdk.Room),
 		failureTracker: NewFailureTracker(),
+		metrics:        metrics,
 	}
 }
 
@@ -65,6 +73,10 @@ func (a *LiveKitAgent) JoinAndServe(ctx context.Context, roomName string, sessio
 	a.activeRooms[roomName] = cancel
 	a.mu.Unlock()
 
+	// Track session start metrics
+	a.metrics.RecordVoiceSessionStarted(session.TenantID.String(), language)
+	a.metrics.RecordLiveKitActiveRoomChange(session.TenantID.String(), 1)
+
 	defer func() {
 		a.mu.Lock()
 		delete(a.activeRooms, roomName)
@@ -73,6 +85,9 @@ func (a *LiveKitAgent) JoinAndServe(ctx context.Context, roomName string, sessio
 
 		// Clean up escalation tracking for this session
 		a.failureTracker.CleanupSession(session.SessionID)
+
+		// Track session end metrics
+		a.metrics.RecordLiveKitActiveRoomChange(session.TenantID.String(), -1)
 
 		_ = a.sessions.CleanupSession(context.Background(), session.SessionID, "agent_left")
 	}()
@@ -105,12 +120,21 @@ func (a *LiveKitAgent) JoinAndServe(ctx context.Context, roomName string, sessio
 			},
 		},
 		OnDisconnected: func() {
+			a.metrics.RecordLiveKitRoomDisconnected(session.TenantID.String(), "disconnected")
 			cancel()
+		},
+		OnReconnecting: func() {
+			a.metrics.RecordLiveKitReconnect(session.TenantID.String(), "attempt")
+		},
+		OnReconnected: func() {
+			a.metrics.RecordLiveKitReconnect(session.TenantID.String(), "success")
 		},
 	})
 	if err != nil {
+		a.metrics.RecordLiveKitRoomJoined(session.TenantID.String(), "failed")
 		return
 	}
+	a.metrics.RecordLiveKitRoomJoined(session.TenantID.String(), "success")
 	defer room.Disconnect()
 
 	// Track room for data channel messages
@@ -124,6 +148,7 @@ func (a *LiveKitAgent) JoinAndServe(ctx context.Context, roomName string, sessio
 	pub, pubErr := createAndPublishTrack(room, 16000)
 	if pubErr != nil {
 		// Non-fatal: agent can still process and send transcripts via data channel
+		a.metrics.RecordLiveKitAudioPublishFailure(session.TenantID.String())
 		pub = &noopFallback{}
 	}
 	defer pub.Close()
@@ -279,10 +304,10 @@ func (a *LiveKitAgent) handleUtterance(
 		// Send emergency message via data channel
 		a.sendDataMessage(session, map[string]interface{}{
 			"type":      "emergency",
-			"reason":      emergency.Reason,
-			"keyword":     emergency.Keyword,
-			"message":     emergency.Message,
-			"timestamp":   time.Now().UTC().Format(time.RFC3339),
+			"reason":    emergency.Reason,
+			"keyword":   emergency.Keyword,
+			"message":   emergency.Message,
+			"timestamp": time.Now().UTC().Format(time.RFC3339),
 		})
 		// Log and return - don't process further
 		return
@@ -292,9 +317,9 @@ func (a *LiveKitAgent) handleUtterance(
 	if humanReq := CheckExplicitHumanRequest(transcript); humanReq != nil {
 		a.sendDataMessage(session, map[string]interface{}{
 			"type":      "escalation",
-			"reason":      humanReq.Reason,
-			"message":     humanReq.Message,
-			"timestamp":   time.Now().UTC().Format(time.RFC3339),
+			"reason":    humanReq.Reason,
+			"message":   humanReq.Message,
+			"timestamp": time.Now().UTC().Format(time.RFC3339),
 		})
 		return
 	}
@@ -305,9 +330,9 @@ func (a *LiveKitAgent) handleUtterance(
 		if screening.JailbreakDetected {
 			a.sendDataMessage(session, map[string]interface{}{
 				"type":      "escalation",
-				"reason":      "safety_jailbreak",
-				"message":     "I'm not able to process that request. Let me connect you with reception.",
-				"timestamp":   time.Now().UTC().Format(time.RFC3339),
+				"reason":    "safety_jailbreak",
+				"message":   "I'm not able to process that request. Let me connect you with reception.",
+				"timestamp": time.Now().UTC().Format(time.RFC3339),
 			})
 			return
 		}
@@ -333,9 +358,9 @@ func (a *LiveKitAgent) handleUtterance(
 		if frustration := a.failureTracker.CheckFrustration(session.SessionID); frustration != nil {
 			a.sendDataMessage(session, map[string]interface{}{
 				"type":      "escalation",
-				"reason":      frustration.Reason,
-				"message":     frustration.Message,
-				"timestamp":   time.Now().UTC().Format(time.RFC3339),
+				"reason":    frustration.Reason,
+				"message":   frustration.Message,
+				"timestamp": time.Now().UTC().Format(time.RFC3339),
 			})
 		}
 		return

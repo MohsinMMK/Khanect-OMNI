@@ -6,6 +6,7 @@ import (
 
 	"backend/agent"
 	"github.com/prometheus/client_golang/prometheus/testutil"
+	"github.com/sony/gobreaker"
 )
 
 func TestRecordVoiceSessionStarted(t *testing.T) {
@@ -16,6 +17,18 @@ func TestRecordVoiceSessionStarted(t *testing.T) {
 	value := testutil.ToFloat64(ActiveSessions.WithLabelValues("hash:tenant-12"))
 	if value != 1 {
 		t.Errorf("Expected ActiveSessions=1, got %f", value)
+	}
+}
+
+func TestRecordCircuitBreakerStateChange(t *testing.T) {
+	collector := NewPrometheusMetricsCollector()
+
+	// Test state change from closed to open
+	collector.RecordCircuitBreakerStateChange("sarvam-stt", gobreaker.StateClosed, gobreaker.StateOpen)
+
+	value := testutil.ToFloat64(CircuitBreakerState.WithLabelValues("sarvam-stt"))
+	if value != float64(gobreaker.StateOpen) {
+		t.Errorf("Expected CircuitBreakerState=%d, got %f", gobreaker.StateOpen, value)
 	}
 }
 
@@ -68,5 +81,50 @@ func TestHashTenantID(t *testing.T) {
 		if result != tt.expected {
 			t.Errorf("hashTenantID(%q) = %q, want %q", tt.input, result, tt.expected)
 		}
+	}
+}
+
+func TestLiveKitMetrics(t *testing.T) {
+	collector := NewPrometheusMetricsCollector()
+
+	// Test room join
+	collector.RecordLiveKitRoomJoined("tenant-123", "success")
+	count := testutil.CollectAndCount(LiveKitRoomJoinsTotal)
+	if count == 0 {
+		t.Error("Expected LiveKitRoomJoinsTotal metric to be collected")
+	}
+
+	// Test room disconnect
+	collector.RecordLiveKitRoomDisconnected("tenant-123", "disconnected")
+	count = testutil.CollectAndCount(LiveKitRoomDisconnectsTotal)
+	if count == 0 {
+		t.Error("Expected LiveKitRoomDisconnectsTotal metric to be collected")
+	}
+
+	// Test reconnect
+	collector.RecordLiveKitReconnect("tenant-123", "success")
+	count = testutil.CollectAndCount(LiveKitReconnectsTotal)
+	if count == 0 {
+		t.Error("Expected LiveKitReconnectsTotal metric to be collected")
+	}
+
+	// Test audio publish failure
+	collector.RecordLiveKitAudioPublishFailure("tenant-123")
+	count = testutil.CollectAndCount(LiveKitAudioPublishFailuresTotal)
+	if count == 0 {
+		t.Error("Expected LiveKitAudioPublishFailuresTotal metric to be collected")
+	}
+
+	// Test active room gauge
+	collector.RecordLiveKitActiveRoomChange("tenant-123", 1)
+	value := testutil.ToFloat64(LiveKitActiveRooms.WithLabelValues("hash:tenant-12"))
+	if value != 1 {
+		t.Errorf("Expected LiveKitActiveRooms=1, got %f", value)
+	}
+
+	collector.RecordLiveKitActiveRoomChange("tenant-123", -1)
+	value = testutil.ToFloat64(LiveKitActiveRooms.WithLabelValues("hash:tenant-12"))
+	if value != 0 {
+		t.Errorf("Expected LiveKitActiveRooms=0, got %f", value)
 	}
 }

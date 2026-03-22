@@ -6,6 +6,7 @@ import (
 	"backend/agent"
 	"github.com/prometheus/client_golang/prometheus"
 	"github.com/prometheus/client_golang/prometheus/promauto"
+	"github.com/sony/gobreaker"
 )
 
 var (
@@ -65,6 +66,47 @@ var (
 		},
 		[]string{"service"},
 	)
+
+	// LiveKit-specific metrics
+	LiveKitRoomJoinsTotal = promauto.NewCounterVec(
+		prometheus.CounterOpts{
+			Name: "khanect_agent_livekit_room_joins_total",
+			Help: "Total number of LiveKit room joins",
+		},
+		[]string{"tenant_id", "status"},
+	)
+
+	LiveKitRoomDisconnectsTotal = promauto.NewCounterVec(
+		prometheus.CounterOpts{
+			Name: "khanect_agent_livekit_room_disconnects_total",
+			Help: "Total number of LiveKit room disconnects by reason",
+		},
+		[]string{"tenant_id", "reason"},
+	)
+
+	LiveKitReconnectsTotal = promauto.NewCounterVec(
+		prometheus.CounterOpts{
+			Name: "khanect_agent_livekit_reconnects_total",
+			Help: "Total number of LiveKit reconnection attempts",
+		},
+		[]string{"tenant_id", "outcome"},
+	)
+
+	LiveKitAudioPublishFailuresTotal = promauto.NewCounterVec(
+		prometheus.CounterOpts{
+			Name: "khanect_agent_livekit_audio_publish_failures_total",
+			Help: "Total number of audio publish failures",
+		},
+		[]string{"tenant_id"},
+	)
+
+	LiveKitActiveRooms = promauto.NewGaugeVec(
+		prometheus.GaugeOpts{
+			Name: "khanect_agent_livekit_active_rooms",
+			Help: "Number of currently active LiveKit rooms",
+		},
+		[]string{"tenant_id"},
+	)
 )
 
 // PrometheusMetricsCollector implements agent.MetricsCollector
@@ -74,8 +116,33 @@ func NewPrometheusMetricsCollector() *PrometheusMetricsCollector {
 	return &PrometheusMetricsCollector{}
 }
 
-func (p *PrometheusMetricsCollector) RecordCircuitBreakerStateChange(name string, from, to int) {
+func (p *PrometheusMetricsCollector) RecordCircuitBreakerStateChange(name string, from, to gobreaker.State) {
 	CircuitBreakerState.WithLabelValues(name).Set(float64(to))
+}
+
+// RecordLiveKitRoomJoined records a successful LiveKit room join
+func (p *PrometheusMetricsCollector) RecordLiveKitRoomJoined(tenantID, status string) {
+	LiveKitRoomJoinsTotal.WithLabelValues(hashTenantID(tenantID), status).Inc()
+}
+
+// RecordLiveKitRoomDisconnected records a room disconnect with reason
+func (p *PrometheusMetricsCollector) RecordLiveKitRoomDisconnected(tenantID, reason string) {
+	LiveKitRoomDisconnectsTotal.WithLabelValues(hashTenantID(tenantID), reason).Inc()
+}
+
+// RecordLiveKitReconnect records a reconnection attempt
+func (p *PrometheusMetricsCollector) RecordLiveKitReconnect(tenantID, outcome string) {
+	LiveKitReconnectsTotal.WithLabelValues(hashTenantID(tenantID), outcome).Inc()
+}
+
+// RecordLiveKitAudioPublishFailure records an audio publish failure
+func (p *PrometheusMetricsCollector) RecordLiveKitAudioPublishFailure(tenantID string) {
+	LiveKitAudioPublishFailuresTotal.WithLabelValues(hashTenantID(tenantID)).Inc()
+}
+
+// RecordLiveKitActiveRoomChange increments or decrements active room gauge
+func (p *PrometheusMetricsCollector) RecordLiveKitActiveRoomChange(tenantID string, delta int) {
+	LiveKitActiveRooms.WithLabelValues(hashTenantID(tenantID)).Add(float64(delta))
 }
 
 func (p *PrometheusMetricsCollector) RecordVoiceSessionStarted(tenantID, language string) {
