@@ -1,7 +1,35 @@
 # LiveKit Observability Smoke Checklist - Phase 20
 
-> **Purpose:** Validate LiveKit voice observability is fully operational before production pilot.  
-> **Prerequisites:** LiveKit server deployed, Prometheus scraping, Grafana dashboard imported.  
+## Status (2026-03-23)
+
+**NOT EXECUTED** -- Blocked on LiveKit server deployment and physical device availability.
+
+### Implementation readiness
+
+| Component | Status | Location |
+|-----------|--------|----------|
+| LiveKit metrics interface | Implemented | `services/backend/agent/circuit_breaker.go` (`LiveKitMetricsCollector`) |
+| Prometheus metrics collector | Implemented | `services/backend/agent/service.go` (enabled via `AGENT_PROMETHEUS_ENABLED=true`) |
+| Noop metrics fallback | Implemented | `services/backend/agent/circuit_breaker.go` (`noopLiveKitMetrics`) |
+| Prometheus ServiceMonitor manifest | Ready to apply | `infra/observability/livekit/prometheus-scrape.yaml` |
+| PrometheusRule alert manifest | Ready to apply | `infra/observability/livekit/alerts.yaml` |
+| Grafana dashboard JSON | Ready to import | `infra/observability/livekit/livekit-dashboard.json` |
+| LiveKit server on DOKS | **NOT DEPLOYED** | No `voice` or `livekit` namespace exists in cluster |
+| Prometheus/Grafana on DOKS | **NOT CONFIRMED** | `observability` namespace defined in `infra/k8s/base/namespaces.yaml` but deployment status unknown |
+
+### Blockers
+
+1. **LiveKit server not deployed** -- No `voice` or `livekit` K8s namespace exists. Helm values are ready at `infra/livekit/values.{staging,production}.yaml`.
+2. **LiveKit secrets not set** -- `LIVEKIT_URL`, `LIVEKIT_API_KEY`, `LIVEKIT_API_SECRET` need adding to GitHub Secrets AND K8s secrets. The CI workflow templates already reference them.
+3. **Physical Android device required** -- Expo Go does not support WebRTC; need Expo development build on Android 12+.
+4. **Observability stack deployment unconfirmed** -- Prometheus Operator + Grafana need to be running in the `observability` namespace before ServiceMonitor/PrometheusRule can take effect.
+
+### Namespace correction
+
+The alert and scrape manifests reference `namespace: monitoring`. The actual K8s namespace is `observability`. Update the manifests or create a `monitoring` namespace alias before applying.
+
+> **Purpose:** Validate LiveKit voice observability is fully operational before production pilot.
+> **Prerequisites:** LiveKit server deployed, Prometheus scraping, Grafana dashboard imported.
 > **Device:** Android phone with Expo development build (per Phase 20 Android-first validation bar).
 
 ---
@@ -12,10 +40,10 @@ Before starting voice tests, confirm the infrastructure is ready:
 
 | Check | Command/Query | Expected Result |
 |-------|---------------|-----------------|
-| LiveKit pod running | `kubectl get pods -n livekit` | 1+ pods in `Running` state |
-| Prometheus scraping | `kubectl get servicemonitor -n monitoring livekit-metrics` | ServiceMonitor exists |
+| LiveKit pod running | `kubectl get pods -n voice` (or `-n livekit` depending on deploy) | 1+ pods in `Running` state |
+| Prometheus scraping | `kubectl get servicemonitor -n observability livekit-metrics` | ServiceMonitor exists |
 | Dashboard imported | Grafana UI → Dashboards → "LiveKit Voice Health" | Dashboard loads without errors |
-| Alert rules active | `kubectl get prometheusrule -n monitoring livekit-alerts` | PrometheusRule exists |
+| Alert rules active | `kubectl get prometheusrule -n observability livekit-alerts` | PrometheusRule exists |
 
 ---
 
@@ -202,6 +230,6 @@ After completing all tests:
 
 ---
 
-*Checklist version: 20-03  
-Aligned with: Phase 20 Android-first validation bar  
-Last updated: 2026-03-22*
+*Checklist version: 20-04
+Aligned with: Phase 20 Android-first validation bar
+Last updated: 2026-03-23*

@@ -6,8 +6,8 @@ Every agent interaction is tenant-scoped. Tenant isolation is enforced at multip
 
 ## Status
 
-- `Implemented`: tenant context extraction from JWT, service middleware, and RLS patterns
-- `Target`: complete adapter-level validation across every agent domain and session type
+- `Implemented`: tenant context extraction from JWT, service middleware, RLS patterns, voice session tenant isolation (sessions carry `tenant_id`, all STT/LLM/TTS/booking work inherits tenant scope), adapter-level tenant validation for appointments and patients
+- `Target`: adapter-level validation for billing domain once `billing/agent_adapter.go` is created
 
 ## Tenant context model
 
@@ -41,13 +41,16 @@ Tenant isolation does not rely on a single mechanism.
 
 ## Voice session isolation
 
-Voice sessions also carry tenant scope.
+Voice sessions carry tenant scope through the LiveKit-based flow.
 
-1. The mobile app connects to `/api/ai/voice/stream` with a JWT.
-2. The orchestrator validates the token and creates a voice-session record with `tenant_id`.
-3. All STT, LLM, TTS, and booking work inside that session inherits the tenant context.
-4. Session state is stored with `tenant_id` as a required field.
-5. Cleanup on disconnect or timeout prevents tenant data from lingering in memory.
+1. The mobile app calls `POST /api/ai/voice/token` with a JWT.
+2. The backend validates the token, checks `AGENT_VOICE_ENABLED`, and creates a voice-session record with `tenant_id`.
+3. A LiveKit room is created with a deterministic name derived from `tenant_id` and `session_id`.
+4. The server-side `LiveKitAgent` joins the room and carries the tenant context through all processing.
+5. All STT, LLM, TTS, and booking work inside that session inherits the tenant context from `VoicePipelineState`.
+6. Session state is stored in the `voice_sessions` table with `tenant_id` as a required field.
+7. Cleanup on disconnect, inactivity timeout (5 min), or farewell intent prevents tenant data from lingering in memory.
+8. The `LiveKitAgent` tracks active rooms and cleans up session-to-room mappings on exit.
 
 ## Relationship tuples
 

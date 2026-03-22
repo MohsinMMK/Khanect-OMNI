@@ -6,8 +6,8 @@ The agent platform must be observable enough to debug safety, latency, tenant-is
 
 ## Status
 
-- `Implemented`: observability patterns already exist in adjacent auth and web services
-- `Planned`: agent-specific metrics, alerts, structured logging, circuit breakers, and delivery telemetry
+- `Implemented`: agent-specific Prometheus metrics (`observability/agent/metrics.go`), agent alerts (`observability/agent/alerts.go`), structured logging (`observability/agent/logging.go`), circuit breakers for STT/TTS (`agent/circuit_breaker.go` using `gobreaker`), Sentry integration with PII sanitization (`agent/sentry.go`), LLM usage tracking (`agent/pricing.go`), LiveKit-specific metrics (room joins, disconnects, reconnects, audio publish failures, active room tracking)
+- `Target`: Exotel delivery telemetry for SMS/WhatsApp transfer monitoring
 
 ## Metrics
 

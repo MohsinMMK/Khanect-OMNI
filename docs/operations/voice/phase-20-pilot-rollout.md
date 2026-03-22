@@ -1,8 +1,23 @@
 # Phase 20 - Voice Pilot Rollout Runbook
 
-**Status:** Ready for Pilot  
-**Policy:** Per-tenant enablement, single-hospital-first, 24/7 pilot  
-**Target Completion:** Within 1 week of Android validation  
+**Status:** NOT READY -- Waiting on Android device validation and LiveKit deployment
+**Policy:** Per-tenant enablement, single-hospital-first, 24/7 pilot
+**Target Completion:** Within 1 week of Android validation
+
+## Gating Status (2026-03-23)
+
+This runbook cannot be executed until ALL of the following are complete:
+
+| Gate | Status | Dependency |
+|------|--------|------------|
+| LiveKit server deployed to DOKS | **BLOCKED** | No `voice` namespace; secrets not set |
+| Android device validation checklist | **BLOCKED** | Needs LiveKit + physical device + Expo dev build |
+| Observability stack operational | **BLOCKED** | Prometheus ServiceMonitor + Grafana dashboard not applied |
+| Feature flag system | Ready | `AGENT_VOICE_ENABLED` implemented in `services/backend/agent/feature_flags.go` |
+| Per-tenant voice toggle | Ready | `isVoiceEnabledForTenant()` in `services/backend/agent/livekit_token.go` |
+| Rollback procedure | Ready | Feature flag disable is immediate |
+
+**Sequence:** Deploy LiveKit -> Set secrets -> Build Expo dev APK -> Execute Android checklist -> Execute this runbook.
 
 ---
 
@@ -82,16 +97,20 @@ Before enabling any tenant, the following must be complete:
 Run this checklist immediately before enablement:
 
 ```bash
-# Verify production LiveKit is healthy
-kubectl get pods -n livekit
+# Verify production LiveKit is healthy (namespace TBD — voice or livekit)
+kubectl get pods -n voice
 
 # Verify backend can connect to LiveKit
-kubectl logs -n backend deployment/agent | grep -i "livekit"
+kubectl logs -n apps-production deployment/backend | grep -i "livekit"
 
-# Verify feature flag system is accessible
-curl -H "Authorization: Bearer $TOKEN" \
-  https://api.khanect.com/api/feature-flags/tenant/$TENANT_ID
+# Verify AGENT_VOICE_ENABLED is true in backend env
+kubectl -n apps-production get secret backend-secrets -o jsonpath='{.data.AGENT_VOICE_ENABLED}' | base64 -d
+
+# Verify LiveKit env vars are set
+kubectl -n apps-production get secret backend-secrets -o jsonpath='{.data.LIVEKIT_URL}' | base64 -d
 ```
+
+**Note:** The feature flag `AGENT_VOICE_ENABLED` defaults to `true` in code (`feature_flags.go`). Voice is gated at runtime by `isVoiceEnabledForTenant()` which requires both `VoiceEnabled == true` AND `livekitConfig != nil` (i.e., LiveKit env vars must be set).
 
 - [ ] All verification checks pass
 
@@ -280,12 +299,17 @@ Rollback immediately if:
 ## Appendix C: Reference Links
 
 - Android Checklist: `docs/operations/voice/phase-20-android-checklist.md`
-- LiveKit Runbook: `infra/livekit/README.md`
+- LiveKit Production Runbook: `docs/operations/voice/livekit-production-runbook.md`
+- LiveKit Observability Checklist: `docs/operations/voice/livekit-observability-checklist.md`
+- LiveKit Helm Values: `infra/livekit/values.{staging,production}.yaml`
 - Feature Flags: `services/backend/agent/feature_flags.go`
-- Monitoring Dashboard: https://grafana.khanect.com/d/voice
+- Voice Token Flow: `services/backend/agent/livekit_token.go`
+- Monitoring Dashboard JSON: `infra/observability/livekit/livekit-dashboard.json`
+- Alert Rules: `infra/observability/livekit/alerts.yaml`
+- Grafana (when deployed): https://grafana.khanect.com/d/voice
 
 ---
 
-**Document Version:** 1.0  
-**Last Updated:** 2026-03-22  
+**Document Version:** 1.1
+**Last Updated:** 2026-03-23
 **Next Review:** Upon pilot completion or after 30 days

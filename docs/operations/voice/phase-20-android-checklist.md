@@ -1,9 +1,24 @@
 # Phase 20 - Android Device Validation Checklist
 
-**Status:** Ready for Execution  
-**Target:** Android physical device (Expo development build)  
-**Languages:** English (en-IN), Hindi (hi-IN), Telugu (te-IN)  
-**Networks:** Wi-Fi + 4G (minimum)  
+**Status:** Ready for Execution -- Blocked on infrastructure prerequisites
+**Target:** Android physical device (Expo development build)
+**Languages:** English (en-IN), Hindi (hi-IN), Telugu (te-IN)
+**Networks:** Wi-Fi + 4G (minimum)
+
+## Prerequisites Status (2026-03-23)
+
+| Prerequisite | Status | Notes |
+|-------------|--------|-------|
+| Mobile voice UI implementation | Done | 21 files in `apps/mobile-patient/src/` |
+| Backend voice agent | Done | `services/backend/agent/livekit_{config,token,agent}.go` |
+| Voice pipeline (STT/LLM/TTS) | Done | `services/backend/agent/genkit_voice_pipeline.go` |
+| Expo development build APK | **NOT BUILT** | Expo Go does not support WebRTC; need `eas build` |
+| LiveKit server deployed | **NOT DEPLOYED** | No `voice` namespace on DOKS; Helm values ready |
+| LiveKit secrets configured | **NOT SET** | `LIVEKIT_URL`, `LIVEKIT_API_KEY`, `LIVEKIT_API_SECRET` empty |
+| STT/TTS (Sarvam) credentials | **UNVERIFIED** | Need production Sarvam API keys |
+| Physical Android device | **NEEDED** | Android 12+ (API 31+), 4GB+ RAM |
+
+**All infrastructure prerequisites must be resolved before this checklist can be executed.**
 
 ---
 

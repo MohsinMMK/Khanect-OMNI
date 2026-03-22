@@ -4,27 +4,39 @@
 
 Model behavior is treated as a governed dependency. Each agent has a recommended model, a fallback, pinned versions, versioned prompts, and quality gates before rollout.
 
-## Recommended registry
+## Implemented model registry
 
-| Agent | Primary model | Why | Fallback |
-|------|---------------|-----|----------|
-| Triage | Claude Haiku 4.5 | fast classification and routing | Gemini Flash |
-| Booking | Claude Haiku 4.5 | structured tool calling with low latency | Gemini Flash |
-| Clinical | Claude Sonnet 4.6 | higher-reasoning accuracy for clinical work | GPT-4o |
-| Billing | Claude Haiku 4.5 | structured, lower-complexity queries | Gemini Flash |
-| Compliance | Claude Sonnet 4.6 | nuance for regulation and audit reasoning | GPT-4o |
+The actual model selection is in `agent/genkit.go`. Each agent has a preferred provider, with automatic fallback to the other if the preferred provider's API key is not available.
+
+| Agent | Preferred Provider | Default Model | Fallback Provider | Env Override |
+|-------|-------------------|---------------|-------------------|-------------|
+| Triage (`triage_agent`) | Anthropic | `anthropic/claude-3-7-sonnet-20250219` | Google (`googleai/gemini-2.5-flash`) | `AI_MODEL_TRIAGE_*` |
+| Booking (`booking_agent`) | Google | `googleai/gemini-2.5-flash` | Anthropic | `AI_MODEL_BOOKING_*` |
+| Clinical (`clinical_copilot`) | Anthropic | `anthropic/claude-3-7-sonnet-20250219` | Google | `AI_MODEL_CLINICAL_*` |
+| Billing (`billing_copilot`) | Google | `googleai/gemini-2.5-flash` | Anthropic | `AI_MODEL_BILLING_*` |
+| Compliance (`compliance_copilot`) | Anthropic | `anthropic/claude-3-7-sonnet-20250219` | Google | `AI_MODEL_COMPLIANCE_*` |
+| Voice (`voice_agent`) | Google | `googleai/gemini-2.5-flash` | Anthropic | `AI_MODEL_VOICE_*` |
 
 ## Version pinning
 
-Production uses explicit versions instead of `latest` semantics. The original architecture specifies version-pinned registry entries in `agent/genkit.go`, including `claude-haiku-4-5-20251001` for triage, booking, and billing, and `claude-sonnet-4-6-20260312` for clinical and compliance.
+Model versions are configurable per-agent via environment variables (e.g., `AI_MODEL_TRIAGE_ANTHROPIC`, `AI_MODEL_BOOKING_GOOGLE`). Global defaults can be set via `ANTHROPIC_MODEL` or `GEMINI_MODEL`. When `AI_PROVIDER_MODE=mock`, all agents use the deterministic query runtime (no live LLM calls).
 
 ## Prompt ownership
 
-System prompts live in code under `services/backend/agent/prompts/`.
+System prompts live in two places:
 
-Expected files:
-- `triage_v1.go`
-- `booking_v1.go`
+### Inline prompts in `agent/genkit.go`
+
+The `systemPromptForAgent()` function provides system prompts for all agent types (`triage_agent`, `booking_agent`, `billing_copilot`, `clinical_copilot`, `compliance_copilot`, `voice_agent`). The voice agent prompt is defined in `genkit_voice_pipeline.go`.
+
+### Versioned prompt artifacts in `agent/prompts/`
+
+Current files:
+- `triage_v1.go` — triage prompt artifact
+- `booking_v1.go` — booking prompt artifact
+- `escalation_v1.go` — escalation prompt artifact
+
+Planned:
 - `clinical_v1.go`
 - `billing_v1.go`
 - `compliance_v1.go`

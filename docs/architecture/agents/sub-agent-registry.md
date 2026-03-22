@@ -9,10 +9,10 @@ Each sub-agent is a specialized module that the orchestrator can invoke inside t
 | Agent | Purpose | Typical triggers | Outputs | Status |
 |------|---------|------------------|---------|--------|
 | Triage Agent | Symptom assessment, urgency scoring, department routing | Patient voice call, chat symptom description, receptionist handoff | Urgency score, recommended department, escalation flag | `Implemented` |
-| Booking Agent | Appointment CRUD, slot search, reschedule, cancellation | Triage routing, patient direct request, receptionist action | Booked slot, calendar update, notification request | `Implemented` |
-| Clinical Agent | History lookup, medication checks, lab summaries, ABDM fetch | Doctor or nurse query, pre-appointment review | Patient summary, interaction warnings, lab trends | `Planned` |
-| Billing Agent | Invoice, balance, payment status, insurance verification | Post-visit billing, balance inquiry, receptionist billing action | Invoice detail, receipt, balance, claim status | `Planned` |
-| Compliance Agent | Consent audit, DPDP checks, retention validation, ABDM compliance | Admin audit request, automated scan, pre-report validation | Compliance report, consent state, remediation alerts | `Planned` |
+| Booking Agent | Appointment CRUD, slot search, reschedule, cancellation, confirmation flow | Triage routing, patient direct request, receptionist action | Booked slot, calendar update, confirmation token, notification request | `Implemented` |
+| Clinical Agent | History lookup, medication checks, lab summaries, ABDM fetch | Doctor or nurse query, pre-appointment review | Patient summary, interaction warnings, lab trends | `Implemented` (feature-flagged via `AGENT_CLINICAL_ENABLED`) |
+| Billing Agent | Invoice, balance, payment status, insurance verification | Post-visit billing, balance inquiry, receptionist billing action | Invoice detail, receipt, balance, claim status | `Implemented` (feature-flagged via `AGENT_BILLING_ENABLED`) |
+| Compliance Agent | Consent audit, DPDP checks, retention validation, ABDM compliance, scheduled audits | Admin audit request, automated scan, pre-report validation | Compliance report, consent state, remediation alerts | `Implemented` (feature-flagged via `AGENT_COMPLIANCE_ENABLED`) |
 
 ## Communication rule
 
@@ -33,8 +33,8 @@ Sub-agents talk to business capabilities through dedicated adapters, which are t
 | Adapter | Responsibility | Status |
 |--------|----------------|--------|
 | `jobs/agent_adapter.go` | Async jobs, notification dispatch, replay of deferred work | `Implemented` |
-| `appointments/agent_adapter.go` | Slot lookup, booking, reschedule, cancellation | `Planned` |
-| `patients/agent_adapter.go` | Patient lookup, history retrieval, record access | `Planned` |
+| `appointments/agent_adapter.go` | Voice-friendly slot lookup, booking, reschedule, cancellation | `Implemented` |
+| `patients/agent_adapter.go` | Patient context retrieval for voice sessions (name, ABHA, preferred language, upcoming appointments) | `Implemented` |
 | `billing/agent_adapter.go` | Invoice, balance, insurance, payment status | `Planned` |
 
 ## Adapter rules

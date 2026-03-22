@@ -6,11 +6,12 @@ This folder is the concern-based home for Omni Health agent architecture. It rep
 
 The docs describe the central orchestrator model, specialized sub-agents, request routing, tenant isolation, authorization, voice workflows, escalation rules, compliance controls, observability, resilience, model governance, and implementation status for the Omni Health multi-tenant hospital platform.
 
-## Current status
+## Current status (2026-03-23)
 
-- Detailed source content was migrated from `AGENT-ARCHITECTURE.md`
-- `AGENT-ARCHITECTURE.md` is still preserved as the original long-form reference for now
-- Future edits should prefer the focused docs in this folder
+- Milestone v2.16 complete (all 18 phases). All 5 agent types implemented with role-based access control.
+- LiveKit voice gateway deployed to staging. Full pipeline: STT (Sarvam) -> LLM (Genkit/Anthropic/Google) -> TTS (Sarvam).
+- Original `AGENT-ARCHITECTURE.md` is preserved as the long-form reference; these focused docs are the primary reference.
+- Future edits should prefer the focused docs in this folder.
 
 ## Status legend
 

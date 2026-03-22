@@ -6,25 +6,42 @@ The Omni Health agent platform uses a central orchestrator pattern. All AI reque
 
 ## Status
 
-- `Implemented`: HTTP entry points, query routing, model selection, safety checks, and triage flow
-- `Planned`: voice streaming entry point and additional agent domains
-- `Target`: one control plane for all chat, API, and voice agent traffic
+- `Implemented`: HTTP entry points, query routing, model selection, safety checks, triage flow, booking CRUD, voice token endpoint, LiveKit voice gateway, all five agent types (triage, booking, clinical, billing, compliance), deep-work job orchestration
+- `Target`: production-grade voice flow on physical devices, Exotel SIP transfer integration
 
 ## Entry points
 
-- `/api/ai/query`
-- `/api/ai/query/stream`
-- `/api/ai/voice/stream` (`Planned`)
+- `POST /api/ai/query` — synchronous agent query
+- `POST /api/ai/query/stream` — SSE streaming agent query
+- `POST /api/ai/voice/token` — LiveKit voice session token (creates room, dispatches agent)
+- `GET /api/ai/voice/stream` — deprecated (returns 410 Gone, replaced by LiveKit)
+- `POST /api/ai/triage/assess` — direct triage assessment
+- `POST /api/ai/triage/department` — department recommendation
+- `POST /api/ai/booking/slots` — slot search
+- `POST /api/ai/booking/create` — booking with confirmation flow
+- `POST /api/ai/booking/confirm` — confirmation resolution
+- `POST /api/ai/booking/cancel` — cancellation
+- `POST /api/ai/booking/reschedule` — reschedule with confirmation
+- `GET /api/ai/booking/appointments` — appointment list
+- `POST /api/ai/deep-work` — deep-work job creation
+- `GET /api/ai/jobs` / `GET /api/ai/jobs/:jobID` / `GET /api/ai/jobs/:jobID/steps` — job management
+- `GET /api/ai/tenant` — resolved identity
+- `GET /api/ai/tools` / `GET /api/ai/tools/categories` — tool catalog
+- `POST /api/ai/safety/check` — content safety check
+- `GET /api/ai/admin/stats` — admin service stats
 
 ## Core files
 
-- `agent/api.go`: request ingress, JWT validation, tenant-context creation, response delivery
-- `agent/query.go`: intent routing, dispatch sequencing, result aggregation
-- `agent/genkit.go`: model and provider selection
-- `agent/safety.go`: guardrails and input screening
-- `agent/triage.go`: intent classification and symptom routing foundation
-- `agent/context.go`: tenant context propagation and session-related state
-- `agent/tools.go`: tool definitions exposed to the LLM
+- `agent/api.go`: request ingress, JWT validation, tenant-context creation, booking endpoints, deep-work jobs, response delivery
+- `agent/query.go`: intent routing, dispatch sequencing, agent name selection, result aggregation
+- `agent/genkit.go`: Genkit v1.4.0 integration, Anthropic + Google providers, model selection, streaming, deterministic fallback
+- `agent/safety.go`: input sanitization, PII detection, blocked content screening, jailbreak heuristics
+- `agent/triage.go`: symptom assessment, urgency scoring, department recommendation
+- `agent/context.go`: tenant context propagation, identity resolution, session state
+- `agent/tools.go`: tool catalog with role-based access, categories, feature-flag gating
+- `agent/service.go`: Encore service init, wiring of all components (LiveKit, STT/TTS, circuit breakers, metrics)
+- `agent/types.go`: CompatRole mapping, permissions, request/response types
+- `agent/feature_flags.go`: feature flag loading and role-based agent access gating
 
 ## Core responsibilities
 

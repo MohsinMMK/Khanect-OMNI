@@ -1,5 +1,15 @@
 # Phase 21 Callback Reachability Smoke
 
+## Status (2026-03-23)
+
+**NOT EXECUTED** -- Blocked on ABDM sandbox credentials.
+
+- The smoke script exists at `scripts/abdm/verify-callback-reachability.mjs` and is ready to run.
+- ABDM backend service is implemented (`services/backend/abdm/`) with callback integration tests.
+- **Blocker:** `ABDM_CALLBACK_BASE_URL`, `ABDM_CLIENT_ID`, `ABDM_CLIENT_SECRET`, `ABDM_HIP_ID`, and `ABDM_HIU_ID` are not configured for the staging environment. These require ABDM sandbox registration.
+- CI workflows (`deploy-staging.yaml`, `deploy-production.yaml`) already reference `ABDM_CLIENT_ID`, `ABDM_CLIENT_SECRET`, and `ABDM_CALLBACK_KEY` in GitHub Secrets for backend infra-config templating.
+- **Next step:** Obtain ABDM sandbox credentials, set env vars, run staging smoke test, then production.
+
 ## Goal
 
 Capture durable evidence that the public ABDM callback endpoints are reachable and behaving correctly from outside the cluster in staging first and then production.

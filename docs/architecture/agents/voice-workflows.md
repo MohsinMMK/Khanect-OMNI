@@ -6,26 +6,36 @@ The voice architecture supports patients who want to book or manage appointments
 
 ## Status
 
-- `Planned`: `agent/voice_gateway.go`, `agent/stt_client.go`, `agent/tts_client.go`, `agent/voice_session.go`
-- `Target`: production-grade voice booking in multiple Indian languages with emergency escalation
+- `Implemented`: `agent/voice_gateway.go`, `agent/stt_client.go`, `agent/tts_client.go`, `agent/voice_session.go`, `agent/livekit_config.go`, `agent/livekit_token.go`, `agent/livekit_agent.go`, `agent/genkit_voice_pipeline.go`, `agent/language_detector.go`, `agent/audio_publish.go`
+- LiveKit voice gateway deployed to staging
+- `Target`: production-grade voice on physical devices (WebRTC unsupported in Expo Go), Exotel SIP transfer for emergency escalation
 
 ## End-to-end patient voice flow
 
 1. Patient opens `apps/mobile-patient/`.
 2. The app loads tenant branding from local tenant state.
 3. The patient taps the call-for-appointment action.
-4. The app opens a WebSocket to `/api/ai/voice/stream` using JWT auth.
-5. The orchestrator validates the JWT and checks voice-initiation permission.
-6. A voice-session record is created with `tenant_id`, `user_id`, and `session_id`.
-7. Patient audio is sent to Sarvam STT.
-8. Transcribed text returns to the orchestrator.
-9. The orchestrator classifies intent and invokes the triage agent.
-10. Triage returns urgency and department.
-11. The orchestrator checks booking access and invokes the booking agent.
-12. Booking queries tenant-scoped availability.
-13. Available slots are returned through TTS.
-14. The patient confirms a slot by voice.
-15. Booking creates the appointment and triggers SMS or WhatsApp confirmation through the jobs adapter.
+4. The app calls `POST /api/ai/voice/token` with JWT auth and optional language hint.
+5. The backend validates the JWT, checks the `AGENT_VOICE_ENABLED` feature flag and LiveKit configuration.
+6. A LiveKit room is created (2-participant limit, 2-minute empty timeout).
+7. A voice-session record is persisted with `tenant_id`, `user_id`, `session_id`, and `correlation_id`.
+8. A client LiveKit token and an agent LiveKit token are generated.
+9. The server-side `LiveKitAgent` joins the room in a background goroutine.
+10. The client connects to the LiveKit room using the returned token and URL.
+11. Patient audio arrives as WebRTC audio track; the agent subscribes and reads RTP packets.
+12. Silence detection (800ms threshold) triggers processing of accumulated audio.
+13. Audio is sent to Sarvam STT (WebSocket, with circuit breaker fallback to mock).
+14. Transcribed text is checked for P0 emergency keywords before any other processing.
+15. Safety screening runs (PII detection, jailbreak detection).
+16. The voice pipeline classifies intent (LLM-based or deterministic keyword fallback).
+17. Tools execute based on intent (slot check, triage, booking draft).
+18. The pipeline generates a natural language response via the voice agent LLM.
+19. Response text is synthesized through Sarvam TTS (WebSocket, with circuit breaker fallback).
+20. TTS audio is published to the LiveKit room via Opus audio track (CGO-enabled platforms) or data channel (Windows dev).
+21. Emergency, escalation, and farewell events are sent via LiveKit data channel.
+22. Inactivity timeout (5 minutes) or farewell intent cleanly closes the session.
+
+Note: the original WebSocket endpoint (`GET /api/ai/voice/stream`) is deprecated and returns 410 Gone, directing clients to the LiveKit-based flow.
 
 ## Security checkpoints
 

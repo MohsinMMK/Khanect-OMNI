@@ -1,5 +1,30 @@
 # LiveKit Production Runbook
 
+## Status (2026-03-23)
+
+**NOT DEPLOYED** -- LiveKit server is not yet running on DOKS BLR1.
+
+### What is ready
+
+| Component | Status | Notes |
+|-----------|--------|-------|
+| Backend agent code | Implemented | `services/backend/agent/livekit_{config,token,agent}.go` |
+| Voice pipeline (STT -> LLM -> TTS) | Implemented | `services/backend/agent/genkit_voice_pipeline.go` |
+| Feature flags | Implemented | `AGENT_VOICE_ENABLED` env var, per-tenant check in `livekit_token.go` |
+| Mobile patient voice UI | Implemented | 21 files in `apps/mobile-patient/src/` (hooks, stores, screens, components) |
+| Helm values | Ready | `infra/livekit/values.{staging,production}.yaml` |
+| CI workflow integration | Ready | `LIVEKIT_URL/API_KEY/API_SECRET` referenced in `deploy-staging.yaml` and `deploy-production.yaml` |
+| Observability manifests | Ready to apply | `infra/observability/livekit/{alerts.yaml,prometheus-scrape.yaml,livekit-dashboard.json}` |
+| Infra-config templates | Ready | `services/backend/infra-config.{staging,production}.json` include `LiveKitURL/APIKey/APISecret` |
+
+### Blockers before deployment
+
+1. **No `voice` namespace on DOKS** -- Must create namespace and deploy LiveKit Helm chart.
+2. **GitHub Secrets not populated** -- `LIVEKIT_URL`, `LIVEKIT_API_KEY`, `LIVEKIT_API_SECRET` need actual values from a LiveKit Cloud project or self-hosted instance.
+3. **K8s secrets not created** -- `livekit-credentials` secret does not exist in any namespace.
+4. **Physical device testing required** -- Expo Go does not support WebRTC. Need Expo development build APK on Android 12+.
+5. **Observability namespace mismatch** -- Alert/scrape manifests target `monitoring` namespace; cluster uses `observability`. Fix before applying.
+
 ## Purpose
 
 This runbook documents the production voice media-plane deployment for Khanect Omni Health, including:
@@ -71,11 +96,13 @@ Internet
 
 Create the following in GitHub Secrets and Kubernetes:
 
-| Secret | Location | Purpose |
-|--------|----------|---------|
-| `LIVEKIT_API_KEY` | GitHub + K8s | API authentication |
-| `LIVEKIT_API_SECRET` | GitHub + K8s | API authentication |
-| `LIVEKIT_URL` | GitHub + K8s | Server URL |
+| Secret | Location | Purpose | Status (2026-03-23) |
+|--------|----------|---------|---------------------|
+| `LIVEKIT_API_KEY` | GitHub + K8s | API authentication | **NOT SET** -- GitHub workflow references it but value is empty |
+| `LIVEKIT_API_SECRET` | GitHub + K8s | API authentication | **NOT SET** |
+| `LIVEKIT_URL` | GitHub + K8s | Server URL | **NOT SET** |
+
+**Note:** The Encore infra-config templates (`services/backend/infra-config.{staging,production}.json`) already map these to `LiveKitURL`, `LiveKitAPIKey`, `LiveKitAPISecret`. The Go agent loads them via `LoadLiveKitConfigFromEnv()` which returns `nil` (graceful no-op) when all three are empty, so the backend starts cleanly without LiveKit configured.
 
 ### TLS Certificates
 
@@ -401,6 +428,6 @@ kubectl -n voice describe certificate livekit-voice-tls
 
 ---
 
-**Last Updated:** 2026-03-22  
-**Owner:** Platform Team  
+**Last Updated:** 2026-03-23
+**Owner:** Platform Team
 **Review Cycle:** Quarterly or on infrastructure changes

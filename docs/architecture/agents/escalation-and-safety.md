@@ -6,8 +6,8 @@ The agent system must know when not to continue. Safety rules protect against ha
 
 ## Status
 
-- `Implemented`: input safety screening foundation in `agent/safety.go`
-- `Planned`: full escalation module and emergency fast-path integration
+- `Implemented`: input safety screening in `agent/safety.go`, full escalation module in `agent/escalation.go` (P0 emergency detection, explicit human request detection, low-confidence escalation, frustration tracking with 3+ consecutive failure threshold), integrated into LiveKit voice agent pipeline
+- `Target`: Exotel SIP transfer for warm handoff to reception, pre-recorded emergency audio playback
 
 ## Escalation triggers
 
