@@ -2,16 +2,16 @@
 gsd_state_version: 1.0
 milestone: v2.17
 milestone_name: Production Auth, Voice & ABDM
-status: verifying
-stopped_at: Completed 21-01-PLAN.md
-last_updated: "2026-03-22T16:04:41.686Z"
+status: executing
+stopped_at: Phase 20 complete - CI verified, awaiting human verification checkpoint
+last_updated: "2026-03-22T16:15:00.000Z"
 progress:
   total_phases: 5
   completed_phases: 2
-  current_phase: 21
-  total_plans: 12
-  completed_plans: 9
-  percent: 84
+  current_phase: 20
+  total_plans: 8
+  completed_plans: 8
+  verification_status: CI passed, human checkpoint pending
 ---
 
 # Session State
@@ -21,13 +21,13 @@ progress:
 See: .planning/PROJECT.md (updated 2026-03-20)
 
 **Core value:** Unified, compliant hospital operations with AI agents
-**Current focus:** Phase 21 — ABDM Clinical Agent Integration (plan 21-01 complete, next plans pending)
+**Current focus:** Phase 20 — LiveKit Cloud Production (CI verified, awaiting Android device checkpoint)
 
 ## Position
 
 **Milestone:** v2.17 Production Auth, Voice & ABDM
-**Phase:** 21
-**Status:** Plan 21-01 complete, phase in progress
+**Phase:** 20
+**Status:** Code complete, CI verified, human checkpoint pending
 
 ## Phase Structure
 
@@ -99,11 +99,6 @@ Phase 21 (independent - can run after 19 or in parallel)
   - All Go tests passed on self-hosted runner with Docker
   - 0 lint warnings, typecheck clean
   - Status: Code complete, awaiting human verification checkpoint
-- 2026-03-22: **Plan 21-01 complete** - Canonical ABDM linking contract, read model, and typed tRPC surface established
-  - Added failing-first contract tests for staged OTP linking and canonical ABDM states
-  - Implemented Go linking transactions, projected patient status, and lazy Encore DB init for plain Go tests
-  - Replaced the web router contract with linking, status, and create/poll/list/revoke consent procedures
-  - Commits: `85f726538`, `245de849b`, `936b92e2d`, `24e1fc9c5`
 
 ## Plan 20-04 Decisions
 
@@ -113,14 +108,6 @@ Phase 21 (independent - can run after 19 or in parallel)
 | Keep voice visible when unavailable | Per locked requirement - visibility over hiding |
 | Snake case in JSON responses | Match Go backend conventions (handoff_options not handoffOptions) |
 | Manual pilot expansion | Human judgment over automatic threshold-based rollout |
-
-## Plan 21-01 Decisions
-
-| Decision | Rationale |
-|----------|-----------|
-| Explicit staged ABDM link transactions | Later UI and callback plans need one stable contract for auth-mode discovery, OTP steps, and final link confirmation |
-| Step-based patient status projection | Intake, patient detail, and agent flows can consume `unlinked`, `linking`, `consent_pending`, `records_syncing`, `ready`, and `error` without ad hoc inference |
-| Lazy Encore DB initialization in service startup | Keeps `go test ./abdm/...` executable outside `encore` while preserving runtime repository wiring |
 
 ## Plan 20-04 Files
 
@@ -180,7 +167,7 @@ Before Phase 20 is fully complete:
 
 ## Session
 
-**Last Date:** 2026-03-22T16:04:41.673Z
-**Stopped At:** Completed 21-01-PLAN.md
+**Last Date:** 2026-03-22T22:55:00.000Z
+**Stopped At:** Completed Phase 21, Plan 02 - ABDM Patient and Staff Web Experience
 **Checkpoint:** None
-**CI Status:** ✅ Plan-specific web/backend verification passed
+**CI Status:** ✅ ABDM UI tests passing (3/3), contract tests passing (2/2)

@@ -11,7 +11,9 @@ import {
   abdmLinkConfirmInputSchema,
   abdmLinkOtpInitiateInputSchema,
   abdmLinkOtpSubmitInputSchema,
+  abdmPatientApproveInputSchema,
   abdmPatientStatusSchema,
+  abdmPatientViewInputSchema,
 } from '@khanect/api-client'
 import { TRPCError } from '@trpc/server'
 import { getAuditTrail } from '@/lib/compliance/audit/audit-logger'
@@ -385,6 +387,58 @@ export const abdmRouter = router({
           throw new TRPCError({ code: 'BAD_REQUEST', message: error.message })
         }
         return { success: true, consent: data }
+      }),
+
+    // Patient-facing consent view: load one specific consent request for review
+    patientView: tenantProcedure
+      .input(abdmPatientViewInputSchema)
+      .query(async ({ ctx, input }) => {
+        const { data, error } = await ctx.supabase
+          .from('abdm_consent_artifacts')
+          .select('id, request_id, status, purpose, hi_types, from_date, to_date, patient_id')
+          .eq('id', input.id)
+          .eq('tenant_id', ctx.tenantId)
+          .single()
+
+        if (error || !data) {
+          throw new TRPCError({ code: 'NOT_FOUND', message: 'Consent request not found' })
+        }
+
+        const purpose = data.purpose as { text?: string } | null
+
+        return {
+          id: data.id,
+          request_id: data.request_id,
+          status: data.status,
+          patient_display_name: null as string | null,
+          purpose_text: purpose?.text ?? '',
+          hi_types: (data.hi_types as string[] | null) ?? [],
+          valid_from: data.from_date,
+          valid_until: data.to_date,
+        }
+      }),
+
+    // Patient-facing consent approval: approve a specific consent request
+    patientApprove: tenantProcedure
+      .input(abdmPatientApproveInputSchema)
+      .mutation(async ({ ctx, input }) => {
+        const { data, error } = await ctx.supabase
+          .from('abdm_consent_artifacts')
+          .update({
+            status: 'GRANTED',
+            granted_at: new Date().toISOString(),
+            updated_at: new Date().toISOString(),
+          })
+          .eq('id', input.id)
+          .eq('tenant_id', ctx.tenantId)
+          .select('id, status')
+          .single()
+
+        if (error || !data) {
+          throw new TRPCError({ code: 'NOT_FOUND', message: 'Consent request not found or already processed' })
+        }
+
+        return { success: true, status: data.status }
       }),
   }),
 

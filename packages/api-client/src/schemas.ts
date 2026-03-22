@@ -257,6 +257,7 @@ export const abdmConsentRequestInputSchema = z.object({
   valid_until: z.string().datetime(),
 })
 
+// Phase 21 ABDM linking schemas
 const abdmLinkingStatusSchema = z.enum([
   'unlinked',
   'linking',
@@ -326,6 +327,15 @@ export const abdmPatientStatusSchema = z.object({
     .optional(),
   last_error: z.string().optional(),
   link_transaction: abdmLinkTransactionSchema.optional(),
+})
+
+// Patient consent view schemas for the patient-facing approval route
+export const abdmPatientViewInputSchema = z.object({
+  id: z.string().uuid(),
+})
+
+export const abdmPatientApproveInputSchema = z.object({
+  id: z.string().uuid(),
 })
 
 const consentIdSchema = z.object({

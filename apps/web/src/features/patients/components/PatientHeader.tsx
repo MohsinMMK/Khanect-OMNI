@@ -1,6 +1,7 @@
 
 "use client";
 
+import type { AbdmPatientStatus } from '@khanect/api-client'
 import { Home, ChevronRight } from "@/components/icons/phosphor";
 import { TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
@@ -13,7 +14,29 @@ import {
 } from "@/components/ui/breadcrumb";
 import { Badge } from "@/components/ui/badge";
 
-export function PatientHeader({ name, id, status }: { name: string; id: string; status: string }) {
+interface PatientHeaderProps {
+  name: string
+  id: string
+  status: string
+  abdmStatus?: AbdmPatientStatus
+}
+
+function abdmBadgeLabel(abdmStatus: AbdmPatientStatus): string {
+  if (abdmStatus.status === 'consent_pending') return 'Consent pending'
+  if (abdmStatus.status === 'ready') return 'Records ready'
+  if (abdmStatus.status === 'records_syncing') return 'Records syncing'
+  if (abdmStatus.status === 'linking') return 'Linking in progress'
+  if (abdmStatus.status === 'error') return 'Link error'
+  return 'Not linked'
+}
+
+export function PatientHeader({ name, id, status, abdmStatus }: PatientHeaderProps) {
+  const isAbhaLinked =
+    abdmStatus &&
+    (abdmStatus.status === 'consent_pending' ||
+      abdmStatus.status === 'records_syncing' ||
+      abdmStatus.status === 'ready')
+
   return (
     <div className="flex flex-col gap-6 mb-8" data-patient-id={id}>
       {/* Breadcrumbs */}
@@ -46,16 +69,30 @@ export function PatientHeader({ name, id, status }: { name: string; id: string; 
             <Badge variant="outline" className="bg-secondary text-secondary-foreground border-border px-3 py-1 rounded-full text-sm font-medium">
               {status}
             </Badge>
+            {abdmStatus && (
+              <div className="flex items-center gap-1.5">
+                <Badge variant="secondary" className="gap-1 text-xs font-medium">
+                  ABDM
+                  <span className="text-muted-foreground">·</span>
+                  {abdmBadgeLabel(abdmStatus)}
+                </Badge>
+                {isAbhaLinked && (
+                  <Badge variant="outline" className="text-xs font-medium">
+                    ABHA linked
+                  </Badge>
+                )}
+              </div>
+            )}
         </div>
 
         <TabsList className="w-full md:w-auto grid grid-cols-2 h-11 p-1 bg-muted/50 self-start md:self-auto">
-          <TabsTrigger 
+          <TabsTrigger
             value="clinical"
             className="rounded-lg data-[state=active]:bg-card data-[state=active]:shadow-sm data-[state=active]:text-foreground text-muted-foreground font-medium transition-all"
           >
             Clinical History
           </TabsTrigger>
-          <TabsTrigger 
+          <TabsTrigger
             value="visit"
             className="rounded-lg data-[state=active]:bg-card data-[state=active]:shadow-sm data-[state=active]:text-foreground text-muted-foreground font-medium transition-all"
           >
