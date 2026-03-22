@@ -1,0 +1,173 @@
+# =============================================================================
+# Khanect Omni Health - LiveKit Server Staging Helm Values
+# Phase 20: LiveKit Cloud Production - Self-Hosted on DOKS BLR1
+# Date: 2026-03-22
+# Description: Staging LiveKit media-plane for topology validation
+# =============================================================================
+#
+# USAGE:
+#   helm repo add livekit https://helm.livekit.io
+#   helm repo update
+#   helm upgrade --install livekit-staging livekit/livekit-server \
+#     -f infra/livekit/values.staging.yaml \
+#     -n voice-staging --create-namespace
+#
+# PURPOSE:
+#   - Validate production topology before pilot rollout
+#   - Test network policies and firewall rules
+#   - Verify TURN/TLS configuration
+#   - Same BLR1 region for realistic latency testing
+#
+# DIFFERENCES FROM PRODUCTION:
+#   - Single replica (sufficient for testing)
+#   - Smaller resource limits
+#   - Different subdomain (voice-staging.khanect.com)
+#   - Less aggressive autoscaling
+# =============================================================================
+
+# -----------------------------------------------------------------------------
+# Core LiveKit Configuration
+# -----------------------------------------------------------------------------
+livekit:
+  # API credentials via K8s secret
+  # kubectl create secret generic livekit-credentials \
+  #   --from-literal=api-key=STAGING_API_KEY \
+  #   --from-literal=api-secret=STAGING_API_SECRET \
+  #   -n voice-staging
+  api_key: "${LIVEKIT_API_KEY}"
+  api_secret: "${LIVEKIT_API_SECRET}"
+
+  # WebRTC Configuration - mirrors production topology
+  rtc:
+    tcp_port: 7881
+    port_range_start: 50000
+    port_range_end: 60000
+    use_external_ip: true
+    turn:
+      enabled: true
+      domain: turn-staging.voice.khanect.com
+      tls_port: 3478
+      external_tls_port: 3478
+
+  port: 7880
+  bind_addresses:
+    - "0.0.0.0"
+  log_level: debug  # More verbose for troubleshooting
+
+  # Redis - uses same cluster, different database
+  redis:
+    address: redis.data.svc.cluster.local:6379
+    password: ""
+    db: 2  # Different DB from production
+
+  room:
+    auto_create: true
+    empty_timeout: 60
+    max_participants: 10
+    track_publish_timeout: 10
+
+  # WebHook to staging backend
+  webhook:
+    url: "http://backend.apps-staging.svc.cluster.local:8080/api/ai/voice/webhook"
+    api_key: "${LIVEKIT_API_KEY}"
+
+# -----------------------------------------------------------------------------
+# Observability Configuration
+# -----------------------------------------------------------------------------
+prometheus_port: 6789
+
+# -----------------------------------------------------------------------------
+# Kubernetes Deployment Configuration
+# -----------------------------------------------------------------------------
+replicaCount: 1  # Single replica sufficient for staging
+
+resources:
+  requests:
+    cpu: 250m
+    memory: 256Mi
+  limits:
+    cpu: 1000m
+    memory: 1Gi
+
+podAnnotations:
+  khanect.omni/network-type: host-network
+  prometheus.io/scrape: "true"
+  prometheus.io/port: "6789"
+  prometheus.io/path: "/metrics"
+  # Mark as staging environment
+  khanect.omni/environment: staging
+
+securityContext:
+  runAsUser: 0
+  privileged: true
+
+# -----------------------------------------------------------------------------
+# LoadBalancer Configuration
+# -----------------------------------------------------------------------------
+service:
+  type: LoadBalancer
+  annotations:
+    service.beta.kubernetes.io/do-loadbalancer-name: "livekit-voice-staging-blr1"
+    service.beta.kubernetes.io/do-loadbalancer-region: "blr1"
+    service.beta.kubernetes.io/do-loadbalancer-size-unit: "1"
+    service.beta.kubernetes.io/do-loadbalancer-protocol: "tcp"
+  ports:
+    - port: 7880
+      targetPort: 7880
+      protocol: TCP
+      name: http
+    - port: 7881
+      targetPort: 7881
+      protocol: TCP
+      name: rtc-tcp
+    - port: 3478
+      targetPort: 3478
+      protocol: UDP
+      name: turn-udp
+    - port: 3478
+      targetPort: 3478
+      protocol: TCP
+      name: turn-tcp
+    - port: 6789
+      targetPort: 6789
+      protocol: TCP
+      name: metrics
+  udpPorts:
+    start: 50000
+    end: 60000
+
+# -----------------------------------------------------------------------------
+# Ingress Configuration
+# -----------------------------------------------------------------------------
+ingress:
+  enabled: true
+  className: nginx
+  annotations:
+    cert-manager.io/cluster-issuer: letsencrypt-staging
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/proxy-read-timeout: "3600"
+    nginx.ingress.kubernetes.io/proxy-send-timeout: "3600"
+    nginx.ingress.kubernetes.io/configuration-snippet: |
+      proxy_set_header Upgrade $http_upgrade;
+      proxy_set_header Connection "upgrade";
+  hosts:
+    - host: voice-staging.khanect.com
+      paths:
+        - path: /
+          pathType: Prefix
+  tls:
+    - secretName: livekit-voice-staging-tls
+      hosts:
+        - voice-staging.khanect.com
+
+# -----------------------------------------------------------------------------
+# Autoscaling Configuration (Minimal for Staging)
+# -----------------------------------------------------------------------------
+autoscaling:
+  enabled: false  # Disable autoscaling in staging
+
+# -----------------------------------------------------------------------------
+# Pod Disruption Budget (Disabled for staging)
+# -----------------------------------------------------------------------------
+podDisruptionBudget:
+  enabled: false

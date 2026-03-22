@@ -1,0 +1,243 @@
+# =============================================================================
+# Khanect Omni Health - LiveKit Server Production Helm Values
+# Phase 20: LiveKit Cloud Production - Self-Hosted on DOKS BLR1
+# Date: 2026-03-22
+# Description: Production LiveKit media-plane configuration for DPDP compliance
+# =============================================================================
+#
+# USAGE:
+#   helm repo add livekit https://helm.livekit.io
+#   helm repo update
+#   helm upgrade --install livekit livekit/livekit-server \
+#     -f infra/livekit/values.production.yaml \
+#     -n voice --create-namespace
+#
+# PREREQUISITES:
+#   - DOKS cluster in BLR1 region
+#   - Redis service running in 'data' namespace
+#   - TLS certificates for voice.khanect.com and turn.voice.khanect.com
+#   - Ingress-nginx with UDP support enabled
+#   - Network policies allowing RTC port range
+#
+# DPDP COMPLIANCE:
+#   - All media traffic stays within India (DOKS BLR1)
+#   - No audio data leaves BLR1 region
+#   - Redis backing store in same region
+# =============================================================================
+
+# -----------------------------------------------------------------------------
+# Core LiveKit Configuration
+# -----------------------------------------------------------------------------
+livekit:
+  # API key and secret reference - must be created as K8s secret before deploy
+  # kubectl create secret generic livekit-credentials \
+  #   --from-literal=api-key=YOUR_API_KEY \
+  #   --from-literal=api-secret=YOUR_API_SECRET \
+  #   -n voice
+  api_key: "${LIVEKIT_API_KEY}"
+  api_secret: "${LIVEKIT_API_SECRET}"
+
+  # WebRTC Configuration
+  # Production settings optimized for mobile clients in India
+  rtc:
+    # TCP fallback port for corporate firewalls
+    tcp_port: 7881
+    # UDP port range for WebRTC media (must match node firewall rules)
+    port_range_start: 50000
+    port_range_end: 60000
+    # Use external IP for NAT traversal (required for DOKS LoadBalancer)
+    use_external_ip: true
+    # TURN server configuration for relay when direct connection fails
+    turn:
+      enabled: true
+      # Domain for TURN server TLS
+      domain: turn.voice.khanect.com
+      # TLS port for TURN (UDP and TCP)
+      tls_port: 3478
+      # External TLS port (what clients see)
+      external_tls_port: 3478
+
+  # Signaling server configuration
+  port: 7880
+  # Bind to all interfaces within pod
+  bind_addresses:
+    - "0.0.0.0"
+  # Log level for production (info reduces noise while keeping audit trail)
+  log_level: info
+
+  # Redis configuration - uses existing DOKS Redis in data namespace
+  # Required for distributed node coordination in multi-node deployments
+  redis:
+    # Address of existing Redis service
+    address: redis.data.svc.cluster.local:6379
+    # Use the same Redis instance that backend uses
+    # No password expected for in-cluster Redis
+    password: ""
+    # Database number for LiveKit (separate from backend usage)
+    db: 1
+
+  # Room configuration
+  room:
+    # Auto-create rooms when first participant joins
+    auto_create: true
+    # Empty timeout - close room when last participant leaves
+    empty_timeout: 60
+    # Max participants per room (booking sessions typically 2: patient + agent)
+    max_participants: 10
+    # Track publish timeout
+    track_publish_timeout: 10
+
+  # WebHook configuration for backend integration
+  webhook:
+    # URL for room events (must be accessible from LiveKit pods)
+    url: "http://backend.apps-production.svc.cluster.local:8080/api/ai/voice/webhook"
+    # API key for webhook auth
+    api_key: "${LIVEKIT_API_KEY}"
+
+# -----------------------------------------------------------------------------
+# Observability Configuration
+# -----------------------------------------------------------------------------
+# Prometheus metrics exposure for Grafana integration
+prometheus_port: 6789
+
+# Node selector for dedicated voice nodes (optional but recommended)
+# nodeSelector:
+#   khanect.omni/node-type: voice
+
+# Tolerations for dedicated voice node pool
+# tolerations:
+#   - key: "dedicated"
+#     operator: "Equal"
+#     value: "voice"
+#     effect: "NoSchedule"
+
+# -----------------------------------------------------------------------------
+# Kubernetes Deployment Configuration
+# -----------------------------------------------------------------------------
+replicaCount: 2
+
+resources:
+  requests:
+    cpu: 500m
+    memory: 512Mi
+  limits:
+    cpu: 2000m
+    memory: 2Gi
+
+# LiveKit requires host networking for optimal WebRTC performance
+# This is a deviation from normal app deployment patterns
+podAnnotations:
+  # Mark as requiring host network access
+  khanect.omni/network-type: host-network
+  # Prometheus scraping annotation
+  prometheus.io/scrape: "true"
+  prometheus.io/port: "6789"
+  prometheus.io/path: "/metrics"
+
+# Security context - LiveKit needs privileged for host networking
+securityContext:
+  runAsUser: 0
+  privileged: true
+
+# -----------------------------------------------------------------------------
+# LoadBalancer Configuration
+# -----------------------------------------------------------------------------
+service:
+  type: LoadBalancer
+  annotations:
+    # DigitalOcean LoadBalancer annotations
+    service.beta.kubernetes.io/do-loadbalancer-name: "livekit-voice-blr1"
+    service.beta.kubernetes.io/do-loadbalancer-region: "blr1"
+    service.beta.kubernetes.io/do-loadbalancer-size-unit: "1"
+    # Protocol annotations for UDP ports (WebRTC media)
+    service.beta.kubernetes.io/do-loadbalancer-protocol: "tcp"
+  ports:
+    # HTTP signaling port
+    - port: 7880
+      targetPort: 7880
+      protocol: TCP
+      name: http
+    # WebSocket signaling port
+    - port: 7881
+      targetPort: 7881
+      protocol: TCP
+      name: rtc-tcp
+    # TURN TLS port
+    - port: 3478
+      targetPort: 3478
+      protocol: UDP
+      name: turn-udp
+    - port: 3478
+      targetPort: 3478
+      protocol: TCP
+      name: turn-tcp
+    # Prometheus metrics (internal only)
+    - port: 6789
+      targetPort: 6789
+      protocol: TCP
+      name: metrics
+  # UDP port range for WebRTC (exposed via LoadBalancer)
+  udpPorts:
+    start: 50000
+    end: 60000
+
+# -----------------------------------------------------------------------------
+# Ingress Configuration
+# -----------------------------------------------------------------------------
+ingress:
+  enabled: true
+  className: nginx
+  annotations:
+    # Cert-manager for automatic TLS
+    cert-manager.io/cluster-issuer: letsencrypt-prod
+    # SSL redirect
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    # WebSocket support for signaling
+    nginx.ingress.kubernetes.io/proxy-read-timeout: "3600"
+    nginx.ingress.kubernetes.io/proxy-send-timeout: "3600"
+    # Connection upgrade for WebSocket
+    nginx.ingress.kubernetes.io/configuration-snippet: |
+      proxy_set_header Upgrade $http_upgrade;
+      proxy_set_header Connection "upgrade";
+  hosts:
+    - host: voice.khanect.com
+      paths:
+        - path: /
+          pathType: Prefix
+  tls:
+    - secretName: livekit-voice-tls
+      hosts:
+        - voice.khanect.com
+
+# -----------------------------------------------------------------------------
+# Autoscaling Configuration
+# -----------------------------------------------------------------------------
+autoscaling:
+  enabled: true
+  minReplicas: 2
+  maxReplicas: 5
+  targetCPUUtilizationPercentage: 70
+  targetMemoryUtilizationPercentage: 80
+
+# -----------------------------------------------------------------------------
+# Pod Disruption Budget
+# -----------------------------------------------------------------------------
+podDisruptionBudget:
+  enabled: true
+  minAvailable: 1
+
+# -----------------------------------------------------------------------------
+# Affinity Rules
+# -----------------------------------------------------------------------------
+affinity:
+  podAntiAffinity:
+    preferredDuringSchedulingIgnoredDuringExecution:
+      - weight: 100
+        podAffinityTerm:
+          labelSelector:
+            matchExpressions:
+              - key: app.kubernetes.io/name
+                operator: In
+                values:
+                  - livekit
+          topologyKey: kubernetes.io/hostname
