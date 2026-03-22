@@ -167,6 +167,125 @@ func TestLoadLiveKitConfigFromEnv_PartialConfig(t *testing.T) {
 	assert.Error(t, err, "should error when API secret is missing")
 }
 
+// TestLoadLiveKitConfigFromEnv_PartialMissingURL tests partial config fails when URL is missing
+func TestLoadLiveKitConfigFromEnv_PartialMissingURL(t *testing.T) {
+	t.Setenv("LIVEKIT_URL", "")
+	t.Setenv("LIVEKIT_API_KEY", "APItest123")
+	t.Setenv("LIVEKIT_API_SECRET", "secretXYZ")
+
+	_, err := LoadLiveKitConfigFromEnv()
+	assert.Error(t, err, "should error when URL is missing but other vars are set")
+	assert.Contains(t, err.Error(), "LIVEKIT_URL")
+}
+
+// TestLoadLiveKitConfigFromEnv_PartialMissingAPIKey tests partial config fails when API key is missing
+func TestLoadLiveKitConfigFromEnv_PartialMissingAPIKey(t *testing.T) {
+	t.Setenv("LIVEKIT_URL", "wss://test.livekit.cloud")
+	t.Setenv("LIVEKIT_API_KEY", "")
+	t.Setenv("LIVEKIT_API_SECRET", "secretXYZ")
+
+	_, err := LoadLiveKitConfigFromEnv()
+	assert.Error(t, err, "should error when API key is missing but other vars are set")
+	assert.Contains(t, err.Error(), "LIVEKIT_API_KEY")
+}
+
+// TestLoadLiveKitConfigFromEnv_SelfHostedURL tests loading with self-hosted LiveKit URL
+func TestLoadLiveKitConfigFromEnv_SelfHostedURL(t *testing.T) {
+	t.Setenv("LIVEKIT_URL", "wss://livekit.khanect.internal:7880")
+	t.Setenv("LIVEKIT_API_KEY", "APIselfhost123")
+	t.Setenv("LIVEKIT_API_SECRET", "selfhost-secret-key-1234567890")
+
+	config, err := LoadLiveKitConfigFromEnv()
+	require.NoError(t, err)
+	require.NotNil(t, config)
+
+	assert.Equal(t, "wss://livekit.khanect.internal:7880", config.URL)
+	assert.Equal(t, "APIselfhost123", config.APIKey)
+	assert.Equal(t, "selfhost-secret-key-1234567890", config.APISecret)
+}
+
+// TestLoadLiveKitConfigFromEnv_WhitespaceTrim tests that whitespace is trimmed from env vars
+func TestLoadLiveKitConfigFromEnv_WhitespaceTrim(t *testing.T) {
+	t.Setenv("LIVEKIT_URL", "  wss://test.livekit.cloud  ")
+	t.Setenv("LIVEKIT_API_KEY", "  APItest123  ")
+	t.Setenv("LIVEKIT_API_SECRET", "  secretXYZ  ")
+
+	config, err := LoadLiveKitConfigFromEnv()
+	require.NoError(t, err)
+	require.NotNil(t, config)
+
+	assert.Equal(t, "wss://test.livekit.cloud", config.URL)
+	assert.Equal(t, "APItest123", config.APIKey)
+	assert.Equal(t, "secretXYZ", config.APISecret)
+}
+
+// TestLoadLiveKitConfigFromEnv_DeterministicErrors tests that partial config errors are deterministic
+func TestLoadLiveKitConfigFromEnv_DeterministicErrors(t *testing.T) {
+	tests := []struct {
+		name      string
+		url       string
+		apiKey    string
+		apiSecret string
+		wantErr   string
+	}{
+		{
+			name:      "missing URL",
+			url:       "",
+			apiKey:    "key123",
+			apiSecret: "secret123",
+			wantErr:   "LIVEKIT_URL is required",
+		},
+		{
+			name:      "missing API key",
+			url:       "wss://test.livekit.cloud",
+			apiKey:    "",
+			apiSecret: "secret123",
+			wantErr:   "LIVEKIT_API_KEY is required",
+		},
+		{
+			name:      "missing API secret",
+			url:       "wss://test.livekit.cloud",
+			apiKey:    "key123",
+			apiSecret: "",
+			wantErr:   "LIVEKIT_API_SECRET is required",
+		},
+		{
+			name:      "only URL set",
+			url:       "wss://test.livekit.cloud",
+			apiKey:    "",
+			apiSecret: "",
+			wantErr:   "LIVEKIT_API_KEY is required",
+		},
+		{
+			name:      "only API key set",
+			url:       "",
+			apiKey:    "key123",
+			apiSecret: "",
+			wantErr:   "LIVEKIT_URL is required",
+		},
+		{
+			name:      "only API secret set",
+			url:       "",
+			apiKey:    "",
+			apiSecret: "secret123",
+			wantErr:   "LIVEKIT_URL is required",
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Setenv("LIVEKIT_URL", tt.url)
+			t.Setenv("LIVEKIT_API_KEY", tt.apiKey)
+			t.Setenv("LIVEKIT_API_SECRET", tt.apiSecret)
+
+			config, err := LoadLiveKitConfigFromEnv()
+			assert.Error(t, err)
+			assert.Nil(t, config)
+			assert.Contains(t, err.Error(), tt.wantErr)
+		})
+	}
+}
+
 // --- Token Generation Tests ---
 
 func TestGenerateRoomName(t *testing.T) {
