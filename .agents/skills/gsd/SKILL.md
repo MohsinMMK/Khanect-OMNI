@@ -9,11 +9,11 @@ description: Get Shit Done - Universal project management system for AI agents (
 
 ## Overview
 
-GSD v1.26.0 is a complete meta-prompting and spec-driven development system. It provides structured workflows for planning, executing, verifying, and completing development work across any LLM tool.
+GSD v1.27.0 is a complete meta-prompting and spec-driven development system. It provides structured workflows for planning, executing, verifying, and completing development work across any LLM tool.
 
 | Component | Location |
 |-----------|----------|
-| **Commands** | `.claude/commands/gsd/*.md` (44 commands) |
+| **Commands** | `.claude/commands/gsd/*.md` (52 commands) |
 | **Workflows** | `.claude/get-shit-done/workflows/*.md` |
 | **Templates** | `.claude/get-shit-done/templates/*.md` |
 | **References** | `.claude/get-shit-done/references/*.md` |
@@ -66,7 +66,7 @@ Use slash commands if configured:
 ### For Codex / Gemini CLI
 Read the command markdown file and follow its instructions, or directly read workflows from `.claude/get-shit-done/workflows/`.
 
-## Core Commands (44 Total)
+## Core Commands (52 Total)
 
 ### Lifecycle Commands
 | Command | Purpose | File |
@@ -98,6 +98,7 @@ Read the command markdown file and follow its instructions, or directly read wor
 | `autonomous` | Autonomous mode | `.claude/commands/gsd/autonomous.md` |
 | `add-tests` | Add tests to code | `.claude/commands/gsd/add-tests.md` |
 | `add-todo` | Add a todo item | `.claude/commands/gsd/add-todo.md` |
+| `fast` | Trivial inline tasks | `.claude/commands/gsd/fast.md` |
 
 ### Verification Commands
 | Command | Purpose | File |
@@ -105,6 +106,7 @@ Read the command markdown file and follow its instructions, or directly read wor
 | `verify-work` | Verify work before completion | `.claude/commands/gsd/verify-work.md` |
 | `validate-phase` | Validate phase completion | `.claude/commands/gsd/validate-phase.md` |
 | `ui-review` | UI/UX review | `.claude/commands/gsd/ui-review.md` |
+| `audit-uat` | Verification debt tracking | `.claude/commands/gsd/audit-uat.md` |
 | `health` | Project health check | `.claude/commands/gsd/health.md` |
 
 ### Information Commands
@@ -113,6 +115,10 @@ Read the command markdown file and follow its instructions, or directly read wor
 | `progress` | Show project progress | `.claude/commands/gsd/progress.md` |
 | `check-todos` | Check todo items | `.claude/commands/gsd/check-todos.md` |
 | `stats` | Show project stats | `.claude/commands/gsd/stats.md` |
+| `ship` | Create PR from verified work | `.claude/commands/gsd/ship.md` |
+| `review` | Cross-AI peer review | `.claude/commands/gsd/review.md` |
+| `plant-seed` | Backlog parking lot | `.claude/commands/gsd/plant-seed.md` |
+| `pr-branch` | Clean PR branches | `.claude/commands/gsd/pr-branch.md` |
 | `help` | Show GSD help | `.claude/commands/gsd/help.md` |
 | `settings` | View/edit settings | `.claude/commands/gsd/settings.md` |
 
@@ -237,10 +243,10 @@ plan-phase, research-phase, discovery-phase, plan-milestone-gaps
 add-phase, insert-phase, remove-phase
 
 # Execution
-execute-phase, do, quick, autonomous, add-tests, add-todo
+execute-phase, do, quick, fast, autonomous, add-tests, add-todo
 
 # Verification
-verify-work, validate-phase, ui-review, health
+verify-work, validate-phase, ui-review, audit-uat, health
 
 # Information
 progress, check-todos, stats, help, settings
@@ -248,7 +254,13 @@ map-codebase, diagnose-issues, cleanup
 
 # Communication
 note, discuss-phase, profile-user, set-profile
-session-report, ship, next, reapply-patches
+session-report, ship, next, reapply-patches, thread
+
+# Code Review
+review, pr-branch
+
+# Backlog
+plant-seed, add-backlog, review-backlog
 
 # Community
 join-discord

@@ -9,10 +9,10 @@ Requirements for milestone v2.17 Production Auth, Voice & ABDM. Each maps to roa
 
 ### Authorization Enforcement
 
-- [ ] **ENFORCE-01**: OpenFGA server deployed on DOKS with postgres backend on CloudNativePG
-- [ ] **ENFORCE-02**: Relationship tuples seeded for all existing tenants and role memberships
-- [ ] **ENFORCE-03**: Shadow mode connected to real OpenFGA server with structured observability
-- [ ] **ENFORCE-04**: Preflight script validates tuple coverage before enforce cutover
+- [x] **ENFORCE-01**: OpenFGA server deployed on DOKS with postgres backend on CloudNativePG
+- [x] **ENFORCE-02**: Relationship tuples seeded for all existing tenants and role memberships
+- [x] **ENFORCE-03**: Shadow mode connected to real OpenFGA server with structured observability
+- [x] **ENFORCE-04**: Preflight script validates tuple coverage before enforce cutover
 - [ ] **ENFORCE-05**: OpenFGA enforce mode enabled in staging with rollback tested
 - [ ] **ENFORCE-06**: OpenFGA enforce mode enabled in production after shadow validation period
 
@@ -82,10 +82,10 @@ Which phases cover which requirements. Updated during roadmap creation.
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| ENFORCE-01 | Phase 19 | Pending |
-| ENFORCE-02 | Phase 19 | Pending |
-| ENFORCE-03 | Phase 19 | Pending |
-| ENFORCE-04 | Phase 19 | Pending |
+| ENFORCE-01 | Phase 19 | Complete |
+| ENFORCE-02 | Phase 19 | Complete |
+| ENFORCE-03 | Phase 19 | Complete |
+| ENFORCE-04 | Phase 19 | Complete |
 | ENFORCE-05 | Phase 23 | Pending |
 | ENFORCE-06 | Phase 23 | Pending |
 | VOICE-01 | Phase 20 | Pending |
@@ -113,4 +113,4 @@ Which phases cover which requirements. Updated during roadmap creation.
 
 ---
 *Requirements defined: 2026-03-20*
-*Last updated: 2026-03-20 after initial definition*
+*Last updated: 2026-03-22 after Phase 19 verification*
