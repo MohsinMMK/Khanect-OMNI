@@ -3,11 +3,12 @@ package agent
 import (
 	"time"
 
-	"backend/agent"
 	"github.com/prometheus/client_golang/prometheus"
 	"github.com/prometheus/client_golang/prometheus/promauto"
 	"github.com/sony/gobreaker"
 )
+
+
 
 var (
 	VoiceSessionsTotal = promauto.NewCounterVec(
@@ -154,8 +155,8 @@ func (p *PrometheusMetricsCollector) RecordVoiceSessionEnded(tenantID, language,
 	VoiceSessionsTotal.WithLabelValues(hashTenantID(tenantID), language, outcome).Inc()
 }
 
-func (p *PrometheusMetricsCollector) RecordEscalation(tenantID string, reason agent.EscalationReason) {
-	EscalationsTotal.WithLabelValues(hashTenantID(tenantID), string(reason)).Inc()
+func (p *PrometheusMetricsCollector) RecordEscalation(tenantID string, reason string) {
+	EscalationsTotal.WithLabelValues(hashTenantID(tenantID), reason).Inc()
 }
 
 func (p *PrometheusMetricsCollector) RecordP0Trigger(tenantID, keyword string) {
@@ -174,5 +175,8 @@ func hashTenantID(tenantID string) string {
 	if tenantID == "" {
 		return "unknown"
 	}
-	return "hash:" + tenantID[:8]
+	if len(tenantID) > 8 {
+		return "hash:" + tenantID[:8]
+	}
+	return "hash:" + tenantID
 }

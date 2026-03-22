@@ -4,7 +4,6 @@ import (
 	"testing"
 	"time"
 
-	"backend/agent"
 	"github.com/prometheus/client_golang/prometheus/testutil"
 	"github.com/sony/gobreaker"
 )
@@ -14,7 +13,7 @@ func TestRecordVoiceSessionStarted(t *testing.T) {
 
 	collector.RecordVoiceSessionStarted("tenant-123", "en")
 
-	value := testutil.ToFloat64(ActiveSessions.WithLabelValues("hash:tenant-12"))
+	value := testutil.ToFloat64(ActiveSessions.WithLabelValues("hash:tenant-1"))
 	if value != 1 {
 		t.Errorf("Expected ActiveSessions=1, got %f", value)
 	}
@@ -38,7 +37,7 @@ func TestRecordVoiceSessionEnded(t *testing.T) {
 	collector.RecordVoiceSessionStarted("tenant-123", "en")
 	collector.RecordVoiceSessionEnded("tenant-123", "en", "success", 30*time.Second)
 
-	active := testutil.ToFloat64(ActiveSessions.WithLabelValues("hash:tenant-12"))
+	active := testutil.ToFloat64(ActiveSessions.WithLabelValues("hash:tenant-1"))
 	if active != 0 {
 		t.Errorf("Expected ActiveSessions=0 after end, got %f", active)
 	}
@@ -47,7 +46,7 @@ func TestRecordVoiceSessionEnded(t *testing.T) {
 func TestRecordEscalation(t *testing.T) {
 	collector := NewPrometheusMetricsCollector()
 
-	collector.RecordEscalation("tenant-123", agent.EscalationP0Emergency)
+	collector.RecordEscalation("tenant-123", "p0_emergency")
 
 	count := testutil.CollectAndCount(EscalationsTotal)
 	if count == 0 {
@@ -117,7 +116,7 @@ func TestLiveKitMetrics(t *testing.T) {
 
 	// Test active room gauge
 	collector.RecordLiveKitActiveRoomChange("tenant-123", 1)
-	value := testutil.ToFloat64(LiveKitActiveRooms.WithLabelValues("hash:tenant-12"))
+	value := testutil.ToFloat64(LiveKitActiveRooms.WithLabelValues("hash:tenant-1"))
 	if value != 1 {
 		t.Errorf("Expected LiveKitActiveRooms=1, got %f", value)
 	}

@@ -43,8 +43,13 @@ func initService() (*Service, error) {
 
 	// Initialize metrics collector when Prometheus is enabled
 	var metricsCollector MetricsCollector
+	var livekitMetrics LiveKitMetricsCollector
 	if os.Getenv("AGENT_PROMETHEUS_ENABLED") == "true" {
-		metricsCollector = agent.NewPrometheusMetricsCollector()
+		collector := agent.NewPrometheusMetricsCollector()
+		metricsCollector = collector
+		livekitMetrics = collector
+	} else {
+		livekitMetrics = noopLiveKitMetrics{}
 	}
 
 	breakers := NewCircuitBreakers(LoadCircuitBreakerConfig(), metricsCollector)
@@ -71,7 +76,7 @@ func initService() (*Service, error) {
 	var livekitAgent *LiveKitAgent
 	if livekitConfig != nil {
 		pipeline := NewVoiceFlowPipeline(queryRuntime, triageEngine, appointmentAdapter)
-		livekitAgent = NewLiveKitAgent(livekitConfig, sessionManager, sttClient, ttsClient, pipeline, metricsCollector)
+		livekitAgent = NewLiveKitAgent(livekitConfig, sessionManager, sttClient, ttsClient, pipeline, livekitMetrics)
 	}
 
 	return &Service{

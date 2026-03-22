@@ -10,6 +10,16 @@ import (
 	"github.com/sony/gobreaker"
 )
 
+// LiveKitMetricsCollector extends MetricsCollector with LiveKit-specific methods
+type LiveKitMetricsCollector interface {
+	MetricsCollector
+	RecordLiveKitRoomJoined(tenantID, status string)
+	RecordLiveKitRoomDisconnected(tenantID, reason string)
+	RecordLiveKitReconnect(tenantID, outcome string)
+	RecordLiveKitAudioPublishFailure(tenantID string)
+	RecordLiveKitActiveRoomChange(tenantID string, delta int)
+}
+
 // MockTTSFallback is the fallback function for TTS when circuit is open
 // This is set by the TTS client during init
 var MockTTSFallback func() ([]byte, error)
@@ -60,11 +70,14 @@ type MetricsCollector interface {
 	RecordCircuitBreakerStateChange(name string, from, to gobreaker.State)
 	RecordVoiceSessionStarted(tenantID, language string)
 	RecordVoiceSessionEnded(tenantID, language, outcome string, duration time.Duration)
-	RecordEscalation(tenantID string, reason EscalationReason)
+	RecordEscalation(tenantID string, reason string)
 	RecordP0Trigger(tenantID, keyword string)
 	RecordToolCall(tenantID, toolName string)
 	RecordRequestDuration(operation string, duration time.Duration)
 }
+
+// Ensure LiveKitMetricsCollector is a superset of MetricsCollector
+var _ MetricsCollector = (LiveKitMetricsCollector)(nil)
 
 // noopMetrics is a no-op metrics collector
 type noopMetrics struct{}
@@ -73,10 +86,27 @@ func (n noopMetrics) RecordCircuitBreakerStateChange(name string, from, to gobre
 func (n noopMetrics) RecordVoiceSessionStarted(tenantID, language string)                   {}
 func (n noopMetrics) RecordVoiceSessionEnded(tenantID, language, outcome string, duration time.Duration) {
 }
-func (n noopMetrics) RecordEscalation(tenantID string, reason EscalationReason)      {}
+func (n noopMetrics) RecordEscalation(tenantID string, reason string)               {}
 func (n noopMetrics) RecordP0Trigger(tenantID, keyword string)                       {}
 func (n noopMetrics) RecordToolCall(tenantID, toolName string)                       {}
 func (n noopMetrics) RecordRequestDuration(operation string, duration time.Duration) {}
+
+// Ensure noopMetrics implements both interfaces
+var _ MetricsCollector = noopMetrics{}
+
+// noopLiveKitMetrics extends noopMetrics with LiveKit methods
+type noopLiveKitMetrics struct {
+	noopMetrics
+}
+
+func (n noopLiveKitMetrics) RecordLiveKitRoomJoined(tenantID, status string)        {}
+func (n noopLiveKitMetrics) RecordLiveKitRoomDisconnected(tenantID, reason string)  {}
+func (n noopLiveKitMetrics) RecordLiveKitReconnect(tenantID, outcome string)        {}
+func (n noopLiveKitMetrics) RecordLiveKitAudioPublishFailure(tenantID string)       {}
+func (n noopLiveKitMetrics) RecordLiveKitActiveRoomChange(tenantID string, delta int) {}
+
+// Ensure noopLiveKitMetrics implements LiveKitMetricsCollector
+var _ LiveKitMetricsCollector = noopLiveKitMetrics{}
 
 // CircuitBreakers holds circuit breakers for different services
 type CircuitBreakers struct {

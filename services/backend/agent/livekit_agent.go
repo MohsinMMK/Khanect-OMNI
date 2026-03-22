@@ -34,7 +34,7 @@ type LiveKitAgent struct {
 	failureTracker *FailureTracker
 
 	// Metrics collector for observability
-	metrics MetricsCollector
+	metrics LiveKitMetricsCollector
 }
 
 // NewLiveKitAgent creates a new LiveKit voice agent.
@@ -44,10 +44,10 @@ func NewLiveKitAgent(
 	stt voiceTranscriber,
 	tts voiceSynthesizer,
 	pipeline *VoiceFlowPipeline,
-	metrics MetricsCollector,
+	metrics LiveKitMetricsCollector,
 ) *LiveKitAgent {
 	if metrics == nil {
-		metrics = noopMetrics{}
+		metrics = noopLiveKitMetrics{}
 	}
 	return &LiveKitAgent{
 		config:         config,
