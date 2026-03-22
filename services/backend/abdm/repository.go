@@ -178,6 +178,26 @@ func (r *Repository) GetABHARecordByPatient(ctx context.Context, tenantID, patie
 	return &record, nil
 }
 
+func (r *Repository) ResolveTenantByPatientReference(ctx context.Context, patientRef string) (uuid.UUID, error) {
+	query := `
+		SELECT tenant_id
+		FROM abdm_abha_records
+		WHERE abha_address = $1 OR abha_number = $1
+		ORDER BY linked_at DESC
+		LIMIT 1
+	`
+
+	var tenantID uuid.UUID
+	if err := r.db.QueryRow(ctx, query, patientRef).Scan(&tenantID); err != nil {
+		if err == sql.ErrNoRows {
+			return uuid.Nil, nil
+		}
+		return uuid.Nil, fmt.Errorf("failed to resolve tenant by patient reference: %w", err)
+	}
+
+	return tenantID, nil
+}
+
 // UpdateABHARecordStatus updates the status of an ABHA record.
 func (r *Repository) UpdateABHARecordStatus(ctx context.Context, tenantID, id uuid.UUID, status string, unlinkedAt *time.Time) error {
 	query := `
@@ -314,6 +334,69 @@ func (r *Repository) GetConsentArtifactByID(ctx context.Context, tenantID, id uu
 	return &artifact, nil
 }
 
+func (r *Repository) GetConsentArtifactByRequestID(ctx context.Context, tenantID uuid.UUID, requestID string) (*ConsentArtifact, error) {
+	query := `
+		SELECT id, tenant_id, patient_id, abha_address, consent_id, request_id, status,
+			purpose, hi_types, access_mode, from_date, to_date, data_erase_at,
+			frequency, granted_at, revoked_at, denied_at, expiry_at,
+			abdm_response, created_at, updated_at, created_by
+		FROM abdm_consent_artifacts
+		WHERE tenant_id = $1 AND request_id = $2
+		ORDER BY created_at DESC
+		LIMIT 1
+	`
+
+	var artifact ConsentArtifact
+	var purposeJSON, hiTypesJSON, frequencyJSON, abdmResp []byte
+
+	err := r.db.QueryRow(ctx, query, tenantID, requestID).Scan(
+		&artifact.ID,
+		&artifact.TenantID,
+		&artifact.PatientID,
+		&artifact.ABHAAddress,
+		&artifact.ConsentID,
+		&artifact.RequestID,
+		&artifact.Status,
+		&purposeJSON,
+		&hiTypesJSON,
+		&artifact.AccessMode,
+		&artifact.FromDate,
+		&artifact.ToDate,
+		&artifact.DataEraseAt,
+		&frequencyJSON,
+		&artifact.GrantedAt,
+		&artifact.RevokedAt,
+		&artifact.DeniedAt,
+		&artifact.ExpiryAt,
+		&abdmResp,
+		&artifact.CreatedAt,
+		&artifact.UpdatedAt,
+		&artifact.CreatedBy,
+	)
+	if err != nil {
+		if err == sql.ErrNoRows {
+			return nil, nil
+		}
+		return nil, fmt.Errorf("failed to get consent artifact by request ID: %w", err)
+	}
+
+	if purposeJSON != nil {
+		json.Unmarshal(purposeJSON, &artifact.Purpose)
+	}
+	if hiTypesJSON != nil {
+		json.Unmarshal(hiTypesJSON, &artifact.HiTypes)
+	}
+	if frequencyJSON != nil {
+		json.Unmarshal(frequencyJSON, &artifact.Frequency)
+	}
+	if abdmResp != nil {
+		raw := json.RawMessage(abdmResp)
+		artifact.ABDMResponse = &raw
+	}
+
+	return &artifact, nil
+}
+
 // GetConsentArtifactByConsentID retrieves a consent artifact by ABDM consent ID.
 func (r *Repository) GetConsentArtifactByConsentID(ctx context.Context, tenantID uuid.UUID, consentID string) (*ConsentArtifact, error) {
 	query := `
@@ -375,6 +458,26 @@ func (r *Repository) GetConsentArtifactByConsentID(ctx context.Context, tenantID
 	}
 
 	return &artifact, nil
+}
+
+func (r *Repository) ResolveTenantByConsentID(ctx context.Context, consentID string) (uuid.UUID, error) {
+	query := `
+		SELECT tenant_id
+		FROM abdm_consent_artifacts
+		WHERE consent_id = $1
+		ORDER BY created_at DESC
+		LIMIT 1
+	`
+
+	var tenantID uuid.UUID
+	if err := r.db.QueryRow(ctx, query, consentID).Scan(&tenantID); err != nil {
+		if err == sql.ErrNoRows {
+			return uuid.Nil, nil
+		}
+		return uuid.Nil, fmt.Errorf("failed to resolve tenant by consent ID: %w", err)
+	}
+
+	return tenantID, nil
 }
 
 // ListPatientConsents lists consents for a patient.
@@ -500,6 +603,26 @@ func (r *Repository) UpdateConsentStatus(ctx context.Context, tenantID, id uuid.
 	_, err := r.db.Exec(ctx, query, status, grantedAt, revokedAt, deniedAt, abdmResponse, now, id, tenantID)
 	if err != nil {
 		return fmt.Errorf("failed to update consent status: %w", err)
+	}
+	return nil
+}
+
+func (r *Repository) UpdateConsentGrant(ctx context.Context, tenantID, id uuid.UUID, consentID string, status ConsentStatus, abdmResponse *json.RawMessage) error {
+	var grantedAt *time.Time
+	now := time.Now()
+	if status == ConsentStatusGranted {
+		grantedAt = &now
+	}
+
+	query := `
+		UPDATE abdm_consent_artifacts
+		SET consent_id = $1, status = $2, granted_at = $3, abdm_response = $4, updated_at = $5
+		WHERE id = $6 AND tenant_id = $7
+	`
+
+	_, err := r.db.Exec(ctx, query, consentID, status, grantedAt, abdmResponse, now, id, tenantID)
+	if err != nil {
+		return fmt.Errorf("failed to update consent grant: %w", err)
 	}
 	return nil
 }

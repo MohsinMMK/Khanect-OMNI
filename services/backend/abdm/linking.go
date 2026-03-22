@@ -15,11 +15,15 @@ type abhaRepository interface {
 	GetABHARecordByID(ctx context.Context, tenantID, id uuid.UUID) (*ABHARecord, error)
 	GetABHARecordByNumber(ctx context.Context, tenantID uuid.UUID, abhaNumber string) (*ABHARecord, error)
 	GetABHARecordByPatient(ctx context.Context, tenantID, patientID uuid.UUID) (*ABHARecord, error)
+	ResolveTenantByPatientReference(ctx context.Context, patientRef string) (uuid.UUID, error)
+	ResolveTenantByConsentID(ctx context.Context, consentID string) (uuid.UUID, error)
 	UpdateABHARecordStatus(ctx context.Context, tenantID, id uuid.UUID, status string, unlinkedAt *time.Time) error
 	CreateConsentArtifact(ctx context.Context, artifact *ConsentArtifact) error
 	GetConsentArtifactByID(ctx context.Context, tenantID, id uuid.UUID) (*ConsentArtifact, error)
+	GetConsentArtifactByRequestID(ctx context.Context, tenantID uuid.UUID, requestID string) (*ConsentArtifact, error)
 	GetConsentArtifactByConsentID(ctx context.Context, tenantID uuid.UUID, consentID string) (*ConsentArtifact, error)
 	ListPatientConsents(ctx context.Context, criteria *ConsentSearchCriteria) ([]ConsentArtifact, error)
+	UpdateConsentGrant(ctx context.Context, tenantID, id uuid.UUID, consentID string, status ConsentStatus, abdmResponse *json.RawMessage) error
 	UpdateConsentStatus(ctx context.Context, tenantID, id uuid.UUID, status ConsentStatus, abdmResponse *json.RawMessage) error
 	IsCallbackProcessed(ctx context.Context, tenantID uuid.UUID, callbackID string) (bool, error)
 	LogCallback(ctx context.Context, log *CallbackLog) error

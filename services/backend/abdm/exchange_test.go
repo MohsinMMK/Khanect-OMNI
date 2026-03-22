@@ -16,12 +16,12 @@ func TestDocumentBundle_CompositionFirstAndResolvableReferences(t *testing.T) {
 		TransactionID: "txn-123",
 		GeneratedAt:   time.Date(2026, 3, 22, 9, 30, 0, 0, time.UTC),
 		Patient: HIPFHIRPatient{
-			ID:        "patient-1",
-			ABHAID:    "123456789012@sbx",
-			GivenName: "Asha",
-			FamilyName:"Reddy",
-			Gender:    "female",
-			BirthDate: "1990-04-12",
+			ID:         "patient-1",
+			ABHAID:     "123456789012@sbx",
+			GivenName:  "Asha",
+			FamilyName: "Reddy",
+			Gender:     "female",
+			BirthDate:  "1990-04-12",
 		},
 		Encounter: HIPFHIREncounter{
 			ID:         "encounter-1",
@@ -172,14 +172,20 @@ func TestPushHIPData_PostsEncryptedPayloadToDataPushURL(t *testing.T) {
 		t.Fatalf("NewClient() error = %v", err)
 	}
 
-	remotePublicKey := base64.StdEncoding.EncodeToString(make([]byte, 32))
+	remotePrivateKey, remotePublicKey, err := GenerateX25519KeyPair(rand.Reader)
+	if err != nil {
+		t.Fatalf("GenerateX25519KeyPair() remote error = %v", err)
+	}
+	if len(remotePrivateKey) == 0 {
+		t.Fatal("remote private key should not be empty")
+	}
 	keyMaterial := KeyMaterial{
 		CryptoAlg: "ECDH",
 		Curve:     "Curve25519",
 		DHPublicKey: DHPublicKey{
 			Expiry:     time.Now().Add(10 * time.Minute).UTC(),
 			Parameters: "Curve25519/32byteBase64",
-			KeyValue:   remotePublicKey,
+			KeyValue:   base64.StdEncoding.EncodeToString(remotePublicKey),
 		},
 		Nonce: base64.StdEncoding.EncodeToString([]byte("12345678901234567890")),
 	}

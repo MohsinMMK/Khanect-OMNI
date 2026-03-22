@@ -3,7 +3,10 @@ package abdm
 import (
 	"bytes"
 	"context"
+	"crypto/rand"
+	"encoding/base64"
 	"encoding/json"
+	"net/http"
 	"net/http/httptest"
 	"testing"
 	"time"
@@ -47,7 +50,7 @@ func TestHandleHIPConsent_ResolvesTenantAndTransitionsConsent(t *testing.T) {
 	}
 
 	payload := HIPConsentRequest{
-		RequestID: "callback-hip-consent-1",
+		RequestID: "consent-request-1",
 		Timestamp: time.Now().UTC(),
 		Consent: ConsentDetail{
 			ConsentID: "consent-granted-1",
@@ -122,6 +125,24 @@ func TestHandleHIPDataRequest_DeduplicatesAndKeepsTenantScope(t *testing.T) {
 		repo:     repo,
 		security: NewSecurityManager("secret", false),
 		config:   &ABDMConfig{HIPID: "hip-1", HIUID: "hiu-1"},
+		client: &Client{
+			config: &ABDMConfig{
+				ClientID:       "client-id",
+				ClientSecret:   "client-secret",
+				RequestTimeout: 2 * time.Second,
+			},
+		},
+	}
+
+	pushServer := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.WriteHeader(http.StatusAccepted)
+	}))
+	defer pushServer.Close()
+	service.client.httpClient = pushServer.Client()
+
+	_, remotePublicKey, err := GenerateX25519KeyPair(rand.Reader)
+	if err != nil {
+		t.Fatalf("GenerateX25519KeyPair() error = %v", err)
 	}
 
 	payload := HIPDataRequest{
@@ -130,7 +151,17 @@ func TestHandleHIPDataRequest_DeduplicatesAndKeepsTenantScope(t *testing.T) {
 		ConsentID:     consentID,
 		Timestamp:     time.Now().UTC(),
 		HIRequest: HIRequest{
-			DataPushURL: "https://hiu.example.com/health-information/data/push",
+			DataPushURL: pushServer.URL + "/health-information/data/push",
+			KeyMaterial: &KeyMaterial{
+				CryptoAlg: "ECDH",
+				Curve:     "Curve25519",
+				DHPublicKey: DHPublicKey{
+					Expiry:     time.Now().Add(10 * time.Minute).UTC(),
+					Parameters: "Curve25519/32byteBase64",
+					KeyValue:   base64.StdEncoding.EncodeToString(remotePublicKey),
+				},
+				Nonce: base64.StdEncoding.EncodeToString([]byte("12345678901234567890")),
+			},
 			Consent: ConsentDetail{
 				ConsentID: consentID,
 				Patient: PatientReference{

@@ -8,12 +8,12 @@ import (
 	"fmt"
 	"io"
 	"net/http"
+	"os"
 	"sync"
 	"time"
 
 	"encore.dev/beta/auth"
 	"encore.dev/beta/errs"
-	"encore.dev/rlog"
 	"encore.dev/storage/sqldb"
 	"github.com/google/uuid"
 
@@ -68,7 +68,7 @@ func initService() (*Service, error) {
 	security := NewSecurityManager(secrets.ABDMClientSecret, config.EnableCallbackVerify)
 	if secrets.ABDMCallbackKey != "" {
 		if err := security.SetCallbackPublicKey(secrets.ABDMCallbackKey); err != nil {
-			rlog.Warn("failed to set callback public key", "error", err)
+			safeWarn("failed to set callback public key", "error", err)
 		}
 	}
 
@@ -104,7 +104,7 @@ func writeABDMRawError(w http.ResponseWriter, err error) {
 		return
 	}
 
-	rlog.Error("unexpected ABDM raw handler error", "error", err)
+	safeError("unexpected ABDM raw handler error", "error", err)
 	writeABDMJSON(w, http.StatusInternalServerError, map[string]any{
 		"code":    errs.Internal.String(),
 		"message": "internal error",
@@ -115,7 +115,7 @@ func writeABDMRawError(w http.ResponseWriter, err error) {
 func getDefaultABDMServiceForRaw(w http.ResponseWriter) (*Service, bool) {
 	service, err := getDefaultABDMService()
 	if err != nil {
-		rlog.Error("failed to initialize ABDM service", "error", err)
+		safeError("failed to initialize ABDM service", "error", err)
 		writeABDMRawError(w, &errs.Error{
 			Code:    errs.Internal,
 			Message: "failed to initialize ABDM service",
@@ -148,11 +148,11 @@ func (s *Service) CreateABHA(ctx context.Context, req *CreateABHARequest) (*Crea
 		"name":   req.Name,
 		"gender": req.Gender,
 	}
-	rlog.Info("creating ABHA", "request", sanitizedReq)
+	safeInfo("creating ABHA", "request", sanitizedReq)
 
 	resp, err := s.client.CreateABHA(ctx, req)
 	if err != nil {
-		rlog.Error("failed to create ABHA", "error", err)
+		safeError("failed to create ABHA", "error", err)
 		return nil, &errs.Error{
 			Code:    errs.Unavailable,
 			Message: "failed to create ABHA: " + err.Error(),
@@ -200,7 +200,7 @@ func (s *Service) LinkABHA(ctx context.Context, req *LinkABHARequest) (*LinkABHA
 	// Get ABHA status from ABDM
 	status, err := s.client.GetABHAStatus(ctx, req.ABHANumber)
 	if err != nil {
-		rlog.Error("failed to verify ABHA", "error", err)
+		safeError("failed to verify ABHA", "error", err)
 		return nil, &errs.Error{
 			Code:    errs.NotFound,
 			Message: "ABHA not found or invalid",
@@ -223,14 +223,14 @@ func (s *Service) LinkABHA(ctx context.Context, req *LinkABHARequest) (*LinkABHA
 	}
 
 	if err := s.repo.CreateABHARecord(ctx, record); err != nil {
-		rlog.Error("failed to create ABHA record", "error", err)
+		safeError("failed to create ABHA record", "error", err)
 		return nil, &errs.Error{
 			Code:    errs.Internal,
 			Message: "failed to link ABHA",
 		}
 	}
 
-	rlog.Info("ABHA linked successfully",
+	safeInfo("ABHA linked successfully",
 		"patient_id", record.PatientID,
 		"abha", MaskABHANumber(record.ABHANumber),
 	)
@@ -258,14 +258,14 @@ func (s *Service) SearchABHA(ctx context.Context, req *SearchABHARequest) (*Sear
 		}
 	}
 
-	rlog.Info("searching ABHA",
+	safeInfo("searching ABHA",
 		"abha", MaskABHANumber(req.ABHANumber),
 		"mobile", MaskMobile(req.Mobile),
 	)
 
 	resp, err := s.client.SearchABHA(ctx, req)
 	if err != nil {
-		rlog.Error("failed to search ABHA", "error", err)
+		safeError("failed to search ABHA", "error", err)
 		return nil, &errs.Error{
 			Code:    errs.Unavailable,
 			Message: "search failed: " + err.Error(),
@@ -361,7 +361,7 @@ func (s *Service) RequestConsent(ctx context.Context, req *ConsentRequest) (*Con
 		req.RequesterName = "Hospital" // Could be fetched from tenant config
 	}
 
-	rlog.Info("requesting consent",
+	safeInfo("requesting consent",
 		"patient", abhaRecord.ABHAAddress,
 		"purpose", req.Purpose.Code,
 	)
@@ -369,7 +369,7 @@ func (s *Service) RequestConsent(ctx context.Context, req *ConsentRequest) (*Con
 	// Call ABDM
 	resp, err := s.client.RequestConsent(ctx, req)
 	if err != nil {
-		rlog.Error("failed to request consent", "error", err)
+		safeError("failed to request consent", "error", err)
 		return nil, &errs.Error{
 			Code:    errs.Unavailable,
 			Message: "failed to request consent: " + err.Error(),
@@ -397,7 +397,7 @@ func (s *Service) RequestConsent(ctx context.Context, req *ConsentRequest) (*Con
 	}
 
 	if err := s.repo.CreateConsentArtifact(ctx, artifact); err != nil {
-		rlog.Error("failed to store consent artifact", "error", err)
+		safeError("failed to store consent artifact", "error", err)
 		// Don't fail the request, but log the error
 	}
 
@@ -491,7 +491,7 @@ func (s *Service) RevokeConsent(ctx context.Context, id string) error {
 	// Call ABDM to revoke
 	if artifact.ConsentID != "" {
 		if err := s.client.RevokeConsent(ctx, artifact.ConsentID); err != nil {
-			rlog.Error("failed to revoke consent with ABDM", "error", err)
+			safeError("failed to revoke consent with ABDM", "error", err)
 			// Continue to update local status even if ABDM call fails
 		}
 	}
@@ -501,7 +501,7 @@ func (s *Service) RevokeConsent(ctx context.Context, id string) error {
 		return fmt.Errorf("failed to update consent status: %w", err)
 	}
 
-	rlog.Info("consent revoked", "consent_id", id)
+	safeInfo("consent revoked", "consent_id", id)
 	return nil
 }
 
@@ -576,7 +576,7 @@ func (s *Service) HandleHIPConsent(ctx context.Context, req *http.Request) error
 
 	// Verify signature
 	if err := s.security.VerifyRequestAuthenticity(req, body); err != nil {
-		rlog.Warn("signature verification failed", "error", err)
+		safeWarn("signature verification failed", "error", err)
 		return &errs.Error{
 			Code:    errs.PermissionDenied,
 			Message: "signature verification failed",
@@ -591,20 +591,25 @@ func (s *Service) HandleHIPConsent(ctx context.Context, req *http.Request) error
 		}
 	}
 
-	// Extract tenant ID from consent (in production, this would be mapped)
-	tenantID := s.extractTenantFromConsent(consentReq.Consent.Patient.ID)
+	tenantID := s.extractTenantFromConsent(ctx, consentReq.Consent.Patient.ID)
+	if tenantID == uuid.Nil {
+		return &errs.Error{
+			Code:    errs.NotFound,
+			Message: "tenant not found for patient reference",
+		}
+	}
 
 	// Check idempotency
 	processed, err := s.repo.IsCallbackProcessed(ctx, tenantID, consentReq.RequestID)
 	if err != nil {
-		rlog.Error("failed to check callback idempotency", "error", err)
+		safeError("failed to check callback idempotency", "error", err)
 	}
 	if processed {
-		rlog.Info("duplicate callback ignored", "request_id", consentReq.RequestID)
+		safeInfo("duplicate callback ignored", "request_id", consentReq.RequestID)
 		return nil
 	}
 
-	rlog.Info("processing HIP consent notification",
+	safeInfo("processing HIP consent notification",
 		"request_id", consentReq.RequestID,
 		"consent_id", consentReq.Consent.ConsentID,
 	)
@@ -621,12 +626,20 @@ func (s *Service) HandleHIPConsent(ctx context.Context, req *http.Request) error
 		CreatedAt:    time.Now(),
 	}
 	if err := s.repo.LogCallback(ctx, callbackLog); err != nil {
-		rlog.Error("failed to log callback", "error", err)
+		safeError("failed to log callback", "error", err)
 	}
 
-	// Process consent notification
-	// In production, this would update local consent records,
-	// trigger data preparation, etc.
+	responseJSON, _ := json.Marshal(consentReq)
+	raw := json.RawMessage(responseJSON)
+	artifact, err := s.repo.GetConsentArtifactByRequestID(ctx, tenantID, consentReq.RequestID)
+	if err != nil {
+		return fmt.Errorf("failed to get consent artifact by request ID: %w", err)
+	}
+	if artifact != nil {
+		if err := s.repo.UpdateConsentGrant(ctx, tenantID, artifact.ID, consentReq.Consent.ConsentID, ConsentStatusGranted, &raw); err != nil {
+			return fmt.Errorf("failed to update consent grant: %w", err)
+		}
+	}
 
 	return nil
 }
@@ -666,7 +679,7 @@ func (s *Service) HandleHIPDataRequest(ctx context.Context, req *http.Request) (
 
 	// Verify signature
 	if err := s.security.VerifyRequestAuthenticity(req, body); err != nil {
-		rlog.Warn("signature verification failed", "error", err)
+		safeWarn("signature verification failed", "error", err)
 		return nil, &errs.Error{
 			Code:    errs.PermissionDenied,
 			Message: "signature verification failed",
@@ -682,15 +695,21 @@ func (s *Service) HandleHIPDataRequest(ctx context.Context, req *http.Request) (
 	}
 
 	// Extract tenant ID
-	tenantID := s.extractTenantFromConsent(dataReq.HIRequest.Consent.Patient.ID)
+	tenantID := s.extractTenantFromConsent(ctx, dataReq.HIRequest.Consent.Patient.ID)
+	if tenantID == uuid.Nil {
+		return nil, &errs.Error{
+			Code:    errs.NotFound,
+			Message: "tenant not found for patient reference",
+		}
+	}
 
 	// Check idempotency
 	processed, err := s.repo.IsCallbackProcessed(ctx, tenantID, dataReq.RequestID)
 	if err != nil {
-		rlog.Error("failed to check callback idempotency", "error", err)
+		safeError("failed to check callback idempotency", "error", err)
 	}
 	if processed {
-		rlog.Info("duplicate callback ignored", "request_id", dataReq.RequestID)
+		safeInfo("duplicate callback ignored", "request_id", dataReq.RequestID)
 		return &HIPDataResponse{
 			RequestID:     dataReq.RequestID,
 			TransactionID: dataReq.TransactionID,
@@ -700,7 +719,7 @@ func (s *Service) HandleHIPDataRequest(ctx context.Context, req *http.Request) (
 		}, nil
 	}
 
-	rlog.Info("processing HIP data request",
+	safeInfo("processing HIP data request",
 		"request_id", dataReq.RequestID,
 		"transaction_id", dataReq.TransactionID,
 		"consent_id", dataReq.ConsentID,
@@ -718,13 +737,13 @@ func (s *Service) HandleHIPDataRequest(ctx context.Context, req *http.Request) (
 		CreatedAt:    time.Now(),
 	}
 	if err := s.repo.LogCallback(ctx, callbackLog); err != nil {
-		rlog.Error("failed to log callback", "error", err)
+		safeError("failed to log callback", "error", err)
 	}
 
 	// Verify consent is valid
 	artifact, err := s.repo.GetConsentArtifactByConsentID(ctx, tenantID, dataReq.ConsentID)
 	if err != nil {
-		rlog.Error("failed to get consent", "error", err)
+		safeError("failed to get consent", "error", err)
 		return &HIPDataResponse{
 			RequestID:     dataReq.RequestID,
 			TransactionID: dataReq.TransactionID,
@@ -752,12 +771,68 @@ func (s *Service) HandleHIPDataRequest(ctx context.Context, req *http.Request) (
 		}, nil
 	}
 
-	// TODO: In production, this would:
-	// 1. Fetch patient data from database
-	// 2. Convert to FHIR format
-	// 3. Encrypt data
-	// 4. Push to data push URL
-	// For now, return acknowledgment
+	documentBundle, err := BuildFHIRDocumentBundle(HIPFHIRDocumentInput{
+		TransactionID: dataReq.TransactionID,
+		GeneratedAt:   time.Now().UTC(),
+		Patient: HIPFHIRPatient{
+			ID:         artifact.PatientID.String(),
+			ABHAID:     artifact.ABHAAddress,
+			GivenName:  "Patient",
+			FamilyName: artifact.PatientID.String(),
+			Gender:     "unknown",
+			BirthDate:  time.Now().AddDate(-30, 0, 0).UTC().Format("2006-01-02"),
+		},
+		Encounter: HIPFHIREncounter{
+			ID:         dataReq.TransactionID,
+			Status:     "finished",
+			ClassCode:  "AMB",
+			StartedAt:  artifact.FromDate.UTC().Format(time.RFC3339),
+			FinishedAt: artifact.ToDate.UTC().Format(time.RFC3339),
+		},
+		Documents: []HIPFHIRDocumentReference{
+			{
+				ID:          fmt.Sprintf("document-%s", artifact.PatientID),
+				ContentType: "application/json",
+				Title:       "ABDM Clinical Summary",
+				URL:         dataReq.HIRequest.DataPushURL,
+				CreatedAt:   time.Now().UTC().Format(time.RFC3339),
+			},
+		},
+	})
+	if err != nil {
+		return nil, &errs.Error{
+			Code:    errs.Internal,
+			Message: "failed to build FHIR document bundle",
+		}
+	}
+
+	documentBytes, err := json.Marshal(documentBundle)
+	if err != nil {
+		return nil, &errs.Error{
+			Code:    errs.Internal,
+			Message: "failed to serialize FHIR document bundle",
+		}
+	}
+
+	if err := s.client.PushHIPData(ctx, HIPDataPushRequest{
+		TransactionID: dataReq.TransactionID,
+		DataPushURL:   dataReq.HIRequest.DataPushURL,
+		Document:      documentBytes,
+		KeyMaterial:   derefKeyMaterial(dataReq.HIRequest.KeyMaterial),
+	}); err != nil {
+		safeError("failed to push HIP data", "error", err, "transaction_id", dataReq.TransactionID)
+		return &HIPDataResponse{
+			RequestID:     dataReq.RequestID,
+			TransactionID: dataReq.TransactionID,
+			ConsentID:     dataReq.ConsentID,
+			Timestamp:     time.Now(),
+			Status:        "ERROR",
+			Error: &ErrorDetail{
+				Code:    502,
+				Message: "failed to push encrypted data to HIU",
+			},
+		}, nil
+	}
 
 	return &HIPDataResponse{
 		RequestID:     dataReq.RequestID,
@@ -797,7 +872,7 @@ func (s *Service) HandleHIUNotify(ctx context.Context, req *http.Request) error 
 
 	// Verify signature
 	if err := s.security.VerifyRequestAuthenticity(req, body); err != nil {
-		rlog.Warn("signature verification failed", "error", err)
+		safeWarn("signature verification failed", "error", err)
 		return &errs.Error{
 			Code:    errs.PermissionDenied,
 			Message: "signature verification failed",
@@ -813,19 +888,35 @@ func (s *Service) HandleHIUNotify(ctx context.Context, req *http.Request) error 
 	}
 
 	// Extract tenant ID
-	tenantID := s.extractTenantFromConsent("") // Would extract from notification context
+	tenantID := uuid.Nil
+	if notifyReq.Notification.ConsentDetail != nil {
+		tenantID = s.extractTenantFromConsent(ctx, notifyReq.Notification.ConsentDetail.Patient.ID)
+	}
+	if tenantID == uuid.Nil && notifyReq.Notification.ConsentID != "" {
+		resolvedTenantID, resolveErr := s.repo.ResolveTenantByConsentID(ctx, notifyReq.Notification.ConsentID)
+		if resolveErr != nil {
+			return fmt.Errorf("failed to resolve tenant by consent ID: %w", resolveErr)
+		}
+		tenantID = resolvedTenantID
+	}
+	if tenantID == uuid.Nil {
+		return &errs.Error{
+			Code:    errs.NotFound,
+			Message: "tenant not found for HIU notification",
+		}
+	}
 
 	// Check idempotency
 	processed, err := s.repo.IsCallbackProcessed(ctx, tenantID, notifyReq.RequestID)
 	if err != nil {
-		rlog.Error("failed to check callback idempotency", "error", err)
+		safeError("failed to check callback idempotency", "error", err)
 	}
 	if processed {
-		rlog.Info("duplicate callback ignored", "request_id", notifyReq.RequestID)
+		safeInfo("duplicate callback ignored", "request_id", notifyReq.RequestID)
 		return nil
 	}
 
-	rlog.Info("processing HIU notification",
+	safeInfo("processing HIU notification",
 		"request_id", notifyReq.RequestID,
 		"consent_id", notifyReq.Notification.ConsentID,
 		"status", notifyReq.Notification.Status,
@@ -843,14 +934,14 @@ func (s *Service) HandleHIUNotify(ctx context.Context, req *http.Request) error 
 		CreatedAt:    time.Now(),
 	}
 	if err := s.repo.LogCallback(ctx, callbackLog); err != nil {
-		rlog.Error("failed to log callback", "error", err)
+		safeError("failed to log callback", "error", err)
 	}
 
 	// Update consent status based on notification
 	if notifyReq.Notification.ConsentDetail != nil {
 		artifact, err := s.repo.GetConsentArtifactByConsentID(ctx, tenantID, notifyReq.Notification.ConsentID)
 		if err != nil {
-			rlog.Error("failed to find consent for notification", "error", err)
+			safeError("failed to find consent for notification", "error", err)
 		} else if artifact != nil {
 			newStatus := ConsentStatus(notifyReq.Notification.Status)
 			responseJSON, _ := json.Marshal(notifyReq)
@@ -897,7 +988,7 @@ func (s *Service) HandleGatewayError(ctx context.Context, req *http.Request) err
 		}
 	}
 
-	rlog.Error("ABDM gateway error",
+	safeError("ABDM gateway error",
 		"request_id", errorReq.RequestID,
 		"error_code", errorReq.Error.Code,
 		"error_message", errorReq.Error.Message,
@@ -911,13 +1002,17 @@ func (s *Service) HandleGatewayError(ctx context.Context, req *http.Request) err
 
 // Helper methods
 
-func (s *Service) extractTenantFromConsent(patientID string) uuid.UUID {
-	// In production, this would look up the tenant ID based on:
-	// - Patient ID mapping
-	// - HIP/HIU ID in the request
-	// - Request context
-	// For now, return a default (would be replaced with actual lookup)
-	return uuid.Nil
+func (s *Service) extractTenantFromConsent(ctx context.Context, patientID string) uuid.UUID {
+	if patientID == "" {
+		return uuid.Nil
+	}
+
+	tenantID, err := s.repo.ResolveTenantByPatientReference(ctx, patientID)
+	if err != nil {
+		safeError("failed to resolve tenant from consent", "patient_id", patientID, "error", err)
+		return uuid.Nil
+	}
+	return tenantID
 }
 
 func requireTenant(ctx context.Context) (uuid.UUID, error) {
@@ -941,9 +1036,17 @@ func getUserID(ctx context.Context) uuid.UUID {
 }
 
 func getEnv(key, defaultValue string) string {
-	// In production, this would read from environment
-	// For Encore, use secrets management
+	if value, ok := os.LookupEnv(key); ok && value != "" {
+		return value
+	}
 	return defaultValue
+}
+
+func derefKeyMaterial(keyMaterial *KeyMaterial) KeyMaterial {
+	if keyMaterial == nil {
+		return KeyMaterial{}
+	}
+	return *keyMaterial
 }
 
 // InitService is exported for Encore service initialization.

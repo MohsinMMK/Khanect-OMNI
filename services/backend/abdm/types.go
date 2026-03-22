@@ -356,6 +356,13 @@ type KeyMaterial struct {
 	Nonce       string      `json:"nonce"`
 }
 
+type HIPDataPushRequest struct {
+	TransactionID string      `json:"transactionId"`
+	DataPushURL   string      `json:"dataPushUrl"`
+	Document      []byte      `json:"-"`
+	KeyMaterial   KeyMaterial `json:"keyMaterial"`
+}
+
 // DHPublicKey represents Diffie-Hellman public key.
 type DHPublicKey struct {
 	Expiry     time.Time `json:"expiry"`
@@ -557,4 +564,50 @@ type ABDMConfig struct {
 	CallbackBaseURL      string
 	RequestTimeout       time.Duration
 	MaxRetries           int
+}
+
+type HIPFHIRDocumentInput struct {
+	TransactionID string
+	GeneratedAt   time.Time
+	Patient       HIPFHIRPatient
+	Encounter     HIPFHIREncounter
+	Documents     []HIPFHIRDocumentReference
+}
+
+type HIPFHIRPatient struct {
+	ID         string
+	ABHAID     string
+	GivenName  string
+	FamilyName string
+	Gender     string
+	BirthDate  string
+}
+
+type HIPFHIREncounter struct {
+	ID         string
+	Status     string
+	ClassCode  string
+	StartedAt  string
+	FinishedAt string
+}
+
+type HIPFHIRDocumentReference struct {
+	ID          string
+	ContentType string
+	Title       string
+	URL         string
+	CreatedAt   string
+}
+
+type FHIRBundle struct {
+	ResourceType string            `json:"resourceType"`
+	Type         string            `json:"type"`
+	Timestamp    string            `json:"timestamp,omitempty"`
+	Identifier   map[string]string `json:"identifier,omitempty"`
+	Entry        []FHIRBundleEntry `json:"entry"`
+}
+
+type FHIRBundleEntry struct {
+	FullURL  string         `json:"fullUrl"`
+	Resource map[string]any `json:"resource"`
 }

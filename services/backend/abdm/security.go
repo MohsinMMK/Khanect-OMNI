@@ -2,6 +2,9 @@
 package abdm
 
 import (
+	"crypto/aes"
+	"crypto/cipher"
+	"crypto/ecdh"
 	"crypto/ecdsa"
 	"crypto/elliptic"
 	"crypto/hmac"
@@ -13,14 +16,18 @@ import (
 	"encoding/json"
 	"encoding/pem"
 	"fmt"
+	"io"
 	"math/big"
 	"net/http"
+	"time"
+
+	"golang.org/x/crypto/hkdf"
 )
 
 // SecurityManager handles ABDM security operations.
 type SecurityManager struct {
-	clientSecret     string
-	callbackPublicKey *ecdsa.PublicKey
+	clientSecret       string
+	callbackPublicKey  *ecdsa.PublicKey
 	enableVerification bool
 }
 
@@ -79,7 +86,7 @@ func (sm *SecurityManager) VerifyCallbackSignature(r *http.Request, body []byte,
 // verifyHMACSignature verifies HMAC signature (for development/testing).
 func (sm *SecurityManager) verifyHMACSignature(body []byte, signature string) error {
 	expectedSig := sm.signWithHMAC(body)
-	
+
 	decodedSig, err := base64.StdEncoding.DecodeString(signature)
 	if err != nil {
 		return fmt.Errorf("invalid signature encoding: %w", err)
@@ -191,7 +198,7 @@ func DeriveSharedSecret(privateKey *ecdsa.PrivateKey, publicKey *ecdsa.PublicKey
 	// For P-256, we can use the X coordinate of the shared point
 	curve := privateKey.Curve
 	x, _ := curve.ScalarMult(publicKey.X, publicKey.Y, privateKey.D.Bytes())
-	
+
 	if x == nil {
 		return nil, fmt.Errorf("failed to derive shared secret")
 	}
@@ -201,23 +208,147 @@ func DeriveSharedSecret(privateKey *ecdsa.PrivateKey, publicKey *ecdsa.PublicKey
 	return hash[:], nil
 }
 
+type EncryptedPayload struct {
+	Ciphertext []byte
+	Nonce      []byte
+}
+
+func GenerateX25519KeyPair(reader io.Reader) ([]byte, []byte, error) {
+	curve := ecdh.X25519()
+	privateKey, err := curve.GenerateKey(reader)
+	if err != nil {
+		return nil, nil, fmt.Errorf("failed to generate X25519 key pair: %w", err)
+	}
+	return privateKey.Bytes(), privateKey.PublicKey().Bytes(), nil
+}
+
+func DeriveX25519SharedSecret(privateKeyBytes, remotePublicKeyBytes []byte) ([]byte, error) {
+	curve := ecdh.X25519()
+	privateKey, err := curve.NewPrivateKey(privateKeyBytes)
+	if err != nil {
+		return nil, fmt.Errorf("failed to parse X25519 private key: %w", err)
+	}
+	remotePublicKey, err := curve.NewPublicKey(remotePublicKeyBytes)
+	if err != nil {
+		return nil, fmt.Errorf("failed to parse X25519 public key: %w", err)
+	}
+	sharedSecret, err := privateKey.ECDH(remotePublicKey)
+	if err != nil {
+		return nil, fmt.Errorf("failed to derive X25519 shared secret: %w", err)
+	}
+	return sharedSecret, nil
+}
+
+func DeriveABDMSessionKey(sharedSecret []byte, requesterNonce, responderNonce string) ([]byte, error) {
+	salt := []byte(requesterNonce + ":" + responderNonce)
+	reader := hkdf.New(sha256.New, sharedSecret, salt, []byte("abdm-hip-data-transfer"))
+	sessionKey := make([]byte, 32)
+	if _, err := io.ReadFull(reader, sessionKey); err != nil {
+		return nil, fmt.Errorf("failed to derive session key: %w", err)
+	}
+	return sessionKey, nil
+}
+
+func EncryptPayloadAESGCM(key, plaintext []byte, reader io.Reader) ([]byte, []byte, error) {
+	block, err := aes.NewCipher(key)
+	if err != nil {
+		return nil, nil, fmt.Errorf("failed to create cipher: %w", err)
+	}
+	gcm, err := cipher.NewGCM(block)
+	if err != nil {
+		return nil, nil, fmt.Errorf("failed to create GCM: %w", err)
+	}
+	nonce := make([]byte, gcm.NonceSize())
+	if _, err := io.ReadFull(reader, nonce); err != nil {
+		return nil, nil, fmt.Errorf("failed to generate nonce: %w", err)
+	}
+	return gcm.Seal(nil, nonce, plaintext, nil), nonce, nil
+}
+
+func DecryptPayloadAESGCM(key, nonce, ciphertext []byte) ([]byte, error) {
+	block, err := aes.NewCipher(key)
+	if err != nil {
+		return nil, fmt.Errorf("failed to create cipher: %w", err)
+	}
+	gcm, err := cipher.NewGCM(block)
+	if err != nil {
+		return nil, fmt.Errorf("failed to create GCM: %w", err)
+	}
+	plaintext, err := gcm.Open(nil, nonce, ciphertext, nil)
+	if err != nil {
+		return nil, fmt.Errorf("failed to decrypt payload: %w", err)
+	}
+	return plaintext, nil
+}
+
+func EncryptHIPPayload(document []byte, remoteKeyMaterial KeyMaterial) (*EncryptedPayload, KeyMaterial, error) {
+	remotePublicKeyBytes, err := base64.StdEncoding.DecodeString(remoteKeyMaterial.DHPublicKey.KeyValue)
+	if err != nil {
+		return nil, KeyMaterial{}, fmt.Errorf("failed to decode remote public key: %w", err)
+	}
+
+	privateKeyBytes, publicKeyBytes, err := GenerateX25519KeyPair(rand.Reader)
+	if err != nil {
+		return nil, KeyMaterial{}, err
+	}
+
+	sharedSecret, err := DeriveX25519SharedSecret(privateKeyBytes, remotePublicKeyBytes)
+	if err != nil {
+		return nil, KeyMaterial{}, err
+	}
+
+	localNonceBytes := make([]byte, 20)
+	if _, err := io.ReadFull(rand.Reader, localNonceBytes); err != nil {
+		return nil, KeyMaterial{}, fmt.Errorf("failed to generate HIP nonce: %w", err)
+	}
+	localNonce := base64.StdEncoding.EncodeToString(localNonceBytes)
+
+	sessionKey, err := DeriveABDMSessionKey(sharedSecret, remoteKeyMaterial.Nonce, localNonce)
+	if err != nil {
+		return nil, KeyMaterial{}, err
+	}
+
+	ciphertext, aesNonce, err := EncryptPayloadAESGCM(sessionKey, document, rand.Reader)
+	if err != nil {
+		return nil, KeyMaterial{}, err
+	}
+
+	return &EncryptedPayload{
+			Ciphertext: append(aesNonce, ciphertext...),
+			Nonce:      aesNonce,
+		}, KeyMaterial{
+			CryptoAlg: "ECDH",
+			Curve:     "Curve25519",
+			DHPublicKey: DHPublicKey{
+				Expiry:     timeNowUTC().Add(10 * time.Minute),
+				Parameters: "Curve25519/32byteBase64",
+				KeyValue:   base64.StdEncoding.EncodeToString(publicKeyBytes),
+			},
+			Nonce: localNonce,
+		}, nil
+}
+
+var timeNowUTC = func() time.Time {
+	return time.Now().UTC()
+}
+
 // ExtractSignature extracts the signature from HTTP headers.
 func ExtractSignature(r *http.Request) string {
 	// Try X-Signature header first
 	if sig := r.Header.Get("X-Signature"); sig != "" {
 		return sig
 	}
-	
+
 	// Try X-HIP-Signature for HIP callbacks
 	if sig := r.Header.Get("X-HIP-Signature"); sig != "" {
 		return sig
 	}
-	
+
 	// Try X-HIU-Signature for HIU callbacks
 	if sig := r.Header.Get("X-HIU-Signature"); sig != "" {
 		return sig
 	}
-	
+
 	return ""
 }
 
@@ -260,7 +391,7 @@ func IsSecurityError(err error) (*SecurityError, bool) {
 	if err == nil {
 		return nil, false
 	}
-	
+
 	if se, ok := err.(*SecurityError); ok {
 		return se, true
 	}
@@ -323,7 +454,7 @@ func MaskMobile(mobile string) string {
 // SanitizeForLogging sanitizes data for logging.
 func SanitizeForLogging(data map[string]interface{}) map[string]interface{} {
 	sanitized := make(map[string]interface{})
-	
+
 	for k, v := range data {
 		switch k {
 		case "abha_number", "healthId", "healthIdNumber":
@@ -342,6 +473,6 @@ func SanitizeForLogging(data map[string]interface{}) map[string]interface{} {
 			sanitized[k] = v
 		}
 	}
-	
+
 	return sanitized
 }

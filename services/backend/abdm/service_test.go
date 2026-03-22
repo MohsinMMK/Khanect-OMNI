@@ -225,6 +225,15 @@ func (m *mockRepository) GetABHARecordByPatient(ctx context.Context, tenantID, p
 	return nil, nil
 }
 
+func (m *mockRepository) ResolveTenantByPatientReference(ctx context.Context, patientRef string) (uuid.UUID, error) {
+	for _, record := range m.abhaRecords {
+		if record.ABHAAddress == patientRef || record.ABHANumber == patientRef {
+			return record.TenantID, nil
+		}
+	}
+	return uuid.Nil, nil
+}
+
 func (m *mockRepository) UpdateABHARecordStatus(ctx context.Context, tenantID, id uuid.UUID, status string, unlinkedAt *time.Time) error {
 	if record, ok := m.abhaRecords[id]; ok && record.TenantID == tenantID {
 		record.Status = status
@@ -245,6 +254,15 @@ func (m *mockRepository) GetConsentArtifactByID(ctx context.Context, tenantID, i
 	return nil, nil
 }
 
+func (m *mockRepository) GetConsentArtifactByRequestID(ctx context.Context, tenantID uuid.UUID, requestID string) (*ConsentArtifact, error) {
+	for _, artifact := range m.consentArtifacts {
+		if artifact.TenantID == tenantID && artifact.RequestID == requestID {
+			return artifact, nil
+		}
+	}
+	return nil, nil
+}
+
 func (m *mockRepository) GetConsentArtifactByConsentID(ctx context.Context, tenantID uuid.UUID, consentID string) (*ConsentArtifact, error) {
 	for _, artifact := range m.consentArtifacts {
 		if artifact.TenantID == tenantID && artifact.ConsentID == consentID {
@@ -252,6 +270,15 @@ func (m *mockRepository) GetConsentArtifactByConsentID(ctx context.Context, tena
 		}
 	}
 	return nil, nil
+}
+
+func (m *mockRepository) ResolveTenantByConsentID(ctx context.Context, consentID string) (uuid.UUID, error) {
+	for _, artifact := range m.consentArtifacts {
+		if artifact.ConsentID == consentID {
+			return artifact.TenantID, nil
+		}
+	}
+	return uuid.Nil, nil
 }
 
 func (m *mockRepository) ListPatientConsents(ctx context.Context, criteria *ConsentSearchCriteria) ([]ConsentArtifact, error) {
@@ -279,6 +306,14 @@ func (m *mockRepository) UpdateConsentStatus(ctx context.Context, tenantID, id u
 		case ConsentStatusDenied:
 			artifact.DeniedAt = &now
 		}
+	}
+	return nil
+}
+
+func (m *mockRepository) UpdateConsentGrant(ctx context.Context, tenantID, id uuid.UUID, consentID string, status ConsentStatus, abdmResponse *json.RawMessage) error {
+	if artifact, ok := m.consentArtifacts[id]; ok && artifact.TenantID == tenantID {
+		artifact.ConsentID = consentID
+		return m.UpdateConsentStatus(ctx, tenantID, id, status, abdmResponse)
 	}
 	return nil
 }

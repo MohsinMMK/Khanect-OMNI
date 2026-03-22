@@ -13,12 +13,10 @@ import (
 	"net/http"
 	"net/url"
 	"time"
-
-	"encore.dev/rlog"
 )
 
 var logRetryAttempt = func(attempt int, backoff time.Duration, err error) {
-	rlog.Info("retrying ABDM request",
+	safeInfo("retrying ABDM request",
 		"attempt", attempt,
 		"backoff", backoff,
 		"error", err,
@@ -136,7 +134,7 @@ func (c *Client) doRequest(ctx context.Context, method, path string, body interf
 		req.Header.Set("Content-Type", "application/json")
 		req.Header.Set("Accept", "application/json")
 		req.Header.Set("X-Client-ID", c.config.ClientID)
-		
+
 		// Sign request if we have a body
 		if bodyBytes != nil {
 			signature := c.signRequest(bodyBytes)
@@ -172,14 +170,14 @@ func (c *Client) doRequest(ctx context.Context, method, path string, body interf
 		}
 
 		// Don't retry certain status codes
-		if resp.StatusCode == http.StatusBadRequest || 
-		   resp.StatusCode == http.StatusUnauthorized || 
-		   resp.StatusCode == http.StatusForbidden {
+		if resp.StatusCode == http.StatusBadRequest ||
+			resp.StatusCode == http.StatusUnauthorized ||
+			resp.StatusCode == http.StatusForbidden {
 			return fmt.Errorf("ABDM API error: %s - %s", resp.Status, string(respBody))
 		}
 
 		lastErr = fmt.Errorf("ABDM API error: %s - %s", resp.Status, string(respBody))
-		
+
 		// Reset body reader for retry
 		if bodyBytes != nil {
 			bodyReader = bytes.NewReader(bodyBytes)
@@ -249,15 +247,15 @@ func (c *Client) SearchABHA(ctx context.Context, req *SearchABHARequest) (*Searc
 
 	var result struct {
 		Profiles []struct {
-			HealthID      string `json:"healthId"`
+			HealthID       string `json:"healthId"`
 			HealthIDNumber string `json:"healthIdNumber"`
-			Name          string `json:"name"`
-			Gender        string `json:"gender"`
-			YearOfBirth   int    `json:"yearOfBirth"`
-			Mobile        string `json:"mobile"`
-			Email         string `json:"email,omitempty"`
-			KYCVerified   bool   `json:"kycVerified"`
-			Photo         string `json:"profilePhoto,omitempty"`
+			Name           string `json:"name"`
+			Gender         string `json:"gender"`
+			YearOfBirth    int    `json:"yearOfBirth"`
+			Mobile         string `json:"mobile"`
+			Email          string `json:"email,omitempty"`
+			KYCVerified    bool   `json:"kycVerified"`
+			Photo          string `json:"profilePhoto,omitempty"`
 		} `json:"users,omitempty"`
 		Exists bool `json:"exists,omitempty"`
 	}
@@ -316,7 +314,7 @@ func (c *Client) GetABHAStatus(ctx context.Context, abhaNumber string) (*ABHASta
 // RequestConsent sends a consent request to ABDM gateway.
 func (c *Client) RequestConsent(ctx context.Context, req *ConsentRequest) (*ConsentResponse, error) {
 	requestID := generateRequestID()
-	
+
 	payload := map[string]interface{}{
 		"requestId": requestID,
 		"timestamp": time.Now().UTC().Format(time.RFC3339),
@@ -336,12 +334,12 @@ func (c *Client) RequestConsent(ctx context.Context, req *ConsentRequest) (*Cons
 			"requester": map[string]interface{}{
 				"name": req.RequesterName,
 				"identifier": map[string]string{
-					"type":  "HIU",
-					"value": c.config.HIUID,
+					"type":   "HIU",
+					"value":  c.config.HIUID,
 					"system": "https://abdm.gov.in",
 				},
 			},
-			"hiTypes":    req.HiTypes,
+			"hiTypes": req.HiTypes,
 			"permission": map[string]interface{}{
 				"accessMode": req.AccessMode,
 				"dateRange": map[string]string{
@@ -375,7 +373,7 @@ func (c *Client) RequestConsent(ctx context.Context, req *ConsentRequest) (*Cons
 // GetConsentStatus queries the status of a consent request from ABDM.
 func (c *Client) GetConsentStatus(ctx context.Context, consentID string) (*ConsentStatusResponse, error) {
 	requestID := generateRequestID()
-	
+
 	payload := map[string]interface{}{
 		"requestId": requestID,
 		"timestamp": time.Now().UTC().Format(time.RFC3339),
@@ -383,7 +381,7 @@ func (c *Client) GetConsentStatus(ctx context.Context, consentID string) (*Conse
 	}
 
 	var result struct {
-		RequestID string `json:"requestId"`
+		RequestID      string `json:"requestId"`
 		ConsentRequest struct {
 			ConsentID string `json:"consentId"`
 			Status    string `json:"status"`
@@ -404,7 +402,7 @@ func (c *Client) GetConsentStatus(ctx context.Context, consentID string) (*Conse
 // RevokeConsent sends a consent revocation request to ABDM.
 func (c *Client) RevokeConsent(ctx context.Context, consentID string) error {
 	requestID := generateRequestID()
-	
+
 	payload := map[string]interface{}{
 		"requestId": requestID,
 		"timestamp": time.Now().UTC().Format(time.RFC3339),
@@ -416,31 +414,55 @@ func (c *Client) RevokeConsent(ctx context.Context, consentID string) error {
 
 // ConsentResponse represents the response from a consent request.
 type ConsentResponse struct {
-	RequestID  string        `json:"request_id"`
-	ConsentID  string        `json:"consent_id,omitempty"`
-	Status     ConsentStatus `json:"status"`
+	RequestID string        `json:"request_id"`
+	ConsentID string        `json:"consent_id,omitempty"`
+	Status    ConsentStatus `json:"status"`
 }
 
 // HIP Data Push Operations
 
-// PushHIPData sends encrypted health data to HIU via ABDM.
-func (c *Client) PushHIPData(ctx context.Context, transactionID string, data []byte) error {
-	payload := map[string]interface{}{
-		"transactionId": transactionID,
-		"entries": []map[string]interface{}{
+// PushHIPData sends encrypted health data directly to the HIU data push URL.
+func (c *Client) PushHIPData(ctx context.Context, req HIPDataPushRequest) error {
+	if req.TransactionID == "" {
+		return fmt.Errorf("transaction ID is required")
+	}
+	if req.DataPushURL == "" {
+		return fmt.Errorf("data push URL is required")
+	}
+	if len(req.Document) == 0 {
+		return fmt.Errorf("document payload is required")
+	}
+	if req.KeyMaterial.DHPublicKey.KeyValue == "" || req.KeyMaterial.Nonce == "" {
+		return fmt.Errorf("remote key material is required")
+	}
+
+	encryptedPayload, outboundKeyMaterial, err := EncryptHIPPayload(req.Document, req.KeyMaterial)
+	if err != nil {
+		return fmt.Errorf("failed to encrypt HIP payload: %w", err)
+	}
+
+	payload := map[string]any{
+		"transactionId": req.TransactionID,
+		"entries": []map[string]any{
 			{
-				"content": base64.StdEncoding.EncodeToString(data),
-				"media":   "application/fhir+json",
+				"content":  base64.StdEncoding.EncodeToString(encryptedPayload.Ciphertext),
+				"media":    "application/fhir+json",
+				"checksum": encodeSHA256(req.Document),
 			},
 		},
-		"keyMaterial": map[string]interface{}{
-			"cryptoAlg": "ECDH",
-			"curve":     "Curve25519",
-			// Key material would be properly generated in production
+		"keyMaterial": map[string]any{
+			"cryptoAlg": outboundKeyMaterial.CryptoAlg,
+			"curve":     outboundKeyMaterial.Curve,
+			"dhPublicKey": map[string]any{
+				"expiry":     outboundKeyMaterial.DHPublicKey.Expiry.UTC().Format(time.RFC3339),
+				"parameters": outboundKeyMaterial.DHPublicKey.Parameters,
+				"keyValue":   outboundKeyMaterial.DHPublicKey.KeyValue,
+			},
+			"nonce": outboundKeyMaterial.Nonce,
 		},
 	}
 
-	return c.doRequest(ctx, http.MethodPost, "/v0.5/health-information/notify", payload, nil)
+	return c.doDirectRequest(ctx, http.MethodPost, req.DataPushURL, payload, nil)
 }
 
 // Helper functions
@@ -456,6 +478,26 @@ func generateRandomString(n int) string {
 		b[i] = letters[time.Now().UnixNano()%int64(len(letters))]
 	}
 	return string(b)
+}
+
+func (c *Client) doDirectRequest(ctx context.Context, method, rawURL string, body any, result any, opts ...RequestOption) error {
+	targetURL, err := url.Parse(rawURL)
+	if err != nil {
+		return fmt.Errorf("invalid direct request URL: %w", err)
+	}
+
+	originalBaseURL := c.baseURL
+	c.baseURL = targetURL
+	defer func() {
+		c.baseURL = originalBaseURL
+	}()
+
+	return c.doRequest(ctx, method, targetURL.Path, body, result, opts...)
+}
+
+func encodeSHA256(data []byte) string {
+	sum := sha256.Sum256(data)
+	return base64.StdEncoding.EncodeToString(sum[:])
 }
 
 func strPtr(s string) *string {
