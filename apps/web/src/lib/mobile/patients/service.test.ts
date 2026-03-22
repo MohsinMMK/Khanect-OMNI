@@ -3,6 +3,8 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 const authorizeAccessMock = vi.hoisted(() => vi.fn())
 const verifyPatientClinicalSummaryConsentMock = vi.hoisted(() => vi.fn())
 const logAuditEventMock = vi.hoisted(() => vi.fn())
+const syncPatientTupleGraphMock = vi.hoisted(() => vi.fn())
+const recordOpenFgaTupleSyncFailureMock = vi.hoisted(() => vi.fn())
 
 vi.mock('@/lib/auth/openfga', () => ({
   authorizeAccess: authorizeAccessMock,
@@ -17,7 +19,15 @@ vi.mock('@/lib/compliance/audit/audit-logger', () => ({
   logAuditEvent: logAuditEventMock,
 }))
 
-import { getPatientClinicalSummary } from './service'
+vi.mock('@/lib/auth/openfga-tuple-sync', () => ({
+  syncPatientTupleGraph: syncPatientTupleGraphMock,
+}))
+
+vi.mock('@/lib/auth/openfga-tuple-sync-failure', () => ({
+  recordOpenFgaTupleSyncFailure: recordOpenFgaTupleSyncFailureMock,
+}))
+
+import { createPatient, getPatientClinicalSummary } from './service'
 
 function createClinicalSummarySupabase() {
   const patientBuilder = {
@@ -95,6 +105,8 @@ describe('getPatientClinicalSummary', () => {
       consent_id: 'consent-1',
     })
     logAuditEventMock.mockResolvedValue(undefined)
+    syncPatientTupleGraphMock.mockResolvedValue(undefined)
+    recordOpenFgaTupleSyncFailureMock.mockResolvedValue(undefined)
   })
 
   it('returns a self-scoped explanatory clinical summary', async () => {
@@ -180,5 +192,70 @@ describe('getPatientClinicalSummary', () => {
     )
 
     expect(result.data.patient_id).toBe('patient-1')
+  })
+
+  it('records tuple sync repair work without failing patient creation', async () => {
+    authorizeAccessMock.mockResolvedValue({ allowed: true })
+    syncPatientTupleGraphMock.mockRejectedValueOnce(new Error('openfga_timeout'))
+
+    const insertBuilder = {
+      select: vi.fn(() => insertBuilder),
+      single: vi.fn().mockResolvedValue({
+        data: {
+          id: 'patient-1',
+          first_name: 'Asha',
+          last_name: 'Reddy',
+          date_of_birth: null,
+          gender: 'female',
+          phone: '9999999999',
+          email: null,
+          address: null,
+          emergency_contact_name: null,
+          emergency_contact_phone: null,
+          blood_group: null,
+          allergies: null,
+          created_at: '2026-03-22T00:00:00.000Z',
+          updated_at: '2026-03-22T00:00:00.000Z',
+        },
+        error: null,
+      }),
+    }
+
+    const supabase = {
+      from: vi.fn((table: string) => {
+        if (table !== 'patients') {
+          throw new Error(`Unexpected table: ${table}`)
+        }
+
+        return {
+          insert: vi.fn(() => insertBuilder),
+        }
+      }),
+    }
+
+    const result = await createPatient(
+      supabase as never,
+      'tenant-1',
+      'user-1',
+      'admin',
+      {
+        first_name: 'Asha',
+        last_name: 'Reddy',
+        gender: 'female',
+        phone: '9999999999',
+      }
+    )
+
+    expect(result.data.id).toBe('patient-1')
+    expect(recordOpenFgaTupleSyncFailureMock).toHaveBeenCalledWith(
+      expect.objectContaining({
+        actorId: 'user-1',
+        tenantId: 'tenant-1',
+        patientId: 'patient-1',
+        resourceType: 'patient',
+        resourceId: 'patient-1',
+        syncOperation: 'patient_graph_replace',
+      })
+    )
   })
 })

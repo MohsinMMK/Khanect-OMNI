@@ -842,6 +842,32 @@ spec:
           port: 6543  # PgBouncer
 
 ---
+# Allow auth namespace (OpenFGA) to access supabase (CloudNativePG)
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-auth-access
+  namespace: supabase
+  labels:
+    policy.khanect.omni/type: allow
+    policy.khanect.omni/source: auth
+    policy.khanect.omni/service: postgresql
+spec:
+  podSelector:
+    matchLabels:
+      cnpg.io/cluster: khanect-pg
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: auth
+      ports:
+        - protocol: TCP
+          port: 5432
+
+---
 # Allow apps-staging to access data services (Redis, Temporal)
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy

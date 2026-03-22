@@ -1,0 +1,130 @@
+{
+  "uid": "openfga-shadow-validation",
+  "title": "OpenFGA Shadow Validation",
+  "tags": [
+    "openfga",
+    "shadow",
+    "auth",
+    "phase-19"
+  ],
+  "timezone": "browser",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "30s",
+  "time": {
+    "from": "now-24h",
+    "to": "now"
+  },
+  "templating": {
+    "list": [
+      {
+        "name": "tenant",
+        "type": "query",
+        "label": "Tenant",
+        "query": "select distinct tenant_id as __text, tenant_id as __value from audit_log where tenant_id is not null order by tenant_id asc",
+        "current": {
+          "selected": false,
+          "text": "All",
+          "value": "__all"
+        },
+        "includeAll": true,
+        "multi": true,
+        "datasource": {
+          "type": "postgres",
+          "uid": "postgres"
+        },
+        "allValue": "__all"
+      }
+    ]
+  },
+  "panels": [
+    {
+      "id": 1,
+      "type": "timeseries",
+      "title": "Fallback events",
+      "datasource": {
+        "type": "postgres",
+        "uid": "postgres"
+      },
+      "targets": [
+        {
+          "format": "time_series",
+          "rawSql": "select date_trunc('minute', timestamp) as time, count(*) as value from audit_log where event_type = 'data_access' and action = 'openfga.fallback' and timestamp >= now() - interval '24 hours' and ('' = '__all' or tenant_id in ()) group by 1 order by 1"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        }
+      }
+    },
+    {
+      "id": 2,
+      "type": "timeseries",
+      "title": "Shadow denies",
+      "datasource": {
+        "type": "postgres",
+        "uid": "postgres"
+      },
+      "targets": [
+        {
+          "format": "time_series",
+          "rawSql": "select date_trunc('minute', timestamp) as time, count(*) as value from audit_log where event_type = 'data_access' and action = 'openfga.shadow_deny' and timestamp >= now() - interval '24 hours' and ('' = '__all' or tenant_id in ()) group by 1 order by 1"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        }
+      }
+    },
+    {
+      "id": 3,
+      "type": "stat",
+      "title": "OpenFGA reachability failures",
+      "datasource": {
+        "type": "postgres",
+        "uid": "postgres"
+      },
+      "targets": [
+        {
+          "format": "table",
+          "rawSql": "select count(*) as value from audit_log where event_type = 'data_access' and action = 'openfga.fallback' and reason in ('openfga_timeout', 'openfga_http_500', 'openfga_http_502', 'openfga_http_503', 'openfga_not_configured') and timestamp >= now() - interval '24 hours' and ('' = '__all' or tenant_id in ())"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 1
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": 4,
+      "type": "table",
+      "title": "Tenant anomaly breakdown",
+      "datasource": {
+        "type": "postgres",
+        "uid": "postgres"
+      },
+      "targets": [
+        {
+          "format": "table",
+          "rawSql": "select tenant_id, resource_type, action, reason, count(*) as events from audit_log where event_type = 'data_access' and action in ('openfga.fallback', 'openfga.denied', 'openfga.shadow_deny') and timestamp >= now() - interval '24 hours' and ('' = '__all' or tenant_id in ()) group by 1,2,3,4 order by events desc, tenant_id asc"
+        }
+      ]
+    }
+  ]
+}

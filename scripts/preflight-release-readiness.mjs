@@ -1,4 +1,5 @@
 import { existsSync, readFileSync } from 'node:fs'
+import { execFileSync } from 'node:child_process'
 import path from 'node:path'
 
 import {
@@ -34,6 +35,21 @@ function createBlockedResult(scope, label, errorMessage) {
   }
 }
 
+function hasValue(value) {
+  return typeof value === 'string' ? value.trim().length > 0 : false
+}
+
+function loadOpenFgaCoverageReport() {
+  const output = execFileSync('node', ['scripts/openfga/sync-tuples.mjs', '--dry-run'], {
+    cwd: process.cwd(),
+    encoding: 'utf8',
+    env: process.env,
+    stdio: ['ignore', 'pipe', 'pipe'],
+  })
+
+  return JSON.parse(output)
+}
+
 function printUsageAndExit() {
   console.error(
     'Usage: node scripts/preflight-release-readiness.mjs [--surface=all|openfga|mobile] [--mode=report|strict]'
@@ -55,6 +71,25 @@ function printResult(result) {
   for (const manualStep of result.manualSteps) {
     console.log(`  manual: ${manualStep}`)
   }
+
+  if (result.scope === 'openfga' && result.details) {
+    console.log(`  detail: tenant_count=${result.details.tenantCount ?? 0}`)
+    console.log(`  detail: drift_detected=${Boolean(result.details.driftDetected)}`)
+
+    const uncoveredTenants = Array.isArray(result.details.uncoveredTenants)
+      ? result.details.uncoveredTenants
+      : []
+    if (uncoveredTenants.length > 0) {
+      for (const tenant of uncoveredTenants) {
+        const tenantId = tenant.tenantId ?? tenant.tenantName ?? 'unknown'
+        const adminTupleCount = tenant.adminTupleCount ?? 'unknown'
+        const tupleCount = tenant.tupleCount ?? 'unknown'
+        console.log(
+          `  detail: uncovered_tenant=${tenantId} admin_tuples=${adminTupleCount} tuple_count=${tupleCount}`
+        )
+      }
+    }
+  }
 }
 
 function collectResults(surface) {
@@ -63,11 +98,30 @@ function collectResults(surface) {
   if (surface === 'all' || surface === 'openfga') {
     try {
       const lifecycleManifest = loadJson('config/openfga/lifecycle.json')
+      const hasRequiredOpenFgaEnv =
+        hasValue(process.env.OPENFGA_API_URL) &&
+        hasValue(process.env.OPENFGA_STORE_ID) &&
+        hasValue(process.env.OPENFGA_AUTHORIZATION_MODEL_ID)
+
+      let coverageReport = null
+      let coverageCollectionError = null
+
+      if (hasRequiredOpenFgaEnv) {
+        try {
+          coverageReport = loadOpenFgaCoverageReport()
+        } catch (error) {
+          coverageCollectionError =
+            error instanceof Error ? error.message : 'unknown coverage collection error'
+        }
+      }
+
       results.push(
         validateOpenFgaReleaseReadiness({
           env: process.env,
           lifecycleManifest,
           fileExists: (repoPath) => existsSync(toAbsolutePath(repoPath)),
+          coverageReport,
+          coverageCollectionError,
         })
       )
     } catch (error) {

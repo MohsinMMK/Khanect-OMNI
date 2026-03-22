@@ -218,3 +218,35 @@ metadata:
     khanect.omni/metrics-retention: "90d"
     khanect.omni/logs-retention: "30d"
     khanect.omni/traces-retention: "7d"
+
+---
+# -----------------------------------------------------------------------------
+# Namespace: auth
+# Purpose: Authorization control plane services
+# Components: OpenFGA runtime, tuple bootstrap jobs
+# Phase: 19 - OpenFGA Production Deploy
+# -----------------------------------------------------------------------------
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: auth
+  labels:
+    environment: infrastructure
+    tier: auth-control-plane
+    managed-by: platform-team
+    component: authorization
+    cost-center: security
+    data-classification: sensitive
+    compliance-scope: hipaa
+    backup-enabled: "true"
+    dr-tier: critical
+    kubernetes.io/metadata.name: auth
+  annotations:
+    khanect.omni/docs: "https://wiki.khanect.omni/auth-namespace"
+    khanect.omni/owner: "security-platform@khanect.omni"
+    khanect.omni/slack-channel: "#security-platform"
+    khanect.omni/oncall: "security-oncall"
+    khanect.omni/created-by: "phase-19-automation"
+    khanect.omni/description: "Authorization runtime services - OpenFGA control plane"
+    khanect.omni/phase: "19"
+    khanect.omni/encryption-in-transit: "true"

@@ -35,6 +35,9 @@ data:
     CREATE DATABASE patients;
     CREATE DATABASE reports;
 
+    -- OpenFGA authorization database
+    CREATE DATABASE openfga;
+
     -- Supabase web database (default 'app' db is used by the cluster)
     CREATE DATABASE supabase_web;
 
@@ -49,6 +52,10 @@ data:
     GRANT ALL PRIVILEGES ON DATABASE jobs TO encore_backend;
     GRANT ALL PRIVILEGES ON DATABASE patients TO encore_backend;
     GRANT ALL PRIVILEGES ON DATABASE reports TO encore_backend;
+
+    -- OpenFGA user
+    CREATE ROLE openfga_user WITH LOGIN PASSWORD 'CHANGEME-set-via-alter-role';
+    GRANT ALL PRIVILEGES ON DATABASE openfga TO openfga_user;
 
     -- Supabase service roles
     CREATE ROLE supabase_services WITH LOGIN PASSWORD 'CHANGEME-set-via-alter-role';

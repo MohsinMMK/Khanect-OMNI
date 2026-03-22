@@ -19,6 +19,7 @@ const OPENFGA_ENV_KEYS = [
   'OPENFGA_STORE_ID',
   'OPENFGA_AUTHORIZATION_MODEL_ID',
   'OPENFGA_API_TOKEN',
+  'OPENFGA_REQUEST_TIMEOUT_MS',
 ] as const
 
 const ORIGINAL_ENV = Object.fromEntries(
@@ -68,9 +69,29 @@ function mockOpenFgaCheck(allowed: boolean) {
   )
 }
 
+function mockOpenFgaTimeoutCheck() {
+  return vi.spyOn(globalThis, 'fetch').mockImplementation((_url, init) => {
+    const signal = init?.signal as AbortSignal | undefined
+
+    return new Promise<Response>((_, reject) => {
+      const rejectWithAbortError = () => {
+        reject(new DOMException('The operation was aborted.', 'AbortError'))
+      }
+
+      if (signal?.aborted) {
+        rejectWithAbortError()
+        return
+      }
+
+      signal?.addEventListener('abort', rejectWithAbortError, { once: true })
+    })
+  })
+}
+
 describe('authorizeAccess', () => {
   afterEach(() => {
     vi.restoreAllMocks()
+    vi.useRealTimers()
     logAuditEventMock.mockClear()
     getCorrelationIdMock.mockClear()
     restoreOpenFgaEnv()
@@ -157,6 +178,13 @@ describe('authorizeAccess', () => {
         patient_id: undefined,
         resource_id: 'tenant_1',
         resource_type: 'tenant',
+        metadata: expect.objectContaining({
+          authorization_action: 'patient.read',
+          authorization_action_domain: 'patient',
+          authorization_rollout_context: 'shadow_deny',
+          authorization_rollout_surface: 'patient.read',
+          openfga_rollout_mode: 'shadow',
+        }),
       })
     )
   })
@@ -177,11 +205,17 @@ describe('authorizeAccess', () => {
       expect.objectContaining({
         action: 'openfga.denied',
         reason: 'openfga_denied',
+        metadata: expect.objectContaining({
+          authorization_action: 'patient.read',
+          authorization_action_domain: 'patient',
+          authorization_rollout_context: 'enforce_deny',
+          openfga_rollout_mode: 'enforce',
+        }),
       })
     )
   })
 
-  it('maps facilities roles into contextual tenant tuples for compatibility', async () => {
+  it('does not rebuild durable tenant and provider tuples contextually', async () => {
     configureOpenFga('shadow')
     const fetchSpy = mockOpenFgaCheck(true)
 
@@ -195,15 +229,18 @@ describe('authorizeAccess', () => {
     expect(fetchSpy).toHaveBeenCalledOnce()
 
     const requestInit = fetchSpy.mock.calls[0]?.[1]
+    const headers = requestInit?.headers as Record<string, string> | undefined
     const body = JSON.parse((requestInit?.body as string) ?? '{}') as {
       contextual_tuples?: { tuple_keys?: Array<{ user: string; relation: string; object: string }> }
     }
 
-    expect(body.contextual_tuples?.tuple_keys).toContainEqual({
-      user: 'user:user_1',
-      relation: 'fulfillment',
-      object: 'tenant:tenant_1',
-    })
+    expect(requestInit?.cache).toBe('no-store')
+    expect(requestInit?.credentials).toBe('omit')
+    expect(requestInit?.redirect).toBe('error')
+    expect(requestInit?.signal).toBeInstanceOf(AbortSignal)
+    expect(headers?.['Cache-Control']).toBe('no-cache, no-store, max-age=0, must-revalidate')
+    expect(headers?.Pragma).toBe('no-cache')
+    expect(body.contextual_tuples?.tuple_keys).toEqual([])
     expect(logAuditEventMock).not.toHaveBeenCalled()
   })
 
@@ -238,6 +275,7 @@ describe('authorizeAccess', () => {
       relation: 'self_user',
       object: 'patient:patient_1',
     })
+    expect(body.contextual_tuples?.tuple_keys).toHaveLength(1)
   })
 
   it('records runtime failures with correlation metadata', async () => {
@@ -265,12 +303,88 @@ describe('authorizeAccess', () => {
         resource_type: 'patient',
         metadata: expect.objectContaining({
           authorization_action: 'patient.read',
+          authorization_action_domain: 'patient',
+          authorization_rollout_context: 'shadow_fallback',
+          authorization_rollout_surface: 'patient.read',
           correlation_id: 'corr_1740743605123_test1234',
           enforcement_mode: 'shadow',
           is_patient_self: true,
+          openfga_reason: 'network_unavailable',
+          openfga_rollout_mode: 'shadow',
           openfga_source: 'fallback',
         }),
       })
     )
+  })
+
+  it('falls back in shadow mode when the live OpenFGA request times out', async () => {
+    configureOpenFga('shadow')
+    process.env.OPENFGA_REQUEST_TIMEOUT_MS = '25'
+    const fetchSpy = mockOpenFgaTimeoutCheck()
+    vi.useFakeTimers()
+
+    const decisionPromise = authorizeAccess(createInput())
+    await vi.advanceTimersByTimeAsync(25)
+    const decision = await decisionPromise
+
+    expect(decision).toEqual({
+      allowed: true,
+      mode: 'shadow',
+      source: 'fallback',
+      reason: 'openfga_timeout',
+    })
+    expect(fetchSpy).toHaveBeenCalledOnce()
+    expect(logAuditEventMock).toHaveBeenCalledWith(
+      expect.objectContaining({
+        action: 'openfga.fallback',
+        reason: 'openfga_timeout',
+        metadata: expect.objectContaining({
+          authorization_action: 'patient.read',
+          authorization_rollout_context: 'shadow_fallback',
+          openfga_reason: 'openfga_timeout',
+          openfga_rollout_mode: 'shadow',
+        }),
+      })
+    )
+  })
+
+  it('returns the computed decision even when audit logging fails', async () => {
+    configureOpenFga('shadow')
+    mockOpenFgaCheck(false)
+    logAuditEventMock.mockRejectedValueOnce(new Error('audit_sink_down'))
+
+    await expect(authorizeAccess(createInput())).resolves.toEqual({
+      allowed: true,
+      mode: 'shadow',
+      source: 'openfga',
+      reason: 'shadow_mode_denied',
+    })
+  })
+
+  it('normalizes padded resource ids before building tuple and audit payloads', async () => {
+    configureOpenFga('shadow')
+    const fetchSpy = mockOpenFgaCheck(true)
+
+    await authorizeAccess(
+      createInput({
+        patientId: '  patient_1  ',
+        appointmentId: '  appointment_1  ',
+        isAssignedProvider: true,
+      })
+    )
+
+    const requestInit = fetchSpy.mock.calls[0]?.[1]
+    const body = JSON.parse((requestInit?.body as string) ?? '{}') as {
+      tuple_key?: { user: string; relation: string; object: string }
+      contextual_tuples?: { tuple_keys?: Array<{ user: string; relation: string; object: string }> }
+    }
+
+    expect(body.tuple_key).toEqual({
+      user: 'user:user_1',
+      relation: 'can_read',
+      object: 'patient:patient_1',
+    })
+    expect(body.contextual_tuples?.tuple_keys).toEqual([])
+    expect(logAuditEventMock).not.toHaveBeenCalled()
   })
 })

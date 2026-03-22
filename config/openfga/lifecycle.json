@@ -8,10 +8,16 @@
   "optionalEnvVars": [
     "OPENFGA_API_TOKEN"
   ],
+  "coverageGate": {
+    "surface": "tenant-patient-appointment",
+    "allowWaivers": false,
+    "driftBlocksPromotion": true
+  },
   "recommendedMode": "shadow",
   "manualSteps": [
     "Publish the model artifact to the target OpenFGA store with external admin credentials.",
-    "Synchronize tenant, patient, and appointment tuples outside the repo-owned release preflight.",
+    "Run the repo-owned dry-run tuple sync before promotion reviews and capture uncovered-tenant evidence.",
+    "Repair any tuple drift or missing tenant coverage before strict preflight or later enforce planning.",
     "Keep patient self-read/self-edit and the known non-OpenFGA list/upload-status routes outside the active rollout surface unless a future phase expands them.",
     "Review .planning/phases/02-openfga-enforce-rollout/ before switching OPENFGA_ENFORCEMENT_MODE to enforce."
   ],

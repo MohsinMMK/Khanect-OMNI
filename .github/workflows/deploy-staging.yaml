@@ -143,10 +143,6 @@ jobs:
         working-directory: .
         run: kubectl apply -k infra/k8s/supabase
 
-      - name: Apply auth manifests
-        working-directory: .
-        run: kubectl apply -k infra/k8s/auth
-
       - name: Wait for PostgreSQL cluster
         working-directory: .
         run: |
@@ -161,6 +157,18 @@ jobs:
             sleep 10
           done
           echo "::warning::PostgreSQL cluster not ready after 10 minutes — backend may fail health checks"
+
+      - name: Apply auth manifests
+        working-directory: .
+        run: |
+          kubectl -n auth delete job openfga-migrate --ignore-not-found=true
+          kubectl apply -k infra/k8s/auth
+
+      - name: Verify auth secrets exist
+        working-directory: .
+        run: |
+          kubectl -n auth get secret openfga-db
+          kubectl -n auth get secret openfga-runtime
 
       - name: Wait for OpenFGA migration and rollout
         working-directory: .

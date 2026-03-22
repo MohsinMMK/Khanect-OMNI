@@ -1,5 +1,7 @@
 import type { AppointmentStatus } from '@khanect/shared'
 import { z } from 'zod'
+import { recordOpenFgaTupleSyncFailure } from '@/lib/auth/openfga-tuple-sync-failure'
+import { syncAppointmentTupleGraph, syncPatientTupleGraph } from '@/lib/auth/openfga-tuple-sync'
 import type { TenantAccessContext } from '@/lib/auth/require-tenant-access'
 import { canActAsProvider } from '@/lib/auth/role-capabilities'
 import {
@@ -139,6 +141,37 @@ export type CreateScheduleAppointmentResult =
   | { kind: 'created'; appointment: AppointmentRow }
   | { kind: 'conflict'; conflict: ScheduleConflictPayload }
   | { kind: 'error'; error: ScheduleServiceError }
+
+async function syncAppointmentTuplesSafely(
+  context: TenantAccessContext,
+  appointment: Pick<AppointmentRow, 'id' | 'patient_id' | 'provider_id'>
+): Promise<void> {
+  try {
+    await Promise.all([
+      syncAppointmentTupleGraph({
+        tenantId: context.tenantId,
+        appointmentId: appointment.id,
+        patientId: appointment.patient_id,
+        assignedProviderId: appointment.provider_id,
+      }),
+      syncPatientTupleGraph({
+        supabase: context.supabase,
+        tenantId: context.tenantId,
+        patientId: appointment.patient_id,
+      }),
+    ])
+  } catch (error) {
+    await recordOpenFgaTupleSyncFailure({
+      actorId: context.userId,
+      tenantId: context.tenantId,
+      patientId: appointment.patient_id,
+      resourceType: 'appointment',
+      resourceId: appointment.id,
+      syncOperation: 'appointment_graph_replace',
+      error,
+    })
+  }
+}
 
 function getDefaultScheduleWindow() {
   const from = new Date()
@@ -421,6 +454,7 @@ export async function createScheduleAppointment(
     }
   }
 
+  await syncAppointmentTuplesSafely(context, createdRow as AppointmentRow)
   return { kind: 'created', appointment: createdRow as AppointmentRow }
 }
 
@@ -535,5 +569,6 @@ export async function updateScheduleAppointment(
     }
   }
 
+  await syncAppointmentTuplesSafely(context, updatedRow as AppointmentRow)
   return { data: updatedRow as AppointmentRow, error: null }
 }

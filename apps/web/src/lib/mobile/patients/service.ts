@@ -1,5 +1,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { authorizeAccess } from '@/lib/auth/openfga'
+import { recordOpenFgaTupleSyncFailure } from '@/lib/auth/openfga-tuple-sync-failure'
+import { syncPatientTupleGraph } from '@/lib/auth/openfga-tuple-sync'
 import { isProviderRole } from '@/lib/auth/role-capabilities'
 import { logAuditEvent } from '@/lib/compliance/audit/audit-logger'
 import {
@@ -76,6 +78,27 @@ function buildClinicalSummaryNarrative(input: {
   sections.push('This information is read-only and is not a diagnosis or treatment recommendation.')
 
   return sections.join(' ')
+}
+
+async function syncPatientTuplesSafely(
+  supabase: SupabaseClient,
+  actorId: string,
+  tenantId: string,
+  patientId: string
+): Promise<void> {
+  try {
+    await syncPatientTupleGraph({ supabase, tenantId, patientId })
+  } catch (error) {
+    await recordOpenFgaTupleSyncFailure({
+      actorId,
+      tenantId,
+      patientId,
+      resourceType: 'patient',
+      resourceId: patientId,
+      syncOperation: 'patient_graph_replace',
+      error,
+    })
+  }
 }
 
 export async function listPatients(
@@ -371,5 +394,7 @@ export async function createPatient(
     .single()
 
   if (error || !data) throw new Error(error?.message ?? 'Failed to create patient')
+
+  await syncPatientTuplesSafely(supabase, userId, tenantId, data.id as string)
   return { data }
 }

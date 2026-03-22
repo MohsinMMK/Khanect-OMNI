@@ -12,6 +12,7 @@ function createResult(scope, label) {
     errors: [],
     warnings: [],
     manualSteps: [],
+    details: null,
   }
 }
 
@@ -36,6 +37,8 @@ export function validateOpenFgaReleaseReadiness({
   env = process.env,
   lifecycleManifest,
   fileExists,
+  coverageReport = null,
+  coverageCollectionError = null,
 }) {
   const result = createResult('openfga', 'OpenFGA lifecycle')
   const artifactPath = normalizeText(lifecycleManifest?.artifactPath)
@@ -70,6 +73,63 @@ export function validateOpenFgaReleaseReadiness({
 
   if (Array.isArray(lifecycleManifest?.manualSteps)) {
     result.manualSteps.push(...lifecycleManifest.manualSteps.filter(hasValue))
+  }
+
+  const coverageGate = lifecycleManifest?.coverageGate ?? {}
+  const strictNoWaivers = coverageGate?.allowWaivers === false
+  const driftBlocksPromotion = coverageGate?.driftBlocksPromotion === true
+
+  if (coverageCollectionError) {
+    result.errors.push(`Failed to collect OpenFGA coverage evidence: ${coverageCollectionError}`)
+  } else if (coverageReport) {
+    const uncoveredTenants = Array.isArray(coverageReport.uncoveredTenants)
+      ? coverageReport.uncoveredTenants
+      : []
+    const zeroAdminTenants = uncoveredTenants.filter(
+      (tenant) => Number(tenant?.adminTupleCount ?? 0) <= 0
+    )
+    const driftDetected =
+      Number(coverageReport?.changes?.tenantDeletes ?? 0) > 0 ||
+      Number(coverageReport?.changes?.resourceDeletes ?? 0) > 0
+
+    result.details = {
+      tenantCount: Number(coverageReport.tenantCount ?? 0),
+      uncoveredTenants,
+      zeroAdminTenants,
+      driftDetected,
+      mode: normalizeText(coverageReport.mode) || 'unknown',
+    }
+
+    if (uncoveredTenants.length > 0) {
+      result.errors.push(
+        `Uncovered tenants detected: ${uncoveredTenants
+          .map((tenant) => tenant.tenantId ?? tenant.tenantName ?? 'unknown')
+          .join(', ')}`
+      )
+    }
+
+    if (zeroAdminTenants.length > 0) {
+      result.errors.push(
+        `Tenants missing admin tuple coverage: ${zeroAdminTenants
+          .map((tenant) => tenant.tenantId ?? tenant.tenantName ?? 'unknown')
+          .join(', ')}`
+      )
+    }
+
+    if (driftDetected) {
+      const driftMessage =
+        'Tuple drift detected: dry-run found stale tuple deletes that should be repaired before promotion.'
+
+      if (driftBlocksPromotion) {
+        result.errors.push(driftMessage)
+      } else {
+        result.warnings.push(driftMessage)
+      }
+    }
+
+    if (strictNoWaivers && uncoveredTenants.length > 0) {
+      result.warnings.push('Tenant coverage waivers are disabled for this rollout.')
+    }
   }
 
   return finalizeResult(result)

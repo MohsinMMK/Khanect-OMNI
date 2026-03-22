@@ -39,10 +39,11 @@ jobs:
           fi
           echo "Confirmation accepted — proceeding with production deployment"
 
-  # ── Gate: CI must pass on current HEAD ──
+  # ── Gate: CI must pass only for fresh builds ──
   ci-gate:
     name: CI gate
-    needs: [confirm-gate]
+    if: ${{ needs.deploy-prereq.outputs.build_fresh == 'true' }}
+    needs: [confirm-gate, deploy-prereq]
     uses: ./.github/workflows/ci.yaml
     secrets: inherit
 
@@ -81,7 +82,7 @@ jobs:
   build-and-deploy:
     name: Build & deploy to production
     runs-on: self-hosted
-    if: ${{ needs.deploy-prereq.outputs.can_deploy == 'true' }}
+    if: ${{ needs.deploy-prereq.outputs.can_deploy == 'true' && (needs.deploy-prereq.outputs.build_fresh == 'false' || needs.ci-gate.result == 'success') }}
     needs: [ci-gate, deploy-prereq]
     environment: production
     defaults:
@@ -89,6 +90,8 @@ jobs:
         working-directory: services/backend
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.deploy-prereq.outputs.build_fresh == 'true' && github.sha || inputs.image_tag }}
 
       # --- Install shared tools ---
       - name: Install doctl
@@ -135,7 +138,15 @@ jobs:
 
       - name: Apply auth manifests
         working-directory: .
-        run: kubectl apply -k infra/k8s/auth
+        run: |
+          kubectl -n auth delete job openfga-migrate --ignore-not-found=true
+          kubectl apply -k infra/k8s/auth
+
+      - name: Verify auth secrets exist
+        working-directory: .
+        run: |
+          kubectl -n auth get secret openfga-db
+          kubectl -n auth get secret openfga-runtime
 
       - name: Wait for OpenFGA migration and rollout
         working-directory: .
@@ -220,7 +231,7 @@ jobs:
 
       # --- Web build & deploy (conditional) ---
       - name: Build web Docker image
-        if: ${{ inputs.deploy_web }}
+        if: ${{ inputs.deploy_web && needs.deploy-prereq.outputs.build_fresh == 'true' }}
         working-directory: .
         run: |
           docker build \
@@ -232,7 +243,7 @@ jobs:
             .
 
       - name: Push web image to DOCR
-        if: ${{ inputs.deploy_web }}
+        if: ${{ inputs.deploy_web && needs.deploy-prereq.outputs.build_fresh == 'true' }}
         working-directory: .
         run: |
           docker tag khanect-web:${{ github.sha }} ${{ env.DOCR_REGISTRY }}/web:${{ github.sha }}
@@ -240,19 +251,28 @@ jobs:
           docker push ${{ env.DOCR_REGISTRY }}/web:${{ github.sha }}
           docker push ${{ env.DOCR_REGISTRY }}/web:production
 
+      - name: Promote existing web image (if not building fresh)
+        if: ${{ inputs.deploy_web && needs.deploy-prereq.outputs.build_fresh == 'false' }}
+        working-directory: .
+        run: |
+          echo "Pulling existing web image ${{ steps.image.outputs.sha }}..."
+          docker pull ${{ env.DOCR_REGISTRY }}/web:${{ steps.image.outputs.sha }}
+          docker tag ${{ env.DOCR_REGISTRY }}/web:${{ steps.image.outputs.sha }} ${{ env.DOCR_REGISTRY }}/web:production
+          docker push ${{ env.DOCR_REGISTRY }}/web:production
+
       - name: Deploy web to DOKS
         if: ${{ inputs.deploy_web }}
         working-directory: .
         run: |
-          kubectl -n apps-staging set image deployment/web \
-            web=${{ env.DOCR_REGISTRY }}/web:${{ github.sha }}
+          kubectl -n apps-production set image deployment/web \
+            web=${{ env.DOCR_REGISTRY }}/web:${{ steps.image.outputs.sha }}
           kubectl apply -f infra/k8s/web-deployment.yaml
 
       - name: Wait for web rollout
         if: ${{ inputs.deploy_web }}
         working-directory: .
         run: |
-          kubectl -n apps-staging rollout status deployment/web --timeout=300s
+          kubectl -n apps-production rollout status deployment/web --timeout=300s
 
       # --- Verify deployment ---
       - name: Verify deployment health
@@ -265,7 +285,7 @@ jobs:
           echo ""
           if [ "${{ inputs.deploy_web }}" == "true" ]; then
             echo "=== Web deployment ==="
-            kubectl -n apps-staging get pods -l app=web -o wide
+            kubectl -n apps-production get pods -l app=web -o wide
             echo ""
           fi
           echo "=== Checking backend readiness ==="

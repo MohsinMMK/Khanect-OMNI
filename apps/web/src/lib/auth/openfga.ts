@@ -1,7 +1,8 @@
-import { normalizeAccessRole } from '@/lib/auth/role-capabilities'
 import { recordOpenFgaDecision } from '@/lib/auth/openfga-observability'
 
 type EnforcementMode = 'disabled' | 'shadow' | 'enforce'
+
+const DEFAULT_OPENFGA_REQUEST_TIMEOUT_MS = 2500
 
 export type AuthorizationAction =
   | 'patient.read'
@@ -46,7 +47,39 @@ interface OpenFgaConfig {
   storeId: string | null
   authorizationModelId: string | null
   apiToken: string | null
+  requestTimeoutMs: number
   mode: EnforcementMode
+}
+
+function trimToUndefined(value: string | null | undefined): string | undefined {
+  const normalized = value?.trim()
+  return normalized ? normalized : undefined
+}
+
+function normalizeAuthorizationInput(input: AuthorizationInput): AuthorizationInput {
+  return {
+    ...input,
+    role: trimToUndefined(input.role) ?? null,
+    patientId: trimToUndefined(input.patientId),
+    appointmentId: trimToUndefined(input.appointmentId),
+  }
+}
+
+function parsePositiveInteger(
+  value: string | null | undefined,
+  fallback: number
+): number {
+  const normalized = value?.trim()
+  if (!normalized) {
+    return fallback
+  }
+
+  const parsed = Number(normalized)
+  if (!Number.isInteger(parsed) || parsed <= 0) {
+    return fallback
+  }
+
+  return parsed
 }
 
 function getConfig(): OpenFgaConfig {
@@ -55,10 +88,14 @@ function getConfig(): OpenFgaConfig {
     mode === 'disabled' || mode === 'enforce' || mode === 'shadow' ? mode : 'shadow'
 
   return {
-    apiUrl: process.env.OPENFGA_API_URL ?? null,
-    storeId: process.env.OPENFGA_STORE_ID ?? null,
-    authorizationModelId: process.env.OPENFGA_AUTHORIZATION_MODEL_ID ?? null,
-    apiToken: process.env.OPENFGA_API_TOKEN ?? null,
+    apiUrl: trimToUndefined(process.env.OPENFGA_API_URL) ?? null,
+    storeId: trimToUndefined(process.env.OPENFGA_STORE_ID) ?? null,
+    authorizationModelId: trimToUndefined(process.env.OPENFGA_AUTHORIZATION_MODEL_ID) ?? null,
+    apiToken: trimToUndefined(process.env.OPENFGA_API_TOKEN) ?? null,
+    requestTimeoutMs: parsePositiveInteger(
+      process.env.OPENFGA_REQUEST_TIMEOUT_MS,
+      DEFAULT_OPENFGA_REQUEST_TIMEOUT_MS
+    ),
     mode: normalizedMode,
   }
 }
@@ -83,6 +120,34 @@ function toAppointmentObject(appointmentId: string): string {
   return `appointment:${appointmentId}`
 }
 
+function buildCheckUrl(config: OpenFgaConfig): string {
+  const baseUrl = (config.apiUrl ?? '').replace(/\/+$/, '')
+  return `${baseUrl}/stores/${encodeURIComponent(config.storeId ?? '')}/check`
+}
+
+function buildCheckHeaders(config: OpenFgaConfig): Record<string, string> {
+  const headers: Record<string, string> = {
+    'Content-Type': 'application/json',
+    Accept: 'application/json',
+    'Cache-Control': 'no-cache, no-store, max-age=0, must-revalidate',
+    Pragma: 'no-cache',
+  }
+
+  if (config.apiToken) {
+    headers.Authorization = `Bearer ${config.apiToken}`
+  }
+
+  return headers
+}
+
+function isAbortError(error: unknown): boolean {
+  return (
+    error instanceof DOMException
+      ? error.name === 'AbortError'
+      : error instanceof Error && error.name === 'AbortError'
+  )
+}
+
 function requireResourceId(
   value: string | undefined,
   resource: 'patient' | 'appointment'
@@ -93,26 +158,6 @@ function requireResourceId(
   }
 
   return normalized
-}
-
-const ROLE_TO_RELATION = new Map<string, string>([
-  ['admin', 'admin'], ['tenant_admin', 'admin'], ['super_admin', 'admin'],
-  ['accounts', 'admin'], ['it', 'admin'], ['supervisor', 'admin'], ['manager', 'admin'],
-  ['provider', 'provider'], ['doctor', 'provider'], ['medical', 'provider'],
-  ['nursing', 'provider'], ['emergency', 'provider'], ['dietician', 'provider'], ['clinician', 'provider'],
-  ['receptionist', 'receptionist'], ['front_desk', 'receptionist'],
-  ['frontdesk', 'receptionist'], ['registration', 'receptionist'], ['staff', 'receptionist'],
-  ['fulfillment', 'fulfillment'], ['service', 'fulfillment'], ['pharmacy', 'fulfillment'],
-  ['diagnostic', 'fulfillment'], ['lab', 'fulfillment'],
-  ['facilities', 'fulfillment'], ['housekeeping', 'fulfillment'], ['maintenance', 'fulfillment'],
-  ['security', 'fulfillment'], ['ambulance', 'fulfillment'],
-  ['patient', 'patient'],
-])
-
-function roleToTenantRelation(role: string | null | undefined): string | null {
-  const normalizedRole = normalizeAccessRole(role)
-  if (!normalizedRole) return null
-  return ROLE_TO_RELATION.get(normalizedRole) ?? null
 }
 
 function actionToTuple(action: AuthorizationAction, input: AuthorizationInput): OpenFgaTupleKey {
@@ -165,42 +210,17 @@ function actionToTuple(action: AuthorizationAction, input: AuthorizationInput): 
 
 function buildContextualTuples(input: AuthorizationInput): OpenFgaTupleKey[] {
   const userObject = toUserObject(input.userId)
-  const tenantObject = toTenantObject(input.tenantId)
-  const tuples: OpenFgaTupleKey[] = [{ user: userObject, relation: 'member', object: tenantObject }]
+  const tuples: OpenFgaTupleKey[] = []
 
-  const tenantRole = roleToTenantRelation(input.role)
-  if (tenantRole) {
-    tuples.push({ user: userObject, relation: tenantRole, object: tenantObject })
-  }
-
-  if (input.patientId) {
-    const patientObject = toPatientObject(input.patientId)
-    tuples.push({ user: patientObject, relation: 'tenant', object: tenantObject })
-
-    if (input.isPatientSelf) {
-      tuples.push({ user: userObject, relation: 'self_user', object: patientObject })
-    }
-
-    if (input.isAssignedProvider) {
-      tuples.push({ user: userObject, relation: 'assigned_provider', object: patientObject })
-    }
-  }
-
-  if (input.appointmentId) {
-    const appointmentObject = toAppointmentObject(input.appointmentId)
-    tuples.push({ user: appointmentObject, relation: 'tenant', object: tenantObject })
-
-    if (input.isAssignedProvider) {
-      tuples.push({ user: userObject, relation: 'assigned_provider', object: appointmentObject })
-    }
-
-    if (input.patientId) {
-      tuples.push({
-        user: toPatientObject(input.patientId),
-        relation: 'patient',
-        object: appointmentObject,
-      })
-    }
+  // Phase 19 validates the durable graph. The only intentional contextual
+  // exception is patient self-access until a trustworthy self-user mapping
+  // exists in durable sync inputs.
+  if (input.patientId && input.isPatientSelf) {
+    tuples.push({
+      user: userObject,
+      relation: 'self_user',
+      object: toPatientObject(input.patientId),
+    })
   }
 
   return tuples
@@ -211,50 +231,62 @@ async function runCheck(
   tupleKey: OpenFgaTupleKey,
   contextualTuples: OpenFgaTupleKey[]
 ): Promise<OpenFgaCheckResponse> {
-  const endpoint = `${(config.apiUrl ?? '').replace(/\/+$/, '')}/stores/${config.storeId}/check`
+  const endpoint = buildCheckUrl(config)
+  const controller = new AbortController()
+  const timeoutId = setTimeout(() => controller.abort(), config.requestTimeoutMs)
 
-  const headers: Record<string, string> = {
-    'Content-Type': 'application/json',
+  try {
+    const response = await fetch(endpoint, {
+      method: 'POST',
+      headers: buildCheckHeaders(config),
+      body: JSON.stringify({
+        authorization_model_id: config.authorizationModelId,
+        tuple_key: tupleKey,
+        contextual_tuples: {
+          tuple_keys: contextualTuples,
+        },
+      }),
+      cache: 'no-store',
+      credentials: 'omit',
+      redirect: 'error',
+      signal: controller.signal,
+    })
+
+    if (!response.ok) {
+      throw new Error(`openfga_http_${response.status}`)
+    }
+
+    const payload = (await response.json()) as OpenFgaCheckResponse
+    return payload
+  } catch (error) {
+    if (isAbortError(error)) {
+      throw new Error('openfga_timeout')
+    }
+
+    throw error
+  } finally {
+    clearTimeout(timeoutId)
   }
-
-  if (config.apiToken) {
-    headers.Authorization = `Bearer ${config.apiToken}`
-  }
-
-  const response = await fetch(endpoint, {
-    method: 'POST',
-    headers,
-    body: JSON.stringify({
-      authorization_model_id: config.authorizationModelId,
-      tuple_key: tupleKey,
-      contextual_tuples: {
-        tuple_keys: contextualTuples,
-      },
-    }),
-    cache: 'no-store',
-  })
-
-  if (!response.ok) {
-    throw new Error(`OpenFGA check failed with status ${response.status}`)
-  }
-
-  const payload = (await response.json()) as OpenFgaCheckResponse
-  return payload
 }
 
 async function finalizeDecision(
   input: AuthorizationInput,
   decision: AuthorizationDecision
 ): Promise<AuthorizationDecision> {
-  await recordOpenFgaDecision(input, decision)
+  try {
+    await recordOpenFgaDecision(input, decision)
+  } catch {
+    // Authorization behavior must not depend on the audit sink.
+  }
   return decision
 }
 
 export async function authorizeAccess(input: AuthorizationInput): Promise<AuthorizationDecision> {
+  const normalizedInput = normalizeAuthorizationInput(input)
   const config = getConfig()
 
   if (config.mode === 'disabled') {
-    return finalizeDecision(input, {
+    return finalizeDecision(normalizedInput, {
       allowed: true,
       mode: config.mode,
       source: 'fallback',
@@ -264,7 +296,7 @@ export async function authorizeAccess(input: AuthorizationInput): Promise<Author
 
   if (!isConfigured(config)) {
     if (config.mode === 'enforce') {
-      return finalizeDecision(input, {
+      return finalizeDecision(normalizedInput, {
         allowed: false,
         mode: config.mode,
         source: 'fallback',
@@ -272,7 +304,7 @@ export async function authorizeAccess(input: AuthorizationInput): Promise<Author
       })
     }
 
-    return finalizeDecision(input, {
+    return finalizeDecision(normalizedInput, {
       allowed: true,
       mode: config.mode,
       source: 'fallback',
@@ -281,16 +313,20 @@ export async function authorizeAccess(input: AuthorizationInput): Promise<Author
   }
 
   try {
-    const tupleKey = actionToTuple(input.action, input)
-    const contextualTuples = buildContextualTuples(input)
+    const tupleKey = actionToTuple(normalizedInput.action, normalizedInput)
+    const contextualTuples = buildContextualTuples(normalizedInput)
 
     const result = await runCheck(config, tupleKey, contextualTuples)
     if (result.allowed) {
-      return finalizeDecision(input, { allowed: true, mode: config.mode, source: 'openfga' })
+      return finalizeDecision(normalizedInput, {
+        allowed: true,
+        mode: config.mode,
+        source: 'openfga',
+      })
     }
 
     if (config.mode === 'shadow') {
-      return finalizeDecision(input, {
+      return finalizeDecision(normalizedInput, {
         allowed: true,
         mode: config.mode,
         source: 'openfga',
@@ -298,7 +334,7 @@ export async function authorizeAccess(input: AuthorizationInput): Promise<Author
       })
     }
 
-    return finalizeDecision(input, {
+    return finalizeDecision(normalizedInput, {
       allowed: false,
       mode: config.mode,
       source: 'openfga',
@@ -306,7 +342,7 @@ export async function authorizeAccess(input: AuthorizationInput): Promise<Author
     })
   } catch (error) {
     if (config.mode === 'enforce') {
-      return finalizeDecision(input, {
+      return finalizeDecision(normalizedInput, {
         allowed: false,
         mode: config.mode,
         source: 'openfga',
@@ -314,7 +350,7 @@ export async function authorizeAccess(input: AuthorizationInput): Promise<Author
       })
     }
 
-    return finalizeDecision(input, {
+    return finalizeDecision(normalizedInput, {
       allowed: true,
       mode: config.mode,
       source: 'fallback',
