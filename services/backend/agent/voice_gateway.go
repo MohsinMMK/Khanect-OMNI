@@ -27,11 +27,8 @@ type voiceSynthesizer interface {
 	Synthesize(ctx context.Context, text string, handler TTSStreamHandler) error
 }
 
-// VoiceTokenResponse is the public API response type alias.
-type VoiceTokenAPIResponse = VoiceTokenResponse
-
 //encore:api public method=POST path=/api/ai/voice/token
-func (s *Service) VoiceToken(ctx context.Context, req *VoiceTokenRequest) (*VoiceTokenAPIResponse, error) {
+func (s *Service) VoiceToken(ctx context.Context, req *VoiceTokenRequest) (*VoiceTokenResponse, error) {
 	identity, err := resolveIdentity(ctx)
 	if err != nil {
 		return nil, &errs.Error{
