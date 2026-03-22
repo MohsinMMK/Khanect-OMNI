@@ -2,14 +2,16 @@
 gsd_state_version: 1.0
 milestone: v2.17
 milestone_name: Production Auth, Voice & ABDM
-status: planning
-stopped_at: Phase 20 - Plan 20-04 complete, awaiting human verification checkpoint
-last_updated: "2026-03-22T10:45:11.013Z"
+status: executing
+stopped_at: Phase 20 complete - CI verified, awaiting human verification checkpoint
+last_updated: "2026-03-22T16:15:00.000Z"
 progress:
   total_phases: 5
   completed_phases: 2
+  current_phase: 20
   total_plans: 8
   completed_plans: 8
+  verification_status: CI passed, human checkpoint pending
 ---
 
 # Session State
@@ -19,13 +21,13 @@ progress:
 See: .planning/PROJECT.md (updated 2026-03-20)
 
 **Core value:** Unified, compliant hospital operations with AI agents
-**Current focus:** Phase 20 — LiveKit Cloud Production
+**Current focus:** Phase 20 — LiveKit Cloud Production (CI verified, awaiting Android device checkpoint)
 
 ## Position
 
 **Milestone:** v2.17 Production Auth, Voice & ABDM
-**Phase:** 21
-**Status:** Ready to plan
+**Phase:** 20
+**Status:** Code complete, CI verified, human checkpoint pending
 
 ## Phase Structure
 
@@ -91,8 +93,12 @@ Phase 21 (independent - can run after 19 or in parallel)
   - Unavailable/Reconnecting/Handoff UI states in voice-call.tsx
   - Android device validation checklist (English/Hindi/Telugu, Wi-Fi/4G)
   - Pilot rollout runbook with 24/7 operation guidelines
-  - Checkpoint: awaiting human verification of Android pilot flow
   - Commit: `bd67c2d3f`
+- 2026-03-22: **CI Verification passed** - Backend Encore tests, lint, typecheck all green
+  - Commit: `fe75913ee` - Warning fixes and Encore type alias fix
+  - All Go tests passed on self-hosted runner with Docker
+  - 0 lint warnings, typecheck clean
+  - Status: Code complete, awaiting human verification checkpoint
 
 ## Plan 20-04 Decisions
 
@@ -137,12 +143,31 @@ Phase 21 (independent - can run after 19 or in parallel)
 | Secret guard focuses on critical files | Minimize false positives, maximize security signal |
 | Self-hosted LiveKit URLs supported | wss://host:port format for DOKS internal routing |
 
+## Phase 20 Verification Status
+
+| Gate | Status | Details |
+|------|--------|---------|
+| Code Review | ✅ Complete | All 4 plans implemented |
+| CI / Lint | ✅ Pass | 0 warnings |
+| CI / Typecheck | ✅ Pass | Clean |
+| CI / Backend Tests | ✅ Pass | Encore tests passed on self-hosted runner |
+| Human Checkpoint | ⏸️ Pending | Android device validation required |
+
+### Human Verification Required
+Before Phase 20 is fully complete:
+1. Install Expo dev build on Android (pilot + disabled tenant)
+2. Test booking/escalation/reconnect in English/Hindi/Telugu on Wi-Fi and 4G
+3. Archive recordings per checklist
+4. Complete pilot hospital selection in runbook
+5. Type "approved" to confirm
+
 ## Known Issues
 
-- **Backend Import Cycle** - Pre-existing issue between `backend/agent` and `backend/observability/agent` prevents `go test` from running. Not introduced by this plan. Fix should be addressed in separate technical debt task.
+- **Backend Import Cycle** - Pre-existing issue between `backend/agent` and `backend/observability/agent` prevents `go test` from running locally without Encore. Not introduced by this plan. CI tests pass on self-hosted runner.
 
 ## Session
 
-**Last Date:** 2026-03-22T16:00:00.800Z
-**Stopped At:** Phase 20 - Plan 20-04 complete, awaiting human verification checkpoint
+**Last Date:** 2026-03-22T16:15:00.000Z
+**Stopped At:** Phase 20 complete - CI verified, awaiting human verification checkpoint
 **Checkpoint:** Android device validation and pilot rollout sign-off required
+**CI Status:** ✅ All checks passed (lint, typecheck, Encore tests)

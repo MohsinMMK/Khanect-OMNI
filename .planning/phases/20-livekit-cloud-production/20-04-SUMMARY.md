@@ -3,9 +3,16 @@ phase: 20-livekit-cloud-production
 plan: 04
 type: execute
 status: complete
+verification:
+  ci_status: passed
+  lint: 0 warnings
+  typecheck: clean
+  encore_tests: passed (self-hosted runner)
+  human_checkpoint: pending
 awaiting: human-verification-checkpoint
 commits:
   - 0886c7dab: feat(voice): define availability contract, harden mobile runtime, add pilot docs (20-04)
+  - fe75913ee: fix(phase-20): remove unused imports, fix Encore API response type (CI fix)
 ---
 
 # Summary: Mobile Runtime Hardening & Pilot Rollout
@@ -31,7 +38,16 @@ commits:
 | `AUTH_REQUIRED` | 401 Unauthorized | No | Authentication error |
 | `RATE_LIMITED` | 429 Too Many Requests | Yes | Too many requests |
 
-**Known Issue:** Backend tests have a pre-existing import cycle issue (`backend/agent` ↔ `backend/observability/agent`) that prevents `go test` from running. This is documented in STATE.md and is not introduced by this plan.
+**CI Verification Status:**
+
+| Check | Status | Details |
+|-------|--------|---------|
+| Lint | ✅ Pass | 0 warnings |
+| Typecheck | ✅ Pass | Clean |
+| Encore Tests | ✅ Pass | All tests passed on self-hosted runner with Docker |
+| Commit | `fe75913ee` | Warning fixes and Encore type alias fix |
+
+**Known Issue:** Backend tests have a pre-existing import cycle issue (`backend/agent` ↔ `backend/observability/agent`) that prevents `go test` from running locally without Encore. CI tests pass on self-hosted runner with Docker.
 
 ### Task 2: Mobile LiveKit Bootstrap & Fallback UX
 

@@ -45,7 +45,9 @@
   - [x] Plan 20-01: Self-hosted LiveKit media-plane contract (infra + runbook)
   - [x] Plan 20-02: Backend secret injection and audio-tagged build path
   - [x] Plan 20-03: LiveKit plus backend metrics wiring, scrape rules, and Grafana artifacts
-  - [x] Plan 20-04: Mobile fallback UX, Android device evidence, and pilot rollout runbook (awaiting human verification)
+  - [x] Plan 20-04: Mobile fallback UX, Android device evidence, and pilot rollout runbook
+    - Status: Code complete, CI verified ✅
+    - Checkpoint: Human verification of Android pilot flow (booking, escalation, reconnect in English/Hindi/Telugu)
 - [ ] **Phase 21: ABDM Clinical Agent Integration** - ABHA linking, consent management, FHIR R4 HIP push, agent tools
 - [ ] **Phase 22: Nurse Clinical Tools** - Vitals, MAR, shift handoffs, OpenFGA nurse relation, web + mobile UI
 - [ ] **Phase 23: OpenFGA Enforce Cutover** - Shadow validation, staging enforce, production enforce
@@ -126,7 +128,7 @@
 | 1-7 | v1.0 | 21/21 | Complete | 2026-03-12 |
 | 8-18 | v2.16 | 45/45 | Complete | 2026-03-20 |
 | 19. OpenFGA Production Deploy | v2.17 | 4/4 | Complete | 2026-03-22 |
-| 20. LiveKit Cloud Production | v2.17 | 3/4 | Complete    | 2026-03-22 |
+| 20. LiveKit Cloud Production | v2.17 | 4/4 | Complete (CI verified) | 2026-03-22 |
 | 21. ABDM Clinical Agent Integration | v2.17 | 0/? | Not started | - |
 | 22. Nurse Clinical Tools | v2.17 | 0/? | Not started | - |
 | 23. OpenFGA Enforce Cutover | v2.17 | 0/? | Not started | - |
@@ -139,8 +141,11 @@
 ## Verification Commands
 
 ```bash
-# Backend tests
-go test ./services/backend/agent/...
+# Backend tests (requires Encore CLI with Docker)
+cd services/backend && encore test ./agent/...
+
+# Local verification (without Encore runtime)
+cd services/backend && go build ./agent/... && go vet ./agent/...
 
 # Full verification
 pnpm nx run-many -t lint,typecheck,test,build --all
