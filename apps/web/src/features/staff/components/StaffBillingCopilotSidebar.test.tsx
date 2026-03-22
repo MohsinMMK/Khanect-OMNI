@@ -60,13 +60,11 @@ describe("StaffBillingCopilotSidebar", () => {
     expect(screen.getByTestId("verify-insurance-button")).toBeInTheDocument()
   })
 
-  it("calls onClose when close button is clicked", () => {
+  it("accepts onClose prop for interface compatibility", () => {
+    // Close button was removed from the component; onClose is kept for interface compatibility
     render(<StaffBillingCopilotSidebar context={mockContext} onClose={mockOnClose} />)
 
-    const closeButton = screen.getByLabelText("Close billing copilot")
-    fireEvent.click(closeButton)
-
-    expect(mockOnClose).toHaveBeenCalled()
+    expect(screen.getByTestId("staff-billing-copilot-sidebar")).toBeInTheDocument()
   })
 
   it("renders suggested prompts", () => {

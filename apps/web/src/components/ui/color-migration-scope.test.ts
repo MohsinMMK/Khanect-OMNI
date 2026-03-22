@@ -14,6 +14,11 @@ const OWNED_SOURCE_DIRECTORIES = [
   'src/features/settings/components',
 ]
 
+// Files where bg-white is intentional (e.g., forced-dark auth page with explicit white step cards)
+const ALLOWLISTED_FILES = [
+  'app/(auth)/layout.tsx',
+]
+
 function walkSourceFiles(dir: string): string[] {
   const entries = readdirSync(dir)
   const files: string[] = []
@@ -49,11 +54,15 @@ describe('owned shared surfaces color migration', () => {
     ]
 
     const violations = ownedFiles.flatMap((filePath) => {
+      const relativePath = path.relative(path.resolve(repoRoot, 'src'), filePath)
+      const normalizedPath = relativePath.replace(/\\/g, '/')
+      if (ALLOWLISTED_FILES.some((allowed) => normalizedPath.endsWith(allowed))) {
+        return []
+      }
       const content = readFileSync(filePath, 'utf8')
 
       return forbiddenPatterns.flatMap((pattern) =>
         [...content.matchAll(pattern)].map((match) => {
-          const relativePath = path.relative(path.resolve(repoRoot, 'src'), filePath)
           return `${relativePath} -> ${match[0]}`
         }),
       )
