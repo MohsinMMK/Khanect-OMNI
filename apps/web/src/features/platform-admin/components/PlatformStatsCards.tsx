@@ -31,22 +31,22 @@ export function PlatformStatsCards() {
     {
       title: 'Total Hospitals',
       value: data?.totalHospitals ?? 0,
-      icon: <Buildings className="h-4 w-4 text-muted-foreground" />,
+      icon: <Buildings className="size-4 text-muted-foreground" />,
     },
     {
       title: 'Active Hospitals',
       value: data?.activeHospitals ?? 0,
-      icon: <CheckCircle className="h-4 w-4 text-muted-foreground" />,
+      icon: <CheckCircle className="size-4 text-muted-foreground" />,
     },
     {
       title: 'Total Users',
       value: data?.totalUsers ?? 0,
-      icon: <Users className="h-4 w-4 text-muted-foreground" />,
+      icon: <Users className="size-4 text-muted-foreground" />,
     },
     {
       title: 'New This Month',
       value: data?.newThisMonth ?? 0,
-      icon: <CalendarPlus className="h-4 w-4 text-muted-foreground" />,
+      icon: <CalendarPlus className="size-4 text-muted-foreground" />,
     },
   ]
 

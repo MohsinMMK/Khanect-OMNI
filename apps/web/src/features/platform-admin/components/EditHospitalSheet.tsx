@@ -157,12 +157,12 @@ export function EditHospitalSheet({ hospital, open, onOpenChange, onSuccess }: P
                 onClick={handleToggle}
                 disabled={isToggling || isSubmitting}
               >
-                {isToggling && <CircleNotch className="mr-2 h-4 w-4 animate-spin" />}
+                {isToggling && <CircleNotch data-icon="inline-start" className="animate-spin" />}
                 {hospital.isActive ? 'Deactivate' : 'Activate'}
               </Button>
 
               <Button type="submit" disabled={isSubmitting || isToggling}>
-                {isSubmitting && <CircleNotch className="mr-2 h-4 w-4 animate-spin" />}
+                {isSubmitting && <CircleNotch data-icon="inline-start" className="animate-spin" />}
                 Save Changes
               </Button>
             </div>

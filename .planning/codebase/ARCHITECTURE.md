@@ -95,10 +95,11 @@ Khanect OMNI is a multi-tenant hospital management platform serving 5-10 hospita
 
 | Route Group | Persona | Layout |
 |-------------|---------|--------|
-| `(dashboard)` | Admin/Super Admin | `UniversalLayout persona="admin"` |
+| `(dashboard)` | Admin | `UniversalLayout persona="admin"` |
 | `(provider)` | Doctors/Nurses | `UniversalLayout persona="provider"` |
 | `(facilities)` | Facilities staff | `UniversalLayout persona="facilities"` |
 | `(fulfillment)` | Lab/Pharmacy | `UniversalLayout persona="fulfillment"` |
+| `(platform)` | Super Admin | `PlatformLayout` — dedicated sidebar, no tenant switcher |
 | `(auth)` | Unauthenticated | Minimal layout |
 
 ### 3.2 tRPC Layer

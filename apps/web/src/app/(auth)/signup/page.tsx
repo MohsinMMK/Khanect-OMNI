@@ -3,10 +3,20 @@
 import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
+import { useForm, Controller } from 'react-hook-form'
+import { zodResolver } from '@hookform/resolvers/zod'
+import { z } from 'zod'
+import { Eye, EyeSlash, CircleNotch } from '@phosphor-icons/react'
 import { Button } from '@/components/ui/button'
+import { Alert, AlertDescription } from '@/components/ui/alert'
+import { Field, FieldGroup, FieldLabel, FieldError } from '@/components/ui/field'
+import {
+  InputGroup,
+  InputGroupInput,
+  InputGroupAddon,
+  InputGroupButton,
+} from '@/components/ui/input-group'
 import { Input } from '@/components/ui/input'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
-import { Label } from '@/components/ui/label'
 import {
   Select,
   SelectContent,
@@ -14,194 +24,226 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select'
+import { Skeleton } from '@/components/ui/skeleton'
+import { Separator } from '@/components/ui/separator'
 import { signUpWithTenant } from '@/features/auth/services/clientAuthService'
 import { fetchActiveTenants } from '@/features/auth/services/clientTenantService'
 import type { ActiveTenant } from '@/features/auth/types/auth'
 
+const signupSchema = z.object({
+  fullName: z.string().min(2, 'Full name must be at least 2 characters'),
+  email: z.string().min(1, 'Email is required').email('Enter a valid email'),
+  password: z.string().min(6, 'Password must be at least 6 characters'),
+  tenantId: z.string().min(1, 'Please select an organization'),
+})
+
+type SignupFormValues = z.infer<typeof signupSchema>
+
 export default function SignupPage() {
-  const [email, setEmail] = useState('')
-  const [password, setPassword] = useState('')
-  const [fullName, setFullName] = useState('')
-  const [tenantId, setTenantId] = useState('')
+  const [showPassword, setShowPassword] = useState(false)
+  const [serverError, setServerError] = useState<string | null>(null)
   const [tenants, setTenants] = useState<ActiveTenant[]>([])
-  const [error, setError] = useState<string | null>(null)
-  const [tenantError, setTenantError] = useState<string | null>(null)
-  const [isLoading, setIsLoading] = useState(false)
-  const [isLoadingTenants, setIsLoadingTenants] = useState(true)
+  const [tenantsLoading, setTenantsLoading] = useState(true)
+  const [tenantsError, setTenantsError] = useState<string | null>(null)
   const router = useRouter()
 
+  const {
+    register,
+    handleSubmit,
+    control,
+    setValue,
+    formState: { errors, isSubmitting, isSubmitted },
+  } = useForm<SignupFormValues>({
+    resolver: zodResolver(signupSchema),
+    mode: 'onTouched',
+  })
+
   useEffect(() => {
-    let isMounted = true
+    let mounted = true
 
     async function loadTenants() {
       try {
-        const tenantData = await fetchActiveTenants()
-        if (!isMounted) {
-          return
-        }
-
-        setTenants(tenantData)
-        if (tenantData.length === 1) {
-          setTenantId(tenantData[0].id)
-        }
-      } catch (loadTenantsError) {
-        if (!isMounted) {
-          return
-        }
-
-        setTenantError(
-          loadTenantsError instanceof Error
-            ? loadTenantsError.message
-            : 'Failed to load organizations'
-        )
+        const data = await fetchActiveTenants()
+        if (!mounted) return
+        setTenants(data)
+        if (data.length === 1) setValue('tenantId', data[0].id)
+      } catch (err) {
+        if (!mounted) return
+        setTenantsError(err instanceof Error ? err.message : 'Failed to load organizations')
       } finally {
-        if (isMounted) {
-          setIsLoadingTenants(false)
-        }
+        if (mounted) setTenantsLoading(false)
       }
     }
 
     void loadTenants()
-
     return () => {
-      isMounted = false
+      mounted = false
     }
-  }, [])
+  }, [setValue])
 
-  async function handleSignup(e: React.FormEvent) {
-    e.preventDefault()
-    setIsLoading(true)
-    setError(null)
-
-    if (!tenantId) {
-      setError('Please select an organization')
-      setIsLoading(false)
-      return
-    }
-
+  async function onSubmit(values: SignupFormValues) {
+    setServerError(null)
     try {
       await signUpWithTenant({
-        email,
-        password,
-        fullName,
-        tenantId,
+        email: values.email,
+        password: values.password,
+        fullName: values.fullName,
+        tenantId: values.tenantId,
         emailRedirectTo: `${window.location.origin}/auth/callback`,
       })
       router.push('/login?message=Check your email to confirm your account')
-    } catch (signupError) {
-      setError(signupError instanceof Error ? signupError.message : 'Unable to create account')
-    } finally {
-      setIsLoading(false)
+    } catch (err) {
+      setServerError(err instanceof Error ? err.message : 'Unable to create account')
     }
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-muted/60 p-4">
-      <Card className="w-full max-w-md">
-        <CardHeader className="text-center">
-          <CardTitle className="text-2xl font-semibold">Create Account</CardTitle>
-          <CardDescription>Join your organization on Khanect</CardDescription>
-        </CardHeader>
-        <CardContent>
-          <form onSubmit={handleSignup} className="flex flex-col gap-4">
-            <div className="flex flex-col gap-2">
-              <Label htmlFor="fullName">Full Name</Label>
-              <Input
-                id="fullName"
-                type="text"
-                placeholder="Dr. John Doe"
-                value={fullName}
-                onChange={(e) => setFullName(e.target.value)}
-                required
-              />
-            </div>
+    <div className="flex flex-col gap-6">
+      {/* Heading */}
+      <div className="text-center">
+        <h2 className="text-2xl font-semibold text-white">Sign Up Account</h2>
+        <p className="mt-1.5 text-sm text-white/50">
+          Enter your personal data to create your account.
+        </p>
+      </div>
 
-            <div className="flex flex-col gap-2">
-              <Label htmlFor="email">Email</Label>
-              <Input
-                id="email"
-                type="email"
-                placeholder="you@example.com"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                required
-              />
-            </div>
+      {/* Server errors */}
+      {serverError && (
+        <Alert variant="destructive">
+          <AlertDescription>{serverError}</AlertDescription>
+        </Alert>
+      )}
+      {tenantsError && (
+        <Alert variant="destructive">
+          <AlertDescription>{tenantsError}</AlertDescription>
+        </Alert>
+      )}
 
-            <div className="flex flex-col gap-2">
-              <Label htmlFor="password">Password</Label>
-              <Input
+      {/* Form */}
+      <form onSubmit={handleSubmit(onSubmit)} noValidate className="flex flex-col gap-1">
+        <FieldGroup>
+          <Field data-invalid={isSubmitted && !!errors.fullName}>
+            <FieldLabel htmlFor="fullName" className="text-white/70 text-xs">
+              Full Name
+            </FieldLabel>
+            <Input
+              id="fullName"
+              type="text"
+              placeholder="eg. Dr. Jane Smith"
+              autoComplete="name"
+              aria-invalid={isSubmitted && !!errors.fullName}
+              {...register('fullName')}
+            />
+            <FieldError>{errors.fullName?.message}</FieldError>
+          </Field>
+
+          <Field data-invalid={isSubmitted && !!errors.email}>
+            <FieldLabel htmlFor="email" className="text-white/70 text-xs">
+              Email
+            </FieldLabel>
+            <Input
+              id="email"
+              type="email"
+              placeholder="eg. john@hospital.com"
+              autoComplete="email"
+              aria-invalid={isSubmitted && !!errors.email}
+              {...register('email')}
+            />
+            <FieldError>{errors.email?.message}</FieldError>
+          </Field>
+
+          <Field data-invalid={isSubmitted && !!errors.password}>
+            <FieldLabel htmlFor="password" className="text-white/70 text-xs">
+              Password
+            </FieldLabel>
+            <InputGroup>
+              <InputGroupInput
                 id="password"
-                type="password"
-                placeholder="••••••••"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                minLength={6}
-                required
+                type={showPassword ? 'text' : 'password'}
+                placeholder="Enter your password"
+                autoComplete="new-password"
+                aria-invalid={isSubmitted && !!errors.password}
+                {...register('password')}
               />
-            </div>
+              <InputGroupAddon align="inline-end">
+                <InputGroupButton
+                  onClick={() => setShowPassword((v) => !v)}
+                  aria-label={showPassword ? 'Hide password' : 'Show password'}
+                >
+                  {showPassword ? <EyeSlash /> : <Eye />}
+                </InputGroupButton>
+              </InputGroupAddon>
+            </InputGroup>
+            <FieldError>{errors.password?.message}</FieldError>
+          </Field>
 
-            <div className="flex flex-col gap-2">
-              <Label htmlFor="tenant">Organization</Label>
-              <Select
-                value={tenantId}
-                onValueChange={(value) => setTenantId(value ?? '')}
-                disabled={isLoadingTenants}
-              >
-                <SelectTrigger>
-                  <SelectValue>
-                    {(value: unknown) => {
-                      if (!value) return isLoadingTenants ? 'Loading...' : 'Select organization'
-                      const tenant = tenants.find(t => t.id === value)
-                      return tenant?.name ?? 'Select organization'
-                    }}
-                  </SelectValue>
-                </SelectTrigger>
-                <SelectContent>
-                  {tenants.map((tenant) => (
-                    <SelectItem key={tenant.id} value={tenant.id}>
-                      {tenant.name}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-
-            {tenantError && (
-              <div className="text-sm text-destructive bg-destructive/10 p-3 rounded-md">
-                {tenantError}
-              </div>
+          <Field data-invalid={isSubmitted && !!errors.tenantId}>
+            <FieldLabel htmlFor="tenantId" className="text-white/70 text-xs">
+              Organization
+            </FieldLabel>
+            {tenantsLoading ? (
+              <Skeleton className="h-8 w-full rounded-lg" />
+            ) : (
+              <Controller
+                control={control}
+                name="tenantId"
+                render={({ field }) => (
+                  <Select
+                    value={field.value}
+                    onValueChange={field.onChange}
+                    disabled={!!tenantsError || tenants.length === 0}
+                  >
+                    <SelectTrigger
+                      id="tenantId"
+                      aria-invalid={isSubmitted && !!errors.tenantId}
+                    >
+                      <SelectValue placeholder="Select organization" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {tenants.map((tenant) => (
+                        <SelectItem key={tenant.id} value={tenant.id}>
+                          {tenant.name}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                )}
+              />
             )}
-
-            {!isLoadingTenants && !tenantError && tenants.length === 0 && (
-              <div className="text-sm text-muted-foreground bg-muted p-3 rounded-md">
-                No active organizations are available for signup.
-              </div>
+            {!tenantsLoading && !tenantsError && tenants.length === 0 && (
+              <FieldError>No active organizations available for signup.</FieldError>
             )}
+            <FieldError>{errors.tenantId?.message}</FieldError>
+          </Field>
+        </FieldGroup>
 
-            {error && (
-              <div className="text-sm text-destructive bg-destructive/10 p-3 rounded-md">
-                {error}
-              </div>
-            )}
+        <Button
+          type="submit"
+          className="mt-5 w-full"
+          disabled={isSubmitting || tenantsLoading || !!tenantsError || tenants.length === 0}
+        >
+          {isSubmitting ? (
+            <>
+              <CircleNotch data-icon="inline-start" className="animate-spin" />
+              Creating account…
+            </>
+          ) : (
+            'Sign Up'
+          )}
+        </Button>
+      </form>
 
-            <Button
-              type="submit"
-              className="w-full"
-              disabled={isLoading || isLoadingTenants || Boolean(tenantError) || tenants.length === 0}
-            >
-              {isLoading ? 'Creating account...' : 'Create Account'}
-            </Button>
-          </form>
+      <Separator />
 
-          <div className="mt-4 text-center text-sm text-muted-foreground">
-            Already have an account?{' '}
-            <Link href="/login" className="text-accent hover:underline font-medium">
-              Sign in
-            </Link>
-          </div>
-        </CardContent>
-      </Card>
+      <p className="text-center text-sm text-white/40">
+        Already have an account?{' '}
+        <Link
+          href="/login"
+          className="font-semibold text-white/80 hover:text-white transition-colors"
+        >
+          Log in
+        </Link>
+      </p>
     </div>
   )
 }

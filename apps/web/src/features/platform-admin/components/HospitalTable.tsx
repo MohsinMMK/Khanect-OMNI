@@ -60,7 +60,7 @@ function HospitalRow({ hospital, onRefresh }: { hospital: Hospital; onRefresh: (
               onClick={() => setEditOpen(true)}
               aria-label="Edit hospital"
             >
-              <PencilSimple className="h-4 w-4" />
+              <PencilSimple data-icon="inline-start" />
             </Button>
 
             <Button
@@ -71,9 +71,9 @@ function HospitalRow({ hospital, onRefresh }: { hospital: Hospital; onRefresh: (
               aria-label={hospital.isActive ? 'Deactivate hospital' : 'Activate hospital'}
             >
               {hospital.isActive ? (
-                <XCircle className="h-4 w-4" />
+                <XCircle data-icon="inline-start" />
               ) : (
-                <CheckCircle className="h-4 w-4" />
+                <CheckCircle data-icon="inline-start" />
               )}
             </Button>
 
@@ -82,7 +82,7 @@ function HospitalRow({ hospital, onRefresh }: { hospital: Hospital; onRefresh: (
               className={cn(buttonVariants({ variant: 'ghost', size: 'sm' }))}
               aria-label="View hospital details"
             >
-              <ArrowRight className="h-4 w-4" />
+              <ArrowRight data-icon="inline-start" />
             </Link>
           </div>
         </TableCell>

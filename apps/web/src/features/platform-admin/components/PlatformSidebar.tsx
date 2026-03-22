@@ -7,13 +7,13 @@ import {
   Sidebar,
   SidebarContent,
   SidebarFooter,
+  SidebarGroup,
+  SidebarGroupContent,
+  SidebarGroupLabel,
   SidebarHeader,
   SidebarMenu,
-  SidebarMenuButton,
   SidebarMenuItem,
 } from '@/components/ui/sidebar'
-import { Badge } from '@/components/ui/badge'
-import { Button } from '@/components/ui/button'
 import { useSignOut } from '@/features/auth/hooks/useSignOut'
 import { cn } from '@/lib/utils'
 
@@ -28,63 +28,70 @@ export function PlatformSidebar() {
   const pathname = usePathname()
   const { signOut, isSigningOut } = useSignOut('/login')
 
+  const isActive = (href: string) =>
+    href === '/platform'
+      ? pathname === '/platform'
+      : pathname === href || pathname.startsWith(href + '/')
+
   return (
-    <Sidebar style={{ background: '#0a1209' }}>
-      <SidebarHeader className="px-4 py-4">
-        <div className="flex items-center gap-2.5">
-          <span className="flex size-7 shrink-0 items-center justify-center rounded-lg bg-primary text-primary-foreground text-xs font-bold">
+    <Sidebar collapsible="icon" className="border-r border-sidebar-border">
+      <SidebarHeader>
+        <div className="flex items-center gap-2 px-4 py-3">
+          <div className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary text-primary-foreground text-sm font-semibold">
             K
-          </span>
-          <span className="text-sm font-semibold text-white/90">Platform Admin</span>
-          <Badge
-            variant="secondary"
-            className="ml-auto shrink-0 text-[10px] font-medium px-1.5 py-0.5 bg-white/10 text-white/70 border-white/10"
-          >
-            Super Admin
-          </Badge>
+          </div>
+          <span className="font-semibold text-sidebar-foreground">Platform</span>
         </div>
       </SidebarHeader>
 
-      <SidebarContent className="px-2">
-        <SidebarMenu>
-          {NAV_ITEMS.map(({ label, icon: Icon, href }) => {
-            const isActive =
-              href === '/platform'
-                ? pathname === '/platform'
-                : pathname === href || pathname.startsWith(href + '/')
-
-            return (
-              <SidebarMenuItem key={href}>
-                <SidebarMenuButton
-                  isActive={isActive}
-                  render={
-                    <Link href={href}>
-                      <Icon size={16} weight={isActive ? 'fill' : 'regular'} />
-                      {label}
+      <SidebarContent>
+        <SidebarGroup>
+          <SidebarGroupLabel>Admin</SidebarGroupLabel>
+          <SidebarGroupContent>
+            <SidebarMenu className="gap-0">
+              {NAV_ITEMS.map(({ label, icon: Icon, href }) => {
+                const active = isActive(href)
+                return (
+                  <SidebarMenuItem key={href}>
+                    <Link
+                      href={href}
+                      className={cn(
+                        'flex items-center rounded-[10px] py-1 pl-3 pr-3 text-sm transition-all duration-200 ease-in-out w-full overflow-hidden',
+                        active
+                          ? 'text-sidebar-foreground'
+                          : 'text-sidebar-foreground/55 hover:bg-sidebar-accent/70 hover:text-sidebar-foreground'
+                      )}
+                    >
+                      <span
+                        className={cn(
+                          'inline-flex items-center justify-center rounded-md transition-all duration-200 shrink-0',
+                          active ? 'bg-sidebar-accent text-sidebar-foreground p-1' : 'p-1'
+                        )}
+                      >
+                        <Icon size={16} weight={active ? 'fill' : 'regular'} />
+                      </span>
+                      <span className={cn('ml-3 overflow-hidden whitespace-nowrap', active && 'font-medium')}>
+                        {label}
+                      </span>
                     </Link>
-                  }
-                  className={cn(
-                    'gap-2.5 text-white/60 hover:text-white hover:bg-white/8',
-                    isActive && 'bg-white/10 text-white font-medium'
-                  )}
-                />
-              </SidebarMenuItem>
-            )
-          })}
-        </SidebarMenu>
+                  </SidebarMenuItem>
+                )
+              })}
+            </SidebarMenu>
+          </SidebarGroupContent>
+        </SidebarGroup>
       </SidebarContent>
 
-      <SidebarFooter className="px-3 py-3">
-        <Button
-          variant="ghost"
-          size="sm"
-          className="w-full justify-start gap-2.5 text-white/50 hover:text-white hover:bg-white/8 px-2"
+      <SidebarFooter className="p-3">
+        <button
+          type="button"
           onClick={signOut}
           disabled={isSigningOut}
+          className="flex w-full cursor-pointer items-center gap-2 rounded-lg border border-sidebar-border bg-sidebar-accent/75 px-2 py-2 text-sm text-sidebar-foreground/75 transition-colors hover:bg-sidebar-accent hover:text-sidebar-foreground disabled:opacity-50"
         >
           <SignOut size={16} />
           {isSigningOut ? 'Signing out…' : 'Sign out'}
-        </Button>
+        </button>
       </SidebarFooter>
     </Sidebar>
   )

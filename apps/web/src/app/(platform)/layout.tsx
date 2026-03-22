@@ -3,13 +3,11 @@ import { PlatformSidebar } from '@/features/platform-admin/components/PlatformSi
 
 export default function PlatformLayout({ children }: { children: React.ReactNode }) {
   return (
-    <div className="dark" style={{ colorScheme: 'dark' }}>
-      <SidebarProvider>
-        <PlatformSidebar />
-        <SidebarInset style={{ background: '#0e1711' }}>
-          {children}
-        </SidebarInset>
-      </SidebarProvider>
-    </div>
+    <SidebarProvider>
+      <PlatformSidebar />
+      <SidebarInset className="bg-background">
+        {children}
+      </SidebarInset>
+    </SidebarProvider>
   )
 }

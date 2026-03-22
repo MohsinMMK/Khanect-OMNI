@@ -60,7 +60,7 @@ export function CreateHospitalDialog({ onSuccess }: Props) {
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger render={<Button />}>
-        <Plus className="mr-2 h-4 w-4" />
+        <Plus data-icon="inline-start" />
         Create Hospital
       </DialogTrigger>
       <DialogContent>
@@ -112,7 +112,7 @@ export function CreateHospitalDialog({ onSuccess }: Props) {
 
           <div className="mt-4 flex justify-end">
             <Button type="submit" disabled={isSubmitting}>
-              {isSubmitting && <CircleNotch className="mr-2 h-4 w-4 animate-spin" />}
+              {isSubmitting && <CircleNotch data-icon="inline-start" className="animate-spin" />}
               Create Hospital
             </Button>
           </div>
