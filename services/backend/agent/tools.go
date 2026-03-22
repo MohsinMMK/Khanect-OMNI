@@ -170,5 +170,12 @@ func defaultTools() []ToolDefinition {
 		{Name: "check_abdm_status", Description: "Verify ABDM integration compliance and Health ID linkage", AgentType: "compliance", ReadOnly: true, Category: "compliance", RiskLevel: "medium", SafetyTags: []string{"read_only", "compliance", "abdm"}, TimeoutSeconds: 30},
 		{Name: "generate_compliance_report", Description: "Generate comprehensive compliance audit report", AgentType: "compliance", AllowedRoles: []CompatRole{CompatRoleAdmin}, ReadOnly: false, Category: "compliance", RiskLevel: "high", SafetyTags: []string{"mutation", "compliance", "report"}, TimeoutSeconds: 30},
 		{Name: "run_compliance_audit", Description: "Run a compliance audit and generate remediation items", AgentType: "compliance", AllowedRoles: []CompatRole{CompatRoleAdmin}, ReadOnly: false, Category: "compliance", RiskLevel: "high", SafetyTags: []string{"mutation", "compliance"}, TimeoutSeconds: 30},
+
+		// ABDM clinical-read tools — provider and admin only, read-only.
+		// These tools surface ABDM-backed health records when the patient is linked
+		// and consent is active. They do not perform writes or trigger exchanges.
+		{Name: "get_abdm_health_records", Description: "Retrieve ABDM-backed health records for a linked patient with active consent. Returns structured FHIR records or a pending summary if records are still syncing.", AgentType: "clinical", AllowedRoles: []CompatRole{CompatRoleProvider, CompatRoleAdmin}, ReadOnly: true, Category: "abdm_clinical", RiskLevel: "medium", SafetyTags: []string{"read_only", "clinical", "abdm"}, TimeoutSeconds: 60},
+		{Name: "get_abdm_record_status", Description: "Get the current ABDM record retrieval status for a patient, including sync progress and expected completion context.", AgentType: "clinical", AllowedRoles: []CompatRole{CompatRoleProvider, CompatRoleAdmin}, ReadOnly: true, Category: "abdm_clinical", RiskLevel: "low", SafetyTags: []string{"read_only", "clinical", "abdm"}, TimeoutSeconds: 30},
+		{Name: "get_abdm_consent_state", Description: "Get the ABDM consent state for a patient, including grant status, scope, and expiry context relevant to clinical record access.", AgentType: "clinical", AllowedRoles: []CompatRole{CompatRoleProvider, CompatRoleAdmin}, ReadOnly: true, Category: "abdm_clinical", RiskLevel: "low", SafetyTags: []string{"read_only", "clinical", "abdm", "consent"}, TimeoutSeconds: 30},
 	}
 }
