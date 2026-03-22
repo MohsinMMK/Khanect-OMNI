@@ -2,9 +2,9 @@
 gsd_state_version: 1.0
 milestone: v2.17
 milestone_name: Production Auth, Voice & ABDM
-status: verifying
+status: planning
 stopped_at: Completed Phase 21, Plan 04 - ABDM Clinical Agent Tool Exposure
-last_updated: "2026-03-22T17:58:05.302Z"
+last_updated: "2026-03-22T20:55:32.008Z"
 progress:
   total_phases: 5
   completed_phases: 3
@@ -24,8 +24,8 @@ See: .planning/PROJECT.md (updated 2026-03-20)
 ## Position
 
 **Milestone:** v2.17 Production Auth, Voice & ABDM
-**Phase:** 20
-**Status:** Code complete, CI verified, human checkpoint pending
+**Phase:** 22
+**Status:** Ready to plan
 
 ## Phase Structure
 
