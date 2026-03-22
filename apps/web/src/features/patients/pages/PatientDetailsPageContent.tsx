@@ -19,6 +19,7 @@ import {
   VisitSummary,
   WeightChart,
 } from '@/features/patients/components'
+import { PatientAbdmCard } from '@/features/patients/components/abdm/PatientAbdmCard'
 
 interface PatientDetailsPageContentProps {
   patientId: string
@@ -77,6 +78,13 @@ export function PatientDetailsPageContent({
           />
           <PatientAllergiesCard />
           <PatientHistoryCard />
+          <PatientAbdmCard
+            patientId={patientId}
+            status={{
+              patient_id: patientId,
+              status: 'unlinked',
+            }}
+          />
         </aside>
 
         <main className="flex flex-col">
