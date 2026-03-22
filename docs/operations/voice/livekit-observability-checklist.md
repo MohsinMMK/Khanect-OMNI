@@ -1,240 +1,207 @@
-# LiveKit Observability Smoke Checklist
+# LiveKit Observability Smoke Checklist - Phase 20
 
-**Purpose:** Validate LiveKit voice observability is functioning correctly after staging deployment.
-**Scope:** Post-staging call verification for operators before production rollout.
-**Android-first validation:** This checklist aligns with the Phase 20 Android-first device testing bar.
-
----
-
-## Pre-Flight
-
-- [ ] Confirm `AGENT_PROMETHEUS_ENABLED=true` is set in backend deployment
-- [ ] Confirm LiveKit server is exposing metrics on port 6789
-- [ ] Confirm Prometheus is scraping both `livekit-server` and `khanect-agent-voice` jobs
-- [ ] Open Grafana dashboard: **Khanect Voice / LiveKit Health** (UID: `khanect-livekit-voice`)
+> **Purpose:** Validate LiveKit voice observability is fully operational before production pilot.  
+> **Prerequisites:** LiveKit server deployed, Prometheus scraping, Grafana dashboard imported.  
+> **Device:** Android phone with Expo development build (per Phase 20 Android-first validation bar).
 
 ---
 
-## Checklist: Post-Staging Call Verification
+## Pre-Flight Checks
 
-Execute this checklist after completing one voice call through the staging Android development build.
+Before starting voice tests, confirm the infrastructure is ready:
 
-### Section A: Grafana Dashboard Panel Verification
+| Check | Command/Query | Expected Result |
+|-------|---------------|-----------------|
+| LiveKit pod running | `kubectl get pods -n livekit` | 1+ pods in `Running` state |
+| Prometheus scraping | `kubectl get servicemonitor -n monitoring livekit-metrics` | ServiceMonitor exists |
+| Dashboard imported | Grafana UI → Dashboards → "LiveKit Voice Health" | Dashboard loads without errors |
+| Alert rules active | `kubectl get prometheusrule -n monitoring livekit-alerts` | PrometheusRule exists |
 
-#### Row 1: Service Health Stats (Top row)
+---
 
-| Panel | Expected | Action |
-|-------|----------|--------|
-| Voice Service Health | Both `LiveKit Server` and `Backend Voice` show **1** (green) | Screenshot if not green |
-| Active Voice Sessions | Value ≥ 1 during call, returns to 0 after disconnect | Verify gauge moves during call |
-| Active LiveKit Rooms | `Active Rooms` ≥ 1 during call | Verify rooms count matches sessions |
-| Participants | `Total Participants` = 2 (patient + agent) during call | Verify participant count |
+## Test 1: Booking Flow Validation
 
-#### Row 2: Session & Room Lifecycle
+**Goal:** Verify a complete booking voice call generates expected metrics and no alerts fire.
 
-| Panel | Expected | Action |
-|-------|----------|--------|
-| Session Outcomes | Line for `success` or `booking_confirmed` trending up | Capture if outcomes show `failed` or `error` |
-| Room Lifecycle | Both `Started` and `Ended` lines showing activity | Verify rate matches call volume |
+### Steps
 
-#### Row 3: Reconnects & Escalations
+1. **Start voice call** on Android app
+2. **Complete a booking** (e.g., "Book an appointment for tomorrow at 10am")
+3. **End call normally** (say "thank you" or tap end call)
 
-| Panel | Expected | Action |
-|-------|----------|--------|
-| LiveKit Reconnections | Lines flat at 0 during normal operation | **BLOCKER** if `attempt` > 0 without `success` |
-| Escalations & P0 | Lines flat at 0 during normal booking flow | Screenshot if `P0 Emergency` > 0 |
+### Grafana Verification
 
-### Section B: Metrics Query Verification
+Query these panels in the "LiveKit Voice Health" dashboard immediately after the call:
 
-Run these PromQL queries in Grafana Explore and verify results:
+| Panel | Query/Metric | Expected Pattern |
+|-------|--------------|------------------|
+| Active Voice Sessions | `khanect_agent_livekit_active_rooms` | Starts at 0 → 1 → 0 |
+| Room Join Rate | `khanect_agent_livekit_room_joins_total{status="success"}` | Increments by 1 |
+| Audio Publish Failures | `khanect_agent_livekit_audio_publish_failures_total` | Remains at 0 |
+| Room Disconnect Reasons | `khanect_agent_livekit_room_disconnects_total` | One entry with `reason="normal"` |
+| Voice Sessions | `khanect_agent_voice_sessions_total{outcome="success"}` | Increments by 1 |
+| Escalation Rate | `khanect_agent_escalations_total` | No change (or < 10%) |
 
-#### Query 1: Active Sessions
+### Screenshot Checklist
+
+Capture the following dashboard sections:
+
+- [ ] **Panel 1-3:** Active Sessions, Room Join Rate, Audio Failures (top row)
+- [ ] **Panel 7:** Voice Sessions Over Time (shows the completed session)
+- [ ] **Panel 9:** P0 Emergency Triggers (should show 0)
+
+---
+
+## Test 2: Reconnect Recovery Validation
+
+**Goal:** Verify network transitions trigger reconnect metrics and session continuity is maintained.
+
+### Steps
+
+1. **Start voice call** on Android app (WiFi)
+2. **Trigger reconnect:** Disable WiFi → switch to 4G
+3. **Wait 5-10 seconds** for reconnect
+4. **Trigger second reconnect:** Re-enable WiFi
+5. **Complete booking** or end call normally
+
+### Grafana Verification
+
+| Panel | Query/Metric | Expected Pattern |
+|-------|--------------|------------------|
+| Reconnection Activity | `khanect_agent_livekit_reconnects_total{outcome="attempt"}` | 2+ increments |
+| Reconnection Success | `khanect_agent_livekit_reconnects_total{outcome="success"}` | 2+ increments |
+| Active Voice Sessions | `khanect_agent_livekit_active_rooms` | Stays at 1 (doesn't drop to 0) |
+| Escalation Rate | `khanect_agent_escalations_total` | No significant increase |
+| Room Disconnect Reasons | `khanect_agent_livekit_room_disconnects_total` | No new entries during reconnect |
+
+### Alert Verification
+
+During reconnect test, these alerts must NOT fire:
+
+| Alert | Severity | Check |
+|-------|----------|-------|
+| `LiveKitHighDisconnectRate` | warning | Should not trigger |
+| `LiveKitHighReconnectRate` | warning | May trigger (expected) |
+| `LiveKitAudioPublishFailureRate` | critical | Must NOT trigger |
+| `LiveKitRoomJoinFailureRate` | warning | Must NOT trigger |
+
+### Screenshot Checklist
+
+- [ ] **Panel 4:** Reconnection Activity (shows attempt + success lines)
+- [ ] **Panel 1:** Active Voice Sessions (flat line at 1, no drops)
+- [ ] **Panel 5:** Room Disconnect Reasons (no spikes during test)
+
+---
+
+## Test 3: Language Coverage (English, Hindi, Telugu)
+
+**Goal:** Verify voice sessions work across all P0-supported languages and generate language-tagged metrics.
+
+### Steps
+
+For each language:
+1. Start voice call
+2. Speak in the target language (e.g., "नमस्ते" for Hindi, "నమస్కారం" for Telugu)
+3. Complete a simple booking or information request
+4. End call
+
+### Metric Verification
+
+| Language | Session Metric | Language Label |
+|----------|---------------|----------------|
+| English | `khanect_agent_voice_sessions_total` | `language="en"` |
+| Hindi | `khanect_agent_voice_sessions_total` | `language="hi"` |
+| Telugu | `khanect_agent_voice_sessions_total` | `language="te"` |
+
+Verify query:
 ```promql
-sum(khanect_agent_active_sessions)
+sum by (language) (khanect_agent_voice_sessions_total[1h])
 ```
-- [ ] Returns ≥ 1 during active call
-- [ ] Returns 0 when no calls active
 
-#### Query 2: Room Joins
-```promql
-sum by (status) (rate(khanect_agent_livekit_room_joins_total[5m]))
-```
-- [ ] Shows `success` rate > 0 after successful call
-- [ ] No `failed` entries
-
-#### Query 3: Audio Publish Health
-```promql
-sum(rate(khanect_agent_livekit_audio_publish_failures_total[5m]))
-```
-- [ ] Returns 0 (no failures)
-- [ ] **BLOCKER** if > 0 (indicates CGO/libopus issue)
-
-#### Query 4: Session Duration
-```promql
-histogram_quantile(0.95, sum by (le) (rate(khanect_agent_request_duration_seconds_bucket{operation=\"voice_pipeline\"}[5m])))
-```
-- [ ] Returns reasonable duration (< 30s per turn)
-
-### Section C: Alert Verification
-
-Check Alertmanager or Grafana alerts panel:
-
-| Alert | Expected State | Action if Firing |
-|-------|----------------|------------------|
-| `LiveKitServerScrapeFailed` | **Green** (not firing) | CRITICAL: Fix scrape config |
-| `KhanectBackendVoiceScrapeFailed` | **Green** (not firing) | Fix backend metrics endpoint |
-| `KhanectVoiceHighEscalationRate` | **Green** (not firing) | Review if > 30% escalate |
-| `KhanectVoiceAudioPublishFailures` | **Green** (not firing) | **BLOCKER**: Fix audio build |
-| `KhanectVoiceReconnectionStorm` | **Green** (not firing) | Investigate network stability |
+Expected: All three languages appear with non-zero counts.
 
 ---
 
-## Checklist: Booking Flow Panel Verification
+## Test 4: Alert Conditions (Negative Testing)
 
-After completing a **successful booking** through voice:
+**Goal:** Verify alerts trigger under failure conditions and are actionable.
 
-- [ ] **Session Outcomes panel**: Shows `booking_confirmed` line increase
-- [ ] **Tool Call Rate panel**: Shows `search_appointments`, `book_appointment` activity
-- [ ] **Active Sessions panel**: Returns to 0 within 30 seconds of call end
-- [ ] **Room Lifecycle panel**: Shows matching start/end events
+### Simulate Audio Publish Failure
 
----
+This requires backend testing with audio disabled or network blocked:
 
-## Checklist: Reconnect Recovery Verification
+| Condition | Expected Alert | Verification |
+|-----------|---------------|--------------|
+| Block UDP 7881 (LiveKit RTC) | `LiveKitAudioPublishFailureRate` fires | Check Alertmanager |
+| Stop LiveKit server | `LiveKitMetricsScrapeFailure` fires | Check Alertmanager |
+| Simulate 50%+ failed joins | `LiveKitRoomJoinFailureRate` fires | Manual test only |
 
-After testing **reconnect recovery** (toggle airplane mode briefly):
+### Alert Response Checklist
 
-- [ ] **LiveKit Reconnections panel**: Shows `attempt` spike followed by `success`
-- [ ] **Active Sessions panel**: Maintains 1 (no session drop)
-- [ ] **Room Disconnects panel**: No `disconnected` spike during recovery
-- [ ] **Alert Status**: No `KhanectVoiceReconnectionStorm` firing
+For each triggered alert, verify:
 
----
-
-## Screenshot Capture Checklist
-
-Capture the following screenshots for phase evidence:
-
-1. [ ] **Dashboard Overview**: Full dashboard during active call
-2. [ ] **Service Health**: Top row showing all green
-3. [ ] **Session Outcomes**: Panel showing successful outcomes
-4. [ ] **Alerts Table**: Showing no critical alerts firing
-5. [ ] **PromQL Results**: Query 1-3 results from Explore
+- [ ] Alert appears in Alertmanager UI
+- [ ] Alert has correct severity label
+- [ ] Alert includes `tenant_hash` label (privacy-compliant)
+- [ ] Runbook URL is accessible
+- [ ] Alert auto-resolves when condition clears
 
 ---
 
-## Alert Condition Reference
+## Dashboard Panel Reference
 
-### Immediate Blockers (Rollback Required)
-
-These conditions require immediate rollback and investigation:
-
-| Condition | Meaning | Response |
-|-----------|---------|----------|
-| `KhanectVoiceAudioPublishFailures` > 0 | TTS audio not reaching patients | Verify `livekit_audio` build tag, libopus dependency |
-| `LiveKitServerScrapeFailed` firing | Cannot monitor media plane | Check LiveKit server health, network policy |
-| No metrics after 5m with active calls | Prometheus scrape broken | Check `AGENT_PROMETHEUS_ENABLED`, pod labels |
-
-### Warning Conditions (Investigate)
-
-These conditions warrant investigation but don't block rollout:
-
-| Condition | Threshold | Investigation |
-|-----------|-----------|---------------|
-| `KhanectVoiceReconnectionStorm` | > 0.5/sec | Network stability, TURN server health |
-| `KhanectVoiceHighEscalationRate` | > 30% | Voice flow issues, STT/TTS quality |
-| `KhanectVoiceHighLatency` | p99 > 5s | Pipeline performance, resource constraints |
-| `KhanectVoiceCircuitBreakerOpen` | State = 1 | STT/TTS service availability |
+| Panel ID | Name | Purpose | Booking Test | Reconnect Test |
+|----------|------|---------|--------------|----------------|
+| 1 | Active Voice Sessions | Current sessions | ✅ | ✅ |
+| 2 | Room Join Rate | Join success/failure | ✅ | - |
+| 3 | Audio Publish Failures | Critical TTS health | ✅ | ✅ |
+| 4 | Reconnection Activity | Reconnect patterns | - | ✅ |
+| 5 | Room Disconnect Reasons | Why sessions end | ✅ | ✅ |
+| 6 | Escalation Rate | Human handoff rate | ✅ | ✅ |
+| 7 | Voice Sessions Over Time | Session outcomes | ✅ | - |
+| 8 | Circuit Breaker State | STT/TTS health | - | - |
+| 9 | P0 Emergency Triggers | Safety monitoring | ✅ | ✅ |
+| 10 | Request Latency | Backend performance | - | - |
+| 11 | Tool Call Rate | Agent tool usage | - | - |
+| 12 | Booking Verification Panel | Test guidance | ✅ | - |
+| 13 | Reconnect Verification Panel | Test guidance | - | ✅ |
 
 ---
 
-## Language-Specific Verification
+## Success Criteria
 
-Per Phase 20 requirements, validate each supported language:
+Phase 20 observability is **READY** when:
 
-| Language | Booking Flow | Reconnect Test | Screenshot |
-|----------|--------------|----------------|------------|
-| English (en) | [ ] | [ ] | [ ] |
-| Hindi (hi) | [ ] | [ ] | [ ] |
-| Telugu (te) | [ ] | [ ] | [ ] |
+- [ ] Booking test: All metrics increment correctly, no critical alerts
+- [ ] Reconnect test: Active sessions remain stable, reconnect metrics increment
+- [ ] Language test: All three P0 languages show session counts
+- [ ] Screenshots captured for all 6 required panels
+- [ ] Alert rules verified to fire and auto-resolve
+- [ ] Dashboard loads in < 3 seconds with 1 hour time range
 
----
+## Failure Criteria (Blockers)
 
-## Network Condition Verification
+STOP and escalate if:
 
-Per Phase 20 requirements, validate on both network types:
-
-| Condition | Booking Flow | Reconnect Test | Recording |
-|-----------|--------------|----------------|-----------|
-| Wi-Fi | [ ] | [ ] | [ ] |
-| 4G/Cellular | [ ] | [ ] | [ ] |
-
----
-
-## Sign-Off
-
-**Operator:** ___________________
-
-**Date:** ___________________
-
-**Environment:** Staging / Production (pilot)
-
-**Test Device:** Android (model: _____________) / iPhone
-
-### Evidence Package
-
-- [ ] Screenshots captured (5 required)
-- [ ] Screen/audio recordings (if applicable)
-- [ ] Grafana dashboard link: ___________________
-- [ ] PromQL query results exported
-
-### Go/No-Go Decision
-
-| Criteria | Status |
-|----------|--------|
-| No blocker alerts firing | [ ] PASS / [ ] FAIL |
-| All panels showing expected data | [ ] PASS / [ ] FAIL |
-| Booking flow verified in all languages | [ ] PASS / [ ] FAIL |
-| Reconnect recovery verified | [ ] PASS / [ ] FAIL |
-| Screenshots captured | [ ] PASS / [ ] FAIL |
-
-**Overall:** [ ] **GO** for production pilot / [ ] **NO-GO** (investigate blockers)
+- [ ] `LiveKitAudioPublishFailureRate` alert fires during normal operation
+- [ ] Active sessions metric doesn't match actual voice sessions
+- [ ] Reconnect success rate < 70% (more attempts than successes)
+- [ ] Dashboard shows "No data" for any panel during active calls
+- [ ] Alert rules fail to fire when conditions are simulated
 
 ---
 
-## Quick Reference: Metric Names
+## Post-Test Documentation
 
-### Backend Voice Metrics (khanect_agent_*)
+After completing all tests:
 
-| Metric | Type | Description |
-|--------|------|-------------|
-| `khanect_agent_voice_sessions_total` | Counter | Sessions by tenant, language, outcome |
-| `khanect_agent_active_sessions` | Gauge | Currently active sessions |
-| `khanect_agent_escalations_total` | Counter | Escalations by reason |
-| `khanect_agent_p0_triggers_total` | Counter | Emergency keyword triggers |
-| `khanect_agent_livekit_room_joins_total` | Counter | Room join attempts by status |
-| `khanect_agent_livekit_room_disconnects_total` | Counter | Disconnects by reason |
-| `khanect_agent_livekit_reconnects_total` | Counter | Reconnection attempts by outcome |
-| `khanect_agent_livekit_audio_publish_failures_total` | Counter | Audio publish failures |
-| `khanect_agent_livekit_active_rooms` | Gauge | Rooms tracked by backend |
-| `khanect_agent_circuit_breaker_state` | Gauge | 0=closed, 1=open, 2=half-open |
-
-### LiveKit Server Metrics (livekit_*)
-
-| Metric | Type | Description |
-|--------|------|-------------|
-| `livekit_room_num` | Gauge | Active rooms |
-| `livekit_participant_num` | Gauge | Active participants |
-| `livekit_room_started_total` | Counter | Rooms created |
-| `livekit_room_ended_total` | Counter | Rooms ended |
-| `livekit_track_publish_counter_total` | Counter | Tracks published |
-| `livekit_track_subscribe_counter_total` | Counter | Tracks subscribed |
+1. **Upload screenshots** to `.planning/phases/20-livekit-cloud-production/evidence/`
+2. **Save dashboard snapshot** in Grafana (Share → Snapshot)
+3. **Record any anomalies** in this checklist with timestamps
+4. **Sign off** with operator name and date
 
 ---
 
-## Related Documentation
-
-- Phase 20 Context: `.planning/phases/20-livekit-cloud-production/20-CONTEXT.md`
-- Research Notes: `.planning/phases/20-livekit-cloud-production/20-RESEARCH.md`
-- Validation Strategy: `.planning/phases/20-livekit-cloud-production/20-VALIDATION.md`
-- Runbook: `infra/livekit/README.md`
+*Checklist version: 20-03  
+Aligned with: Phase 20 Android-first validation bar  
+Last updated: 2026-03-22*
