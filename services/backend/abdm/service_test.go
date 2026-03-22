@@ -15,6 +15,171 @@ import (
 	"github.com/google/uuid"
 )
 
+func TestABHALinking(t *testing.T) {
+	ctx := context.Background()
+	repo := newMockRepository()
+	service := &Service{
+		repo: repo,
+		config: &ABDMConfig{
+			CMSuffix: "@sbx",
+		},
+	}
+
+	tenantID := uuid.New()
+	patientID := uuid.New()
+	userID := uuid.New()
+
+	tx, err := service.DiscoverLinkAuthModes(ctx, tenantID, userID, &LinkAuthModeRequest{
+		PatientID:  patientID,
+		ABHANumber: "123456789012",
+	})
+	if err != nil {
+		t.Fatalf("DiscoverLinkAuthModes() error = %v", err)
+	}
+	if len(tx.AuthModes) == 0 {
+		t.Fatal("DiscoverLinkAuthModes() returned no auth modes")
+	}
+
+	otpInit, err := service.InitiateABHALinkOTP(ctx, tenantID, userID, &InitiateLinkOTPRequest{
+		PatientID:  patientID,
+		ABHANumber: "123456789012",
+		AuthMode:   tx.AuthModes[0],
+	})
+	if err != nil {
+		t.Fatalf("InitiateABHALinkOTP() error = %v", err)
+	}
+	if otpInit.TransactionID == "" {
+		t.Fatal("InitiateABHALinkOTP() returned empty transaction ID")
+	}
+
+	otpSubmit, err := service.SubmitABHALinkOTP(ctx, tenantID, userID, &SubmitLinkOTPRequest{
+		PatientID:      patientID,
+		TransactionID:  otpInit.TransactionID,
+		OTP:            "123456",
+	})
+	if err != nil {
+		t.Fatalf("SubmitABHALinkOTP() error = %v", err)
+	}
+	if otpSubmit.LinkReference == "" {
+		t.Fatal("SubmitABHALinkOTP() returned empty link reference")
+	}
+
+	linked, err := service.ConfirmABHALink(ctx, tenantID, userID, &ConfirmLinkRequest{
+		PatientID:     patientID,
+		TransactionID: otpInit.TransactionID,
+		LinkReference: otpSubmit.LinkReference,
+	})
+	if err != nil {
+		t.Fatalf("ConfirmABHALink() error = %v", err)
+	}
+	if linked.ABHARecord == nil {
+		t.Fatal("ConfirmABHALink() did not persist an ABHA record")
+	}
+	if linked.ABHARecord.ABHAAddress != "123456789012@sbx" {
+		t.Fatalf("ConfirmABHALink() ABHAAddress = %q", linked.ABHARecord.ABHAAddress)
+	}
+	if linked.ABHARecord.LinkTransactionID != otpInit.TransactionID {
+		t.Fatalf("ConfirmABHALink() LinkTransactionID = %q", linked.ABHARecord.LinkTransactionID)
+	}
+}
+
+func TestABDMReadModel(t *testing.T) {
+	now := time.Now()
+	patientID := uuid.New()
+	tenantID := uuid.New()
+
+	tests := []struct {
+		name    string
+		record   *ABHARecord
+		consent  *ConsentArtifact
+		want    ABDMPatientStatus
+	}{
+		{
+			name: "unlinked",
+			want: ABDMPatientStatus{PatientID: patientID, Status: ABDMStatusUnlinked},
+		},
+		{
+			name: "linking",
+			record: &ABHARecord{
+				PatientID:          patientID,
+				TenantID:           tenantID,
+				ABHANumber:         "123456789012",
+				Status:             "LINKING",
+				LinkTransactionID:  "txn-1",
+				LinkAuthMethods:    []string{"MOBILE_OTP"},
+				LinkAttemptedAt:    &now,
+			},
+			want: ABDMPatientStatus{PatientID: patientID, Status: ABDMStatusLinking},
+		},
+		{
+			name: "consent pending",
+			record: &ABHARecord{
+				PatientID:    patientID,
+				TenantID:     tenantID,
+				ABHANumber:   "123456789012",
+				ABHAAddress:  "123456789012@sbx",
+				Status:       "LINKED",
+			},
+			consent: &ConsentArtifact{
+				PatientID: patientID,
+				Status:    ConsentStatusRequested,
+			},
+			want: ABDMPatientStatus{PatientID: patientID, Status: ABDMStatusConsentPending},
+		},
+		{
+			name: "records syncing",
+			record: &ABHARecord{
+				PatientID:   patientID,
+				TenantID:    tenantID,
+				ABHANumber:  "123456789012",
+				ABHAAddress: "123456789012@sbx",
+				Status:      "LINKED",
+			},
+			consent: &ConsentArtifact{
+				PatientID: patientID,
+				Status:    ConsentStatusGranted,
+			},
+			want: ABDMPatientStatus{PatientID: patientID, Status: ABDMStatusRecordsSyncing},
+		},
+		{
+			name: "ready",
+			record: &ABHARecord{
+				PatientID:        patientID,
+				TenantID:         tenantID,
+				ABHANumber:       "123456789012",
+				ABHAAddress:      "123456789012@sbx",
+				Status:           "LINKED",
+				RecordsSyncedAt:  &now,
+			},
+			consent: &ConsentArtifact{
+				PatientID: patientID,
+				Status:    ConsentStatusGranted,
+			},
+			want: ABDMPatientStatus{PatientID: patientID, Status: ABDMStatusReady},
+		},
+		{
+			name: "error",
+			record: &ABHARecord{
+				PatientID:       patientID,
+				TenantID:        tenantID,
+				ABHANumber:      "123456789012",
+				Status:          "ERROR",
+				LastError:       "gateway timeout",
+			},
+			want: ABDMPatientStatus{PatientID: patientID, Status: ABDMStatusError},
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			status := ProjectABDMPatientStatus(tt.record, tt.consent)
+			if status.Status != tt.want.Status {
+				t.Fatalf("ProjectABDMPatientStatus().Status = %q, want %q", status.Status, tt.want.Status)
+			}
+		})
+	}
+}
+
 // Mock Repository for testing
 type mockRepository struct {
 	abhaRecords      map[uuid.UUID]*ABHARecord
