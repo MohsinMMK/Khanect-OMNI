@@ -74,7 +74,6 @@ function abdmStatusLabel(status: AbdmPatientStatus['status']): string {
 }
 
 export function PatientAbdmCard({
-  patientId: _patientId,
   status,
   consentRequest,
   onCreateConsent,
