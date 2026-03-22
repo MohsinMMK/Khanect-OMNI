@@ -24,6 +24,7 @@ type fakeVoiceSessionManager struct {
 	cleanupCalls    int
 	cleanupReasons  []string
 	cleanupSignalCh chan struct{}
+	createErr       error
 }
 
 func newFakeVoiceSessionManager() *fakeVoiceSessionManager {
@@ -34,6 +35,9 @@ func newFakeVoiceSessionManager() *fakeVoiceSessionManager {
 }
 
 func (m *fakeVoiceSessionManager) CreateSession(_ context.Context, tenantID uuid.UUID, userID, correlationID string, _ json.RawMessage) (*VoiceSession, error) {
+	if m.createErr != nil {
+		return nil, m.createErr
+	}
 	m.mu.Lock()
 	defer m.mu.Unlock()
 
@@ -340,6 +344,82 @@ func splitByDot(s string) []string {
 		parts = append(parts, current)
 	}
 	return parts
+}
+
+// --- Voice Availability Error Tests ---
+
+func TestNewVoiceError(t *testing.T) {
+	err := newVoiceError(VoiceNotEnabled, "Voice not available", false)
+	assert.Equal(t, VoiceNotEnabled, err.Code)
+	assert.Equal(t, "Voice not available", err.Message)
+	assert.False(t, err.Recoverable)
+	assert.Nil(t, err.RetryAfter)
+	assert.Nil(t, err.HandoffOptions)
+}
+
+func TestVoiceErrorWithHandoffOptions(t *testing.T) {
+	options := []HandoffOption{
+		{Type: "reception", Label: "Contact Reception", Action: "navigate:/reception"},
+	}
+	err := newVoiceError(VoiceUnavailable, "Service down", true).withHandoffOptions(options)
+	assert.Equal(t, options, err.HandoffOptions)
+}
+
+func TestVoiceErrorWithRetryAfter(t *testing.T) {
+	err := newVoiceError(VoiceUnavailable, "Rate limited", true).withRetryAfter(30)
+	assert.NotNil(t, err.RetryAfter)
+	assert.Equal(t, 30, *err.RetryAfter)
+}
+
+func TestStandardHandoffOptions(t *testing.T) {
+	options := standardHandoffOptions()
+	assert.Len(t, options, 2)
+	assert.Equal(t, "reception", options[0].Type)
+	assert.Equal(t, "emergency", options[1].Type)
+}
+
+func TestCreateVoiceToken_NoLiveKitConfig(t *testing.T) {
+	service := &Service{
+		livekitConfig: nil,
+		featureFlags:  nil,
+	}
+
+	identity := &Identity{
+		TenantID: "e62c5952-b470-47a2-a982-f107f1dd0ca0",
+		UserID:   "patient-123",
+	}
+
+	response, voiceErr, internalErr := service.createVoiceToken(context.Background(), identity, nil)
+
+	assert.Nil(t, response)
+	assert.Nil(t, internalErr)
+	assert.NotNil(t, voiceErr)
+	assert.Equal(t, VoiceUnavailable, voiceErr.Code)
+	assert.True(t, voiceErr.Recoverable)
+	assert.NotNil(t, voiceErr.HandoffOptions)
+}
+
+func TestCreateVoiceToken_InvalidTenant(t *testing.T) {
+	service := &Service{
+		livekitConfig: &LiveKitConfig{
+			URL:       "wss://test.livekit.cloud",
+			APIKey:    "test",
+			APISecret: "test",
+		},
+	}
+
+	identity := &Identity{
+		TenantID: "invalid-uuid",
+		UserID:   "patient-123",
+	}
+
+	response, voiceErr, internalErr := service.createVoiceToken(context.Background(), identity, nil)
+
+	assert.Nil(t, response)
+	assert.Nil(t, internalErr)
+	assert.NotNil(t, voiceErr)
+	assert.Equal(t, AuthRequired, voiceErr.Code)
+	assert.False(t, voiceErr.Recoverable)
 }
 
 // --- Voice Pipeline Tests ---
@@ -674,4 +754,78 @@ func TestProcessAudioLoop_InactivityTimeout(t *testing.T) {
 	assert.Greater(t, sessionManager.cleanupCalls, 0, "session should be cleaned up on timeout")
 	assert.Contains(t, sessionManager.cleanupReasons, "inactivity_timeout")
 	sessionManager.mu.Unlock()
+}
+
+// --- Voice Availability Integration Tests ---
+
+func TestVoiceTokenErrorResponseStructure(t *testing.T) {
+	// Test that error responses have the correct structure for client parsing
+	payload := VoiceErrorPayload{
+		Code:        VoiceNotEnabled,
+		Message:     "Voice not enabled for tenant",
+		Recoverable: false,
+		HandoffOptions: []HandoffOption{
+			{Type: "reception", Label: "Contact Reception", Action: "navigate:/reception"},
+		},
+	}
+
+	response := VoiceTokenErrorResponse{Error: payload}
+	
+	// Verify structure can be serialized
+	data, err := json.Marshal(response)
+	require.NoError(t, err)
+
+	// Verify structure can be deserialized
+	var parsed VoiceTokenErrorResponse
+	err = json.Unmarshal(data, &parsed)
+	require.NoError(t, err)
+	
+	assert.Equal(t, VoiceNotEnabled, parsed.Error.Code)
+	assert.Equal(t, "Voice not enabled for tenant", parsed.Error.Message)
+	assert.False(t, parsed.Error.Recoverable)
+	assert.Len(t, parsed.Error.HandoffOptions, 1)
+	assert.Equal(t, "reception", parsed.Error.HandoffOptions[0].Type)
+}
+
+func TestVoiceAvailabilityCodesAreDistinct(t *testing.T) {
+	codes := []VoiceAvailabilityCode{
+		VoiceNotEnabled,
+		VoiceUnavailable,
+		ReconnectRequired,
+		HandoffRequired,
+		AuthRequired,
+		RateLimited,
+		UnknownError,
+	}
+
+	// Verify all codes are unique
+	seen := make(map[VoiceAvailabilityCode]bool)
+	for _, code := range codes {
+		assert.False(t, seen[code], "code %s should be unique", code)
+		seen[code] = true
+	}
+}
+
+func TestServiceIsVoiceEnabledForTenant_WithNilFeatureFlags(t *testing.T) {
+	service := &Service{
+		livekitConfig: &LiveKitConfig{
+			URL:       "wss://test",
+			APIKey:    "key",
+			APISecret: "secret",
+		},
+		featureFlags: nil,
+	}
+
+	// With nil feature flags, should default to enabled if livekitConfig is present
+	assert.True(t, service.isVoiceEnabledForTenant("any-tenant"))
+}
+
+func TestServiceIsVoiceEnabledForTenant_WithNilLiveKitConfig(t *testing.T) {
+	service := &Service{
+		livekitConfig: nil,
+		featureFlags:  nil,
+	}
+
+	// Without livekitConfig, should be disabled
+	assert.False(t, service.isVoiceEnabledForTenant("any-tenant"))
 }

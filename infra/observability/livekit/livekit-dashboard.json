@@ -1,0 +1,379 @@
+{
+  "dashboard": {
+    "id": null,
+    "uid": "khanect-livekit-voice",
+    "title": "Khanect Voice / LiveKit Health",
+    "tags": ["voice", "livekit", "webrtc", "production"],
+    "timezone": "Asia/Kolkata",
+    "schemaVersion": 36,
+    "version": 1,
+    "refresh": "30s",
+    "time": {
+      "from": "now-1h",
+      "to": "now"
+    },
+    "templating": {
+      "list": [
+        {
+          "name": "namespace",
+          "type": "query",
+          "query": "label_values(namespace)",
+          "current": {
+            "text": "livekit",
+            "value": "livekit"
+          }
+        },
+        {
+          "name": "tenant",
+          "type": "query",
+          "query": "label_values(khanect_agent_voice_sessions_total, tenant_id)",
+          "includeAll": true,
+          "allValue": ".*"
+        }
+      ]
+    },
+    "annotations": {
+      "list": [
+        {
+          "name": "Voice Alerts",
+          "datasource": "Prometheus",
+          "expr": "ALERTS{alertname=~\"KhanectVoice.*|LiveKit.*\"}",
+          "tagKeys": "severity",
+          "textFormat": "{{ alertname }}",
+          "iconColor": "red"
+        }
+      ]
+    },
+    "panels": [
+      {
+        "id": 1,
+        "title": "Voice Service Health",
+        "type": "stat",
+        "gridPos": {"h": 4, "w": 6, "x": 0, "y": 0},
+        "targets": [
+          {
+            "expr": "sum(up{job=\"livekit-server\"})",
+            "legendFormat": "LiveKit Server"
+          },
+          {
+            "expr": "sum(up{job=\"khanect-agent-voice\"})",
+            "legendFormat": "Backend Voice"
+          }
+        ],
+        "fieldConfig": {
+          "defaults": {
+            "thresholds": {
+              "steps": [
+                {"value": 0, "color": "red"},
+                {"value": 1, "color": "green"}
+              ]
+            }
+          }
+        }
+      },
+      {
+        "id": 2,
+        "title": "Active Voice Sessions",
+        "type": "stat",
+        "gridPos": {"h": 4, "w": 6, "x": 6, "y": 0},
+        "targets": [
+          {
+            "expr": "sum(khanect_agent_active_sessions{tenant_id=~\"$tenant\"})",
+            "legendFormat": "Active Sessions"
+          }
+        ],
+        "fieldConfig": {
+          "defaults": {
+            "unit": "none"
+          }
+        }
+      },
+      {
+        "id": 3,
+        "title": "Active LiveKit Rooms",
+        "type": "stat",
+        "gridPos": {"h": 4, "w": 6, "x": 12, "y": 0},
+        "targets": [
+          {
+            "expr": "sum(livekit_room_num)",
+            "legendFormat": "Active Rooms"
+          },
+          {
+            "expr": "sum(khanect_agent_livekit_active_rooms{tenant_id=~\"$tenant\"})",
+            "legendFormat": "Backend Tracked"
+          }
+        ]
+      },
+      {
+        "id": 4,
+        "title": "Participants",
+        "type": "stat",
+        "gridPos": {"h": 4, "w": 6, "x": 18, "y": 0},
+        "targets": [
+          {
+            "expr": "sum(livekit_participant_num)",
+            "legendFormat": "Total Participants"
+          }
+        ]
+      },
+      {
+        "id": 5,
+        "title": "Session Outcomes (5m rate)",
+        "type": "timeseries",
+        "gridPos": {"h": 8, "w": 12, "x": 0, "y": 4},
+        "targets": [
+          {
+            "expr": "sum by (outcome) (rate(khanect_agent_voice_sessions_total{tenant_id=~\"$tenant\"}[5m]))",
+            "legendFormat": "{{ outcome }}"
+          }
+        ],
+        "fieldConfig": {
+          "defaults": {
+            "unit": "ops"
+          }
+        },
+        "options": {
+          "legend": {"displayMode": "table", "placement": "right"}
+        }
+      },
+      {
+        "id": 6,
+        "title": "Room Lifecycle (LiveKit)",
+        "type": "timeseries",
+        "gridPos": {"h": 8, "w": 12, "x": 12, "y": 4},
+        "targets": [
+          {
+            "expr": "rate(livekit_room_started_total[5m])",
+            "legendFormat": "Started"
+          },
+          {
+            "expr": "rate(livekit_room_ended_total[5m])",
+            "legendFormat": "Ended"
+          }
+        ],
+        "fieldConfig": {
+          "defaults": {
+            "unit": "ops"
+          }
+        }
+      },
+      {
+        "id": 7,
+        "title": "LiveKit Reconnections & Audio Failures",
+        "type": "timeseries",
+        "gridPos": {"h": 8, "w": 12, "x": 0, "y": 12},
+        "targets": [
+          {
+            "expr": "sum by (outcome) (rate(khanect_agent_livekit_reconnects_total{tenant_id=~\"$tenant\"}[5m]))",
+            "legendFormat": "Reconnect {{ outcome }}"
+          },
+          {
+            "expr": "sum(rate(khanect_agent_livekit_audio_publish_failures_total{tenant_id=~\"$tenant\"}[5m]))",
+            "legendFormat": "Audio Publish Failures"
+          }
+        ],
+        "fieldConfig": {
+          "defaults": {
+            "unit": "ops"
+          },
+          "overrides": [
+            {
+              "matcher": {"id": "byName", "options": "Audio Publish Failures"},
+              "properties": [{"id": "color", "value": {"mode": "fixed", "fixedColor": "red"}}]
+            }
+          ]
+        }
+      },
+      {
+        "id": 8,
+        "title": "Escalations & P0 Triggers",
+        "type": "timeseries",
+        "gridPos": {"h": 8, "w": 12, "x": 12, "y": 12},
+        "targets": [
+          {
+            "expr": "sum by (reason) (rate(khanect_agent_escalations_total{tenant_id=~\"$tenant\"}[5m]))",
+            "legendFormat": "Escalation: {{ reason }}"
+          },
+          {
+            "expr": "sum(rate(khanect_agent_p0_triggers_total{tenant_id=~\"$tenant\"}[5m]))",
+            "legendFormat": "P0 Emergency"
+          }
+        ],
+        "fieldConfig": {
+          "defaults": {
+            "unit": "ops"
+          },
+          "overrides": [
+            {
+              "matcher": {"id": "byName", "options": "P0 Emergency"},
+              "properties": [{"id": "color", "value": {"mode": "fixed", "fixedColor": "red"}}]
+            }
+          ]
+        }
+      },
+      {
+        "id": 9,
+        "title": "Room Join Status",
+        "type": "timeseries",
+        "gridPos": {"h": 8, "w": 12, "x": 0, "y": 20},
+        "targets": [
+          {
+            "expr": "sum by (status) (rate(khanect_agent_livekit_room_joins_total{tenant_id=~\"$tenant\"}[5m]))",
+            "legendFormat": "{{ status }}"
+          }
+        ],
+        "fieldConfig": {
+          "defaults": {
+            "unit": "ops"
+          }
+        }
+      },
+      {
+        "id": 10,
+        "title": "Room Disconnect Reasons",
+        "type": "timeseries",
+        "gridPos": {"h": 8, "w": 12, "x": 12, "y": 20},
+        "targets": [
+          {
+            "expr": "sum by (reason) (rate(khanect_agent_livekit_room_disconnects_total{tenant_id=~\"$tenant\"}[5m]))",
+            "legendFormat": "{{ reason }}"
+          }
+        ],
+        "fieldConfig": {
+          "defaults": {
+            "unit": "ops"
+          }
+        }
+      },
+      {
+        "id": 11,
+        "title": "STT/TTS Circuit Breaker State",
+        "type": "timeseries",
+        "gridPos": {"h": 6, "w": 12, "x": 0, "y": 28},
+        "targets": [
+          {
+            "expr": "khanect_agent_circuit_breaker_state",
+            "legendFormat": "{{ service }}"
+          }
+        ],
+        "fieldConfig": {
+          "defaults": {
+            "min": 0,
+            "max": 2,
+            "thresholds": {
+              "steps": [
+                {"value": 0, "color": "green"},
+                {"value": 1, "color": "red"},
+                {"value": 2, "color": "yellow"}
+              ]
+            },
+            "custom": {
+              "drawStyle": "line"
+            }
+          }
+        }
+      },
+      {
+        "id": 12,
+        "title": "Request Latency (p50/p99)",
+        "type": "timeseries",
+        "gridPos": {"h": 6, "w": 12, "x": 12, "y": 28},
+        "targets": [
+          {
+            "expr": "histogram_quantile(0.50, sum by (le, operation) (rate(khanect_agent_request_duration_seconds_bucket[5m])))",
+            "legendFormat": "p50 {{ operation }}"
+          },
+          {
+            "expr": "histogram_quantile(0.99, sum by (le, operation) (rate(khanect_agent_request_duration_seconds_bucket[5m])))",
+            "legendFormat": "p99 {{ operation }}"
+          }
+        ],
+        "fieldConfig": {
+          "defaults": {
+            "unit": "s"
+          }
+        }
+      },
+      {
+        "id": 13,
+        "title": "Active Alerts",
+        "type": "table",
+        "gridPos": {"h": 6, "w": 24, "x": 0, "y": 34},
+        "targets": [
+          {
+            "expr": "ALERTS{alertname=~\"LiveKit.*|KhanectVoice.*\",alertstate=\"firing\"}",
+            "format": "table",
+            "instant": true
+          }
+        ],
+        "transformations": [
+          {
+            "id": "organize",
+            "options": {
+              "indexByName": {
+                "alertname": 0,
+                "severity": 1,
+                "alertstate": 2,
+                "Value": 3
+              }
+            }
+          }
+        ],
+        "fieldConfig": {
+          "overrides": [
+            {
+              "matcher": {"id": "byName", "options": "severity"},
+              "properties": [
+                {
+                  "id": "mappings",
+                  "value": [
+                    {"options": {"critical": {"color": "red", "text": "CRITICAL"}}},
+                    {"options": {"warning": {"color": "yellow", "text": "WARNING"}}}
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "id": 14,
+        "title": "Media Tracks (LiveKit)",
+        "type": "timeseries",
+        "gridPos": {"h": 6, "w": 12, "x": 0, "y": 40},
+        "targets": [
+          {
+            "expr": "sum(livekit_track_publish_counter_total)",
+            "legendFormat": "Published"
+          },
+          {
+            "expr": "sum(livekit_track_subscribe_counter_total)",
+            "legendFormat": "Subscribed"
+          }
+        ],
+        "fieldConfig": {
+          "defaults": {
+            "unit": "ops"
+          }
+        }
+      },
+      {
+        "id": 15,
+        "title": "Tool Call Rate",
+        "type": "timeseries",
+        "gridPos": {"h": 6, "w": 12, "x": 12, "y": 40},
+        "targets": [
+          {
+            "expr": "sum by (tool_name) (rate(khanect_agent_tool_calls_total{tenant_id=~\"$tenant\"}[5m]))",
+            "legendFormat": "{{ tool_name }}"
+          }
+        ],
+        "fieldConfig": {
+          "defaults": {
+            "unit": "ops"
+          }
+        }
+      }
+    ]
+  }
+}

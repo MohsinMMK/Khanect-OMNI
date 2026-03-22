@@ -1,0 +1,184 @@
+# Prometheus alert rules for LiveKit and voice agent monitoring
+# Apply to your Prometheus instance to enable voice health alerting
+#
+# Usage: Add this to your Prometheus config or apply as a PrometheusRule if using Prometheus Operator
+
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: livekit-voice-alerts
+  namespace: observability
+  labels:
+    app: khanect
+    component: voice-alerts
+spec:
+  groups:
+    - name: livekit_scrape_health
+      rules:
+        # Alert when LiveKit server scraping fails
+        - alert: LiveKitServerScrapeFailed
+          expr: up{job="livekit-server"} == 0
+          for: 1m
+          labels:
+            severity: critical
+            component: livekit
+          annotations:
+            summary: "LiveKit Server metrics scraping failed"
+            description: "Prometheus cannot scrape metrics from LiveKit Server pod {{ $labels.pod }} in namespace {{ $labels.namespace }}. The server may be down or unreachable."
+            runbook_url: "https://docs.khanect.io/operations/voice/livekit-observability-checklist"
+
+        # Alert when backend voice metrics scraping fails
+        - alert: KhanectBackendVoiceScrapeFailed
+          expr: up{job="khanect-agent-voice"} == 0
+          for: 2m
+          labels:
+            severity: warning
+            component: backend
+          annotations:
+            summary: "Backend voice metrics scraping failed"
+            description: "Prometheus cannot scrape voice metrics from backend pod {{ $labels.pod }}. Voice observability is impaired."
+
+    - name: livekit_media_plane
+      rules:
+        # Alert when no rooms are active for extended period during business hours
+        # This may indicate a voice service outage
+        - alert: LiveKitNoActiveRooms
+          expr: sum(livekit_room_num) == 0
+          for: 10m
+          labels:
+            severity: warning
+            component: livekit
+          annotations:
+            summary: "No active LiveKit rooms detected"
+            description: "There are no active LiveKit rooms for the past 10 minutes. This may indicate voice service issues."
+
+        # Alert on high disconnect rate
+        - alert: LiveKitHighDisconnectRate
+          expr: |
+            rate(livekit_room_ended_total[5m]) 
+            / rate(livekit_room_started_total[5m]) > 0.5
+          for: 5m
+          labels:
+            severity: warning
+            component: livekit
+          annotations:
+            summary: "High LiveKit room disconnect rate"
+            description: "More than 50% of rooms are ending abnormally. Current ratio: {{ $value | humanizePercentage }}"
+
+        # Alert on participant connection failures
+        - alert: LiveKitParticipantJoinFailures
+          expr: rate(livekit_participant_join_failed_total[5m]) > 0.1
+          for: 3m
+          labels:
+            severity: warning
+            component: livekit
+          annotations:
+            summary: "LiveKit participant join failures detected"
+            description: "Participant join failure rate is {{ $value | humanizePercentage }} per second."
+
+    - name: khanect_voice_app_plane
+      rules:
+        # Alert on high escalation rate (indicates voice flow issues)
+        - alert: KhanectVoiceHighEscalationRate
+          expr: |
+            sum(rate(khanect_agent_escalations_total[5m])) 
+            / sum(rate(khanect_agent_voice_sessions_total[5m])) > 0.3
+          for: 5m
+          labels:
+            severity: warning
+            component: voice-agent
+          annotations:
+            summary: "High voice escalation rate"
+            description: "More than 30% of voice sessions are escalating. Current rate: {{ $value | humanizePercentage }}"
+
+        # Alert on P0 emergency triggers (immediate)
+        - alert: KhanectVoiceP0Emergency
+          expr: increase(khanect_agent_p0_triggers_total[1m]) > 0
+          for: 0m
+          labels:
+            severity: critical
+            component: voice-agent
+          annotations:
+            summary: "P0 emergency keyword detected in voice session"
+            description: "Emergency escalation triggered with keyword match. Review immediately."
+
+        # Alert on audio publish failures
+        - alert: KhanectVoiceAudioPublishFailures
+          expr: rate(khanect_agent_livekit_audio_publish_failures_total[5m]) > 0
+          for: 2m
+          labels:
+            severity: critical
+            component: voice-agent
+          annotations:
+            summary: "Voice agent audio publish failures detected"
+            description: "Audio publishing is failing. TTS audio may not reach patients. Check CGO/libopus build."
+
+        # Alert on reconnection storms
+        - alert: KhanectVoiceReconnectionStorm
+          expr: rate(khanect_agent_livekit_reconnects_total[5m]) > 0.5
+          for: 3m
+          labels:
+            severity: warning
+            component: voice-agent
+          annotations:
+            summary: "Voice reconnection storm detected"
+            description: "High rate of reconnection attempts ({{ $value }}/sec). Network instability suspected."
+
+        # Alert on circuit breaker open state
+        - alert: KhanectVoiceCircuitBreakerOpen
+          expr: khanect_agent_circuit_breaker_state == 1
+          for: 1m
+          labels:
+            severity: warning
+            component: voice-agent
+          annotations:
+            summary: "Voice service circuit breaker is open"
+            description: "Circuit breaker for {{ $labels.service }} is open. Service is temporarily unavailable."
+
+        # Alert on no voice sessions (outage detection)
+        - alert: KhanectVoiceNoSessions
+          expr: sum(rate(khanect_agent_voice_sessions_total[10m])) == 0
+          for: 10m
+          labels:
+            severity: warning
+            component: voice-agent
+          annotations:
+            summary: "No voice sessions detected"
+            description: "No voice sessions have been initiated in the past 10 minutes during expected hours."
+
+        # Alert on high latency
+        - alert: KhanectVoiceHighLatency
+          expr: |
+            histogram_quantile(0.99,
+              sum(rate(khanect_agent_request_duration_seconds_bucket[5m])) by (le, operation)
+            ) > 5
+          for: 5m
+          labels:
+            severity: warning
+            component: voice-agent
+          annotations:
+            summary: "High voice processing latency"
+            description: "99th percentile latency for {{ $labels.operation }} is {{ $value }}s."
+
+---
+# Standalone alert rules (non-Prometheus Operator) - for reference
+# Add to your prometheus.yml rule_files section if not using Prometheus Operator
+
+# groups:
+#   - name: livekit_voice_alerts
+#     rules:
+#       - alert: LiveKitServerScrapeFailed
+#         expr: up{job="livekit-server"} == 0
+#         for: 1m
+#         labels:
+#           severity: critical
+#         annotations:
+#           summary: "LiveKit Server metrics scraping failed"
+#           
+#       - alert: KhanectVoiceP0Emergency
+#         expr: increase(khanect_agent_p0_triggers_total[1m]) > 0
+#         for: 0m
+#         labels:
+#           severity: critical
+#         annotations:
+#           summary: "P0 emergency keyword detected"

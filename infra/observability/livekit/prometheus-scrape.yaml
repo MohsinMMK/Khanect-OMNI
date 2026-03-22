@@ -1,0 +1,111 @@
+# Prometheus scrape configuration for LiveKit Server and backend voice metrics
+# Apply to your Prometheus instance to scrape metrics from the self-hosted LiveKit deployment
+#
+# Usage: Add this to your Prometheus config or apply as a ServiceMonitor if using Prometheus Operator
+
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: prometheus-livekit-scrape-config
+  namespace: observability
+  labels:
+    app: prometheus
+    component: scrape-config
+data:
+  livekit-scrape.yaml: |
+    # Self-hosted LiveKit Server metrics (media plane)
+    # LiveKit exposes Prometheus metrics on port 6789 when prometheus_port is configured
+    - job_name: 'livekit-server'
+      kubernetes_sd_configs:
+        - role: pod
+          namespaces:
+            names:
+              - livekit
+      relabel_configs:
+        - source_labels: [__meta_kubernetes_pod_label_app]
+          action: keep
+          regex: livekit-server
+        - source_labels: [__meta_kubernetes_pod_ip]
+          action: replace
+          target_label: __address__
+          regex: (.+)
+          replacement: ${1}:6789
+        - source_labels: [__meta_kubernetes_namespace]
+          target_label: namespace
+        - source_labels: [__meta_kubernetes_pod_name]
+          target_label: pod
+      metrics_path: /metrics
+      scrape_interval: 15s
+      scrape_timeout: 10s
+
+    # Backend voice agent metrics (app plane)
+    # These metrics are exposed by the Go backend when AGENT_PROMETHEUS_ENABLED=true
+    - job_name: 'khanect-agent-voice'
+      kubernetes_sd_configs:
+        - role: pod
+          namespaces:
+            names:
+              - backend
+      relabel_configs:
+        - source_labels: [__meta_kubernetes_pod_label_app]
+          action: keep
+          regex: khanect-backend
+        - source_labels: [__meta_kubernetes_pod_ip]
+          action: replace
+          target_label: __address__
+          regex: (.+)
+          replacement: ${1}:8080
+        - source_labels: [__meta_kubernetes_namespace]
+          target_label: namespace
+        - source_labels: [__meta_kubernetes_pod_name]
+          target_label: pod
+      metrics_path: /metrics
+      scrape_interval: 15s
+      scrape_timeout: 10s
+
+---
+# Alternative: ServiceMonitor for Prometheus Operator users
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: livekit-server-metrics
+  namespace: observability
+  labels:
+    app: livekit
+    component: metrics
+spec:
+  selector:
+    matchLabels:
+      app: livekit-server
+  namespaceSelector:
+    matchNames:
+      - livekit
+  endpoints:
+    - port: metrics
+      path: /metrics
+      interval: 15s
+      scrapeTimeout: 10s
+      honorLabels: true
+
+---
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: khanect-agent-voice-metrics
+  namespace: observability
+  labels:
+    app: khanect-backend
+    component: voice-metrics
+spec:
+  selector:
+    matchLabels:
+      app: khanect-backend
+  namespaceSelector:
+    matchNames:
+      - backend
+  endpoints:
+    - port: http
+      path: /metrics
+      interval: 15s
+      scrapeTimeout: 10s
+      honorLabels: true
