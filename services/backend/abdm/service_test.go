@@ -53,9 +53,9 @@ func TestABHALinking(t *testing.T) {
 	}
 
 	otpSubmit, err := service.SubmitABHALinkOTP(ctx, tenantID, userID, &SubmitLinkOTPRequest{
-		PatientID:      patientID,
-		TransactionID:  otpInit.TransactionID,
-		OTP:            "123456",
+		PatientID:     patientID,
+		TransactionID: otpInit.TransactionID,
+		OTP:           "123456",
 	})
 	if err != nil {
 		t.Fatalf("SubmitABHALinkOTP() error = %v", err)
@@ -90,8 +90,8 @@ func TestABDMReadModel(t *testing.T) {
 
 	tests := []struct {
 		name    string
-		record   *ABHARecord
-		consent  *ConsentArtifact
+		record  *ABHARecord
+		consent *ConsentArtifact
 		want    ABDMPatientStatus
 	}{
 		{
@@ -101,24 +101,24 @@ func TestABDMReadModel(t *testing.T) {
 		{
 			name: "linking",
 			record: &ABHARecord{
-				PatientID:          patientID,
-				TenantID:           tenantID,
-				ABHANumber:         "123456789012",
-				Status:             "LINKING",
-				LinkTransactionID:  "txn-1",
-				LinkAuthMethods:    []string{"MOBILE_OTP"},
-				LinkAttemptedAt:    &now,
+				PatientID:         patientID,
+				TenantID:          tenantID,
+				ABHANumber:        "123456789012",
+				Status:            "LINKING",
+				LinkTransactionID: "txn-1",
+				LinkAuthMethods:   []string{"MOBILE_OTP"},
+				LinkAttemptedAt:   &now,
 			},
 			want: ABDMPatientStatus{PatientID: patientID, Status: ABDMStatusLinking},
 		},
 		{
 			name: "consent pending",
 			record: &ABHARecord{
-				PatientID:    patientID,
-				TenantID:     tenantID,
-				ABHANumber:   "123456789012",
-				ABHAAddress:  "123456789012@sbx",
-				Status:       "LINKED",
+				PatientID:   patientID,
+				TenantID:    tenantID,
+				ABHANumber:  "123456789012",
+				ABHAAddress: "123456789012@sbx",
+				Status:      "LINKED",
 			},
 			consent: &ConsentArtifact{
 				PatientID: patientID,
@@ -144,12 +144,12 @@ func TestABDMReadModel(t *testing.T) {
 		{
 			name: "ready",
 			record: &ABHARecord{
-				PatientID:        patientID,
-				TenantID:         tenantID,
-				ABHANumber:       "123456789012",
-				ABHAAddress:      "123456789012@sbx",
-				Status:           "LINKED",
-				RecordsSyncedAt:  &now,
+				PatientID:       patientID,
+				TenantID:        tenantID,
+				ABHANumber:      "123456789012",
+				ABHAAddress:     "123456789012@sbx",
+				Status:          "LINKED",
+				RecordsSyncedAt: &now,
 			},
 			consent: &ConsentArtifact{
 				PatientID: patientID,
@@ -160,11 +160,11 @@ func TestABDMReadModel(t *testing.T) {
 		{
 			name: "error",
 			record: &ABHARecord{
-				PatientID:       patientID,
-				TenantID:        tenantID,
-				ABHANumber:      "123456789012",
-				Status:          "ERROR",
-				LastError:       "gateway timeout",
+				PatientID:  patientID,
+				TenantID:   tenantID,
+				ABHANumber: "123456789012",
+				Status:     "ERROR",
+				LastError:  "gateway timeout",
 			},
 			want: ABDMPatientStatus{PatientID: patientID, Status: ABDMStatusError},
 		},
@@ -478,45 +478,45 @@ func TestConsentArtifact_IsActive(t *testing.T) {
 		{
 			name: "active consent",
 			artifact: ConsentArtifact{
-				Status:    ConsentStatusGranted,
-				FromDate:  past,
-				ToDate:    future,
+				Status:   ConsentStatusGranted,
+				FromDate: past,
+				ToDate:   future,
 			},
 			want: true,
 		},
 		{
 			name: "not granted",
 			artifact: ConsentArtifact{
-				Status:    ConsentStatusRequested,
-				FromDate:  past,
-				ToDate:    future,
+				Status:   ConsentStatusRequested,
+				FromDate: past,
+				ToDate:   future,
 			},
 			want: false,
 		},
 		{
 			name: "not yet valid",
 			artifact: ConsentArtifact{
-				Status:    ConsentStatusGranted,
-				FromDate:  future,
-				ToDate:    future.Add(24 * time.Hour),
+				Status:   ConsentStatusGranted,
+				FromDate: future,
+				ToDate:   future.Add(24 * time.Hour),
 			},
 			want: false,
 		},
 		{
 			name: "expired",
 			artifact: ConsentArtifact{
-				Status:    ConsentStatusGranted,
-				FromDate:  past.Add(-48 * time.Hour),
-				ToDate:    past,
+				Status:   ConsentStatusGranted,
+				FromDate: past.Add(-48 * time.Hour),
+				ToDate:   past,
 			},
 			want: false,
 		},
 		{
 			name: "revoked",
 			artifact: ConsentArtifact{
-				Status:    ConsentStatusRevoked,
-				FromDate:  past,
-				ToDate:    future,
+				Status:   ConsentStatusRevoked,
+				FromDate: past,
+				ToDate:   future,
 			},
 			want: false,
 		},
