@@ -97,7 +97,16 @@
   3. An out-of-cluster HTTP POST to the ABDM callback URL succeeds, confirming the gateway is publicly reachable from NIC infrastructure
   4. FHIR R4 bundle is constructed and pushed to the HIU data push URL with ECDH Curve25519 encryption — not returned as a stub OK
   5. Clinical Agent returns ABDM health record data when provider queries a patient with linked ABHA ID and active consent
-**Plans**: TBD
+**Plans**: 4 plans
+**Plan list**:
+- [ ] 21-01-PLAN.md — Canonical ABDM state machine, read model, and typed tRPC contracts
+- [ ] 21-02-PLAN.md — Dedicated ABHA intake step plus patient header/detail ABDM UX
+- [ ] 21-03-PLAN.md — Public callback verification, FHIR document packaging, and Curve25519 encrypted HIP push
+- [ ] 21-04-PLAN.md — Clinical Agent ABDM retrieval with async pending and ready summaries
+**Wave Structure**:
+  - Wave 1: `21-01` canonical ABDM backend contract and read model
+  - Wave 2: `21-02` intake/patient-detail UX, `21-03` callback plus encrypted exchange backend
+  - Wave 3: `21-04` clinical agent ABDM integration
 
 ### Phase 22: Nurse Clinical Tools
 **Goal**: Nurses can document vitals, medication administration, and shift handoffs through dedicated workflows — and the OpenFGA model covers nurse actions before enforce cutover
@@ -129,7 +138,7 @@
 | 8-18 | v2.16 | 45/45 | Complete | 2026-03-20 |
 | 19. OpenFGA Production Deploy | v2.17 | 4/4 | Complete | 2026-03-22 |
 | 20. LiveKit Cloud Production | v2.17 | 4/4 | Complete (CI verified) | 2026-03-22 |
-| 21. ABDM Clinical Agent Integration | v2.17 | 0/? | Not started | - |
+| 21. ABDM Clinical Agent Integration | v2.17 | 0/4 | Planned | - |
 | 22. Nurse Clinical Tools | v2.17 | 0/? | Not started | - |
 | 23. OpenFGA Enforce Cutover | v2.17 | 0/? | Not started | - |
 
