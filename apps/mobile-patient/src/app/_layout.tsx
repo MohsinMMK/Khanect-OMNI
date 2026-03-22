@@ -10,14 +10,60 @@ import { registerDevicePushToken } from '../lib/push';
 import { startPatientSyncWorker, stopPatientSyncWorker } from '../lib/sync/worker';
 import { VoiceProvider } from '../contexts/VoiceContext';
 import { useVoiceRoom } from '../hooks/useVoiceRoom';
+import { registerGlobals } from '@livekit/react-native';
+import { AudioSession } from '@livekit/react-native';
+import { voiceAnalytics } from '../lib/analytics/voice';
+
+// Initialize LiveKit globals exactly once at app startup
+let liveKitInitialized = false;
+async function initializeLiveKit(): Promise<void> {
+  if (liveKitInitialized) {
+    return;
+  }
+
+  try {
+    // Register LiveKit WebRTC globals (required for React Native)
+    registerGlobals();
+
+    // Start audio session for voice calls
+    await AudioSession.startAudioSession({
+      sampleRate: 16000,
+      channelCount: 1,
+    });
+
+    liveKitInitialized = true;
+    voiceAnalytics.trackEvent('livekit_initialized', { success: true });
+  } catch (err) {
+    voiceAnalytics.trackEvent('livekit_init_error', {
+      error: err instanceof Error ? err.message : 'Unknown error',
+    });
+    // Don't throw - app should still work without voice
+    console.error('Failed to initialize LiveKit:', err);
+  }
+}
 
 function VoiceProviderWrapper({ children }: { children: React.ReactNode }) {
-  const { connect, disconnect, reconnect, booking, transcript } = useVoiceRoom();
+  const {
+    connect,
+    disconnect,
+    reconnect,
+    isConnected,
+    error,
+    isAvailable,
+    availability,
+    booking,
+    transcript,
+  } = useVoiceRoom();
+
   return (
     <VoiceProvider
       connect={connect}
       disconnect={disconnect}
       reconnect={reconnect}
+      isConnected={isConnected}
+      error={error}
+      isAvailable={isAvailable}
+      availability={availability}
       booking={booking}
       transcript={transcript}
     >
@@ -32,6 +78,11 @@ export default function RootLayout() {
   const { isAuthenticated, isLoading, session, initializeAuth } = useAuthStore();
 
   useEffect(() => { initializeAuth(); }, []);
+
+  // Initialize LiveKit on app startup
+  useEffect(() => {
+    initializeLiveKit();
+  }, []);
 
   useEffect(() => {
     if (!isLoading) {
