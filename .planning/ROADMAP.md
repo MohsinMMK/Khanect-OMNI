@@ -74,8 +74,8 @@
   5. DPDP compliance is documented — either LiveKit Cloud India/AP region confirmed, or self-hosted LiveKit on DOKS BLR1 is deployed
 **Plans**: 4 plans
 **Plan list**:
-- [ ] 20-01-PLAN.md — Self-hosted LiveKit media-plane infra and BLR1 residency topology
-- [ ] 20-02-PLAN.md — Backend secret injection, audio-tagged build path, and runtime env contract
+- [x] 20-01-PLAN.md — Self-hosted LiveKit media-plane infra and BLR1 residency topology
+- [x] 20-02-PLAN.md — Backend secret injection, audio-tagged build path, and runtime env contract
 - [ ] 20-03-PLAN.md — LiveKit plus backend metrics wiring, scrape rules, and Grafana artifacts
 - [ ] 20-04-PLAN.md — Mobile fallback UX, Android device evidence, and pilot rollout runbook
 **Wave Structure**:
@@ -123,7 +123,7 @@
 | 1-7 | v1.0 | 21/21 | Complete | 2026-03-12 |
 | 8-18 | v2.16 | 45/45 | Complete | 2026-03-20 |
 | 19. OpenFGA Production Deploy | v2.17 | 4/4 | Complete | 2026-03-22 |
-| 20. LiveKit Cloud Production | v2.17 | 1/4 | In Progress | - |
+| 20. LiveKit Cloud Production | v2.17 | 2/4 | In Progress | 2026-03-22 |
 | 21. ABDM Clinical Agent Integration | v2.17 | 0/? | Not started | - |
 | 22. Nurse Clinical Tools | v2.17 | 0/? | Not started | - |
 | 23. OpenFGA Enforce Cutover | v2.17 | 0/? | Not started | - |

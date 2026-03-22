@@ -3,13 +3,13 @@ gsd_state_version: 1.0
 milestone: v2.17
 milestone_name: Production Auth, Voice & ABDM
 status: executing
-stopped_at: Phase 20 - Plan 20-01 complete
-last_updated: "2026-03-22T15:46:57.800Z"
+stopped_at: Phase 20 - Plan 20-02 complete
+last_updated: "2026-03-22T15:52:00.800Z"
 progress:
   total_phases: 5
   completed_phases: 1
   total_plans: 8
-  completed_plans: 5
+  completed_plans: 6
 ---
 
 # Session State
@@ -25,7 +25,7 @@ See: .planning/PROJECT.md (updated 2026-03-20)
 
 **Milestone:** v2.17 Production Auth, Voice & ABDM
 **Phase:** 20 - LiveKit Cloud Production
-**Status:** Executing Phase 20 (Plan 20-01 complete)
+**Status:** Executing Phase 20 (Plan 20-02 complete)
 
 ## Phase Structure
 
@@ -71,28 +71,37 @@ Phase 21 (independent - can run after 19 or in parallel)
   - Production runbook with DPDP compliance documentation
   - Restricted demo exception documented with $15/month cost cap
   - All commits: `3d33c6cfc`, `103b0509e`
+- 2026-03-22: **Plan 20-02 complete** - Backend secret injection and audio-tagged build path
+  - Dockerfile.livekit with CGO, libopus, livekit_audio tag
+  - scripts/check-livekit-secrets.mjs static guard
+  - Deploy workflows wired with LIVEKIT_* secrets
+  - Hardened livekit_config.go with comprehensive tests
+  - Commits: `1f8e48521`, `ba1306945`, `d1f083c14`, `1c845b823`
 
-## Plan 20-01 Decisions
+## Plan 20-02 Decisions
 
 | Decision | Rationale |
 |----------|-----------|
-| Self-hosted LiveKit on DOKS BLR1 as default | DPDP compliance, Grafana integration, infrastructure control |
-| Staging mirrors production topology | Validates network shape before pilot rollout |
-| DigitalOcean Droplet for demos | Cost-controlled (<$15/month), non-production proving ground |
-| LiveKit Cloud as fallback only | Documented but not default path |
+| Dockerfile.livekit over encore build | Need CGO + native deps, explicit control over audio tag |
+| Partial config = error | Prevents ambiguous half-configured operational state |
+| Secret guard focuses on critical files | Minimize false positives, maximize security signal |
+| Self-hosted LiveKit URLs supported | wss://host:port format for DOKS internal routing |
 
-## Files Added/Modified in 20-01
+## Files Added/Modified in 20-02
 
 | File | Purpose |
 |------|---------|
-| `infra/livekit/values.production.yaml` | Production Helm values (2 replicas, autoscaling) |
-| `infra/livekit/values.staging.yaml` | Staging Helm values (1 replica, debug logging) |
-| `infra/livekit/README.md` | Operator documentation and architecture |
-| `docs/operations/voice/livekit-production-runbook.md` | Deployment, rollback, compliance docs |
-| `.planning/phases/20-livekit-cloud-production/20-01-SUMMARY.md` | This plan summary |
+| `services/backend/Dockerfile.livekit` | Audio-enabled production build with libopus |
+| `scripts/check-livekit-secrets.mjs` | Static credential leak prevention guard |
+| `.github/workflows/deploy-staging.yaml` | LiveKit secrets + Dockerfile.livekit build |
+| `.github/workflows/deploy-production.yaml` | LiveKit secrets + Dockerfile.livekit build |
+| `services/backend/infra-config.staging.json` | LiveKit secret placeholders |
+| `services/backend/infra-config.production.json` | LiveKit secret placeholders |
+| `services/backend/agent/livekit_config.go` | Hardened with documentation |
+| `services/backend/agent/voice_gateway_test.go` | Comprehensive test coverage |
 
 ## Session
 
-**Last Date:** 2026-03-22T15:46:57.800Z
-**Stopped At:** Phase 20 - Plan 20-01 complete
-**Resume File:** .planning/phases/20-livekit-cloud-production/20-02-PLAN.md (next: backend secret injection and audio-tagged build path)
+**Last Date:** 2026-03-22T15:52:00.800Z
+**Stopped At:** Phase 20 - Plan 20-02 complete
+**Resume File:** .planning/phases/20-livekit-cloud-production/20-03-PLAN.md (next: LiveKit metrics wiring and Grafana integration)
