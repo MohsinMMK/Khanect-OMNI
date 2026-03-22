@@ -24,15 +24,19 @@ import (
 //
 //encore:service
 type Service struct {
-	client   *Client
-	repo     *Repository
-	security *SecurityManager
-	config   *ABDMConfig
+	client           *Client
+	repo             abhaRepository
+	security         *SecurityManager
+	config           *ABDMConfig
+	linkTransactions map[string]*linkTransaction
+	linkMu           sync.Mutex
 }
 
-var dbABDM = sqldb.NewDatabase("abdm", sqldb.DatabaseConfig{
-	Migrations: "./migrations",
-})
+func newABDMDatabase() *sqldb.Database {
+	return sqldb.NewDatabase("abdm", sqldb.DatabaseConfig{
+		Migrations: "./migrations",
+	})
+}
 
 // initService initializes the ABDM service.
 var secrets struct {
@@ -69,10 +73,11 @@ func initService() (*Service, error) {
 	}
 
 	return &Service{
-		client:   client,
-		repo:     NewRepository(dbABDM),
-		security: security,
-		config:   config,
+		client:           client,
+		repo:             NewRepository(newABDMDatabase()),
+		security:         security,
+		config:           config,
+		linkTransactions: make(map[string]*linkTransaction),
 	}, nil
 }
 

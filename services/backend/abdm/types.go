@@ -13,43 +13,49 @@ import (
 
 // ABHAProfile represents a patient's ABHA (Ayushman Bharat Health Account) profile.
 type ABHAProfile struct {
-	ABHANumber   string     `json:"abha_number"`
-	Name         string     `json:"name"`
-	Gender       string     `json:"gender"`
-	DateOfBirth  *time.Time `json:"date_of_birth,omitempty"`
-	Mobile       string     `json:"mobile"`
-	Email        *string    `json:"email,omitempty"`
-	Address      *ABHAAddress `json:"address,omitempty"`
-	PhotoURL     *string    `json:"photo_url,omitempty"`
-	KYCStatus    string     `json:"kyc_status"` // VERIFIED, PENDING, REJECTED
-	KYCVerified  bool       `json:"kyc_verified"`
+	ABHANumber  string       `json:"abha_number"`
+	Name        string       `json:"name"`
+	Gender      string       `json:"gender"`
+	DateOfBirth *time.Time   `json:"date_of_birth,omitempty"`
+	Mobile      string       `json:"mobile"`
+	Email       *string      `json:"email,omitempty"`
+	Address     *ABHAAddress `json:"address,omitempty"`
+	PhotoURL    *string      `json:"photo_url,omitempty"`
+	KYCStatus   string       `json:"kyc_status"` // VERIFIED, PENDING, REJECTED
+	KYCVerified bool         `json:"kyc_verified"`
 }
 
 // ABHAAddress represents an address in ABHA profile.
 type ABHAAddress struct {
-	Line1      string `json:"line1"`
-	Line2      string `json:"line2,omitempty"`
-	District   string `json:"district"`
-	State      string `json:"state"`
-	Pincode    string `json:"pincode"`
-	Country    string `json:"country"`
+	Line1    string `json:"line1"`
+	Line2    string `json:"line2,omitempty"`
+	District string `json:"district"`
+	State    string `json:"state"`
+	Pincode  string `json:"pincode"`
+	Country  string `json:"country"`
 }
 
 // ABHARecord represents a stored ABHA linkage in our system.
 type ABHARecord struct {
-	ID            uuid.UUID  `json:"id"`
-	TenantID      uuid.UUID  `json:"tenant_id"`
-	PatientID     uuid.UUID  `json:"patient_id"`
-	ABHANumber    string     `json:"abha_number"`
-	ABHAAddress   string     `json:"abha_address"` // e.g., user@abdm
-	Status        string     `json:"status"` // LINKED, UNLINKED, PENDING
-	LinkedAt      time.Time  `json:"linked_at"`
-	UnlinkedAt    *time.Time `json:"unlinked_at,omitempty"`
-	LinkedBy      uuid.UUID  `json:"linked_by"`
-	KYCStatus     string     `json:"kyc_status"`
-	ProfileData   *json.RawMessage `json:"profile_data,omitempty"`
-	CreatedAt     time.Time  `json:"created_at"`
-	UpdatedAt     time.Time  `json:"updated_at"`
+	ID                uuid.UUID        `json:"id"`
+	TenantID          uuid.UUID        `json:"tenant_id"`
+	PatientID         uuid.UUID        `json:"patient_id"`
+	ABHANumber        string           `json:"abha_number"`
+	ABHAAddress       string           `json:"abha_address"` // e.g., user@abdm
+	Status            string           `json:"status"`       // LINKED, UNLINKED, PENDING
+	LinkTransactionID string           `json:"link_transaction_id,omitempty"`
+	LinkReference     string           `json:"link_reference,omitempty"`
+	LinkAuthMethods   []string         `json:"link_auth_methods,omitempty"`
+	LinkAttemptedAt   *time.Time       `json:"link_attempted_at,omitempty"`
+	RecordsSyncedAt   *time.Time       `json:"records_synced_at,omitempty"`
+	LastError         string           `json:"last_error,omitempty"`
+	LinkedAt          time.Time        `json:"linked_at"`
+	UnlinkedAt        *time.Time       `json:"unlinked_at,omitempty"`
+	LinkedBy          uuid.UUID        `json:"linked_by"`
+	KYCStatus         string           `json:"kyc_status"`
+	ProfileData       *json.RawMessage `json:"profile_data,omitempty"`
+	CreatedAt         time.Time        `json:"created_at"`
+	UpdatedAt         time.Time        `json:"updated_at"`
 }
 
 // Consent Types
@@ -58,17 +64,17 @@ type ABHARecord struct {
 type ConsentStatus string
 
 const (
-	ConsentStatusRequested   ConsentStatus = "REQUESTED"
-	ConsentStatusGranted     ConsentStatus = "GRANTED"
-	ConsentStatusDenied      ConsentStatus = "DENIED"
-	ConsentStatusRevoked     ConsentStatus = "REVOKED"
-	ConsentStatusExpired     ConsentStatus = "EXPIRED"
+	ConsentStatusRequested ConsentStatus = "REQUESTED"
+	ConsentStatusGranted   ConsentStatus = "GRANTED"
+	ConsentStatusDenied    ConsentStatus = "DENIED"
+	ConsentStatusRevoked   ConsentStatus = "REVOKED"
+	ConsentStatusExpired   ConsentStatus = "EXPIRED"
 )
 
 // ConsentPurpose represents the purpose of data access.
 type ConsentPurpose struct {
-	Code   string `json:"code"`   // e.g., "CAREMGMT", "PUBHLTH"
-	Text   string `json:"text"`   // Human-readable description
+	Code   string `json:"code"`    // e.g., "CAREMGMT", "PUBHLTH"
+	Text   string `json:"text"`    // Human-readable description
 	RefURI string `json:"ref_uri"` // Reference URI
 }
 
@@ -89,57 +95,57 @@ const (
 type ConsentAccessMode string
 
 const (
-	AccessModeView ConsentAccessMode = "VIEW"
+	AccessModeView  ConsentAccessMode = "VIEW"
 	AccessModeStore ConsentAccessMode = "STORE"
 	AccessModeQuery ConsentAccessMode = "QUERY"
 )
 
 // ConsentFrequency represents frequency of data access.
 type ConsentFrequency struct {
-	Unit       string `json:"unit"`        // "HOUR", "DAY", "WEEK", "MONTH"
-	Value      int    `json:"value"`       // numeric value
-	Repeats    int    `json:"repeats"`     // number of times, 0 = unlimited
+	Unit    string `json:"unit"`    // "HOUR", "DAY", "WEEK", "MONTH"
+	Value   int    `json:"value"`   // numeric value
+	Repeats int    `json:"repeats"` // number of times, 0 = unlimited
 }
 
 // ConsentRequest represents a consent request to be sent to ABDM.
 type ConsentRequest struct {
-	RequesterID       string            `json:"requester_id"`        // Our HIU ID
-	RequesterName     string            `json:"requester_name"`      // Hospital name
-	PatientID         string            `json:"patient_id"`          // ABHA address
-	Purpose           ConsentPurpose    `json:"purpose"`
-	HiTypes           []ConsentHiType   `json:"hi_types"`
-	AccessMode        ConsentAccessMode `json:"access_mode"`
-	FromDate          time.Time         `json:"from_date"`
-	ToDate            time.Time         `json:"to_date"`
-	DataEraseAt       time.Time         `json:"data_erase_at"`
-	Frequency         ConsentFrequency  `json:"frequency"`
-	CallbackURL       string            `json:"callback_url"`
+	RequesterID   string            `json:"requester_id"`   // Our HIU ID
+	RequesterName string            `json:"requester_name"` // Hospital name
+	PatientID     string            `json:"patient_id"`     // ABHA address
+	Purpose       ConsentPurpose    `json:"purpose"`
+	HiTypes       []ConsentHiType   `json:"hi_types"`
+	AccessMode    ConsentAccessMode `json:"access_mode"`
+	FromDate      time.Time         `json:"from_date"`
+	ToDate        time.Time         `json:"to_date"`
+	DataEraseAt   time.Time         `json:"data_erase_at"`
+	Frequency     ConsentFrequency  `json:"frequency"`
+	CallbackURL   string            `json:"callback_url"`
 }
 
 // ConsentArtifact represents a stored consent in our system.
 type ConsentArtifact struct {
-	ID                uuid.UUID         `json:"id"`
-	TenantID          uuid.UUID         `json:"tenant_id"`
-	PatientID         uuid.UUID         `json:"patient_id"`          // Internal patient ID
-	ABHAAddress       string            `json:"abha_address"`        // Patient's ABHA address
-	ConsentID         string            `json:"consent_id"`          // ABDM consent ID
-	RequestID         string            `json:"request_id"`          // Our request tracking ID
-	Status            ConsentStatus     `json:"status"`
-	Purpose           ConsentPurpose    `json:"purpose"`
-	HiTypes           []ConsentHiType   `json:"hi_types"`
-	AccessMode        ConsentAccessMode `json:"access_mode"`
-	FromDate          time.Time         `json:"from_date"`
-	ToDate            time.Time         `json:"to_date"`
-	DataEraseAt       time.Time         `json:"data_erase_at"`
-	Frequency         ConsentFrequency  `json:"frequency"`
-	GrantedAt         *time.Time        `json:"granted_at,omitempty"`
-	RevokedAt         *time.Time        `json:"revoked_at,omitempty"`
-	DeniedAt          *time.Time        `json:"denied_at,omitempty"`
-	ExpiryAt          *time.Time        `json:"expiry_at,omitempty"`
-	ABDMResponse      *json.RawMessage  `json:"abdm_response,omitempty"`
-	CreatedAt         time.Time         `json:"created_at"`
-	UpdatedAt         time.Time         `json:"updated_at"`
-	CreatedBy         uuid.UUID         `json:"created_by"`
+	ID           uuid.UUID         `json:"id"`
+	TenantID     uuid.UUID         `json:"tenant_id"`
+	PatientID    uuid.UUID         `json:"patient_id"`   // Internal patient ID
+	ABHAAddress  string            `json:"abha_address"` // Patient's ABHA address
+	ConsentID    string            `json:"consent_id"`   // ABDM consent ID
+	RequestID    string            `json:"request_id"`   // Our request tracking ID
+	Status       ConsentStatus     `json:"status"`
+	Purpose      ConsentPurpose    `json:"purpose"`
+	HiTypes      []ConsentHiType   `json:"hi_types"`
+	AccessMode   ConsentAccessMode `json:"access_mode"`
+	FromDate     time.Time         `json:"from_date"`
+	ToDate       time.Time         `json:"to_date"`
+	DataEraseAt  time.Time         `json:"data_erase_at"`
+	Frequency    ConsentFrequency  `json:"frequency"`
+	GrantedAt    *time.Time        `json:"granted_at,omitempty"`
+	RevokedAt    *time.Time        `json:"revoked_at,omitempty"`
+	DeniedAt     *time.Time        `json:"denied_at,omitempty"`
+	ExpiryAt     *time.Time        `json:"expiry_at,omitempty"`
+	ABDMResponse *json.RawMessage  `json:"abdm_response,omitempty"`
+	CreatedAt    time.Time         `json:"created_at"`
+	UpdatedAt    time.Time         `json:"updated_at"`
+	CreatedBy    uuid.UUID         `json:"created_by"`
 }
 
 // IsActive checks if consent is currently valid and can be used.
@@ -159,9 +165,9 @@ func (c *ConsentArtifact) IsActive() bool {
 
 // ConsentStatusResponse represents the response for consent status query.
 type ConsentStatusResponse struct {
-	Consent   *ConsentArtifact `json:"consent,omitempty"`
-	Status    ConsentStatus    `json:"status"`
-	ABDMStatus string          `json:"abdm_status,omitempty"`
+	Consent    *ConsentArtifact `json:"consent,omitempty"`
+	Status     ConsentStatus    `json:"status"`
+	ABDMStatus string           `json:"abdm_status,omitempty"`
 }
 
 // ABHA Request/Response Types
@@ -199,6 +205,56 @@ type LinkABHAResponse struct {
 	TXNID      string      `json:"txn_id,omitempty"` // For continuing OTP flow
 }
 
+type LinkAuthMode string
+
+const (
+	LinkAuthModeMobileOTP    LinkAuthMode = "MOBILE_OTP"
+	LinkAuthModeAadhaarOTP   LinkAuthMode = "AADHAAR_OTP"
+	LinkAuthModeDemographics LinkAuthMode = "DEMOGRAPHICS"
+)
+
+type LinkAuthModeRequest struct {
+	PatientID  uuid.UUID `json:"patient_id"`
+	ABHANumber string    `json:"abha_number"`
+}
+
+type LinkAuthModeResponse struct {
+	TransactionID string         `json:"transaction_id"`
+	ABHANumber    string         `json:"abha_number"`
+	AuthModes     []LinkAuthMode `json:"auth_modes"`
+	Status        string         `json:"status"`
+}
+
+type InitiateLinkOTPRequest struct {
+	PatientID  uuid.UUID    `json:"patient_id"`
+	ABHANumber string       `json:"abha_number"`
+	AuthMode   LinkAuthMode `json:"auth_mode"`
+}
+
+type InitiateLinkOTPResponse struct {
+	TransactionID string       `json:"transaction_id"`
+	AuthMode      LinkAuthMode `json:"auth_mode"`
+	Status        string       `json:"status"`
+}
+
+type SubmitLinkOTPRequest struct {
+	PatientID     uuid.UUID `json:"patient_id"`
+	TransactionID string    `json:"transaction_id"`
+	OTP           string    `json:"otp"`
+}
+
+type SubmitLinkOTPResponse struct {
+	TransactionID string `json:"transaction_id"`
+	LinkReference string `json:"link_reference"`
+	Status        string `json:"status"`
+}
+
+type ConfirmLinkRequest struct {
+	PatientID     uuid.UUID `json:"patient_id"`
+	TransactionID string    `json:"transaction_id"`
+	LinkReference string    `json:"link_reference"`
+}
+
 // SearchABHARequest represents a request to search for ABHA.
 type SearchABHARequest struct {
 	ABHANumber string `json:"abha_number,omitempty"`
@@ -223,32 +279,32 @@ type ABHAStatusResponse struct {
 
 // HIPConsentRequest represents a consent notification sent to HIP.
 type HIPConsentRequest struct {
-	RequestID   string          `json:"requestId"`
-	Timestamp   time.Time       `json:"timestamp"`
-	Consent     ConsentDetail   `json:"consent"`
-	Signature   string          `json:"signature"` // For verification
+	RequestID string        `json:"requestId"`
+	Timestamp time.Time     `json:"timestamp"`
+	Consent   ConsentDetail `json:"consent"`
+	Signature string        `json:"signature"` // For verification
 }
 
 // ConsentDetail contains the consent details in callbacks.
 type ConsentDetail struct {
-	ConsentID     string            `json:"consentId"`
-	CreatedAt     time.Time         `json:"createdAt"`
-	Patient       PatientReference  `json:"patient"`
-	Purpose       ConsentPurpose    `json:"purpose"`
-	HiTypes       []ConsentHiType   `json:"hiTypes"`
-	AccessMode    ConsentAccessMode `json:"accessMode"`
-	DateRange     DateRange         `json:"dateRange"`
-	DataEraseAt   time.Time         `json:"dataEraseAt"`
-	Frequency     ConsentFrequency  `json:"frequency"`
-	HIU           HIUReference      `json:"hiu"`
-	HIP           *HIPReference     `json:"hip,omitempty"`
+	ConsentID      string            `json:"consentId"`
+	CreatedAt      time.Time         `json:"createdAt"`
+	Patient        PatientReference  `json:"patient"`
+	Purpose        ConsentPurpose    `json:"purpose"`
+	HiTypes        []ConsentHiType   `json:"hiTypes"`
+	AccessMode     ConsentAccessMode `json:"accessMode"`
+	DateRange      DateRange         `json:"dateRange"`
+	DataEraseAt    time.Time         `json:"dataEraseAt"`
+	Frequency      ConsentFrequency  `json:"frequency"`
+	HIU            HIUReference      `json:"hiu"`
+	HIP            *HIPReference     `json:"hip,omitempty"`
 	ConsentManager ConsentManagerRef `json:"consentManager"`
 }
 
 // PatientReference represents patient reference in ABDM.
 type PatientReference struct {
-	ID    string `json:"id"`    // ABHA address
-	Name  string `json:"name,omitempty"`
+	ID   string `json:"id"` // ABHA address
+	Name string `json:"name,omitempty"`
 }
 
 // HIUReference represents Health Information User reference.
@@ -276,64 +332,64 @@ type DateRange struct {
 
 // HIPDataRequest represents a data request from ABDM to HIP.
 type HIPDataRequest struct {
-	RequestID       string         `json:"requestId"`
-	TransactionID   string         `json:"transactionId"`
-	ConsentID       string         `json:"consentId"`
-	Timestamp       time.Time      `json:"timestamp"`
-	HIRequest       HIRequest      `json:"hiRequest"`
-	Signature       string         `json:"signature"`
-}
-
-// HIRequest contains health information request details.
-type HIRequest struct {
-	Consent       ConsentDetail   `json:"consent"`
-	DateRange     DateRange       `json:"dateRange"`
-	DataPushURL   string          `json:"dataPushUrl"`
-	KeyMaterial   *KeyMaterial    `json:"keyMaterial,omitempty"`
-}
-
-// KeyMaterial represents encryption key material.
-type KeyMaterial struct {
-	CryptoAlg      string     `json:"cryptoAlg"`
-	Curve          string     `json:"curve"`
-	DHPublicKey    DHPublicKey `json:"dhPublicKey"`
-	Nonce          string     `json:"nonce"`
-}
-
-// DHPublicKey represents Diffie-Hellman public key.
-type DHPublicKey struct {
-	Expiry time.Time `json:"expiry"`
-	Parameters string `json:"parameters"`
-	KeyValue   string `json:"keyValue"`
-}
-
-// HIPDataResponse represents the response to a data request.
-type HIPDataResponse struct {
 	RequestID     string    `json:"requestId"`
 	TransactionID string    `json:"transactionId"`
 	ConsentID     string    `json:"consentId"`
 	Timestamp     time.Time `json:"timestamp"`
-	Status        string    `json:"status"` // OK, ERROR
+	HIRequest     HIRequest `json:"hiRequest"`
+	Signature     string    `json:"signature"`
+}
+
+// HIRequest contains health information request details.
+type HIRequest struct {
+	Consent     ConsentDetail `json:"consent"`
+	DateRange   DateRange     `json:"dateRange"`
+	DataPushURL string        `json:"dataPushUrl"`
+	KeyMaterial *KeyMaterial  `json:"keyMaterial,omitempty"`
+}
+
+// KeyMaterial represents encryption key material.
+type KeyMaterial struct {
+	CryptoAlg   string      `json:"cryptoAlg"`
+	Curve       string      `json:"curve"`
+	DHPublicKey DHPublicKey `json:"dhPublicKey"`
+	Nonce       string      `json:"nonce"`
+}
+
+// DHPublicKey represents Diffie-Hellman public key.
+type DHPublicKey struct {
+	Expiry     time.Time `json:"expiry"`
+	Parameters string    `json:"parameters"`
+	KeyValue   string    `json:"keyValue"`
+}
+
+// HIPDataResponse represents the response to a data request.
+type HIPDataResponse struct {
+	RequestID     string       `json:"requestId"`
+	TransactionID string       `json:"transactionId"`
+	ConsentID     string       `json:"consentId"`
+	Timestamp     time.Time    `json:"timestamp"`
+	Status        string       `json:"status"` // OK, ERROR
 	Error         *ErrorDetail `json:"error,omitempty"`
 }
 
 // HIUNotifyRequest represents data notification to HIU.
 type HIUNotifyRequest struct {
-	RequestID       string           `json:"requestId"`
-	Timestamp       time.Time        `json:"timestamp"`
-	Notification    NotificationData `json:"notification"`
-	Signature       string           `json:"signature"`
+	RequestID    string           `json:"requestId"`
+	Timestamp    time.Time        `json:"timestamp"`
+	Notification NotificationData `json:"notification"`
+	Signature    string           `json:"signature"`
 }
 
 // NotificationData contains the notification details.
 type NotificationData struct {
-	ConsentID       string            `json:"consentId"`
-	TransactionID   string            `json:"transactionId"`
-	DoneAt          time.Time         `json:"doneAt"`
-	Notifier        NotifierRef       `json:"notifier"`
-	Status          ConsentStatus     `json:"status"`
-	ConsentDetail   *ConsentDetail    `json:"consentDetail,omitempty"`
-	HIUSummary      *HIUSummary       `json:"hiuSummary,omitempty"`
+	ConsentID     string         `json:"consentId"`
+	TransactionID string         `json:"transactionId"`
+	DoneAt        time.Time      `json:"doneAt"`
+	Notifier      NotifierRef    `json:"notifier"`
+	Status        ConsentStatus  `json:"status"`
+	ConsentDetail *ConsentDetail `json:"consentDetail,omitempty"`
+	HIUSummary    *HIUSummary    `json:"hiuSummary,omitempty"`
 }
 
 // NotifierRef represents who triggered the notification.
@@ -349,31 +405,31 @@ type HIUSummary struct {
 
 // DataNotification represents notification that data is available.
 type DataNotification struct {
-	TransactionID string       `json:"transactionId"`
-	HIUPayload    HIUPayload   `json:"hiuPayload"`
+	TransactionID string     `json:"transactionId"`
+	HIUPayload    HIUPayload `json:"hiuPayload"`
 }
 
 // HIUPayload contains the data payload reference.
 type HIUPayload struct {
-	PageNumber   int           `json:"pageNumber"`
-	PageCount    int           `json:"pageCount"`
-	Entries      []EntryReference `json:"entries"`
+	PageNumber int              `json:"pageNumber"`
+	PageCount  int              `json:"pageCount"`
+	Entries    []EntryReference `json:"entries"`
 }
 
 // EntryReference represents a data entry reference.
 type EntryReference struct {
-	Content       string `json:"content"` // Base64 encoded encrypted content
-	Media         string `json:"media"`   // MIME type
-	Checksum      string `json:"checksum"`
+	Content        string `json:"content"` // Base64 encoded encrypted content
+	Media          string `json:"media"`   // MIME type
+	Checksum       string `json:"checksum"`
 	CareContextRef string `json:"careContextReference"`
 }
 
 // GatewayErrorRequest represents error callbacks from gateway.
 type GatewayErrorRequest struct {
-	RequestID   string       `json:"requestId"`
-	Timestamp   time.Time    `json:"timestamp"`
-	Error       ErrorDetail  `json:"error"`
-	Resp        ResponseRef  `json:"resp"`
+	RequestID string      `json:"requestId"`
+	Timestamp time.Time   `json:"timestamp"`
+	Error     ErrorDetail `json:"error"`
+	Resp      ResponseRef `json:"resp"`
 }
 
 // ErrorDetail represents error details.
@@ -446,12 +502,43 @@ type ConsentListResponse struct {
 	Offset int               `json:"offset"`
 }
 
+type ABDMStatus string
+
+const (
+	ABDMStatusUnlinked       ABDMStatus = "unlinked"
+	ABDMStatusLinking        ABDMStatus = "linking"
+	ABDMStatusConsentPending ABDMStatus = "consent_pending"
+	ABDMStatusRecordsSyncing ABDMStatus = "records_syncing"
+	ABDMStatusReady          ABDMStatus = "ready"
+	ABDMStatusError          ABDMStatus = "error"
+)
+
+type ABDMLinkTransaction struct {
+	TransactionID    string         `json:"transaction_id"`
+	ABHANumber       string         `json:"abha_number"`
+	AuthModes        []LinkAuthMode `json:"auth_modes"`
+	SelectedAuthMode LinkAuthMode   `json:"selected_auth_mode,omitempty"`
+	Status           string         `json:"status"`
+	LinkReference    string         `json:"link_reference,omitempty"`
+	ExpiresAt        *time.Time     `json:"expires_at,omitempty"`
+}
+
+type ABDMPatientStatus struct {
+	PatientID       uuid.UUID            `json:"patient_id"`
+	Status          ABDMStatus           `json:"status"`
+	ABHANumber      string               `json:"abha_number,omitempty"`
+	ABHAAddress     string               `json:"abha_address,omitempty"`
+	ConsentStatus   ConsentStatus        `json:"consent_status,omitempty"`
+	LastError       string               `json:"last_error,omitempty"`
+	LinkTransaction *ABDMLinkTransaction `json:"link_transaction,omitempty"`
+}
+
 // CallbackLog represents a logged callback for idempotency.
 type CallbackLog struct {
 	ID           uuid.UUID       `json:"id"`
 	TenantID     uuid.UUID       `json:"tenant_id"`
-	CallbackID   string          `json:"callback_id"`    // Original requestId from ABDM
-	CallbackType string          `json:"callback_type"`  // e.g., "HIP_CONSENT", "HIU_NOTIFY"
+	CallbackID   string          `json:"callback_id"`   // Original requestId from ABDM
+	CallbackType string          `json:"callback_type"` // e.g., "HIP_CONSENT", "HIU_NOTIFY"
 	Payload      json.RawMessage `json:"payload"`
 	ProcessedAt  time.Time       `json:"processed_at"`
 	Signature    *string         `json:"signature,omitempty"`
