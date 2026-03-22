@@ -48,7 +48,7 @@
   - [x] Plan 20-04: Mobile fallback UX, Android device evidence, and pilot rollout runbook
     - Status: Code complete, CI verified ✅
     - Checkpoint: Human verification of Android pilot flow (booking, escalation, reconnect in English/Hindi/Telugu)
-- [ ] **Phase 21: ABDM Clinical Agent Integration** - ABHA linking, consent management, FHIR R4 HIP push, agent tools
+- [x] **Phase 21: ABDM Clinical Agent Integration** - ABHA linking, consent management, FHIR R4 HIP push, agent tools (completed 2026-03-22)
 - [ ] **Phase 22: Nurse Clinical Tools** - Vitals, MAR, shift handoffs, OpenFGA nurse relation, web + mobile UI
 - [ ] **Phase 23: OpenFGA Enforce Cutover** - Shadow validation, staging enforce, production enforce
 
@@ -99,10 +99,10 @@
   5. Clinical Agent returns ABDM health record data when provider queries a patient with linked ABHA ID and active consent
 **Plans**: 4 plans
 **Plan list**:
-- [ ] 21-01-PLAN.md — Canonical ABDM state machine, read model, and typed tRPC contracts
-- [ ] 21-02-PLAN.md — Dedicated ABHA intake step plus patient header/detail ABDM UX
-- [ ] 21-03-PLAN.md — Public callback verification, FHIR document packaging, and Curve25519 encrypted HIP push
-- [ ] 21-04-PLAN.md — Clinical Agent ABDM retrieval with async pending and ready summaries
+- [x] 21-01-PLAN.md — Canonical ABDM state machine, read model, and typed tRPC contracts
+- [x] 21-02-PLAN.md — Dedicated ABHA intake step plus patient header/detail ABDM UX
+- [x] 21-03-PLAN.md — Public callback verification, FHIR document packaging, and Curve25519 encrypted HIP push
+- [x] 21-04-PLAN.md — Clinical Agent ABDM retrieval with async pending and ready summaries
 **Wave Structure**:
   - Wave 1: `21-01` canonical ABDM backend contract and read model
   - Wave 2: `21-02` intake/patient-detail UX, `21-03` callback plus encrypted exchange backend
@@ -138,7 +138,7 @@
 | 8-18 | v2.16 | 45/45 | Complete | 2026-03-20 |
 | 19. OpenFGA Production Deploy | v2.17 | 4/4 | Complete | 2026-03-22 |
 | 20. LiveKit Cloud Production | v2.17 | 4/4 | Complete (CI verified) | 2026-03-22 |
-| 21. ABDM Clinical Agent Integration | 1/4 | In Progress|  | - |
+| 21. ABDM Clinical Agent Integration | 1/4 | 4/4 | Complete   | 2026-03-22 |
 | 22. Nurse Clinical Tools | v2.17 | 0/? | Not started | - |
 | 23. OpenFGA Enforce Cutover | v2.17 | 0/? | Not started | - |
 

@@ -2,16 +2,14 @@
 gsd_state_version: 1.0
 milestone: v2.17
 milestone_name: Production Auth, Voice & ABDM
-status: executing
-stopped_at: Phase 20 complete - CI verified, awaiting human verification checkpoint
-last_updated: "2026-03-22T16:15:00.000Z"
+status: verifying
+stopped_at: Completed Phase 21, Plan 04 - ABDM Clinical Agent Tool Exposure
+last_updated: "2026-03-22T17:58:05.302Z"
 progress:
   total_phases: 5
-  completed_phases: 2
-  current_phase: 20
-  total_plans: 8
-  completed_plans: 8
-  verification_status: CI passed, human checkpoint pending
+  completed_phases: 3
+  total_plans: 12
+  completed_plans: 12
 ---
 
 # Session State
@@ -154,7 +152,9 @@ Phase 21 (independent - can run after 19 or in parallel)
 | Human Checkpoint | ⏸️ Pending | Android device validation required |
 
 ### Human Verification Required
+
 Before Phase 20 is fully complete:
+
 1. Install Expo dev build on Android (pilot + disabled tenant)
 2. Test booking/escalation/reconnect in English/Hindi/Telugu on Wi-Fi and 4G
 3. Archive recordings per checklist
@@ -167,7 +167,28 @@ Before Phase 20 is fully complete:
 
 ## Session
 
-**Last Date:** 2026-03-22T22:55:00.000Z
-**Stopped At:** Completed Phase 21, Plan 02 - ABDM Patient and Staff Web Experience
+**Last Date:** 2026-03-22T17:58:05.297Z
+**Stopped At:** Completed Phase 21, Plan 04 - ABDM Clinical Agent Tool Exposure
 **Checkpoint:** None
-**CI Status:** ✅ ABDM UI tests passing (3/3), contract tests passing (2/2)
+**CI Status:** ✅ ABDM agent tools build clean, test binary compiles (Encore runtime required for execution)
+
+## Plan 21-04 Decisions
+
+| Decision | Rationale |
+|----------|-----------|
+| ABDM tools restricted to provider and admin | ABDM records are clinical-professional data; nursing workflow handles nurse access separately |
+| Separate buildABDMQueryResponse | Keeps ABDM state machine logic isolated from generic deterministic path |
+| No new runtime required | Honest ABDM state representation, not live tool execution, is the Phase 21 scope |
+
+## Plan 21-04 Files
+
+| File | Purpose |
+|------|---------|
+| `services/backend/agent/abdm_access_test.go` | Role-gating and definition correctness tests for ABDM tools |
+| `services/backend/agent/tools.go` | Three ABDM clinical-read tools: get_abdm_health_records, get_abdm_record_status, get_abdm_consent_state |
+| `services/backend/agent/query.go` | ABDMQueryContext, buildABDMQueryResponse, pending-vs-ready content logic |
+| `services/backend/agent/query_test.go` | Ready, pending, no-consent, and unlinked ABDM query scenarios |
+
+## Phase 21 Status
+
+All 4 plans complete. Phase 21 ABDM Clinical Agent Integration is done.

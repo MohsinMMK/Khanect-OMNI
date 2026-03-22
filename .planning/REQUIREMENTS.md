@@ -31,7 +31,7 @@ Requirements for milestone v2.17 Production Auth, Voice & ABDM. Each maps to roa
 - [ ] **ABDM-03**: ABDM gateway callback handler verified publicly reachable
 - [ ] **ABDM-04**: FHIR R4 bundle construction for HIP data push
 - [ ] **ABDM-05**: ECDH Curve25519 encryption for ABDM health data transmission
-- [ ] **ABDM-06**: ABDM tools integrated in Clinical Agent ToolCatalog
+- [x] **ABDM-06**: ABDM tools integrated in Clinical Agent ToolCatalog
 
 ### Nurse Clinical Tools
 
@@ -98,7 +98,7 @@ Which phases cover which requirements. Updated during roadmap creation.
 | ABDM-03 | Phase 21 | Pending |
 | ABDM-04 | Phase 21 | Pending |
 | ABDM-05 | Phase 21 | Pending |
-| ABDM-06 | Phase 21 | Pending |
+| ABDM-06 | Phase 21 | Complete |
 | NURSE-01 | Phase 22 | Pending |
 | NURSE-02 | Phase 22 | Pending |
 | NURSE-03 | Phase 22 | Pending |
