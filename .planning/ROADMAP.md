@@ -42,6 +42,7 @@
 
 - [x] **Phase 19: OpenFGA Production Deploy** - Deploy server on DOKS, seed tuples, connect shadow mode to real server (4 plans)
 - [ ] **Phase 20: LiveKit Cloud Production** - Resolve DPDP region, configure secrets, enable audio build, validate on device (4 plans)
+  - [x] Plan 20-01: Self-hosted LiveKit media-plane contract (infra + runbook)
 - [ ] **Phase 21: ABDM Clinical Agent Integration** - ABHA linking, consent management, FHIR R4 HIP push, agent tools
 - [ ] **Phase 22: Nurse Clinical Tools** - Vitals, MAR, shift handoffs, OpenFGA nurse relation, web + mobile UI
 - [ ] **Phase 23: OpenFGA Enforce Cutover** - Shadow validation, staging enforce, production enforce
@@ -122,7 +123,7 @@
 | 1-7 | v1.0 | 21/21 | Complete | 2026-03-12 |
 | 8-18 | v2.16 | 45/45 | Complete | 2026-03-20 |
 | 19. OpenFGA Production Deploy | v2.17 | 4/4 | Complete | 2026-03-22 |
-| 20. LiveKit Cloud Production | v2.17 | 0/4 | Planned | - |
+| 20. LiveKit Cloud Production | v2.17 | 1/4 | In Progress | - |
 | 21. ABDM Clinical Agent Integration | v2.17 | 0/? | Not started | - |
 | 22. Nurse Clinical Tools | v2.17 | 0/? | Not started | - |
 | 23. OpenFGA Enforce Cutover | v2.17 | 0/? | Not started | - |

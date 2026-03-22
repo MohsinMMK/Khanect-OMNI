@@ -211,11 +211,21 @@ jobs:
           ABDM_CLIENT_ID: ${{ secrets.ABDM_CLIENT_ID }}
           ABDM_CLIENT_SECRET: ${{ secrets.ABDM_CLIENT_SECRET }}
           ABDM_CALLBACK_KEY: ${{ secrets.ABDM_CALLBACK_KEY }}
+          LIVEKIT_URL: ${{ secrets.LIVEKIT_URL }}
+          LIVEKIT_API_KEY: ${{ secrets.LIVEKIT_API_KEY }}
+          LIVEKIT_API_SECRET: ${{ secrets.LIVEKIT_API_SECRET }}
         run: envsubst < infra-config.staging.json > infra-config.resolved.json
 
+      # Build backend using Dockerfile.livekit for voice support
       - name: Build backend Docker image
         if: ${{ needs.deploy-prereq.outputs.deploy_backend == 'true' }}
-        run: encore build docker --config infra-config.resolved.json khanect-backend:${{ github.sha }}
+        run: |
+          # Use Dockerfile.livekit for voice-enabled builds
+          docker build \
+            -f Dockerfile.livekit \
+            -t khanect-backend:${{ github.sha }} \
+            -t khanect-backend:voice \
+            .
 
       - name: Clean up resolved config
         if: always()

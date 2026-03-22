@@ -3,13 +3,13 @@ gsd_state_version: 1.0
 milestone: v2.17
 milestone_name: Production Auth, Voice & ABDM
 status: executing
-stopped_at: Phase 20 planned
-last_updated: "2026-03-22T00:00:00.000Z"
+stopped_at: Phase 20 - Plan 20-01 complete
+last_updated: "2026-03-22T15:46:57.800Z"
 progress:
   total_phases: 5
   completed_phases: 1
   total_plans: 8
-  completed_plans: 4
+  completed_plans: 5
 ---
 
 # Session State
@@ -19,13 +19,13 @@ progress:
 See: .planning/PROJECT.md (updated 2026-03-20)
 
 **Core value:** Unified, compliant hospital operations with AI agents
-**Current focus:** Milestone v2.17 - Phase 19 complete, Phase 20 planned
+**Current focus:** Phase 20 — LiveKit Cloud Production
 
 ## Position
 
 **Milestone:** v2.17 Production Auth, Voice & ABDM
 **Phase:** 20 - LiveKit Cloud Production
-**Status:** Phase 19 complete and verified; Phase 20 is the next planned execution target
+**Status:** Executing Phase 20 (Plan 20-01 complete)
 
 ## Phase Structure
 
@@ -65,9 +65,34 @@ Phase 21 (independent - can run after 19 or in parallel)
 - 2026-03-20: **Phase 19 planned** - research, validation strategy, and 4 execution plans created for OpenFGA production deploy
 - 2026-03-20: **Phase 20 planned** - research, validation strategy, and 4 execution plans created for LiveKit production voice
 - 2026-03-22: **Phase 19 complete** - OpenFGA deployed on DOKS, model published, CI/CD validated, and live verification passed
+- 2026-03-22: **Plan 20-01 complete** - Self-hosted LiveKit media-plane contract established
+  - Production and staging Helm values created for DOKS BLR1
+  - LiveKit README with architecture and quick start
+  - Production runbook with DPDP compliance documentation
+  - Restricted demo exception documented with $15/month cost cap
+  - All commits: `3d33c6cfc`, `103b0509e`
+
+## Plan 20-01 Decisions
+
+| Decision | Rationale |
+|----------|-----------|
+| Self-hosted LiveKit on DOKS BLR1 as default | DPDP compliance, Grafana integration, infrastructure control |
+| Staging mirrors production topology | Validates network shape before pilot rollout |
+| DigitalOcean Droplet for demos | Cost-controlled (<$15/month), non-production proving ground |
+| LiveKit Cloud as fallback only | Documented but not default path |
+
+## Files Added/Modified in 20-01
+
+| File | Purpose |
+|------|---------|
+| `infra/livekit/values.production.yaml` | Production Helm values (2 replicas, autoscaling) |
+| `infra/livekit/values.staging.yaml` | Staging Helm values (1 replica, debug logging) |
+| `infra/livekit/README.md` | Operator documentation and architecture |
+| `docs/operations/voice/livekit-production-runbook.md` | Deployment, rollback, compliance docs |
+| `.planning/phases/20-livekit-cloud-production/20-01-SUMMARY.md` | This plan summary |
 
 ## Session
 
-**Last Date:** 2026-03-20T11:10:26.808Z
-**Stopped At:** Phase 20 planned
-**Resume File:** .planning/phases/20-livekit-cloud-production/20-01-PLAN.md
+**Last Date:** 2026-03-22T15:46:57.800Z
+**Stopped At:** Phase 20 - Plan 20-01 complete
+**Resume File:** .planning/phases/20-livekit-cloud-production/20-02-PLAN.md (next: backend secret injection and audio-tagged build path)

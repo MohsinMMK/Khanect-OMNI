@@ -88,6 +88,9 @@
   "secrets": {
     "ABDMClientID": "${ABDM_CLIENT_ID}",
     "ABDMClientSecret": "${ABDM_CLIENT_SECRET}",
-    "ABDMCallbackKey": "${ABDM_CALLBACK_KEY}"
+    "ABDMCallbackKey": "${ABDM_CALLBACK_KEY}",
+    "LiveKitURL": "${LIVEKIT_URL}",
+    "LiveKitAPIKey": "${LIVEKIT_API_KEY}",
+    "LiveKitAPISecret": "${LIVEKIT_API_SECRET}"
   }
 }
