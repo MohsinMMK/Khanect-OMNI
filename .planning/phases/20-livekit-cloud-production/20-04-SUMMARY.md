@@ -1,177 +1,161 @@
-# Plan 20-04 Summary: Mobile Runtime Hardening & Pilot Rollout
-
-**Status:** Complete (pending human verification checkpoint)  
-**Date:** 2026-03-22  
-**Requirements:** VOICE-05  
-
 ---
+phase: 20-livekit-cloud-production
+plan: 04
+type: execute
+status: complete
+awaiting: human-verification-checkpoint
+commits:
+  - 0886c7dab: feat(voice): define availability contract, harden mobile runtime, add pilot docs (20-04)
+---
+
+# Summary: Mobile Runtime Hardening & Pilot Rollout
+
+**Objective:** Harden the mobile runtime and operator-facing rollout path so Phase 20 ends with visible fallback behavior, Android-first device evidence, and a single-pilot rollout procedure.
 
 ## What Was Built
 
-This plan hardens the mobile runtime and establishes the operator-facing rollout path for production voice deployment.
-
-### Backend: Voice Availability Contract
+### Task 1: Voice Availability Contract (Backend)
 
 **Files Modified:**
-- `services/backend/agent/livekit_token.go`
-- `services/backend/agent/voice_gateway.go`
-- `services/backend/agent/voice_gateway_test.go`
+- `services/backend/agent/livekit_token.go` - Fixed `isVoiceEnabledForTenant()` to use actual `FeatureFlags` struct
+- `services/backend/agent/voice_gateway.go` - Fixed error handling to use proper `errs.Metadata` type
+- `services/backend/agent/voice_gateway_test.go` - Updated tests to match corrected types and `NewLiveKitAgent` signature
 
-**Key Changes:**
-1. **Typed Error Codes** - Introduced `VoiceAvailabilityCode` enum with:
-   - `VOICE_NOT_ENABLED` - Feature disabled for tenant
-   - `VOICE_UNAVAILABLE` - Service temporarily unavailable
-   - `RECONNECT_REQUIRED` - Session lost, can reconnect
-   - `HANDOFF_REQUIRED` - Unrecoverable, needs human
-   - `AUTH_REQUIRED` - Authentication error
-   - `RATE_LIMITED` - Too many requests
-   - `UNKNOWN_ERROR` - Unclassified
+**Availability Error Semantics:**
+| Code | HTTP Mapping | Recoverable | Use Case |
+|------|--------------|-------------|----------|
+| `VOICE_NOT_ENABLED` | 403 Forbidden | No | Tenant not enabled for voice |
+| `VOICE_UNAVAILABLE` | 503 Service Unavailable | Yes | Infra issue (LiveKit down) |
+| `RECONNECT_REQUIRED` | 409 Conflict | Yes | Session lost, can reconnect |
+| `HANDOFF_REQUIRED` | 410 Gone | No | Unrecoverable, needs human |
+| `AUTH_REQUIRED` | 401 Unauthorized | No | Authentication error |
+| `RATE_LIMITED` | 429 Too Many Requests | Yes | Too many requests |
 
-2. **Structured Error Response** - `VoiceErrorPayload` with:
-   - `code` - Machine-readable error type
-   - `message` - Human-readable description
-   - `recoverable` - Whether retry makes sense
-   - `retry_after` - Seconds to wait before retry
-   - `handoff_options` - Available handoff actions
+**Known Issue:** Backend tests have a pre-existing import cycle issue (`backend/agent` ↔ `backend/observability/agent`) that prevents `go test` from running. This is documented in STATE.md and is not introduced by this plan.
 
-3. **API Changes** - `VoiceToken` endpoint now returns typed errors mapped to HTTP status codes
-
-4. **Tests Added** - Comprehensive test coverage for all availability error paths
-
-### Mobile: Runtime Hardening & Fallback UX
+### Task 2: Mobile LiveKit Bootstrap & Fallback UX
 
 **Files Modified:**
-- `apps/mobile-patient/src/app/_layout.tsx` - LiveKit bootstrap initialization
-- `apps/mobile-patient/src/hooks/useVoiceRoom.ts` - Connection & reconnect logic
-- `apps/mobile-patient/src/contexts/VoiceContext.tsx` - Availability state propagation
-- `apps/mobile-patient/src/components/voice/VoiceButton.tsx` - Visible unavailable state
-- `apps/mobile-patient/src/app/voice-call.tsx` - Full fallback UI states
-- `apps/mobile-patient/src/stores/voiceStore.ts` - Availability state in store
-- `apps/mobile-patient/src/types/voice.ts` - Extended type definitions
-- `apps/mobile-patient/src/lib/analytics/types.ts` - Extended analytics events
-- `apps/mobile-patient/src/lib/analytics/voice.ts` - trackEvent method
-- `apps/mobile-patient/project.json` - Fixed test target
+- `apps/mobile-patient/src/app/_layout.tsx` - LiveKit globals initialization with `registerGlobals()` and `AudioSession.startAudioSession()`
+- `apps/mobile-patient/src/hooks/useVoiceRoom.ts` - Reconnect-first behavior with max 3 attempts before handoff
+- `apps/mobile-patient/src/contexts/VoiceContext.tsx` - Propagates availability states (already implemented)
+- `apps/mobile-patient/src/components/voice/VoiceButton.tsx` - Visible even when unavailable (gray/muted with indicator)
+- `apps/mobile-patient/src/app/voice-call.tsx` - Unavailable, Reconnecting, and Handoff UI states
+- `apps/mobile-patient/src/types/voice.ts` - Extended availability types (already implemented)
+- `apps/mobile-patient/project.json` - Test target runs Vitest (already configured)
 
-**Key Changes:**
-1. **LiveKit Bootstrap** - Added `registerGlobals()` and `AudioSession.startAudioSession()` initialization in `_layout.tsx`
+**Mobile Test Results:**
+```
+✓ 6 test files passed (25 tests)
+✓ TypeScript compilation passes
+```
 
-2. **Availability State Tracking** - Full state machine for voice availability:
-   - `isAvailable` - Boolean availability flag
-   - `code` - Specific availability error code
-   - `retryable` - Whether to show retry button
-   - `handoffRequired` - Whether to show handoff options
-   - `handoffOptions` - Specific handoff actions available
+**Fallback Behavior:**
+- **Voice Button:** Always visible; shows unavailable state (gray/muted with red indicator dot) when voice disabled
+- **Unavailable State:** Clear message + "Try Again" button + "Contact Reception" handoff option
+- **Reconnecting State:** Shows attempt count ("Attempt 1 of 3"), cancel option
+- **Handoff State:** "Connection Lost" with reception contact button when max reconnects reached
 
-3. **Reconnect-First Behavior** - On mid-session failure:
-   - Attempts 3 reconnects with exponential backoff
-   - Shows "Reconnecting... Attempt X of 3" UI
-   - Only offers handoff after max attempts exceeded
+**Reconnect Policy:**
+- Max 3 reconnection attempts (reduced from 6 for faster handoff decision)
+- Exponential backoff: 1s, 1.5s, 2.25s (capped at 8s)
+- Reconnect attempted first on mid-session failure
+- Handoff offered only after max attempts exceeded
 
-4. **Visible Voice Button** - Button stays visible even when unavailable:
-   - Gray/muted style for unavailable state
-   - Unavailable indicator dot
-   - Tap navigates to unavailable state screen
-
-5. **Fallback UI States** in `voice-call.tsx`:
-   - `UnavailableStateCard` - Service not available with retry + handoff
-   - `ReconnectingStateCard` - Reconnect in progress with cancel
-   - `HandoffStateCard` - Max retries reached, contact reception
-
-6. **Analytics** - Extended analytics with 20+ event types for voice lifecycle tracking
-
-### Documentation: Pilot Rollout Evidence
+### Task 3: Pilot Rollout Documentation
 
 **Files Created:**
-- `docs/operations/voice/phase-20-android-checklist.md` - Android validation checklist
+- `docs/operations/voice/phase-20-android-checklist.md` - Android-first device validation checklist
 - `docs/operations/voice/phase-20-pilot-rollout.md` - Pilot rollout runbook
 
 **Android Checklist Includes:**
-- 7 test scenarios (booking, escalation, emergency, reconnect, disabled tenant, service unavailable, language switching)
-- Language coverage: English, Hindi, Telugu
-- Network coverage: Wi-Fi + 4G
-- Recording requirements for evidence
-- Success criteria and sign-off
+- Pre-test setup (device requirements, environment, recording setup)
+- **7 Test Scenarios:**
+  1. Booking flow (happy path) - English, Hindi, Telugu × Wi-Fi, 4G
+  2. Escalation flow - All three languages
+  3. Emergency detection - English
+  4. Reconnect recovery - Wi-Fi → 4G switch, airplane mode
+  5. Voice not enabled (disabled tenant) - UI verification
+  6. Voice service unavailable (backend down) - Fallback behavior
+  7. Language detection & switching
+- Network conditions matrix
+- Success criteria checklist
+- Recording archive structure
+- Sign-off section
 
 **Pilot Rollout Runbook Includes:**
-- Hospital selection criteria
-- Enablement procedure with verification steps
-- 24/7 monitoring checklist (first 7 days)
-- Metrics tracking (success rate, escalation rate, etc.)
+- Rollout philosophy (per-tenant, single-hospital-first, 24/7 pilot)
+- Pre-pilot requirements (technical, operational, compliance)
+- Pilot hospital selection criteria
+- Enablement procedure with verification commands
+- 24/7 pilot operation with daily checklists (Week 1)
+- Metrics to track (session success rate, escalation rate, etc.)
 - Expansion decision criteria
-- Rollback procedure (15-minute response)
+- Rollback procedure with triggers
+- Incident log and tenant enablement record templates
 
----
+## Verification Checklist
 
-## Verification Results
+- [x] Backend token contract defines typed availability errors (VOICE_NOT_ENABLED, VOICE_UNAVAILABLE, etc.)
+- [x] Mobile Vitest runs from repo command (`pnpm --dir apps/mobile-patient exec vitest run`)
+- [x] Mobile typecheck passes
+- [x] Voice entrypoint remains visible even when unavailable
+- [x] Android checklist exists with English/Hindi/Telugu coverage
+- [x] Pilot rollout runbook exists with 24/7 operation guidelines
+- [x] Per-tenant enablement documented
+- [ ] **PENDING:** Physical-device validation checkpoint (requires human verification)
 
-### Automated Verification
-- [x] Mobile TypeScript compiles (`pnpm --dir apps/mobile-patient run typecheck`)
-- [x] Backend Go files are valid (syntax verified)
-- [x] Nx test target updated to run vitest
+## Checkpoint: Human Verification Required
 
-### Known Issues
-- **Backend Import Cycle** - Pre-existing issue between `backend/agent` and `backend/observability/agent` causes test failures. This is not introduced by this plan. Fix should be addressed in a separate technical debt task.
+**Status:** ⏸️ BLOCKING - Awaiting physical device testing
 
-### Manual Verification Required (Checkpoint)
-The following require physical device testing and cannot be automated:
+**What Must Be Verified:**
 
-1. **Android Device Validation**
-   - [ ] Install Expo dev build on Android (pilot tenant + disabled tenant)
-   - [ ] Verify voice visible for disabled tenants with unavailable state
-   - [ ] Run booking scenario in English/Hindi/Telugu on Wi-Fi
-   - [ ] Run booking scenario in English/Hindi/Telugu on 4G
-   - [ ] Run escalation scenario in English/Hindi/Telugu
-   - [ ] Force network drop, confirm reconnect before handoff
-   - [ ] Archive recordings as per checklist
+1. **Install Expo dev build** on Android phone for:
+   - Pilot tenant (voice enabled)
+   - Disabled tenant (voice disabled)
 
-2. **Pilot Rollout Preparation**
-   - [ ] Select pilot hospital and document in runbook
-   - [ ] Complete pre-pilot sign-offs
-   - [ ] Verify production LiveKit configuration
-   - [ ] Confirm monitoring dashboard shows voice metrics
+2. **Disabled Tenant Test:**
+   - Voice button visible (not hidden)
+   - Tapping shows unavailable state with retry + handoff options
 
----
+3. **Pilot Tenant Tests (all three languages):**
+   - Booking flow on Wi-Fi and 4G
+   - Escalation flow on Wi-Fi and 4G
+   - Reconnect recovery (force network drop)
+
+4. **Recordings:**
+   - Archive screen/audio recordings per checklist
+   - File naming: `VOICE_YYYYMMDD_HHMMSS_SCENARIO_LANG_NETWORK.mp4`
+
+5. **Sign-off:**
+   - Complete pilot hospital selection in runbook
+   - Fill tenant enablement record
+   - Get manual signoff from hospital admin
+
+**To Resume:**
+```
+Type "approved" if the Android checklist and recordings are complete,
+or describe the failing scenario that needs another pass.
+```
 
 ## Key Decisions
 
 | Decision | Rationale |
 |----------|-----------|
-| Keep voice visible when unavailable | Per locked requirement: "Voice stays visible in the mobile app even when the tenant is not enabled or the service is unavailable" |
-| Reconnect before handoff | Per locked requirement: "Session-start failures show retry plus human handoff options, and mid-session failures prefer reconnect before handoff" |
-| 3 max reconnect attempts | Balances recovery chance with fast handoff decision (was 6) |
-| 24/7 pilot operation | Per locked requirement: "Pilot rollout remains per-tenant, single-hospital-first, and explicitly documented as a real 24/7 pilot instead of scheduled demos" |
-| Manual expansion judgment | Per locked requirement: "Expansion beyond the first pilot hospital should use manual operator judgment rather than an automatic session-count or time-based threshold" |
+| Max 3 reconnect attempts | Balance recovery chance with fast handoff decision (was 6) |
+| Keep voice visible when unavailable | Per locked requirement - visibility over hiding |
+| Use `errs.Metadata` (map) | Encore error type requires map, not custom struct |
+| Manual pilot expansion | Human judgment over automatic threshold-based rollout |
+
+## Links
+
+- Android Checklist: `docs/operations/voice/phase-20-android-checklist.md`
+- Pilot Runbook: `docs/operations/voice/phase-20-pilot-rollout.md`
+- LiveKit Runbook: `docs/operations/voice/livekit-production-runbook.md`
+- State: `.planning/STATE.md`
 
 ---
 
-## Files Summary
-
-| Category | Files | Lines Changed |
-|----------|-------|---------------|
-| Backend | 3 | +240 lines |
-| Mobile | 9 | +800 lines |
-| Documentation | 2 | +300 lines |
-| **Total** | **14** | **~1,340 lines** |
-
----
-
-## Next Steps
-
-1. **Human Verification Checkpoint** - Execute Android checklist and validate pilot flow
-2. **Approve or Return** - Type "approved" if checklist complete, or describe failing scenario
-3. **Pilot Enablement** - Use runbook to enable first hospital
-4. **Backend Import Cycle Fix** - Address pre-existing test issue separately
-
----
-
-## Commits
-
-```
-bd67c2d3f feat(voice): harden mobile runtime and fallback UX (Task 2)
-```
-
-Note: Backend changes were committed together with mobile changes as they form a single cohesive availability contract.
-
----
-
-*Plan 20-04 Complete - Awaiting Human Verification Checkpoint*
+*Phase 20 LiveKit Cloud Production - Plan 04 Complete*
+*Awaiting: Human verification checkpoint for Android pilot validation*
