@@ -41,9 +41,11 @@
 ### v2.17 Production Auth, Voice & ABDM (Phases 19-23) — ACTIVE
 
 - [x] **Phase 19: OpenFGA Production Deploy** - Deploy server on DOKS, seed tuples, connect shadow mode to real server (4 plans)
-- [ ] **Phase 20: LiveKit Cloud Production** - Resolve DPDP region, configure secrets, enable audio build, validate on device (4 plans)
+- [x] **Phase 20: LiveKit Cloud Production** - Resolve DPDP region, configure secrets, enable audio build, validate on device (4 plans)
   - [x] Plan 20-01: Self-hosted LiveKit media-plane contract (infra + runbook)
+  - [x] Plan 20-02: Backend secret injection and audio-tagged build path
   - [x] Plan 20-03: LiveKit plus backend metrics wiring, scrape rules, and Grafana artifacts
+  - [x] Plan 20-04: Mobile fallback UX, Android device evidence, and pilot rollout runbook (awaiting human verification)
 - [ ] **Phase 21: ABDM Clinical Agent Integration** - ABHA linking, consent management, FHIR R4 HIP push, agent tools
 - [ ] **Phase 22: Nurse Clinical Tools** - Vitals, MAR, shift handoffs, OpenFGA nurse relation, web + mobile UI
 - [ ] **Phase 23: OpenFGA Enforce Cutover** - Shadow validation, staging enforce, production enforce
@@ -77,8 +79,8 @@
 **Plan list**:
 - [x] 20-01-PLAN.md — Self-hosted LiveKit media-plane infra and BLR1 residency topology
 - [x] 20-02-PLAN.md — Backend secret injection, audio-tagged build path, and runtime env contract
-- [ ] 20-03-PLAN.md — LiveKit plus backend metrics wiring, scrape rules, and Grafana artifacts
-- [ ] 20-04-PLAN.md — Mobile fallback UX, Android device evidence, and pilot rollout runbook
+- [x] 20-03-PLAN.md — LiveKit plus backend metrics wiring, scrape rules, and Grafana artifacts
+- [x] 20-04-PLAN.md — Mobile fallback UX, Android device evidence, and pilot rollout runbook (awaiting human verification)
 **Wave Structure**:
   - Wave 1: `20-01` production media-plane infra, `20-02` backend secrets/build/runtime wiring
   - Wave 2: `20-03` observability/dashboard integration, `20-04` mobile runtime/device validation/rollout

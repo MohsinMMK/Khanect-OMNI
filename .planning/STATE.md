@@ -3,13 +3,13 @@ gsd_state_version: 1.0
 milestone: v2.17
 milestone_name: Production Auth, Voice & ABDM
 status: executing
-stopped_at: Phase 20 - Plan 20-03 complete
-last_updated: "2026-03-22T15:55:00.800Z"
+stopped_at: Phase 20 - Plan 20-04 complete (awaiting human verification checkpoint)
+last_updated: "2026-03-22T16:00:00.800Z"
 progress:
   total_phases: 5
   completed_phases: 1
   total_plans: 8
-  completed_plans: 7
+  completed_plans: 8
 ---
 
 # Session State
@@ -25,7 +25,7 @@ See: .planning/PROJECT.md (updated 2026-03-20)
 
 **Milestone:** v2.17 Production Auth, Voice & ABDM
 **Phase:** 20 - LiveKit Cloud Production
-**Status:** Executing Phase 20 (Plan 20-02 complete)
+**Status:** Executing Phase 20 (Plan 20-04 complete, awaiting human verification checkpoint)
 
 ## Phase Structure
 
@@ -83,6 +83,41 @@ Phase 21 (independent - can run after 19 or in parallel)
   - Created prometheus-scrape.yaml, alerts.yaml, livekit-dashboard.json
   - Created operator smoke checklist with Android-first validation
   - Commits: `95f38bb95`, `97396a73d`, `8332285a5`
+- 2026-03-22: **Plan 20-04 complete** - Mobile runtime hardening and pilot rollout documentation
+  - Voice availability contract with typed error codes (VOICE_NOT_ENABLED, VOICE_UNAVAILABLE, etc.)
+  - LiveKit bootstrap with registerGlobals() and AudioSession
+  - Reconnect-first behavior with bounded retry (3 attempts) before handoff
+  - Visible voice button for disabled tenants with unavailable state UI
+  - Unavailable/Reconnecting/Handoff UI states in voice-call.tsx
+  - Android device validation checklist (English/Hindi/Telugu, Wi-Fi/4G)
+  - Pilot rollout runbook with 24/7 operation guidelines
+  - Checkpoint: awaiting human verification of Android pilot flow
+  - Commit: `bd67c2d3f`
+
+## Plan 20-04 Decisions
+
+| Decision | Rationale |
+|----------|-----------|
+| 3 max reconnect attempts | Balance recovery chance with fast handoff decision (was 6) |
+| Keep voice visible when unavailable | Per locked requirement - visibility over hiding |
+| Snake case in JSON responses | Match Go backend conventions (handoff_options not handoffOptions) |
+| Manual pilot expansion | Human judgment over automatic threshold-based rollout |
+
+## Plan 20-04 Files
+
+| File | Purpose |
+|------|---------|
+| `services/backend/agent/livekit_token.go` | Typed availability error contract |
+| `services/backend/agent/voice_gateway.go` | Error code to HTTP status mapping |
+| `services/backend/agent/voice_gateway_test.go` | Availability error tests |
+| `apps/mobile-patient/src/app/_layout.tsx` | LiveKit bootstrap initialization |
+| `apps/mobile-patient/src/hooks/useVoiceRoom.ts` | Reconnect-first behavior |
+| `apps/mobile-patient/src/contexts/VoiceContext.tsx` | Availability state propagation |
+| `apps/mobile-patient/src/components/voice/VoiceButton.tsx` | Visible unavailable state |
+| `apps/mobile-patient/src/app/voice-call.tsx` | Fallback UI states |
+| `apps/mobile-patient/src/types/voice.ts` | Extended availability types |
+| `docs/operations/voice/phase-20-android-checklist.md` | Android validation evidence |
+| `docs/operations/voice/phase-20-pilot-rollout.md` | Pilot rollout runbook |
 
 ## Plan 20-03 Decisions
 
@@ -102,21 +137,12 @@ Phase 21 (independent - can run after 19 or in parallel)
 | Secret guard focuses on critical files | Minimize false positives, maximize security signal |
 | Self-hosted LiveKit URLs supported | wss://host:port format for DOKS internal routing |
 
-## Files Added/Modified in 20-02
+## Known Issues
 
-| File | Purpose |
-|------|---------|
-| `services/backend/Dockerfile.livekit` | Audio-enabled production build with libopus |
-| `scripts/check-livekit-secrets.mjs` | Static credential leak prevention guard |
-| `.github/workflows/deploy-staging.yaml` | LiveKit secrets + Dockerfile.livekit build |
-| `.github/workflows/deploy-production.yaml` | LiveKit secrets + Dockerfile.livekit build |
-| `services/backend/infra-config.staging.json` | LiveKit secret placeholders |
-| `services/backend/infra-config.production.json` | LiveKit secret placeholders |
-| `services/backend/agent/livekit_config.go` | Hardened with documentation |
-| `services/backend/agent/voice_gateway_test.go` | Comprehensive test coverage |
+- **Backend Import Cycle** - Pre-existing issue between `backend/agent` and `backend/observability/agent` prevents `go test` from running. Not introduced by this plan. Fix should be addressed in separate technical debt task.
 
 ## Session
 
-**Last Date:** 2026-03-22T15:55:00.800Z
-**Stopped At:** Phase 20 - Plan 20-03 complete
-**Resume File:** .planning/phases/20-livekit-cloud-production/20-04-PLAN.md (next: Mobile fallback UX and Android device evidence)
+**Last Date:** 2026-03-22T16:00:00.800Z
+**Stopped At:** Phase 20 - Plan 20-04 complete, awaiting human verification checkpoint
+**Checkpoint:** Android device validation and pilot rollout sign-off required
