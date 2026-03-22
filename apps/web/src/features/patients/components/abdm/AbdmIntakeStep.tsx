@@ -238,7 +238,7 @@ export function AbdmIntakeStep({ patientId, onComplete, onSkip }: AbdmIntakeStep
                 </summary>
                 <div className="mt-2 flex flex-col gap-1 text-muted-foreground">
                   <p>1. Verify the ABHA number is correct (14 digits, no dashes).</p>
-                  <p>2. Ensure the patient's mobile number is active and reachable.</p>
+                  <p>2. Ensure the patient&apos;s mobile number is active and reachable.</p>
                   <p>3. Wait 60 seconds before requesting a new OTP.</p>
                   <Button
                     type="button"
@@ -257,7 +257,7 @@ export function AbdmIntakeStep({ patientId, onComplete, onSkip }: AbdmIntakeStep
                 </summary>
                 <div className="mt-2 text-muted-foreground">
                   <p>
-                    If linking fails after two attempts, note the patient's ABHA number and refer to the
+                    If linking fails after two attempts, note the patient&apos;s ABHA number and refer to the
                     ABDM helpdesk (1800-11-4477) for manual verification. The patient record will be
                     created without ABHA linking and can be linked later from the patient detail page.
                   </p>
