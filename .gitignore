@@ -116,3 +116,12 @@ services/backend/infra-config.resolved.json
 # Local environment files
 .env.local
 .env.infra
+
+# Playwright artifacts
+apps/web/playwright-report/
+apps/web/test-results/
+.playwright-cli/
+
+# Go test binaries
+services/backend/*.test.exe
+services/backend/*.test
