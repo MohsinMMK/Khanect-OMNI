@@ -9,14 +9,15 @@ This runbook provides step-by-step guidance for diagnosing and resolving common 
 ## Quick Diagnostic Checklist
 
 ```
-□ Is the token present in the Authorization header?
+□ Is the token present? (Authorization header for API, session cookie for web)
 □ Is the token format correct (Bearer <token>)?
 □ Has the token expired?
 □ Is the token signature valid?
 □ Is the issuer (iss) claim correct?
 □ Is the audience (aud) claim correct?
-□ Is the user ID present in claims?
-□ Is the tenant ID present in claims?
+□ Is the user ID (sub) present in claims?
+□ Does the user have a `profiles` row with tenant_id and role?
+□ For Go backend: is tenant_id in app_metadata or top-level claims?
 □ Is there a correlation ID for tracing?
 ```
 
@@ -226,17 +227,20 @@ echo $TOKEN | cut -d'.' -f2 | base64 -d | jq
 # - aud (audience)
 # - exp (expiration)
 # - iat (issued at)
-# - x-user-id (custom claim)
-# - x-tenant-id (custom claim)
+# - app_metadata.tenant_id (for Go backend)
+# - app_metadata.role (for Go backend)
 ```
 
 **Common Missing Claims**:
 
 | Missing Claim | Cause | Fix |
 |--------------|-------|-----|
-| `x-user-id` | Missing RLS policy | Add auth hook in Supabase |
-| `x-tenant-id` | User without tenant | Assign tenant to user |
+| `sub` | Malformed token | Re-authenticate |
+| `app_metadata.tenant_id` | User without tenant in app_metadata | Assign tenant via Supabase admin or ensure profiles row exists |
+| `app_metadata.role` | No role in app_metadata | Assign role via Supabase admin |
 | `iss` | Malformed token | Re-authenticate |
+
+**Note**: The web tRPC layer does **not** rely on JWT custom claims for tenant/role -- it reads from the `profiles` table. Missing JWT claims primarily affect the Go backend and the edge middleware.
 
 ---
 
@@ -648,6 +652,104 @@ Security On-Call:  security-oncall@khanect.health
 Backend On-Call:  backend-oncall@khanect.health
 Incident Channel: #incidents-khanect
 ```
+
+---
+
+### 10. Super Admin Access Issues
+
+**Symptoms**:
+- Super admin cannot access `/platform` routes
+- Super admin stuck on `/dashboard` redirect loop
+- `FORBIDDEN: Super admin access required` from tRPC
+
+**Diagnosis**:
+
+1. **Check `profiles` table**:
+   ```sql
+   SELECT id, role, is_super_admin, tenant_id
+   FROM profiles
+   WHERE id = '<user-uuid>';
+   -- is_super_admin must be true
+   ```
+
+2. **Check JWT `app_metadata`**:
+   ```bash
+   # Decode token and check app_metadata.is_super_admin
+   echo $TOKEN | cut -d'.' -f2 | base64 -d | jq '.app_metadata.is_super_admin'
+   # Should be true for middleware route access
+   ```
+
+**Root Causes**:
+
+| Issue | Cause | Fix |
+|-------|-------|-----|
+| Middleware blocks `/platform` | JWT `app_metadata.is_super_admin` is not `true` | Update Supabase user `app_metadata` |
+| tRPC returns FORBIDDEN | `profiles.is_super_admin` is `false` | Update profiles table |
+| Redirect loop | Middleware and tRPC disagree on super admin status | Ensure both JWT metadata and profiles table are in sync |
+
+**Important**: The middleware reads `app_metadata.is_super_admin` from the JWT, while the tRPC context reads `is_super_admin` from the `profiles` table. Both must be set correctly.
+
+---
+
+### 11. OpenFGA / Authorization Issues
+
+**Current State**: OpenFGA is **not enforced** in production. No OpenFGA server is deployed. If you see OpenFGA-related errors, the system should gracefully fall back to allow-all.
+
+**Symptoms**:
+- `authorizeAccess()` returning unexpected results
+- Slow responses due to OpenFGA timeout
+
+**Diagnosis**:
+
+```bash
+# Check enforcement mode
+echo $OPENFGA_ENFORCEMENT_MODE
+# Should be 'disabled' or unset
+
+# Check if OpenFGA is configured
+echo $OPENFGA_API_URL
+# Should be empty in current deployment
+```
+
+**If OpenFGA errors appear in shadow/enforce mode**:
+
+1. **Timeout**: OpenFGA server unreachable. Check `OPENFGA_API_URL` connectivity.
+2. **HTTP 4xx/5xx**: Authorization model mismatch. Verify `OPENFGA_AUTHORIZATION_MODEL_ID`.
+3. **Fallback**: In `shadow` mode, errors fall back to allow. In `enforce` mode, errors deny access.
+
+**Emergency: Disable OpenFGA**:
+```bash
+# Set enforcement mode to disabled
+OPENFGA_ENFORCEMENT_MODE=disabled
+# Restart the web app
+```
+
+---
+
+### 12. tRPC Context / Tenant Resolution Issues
+
+**Symptoms**:
+- `FORBIDDEN: Tenant context is required` from tRPC
+- User authenticated but `tenantId` is null
+
+**Diagnosis**:
+
+```sql
+-- Check user profile has tenant assignment
+SELECT id, tenant_id, role, is_super_admin
+FROM profiles
+WHERE id = '<user-uuid>';
+```
+
+**Root Causes**:
+
+| Issue | Cause | Fix |
+|-------|-------|-----|
+| `tenantId` null | User has no `tenant_id` in profiles | Assign user to a tenant |
+| `role` null | User has no role in profiles | Assign a role |
+| Profile not found | User authenticated but no profile row | Insert profile row |
+
+**Note**: The tRPC context resolves auth from the `profiles` table, not from JWT claims. Ensure the profile row exists and has `tenant_id` and `role` populated.
 
 ---
 

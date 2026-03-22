@@ -2,11 +2,46 @@
 
 ## Overview
 
-This guide explains how to authenticate with the Khanect Omni Health API using JWT tokens. The API uses Bearer token authentication with Supabase-issued JWTs.
+This guide explains how to authenticate with the Khanect Omni Health API. The platform uses **Supabase Auth** as the identity provider and has two API surfaces:
+
+1. **tRPC** (`/api/trpc/*`) -- the primary API for the web app, using session cookies
+2. **Go Backend** (Encore services) -- direct REST/RPC for mobile apps and the AI agent, using Bearer tokens
+
+Both surfaces validate Supabase-issued JWTs.
 
 ---
 
 ## Authentication Flow
+
+### Web App (tRPC via Session Cookies)
+
+The web app uses Supabase SSR cookies. No manual token management is needed -- `@supabase/ssr` handles it transparently.
+
+```
+┌─────────┐                    ┌──────────┐          ┌──────────────┐
+│ Browser │                    │ Supabase │          │  Next.js App │
+└────┬────┘                    └────┬─────┘          └──────┬───────┘
+     │                              │                       │
+     │  1. Login (email/password)   │                       │
+     │─────────────────────────────▶│                       │
+     │                              │                       │
+     │  2. Set session cookies      │                       │
+     │◀─────────────────────────────│                       │
+     │                              │                       │
+     │  3. tRPC call (cookies sent automatically)           │
+     │──────────────────────────────────────────────────────▶│
+     │                              │                       │
+     │                              │  4. Middleware: parse  │
+     │                              │     session cookie     │
+     │                              │  5. tRPC context:      │
+     │                              │     resolve user/tenant│
+     │                              │  6. Procedure guards   │
+     │                              │                       │
+     │  7. Return data              │                       │
+     │◀──────────────────────────────────────────────────────│
+```
+
+### Mobile / External Clients (Bearer Token)
 
 ```
 ┌─────────┐                           ┌──────────┐          ┌──────────┐
@@ -31,14 +66,12 @@ This guide explains how to authenticate with the Khanect Omni Health API using J
      │                                     │                     │
      │  6. Token expired (401)             │                     │
      │◀───────────────────────────────────────────────────────────│
-     │     X-Token-Expired: true           │                     │
      │                                     │                     │
-     │  7. POST /auth/refresh              │                     │
-     │     {refresh_token}                 │                     │
-     │───────────────────────────────────────────────────────────▶│
+     │  7. Refresh via Supabase SDK        │                     │
+     │────────────────────────────────────▶│                     │
      │                                     │                     │
-     │  8. Return new token pair           │                     │
-     │◀───────────────────────────────────────────────────────────│
+     │  8. New token pair                  │                     │
+     │◀────────────────────────────────────│                     │
 ```
 
 ---
@@ -49,37 +82,41 @@ This guide explains how to authenticate with the Khanect Omni Health API using J
 
 Use the Supabase client library to authenticate users:
 
-```javascript
-// JavaScript/TypeScript
+```typescript
+// Web (Next.js) - handled by @supabase/ssr, no manual token management needed
+// See apps/web/src/lib/supabase/server.ts for server client creation
+
+// For client-side auth in React components:
+import { createClient } from '@/lib/supabase/client'
+const supabase = createClient()
+
+const { data, error } = await supabase.auth.signInWithPassword({
+  email: 'user@example.com',
+  password: 'secure-password'
+})
+```
+
+```typescript
+// React Native (Expo mobile apps)
+// Uses @supabase/supabase-js with AsyncStorage
 import { createClient } from '@supabase/supabase-js'
+import AsyncStorage from '@react-native-async-storage/async-storage'
 
-const supabase = createClient(
-  'https://your-project.supabase.co',
-  'your-anon-key'
-)
+const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+  auth: {
+    storage: AsyncStorage,
+    autoRefreshToken: true,
+    persistSession: true,
+  }
+})
 
-// Sign in
 const { data, error } = await supabase.auth.signInWithPassword({
   email: 'user@example.com',
   password: 'secure-password'
 })
 
-// Access token for API calls
-const accessToken = data.session.access_token
-const refreshToken = data.session.refresh_token
-```
-
-```dart
-// Flutter/Dart
-final supabase = Supabase.instance.client;
-
-final response = await supabase.auth.signInWithPassword(
-  email: 'user@example.com',
-  password: 'secure-password',
-);
-
-final accessToken = response.session!.accessToken;
-final refreshToken = response.session!.refreshToken;
+// Access token for direct API calls to Go backend
+const accessToken = data.session?.access_token
 ```
 
 ### 2. Token Response Structure
@@ -358,74 +395,47 @@ const response = await fetch('/v1/patients', {
 
 ### Cross-Tenant Access
 
-Cross-tenant access is **not permitted**. Attempting to access resources outside your tenant will result in a `404 Not Found` (security through obscurity) or `403 Forbidden`.
+Cross-tenant access is **not permitted** for regular users. Attempting to access resources outside your tenant will result in a `404 Not Found` (security through obscurity) or `403 Forbidden`.
+
+**Exception: Super Admins** can access cross-tenant data via the `platformRouter` (protected by `superAdminProcedure`). This is used exclusively in the `/platform` admin dashboard for hospital management, user management, and platform-wide statistics. Super admin status is determined by the `profiles.is_super_admin` column.
 
 ---
 
 ## Mobile App Considerations
 
+The mobile apps (`apps/mobile-patient/` and `apps/mobile-staff/`) are built with Expo (React Native) and use the same Supabase Auth as the web app.
+
 ### Token Storage
 
-```dart
-// Flutter - Secure Storage
-import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+Supabase JS client handles token persistence automatically when configured with AsyncStorage:
 
-final storage = FlutterSecureStorage();
+```typescript
+// Supabase client setup for React Native
+import AsyncStorage from '@react-native-async-storage/async-storage'
 
-// Store tokens
-await storage.write(key: 'access_token', value: accessToken);
-await storage.write(key: 'refresh_token', value: refreshToken);
-
-// Retrieve tokens
-final accessToken = await storage.read(key: 'access_token');
+const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+  auth: {
+    storage: AsyncStorage,
+    autoRefreshToken: true,
+    persistSession: true,
+    detectSessionInUrl: false,  // Important for React Native
+  }
+})
 ```
 
-```kotlin
-// Android - EncryptedSharedPreferences
-val masterKey = MasterKey.Builder(context)
-    .setKeyScheme(MasterKey.KeyScheme.AES256_GCM)
-    .build()
-
-val sharedPreferences = EncryptedSharedPreferences.create(
-    context,
-    "auth_prefs",
-    masterKey,
-    EncryptedSharedPreferences.PrefKeyEncryptionScheme.AES256_SIV,
-    EncryptedSharedPreferences.PrefValueEncryptionScheme.AES256_GCM
-)
-
-// Store token
-sharedPreferences.edit()
-    .putString("access_token", accessToken)
-    .apply()
-```
-
-```swift
-// iOS - Keychain
-import Security
-
-let tokenData = accessToken.data(using: .utf8)!
-let query: [String: Any] = [
-    kSecClass as String: kSecClassGenericPassword,
-    kSecAttrAccount as String: "access_token",
-    kSecValueData as String: tokenData,
-    kSecAttrAccessible as String: kSecAttrAccessibleWhenUnlockedThisDeviceOnly
-]
-
-SecItemAdd(query as CFDictionary, nil)
-```
+For sensitive data beyond auth tokens, use `expo-secure-store`.
 
 ### Background/Foreground Handling
 
-```javascript
+```typescript
 // React Native - AppState
 import { AppState } from 'react-native';
 
 AppState.addEventListener('change', async (nextAppState) => {
   if (nextAppState === 'active') {
-    // App came to foreground - check token validity
-    const token = await tokenManager.getValidToken();
-    if (!token) {
+    // App came to foreground - Supabase auto-refreshes, but verify:
+    const { data: { session } } = await supabase.auth.getSession();
+    if (!session) {
       // Redirect to login
     }
   }
@@ -561,48 +571,50 @@ Content-Type: application/json
 
 ---
 
-## SDK Integration
+## API Surface Integration
 
-### JavaScript SDK
+### Web App (tRPC)
 
-```javascript
-import { KhanectClient } from '@khanect/sdk';
+The web app uses tRPC with session cookies. Auth is handled transparently:
 
-const client = new KhanectClient({
-  baseURL: 'https://api.khanect.health',
-  supabaseUrl: 'https://your-project.supabase.co',
-  supabaseKey: 'your-anon-key'
-});
+```typescript
+// Client-side tRPC call (auth handled by cookies)
+const patients = api.patients.list.useQuery()
 
-// Login
-await client.auth.signIn({
-  email: 'user@example.com',
-  password: 'password'
-});
-
-// Make authenticated request
-const patients = await client.patients.list();
+// The tRPC context automatically resolves:
+// - ctx.userId (from Supabase session)
+// - ctx.tenantId (from profiles table)
+// - ctx.role (normalized from profiles table)
+// - ctx.isSuperAdmin (from profiles.is_super_admin)
 ```
 
-### Flutter SDK
+### Mobile Apps (tRPC over HTTP)
 
-```dart
-import 'package:khanect_sdk/khanect_sdk.dart';
+Mobile apps use the same tRPC API but authenticate via Bearer tokens:
 
-final client = KhanectClient(
-  baseUrl: 'https://api.khanect.health',
-  supabaseUrl: 'https://your-project.supabase.co',
-  supabaseKey: 'your-anon-key',
-);
+```typescript
+// Mobile tRPC client setup with Bearer token
+const { data: { session } } = await supabase.auth.getSession()
 
-// Login
-await client.auth.signIn(
-  email: 'user@example.com',
-  password: 'password',
-);
+// tRPC calls include the Bearer token automatically via the link configuration
+// See packages/api-client/src/mobile-contract.ts for the mobile API contract
+```
 
-// Make authenticated request
-final patients = await client.patients.list();
+### Go Backend (Direct REST/RPC)
+
+For direct calls to the Go Encore backend (e.g., AI agent endpoints):
+
+```typescript
+const { data: { session } } = await supabase.auth.getSession()
+
+const response = await fetch('https://backend.khanect.com/api/ai/voice/token', {
+  method: 'POST',
+  headers: {
+    'Authorization': `Bearer ${session.access_token}`,
+    'Content-Type': 'application/json',
+  },
+  body: JSON.stringify({ room: 'consultation-123' })
+})
 ```
 
 ---

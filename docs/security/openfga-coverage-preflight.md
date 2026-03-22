@@ -1,5 +1,7 @@
 # OpenFGA Coverage Preflight
 
+> **STATUS (2026-03-23): OpenFGA is NOT deployed.** There is no OpenFGA server running — no pods on DOKS, no container on VPS, no `OPENFGA_*` environment variables set in any environment. The `authorizeAccess()` function in `apps/web/src/lib/auth/openfga.ts` falls back to **allow-all** because configuration is missing. The code infrastructure (model, tuple sync, observability, preflight checks) exists in the repo but is entirely inert. None of the checks below can pass until an OpenFGA server is deployed and configured.
+
 ## Purpose
 
 Phase 19 promotion checks must prove that the live OpenFGA graph covers every active tenant in the rollout surface before any later `enforce` work is considered.

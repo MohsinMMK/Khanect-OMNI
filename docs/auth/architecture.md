@@ -1,8 +1,6 @@
 # Auth Architecture Documentation
 
-## Phase 11: Auth Integration And JWT Gateway
-
-This document describes the authentication architecture for the Khanect Omni Health platform, implemented as part of Phase 11 of the Stack Migration Program.
+This document describes the authentication and authorization architecture for the Khanect Omni Health platform. It covers both the **web/tRPC layer** (Next.js) and the **Go backend layer** (Encore).
 
 ---
 
@@ -10,80 +8,108 @@ This document describes the authentication architecture for the Khanect Omni Hea
 
 The authentication system provides secure JWT-based authentication with the following key features:
 
-- **JWT Token Verification** with RS256 signing
-- **Token Refresh Mechanism** with single-use refresh tokens
-- **Replay Protection** to prevent token reuse attacks
+- **Supabase Auth** as the identity provider (email/password, session management)
+- **JWT Token Verification** via Supabase-issued tokens (RS256 signing)
+- **Next.js Edge Middleware** for route protection and role-based access
+- **tRPC Context** for server-side auth resolution (userId, tenantId, role, isSuperAdmin)
+- **Procedure-level guards** (authedProcedure, tenantProcedure, roleProcedure, superAdminProcedure)
+- **OpenFGA fine-grained authorization** (implemented but not enforced -- see OpenFGA section)
+- **Go Backend auth middleware** for Encore service-to-service JWT validation
 - **Multi-tenant Context Isolation** for healthcare data separation
-- **Comprehensive Observability** with metrics, logging, and alerting
+- **Super Admin support** with cross-tenant platform administration
 - **Privacy-compliant Logging** that masks PII/PHI
 
 ---
 
-## Architecture Diagram
+## Architecture Diagram -- Web (tRPC) Flow
+
+This is the primary auth flow for the web application and the most common path.
 
 ```
-┌─────────────────────────────────────────────────────────────────┐
-│                        Client Request                            │
-│  Authorization: Bearer <access_token>                            │
-└───────────────────────────┬─────────────────────────────────────┘
-                            │
-                            ▼
-┌─────────────────────────────────────────────────────────────────┐
-│                    Auth Middleware Layer                         │
-│  ┌─────────────┐  ┌─────────────┐  ┌─────────────────────────┐  │
-│  │ Extract     │  │ Parse       │  │ Verify Token            │  │
-│  │ Bearer      │─▶│ JWT         │─▶│ (Signature + Claims)    │  │
-│  │ Token       │  │ Structure   │  │                         │  │
-│  └─────────────┘  └─────────────┘  └──────────┬──────────────┘  │
-└───────────────────────────────────────────────┼─────────────────┘
-                                                │
-                                                ▼
-┌─────────────────────────────────────────────────────────────────┐
-│                    Token Verifier                                │
-│  ┌─────────────────────────────────────────────────────────┐     │
-│  │  1. Extract Key ID (kid) from header                     │     │
-│  │  2. Fetch JWKS from Supabase (cached)                    │     │
-│  │  3. Convert JWK to RSA Public Key                        │     │
-│  │  4. Verify RS256 signature                               │     │
-│  │  5. Validate claims (iss, aud, exp, nbf, iat)           │     │
-│  │  6. Check for token replay (jti)                         │     │
-│  └─────────────────────────────────────────────────────────┘     │
-└─────────────────────────────────────────────────────────────────┘
-                            │
-                            ▼
-┌─────────────────────────────────────────────────────────────────┐
-│                    Security Validator                            │
-│  ┌─────────────┐  ┌─────────────┐  ┌─────────────────────────┐  │
-│  │ Validate    │  │ Check       │  │ Extract Custom          │  │
-│  │ Issuer/Aud  │─▶│ Clock Skew  │─▶│ Claims (user/tenant)    │  │
-│  │             │  │ Tolerance   │  │                         │  │
-│  └─────────────┘  └─────────────┘  └──────────┬──────────────┘  │
-└───────────────────────────────────────────────┼─────────────────┘
-                                                │
-                                                ▼
-┌─────────────────────────────────────────────────────────────────┐
-│                    User Context Injection                        │
-│                                                                  │
-│   Context Values Set:                                            │
-│   - user_id:      "user-xxx"                                     │
-│   - tenant_id:    "tenant-yyy"                                   │
-│   - token_id:     "jti-zzz"                                      │
-│   - correlation_id: "corr-abc"                                   │
-│   - authenticated_at: timestamp                                  │
-│                                                                  │
-└─────────────────────────────────────────────────────────────────┘
-                            │
-                            ▼
-┌─────────────────────────────────────────────────────────────────┐
-│                    Protected API Handler                         │
-│                                                                  │
-│   Handler can access:                                            │
-│   - auth.GetUserID(ctx)         → User identification            │
-│   - auth.GetTenantID(ctx)       → Tenant isolation               │
-│   - auth.GetClaims(ctx)         → Full JWT claims                │
-│   - auth.IsAuthenticated(ctx)   → Auth check                     │
-│                                                                  │
-└─────────────────────────────────────────────────────────────────┘
+┌──────────────────────────────────────────────────────────────────┐
+│  Browser Request                                                  │
+│  (Supabase session cookie or Bearer token)                        │
+└──────────────────────────────┬───────────────────────────────────┘
+                               │
+                               ▼
+┌──────────────────────────────────────────────────────────────────┐
+│  Next.js Edge Middleware  (apps/web/src/middleware/index.ts)       │
+│                                                                    │
+│  1. Skip public/static routes                                      │
+│  2. Create Supabase SSR client from cookies                        │
+│  3. Get session (supabase.auth.getSession)                         │
+│  4. Refresh token if expired                                       │
+│  5. Parse JWT: userId, tenantId, role, isSuperAdmin                │
+│  6. Enforce ROLE_PROTECTED_ROUTES (e.g. /platform -> super_admin)  │
+│  7. Redirect super_admin from /dashboard -> /platform              │
+│  8. Inject X-Tenant-ID, X-User-ID, X-User-Role, X-Correlation-ID  │
+└──────────────────────────────┬───────────────────────────────────┘
+                               │
+                               ▼
+┌──────────────────────────────────────────────────────────────────┐
+│  tRPC Context  (apps/web/src/server/trpc/context.ts)              │
+│                                                                    │
+│  1. Create server Supabase client                                  │
+│  2. supabase.auth.getUser() -> user                                │
+│  3. Query `profiles` table: tenant_id, role, is_super_admin        │
+│  4. resolveEffectiveRole() (role normalization)                     │
+│                                                                    │
+│  Context provided to all tRPC procedures:                          │
+│  - supabase: SupabaseServerClient                                  │
+│  - userId: string | null                                           │
+│  - tenantId: string | null                                         │
+│  - role: string | null        (normalized from profiles table)     │
+│  - patientId: string | null                                        │
+│  - isSuperAdmin: boolean      (from profiles.is_super_admin)      │
+│  - authSource: 'bearer' | 'cookie' | 'none'                       │
+└──────────────────────────────┬───────────────────────────────────┘
+                               │
+                               ▼
+┌──────────────────────────────────────────────────────────────────┐
+│  tRPC Procedure Guards  (apps/web/src/server/trpc/trpc.ts)        │
+│                                                                    │
+│  publicProcedure      -> no auth required                          │
+│  authedProcedure      -> requires userId (authenticated)           │
+│  tenantProcedure      -> requires tenantId + role                  │
+│  roleProcedure(roles) -> requires role in allowed list             │
+│  superAdminProcedure  -> requires isSuperAdmin === true            │
+│                                                                    │
+│  Then optionally:                                                  │
+│  authorizeAccess() -> OpenFGA fine-grained check (see below)       │
+└──────────────────────────────────────────────────────────────────┘
+```
+
+## Architecture Diagram -- Go Backend Flow
+
+The Go backend (Encore) has its own auth middleware for direct API calls.
+
+```
+┌──────────────────────────────────────────────────────────────────┐
+│  Client Request to Go Backend                                     │
+│  Authorization: Bearer <access_token>                             │
+└──────────────────────────────┬───────────────────────────────────┘
+                               │
+                               ▼
+┌──────────────────────────────────────────────────────────────────┐
+│  Encore Auth Handler  (services/backend/auth/middleware.go)        │
+│                                                                    │
+│  1. Extract Bearer token from Authorization header                 │
+│  2. ValidateToken (signature, claims)                              │
+│  3. Build UserContext { UserID, TenantID, Role, Email }            │
+│  4. Extract role/tenant from app_metadata if not in top-level      │
+│  5. Inject UserContext into request context                        │
+└──────────────────────────────┬───────────────────────────────────┘
+                               │
+                               ▼
+┌──────────────────────────────────────────────────────────────────┐
+│  Protected API Handler                                            │
+│                                                                    │
+│  Handler can access via services/backend/auth/context.go:          │
+│  - RequireUserContext(ctx) -> *UserContext                          │
+│  - uc.RequireTenant(tenantID) -> tenant isolation check            │
+│  - uc.RequireRole("admin", "provider") -> role check               │
+│  - auth.UID(uc.UserID) -> Encore auth UID                         │
+└──────────────────────────────────────────────────────────────────┘
 ```
 
 ---
@@ -122,6 +148,86 @@ The authentication system provides secure JWT-based authentication with the foll
 
 ---
 
+## Super Admin & Platform Administration
+
+Super admins operate across tenant boundaries and have a dedicated route group.
+
+### Detection
+
+- **Middleware**: Parses `app_metadata.is_super_admin` from the JWT. If `true`, the effective role becomes `super_admin` for route protection purposes.
+- **tRPC Context**: Queries the `profiles` table for `is_super_admin`. Sets `ctx.isSuperAdmin`.
+- **Note**: The middleware uses JWT `app_metadata`, while the tRPC context uses the `profiles` table. Both must be in sync.
+
+### Procedure Guard
+
+```typescript
+// apps/web/src/server/trpc/trpc.ts
+export const superAdminProcedure = authedProcedure.use(enforceSuperAdmin)
+// Requires ctx.isSuperAdmin === true. Does NOT require tenantId or role.
+```
+
+### Route Protection
+
+```typescript
+// Middleware ROLE_PROTECTED_ROUTES
+'/platform': ['super_admin']
+```
+
+Super admins accessing `/dashboard` are automatically redirected to `/platform`.
+
+### Platform Router
+
+The `platformRouter` (`apps/web/src/server/trpc/routers/platform.ts`) uses `superAdminProcedure` for all endpoints:
+- `getStats` -- cross-tenant overview (total hospitals, users, etc.)
+- `listHospitals` / `getHospital` -- cross-tenant hospital management
+- `listAllUsers` -- paginated cross-tenant user listing
+- `createHospital` / `updateHospital` / `toggleHospitalActive` -- hospital CRUD
+- `updateUserRole` / `deleteUser` -- cross-tenant user management
+
+---
+
+## OpenFGA Fine-Grained Authorization
+
+### Current Status: NOT ENFORCED
+
+OpenFGA authorization is fully implemented in code but **not enforced in production**. No OpenFGA server is deployed. The `authorizeAccess()` function falls back to allow-all when the server is unconfigured.
+
+### How It Works
+
+`authorizeAccess()` (`apps/web/src/lib/auth/openfga.ts`) is called after procedure-level guards in tRPC handlers.
+
+**Enforcement modes** (via `OPENFGA_ENFORCEMENT_MODE` env var):
+- `disabled` -- always allows (returns `{ allowed: true, source: 'fallback' }`)
+- `shadow` -- calls OpenFGA if configured, logs denials, but still allows
+- `enforce` -- calls OpenFGA, denials block the request
+
+**Current default**: `shadow`, but since no OpenFGA server is deployed (`OPENFGA_API_URL` not set), it falls back to allow-all regardless of mode.
+
+### Supported Actions
+
+| Action | Description |
+|--------|-------------|
+| `patient.read` | Read patient profiles |
+| `patient.register` | Register new patients |
+| `patient.edit_profile` | Edit patient profile data |
+| `patient.edit_clinical` | Edit clinical patient data |
+| `appointment.book` | Book appointments |
+| `appointment.update` | Update existing appointments |
+| `report.upload` | Upload medical reports |
+| `scan.lookup` | Patient scan/lookup |
+
+### Rollout Prerequisites
+
+See `.planning/phases/02-openfga-enforce-rollout/02-ENFORCE-ROLLBACK-CHECKLIST.md` for the full plan:
+1. Deploy OpenFGA on DOKS
+2. Create store + publish authorization model (`config/openfga/authorization-model.fga`)
+3. Write tenant membership tuples
+4. Set env vars: `OPENFGA_API_URL`, `OPENFGA_STORE_ID`, `OPENFGA_AUTHORIZATION_MODEL_ID`
+5. Run in `shadow` mode with observability
+6. Switch to `enforce` after validation
+
+---
+
 ## JWT Structure
 
 ### Header
@@ -134,29 +240,40 @@ The authentication system provides secure JWT-based authentication with the foll
 ```
 
 ### Claims (Payload)
+
+Supabase-issued JWTs contain standard OIDC claims plus Supabase-specific metadata:
+
 ```json
 {
   "sub": "user-uuid",
-  "iss": "https://project.supabase.co",
-  "aud": ["authenticated"],
+  "iss": "https://db.khanect.com/auth/v1",
+  "aud": "authenticated",
   "iat": 1704067200,
   "exp": 1704068100,
-  "nbf": 1704067200,
-  "jti": "unique-token-id",
-  "x-user-id": "user-uuid",
-  "x-tenant-id": "tenant-uuid",
-  "x-role": "admin",
-  "email": "user@example.com"
+  "email": "user@example.com",
+  "role": "authenticated",
+  "app_metadata": {
+    "tenant_id": "tenant-uuid",
+    "role": "admin",
+    "is_super_admin": false
+  },
+  "user_metadata": {
+    "full_name": "Dr. Example"
+  }
 }
 ```
 
-### Custom Claims
+### Key Claims for Auth
 
-| Claim | Description | Example |
-|-------|-------------|---------|
-| `x-user-id` | User identifier | `"user-123"` |
-| `x-tenant-id` | Tenant/hospital ID | `"tenant-456"` |
-| `x-role` | User role | `"admin"`, `"provider"`, `"patient"` |
+| Claim Path | Description | Used By |
+|------------|-------------|---------|
+| `sub` | Supabase user UUID | Middleware, tRPC context, Go backend |
+| `email` | User email | Middleware, Go backend |
+| `app_metadata.tenant_id` | Tenant/hospital ID | Middleware (fallback), Go backend |
+| `app_metadata.role` | Application role | Middleware (fallback), Go backend |
+| `app_metadata.is_super_admin` | Super admin flag | Middleware |
+
+**Important**: The web tRPC context does **not** rely on JWT custom claims for tenant/role. It queries the `profiles` table directly via `supabase.auth.getUser()` + profile lookup. The middleware uses JWT claims only for edge-level route protection.
 
 ---
 
@@ -220,28 +337,36 @@ nbfValid := now.After(nbf.Add(-clockSkewTolerance))
 
 ## Multi-Tenant Isolation
 
-### Tenant Context Extraction
+### Web (tRPC) Layer
+
+Tenant context comes from the `profiles` table via the tRPC context:
+
+```typescript
+// tRPC context.ts - tenant resolved from profiles table
+const { data: rawUserRow } = await supabase
+  .from('profiles')
+  .select('tenant_id, role, is_super_admin')
+  .eq('id', user.id)
+  .single()
+```
+
+The `tenantProcedure` guard enforces that `tenantId` and `role` are present before any tenant-scoped handler executes. All Supabase queries use RLS (Row Level Security) for data isolation.
+
+**Super admins** bypass the tenant requirement via `superAdminProcedure`, which only requires `isSuperAdmin === true` and does not enforce `tenantId`.
+
+### Go Backend Layer
 
 Every authenticated request has a tenant context:
 
 ```go
 func ProtectedHandler(ctx context.Context, req Request) Response {
-    tenantID := auth.GetTenantID(ctx)
-    userID := auth.GetUserID(ctx)
-    
-    // All database queries must include tenant_id filter
-    data := db.Query("SELECT * FROM patients WHERE tenant_id = ?", tenantID)
-    
-    return Response{Data: data}
-}
-```
+    uc, err := auth.RequireUserContext(ctx)
+    // uc.UserID, uc.TenantID, uc.Role, uc.Email
 
-### Tenant Enforcement
-
-```go
-// Middleware ensures tenant context exists
-if err := auth.RequireTenant(ctx); err != nil {
-    return authError(401, "Tenant context required")
+    // Tenant isolation check
+    if err := uc.RequireTenant(expectedTenantID); err != nil {
+        return errorResponse(err)
+    }
 }
 ```
 
@@ -249,58 +374,58 @@ if err := auth.RequireTenant(ctx); err != nil {
 
 ## Key Components
 
-### 1. TokenVerifier (`verifier.go`)
+### Web Layer (Next.js / tRPC)
 
-Responsible for:
-- JWKS fetching and caching (1-hour TTL)
-- RSA public key conversion
-- JWT signature verification
-- Claims extraction and validation
-- Replay detection
+| Component | File | Responsibility |
+|-----------|------|----------------|
+| **Edge Middleware** | `apps/web/src/middleware/index.ts` | Route protection, role checks, super admin redirect, header injection, token refresh |
+| **tRPC Context** | `apps/web/src/server/trpc/context.ts` | Auth resolution from Supabase session + `profiles` table. Provides `userId`, `tenantId`, `role`, `isSuperAdmin` |
+| **Procedure Guards** | `apps/web/src/server/trpc/trpc.ts` | `authedProcedure`, `tenantProcedure`, `roleProcedure()`, `superAdminProcedure` |
+| **Role Capabilities** | `apps/web/src/lib/auth/role-capabilities.ts` | Role normalization, capability checks (`canReadPatientProfiles`, `canBookAppointments`, etc.) |
+| **OpenFGA** | `apps/web/src/lib/auth/openfga.ts` | Fine-grained authorization checks (not enforced -- see OpenFGA section) |
+| **OpenFGA Observability** | `apps/web/src/lib/auth/openfga-observability.ts` | Audit logging for OpenFGA decisions |
+| **Tenant Access** | `apps/web/src/lib/auth/require-tenant-access.ts` | Server-side tenant + role validation for non-tRPC contexts |
+| **Token Manager** | `apps/web/src/lib/auth/token-manager.ts` | Client-side token lifecycle, refresh, storage |
+| **JWT Utilities** | `apps/web/src/lib/auth/jwt.ts` | Token parsing, validation, claims extraction |
+| **Auth Store** | `apps/web/src/lib/auth/store.ts` | Reactive auth state (React Context + hooks) |
+| **Auth Client** | `apps/web/src/lib/auth/client.ts` | Auth-aware HTTP client with auto token refresh |
 
-### 2. Middleware (`middleware.go`)
+### Go Backend Layer (Encore)
 
-Responsible for:
-- Bearer token extraction
-- Correlation ID generation
-- Path-based auth skipping
-- Error response formatting
-- Context injection
-
-### 3. TokenService (`service.go`)
-
-Responsible for:
-- Token refresh logic
-- Refresh token validation
-- Token pair generation
-- Token revocation
-- Single-use enforcement
-
-### 4. SecurityValidator (`security/jwt/validator.go`)
-
-Responsible for:
-- Comprehensive security validation
-- Header validation (alg, typ, kid)
-- Claims validation (iss, aud, exp, nbf, iat)
-- Clock skew detection
-- Security event logging
-
-### 5. ReplayCache (`security/jwt/replay.go`)
-
-Implementations:
-- `RedisReplayCache`: Production (distributed)
-- `InMemoryReplayCache`: Development/testing
-- `InstrumentedReplayCache`: Metrics collection
+| Component | File | Responsibility |
+|-----------|------|----------------|
+| **Auth Middleware** | `services/backend/auth/middleware.go` | JWT extraction, validation, `UserContext` injection. Encore `//encore:authhandler` |
+| **User Context** | `services/backend/auth/context.go` | `UserContext` struct, context injection/extraction, tenant/role enforcement |
+| **Token Verifier** | `services/backend/auth/verifier.go` | JWKS fetching, caching, RS256 signature verification |
+| **Validation** | `services/backend/auth/validation.go` | Claims validation (issuer, audience, expiry) |
+| **Service API** | `services/backend/auth/service.go` | Token refresh, revocation |
 
 ---
 
 ## Configuration
 
-### Environment Variables
+### Environment Variables (Web)
+
+```bash
+# Supabase Configuration (required)
+NEXT_PUBLIC_SUPABASE_URL=https://db.khanect.com
+NEXT_PUBLIC_SUPABASE_ANON_KEY=your-anon-key
+SUPABASE_SERVICE_ROLE_KEY=your-service-role-key    # Server-side only
+
+# OpenFGA (optional -- not deployed in production)
+OPENFGA_ENFORCEMENT_MODE=disabled                  # disabled | shadow | enforce
+OPENFGA_API_URL=                                    # Not set -- falls back to allow-all
+OPENFGA_STORE_ID=
+OPENFGA_AUTHORIZATION_MODEL_ID=
+OPENFGA_API_TOKEN=
+OPENFGA_REQUEST_TIMEOUT_MS=2500
+```
+
+### Environment Variables (Go Backend)
 
 ```bash
 # Supabase Configuration
-SUPABASE_URL=https://your-project.supabase.co
+SUPABASE_URL=https://db.khanect.com
 SUPABASE_ANON_KEY=your-anon-key
 
 # Optional: JWKS Configuration
@@ -311,19 +436,6 @@ JWKS_REFRESH_WINDOW=5m
 CLOCK_SKEW_TOLERANCE=5m
 REPLAY_TTL=24h
 MAX_TOKEN_AGE=1h
-```
-
-### Middleware Configuration
-
-```go
-config := &auth.Config{
-    SupabaseURL:            "https://project.supabase.co",
-    SupabaseAnonKey:        "anon-key",
-    SkipAuthPaths:          []string{"/health", "/public"},
-    EnableReplayProtection: true,
-}
-
-middleware := auth.NewMiddleware(config)
 ```
 
 ---
@@ -379,9 +491,27 @@ khanect_auth_active_sessions{tenant_hash="abc123"}
 
 ---
 
+## Role System
+
+Roles are stored in the `profiles.role` column and normalized by `resolveEffectiveRole()` (lowercase, underscores). The role capability system groups roles into functional sets:
+
+| Category | Roles |
+|----------|-------|
+| **Admin** | `admin`, `tenant_admin`, `super_admin`, `accounts`, `it`, `supervisor`, `manager` |
+| **Provider** | `provider`, `doctor`, `medical`, `nursing`, `emergency`, `dietician`, `clinician` |
+| **Receptionist** | `receptionist`, `front_desk`, `frontdesk`, `registration` |
+| **Fulfillment** | `fulfillment`, `service`, `pharmacy`, `diagnostic`, `lab` |
+| **Facilities** | `facilities`, `housekeeping`, `maintenance`, `security`, `ambulance` |
+| **Patient** | `patient` |
+
+See `apps/web/src/lib/auth/role-capabilities.ts` for the full capability matrix (which roles can read patients, book appointments, edit clinical data, etc.).
+
+---
+
 ## Related Documentation
 
 - [API Authentication Guide](./api-guide.md) - Integration guide for API clients
 - [Troubleshooting Runbook](./troubleshooting.md) - Common issues and resolutions
 - [Security Incident Response](./security-incident.md) - Incident handling procedures
-- [Observability Auth Package](../../services/backend/observability/auth/) - Metrics and logging code
+- [OpenFGA Model](../../config/openfga/authorization-model.fga) - Authorization model definition
+- [Security Docs](../security/) - Auth configuration, replay protection, tenant isolation

@@ -6,15 +6,17 @@ This document describes the replay protection mechanisms for JWT tokens in the K
 
 Replay attacks occur when a valid token is intercepted and reused by an attacker. This document outlines strategies to prevent token replay.
 
-## Current Implementation
+## Current Implementation (as of 2026-03-23)
 
-### 1. Short Token Expiry
+Only basic protections are active. Nonce-based replay protection (described below as "Recommended") is **NOT implemented** — it remains a design document for future work.
+
+### 1. Short Token Expiry (ACTIVE)
 
 - **Expiry Time**: 1 hour
 - **Effect**: Limits the window for replay attacks
 - **Trade-off**: Requires frequent token refresh
 
-### 2. Token Binding
+### 2. Token Binding (ACTIVE)
 
 Tokens include claims that bind them to specific contexts:
 
@@ -22,18 +24,20 @@ Tokens include claims that bind them to specific contexts:
 {
   "sub": "user-uuid",
   "aud": "authenticated",
-  "iss": "https://project.supabase.co/auth/v1",
-  "cid": "client-context-id"
+  "iss": "https://project.supabase.co/auth/v1"
 }
 ```
 
-### 3. Clock Skew Tolerance
+Note: The `cid` (client-context-id) claim shown previously is not actually present in Supabase-issued JWTs.
+
+### 3. Clock Skew Tolerance (ACTIVE — Go backend only)
 
 - **Tolerance**: 5 minutes
 - **Purpose**: Accommodates legitimate time differences between servers
 - **Implementation**: Tokens with `iat` > now + 5min are rejected
+- **Note**: This validation runs in the Go Encore backend. The web app delegates token validation to Supabase Auth client libraries.
 
-## Recommended: Nonce-Based Replay Protection
+## Future: Nonce-Based Replay Protection (NOT IMPLEMENTED)
 
 ### Architecture
 
@@ -114,7 +118,7 @@ func ReplayProtectedMiddleware(next http.Handler) http.Handler {
 | Complexity | Additional infrastructure component |
 | Security | Prevents all replay attacks |
 
-## Alternative: Request Signing
+## Future Alternative: Request Signing (NOT IMPLEMENTED)
 
 For high-security operations, implement request signing:
 
@@ -132,10 +136,10 @@ This approach:
 
 ## Implementation Priority
 
-1. **Immediate (Current)**: Short token expiry + HTTPS
-2. **Phase 2**: Add JTI claim to tokens
-3. **Phase 3**: Implement Redis nonce storage
-4. **Phase 4**: Add request signing for sensitive operations
+1. **Active**: Short token expiry (1 hour) + HTTPS
+2. **Not started**: Add JTI claim to tokens
+3. **Not started**: Implement Redis nonce storage (Redis infrastructure exists for mobile rate limiting but is not used for replay protection)
+4. **Not started**: Add request signing for sensitive operations
 
 ## Compliance
 

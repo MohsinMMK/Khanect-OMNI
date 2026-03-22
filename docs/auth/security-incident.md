@@ -473,25 +473,31 @@ Security Team
 Khanect Omni Health
 ```
 
-### Regulatory Notification (HIPAA)
+### Regulatory Notification (DPDP Act 2023)
 
-If PHI may have been accessed:
+India's Digital Personal Data Protection Act 2023 applies. If personal health data may have been accessed:
 
 ```
-To: HHS, Affected Individuals, Media (if >500 individuals)
+To: Data Protection Board of India, Affected Data Principals
 
 Breach Notification - Khanect Omni Health
 
 Date of Discovery: [DATE]
-Breach Type: Unauthorized Access
-Affected Individuals: [NUMBER]
-PHI Involved: [TYPES]
+Breach Type: Unauthorized Access to Personal Health Data
+Affected Data Principals: [NUMBER]
+Data Involved: [TYPES]
+Data Location: DOKS BLR1 (India)
 
 Description:
 [Detailed description of incident, response, and remediation]
 
+Remedial Actions Taken:
+[List of containment and recovery steps]
+
 Contact: security@khanect.health
 ```
+
+**Note**: All patient data is stored in India (DOKS BLR1 region) per DPDP Act compliance. Notification to the Data Protection Board is required for significant breaches.
 
 ---
 
@@ -529,7 +535,7 @@ echo "Collected by: $(whoami) at $(date -Iseconds)" \
 ### Evidence Storage
 
 - Store in `/secure/incidents/` (encrypted at rest)
-- Retention: 7 years (HIPAA requirement)
+- Retention: 7 years (regulatory requirement)
 - Access: Security team only
 - Backup: Cross-region replication
 
@@ -628,4 +634,4 @@ WHERE id IN ('user1', 'user2');
 - [API Authentication Guide](./api-guide.md) - Client integration
 - [Troubleshooting Runbook](./troubleshooting.md) - Common issues
 - [Service README](../../services/backend/auth/README.md) - Service details
-- [HIPAA Security Policies](../../docs/compliance/hipaa-security.md)
+- [DPDP Act Compliance](../../docs/compliance/) - Data protection policies

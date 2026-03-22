@@ -53,15 +53,28 @@ Repository admins should add these in **Settings > Secrets and variables > Actio
 | `NEXT_PUBLIC_SUPABASE_URL` | Supabase URL | build, deploy |
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Supabase anon key | build, deploy |
 
-#### Optional Secrets
+#### Required Secrets (continued)
 
-| Secret Name | Purpose |
-|-------------|---------|
-| `SENTRY_DSN` | Error tracking |
-| `RESEND_API_KEY` | Email sending |
-| `ANTHROPIC_API_KEY` | AI features |
-| `ABDM_CLIENT_ID` | ABDM integration |
-| `ABDM_CLIENT_SECRET` | ABDM integration |
+| Secret Name | Purpose | Used In |
+|-------------|---------|---------|
+| `ENCORE_AUTH_KEY` | Encore build authentication | deploy-staging.yml |
+| `ABDM_CLIENT_ID` | ABDM integration | deploy-staging.yml |
+| `ABDM_CLIENT_SECRET` | ABDM integration | deploy-staging.yml |
+| `ABDM_CALLBACK_KEY` | ABDM callback verification | deploy-staging.yml |
+
+#### Optional / Pending Secrets
+
+| Secret Name | Purpose | Status |
+|-------------|---------|--------|
+| `SENTRY_DSN` | Error tracking | Optional |
+| `RESEND_API_KEY` | Email sending | Optional |
+| `ANTHROPIC_API_KEY` | AI features | Optional |
+| `LIVEKIT_URL` | LiveKit voice gateway URL | **Not yet configured** — blocked on LiveKit Cloud setup |
+| `LIVEKIT_API_KEY` | LiveKit API authentication | **Not yet configured** |
+| `LIVEKIT_API_SECRET` | LiveKit API signing | **Not yet configured** |
+| `OPENFGA_API_URL` | OpenFGA server URL | **Not configured** — OpenFGA not deployed |
+| `OPENFGA_STORE_ID` | OpenFGA store identifier | **Not configured** |
+| `OPENFGA_AUTHORIZATION_MODEL_ID` | OpenFGA model ID | **Not configured** |
 
 ---
 

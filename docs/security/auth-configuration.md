@@ -78,7 +78,8 @@ Configure in Authentication > Providers:
   "exp": 1234571490,
   "app_metadata": {
     "role": "admin",
-    "tenant_id": "tenant-uuid"
+    "tenant_id": "tenant-uuid",
+    "is_super_admin": false
   },
   "user_metadata": {
     "full_name": "Dr. John Doe"
@@ -92,8 +93,9 @@ Custom claims are stored in `app_metadata` to ensure they persist and cannot be 
 
 | Claim | Description |
 |-------|-------------|
-| `role` | User role: `admin`, `provider`, `staff`, `patient` |
+| `role` | User role: `admin`, `provider`, `staff`, `patient`, `super_admin` |
 | `tenant_id` | Multi-tenant organization identifier |
+| `is_super_admin` | Super admin flag — grants cross-tenant platform access |
 
 ## Backend JWT Validation
 
@@ -116,6 +118,13 @@ config := &auth.AuthGatewayConfig{
 3. **Issued At**: Token must not be from the future (clock skew tolerance: 5 minutes)
 4. **Audience**: Must match expected audience
 5. **Issuer**: Must match Supabase project
+
+## Known Gaps (as of 2026-03-23)
+
+- **No HTTP security headers configured.** The Next.js app does not set `Content-Security-Policy`, `Strict-Transport-Security`, `X-Frame-Options`, `X-Content-Type-Options`, or `Permissions-Policy` headers. Neither `next.config.ts` nor the middleware adds them.
+- **No tRPC rate limiting.** Rate limiting exists only for mobile API routes (`/api/trpc/mobile.*`) via Redis-backed middleware in `apps/web/src/proxy.ts`. Web tRPC routes have no rate limiting.
+- **OpenFGA authorization is not enforced.** See [OpenFGA Coverage Preflight](./openfga-coverage-preflight.md). The `authorizeAccess()` function falls back to allow-all because no OpenFGA server is deployed.
+- **Backend audit logging is stubbed.** All five Go domain services (`patients`, `appointments`, `billing`, `inventory`, `reports`) have `// TODO: Implement audit logging` stubs. No audit data is written by the backend. Web-side audit logging (used by OpenFGA observability and compliance) does write to Supabase via `logAuditEvent()`.
 
 ## Security Best Practices
 
@@ -176,4 +185,6 @@ Ensure `expo-secure-store` is properly configured and the device supports it.
 ## Related Documents
 
 - [Replay Protection](./replay-protection.md)
-- [Security Checklist](../../projects/feature-stack-migration/evidence/phase-10/EVID-P10-security-checklist-20260227.json)
+- [Tenant Isolation](./tenant-isolation.md)
+- [Secret Management](./SECRET-MANAGEMENT.md)
+- [OpenFGA Coverage Preflight](./openfga-coverage-preflight.md)

@@ -1,5 +1,7 @@
 # OpenFGA Shadow Smoke Checklist
 
+> **STATUS (2026-03-23): This checklist cannot be executed.** OpenFGA is NOT deployed — no server, no pods, no env vars. The shadow window described below requires a running OpenFGA instance. This document is retained as the operational checklist for when OpenFGA is eventually deployed. See [OpenFGA Coverage Preflight](./openfga-coverage-preflight.md) for deployment prerequisites.
+
 Use this checklist during the 24-hour Phase 19 shadow window. The goal is to prove that the live OpenFGA runtime stays reachable, shadow decisions are visible, and fallback conditions are escalated immediately.
 
 ## Scope

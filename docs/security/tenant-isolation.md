@@ -118,6 +118,12 @@ curl -H "Authorization: Bearer $TENANT_A_TOKEN" \
      /api/v1/patients/tenant-b-patient
 ```
 
+## Known Gaps (as of 2026-03-23)
+
+- **Backend audit logging is stubbed.** The `auditLog()` method in `patients`, `appointments`, `billing`, `inventory`, and `reports` services contains only TODO comments. No audit trail is produced by Go backend operations.
+- **OpenFGA not enforced.** Fine-grained authorization via OpenFGA is coded but not deployed. `authorizeAccess()` falls back to allow-all. See [OpenFGA Coverage Preflight](./openfga-coverage-preflight.md).
+- **RLS is the primary isolation barrier.** Application-layer tenant scoping (Go `ValidateTenantAccess()`) and Supabase RLS policies are active and enforced. These two layers are the only tenant isolation mechanisms currently operational.
+
 ## Compliance
 
 | Framework | Requirement | Implementation |
@@ -128,10 +134,14 @@ curl -H "Authorization: Bearer $TENANT_A_TOKEN" \
 
 ## Deny Telemetry
 
-All cross-tenant access attempts are logged:
+> **Current state (2026-03-23):** Backend audit logging is **stubbed** across all five Go domain services (`patients`, `appointments`, `billing`, `inventory`, `reports`). Each service has `auditLog()` functions with `// TODO: Implement audit logging` comments that do nothing. Cross-tenant access *denial* is enforced by `ValidateTenantAccess()` in the tenant package, but the denial is not written to any audit log by the backend.
+>
+> The web app's compliance audit logger (`apps/web/src/lib/compliance/audit/audit-logger.ts`) does write audit events to Supabase, and is used by the OpenFGA observability layer. However, since OpenFGA is not deployed, these events are not generated in practice.
+
+The intended design is for all cross-tenant access attempts to be logged:
 
 ```go
-// Log denied access
+// Log denied access (NOT YET IMPLEMENTED in domain services)
 logger.Warn("Cross-tenant access denied",
     zap.String("attempted_tenant", dataTenantID),
     zap.String("user_tenant", userTenantID),
@@ -144,8 +154,8 @@ logger.Warn("Cross-tenant access denied",
 
 1. **Always use repository helpers** - Don't manually filter by tenant_id
 2. **Validate at multiple layers** - App + Repository + DB
-3. **Test with adversarial scenarios** - See `security_test.go`
-4. **Log all access denials** - For security monitoring
+3. **Test with adversarial scenarios** - See `services/backend/tenant/security_test.go`
+4. **Log all access denials** - For security monitoring (note: backend audit logging not yet implemented)
 5. **Never expose tenant IDs** - In error messages or logs
 
 ## Emergency Procedures
