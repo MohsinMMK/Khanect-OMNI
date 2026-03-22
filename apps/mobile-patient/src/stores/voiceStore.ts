@@ -5,6 +5,7 @@ import type {
   VoiceSession,
   VoiceError,
   ReconnectionState,
+  VoiceAvailabilityState,
 } from '../types/voice';
 
 interface VoiceState {
@@ -20,6 +21,9 @@ interface VoiceState {
 
   // Session info
   session: VoiceSession;
+
+  // Availability
+  availability: VoiceAvailabilityState;
 
   // Actions
   setSessionId: (sessionId: string | null) => void;
@@ -41,6 +45,9 @@ interface VoiceState {
   incrementTurnCount: () => void;
   updateTokenCount: (count: number) => void;
 
+  // Availability actions
+  setAvailability: (availability: VoiceAvailabilityState) => void;
+
   // Reset
   reset: () => void;
 }
@@ -53,7 +60,7 @@ const initialState = {
   lastActivity: Date.now(),
   reconnection: {
     attempt: 0,
-    maxAttempts: 6,
+    maxAttempts: 3,
     nextRetryIn: 0,
     isReconnecting: false,
   },
@@ -65,6 +72,13 @@ const initialState = {
     emergencyFlag: false,
     bookingId: null,
   },
+  availability: {
+    isAvailable: true,
+    code: null,
+    message: '',
+    retryable: true,
+    handoffRequired: false,
+  } as VoiceAvailabilityState,
 };
 
 export const useVoiceStore = create<VoiceState>((set, get) => ({
@@ -155,6 +169,12 @@ export const useVoiceStore = create<VoiceState>((set, get) => ({
     set((state) => ({
       session: { ...state.session, tokenCount },
     })),
+
+  // Availability actions
+  setAvailability: (availability) =>
+    set({
+      availability,
+    }),
 
   // Reset
   reset: () => set(initialState),

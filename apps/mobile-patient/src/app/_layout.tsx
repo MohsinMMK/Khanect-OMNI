@@ -25,11 +25,8 @@ async function initializeLiveKit(): Promise<void> {
     // Register LiveKit WebRTC globals (required for React Native)
     registerGlobals();
 
-    // Start audio session for voice calls
-    await AudioSession.startAudioSession({
-      sampleRate: 16000,
-      channelCount: 1,
-    });
+    // Configure audio session for voice calls
+    await AudioSession.startAudioSession();
 
     liveKitInitialized = true;
     voiceAnalytics.trackEvent('livekit_initialized', { success: true });

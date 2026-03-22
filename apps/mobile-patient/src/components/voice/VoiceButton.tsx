@@ -1,14 +1,78 @@
-import { TouchableOpacity } from 'react-native';
+import { TouchableOpacity, View, Text } from 'react-native';
 import { useRouter } from 'expo-router';
-import { Mic } from 'lucide-react-native';
+import { Mic, MicOff, AlertCircle } from 'lucide-react-native';
 import { useVoice } from '../../contexts/VoiceContext';
 
+/**
+ * VoiceButton - Floating Action Button for voice assistant
+ * 
+ * Design principles:
+ * - Voice button ALWAYS stays visible (even when unavailable)
+ * - Unavailable state shows clear indicator, not hidden
+ * - Tapping when unavailable navigates to voice screen to show options
+ * - Consistent positioning and sizing
+ */
 export function VoiceButton() {
   const router = useRouter();
-  const { connect, isConnected } = useVoice();
+  const { connect, isConnected, isAvailable, availability } = useVoice();
+
+  const isUnavailable = !isAvailable;
+  const showHandoffIndicator = availability?.handoffRequired;
 
   const handlePress = async () => {
-    if (!isConnected) {
+    // Always navigate to voice screen - let it handle the state
+    if (!isConnected && isAvailable) {
+      await connect();
+    }
+    router.push('/voice-call');
+  };
+
+  // Dynamic background color based on availability
+  const getBackgroundColor = () => {
+    if (showHandoffIndicator) return 'bg-amber-500';
+    if (isUnavailable) return 'bg-gray-400';
+    return 'bg-primary-600';
+  };
+
+  // Dynamic icon based on availability
+  const getIcon = () => {
+    if (showHandoffIndicator) {
+      return <AlertCircle color="white" size={24} />;
+    }
+    if (isUnavailable) {
+      return <MicOff color="white" size={24} />;
+    }
+    return <Mic color="white" size={24} />;
+  };
+
+  return (
+    <TouchableOpacity
+      className={`absolute bottom-6 right-6 w-14 h-14 rounded-full ${getBackgroundColor()} items-center justify-center shadow-lg`}
+      onPress={handlePress}
+      activeOpacity={0.8}
+      accessibilityLabel={isUnavailable ? "Voice assistant unavailable" : "Start voice call"}
+      accessibilityRole="button"
+      accessibilityState={{ disabled: isUnavailable }}
+    >
+      {getIcon()}
+      
+      {/* Unavailable indicator dot */}
+      {isUnavailable && !showHandoffIndicator && (
+        <View className="absolute -top-1 -right-1 w-4 h-4 bg-red-500 rounded-full border-2 border-white" />
+      )}
+    </TouchableOpacity>
+  );
+}
+
+/**
+ * CompactVoiceButton - Smaller variant for constrained layouts
+ */
+export function CompactVoiceButton() {
+  const router = useRouter();
+  const { connect, isConnected, isAvailable } = useVoice();
+
+  const handlePress = async () => {
+    if (!isConnected && isAvailable) {
       await connect();
     }
     router.push('/voice-call');
@@ -16,13 +80,52 @@ export function VoiceButton() {
 
   return (
     <TouchableOpacity
-      className="absolute bottom-6 right-6 w-14 h-14 rounded-full bg-primary-600 items-center justify-center shadow-lg"
+      className={`w-12 h-12 rounded-full ${isAvailable ? 'bg-primary-600' : 'bg-gray-400'} items-center justify-center`}
       onPress={handlePress}
-      activeOpacity={0.8}
-      accessibilityLabel="Start voice call"
-      accessibilityRole="button"
+      accessibilityLabel={isAvailable ? "Start voice call" : "Voice unavailable"}
     >
-      <Mic color="white" size={24} />
+      {isAvailable ? (
+        <Mic color="white" size={20} />
+      ) : (
+        <MicOff color="white" size={20} />
+      )}
+    </TouchableOpacity>
+  );
+}
+
+/**
+ * VoiceEntryCard - Card variant for empty states or prompts
+ */
+export function VoiceEntryCard() {
+  const router = useRouter();
+  const { isAvailable, availability } = useVoice();
+
+  return (
+    <TouchableOpacity
+      className="bg-white rounded-xl p-4 shadow-sm border border-gray-200 mx-4 mb-4"
+      onPress={() => router.push('/voice-call')}
+      activeOpacity={0.7}
+    >
+      <View className="flex-row items-center">
+        <View className={`w-12 h-12 rounded-full ${isAvailable ? 'bg-primary-100' : 'bg-gray-100'} items-center justify-center mr-4`}>
+          {isAvailable ? (
+            <Mic color="#2563eb" size={24} />
+          ) : (
+            <MicOff color="#9ca3af" size={24} />
+          )}
+        </View>
+        <View className="flex-1">
+          <Text className="text-lg font-semibold text-gray-900">
+            {isAvailable ? 'Talk to Assistant' : 'Voice Assistant'}
+          </Text>
+          <Text className="text-sm text-gray-500">
+            {isAvailable 
+              ? 'Book appointments, ask questions, get help'
+              : availability?.message || 'Currently unavailable'
+            }
+          </Text>
+        </View>
+      </View>
     </TouchableOpacity>
   );
 }

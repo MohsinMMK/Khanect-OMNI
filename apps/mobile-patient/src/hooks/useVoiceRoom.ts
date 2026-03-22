@@ -319,7 +319,7 @@ export function useVoiceRoom(): UseVoiceRoomReturn {
         });
       });
 
-      room.on(RoomEvent.Disconnected, (reason?: string) => {
+      room.on(RoomEvent.Disconnected, (reason) => {
         setConnectionState('disconnected');
         setSessionState('idle');
 

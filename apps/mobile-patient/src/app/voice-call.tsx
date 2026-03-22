@@ -1,13 +1,14 @@
 import React, { useEffect, useRef } from 'react';
-import { View, Text, TouchableOpacity } from 'react-native';
+import { View, Text, TouchableOpacity, ActivityIndicator } from 'react-native';
 import { useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Phone, Mic, MicOff } from 'lucide-react-native';
+import { Phone, Mic, MicOff, RefreshCw, Users, AlertCircle } from 'lucide-react-native';
 import { useVoice } from '../contexts/VoiceContext';
 import { voiceAnalytics } from '../lib/analytics/voice';
 import { BookingConfirmation } from '../components/voice/BookingConfirmation';
 import { EmergencyButton } from '../components/voice/EmergencyButton';
 import { EscalationButton } from '../components/voice/EscalationButton';
+import type { VoiceAvailabilityState } from '../types/voice';
 
 const STATE_LABELS: Record<string, string> = {
   idle: 'Ready',
@@ -25,6 +26,152 @@ const STATE_COLORS: Record<string, string> = {
   error: 'bg-red-500',
 };
 
+/**
+ * UnavailableStateCard - Shows when voice is not available
+ */
+function UnavailableStateCard({ 
+  availability, 
+  onRetry 
+}: { 
+  availability: VoiceAvailabilityState; 
+  onRetry: () => void;
+}) {
+  const router = useRouter();
+  
+  return (
+    <View className="bg-gray-800 rounded-2xl p-6 w-full mb-8">
+      <View className="items-center mb-4">
+        <View className="w-16 h-16 rounded-full bg-gray-700 items-center justify-center mb-4">
+          <MicOff color="#9ca3af" size={32} />
+        </View>
+        <Text className="text-white text-xl font-semibold text-center">
+          Voice Assistant Unavailable
+        </Text>
+      </View>
+      
+      <Text className="text-gray-300 text-base text-center mb-6">
+        {availability.message || 'Voice service is currently unavailable.'}
+      </Text>
+
+      {/* Retry button if retryable */}
+      {availability.retryable && (
+        <TouchableOpacity
+          className="bg-primary-600 rounded-xl py-3 px-6 mb-3 flex-row items-center justify-center"
+          onPress={onRetry}
+        >
+          <RefreshCw color="white" size={20} className="mr-2" />
+          <Text className="text-white font-semibold ml-2">Try Again</Text>
+        </TouchableOpacity>
+      )}
+
+      {/* Handoff options */}
+      {availability.handoffRequired && (
+        <View className="mt-2">
+          <Text className="text-gray-400 text-sm text-center mb-3">
+            You can also:
+          </Text>
+          <View className="flex-row justify-center space-x-3">
+            <TouchableOpacity
+              className="bg-amber-600 rounded-xl py-3 px-5 flex-row items-center"
+              onPress={() => {
+                voiceAnalytics.trackEvent('handoff_to_reception');
+                router.push('/reception');
+              }}
+            >
+              <Users color="white" size={18} />
+              <Text className="text-white font-medium ml-2">Contact Reception</Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+      )}
+    </View>
+  );
+}
+
+/**
+ * ReconnectingStateCard - Shows when attempting to reconnect
+ */
+function ReconnectingStateCard({ 
+  attempt, 
+  maxAttempts,
+  onCancel,
+}: { 
+  attempt: number; 
+  maxAttempts: number;
+  onCancel: () => void;
+}) {
+  return (
+    <View className="bg-gray-800 rounded-2xl p-6 w-full mb-8">
+      <View className="items-center mb-4">
+        <ActivityIndicator size="large" color="#2563eb" className="mb-4" />
+        <Text className="text-white text-xl font-semibold">
+          Reconnecting...
+        </Text>
+      </View>
+      
+      <Text className="text-gray-300 text-base text-center mb-2">
+        Attempt {attempt} of {maxAttempts}
+      </Text>
+      
+      <Text className="text-gray-400 text-sm text-center mb-6">
+        Trying to restore your voice session
+      </Text>
+
+      <TouchableOpacity
+        className="bg-gray-700 rounded-xl py-3 px-6"
+        onPress={onCancel}
+      >
+        <Text className="text-white font-medium text-center">Cancel</Text>
+      </TouchableOpacity>
+    </View>
+  );
+}
+
+/**
+ * HandoffStateCard - Shows when human handoff is required
+ */
+function HandoffStateCard({ 
+  onContactReception 
+}: { 
+  onContactReception: () => void;
+}) {
+  const router = useRouter();
+  
+  return (
+    <View className="bg-amber-900/30 rounded-2xl p-6 w-full mb-8 border border-amber-700/50">
+      <View className="items-center mb-4">
+        <View className="w-16 h-16 rounded-full bg-amber-800/50 items-center justify-center mb-4">
+          <AlertCircle color="#fbbf24" size={32} />
+        </View>
+        <Text className="text-white text-xl font-semibold text-center">
+          Connection Lost
+        </Text>
+      </View>
+      
+      <Text className="text-amber-200/80 text-base text-center mb-6">
+        We couldn&apos;t restore your voice session. Please contact reception for assistance.
+      </Text>
+
+      <View className="space-y-3">
+        <TouchableOpacity
+          className="bg-amber-600 rounded-xl py-3 px-6 flex-row items-center justify-center"
+          onPress={onContactReception}
+        >
+          <Users color="white" size={20} />
+          <Text className="text-white font-semibold ml-2">Contact Reception</Text>
+        </TouchableOpacity>
+
+        <TouchableOpacity
+          className="bg-gray-700 rounded-xl py-3 px-6"
+          onPress={() => router.back()}
+        >
+          <Text className="text-white font-medium text-center">Go Back</Text>
+        </TouchableOpacity>
+      </View>
+    </View>
+  );
+}
+
 export default function VoiceCallScreen() {
   const router = useRouter();
   const sessionStartTimeRef = useRef<number | null>(null);
@@ -38,6 +185,13 @@ export default function VoiceCallScreen() {
     error: voiceError,
     booking,
     transcript,
+    isAvailable,
+    availability,
+    isReconnecting,
+    reconnectionAttempt,
+    maxReconnectionAttempts,
+    reconnect,
+    connect,
     // Emergency state
     emergencyState,
     emergencyProgress,
@@ -101,17 +255,28 @@ export default function VoiceCallScreen() {
     
     // End voice session and show reception contact options
     disconnect();
-    // TODO: Navigate to reception contact screen or show modal
-    router.back();
+    router.push('/reception');
   };
 
   const handleBookingConfirm = () => {
     // The agent handles confirmation via data channel;
     // the UI just dismisses the overlay.
+    voiceAnalytics.trackEvent('booking_confirmed');
   };
 
   const handleBookingCancel = () => {
     // The agent handles cancellation via data channel.
+    voiceAnalytics.trackEvent('booking_cancelled');
+  };
+
+  const handleRetry = async () => {
+    voiceAnalytics.trackEvent('voice_retry_attempt');
+    await reconnect();
+  };
+
+  const handleContactReception = () => {
+    voiceAnalytics.trackEvent('handoff_to_reception');
+    router.push('/reception');
   };
 
   const isActive = connectionState !== 'disconnected';
@@ -121,9 +286,44 @@ export default function VoiceCallScreen() {
   // Show escalation button based on data or frustration
   const showEscalation = escalationData !== null || sessionState === 'error';
 
-  return (
-    <SafeAreaView className="flex-1 bg-gray-900">
-      <View className="flex-1 items-center justify-center px-6">
+  // Determine main content based on state
+  const renderMainContent = () => {
+    // 1. Handoff required - show handoff UI
+    if (availability?.handoffRequired) {
+      return <HandoffStateCard onContactReception={handleContactReception} />;
+    }
+
+    // 2. Not available - show unavailable UI
+    if (!isAvailable && !isActive) {
+      return <UnavailableStateCard availability={availability} onRetry={handleRetry} />;
+    }
+
+    // 3. Reconnecting - show reconnecting UI
+    if (isReconnecting) {
+      return (
+        <ReconnectingStateCard
+          attempt={reconnectionAttempt}
+          maxAttempts={maxReconnectionAttempts}
+          onCancel={handleEndCall}
+        />
+      );
+    }
+
+    // 4. Connecting - show loading
+    if (connectionState === 'connecting') {
+      return (
+        <View className="items-center mb-8">
+          <ActivityIndicator size="large" color="#2563eb" />
+          <Text className="text-gray-300 text-lg mt-4">
+            Connecting to voice assistant...
+          </Text>
+        </View>
+      );
+    }
+
+    // 5. Normal active session UI
+    return (
+      <>
         {/* Status indicator */}
         <View className="items-center mb-8">
           <View
@@ -138,11 +338,6 @@ export default function VoiceCallScreen() {
           <Text className="text-white text-xl font-semibold mt-6">
             {stateLabel}
           </Text>
-          {connectionState === 'connecting' && (
-            <Text className="text-gray-400 text-sm mt-2">
-              Connecting to voice assistant...
-            </Text>
-          )}
         </View>
 
         {/* Transcript display */}
@@ -160,15 +355,33 @@ export default function VoiceCallScreen() {
             <Text className="text-red-300 text-sm text-center">
               {voiceError.message}
             </Text>
+            {voiceError.recoverable && (
+              <TouchableOpacity
+                className="mt-3 bg-red-700 rounded-lg py-2 px-4"
+                onPress={handleRetry}
+              >
+                <Text className="text-white text-sm font-medium text-center">
+                  Retry Connection
+                </Text>
+              </TouchableOpacity>
+            )}
           </View>
         )}
+      </>
+    );
+  };
+
+  return (
+    <SafeAreaView className="flex-1 bg-gray-900">
+      <View className="flex-1 items-center justify-center px-6">
+        {renderMainContent()}
 
         {/* Spacer */}
         <View className="flex-1" />
 
-        {/* Escalation Button */}
+        {/* Escalation Button - shown when appropriate */}
         <EscalationButton
-          visible={showEscalation}
+          visible={showEscalation && isActive}
           reason={escalationData?.reason}
           onPress={handleEscalationPress}
         />
@@ -188,7 +401,7 @@ export default function VoiceCallScreen() {
           </Text>
         </View>
 
-        {/* End call button */}
+        {/* End call button - only show when active */}
         {isActive && (
           <TouchableOpacity
             className="w-16 h-16 rounded-full bg-red-600 items-center justify-center"
@@ -197,6 +410,17 @@ export default function VoiceCallScreen() {
             accessibilityRole="button"
           >
             <Phone color="white" size={28} />
+          </TouchableOpacity>
+        )}
+
+        {/* Show back button when not active and not showing handoff */}
+        {!isActive && !availability?.handoffRequired && (
+          <TouchableOpacity
+            className="w-16 h-16 rounded-full bg-gray-700 items-center justify-center"
+            onPress={() => router.back()}
+            accessibilityLabel="Go back"
+          >
+            <Text className="text-white font-medium">Back</Text>
           </TouchableOpacity>
         )}
       </View>

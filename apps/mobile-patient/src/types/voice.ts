@@ -45,8 +45,8 @@ export interface VoiceErrorPayload {
   code: VoiceAvailabilityCode;
   message: string;
   recoverable: boolean;
-  retryAfter?: number;       // Seconds to wait before retry (if applicable)
-  handoffOptions?: {         // Available handoff options when handoff is required
+  retry_after?: number;       // Seconds to wait before retry (if applicable)
+  handoff_options?: {         // Available handoff options when handoff is required
     type: 'reception' | 'emergency' | 'support';
     label: string;
     action: string;
@@ -141,6 +141,7 @@ export interface VoiceError {
   code: string;
   message: string;
   timestamp: number;
+  recoverable?: boolean;
 }
 
 // Reconnection state
@@ -151,6 +152,13 @@ export interface ReconnectionState {
   isReconnecting: boolean;
 }
 
+// Handoff option for voice availability
+export interface HandoffOption {
+  type: 'reception' | 'emergency' | 'support';
+  label: string;
+  action: string;
+}
+
 // Voice availability state for UI
 export interface VoiceAvailabilityState {
   isAvailable: boolean;
@@ -158,4 +166,5 @@ export interface VoiceAvailabilityState {
   message: string;
   retryable: boolean;
   handoffRequired: boolean;
+  handoffOptions?: HandoffOption[];
 }

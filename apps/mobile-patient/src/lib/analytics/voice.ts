@@ -65,6 +65,15 @@ class VoiceAnalyticsImpl implements VoiceAnalytics {
     });
   }
 
+  trackEvent(eventName: string, metadata?: Record<string, unknown>): void {
+    this.sendEvent({
+      sessionId: this.sessionId || 'anonymous',
+      eventType: eventName as VoiceEventType,
+      timestamp: new Date().toISOString(),
+      metadata,
+    });
+  }
+
   private async sendEvent(event: VoiceSessionEvent): Promise<void> {
     try {
       await fetch('/api/analytics/voice', {
