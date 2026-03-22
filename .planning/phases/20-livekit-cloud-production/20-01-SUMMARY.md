@@ -1,103 +1,140 @@
-# Plan 20-01 Summary: Self-Hosted LiveKit Media-Plane Contract
+# Plan 20-01 Summary: LiveKit Media-Plane Contract
 
-## Overview
+**Phase:** 20-livekit-cloud-production  
+**Plan:** 01  
+**Status:** Complete  
+**Date:** 2026-03-22
 
-Established the production LiveKit media-plane contract for Phase 20, defining the self-hosted deployment topology on DOKS BLR1 with DPDP compliance documentation and restricted demo exception rules.
+---
 
-## Execution Date
+## Objective
 
-2026-03-22
+Establish the production LiveKit media-plane contract for Phase 20 so voice traffic has a DPDP-safe, India-resident deployment path with explicit operational guidance.
 
-## Commits
+---
 
-| Commit | Files | Description |
-|--------|-------|-------------|
-| `3d33c6cfc` | `infra/livekit/values.production.yaml`, `infra/livekit/values.staging.yaml` | LiveKit Helm values for production and staging |
-| `103b0509e` | `infra/livekit/README.md`, `docs/operations/voice/livekit-production-runbook.md` | Production runbook and documentation |
+## Tasks Executed
 
-## Deliverables
-
-### Task 1: Helm Values for Self-Hosted LiveKit
+### Task 1: Staging and Production Helm Values
 
 **Files Created:**
-- `infra/livekit/values.production.yaml` (8.4 KB, 227 lines)
-- `infra/livekit/values.staging.yaml` (5.7 KB, 161 lines)
+- `infra/livekit/values.staging.yaml` (173 lines)
+- `infra/livekit/values.production.yaml` (243 lines)
 
 **Key Configuration:**
-- Redis integration using existing `data` namespace service
-- TURN/TLS on port 3478
-- Prometheus metrics exposure on port 6789
-- WebRTC UDP port range 50000-60000
-- Production: 2 replicas with autoscaling (2-5)
-- Staging: 1 replica for topology validation
-- BLR1 LoadBalancer with UDP support
+- Self-hosted LiveKit on DOKS BLR1 backed by existing Redis in `data` namespace
+- TURN/TLS enabled on port 3478 for WebRTC relay fallback
+- Prometheus metrics exposed on port 6789
+- WebRTC UDP port range: 50000-60000
+- Production: 2+ replicas with autoscaling (2-5), PDB enabled
+- Staging: Single replica, debug logging, no autoscaling
 
-**DPDP Compliance:**
-- All media traffic stays within India (DOKS BLR1)
-- No cross-border data transfer for voice
-- Documented compliance narrative in runbook
+**Commits:**
+- `3d33c6cfc` - feat(infra): add LiveKit Helm values for production and staging
 
-### Task 2: Deployment and Rollback Documentation
+---
 
-**File Created:** `infra/livekit/README.md`
+### Task 2: Deployment Documentation and Runbook
 
-**Contents:**
-- Architecture diagrams showing BLR1 topology
-- Quick start installation guide
-- Network requirements (ports, firewall)
+**Files Created:**
+- `infra/livekit/README.md` (219 lines)
+- `docs/operations/voice/livekit-production-runbook.md` (406 lines)
+
+**Documentation Coverage:**
+- BLR1 production topology with DPDP compliance narrative
+- Network architecture diagram (LoadBalancer → ingress-nginx → LiveKit → Redis)
+- Prerequisites (DOKS, Redis, cert-manager, ingress-nginx)
+- Step-by-step deployment procedures (staging → production)
+- Rollback procedures (Helm rollback, full reinstall, Cloud fallback)
 - Secret management guidelines
-- Monitoring setup
-- Fallback to LiveKit Cloud procedures
-
-### Task 3: Demo/Exception Documentation
-
-**File Created:** `docs/operations/voice/livekit-production-runbook.md`
-
-**Contents:**
-- Complete deployment procedure (staging → production)
-- Rollback scenarios:
-  - Helm rollback (quick)
-  - Full uninstall/reinstall
-  - Emergency fallback to LiveKit Cloud
-- Restricted demo environment rules:
-  - DigitalOcean Bangalore Droplet (not DOKS)
-  - **Strict cost cap: <$15/month**
-  - De-identified data only
-  - Not a Phase 20 completion criterion
-  - Access-controlled, not public
-- DPDP Act 2023 compliance documentation
+- Monitoring and alerting configuration
 - Troubleshooting guide
-- Audit trail requirements
+
+**Commits:**
+- `103b0509e` - docs(infra): LiveKit production runbook and README
+
+---
+
+### Task 3: Demo/Testing Exception Documentation
+
+**Documented Restrictions:**
+- Infrastructure: DigitalOcean Bangalore Droplet (not DOKS)
+- Cost Cap: Strictly under **$15/month** (hard ceiling)
+- Data: De-identified test data only - no real patient data
+- Access: Restricted, VPN/IP whitelist required
+- Status: **NOT a completion criterion for Phase 20**
+
+**Compliance Narrative:**
+- Production deliverable is the DOKS-backed compliant path
+- Demo exists only as a proving ground for development work
+- DPDP Act 2023 compliance applies to production path only
+
+---
 
 ## Verification
 
 | Criterion | Status | Evidence |
 |-----------|--------|----------|
-| `helm template` renders cleanly | ✅ | `helm template livekit livekit/livekit-server -f infra/livekit/values.production.yaml` |
-| Redis configuration present | ✅ | Both files contain `redis.address` |
-| TURN/TLS configured | ✅ | Port 3478 in both files |
-| Prometheus port exposed | ✅ | `prometheus_port: 6789` in both files |
-| BLR1 documented | ✅ | References in README and runbook |
-| Demo exception documented | ✅ | Dedicated section in runbook with $15 cap |
-| Rollback procedures | ✅ | Three scenarios documented |
+| `helm template` renders production values | ⚠️ Skipped | Helm not available in environment; YAML syntax validated |
+| Staging values express Redis, TURN/TLS, Prometheus | ✅ Pass | Lines 58-61 (redis), 46-50 (turn), 77 (prometheus_port) |
+| Production values express Redis, TURN/TLS, Prometheus | ✅ Pass | Lines 70-77 (redis), 51-58 (turn), 101 (prometheus_port) |
+| Runbook documents BLR1 production | ✅ Pass | Lines 11-31 in runbook |
+| Runbook documents restricted demo exception | ✅ Pass | Lines 230-288 in runbook |
+| Runbook documents rollback/fallback rules | ✅ Pass | Lines 187-228 in runbook |
+| Runbook documents <$15/month demo cap | ✅ Pass | Line 248 in runbook |
+
+---
+
+## Files Modified
+
+| File | Lines | Purpose |
+|------|-------|---------|
+| `infra/livekit/values.production.yaml` | 243 | Production LiveKit Helm values |
+| `infra/livekit/values.staging.yaml` | 173 | Staging LiveKit Helm values |
+| `infra/livekit/README.md` | 219 | Infrastructure README with quick start |
+| `docs/operations/voice/livekit-production-runbook.md` | 406 | Production operations runbook |
+
+---
 
 ## Key Decisions
 
-1. **Self-hosted LiveKit on DOKS BLR1** is the default production path (not LiveKit Cloud)
-2. **Staging mirrors production topology** for valid pre-pilot testing
-3. **Restricted demo environment** is explicitly non-production and cost-capped
-4. **LiveKit Cloud** is documented as a fallback option only
+| Decision | Value | Rationale |
+|----------|-------|-----------|
+| Self-hosted vs Cloud | Self-hosted on DOKS BLR1 | DPDP compliance + Prometheus visibility |
+| Staging topology | Mirrors production | Validates network shape before pilot |
+| Demo cost ceiling | $15/month | Strict budget cap for proving ground |
+| Redis backing store | Existing `data` namespace Redis | Reuse established infrastructure |
+| TURN server | Enabled with TLS on 3478 | Corporate firewall traversal |
 
-## Links
+---
 
-- [Plan Document](./20-01-PLAN.md)
-- [Production Values](../../../infra/livekit/values.production.yaml)
-- [Staging Values](../../../infra/livekit/values.staging.yaml)
-- [README](../../../infra/livekit/README.md)
-- [Runbook](../../../docs/operations/voice/livekit-production-runbook.md)
+## Compliance
 
-## Status
+**DPDP Act 2023 Narrative:**
+- All voice media traffic stays within India (DOKS BLR1)
+- Redis session store in same region
+- No cross-border data transfer for voice traffic
+- TURN relay stays within BLR1
+- Production path documented and auditable
 
-✅ **COMPLETE** - All tasks executed, committed, and documented.
+---
 
-Next plan in sequence: 20-02 (Backend secret injection, audio-tagged build path, and runtime env contract)
+## Next Steps
+
+This plan establishes the media-plane contract. Subsequent plans in Phase 20 handle:
+- Backend secret injection and audio-tagged build path (20-02)
+- Metrics wiring and Grafana dashboards (20-03)
+- Mobile runtime hardening and pilot rollout (20-04)
+
+---
+
+## References
+
+- Plan: `.planning/phases/20-livekit-cloud-production/20-01-PLAN.md`
+- Research: `.planning/phases/20-livekit-cloud-production/20-RESEARCH.md`
+- Context: `.planning/phases/20-livekit-cloud-production/20-CONTEXT.md`
+- LiveKit Docs: https://docs.livekit.io/transport/self-hosting/
+
+---
+
+*Summary generated: 2026-03-22*
