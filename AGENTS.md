@@ -15,7 +15,7 @@
 | Patient Mobile | Expo 55 / React Native | `apps/mobile-patient/` |
 | Staff Mobile | Expo 55 / React Native | `apps/mobile-staff/` |
 | Backend | Go 1.24 + Encore.go | `services/backend/` |
-| AI Service | Genkit v1.4.0 + LiveKit | `services/backend/agent/` |
+| AI Service | Genkit v1.4.0 + LiveKit | `services/backend/agent/` (40 src + 32 test files) |
 | Database | PostgreSQL 16 (CloudNativePG) | Self-hosted Supabase on DOKS |
 
 ---
@@ -30,11 +30,15 @@ cd services/backend && encore run                # Backend + AI
 
 # Verification (MUST run before claiming done)
 pnpm nx run-many -t lint,typecheck,test,build --all
-pnpm --filter @khanect/web exec vitest run       # 230+ tests
+pnpm --filter @khanect/web exec vitest run       # 242 tests
 pnpm run preflight:release                       # Release blockers
 
 # Backend
 cd services/backend && go test ./...             # Go tests
+
+# E2E (Playwright — 5 specs, 5 browser targets)
+pnpm --filter @khanect/web exec playwright test
+pnpm --filter @khanect/web exec playwright test --project=chromium
 encore check --tests                             # Schema check
 ```
 
@@ -49,7 +53,7 @@ encore check --tests                             # Schema check
 | `apps/web/src/features/` | Domain modules (auth, billing, patients, schedule, etc.) |
 | `apps/web/src/lib/` | Service modules (auth, errors, supabase, trpc) |
 | `apps/web/src/components/ui/` | Reusable UI (shadcn/Base UI) |
-| `services/backend/agent/` | AI voice/chat service (26 files + 15 tests, including billing/compliance access) |
+| `services/backend/agent/` | AI voice/chat service (40 src + 32 test files) |
 | `packages/api-client/` | Zod schemas, tRPC types |
 | `supabase/migrations/` | PostgreSQL migrations |
 
@@ -57,14 +61,15 @@ encore check --tests                             # Schema check
 | Path | Purpose |
 |------|---------|
 | `CLAUDE.md` | Architecture & operating guide |
-| `.planning/codebase/` | Deep docs: STACK, ARCHITECTURE, STRUCTURE, CONVENTIONS, TESTING, CONCERNS |
+| `.planning/codebase/` | Deep docs (3,300 lines): STACK, ARCHITECTURE, STRUCTURE, CONVENTIONS, TESTING, CONCERNS, INTEGRATIONS |
 | `.planning/PROJECT.md` | Project overview |
 | `.planning/ROADMAP.md` | Phases 1-18+ roadmap |
-| `.planning/STATE.md` | Current state (Phase 17 complete, Phase 18 planned) |
-| `docs/reference/` | UI/design system (colors, spacing, typography, components, motion) |
-| `docs/auth/` | Authentication architecture |
-| `docs/security/` | Security guides |
-| `docs/architecture/agents/` | AI agent system docs |
+| `.planning/STATE.md` | Current state (v2.17 planning) |
+| `docs/reference/` | UI/design system (colors, spacing, typography, 37 components, motion, accessibility, screen-specs) |
+| `docs/architecture/agents/` | AI agent architecture (11 docs: orchestrator, sub-agents, voice, escalation, observability) |
+| `docs/auth/` | Authentication (architecture, api-guide, troubleshooting, security-incident) |
+| `docs/security/` | Security (auth-config, OpenFGA coverage, replay-protection, secrets, tenant-isolation) |
+| `docs/operations/` | Runbooks (ABDM callback, LiveKit voice: observability, production, Android, pilot) |
 
 ### Agent Skills (`.agents/skills/`)
 | Skill | Use When |
@@ -142,9 +147,15 @@ export function Button({ className, ...props }: ButtonProps) {
 
 ### OpenFGA Authorization
 - **Model:** `config/openfga/authorization-model.fga`
-- **Current Mode:** `shadow` (logs but allows all)
-- **⚠️ Server NOT deployed** — DO NOT switch to `enforce` mode
-- **Prerequisites:** Deploy server, publish model, write tuples
+- **Current Mode:** Effectively `disabled` — `authorizeAccess()` checks `isConfigured()` which returns false (no `OPENFGA_*` env vars)
+- **⚠️ Server NOT deployed** — no pods on DOKS, no container on VPS, no env vars set
+- **Prerequisites:** Deploy server, publish model, write tuples, set env vars, shadow mode first
+
+### Known Security Gaps
+- Backend audit logging stubbed across all 5 domain services (compliance blocker)
+- No tRPC rate limiting on web routes (mobile routes have basic limiting)
+- No HTTP security headers configured
+- Platform admin feature (15 files) has zero tests
 
 ### Verification Required
 Before claiming work complete, run:
@@ -161,30 +172,30 @@ pnpm nx run-many -t lint,typecheck,test,build --all
 
 ---
 
-## Current State (2026-03-19)
+## Current State (2026-03-23)
 
 | Milestone | Status |
 |-----------|--------|
-| Phases 1-7 | ✅ Complete |
-| Phase 11 (LiveKit Voice) | ✅ Complete — backend + mobile UI on staging |
-| Phase 12 (Escalation & Safety) | ✅ Complete — P0 detection, emergency UI, safety guardrails |
-| Phase 13 (Adapters & Observability) | ✅ Complete — Prometheus metrics, Sentry, service adapters |
-| Phase 15 (Clinical Agent) | ✅ Complete — Role-based access, consent, audit, provider sidebar |
-| **Milestone v2.16** | ✅ **Archived** — See `.planning/milestones/v2.16-ROADMAP.md` |
-| Phase 16 (Billing Agent) | ✅ **Complete** — Backend access, patient self-read, staff copilot |
-| Phase 17 (Compliance Agent) | ✅ **Complete** — Backend tools, provider copilot, admin dashboard |
-| **Milestone v2.17** | ✅ **Complete** — All agent types (Triage, Booking, Clinical, Billing, Compliance) |
-| Phase 18 (Mobile & Compliance) | 🔄 **Planned** — Mobile compliance/billing views, automated alerts, scheduled audits |
+| **Milestone v2.16** | ✅ **Complete** — all 18 phases done |
+| All 5 Agent Types | ✅ Triage, Booking, Clinical, Billing, Compliance with role-based access |
+| LiveKit Voice Gateway | ✅ Deployed to staging (needs physical device testing) |
+| Mobile Compliance/Billing | ✅ Patient app views + automated alerts + scheduled audits |
+| Super Admin Platform | ✅ Cross-tenant hospital + user management |
 | Self-hosted Supabase | ✅ Operational on DOKS BLR1 |
-| CI/CD | ✅ 57% faster builds |
+| CI/CD | ✅ ~12 min builds, NX affected |
+| **Milestone v2.17** | 🔄 **Planning** — Production Auth, Voice & ABDM |
 | OpenFGA Enforcement | ⏸️ Blocked — server not deployed |
+| ABDM Callback Verification | ⏸️ Blocked — needs sandbox credentials |
+| Backend Audit Logging | ⏸️ Stubbed — compliance blocker |
 | Mobile EAS Credentials | ⏸️ Blocked — pending Apple/Google accounts |
 
 ### Test Status
-- **Web:** 42+ files, 230+ tests passing (includes clinical/billing/compliance service tests)
-- **Backend Go:** 32+ files, 230+ tests passing (includes agent access tests)
-- **Mobile Patient:** 3+ files, 10+ tests
+- **Web unit:** 45 Vitest files, 242 tests
+- **Web e2e:** 5 Playwright specs (auth, navigation, critical-paths, ABDM) × 5 browsers
+- **Backend Go:** 40 src + 32 test files
+- **Mobile Patient:** 2 files, 6 tests
 - **Mobile Staff:** 4 files, 35 tests
+- **Shared:** 4 test files
 
 ---
 
@@ -200,26 +211,19 @@ pnpm nx run-many -t lint,typecheck,test,build --all
 | **Billing** | Patient/Nurse/Provider READ, Staff/Admin FULL | Invoices, payments, insurance, GST calculation |
 | **Compliance** | Provider READ, Admin FULL | Consent audit, DPDP checks, ABDM verification, reports |
 
-### Compliance Agent (Phase 17 Complete)
+### AI Models
+- **Primary:** Anthropic `claude-3-7-sonnet` (per-agent preferred provider)
+- **Secondary:** Google `gemini-2.5-flash`
+- **Config:** Env-variable overrides per agent type
 
-**Backend Tools:**
-- `get_compliance_report` — View compliance findings for tenant/patient scope
-- `get_consent_audit_log` — Retrieve consent collection history
-- `verify_dpdp_compliance` — Check DPDP Act 2023 compliance status
-- `check_abdm_status` — Verify ABDM integration and Health ID linkage
-- `generate_compliance_report` — Generate comprehensive audit report (Admin only)
-- `run_compliance_audit` — Execute compliance audit with remediation items (Admin only)
+### Voice Gateway (LiveKit)
+- LiveKit-based architecture with Genkit voice pipeline
+- P0 emergency detection, safety screening, circuit breakers
+- Silence detection, CGO-conditional audio publishing
+- **Status:** Deployed to staging, needs physical device testing + LiveKit Cloud credentials
 
-**Access Control:**
-- **Provider READ:** Can view compliance reports, consent status, DPDP indicators, ABDM status for assigned patients
-- **Admin FULL:** Can run audits, generate reports, view tenant-wide compliance dashboard
-- **Other roles:** No compliance access
-
-**Key Files:**
-- Backend: `services/backend/agent/tools.go`, `compliance_access_test.go`
-- Services: `apps/web/src/lib/compliance/service.ts`, `admin-service.ts`
-- Components: `apps/web/src/features/compliance/components/`
-- tRPC: `apps/web/src/server/trpc/routers/compliance.ts`
+### Deep Docs
+Full agent architecture documentation at `docs/architecture/agents/` (11 documents covering orchestrator, sub-agents, voice workflows, escalation, access control, tenant isolation, observability, model governance, and implementation status).
 
 ---
 
@@ -279,14 +283,18 @@ docs(api): update tRPC procedure docs
 | File structure | `.planning/codebase/STRUCTURE.md` |
 | Coding standards | `.planning/codebase/CONVENTIONS.md` |
 | Testing patterns | `.planning/codebase/TESTING.md` |
-| Known issues | `.planning/codebase/CONCERNS.md` |
+| Known issues & tech debt | `.planning/codebase/CONCERNS.md` |
+| External integrations | `.planning/codebase/INTEGRATIONS.md` |
 | UI tokens | `docs/reference/INDEX.md` |
 | UI quick ref | `docs/reference/08-design-system-quick-reference.md` |
 | Screen specs | `docs/reference/screen-specs/` |
 | shadcn compliance | `docs/reference/10-shadcn-compliance.md` |
+| Accessibility | `docs/reference/accessibility/` |
 | Auth architecture | `docs/auth/architecture.md` |
 | Security guides | `docs/security/` |
 | Agent architecture | `docs/architecture/agents/` |
+| Voice operations | `docs/operations/voice/` |
+| ABDM operations | `docs/operations/abdm/` |
 | Project roadmap | `.planning/ROADMAP.md` |
 | Current state | `.planning/STATE.md` |
 

@@ -1,680 +1,491 @@
-# Code Conventions - Khanect OMNI
+# Coding Conventions
 
-> **Coding standards, patterns, and style guidelines** for the Khanect OMNI hospital management platform.
-
----
-
-## Table of Contents
-
-- [Naming Conventions](#naming-conventions)
-- [Import Patterns](#import-patterns)
-- [Error Handling](#error-handling)
-- [TypeScript Conventions](#typescript-conventions)
-- [Go Conventions](#go-conventions)
-- [UI Component Patterns](#ui-component-patterns)
-- [Commits & PRs](#commits--prs)
-
----
-
-## Naming Conventions
-
-### Files
-
-| Type | Pattern | Example |
-|------|---------|---------|
-| TypeScript/React components | PascalCase | `Button.tsx`, `DashboardPage.tsx` |
-| TypeScript utilities/hooks | camelCase | `useAuth.ts`, `token-manager.ts` |
-| Test files | `.test.ts` or `.test.tsx` suffix | `token-manager.test.ts` |
-| Go source files | snake_case | `patient.go`, `billing_service.go` |
-| Go test files | `_test.go` suffix | `patient_test.go` |
-| Feature modules | kebab-case directories | `apps/web/src/features/patient-files/` |
-| Index exports | `index.ts` | `apps/web/src/features/auth/index.ts` |
-
-### Variables & Functions
-
-**TypeScript/React:**
-```typescript
-// Variables: camelCase
-const userProfile = await fetchUserProfile();
-const isLoading = false;
-
-// Constants: UPPER_SNAKE_CASE for true constants
-const MAX_RETRY_COUNT = 3;
-const TOKEN_REFRESH_BUFFER_MS = 5 * 60 * 1000;
-
-// Functions: camelCase, verb-first for actions
-function getAppointmentById(id: string) { }
-function handleSubmit(event: FormEvent) { }
-function useDashboardData() { }  // hooks prefixed with 'use'
-
-// React Components: PascalCase
-function UserProfileCard({ user }: Props) { }
-function DashboardLayout({ children }: LayoutProps) { }
-
-// Private/internal: underscore prefix (convention, not enforcement)
-function _internalHelper() { }
-```
-
-**Go:**
-```go
-// Variables: camelCase (unexported), PascalCase (exported)
-var userProfile string
-var UserCache *cache.Cache
-
-// Constants: camelCase or PascalCase
-const defaultPageSize = 20
-const MaxPageSize = 100
-
-// Functions: PascalCase (exported), camelCase (unexported)
-func GetPatientByID(id uuid.UUID) (*Patient, error) { }
-func validatePatientData(p *Patient) error { }
-
-// Interfaces: method name + "er" or descriptive noun
-type Validator interface { Validate() error }
-type TenantScoped interface { GetTenantID() string }
-
-// Struct tags: snake_case JSON
-type Patient struct {
-    ID        uuid.UUID `json:"id"`
-    FirstName string    `json:"first_name"`
-    CreatedAt time.Time `json:"created_at"`
-}
-```
-
-### Types
-
-**TypeScript:**
-```typescript
-// Interfaces for object shapes
-interface UserProfile {
-  id: string;
-  email: string;
-}
-
-// Type aliases for unions, complex types
-type Status = 'active' | 'inactive' | 'pending';
-type Result<T> = { kind: 'success'; data: T } | { kind: 'error'; error: Error };
-
-// Enum-like constants over enums
-const InvoiceStatus = {
-  Draft: 'draft',
-  Sent: 'sent',
-  Paid: 'paid',
-} as const;
-type InvoiceStatus = typeof InvoiceStatus[keyof typeof InvoiceStatus];
-
-// Props interfaces: ComponentName + "Props"
-interface ButtonProps {
-  variant?: 'default' | 'outline';
-  onClick?: () => void;
-}
-```
-
-**Go:**
-```go
-// Type definitions at package level
-type InvoiceStatus string
-
-// Constants for enum-like types
-const (
-    InvoiceStatusDraft    InvoiceStatus = "draft"
-    InvoiceStatusSent     InvoiceStatus = "sent"
-    InvoiceStatusPaid     InvoiceStatus = "paid"
-)
-
-// Generic patterns (Go 1.18+)
-type Result[T any] struct {
-    Data  T
-    Error error
-}
-```
-
----
-
-## Import Patterns
-
-### Organization
-
-**TypeScript - Grouped and ordered:**
-```typescript
-// 1. External dependencies (frameworks, libraries)
-import { describe, it, expect } from 'vitest';
-import { TRPCError } from '@trpc/server';
-import { createClient } from '@supabase/supabase-js';
-
-// 2. Internal workspace packages
-import { scheduleEventCreateInputSchema } from '@khanect/api-client';
-import { FeatureFlag } from '@khanect/shared';
-
-// 3. Absolute imports from @/ alias
-import { authorizeAccess } from '@/lib/auth/openfga';
-import { Button } from '@/components/ui/button';
-
-// 4. Relative imports (siblings, children)
-import { useDashboardControlTowerData } from './useDashboardControlTowerData';
-import type { TimelineEvent } from '../types';
-```
-
-**Go - Grouped by source:**
-```go
-import (
-    // Standard library
-    "encoding/json"
-    "fmt"
-    "time"
-
-    // Third-party packages
-    "github.com/google/uuid"
-    "encore.dev"
-
-    // Internal packages (within module)
-    "backend/tenant"
-    "backend/auth"
-)
-```
-
-### Path Aliases
-
-**TypeScript (`apps/web/tsconfig.json`):**
-| Alias | Maps To |
-|-------|---------|
-| `@/` | `apps/web/src/` |
-| `@/components/*` | `apps/web/src/components/*` |
-| `@/lib/*` | `apps/web/src/lib/*` |
-| `@/features/*` | `apps/web/src/features/*` |
-| `@/server/*` | `apps/web/src/server/*` |
-
-**Example usage:**
-```typescript
-// Preferred: use aliases for cross-module imports
-import { cn } from '@/lib/utils';
-import { UniversalLayout } from '@/components/shared/layout';
-
-// Avoid: deep relative paths
-import { cn } from '../../../lib/utils';
-```
-
----
-
-## Error Handling
-
-### TypeScript Error Patterns
-
-**SafeMessage Pattern (Never expose internal errors):**
-```typescript
-// lib/errors/messages.ts
-export function createAppError(
-  error: unknown,
-  options?: { category?: ErrorCategory; context?: Record<string, unknown> }
-): AppError {
-  const correlationId = getCorrelationId();
-  
-  // Mask PII before logging/displaying
-  const safeMessage = maskPII(error instanceof Error ? error.message : String(error));
-  
-  return {
-    code: determineErrorCode(error),
-    message: getUserFacingMessage(error),
-    severity: determineSeverity(error),
-    category: options?.category ?? 'unknown',
-    correlationId,
-    timestamp: new Date().toISOString(),
-    retryable: isRetryableError(error),
-  };
-}
-```
-
-**tRPC Error Handling:**
-```typescript
-// server/trpc/routers/schedule.ts
-if (!parsedQuery.success) {
-  throw new TRPCError({ 
-    code: 'BAD_REQUEST', 
-    message: JSON.stringify(parsedQuery.error) 
-  });
-}
-
-if (result.error) {
-  throw new TRPCError({
-    code: result.error.status === 500 ? 'INTERNAL_SERVER_ERROR' : 'BAD_REQUEST',
-    message: result.error.message,
-  });
-}
-```
-
-**Error Boundaries:**
-```typescript
-// Always wrap major sections with error boundaries
-import { AppErrorBoundary, SectionErrorBoundary } from '@/lib/errors';
-
-// Page-level boundary
-<AppErrorBoundary isGlobal>
-  <DashboardLayout />
-</AppErrorBoundary>
-
-// Section-level boundary
-<SectionErrorBoundary onError={logToService}>
-  <ClinicalWorklistPanel />
-</SectionErrorBoundary>
-```
-
-### Go Error Patterns
-
-**Error Wrapping:**
-```go
-// Domain errors with context
-if err != nil {
-    return fmt.Errorf("failed to validate invoice: %w", err)
-}
-
-// Validation errors
-func (inv *Invoice) Validate() error {
-    if inv.PatientID == uuid.Nil {
-        return fmt.Errorf("patient_id is required")
-    }
-    if inv.TotalAmount < 0 {
-        return fmt.Errorf("total_amount cannot be negative")
-    }
-    return nil
-}
-```
-
-**Result Types:**
-```go
-// Service results with discriminated unions
-type AppointmentResult struct {
-    Appointment *Appointment
-    Conflict    *AppointmentConflict
-    Error       *ServiceError
-}
-
-func (r *AppointmentResult) Kind() string {
-    if r.Error != nil {
-        return "error"
-    }
-    if r.Conflict != nil {
-        return "conflict"
-    }
-    return "success"
-}
-```
-
----
+**Analysis Date:** 2026-03-23
 
 ## TypeScript Conventions
 
-### File Structure
+### Import Ordering
+
+Imports follow this order consistently across the codebase:
+
+1. **Node built-ins** (`node:fs`, `node:path`)
+2. **React/Next.js** (`react`, `next/navigation`, `next/server`)
+3. **External packages** (`@trpc/server`, `@supabase/ssr`, `zod`, `date-fns`)
+4. **Workspace packages** (`@khanect/api-client`, `@khanect/shared`)
+5. **Internal aliases** (`@/components/ui/*`, `@/lib/*`, `@/features/*`)
+6. **Relative imports** (`./types`, `../hooks/useFoo`)
+
+Use named imports; avoid default imports except for React components that are default-exported from pages.
+
+### Path Aliases
+
+- `@/*` maps to `apps/web/src/*` (configured in `apps/web/tsconfig.json`)
+- `@khanect/api-client` maps to `packages/api-client/dist`
+- `@khanect/shared` maps to `packages/shared/dist`
+- Mobile apps alias `react-native` to `react-native-web` in Vitest only
+
+### Type vs Interface Usage
+
+Use `type` for object shapes, union types, and props. `interface` appears only in the tRPC context definition (`apps/web/src/server/trpc/context.ts`) and error types. Prefer `type` for new code:
 
 ```typescript
-/**
- * @file File description and purpose
- * @module path/to/module
- */
-
-// 1. Imports
-import { ... } from '...';
-
-// 2. Type definitions
-interface Props { ... }
-type State = { ... };
-
-// 3. Constants
-const DEFAULT_VALUE = ...;
-
-// 4. Helper functions
-function helperFn() { ... }
-
-// 5. Main component/class/export
-export function MainComponent() { ... }
-
-// 6. Default export (if applicable)
-export default MainComponent;
-```
-
-### React Component Pattern
-
-```typescript
-'use client'; // When using client-side features
-
-import { Button } from '@/components/ui/button';
-import { cn } from '@/lib/utils';
-
-// Props interface
-interface CardProps {
-  title: string;
-  children: React.ReactNode;
-  className?: string;
-  onAction?: () => void;
+// Correct - type for props and shapes
+type DashboardPageClientProps = {
+  adminPreviewState?: DashboardPreviewState
 }
 
-// Component function
-export function Card({ title, children, className, onAction }: CardProps) {
+// Correct - type for unions
+type AuthSource = 'bearer' | 'cookie' | 'none'
+
+// Exception - interface for tRPC context (existing pattern)
+export interface TrpcContext {
+  req: Request
+  userId: string | null
+  tenantId: string | null
+  // ...
+}
+```
+
+### Naming Conventions
+
+**Files:**
+- React components: `PascalCase.tsx` (e.g., `DashboardPageClient.tsx`, `StatsBentoCards.tsx`)
+- Hooks: `camelCase.ts` prefixed with `use` (e.g., `useDashboardControlTowerData.ts`)
+- Library modules: `kebab-case.ts` (e.g., `board-domain.ts`, `dashboard-control-tower.ts`)
+- Test files: `{source-file}.test.ts(x)` co-located with source
+- Type files: `types.ts` within a module directory
+- Index/barrel: `index.ts` for public API of a feature directory
+- Fixture files: `{feature}-fixtures.ts` (e.g., `dashboard-fixtures.ts`)
+- Mock data: `mock-data.ts`
+
+**Functions:**
+- `camelCase` for all functions and hooks
+- Hooks prefixed with `use` (e.g., `useDashboardControlTowerData`)
+- tRPC procedures: `camelCase` (e.g., `scheduleAccessProcedure`)
+- Helper functions: verb-prefixed (e.g., `createShortcutIds`, `mapAppointmentRowToScheduleContract`, `parseScheduleQuery`)
+
+**Variables:**
+- `camelCase` for local variables and state
+- `UPPER_SNAKE_CASE` for constants (e.g., `PUBLIC_ROUTES`, `ERROR_CODE_MESSAGES`, `PII_PATTERNS`)
+- `camelCase` for enum-like const objects exported from modules
+
+**Types:**
+- `PascalCase` for types, interfaces, and Zod schema type inferences
+- Suffix with domain context, not generic suffixes (e.g., `FulfillmentTaskViewModel`, not `FulfillmentTaskType`)
+- Props types: `{ComponentName}Props` (e.g., `DashboardPageClientProps`)
+
+### Error Handling Patterns
+
+Use the centralized error handling module at `apps/web/src/lib/errors/`:
+
+**SafeMessage Pattern** -- never expose internal error details to clients:
+```typescript
+import { createAppError, maskPII } from '@/lib/errors';
+
+// Map backend error codes to user-friendly messages
+const error = createAppError(originalError);
+// error.message is PII-masked and user-safe
+```
+
+Error code mapping lives in `apps/web/src/lib/errors/messages.ts` with prefixed codes:
+- `AUTH_*` -- authentication errors
+- `AUTHZ_*` -- authorization errors
+- `VAL_*` -- validation errors
+- `PAT_*` -- patient errors
+- `APT_*` -- appointment errors
+
+**Error Boundaries** -- wrap feature sections:
+```typescript
+import { AppErrorBoundary, SectionErrorBoundary } from '@/lib/errors';
+
+<SectionErrorBoundary>
+  <FeatureComponent />
+</SectionErrorBoundary>
+```
+
+Boundary component at `apps/web/src/lib/errors/boundary.tsx` uses `Card` UI primitives for consistent error display.
+
+**Retry with Circuit Breaker** (`apps/web/src/lib/errors/retry.ts`):
+```typescript
+import { executeWithRetry } from '@/lib/errors';
+
+const result = await executeWithRetry({
+  fn: () => fetchData(),
+  endpoint: '/api/data',
+});
+```
+
+Uses exponential backoff with jitter. Circuit breaker per endpoint prevents cascading failures. Non-retryable status codes: 400, 401, 403, 404, 409, 422. Retryable: 429, 500, 502, 503, 504.
+
+**Correlation IDs** -- propagate through all request chains (`apps/web/src/lib/errors/correlation.ts`):
+```typescript
+import { getCorrelationId, createCorrelationHeaders } from '@/lib/errors';
+
+const headers = createCorrelationHeaders(getCorrelationId());
+```
+
+Format: `corr_{timestamp}_{random}` (e.g., `corr_1740743605123_test1234`).
+
+**tRPC Error Handling** -- throw `TRPCError` with appropriate codes:
+```typescript
+throw new TRPCError({ code: 'BAD_REQUEST', message: JSON.stringify(parsedQuery.error) })
+throw new TRPCError({ code: 'UNAUTHORIZED', message: 'Not authenticated' })
+throw new TRPCError({ code: 'FORBIDDEN', message: 'Insufficient permissions' })
+```
+
+## React/Next.js Conventions
+
+### Component Structure (Server vs Client)
+
+**Server Components (default):**
+- Route pages (`apps/web/src/app/(dashboard)/dashboard/page.tsx`) are server components
+- Layouts (`apps/web/src/app/(dashboard)/layout.tsx`) are server components
+- Import client components from feature barrel files
+
+```typescript
+// Server component page - no 'use client' directive
+import { DashboardPageClient } from '@/features/dashboard/components'
+import { StatsBentoCards } from '@/features/dashboard/components/StatsBentoCards'
+
+export default function DashboardPage() {
   return (
-    <div className={cn('rounded-lg border p-4', className)}>
-      <h3 className="text-lg font-medium">{title}</h3>
-      <div className="mt-2">{children}</div>
-      {onAction && (
-        <Button onClick={onAction} className="mt-4">
-          Action
-        </Button>
-      )}
+    <div className="flex flex-col gap-4">
+      <StatsBentoCards />
+      <DashboardPageClient />
     </div>
-  );
+  )
 }
 ```
 
-### Strict Type Checking
+**Client Components:**
+- Must have `'use client'` as first line
+- Feature components with interactivity, hooks, or browser APIs
+- Co-locate in `features/{feature}/components/`
 
 ```typescript
-// Prefer strict null checks
-function findUser(id: string): User | undefined { }
+'use client'
 
-// Use optional chaining
-const name = user?.profile?.name;
-
-// Use nullish coalescing
-const count = value ?? 0;
-
-// Discriminated unions for complex states
-type AsyncState<T> =
-  | { status: 'idle' }
-  | { status: 'loading' }
-  | { status: 'success'; data: T }
-  | { status: 'error'; error: Error };
+import Link from 'next/link'
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { useTenant } from '@/features/auth/context/TenantContext'
+import { useDashboardControlTowerData } from '../hooks/useDashboardControlTowerData'
 ```
 
----
+### Route Group Pattern
+
+App Router uses route groups for layout isolation:
+- `(dashboard)` -- main app routes with admin/staff layout
+- `(auth)` -- login/signup flows
+- `(platform)` -- super admin dashboard with separate layout/sidebar
+- `(provider)` -- provider-specific routes
+- `(facilities)` -- facilities management
+- `(fulfillment)` -- task fulfillment board
+
+### Hook Patterns
+
+Hooks live in feature directories alongside their tests:
+- `apps/web/src/features/{feature}/hooks/useFoo.ts`
+- `apps/web/src/features/{feature}/hooks/useFoo.test.ts`
+
+Pattern: fetch via tRPC client, manage loading/error/ready states:
+```typescript
+export function useDashboardControlTowerData({
+  previewState = 'ready',
+}: UseDashboardControlTowerDataOptions = {}) {
+  const fallbackData = useMemo(() => getDashboardControlTowerFallbackData(), [])
+  const [result, setResult] = useState<DashboardControlTowerHookState>(() => ({
+    state: 'loading',
+    ...fallbackData,
+  }))
+
+  useEffect(() => {
+    let isCancelled = false
+    const trpc = getWebTrpcClient()
+    void trpc.dashboard.controlTower.query().then((data) => {
+      if (isCancelled) return
+      setResult({ state: 'ready', ...data })
+    })
+    return () => { isCancelled = true }
+  }, [previewState])
+
+  return result
+}
+```
+
+### Data Fetching Patterns
+
+**tRPC routers** (`apps/web/src/server/trpc/routers/`):
+- Use `roleProcedure(ROLES)` for role-based access
+- Use `tenantProcedure` for authenticated + tenant-scoped
+- Use `superAdminProcedure` for platform admin operations
+- Input validated with Zod schemas from `@khanect/api-client`
+
+```typescript
+const scheduleAccessProcedure = roleProcedure(APPOINTMENT_BOOKING_ROLES)
+
+export const scheduleRouter = router({
+  events: router({
+    list: scheduleAccessProcedure
+      .input(scheduleEventsListInputSchema)
+      .query(async ({ ctx, input }) => {
+        // ctx has userId, tenantId, role guaranteed by middleware
+        const result = await listScheduleAppointments(
+          { supabase: ctx.supabase, tenantId: ctx.tenantId, userId: ctx.userId!, role: ctx.role },
+          parsedQuery.data
+        )
+        // ...
+      }),
+  }),
+})
+```
+
+**Procedure hierarchy** (`apps/web/src/server/trpc/trpc.ts`):
+1. `publicProcedure` -- no auth required
+2. `authedProcedure` -- requires `userId`
+3. `tenantProcedure` -- requires `userId` + `tenantId` + `role`
+4. `roleProcedure(roles)` -- tenant + specific role check
+5. `superAdminProcedure` -- requires `isSuperAdmin`
+
+**Client-side** -- use `getWebTrpcClient()` from `@/lib/trpc/client`:
+```typescript
+const trpc = getWebTrpcClient()
+const data = await trpc.dashboard.controlTower.query()
+```
+
+### Form Handling
+
+Use `react-hook-form` v7 with `@hookform/resolvers` and Zod schemas:
+- Schemas defined in `packages/api-client/src/schemas.ts`
+- Use `zodResolver` for form validation
+- Keep form state client-side with `'use client'` components
+
+## UI Conventions
+
+### shadcn/ui Usage and Customization
+
+UI primitives live in `apps/web/src/components/ui/`. Components follow shadcn/base-nova registry patterns using Base UI primitives (`@base-ui/react`, `@base-ui-components/react`).
+
+**Component pattern** -- use `cva` (class-variance-authority) for variants:
+```typescript
+import { Button as ButtonPrimitive } from "@base-ui/react/button"
+import { cva, type VariantProps } from "class-variance-authority"
+import { cn } from "@/lib/utils"
+
+const buttonVariants = cva(
+  "group/button inline-flex shrink-0 items-center justify-center rounded-lg ...",
+  {
+    variants: {
+      variant: { default: "bg-primary ...", outline: "border-border ...", ghost: "hover:bg-muted ..." },
+      size: { default: "h-8 gap-1.5 px-2.5", sm: "h-7 ...", lg: "h-9 ...", icon: "size-8" },
+    },
+    defaultVariants: { variant: "default", size: "default" },
+  }
+)
+```
+
+**`cn()` utility** at `apps/web/src/lib/utils.ts` -- always use for merging Tailwind classes:
+```typescript
+import { clsx, type ClassValue } from "clsx"
+import { twMerge } from "tailwind-merge"
+
+export function cn(...inputs: ClassValue[]) {
+  return twMerge(clsx(inputs))
+}
+```
+
+### Design Tokens (OKLCH Color System)
+
+Colors are defined as CSS custom properties in `apps/web/src/app/globals.css` using OKLCH format. Use semantic token names, never raw color values:
+
+- `bg-background`, `text-foreground` -- base layer
+- `bg-muted`, `text-muted-foreground` -- secondary layer
+- `bg-primary`, `text-primary-foreground` -- actions/CTAs
+- `bg-destructive` -- danger/error states
+- `bg-chart-1` through `bg-chart-5` -- chart/visualization fills
+- `border-border`, `ring-ring` -- borders and focus rings
+- `bg-sidebar`, `text-sidebar-foreground` -- sidebar-specific tokens
+- `bg-accent`, `text-accent-foreground` -- interactive highlights
+
+Themed variants: `emerald`, `sky`, `teal` (selectable per tenant).
+
+### Spacing and Layout Rules
+
+- Use Tailwind `gap-*` and `p-*` utilities -- 16px base spacing
+- Run `pnpm run lint:layout` to validate spacing compliance
+- Consistent rounded corners: `rounded-lg` for cards/buttons, `rounded-2xl` for large containers
+- Layout wrapper: `<UniversalLayout persona="admin">` in `apps/web/src/components/shared/layout/`
+- Page headings: `text-2xl font-semibold text-foreground` for h1, `text-sm text-muted-foreground` for subtitle
+
+### Icon System (Phosphor)
+
+Use `@phosphor-icons/react` exclusively for web. **Do not import `lucide-react`** -- enforced by guard test at `apps/web/src/test/icon-migration.test.ts`.
+
+```typescript
+import { ArrowRight, House } from '@phosphor-icons/react'
+```
+
+Mobile apps use `lucide-react-native`.
+
+### Responsive Design Patterns
+
+Use Tailwind responsive prefixes (`sm:`, `md:`, `lg:`). Charts must use `<ResponsiveChartContainer>` (`apps/web/src/components/ui/responsive-chart-container.tsx`) -- enforced by guard test at `apps/web/src/test/recharts-container-usage.test.ts`.
+
+### Compliance Audits
+
+Run these before submitting web UI changes:
+```bash
+pnpm run lint:layout          # 16px spacing compliance
+pnpm run audit:shadcn         # shadcn/ui compliance
+pnpm run audit:hardcoded      # find hardcoded values
+```
 
 ## Go Conventions
 
-### Package Structure
+### Service Structure Pattern
+
+Each backend service at `services/backend/{service}/` follows:
+- `{service}.go` -- domain types with JSON tags, validation methods, core logic
+- `api.go` or endpoint files -- Encore API handlers
+- `migrations/` -- SQL migrations for the service database
+- `agent_adapter.go` -- adapter for AI agent integration (where applicable)
 
 ```go
-// Package comment required
-// Package billing provides the billing domain service with invoices, payments, and insurance claims.
-package billing
-
-import (
-    // Group imports
-)
-
-// ---- Domain Types ----
-
-// Exported type with comment
-type Invoice struct {
-    ID        uuid.UUID `json:"id"`
-    TenantID  uuid.UUID `json:"tenant_id"`
-}
-
-// ---- Methods ----
-
-// GetTenantID returns the tenant ID for tenant scoping.
-func (inv *Invoice) GetTenantID() string {
-    return inv.TenantID.String()
-}
-
-// ---- Functions ----
-
-// GenerateInvoiceNumber creates a deterministic invoice number.
-func GenerateInvoiceNumber(seq int) string {
-    return fmt.Sprintf("INV-%d-%04d", time.Now().Year(), seq)
-}
-```
-
-### Encore.go Patterns
-
-```go
-//encore:service
- type Service struct {
-     repo *Repository
- }
-
-//encore:api public
-func (s *Service) GetPatient(ctx context.Context, id string) (*Patient, error) {
-    // Implementation
-}
-
-//encore:api private
-func (s *Service) internalHelper(ctx context.Context) error {
-    // Private API
-}
-```
-
-### Testing Conventions (Go)
-
-```go
-// Package comment for tests
-// Package patients provides tests for patient domain.
+// Package patients provides the patient domain service.
 package patients
 
-import (
-    "testing"
-    "github.com/google/uuid"
-)
+type Patient struct {
+    ID        uuid.UUID `json:"id"`
+    TenantID  uuid.UUID `json:"tenant_id"`
+    FirstName string    `json:"first_name"`
+    // ...
+}
 
-// Test function naming: Test + Type + _ + Method
-func TestInvoice_Validate(t *testing.T) {
-    tests := []struct {
-        name    string
-        mod     func(*Invoice)
-        wantErr bool
-    }{
-        {"valid invoice", func(inv *Invoice) {}, false},
-        {"missing patient_id", func(inv *Invoice) { inv.PatientID = uuid.Nil }, true},
-    }
-    
-    for _, tt := range tests {
-        t.Run(tt.name, func(t *testing.T) {
-            inv := valid
-            tt.mod(&inv)
-            err := inv.Validate()
-            if (err != nil) != tt.wantErr {
-                t.Errorf("Validate() error = %v, wantErr %v", err, tt.wantErr)
-            }
-        })
-    }
+func (p *Patient) GetTenantID() string {
+    return p.TenantID.String()
+}
+
+func (p *Patient) Validate() error {
+    if p.FirstName == "" { return fmt.Errorf("first_name is required") }
+    // ...
 }
 ```
 
----
+### Error Handling (Go)
 
-## UI Component Patterns
+Standard Go error returns. Domain validation via `Validate()` methods on structs. No panics in production code. Use `fmt.Errorf` for wrapping with context. Agent service uses `errors.Is()` / `errors.As()` for typed error matching.
 
-### shadcn/Base UI Components
+### Database Access Patterns
 
-**Structure:**
-```typescript
-// components/ui/button.tsx
-'use client';
+Each service owns its own Encore database. Queries are scoped by `tenant_id` for multi-tenancy. Use `encore.dev/storage/sqldb` for DB access.
 
-import { Button as ButtonPrimitive } from '@base-ui/react/button';
-import type { VariantProps } from 'class-variance-authority';
+### API Endpoint Patterns
 
-import { buttonVariants } from '@/components/ui/button-variants';
-import { cn } from '@/lib/utils';
-
-function Button({
-  className,
-  variant = 'default',
-  size = 'default',
-  ...props
-}: ButtonPrimitive.Props & VariantProps<typeof buttonVariants>) {
-  return (
-    <ButtonPrimitive
-      data-slot="button"
-      className={cn(buttonVariants({ variant, size, className }))}
-      {...props}
-    />
-  );
-}
-
-export { Button, buttonVariants };
+Encore annotations for routing. Agent adapter pattern provides a unified interface for AI agent tool invocations:
+```go
+// services/backend/{service}/agent_adapter.go
+func (a *AgentAdapter) HandleToolCall(ctx context.Context, req ToolRequest) (*ToolResponse, error) { ... }
 ```
 
-**Variants Pattern (class-variance-authority):**
-```typescript
-// components/ui/button-variants.ts
-import { cva, type VariantProps } from 'class-variance-authority';
-
-const buttonVariants = cva(
-  // Base classes
-  'group/button inline-flex shrink-0 items-center justify-center rounded-lg',
-  {
-    variants: {
-      variant: {
-        default: 'bg-primary text-primary-foreground',
-        outline: 'border-border bg-background hover:bg-muted',
-        destructive: 'bg-destructive/10 text-destructive',
-      },
-      size: {
-        default: 'h-8 gap-1.5 px-2.5',
-        sm: 'h-7 gap-1 px-2 text-[0.8rem]',
-        lg: 'h-9 gap-1.5 px-2.5',
-      },
-    },
-    defaultVariants: {
-      variant: 'default',
-      size: 'default',
-    },
-  }
-);
-
-export { buttonVariants };
-export type { ButtonVariants };
-```
-
-### Design System Rules
-
-**Spacing:**
-- Use `gap-*` for flex/grid spacing, NOT `space-y-*` or `space-x-*`
-- Layout padding: `p-4` (16px) enforced by `UniversalLayout`
-- Component internal padding: Use semantic tokens
-
-**Colors:**
-- Use semantic tokens: `bg-primary`, `text-destructive`, `border-muted`
-- OKLCH color space with CSS variables
-- Chart colors: `bg-chart-1`, `bg-chart-2`, etc.
-
-**Icons:**
-- Phosphor icons via `@/components/icons/phosphor.tsx`
-- Consistent sizing: `size-4` (default), `size-3.5` (small), `size-5` (large)
-
-### UniversalLayout Pattern
-
-```typescript
-// Use for all dashboard layouts
-import { UniversalLayout } from '@/components/shared/layout';
-
-export default function Page() {
-  return (
-    <UniversalLayout persona="admin">  {/* or 'provider', 'facilities', 'fulfillment' */}
-      <YourContent />
-    </UniversalLayout>
-  );
-}
-```
-
----
-
-## Commits & PRs
+## Git Conventions
 
 ### Commit Message Format
 
+Conventional commits with scope:
 ```
-<type>(<scope>): <description>
-
-[optional body]
-
-[optional footer]
-```
-
-**Types:**
-| Type | Use For |
-|------|---------|
-| `feat` | New features |
-| `fix` | Bug fixes |
-| `docs` | Documentation only |
-| `style` | Code style (formatting, semicolons) |
-| `refactor` | Code refactoring |
-| `test` | Adding/updating tests |
-| `chore` | Build, deps, config changes |
-
-**Scopes:**
-| Scope | Area |
-|-------|------|
-| `auth` | Authentication/authorization |
-| `schedule` | Scheduling features |
-| `billing` | Billing/invoices |
-| `patients` | Patient management |
-| `dashboard` | Dashboard UI |
-| `api` | API/backend changes |
-| `ui` | UI components |
-| `deps` | Dependencies |
-
-**Examples:**
-```
-feat(schedule): add recurring appointment support
-
-fix(auth): handle missing refresh token gracefully
-
-docs(api): update billing endpoint documentation
-
-refactor(dashboard): extract StatsCards into reusable component
-
-test(billing): add GST calculation tests
+feat(patients): add ABDM consent management
+fix(auth): handle token refresh race condition
+refactor(dashboard): extract control tower data hook
+test(agent): add compliance scheduler coverage
+docs(phase-21): complete phase execution
+chore: add playwright config and gitignore artifacts
 ```
 
-### PR Guidelines
+Scopes: `patients`, `auth`, `dashboard`, `billing`, `schedule`, `agent`, `abdm`, `compliance`, `platform`, `mobile`, `ci`.
 
-1. **Title:** Same format as commits
-2. **Description:** Include:
-   - What changed and why
-   - Screenshots for UI changes
-   - Test coverage summary
-3. **Checklist:**
-   - [ ] Tests pass
-   - [ ] Type check passes
-   - [ ] Lint clean
-   - [ ] No hardcoded values
-   - [ ] Follows design system
+### Branch Naming
 
-### Verification Commands
+Feature branches off `master`. Descriptive names expected.
 
-```bash
-# Before claiming work is complete
-pnpm nx run-many -t lint,typecheck,test,build --all
-pnpm --filter @khanect/web run lint
-pnpm --filter @khanect/web run typecheck
-pnpm --filter @khanect/web exec vitest run
-pnpm --filter @khanect/web run build
-```
+### PR Workflow
 
----
+- CI runs on PR to `master`: TypeScript checks (lint, typecheck, test, build) + Backend checks (encore check, encore test)
+- NX affected -- only changed projects are checked
+- Self-hosted runners on Hostinger VPS (2 runners, 3GB RAM each)
+- `deploy-production` is manual `workflow_dispatch` with confirmation gate
 
-## Security & Compliance
+## Configuration Conventions
 
-### DPDP Act 2023 Compliance
-- All patient data stays in India (DigitalOcean BLR1)
-- Never log PII without masking
-- Use `maskPII()` from `@/lib/errors/messages`
+### Environment Variables
 
-### Multi-Tenant Isolation
+- Local: `.env.local` (never committed, copy from `.env.example`)
+- Production web: `/opt/khanect/.env.production` on VPS
+- Backend: K8s Secrets + GitHub Secrets
+- CI: GitHub Secrets for `ENCORE_AUTH_KEY`, `DIGITALOCEAN_ACCESS_TOKEN`, etc.
+- Never read or log `.env` file contents in code
+
+### Feature Flags
+
+- `OPENFGA_ENFORCEMENT_MODE`: `disabled` | `shadow` | `enforce` (env var)
+- Go agent service: `FeatureFlags` struct with boolean fields (`ClinicalEnabled`, etc.)
+- Feature flags control agent tool access matrix per role via `CanUseAgentTool()` and `canQueryAgent()`
+
+### Multi-Tenant Configuration
+
+- All queries scoped by `tenant_id` via Supabase RLS
+- tRPC context extracts `tenantId` from JWT via profile lookup (`apps/web/src/server/trpc/context.ts`)
+- `X-Tenant-ID` header injected by middleware for backend API
+- Super admin bypasses tenant scoping via `isSuperAdmin` flag from `app_metadata.is_super_admin`
+
+## Module Organization Conventions
+
+### Barrel Files
+
+Every feature directory has an `index.ts` barrel file exporting its public API:
 ```typescript
-// Always validate tenant context
-if (!ctx.tenantId || !ctx.role) {
-  throw new TRPCError({
-    code: 'FORBIDDEN',
-    message: 'Tenant context is required',
-  });
-}
-
-// Never cross tenant boundaries in queries
-const result = await supabase
-  .from('patients')
-  .select('*')
-  .eq('tenant_id', ctx.tenantId);  // Required filter
+// apps/web/src/features/dashboard/components/index.ts
+export { GreetingHeader } from './GreetingHeader'
+export { DashboardPageClient } from './DashboardPageClient'
+export type { Patient } from './VisitDetails'
 ```
+
+### Feature Structure
+
+Each feature at `apps/web/src/features/{feature}/` contains:
+- `components/` -- React components with barrel `index.ts`
+- `hooks/` -- Custom hooks (co-located tests)
+- `lib/` -- Pure logic, mappers, domain functions
+- `pages/` -- Page-level client components
+- `services/` -- API service wrappers (optional)
+
+Features: `auth`, `billing`, `compliance`, `dashboard`, `documents`, `facilities`, `fulfillment`, `marketing`, `patients`, `platform-admin`, `provider`, `schedule`, `settings`, `staff`, `statistics`.
+
+### Library Modules
+
+`apps/web/src/lib/{module}/` for cross-cutting concerns:
+- `auth/` -- OpenFGA, JWT, tokens, role capabilities
+- `errors/` -- SafeMessage, boundaries, retry, correlation
+- `supabase/` -- Client creation (server/client)
+- `trpc/` -- tRPC client setup
+- `schedule/` -- Appointment mapping and authorization
+- `mobile/` -- Mobile-specific service adapters (billing, patients, rate limiting)
+- `compliance/` -- Consent management, audit logging
+- `abdm/` -- FHIR mapping for ABHA health exchange
+- `redis/` -- Redis client for caching/rate limiting
+- `observability/` -- Monitoring and logging
+- `notifications/` -- Notification dispatch
+- `jobs/` -- Background job scheduling
+
+### Zod Schema Convention
+
+Input validation schemas are defined in `packages/api-client/src/schemas.ts` using Zod v4. Schemas use enum helpers for constrained values:
+
+```typescript
+const appointmentStatusSchema = z.enum(['scheduled', 'confirmed', 'completed', 'cancelled', 'no_show'])
+const taskPrioritySchema = z.enum(['low', 'medium', 'high', 'urgent'])
+```
+
+tRPC routers reference these schemas via `.input(schemaName)`.
 
 ---
 
-*Last updated: 2026-03-18*
+*Convention analysis: 2026-03-23*

@@ -1,522 +1,250 @@
-# CONCERNS.md - Khanect OMNI Known Issues & Technical Debt
+# Technical Concerns & Debt
 
-> Document of concerns, technical debt, risks, and areas requiring attention.
-> Last updated: 2026-03-18
-
----
-
-## Table of Contents
-
-1. [Critical Blockers](#critical-blockers)
-2. [Security Concerns](#security-concerns)
-3. [Performance Risks](#performance-risks)
-4. [Technical Debt](#technical-debt)
-5. [Stub Implementations](#stub-implementations)
-6. [Test Coverage Gaps](#test-coverage-gaps)
-7. [Infrastructure Gaps](#infrastructure-gaps)
-8. [Code Quality Issues](#code-quality-issues)
+> Auto-generated codebase analysis — 2026-03-23
 
 ---
 
-## Critical Blockers
+## Critical Concerns
 
-### 1. OpenFGA Server Not Deployed (Authorization in Shadow Mode Only)
+### Security: OpenFGA Authorization Disabled in Production
 
-**Location:** `apps/web/src/lib/auth/openfga.ts:265-280`
+- **Issue:** OpenFGA server is not deployed. No pods on DOKS, no container on VPS, no `OPENFGA_*` env vars set. `authorizeAccess()` in `apps/web/src/lib/auth/openfga.ts` falls back to allow-all when `OPENFGA_ENFORCEMENT_MODE` is `disabled` or when not configured.
+- **Files:** `apps/web/src/lib/auth/openfga.ts` (lines 288-295, 297-312)
+- **Impact:** Every authorization check returns `{ allowed: true }` regardless of user role or resource ownership. Fine-grained access control is completely non-functional.
+- **Fix approach:** Deploy OpenFGA on DOKS, create store + publish model from `config/openfga/authorization-model.fga`, write tenant membership tuples, set env vars, run shadow mode with observability before enforcing. Follow `.planning/phases/02-openfga-enforce-rollout/02-ENFORCE-ROLLBACK-CHECKLIST.md`.
 
-**Status:** 🚨 CRITICAL
+### Security: Encore Auth Handler Has Empty Secrets
 
-**Issue:** The OpenFGA fine-grained authorization system is currently operating in `shadow` mode with no actual OpenFGA server deployed. All authorization requests fall through to the fallback `allow-all` behavior.
+- **Issue:** The Go backend's Encore auth handler (`EncoreAuthHandler`) hardcodes empty strings for `SupabaseURL` and `JWTSecret` instead of loading from environment/secrets.
+- **Files:** `services/backend/auth/middleware.go` (lines 141-144)
+- **Impact:** JWT validation in the Go backend may be non-functional or using insecure defaults. Any request to Encore-backed API endpoints may bypass authentication entirely.
+- **Fix approach:** Load `SupabaseURL` and `JWTSecret` from Encore secrets (`encore.dev/config`) or environment variables. Add test to verify secrets are non-empty at startup.
 
-**Evidence:**
-- No OpenFGA pods on DOKS (`kubectl get pods --all-namespaces`)
-- No OpenFGA container on Hostinger VPS
-- No `OPENFGA_*` environment variables configured
-- Web app hits `!isConfigured(config)` branch and allows all requests
+### Security: RLS Policies Depend on Unset Session Variable
 
-**Impact:**
-- Authorization decisions are NOT being enforced
-- All requests are allowed regardless of actual permissions
-- Shadow denies are logged but not blocking
+- **Issue:** Migration `supabase/migrations/20260228120000_tenant_rls_policies.sql` creates RLS policies using `current_setting('app.current_tenant')::uuid`, and a `set_tenant_context()` function exists. However, **no code in the entire web app or backend ever calls `set_tenant_context()`** or sets `app.current_tenant`.
+- **Files:** `supabase/migrations/20260228120000_tenant_rls_policies.sql`, `apps/web/src/server/trpc/context.ts`
+- **Impact:** RLS policies are either bypassed (if using service role key which skips RLS) or queries fail silently (if `app.current_tenant` is unset, `current_setting()` throws). The web app relies on explicit `.eq('tenant_id', ...)` filtering instead, which is fragile — a single missed filter leaks cross-tenant data.
+- **Fix approach:** Either (a) call `set_tenant_context(tenantId)` via RPC in tRPC context creation before any queries, or (b) rewrite RLS policies to use `auth.jwt() ->> 'tenant_id'` which reads from Supabase's JWT claims directly. Option (b) is more robust since it works even for direct Supabase client calls.
 
-**Prerequisites Before Enforce:**
-1. Deploy OpenFGA server (recommended: DOKS `supabase` or new `openfga` namespace)
-2. Create store and publish authorization model from `config/openfga/authorization-model.fga`
-3. Write relationship tuples for tenant memberships (users → tenants → roles)
-4. Configure web container env vars: `OPENFGA_API_URL`, `OPENFGA_STORE_ID`, `OPENFGA_AUTHORIZATION_MODEL_ID`
-5. Set `OPENFGA_ENFORCEMENT_MODE=shadow` and validate observability events
-6. Follow rollout checklist in `.planning/phases/02-openfga-enforce-rollout/02-ENFORCE-ROLLBACK-CHECKLIST.md`
+### Security: No Rate Limiting on tRPC Routes
 
-**References:**
-- Rollout checklist: `.planning/phases/02-openfga-enforce-rollout/02-ENFORCE-ROLLBACK-CHECKLIST.md`
-- Context: `.planning/phases/02-openfga-enforce-rollout/02-CONTEXT.md`
+- **Issue:** Rate limiting exists only for mobile proxy endpoints (`apps/web/src/proxy.ts` via `apps/web/src/lib/mobile/rate-limit.ts`). tRPC routes have zero rate limiting.
+- **Files:** `apps/web/src/server/trpc/trpc.ts`, `apps/web/src/server/trpc/routers/*.ts`
+- **Impact:** Brute-force attacks against authenticated endpoints (e.g., patient search, data export) are unthrottled. A compromised session token could exfiltrate data at full speed.
+- **Fix approach:** Add a tRPC middleware that applies sliding-window rate limiting per `userId` using the existing Redis infrastructure (`apps/web/src/lib/redis/`).
 
----
+### Security: No HTTP Security Headers
 
-### 2. Mobile EAS Credentials Pending
+- **Issue:** Neither `apps/web/next.config.ts` nor `apps/web/src/middleware/index.ts` sets security headers (Content-Security-Policy, X-Frame-Options, X-Content-Type-Options, Strict-Transport-Security, Referrer-Policy).
+- **Files:** `apps/web/next.config.ts`, `apps/web/src/middleware/index.ts`
+- **Impact:** Application is vulnerable to clickjacking, MIME sniffing, and lacks HSTS. For a healthcare application handling patient data, this is a compliance risk.
+- **Fix approach:** Add `headers()` function to `next.config.ts` with appropriate security headers. CSP can start in report-only mode.
 
-**Status:** 🚨 BLOCKED
+### Security: Potential Injection in Platform Search
 
-**Issue:** Mobile app store submission is blocked pending Apple and Google account setup.
-
-**Impact:**
-- Cannot submit to App Store or Play Store
-- `pnpm run preflight:release` reports missing credentials
-
-**Resolution:** Requires Apple Developer account and Google Play Console account setup.
+- **Issue:** Super admin user search interpolates untrusted input directly into a Supabase `.or()` filter string: `query.or(\`full_name.ilike.%${search}%,role.ilike.%${search}%\`)`. While Supabase's PostgREST parser handles basic escaping, special characters like `%`, `_`, `,`, `.` in the search string could alter the filter semantics.
+- **Files:** `apps/web/src/server/trpc/routers/platform.ts` (line 148)
+- **Impact:** A super admin could inadvertently or deliberately craft search strings that match unintended records. Risk is limited to super admin context but violates defense-in-depth.
+- **Fix approach:** Escape special PostgREST/SQL LIKE characters (`%`, `_`) in the search input before interpolation, or use separate `.ilike()` calls.
 
 ---
 
-## Security Concerns
+## High Priority Concerns
 
-### 3. JWT Replay Protection Not Implemented
+### Backend Audit Logging Is Entirely Stubbed
 
-**Location:** `services/backend/auth/security_test.go:14-41`
+- **Issue:** Every backend service has a `TODO: Implement audit logging` comment with empty function bodies. No audit data is written to any table.
+- **Files:**
+  - `services/backend/patients/service.go` (line 384): `auditLog()` is a no-op
+  - `services/backend/appointments/service.go` (line 769)
+  - `services/backend/billing/service.go` (line 1282)
+  - `services/backend/inventory/service.go` (line 778)
+  - `services/backend/reports/service.go` (line 833)
+  - `services/backend/tenant/middleware.go` (line 40)
+- **Impact:** Compliance requirement (DPDP Act 2023) mandates audit trails for all patient data access. Currently zero audit records are produced by the Go backend. The web side has `apps/web/src/lib/observability/api-telemetry.ts` for request-level telemetry, but backend domain operations are invisible.
+- **Fix approach:** Implement a shared audit writer service in the backend. Route all `auditLog()` calls to it. Write to the `audit_log` table (migration exists at `supabase/migrations/010_audit_logging.sql`).
 
-**Status:** ⚠️ MEDIUM
+### Backend Idempotency Key Is Stubbed
 
-**Issue:** Full replay protection requires nonce storage (Redis/cache) which is not implemented.
+- **Issue:** `getIdempotencyKey()` in the patients service returns an empty string with a TODO comment. The inventory service references it but the function is non-functional.
+- **Files:** `services/backend/patients/service.go` (line 407), `services/backend/inventory/service.go` (line 44)
+- **Impact:** Duplicate requests (network retries, double-clicks) can create duplicate records. Critical for billing and patient registration.
+- **Fix approach:** Extract idempotency key from request header (`X-Idempotency-Key`), store in Redis with TTL, return cached response for duplicate keys.
 
-**Current Mitigation:**
-- Short token expiry (1 hour)
-- Token binding to client context
-- Clock skew tolerance (5 minutes)
+### CI: Backend Tests Allow Failure
 
-**Missing Implementation:**
-- JTI claim in tokens
-- Redis nonce storage for active tokens
-- Request signing for sensitive operations
+- **Issue:** The CI workflow runs Encore tests with `continue-on-error: true`, meaning the CI pipeline reports green even when backend tests fail.
+- **Files:** `.github/workflows/ci.yaml` (line 163)
+- **Impact:** Backend regressions can merge to master undetected. Test failures are effectively invisible.
+- **Fix approach:** Remove `continue-on-error: true`. If Encore test runner has flakiness issues, address those directly rather than silencing failures.
 
-**Reference:** `docs/security/replay-protection.md`
+### Dashboard Uses Mock Data in Production
 
----
+- **Issue:** `useTimelineEvents` hook always returns mock/generated data regardless of environment. The `useRealData` feature flag path logs to console but falls through to mock data.
+- **Files:**
+  - `apps/web/src/features/dashboard/hooks/useTimelineEvents.ts` (lines 18-31)
+  - `apps/web/src/features/dashboard/lib/timeline-events.ts` (generates fake events)
+- **Impact:** Dashboard timeline shows fabricated appointments, not real patient data. Users see plausible-looking fake data which could cause confusion in a clinical setting.
+- **Fix approach:** Implement the real API integration behind the feature flag, or show an empty state with a "coming soon" indicator instead of fake data.
 
-### 4. JWT Secret Key Hardcoded (Development Only)
+### Four Duplicate Icon Libraries
 
-**Location:** `services/backend/auth/middleware.go:142`
-
-**Status:** ⚠️ MEDIUM
-
-**Issue:** Contains TODO comment indicating secret should be loaded from secrets/env.
-
-```go
-// TODO: Load from secrets/env
-```
-
-**Mitigation:** Currently using Encore's secret management for production.
-
----
-
-### 5. Console Logging in Production Code
-
-**Status:** ⚠️ LOW
-
-**Issue:** Multiple `console.log`, `console.warn`, and `console.error` statements exist in production code paths.
-
-**Locations:**
-- `apps/web/src/middleware/index.ts:313,364` - Session/refresh errors
-- `apps/web/src/lib/auth/client.ts:640` - API URL warnings
-- `apps/web/src/lib/auth/useAuth.ts:63` - Auth init errors
-- `apps/web/src/lib/auth/token.ts:61,78,125,147` - Token/session errors
-- `apps/web/src/config/index.ts:324` - Config debug logging
-- `apps/web/src/components/shared/layout/ProviderCalendarSidebar.tsx:112,116,226,252` - Debug logs
-- `apps/web/src/components/shared/layout/AdminCalendarSidebar.tsx:18,22,27` - Debug logs
-
-**Risk:** Potential information disclosure in production logs.
-
-**Recommendation:** Replace with structured logging that respects log levels and PII masking.
+- **Issue:** The web app depends on four separate icon libraries: `@phosphor-icons/react` (22 imports), `@remixicon/react` (2 imports), `@tabler/icons-react` (4 imports), and `lucide-react` (0 imports, test enforces no usage).
+- **Files:**
+  - `apps/web/package.json` (lines 36-37, 42, 56)
+  - `apps/web/src/components/shared/layout/SharedSidebar.tsx` (remixicon)
+  - `apps/web/src/components/shared/layout/sidebar-config.ts` (remixicon)
+  - `apps/web/src/features/dashboard/components/MiniCalendar.tsx` (tabler)
+  - `apps/web/src/features/facilities/components/JobCard.tsx` (tabler)
+  - `apps/web/src/features/provider/components/PatientCard.tsx` (tabler)
+- **Impact:** Bundle size bloat — each icon library adds 50-200KB+ to the bundle. Inconsistent visual style across the app.
+- **Fix approach:** Migrate all icons to Phosphor (the primary library with 22 imports). Remove `@remixicon/react`, `@tabler/icons-react`, and `lucide-react` from dependencies. A test already exists preventing lucide usage: `apps/web/src/test/icon-migration.test.ts`.
 
 ---
 
-### 6. SafeMessage Pattern Relies on Developer Discipline
+## Medium Priority Concerns
 
-**Location:** `apps/web/src/lib/errors/index.ts`
+### Console.log Pollution in Production Code
 
-**Status:** ⚠️ LOW
+- **Issue:** 62 `console.log`/`console.warn`/`console.error` calls in non-test source files. Many are placeholder click handlers that log "clicked" messages.
+- **Files (worst offenders):**
+  - `apps/web/src/components/shared/layout/ProviderCalendarSidebar.tsx` (6 console.logs)
+  - `apps/web/src/features/dashboard/components/RightSidebar.tsx` (3 console.logs)
+  - `apps/web/src/features/dashboard/components/Timeline.tsx` (3 console.logs)
+  - `apps/web/src/features/provider/components/ProviderRightSidebar.tsx` (4 console.logs)
+  - `apps/web/src/config/index.ts` (line 324 — logs full config on load)
+- **Impact:** Noisy browser console in production. Config logging could expose environment details. Placeholder handlers indicate incomplete features.
+- **Fix approach:** Add an ESLint rule to disallow `console.log` (allow `console.warn`/`console.error` only). Replace placeholder handlers with proper no-ops or real implementations.
 
-**Issue:** While SafeMessage pattern exists, its correct usage relies on developer discipline. There's no automated enforcement that internal errors are never exposed.
+### Large Complex Files
 
-**Risk:** Internal error details could leak to clients if developers use raw `error.message`.
+- **Issue:** Several files exceed 500 lines, indicating potential need for decomposition.
+- **Files:**
+  - `apps/web/src/lib/auth/client.ts` (777 lines) — auth client logic
+  - `apps/web/src/lib/auth/store.ts` (757 lines) — auth store
+  - `apps/web/src/components/ui/sidebar.tsx` (728 lines) — sidebar UI component
+  - `apps/web/src/features/patients/pages/PatientsIndexPageContent.tsx` (686 lines) — patients list page
+  - `apps/web/src/features/staff/components/StaffPageContent.tsx` (673 lines) — staff page
+  - `services/backend/billing/service.go` (1300 lines) — billing service
+  - `services/backend/abdm/service.go` (1053 lines) — ABDM service
+- **Impact:** Hard to test, review, and maintain. Higher likelihood of bugs in large files.
+- **Fix approach:** Extract sub-concerns into separate modules. For example, split `billing/service.go` into invoice, payment, and reporting sub-services.
 
----
+### Ignored Errors in Go Backend
 
-## Performance Risks
+- **Issue:** Multiple `_ =` assignments silently discard errors, particularly for I/O operations and audit writes.
+- **Files:**
+  - `services/backend/agent/audit.go` (line 83): `_ = s.auditWriter.Write(ctx, entry)` — silently drops audit write failures
+  - `services/backend/agent/audio_publish.go` (line 27): `_ = h.pub.WritePCM(pcm)` — drops audio publish errors
+  - `services/backend/agent/api.go` (line 163): `_ = req` — unused parameter suppression
+  - `services/backend/abdm/service.go` (line 93): `_ = json.NewEncoder(w).Encode(payload)` — drops response write errors
+- **Impact:** Silent failures in audit logging defeat compliance requirements. Audio publish errors could cause voice session degradation without diagnostics.
+- **Fix approach:** Log errors at minimum. For audit writes, implement retry with dead-letter queue. For response encoding errors, these are generally safe to ignore but should be logged at debug level.
 
-### 7. Rate Limiting Falls Back to In-Memory
+### Platform Admin Feature Has Zero Tests
 
-**Location:** `apps/web/src/lib/mobile/rate-limit.ts:93`
+- **Issue:** The entire `apps/web/src/features/platform-admin/` directory (15 files: 7 components, 3 hooks, 5 pages) has no test files.
+- **Files:** `apps/web/src/features/platform-admin/` — all files
+- **Impact:** Super admin operations (create/update/deactivate hospitals, manage cross-tenant users) are untested. These are high-privilege operations where bugs could affect all tenants.
+- **Fix approach:** Add unit tests for hooks (`useHospitals`, `useAllUsers`, `usePlatformStats`) and integration tests for the platform tRPC router.
 
-**Status:** ⚠️ MEDIUM
+### Replay Attack Protection Not Implemented
 
-**Issue:** When Redis is unavailable, rate limiting falls back to in-memory implementation which doesn't share state across serverless instances.
-
-```typescript
-console.warn('[mobile.rate_limit] falling back to in-memory limiter', {
-```
-
-**Impact:** Rate limits can be bypassed by distributing requests across multiple instances.
-
----
-
-### 8. LocalStorage Error Handling May Mask Issues
-
-**Location:** `apps/web/src/lib/hooks/use-local-storage.ts:26,56,70`
-
-**Status:** ⚠️ LOW
-
-**Issue:** LocalStorage errors are caught and warned but operations silently fail.
-
-**Risk:** May mask storage quota exceeded or private browsing mode issues.
-
----
-
-## Technical Debt
-
-### 9. Audit Logging TODOs Throughout Backend
-
-**Status:** ⚠️ MEDIUM
-
-**Multiple locations with unimplemented audit logging:**
-- `services/backend/tenant/middleware.go:40` - `// TODO: Send to audit service`
-- `services/backend/reports/service.go:833` - `// TODO: Implement audit logging`
-- `services/backend/billing/service.go:1282` - `// TODO: Implement audit logging`
-- `services/backend/patients/service.go:384` - `// TODO: Implement audit logging`
-- `services/backend/appointments/service.go:769` - `// TODO: Implement audit logging`
-- `services/backend/inventory/service.go:778` - `// TODO: Implement audit logging`
-
-**Impact:** Compliance requirements (HIPAA, DPDP 2023) may not be fully met without audit trails.
+- **Issue:** JWT `jti` (JWT ID) field is parsed in `apps/web/src/lib/auth/jwt.ts` but never used for replay detection. Backend security test file explicitly notes `TODO: Implement nonce storage to prevent replay`.
+- **Files:**
+  - `apps/web/src/lib/auth/jwt.ts` (line 49): defines `jti` claim
+  - `services/backend/auth/security_test.go` (line 41): TODO for nonce storage
+- **Impact:** Stolen JWT tokens can be reused indefinitely until expiry. Combined with lack of rate limiting, this amplifies the impact of token theft.
+- **Fix approach:** Implement nonce storage in Redis with TTL matching token expiry. Check `jti` uniqueness on each request.
 
 ---
 
-### 10. Idempotency Key Implementation Missing
+## Low Priority / Tech Debt
 
-**Location:** `services/backend/patients/service.go:405-407`
+### Extensive eslint-disable Comments for Hydration Guards
 
-**Status:** ⚠️ MEDIUM
+- **Issue:** 8 chart components in `apps/web/src/features/statistics/components/` use `eslint-disable-next-line react-hooks/set-state-in-effect` for client-side hydration guards.
+- **Files:** `apps/web/src/features/statistics/components/{clinical,financial,operations,overview}/*.tsx`
+- **Impact:** Code smell. The pattern is intentional (hydration guard) but the repeated eslint disables suggest a shared utility would be cleaner.
+- **Fix approach:** Extract a `useHydrated()` hook that handles the hydration check pattern, eliminating the need for eslint disables.
 
-```go
-func getIdempotencyKey(ctx context.Context) string {
-	// Extract from request header
-	return "" // TODO: Implement
-}
-```
+### `packages/api-client` Has No Runtime Tests
 
-**Impact:** Duplicate requests may not be properly deduplicated.
+- **Issue:** The API client package has type-checking validation (`mobile-contract.typecheck.ts`) but zero runtime test files.
+- **Files:** `packages/api-client/src/` — `index.ts`, `mobile-contract.ts`, `schemas.ts`, `trpc.ts`
+- **Impact:** Schema validation logic in `schemas.ts` is untested. Contract changes could introduce runtime errors not caught by typecheck alone.
+- **Fix approach:** Add Vitest tests for schema validation edge cases (invalid inputs, boundary values).
 
----
+### Test File to Source File Ratio
 
-### 11. Dashboard Timeline Real Data Not Implemented
+- **Issue:** 54 test files vs 393 source files = ~14% test file coverage. Many feature directories have zero tests.
+- **Untested feature directories:**
+  - `apps/web/src/features/billing/components/` (7 files)
+  - `apps/web/src/features/compliance/components/` (7 files)
+  - `apps/web/src/features/facilities/components/` (5 files)
+  - `apps/web/src/features/fulfillment/components/` (5 files)
+  - `apps/web/src/features/patients/components/clinical/` (5 files)
+  - `apps/web/src/features/patients/components/sidebar/` (7 files)
+  - `apps/web/src/features/schedule/components/` (11 files)
+  - `apps/web/src/features/settings/components/` (3 files)
+- **Impact:** UI regressions in clinical, billing, and scheduling features go undetected.
+- **Fix approach:** Prioritize testing for clinical patient components and billing — these have the highest compliance impact.
 
-**Location:** `apps/web/src/features/dashboard/hooks/useTimelineEvents.ts:18`
+### Duplicate Sidebar Components
 
-**Status:** ⚠️ LOW
-
-```typescript
-// TODO: When useRealData is true, fetch from API
-```
-
-**Impact:** Dashboard timeline shows mock data only.
-
----
-
-### 12. Provider Dashboard TODOs
-
-**Location:** `apps/web/src/features/provider/components/ProviderRightSidebar.tsx:121,127`
-
-```typescript
-// TODO: Implement new appointment modal/navigation
-// TODO: Navigate to full calendar view
-```
-
----
-
-### 13. Admin Dashboard TODOs
-
-**Location:** `apps/web/src/features/dashboard/components/RightSidebar.tsx:20,26,34`
-
-```typescript
-// TODO: Implement add event modal/navigation
-// TODO: Implement refresh/sync functionality
-// TODO: Navigate to full schedule page
-```
+- **Issue:** `AdminCalendarSidebar.tsx` and `RightSidebar.tsx` contain nearly identical placeholder click handlers (both log "Add event clicked", "Refresh clicked", "Calendar view clicked"). Similarly, `ProviderCalendarSidebar.tsx` and `ProviderRightSidebar.tsx` duplicate provider-specific sidebar logic.
+- **Files:**
+  - `apps/web/src/components/shared/layout/AdminCalendarSidebar.tsx`
+  - `apps/web/src/features/dashboard/components/RightSidebar.tsx`
+  - `apps/web/src/components/shared/layout/ProviderCalendarSidebar.tsx`
+  - `apps/web/src/features/provider/components/ProviderRightSidebar.tsx`
+- **Impact:** Maintenance burden — changes need to be made in two places.
+- **Fix approach:** Consolidate into single components or extract shared hooks for sidebar actions.
 
 ---
 
-## Stub Implementations
+## Compliance Concerns
 
-### 14. Audio Encoder is Stub Only
+### DPDP Act 2023
 
-**Location:** `services/backend/agent/audio/encoder.go`
+- **Data Residency:** Verified — all infrastructure runs on DOKS BLR1 (Bangalore) with CloudNativePG in-cluster. No data leaves India.
+- **Consent Management:** Tables exist (`supabase/migrations/009_consent_management.sql`) and service code exists (`apps/web/src/lib/compliance/consent/consent-manager.ts`). However, consent UI components have zero tests (`apps/web/src/features/compliance/components/` — 7 files, 0 tests).
+- **Audit Logging:** Schema exists (`supabase/migrations/010_audit_logging.sql`) but **Go backend audit functions are all no-ops** (see Critical Concerns above). Web-side telemetry exists in `apps/web/src/lib/observability/api-telemetry.ts` but covers API-level events only, not domain-level data access.
 
-**Status:** ⚠️ MEDIUM
+### ABDM
 
-**Issue:** Opus encoding is not implemented. The `pion/opus` library is decode-only.
-
-**All methods return `ErrEncodingNotImplemented`:**
-- `Encode()`
-- `EncodeFromWAV()`
-- `EncodeMultiple()`
-- `EncodeWAVToPackets()`
-
-**Options for implementation:**
-1. Use `github.com/hraban/opus` (requires CGO + libopus)
-2. Use `gopus` (requires CGO + libopus)
-3. Implement server-side encoding using separate service
-4. Have mobile clients send pre-encoded Opus
-
-**Current workaround:** TTS response format negotiation handles encoding client-side.
+- **Certification Readiness:** ABDM adapter exists (`apps/web/src/lib/abdm/adapter.ts`), backend service exists (`services/backend/abdm/service.go`, 1053 lines), callback handling implemented with idempotency checks.
+- **Integration Test Coverage:** Backend has `services/backend/abdm/callback_integration_test.go` and `services/backend/abdm/exchange_test.go`. Web-side ABDM router has `apps/web/src/server/trpc/routers/abdm.test.ts`.
+- **Callback Verification Status:** Per project memory, ABDM sandbox callback verification was skipped on 2026-03-21. Smoke script needs to be run with ABDM sandbox credentials before certification.
 
 ---
 
-### 15. Billing Invoice PDF Generation is Stub
+## Recommendations
 
-**Location:** `services/backend/billing/service.go:377-382`
+### Quick Wins (< 1 day)
 
-```go
-// GetInvoicePDF generates invoice PDF (stub — returns metadata).
-// For now, return the invoice data as a placeholder.
-```
+1. **Remove `continue-on-error: true` from backend CI tests** — `.github/workflows/ci.yaml` line 163. Makes backend failures visible immediately.
+2. **Add security headers to `next.config.ts`** — X-Frame-Options, X-Content-Type-Options, Referrer-Policy, HSTS at minimum. ~20 lines of config.
+3. **Remove `lucide-react` from dependencies** — test already enforces no imports. Just `pnpm remove lucide-react` in web app.
+4. **Escape search input in platform router** — `apps/web/src/server/trpc/routers/platform.ts` line 148. Sanitize `%` and `_` characters.
+5. **Replace console.log placeholder handlers** — Convert `console.log("clicked")` to no-op functions or proper event handlers across sidebar/timeline components.
 
----
+### Medium Effort (1-3 days)
 
-### 16. Billing Claim Document Upload is Stub
+1. **Migrate remaining icons to Phosphor** — Replace 6 files using remixicon/tabler with Phosphor equivalents, remove packages.
+2. **Implement tRPC rate limiting middleware** — Use existing Redis client, add sliding-window limiter as tRPC middleware.
+3. **Add platform admin tests** — Unit tests for 3 hooks, integration test for platform tRPC router.
+4. **Implement backend audit logging** — Create shared audit writer, wire into all service `auditLog()` stubs.
 
-**Location:** `services/backend/billing/service.go:1024-1044`
+### Strategic (> 3 days)
 
-Returns placeholder document metadata instead of actual upload handling.
-
----
-
-### 17. ABDM Production Implementation Incomplete
-
-**Location:** `services/backend/abdm/service.go:750`
-
-```go
-// TODO: In production, this would:
-// 1. Call ABDM Gateway API
-// 2. Handle callbacks asynchronously
-// 3. Store response in database
-```
+1. **Deploy OpenFGA and enable enforce mode** — Multi-step rollout per existing checklist. Highest-impact security improvement.
+2. **Fix RLS policy mechanism** — Either wire `set_tenant_context()` into every request path, or rewrite policies to use JWT claims. Requires migration + extensive testing.
+3. **Fix Encore auth handler secrets** — Load from Encore secrets system, add integration tests. Requires coordination with deployment pipeline.
+4. **Replace dashboard mock data with real API** — Implement schedule/appointment API integration in timeline, remove fake data generators.
+5. **Comprehensive component testing** — Target 30%+ test file coverage for clinical, billing, and compliance features.
 
 ---
 
-## Test Coverage Gaps
-
-### 18. API Client Package Lacks Runtime Unit Tests
-
-**Status:** ⚠️ MEDIUM
-
-**Issue:** `packages/api-client` validates the shared mobile contract through typecheck/build and downstream app tests, but still lacks dedicated runtime unit coverage.
-
-**Location:** `packages/api-client/src/`
-
----
-
-### 19. Component Registry Uses `any` Types
-
-**Location:** `apps/web/src/lib/features/component-registry.tsx:30,44,61`
-
-```typescript
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-component: React.ComponentType<any>
-```
-
-**Issue:** Three locations using explicit `any` types bypassing TypeScript strictness.
-
----
-
-### 20. Statistics Charts Disable ESLint Rules
-
-**Multiple locations using hydration guards:**
-- `apps/web/src/features/statistics/components/financial/RevenueTrendChart.tsx:21`
-- `apps/web/src/features/statistics/components/overview/KeyTrendChart.tsx:20`
-- `apps/web/src/features/statistics/components/financial/CostAnalysisChart.tsx:21`
-- `apps/web/src/features/statistics/components/overview/DepartmentOverviewChart.tsx:25`
-- `apps/web/src/features/statistics/components/clinical/ReadmissionChart.tsx:21`
-- `apps/web/src/features/statistics/components/clinical/DiagnosisTrendsChart.tsx:20`
-- `apps/web/src/features/statistics/components/operations/DepartmentLoadChart.tsx:32`
-- `apps/web/src/features/statistics/components/operations/BedOccupancyChart.tsx:21`
-
-All disable `react-hooks/set-state-in-effect` with `-- hydration guard` comment.
-
----
-
-## Infrastructure Gaps
-
-### 21. Phase 6 Self-Hosted Supabase Blocked
-
-**Status:** 🚨 BLOCKED
-
-**Issue:** Phase 6 (self-hosted Supabase) blocked on DigitalOcean credentials.
-
-**Note:** Self-hosted Supabase was completed on DOKS BLR1 as of 2026-03-18 per CLAUDE.md, but original Phase 6 was deferred.
-
----
-
-### 22. LiveKit Cloud API Keys Needed for Production
-
-**Status:** ⚠️ MEDIUM
-
-**Issue:** Phase 11 (Voice Gateway) backend is complete but requires LiveKit Cloud API keys for production deployment.
-
-**Required Secrets:**
-- `LIVEKIT_URL`
-- `LIVEKIT_API_KEY`
-- `LIVEKIT_API_SECRET`
-
----
-
-### 23. Managed Redis on DigitalOcean Disabled
-
-**Location:** `CLAUDE.md:141`
-
-**Status:** ⚠️ LOW
-
-**Issue:** BLR1 supports Valkey, not Redis. Currently using in-cluster Redis (Bitnami).
-
----
-
-### 24. DigitalOcean Spaces Disabled
-
-**Location:** `CLAUDE.md:142`
-
-**Status:** ⚠️ LOW
-
-**Issue:** Spaces access keys not configured. File storage using alternative methods.
-
----
-
-## Code Quality Issues
-
-### 25. Middleware Token Extraction Comment
-
-**Location:** `apps/web/src/lib/auth/jwt.ts:215`
-
-```typescript
-/**
- * NOTE: This is a client-side check only. Always verify on server.
- */
-```
-
-This is good practice but the comment suggests potential for misuse if developers rely on client-side checks alone.
-
----
-
-### 26. Auth Middleware Test Mock Comment
-
-**Location:** `services/backend/auth/middleware_test.go:700`
-
-```go
-// Note: In real implementation, we'd properly inject the kid
-```
-
-Indicates test may not fully represent production key handling.
-
----
-
-### 27. RBAC Middleware Integration Note
-
-**Location:** `services/backend/rbac/middleware.go:388`
-
-```go
-// Note: This should integrate with the actual auth.GetClaims function.
-```
-
-**Risk:** Middleware may be using mock/stub claims instead of actual auth.
-
----
-
-### 28. Serverless Environment Limitations
-
-**Location:** `apps/web/src/lib/compliance/audit/audit-logger.ts:159`
-
-```typescript
-// Note: This may not be available in all serverless environments
-```
-
-Async resource cleanup may not work correctly in all deployment targets.
-
----
-
-## Fragile Areas Requiring Care
-
-### 29. OpenFGA Role Mapping Compatibility
-
-**Location:** `apps/web/src/lib/auth/openfga.ts:98-110`
-
-**Issue:** Complex role-to-relation mapping with many aliases. Changes here can break authorization for entire role families.
-
-```typescript
-const ROLE_TO_RELATION = new Map<string, string>([
-  ['admin', 'admin'], ['tenant_admin', 'admin'], ['super_admin', 'admin'],
-  ['accounts', 'admin'], ['it', 'admin'], ['supervisor', 'admin'], ['manager', 'admin'],
-  // ... many more mappings
-])
-```
-
-**Testing:** Any changes MUST be validated against `apps/web/src/lib/auth/openfga.test.ts`.
-
----
-
-### 30. Multi-Tenant Isolation Boundaries
-
-**Status:** CRITICAL
-
-**File locations to verify on any tenant-related changes:**
-- `apps/web/src/lib/auth/openfga.ts` - Fine-grained authorization
-- `services/backend/tenant/middleware.go` - Tenant context extraction
-- `services/backend/tenant/repository.go` - Scoped repository
-- `supabase/migrations/20260228120000_tenant_rls_policies.sql` - RLS policies
-
-**Risk:** Changes to tenant context propagation can bypass isolation.
-
----
-
-### 31. Patient Data Access Logging
-
-**Locations:**
-- `apps/web/src/lib/abdm/adapter.ts:280-302` - Data access logging with try/catch that prevents failures
-- `apps/web/src/lib/compliance/consent/consent-manager.ts:196-216` - Consent audit logging
-
-**Issue:** Audit logging is wrapped in try/catch to prevent failures, but this may silently drop audit events.
-
----
-
-## Summary Matrix
-
-| Priority | Count | Categories |
-|----------|-------|------------|
-| 🚨 Critical | 2 | OpenFGA deployment, Mobile credentials |
-| ⚠️ Medium | 13 | Security, audit logging, stubs, performance |
-| ⚠️ Low | 16 | Code quality, logging, documentation |
-
----
-
-## Action Items by Owner
-
-### Infrastructure/DevOps
-1. Deploy OpenFGA server on DOKS
-2. Configure LiveKit Cloud API keys
-3. Set up Apple/Google developer accounts for mobile
-
-### Backend Team
-1. Implement audit logging across all services
-2. Complete idempotency key extraction
-3. Implement Opus audio encoding (CGO option)
-4. Add JWT replay protection with Redis
-
-### Frontend Team
-1. Remove or guard console logging
-2. Implement dashboard TODOs
-3. Add dedicated api-client unit tests
-4. Resolve statistics chart ESLint disables properly
-
-### Security Team
-1. Review OpenFGA authorization matrix
-2. Validate tenant isolation boundaries
-3. Implement nonce-based replay protection
-4. Audit SafeMessage pattern usage
-
----
-
-> **Note:** This document should be reviewed and updated monthly or after significant architectural changes.
+*Concerns audit: 2026-03-23*

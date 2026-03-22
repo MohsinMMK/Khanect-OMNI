@@ -6,12 +6,15 @@
 
 Multi-tenant hospital management platform for 5-10 hospitals in Hyderabad, India. Monorepo with TypeScript clients and a Go Encore backend that also owns the AI compatibility surface.
 
-**Codebase docs:** `.planning/codebase/` (4,500 lines — refreshed 2026-03-18)
+**Codebase docs:** `.planning/codebase/` (3,300 lines — refreshed 2026-03-23)
 `STACK.md` · `INTEGRATIONS.md` · `ARCHITECTURE.md` · `STRUCTURE.md` · `CONVENTIONS.md` · `TESTING.md` · `CONCERNS.md`
 
-**UI reference docs:** `docs/reference/README.md` — color/theme, spacing/layout, typography, components/patterns, motion, screen-specs, design-system quick-ref, frontend optimization, shadcn compliance.
-
-**Operational docs:** `docs/auth/` (architecture, api-guide, troubleshooting, security-incident), `docs/security/` (auth-configuration, replay-protection, tenant-isolation)
+**Project docs:** `docs/` (70 files, 5,760 lines — refreshed 2026-03-23)
+- `docs/reference/` — UI/design system (color/theme, spacing, typography, components, motion, screen-specs, accessibility, frontend patterns, shadcn compliance)
+- `docs/architecture/agents/` — AI agent architecture (11 docs: orchestrator, sub-agents, voice, escalation, observability, model governance)
+- `docs/auth/` — authentication (architecture, api-guide, troubleshooting, security-incident)
+- `docs/security/` — security (auth-configuration, OpenFGA coverage, replay-protection, secrets, tenant-isolation)
+- `docs/operations/` — runbooks (ABDM callback smoke, LiveKit voice: observability, production, Android, pilot rollout)
 
 ## Architecture
 
@@ -25,7 +28,7 @@ Client (web/mobile) -> /api/trpc -> tRPC routers -> service modules (lib/) -> Su
 - **Backend:** Go 1.24.1 modular monolith with Encore.go v1.52.1 (`services/backend/`)
 - **AI:** Go `agent` service (`services/backend/agent/`) using Genkit v1.4.0, LiveKit voice gateway (`server-sdk-go/v2`)
 - **Database:** CloudNativePG (PG 16) in-cluster on DOKS BLR1 — 8 Encore databases + 1 Supabase web database; self-hosted Supabase (GoTrue, PostgREST, Realtime, Kong) on DOKS; 30 shared migrations in `supabase/migrations/`
-- **Auth:** OpenFGA fine-grained authorization — model at `config/openfga/`
+- **Auth:** Supabase Auth (GoTrue) for JWT; OpenFGA fine-grained authorization model at `config/openfga/` (NOT deployed — allow-all fallback)
 
 ### Key file locations
 
@@ -44,10 +47,10 @@ Client (web/mobile) -> /api/trpc -> tRPC routers -> service modules (lib/) -> Su
 | Input schemas | `packages/api-client/src/schemas.ts` |
 | Mobile contract | `packages/api-client/src/mobile-contract.ts` |
 | Shared package | `packages/shared/` — validators, env loaders, constants, types, Supabase helpers |
-| Agent service | `services/backend/agent/` (26 Go files + 14 test files) |
+| Agent service | `services/backend/agent/` (40 Go files + 32 test files) |
 | Voice gateway | `services/backend/agent/livekit_{config,token,agent}.go`, `genkit_voice_pipeline.go` |
 | Agent adapters | `services/backend/{appointments,patients,jobs}/agent_adapter.go` |
-| DB migrations | `supabase/migrations/` (shared) + `services/backend/*/migrations/` (per-service) |
+| DB migrations | `supabase/migrations/` (33 shared) + `services/backend/*/migrations/` (per-service) |
 | Encore app config | `services/backend/encore.app` (app ID: `khanect-backend-66p2`) |
 | Encore infra config | `services/backend/infra-config.{staging,production}.json` (CI fills secrets via envsubst) |
 | Supabase K8s | `infra/k8s/supabase/` |
@@ -58,18 +61,23 @@ Client (web/mobile) -> /api/trpc -> tRPC routers -> service modules (lib/) -> Su
 
 `auth`, `tenant`, `rbac`, `patients`, `appointments`, `billing`, `inventory`, `reports`, `abdm`, `jobs`, `security`, `observability`, `agent` — each with its own `migrations/` directory.
 
-## Current State (2026-03-22)
+## Current State (2026-03-23)
 
 **Milestone v2.16 complete** — all 18 phases done. All agent types (Triage, Booking, Clinical, Billing, Compliance) implemented with role-based access. LiveKit voice gateway deployed to staging. Mobile patient app has compliance and billing views. Automated compliance alerts and scheduled audits operational. CI/CD optimized (~12 min, NX affected builds).
+
+**Milestone v2.17 planning** — Production Auth, Voice & ABDM.
 
 **Super Admin Platform Dashboard complete** — `(platform)` route group with dedicated layout + sidebar, `platform` tRPC router using `superAdminProcedure`, cross-tenant hospital management (CRUD, activate/deactivate), cross-tenant user management, and platform overview stats. Super admin JWT detection via `app_metadata.is_super_admin`. Middleware redirects super admins to `/platform` on login.
 
 ### Remaining work / blockers
-- **Phase 11 device testing:** Voice flow needs physical device (Expo Go unsupported for WebRTC)
-- **Phase 11 infra:** Add `LIVEKIT_URL`, `LIVEKIT_API_KEY`, `LIVEKIT_API_SECRET` to GitHub Secrets + K8s after LiveKit Cloud setup
+- **Voice device testing:** Voice flow needs physical device (Expo Go unsupported for WebRTC)
+- **Voice infra:** Add `LIVEKIT_URL`, `LIVEKIT_API_KEY`, `LIVEKIT_API_SECRET` to GitHub Secrets + K8s after LiveKit Cloud setup
+- **ABDM callback verification:** Needs ABDM sandbox credentials — see `docs/operations/abdm/phase-21-callback-smoke.md`
 - **Production deploy:** Trigger `deploy-production` workflow (`apps-production` namespace). Separate DOKS cluster deferred until first hospital goes live.
 - **Mobile EAS:** Store submit credentials (needs Apple/Google accounts) — **blocked**
+- **Backend audit logging:** Stubbed across all 5 domain services (compliance blocker) — TODO comments in each `agent_adapter.go`
 - **OpenFGA enforce:** **blocked** — no OpenFGA server deployed (no pods on DOKS, no container on VPS, no `OPENFGA_*` env vars). `authorizeAccess()` falls back to allow-all. Prerequisites: (1) deploy OpenFGA on DOKS, (2) create store + publish model, (3) write tenant membership tuples, (4) set `OPENFGA_API_URL/STORE_ID/MODEL_ID`, (5) shadow mode + observability, (6) follow `.planning/phases/02-openfga-enforce-rollout/02-ENFORCE-ROLLBACK-CHECKLIST.md`
+- **K8s namespace mismatch:** Observability manifests target `monitoring` namespace but cluster defines `observability`
 
 ## Infrastructure & CI/CD
 
@@ -94,6 +102,12 @@ Client (web/mobile) -> /api/trpc -> tRPC routers -> service modules (lib/) -> Su
 
 ### Known tech debt
 - OpenFGA server not deployed — allow-all fallback in production
+- Backend audit logging stubbed across all 5 domain services (compliance blocker)
+- No tRPC rate limiting on web routes (mobile routes have basic limiting)
+- No HTTP security headers configured
+- Platform admin feature (15 files) has zero tests
+- CI allows backend test failures silently via `continue-on-error: true`
+- 4 icon libraries bundled when only Phosphor is primary (bundle bloat)
 - Some routes intentionally outside OpenFGA surface (`mobile.upload.status`, schedule list endpoints)
 - `packages/api-client` lacks dedicated runtime unit coverage (contract validated via typecheck only)
 - Encore Cloud auto-deploy disabled (manual only); Encore Cloud test env has migration ordering issue (doesn't affect self-hosted)
@@ -135,6 +149,11 @@ pnpm run lint:layout          # 16px spacing compliance
 pnpm run audit:shadcn         # shadcn/ui compliance
 pnpm run audit:hardcoded      # find hardcoded values
 
+# E2E (Playwright)
+pnpm --filter @khanect/web exec playwright test          # all browsers
+pnpm --filter @khanect/web exec playwright test --project=chromium  # single browser
+pnpm --filter @khanect/web exec playwright test e2e/auth.spec.ts    # single spec
+
 # Go
 cd services/backend && go test ./...
 ```
@@ -149,10 +168,11 @@ pnpm --filter @khanect/web run build
 
 ### Test expectations
 - **web:** 45 Vitest files / 242 tests
+- **web e2e:** 5 Playwright specs (auth, navigation, critical-paths, ABDM intake, ABDM consent) — Chromium, Firefox, WebKit, Mobile Chrome, Mobile Safari
 - **mobile-patient:** 2 files / 6 tests
 - **mobile-staff:** 4 files / 35 tests
 - **shared:** 4 test files
-- **backend Go:** 16 domain service files + 15 agent test files (30+ tests)
+- **backend Go:** 16 domain service files + 32 agent test files
 
 ### Key scripts
 | Script | Purpose |
@@ -175,7 +195,7 @@ pnpm --filter @khanect/web run build
 - **OpenFGA modes:** `OPENFGA_ENFORCEMENT_MODE` = `disabled` | `shadow` | `enforce`
 - **UI system:** shadcn/base-nova registry, Base UI primitives, Phosphor icons, semantic OKLCH tokens (`emerald`, `sky`, `teal` variants)
 - **Error handling:** SafeMessage pattern, error boundaries, correlation IDs, retry utilities in `apps/web/src/lib/errors/`
-- **Docs usage:** `docs/reference/` for UI/design, `.planning/codebase/` for architecture, `docs/auth/` + `docs/security/` for ops
+- **Docs usage:** `docs/reference/` for UI/design, `.planning/codebase/` for architecture, `docs/auth/` + `docs/security/` for ops, `docs/architecture/agents/` for AI agent system, `docs/operations/` for runbooks
 
 ## Hard Rules
 
@@ -183,7 +203,7 @@ pnpm --filter @khanect/web run build
 - **DPDP Act 2023:** All patient data must stay in India (DOKS BLR1)
 - **ABDM:** Health data exchange via ABHA IDs, consent management, FHIR R4
 - **Multi-tenant:** Hospital-level RLS isolation — never cross tenant boundaries
-- **Audit logging:** All data access logged with correlation IDs
+- **Audit logging:** All data access logged with correlation IDs (NOTE: backend audit logging is currently stubbed — web-side `logAuditEvent()` works but only fires from OpenFGA observability which is inert)
 
 ### Verification Before Done
 - Always run relevant verification commands before claiming work complete
