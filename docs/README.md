@@ -2,41 +2,67 @@
 
 This repository separates documentation by purpose:
 
-- `reference/` for design-system and UI reference material
+- `architecture/` for system architecture (agent orchestration, sub-agents, voice workflows)
 - `auth/` for authentication architecture and operations
-- `security/` for security implementation notes
-- `plans/` for dated implementation and design plans
+- `operations/` for operational runbooks (ABDM callbacks, voice/LiveKit)
+- `reference/` for design-system and UI reference material
+- `security/` for security implementation and authorization
 
-Start with [reference/README.md](/D:/Khanect%20OMNI/docs/reference/README.md) when you are implementing UI, tokens, layouts, patterns, or screen-level changes.
+Start with [reference/README.md](./reference/README.md) when you are implementing UI, tokens, layouts, patterns, or screen-level changes.
 
 ## Structure
 
 ```text
 docs/
 |-- README.md
+|-- architecture/
+|   `-- agents/              # 12 files: orchestrator, sub-agents, lifecycle, access control, voice
+|-- auth/
+|   |-- architecture.md
+|   |-- api-guide.md
+|   |-- troubleshooting.md
+|   `-- security-incident.md
+|-- operations/
+|   |-- abdm/                # ABDM callback smoke tests
+|   `-- voice/               # LiveKit runbooks, observability, pilot rollout
 |-- reference/
 |   |-- README.md
-|   |-- 01-color-and-theme/
-|   |-- 02-spacing-and-layout/
-|   |-- 03-typography-and-data-display/
-|   |-- 04-components-and-patterns/
-|   |-- 05-motion-and-interaction/
-|   `-- 07-screen-specifications/
-|       |-- admin/
-|       |-- provider/
-|       |-- facilities/
-|       `-- fulfillment/
-|-- auth/
-|-- security/
-`-- plans/
+|   |-- INDEX.md
+|   |-- 08-design-system-quick-reference.md
+|   |-- 10-shadcn-compliance.md
+|   |-- accessibility/
+|   |-- color-and-theme/
+|   |-- components/
+|   |-- frontend-patterns/
+|   |-- motion/
+|   |-- screen-specs/
+|   |   |-- admin/
+|   |   |-- provider/
+|   |   |-- facilities/
+|   |   `-- fulfillment/
+|   |-- spacing-and-layout/
+|   `-- typography/
+`-- security/
+    |-- auth-configuration.md
+    |-- openfga-coverage-preflight.md
+    |-- openfga-shadow-smoke-checklist.md
+    |-- replay-protection.md
+    |-- SECRET-MANAGEMENT.md
+    `-- tenant-isolation.md
 ```
 
 ## Use This When
 
-- Open `reference/01-color-and-theme/` for semantic color tokens, runtime themes, chart color rules, and theme-variant behavior.
-- Open `reference/02-spacing-and-layout/` for spacing scales, layout measurements, grid rules, and structural rhythm.
-- Open `reference/03-typography-and-data-display/` for font choices, type scale, numeric data display, and legibility rules.
-- Open `reference/04-components-and-patterns/` for reusable patterns, component rules, and screen composition guidance.
-- Open `reference/05-motion-and-interaction/` for transitions, reduced-motion policy, and interaction feedback rules.
-- Open `reference/07-screen-specifications/` for page or component-specific specifications, organized by persona (admin, provider, facilities, fulfillment).
-- Open `plans/` when you need the dated design/plan pair for a recent implementation or cleanup batch.
+- Open `architecture/agents/` for agent orchestration design, sub-agent registry, request lifecycle, access control, voice workflows, and observability.
+- Open `auth/` for authentication flow architecture, API integration guide, troubleshooting auth issues, or security incident response.
+- Open `operations/abdm/` for ABDM callback verification and smoke testing.
+- Open `operations/voice/` for LiveKit production runbooks, observability checklists, and pilot rollout plans.
+- Open `reference/color-and-theme/` for semantic color tokens, runtime themes, chart color rules, and theme-variant behavior.
+- Open `reference/spacing-and-layout/` for spacing scales, layout measurements, grid rules, and structural rhythm.
+- Open `reference/typography/` for font choices, type scale, numeric data display, and legibility rules.
+- Open `reference/components/` for reusable patterns, component rules, and screen composition guidance.
+- Open `reference/motion/` for transitions, reduced-motion policy, and interaction feedback rules.
+- Open `reference/accessibility/` for a11y patterns, keyboard navigation, screen readers, and contrast rules.
+- Open `reference/screen-specs/` for page or component-specific specifications, organized by persona (admin, provider, facilities, fulfillment).
+- Open `reference/frontend-patterns/` for configuration, feature flags, i18n, and data fetching patterns.
+- Open `security/` for auth configuration, OpenFGA coverage, replay protection, secret management, and tenant isolation.

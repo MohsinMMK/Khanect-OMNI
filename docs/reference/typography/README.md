@@ -46,7 +46,7 @@ All headings use `font-semibold tracking-tight` (from globals.css):
 ```css
 h1, h2, h3, h4, h5, h6 {
   @apply font-semibold tracking-tight;
-  color: var(--text-primary);
+  color: var(--foreground);
 }
 ```
 
@@ -54,7 +54,7 @@ h1, h2, h3, h4, h5, h6 {
 
 ```css
 p {
-  color: var(--text-muted);
+  color: var(--muted-foreground);
 }
 ```
 

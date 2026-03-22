@@ -33,6 +33,8 @@
 | `INDEX.md` | Master token reference and decision tree |
 | `08-design-system-quick-reference.md` | One-page cheat sheet |
 | `10-shadcn-compliance.md` | shadcn/ui rules and best practices |
+| `mobile-healthcare-ux-quick-reference.md` | Mobile healthcare UX quick reference |
+| `mobile-healthcare-ux-research.md` | Mobile healthcare UX research |
 
 ## Current Design System
 
@@ -65,4 +67,4 @@ This reference set covers design-system and UI documentation only.
 - For architecture: `.planning/codebase/`
 - For auth: `docs/auth/`
 - For security: `docs/security/`
-- For implementation history: `docs/plans/`
+- For operations runbooks: `docs/operations/`

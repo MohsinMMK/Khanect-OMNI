@@ -57,12 +57,13 @@ Working on...
 | `--card` | `oklch(1 0 0)` | `oklch(0.205 0 0)` | Card surfaces |
 | `--card-foreground` | `oklch(0.145 0 0)` | `oklch(0.985 0 0)` | Card text |
 | `--muted` | `oklch(0.97 0 0)` | `oklch(0.269 0 0)` | Secondary surfaces |
-| `--muted-foreground` | `oklch(0.552 0 0)` | `oklch(0.708 0 0)` | Secondary text |
+| `--muted-foreground` | `oklch(0.556 0 0)` | `oklch(0.708 0 0)` | Secondary text |
 | `--border` | `oklch(0.922 0 0)` | `oklch(1 0 0 / 10%)` | Borders |
 | `--primary` | Theme | Theme | Primary actions |
-| `--destructive` | `oklch(0.577 0.245 27.325)` | Same | Errors/danger |
-| `--success` | `oklch(0.596 0.145 147.75)` | Same | Success states |
-| `--warning` | `oklch(0.75 0.16 80)` | Same | Warning states |
+| `--destructive` | `oklch(0.58 0.22 27)` | `oklch(0.704 0.191 22.216)` | Errors/danger |
+| `--success` | `var(--color-emerald-500)` | `var(--color-emerald-500)` | Success states |
+| `--warning` | `var(--color-amber-500)` | `var(--color-amber-500)` | Warning states |
+| `--info` | `var(--color-blue-500)` | `var(--color-blue-500)` | Informational states |
 
 ### Runtime Theme Variants
 
@@ -165,6 +166,8 @@ docs/reference/
 ├── README.md                     # Entry point
 ├── 08-design-system-quick-reference.md  # Quick cheat sheet
 ├── 10-shadcn-compliance.md       # shadcn/ui rules
+├── mobile-healthcare-ux-quick-reference.md  # Mobile healthcare UX
+├── mobile-healthcare-ux-research.md         # Mobile UX research
 │
 ├── accessibility/                # A11y patterns
 │   ├── README.md
@@ -237,7 +240,7 @@ pnpm --filter @khanect/web run audit:hardcoded  # Hardcoded values
 | **z-index** | Don't add to overlays (they handle it) |
 | **Layout** | Always use `UniversalLayout` |
 | **Padding** | 16px (`p-4`) standard on all layouts |
-| **Icons** | Use `@/components/icons/phosphor` |
+| **Icons** | Phosphor via `@/components/icons/phosphor` |
 
 ---
 

@@ -71,12 +71,17 @@ Khanect OMNI targets **WCAG 2.1 Level AA** with select Level AAA features for cr
 ## Tools
 
 ```bash
-# Run accessibility audit
-pnpm run audit:a11y
+# Check shadcn compliance (includes a11y-relevant patterns)
+pnpm run audit:shadcn
 
-# Check color contrast
-pnpm run audit:contrast
+# Check hardcoded values (catches non-semantic colors)
+pnpm run audit:hardcoded
+
+# Check layout spacing compliance
+pnpm run lint:layout
 ```
+
+> **Note:** Dedicated `audit:a11y` and `audit:contrast` scripts are not yet implemented. Use the above audits plus manual testing with browser dev tools and screen readers.
 
 ## Related Documentation
 

@@ -14,7 +14,7 @@ Use this folder when the task is about reusable UI patterns, component architect
 
 **Location:** `apps/web/src/components/ui/`
 
-### Base UI Primitives (27 components)
+### Base UI Primitives (34 components)
 
 | Component | Base | Use |
 | --- | --- | --- |
@@ -40,10 +40,18 @@ Use this folder when the task is about reusable UI patterns, component architect
 | `table.tsx` | Base UI | Data tables |
 | `tabs.tsx` | Base UI | Tab navigation |
 | `textarea.tsx` | Base UI | Multi-line text |
+| `toggle.tsx` | Base UI | Toggle button |
+| `toggle-group.tsx` | Base UI | Toggle button group |
 | `tooltip.tsx` | Base UI | Hover information |
 | `autocomplete.tsx` | Base UI | Autocomplete input |
 | `combobox.tsx` | Base UI | Combo selection |
+| `alert.tsx` | Base UI | Alert messages |
+| `checkbox.tsx` | Base UI | Checkbox input |
+| `dropdown-menu.tsx` | Base UI | Dropdown menus |
+| `field.tsx` | Base UI | Form field composition (FieldSet, Field, FieldLabel) |
+| `progress.tsx` | Base UI | Progress indicators |
 | `bento-grid.tsx` | Custom | Dashboard bento layout |
+| `responsive-chart-container.tsx` | Custom | Responsive chart wrapper |
 | `simple-tabs-with-underline-and-bold-font.tsx` | Custom | Alternative tabs |
 
 ### Button Variants
@@ -140,7 +148,7 @@ className="bg-card rounded-3xl border border-border shadow-elevated
 ### Field Layout
 
 ```tsx
-<div className="space-y-1.5">
+<div className="flex flex-col gap-1.5">
   <Label htmlFor="email">Email</Label>
   <Input id="email" type="email" />
   <p className="text-sm text-muted-foreground">Helper text</p>

@@ -98,6 +98,6 @@ const TIMEOUT = 5000
 
 ## Related Documentation
 
-- [shadcn Compliance](../shadcn-compliance.md) - UI component rules
+- [shadcn Compliance](../10-shadcn-compliance.md) - UI component rules
 - [Components](../components/) - Component patterns
 - [Spacing & Layout](../spacing-and-layout/) - Layout system

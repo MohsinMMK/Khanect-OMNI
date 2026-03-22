@@ -1,7 +1,7 @@
 # Design System Quick Reference
 
 > One-page reference for the Khanect OMNI web design system.
-> **Last Updated:** 2026-03-10
+> **Last Updated:** 2026-03-23
 
 ## At a Glance
 
@@ -18,6 +18,8 @@
 | **CSS Theme Model** | Semantic CSS variables in `src/app/globals.css` |
 | **Package Manager** | pnpm |
 | **Task Runner** | Nx |
+| **React** | 19.2.4 |
+| **Next.js** | 16.2.0 |
 
 ## Core Tokens
 
