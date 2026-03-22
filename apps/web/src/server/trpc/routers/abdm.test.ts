@@ -7,11 +7,11 @@ const baseContext = {
   role: 'staff',
   isSuperAdmin: false,
   supabase: {},
-} as never
+}
 
 describe('abdmRouter contract', () => {
   it('exposes staged staff-only linking and consent actions', async () => {
-    const caller = abdmRouter.createCaller(baseContext)
+    const caller = abdmRouter.createCaller(baseContext as never)
 
     expect(caller.linking.discoverAuthModes).toBeTypeOf('function')
     expect(caller.linking.initiateOtp).toBeTypeOf('function')

@@ -301,7 +301,7 @@ export const abdmRouter = router({
           .maybeSingle()
 
         if (linkError || !linkRecord) {
-          throw new TRPCError({ code: 'FAILED_PRECONDITION', message: 'Patient does not have a linked ABHA' })
+          throw new TRPCError({ code: 'BAD_REQUEST', message: 'Patient does not have a linked ABHA' })
         }
 
         const { data, error } = await ctx.supabase

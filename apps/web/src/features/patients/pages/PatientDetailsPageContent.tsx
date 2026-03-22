@@ -20,6 +20,7 @@ import {
   WeightChart,
 } from '@/features/patients/components'
 import { PatientAbdmCard } from '@/features/patients/components/abdm/PatientAbdmCard'
+import { trpc } from '@/lib/trpc/react'
 
 interface PatientDetailsPageContentProps {
   patientId: string
@@ -34,6 +35,7 @@ export function PatientDetailsPageContent({
 }: PatientDetailsPageContentProps) {
   const data = patientData
   const { openClinicalCopilot } = useRightSidebarDrawer()
+  const { data: abdmStatus } = trpc.abdm.status.getPatientStatus.useQuery({ id: patientId })
 
   const handleOpenClinicalCopilot = () => {
     openClinicalCopilot({
@@ -80,10 +82,7 @@ export function PatientDetailsPageContent({
           <PatientHistoryCard />
           <PatientAbdmCard
             patientId={patientId}
-            status={{
-              patient_id: patientId,
-              status: 'unlinked',
-            }}
+            status={abdmStatus ?? { patient_id: patientId, status: 'unlinked' }}
           />
         </aside>
 

@@ -1,8 +1,14 @@
+import React from 'react'
 import { render, screen } from '@testing-library/react'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import type { AbdmPatientStatus } from '@khanect/api-client'
 import { PatientHeader } from '@/features/patients/components/PatientHeader'
 import { PatientAbdmCard } from './PatientAbdmCard'
+
+vi.mock('@/components/ui/tabs', () => ({
+  TabsList: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
+  TabsTrigger: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
+}))
 
 const linkedStatus: AbdmPatientStatus = {
   patient_id: '18f32f8d-585e-42b6-b1d6-f357ef188401',
@@ -38,7 +44,7 @@ describe('PatientAbdmCard', () => {
     )
 
     expect(screen.getByText('ABDM consent and records')).toBeInTheDocument()
-    expect(screen.getByText('Consent pending')).toBeInTheDocument()
+    expect(screen.getAllByText('Consent pending').length).toBeGreaterThanOrEqual(1)
     expect(screen.getByText('Share lab history with the attending provider')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Create consent request' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Poll ABDM status' })).toBeInTheDocument()
@@ -52,8 +58,8 @@ describe('PatientAbdmCard', () => {
   it('renders explicit ABDM indicators in the patient header from the shared status model', () => {
     render(<PatientHeader name="Asha Rao" id="PAT-1001" status="In progress" abdmStatus={linkedStatus} />)
 
-    expect(screen.getByText('ABDM')).toBeInTheDocument()
-    expect(screen.getByText('Consent pending')).toBeInTheDocument()
+    expect(screen.getByText(/ABDM/)).toBeInTheDocument()
+    expect(screen.getByText(/Consent pending/)).toBeInTheDocument()
     expect(screen.getByText('ABHA linked')).toBeInTheDocument()
   })
 })

@@ -3,6 +3,18 @@ import { describe, expect, it, vi } from 'vitest'
 import { RightSidebarDrawer, RightSidebarDrawerProvider } from '@/components/shared/layout/RightSidebarDrawer'
 import { PatientDetailsPageContent } from './PatientDetailsPageContent'
 
+vi.mock('@/lib/trpc/react', () => ({
+  trpc: {
+    abdm: {
+      status: {
+        getPatientStatus: {
+          useQuery: () => ({ data: { patient_id: 'patient-77', status: 'unlinked' } }),
+        },
+      },
+    },
+  },
+}))
+
 vi.mock('@/components/shared/layout/CalendarSidebar', () => ({
   CalendarSidebar: () => <div data-testid="calendar-sidebar" />,
 }))
