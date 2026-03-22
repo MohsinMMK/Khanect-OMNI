@@ -381,7 +381,7 @@ func TestStandardHandoffOptions(t *testing.T) {
 func TestCreateVoiceToken_NoLiveKitConfig(t *testing.T) {
 	service := &Service{
 		livekitConfig: nil,
-		featureFlags:  nil,
+		featureFlags:  FeatureFlags{},
 	}
 
 	identity := &Identity{
@@ -574,6 +574,7 @@ func TestLiveKitAgent_ActiveRoomCount(t *testing.T) {
 		&fakeVoiceTranscriber{},
 		&fakeVoiceSynthesizer{},
 		NewVoiceFlowPipeline(nil, nil, nil),
+		noopLiveKitMetrics{},
 	)
 
 	assert.Equal(t, 0, agent.ActiveRoomCount())
@@ -586,6 +587,7 @@ func TestLiveKitAgent_Shutdown(t *testing.T) {
 		&fakeVoiceTranscriber{},
 		&fakeVoiceSynthesizer{},
 		NewVoiceFlowPipeline(nil, nil, nil),
+		noopLiveKitMetrics{},
 	)
 
 	// Manually add a fake room
@@ -616,6 +618,7 @@ func TestLiveKitAgent_Transcribe(t *testing.T) {
 		transcriber,
 		&fakeVoiceSynthesizer{},
 		NewVoiceFlowPipeline(nil, nil, nil),
+		noopLiveKitMetrics{},
 	)
 
 	transcript, lang, err := agent.transcribe(context.Background(), []byte("fake-wav-data"))
@@ -644,6 +647,7 @@ func TestLiveKitAgent_HandleUtterance(t *testing.T) {
 		transcriber,
 		synthesizer,
 		NewVoiceFlowPipeline(nil, nil, nil),
+		noopLiveKitMetrics{},
 	)
 
 	session := &VoiceSession{
@@ -714,6 +718,7 @@ func TestProcessAudioLoop_InactivityTimeout(t *testing.T) {
 		&fakeVoiceTranscriber{},
 		&fakeVoiceSynthesizer{},
 		NewVoiceFlowPipeline(nil, nil, nil),
+		noopLiveKitMetrics{},
 	)
 
 	session := &VoiceSession{
@@ -806,26 +811,40 @@ func TestVoiceAvailabilityCodesAreDistinct(t *testing.T) {
 	}
 }
 
-func TestServiceIsVoiceEnabledForTenant_WithNilFeatureFlags(t *testing.T) {
+func TestServiceIsVoiceEnabledForTenant_DisabledViaFeatureFlag(t *testing.T) {
 	service := &Service{
 		livekitConfig: &LiveKitConfig{
 			URL:       "wss://test",
 			APIKey:    "key",
 			APISecret: "secret",
 		},
-		featureFlags: nil,
+		featureFlags: FeatureFlags{VoiceEnabled: false},
 	}
 
-	// With nil feature flags, should default to enabled if livekitConfig is present
-	assert.True(t, service.isVoiceEnabledForTenant("any-tenant"))
+	// With VoiceEnabled false, should be disabled even if livekitConfig is present
+	assert.False(t, service.isVoiceEnabledForTenant("any-tenant"))
 }
 
 func TestServiceIsVoiceEnabledForTenant_WithNilLiveKitConfig(t *testing.T) {
 	service := &Service{
 		livekitConfig: nil,
-		featureFlags:  nil,
+		featureFlags:  FeatureFlags{VoiceEnabled: true},
 	}
 
-	// Without livekitConfig, should be disabled
+	// Without livekitConfig, should be disabled even if VoiceEnabled is true
 	assert.False(t, service.isVoiceEnabledForTenant("any-tenant"))
+}
+
+func TestServiceIsVoiceEnabledForTenant_Enabled(t *testing.T) {
+	service := &Service{
+		livekitConfig: &LiveKitConfig{
+			URL:       "wss://test",
+			APIKey:    "key",
+			APISecret: "secret",
+		},
+		featureFlags: FeatureFlags{VoiceEnabled: true},
+	}
+
+	// With both VoiceEnabled true and livekitConfig present, should be enabled
+	assert.True(t, service.isVoiceEnabledForTenant("any-tenant"))
 }

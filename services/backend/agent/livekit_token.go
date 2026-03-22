@@ -132,14 +132,10 @@ func createRoom(ctx context.Context, config *LiveKitConfig, roomName string) (*l
 }
 
 // isVoiceEnabledForTenant checks if voice is enabled for the given tenant.
-// Currently uses feature flags; can be extended to tenant-specific config.
+// Currently uses global feature flags; can be extended to tenant-specific config.
 func (s *Service) isVoiceEnabledForTenant(tenantID string) bool {
-	// Check feature flag if available
-	if s.featureFlags != nil {
-		return s.featureFlags.IsEnabled(FlagAgentVoice, tenantID)
-	}
-	// Default to enabled if no feature flags configured
-	return s.livekitConfig != nil
+	// Check feature flag - voice is enabled if VoiceEnabled is true and livekitConfig is present
+	return s.featureFlags.VoiceEnabled && s.livekitConfig != nil
 }
 
 // standardHandoffOptions returns the default handoff options for this deployment.

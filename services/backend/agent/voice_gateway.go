@@ -37,10 +37,7 @@ func (s *Service) VoiceToken(ctx context.Context, req *VoiceTokenRequest) (*Voic
 		return nil, &errs.Error{
 			Code:    errs.PermissionDenied,
 			Message: "Authentication required",
-			Details: map[string]any{
-				"code":        AuthRequired,
-				"recoverable": false,
-			},
+			Meta:    errs.Metadata{"code": string(AuthRequired), "recoverable": false},
 		}
 	}
 
@@ -49,41 +46,42 @@ func (s *Service) VoiceToken(ctx context.Context, req *VoiceTokenRequest) (*Voic
 		return nil, &errs.Error{
 			Code:    errs.Internal,
 			Message: "Voice service error",
-			Details: map[string]any{
-				"code":        UnknownError,
-				"recoverable": true,
-				"message":     internalErr.Error(),
-			},
+			Meta:    errs.Metadata{"code": string(UnknownError), "recoverable": true},
 		}
 	}
 
 	if voiceErr != nil {
-		// Map voice error codes to HTTP status codes
-		statusCode := http.StatusServiceUnavailable
+		// Map voice error codes to encore error codes
+		var errCode errs.ErrCode
 		switch voiceErr.Code {
 		case AuthRequired:
-			statusCode = http.StatusUnauthorized
+			errCode = errs.PermissionDenied
 		case VoiceNotEnabled:
-			statusCode = http.StatusForbidden
+			errCode = errs.PermissionDenied
 		case RateLimited:
-			statusCode = http.StatusTooManyRequests
+			errCode = errs.ResourceExhausted
 		case VoiceUnavailable:
-			statusCode = http.StatusServiceUnavailable
+			errCode = errs.Unavailable
 		case ReconnectRequired:
-			statusCode = http.StatusConflict
+			errCode = errs.FailedPrecondition
 		case HandoffRequired:
-			statusCode = http.StatusGone
+			errCode = errs.FailedPrecondition
+		default:
+			errCode = errs.Unavailable
+		}
+
+		meta := errs.Metadata{
+			"code":        string(voiceErr.Code),
+			"recoverable": voiceErr.Recoverable,
+		}
+		if voiceErr.RetryAfter != nil {
+			meta["retry_after"] = *voiceErr.RetryAfter
 		}
 
 		return nil, &errs.Error{
-			Code:    errs.ErrorCode(statusCode),
+			Code:    errCode,
 			Message: voiceErr.Message,
-			Details: map[string]any{
-				"code":            voiceErr.Code,
-				"recoverable":     voiceErr.Recoverable,
-				"retry_after":     voiceErr.RetryAfter,
-				"handoff_options": voiceErr.HandoffOptions,
-			},
+			Meta:    meta,
 		}
 	}
 

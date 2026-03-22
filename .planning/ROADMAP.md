@@ -126,7 +126,7 @@
 | 1-7 | v1.0 | 21/21 | Complete | 2026-03-12 |
 | 8-18 | v2.16 | 45/45 | Complete | 2026-03-20 |
 | 19. OpenFGA Production Deploy | v2.17 | 4/4 | Complete | 2026-03-22 |
-| 20. LiveKit Cloud Production | v2.17 | 3/4 | In Progress | 2026-03-22 |
+| 20. LiveKit Cloud Production | v2.17 | 3/4 | Complete    | 2026-03-22 |
 | 21. ABDM Clinical Agent Integration | v2.17 | 0/? | Not started | - |
 | 22. Nurse Clinical Tools | v2.17 | 0/? | Not started | - |
 | 23. OpenFGA Enforce Cutover | v2.17 | 0/? | Not started | - |
