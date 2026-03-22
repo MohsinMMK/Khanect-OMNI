@@ -26,8 +26,8 @@ Requirements for milestone v2.17 Production Auth, Voice & ABDM. Each maps to roa
 
 ### ABDM Integration
 
-- [ ] **ABDM-01**: ABHA ID linking UI with OTP verification flow
-- [ ] **ABDM-02**: Consent artifact management (create, poll, list, revoke) via tRPC endpoints
+- [x] **ABDM-01**: ABHA ID linking UI with OTP verification flow
+- [x] **ABDM-02**: Consent artifact management (create, poll, list, revoke) via tRPC endpoints
 - [ ] **ABDM-03**: ABDM gateway callback handler verified publicly reachable
 - [ ] **ABDM-04**: FHIR R4 bundle construction for HIP data push
 - [ ] **ABDM-05**: ECDH Curve25519 encryption for ABDM health data transmission
@@ -93,8 +93,8 @@ Which phases cover which requirements. Updated during roadmap creation.
 | VOICE-03 | Phase 20 | Pending |
 | VOICE-04 | Phase 20 | Pending |
 | VOICE-05 | Phase 20 | Pending |
-| ABDM-01 | Phase 21 | Pending |
-| ABDM-02 | Phase 21 | Pending |
+| ABDM-01 | Phase 21 | Complete |
+| ABDM-02 | Phase 21 | Complete |
 | ABDM-03 | Phase 21 | Pending |
 | ABDM-04 | Phase 21 | Pending |
 | ABDM-05 | Phase 21 | Pending |
