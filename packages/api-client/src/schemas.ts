@@ -257,6 +257,87 @@ export const abdmConsentRequestInputSchema = z.object({
   valid_until: z.string().datetime(),
 })
 
+// Phase 21 ABDM linking schemas
+const abdmLinkingStatusSchema = z.enum([
+  'unlinked',
+  'linking',
+  'consent_pending',
+  'records_syncing',
+  'ready',
+  'error',
+])
+
+const abdmLinkAuthModeSchema = z.enum(['MOBILE_OTP', 'AADHAAR_OTP', 'DEMOGRAPHICS'])
+
+export const abdmLinkAuthModesInputSchema = z.object({
+  patient_id: z.string().uuid(),
+  abha_number: z.string().trim().min(1),
+})
+
+export const abdmLinkOtpInitiateInputSchema = z.object({
+  patient_id: z.string().uuid(),
+  abha_number: z.string().trim().min(1),
+  auth_mode: abdmLinkAuthModeSchema,
+})
+
+export const abdmLinkOtpSubmitInputSchema = z.object({
+  patient_id: z.string().uuid(),
+  transaction_id: z.string().trim().min(1),
+  otp: z.string().trim().min(4).max(10),
+})
+
+export const abdmLinkConfirmInputSchema = z.object({
+  patient_id: z.string().uuid(),
+  transaction_id: z.string().trim().min(1),
+  link_reference: z.string().trim().min(1),
+})
+
+export const abdmConsentCreateInputSchema = abdmConsentRequestInputSchema
+
+export const abdmConsentPollInputSchema = z.object({
+  id: z.string().uuid(),
+})
+
+export const abdmConsentListInputSchema = z.object({
+  patient_id: z.string().uuid(),
+  status: z
+    .enum(['REQUESTED', 'GRANTED', 'DENIED', 'REVOKED', 'EXPIRED'])
+    .optional(),
+  limit: z.number().int().min(1).max(100).optional(),
+  offset: z.number().int().min(0).optional(),
+})
+
+export const abdmLinkTransactionSchema = z.object({
+  transaction_id: z.string(),
+  abha_number: z.string(),
+  auth_modes: z.array(abdmLinkAuthModeSchema),
+  selected_auth_mode: abdmLinkAuthModeSchema.optional(),
+  status: z.enum(['discovered', 'otp_requested', 'otp_verified', 'linked', 'error']),
+  link_reference: z.string().optional(),
+  expires_at: z.string().datetime().optional(),
+})
+
+export const abdmPatientStatusSchema = z.object({
+  patient_id: z.string().uuid(),
+  status: abdmLinkingStatusSchema,
+  abha_number: z.string().optional(),
+  abha_address: z.string().optional(),
+  consent_status: z
+    .enum(['REQUESTED', 'GRANTED', 'DENIED', 'REVOKED', 'EXPIRED'])
+    .optional(),
+  last_error: z.string().optional(),
+  link_transaction: abdmLinkTransactionSchema.optional(),
+})
+
+// Patient consent view schemas for the patient-facing approval route
+export const abdmPatientViewInputSchema = z.object({
+  id: z.string().uuid(),
+})
+
+export const abdmPatientApproveInputSchema = z.object({
+  id: z.string().uuid(),
+})
+
 const consentIdSchema = z.object({
   id: z.string().uuid(),
 })
@@ -343,3 +424,12 @@ export type MobileUploadInitInput = z.infer<typeof mobileUploadInitInputSchema>
 export type MobileUploadStatusInput = z.infer<typeof mobileUploadStatusInputSchema>
 export type MobilePushRegisterInput = z.infer<typeof mobilePushRegisterInputSchema>
 export type MobilePushUnregisterInput = z.infer<typeof mobilePushUnregisterInputSchema>
+export type AbdmLinkAuthModesInput = z.infer<typeof abdmLinkAuthModesInputSchema>
+export type AbdmLinkOtpInitiateInput = z.infer<typeof abdmLinkOtpInitiateInputSchema>
+export type AbdmLinkOtpSubmitInput = z.infer<typeof abdmLinkOtpSubmitInputSchema>
+export type AbdmLinkConfirmInput = z.infer<typeof abdmLinkConfirmInputSchema>
+export type AbdmConsentCreateInput = z.infer<typeof abdmConsentCreateInputSchema>
+export type AbdmConsentPollInput = z.infer<typeof abdmConsentPollInputSchema>
+export type AbdmConsentListInput = z.infer<typeof abdmConsentListInputSchema>
+export type AbdmLinkTransaction = z.infer<typeof abdmLinkTransactionSchema>
+export type AbdmPatientStatus = z.infer<typeof abdmPatientStatusSchema>
