@@ -8,16 +8,20 @@ on:
         required: true
         type: string
       image_tag:
-        description: "Image tag to deploy (commit SHA from staging). Leave empty to build fresh from HEAD."
+        description: "Backend image tag (commit SHA from staging). Leave empty to build fresh from HEAD."
         required: false
         type: string
+      deploy_web:
+        description: "Also deploy web app?"
+        required: false
+        type: boolean
+        default: true
 
 concurrency:
   group: deploy-production
   cancel-in-progress: false
 
 env:
-  # Opt into Node.js 24 for GitHub Actions (fixes deprecation warnings)
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
   DOCR_REGISTRY: registry.digitalocean.com/khanect-omni
 
@@ -74,8 +78,6 @@ jobs:
           fi
 
   # ── Build & deploy ──
-  # Uses the same DOKS staging cluster — production runs in apps-production namespace.
-  # CNPG, Supabase services, migrations, and JWT keys are shared with staging.
   build-and-deploy:
     name: Build & deploy to production
     runs-on: self-hosted
@@ -88,7 +90,60 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      # ── Conditionally build a fresh image ──
+      # --- Install shared tools ---
+      - name: Install doctl
+        uses: digitalocean/action-doctl@v2
+        with:
+          token: ${{ secrets.DIGITALOCEAN_ACCESS_TOKEN }}
+
+      - name: Configure DOCR credentials
+        working-directory: .
+        run: |
+          mkdir -p ~/.docker
+          doctl registry docker-config --read-write --expiry-seconds 600 > ~/.docker/config.json
+
+      - name: Install kubectl + kustomize
+        working-directory: .
+        run: |
+          if ! command -v kubectl &> /dev/null; then
+            curl -LO "https://dl.k8s.io/release/$(curl -L -s https://dl.k8s.io/release/stable.txt)/bin/linux/amd64/kubectl"
+            chmod +x kubectl
+            sudo mv kubectl /usr/local/bin/
+          fi
+          if ! command -v kustomize &> /dev/null; then
+            curl -s "https://raw.githubusercontent.com/kubernetes-sigs/kustomize/master/hack/install_kustomize.sh" | bash
+            sudo mv kustomize /usr/local/bin/
+          fi
+          kubectl version --client
+          kustomize version
+
+      - name: Configure kubectl (same staging cluster)
+        working-directory: .
+        run: doctl kubernetes cluster kubeconfig save ${{ secrets.DOKS_CLUSTER_ID }}
+
+      - name: Create deployment namespaces
+        working-directory: .
+        run: |
+          for ns in apps-production auth; do
+            kubectl create namespace "$ns" --dry-run=client -o yaml | kubectl apply -f -
+          done
+
+      - name: Configure DOCR pull secret
+        working-directory: .
+        run: |
+          doctl registry kubernetes-manifest | sed "s/namespace: kube-system/namespace: apps-production/" | kubectl apply -f -
+
+      - name: Apply auth manifests
+        working-directory: .
+        run: kubectl apply -k infra/k8s/auth
+
+      - name: Wait for OpenFGA migration and rollout
+        working-directory: .
+        run: |
+          kubectl -n auth wait --for=condition=complete job/openfga-migrate --timeout=300s
+          kubectl -n auth rollout status deployment/openfga --timeout=300s
+
+      # --- Backend build & deploy ---
       - name: Install Encore CLI
         if: ${{ needs.deploy-prereq.outputs.build_fresh == 'true' }}
         run: |
@@ -121,18 +176,6 @@ jobs:
         if: always()
         run: rm -f infra-config.resolved.json
 
-      # ── Push to DOCR ──
-      - name: Install doctl
-        uses: digitalocean/action-doctl@v2
-        with:
-          token: ${{ secrets.DIGITALOCEAN_ACCESS_TOKEN }}
-
-      - name: Log in to DOCR
-        working-directory: .
-        run: |
-          docker logout registry.digitalocean.com || true
-          doctl registry login --expiry-seconds 600
-
       - name: Determine image tag
         id: image
         working-directory: .
@@ -150,72 +193,82 @@ jobs:
           echo "Pulling existing image ${{ steps.image.outputs.sha }}..."
           docker pull ${{ env.DOCR_REGISTRY }}/backend:${{ steps.image.outputs.sha }}
 
-      - name: Tag and push image
+      - name: Tag and push backend image
         working-directory: .
         run: |
-          # Tag with SHA (idempotent if already exists for fresh builds)
           if [ "${{ needs.deploy-prereq.outputs.build_fresh }}" == "true" ]; then
             docker tag khanect-backend:${{ github.sha }} ${{ env.DOCR_REGISTRY }}/backend:${{ steps.image.outputs.sha }}
           fi
-          # Tag as production
           docker tag ${{ env.DOCR_REGISTRY }}/backend:${{ steps.image.outputs.sha }} ${{ env.DOCR_REGISTRY }}/backend:production
-          # Push both
           docker push ${{ env.DOCR_REGISTRY }}/backend:${{ steps.image.outputs.sha }}
           docker push ${{ env.DOCR_REGISTRY }}/backend:production
 
-      # ── Deploy to DOKS (same cluster as staging, apps-production namespace) ──
-      - name: Install kubectl + kustomize
-        working-directory: .
-        run: |
-          if ! command -v kubectl &> /dev/null; then
-            curl -LO "https://dl.k8s.io/release/$(curl -L -s https://dl.k8s.io/release/stable.txt)/bin/linux/amd64/kubectl"
-            chmod +x kubectl
-            sudo mv kubectl /usr/local/bin/
-          fi
-          if ! command -v kustomize &> /dev/null; then
-            curl -s "https://raw.githubusercontent.com/kubernetes-sigs/kustomize/master/hack/install_kustomize.sh" | bash
-            sudo mv kustomize /usr/local/bin/
-          fi
-          kubectl version --client
-          kustomize version
-
-      - name: Configure kubectl (same staging cluster)
-        working-directory: .
-        run: doctl kubernetes cluster kubeconfig save ${{ secrets.DOKS_CLUSTER_ID }}
-
-      - name: Create apps-production namespace
-        working-directory: .
-        run: kubectl create namespace apps-production --dry-run=client -o yaml | kubectl apply -f -
-
-      - name: Configure DOCR pull secret
-        working-directory: .
-        run: |
-          doctl registry kubernetes-manifest | sed "s/namespace: kube-system/namespace: apps-production/" | kubectl apply -f -
-
-      - name: Set image tags
+      - name: Set backend image tag
         working-directory: infra/k8s/overlays/production
         run: |
           kustomize edit set image \
             registry.digitalocean.com/khanect-omni/backend=${{ env.DOCR_REGISTRY }}/backend:${{ steps.image.outputs.sha }}
 
-      - name: Apply app manifests
+      - name: Apply backend manifests
         working-directory: .
         run: kubectl apply -k infra/k8s/overlays/production
 
-      - name: Wait for rollout
+      - name: Wait for backend rollout
         working-directory: .
         run: |
           kubectl -n apps-production rollout status deployment/backend --timeout=300s
 
+      # --- Web build & deploy (conditional) ---
+      - name: Build web Docker image
+        if: ${{ inputs.deploy_web }}
+        working-directory: .
+        run: |
+          docker build \
+            --build-arg NEXT_PUBLIC_SUPABASE_URL=${{ secrets.NEXT_PUBLIC_SUPABASE_URL }} \
+            --build-arg NEXT_PUBLIC_SUPABASE_ANON_KEY=${{ secrets.NEXT_PUBLIC_SUPABASE_ANON_KEY }} \
+            --build-arg NEXT_PUBLIC_SITE_URL=https://omni.khanect.com \
+            -f infra/docker/web.Dockerfile \
+            -t khanect-web:${{ github.sha }} \
+            .
+
+      - name: Push web image to DOCR
+        if: ${{ inputs.deploy_web }}
+        working-directory: .
+        run: |
+          docker tag khanect-web:${{ github.sha }} ${{ env.DOCR_REGISTRY }}/web:${{ github.sha }}
+          docker tag khanect-web:${{ github.sha }} ${{ env.DOCR_REGISTRY }}/web:production
+          docker push ${{ env.DOCR_REGISTRY }}/web:${{ github.sha }}
+          docker push ${{ env.DOCR_REGISTRY }}/web:production
+
+      - name: Deploy web to DOKS
+        if: ${{ inputs.deploy_web }}
+        working-directory: .
+        run: |
+          kubectl -n apps-staging set image deployment/web \
+            web=${{ env.DOCR_REGISTRY }}/web:${{ github.sha }}
+          kubectl apply -f infra/k8s/web-deployment.yaml
+
+      - name: Wait for web rollout
+        if: ${{ inputs.deploy_web }}
+        working-directory: .
+        run: |
+          kubectl -n apps-staging rollout status deployment/web --timeout=300s
+
+      # --- Verify deployment ---
       - name: Verify deployment health
         working-directory: .
         run: |
           echo "=== Production deployment summary ==="
-          echo "Image: ${{ env.DOCR_REGISTRY }}/backend:${{ steps.image.outputs.sha }}"
+          echo "Backend: ${{ env.DOCR_REGISTRY }}/backend:${{ steps.image.outputs.sha }}"
           echo ""
           kubectl -n apps-production get pods -l app.kubernetes.io/name=backend -o wide
           echo ""
-          echo "=== Checking readiness ==="
+          if [ "${{ inputs.deploy_web }}" == "true" ]; then
+            echo "=== Web deployment ==="
+            kubectl -n apps-staging get pods -l app=web -o wide
+            echo ""
+          fi
+          echo "=== Checking backend readiness ==="
           READY=$(kubectl -n apps-production get deployment/backend -o jsonpath='{.status.readyReplicas}')
           DESIRED=$(kubectl -n apps-production get deployment/backend -o jsonpath='{.spec.replicas}')
           echo "Ready: $READY / $DESIRED"

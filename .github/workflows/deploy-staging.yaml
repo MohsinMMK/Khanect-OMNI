@@ -5,8 +5,9 @@ on:
     branches: [main, master]
     paths:
       - 'services/backend/**'
-      - 'infra/k8s/**'
-      - 'infra/terraform/**'
+      - 'apps/web/**'
+      - 'packages/**'
+      - 'infra/**'
       - 'scripts/apply-*.sh'
       - 'scripts/generate-*.sh'
       - 'supabase/migrations/**'
@@ -17,7 +18,6 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  # Opt into Node.js 24 for GitHub Actions (fixes deprecation warnings)
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
   DOCR_REGISTRY: registry.digitalocean.com/khanect-omni
 
@@ -32,7 +32,13 @@ jobs:
     runs-on: self-hosted
     outputs:
       can_deploy: ${{ steps.check.outputs.can_deploy }}
+      deploy_backend: ${{ steps.changes.outputs.backend }}
+      deploy_web: ${{ steps.changes.outputs.web }}
     steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+
       - id: check
         env:
           DO_TOKEN: ${{ secrets.DIGITALOCEAN_ACCESS_TOKEN }}
@@ -46,8 +52,27 @@ jobs:
             echo "::notice::Skipping staging deploy — missing secrets. Required: DIGITALOCEAN_ACCESS_TOKEN, DOKS_CLUSTER_ID, ENCORE_AUTH_KEY"
           fi
 
-  # Single job: build backend image + push to DOCR + deploy to DOKS
-  # Avoids runner queue wait between build and deploy
+      - id: changes
+        run: |
+          CHANGED=$(git diff --name-only HEAD~1 HEAD 2>/dev/null || echo "force-all")
+
+          # Backend: services/backend/ or infra/k8s/base/ or migrations changed
+          if echo "$CHANGED" | grep -qE '^(services/backend/|infra/k8s/(base|overlays|supabase|auth)/|scripts/(apply|generate)-|supabase/migrations/)' || echo "$CHANGED" | grep -q "force-all"; then
+            echo "backend=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "backend=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::Skipping backend deploy — no backend files changed"
+          fi
+
+          # Web: apps/web/ or packages/ or infra/docker/ or web-deployment.yaml changed
+          if echo "$CHANGED" | grep -qE '^(apps/web/|packages/|infra/docker/|infra/k8s/web-)' || echo "$CHANGED" | grep -q "force-all"; then
+            echo "web=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "web=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::Skipping web deploy — no web files changed"
+          fi
+
+  # Shared infra setup + backend build/deploy
   build-and-deploy:
     name: Build & deploy to staging
     runs-on: self-hosted
@@ -60,78 +85,18 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      # --- Build backend Docker image ---
-      - name: Install Encore CLI
-        run: |
-          if command -v encore &> /dev/null; then
-            echo "Encore already installed"
-          else
-            curl -L https://encore.dev/install.sh | bash
-          fi
-          echo "$HOME/.encore/bin" >> "$GITHUB_PATH"
-
-      - name: Authenticate Encore CLI
-        run: encore auth login --auth-key=${{ secrets.ENCORE_AUTH_KEY }}
-
-      - name: Generate infra-config from template
-        env:
-          MANAGED_PG_PASSWORD: ${{ secrets.MANAGED_PG_PASSWORD }}
-          REDIS_PASSWORD: ${{ secrets.REDIS_PASSWORD }}
-          ABDM_CLIENT_ID: ${{ secrets.ABDM_CLIENT_ID }}
-          ABDM_CLIENT_SECRET: ${{ secrets.ABDM_CLIENT_SECRET }}
-          ABDM_CALLBACK_KEY: ${{ secrets.ABDM_CALLBACK_KEY }}
-        run: envsubst < infra-config.staging.json > infra-config.resolved.json
-
-      - name: Build Docker image with Encore
-        run: encore build docker --config infra-config.resolved.json khanect-backend:${{ github.sha }}
-
-      - name: Clean up resolved config
-        if: always()
-        run: rm -f infra-config.resolved.json
-
-      # --- Push to DOCR ---
+      # --- Install shared tools ---
       - name: Install doctl
         uses: digitalocean/action-doctl@v2
         with:
           token: ${{ secrets.DIGITALOCEAN_ACCESS_TOKEN }}
 
-      - name: Tag and push image
+      - name: Configure DOCR credentials
         working-directory: .
         run: |
-          # Write Docker config directly from doctl (bypasses credential helpers)
-          # This is more reliable than doctl registry login on self-hosted runners
           mkdir -p ~/.docker
           doctl registry docker-config --read-write --expiry-seconds 600 > ~/.docker/config.json
 
-          # Verify credentials before push
-          docker pull ${{ env.DOCR_REGISTRY }}/backend:staging 2>/dev/null || echo "No existing image (first push)"
-
-          docker tag khanect-backend:${{ github.sha }} ${{ env.DOCR_REGISTRY }}/backend:${{ github.sha }}
-          docker tag khanect-backend:${{ github.sha }} ${{ env.DOCR_REGISTRY }}/backend:staging
-          docker push ${{ env.DOCR_REGISTRY }}/backend:${{ github.sha }}
-          docker push ${{ env.DOCR_REGISTRY }}/backend:staging
-
-      - name: Clean up old DOCR tags
-        continue-on-error: true
-        working-directory: .
-        run: |
-          # Delete all commit SHA tags except the one we just pushed
-          OLD_TAGS=$(doctl registry repository list-tags backend --format Tag --no-header \
-            | awk '{print $1}' \
-            | grep -E '^[0-9a-f]{40}$' \
-            | grep -v '^${{ github.sha }}$')
-          if [ -n "$OLD_TAGS" ]; then
-            echo "Deleting old tags: $OLD_TAGS"
-            for tag in $OLD_TAGS; do
-              doctl registry repository delete-tag backend "$tag" --force || true
-            done
-            # Run GC to free space from untagged manifests
-            doctl registry garbage-collection start --include-untagged-manifests --force || true
-          else
-            echo "No old tags to clean up"
-          fi
-
-      # --- Deploy to DOKS ---
       - name: Install kubectl + kustomize
         working-directory: .
         run: |
@@ -151,6 +116,7 @@ jobs:
         working-directory: .
         run: doctl kubernetes cluster kubeconfig save ${{ secrets.DOKS_CLUSTER_ID }}
 
+      # --- Shared infra setup ---
       - name: Install CloudNativePG operator
         working-directory: .
         run: |
@@ -162,7 +128,7 @@ jobs:
       - name: Create namespaces
         working-directory: .
         run: |
-          for ns in platform supabase data apps-staging apps-production observability; do
+          for ns in platform supabase data apps-staging apps-production observability auth; do
             kubectl create namespace "$ns" --dry-run=client -o yaml | kubectl apply -f -
           done
 
@@ -176,6 +142,10 @@ jobs:
       - name: Apply Supabase manifests
         working-directory: .
         run: kubectl apply -k infra/k8s/supabase
+
+      - name: Apply auth manifests
+        working-directory: .
+        run: kubectl apply -k infra/k8s/auth
 
       - name: Wait for PostgreSQL cluster
         working-directory: .
@@ -192,6 +162,12 @@ jobs:
           done
           echo "::warning::PostgreSQL cluster not ready after 10 minutes — backend may fail health checks"
 
+      - name: Wait for OpenFGA migration and rollout
+        working-directory: .
+        run: |
+          kubectl -n auth wait --for=condition=complete job/openfga-migrate --timeout=300s
+          kubectl -n auth rollout status deployment/openfga --timeout=300s
+
       - name: Apply Encore service migrations
         working-directory: .
         run: bash scripts/apply-encore-migrations.sh
@@ -204,17 +180,136 @@ jobs:
         working-directory: .
         run: bash scripts/generate-supabase-jwt.sh
 
-      - name: Set image tags
+      # --- Backend build & deploy (conditional) ---
+      - name: Install Encore CLI
+        if: ${{ needs.deploy-prereq.outputs.deploy_backend == 'true' }}
+        run: |
+          if command -v encore &> /dev/null; then
+            echo "Encore already installed"
+          else
+            curl -L https://encore.dev/install.sh | bash
+          fi
+          echo "$HOME/.encore/bin" >> "$GITHUB_PATH"
+
+      - name: Authenticate Encore CLI
+        if: ${{ needs.deploy-prereq.outputs.deploy_backend == 'true' }}
+        run: encore auth login --auth-key=${{ secrets.ENCORE_AUTH_KEY }}
+
+      - name: Generate infra-config from template
+        if: ${{ needs.deploy-prereq.outputs.deploy_backend == 'true' }}
+        env:
+          MANAGED_PG_PASSWORD: ${{ secrets.MANAGED_PG_PASSWORD }}
+          REDIS_PASSWORD: ${{ secrets.REDIS_PASSWORD }}
+          ABDM_CLIENT_ID: ${{ secrets.ABDM_CLIENT_ID }}
+          ABDM_CLIENT_SECRET: ${{ secrets.ABDM_CLIENT_SECRET }}
+          ABDM_CALLBACK_KEY: ${{ secrets.ABDM_CALLBACK_KEY }}
+        run: envsubst < infra-config.staging.json > infra-config.resolved.json
+
+      - name: Build backend Docker image
+        if: ${{ needs.deploy-prereq.outputs.deploy_backend == 'true' }}
+        run: encore build docker --config infra-config.resolved.json khanect-backend:${{ github.sha }}
+
+      - name: Clean up resolved config
+        if: always()
+        run: rm -f infra-config.resolved.json
+
+      - name: Push backend image to DOCR
+        if: ${{ needs.deploy-prereq.outputs.deploy_backend == 'true' }}
+        working-directory: .
+        run: |
+          docker tag khanect-backend:${{ github.sha }} ${{ env.DOCR_REGISTRY }}/backend:${{ github.sha }}
+          docker tag khanect-backend:${{ github.sha }} ${{ env.DOCR_REGISTRY }}/backend:staging
+          docker push ${{ env.DOCR_REGISTRY }}/backend:${{ github.sha }}
+          docker push ${{ env.DOCR_REGISTRY }}/backend:staging
+
+      - name: Clean up old backend DOCR tags
+        if: ${{ needs.deploy-prereq.outputs.deploy_backend == 'true' }}
+        continue-on-error: true
+        working-directory: .
+        run: |
+          OLD_TAGS=$(doctl registry repository list-tags backend --format Tag --no-header \
+            | awk '{print $1}' \
+            | grep -E '^[0-9a-f]{40}$' \
+            | grep -v '^${{ github.sha }}$')
+          if [ -n "$OLD_TAGS" ]; then
+            echo "Deleting old tags: $OLD_TAGS"
+            for tag in $OLD_TAGS; do
+              doctl registry repository delete-tag backend "$tag" --force || true
+            done
+            doctl registry garbage-collection start --include-untagged-manifests --force || true
+          else
+            echo "No old tags to clean up"
+          fi
+
+      - name: Set backend image tag
+        if: ${{ needs.deploy-prereq.outputs.deploy_backend == 'true' }}
         working-directory: infra/k8s/overlays/staging
         run: |
           kustomize edit set image \
             registry.digitalocean.com/khanect-omni/backend=${{ env.DOCR_REGISTRY }}/backend:${{ github.sha }}
 
-      - name: Apply app manifests
+      - name: Apply backend manifests
         working-directory: .
         run: kubectl apply -k infra/k8s/overlays/staging
 
-      - name: Wait for rollout
+      - name: Wait for backend rollout
+        if: ${{ needs.deploy-prereq.outputs.deploy_backend == 'true' }}
         working-directory: .
         run: |
           kubectl -n apps-staging rollout status deployment/backend --timeout=300s
+
+      # --- Web build & deploy (conditional) ---
+      - name: Build web Docker image
+        if: ${{ needs.deploy-prereq.outputs.deploy_web == 'true' }}
+        working-directory: .
+        run: |
+          docker build \
+            --build-arg NEXT_PUBLIC_SUPABASE_URL=${{ secrets.NEXT_PUBLIC_SUPABASE_URL }} \
+            --build-arg NEXT_PUBLIC_SUPABASE_ANON_KEY=${{ secrets.NEXT_PUBLIC_SUPABASE_ANON_KEY }} \
+            --build-arg NEXT_PUBLIC_SITE_URL=https://omni.khanect.com \
+            -f infra/docker/web.Dockerfile \
+            -t khanect-web:${{ github.sha }} \
+            .
+
+      - name: Push web image to DOCR
+        if: ${{ needs.deploy-prereq.outputs.deploy_web == 'true' }}
+        working-directory: .
+        run: |
+          docker tag khanect-web:${{ github.sha }} ${{ env.DOCR_REGISTRY }}/web:${{ github.sha }}
+          docker tag khanect-web:${{ github.sha }} ${{ env.DOCR_REGISTRY }}/web:latest
+          docker push ${{ env.DOCR_REGISTRY }}/web:${{ github.sha }}
+          docker push ${{ env.DOCR_REGISTRY }}/web:latest
+
+      - name: Clean up old web DOCR tags
+        if: ${{ needs.deploy-prereq.outputs.deploy_web == 'true' }}
+        continue-on-error: true
+        working-directory: .
+        run: |
+          OLD_TAGS=$(doctl registry repository list-tags web --format Tag --no-header \
+            | awk '{print $1}' \
+            | grep -E '^[0-9a-f]{40}$' \
+            | grep -v '^${{ github.sha }}$')
+          if [ -n "$OLD_TAGS" ]; then
+            echo "Deleting old tags: $OLD_TAGS"
+            for tag in $OLD_TAGS; do
+              doctl registry repository delete-tag web "$tag" --force || true
+            done
+          else
+            echo "No old tags to clean up"
+          fi
+
+      - name: Deploy web to DOKS
+        if: ${{ needs.deploy-prereq.outputs.deploy_web == 'true' }}
+        working-directory: .
+        run: |
+          # Update image in deployment manifest and apply
+          kubectl -n apps-staging set image deployment/web \
+            web=${{ env.DOCR_REGISTRY }}/web:${{ github.sha }}
+          # Apply full manifest (catches any non-image changes)
+          kubectl apply -f infra/k8s/web-deployment.yaml
+
+      - name: Wait for web rollout
+        if: ${{ needs.deploy-prereq.outputs.deploy_web == 'true' }}
+        working-directory: .
+        run: |
+          kubectl -n apps-staging rollout status deployment/web --timeout=300s
