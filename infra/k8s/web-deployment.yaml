@@ -2,6 +2,7 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: web
+  namespace: apps-staging
   labels:
     app: web
 spec:
@@ -13,7 +14,11 @@ spec:
     metadata:
       labels:
         app: web
+        app.kubernetes.io/part-of: khanect-omni
+        network.khanect.omni/internet-access: "true"
     spec:
+      imagePullSecrets:
+        - name: khanect-omni
       containers:
         - name: web
           image: registry.digitalocean.com/khanect-omni/web:latest
@@ -38,9 +43,9 @@ spec:
               memory: 1Gi
           readinessProbe:
             httpGet:
-              path: /api/ready
+              path: /api/live
               port: 3000
-            initialDelaySeconds: 10
+            initialDelaySeconds: 5
             periodSeconds: 10
           livenessProbe:
             httpGet:
@@ -53,11 +58,42 @@ apiVersion: v1
 kind: Service
 metadata:
   name: web
+  namespace: apps-staging
 spec:
-  type: LoadBalancer
+  type: ClusterIP
   selector:
     app: web
   ports:
     - port: 80
       targetPort: 3000
       protocol: TCP
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: web
+  namespace: apps-staging
+  annotations:
+    cert-manager.io/cluster-issuer: letsencrypt-prod
+    nginx.ingress.kubernetes.io/proxy-body-size: "50m"
+    nginx.ingress.kubernetes.io/proxy-read-timeout: "300"
+  labels:
+    app.kubernetes.io/component: ingress
+    app.kubernetes.io/part-of: khanect-omni
+spec:
+  ingressClassName: nginx
+  rules:
+    - host: omni.khanect.com
+      http:
+        paths:
+          - backend:
+              service:
+                name: web
+                port:
+                  number: 80
+            path: /
+            pathType: Prefix
+  tls:
+    - hosts:
+        - omni.khanect.com
+      secretName: web-tls

@@ -1,0 +1,25 @@
+# =============================================================================
+# CoreDNS Custom ConfigMap — Hairpin NAT Workaround
+# =============================================================================
+# Pods inside DOKS cannot reach their own node's external IP (hairpin NAT).
+# This rewrites external domain lookups to the in-cluster ingress-nginx
+# service, allowing pods to reach db.khanect.com and omni.khanect.com
+# without leaving the cluster.
+#
+# USAGE:
+#   kubectl apply -f coredns-custom.yaml
+#   kubectl rollout restart deployment coredns -n kube-system
+#
+# NOTE: DigitalOcean managed K8s merges files from coredns-custom ConfigMap
+#       into the main Corefile automatically.
+# =============================================================================
+
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: coredns-custom
+  namespace: kube-system
+data:
+  khanect-rewrites.override: |
+    rewrite name db.khanect.com ingress-nginx-controller.ingress-nginx.svc.cluster.local
+    rewrite name omni.khanect.com ingress-nginx-controller.ingress-nginx.svc.cluster.local

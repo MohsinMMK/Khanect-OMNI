@@ -412,6 +412,8 @@ spec:
         - protocol: TCP
           port: 80
         - protocol: TCP
+          port: 3000
+        - protocol: TCP
           port: 8080
 
 ---
@@ -479,6 +481,79 @@ spec:
       ports:
         - protocol: TCP
           port: 8000
+
+# =============================================================================
+# SECTION 3.51: APPS-STAGING → SUPABASE API SERVICES
+# =============================================================================
+# Allow apps-staging pods to reach Supabase API services (Kong, GoTrue,
+# PostgREST, Realtime) for server-side Supabase client calls.
+
+---
+# Allow apps-staging to access Supabase API services
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-apps-staging-access
+  namespace: supabase
+  labels:
+    policy.khanect.omni/type: allow
+    policy.khanect.omni/source: apps-staging
+    policy.khanect.omni/service: supabase-api
+spec:
+  podSelector: {}
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: apps-staging
+      ports:
+        - protocol: TCP
+          port: 5432   # PostgreSQL
+        - protocol: TCP
+          port: 6543   # PgBouncer
+        - protocol: TCP
+          port: 8000   # Kong API Gateway
+        - protocol: TCP
+          port: 9999   # GoTrue Auth
+        - protocol: TCP
+          port: 3000   # PostgREST
+        - protocol: TCP
+          port: 4000   # Realtime
+
+# =============================================================================
+# SECTION 3.52: APPS-STAGING → INGRESS-NGINX EGRESS
+# =============================================================================
+# Allow apps-staging pods to egress to ingress-nginx for hairpin NAT
+# (internal requests to db.khanect.com routed via CoreDNS rewrite).
+
+---
+# Allow apps-staging to egress to ingress-nginx
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-ingress-nginx-egress
+  namespace: apps-staging
+  labels:
+    policy.khanect.omni/type: allow
+    policy.khanect.omni/destination: ingress-nginx
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/part-of: khanect-omni
+  policyTypes:
+    - Egress
+  egress:
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: ingress-nginx
+      ports:
+        - protocol: TCP
+          port: 80
+        - protocol: TCP
+          port: 443
 
 # =============================================================================
 # SECTION 3.55: CERT-MANAGER ACME HTTP-01 SOLVER PODS
@@ -851,6 +926,14 @@ spec:
           port: 5432
         - protocol: TCP
           port: 6543
+        - protocol: TCP
+          port: 8000   # Kong API Gateway
+        - protocol: TCP
+          port: 9999   # GoTrue Auth
+        - protocol: TCP
+          port: 3000   # PostgREST
+        - protocol: TCP
+          port: 4000   # Realtime
 
 ---
 # Allow apps-production to egress to supabase
