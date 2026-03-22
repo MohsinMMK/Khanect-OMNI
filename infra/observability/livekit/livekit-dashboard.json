@@ -1,13 +1,12 @@
 {
   "dashboard": {
     "id": null,
-    "uid": "khanect-livekit-voice",
-    "title": "Khanect Voice / LiveKit Health",
-    "tags": ["voice", "livekit", "webrtc", "production"],
+    "uid": "livekit-voice-health",
+    "title": "LiveKit Voice Health - Khanect",
+    "tags": ["livekit", "voice", "khanect"],
     "timezone": "Asia/Kolkata",
     "schemaVersion": 36,
-    "version": 1,
-    "refresh": "30s",
+    "refresh": "15s",
     "time": {
       "from": "now-1h",
       "to": "now"
@@ -15,18 +14,10 @@
     "templating": {
       "list": [
         {
-          "name": "namespace",
-          "type": "query",
-          "query": "label_values(namespace)",
-          "current": {
-            "text": "livekit",
-            "value": "livekit"
-          }
-        },
-        {
           "name": "tenant",
           "type": "query",
-          "query": "label_values(khanect_agent_voice_sessions_total, tenant_id)",
+          "query": "label_values(khanect_agent_livekit_active_rooms, tenant_id)",
+          "multi": true,
           "includeAll": true,
           "allValue": ".*"
         }
@@ -35,11 +26,11 @@
     "annotations": {
       "list": [
         {
-          "name": "Voice Alerts",
-          "datasource": "Prometheus",
-          "expr": "ALERTS{alertname=~\"KhanectVoice.*|LiveKit.*\"}",
-          "tagKeys": "severity",
-          "textFormat": "{{ alertname }}",
+          "name": "Voice Events",
+          "datasource": "prometheus",
+          "expr": "increase(khanect_agent_escalations_total[1m]) > 0",
+          "tagKeys": "reason",
+          "textFormat": "Escalation: {{reason}}",
           "iconColor": "red"
         }
       ]
@@ -47,333 +38,279 @@
     "panels": [
       {
         "id": 1,
-        "title": "Voice Service Health",
+        "title": "Active Voice Sessions",
         "type": "stat",
-        "gridPos": {"h": 4, "w": 6, "x": 0, "y": 0},
         "targets": [
           {
-            "expr": "sum(up{job=\"livekit-server\"})",
-            "legendFormat": "LiveKit Server"
+            "expr": "sum(khanect_agent_livekit_active_rooms{tenant_id=~\"$tenant\"})",
+            "legendFormat": "LiveKit Rooms",
+            "refId": "A"
           },
           {
-            "expr": "sum(up{job=\"khanect-agent-voice\"})",
-            "legendFormat": "Backend Voice"
+            "expr": "sum(khanect_agent_active_sessions{tenant_id=~\"$tenant\"})",
+            "legendFormat": "Backend Sessions",
+            "refId": "B"
           }
         ],
         "fieldConfig": {
           "defaults": {
+            "unit": "short",
             "thresholds": {
               "steps": [
-                {"value": 0, "color": "red"},
-                {"value": 1, "color": "green"}
+                {"color": "green", "value": null},
+                {"color": "yellow", "value": 50},
+                {"color": "red", "value": 100}
               ]
             }
           }
-        }
+        },
+        "gridPos": {"h": 4, "w": 6, "x": 0, "y": 0}
       },
       {
         "id": 2,
-        "title": "Active Voice Sessions",
-        "type": "stat",
-        "gridPos": {"h": 4, "w": 6, "x": 6, "y": 0},
+        "title": "Room Join Rate",
+        "type": "graph",
         "targets": [
           {
-            "expr": "sum(khanect_agent_active_sessions{tenant_id=~\"$tenant\"})",
-            "legendFormat": "Active Sessions"
+            "expr": "sum(rate(khanect_agent_livekit_room_joins_total{tenant_id=~\"$tenant\",status=\"success\"}[5m]))",
+            "legendFormat": "Successful Joins",
+            "refId": "A"
+          },
+          {
+            "expr": "sum(rate(khanect_agent_livekit_room_joins_total{tenant_id=~\"$tenant\",status=\"failed\"}[5m]))",
+            "legendFormat": "Failed Joins",
+            "refId": "B"
           }
         ],
         "fieldConfig": {
-          "defaults": {
-            "unit": "none"
-          }
-        }
+          "defaults": {"unit": "reqps"}
+        },
+        "alert": {
+          "name": "High Join Failure Rate",
+          "condition": {"evaluator": {"params": [0.1], "type": "gt"}},
+          "executionErrorState": "alerting",
+          "frequency": "1m"
+        },
+        "gridPos": {"h": 8, "w": 12, "x": 6, "y": 0}
       },
       {
         "id": 3,
-        "title": "Active LiveKit Rooms",
+        "title": "Audio Publish Failures",
         "type": "stat",
-        "gridPos": {"h": 4, "w": 6, "x": 12, "y": 0},
         "targets": [
           {
-            "expr": "sum(livekit_room_num)",
-            "legendFormat": "Active Rooms"
-          },
-          {
-            "expr": "sum(khanect_agent_livekit_active_rooms{tenant_id=~\"$tenant\"})",
-            "legendFormat": "Backend Tracked"
+            "expr": "sum(increase(khanect_agent_livekit_audio_publish_failures_total{tenant_id=~\"$tenant\"}[1h]))",
+            "legendFormat": "1h Failures",
+            "refId": "A"
           }
-        ]
+        ],
+        "fieldConfig": {
+          "defaults": {
+            "thresholds": {
+              "steps": [
+                {"color": "green", "value": null},
+                {"color": "red", "value": 1}
+              ]
+            }
+          }
+        },
+        "gridPos": {"h": 4, "w": 6, "x": 18, "y": 0}
       },
       {
         "id": 4,
-        "title": "Participants",
-        "type": "stat",
-        "gridPos": {"h": 4, "w": 6, "x": 18, "y": 0},
+        "title": "Reconnection Activity",
+        "type": "graph",
         "targets": [
           {
-            "expr": "sum(livekit_participant_num)",
-            "legendFormat": "Total Participants"
+            "expr": "sum(rate(khanect_agent_livekit_reconnects_total{tenant_id=~\"$tenant\",outcome=\"attempt\"}[5m]))",
+            "legendFormat": "Reconnect Attempts",
+            "refId": "A"
+          },
+          {
+            "expr": "sum(rate(khanect_agent_livekit_reconnects_total{tenant_id=~\"$tenant\",outcome=\"success\"}[5m]))",
+            "legendFormat": "Reconnect Success",
+            "refId": "B"
           }
-        ]
+        ],
+        "fieldConfig": {
+          "defaults": {"unit": "reqps"}
+        },
+        "description": "Shows patient reconnection behavior. High attempts with low success indicates network instability.",
+        "gridPos": {"h": 8, "w": 12, "x": 0, "y": 8}
       },
       {
         "id": 5,
-        "title": "Session Outcomes (5m rate)",
-        "type": "timeseries",
-        "gridPos": {"h": 8, "w": 12, "x": 0, "y": 4},
+        "title": "Room Disconnect Reasons",
+        "type": "piechart",
         "targets": [
           {
-            "expr": "sum by (outcome) (rate(khanect_agent_voice_sessions_total{tenant_id=~\"$tenant\"}[5m]))",
-            "legendFormat": "{{ outcome }}"
+            "expr": "sum by (reason) (increase(khanect_agent_livekit_room_disconnects_total{tenant_id=~\"$tenant\"}[1h]))",
+            "legendFormat": "{{reason}}",
+            "refId": "A"
           }
         ],
-        "fieldConfig": {
-          "defaults": {
-            "unit": "ops"
-          }
-        },
         "options": {
-          "legend": {"displayMode": "table", "placement": "right"}
-        }
+          "pieType": "donut"
+        },
+        "gridPos": {"h": 8, "w": 6, "x": 12, "y": 8}
       },
       {
         "id": 6,
-        "title": "Room Lifecycle (LiveKit)",
-        "type": "timeseries",
-        "gridPos": {"h": 8, "w": 12, "x": 12, "y": 4},
+        "title": "Escalation Rate",
+        "type": "stat",
         "targets": [
           {
-            "expr": "rate(livekit_room_started_total[5m])",
-            "legendFormat": "Started"
-          },
-          {
-            "expr": "rate(livekit_room_ended_total[5m])",
-            "legendFormat": "Ended"
+            "expr": "sum(rate(khanect_agent_escalations_total{tenant_id=~\"$tenant\"}[5m])) / sum(rate(khanect_agent_voice_sessions_total{tenant_id=~\"$tenant\"}[5m]))",
+            "legendFormat": "Escalation %",
+            "refId": "A"
           }
         ],
         "fieldConfig": {
           "defaults": {
-            "unit": "ops"
+            "unit": "percentunit",
+            "thresholds": {
+              "steps": [
+                {"color": "green", "value": null},
+                {"color": "yellow", "value": 0.3},
+                {"color": "red", "value": 0.5}
+              ]
+            }
           }
-        }
+        },
+        "gridPos": {"h": 4, "w": 6, "x": 18, "y": 8}
       },
       {
         "id": 7,
-        "title": "LiveKit Reconnections & Audio Failures",
-        "type": "timeseries",
-        "gridPos": {"h": 8, "w": 12, "x": 0, "y": 12},
+        "title": "Voice Sessions Over Time",
+        "type": "graph",
         "targets": [
           {
-            "expr": "sum by (outcome) (rate(khanect_agent_livekit_reconnects_total{tenant_id=~\"$tenant\"}[5m]))",
-            "legendFormat": "Reconnect {{ outcome }}"
-          },
-          {
-            "expr": "sum(rate(khanect_agent_livekit_audio_publish_failures_total{tenant_id=~\"$tenant\"}[5m]))",
-            "legendFormat": "Audio Publish Failures"
+            "expr": "sum by (outcome) (rate(khanect_agent_voice_sessions_total{tenant_id=~\"$tenant\"}[5m]))",
+            "legendFormat": "{{outcome}}",
+            "refId": "A"
           }
         ],
         "fieldConfig": {
-          "defaults": {
-            "unit": "ops"
-          },
-          "overrides": [
-            {
-              "matcher": {"id": "byName", "options": "Audio Publish Failures"},
-              "properties": [{"id": "color", "value": {"mode": "fixed", "fixedColor": "red"}}]
-            }
-          ]
-        }
+          "defaults": {"unit": "reqps"}
+        },
+        "fill": 1,
+        "linewidth": 2,
+        "gridPos": {"h": 8, "w": 12, "x": 0, "y": 16}
       },
       {
         "id": 8,
-        "title": "Escalations & P0 Triggers",
-        "type": "timeseries",
-        "gridPos": {"h": 8, "w": 12, "x": 12, "y": 12},
-        "targets": [
-          {
-            "expr": "sum by (reason) (rate(khanect_agent_escalations_total{tenant_id=~\"$tenant\"}[5m]))",
-            "legendFormat": "Escalation: {{ reason }}"
-          },
-          {
-            "expr": "sum(rate(khanect_agent_p0_triggers_total{tenant_id=~\"$tenant\"}[5m]))",
-            "legendFormat": "P0 Emergency"
-          }
-        ],
-        "fieldConfig": {
-          "defaults": {
-            "unit": "ops"
-          },
-          "overrides": [
-            {
-              "matcher": {"id": "byName", "options": "P0 Emergency"},
-              "properties": [{"id": "color", "value": {"mode": "fixed", "fixedColor": "red"}}]
-            }
-          ]
-        }
-      },
-      {
-        "id": 9,
-        "title": "Room Join Status",
-        "type": "timeseries",
-        "gridPos": {"h": 8, "w": 12, "x": 0, "y": 20},
-        "targets": [
-          {
-            "expr": "sum by (status) (rate(khanect_agent_livekit_room_joins_total{tenant_id=~\"$tenant\"}[5m]))",
-            "legendFormat": "{{ status }}"
-          }
-        ],
-        "fieldConfig": {
-          "defaults": {
-            "unit": "ops"
-          }
-        }
-      },
-      {
-        "id": 10,
-        "title": "Room Disconnect Reasons",
-        "type": "timeseries",
-        "gridPos": {"h": 8, "w": 12, "x": 12, "y": 20},
-        "targets": [
-          {
-            "expr": "sum by (reason) (rate(khanect_agent_livekit_room_disconnects_total{tenant_id=~\"$tenant\"}[5m]))",
-            "legendFormat": "{{ reason }}"
-          }
-        ],
-        "fieldConfig": {
-          "defaults": {
-            "unit": "ops"
-          }
-        }
-      },
-      {
-        "id": 11,
-        "title": "STT/TTS Circuit Breaker State",
-        "type": "timeseries",
-        "gridPos": {"h": 6, "w": 12, "x": 0, "y": 28},
+        "title": "Circuit Breaker State",
+        "type": "stat",
         "targets": [
           {
             "expr": "khanect_agent_circuit_breaker_state",
-            "legendFormat": "{{ service }}"
+            "legendFormat": "{{service}}",
+            "refId": "A"
           }
         ],
         "fieldConfig": {
           "defaults": {
-            "min": 0,
-            "max": 2,
+            "mappings": [
+              {"options": {"0": {"text": "Closed"}}, "type": "value"},
+              {"options": {"1": {"text": "Open"}}, "type": "value"},
+              {"options": {"2": {"text": "Half-Open"}}, "type": "value"}
+            ],
             "thresholds": {
               "steps": [
-                {"value": 0, "color": "green"},
-                {"value": 1, "color": "red"},
-                {"value": 2, "color": "yellow"}
+                {"color": "green", "value": null},
+                {"color": "red", "value": 1}
               ]
-            },
-            "custom": {
-              "drawStyle": "line"
             }
           }
-        }
+        },
+        "gridPos": {"h": 4, "w": 6, "x": 12, "y": 16}
       },
       {
-        "id": 12,
-        "title": "Request Latency (p50/p99)",
-        "type": "timeseries",
-        "gridPos": {"h": 6, "w": 12, "x": 12, "y": 28},
+        "id": 9,
+        "title": "P0 Emergency Triggers",
+        "type": "stat",
         "targets": [
           {
-            "expr": "histogram_quantile(0.50, sum by (le, operation) (rate(khanect_agent_request_duration_seconds_bucket[5m])))",
-            "legendFormat": "p50 {{ operation }}"
-          },
-          {
-            "expr": "histogram_quantile(0.99, sum by (le, operation) (rate(khanect_agent_request_duration_seconds_bucket[5m])))",
-            "legendFormat": "p99 {{ operation }}"
+            "expr": "sum(increase(khanect_agent_p0_triggers_total{tenant_id=~\"$tenant\"}[1h]))",
+            "legendFormat": "1h P0s",
+            "refId": "A"
           }
         ],
         "fieldConfig": {
           "defaults": {
-            "unit": "s"
-          }
-        }
-      },
-      {
-        "id": 13,
-        "title": "Active Alerts",
-        "type": "table",
-        "gridPos": {"h": 6, "w": 24, "x": 0, "y": 34},
-        "targets": [
-          {
-            "expr": "ALERTS{alertname=~\"LiveKit.*|KhanectVoice.*\",alertstate=\"firing\"}",
-            "format": "table",
-            "instant": true
-          }
-        ],
-        "transformations": [
-          {
-            "id": "organize",
-            "options": {
-              "indexByName": {
-                "alertname": 0,
-                "severity": 1,
-                "alertstate": 2,
-                "Value": 3
-              }
-            }
-          }
-        ],
-        "fieldConfig": {
-          "overrides": [
-            {
-              "matcher": {"id": "byName", "options": "severity"},
-              "properties": [
-                {
-                  "id": "mappings",
-                  "value": [
-                    {"options": {"critical": {"color": "red", "text": "CRITICAL"}}},
-                    {"options": {"warning": {"color": "yellow", "text": "WARNING"}}}
-                  ]
-                }
+            "thresholds": {
+              "steps": [
+                {"color": "green", "value": null},
+                {"color": "red", "value": 1}
               ]
             }
-          ]
-        }
+          }
+        },
+        "alert": {
+          "name": "P0 Emergency Detected",
+          "condition": {"evaluator": {"params": [0], "type": "gt"}},
+          "message": "P0 emergency keyword detected in voice session!"
+        },
+        "gridPos": {"h": 4, "w": 6, "x": 18, "y": 16}
       },
       {
-        "id": 14,
-        "title": "Media Tracks (LiveKit)",
-        "type": "timeseries",
-        "gridPos": {"h": 6, "w": 12, "x": 0, "y": 40},
+        "id": 10,
+        "title": "Request Latency",
+        "type": "graph",
         "targets": [
           {
-            "expr": "sum(livekit_track_publish_counter_total)",
-            "legendFormat": "Published"
+            "expr": "histogram_quantile(0.99, sum(rate(khanect_agent_request_duration_seconds_bucket[5m])) by (le, operation))",
+            "legendFormat": "p99 {{operation}}",
+            "refId": "A"
           },
           {
-            "expr": "sum(livekit_track_subscribe_counter_total)",
-            "legendFormat": "Subscribed"
+            "expr": "histogram_quantile(0.95, sum(rate(khanect_agent_request_duration_seconds_bucket[5m])) by (le, operation))",
+            "legendFormat": "p95 {{operation}}",
+            "refId": "B"
           }
         ],
         "fieldConfig": {
-          "defaults": {
-            "unit": "ops"
-          }
-        }
+          "defaults": {"unit": "s"}
+        },
+        "gridPos": {"h": 8, "w": 12, "x": 0, "y": 24}
       },
       {
-        "id": 15,
+        "id": 11,
         "title": "Tool Call Rate",
-        "type": "timeseries",
-        "gridPos": {"h": 6, "w": 12, "x": 12, "y": 40},
+        "type": "graph",
         "targets": [
           {
             "expr": "sum by (tool_name) (rate(khanect_agent_tool_calls_total{tenant_id=~\"$tenant\"}[5m]))",
-            "legendFormat": "{{ tool_name }}"
+            "legendFormat": "{{tool_name}}",
+            "refId": "A"
           }
         ],
         "fieldConfig": {
-          "defaults": {
-            "unit": "ops"
-          }
-        }
+          "defaults": {"unit": "reqps"}
+        },
+        "gridPos": {"h": 8, "w": 12, "x": 12, "y": 24}
+      },
+      {
+        "id": 12,
+        "title": "Booking Verification Panel",
+        "type": "text",
+        "options": {
+          "content": "## Booking Test Checklist\n\nAfter completing a booking flow test:\n\n1. **Room Joins**: Verify green line on 'Room Join Rate' panel\n2. **Session Duration**: Check 'Voice Sessions Over Time' for expected duration\n3. **No Audio Failures**: Confirm 'Audio Publish Failures' shows 0\n4. **Clean Disconnect**: 'Room Disconnect Reasons' should show 'normal'\n\n### Expected Patterns\n- Room join: single spike on 'Successful Joins'\n- Session: 2-5 minutes duration\n- Outcome: 'success' or 'farewell' in Voice Sessions panel"
+        },
+        "transparent": true,
+        "gridPos": {"h": 6, "w": 12, "x": 0, "y": 32}
+      },
+      {
+        "id": 13,
+        "title": "Reconnect Verification Panel",
+        "type": "text",
+        "options": {
+          "content": "## Reconnect Test Checklist\n\nDuring a reconnect test (WiFi → 4G → WiFi):\n\n1. **Reconnection Attempts**: 'Reconnection Activity' panel shows spikes\n2. **Success Rate**: Green line (success) should follow orange (attempt)\n3. **No Escalation**: 'Escalation Rate' should stay below 10%\n4. **Session Continuity**: 'Active Voice Sessions' should not drop to 0\n\n### Alert Thresholds\n- >3 reconnection attempts: Check network stability\n- >30s without reconnect success: Verify TURN server\n- Session dropped: Check LiveKit server logs"
+        },
+        "transparent": true,
+        "gridPos": {"h": 6, "w": 12, "x": 12, "y": 32}
       }
     ]
-  }
+  },
+  "overwrite": true
 }
