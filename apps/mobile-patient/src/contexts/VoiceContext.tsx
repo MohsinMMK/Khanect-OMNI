@@ -1,6 +1,12 @@
 import React, { createContext, useContext, useMemo, useCallback } from 'react';
 import { useVoiceStore } from '../stores/voiceStore';
-import type { ConnectionState, UISessionState, VoiceError, BookingPayload } from '../types/voice';
+import type { 
+  ConnectionState, 
+  UISessionState, 
+  VoiceError, 
+  BookingPayload,
+  VoiceAvailabilityState,
+} from '../types/voice';
 import { 
   useEmergency, 
   EmergencyState, 
@@ -16,6 +22,8 @@ interface VoiceContextValue {
   isReady: boolean;
   isConnected: boolean;
   isReconnecting: boolean;
+  isAvailable: boolean;
+  availability: VoiceAvailabilityState;
 
   // States
   connectionState: ConnectionState;
@@ -60,6 +68,10 @@ interface VoiceProviderProps {
   connect: () => void;
   disconnect: () => void;
   reconnect: () => void;
+  isConnected: boolean;
+  error: Error | null;
+  isAvailable: boolean;
+  availability: VoiceAvailabilityState;
   transcript: string;
   booking: BookingPayload | null;
 }
@@ -67,7 +79,11 @@ interface VoiceProviderProps {
 export function VoiceProvider({
   children,
   connect,
+  disconnect,
   reconnect,
+  isConnected,
+  isAvailable,
+  availability,
   transcript,
   booking,
 }: VoiceProviderProps) {
@@ -92,21 +108,22 @@ export function VoiceProvider({
   } = useEmergency();
 
   const isReady = connectionState === 'ready';
-  const isConnected = connectionState === 'connected' || connectionState === 'ready';
+  const isActuallyConnected = isConnected || connectionState === 'connected' || connectionState === 'ready';
 
   // Disconnect with emergency cleanup
   const disconnectWithCleanup = useCallback(() => {
-    // Call original disconnect (would be passed from useVoiceRoom)
-    // disconnect();
+    disconnect();
     resetEmergency();
-  }, [resetEmergency]);
+  }, [disconnect, resetEmergency]);
 
   const value = useMemo(
     () => ({
       sessionId,
       isReady,
-      isConnected,
+      isConnected: isActuallyConnected,
       isReconnecting: reconnection.isReconnecting,
+      isAvailable,
+      availability,
       connectionState,
       sessionState,
       error,
@@ -134,8 +151,10 @@ export function VoiceProvider({
     [
       sessionId,
       isReady,
-      isConnected,
+      isActuallyConnected,
       reconnection.isReconnecting,
+      isAvailable,
+      availability,
       connectionState,
       sessionState,
       error,
@@ -177,5 +196,11 @@ export function useVoice(): VoiceContextValue {
 // Hook for components that only need to check if voice is available
 export function useVoiceAvailable(): boolean {
   const context = useContext(VoiceContext);
-  return context?.isReady ?? false;
+  return context?.isAvailable ?? false;
+}
+
+// Hook to get full availability state including handoff info
+export function useVoiceAvailability(): VoiceAvailabilityState | null {
+  const context = useContext(VoiceContext);
+  return context?.availability ?? null;
 }

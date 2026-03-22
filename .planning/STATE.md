@@ -3,13 +3,13 @@ gsd_state_version: 1.0
 milestone: v2.17
 milestone_name: Production Auth, Voice & ABDM
 status: executing
-stopped_at: Phase 20 - Plan 20-02 complete
-last_updated: "2026-03-22T15:52:00.800Z"
+stopped_at: Phase 20 - Plan 20-03 complete
+last_updated: "2026-03-22T15:55:00.800Z"
 progress:
   total_phases: 5
   completed_phases: 1
   total_plans: 8
-  completed_plans: 6
+  completed_plans: 7
 ---
 
 # Session State
@@ -77,6 +77,21 @@ Phase 21 (independent - can run after 19 or in parallel)
   - Deploy workflows wired with LIVEKIT_* secrets
   - Hardened livekit_config.go with comprehensive tests
   - Commits: `1f8e48521`, `ba1306945`, `d1f083c14`, `1c845b823`
+- 2026-03-22: **Plan 20-03 complete** - LiveKit plus backend metrics wiring, scrape rules, and Grafana artifacts
+  - Wired Prometheus collector when AGENT_PROMETHEUS_ENABLED
+  - Added LiveKit-specific metrics (room joins, disconnects, reconnects, audio failures)
+  - Created prometheus-scrape.yaml, alerts.yaml, livekit-dashboard.json
+  - Created operator smoke checklist with Android-first validation
+  - Commits: `95f38bb95`, `97396a73d`, `8332285a5`
+
+## Plan 20-03 Decisions
+
+| Decision | Rationale |
+|----------|-----------|
+| Use gobreaker.State in interface | Fixes interface mismatch with circuit breaker library |
+| Hash tenant IDs in metrics | Privacy compliance consistent with Phase 13 |
+| Combined media+app dashboard | One view for operators during incidents |
+| Audio publish failures as critical | Direct patient impact if TTS fails |
 
 ## Plan 20-02 Decisions
 
@@ -102,6 +117,6 @@ Phase 21 (independent - can run after 19 or in parallel)
 
 ## Session
 
-**Last Date:** 2026-03-22T15:52:00.800Z
-**Stopped At:** Phase 20 - Plan 20-02 complete
-**Resume File:** .planning/phases/20-livekit-cloud-production/20-03-PLAN.md (next: LiveKit metrics wiring and Grafana integration)
+**Last Date:** 2026-03-22T15:55:00.800Z
+**Stopped At:** Phase 20 - Plan 20-03 complete
+**Resume File:** .planning/phases/20-livekit-cloud-production/20-04-PLAN.md (next: Mobile fallback UX and Android device evidence)

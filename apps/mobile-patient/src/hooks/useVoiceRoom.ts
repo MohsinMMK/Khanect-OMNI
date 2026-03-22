@@ -11,13 +11,17 @@ import {
 import { useVoiceStore } from '../stores/voiceStore';
 import { getValidAccessToken } from '../lib/auth/token';
 import { AUDIO_CONFIG } from '../config/audio';
+import { voiceAnalytics } from '../lib/analytics/voice';
 import type {
   VoiceTokenResponse,
+  VoiceTokenErrorResponse,
   DataMessage,
   StateChangePayload,
   ErrorPayload,
   EmergencyPayload,
   BookingPayload,
+  VoiceAvailabilityState,
+  VoiceAvailabilityCode,
 } from '../types/voice';
 
 export interface UseVoiceRoomReturn {
@@ -25,6 +29,8 @@ export interface UseVoiceRoomReturn {
   disconnect: () => void;
   reconnect: () => Promise<void>;
   isConnected: boolean;
+  isAvailable: boolean;
+  availability: VoiceAvailabilityState;
   error: Error | null;
   booking: BookingPayload | null;
   transcript: string;
@@ -39,15 +45,72 @@ function getApiBaseUrl(): string {
   );
 }
 
+// Parse availability error from HTTP response
+function parseAvailabilityError(status: number, data: unknown): VoiceAvailabilityState {
+  const defaultUnavailable: VoiceAvailabilityState = {
+    isAvailable: false,
+    code: 'VOICE_UNAVAILABLE',
+    message: 'Voice service is temporarily unavailable. Please try again.',
+    retryable: true,
+    handoffRequired: false,
+  };
+
+  if (status === 401 || status === 403) {
+    return {
+      isAvailable: false,
+      code: 'AUTH_REQUIRED',
+      message: 'Please log in to use voice assistant.',
+      retryable: false,
+      handoffRequired: false,
+    };
+  }
+
+  if (status === 429) {
+    return {
+      isAvailable: false,
+      code: 'RATE_LIMITED',
+      message: 'Too many voice requests. Please wait a moment.',
+      retryable: true,
+      handoffRequired: false,
+    };
+  }
+
+  // Try to parse structured error response
+  const errorResponse = data as VoiceTokenErrorResponse | undefined;
+  if (errorResponse?.error?.code) {
+    const code = errorResponse.error.code;
+    const handoffOptions = errorResponse.error.handoff_options || [];
+    
+    return {
+      isAvailable: false,
+      code,
+      message: errorResponse.error.message || defaultUnavailable.message,
+      retryable: errorResponse.error.recoverable ?? true,
+      handoffRequired: code === 'HANDOFF_REQUIRED' || code === 'VOICE_NOT_ENABLED',
+      handoffOptions,
+    };
+  }
+
+  return defaultUnavailable;
+}
+
 export function useVoiceRoom(): UseVoiceRoomReturn {
   const roomRef = useRef<Room | null>(null);
   const reconnectAttemptRef = useRef(0);
-  const maxReconnectAttempts = 6;
+  const maxReconnectAttempts = 3; // Reduced from 6 for faster handoff decision
   const isManualDisconnectRef = useRef(false);
+  const isReconnectingRef = useRef(false);
 
   const [error, setLocalError] = useState<Error | null>(null);
   const [booking, setBooking] = useState<BookingPayload | null>(null);
   const [transcript, setTranscript] = useState('');
+  const [availability, setAvailability] = useState<VoiceAvailabilityState>({
+    isAvailable: true,
+    code: null,
+    message: '',
+    retryable: true,
+    handoffRequired: false,
+  });
 
   const {
     setSessionId,
@@ -62,6 +125,7 @@ export function useVoiceRoom(): UseVoiceRoomReturn {
     setEmergencyFlag,
     setLanguage,
     setBookingId,
+    setAvailability: setStoreAvailability,
   } = useVoiceStore();
 
   // Fetch LiveKit token from backend
@@ -80,13 +144,28 @@ export function useVoiceRoom(): UseVoiceRoomReturn {
       });
 
       if (!res.ok) {
-        const text = await res.text().catch(() => 'Unknown error');
-        throw new Error(`Voice token request failed (${res.status}): ${text}`);
+        const data = await res.json().catch(() => undefined);
+        const availabilityState = parseAvailabilityError(res.status, data);
+        setAvailability(availabilityState);
+        setStoreAvailability(availabilityState);
+        
+        throw new Error(availabilityState.message);
       }
+
+      // Reset availability on success
+      const successState: VoiceAvailabilityState = {
+        isAvailable: true,
+        code: null,
+        message: '',
+        retryable: true,
+        handoffRequired: false,
+      };
+      setAvailability(successState);
+      setStoreAvailability(successState);
 
       return res.json();
     },
-    [],
+    [setStoreAvailability]
   );
 
   // Handle data channel messages from the agent
@@ -141,7 +220,21 @@ export function useVoiceRoom(): UseVoiceRoomReturn {
               message: ep.message,
               timestamp: Date.now(),
             });
+            
+            // Track recoverable errors for analytics
+            voiceAnalytics.trackEvent('voice_error', {
+              code: ep.code,
+              recoverable: ep.recoverable,
+            });
+            
             if (!ep.recoverable) {
+              // Unrecoverable error - require handoff
+              setAvailability(prev => ({
+                ...prev,
+                isAvailable: false,
+                code: 'HANDOFF_REQUIRED' as VoiceAvailabilityCode,
+                handoffRequired: true,
+              }));
               disconnect();
             }
             break;
@@ -150,6 +243,7 @@ export function useVoiceRoom(): UseVoiceRoomReturn {
           case 'emergency': {
             const em = message.payload as EmergencyPayload;
             setEmergencyFlag(true);
+            voiceAnalytics.trackEvent('emergency_detected', { reason: em.reason });
             console.error('Emergency detected:', em.reason);
             break;
           }
@@ -158,11 +252,25 @@ export function useVoiceRoom(): UseVoiceRoomReturn {
             const bp = message.payload as BookingPayload;
             setBookingId(bp.bookingId);
             setBooking(bp);
+            voiceAnalytics.trackEvent('booking_received', { 
+              department: bp.department,
+              hasDoctor: !!bp.doctorName,
+            });
+            break;
+          }
+
+          case 'availability': {
+            const av = message.payload as VoiceAvailabilityState;
+            setAvailability(av);
+            setStoreAvailability(av);
             break;
           }
         }
       } catch (err) {
         console.error('Failed to parse data message:', err);
+        voiceAnalytics.trackEvent('data_message_parse_error', {
+          error: err instanceof Error ? err.message : 'Unknown',
+        });
       }
     },
     [
@@ -172,7 +280,8 @@ export function useVoiceRoom(): UseVoiceRoomReturn {
       setError,
       setEmergencyFlag,
       setBookingId,
-    ],
+      setStoreAvailability,
+    ]
   );
 
   // Connect to LiveKit room
@@ -185,8 +294,10 @@ export function useVoiceRoom(): UseVoiceRoomReturn {
     }
 
     isManualDisconnectRef.current = false;
+    isReconnectingRef.current = false;
     setLocalError(null);
     setConnectionState('connecting');
+    voiceAnalytics.trackEvent('voice_connect_start');
 
     try {
       const tokenResponse = await fetchVoiceToken();
@@ -201,29 +312,54 @@ export function useVoiceRoom(): UseVoiceRoomReturn {
       room.on(RoomEvent.Connected, () => {
         resetReconnection();
         reconnectAttemptRef.current = 0;
+        isReconnectingRef.current = false;
         setConnectionState('connected');
+        voiceAnalytics.trackEvent('voice_connected', {
+          roomName: tokenResponse.room_name,
+        });
       });
 
-      room.on(RoomEvent.Disconnected, () => {
+      room.on(RoomEvent.Disconnected, (reason?: string) => {
         setConnectionState('disconnected');
         setSessionState('idle');
 
+        voiceAnalytics.trackEvent('voice_disconnected', { reason: reason || 'unknown' });
+
+        // Only auto-reconnect if not manually disconnected and not already reconnecting
         if (
           !isManualDisconnectRef.current &&
+          !isReconnectingRef.current &&
           reconnectAttemptRef.current < maxReconnectAttempts
         ) {
           attemptReconnect();
+        } else if (reconnectAttemptRef.current >= maxReconnectAttempts) {
+          // Max reconnection attempts reached - require handoff
+          setAvailability(prev => ({
+            ...prev,
+            isAvailable: false,
+            code: 'HANDOFF_REQUIRED',
+            message: 'Voice connection lost. Please contact reception for assistance.',
+            retryable: false,
+            handoffRequired: true,
+          }));
+          voiceAnalytics.trackEvent('voice_max_reconnect_reached');
         }
       });
 
       room.on(RoomEvent.Reconnecting, () => {
+        isReconnectingRef.current = true;
         startReconnecting();
+        voiceAnalytics.trackEvent('voice_reconnecting', {
+          attempt: reconnectAttemptRef.current + 1,
+        });
       });
 
       room.on(RoomEvent.Reconnected, () => {
         resetReconnection();
+        isReconnectingRef.current = false;
         setConnectionState('ready');
         setSessionState('listening');
+        voiceAnalytics.trackEvent('voice_reconnected');
       });
 
       room.on(
@@ -270,6 +406,9 @@ export function useVoiceRoom(): UseVoiceRoomReturn {
         message: connectError.message,
         timestamp: Date.now(),
       });
+      voiceAnalytics.trackEvent('voice_connect_error', {
+        error: connectError.message,
+      });
     }
   }, [
     fetchVoiceToken,
@@ -282,7 +421,7 @@ export function useVoiceRoom(): UseVoiceRoomReturn {
     startReconnecting,
   ]);
 
-  // Exponential backoff reconnection
+  // Exponential backoff reconnection with bounded degraded retry
   const attemptReconnect = useCallback(() => {
     if (reconnectAttemptRef.current >= maxReconnectAttempts) {
       setError({
@@ -294,14 +433,21 @@ export function useVoiceRoom(): UseVoiceRoomReturn {
     }
 
     reconnectAttemptRef.current++;
+    isReconnectingRef.current = true;
     incrementReconnectionAttempt();
     startReconnecting();
 
+    // Use shorter delays for first attempts, then faster handoff decision
     const delay = Math.min(
-      1000 * Math.pow(2, reconnectAttemptRef.current - 1),
-      32000,
+      1000 * Math.pow(1.5, reconnectAttemptRef.current - 1), // Gentler exponential
+      8000, // Cap at 8 seconds instead of 32 for faster handoff
     );
     setNextRetryIn(delay);
+
+    voiceAnalytics.trackEvent('voice_reconnect_scheduled', {
+      attempt: reconnectAttemptRef.current,
+      delayMs: delay,
+    });
 
     setTimeout(() => {
       connect();
@@ -317,6 +463,7 @@ export function useVoiceRoom(): UseVoiceRoomReturn {
   // Disconnect
   const disconnect = useCallback(() => {
     isManualDisconnectRef.current = true;
+    isReconnectingRef.current = false;
 
     if (roomRef.current) {
       roomRef.current.disconnect();
@@ -329,10 +476,14 @@ export function useVoiceRoom(): UseVoiceRoomReturn {
     setSessionState('idle');
     setTranscript('');
     setBooking(null);
+    voiceAnalytics.trackEvent('voice_disconnect');
   }, [resetReconnection, setConnectionState, setSessionState]);
 
-  // Manual reconnect
+  // Manual reconnect - full reset and reconnect
   const reconnect = useCallback(async (): Promise<void> => {
+    voiceAnalytics.trackEvent('voice_manual_reconnect');
+    reconnectAttemptRef.current = 0;
+    isReconnectingRef.current = false;
     disconnect();
     await new Promise((resolve) => setTimeout(resolve, 100));
     await connect();
@@ -356,6 +507,8 @@ export function useVoiceRoom(): UseVoiceRoomReturn {
     disconnect,
     reconnect,
     isConnected,
+    isAvailable: availability.isAvailable,
+    availability,
     error,
     booking,
     transcript,
