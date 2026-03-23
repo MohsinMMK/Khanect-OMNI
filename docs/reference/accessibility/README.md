@@ -77,16 +77,14 @@ pnpm --filter @khanect/web run typecheck
 
 # Guardrail that blocks raw accent palettes in app source
 pnpm --filter @khanect/web exec vitest run src/features/settings/hooks/useColorTheme.test.ts
+
+# Shared UI audits
+pnpm --filter @khanect/web run audit:shadcn
+pnpm --filter @khanect/web run audit:hardcoded
+pnpm --filter @khanect/web run lint:layout
 ```
 
-```bash
-# Legacy heuristic helpers from repo root
-node scripts/audit-shadcn-compliance.mjs
-node scripts/audit-hardcoded-values.mjs
-node scripts/check-layout-spacing.mjs
-```
-
-> **Note:** Dedicated `audit:a11y` and `audit:contrast` scripts are not implemented. The repo-root helper scripts above still reflect some legacy frontend assumptions, so treat them as heuristics and confirm accessibility with browser dev tools, keyboard testing, and screen readers.
+> **Note:** Dedicated `audit:a11y` and `audit:contrast` scripts are not implemented. Use the checks above plus browser dev tools, keyboard testing, and screen readers.
 
 ## Related Documentation
 

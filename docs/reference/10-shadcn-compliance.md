@@ -68,17 +68,10 @@ Use this guide when updating shared UI primitives or reviewing feature markup ag
 pnpm --filter @khanect/web run lint
 pnpm --filter @khanect/web run typecheck
 pnpm --filter @khanect/web exec vitest run src/features/settings/hooks/useColorTheme.test.ts
+pnpm --filter @khanect/web run audit:shadcn
+pnpm --filter @khanect/web run audit:hardcoded
+pnpm --filter @khanect/web run lint:layout
 ```
-
-## Legacy Heuristic Scripts
-
-```bash
-node scripts/audit-shadcn-compliance.mjs
-node scripts/audit-hardcoded-values.mjs
-node scripts/check-layout-spacing.mjs
-```
-
-These repo-root scripts are still useful for broad scans, but they currently encode some legacy layout and path assumptions. Do not treat them as authoritative pass/fail gates for the live frontend.
 
 ## Review Checklist
 

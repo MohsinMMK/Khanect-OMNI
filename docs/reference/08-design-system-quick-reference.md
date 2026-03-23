@@ -107,12 +107,10 @@ pnpm --filter @khanect/web run typecheck
 pnpm --filter @khanect/web exec vitest run
 pnpm --filter @khanect/web run build
 pnpm --filter @khanect/web exec vitest run src/features/settings/hooks/useColorTheme.test.ts
-node scripts/audit-shadcn-compliance.mjs
-node scripts/audit-hardcoded-values.mjs
-node scripts/check-layout-spacing.mjs
+pnpm --filter @khanect/web run lint:layout
+pnpm --filter @khanect/web run audit:shadcn
+pnpm --filter @khanect/web run audit:hardcoded
 ```
-
-The three `node scripts/*` commands are legacy heuristic helpers that currently assume some older frontend structure. Use them for broad scans, not as release gates.
 
 ## File Locations
 

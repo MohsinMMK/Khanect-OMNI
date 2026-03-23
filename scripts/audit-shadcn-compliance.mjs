@@ -6,13 +6,14 @@
  * Run with: node scripts/audit-shadcn-compliance.mjs
  */
 
-import { readFileSync, readdirSync, statSync } from 'fs'
-import { join, extname } from 'path'
+import { readFileSync, readdirSync, statSync } from 'node:fs'
+import { join, extname } from 'node:path'
+import { resolveWebSrcPath, toRepoRelativePath } from './lib/frontend-audit-paths.mjs'
 
 const TARGET_DIRS = [
-  'apps/web/src/components',
-  'apps/web/src/features',
-  'apps/web/src/app',
+  resolveWebSrcPath('components'),
+  resolveWebSrcPath('features'),
+  resolveWebSrcPath('app'),
 ]
 
 const FILE_EXTENSIONS = ['.tsx', '.ts']
@@ -125,7 +126,7 @@ function scanFile(filePath) {
         }
         
         issues.push({
-          file: filePath,
+          file: toRepoRelativePath(filePath),
           line: index + 1,
           severity,
           rule: name,

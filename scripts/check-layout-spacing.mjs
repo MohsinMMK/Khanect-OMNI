@@ -6,25 +6,22 @@
  * and follow the UniversalLayout pattern.
  */
 
-import { readFileSync, readdirSync } from 'fs'
-import { join } from 'path'
+import { readFileSync, readdirSync } from 'node:fs'
+import { join } from 'node:path'
+import { resolveWebSrcPath } from './lib/frontend-audit-paths.mjs'
 
-const LAYOUT_DIR = 'apps/web/src/components/shared/layout'
+const LAYOUT_DIR = resolveWebSrcPath('components', 'shared', 'layout')
 const STANDARD_PADDING = 'p-4'
 const CSS_VAR_PADDING = 'var(--layout-content-gap)'
 
-// Layout files that must have consistent padding
+// The live web shell centralizes page padding in UniversalLayout.
 const REQUIRED_LAYOUT_FILES = [
-  'AppShell.tsx',
-  'ProviderAppShell.tsx', 
-  'FacilitiesAppShell.tsx',
-  'FulfillmentAppShell.tsx',
   'UniversalLayout.tsx',
 ]
 
-// Layout files that are exempt (different layout patterns)
+// Layout files that intentionally use other composition patterns.
 const EXEMPT_LAYOUT_FILES = [
-  'AnalyticsLayout.tsx',  // Tab layout, not shell
+  'AnalyticsLayout.tsx',
 ]
 
 const errors = []
