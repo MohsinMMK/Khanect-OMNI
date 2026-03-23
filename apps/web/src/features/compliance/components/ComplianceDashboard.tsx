@@ -51,9 +51,9 @@ export function ComplianceDashboard() {
 
   if (error) {
     return (
-      <div className="rounded-2xl border border-red-200 bg-red-50 p-6">
-        <h2 className="text-lg font-semibold text-red-800 mb-2">Error loading compliance data</h2>
-        <p className="text-sm text-red-700">{error}</p>       
+      <div className="rounded-2xl border border-destructive/20 bg-destructive/10 p-6">
+        <h2 className="mb-2 text-lg font-semibold text-destructive">Error loading compliance data</h2>
+        <p className="text-sm text-destructive/90">{error}</p>       
       </div>
     )
   }
@@ -66,10 +66,10 @@ export function ComplianceDashboard() {
     )
   }
 
-  const scoreColor = overview.overall_score >= 80 ? 'text-emerald-600' :
-                     overview.overall_score >= 50 ? 'text-amber-600' : 'text-red-600'
-  const scoreBg = overview.overall_score >= 80 ? 'bg-emerald-50' :
-                  overview.overall_score >= 50 ? 'bg-amber-50' : 'bg-red-50'
+  const scoreColor = overview.overall_score >= 80 ? 'text-success' :
+                     overview.overall_score >= 50 ? 'text-warning' : 'text-destructive'
+  const scoreBg = overview.overall_score >= 80 ? 'bg-success/10' :
+                  overview.overall_score >= 50 ? 'bg-warning/10' : 'bg-destructive/10'
 
   return (
     <div className="space-y-6">
@@ -167,7 +167,7 @@ export function ComplianceDashboard() {
               <Bell className="h-4 w-4 text-muted-foreground" />
               Active Compliance Alerts
               {alerts.length > 0 && (
-                <span className="ml-1 px-1.5 py-0.5 bg-red-100 text-red-700 rounded-full text-[10px] font-bold">
+                <span className="ml-1 rounded-full bg-destructive/10 px-1.5 py-0.5 text-[10px] font-bold text-destructive">
                   {alerts.length}
                 </span>
               )}
@@ -184,7 +184,7 @@ export function ComplianceDashboard() {
             <AlertConfiguration />
           ) : alerts.length === 0 ? (
             <div className="py-8 text-center">
-              <div className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-emerald-50 text-emerald-600 mb-2">
+              <div className="mb-2 inline-flex h-10 w-10 items-center justify-center rounded-full bg-success/10 text-success">
                 <CheckCircle className="h-6 w-6" />
               </div>
               <p className="text-sm text-muted-foreground">No active compliance alerts.</p>
@@ -193,14 +193,14 @@ export function ComplianceDashboard() {
             <div className="space-y-3 max-h-[400px] overflow-y-auto pr-1">
               {alerts.map((alert) => (
                 <div key={alert.id} className={`p-3 rounded-xl border border-border flex items-start justify-between gap-3 ${
-                  alert.severity === 'critical' ? 'bg-red-50/30' :
-                  alert.severity === 'warning' ? 'bg-amber-50/30' : 'bg-blue-50/30'
+                  alert.severity === 'critical' ? 'bg-destructive/5' :
+                  alert.severity === 'warning' ? 'bg-warning/5' : 'bg-info/5'
                 }`}>
                   <div className="flex-1">
                     <div className="flex items-center gap-2 mb-1">
                       <span className={`h-2 w-2 rounded-full ${
-                        alert.severity === 'critical' ? 'bg-red-500' :
-                        alert.severity === 'warning' ? 'bg-amber-500' : 'bg-blue-500'
+                        alert.severity === 'critical' ? 'bg-destructive' :
+                        alert.severity === 'warning' ? 'bg-warning' : 'bg-info'
                       }`} />
                       <p className="text-sm font-semibold text-foreground">{alert.title}</p>
                     </div>
@@ -211,7 +211,7 @@ export function ComplianceDashboard() {
                   </div>
                   <button
                     onClick={() => handleResolveAlert(alert.id)}
-                    className="p-1.5 text-muted-foreground hover:text-emerald-600 hover:bg-emerald-50 rounded-lg transition-colors"
+                    className="rounded-lg p-1.5 text-muted-foreground transition-colors hover:bg-success/10 hover:text-success"
                     title="Mark as Resolved"
                   >
                     <CheckCircle className="h-4 w-4" />       
@@ -249,9 +249,9 @@ export function ComplianceDashboard() {
                   </div>
                   <div className="text-right">
                     <span className={`inline-flex items-center px-2 py-0.5 rounded text-xs font-medium ${
-                      audit.status === 'completed' ? 'bg-emerald-100 text-emerald-700' :
-                      audit.status === 'failed' ? 'bg-red-100 text-red-700' :
-                      'bg-amber-100 text-amber-700'
+                      audit.status === 'completed' ? 'bg-success/10 text-success' :
+                      audit.status === 'failed' ? 'bg-destructive/10 text-destructive' :
+                      'bg-warning/10 text-warning'
                     }`}>
                       {audit.status}
                     </span>

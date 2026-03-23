@@ -294,7 +294,7 @@ export function RightSidebarDrawer({ persona }: RightSidebarDrawerProps) {
               "h-8 w-8 rounded-md",
               "transition-colors",
               isClinicalCopilotActive
-                ? "bg-emerald-100 text-emerald-700"
+                ? "bg-primary/10 text-primary"
                 : "text-muted-foreground hover:bg-muted hover:text-foreground"
             )}
             title={isClinicalCopilotActive ? "Close clinical copilot" : "Open clinical copilot"}
@@ -313,7 +313,7 @@ export function RightSidebarDrawer({ persona }: RightSidebarDrawerProps) {
               "h-8 w-8 rounded-md",
               "transition-colors",
               isBillingCopilotActive
-                ? "bg-sky-100 text-sky-700"
+                ? "bg-chart-2/15 text-chart-2"
                 : "text-muted-foreground hover:bg-muted hover:text-foreground"
             )}
             title={isBillingCopilotActive ? "Close billing copilot" : "Open billing copilot"}
@@ -332,7 +332,7 @@ export function RightSidebarDrawer({ persona }: RightSidebarDrawerProps) {
               "h-8 w-8 rounded-md",
               "transition-colors",
               isComplianceCopilotActive
-                ? "bg-indigo-100 text-indigo-700"
+                ? "bg-chart-3/15 text-chart-3"
                 : "text-muted-foreground hover:bg-muted hover:text-foreground"
             )}
             title={isComplianceCopilotActive ? "Close compliance copilot" : "Open compliance copilot"}

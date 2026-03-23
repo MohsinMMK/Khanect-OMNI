@@ -14,9 +14,9 @@ interface DPDPMetricsPanelProps {
 
 export function DPDPMetricsPanel({ metrics, totalPatients }: DPDPMetricsPanelProps) {
   const statusConfig = {
-    compliant: { icon: CheckCircle2, color: 'text-emerald-600', bg: 'bg-emerald-50', border: 'border-emerald-200' },
-    non_compliant: { icon: XCircle, color: 'text-red-600', bg: 'bg-red-50', border: 'border-red-200' },
-    partial: { icon: AlertCircle, color: 'text-amber-600', bg: 'bg-amber-50', border: 'border-amber-200' },
+    compliant: { icon: CheckCircle2, color: 'text-success', bg: 'bg-success/10', border: 'border-success/20' },
+    non_compliant: { icon: XCircle, color: 'text-destructive', bg: 'bg-destructive/10', border: 'border-destructive/20' },
+    partial: { icon: AlertCircle, color: 'text-warning', bg: 'bg-warning/10', border: 'border-warning/20' },
   }
 
   const config = statusConfig[metrics.overall_status]
@@ -48,8 +48,8 @@ export function DPDPMetricsPanel({ metrics, totalPatients }: DPDPMetricsPanelPro
         <div className="w-full bg-muted rounded-full h-2">
           <div 
             className={`h-2 rounded-full ${
-              metrics.compliance_rate >= 80 ? 'bg-emerald-500' : 
-              metrics.compliance_rate >= 50 ? 'bg-amber-500' : 'bg-red-500'
+              metrics.compliance_rate >= 80 ? 'bg-success' : 
+              metrics.compliance_rate >= 50 ? 'bg-warning' : 'bg-destructive'
             }`}
             style={{ width: `${metrics.compliance_rate}%` }}
           />

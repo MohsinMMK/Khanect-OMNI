@@ -337,7 +337,7 @@ export function MonthlyOverviewChart({ className }: MonthlyOverviewChartProps) {
             <span className="text-2xl font-bold tracking-tight">
               {displayValue.toLocaleString('en-IN')}/{TARGET / 1000}K
             </span>
-            <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[11px] font-medium text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400">
+            <span className="rounded-full bg-primary/10 px-2 py-0.5 text-[11px] font-medium text-primary">
               {targetPct}% ▲
             </span>
           </div>

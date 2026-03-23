@@ -59,7 +59,7 @@ export function ClinicalWorklistPanel({
             onClick={handleOpenClinicalCopilot}
             disabled={!selectedPatient}
             aria-label={selectedPatient ? `Open clinical copilot for ${selectedPatient.name}` : 'Open clinical copilot'}
-            className="inline-flex items-center justify-center gap-2 rounded-full border border-emerald-200 bg-emerald-50 px-4 py-2 text-sm font-medium text-emerald-700 transition-colors hover:bg-emerald-100 disabled:cursor-not-allowed disabled:opacity-60"
+            className="inline-flex items-center justify-center gap-2 rounded-full border border-primary/20 bg-primary/10 px-4 py-2 text-sm font-medium text-primary transition-colors hover:bg-primary/15 disabled:cursor-not-allowed disabled:opacity-60"
           >
             <Sparkles className="h-4 w-4" />
             Open clinical copilot

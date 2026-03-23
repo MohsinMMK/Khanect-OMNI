@@ -38,7 +38,7 @@ export function ProviderClinicalCopilotSidebar({
       <div className="border-b border-border px-6 py-5">
         <div className="flex items-start justify-between gap-4">
           <div className="flex flex-col gap-2">
-            <div className="inline-flex w-fit items-center gap-2 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-medium text-emerald-700">
+            <div className="inline-flex w-fit items-center gap-2 rounded-full border border-primary/20 bg-primary/10 px-3 py-1 text-xs font-medium text-primary">
               <Sparkles className="h-3.5 w-3.5" />
               Clinical copilot
             </div>
@@ -125,12 +125,12 @@ export function ProviderClinicalCopilotSidebar({
           </div>
         </section>
 
-        <section className="flex flex-col gap-3 rounded-2xl border border-amber-200 bg-amber-50 p-5 shadow-soft">
-          <div className="flex items-center gap-2 text-sm font-medium text-amber-800">
+        <section className="flex flex-col gap-3 rounded-2xl border border-warning/20 bg-warning/10 p-5 shadow-soft">
+          <div className="flex items-center gap-2 text-sm font-medium text-warning-foreground">
             <AlertCircle className="h-4 w-4" />
             Clinical guardrails
           </div>
-          <div className="grid gap-2 text-sm text-amber-900">
+          <div className="grid gap-2 text-sm text-warning-foreground/90">
             <p>Use the copilot for summaries, follow-up drafting, and context review.</p>
             <p>Medication and diagnosis decisions still require provider judgment and chart verification.</p>
           </div>

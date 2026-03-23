@@ -50,8 +50,8 @@ export function ABDMStatusPanel({ metrics }: ABDMStatusPanelProps) {
         <div className="w-full bg-muted rounded-full h-2">
           <div 
             className={`h-2 rounded-full ${
-              metrics.linkage_rate >= 80 ? 'bg-emerald-500' : 
-              metrics.linkage_rate >= 50 ? 'bg-amber-500' : 'bg-red-500'
+              metrics.linkage_rate >= 80 ? 'bg-success' : 
+              metrics.linkage_rate >= 50 ? 'bg-warning' : 'bg-destructive'
             }`}
             style={{ width: `${metrics.linkage_rate}%` }}
           />

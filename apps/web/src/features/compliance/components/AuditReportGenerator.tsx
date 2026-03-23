@@ -126,8 +126,8 @@ export function AuditReportGenerator() {
         </div>
 
         {error && (
-          <div className="rounded-xl bg-red-50 border border-red-200 p-3">
-            <p className="text-sm text-red-700">{error}</p>
+          <div className="rounded-xl border border-destructive/20 bg-destructive/10 p-3">
+            <p className="text-sm text-destructive">{error}</p>
           </div>
         )}
 
@@ -149,8 +149,8 @@ export function AuditReportGenerator() {
                   {result.findings.slice(0, 5).map((finding, idx) => (
                     <li key={idx} className="text-xs flex items-start gap-2">
                       <span className={`inline-block w-1.5 h-1.5 rounded-full mt-1 ${
-                        finding.severity === 'high' ? 'bg-red-500' : 
-                        finding.severity === 'medium' ? 'bg-amber-500' : 'bg-blue-500'
+                        finding.severity === 'high' ? 'bg-destructive' : 
+                        finding.severity === 'medium' ? 'bg-warning' : 'bg-info'
                       }`} />
                       <span className="text-muted-foreground">{finding.description}</span>
                     </li>
@@ -170,7 +170,7 @@ export function AuditReportGenerator() {
                 <ul className="space-y-1">
                   {result.recommendations.slice(0, 3).map((rec, idx) => (
                     <li key={idx} className="text-xs text-muted-foreground flex items-start gap-2">
-                      <span className="inline-block w-1.5 h-1.5 rounded-full bg-emerald-500 mt-1" />
+                      <span className="mt-1 inline-block h-1.5 w-1.5 rounded-full bg-success" />
                       {rec}
                     </li>
                   ))}

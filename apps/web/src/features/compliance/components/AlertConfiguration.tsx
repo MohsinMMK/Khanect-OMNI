@@ -56,8 +56,8 @@ export function AlertConfiguration() {
         <div className="space-y-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
-              <div className="h-8 w-8 rounded-lg bg-blue-50 flex items-center justify-center">
-                <Shield className="h-4 w-4 text-blue-600" />
+              <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-info/10">
+                <Shield className="h-4 w-4 text-info" />
               </div>
               <div>
                 <p className="text-sm font-medium">Consent Expiry Alerts</p>
@@ -77,8 +77,8 @@ export function AlertConfiguration() {
 
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
-              <div className="h-8 w-8 rounded-lg bg-emerald-50 flex items-center justify-center">
-                <Activity className="h-4 w-4 text-emerald-600" />
+              <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-success/10">
+                <Activity className="h-4 w-4 text-success" />
               </div>
               <div>
                 <p className="text-sm font-medium">DPDP Retention Scanning</p>
@@ -89,14 +89,14 @@ export function AlertConfiguration() {
               type="checkbox" 
               checked={config.dpdpRetentionEnabled}
               onChange={(e) => setConfig({...config, dpdpRetentionEnabled: e.target.checked})}
-              className="h-4 w-4 rounded border-gray-300 text-primary focus:ring-primary"
+              className="h-4 w-4 rounded border-input text-primary focus:ring-primary"
             />
           </div>
 
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
-              <div className="h-8 w-8 rounded-lg bg-purple-50 flex items-center justify-center">
-                <Shield className="h-4 w-4 text-purple-600" />
+              <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-chart-3/15">
+                <Shield className="h-4 w-4 text-chart-3" />
               </div>
               <div>
                 <p className="text-sm font-medium">ABDM Linkage Check</p>
@@ -107,7 +107,7 @@ export function AlertConfiguration() {
               type="checkbox" 
               checked={config.abdmLinkageEnabled}
               onChange={(e) => setConfig({...config, abdmLinkageEnabled: e.target.checked})}
-              className="h-4 w-4 rounded border-gray-300 text-primary focus:ring-primary"
+              className="h-4 w-4 rounded border-input text-primary focus:ring-primary"
             />
           </div>
         </div>

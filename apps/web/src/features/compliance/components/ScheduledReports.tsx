@@ -32,7 +32,7 @@ export function ScheduledReports() {
                   <p className="text-sm font-medium">Compliance Report</p>
                   <div className="flex items-center gap-2 mt-0.5">
                     <span className={`inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-medium ${
-                      job.status === 'completed' ? 'bg-emerald-100 text-emerald-700' : 'bg-red-100 text-red-700'
+                      job.status === 'completed' ? 'bg-success/10 text-success' : 'bg-destructive/10 text-destructive'
                     }`}>
                       {job.status}
                     </span>

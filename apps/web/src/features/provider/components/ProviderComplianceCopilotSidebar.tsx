@@ -25,10 +25,10 @@ const sourceLabels: Record<ProviderComplianceCopilotContext["source"], string> =
 
 function ConsentStatusBadge({ status }: { status: string }) {
   const configs: Record<string, { bg: string; text: string; icon: typeof ShieldCheck; label: string }> = {
-    granted: { bg: "bg-emerald-100", text: "text-emerald-700", icon: ShieldCheck, label: "Consent Granted" },
-    pending: { bg: "bg-amber-100", text: "text-amber-700", icon: ShieldWarning, label: "Consent Pending" },
-    revoked: { bg: "bg-red-100", text: "text-red-700", icon: ShieldWarning, label: "Consent Revoked" },
-    expired: { bg: "bg-gray-100", text: "text-gray-700", icon: Shield, label: "Consent Expired" },
+    granted: { bg: "bg-success/10", text: "text-success", icon: ShieldCheck, label: "Consent Granted" },
+    pending: { bg: "bg-warning/10", text: "text-warning", icon: ShieldWarning, label: "Consent Pending" },
+    revoked: { bg: "bg-destructive/10", text: "text-destructive", icon: ShieldWarning, label: "Consent Revoked" },
+    expired: { bg: "bg-secondary", text: "text-secondary-foreground", icon: Shield, label: "Consent Expired" },
   }
 
   const config = configs[status] || configs.pending
@@ -44,9 +44,9 @@ function ConsentStatusBadge({ status }: { status: string }) {
 
 function DPDPStatusIndicator({ status }: { status: string }) {
   const configs: Record<string, { bg: string; text: string; label: string }> = {
-    compliant: { bg: "bg-emerald-100", text: "text-emerald-700", label: "DPDP Compliant" },
-    non_compliant: { bg: "bg-red-100", text: "text-red-700", label: "DPDP Non-Compliant" },
-    partial: { bg: "bg-amber-100", text: "text-amber-700", label: "DPDP Partial" },
+    compliant: { bg: "bg-success/10", text: "text-success", label: "DPDP Compliant" },
+    non_compliant: { bg: "bg-destructive/10", text: "text-destructive", label: "DPDP Non-Compliant" },
+    partial: { bg: "bg-warning/10", text: "text-warning", label: "DPDP Partial" },
   }
 
   const config = configs[status] || configs.partial
@@ -62,7 +62,7 @@ function DPDPStatusIndicator({ status }: { status: string }) {
 function ABDMStatusIndicator({ linked, status }: { linked: boolean; status: string }) {
   if (!linked) {
     return (
-      <div className="inline-flex items-center gap-2 rounded-full bg-gray-100 px-3 py-1.5 text-xs font-medium text-gray-700">
+      <div className="inline-flex items-center gap-2 rounded-full bg-secondary px-3 py-1.5 text-xs font-medium text-secondary-foreground">
         <Shield className="h-3.5 w-3.5" />
         ABDM Not Linked
       </div>
@@ -70,9 +70,9 @@ function ABDMStatusIndicator({ linked, status }: { linked: boolean; status: stri
   }
 
   const configs: Record<string, { bg: string; text: string; label: string }> = {
-    active: { bg: "bg-emerald-100", text: "text-emerald-700", label: "ABDM Active" },
-    inactive: { bg: "bg-gray-100", text: "text-gray-700", label: "ABDM Inactive" },
-    pending: { bg: "bg-amber-100", text: "text-amber-700", label: "ABDM Pending" },
+    active: { bg: "bg-success/10", text: "text-success", label: "ABDM Active" },
+    inactive: { bg: "bg-secondary", text: "text-secondary-foreground", label: "ABDM Inactive" },
+    pending: { bg: "bg-warning/10", text: "text-warning", label: "ABDM Pending" },
   }
 
   const config = configs[status] || configs.inactive
@@ -110,7 +110,7 @@ export function ProviderComplianceCopilotSidebar({
       <div className="border-b border-border px-6 py-5">
         <div className="flex items-start justify-between gap-4">
           <div className="flex flex-col gap-2">
-            <div className="inline-flex w-fit items-center gap-2 rounded-full border border-sky-200 bg-sky-50 px-3 py-1 text-xs font-medium text-sky-700">
+            <div className="inline-flex w-fit items-center gap-2 rounded-full border border-chart-3/20 bg-chart-3/10 px-3 py-1 text-xs font-medium text-chart-3">
               <Shield className="h-3.5 w-3.5" />
               Compliance copilot
             </div>
@@ -160,12 +160,12 @@ export function ProviderComplianceCopilotSidebar({
             <div className="h-20 bg-muted/50 rounded-lg animate-pulse" />
           </section>
         ) : error ? (
-          <section className="flex flex-col gap-3 rounded-2xl border border-red-200 bg-red-50 p-5 shadow-soft">
-            <div className="flex items-center gap-2 text-sm font-medium text-red-800">
+          <section className="flex flex-col gap-3 rounded-2xl border border-destructive/20 bg-destructive/10 p-5 shadow-soft">
+            <div className="flex items-center gap-2 text-sm font-medium text-destructive">
               <AlertCircle className="h-4 w-4" />
               Error loading compliance data
             </div>
-            <p className="text-sm text-red-700">{error}</p>
+            <p className="text-sm text-destructive/90">{error}</p>
           </section>
         ) : complianceData ? (
           <>
@@ -202,9 +202,9 @@ export function ProviderComplianceCopilotSidebar({
                 <p>Access logs: {complianceData.dpdp.access_logs_available ? "Available" : "Not available"}</p>
               </div>
               {complianceData.dpdp.findings && complianceData.dpdp.findings.length > 0 ? (
-                <div className="rounded-xl bg-amber-50 border border-amber-200 p-3">
-                  <p className="text-xs font-medium text-amber-800 mb-1">Findings:</p>
-                  <ul className="text-xs text-amber-700 list-disc list-inside">
+                <div className="rounded-xl border border-warning/20 bg-warning/10 p-3">
+                  <p className="mb-1 text-xs font-medium text-warning-foreground">Findings:</p>
+                  <ul className="list-inside list-disc text-xs text-warning-foreground/90">
                     {complianceData.dpdp.findings.map((finding, idx) => (
                       <li key={idx}>{finding}</li>
                     ))}
@@ -265,12 +265,12 @@ export function ProviderComplianceCopilotSidebar({
           </div>
         </section>
 
-        <section className="flex flex-col gap-3 rounded-2xl border border-sky-200 bg-sky-50 p-5 shadow-soft">
-          <div className="flex items-center gap-2 text-sm font-medium text-sky-800">
+        <section className="flex flex-col gap-3 rounded-2xl border border-info/20 bg-info/10 p-5 shadow-soft">
+          <div className="flex items-center gap-2 text-sm font-medium text-info-foreground">
             <Shield className="h-4 w-4" />
             Compliance notice
           </div>
-          <div className="grid gap-2 text-sm text-sky-900">
+          <div className="grid gap-2 text-sm text-info-foreground/90">
             <p>This compliance overview is for informational purposes only.</p>
             <p>For detailed compliance questions or DPDP-related requests, please contact your compliance officer.</p>
           </div>

@@ -68,7 +68,7 @@ export function ScheduleManager() {
                   <button className="p-1.5 hover:bg-muted rounded-lg text-muted-foreground">
                     <Edit className="h-4 w-4" />
                   </button>
-                  <button className="p-1.5 hover:bg-muted rounded-lg text-muted-foreground hover:text-red-600">
+                  <button className="rounded-lg p-1.5 text-muted-foreground hover:bg-muted hover:text-destructive">
                     <Trash className="h-4 w-4" />
                   </button>
                 </div>
@@ -93,7 +93,7 @@ export function ScheduleManager() {
                   <button className="p-1.5 hover:bg-muted rounded-lg text-muted-foreground">
                     <Edit className="h-4 w-4" />
                   </button>
-                  <button className="p-1.5 hover:bg-muted rounded-lg text-muted-foreground hover:text-red-600">
+                  <button className="rounded-lg p-1.5 text-muted-foreground hover:bg-muted hover:text-destructive">
                     <Trash className="h-4 w-4" />
                   </button>
                 </div>

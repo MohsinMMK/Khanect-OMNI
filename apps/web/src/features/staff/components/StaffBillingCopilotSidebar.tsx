@@ -64,7 +64,7 @@ export function StaffBillingCopilotSidebar({
         <div className="flex flex-col gap-3">
           <Badge 
             variant="secondary" 
-            className="w-fit border-sky-200 bg-sky-50 text-sky-700 hover:bg-sky-50 dark:border-sky-900 dark:bg-sky-900/30 dark:text-sky-300"
+            className="w-fit border-chart-2/20 bg-chart-2/10 text-chart-2 hover:bg-chart-2/10"
           >
             <Sparkles data-icon="inline-start" className="size-3.5" />
             Billing copilot
@@ -107,7 +107,7 @@ export function StaffBillingCopilotSidebar({
                   <span className="text-sm text-muted-foreground">Current balance</span>
                   <span
                     className={`font-semibold tracking-tight ${
-                      hasOutstandingBalance ? "text-destructive" : "text-emerald-600 dark:text-emerald-500"
+                      hasOutstandingBalance ? "text-destructive" : "text-success"
                     }`}
                   >
                     {formatCurrency(context.balanceDue, context.currency)}
@@ -117,15 +117,15 @@ export function StaffBillingCopilotSidebar({
 
               {context.insuranceStatus ? (
                 <div className="flex items-center gap-2 pt-1">
-                  <Shield className="size-4 text-sky-500" />
+                  <Shield className="size-4 text-info" />
                   <span className="text-xs text-muted-foreground">Insurance:</span>
                   <Badge
                     variant="outline"
                     className={
                       context.insuranceStatus === "verified"
-                        ? "border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-900 dark:bg-emerald-900/30 dark:text-emerald-400"
+                        ? "border-success/20 bg-success/10 text-success"
                         : context.insuranceStatus === "pending"
-                          ? "border-amber-200 bg-amber-50 text-amber-700 dark:border-amber-900 dark:bg-amber-900/30 dark:text-amber-400"
+                          ? "border-warning/20 bg-warning/10 text-warning"
                           : "border-destructive/30 bg-destructive/10 text-destructive"
                     }
                   >
@@ -153,8 +153,8 @@ export function StaffBillingCopilotSidebar({
               data-testid="create-invoice-button"
               className="group flex w-full items-center gap-3 rounded-lg border bg-card p-3 text-left text-sm transition-all hover:bg-accent focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
             >
-              <div className="flex size-8 shrink-0 items-center justify-center rounded-md bg-sky-100 dark:bg-sky-900/40">
-                <FileText className="size-4 text-sky-600 dark:text-sky-400" />
+              <div className="flex size-8 shrink-0 items-center justify-center rounded-md bg-chart-2/15">
+                <FileText className="size-4 text-chart-2" />
               </div>
               <div className="flex flex-col gap-0.5">
                 <span className="font-medium group-hover:text-accent-foreground">Create invoice</span>
@@ -169,8 +169,8 @@ export function StaffBillingCopilotSidebar({
               disabled={!hasOutstandingBalance}
               className="group flex w-full items-center gap-3 rounded-lg border bg-card p-3 text-left text-sm transition-all hover:bg-accent focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50"
             >
-              <div className="flex size-8 shrink-0 items-center justify-center rounded-md bg-emerald-100 dark:bg-emerald-900/40">
-                <CreditCardIcon className="size-4 text-emerald-600 dark:text-emerald-400" />
+              <div className="flex size-8 shrink-0 items-center justify-center rounded-md bg-success/10">
+                <CreditCardIcon className="size-4 text-success" />
               </div>
               <div className="flex flex-col gap-0.5">
                 <span className="font-medium group-hover:text-accent-foreground">Process payment</span>
@@ -184,8 +184,8 @@ export function StaffBillingCopilotSidebar({
               data-testid="verify-insurance-button"
               className="group flex w-full items-center gap-3 rounded-lg border bg-card p-3 text-left text-sm transition-all hover:bg-accent focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
             >
-              <div className="flex size-8 shrink-0 items-center justify-center rounded-md bg-violet-100 dark:bg-violet-900/40">
-                <CheckCircle2 className="size-4 text-violet-600 dark:text-violet-400" />
+              <div className="flex size-8 shrink-0 items-center justify-center rounded-md bg-primary/10">
+                <CheckCircle2 className="size-4 text-primary" />
               </div>
               <div className="flex flex-col gap-0.5">
                 <span className="font-medium group-hover:text-accent-foreground">Verify insurance</span>
@@ -234,7 +234,7 @@ export function StaffBillingCopilotSidebar({
         </Card>
 
         {/* Guardrails */}
-        <div className="rounded-xl border border-amber-500/20 bg-amber-500/10 p-4 text-amber-900 dark:text-amber-200">
+        <div className="rounded-xl border border-warning/20 bg-warning/10 p-4 text-warning-foreground">
           <div className="flex items-center gap-2 font-medium">
             <AlertCircle className="size-4" />
             Billing guardrails
