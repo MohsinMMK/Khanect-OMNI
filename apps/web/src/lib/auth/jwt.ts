@@ -9,6 +9,7 @@
  * - Automatic token refresh before expiry
  * - Token validation with JWKS support
  * - Secure token extraction from Supabase sessions
+ * - JTI (JWT ID) generation and replay protection
  * 
  * @module lib/auth/jwt
  */
@@ -29,6 +30,10 @@ export const CORRELATION_ID_HEADER = 'X-Correlation-ID';
 const TOKEN_REFRESH_BUFFER_MS = 5 * 60 * 1000; // 5 minutes before expiry
 const TOKEN_REFRESH_RETRY_DELAY_MS = 1000;
 const MAX_REFRESH_RETRIES = 3;
+
+// Replay protection configuration
+const REPLAY_CACHE_MAX_SIZE = 10000; // Maximum entries to prevent memory bloat
+const REPLAY_CACHE_TTL_MS = 24 * 60 * 60 * 1000; // 24 hours - matches token expiry
 
 // ============================================================================
 // Types
@@ -74,6 +79,15 @@ export interface AuthContext {
   email: string | null;
   token: string;
   claims: JWTClaims;
+}
+
+/**
+ * JTI validation result
+ */
+export interface JTIValidationResult {
+  valid: boolean;
+  isReplay: boolean;
+  error?: string;
 }
 
 /**
@@ -302,6 +316,20 @@ export function isValidTokenFormat(token: string): boolean {
 }
 
 /**
+ * Check if token has a valid JTI claim
+ * 
+ * @param token - The JWT token
+ * @returns True if token has a valid JTI claim
+ */
+export function hasValidJTI(token: string): boolean {
+  const claims = parseJwtPayload(token);
+  if (!claims?.jti) return false;
+  
+  const result = validateJTI(claims.jti);
+  return result.valid && !result.isReplay;
+}
+
+/**
  * Validate token structure (client-side only)
  * 
  * @param token - The JWT token
@@ -464,6 +492,244 @@ export function createAuthContextFromToken(token: string): AuthContext | null {
 }
 
 // ============================================================================
+// JTI (JWT ID) Generation and Replay Protection
+// ============================================================================
+
+/**
+ * In-memory cache for tracking used JTIs (replay protection)
+ * Uses Map for O(1) lookups with automatic TTL-based cleanup
+ */
+interface ReplayCacheEntry {
+  timestamp: number;
+  expiresAt: number;
+}
+
+const usedJTICache = new Map<string, ReplayCacheEntry>();
+let lastCacheCleanup = Date.now();
+const CACHE_CLEANUP_INTERVAL_MS = 60 * 60 * 1000; // Cleanup every hour
+
+/**
+ * Generate a cryptographically secure UUID v4 for JTI
+ * Uses crypto.randomUUID if available, falls back to manual generation
+ * 
+ * @returns A unique JWT ID (JTI) claim
+ */
+export function generateJTI(): string {
+  // Use native crypto.randomUUID if available (secure and fast)
+  if (typeof crypto !== 'undefined' && crypto.randomUUID) {
+    return crypto.randomUUID();
+  }
+  
+  // Fallback: Manual UUID v4 generation using crypto.getRandomValues
+  if (typeof crypto !== 'undefined' && crypto.getRandomValues) {
+    const bytes = new Uint8Array(16);
+    crypto.getRandomValues(bytes);
+    
+    // Set version (4) and variant (2) bits
+    bytes[6] = (bytes[6] & 0x0f) | 0x40; // Version 4
+    bytes[8] = (bytes[8] & 0x3f) | 0x80; // Variant 10
+    
+    // Convert to UUID string
+    const hex = Array.from(bytes, b => b.toString(16).padStart(2, '0')).join('');
+    return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
+  }
+  
+  // Last resort fallback (not cryptographically secure, should not be used in production)
+  console.warn('[JWT] crypto.randomUUID not available, using fallback JTI generation');
+  return `jti-${Date.now()}-${Math.random().toString(36).substring(2, 15)}`;
+}
+
+/**
+ * Check if a JTI has been used before (replay detection)
+ * 
+ * @param jti - The JWT ID to check
+ * @returns True if this JTI has been seen before (potential replay attack)
+ */
+export function isJTIReplay(jti: string): boolean {
+  // Periodic cleanup of expired entries
+  cleanupExpiredJTIs();
+  
+  const entry = usedJTICache.get(jti);
+  if (!entry) {
+    return false;
+  }
+  
+  // Check if entry has expired (shouldn't happen with proper TTL, but defensive)
+  if (Date.now() > entry.expiresAt) {
+    usedJTICache.delete(jti);
+    return false;
+  }
+  
+  return true;
+}
+
+/**
+ * Mark a JTI as used (after successful token validation)
+ * 
+ * @param jti - The JWT ID to mark
+ * @param ttlMs - How long to keep this entry (defaults to 24 hours)
+ */
+export function markJTIVerified(jti: string, ttlMs: number = REPLAY_CACHE_TTL_MS): void {
+  // Prevent cache from growing unbounded
+  if (usedJTICache.size >= REPLAY_CACHE_MAX_SIZE) {
+    // Remove oldest 10% of entries
+    cleanupOldestEntries(Math.floor(REPLAY_CACHE_MAX_SIZE * 0.1));
+  }
+  
+  const now = Date.now();
+  usedJTICache.set(jti, {
+    timestamp: now,
+    expiresAt: now + ttlMs,
+  });
+}
+
+/**
+ * Validate a JTI claim for format and replay
+ * 
+ * @param jti - The JTI claim from a JWT
+ * @returns Validation result with replay status
+ */
+export function validateJTI(jti: string | undefined): JTIValidationResult {
+  // Check if JTI is present
+  if (!jti || typeof jti !== 'string') {
+    return {
+      valid: false,
+      isReplay: false,
+      error: 'JTI claim is missing or invalid',
+    };
+  }
+  
+  // Validate JTI format (UUID format expected)
+  const uuidRegex = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+  if (!uuidRegex.test(jti)) {
+    return {
+      valid: false,
+      isReplay: false,
+      error: 'JTI does not match expected UUID v4 format',
+    };
+  }
+  
+  // Check for replay
+  if (isJTIReplay(jti)) {
+    return {
+      valid: false,
+      isReplay: true,
+      error: 'Token replay detected: JTI has already been used',
+    };
+  }
+  
+  return {
+    valid: true,
+    isReplay: false,
+  };
+}
+
+/**
+ * Extract and validate JTI from a token
+ * 
+ * @param token - The JWT token
+ * @returns JTI validation result with the extracted JTI if valid
+ */
+export function extractAndValidateJTI(token: string): JTIValidationResult & { jti?: string } {
+  const claims = parseJwtPayload(token);
+  
+  if (!claims) {
+    return {
+      valid: false,
+      isReplay: false,
+      error: 'Failed to parse token claims',
+    };
+  }
+  
+  const result = validateJTI(claims.jti);
+  return {
+    ...result,
+    jti: claims.jti,
+  };
+}
+
+/**
+ * Cleanup expired JTI entries from the cache
+ * Called periodically to prevent memory leaks
+ */
+function cleanupExpiredJTIs(): void {
+  const now = Date.now();
+  
+  // Only run cleanup periodically
+  if (now - lastCacheCleanup < CACHE_CLEANUP_INTERVAL_MS) {
+    return;
+  }
+  
+  lastCacheCleanup = now;
+  
+  // Use Array.from for compatibility with all TypeScript targets
+  const entries = Array.from(usedJTICache.entries());
+  for (const [jti, entry] of entries) {
+    if (now > entry.expiresAt) {
+      usedJTICache.delete(jti);
+    }
+  }
+}
+
+/**
+ * Remove oldest entries from the cache when it reaches capacity
+ * 
+ * @param count - Number of entries to remove
+ */
+function cleanupOldestEntries(count: number): void {
+  // Convert to array and sort by timestamp
+  const entries = Array.from(usedJTICache.entries());
+  entries.sort((a, b) => a[1].timestamp - b[1].timestamp);
+  
+  // Remove oldest entries
+  for (let i = 0; i < Math.min(count, entries.length); i++) {
+    usedJTICache.delete(entries[i][0]);
+  }
+}
+
+/**
+ * Get cache statistics (for monitoring/debugging)
+ * 
+ * @returns Current cache statistics
+ */
+export function getJTICacheStats(): {
+  size: number;
+  maxSize: number;
+  lastCleanup: number;
+  ttlMs: number;
+} {
+  return {
+    size: usedJTICache.size,
+    maxSize: REPLAY_CACHE_MAX_SIZE,
+    lastCleanup: lastCacheCleanup,
+    ttlMs: REPLAY_CACHE_TTL_MS,
+  };
+}
+
+/**
+ * Clear all JTI cache entries (useful for testing)
+ */
+export function clearJTICache(): void {
+  usedJTICache.clear();
+  lastCacheCleanup = Date.now();
+}
+
+/**
+ * Create a JWT payload with JTI claim for token issuance
+ * 
+ * @param baseClaims - The base claims to include
+ * @returns Claims object with JTI added
+ */
+export function createClaimsWithJTI(
+  baseClaims: Omit<JWTClaims, 'jti'>
+): JWTClaims {
+  return {
+    ...baseClaims,
+    jti: generateJTI(),
+  };
+}
+
+// ============================================================================
 // Error Handling
 // ============================================================================
 
@@ -529,6 +795,16 @@ const jwtUtils = {
   createAuthContextFromToken,
   isAuthErrorStatus,
   shouldRefreshToken,
+  // JTI / Replay protection
+  generateJTI,
+  validateJTI,
+  isJTIReplay,
+  markJTIVerified,
+  extractAndValidateJTI,
+  hasValidJTI,
+  getJTICacheStats,
+  clearJTICache,
+  createClaimsWithJTI,
 };
 
 export default jwtUtils;

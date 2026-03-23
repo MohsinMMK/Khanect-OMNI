@@ -36,7 +36,7 @@ export const APP_CONFIG = {
   
   // API Configuration
   api: {
-    baseUrl: env.url || '',
+    baseUrl: env.apiUrl || '',
     timeout: 30000,
     retryAttempts: 3,
     retryDelay: 1000,
