@@ -140,14 +140,20 @@ export function PatientCensusCard({
       <div className="relative z-10 mt-4 flex flex-col gap-1.5">
         {slices.map((slice) => {
           const Icon = censusIcons[slice.key] || Activity
+          // Map color var to Tailwind bg class
+          const bgClass = slice.color === 'var(--chart-1)' ? 'bg-chart-1'
+            : slice.color === 'var(--chart-2)' ? 'bg-chart-2'
+            : slice.color === 'var(--chart-3)' ? 'bg-chart-3'
+            : slice.color === 'var(--chart-4)' ? 'bg-chart-4'
+            : slice.color === 'var(--chart-5)' ? 'bg-chart-5'
+            : 'bg-muted-foreground'
           return (
             <div
               key={slice.key}
               className="flex items-center gap-3 px-1 py-0.5"
             >
               <span
-                className="h-2 w-2 shrink-0 rounded-full"
-                style={{ backgroundColor: slice.color }}
+                className={`h-2 w-2 shrink-0 rounded-full ${bgClass}`}
                 aria-hidden="true"
               />
               <Icon className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />

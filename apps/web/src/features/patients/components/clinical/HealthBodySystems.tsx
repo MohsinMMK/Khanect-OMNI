@@ -32,7 +32,7 @@ function getIcon(name: string) {
   if (lowerName.includes("cardio")) return <Heart className="h-5 w-5 text-chart-1" />;
   if (lowerName.includes("nervous")) return <Brain className="h-5 w-5 text-primary" />;
   if (lowerName.includes("respiratory")) return <Wind className="h-5 w-5 text-success" />;
-  return <Stethoscope className="h-5 w-5 text-muted-foreground dark:text-muted-foreground" />;
+  return <Stethoscope className="h-5 w-5 text-muted-foreground" />;
 }
 
 function getIconBg(name: string) {
@@ -55,7 +55,7 @@ export function HealthBodySystems({ systems = defaultSystems }: HealthBodySystem
       {displaySystems.map((system, idx) => (
         <div
           key={idx}
-          className="group flex cursor-pointer items-center gap-4 rounded-2xl px-3 py-2 transition-colors hover:bg-muted dark:hover:bg-muted/30"
+          className="group flex cursor-pointer items-center gap-4 rounded-2xl px-3 py-2 transition-colors hover:bg-muted/30"
         >
           <div
             className={cn(
@@ -68,10 +68,10 @@ export function HealthBodySystems({ systems = defaultSystems }: HealthBodySystem
 
           <div className="flex-1 flex flex-col gap-2">
             <div className="flex items-center justify-between">
-              <span className="text-sm font-semibold text-foreground dark:text-foreground">{system.name}</span>
+              <span className="text-sm font-semibold text-foreground">{system.name}</span>
             </div>
 
-            <div className="h-2 w-full overflow-hidden rounded-full bg-muted shadow-inner dark:bg-muted">
+            <div className="h-2 w-full overflow-hidden rounded-full bg-muted shadow-inner">
               <div
                 className={cn("h-full rounded-full transition-all duration-1000 ease-out", system.color)}
                 style={{ width: `${system.score}%` }}
@@ -81,10 +81,10 @@ export function HealthBodySystems({ systems = defaultSystems }: HealthBodySystem
 
           <div className="flex shrink-0 items-center gap-3">
             <div className="text-right">
-              <span className="text-xl font-bold text-foreground dark:text-foreground">{(system.score / 10).toFixed(1)}</span>
-              <span className="ml-1 text-xs text-muted-foreground dark:text-muted-foreground">of 10</span>
+              <span className="text-xl font-bold text-foreground">{(system.score / 10).toFixed(1)}</span>
+              <span className="ml-1 text-xs text-muted-foreground">of 10</span>
             </div>
-            <div className="flex h-8 w-8 items-center justify-center rounded-full bg-muted transition-colors group-hover:bg-primary/10 dark:bg-muted/50">
+            <div className="flex h-8 w-8 items-center justify-center rounded-full bg-muted/50 transition-colors group-hover:bg-primary/10">
               <ChevronRight className="h-4 w-4 text-muted-foreground transition-colors group-hover:text-primary" />
             </div>
           </div>

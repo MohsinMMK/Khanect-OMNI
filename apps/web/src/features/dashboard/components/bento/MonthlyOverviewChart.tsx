@@ -220,7 +220,7 @@ function BreakdownPanel({ entry, onClose }: { entry: MonthEntry; onClose: () => 
               </div>
               <div className="h-1.5 rounded-full bg-background/12">
                 <div
-                  className={`h-full rounded-full ${item.color}`}
+                  className={cn('h-full rounded-full', item.color)}
                   style={{ width: `${pct}%` }}
                 />
               </div>
@@ -299,8 +299,7 @@ export function MonthlyOverviewChart({ className }: MonthlyOverviewChartProps) {
               setYear(v === 'all' ? 'all' : Number(v))
               setSelectedIndex(null)
             }}
-            className="cursor-pointer appearance-none rounded-full border border-border bg-muted/50 px-3 py-1 pr-6 text-[11px] font-medium text-foreground/75 backdrop-blur-sm focus:outline-none focus:ring-1 focus:ring-ring"
-            style={{ backgroundImage: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E")`, backgroundRepeat: 'no-repeat', backgroundPosition: 'right 8px center' }}
+            className="cursor-pointer appearance-none rounded-full border border-border bg-muted/50 px-3 py-1 pr-6 text-[11px] font-medium text-foreground/75 backdrop-blur-sm select-chevron focus:outline-none focus:ring-1 focus:ring-ring"
           >
             <option value="all">All Years</option>
             {AVAILABLE_YEARS.map((y) => (
@@ -313,8 +312,7 @@ export function MonthlyOverviewChart({ className }: MonthlyOverviewChartProps) {
               setPeriod(Number(e.target.value) as PeriodMonths)
               setSelectedIndex(null)
             }}
-            className="cursor-pointer appearance-none rounded-full border border-border bg-muted/50 px-3 py-1 pr-6 text-[11px] font-medium text-foreground/75 backdrop-blur-sm focus:outline-none focus:ring-1 focus:ring-ring"
-            style={{ backgroundImage: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E")`, backgroundRepeat: 'no-repeat', backgroundPosition: 'right 8px center' }}
+            className="cursor-pointer appearance-none rounded-full border border-border bg-muted/50 px-3 py-1 pr-6 text-[11px] font-medium text-foreground/75 backdrop-blur-sm bg-no-repeat bg-[right_8px_center] focus:outline-none focus:ring-1 focus:ring-ring"
           >
             {PERIOD_OPTIONS.map((opt) => (
               <option key={opt.months} value={opt.months}>

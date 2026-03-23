@@ -167,6 +167,12 @@ export const CARD_GAP = 6               // Pixels gap between stacked cards
 export const COLUMN_GAP = 4             // Pixels horizontal gap between overlapping cards
 
 /**
+ * Timeline time column width - matches Tailwind w-24 (6rem = 96px)
+ * Used for left offset calculations in timeline views
+ */
+export const TIMELINE_TIME_COLUMN_WIDTH = '6rem' as const
+
+/**
  * Returns a responsive slot height based on viewport height.
  * Smaller screens get smaller slots so the grid fits better.
  */

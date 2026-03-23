@@ -68,7 +68,7 @@ export function LivePatientFlow() {
               <div className="flex flex-col items-center text-center">
                 <span className="text-sm font-medium">Procedures</span>
                 <span className="text-xs text-muted-foreground mt-0.5">5 active</span>
-                <Badge variant="secondary" className="mt-1 bg-success/10 text-success dark:text-success">On Track</Badge>
+                <Badge variant="secondary" className="mt-1 bg-success/10 text-success">On Track</Badge>
               </div>
             </div>
 
@@ -80,7 +80,7 @@ export function LivePatientFlow() {
               <div className="flex flex-col items-center text-center">
                 <span className="text-sm font-medium">Clearance</span>
                 <span className="text-xs text-muted-foreground mt-0.5">12 ready</span>
-                <Badge variant="secondary" className="mt-1 bg-success/10 text-success dark:text-success">On Track</Badge>
+                <Badge variant="secondary" className="mt-1 bg-success/10 text-success">On Track</Badge>
               </div>
             </div>
 
