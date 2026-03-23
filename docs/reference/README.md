@@ -1,71 +1,84 @@
-# UI Reference Index
+# UI Reference
 
-> This folder is the single entry point for design-system reference work.
+This folder is the UI-first reference surface for the live `apps/web` frontend.
+
+Use it to move quickly between:
+
+- routes
+- personas
+- feature ownership
+- layout and shell behavior
+- shared design-system rules
+
+For broader architecture, testing, and technical concerns, use `.planning/codebase/` instead.
 
 ## Quick Start
 
-| Task | Open First |
-|------|------------|
-| Change color tokens or theme behavior | [`color-and-theme/`](./color-and-theme/) |
-| Fix spacing or layout density | [`spacing-and-layout/`](./spacing-and-layout/) |
-| Adjust text hierarchy or numeric display | [`typography/`](./typography/) |
-| Build or refactor a shared component | [`components/`](./components/) |
-| Change motion or feedback behavior | [`motion/`](./motion/) |
-| Accessibility concerns | [`accessibility/`](./accessibility/) |
-| Modify a specific screen shell | [`screen-specs/`](./screen-specs/) → choose persona |
-| Configuration, i18n, data fetching | [`frontend-patterns/`](./frontend-patterns/) |
-| Quick token lookup | [`INDEX.md`](./INDEX.md) |
-| Quick patterns cheat sheet | [`08-design-system-quick-reference.md`](./08-design-system-quick-reference.md) |
-| shadcn/ui compliance | [`10-shadcn-compliance.md`](./10-shadcn-compliance.md) |
+| Task | Open first |
+| --- | --- |
+| I know the route | [`reference-map/routes.md`](./reference-map/routes.md) |
+| I know the feature | [`reference-map/features.md`](./reference-map/features.md) |
+| I need shell or sidebar behavior | [`reference-map/layout-and-shell.md`](./reference-map/layout-and-shell.md) |
+| I need persona-owned screen docs | [`screen-specs/README.md`](./screen-specs/README.md) |
+| I need token or theme rules | [`color-and-theme/README.md`](./color-and-theme/README.md) |
+| I need spacing or layout constants | [`spacing-and-layout/README.md`](./spacing-and-layout/README.md) |
+| I need component conventions | [`components/README.md`](./components/README.md) |
+| I need accessibility guidance | [`accessibility/README.md`](./accessibility/README.md) |
+| I need one-page constants | [`INDEX.md`](./INDEX.md) |
+| I need mobile UX research | `mobile-healthcare-ux-*` files for now |
 
-## Reference Map
+## Folder Map
 
-| Folder/File | Use it for |
-|-------------|------------|
-| `color-and-theme/` | Palette, semantic tokens, runtime themes, contrast rules |
-| `spacing-and-layout/` | Spacing scale, grid, density, sidebar measurements |
-| `typography/` | Type scale, body text, codes, vitals display |
-| `components/` | Reusable patterns, CVA, cards, forms, alerts |
-| `motion/` | Duration, easing, feedback, reduced motion |
-| `accessibility/` | A11y patterns, keyboard nav, screen readers, contrast |
-| `screen-specs/` | Screen specs by persona (admin/provider/facilities/fulfillment) |
-| `frontend-patterns/` | Config system, feature flags, i18n, data fetching |
-| `INDEX.md` | Master token reference and decision tree |
-| `08-design-system-quick-reference.md` | One-page cheat sheet |
-| `10-shadcn-compliance.md` | shadcn/ui rules and best practices |
-| `mobile-healthcare-ux-quick-reference.md` | Mobile healthcare UX quick reference |
-| `mobile-healthcare-ux-research.md` | Mobile healthcare UX research |
+| Folder/File | Role |
+| --- | --- |
+| `reference-map/` | verified route, feature, and shell inventories |
+| `screen-specs/` | persona-owned screen docs |
+| `color-and-theme/` | semantic color tokens, runtime themes, chart rules |
+| `spacing-and-layout/` | layout constants, density, measurements |
+| `typography/` | type scale and dense data-display rules |
+| `components/` | reusable UI patterns and composition rules |
+| `motion/` | motion and reduced-motion guidance |
+| `accessibility/` | keyboard, contrast, screen-reader, and motion-preference guidance |
+| `frontend-patterns/` | frontend conventions that shape UI composition |
+| `08-design-system-quick-reference.md` | compact web design-system cheatsheet |
+| `10-shadcn-compliance.md` | shadcn and Base UI conventions |
 
-## Current Design System
+## How To Use This With The Codebase
 
-**Stack:** shadcn `base-nova` style + Base UI-backed local primitives + neutral base + Phosphor icons + semantic OKLCH tokens
+Open code first when the docs and implementation differ.
 
-**Key files:**
-- `apps/web/components.json` - shadcn/ui configuration
-- `apps/web/src/app/globals.css` - CSS variables and utility tokens
-- `apps/web/src/components/ui/` - Base UI-backed primitives
-- `apps/web/src/components/shared/layout/UniversalLayout.tsx` - Single layout for all personas
-- `apps/web/src/config/index.ts` - Centralized configuration
-- `apps/web/src/features/settings/hooks/useColorTheme.ts` - Runtime theme variants
+Primary code anchors:
 
-**Standards:**
-- **16px padding** (`p-4`) on all layouts via UniversalLayout
-- **gap-*** for spacing (never `space-x/y-*`)
-- **Semantic tokens** for colors (never raw hex/rgb)
-- **No Tailwind palette utilities in feature code** (`bg-emerald-*`, `text-sky-*`, `border-amber-*`, etc.)
+- `apps/web/src/app/layout.tsx`
+- `apps/web/src/app/**/page.tsx`
+- `apps/web/src/components/shared/layout/UniversalLayout.tsx`
+- `apps/web/src/components/shared/layout/RightSidebarDrawer.tsx`
+- `apps/web/src/components/shared/layout/sidebar-config.ts`
+- `apps/web/src/app/globals.css`
+- `apps/web/src/features/**`
 
-## Source Of Truth Rules
+Then use this folder in this order:
 
-- Cross-cutting folders (color, spacing, typography, components, motion, accessibility) define shared UI decisions.
-- Screen specs define persona-specific locked behavior and measurements.
-- If a cross-cutting rule and a screen spec disagree, prefer the live implementation and then update the stale doc.
-- Do not create one-off design docs outside this tree unless the change is product-level.
+1. `reference-map/` to find the live route, feature, or shell file
+2. `screen-specs/` to understand the current UX contract
+3. cross-cutting docs to apply the shared token, spacing, and accessibility rules
 
-## Scope
+## Scope Boundaries
 
-This reference set covers design-system and UI documentation only.
+This folder covers frontend UI reference only.
 
-- For architecture: `.planning/codebase/`
-- For auth: `docs/auth/`
-- For security: `docs/security/`
-- For operations runbooks: `docs/operations/`
+- For architecture and structure: `.planning/codebase/`
+- For auth workflows and incidents: `docs/auth/`
+- For security controls: `docs/security/`
+- For operational runbooks: `docs/operations/`
+- For scoped implementation work: `docs/plans/`
+
+## Maintenance Rule
+
+Do not leave speculative prose in this tree.
+
+If a route, layout, or component is not verified in source:
+
+- mark it as a gap
+- link to the live file
+- do not describe it as settled behavior
