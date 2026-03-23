@@ -3,12 +3,12 @@
 import * as React from "react"
 import { motion, AnimatePresence } from "framer-motion"
 import { 
-  IconClock as Clock, 
-  IconCircleCheck as CheckCircle2, 
-  IconAlertCircle as AlertCircle,
-  IconArrowRight as ArrowRight,
-  IconDotsVertical as MoreVertical
-} from "@tabler/icons-react"
+  Clock, 
+  CheckCircle, 
+  WarningCircle,
+  ArrowRight,
+  DotsThreeVertical
+} from "@phosphor-icons/react"
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
@@ -94,7 +94,7 @@ export function JobCard({
             </div>
             
             <Button variant="ghost" size="icon" className="text-muted-foreground hover:bg-muted">
-               <MoreVertical className="h-5 w-5" />
+               <DotsThreeVertical className="h-5 w-5" />
             </Button>
           </div>
 
@@ -121,7 +121,7 @@ export function JobCard({
                   className="h-14 flex-1 border-border text-muted-foreground hover:bg-muted"
                   onClick={(e) => e.stopPropagation()}
                 >
-                  <AlertCircle className="mr-2 h-5 w-5" />
+                  <WarningCircle className="mr-2 h-5 w-5" />
                   Issue
                 </Button>
                 <Button 
@@ -132,7 +132,7 @@ export function JobCard({
                     onComplete?.()
                   }}
                 >
-                  <CheckCircle2 className="mr-2 h-6 w-6" />
+                  <CheckCircle className="mr-2 h-6 w-6" />
                   COMPLETE
                 </Button>
               </div>

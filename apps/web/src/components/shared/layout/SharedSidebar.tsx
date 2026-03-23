@@ -3,14 +3,14 @@
 import Link from "next/link"
 import { usePathname, useRouter } from "next/navigation"
 import {
-  RiExpandUpDownLine,
-  RiLogoutBoxRLine,
-  RiMoonLine,
-  RiSettings3Line,
-  RiSideBarLine,
-  RiSunLine,
-  RiUserLine,
-} from "@remixicon/react"
+  CaretUpDown,
+  SignOut,
+  Moon,
+  Gear,
+  SidebarSimple,
+  Sun,
+  User,
+} from "@phosphor-icons/react"
 import { useTheme } from "next-themes"
 
 import { useTenant } from "@/features/auth/context/TenantContext"
@@ -143,28 +143,28 @@ function SharedAccountMenu({ config }: { config: SharedSidebarConfig["account"] 
           </span>
           {!collapsed && <span className="text-sm font-medium">{accountName}</span>}
         </div>
-        {!collapsed && <RiExpandUpDownLine className="size-4 text-sidebar-foreground/55" />}
+        {!collapsed && <CaretUpDown className="size-4 text-sidebar-foreground/55" />}
       </MenuTrigger>
       <MenuPopup side={collapsed ? "right" : "top"} align="center" sideOffset={8}>
         <MenuItem closeOnClick onClick={() => router.push(config.profilePath)}>
-          <RiUserLine className="size-4 shrink-0" />
+          <User className="size-4 shrink-0" />
           Profile
         </MenuItem>
         <MenuItem closeOnClick onClick={() => router.push(config.settingsPath)}>
-          <RiSettings3Line className="size-4 shrink-0" />
+          <Gear className="size-4 shrink-0" />
           Settings
         </MenuItem>
         <MenuItem closeOnClick={false} onClick={() => setTheme(theme === "dark" ? "light" : "dark")}>
           {theme === "dark" ? (
-            <RiSunLine className="size-4 shrink-0" />
+            <Sun className="size-4 shrink-0" />
           ) : (
-            <RiMoonLine className="size-4 shrink-0" />
+            <Moon className="size-4 shrink-0" />
           )}
           {theme === "dark" ? "Light mode" : "Dark mode"}
         </MenuItem>
         <MenuSeparator />
         <MenuItem closeOnClick onClick={() => signOut()} disabled={isSigningOut}>
-          <RiLogoutBoxRLine className="size-4 shrink-0" />
+          <SignOut className="size-4 shrink-0" />
           Log out
         </MenuItem>
       </MenuPopup>
@@ -212,10 +212,10 @@ export function SharedSidebar({ config }: { config: SharedSidebarConfig }) {
                 <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-primary text-sm font-semibold text-primary-foreground transition-opacity group-hover/toggle:opacity-0">
                   K
                 </span>
-                <RiSideBarLine className="absolute left-1/2 top-1/2 h-4 w-4 -translate-x-1/2 -translate-y-1/2 opacity-0 transition-opacity group-hover/toggle:opacity-100" />
+                <SidebarSimple className="absolute left-1/2 top-1/2 h-4 w-4 -translate-x-1/2 -translate-y-1/2 opacity-0 transition-opacity group-hover/toggle:opacity-100" />
               </>
             ) : (
-              <RiSideBarLine className="h-4 w-4" />
+              <SidebarSimple className="h-4 w-4" />
             )}
           </button>
         </div>

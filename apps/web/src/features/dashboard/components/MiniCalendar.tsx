@@ -1,7 +1,7 @@
 'use client'
 
 import { useState } from 'react'
-import { IconChevronLeft as ChevronLeft, IconChevronRight as ChevronRight } from '@tabler/icons-react'
+import { CaretLeft, CaretRight } from '@phosphor-icons/react'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
@@ -70,7 +70,7 @@ export function MiniCalendar() {
             className="h-7 w-7"
             onClick={goToPrevMonth}
           >
-            <ChevronLeft className="h-4 w-4" />
+            <CaretLeft className="h-4 w-4" />
           </Button>
           <Button 
             variant="ghost" 
@@ -78,7 +78,7 @@ export function MiniCalendar() {
             className="h-7 w-7"
             onClick={goToNextMonth}
           >
-            <ChevronRight className="h-4 w-4" />
+            <CaretRight className="h-4 w-4" />
           </Button>
         </div>
       </CardHeader>

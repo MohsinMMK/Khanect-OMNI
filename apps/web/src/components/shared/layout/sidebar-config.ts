@@ -1,28 +1,19 @@
 import {
-  RiBankCardFill,
-  RiBankCardLine,
-  RiBarChartBoxFill,
-  RiBarChartBoxLine,
-  RiCalendarScheduleFill,
-  RiCalendarScheduleLine,
-  RiChat3Fill,
-  RiChat3Line,
-  RiFileTextFill,
-  RiFileTextLine,
-  RiFolderOpenFill,
-  RiFolderOpenLine,
-  RiGraduationCapFill,
-  RiGraduationCapLine,
-  RiGroupFill,
-  RiGroupLine,
-  RiHomeFill,
-  RiHomeLine,
-  RiTeamFill,
-  RiTeamLine,
-} from "@remixicon/react"
+  CreditCard,
+  ChartBar,
+  CalendarCheck,
+  ChatCircle,
+  FileText,
+  FolderOpen,
+  GraduationCap,
+  Users,
+  House,
+  UsersThree,
+} from "@phosphor-icons/react"
+import type { IconProps } from "@phosphor-icons/react"
 import type { ComponentType } from "react"
 
-type SidebarIconComponent = ComponentType<{ className?: string; size?: number | string }>
+type SidebarIconComponent = ComponentType<IconProps>
 
 export type SidebarMatchMode = "prefix" | "exact" | "root-or-exact"
 
@@ -55,21 +46,21 @@ export const adminSidebarConfig: SharedSidebarConfig = {
     {
       label: "General",
       items: [
-        { href: "/dashboard", label: "Dashboard", icon: RiHomeLine, activeIcon: RiHomeFill, match: "root-or-exact" },
-        { href: "/staff", label: "Staff", icon: RiTeamLine, activeIcon: RiTeamFill },
-        { href: "/schedule", label: "Schedule", icon: RiCalendarScheduleLine, activeIcon: RiCalendarScheduleFill },
-        { href: "/patients", label: "Patients", icon: RiGroupLine, activeIcon: RiGroupFill },
-        { href: "/statistics", label: "Statistics & reports", icon: RiBarChartBoxLine, activeIcon: RiBarChartBoxFill },
-        { href: "/education", label: "Education", icon: RiGraduationCapLine, activeIcon: RiGraduationCapFill },
-        { href: "/articles", label: "My articles", icon: RiFileTextLine, activeIcon: RiFileTextFill },
+        { href: "/dashboard", label: "Dashboard", icon: House, activeIcon: House, match: "root-or-exact" },
+        { href: "/staff", label: "Staff", icon: UsersThree, activeIcon: UsersThree },
+        { href: "/schedule", label: "Schedule", icon: CalendarCheck, activeIcon: CalendarCheck },
+        { href: "/patients", label: "Patients", icon: Users, activeIcon: Users },
+        { href: "/statistics", label: "Statistics & reports", icon: ChartBar, activeIcon: ChartBar },
+        { href: "/education", label: "Education", icon: GraduationCap, activeIcon: GraduationCap },
+        { href: "/articles", label: "My articles", icon: FileText, activeIcon: FileText },
       ],
     },
     {
       label: "Tools",
       items: [
-        { href: "/chats", label: "Chats & calls", icon: RiChat3Line, activeIcon: RiChat3Fill },
-        { href: "/billing", label: "Billing", icon: RiBankCardLine, activeIcon: RiBankCardFill },
-        { href: "/documents", label: "Documents base", icon: RiFolderOpenLine, activeIcon: RiFolderOpenFill },
+        { href: "/chats", label: "Chats & calls", icon: ChatCircle, activeIcon: ChatCircle },
+        { href: "/billing", label: "Billing", icon: CreditCard, activeIcon: CreditCard },
+        { href: "/documents", label: "Documents base", icon: FolderOpen, activeIcon: FolderOpen },
       ],
     },
   ],
@@ -85,9 +76,9 @@ export const providerSidebarConfig: SharedSidebarConfig = {
     {
       label: "General",
       items: [
-        { href: "/provider", label: "Home", icon: RiHomeLine, activeIcon: RiHomeFill, match: "exact" },
-        { href: "/provider/patients", label: "My Patients", icon: RiGroupLine, activeIcon: RiGroupFill },
-        { href: "/provider/schedule", label: "Schedule", icon: RiCalendarScheduleLine, activeIcon: RiCalendarScheduleFill },
+        { href: "/provider", label: "Home", icon: House, activeIcon: House, match: "exact" },
+        { href: "/provider/patients", label: "My Patients", icon: Users, activeIcon: Users },
+        { href: "/provider/schedule", label: "Schedule", icon: CalendarCheck, activeIcon: CalendarCheck },
       ],
     },
   ],
@@ -103,11 +94,11 @@ export const fulfillmentSidebarConfig: SharedSidebarConfig = {
     {
       label: "General",
       items: [
-        { href: "/fulfillment", label: "Board", icon: RiHomeLine, activeIcon: RiHomeFill, match: "exact" },
-        { href: "/queue", label: "Queue", icon: RiFileTextLine, activeIcon: RiFileTextFill },
-        { href: "/inventory", label: "Inventory", icon: RiFolderOpenLine, activeIcon: RiFolderOpenFill },
-        { href: "/alerts", label: "Alerts", icon: RiChat3Line, activeIcon: RiChat3Fill },
-        { href: "/fulfillment/schedule", label: "Schedule", icon: RiCalendarScheduleLine, activeIcon: RiCalendarScheduleFill },
+        { href: "/fulfillment", label: "Board", icon: House, activeIcon: House, match: "exact" },
+        { href: "/queue", label: "Queue", icon: FileText, activeIcon: FileText },
+        { href: "/inventory", label: "Inventory", icon: FolderOpen, activeIcon: FolderOpen },
+        { href: "/alerts", label: "Alerts", icon: ChatCircle, activeIcon: ChatCircle },
+        { href: "/fulfillment/schedule", label: "Schedule", icon: CalendarCheck, activeIcon: CalendarCheck },
       ],
     },
   ],
@@ -123,11 +114,11 @@ export const facilitiesSidebarConfig: SharedSidebarConfig = {
     {
       label: "General",
       items: [
-        { href: "/facilities", label: "My Jobs", icon: RiHomeLine, activeIcon: RiHomeFill, match: "exact" },
-        { href: "/facilities/schedule", label: "Schedule", icon: RiCalendarScheduleLine, activeIcon: RiCalendarScheduleFill },
-        { href: "/facilities/map", label: "Location Map", icon: RiFolderOpenLine, activeIcon: RiFolderOpenFill },
-        { href: "/facilities/history", label: "History", icon: RiBarChartBoxLine, activeIcon: RiBarChartBoxFill },
-        { href: "/facilities/alerts", label: "Alerts", icon: RiChat3Line, activeIcon: RiChat3Fill },
+        { href: "/facilities", label: "My Jobs", icon: House, activeIcon: House, match: "exact" },
+        { href: "/facilities/schedule", label: "Schedule", icon: CalendarCheck, activeIcon: CalendarCheck },
+        { href: "/facilities/map", label: "Location Map", icon: FolderOpen, activeIcon: FolderOpen },
+        { href: "/facilities/history", label: "History", icon: ChartBar, activeIcon: ChartBar },
+        { href: "/facilities/alerts", label: "Alerts", icon: ChatCircle, activeIcon: ChatCircle },
       ],
     },
   ],

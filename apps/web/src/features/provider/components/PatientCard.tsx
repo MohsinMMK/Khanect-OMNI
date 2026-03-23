@@ -1,14 +1,14 @@
 'use client'
 
 import { 
-  IconHeart as Heart, 
-  IconActivity as Activity, 
-  IconThermometer as Thermometer, 
-  IconDroplet as Droplets,
-  IconFileText as FileText,
-  IconPill as Pill,
-  IconStethoscope as Stethoscope
-} from '@tabler/icons-react'
+  Heart, 
+  Pulse, 
+  Thermometer, 
+  Drop,
+  FileText,
+  Pill,
+  Stethoscope
+} from '@phosphor-icons/react'
 import { motion } from 'framer-motion'
 import { Card, CardContent } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
@@ -114,14 +114,14 @@ export function PatientCard({ patient, isActive = false, onAction }: PatientCard
               <p className="text-[10px] text-muted-foreground">BPM</p>
             </div>
             <div className="text-center">
-              <Activity className="h-4 w-4 mx-auto mb-1 text-accent" />
+              <Pulse className="h-4 w-4 mx-auto mb-1 text-accent" />
               <p className="text-sm font-medium">
                 {patient.vitals.bloodPressure.systolic}/{patient.vitals.bloodPressure.diastolic}
               </p>
               <p className="text-[10px] text-muted-foreground">mmHg</p>
             </div>
             <div className="text-center">
-              <Droplets className={cn('h-4 w-4 mx-auto mb-1', getVitalStatus('spO2', patient.vitals.spO2))} />
+              <Drop className={cn('h-4 w-4 mx-auto mb-1', getVitalStatus('spO2', patient.vitals.spO2))} />
               <p className={cn('text-sm font-medium', getVitalStatus('spO2', patient.vitals.spO2))}>
                 {patient.vitals.spO2}%
               </p>
