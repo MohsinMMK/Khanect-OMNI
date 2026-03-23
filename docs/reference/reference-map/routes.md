@@ -39,9 +39,9 @@ Route-group shell: `apps/web/src/app/(dashboard)/layout.tsx`
 | `/documents` | `(dashboard)` | `apps/web/src/app/(dashboard)/documents/page.tsx` | `apps/web/src/features/documents/components/DocumentsPage.tsx` | documents | [`covered`](../screen-specs/admin/documents.md) |
 | `/settings` | `(dashboard)` | `apps/web/src/app/(dashboard)/settings/page.tsx` | `apps/web/src/features/settings/pages/SettingsPageContent.tsx` | settings | [`covered`](../screen-specs/admin/settings.md) |
 | `/compliance` | `(dashboard)` | `apps/web/src/app/(dashboard)/compliance/page.tsx` | `apps/web/src/features/compliance/components/ComplianceDashboard.tsx` | compliance | [`covered`](../screen-specs/admin/compliance.md) |
-| `/analytics` | `(dashboard)` | `apps/web/src/app/(dashboard)/analytics/page.tsx` | route-level composition with analytics dashboard components | dashboard | `missing` |
-| `/api-docs` | `(dashboard)` | `apps/web/src/app/(dashboard)/api-docs/page.tsx` | same file, inline admin surface | dashboard | `missing` |
-| `/ai-assistant` | `(dashboard)` | `apps/web/src/app/(dashboard)/ai-assistant/page.tsx` | same file, inline admin surface | dashboard | `missing` |
+| `/analytics` | `(dashboard)` | `apps/web/src/app/(dashboard)/analytics/page.tsx` | route-level composition with analytics dashboard components | dashboard | [`covered`](../screen-specs/admin/analytics.md) |
+| `/api-docs` | `(dashboard)` | `apps/web/src/app/(dashboard)/api-docs/page.tsx` | same file, inline admin surface | dashboard | [`covered`](../screen-specs/admin/api-docs.md) |
+| `/ai-assistant` | `(dashboard)` | `apps/web/src/app/(dashboard)/ai-assistant/page.tsx` | same file, inline admin surface | dashboard | [`covered`](../screen-specs/admin/ai-assistant.md) |
 
 ## Provider Routes
 

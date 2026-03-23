@@ -25,14 +25,15 @@ Verified against `apps/web/src/app/(dashboard)` and the shared admin shell files
 | `/documents` | `apps/web/src/app/(dashboard)/documents/page.tsx` | `apps/web/src/features/documents/components/DocumentsPage.tsx` | documents | available | documented |
 | `/settings` | `apps/web/src/app/(dashboard)/settings/page.tsx` | `apps/web/src/features/settings/pages/SettingsPageContent.tsx` | settings | available | documented |
 | `/compliance` | `apps/web/src/app/(dashboard)/compliance/page.tsx` | `apps/web/src/features/compliance/components/ComplianceDashboard.tsx` | compliance | available, page wraps its own layout | documented |
-| `/analytics` | `apps/web/src/app/(dashboard)/analytics/page.tsx` | inline analytics composition | dashboard | available | gap |
-| `/api-docs` | `apps/web/src/app/(dashboard)/api-docs/page.tsx` | inline admin page | dashboard | page wraps its own layout | gap |
-| `/ai-assistant` | `apps/web/src/app/(dashboard)/ai-assistant/page.tsx` | inline admin page | dashboard | page wraps its own layout | gap |
+| `/analytics` | `apps/web/src/app/(dashboard)/analytics/page.tsx` | inline analytics composition | dashboard | available | documented |
+| `/api-docs` | `apps/web/src/app/(dashboard)/api-docs/page.tsx` | inline admin page | dashboard | page wraps its own layout | documented |
+| `/ai-assistant` | `apps/web/src/app/(dashboard)/ai-assistant/page.tsx` | inline admin page | dashboard | page wraps its own layout | documented |
 
 ## Navigation Notes
 
 - `adminSidebarConfig` currently defines navigation for `/dashboard`, `/staff`, `/schedule`, `/patients`, `/statistics`, `/education`, `/articles`, `/billing`, and `/documents`.
 - `/education`, `/articles`, and `/chats` are in sidebar config but do not currently exist under `apps/web/src/app`.
+- `/analytics`, `/api-docs`, and `/ai-assistant` exist as admin routes but are not part of the primary admin sidebar config.
 - treat those entries as navigation drift, not as valid screen coverage.
 
 ## Shared Shell Notes
@@ -52,3 +53,6 @@ Verified against `apps/web/src/app/(dashboard)` and the shared admin shell files
 - [`staff.md`](./staff.md)
 - [`settings.md`](./settings.md)
 - [`compliance.md`](./compliance.md)
+- [`analytics.md`](./analytics.md)
+- [`api-docs.md`](./api-docs.md)
+- [`ai-assistant.md`](./ai-assistant.md)

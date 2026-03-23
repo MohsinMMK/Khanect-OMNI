@@ -21,7 +21,7 @@ Admin reporting and analytics surface driven by route state and feature componen
 ## Implementation Notes
 
 - `/statistics` is live and documented here
-- `/analytics` is a separate admin route with overlapping intent but a different implementation path; it is still an explicit coverage gap
+- `/analytics` is a separate admin route with overlapping intent but a different implementation path; see [`analytics.md`](./analytics.md)
 - KPI cards and charts should follow chart-token and semantic-token guidance rather than raw palette classes
 
 ## Related Docs

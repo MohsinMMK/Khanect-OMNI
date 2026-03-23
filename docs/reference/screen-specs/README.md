@@ -8,7 +8,7 @@ Use this folder after you already know the route, feature, or shell file from [`
 
 | Persona/family | Route group | Primary routes | Shell | Sidebar source | Current coverage |
 | --- | --- | --- | --- | --- | --- |
-| `admin` | `(dashboard)` | `/dashboard`, `/staff`, `/schedule`, `/patients`, `/billing`, `/documents`, `/statistics`, `/settings`, `/compliance` | `UniversalLayout persona="admin"` | `adminSidebarConfig` | covered, with remaining gaps for `/analytics`, `/api-docs`, and `/ai-assistant` |
+| `admin` | `(dashboard)` | `/dashboard`, `/staff`, `/schedule`, `/patients`, `/billing`, `/documents`, `/statistics`, `/settings`, `/compliance`, `/analytics`, `/api-docs`, `/ai-assistant` | `UniversalLayout persona="admin"` | `adminSidebarConfig` | covered |
 | `provider` | `(provider)` | `/provider`, `/provider/patients`, `/provider/schedule`, `/provider/settings` | `UniversalLayout persona="provider"` | `providerSidebarConfig` | covered |
 | `facilities` | `(facilities)` | `/facilities`, `/facilities/schedule`, `/facilities/map`, `/facilities/history`, `/facilities/alerts`, `/facilities/settings` | `UniversalLayout persona="facilities"` | `facilitiesSidebarConfig` | covered |
 | `fulfillment` | `(fulfillment)` | `/fulfillment`, `/queue`, `/inventory`, `/alerts`, `/fulfillment/schedule`, `/fulfillment/settings` | `UniversalLayout persona="fulfillment"` | `fulfillmentSidebarConfig` | covered |
@@ -49,9 +49,8 @@ If a route is still implemented inline at the page file, say so directly instead
 
 ## Current Coverage Priorities
 
-- add admin coverage for `/analytics`
-- add admin coverage for `/api-docs`
-- add admin coverage for `/ai-assistant`
+- keep the admin utility routes in sync when `/analytics`, `/api-docs`, or `/ai-assistant` change
+- document new admin routes as soon as they land instead of letting the route inventory drift again
 
 ## Open A Persona Folder
 
