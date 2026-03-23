@@ -50,7 +50,7 @@
 1. **Browser/Mobile** sends request to Next.js (or `/api/trpc/mobile.*`)
 2. **Edge Middleware** (`apps/web/src/proxy.ts`) validates JWT via Supabase, resolves profile/role/tenant, enforces path-based RBAC, applies rate limiting for mobile
 3. **tRPC Handler** (`apps/web/src/app/api/trpc/[trpc]/route.ts`) passes request to `appRouter`
-4. **tRPC Context** (`apps/web/src/server/trpc/context.ts`) creates context with `supabase`, `userId`, `tenantId`, `role`, `patientId`, `isSuperAdmin`
+4. **tRPC Context** (`apps/web/src/server/trpc/context.ts`) creates context with `supabase`, `db` (tenant-aware Supabase wrapper), `userId`, `tenantId`, `role`, `patientId`, `isSuperAdmin`. The `db` wrapper automatically sets tenant context for RLS policies.
 5. **Procedure Guards** (`apps/web/src/server/trpc/trpc.ts`) enforce auth level: `publicProcedure` → `authedProcedure` → `tenantProcedure` → `roleProcedure(roles)` → `superAdminProcedure`
 6. **Router Handler** executes business logic, calls Supabase (via service-role client) or Go backend
 7. **OpenFGA** (`apps/web/src/lib/auth/openfga.ts`) provides fine-grained authorization checks (currently in shadow/disabled mode)

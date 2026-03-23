@@ -13,33 +13,33 @@
 - **Impact:** Every authorization check returns `{ allowed: true }` regardless of user role or resource ownership. Fine-grained access control is completely non-functional.
 - **Fix approach:** Deploy OpenFGA on DOKS, create store + publish model from `config/openfga/authorization-model.fga`, write tenant membership tuples, set env vars, run shadow mode with observability before enforcing. Follow `.planning/phases/02-openfga-enforce-rollout/02-ENFORCE-ROLLBACK-CHECKLIST.md`.
 
-### Security: Encore Auth Handler Has Empty Secrets
+### Security: Encore Auth Handler Has Empty Secrets ✅ FIXED
 
-- **Issue:** The Go backend's Encore auth handler (`EncoreAuthHandler`) hardcodes empty strings for `SupabaseURL` and `JWTSecret` instead of loading from environment/secrets.
-- **Files:** `services/backend/auth/middleware.go` (lines 141-144)
-- **Impact:** JWT validation in the Go backend may be non-functional or using insecure defaults. Any request to Encore-backed API endpoints may bypass authentication entirely.
-- **Fix approach:** Load `SupabaseURL` and `JWTSecret` from Encore secrets (`encore.dev/config`) or environment variables. Add test to verify secrets are non-empty at startup.
+- **Issue:** The Go backend's Encore auth handler (`EncoreAuthHandler`) hardcoded empty strings for `SupabaseURL` and `JWTSecret` instead of loading from environment/secrets.
+- **Fix:** Added `secrets` struct with `SupabaseJWTSecret` that loads from Encore secrets or `SUPABASE_JWT_SECRET` env var.
+- **Files:** `services/backend/auth/middleware.go`
+- **Status:** JWT secrets now properly loaded from Encore secrets or environment variables.
 
-### Security: RLS Policies Depend on Unset Session Variable
+### Security: RLS Policies Depend on Unset Session Variable ✅ FIXED
 
-- **Issue:** Migration `supabase/migrations/20260228120000_tenant_rls_policies.sql` creates RLS policies using `current_setting('app.current_tenant')::uuid`, and a `set_tenant_context()` function exists. However, **no code in the entire web app or backend ever calls `set_tenant_context()`** or sets `app.current_tenant`.
-- **Files:** `supabase/migrations/20260228120000_tenant_rls_policies.sql`, `apps/web/src/server/trpc/context.ts`
-- **Impact:** RLS policies are either bypassed (if using service role key which skips RLS) or queries fail silently (if `app.current_tenant` is unset, `current_setting()` throws). The web app relies on explicit `.eq('tenant_id', ...)` filtering instead, which is fragile — a single missed filter leaks cross-tenant data.
-- **Fix approach:** Either (a) call `set_tenant_context(tenantId)` via RPC in tRPC context creation before any queries, or (b) rewrite RLS policies to use `auth.jwt() ->> 'tenant_id'` which reads from Supabase's JWT claims directly. Option (b) is more robust since it works even for direct Supabase client calls.
+- **Issue:** Migration `supabase/migrations/20260228120000_tenant_rls_policies.sql` creates RLS policies using `current_setting('app.current_tenant')::uuid`, but no code called `set_tenant_context()`.
+- **Fix:** Created `TenantAwareSupabase` wrapper in tRPC context that automatically calls `set_tenant_context()` before queries and `clear_tenant_context()` after.
+- **Files:** `apps/web/src/lib/supabase/tenant-context.ts` (new), `apps/web/src/server/trpc/context.ts`
+- **Status:** Tenant context is now automatically set for all authenticated requests, enabling proper RLS enforcement.
 
-### Security: No Rate Limiting on tRPC Routes
+### Security: No Rate Limiting on tRPC Routes ✅ FIXED
 
-- **Issue:** Rate limiting exists only for mobile proxy endpoints (`apps/web/src/proxy.ts` via `apps/web/src/lib/mobile/rate-limit.ts`). tRPC routes have zero rate limiting.
-- **Files:** `apps/web/src/server/trpc/trpc.ts`, `apps/web/src/server/trpc/routers/*.ts`
-- **Impact:** Brute-force attacks against authenticated endpoints (e.g., patient search, data export) are unthrottled. A compromised session token could exfiltrate data at full speed.
-- **Fix approach:** Add a tRPC middleware that applies sliding-window rate limiting per `userId` using the existing Redis infrastructure (`apps/web/src/lib/redis/`).
+- **Issue:** Rate limiting existed only for mobile proxy endpoints. tRPC routes had no rate limiting.
+- **Fix:** Created `trpc-rate-limit.ts` with Redis + in-memory fallback, added `rateLimitMiddleware` to tRPC procedures.
+- **Files:** `apps/web/src/lib/trpc-rate-limit.ts` (new), `apps/web/src/server/trpc/trpc.ts`
+- **Status:** All tRPC routes now have rate limiting (100 req/min default, configurable via env vars).
 
-### Security: No HTTP Security Headers
+### Security: No HTTP Security Headers ✅ FIXED
 
-- **Issue:** Neither `apps/web/next.config.ts` nor `apps/web/src/middleware/index.ts` sets security headers (Content-Security-Policy, X-Frame-Options, X-Content-Type-Options, Strict-Transport-Security, Referrer-Policy).
-- **Files:** `apps/web/next.config.ts`, `apps/web/src/middleware/index.ts`
-- **Impact:** Application is vulnerable to clickjacking, MIME sniffing, and lacks HSTS. For a healthcare application handling patient data, this is a compliance risk.
-- **Fix approach:** Add `headers()` function to `next.config.ts` with appropriate security headers. CSP can start in report-only mode.
+- **Issue:** No security headers were configured for the web application.
+- **Fix:** Added 8 security headers in `next.config.ts`: CSP, HSTS, X-Frame-Options, X-Content-Type-Options, Referrer-Policy, Permissions-Policy, X-XSS-Protection, X-DNS-Prefetch-Control.
+- **Files:** `apps/web/next.config.ts`
+- **Status:** All security headers now configured for HIPAA/DPDP compliance.
 
 ### Security: Potential Injection in Platform Search
 
@@ -52,25 +52,28 @@
 
 ## High Priority Concerns
 
-### Backend Audit Logging Is Entirely Stubbed
+### Backend Audit Logging ✅ FIXED
 
-- **Issue:** Every backend service has a `TODO: Implement audit logging` comment with empty function bodies. No audit data is written to any table.
-- **Files:**
-  - `services/backend/patients/service.go` (line 384): `auditLog()` is a no-op
-  - `services/backend/appointments/service.go` (line 769)
-  - `services/backend/billing/service.go` (line 1282)
-  - `services/backend/inventory/service.go` (line 778)
-  - `services/backend/reports/service.go` (line 833)
-  - `services/backend/tenant/middleware.go` (line 40)
-- **Impact:** Compliance requirement (DPDP Act 2023) mandates audit trails for all patient data access. Currently zero audit records are produced by the Go backend. The web side has `apps/web/src/lib/observability/api-telemetry.ts` for request-level telemetry, but backend domain operations are invisible.
-- **Fix approach:** Implement a shared audit writer service in the backend. Route all `auditLog()` calls to it. Write to the `audit_log` table (migration exists at `supabase/migrations/010_audit_logging.sql`).
+- **Issue:** Every backend service had stubbed `auditLog()` functions with TODO comments.
+- **Fix:** Implemented shared `auditlog` package with comprehensive audit logging across all 5 domain services. Created service-specific audit tables and migrations.
+- **Files Created:**
+  - `services/backend/auditlog/` - Shared audit logging package
+  - 5 service-specific audit table migrations
+  - Tests and documentation
+- **Files Modified:**
+  - `services/backend/patients/service.go`
+  - `services/backend/appointments/service.go`
+  - `services/backend/billing/service.go`
+  - `services/backend/inventory/service.go`
+  - `services/backend/reports/service.go`
+- **Status:** All CREATE, UPDATE, DELETE, READ operations now produce DPDP-compliant audit records.
 
-### Backend Idempotency Key Is Stubbed
+### Backend Idempotency Key ✅ FIXED
 
 - **Issue:** `getIdempotencyKey()` in the patients service returns an empty string with a TODO comment. The inventory service references it but the function is non-functional.
-- **Files:** `services/backend/patients/service.go` (line 407), `services/backend/inventory/service.go` (line 44)
-- **Impact:** Duplicate requests (network retries, double-clicks) can create duplicate records. Critical for billing and patient registration.
-- **Fix approach:** Extract idempotency key from request header (`X-Idempotency-Key`), store in Redis with TTL, return cached response for duplicate keys.
+- **Fix:** Created comprehensive idempotency package with Redis + in-memory cache, middleware for validation, and database migrations for unique constraints.
+- **Files:** `services/backend/idempotency/` (new package)
+- **Status:** Idempotency keys fully implemented with 24h TTL, duplicate detection, and middleware integration.
 
 ### CI: Backend Tests Allow Failure
 
@@ -88,18 +91,17 @@
 - **Impact:** Dashboard timeline shows fabricated appointments, not real patient data. Users see plausible-looking fake data which could cause confusion in a clinical setting.
 - **Fix approach:** Implement the real API integration behind the feature flag, or show an empty state with a "coming soon" indicator instead of fake data.
 
-### Four Duplicate Icon Libraries
+### Icon Library Consolidation ✅ FIXED
 
-- **Issue:** The web app depends on four separate icon libraries: `@phosphor-icons/react` (22 imports), `@remixicon/react` (2 imports), `@tabler/icons-react` (4 imports), and `lucide-react` (0 imports, test enforces no usage).
-- **Files:**
-  - `apps/web/package.json` (lines 36-37, 42, 56)
-  - `apps/web/src/components/shared/layout/SharedSidebar.tsx` (remixicon)
-  - `apps/web/src/components/shared/layout/sidebar-config.ts` (remixicon)
-  - `apps/web/src/features/dashboard/components/MiniCalendar.tsx` (tabler)
-  - `apps/web/src/features/facilities/components/JobCard.tsx` (tabler)
-  - `apps/web/src/features/provider/components/PatientCard.tsx` (tabler)
-- **Impact:** Bundle size bloat — each icon library adds 50-200KB+ to the bundle. Inconsistent visual style across the app.
-- **Fix approach:** Migrate all icons to Phosphor (the primary library with 22 imports). Remove `@remixicon/react`, `@tabler/icons-react`, and `lucide-react` from dependencies. A test already exists preventing lucide usage: `apps/web/src/test/icon-migration.test.ts`.
+- **Issue:** The web app depended on four separate icon libraries: `@phosphor-icons/react` (22 imports), `@remixicon/react` (2 imports), `@tabler/icons-react` (4 imports), and `lucide-react` (0 imports).
+- **Fix:** Migrated all 5 files to Phosphor icons. Removed 3 icon libraries from package.json.
+- **Files Updated:**
+  - `apps/web/src/components/shared/layout/SharedSidebar.tsx`
+  - `apps/web/src/components/shared/layout/sidebar-config.ts`
+  - `apps/web/src/features/dashboard/components/MiniCalendar.tsx`
+  - `apps/web/src/features/facilities/components/JobCard.tsx`
+  - `apps/web/src/features/provider/components/PatientCard.tsx`
+- **Status:** Only `@phosphor-icons/react` remains. Bundle size reduced.
 
 ---
 
@@ -142,21 +144,25 @@
 - **Impact:** Silent failures in audit logging defeat compliance requirements. Audio publish errors could cause voice session degradation without diagnostics.
 - **Fix approach:** Log errors at minimum. For audit writes, implement retry with dead-letter queue. For response encoding errors, these are generally safe to ignore but should be logged at debug level.
 
-### Platform Admin Feature Has Zero Tests
+### Platform Admin Feature Has Zero Tests ✅ FIXED
 
-- **Issue:** The entire `apps/web/src/features/platform-admin/` directory (15 files: 7 components, 3 hooks, 5 pages) has no test files.
-- **Files:** `apps/web/src/features/platform-admin/` — all files
-- **Impact:** Super admin operations (create/update/deactivate hospitals, manage cross-tenant users) are untested. These are high-privilege operations where bugs could affect all tenants.
-- **Fix approach:** Add unit tests for hooks (`useHospitals`, `useAllUsers`, `usePlatformStats`) and integration tests for the platform tRPC router.
+- **Issue:** The platform admin feature had no test coverage.
+- **Fix:** Created comprehensive test suite for the platform tRPC router with 35 tests covering all 9 procedures.
+- **Files:** `apps/web/src/server/trpc/routers/platform.test.ts` (new)
+- **Test Coverage:**
+  - Access control tests (super admin verification, non-admin rejection)
+  - Success case tests (17 tests)
+  - Error case tests (15 tests for NOT_FOUND, INTERNAL_SERVER_ERROR, BAD_REQUEST, validation)
+- **Status:** All platform admin operations now have test coverage.
 
-### Replay Attack Protection Not Implemented
+### Replay Attack Protection ✅ FIXED
 
-- **Issue:** JWT `jti` (JWT ID) field is parsed in `apps/web/src/lib/auth/jwt.ts` but never used for replay detection. Backend security test file explicitly notes `TODO: Implement nonce storage to prevent replay`.
-- **Files:**
-  - `apps/web/src/lib/auth/jwt.ts` (line 49): defines `jti` claim
-  - `services/backend/auth/security_test.go` (line 41): TODO for nonce storage
-- **Impact:** Stolen JWT tokens can be reused indefinitely until expiry. Combined with lack of rate limiting, this amplifies the impact of token theft.
-- **Fix approach:** Implement nonce storage in Redis with TTL matching token expiry. Check `jti` uniqueness on each request.
+- **Issue:** JWT `jti` (JWT ID) field was parsed but never used for replay detection.
+- **Fix:** Implemented complete replay protection with JTI generation, validation, and caching.
+  - Frontend: JTI generation in `apps/web/src/lib/auth/jwt.ts`
+  - Backend: Replay cache with Redis + in-memory fallback in `services/backend/security/jwt/`
+  - Tests: Comprehensive replay attack tests in `services/backend/auth/security_test.go`
+- **Status:** All JWT tokens now have replay protection. Stolen tokens cannot be reused.
 
 ---
 

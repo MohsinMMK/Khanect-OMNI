@@ -75,7 +75,7 @@ Client (web/mobile) -> /api/trpc -> tRPC routers -> service modules (lib/) -> Su
 - **ABDM callback verification:** Needs ABDM sandbox credentials — see `docs/operations/abdm/phase-21-callback-smoke.md`
 - **Production deploy:** Trigger `deploy-production` workflow (`apps-production` namespace). Separate DOKS cluster deferred until first hospital goes live.
 - **Mobile EAS:** Store submit credentials (needs Apple/Google accounts) — **blocked**
-- **Backend audit logging:** Stubbed across all 5 domain services (compliance blocker) — TODO comments in each `agent_adapter.go`
+- **Backend audit logging:** ✅ Implemented across all 5 domain services (DPDP compliant)
 - **OpenFGA enforce:** **blocked** — no OpenFGA server deployed (no pods on DOKS, no container on VPS, no `OPENFGA_*` env vars). `authorizeAccess()` falls back to allow-all. Prerequisites: (1) deploy OpenFGA on DOKS, (2) create store + publish model, (3) write tenant membership tuples, (4) set `OPENFGA_API_URL/STORE_ID/MODEL_ID`, (5) shadow mode + observability, (6) follow `.planning/phases/02-openfga-enforce-rollout/02-ENFORCE-ROLLBACK-CHECKLIST.md`
 - **K8s namespace mismatch:** Observability manifests target `monitoring` namespace but cluster defines `observability`
 

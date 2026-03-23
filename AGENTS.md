@@ -30,7 +30,7 @@ cd services/backend && encore run                # Backend + AI
 
 # Verification (MUST run before claiming done)
 pnpm nx run-many -t lint,typecheck,test,build --all
-pnpm --filter @khanect/web exec vitest run       # 242 tests
+pnpm --filter @khanect/web exec vitest run       # 298 tests (55 test files)
 pnpm run preflight:release                       # Release blockers
 
 # Backend
@@ -51,9 +51,10 @@ encore check --tests                             # Schema check
 |------|---------|
 | `apps/web/src/server/trpc/routers/` | tRPC API endpoints |
 | `apps/web/src/features/` | Domain modules (auth, billing, patients, schedule, etc.) |
-| `apps/web/src/lib/` | Service modules (auth, errors, supabase, trpc) |
+| `apps/web/src/lib/` | Service modules (auth, errors, supabase, trpc, trpc-rate-limit) |
 | `apps/web/src/components/ui/` | Reusable UI (shadcn/Base UI) |
 | `services/backend/agent/` | AI voice/chat service (40 src + 32 test files) |
+| `services/backend/auditlog/` | Shared audit logging for DPDP compliance |
 | `packages/api-client/` | Zod schemas, tRPC types |
 | `supabase/migrations/` | PostgreSQL migrations |
 
@@ -151,10 +152,10 @@ export function Button({ className, ...props }: ButtonProps) {
 - **⚠️ Server NOT deployed** — no pods on DOKS, no container on VPS, no env vars set
 - **Prerequisites:** Deploy server, publish model, write tuples, set env vars, shadow mode first
 
-### Known Security Gaps
-- Backend audit logging stubbed across all 5 domain services (compliance blocker)
-- No tRPC rate limiting on web routes (mobile routes have basic limiting)
-- No HTTP security headers configured
+### Security Enhancements (Recently Implemented)
+- ✅ Backend audit logging implemented across all 5 domain services (DPDP compliant)
+- ✅ tRPC rate limiting on all routes (Redis + in-memory fallback)
+- ✅ HTTP security headers configured (CSP, HSTS, X-Frame-Options, etc.)
 - Platform admin feature (15 files) has zero tests
 
 ### Verification Required

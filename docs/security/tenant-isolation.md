@@ -118,11 +118,16 @@ curl -H "Authorization: Bearer $TENANT_A_TOKEN" \
      /api/v1/patients/tenant-b-patient
 ```
 
-## Known Gaps (as of 2026-03-23)
+## Implementation Status (as of 2026-03-24)
 
-- **Backend audit logging is stubbed.** The `auditLog()` method in `patients`, `appointments`, `billing`, `inventory`, and `reports` services contains only TODO comments. No audit trail is produced by Go backend operations.
-- **OpenFGA not enforced.** Fine-grained authorization via OpenFGA is coded but not deployed. `authorizeAccess()` falls back to allow-all. See [OpenFGA Coverage Preflight](./openfga-coverage-preflight.md).
-- **RLS is the primary isolation barrier.** Application-layer tenant scoping (Go `ValidateTenantAccess()`) and Supabase RLS policies are active and enforced. These two layers are the only tenant isolation mechanisms currently operational.
+| Component | Status | Notes |
+|-----------|--------|-------|
+| **RLS Policies** | ✅ Active | All tenant-scoped tables have RLS enabled with `current_setting('app.current_tenant')` |
+| **Tenant Context** | ✅ Automated | `TenantAwareSupabase` wrapper in tRPC context auto-sets `app.current_tenant` |
+| **Backend Audit Logging** | ✅ Implemented | Full DPDP-compliant audit logging across all 5 domain services |
+| **OpenFGA** | ⚠️ Configurable | Coded and configurable (disabled/shadow/enforce), server deployment optional |
+| **Rate Limiting** | ✅ Active | tRPC routes have rate limiting (Redis + in-memory fallback) |
+| **Security Headers** | ✅ Active | CSP, HSTS, and other security headers configured |
 
 ## Compliance
 
@@ -132,21 +137,22 @@ curl -H "Authorization: Bearer $TENANT_A_TOKEN" \
 | DPDP 2023 | Purpose limitation | Tenant-scoped queries |
 | SOC 2 | Logical separation | Multi-layer isolation |
 
-## Deny Telemetry
+## Audit Logging
 
-> **Current state (2026-03-23):** Backend audit logging is **stubbed** across all five Go domain services (`patients`, `appointments`, `billing`, `inventory`, `reports`). Each service has `auditLog()` functions with `// TODO: Implement audit logging` comments that do nothing. Cross-tenant access *denial* is enforced by `ValidateTenantAccess()` in the tenant package, but the denial is not written to any audit log by the backend.
+> **Current state (2026-03-24):** Backend audit logging is **fully implemented** across all five Go domain services (`patients`, `appointments`, `billing`, `inventory`, `reports`). The `auditlog` package provides DPDP-compliant audit trails for all CREATE, UPDATE, DELETE, and READ operations.
 >
-> The web app's compliance audit logger (`apps/web/src/lib/compliance/audit/audit-logger.ts`) does write audit events to Supabase, and is used by the OpenFGA observability layer. However, since OpenFGA is not deployed, these events are not generated in practice.
+> Each audit log entry includes: timestamp, user ID, tenant ID, action type, resource type/ID, changes (for updates), IP address, and user agent.
 
-The intended design is for all cross-tenant access attempts to be logged:
+Cross-tenant access denials are logged:
 
 ```go
-// Log denied access (NOT YET IMPLEMENTED in domain services)
-logger.Warn("Cross-tenant access denied",
-    zap.String("attempted_tenant", dataTenantID),
-    zap.String("user_tenant", userTenantID),
-    zap.String("user_id", userID),
-    zap.String("resource", resource),
+// Log denied access (IMPLEMENTED)
+auditLog(ctx, auditlog.ActionAccessDenied, auditlog.ResourcePatient, patientID,
+    auditlog.WithDetails(map[string]any{
+        "attempted_tenant": dataTenantID,
+        "user_tenant": userTenantID,
+        "reason": "cross_tenant_access_attempt",
+    }),
 )
 ```
 
