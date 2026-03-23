@@ -1,178 +1,54 @@
-# Admin Persona Screen Specifications
+# Admin Screens
 
-> **Persona:** Hospital Administrator / Operations Manager  
-> **Layout:** `UniversalLayout persona="admin"`  
-> **Last Updated:** 2026-03-16
+Verified against `apps/web/src/app/(dashboard)` and the shared admin shell files.
 
----
+## Persona Scope
 
-## Overview
+- route group: `(dashboard)`
+- default shell: `apps/web/src/app/(dashboard)/layout.tsx`
+- shell component: `apps/web/src/components/shared/layout/UniversalLayout.tsx`
+- sidebar config: `apps/web/src/components/shared/layout/sidebar-config.ts`
+- right drawer: `apps/web/src/components/shared/layout/RightSidebarDrawer.tsx`
 
-The Admin persona provides comprehensive hospital management capabilities including staff oversight, patient management, scheduling, billing, analytics, and system configuration. This is the primary administrative interface for hospital operations.
+## Route Inventory
 
----
+| Route | Wrapper file | Primary screen entry | Owning feature | Right drawer | Doc status |
+| --- | --- | --- | --- | --- | --- |
+| `/dashboard` | `apps/web/src/app/(dashboard)/dashboard/page.tsx` | `DashboardPageClient` + `StatsBentoCards` | dashboard | available | documented |
+| `/staff` | `apps/web/src/app/(dashboard)/staff/page.tsx` | `apps/web/src/features/staff/components/StaffPageContent.tsx` | staff | available | documented |
+| `/schedule` | `apps/web/src/app/(dashboard)/schedule/page.tsx` | `apps/web/src/features/schedule/pages/SchedulePageContent.tsx` | schedule | hidden for schedule route | documented |
+| `/patients` | `apps/web/src/app/(dashboard)/patients/page.tsx` | `apps/web/src/features/patients/pages/PatientsIndexPageContent.tsx` | patients | available | documented |
+| `/patients/new` | `apps/web/src/app/(dashboard)/patients/new/page.tsx` | `apps/web/src/features/patients/pages/NewPatientPageContent.tsx` | patients | available | documented |
+| `/patients/[id]` | `apps/web/src/app/(dashboard)/patients/[id]/page.tsx` | `apps/web/src/features/patients/pages/PatientDetailsPageContent.tsx` | patients | available | documented |
+| `/statistics` | `apps/web/src/app/(dashboard)/statistics/page.tsx` | route-level composition with `StatisticsControls` and `StatisticsActiveTab` | statistics | available | documented |
+| `/billing` | `apps/web/src/app/(dashboard)/billing/page.tsx` | `apps/web/src/features/billing/components/BillingPage.tsx` | billing | available | documented |
+| `/documents` | `apps/web/src/app/(dashboard)/documents/page.tsx` | `apps/web/src/features/documents/components/DocumentsPage.tsx` | documents | available | documented |
+| `/settings` | `apps/web/src/app/(dashboard)/settings/page.tsx` | `apps/web/src/features/settings/pages/SettingsPageContent.tsx` | settings | available | documented |
+| `/compliance` | `apps/web/src/app/(dashboard)/compliance/page.tsx` | `apps/web/src/features/compliance/components/ComplianceDashboard.tsx` | compliance | available, page wraps its own layout | documented |
+| `/analytics` | `apps/web/src/app/(dashboard)/analytics/page.tsx` | inline analytics composition | dashboard | available | gap |
+| `/api-docs` | `apps/web/src/app/(dashboard)/api-docs/page.tsx` | inline admin page | dashboard | page wraps its own layout | gap |
+| `/ai-assistant` | `apps/web/src/app/(dashboard)/ai-assistant/page.tsx` | inline admin page | dashboard | page wraps its own layout | gap |
 
-## Screen Inventory
+## Navigation Notes
 
-| Screen | Route | File | RightSidebar |
-|--------|-------|------|--------------|
-| **Dashboard** | `/dashboard` | `dashboard/page.tsx` | ✅ Yes (Calendar + Timeline) |
-| **Staff Management** | `/staff` | `staff/page.tsx` | ❌ No |
-| **Schedule** | `/schedule` | `schedule/page.tsx` | ❌ No |
-| **Patients List** | `/patients` | `patients/page.tsx` | ❌ No |
-| **Patient Detail** | `/patients/:id` | `patients/[id]/page.tsx` | ❌ No |
-| **New Patient** | `/patients/new` | `patients/new/page.tsx` | ❌ No |
-| **Statistics & Reports** | `/statistics` | `statistics/page.tsx` | ❌ No |
-| **Analytics** | `/analytics` | `analytics/page.tsx` | ❌ No |
-| **Education** | `/education` | `education/page.tsx` | ✅ Yes |
-| **Articles** | `/articles` | `articles/page.tsx` | ✅ Yes |
-| **Chats** | `/chats` | `chats/page.tsx` | ✅ Yes |
-| **Billing** | `/billing` | `billing/page.tsx` | ❌ No |
-| **Documents** | `/documents` | `documents/page.tsx` | ❌ No |
-| **Settings** | `/settings` | `settings/page.tsx` | ❌ No |
-| **API Docs** | `/api-docs` | `api-docs/page.tsx` | ❌ No |
-| **AI Assistant** | `/ai-assistant` | `ai-assistant/page.tsx` | ❌ No |
+- `adminSidebarConfig` currently defines navigation for `/dashboard`, `/staff`, `/schedule`, `/patients`, `/statistics`, `/education`, `/articles`, `/billing`, and `/documents`.
+- `/education`, `/articles`, and `/chats` are in sidebar config but do not currently exist under `apps/web/src/app`.
+- treat those entries as navigation drift, not as valid screen coverage.
 
----
+## Shared Shell Notes
 
-## Navigation Structure
+- `UniversalLayout` always renders the admin sidebar and top nav.
+- the right drawer rail is present for the admin persona, but screen docs should call out when a page effectively uses the full width.
+- `/compliance`, `/api-docs`, and `/ai-assistant` currently wrap `UniversalLayout` directly inside the page file rather than relying only on the route-group layout.
 
-### Sidebar Groups
+## Screen Docs
 
-```
-┌─────────────────────────────┐
-│  ◇◇◇ Omni              ⊞   │
-├─────────────────────────────┤
-│ GENERAL                     │
-│  ▪ Dashboard                │
-│  ▪ Staff                    │
-│  ▪ Schedule                 │
-│  ▪ Patients                 │
-│  ▪ Statistics & reports     │
-│  ▪ Education                │
-│  ▪ My articles              │
-│─────────────────────────────│
-│ TOOLS                       │
-│  ▪ Chats & calls            │
-│  ▪ Billing                  │
-│  ▪ Documents base           │
-├─────────────────────────────┤
-│ ┌─────────────────────────┐ │
-│ │ ⚙ Settings              │ │
-│ │ → Sign Out              │ │
-│ └─────────────────────────┘ │
-│ ┌─────────────────────────┐ │
-│ │ 👤 My Account         › │ │
-│ └─────────────────────────┘ │
-└─────────────────────────────┘
-```
-
-### Icon Mapping
-
-| Item | Icon (Remix) |
-|------|-------------|
-| Dashboard | `RiHomeLine` / `RiHomeFill` |
-| Staff | `RiTeamLine` / `RiTeamFill` |
-| Schedule | `RiCalendarScheduleLine` / `RiCalendarScheduleFill` |
-| Patients | `RiGroupLine` / `RiGroupFill` |
-| Statistics | `RiBarChartBoxLine` / `RiBarChartBoxFill` |
-| Education | `RiGraduationCapLine` / `RiGraduationCapFill` |
-| Articles | `RiFileTextLine` / `RiFileTextFill` |
-| Chats | `RiChat3Line` / `RiChat3Fill` |
-| Billing | `RiBankCardLine` / `RiBankCardFill` |
-| Documents | `RiFolderOpenLine` / `RiFolderOpenFill` |
-
----
-
-## Layout Behavior
-
-### RightSidebar Visibility
-
-The RightSidebar (Calendar + Timeline) is shown on:
-- `/dashboard`
-- `/education`
-- `/articles`
-- `/chats`
-
-Hidden on all other routes for more content space.
-
-### Layout Measurements
-
-| Element | Value | Notes |
-|---------|-------|-------|
-| Sidebar (expanded) | 200px | `w-[200px]` |
-| Sidebar (collapsed) | 64px | `w-16` |
-| RightSidebar | w-fit (~384px) | Dynamic width |
-| Content padding | 16px | `p-4` enforced by UniversalLayout |
-| Main content | flex-1 | Fills remaining space |
-
----
-
-## Shared Components
-
-| Component | Location | Purpose |
-|-----------|----------|---------|
-| `Sidebar` | `components/shared/layout/Sidebar.tsx` | Left navigation |
-| `RightSidebar` | `features/dashboard/components/RightSidebar.tsx` | Calendar + Timeline |
-| `TopNavBar` | `components/shared/layout/TopNavBar.tsx` | Top header with search |
-| `CommandPalette` | `features/dashboard/components/CommandPalette.tsx` | Global command palette |
-
----
-
-## Component Library
-
-See individual component specs in `./components/`:
-
-- `bento-grid.md` - Dashboard bento cards (Revenue, Appointments, Census, Bed Occupancy, Staff)
-- `clinical-worklist-panel.md` - Connected master-detail patient list (used in provider dashboard)
-- `left-sidebar.md` - Navigation sidebar (shared across personas)
-- `right-sidebar.md` - Calendar/Timeline sidebar and multi-panel drawer
-- `staff-billing-copilot.md` - AI Billing Copilot panel for RightSidebarDrawer
-- `schedule-grid.md` - Weekly calendar grid
-- `billing-dashboard.md` - Billing interface
-- `documents-grid.md` - Document management
-- `statistics-dashboard.md` - Analytics and reports
-
----
-
-## Data Sources
-
-| Screen | Data Source | Real-time |
-|--------|-------------|-----------|
-| Dashboard | Mock (reference date: March 9, 2026) | No |
-| Patients | tRPC + Supabase | Yes |
-| Schedule | tRPC + Supabase | Yes |
-| Statistics | tRPC + Analytics API | Partial |
-| Billing | tRPC + Billing API | Yes |
-
----
-
-## Modification Checklist
-
-When modifying admin screens:
-
-- [ ] Verify 16px padding standard (`p-4`) maintained
-- [ ] Check RightSidebar visibility logic in UniversalLayout
-- [ ] Ensure semantic tokens used (no hardcoded colors)
-- [ ] Test on mobile viewport (sidebar collapses)
-- [ ] Update navigation config in `sidebar-config.ts` if adding routes
-- [ ] Run `pnpm nx run web:build` to verify
-- [ ] Run `pnpm --filter @khanect/web exec vitest run` for tests
-
----
-
-## Related Files
-
-| File | Purpose |
-|------|---------|
-| `src/app/(dashboard)/layout.tsx` | Admin layout wrapper |
-| `src/components/shared/layout/UniversalLayout.tsx` | Layout controller |
-| `src/components/shared/layout/sidebar-config.ts` | Navigation config |
-| `src/components/shared/layout/Sidebar.tsx` | Admin sidebar |
-| `src/features/dashboard/` | Dashboard components |
-| `src/features/patients/` | Patient management |
-| `src/features/schedule/` | Scheduling |
-| `src/features/billing/` | Billing management |
-| `src/features/statistics/` | Analytics |
-| `src/features/documents/` | Document management |
-| `src/features/settings/` | Settings interface |
+- [`dashboard.md`](./dashboard.md)
+- [`patients.md`](./patients.md)
+- [`schedule.md`](./schedule.md)
+- [`statistics.md`](./statistics.md)
+- [`billing.md`](./billing.md)
+- [`documents.md`](./documents.md)
+- [`staff.md`](./staff.md)
+- [`settings.md`](./settings.md)
+- [`compliance.md`](./compliance.md)
