@@ -1,126 +1,36 @@
-# Facilities Persona Screen Specifications
+# Facilities Screens
 
-> **Persona:** Facilities Management / Housekeeping / Maintenance  
-> **Layout:** `UniversalLayout persona="facilities"`  
-> **Last Updated:** 2026-03-16
+Verified against `apps/web/src/app/(facilities)` and the shared facilities shell.
 
----
+## Persona Scope
 
-## Overview
+- route group: `(facilities)`
+- layout file: `apps/web/src/app/(facilities)/layout.tsx`
+- shell: `UniversalLayout persona="facilities"`
+- sidebar config: `facilitiesSidebarConfig`
+- right drawer: not rendered for the facilities persona
 
-The Facilities persona is designed for facilities management staff to handle maintenance requests, cleaning schedules, equipment management, and location tracking throughout the hospital.
+## Route Inventory
 
----
+| Route | Wrapper file | Primary screen entry | Owning feature | Doc status |
+| --- | --- | --- | --- | --- |
+| `/facilities` | `apps/web/src/app/(facilities)/facilities/page.tsx` | inline route composition with `JobStream` and `PriorityAlert` | facilities | documented |
+| `/facilities/schedule` | `apps/web/src/app/(facilities)/facilities/schedule/page.tsx` | `apps/web/src/features/schedule/pages/SchedulePageContent.tsx` | schedule | documented |
+| `/facilities/map` | `apps/web/src/app/(facilities)/facilities/map/page.tsx` | inline placeholder map screen | facilities | documented |
+| `/facilities/history` | `apps/web/src/app/(facilities)/facilities/history/page.tsx` | inline mock history table | facilities | documented |
+| `/facilities/alerts` | `apps/web/src/app/(facilities)/facilities/alerts/page.tsx` | inline alert list using `PriorityAlert` | facilities | documented |
+| `/facilities/settings` | `apps/web/src/app/(facilities)/facilities/settings/page.tsx` | `apps/web/src/features/settings/pages/SettingsPageContent.tsx` | settings | documented |
 
-## Screen Inventory
+## Notes
 
-| Screen | Route | File | RightSidebar |
-|--------|-------|------|--------------|
-| **My Jobs** | `/facilities` | `facilities/page.tsx` | ❌ No |
-| **Schedule** | `/facilities/schedule` | `facilities/schedule/page.tsx` | ❌ No |
-| **Location Map** | `/facilities/map` | `facilities/map/page.tsx` | ❌ No |
-| **History** | `/facilities/history` | `facilities/history/page.tsx` | ❌ No |
-| **Alerts** | `/facilities/alerts` | `facilities/alerts/page.tsx` | ❌ No |
-| **Settings** | `/facilities/settings` | `facilities/settings/page.tsx` | ❌ No |
+- facilities routes are currently split between inline route files and shared feature screens
+- there is no facilities right drawer in the shell
 
----
+## Screen Docs
 
-## Navigation Structure
-
-### Sidebar Groups
-
-```
-┌─────────────────────────────┐
-│  ◇◇◇ Omni              ⊞   │
-├─────────────────────────────┤
-│ GENERAL                     │
-│  ▪ My Jobs                  │
-│  ▪ Schedule                 │
-│  ▪ Location Map             │
-│  ▪ History                  │
-│  ▪ Alerts                   │
-├─────────────────────────────┤
-│ ┌─────────────────────────┐ │
-│ │ ⚙ Settings              │ │
-│ │ → Sign Out              │ │
-│ └─────────────────────────┘ │
-│ ┌─────────────────────────┐ │
-│ │ 👤 My Account         › │ │
-│ └─────────────────────────┘ │
-└─────────────────────────────┘
-```
-
-### Icon Mapping
-
-| Item | Icon (Remix) |
-|------|-------------|
-| My Jobs | `RiHomeLine` / `RiHomeFill` |
-| Schedule | `RiCalendarScheduleLine` / `RiCalendarScheduleFill` |
-| Location Map | `RiFolderOpenLine` / `RiFolderOpenFill` |
-| History | `RiBarChartBoxLine` / `RiBarChartBoxFill` |
-| Alerts | `RiChat3Line` / `RiChat3Fill` |
-
----
-
-## Key Features
-
-| Feature | Description |
-|---------|-------------|
-| Job Queue | Prioritized list of maintenance/cleaning tasks |
-| Photo Proof | Upload before/after photos |
-| Priority Alerts | Urgent hazard notifications |
-| Location Map | Interactive hospital floor plan |
-| Shift Schedule | Personal work schedule |
-| Job History | Completed tasks with audit trail |
-
----
-
-## Component Library
-
-See individual component specs in `./components/`:
-
-- `job-stream.md` - Job queue with actions
-- `job-card.md` - Individual job card
-- `priority-alert.md` - Urgent alert banner
-- `photo-proof-upload.md` - Photo capture/attach
-
----
-
-## Shared Components
-
-| Component | Location | Purpose |
-|-----------|----------|---------|
-| `FacilitiesSidebar` | `components/shared/layout/FacilitiesSidebar.tsx` | Left navigation |
-| `TopNavBar` | `components/shared/layout/TopNavBar.tsx` | Top header |
-
----
-
-## Modification Checklist
-
-- [ ] Verify 16px padding standard maintained
-- [ ] Ensure job status transitions work
-- [ ] Test photo upload flow
-- [ ] Verify priority alert animations
-- [ ] Run `pnpm nx run web:build` to verify
-
----
-
-## Related Files
-
-| File | Purpose |
-|------|---------|
-| `src/app/(facilities)/layout.tsx` | Facilities layout |
-| `src/features/facilities/components/JobStream.tsx` | Job queue |
-| `src/features/facilities/components/JobCard.tsx` | Job card |
-| `src/features/facilities/components/PriorityAlert.tsx` | Alert banner |
-| `src/features/facilities/components/PhotoProofUpload.tsx` | Photo upload |
-
----
-
-## Screen Specifications
-
-- `my-jobs.md` - Job queue dashboard
-- `schedule.md` - Work schedule
-- `location-map.md` - Interactive floor plan
-- `history.md` - Completed jobs history
-- `alerts.md` - Priority alerts
+- [`my-jobs.md`](./my-jobs.md)
+- [`schedule.md`](./schedule.md)
+- [`location-map.md`](./location-map.md)
+- [`history.md`](./history.md)
+- [`alerts.md`](./alerts.md)
+- [`settings.md`](./settings.md)
