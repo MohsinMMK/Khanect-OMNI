@@ -18,7 +18,7 @@ export function ScheduledReports() {
         </button>
       </div>
 
-      <div className="space-y-3">
+      <div className="flex flex-col gap-3">
         {reportsQuery.data?.data.length === 0 ? (
           <p className="text-sm text-muted-foreground py-4 text-center">No reports generated yet.</p>
         ) : (

@@ -34,7 +34,7 @@ export function ComplianceDashboard() {
 
   if (isLoading) {
     return (
-      <div className="space-y-6">
+      <div className="flex flex-col gap-6">
         <div className="h-8 w-48 bg-muted rounded animate-pulse" />
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
           {[...Array(4)].map((_, i) => (
@@ -72,7 +72,7 @@ export function ComplianceDashboard() {
                   overview.overall_score >= 50 ? 'bg-warning/10' : 'bg-destructive/10'
 
   return (
-    <div className="space-y-6">
+    <div className="flex flex-col gap-6">
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
@@ -190,7 +190,7 @@ export function ComplianceDashboard() {
               <p className="text-sm text-muted-foreground">No active compliance alerts.</p>
             </div>
           ) : (
-            <div className="space-y-3 max-h-[400px] overflow-y-auto pr-1">
+            <div className="flex max-h-[400px] flex-col gap-3 overflow-y-auto pr-1">
               {alerts.map((alert) => (
                 <div key={alert.id} className={`p-3 rounded-xl border border-border flex items-start justify-between gap-3 ${
                   alert.severity === 'critical' ? 'bg-destructive/5' :
@@ -238,7 +238,7 @@ export function ComplianceDashboard() {
           {auditHistory.length === 0 ? (
             <p className="text-sm text-muted-foreground">No audits run yet.</p>
           ) : (
-            <div className="space-y-3">
+            <div className="flex flex-col gap-3">
               {auditHistory.map((audit) => (
                 <div key={audit.id} className="flex items-center justify-between py-2 border-b border-border last:border-0">
                   <div>

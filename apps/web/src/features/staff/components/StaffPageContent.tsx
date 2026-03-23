@@ -334,7 +334,7 @@ function AddStaffSheet({
                   <Label className="text-xs text-muted-foreground">Working Days</Label>
                   <div className="flex flex-wrap items-center gap-3">
                     {DAY_LABELS.map((day, idx) => (
-                      <div key={day + idx} className="flex items-center space-x-2">
+                      <div key={day + idx} className="flex items-center gap-2">
                         <Checkbox 
                           id={`day-${idx}`} 
                           name={`day-${idx}`}
@@ -355,7 +355,7 @@ function AddStaffSheet({
             </div>
           </div>
 
-          <SheetFooter className="mt-auto border-t border-border bg-muted/10 px-6 py-4 sm:flex-row sm:justify-end sm:space-x-3">
+          <SheetFooter className="mt-auto border-t border-border bg-muted/10 px-6 py-4 sm:flex-row sm:justify-end sm:gap-3">
             <Button 
               type="button" 
               variant="outline" 

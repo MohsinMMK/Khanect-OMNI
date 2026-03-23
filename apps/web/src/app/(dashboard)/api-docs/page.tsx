@@ -159,7 +159,7 @@ export default function ApiDocsPage() {
                       and provides end-to-end type safety.
                     </CardDescription>
                   </CardHeader>
-                  <CardContent className="space-y-4">
+                  <CardContent className="flex flex-col gap-4">
                     <div className="rounded-lg bg-muted p-4">
                       <h4 className="font-semibold mb-2">Client Usage</h4>
                       <pre className="text-sm overflow-x-auto">

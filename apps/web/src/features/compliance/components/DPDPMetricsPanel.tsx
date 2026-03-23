@@ -39,7 +39,7 @@ export function DPDPMetricsPanel({ metrics, totalPatients }: DPDPMetricsPanelPro
         </div>
       </div>
 
-      <div className="space-y-3">
+      <div className="flex flex-col gap-3">
         <div className="flex justify-between items-center">
           <span className="text-sm text-muted-foreground">Compliance Rate</span>
           <span className="text-sm font-semibold">{metrics.compliance_rate}%</span>

@@ -41,7 +41,7 @@ export function ABDMStatusPanel({ metrics }: ABDMStatusPanelProps) {
         </div>
       </div>
 
-      <div className="space-y-3">
+      <div className="flex flex-col gap-3">
         <div className="flex justify-between items-center">
           <span className="text-sm text-muted-foreground">Linkage Rate</span>
           <span className="text-sm font-semibold">{metrics.linkage_rate}%</span>

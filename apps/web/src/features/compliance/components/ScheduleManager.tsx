@@ -49,7 +49,7 @@ export function ScheduleManager() {
         </button>
       </div>
 
-      <div className="space-y-4">
+      <div className="flex flex-col gap-4">
         {activeTab === 'audit' ? (
           auditSchedulesQuery.data?.data.length === 0 ? (
             <p className="text-center py-8 text-sm text-muted-foreground">No audit schedules configured.</p>

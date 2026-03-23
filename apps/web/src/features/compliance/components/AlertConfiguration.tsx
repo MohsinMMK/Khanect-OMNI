@@ -52,8 +52,8 @@ export function AlertConfiguration() {
         </button>
       </div>
 
-      <div className="space-y-6">
-        <div className="space-y-4">
+      <div className="flex flex-col gap-6">
+        <div className="flex flex-col gap-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
               <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-info/10">
@@ -117,7 +117,7 @@ export function AlertConfiguration() {
             <Globe className="h-4 w-4 text-muted-foreground" />
             <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Webhook Integration</span>
           </div>
-          <div className="space-y-2">
+          <div className="flex flex-col gap-2">
             <label className="text-xs text-muted-foreground">Notification Webhook URL (POST)</label>
             <input 
               type="text" 

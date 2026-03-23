@@ -197,7 +197,7 @@ export function ProviderComplianceCopilotSidebar({
               <div className="flex flex-wrap gap-2">
                 <DPDPStatusIndicator status={complianceData.dpdp.overall_status} />
               </div>
-              <div className="text-xs text-muted-foreground space-y-1">
+              <div className="flex flex-col gap-1 text-xs text-muted-foreground">
                 <p>Data retention: {complianceData.dpdp.retention_compliant ? "Compliant" : "Review needed"}</p>
                 <p>Access logs: {complianceData.dpdp.access_logs_available ? "Available" : "Not available"}</p>
               </div>
@@ -225,7 +225,7 @@ export function ProviderComplianceCopilotSidebar({
                 />
               </div>
               {complianceData.abdm.health_id_linked ? (
-                <div className="text-xs text-muted-foreground space-y-1">
+                <div className="flex flex-col gap-1 text-xs text-muted-foreground">
                   <p>Health ID: {complianceData.abdm.health_id}</p>
                   {complianceData.abdm.linkage_date ? (
                     <p>Linked: {new Date(complianceData.abdm.linkage_date).toLocaleDateString()}</p>

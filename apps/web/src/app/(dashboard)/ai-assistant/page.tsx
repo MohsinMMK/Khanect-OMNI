@@ -98,7 +98,7 @@ export default function AIAssistantPage() {
                   </div>
                 </div>
               ) : (
-                <div className="space-y-4">
+                <div className="flex flex-col gap-4">
                   {messages.map((message) => (
                     <div
                       key={message.id}

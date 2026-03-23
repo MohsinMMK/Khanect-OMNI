@@ -57,7 +57,7 @@ export function AuditReportGenerator() {
         Audit Report Generator
       </div>
 
-      <div className="space-y-4">
+      <div className="flex flex-col gap-4">
         <div>
           <label className="text-sm text-muted-foreground block mb-2">Audit Type</label>
           <div className="flex gap-2">
@@ -132,7 +132,7 @@ export function AuditReportGenerator() {
         )}
 
         {result && (
-          <div className="rounded-xl bg-muted/50 p-4 space-y-3">
+          <div className="flex flex-col gap-3 rounded-xl bg-muted/50 p-4">
             <div className="flex justify-between items-center">
               <span className="text-sm font-medium">Audit Results</span>
               <span className="text-xs text-muted-foreground">
@@ -145,7 +145,7 @@ export function AuditReportGenerator() {
             {result.findings.length > 0 && (
               <div>
                 <p className="text-xs font-medium text-muted-foreground mb-2">Findings ({result.findings.length})</p>
-                <ul className="space-y-1">
+                <ul className="flex flex-col gap-1">
                   {result.findings.slice(0, 5).map((finding, idx) => (
                     <li key={idx} className="text-xs flex items-start gap-2">
                       <span className={`inline-block w-1.5 h-1.5 rounded-full mt-1 ${
@@ -167,7 +167,7 @@ export function AuditReportGenerator() {
             {result.recommendations.length > 0 && (
               <div>
                 <p className="text-xs font-medium text-muted-foreground mb-2">Recommendations</p>
-                <ul className="space-y-1">
+                <ul className="flex flex-col gap-1">
                   {result.recommendations.slice(0, 3).map((rec, idx) => (
                     <li key={idx} className="text-xs text-muted-foreground flex items-start gap-2">
                       <span className="mt-1 inline-block h-1.5 w-1.5 rounded-full bg-success" />
