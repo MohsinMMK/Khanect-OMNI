@@ -1,103 +1,42 @@
 # Frontend Patterns
 
-> Configuration-driven, feature-flag enabled, i18n-ready frontend architecture for Khanect OMNI.
+Use this folder for UI-adjacent runtime helpers: configuration, feature flags, i18n foundations, and data-fetching patterns that sit near the frontend layer.
 
-## Quick Links
+## Verified Against
 
-| Pattern | File | Purpose |
-|---------|------|---------|
-| Configuration System | [`configuration.md`](./configuration.md) | Centralized app config |
-| Feature Flags | [`feature-flags.md`](./feature-flags.md) | Runtime feature toggling |
-| Internationalization | [`i18n.md`](./i18n.md) | Multi-language support |
-| Data Fetching | [`data-fetching.md`](./data-fetching.md) | Smart caching hooks |
+- `apps/web/src/config/index.ts`
+- `apps/web/src/lib/config/env.ts`
+- `apps/web/src/lib/features/feature-flags.tsx`
+- `apps/web/src/lib/features/i18n.ts`
+- `apps/web/src/lib/hooks/use-smart-query.ts`
+- `apps/web/src/lib/trpc/react.tsx`
+- `apps/web/src/lib/trpc/client.ts`
+- `apps/web/src/server/trpc/`
 
-## Architecture Principles
+## What This Folder Owns
 
-1. **Configuration over Code** - All values live in config files
-2. **Feature Flags** - Runtime toggling without deployments
-3. **i18n Ready** - All strings translatable
-4. **Smart Caching** - Automatic data caching and invalidation
-5. **Type Safety** - Full TypeScript support
+| Doc | Owns |
+| --- | --- |
+| [`configuration.md`](./configuration.md) | shared config objects, env-backed defaults, and config drift notes |
+| [`feature-flags.md`](./feature-flags.md) | local feature-flag utilities and current exposure status |
+| [`i18n.md`](./i18n.md) | runtime language helpers and current localization maturity |
+| [`data-fetching.md`](./data-fetching.md) | tRPC and client-side fetch patterns used by the web app |
 
-## Quick Start
+## Current Status
 
-```typescript
-// Config
-import { APP_CONFIG, UI_CONFIG } from '@/config'
-const timeout = APP_CONFIG.api.timeout
+- Live screen data flow is primarily `tRPC + React Query`.
+- Config, feature-flag, and i18n utilities exist in the repo, but they are not the main shell or route source of truth.
+- `useSmartQuery` exists as a helper, but it is not the default production data path for the current screen implementations.
+- Route and shell ownership belong in [`../reference-map/`](../reference-map/README.md), not here.
 
-// Feature flags
-import { useFeatureFlag } from '@/lib/features'
-const isEnabled = useFeatureFlag('aiAssistant')
+## Practical Rules
 
-// i18n
-import { t } from '@/lib/features'
-<h1>{t('nav.dashboard')}</h1>
+- If the task changes route structure or persona layout, leave this folder and go to `reference-map/`.
+- If the task changes a screen implementation, start at `screen-specs/` and the owning feature file.
+- If a helper pattern exists in code but is not broadly adopted, document that as limited adoption rather than as platform-wide law.
 
-// Data fetching
-import { useSmartQuery } from '@/lib/hooks'
-const { data } = useSmartQuery({ queryFn: fetchData, cacheKey: 'data' })
-```
+## Related Docs
 
-## Migration Status
-
-### ✅ Completed
-- Configuration system
-- Feature flags
-- i18n foundation
-- Smart query hook
-- Component registry
-- shadcn compliance audit (409 → 248 issues)
-
-### 🔄 In Progress (Gradual)
-- Pages migrating to `UniversalLayout`
-- Raw API calls → `useSmartQuery`
-- Strings → i18n keys
-
-## Commands
-
-```bash
-# Check compliance
-pnpm run audit:shadcn
-pnpm run audit:hardcoded
-pnpm run lint:layout
-```
-
-## Best Practices
-
-### ✅ DO
-```typescript
-// Use config
-const padding = UI_CONFIG.layout.content.padding
-
-// Use i18n
-<h1>{t('patients.title')}</h1>
-
-// Use feature flags
-<FeatureGate flag="aiAssistant">...</FeatureGate>
-
-// Use semantic tokens
-<div className="bg-card text-foreground" />
-
-// Use gap-*
-<div className="flex flex-col gap-4">
-```
-
-### ❌ DON'T
-```typescript
-// Hardcoded values
-const TIMEOUT = 5000
-<div style={{ padding: '16px' }}>
-
-// Raw colors
-<div className="bg-blue-500">
-
-// space-*
-<div className="space-y-4">
-```
-
-## Related Documentation
-
-- [shadcn Compliance](../10-shadcn-compliance.md) - UI component rules
-- [Components](../components/) - Component patterns
-- [Spacing & Layout](../spacing-and-layout/) - Layout system
+- [`../reference-map/source-of-truth.md`](../reference-map/source-of-truth.md)
+- [`../reference-map/layout-and-shell.md`](../reference-map/layout-and-shell.md)
+- [`../screen-specs/README.md`](../screen-specs/README.md)

@@ -1,168 +1,71 @@
 # 02 Spacing and Layout
 
-Use this folder when the task changes spacing, density, page structure, grids, sidebars, card measurements, or responsive layout.
+Use this folder when the task changes shell composition, spacing, density, grids, sidebars, drawers, or responsive page structure.
 
-## Primary Decisions
+## Verified Against
 
-- Treat `4px` as the atomic increment and `8px` as the default visual rhythm.
-- All production spacing values should be divisible by `4px`.
-- Use grid for page-level and dashboard structure. Use flex for one-dimensional component layout.
-- Density should be content-driven. Hospital workflows need high information density without arbitrary compression.
+- `apps/web/src/app/globals.css`
+- `apps/web/src/app/(platform)/layout.tsx`
+- `apps/web/src/components/shared/layout/UniversalLayout.tsx`
+- `apps/web/src/components/shared/layout/RightSidebarDrawer.tsx`
+- `apps/web/src/components/shared/layout/__tests__/layout-spacing.test.tsx`
 
-## Core Scale
+## Layout Rules That Are Actually Enforced
 
-| Token | Value | Tailwind | Use |
-| --- | --- | --- | --- |
-| `1` | `4px` | `p-1`, `gap-1` | Micro step, icon padding |
-| `2` | `8px` | `p-2`, `gap-2` | Unit, tight spacing |
-| `3` | `12px` | `p-3`, `gap-3` | Compact step |
-| `4` | `16px` | `p-4`, `gap-4` | Standard card padding |
-| `5` | `20px` | `p-5`, `gap-5` | Dashboard/bento gaps |
-| `6` | `24px` | `p-6`, `gap-6` | Section padding |
-| `8` | `32px` | `p-8`, `gap-8` | Major section spacing |
-| `10` | `40px` | `p-10` | Page section spacing |
-| `12` | `48px` | `p-12` | Layout separation |
-| `16` | `64px` | `p-16` | Wide page separation |
+- Treat `4px` as the atomic spacing increment.
+- Prefer `gap-*` for layout spacing. Do not use `space-x-*` or `space-y-*` in new UI.
+- `UniversalLayout` is the standard shell for `admin`, `provider`, `facilities`, and `fulfillment`.
+- Platform routes use a separate shell in `apps/web/src/app/(platform)/layout.tsx`.
 
-## Layout Constants
+## Current Shell Measurements
 
-| Concern | Value | Source |
+| Concern | Live value | Source |
 | --- | --- | --- |
-| Sidebar width (expanded) | `200px` | Sidebar component |
-| Sidebar width (collapsed) | `64px` | Sidebar component |
-| RightSidebar width | `384px` (`w-96`) | RightSidebar component |
-| Bento/dashboard gap | `20px` (`gap-5`) | StatsBentoCards |
-| Stats card height | `290px` (`auto-rows-[290px]`) | Bento grid |
-| Minimum touch target | `44px` | WCAG accessibility |
-| Desktop page grid | `12-column` | Responsive layouts |
-| Layout content gap | `16px` (`--layout-content-gap`) | globals.css |
-| TopNav height | `48px` (`--topnav-height`) | globals.css |
-| SubNav height | `40px` (`--subnav-height`) | globals.css |
+| Content padding | `p-4` (`16px`) | `UniversalLayout.tsx` |
+| Extra right content padding | `pr-16` (`64px`) | `UniversalLayout.tsx` |
+| Sidebar width, expanded | `200px` | sidebar config and shell usage |
+| Sidebar width, collapsed | `64px` | sidebar config and shell usage |
+| Right rail width | `w-12` (`48px`) | `RightSidebarDrawer.tsx` |
+| Drawer panel width | `w-[480px]` | `RightSidebarDrawer.tsx` |
+| Top nav height | `48px` | `globals.css` |
+| Subnav height | `40px` | `globals.css` |
+| Shared layout gap token | `--layout-content-gap = 16px` | `globals.css` |
 
-## Component Measurements
+## Important Drift To Remember
 
-### Card Shells
+`apps/web/src/config/index.ts` still exposes `UI_CONFIG.layout.rightSidebar.width = 384`, but the live shell drawer is `480px` wide. Use the shell implementation and [`../reference-map/layout-and-shell.md`](../reference-map/layout-and-shell.md) as the current truth until that config is aligned.
 
-| Card Type | Classes |
+## Shell Behavior
+
+| Shell | Current behavior |
 | --- | --- |
-| Standard card | `bg-card rounded-2xl border border-border p-5` |
-| Settings card | `bg-card rounded-2xl border border-border p-6` |
-| Bento card | `bg-card rounded-3xl border border-border` |
-| Glass card | `bg-card/80 backdrop-blur-xl border border-border` |
-| Sidebar item | `h-10` nav items, `40px` height |
+| `UniversalLayout` | wraps tenant context, command palette, sidebar provider, top nav, and optional right drawer |
+| admin/provider | render the shared right drawer |
+| facilities/fulfillment | use `UniversalLayout` but do not currently render the shared right drawer |
+| `/schedule` and `/provider/schedule` | switch the main area to `overflow-hidden` |
+| platform | uses its own sidebar shell, not `UniversalLayout` |
 
-### Grid Patterns
+## Layout Helpers
 
-```tsx
-// Bento grid (12-column asymmetric)
-grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-12 lg:auto-rows-[290px]
+`globals.css` exposes helper utilities tied to `--layout-content-gap`:
 
-// Stats cards (responsive)
-grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4
+- `.app-layout-gap-left`
+- `.app-layout-gap-right`
+- `.app-layout-gap-mx`
+- `.app-layout-gap-x`
 
-// Documents grid
-grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3
-
-// Patient detail layout
-grid-cols-[320px_1fr] gap-6
-
-// Settings layout
-grid-cols-[240px_1fr] gap-6
-```
-
-### Responsive Breakpoints
-
-| Breakpoint | Width | Use |
-| --- | --- | --- |
-| `sm` | `640px` | Mobile landscape |
-| `md` | `768px` | Tablet |
-| `lg` | `1024px` | Desktop |
-| `xl` | `1280px` | Large desktop |
-| `2xl` | `1536px` | Extra large |
-
-## Layout Rules
-
-- Use flex for nav rows, button groups, and card internals.
-- Use grid for dashboards, screen shells, and calendar structures.
-- Keep internal spacing and inter-component spacing distinct.
-- If a screen spec locks a measurement, use that number instead of introducing a new one.
-
-## Hard Rules
-
-- Do not introduce arbitrary values like `15px`, `23px`, or `35px`.
-- If a screen already has an explicit measurement in its spec, use that measurement.
-- Separate internal spacing from inter-component spacing.
-- Use whitespace to communicate relationship, not decoration.
+Use those only when a shared shell spacing helper is the right abstraction. Do not introduce new arbitrary layout helper names without checking the existing utilities first.
 
 ## Common Checks
 
-- [ ] If spacing is not divisible by `4`, it is suspect.
-- [ ] If a sidebar-related change assumes `272px`, it is stale. The live implementation is `200px`.
-- [ ] If a new dashboard card breaks the `20px` gap rhythm, it will look out of place.
-- [ ] If layout uses `space-x-*` or `space-y-*`, use `gap-*` with flex instead.
+- If spacing is not divisible by `4`, it is suspect.
+- If a layout doc still says the right drawer is `384px`, it is stale.
+- If a route is platform-owned, do not describe it as a `UniversalLayout` persona page.
+- If a flex or grid stack uses `space-*`, rewrite it to `gap-*`.
 
-## Layout Components (Single Source of Truth)
+## Related Docs
 
-### UniversalLayout Component
-
-All persona layouts MUST use the `UniversalLayout` component:
-
-```tsx
-// ✅ CORRECT - Uses UniversalLayout
-import { UniversalLayout } from '@/components/shared/layout'
-
-export default function MyPage() {
-  return (
-    <UniversalLayout persona="admin">
-      <MyContent />
-    </UniversalLayout>
-  )
-}
-```
-
-**Available personas:** `admin` | `provider` | `facilities` | `fulfillment`
-
-### Layout Checklist
-
-When creating or modifying layouts:
-
-- [ ] Uses `UniversalLayout` component
-- [ ] Correct `persona` prop passed (`admin`, `provider`, `facilities`, `fulfillment`)
-- [ ] No additional padding on page components (handled by layout)
-- [ ] Run `pnpm run lint:layout` to verify consistency
-
-## Layout Constants (16px Standard)
-
-All layouts use **16px (p-4)** as the standard content padding.
-
-| Element | Value | Notes |
-|---------|-------|-------|
-| Content padding | `16px` (`p-4`) | Enforced by UniversalLayout |
-| Layout content gap | `16px` (`--layout-content-gap`) | CSS variable in globals.css |
-| Sidebar expanded | `200px` | -- |
-| Sidebar collapsed | `64px` | -- |
-| RightSidebar width | `384px` (`w-96`) | -- |
-| TopNav height | `48px` | -- |
-| Bento/dashboard gap | `20px` (`gap-5`) | Between cards |
-
-## Layout Utilities
-
-From `globals.css`:
-
-```css
-.app-layout-gap-left { padding-left: var(--layout-content-gap); }
-.app-layout-gap-right { padding-right: var(--layout-content-gap); }
-.app-layout-gap-x { padding-left: var(--layout-content-gap); padding-right: var(--layout-content-gap); }
-```
-
-**Note:** `--layout-content-gap` is `16px` and enforced by `UniversalLayout`.
-
-## Open This Next
-
-- Screen-specific layout measurements:
-  - [bento-grid.md](/D:/Khanect%20OMNI/docs/reference/screen-specs/admin/dashboard.md)
-  - [left-sidebar.md](/D:/Khanect%20OMNI/docs/reference/screen-specs/admin/components/left-sidebar.md)
-  - [right-sidebar.md](/D:/Khanect%20OMNI/docs/reference/screen-specs/admin/components/right-sidebar.md)
-  - [schedule-page.md](/D:/Khanect%20OMNI/docs/reference/screen-specs/admin/schedule.md)
-  - [connected-master-detail.md](/D:/Khanect%20OMNI/docs/reference/screen-specs/admin/dashboard.md)
-  - [patient-detail-page.md](/D:/Khanect%20OMNI/docs/reference/screen-specs/admin/patients.md)
+- [`../reference-map/layout-and-shell.md`](../reference-map/layout-and-shell.md)
+- [`../screen-specs/README.md`](../screen-specs/README.md)
+- [`../screen-specs/admin/components/right-sidebar.md`](../screen-specs/admin/components/right-sidebar.md)
+- [`../08-design-system-quick-reference.md`](../08-design-system-quick-reference.md)

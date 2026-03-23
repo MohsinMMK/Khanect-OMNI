@@ -1,92 +1,48 @@
 # Data Fetching
 
-> Smart data fetching with automatic caching.
+## Verified Against
 
-## useSmartQuery Hook
+- `apps/web/src/app/api/trpc/[trpc]/route.ts`
+- `apps/web/src/lib/trpc/react.tsx`
+- `apps/web/src/lib/trpc/client.ts`
+- `apps/web/src/lib/trpc/query-client.ts`
+- `apps/web/src/lib/hooks/use-smart-query.ts`
+- `apps/web/src/server/trpc/router.ts`
 
-```typescript
-import { useSmartQuery, invalidateQuery } from '@/lib/hooks/use-smart-query'
+## Current Default Path
 
-function PatientList() {
-  const { data, isLoading, error, refetch } = useSmartQuery({
-    queryFn: () => fetchPatients(),
-    cacheKey: 'patients-list',
-    cacheTime: 5 * 60 * 1000,  // 5 minutes
-    staleTime: 30 * 1000,      // 30 seconds
-    retryCount: 3,
-    onSuccess: (data) => console.log('Loaded:', data),
-  })
-  
-  if (isLoading) return <Skeleton />
-  if (error) return <Error message={error.message} />
-  
-  return <List data={data} />
-}
+The live web app primarily uses `tRPC + React Query`.
 
-// Invalidate cache elsewhere
-invalidateQuery('patients-list')
-```
+| Use case | Current path |
+| --- | --- |
+| client component query/mutation | `trpc.<router>.<procedure>.useQuery()` / `useMutation()` |
+| imperative adapter or helper | `getWebTrpcClient()` |
+| server entrypoint | `src/app/api/trpc/[trpc]/route.ts` |
+| query client defaults | `src/lib/trpc/query-client.ts` |
 
-## Features
+## `useSmartQuery`
 
-- ✅ **Automatic caching** - TTL-based cache with configurable duration
-- ✅ **Request deduplication** - Same key = single request
-- ✅ **Retry with exponential backoff** - Auto-retry failed requests
-- ✅ **Window focus refetch** - Refresh when user returns
-- ✅ **Online/offline handling** - Pause/resume based on connectivity
-- ✅ **AbortController cleanup** - Cancel in-flight requests on unmount
+`useSmartQuery` exists in `src/lib/hooks/use-smart-query.ts` and provides:
 
-## Options
+- local in-memory caching
+- retry logic
+- window-focus and reconnect refetching
+- manual invalidation helpers
 
-| Option | Type | Default | Description |
-|--------|------|---------|-------------|
-| `queryFn` | `() => Promise<T>` | required | Data fetching function |
-| `cacheKey` | `string` | required | Unique cache identifier |
-| `cacheTime` | `number` | `5 * 60 * 1000` | Cache TTL in ms |
-| `staleTime` | `number` | `30 * 1000` | Time before refetch |
-| `retryCount` | `number` | `3` | Retry attempts |
-| `enabled` | `boolean` | `true` | Enable/disable query |
-| `onSuccess` | `(data: T) => void` | - | Success callback |
-| `onError` | `(error: Error) => void` | - | Error callback |
+Current repo status:
 
-## Prefetching
+- the helper exists and is documented in code
+- the March 24, 2026 scan found no active route-level callsites for `useSmartQuery(...)`
+- treat it as a utility that may support isolated flows, not as the main production fetch contract
 
-```typescript
-import { prefetchQuery } from '@/lib/hooks/use-smart-query'
+## Practical Rules
 
-// Prefetch on route hover
-onRouteHover={() => prefetchQuery('dashboard-stats', fetchStats)}
-```
+- Prefer tRPC for new web work when the data belongs to the existing server contract.
+- Use `getWebTrpcClient()` for imperative adapters that do not fit hook usage.
+- Reach for `useSmartQuery` only when the work genuinely sits outside the tRPC path and you can justify the divergence.
 
-## Related Hooks
+## Related Docs
 
-```typescript
-import {
-  useSmartQuery,    // Data fetching with caching
-  useMediaQuery,    // Responsive breakpoints
-  useDebounce,      // Debounce values
-  useLocalStorage,  // Sync with localStorage
-} from '@/lib/hooks'
-```
-
-## Best Practices
-
-1. **Use stable cache keys** - Include all parameters in key
-2. **Set appropriate cacheTime** - Match data change frequency
-3. **Handle loading states** - Always show skeleton/loader
-4. **Invalidate on mutations** - Clear cache after updates
-5. **Prefetch common routes** - Load data before navigation
-
-## Migration
-
-### Before
-```typescript
-const [data, setData] = useState(null)
-useEffect(() => { fetchData().then(setData) }, [])
-```
-
-### After
-```typescript
-import { useSmartQuery } from '@/lib/hooks/use-smart-query'
-const { data } = useSmartQuery({ queryFn: fetchData, cacheKey: 'data' })
-```
+- [`./configuration.md`](./configuration.md)
+- [`../reference-map/source-of-truth.md`](../reference-map/source-of-truth.md)
+- [`../screen-specs/admin/compliance.md`](../screen-specs/admin/compliance.md)

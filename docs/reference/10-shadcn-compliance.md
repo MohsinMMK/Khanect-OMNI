@@ -1,341 +1,87 @@
 # shadcn/ui Compliance Guide
 
-> Guidelines for maintaining shadcn/ui consistency throughout Khanect OMNI.
+Use this guide when updating shared UI primitives or reviewing feature markup against the repo's current shadcn and Base UI contract.
 
-## Overview
+## Verified Against
 
-This project uses **shadcn/ui** with the `base-nova` preset and **Base UI** primitives. All components must follow shadcn conventions for consistency and maintainability.
+- `apps/web/components.json`
+- `apps/web/src/app/globals.css`
+- `apps/web/src/components/ui/button.tsx`
+- `apps/web/src/components/ui/card.tsx`
+- `apps/web/src/components/ui/field.tsx`
+- `apps/web/src/components/ui/select.tsx`
+- `apps/web/src/features/settings/hooks/useColorTheme.test.ts`
 
-## Critical Rules (Must Follow)
+## Project Baseline
 
-### 1. Spacing: Use `gap-*`, Not `space-x-*` or `space-y-*`
+- style preset: `base-nova`
+- primitive layer: Base UI-backed local wrappers
+- icon library: `phosphor`
+- CSS variables: enabled through `src/app/globals.css`
 
-**❌ Incorrect:**
-```tsx
-<div className="space-y-4">
-  <Input />
-  <Button>Submit</Button>
-</div>
+## Critical Rules
 
-<div className="flex space-x-2">
-  <Badge>A</Badge>
-  <Badge>B</Badge>
-</div>
-```
+### 1. Use `gap-*`, not `space-*`
 
-**✅ Correct:**
-```tsx
-<div className="flex flex-col gap-4">
-  <Input />
-  <Button>Submit</Button>
-</div>
+- layout spacing should use `flex` or `grid` with `gap-*`
+- do not introduce `space-x-*` or `space-y-*` in new work
 
-<div className="flex gap-2">
-  <Badge>A</Badge>
-  <Badge>B</Badge>
-</div>
-```
+### 2. Use semantic tokens
 
-### 2. Colors: Use Semantic Tokens
+- use `bg-card`, `text-foreground`, `text-muted-foreground`, `border-border`, `bg-primary`, and semantic status utilities
+- do not ship `bg-emerald-*`, `text-sky-*`, `border-amber-*`, `bg-red-*`, `text-violet-*`, or similar palette classes in app source
+- the palette-ban guardrail lives in `useColorTheme.test.ts`
 
-**❌ Incorrect:**
-```tsx
-<div className="bg-blue-500 text-white">
-  <p className="text-gray-600">Secondary</p>
-</div>
+### 3. Use `size-*` for equal dimensions
 
-<span className="text-green-500">Active</span>
-<span className="text-red-600">Error</span>
-```
+- prefer `size-4`, `size-10`, and similar utilities over separate equal `w-* h-*` pairs
 
-**✅ Correct:**
-```tsx
-<div className="bg-primary text-primary-foreground">
-  <p className="text-muted-foreground">Secondary</p>
-</div>
+### 4. Use `cn()` for conditional classes
 
-<Badge>Active</Badge>
-<span className="text-destructive">Error</span>
-```
+- shared class assembly should go through `cn()` from `@/lib/utils`
 
-**Status and notice mapping:**
+### 5. Avoid manual dark-mode overrides
 
-| Intent | Preferred classes |
-|--------|-------------------|
-| Success / resolved | `bg-success/10 text-success border-success/20` |
-| Warning / pending | `bg-warning/10 text-warning border-warning/20` |
-| Error / failed | `bg-destructive/10 text-destructive border-destructive/20` |
-| Info / notice | `bg-info/10 text-info border-info/20` |
-| Theme accent / selected state | `bg-primary/10 text-primary border-primary/20` |
-| Neutral inactive state | `bg-secondary text-secondary-foreground` |
-| Chart / category accent | `bg-chart-* text-chart-*` |
+- rely on semantic tokens instead of `dark:bg-*` or `dark:text-*` pairs when shared tokens already express the intent
 
-**Hard rule:** runtime themes may be `emerald`, `sky`, or `teal`, but feature components must consume those through semantic tokens. Do not ship `bg-emerald-*`, `text-sky-*`, `border-amber-*`, `bg-red-*`, `text-violet-*`, or similar palette utilities in app source.
+### 6. Respect component composition
 
-### 3. Equal Dimensions: Use `size-*`
+| Pattern | Preferred composition |
+| --- | --- |
+| cards | `Card`, `CardHeader`, `CardTitle`, `CardDescription`, `CardContent`, `CardFooter` |
+| forms | `FieldGroup`, `Field`, `FieldLabel`, `FieldDescription`, `FieldError` |
+| selects | `SelectContent` with `SelectGroup` and `SelectItem` |
+| overlays | `DialogHeader`, `DialogTitle`, and `DialogDescription` inside dialog or sheet content |
 
-**❌ Incorrect:**
-```tsx
-<Avatar className="w-10 h-10" />
-<Spinner className="w-4 h-4" />
-```
+### 7. Use the repo icon wrapper
 
-**✅ Correct:**
-```tsx
-<Avatar className="size-10" />
-<Spinner className="size-4" />
-```
+- import icons from `@/components/icons/phosphor`
+- do not add new direct `lucide-react` imports in feature code
 
-### 4. Conditional Classes: Use `cn()`
+### 8. Prefer existing primitives
 
-**❌ Incorrect:**
-```tsx
-<div className={`flex items-center ${isActive ? "bg-primary" : "bg-muted"}`}>
-```
+- use `Separator`, `Skeleton`, `Alert`, `Badge`, `toast()` from `sonner`, and the existing field and card primitives before inventing custom markup
 
-**✅ Correct:**
-```tsx
-import { cn } from "@/lib/utils"
-
-<div className={cn("flex items-center", isActive ? "bg-primary" : "bg-muted")}>
-```
-
-### 5. No Manual Dark Mode Overrides
-
-**❌ Incorrect:**
-```tsx
-<div className="bg-white dark:bg-gray-950">
-  <p className="text-gray-900 dark:text-gray-100">
-</div>
-```
-
-**✅ Correct:**
-```tsx
-<div className="bg-background">
-  <p className="text-foreground">
-</div>
-```
-
-### 6. Overlay Components Handle Their Own z-index
-
-**❌ Incorrect:**
-```tsx
-<Dialog className="z-50">
-<Popover className="z-[999]">
-```
-
-**✅ Correct:**
-```tsx
-<Dialog>  {/* No z-index needed */}
-<Popover> {/* No z-index needed */}
-```
-
-### 7. Use Built-in Variants First
-
-**❌ Incorrect:**
-```tsx
-<Button className="border border-input bg-transparent hover:bg-accent">
-  Outline
-</Button>
-
-<span className="rounded-full bg-green-100 text-green-800 px-2 py-1">
-  Status
-</span>
-```
-
-**✅ Correct:**
-```tsx
-<Button variant="outline">Outline</Button>
-
-<Badge>Status</Badge>
-<Badge variant="secondary">Status</Badge>
-```
-
-### 8. Component Composition Rules
-
-#### Card: Use Full Composition
-**❌ Incorrect:**
-```tsx
-<Card>
-  <CardContent>
-    <h2>Title</h2>
-    <p>Description</p>
-  </CardContent>
-</Card>
-```
-
-**✅ Correct:**
-```tsx
-<Card>
-  <CardHeader>
-    <CardTitle>Title</CardTitle>
-    <CardDescription>Description</CardDescription>
-  </CardHeader>
-  <CardContent>Content</CardContent>
-  <CardFooter>Footer</CardFooter>
-</Card>
-```
-
-#### Forms: Use FieldGroup + Field
-**❌ Incorrect:**
-```tsx
-<div className="space-y-4">
-  <div>
-    <Label>Email</Label>
-    <Input />
-  </div>
-</div>
-```
-
-**✅ Correct:**
-```tsx
-<FieldGroup>
-  <Field>
-    <FieldLabel htmlFor="email">Email</FieldLabel>
-    <Input id="email" />
-  </Field>
-</FieldGroup>
-```
-
-#### Select/Menu: Items Inside Groups
-**❌ Incorrect:**
-```tsx
-<SelectContent>
-  <SelectItem value="a">A</SelectItem>
-  <SelectItem value="b">B</SelectItem>
-</SelectContent>
-```
-
-**✅ Correct:**
-```tsx
-<SelectContent>
-  <SelectGroup>
-    <SelectItem value="a">A</SelectItem>
-    <SelectItem value="b">B</SelectItem>
-  </SelectGroup>
-</SelectContent>
-```
-
-#### Dialog/Sheet/Drawer: Always Include Title
-**❌ Incorrect:**
-```tsx
-<DialogContent>
-  <p>Content without title</p>
-</DialogContent>
-```
-
-**✅ Correct:**
-```tsx
-<DialogContent>
-  <DialogHeader>
-    <DialogTitle>Edit Profile</DialogTitle>
-    <DialogDescription>Update your information</DialogDescription>
-  </DialogHeader>
-  <p>Content</p>
-</DialogContent>
-```
-
-### 9. Icons: Use `data-icon`
-
-**❌ Incorrect:**
-```tsx
-<Button>
-  <SearchIcon className="w-4 h-4 mr-2" />
-  Search
-</Button>
-```
-
-**✅ Correct:**
-```tsx
-<Button>
-  <SearchIcon data-icon="inline-start" />
-  Search
-</Button>
-```
-
-### 10. Use Existing Components
-
-| Instead of Custom | Use Component |
-|-------------------|---------------|
-| `<div className="border-t">` | `<Separator />` |
-| `<div className="animate-pulse">` | `<Skeleton className="h-4 w-3/4" />` |
-| `<span className="rounded-full bg-green-100">` | `<Badge variant="secondary">` |
-| `<hr>` | `<Separator />` |
-| Custom empty state div | `<Empty>` component |
-| Custom toast implementation | `toast()` from sonner |
-| Custom alert div | `<Alert>` component |
-
-## Component Selection Guide
-
-| Need | Use |
-|------|-----|
-| Button/action | `Button` with appropriate variant |
-| Form inputs | `Input`, `Select`, `Switch`, `Checkbox`, `Textarea` |
-| Toggle 2-5 options | `ToggleGroup` |
-| Data display | `Table`, `Card`, `Badge`, `Avatar` |
-| Navigation | `Sidebar`, `Tabs`, `Breadcrumb` |
-| Overlays | `Dialog`, `Sheet`, `Drawer`, `Popover` |
-| Feedback | `toast()` (sonner), `Alert`, `Skeleton`, `Badge` |
-| Layout | `Card`, `Separator`, `ScrollArea` |
-
-## Semantic Color Tokens
-
-| Token | Use For |
-|-------|---------|
-| `bg-background` | Page/app background |
-| `bg-card` | Card surfaces |
-| `bg-primary` | Primary actions |
-| `bg-muted` | Secondary surfaces |
-| `bg-accent` | Hover states, highlights |
-| `bg-destructive` | Error/danger states |
-| `bg-success` | Success emphasis |
-| `bg-warning` | Warning emphasis |
-| `bg-info` | Informational emphasis |
-| `text-foreground` | Primary text |
-| `text-muted-foreground` | Secondary text |
-| `text-primary-foreground` | Text on primary backgrounds |
-| `text-destructive` | Error text |
-| `text-success` | Success text |
-| `text-warning` | Warning text |
-| `text-info` | Informational text |
-| `border-border` | All borders |
-| `ring-ring` | Focus rings |
-
-## Auditing
-
-Run the compliance audit:
+## Audit Commands
 
 ```bash
-# Check shadcn compliance
-pnpm run audit:shadcn
-
-# Check hardcoded values
-pnpm run audit:hardcoded
-
-# Check layout spacing
-pnpm run lint:layout
+pnpm --filter @khanect/web run audit:shadcn
+pnpm --filter @khanect/web run audit:hardcoded
+pnpm --filter @khanect/web run lint:layout
 ```
 
-## Migration Checklist
+## Review Checklist
 
-When updating existing code:
+- [ ] spacing uses `gap-*`
+- [ ] colors use semantic tokens
+- [ ] equal icon or avatar dimensions use `size-*`
+- [ ] conditional classes use `cn()`
+- [ ] cards and fields use shared composition
+- [ ] icons come from the Phosphor wrapper
+- [ ] no stale `384px` right-drawer assumption leaked into shared UI docs
 
-- [ ] Replace `space-x-*` / `space-y-*` with `flex gap-*`
-- [ ] Replace raw colors with semantic tokens
-- [ ] Replace Tailwind palette utilities (`emerald`, `sky`, `amber`, `red`, `violet`, `gray`, etc.) with semantic or chart tokens
-- [ ] Replace `w-* h-*` with `size-*` when equal
-- [ ] Use `cn()` for conditional classes
-- [ ] Remove manual `dark:` overrides
-- [ ] Remove z-index from overlay components
-- [ ] Use full Card composition
-- [ ] Use FieldGroup + Field for forms
-- [ ] Add items to Groups (SelectGroup, etc.)
-- [ ] Add Title to Dialog/Sheet/Drawer
-- [ ] Use `data-icon` for button icons
-- [ ] Replace custom markup with shadcn components
+## Related Docs
 
-## Resources
-
-- [shadcn/ui Documentation](https://ui.shadcn.com/docs)
-- [Base UI Documentation](https://base-ui.com/react/overview/quick-start)
-- Project config: `apps/web/components.json`
+- [`./components/README.md`](./components/README.md)
+- [`./08-design-system-quick-reference.md`](./08-design-system-quick-reference.md)
+- [`./reference-map/source-of-truth.md`](./reference-map/source-of-truth.md)

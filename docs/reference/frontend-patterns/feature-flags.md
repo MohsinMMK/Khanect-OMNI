@@ -1,86 +1,53 @@
 # Feature Flags
 
-> Runtime feature toggling without deployments.
+## Verified Against
 
-## Usage
+- `apps/web/src/config/index.ts`
+- `apps/web/src/lib/config/env.ts`
+- `apps/web/src/lib/features/feature-flags.tsx`
+- `apps/web/src/components/config/FeatureFlagPanel.tsx`
 
-### Hook (Programmatic)
+## Current Implementation
 
-```typescript
-import { useFeatureFlag } from '@/lib/features'
+The repo has a local feature-flag utility with localStorage overrides.
 
-function MyComponent() {
-  const isEnabled = useFeatureFlag('aiAssistant')
-  
-  return isEnabled ? <AIAssistant /> : null
-}
-```
-
-### Component (Declarative)
-
-```typescript
-import { FeatureGate } from '@/lib/features'
-
-<FeatureGate flag="aiAssistant" fallback={<UpgradePrompt />}>
-  <AIAssistant />
-</FeatureGate>
-```
-
-### Dev Tools (Runtime Toggle)
-
-```typescript
-import { setFeatureOverride } from '@/lib/features'
-
-// Enable/disable without deployment
-setFeatureOverride('aiAssistant', true)
-```
+| Concern | Current implementation |
+| --- | --- |
+| Hook for one flag | `useFeatureFlag(flag)` |
+| Hook for all flags | `useFeatureFlags()` |
+| Gate component | `FeatureGate` |
+| Override storage | `localStorage["khanect-feature-flags"]` |
+| Broadcast event | `feature-flag-change` |
 
 ## Available Flags
 
-| Flag | Description | Default |
-|------|-------------|---------|
-| `analytics` | Analytics tracking | `true` |
-| `notifications` | Push notifications | `true` |
-| `realTime` | WebSocket updates | `true` |
-| `aiAssistant` | AI features | `false` |
-| `darkMode` | Dark theme | `true` |
-| `multiLanguage` | i18n support | `true` |
-| `betaFeatures` | Experimental features | `false` |
-| `maintenanceMode` | Read-only mode | `false` |
+| Flag | Default |
+| --- | --- |
+| `analytics` | `false` |
+| `notifications` | `false` |
+| `realTime` | `true` |
+| `aiAssistant` | `false` |
+| `darkMode` | `true` |
+| `multiLanguage` | `false` |
+| `betaFeatures` | `false` |
+| `maintenanceMode` | `false` |
 
-## Configuration UI
+Defaults come from `APP_CONFIG` plus hardcoded fallback states in `feature-flags.tsx`.
 
-Use the built-in `ConfigPanel` component for a full configuration UI:
+## Current Exposure Status
 
-```tsx
-import { ConfigPanel } from '@/components/config'
+- The support UI exists: `FeatureFlagPanel`, `ConfigPanel`, and `ConfigPreview`.
+- As of the March 24, 2026 code scan, those config components are present in the repo but are not mounted by the active route tree.
+- Treat this system as an available helper layer, not as a heavily used production control plane.
 
-export default function SettingsPage() {
-  return <ConfigPanel />
-}
-```
+## Practical Rules
 
-Components available:
-- `ConfigPanel` - Full configuration UI with tabs
-- `FeatureFlagPanel` - Toggle features at runtime
-- `ConfigPreview` - Display current config
+- Do not confuse feature flags with auth or persona gating.
+- If a rollout decision changes route access, update route and RBAC logic, not just a local flag.
+- If you document a new flag, also document where it is surfaced and how it is overridden.
 
-## Best Practices
+## Related Docs
 
-1. **Always provide fallbacks** - Use `FeatureGate` with `fallback` prop
-2. **Default to off for risky features** - New features should be opt-in
-3. **Document flag purpose** - Add description when creating flags
-4. **Clean up old flags** - Remove flags for fully launched features
-
-## Migration
-
-### Before
-```tsx
-<NewFeature />
-```
-
-### After
-```tsx
-import { FeatureGate } from '@/lib/features'
-<FeatureGate flag="newFeature"><NewFeature /></FeatureGate>
-```
+- [`./configuration.md`](./configuration.md)
+- [`./i18n.md`](./i18n.md)
+- [`../reference-map/source-of-truth.md`](../reference-map/source-of-truth.md)

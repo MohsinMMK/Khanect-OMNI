@@ -1,86 +1,50 @@
-# Configuration System
+# Configuration
 
-> Centralized, type-safe application configuration.
+## Verified Against
 
-## Overview
+- `apps/web/src/config/index.ts`
+- `apps/web/src/lib/config/env.ts`
+- `apps/web/src/components/config/ConfigPreview.tsx`
 
-All application configuration lives in `src/config/index.ts` for single-source-of-truth management.
+## Current Config Sources
 
-## Usage
+| Object | Purpose |
+| --- | --- |
+| `APP_CONFIG` | application metadata, feature defaults, API defaults, pagination, auth, upload, compliance settings |
+| `UI_CONFIG` | layout constants, animation defaults, breakpoints, z-index, data-display defaults |
+| `THEME_CONFIG` | theme preset list, mode defaults, font variables, radius scale |
+| `NAV_CONFIG` | secondary route-label metadata for some personas |
+| `ERROR_MESSAGES` | centralized user-facing error strings |
+| `env` | validated browser-safe environment access and feature-env defaults |
 
-```typescript
-import { APP_CONFIG, UI_CONFIG, THEME_CONFIG, ERROR_MESSAGES } from '@/config'
+## Important Caveats
 
-// API settings
-const timeout = APP_CONFIG.api.timeout
+- `UI_CONFIG` is not the source of truth for the live shell. The current right drawer implementation is `w-[480px]`, even though `UI_CONFIG.layout.rightSidebar.width` still says `384`.
+- `NAV_CONFIG` is not the authoritative navigation map for active web routes. The live sidebar contract is `apps/web/src/components/shared/layout/sidebar-config.ts`.
+- `ConfigPreview`, `ConfigPanel`, and related config components exist under `apps/web/src/components/config`, but the current route tree does not mount them as a primary user-facing settings surface.
 
-// Layout values
-const padding = UI_CONFIG.layout.content.padding
+## Environment Model
 
-// Error messages
-const errorMsg = ERROR_MESSAGES.auth.unauthorized
-```
+`env.ts` currently validates and exposes:
 
-## Configuration Categories
+- `NEXT_PUBLIC_SUPABASE_URL`
+- `NEXT_PUBLIC_SUPABASE_ANON_KEY`
+- `NEXT_PUBLIC_APP_VERSION`
+- `NEXT_PUBLIC_APP_ENV`
+- `NEXT_PUBLIC_API_URL`
+- `NEXT_PUBLIC_WS_URL`
+- optional feature flags such as `NEXT_PUBLIC_FEATURE_ANALYTICS`, `NEXT_PUBLIC_FEATURE_NOTIFICATIONS`, and `NEXT_PUBLIC_FEATURE_AI`
 
-| Config | Purpose | Example Values |
-|--------|---------|----------------|
-| `APP_CONFIG` | Features, API, auth | `api.timeout`, `features.enableAnalytics` |
-| `UI_CONFIG` | Layout, animations, z-index | `layout.content.padding`, `animation.duration` |
-| `THEME_CONFIG` | Colors, fonts, radius | `colors.primary`, `fonts.sans` |
-| `NAV_CONFIG` | Routes, navigation structure | `routes.dashboard`, `navItems` |
-| `ERROR_MESSAGES` | Centralized error strings | `auth.unauthorized`, `api.networkError` |
-| `VALIDATION_RULES` | Form validation patterns | `email.regex`, `phone.minLength` |
+Build and test fallbacks exist for the required Supabase values. Do not document those fallbacks as production behavior.
 
-## Environment Configuration
+## How To Use This Doc
 
-### Required Variables
+- Use `APP_CONFIG` and `env` when you need the current repo-level configuration surface.
+- Use `sidebar-config.ts`, `UniversalLayout.tsx`, or `RightSidebarDrawer.tsx` when the question is about live navigation or shell measurements.
+- If config and live implementation disagree, follow [`../reference-map/source-of-truth.md`](../reference-map/source-of-truth.md).
 
-```bash
-# .env.local
-NEXT_PUBLIC_SUPABASE_URL=
-NEXT_PUBLIC_SUPABASE_ANON_KEY=
-NEXT_PUBLIC_APP_VERSION=1.0.0
-```
+## Related Docs
 
-### Optional Feature Flags
-
-```bash
-NEXT_PUBLIC_FEATURE_ANALYTICS=true
-NEXT_PUBLIC_FEATURE_AI=true
-NEXT_PUBLIC_FEATURE_NOTIFICATIONS=false
-```
-
-### Access in Code
-
-```typescript
-import { env } from '@/lib/config/env'
-
-if (env.isDev) console.log('Debug mode')
-```
-
-## File Structure
-
-```
-src/
-├── config/
-│   └── index.ts          # Centralized configuration
-└── lib/
-    └── config/
-        └── env.ts        # Environment variables
-```
-
-## Migration Guide
-
-### Before
-```typescript
-const TIMEOUT = 5000
-const RETRY_COUNT = 3
-```
-
-### After
-```typescript
-import { APP_CONFIG } from '@/config'
-const timeout = APP_CONFIG.api.timeout
-const retryCount = APP_CONFIG.api.retryCount
-```
+- [`./feature-flags.md`](./feature-flags.md)
+- [`./data-fetching.md`](./data-fetching.md)
+- [`../reference-map/layout-and-shell.md`](../reference-map/layout-and-shell.md)

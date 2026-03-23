@@ -1,102 +1,69 @@
 # 01 Color and Theme
 
-Use this folder when the task touches tokens, surface colors, semantic status colors, runtime themes, or chart colors.
+Use this folder when the task touches semantic tokens, runtime theme switching, status colors, chart colors, or shell surfaces.
 
-## Current Design System
+## Verified Against
 
-**Configuration:** `apps/web/components.json`
-- Style: `base-nova`
-- Base color: `neutral`
-- Icon library: `phosphor`
-- CSS variables: enabled through `src/app/globals.css`
+- `apps/web/components.json`
+- `apps/web/src/app/globals.css`
+- `apps/web/src/components/shared/providers/ThemeProvider.tsx`
+- `apps/web/src/features/settings/hooks/useColorTheme.ts`
+- `apps/web/src/features/settings/hooks/useColorTheme.test.ts`
 
-## Primary Decisions
+## Current Contract
 
-- The system is semantic-token first. Component code should prefer `bg-card`, `text-muted-foreground`, `border-border`, `shadow-soft`, and related token-backed utilities over palette literals.
-- The default runtime accent is emerald, with `sky` and `teal` available as supported variants through `useColorTheme`.
-- Status colors remain semantic: `--destructive`, `--warning`, `--success`, and `--info`.
-- Charts use `--chart-1` through `--chart-5` plus helper tokens such as `--chart-grid` and `--chart-axis`.
-- Persistent navigation and shell surfaces should rely on sidebar tokens, not one-off dark grays or hardcoded black overlays.
+- The web app is semantic-token first. Feature code should prefer `bg-card`, `text-foreground`, `text-muted-foreground`, `border-border`, `bg-primary`, and related token-backed utilities.
+- Runtime accent switching is limited to `emerald`, `sky`, and `teal`.
+- Status meaning stays semantic across themes: `success`, `warning`, `destructive`, and `info`.
+- Charts use `chart-1` through `chart-5` plus helper tokens such as `chart-grid` and `chart-axis`.
+- Shell surfaces should use sidebar and background tokens instead of ad hoc dark overlays or palette literals.
 
-## Runtime Color Themes
+## Runtime Theme Model
 
-Current variants exposed by `src/features/settings/hooks/useColorTheme.ts`:
-
-| Theme | Primary Accent | Notes |
-| --- | --- | --- |
-| `emerald` | `oklch(0.508 0.118 165.612)` | Default runtime theme |
-| `sky` | `oklch(0.5 0.134 242.749)` | Cooler informational variant |
-| `teal` | `oklch(0.511 0.096 186.391)` | Softer clinical alternative |
-
-**Runtime wiring:**
-- Storage key: `app-color-theme`
-- DOM attribute: `data-color-theme`
-- Event: `color-theme-changed`
-- Default theme: `emerald`
-
-## Core Token Rules
-
-| Concern | Rule |
+| Concern | Current implementation |
 | --- | --- |
-| Page and surface backgrounds | Use `--background`, `--card`, `--popover`, `--sidebar` |
-| Primary text | Use `--foreground` or `--card-foreground` |
-| Secondary text | Use `--muted-foreground` |
-| Actions and emphasis | Use `--primary` and `--primary-foreground` |
-| Borders and inputs | Use `--border`, `--input`, `--ring` |
-| Status messaging | Use semantic status tokens instead of ad hoc colors |
-| Charts | Use `--chart-*` tokens and chart helper variables |
+| Storage key | `app-color-theme` |
+| DOM attribute | `data-color-theme` |
+| Broadcast event | `color-theme-changed` |
+| Supported presets | `emerald`, `sky`, `teal` |
+| Light and dark support | handled through shared semantic token names in `globals.css` |
 
-## Recent Cleanup Notes
-
-The March 2026 cleanup batches removed the remaining hardcoded black/white overlays, tooltip shadow literals, and palette assertions from the active web surfaces. Current guidance is:
-
-- Do not introduce hex colors or raw `rgb(...)` shadows in component code.
-- Do not use `shadow-black/*` utility chains for new UI work.
-- Use semantic utilities from `globals.css` when elevated surfaces are needed.
-- Keep tests aligned to semantic tokens rather than implementation-specific palette literals.
-
-The March 2026 theme-token hardening pass also removed the last Tailwind palette utility chains from active copilot, dashboard, patient-detail, and compliance UI. That contract is now enforced by `apps/web/src/features/settings/hooks/useColorTheme.test.ts`.
-
-### Semantic Utility Mapping
+## Semantic Utility Map
 
 Use these utility families in feature code:
 
 | Meaning | Preferred utilities |
 | --- | --- |
 | Theme-owned CTA, selected state, copilot accent | `bg-primary`, `bg-primary/10`, `text-primary`, `border-primary/20` |
-| Success / healthy / resolved | `bg-success`, `bg-success/10`, `text-success`, `border-success/20` |
-| Warning / pending / needs review | `bg-warning`, `bg-warning/10`, `text-warning`, `text-warning-foreground`, `border-warning/20` |
+| Success / resolved / healthy | `bg-success`, `bg-success/10`, `text-success`, `border-success/20` |
+| Warning / pending / needs review | `bg-warning`, `bg-warning/10`, `text-warning`, `border-warning/20` |
 | Error / failed / destructive | `bg-destructive`, `bg-destructive/10`, `text-destructive`, `border-destructive/20` |
-| Informational / non-destructive notice | `bg-info`, `bg-info/10`, `text-info`, `text-info-foreground`, `border-info/20` |
-| Neutral inactive or expired state | `bg-secondary`, `text-secondary-foreground` |
-| Category accents inside data-heavy UI | `bg-chart-1` ... `bg-chart-5`, `text-chart-1` ... `text-chart-5` |
+| Informational / non-destructive notice | `bg-info`, `bg-info/10`, `text-info`, `border-info/20` |
+| Neutral inactive state | `bg-secondary`, `text-secondary-foreground` |
+| Category accents inside charts or dashboards | `bg-chart-1` to `bg-chart-5`, `text-chart-1` to `text-chart-5` |
 
-### Explicitly Avoid
+## Guardrails
 
-- Tailwind palette utilities in feature code such as `bg-emerald-*`, `text-sky-*`, `border-amber-*`, `bg-red-*`, `text-violet-*`, or `bg-gray-*`
-- One-off palette naming in docs such as "use emerald here" when the real contract is semantic (`success`, `primary`, `warning`, etc.)
-- Theme-specific overrides in component logic when the token contract already carries the meaning
+- `useColorTheme.test.ts` blocks raw Tailwind palette utility families such as `emerald`, `sky`, `amber`, `red`, `violet`, `indigo`, and `gray` in app source.
+- Theme-specific values belong in `globals.css`, not in feature component class strings.
+- If a new screen seems to need a theme-specific class, the token contract is usually the thing that needs adjustment.
 
-## Hard Rules
+## Explicitly Avoid
 
-- Keep text contrast at WCAG AA minimum. Prefer AAA for clinically critical information.
-- Preserve semantic token names across theme variants.
-- Use direct palette hue only when it represents actual state or category meaning.
-- Reserve destructive red for destructive or clinically urgent states.
-- If a component needs a new variant per theme, the token contract is probably wrong.
+- raw palette utilities such as `bg-emerald-*`, `text-sky-*`, `border-amber-*`, `bg-red-*`, or `text-gray-*`
+- hex colors, custom `rgb(...)` overlays, or `shadow-black/*` chains in feature code
+- prose that tells readers to use a hue name when the real rule is semantic
 
-## Common Checks
+## What To Check First
 
-- [ ] If a component uses a direct hex value, it is probably wrong.
-- [ ] If a chart introduces a new hue, confirm it represents real data meaning.
-- [ ] If a tooltip or overlay uses raw black/white alpha values, replace it with a token-backed style.
-- [ ] If tests assert specific palette literals instead of semantic tokens, tighten the test.
-- [ ] If a feature component uses a Tailwind palette family (`emerald`, `sky`, `amber`, `red`, `violet`, `gray`, etc.), replace it with a semantic or chart token.
+- If the task is about runtime theme switching, read `useColorTheme.ts` and `ThemeProvider.tsx`.
+- If the task is about surface tokens or chart colors, read `globals.css`.
+- If a doc and code disagree, follow [`../reference-map/source-of-truth.md`](../reference-map/source-of-truth.md).
 
-## Open This Next
+## Related Docs
 
-- [left-sidebar.md](/D:/Khanect%20OMNI/docs/reference/screen-specs/admin/components/left-sidebar.md)
-- [right-sidebar.md](/D:/Khanect%20OMNI/docs/reference/screen-specs/admin/components/right-sidebar.md)
-- [patient-detail-page.md](/D:/Khanect%20OMNI/docs/reference/screen-specs/admin/patients.md)
-- [statistics-page.md](/D:/Khanect%20OMNI/docs/reference/screen-specs/admin/statistics.md)
-- [settings-page.md](/D:/Khanect%20OMNI/docs/reference/screen-specs/admin/settings.md)
+- [`../reference-map/layout-and-shell.md`](../reference-map/layout-and-shell.md)
+- [`../screen-specs/admin/settings.md`](../screen-specs/admin/settings.md)
+- [`../screen-specs/admin/statistics.md`](../screen-specs/admin/statistics.md)
+- [`../08-design-system-quick-reference.md`](../08-design-system-quick-reference.md)
+- [`../10-shadcn-compliance.md`](../10-shadcn-compliance.md)
