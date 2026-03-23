@@ -27,7 +27,7 @@ khanect-omni/
 │   └── migrations/             # 33 shared Supabase migration files
 ├── scripts/                    # Build, deploy, audit, and utility scripts
 ├── docs/                       # Reference docs (UI, auth, security)
-├── tests/                      # E2E test configs (Playwright)
+├── tests/                      # Cross-app integration tests and shared test fixtures
 ├── .planning/                  # GSD planning docs (codebase analysis, phases, milestones)
 ├── .github/workflows/          # CI/CD (ci.yaml, deploy-staging.yaml, deploy-production.yaml)
 ├── package.json                # Root workspace package
@@ -127,6 +127,8 @@ apps/web/src/app/
 └── auth/
     └── callback/               # Supabase auth callback
 ```
+
+Route files under `apps/web/src/app/` are mostly thin wrappers. Page-level UI composition typically lives in `apps/web/src/features/*/pages/`.
 
 ### Feature Modules (features/)
 
@@ -306,6 +308,8 @@ apps/web/src/components/
 
 - `apps/web/src/proxy.ts` — Edge middleware (JWT validation, RBAC, rate limiting, tenant resolution)
 - `apps/web/src/proxy.test.ts` — Middleware tests
+- `apps/web/e2e/` — Playwright browser specs (`auth`, `navigation`, `critical-paths`, `abdm-intake`, `abdm-consent-approval`)
+- `apps/web/playwright.config.ts` — Playwright config for desktop + mobile browser targets with a local `pnpm dev` web server
 
 ## apps/mobile-patient/ — Patient Mobile App
 
@@ -665,7 +669,7 @@ config/openfga/
 | `node_modules/` | Dependencies | Yes | No |
 | `.nx/` | Nx cache | Yes | No |
 | `supabase/migrations/` | Database migrations | No | Yes |
-| `tests/` | E2E test configs (Playwright) | No | Yes |
+| `tests/` | Cross-app integration tests and shared test fixtures | No | Yes |
 | `.worktrees/` | Git worktrees for parallel development | No | Partial |
 
 ---

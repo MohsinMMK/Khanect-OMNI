@@ -178,7 +178,7 @@
 
 ### Test File to Source File Ratio
 
-- **Issue:** 54 test files vs 393 source files = ~14% test file coverage. Many feature directories have zero tests.
+- **Issue:** 54 test files vs 396 non-test source files = ~14% test file coverage. Many feature directories have zero tests.
 - **Untested feature directories:**
   - `apps/web/src/features/billing/components/` (7 files)
   - `apps/web/src/features/compliance/components/` (7 files)
@@ -187,7 +187,7 @@
   - `apps/web/src/features/patients/components/clinical/` (5 files)
   - `apps/web/src/features/patients/components/sidebar/` (7 files)
   - `apps/web/src/features/schedule/components/` (11 files)
-  - `apps/web/src/features/settings/components/` (3 files)
+  - `apps/web/src/features/settings/components/` (7 files)
 - **Impact:** UI regressions in clinical, billing, and scheduling features go undetected.
 - **Fix approach:** Prioritize testing for clinical patient components and billing — these have the highest compliance impact.
 

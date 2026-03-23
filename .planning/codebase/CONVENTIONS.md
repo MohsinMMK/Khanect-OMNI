@@ -305,8 +305,10 @@ Colors are defined as CSS custom properties in `apps/web/src/app/globals.css` us
 - `border-border`, `ring-ring` -- borders and focus rings
 - `bg-sidebar`, `text-sidebar-foreground` -- sidebar-specific tokens
 - `bg-accent`, `text-accent-foreground` -- interactive highlights
+- `bg-success`, `bg-warning`, `bg-info`, `bg-destructive` -- semantic state surfaces
 
 Themed variants: `emerald`, `sky`, `teal` (selectable per tenant).
+Do not use raw Tailwind palette utilities such as `bg-emerald-*` or `text-blue-*` in feature code. The guard in `apps/web/src/features/settings/hooks/useColorTheme.test.ts` scans the app source and fails when hardcoded accent utility palettes or legacy theme vocabulary are introduced.
 
 ### Spacing and Layout Rules
 

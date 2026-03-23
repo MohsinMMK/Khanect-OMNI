@@ -55,6 +55,21 @@ vi.mock('next/headers', () => ({
 afterEach(() => { vi.clearAllMocks(); });
 ```
 
+### Playwright (Web E2E)
+
+**Runner:** Playwright 1.58.2
+**Config:** `apps/web/playwright.config.ts`
+**Spec directory:** `apps/web/e2e/`
+**Projects:** `chromium`, `firefox`, `webkit`, `Mobile Chrome`, `Mobile Safari`
+**Web server:** launches `pnpm dev` locally unless a server is already running
+
+Current browser specs:
+- `apps/web/e2e/auth.spec.ts`
+- `apps/web/e2e/navigation.spec.ts`
+- `apps/web/e2e/critical-paths.spec.ts`
+- `apps/web/e2e/abdm-intake.spec.ts`
+- `apps/web/e2e/abdm-consent-approval.spec.ts`
+
 ### Vitest (Mobile)
 
 **Config:** `apps/mobile-patient/vitest.config.ts` and `apps/mobile-staff/vitest.config.ts`
@@ -98,6 +113,8 @@ export default defineConfig({
 pnpm --filter @khanect/web exec vitest run           # All web tests
 pnpm --filter @khanect/web exec vitest run --coverage # With coverage
 pnpm --filter @khanect/web exec vitest                # Watch mode
+pnpm --filter @khanect/web exec playwright test       # Web E2E
+pnpm --filter @khanect/web exec playwright test --project=chromium
 
 # Mobile tests
 pnpm --filter @khanect/mobile-patient exec vitest run
@@ -124,7 +141,7 @@ Tests are co-located with source files. Two patterns:
 2. **`__tests__` directory**: for grouped tests (e.g., `__tests__/layout-spacing.test.tsx`)
 3. **Top-level `test/` directory**: for cross-cutting guard/integration tests at `apps/web/src/test/`
 
-### Web Test File Count: 49 files
+### Web Test File Count: 54 files
 
 **Feature component tests** (co-located):
 - `apps/web/src/features/dashboard/components/ClinicalWorklistPanel.test.tsx`
@@ -187,6 +204,7 @@ Tests are co-located with source files. Two patterns:
 **Other:**
 - `apps/web/src/proxy.test.ts`
 - `apps/web/src/__tests__/lib/auth/token-manager.test.ts`
+- `apps/web/src/components/shared/layout/__tests__/layout-spacing.test.tsx`
 - `apps/web/src/components/ui/color-migration-scope.test.ts`
 - `apps/web/src/components/ui/responsive-chart-container.test.tsx`
 - `apps/web/src/app/(provider)/provider/page.test.tsx`
@@ -410,6 +428,7 @@ it('does not import lucide-react anywhere in web source', () => {
 **Recharts container guard** (`apps/web/src/test/recharts-container-usage.test.ts`): ensures all charts use `ResponsiveChartContainer`.
 
 **Security validation** (`apps/web/src/test/security/phase22-security.test.ts`): validates RBAC enforcement, tenant isolation, input validation, token security.
+**Theme contract validation** (`apps/web/src/features/settings/hooks/useColorTheme.test.ts`): enforces the curated `emerald` / `sky` / `teal` theme set and bans hardcoded accent palette utilities in app source.
 
 ### Mobile Test Patterns
 
@@ -569,7 +588,7 @@ pnpm exec nx run-many -t test --all --exclude=backend --parallel=2
 
 | Target | Files | Tests |
 |--------|-------|-------|
-| Web (Vitest) | 49 | ~242 |
+| Web (Vitest) | 54 | ~263 |
 | Mobile Patient (Vitest) | 6 | ~6 |
 | Mobile Staff (Vitest) | 4 | ~35 |
 | Shared (Vitest) | 4 | varies |
@@ -633,8 +652,9 @@ concurrency:
 
 ### E2E Tests
 
-- Playwright configured (`@playwright/test` in devDependencies) but no test files found
-- Playwright config added in phase 21 (`f92c6eb78`)
+- Playwright is configured in `apps/web/playwright.config.ts`
+- Five browser specs live under `apps/web/e2e/`
+- Desktop and mobile browser targets are configured: Chromium, Firefox, WebKit, Mobile Chrome, Mobile Safari
 - No E2E tests running in CI
 
 ## Fixture and Test Data Patterns

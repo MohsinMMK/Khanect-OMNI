@@ -67,7 +67,7 @@ For AI/agent requests:
 
 The web app uses Next.js 16.2 App Router with route groups for persona-based layouts.
 
-**Root layout** (`apps/web/src/app/layout.tsx`): Wraps everything in `TRPCProvider` → `ThemeProvider` → `TooltipProvider`. Uses Outfit font.
+**Root layout** (`apps/web/src/app/layout.tsx`): Wraps everything in `TRPCProvider` → `ThemeProvider` → `TooltipProvider`, mounts the global `Toaster`, and applies the Outfit font.
 
 **Route groups** — each has its own layout with a persona-specific sidebar:
 
@@ -80,7 +80,9 @@ The web app uses Next.js 16.2 App Router with route groups for persona-based lay
 | `(fulfillment)` | `apps/web/src/app/(fulfillment)/layout.tsx` | fulfillment | `UniversalLayout` with `FulfillmentSidebar` |
 | `(auth)` | `apps/web/src/app/(auth)/layout.tsx` | unauthenticated | Minimal auth layout |
 
-**Layout system**: `UniversalLayout` (`apps/web/src/components/shared/layout/UniversalLayout.tsx`) is the single source of truth for persona-based layouts. Sidebar configuration lives in `apps/web/src/components/shared/layout/sidebar-config.ts`.
+**Layout system**: `UniversalLayout` (`apps/web/src/components/shared/layout/UniversalLayout.tsx`) is the single source of truth for persona-based layouts. It wraps authenticated persona screens with `TenantProvider`, `CommandPaletteProvider`, `SidebarProvider`, and `RightSidebarDrawerProvider`. Sidebar configuration lives in `apps/web/src/components/shared/layout/sidebar-config.ts`.
+
+**Route page pattern**: App Router `page.tsx` files are intentionally thin. Most route entries immediately delegate to feature-owned page content components under `apps/web/src/features/*/pages/`, which keeps routing concerns in `src/app/` and screen composition in feature modules.
 
 ### tRPC Client/Server Setup
 
@@ -132,6 +134,7 @@ Example — patients feature (`apps/web/src/features/patients/`):
 
 - **Server state**: tRPC + React Query (primary data fetching pattern)
 - **Client state**: React `useState`/`useReducer` for local UI state
+- **Tenant/profile state**: `TenantProvider` (`apps/web/src/features/auth/context/TenantContext.tsx`) fetches tenant/profile context on the client via `fetchTenantContext()`, in parallel with the server-side auth context created by middleware and tRPC
 - **Mobile state**: Zustand stores (`apps/mobile-patient/src/stores/`, `apps/mobile-staff/src/stores/`)
 - **Mobile offline**: SQLite via `expo-sqlite` (`apps/mobile-patient/src/db/`, `apps/mobile-staff/src/db/`)
 
