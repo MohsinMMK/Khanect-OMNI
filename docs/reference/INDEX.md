@@ -65,6 +65,20 @@ Working on...
 | `--warning` | `var(--color-amber-500)` | `var(--color-amber-500)` | Warning states |
 | `--info` | `var(--color-blue-500)` | `var(--color-blue-500)` | Informational states |
 
+### Utility Contract
+
+Use semantic utility classes in feature code:
+
+- CTA / active accent: `bg-primary`, `bg-primary/10`, `text-primary`
+- Success: `bg-success/10`, `text-success`, `border-success/20`
+- Warning: `bg-warning/10`, `text-warning`, `border-warning/20`
+- Error: `bg-destructive/10`, `text-destructive`, `border-destructive/20`
+- Info: `bg-info/10`, `text-info`, `border-info/20`
+- Neutral inactive: `bg-secondary`, `text-secondary-foreground`
+- Category accents: `bg-chart-*`, `text-chart-*`
+
+Avoid raw Tailwind palette families in app source such as `emerald`, `sky`, `amber`, `red`, `violet`, `purple`, `indigo`, and `gray`.
+
 ### Runtime Theme Variants
 
 | Theme | Primary Accent | OKLCH Value |
@@ -234,6 +248,7 @@ pnpm --filter @khanect/web run audit:hardcoded  # Hardcoded values
 |----------|------|
 | **Spacing** | Use `gap-*`, never `space-x/y-*` |
 | **Colors** | Use semantic tokens, never raw hex |
+| **Palette utilities** | Do not use Tailwind palette color families in feature code |
 | **Sizing** | Use `size-*` when width = height |
 | **Conditionals** | Use `cn()` utility |
 | **Dark mode** | Semantic tokens handle automatically |

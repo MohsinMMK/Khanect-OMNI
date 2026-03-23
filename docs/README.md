@@ -58,6 +58,7 @@ docs/
 - Open `operations/abdm/` for ABDM callback verification and smoke testing.
 - Open `operations/voice/` for LiveKit production runbooks, observability checklists, and pilot rollout plans.
 - Open `reference/color-and-theme/` for semantic color tokens, runtime themes, chart color rules, and theme-variant behavior.
+- Open `reference/color-and-theme/` first when replacing hardcoded palette utilities with semantic tokens after UI cleanup work.
 - Open `reference/spacing-and-layout/` for spacing scales, layout measurements, grid rules, and structural rhythm.
 - Open `reference/typography/` for font choices, type scale, numeric data display, and legibility rules.
 - Open `reference/components/` for reusable patterns, component rules, and screen composition guidance.

@@ -38,7 +38,20 @@
 - Use semantic classes such as `bg-card`, `text-muted-foreground`, `border-border`, and `bg-primary`.
 - Theme variants override tokens, not component contracts.
 - Do not add direct `hex`, `rgb(...)`, `bg-white`, `text-black`, or `shadow-black/*` values in feature code.
+- Do not add Tailwind palette utilities such as `bg-emerald-*`, `text-sky-*`, `border-amber-*`, or `bg-red-*` in feature code.
 - Use `.shadow-soft` and `.shadow-elevated` when a tokenized shadow helper is enough.
+
+### Semantic State Mapping
+
+| Intent | Use |
+| --- | --- |
+| Theme accent / selected / copilot CTA | `bg-primary/10 text-primary border-primary/20` |
+| Success | `bg-success/10 text-success border-success/20` |
+| Warning / pending | `bg-warning/10 text-warning border-warning/20` |
+| Error / failure | `bg-destructive/10 text-destructive border-destructive/20` |
+| Info / notice | `bg-info/10 text-info border-info/20` |
+| Neutral inactive | `bg-secondary text-secondary-foreground` |
+| Category accent | `bg-chart-* text-chart-*` |
 
 ## Layout
 
@@ -137,6 +150,10 @@ pnpm --filter @khanect/web run audit:hardcoded  # Find hardcoded values
 | --- | --- |
 | `bg-[#ffffff]` | `bg-card` |
 | `text-zinc-500` | `text-muted-foreground` |
+| `bg-emerald-50 text-emerald-700` | `bg-success/10 text-success` |
+| `bg-sky-50 text-sky-700` | `bg-info/10 text-info` |
+| `bg-red-50 text-red-700` | `bg-destructive/10 text-destructive` |
+| `bg-amber-50 text-amber-700` | `bg-warning/10 text-warning` |
 | `shadow-black/20` | `shadow-soft` or `shadow-elevated` |
 | `from 'lucide-react'` | `from '@/components/icons/phosphor'` |
 | `space-y-4` | `flex flex-col gap-4` |
@@ -145,6 +162,13 @@ pnpm --filter @khanect/web run audit:hardcoded  # Find hardcoded values
 | Manual `dark:` overrides | Semantic tokens (handle dark automatically) |
 | Hardcoded padding values | `p-4` (16px standard) |
 | component-specific dark/light literal overrides | semantic tokens with shared names |
+
+## CI Guardrail
+
+The semantic color contract is enforced in `apps/web/src/features/settings/hooks/useColorTheme.test.ts`.
+
+- That test blocks raw Tailwind palette utility families in app source.
+- Theme variants may still be `emerald`, `sky`, and `teal`, but components consume them through semantic tokens, not direct palette classes.
 
 ## Resources
 

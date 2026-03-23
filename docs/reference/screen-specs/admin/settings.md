@@ -3,13 +3,13 @@
 > **Route:** `/settings`  
 > **Layout:** `UniversalLayout persona="admin"`  
 > **RightSidebar:** No  
-> **Last Updated:** 2026-03-16
+> **Last Updated:** 2026-03-23
 
 ---
 
 ## Overview
 
-Tabbed settings interface with 5 sections: Profile, Notifications, Security, Appearance, and System. Supports runtime color themes, notification preferences, and system configuration.
+Tabbed settings interface with 4-5 sections: Profile, Notifications, Security, Appearance, and optional System. Supports runtime color themes, notification preferences, compact mode, and font-size preferences.
 
 ---
 
@@ -20,29 +20,18 @@ SettingsPageContent
 ├── SettingsHeader
 │   ├── Title ("Settings")
 │   └── Save Changes button
-├── Layout Grid (grid-cols-[240px_1fr], gap-6)
-│   ├── SettingsTabs (vertical tab list)
-│   │   ├── Profile
-│   │   ├── Notifications
-│   │   ├── Security
-│   │   ├── Appearance
-│   │   └── System
-│   └── Active Tab Content
-│       ├── ProfileTab
-│       │   ├── Avatar with edit
-│       │   └── Form fields (2-column)
-│       ├── NotificationsTab
-│       │   └── Toggle groups
-│       ├── SecurityTab
-│       │   ├── Password form
-│       │   └── 2FA toggle
-│       ├── AppearanceTab
-│       │   ├── Theme selector
-│       │   ├── Color theme picker
-│       │   └── Font size selector
-│       └── SystemTab
-│           ├── Organization info
-│           └── Localization settings
+├── SettingsTabs (horizontal tab row)
+│   ├── Profile
+│   ├── Notifications
+│   ├── Security
+│   ├── Appearance
+│   └── System (optional)
+└── Active Tab Content
+    ├── ProfileTab
+    ├── NotificationsTab
+    ├── SecurityTab
+    ├── AppearanceTab
+    └── SystemTab (optional)
 ```
 
 ---
@@ -73,24 +62,22 @@ SettingsPageContent
 ### Page Layout
 
 ```tsx
-<div className="grid grid-cols-[240px_1fr] gap-6">
-  {/* Sidebar Tabs */}
-  <aside>
-    <SettingsTabs activeTab={activeTab} onTabChange={setActiveTab} />
-  </aside>
-  
-  {/* Main Content */}
-  <main className="space-y-6">
-    {activeTabContent}
-  </main>
+<div className="flex flex-col gap-6">
+  <SettingsHeader />
+  <SettingsTabs activeTab={activeTab} onTabChange={setActiveTab} tabs={tabs} />
+  {activeTab === 'profile' && <ProfileTab />}
+  {activeTab === 'notifications' && <NotificationsTab />}
+  {activeTab === 'security' && <SecurityTab />}
+  {activeTab === 'appearance' && <AppearanceTab />}
+  {includeSystemTab && activeTab === 'system' && <SystemTab />}
 </div>
 ```
 
 | Element | Value |
 |---------|-------|
-| Sidebar width | 240px (`grid-cols-[240px_1fr]`) |
-| Gap | 24px (`gap-6`) |
-| Main content | `flex-1` |
+| Layout | `flex flex-col gap-6` |
+| Tabs | Horizontal row with bottom border |
+| Optional tabs | `system` tab is included only when `includeSystemTab` is true |
 
 ---
 
@@ -107,13 +94,13 @@ SettingsPageContent
 ### Active Tab Styling
 
 ```tsx
-"bg-muted text-foreground rounded-lg font-medium border-l-2 border-foreground"
+"border-primary text-foreground border-b-2 -mb-px"
 ```
 
 ### Inactive Tab Styling
 
 ```tsx
-"text-muted-foreground hover:bg-muted/50 hover:text-foreground"
+"border-transparent text-muted-foreground hover:text-foreground"
 ```
 
 ---
@@ -184,13 +171,13 @@ SettingsPageContent
 **Toggle Styling:**
 ```tsx
 // On
-"bg-foreground"
+"bg-primary"
 
 // Off
 "bg-muted"
 
 // Thumb
-"bg-background"
+"bg-card border-border"
 ```
 
 ### SecurityTab
@@ -226,7 +213,7 @@ SettingsPageContent
 
 **Active Theme:**
 ```tsx
-"border-2 border-foreground"
+"border-border bg-muted ring-2 ring-ring"
 ```
 
 **Inactive Theme:**
@@ -237,24 +224,28 @@ SettingsPageContent
 **Color Themes:**
 | Theme | Preview | CSS Variable |
 |-------|---------|--------------|
-| Slate | Gray swatch | `data-color-theme="slate"` |
-| Warm | Beige swatch | `data-color-theme="warm"` |
-| Cool | Blue-gray swatch | `data-color-theme="cool"` |
-| Sage | Green swatch | `data-color-theme="sage"` |
-| Rose | Pink swatch | `data-color-theme="rose"` |
+| Emerald | Green preview accent | `data-color-theme="emerald"` |
+| Sky | Blue preview accent | `data-color-theme="sky"` |
+| Teal | Teal preview accent | `data-color-theme="teal"` |
 
 **Implementation:**
 ```typescript
 // useColorTheme hook
-const { theme, setTheme } = useColorTheme();
+const { colorTheme, setColorTheme } = useColorTheme();
 
 // Applied via data attribute
-document.documentElement.setAttribute('data-color-theme', theme);
+document.documentElement.setAttribute('data-color-theme', colorTheme);
 ```
 
 **Font Size Selector:**
 - Small | Medium | Large options
 - Radio group or segmented control
+- Active option uses `bg-secondary text-secondary-foreground`
+
+**Compact Mode Toggle:**
+- Enabled track: `bg-primary`
+- Disabled track: `bg-muted`
+- Thumb: `bg-card border-border`
 
 ### SystemTab
 
@@ -319,9 +310,9 @@ document.documentElement.setAttribute('data-color-theme', theme);
 
 | Breakpoint | Layout |
 |------------|--------|
-| Desktop (>=1024px) | 240px sidebar + content |
-| Tablet (<1024px) | Horizontal tabs, stacked content |
-| Mobile (<768px) | Dropdown tab selector |
+| Desktop (>=1024px) | Horizontal tabs + stacked active panel |
+| Tablet (<1024px) | Same layout, tighter spacing |
+| Mobile (<768px) | Wrapping horizontal tabs + stacked cards |
 
 ---
 

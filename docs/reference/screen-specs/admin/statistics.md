@@ -3,13 +3,13 @@
 > **Route:** `/statistics`, `/analytics`  
 > **Layout:** `UniversalLayout persona="admin"`  
 > **RightSidebar:** No  
-> **Last Updated:** 2026-03-16
+> **Last Updated:** 2026-03-23
 
 ---
 
 ## Overview
 
-Comprehensive analytics dashboard with 4 tabbed sections: Overview, Clinical, Operations, and Financial. Features KPI cards, Recharts visualizations, department filtering, and data export tools.
+Comprehensive analytics dashboard with 4 tabbed sections: Overview, Clinical, Operations, and Financial. Features chart-token KPI cards, Recharts visualizations, department filtering, and data export tools.
 
 ---
 
@@ -104,10 +104,10 @@ AnalyticsLayout
 **Tab Styling:**
 ```tsx
 // Active
-"bg-foreground text-background rounded-full"
+"border-b-2 border-chart-1 text-foreground"
 
 // Inactive
-"text-muted-foreground hover:bg-muted rounded-full"
+"text-foreground/60 hover:text-foreground"
 ```
 
 ---
@@ -133,26 +133,22 @@ AnalyticsLayout
 
 ### KPI Cards
 
-| Metric | Icon | Trend |
-|--------|------|-------|
-| Total Patients | Users | `text-emerald-500` |
-| Avg. Stay | Clock | `text-emerald-500` |
-| Bed Occupancy | Bed | `text-warning` |
-| Satisfaction | Smile | `text-emerald-500` |
+| Metric | Card Tone | Trend Copy Tone |
+|--------|-----------|-----------------|
+| Total Patients | `bg-chart-2` | `text-foreground/60` |
+| Revenue | `bg-chart-3` | `text-foreground/60` |
+| Avg. Stay | `bg-chart-4` | `text-foreground/60` |
+| Satisfaction | `bg-chart-1` | `text-foreground/60` |
 
 **KPI Card Shell:**
 ```tsx
-<Card className="bg-card rounded-2xl border border-border p-5 shadow-sm">
-  <div className="flex items-start justify-between">
-    <div>
-      <p className="text-sm text-muted-foreground">{label}</p>
-      <p className="text-2xl font-bold text-foreground">{value}</p>
-      <p className={cn("text-xs", trendColor)}>{trend}</p>
-    </div>
-    <div className="h-10 w-10 rounded-xl bg-muted flex items-center justify-center">
-      <Icon className="h-5 w-5 text-muted-foreground" />
-    </div>
-  </div>
+<Card className={`${kpi.bg} relative overflow-hidden rounded-2xl border-none`}>
+  <CardContent className="p-5">
+    <h3 className="text-sm font-medium text-foreground/70">{kpi.title}</h3>
+    <p className="mt-1 text-2xl font-bold text-foreground">{kpi.value}</p>
+    <p className="mt-1 text-xs text-foreground/60">{kpi.trend}</p>
+    {kpi.decorative}
+  </CardContent>
 </Card>
 ```
 
@@ -253,11 +249,14 @@ AnalyticsLayout
 
 | Token | Usage |
 |-------|-------|
-| `bg-card` | Card backgrounds |
-| `bg-muted` | Icon containers, export buttons |
+| `bg-chart-1` to `bg-chart-4` | KPI card surfaces |
+| `bg-card` | Chart card backgrounds |
+| `bg-muted` | Export buttons, supporting UI |
 | `text-foreground` | Primary text, metrics |
-| `text-muted-foreground` | Labels, axis text |
-| `text-emerald-500` | Positive trends |
+| `text-foreground/70` | KPI labels |
+| `text-foreground/60` | KPI trend copy |
+| `text-muted-foreground` | Axis text, descriptions |
+| `text-success` | Explicit positive deltas when separated from chart cards |
 | `text-destructive` | Negative trends |
 | `--chart-1` to `--chart-5` | Chart colors |
 

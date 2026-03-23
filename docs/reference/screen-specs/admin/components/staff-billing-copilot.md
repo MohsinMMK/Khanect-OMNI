@@ -3,7 +3,7 @@
 > **File:** `src/features/staff/components/StaffBillingCopilotSidebar.tsx`
 > **Layout Context:** Rendered within `RightSidebarDrawer`
 > **Role:** Admin / Staff (Fulfillment / Billing)
-> **Last Updated:** 2026-03-21
+> **Last Updated:** 2026-03-23
 
 ---
 
@@ -116,13 +116,19 @@ function formatCurrency(amount: number, currency: string = "INR"): string {
 ## Visual States
 
 ### Status Colors
-- **Verified Insurance:** `emerald` variants
-- **Pending Insurance:** `amber` variants
-- **Unverified Insurance:** `destructive` variants
+- **Verified Insurance:** `success` variants (`bg-success/10 text-success border-success/20`)
+- **Pending Insurance:** `warning` variants (`bg-warning/10 text-warning border-warning/20`)
+- **Unverified Insurance:** `destructive` variants (`bg-destructive/10 text-destructive border-destructive/20`)
 - **Quick Action Icons:**
-  - Invoice: `sky`
-  - Payment: `emerald`
-  - Insurance: `violet`
+  - Invoice: `chart-2`
+  - Payment: `success`
+  - Insurance: `primary`
+- **Header badge:** informational/chart accent instead of raw `sky` palette classes
+- **Guardrails card:** `warning` semantic tokens, not raw amber utilities
+
+### Token Rule
+
+This component should not use raw Tailwind palette families such as `sky`, `emerald`, `amber`, or `violet` in implementation code. Consume the runtime theme through semantic tokens or chart tokens only.
 
 ---
 

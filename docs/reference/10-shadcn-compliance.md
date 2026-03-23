@@ -58,6 +58,20 @@ This project uses **shadcn/ui** with the `base-nova` preset and **Base UI** prim
 <span className="text-destructive">Error</span>
 ```
 
+**Status and notice mapping:**
+
+| Intent | Preferred classes |
+|--------|-------------------|
+| Success / resolved | `bg-success/10 text-success border-success/20` |
+| Warning / pending | `bg-warning/10 text-warning border-warning/20` |
+| Error / failed | `bg-destructive/10 text-destructive border-destructive/20` |
+| Info / notice | `bg-info/10 text-info border-info/20` |
+| Theme accent / selected state | `bg-primary/10 text-primary border-primary/20` |
+| Neutral inactive state | `bg-secondary text-secondary-foreground` |
+| Chart / category accent | `bg-chart-* text-chart-*` |
+
+**Hard rule:** runtime themes may be `emerald`, `sky`, or `teal`, but feature components must consume those through semantic tokens. Do not ship `bg-emerald-*`, `text-sky-*`, `border-amber-*`, `bg-red-*`, `text-violet-*`, or similar palette utilities in app source.
+
 ### 3. Equal Dimensions: Use `size-*`
 
 **❌ Incorrect:**
@@ -274,10 +288,16 @@ import { cn } from "@/lib/utils"
 | `bg-muted` | Secondary surfaces |
 | `bg-accent` | Hover states, highlights |
 | `bg-destructive` | Error/danger states |
+| `bg-success` | Success emphasis |
+| `bg-warning` | Warning emphasis |
+| `bg-info` | Informational emphasis |
 | `text-foreground` | Primary text |
 | `text-muted-foreground` | Secondary text |
 | `text-primary-foreground` | Text on primary backgrounds |
 | `text-destructive` | Error text |
+| `text-success` | Success text |
+| `text-warning` | Warning text |
+| `text-info` | Informational text |
 | `border-border` | All borders |
 | `ring-ring` | Focus rings |
 
@@ -302,6 +322,7 @@ When updating existing code:
 
 - [ ] Replace `space-x-*` / `space-y-*` with `flex gap-*`
 - [ ] Replace raw colors with semantic tokens
+- [ ] Replace Tailwind palette utilities (`emerald`, `sky`, `amber`, `red`, `violet`, `gray`, etc.) with semantic or chart tokens
 - [ ] Replace `w-* h-*` with `size-*` when equal
 - [ ] Use `cn()` for conditional classes
 - [ ] Remove manual `dark:` overrides

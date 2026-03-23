@@ -55,6 +55,28 @@ The March 2026 cleanup batches removed the remaining hardcoded black/white overl
 - Use semantic utilities from `globals.css` when elevated surfaces are needed.
 - Keep tests aligned to semantic tokens rather than implementation-specific palette literals.
 
+The March 2026 theme-token hardening pass also removed the last Tailwind palette utility chains from active copilot, dashboard, patient-detail, and compliance UI. That contract is now enforced by `apps/web/src/features/settings/hooks/useColorTheme.test.ts`.
+
+### Semantic Utility Mapping
+
+Use these utility families in feature code:
+
+| Meaning | Preferred utilities |
+| --- | --- |
+| Theme-owned CTA, selected state, copilot accent | `bg-primary`, `bg-primary/10`, `text-primary`, `border-primary/20` |
+| Success / healthy / resolved | `bg-success`, `bg-success/10`, `text-success`, `border-success/20` |
+| Warning / pending / needs review | `bg-warning`, `bg-warning/10`, `text-warning`, `text-warning-foreground`, `border-warning/20` |
+| Error / failed / destructive | `bg-destructive`, `bg-destructive/10`, `text-destructive`, `border-destructive/20` |
+| Informational / non-destructive notice | `bg-info`, `bg-info/10`, `text-info`, `text-info-foreground`, `border-info/20` |
+| Neutral inactive or expired state | `bg-secondary`, `text-secondary-foreground` |
+| Category accents inside data-heavy UI | `bg-chart-1` ... `bg-chart-5`, `text-chart-1` ... `text-chart-5` |
+
+### Explicitly Avoid
+
+- Tailwind palette utilities in feature code such as `bg-emerald-*`, `text-sky-*`, `border-amber-*`, `bg-red-*`, `text-violet-*`, or `bg-gray-*`
+- One-off palette naming in docs such as "use emerald here" when the real contract is semantic (`success`, `primary`, `warning`, etc.)
+- Theme-specific overrides in component logic when the token contract already carries the meaning
+
 ## Hard Rules
 
 - Keep text contrast at WCAG AA minimum. Prefer AAA for clinically critical information.
@@ -69,6 +91,7 @@ The March 2026 cleanup batches removed the remaining hardcoded black/white overl
 - [ ] If a chart introduces a new hue, confirm it represents real data meaning.
 - [ ] If a tooltip or overlay uses raw black/white alpha values, replace it with a token-backed style.
 - [ ] If tests assert specific palette literals instead of semantic tokens, tighten the test.
+- [ ] If a feature component uses a Tailwind palette family (`emerald`, `sky`, `amber`, `red`, `violet`, `gray`, etc.), replace it with a semantic or chart token.
 
 ## Open This Next
 

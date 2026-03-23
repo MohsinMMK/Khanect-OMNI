@@ -52,6 +52,7 @@
 - **16px padding** (`p-4`) on all layouts via UniversalLayout
 - **gap-*** for spacing (never `space-x/y-*`)
 - **Semantic tokens** for colors (never raw hex/rgb)
+- **No Tailwind palette utilities in feature code** (`bg-emerald-*`, `text-sky-*`, `border-amber-*`, etc.)
 
 ## Source Of Truth Rules
 
