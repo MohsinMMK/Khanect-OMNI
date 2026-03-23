@@ -3,7 +3,7 @@
 > **Route:** `/dashboard`  
 > **Layout:** `UniversalLayout persona="admin"`  
 > **RightSidebar:** Slim sidebar with calendar icon → Floating drawer (Calendar + Timeline)  
-> **Last Updated:** 2026-03-17
+> **Last Updated:** 2026-03-23
 
 ---
 
@@ -18,12 +18,11 @@ The Admin Dashboard is the primary landing page for administrators, providing a 
 ```
 DashboardPage
 ├── Header (title + subtitle)
-├── StatsBentoCards (5-card responsive grid)
+├── StatsBentoCards (4-card responsive grid)
 │   ├── Revenue Today (tall left, row-span-2)
-│   ├── Today's Appointments (bar chart)
 │   ├── Patient Census (semi-circle gauge)
-│   ├── Bed Occupancy (progress bars)
-│   └── Staff On Duty (progress bars)
+│   ├── Staff On Duty (progress bars)
+│   └── Monthly Overview (hatched bar chart, col-span-2 bottom)
 └── DashboardPageClient
     ├── AdminMetricGrid (loading/empty/error states)
     ├── LivePatientFlow (5-stage patient journey)
@@ -40,6 +39,7 @@ DashboardPage
 | `DashboardPage` | `src/app/(dashboard)/dashboard/page.tsx` |
 | `StatsBentoCards` | `src/features/dashboard/components/StatsBentoCards.tsx` |
 | `PatientCensusCard` | `src/features/dashboard/components/bento/DevicesDonutCard.tsx` |
+| `MonthlyOverviewChart` | `src/features/dashboard/components/bento/MonthlyOverviewChart.tsx` (replaces appointments card) |
 | `BentoMediaCard` | `src/features/dashboard/components/bento/BentoMediaCard.tsx` |
 | `DashboardPageClient` | `src/features/dashboard/components/DashboardPageClient.tsx` |
 | `LivePatientFlow` | `src/features/dashboard/components/DashboardAdminOptions.tsx` |
@@ -115,30 +115,7 @@ DashboardPage
 | Emergency Services | ₹62,000 | `bg-destructive/70` |
 | Physiotherapy & Rehab | ₹38,000 | `bg-chart-4/55` |
 
-### Card 2: Today's Appointments
-
-| Property | Value |
-|----------|-------|
-| Grid span | `md:col-span-1` |
-| Title | "Today's Appointments" |
-| Description | "Hourly booking distribution." |
-| Badge | "Today" |
-| Stats | Total, Completed (68), Peak hour |
-
-**Hourly Data (8AM-4PM):**
-| Time | Count |
-|------|-------|
-| 8AM | 6 |
-| 9AM | 14 |
-| 10AM | 22 |
-| 11AM | 28 |
-| 12PM | 18 |
-| 1PM | 10 |
-| 2PM | 20 |
-| 3PM | 16 |
-| 4PM | 8 |
-
-### Card 3: Patient Census
+### Card 2: Patient Census
 
 | Property | Value |
 |----------|-------|
@@ -155,25 +132,7 @@ DashboardPage
 | Emergency | 28 | 10.3% | `var(--chart-4)` |
 | ICU | 14 | 5.2% | `var(--destructive)` |
 
-### Card 4: Bed Occupancy
-
-| Property | Value |
-|----------|-------|
-| Grid span | `md:col-span-1` |
-| Title | "Bed Occupancy" |
-| Description | "Ward-level availability." |
-| Badge | "Live" |
-| Stats | Filled: 80, Available: 20 |
-
-**Ward Data:**
-| Ward | Filled | Total | Status |
-|------|--------|-------|--------|
-| General | 42 | 50 | Normal |
-| ICU | 12 | 14 | High (>85% = destructive) |
-| Emergency | 18 | 24 | Normal |
-| Maternity | 8 | 12 | Normal |
-
-### Card 5: Staff On Duty
+### Card 3: Staff On Duty
 
 | Property | Value |
 |----------|-------|
@@ -189,6 +148,77 @@ DashboardPage
 | Doctors | 18 | 24 |
 | Nurses | 42 | 56 |
 | Technicians | 12 | 16 |
+
+### Card 4: Monthly Overview (Hatched Bar Chart)
+
+| Property | Value |
+|----------|-------|
+| Grid span | `md:col-span-2` (spans bottom 2 columns) |
+| Title | "Overview" |
+| Subtitle | "Monthly Overview" |
+| Filters | Year dropdown (All Years, 2025, 2026) + Period dropdown (This Month, Last 3/6 Months, Last Year) |
+| Stats | `{avg or selected}/{target}K` (e.g., "1,331/3K") + dynamic `{pct}% ▲` badge |
+| Chart height | `h-[140px]` |
+| Target | 3,000 (constant) |
+
+**Visual:** Vertical bar chart with hatched (diagonal-stripe) fill using custom SVG `<pattern>`. Two fill patterns: inactive (low opacity) and active (higher opacity). Active/selected bar gets a circle indicator on top. Dark tooltip callout on hover.
+
+**Data:** 15 months of mock data (Jan 2025 → Mar 2026). X-axis labels include year suffix (e.g., `Jan '25`, `Feb '26`).
+
+**Monthly Data:**
+| Month | Year | Value |
+|-------|------|-------|
+| Jan | 2025 | 1,320 |
+| Feb | 2025 | 1,580 |
+| Mar | 2025 | 1,100 |
+| Apr | 2025 | 1,200 |
+| May | 2025 | 1,450 |
+| Jun | 2025 | 1,100 |
+| Jul | 2025 | 1,600 |
+| Aug | 2025 | 920 |
+| Sep | 2025 | 1,860 |
+| Oct | 2025 | 1,400 |
+| Nov | 2025 | 1,700 |
+| Dec | 2025 | 1,540 |
+| Jan | 2026 | 1,380 |
+| Feb | 2026 | 1,620 |
+| Mar | 2026 | 980 |
+
+**Breakdown categories per month:**
+| Category | Color Token |
+|----------|-------------|
+| Consultations | `bg-chart-1/80` |
+| Surgeries | `bg-chart-2/75` |
+| Lab & Diagnostics | `bg-chart-3/70` |
+| Pharmacy | `bg-chart-4/65` |
+
+**Hatched Bar Pattern Details:**
+| Property | Value |
+|----------|-------|
+| Pattern | 45° diagonal lines, 6px spacing |
+| Inactive fill | `url(#hatch-inactive)` — `strokeOpacity: 0.2` |
+| Active fill | `url(#hatch-active)` — `strokeOpacity: 0.55` |
+| Inactive stroke | `var(--border)`, 1px |
+| Active stroke | `var(--foreground)`, 2px |
+| Bar radius | 8px rounded top corners (custom SVG path) |
+| Bar gap | `barCategoryGap="20%"` |
+| Circle indicator | `r=5` on top of active/selected bar |
+| Tooltip style | Dark callout (`bg-foreground text-background rounded-2xl`) |
+
+**Interactions:**
+| Action | Result |
+|--------|--------|
+| Hover bar | Darker hatch fill + border + circle indicator + tooltip |
+| Click bar | Chart shrinks to 58% width, breakdown panel slides in from right (42% width) with animated entry |
+| Click same bar | Panel closes, chart returns to full width |
+| Click different bar | Panel updates with new month's breakdown |
+| Close button (×) | Closes breakdown panel |
+| Year dropdown | Filters to specific year's months (overrides period); "All Years" uses period filter |
+| Period dropdown | Filters last N months from end of data (only when "All Years" selected) |
+
+**Breakdown panel:** Scrollable list of service categories with progress bars showing percentage of month total. Header shows month name, year, and total value. Includes close button.
+
+**Stats behavior:** When no bar is selected, shows average across visible months. When a bar is clicked, updates to show that month's value and its percentage of the target.
 
 ---
 
@@ -380,7 +410,7 @@ hover:-translate-y-0.5 border-border/80 shadow-xl
 
 | Token | Usage |
 |-------|-------|
-| `--chart-1` | Inpatient census, revenue bars |
+| `--chart-1` | Inpatient census, revenue bars, monthly overview |
 | `--chart-2` | Outpatient census, staff bars |
 | `--chart-3` | Lab revenue, bed occupancy |
 | `--chart-4` | Emergency census, pharmacy |
@@ -409,9 +439,12 @@ hover:-translate-y-0.5 border-border/80 shadow-xl
 
 | File | Purpose |
 |------|---------|
-| `StatsBentoCards.tsx` | Bento grid composition |
-| `PatientCensusCard.tsx` | Semi-circle gauge card |
-| `BentoMediaCard.tsx` | Media card shell for revenue/appointments |
+| `StatsBentoCards.tsx` | Bento grid composition (4 cards) |
+| `PatientCensusCard.tsx` | Semi-circle gauge card (patient census) |
+| `MonthlyOverviewChart.tsx` | Hatched bar chart with click-to-expand breakdown panel, year + period filters |
+| `BentoMediaCard.tsx` | Reusable card shell (revenue, staff) |
+| `DonutRing.tsx` | Generic full-circle donut chart (reusable) |
+| `types.ts` | Shared types: `BentoStat`, `CensusSlice`, `DonutSegment`, `DeviceSlice` |
 | `DashboardPageClient.tsx` | Main dashboard client with role-based views |
 | `DashboardAdminOptions.tsx` | LivePatientFlow, CriticalResourceMatrix, AdminCommandCenter |
 | `useDashboardControlTowerData.ts` | Hook for admin metrics data |
