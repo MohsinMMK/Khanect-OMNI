@@ -13,6 +13,7 @@ Verified quick lookup for the live web shell, token contract, and fastest naviga
 | Theme and semantic colors | [`color-and-theme/README.md`](./color-and-theme/README.md) |
 | Layout measurements | [`spacing-and-layout/README.md`](./spacing-and-layout/README.md) |
 | One-page design-system rules | [`08-design-system-quick-reference.md`](./08-design-system-quick-reference.md) |
+| Mobile app notes | [`mobile/README.md`](./mobile/README.md) |
 
 ## Current Shell Constants
 
@@ -61,6 +62,7 @@ Guardrail:
 - `platform` is a separate shell family and should not be documented as a normal persona shell.
 - auth and public pages belong in `reference-map/routes.md`, not under `screen-specs/`.
 - `sidebar-config.ts` currently contains some admin links without matching App Router pages. Treat config and route inventory separately.
+- mobile apps live under `apps/mobile-patient` and `apps/mobile-staff` and are documented separately in `mobile/`.
 
 ## Core Source Files
 
@@ -80,3 +82,4 @@ Guardrail:
 - persona work: [`screen-specs/README.md`](./screen-specs/README.md)
 - shell work: [`reference-map/layout-and-shell.md`](./reference-map/layout-and-shell.md)
 - token work: [`color-and-theme/README.md`](./color-and-theme/README.md)
+- mobile work: [`mobile/README.md`](./mobile/README.md)

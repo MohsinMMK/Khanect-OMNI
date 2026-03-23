@@ -25,7 +25,7 @@ For broader architecture, testing, and technical concerns, use `.planning/codeba
 | I need component conventions | [`components/README.md`](./components/README.md) |
 | I need accessibility guidance | [`accessibility/README.md`](./accessibility/README.md) |
 | I need one-page constants | [`INDEX.md`](./INDEX.md) |
-| I need mobile UX research | `mobile-healthcare-ux-*` files for now |
+| I need mobile app notes | [`mobile/README.md`](./mobile/README.md) |
 
 ## Folder Map
 
@@ -40,6 +40,7 @@ For broader architecture, testing, and technical concerns, use `.planning/codeba
 | `motion/` | motion and reduced-motion guidance |
 | `accessibility/` | keyboard, contrast, screen-reader, and motion-preference guidance |
 | `frontend-patterns/` | frontend conventions that shape UI composition |
+| `mobile/` | supplementary notes for the Expo mobile apps |
 | `08-design-system-quick-reference.md` | compact web design-system cheatsheet |
 | `10-shadcn-compliance.md` | shadcn and Base UI conventions |
 
