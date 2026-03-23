@@ -6,12 +6,19 @@ import (
 	"encoding/json"
 	"fmt"
 	"net/http"
+	"os"
 	"strings"
 	"time"
 
 	"encore.dev/beta/auth"
 	"encore.dev/middleware"
 )
+
+// secrets holds the JWT secrets injected by Encore.
+// Set via: encore secret set SupabaseJWTSecret
+var secrets struct {
+	SupabaseJWTSecret string
+}
 
 // JWTClaims represents the expected claims from a Supabase JWT.
 type JWTClaims struct {
@@ -139,9 +146,12 @@ func JWTMiddleware(config *AuthGatewayConfig) middleware.Signature {
 // EncoreAuthHandler implements Encore's auth handler.
 func EncoreAuthHandler(ctx context.Context, token string) (auth.UID, *UserContext, error) {
 	config := DefaultConfig()
-	// TODO: Load from secrets/env
-	config.SupabaseURL = ""
-	config.JWTSecret = ""
+	// Load from Encore secrets or environment variables
+	config.SupabaseURL = os.Getenv("SUPABASE_URL")
+	config.JWTSecret = secrets.SupabaseJWTSecret
+	if config.JWTSecret == "" {
+		config.JWTSecret = os.Getenv("SUPABASE_JWT_SECRET")
+	}
 
 	claims, err := ValidateToken(ctx, token, config)
 	if err != nil {

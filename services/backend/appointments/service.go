@@ -12,6 +12,7 @@ import (
 	"encore.dev/storage/sqldb"
 	"github.com/google/uuid"
 
+	"backend/auditlog"
 	"backend/tenant"
 )
 
@@ -19,7 +20,8 @@ import (
 //
 //encore:service
 type Service struct {
-	db *sqldb.Database
+	db     *sqldb.Database
+	logger *auditlog.Logger
 }
 
 var dbAppointments = sqldb.NewDatabase("appointments", sqldb.DatabaseConfig{
@@ -28,7 +30,10 @@ var dbAppointments = sqldb.NewDatabase("appointments", sqldb.DatabaseConfig{
 
 // initService initializes the appointments service with its database.
 func initService() (*Service, error) {
-	return &Service{db: dbAppointments}, nil
+	return &Service{
+		db:     dbAppointments,
+		logger: auditlog.NewLogger(dbAppointments),
+	}, nil
 }
 
 // CreateAppointment creates a new appointment with conflict detection.
@@ -138,7 +143,7 @@ func (s *Service) CreateAppointment(ctx context.Context, req *CreateAppointmentR
 		return nil, fmt.Errorf("failed to commit: %w", err)
 	}
 
-	s.auditLog(ctx, "APPOINTMENT_CREATED", appt.ID, nil, appt)
+	s.auditLog(ctx, "APPOINTMENT_CREATED", "appointment", appt.ID, nil, appt)
 	return appt, nil
 }
 
@@ -280,7 +285,7 @@ func (s *Service) UpdateAppointment(ctx context.Context, id string, req *UpdateA
 		}
 	}
 
-	s.auditLog(ctx, "APPOINTMENT_UPDATED", apptID, old, &updated)
+	s.auditLog(ctx, "APPOINTMENT_UPDATED", "appointment", apptID, old, &updated)
 	return &updated, nil
 }
 
@@ -317,7 +322,7 @@ func (s *Service) CancelAppointment(ctx context.Context, id string) error {
 		return fmt.Errorf("failed to cancel appointment: %w", err)
 	}
 
-	s.auditLog(ctx, "APPOINTMENT_CANCELLED", apptID, old, nil)
+	s.auditLog(ctx, "APPOINTMENT_CANCELLED", "appointment", apptID, old, nil)
 	return nil
 }
 
@@ -370,7 +375,7 @@ func (s *Service) UpdateStatus(ctx context.Context, id string, req *UpdateStatus
 	updated.UpdatedAt = now
 	updated.UpdatedBy = getUserID(ctx)
 
-	s.auditLog(ctx, "APPOINTMENT_STATUS_CHANGED", apptID, old, &updated)
+	s.auditLog(ctx, "APPOINTMENT_STATUS_CHANGED", "appointment", apptID, old, &updated)
 	return &updated, nil
 }
 
@@ -416,7 +421,7 @@ func (s *Service) CheckIn(ctx context.Context, id string, req *CheckInRequest) (
 	updated.UpdatedAt = now
 	updated.UpdatedBy = getUserID(ctx)
 
-	s.auditLog(ctx, "APPOINTMENT_CHECKED_IN", apptID, old, &updated)
+	s.auditLog(ctx, "APPOINTMENT_CHECKED_IN", "appointment", apptID, old, &updated)
 	return &updated, nil
 }
 
@@ -765,8 +770,29 @@ func (s *Service) getByID(ctx context.Context, tenantID uuid.UUID, apptID uuid.U
 	return &a, nil
 }
 
-func (s *Service) auditLog(ctx context.Context, action string, apptID uuid.UUID, oldVal, newVal interface{}) {
-	// TODO: Implement audit logging — write to audit_logs table
+func (s *Service) auditLog(ctx context.Context, action string, resourceType string, entityID uuid.UUID, oldVal, newVal interface{}) {
+	if s.logger == nil {
+		return
+	}
+
+	// Determine the type of audit log based on old/new values
+	if oldVal == nil && newVal != nil {
+		// Create operation
+		s.logger.LogCreate(ctx, action, resourceType, entityID, newVal)
+	} else if oldVal != nil && newVal == nil {
+		// Delete operation
+		s.logger.LogDelete(ctx, action, resourceType, entityID, oldVal)
+	} else {
+		// Update operation
+		s.logger.LogUpdate(ctx, action, resourceType, entityID, oldVal, newVal)
+	}
+}
+
+func (s *Service) auditLogRead(ctx context.Context, action string, resourceType string, entityID uuid.UUID) {
+	if s.logger == nil {
+		return
+	}
+	s.logger.LogRead(ctx, action, resourceType, entityID)
 }
 
 func requireTenant(ctx context.Context) (uuid.UUID, error) {

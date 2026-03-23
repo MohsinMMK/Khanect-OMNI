@@ -13,6 +13,7 @@ import (
 	"encore.dev/storage/sqldb"
 	"github.com/google/uuid"
 
+	"backend/auditlog"
 	"backend/tenant"
 )
 
@@ -20,7 +21,8 @@ import (
 //
 //encore:service
 type Service struct {
-	db *sqldb.Database
+	db     *sqldb.Database
+	logger *auditlog.Logger
 }
 
 var dbReports = sqldb.NewDatabase("reports", sqldb.DatabaseConfig{
@@ -29,7 +31,10 @@ var dbReports = sqldb.NewDatabase("reports", sqldb.DatabaseConfig{
 
 // initService initializes the reports service with its database.
 func initService() (*Service, error) {
-	return &Service{db: dbReports}, nil
+	return &Service{
+		db:     dbReports,
+		logger: auditlog.NewLogger(dbReports),
+	}, nil
 }
 
 // GenerateInventorySummary generates a comprehensive inventory summary report.
@@ -130,7 +135,7 @@ func (s *Service) GenerateInventorySummary(ctx context.Context, req *GenerateRep
 		report.LocationSummary = append(report.LocationSummary, ls)
 	}
 
-	s.auditLog(ctx, "REPORT_GENERATED", uuid.Nil, nil, map[string]string{"type": "inventory_summary"})
+	s.auditLog(ctx, "REPORT_GENERATED", "report", uuid.Nil, nil, map[string]string{"type": "inventory_summary"})
 	return report, nil
 }
 
@@ -184,7 +189,7 @@ func (s *Service) GenerateLowStockReport(ctx context.Context, req *GenerateRepor
 	report.TotalItems = len(report.Items)
 	report.TotalValue = totalValue
 
-	s.auditLog(ctx, "REPORT_GENERATED", uuid.Nil, nil, map[string]string{"type": "low_stock"})
+	s.auditLog(ctx, "REPORT_GENERATED", "report", uuid.Nil, nil, map[string]string{"type": "low_stock"})
 	return report, nil
 }
 
@@ -326,7 +331,7 @@ func (s *Service) GenerateUsageReport(ctx context.Context, req *GenerateReportRe
 		report.TopItems = append(report.TopItems, iu)
 	}
 
-	s.auditLog(ctx, "REPORT_GENERATED", uuid.Nil, nil, map[string]string{
+	s.auditLog(ctx, "REPORT_GENERATED", "report", uuid.Nil, nil, map[string]string{
 		"type":       "usage",
 		"start_date": startDate,
 		"end_date":   endDate,
@@ -420,7 +425,7 @@ func (s *Service) GenerateValuationReport(ctx context.Context, req *GenerateRepo
 		report.LocationValuations = append(report.LocationValuations, lv)
 	}
 
-	s.auditLog(ctx, "REPORT_GENERATED", uuid.Nil, nil, map[string]string{"type": "valuation"})
+	s.auditLog(ctx, "REPORT_GENERATED", "report", uuid.Nil, nil, map[string]string{"type": "valuation"})
 	return report, nil
 }
 
@@ -520,7 +525,7 @@ func (s *Service) GenerateStockMovementReport(ctx context.Context, req *Generate
 		report.DailyMovements = append(report.DailyMovements, dm)
 	}
 
-	s.auditLog(ctx, "REPORT_GENERATED", uuid.Nil, nil, map[string]string{
+	s.auditLog(ctx, "REPORT_GENERATED", "report", uuid.Nil, nil, map[string]string{
 		"type":       "movement",
 		"start_date": startDate,
 		"end_date":   endDate,
@@ -646,7 +651,7 @@ func (s *Service) CreateScheduledReport(ctx context.Context, req *CreateSchedule
 		return nil, fmt.Errorf("failed to create scheduled report: %w", err)
 	}
 
-	s.auditLog(ctx, "SCHEDULED_REPORT_CREATED", report.ID, nil, report)
+	s.auditLog(ctx, "SCHEDULED_REPORT_CREATED", "scheduled_report", report.ID, nil, report)
 	return report, nil
 }
 
@@ -800,7 +805,7 @@ func (s *Service) UpdateScheduledReport(ctx context.Context, id string, req *Upd
 		return nil, fmt.Errorf("failed to update scheduled report: %w", err)
 	}
 
-	s.auditLog(ctx, "SCHEDULED_REPORT_UPDATED", reportID, nil, existing)
+	s.auditLog(ctx, "SCHEDULED_REPORT_UPDATED", "scheduled_report", reportID, nil, existing)
 	return &existing, nil
 }
 
@@ -823,14 +828,35 @@ func (s *Service) DeleteScheduledReport(ctx context.Context, id string) error {
 		return fmt.Errorf("failed to delete scheduled report: %w", err)
 	}
 
-	s.auditLog(ctx, "SCHEDULED_REPORT_DELETED", reportID, nil, nil)
+	s.auditLog(ctx, "SCHEDULED_REPORT_DELETED", "scheduled_report", reportID, nil, nil)
 	return nil
 }
 
 // ---- Helper Functions ----
 
-func (s *Service) auditLog(ctx context.Context, action string, reportID uuid.UUID, oldVal, newVal interface{}) {
-	// TODO: Implement audit logging — write to audit_logs table
+func (s *Service) auditLog(ctx context.Context, action string, resourceType string, entityID uuid.UUID, oldVal, newVal interface{}) {
+	if s.logger == nil {
+		return
+	}
+
+	// Determine the type of audit log based on old/new values
+	if oldVal == nil && newVal != nil {
+		// Create operation
+		s.logger.LogCreate(ctx, action, resourceType, entityID, newVal)
+	} else if oldVal != nil && newVal == nil {
+		// Delete operation
+		s.logger.LogDelete(ctx, action, resourceType, entityID, oldVal)
+	} else {
+		// Update operation
+		s.logger.LogUpdate(ctx, action, resourceType, entityID, oldVal, newVal)
+	}
+}
+
+func (s *Service) auditLogRead(ctx context.Context, action string, resourceType string, entityID uuid.UUID) {
+	if s.logger == nil {
+		return
+	}
+	s.logger.LogRead(ctx, action, resourceType, entityID)
 }
 
 func requireTenant(ctx context.Context) (uuid.UUID, error) {

@@ -13,6 +13,8 @@ import (
 	"encore.dev/storage/sqldb"
 	"github.com/google/uuid"
 
+	"backend/auditlog"
+	"backend/idempotency"
 	"backend/tenant"
 )
 
@@ -20,7 +22,8 @@ import (
 //
 //encore:service
 type Service struct {
-	db *sqldb.Database
+	db     *sqldb.Database
+	logger *auditlog.Logger
 }
 
 var dbPatients = sqldb.NewDatabase("patients", sqldb.DatabaseConfig{
@@ -29,7 +32,10 @@ var dbPatients = sqldb.NewDatabase("patients", sqldb.DatabaseConfig{
 
 // initService initializes the patients service with its database.
 func initService() (*Service, error) {
-	return &Service{db: dbPatients}, nil
+	return &Service{
+		db:     dbPatients,
+		logger: auditlog.NewLogger(dbPatients),
+	}, nil
 }
 
 // CreatePatientRequest represents a create request.
@@ -74,6 +80,12 @@ func (s *Service) CreatePatient(ctx context.Context, req *CreatePatientRequest) 
 	// Check idempotency key (if provided in header)
 	idempotencyKey := getIdempotencyKey(ctx)
 	if idempotencyKey != "" {
+		// Validate key format
+		if err := idempotency.ValidateKey(idempotencyKey); err != nil {
+			return nil, err
+		}
+
+		// Check for existing patient with this key
 		existing, err := s.findByIdempotencyKey(ctx, tenantID, idempotencyKey)
 		if err == nil && existing != nil {
 			return existing, nil // Return existing patient
@@ -143,7 +155,7 @@ func (s *Service) CreatePatient(ctx context.Context, req *CreatePatientRequest) 
 	}
 
 	// Audit log
-	s.auditLog(ctx, "PATIENT_CREATED", patient.ID, nil, patient)
+	s.auditLog(ctx, "PATIENT_CREATED", "patient", patient.ID, nil, patient)
 
 	return patient, nil
 }
@@ -236,9 +248,9 @@ func (s *Service) UpdatePatient(ctx context.Context, id string, req *UpdatePatie
 
 	// Audit log for sensitive changes
 	if IsSensitiveChange(oldPatient, &newPatient) {
-		s.auditLog(ctx, "PATIENT_UPDATED_SENSITIVE", patientID, oldPatient, &newPatient)
+		s.auditLog(ctx, "PATIENT_UPDATED_SENSITIVE", "patient", patientID, oldPatient, &newPatient)
 	} else {
-		s.auditLog(ctx, "PATIENT_UPDATED", patientID, oldPatient, &newPatient)
+		s.auditLog(ctx, "PATIENT_UPDATED", "patient", patientID, oldPatient, &newPatient)
 	}
 
 	return &newPatient, nil
@@ -380,9 +392,29 @@ func (s *Service) findByIdempotencyKey(ctx context.Context, tenantID uuid.UUID, 
 	return &p, nil
 }
 
-func (s *Service) auditLog(ctx context.Context, action string, patientID uuid.UUID, oldVal, newVal interface{}) {
-	// TODO: Implement audit logging
-	// Send to audit service or write to audit_logs table
+func (s *Service) auditLog(ctx context.Context, action string, resourceType string, entityID uuid.UUID, oldVal, newVal interface{}) {
+	if s.logger == nil {
+		return
+	}
+
+	// Determine the type of audit log based on old/new values
+	if oldVal == nil && newVal != nil {
+		// Create operation
+		s.logger.LogCreate(ctx, action, resourceType, entityID, newVal)
+	} else if oldVal != nil && newVal == nil {
+		// Delete operation
+		s.logger.LogDelete(ctx, action, resourceType, entityID, oldVal)
+	} else {
+		// Update operation
+		s.logger.LogUpdate(ctx, action, resourceType, entityID, oldVal, newVal)
+	}
+}
+
+func (s *Service) auditLogRead(ctx context.Context, action string, resourceType string, entityID uuid.UUID) {
+	if s.logger == nil {
+		return
+	}
+	s.logger.LogRead(ctx, action, resourceType, entityID)
 }
 
 func requireTenant(ctx context.Context) (uuid.UUID, error) {
@@ -403,6 +435,9 @@ func getUserID(ctx context.Context) uuid.UUID {
 }
 
 func getIdempotencyKey(ctx context.Context) string {
-	// Extract from request header
-	return "" // TODO: Implement
+	// First try to get from context (set by middleware)
+	if key, ok := idempotency.KeyFrom(ctx); ok {
+		return key
+	}
+	return ""
 }

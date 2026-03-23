@@ -12,6 +12,8 @@ import (
 	"encore.dev/storage/sqldb"
 	"github.com/google/uuid"
 
+	"backend/auditlog"
+	"backend/idempotency"
 	"backend/tenant"
 )
 
@@ -19,7 +21,8 @@ import (
 //
 //encore:service
 type Service struct {
-	db *sqldb.Database
+	db     *sqldb.Database
+	logger *auditlog.Logger
 }
 
 var dbInventory = sqldb.NewDatabase("inventory", sqldb.DatabaseConfig{
@@ -28,7 +31,10 @@ var dbInventory = sqldb.NewDatabase("inventory", sqldb.DatabaseConfig{
 
 // initService initializes the inventory service with its database.
 func initService() (*Service, error) {
-	return &Service{db: dbInventory}, nil
+	return &Service{
+		db:     dbInventory,
+		logger: auditlog.NewLogger(dbInventory),
+	}, nil
 }
 
 // CreateInventoryItem creates a new inventory item with initial stock.
@@ -43,6 +49,12 @@ func (s *Service) CreateInventoryItem(ctx context.Context, req *CreateInventoryI
 	// Check idempotency key (if provided in header)
 	idempotencyKey := getIdempotencyKey(ctx)
 	if idempotencyKey != "" {
+		// Validate key format
+		if err := idempotency.ValidateKey(idempotencyKey); err != nil {
+			return nil, err
+		}
+
+		// Check for existing item with this key
 		existing, err := s.findByIdempotencyKey(ctx, tenantID, idempotencyKey)
 		if err == nil && existing != nil {
 			return existing, nil // Return existing item
@@ -142,7 +154,7 @@ func (s *Service) CreateInventoryItem(ctx context.Context, req *CreateInventoryI
 		return nil, fmt.Errorf("failed to commit: %w", err)
 	}
 
-	s.auditLog(ctx, "INVENTORY_ITEM_CREATED", item.ID, nil, item)
+	s.auditLog(ctx, "INVENTORY_ITEM_CREATED", "inventory_item", item.ID, nil, item)
 
 	// Check if reorder alert needed
 	if item.NeedsReorder() {
@@ -261,7 +273,7 @@ func (s *Service) UpdateInventoryItem(ctx context.Context, id string, req *Updat
 		return nil, fmt.Errorf("failed to update inventory item: %w", err)
 	}
 
-	s.auditLog(ctx, "INVENTORY_ITEM_UPDATED", itemID, old, &updated)
+	s.auditLog(ctx, "INVENTORY_ITEM_UPDATED", "inventory_item", itemID, old, &updated)
 
 	// Check if reorder alert needed after reorder point change
 	if updated.NeedsReorder() {
@@ -302,7 +314,7 @@ func (s *Service) DeleteInventoryItem(ctx context.Context, id string) error {
 		return fmt.Errorf("failed to delete inventory item: %w", err)
 	}
 
-	s.auditLog(ctx, "INVENTORY_ITEM_DELETED", itemID, old, nil)
+	s.auditLog(ctx, "INVENTORY_ITEM_DELETED", "inventory_item", itemID, old, nil)
 	return nil
 }
 
@@ -396,7 +408,7 @@ func (s *Service) AdjustStock(ctx context.Context, id string, req *AdjustStockRe
 	updated.UpdatedAt = now
 	updated.UpdatedBy = userID
 
-	s.auditLog(ctx, "STOCK_ADJUSTED", itemID, old, &updated)
+	s.auditLog(ctx, "STOCK_ADJUSTED", "inventory_item", itemID, old, &updated)
 
 	// Check reorder after adjustment
 	if updated.NeedsReorder() {
@@ -774,8 +786,29 @@ func (s *Service) createReorderAlert(ctx context.Context, item *InventoryItem) e
 	return err
 }
 
-func (s *Service) auditLog(ctx context.Context, action string, itemID uuid.UUID, oldVal, newVal interface{}) {
-	// TODO: Implement audit logging — write to audit_logs table
+func (s *Service) auditLog(ctx context.Context, action string, resourceType string, entityID uuid.UUID, oldVal, newVal interface{}) {
+	if s.logger == nil {
+		return
+	}
+
+	// Determine the type of audit log based on old/new values
+	if oldVal == nil && newVal != nil {
+		// Create operation
+		s.logger.LogCreate(ctx, action, resourceType, entityID, newVal)
+	} else if oldVal != nil && newVal == nil {
+		// Delete operation
+		s.logger.LogDelete(ctx, action, resourceType, entityID, oldVal)
+	} else {
+		// Update operation
+		s.logger.LogUpdate(ctx, action, resourceType, entityID, oldVal, newVal)
+	}
+}
+
+func (s *Service) auditLogRead(ctx context.Context, action string, resourceType string, entityID uuid.UUID) {
+	if s.logger == nil {
+		return
+	}
+	s.logger.LogRead(ctx, action, resourceType, entityID)
 }
 
 func requireTenant(ctx context.Context) (uuid.UUID, error) {
@@ -796,6 +829,9 @@ func getUserID(ctx context.Context) uuid.UUID {
 }
 
 func getIdempotencyKey(ctx context.Context) string {
-	// Extract from request header - in production would parse from request context
+	// First try to get from context (set by middleware)
+	if key, ok := idempotency.KeyFrom(ctx); ok {
+		return key
+	}
 	return ""
 }

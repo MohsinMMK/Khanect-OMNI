@@ -12,6 +12,7 @@ import (
 	"encore.dev/storage/sqldb"
 	"github.com/google/uuid"
 
+	"backend/auditlog"
 	"backend/tenant"
 )
 
@@ -19,7 +20,8 @@ import (
 //
 //encore:service
 type Service struct {
-	db *sqldb.Database
+	db     *sqldb.Database
+	logger *auditlog.Logger
 }
 
 var dbBilling = sqldb.NewDatabase("billing", sqldb.DatabaseConfig{
@@ -28,7 +30,10 @@ var dbBilling = sqldb.NewDatabase("billing", sqldb.DatabaseConfig{
 
 // initService initializes the billing service with its database.
 func initService() (*Service, error) {
-	return &Service{db: dbBilling}, nil
+	return &Service{
+		db:     dbBilling,
+		logger: auditlog.NewLogger(dbBilling),
+	}, nil
 }
 
 // ================== Invoice Endpoints ==================
@@ -169,7 +174,7 @@ func (s *Service) CreateInvoice(ctx context.Context, req *CreateInvoiceRequest) 
 		return nil, fmt.Errorf("failed to commit: %w", err)
 	}
 
-	s.auditLog(ctx, "INVOICE_CREATED", inv.ID, nil, inv)
+	s.auditLog(ctx, "INVOICE_CREATED", "invoice", inv.ID, nil, inv)
 	return inv, nil
 }
 
@@ -281,7 +286,7 @@ func (s *Service) UpdateInvoice(ctx context.Context, id string, req *UpdateInvoi
 		return nil, fmt.Errorf("failed to update invoice: %w", err)
 	}
 
-	s.auditLog(ctx, "INVOICE_UPDATED", invID, old, &updated)
+	s.auditLog(ctx, "INVOICE_UPDATED", "invoice", invID, old, &updated)
 	return &updated, nil
 }
 
@@ -323,7 +328,7 @@ func (s *Service) CancelInvoice(ctx context.Context, id string, req *CancelInvoi
 		return fmt.Errorf("failed to cancel invoice: %w", err)
 	}
 
-	s.auditLog(ctx, "INVOICE_CANCELLED", invID, old, nil)
+	s.auditLog(ctx, "INVOICE_CANCELLED", "invoice", invID, old, nil)
 	return nil
 }
 
@@ -370,7 +375,7 @@ func (s *Service) SendInvoice(ctx context.Context, id string, req *SendInvoiceRe
 	updated.UpdatedAt = now
 	updated.UpdatedBy = getUserID(ctx)
 
-	s.auditLog(ctx, "INVOICE_SENT", invID, old, &updated)
+	s.auditLog(ctx, "INVOICE_SENT", "invoice", invID, old, &updated)
 	return &updated, nil
 }
 
@@ -596,7 +601,7 @@ func (s *Service) RecordPayment(ctx context.Context, req *CreatePaymentRequest) 
 		return nil, fmt.Errorf("failed to commit: %w", err)
 	}
 
-	s.auditLog(ctx, "PAYMENT_RECORDED", payment.ID, nil, payment)
+	s.auditLog(ctx, "PAYMENT_RECORDED", "payment", payment.ID, nil, payment)
 	return payment, nil
 }
 
@@ -704,7 +709,7 @@ func (s *Service) RefundPayment(ctx context.Context, id string, req *RefundReque
 	pay.RefundReason = &reason
 	pay.Status = newStatus
 
-	s.auditLog(ctx, "PAYMENT_REFUNDED", payID, nil, pay)
+	s.auditLog(ctx, "PAYMENT_REFUNDED", "payment", payID, nil, pay)
 	return pay, nil
 }
 
@@ -879,7 +884,7 @@ func (s *Service) CreateInsuranceClaim(ctx context.Context, req *CreateInsurance
 		return nil, fmt.Errorf("failed to create insurance claim: %w", err)
 	}
 
-	s.auditLog(ctx, "INSURANCE_CLAIM_CREATED", claim.ID, nil, claim)
+	s.auditLog(ctx, "INSURANCE_CLAIM_CREATED", "insurance_claim", claim.ID, nil, claim)
 	return claim, nil
 }
 
@@ -947,7 +952,7 @@ func (s *Service) UpdateInsuranceClaim(ctx context.Context, id string, req *Upda
 		return nil, fmt.Errorf("failed to update insurance claim: %w", err)
 	}
 
-	s.auditLog(ctx, "INSURANCE_CLAIM_UPDATED", claimID, old, &updated)
+	s.auditLog(ctx, "INSURANCE_CLAIM_UPDATED", "insurance_claim", claimID, old, &updated)
 	return &updated, nil
 }
 
@@ -1017,7 +1022,7 @@ func (s *Service) UpdateClaimStatus(ctx context.Context, id string, req *UpdateC
 		return nil, fmt.Errorf("failed to update claim status: %w", err)
 	}
 
-	s.auditLog(ctx, "INSURANCE_CLAIM_STATUS_CHANGED", claimID, old, &updated)
+	s.auditLog(ctx, "INSURANCE_CLAIM_STATUS_CHANGED", "insurance_claim", claimID, old, &updated)
 	return &updated, nil
 }
 
@@ -1278,8 +1283,29 @@ func (s *Service) getClaimByID(ctx context.Context, tenantID uuid.UUID, claimID 
 	return &c, nil
 }
 
-func (s *Service) auditLog(ctx context.Context, action string, entityID uuid.UUID, oldVal, newVal interface{}) {
-	// TODO: Implement audit logging — write to audit_logs table
+func (s *Service) auditLog(ctx context.Context, action string, resourceType string, entityID uuid.UUID, oldVal, newVal interface{}) {
+	if s.logger == nil {
+		return
+	}
+
+	// Determine the type of audit log based on old/new values
+	if oldVal == nil && newVal != nil {
+		// Create operation
+		s.logger.LogCreate(ctx, action, resourceType, entityID, newVal)
+	} else if oldVal != nil && newVal == nil {
+		// Delete operation
+		s.logger.LogDelete(ctx, action, resourceType, entityID, oldVal)
+	} else {
+		// Update operation
+		s.logger.LogUpdate(ctx, action, resourceType, entityID, oldVal, newVal)
+	}
+}
+
+func (s *Service) auditLogRead(ctx context.Context, action string, resourceType string, entityID uuid.UUID) {
+	if s.logger == nil {
+		return
+	}
+	s.logger.LogRead(ctx, action, resourceType, entityID)
 }
 
 func requireTenant(ctx context.Context) (uuid.UUID, error) {
@@ -1298,3 +1324,4 @@ func getUserID(ctx context.Context) uuid.UUID {
 	uid, _ := uuid.Parse(string(userID))
 	return uid
 }
+
