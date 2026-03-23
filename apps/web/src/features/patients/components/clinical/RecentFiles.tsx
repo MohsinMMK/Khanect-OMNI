@@ -17,6 +17,7 @@ interface RecentFilesProps {
   files?: RecentFileItem[];
 }
 
+// Placeholder images for demo purposes - these should be replaced with actual medical imaging in production
 const defaultFiles: RecentFileItem[] = [
   {
     id: "1",
@@ -25,6 +26,7 @@ const defaultFiles: RecentFileItem[] = [
     date: "12/03/2023",
     title: "Hands X-Ray_Wilkinson T.",
     description: "Diagnose: No broken bones found during examination.",
+    // Placeholder image - demo only
     imageUrl: "https://images.unsplash.com/photo-1530497610245-94d3c16cda28?q=80&w=600&auto=format&fit=crop",
   },
   {
@@ -34,6 +36,7 @@ const defaultFiles: RecentFileItem[] = [
     date: "12/03/2023",
     title: "Abdominal Ultrasound",
     description: "Observation of internal organs structure.",
+    // Placeholder image - demo only
     imageUrl: "https://images.unsplash.com/photo-1579684385127-1ef15d508118?q=80&w=600&auto=format&fit=crop",
   },
 ];

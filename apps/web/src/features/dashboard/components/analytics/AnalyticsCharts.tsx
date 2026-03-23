@@ -65,8 +65,7 @@ interface ChartProps {
   className?: string
 }
 
-const CHART_TOOLTIP_CONTENT_SHADOW = "0 4px 6px -1px color-mix(in oklch, var(--muted-foreground) 22%, transparent)"
-const CHART_TOOLTIP_CONTENT_SHADOW_ALT = "0 10px 15px -3px color-mix(in oklch, var(--muted-foreground) 24%, transparent)"
+import { CHART_TOOLTIP_CONTENT_SHADOW, CHART_TOOLTIP_CONTENT_SHADOW_ALT, CHART_BORDER_RADIUS } from '@/lib/chart-utils'
 
 export function OccupancyTrendChart({ title, description, className }: ChartProps) {
   const data = React.useMemo(() => generateTrendData(14), [])
@@ -110,7 +109,7 @@ export function OccupancyTrendChart({ title, description, className }: ChartProp
             />
             <Tooltip 
                 contentStyle={{
-                  borderRadius: '8px',
+                  borderRadius: CHART_BORDER_RADIUS,
                   border: 'none',
                   boxShadow: CHART_TOOLTIP_CONTENT_SHADOW,
                 }}
@@ -190,7 +189,7 @@ export function FinancialComparisonChart({ title, description, className }: Char
                  formatter={(value) => [`$${value}`, undefined]}
                  cursor={{fill: 'transparent'}}
                  contentStyle={{
-                   borderRadius: '8px',
+                   borderRadius: CHART_BORDER_RADIUS,
                    border: 'none',
                    boxShadow: CHART_TOOLTIP_CONTENT_SHADOW_ALT,
                  }}

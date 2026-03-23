@@ -83,6 +83,7 @@ export const mockScheduleEvents: ScheduleEvent[] = [
     color: 'chart2',
     type: 'education',
     location: 'Lecture Hall B',
+    // Placeholder image for demo purposes
     image: 'https://images.unsplash.com/photo-1576091160550-2173dba999ef?w=400&h=200&fit=crop',
   },
 
@@ -147,6 +148,7 @@ export const mockScheduleEvents: ScheduleEvent[] = [
     color: 'inverse',
     type: 'article',
     tags: ['Primary Care'],
+    // Placeholder image for demo purposes
     image: 'https://images.unsplash.com/photo-1559757175-5700dde675bc?w=400&h=200&fit=crop',
     description: 'Review latest CKD management protocols',
   },

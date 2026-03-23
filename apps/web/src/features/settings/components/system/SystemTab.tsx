@@ -2,6 +2,7 @@
 
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Building2, Download, Globe, Key, Copy, ChevronDown } from '@/components/icons/phosphor'
+import { env } from '@/lib/config/env'
 
 function InfoRow({ label, children, border = true }: { label: string; children: React.ReactNode; border?: boolean }) {
   return (
@@ -124,7 +125,7 @@ export default function SystemTab() {
           </InfoRow>
           <InfoRow label="Webhook URL">
             <span className="text-sm font-mono text-muted-foreground truncate max-w-[220px]">
-              https://api.mina-hospital.com/webhooks
+              {env.webhookUrl || 'Not configured'}
             </span>
             <CopyButton />
           </InfoRow>

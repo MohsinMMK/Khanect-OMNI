@@ -14,6 +14,7 @@ import {
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card'
 import { Skeleton } from '@/components/ui/skeleton'
 import { generateOccupancyData } from '../mock-data'
+import { CHART_BORDER_RADIUS } from '@/lib/chart-utils'
 
 export function BedOccupancyChart() {
   const data = useMemo(() => generateOccupancyData(), [])
@@ -54,7 +55,7 @@ export function BedOccupancyChart() {
             />
             <Tooltip
               contentStyle={{
-                borderRadius: '8px',
+                borderRadius: CHART_BORDER_RADIUS,
                 border: 'none',
                 boxShadow: '0 4px 6px -1px color-mix(in oklab, var(--foreground) 8%, transparent)',
               }}

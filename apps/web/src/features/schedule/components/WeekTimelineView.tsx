@@ -2,6 +2,7 @@
 
 import { useMemo } from 'react'
 import type { ScheduleEvent } from './scheduleTypes'
+import { TIMELINE_TIME_COLUMN_WIDTH } from './scheduleTypes'
 import { cn } from '@/lib/utils'
 import { ChevronLeft, ChevronRight, SlidersHorizontal, User, Video, MapPin } from '@/components/icons/phosphor'
 import { Button } from '@/components/ui/button'
@@ -332,7 +333,7 @@ function CurrentTimeIndicator({
       className="absolute z-20 flex items-center pointer-events-none"
       style={{ 
         top: `${top}px`,
-        left: '96px',
+        left: TIMELINE_TIME_COLUMN_WIDTH,
         right: '0'
       }}
     >

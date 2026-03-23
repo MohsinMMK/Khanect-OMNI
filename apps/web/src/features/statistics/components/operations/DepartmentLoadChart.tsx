@@ -14,6 +14,7 @@ import {
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card'
 import { Skeleton } from '@/components/ui/skeleton'
 import { generateDepartmentLoadData } from '../mock-data'
+import { CHART_BORDER_RADIUS } from '@/lib/chart-utils'
 
 function getCapacityColor(percentage: number) {
   if (percentage > 85) return 'var(--chart-1)'
@@ -61,7 +62,7 @@ export function DepartmentLoadChart() {
             />
             <Tooltip
               contentStyle={{
-                borderRadius: '8px',
+                borderRadius: CHART_BORDER_RADIUS,
                 border: 'none',
                 boxShadow: '0 4px 6px -1px color-mix(in oklab, var(--foreground) 8%, transparent)',
               }}

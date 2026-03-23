@@ -123,6 +123,7 @@ export function AlertConfiguration() {
               type="text" 
               value={config.webhookUrl}
               onChange={(e) => setConfig({...config, webhookUrl: e.target.value})}
+              // Placeholder URL - example only, user should enter their actual webhook URL
               placeholder="https://your-api.com/webhooks/compliance"
               className="w-full bg-background border border-border rounded-lg text-sm px-3 py-2 focus:outline-none focus:ring-2 focus:ring-primary/20"
             />

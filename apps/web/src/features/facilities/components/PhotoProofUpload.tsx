@@ -29,6 +29,7 @@ export function PhotoProofUpload({ onCapture, onCancel }: PhotoProofUploadProps)
     return (
         <div className="bg-card rounded-2xl overflow-hidden aspect-video relative group border border-border">
             <Image
+              // Placeholder image for demo purposes - replace with actual captured photo in production
               src="https://images.unsplash.com/photo-1584634731339-252c581abfc5?w=800&q=80" 
               alt="Proof" 
               fill
