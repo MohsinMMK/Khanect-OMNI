@@ -1,218 +1,65 @@
-# 07 Screen Specifications
+# Screen Specs
 
-> **Last Updated:** 2026-03-16  
-> **Project:** Khanect OMNI - Hospital Management Platform
+Persona-owned screen docs for the live web frontend.
 
----
+Use this folder after you already know the route, feature, or shell file from [`../reference-map/`](../reference-map/).
 
-## Overview
+## Persona Matrix
 
-This directory contains detailed screen specifications organized by persona (user role). Each persona folder contains complete documentation for all screens, components, layouts, and interactions specific to that user type.
+| Persona/family | Route group | Primary routes | Shell | Sidebar source | Current coverage |
+| --- | --- | --- | --- | --- | --- |
+| `admin` | `(dashboard)` | `/dashboard`, `/staff`, `/schedule`, `/patients`, `/billing`, `/documents`, `/statistics`, `/settings`, `/compliance` | `UniversalLayout persona="admin"` | `adminSidebarConfig` | active, but incomplete |
+| `provider` | `(provider)` | `/provider`, `/provider/patients`, `/provider/schedule`, `/provider/settings` | `UniversalLayout persona="provider"` | `providerSidebarConfig` | partial |
+| `facilities` | `(facilities)` | `/facilities`, `/facilities/schedule`, `/facilities/map`, `/facilities/history`, `/facilities/alerts`, `/facilities/settings` | `UniversalLayout persona="facilities"` | `facilitiesSidebarConfig` | partial |
+| `fulfillment` | `(fulfillment)` | `/fulfillment`, `/queue`, `/inventory`, `/alerts`, `/fulfillment/schedule`, `/fulfillment/settings` | `UniversalLayout persona="fulfillment"` | `fulfillmentSidebarConfig` | partial |
+| `platform` | `(platform)` | `/platform`, `/platform/hospitals`, `/platform/users`, `/platform/settings` | `PlatformLayout` | platform-specific sidebar | pending folder |
 
----
+## Route Group Mapping
 
-## Persona Folders
+| Route group | Screen-spec home |
+| --- | --- |
+| `(dashboard)` | [`admin/`](./admin/) |
+| `(provider)` | [`provider/`](./provider/) |
+| `(facilities)` | [`facilities/`](./facilities/) |
+| `(fulfillment)` | [`fulfillment/`](./fulfillment/) |
+| `(platform)` | `platform/` will be added as part of this refresh |
+| root and `(auth)` | tracked in [`../reference-map/routes.md`](../reference-map/routes.md) |
 
-| Persona | Description | Primary Users |
-|---------|-------------|---------------|
-| [`admin/`](./admin/) | Hospital administrators | Operations managers, executives |
-| [`provider/`](./provider/) | Healthcare providers | Doctors, nurses, clinicians |
-| [`facilities/`](./facilities/) | Facilities staff | Housekeeping, maintenance |
-| [`fulfillment/`](./fulfillment/) | Fulfillment staff | Pharmacy, lab, supply chain |
+## Current Shell Rules
 
----
+- `UniversalLayout` is the standard shell for admin, provider, facilities, and fulfillment.
+- `RightSidebarDrawer` is the shared right-rail system, but it is currently rendered only for admin and provider inside `UniversalLayout`.
+- `PlatformLayout` is a separate shell family and should not be described as a normal persona variant of `UniversalLayout`.
+- auth and public screens are route docs, not persona docs.
 
-## Quick Reference
+## What Each Screen Doc Must Contain
 
-### Layout System
+Every screen doc in this folder should identify:
 
-All screens use **`UniversalLayout`** with standardized 16px padding:
+- route
+- route group
+- wrapper file
+- primary page-content or component file
+- owning feature
+- layout shell
+- navigation source when relevant
+- implementation notes for live exceptions or gaps
 
-```tsx
-// Admin layout
-<UniversalLayout persona="admin">{children}</UniversalLayout>
+If a route is still implemented inline at the page file, say so directly instead of pretending there is a deeper page-content file.
 
-// Provider layout
-<UniversalLayout persona="provider">{children}</UniversalLayout>
+## Current Coverage Priorities
 
-// Facilities layout
-<UniversalLayout persona="facilities">{children}</UniversalLayout>
+- add `platform/` as a first-class screen-spec family
+- fill provider schedule and settings
+- fill facilities schedule, map, history, alerts, and settings
+- fill fulfillment queue, inventory, alerts, schedule, and settings
+- add admin compliance coverage
 
-// Fulfillment layout
-<UniversalLayout persona="fulfillment">{children}</UniversalLayout>
-```
+## Open A Persona Folder
 
-### Layout Patterns
+- [`admin/`](./admin/)
+- [`provider/`](./provider/)
+- [`facilities/`](./facilities/)
+- [`fulfillment/`](./fulfillment/)
 
-```
-┌─────────────────────────────────────────────────────────────┐
-│ 16px │  LeftSidebar    │     Main Content      │ RightSidebar│
-│ pad  │ (200px/64px)    │     (flex-1)          │   (384px)   │  ← Dashboard
-└─────────────────────────────────────────────────────────────┘
-
-┌─────────────────────────────────────────────────────────────┐
-│ 16px │  LeftSidebar    │          Main Content              │  ← Full-width
-│ pad  │ (200px/64px)    │          (flex-1)                  │     (schedule, etc)
-└─────────────────────────────────────────────────────────────┘
-```
-
----
-
-## Route to Persona Mapping
-
-| Route Prefix | Persona | Folder |
-|--------------|---------|--------|
-| `/dashboard`, `/patients`, `/schedule`, `/billing`, `/statistics`, `/settings` | Admin | `admin/` |
-| `/provider`, `/provider/patients`, `/provider/schedule` | Provider | `provider/` |
-| `/facilities`, `/facilities/schedule`, `/facilities/map` | Facilities | `facilities/` |
-| `/fulfillment`, `/queue`, `/inventory` | Fulfillment | `fulfillment/` |
-
----
-
-## RightSidebar Visibility by Persona
-
-| Persona | RightSidebar Component | Visible On | Hidden On |
-|---------|------------------------|------------|-----------|
-| **Admin** | `RightSidebar` (Calendar + Timeline) | `/dashboard` | All other routes |
-| **Provider** | `ProviderRightSidebar` (Live Schedule + Stats) | `/provider` | `/provider/patients`, `/provider/schedule` |
-| **Facilities** | None | - | All routes |
-| **Fulfillment** | None | - | All routes |
-
----
-
-## Component Specifications
-
-Each persona folder contains a `components/` subdirectory with detailed specs for:
-
-- Layout components (sidebars, headers)
-- Screen-specific components
-- Shared components (used across screens)
-- Card components
-- Table components
-- Chart components
-
----
-
-## Design System Compliance
-
-All screen specifications follow these standards:
-
-### Spacing
-- **Layout padding:** 16px (`p-4`)
-- **Component gaps:** Use `gap-*` utilities
-- **No hardcoded values:** Use Tailwind tokens
-
-### Colors
-- **Semantic tokens:** `bg-card`, `text-foreground`, `border-border`
-- **Status colors:** `bg-destructive`, `bg-warning`, `bg-success`
-- **Chart colors:** `--chart-1` through `--chart-5`
-- **No hardcoded colors:** No hex values or Tailwind color classes
-
-### Typography
-- **Headings:** `text-2xl font-semibold` for page titles
-- **Body:** `text-sm` or `text-base`
-- **Secondary:** `text-muted-foreground`
-
-### Components
-- **Cards:** `bg-card rounded-2xl border border-border p-5 shadow-sm`
-- **Buttons:** shadcn/ui Button component
-- **Icons:** Phosphor icons via `@/components/icons/phosphor`
-
----
-
-## File Organization
-
-```
-screen-specs/
-├── README.md                          # This file
-├── admin/
-│   ├── README.md                      # Admin persona overview
-│   ├── dashboard.md                   # Dashboard screen
-│   ├── patients.md                    # Patients screens
-│   ├── schedule.md                    # Schedule screen
-│   ├── billing.md                     # Billing screen
-│   ├── statistics.md                  # Statistics screen
-│   ├── documents.md                   # Documents screen
-│   ├── settings.md                    # Settings screen
-│   └── components/
-│       ├── left-sidebar.md            # Navigation sidebar
-│       ├── right-sidebar.md           # Calendar/Timeline sidebar
-│       └── ...
-├── provider/
-│   ├── README.md                      # Provider persona overview
-│   ├── dashboard.md                   # Provider dashboard
-│   ├── patients.md                    # My patients
-│   └── components/
-│       └── ...
-├── facilities/
-│   ├── README.md                      # Facilities persona overview
-│   ├── my-jobs.md                     # Job queue
-│   └── components/
-│       └── ...
-└── fulfillment/
-    ├── README.md                      # Fulfillment persona overview
-    ├── fulfillment-board.md           # Kanban board
-    └── components/
-        └── ...
-```
-
----
-
-## Modification Guidelines
-
-When updating screen specifications:
-
-1. **Update the spec document first** - Document changes before implementing
-2. **Keep persona separation** - Don't mix admin/provider/facilities/fulfillment specs
-3. **Verify design system compliance** - Check tokens, spacing, colors
-4. **Update navigation** - If adding/removing screens, update README navigation
-5. **Run verification** - `pnpm nx run web:build` after changes
-
----
-
-## Cross-Persona Shared Components
-
-These components are used across multiple personas:
-
-| Component | Location | Used By |
-|-----------|----------|---------|
-| `SharedSidebar` | `components/shared/layout/SharedSidebar.tsx` | All personas |
-| `TopNavBar` | `components/shared/layout/TopNavBar.tsx` | All personas |
-| `UniversalLayout` | `components/shared/layout/UniversalLayout.tsx` | All personas |
-| `CommandPalette` | `features/dashboard/components/CommandPalette.tsx` | All personas |
-
----
-
-## Navigation Configuration
-
-Sidebar navigation is configured in:
-
-**File:** `src/components/shared/layout/sidebar-config.ts`
-
-```typescript
-export const adminSidebarConfig: SharedSidebarConfig = { /* ... */ };
-export const providerSidebarConfig: SharedSidebarConfig = { /* ... */ };
-export const facilitiesSidebarConfig: SharedSidebarConfig = { /* ... */ };
-export const fulfillmentSidebarConfig: SharedSidebarConfig = { /* ... */ };
-```
-
----
-
-## Related Documentation
-
-| Document | Purpose |
-|----------|---------|
-| `../spacing-and-layout/README.md` | Layout system details |
-| `../components/README.md` | Component patterns |
-| `../../../CLAUDE.md` | Architecture overview |
-| `../../../AGENTS.md` | Development guidelines |
-
----
-
-## Last Major Update
-
-**2026-03-16:** Restructured screen specifications into persona-based folders with comprehensive component details for:
-- Admin persona (16 screens/components)
-- Provider persona (6 screens/components)
-- Facilities persona (7 screens/components)
-- Fulfillment persona (6 screens/components)
+For routes that do not belong to these persona folders yet, start in [`../reference-map/routes.md`](../reference-map/routes.md).
