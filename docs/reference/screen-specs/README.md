@@ -8,11 +8,11 @@ Use this folder after you already know the route, feature, or shell file from [`
 
 | Persona/family | Route group | Primary routes | Shell | Sidebar source | Current coverage |
 | --- | --- | --- | --- | --- | --- |
-| `admin` | `(dashboard)` | `/dashboard`, `/staff`, `/schedule`, `/patients`, `/billing`, `/documents`, `/statistics`, `/settings`, `/compliance` | `UniversalLayout persona="admin"` | `adminSidebarConfig` | active, but incomplete |
-| `provider` | `(provider)` | `/provider`, `/provider/patients`, `/provider/schedule`, `/provider/settings` | `UniversalLayout persona="provider"` | `providerSidebarConfig` | partial |
-| `facilities` | `(facilities)` | `/facilities`, `/facilities/schedule`, `/facilities/map`, `/facilities/history`, `/facilities/alerts`, `/facilities/settings` | `UniversalLayout persona="facilities"` | `facilitiesSidebarConfig` | partial |
-| `fulfillment` | `(fulfillment)` | `/fulfillment`, `/queue`, `/inventory`, `/alerts`, `/fulfillment/schedule`, `/fulfillment/settings` | `UniversalLayout persona="fulfillment"` | `fulfillmentSidebarConfig` | partial |
-| `platform` | `(platform)` | `/platform`, `/platform/hospitals`, `/platform/users`, `/platform/settings` | `PlatformLayout` | platform-specific sidebar | pending folder |
+| `admin` | `(dashboard)` | `/dashboard`, `/staff`, `/schedule`, `/patients`, `/billing`, `/documents`, `/statistics`, `/settings`, `/compliance` | `UniversalLayout persona="admin"` | `adminSidebarConfig` | covered, with remaining gaps for `/analytics`, `/api-docs`, and `/ai-assistant` |
+| `provider` | `(provider)` | `/provider`, `/provider/patients`, `/provider/schedule`, `/provider/settings` | `UniversalLayout persona="provider"` | `providerSidebarConfig` | covered |
+| `facilities` | `(facilities)` | `/facilities`, `/facilities/schedule`, `/facilities/map`, `/facilities/history`, `/facilities/alerts`, `/facilities/settings` | `UniversalLayout persona="facilities"` | `facilitiesSidebarConfig` | covered |
+| `fulfillment` | `(fulfillment)` | `/fulfillment`, `/queue`, `/inventory`, `/alerts`, `/fulfillment/schedule`, `/fulfillment/settings` | `UniversalLayout persona="fulfillment"` | `fulfillmentSidebarConfig` | covered |
+| `platform` | `(platform)` | `/platform`, `/platform/hospitals`, `/platform/users`, `/platform/settings` | `PlatformLayout` | platform-specific sidebar | covered |
 
 ## Route Group Mapping
 
@@ -22,7 +22,7 @@ Use this folder after you already know the route, feature, or shell file from [`
 | `(provider)` | [`provider/`](./provider/) |
 | `(facilities)` | [`facilities/`](./facilities/) |
 | `(fulfillment)` | [`fulfillment/`](./fulfillment/) |
-| `(platform)` | `platform/` will be added as part of this refresh |
+| `(platform)` | [`platform/`](./platform/) |
 | root and `(auth)` | tracked in [`../reference-map/routes.md`](../reference-map/routes.md) |
 
 ## Current Shell Rules
@@ -49,11 +49,9 @@ If a route is still implemented inline at the page file, say so directly instead
 
 ## Current Coverage Priorities
 
-- add `platform/` as a first-class screen-spec family
-- fill provider schedule and settings
-- fill facilities schedule, map, history, alerts, and settings
-- fill fulfillment queue, inventory, alerts, schedule, and settings
-- add admin compliance coverage
+- add admin coverage for `/analytics`
+- add admin coverage for `/api-docs`
+- add admin coverage for `/ai-assistant`
 
 ## Open A Persona Folder
 
@@ -61,5 +59,6 @@ If a route is still implemented inline at the page file, say so directly instead
 - [`provider/`](./provider/)
 - [`facilities/`](./facilities/)
 - [`fulfillment/`](./fulfillment/)
+- [`platform/`](./platform/)
 
 For routes that do not belong to these persona folders yet, start in [`../reference-map/routes.md`](../reference-map/routes.md).
