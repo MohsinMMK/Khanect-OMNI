@@ -240,7 +240,7 @@ echo $TOKEN | cut -d'.' -f2 | base64 -d | jq
 | `app_metadata.role` | No role in app_metadata | Assign role via Supabase admin |
 | `iss` | Malformed token | Re-authenticate |
 
-**Note**: The web tRPC layer does **not** rely on JWT custom claims for tenant/role -- it reads from the `profiles` table. Missing JWT claims primarily affect the Go backend and the edge middleware.
+**Note**: The web tRPC layer does **not** rely on JWT custom claims for tenant/role -- it reads from the `profiles` table. Missing JWT claims primarily affect the Go backend. The live web request boundary in `apps/web/src/proxy.ts` also reads tenant/role from `profiles`.
 
 ---
 
@@ -676,18 +676,18 @@ Incident Channel: #incidents-khanect
    ```bash
    # Decode token and check app_metadata.is_super_admin
    echo $TOKEN | cut -d'.' -f2 | base64 -d | jq '.app_metadata.is_super_admin'
-   # Should be true for middleware route access
+   # Should be true for /platform route access
    ```
 
 **Root Causes**:
 
 | Issue | Cause | Fix |
 |-------|-------|-----|
-| Middleware blocks `/platform` | JWT `app_metadata.is_super_admin` is not `true` | Update Supabase user `app_metadata` |
+| Request boundary blocks `/platform` | `profiles.is_super_admin` is `false` and role is not `super_admin` | Update the `profiles` row |
 | tRPC returns FORBIDDEN | `profiles.is_super_admin` is `false` | Update profiles table |
-| Redirect loop | Middleware and tRPC disagree on super admin status | Ensure both JWT metadata and profiles table are in sync |
+| Redirect loop | `proxy.ts` and tRPC disagree on resolved role/super-admin state | Ensure the `profiles` row is correct and review the active consolidation plan in `docs/plans/` |
 
-**Important**: The middleware reads `app_metadata.is_super_admin` from the JWT, while the tRPC context reads `is_super_admin` from the `profiles` table. Both must be set correctly.
+**Important**: The active web request boundary (`apps/web/src/proxy.ts`) and the tRPC context both depend on the `profiles` table today, but they still resolve that state in separate layers. See `docs/plans/2026-03-23-frontend-auth-tenant-context-consolidation.md` for the planned cleanup.
 
 ---
 

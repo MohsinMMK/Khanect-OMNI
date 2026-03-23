@@ -10,7 +10,7 @@ The authentication system provides secure JWT-based authentication with the foll
 
 - **Supabase Auth** as the identity provider (email/password, session management)
 - **JWT Token Verification** via Supabase-issued tokens (RS256 signing)
-- **Next.js Edge Middleware** for route protection and role-based access
+- **Next.js request boundary** via `apps/web/src/proxy.ts` for route protection and role-based access
 - **tRPC Context** for server-side auth resolution (userId, tenantId, role, isSuperAdmin)
 - **Procedure-level guards** (authedProcedure, tenantProcedure, roleProcedure, superAdminProcedure)
 - **OpenFGA fine-grained authorization** (implemented but not enforced -- see OpenFGA section)
@@ -33,11 +33,11 @@ This is the primary auth flow for the web application and the most common path.
                                │
                                ▼
 ┌──────────────────────────────────────────────────────────────────┐
-│  Next.js Edge Middleware  (apps/web/src/middleware/index.ts)       │
+│  Next.js Request Boundary  (apps/web/src/proxy.ts)                 │
 │                                                                    │
 │  1. Skip public/static routes                                      │
 │  2. Create Supabase SSR client from cookies                        │
-│  3. Get session (supabase.auth.getSession)                         │
+│  3. Get user (supabase.auth.getUser)                               │
 │  4. Refresh token if expired                                       │
 │  5. Parse JWT: userId, tenantId, role, isSuperAdmin                │
 │  6. Enforce ROLE_PROTECTED_ROUTES (e.g. /platform -> super_admin)  │
@@ -154,9 +154,9 @@ Super admins operate across tenant boundaries and have a dedicated route group.
 
 ### Detection
 
-- **Middleware**: Parses `app_metadata.is_super_admin` from the JWT. If `true`, the effective role becomes `super_admin` for route protection purposes.
+- **Request boundary (`proxy.ts`)**: Loads the authenticated user via Supabase, reads `profiles.is_super_admin`, and treats `role === 'super_admin'` as a super admin route match.
 - **tRPC Context**: Queries the `profiles` table for `is_super_admin`. Sets `ctx.isSuperAdmin`.
-- **Note**: The middleware uses JWT `app_metadata`, while the tRPC context uses the `profiles` table. Both must be in sync.
+- **Note**: The active web request boundary and the tRPC context both depend on the `profiles` table, but they still resolve that state in separate layers today. See the current frontend consolidation plan in [`../plans/2026-03-23-frontend-auth-tenant-context-consolidation.md`](../plans/2026-03-23-frontend-auth-tenant-context-consolidation.md).
 
 ### Procedure Guard
 
@@ -273,7 +273,7 @@ Supabase-issued JWTs contain standard OIDC claims plus Supabase-specific metadat
 | `app_metadata.role` | Application role | Middleware (fallback), Go backend |
 | `app_metadata.is_super_admin` | Super admin flag | Middleware |
 
-**Important**: The web tRPC context does **not** rely on JWT custom claims for tenant/role. It queries the `profiles` table directly via `supabase.auth.getUser()` + profile lookup. The middleware uses JWT claims only for edge-level route protection.
+**Important**: The web tRPC context does **not** rely on JWT custom claims for tenant/role. It queries the `profiles` table directly via `supabase.auth.getUser()` + profile lookup. The active request boundary in `apps/web/src/proxy.ts` also resolves tenant and role from the `profiles` table for route protection.
 
 ---
 
@@ -378,13 +378,14 @@ func ProtectedHandler(ctx context.Context, req Request) Response {
 
 | Component | File | Responsibility |
 |-----------|------|----------------|
-| **Edge Middleware** | `apps/web/src/middleware/index.ts` | Route protection, role checks, super admin redirect, header injection, token refresh |
+| **Request Boundary** | `apps/web/src/proxy.ts` | Route protection, role checks, super admin redirect, mobile rate limiting, and auth context header injection |
 | **tRPC Context** | `apps/web/src/server/trpc/context.ts` | Auth resolution from Supabase session + `profiles` table. Provides `userId`, `tenantId`, `role`, `isSuperAdmin` |
 | **Procedure Guards** | `apps/web/src/server/trpc/trpc.ts` | `authedProcedure`, `tenantProcedure`, `roleProcedure()`, `superAdminProcedure` |
 | **Role Capabilities** | `apps/web/src/lib/auth/role-capabilities.ts` | Role normalization, capability checks (`canReadPatientProfiles`, `canBookAppointments`, etc.) |
 | **OpenFGA** | `apps/web/src/lib/auth/openfga.ts` | Fine-grained authorization checks (not enforced -- see OpenFGA section) |
 | **OpenFGA Observability** | `apps/web/src/lib/auth/openfga-observability.ts` | Audit logging for OpenFGA decisions |
 | **Tenant Access** | `apps/web/src/lib/auth/require-tenant-access.ts` | Server-side tenant + role validation for non-tRPC contexts |
+| **Frontend Consolidation Plan** | `docs/plans/2026-03-23-frontend-auth-tenant-context-consolidation.md` | Planned follow-up to unify duplicate tenant/profile resolution across `proxy.ts`, tRPC, and client tenant bootstrap |
 | **Token Manager** | `apps/web/src/lib/auth/token-manager.ts` | Client-side token lifecycle, refresh, storage |
 | **JWT Utilities** | `apps/web/src/lib/auth/jwt.ts` | Token parsing, validation, claims extraction |
 | **Auth Store** | `apps/web/src/lib/auth/store.ts` | Reactive auth state (React Context + hooks) |

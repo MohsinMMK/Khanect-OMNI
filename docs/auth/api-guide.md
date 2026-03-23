@@ -31,8 +31,8 @@ The web app uses Supabase SSR cookies. No manual token management is needed -- `
      │  3. tRPC call (cookies sent automatically)           │
      │──────────────────────────────────────────────────────▶│
      │                              │                       │
-     │                              │  4. Middleware: parse  │
-     │                              │     session cookie     │
+     │                              │  4. proxy.ts: validate │
+     │                              │     session/profile    │
      │                              │  5. tRPC context:      │
      │                              │     resolve user/tenant│
      │                              │  6. Procedure guards   │
@@ -586,6 +586,9 @@ const patients = api.patients.list.useQuery()
 // - ctx.tenantId (from profiles table)
 // - ctx.role (normalized from profiles table)
 // - ctx.isSuperAdmin (from profiles.is_super_admin)
+
+// The active web request boundary lives in apps/web/src/proxy.ts.
+// It protects persona routes before the request reaches the tRPC handler.
 ```
 
 ### Mobile Apps (tRPC over HTTP)

@@ -5,6 +5,7 @@ This repository separates documentation by purpose:
 - `architecture/` for system architecture (agent orchestration, sub-agents, voice workflows)
 - `auth/` for authentication architecture and operations
 - `operations/` for operational runbooks (ABDM callbacks, voice/LiveKit)
+- `plans/` for implementation plans and scoped follow-up work
 - `reference/` for design-system and UI reference material
 - `security/` for security implementation and authorization
 
@@ -25,6 +26,9 @@ docs/
 |-- operations/
 |   |-- abdm/                # ABDM callback smoke tests
 |   `-- voice/               # LiveKit runbooks, observability, pilot rollout
+|-- plans/
+|   |-- README.md
+|   `-- 2026-03-23-frontend-auth-tenant-context-consolidation.md
 |-- reference/
 |   |-- README.md
 |   |-- INDEX.md
@@ -57,6 +61,7 @@ docs/
 - Open `auth/` for authentication flow architecture, API integration guide, troubleshooting auth issues, or security incident response.
 - Open `operations/abdm/` for ABDM callback verification and smoke testing.
 - Open `operations/voice/` for LiveKit production runbooks, observability checklists, and pilot rollout plans.
+- Open `plans/` for active implementation plans, scoped refactor proposals, and design-to-execution handoff documents.
 - Open `reference/color-and-theme/` for semantic color tokens, runtime themes, chart color rules, and theme-variant behavior.
 - Open `reference/color-and-theme/` first when replacing hardcoded palette utilities with semantic tokens after UI cleanup work.
 - Open `reference/spacing-and-layout/` for spacing scales, layout measurements, grid rules, and structural rhythm.
