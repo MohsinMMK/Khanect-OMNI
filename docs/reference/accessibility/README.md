@@ -68,20 +68,25 @@ Khanect OMNI targets **WCAG 2.1 Level AA** with select Level AAA features for cr
 - [ ] Do animations respect reduced motion?
 - [ ] Are form errors clearly identified?
 
-## Tools
+## Verification
 
 ```bash
-# Check shadcn compliance (includes a11y-relevant patterns)
-pnpm run audit:shadcn
+# Standard web verification
+pnpm --filter @khanect/web run lint
+pnpm --filter @khanect/web run typecheck
 
-# Check hardcoded values (catches non-semantic colors)
-pnpm run audit:hardcoded
-
-# Check layout spacing compliance
-pnpm run lint:layout
+# Guardrail that blocks raw accent palettes in app source
+pnpm --filter @khanect/web exec vitest run src/features/settings/hooks/useColorTheme.test.ts
 ```
 
-> **Note:** Dedicated `audit:a11y` and `audit:contrast` scripts are not yet implemented. Use the above audits plus manual testing with browser dev tools and screen readers.
+```bash
+# Legacy heuristic helpers from repo root
+node scripts/audit-shadcn-compliance.mjs
+node scripts/audit-hardcoded-values.mjs
+node scripts/check-layout-spacing.mjs
+```
+
+> **Note:** Dedicated `audit:a11y` and `audit:contrast` scripts are not implemented. The repo-root helper scripts above still reflect some legacy frontend assumptions, so treat them as heuristics and confirm accessibility with browser dev tools, keyboard testing, and screen readers.
 
 ## Related Documentation
 

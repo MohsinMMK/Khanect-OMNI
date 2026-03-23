@@ -79,13 +79,19 @@ Our semantic tokens are designed to meet contrast requirements:
 ### Automated Tools
 
 ```bash
-# Run contrast audit
-pnpm run audit:contrast
+# Guardrail that blocks raw accent palettes in app source
+pnpm --filter @khanect/web exec vitest run src/features/settings/hooks/useColorTheme.test.ts
+
+# Optional heuristic helpers from repo root
+node scripts/audit-shadcn-compliance.mjs
+node scripts/audit-hardcoded-values.mjs
 
 # Use browser devtools
 # Chrome: DevTools → Lighthouse → Accessibility
 # Firefox: DevTools → Accessibility → Contrast
 ```
+
+> The repo-root audit helpers are useful for broad scans, but they still contain legacy frontend assumptions. Treat browser devtools and direct UI inspection as the final contrast source of truth.
 
 ### Manual Testing
 
