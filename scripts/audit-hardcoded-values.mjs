@@ -17,6 +17,11 @@ const TARGET_DIRS = [
 ]
 
 const FILE_EXTENSIONS = ['.tsx', '.ts', '.jsx', '.js']
+const TEST_FILE_PATTERN = /\.(test|spec)\.[jt]sx?$/
+const IGNORED_URL_MATCHES = new Set([
+  'http://www.w3.org/2000/svg',
+  'https://www.w3.org/2000/svg',
+])
 
 // Patterns to detect
 const PATTERNS = {
@@ -72,7 +77,23 @@ const PATTERNS = {
 
 const issues = []
 
+function shouldSkipFile(filePath) {
+  return filePath.includes('__tests__') || TEST_FILE_PATTERN.test(filePath)
+}
+
+function isIgnoredMatch(name, match, line) {
+  if (name === 'hardcodedUrls' && IGNORED_URL_MATCHES.has(match)) {
+    return line.includes('xmlns=') || line.includes('data:image/svg+xml')
+  }
+
+  return false
+}
+
 function scanFile(filePath) {
+  if (shouldSkipFile(filePath)) {
+    return
+  }
+
   const content = readFileSync(filePath, 'utf-8')
   const lines = content.split('\n')
   
@@ -98,6 +119,10 @@ function scanFile(filePath) {
             (line.includes('className') || line.includes('type='))) {
           return // Class names and types are OK
         }
+
+        if (isIgnoredMatch(name, matches[0], line)) {
+          return
+        }
         
         issues.push({
           file: toRepoRelativePath(filePath),
@@ -119,7 +144,7 @@ function scanDirectory(dir) {
     const fullPath = join(dir, entry)
     const stat = statSync(fullPath)
     
-    if (stat.isDirectory() && !entry.startsWith('.') && entry !== 'node_modules') {
+    if (stat.isDirectory() && !entry.startsWith('.') && entry !== 'node_modules' && entry !== '__tests__') {
       scanDirectory(fullPath)
     } else if (stat.isFile() && FILE_EXTENSIONS.includes(extname(entry))) {
       scanFile(fullPath)
