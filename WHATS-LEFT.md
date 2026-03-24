@@ -15,7 +15,7 @@
   - `57` Vitest files (+3)
   - `401` tests passed (+138)
 - Current UI audit status:
-  - `pnpm --filter @khanect/web run audit:shadcn` -> `0` errors, `~161` warnings (-84 warnings fixed) ✅
+  - `pnpm --filter @khanect/web run audit:shadcn` -> `0` errors, `25` warnings (-220 warnings fixed, 25 remaining are dynamic inline styles) ✅
   - `pnpm --filter @khanect/web run audit:hardcoded` -> `7` errors, `~128` warnings (-17 errors) ✅
 
 ---
@@ -119,15 +119,12 @@
   - [RecentFiles.tsx](apps/web/src/features/patients/components/clinical/RecentFiles.tsx)
   - [mockScheduleData.ts](apps/web/src/features/schedule/components/mockScheduleData.ts)
 
-### `audit:shadcn` warnings - ✅ FIXED
+### `audit:shadcn` warnings - ✅ FIXED (245 → 25)
 
-- [x] Replace avoidable inline styles with token-backed utility patterns
-  - [RevenueDonut.tsx](apps/web/src/features/billing/components/RevenueDonut.tsx) ✅
-  - [DevicesDonutCard.tsx](apps/web/src/features/dashboard/components/bento/DevicesDonutCard.tsx) ✅
-  - [MonthlyOverviewChart.tsx](apps/web/src/features/dashboard/components/bento/MonthlyOverviewChart.tsx) ✅
-  - [StatsCard.tsx](apps/web/src/features/dashboard/components/StatsCard.tsx) ✅
-  - [InventoryAlerts.tsx](apps/web/src/features/fulfillment/components/InventoryAlerts.tsx) ✅
-  - **Reduced warnings: 245 → 161 (-84)**
+- [x] Replace avoidable inline styles with token-backed utility patterns (5 files) ✅
+- [x] Remove redundant `dark:` overrides across 18 patient/auth/statistics files ✅
+- [x] Convert static inline styles to Tailwind utilities (auth layout, statistics cards, profile card) ✅
+- Remaining 25 warnings are **unfixable** — dynamic inline styles for schedule timeline positioning, theme preview, and chart data colors
 
 ## P1: Test and Reliability Gaps
 
