@@ -262,14 +262,42 @@ jobs:
           kubectl -n apps-production rollout status deployment/backend --timeout=300s
 
       # --- Web build & deploy (conditional) ---
+      - name: Export live production web auth env
+        if: ${{ inputs.deploy_web }}
+        working-directory: .
+        run: |
+          ANON_KEY=$(kubectl -n supabase get secret supabase-jwt -o jsonpath='{.data.ANON_KEY}' | base64 -d)
+          if [ -z "$ANON_KEY" ]; then
+            echo "::error::Missing ANON_KEY in supabase/supabase-jwt"
+            exit 1
+          fi
+          echo "NEXT_PUBLIC_SUPABASE_URL=https://db.khanect.com" >> "$GITHUB_ENV"
+          {
+            echo "NEXT_PUBLIC_SUPABASE_ANON_KEY<<EOF"
+            echo "$ANON_KEY"
+            echo "EOF"
+          } >> "$GITHUB_ENV"
+
+      - name: Sync production web runtime env
+        if: ${{ inputs.deploy_web }}
+        working-directory: .
+        run: |
+          kubectl -n apps-production get secret web-env >/dev/null
+          SUPABASE_URL_B64=$(printf '%s' "$NEXT_PUBLIC_SUPABASE_URL" | base64 | tr -d '\n')
+          SUPABASE_ANON_B64=$(printf '%s' "$NEXT_PUBLIC_SUPABASE_ANON_KEY" | base64 | tr -d '\n')
+          SITE_URL_B64=$(printf '%s' 'https://omni.khanect.com' | base64 | tr -d '\n')
+          API_URL_B64=$(printf '%s' 'https://api.khanect.com' | base64 | tr -d '\n')
+          kubectl -n apps-production patch secret web-env --type merge -p "{\"data\":{\"NEXT_PUBLIC_SUPABASE_URL\":\"$SUPABASE_URL_B64\",\"NEXT_PUBLIC_SUPABASE_ANON_KEY\":\"$SUPABASE_ANON_B64\",\"NEXT_PUBLIC_SITE_URL\":\"$SITE_URL_B64\",\"NEXT_PUBLIC_API_URL\":\"$API_URL_B64\"}}"
+
       - name: Build web Docker image
         if: ${{ inputs.deploy_web && needs.deploy-prereq.outputs.build_fresh == 'true' }}
         working-directory: .
         run: |
           docker build \
-            --build-arg NEXT_PUBLIC_SUPABASE_URL=${{ secrets.NEXT_PUBLIC_SUPABASE_URL }} \
-            --build-arg NEXT_PUBLIC_SUPABASE_ANON_KEY=${{ secrets.NEXT_PUBLIC_SUPABASE_ANON_KEY }} \
+            --build-arg NEXT_PUBLIC_SUPABASE_URL="$NEXT_PUBLIC_SUPABASE_URL" \
+            --build-arg NEXT_PUBLIC_SUPABASE_ANON_KEY="$NEXT_PUBLIC_SUPABASE_ANON_KEY" \
             --build-arg NEXT_PUBLIC_SITE_URL=https://omni.khanect.com \
+            --build-arg NEXT_PUBLIC_API_URL=https://api.khanect.com \
             -f infra/docker/web.Dockerfile \
             -t khanect-web:${{ github.sha }} \
             .

@@ -1,7 +1,69 @@
 # Kong — Supabase API Gateway
 # Routes: /auth/v1 → GoTrue, /rest/v1 → PostgREST, /realtime/v1 → Realtime
-# NOTE: The kong-config ConfigMap is managed by scripts/generate-supabase-jwt.sh
-# because it must stay in lockstep with the rotating supabase-jwt secret.
+# NOTE: The kong-config ConfigMap is reconciled by scripts/generate-supabase-jwt.sh
+# after manifests apply so the checked-in placeholders never become the live keys.
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: kong-config
+  namespace: supabase
+  labels:
+    app.kubernetes.io/name: kong
+    app.kubernetes.io/part-of: supabase
+data:
+  kong.yml: |
+    _format_version: "2.1"
+    _transform: true
+
+    consumers:
+      - username: anon
+        keyauth_credentials:
+          - key: CHANGEME-sync-from-supabase-jwt
+      - username: service_role
+        keyauth_credentials:
+          - key: CHANGEME-sync-from-supabase-jwt
+
+    services:
+      - name: auth-v1
+        url: http://gotrue.supabase.svc.cluster.local:9999/
+        routes:
+          - name: auth-v1-route
+            strip_path: true
+            paths:
+              - /auth/v1/
+        plugins:
+          - name: cors
+          - name: key-auth
+            config:
+              hide_credentials: false
+
+      - name: rest-v1
+        url: http://postgrest.supabase.svc.cluster.local:3000/
+        routes:
+          - name: rest-v1-route
+            strip_path: true
+            paths:
+              - /rest/v1/
+        plugins:
+          - name: cors
+          - name: key-auth
+            config:
+              hide_credentials: false
+
+      - name: realtime-v1
+        url: http://realtime.supabase.svc.cluster.local:4000/socket/
+        routes:
+          - name: realtime-v1-route
+            strip_path: true
+            paths:
+              - /realtime/v1/
+        plugins:
+          - name: cors
+          - name: key-auth
+            config:
+              hide_credentials: false
+
 ---
 apiVersion: apps/v1
 kind: Deployment
