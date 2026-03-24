@@ -127,7 +127,7 @@ jobs:
 
   backend:
     name: Backend (Encore)
-    runs-on: self-hosted
+    runs-on: ubuntu-latest
     needs: changes
     if: ${{ needs.changes.outputs.backend == 'true' }}
     defaults:
@@ -159,33 +159,10 @@ jobs:
       - name: Run Encore schema and test compile checks
         run: encore check --tests
 
-      - name: Check Docker (DOKS runner)
-        id: docker-check
-        run: |
-          # DOKS runners may not have Docker socket accessible
-          if docker info &> /dev/null; then
-            echo "available=true" >> $GITHUB_OUTPUT
-            echo "Docker available: $(docker --version)"
-          else
-            echo "available=false" >> $GITHUB_OUTPUT
-            echo "::warning::Docker not available in DOKS runner pod. Encore tests require Docker for PostgreSQL containers."
-            echo "To fix: Mount Docker socket in runner deployment:"
-            echo "  volumes:"
-            echo "    - name: docker-sock"
-            echo "      hostPath: { path: /var/run/docker.sock }"
-          fi
-
       - name: Run Encore tests
-        if: ${{ steps.docker-check.outputs.available == 'true' }}
         run: |
           if [ -n "$ENCORE_AUTH_KEY" ]; then
             encore test ./...
           else
             echo "::notice::Skipping encore test because ENCORE_AUTH_KEY is not configured."
           fi
-        continue-on-error: true
-
-      - name: Skip Encore tests (no Docker)
-        if: ${{ steps.docker-check.outputs.available != 'true' }}
-        run: |
-          echo "::notice::Skipping Encore tests - Docker not available in DOKS runner."
