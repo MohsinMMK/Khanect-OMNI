@@ -159,22 +159,24 @@ jobs:
       - name: Run Encore schema and test compile checks
         run: encore check --tests
 
-      - name: Setup Docker
+      - name: Check Docker (DOKS runner)
+        id: docker-check
         run: |
-          # Ensure Docker daemon is running (self-hosted runner maintenance)
-          if ! docker info &> /dev/null; then
-            echo "Starting Docker daemon..."
-            sudo systemctl start docker || sudo service docker start || true
-            sleep 5
+          # DOKS runners may not have Docker socket accessible
+          if docker info &> /dev/null; then
+            echo "available=true" >> $GITHUB_OUTPUT
+            echo "Docker available: $(docker --version)"
+          else
+            echo "available=false" >> $GITHUB_OUTPUT
+            echo "::warning::Docker not available in DOKS runner pod. Encore tests require Docker for PostgreSQL containers."
+            echo "To fix: Mount Docker socket in runner deployment:"
+            echo "  volumes:"
+            echo "    - name: docker-sock"
+            echo "      hostPath: { path: /var/run/docker.sock }"
           fi
-          # Verify Docker is accessible
-          if ! docker info &> /dev/null; then
-            echo "::error::Docker daemon not accessible. Ensure 'runner' user is in 'docker' group."
-            echo "Run on self-hosted runner: sudo usermod -aG docker runner && newgrp docker"
-          fi
-          docker --version
 
       - name: Run Encore tests
+        if: ${{ steps.docker-check.outputs.available == 'true' }}
         run: |
           if [ -n "$ENCORE_AUTH_KEY" ]; then
             encore test ./...
@@ -182,3 +184,8 @@ jobs:
             echo "::notice::Skipping encore test because ENCORE_AUTH_KEY is not configured."
           fi
         continue-on-error: true
+
+      - name: Skip Encore tests (no Docker)
+        if: ${{ steps.docker-check.outputs.available != 'true' }}
+        run: |
+          echo "::notice::Skipping Encore tests - Docker not available in DOKS runner."
