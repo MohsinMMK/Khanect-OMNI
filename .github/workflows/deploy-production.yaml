@@ -16,6 +16,11 @@ on:
         required: false
         type: boolean
         default: true
+      deploy_backend:
+        description: "Also deploy backend?"
+        required: false
+        type: boolean
+        default: true
 
 concurrency:
   group: deploy-production
@@ -42,7 +47,7 @@ jobs:
   # ── Gate: CI must pass only for fresh builds ──
   ci-gate:
     name: CI gate
-    if: ${{ needs.deploy-prereq.outputs.build_fresh == 'true' }}
+    if: ${{ needs.deploy-prereq.outputs.build_fresh == 'true' && inputs.deploy_backend }}
     needs: [confirm-gate, deploy-prereq]
     uses: ./.github/workflows/ci.yaml
     secrets: inherit
@@ -156,7 +161,7 @@ jobs:
 
       # --- Backend build & deploy ---
       - name: Install Encore CLI
-        if: ${{ needs.deploy-prereq.outputs.build_fresh == 'true' }}
+        if: ${{ needs.deploy-prereq.outputs.build_fresh == 'true' && inputs.deploy_backend }}
         run: |
           if command -v encore &> /dev/null; then
             echo "Encore already installed"
@@ -166,11 +171,11 @@ jobs:
           echo "$HOME/.encore/bin" >> "$GITHUB_PATH"
 
       - name: Authenticate Encore CLI
-        if: ${{ needs.deploy-prereq.outputs.build_fresh == 'true' }}
+        if: ${{ needs.deploy-prereq.outputs.build_fresh == 'true' && inputs.deploy_backend }}
         run: encore auth login --auth-key=${{ secrets.ENCORE_AUTH_KEY }}
 
       - name: Generate infra-config from template
-        if: ${{ needs.deploy-prereq.outputs.build_fresh == 'true' }}
+        if: ${{ needs.deploy-prereq.outputs.build_fresh == 'true' && inputs.deploy_backend }}
         env:
           MANAGED_PG_PASSWORD: ${{ secrets.MANAGED_PG_PASSWORD }}
           REDIS_PASSWORD: ${{ secrets.REDIS_PASSWORD }}
@@ -183,7 +188,7 @@ jobs:
         run: envsubst < infra-config.production.json > infra-config.resolved.json
 
       - name: Build Docker image
-        if: ${{ needs.deploy-prereq.outputs.build_fresh == 'true' }}
+        if: ${{ needs.deploy-prereq.outputs.build_fresh == 'true' && inputs.deploy_backend }}
         run: encore build docker --config infra-config.resolved.json khanect-backend:${{ github.sha }}
 
       - name: Clean up resolved config
@@ -201,13 +206,14 @@ jobs:
           fi
 
       - name: Promote existing image (if not building fresh)
-        if: ${{ needs.deploy-prereq.outputs.build_fresh == 'false' }}
+        if: ${{ needs.deploy-prereq.outputs.build_fresh == 'false' && inputs.deploy_backend }}
         working-directory: .
         run: |
           echo "Pulling existing image ${{ steps.image.outputs.sha }}..."
           docker pull ${{ env.DOCR_REGISTRY }}/backend:${{ steps.image.outputs.sha }}
 
       - name: Tag and push backend image
+        if: ${{ inputs.deploy_backend }}
         working-directory: .
         run: |
           if [ "${{ needs.deploy-prereq.outputs.build_fresh }}" == "true" ]; then
@@ -218,16 +224,19 @@ jobs:
           docker push ${{ env.DOCR_REGISTRY }}/backend:production
 
       - name: Set backend image tag
+        if: ${{ inputs.deploy_backend }}
         working-directory: infra/k8s/overlays/production
         run: |
           kustomize edit set image \
             registry.digitalocean.com/khanect-omni/backend=${{ env.DOCR_REGISTRY }}/backend:${{ steps.image.outputs.sha }}
 
       - name: Apply backend manifests
+        if: ${{ inputs.deploy_backend }}
         working-directory: .
         run: kubectl apply -k infra/k8s/overlays/production
 
       - name: Wait for backend rollout
+        if: ${{ inputs.deploy_backend }}
         working-directory: .
         run: |
           kubectl -n apps-production rollout status deployment/backend --timeout=300s
