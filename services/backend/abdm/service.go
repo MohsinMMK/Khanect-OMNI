@@ -31,11 +31,9 @@ type Service struct {
 	linkMu           sync.Mutex
 }
 
-func newABDMDatabase() *sqldb.Database {
-	return sqldb.NewDatabase("abdm", sqldb.DatabaseConfig{
-		Migrations: "./migrations",
-	})
-}
+var dbABDM = sqldb.NewDatabase("abdm", sqldb.DatabaseConfig{
+	Migrations: "./migrations",
+})
 
 // initService initializes the ABDM service.
 var secrets struct {
@@ -73,7 +71,7 @@ func initService() (*Service, error) {
 
 	return &Service{
 		client:           client,
-		repo:             NewRepository(newABDMDatabase()),
+		repo:             NewRepository(dbABDM),
 		security:         security,
 		config:           config,
 		linkTransactions: make(map[string]*linkTransaction),
