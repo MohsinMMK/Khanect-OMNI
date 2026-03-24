@@ -162,6 +162,10 @@
   --success-foreground: var(--color-emerald-400);
   --warning: var(--color-amber-500);
   --warning-foreground: var(--color-amber-400);
+
+  /* Auth page dark theme backgrounds */
+  --auth-brand-bg: #0a1209;
+  --auth-form-bg: #0e1711;
 }
 
 /* Palette overrides */
