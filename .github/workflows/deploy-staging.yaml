@@ -44,12 +44,13 @@ jobs:
           DO_TOKEN: ${{ secrets.DIGITALOCEAN_ACCESS_TOKEN }}
           DOKS_CLUSTER_ID: ${{ secrets.DOKS_CLUSTER_ID }}
           ENCORE_KEY: ${{ secrets.ENCORE_AUTH_KEY }}
+          SUPABASE_JWT_SECRET: ${{ secrets.SUPABASE_JWT_SECRET }}
         run: |
-          if [ -n "$DO_TOKEN" ] && [ -n "$DOKS_CLUSTER_ID" ] && [ -n "$ENCORE_KEY" ]; then
+          if [ -n "$DO_TOKEN" ] && [ -n "$DOKS_CLUSTER_ID" ] && [ -n "$ENCORE_KEY" ] && [ -n "$SUPABASE_JWT_SECRET" ]; then
             echo "can_deploy=true" >> "$GITHUB_OUTPUT"
           else
             echo "can_deploy=false" >> "$GITHUB_OUTPUT"
-            echo "::notice::Skipping staging deploy — missing secrets. Required: DIGITALOCEAN_ACCESS_TOKEN, DOKS_CLUSTER_ID, ENCORE_AUTH_KEY"
+            echo "::notice::Skipping staging deploy — missing secrets. Required: DIGITALOCEAN_ACCESS_TOKEN, DOKS_CLUSTER_ID, ENCORE_AUTH_KEY, SUPABASE_JWT_SECRET"
           fi
 
       - id: changes
@@ -211,10 +212,13 @@ jobs:
           ABDM_CLIENT_ID: ${{ secrets.ABDM_CLIENT_ID }}
           ABDM_CLIENT_SECRET: ${{ secrets.ABDM_CLIENT_SECRET }}
           ABDM_CALLBACK_KEY: ${{ secrets.ABDM_CALLBACK_KEY }}
+          SUPABASE_JWT_SECRET: ${{ secrets.SUPABASE_JWT_SECRET }}
           LIVEKIT_URL: ${{ secrets.LIVEKIT_URL }}
           LIVEKIT_API_KEY: ${{ secrets.LIVEKIT_API_KEY }}
           LIVEKIT_API_SECRET: ${{ secrets.LIVEKIT_API_SECRET }}
-        run: envsubst < infra-config.staging.json > infra-config.resolved.json
+        run: |
+          node ../../scripts/verify-encore-infra.mjs infra-config.staging.json
+          envsubst < infra-config.staging.json > infra-config.resolved.json
 
       - name: Build backend Docker image
         if: ${{ needs.deploy-prereq.outputs.deploy_backend == 'true' }}

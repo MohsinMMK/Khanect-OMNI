@@ -22,6 +22,7 @@
     "lint": "eslint",
     "preflight:web-runtime": "node scripts/preflight-web-runtime.mjs --mode=verify",
     "preflight:web-runtime:deploy": "node scripts/preflight-web-runtime.mjs --mode=deploy",
+    "verify:encore-infra": "node scripts/verify-encore-infra.mjs",
     "verify:runtime": "node scripts/preflight-web-runtime.mjs --mode=verify",
     "typecheck": "nx run-many -t typecheck --all --exclude=backend",
     "test": "vitest",

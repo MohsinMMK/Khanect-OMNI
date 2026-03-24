@@ -44,6 +44,13 @@
           "max_connections": 20,
           "min_connections": 5
         },
+        "idempotency": {
+          "database": "idempotency",
+          "username": "encore_backend",
+          "password": "${MANAGED_PG_PASSWORD}",
+          "max_connections": 20,
+          "min_connections": 5
+        },
         "jobs": {
           "database": "jobs",
           "username": "encore_backend",
@@ -89,6 +96,7 @@
     "ABDMClientID": "${ABDM_CLIENT_ID}",
     "ABDMClientSecret": "${ABDM_CLIENT_SECRET}",
     "ABDMCallbackKey": "${ABDM_CALLBACK_KEY}",
+    "SupabaseJWTSecret": "${SUPABASE_JWT_SECRET}",
     "LiveKitURL": "${LIVEKIT_URL}",
     "LiveKitAPIKey": "${LIVEKIT_API_KEY}",
     "LiveKitAPISecret": "${LIVEKIT_API_SECRET}"
