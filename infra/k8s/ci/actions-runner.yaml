@@ -1,0 +1,72 @@
+# GitHub Actions Runner Deployment for DOKS
+# 
+# This deployment mounts the Docker socket so Encore tests can spin up
+# PostgreSQL containers. Apply with:
+#   kubectl apply -f infra/k8s/ci/actions-runner.yaml
+#
+# Or using DO API:
+#   doctl kubernetes cluster kubeconfig save <cluster-id>
+#   kubectl apply -f infra/k8s/ci/actions-runner.yaml
+
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: github-actions-runner
+  namespace: default
+  labels:
+    app: github-actions-runner
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: github-actions-runner
+  template:
+    metadata:
+      labels:
+        app: github-actions-runner
+    spec:
+      containers:
+        - name: runner
+          image: summerwind/actions-runner:latest
+          env:
+            - name: RUNNER_NAME
+              value: "doks-runner"
+            - name: RUNNER_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: github-runner-token
+                  key: token
+            - name: RUNNER_REPOSITORY_URL
+              value: "https://github.com/MohsinMMK/Khanect-OMNI"
+            - name: RUNNER_WORK_DIRECTORY
+              value: "/_work"
+          volumeMounts:
+            - name: docker-sock
+              mountPath: /var/run/docker.sock
+            - name: work
+              mountPath: /_work
+          resources:
+            requests:
+              cpu: "1000m"
+              memory: "2Gi"
+            limits:
+              cpu: "2000m"
+              memory: "4Gi"
+      volumes:
+        - name: docker-sock
+          hostPath:
+            path: /var/run/docker.sock
+            type: Socket
+        - name: work
+          emptyDir: {}
+---
+# Secret for runner registration token
+# Create with: kubectl create secret generic github-runner-token --from-literal=token=<YOUR_TOKEN>
+apiVersion: v1
+kind: Secret
+metadata:
+  name: github-runner-token
+  namespace: default
+type: Opaque
+stringData:
+  token: "REPLACE_WITH_RUNNER_TOKEN"
