@@ -7,7 +7,7 @@ var repoRoot = path.resolve(__dirname, '..')
 var backendRoot = path.resolve(repoRoot, 'services', 'backend')
 var configPaths = process.argv.length > 2
   ? process.argv.slice(2).map(function (arg) {
-      return path.resolve(repoRoot, arg)
+      return path.isAbsolute(arg) ? arg : path.resolve(process.cwd(), arg)
     })
   : [
       path.resolve(backendRoot, 'infra-config.staging.json'),
