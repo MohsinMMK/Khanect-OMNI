@@ -20,6 +20,8 @@ NS="${NAMESPACE:-supabase}"
 SECRET_NAME="supabase-jwt"
 
 # --- Check if keys already exist (not placeholders) ---
+# The supabase-jwt secret is managed exclusively by this script (not in Kustomize)
+# to prevent kubectl apply from overwriting real keys with CHANGEME placeholders.
 
 CURRENT_SECRET=$(kubectl -n "$NS" get secret "$SECRET_NAME" -o jsonpath='{.data.JWT_SECRET}' 2>/dev/null || echo "")
 

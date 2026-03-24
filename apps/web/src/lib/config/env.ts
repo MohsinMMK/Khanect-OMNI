@@ -46,6 +46,7 @@ const appMetadata = {
 const apiConfig = {
   url: process.env.NEXT_PUBLIC_API_URL || '',
   wsUrl: process.env.NEXT_PUBLIC_WS_URL || '',
+  webhookUrl: process.env.NEXT_PUBLIC_WEBHOOK_URL || '',
 }
 
 // Third-party services
@@ -66,7 +67,9 @@ export const env = {
   ...featureFlags,
   
   // API
-  ...apiConfig,
+  apiUrl: apiConfig.url,
+  wsUrl: apiConfig.wsUrl,
+  webhookUrl: apiConfig.webhookUrl,
   
   // Services
   ...thirdParty,

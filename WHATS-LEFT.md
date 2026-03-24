@@ -194,6 +194,10 @@
 - [ ] Mobile EAS credentials are still pending Apple and Google account setup.
 - [ ] LiveKit voice gateway still needs physical device testing.
 - [ ] OpenFGA rollout still needs deployment, tuple seeding, shadow mode, and enforcement validation.
+- [ ] **CI/CD Maintenance:** Update `digitalocean/action-doctl` when v3 available
+  - Current: v2 uses deprecated Node.js 20 (warning shown in CI)
+  - Deadline: June 2nd, 2026 when Node.js 24 becomes default
+  - Files: `.github/workflows/deploy-staging.yaml`, `deploy-production.yaml`
 
 ## Recommended Order
 

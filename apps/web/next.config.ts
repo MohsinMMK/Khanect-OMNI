@@ -40,7 +40,7 @@ const securityHeaders = [
       "style-src 'self' 'unsafe-inline'",
       "img-src 'self' https://images.unsplash.com https://plus.unsplash.com data: blob:",
       "font-src 'self'",
-      "connect-src 'self' https://*.supabase.co wss://*.supabase.co",
+      "connect-src 'self' https://*.supabase.co wss://*.supabase.co https://db.khanect.com wss://db.khanect.com",
       "frame-ancestors 'self'",
       "base-uri 'self'",
       "form-action 'self'",

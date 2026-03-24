@@ -139,6 +139,10 @@ jobs:
             doctl registry kubernetes-manifest | sed "s/namespace: kube-system/namespace: $ns/" | kubectl apply -f -
           done
 
+      - name: Generate Supabase JWT keys (before manifests — prevents key drift)
+        working-directory: .
+        run: bash scripts/generate-supabase-jwt.sh
+
       - name: Apply Supabase manifests
         working-directory: .
         run: kubectl apply -k infra/k8s/supabase
@@ -183,10 +187,6 @@ jobs:
       - name: Apply Supabase shared migrations
         working-directory: .
         run: bash scripts/apply-supabase-migrations.sh
-
-      - name: Generate Supabase JWT keys
-        working-directory: .
-        run: bash scripts/generate-supabase-jwt.sh
 
       # --- Backend build & deploy (conditional) ---
       - name: Install Encore CLI
