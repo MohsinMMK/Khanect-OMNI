@@ -63,11 +63,12 @@ See `.planning/todos/infra/` for detailed specs.
 
 | Priority | Todo | File | Impact |
 |----------|------|------|--------|
-| **High** | Deploy ntfy notifications | `ntfy-notifications.md` | Patient/staff alerts, DPDP compliant |
-| **High** | Setup Velero backups | `velero-backups.md` | HIPAA compliance, disaster recovery |
-| Medium | KEDA autoscaling | `keda-autoscaling.md` | 40-60% cost reduction |
-| Medium | Trivy security scanning | `trivy-security-scanning.md` | HIPAA compliance |
-| Low | GitHub-hosted runner eval | `github-hosted-runner.md` | Cost optimization |
+| **🔴 High** | **Fix Docker on Hostinger runners** | `fix-hostinger-docker.md` | **Unblocks Encore backend tests** |
+| **🔴 High** | Deploy ntfy notifications | `ntfy-notifications.md` | Patient/staff alerts, DPDP compliant |
+| **🔴 High** | Setup Velero backups | `velero-backups.md` | HIPAA compliance, disaster recovery |
+| 🟡 Medium | KEDA autoscaling | `keda-autoscaling.md` | 40-60% cost reduction |
+| 🟡 Medium | Trivy security scanning | `trivy-security-scanning.md` | HIPAA compliance |
+| 🟢 Low | GitHub-hosted runner eval | `github-hosted-runner.md` | Cost optimization |
 
 ## Session Log
 
