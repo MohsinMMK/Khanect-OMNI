@@ -4,7 +4,7 @@ milestone: v2.17
 milestone_name: Production Auth, Voice & ABDM
 status: planning
 stopped_at: Completed Phase 21, Plan 04 - ABDM Clinical Agent Tool Exposure
-last_updated: "2026-03-22T20:55:32.008Z"
+last_updated: "2026-03-24T16:45:00.000Z"
 progress:
   total_phases: 5
   completed_phases: 3
@@ -56,6 +56,18 @@ Phase 21 (independent - can run after 19 or in parallel)
 
 - Exotel integration (SMS/WhatsApp/phone)
 - Model evaluation and quality gates automation
+
+## Infrastructure Optimization Todos (Added 2026-03-24)
+
+See `.planning/todos/infra/` for detailed specs.
+
+| Priority | Todo | File | Impact |
+|----------|------|------|--------|
+| **High** | Deploy ntfy notifications | `ntfy-notifications.md` | Patient/staff alerts, DPDP compliant |
+| **High** | Setup Velero backups | `velero-backups.md` | HIPAA compliance, disaster recovery |
+| Medium | KEDA autoscaling | `keda-autoscaling.md` | 40-60% cost reduction |
+| Medium | Trivy security scanning | `trivy-security-scanning.md` | HIPAA compliance |
+| Low | GitHub-hosted runner eval | `github-hosted-runner.md` | Cost optimization |
 
 ## Session Log
 
