@@ -230,13 +230,11 @@ jobs:
           docker pull ${{ env.DOCR_REGISTRY }}/backend:${{ steps.image.outputs.sha }}
 
       - name: Tag and push backend image
-        if: ${{ inputs.deploy_backend }}
+        if: ${{ inputs.deploy_backend && needs.deploy-prereq.outputs.build_fresh == 'true' }}
         working-directory: .
         run: |
-          if [ "${{ needs.deploy-prereq.outputs.build_fresh }}" == "true" ]; then
-            docker tag khanect-backend:${{ github.sha }} ${{ env.DOCR_REGISTRY }}/backend:${{ steps.image.outputs.sha }}
-            docker push ${{ env.DOCR_REGISTRY }}/backend:${{ steps.image.outputs.sha }}
-          fi
+          docker tag khanect-backend:${{ github.sha }} ${{ env.DOCR_REGISTRY }}/backend:${{ steps.image.outputs.sha }}
+          docker push ${{ env.DOCR_REGISTRY }}/backend:${{ steps.image.outputs.sha }}
           docker tag ${{ env.DOCR_REGISTRY }}/backend:${{ steps.image.outputs.sha }} ${{ env.DOCR_REGISTRY }}/backend:production
           docker push ${{ env.DOCR_REGISTRY }}/backend:production
 
