@@ -88,7 +88,7 @@ for (const overlay of overlays) {
     );
   }
 
-  for (const requiredText of overlay.requiredText ?? []) {
+  for (const requiredText of overlay.requiredText || []) {
     assert(
       manifest.includes(requiredText),
       `Rendered manifest for ${overlay.buildPath} is missing expected text: ${requiredText}`,
