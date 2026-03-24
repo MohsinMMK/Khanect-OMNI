@@ -108,8 +108,12 @@ jobs:
       - name: Configure DOCR credentials
         working-directory: .
         run: |
-          mkdir -p ~/.docker
-          doctl registry docker-config --read-write --expiry-seconds 600 > ~/.docker/config.json
+          export DOCKER_CONFIG="$RUNNER_TEMP/docr-config"
+          rm -rf "$DOCKER_CONFIG"
+          mkdir -p "$DOCKER_CONFIG"
+          docker logout registry.digitalocean.com >/dev/null 2>&1 || true
+          doctl registry login --expiry-seconds 600
+          echo "DOCKER_CONFIG=$DOCKER_CONFIG" >> "$GITHUB_ENV"
 
       - name: Install kubectl + kustomize
         working-directory: .
@@ -213,8 +217,10 @@ jobs:
         if: ${{ inputs.deploy_backend }}
         working-directory: .
         run: |
-          mkdir -p ~/.docker
-          doctl registry docker-config --read-write --expiry-seconds 600 > ~/.docker/config.json
+          rm -rf "$DOCKER_CONFIG"
+          mkdir -p "$DOCKER_CONFIG"
+          docker logout registry.digitalocean.com >/dev/null 2>&1 || true
+          doctl registry login --expiry-seconds 600
 
       - name: Promote existing image (if not building fresh)
         if: ${{ needs.deploy-prereq.outputs.build_fresh == 'false' && inputs.deploy_backend }}
@@ -285,8 +291,10 @@ jobs:
         if: ${{ inputs.deploy_web && needs.deploy-prereq.outputs.build_fresh == 'false' }}
         working-directory: .
         run: |
-          mkdir -p ~/.docker
-          doctl registry docker-config --read-write --expiry-seconds 600 > ~/.docker/config.json
+          rm -rf "$DOCKER_CONFIG"
+          mkdir -p "$DOCKER_CONFIG"
+          docker logout registry.digitalocean.com >/dev/null 2>&1 || true
+          doctl registry login --expiry-seconds 600
 
       - name: Promote existing web image (if not building fresh)
         if: ${{ inputs.deploy_web && needs.deploy-prereq.outputs.build_fresh == 'false' }}
