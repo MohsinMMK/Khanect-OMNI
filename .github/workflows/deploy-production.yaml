@@ -235,9 +235,9 @@ jobs:
         run: |
           if [ "${{ needs.deploy-prereq.outputs.build_fresh }}" == "true" ]; then
             docker tag khanect-backend:${{ github.sha }} ${{ env.DOCR_REGISTRY }}/backend:${{ steps.image.outputs.sha }}
+            docker push ${{ env.DOCR_REGISTRY }}/backend:${{ steps.image.outputs.sha }}
           fi
           docker tag ${{ env.DOCR_REGISTRY }}/backend:${{ steps.image.outputs.sha }} ${{ env.DOCR_REGISTRY }}/backend:production
-          docker push ${{ env.DOCR_REGISTRY }}/backend:${{ steps.image.outputs.sha }}
           docker push ${{ env.DOCR_REGISTRY }}/backend:production
 
       - name: Set backend image tag
