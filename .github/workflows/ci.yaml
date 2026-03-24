@@ -159,14 +159,24 @@ jobs:
       - name: Run Encore schema and test compile checks
         run: encore check --tests
 
+      - name: Setup Docker
+        run: |
+          # Ensure Docker daemon is running (self-hosted runner maintenance)
+          if ! docker info &> /dev/null; then
+            echo "Starting Docker daemon..."
+            sudo systemctl start docker || sudo service docker start || true
+            sleep 5
+          fi
+          # Verify Docker is accessible
+          if ! docker info &> /dev/null; then
+            echo "::error::Docker daemon not accessible. Ensure 'runner' user is in 'docker' group."
+            echo "Run on self-hosted runner: sudo usermod -aG docker runner && newgrp docker"
+          fi
+          docker --version
+
       - name: Run Encore tests
         run: |
           if [ -n "$ENCORE_AUTH_KEY" ]; then
-            # Check if Docker is available
-            if ! command -v docker &> /dev/null || ! docker info &> /dev/null; then
-              echo "::warning::Docker not available, skipping Encore tests."
-              exit 0
-            fi
             encore test ./...
           else
             echo "::notice::Skipping encore test because ENCORE_AUTH_KEY is not configured."
