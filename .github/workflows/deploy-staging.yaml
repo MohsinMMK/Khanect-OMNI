@@ -65,8 +65,8 @@ jobs:
             echo "::notice::Skipping backend deploy — no backend files changed"
           fi
 
-          # Web: apps/web/ or packages/ or infra/docker/ or web-deployment.yaml changed
-          if echo "$CHANGED" | grep -qE '^(apps/web/|packages/|infra/docker/|infra/k8s/web-)' || echo "$CHANGED" | grep -q "force-all"; then
+          # Web: apps/web/ or packages/ or infra/docker/ or web manifests changed
+          if echo "$CHANGED" | grep -qE '^(apps/web/|packages/|infra/docker/|infra/k8s/web/|infra/k8s/web-)' || echo "$CHANGED" | grep -q "force-all"; then
             echo "web=true" >> "$GITHUB_OUTPUT"
           else
             echo "web=false" >> "$GITHUB_OUTPUT"
@@ -250,25 +250,6 @@ jobs:
           docker push ${{ env.DOCR_REGISTRY }}/backend:${{ github.sha }}
           docker push ${{ env.DOCR_REGISTRY }}/backend:staging
 
-      - name: Clean up old backend DOCR tags
-        if: ${{ needs.deploy-prereq.outputs.deploy_backend == 'true' }}
-        continue-on-error: true
-        working-directory: .
-        run: |
-          OLD_TAGS=$(doctl registry repository list-tags backend --format Tag --no-header \
-            | awk '{print $1}' \
-            | grep -E '^[0-9a-f]{40}$' \
-            | grep -v '^${{ github.sha }}$')
-          if [ -n "$OLD_TAGS" ]; then
-            echo "Deleting old tags: $OLD_TAGS"
-            for tag in $OLD_TAGS; do
-              doctl registry repository delete-tag backend "$tag" --force || true
-            done
-            doctl registry garbage-collection start --include-untagged-manifests --force || true
-          else
-            echo "No old tags to clean up"
-          fi
-
       - name: Set backend image tag
         if: ${{ needs.deploy-prereq.outputs.deploy_backend == 'true' }}
         working-directory: infra/k8s/overlays/staging
@@ -301,7 +282,7 @@ jobs:
           docker build \
             --build-arg NEXT_PUBLIC_SUPABASE_URL=${{ secrets.NEXT_PUBLIC_SUPABASE_URL }} \
             --build-arg NEXT_PUBLIC_SUPABASE_ANON_KEY=${{ secrets.NEXT_PUBLIC_SUPABASE_ANON_KEY }} \
-            --build-arg NEXT_PUBLIC_SITE_URL=https://omni.khanect.com \
+            --build-arg NEXT_PUBLIC_SITE_URL=https://omni-staging.khanect.com \
             -f infra/docker/web.Dockerfile \
             -t khanect-web:${{ github.sha }} \
             .
@@ -320,37 +301,24 @@ jobs:
         working-directory: .
         run: |
           docker tag khanect-web:${{ github.sha }} ${{ env.DOCR_REGISTRY }}/web:${{ github.sha }}
-          docker tag khanect-web:${{ github.sha }} ${{ env.DOCR_REGISTRY }}/web:latest
           docker push ${{ env.DOCR_REGISTRY }}/web:${{ github.sha }}
-          docker push ${{ env.DOCR_REGISTRY }}/web:latest
 
-      - name: Clean up old web DOCR tags
+      - name: Set web image tag
         if: ${{ needs.deploy-prereq.outputs.deploy_web == 'true' }}
-        continue-on-error: true
-        working-directory: .
+        working-directory: infra/k8s/web/overlays/staging
         run: |
-          OLD_TAGS=$(doctl registry repository list-tags web --format Tag --no-header \
-            | awk '{print $1}' \
-            | grep -E '^[0-9a-f]{40}$' \
-            | grep -v '^${{ github.sha }}$')
-          if [ -n "$OLD_TAGS" ]; then
-            echo "Deleting old tags: $OLD_TAGS"
-            for tag in $OLD_TAGS; do
-              doctl registry repository delete-tag web "$tag" --force || true
-            done
-          else
-            echo "No old tags to clean up"
-          fi
+          kustomize edit set image \
+            registry.digitalocean.com/khanect-omni/web=${{ env.DOCR_REGISTRY }}/web:${{ github.sha }}
 
-      - name: Deploy web to DOKS
+      - name: Verify web overlay render
         if: ${{ needs.deploy-prereq.outputs.deploy_web == 'true' }}
         working-directory: .
-        run: |
-          # Update image in deployment manifest and apply
-          kubectl -n apps-staging set image deployment/web \
-            web=${{ env.DOCR_REGISTRY }}/web:${{ github.sha }}
-          # Apply full manifest (catches any non-image changes)
-          kubectl apply -f infra/k8s/web-deployment.yaml
+        run: kubectl kustomize infra/k8s/web/overlays/staging > /tmp/web-staging-manifests.yaml
+
+      - name: Apply web manifests
+        if: ${{ needs.deploy-prereq.outputs.deploy_web == 'true' }}
+        working-directory: .
+        run: kubectl apply -k infra/k8s/web/overlays/staging
 
       - name: Wait for web rollout
         if: ${{ needs.deploy-prereq.outputs.deploy_web == 'true' }}

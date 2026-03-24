@@ -9,12 +9,40 @@ const overlays = [
   {
     relPath: 'infra/k8s/overlays/staging/kustomization.yaml',
     buildPath: 'infra/k8s/overlays/staging',
-    expectedNamespace: 'apps-staging',
+    resources: [
+      ['Deployment', 'backend', 'apps-staging'],
+      ['Service', 'backend', 'apps-staging'],
+      ['Ingress', 'backend-api', 'apps-staging'],
+    ],
   },
   {
     relPath: 'infra/k8s/overlays/production/kustomization.yaml',
     buildPath: 'infra/k8s/overlays/production',
-    expectedNamespace: 'apps-production',
+    resources: [
+      ['Deployment', 'backend', 'apps-production'],
+      ['Service', 'backend', 'apps-production'],
+      ['Ingress', 'backend-api', 'apps-production'],
+    ],
+  },
+  {
+    relPath: 'infra/k8s/web/overlays/staging/kustomization.yaml',
+    buildPath: 'infra/k8s/web/overlays/staging',
+    resources: [
+      ['Deployment', 'web', 'apps-staging'],
+      ['Service', 'web', 'apps-staging'],
+      ['Ingress', 'web', 'apps-staging'],
+    ],
+    requiredText: ['omni-staging.khanect.com'],
+  },
+  {
+    relPath: 'infra/k8s/web/overlays/production/kustomization.yaml',
+    buildPath: 'infra/k8s/web/overlays/production',
+    resources: [
+      ['Deployment', 'web', 'apps-production'],
+      ['Service', 'web', 'apps-production'],
+      ['Ingress', 'web', 'apps-production'],
+    ],
+    requiredText: ['omni.khanect.com'],
   },
 ];
 
@@ -52,15 +80,18 @@ for (const overlay of overlays) {
     encoding: 'utf8',
   });
 
-  for (const resource of [
-    ['Deployment', 'backend'],
-    ['Service', 'backend'],
-    ['Ingress', 'backend-api'],
-  ]) {
-    const [kind, name] = resource;
+  for (const resource of overlay.resources) {
+    const [kind, name, namespace] = resource;
     assert(
-      hasRenderedResource(manifest, kind, name, overlay.expectedNamespace),
-      `Rendered ${kind}/${name} is not in ${overlay.expectedNamespace} for ${overlay.buildPath}`,
+      hasRenderedResource(manifest, kind, name, namespace),
+      `Rendered ${kind}/${name} is not in ${namespace} for ${overlay.buildPath}`,
+    );
+  }
+
+  for (const requiredText of overlay.requiredText ?? []) {
+    assert(
+      manifest.includes(requiredText),
+      `Rendered manifest for ${overlay.buildPath} is missing expected text: ${requiredText}`,
     );
   }
 }
