@@ -263,6 +263,13 @@ jobs:
           kustomize edit set image \
             registry.digitalocean.com/khanect-omni/backend=${{ env.DOCR_REGISTRY }}/backend:${{ github.sha }}
 
+      - name: Verify Kubernetes overlays
+        if: ${{ needs.deploy-prereq.outputs.deploy_backend == 'true' }}
+        working-directory: .
+        run: |
+          node scripts/verify-k8s-overlays.cjs
+          kubectl kustomize infra/k8s/overlays/staging > /tmp/staging-manifests.yaml
+
       - name: Apply backend manifests
         working-directory: .
         run: kubectl apply -k infra/k8s/overlays/staging

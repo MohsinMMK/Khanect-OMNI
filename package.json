@@ -23,6 +23,7 @@
     "preflight:web-runtime": "node scripts/preflight-web-runtime.mjs --mode=verify",
     "preflight:web-runtime:deploy": "node scripts/preflight-web-runtime.mjs --mode=deploy",
     "verify:encore-infra": "node scripts/verify-encore-infra.cjs",
+    "verify:k8s-overlays": "node scripts/verify-k8s-overlays.cjs",
     "verify:runtime": "node scripts/preflight-web-runtime.mjs --mode=verify",
     "typecheck": "nx run-many -t typecheck --all --exclude=backend",
     "test": "vitest",
