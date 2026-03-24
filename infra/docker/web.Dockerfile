@@ -30,7 +30,8 @@ COPY --from=shared-builder /app/packages/api-client/ ./packages/api-client/
 COPY apps/web/ apps/web/
 COPY package.json pnpm-workspace.yaml tsconfig.base.json ./
 
-# Build args for public env vars (baked into client bundle at build time)
+# Build args for public env vars (baked into client bundle at build time).
+# NEXT_PUBLIC_API_URL must stay aligned with the deploy workflows' web-env patching.
 # Provide defaults so the build succeeds without secrets; override at build time
 # with --build-arg when real values are available.
 ARG NEXT_PUBLIC_SUPABASE_URL=http://placeholder.supabase.local
