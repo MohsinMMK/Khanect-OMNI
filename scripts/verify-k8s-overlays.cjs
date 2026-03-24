@@ -2,32 +2,67 @@
 
 const fs = require('fs');
 const path = require('path');
+const { execFileSync } = require('child_process');
 
 const repoRoot = path.resolve(__dirname, '..');
 const overlays = [
-  'infra/k8s/overlays/staging/kustomization.yaml',
-  'infra/k8s/overlays/production/kustomization.yaml',
+  {
+    relPath: 'infra/k8s/overlays/staging/kustomization.yaml',
+    buildPath: 'infra/k8s/overlays/staging',
+    expectedNamespace: 'apps-staging',
+  },
+  {
+    relPath: 'infra/k8s/overlays/production/kustomization.yaml',
+    buildPath: 'infra/k8s/overlays/production',
+    expectedNamespace: 'apps-production',
+  },
 ];
 
-let hasError = false;
+function assert(condition, message) {
+  if (!condition) {
+    throw new Error(message);
+  }
+}
 
-for (const relPath of overlays) {
-  const fullPath = path.join(repoRoot, relPath);
+function hasRenderedResource(manifest, kind, name, namespace) {
+  const pattern = new RegExp(
+    `kind:\\s*${kind}[\\s\\S]*?name:\\s*${name}[\\s\\S]*?namespace:\\s*${namespace}`,
+    'm',
+  );
+
+  return pattern.test(manifest);
+}
+
+for (const overlay of overlays) {
+  const fullPath = path.join(repoRoot, overlay.relPath);
   const content = fs.readFileSync(fullPath, 'utf8');
 
-  if (/^\s*namespace\s*:/m.test(content)) {
-    console.error(`Overlay must not set a top-level namespace: ${relPath}`);
-    hasError = true;
-  }
+  assert(
+    !/^\s*namespace\s*:/m.test(content),
+    `Overlay must not set a top-level namespace: ${overlay.relPath}`,
+  );
 
-  if (!/resources:\s*\r?\n\s*-\s+\.\.\/\.\.\/base/m.test(content)) {
-    console.error(`Overlay is not based on ../../base as expected: ${relPath}`);
-    hasError = true;
+  assert(
+    /resources:\s*\r?\n\s*-\s+\.\.\/\.\.\/base/m.test(content),
+    `Overlay is not based on ../../base as expected: ${overlay.relPath}`,
+  );
+
+  const manifest = execFileSync('kubectl', ['kustomize', overlay.buildPath], {
+    cwd: repoRoot,
+    encoding: 'utf8',
+  });
+
+  for (const resource of [
+    ['Deployment', 'backend'],
+    ['Service', 'backend'],
+    ['Ingress', 'backend-api'],
+  ]) {
+    const [kind, name] = resource;
+    assert(
+      hasRenderedResource(manifest, kind, name, overlay.expectedNamespace),
+      `Rendered ${kind}/${name} is not in ${overlay.expectedNamespace} for ${overlay.buildPath}`,
+    );
   }
 }
 
-if (hasError) {
-  process.exit(1);
-}
-
-console.log('Kubernetes overlays passed namespace guard.');
+console.log('Kubernetes overlays passed namespace and render guards.');

@@ -7,6 +7,13 @@ images:
   - name: registry.digitalocean.com/khanect-omni/backend
     newTag: production
 patches:
+  - target:
+      kind: Deployment
+      name: backend
+    patch: |-
+      - op: replace
+        path: /metadata/namespace
+        value: apps-production
   # Demo: single replica (no HA needed)
   - target:
       kind: Deployment
@@ -27,3 +34,17 @@ patches:
           rollingUpdate:
             maxSurge: 1
             maxUnavailable: 0
+  - target:
+      kind: Service
+      name: backend
+    patch: |-
+      - op: replace
+        path: /metadata/namespace
+        value: apps-production
+  - target:
+      kind: Ingress
+      name: backend-api
+    patch: |-
+      - op: replace
+        path: /metadata/namespace
+        value: apps-production
