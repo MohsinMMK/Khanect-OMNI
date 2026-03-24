@@ -37,7 +37,7 @@ export function ExaminationCard({ exam = defaultExam }: ExaminationCardProps) {
           </div>
         </div>
 
-        <div className="mb-5 rounded-3xl border border-border/30 bg-card/40 p-5 shadow-inner backdrop-blur-md dark:border-border/50 dark:bg-card/40">
+        <div className="mb-5 rounded-3xl border border-border/30 bg-card/40 p-5 shadow-inner backdrop-blur-md">
           <p className="text-sm font-medium leading-relaxed text-foreground">&quot;{exam.notes}&quot;</p>
         </div>
 
@@ -50,7 +50,7 @@ export function ExaminationCard({ exam = defaultExam }: ExaminationCardProps) {
           <Button
             size="sm"
             variant="ghost"
-            className="h-9 rounded-full border border-transparent px-5 font-bold text-foreground transition-colors hover:border-border/40 hover:bg-card/40 dark:hover:bg-warning/10"
+            className="h-9 rounded-full border border-transparent px-5 font-bold text-foreground transition-colors hover:border-border/40 hover:bg-card/40"
           >
             View Report
           </Button>

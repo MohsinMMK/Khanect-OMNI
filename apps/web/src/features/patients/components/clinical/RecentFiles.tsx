@@ -45,7 +45,7 @@ export function RecentFiles({ files = defaultFiles }: RecentFilesProps) {
   return (
     <div className="flex flex-col gap-4">
       <div className="flex items-center justify-between px-2">
-        <h3 className="flex items-center gap-2 text-xl font-semibold tracking-tight text-foreground dark:text-foreground">
+        <h3 className="flex items-center gap-2 text-xl font-semibold tracking-tight text-foreground">
           <FileText className="h-5 w-5 text-primary" />
           Recent Files
         </h3>
@@ -58,7 +58,7 @@ export function RecentFiles({ files = defaultFiles }: RecentFilesProps) {
         {files.map((file) => (
           <div
             key={file.id}
-            className="group flex flex-col gap-4 rounded-[24px] border border-border/50 bg-card/60 p-5 shadow-soft transition-all duration-300 hover:-translate-y-1 hover:shadow-elevated dark:border-border/50 dark:bg-card/40"
+            className="group flex flex-col gap-4 rounded-[24px] border border-border/50 bg-card/60 p-5 shadow-soft transition-all duration-300 hover:-translate-y-1 hover:shadow-elevated"
           >
             <div className="flex items-center justify-between">
               <Badge
@@ -70,10 +70,10 @@ export function RecentFiles({ files = defaultFiles }: RecentFilesProps) {
                 {file.type}
               </Badge>
               <div className="flex items-center gap-3">
-                <span className="text-xs font-semibold text-muted-foreground dark:text-muted-foreground">{file.date}</span>
+                <span className="text-xs font-semibold text-muted-foreground">{file.date}</span>
                 <button
                   type="button"
-                  className="rounded-full bg-muted p-1.5 text-muted-foreground transition-colors hover:text-foreground dark:bg-muted dark:hover:text-foreground"
+                  className="rounded-full bg-muted p-1.5 text-muted-foreground transition-colors hover:text-foreground"
                 >
                   <MoreVertical className="h-4 w-4" />
                 </button>
@@ -81,15 +81,15 @@ export function RecentFiles({ files = defaultFiles }: RecentFilesProps) {
             </div>
 
             <div>
-              <h4 className="text-sm font-bold text-foreground transition-colors group-hover:text-primary dark:text-foreground">
+              <h4 className="text-sm font-bold text-foreground transition-colors group-hover:text-primary">
                 {file.title}
               </h4>
-              <p className="mt-1.5 line-clamp-2 text-xs font-medium leading-relaxed text-muted-foreground dark:text-muted-foreground">
+              <p className="mt-1.5 line-clamp-2 text-xs font-medium leading-relaxed text-muted-foreground">
                 {file.description}
               </p>
             </div>
 
-            <div className="relative h-32 w-full overflow-hidden rounded-2xl border border-border/50 bg-muted dark:border-border/50 dark:bg-muted">
+            <div className="relative h-32 w-full overflow-hidden rounded-2xl border border-border/50 bg-muted">
               <Image
                 src={file.imageUrl}
                 alt={file.title}

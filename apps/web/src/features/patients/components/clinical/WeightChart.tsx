@@ -26,9 +26,9 @@ export function WeightChart({ data = defaultData }: WeightChartProps) {
   const maxWeight = Math.max(...data.map((entry) => entry.weight));
 
   return (
-    <div className="flex flex-col gap-6 rounded-[28px] border border-border/50 bg-card/60 p-6 shadow-soft backdrop-blur-xl dark:border-border/50 dark:bg-card/40">
+    <div className="flex flex-col gap-6 rounded-[28px] border border-border/50 bg-card/60 p-6 shadow-soft backdrop-blur-xl">
       <div className="flex items-center justify-between">
-        <h3 className="text-xl font-semibold tracking-tight text-foreground dark:text-foreground">Weight</h3>
+        <h3 className="text-xl font-semibold tracking-tight text-foreground">Weight</h3>
         <button className="flex items-center gap-2 rounded-full bg-chart-1 px-4 py-2 text-xs font-semibold text-foreground transition-all hover:scale-105 hover:opacity-90">
           Year <ChevronDown className="h-4 w-4" />
         </button>
@@ -59,18 +59,18 @@ export function WeightChart({ data = defaultData }: WeightChartProps) {
         </ResponsiveChartContainer>
       </div>
 
-      <div className="grid grid-cols-2 gap-4 border-t border-border pt-6 dark:border-border">
-        <div className="flex flex-col items-center rounded-2xl bg-muted p-3 dark:bg-muted/30">
-          <span className="text-2xl font-bold text-foreground dark:text-foreground">
+      <div className="grid grid-cols-2 gap-4 border-t border-border pt-6">
+        <div className="flex flex-col items-center rounded-2xl bg-muted p-3">
+          <span className="text-2xl font-bold text-foreground">
             {minWeight} <span className="text-sm font-semibold text-muted-foreground">kg</span>
           </span>
-          <span className="mt-1 text-[10px] font-bold tracking-widest text-muted-foreground uppercase dark:text-muted-foreground">MINIMUM</span>
+          <span className="mt-1 text-[10px] font-bold tracking-widest text-muted-foreground uppercase">MINIMUM</span>
         </div>
-        <div className="flex flex-col items-center rounded-2xl bg-muted p-3 dark:bg-muted/30">
-          <span className="text-2xl font-bold text-foreground dark:text-foreground">
+        <div className="flex flex-col items-center rounded-2xl bg-muted p-3">
+          <span className="text-2xl font-bold text-foreground">
             {maxWeight} <span className="text-sm font-semibold text-muted-foreground">kg</span>
           </span>
-          <span className="mt-1 text-[10px] font-bold tracking-widest text-muted-foreground uppercase dark:text-muted-foreground">MAXIMUM</span>
+          <span className="mt-1 text-[10px] font-bold tracking-widest text-muted-foreground uppercase">MAXIMUM</span>
         </div>
       </div>
     </div>

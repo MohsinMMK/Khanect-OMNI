@@ -55,12 +55,12 @@ const statusClasses: Record<ResultItem["status"], string> = {
 export function LabResults({ results = defaultResults }: LabResultsProps) {
   return (
     <div className="flex flex-col gap-4">
-      <h3 className="mb-5 px-2 text-xl font-semibold tracking-tight text-foreground dark:text-foreground">Lab Results</h3>
+      <h3 className="mb-5 px-2 text-xl font-semibold tracking-tight text-foreground">Lab Results</h3>
 
       {results.map((result) => (
         <div
           key={result.id}
-          className="group flex items-center justify-between rounded-[24px] border border-border/50 bg-card/60 p-5 shadow-soft backdrop-blur-xl transition-transform duration-300 hover:-translate-y-1 dark:border-border/50 dark:bg-card/40"
+          className="group flex items-center justify-between rounded-[24px] border border-border/50 bg-card/60 p-5 shadow-soft backdrop-blur-xl transition-transform duration-300 hover:-translate-y-1"
         >
           <div className="flex items-center gap-4">
             <div
@@ -72,17 +72,17 @@ export function LabResults({ results = defaultResults }: LabResultsProps) {
             </div>
 
             <div className="flex flex-col gap-0.5">
-              <p className="font-semibold text-foreground transition-colors group-hover:text-primary dark:text-foreground">
+              <p className="font-semibold text-foreground transition-colors group-hover:text-primary">
                 {result.name}
               </p>
-              <p className="text-xs font-medium text-muted-foreground dark:text-muted-foreground">{result.date}</p>
+              <p className="text-xs font-medium text-muted-foreground">{result.date}</p>
             </div>
           </div>
 
           <div className="flex flex-col items-end gap-2 text-right">
-            <p className="text-xl leading-none font-bold text-foreground dark:text-foreground">
+            <p className="text-xl leading-none font-bold text-foreground">
               {result.value}
-              <span className="ml-1 text-xs font-semibold text-muted-foreground dark:text-muted-foreground">{result.unit}</span>
+              <span className="ml-1 text-xs font-semibold text-muted-foreground">{result.unit}</span>
             </p>
             <span className={`rounded-full px-3 py-1 text-[10px] font-bold uppercase tracking-widest ${statusClasses[result.status]}`}>
               {result.status}

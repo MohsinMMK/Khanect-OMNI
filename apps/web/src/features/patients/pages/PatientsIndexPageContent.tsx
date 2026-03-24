@@ -221,11 +221,11 @@ export function PatientsIndexPageContent({
   }
 
   return (
-    <div className="min-h-screen bg-muted dark:bg-background font-sans">
+    <div className="min-h-screen bg-muted font-sans">
       <div className="mb-10 max-w-[1800px] mx-auto flex flex-col md:flex-row md:items-center justify-between gap-6">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight text-foreground dark:text-foreground">{title}</h1>
-          <p className="text-muted-foreground dark:text-muted-foreground font-medium mt-2">{description}</p>
+          <h1 className="text-3xl font-bold tracking-tight text-foreground">{title}</h1>
+          <p className="text-muted-foreground font-medium mt-2">{description}</p>
         </div>
 
         <div className="flex w-full flex-col gap-3 md:w-auto md:flex-row md:items-center">
@@ -256,7 +256,7 @@ export function PatientsIndexPageContent({
               </PopoverTrigger>
               <PopoverContent className="w-80 p-4" align="end">
                 <div className="flex justify-between items-center mb-4">
-                  <h3 className="font-semibold text-foreground dark:text-foreground">Filter</h3>
+                  <h3 className="font-semibold text-foreground">Filter</h3>
                   <Button variant="ghost" size="icon" className="h-6 w-6 rounded-full" onClick={() => setIsFilterOpen(false)}>
                     <X className="h-4 w-4" />
                   </Button>
@@ -305,7 +305,7 @@ export function PatientsIndexPageContent({
                       value={genderFilter}
                       onValueChange={(nextValue) => setGenderFilter(nextValue ?? 'all')}
                     >
-                      <SelectTrigger className="w-full bg-card dark:bg-card">
+                      <SelectTrigger className="w-full bg-card">
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent className="z-[70] min-w-[140px]">
@@ -391,42 +391,42 @@ export function PatientsIndexPageContent({
               key={patient.id}
               className="group block"
             >
-              <div className="bg-card/60 dark:bg-card/40 backdrop-blur-xl rounded-2xl p-6 shadow-soft border border-border/50 dark:border-border/50 transition-all duration-300 hover:shadow-elevated hover:-translate-y-0.5 h-full flex flex-col relative overflow-hidden">
+              <div className="bg-card/60 backdrop-blur-xl rounded-2xl p-6 shadow-soft border border-border/50 transition-all duration-300 hover:shadow-elevated hover:-translate-y-0.5 h-full flex flex-col relative overflow-hidden">
                 {/* Decorative glow */}
                 <div className="absolute top-0 right-0 -mr-8 -mt-8 w-32 h-32 rounded-full bg-primary/5 blur-2xl transition-colors group-hover:bg-primary/10" />
 
                 <div className="flex justify-between items-start mb-5 relative z-10">
-                  <div className="h-14 w-14 rounded-full bg-muted dark:bg-muted flex items-center justify-center border border-border/50 dark:border-border/50 shadow-inner transition-colors group-hover:border-primary/30">
-                    <User className="h-6 w-6 text-muted-foreground dark:text-muted-foreground drop-shadow-sm transition-colors group-hover:text-primary" />
+                  <div className="h-14 w-14 rounded-full bg-muted flex items-center justify-center border border-border/50 shadow-inner transition-colors group-hover:border-primary/30">
+                    <User className="h-6 w-6 text-muted-foreground drop-shadow-sm transition-colors group-hover:text-primary" />
                   </div>
-                  <span className="text-[10px] font-bold uppercase tracking-widest px-3 py-1.5 rounded-full bg-muted dark:bg-muted text-muted-foreground dark:text-muted-foreground border border-border/50 dark:border-border/50 shadow-sm transition-colors group-hover:bg-primary/10 group-hover:text-primary group-hover:border-primary/20">
+                  <span className="text-[10px] font-bold uppercase tracking-widest px-3 py-1.5 rounded-full bg-muted text-muted-foreground border border-border/50 shadow-sm transition-colors group-hover:bg-primary/10 group-hover:text-primary group-hover:border-primary/20">
                     {patient.time}
                   </span>
                 </div>
 
                 <div className="mb-6 relative z-10">
-                  <h3 className="font-bold text-xl text-foreground dark:text-foreground transition-colors tracking-tight group-hover:text-primary">
+                  <h3 className="font-bold text-xl text-foreground transition-colors tracking-tight group-hover:text-primary">
                     {patient.name}
                   </h3>
-                  <p className="text-xs font-semibold text-muted-foreground dark:text-muted-foreground mt-1 uppercase tracking-wider">{patient.patientId}</p>
+                  <p className="text-xs font-semibold text-muted-foreground mt-1 uppercase tracking-wider">{patient.patientId}</p>
                 </div>
 
                 <div className="mt-auto flex flex-col gap-3 relative z-10">
                   <div className="flex items-center justify-between text-sm">
-                    <span className="font-semibold text-muted-foreground dark:text-muted-foreground">Age</span>
-                    <span className="font-bold text-foreground dark:text-foreground">{patient.age} <span className="text-xs font-semibold text-muted-foreground dark:text-muted-foreground">Y.O</span></span>
+                    <span className="font-semibold text-muted-foreground">Age</span>
+                    <span className="font-bold text-foreground">{patient.age} <span className="text-xs font-semibold text-muted-foreground">Y.O</span></span>
                   </div>
                   <div className="flex items-center justify-between text-sm">
-                    <span className="font-semibold text-muted-foreground dark:text-muted-foreground">Gender</span>
-                    <span className="font-bold text-foreground dark:text-foreground">{patient.gender}</span>
+                    <span className="font-semibold text-muted-foreground">Gender</span>
+                    <span className="font-bold text-foreground">{patient.gender}</span>
                   </div>
                   
                   {/* Divider line invisible but adds spacing */}
-                  <div className="pt-4 mt-2 border-t border-border/50 dark:border-border/50 flex items-center gap-2">
-                    <div className="w-6 h-6 rounded-full bg-muted dark:bg-muted flex items-center justify-center border border-border/50 dark:border-border/50 transition-colors group-hover:bg-primary/10">
-                       <IconComponent className="h-3 w-3 text-muted-foreground dark:text-muted-foreground transition-colors group-hover:text-primary" />
+                  <div className="pt-4 mt-2 border-t border-border/50 flex items-center gap-2">
+                    <div className="w-6 h-6 rounded-full bg-muted flex items-center justify-center border border-border/50 transition-colors group-hover:bg-primary/10">
+                       <IconComponent className="h-3 w-3 text-muted-foreground transition-colors group-hover:text-primary" />
                     </div>
-                    <p className="text-xs font-bold text-muted-foreground dark:text-muted-foreground truncate transition-colors group-hover:text-primary">
+                    <p className="text-xs font-bold text-muted-foreground truncate transition-colors group-hover:text-primary">
                       {patient.visitType}
                     </p>
                   </div>
@@ -441,7 +441,7 @@ export function PatientsIndexPageContent({
         <Sheet open={isCreateSheetOpen} onOpenChange={setIsCreateSheetOpen}>
           <SheetContent
             side="right"
-            className="bg-card/80 dark:bg-card/55 backdrop-blur-2xl border-border/60 dark:border-border/10 shadow-soft before:bg-card/28 dark:before:bg-card/6 after:pointer-events-none after:absolute after:-right-16 after:-top-20 after:h-56 after:w-56 after:rounded-full after:bg-card/35 after:blur-3xl dark:after:bg-card/8"
+            className="bg-card/80 backdrop-blur-2xl border-border/60 shadow-soft before:bg-card/28 after:pointer-events-none after:absolute after:-right-16 after:-top-20 after:h-56 after:w-56 after:rounded-full after:bg-card/35 after:blur-3xl"
           >
             <SheetHeader>
               <SheetTitle className="text-lg font-semibold">New Patient Intake</SheetTitle>

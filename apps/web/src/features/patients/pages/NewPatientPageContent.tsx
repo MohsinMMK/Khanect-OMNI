@@ -90,7 +90,7 @@ export function NewPatientPageContent() {
   }
 
   return (
-    <div className="min-h-screen bg-muted p-6 font-sans text-foreground transition-colors dark:bg-background dark:text-foreground md:p-8">
+    <div className="min-h-screen bg-muted p-6 font-sans text-foreground transition-colors md:p-8">
       <div className="mx-auto flex w-full max-w-5xl flex-col gap-6">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-3">
@@ -98,13 +98,13 @@ export function NewPatientPageContent() {
               variant="outline"
               size="icon"
               render={<Link href="/patients" />}
-              className="h-10 w-10 rounded-full border-border bg-card/70 shadow-sm backdrop-blur-sm dark:border-border dark:bg-card/60"
+              className="h-10 w-10 rounded-full border-border bg-card/70 shadow-sm backdrop-blur-sm"
             >
               <ArrowLeft className="h-4 w-4" />
             </Button>
             <div>
               <h1 className="text-3xl font-bold tracking-tight">New Patient Intake</h1>
-              <p className="mt-1 text-sm text-muted-foreground dark:text-muted-foreground">
+              <p className="mt-1 text-sm text-muted-foreground">
                 Register patient demographics and contact details at first visit.
               </p>
             </div>
@@ -115,7 +115,7 @@ export function NewPatientPageContent() {
         {!createdPatientId ? (
           <form
             onSubmit={(event) => void handleSubmit(event)}
-            className="rounded-3xl border border-border/70 bg-card/70 p-6 shadow-soft backdrop-blur-xl dark:border-border dark:bg-card/50 md:p-8"
+            className="rounded-3xl border border-border/70 bg-card/70 p-6 shadow-soft backdrop-blur-xl md:p-8"
           >
             <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
               <div className="flex flex-col gap-1.5">

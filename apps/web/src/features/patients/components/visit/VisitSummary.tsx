@@ -19,9 +19,9 @@ export function VisitSummary({
   observation = defaultProps.observation,
 }: VisitSummaryProps) {
   return (
-    <div className="h-full flex flex-col gap-6 rounded-[28px] border border-border/50 bg-card/60 p-6 shadow-soft backdrop-blur-xl dark:border-border/50 dark:bg-card/40">
+    <div className="h-full flex flex-col gap-6 rounded-[28px] border border-border/50 bg-card/60 p-6 shadow-soft backdrop-blur-xl">
       <div>
-        <h3 className="mb-4 flex items-center gap-3 text-lg font-semibold tracking-tight text-foreground dark:text-foreground">
+        <h3 className="mb-4 flex items-center gap-3 text-lg font-semibold tracking-tight text-foreground">
           <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-chart-1/10">
             <AlertCircle className="h-5 w-5 text-chart-1" />
           </div>
@@ -32,7 +32,7 @@ export function VisitSummary({
             <Badge
               key={item}
               variant="secondary"
-              className="rounded-full border border-border/50 bg-muted px-4 py-2 text-sm font-medium text-muted-foreground shadow-sm transition-transform hover:scale-105 dark:border-border/50 dark:bg-muted dark:text-muted-foreground"
+              className="rounded-full border border-border/50 bg-muted px-4 py-2 text-sm font-medium text-muted-foreground shadow-sm transition-transform hover:scale-105"
             >
               {item}
             </Badge>
@@ -41,13 +41,13 @@ export function VisitSummary({
       </div>
 
       <div>
-        <h3 className="mb-4 flex items-center gap-3 text-lg font-semibold tracking-tight text-foreground dark:text-foreground">
+        <h3 className="mb-4 flex items-center gap-3 text-lg font-semibold tracking-tight text-foreground">
           <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-success/10">
             <Eye className="h-5 w-5 text-success" />
           </div>
           Observation
         </h3>
-        <p className="rounded-3xl border border-border/50 bg-muted p-5 text-sm font-medium leading-relaxed text-muted-foreground shadow-inner dark:border-border/50 dark:bg-muted/50 dark:text-muted-foreground">
+        <p className="rounded-3xl border border-border/50 bg-muted p-5 text-sm font-medium leading-relaxed text-muted-foreground shadow-inner">
           {observation}
         </p>
       </div>

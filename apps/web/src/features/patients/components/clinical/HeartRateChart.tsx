@@ -31,7 +31,7 @@ interface HeartRateTooltipProps {
 const CustomTooltip = ({ active, payload }: HeartRateTooltipProps) => {
   if (active && payload && payload.length) {
     return (
-      <div className="rounded-xl bg-card px-3 py-1.5 text-xs font-bold text-foreground shadow-soft dark:bg-card dark:text-foreground">
+      <div className="rounded-xl bg-card px-3 py-1.5 text-xs font-bold text-foreground shadow-soft">
         {`${payload[0].value} bpm`}
       </div>
     );
@@ -45,17 +45,17 @@ export function HeartRateChart({ data = defaultData }: HeartRateChartProps) {
   const avgBpm = Math.round(data.reduce((total, entry) => total + entry.bpm, 0) / data.length);
 
   return (
-    <div className="flex flex-col gap-6 rounded-[28px] border border-border/50 bg-card/60 p-6 shadow-soft backdrop-blur-xl dark:border-border/50 dark:bg-card/40">
+    <div className="flex flex-col gap-6 rounded-[28px] border border-border/50 bg-card/60 p-6 shadow-soft backdrop-blur-xl">
       <div className="flex items-center justify-between">
-        <h3 className="text-xl font-semibold tracking-tight text-foreground dark:text-foreground">Heart rate data</h3>
+        <h3 className="text-xl font-semibold tracking-tight text-foreground">Heart rate data</h3>
         <button className="flex items-center gap-2 rounded-full bg-primary px-4 py-2 text-xs font-semibold text-primary-foreground transition-all hover:scale-105 hover:bg-primary/90">
           This week <ChevronDown className="h-4 w-4" />
         </button>
       </div>
 
       <div className="relative h-[200px] w-full">
-        <div className="absolute left-[55%] top-[10%] z-10 flex -translate-x-1/2 flex-col items-center text-sm font-bold text-foreground drop-shadow-md dark:text-foreground">
-          <span className="rounded-lg border border-border/50 bg-card/80 px-2 py-0.5 backdrop-blur-sm dark:border-border/50 dark:bg-muted/80">
+        <div className="absolute left-[55%] top-[10%] z-10 flex -translate-x-1/2 flex-col items-center text-sm font-bold text-foreground drop-shadow-md">
+          <span className="rounded-lg border border-border/50 bg-card/80 px-2 py-0.5 backdrop-blur-sm">
             89 bpm
           </span>
           <div className="mt-1 h-10 w-px border-l-2 border-dashed border-primary/40" />
@@ -88,24 +88,24 @@ export function HeartRateChart({ data = defaultData }: HeartRateChartProps) {
         </ResponsiveChartContainer>
       </div>
 
-      <div className="grid grid-cols-3 gap-4 border-t border-border pt-6 dark:border-border">
-        <div className="flex flex-col items-center rounded-2xl bg-muted p-3 dark:bg-muted/30">
-          <span className="text-2xl font-bold text-foreground dark:text-foreground">
+      <div className="grid grid-cols-3 gap-4 border-t border-border pt-6">
+        <div className="flex flex-col items-center rounded-2xl bg-muted p-3">
+          <span className="text-2xl font-bold text-foreground">
             {avgBpm} <span className="text-sm font-semibold text-muted-foreground">bpm</span>
           </span>
-          <span className="mt-1 text-[10px] font-bold tracking-widest text-muted-foreground uppercase dark:text-muted-foreground">AVERAGE</span>
+          <span className="mt-1 text-[10px] font-bold tracking-widest text-muted-foreground uppercase">AVERAGE</span>
         </div>
-        <div className="flex flex-col items-center rounded-2xl bg-muted p-3 dark:bg-muted/30">
-          <span className="text-2xl font-bold text-foreground dark:text-foreground">
+        <div className="flex flex-col items-center rounded-2xl bg-muted p-3">
+          <span className="text-2xl font-bold text-foreground">
             {minBpm} <span className="text-sm font-semibold text-muted-foreground">bpm</span>
           </span>
-          <span className="mt-1 text-[10px] font-bold tracking-widest text-muted-foreground uppercase dark:text-muted-foreground">MINIMUM</span>
+          <span className="mt-1 text-[10px] font-bold tracking-widest text-muted-foreground uppercase">MINIMUM</span>
         </div>
-        <div className="flex flex-col items-center rounded-2xl bg-muted p-3 dark:bg-muted/30">
-          <span className="text-2xl font-bold text-foreground dark:text-foreground">
+        <div className="flex flex-col items-center rounded-2xl bg-muted p-3">
+          <span className="text-2xl font-bold text-foreground">
             {maxBpm} <span className="text-sm font-semibold text-muted-foreground">bpm</span>
           </span>
-          <span className="mt-1 text-[10px] font-bold tracking-widest text-muted-foreground uppercase dark:text-muted-foreground">MAXIMUM</span>
+          <span className="mt-1 text-[10px] font-bold tracking-widest text-muted-foreground uppercase">MAXIMUM</span>
         </div>
       </div>
     </div>
