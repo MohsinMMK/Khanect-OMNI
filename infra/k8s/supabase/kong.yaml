@@ -1,67 +1,7 @@
 # Kong — Supabase API Gateway
 # Routes: /auth/v1 → GoTrue, /rest/v1 → PostgREST, /realtime/v1 → Realtime
----
-apiVersion: v1
-kind: ConfigMap
-metadata:
-  name: kong-config
-  namespace: supabase
-  labels:
-    app.kubernetes.io/name: kong
-    app.kubernetes.io/part-of: supabase
-data:
-  kong.yml: |
-    _format_version: "2.1"
-    _transform: true
-
-    consumers:
-      - username: anon
-        keyauth_credentials:
-          - key: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoiYW5vbiIsImlzcyI6InN1cGFiYXNlIiwiaWF0IjoxNzczOTY5MTM5LCJleHAiOjIwODkzMjkxMzl9.S2U0EEAgKg9Z2QO_UOBJNOdVAULdHd3DcsBRs9Im64A
-      - username: service_role
-        keyauth_credentials:
-          - key: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoic2VydmljZV9yb2xlIiwiaXNzIjoic3VwYWJhc2UiLCJpYXQiOjE3NzM5NjkxNDAsImV4cCI6MjA4OTMyOTE0MH0.f6W66s_bYY7cHbeBohOryqG3biQFYUI8ZQ4EvOX0T_Y
-
-    services:
-      - name: auth-v1
-        url: http://gotrue.supabase.svc.cluster.local:9999/
-        routes:
-          - name: auth-v1-route
-            strip_path: true
-            paths:
-              - /auth/v1/
-        plugins:
-          - name: cors
-          - name: key-auth
-            config:
-              hide_credentials: false
-
-      - name: rest-v1
-        url: http://postgrest.supabase.svc.cluster.local:3000/
-        routes:
-          - name: rest-v1-route
-            strip_path: true
-            paths:
-              - /rest/v1/
-        plugins:
-          - name: cors
-          - name: key-auth
-            config:
-              hide_credentials: false
-
-      - name: realtime-v1
-        url: http://realtime.supabase.svc.cluster.local:4000/socket/
-        routes:
-          - name: realtime-v1-route
-            strip_path: true
-            paths:
-              - /realtime/v1/
-        plugins:
-          - name: cors
-          - name: key-auth
-            config:
-              hide_credentials: false
-
+# NOTE: The kong-config ConfigMap is managed by scripts/generate-supabase-jwt.sh
+# because it must stay in lockstep with the rotating supabase-jwt secret.
 ---
 apiVersion: apps/v1
 kind: Deployment

@@ -19,28 +19,40 @@ set -euo pipefail
 NS="${NAMESPACE:-supabase}"
 SECRET_NAME="supabase-jwt"
 
-# --- Check if keys already exist (not placeholders) ---
+# --- Load existing keys when present, otherwise generate them ---
 # The supabase-jwt secret is managed exclusively by this script (not in Kustomize)
 # to prevent kubectl apply from overwriting real keys with CHANGEME placeholders.
 
 CURRENT_SECRET=$(kubectl -n "$NS" get secret "$SECRET_NAME" -o jsonpath='{.data.JWT_SECRET}' 2>/dev/null || echo "")
+JWT_SECRET=""
+ANON_KEY=""
+SERVICE_ROLE_KEY=""
+PATCH_SECRET=false
 
 if [ -n "$CURRENT_SECRET" ]; then
   DECODED=$(echo "$CURRENT_SECRET" | base64 -d 2>/dev/null || echo "")
   if [ -n "$DECODED" ] && [[ "$DECODED" != CHANGEME* ]]; then
-    echo "JWT keys already configured (not placeholders) — skipping generation"
-    echo "To force regeneration, delete the secret first:"
-    echo "  kubectl -n $NS delete secret $SECRET_NAME"
-    exit 0
+    JWT_SECRET="$DECODED"
+    echo "JWT keys already configured (not placeholders) — reusing existing secret"
+
+    CURRENT_ANON_KEY=$(kubectl -n "$NS" get secret "$SECRET_NAME" -o jsonpath='{.data.ANON_KEY}' 2>/dev/null || echo "")
+    if [ -n "$CURRENT_ANON_KEY" ]; then
+      ANON_KEY=$(echo "$CURRENT_ANON_KEY" | base64 -d 2>/dev/null || echo "")
+    fi
+
+    CURRENT_SERVICE_ROLE_KEY=$(kubectl -n "$NS" get secret "$SECRET_NAME" -o jsonpath='{.data.SERVICE_ROLE_KEY}' 2>/dev/null || echo "")
+    if [ -n "$CURRENT_SERVICE_ROLE_KEY" ]; then
+      SERVICE_ROLE_KEY=$(echo "$CURRENT_SERVICE_ROLE_KEY" | base64 -d 2>/dev/null || echo "")
+    fi
   fi
 fi
 
-echo "Generating Supabase JWT keys..."
-
-# --- Generate JWT secret ---
-
-JWT_SECRET=$(openssl rand -hex 32)
-echo "  [ok] JWT_SECRET generated (64-char hex)"
+if [ -z "$JWT_SECRET" ]; then
+  echo "Generating Supabase JWT keys..."
+  JWT_SECRET=$(openssl rand -hex 32)
+  echo "  [ok] JWT_SECRET generated (64-char hex)"
+  PATCH_SECRET=true
+fi
 
 # --- Generate ANON_KEY and SERVICE_ROLE_KEY ---
 # These are JWTs signed with HS256 using the JWT_SECRET.
@@ -77,22 +89,36 @@ generate_jwt() {
   "
 }
 
-ANON_KEY=$(generate_jwt "anon" "$JWT_SECRET")
-echo "  [ok] ANON_KEY generated"
+if [ -z "$ANON_KEY" ] || [[ "$ANON_KEY" == CHANGEME* ]]; then
+  ANON_KEY=$(generate_jwt "anon" "$JWT_SECRET")
+  echo "  [ok] ANON_KEY generated"
+  PATCH_SECRET=true
+else
+  echo "  [ok] Reusing existing ANON_KEY"
+fi
 
-SERVICE_ROLE_KEY=$(generate_jwt "service_role" "$JWT_SECRET")
-echo "  [ok] SERVICE_ROLE_KEY generated"
+if [ -z "$SERVICE_ROLE_KEY" ] || [[ "$SERVICE_ROLE_KEY" == CHANGEME* ]]; then
+  SERVICE_ROLE_KEY=$(generate_jwt "service_role" "$JWT_SECRET")
+  echo "  [ok] SERVICE_ROLE_KEY generated"
+  PATCH_SECRET=true
+else
+  echo "  [ok] Reusing existing SERVICE_ROLE_KEY"
+fi
 
 # --- Patch K8s secret ---
 
-echo "  --> Patching $SECRET_NAME in namespace $NS..."
-kubectl -n "$NS" create secret generic "$SECRET_NAME" \
-  --from-literal=JWT_SECRET="$JWT_SECRET" \
-  --from-literal=ANON_KEY="$ANON_KEY" \
-  --from-literal=SERVICE_ROLE_KEY="$SERVICE_ROLE_KEY" \
-  --dry-run=client -o yaml | kubectl apply -f -
+if [ "$PATCH_SECRET" = true ]; then
+  echo "  --> Patching $SECRET_NAME in namespace $NS..."
+  kubectl -n "$NS" create secret generic "$SECRET_NAME" \
+    --from-literal=JWT_SECRET="$JWT_SECRET" \
+    --from-literal=ANON_KEY="$ANON_KEY" \
+    --from-literal=SERVICE_ROLE_KEY="$SERVICE_ROLE_KEY" \
+    --dry-run=client -o yaml | kubectl apply -f -
 
-echo "  [ok] Secret $SECRET_NAME updated"
+  echo "  [ok] Secret $SECRET_NAME updated"
+else
+  echo "  [ok] Secret $SECRET_NAME already up to date"
+fi
 
 # --- Patch Kong key-auth config ---
 
