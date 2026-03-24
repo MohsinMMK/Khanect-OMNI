@@ -11,22 +11,42 @@ due: "2026-04-30"
 
 ## Description
 Cost-benefit analysis and potential migration:
-- Current: Self-hosted runner on DOKS (running 24/7)
-- Alternative: GitHub-hosted runners (pay per minute)
+- **Current:** Self-hosted runners on Hostinger (`hostinger-khanect-omni`, `hostinger-khanect-omni-2`)
+- **Alternative:** GitHub-hosted runners (pay per minute)
 
-## Why
-- Self-hosted runner costs ~$20-40/month (always on)
+## Current Setup (Hostinger)
+- 2 self-hosted runners on Hostinger VPS
+- Runners: `hostinger-khanect-omni`, `hostinger-khanect-omni-2`
+- Runs 24/7 (always on)
+- **Issue:** Docker socket not mounted → Encore tests fail
+
+## Why Consider Change
+- Hostinger VPS costs ~$20-40/month (always on)
 - GitHub-hosted might be cheaper for low commit volume
 - No infrastructure maintenance with GitHub-hosted
+- Better Docker support on GitHub-hosted (`ubuntu-latest`)
 
 ## Acceptance Criteria
-- [ ] Calculate current runner costs
+- [ ] Document current Hostinger runner costs
 - [ ] Estimate GitHub-hosted runner costs
-- [ ] Compare build speed (self-hosted vs GitHub)
+- [ ] Compare build speed (Hostinger vs GitHub)
+- [ ] Evaluate Docker availability (main issue)
 - [ ] Decision document
 - [ ] Migration plan if switching
 
-## Current State
-- Self-hosted runner deployment: `infra/k8s/ci/actions-runner.yaml`
-- Runner runs 24/7 on DOKS cluster
-- Docker socket mounted for Encore tests
+## Options
+
+### Option 1: Fix Hostinger Runners (Keep Current)
+- Mount Docker socket on Hostinger runners
+- Continue using `runs-on: self-hosted`
+- Requires Hostinger VPS admin access
+
+### Option 2: Switch to GitHub-hosted
+- Change to `runs-on: ubuntu-latest`
+- Docker pre-installed and working
+- Pay per minute ($0.008/minute for Linux)
+- No infrastructure maintenance
+
+### Option 3: Hybrid Approach
+- Use GitHub-hosted for backend (needs Docker)
+- Use Hostinger for deploy jobs (needs DOKS access)
