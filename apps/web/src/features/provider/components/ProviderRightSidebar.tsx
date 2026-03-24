@@ -119,13 +119,11 @@ export function ProviderRightSidebar() {
   // Handle new appointment button click
   const handleNewAppointment = () => {
     // TODO: Implement new appointment modal/navigation
-    console.log("New appointment clicked")
   }
 
   // Handle calendar icon button click
   const handleCalendarView = () => {
     // TODO: Navigate to full calendar view
-    console.log("Calendar view clicked")
   }
 
   // Show loading state while initializing
@@ -234,7 +232,7 @@ export function ProviderRightSidebar() {
                       ? "bg-muted/50 border-transparent opacity-60"
                       : "bg-card border-border hover:border-muted-foreground/30"
                   )}
-                  onClick={() => console.log("Appointment clicked:", apt.id)}
+                  onClick={() => { /* TODO: Navigate to appointment detail */ }}
                 >
                   <div className="flex items-start justify-between">
                     <div>
@@ -262,7 +260,7 @@ export function ProviderRightSidebar() {
               <div
                 key={stat.label}
                 className="p-3 rounded-lg bg-muted/50 text-center cursor-pointer hover:bg-muted transition-colors"
-                onClick={() => console.log("Stat clicked:", stat.label)}
+                onClick={() => { /* TODO: Navigate to stat detail */ }}
               >
                 <stat.icon className="h-4 w-4 mx-auto mb-1 text-muted-foreground" />
                 <p className="text-lg font-semibold">{stat.value}</p>

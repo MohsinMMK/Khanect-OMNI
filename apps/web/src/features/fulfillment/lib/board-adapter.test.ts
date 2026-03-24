@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import {
   createHttpBoardAdapter,
+  inferTaskType,
   mapApiTaskToBoardTask,
   type ApiTaskRow,
 } from "@/features/fulfillment/lib/board-adapter";
@@ -114,5 +115,87 @@ describe("board-adapter", () => {
     const secondCall = fetchMock.mock.calls[1];
     expect(secondCall?.[0]).toContain("/api/v1/mobile/tasks/task-1");
     expect((secondCall?.[1] as RequestInit)?.method).toBe("PATCH");
+  });
+
+  // --- inferTaskType ---
+
+  describe("inferTaskType", () => {
+    it("detects lab tasks from title keywords", () => {
+      expect(inferTaskType("CBC panel run")).toBe("lab");
+      expect(inferTaskType("Urinalysis pickup")).toBe("lab");
+      expect(inferTaskType("Lipid panel review")).toBe("lab");
+    });
+
+    it("detects rx tasks from medication keywords", () => {
+      expect(inferTaskType("Amoxicillin 500mg refill")).toBe("rx");
+      expect(inferTaskType("Metformin verification")).toBe("rx");
+      expect(inferTaskType("Pharmacy dispatch")).toBe("rx");
+    });
+
+    it("detects supply tasks from supply keywords", () => {
+      expect(inferTaskType("IV tubing restock")).toBe("supply");
+      expect(inferTaskType("Surgical kit dispatch")).toBe("supply");
+      expect(inferTaskType("Inventory check")).toBe("supply");
+    });
+
+    it("defaults to service for unrecognized text", () => {
+      expect(inferTaskType("General cleaning")).toBe("service");
+      expect(inferTaskType("Patient transport")).toBe("service");
+    });
+
+    it("considers description in classification", () => {
+      expect(inferTaskType("Task", "lab sample collection")).toBe("lab");
+      expect(inferTaskType("Task", null)).toBe("service");
+    });
+  });
+
+  // --- mapApiTaskToBoardTask edge cases ---
+
+  describe("mapApiTaskToBoardTask edge cases", () => {
+    it("uses first line of description as patientLabel", () => {
+      const row: ApiTaskRow = {
+        ...sampleApiTask,
+        description: "Room 204\nNeeds attention",
+      };
+      const mapped = mapApiTaskToBoardTask(row);
+      expect(mapped.patientLabel).toBe("Room 204");
+    });
+
+    it("falls back to previous patientLabel when no description", () => {
+      const row: ApiTaskRow = {
+        ...sampleApiTask,
+        description: null,
+      };
+      const previous = mapApiTaskToBoardTask(sampleApiTask);
+      const mapped = mapApiTaskToBoardTask(row, previous);
+      expect(mapped.patientLabel).toBe("John Doe");
+    });
+
+    it("falls back to 'General queue' with no description and no previous", () => {
+      const row: ApiTaskRow = {
+        ...sampleApiTask,
+        description: null,
+      };
+      const mapped = mapApiTaskToBoardTask(row);
+      expect(mapped.patientLabel).toBe("General queue");
+    });
+
+    it("preserves transition metadata from previous task", () => {
+      const previous = mapApiTaskToBoardTask(sampleApiTask);
+      previous.lastTransitionAt = "2026-02-24T10:30:00.000Z";
+      previous.lastTransitionBy = "staff-1";
+      previous.lastTransitionReason = "Escalated";
+
+      const mapped = mapApiTaskToBoardTask(sampleApiTask, previous);
+      expect(mapped.lastTransitionAt).toBe("2026-02-24T10:30:00.000Z");
+      expect(mapped.lastTransitionBy).toBe("staff-1");
+      expect(mapped.lastTransitionReason).toBe("Escalated");
+    });
+
+    it("handles null assigned_to", () => {
+      const row: ApiTaskRow = { ...sampleApiTask, assigned_to: null };
+      const mapped = mapApiTaskToBoardTask(row);
+      expect(mapped.assignedTo).toBeNull();
+    });
   });
 });

@@ -5,12 +5,12 @@ type AppointmentStatus = 'scheduled' | 'confirmed' | 'completed' | 'cancelled' |
 type TaskStatus = 'pending' | 'in_progress' | 'completed' | 'cancelled' | string
 type TaskPriority = 'low' | 'medium' | 'high' | 'urgent' | string
 
-interface AppointmentPatientRow {
+export interface AppointmentPatientRow {
   first_name: string | null
   last_name: string | null
 }
 
-interface AppointmentRow {
+export interface AppointmentRow {
   id: string
   patient_id: string
   provider_id: string
@@ -22,7 +22,7 @@ interface AppointmentRow {
   patient: AppointmentPatientRow | AppointmentPatientRow[] | null
 }
 
-interface TaskRow {
+export interface TaskRow {
   id: string
   assigned_to: string
   title: string
@@ -79,34 +79,34 @@ const FULFILLMENT_ROLES = new Set(['fulfillment', 'service', 'pharmacy', 'diagno
 const FACILITIES_ROLES = new Set(['facilities', 'housekeeping', 'maintenance', 'security', 'ambulance'])
 const PROVIDER_SELECTION_ROLES = new Set(['provider', 'doctor', 'medical', 'nursing', 'clinician', 'admin'])
 
-function normalizeRole(role: string | null | undefined): string {
+export function normalizeRole(role: string | null | undefined): string {
   if (!role) return ''
   return role.trim().toLowerCase().replace(/[\s-]+/g, '_')
 }
 
-function startOfDay(date: Date): Date {
+export function startOfDay(date: Date): Date {
   const value = new Date(date)
   value.setHours(0, 0, 0, 0)
   return value
 }
 
-function addDays(date: Date, days: number): Date {
+export function addDays(date: Date, days: number): Date {
   const value = new Date(date)
   value.setDate(value.getDate() + days)
   return value
 }
 
-function addMinutes(date: Date, minutes: number): Date {
+export function addMinutes(date: Date, minutes: number): Date {
   return new Date(date.getTime() + minutes * 60_000)
 }
 
-function formatTime(date: Date): string {
+export function formatTime(date: Date): string {
   const hours = String(date.getHours()).padStart(2, '0')
   const minutes = String(date.getMinutes()).padStart(2, '0')
   return `${hours}:${minutes}`
 }
 
-function toDayIndex(date: Date): number {
+export function toDayIndex(date: Date): number {
   return (date.getDay() + 6) % 7
 }
 
@@ -117,25 +117,25 @@ function toIsoRange(startDate: Date, endDate: Date) {
   }
 }
 
-function capitalize(value: string): string {
+export function capitalize(value: string): string {
   if (!value) return value
   return value.charAt(0).toUpperCase() + value.slice(1)
 }
 
-function toStatusBadge(status: string): string {
+export function toStatusBadge(status: string): string {
   return status.replace(/_/g, ' ').replace(/\b\w/g, (char) => char.toUpperCase())
 }
 
-function findFirstUrl(text: string): string | undefined {
+export function findFirstUrl(text: string): string | undefined {
   const match = text.match(/https?:\/\/[^\s)]+/i)
   return match?.[0]
 }
 
-function extractJoinUrl(reason?: string | null, notes?: string | null): string | undefined {
+export function extractJoinUrl(reason?: string | null, notes?: string | null): string | undefined {
   return findFirstUrl(`${reason ?? ''} ${notes ?? ''}`)
 }
 
-function getPatientName(patient: AppointmentRow['patient']): string | null {
+export function getPatientName(patient: AppointmentRow['patient']): string | null {
   if (!patient) return null
   const row = Array.isArray(patient) ? patient[0] : patient
   if (!row) return null
@@ -146,7 +146,7 @@ function getPatientName(patient: AppointmentRow['patient']): string | null {
   return fullName || null
 }
 
-function inferEventType(primary?: string | null, secondary?: string | null): EventType {
+export function inferEventType(primary?: string | null, secondary?: string | null): EventType {
   const text = `${primary ?? ''} ${secondary ?? ''}`.toLowerCase()
   if (/virtual|online|video|tele/.test(text)) return 'online'
   if (/emergency|urgent|er\b/.test(text)) return 'emergency'
@@ -159,7 +159,7 @@ function inferEventType(primary?: string | null, secondary?: string | null): Eve
   return 'followup'
 }
 
-function mapAppointmentColor(status: string, isInProgress: boolean): EventVariant {
+export function mapAppointmentColor(status: string, isInProgress: boolean): EventVariant {
   if (status === 'completed') return 'neutral'
   if (status === 'cancelled' || status === 'no_show') return 'chart4'
   if (isInProgress) return 'chart2'
@@ -167,7 +167,7 @@ function mapAppointmentColor(status: string, isInProgress: boolean): EventVarian
   return 'chart1'
 }
 
-function mapTaskColor(status: string, priority: string): EventVariant {
+export function mapTaskColor(status: string, priority: string): EventVariant {
   if (status === 'completed') return 'neutral'
   if (status === 'cancelled') return 'chart4'
   if (priority === 'high' || priority === 'urgent') return 'chart2'
@@ -175,12 +175,12 @@ function mapTaskColor(status: string, priority: string): EventVariant {
   return 'chart4'
 }
 
-function hasValidDate(value: string | null | undefined): value is string {
+export function hasValidDate(value: string | null | undefined): value is string {
   if (!value) return false
   return !Number.isNaN(new Date(value).getTime())
 }
 
-function isAppointmentInProgress(start: Date, durationMinutes: number, status: string): boolean {
+export function isAppointmentInProgress(start: Date, durationMinutes: number, status: string): boolean {
   if (status === 'completed' || status === 'cancelled' || status === 'no_show') {
     return false
   }
@@ -190,7 +190,7 @@ function isAppointmentInProgress(start: Date, durationMinutes: number, status: s
   return now >= start && now < end
 }
 
-function toScheduleEventFromAppointment(row: AppointmentRow): ScheduleEvent | null {
+export function toScheduleEventFromAppointment(row: AppointmentRow): ScheduleEvent | null {
   if (!hasValidDate(row.scheduled_at)) return null
 
   const start = new Date(row.scheduled_at)
@@ -226,7 +226,7 @@ function toScheduleEventFromAppointment(row: AppointmentRow): ScheduleEvent | nu
   }
 }
 
-function toScheduleEventFromTask(row: TaskRow): ScheduleEvent | null {
+export function toScheduleEventFromTask(row: TaskRow): ScheduleEvent | null {
   if (!hasValidDate(row.due_at)) return null
 
   const start = new Date(row.due_at)
@@ -265,7 +265,7 @@ function isScheduleEvent(value: ScheduleEvent | null): value is ScheduleEvent {
   return value !== null
 }
 
-function eventSortComparator(a: ScheduleEvent, b: ScheduleEvent): number {
+export function eventSortComparator(a: ScheduleEvent, b: ScheduleEvent): number {
   if (a.dayIndex !== b.dayIndex) return a.dayIndex - b.dayIndex
   return a.startTime.localeCompare(b.startTime)
 }

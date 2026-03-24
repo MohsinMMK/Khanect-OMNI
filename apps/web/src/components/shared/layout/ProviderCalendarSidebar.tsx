@@ -109,11 +109,11 @@ export function ProviderCalendarSidebar() {
   }
 
   const handleNewAppointment = () => {
-    console.log("New appointment clicked")
+    // TODO: Open new appointment modal or navigate to schedule/new
   }
 
   const handleCalendarView = () => {
-    console.log("Calendar view clicked")
+    // TODO: Navigate to full calendar view (/schedule)
   }
 
   if (!isClient || !selectedDate) {
@@ -223,7 +223,7 @@ export function ProviderCalendarSidebar() {
                       ? "bg-muted/50 border-transparent opacity-60"
                       : "bg-card border-border hover:border-muted-foreground/30"
                   )}
-                  onClick={() => console.log("Appointment clicked:", apt.id)}
+                  onClick={() => { /* TODO: Navigate to appointment detail */ }}
                 >
                   <div className="flex items-start justify-between">
                     <div>
@@ -249,7 +249,7 @@ export function ProviderCalendarSidebar() {
               <div
                 key={stat.label}
                 className="p-3 rounded-lg bg-muted/50 text-center cursor-pointer hover:bg-muted transition-colors"
-                onClick={() => console.log("Stat clicked:", stat.label)}
+                onClick={() => { /* TODO: Navigate to stat detail */ }}
               >
                 <stat.icon className="h-4 w-4 mx-auto mb-1 text-muted-foreground" />
                 <p className="text-lg font-semibold">{stat.value}</p>

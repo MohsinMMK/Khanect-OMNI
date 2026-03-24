@@ -122,7 +122,7 @@ interface ApiDetailResponse {
   data: ApiTaskRow;
 }
 
-function inferTaskType(title: string, description?: string | null): TaskType {
+export function inferTaskType(title: string, description?: string | null): TaskType {
   const text = `${title} ${description ?? ""}`.toLowerCase();
   if (/cbc|panel|lab|test|urinalysis|sample|lipid/.test(text)) return "lab";
   if (/amoxicillin|metformin|rx|capsule|tablet|medication|pharmacy/.test(text)) return "rx";

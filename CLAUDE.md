@@ -167,7 +167,7 @@ pnpm --filter @khanect/web run build
 ```
 
 ### Test expectations
-- **web:** 45 Vitest files / 242 tests
+- **web:** 57 Vitest files / 401 tests
 - **web e2e:** 5 Playwright specs (auth, navigation, critical-paths, ABDM intake, ABDM consent) — Chromium, Firefox, WebKit, Mobile Chrome, Mobile Safari
 - **mobile-patient:** 2 files / 6 tests
 - **mobile-staff:** 4 files / 35 tests

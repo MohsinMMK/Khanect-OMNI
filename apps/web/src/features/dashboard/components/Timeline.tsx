@@ -107,7 +107,7 @@ export const Timeline = React.memo(function Timeline({ selectedDate }: TimelineP
           variant="outline"
           size="sm"
           className="h-7 gap-1 text-xs"
-          onClick={() => console.log('Filter clicked')}
+          onClick={() => { /* TODO: Implement filter dropdown */ }}
         >
           All
           <ChevronDown className="h-3 w-3" />
@@ -188,12 +188,12 @@ export const Timeline = React.memo(function Timeline({ selectedDate }: TimelineP
                 key={event.id}
                 className="group absolute left-1 right-1 rounded-lg border border-border bg-card shadow-sm p-2 overflow-hidden transition-all duration-200 hover:shadow-md cursor-pointer"
                 style={{ top: `${topPosition}px`, height: `${cardHeight}px` }}
-                onClick={() => console.log('Event clicked:', event.id, event.title)}
+                onClick={() => { /* TODO: Navigate to event detail */ }}
                 role="button"
                 tabIndex={0}
                 onKeyDown={(e) => {
                   if (e.key === 'Enter' || e.key === ' ') {
-                    console.log('Event clicked via keyboard:', event.id, event.title)
+                    // TODO: Navigate to event detail
                   }
                 }}
               >

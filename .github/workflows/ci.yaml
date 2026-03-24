@@ -160,7 +160,6 @@ jobs:
         run: encore check --tests
 
       - name: Run Encore tests
-        continue-on-error: true
         run: |
           if [ -n "$ENCORE_AUTH_KEY" ]; then
             encore test ./...

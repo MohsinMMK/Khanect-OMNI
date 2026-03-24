@@ -48,7 +48,7 @@ export interface UpdateScheduleAppointmentPayload {
   notes?: string
 }
 
-function toScheduleApiError(error: unknown): ScheduleApiError {
+export function toScheduleApiError(error: unknown): ScheduleApiError {
   if (error instanceof ScheduleApiError) {
     return error
   }

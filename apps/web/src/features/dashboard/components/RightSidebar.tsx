@@ -18,21 +18,17 @@ export function RightSidebar() {
   // Handle add event button click
   const handleAddEvent = () => {
     // TODO: Implement add event modal/navigation
-    console.log("Add event clicked")
   }
 
   // Handle refresh/sync button click
   const handleRefresh = () => {
     // TODO: Implement refresh/sync functionality
-    console.log("Refresh clicked")
-    // For now, just reset to reference date
     setSelectedDate(createDashboardReferenceDate())
   }
 
   // Handle calendar view button click
   const handleCalendarView = () => {
     // TODO: Navigate to full schedule page
-    console.log("Calendar view clicked")
   }
 
   return (
