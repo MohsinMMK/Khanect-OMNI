@@ -228,6 +228,13 @@ jobs:
         if: always()
         run: rm -f infra-config.resolved.json
 
+      - name: Refresh DOCR credentials before backend push
+        if: ${{ needs.deploy-prereq.outputs.deploy_backend == 'true' }}
+        working-directory: .
+        run: |
+          mkdir -p ~/.docker
+          doctl registry docker-config --read-write --expiry-seconds 600 > ~/.docker/config.json
+
       - name: Push backend image to DOCR
         if: ${{ needs.deploy-prereq.outputs.deploy_backend == 'true' }}
         working-directory: .
@@ -292,6 +299,13 @@ jobs:
             -f infra/docker/web.Dockerfile \
             -t khanect-web:${{ github.sha }} \
             .
+
+      - name: Refresh DOCR credentials before web push
+        if: ${{ needs.deploy-prereq.outputs.deploy_web == 'true' }}
+        working-directory: .
+        run: |
+          mkdir -p ~/.docker
+          doctl registry docker-config --read-write --expiry-seconds 600 > ~/.docker/config.json
 
       - name: Push web image to DOCR
         if: ${{ needs.deploy-prereq.outputs.deploy_web == 'true' }}

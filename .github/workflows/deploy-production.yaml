@@ -209,6 +209,13 @@ jobs:
             echo "sha=${{ inputs.image_tag }}" >> "$GITHUB_OUTPUT"
           fi
 
+      - name: Refresh DOCR credentials before backend push
+        if: ${{ inputs.deploy_backend }}
+        working-directory: .
+        run: |
+          mkdir -p ~/.docker
+          doctl registry docker-config --read-write --expiry-seconds 600 > ~/.docker/config.json
+
       - name: Promote existing image (if not building fresh)
         if: ${{ needs.deploy-prereq.outputs.build_fresh == 'false' && inputs.deploy_backend }}
         working-directory: .
@@ -273,6 +280,13 @@ jobs:
           docker tag khanect-web:${{ github.sha }} ${{ env.DOCR_REGISTRY }}/web:production
           docker push ${{ env.DOCR_REGISTRY }}/web:${{ github.sha }}
           docker push ${{ env.DOCR_REGISTRY }}/web:production
+
+      - name: Refresh DOCR credentials before web promotion
+        if: ${{ inputs.deploy_web && needs.deploy-prereq.outputs.build_fresh == 'false' }}
+        working-directory: .
+        run: |
+          mkdir -p ~/.docker
+          doctl registry docker-config --read-write --expiry-seconds 600 > ~/.docker/config.json
 
       - name: Promote existing web image (if not building fresh)
         if: ${{ inputs.deploy_web && needs.deploy-prereq.outputs.build_fresh == 'false' }}
