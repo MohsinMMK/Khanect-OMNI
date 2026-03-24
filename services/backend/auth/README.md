@@ -3,6 +3,7 @@
 ## Overview
 
 The Auth Service provides JWT authentication middleware for the Khanect Omni Health platform. It handles token verification, refresh, and security validation for all protected API endpoints.
+This note is documentation-only and does not change runtime behavior.
 
 **Phase**: 11 - Auth Integration And JWT Gateway  
 **Language**: Go  
