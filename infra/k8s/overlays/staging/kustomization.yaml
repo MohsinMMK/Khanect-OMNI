@@ -14,3 +14,13 @@ patches:
       - op: replace
         path: /spec/replicas
         value: 1
+  - target:
+      kind: Ingress
+      name: backend-api
+    patch: |-
+      - op: replace
+        path: /spec/tls/0/hosts/0
+        value: api-staging.khanect.com
+      - op: replace
+        path: /spec/rules/0/host
+        value: api-staging.khanect.com
