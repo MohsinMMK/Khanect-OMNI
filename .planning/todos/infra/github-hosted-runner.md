@@ -18,7 +18,7 @@ Cost-benefit analysis and potential migration:
 - 2 self-hosted runners on Hostinger VPS
 - Runners: `hostinger-khanect-omni`, `hostinger-khanect-omni-2`
 - Runs 24/7 (always on)
-- **Issue:** Docker socket not mounted → Encore tests fail
+- **Current status:** Docker-backed Encore tests have passed on the self-hosted runner path; compare runner reliability/cost, not Docker breakage alone
 
 ## Why Consider Change
 - Hostinger VPS costs ~$20-40/month (always on)
@@ -36,8 +36,9 @@ Cost-benefit analysis and potential migration:
 
 ## Options
 
-### Option 1: Fix Hostinger Runners (Keep Current)
-- Mount Docker socket on Hostinger runners
+### Option 1: Keep Hostinger Runners
+- Retain current self-hosted setup
+- Optionally verify both runners have the same Docker access and health
 - Continue using `runs-on: self-hosted`
 - Requires Hostinger VPS admin access
 

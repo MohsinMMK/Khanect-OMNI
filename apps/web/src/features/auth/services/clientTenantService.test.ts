@@ -37,3 +37,32 @@ describe('fetchActiveTenants', () => {
     expect(from).not.toHaveBeenCalled()
   })
 })
+
+describe('fetchTenantContext', () => {
+  beforeEach(() => {
+    vi.resetModules()
+    createClientMock.mockReset()
+  })
+
+  it('returns null when supabase reports the browser is unauthorized', async () => {
+    createClientMock.mockReturnValue({
+      auth: {
+        getUser: vi.fn().mockResolvedValue({
+          data: { user: null },
+          error: {
+            name: 'AuthApiError',
+            status: 401,
+            code: 'unexpected_failure',
+            message: 'Unauthorized',
+          },
+        }),
+      },
+      from: vi.fn(),
+      rpc: vi.fn(),
+    })
+
+    const { fetchTenantContext } = await import('./clientTenantService')
+
+    await expect(fetchTenantContext()).resolves.toBeNull()
+  })
+})

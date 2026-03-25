@@ -1,28 +1,30 @@
 ---
 gsd_version: 1.0
 area: infra
-status: pending
-priority: high
+status: resolved
+priority: low
 created: "2026-03-24T16:45:00+05:30"
 due: "2026-03-27"
+resolved: "2026-03-24T18:10:00+05:30"
 ---
 
 # Fix Docker on Hostinger Self-hosted Runners
 
-## Problem
-Encore backend tests fail because Docker is not available on Hostinger self-hosted runners:
-```
-failed to start cluster: database did not come up: failed to connect to `user=postgres database=postgres`:
-  127.0.0.1:32768 (127.0.0.1): dial error: timeout: context deadline exceeded
-```
+## Status
+Resolved as a stale todo. Current repository evidence shows Docker is available to the self-hosted CI runner path and Encore backend tests are already passing there.
 
-## Current Setup
+## Verification Evidence
+- `.github/workflows/ci.yaml` still contains a hard `Verify Docker` step that exits non-zero if `docker info` fails.
+- `.planning/STATE.md` records `CI / Backend Tests | ✅ Pass | Encore tests passed on self-hosted runner`.
+- `.planning/phases/20-livekit-cloud-production/20-04-SUMMARY.md` records `Encore Tests | ✅ Pass | All tests passed on self-hosted runner with Docker`.
+
+## Historical Context
 - **Provider:** Hostinger VPS
 - **Runner Names:** `hostinger-khanect-omni`, `hostinger-khanect-omni-2`
-- **Issue:** Docker socket not accessible to runner process
-- **Impact:** Backend Encore tests skipped in CI (tests require Docker for PostgreSQL containers)
+- **Original issue:** Docker socket not accessible to runner process
+- **Original impact:** Backend Encore tests were blocked in CI because tests require Docker for PostgreSQL containers
 
-## Root Cause
+## Suspected Root Cause
 The GitHub Actions runner process on Hostinger doesn't have access to Docker socket (`/var/run/docker.sock`). This could be because:
 1. Docker daemon not installed on Hostinger VPS
 2. Docker daemon not running
@@ -72,15 +74,14 @@ backend:
 ```
 Trade-off: Loses persistent runner benefits, pay per minute.
 
-## Acceptance Criteria
-- [ ] SSH access to Hostinger VPS confirmed
-- [ ] Docker installed and running on Hostinger
-- [ ] `runner` user in `docker` group
-- [ ] CI job `Backend (Encore)` runs tests successfully
-- [ ] Remove `continue-on-error: true` from test step (optional)
+## Resolution
+- [x] CI path now verifies Docker availability before running Encore tests
+- [x] Repo state documents successful Encore test execution on a self-hosted runner with Docker
+- [x] This item is no longer an active blocker
+- [ ] Optional follow-up: confirm both Hostinger runners, not just one, have identical Docker access
 
-## Verification
-Run this in a CI test job:
+## Optional Re-Verification
+Run this in a CI test job if you want to re-confirm runner parity:
 ```yaml
 - name: Verify Docker
   run: |

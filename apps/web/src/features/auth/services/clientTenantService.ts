@@ -10,6 +10,10 @@ interface UserWithTenantRow {
   tenant: Tenant | null
 }
 
+function isSignedOutAuthError(error: { message?: string; status?: number } | null | undefined): boolean {
+  return error?.status === 401 || error?.message === 'Unauthorized'
+}
+
 export async function fetchActiveTenants(): Promise<ActiveTenant[]> {
   const supabase = createClient()
   const { data, error } = await supabase.rpc('list_signup_tenants')
@@ -29,6 +33,10 @@ export async function fetchTenantContext(): Promise<TenantContextRecord | null> 
   } = await supabase.auth.getUser()
 
   if (userError) {
+    if (isSignedOutAuthError(userError)) {
+      return null
+    }
+
     throw new Error(userError.message)
   }
 
