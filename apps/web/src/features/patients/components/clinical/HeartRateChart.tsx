@@ -82,7 +82,7 @@ export function HeartRateChart({ data = defaultData }: HeartRateChartProps) {
               strokeWidth={4}
               dot={false}
               activeDot={{ r: 8, fill: "var(--chart-highlight)", strokeWidth: 4, stroke: "var(--background)" }}
-              style={{ filter: "drop-shadow(0px 10px 8px color-mix(in oklch, var(--primary) 20%, transparent))" }}
+              className="[filter:drop-shadow(0px_10px_8px_color-mix(in_oklch,var(--primary)_20%,transparent))]"
             />
           </LineChart>
         </ResponsiveChartContainer>

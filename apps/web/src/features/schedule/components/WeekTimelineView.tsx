@@ -168,7 +168,7 @@ export function WeekTimelineView(props: WeekTimelineViewProps) {
       </div>
 
       {/* Timeline Grid */}
-      <div className="flex-1 pb-2" style={{ height: 'calc(100% - 40px)', minHeight: 0 }}>
+      <div className="flex-1 pb-2 h-[calc(100%-40px)] min-h-0">
         <div className="flex flex-col min-w-full rounded-xl border bg-card h-full">
           {/* Header Row: W2 | MON 8 | TUE 9 | ... */}
           <div className="flex border-b sticky top-0 z-10 bg-card">

@@ -14,8 +14,7 @@ export default function AuthLayout({ children }: { children: ReactNode }) {
     >
       {/* Brand panel — hidden on mobile */}
       <div
-        className="hidden lg:flex lg:w-[45%] flex-col justify-between p-12 relative overflow-hidden"
-        style={{ backgroundColor: 'var(--auth-brand-bg)' }}
+        className="hidden lg:flex lg:w-[45%] flex-col justify-between p-12 relative overflow-hidden bg-[var(--auth-brand-bg)]"
       >
         {/* Emerald glow */}
         <div
@@ -77,8 +76,7 @@ export default function AuthLayout({ children }: { children: ReactNode }) {
 
       {/* Form panel */}
       <div
-        className="flex flex-1 flex-col items-center justify-center p-6 lg:p-16"
-        style={{ backgroundColor: 'var(--auth-form-bg)' }}
+        className="flex flex-1 flex-col items-center justify-center p-6 lg:p-16 bg-[var(--auth-form-bg)]"
       >
         <div className="w-full max-w-[360px]">
           {/* Mobile logo */}

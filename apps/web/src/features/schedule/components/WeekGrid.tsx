@@ -77,7 +77,7 @@ export function WeekGrid({
   }, [slotHeight])
 
   return (
-    <div className="flex flex-col" style={{ height: 'calc(100vh - 220px)' }}>
+    <div className="flex flex-col h-[calc(100vh-220px)]">
       {/* Sticky column headers */}
       <div className="sticky top-0 z-10 bg-muted/60">
         <WeekColumnHeaders weekDays={weekDays} />
