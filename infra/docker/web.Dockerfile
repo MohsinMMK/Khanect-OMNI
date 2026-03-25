@@ -9,6 +9,7 @@ WORKDIR /app
 # Use hoisted node-linker so COPY between stages works (pnpm symlinks break COPY --from)
 FROM base AS deps
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml .npmrc* ./
+COPY patches/ patches/
 COPY apps/web/package.json apps/web/
 COPY packages/shared/package.json packages/shared/
 COPY packages/api-client/package.json packages/api-client/
