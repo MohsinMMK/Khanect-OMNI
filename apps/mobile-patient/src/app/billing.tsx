@@ -1,10 +1,21 @@
 import React, { useEffect, useState } from 'react';
-import { View, Text, ScrollView, RefreshControl, StyleSheet, TouchableOpacity, ActivityIndicator } from 'react-native';
+import { View, Text, ScrollView, RefreshControl, StyleSheet, TouchableOpacity, ActivityIndicator, Platform } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { CreditCard, ChevronLeft, Receipt, CheckCircle, Clock } from 'lucide-react-native';
 import { useRouter } from 'expo-router';
 import { useAuthStore } from '../stores/authStore';
 import { getPatientBillingSummary, BillingSummary, Invoice } from '../lib/billing/service';
+
+const cardShadowStyle =
+  Platform.OS === 'web'
+    ? { boxShadow: '0px 1px 2px rgba(0, 0, 0, 0.05)' }
+    : {
+        shadowColor: '#000',
+        shadowOffset: { width: 0, height: 1 },
+        shadowOpacity: 0.05,
+        shadowRadius: 2,
+        elevation: 2,
+      };
 
 export default function BillingScreen() {
   const router = useRouter();
@@ -245,11 +256,7 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     padding: 16,
     marginBottom: 16,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.05,
-    shadowRadius: 2,
-    elevation: 2,
+    ...cardShadowStyle,
   },
   balanceCard: {
     backgroundColor: '#2563eb',

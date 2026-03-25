@@ -1,34 +1,20 @@
 import '../global.css';
-import { Slot, usePathname, useRouter } from 'expo-router';
+import { Redirect, Slot, usePathname } from 'expo-router';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 import { ActivityIndicator, View } from 'react-native';
 import { useAuthStore } from '../stores/authStore';
 import { startStaffSyncWorker, stopStaffSyncWorker } from '../lib/sync/worker';
+import { resolveStaffAuthRedirect } from '../lib/auth/route-guard';
 
 export default function RootLayout() {
-  const router = useRouter();
   const pathname = usePathname();
   const { isAuthenticated, isLoading, initializeAuth } = useAuthStore();
 
   useEffect(() => {
     initializeAuth();
   }, []);
-
-  useEffect(() => {
-    if (isLoading) return;
-
-    const publicRoutes = ['/login'];
-    if (!isAuthenticated && !publicRoutes.includes(pathname)) {
-      router.replace('/login');
-      return;
-    }
-
-    if (isAuthenticated && publicRoutes.includes(pathname)) {
-      router.replace('/');
-    }
-  }, [isAuthenticated, isLoading, pathname]);
 
   useEffect(() => {
     if (!isAuthenticated) {
@@ -48,6 +34,16 @@ export default function RootLayout() {
         <ActivityIndicator size="large" color="#2563eb" />
       </View>
     );
+  }
+
+  const redirectPath = resolveStaffAuthRedirect({
+    isAuthenticated,
+    isLoading,
+    pathname,
+  });
+
+  if (redirectPath) {
+    return <Redirect href={redirectPath} />;
   }
 
   return (

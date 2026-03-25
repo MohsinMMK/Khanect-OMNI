@@ -5,27 +5,24 @@ import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 import { QueryProvider } from '../components/providers/QueryProvider';
 import { useAuthStore } from '../stores/authStore';
-import { ActivityIndicator, View } from 'react-native';
-import { registerDevicePushToken } from '../lib/push';
+import { ActivityIndicator, Platform, View } from 'react-native';
 import { startPatientSyncWorker, stopPatientSyncWorker } from '../lib/sync/worker';
 import { VoiceProvider } from '../contexts/VoiceContext';
 import { useVoiceRoom } from '../hooks/useVoiceRoom';
-import { registerGlobals } from '@livekit/react-native';
-import { AudioSession } from '@livekit/react-native';
 import { voiceAnalytics } from '../lib/analytics/voice';
 
-// Initialize LiveKit globals exactly once at app startup
+// Initialize LiveKit globals exactly once at app startup.
+// @livekit/react-native is native-only (uses requireNativeComponent) so we
+// dynamic-import it to avoid crashing the Metro web bundle.
 let liveKitInitialized = false;
 async function initializeLiveKit(): Promise<void> {
-  if (liveKitInitialized) {
+  if (liveKitInitialized || Platform.OS === 'web') {
     return;
   }
 
   try {
-    // Register LiveKit WebRTC globals (required for React Native)
+    const { registerGlobals, AudioSession } = await import('@livekit/react-native');
     registerGlobals();
-
-    // Configure audio session for voice calls
     await AudioSession.startAudioSession();
 
     liveKitInitialized = true;
@@ -34,7 +31,6 @@ async function initializeLiveKit(): Promise<void> {
     voiceAnalytics.trackEvent('livekit_init_error', {
       error: err instanceof Error ? err.message : 'Unknown error',
     });
-    // Don't throw - app should still work without voice
     console.error('Failed to initialize LiveKit:', err);
   }
 }
@@ -90,11 +86,21 @@ export default function RootLayout() {
   }, [isAuthenticated, isLoading, pathname]);
 
   useEffect(() => {
-    if (!isAuthenticated || !session?.access_token) return;
+    if (Platform.OS === 'web' || !isAuthenticated || !session?.access_token) return;
 
-    registerDevicePushToken(session.access_token).catch(() => {
+    let cancelled = false;
+    void import('../lib/push')
+      .then(async ({ registerDevicePushToken }) => {
+        if (cancelled) return;
+        await registerDevicePushToken(session.access_token);
+      })
+      .catch(() => {
       // Push registration failures should not block the app shell.
-    });
+      });
+
+    return () => {
+      cancelled = true;
+    };
   }, [isAuthenticated, session?.access_token]);
 
   useEffect(() => {

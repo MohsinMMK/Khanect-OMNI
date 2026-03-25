@@ -1,7 +1,7 @@
 import { create } from 'zustand';
 import { supabase } from '../lib/supabase';
 import type { User, Session } from '@supabase/supabase-js';
-import { unregisterDevicePushToken } from '../lib/push';
+import { Platform } from 'react-native';
 
 interface AuthState {
   user: User | null;
@@ -22,8 +22,9 @@ export const useAuthStore = create<AuthState>((set) => ({
   signOut: async () => {
     const currentSession = useAuthStore.getState().session;
     const accessToken = currentSession?.access_token;
-    if (accessToken) {
+    if (accessToken && Platform.OS !== 'web') {
       try {
+        const { unregisterDevicePushToken } = await import('../lib/push');
         await unregisterDevicePushToken(accessToken);
       } catch {
         // Push unregister failures should not block sign out.

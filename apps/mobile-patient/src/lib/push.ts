@@ -6,6 +6,7 @@ import { Platform } from 'react-native';
 import Constants from 'expo-constants';
 import * as Notifications from 'expo-notifications';
 import { mobilePatientTrpcClient } from './trpc/client';
+import { hasGrantedNotificationPermission } from './pushPermissions';
 
 let registeredToken: string | null = null;
 
@@ -26,15 +27,14 @@ export async function registerDevicePushToken(accessToken: string): Promise<stri
   const platform = resolvePlatform();
   if (!platform || platform === 'web') return null;
 
-  const { status: existingStatus } = await Notifications.getPermissionsAsync();
-  let finalStatus = existingStatus;
+  const existingPermissions = await Notifications.getPermissionsAsync();
+  let finalPermissions = existingPermissions;
 
-  if (finalStatus !== 'granted') {
-    const { status } = await Notifications.requestPermissionsAsync();
-    finalStatus = status;
+  if (!hasGrantedNotificationPermission(finalPermissions)) {
+    finalPermissions = await Notifications.requestPermissionsAsync();
   }
 
-  if (finalStatus !== 'granted') return null;
+  if (!hasGrantedNotificationPermission(finalPermissions)) return null;
 
   const pushToken = await Notifications.getExpoPushTokenAsync({
     projectId: getProjectId(),

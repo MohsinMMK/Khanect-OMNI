@@ -1,5 +1,5 @@
 import React from 'react';
-import { TouchableOpacity, View, Animated } from 'react-native';
+import { TouchableOpacity, View, Animated, Platform } from 'react-native';
 import { Siren } from 'lucide-react-native';
 import * as Haptics from 'expo-haptics';
 
@@ -48,8 +48,8 @@ function ProgressRing({
         borderLeftColor: getBorderColor(1.0),
         top: -4,
         left: -4,
+        pointerEvents: 'none',
       }}
-      pointerEvents="none"
     />
   );
 }
@@ -103,12 +103,16 @@ export function EmergencyButton({
           width: size,
           height: size,
           backgroundColor: '#dc2626', // Emergency red from UI-SPEC (oklch 55% 0.20 25)
-          elevation: 4,
-          shadowColor: '#dc2626',
-          shadowOffset: { width: 0, height: 2 },
-          shadowOpacity: 0.3,
-          shadowRadius: 4,
           transform: [{ scale: scaleAnim }],
+          ...(Platform.OS === 'web'
+            ? { boxShadow: '0px 2px 4px rgba(220, 38, 38, 0.3)' }
+            : {
+                elevation: 4,
+                shadowColor: '#dc2626',
+                shadowOffset: { width: 0, height: 2 },
+                shadowOpacity: 0.3,
+                shadowRadius: 4,
+              }),
         }}
       >
         <Siren size={24} color="white" fill="white" />

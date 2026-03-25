@@ -1,4 +1,4 @@
-import { View, Text, TouchableOpacity } from 'react-native';
+import { View, Text, TouchableOpacity, Platform } from 'react-native';
 import { Calendar, MapPin, User } from 'lucide-react-native';
 import { voiceAnalytics } from '../../lib/analytics/voice';
 import { VoiceErrorType, createVoiceError, reportVoiceError } from '../../lib/errors';
@@ -9,6 +9,17 @@ interface BookingConfirmationProps {
   onConfirm: () => void;
   onCancel: () => void;
 }
+
+const bookingConfirmationShadowStyle =
+  Platform.OS === 'web'
+    ? { boxShadow: '0px -8px 20px rgba(15, 23, 42, 0.12)' }
+    : {
+        shadowColor: '#0f172a',
+        shadowOffset: { width: 0, height: -8 },
+        shadowOpacity: 0.12,
+        shadowRadius: 20,
+        elevation: 10,
+      };
 
 export function BookingConfirmation({
   booking,
@@ -48,7 +59,10 @@ export function BookingConfirmation({
     }
   };
   return (
-    <View className="absolute bottom-0 left-0 right-0 bg-white rounded-t-3xl p-6 shadow-lg">
+    <View
+      className="absolute bottom-0 left-0 right-0 rounded-t-3xl bg-white p-6"
+      style={bookingConfirmationShadowStyle}
+    >
       <Text className="text-lg font-bold text-gray-900 mb-4">
         Confirm Appointment
       </Text>

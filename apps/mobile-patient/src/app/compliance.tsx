@@ -1,10 +1,21 @@
 import React, { useEffect, useState } from 'react';
-import { View, Text, ScrollView, RefreshControl, StyleSheet, TouchableOpacity, ActivityIndicator } from 'react-native';
+import { View, Text, ScrollView, RefreshControl, StyleSheet, TouchableOpacity, ActivityIndicator, Platform } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Shield, Database, Activity, ChevronLeft } from 'lucide-react-native';
 import { useRouter } from 'expo-router';
 import { useAuthStore } from '../stores/authStore';
 import { getPatientComplianceSummary, ComplianceSummary } from '../lib/compliance/service';
+
+const cardShadowStyle =
+  Platform.OS === 'web'
+    ? { boxShadow: '0px 1px 2px rgba(0, 0, 0, 0.05)' }
+    : {
+        shadowColor: '#000',
+        shadowOffset: { width: 0, height: 1 },
+        shadowOpacity: 0.05,
+        shadowRadius: 2,
+        elevation: 2,
+      };
 
 export default function ComplianceScreen() {
   const router = useRouter();
@@ -265,11 +276,7 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     padding: 16,
     marginBottom: 16,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.05,
-    shadowRadius: 2,
-    elevation: 2,
+    ...cardShadowStyle,
   },
   cardHeader: {
     flexDirection: 'row',
