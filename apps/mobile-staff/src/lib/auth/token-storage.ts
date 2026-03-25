@@ -108,17 +108,13 @@ export async function getRefreshToken(): Promise<string | null> {
  * Clear all stored tokens (logout)
  */
 export async function clearTokens(): Promise<void> {
-  try {
-    await Promise.all([
-      SecureStore.deleteItemAsync(TOKEN_KEYS.ACCESS_TOKEN),
-      SecureStore.deleteItemAsync(TOKEN_KEYS.REFRESH_TOKEN),
-      SecureStore.deleteItemAsync(TOKEN_KEYS.TOKEN_EXPIRY),
-      SecureStore.deleteItemAsync(TOKEN_KEYS.TOKEN_ISSUED_AT),
-      SecureStore.deleteItemAsync(TOKEN_KEYS.SESSION_DATA),
-    ]);
-  } catch (error) {
-    throw new TokenStorageError('Failed to clear tokens', error);
-  }
+  await Promise.allSettled([
+    SecureStore.deleteItemAsync(TOKEN_KEYS.ACCESS_TOKEN),
+    SecureStore.deleteItemAsync(TOKEN_KEYS.REFRESH_TOKEN),
+    SecureStore.deleteItemAsync(TOKEN_KEYS.TOKEN_EXPIRY),
+    SecureStore.deleteItemAsync(TOKEN_KEYS.TOKEN_ISSUED_AT),
+    SecureStore.deleteItemAsync(TOKEN_KEYS.SESSION_DATA),
+  ]);
 }
 
 /**

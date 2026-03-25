@@ -57,26 +57,28 @@ export async function fetchTenantContext(): Promise<TenantContextRecord | null> 
     `
     )
     .eq('id', user.id)
-    .single<UserWithTenantRow>()
+    .single()
 
   if (error) {
     throw new Error(error.message)
   }
 
-  if (!data?.tenant) {
+  const tenantRow = data as UserWithTenantRow | null
+
+  if (!tenantRow?.tenant) {
     return null
   }
 
-  const roleName = data.role ?? 'staff'
+  const roleName = tenantRow.role ?? 'staff'
 
   return {
     profile: {
-      id: data.id,
-      tenant_id: data.tenant_id ?? '',
-      full_name: data.full_name,
+      id: tenantRow.id,
+      tenant_id: tenantRow.tenant_id ?? '',
+      full_name: tenantRow.full_name,
       role: roleName,
-      is_super_admin: data.is_super_admin === true || roleName === 'super_admin',
+      is_super_admin: tenantRow.is_super_admin === true || roleName === 'super_admin',
     },
-    tenant: data.tenant,
+    tenant: tenantRow.tenant,
   }
 }

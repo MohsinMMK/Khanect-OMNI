@@ -22,7 +22,9 @@ import {
   patientComplianceSummarySchema,
 } from './schemas.js'
 
-const t = initTRPC.create()
+// Mobile bundlers import this contract for type inference; tRPC's server-env
+// check would fail inside Metro's resolver context.
+const t = initTRPC.create({ allowOutsideOfServer: true })
 const router = t.router
 const procedure = t.procedure
 

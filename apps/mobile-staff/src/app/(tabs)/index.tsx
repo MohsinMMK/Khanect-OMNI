@@ -9,6 +9,7 @@ export default function RoundsScreen() {
   const [wards, setWards] = useState<WardSummary[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [stats, setStats] = useState({ totalBeds: 0, occupiedBeds: 0, availableBeds: 0 });
 
   const loadData = useCallback(async () => {
@@ -20,8 +21,10 @@ export default function RoundsScreen() {
         occupiedBeds: data.occupiedBeds,
         availableBeds: data.availableBeds,
       });
+      setErrorMessage(null);
     } catch (err) {
-      console.error('Failed to load wards:', err);
+      setErrorMessage('Unable to load ward data right now. Pull to retry.');
+      console.warn('Failed to load wards:', err);
     } finally {
       setLoading(false);
       setRefreshing(false);
@@ -80,6 +83,11 @@ export default function RoundsScreen() {
           <>
             <Text className="text-2xl font-bold text-gray-900 mb-2">Rounds</Text>
             <Text className="text-gray-600 mb-6">Ward overview</Text>
+            {errorMessage ? (
+              <View className="mb-4 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3">
+                <Text className="text-sm text-amber-800">{errorMessage}</Text>
+              </View>
+            ) : null}
             <View className="flex-row gap-4 mb-6">
               <View className="flex-1 bg-blue-50 p-4 rounded-2xl">
                 <Text className="text-2xl font-bold text-blue-700">{stats.totalBeds}</Text>

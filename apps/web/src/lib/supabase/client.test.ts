@@ -21,6 +21,10 @@ describe('createClient', () => {
 
   it('clears the local session when Supabase reports a missing refresh token', async () => {
     const signOut = vi.fn().mockResolvedValue({ error: null })
+    const getSession = vi.fn().mockResolvedValue({
+      data: { session: null },
+      error: null,
+    })
     const getUser = vi.fn().mockResolvedValue({
       data: { user: null },
       error: {
@@ -31,6 +35,7 @@ describe('createClient', () => {
 
     createBrowserClientMock.mockReturnValue({
       auth: {
+        getSession,
         getUser,
         signOut,
       },
@@ -44,6 +49,37 @@ describe('createClient', () => {
       data: { user: null },
       error: null,
     })
+    expect(signOut).toHaveBeenCalledWith({ scope: 'local' })
+  })
+
+  it('recovers stale browser sessions during client bootstrap and reuses the browser client', async () => {
+    const signOut = vi.fn().mockResolvedValue({ error: null })
+    const getSession = vi.fn().mockResolvedValue({
+      data: { session: null },
+      error: {
+        code: 'refresh_token_not_found',
+        message: 'Invalid Refresh Token: Refresh Token Not Found',
+      },
+    })
+
+    createBrowserClientMock.mockReturnValue({
+      auth: {
+        getSession,
+        getUser: vi.fn(),
+        signOut,
+      },
+    })
+
+    const { createClient } = await import('./client')
+    const firstClient = createClient()
+    const secondClient = createClient()
+
+    await Promise.resolve()
+    await Promise.resolve()
+
+    expect(firstClient).toBe(secondClient)
+    expect(createBrowserClientMock).toHaveBeenCalledTimes(1)
+    expect(getSession).toHaveBeenCalledTimes(1)
     expect(signOut).toHaveBeenCalledWith({ scope: 'local' })
   })
 })

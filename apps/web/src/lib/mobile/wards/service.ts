@@ -6,6 +6,21 @@ interface WardBedRow {
   count: number
 }
 
+function isMissingWardSchemaDependency(error: { code?: string; message?: string } | null | undefined) {
+  if (!error) {
+    return false
+  }
+
+  if (error.code === '42P01') {
+    return true
+  }
+
+  const message = error.message ?? ''
+  return (
+    message.includes('aggregate_ward_beds') && message.includes('schema cache')
+  ) || message.includes('relation "public.beds" does not exist')
+}
+
 export async function listWards(supabase: SupabaseClient, tenantId: string) {
   // Use a database-level RPC to aggregate bed counts by ward and status,
   // avoiding fetching every bed row into JS memory.
@@ -44,7 +59,18 @@ export async function listWards(supabase: SupabaseClient, tenantId: string) {
     .from('beds')
     .select('id, bed_number, status, ward_id, patient_id, updated_at')
     .eq('tenant_id', tenantId)
-  if (error) throw error
+  if (error) {
+    if (isMissingWardSchemaDependency(error)) {
+      return {
+        data: [],
+        totalBeds: 0,
+        occupiedBeds: 0,
+        availableBeds: 0,
+      }
+    }
+
+    throw error
+  }
 
   const wardMap = new Map<
     string,

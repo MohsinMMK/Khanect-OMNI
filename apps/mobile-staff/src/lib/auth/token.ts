@@ -59,6 +59,15 @@ export interface AuthHeaders {
   'X-Client-Version': string;
 }
 
+async function getClientPlatform(): Promise<string> {
+  try {
+    const { Platform } = await import('react-native');
+    return Platform.OS;
+  } catch {
+    return 'web';
+  }
+}
+
 /**
  * Store tokens with gateway alignment
  * Stores both tokens and tenant context
@@ -155,10 +164,11 @@ export async function storeTenantId(tenantId: string): Promise<void> {
 export async function buildAuthHeaders(): Promise<AuthHeaders> {
   const accessToken = await getValidAccessToken();
   const tenantId = await getTenantId();
+  const clientPlatform = await getClientPlatform();
   
   const headers: AuthHeaders = {
     Authorization: `Bearer ${accessToken}`,
-    'X-Client-Platform': Platform.OS,
+    'X-Client-Platform': clientPlatform,
     'X-Client-Version': process.env.EXPO_PUBLIC_APP_VERSION || '1.0.0',
   };
 
@@ -234,12 +244,10 @@ export async function initializeFromSession(): Promise<void> {
  * Clear all auth tokens and tenant context
  */
 export async function clearTokens(): Promise<void> {
-  try {
-    await clearTokensBase();
-    await SecureStore.deleteItemAsync(TENANT_ID_KEY);
-  } catch (error) {
-    throw new TokenError('Failed to clear tokens', 'UNKNOWN', undefined);
-  }
+  await Promise.allSettled([
+    clearTokensBase(),
+    SecureStore.deleteItemAsync(TENANT_ID_KEY),
+  ]);
 }
 
 /**
@@ -302,6 +310,3 @@ export async function getTokenStatus(): Promise<{
 
 // Re-export types from token-storage for convenience
 export { StoredTokens, TokenStorageError, storeSessionData, getSessionData };
-
-// Import Platform at the end to avoid circular issues
-import { Platform } from 'react-native';
