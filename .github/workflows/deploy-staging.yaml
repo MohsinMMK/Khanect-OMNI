@@ -19,6 +19,7 @@ concurrency:
 
 env:
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+  DOCTL_VERSION: v1.153.0
   DOCR_REGISTRY: registry.digitalocean.com/khanect-omni
 
 jobs:
@@ -88,9 +89,16 @@ jobs:
 
       # --- Install shared tools ---
       - name: Install doctl
-        uses: digitalocean/action-doctl@v2
-        with:
-          token: ${{ secrets.DIGITALOCEAN_ACCESS_TOKEN }}
+        working-directory: .
+        env:
+          DO_TOKEN: ${{ secrets.DIGITALOCEAN_ACCESS_TOKEN }}
+        run: |
+          curl -fsSLo doctl.tar.gz "https://github.com/digitalocean/doctl/releases/download/${DOCTL_VERSION}/doctl-${DOCTL_VERSION#v}-linux-amd64.tar.gz"
+          tar -xzf doctl.tar.gz doctl
+          sudo install -m 0755 doctl /usr/local/bin/doctl
+          rm -f doctl doctl.tar.gz
+          doctl version
+          doctl auth init -t "$DO_TOKEN"
 
       - name: Configure DOCR credentials
         working-directory: .
