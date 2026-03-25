@@ -26,6 +26,7 @@ RUN cd packages/shared && npx tsc && cd ../api-client && npx tsc -p tsconfig.jso
 # --- Build Next.js app ---
 FROM base AS builder
 COPY --from=deps /app/node_modules ./node_modules
+COPY --from=deps /app/apps/web/node_modules ./apps/web/node_modules
 COPY --from=shared-builder /app/packages/shared/ ./packages/shared/
 COPY --from=shared-builder /app/packages/api-client/ ./packages/api-client/
 COPY apps/web/ apps/web/
