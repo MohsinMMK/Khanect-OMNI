@@ -30,9 +30,6 @@ nul
 *.pem
 __pycache__/
 *.py[cod]
-*.coverage
-coverage.xml
-htmlcov/
 
 # debug
 npm-debug.log*
@@ -56,10 +53,6 @@ next-env.d.ts
 .worktrees/
 .nx/
 nx-web-build.log
-
-# python artifacts
-__pycache__/
-*.py[cod]
 
 # mobile/export artifacts
 apps/mobile-patient/dist/
@@ -88,7 +81,7 @@ skills-lock.json
 skills/
 .agents/skills/
 
-# AI agent config dirs (created by skills CLI)
+# AI coding-assistant config dirs (various tools)
 .adal/
 .augment/
 .codebuddy/

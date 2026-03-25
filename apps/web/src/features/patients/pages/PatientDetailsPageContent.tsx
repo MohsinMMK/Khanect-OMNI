@@ -50,7 +50,7 @@ export function PatientDetailsPageContent({
   }
 
   return (
-    <div className="min-h-screen bg-muted p-6 font-sans text-sidebar-foreground transition-colors duration-300 md:p-8 lg:p-10">
+    <div className="p-6 text-sidebar-foreground transition-colors duration-300 md:p-8 lg:p-10">
       <div className="mx-auto grid max-w-[1800px] grid-cols-1 items-start gap-8 xl:grid-cols-[400px_1fr] xl:gap-12">
         <aside className="flex flex-col gap-6">
           <div className="mb-2 flex h-10 items-center gap-3 text-sm text-muted-foreground">

@@ -90,7 +90,7 @@ export function NewPatientPageContent() {
   }
 
   return (
-    <div className="min-h-screen bg-muted p-6 font-sans text-foreground transition-colors md:p-8">
+    <div className="p-6 text-foreground transition-colors md:p-8">
       <div className="mx-auto flex w-full max-w-5xl flex-col gap-6">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-3">
