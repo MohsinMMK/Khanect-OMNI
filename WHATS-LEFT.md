@@ -1,12 +1,12 @@
 # What's Left
 
-> Active unresolved work in the repo as of 2026-03-24.
+> Active unresolved work in the repo as of 2026-03-25.
 >
 > **Status:** P2 file breakdown complete (~3,720 lines reduced). All verifications passing.
 >
 > This file is a fast root-level backlog, not a replacement for `.planning/ROADMAP.md` or `.planning/codebase/CONCERNS.md`.
 
-## Current Verified Snapshot (2026-03-24)
+## Current Verified Snapshot (2026-03-25)
 
 - Web verification is green:
   - `pnpm --filter @khanect/web run lint` ✅
@@ -81,6 +81,9 @@
 
 - [x] Console.log placeholders removed from 4 components
 - [x] Phosphor icon migration (5 files migrated, 3 libraries removed)
+- [x] Deprecated `digitalocean/action-doctl@v2` removed from deploy workflows
+  - Replaced with direct `doctl` install pinned to `v1.153.0`
+  - Verified by successful staging run `23519413867`
 </details>
 
 ---
@@ -131,10 +134,6 @@
 - [ ] Mobile EAS credentials — pending Apple and Google account setup
 - [ ] LiveKit voice gateway — needs physical device testing
 - [ ] OpenFGA rollout — needs deployment, tuple seeding, shadow mode, enforcement validation
-- [ ] **CI/CD Maintenance:** Update `digitalocean/action-doctl` when v3 available
-  - Current: v2 uses deprecated Node.js 20 (warning shown in CI)
-  - Deadline: June 2nd, 2026 when Node.js 24 becomes default
-  - Files: `.github/workflows/deploy-staging.yaml`, `deploy-production.yaml`
 
 ## Recommended Next Steps
 
@@ -147,4 +146,4 @@
 
 - [CONCERNS.md](.planning/codebase/CONCERNS.md)
 - [AGENTS.md](AGENTS.md)
-- latest local verification and audit runs on 2026-03-24
+- latest local verification and audit runs on 2026-03-25
