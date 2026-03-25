@@ -80,7 +80,7 @@ export function PatientsIndexPageContent({
   })
 
   return (
-    <div className="min-h-screen bg-muted font-sans">
+    <div>
       <div className="mb-10 max-w-[1800px] mx-auto flex flex-col md:flex-row md:items-center justify-between gap-6">
         <div>
           <h1 className="text-3xl font-bold tracking-tight text-foreground">{title}</h1>

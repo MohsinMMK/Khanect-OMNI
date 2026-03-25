@@ -1,3 +1,6 @@
 packages:
   - apps/*
   - packages/*
+
+patchedDependencies:
+  metro-config@0.83.3: patches/metro-config@0.83.3.patch

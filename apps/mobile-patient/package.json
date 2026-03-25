@@ -12,9 +12,11 @@
     "test:run": "vitest run"
   },
   "dependencies": {
+    "@config-plugins/react-native-webrtc": "^13.0.0",
     "@khanect/api-client": "workspace:*",
     "@khanect/shared": "workspace:*",
     "@livekit/react-native": "^2.9.6",
+    "@livekit/react-native-expo-plugin": "^1.0.2",
     "@livekit/react-native-webrtc": "^137.0.2",
     "@nozbe/watermelondb": "^0.28.0",
     "@nozbe/with-observables": "^1.6.0",
@@ -45,12 +47,12 @@
     "react-native-safe-area-context": "~5.7.0",
     "react-native-screens": "~4.24.0",
     "react-native-svg": "^15.15.3",
-    "tailwindcss": "^4.2.1",
     "zustand": "^5.0.3"
   },
   "devDependencies": {
     "@babel/core": "^7.20.0",
     "@types/react": "~19.2.10",
+    "tailwindcss": "^3.4.19",
     "typescript": "^5.9.3",
     "vitest": "^4.0.18"
   },
