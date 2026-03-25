@@ -1,6 +1,6 @@
 # Technical Concerns & Debt
 
-> Auto-generated codebase analysis — 2026-03-23
+> Auto-generated codebase analysis — 2026-03-25
 
 ---
 
@@ -82,6 +82,12 @@
 - **Impact:** Backend regressions can merge to master undetected. Test failures are effectively invisible.
 - **Fix approach:** Remove `continue-on-error: true`. If Encore test runner has flakiness issues, address those directly rather than silencing failures.
 
+### Staging Web Auth Drift (`db.khanect.com` / Kong / `web-env`) ✅ FIXED
+
+- **Issue:** Public signup on staging failed with `Unauthorized` because `db.khanect.com/rest/v1/rpc/list_signup_tenants` was rejected by Kong key-auth even though `supabase-jwt` already held newer ANON and service-role keys. The drift happened because `scripts/generate-supabase-jwt.sh` exited early when the `supabase-jwt` secret already existed, so `kong-config` was never re-synced after `kubectl apply -k infra/k8s/supabase`. The web deploy path also relied on separate `NEXT_PUBLIC_SUPABASE_*` workflow secrets instead of the live `supabase-jwt` secret.
+- **Fix:** `scripts/generate-supabase-jwt.sh` now reuses existing keys and still reconciles Kong. The checked-in Kong manifest now carries placeholders only, and staging/production web deploy workflows export the live ANON key from `supabase-jwt`, patch `web-env`, and build the web image from that same source of truth.
+- **Files:** `scripts/generate-supabase-jwt.sh`, `infra/k8s/supabase/kong.yaml`, `.github/workflows/deploy-staging.yaml`, `.github/workflows/deploy-production.yaml`
+- **Status:** Staging signup RPC returns `200`, `/api/ready` is healthy, and the repo-managed staging web deploy path completed successfully on 2026-03-25.
 ### Dashboard Uses Mock Data in Production
 
 - **Issue:** `useTimelineEvents` hook always returns mock/generated data regardless of environment. The `useRealData` feature flag path logs to console but falls through to mock data.
@@ -253,4 +259,4 @@
 
 ---
 
-*Concerns audit: 2026-03-23*
+*Concerns audit: 2026-03-25*

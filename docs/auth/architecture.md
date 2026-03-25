@@ -422,6 +422,17 @@ OPENFGA_API_TOKEN=
 OPENFGA_REQUEST_TIMEOUT_MS=2500
 ```
 
+### Runtime Delivery in Staging / Production
+
+For local development, these values come from `.env.local`. In staging and production on DOKS, the deploy workflows supply them differently:
+
+- `NEXT_PUBLIC_SUPABASE_URL` is exported as `https://db.khanect.com`
+- `NEXT_PUBLIC_SUPABASE_ANON_KEY` is read from the live `supabase/supabase-jwt` secret
+- both values are patched into namespace `web-env`
+- both values are also passed as web Docker build args
+
+This keeps the built frontend bundle, the runtime environment, and the Supabase gateway/Kong auth path aligned from the same live source of truth.
+
 ### Environment Variables (Go Backend)
 
 ```bash

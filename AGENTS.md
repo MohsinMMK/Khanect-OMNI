@@ -173,13 +173,13 @@ pnpm nx run-many -t lint,typecheck,test,build --all
 
 ---
 
-## Current State (2026-03-23)
+## Current State (2026-03-25)
 
 | Milestone | Status |
 |-----------|--------|
 | **Milestone v2.16** | ✅ **Complete** — all 18 phases done |
 | All 5 Agent Types | ✅ Triage, Booking, Clinical, Billing, Compliance with role-based access |
-| LiveKit Voice Gateway | ✅ Deployed to staging (needs physical device testing) |
+| LiveKit Voice Gateway | ⏸️ Not deployed yet — code/config ready, runtime blocked on infra + secrets |
 | Mobile Compliance/Billing | ✅ Patient app views + automated alerts + scheduled audits |
 | Super Admin Platform | ✅ Cross-tenant hospital + user management |
 | Self-hosted Supabase | ✅ Operational on DOKS BLR1 |
@@ -187,7 +187,7 @@ pnpm nx run-many -t lint,typecheck,test,build --all
 | **Milestone v2.17** | 🔄 **Planning** — Production Auth, Voice & ABDM |
 | OpenFGA Enforcement | ⏸️ Blocked — server not deployed |
 | ABDM Callback Verification | ⏸️ Blocked — needs sandbox credentials |
-| Backend Audit Logging | ⏸️ Stubbed — compliance blocker |
+| Backend Audit Logging | ✅ Implemented across all 5 Go domain services |
 | Mobile EAS Credentials | ⏸️ Blocked — pending Apple/Google accounts |
 
 ### Test Status
@@ -271,8 +271,8 @@ docs(api): update tRPC procedure docs
 |-------------|----------|
 | Local dev | `.env.local` (gitignored) |
 | CI/CD | GitHub Secrets |
-| DOKS Backend | K8s Secrets |
-| VPS Web | `/opt/khanect/.env.production` |
+| DOKS Runtime | K8s Secrets (`web-env`, service secrets, `supabase-jwt`) |
+| Hostinger Runner Host | Runner-local Docker / `doctl` auth and tooling |
 
 ---
 

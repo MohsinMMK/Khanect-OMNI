@@ -18,6 +18,7 @@ This runbook provides step-by-step guidance for diagnosing and resolving common 
 □ Is the user ID (sub) present in claims?
 □ Does the user have a `profiles` row with tenant_id and role?
 □ For Go backend: is tenant_id in app_metadata or top-level claims?
+□ For public signup / anonymous RPCs: do `supabase-jwt`, `kong-config`, and `web-env` agree on the ANON key?
 □ Is there a correlation ID for tracing?
 ```
 
@@ -750,6 +751,58 @@ WHERE id = '<user-uuid>';
 | Profile not found | User authenticated but no profile row | Insert profile row |
 
 **Note**: The tRPC context resolves auth from the `profiles` table, not from JWT claims. Ensure the profile row exists and has `tenant_id` and `role` populated.
+
+---
+
+### 13. 401 Unauthorized - Public Signup / Supabase Gateway Drift
+
+**Symptoms**:
+
+- Public signup page shows `Unauthorized`
+- `https://db.khanect.com/rest/v1/rpc/list_signup_tenants` returns `401`
+- `/api/ready` may still report healthy app env while signup RPCs fail
+
+**Typical Cause**:
+
+The public web app and Supabase gateway no longer agree on the anonymous key. This usually happens after reapplying `infra/k8s/supabase` without re-syncing Kong, or after web runtime env drift from the live `supabase-jwt` secret.
+
+**Diagnosis**:
+
+```bash
+# Live Supabase anon key
+kubectl -n supabase get secret supabase-jwt -o jsonpath='{.data.ANON_KEY}' | base64 -d
+
+# Web runtime anon key (staging example)
+kubectl -n apps-staging get secret web-env -o jsonpath='{.data.NEXT_PUBLIC_SUPABASE_ANON_KEY}' | base64 -d
+```
+
+If those values differ, the web app is using a stale public anon key.
+
+Also inspect the live Kong config if Supabase was recently reapplied:
+
+```bash
+kubectl -n supabase get configmap kong-config -o yaml
+```
+
+If Kong still has placeholder or stale key-auth credentials, anonymous REST RPCs will be rejected even if `supabase-jwt` is correct.
+
+**Resolution Steps**:
+
+1. Re-sync the live Supabase JWT and Kong credentials:
+   ```bash
+   bash scripts/generate-supabase-jwt.sh
+   ```
+2. Re-run the staging or production deploy workflow so it repatches `web-env` from the live `supabase-jwt` secret.
+3. Re-test the failing public RPC:
+   ```bash
+   curl -i https://db.khanect.com/rest/v1/rpc/list_signup_tenants
+   ```
+
+**Prevention**:
+
+- Treat `supabase-jwt` as the source of truth for public Supabase auth values.
+- Do not hand-edit checked-in Kong key-auth credentials.
+- Let the deploy workflows patch `web-env` instead of storing `NEXT_PUBLIC_SUPABASE_ANON_KEY` as a standalone GitHub secret.
 
 ---
 

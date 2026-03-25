@@ -54,7 +54,7 @@ Client (web/mobile) -> /api/trpc -> tRPC routers -> service modules (lib/) -> Su
 | Encore app config | `services/backend/encore.app` (app ID: `khanect-backend-66p2`) |
 | Encore infra config | `services/backend/infra-config.{staging,production}.json` (CI fills secrets via envsubst) |
 | Supabase K8s | `infra/k8s/supabase/` |
-| Scripts | `scripts/` — preflight, env loading, Go/web runners, agent sync, Hostinger build |
+| Scripts | `scripts/` — preflight, env loading, Go/web runners, agent sync, legacy Hostinger build helper |
 | Infra | `infra/docker/`, `infra/k8s/`, `infra/terraform/` |
 
 ### Backend services
@@ -84,10 +84,10 @@ Client (web/mobile) -> /api/trpc -> tRPC routers -> service modules (lib/) -> Su
 ### Hosting Split
 | What | Where |
 |------|-------|
-| Web App (Next.js) | Hostinger VPS Docker — `omni.khanect.com` |
+| Web App (Next.js) | DOKS BLR1 — `apps-staging` / `apps-production`, hosts `omni-staging.khanect.com` and `omni.khanect.com` |
 | Domain & DNS | Hostinger |
 | CI Runners + Monitoring | Hostinger VPS (`ssh -i ~/.ssh/codex-hostinger-admin root@194.164.149.3`) |
-| Backend (Go Encore) | DOKS BLR1 — `apps-staging` namespace, cluster `333fde02-fa8d-421a-9df6-245640e1fb11` |
+| Backend (Go Encore) | DOKS BLR1 — `apps-staging` / `apps-production`, cluster `333fde02-fa8d-421a-9df6-245640e1fb11` |
 | Supabase Services | DOKS BLR1 — `supabase` namespace, exposed at `db.khanect.com` |
 | PostgreSQL | CloudNativePG in-cluster, PG 16, 10 databases, kubectl context: `do-blr1-khanect-omni-staging` |
 | Redis | DOKS BLR1 — `data` namespace, Redis 7.4 StatefulSet, `redis-credentials` secret |
@@ -98,13 +98,11 @@ Client (web/mobile) -> /api/trpc -> tRPC routers -> service modules (lib/) -> Su
 - **Check status:** `gh run list --limit 3` or `bash scripts/check-ci.sh`
 - **Deploy Staging:** `encore build docker --config infra-config` → DOCR → DOKS. Secrets: `DIGITALOCEAN_ACCESS_TOKEN`, `DOKS_CLUSTER_ID`, `ENCORE_AUTH_KEY`, `MANAGED_PG_PASSWORD`, `REDIS_PASSWORD`, `ABDM_CLIENT_ID/SECRET/CALLBACK_KEY` (all configured)
 - **Deploy Production:** Manual `workflow_dispatch` with confirmation gate
-- **Deploy Web:** Docker build on VPS via `infra/docker/docker-compose.web.yml` + Traefik/Let's Encrypt
+- **Deploy Web:** GitHub Actions on self-hosted runners build the image, patch namespace `web-env`, and roll the Kubernetes web deployment on DOKS
 
 ### Known tech debt
 - OpenFGA server not deployed — allow-all fallback in production
-- Backend audit logging stubbed across all 5 domain services (compliance blocker)
-- No tRPC rate limiting on web routes (mobile routes have basic limiting)
-- No HTTP security headers configured
+- LiveKit runtime not deployed yet — code/config ready, infra and secrets still missing
 - Platform admin feature (15 files) has zero tests
 - CI allows backend test failures silently via `continue-on-error: true`
 - 4 icon libraries bundled when only Phosphor is primary (bundle bloat)
@@ -118,8 +116,9 @@ Client (web/mobile) -> /api/trpc -> tRPC routers -> service modules (lib/) -> Su
 
 **Production secrets locations:**
 - CI/CD → GitHub Secrets
-- DOKS backend → K8s Secrets (`kubectl patch secret`)
-- VPS web → `root@194.164.149.3:/opt/khanect/.env.production`
+- DOKS runtime → K8s Secrets (`web-env`, service secrets, `kubectl patch secret`)
+- Supabase public auth source of truth → `supabase/supabase-jwt` reconciled by `scripts/generate-supabase-jwt.sh`
+- Hostinger VPS → runner-local credentials/tooling only, not the live web runtime env
 
 **Never commit `.env.local` to git.**
 
@@ -182,7 +181,7 @@ pnpm --filter @khanect/web run build
 | `scripts/preflight-web-runtime.mjs` | Web runtime verification |
 | `scripts/run-web-command.mjs` | Next CLI / pnpm resolver for web targets |
 | `scripts/run-go-command.mjs` | Go resolver for backend targets |
-| `scripts/build-hostinger.mjs` | Direct VPS build (bypasses pnpm/nx) |
+| `scripts/build-hostinger.mjs` | Legacy/manual VPS build helper; not the primary deploy path |
 | `scripts/sync-agent-configs.{sh,ps1}` | Agent config sync (cross-platform) |
 
 ## Conventions

@@ -1,6 +1,6 @@
 # System Architecture
 
-**Analysis Date:** 2026-03-23
+**Analysis Date:** 2026-03-25
 
 ## High-Level Overview
 
@@ -12,7 +12,7 @@
                           +--------+--------+
                                    |
                           +--------v--------+
-                          |  Next.js 16.2   |  (Hostinger VPS Docker)
+                          |  Next.js 16.2   |  (DOKS apps-staging/apps-production)
                           |  Edge Middleware |  proxy.ts — JWT, RBAC, rate-limit
                           |  App Router     |  Route groups: (dashboard), (platform), (provider), (facilities), (fulfillment), (auth)
                           |  tRPC Server    |  /api/trpc → appRouter
@@ -47,7 +47,8 @@
 
 ### Request Flow (Client to DB)
 
-1. **Browser/Mobile** sends request to Next.js (or `/api/trpc/mobile.*`)
+1. **Browser/Mobile** sends request to Next.js on DOKS (`apps-staging` / `apps-production`) or `/api/trpc/mobile.*`
+   - GitHub Actions runs on self-hosted runners on the Hostinger VPS, but the web workloads themselves are deployed as Kubernetes deployments via `infra/k8s/web/overlays/{staging,production}`
 2. **Edge Middleware** (`apps/web/src/proxy.ts`) validates JWT via Supabase, resolves profile/role/tenant, enforces path-based RBAC, applies rate limiting for mobile
 3. **tRPC Handler** (`apps/web/src/app/api/trpc/[trpc]/route.ts`) passes request to `appRouter`
 4. **tRPC Context** (`apps/web/src/server/trpc/context.ts`) creates context with `supabase`, `db` (tenant-aware Supabase wrapper), `userId`, `tenantId`, `role`, `patientId`, `isSuperAdmin`. The `db` wrapper automatically sets tenant context for RLS policies.
@@ -327,6 +328,7 @@ Agent selection happens in `services/backend/agent/query.go` via `selectQueryAge
 ### Migration Strategy
 
 - **Supabase migrations**: Sequential SQL files in `supabase/migrations/` with timestamp prefixes
+- **Supabase gateway reconciliation**: `kubectl apply -k infra/k8s/supabase` lays down placeholder Kong config, then `scripts/generate-supabase-jwt.sh` re-syncs live `supabase-jwt` keys into `kong-config` so `db.khanect.com` key-auth stays aligned with PostgREST and GoTrue
 - **Encore migrations**: Per-service `up.sql`/`down.sql` pairs in `services/backend/{service}/migrations/`
 - **Apply scripts**: `scripts/apply-supabase-migrations.sh`, `scripts/apply-encore-migrations.sh`
 
@@ -386,4 +388,4 @@ Agent selection happens in `services/backend/agent/query.go` via `selectQueryAge
 
 ---
 
-*Architecture analysis: 2026-03-23*
+*Architecture analysis: 2026-03-25*

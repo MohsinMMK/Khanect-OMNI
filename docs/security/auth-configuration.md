@@ -17,6 +17,14 @@ NEXT_PUBLIC_SUPABASE_ANON_KEY=your-anon-key
 NEXT_PUBLIC_API_URL=https://api.khanect.health/v1
 ```
 
+**Staging / production runtime contract:**
+
+- Local development still uses `.env.local`.
+- Staging and production deploys export `NEXT_PUBLIC_SUPABASE_URL=https://db.khanect.com`.
+- Staging and production deploys read `ANON_KEY` from the live `supabase/supabase-jwt` secret.
+- The workflows patch the target namespace `web-env` secret before rolling the web deployment.
+- The same values are also passed as Docker build args so the built asset bundle and runtime secret stay aligned.
+
 ### Mobile Applications
 
 ```bash
@@ -119,12 +127,24 @@ config := &auth.AuthGatewayConfig{
 4. **Audience**: Must match expected audience
 5. **Issuer**: Must match Supabase project
 
-## Known Gaps (as of 2026-03-23)
+## Current Status (as of 2026-03-25)
 
-- **No HTTP security headers configured.** The Next.js app does not set `Content-Security-Policy`, `Strict-Transport-Security`, `X-Frame-Options`, `X-Content-Type-Options`, or `Permissions-Policy` headers. Neither `next.config.ts` nor the middleware adds them.
-- **No tRPC rate limiting.** Rate limiting exists only for mobile API routes (`/api/trpc/mobile.*`) via Redis-backed middleware in `apps/web/src/proxy.ts`. Web tRPC routes have no rate limiting.
-- **OpenFGA authorization is not enforced.** See [OpenFGA Coverage Preflight](./openfga-coverage-preflight.md). The `authorizeAccess()` function falls back to allow-all because no OpenFGA server is deployed.
-- **Backend audit logging is stubbed.** All five Go domain services (`patients`, `appointments`, `billing`, `inventory`, `reports`) have `// TODO: Implement audit logging` stubs. No audit data is written by the backend. Web-side audit logging (used by OpenFGA observability and compliance) does write to Supabase via `logAuditEvent()`.
+- **HTTP security headers are configured.** The Next.js app sets `Content-Security-Policy`, `Strict-Transport-Security`, `X-Frame-Options`, `X-Content-Type-Options`, `Referrer-Policy`, and `Permissions-Policy` in `apps/web/next.config.ts`.
+- **tRPC rate limiting is implemented.** Shared rate-limit middleware lives in `apps/web/src/lib/trpc-rate-limit.ts`, and `apps/web/src/server/trpc/trpc.ts` exports rate-limited public and authenticated procedures.
+- **Backend audit logging is implemented.** The shared logger lives in `services/backend/auditlog/`, and the five Go domain services now wire audit logging through that package.
+- **OpenFGA authorization is still not enforced.** See [OpenFGA Coverage Preflight](./openfga-coverage-preflight.md). The `authorizeAccess()` function still falls back when OpenFGA is unconfigured.
+
+## Deployment Auth Source of Truth
+
+The live web auth path now relies on Kubernetes-managed values, not standalone GitHub secrets for the public Supabase keys:
+
+1. `scripts/generate-supabase-jwt.sh` manages the live `supabase-jwt` secret.
+2. `infra/k8s/supabase/kong.yaml` carries placeholders only; Kong key-auth is reconciled from the live JWT secret after apply.
+3. The staging and production workflows read `ANON_KEY` from `supabase/supabase-jwt`.
+4. The workflows patch namespace `web-env` before web rollout.
+5. The web deployment consumes `web-env` at runtime.
+
+If public signup starts failing with `Unauthorized`, verify `supabase-jwt`, `kong-config`, and `web-env` are still aligned.
 
 ## Security Best Practices
 

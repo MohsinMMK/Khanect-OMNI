@@ -1,6 +1,6 @@
 # External Integrations
 
-**Analysis Date:** 2026-03-23
+**Analysis Date:** 2026-03-25
 
 ## Authentication & Authorization
 
@@ -227,12 +227,13 @@
 - Cluster ID: `333fde02-fa8d-421a-9df6-245640e1fb11` (staging)
 - kubectl context: `do-blr1-khanect-omni-staging`
 - Namespaces: platform, supabase, data, apps-staging, apps-production, observability, auth
+- Deployment topology: backend + web run on DOKS in `apps-staging` / `apps-production`; GitHub Actions executes on self-hosted runners hosted on the Hostinger VPS
 
 **DOCR (Container Registry):**
 - Registry: `registry.digitalocean.com/khanect-omni`
 - Repositories: `backend`, `web`
-- Tag strategy: commit SHA + `staging`/`latest` aliases
-- Old tag cleanup automated in deploy workflow
+- Tag strategy: immutable commit SHA tags are the primary deploy artifact; staging may still publish `backend:staging` for convenience, but production promotion now deploys by SHA and no longer depends on mutable `backend:production` or `web:production` pushes
+- Old tag cleanup no longer removes the immutable staging SHA needed for later production promotion
 
 **Required Env Vars (CI):**
 - `DIGITALOCEAN_ACCESS_TOKEN` - API token
@@ -259,6 +260,8 @@
 
 **Secrets:** `infra/k8s/supabase/secrets.yaml`
 - JWT keys generated via `scripts/generate-supabase-jwt.sh`
+- `kong-config` is checked in with placeholders only; the real key-auth credentials are reconciled from the live `supabase-jwt` secret after Supabase manifests apply
+- Staging/production web deploys source `NEXT_PUBLIC_SUPABASE_ANON_KEY` from the live `supabase/supabase-jwt` secret and patch the target namespace's `web-env` secret before rolling the web deployment
 
 ### Redis
 
@@ -419,4 +422,4 @@
 
 ---
 
-*Integration audit: 2026-03-23*
+*Integration audit: 2026-03-25*
