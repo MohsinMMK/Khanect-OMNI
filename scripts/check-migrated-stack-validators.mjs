@@ -37,7 +37,7 @@ function collectSourceFiles(dir) {
   if (!fs.existsSync(dir)) return results
 
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
-    if (entry.name === 'node_modules' || entry.name === 'dist' || entry.name === '.turbo') continue
+    if (['node_modules', 'dist', '.turbo', '.git', '.next', 'build', 'coverage', 'out', '.expo'].includes(entry.name)) continue
     const fullPath = path.join(dir, entry.name)
     if (entry.isDirectory()) {
       results.push(...collectSourceFiles(fullPath))

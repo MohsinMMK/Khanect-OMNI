@@ -198,7 +198,6 @@ export async function fetchTenantScheduleWindow({
       FULFILLMENT_ROLES.has(normalizedRole))
 
   if (shouldLoadAppointments) {
-    // Explicit tenant filter: .eq('tenant_id', tenantId)
     let appointmentQuery = supabase
       .from('appointments')
       .select(
@@ -222,7 +221,6 @@ export async function fetchTenantScheduleWindow({
     }
   }
 
-  // Task query also explicitly scoped to tenant
   let taskQuery = supabase
     .from('tasks')
     .select('id, assigned_to, title, description, status, priority, due_at, created_at')

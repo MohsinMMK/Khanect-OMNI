@@ -1,0 +1,124 @@
+/**
+ * Factory for mobile runtime adapters.
+ *
+ * Eliminates duplication between mobile-patient and mobile-staff by
+ * accepting injected dependencies (supabase client, tenant resolver,
+ * tRPC client) and returning a fully-wired `DataLayerRuntime`.
+ */
+
+import type {
+  ScheduleEvent,
+  ScheduleFormOptions,
+  ScheduleSetStatusInput,
+  ScheduleWindowInput,
+} from '../contracts/schedule.js'
+import type { TenantSession } from '../contracts/tenant.js'
+import type { DataLayerRuntime, ScheduleWindowResult } from './types.js'
+
+interface ScheduleEventRow {
+  id: string
+  kind?: string
+  provider_id?: string | null
+  patient_id?: string | null
+  starts_at: string
+  status?: string | null
+  title?: string | null
+  notes?: string | null
+}
+
+interface SetStatusResult {
+  data: { id?: string; scheduled_at?: string }
+}
+
+export interface MobileRuntimeDeps {
+  /** Supabase auth client (e.g. `supabase.auth`) */
+  auth: { getUser: () => Promise<{ data: { user: { id: string; user_metadata?: Record<string, unknown> } | null } }> }
+  /** Resolves the current tenant ID from stored session */
+  getTenantId: () => Promise<string | null>
+  /** Default role when user metadata has none */
+  defaultRole: string
+  /** Optional event filter (e.g. patient app only shows appointments) */
+  eventFilter?: (event: ScheduleEventRow) => boolean
+  /** tRPC schedule.events.list.query */
+  listEvents: (params: { from: string; to: string; provider_id?: string; patient_id?: string }) => Promise<{ data: ScheduleEventRow[] }>
+  /** tRPC schedule.events.setStatus.mutate */
+  setEventStatus: (params: { id: string; status: string }) => Promise<SetStatusResult>
+}
+
+function mapEvent(e: ScheduleEventRow): ScheduleEvent {
+  return {
+    id: e.id,
+    providerId: e.provider_id ?? '',
+    patientId: e.patient_id ?? undefined,
+    scheduledAt: e.starts_at,
+    durationMinutes: 30,
+    status: (e.status as ScheduleEvent['status']) ?? 'scheduled',
+    reason: e.title || undefined,
+    notes: e.notes ?? undefined,
+  }
+}
+
+export function createMobileRuntime(deps: MobileRuntimeDeps): DataLayerRuntime {
+  return {
+    tenant: {
+      async getSession(): Promise<TenantSession | null> {
+        try {
+          const { data: { user } } = await deps.auth.getUser()
+          if (!user) return null
+
+          const tenantId = await deps.getTenantId()
+          if (!tenantId) return null
+
+          const role = (user.user_metadata?.role as string | undefined) ?? deps.defaultRole
+
+          return {
+            tenantId,
+            userId: user.id,
+            tenant: {
+              id: tenantId,
+              name: (user.user_metadata?.tenant_name as string | undefined) ?? 'Hospital',
+              slug: (user.user_metadata?.tenant_slug as string | undefined) ?? tenantId,
+            },
+            profile: {
+              id: user.id,
+              fullName: user.user_metadata?.full_name as string | undefined,
+              role,
+              isSuperAdmin: false,
+            },
+          }
+        } catch {
+          return null
+        }
+      },
+    },
+    schedule: {
+      async listWindow(input: ScheduleWindowInput): Promise<ScheduleWindowResult> {
+        const result = await deps.listEvents({
+          from: input.from,
+          to: input.to,
+          provider_id: input.providerId,
+          patient_id: input.patientId,
+        })
+
+        const rows = deps.eventFilter ? result.data.filter(deps.eventFilter) : result.data
+        const events = rows.map(mapEvent)
+        return { events }
+      },
+
+      async listFormOptions(_tenantId: string): Promise<ScheduleFormOptions> {
+        return { patients: [], providers: [] }
+      },
+
+      async setStatus(input: ScheduleSetStatusInput): Promise<ScheduleEvent> {
+        const result = await deps.setEventStatus({ id: input.id, status: input.status })
+        return {
+          id: result.data.id ?? input.id,
+          providerId: '',
+          scheduledAt: result.data.scheduled_at ?? new Date().toISOString(),
+          durationMinutes: 30,
+          status: input.status,
+        }
+      },
+    },
+  }
+}

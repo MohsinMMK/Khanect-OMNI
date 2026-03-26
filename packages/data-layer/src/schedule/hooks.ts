@@ -8,6 +8,7 @@
 import {
   useMutation,
   useQuery,
+  useQueryClient,
   type UndefinedInitialDataOptions,
   type UseMutationResult,
   type UseQueryResult,
@@ -19,6 +20,7 @@ import type {
   ScheduleSetStatusInput,
   ScheduleWindowInput,
 } from '../contracts/schedule.js'
+import { scheduleKeys } from '../query/keys.js'
 import {
   scheduleFormOptionsQueryOptions,
   scheduleWindowQueryOptions,
@@ -74,5 +76,11 @@ export function useScheduleFormOptionsQuery(
 export function useSetScheduleEventStatusMutation(
   runtime: DataLayerRuntime,
 ): UseMutationResult<ScheduleEvent, Error, ScheduleSetStatusInput> {
-  return useMutation(setScheduleEventStatusMutationOptions(runtime))
+  const queryClient = useQueryClient()
+  return useMutation({
+    ...setScheduleEventStatusMutationOptions(runtime),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: scheduleKeys.all })
+    },
+  })
 }
