@@ -1,40 +1,53 @@
 import { createFileRoute } from '@tanstack/react-router'
-import { listScheduleWindowServerFn } from '../lib/server-fns/schedule'
+import { useMemo } from 'react'
+import { useTenantSessionQuery, useScheduleWindowQuery } from '@khanect/data-layer'
+import { createWebRuntime } from '../lib/data-layer/runtime'
+
+// Singleton runtime: created once, shared across hook calls in this module.
+const webRuntime = createWebRuntime()
 
 export const Route = createFileRoute('/_authenticated/dashboard')({
-  loader: async () => {
-    // Load schedule events for today's window.
-    // Tenant context is resolved server-side via tenantFunctionMiddleware —
-    // the client does not supply a tenantId.
+  component: DashboardComponent,
+})
+
+function DashboardComponent() {
+  const { data: session, isLoading: sessionLoading } = useTenantSessionQuery(webRuntime)
+
+  const todayWindow = useMemo(() => {
     const now = new Date()
     const dayStart = new Date(now)
     dayStart.setHours(0, 0, 0, 0)
     const dayEnd = new Date(now)
     dayEnd.setHours(23, 59, 59, 999)
+    return { from: dayStart.toISOString(), to: dayEnd.toISOString() }
+  }, [])
 
-    const scheduleResult = await listScheduleWindowServerFn({
-      data: {
-        from: dayStart.toISOString(),
-        to: dayEnd.toISOString(),
-      },
-    })
+  const { data: scheduleResult, isLoading: scheduleLoading } = useScheduleWindowQuery(
+    webRuntime,
+    todayWindow,
+  )
 
-    return { scheduleResult }
-  },
-  component: DashboardComponent,
-})
-
-function DashboardComponent() {
-  const { scheduleResult } = Route.useLoaderData()
+  if (sessionLoading || scheduleLoading) {
+    return (
+      <div>
+        <h3>Dashboard</h3>
+        <p>Loading…</p>
+      </div>
+    )
+  }
 
   return (
     <div>
       <h3>Dashboard</h3>
-      <p>Protected route with TanStack Router + real schedule data.</p>
-      {scheduleResult.warning && (
+      {session && (
+        <p>
+          Tenant: <strong>{session.tenant.name}</strong> — Role: {session.profile.role}
+        </p>
+      )}
+      {scheduleResult?.warning && (
         <p style={{ color: 'orange' }}>{scheduleResult.warning}</p>
       )}
-      <p>Schedule events today: {scheduleResult.events.length}</p>
+      <p>Schedule events today: {scheduleResult?.events.length ?? 0}</p>
     </div>
   )
 }
