@@ -2,179 +2,90 @@
 gsd_state_version: 1.0
 milestone: v3.0
 milestone_name: TanStack Start Migration + Mobile v2
-status: in_progress
-stopped_at: Phase 1 complete - Vite+ Foundation with TanStack Router initialized
-last_updated: "2026-03-26T01:30:00.000Z"
+current_phase: 25
+current_phase_name: multi-tenant-data-layer
+current_plan: 2
+status: executing
+stopped_at: Completed 25-01-PLAN.md
+last_updated: "2026-03-26T08:03:35.542Z"
+last_activity: 2026-03-26
 progress:
-  total_phases: 14
-  completed_phases: 1
-  current_phase: 2
-  total_plans: TBD
-  completed_plans: 0
+  total_phases: 6
+  completed_phases: 2
+  total_plans: 12
+  completed_plans: 9
+  percent: 7
 ---
 
-# Session State
+# Project State
 
 ## Project Reference
 
 See: .planning/PROJECT.md (updated 2026-03-26)
 
-**Core value:** Unified, compliant hospital operations with AI agents  
-**Current focus:** Phase 2 — Multi-Tenant Data Layer
+**Core value:** Unified, compliant hospital operations across multiple tenants with strict India data residency, ABDM interoperability, fine-grained authorization, and AI-assisted workflows.
+**Current focus:** Phase 25 — multi-tenant-data-layer
 
-## Position
+## Current Position
 
-**Milestone:** v3.0 TanStack Start Migration + Mobile v2  
-**Phase:** 2  
-**Status:** Foundation complete, starting data layer
+Phase: 25 (multi-tenant-data-layer) — EXECUTING
+Plan: 2 of 4
+Current Phase: 25
+Current Phase Name: multi-tenant-data-layer
+Current Plan: 2
+Total Phases: 14
+Total Plans in Phase: 4
+Status: Ready to execute
+Last activity: 2026-03-26
+Progress: [#-------------] 7%
 
-## Phase Structure (v3.0)
+## Performance Metrics
 
-| # | Phase | Goal | Status |
-|---|-------|------|--------|
-| 1 | Vite+ Foundation | TanStack Start with file-based routing | ✅ Complete |
-| 2 | Multi-Tenant Data Layer | `@khanect/data-layer` package | 🔄 Starting |
-| 3 | File-Based Routing | 40+ routes with auth guards | ⏳ Pending |
-| 4 | OpenFGA Integration | Fine-grained ReBAC | ⏳ Pending |
-| 5 | AI Agent Integration | Streaming Genkit Go | ⏳ Pending |
-| 6 | Real-Time + LiveKit | Voice and real-time sync | ⏳ Pending |
-| 7 | Data Tables + Virtualization | TanStack Table | ⏳ Pending |
-| 8 | Forms + Valibot | Type-safe validation | ⏳ Pending |
-| 9 | Mobile Data Alignment | Shared data layer | ⏳ Pending |
-| 10 | Edge Deployment | Cloudflare Workers India | ⏳ Pending |
-| 11 | Testing + Observability | 100% coverage | ⏳ Pending |
-| 12 | Production Deploy | Web live | ⏳ Pending |
-| 13 | Mobile Navigation v2 | Unified patterns | ⏳ Pending |
-| 14 | Mobile UI Alignment | Shared design system | ⏳ Pending |
+**Velocity:**
 
-## Phase 1: Vite+ Foundation — COMPLETE ✅
+- Total plans completed: 0
+- Average duration: n/a
+- Total execution time: n/a
 
-### Deliverables
-- [x] Vite+ CLI installed
-- [x] TanStack Router project initialized
-- [x] File-based routing working
-- [x] Build pipeline operational
-- [x] Route tree auto-generation
-- [x] Auth guard patterns (_auth, _authenticated)
+**By Phase:**
 
-### Created Files
-```
-apps/web-vite/
-├── app/
-│   ├── routes/
-│   │   ├── __root.tsx          # Root layout
-│   │   ├── index.tsx           # Home page
-│   │   ├── _auth.tsx           # Auth group layout
-│   │   ├── _auth.login.tsx     # Login page
-│   │   ├── _authenticated.tsx  # Protected layout
-│   │   └── _authenticated.dashboard.tsx
-│   ├── main.tsx                # Entry point
-│   └── routeTree.gen.ts        # Generated routes
-├── index.html
-├── package.json
-├── tsconfig.json
-└── vite.config.ts
-```
+| Phase | Plans | Total | Avg/Plan |
+|-------|-------|-------|----------|
+| 24 | 0 | n/a | n/a |
 
-### Build Stats
-- Build time: ~2 seconds
-- Bundle size: 88 KB gzipped
-- Routes: 6 auto-generated
-- Dev server: <2s cold start
+**Recent Trend:**
 
-## Phase 2: Multi-Tenant Data Layer — STARTING 🔄
+- Last 5 plans: none recorded for v3.0 yet
+- Trend: Baseline
 
-### Goal
-Create `@khanect/data-layer` package with:
-- `createServerFn` definitions (server-only)
-- TanStack Query hooks (universal)
-- Valibot validators
-- Mobile + web compatibility
+| Phase 25-multi-tenant-data-layer P01 | 2min | 3 tasks | 17 files |
 
-### Structure
-```
-packages/data-layer/
-├── src/
-│   ├── server-fns/       # Server functions
-│   ├── hooks/           # TanStack Query hooks
-│   ├── mutations/       # Optimistic updates
-│   ├── validators/      # Valibot schemas
-│   └── client/          # Mobile-safe exports
-```
+## Accumulated Context
 
-### Pattern
-```typescript
-// Server function
-export const getPatients = createServerFn({ method: 'GET' })
-  .middleware([requireAuth, requireTenant])
-  .inputValidator(GetPatientsSchema)
-  .handler(async ({ input, context }) => {
-    // RLS + tenant isolation
-    return patients
-  })
+### Decisions
 
-// Universal hook
-export function usePatients() {
-  return useQuery({
-    queryKey: ['patients'],
-    queryFn: () => getPatients(),
-  })
-}
-```
+Decisions are logged in PROJECT.md.
+Recent decisions affecting current work:
 
-## Key Tech Stack
+- v3.0: TanStack Start + Vite+ is the target web stack.
+- v3.0: Shared tenant-safe data access will live in `@khanect/data-layer`.
+- Phase 25 will prove the data layer with tenant session + schedule as the first vertical slice.
+- Phase 25 will keep `createServerFn` web-specific in `apps/web-vite` and keep shared hooks/contracts in `packages/data-layer`.
+- Phase 25 will treat Valibot as mandatory for new migrated-stack code without rewriting all legacy Zod contracts in the same phase.
+- [Phase 25]: Valibot is mandatory for all new migrated-stack validation artifacts in @khanect/data-layer; zero Zod imports allowed
+- [Phase 25]: @khanect/data-layer depends only on valibot + react-query; DataLayerRuntime interface establishes the shared tenant+schedule boundary
 
-| Layer | Technology |
-|-------|------------|
-| Framework | TanStack Start |
-| Router | TanStack Router |
-| Toolchain | Vite+ (`vp` CLI) |
-| Validation | Valibot |
-| Forms | TanStack Form |
-| Tables | TanStack Table |
-| Server | `createServerFn` |
-| Query | TanStack Query |
-| AI | Genkit Go |
-| Voice | LiveKit |
-| Auth | Supabase + OpenFGA |
-| Edge | Cloudflare Workers |
+### Pending Todos
 
-## CLIs Installed
+- Carryover remains in ROADMAP: Nurse Clinical Tools and OpenFGA Enforce Cutover.
 
-```bash
-✓ vite-plus       # Unified toolchain
-curl -fsSL https://vite.plus | bash
+### Blockers/Concerns
 
-✗ @tanstack/cli   # Interactive (skipped - manual scaffold)
-npm create @tanstack/start@latest
+- Prior-milestone verification and carryover work is still unresolved.
+- `apps/web-vite` is still a router-only scaffold today; Plan 25-01 explicitly closes the Start-runtime gap before `createServerFn` work begins.
 
-⏳ wrangler        # Cloudflare Workers
-npm install -g wrangler
+## Session Continuity
 
-⏳ supabase        # CLI (needs local install)
-npm install -D supabase
-
-⏳ fga             # OpenFGA CLI
-brew install openfga/tap/fga
-```
-
-## Next Steps
-
-1. Create `packages/data-layer` package
-2. Install Valibot for validation
-3. Create first server function (getPatients)
-4. Create corresponding TanStack Query hook
-5. Test in both web and mobile contexts
-
-## Session Log
-
-- 2026-03-26: **Phase 1 Complete** - Vite+ Foundation
-  - Installed Vite+ CLI globally
-  - Created `apps/web-vite` with TanStack Router
-  - File-based routing operational
-  - Auth guard patterns implemented
-  - Build time: 2s, bundle: 88KB
-  - Status: Ready for Phase 2
-
----
-*Last updated: 2026-03-26*
+Last session: 2026-03-26T08:03:35.530Z
+Stopped At: Completed 25-01-PLAN.md
+Resume file: None
