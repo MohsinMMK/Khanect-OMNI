@@ -57,7 +57,7 @@ The active milestone is v3.0, which migrates the web surface to TanStack Start +
 ### 🚧 v3.0 TanStack Start Migration + Mobile v2
 
 - [x] **Phase 24: Vite+ Foundation** — TanStack Start with file-based routing
-- [ ] **Phase 25: Multi-Tenant Data Layer** — `@khanect/data-layer` package
+- [x] **Phase 25: Multi-Tenant Data Layer** — `@khanect/data-layer` package (completed 2026-03-26)
 - [ ] **Phase 26: File-Based Routing** — 40+ routes migration
 - [ ] **Phase 27: OpenFGA Integration** — Fine-grained ReBAC
 - [ ] **Phase 28: AI Agent Integration** — Streaming Genkit Go
@@ -155,5 +155,5 @@ The active milestone is v3.0, which migrates the web surface to TanStack Start +
 | 22 | v2.17 | 0/? | Not started | - |
 | 23 | v2.17 | 0/? | Not started | - |
 | 24 | v3.0 | 1/1 | Complete | 2026-03-26 |
-| 25 | v3.0 | 1/4 | In Progress|  |
+| 25 | v3.0 | 4/4 | Complete   | 2026-03-26 |
 | 26-37 | v3.0 | 0/? | Not started | - |

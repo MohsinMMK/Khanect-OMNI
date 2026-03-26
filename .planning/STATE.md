@@ -5,15 +5,15 @@ milestone_name: TanStack Start Migration + Mobile v2
 current_phase: 25
 current_phase_name: multi-tenant-data-layer
 current_plan: 4
-status: executing
-stopped_at: Completed 25-multi-tenant-data-layer/25-03-PLAN.md
-last_updated: "2026-03-26T08:53:34.439Z"
+status: verifying
+stopped_at: Completed 25-multi-tenant-data-layer/25-04-PLAN.md
+last_updated: "2026-03-26T09:03:46.168Z"
 last_activity: 2026-03-26
 progress:
   total_phases: 6
-  completed_phases: 2
-  total_plans: 8
-  completed_plans: 11
+  completed_phases: 3
+  total_plans: 12
+  completed_plans: 12
   percent: 7
 ---
 
@@ -35,7 +35,7 @@ Current Phase Name: multi-tenant-data-layer
 Current Plan: 4
 Total Phases: 14
 Total Plans in Phase: 4
-Status: Ready to execute
+Status: Phase complete — ready for verification
 Last activity: 2026-03-26
 Progress: [#-------------] 7%
 
@@ -61,6 +61,7 @@ Progress: [#-------------] 7%
 | Phase 25-multi-tenant-data-layer P01 | 2min | 3 tasks | 17 files |
 | Phase 25 P02 | 11min | 3 tasks | 15 files |
 | Phase 25-multi-tenant-data-layer P03 | 15 | 3 tasks | 18 files |
+| Phase 25 P04 | 6min | 3 tasks | 5 files |
 
 ## Accumulated Context
 
@@ -81,6 +82,8 @@ Recent decisions affecting current work:
 - [Phase 25]: Tenant context in middleware cast via 'unknown as' for pragmatic type safety without complex generics threading
 - [Phase 25-multi-tenant-data-layer]: Use queryOptions() helper from TanStack Query v5 for staleTime support; cast to UndefinedInitialDataOptions for typed hook returns
 - [Phase 25-multi-tenant-data-layer]: Runtime adapter pattern: createWebRuntime/createMobilePatientRuntime/createMobileStaffRuntime bridge DataLayerRuntime interface to surface-specific transport
+- [Phase 25]: Session bootstrapper (tenant.ts) exempted from tenantFunctionMiddleware check via supabase.auth.getUser heuristic
+- [Phase 25]: Anti-regression guardrail script (verify:data-layer) added to root package.json as the canonical Phase 25 integrity check
 
 ### Pending Todos
 
@@ -93,6 +96,6 @@ Recent decisions affecting current work:
 
 ## Session Continuity
 
-Last session: 2026-03-26T08:53:34.434Z
-Stopped At: Completed 25-multi-tenant-data-layer/25-03-PLAN.md
+Last session: 2026-03-26T09:03:46.163Z
+Stopped At: Completed 25-multi-tenant-data-layer/25-04-PLAN.md
 Resume file: None
