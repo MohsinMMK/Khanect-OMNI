@@ -58,7 +58,7 @@ The active milestone is v3.0, which migrates the web surface to TanStack Start +
 
 - [x] **Phase 24: Vite+ Foundation** — TanStack Start with file-based routing
 - [x] **Phase 25: Multi-Tenant Data Layer** — `@khanect/data-layer` package (completed 2026-03-26)
-- [ ] **Phase 26: File-Based Routing** — 40+ routes migration
+- [ ] **Phase 26: File-Based Routing** — 40+ routes migration (8 plans)
 - [ ] **Phase 27: OpenFGA Integration** — Fine-grained ReBAC
 - [ ] **Phase 28: AI Agent Integration** — Streaming Genkit Go
 - [ ] **Phase 29: Real-Time + LiveKit** — Voice and real-time sync
@@ -147,14 +147,25 @@ The active milestone is v3.0, which migrates the web surface to TanStack Start +
 ### Phase 26: File-Based Routing
 **Goal**: Migrate all 42+ page routes from Next.js to TanStack Start file-based routing with full data layers, replacing the 525-line edge middleware with beforeLoad guards and server functions
 **Depends on**: Phase 25
-**Requirements**: TBD
+**Requirements**: ROUTE-01
 **Success Criteria** (what must be TRUE):
   1. All 42+ routes render correctly in TanStack Start with file-based routing
   2. Auth/role gating uses beforeLoad hooks exclusively — no edge middleware
   3. Each route has its complete data layer (server functions, data-layer hooks, loaders)
-  4. Layout routes use pathless nesting: _authenticated → role layouts → leaf routes
+  4. Layout routes use pathless nesting: _authenticated -> role layouts -> leaf routes
   5. Platform admin routes are isolated under _platform layout (separate from _authenticated)
   6. Code splitting: layout routes eager-loaded, leaf routes use .lazy()
+**Plans**: 8 plans
+
+Plans:
+- [ ] 26-01-PLAN.md — Shell infrastructure (AppShell, TopNavBar, sidebars, role guard layouts)
+- [ ] 26-02-PLAN.md — Auth routes + root index redirect
+- [ ] 26-03-PLAN.md — Admin data layer + 13 dashboard routes
+- [ ] 26-04-PLAN.md — Provider routes (5 pages)
+- [ ] 26-05-PLAN.md — Facilities data layer + routes (6 pages)
+- [ ] 26-06-PLAN.md — Fulfillment data layer + routes (6 pages)
+- [ ] 26-07-PLAN.md — Platform shell + routes (5 pages)
+- [ ] 26-08-PLAN.md — Integration verification + human review
 
 ## Progress
 
@@ -169,4 +180,5 @@ The active milestone is v3.0, which migrates the web surface to TanStack Start +
 | 23 | v2.17 | 0/? | Not started | - |
 | 24 | v3.0 | 1/1 | Complete | 2026-03-26 |
 | 25 | v3.0 | 4/4 | Complete    | 2026-03-26 |
-| 26-37 | v3.0 | 0/? | Not started | - |
+| 26 | v3.0 | 0/8 | Planned | - |
+| 27-37 | v3.0 | 0/? | Not started | - |
