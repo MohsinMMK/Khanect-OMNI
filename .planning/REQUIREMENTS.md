@@ -53,7 +53,7 @@ Requirements for the active TanStack Start migration milestone. Each maps to the
 - [x] **DATA-01**: Server functions use tenant-safe `createServerFn` patterns
 - [ ] **DATA-02**: Shared TanStack Query hooks work in web and mobile contexts
 - [x] **DATA-03**: Valibot validators replace new Zod usage in the migrated stack
-- [ ] **DATA-04**: Audit logging and tenant isolation are preserved through the new data layer
+- [x] **DATA-04**: Audit logging and tenant isolation are preserved through the new data layer
 
 ### Remaining Migration Scope
 
@@ -113,7 +113,7 @@ Explicitly excluded. Documented to prevent scope creep.
 | DATA-01 | 25 | Complete |
 | DATA-02 | 25 | Pending |
 | DATA-03 | 25 | Complete |
-| DATA-04 | 25 | Pending |
+| DATA-04 | 25 | Complete |
 | ROUTE-01 | 26 | Pending |
 | AUTHZ-01 | 27 | Pending |
 | AI-01 | 28 | Pending |

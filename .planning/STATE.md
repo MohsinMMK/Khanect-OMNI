@@ -4,16 +4,16 @@ milestone: v3.0
 milestone_name: TanStack Start Migration + Mobile v2
 current_phase: 25
 current_phase_name: multi-tenant-data-layer
-current_plan: 2
+current_plan: 3
 status: executing
-stopped_at: Completed 25-01-PLAN.md
-last_updated: "2026-03-26T08:03:35.542Z"
+stopped_at: Completed 25-02-PLAN.md
+last_updated: "2026-03-26T08:25:26.634Z"
 last_activity: 2026-03-26
 progress:
   total_phases: 6
   completed_phases: 2
-  total_plans: 12
-  completed_plans: 9
+  total_plans: 8
+  completed_plans: 10
   percent: 7
 ---
 
@@ -29,10 +29,10 @@ See: .planning/PROJECT.md (updated 2026-03-26)
 ## Current Position
 
 Phase: 25 (multi-tenant-data-layer) — EXECUTING
-Plan: 2 of 4
+Plan: 3 of 4
 Current Phase: 25
 Current Phase Name: multi-tenant-data-layer
-Current Plan: 2
+Current Plan: 3
 Total Phases: 14
 Total Plans in Phase: 4
 Status: Ready to execute
@@ -59,6 +59,7 @@ Progress: [#-------------] 7%
 - Trend: Baseline
 
 | Phase 25-multi-tenant-data-layer P01 | 2min | 3 tasks | 17 files |
+| Phase 25 P02 | 11min | 3 tasks | 15 files |
 
 ## Accumulated Context
 
@@ -74,6 +75,9 @@ Recent decisions affecting current work:
 - Phase 25 will treat Valibot as mandatory for new migrated-stack code without rewriting all legacy Zod contracts in the same phase.
 - [Phase 25]: Valibot is mandatory for all new migrated-stack validation artifacts in @khanect/data-layer; zero Zod imports allowed
 - [Phase 25]: @khanect/data-layer depends only on valibot + react-query; DataLayerRuntime interface establishes the shared tenant+schedule boundary
+- [Phase 25]: Separate vitest.config.ts from vite.config.ts to avoid tanstackStart router plugin conflict in tests
+- [Phase 25]: inputValidator() (not validator()) is the correct TanStack Start v1.167 server function chain method
+- [Phase 25]: Tenant context in middleware cast via 'unknown as' for pragmatic type safety without complex generics threading
 
 ### Pending Todos
 
@@ -86,6 +90,6 @@ Recent decisions affecting current work:
 
 ## Session Continuity
 
-Last session: 2026-03-26T08:03:35.530Z
-Stopped At: Completed 25-01-PLAN.md
+Last session: 2026-03-26T08:25:26.626Z
+Stopped At: Completed 25-02-PLAN.md
 Resume file: None
