@@ -5,7 +5,7 @@
  * the injected `DataLayerRuntime` so the same builders work on web and mobile.
  */
 
-import type { QueryOptions } from '@tanstack/react-query'
+import { queryOptions } from '@tanstack/react-query'
 import { tenantKeys } from '../query/keys.js'
 import type { DataLayerRuntime } from '../runtime/types.js'
 import type { TenantSession } from '../contracts/tenant.js'
@@ -16,12 +16,10 @@ import type { TenantSession } from '../contracts/tenant.js'
  *
  * Caches for 30 seconds; stale sessions are re-fetched in the background.
  */
-export function tenantSessionQueryOptions(
-  runtime: DataLayerRuntime,
-): QueryOptions<TenantSession | null> {
-  return {
+export function tenantSessionQueryOptions(runtime: DataLayerRuntime) {
+  return queryOptions<TenantSession | null>({
     queryKey: tenantKeys.session(),
     queryFn: () => runtime.tenant.getSession(),
     staleTime: 30_000,
-  }
+  })
 }

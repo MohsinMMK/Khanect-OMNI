@@ -5,7 +5,7 @@
  * the injected `DataLayerRuntime` so the same builders work on web and mobile.
  */
 
-import type { MutationOptions, QueryOptions } from '@tanstack/react-query'
+import { queryOptions, type MutationOptions } from '@tanstack/react-query'
 import { scheduleKeys } from '../query/keys.js'
 import type { DataLayerRuntime, ScheduleWindowResult } from '../runtime/types.js'
 import type {
@@ -24,12 +24,12 @@ import type {
 export function scheduleWindowQueryOptions(
   runtime: DataLayerRuntime,
   input: ScheduleWindowInput,
-): QueryOptions<ScheduleWindowResult> {
-  return {
+) {
+  return queryOptions<ScheduleWindowResult>({
     queryKey: scheduleKeys.window(input),
     queryFn: () => runtime.schedule.listWindow(input),
     staleTime: 30_000,
-  }
+  })
 }
 
 /**
@@ -39,12 +39,12 @@ export function scheduleWindowQueryOptions(
 export function scheduleFormOptionsQueryOptions(
   runtime: DataLayerRuntime,
   tenantId: string,
-): QueryOptions<ScheduleFormOptions> {
-  return {
+) {
+  return queryOptions<ScheduleFormOptions>({
     queryKey: scheduleKeys.formOptions(tenantId),
     queryFn: () => runtime.schedule.listFormOptions(tenantId),
     staleTime: 60_000,
-  }
+  })
 }
 
 /**

@@ -6,6 +6,12 @@ import {
 } from '@tanstack/react-router'
 import type { ReactNode } from 'react'
 import { TanStackRouterDevtools } from '@tanstack/router-devtools'
+import { QueryClientProvider } from '@tanstack/react-query'
+import { createDataLayerQueryClient } from '@khanect/data-layer'
+
+// Singleton QueryClient shared across the entire web-vite surface.
+// createDataLayerQueryClient() applies project-standard staleTime and gcTime.
+const queryClient = createDataLayerQueryClient()
 
 export const Route = createRootRoute({
   head: () => ({
@@ -26,8 +32,10 @@ export const Route = createRootRoute({
 function RootComponent() {
   return (
     <RootDocument>
-      <Outlet />
-      <TanStackRouterDevtools />
+      <QueryClientProvider client={queryClient}>
+        <Outlet />
+        <TanStackRouterDevtools />
+      </QueryClientProvider>
     </RootDocument>
   )
 }

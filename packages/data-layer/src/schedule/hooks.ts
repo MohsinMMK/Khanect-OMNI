@@ -8,6 +8,7 @@
 import {
   useMutation,
   useQuery,
+  type UndefinedInitialDataOptions,
   type UseMutationResult,
   type UseQueryResult,
 } from '@tanstack/react-query'
@@ -39,7 +40,9 @@ export function useScheduleWindowQuery(
   runtime: DataLayerRuntime,
   input: ScheduleWindowInput,
 ): UseQueryResult<ScheduleWindowResult> {
-  return useQuery(scheduleWindowQueryOptions(runtime, input))
+  return useQuery(
+    scheduleWindowQueryOptions(runtime, input) as UndefinedInitialDataOptions<ScheduleWindowResult>,
+  )
 }
 
 /**
@@ -52,7 +55,9 @@ export function useScheduleFormOptionsQuery(
   runtime: DataLayerRuntime,
   tenantId: string,
 ): UseQueryResult<ScheduleFormOptions> {
-  return useQuery(scheduleFormOptionsQueryOptions(runtime, tenantId))
+  return useQuery(
+    scheduleFormOptionsQueryOptions(runtime, tenantId) as UndefinedInitialDataOptions<ScheduleFormOptions>,
+  )
 }
 
 /**

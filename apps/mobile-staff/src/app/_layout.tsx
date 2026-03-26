@@ -7,6 +7,7 @@ import { ActivityIndicator, View } from 'react-native';
 import { useAuthStore } from '../stores/authStore';
 import { startStaffSyncWorker, stopStaffSyncWorker } from '../lib/sync/worker';
 import { resolveStaffAuthRedirect } from '../lib/auth/route-guard';
+import { QueryProvider } from '../components/providers/QueryProvider';
 
 export default function RootLayout() {
   const pathname = usePathname();
@@ -47,9 +48,11 @@ export default function RootLayout() {
   }
 
   return (
-    <SafeAreaProvider>
-      <StatusBar style="auto" />
-      <Slot />
-    </SafeAreaProvider>
+    <QueryProvider>
+      <SafeAreaProvider>
+        <StatusBar style="auto" />
+        <Slot />
+      </SafeAreaProvider>
+    </QueryProvider>
   );
 }
