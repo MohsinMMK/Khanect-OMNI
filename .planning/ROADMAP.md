@@ -144,6 +144,18 @@ The active milestone is v3.0, which migrates the web surface to TanStack Start +
 **Plans**: 4 plans (all complete)
 **Completed**: 2026-03-26
 
+### Phase 26: File-Based Routing
+**Goal**: Migrate all 42+ page routes from Next.js to TanStack Start file-based routing with full data layers, replacing the 525-line edge middleware with beforeLoad guards and server functions
+**Depends on**: Phase 25
+**Requirements**: TBD
+**Success Criteria** (what must be TRUE):
+  1. All 42+ routes render correctly in TanStack Start with file-based routing
+  2. Auth/role gating uses beforeLoad hooks exclusively — no edge middleware
+  3. Each route has its complete data layer (server functions, data-layer hooks, loaders)
+  4. Layout routes use pathless nesting: _authenticated → role layouts → leaf routes
+  5. Platform admin routes are isolated under _platform layout (separate from _authenticated)
+  6. Code splitting: layout routes eager-loaded, leaf routes use .lazy()
+
 ## Progress
 
 | Phase | Milestone | Plans Complete | Status | Completed |
