@@ -19,6 +19,7 @@ export default defineConfig({
     alias: {
       '@': path.resolve(__dirname, './src'),
       '~': path.resolve(__dirname, './app'),
+      '@khanect/data-layer': path.resolve(__dirname, '../../packages/data-layer/src/index.ts'),
     },
   },
   server: {

@@ -1,12 +1,13 @@
-import { createFileRoute, Outlet, redirect } from '@tanstack/react-router'
+import { createFileRoute, Outlet } from '@tanstack/react-router'
+import { getTenantSessionServerFn } from '../lib/server-fns/tenant'
 
 export const Route = createFileRoute('/_authenticated')({
   beforeLoad: async () => {
-    // Mock auth check - will be replaced with real auth
-    const isAuthenticated = true
-    if (!isAuthenticated) {
-      throw redirect({ to: '/login' })
-    }
+    // Resolve the authenticated tenant session on the server.
+    // getTenantSessionServerFn throws a redirect to /login when the user
+    // is not authenticated — no mock auth remains here.
+    const session = await getTenantSessionServerFn()
+    return { session }
   },
   component: AuthenticatedLayout,
 })
