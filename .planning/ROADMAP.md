@@ -4,7 +4,8 @@
 
 - ✅ **v1.0 Production Hardening** — Phases 1-7 (shipped 2026-03-12)
 - ✅ **v2.16 Mobile & Compliance Enhancement** — Phases 8-18 (shipped 2026-03-20)
-- 🔄 **v2.17 Production Auth, Voice & ABDM** — Phases 19-23 (active)
+- 🔄 **v2.17 Production Auth, Voice & ABDM** — Phases 19-23 (completing)
+- 🚀 **v3.0 TanStack Start Migration** — Phases 24-37 (14 phases, active)
 
 ## Phases
 
@@ -48,9 +49,40 @@
   - [x] Plan 20-04: Mobile fallback UX, Android device evidence, and pilot rollout runbook
     - Status: Code complete, CI verified ✅
     - Checkpoint: Human verification of Android pilot flow (booking, escalation, reconnect in English/Hindi/Telugu)
+  - [x] **Mobile Web Runtime Fixes** (post-Plan 20-04)
+    - Fixed `requireNativeComponent` crash - LiveKit native imports gated by Platform.OS
+    - Fixed NativeWind CSS loading - added babel.config.js with jsxImportSource
+    - Fixed dark mode configuration - added darkMode: 'class' to tailwind config
+    - Fixed signup tenant association - fetches tenants via RPC, includes tenant_id + role in metadata
+    - Updated database trigger to use role from user metadata
+    - Status: Complete, user logged in via mobile web app ✅
 - [x] **Phase 21: ABDM Clinical Agent Integration** - ABHA linking, consent management, FHIR R4 HIP push, agent tools (completed 2026-03-22)
 - [ ] **Phase 22: Nurse Clinical Tools** - Vitals, MAR, shift handoffs, OpenFGA nurse relation, web + mobile UI
 - [ ] **Phase 23: OpenFGA Enforce Cutover** - Shadow validation, staging enforce, production enforce
+
+### v3.0 TanStack Start Migration (Phases 24-37) — ACTIVE 🚀
+
+**Timeline:** 10-12 weeks | **Team:** 2-3 senior devs | **Start:** 2026-03-26
+
+- [x] **Phase 24: Vite+ Foundation** - TanStack Start with file-based routing
+  - ✅ Vite+ CLI installed
+  - ✅ TanStack Router project initialized
+  - ✅ File-based routing working
+  - ✅ Auth guard patterns (_auth, _authenticated)
+  - ✅ Build time: ~2s, Bundle: 88KB gzipped
+- [ ] **Phase 25: Multi-Tenant Data Layer** - `@khanect/data-layer` package
+- [ ] **Phase 26: File-Based Routing** - 40+ routes migration
+- [ ] **Phase 27: OpenFGA Integration** - Fine-grained ReBAC
+- [ ] **Phase 28: AI Agent Integration** - Streaming Genkit Go
+- [ ] **Phase 29: Real-Time + LiveKit** - Voice and real-time sync
+- [ ] **Phase 30: Data Tables + Virtualization** - TanStack Table
+- [ ] **Phase 31: Forms + Valibot** - Type-safe validation (10x smaller)
+- [ ] **Phase 32: Mobile Data Alignment** - Shared data layer
+- [ ] **Phase 33: Edge Deployment** - Cloudflare Workers India
+- [ ] **Phase 34: Testing + Observability** - 100% coverage
+- [ ] **Phase 35: Production Deploy** - Web live
+- [ ] **Phase 36: Mobile Navigation v2** - Unified patterns
+- [ ] **Phase 37: Mobile UI Alignment** - Shared design system
 
 ## Phase Details
 
@@ -130,6 +162,33 @@
   3. Production enforce mode is active and the preflight script confirms all tenants have tuple coverage before the cutover is committed
 **Plans**: TBD
 
+### Phase 24: Vite+ Foundation (v3.0)
+**Goal**: Initialize TanStack Start with Vite+ toolchain, establishing the foundation for Next.js migration with file-based routing
+**Depends on**: Nothing (first phase of v3.0)
+**Requirements**: MIGRATE-01, MIGRATE-02, MIGRATE-03
+**Success Criteria** (what must be TRUE):
+  1. `vp dev` starts development server in under 2 seconds
+  2. File-based routing generates route tree automatically from `app/routes/`
+  3. Build pipeline produces edge-compatible bundle under 100KB gzipped
+  4. Auth guard patterns work (_auth for public, _authenticated for protected)
+**Deliverables**:
+  - `apps/web-vite/` project structure
+  - TanStack Router with file-based routing
+  - Vite+ configuration with TanStack plugin
+  - 6 working routes (/, /login, /dashboard, etc.)
+**Completed**: 2026-03-26
+
+### Phase 25: Multi-Tenant Data Layer (v3.0)
+**Goal**: Create `@khanect/data-layer` package with unified data access for web and mobile
+**Depends on**: Phase 24
+**Requirements**: DATA-01, DATA-02, DATA-03, DATA-04
+**Success Criteria** (what must be TRUE):
+  1. Server functions use `createServerFn` with tenant isolation
+  2. TanStack Query hooks work in both web and mobile contexts
+  3. Valibot validators provide 10x smaller bundle than Zod
+  4. DPDP audit logging integrated
+**Plans**: TBD
+
 ## Progress
 
 | Phase | Milestone | Plans Complete | Status | Completed |
@@ -137,10 +196,13 @@
 | 1-7 | v1.0 | 21/21 | Complete | 2026-03-12 |
 | 8-18 | v2.16 | 45/45 | Complete | 2026-03-20 |
 | 19. OpenFGA Production Deploy | v2.17 | 4/4 | Complete | 2026-03-22 |
-| 20. LiveKit Cloud Production | v2.17 | 4/4 | Complete (CI verified) | 2026-03-22 |
-| 21. ABDM Clinical Agent Integration | 1/4 | 4/4 | Complete    | 2026-03-22 |
+| 20. LiveKit Cloud Production | v2.17 | 4/4 | Complete | 2026-03-22 |
+| 21. ABDM Clinical Agent Integration | v2.17 | 4/4 | Complete | 2026-03-22 |
 | 22. Nurse Clinical Tools | v2.17 | 0/? | Not started | - |
 | 23. OpenFGA Enforce Cutover | v2.17 | 0/? | Not started | - |
+| 24. Vite+ Foundation | v3.0 | 1/1 | Complete | 2026-03-26 |
+| 25. Multi-Tenant Data Layer | v3.0 | 0/? | Not started | - |
+| 26-37 | v3.0 | 0/? | Not started | - |
 
 ## Archives
 

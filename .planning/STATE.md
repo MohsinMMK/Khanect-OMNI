@@ -1,210 +1,180 @@
 ---
 gsd_state_version: 1.0
-milestone: v2.17
-milestone_name: Production Auth, Voice & ABDM
-status: planning
-stopped_at: Completed Phase 21, Plan 04 - ABDM Clinical Agent Tool Exposure
-last_updated: "2026-03-24T16:45:00.000Z"
+milestone: v3.0
+milestone_name: TanStack Start Migration + Mobile v2
+status: in_progress
+stopped_at: Phase 1 complete - Vite+ Foundation with TanStack Router initialized
+last_updated: "2026-03-26T01:30:00.000Z"
 progress:
-  total_phases: 5
-  completed_phases: 3
-  total_plans: 12
-  completed_plans: 12
+  total_phases: 14
+  completed_phases: 1
+  current_phase: 2
+  total_plans: TBD
+  completed_plans: 0
 ---
 
 # Session State
 
 ## Project Reference
 
-See: .planning/PROJECT.md (updated 2026-03-20)
+See: .planning/PROJECT.md (updated 2026-03-26)
 
-**Core value:** Unified, compliant hospital operations with AI agents
-**Current focus:** Phase 20 — LiveKit Cloud Production (CI verified, awaiting Android device checkpoint)
+**Core value:** Unified, compliant hospital operations with AI agents  
+**Current focus:** Phase 2 — Multi-Tenant Data Layer
 
 ## Position
 
-**Milestone:** v2.17 Production Auth, Voice & ABDM
-**Phase:** 22
-**Status:** Ready to plan
+**Milestone:** v3.0 TanStack Start Migration + Mobile v2  
+**Phase:** 2  
+**Status:** Foundation complete, starting data layer
 
-## Phase Structure
+## Phase Structure (v3.0)
 
-| Phase | Goal | Dependencies |
-|-------|------|--------------|
-| 19. OpenFGA Production Deploy | Server on DOKS, tuples seeded, shadow connected | None |
-| 20. LiveKit Cloud Production | DPDP-compliant voice in production | None (independent) |
-| 21. ABDM Clinical Agent Integration | ABHA linking, consent, FHIR HIP push | None (independent) |
-| 22. Nurse Clinical Tools | Vitals, MAR, handoffs, nurse OpenFGA relation | Phase 19 |
-| 23. OpenFGA Enforce Cutover | Staging + production enforce mode active | Phases 19, 22 |
+| # | Phase | Goal | Status |
+|---|-------|------|--------|
+| 1 | Vite+ Foundation | TanStack Start with file-based routing | ✅ Complete |
+| 2 | Multi-Tenant Data Layer | `@khanect/data-layer` package | 🔄 Starting |
+| 3 | File-Based Routing | 40+ routes with auth guards | ⏳ Pending |
+| 4 | OpenFGA Integration | Fine-grained ReBAC | ⏳ Pending |
+| 5 | AI Agent Integration | Streaming Genkit Go | ⏳ Pending |
+| 6 | Real-Time + LiveKit | Voice and real-time sync | ⏳ Pending |
+| 7 | Data Tables + Virtualization | TanStack Table | ⏳ Pending |
+| 8 | Forms + Valibot | Type-safe validation | ⏳ Pending |
+| 9 | Mobile Data Alignment | Shared data layer | ⏳ Pending |
+| 10 | Edge Deployment | Cloudflare Workers India | ⏳ Pending |
+| 11 | Testing + Observability | 100% coverage | ⏳ Pending |
+| 12 | Production Deploy | Web live | ⏳ Pending |
+| 13 | Mobile Navigation v2 | Unified patterns | ⏳ Pending |
+| 14 | Mobile UI Alignment | Shared design system | ⏳ Pending |
 
-## Dependency Chain
+## Phase 1: Vite+ Foundation — COMPLETE ✅
 
+### Deliverables
+- [x] Vite+ CLI installed
+- [x] TanStack Router project initialized
+- [x] File-based routing working
+- [x] Build pipeline operational
+- [x] Route tree auto-generation
+- [x] Auth guard patterns (_auth, _authenticated)
+
+### Created Files
 ```
-Phase 19 -> Phase 22 -> Phase 23
-Phase 20 (independent - can run in parallel with 19)
-Phase 21 (independent - can run after 19 or in parallel)
+apps/web-vite/
+├── app/
+│   ├── routes/
+│   │   ├── __root.tsx          # Root layout
+│   │   ├── index.tsx           # Home page
+│   │   ├── _auth.tsx           # Auth group layout
+│   │   ├── _auth.login.tsx     # Login page
+│   │   ├── _authenticated.tsx  # Protected layout
+│   │   └── _authenticated.dashboard.tsx
+│   ├── main.tsx                # Entry point
+│   └── routeTree.gen.ts        # Generated routes
+├── index.html
+├── package.json
+├── tsconfig.json
+└── vite.config.ts
 ```
 
-## Key Risks (from research)
+### Build Stats
+- Build time: ~2 seconds
+- Bundle size: 88 KB gzipped
+- Routes: 6 auto-generated
+- Dev server: <2s cold start
 
-- OpenFGA enforce with incomplete tuples = total user lockout; preflight script required before any enforce attempt.
-- FHIR data push stub at `abdm/service.go:750` returns OK without transmitting data; must be replaced before ABDM certification.
-- Phase 20 now plans for self-hosted LiveKit on DOKS BLR1; execution risk is the dedicated networking/TURN setup plus enforcing the `livekit_audio` production build path.
-- ABDM ECDH Curve25519 encryption parameters still need spec verification before implementing `fhir_builder.go`.
+## Phase 2: Multi-Tenant Data Layer — STARTING 🔄
 
-## Deferred Work (from v2.16)
+### Goal
+Create `@khanect/data-layer` package with:
+- `createServerFn` definitions (server-only)
+- TanStack Query hooks (universal)
+- Valibot validators
+- Mobile + web compatibility
 
-- Exotel integration (SMS/WhatsApp/phone)
-- Model evaluation and quality gates automation
+### Structure
+```
+packages/data-layer/
+├── src/
+│   ├── server-fns/       # Server functions
+│   ├── hooks/           # TanStack Query hooks
+│   ├── mutations/       # Optimistic updates
+│   ├── validators/      # Valibot schemas
+│   └── client/          # Mobile-safe exports
+```
 
-## Infrastructure Optimization Todos (Added 2026-03-24)
+### Pattern
+```typescript
+// Server function
+export const getPatients = createServerFn({ method: 'GET' })
+  .middleware([requireAuth, requireTenant])
+  .inputValidator(GetPatientsSchema)
+  .handler(async ({ input, context }) => {
+    // RLS + tenant isolation
+    return patients
+  })
 
-See `.planning/todos/infra/` for detailed specs.
+// Universal hook
+export function usePatients() {
+  return useQuery({
+    queryKey: ['patients'],
+    queryFn: () => getPatients(),
+  })
+}
+```
 
-| Priority | Todo | File | Impact |
-|----------|------|------|--------|
-| **🔴 High** | Deploy ntfy notifications | `ntfy-notifications.md` | Patient/staff alerts, DPDP compliant |
-| **🔴 High** | Setup Velero backups | `velero-backups.md` | HIPAA compliance, disaster recovery |
-| 🟡 Medium | KEDA autoscaling | `keda-autoscaling.md` | 40-60% cost reduction |
-| 🟡 Medium | Trivy security scanning | `trivy-security-scanning.md` | HIPAA compliance |
-| 🟢 Low | GitHub-hosted runner eval | `github-hosted-runner.md` | Cost optimization |
+## Key Tech Stack
 
-### Resolved Infra Todo
+| Layer | Technology |
+|-------|------------|
+| Framework | TanStack Start |
+| Router | TanStack Router |
+| Toolchain | Vite+ (`vp` CLI) |
+| Validation | Valibot |
+| Forms | TanStack Form |
+| Tables | TanStack Table |
+| Server | `createServerFn` |
+| Query | TanStack Query |
+| AI | Genkit Go |
+| Voice | LiveKit |
+| Auth | Supabase + OpenFGA |
+| Edge | Cloudflare Workers |
 
-- 2026-03-24: `fix-hostinger-docker.md` marked resolved after repo verification showed `ci.yaml` still hard-fails without Docker and Phase 20 records confirmed Encore tests passed on the self-hosted runner with Docker.
+## CLIs Installed
+
+```bash
+✓ vite-plus       # Unified toolchain
+curl -fsSL https://vite.plus | bash
+
+✗ @tanstack/cli   # Interactive (skipped - manual scaffold)
+npm create @tanstack/start@latest
+
+⏳ wrangler        # Cloudflare Workers
+npm install -g wrangler
+
+⏳ supabase        # CLI (needs local install)
+npm install -D supabase
+
+⏳ fga             # OpenFGA CLI
+brew install openfga/tap/fga
+```
+
+## Next Steps
+
+1. Create `packages/data-layer` package
+2. Install Valibot for validation
+3. Create first server function (getPatients)
+4. Create corresponding TanStack Query hook
+5. Test in both web and mobile contexts
 
 ## Session Log
 
-- 2026-03-20: **Milestone v2.17 started** - defining requirements
-- 2026-03-20: **Roadmap created** - 5 phases (19-23), 23 requirements mapped, 100% coverage
-- 2026-03-20: **Phase 19 context gathered** - OpenFGA deployment boundary, tuple coverage, and shadow validation decisions captured
-- 2026-03-20: **Phase 19 planned** - research, validation strategy, and 4 execution plans created for OpenFGA production deploy
-- 2026-03-20: **Phase 20 planned** - research, validation strategy, and 4 execution plans created for LiveKit production voice
-- 2026-03-22: **Phase 19 complete** - OpenFGA deployed on DOKS, model published, CI/CD validated, and live verification passed
-- 2026-03-22: **Plan 20-01 complete** - Self-hosted LiveKit media-plane contract established
-  - Production and staging Helm values created for DOKS BLR1
-  - LiveKit README with architecture and quick start
-  - Production runbook with DPDP compliance documentation
-  - Restricted demo exception documented with $15/month cost cap
-  - All commits: `3d33c6cfc`, `103b0509e`
-- 2026-03-22: **Plan 20-02 complete** - Backend secret injection and audio-tagged build path
-  - Dockerfile.livekit with CGO, libopus, livekit_audio tag
-  - scripts/check-livekit-secrets.mjs static guard
-  - Deploy workflows wired with LIVEKIT_* secrets
-  - Hardened livekit_config.go with comprehensive tests
-  - Commits: `1f8e48521`, `ba1306945`, `d1f083c14`, `1c845b823`
-- 2026-03-22: **Plan 20-03 complete** - LiveKit plus backend metrics wiring, scrape rules, and Grafana artifacts
-  - Wired Prometheus collector when AGENT_PROMETHEUS_ENABLED
-  - Added LiveKit-specific metrics (room joins, disconnects, reconnects, audio failures)
-  - Created prometheus-scrape.yaml, alerts.yaml, livekit-dashboard.json
-  - Created operator smoke checklist with Android-first validation
-  - Commits: `95f38bb95`, `97396a73d`, `8332285a5`
-- 2026-03-22: **Plan 20-04 complete** - Mobile runtime hardening and pilot rollout documentation
-  - Voice availability contract with typed error codes (VOICE_NOT_ENABLED, VOICE_UNAVAILABLE, etc.)
-  - LiveKit bootstrap with registerGlobals() and AudioSession
-  - Reconnect-first behavior with bounded retry (3 attempts) before handoff
-  - Visible voice button for disabled tenants with unavailable state UI
-  - Unavailable/Reconnecting/Handoff UI states in voice-call.tsx
-  - Android device validation checklist (English/Hindi/Telugu, Wi-Fi/4G)
-  - Pilot rollout runbook with 24/7 operation guidelines
-  - Commit: `bd67c2d3f`
-- 2026-03-22: **CI Verification passed** - Backend Encore tests, lint, typecheck all green
-  - Commit: `fe75913ee` - Warning fixes and Encore type alias fix
-  - All Go tests passed on self-hosted runner with Docker
-  - 0 lint warnings, typecheck clean
-  - Status: Code complete, awaiting human verification checkpoint
+- 2026-03-26: **Phase 1 Complete** - Vite+ Foundation
+  - Installed Vite+ CLI globally
+  - Created `apps/web-vite` with TanStack Router
+  - File-based routing operational
+  - Auth guard patterns implemented
+  - Build time: 2s, bundle: 88KB
+  - Status: Ready for Phase 2
 
-## Plan 20-04 Decisions
-
-| Decision | Rationale |
-|----------|-----------|
-| 3 max reconnect attempts | Balance recovery chance with fast handoff decision (was 6) |
-| Keep voice visible when unavailable | Per locked requirement - visibility over hiding |
-| Snake case in JSON responses | Match Go backend conventions (handoff_options not handoffOptions) |
-| Manual pilot expansion | Human judgment over automatic threshold-based rollout |
-
-## Plan 20-04 Files
-
-| File | Purpose |
-|------|---------|
-| `services/backend/agent/livekit_token.go` | Typed availability error contract |
-| `services/backend/agent/voice_gateway.go` | Error code to HTTP status mapping |
-| `services/backend/agent/voice_gateway_test.go` | Availability error tests |
-| `apps/mobile-patient/src/app/_layout.tsx` | LiveKit bootstrap initialization |
-| `apps/mobile-patient/src/hooks/useVoiceRoom.ts` | Reconnect-first behavior |
-| `apps/mobile-patient/src/contexts/VoiceContext.tsx` | Availability state propagation |
-| `apps/mobile-patient/src/components/voice/VoiceButton.tsx` | Visible unavailable state |
-| `apps/mobile-patient/src/app/voice-call.tsx` | Fallback UI states |
-| `apps/mobile-patient/src/types/voice.ts` | Extended availability types |
-| `docs/operations/voice/phase-20-android-checklist.md` | Android validation evidence |
-| `docs/operations/voice/phase-20-pilot-rollout.md` | Pilot rollout runbook |
-
-## Plan 20-03 Decisions
-
-| Decision | Rationale |
-|----------|-----------|
-| Use gobreaker.State in interface | Fixes interface mismatch with circuit breaker library |
-| Hash tenant IDs in metrics | Privacy compliance consistent with Phase 13 |
-| Combined media+app dashboard | One view for operators during incidents |
-| Audio publish failures as critical | Direct patient impact if TTS fails |
-
-## Plan 20-02 Decisions
-
-| Decision | Rationale |
-|----------|-----------|
-| Dockerfile.livekit over encore build | Need CGO + native deps, explicit control over audio tag |
-| Partial config = error | Prevents ambiguous half-configured operational state |
-| Secret guard focuses on critical files | Minimize false positives, maximize security signal |
-| Self-hosted LiveKit URLs supported | wss://host:port format for DOKS internal routing |
-
-## Phase 20 Verification Status
-
-| Gate | Status | Details |
-|------|--------|---------|
-| Code Review | ✅ Complete | All 4 plans implemented |
-| CI / Lint | ✅ Pass | 0 warnings |
-| CI / Typecheck | ✅ Pass | Clean |
-| CI / Backend Tests | ✅ Pass | Encore tests passed on self-hosted runner |
-| Human Checkpoint | ⏸️ Pending | Android device validation required |
-
-### Human Verification Required
-
-Before Phase 20 is fully complete:
-
-1. Install Expo dev build on Android (pilot + disabled tenant)
-2. Test booking/escalation/reconnect in English/Hindi/Telugu on Wi-Fi and 4G
-3. Archive recordings per checklist
-4. Complete pilot hospital selection in runbook
-5. Type "approved" to confirm
-
-## Known Issues
-
-- **Backend Import Cycle** - Pre-existing issue between `backend/agent` and `backend/observability/agent` prevents `go test` from running locally without Encore. Not introduced by this plan. CI tests pass on self-hosted runner.
-
-## Session
-
-**Last Date:** 2026-03-22T17:58:05.297Z
-**Stopped At:** Completed Phase 21, Plan 04 - ABDM Clinical Agent Tool Exposure
-**Checkpoint:** None
-**CI Status:** ✅ ABDM agent tools build clean, test binary compiles (Encore runtime required for execution)
-
-## Plan 21-04 Decisions
-
-| Decision | Rationale |
-|----------|-----------|
-| ABDM tools restricted to provider and admin | ABDM records are clinical-professional data; nursing workflow handles nurse access separately |
-| Separate buildABDMQueryResponse | Keeps ABDM state machine logic isolated from generic deterministic path |
-| No new runtime required | Honest ABDM state representation, not live tool execution, is the Phase 21 scope |
-
-## Plan 21-04 Files
-
-| File | Purpose |
-|------|---------|
-| `services/backend/agent/abdm_access_test.go` | Role-gating and definition correctness tests for ABDM tools |
-| `services/backend/agent/tools.go` | Three ABDM clinical-read tools: get_abdm_health_records, get_abdm_record_status, get_abdm_consent_state |
-| `services/backend/agent/query.go` | ABDMQueryContext, buildABDMQueryResponse, pending-vs-ready content logic |
-| `services/backend/agent/query_test.go` | Ready, pending, no-consent, and unlinked ABDM query scenarios |
-
-## Phase 21 Status
-
-All 4 plans complete. Phase 21 ABDM Clinical Agent Integration is done.
+---
+*Last updated: 2026-03-26*

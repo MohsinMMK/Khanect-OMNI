@@ -1,5 +1,47 @@
 # Milestones
 
+## v3.0: TanStack Start Migration + Mobile v2 (Active: 2026-03-26)
+
+**Status:** In Progress  
+**Phases:** 24-37 (14 phases) | **Timeline:** 10-12 weeks  
+**Team:** 2-3 senior developers
+
+**Goal:** Complete architectural migration from Next.js 16.2 to TanStack Start with Vite+, enabling edge deployment, unified data layer across web and mobile, and AI agent streaming. Includes full mobile app rewrite with shared navigation and design system.
+
+**Key Technologies:**
+- TanStack Start + TanStack Router
+- Vite+ unified toolchain
+- Valibot (10x smaller than Zod)
+- TanStack Table + Virtual
+- Cloudflare Workers (India edge)
+- Unified `@khanect/data-layer` package
+
+**Phases:**
+1. ✅ Phase 24: Vite+ Foundation — COMPLETE (2026-03-26)
+2. 🔄 Phase 25: Multi-Tenant Data Layer — STARTING
+3. ⏳ Phase 26: File-Based Routing — 40+ routes
+4. ⏳ Phase 27: OpenFGA Integration — Fine-grained ReBAC
+5. ⏳ Phase 28: AI Agent Integration — Streaming Genkit Go
+6. ⏳ Phase 29: Real-Time + LiveKit — Voice and sync
+7. ⏳ Phase 30: Data Tables + Virtualization
+8. ⏳ Phase 31: Forms + Valibot
+9. ⏳ Phase 32: Mobile Data Alignment
+10. ⏳ Phase 33: Edge Deployment — Cloudflare India
+11. ⏳ Phase 34: Testing + Observability
+12. ⏳ Phase 35: Production Deploy
+13. ⏳ Phase 36: Mobile Navigation v2
+14. ⏳ Phase 37: Mobile UI Alignment
+
+**Deliverables:**
+- `apps/web-vite/` — New web app (TanStack Start)
+- `packages/data-layer/` — Unified data access
+- `packages/design-system/` — Shared UI components
+- `packages/mobile-shared/` — Mobile navigation v2
+- Edge deployment on Cloudflare Workers
+- 100% test coverage with unified tooling
+
+---
+
 ## v2.16 Mobile & Compliance Enhancement (Shipped: 2026-03-20)
 
 **Phases:** 1-18 (17 active + 1 deferred) | **Plans:** 45 | **Commits:** 316
