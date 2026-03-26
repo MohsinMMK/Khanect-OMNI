@@ -1,5 +1,39 @@
 # Project Milestones: Khanect Omni Health
 
+## v3.0 TanStack Start Migration + Mobile v2 (In Progress)
+
+**Goal:** Migrate web surface from Next.js to TanStack Start + Vite+, establish shared data layer, and align mobile architecture.
+
+**Phases:** 24-37 (14 phases planned)
+
+**Completed so far:**
+- Phase 24: Vite+ Foundation — TanStack Start initialized with file-based routing (2026-03-26)
+- Phase 25: Multi-Tenant Data Layer — `@khanect/data-layer` package with shared hooks, Valibot contracts, tenant-safe server functions, and mobile runtime factory (2026-03-26)
+
+**Progress:** 4 of 14 phases complete (Phases 24-25), 5 plans total
+**Next:** Phase 26 — File-Based Routing (40+ routes migration)
+
+---
+
+## v2.17 Production Auth, Voice & ABDM (Carryover)
+
+**Status:** Paused — code complete for Phases 19-21, verification pending. Phases 22-23 not started.
+
+**Phases completed:** 19-21 (12 plans, code done — manual/external verification pending)
+**Phases remaining:** 22 (Nurse Clinical Tools), 23 (OpenFGA Enforce Cutover)
+
+**Key accomplishments:**
+- OpenFGA production deploy infrastructure ready (Phase 19)
+- LiveKit Cloud production code and config complete (Phase 20, device testing pending)
+- ABDM Clinical Agent integration code complete (Phase 21, external callback verification pending)
+
+**Blockers:**
+- Phase 20: Physical device voice testing needed
+- Phase 21: ABDM sandbox credentials needed for callback verification
+- Phase 22-23: Not started, depend on Phase 19 completion evidence
+
+---
+
 ## v2.16 Mobile & Compliance Enhancement (Shipped: 2026-03-20)
 
 **Delivered:** Voice, agent, mobile compliance, and self-hosted data-platform capabilities for the hospital operations stack.

@@ -23,7 +23,8 @@ Client (web/mobile) -> /api/trpc -> tRPC routers -> service modules (lib/) -> Su
                                       \-> /api/ai/* compatibility endpoints on the Go agent service
 ```
 
-- **Web:** Next.js 16.2.0 (`apps/web/`) with React 19.2.4
+- **Web (current):** Next.js 16.2.0 (`apps/web/`) with React 19.2.4
+- **Web (migrating):** TanStack Start + Vite+ (`apps/web-vite/`) — v3.0 migration target with `@khanect/data-layer`
 - **Mobile:** Expo 55 / React Native 0.83.2 — patient (`apps/mobile-patient/`) + staff (`apps/mobile-staff/`)
 - **Backend:** Go 1.24.1 modular monolith with Encore.go v1.52.1 (`services/backend/`)
 - **AI:** Go `agent` service (`services/backend/agent/`) using Genkit v1.4.0, LiveKit voice gateway (`server-sdk-go/v2`)
@@ -47,6 +48,11 @@ Client (web/mobile) -> /api/trpc -> tRPC routers -> service modules (lib/) -> Su
 | Input schemas | `packages/api-client/src/schemas.ts` |
 | Mobile contract | `packages/api-client/src/mobile-contract.ts` |
 | Shared package | `packages/shared/` — validators, env loaders, constants, types, Supabase helpers |
+| Data layer | `packages/data-layer/` — shared tenant-safe hooks, contracts (Valibot), query keys, runtime adapters |
+| Web (migrated) | `apps/web-vite/` — TanStack Start + Vite+ (v3.0 migration target) |
+| Web server fns | `apps/web-vite/app/lib/server-fns/` — tenant-safe `createServerFn` with middleware |
+| Web server data | `apps/web-vite/app/lib/server/` — Supabase query helpers (server-only) |
+| Migrated-stack guardrail | `scripts/check-migrated-stack-validators.mjs` — no-Zod + middleware coverage |
 | Agent service | `services/backend/agent/` (40 Go files + 32 test files) |
 | Voice gateway | `services/backend/agent/livekit_{config,token,agent}.go`, `genkit_voice_pipeline.go` |
 | Agent adapters | `services/backend/{appointments,patients,jobs}/agent_adapter.go` |
@@ -61,15 +67,15 @@ Client (web/mobile) -> /api/trpc -> tRPC routers -> service modules (lib/) -> Su
 
 `auth`, `tenant`, `rbac`, `patients`, `appointments`, `billing`, `inventory`, `reports`, `abdm`, `jobs`, `security`, `observability`, `agent` — each with its own `migrations/` directory.
 
-## Current State (2026-03-25)
+## Current State (2026-03-26)
 
-**Milestone v2.16 complete** — all 18 phases done. All agent types (Triage, Booking, Clinical, Billing, Compliance) implemented with role-based access. LiveKit voice gateway deployed to staging. Mobile patient app has compliance and billing views. Automated compliance alerts and scheduled audits operational. CI/CD optimized (~12 min, NX affected builds).
+**Milestone v3.0 in progress** — TanStack Start Migration + Mobile v2. Phase 24 (Vite+ Foundation) and Phase 25 (Multi-Tenant Data Layer) complete. Next: Phase 26 (File-Based Routing — 40+ routes).
 
-**Mobile Patient App Web Runtime:** Fixed `requireNativeComponent` crash (LiveKit native import gating), NativeWind CSS loading (babel config), and signup tenant association (now fetches `list_signup_tenants()` and includes `tenant_id` + `role` in metadata). Database trigger updated to use role from metadata. Running at http://localhost:8081.
+**Phase 25 deliverables:** `@khanect/data-layer` package with Valibot contracts, TanStack Query hooks, `DataLayerRuntime` interface, web server functions with tenant/audit middleware, mobile runtime factory (`createMobileRuntime`), and anti-regression guardrail script.
 
-**Milestone v2.17 planning** — Production Auth, Voice & ABDM.
+**Prior milestones:** v2.16 shipped (18 phases), v2.17 carryover (Phases 19-21 code-complete, 22-23 not started).
 
-**Super Admin Platform Dashboard complete** — `(platform)` route group with dedicated layout + sidebar, `platform` tRPC router using `superAdminProcedure`, cross-tenant hospital management (CRUD, activate/deactivate), cross-tenant user management, and platform overview stats. Super admin JWT detection via `app_metadata.is_super_admin`. Middleware redirects super admins to `/platform` on login.
+**Super Admin Platform Dashboard complete** — `(platform)` route group with dedicated layout + sidebar, `platform` tRPC router using `superAdminProcedure`, cross-tenant hospital management (CRUD, activate/deactivate), cross-tenant user management, and platform overview stats.
 
 ### Remaining work / blockers
 - **Voice device testing:** Voice flow needs physical device (Expo Go unsupported for WebRTC)
@@ -111,6 +117,7 @@ Client (web/mobile) -> /api/trpc -> tRPC routers -> service modules (lib/) -> Su
 - Some routes intentionally outside OpenFGA surface (`mobile.upload.status`, schedule list endpoints)
 - `packages/api-client` lacks dedicated runtime unit coverage (contract validated via typecheck only)
 - Encore Cloud auto-deploy disabled (manual only); Encore Cloud test env has migration ordering issue (doesn't affect self-hosted)
+- `packages/data-layer` hooks.test.ts has pre-existing TS2352 readonly queryKey casts (runtime tests pass, type-only issue)
 
 ## Secret Management
 
@@ -129,6 +136,7 @@ Client (web/mobile) -> /api/trpc -> tRPC routers -> service modules (lib/) -> Su
 ```bash
 # Development
 pnpm nx run web:dev
+pnpm nx run web-vite:dev
 pnpm nx run mobile-patient:dev
 pnpm nx run mobile-staff:dev
 cd services/backend && encore run
@@ -170,6 +178,7 @@ pnpm --filter @khanect/web run build
 ### Test expectations
 - **web:** 57 Vitest files / 401 tests
 - **web e2e:** 5 Playwright specs (auth, navigation, critical-paths, ABDM intake, ABDM consent) — Chromium, Firefox, WebKit, Mobile Chrome, Mobile Safari
+- **data-layer:** 3 Vitest files / 19 tests
 - **mobile-patient:** 2 files / 6 tests
 - **mobile-staff:** 4 files / 35 tests
 - **shared:** 4 test files
@@ -185,6 +194,7 @@ pnpm --filter @khanect/web run build
 | `scripts/run-go-command.mjs` | Go resolver for backend targets |
 | `scripts/build-hostinger.mjs` | Legacy/manual VPS build helper; not the primary deploy path |
 | `scripts/sync-agent-configs.{sh,ps1}` | Agent config sync (cross-platform) |
+| `scripts/check-migrated-stack-validators.mjs` | Anti-regression: no Zod + middleware coverage in migrated stack |
 
 ## Conventions
 

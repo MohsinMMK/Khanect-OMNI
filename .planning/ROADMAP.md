@@ -141,7 +141,8 @@ The active milestone is v3.0, which migrates the web surface to TanStack Start +
   2. Shared TanStack Query hooks work in web and mobile contexts
   3. Valibot validators replace new Zod usage in the migrated stack
   4. Audit logging and tenant isolation remain intact through the new layer
-**Plans**: 4 plans
+**Plans**: 4 plans (all complete)
+**Completed**: 2026-03-26
 
 ## Progress
 
