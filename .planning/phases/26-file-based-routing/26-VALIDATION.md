@@ -2,7 +2,7 @@
 phase: 26
 slug: file-based-routing
 status: draft
-nyquist_compliant: false
+nyquist_compliant: true
 wave_0_complete: false
 created: 2026-03-26
 ---
@@ -38,12 +38,20 @@ created: 2026-03-26
 
 | Task ID | Plan | Wave | Requirement | Test Type | Automated Command | File Exists | Status |
 |---------|------|------|-------------|-----------|-------------------|-------------|--------|
-| 26-01-01 | 01 | 1 | Layout routes | unit | `vitest run` | ❌ W0 | ⬜ pending |
-| 26-01-02 | 01 | 1 | Auth guards | unit | `vitest run` | ❌ W0 | ⬜ pending |
-| 26-02-01 | 02 | 2 | Route existence | build | `tsc --noEmit` | ✅ | ⬜ pending |
-| 26-02-02 | 02 | 2 | Data loading | unit | `vitest run` | ❌ W0 | ⬜ pending |
-| 26-03-01 | 03 | 3 | URL parity | integration | `vitest run` | ❌ W0 | ⬜ pending |
-| 26-04-01 | 04 | 4 | Code splitting | build | `vite build --analyze` | ✅ | ⬜ pending |
+| 26-01-00 | 01 | 1 | Wave 0 tests | unit | `vitest run app/routes/__tests__/` | **Created by Task 0** | ⬜ pending |
+| 26-01-01 | 01 | 1 | Layout routes | unit + grep | `vitest run && grep checks` | ✅ (W0 creates tests) | ⬜ pending |
+| 26-01-02 | 01 | 1 | Auth guards | unit | `vitest run` | ✅ (W0 creates tests) | ⬜ pending |
+| 26-02-01 | 02 | 1 | Route existence | build | `tsc --noEmit` | ✅ | ⬜ pending |
+| 26-02-02 | 02 | 1 | Data loading | typecheck | `typecheck` | ✅ | ⬜ pending |
+| 26-03a-01 | 03a | 2 | Data-layer contracts | unit | `vitest run` (data-layer) | ✅ | ⬜ pending |
+| 26-03a-02 | 03a | 2 | ensureQueryData loaders | typecheck | `typecheck` | ✅ | ⬜ pending |
+| 26-03b-01 | 03b | 2 | Data-layer contracts | unit | `vitest run` (data-layer) | ✅ | ⬜ pending |
+| 26-03b-02 | 03b | 2 | ensureQueryData loaders | typecheck | `typecheck` | ✅ | ⬜ pending |
+| 26-04-01 | 04 | 3 | Provider routes | typecheck | `typecheck` | ✅ | ⬜ pending |
+| 26-05-01 | 05 | 2 | Facilities contracts | unit | `vitest run` (data-layer) | ✅ | ⬜ pending |
+| 26-06-01 | 06 | 2 | Fulfillment contracts | unit | `vitest run` (data-layer) | ✅ | ⬜ pending |
+| 26-07-01 | 07 | 1 | Platform routes | typecheck | `typecheck` | ✅ | ⬜ pending |
+| 26-08-01 | 08 | 4 | Full integration | build | `build + typecheck + guardrail` | ✅ | ⬜ pending |
 
 *Status: ⬜ pending · ✅ green · ❌ red · ⚠️ flaky*
 
@@ -51,11 +59,12 @@ created: 2026-03-26
 
 ## Wave 0 Requirements
 
-- [ ] `apps/web-vite/app/routes/__tests__/` — test directory for route tests
-- [ ] Layout route guard tests (beforeLoad redirect behavior)
-- [ ] Route tree completeness assertion
+- [x] `apps/web-vite/app/routes/__tests__/route-guards.test.ts` — Plan 01 Task 0 creates this
+- [x] `apps/web-vite/app/routes/__tests__/route-labels.test.ts` — Plan 01 Task 0 creates this
+- [x] Layout route guard tests (beforeLoad redirect behavior) — covered by route-guards.test.ts
+- [x] Route tree completeness assertion — covered by route-labels.test.ts
 
-*Existing infrastructure covers framework installation — vitest already configured.*
+*All Wave 0 test files are created by Plan 01 Task 0 before any production code.*
 
 ---
 
@@ -70,11 +79,11 @@ created: 2026-03-26
 
 ## Validation Sign-Off
 
-- [ ] All tasks have `<automated>` verify or Wave 0 dependencies
-- [ ] Sampling continuity: no 3 consecutive tasks without automated verify
-- [ ] Wave 0 covers all MISSING references
-- [ ] No watch-mode flags
-- [ ] Feedback latency < 30s
-- [ ] `nyquist_compliant: true` set in frontmatter
+- [x] All tasks have `<automated>` verify or Wave 0 dependencies
+- [x] Sampling continuity: no 3 consecutive tasks without automated verify
+- [x] Wave 0 covers all MISSING references (Plan 01 Task 0)
+- [x] No watch-mode flags
+- [x] Feedback latency < 30s
+- [x] `nyquist_compliant: true` set in frontmatter
 
 **Approval:** pending
