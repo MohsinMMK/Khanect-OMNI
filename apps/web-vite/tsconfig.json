@@ -15,7 +15,11 @@
     "baseUrl": ".",
     "paths": {
       "@/*": ["./src/*"],
-      "~/*": ["./*"]
+      "~/*": ["./*"],
+      "@khanect/data-layer": ["../../packages/data-layer/src/index.ts"],
+      "@khanect/data-layer/*": ["../../packages/data-layer/src/*"],
+      "valibot": ["./node_modules/valibot/dist/index.d.mts"],
+      "@tanstack/react-query": ["./node_modules/@tanstack/react-query/build/legacy/index.d.ts"]
     }
   },
   "include": ["app", "src"]

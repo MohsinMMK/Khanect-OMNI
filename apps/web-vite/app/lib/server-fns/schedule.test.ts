@@ -122,7 +122,7 @@ describe('fetchTenantScheduleWindow', () => {
   it('returns schedule events scoped to the given tenantId', async () => {
     const mock = makeScheduleMock()
     vi.mocked(createSupabaseServerClient).mockReturnValue(
-      { from: mock.from } as ReturnType<typeof createSupabaseServerClient>
+      { from: mock.from } as unknown as ReturnType<typeof createSupabaseServerClient>
     )
 
     const result = await fetchTenantScheduleWindow({
@@ -169,7 +169,7 @@ describe('fetchTenantScheduleFormOptions', () => {
     })
 
     vi.mocked(createSupabaseServerClient).mockReturnValue(
-      { from } as ReturnType<typeof createSupabaseServerClient>
+      { from } as unknown as ReturnType<typeof createSupabaseServerClient>
     )
 
     const result = await fetchTenantScheduleFormOptions(VALID_TENANT_ID)
@@ -217,7 +217,7 @@ describe('setTenantScheduleEventStatus', () => {
         eq: eqFn,
         select: selectFn,
       }),
-    } as ReturnType<typeof createSupabaseServerClient>)
+    } as unknown as ReturnType<typeof createSupabaseServerClient>)
 
     await setTenantScheduleEventStatus({
       tenantId: VALID_TENANT_ID,

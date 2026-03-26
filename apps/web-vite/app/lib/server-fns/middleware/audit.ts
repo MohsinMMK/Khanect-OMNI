@@ -55,7 +55,8 @@ export interface AuditLogEntry {
 export async function logAuditEvent(entry: AuditLogEntry): Promise<void> {
   try {
     const supabase = createSupabaseServerClient()
-    const { error } = await supabase.from('audit_log').insert({
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const { error } = await (supabase as any).from('audit_log').insert({
       ...entry,
       timestamp: new Date().toISOString(),
     })
@@ -88,7 +89,7 @@ export const auditMutationMiddleware = createMiddleware({ type: 'function' }).se
 
     // Best-effort audit — never rethrow
     try {
-      const ctx = context as { userId?: string; tenantId?: string }
+      const ctx = (context as unknown) as { userId?: string; tenantId?: string } | undefined
       if (ctx?.userId && ctx?.tenantId) {
         await logAuditEvent({
           event_type: 'data_access',
