@@ -4,10 +4,10 @@ milestone: v3.0
 milestone_name: TanStack Start Migration + Mobile v2
 current_phase: 25
 current_phase_name: multi-tenant-data-layer
-current_plan: 4
+current_plan: Not started
 status: verifying
 stopped_at: Completed 25-multi-tenant-data-layer/25-04-PLAN.md
-last_updated: "2026-03-26T09:03:46.168Z"
+last_updated: "2026-03-26T09:08:24.671Z"
 last_activity: 2026-03-26
 progress:
   total_phases: 6
@@ -32,7 +32,7 @@ Phase: 25 (multi-tenant-data-layer) — EXECUTING
 Plan: 4 of 4
 Current Phase: 25
 Current Phase Name: multi-tenant-data-layer
-Current Plan: 4
+Current Plan: Not started
 Total Phases: 14
 Total Plans in Phase: 4
 Status: Phase complete — ready for verification

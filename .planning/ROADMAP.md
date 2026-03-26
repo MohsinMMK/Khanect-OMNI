@@ -155,5 +155,5 @@ The active milestone is v3.0, which migrates the web surface to TanStack Start +
 | 22 | v2.17 | 0/? | Not started | - |
 | 23 | v2.17 | 0/? | Not started | - |
 | 24 | v3.0 | 1/1 | Complete | 2026-03-26 |
-| 25 | v3.0 | 4/4 | Complete   | 2026-03-26 |
+| 25 | v3.0 | 4/4 | Complete    | 2026-03-26 |
 | 26-37 | v3.0 | 0/? | Not started | - |
