@@ -61,9 +61,11 @@ Client (web/mobile) -> /api/trpc -> tRPC routers -> service modules (lib/) -> Su
 
 `auth`, `tenant`, `rbac`, `patients`, `appointments`, `billing`, `inventory`, `reports`, `abdm`, `jobs`, `security`, `observability`, `agent` — each with its own `migrations/` directory.
 
-## Current State (2026-03-23)
+## Current State (2026-03-25)
 
 **Milestone v2.16 complete** — all 18 phases done. All agent types (Triage, Booking, Clinical, Billing, Compliance) implemented with role-based access. LiveKit voice gateway deployed to staging. Mobile patient app has compliance and billing views. Automated compliance alerts and scheduled audits operational. CI/CD optimized (~12 min, NX affected builds).
+
+**Mobile Patient App Web Runtime:** Fixed `requireNativeComponent` crash (LiveKit native import gating), NativeWind CSS loading (babel config), and signup tenant association (now fetches `list_signup_tenants()` and includes `tenant_id` + `role` in metadata). Database trigger updated to use role from metadata. Running at http://localhost:8081.
 
 **Milestone v2.17 planning** — Production Auth, Voice & ABDM.
 

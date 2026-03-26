@@ -25,6 +25,7 @@ docs/
 |   `-- security-incident.md
 |-- operations/
 |   |-- abdm/                # ABDM callback smoke tests
+|   |-- mobile-web-runtime.md  # Mobile app web runtime configuration and troubleshooting
 |   `-- voice/               # LiveKit runbooks, observability, pilot rollout
 |-- plans/
 |   |-- README.md
@@ -60,6 +61,7 @@ docs/
 - Open `architecture/agents/` for agent orchestration design, sub-agent registry, request lifecycle, access control, voice workflows, and observability.
 - Open `auth/` for authentication flow architecture, API integration guide, troubleshooting auth issues, or security incident response.
 - Open `operations/abdm/` for ABDM callback verification and smoke testing.
+- Open `operations/mobile-web-runtime.md` for mobile app web runtime configuration, native module handling, and troubleshooting web-specific issues.
 - Open `operations/voice/` for LiveKit production runbooks, observability checklists, and pilot rollout plans.
 - Open `plans/` for active implementation plans, scoped refactor proposals, and design-to-execution handoff documents.
 - Open `reference/color-and-theme/` for semantic color tokens, runtime themes, chart color rules, and theme-variant behavior.

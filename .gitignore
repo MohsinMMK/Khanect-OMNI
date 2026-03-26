@@ -49,6 +49,21 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 
+# TanStack Start / Vite
+dist/
+*.timestamp_*.js
+routeTree.gen.js
+app.config.timestamp_*.js
+
+# Logs
+*.log
+server.log
+
+# Generated files
+__root.js
+main.js
+index.js
+
 # git worktrees
 .worktrees/
 .nx/

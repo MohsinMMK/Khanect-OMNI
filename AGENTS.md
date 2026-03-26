@@ -181,10 +181,12 @@ pnpm nx run-many -t lint,typecheck,test,build --all
 | All 5 Agent Types | ✅ Triage, Booking, Clinical, Billing, Compliance with role-based access |
 | LiveKit Voice Gateway | ⏸️ Not deployed yet — code/config ready, runtime blocked on infra + secrets |
 | Mobile Compliance/Billing | ✅ Patient app views + automated alerts + scheduled audits |
+| Mobile Patient App Web | ✅ Fixed LiveKit crash, NativeWind CSS, signup tenant association |
+| Mobile User Login | ✅ User logged in via mobile patient app web runtime |
 | Super Admin Platform | ✅ Cross-tenant hospital + user management |
 | Self-hosted Supabase | ✅ Operational on DOKS BLR1 |
 | CI/CD | ✅ ~12 min builds, NX affected |
-| **Milestone v2.17** | 🔄 **Planning** — Production Auth, Voice & ABDM |
+| **Milestone v2.17** | 🔄 **In Progress** — Production Auth, Voice & ABDM |
 | OpenFGA Enforcement | ⏸️ Blocked — server not deployed |
 | ABDM Callback Verification | ⏸️ Blocked — needs sandbox credentials |
 | Backend Audit Logging | ✅ Implemented across all 5 Go domain services |
