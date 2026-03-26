@@ -4,16 +4,16 @@ milestone: v3.0
 milestone_name: TanStack Start Migration + Mobile v2
 current_phase: 25
 current_phase_name: multi-tenant-data-layer
-current_plan: 3
+current_plan: 4
 status: executing
-stopped_at: Completed 25-02-PLAN.md
-last_updated: "2026-03-26T08:25:26.634Z"
+stopped_at: Completed 25-multi-tenant-data-layer/25-03-PLAN.md
+last_updated: "2026-03-26T08:53:34.439Z"
 last_activity: 2026-03-26
 progress:
   total_phases: 6
   completed_phases: 2
   total_plans: 8
-  completed_plans: 10
+  completed_plans: 11
   percent: 7
 ---
 
@@ -29,10 +29,10 @@ See: .planning/PROJECT.md (updated 2026-03-26)
 ## Current Position
 
 Phase: 25 (multi-tenant-data-layer) — EXECUTING
-Plan: 3 of 4
+Plan: 4 of 4
 Current Phase: 25
 Current Phase Name: multi-tenant-data-layer
-Current Plan: 3
+Current Plan: 4
 Total Phases: 14
 Total Plans in Phase: 4
 Status: Ready to execute
@@ -60,6 +60,7 @@ Progress: [#-------------] 7%
 
 | Phase 25-multi-tenant-data-layer P01 | 2min | 3 tasks | 17 files |
 | Phase 25 P02 | 11min | 3 tasks | 15 files |
+| Phase 25-multi-tenant-data-layer P03 | 15 | 3 tasks | 18 files |
 
 ## Accumulated Context
 
@@ -78,6 +79,8 @@ Recent decisions affecting current work:
 - [Phase 25]: Separate vitest.config.ts from vite.config.ts to avoid tanstackStart router plugin conflict in tests
 - [Phase 25]: inputValidator() (not validator()) is the correct TanStack Start v1.167 server function chain method
 - [Phase 25]: Tenant context in middleware cast via 'unknown as' for pragmatic type safety without complex generics threading
+- [Phase 25-multi-tenant-data-layer]: Use queryOptions() helper from TanStack Query v5 for staleTime support; cast to UndefinedInitialDataOptions for typed hook returns
+- [Phase 25-multi-tenant-data-layer]: Runtime adapter pattern: createWebRuntime/createMobilePatientRuntime/createMobileStaffRuntime bridge DataLayerRuntime interface to surface-specific transport
 
 ### Pending Todos
 
@@ -90,6 +93,6 @@ Recent decisions affecting current work:
 
 ## Session Continuity
 
-Last session: 2026-03-26T08:25:26.626Z
-Stopped At: Completed 25-02-PLAN.md
+Last session: 2026-03-26T08:53:34.434Z
+Stopped At: Completed 25-multi-tenant-data-layer/25-03-PLAN.md
 Resume file: None
