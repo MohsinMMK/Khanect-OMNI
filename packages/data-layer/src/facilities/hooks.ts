@@ -9,17 +9,12 @@ import {
   useSuspenseQuery,
   type UseSuspenseQueryResult,
 } from '@tanstack/react-query'
-import type { DataLayerRuntime } from '../runtime/types.js'
+import type { DataLayerRuntime, FacilitiesJobListResult, FacilitiesAlertListResult, FacilitiesHistoryListResult } from '../runtime/types.js'
 import type {
   FacilitiesJobListInput,
   FacilitiesAlertListInput,
   FacilitiesHistoryListInput,
 } from '../contracts/facilities.js'
-import type {
-  FacilitiesJobListResult,
-  FacilitiesAlertListResult,
-  FacilitiesHistoryListResult,
-} from '../runtime/types.js'
 import {
   facilitiesJobsQueryOptions,
   facilitiesAlertsQueryOptions,
