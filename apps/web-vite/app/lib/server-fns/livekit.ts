@@ -1,0 +1,91 @@
+/**
+ * LiveKit server functions for token generation.
+ *
+ * Proxies to Go backend for actual token generation.
+ */
+
+import { createServerFn } from '@tanstack/react-start'
+import * as v from 'valibot'
+import { tenantFunctionMiddleware, type TenantFunctionContext } from './middleware/tenant-context'
+import { liveKitServerConfig } from '../livekit/config'
+import type { LiveKitTokenResponse } from '../livekit/types'
+
+const RequestLiveKitTokenInputSchema = v.object({
+  roomName: v.optional(v.string()),
+})
+
+const EndLiveKitSessionInputSchema = v.object({
+  roomName: v.string(),
+})
+
+/**
+ * Request a LiveKit token from the Go backend.
+ * Creates a new room if roomName not provided.
+ */
+export const requestLiveKitTokenServerFn = createServerFn({ method: 'POST' })
+  .middleware([tenantFunctionMiddleware])
+  .inputValidator((input: unknown) => v.parse(RequestLiveKitTokenInputSchema, input))
+  .handler(async ({ context, data }): Promise<LiveKitTokenResponse> => {
+    const ctx = context as TenantFunctionContext
+
+    // Generate unique room name if not provided
+    const roomName = data.roomName ?? `${ctx.tenantId}:${ctx.userId}:${Date.now()}`
+    const participantIdentity = `user:${ctx.userId}`
+
+    // Call Go backend for token
+    const response = await fetch(`${liveKitServerConfig.apiUrl}/agent/livekit/token`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        roomName,
+        participantIdentity,
+        tenantId: ctx.tenantId,
+        userId: ctx.userId,
+      }),
+    })
+
+    if (!response.ok) {
+      const error = await response.text()
+      throw new Error(`Failed to get LiveKit token: ${error}`)
+    }
+
+    const responseData = await response.json()
+
+    return {
+      token: responseData.token,
+      wsUrl: responseData.wsUrl ?? liveKitServerConfig.apiUrl.replace('http', 'wss'),
+      roomName,
+      participantIdentity,
+      expiresAt: responseData.expiresAt,
+    }
+  })
+
+/**
+ * End a LiveKit session.
+ * Notifies backend to disconnect agent.
+ */
+export const endLiveKitSessionServerFn = createServerFn({ method: 'POST' })
+  .middleware([tenantFunctionMiddleware])
+  .inputValidator((input: unknown) => v.parse(EndLiveKitSessionInputSchema, input))
+  .handler(async ({ context, data }): Promise<void> => {
+    const ctx = context as TenantFunctionContext
+
+    const response = await fetch(`${liveKitServerConfig.apiUrl}/agent/livekit/session/end`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        roomName: data.roomName,
+        tenantId: ctx.tenantId,
+        userId: ctx.userId,
+      }),
+    })
+
+    if (!response.ok) {
+      const error = await response.text()
+      throw new Error(`Failed to end session: ${error}`)
+    }
+  })
