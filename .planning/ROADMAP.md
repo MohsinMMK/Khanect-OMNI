@@ -161,7 +161,7 @@ Plans:
 - [x] 26-01-PLAN.md — Shell infrastructure + Wave 0 tests + role guard layouts (✅ Complete)
 - [x] 26-02-PLAN.md — Auth routes + root index redirect (✅ Complete 2026-03-27)
 - [x] 26-03a-PLAN.md — Admin data-layer contracts (patients, staff) + CRUD routes (7 routes) (✅ Complete 2026-03-27)
-- [ ] 26-03b-PLAN.md — Admin data-layer contracts (billing, compliance, docs, stats) + remaining routes (7 routes)
+- [x] 26-03b-PLAN.md — Admin data-layer contracts (billing, compliance, docs, stats) + remaining routes (7 routes) (✅ Complete 2026-03-27)
 - [ ] 26-04-PLAN.md — Provider routes (5 pages, reuses patients/schedule contracts)
 - [x] 26-05-PLAN.md — Facilities data-layer + routes (6 pages) (✅ Complete 2026-03-27)
 - [x] 26-06-PLAN.md — Fulfillment data-layer + routes (6 pages) (✅ Complete 2026-03-27)
@@ -181,5 +181,5 @@ Plans:
 | 23 | v2.17 | 0/? | Not started | - |
 | 24 | v3.0 | 1/1 | Complete | 2026-03-26 |
 | 25 | v3.0 | 4/4 | Complete    | 2026-03-26 |
-| 26 | v3.0 | 6/9 | In Progress | 2026-03-27 |
+| 26 | v3.0 | 7/9 | In Progress | 2026-03-27 |
 | 27-37 | v3.0 | 0/? | Not started | - |
