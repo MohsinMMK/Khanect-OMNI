@@ -11,8 +11,6 @@ const loginSchema = v.object({
   password: v.pipe(v.string(), v.minLength(6, 'Password must be at least 6 characters')),
 })
 
-type LoginFormValues = v.InferOutput<typeof loginSchema>
-
 export const Route = createFileRoute('/_auth/login')({
   component: LoginPage,
 })
@@ -69,9 +67,9 @@ function LoginPage() {
           .single()
         
         const isSuperAdmin = profile?.is_super_admin === true
-        navigate({ to: isSuperAdmin ? '/platform' : '/dashboard' })
+        navigate({ to: isSuperAdmin ? '/platform' : '/dashboard' as any })
       } else {
-        navigate({ to: '/dashboard' })
+        navigate({ to: '/dashboard' as any })
       }
     } catch (err) {
       setServerError(err instanceof Error ? err.message : 'Unable to sign in')
@@ -119,13 +117,13 @@ function LoginPage() {
             <label htmlFor="password" className="text-xs text-muted-foreground">
               Password
             </label>
-            <Link
-              to="/forgot-password"
+            <a
+              href="/forgot-password"
               className="text-xs text-muted-foreground hover:text-foreground transition-colors"
               tabIndex={-1}
             >
               Forgot password?
-            </Link>
+            </a>
           </div>
           <div className="relative">
             <input

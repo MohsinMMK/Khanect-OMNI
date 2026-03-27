@@ -7,10 +7,10 @@ export const Route = createFileRoute('/')({
       const session = await getTenantSessionServerFn()
       // Authenticated — route to role-appropriate home
       if (session.profile.isSuperAdmin) {
-        throw redirect({ to: '/platform' })
+        throw redirect({ to: '/platform' as any })
       }
       // All operational roles go to /dashboard (admin layout handles role check)
-      throw redirect({ to: '/dashboard' })
+      throw redirect({ to: '/dashboard' as any })
     } catch (error) {
       // If the error is already a redirect, re-throw it
       if (error instanceof Response || (error && typeof error === 'object' && 'to' in error)) {

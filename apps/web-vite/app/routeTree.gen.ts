@@ -17,7 +17,9 @@ import { Route as AuthenticatedFacilitiesRouteImport } from './routes/_authentic
 import { Route as AuthenticatedFulfillmentRouteImport } from './routes/_authenticated._fulfillment'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthLoginRouteImport } from './routes/_auth.login'
-import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated.dashboard'
+import { Route as AuthSignupRouteImport } from './routes/_auth.signup'
+import { Route as AuthConsentIdRouteImport } from './routes/_auth.consent.$id'
+import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated._admin.dashboard'
 
 const AuthRoute = AuthRouteImport.update({
   id: '/_auth',
@@ -61,6 +63,18 @@ const AuthLoginRoute = AuthLoginRouteImport.update({
   getParentRoute: () => AuthRoute,
 } as any)
 
+const AuthSignupRoute = AuthSignupRouteImport.update({
+  id: '/_auth/signup',
+  path: '/signup',
+  getParentRoute: () => AuthRoute,
+} as any)
+
+const AuthConsentIdRoute = AuthConsentIdRouteImport.update({
+  id: '/_auth/consent/$id',
+  path: '/consent/$id',
+  getParentRoute: () => AuthRoute,
+} as any)
+
 const AuthenticatedDashboardRoute = AuthenticatedDashboardRouteImport.update({
   id: '/_authenticated/_admin/dashboard',
   path: '/dashboard',
@@ -70,11 +84,15 @@ const AuthenticatedDashboardRoute = AuthenticatedDashboardRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/login': typeof AuthLoginRoute
+  '/signup': typeof AuthSignupRoute
+  '/consent/$id': typeof AuthConsentIdRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/login': typeof AuthLoginRoute
+  '/signup': typeof AuthSignupRoute
+  '/consent/$id': typeof AuthConsentIdRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
 }
 export interface FileRoutesById {
@@ -82,6 +100,8 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/_auth': typeof AuthRoute
   '/_auth/login': typeof AuthLoginRoute
+  '/_auth/signup': typeof AuthSignupRoute
+  '/_auth/consent/$id': typeof AuthConsentIdRoute
   '/_authenticated': typeof AuthenticatedRoute
   '/_authenticated/_admin': typeof AuthenticatedAdminRoute
   '/_authenticated/_provider': typeof AuthenticatedProviderRoute
@@ -91,14 +111,16 @@ export interface FileRoutesById {
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/login' | '/dashboard'
+  fullPaths: '/' | '/login' | '/signup' | '/consent/$id' | '/dashboard'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/login' | '/dashboard'
+  to: '/' | '/login' | '/signup' | '/consent/$id' | '/dashboard'
   id:
     | '__root__'
     | '/'
     | '/_auth'
     | '/_auth/login'
+    | '/_auth/signup'
+    | '/_auth/consent/$id'
     | '/_authenticated'
     | '/_authenticated/_admin'
     | '/_authenticated/_provider'
@@ -134,6 +156,20 @@ declare module '@tanstack/react-router' {
       path: '/login'
       fullPath: '/login'
       preLoaderRoute: typeof AuthLoginRouteImport
+      parentRoute: typeof AuthRouteImport
+    }
+    '/_auth/signup': {
+      id: '/_auth/signup'
+      path: '/signup'
+      fullPath: '/signup'
+      preLoaderRoute: typeof AuthSignupRouteImport
+      parentRoute: typeof AuthRouteImport
+    }
+    '/_auth/consent/$id': {
+      id: '/_auth/consent/$id'
+      path: '/consent/$id'
+      fullPath: '/consent/$id'
+      preLoaderRoute: typeof AuthConsentIdRouteImport
       parentRoute: typeof AuthRouteImport
     }
     '/_authenticated': {
@@ -183,6 +219,8 @@ declare module '@tanstack/react-router' {
 
 const AuthRouteChildren = {
   AuthLoginRoute: AuthLoginRoute,
+  AuthSignupRoute: AuthSignupRoute,
+  AuthConsentIdRoute: AuthConsentIdRoute,
 }
 
 const AuthenticatedAdminRouteChildren = {

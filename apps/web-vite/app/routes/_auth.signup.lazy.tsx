@@ -13,8 +13,6 @@ const signupSchema = v.object({
   tenantId: v.pipe(v.string(), v.minLength(1, 'Please select an organization')),
 })
 
-type SignupFormValues = v.InferOutput<typeof signupSchema>
-
 interface ActiveTenant {
   id: string
   name: string
@@ -120,7 +118,7 @@ function SignupPage() {
         throw error
       }
 
-      navigate({ to: '/login', search: { message: 'Check your email to confirm your account' } })
+      navigate({ to: '/login', search: { message: 'Check your email to confirm your account' } as any })
     } catch (err) {
       setServerError(err instanceof Error ? err.message : 'Unable to create account')
     } finally {
