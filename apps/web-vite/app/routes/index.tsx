@@ -1,15 +1,24 @@
-import { createFileRoute } from '@tanstack/react-router'
+import { createFileRoute, redirect } from '@tanstack/react-router'
+import { getTenantSessionServerFn } from '../lib/server-fns/tenant'
 
 export const Route = createFileRoute('/')({
-  component: HomeComponent,
+  beforeLoad: async () => {
+    try {
+      const session = await getTenantSessionServerFn()
+      // Authenticated — route to role-appropriate home
+      if (session.profile.isSuperAdmin) {
+        throw redirect({ to: '/platform' })
+      }
+      // All operational roles go to /dashboard (admin layout handles role check)
+      throw redirect({ to: '/dashboard' })
+    } catch (error) {
+      // If the error is already a redirect, re-throw it
+      if (error instanceof Response || (error && typeof error === 'object' && 'to' in error)) {
+        throw error
+      }
+      // Not authenticated — go to login
+      throw redirect({ to: '/login' })
+    }
+  },
+  component: () => null, // Never renders — always redirects
 })
-
-function HomeComponent() {
-  return (
-    <div style={{ padding: '2rem', fontFamily: 'system-ui' }}>
-      <h1>🏥 Khanect OMNI Health</h1>
-      <p>Vite + TanStack Router is running!</p>
-      <p>Phase 1: Foundation ✓</p>
-    </div>
-  )
-}
