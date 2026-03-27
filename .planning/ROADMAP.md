@@ -63,7 +63,7 @@ The active milestone is v3.0, which migrates the web surface to TanStack Start +
 - [x] **Phase 26: File-Based Routing** — 40+ routes migration (9 plans, completed 2026-03-27) | CLI guidance available: `tanstack`, `vp`
 - [x] **Phase 27: OpenFGA Integration** — Fine-grained ReBAC | ✅ Complete 2026-03-27 | 6 plans | CLI guidance available: `tanstack`, `vp`
 - [x] **Phase 28: AI Agent Integration** — Streaming Genkit Go | ✅ Complete 2026-03-27 | 3 plans | VERIFICATION.md | CLI guidance: `tanstack`, `vp`
-- [ ] **Phase 29: Real-Time + LiveKit** — Voice and real-time sync | CLI guidance available: `tanstack`, `vp`
+- [x] **Phase 29: Real-Time + LiveKit** — Voice and real-time sync | ✅ Complete 2026-03-27 | 6 plans | VERIFICATION.md | CLI guidance available: `tanstack`, `vp`
 - [ ] **Phase 30: Data Tables + Virtualization** — TanStack Table | CLI guidance available: `tanstack`, `vp`
 - [ ] **Phase 31: Forms + Valibot** — Type-safe validation | CLI guidance available: `tanstack`, `vp`
 - [ ] **Phase 32: Mobile Data Alignment** — Shared data layer | CLI guidance available: `tanstack`, `vp`
@@ -176,6 +176,31 @@ Plans:
 - [x] 26-07-PLAN.md — Platform shell + routes with super admin guard (✅ Complete 2026-03-27)
 - [x] 26-08-PLAN.md — Integration verification + human review (✅ Complete 2026-03-27)
 
+### Phase 29: Real-Time + LiveKit
+**Goal**: Integrate LiveKit real-time voice and data synchronization into the TanStack Start web-vite application for AI-assisted voice interactions.
+**Depends on**: Phase 26
+**Requirements**: VOICE-01, VOICE-02, VOICE-03, VOICE-04, VOICE-05
+**CLI Guidance**: `pnpm exec tanstack --help` and `pnpm exec vp --help` are available during this phase. Use them as helpers for LiveKit and TanStack Start questions, not as a replacement for the established repo config and verification commands.
+**Success Criteria** (what must be TRUE):
+  1. Voice calls connect from the web-vite app to LiveKit using server-generated tokens.
+  2. The pre-join, active call, mute/end, and status UI flows work end to end.
+  3. The Go backend remains the source of truth for JWT token generation.
+  4. The Phase 29 verification report passes with tests, typecheck, and build green.
+**Plans**: 6 plans
+**Completed**: 2026-03-27
+
+### Phase 30: Data Tables + Virtualization
+**Goal**: Deliver TanStack Table-based tabular experiences with virtualization for large datasets in the web-vite app.
+**Depends on**: Phase 29
+**Requirements**: TBD
+**CLI Guidance**: `pnpm exec tanstack --help` and `pnpm exec vp --help` are available during this phase. Use them as helpers for TanStack Table and virtualization questions, not as a replacement for the established repo config and verification commands.
+**Success Criteria** (what must be TRUE):
+  1. Existing table-heavy routes can adopt a shared data-table pattern.
+  2. Large lists remain responsive through virtualization or equivalent windowing.
+  3. Tables stay accessible with proper headers, labels, and keyboard affordances.
+  4. Mobile and narrow-layout fallbacks remain usable.
+**Plans**: TBD
+
 ## Progress
 
 | Phase | Milestone | Plans Complete | Status | Completed |
@@ -190,4 +215,5 @@ Plans:
 | 24 | v3.0 | 1/1 | Complete | 2026-03-27 |
 | 25 | v3.0 | 4/4 | Complete    | 2026-03-26 |
 | 26 | v3.0 | 9/9 | Complete | 2026-03-27 |
-| 27-37 | v3.0 | 0/? | Not started | - |
+| 27-29 | v3.0 | 15/15 | Complete | 2026-03-27 |
+| 30-37 | v3.0 | 0/? | Not started | - |
