@@ -4,16 +4,16 @@ milestone: v3.0
 milestone_name: TanStack Start Migration + Mobile v2
 current_phase: 26
 current_phase_name: file-based-routing
-current_plan: 03a
+current_plan: 05
 status: complete
-stopped_at: Plan 26-03a complete
-last_updated: "2026-03-27T09:30:00.000Z"
-last_activity: 2026-03-27 -- Plan 26-03a complete (admin data-layer + 7 CRUD routes)
+stopped_at: Plan 26-05 complete
+last_updated: "2026-03-27T09:45:00.000Z"
+last_activity: 2026-03-27 -- Plan 26-05 complete (facilities data-layer + 6 routes)
 progress:
   total_phases: 7
   completed_phases: 3
-  total_plans: 16
-  percent: 40
+  total_plans: 17
+  percent: 42
 ---
 
 # Project State
@@ -27,40 +27,57 @@ See: .planning/PROJECT.md (updated 2026-03-26)
 
 ## Current Position
 
-Phase: 26 (file-based-routing) — IN PROGRESS (Plan 03a of 9)
+Phase: 26 (file-based-routing) — IN PROGRESS (Plan 05 of 9)
 
-**Plan 26-03a Complete:** Admin data-layer contracts (patients, staff) + 7 admin CRUD routes with ensureQueryData loaders
+**Plan 26-05 Complete:** Facilities data-layer contracts + 6 leaf routes with ensureQueryData loaders
 
 | Deliverable | Status |
 |-------------|--------|
-| Patients contracts | ✅ Valibot schemas + types |
-| Staff contracts | ✅ Valibot schemas + types |
-| Patients query options/hooks | ✅ `patientsListQueryOptions`, `usePatientsListQuery` |
-| Staff query options/hooks | ✅ `staffListQueryOptions`, `useStaffListQuery` |
-| DataLayerRuntime extended | ✅ patients + staff interfaces |
-| Patient server functions | ✅ `listPatientsServerFn`, `getPatientByIdServerFn` |
-| Staff server functions | ✅ `listStaffServerFn` |
-| Patient data helpers | ✅ `fetchTenantPatients`, `fetchTenantPatientById` |
-| Staff data helpers | ✅ `fetchTenantStaff` |
-| Dashboard route | ✅ `/dashboard` with patients + staff counts |
-| Patients list route | ✅ `/patients` with table + links |
-| Patient detail route | ✅ `/patients/:id` with Valibot UUID validation |
-| Patient new route | ✅ `/patients/new` (creation form) |
-| Schedule route | ✅ `/schedule` reusing Phase 25 contracts |
-| Staff route | ✅ `/staff` with table |
-| Settings route | ✅ `/settings` (form placeholder) |
+| Facilities contracts | ✅ Valibot schemas for Jobs, Alerts, History |
+| Facilities query options | ✅ `facilitiesJobsQueryOptions`, `facilitiesAlertsQueryOptions`, `facilitiesHistoryQueryOptions` |
+| Facilities hooks | ✅ `useFacilitiesJobsSuspenseQuery`, `useFacilitiesAlertsSuspenseQuery`, `useFacilitiesHistorySuspenseQuery` |
+| DataLayerRuntime extended | ✅ facilities.listJobs, facilities.listAlerts, facilities.listHistory |
+| Facilities server functions | ✅ `listFacilitiesJobsServerFn`, `listFacilitiesAlertsServerFn`, `listFacilitiesHistoryServerFn` |
+| Facilities data helpers | ✅ `fetchTenantFacilitiesJobs`, `fetchTenantFacilitiesAlerts`, `fetchTenantFacilitiesHistory` |
+| My Jobs route | ✅ `/facilities` with job cards |
+| Alerts route | ✅ `/facilities/alerts` with severity badges |
+| History route | ✅ `/facilities/history` with date grouping |
+| Map route | ✅ `/facilities/map` (client-side interactive) |
+| Schedule route | ✅ `/facilities/schedule` reusing Phase 25 |
+| Settings route | ✅ `/facilities/settings` with preferences form |
 
 **Commits:**
-- `1028947c7` - feat(data-layer): add patients and staff domain contracts, query options, and hooks
-- `f18953e2c` - feat(web-vite): add patients and staff server functions, data helpers, and runtime wiring
-- `213c466e6` - feat(web-vite): add 7 admin CRUD routes with ensureQueryData loaders and useSuspenseQuery components
-- `71eee4c4a` - fix(data-layer): add all missing exports to index.ts
+- `e677bffcc` - feat(facilities): create facilities data-layer contracts, query options, and hooks
+- `70bfeacb8` - feat(facilities): create facilities server functions and data layer with tenant isolation
+- `fe01894c1` - feat(facilities): create all 6 facilities routes with ensureQueryData and lazy code splitting
+- `4eb6df94d` - feat(facilities): update route tree with all 6 facilities leaf routes
+- `4322f1a30` - docs(facilities): add 26-05-SUMMARY.md
 
-**Next:** Plan 26-03b (Admin data-layer: billing, compliance, documents, statistics)
+**Next:** Plan 26-08 (Integration verification)
 
 ---
 
 ## Recent Progress
+
+**Plan 26-05: Facilities Data-Layer + 6 Routes** (Completed 2026-03-27)
+
+| Task | Files | Key Deliverables |
+|------|-------|------------------|
+| Task 1 | 18 files | Data-layer contracts, query options, hooks, server functions, 6 route pairs |
+
+**Technical Highlights:**
+- `FacilitiesJobSchema`, `FacilitiesAlertSchema` with Valibot validation
+- `facilitiesKeys` key factory added to query/keys.ts
+- `DataLayerRuntime` extended with facilities interfaces
+- Server functions use `tenantFunctionMiddleware` for tenant isolation
+- Data helpers apply explicit `.eq('tenant_id', tenantId)` filters
+- All 4 data-driven routes use `ensureQueryData` pattern per D-08
+- All 6 lazy components use `useSuspenseQuery` per D-08
+- Map route is client-side only (interactive)
+- Schedule route reuses Phase 25 scheduleWindowQueryOptions
+- Route tree manually updated to include all 6 facilities leaf routes
+
+---
 
 **Plan 26-03a: Admin Data-Layer + CRUD Routes** (Completed 2026-03-27)
 
@@ -106,8 +123,8 @@ Phase: 26 (file-based-routing) — IN PROGRESS (Plan 03a of 9)
 
 **Velocity:**
 
-- Total plans completed (v3.0): 9 (1 Phase 24 + 4 Phase 25 + 4 Phase 26)
-- Plan 26-03a duration: ~50 minutes
+- Total plans completed (v3.0): 10 (1 Phase 24 + 4 Phase 25 + 5 Phase 26)
+- Plan 26-05 duration: ~35 minutes
 - Total execution time: Phase 26 in progress
 
 **By Phase:**
@@ -116,19 +133,30 @@ Phase: 26 (file-based-routing) — IN PROGRESS (Plan 03a of 9)
 |-------|-------|--------|
 | 24 | 1 | ✅ Complete |
 | 25 | 4 | ✅ Complete |
-| 26 | 4 of 9 | 🔄 In Progress |
+| 26 | 5 of 9 | 🔄 In Progress |
 
 ---
 
 ## Session Continuity
 
-Last session: 2026-03-27T09:30:00.000Z  
-Stopped At: Plan 26-03a complete  
-Resume file: .planning/phases/26-file-based-routing/26-03a-SUMMARY.md
+Last session: 2026-03-27T09:45:00.000Z  
+Stopped At: Plan 26-05 complete  
+Resume file: .planning/phases/26-file-based-routing/26-05-SUMMARY.md
 
 ---
 
 ## Accumulated Context
+
+### Decisions (Plan 26-05)
+
+- Facilities domain follows the exact pattern established by schedule domain in Phase 25
+- Job status: 'pending' | 'in_progress' | 'completed' | 'overdue'
+- Job priority: 'low' | 'medium' | 'high' | 'urgent'
+- Alert severity: 'info' | 'warning' | 'critical'
+- History returns completed jobs (FacilitiesJob[]), not generic audit log items
+- Map route is client-side only (no data loading) as it's interactive
+- Schedule route reuses Phase 25 scheduleWindowQueryOptions
+- Settings route has minimal data loading (session only)
 
 ### Decisions (Plan 26-03a)
 
@@ -151,16 +179,16 @@ Resume file: .planning/phases/26-file-based-routing/26-03a-SUMMARY.md
 
 ### Phase 26 Foundation Complete
 
-Platform routes now have:
-- `_platform.tsx` layout with `is_super_admin` guard
-- `PlatformShell` with `PlatformSidebar` (no TopNavBar, no right drawer)
-- Cross-tenant server functions with `platformAdminMiddleware`
-- 5 leaf routes with `ensureQueryData` loaders and `useSuspenseQuery` components
-- Route tree with all platform routes registered
+Facilities routes now have:
+- `_facilities.tsx` layout with role-based guard (facilities, housekeeping, maintenance, security, admin)
+- `AppShell` with facilities persona
+- 6 leaf routes with `ensureQueryData` loaders and `useSuspenseQuery` components
+- Route tree with all facilities routes registered
 
 ### Blockers/Concerns
 
 - Pre-existing type errors in `runtime.test.ts` (not introduced by this plan)
+- Pre-existing route tree type errors for other route groups (not introduced by this plan)
 - Platform UI uses basic Tailwind classes (no @khanect/ui components yet)
 
 ---
@@ -169,8 +197,6 @@ Platform routes now have:
 
 ### Phase 26 Next Plans
 
-- **Plan 26-03b:** Admin data-layer (billing, compliance, documents, statistics) + routes
-- **Plan 26-04:** Provider routes
 - **Plan 26-08:** Integration verification
 
 ### Phase 26 Completed Plans
@@ -178,6 +204,7 @@ Platform routes now have:
 - **Plan 26-01:** Shared shell infrastructure, role-gated layout routes
 - **Plan 26-02:** Auth routes (login, signup, consent)
 - **Plan 26-03a:** Admin data-layer (patients, staff) + 7 CRUD routes
+- **Plan 26-05:** Facilities data-layer + 6 routes
 - **Plan 26-07:** Platform routes with super admin guard
 
 ### Parallel Track
