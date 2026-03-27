@@ -64,7 +64,7 @@ The active milestone is v3.0, which migrates the web surface to TanStack Start +
 - [x] **Phase 27: OpenFGA Integration** — Fine-grained ReBAC | ✅ Complete 2026-03-27 | 6 plans | CLI guidance available: `tanstack`, `vp`
 - [x] **Phase 28: AI Agent Integration** — Streaming Genkit Go | ✅ Complete 2026-03-27 | 3 plans | VERIFICATION.md | CLI guidance: `tanstack`, `vp`
 - [x] **Phase 29: Real-Time + LiveKit** — Voice and real-time sync | ✅ Complete 2026-03-27 | 6 plans | VERIFICATION.md | CLI guidance available: `tanstack`, `vp`
-- [ ] **Phase 30: Data Tables + Virtualization** — TanStack Table | CLI guidance available: `tanstack`, `vp`
+- [x] **Phase 30: Data Tables + Virtualization** — screen-specific TanStack Table experiences, row/column virtualization, responsive fallbacks | ✅ Complete 2026-03-28 | 5 plans | VERIFICATION.md | CLI guidance available: `tanstack`, `vp`
 - [ ] **Phase 31: Forms + Valibot** — Type-safe validation | CLI guidance available: `tanstack`, `vp`
 - [ ] **Phase 32: Mobile Data Alignment** — Shared data layer | CLI guidance available: `tanstack`, `vp`
 - [ ] **Phase 33: Edge Deployment** — Cloudflare Workers India | CLI guidance available: `tanstack`, `vp`
@@ -199,14 +199,16 @@ Plans:
   2. Dense screens stay responsive with row and column virtualization.
   3. Server-side sorting, filtering, pagination, and selection work consistently across table screens.
   4. Narrow screens collapse into compact expandable cards with smooth motion, and desktop uses the editorial hybrid treatment.
-**Plans**: 5 plans
+**Plans**: 5/5 complete
+
+**Completed**: 2026-03-28
 
 > Plans:
-- [ ] 30-01-PLAN.md — Wave 1 foundation: shared table contracts, UI primitives, and server-fn contracts
-- [ ] 30-02-PLAN.md — Wave 2 admin/provider patient, staff, and schedule tables
-- [ ] 30-03-PLAN.md — Wave 2 platform hospitals, users, and hospital-user tables
-- [ ] 30-04-PLAN.md — Wave 2 facilities history and fulfillment inventory tables
-- [ ] 30-05-PLAN.md — Wave 3 verification, roadmap/state sync, and phase closeout
+- [x] 30-01-PLAN.md — Wave 1 foundation: shared table contracts, UI primitives, and server-fn contracts
+- [x] 30-02-PLAN.md — Wave 2 admin/provider patient, staff, and schedule tables
+- [x] 30-03-PLAN.md — Wave 2 platform hospitals, users, and hospital-user tables
+- [x] 30-04-PLAN.md — Wave 2 facilities history and fulfillment inventory tables
+- [x] 30-05-PLAN.md — Wave 3 verification, roadmap/state sync, and phase closeout
 
 ## Progress
 
@@ -222,5 +224,5 @@ Plans:
 | 24 | v3.0 | 1/1 | Complete | 2026-03-27 |
 | 25 | v3.0 | 4/4 | Complete    | 2026-03-26 |
 | 26 | v3.0 | 9/9 | Complete | 2026-03-27 |
-| 27-29 | v3.0 | 15/15 | Complete | 2026-03-27 |
-| 30-37 | v3.0 | 0/? | Not started | - |
+| 27-30 | v3.0 | 20/20 | Complete | 2026-03-28 |
+| 31-37 | v3.0 | 0/? | Not started | - |
