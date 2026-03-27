@@ -190,16 +190,23 @@ Plans:
 **Completed**: 2026-03-27
 
 ### Phase 30: Data Tables + Virtualization
-**Goal**: Deliver TanStack Table-based tabular experiences with virtualization for large datasets in the web-vite app.
+**Goal**: Deliver screen-specific TanStack Table experiences with row and column virtualization, server-side table state, and responsive fallbacks in the web-vite app.
 **Depends on**: Phase 29
-**Requirements**: TBD
+**Requirements**: TABLE-01
 **CLI Guidance**: `pnpm exec tanstack --help` and `pnpm exec vp --help` are available during this phase. Use them as helpers for TanStack Table and virtualization questions, not as a replacement for the established repo config and verification commands.
 **Success Criteria** (what must be TRUE):
-  1. Existing table-heavy routes can adopt a shared data-table pattern.
-  2. Large lists remain responsive through virtualization or equivalent windowing.
-  3. Tables stay accessible with proper headers, labels, and keyboard affordances.
-  4. Mobile and narrow-layout fallbacks remain usable.
-**Plans**: TBD
+  1. Table-heavy routes use screen-specific table implementations instead of one shared generic wrapper.
+  2. Dense screens stay responsive with row and column virtualization.
+  3. Server-side sorting, filtering, pagination, and selection work consistently across table screens.
+  4. Narrow screens collapse into compact expandable cards with smooth motion, and desktop uses the editorial hybrid treatment.
+**Plans**: 5 plans
+
+> Plans:
+- [ ] 30-01-PLAN.md — Wave 1 foundation: shared table contracts, UI primitives, and server-fn contracts
+- [ ] 30-02-PLAN.md — Wave 2 admin/provider patient, staff, and schedule tables
+- [ ] 30-03-PLAN.md — Wave 2 platform hospitals, users, and hospital-user tables
+- [ ] 30-04-PLAN.md — Wave 2 facilities history and fulfillment inventory tables
+- [ ] 30-05-PLAN.md — Wave 3 verification, roadmap/state sync, and phase closeout
 
 ## Progress
 
