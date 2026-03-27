@@ -128,6 +128,42 @@ const PlatformHospitalsIdRoute = PlatformHospitalsIdRouteImport.update({
   getParentRoute: () => PlatformRoute,
 } as any)
 
+const AuthenticatedFacilitiesIndexRoute = AuthenticatedFacilitiesIndexRouteImport.update({
+  id: '/_authenticated/_facilities/facilities',
+  path: '/facilities',
+  getParentRoute: () => AuthenticatedFacilitiesRoute,
+} as any)
+
+const AuthenticatedFacilitiesAlertsRoute = AuthenticatedFacilitiesAlertsRouteImport.update({
+  id: '/_authenticated/_facilities/facilities/alerts',
+  path: '/facilities/alerts',
+  getParentRoute: () => AuthenticatedFacilitiesRoute,
+} as any)
+
+const AuthenticatedFacilitiesHistoryRoute = AuthenticatedFacilitiesHistoryRouteImport.update({
+  id: '/_authenticated/_facilities/facilities/history',
+  path: '/facilities/history',
+  getParentRoute: () => AuthenticatedFacilitiesRoute,
+} as any)
+
+const AuthenticatedFacilitiesMapRoute = AuthenticatedFacilitiesMapRouteImport.update({
+  id: '/_authenticated/_facilities/facilities/map',
+  path: '/facilities/map',
+  getParentRoute: () => AuthenticatedFacilitiesRoute,
+} as any)
+
+const AuthenticatedFacilitiesScheduleRoute = AuthenticatedFacilitiesScheduleRouteImport.update({
+  id: '/_authenticated/_facilities/facilities/schedule',
+  path: '/facilities/schedule',
+  getParentRoute: () => AuthenticatedFacilitiesRoute,
+} as any)
+
+const AuthenticatedFacilitiesSettingsRoute = AuthenticatedFacilitiesSettingsRouteImport.update({
+  id: '/_authenticated/_facilities/facilities/settings',
+  path: '/facilities/settings',
+  getParentRoute: () => AuthenticatedFacilitiesRoute,
+} as any)
+
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/login': typeof AuthLoginRoute
@@ -139,6 +175,12 @@ export interface FileRoutesByFullPath {
   '/platform/settings': typeof PlatformSettingsRoute
   '/platform/users': typeof PlatformUsersRoute
   '/platform/hospitals/$id': typeof PlatformHospitalsIdRoute
+  '/facilities': typeof AuthenticatedFacilitiesIndexRoute
+  '/facilities/alerts': typeof AuthenticatedFacilitiesAlertsRoute
+  '/facilities/history': typeof AuthenticatedFacilitiesHistoryRoute
+  '/facilities/map': typeof AuthenticatedFacilitiesMapRoute
+  '/facilities/schedule': typeof AuthenticatedFacilitiesScheduleRoute
+  '/facilities/settings': typeof AuthenticatedFacilitiesSettingsRoute
 }
 
 export interface FileRoutesByTo {
@@ -152,6 +194,12 @@ export interface FileRoutesByTo {
   '/platform/settings': typeof PlatformSettingsRoute
   '/platform/users': typeof PlatformUsersRoute
   '/platform/hospitals/$id': typeof PlatformHospitalsIdRoute
+  '/facilities': typeof AuthenticatedFacilitiesIndexRoute
+  '/facilities/alerts': typeof AuthenticatedFacilitiesAlertsRoute
+  '/facilities/history': typeof AuthenticatedFacilitiesHistoryRoute
+  '/facilities/map': typeof AuthenticatedFacilitiesMapRoute
+  '/facilities/schedule': typeof AuthenticatedFacilitiesScheduleRoute
+  '/facilities/settings': typeof AuthenticatedFacilitiesSettingsRoute
 }
 
 export interface FileRoutesById {
@@ -173,6 +221,12 @@ export interface FileRoutesById {
   '/_platform/settings': typeof PlatformSettingsRoute
   '/_platform/users': typeof PlatformUsersRoute
   '/_platform/hospitals/$id': typeof PlatformHospitalsIdRoute
+  '/_authenticated/_facilities/facilities': typeof AuthenticatedFacilitiesIndexRoute
+  '/_authenticated/_facilities/facilities/alerts': typeof AuthenticatedFacilitiesAlertsRoute
+  '/_authenticated/_facilities/facilities/history': typeof AuthenticatedFacilitiesHistoryRoute
+  '/_authenticated/_facilities/facilities/map': typeof AuthenticatedFacilitiesMapRoute
+  '/_authenticated/_facilities/facilities/schedule': typeof AuthenticatedFacilitiesScheduleRoute
+  '/_authenticated/_facilities/facilities/settings': typeof AuthenticatedFacilitiesSettingsRoute
 }
 
 export interface FileRouteTypes {
