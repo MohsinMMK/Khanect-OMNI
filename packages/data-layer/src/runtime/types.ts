@@ -17,6 +17,13 @@ import type {
   FulfillmentInventoryResult,
   FulfillmentAlertsResult,
 } from '../contracts/fulfillment.js'
+import type {
+  FacilitiesJob,
+  FacilitiesAlert,
+  FacilitiesJobListInput,
+  FacilitiesAlertListInput,
+  FacilitiesHistoryListInput,
+} from '../contracts/facilities.js'
 
 export interface ScheduleWindowResult {
   events: ScheduleEvent[]
@@ -30,6 +37,21 @@ export interface PatientListResult {
 
 export interface StaffListResult {
   staff: StaffMember[]
+  warning?: string
+}
+
+export interface FacilitiesJobListResult {
+  jobs: FacilitiesJob[]
+  warning?: string
+}
+
+export interface FacilitiesAlertListResult {
+  alerts: FacilitiesAlert[]
+  warning?: string
+}
+
+export interface FacilitiesHistoryListResult {
+  items: Array<{ id: string; action: string; timestamp: string }>
   warning?: string
 }
 
@@ -66,5 +88,10 @@ export interface DataLayerRuntime {
     listQueue: (tenantId: string) => Promise<FulfillmentQueueResult>
     listInventory: (tenantId: string) => Promise<FulfillmentInventoryResult>
     listAlerts: (tenantId: string) => Promise<FulfillmentAlertsResult>
+  }
+  facilities: {
+    listJobs: (input?: FacilitiesJobListInput) => Promise<FacilitiesJobListResult>
+    listAlerts: (input?: FacilitiesAlertListInput) => Promise<FacilitiesAlertListResult>
+    listHistory: (input?: FacilitiesHistoryListInput) => Promise<FacilitiesHistoryListResult>
   }
 }

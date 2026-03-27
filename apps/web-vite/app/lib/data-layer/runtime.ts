@@ -14,6 +14,12 @@ import type {
   ScheduleEvent,
   ScheduleWindowInput,
   ScheduleSetStatusInput,
+  FacilitiesJobListInput,
+  FacilitiesAlertListInput,
+  FacilitiesHistoryListInput,
+  FacilitiesJobListResult,
+  FacilitiesAlertListResult,
+  FacilitiesHistoryListResult,
 } from '@khanect/data-layer'
 import { getTenantSessionServerFn } from '../server-fns/tenant'
 import {
@@ -21,6 +27,11 @@ import {
   listScheduleFormOptionsServerFn,
   setScheduleEventStatusServerFn,
 } from '../server-fns/schedule'
+import {
+  listFacilitiesJobsServerFn,
+  listFacilitiesAlertsServerFn,
+  listFacilitiesHistoryServerFn,
+} from '../server-fns/facilities'
 
 /**
  * Creates a `DataLayerRuntime` adapter for the web-vite surface.
@@ -99,6 +110,17 @@ export function createWebRuntime(): DataLayerRuntime {
           durationMinutes: 30,
           status: input.status,
         }
+      },
+    },
+    facilities: {
+      async listJobs(input: FacilitiesJobListInput): Promise<FacilitiesJobListResult> {
+        return listFacilitiesJobsServerFn({ data: input })
+      },
+      async listAlerts(input: FacilitiesAlertListInput): Promise<FacilitiesAlertListResult> {
+        return listFacilitiesAlertsServerFn({ data: input })
+      },
+      async listHistory(input: FacilitiesHistoryListInput): Promise<FacilitiesHistoryListResult> {
+        return listFacilitiesHistoryServerFn({ data: input })
       },
     },
   }

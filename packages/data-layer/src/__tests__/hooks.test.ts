@@ -54,6 +54,40 @@ const mockRuntime = {
     listFormOptions: vi.fn().mockResolvedValue({ patients: [], providers: [], warning: undefined }),
     setStatus: vi.fn().mockResolvedValue({}),
   },
+  patients: {
+    list: vi.fn().mockResolvedValue({ patients: [] }),
+    getById: vi.fn().mockResolvedValue({}),
+  },
+  staff: {
+    list: vi.fn().mockResolvedValue({ staff: [] }),
+  },
+  billing: {
+    list: vi.fn().mockResolvedValue([]),
+  },
+  compliance: {
+    list: vi.fn().mockResolvedValue([]),
+  },
+  documents: {
+    list: vi.fn().mockResolvedValue([]),
+  },
+  statistics: {
+    getOverview: vi.fn().mockResolvedValue({
+      patientCount: 0,
+      appointmentsTodayCount: 0,
+      staffCount: 0,
+    }),
+  },
+  fulfillment: {
+    getBoard: vi.fn().mockResolvedValue({ columns: [] }),
+    listQueue: vi.fn().mockResolvedValue({ orders: [] }),
+    listInventory: vi.fn().mockResolvedValue({ items: [] }),
+    listAlerts: vi.fn().mockResolvedValue({ alerts: [] }),
+  },
+  facilities: {
+    listJobs: vi.fn().mockResolvedValue({ jobs: [] }),
+    listAlerts: vi.fn().mockResolvedValue({ alerts: [] }),
+    listHistory: vi.fn().mockResolvedValue({ items: [] }),
+  },
 }
 
 // ---------------------------------------------------------------------------

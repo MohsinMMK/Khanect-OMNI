@@ -120,5 +120,68 @@ export function createMobileRuntime(deps: MobileRuntimeDeps): DataLayerRuntime {
         }
       },
     },
+    // Stub implementations for other domains - mobile doesn't use these yet
+    patients: {
+      async list() {
+        return { patients: [] }
+      },
+      async getById(id: string) {
+        throw new Error(`getPatientById not implemented in mobile runtime: ${id}`)
+      },
+    },
+    staff: {
+      async list() {
+        return { staff: [] }
+      },
+    },
+    billing: {
+      async list() {
+        return []
+      },
+    },
+    compliance: {
+      async list() {
+        return []
+      },
+    },
+    documents: {
+      async list() {
+        return []
+      },
+    },
+    statistics: {
+      async getOverview() {
+        return {
+          patientCount: 0,
+          appointmentsTodayCount: 0,
+          staffCount: 0,
+        }
+      },
+    },
+    fulfillment: {
+      async getBoard() {
+        return { columns: [] }
+      },
+      async listQueue() {
+        return { orders: [] }
+      },
+      async listInventory() {
+        return { items: [] }
+      },
+      async listAlerts() {
+        return { alerts: [] }
+      },
+    },
+    facilities: {
+      async listJobs() {
+        return { jobs: [] }
+      },
+      async listAlerts() {
+        return { alerts: [] }
+      },
+      async listHistory() {
+        return { items: [] }
+      },
+    },
   }
 }
