@@ -18,6 +18,7 @@ import { Route as AuthenticatedProviderRouteImport } from './routes/_authenticat
 import { Route as AuthenticatedFulfillmentRouteImport } from './routes/_authenticated._fulfillment'
 import { Route as AuthenticatedFacilitiesRouteImport } from './routes/_authenticated._facilities'
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated._admin'
+import { Route as AuthUnauthorizedRouteImport } from './routes/_auth.unauthorized'
 import { Route as AuthSignupRouteImport } from './routes/_auth.signup'
 import { Route as AuthLoginRouteImport } from './routes/_auth.login'
 import { Route as PlatformPlatformUsersRouteImport } from './routes/_platform.platform.users'
@@ -41,7 +42,6 @@ import { Route as AuthenticatedAdminBillingRouteImport } from './routes/_authent
 import { Route as AuthenticatedAdminApiDocsRouteImport } from './routes/_authenticated._admin.api-docs'
 import { Route as AuthenticatedAdminAnalyticsRouteImport } from './routes/_authenticated._admin.analytics'
 import { Route as AuthenticatedAdminAiAssistantRouteImport } from './routes/_authenticated._admin.ai-assistant'
-import { Route as AuthUnauthorizedRouteImport } from './routes/_auth.unauthorized'
 import { Route as AuthConsentIdRouteImport } from './routes/_auth.consent.$id'
 import { Route as PlatformPlatformHospitalsIdRouteImport } from './routes/_platform.platform.hospitals.$id'
 import { Route as AuthenticatedProviderProviderSettingsRouteImport } from './routes/_authenticated._provider.provider.settings'
@@ -99,6 +99,11 @@ const AuthenticatedAdminRoute = AuthenticatedAdminRouteImport.update({
   id: '/_admin',
   getParentRoute: () => AuthenticatedRoute,
 } as any)
+const AuthUnauthorizedRoute = AuthUnauthorizedRouteImport.update({
+  id: '/unauthorized',
+  path: '/unauthorized',
+  getParentRoute: () => AuthRoute,
+} as any)
 const AuthSignupRoute = AuthSignupRouteImport.update({
   id: '/signup',
   path: '/signup',
@@ -109,11 +114,6 @@ const AuthLoginRoute = AuthLoginRouteImport.update({
   path: '/login',
   getParentRoute: () => AuthRoute,
 } as any).lazy(() => import('./routes/_auth.login.lazy').then((d) => d.Route))
-const AuthUnauthorizedRoute = AuthUnauthorizedRouteImport.update({
-  id: '/unauthorized',
-  path: '/unauthorized',
-  getParentRoute: () => AuthRoute,
-} as any)
 const PlatformPlatformUsersRoute = PlatformPlatformUsersRouteImport.update({
   id: '/users',
   path: '/users',
@@ -450,6 +450,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/login': typeof AuthLoginRoute
   '/signup': typeof AuthSignupRoute
+  '/unauthorized': typeof AuthUnauthorizedRoute
   '/platform': typeof PlatformPlatformRouteWithChildren
   '/consent/$id': typeof AuthConsentIdRoute
   '/ai-assistant': typeof AuthenticatedAdminAiAssistantRoute
@@ -492,6 +493,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/login': typeof AuthLoginRoute
   '/signup': typeof AuthSignupRoute
+  '/unauthorized': typeof AuthUnauthorizedRoute
   '/platform': typeof PlatformPlatformRouteWithChildren
   '/consent/$id': typeof AuthConsentIdRoute
   '/ai-assistant': typeof AuthenticatedAdminAiAssistantRoute
@@ -587,6 +589,7 @@ export interface FileRouteTypes {
     | '/'
     | '/login'
     | '/signup'
+    | '/unauthorized'
     | '/platform'
     | '/consent/$id'
     | '/ai-assistant'
@@ -629,6 +632,7 @@ export interface FileRouteTypes {
     | '/'
     | '/login'
     | '/signup'
+    | '/unauthorized'
     | '/platform'
     | '/consent/$id'
     | '/ai-assistant'
@@ -674,6 +678,7 @@ export interface FileRouteTypes {
     | '/_platform'
     | '/_auth/login'
     | '/_auth/signup'
+    | '/_auth/unauthorized'
     | '/_authenticated/_admin'
     | '/_authenticated/_facilities'
     | '/_authenticated/_fulfillment'
@@ -789,6 +794,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
+    '/_auth/unauthorized': {
+      id: '/_auth/unauthorized'
+      path: '/unauthorized'
+      fullPath: '/unauthorized'
+      preLoaderRoute: typeof AuthUnauthorizedRouteImport
+      parentRoute: typeof AuthRoute
+    }
     '/_auth/signup': {
       id: '/_auth/signup'
       path: '/signup'
@@ -801,13 +813,6 @@ declare module '@tanstack/react-router' {
       path: '/login'
       fullPath: '/login'
       preLoaderRoute: typeof AuthLoginRouteImport
-      parentRoute: typeof AuthRoute
-    }
-    '/_auth/unauthorized': {
-      id: '/_auth/unauthorized'
-      path: '/unauthorized'
-      fullPath: '/unauthorized'
-      preLoaderRoute: typeof AuthUnauthorizedRouteImport
       parentRoute: typeof AuthRoute
     }
     '/_platform/platform/users': {
