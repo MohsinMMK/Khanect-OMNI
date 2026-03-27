@@ -6,6 +6,7 @@
  */
 
 import { createServerFn } from '@tanstack/react-start'
+import { queryOptions } from '@tanstack/react-query'
 import { tenantFunctionMiddleware, type TenantFunctionContext } from './middleware/tenant-context'
 import {
   fetchFulfillmentBoard,
@@ -17,6 +18,10 @@ import {
   type FulfillmentInventoryResult,
   type FulfillmentAlertsResult,
 } from '../server/fulfillment-data'
+
+// ============================================================================
+// Server Functions
+// ============================================================================
 
 /**
  * Server function that returns fulfillment board stats and recent items.
@@ -61,3 +66,31 @@ export const listFulfillmentAlertsServerFn = createServerFn({ method: 'GET' })
     const ctx = context as TenantFunctionContext
     return fetchFulfillmentAlerts(ctx.tenantId)
   })
+
+// ============================================================================
+// Query Options (colocated with server functions)
+// ============================================================================
+
+export const fulfillmentBoardQueryOptions = queryOptions({
+  queryKey: ['fulfillment', 'board'],
+  queryFn: () => listFulfillmentBoardServerFn(),
+  staleTime: 30_000,
+})
+
+export const fulfillmentQueueQueryOptions = queryOptions({
+  queryKey: ['fulfillment', 'queue'],
+  queryFn: () => listFulfillmentQueueServerFn(),
+  staleTime: 30_000,
+})
+
+export const fulfillmentInventoryQueryOptions = queryOptions({
+  queryKey: ['fulfillment', 'inventory'],
+  queryFn: () => listFulfillmentInventoryServerFn(),
+  staleTime: 60_000,
+})
+
+export const fulfillmentAlertsQueryOptions = queryOptions({
+  queryKey: ['fulfillment', 'alerts'],
+  queryFn: () => listFulfillmentAlertsServerFn(),
+  staleTime: 30_000,
+})

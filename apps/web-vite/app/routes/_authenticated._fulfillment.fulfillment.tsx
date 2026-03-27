@@ -1,15 +1,9 @@
 import { createFileRoute } from '@tanstack/react-router'
-import { fulfillmentBoardQueryOptions } from '@khanect/data-layer'
-import { createWebRuntime } from '../lib/data-layer/runtime'
-
-const webRuntime = createWebRuntime()
+import { fulfillmentBoardQueryOptions } from '../lib/server-fns/fulfillment'
 
 export const Route = createFileRoute('/_authenticated/_fulfillment/fulfillment')({
   loader: async ({ context }) => {
-    const session = await context.queryClient.ensureQueryData(
-      fulfillmentBoardQueryOptions(webRuntime, context.session.tenant.id)
-    )
-    return { session }
+    await context.queryClient.ensureQueryData(fulfillmentBoardQueryOptions)
   },
   component: () => null,
 })

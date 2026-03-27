@@ -20,6 +20,11 @@ import type {
   FacilitiesJobListResult,
   FacilitiesAlertListResult,
   FacilitiesHistoryListResult,
+  PatientListResult,
+  PatientDetail,
+  PatientListInput,
+  StaffListResult,
+  StaffListInput,
 } from '@khanect/data-layer'
 import { getTenantSessionServerFn } from '../server-fns/tenant'
 import {
@@ -32,6 +37,8 @@ import {
   listFacilitiesAlertsServerFn,
   listFacilitiesHistoryServerFn,
 } from '../server-fns/facilities'
+import { listPatientsServerFn, getPatientByIdServerFn } from '../server-fns/patients'
+import { listStaffServerFn } from '../server-fns/staff'
 
 /**
  * Creates a `DataLayerRuntime` adapter for the web-vite surface.
@@ -121,6 +128,19 @@ export function createWebRuntime(): DataLayerRuntime {
       },
       async listHistory(input: FacilitiesHistoryListInput): Promise<FacilitiesHistoryListResult> {
         return listFacilitiesHistoryServerFn({ data: input })
+      },
+    },
+    patients: {
+      async list(_input?: PatientListInput): Promise<PatientListResult> {
+        return listPatientsServerFn()
+      },
+      async getById(id: string): Promise<PatientDetail> {
+        return getPatientByIdServerFn({ data: { id } })
+      },
+    },
+    staff: {
+      async list(_input?: StaffListInput): Promise<StaffListResult> {
+        return listStaffServerFn()
       },
     },
   }
