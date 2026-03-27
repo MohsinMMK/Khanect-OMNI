@@ -1,4 +1,5 @@
 export * from './client/query-client.js'
+export * from './contracts/ai.js'
 export * from './contracts/schedule.js'
 export * from './contracts/tenant.js'
 export * from './contracts/patients.js'

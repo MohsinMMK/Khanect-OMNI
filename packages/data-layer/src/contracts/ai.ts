@@ -1,8 +1,5 @@
 import * as v from 'valibot'
 
-const UuidSchema = v.pipe(v.string(), v.uuid())
-const OptionalTextSchema = v.optional(v.pipe(v.string(), v.minLength(1)))
-
 export const AiToolCallSchema = v.object({
   tool_name: v.string(),
   arguments: v.record(v.string(), v.any()),

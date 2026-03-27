@@ -1,0 +1,24 @@
+/**
+ * LiveKit configuration for web-vite.
+ *
+ * Client-side config uses VITE_ prefix.
+ * Server-side config uses non-prefixed env vars.
+ */
+
+export interface LiveKitConfig {
+  wsUrl: string
+  apiUrl: string
+}
+
+// Client-side config (build time)
+export const liveKitClientConfig: LiveKitConfig = {
+  wsUrl: import.meta.env.VITE_LIVEKIT_WS_URL ?? 'wss://livekit.example.com',
+  apiUrl: '', // Not used client-side
+}
+
+// Server-side config (runtime)
+export const liveKitServerConfig = {
+  apiUrl: process.env.LIVEKIT_API_URL ?? 'http://localhost:7880',
+  apiKey: process.env.LIVEKIT_API_KEY ?? '',
+  apiSecret: process.env.LIVEKIT_API_SECRET ?? '',
+}

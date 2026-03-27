@@ -19,7 +19,7 @@ progress:
 See: .planning/PROJECT.md (updated 2026-03-27)
 
 **Core value:** Unified, compliant hospital operations across multiple tenants with strict India data residency, ABDM interoperability, fine-grained authorization, and AI-assisted workflows.
-**Current focus:** Phase 29 — Real-Time + LiveKit
+**Current focus:** Phase 29 — Real-Time + LiveKit (IN PROGRESS)
 
 ## Current Position
 
