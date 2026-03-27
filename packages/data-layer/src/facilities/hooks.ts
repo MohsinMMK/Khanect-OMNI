@@ -34,7 +34,7 @@ export interface FacilitiesAlertListResult {
 }
 
 export interface FacilitiesHistoryListResult {
-  items: FacilitiesJob[]
+  items: Array<{ id: string; action: string; timestamp: string }>
   warning?: string
 }
 

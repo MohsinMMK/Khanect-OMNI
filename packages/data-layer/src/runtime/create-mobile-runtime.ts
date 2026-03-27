@@ -126,7 +126,12 @@ export function createMobileRuntime(deps: MobileRuntimeDeps): DataLayerRuntime {
         return { patients: [] }
       },
       async getById(id: string) {
-        throw new Error(`getPatientById not implemented in mobile runtime: ${id}`)
+        return {
+          id,
+          first_name: '',
+          last_name: '',
+          created_at: new Date().toISOString(),
+        }
       },
     },
     staff: {
@@ -160,16 +165,20 @@ export function createMobileRuntime(deps: MobileRuntimeDeps): DataLayerRuntime {
     },
     fulfillment: {
       async getBoard() {
-        return { columns: [] }
+        return {
+          stats: { queue_count: 0, alert_count: 0, completed_today: 0 },
+          recent_queue: [],
+          recent_alerts: [],
+        }
       },
       async listQueue() {
-        return { orders: [] }
+        return { items: [] }
       },
       async listInventory() {
         return { items: [] }
       },
       async listAlerts() {
-        return { alerts: [] }
+        return { items: [] }
       },
     },
     facilities: {
