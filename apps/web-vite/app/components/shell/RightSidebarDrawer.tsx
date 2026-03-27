@@ -1,9 +1,10 @@
 import { createContext, useContext, useState, type ReactNode } from 'react'
-import { Calendar } from '@phosphor-icons/react'
+import { Calendar, Robot } from '@phosphor-icons/react'
 import { cn } from '@khanect/ui/lib/utils'
 import type { PersonaType } from './TopNavBar'
+import { AssistantSidebar } from '../ai/AssistantSidebar'
 
-export type RightSidebarPanel = 'calendar'
+export type RightSidebarPanel = 'calendar' | 'assistant'
 
 interface RightSidebarDrawerState {
   isOpen: boolean
@@ -13,7 +14,9 @@ interface RightSidebarDrawerState {
 interface RightSidebarDrawerContextValue {
   state: RightSidebarDrawerState
   openCalendar: () => void
+  openAssistant: () => void
   toggleCalendar: () => void
+  toggleAssistant: () => void
   closeDrawer: () => void
 }
 
@@ -29,11 +32,23 @@ export function RightSidebarDrawerProvider({ children }: { children: ReactNode }
     setState({ isOpen: true, panel: 'calendar' })
   }
 
+  const openAssistant = () => {
+    setState({ isOpen: true, panel: 'assistant' })
+  }
+
   const toggleCalendar = () => {
     setState((current) => ({
       ...current,
-      isOpen: !current.isOpen,
+      isOpen: !current.isOpen || current.panel !== 'calendar',
       panel: 'calendar',
+    }))
+  }
+
+  const toggleAssistant = () => {
+    setState((current) => ({
+      ...current,
+      isOpen: !current.isOpen || current.panel !== 'assistant',
+      panel: 'assistant',
     }))
   }
 
@@ -46,7 +61,9 @@ export function RightSidebarDrawerProvider({ children }: { children: ReactNode }
       value={{
         state,
         openCalendar,
+        openAssistant,
         toggleCalendar,
+        toggleAssistant,
         closeDrawer,
       }}
     >
@@ -68,8 +85,9 @@ interface RightSidebarDrawerProps {
 }
 
 export function RightSidebarDrawer({ persona }: RightSidebarDrawerProps) {
-  const { state, toggleCalendar } = useRightSidebarDrawer()
+  const { state, toggleCalendar, toggleAssistant } = useRightSidebarDrawer()
   const isCalendarActive = state.isOpen && state.panel === 'calendar'
+  const isAssistantActive = state.isOpen && state.panel === 'assistant'
 
   return (
     <>
@@ -83,6 +101,23 @@ export function RightSidebarDrawer({ persona }: RightSidebarDrawerProps) {
           'flex flex-col items-center gap-3 pt-4'
         )}
       >
+        <button
+          type="button"
+          onClick={toggleAssistant}
+          aria-pressed={isAssistantActive}
+          className={cn(
+            'flex items-center justify-center',
+            'h-8 w-8 rounded-md',
+            'transition-colors',
+            isAssistantActive
+              ? 'bg-muted text-foreground'
+              : 'text-muted-foreground hover:bg-muted hover:text-foreground'
+          )}
+          title={isAssistantActive ? 'Close assistant' : 'Open assistant'}
+        >
+          <Robot className="h-4 w-4" />
+        </button>
+
         <button
           type="button"
           onClick={toggleCalendar}
@@ -110,13 +145,16 @@ export function RightSidebarDrawer({ persona }: RightSidebarDrawerProps) {
           state.isOpen ? 'right-14 visible opacity-100' : 'right-12 invisible opacity-0'
         )}
       >
-        <div className="h-full w-full p-4">
-          <div className="flex flex-col h-full">
-            <h3 className="text-sm font-medium mb-4">Calendar</h3>
-            <p className="text-sm text-muted-foreground">
-              Calendar content will be populated here based on the persona: {persona}
-            </p>
-          </div>
+        <div className="h-full w-full p-0">
+          {state.panel === 'calendar' && (
+            <div className="flex flex-col h-full p-4">
+              <h3 className="text-sm font-medium mb-4">Calendar</h3>
+              <p className="text-sm text-muted-foreground">
+                Calendar content will be populated here based on the persona: {persona}
+              </p>
+            </div>
+          )}
+          {state.panel === 'assistant' && <AssistantSidebar />}
         </div>
       </div>
     </>

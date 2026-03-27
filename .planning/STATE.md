@@ -19,7 +19,7 @@ progress:
 See: .planning/PROJECT.md (updated 2026-03-27)
 
 **Core value:** Unified, compliant hospital operations across multiple tenants with strict India data residency, ABDM interoperability, fine-grained authorization, and AI-assisted workflows.
-**Current focus:** Phase 27 — OpenFGA Integration
+**Current focus:** Phase 29 — Real-Time + LiveKit
 
 ## Current Position
 
@@ -39,11 +39,30 @@ Foundation: 24 (vite-plus-foundation) — COMPLETE (Plan 01 of 01, realigned 202
 | Route migration requirement | ✅ `ROUTE-01` satisfied |
 | Phase verification report | ✅ `26-VERIFICATION.md` updated to passed |
 
-**Next:** Phase 27 planning / execution on the verified Vite+ baseline
+**Next:** Phase 29 planning / execution
 
 ---
 
 ## Recent Progress
+
+**Phase 28: AI Agent Integration** (Completed 2026-03-27)
+
+| Task | Files | Key Deliverables |
+|------|-------|------------------|
+| Task 1 | 4 files | `@khanect/data-layer` AI contracts, runtime types, and mobile placeholder |
+| Task 2 | 2 files | AI server functions (query & stream proxy) and `createWebRuntime` integration |
+| Task 3 | 5 files | `useAiStream` hook and Clinical Assistant UI components (Sidebar, Chat, Streaming) |
+| Task 4 | 1 file | Integrated Assistant into `RightSidebarDrawer` layout |
+
+**Technical Highlights:**
+
+- AI data layer unified under `@khanect/data-layer` with shared Valibot contracts.
+- TanStack Start server functions proxy SSE streams from Go backend to client with `text/event-stream` passthrough.
+- `useAiStream` hook implements a robust SSE parser with JSON chunk handling and tool-call state management.
+- Persistent Assistant sidebar provides a collapsible "Copilot" UX with route-aware context injection (e.g., Patient ID).
+- Tool-call visibility implemented with live pulsing indicators for active background agent work.
+
+---
 
 **Plan 24-01: Vite+ Foundation** (Completed 2026-03-27)
 

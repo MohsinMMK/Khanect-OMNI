@@ -91,6 +91,14 @@ export function createMobileRuntime(deps: MobileRuntimeDeps): DataLayerRuntime {
         }
       },
     },
+    ai: {
+      async query() {
+        throw new Error('AI query not implemented on mobile in this phase')
+      },
+      async stream() {
+        throw new Error('AI stream not implemented on mobile in this phase')
+      },
+    },
     schedule: {
       async listWindow(input: ScheduleWindowInput): Promise<ScheduleWindowResult> {
         const result = await deps.listEvents({

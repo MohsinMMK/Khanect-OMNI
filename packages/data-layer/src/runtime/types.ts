@@ -24,6 +24,10 @@ import type {
   FacilitiesAlertListInput,
   FacilitiesHistoryListInput,
 } from '../contracts/facilities.js'
+import type {
+  AiQueryRequest,
+  AiQueryResponse,
+} from '../contracts/ai.js'
 
 export interface ScheduleWindowResult {
   events: ScheduleEvent[]
@@ -55,10 +59,16 @@ export interface FacilitiesHistoryListResult {
   warning?: string
 }
 
+export interface AiRuntime {
+  query: (input: AiQueryRequest) => Promise<AiQueryResponse>
+  stream: (input: AiQueryRequest) => Promise<Response>
+}
+
 export interface DataLayerRuntime {
   tenant: {
     getSession: () => Promise<TenantSession | null>
   }
+  ai: AiRuntime
   schedule: {
     listWindow: (input: ScheduleWindowInput) => Promise<ScheduleWindowResult>
     listFormOptions: (tenantId: string) => Promise<ScheduleFormOptions>

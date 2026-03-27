@@ -25,12 +25,17 @@ vi.mock('../server-fns/schedule', () => ({
   setScheduleEventStatusServerFn: vi.fn(),
 }))
 
+vi.mock('../server-fns/ai', () => ({
+  queryAiServerFn: vi.fn(),
+}))
+
 import { getTenantSessionServerFn } from '../server-fns/tenant'
 import {
   listScheduleWindowServerFn,
   listScheduleFormOptionsServerFn,
   setScheduleEventStatusServerFn,
 } from '../server-fns/schedule'
+import { queryAiServerFn } from '../server-fns/ai'
 import { createWebRuntime } from './runtime'
 
 // ---------------------------------------------------------------------------
@@ -181,5 +186,35 @@ describe('createWebRuntime — schedule.setStatus', () => {
     // Adapter echoes back a minimal reconciled event
     expect(result.id).toBe('evt-001')
     expect(result.status).toBe('confirmed')
+  })
+})
+
+// ---------------------------------------------------------------------------
+// createWebRuntime — ai adapter
+// ---------------------------------------------------------------------------
+
+describe('createWebRuntime — ai.query', () => {
+  beforeEach(() => {
+    vi.clearAllMocks()
+  })
+
+  it('delegates to queryAiServerFn with { data: input }', async () => {
+    const mockResponse = {
+      content: 'AI Response',
+      session_id: 'sess-001',
+      model: 'gpt-4o',
+      safety_checks_passed: true,
+      processing_time_ms: 100,
+      created_at: new Date().toISOString(),
+    }
+    vi.mocked(queryAiServerFn).mockResolvedValue(mockResponse as any)
+
+    const input = { query: 'Hello' }
+    const runtime = createWebRuntime()
+    const result = await runtime.ai.query(input)
+
+    expect(queryAiServerFn).toHaveBeenCalledWith({ data: input })
+    expect(result.content).toBe('AI Response')
+    expect(result.session_id).toBe('sess-001')
   })
 })

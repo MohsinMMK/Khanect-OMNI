@@ -49,6 +49,7 @@ import {
   listFulfillmentInventoryServerFn,
   listFulfillmentAlertsServerFn,
 } from '../server-fns/fulfillment'
+import { queryAiServerFn, streamAiServerFn } from '../server-fns/ai'
 
 /**
  * Creates a `DataLayerRuntime` adapter for the web-vite surface.
@@ -75,6 +76,14 @@ export function createWebRuntime(): DataLayerRuntime {
           // gracefully (e.g., redirect or show an empty state).
           return null
         }
+      },
+    },
+    ai: {
+      async query(input) {
+        return queryAiServerFn({ data: input })
+      },
+      async stream(input) {
+        return streamAiServerFn({ data: input })
       },
     },
     schedule: {
