@@ -5,9 +5,31 @@ import type {
   ScheduleWindowInput,
 } from '../contracts/schedule.js'
 import type { TenantSession } from '../contracts/tenant.js'
+import type { Patient, PatientDetail, PatientListInput } from '../contracts/patients.js'
+import type { StaffMember, StaffListInput } from '../contracts/staff.js'
+import type { BillingRecord } from '../contracts/billing.js'
+import type { ComplianceItem } from '../contracts/compliance.js'
+import type { Document } from '../contracts/documents.js'
+import type { DashboardStats } from '../contracts/statistics.js'
+import type {
+  FulfillmentBoardResult,
+  FulfillmentQueueResult,
+  FulfillmentInventoryResult,
+  FulfillmentAlertsResult,
+} from '../contracts/fulfillment.js'
 
 export interface ScheduleWindowResult {
   events: ScheduleEvent[]
+  warning?: string
+}
+
+export interface PatientListResult {
+  patients: Patient[]
+  warning?: string
+}
+
+export interface StaffListResult {
+  staff: StaffMember[]
   warning?: string
 }
 
@@ -19,5 +41,30 @@ export interface DataLayerRuntime {
     listWindow: (input: ScheduleWindowInput) => Promise<ScheduleWindowResult>
     listFormOptions: (tenantId: string) => Promise<ScheduleFormOptions>
     setStatus: (input: ScheduleSetStatusInput) => Promise<ScheduleEvent>
+  }
+  patients: {
+    list: (input?: PatientListInput) => Promise<PatientListResult>
+    getById: (id: string) => Promise<PatientDetail>
+  }
+  staff: {
+    list: (input?: StaffListInput) => Promise<StaffListResult>
+  }
+  billing: {
+    list: () => Promise<BillingRecord[]>
+  }
+  compliance: {
+    list: () => Promise<ComplianceItem[]>
+  }
+  documents: {
+    list: () => Promise<Document[]>
+  }
+  statistics: {
+    getOverview: () => Promise<DashboardStats>
+  }
+  fulfillment: {
+    getBoard: (tenantId: string) => Promise<FulfillmentBoardResult>
+    listQueue: (tenantId: string) => Promise<FulfillmentQueueResult>
+    listInventory: (tenantId: string) => Promise<FulfillmentInventoryResult>
+    listAlerts: (tenantId: string) => Promise<FulfillmentAlertsResult>
   }
 }
