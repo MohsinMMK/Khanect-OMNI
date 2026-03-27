@@ -1,15 +1,13 @@
 import { createLazyFileRoute } from '@tanstack/react-router'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { complianceListQueryOptions } from '../lib/server-fns/compliance'
-import { useTenantContext } from '../hooks/useTenantContext'
 
 export const Route = createLazyFileRoute('/_authenticated/_admin/compliance')({
   component: CompliancePage,
 })
 
 function CompliancePage() {
-  const { tenantId } = useTenantContext()
-  const { data } = useSuspenseQuery(complianceListQueryOptions(tenantId))
+  const { data } = useSuspenseQuery(complianceListQueryOptions)
 
   return (
     <div className="p-6 space-y-6">

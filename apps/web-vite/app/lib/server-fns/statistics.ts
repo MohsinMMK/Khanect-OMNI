@@ -13,18 +13,15 @@ import { fetchTenantDashboardStats, type DashboardStatsResult } from '../server/
 // Query key factory for statistics
 export const statisticsKeys = {
   all: ['statistics'] as const,
-  overview: (tenantId: string) => [...statisticsKeys.all, 'overview', tenantId] as const,
+  overview: () => [...statisticsKeys.all, 'overview'] as const,
 }
 
 // Query options for statistics overview - used in loader and component
-export const statisticsOverviewQueryOptions = (tenantId: string) =>
-  queryOptions<DashboardStatsResult>({
-    queryKey: statisticsKeys.overview(tenantId),
-    queryFn: async () => {
-      return getDashboardStatsServerFn({})
-    },
-    staleTime: 30_000,
-  })
+export const statisticsOverviewQueryOptions = queryOptions<DashboardStatsResult>({
+  queryKey: statisticsKeys.overview(),
+  queryFn: () => getDashboardStatsServerFn(),
+  staleTime: 30_000,
+})
 
 /**
  * Server function that returns dashboard statistics for the current tenant.

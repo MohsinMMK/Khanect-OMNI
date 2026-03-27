@@ -13,18 +13,15 @@ import { fetchTenantCompliance, type ComplianceListResult } from '../server/comp
 // Query key factory for compliance
 export const complianceKeys = {
   all: ['compliance'] as const,
-  list: (tenantId: string) => [...complianceKeys.all, 'list', tenantId] as const,
+  list: () => [...complianceKeys.all, 'list'] as const,
 }
 
 // Query options for compliance list - used in loader and component
-export const complianceListQueryOptions = (tenantId: string) =>
-  queryOptions<ComplianceListResult>({
-    queryKey: complianceKeys.list(tenantId),
-    queryFn: async () => {
-      return listComplianceServerFn({})
-    },
-    staleTime: 30_000,
-  })
+export const complianceListQueryOptions = queryOptions<ComplianceListResult>({
+  queryKey: complianceKeys.list(),
+  queryFn: () => listComplianceServerFn(),
+  staleTime: 30_000,
+})
 
 /**
  * Server function that returns compliance items for the current tenant.

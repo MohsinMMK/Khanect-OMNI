@@ -13,18 +13,15 @@ import { fetchTenantDocuments, type DocumentsListResult } from '../server/docume
 // Query key factory for documents
 export const documentsKeys = {
   all: ['documents'] as const,
-  list: (tenantId: string) => [...documentsKeys.all, 'list', tenantId] as const,
+  list: () => [...documentsKeys.all, 'list'] as const,
 }
 
 // Query options for documents list - used in loader and component
-export const documentsListQueryOptions = (tenantId: string) =>
-  queryOptions<DocumentsListResult>({
-    queryKey: documentsKeys.list(tenantId),
-    queryFn: async () => {
-      return listDocumentsServerFn({})
-    },
-    staleTime: 30_000,
-  })
+export const documentsListQueryOptions = queryOptions<DocumentsListResult>({
+  queryKey: documentsKeys.list(),
+  queryFn: () => listDocumentsServerFn(),
+  staleTime: 30_000,
+})
 
 /**
  * Server function that returns documents for the current tenant.

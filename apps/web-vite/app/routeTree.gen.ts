@@ -26,12 +26,12 @@ import { Route as PlatformHospitalsRouteImport } from './routes/_platform.hospit
 import { Route as PlatformSettingsRouteImport } from './routes/_platform.settings'
 import { Route as PlatformUsersRouteImport } from './routes/_platform.users'
 import { Route as PlatformHospitalsIdRouteImport } from './routes/_platform.hospitals.$id'
-import { Route as AuthenticatedFacilitiesIndexRouteImport } from './routes/_authenticated._facilities.facilities'
-import { Route as AuthenticatedFacilitiesAlertsRouteImport } from './routes/_authenticated._facilities.facilities.alerts'
-import { Route as AuthenticatedFacilitiesHistoryRouteImport } from './routes/_authenticated._facilities.facilities.history'
-import { Route as AuthenticatedFacilitiesMapRouteImport } from './routes/_authenticated._facilities.facilities.map'
-import { Route as AuthenticatedFacilitiesScheduleRouteImport } from './routes/_authenticated._facilities.facilities.schedule'
-import { Route as AuthenticatedFacilitiesSettingsRouteImport } from './routes/_authenticated._facilities.facilities.settings'
+import { Route as AuthenticatedFulfillmentIndexRouteImport } from './routes/_authenticated._fulfillment.fulfillment'
+import { Route as AuthenticatedFulfillmentScheduleRouteImport } from './routes/_authenticated._fulfillment.fulfillment.schedule'
+import { Route as AuthenticatedFulfillmentSettingsRouteImport } from './routes/_authenticated._fulfillment.fulfillment.settings'
+import { Route as AuthenticatedFulfillmentAlertsRouteImport } from './routes/_authenticated._fulfillment.alerts'
+import { Route as AuthenticatedFulfillmentInventoryRouteImport } from './routes/_authenticated._fulfillment.inventory'
+import { Route as AuthenticatedFulfillmentQueueRouteImport } from './routes/_authenticated._fulfillment.queue'
 
 const PlatformRoute = PlatformRouteImport.update({
   id: '/_platform',
@@ -128,40 +128,40 @@ const PlatformHospitalsIdRoute = PlatformHospitalsIdRouteImport.update({
   getParentRoute: () => PlatformRoute,
 } as any)
 
-const AuthenticatedFacilitiesIndexRoute = AuthenticatedFacilitiesIndexRouteImport.update({
-  id: '/_authenticated/_facilities/facilities',
-  path: '/facilities',
-  getParentRoute: () => AuthenticatedFacilitiesRoute,
+const AuthenticatedFulfillmentIndexRoute = AuthenticatedFulfillmentIndexRouteImport.update({
+  id: '/_authenticated/_fulfillment/fulfillment',
+  path: '/fulfillment',
+  getParentRoute: () => AuthenticatedFulfillmentRoute,
 } as any)
 
-const AuthenticatedFacilitiesAlertsRoute = AuthenticatedFacilitiesAlertsRouteImport.update({
-  id: '/_authenticated/_facilities/facilities/alerts',
-  path: '/facilities/alerts',
-  getParentRoute: () => AuthenticatedFacilitiesRoute,
+const AuthenticatedFulfillmentScheduleRoute = AuthenticatedFulfillmentScheduleRouteImport.update({
+  id: '/_authenticated/_fulfillment/fulfillment/schedule',
+  path: '/fulfillment/schedule',
+  getParentRoute: () => AuthenticatedFulfillmentRoute,
 } as any)
 
-const AuthenticatedFacilitiesHistoryRoute = AuthenticatedFacilitiesHistoryRouteImport.update({
-  id: '/_authenticated/_facilities/facilities/history',
-  path: '/facilities/history',
-  getParentRoute: () => AuthenticatedFacilitiesRoute,
+const AuthenticatedFulfillmentSettingsRoute = AuthenticatedFulfillmentSettingsRouteImport.update({
+  id: '/_authenticated/_fulfillment/fulfillment/settings',
+  path: '/fulfillment/settings',
+  getParentRoute: () => AuthenticatedFulfillmentRoute,
 } as any)
 
-const AuthenticatedFacilitiesMapRoute = AuthenticatedFacilitiesMapRouteImport.update({
-  id: '/_authenticated/_facilities/facilities/map',
-  path: '/facilities/map',
-  getParentRoute: () => AuthenticatedFacilitiesRoute,
+const AuthenticatedFulfillmentAlertsRoute = AuthenticatedFulfillmentAlertsRouteImport.update({
+  id: '/_authenticated/_fulfillment/alerts',
+  path: '/alerts',
+  getParentRoute: () => AuthenticatedFulfillmentRoute,
 } as any)
 
-const AuthenticatedFacilitiesScheduleRoute = AuthenticatedFacilitiesScheduleRouteImport.update({
-  id: '/_authenticated/_facilities/facilities/schedule',
-  path: '/facilities/schedule',
-  getParentRoute: () => AuthenticatedFacilitiesRoute,
+const AuthenticatedFulfillmentInventoryRoute = AuthenticatedFulfillmentInventoryRouteImport.update({
+  id: '/_authenticated/_fulfillment/inventory',
+  path: '/inventory',
+  getParentRoute: () => AuthenticatedFulfillmentRoute,
 } as any)
 
-const AuthenticatedFacilitiesSettingsRoute = AuthenticatedFacilitiesSettingsRouteImport.update({
-  id: '/_authenticated/_facilities/facilities/settings',
-  path: '/facilities/settings',
-  getParentRoute: () => AuthenticatedFacilitiesRoute,
+const AuthenticatedFulfillmentQueueRoute = AuthenticatedFulfillmentQueueRouteImport.update({
+  id: '/_authenticated/_fulfillment/queue',
+  path: '/queue',
+  getParentRoute: () => AuthenticatedFulfillmentRoute,
 } as any)
 
 export interface FileRoutesByFullPath {
@@ -175,12 +175,12 @@ export interface FileRoutesByFullPath {
   '/platform/settings': typeof PlatformSettingsRoute
   '/platform/users': typeof PlatformUsersRoute
   '/platform/hospitals/$id': typeof PlatformHospitalsIdRoute
-  '/facilities': typeof AuthenticatedFacilitiesIndexRoute
-  '/facilities/alerts': typeof AuthenticatedFacilitiesAlertsRoute
-  '/facilities/history': typeof AuthenticatedFacilitiesHistoryRoute
-  '/facilities/map': typeof AuthenticatedFacilitiesMapRoute
-  '/facilities/schedule': typeof AuthenticatedFacilitiesScheduleRoute
-  '/facilities/settings': typeof AuthenticatedFacilitiesSettingsRoute
+  '/fulfillment': typeof AuthenticatedFulfillmentIndexRoute
+  '/fulfillment/schedule': typeof AuthenticatedFulfillmentScheduleRoute
+  '/fulfillment/settings': typeof AuthenticatedFulfillmentSettingsRoute
+  '/alerts': typeof AuthenticatedFulfillmentAlertsRoute
+  '/inventory': typeof AuthenticatedFulfillmentInventoryRoute
+  '/queue': typeof AuthenticatedFulfillmentQueueRoute
 }
 
 export interface FileRoutesByTo {
@@ -194,12 +194,12 @@ export interface FileRoutesByTo {
   '/platform/settings': typeof PlatformSettingsRoute
   '/platform/users': typeof PlatformUsersRoute
   '/platform/hospitals/$id': typeof PlatformHospitalsIdRoute
-  '/facilities': typeof AuthenticatedFacilitiesIndexRoute
-  '/facilities/alerts': typeof AuthenticatedFacilitiesAlertsRoute
-  '/facilities/history': typeof AuthenticatedFacilitiesHistoryRoute
-  '/facilities/map': typeof AuthenticatedFacilitiesMapRoute
-  '/facilities/schedule': typeof AuthenticatedFacilitiesScheduleRoute
-  '/facilities/settings': typeof AuthenticatedFacilitiesSettingsRoute
+  '/fulfillment': typeof AuthenticatedFulfillmentIndexRoute
+  '/fulfillment/schedule': typeof AuthenticatedFulfillmentScheduleRoute
+  '/fulfillment/settings': typeof AuthenticatedFulfillmentSettingsRoute
+  '/alerts': typeof AuthenticatedFulfillmentAlertsRoute
+  '/inventory': typeof AuthenticatedFulfillmentInventoryRoute
+  '/queue': typeof AuthenticatedFulfillmentQueueRoute
 }
 
 export interface FileRoutesById {
@@ -221,19 +221,19 @@ export interface FileRoutesById {
   '/_platform/settings': typeof PlatformSettingsRoute
   '/_platform/users': typeof PlatformUsersRoute
   '/_platform/hospitals/$id': typeof PlatformHospitalsIdRoute
-  '/_authenticated/_facilities/facilities': typeof AuthenticatedFacilitiesIndexRoute
-  '/_authenticated/_facilities/facilities/alerts': typeof AuthenticatedFacilitiesAlertsRoute
-  '/_authenticated/_facilities/facilities/history': typeof AuthenticatedFacilitiesHistoryRoute
-  '/_authenticated/_facilities/facilities/map': typeof AuthenticatedFacilitiesMapRoute
-  '/_authenticated/_facilities/facilities/schedule': typeof AuthenticatedFacilitiesScheduleRoute
-  '/_authenticated/_facilities/facilities/settings': typeof AuthenticatedFacilitiesSettingsRoute
+  '/_authenticated/_fulfillment/fulfillment': typeof AuthenticatedFulfillmentIndexRoute
+  '/_authenticated/_fulfillment/fulfillment/schedule': typeof AuthenticatedFulfillmentScheduleRoute
+  '/_authenticated/_fulfillment/fulfillment/settings': typeof AuthenticatedFulfillmentSettingsRoute
+  '/_authenticated/_fulfillment/alerts': typeof AuthenticatedFulfillmentAlertsRoute
+  '/_authenticated/_fulfillment/inventory': typeof AuthenticatedFulfillmentInventoryRoute
+  '/_authenticated/_fulfillment/queue': typeof AuthenticatedFulfillmentQueueRoute
 }
 
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/login' | '/signup' | '/consent/$id' | '/dashboard' | '/platform' | '/platform/hospitals' | '/platform/settings' | '/platform/users' | '/platform/hospitals/$id'
+  fullPaths: '/' | '/login' | '/signup' | '/consent/$id' | '/dashboard' | '/platform' | '/platform/hospitals' | '/platform/settings' | '/platform/users' | '/platform/hospitals/$id' | '/fulfillment' | '/fulfillment/schedule' | '/fulfillment/settings' | '/alerts' | '/inventory' | '/queue'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/login' | '/signup' | '/consent/$id' | '/dashboard' | '/platform' | '/platform/hospitals' | '/platform/settings' | '/platform/users' | '/platform/hospitals/$id'
+  to: '/' | '/login' | '/signup' | '/consent/$id' | '/dashboard' | '/platform' | '/platform/hospitals' | '/platform/settings' | '/platform/users' | '/platform/hospitals/$id' | '/fulfillment' | '/fulfillment/schedule' | '/fulfillment/settings' | '/alerts' | '/inventory' | '/queue'
   id:
     | '__root__'
     | '/'
@@ -253,6 +253,12 @@ export interface FileRouteTypes {
     | '/_platform/settings'
     | '/_platform/users'
     | '/_platform/hospitals/$id'
+    | '/_authenticated/_fulfillment/fulfillment'
+    | '/_authenticated/_fulfillment/fulfillment/schedule'
+    | '/_authenticated/_fulfillment/fulfillment/settings'
+    | '/_authenticated/_fulfillment/alerts'
+    | '/_authenticated/_fulfillment/inventory'
+    | '/_authenticated/_fulfillment/queue'
   fileRoutesById: FileRoutesById
 }
 
@@ -384,6 +390,48 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PlatformHospitalsIdRouteImport
       parentRoute: typeof PlatformRouteImport
     }
+    '/_authenticated/_fulfillment/fulfillment': {
+      id: '/_authenticated/_fulfillment/fulfillment'
+      path: '/fulfillment'
+      fullPath: '/fulfillment'
+      preLoaderRoute: typeof AuthenticatedFulfillmentIndexRouteImport
+      parentRoute: typeof AuthenticatedFulfillmentRoute
+    }
+    '/_authenticated/_fulfillment/fulfillment/schedule': {
+      id: '/_authenticated/_fulfillment/fulfillment/schedule'
+      path: '/fulfillment/schedule'
+      fullPath: '/fulfillment/schedule'
+      preLoaderRoute: typeof AuthenticatedFulfillmentScheduleRouteImport
+      parentRoute: typeof AuthenticatedFulfillmentRoute
+    }
+    '/_authenticated/_fulfillment/fulfillment/settings': {
+      id: '/_authenticated/_fulfillment/fulfillment/settings'
+      path: '/fulfillment/settings'
+      fullPath: '/fulfillment/settings'
+      preLoaderRoute: typeof AuthenticatedFulfillmentSettingsRouteImport
+      parentRoute: typeof AuthenticatedFulfillmentRoute
+    }
+    '/_authenticated/_fulfillment/alerts': {
+      id: '/_authenticated/_fulfillment/alerts'
+      path: '/alerts'
+      fullPath: '/alerts'
+      preLoaderRoute: typeof AuthenticatedFulfillmentAlertsRouteImport
+      parentRoute: typeof AuthenticatedFulfillmentRoute
+    }
+    '/_authenticated/_fulfillment/inventory': {
+      id: '/_authenticated/_fulfillment/inventory'
+      path: '/inventory'
+      fullPath: '/inventory'
+      preLoaderRoute: typeof AuthenticatedFulfillmentInventoryRouteImport
+      parentRoute: typeof AuthenticatedFulfillmentRoute
+    }
+    '/_authenticated/_fulfillment/queue': {
+      id: '/_authenticated/_fulfillment/queue'
+      path: '/queue'
+      fullPath: '/queue'
+      preLoaderRoute: typeof AuthenticatedFulfillmentQueueRouteImport
+      parentRoute: typeof AuthenticatedFulfillmentRoute
+    }
   }
 }
 
@@ -397,11 +445,29 @@ const AuthenticatedAdminRouteChildren = {
   AuthenticatedDashboardRoute: AuthenticatedDashboardRoute,
 }
 
+const AuthenticatedFulfillmentRouteChildren = {
+  AuthenticatedFulfillmentIndexRoute: AuthenticatedFulfillmentIndexRoute,
+  AuthenticatedFulfillmentScheduleRoute: AuthenticatedFulfillmentScheduleRoute,
+  AuthenticatedFulfillmentSettingsRoute: AuthenticatedFulfillmentSettingsRoute,
+  AuthenticatedFulfillmentAlertsRoute: AuthenticatedFulfillmentAlertsRoute,
+  AuthenticatedFulfillmentInventoryRoute: AuthenticatedFulfillmentInventoryRoute,
+  AuthenticatedFulfillmentQueueRoute: AuthenticatedFulfillmentQueueRoute,
+}
+
+const AuthenticatedFacilitiesRouteChildren = {
+  AuthenticatedFacilitiesIndexRoute: AuthenticatedFacilitiesIndexRoute,
+  AuthenticatedFacilitiesAlertsRoute: AuthenticatedFacilitiesAlertsRoute,
+  AuthenticatedFacilitiesHistoryRoute: AuthenticatedFacilitiesHistoryRoute,
+  AuthenticatedFacilitiesMapRoute: AuthenticatedFacilitiesMapRoute,
+  AuthenticatedFacilitiesScheduleRoute: AuthenticatedFacilitiesScheduleRoute,
+  AuthenticatedFacilitiesSettingsRoute: AuthenticatedFacilitiesSettingsRoute,
+}
+
 const AuthenticatedRouteChildren = {
   AuthenticatedAdminRoute: AuthenticatedAdminRoute.update({ children: AuthenticatedAdminRouteChildren } as any),
   AuthenticatedProviderRoute: AuthenticatedProviderRoute,
-  AuthenticatedFacilitiesRoute: AuthenticatedFacilitiesRoute,
-  AuthenticatedFulfillmentRoute: AuthenticatedFulfillmentRoute,
+  AuthenticatedFacilitiesRoute: AuthenticatedFacilitiesRoute.update({ children: AuthenticatedFacilitiesRouteChildren } as any),
+  AuthenticatedFulfillmentRoute: AuthenticatedFulfillmentRoute.update({ children: AuthenticatedFulfillmentRouteChildren } as any),
 }
 
 const PlatformRouteChildren = {

@@ -3,8 +3,7 @@ import { complianceListQueryOptions } from '../lib/server-fns/compliance'
 
 export const Route = createFileRoute('/_authenticated/_admin/compliance')({
   loader: async ({ context }) => {
-    const tenantId = context.tenantId as string
-    await context.queryClient.ensureQueryData(complianceListQueryOptions(tenantId))
+    await context.queryClient.ensureQueryData(complianceListQueryOptions)
   },
   component: () => null,
 })

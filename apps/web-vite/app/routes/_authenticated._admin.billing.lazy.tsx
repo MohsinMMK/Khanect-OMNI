@@ -1,15 +1,13 @@
 import { createLazyFileRoute } from '@tanstack/react-router'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { billingListQueryOptions } from '../lib/server-fns/billing'
-import { useTenantContext } from '../hooks/useTenantContext'
 
 export const Route = createLazyFileRoute('/_authenticated/_admin/billing')({
   component: BillingPage,
 })
 
 function BillingPage() {
-  const { tenantId } = useTenantContext()
-  const { data } = useSuspenseQuery(billingListQueryOptions(tenantId))
+  const { data } = useSuspenseQuery(billingListQueryOptions)
 
   return (
     <div className="p-6 space-y-6">

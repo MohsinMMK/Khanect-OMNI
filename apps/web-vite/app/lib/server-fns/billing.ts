@@ -13,19 +13,15 @@ import { fetchTenantBilling, type BillingListResult } from '../server/billing-da
 // Query key factory for billing
 export const billingKeys = {
   all: ['billing'] as const,
-  list: (tenantId: string) => [...billingKeys.all, 'list', tenantId] as const,
+  list: () => [...billingKeys.all, 'list'] as const,
 }
 
 // Query options for billing list - used in loader and component
-export const billingListQueryOptions = (tenantId: string) =>
-  queryOptions<BillingListResult>({
-    queryKey: billingKeys.list(tenantId),
-    queryFn: async () => {
-      // Server function will be called with proper context
-      return listBillingServerFn({})
-    },
-    staleTime: 30_000,
-  })
+export const billingListQueryOptions = queryOptions<BillingListResult>({
+  queryKey: billingKeys.list(),
+  queryFn: () => listBillingServerFn(),
+  staleTime: 30_000,
+})
 
 /**
  * Server function that returns billing records for the current tenant.
