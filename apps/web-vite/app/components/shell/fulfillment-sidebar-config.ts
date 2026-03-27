@@ -4,7 +4,6 @@ import {
   FolderOpen,
   ChatCircle,
   House,
-  Gear,
 } from "@phosphor-icons/react"
 import type { SharedSidebarConfig } from "./sidebar-config"
 

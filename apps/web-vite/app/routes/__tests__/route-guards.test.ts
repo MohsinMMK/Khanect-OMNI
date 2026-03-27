@@ -1,13 +1,5 @@
 import { describe, it, expect } from 'vitest'
-
-// Test the role-allowed mapping that role layout routes use
-// This is exported from route-labels.ts for testability
-export const ROLE_ALLOWED: Record<string, string[]> = {
-  admin: ['admin', 'provider', 'staff'],
-  provider: ['provider', 'admin'],
-  facilities: ['staff', 'admin'],
-  fulfillment: ['staff', 'admin', 'provider'],
-}
+import { ROLE_ALLOWED } from '../../components/shell/route-labels'
 
 describe('Route Guard Role Mapping', () => {
   it('admin layout allows admin, provider, and staff roles', () => {

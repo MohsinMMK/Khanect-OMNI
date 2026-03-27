@@ -6,7 +6,7 @@ import { createWebRuntime } from '../lib/data-layer/runtime'
 // Singleton runtime: created once, shared across hook calls in this module.
 const webRuntime = createWebRuntime()
 
-export const Route = createFileRoute('/_authenticated/dashboard')({
+export const Route = createFileRoute('/_authenticated/_admin/dashboard')({
   component: DashboardComponent,
 })
 

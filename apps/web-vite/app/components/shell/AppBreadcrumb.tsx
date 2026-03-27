@@ -1,5 +1,5 @@
 import { Link, useRouterState, useNavigate } from '@tanstack/react-router'
-import { ChevronDown } from '@phosphor-icons/react'
+import { CaretDown } from '@phosphor-icons/react'
 import { cn } from '@khanect/ui/lib/utils'
 import { PERSONA_CONFIG, getPageLabel } from './route-labels'
 
@@ -40,7 +40,7 @@ export function AppBreadcrumb({ currentPersona }: AppBreadcrumbProps) {
               className="flex items-center gap-1 text-sidebar-foreground/90 transition-colors hover:text-sidebar-foreground"
             >
               {PERSONA_CONFIG[currentPersona]?.label || 'Admin'}
-              <ChevronDown className="h-3.5 w-3.5" />
+              <CaretDown className="h-3.5 w-3.5" />
             </button>
             
             {/* Dropdown menu */}

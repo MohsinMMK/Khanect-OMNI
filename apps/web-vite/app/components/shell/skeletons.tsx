@@ -36,7 +36,7 @@ interface RoleLayoutSkeletonProps {
   persona: 'admin' | 'provider' | 'facilities' | 'fulfillment'
 }
 
-export function RoleLayoutSkeleton({ persona }: RoleLayoutSkeletonProps) {
+export function RoleLayoutSkeleton({ persona: _persona }: RoleLayoutSkeletonProps) {
   return (
     <div className="flex min-h-svh w-full">
       {/* Sidebar placeholder - non-pulsing */}

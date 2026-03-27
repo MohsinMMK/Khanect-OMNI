@@ -1,4 +1,4 @@
-import { Outlet, useMatch } from '@tanstack/react-router'
+import { Outlet, useRouterState } from '@tanstack/react-router'
 import { cn } from '@khanect/ui/lib/utils'
 import { AdminSidebar } from './AdminSidebar'
 import { ProviderSidebar } from './ProviderSidebar'
@@ -23,16 +23,10 @@ export function AppShell({ persona }: AppShellProps) {
 
   const showRightDrawer = persona === 'admin' || persona === 'provider'
   
-  // Detect schedule routes using useMatch instead of pathname
-  const scheduleMatch = useMatch({
-    from: '/_authenticated/_admin/schedule',
-    shouldThrow: false,
-  })
-  const providerScheduleMatch = useMatch({
-    from: '/_authenticated/_provider/provider/schedule',
-    shouldThrow: false,
-  })
-  const isScheduleRoute = !!scheduleMatch || !!providerScheduleMatch
+  // Detect schedule routes using pathname
+  const routerState = useRouterState()
+  const pathname = routerState.location.pathname
+  const isScheduleRoute = pathname.startsWith('/schedule') || pathname.startsWith('/provider/schedule')
 
   return (
     <RightSidebarDrawerProvider>

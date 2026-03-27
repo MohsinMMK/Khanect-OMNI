@@ -1,21 +1,21 @@
-import { Link, useMatch } from '@tanstack/react-router'
+import { Link, useRouterState } from '@tanstack/react-router'
 import { cn } from '@khanect/ui/lib/utils'
 import { adminSidebarConfig } from './admin-sidebar-config'
-import type { SidebarNavItem } from './sidebar-config'
+import type { SidebarNavItem, SidebarMatchMode } from './sidebar-config'
 
-function SidebarNavLink({ item }: { item: SidebarNavItem }) {
-  // Use TanStack Router's useMatch for active state detection
-  const matchOptions = item.match === 'exact' 
-    ? { exact: true } 
-    : item.match === 'root-or-exact'
-    ? { exact: true }
-    : { exact: false }
-  
-  const match = useMatch({
-    from: item.to,
-    ...matchOptions,
-  })
-  const isActive = !!match
+function isRouteActive(to: string, currentPath: string, match: SidebarMatchMode): boolean {
+  if (match === 'exact') {
+    return currentPath === to
+  }
+  if (match === 'root-or-exact') {
+    return currentPath === to || currentPath === '/'
+  }
+  // prefix match (default)
+  return currentPath === to || currentPath.startsWith(to + '/')
+}
+
+function SidebarNavLink({ item, currentPath }: { item: SidebarNavItem; currentPath: string }) {
+  const isActive = isRouteActive(item.to, currentPath, item.match ?? 'prefix')
   const Icon = isActive ? item.activeIcon : item.icon
 
   return (
@@ -35,6 +35,9 @@ function SidebarNavLink({ item }: { item: SidebarNavItem }) {
 }
 
 export function AdminSidebar() {
+  const routerState = useRouterState()
+  const currentPath = routerState.location.pathname
+
   return (
     <aside className="w-[200px] shrink-0 bg-sidebar border-r border-sidebar-border flex flex-col">
       {/* Header */}
@@ -55,7 +58,7 @@ export function AdminSidebar() {
             <ul className="space-y-1">
               {group.items.map((item) => (
                 <li key={item.to}>
-                  <SidebarNavLink item={item} />
+                  <SidebarNavLink item={item} currentPath={currentPath} />
                 </li>
               ))}
             </ul>

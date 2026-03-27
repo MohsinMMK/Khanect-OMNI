@@ -8,8 +8,7 @@ import {
   House,
   UsersThree,
   Gear,
-  DocumentText,
-  Sparkles,
+  Sparkle,
   Code,
 } from "@phosphor-icons/react"
 import type { SharedSidebarConfig } from "./sidebar-config"
@@ -37,9 +36,9 @@ export const adminSidebarConfig: SharedSidebarConfig = {
     {
       label: "System",
       items: [
-        { to: "/compliance", label: "Compliance", icon: DocumentText, activeIcon: DocumentText },
+        { to: "/compliance", label: "Compliance", icon: FileText, activeIcon: FileText },
         { to: "/analytics", label: "Analytics", icon: ChartBar, activeIcon: ChartBar },
-        { to: "/ai-assistant", label: "AI Assistant", icon: Sparkles, activeIcon: Sparkles },
+        { to: "/ai-assistant", label: "AI Assistant", icon: Sparkle, activeIcon: Sparkle },
         { to: "/api-docs", label: "API Docs", icon: Code, activeIcon: Code },
         { to: "/settings", label: "Settings", icon: Gear, activeIcon: Gear },
       ],

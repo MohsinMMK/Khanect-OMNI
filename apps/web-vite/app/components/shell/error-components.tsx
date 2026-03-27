@@ -21,7 +21,7 @@ interface RootErrorComponentProps {
 }
 
 // Global fallback for __root.tsx - catches unrecoverable errors
-export function RootErrorComponent({ error }: RootErrorComponentProps) {
+export function RootErrorComponent(_props: RootErrorComponentProps) {
   const correlationId = generateCorrelationId()
   
   return (

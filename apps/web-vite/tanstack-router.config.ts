@@ -1,0 +1,5 @@
+export default {
+  routesDirectory: './app/routes',
+  generatedRouteTree: './app/routeTree.gen.ts',
+  autoCodeSplitting: true,
+}

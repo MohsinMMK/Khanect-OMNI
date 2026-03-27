@@ -11,6 +11,10 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as AuthRouteImport } from './routes/_auth'
 import { Route as AuthenticatedRouteImport } from './routes/_authenticated'
+import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated._admin'
+import { Route as AuthenticatedProviderRouteImport } from './routes/_authenticated._provider'
+import { Route as AuthenticatedFacilitiesRouteImport } from './routes/_authenticated._facilities'
+import { Route as AuthenticatedFulfillmentRouteImport } from './routes/_authenticated._fulfillment'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthLoginRouteImport } from './routes/_auth.login'
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated.dashboard'
@@ -23,6 +27,26 @@ const AuthRoute = AuthRouteImport.update({
 const AuthenticatedRoute = AuthenticatedRouteImport.update({
   id: '/_authenticated',
   getParentRoute: () => rootRouteImport,
+} as any)
+
+const AuthenticatedAdminRoute = AuthenticatedAdminRouteImport.update({
+  id: '/_authenticated/_admin',
+  getParentRoute: () => AuthenticatedRoute,
+} as any)
+
+const AuthenticatedProviderRoute = AuthenticatedProviderRouteImport.update({
+  id: '/_authenticated/_provider',
+  getParentRoute: () => AuthenticatedRoute,
+} as any)
+
+const AuthenticatedFacilitiesRoute = AuthenticatedFacilitiesRouteImport.update({
+  id: '/_authenticated/_facilities',
+  getParentRoute: () => AuthenticatedRoute,
+} as any)
+
+const AuthenticatedFulfillmentRoute = AuthenticatedFulfillmentRouteImport.update({
+  id: '/_authenticated/_fulfillment',
+  getParentRoute: () => AuthenticatedRoute,
 } as any)
 
 const IndexRoute = IndexRouteImport.update({
@@ -38,9 +62,9 @@ const AuthLoginRoute = AuthLoginRouteImport.update({
 } as any)
 
 const AuthenticatedDashboardRoute = AuthenticatedDashboardRouteImport.update({
-  id: '/_authenticated/dashboard',
+  id: '/_authenticated/_admin/dashboard',
   path: '/dashboard',
-  getParentRoute: () => AuthenticatedRoute,
+  getParentRoute: () => AuthenticatedAdminRoute,
 } as any)
 
 export interface FileRoutesByFullPath {
@@ -59,7 +83,11 @@ export interface FileRoutesById {
   '/_auth': typeof AuthRoute
   '/_auth/login': typeof AuthLoginRoute
   '/_authenticated': typeof AuthenticatedRoute
-  '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
+  '/_authenticated/_admin': typeof AuthenticatedAdminRoute
+  '/_authenticated/_provider': typeof AuthenticatedProviderRoute
+  '/_authenticated/_facilities': typeof AuthenticatedFacilitiesRoute
+  '/_authenticated/_fulfillment': typeof AuthenticatedFulfillmentRoute
+  '/_authenticated/_admin/dashboard': typeof AuthenticatedDashboardRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -72,7 +100,11 @@ export interface FileRouteTypes {
     | '/_auth'
     | '/_auth/login'
     | '/_authenticated'
-    | '/_authenticated/dashboard'
+    | '/_authenticated/_admin'
+    | '/_authenticated/_provider'
+    | '/_authenticated/_facilities'
+    | '/_authenticated/_fulfillment'
+    | '/_authenticated/_admin/dashboard'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -111,12 +143,40 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/_authenticated/dashboard': {
-      id: '/_authenticated/dashboard'
+    '/_authenticated/_admin': {
+      id: '/_authenticated/_admin'
+      path: ''
+      fullPath: ''
+      preLoaderRoute: typeof AuthenticatedAdminRouteImport
+      parentRoute: typeof AuthenticatedRouteImport
+    }
+    '/_authenticated/_provider': {
+      id: '/_authenticated/_provider'
+      path: ''
+      fullPath: ''
+      preLoaderRoute: typeof AuthenticatedProviderRouteImport
+      parentRoute: typeof AuthenticatedRouteImport
+    }
+    '/_authenticated/_facilities': {
+      id: '/_authenticated/_facilities'
+      path: ''
+      fullPath: ''
+      preLoaderRoute: typeof AuthenticatedFacilitiesRouteImport
+      parentRoute: typeof AuthenticatedRouteImport
+    }
+    '/_authenticated/_fulfillment': {
+      id: '/_authenticated/_fulfillment'
+      path: ''
+      fullPath: ''
+      preLoaderRoute: typeof AuthenticatedFulfillmentRouteImport
+      parentRoute: typeof AuthenticatedRouteImport
+    }
+    '/_authenticated/_admin/dashboard': {
+      id: '/_authenticated/_admin/dashboard'
       path: '/dashboard'
       fullPath: '/dashboard'
       preLoaderRoute: typeof AuthenticatedDashboardRouteImport
-      parentRoute: typeof AuthenticatedRouteImport
+      parentRoute: typeof AuthenticatedAdminRouteImport
     }
   }
 }
@@ -125,8 +185,15 @@ const AuthRouteChildren = {
   AuthLoginRoute: AuthLoginRoute,
 }
 
-const AuthenticatedRouteChildren = {
+const AuthenticatedAdminRouteChildren = {
   AuthenticatedDashboardRoute: AuthenticatedDashboardRoute,
+}
+
+const AuthenticatedRouteChildren = {
+  AuthenticatedAdminRoute: AuthenticatedAdminRoute.update({ children: AuthenticatedAdminRouteChildren } as any),
+  AuthenticatedProviderRoute: AuthenticatedProviderRoute,
+  AuthenticatedFacilitiesRoute: AuthenticatedFacilitiesRoute,
+  AuthenticatedFulfillmentRoute: AuthenticatedFulfillmentRoute,
 }
 
 const rootRouteChildren: RootRouteChildren = {

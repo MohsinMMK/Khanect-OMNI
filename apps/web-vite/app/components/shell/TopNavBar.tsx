@@ -1,5 +1,4 @@
-import { Search, Bell } from '@phosphor-icons/react'
-import { cn } from '@khanect/ui/lib/utils'
+import { MagnifyingGlass, Bell } from '@phosphor-icons/react'
 import { AppBreadcrumb } from './AppBreadcrumb'
 
 export type PersonaType = 'admin' | 'provider' | 'facilities' | 'fulfillment'
@@ -21,7 +20,7 @@ export function TopNavBar({ persona }: TopNavBarProps) {
           type="button"
           className="flex items-center gap-2 text-sm text-sidebar-foreground/50 hover:text-sidebar-foreground bg-sidebar-accent/75 backdrop-blur-lg rounded-lg px-3 py-1.5 transition-colors"
         >
-          <Search className="h-3.5 w-3.5" />
+          <MagnifyingGlass className="h-3.5 w-3.5" />
           <span className="hidden sm:inline">Search</span>
           <kbd className="hidden sm:inline-flex items-center gap-0.5 rounded border border-sidebar-border bg-sidebar/70 backdrop-blur-md px-1.5 py-0.5 text-[10px] text-sidebar-foreground/40">
             ⌘K

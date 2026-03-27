@@ -1,5 +1,17 @@
 import { createFileRoute, Outlet } from '@tanstack/react-router'
 import { getTenantSessionServerFn } from '../lib/server-fns/tenant'
+import { AuthenticatedSkeleton } from '../components/shell/skeletons'
+import { AuthErrorComponent } from '../components/shell/error-components'
+import type { TenantSession } from '@khanect/data-layer'
+
+// Extend the router context to include session
+declare module '@tanstack/react-router' {
+  interface Register {
+    routeContext: {
+      session: TenantSession
+    }
+  }
+}
 
 export const Route = createFileRoute('/_authenticated')({
   beforeLoad: async () => {
@@ -9,16 +21,13 @@ export const Route = createFileRoute('/_authenticated')({
     const session = await getTenantSessionServerFn()
     return { session }
   },
+  pendingComponent: AuthenticatedSkeleton,
+  pendingMs: 200,
+  errorComponent: AuthErrorComponent,
   component: AuthenticatedLayout,
 })
 
 function AuthenticatedLayout() {
-  return (
-    <div style={{ padding: '2rem' }}>
-      <nav style={{ marginBottom: '1rem' }}>
-        <a href="/">Home</a> | <a href="/dashboard">Dashboard</a>
-      </nav>
-      <Outlet />
-    </div>
-  )
+  // Just render Outlet — chrome is handled by role layouts
+  return <Outlet />
 }
