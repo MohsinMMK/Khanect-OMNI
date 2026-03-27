@@ -17,6 +17,7 @@ import { Route as PlatformPlatformRouteImport } from './routes/_platform.platfor
 import { Route as AuthenticatedProviderRouteImport } from './routes/_authenticated._provider'
 import { Route as AuthenticatedFulfillmentRouteImport } from './routes/_authenticated._fulfillment'
 import { Route as AuthenticatedFacilitiesRouteImport } from './routes/_authenticated._facilities'
+import { Route as AuthenticatedVoiceRouteImport } from './routes/_authenticated.voice'
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated._admin'
 import { Route as AuthUnauthorizedRouteImport } from './routes/_auth.unauthorized'
 import { Route as AuthSignupRouteImport } from './routes/_auth.signup'
@@ -93,6 +94,10 @@ const AuthenticatedFulfillmentRoute =
   } as any)
 const AuthenticatedFacilitiesRoute = AuthenticatedFacilitiesRouteImport.update({
   id: '/_facilities',
+  getParentRoute: () => AuthenticatedRoute,
+} as any)
+const AuthenticatedVoiceRoute = AuthenticatedVoiceRouteImport.update({
+  id: '/voice',
   getParentRoute: () => AuthenticatedRoute,
 } as any)
 const AuthenticatedAdminRoute = AuthenticatedAdminRouteImport.update({
@@ -541,6 +546,7 @@ export interface FileRoutesById {
   '/_auth/login': typeof AuthLoginRoute
   '/_auth/signup': typeof AuthSignupRoute
   '/_auth/unauthorized': typeof AuthUnauthorizedRoute
+  '/_authenticated/voice': typeof AuthenticatedVoiceRoute
   '/_authenticated/_admin': typeof AuthenticatedAdminRouteWithChildren
   '/_authenticated/_facilities': typeof AuthenticatedFacilitiesRouteWithChildren
   '/_authenticated/_fulfillment': typeof AuthenticatedFulfillmentRouteWithChildren
@@ -786,6 +792,20 @@ declare module '@tanstack/react-router' {
       fullPath: '/'
       preLoaderRoute: typeof AuthenticatedFacilitiesRouteImport
       parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/voice': {
+      id: '/_authenticated/voice'
+      path: '/voice'
+      fullPath: '/voice'
+      preLoaderRoute: typeof AuthenticatedVoiceRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/voice/': {
+      id: '/_authenticated/voice/'
+      path: '/'
+      fullPath: '/voice/'
+      preLoaderRoute: typeof AuthenticatedVoiceRouteImport
+      parentRoute: typeof AuthenticatedVoiceRoute
     }
     '/_authenticated/_admin': {
       id: '/_authenticated/_admin'
@@ -1268,6 +1288,7 @@ const AuthenticatedProviderRouteWithChildren =
   )
 
 interface AuthenticatedRouteChildren {
+  AuthenticatedVoiceRoute: typeof AuthenticatedVoiceRoute
   AuthenticatedAdminRoute: typeof AuthenticatedAdminRouteWithChildren
   AuthenticatedFacilitiesRoute: typeof AuthenticatedFacilitiesRouteWithChildren
   AuthenticatedFulfillmentRoute: typeof AuthenticatedFulfillmentRouteWithChildren
@@ -1275,6 +1296,7 @@ interface AuthenticatedRouteChildren {
 }
 
 const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
+  AuthenticatedVoiceRoute: AuthenticatedVoiceRoute,
   AuthenticatedAdminRoute: AuthenticatedAdminRouteWithChildren,
   AuthenticatedFacilitiesRoute: AuthenticatedFacilitiesRouteWithChildren,
   AuthenticatedFulfillmentRoute: AuthenticatedFulfillmentRouteWithChildren,
