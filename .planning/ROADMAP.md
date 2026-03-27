@@ -61,7 +61,7 @@ The active milestone is v3.0, which migrates the web surface to TanStack Start +
 - [x] **Phase 24: Vite+ Foundation** — verified Vite+ runner baseline for TanStack Start | CLI guidance available: `tanstack`, `vp`
 - [x] **Phase 25: Multi-Tenant Data Layer** — `@khanect/data-layer` package (completed 2026-03-26) | CLI guidance available: `tanstack`, `vp`
 - [x] **Phase 26: File-Based Routing** — 40+ routes migration (9 plans, completed 2026-03-27) | CLI guidance available: `tanstack`, `vp`
-- [ ] **Phase 27: OpenFGA Integration** — Fine-grained ReBAC | Context & Plan Complete 2026-03-27 | CLI guidance available: `tanstack`, `vp`
+- [x] **Phase 27: OpenFGA Integration** — Fine-grained ReBAC | ✅ Complete 2026-03-27 | 6 plans | CLI guidance available: `tanstack`, `vp`
 - [ ] **Phase 28: AI Agent Integration** — Streaming Genkit Go | CLI guidance available: `tanstack`, `vp`
 - [ ] **Phase 29: Real-Time + LiveKit** — Voice and real-time sync | CLI guidance available: `tanstack`, `vp`
 - [ ] **Phase 30: Data Tables + Virtualization** — TanStack Table | CLI guidance available: `tanstack`, `vp`
