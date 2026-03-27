@@ -26,6 +26,12 @@ import { Route as PlatformHospitalsRouteImport } from './routes/_platform.hospit
 import { Route as PlatformSettingsRouteImport } from './routes/_platform.settings'
 import { Route as PlatformUsersRouteImport } from './routes/_platform.users'
 import { Route as PlatformHospitalsIdRouteImport } from './routes/_platform.hospitals.$id'
+import { Route as AuthenticatedFacilitiesIndexRouteImport } from './routes/_authenticated._facilities.facilities'
+import { Route as AuthenticatedFacilitiesAlertsRouteImport } from './routes/_authenticated._facilities.facilities.alerts'
+import { Route as AuthenticatedFacilitiesHistoryRouteImport } from './routes/_authenticated._facilities.facilities.history'
+import { Route as AuthenticatedFacilitiesMapRouteImport } from './routes/_authenticated._facilities.facilities.map'
+import { Route as AuthenticatedFacilitiesScheduleRouteImport } from './routes/_authenticated._facilities.facilities.schedule'
+import { Route as AuthenticatedFacilitiesSettingsRouteImport } from './routes/_authenticated._facilities.facilities.settings'
 
 const PlatformRoute = PlatformRouteImport.update({
   id: '/_platform',

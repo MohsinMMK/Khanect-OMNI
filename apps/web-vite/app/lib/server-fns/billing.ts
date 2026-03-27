@@ -6,8 +6,26 @@
  */
 
 import { createServerFn } from '@tanstack/react-start'
+import { queryOptions } from '@tanstack/react-query'
 import { tenantFunctionMiddleware, type TenantFunctionContext } from './middleware/tenant-context'
 import { fetchTenantBilling, type BillingListResult } from '../server/billing-data'
+
+// Query key factory for billing
+export const billingKeys = {
+  all: ['billing'] as const,
+  list: (tenantId: string) => [...billingKeys.all, 'list', tenantId] as const,
+}
+
+// Query options for billing list - used in loader and component
+export const billingListQueryOptions = (tenantId: string) =>
+  queryOptions<BillingListResult>({
+    queryKey: billingKeys.list(tenantId),
+    queryFn: async () => {
+      // Server function will be called with proper context
+      return listBillingServerFn({})
+    },
+    staleTime: 30_000,
+  })
 
 /**
  * Server function that returns billing records for the current tenant.

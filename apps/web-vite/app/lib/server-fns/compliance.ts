@@ -6,8 +6,25 @@
  */
 
 import { createServerFn } from '@tanstack/react-start'
+import { queryOptions } from '@tanstack/react-query'
 import { tenantFunctionMiddleware, type TenantFunctionContext } from './middleware/tenant-context'
 import { fetchTenantCompliance, type ComplianceListResult } from '../server/compliance-data'
+
+// Query key factory for compliance
+export const complianceKeys = {
+  all: ['compliance'] as const,
+  list: (tenantId: string) => [...complianceKeys.all, 'list', tenantId] as const,
+}
+
+// Query options for compliance list - used in loader and component
+export const complianceListQueryOptions = (tenantId: string) =>
+  queryOptions<ComplianceListResult>({
+    queryKey: complianceKeys.list(tenantId),
+    queryFn: async () => {
+      return listComplianceServerFn({})
+    },
+    staleTime: 30_000,
+  })
 
 /**
  * Server function that returns compliance items for the current tenant.

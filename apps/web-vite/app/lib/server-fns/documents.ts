@@ -6,8 +6,25 @@
  */
 
 import { createServerFn } from '@tanstack/react-start'
+import { queryOptions } from '@tanstack/react-query'
 import { tenantFunctionMiddleware, type TenantFunctionContext } from './middleware/tenant-context'
 import { fetchTenantDocuments, type DocumentsListResult } from '../server/documents-data'
+
+// Query key factory for documents
+export const documentsKeys = {
+  all: ['documents'] as const,
+  list: (tenantId: string) => [...documentsKeys.all, 'list', tenantId] as const,
+}
+
+// Query options for documents list - used in loader and component
+export const documentsListQueryOptions = (tenantId: string) =>
+  queryOptions<DocumentsListResult>({
+    queryKey: documentsKeys.list(tenantId),
+    queryFn: async () => {
+      return listDocumentsServerFn({})
+    },
+    staleTime: 30_000,
+  })
 
 /**
  * Server function that returns documents for the current tenant.

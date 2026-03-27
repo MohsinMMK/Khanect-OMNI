@@ -6,8 +6,25 @@
  */
 
 import { createServerFn } from '@tanstack/react-start'
+import { queryOptions } from '@tanstack/react-query'
 import { tenantFunctionMiddleware, type TenantFunctionContext } from './middleware/tenant-context'
 import { fetchTenantDashboardStats, type DashboardStatsResult } from '../server/statistics-data'
+
+// Query key factory for statistics
+export const statisticsKeys = {
+  all: ['statistics'] as const,
+  overview: (tenantId: string) => [...statisticsKeys.all, 'overview', tenantId] as const,
+}
+
+// Query options for statistics overview - used in loader and component
+export const statisticsOverviewQueryOptions = (tenantId: string) =>
+  queryOptions<DashboardStatsResult>({
+    queryKey: statisticsKeys.overview(tenantId),
+    queryFn: async () => {
+      return getDashboardStatsServerFn({})
+    },
+    staleTime: 30_000,
+  })
 
 /**
  * Server function that returns dashboard statistics for the current tenant.
