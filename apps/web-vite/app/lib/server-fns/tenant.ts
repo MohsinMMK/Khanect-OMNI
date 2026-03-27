@@ -34,8 +34,10 @@ interface TenantRow {
  * Throws an error when the user has no tenant association.
  * Returns a TenantSession when all checks pass.
  */
-export async function getTenantSessionOrRedirect(): Promise<TenantSession> {
-  const supabase = createSupabaseServerClient()
+export async function getTenantSessionOrRedirect(
+  cookieHeader?: string,
+): Promise<TenantSession> {
+  const supabase = await createSupabaseServerClient(cookieHeader)
 
   const {
     data: { user },
@@ -43,7 +45,7 @@ export async function getTenantSessionOrRedirect(): Promise<TenantSession> {
   } = await supabase.auth.getUser()
 
   if (userError || !user) {
-    throw redirect({ to: '/login' })
+    throw redirect({ to: '/login' as any, search: {} as any } as any)
   }
 
   const { data: profileData, error: profileError } = await supabase
@@ -53,7 +55,7 @@ export async function getTenantSessionOrRedirect(): Promise<TenantSession> {
     .single()
 
   if (profileError || !profileData) {
-    throw redirect({ to: '/login' })
+    throw redirect({ to: '/login' as any, search: {} as any } as any)
   }
 
   const profile = profileData as ProfileRow
@@ -99,7 +101,9 @@ export async function getTenantSessionOrRedirect(): Promise<TenantSession> {
  * Redirects unauthenticated users to /login.
  */
 export const getTenantSessionServerFn = createServerFn({ method: 'GET' }).handler(
-  async (): Promise<TenantSession> => {
-    return getTenantSessionOrRedirect()
+  async (ctx): Promise<TenantSession> => {
+    const request = (ctx as { request?: Request }).request
+    return getTenantSessionOrRedirect(request?.headers.get('cookie') ?? undefined)
   },
 )
+

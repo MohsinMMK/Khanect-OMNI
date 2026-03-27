@@ -8,21 +8,37 @@
  * This file is server-only. Do not import it in client components.
  */
 
-import { createSupabaseServerClient } from '../supabase/server'
+import { createRequestSupabaseServerClient } from '../supabase/request.server'
+import { splitFullName } from './schema-compat'
 
 interface StaffRow {
   id: string
-  first_name: string | null
-  last_name: string | null
-  email: string | null
+  full_name: string | null
   role: string | null
-  role_override: string | null
   created_at: string
+}
+
+interface UserEmailRow {
+  id: string
+  email: string | null
 }
 
 export interface FetchTenantStaffParams {
   tenantId: string
   limit?: number
+}
+
+export interface FetchTenantStaffResult {
+  staff: Array<{
+    id: string
+    first_name: string
+    last_name: string
+    email: string
+    role: string
+    role_override: string | undefined
+    created_at: string
+  }>
+  warning?: string
 }
 
 /**
@@ -33,28 +49,18 @@ export interface FetchTenantStaffParams {
 export async function fetchTenantStaff({
   tenantId,
   limit = 300,
-}: FetchTenantStaffParams): Promise<
-  Array<{
-    id: string
-    first_name: string
-    last_name: string
-    email: string
-    role: string
-    role_override: string | undefined
-    created_at: string
-  }>
-> {
+}: FetchTenantStaffParams): Promise<FetchTenantStaffResult> {
   if (!tenantId) {
     throw new Error('tenantId is required for staff queries')
   }
 
-  const supabase = createSupabaseServerClient()
+  const supabase = await createRequestSupabaseServerClient()
 
   const { data, error } = await supabase
     .from('profiles')
-    .select('id, first_name, last_name, email, role, role_override, created_at')
+    .select('id, full_name, role, created_at')
     .eq('tenant_id', tenantId)
-    .order('first_name', { ascending: true })
+    .order('full_name', { ascending: true })
     .limit(limit)
 
   if (error) {
@@ -62,13 +68,35 @@ export async function fetchTenantStaff({
   }
 
   const rows = (data ?? []) as StaffRow[]
-  return rows.map((row) => ({
-    id: row.id,
-    first_name: row.first_name ?? '',
-    last_name: row.last_name ?? '',
-    email: row.email ?? '',
-    role: row.role ?? '',
-    role_override: row.role_override ?? undefined,
-    created_at: row.created_at,
-  }))
+  const userIds = rows.map((row) => row.id)
+  const emailByUserId = new Map<string, string>()
+
+  if (userIds.length > 0) {
+    const { data: userRows } = await supabase
+      .from('users')
+      .select('id, email')
+      .in('id', userIds)
+
+    for (const row of (userRows ?? []) as UserEmailRow[]) {
+      if (row.email) {
+        emailByUserId.set(row.id, row.email)
+      }
+    }
+  }
+
+  return {
+    staff: rows.map((row) => {
+      const { firstName, lastName } = splitFullName(row.full_name)
+      return {
+        id: row.id,
+        first_name: firstName,
+        last_name: lastName,
+        email: emailByUserId.get(row.id) ?? `${row.id}@khanect.local`,
+        role: row.role ?? '',
+        role_override: undefined,
+        created_at: row.created_at,
+      }
+    }),
+  }
 }
+

@@ -14,7 +14,7 @@ export const Route = createFileRoute('/_authenticated/_fulfillment')({
     const role = session.profile.role
     // Fulfillment layout accessible by: staff, admin, provider
     if (!ROLE_ALLOWED.fulfillment.includes(role)) {
-      throw redirect({ to: '/login' })
+      throw redirect({ to: '/login' as any, search: {} as any } as any)
     }
     return { persona: 'fulfillment' as const }
   },

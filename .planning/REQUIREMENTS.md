@@ -44,8 +44,8 @@ Requirements for the active TanStack Start migration milestone. Each maps to the
 
 ### Migration Foundation
 
-- [x] **MIGRATE-01**: Vite+ foundation is initialized for the new web surface
-- [x] **MIGRATE-02**: File-based routing bootstrap is generated and buildable
+- [x] **MIGRATE-01**: TanStack Start foundation is initialized for the new web surface
+- [x] **MIGRATE-02**: Vite+ CLI and `vp` workflow are the working dev/build/test/check baseline for `apps/web-vite`
 - [x] **MIGRATE-03**: Public and protected auth route groups are established in the migrated app
 
 ### Data Layer
@@ -57,7 +57,7 @@ Requirements for the active TanStack Start migration milestone. Each maps to the
 
 ### Remaining Migration Scope
 
-- [ ] **ROUTE-01**: Core web routes are migrated to file-based TanStack routing
+- [x] **ROUTE-01**: Core web routes are migrated to file-based TanStack routing
 - [ ] **AUTHZ-01**: OpenFGA and route-level authorization are integrated into the migrated app
 - [ ] **AI-01**: AI agent interactions stream through the migrated web surface
 - [ ] **REALTIME-01**: Real-time sync and LiveKit experiences work in the migrated stack
@@ -114,7 +114,7 @@ Explicitly excluded. Documented to prevent scope creep.
 | DATA-02 | 25 | Complete |
 | DATA-03 | 25 | Complete |
 | DATA-04 | 25 | Complete |
-| ROUTE-01 | 26 | Pending |
+| ROUTE-01 | 26 | Complete |
 | AUTHZ-01 | 27 | Pending |
 | AI-01 | 28 | Pending |
 | REALTIME-01 | 29 | Pending |
@@ -134,4 +134,4 @@ Explicitly excluded. Documented to prevent scope creep.
 
 ---
 *Requirements defined: 2026-03-26*
-*Last updated: 2026-03-26 after strict GSD cleanup*
+*Last updated: 2026-03-27 after Phase 24 Vite+ foundation realignment*

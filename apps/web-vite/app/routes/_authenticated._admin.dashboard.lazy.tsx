@@ -25,7 +25,8 @@ function DashboardPage() {
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         <Link
-          to="/patients"
+          to={'/patients' as any}
+          search={{} as any}
           className="block p-6 bg-white rounded-lg shadow hover:shadow-md transition-shadow"
         >
           <h2 className="text-lg font-medium text-gray-900">Patients</h2>
@@ -36,7 +37,8 @@ function DashboardPage() {
         </Link>
 
         <Link
-          to="/staff"
+          to={'/staff' as any}
+          search={{} as any}
           className="block p-6 bg-white rounded-lg shadow hover:shadow-md transition-shadow"
         >
           <h2 className="text-lg font-medium text-gray-900">Staff</h2>
@@ -47,7 +49,8 @@ function DashboardPage() {
         </Link>
 
         <Link
-          to="/schedule"
+          to={'/schedule' as any}
+          search={{} as any}
           className="block p-6 bg-white rounded-lg shadow hover:shadow-md transition-shadow"
         >
           <h2 className="text-lg font-medium text-gray-900">Schedule</h2>

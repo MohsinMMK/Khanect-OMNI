@@ -30,12 +30,13 @@ export const listFacilitiesJobsServerFn = createServerFn({ method: 'GET' })
   .inputValidator((input: unknown) => v.parse(FacilitiesJobListInputSchema, input))
   .handler(async ({ context, data }): Promise<FacilitiesJobListResult> => {
     const ctx = context as TenantFunctionContext
-    return fetchTenantFacilitiesJobs({
+    const result = await fetchTenantFacilitiesJobs({
       tenantId: ctx.tenantId,
       profileId: ctx.userId,
       role: ctx.role,
       input: data,
     })
+    return { ...result, warning: result.warning ?? undefined }
   })
 
 /**
@@ -46,10 +47,11 @@ export const listFacilitiesAlertsServerFn = createServerFn({ method: 'GET' })
   .inputValidator((input: unknown) => v.parse(FacilitiesAlertListInputSchema, input))
   .handler(async ({ context, data }): Promise<FacilitiesAlertListResult> => {
     const ctx = context as TenantFunctionContext
-    return fetchTenantFacilitiesAlerts({
+    const result = await fetchTenantFacilitiesAlerts({
       tenantId: ctx.tenantId,
       input: data,
     })
+    return { ...result, warning: result.warning ?? undefined }
   })
 
 /**
@@ -60,10 +62,11 @@ export const listFacilitiesHistoryServerFn = createServerFn({ method: 'GET' })
   .inputValidator((input: unknown) => v.parse(FacilitiesHistoryListInputSchema, input))
   .handler(async ({ context, data }): Promise<FacilitiesHistoryListResult> => {
     const ctx = context as TenantFunctionContext
-    return fetchTenantFacilitiesHistory({
+    const result = await fetchTenantFacilitiesHistory({
       tenantId: ctx.tenantId,
       profileId: ctx.userId,
       role: ctx.role,
       input: data,
     })
+    return { ...result, warning: result.warning ?? undefined }
   })

@@ -17,11 +17,11 @@ export const listStaffServerFn = createServerFn({ method: 'GET' })
   .middleware([tenantFunctionMiddleware])
   .handler(async ({ context }): Promise<StaffListResult> => {
     const ctx = context as TenantFunctionContext
-    const staff = await fetchTenantStaff({
+    const result = await fetchTenantStaff({
       tenantId: ctx.tenantId,
     })
     return {
-      staff,
-      warning: undefined,
+      staff: result.staff,
+      warning: result.warning,
     }
   })

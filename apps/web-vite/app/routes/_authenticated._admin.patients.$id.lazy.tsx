@@ -10,14 +10,15 @@ export const Route = createLazyFileRoute('/_authenticated/_admin/patients/$id')(
 })
 
 function PatientDetailPage() {
-  const { id } = Route.useParams()
+  const { id } = Route.useParams() as { id: string }
   const { data: patient } = useSuspenseQuery(patientDetailQueryOptions(webRuntime, id))
 
   return (
     <div className="p-4 space-y-6">
       <div className="flex items-center gap-4">
         <Link
-          to="/patients"
+          to={'/patients' as any}
+          search={{} as any}
           className="text-blue-600 hover:text-blue-800"
         >
           ← Back to Patients

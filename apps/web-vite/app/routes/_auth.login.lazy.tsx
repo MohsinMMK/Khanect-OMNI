@@ -1,9 +1,8 @@
 import { useState } from 'react'
-import { Link, useNavigate } from '@tanstack/react-router'
-import { createFileRoute } from '@tanstack/react-router'
-import { createClient } from '@supabase/supabase-js'
+import { Link, useNavigate, createLazyFileRoute } from '@tanstack/react-router'
 import { Eye, EyeSlash, CircleNotch } from '@phosphor-icons/react'
 import * as v from 'valibot'
+import { createSupabaseBrowserClient } from '../lib/supabase/client'
 
 // Simple Valibot schema for form validation
 const loginSchema = v.object({
@@ -11,7 +10,11 @@ const loginSchema = v.object({
   password: v.pipe(v.string(), v.minLength(6, 'Password must be at least 6 characters')),
 })
 
-export const Route = createFileRoute('/_auth/login')({
+interface SuperAdminProfile {
+  is_super_admin: boolean | null
+}
+
+export const Route = createLazyFileRoute('/_auth/login')({
   component: LoginPage,
 })
 
@@ -39,16 +42,12 @@ function LoginPage() {
     }
 
     try {
-      const supabaseUrl = import.meta.env.VITE_SUPABASE_URL
-      const supabaseKey = import.meta.env.VITE_SUPABASE_ANON_KEY
-
-      if (!supabaseUrl || !supabaseKey) {
-        throw new Error('Supabase configuration missing')
-      }
-
-      const supabase = createClient(supabaseUrl, supabaseKey)
+      const supabase = createSupabaseBrowserClient()
       
-      const { error } = await supabase.auth.signInWithPassword({
+      const {
+        data: { user },
+        error,
+      } = await supabase.auth.signInWithPassword({
         email,
         password,
       })
@@ -57,19 +56,18 @@ function LoginPage() {
         throw error
       }
 
-      // Get user to check if super admin
-      const { data: { user } } = await supabase.auth.getUser()
       if (user) {
-        const { data: profile } = await supabase
+        const { data } = await supabase
           .from('profiles')
           .select('is_super_admin')
           .eq('id', user.id)
           .single()
-        
+
+        const profile = data as SuperAdminProfile | null
         const isSuperAdmin = profile?.is_super_admin === true
-        navigate({ to: isSuperAdmin ? '/platform' : '/dashboard' as any })
+        navigate({ to: (isSuperAdmin ? '/platform' : '/dashboard') as any, search: {} as any } as any)
       } else {
-        navigate({ to: '/dashboard' as any })
+        navigate({ to: '/dashboard' as any, search: {} as any } as any)
       }
     } catch (err) {
       setServerError(err instanceof Error ? err.message : 'Unable to sign in')
@@ -174,7 +172,8 @@ function LoginPage() {
       <p className="text-center text-sm text-muted-foreground">
         Don&apos;t have an account?{' '}
         <Link
-          to="/signup"
+          to={'/signup' as any}
+          search={{} as any}
           className="font-semibold text-foreground hover:text-foreground/80 transition-colors"
         >
           Sign up

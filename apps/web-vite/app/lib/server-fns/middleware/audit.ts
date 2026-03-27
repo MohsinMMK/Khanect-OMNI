@@ -54,7 +54,7 @@ export interface AuditLogEntry {
  */
 export async function logAuditEvent(entry: AuditLogEntry): Promise<void> {
   try {
-    const supabase = createSupabaseServerClient()
+    const supabase = await createSupabaseServerClient()
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const { error } = await (supabase as any).from('audit_log').insert({
       ...entry,
@@ -107,3 +107,4 @@ export const auditMutationMiddleware = createMiddleware({ type: 'function' }).se
     return result
   },
 )
+

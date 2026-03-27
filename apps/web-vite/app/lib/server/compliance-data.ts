@@ -9,7 +9,7 @@
  * This file is server-only. Do not import it in client components.
  */
 
-import { createSupabaseServerClient } from '../supabase/server'
+import { createRequestSupabaseServerClient } from '../supabase/request.server'
 
 // ---------------------------------------------------------------------------
 // Row types (internal)
@@ -66,7 +66,7 @@ export async function fetchTenantCompliance(ctx: ComplianceDataContext): Promise
     throw new Error('tenantId is required for compliance queries')
   }
 
-  const supabase = createSupabaseServerClient()
+  const supabase = await createRequestSupabaseServerClient()
   const warnings: string[] = []
 
   const { data, error } = await supabase
@@ -97,3 +97,4 @@ export async function fetchTenantCompliance(ctx: ComplianceDataContext): Promise
     warning: warnings.length > 0 ? 'Some compliance data could not be loaded.' : null,
   }
 }
+

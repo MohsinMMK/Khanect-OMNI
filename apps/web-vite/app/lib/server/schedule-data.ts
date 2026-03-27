@@ -9,7 +9,7 @@
  * This file is server-only. Do not import it in client components.
  */
 
-import { createSupabaseServerClient } from '../supabase/server'
+import { createRequestSupabaseServerClient } from '../supabase/request.server'
 
 // ---------------------------------------------------------------------------
 // Row types (internal)
@@ -181,7 +181,7 @@ export async function fetchTenantScheduleWindow({
     throw new Error('tenantId is required for schedule queries')
   }
 
-  const supabase = createSupabaseServerClient()
+  const supabase = await createRequestSupabaseServerClient()
   const normalizedRole = normalizeRole(role)
   const windowStart = startOfDay(from)
   const windowEnd = new Date(to)
@@ -312,7 +312,7 @@ export async function fetchTenantScheduleFormOptions(
     throw new Error('tenantId is required for schedule form options')
   }
 
-  const supabase = createSupabaseServerClient()
+  const supabase = await createRequestSupabaseServerClient()
 
   const [patientsResult, providersResult] = await Promise.all([
     supabase
@@ -385,7 +385,7 @@ export async function setTenantScheduleEventStatus({
     throw new Error('event id is required for schedule mutations')
   }
 
-  const supabase = createSupabaseServerClient()
+  const supabase = await createRequestSupabaseServerClient()
 
   // Supabase JS without a typed schema treats the update payload as 'never' —
   // cast through unknown to allow arbitrary update data while preserving runtime correctness.
@@ -401,3 +401,4 @@ export async function setTenantScheduleEventStatus({
     throw new Error(`Failed to update appointment status: ${error.message}`)
   }
 }
+

@@ -8,14 +8,14 @@ export const Route = createFileRoute('/_platform')({
     try {
       const session = await getTenantSessionServerFn()
       if (!session.profile.isSuperAdmin) {
-        throw redirect({ to: '/login' })
+        throw redirect({ to: '/login' as any, search: {} as any } as any)
       }
       return { session }
     } catch (error) {
       if (error && typeof error === 'object' && 'to' in error) {
         throw error
       }
-      throw redirect({ to: '/login' })
+      throw redirect({ to: '/login' as any, search: {} as any } as any)
     }
   },
   pendingComponent: PlatformSkeleton,

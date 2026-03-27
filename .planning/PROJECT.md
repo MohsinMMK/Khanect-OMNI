@@ -21,7 +21,7 @@ Unified, compliant hospital operations across multiple tenants with strict India
 
 ### Active
 
-- [ ] Complete the v3.0 web migration from Next.js 16.2 to TanStack Start + Vite+
+- [ ] Complete the v3.0 web migration from Next.js 16.2 to TanStack Start + Vite+ with `vp` as the `apps/web-vite` runner baseline
 - [x] Establish a shared tenant-safe data layer for web and mobile — v3.0 Phase 25
 - [ ] Migrate routing, authorization, AI, and real-time flows onto the new TanStack architecture
 - [ ] Ship edge-ready deployment, observability, and production cutover for the migrated web surface
@@ -36,7 +36,7 @@ Unified, compliant hospital operations across multiple tenants with strict India
 ## Context
 
 - Brownfield codebase: Next.js 16 web, Expo 55 mobile apps, Go 1.24 Encore backend, LiveKit, Supabase, OpenFGA, and Genkit.
-- v1.0 and v2.16 shipped; v3.0 is the active milestone. Phase 24 (Vite+ Foundation) and Phase 25 (Multi-Tenant Data Layer) completed on 2026-03-26.
+- v1.0 and v2.16 shipped; v3.0 is the active milestone. Phase 24 (Vite+ Foundation), Phase 25 (Multi-Tenant Data Layer), and Phase 26 (File-Based Routing) are complete as of 2026-03-27.
 - Root planning drift came from mixing milestone history, active roadmap state, and session detail across the same files.
 - Prior-milestone carryover still exists in the roadmap: Nurse Clinical Tools and OpenFGA Enforce Cutover were not closed before the v3.0 migration lane began.
 
@@ -52,11 +52,11 @@ Unified, compliant hospital operations across multiple tenants with strict India
 
 | Decision | Rationale | Outcome |
 |----------|-----------|---------|
-| TanStack Start + Vite+ replaces Next.js for the new web surface | Faster builds, file-based routing, and better edge-targeted runtime behavior | — Pending |
+| TanStack Start + Vite+ replaces Next.js for the new web surface | Faster builds, file-based routing, and a unified `vp` runner baseline for the migrated web surface | Foundation verified; full migration pending |
 | Valibot replaces Zod in the new data layer | Smaller bundle size and lighter validation for the migrated stack | ✓ Good |
 | Shared tenant-safe data access will live in `@khanect/data-layer` | Reduces duplicated client logic across web and mobile | ✓ Good |
 | Self-hosted Supabase remains on DOKS BLR1 | Preserves India residency and operational control | ✓ Good |
 | In-app LiveKit voice remains the supported voice architecture | Simpler DPDP story and better runtime control than PSTN/SIP | ✓ Good |
 
 ---
-*Last updated: 2026-03-26 after Phase 25 Multi-Tenant Data Layer completion*
+*Last updated: 2026-03-27 after Phase 24 Vite+ foundation realignment*

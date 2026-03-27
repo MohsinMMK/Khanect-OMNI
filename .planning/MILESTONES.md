@@ -3,15 +3,17 @@
 ## v3.0 TanStack Start Migration + Mobile v2 (In Progress)
 
 **Goal:** Migrate web surface from Next.js to TanStack Start + Vite+, establish shared data layer, and align mobile architecture.
+**CLI Guidance For Every Phase:** `pnpm exec tanstack --help` and `pnpm exec vp --help` are available in this repo as official CLI help/guidance. They support execution but do not replace the repo's TanStack Start + Vite+ configuration.
 
 **Phases:** 24-37 (14 phases planned)
 
 **Completed so far:**
-- Phase 24: Vite+ Foundation — TanStack Start initialized with file-based routing (2026-03-26)
+- Phase 24: Vite+ Foundation — `vp` runner baseline verified for `apps/web-vite` while preserving TanStack Start routing (2026-03-27)
 - Phase 25: Multi-Tenant Data Layer — `@khanect/data-layer` package with shared hooks, Valibot contracts, tenant-safe server functions, and mobile runtime factory (2026-03-26)
+- Phase 26: File-Based Routing — 40+ TanStack Start routes verified across admin, provider, facilities, fulfillment, and platform flows (2026-03-27)
 
-**Progress:** 4 of 14 phases complete (Phases 24-25), 5 plans total
-**Next:** Phase 26 — File-Based Routing (40+ routes migration)
+**Progress:** 3 of 14 phases complete (Phases 24-26), 14 plans total
+**Next:** Phase 27 — OpenFGA Integration
 
 ---
 

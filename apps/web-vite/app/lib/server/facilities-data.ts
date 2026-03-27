@@ -8,7 +8,7 @@
  * This file is server-only. Do not import it in client components.
  */
 
-import { createSupabaseServerClient } from '../supabase/server'
+import { createRequestSupabaseServerClient } from '../supabase/request.server'
 import type {
   FacilitiesJob,
   FacilitiesAlert,
@@ -182,7 +182,7 @@ export async function fetchTenantFacilitiesJobs({
     throw new Error('tenantId is required for facilities jobs queries')
   }
 
-  const supabase = createSupabaseServerClient()
+  const supabase = await createRequestSupabaseServerClient()
   const normalizedRole = normalizeRole(role)
   const warnings: string[] = []
 
@@ -252,7 +252,7 @@ export async function fetchTenantFacilitiesAlerts({
     throw new Error('tenantId is required for facilities alerts queries')
   }
 
-  const supabase = createSupabaseServerClient()
+  const supabase = await createRequestSupabaseServerClient()
   const warnings: string[] = []
 
   let query = supabase
@@ -307,7 +307,7 @@ export async function fetchTenantFacilitiesHistory({
     throw new Error('tenantId is required for facilities history queries')
   }
 
-  const supabase = createSupabaseServerClient()
+  const supabase = await createRequestSupabaseServerClient()
   const normalizedRole = normalizeRole(role)
   const warnings: string[] = []
 
@@ -346,3 +346,4 @@ export async function fetchTenantFacilitiesHistory({
     warning: warnings.length > 0 ? 'Some history data could not be loaded.' : null,
   }
 }
+

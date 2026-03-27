@@ -39,6 +39,16 @@ import {
 } from '../server-fns/facilities'
 import { listPatientsServerFn, getPatientByIdServerFn } from '../server-fns/patients'
 import { listStaffServerFn } from '../server-fns/staff'
+import { listBillingServerFn } from '../server-fns/billing'
+import { listComplianceServerFn } from '../server-fns/compliance'
+import { listDocumentsServerFn } from '../server-fns/documents'
+import { getDashboardStatsServerFn } from '../server-fns/statistics'
+import {
+  listFulfillmentBoardServerFn,
+  listFulfillmentQueueServerFn,
+  listFulfillmentInventoryServerFn,
+  listFulfillmentAlertsServerFn,
+} from '../server-fns/fulfillment'
 
 /**
  * Creates a `DataLayerRuntime` adapter for the web-vite surface.
@@ -120,14 +130,14 @@ export function createWebRuntime(): DataLayerRuntime {
       },
     },
     facilities: {
-      async listJobs(input: FacilitiesJobListInput): Promise<FacilitiesJobListResult> {
-        return listFacilitiesJobsServerFn({ data: input })
+      async listJobs(input?: FacilitiesJobListInput): Promise<FacilitiesJobListResult> {
+        return listFacilitiesJobsServerFn({ data: input ?? {} })
       },
-      async listAlerts(input: FacilitiesAlertListInput): Promise<FacilitiesAlertListResult> {
-        return listFacilitiesAlertsServerFn({ data: input })
+      async listAlerts(input?: FacilitiesAlertListInput): Promise<FacilitiesAlertListResult> {
+        return listFacilitiesAlertsServerFn({ data: input ?? {} })
       },
-      async listHistory(input: FacilitiesHistoryListInput): Promise<FacilitiesHistoryListResult> {
-        return listFacilitiesHistoryServerFn({ data: input })
+      async listHistory(input?: FacilitiesHistoryListInput): Promise<FacilitiesHistoryListResult> {
+        return listFacilitiesHistoryServerFn({ data: input ?? {} })
       },
     },
     patients: {
@@ -141,6 +151,67 @@ export function createWebRuntime(): DataLayerRuntime {
     staff: {
       async list(_input?: StaffListInput): Promise<StaffListResult> {
         return listStaffServerFn()
+      },
+    },
+    billing: {
+      async list() {
+        const result = await listBillingServerFn()
+        return result.records.map((record) => ({
+          ...record,
+          description: record.description ?? undefined,
+          status: record.status as 'cancelled' | 'pending' | 'paid' | 'overdue',
+        }))
+      },
+    },
+    compliance: {
+      async list() {
+        const result = await listComplianceServerFn()
+        return result.items.map((item) => ({
+          ...item,
+          status: item.status as 'compliant' | 'non_compliant' | 'pending_review',
+          description: item.description ?? undefined,
+        }))
+      },
+    },
+    documents: {
+      async list() {
+        const result = await listDocumentsServerFn()
+        return result.documents.map((document) => ({
+          ...document,
+          type: document.type as
+            | 'pdf'
+            | 'image'
+            | 'lab_report'
+            | 'prescription'
+            | 'consent_form'
+            | 'other',
+          patientId: document.patientId ?? undefined,
+        }))
+      },
+    },
+    statistics: {
+      async getOverview() {
+        const result = await getDashboardStatsServerFn()
+        return {
+          patientCount: result.patientCount,
+          appointmentsTodayCount: result.appointmentsTodayCount,
+          staffCount: result.staffCount,
+          revenueThisMonth: result.revenueThisMonth ?? undefined,
+        }
+      },
+    },
+    fulfillment: {
+      async getBoard(_tenantId: string) {
+        return listFulfillmentBoardServerFn()
+      },
+      async listQueue(_tenantId: string) {
+        return listFulfillmentQueueServerFn()
+      },
+      async listInventory(_tenantId: string) {
+        return listFulfillmentInventoryServerFn()
+      },
+      async listAlerts(_tenantId: string) {
+        return listFulfillmentAlertsServerFn()
       },
     },
   }

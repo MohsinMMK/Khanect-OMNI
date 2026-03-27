@@ -14,7 +14,7 @@ export const Route = createFileRoute('/_authenticated/_provider')({
     const role = session.profile.role
     // Provider layout accessible by: provider, admin
     if (!ROLE_ALLOWED.provider.includes(role)) {
-      throw redirect({ to: '/login' })
+      throw redirect({ to: '/login' as any, search: {} as any } as any)
     }
     return { persona: 'provider' as const }
   },

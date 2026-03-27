@@ -29,8 +29,10 @@ interface ProfileRow {
  * Throws a redirect to /login when the user is unauthenticated.
  * Throws an error when the resolved context is missing tenantId or role.
  */
-async function resolveTenantContext(): Promise<TenantFunctionContext> {
-  const supabase = createSupabaseServerClient()
+async function resolveTenantContextFromCookie(
+  cookieHeader?: string,
+): Promise<TenantFunctionContext> {
+  const supabase = await createSupabaseServerClient(cookieHeader)
 
   const {
     data: { user },
@@ -38,7 +40,7 @@ async function resolveTenantContext(): Promise<TenantFunctionContext> {
   } = await supabase.auth.getUser()
 
   if (userError || !user) {
-    throw redirect({ to: '/login' })
+    throw redirect({ to: '/login' as any, search: {} as any } as any)
   }
 
   const { data: profileData, error: profileError } = await supabase
@@ -73,8 +75,12 @@ async function resolveTenantContext(): Promise<TenantFunctionContext> {
  * the server-side context for downstream handlers.
  */
 export const tenantFunctionMiddleware = createMiddleware({ type: 'function' }).server(
-  async ({ next }) => {
-    const tenantCtx = await resolveTenantContext()
+  async ({ next, ...ctx }) => {
+    const request = (ctx as { request?: Request }).request
+    const tenantCtx = await resolveTenantContextFromCookie(
+      request?.headers.get('cookie') ?? undefined,
+    )
     return next({ context: tenantCtx })
   },
 )
+

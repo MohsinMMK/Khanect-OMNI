@@ -9,7 +9,7 @@
  * This file is server-only. Do not import it in client components.
  */
 
-import { createSupabaseServerClient } from '../supabase/server'
+import { createRequestSupabaseServerClient } from '../supabase/request.server'
 
 // ---------------------------------------------------------------------------
 // Row types (internal)
@@ -65,7 +65,7 @@ export async function fetchTenantBilling(ctx: BillingDataContext): Promise<Billi
     throw new Error('tenantId is required for billing queries')
   }
 
-  const supabase = createSupabaseServerClient()
+  const supabase = await createRequestSupabaseServerClient()
   const warnings: string[] = []
 
   const { data, error } = await supabase
@@ -95,3 +95,4 @@ export async function fetchTenantBilling(ctx: BillingDataContext): Promise<Billi
     warning: warnings.length > 0 ? 'Some billing data could not be loaded.' : null,
   }
 }
+

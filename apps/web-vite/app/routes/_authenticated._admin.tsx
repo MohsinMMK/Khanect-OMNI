@@ -14,7 +14,7 @@ export const Route = createFileRoute('/_authenticated/_admin')({
     const role = session.profile.role
     // Admin layout accessible by: admin, provider, staff (same as Next.js /dashboard role map)
     if (!ROLE_ALLOWED.admin.includes(role)) {
-      throw redirect({ to: '/login' })
+      throw redirect({ to: '/login' as any, search: {} as any } as any)
     }
     return { persona: 'admin' as const }
   },

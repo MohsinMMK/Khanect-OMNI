@@ -56,20 +56,22 @@ The active milestone is v3.0, which migrates the web surface to TanStack Start +
 
 ### 🚧 v3.0 TanStack Start Migration + Mobile v2
 
-- [x] **Phase 24: Vite+ Foundation** — TanStack Start with file-based routing
-- [x] **Phase 25: Multi-Tenant Data Layer** — `@khanect/data-layer` package (completed 2026-03-26)
-- [🚧] **Phase 26: File-Based Routing** — 40+ routes migration (9 plans, 5 complete)
-- [ ] **Phase 27: OpenFGA Integration** — Fine-grained ReBAC
-- [ ] **Phase 28: AI Agent Integration** — Streaming Genkit Go
-- [ ] **Phase 29: Real-Time + LiveKit** — Voice and real-time sync
-- [ ] **Phase 30: Data Tables + Virtualization** — TanStack Table
-- [ ] **Phase 31: Forms + Valibot** — Type-safe validation
-- [ ] **Phase 32: Mobile Data Alignment** — Shared data layer
-- [ ] **Phase 33: Edge Deployment** — Cloudflare Workers India
-- [ ] **Phase 34: Testing + Observability** — migration verification
-- [ ] **Phase 35: Production Deploy** — migrated web live
-- [ ] **Phase 36: Mobile Navigation v2** — unified patterns
-- [ ] **Phase 37: Mobile UI Alignment** — shared design system
+**CLI Guidance For Every v3.0 Phase:** `pnpm exec tanstack --help` and `pnpm exec vp --help` are available in this repo and may be consulted for official CLI help/guidance. They assist phase execution; they do not replace the repo's TanStack Start + Vite+ configuration.
+
+- [x] **Phase 24: Vite+ Foundation** — verified Vite+ runner baseline for TanStack Start | CLI guidance available: `tanstack`, `vp`
+- [x] **Phase 25: Multi-Tenant Data Layer** — `@khanect/data-layer` package (completed 2026-03-26) | CLI guidance available: `tanstack`, `vp`
+- [x] **Phase 26: File-Based Routing** — 40+ routes migration (9 plans, completed 2026-03-27) | CLI guidance available: `tanstack`, `vp`
+- [ ] **Phase 27: OpenFGA Integration** — Fine-grained ReBAC | Context & Plan Complete 2026-03-27 | CLI guidance available: `tanstack`, `vp`
+- [ ] **Phase 28: AI Agent Integration** — Streaming Genkit Go | CLI guidance available: `tanstack`, `vp`
+- [ ] **Phase 29: Real-Time + LiveKit** — Voice and real-time sync | CLI guidance available: `tanstack`, `vp`
+- [ ] **Phase 30: Data Tables + Virtualization** — TanStack Table | CLI guidance available: `tanstack`, `vp`
+- [ ] **Phase 31: Forms + Valibot** — Type-safe validation | CLI guidance available: `tanstack`, `vp`
+- [ ] **Phase 32: Mobile Data Alignment** — Shared data layer | CLI guidance available: `tanstack`, `vp`
+- [ ] **Phase 33: Edge Deployment** — Cloudflare Workers India | CLI guidance available: `tanstack`, `vp`
+- [ ] **Phase 34: Testing + Observability** — migration verification | CLI guidance available: `tanstack`, `vp`
+- [ ] **Phase 35: Production Deploy** — migrated web live | CLI guidance available: `tanstack`, `vp`
+- [ ] **Phase 36: Mobile Navigation v2** — unified patterns | CLI guidance available: `tanstack`, `vp`
+- [ ] **Phase 37: Mobile UI Alignment** — shared design system | CLI guidance available: `tanstack`, `vp`
 
 ## Phase Details
 
@@ -122,20 +124,25 @@ The active milestone is v3.0, which migrates the web surface to TanStack Start +
 **Plans**: TBD
 
 ### Phase 24: Vite+ Foundation
-**Goal**: Initialize TanStack Start with Vite+ and establish the migration foundation
+**Goal**: Establish `apps/web-vite` on a verified TanStack Start + Vite+ runner baseline
 **Depends on**: Nothing
 **Requirements**: MIGRATE-01, MIGRATE-02, MIGRATE-03
+**CLI Guidance**: `pnpm exec tanstack --help` and `pnpm exec vp --help` are available during this phase. Use them for official CLI guidance while keeping `apps/web-vite` on the repo's existing TanStack Start + Vite+ config.
 **Success Criteria** (what must be TRUE):
-  1. The migrated app builds successfully
-  2. File-based route generation works
-  3. Public and protected auth route groups are established
+  1. `vite-plus` is installed at the workspace root and available via `pnpm exec vp`
+  2. `apps/web-vite` uses `vp` for dev/build/preview/test/check while preserving TanStack Start routing from `app/routes`
+  3. `pnpm --filter @khanect/web-vite run build`, `test:run`, and `check` pass on the Vite+ baseline
 **Plans**: 1 plan
-**Completed**: 2026-03-26
+**Completed**: 2026-03-27
+
+Plans:
+- [x] 24-01-PLAN.md — Install Vite+ CLI, adopt `vp` baseline for `apps/web-vite`, fix compatibility gaps, and verify root/package workflows (✅ Complete 2026-03-27)
 
 ### Phase 25: Multi-Tenant Data Layer
 **Goal**: Create `@khanect/data-layer` with shared tenant-safe data access for web and mobile
 **Depends on**: Phase 24
 **Requirements**: DATA-01, DATA-02, DATA-03, DATA-04
+**CLI Guidance**: `pnpm exec tanstack --help` and `pnpm exec vp --help` are available during this phase. Use them as helpers for TanStack/Vite+ questions, not as a replacement for the established repo config and verification commands.
 **Success Criteria** (what must be TRUE):
   1. Server functions use tenant-safe `createServerFn` patterns
   2. Shared TanStack Query hooks work in web and mobile contexts
@@ -148,6 +155,7 @@ The active milestone is v3.0, which migrates the web surface to TanStack Start +
 **Goal**: Migrate all 42+ page routes from Next.js to TanStack Start file-based routing with full data layers, replacing the 525-line edge middleware with beforeLoad guards and server functions
 **Depends on**: Phase 25
 **Requirements**: ROUTE-01
+**CLI Guidance**: `pnpm exec tanstack --help` and `pnpm exec vp --help` are available during this phase. TanStack CLI may help with guidance, but route generation in this repo remains governed by the Start/Vite plugin config under `app/routes`.
 **Success Criteria** (what must be TRUE):
   1. All 42+ routes render correctly in TanStack Start with file-based routing
   2. Auth/role gating uses beforeLoad hooks exclusively — no edge middleware
@@ -162,11 +170,11 @@ Plans:
 - [x] 26-02-PLAN.md — Auth routes + root index redirect (✅ Complete 2026-03-27)
 - [x] 26-03a-PLAN.md — Admin data-layer contracts (patients, staff) + CRUD routes (7 routes) (✅ Complete 2026-03-27)
 - [x] 26-03b-PLAN.md — Admin data-layer contracts (billing, compliance, docs, stats) + remaining routes (7 routes) (✅ Complete 2026-03-27)
-- [ ] 26-04-PLAN.md — Provider routes (5 pages, reuses patients/schedule contracts)
+- [x] 26-04-PLAN.md — Provider routes (5 pages, reuses patients/schedule contracts)
 - [x] 26-05-PLAN.md — Facilities data-layer + routes (6 pages) (✅ Complete 2026-03-27)
 - [x] 26-06-PLAN.md — Fulfillment data-layer + routes (6 pages) (✅ Complete 2026-03-27)
 - [x] 26-07-PLAN.md — Platform shell + routes with super admin guard (✅ Complete 2026-03-27)
-- [ ] 26-08-PLAN.md — Integration verification + human review
+- [x] 26-08-PLAN.md — Integration verification + human review (✅ Complete 2026-03-27)
 
 ## Progress
 
@@ -179,7 +187,7 @@ Plans:
 | 21 | v2.17 | 4/4 | In progress | External verification pending |
 | 22 | v2.17 | 0/? | Not started | - |
 | 23 | v2.17 | 0/? | Not started | - |
-| 24 | v3.0 | 1/1 | Complete | 2026-03-26 |
+| 24 | v3.0 | 1/1 | Complete | 2026-03-27 |
 | 25 | v3.0 | 4/4 | Complete    | 2026-03-26 |
-| 26 | v3.0 | 7/9 | In Progress | 2026-03-27 |
+| 26 | v3.0 | 9/9 | Complete | 2026-03-27 |
 | 27-37 | v3.0 | 0/? | Not started | - |

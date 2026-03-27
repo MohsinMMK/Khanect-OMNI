@@ -85,10 +85,16 @@ interface ProfileCountRow {
  * Cross-tenant — does NOT use tenantFunctionMiddleware.
  */
 const platformAdminMiddleware = createMiddleware({ type: 'function' }).server(
-  async ({ next }) => {
-    const supabase = createSupabaseServerClient()
-    const { data: { user } } = await supabase.auth.getUser()
-    if (!user) throw redirect({ to: '/login' })
+  async ({ next, ...ctx }) => {
+    const request = (ctx as { request?: Request }).request
+    const supabase = await createSupabaseServerClient(
+      request?.headers.get('cookie') ?? undefined,
+    )
+    const {
+      data: { user },
+      error: userError,
+    } = await supabase.auth.getUser()
+    if (userError || !user) throw redirect({ to: '/login' as any, search: {} as any } as any)
     
     const { data: profile } = await supabase
       .from('profiles')
@@ -97,7 +103,7 @@ const platformAdminMiddleware = createMiddleware({ type: 'function' }).server(
       .single()
     
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    if (!(profile as any)?.is_super_admin) throw redirect({ to: '/login' })
+    if (!(profile as any)?.is_super_admin) throw redirect({ to: '/login' as any, search: {} as any } as any)
     
     return next({ context: { userId: user.id, isSuperAdmin: true } })
   },
@@ -112,8 +118,11 @@ const platformAdminMiddleware = createMiddleware({ type: 'function' }).server(
  */
 export const listPlatformHospitalsServerFn = createServerFn({ method: 'GET' })
   .middleware([platformAdminMiddleware])
-  .handler(async (): Promise<PlatformHospital[]> => {
-    const supabase = createSupabaseServerClient()
+  .handler(async (ctx): Promise<PlatformHospital[]> => {
+    const request = (ctx as { request?: Request }).request
+    const supabase = await createSupabaseServerClient(
+      request?.headers.get('cookie') ?? undefined,
+    )
 
     const { data: tenants, error } = await supabase
       .from('tenants')
@@ -128,7 +137,7 @@ export const listPlatformHospitalsServerFn = createServerFn({ method: 'GET' })
       return []
     }
 
-    const tenantIds = tenants.map((t) => (t as TenantRow).id)
+    const tenantIds = (tenants as TenantRow[]).map((t: TenantRow) => t.id)
 
     const { data: profileCounts } = await supabase
       .from('profiles')
@@ -162,8 +171,11 @@ export const listPlatformHospitalsServerFn = createServerFn({ method: 'GET' })
 export const getPlatformHospitalByIdServerFn = createServerFn({ method: 'GET' })
   .middleware([platformAdminMiddleware])
   .inputValidator((input: unknown) => v.parse(v.object({ id: v.string() }), input))
-  .handler(async ({ data }): Promise<PlatformHospitalDetail> => {
-    const supabase = createSupabaseServerClient()
+  .handler(async ({ data, ...ctx }): Promise<PlatformHospitalDetail> => {
+    const request = (ctx as { request?: Request }).request
+    const supabase = await createSupabaseServerClient(
+      request?.headers.get('cookie') ?? undefined,
+    )
 
     // Validate UUID format
     const uuidSchema = v.pipe(v.string(), v.uuid())
@@ -218,8 +230,11 @@ export const getPlatformHospitalByIdServerFn = createServerFn({ method: 'GET' })
  */
 export const listPlatformUsersServerFn = createServerFn({ method: 'GET' })
   .middleware([platformAdminMiddleware])
-  .handler(async (): Promise<PlatformUser[]> => {
-    const supabase = createSupabaseServerClient()
+  .handler(async (ctx): Promise<PlatformUser[]> => {
+    const request = (ctx as { request?: Request }).request
+    const supabase = await createSupabaseServerClient(
+      request?.headers.get('cookie') ?? undefined,
+    )
 
     const { data, error } = await supabase
       .from('profiles')
@@ -245,8 +260,11 @@ export const listPlatformUsersServerFn = createServerFn({ method: 'GET' })
  */
 export const getPlatformOverviewServerFn = createServerFn({ method: 'GET' })
   .middleware([platformAdminMiddleware])
-  .handler(async (): Promise<PlatformOverviewStats> => {
-    const supabase = createSupabaseServerClient()
+  .handler(async (ctx): Promise<PlatformOverviewStats> => {
+    const request = (ctx as { request?: Request }).request
+    const supabase = await createSupabaseServerClient(
+      request?.headers.get('cookie') ?? undefined,
+    )
 
     const [
       { count: totalHospitals },
@@ -308,3 +326,4 @@ export const platformOverviewQueryOptions = queryOptions({
   queryFn: () => getPlatformOverviewServerFn(),
   staleTime: 60_000,
 })
+

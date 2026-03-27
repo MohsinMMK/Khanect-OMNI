@@ -43,7 +43,9 @@ function makeSupabaseMock(overrides: {
   const user = overrides.user !== undefined ? overrides.user : { id: VALID_USER_ID }
 
   const getUser = vi.fn().mockResolvedValue({
-    data: { user },
+    data: {
+      user,
+    },
     error: user ? null : new Error('No session'),
   })
 

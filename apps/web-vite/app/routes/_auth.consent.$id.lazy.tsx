@@ -1,9 +1,9 @@
-import { createFileRoute, useParams } from '@tanstack/react-router'
+import { useParams, createLazyFileRoute } from '@tanstack/react-router'
 import { Link } from '@tanstack/react-router'
 import { ShieldCheck, CheckCircle, XCircle } from '@phosphor-icons/react'
 import { useState } from 'react'
 
-export const Route = createFileRoute('/_auth/consent/$id')({
+export const Route = createLazyFileRoute('/_auth/consent/$id')({
   component: ConsentPage,
 })
 
@@ -96,7 +96,8 @@ function ConsentPage() {
             You have granted access to your health records. The provider will be notified.
           </p>
           <Link
-            to="/login"
+            to={'/login' as any}
+            search={{} as any}
             className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 bg-primary text-primary-foreground shadow hover:bg-primary/90 h-9 px-4 py-2 mt-6"
           >
             Go to Login
@@ -115,7 +116,8 @@ function ConsentPage() {
             You have declined to share your health records with this provider.
           </p>
           <Link
-            to="/login"
+            to={'/login' as any}
+            search={{} as any}
             className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 bg-primary text-primary-foreground shadow hover:bg-primary/90 h-9 px-4 py-2 mt-6"
           >
             Go to Login

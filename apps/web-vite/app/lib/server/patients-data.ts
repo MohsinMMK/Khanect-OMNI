@@ -9,7 +9,8 @@
  * This file is server-only. Do not import it in client components.
  */
 
-import { createSupabaseServerClient } from '../supabase/server'
+import { createRequestSupabaseServerClient } from '../supabase/request.server'
+import { isSchemaMismatchError } from './schema-compat'
 
 interface PatientRow {
   id: string
@@ -30,6 +31,21 @@ export interface FetchTenantPatientsParams {
   limit?: number
 }
 
+export interface FetchTenantPatientsResult {
+  patients: Array<{
+    id: string
+    first_name: string
+    last_name: string
+    date_of_birth: string | undefined
+    gender: string | undefined
+    phone: string | undefined
+    email: string | undefined
+    abha_id: string | undefined
+    created_at: string
+  }>
+  warning?: string
+}
+
 export interface FetchTenantPatientByIdParams {
   tenantId: string
   id: string
@@ -43,24 +59,12 @@ export interface FetchTenantPatientByIdParams {
 export async function fetchTenantPatients({
   tenantId,
   limit = 500,
-}: FetchTenantPatientsParams): Promise<
-  Array<{
-    id: string
-    first_name: string
-    last_name: string
-    date_of_birth: string | undefined
-    gender: string | undefined
-    phone: string | undefined
-    email: string | undefined
-    abha_id: string | undefined
-    created_at: string
-  }>
-> {
+}: FetchTenantPatientsParams): Promise<FetchTenantPatientsResult> {
   if (!tenantId) {
     throw new Error('tenantId is required for patient queries')
   }
 
-  const supabase = createSupabaseServerClient()
+  const supabase = await createRequestSupabaseServerClient()
 
   const { data, error } = await supabase
     .from('patients')
@@ -70,21 +74,29 @@ export async function fetchTenantPatients({
     .limit(limit)
 
   if (error) {
+    if (isSchemaMismatchError(error)) {
+      return {
+        patients: [],
+        warning: 'Patient records are not available in this environment yet.',
+      }
+    }
     throw new Error(`Failed to fetch patients: ${error.message}`)
   }
 
   const rows = (data ?? []) as PatientRow[]
-  return rows.map((row) => ({
-    id: row.id,
-    first_name: row.first_name ?? '',
-    last_name: row.last_name ?? '',
-    date_of_birth: row.date_of_birth ?? undefined,
-    gender: row.gender ?? undefined,
-    phone: row.phone ?? undefined,
-    email: row.email ?? undefined,
-    abha_id: row.abha_id ?? undefined,
-    created_at: row.created_at,
-  }))
+  return {
+    patients: rows.map((row) => ({
+      id: row.id,
+      first_name: row.first_name ?? '',
+      last_name: row.last_name ?? '',
+      date_of_birth: row.date_of_birth ?? undefined,
+      gender: row.gender ?? undefined,
+      phone: row.phone ?? undefined,
+      email: row.email ?? undefined,
+      abha_id: row.abha_id ?? undefined,
+      created_at: row.created_at,
+    })),
+  }
 }
 
 /**
@@ -115,7 +127,7 @@ export async function fetchTenantPatientById({
     throw new Error('patient id is required')
   }
 
-  const supabase = createSupabaseServerClient()
+  const supabase = await createRequestSupabaseServerClient()
 
   const { data, error } = await supabase
     .from('patients')
@@ -149,3 +161,4 @@ export async function fetchTenantPatientById({
     emergency_contact: row.emergency_contact ?? undefined,
   }
 }
+

@@ -20,7 +20,8 @@ export function AppBreadcrumb({ currentPersona }: AppBreadcrumbProps) {
         {/* Home crumb */}
         <li>
           <Link
-            to="/"
+            to={"/" as any}
+            search={{} as any}
             className="hover:text-sidebar-foreground transition-colors"
           >
             Home
@@ -49,7 +50,7 @@ export function AppBreadcrumb({ currentPersona }: AppBreadcrumbProps) {
                 <button
                   key={key}
                   type="button"
-                  onClick={() => navigate({ to: cfg.defaultPath })}
+                  onClick={() => navigate({ to: cfg.defaultPath as any, search: {} as any } as any)}
                   className={cn(
                     'w-full text-left px-2 py-1.5 text-sm rounded-sm transition-colors',
                     key === currentPersona

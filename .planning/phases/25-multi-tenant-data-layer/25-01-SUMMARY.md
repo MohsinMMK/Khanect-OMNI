@@ -6,7 +6,7 @@ tags: [valibot, tanstack-start, react-query, typescript, workspace-package, tena
 
 requires:
   - phase: 24-vite-foundation
-    provides: apps/web-vite scaffold with TanStack Router and Vite+
+    provides: apps/web-vite TanStack Start foundation with verified Vite+ runner baseline
 
 provides:
   - "@khanect/data-layer workspace package with Valibot-first tenant and schedule contracts"
@@ -140,6 +140,7 @@ None - no external service configuration required.
 - `@khanect/data-layer` is ready for consumers: Phase 25-02 can implement `createServerFn` in `apps/web-vite` using the DataLayerRuntime interface
 - `ScheduleWindowInputSchema` and `TenantSessionSchema` are available via `@khanect/data-layer` barrel export
 - `apps/web-vite` is Start-capable: `createServerFn` work can begin in Plan 25-02
+- Phase 24 now also documents the verified `vp` baseline for future `apps/web-vite` dev/build/test/check workflows
 - No blockers identified
 
 ## Self-Check: PASSED

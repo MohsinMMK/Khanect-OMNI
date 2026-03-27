@@ -8,7 +8,7 @@
 import { queryOptions } from '@tanstack/react-query'
 import { patientKeys } from '../query/keys.js'
 import type { DataLayerRuntime, PatientListResult } from '../runtime/types.js'
-import type { Patient, PatientDetail } from '../contracts/patients.js'
+import type { PatientDetail } from '../contracts/patients.js'
 
 /**
  * Returns TanStack Query options for fetching the list of patients.

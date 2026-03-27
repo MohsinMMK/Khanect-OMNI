@@ -7,7 +7,7 @@
  * This file is server-only. Do not import it in client components.
  */
 
-import { createSupabaseServerClient } from '../supabase/server'
+import { createRequestSupabaseServerClient } from '../supabase/request.server'
 
 // ============================================================================
 // Row types (internal)
@@ -84,7 +84,7 @@ export interface PlatformOverviewResult {
  * Cross-tenant query — no tenant_id filtering.
  */
 export async function fetchAllHospitals(): Promise<PlatformHospitalResult[]> {
-  const supabase = createSupabaseServerClient()
+  const supabase = await createRequestSupabaseServerClient()
 
   const { data: tenants, error } = await supabase
     .from('tenants')
@@ -140,7 +140,7 @@ export async function fetchAllHospitals(): Promise<PlatformHospitalResult[]> {
 export async function fetchHospitalById(
   id: string,
 ): Promise<PlatformHospitalDetailResult> {
-  const supabase = createSupabaseServerClient()
+  const supabase = await createRequestSupabaseServerClient()
 
   const { data: tenant, error: tenantError } = await supabase
     .from('tenants')
@@ -193,7 +193,7 @@ export async function fetchHospitalById(
  * Cross-tenant query — no tenant_id filtering.
  */
 export async function fetchAllUsers(): Promise<PlatformUserResult[]> {
-  const supabase = createSupabaseServerClient()
+  const supabase = await createRequestSupabaseServerClient()
 
   const { data, error } = await supabase
     .from('profiles')
@@ -223,7 +223,7 @@ export async function fetchAllUsers(): Promise<PlatformUserResult[]> {
  * Cross-tenant aggregation — no tenant_id filtering.
  */
 export async function fetchPlatformOverview(): Promise<PlatformOverviewResult> {
-  const supabase = createSupabaseServerClient()
+  const supabase = await createRequestSupabaseServerClient()
 
   const [
     { count: totalHospitals },
@@ -256,3 +256,4 @@ export async function fetchPlatformOverview(): Promise<PlatformOverviewResult> {
     newThisMonth: newThisMonth ?? 0,
   }
 }
+

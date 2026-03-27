@@ -22,12 +22,12 @@ export const listPatientsServerFn = createServerFn({ method: 'GET' })
   .middleware([tenantFunctionMiddleware])
   .handler(async ({ context }): Promise<PatientListResult> => {
     const ctx = context as TenantFunctionContext
-    const patients = await fetchTenantPatients({
+    const result = await fetchTenantPatients({
       tenantId: ctx.tenantId,
     })
     return {
-      patients,
-      warning: undefined,
+      patients: result.patients,
+      warning: result.warning,
     }
   })
 
@@ -37,8 +37,8 @@ export const listPatientsServerFn = createServerFn({ method: 'GET' })
  */
 export const getPatientByIdServerFn = createServerFn({ method: 'GET' })
   .middleware([tenantFunctionMiddleware])
-  .validator((input: unknown) => v.parse(PatientByIdInputSchema, input))
-  .handler(async ({ context, data }): Promise<PatientDetail> => {
+  .inputValidator((input: unknown) => v.parse(PatientByIdInputSchema, input))
+  .handler(async ({ context, data }: { context: TenantFunctionContext; data: v.InferOutput<typeof PatientByIdInputSchema> }): Promise<PatientDetail> => {
     const ctx = context as TenantFunctionContext
     return fetchTenantPatientById({
       tenantId: ctx.tenantId,

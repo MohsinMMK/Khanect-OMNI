@@ -1,9 +1,8 @@
 import { useState, useEffect } from 'react'
-import { Link, useNavigate } from '@tanstack/react-router'
-import { createFileRoute } from '@tanstack/react-router'
-import { createClient } from '@supabase/supabase-js'
+import { Link, useNavigate, createLazyFileRoute } from '@tanstack/react-router'
 import { Eye, EyeSlash, CircleNotch } from '@phosphor-icons/react'
 import * as v from 'valibot'
+import { createSupabaseBrowserClient } from '../lib/supabase/client'
 
 // Simple Valibot schema for form validation
 const signupSchema = v.object({
@@ -18,7 +17,7 @@ interface ActiveTenant {
   name: string
 }
 
-export const Route = createFileRoute('/_auth/signup')({
+export const Route = createLazyFileRoute('/_auth/signup')({
   component: SignupPage,
 })
 
@@ -38,14 +37,7 @@ function SignupPage() {
 
     async function loadTenants() {
       try {
-        const supabaseUrl = import.meta.env.VITE_SUPABASE_URL
-        const supabaseKey = import.meta.env.VITE_SUPABASE_ANON_KEY
-
-        if (!supabaseUrl || !supabaseKey) {
-          throw new Error('Supabase configuration missing')
-        }
-
-        const supabase = createClient(supabaseUrl, supabaseKey)
+        const supabase = createSupabaseBrowserClient()
         const { data, error } = await supabase
           .from('tenants')
           .select('id, name')
@@ -55,9 +47,10 @@ function SignupPage() {
         if (error) throw error
         
         if (!mounted) return
-        setTenants(data || [])
-        if (data && data.length === 1) {
-          setSelectedTenant(data[0].id)
+        const activeTenants = (data ?? []) as ActiveTenant[]
+        setTenants(activeTenants)
+        if (activeTenants.length === 1) {
+          setSelectedTenant(activeTenants[0].id)
         }
       } catch (err) {
         if (!mounted) return
@@ -93,14 +86,7 @@ function SignupPage() {
     }
 
     try {
-      const supabaseUrl = import.meta.env.VITE_SUPABASE_URL
-      const supabaseKey = import.meta.env.VITE_SUPABASE_ANON_KEY
-
-      if (!supabaseUrl || !supabaseKey) {
-        throw new Error('Supabase configuration missing')
-      }
-
-      const supabase = createClient(supabaseUrl, supabaseKey)
+      const supabase = createSupabaseBrowserClient()
       
       const { error } = await supabase.auth.signUp({
         email,
@@ -118,7 +104,7 @@ function SignupPage() {
         throw error
       }
 
-      navigate({ to: '/login', search: { message: 'Check your email to confirm your account' } as any })
+      navigate({ to: '/login' as any, search: { message: 'Check your email to confirm your account' } as any, params: {} as any } as any)
     } catch (err) {
       setServerError(err instanceof Error ? err.message : 'Unable to create account')
     } finally {
@@ -262,7 +248,8 @@ function SignupPage() {
       <p className="text-center text-sm text-muted-foreground">
         Already have an account?{' '}
         <Link
-          to="/login"
+          to={'/login' as any}
+          search={{} as any}
           className="font-semibold text-foreground hover:text-foreground/80 transition-colors"
         >
           Log in

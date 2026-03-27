@@ -59,7 +59,8 @@ function FulfillmentBoardPage() {
         {statCards.map((stat) => (
           <Link
             key={stat.title}
-            to={stat.href}
+            to={stat.href as any}
+            search={{} as any}
             className="rounded-xl border bg-card p-6 shadow-sm hover:shadow-md transition-shadow"
           >
             <div className="flex flex-row items-center justify-between space-y-0 pb-2">
@@ -96,7 +97,7 @@ function FulfillmentBoardPage() {
               ))}
             </div>
           )}
-          <Link to="/queue" className="text-sm text-primary hover:underline mt-4 inline-block">
+          <Link to={'/queue' as any} search={{} as any} className="text-sm text-primary hover:underline mt-4 inline-block">
             View all queue →
           </Link>
         </div>
@@ -124,7 +125,7 @@ function FulfillmentBoardPage() {
               ))}
             </div>
           )}
-          <Link to="/alerts" className="text-sm text-primary hover:underline mt-4 inline-block">
+          <Link to={'/alerts' as any} search={{} as any} className="text-sm text-primary hover:underline mt-4 inline-block">
             View all alerts →
           </Link>
         </div>

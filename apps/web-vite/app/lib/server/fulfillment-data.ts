@@ -8,7 +8,7 @@
  * This file is server-only. Do not import it in client components.
  */
 
-import { createSupabaseServerClient } from '../supabase/server'
+import { createRequestSupabaseServerClient } from '../supabase/request.server'
 
 // ---------------------------------------------------------------------------
 // Row types (internal)
@@ -145,7 +145,7 @@ export async function fetchFulfillmentBoard(tenantId: string): Promise<Fulfillme
     throw new Error('tenantId is required for fulfillment queries')
   }
 
-  const supabase = createSupabaseServerClient()
+  const supabase = await createRequestSupabaseServerClient()
   const warnings: string[] = []
 
   // Get queue count
@@ -239,7 +239,7 @@ export async function fetchFulfillmentQueue(tenantId: string): Promise<Fulfillme
     throw new Error('tenantId is required for fulfillment queue')
   }
 
-  const supabase = createSupabaseServerClient()
+  const supabase = await createRequestSupabaseServerClient()
 
   const { data, error } = await supabase
     .from('fulfillment_queue')
@@ -275,7 +275,7 @@ export async function fetchFulfillmentInventory(tenantId: string): Promise<Fulfi
     throw new Error('tenantId is required for fulfillment inventory')
   }
 
-  const supabase = createSupabaseServerClient()
+  const supabase = await createRequestSupabaseServerClient()
 
   const { data, error } = await supabase
     .from('inventory_items')
@@ -310,7 +310,7 @@ export async function fetchFulfillmentAlerts(tenantId: string): Promise<Fulfillm
     throw new Error('tenantId is required for fulfillment alerts')
   }
 
-  const supabase = createSupabaseServerClient()
+  const supabase = await createRequestSupabaseServerClient()
 
   const { data, error } = await supabase
     .from('fulfillment_alerts')
@@ -334,3 +334,4 @@ export async function fetchFulfillmentAlerts(tenantId: string): Promise<Fulfillm
 
   return { items }
 }
+

@@ -9,7 +9,11 @@
  * This file is server-only. Do not import it in client components.
  */
 
-import { createSupabaseServerClient } from '../supabase/server'
+import { createRequestSupabaseServerClient } from '../supabase/request.server'
+
+interface RevenueRow {
+  amount: number | null
+}
 
 // ---------------------------------------------------------------------------
 // Public result types
@@ -44,7 +48,7 @@ export async function fetchTenantDashboardStats(ctx: StatisticsDataContext): Pro
     throw new Error('tenantId is required for statistics queries')
   }
 
-  const supabase = createSupabaseServerClient()
+  const supabase = await createRequestSupabaseServerClient()
   const warnings: string[] = []
 
   // Get patient count
@@ -96,7 +100,10 @@ export async function fetchTenantDashboardStats(ctx: StatisticsDataContext): Pro
     warnings.push('revenue')
   }
 
-  const revenueThisMonth = (revenueData ?? []).reduce((sum, row) => sum + (row.amount ?? 0), 0)
+  const revenueThisMonth = ((revenueData ?? []) as RevenueRow[]).reduce(
+    (sum, row) => sum + (row.amount ?? 0),
+    0,
+  )
 
   return {
     patientCount: patientCount ?? 0,
@@ -106,3 +113,4 @@ export async function fetchTenantDashboardStats(ctx: StatisticsDataContext): Pro
     warning: warnings.length > 0 ? 'Some statistics could not be loaded.' : null,
   }
 }
+

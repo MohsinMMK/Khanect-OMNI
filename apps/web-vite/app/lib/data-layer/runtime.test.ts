@@ -63,7 +63,7 @@ describe('createWebRuntime — tenant.getSession', () => {
   })
 
   it('delegates to getTenantSessionServerFn', async () => {
-    (getTenantSessionServerFn as ReturnType<typeof vi.fn>).mockResolvedValue(mockTenantSession)
+    vi.mocked(getTenantSessionServerFn).mockResolvedValue(mockTenantSession as any)
 
     const runtime = createWebRuntime()
     const result = await runtime.tenant.getSession()
@@ -73,7 +73,7 @@ describe('createWebRuntime — tenant.getSession', () => {
   })
 
   it('returns null when getTenantSessionServerFn throws (unauthenticated redirect)', async () => {
-    (getTenantSessionServerFn as ReturnType<typeof vi.fn>).mockRejectedValue(
+    vi.mocked(getTenantSessionServerFn).mockRejectedValue(
       new Error('redirect to /login'),
     )
 
@@ -114,7 +114,7 @@ describe('createWebRuntime — schedule.listWindow', () => {
       ],
       warning: null,
     }
-    ;(listScheduleWindowServerFn as ReturnType<typeof vi.fn>).mockResolvedValue(serverResult)
+    vi.mocked(listScheduleWindowServerFn).mockResolvedValue(serverResult as any)
 
     const runtime = createWebRuntime()
     const result = await runtime.schedule.listWindow(TODAY_INPUT)
@@ -129,10 +129,10 @@ describe('createWebRuntime — schedule.listWindow', () => {
   })
 
   it('returns empty events array when server returns empty list', async () => {
-    (listScheduleWindowServerFn as ReturnType<typeof vi.fn>).mockResolvedValue({
+    vi.mocked(listScheduleWindowServerFn).mockResolvedValue({
       events: [],
       warning: 'No appointments found',
-    })
+    } as any)
 
     const runtime = createWebRuntime()
     const result = await runtime.schedule.listWindow(TODAY_INPUT)
@@ -153,7 +153,7 @@ describe('createWebRuntime — schedule.listFormOptions', () => {
       providers: [{ id: PROVIDER_ID, name: 'Dr Rao' }],
       warning: null,
     }
-    ;(listScheduleFormOptionsServerFn as ReturnType<typeof vi.fn>).mockResolvedValue(serverResult)
+    vi.mocked(listScheduleFormOptionsServerFn).mockResolvedValue(serverResult as any)
 
     const runtime = createWebRuntime()
     // tenantId is passed for cache-key purposes but not forwarded to the server fn
@@ -171,7 +171,7 @@ describe('createWebRuntime — schedule.setStatus', () => {
   })
 
   it('delegates to setScheduleEventStatusServerFn with { data: input }', async () => {
-    (setScheduleEventStatusServerFn as ReturnType<typeof vi.fn>).mockResolvedValue({ success: true })
+    vi.mocked(setScheduleEventStatusServerFn).mockResolvedValue({ success: true } as any)
 
     const input = { id: 'evt-001', status: 'confirmed' as const }
     const runtime = createWebRuntime()

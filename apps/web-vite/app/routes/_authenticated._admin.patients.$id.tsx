@@ -13,7 +13,7 @@ const UuidSchema = v.pipe(v.string(), v.uuid())
 export const Route = createFileRoute('/_authenticated/_admin/patients/$id')({
   parseParams: (params) => {
     // Validate $id param with Valibot UUID schema
-    const result = v.safeParse(UuidSchema, params.id)
+    const result = v.safeParse(UuidSchema, (params as { id: string }).id)
     if (!result.success) {
       throw new Error('Invalid patient ID')
     }
@@ -32,7 +32,7 @@ function PatientDetailError({ error }: { error: Error }) {
   return (
     <RouteErrorCard
       title="Patient Not Found"
-      message={error.message || 'Unable to load patient details'}
+      error={error}
     />
   )
 }
