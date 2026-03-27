@@ -25,6 +25,7 @@
     "@tanstack/react-router": "^1.168.4",
     "@tanstack/react-router-devtools": "^1.166.11",
     "@tanstack/react-start": "^1.167.8",
+    "livekit-client": "^2.17.3",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
     "valibot": "^1.1.0"
