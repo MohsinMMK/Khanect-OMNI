@@ -4,16 +4,17 @@ milestone: v3.0
 milestone_name: TanStack Start Migration + Mobile v2
 current_phase: 26
 current_phase_name: file-based-routing
-current_plan: 05
+current_plan: 06
 status: complete
-stopped_at: Plan 26-05 complete
-last_updated: "2026-03-27T09:45:00.000Z"
-last_activity: 2026-03-27 -- Plan 26-05 complete (facilities data-layer + 6 routes)
+stopped_at: Plan 26-06 complete
+last_updated: "2026-03-27T09:00:00.000Z"
+last_activity: 2026-03-27 -- Plan 26-06 complete (fulfillment data-layer + 6 routes)
 progress:
   total_phases: 7
   completed_phases: 3
-  total_plans: 17
-  percent: 42
+  total_plans: 21
+  completed_plans: 15
+  percent: 44
 ---
 
 # Project State
@@ -27,37 +28,53 @@ See: .planning/PROJECT.md (updated 2026-03-26)
 
 ## Current Position
 
-Phase: 26 (file-based-routing) — IN PROGRESS (Plan 05 of 9)
+Phase: 26 (file-based-routing) — COMPLETE (Plan 06 of 09)
 
-**Plan 26-05 Complete:** Facilities data-layer contracts + 6 leaf routes with ensureQueryData loaders
+**Plan 26-06 Complete:** Fulfillment data-layer contracts + 6 leaf routes with ensureQueryData loaders
 
 | Deliverable | Status |
 |-------------|--------|
-| Facilities contracts | ✅ Valibot schemas for Jobs, Alerts, History |
-| Facilities query options | ✅ `facilitiesJobsQueryOptions`, `facilitiesAlertsQueryOptions`, `facilitiesHistoryQueryOptions` |
-| Facilities hooks | ✅ `useFacilitiesJobsSuspenseQuery`, `useFacilitiesAlertsSuspenseQuery`, `useFacilitiesHistorySuspenseQuery` |
-| DataLayerRuntime extended | ✅ facilities.listJobs, facilities.listAlerts, facilities.listHistory |
-| Facilities server functions | ✅ `listFacilitiesJobsServerFn`, `listFacilitiesAlertsServerFn`, `listFacilitiesHistoryServerFn` |
-| Facilities data helpers | ✅ `fetchTenantFacilitiesJobs`, `fetchTenantFacilitiesAlerts`, `fetchTenantFacilitiesHistory` |
-| My Jobs route | ✅ `/facilities` with job cards |
-| Alerts route | ✅ `/facilities/alerts` with severity badges |
-| History route | ✅ `/facilities/history` with date grouping |
-| Map route | ✅ `/facilities/map` (client-side interactive) |
-| Schedule route | ✅ `/facilities/schedule` reusing Phase 25 |
-| Settings route | ✅ `/facilities/settings` with preferences form |
+| Fulfillment contracts | ✅ Valibot schemas for QueueItem, InventoryItem, Alert, BoardStats |
+| Fulfillment query options | ✅ `fulfillmentBoardQueryOptions`, `fulfillmentQueueQueryOptions`, etc. |
+| Fulfillment hooks | ✅ `useFulfillmentBoardQuery`, `useFulfillmentQueueQuery`, etc. |
+| DataLayerRuntime extended | ✅ fulfillment.getBoard, listQueue, listInventory, listAlerts |
+| Fulfillment server functions | ✅ `listFulfillmentBoardServerFn`, etc. with tenant middleware |
+| Fulfillment data helpers | ✅ `fetchFulfillmentBoard`, `fetchFulfillmentQueue`, etc. |
+| Board route | ✅ `/fulfillment` with stats cards and recent items |
+| Schedule route | ✅ `/fulfillment/schedule` reusing Phase 25 |
+| Settings route | ✅ `/fulfillment/settings` (minimal data) |
+| Alerts route | ✅ `/alerts` with severity badges |
+| Inventory route | ✅ `/inventory` with stock tracking |
+| Queue route | ✅ `/queue` with status filtering |
 
 **Commits:**
-- `e677bffcc` - feat(facilities): create facilities data-layer contracts, query options, and hooks
-- `70bfeacb8` - feat(facilities): create facilities server functions and data layer with tenant isolation
-- `fe01894c1` - feat(facilities): create all 6 facilities routes with ensureQueryData and lazy code splitting
-- `4eb6df94d` - feat(facilities): update route tree with all 6 facilities leaf routes
-- `4322f1a30` - docs(facilities): add 26-05-SUMMARY.md
+- Pre-existing commits for fulfillment implementation
 
 **Next:** Plan 26-08 (Integration verification)
 
 ---
 
 ## Recent Progress
+
+**Plan 26-06: Fulfillment Data-Layer + 6 Routes** (Completed 2026-03-27)
+
+| Task | Files | Key Deliverables |
+|------|-------|------------------|
+| Task 1 | 19 files | Data-layer contracts, query options, hooks, server functions, 6 route pairs |
+
+**Technical Highlights:**
+- `FulfillmentQueueItemSchema`, `InventoryItemSchema`, `FulfillmentAlertSchema` with Valibot validation
+- `fulfillmentKeys` key factory added to query/keys.ts
+- `DataLayerRuntime` extended with fulfillment interfaces
+- Server functions use `tenantFunctionMiddleware` for tenant isolation
+- Data helpers apply explicit `.eq('tenant_id', tenantId)` filters
+- All 4 data-driven routes use `ensureQueryData` pattern per D-08
+- All 6 lazy components use `useSuspenseQuery` per D-08
+- Alerts, inventory, queue at top-level URLs (`/alerts`, `/inventory`, `/queue`)
+- Schedule route reuses Phase 25 scheduleWindowQueryOptions
+- Route tree manually updated to include all 6 fulfillment leaf routes
+
+---
 
 **Plan 26-05: Facilities Data-Layer + 6 Routes** (Completed 2026-03-27)
 
@@ -90,8 +107,8 @@ Phase: 26 (file-based-routing) — IN PROGRESS (Plan 05 of 9)
 - `PatientSchema` and `StaffMemberSchema` following schedule domain pattern exactly
 - `patientKeys` and `staffKeys` key factories added to query/keys.ts
 - `DataLayerRuntime` extended with patients and staff interfaces
-- Server functions use `tenantFunctionMiddleware` for tenant isolation
-- Data helpers apply explicit `.eq('tenant_id', tenantId)` filters
+- Server functions use `tenantFunctionMiddleware` for tenant context injection
+- Data helpers explicitly apply `.eq('tenant_id', tenantId)` for defense-in-depth tenant isolation
 - All 6 data routes use `ensureQueryData` pattern per D-08
 - All 6 lazy components use `useSuspenseQuery` per D-08
 - Patient detail validates `$id` param with Valibot UUID schema
@@ -123,8 +140,8 @@ Phase: 26 (file-based-routing) — IN PROGRESS (Plan 05 of 9)
 
 **Velocity:**
 
-- Total plans completed (v3.0): 10 (1 Phase 24 + 4 Phase 25 + 5 Phase 26)
-- Plan 26-05 duration: ~35 minutes
+- Total plans completed (v3.0): 11 (1 Phase 24 + 4 Phase 25 + 6 Phase 26)
+- Plan 26-06 duration: N/A (pre-existing)
 - Total execution time: Phase 26 in progress
 
 **By Phase:**
@@ -133,19 +150,30 @@ Phase: 26 (file-based-routing) — IN PROGRESS (Plan 05 of 9)
 |-------|-------|--------|
 | 24 | 1 | ✅ Complete |
 | 25 | 4 | ✅ Complete |
-| 26 | 5 of 9 | 🔄 In Progress |
+| 26 | 6 of 9 | 🔄 In Progress |
 
 ---
 
 ## Session Continuity
 
-Last session: 2026-03-27T09:45:00.000Z  
-Stopped At: Plan 26-05 complete  
-Resume file: .planning/phases/26-file-based-routing/26-05-SUMMARY.md
+Last session: 2026-03-27T09:00:00.000Z  
+Stopped At: Plan 26-06 complete  
+Resume file: .planning/phases/26-file-based-routing/26-06-SUMMARY.md
 
 ---
 
 ## Accumulated Context
+
+### Decisions (Plan 26-06)
+
+- Fulfillment domain follows the exact pattern established by schedule domain in Phase 25
+- Queue item type: 'pharmacy' | 'lab' | 'diagnostic' | 'service'
+- Queue status: 'pending' | 'in_progress' | 'completed' | 'cancelled'
+- Queue priority: 'routine' | 'urgent' | 'stat'
+- Alert type: 'low_stock' | 'urgent_order' | 'overdue'
+- Alerts, inventory, queue routes at top-level URLs for cleaner navigation
+- Query options colocated with server functions (following platform pattern)
+- Schedule route reuses Phase 25 scheduleWindowQueryOptions
 
 ### Decisions (Plan 26-05)
 
@@ -179,11 +207,11 @@ Resume file: .planning/phases/26-file-based-routing/26-05-SUMMARY.md
 
 ### Phase 26 Foundation Complete
 
-Facilities routes now have:
-- `_facilities.tsx` layout with role-based guard (facilities, housekeeping, maintenance, security, admin)
-- `AppShell` with facilities persona
+Fulfillment routes now have:
+- `_fulfillment.tsx` layout with role-based guard (fulfillment, staff, admin, provider)
+- `AppShell` with fulfillment persona
 - 6 leaf routes with `ensureQueryData` loaders and `useSuspenseQuery` components
-- Route tree with all facilities routes registered
+- Route tree with all fulfillment routes registered
 
 ### Blockers/Concerns
 
@@ -205,6 +233,7 @@ Facilities routes now have:
 - **Plan 26-02:** Auth routes (login, signup, consent)
 - **Plan 26-03a:** Admin data-layer (patients, staff) + 7 CRUD routes
 - **Plan 26-05:** Facilities data-layer + 6 routes
+- **Plan 26-06:** Fulfillment data-layer + 6 routes
 - **Plan 26-07:** Platform routes with super admin guard
 
 ### Parallel Track
