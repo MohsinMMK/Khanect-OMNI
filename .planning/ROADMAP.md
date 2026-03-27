@@ -58,7 +58,7 @@ The active milestone is v3.0, which migrates the web surface to TanStack Start +
 
 - [x] **Phase 24: Vite+ Foundation** — TanStack Start with file-based routing
 - [x] **Phase 25: Multi-Tenant Data Layer** — `@khanect/data-layer` package (completed 2026-03-26)
-- [ ] **Phase 26: File-Based Routing** — 40+ routes migration (9 plans)
+- [🚧] **Phase 26: File-Based Routing** — 40+ routes migration (9 plans, 1 complete)
 - [ ] **Phase 27: OpenFGA Integration** — Fine-grained ReBAC
 - [ ] **Phase 28: AI Agent Integration** — Streaming Genkit Go
 - [ ] **Phase 29: Real-Time + LiveKit** — Voice and real-time sync
@@ -158,7 +158,7 @@ The active milestone is v3.0, which migrates the web surface to TanStack Start +
 **Plans**: 9 plans
 
 Plans:
-- [ ] 26-01-PLAN.md — Shell infrastructure + Wave 0 tests + role guard layouts
+- [x] 26-01-PLAN.md — Shell infrastructure + Wave 0 tests + role guard layouts (✅ Complete)
 - [ ] 26-02-PLAN.md — Auth routes + root index redirect
 - [ ] 26-03a-PLAN.md — Admin data-layer contracts (patients, staff) + CRUD routes (7 routes)
 - [ ] 26-03b-PLAN.md — Admin data-layer contracts (billing, compliance, docs, stats) + remaining routes (7 routes)
