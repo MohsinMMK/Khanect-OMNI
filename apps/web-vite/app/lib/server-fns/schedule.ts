@@ -36,8 +36,7 @@ export const listScheduleWindowServerFn = createServerFn({ method: 'GET' })
       tenantId: ctx.tenantId,
       profileId: ctx.userId,
       role: ctx.role,
-      from: new Date(data.from),
-      to: new Date(data.to),
+      input: data,
     })
   })
 

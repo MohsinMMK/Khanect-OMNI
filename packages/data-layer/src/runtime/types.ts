@@ -4,6 +4,7 @@ import type {
   ScheduleSetStatusInput,
   ScheduleWindowInput,
 } from '../contracts/schedule.js'
+import type { TablePageInfo } from '../contracts/table.js'
 import type { TenantSession } from '../contracts/tenant.js'
 import type { Patient, PatientDetail, PatientListInput } from '../contracts/patients.js'
 import type { StaffMember, StaffListInput } from '../contracts/staff.js'
@@ -36,26 +37,31 @@ export interface ScheduleWindowResult {
 
 export interface PatientListResult {
   patients: Patient[]
+  pageInfo: TablePageInfo
   warning?: string
 }
 
 export interface StaffListResult {
   staff: StaffMember[]
+  pageInfo: TablePageInfo
   warning?: string
 }
 
 export interface FacilitiesJobListResult {
   jobs: FacilitiesJob[]
+  pageInfo: TablePageInfo
   warning?: string
 }
 
 export interface FacilitiesAlertListResult {
   alerts: FacilitiesAlert[]
+  pageInfo: TablePageInfo
   warning?: string
 }
 
 export interface FacilitiesHistoryListResult {
   items: FacilitiesJob[]
+  pageInfo: TablePageInfo
   warning?: string
 }
 
@@ -95,9 +101,9 @@ export interface DataLayerRuntime {
   }
   fulfillment: {
     getBoard: (tenantId: string) => Promise<FulfillmentBoardResult>
-    listQueue: (tenantId: string) => Promise<FulfillmentQueueResult>
-    listInventory: (tenantId: string) => Promise<FulfillmentInventoryResult>
-    listAlerts: (tenantId: string) => Promise<FulfillmentAlertsResult>
+    listQueue: (tenantId: string, input?: import('../contracts/fulfillment.js').FulfillmentQueueListInput) => Promise<FulfillmentQueueResult>
+    listInventory: (tenantId: string, input?: import('../contracts/fulfillment.js').FulfillmentInventoryListInput) => Promise<FulfillmentInventoryResult>
+    listAlerts: (tenantId: string, input?: import('../contracts/fulfillment.js').FulfillmentAlertListInput) => Promise<FulfillmentAlertsResult>
   }
   facilities: {
     listJobs: (input?: FacilitiesJobListInput) => Promise<FacilitiesJobListResult>

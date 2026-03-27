@@ -7,7 +7,11 @@
 
 import { createServerFn } from '@tanstack/react-start'
 import * as v from 'valibot'
-import type { PatientListResult, PatientDetail } from '@khanect/data-layer'
+import {
+  PatientListInputSchema,
+  type PatientListResult,
+  type PatientDetail,
+} from '@khanect/data-layer'
 import { tenantFunctionMiddleware, type TenantFunctionContext } from './middleware/tenant-context'
 import { createAuthorizationMiddleware } from './middleware/authorization'
 import { fetchTenantPatients, fetchTenantPatientById } from '../server/patients-data'
@@ -29,15 +33,13 @@ export const listPatientsServerFn = createServerFn({ method: 'GET' })
       getResource: () => ({ type: 'tenant', id: '' }),
     }),
   ])
-  .handler(async ({ context }): Promise<PatientListResult> => {
+  .inputValidator((input: unknown) => v.parse(PatientListInputSchema, input))
+  .handler(async ({ context, data }): Promise<PatientListResult> => {
     const ctx = context as TenantFunctionContext
-    const result = await fetchTenantPatients({
+    return fetchTenantPatients({
       tenantId: ctx.tenantId,
+      input: data,
     })
-    return {
-      patients: result.patients,
-      warning: result.warning,
-    }
   })
 
 /**

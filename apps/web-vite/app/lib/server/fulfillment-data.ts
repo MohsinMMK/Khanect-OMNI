@@ -9,6 +9,12 @@
  */
 
 import { createRequestSupabaseServerClient } from '../supabase/request.server'
+import type {
+  FulfillmentQueueListInput,
+  FulfillmentInventoryListInput,
+  FulfillmentAlertListInput,
+  TablePageInfo,
+} from '@khanect/data-layer'
 
 // ---------------------------------------------------------------------------
 // Row types (internal)
@@ -91,16 +97,19 @@ export interface FulfillmentBoardResult {
 
 export interface FulfillmentQueueResult {
   items: FulfillmentQueueItem[]
+  pageInfo: TablePageInfo
   warning?: string
 }
 
 export interface FulfillmentInventoryResult {
   items: InventoryItem[]
+  pageInfo: TablePageInfo
   warning?: string
 }
 
 export interface FulfillmentAlertsResult {
   items: FulfillmentAlert[]
+  pageInfo: TablePageInfo
   warning?: string
 }
 
@@ -134,6 +143,19 @@ function normalizeAlertType(type: string | null): FulfillmentAlert['type'] {
   return validTypes.includes(type as FulfillmentAlert['type'])
     ? (type as FulfillmentAlert['type'])
     : 'overdue'
+}
+
+function pageInfo(total: number, limit: number, offset: number, returned: number): TablePageInfo {
+  return {
+    limit,
+    offset,
+    total,
+    hasMore: offset + returned < total,
+  }
+}
+
+function sortStrings(left: string, right: string, direction: 'asc' | 'desc') {
+  return left.localeCompare(right) * (direction === 'desc' ? -1 : 1)
 }
 
 // ---------------------------------------------------------------------------
@@ -234,19 +256,26 @@ export async function fetchFulfillmentBoard(tenantId: string): Promise<Fulfillme
 // fetchFulfillmentQueue
 // ---------------------------------------------------------------------------
 
-export async function fetchFulfillmentQueue(tenantId: string): Promise<FulfillmentQueueResult> {
+export async function fetchFulfillmentQueue(
+  tenantId: string,
+  input: FulfillmentQueueListInput = {},
+): Promise<FulfillmentQueueResult> {
   if (!tenantId) {
     throw new Error('tenantId is required for fulfillment queue')
   }
 
   const supabase = await createRequestSupabaseServerClient()
+  const limit = input.limit ?? 100
+  const offset = input.offset ?? 0
+  const search = input.search?.trim().toLowerCase() ?? ''
+  const sortBy = input.sortBy ?? 'createdAt'
+  const sortDirection = input.sortDirection ?? 'desc'
 
   const { data, error } = await supabase
     .from('fulfillment_queue')
     .select('id, type, patient_name, description, status, priority, created_at, assigned_to')
     .eq('tenant_id', tenantId)
-    .order('created_at', { ascending: false })
-    .limit(100)
+    .limit(500)
 
   if (error) {
     throw new Error(`Failed to load queue: ${error.message}`)
@@ -263,26 +292,66 @@ export async function fetchFulfillmentQueue(tenantId: string): Promise<Fulfillme
     assigned_to: row.assigned_to ?? undefined,
   }))
 
-  return { items }
+  const filteredItems = search
+    ? items.filter((item) =>
+        [item.type, item.patient_name, item.description, item.status, item.priority]
+          .map((value) => value.toLowerCase())
+          .some((value) => value.includes(search)),
+      )
+    : items
+
+  const sortedItems = [...filteredItems].sort((a, b) => {
+    const left =
+      sortBy === 'priority'
+        ? a.priority
+        : sortBy === 'status'
+          ? a.status
+          : sortBy === 'patientName'
+            ? a.patient_name
+            : a.created_at
+    const right =
+      sortBy === 'priority'
+        ? b.priority
+        : sortBy === 'status'
+          ? b.status
+          : sortBy === 'patientName'
+            ? b.patient_name
+            : b.created_at
+    return sortStrings(left, right, sortDirection)
+  })
+
+  const pagedItems = sortedItems.slice(offset, offset + limit)
+
+  return {
+    items: pagedItems,
+    pageInfo: pageInfo(sortedItems.length, limit, offset, pagedItems.length),
+  }
 }
 
 // ---------------------------------------------------------------------------
 // fetchFulfillmentInventory
 // ---------------------------------------------------------------------------
 
-export async function fetchFulfillmentInventory(tenantId: string): Promise<FulfillmentInventoryResult> {
+export async function fetchFulfillmentInventory(
+  tenantId: string,
+  input: FulfillmentInventoryListInput = {},
+): Promise<FulfillmentInventoryResult> {
   if (!tenantId) {
     throw new Error('tenantId is required for fulfillment inventory')
   }
 
   const supabase = await createRequestSupabaseServerClient()
+  const limit = input.limit ?? 200
+  const offset = input.offset ?? 0
+  const search = input.search?.trim().toLowerCase() ?? ''
+  const sortBy = input.sortBy ?? 'name'
+  const sortDirection = input.sortDirection ?? 'asc'
 
   const { data, error } = await supabase
     .from('inventory_items')
     .select('id, name, category, quantity, min_quantity, unit, last_restocked')
     .eq('tenant_id', tenantId)
-    .order('name', { ascending: true })
-    .limit(200)
+    .limit(500)
 
   if (error) {
     throw new Error(`Failed to load inventory: ${error.message}`)
@@ -298,27 +367,67 @@ export async function fetchFulfillmentInventory(tenantId: string): Promise<Fulfi
     last_restocked: row.last_restocked ?? undefined,
   }))
 
-  return { items }
+  const filteredItems = search
+    ? items.filter((item) =>
+        [item.name, item.category, item.unit, item.last_restocked ?? '']
+          .map((value) => value.toLowerCase())
+          .some((value) => value.includes(search)),
+      )
+    : items
+
+  const sortedItems = [...filteredItems].sort((a, b) => {
+    const left =
+      sortBy === 'category'
+        ? a.category
+        : sortBy === 'quantity'
+          ? String(a.quantity)
+          : sortBy === 'lastRestocked'
+            ? a.last_restocked ?? ''
+            : a.name
+    const right =
+      sortBy === 'category'
+        ? b.category
+        : sortBy === 'quantity'
+          ? String(b.quantity)
+          : sortBy === 'lastRestocked'
+            ? b.last_restocked ?? ''
+            : b.name
+    return sortStrings(left, right, sortDirection)
+  })
+
+  const pagedItems = sortedItems.slice(offset, offset + limit)
+
+  return {
+    items: pagedItems,
+    pageInfo: pageInfo(sortedItems.length, limit, offset, pagedItems.length),
+  }
 }
 
 // ---------------------------------------------------------------------------
 // fetchFulfillmentAlerts
 // ---------------------------------------------------------------------------
 
-export async function fetchFulfillmentAlerts(tenantId: string): Promise<FulfillmentAlertsResult> {
+export async function fetchFulfillmentAlerts(
+  tenantId: string,
+  input: FulfillmentAlertListInput = {},
+): Promise<FulfillmentAlertsResult> {
   if (!tenantId) {
     throw new Error('tenantId is required for fulfillment alerts')
   }
 
   const supabase = await createRequestSupabaseServerClient()
+  const limit = input.limit ?? 50
+  const offset = input.offset ?? 0
+  const search = input.search?.trim().toLowerCase() ?? ''
+  const sortBy = input.sortBy ?? 'createdAt'
+  const sortDirection = input.sortDirection ?? 'desc'
 
   const { data, error } = await supabase
     .from('fulfillment_alerts')
     .select('id, title, type, created_at, resolved')
     .eq('tenant_id', tenantId)
     .eq('resolved', false)
-    .order('created_at', { ascending: false })
-    .limit(50)
+    .limit(500)
 
   if (error) {
     throw new Error(`Failed to load alerts: ${error.message}`)
@@ -332,6 +441,34 @@ export async function fetchFulfillmentAlerts(tenantId: string): Promise<Fulfillm
     resolved: row.resolved ?? false,
   }))
 
-  return { items }
-}
+  const filteredItems = search
+    ? items.filter((item) =>
+        [item.title, item.type, String(item.resolved)]
+          .map((value) => value.toLowerCase())
+          .some((value) => value.includes(search)),
+      )
+    : items
 
+  const sortedItems = [...filteredItems].sort((a, b) => {
+    const left =
+      sortBy === 'type'
+        ? a.type
+        : sortBy === 'resolved'
+          ? String(a.resolved)
+          : a.created_at
+    const right =
+      sortBy === 'type'
+        ? b.type
+        : sortBy === 'resolved'
+          ? String(b.resolved)
+          : b.created_at
+    return sortStrings(left, right, sortDirection)
+  })
+
+  const pagedItems = sortedItems.slice(offset, offset + limit)
+
+  return {
+    items: pagedItems,
+    pageInfo: pageInfo(sortedItems.length, limit, offset, pagedItems.length),
+  }
+}

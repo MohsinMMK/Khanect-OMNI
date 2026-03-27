@@ -7,6 +7,7 @@
 
 import { useSuspenseQuery, type UseSuspenseQueryResult } from '@tanstack/react-query'
 import type { DataLayerRuntime, StaffListResult } from '../runtime/types.js'
+import type { StaffListInput } from '../contracts/staff.js'
 import { staffListQueryOptions } from './query-options.js'
 
 /**
@@ -21,6 +22,7 @@ import { staffListQueryOptions } from './query-options.js'
  */
 export function useStaffListQuery(
   runtime: DataLayerRuntime,
+  input: StaffListInput = {},
 ): UseSuspenseQueryResult<StaffListResult> {
-  return useSuspenseQuery(staffListQueryOptions(runtime))
+  return useSuspenseQuery(staffListQueryOptions(runtime, input))
 }

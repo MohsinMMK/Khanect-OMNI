@@ -15,6 +15,7 @@ import type {
   FacilitiesJobListInput,
   FacilitiesAlertListInput,
   FacilitiesHistoryListInput,
+  TablePageInfo,
 } from '@khanect/data-layer'
 
 // ---------------------------------------------------------------------------
@@ -120,22 +121,38 @@ function normalizeAlertSeverity(severity: string | null): FacilitiesAlert['sever
   }
 }
 
+function buildPageInfo(total: number, limit: number, offset: number, returned: number): TablePageInfo {
+  return {
+    limit,
+    offset,
+    total,
+    hasMore: offset + returned < total,
+  }
+}
+
+function compareStrings(left: string, right: string, direction: 'asc' | 'desc') {
+  return left.localeCompare(right) * (direction === 'desc' ? -1 : 1)
+}
+
 // ---------------------------------------------------------------------------
 // Public result types
 // ---------------------------------------------------------------------------
 
 export interface FacilitiesJobListResult {
   jobs: FacilitiesJob[]
+  pageInfo: TablePageInfo
   warning: string | null
 }
 
 export interface FacilitiesAlertListResult {
   alerts: FacilitiesAlert[]
+  pageInfo: TablePageInfo
   warning: string | null
 }
 
 export interface FacilitiesHistoryListResult {
   items: FacilitiesJob[]
+  pageInfo: TablePageInfo
   warning: string | null
 }
 
@@ -185,13 +202,18 @@ export async function fetchTenantFacilitiesJobs({
   const supabase = await createRequestSupabaseServerClient()
   const normalizedRole = normalizeRole(role)
   const warnings: string[] = []
+  const limit = input.limit ?? 100
+  const offset = input.offset ?? 0
+  const search = input.search?.trim().toLowerCase() ?? ''
+  const sortBy = input.sortBy ?? 'createdAt'
+  const sortDirection = input.sortDirection ?? 'desc'
 
   let query = supabase
     .from('tasks')
     .select('id, title, description, status, priority, assigned_to, due_at, created_at, tenant_id')
     .eq('tenant_id', tenantId)
     .order('created_at', { ascending: false })
-    .limit(input.limit ?? 100)
+    .limit(500)
 
   // Apply status filter if provided
   if (input.status && input.status.length > 0) {
@@ -227,9 +249,37 @@ export async function fetchTenantFacilitiesJobs({
 
   const rows = (data ?? []) as TaskRow[]
   const jobs = rows.map(mapTaskToFacilitiesJob)
+  const filteredJobs = search
+    ? jobs.filter((job) =>
+        [job.title, job.description ?? '', job.status, job.priority, job.due_at ?? '']
+          .map((value) => value.toLowerCase())
+          .some((value) => value.includes(search)),
+      )
+    : jobs
+  const sortedJobs = [...filteredJobs].sort((a, b) => {
+    const left =
+      sortBy === 'dueAt'
+        ? a.due_at ?? ''
+        : sortBy === 'priority'
+          ? a.priority
+          : sortBy === 'status'
+            ? a.status
+            : a.created_at
+    const right =
+      sortBy === 'dueAt'
+        ? b.due_at ?? ''
+        : sortBy === 'priority'
+          ? b.priority
+          : sortBy === 'status'
+            ? b.status
+            : b.created_at
+    return compareStrings(left, right, sortDirection)
+  })
+  const pagedJobs = sortedJobs.slice(offset, offset + limit)
 
   return {
-    jobs,
+    jobs: pagedJobs,
+    pageInfo: buildPageInfo(sortedJobs.length, limit, offset, pagedJobs.length),
     warning: warnings.length > 0 ? 'Some facilities data could not be loaded.' : null,
   }
 }
@@ -254,13 +304,18 @@ export async function fetchTenantFacilitiesAlerts({
 
   const supabase = await createRequestSupabaseServerClient()
   const warnings: string[] = []
+  const limit = input.limit ?? 50
+  const offset = input.offset ?? 0
+  const search = input.search?.trim().toLowerCase() ?? ''
+  const sortBy = input.sortBy ?? 'createdAt'
+  const sortDirection = input.sortDirection ?? 'desc'
 
   let query = supabase
     .from('alerts')
     .select('id, title, severity, created_at, resolved, tenant_id')
     .eq('tenant_id', tenantId)
     .order('created_at', { ascending: false })
-    .limit(input.limit ?? 50)
+    .limit(500)
 
   // Apply severity filter if provided
   if (input.severity && input.severity.length > 0) {
@@ -280,9 +335,23 @@ export async function fetchTenantFacilitiesAlerts({
 
   const rows = (data ?? []) as AlertRow[]
   const alerts = rows.map(mapAlertToFacilitiesAlert)
+  const filteredAlerts = search
+    ? alerts.filter((alert) =>
+        [alert.title, alert.severity, String(alert.resolved)]
+          .map((value) => value.toLowerCase())
+          .some((value) => value.includes(search)),
+      )
+    : alerts
+  const sortedAlerts = [...filteredAlerts].sort((a, b) => {
+    const left = sortBy === 'severity' ? a.severity : sortBy === 'resolved' ? String(a.resolved) : a.created_at
+    const right = sortBy === 'severity' ? b.severity : sortBy === 'resolved' ? String(b.resolved) : b.created_at
+    return compareStrings(left, right, sortDirection)
+  })
+  const pagedAlerts = sortedAlerts.slice(offset, offset + limit)
 
   return {
-    alerts,
+    alerts: pagedAlerts,
+    pageInfo: buildPageInfo(sortedAlerts.length, limit, offset, pagedAlerts.length),
     warning: warnings.length > 0 ? 'Some alerts could not be loaded.' : null,
   }
 }
@@ -310,6 +379,11 @@ export async function fetchTenantFacilitiesHistory({
   const supabase = await createRequestSupabaseServerClient()
   const normalizedRole = normalizeRole(role)
   const warnings: string[] = []
+  const limit = input.limit ?? 100
+  const offset = input.offset ?? 0
+  const search = input.search?.trim().toLowerCase() ?? ''
+  const sortBy = input.sortBy ?? 'createdAt'
+  const sortDirection = input.sortDirection ?? 'desc'
 
   let query = supabase
     .from('tasks')
@@ -317,7 +391,7 @@ export async function fetchTenantFacilitiesHistory({
     .eq('tenant_id', tenantId)
     .eq('status', 'completed')
     .order('created_at', { ascending: false })
-    .limit(input.limit ?? 100)
+    .limit(500)
 
   // Apply date range filters if provided
   if (input.from) {
@@ -340,10 +414,23 @@ export async function fetchTenantFacilitiesHistory({
 
   const rows = (data ?? []) as TaskRow[]
   const items = rows.map(mapTaskToFacilitiesJob)
+  const filteredItems = search
+    ? items.filter((item) =>
+        [item.title, item.description ?? '', item.status, item.priority]
+          .map((value) => value.toLowerCase())
+          .some((value) => value.includes(search)),
+      )
+    : items
+  const sortedItems = [...filteredItems].sort((a, b) => {
+    const left = sortBy === 'title' ? a.title : sortBy === 'priority' ? a.priority : a.created_at
+    const right = sortBy === 'title' ? b.title : sortBy === 'priority' ? b.priority : b.created_at
+    return compareStrings(left, right, sortDirection)
+  })
+  const pagedItems = sortedItems.slice(offset, offset + limit)
 
   return {
-    items,
+    items: pagedItems,
+    pageInfo: buildPageInfo(sortedItems.length, limit, offset, pagedItems.length),
     warning: warnings.length > 0 ? 'Some history data could not be loaded.' : null,
   }
 }
-

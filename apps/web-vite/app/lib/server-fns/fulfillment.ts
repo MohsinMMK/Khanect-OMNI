@@ -7,16 +7,25 @@
 
 import { createServerFn } from '@tanstack/react-start'
 import { queryOptions } from '@tanstack/react-query'
+import * as v from 'valibot'
+import {
+  FulfillmentQueueListInputSchema,
+  FulfillmentInventoryListInputSchema,
+  FulfillmentAlertListInputSchema,
+  type FulfillmentBoardResult,
+  type FulfillmentQueueResult,
+  type FulfillmentInventoryResult,
+  type FulfillmentAlertsResult,
+  type FulfillmentQueueListInput,
+  type FulfillmentInventoryListInput,
+  type FulfillmentAlertListInput,
+} from '@khanect/data-layer'
 import { tenantFunctionMiddleware, type TenantFunctionContext } from './middleware/tenant-context'
 import {
   fetchFulfillmentBoard,
   fetchFulfillmentQueue,
   fetchFulfillmentInventory,
   fetchFulfillmentAlerts,
-  type FulfillmentBoardResult,
-  type FulfillmentQueueResult,
-  type FulfillmentInventoryResult,
-  type FulfillmentAlertsResult,
 } from '../server/fulfillment-data'
 
 // ============================================================================
@@ -40,9 +49,10 @@ export const listFulfillmentBoardServerFn = createServerFn({ method: 'GET' })
  */
 export const listFulfillmentQueueServerFn = createServerFn({ method: 'GET' })
   .middleware([tenantFunctionMiddleware])
-  .handler(async ({ context }): Promise<FulfillmentQueueResult> => {
+  .inputValidator((input: unknown) => v.parse(FulfillmentQueueListInputSchema, input))
+  .handler(async ({ context, data }): Promise<FulfillmentQueueResult> => {
     const ctx = context as TenantFunctionContext
-    return fetchFulfillmentQueue(ctx.tenantId)
+    return fetchFulfillmentQueue(ctx.tenantId, data)
   })
 
 /**
@@ -51,9 +61,10 @@ export const listFulfillmentQueueServerFn = createServerFn({ method: 'GET' })
  */
 export const listFulfillmentInventoryServerFn = createServerFn({ method: 'GET' })
   .middleware([tenantFunctionMiddleware])
-  .handler(async ({ context }): Promise<FulfillmentInventoryResult> => {
+  .inputValidator((input: unknown) => v.parse(FulfillmentInventoryListInputSchema, input))
+  .handler(async ({ context, data }): Promise<FulfillmentInventoryResult> => {
     const ctx = context as TenantFunctionContext
-    return fetchFulfillmentInventory(ctx.tenantId)
+    return fetchFulfillmentInventory(ctx.tenantId, data)
   })
 
 /**
@@ -62,9 +73,10 @@ export const listFulfillmentInventoryServerFn = createServerFn({ method: 'GET' }
  */
 export const listFulfillmentAlertsServerFn = createServerFn({ method: 'GET' })
   .middleware([tenantFunctionMiddleware])
-  .handler(async ({ context }): Promise<FulfillmentAlertsResult> => {
+  .inputValidator((input: unknown) => v.parse(FulfillmentAlertListInputSchema, input))
+  .handler(async ({ context, data }): Promise<FulfillmentAlertsResult> => {
     const ctx = context as TenantFunctionContext
-    return fetchFulfillmentAlerts(ctx.tenantId)
+    return fetchFulfillmentAlerts(ctx.tenantId, data)
   })
 
 // ============================================================================
@@ -77,20 +89,23 @@ export const fulfillmentBoardQueryOptions = queryOptions({
   staleTime: 30_000,
 })
 
-export const fulfillmentQueueQueryOptions = queryOptions({
-  queryKey: ['fulfillment', 'queue'],
-  queryFn: () => listFulfillmentQueueServerFn(),
-  staleTime: 30_000,
-})
+export const fulfillmentQueueQueryOptions = (input: FulfillmentQueueListInput = {}) =>
+  queryOptions({
+    queryKey: ['fulfillment', 'queue', input],
+    queryFn: () => listFulfillmentQueueServerFn({ data: input }),
+    staleTime: 30_000,
+  })
 
-export const fulfillmentInventoryQueryOptions = queryOptions({
-  queryKey: ['fulfillment', 'inventory'],
-  queryFn: () => listFulfillmentInventoryServerFn(),
-  staleTime: 60_000,
-})
+export const fulfillmentInventoryQueryOptions = (input: FulfillmentInventoryListInput = {}) =>
+  queryOptions({
+    queryKey: ['fulfillment', 'inventory', input],
+    queryFn: () => listFulfillmentInventoryServerFn({ data: input }),
+    staleTime: 60_000,
+  })
 
-export const fulfillmentAlertsQueryOptions = queryOptions({
-  queryKey: ['fulfillment', 'alerts'],
-  queryFn: () => listFulfillmentAlertsServerFn(),
-  staleTime: 30_000,
-})
+export const fulfillmentAlertsQueryOptions = (input: FulfillmentAlertListInput = {}) =>
+  queryOptions({
+    queryKey: ['fulfillment', 'alerts', input],
+    queryFn: () => listFulfillmentAlertsServerFn({ data: input }),
+    staleTime: 30_000,
+  })

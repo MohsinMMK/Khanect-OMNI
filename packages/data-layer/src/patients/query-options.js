@@ -11,10 +11,10 @@ import { patientKeys } from '../query/keys.js';
  *
  * Tenant scope is managed inside the runtime.
  */
-export function patientsListQueryOptions(runtime) {
+export function patientsListQueryOptions(runtime, input = {}) {
     return queryOptions({
-        queryKey: patientKeys.list(),
-        queryFn: () => runtime.patients.list(),
+        queryKey: patientKeys.list(input),
+        queryFn: () => runtime.patients.list(input),
         staleTime: 30_000,
     });
 }
