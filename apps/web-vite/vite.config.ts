@@ -20,6 +20,7 @@ export default defineConfig({
       '@': path.resolve(__dirname, './src'),
       '~': path.resolve(__dirname, './app'),
       '@khanect/data-layer': path.resolve(__dirname, '../../packages/data-layer/src/index.ts'),
+      '@khanect/ui': path.resolve(__dirname, '../../packages/ui/src/index.ts'),
     },
   },
   server: {
