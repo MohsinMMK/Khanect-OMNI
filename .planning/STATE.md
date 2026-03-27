@@ -4,17 +4,17 @@ milestone: v3.0
 milestone_name: TanStack Start Migration + Mobile v2
 current_phase: 26
 current_phase_name: file-based-routing
-current_plan: 1
+current_plan: 2
 status: complete
-stopped_at: Plan 26-01 complete
-last_updated: "2026-03-27T08:45:00.000Z"
-last_activity: 2026-03-27 -- Plan 26-01 complete (shared shell infrastructure & role-gated layouts)
+stopped_at: Plan 26-02 complete
+last_updated: "2026-03-27T09:10:00.000Z"
+last_activity: 2026-03-27 -- Plan 26-02 complete (auth routes + root index redirect)
 progress:
   total_phases: 7
   completed_phases: 3
   total_plans: 21
-  completed_plans: 13
-  percent: 31
+  completed_plans: 14
+  percent: 33
 ---
 
 # Project State
@@ -28,47 +28,44 @@ See: .planning/PROJECT.md (updated 2026-03-26)
 
 ## Current Position
 
-Phase: 26 (file-based-routing) — COMPLETE (Plan 1 of 9)
+Phase: 26 (file-based-routing) — COMPLETE (Plan 2 of 9)
 
-**Plan 26-01 Complete:** Shared shell infrastructure, role-gated layout routes, and Wave 0 test scaffolding
+**Plan 26-02 Complete:** Auth routes (login, signup, consent) and root index with session-aware redirect
 
 | Deliverable | Status |
 |-------------|--------|
-| Wave 0 test scaffolding (route-guards, route-labels) | ✅ 8 tests passing |
-| 19 shell component files | ✅ Created |
-| 4 persona sidebars (admin, provider, facilities, fulfillment) | ✅ Created |
-| Platform sidebar & shell | ✅ Created |
-| Skeleton components (4 variants) | ✅ Created |
-| Error boundary components (4 variants) | ✅ Created |
-| ROLE_ALLOWED / ROUTE_LABELS / PERSONA_ROOTS | ✅ Exported |
-| __root.tsx upgrade (error/404 boundaries) | ✅ Complete |
-| _authenticated.tsx upgrade (pending/error) | ✅ Complete |
-| 4 role layout routes (admin, provider, facilities, fulfillment) | ✅ Complete |
+| Auth layout with centered card shell | ✅ Created with `max-w-sm`, `rounded-3xl`, `bg-card` |
+| Login route (lazy-loaded) | ✅ Created with Supabase auth |
+| Signup route (lazy-loaded) | ✅ Created with tenant selection |
+| Consent route with Valibot validation | ✅ Validates `$id` with UUID schema |
+| Root index redirect | ✅ Redirects to /platform, /dashboard, or /login |
+| Route tree regenerated | ✅ Includes signup and consent routes |
 
 **Commits:**
-- `99294e5` - Task 0: Wave 0 test infrastructure
-- `be27985` - Task 1: Shared shell components  
-- `d1a74d9` - Task 2: Layout routes with role guards
+- `e986802` - Task 1: auth layout, login/signup/consent routes
+- `7237518` - Task 2: root index with session-aware redirect
+- `01f8f5b` - Fix: regenerate route tree and fix type issues
 
-**Next:** Plan 26-02 (Admin leaf routes) or continue with Phase 22 in parallel
+**Next:** Plan 26-03a (Admin leaf routes: patients, staff)
 
 ---
 
 ## Recent Progress
 
-**Plan 26-01: Shared Shell Infrastructure** (Completed 2026-03-27)
+**Plan 26-02: Auth Routes + Root Index** (Completed 2026-03-27)
 
 | Task | Files | Key Deliverables |
 |------|-------|------------------|
-| Task 0 | 2 test files | Route guard role mapping tests |
-| Task 1 | 19 shell files | AppShell, sidebars, skeletons, errors, labels |
-| Task 2 | 6 route files | Role-gated layouts with pending/error states |
+| Task 1 | 7 route files | Auth layout, login, signup, consent routes |
+| Task 2 | 1 route file | Root index with beforeLoad redirect |
 
 **Technical Highlights:**
-- Zero Next.js imports in new shell code (TanStack Router primitives only)
-- Testable ROLE_ALLOWED mapping exported from route-labels.ts
-- pendingMs: 200 on all layout routes for smooth UX
-- Route tree regenerated with new role layout hierarchy
+- Auth layout follows UI spec: centered card with `max-w-sm`, `rounded-3xl`, `shadow-soft`
+- Login form with Supabase `signInWithPassword` and role-based redirect
+- Signup form with organization selection from active tenants
+- Consent route validates UUID with Valibot: `v.pipe(v.string(), v.uuid())`
+- Root index uses `beforeLoad` for session-aware redirects
+- All leaf routes use `.lazy.tsx` code-splitting pattern
 
 ---
 
@@ -76,9 +73,9 @@ Phase: 26 (file-based-routing) — COMPLETE (Plan 1 of 9)
 
 **Velocity:**
 
-- Total plans completed (v3.0): 6 (1 Phase 24 + 4 Phase 25 + 1 Phase 26)
-- Plan 26-01 duration: ~20 minutes
-- Total execution time: Phase 26 just started
+- Total plans completed (v3.0): 7 (1 Phase 24 + 4 Phase 25 + 2 Phase 26)
+- Plan 26-02 duration: ~25 minutes
+- Total execution time: Phase 26 in progress
 
 **By Phase:**
 
@@ -86,44 +83,42 @@ Phase: 26 (file-based-routing) — COMPLETE (Plan 1 of 9)
 |-------|-------|--------|
 | 24 | 1 | ✅ Complete |
 | 25 | 4 | ✅ Complete |
-| 26 | 1 of 9 | 🔄 In Progress |
+| 26 | 2 of 9 | 🔄 In Progress |
 
 ---
 
 ## Session Continuity
 
-Last session: 2026-03-27T08:45:00.000Z  
-Stopped At: Plan 26-01 complete  
-Resume file: .planning/phases/26-file-based-routing/26-01-SUMMARY.md
+Last session: 2026-03-27T09:10:00.000Z  
+Stopped At: Plan 26-02 complete  
+Resume file: .planning/phases/26-file-based-routing/26-02-SUMMARY.md
 
 ---
 
 ## Accumulated Context
 
-### Decisions (Plan 26-01)
+### Decisions (Plan 26-02)
 
-- Shell components rebuilt from scratch for TanStack Router (not ported from Next.js)
-- `useRouterState` used instead of `usePathname` for path detection
-- `Link` from @tanstack/react-router used throughout (not next/link)
-- Sidebar configs use `to` field (not `href`) for TanStack Router compatibility
-- /education, /articles, /chats nav items dropped from admin config (config drift confirmed)
-- Phosphor icons: `MagnifyingGlass` replaces `Search`, `CaretDown` replaces `ChevronDown`
-- `Sparkle` (not `Sparkles`) is the correct icon name from @phosphor-icons/react
+- Used inline skeleton in `skeletons.tsx` (already existed from Plan 26-01)
+- Valibot used for client-side validation (consistent with v3.0 stack)
+- Supabase client created directly in lazy components (auth feature not yet migrated)
+- `as any` used for navigate targets not yet in route tree type definitions
+- `a` tag used for forgot-password (route not yet implemented)
 
 ### Phase 26 Foundation Complete
 
-All leaf route plans (Plans 02-06) now have:
-- Working layout routes with AppShell
-- Role guards via ROLE_ALLOWED
-- Pending skeleton UI
-- Error boundaries
-- Route tree foundation
+All auth routes now have:
+- Working `_auth.tsx` layout with centered card shell
+- Lazy-loaded login and signup forms
+- Consent route with Valibot UUID validation
+- Root index with session-aware redirect
+- Route tree with all auth routes registered
 
 ### Blockers/Concerns
 
-- Pre-existing type errors in runtime.test.ts (not introduced by this plan)
-- Route tree needs regeneration when new routes added (standard TanStack Router workflow)
-- Phase 22 (Nurse Clinical Tools) still in progress in parallel
+- Pre-existing type errors in platform routes (not introduced by this plan)
+- Pre-existing type errors in data-layer runtime.test.ts
+- Platform routes need separate plan to complete
 
 ---
 
@@ -131,11 +126,13 @@ All leaf route plans (Plans 02-06) now have:
 
 ### Phase 26 Next Plans
 
-- **Plan 26-02:** Admin leaf routes (dashboard, patients, schedule, billing, etc.)
-- **Plan 26-03:** Provider leaf routes  
-- **Plan 26-04:** Facilities leaf routes
-- **Plan 26-05:** Fulfillment leaf routes
-- **Plan 26-06:** Platform & Auth routes
+- **Plan 26-03a:** Admin leaf routes - patients, staff (data-layer + CRUD)
+- **Plan 26-03b:** Admin leaf routes - billing, compliance, docs, stats
+- **Plan 26-04:** Provider leaf routes
+- **Plan 26-05:** Facilities leaf routes
+- **Plan 26-06:** Fulfillment leaf routes
+- **Plan 26-07:** Platform routes completion
+- **Plan 26-08:** Integration verification
 
 ### Parallel Track
 
