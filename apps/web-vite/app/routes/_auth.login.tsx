@@ -1,14 +1,5 @@
 import { createFileRoute } from '@tanstack/react-router'
 
 export const Route = createFileRoute('/_auth/login')({
-  component: LoginComponent,
+  // Component is lazy-loaded from _auth.login.lazy.tsx
 })
-
-function LoginComponent() {
-  return (
-    <div>
-      <h3>Login Page</h3>
-      <p>TanStack Router auth route working!</p>
-    </div>
-  )
-}
