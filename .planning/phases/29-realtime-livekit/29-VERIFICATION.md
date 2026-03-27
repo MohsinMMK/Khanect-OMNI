@@ -36,7 +36,7 @@ All 6 plans for Phase 29 (Real-Time + LiveKit) have been implemented and verifie
 - `app/components/AppShell.tsx` - Updated with Voice nav item
 
 ### Documentation
-- `app/routes/29-VERIFICATION.md` - This file
+- `.planning/phases/29-realtime-livekit/29-VERIFICATION.md` - This file
 - `CLAUDE.md` - Updated Phase 29 section
 
 ## Verification Results

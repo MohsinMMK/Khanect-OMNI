@@ -14,14 +14,15 @@ import { Route as AuthenticatedRouteImport } from './routes/_authenticated'
 import { Route as AuthRouteImport } from './routes/_auth'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as PlatformPlatformRouteImport } from './routes/_platform.platform'
+import { Route as AuthenticatedVoiceRouteImport } from './routes/_authenticated.voice'
 import { Route as AuthenticatedProviderRouteImport } from './routes/_authenticated._provider'
 import { Route as AuthenticatedFulfillmentRouteImport } from './routes/_authenticated._fulfillment'
 import { Route as AuthenticatedFacilitiesRouteImport } from './routes/_authenticated._facilities'
-import { Route as AuthenticatedVoiceRouteImport } from './routes/_authenticated.voice'
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated._admin'
 import { Route as AuthUnauthorizedRouteImport } from './routes/_auth.unauthorized'
 import { Route as AuthSignupRouteImport } from './routes/_auth.signup'
 import { Route as AuthLoginRouteImport } from './routes/_auth.login'
+import { Route as AuthenticatedVoiceIndexRouteImport } from './routes/_authenticated.voice.index'
 import { Route as PlatformPlatformUsersRouteImport } from './routes/_platform.platform.users'
 import { Route as PlatformPlatformSettingsRouteImport } from './routes/_platform.platform.settings'
 import { Route as PlatformPlatformHospitalsRouteImport } from './routes/_platform.platform.hospitals'
@@ -83,6 +84,11 @@ const PlatformPlatformRoute = PlatformPlatformRouteImport.update({
 } as any).lazy(() =>
   import('./routes/_platform.platform.lazy').then((d) => d.Route),
 )
+const AuthenticatedVoiceRoute = AuthenticatedVoiceRouteImport.update({
+  id: '/voice',
+  path: '/voice',
+  getParentRoute: () => AuthenticatedRoute,
+} as any)
 const AuthenticatedProviderRoute = AuthenticatedProviderRouteImport.update({
   id: '/_provider',
   getParentRoute: () => AuthenticatedRoute,
@@ -94,10 +100,6 @@ const AuthenticatedFulfillmentRoute =
   } as any)
 const AuthenticatedFacilitiesRoute = AuthenticatedFacilitiesRouteImport.update({
   id: '/_facilities',
-  getParentRoute: () => AuthenticatedRoute,
-} as any)
-const AuthenticatedVoiceRoute = AuthenticatedVoiceRouteImport.update({
-  id: '/voice',
   getParentRoute: () => AuthenticatedRoute,
 } as any)
 const AuthenticatedAdminRoute = AuthenticatedAdminRouteImport.update({
@@ -119,6 +121,11 @@ const AuthLoginRoute = AuthLoginRouteImport.update({
   path: '/login',
   getParentRoute: () => AuthRoute,
 } as any).lazy(() => import('./routes/_auth.login.lazy').then((d) => d.Route))
+const AuthenticatedVoiceIndexRoute = AuthenticatedVoiceIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => AuthenticatedVoiceRoute,
+} as any)
 const PlatformPlatformUsersRoute = PlatformPlatformUsersRouteImport.update({
   id: '/users',
   path: '/users',
@@ -456,6 +463,7 @@ export interface FileRoutesByFullPath {
   '/login': typeof AuthLoginRoute
   '/signup': typeof AuthSignupRoute
   '/unauthorized': typeof AuthUnauthorizedRoute
+  '/voice': typeof AuthenticatedVoiceRouteWithChildren
   '/platform': typeof PlatformPlatformRouteWithChildren
   '/consent/$id': typeof AuthConsentIdRoute
   '/ai-assistant': typeof AuthenticatedAdminAiAssistantRoute
@@ -479,6 +487,7 @@ export interface FileRoutesByFullPath {
   '/platform/hospitals': typeof PlatformPlatformHospitalsRouteWithChildren
   '/platform/settings': typeof PlatformPlatformSettingsRoute
   '/platform/users': typeof PlatformPlatformUsersRoute
+  '/voice/': typeof AuthenticatedVoiceIndexRoute
   '/patients/$id': typeof AuthenticatedAdminPatientsIdRoute
   '/patients/new': typeof AuthenticatedAdminPatientsNewRoute
   '/facilities/alerts': typeof AuthenticatedFacilitiesFacilitiesAlertsRoute
@@ -522,6 +531,7 @@ export interface FileRoutesByTo {
   '/platform/hospitals': typeof PlatformPlatformHospitalsRouteWithChildren
   '/platform/settings': typeof PlatformPlatformSettingsRoute
   '/platform/users': typeof PlatformPlatformUsersRoute
+  '/voice': typeof AuthenticatedVoiceIndexRoute
   '/patients/$id': typeof AuthenticatedAdminPatientsIdRoute
   '/patients/new': typeof AuthenticatedAdminPatientsNewRoute
   '/facilities/alerts': typeof AuthenticatedFacilitiesFacilitiesAlertsRoute
@@ -546,11 +556,11 @@ export interface FileRoutesById {
   '/_auth/login': typeof AuthLoginRoute
   '/_auth/signup': typeof AuthSignupRoute
   '/_auth/unauthorized': typeof AuthUnauthorizedRoute
-  '/_authenticated/voice': typeof AuthenticatedVoiceRoute
   '/_authenticated/_admin': typeof AuthenticatedAdminRouteWithChildren
   '/_authenticated/_facilities': typeof AuthenticatedFacilitiesRouteWithChildren
   '/_authenticated/_fulfillment': typeof AuthenticatedFulfillmentRouteWithChildren
   '/_authenticated/_provider': typeof AuthenticatedProviderRouteWithChildren
+  '/_authenticated/voice': typeof AuthenticatedVoiceRouteWithChildren
   '/_platform/platform': typeof PlatformPlatformRouteWithChildren
   '/_auth/consent/$id': typeof AuthConsentIdRoute
   '/_authenticated/_admin/ai-assistant': typeof AuthenticatedAdminAiAssistantRoute
@@ -574,6 +584,7 @@ export interface FileRoutesById {
   '/_platform/platform/hospitals': typeof PlatformPlatformHospitalsRouteWithChildren
   '/_platform/platform/settings': typeof PlatformPlatformSettingsRoute
   '/_platform/platform/users': typeof PlatformPlatformUsersRoute
+  '/_authenticated/voice/': typeof AuthenticatedVoiceIndexRoute
   '/_authenticated/_admin/patients/$id': typeof AuthenticatedAdminPatientsIdRoute
   '/_authenticated/_admin/patients/new': typeof AuthenticatedAdminPatientsNewRoute
   '/_authenticated/_facilities/facilities/alerts': typeof AuthenticatedFacilitiesFacilitiesAlertsRoute
@@ -596,6 +607,7 @@ export interface FileRouteTypes {
     | '/login'
     | '/signup'
     | '/unauthorized'
+    | '/voice'
     | '/platform'
     | '/consent/$id'
     | '/ai-assistant'
@@ -619,6 +631,7 @@ export interface FileRouteTypes {
     | '/platform/hospitals'
     | '/platform/settings'
     | '/platform/users'
+    | '/voice/'
     | '/patients/$id'
     | '/patients/new'
     | '/facilities/alerts'
@@ -662,6 +675,7 @@ export interface FileRouteTypes {
     | '/platform/hospitals'
     | '/platform/settings'
     | '/platform/users'
+    | '/voice'
     | '/patients/$id'
     | '/patients/new'
     | '/facilities/alerts'
@@ -689,6 +703,7 @@ export interface FileRouteTypes {
     | '/_authenticated/_facilities'
     | '/_authenticated/_fulfillment'
     | '/_authenticated/_provider'
+    | '/_authenticated/voice'
     | '/_platform/platform'
     | '/_auth/consent/$id'
     | '/_authenticated/_admin/ai-assistant'
@@ -712,6 +727,7 @@ export interface FileRouteTypes {
     | '/_platform/platform/hospitals'
     | '/_platform/platform/settings'
     | '/_platform/platform/users'
+    | '/_authenticated/voice/'
     | '/_authenticated/_admin/patients/$id'
     | '/_authenticated/_admin/patients/new'
     | '/_authenticated/_facilities/facilities/alerts'
@@ -772,6 +788,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PlatformPlatformRouteImport
       parentRoute: typeof PlatformRoute
     }
+    '/_authenticated/voice': {
+      id: '/_authenticated/voice'
+      path: '/voice'
+      fullPath: '/voice'
+      preLoaderRoute: typeof AuthenticatedVoiceRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
     '/_authenticated/_provider': {
       id: '/_authenticated/_provider'
       path: ''
@@ -792,20 +815,6 @@ declare module '@tanstack/react-router' {
       fullPath: '/'
       preLoaderRoute: typeof AuthenticatedFacilitiesRouteImport
       parentRoute: typeof AuthenticatedRoute
-    }
-    '/_authenticated/voice': {
-      id: '/_authenticated/voice'
-      path: '/voice'
-      fullPath: '/voice'
-      preLoaderRoute: typeof AuthenticatedVoiceRouteImport
-      parentRoute: typeof AuthenticatedRoute
-    }
-    '/_authenticated/voice/': {
-      id: '/_authenticated/voice/'
-      path: '/'
-      fullPath: '/voice/'
-      preLoaderRoute: typeof AuthenticatedVoiceRouteImport
-      parentRoute: typeof AuthenticatedVoiceRoute
     }
     '/_authenticated/_admin': {
       id: '/_authenticated/_admin'
@@ -834,6 +843,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/login'
       preLoaderRoute: typeof AuthLoginRouteImport
       parentRoute: typeof AuthRoute
+    }
+    '/_authenticated/voice/': {
+      id: '/_authenticated/voice/'
+      path: '/'
+      fullPath: '/voice/'
+      preLoaderRoute: typeof AuthenticatedVoiceIndexRouteImport
+      parentRoute: typeof AuthenticatedVoiceRoute
     }
     '/_platform/platform/users': {
       id: '/_platform/platform/users'
@@ -1287,20 +1303,31 @@ const AuthenticatedProviderRouteWithChildren =
     AuthenticatedProviderRouteChildren,
   )
 
+interface AuthenticatedVoiceRouteChildren {
+  AuthenticatedVoiceIndexRoute: typeof AuthenticatedVoiceIndexRoute
+}
+
+const AuthenticatedVoiceRouteChildren: AuthenticatedVoiceRouteChildren = {
+  AuthenticatedVoiceIndexRoute: AuthenticatedVoiceIndexRoute,
+}
+
+const AuthenticatedVoiceRouteWithChildren =
+  AuthenticatedVoiceRoute._addFileChildren(AuthenticatedVoiceRouteChildren)
+
 interface AuthenticatedRouteChildren {
-  AuthenticatedVoiceRoute: typeof AuthenticatedVoiceRoute
   AuthenticatedAdminRoute: typeof AuthenticatedAdminRouteWithChildren
   AuthenticatedFacilitiesRoute: typeof AuthenticatedFacilitiesRouteWithChildren
   AuthenticatedFulfillmentRoute: typeof AuthenticatedFulfillmentRouteWithChildren
   AuthenticatedProviderRoute: typeof AuthenticatedProviderRouteWithChildren
+  AuthenticatedVoiceRoute: typeof AuthenticatedVoiceRouteWithChildren
 }
 
 const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
-  AuthenticatedVoiceRoute: AuthenticatedVoiceRoute,
   AuthenticatedAdminRoute: AuthenticatedAdminRouteWithChildren,
   AuthenticatedFacilitiesRoute: AuthenticatedFacilitiesRouteWithChildren,
   AuthenticatedFulfillmentRoute: AuthenticatedFulfillmentRouteWithChildren,
   AuthenticatedProviderRoute: AuthenticatedProviderRouteWithChildren,
+  AuthenticatedVoiceRoute: AuthenticatedVoiceRouteWithChildren,
 }
 
 const AuthenticatedRouteWithChildren = AuthenticatedRoute._addFileChildren(
