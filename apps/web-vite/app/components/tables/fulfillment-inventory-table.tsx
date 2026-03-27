@@ -2,7 +2,7 @@ import * as React from 'react'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { flexRender, getCoreRowModel, useReactTable, type ColumnDef, type PaginationState, type SortingState, type Updater } from '@tanstack/react-table'
 import { useVirtualizer } from '@tanstack/react-virtual'
-import { type InventoryItem, type FulfillmentInventoryListInput, fulfillmentInventoryQueryOptions } from '@khanect/data-layer'
+import { type InventoryItem, type FulfillmentInventoryListInput, fulfillmentInventoryQueryOptions, useTenantSessionQuery } from '@khanect/data-layer'
 import { createWebRuntime } from '../../lib/data-layer/runtime'
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle, Table, TableBody, TableCell, TableHead, TableHeader, TableRow, cn } from '@khanect/ui'
 
@@ -39,6 +39,8 @@ export function FulfillmentInventoryTable() {
   const [lowStockOnly, setLowStockOnly] = React.useState(false)
   const [expandedId, setExpandedId] = React.useState<string | null>(null)
   const scrollRef = React.useRef<HTMLDivElement | null>(null)
+  const sessionQuery = useTenantSessionQuery(webRuntime)
+  const tenantId = sessionQuery.data?.tenantId ?? ''
 
   const input = React.useMemo<FulfillmentInventoryListInput>(() => {
     const sort = sorting[0]
@@ -51,7 +53,7 @@ export function FulfillmentInventoryTable() {
     }
   }, [pagination.pageIndex, pagination.pageSize, search, sorting])
 
-  const { data } = useSuspenseQuery(fulfillmentInventoryQueryOptions(webRuntime, input))
+  const { data } = useSuspenseQuery(fulfillmentInventoryQueryOptions(webRuntime, tenantId, input))
   const rows = React.useMemo(() => (lowStockOnly ? data.items.filter(isLowStock) : data.items), [data.items, lowStockOnly])
 
   React.useEffect(() => {
