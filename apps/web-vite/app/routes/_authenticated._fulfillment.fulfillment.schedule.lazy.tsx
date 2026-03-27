@@ -11,6 +11,11 @@ export const Route = createLazyFileRoute('/_authenticated/_fulfillment/fulfillme
   component: FulfillmentSchedulePage,
 })
 
+function formatTime(dateString: string): string {
+  const date = new Date(dateString)
+  return date.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: false })
+}
+
 function FulfillmentSchedulePage() {
   const todayWindow = useMemo(() => {
     const now = new Date()
@@ -43,7 +48,7 @@ function FulfillmentSchedulePage() {
       <div className="rounded-xl border bg-card p-6 shadow-sm">
         <div className="flex items-center gap-2 mb-4">
           <Calendar className="h-5 w-5 text-muted-foreground" />
-          <h2 className="text-lg font-semibold">Today's Schedule</h2>
+          <h2 className="text-lg font-semibold">Today&apos;s Schedule</h2>
         </div>
 
         {scheduleResult?.events.length === 0 ? (
@@ -54,11 +59,11 @@ function FulfillmentSchedulePage() {
               <div key={event.id} className="flex items-start gap-4 py-3 border-b last:border-0">
                 <div className="flex items-center gap-2 text-sm text-muted-foreground min-w-[100px]">
                   <Clock className="h-4 w-4" />
-                  {event.startTime}
+                  {formatTime(event.scheduledAt)}
                 </div>
                 <div className="flex-1">
                   <p className="text-sm font-medium">
-                    {event.patientName || 'Unknown Patient'}
+                    Patient ID: {event.patientId ? event.patientId.slice(0, 8) : 'Unknown'}
                   </p>
                   <p className="text-xs text-muted-foreground">{event.reason || 'No reason provided'}</p>
                 </div>

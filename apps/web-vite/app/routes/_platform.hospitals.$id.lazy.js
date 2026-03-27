@@ -1,7 +1,7 @@
 import { jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
 import { createLazyFileRoute, useNavigate } from '@tanstack/react-router';
 import { useSuspenseQuery } from '@tanstack/react-query';
-import { platformHospitalDetailQueryOptions } from '../../lib/server-fns/platform';
+import { platformHospitalDetailQueryOptions } from '../lib/server-fns/platform';
 import { ArrowLeft, Buildings, Users, Pencil, Power } from '@phosphor-icons/react';
 export const Route = createLazyFileRoute('/_platform/hospitals/$id')({
     component: PlatformHospitalDetailPage,

@@ -1,15 +1,13 @@
 import { createLazyFileRoute } from '@tanstack/react-router'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { statisticsOverviewQueryOptions } from '../lib/server-fns/statistics'
-import { useTenantContext } from '../hooks/useTenantContext'
 
 export const Route = createLazyFileRoute('/_authenticated/_admin/statistics')({
   component: StatisticsPage,
 })
 
 function StatisticsPage() {
-  const { tenantId } = useTenantContext()
-  const { data } = useSuspenseQuery(statisticsOverviewQueryOptions(tenantId))
+  const { data } = useSuspenseQuery(statisticsOverviewQueryOptions)
 
   return (
     <div className="p-6 space-y-6">

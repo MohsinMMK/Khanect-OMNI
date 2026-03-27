@@ -1,15 +1,13 @@
 import { createLazyFileRoute } from '@tanstack/react-router'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { documentsListQueryOptions } from '../lib/server-fns/documents'
-import { useTenantContext } from '../hooks/useTenantContext'
 
 export const Route = createLazyFileRoute('/_authenticated/_admin/documents')({
   component: DocumentsPage,
 })
 
 function DocumentsPage() {
-  const { tenantId } = useTenantContext()
-  const { data } = useSuspenseQuery(documentsListQueryOptions(tenantId))
+  const { data } = useSuspenseQuery(documentsListQueryOptions)
 
   const formatFileSize = (bytes: number) => {
     if (bytes === 0) return '0 B'

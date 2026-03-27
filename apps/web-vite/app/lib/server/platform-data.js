@@ -33,9 +33,10 @@ export async function fetchAllHospitals() {
         .in('tenant_id', tenantIds)
         .eq('is_super_admin', false);
     const countByTenant = {};
-    for (const row of profileCounts ?? []) {
-        if (row.tenant_id) {
-            countByTenant[row.tenant_id] = (countByTenant[row.tenant_id] ?? 0) + 1;
+    for (const row of (profileCounts ?? [])) {
+        const tenantId = row.tenant_id;
+        if (tenantId) {
+            countByTenant[tenantId] = (countByTenant[tenantId] ?? 0) + 1;
         }
     }
     return tenants.map((t) => ({
@@ -76,7 +77,8 @@ export async function fetchHospitalById(id) {
         throw new Error(`Failed to load users: ${usersError.message}`);
     }
     const tenantRow = tenant;
-    const userCount = (users ?? []).filter((u) => !u.is_super_admin).length;
+    const userRows = (users ?? []);
+    const userCount = userRows.filter(u => !u.is_super_admin).length;
     return {
         id: tenantRow.id,
         name: tenantRow.name,
@@ -86,7 +88,7 @@ export async function fetchHospitalById(id) {
         isVerified: tenantRow.is_verified,
         insertedAt: tenantRow.inserted_at,
         userCount,
-        users: users.map((u) => ({
+        users: userRows.map((u) => ({
             id: u.id,
             fullName: u.full_name,
             role: u.role,

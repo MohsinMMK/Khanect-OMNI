@@ -3,10 +3,10 @@ import {
   Bell, 
   Moon, 
   Shield, 
-  Smartphone, 
+  DeviceMobile, 
   User, 
   Globe,
-  Save
+  FloppyDisk
 } from '@phosphor-icons/react'
 import { useState } from 'react'
 
@@ -113,7 +113,7 @@ function FacilitiesSettingsPage() {
               <span className="text-sm">Change password</span>
             </button>
             <button className="w-full text-left px-4 py-3 rounded-lg border hover:bg-muted transition-colors flex items-center gap-3">
-              <Smartphone className="h-4 w-4 text-muted-foreground" />
+              <DeviceMobile className="h-4 w-4 text-muted-foreground" />
               <span className="text-sm">Update phone number</span>
             </button>
             <button className="w-full text-left px-4 py-3 rounded-lg border hover:bg-muted transition-colors flex items-center gap-3">
@@ -126,7 +126,7 @@ function FacilitiesSettingsPage() {
         {/* Save Button */}
         <div className="flex justify-end">
           <button className="inline-flex items-center gap-2 px-6 py-3 bg-primary text-primary-foreground rounded-lg font-medium hover:bg-primary/90 transition-colors">
-            <Save className="h-4 w-4" />
+            <FloppyDisk className="h-4 w-4" />
             Save Changes
           </button>
         </div>

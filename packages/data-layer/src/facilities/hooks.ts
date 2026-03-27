@@ -11,32 +11,20 @@ import {
 } from '@tanstack/react-query'
 import type { DataLayerRuntime } from '../runtime/types.js'
 import type {
-  FacilitiesJob,
-  FacilitiesAlert,
   FacilitiesJobListInput,
   FacilitiesAlertListInput,
   FacilitiesHistoryListInput,
 } from '../contracts/facilities.js'
+import type {
+  FacilitiesJobListResult,
+  FacilitiesAlertListResult,
+  FacilitiesHistoryListResult,
+} from '../runtime/types.js'
 import {
   facilitiesJobsQueryOptions,
   facilitiesAlertsQueryOptions,
   facilitiesHistoryQueryOptions,
 } from './query-options.js'
-
-export interface FacilitiesJobListResult {
-  jobs: FacilitiesJob[]
-  warning?: string
-}
-
-export interface FacilitiesAlertListResult {
-  alerts: FacilitiesAlert[]
-  warning?: string
-}
-
-export interface FacilitiesHistoryListResult {
-  items: Array<{ id: string; action: string; timestamp: string }>
-  warning?: string
-}
 
 /**
  * Hook that returns facilities jobs using suspense.

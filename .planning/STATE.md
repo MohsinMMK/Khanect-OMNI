@@ -27,37 +27,61 @@ See: .planning/PROJECT.md (updated 2026-03-26)
 
 ## Current Position
 
-Phase: 26 (file-based-routing) — COMPLETE (Plan 7 of 9)
+Phase: 26 (file-based-routing) — IN PROGRESS (Plan 03a of 9)
 
-**Plan 26-07 Complete:** Platform routes with super admin guard, cross-tenant data layer, and 5 leaf routes with ensureQueryData loaders
+**Plan 26-03a Complete:** Admin data-layer contracts (patients, staff) + 7 admin CRUD routes with ensureQueryData loaders
 
 | Deliverable | Status |
 |-------------|--------|
-| Platform layout with super admin guard | ✅ `_platform.tsx` with `isSuperAdmin` check |
-| Platform server functions (cross-tenant) | ✅ `platform.ts` with `platformAdminMiddleware` |
-| Platform data helpers | ✅ `platform-data.ts` with cross-tenant queries |
-| Overview route | ✅ `/platform` with stats cards |
-| Hospitals list route | ✅ `/platform/hospitals` with grid layout |
-| Hospital detail route | ✅ `/platform/hospitals/:id` with Valibot UUID validation |
-| Settings route | ✅ `/platform/settings` with form UI |
-| Users route | ✅ `/platform/users` with user list |
-| Route tree regenerated | ✅ All platform routes registered |
+| Patients contracts | ✅ Valibot schemas + types |
+| Staff contracts | ✅ Valibot schemas + types |
+| Patients query options/hooks | ✅ `patientsListQueryOptions`, `usePatientsListQuery` |
+| Staff query options/hooks | ✅ `staffListQueryOptions`, `useStaffListQuery` |
+| DataLayerRuntime extended | ✅ patients + staff interfaces |
+| Patient server functions | ✅ `listPatientsServerFn`, `getPatientByIdServerFn` |
+| Staff server functions | ✅ `listStaffServerFn` |
+| Patient data helpers | ✅ `fetchTenantPatients`, `fetchTenantPatientById` |
+| Staff data helpers | ✅ `fetchTenantStaff` |
+| Dashboard route | ✅ `/dashboard` with patients + staff counts |
+| Patients list route | ✅ `/patients` with table + links |
+| Patient detail route | ✅ `/patients/:id` with Valibot UUID validation |
+| Patient new route | ✅ `/patients/new` (creation form) |
+| Schedule route | ✅ `/schedule` reusing Phase 25 contracts |
+| Staff route | ✅ `/staff` with table |
+| Settings route | ✅ `/settings` (form placeholder) |
 
 **Commits:**
-- `5c77abb05` - feat(platform): create platform layout route with super admin guard
-- `6663b722d` - feat(platform): create platform server functions and data layer
-- `1b0f23d99` - feat(platform): create platform overview route with ensureQueryData
-- `9f8ec8f66` - feat(platform): create platform hospitals list route with ensureQueryData
-- `8c294281c` - feat(platform): create hospital detail route with Valibot validation
-- `f33bca241` - feat(platform): create platform settings route
-- `7019cf947` - feat(platform): create platform users route with ensureQueryData
-- `ae801b37c` - fix(platform): fix TypeScript types and route tree for platform routes
+- `1028947c7` - feat(data-layer): add patients and staff domain contracts, query options, and hooks
+- `f18953e2c` - feat(web-vite): add patients and staff server functions, data helpers, and runtime wiring
+- `213c466e6` - feat(web-vite): add 7 admin CRUD routes with ensureQueryData loaders and useSuspenseQuery components
+- `71eee4c4a` - fix(data-layer): add all missing exports to index.ts
 
-**Next:** Plan 26-08 (Integration verification)
+**Next:** Plan 26-03b (Admin data-layer: billing, compliance, documents, statistics)
 
 ---
 
 ## Recent Progress
+
+**Plan 26-03a: Admin Data-Layer + CRUD Routes** (Completed 2026-03-27)
+
+| Task | Files | Key Deliverables |
+|------|-------|------------------|
+| Task 1 | 9 files | Patients + staff contracts, query options, hooks |
+| Task 2 | 18 files | Server functions, data helpers, 7 admin routes (14 route files) |
+
+**Technical Highlights:**
+- `PatientSchema` and `StaffMemberSchema` following schedule domain pattern exactly
+- `patientKeys` and `staffKeys` key factories added to query/keys.ts
+- `DataLayerRuntime` extended with patients and staff interfaces
+- Server functions use `tenantFunctionMiddleware` for tenant isolation
+- Data helpers apply explicit `.eq('tenant_id', tenantId)` filters
+- All 6 data routes use `ensureQueryData` pattern per D-08
+- All 6 lazy components use `useSuspenseQuery` per D-08
+- Patient detail validates `$id` param with Valibot UUID schema
+- Dashboard shows counts from patients and staff queries
+- Web runtime bridges shared hooks to TanStack Start server functions
+
+---
 
 **Plan 26-07: Platform Routes** (Completed 2026-03-27)
 
@@ -82,8 +106,8 @@ Phase: 26 (file-based-routing) — COMPLETE (Plan 7 of 9)
 
 **Velocity:**
 
-- Total plans completed (v3.0): 8 (1 Phase 24 + 4 Phase 25 + 3 Phase 26)
-- Plan 26-07 duration: ~45 minutes
+- Total plans completed (v3.0): 9 (1 Phase 24 + 4 Phase 25 + 4 Phase 26)
+- Plan 26-03a duration: ~50 minutes
 - Total execution time: Phase 26 in progress
 
 **By Phase:**
@@ -92,19 +116,30 @@ Phase: 26 (file-based-routing) — COMPLETE (Plan 7 of 9)
 |-------|-------|--------|
 | 24 | 1 | ✅ Complete |
 | 25 | 4 | ✅ Complete |
-| 26 | 3 of 9 | 🔄 In Progress |
+| 26 | 4 of 9 | 🔄 In Progress |
 
 ---
 
 ## Session Continuity
 
-Last session: 2026-03-27T09:00:00.000Z  
-Stopped At: Plan 26-07 complete  
-Resume file: .planning/phases/26-file-based-routing/26-07-SUMMARY.md
+Last session: 2026-03-27T09:30:00.000Z  
+Stopped At: Plan 26-03a complete  
+Resume file: .planning/phases/26-file-based-routing/26-03a-SUMMARY.md
 
 ---
 
 ## Accumulated Context
+
+### Decisions (Plan 26-03a)
+
+- Patient and staff domains follow the exact pattern established by schedule domain in Phase 25
+- Valibot schemas in `contracts/` with corresponding types exported from `runtime/types.ts`
+- Query option builders use `staleTime: 30_000` consistent with existing domains
+- `useSuspenseQuery` used in all lazy components per D-08 (not `useQuery`)
+- Patient detail route validates `$id` param with Valibot UUID schema in `parseParams`
+- Server functions use `tenantFunctionMiddleware` for automatic tenant context injection
+- Data helpers explicitly apply `.eq('tenant_id', tenantId)` for defense-in-depth tenant isolation
+- Web runtime (`createWebRuntime()`) bridges shared data-layer hooks to TanStack Start server functions
 
 ### Decisions (Plan 26-07)
 
@@ -134,12 +169,15 @@ Platform routes now have:
 
 ### Phase 26 Next Plans
 
+- **Plan 26-03b:** Admin data-layer (billing, compliance, documents, statistics) + routes
+- **Plan 26-04:** Provider routes
 - **Plan 26-08:** Integration verification
 
 ### Phase 26 Completed Plans
 
 - **Plan 26-01:** Shared shell infrastructure, role-gated layout routes
 - **Plan 26-02:** Auth routes (login, signup, consent)
+- **Plan 26-03a:** Admin data-layer (patients, staff) + 7 CRUD routes
 - **Plan 26-07:** Platform routes with super admin guard
 
 ### Parallel Track

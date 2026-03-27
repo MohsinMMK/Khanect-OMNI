@@ -76,5 +76,77 @@ export function createMobileRuntime(deps) {
                 };
             },
         },
+        // Stub implementations for other domains - mobile doesn't use these yet
+        patients: {
+            async list() {
+                return { patients: [] };
+            },
+            async getById(id) {
+                return {
+                    id,
+                    first_name: '',
+                    last_name: '',
+                    created_at: new Date().toISOString(),
+                };
+            },
+        },
+        staff: {
+            async list() {
+                return { staff: [] };
+            },
+        },
+        billing: {
+            async list() {
+                return [];
+            },
+        },
+        compliance: {
+            async list() {
+                return [];
+            },
+        },
+        documents: {
+            async list() {
+                return [];
+            },
+        },
+        statistics: {
+            async getOverview() {
+                return {
+                    patientCount: 0,
+                    appointmentsTodayCount: 0,
+                    staffCount: 0,
+                };
+            },
+        },
+        fulfillment: {
+            async getBoard() {
+                return {
+                    stats: { queue_count: 0, alert_count: 0, completed_today: 0 },
+                    recent_queue: [],
+                    recent_alerts: [],
+                };
+            },
+            async listQueue() {
+                return { items: [] };
+            },
+            async listInventory() {
+                return { items: [] };
+            },
+            async listAlerts() {
+                return { items: [] };
+            },
+        },
+        facilities: {
+            async listJobs() {
+                return { jobs: [] };
+            },
+            async listAlerts() {
+                return { alerts: [] };
+            },
+            async listHistory() {
+                return { items: [] };
+            },
+        },
     };
 }

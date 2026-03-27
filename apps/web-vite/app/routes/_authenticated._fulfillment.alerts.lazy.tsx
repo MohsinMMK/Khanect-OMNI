@@ -1,7 +1,7 @@
 import { createLazyFileRoute } from '@tanstack/react-router'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { fulfillmentAlertsQueryOptions } from '../lib/server-fns/fulfillment'
-import { Warning, CheckCircle, AlertTriangle, TrendingUp } from '@phosphor-icons/react'
+import { Warning, CheckCircle, WarningOctagon, TrendUp } from '@phosphor-icons/react'
 
 export const Route = createLazyFileRoute('/_authenticated/_fulfillment/alerts')({
   component: FulfillmentAlertsPage,
@@ -30,7 +30,7 @@ function FulfillmentAlertsPage() {
               <p className="text-sm font-medium text-muted-foreground">Critical Orders</p>
               <p className="text-2xl font-bold">{criticalCount}</p>
             </div>
-            <AlertTriangle className="h-8 w-8 text-destructive" weight="duotone" />
+            <WarningOctagon className="h-8 w-8 text-destructive" weight="duotone" />
           </div>
           <p className="text-xs text-muted-foreground mt-2">Require immediate attention</p>
         </div>
@@ -41,7 +41,7 @@ function FulfillmentAlertsPage() {
               <p className="text-sm font-medium text-muted-foreground">Low Stock Items</p>
               <p className="text-2xl font-bold">{stockCount}</p>
             </div>
-            <TrendingUp className="h-8 w-8 text-warning" weight="duotone" />
+            <TrendUp className="h-8 w-8 text-warning" weight="duotone" />
           </div>
           <p className="text-xs text-muted-foreground mt-2">Below minimum quantity</p>
         </div>
@@ -75,10 +75,10 @@ function FulfillmentAlertsPage() {
               >
                 <div className="flex items-center gap-3">
                   {alert.type === 'urgent_order' && (
-                    <AlertTriangle className="h-5 w-5 text-destructive" weight="fill" />
+                    <WarningOctagon className="h-5 w-5 text-destructive" weight="fill" />
                   )}
                   {alert.type === 'low_stock' && (
-                    <TrendingUp className="h-5 w-5 text-warning" weight="fill" />
+                    <TrendUp className="h-5 w-5 text-warning" weight="fill" />
                   )}
                   {alert.type === 'overdue' && (
                     <Warning className="h-5 w-5 text-muted-foreground" weight="fill" />

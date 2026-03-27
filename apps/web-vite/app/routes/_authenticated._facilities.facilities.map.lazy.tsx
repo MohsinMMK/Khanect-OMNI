@@ -1,5 +1,5 @@
 import { createLazyFileRoute } from '@tanstack/react-router'
-import { MapPin, Navigation, Building, WarningCircle } from '@phosphor-icons/react'
+import { MapPin, Compass, Building, WarningCircle } from '@phosphor-icons/react'
 
 export const Route = createLazyFileRoute('/_authenticated/_facilities/facilities/map')({
   component: FacilitiesMapPage,
@@ -34,7 +34,7 @@ function FacilitiesMapPage() {
                 }`}
               >
                 {i === 5 && <WarningCircle className="h-6 w-6 text-red-500" weight="fill" />}
-                {i === 10 && <Navigation className="h-6 w-6 text-orange-500" weight="fill" />}
+                {i === 10 && <Compass className="h-6 w-6 text-orange-500" weight="fill" />}
                 {i === 3 && <MapPin className="h-6 w-6 text-blue-500" weight="fill" />}
               </div>
             ))}

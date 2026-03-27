@@ -8,6 +8,9 @@
  */
 import { getTenantSessionServerFn } from '../server-fns/tenant';
 import { listScheduleWindowServerFn, listScheduleFormOptionsServerFn, setScheduleEventStatusServerFn, } from '../server-fns/schedule';
+import { listFacilitiesJobsServerFn, listFacilitiesAlertsServerFn, listFacilitiesHistoryServerFn, } from '../server-fns/facilities';
+import { listPatientsServerFn, getPatientByIdServerFn } from '../server-fns/patients';
+import { listStaffServerFn } from '../server-fns/staff';
 /**
  * Creates a `DataLayerRuntime` adapter for the web-vite surface.
  *
@@ -82,6 +85,30 @@ export function createWebRuntime() {
                     durationMinutes: 30,
                     status: input.status,
                 };
+            },
+        },
+        facilities: {
+            async listJobs(input) {
+                return listFacilitiesJobsServerFn({ data: input });
+            },
+            async listAlerts(input) {
+                return listFacilitiesAlertsServerFn({ data: input });
+            },
+            async listHistory(input) {
+                return listFacilitiesHistoryServerFn({ data: input });
+            },
+        },
+        patients: {
+            async list(_input) {
+                return listPatientsServerFn();
+            },
+            async getById(id) {
+                return getPatientByIdServerFn({ data: { id } });
+            },
+        },
+        staff: {
+            async list(_input) {
+                return listStaffServerFn();
             },
         },
     };

@@ -1,7 +1,7 @@
 import { createLazyFileRoute } from '@tanstack/react-router'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { fulfillmentInventoryQueryOptions } from '../lib/server-fns/fulfillment'
-import { Package, Warning, Plus, Search } from '@phosphor-icons/react'
+import { Package, Warning, Plus, MagnifyingGlass } from '@phosphor-icons/react'
 import { useState } from 'react'
 
 export const Route = createLazyFileRoute('/_authenticated/_fulfillment/inventory')({
@@ -109,7 +109,7 @@ function FulfillmentInventoryPage() {
         <div className="flex items-center justify-between mb-4">
           <h2 className="text-lg font-semibold">All Inventory</h2>
           <div className="relative">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+            <MagnifyingGlass className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
             <input
               type="text"
               placeholder="Search items..."

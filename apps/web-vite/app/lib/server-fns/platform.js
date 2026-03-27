@@ -28,6 +28,7 @@ const platformAdminMiddleware = createMiddleware({ type: 'function' }).server(as
         .select('is_super_admin')
         .eq('id', user.id)
         .single();
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     if (!profile?.is_super_admin)
         throw redirect({ to: '/login' });
     return next({ context: { userId: user.id, isSuperAdmin: true } });
@@ -59,7 +60,7 @@ export const listPlatformHospitalsServerFn = createServerFn({ method: 'GET' })
         .in('tenant_id', tenantIds)
         .eq('is_super_admin', false);
     const countByTenant = {};
-    for (const row of profileCounts ?? []) {
+    for (const row of (profileCounts ?? [])) {
         const tenantId = row.tenant_id;
         if (tenantId) {
             countByTenant[tenantId] = (countByTenant[tenantId] ?? 0) + 1;
@@ -102,18 +103,20 @@ export const getPlatformHospitalByIdServerFn = createServerFn({ method: 'GET' })
     if (usersError) {
         throw new Error(`Failed to load users: ${usersError.message}`);
     }
+    const tenantRow = tenant;
+    const userRows = (users ?? []);
     // Calculate user count
-    const userCount = (users ?? []).filter(u => !u.is_super_admin).length;
+    const userCount = userRows.filter(u => !u.is_super_admin).length;
     return {
-        id: tenant.id,
-        name: tenant.name,
-        slug: tenant.slug,
-        planType: tenant.plan_type,
-        isActive: tenant.is_active,
-        isVerified: tenant.is_verified,
-        insertedAt: tenant.inserted_at,
+        id: tenantRow.id,
+        name: tenantRow.name,
+        slug: tenantRow.slug,
+        planType: tenantRow.plan_type,
+        isActive: tenantRow.is_active,
+        isVerified: tenantRow.is_verified,
+        insertedAt: tenantRow.inserted_at,
         userCount,
-        users: (users ?? []).map((u) => ({
+        users: userRows.map((u) => ({
             id: u.id,
             fullName: u.full_name,
             role: u.role,
@@ -137,7 +140,7 @@ export const listPlatformUsersServerFn = createServerFn({ method: 'GET' })
     if (error) {
         throw new Error(`Failed to load users: ${error.message}`);
     }
-    return (data ?? []).map((u) => ({
+    return data.map((u) => ({
         id: u.id,
         fullName: u.full_name,
         role: u.role,
