@@ -13,8 +13,8 @@ progress:
   total_phases: 7
   completed_phases: 3
   total_plans: 21
-  completed_plans: 15
-  percent: 44
+  completed_plans: 16
+  percent: 46
 ---
 
 # Project State
