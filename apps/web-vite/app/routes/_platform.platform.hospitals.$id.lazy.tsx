@@ -2,6 +2,7 @@ import { createLazyFileRoute, useNavigate } from '@tanstack/react-router'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { platformHospitalDetailQueryOptions } from '../lib/server-fns/platform'
 import { ArrowLeft, Buildings, Users, Pencil, Power } from '@phosphor-icons/react'
+import { PlatformHospitalUsersTable } from '../components/tables/platform-hospital-users-table'
 
 export const Route = createLazyFileRoute('/_platform/platform/hospitals/$id')({
   component: PlatformHospitalDetailPage,
@@ -13,7 +14,7 @@ function PlatformHospitalDetailPage() {
   const { data: hospital } = useSuspenseQuery(platformHospitalDetailQueryOptions(id))
 
   return (
-    <div className="p-6 space-y-6">
+    <div className="p-6">
       {/* Header */}
       <div className="flex items-start justify-between">
         <div className="flex items-center gap-4">
@@ -50,7 +51,7 @@ function PlatformHospitalDetailPage() {
       </div>
 
       {/* Stats */}
-      <div className="grid gap-4 md:grid-cols-3">
+      <div className="mt-6 grid gap-4 md:grid-cols-3">
         <div className="rounded-xl border bg-card p-6 shadow-sm">
           <div className="flex flex-row items-center justify-between space-y-0 pb-2">
             <p className="text-sm font-medium">Plan Type</p>
@@ -78,31 +79,19 @@ function PlatformHospitalDetailPage() {
       </div>
 
       {/* Users List */}
-      <div className="rounded-xl border bg-card shadow-sm">
-        <div className="p-6 border-b">
-          <h3 className="text-base font-semibold">Hospital Users</h3>
+      <div className="mt-6 flex flex-col gap-4 rounded-2xl border bg-card/90 p-4 shadow-sm">
+        <div className="flex items-center justify-between">
+          <div>
+            <h3 className="text-base font-semibold">Hospital Users</h3>
+            <p className="text-sm text-muted-foreground">
+              {hospital.users.length} users linked to this hospital
+            </p>
+          </div>
+          <button className="inline-flex h-9 items-center justify-center rounded-md border border-input px-3 text-sm font-medium text-foreground transition-colors hover:bg-muted">
+            Add User
+          </button>
         </div>
-        <div className="p-6">
-          {hospital.users.length === 0 ? (
-            <p className="text-sm text-muted-foreground">No users assigned</p>
-          ) : (
-            <div className="divide-y">
-              {hospital.users.map((user: { id: string; fullName: string | null; role: string | null; isSuperAdmin: boolean }) => (
-                <div key={user.id} className="flex items-center justify-between py-3">
-                  <div>
-                    <p className="font-medium">{user.fullName || `User ${user.id.slice(0, 8)}`}</p>
-                    <p className="text-sm text-muted-foreground">{user.role || 'No role'}</p>
-                  </div>
-                  {user.isSuperAdmin && (
-                    <span className="inline-flex items-center rounded-full bg-muted px-2 py-0.5 text-xs font-medium">
-                      Super Admin
-                    </span>
-                  )}
-                </div>
-              ))}
-            </div>
-          )}
-        </div>
+        <PlatformHospitalUsersTable users={hospital.users} />
       </div>
     </div>
   )
