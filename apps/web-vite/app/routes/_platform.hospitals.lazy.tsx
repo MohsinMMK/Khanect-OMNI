@@ -1,9 +1,6 @@
 import { createLazyFileRoute, Link } from '@tanstack/react-router'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { platformHospitalsQueryOptions } from '../lib/server-fns/platform'
-import { Card, CardContent, CardHeader, CardTitle } from '@khanect/ui/components/ui/card'
-import { Button } from '@khanect/ui/components/ui/button'
-import { Badge } from '@khanect/ui/components/ui/badge'
 import { Buildings, Plus, Users } from '@phosphor-icons/react'
 
 export const Route = createLazyFileRoute('/_platform/hospitals')({
@@ -22,59 +19,59 @@ function PlatformHospitalsPage() {
             Manage hospitals across all tenants
           </p>
         </div>
-        <Button className="gap-2">
+        <button className="inline-flex items-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90">
           <Plus className="h-4 w-4" />
           Add Hospital
-        </Button>
+        </button>
       </div>
 
       {hospitals.length === 0 ? (
-        <Card>
-          <CardContent className="flex flex-col items-center justify-center py-12">
+        <div className="rounded-xl border bg-card p-12 shadow-sm">
+          <div className="flex flex-col items-center justify-center">
             <Buildings className="h-12 w-12 text-muted-foreground/50 mb-4" weight="duotone" />
             <h3 className="text-lg font-semibold">No hospitals</h3>
             <p className="text-sm text-muted-foreground mt-1">
               Add the first hospital to the platform.
             </p>
-          </CardContent>
-        </Card>
+          </div>
+        </div>
       ) : (
         <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
           {hospitals.map((hospital) => (
-            <Card key={hospital.id} className="hover:shadow-md transition-shadow">
-              <CardHeader className="pb-3">
-                <div className="flex items-start justify-between">
-                  <CardTitle className="text-base">{hospital.name}</CardTitle>
-                  <Badge variant={hospital.isActive ? 'default' : 'secondary'}>
-                    {hospital.isActive ? 'Active' : 'Inactive'}
-                  </Badge>
+            <div key={hospital.id} className="rounded-xl border bg-card p-6 shadow-sm hover:shadow-md transition-shadow">
+              <div className="flex items-start justify-between mb-3">
+                <h3 className="text-base font-semibold">{hospital.name}</h3>
+                <span className={`inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium ${
+                  hospital.isActive 
+                    ? 'bg-primary/10 text-primary' 
+                    : 'bg-muted text-muted-foreground'
+                }`}>
+                  {hospital.isActive ? 'Active' : 'Inactive'}
+                </span>
+              </div>
+              <p className="text-sm text-muted-foreground mb-4">@{hospital.slug}</p>
+              <div className="flex items-center gap-4 text-sm text-muted-foreground mb-4">
+                <div className="flex items-center gap-1">
+                  <Users className="h-4 w-4" />
+                  {hospital.userCount} users
                 </div>
-                <p className="text-sm text-muted-foreground">@{hospital.slug}</p>
-              </CardHeader>
-              <CardContent className="space-y-3">
-                <div className="flex items-center gap-4 text-sm text-muted-foreground">
-                  <div className="flex items-center gap-1">
-                    <Users className="h-4 w-4" />
-                    {hospital.userCount} users
-                  </div>
-                  <Badge variant="outline" className="text-xs">
-                    {hospital.planType}
-                  </Badge>
-                </div>
-                <div className="flex items-center justify-between pt-2">
-                  <span className="text-xs text-muted-foreground">
-                    {new Date(hospital.insertedAt).toLocaleDateString()}
-                  </span>
-                  <Link
-                    to="/platform/hospitals/$id"
-                    params={{ id: hospital.id }}
-                    className="text-sm text-primary hover:underline"
-                  >
-                    View details →
-                  </Link>
-                </div>
-              </CardContent>
-            </Card>
+                <span className="inline-flex items-center rounded border px-2 py-0.5 text-xs">
+                  {hospital.planType}
+                </span>
+              </div>
+              <div className="flex items-center justify-between pt-4 border-t">
+                <span className="text-xs text-muted-foreground">
+                  {new Date(hospital.insertedAt).toLocaleDateString()}
+                </span>
+                <Link
+                  to="/platform/hospitals/$id"
+                  params={{ id: hospital.id }}
+                  className="text-sm text-primary hover:underline"
+                >
+                  View details →
+                </Link>
+              </div>
+            </div>
           ))}
         </div>
       )}

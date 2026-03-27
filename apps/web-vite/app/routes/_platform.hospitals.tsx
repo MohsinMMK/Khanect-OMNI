@@ -5,5 +5,5 @@ export const Route = createFileRoute('/_platform/hospitals')({
   loader: async ({ context }) => {
     await context.queryClient.ensureQueryData(platformHospitalsQueryOptions)
   },
-  component: () => null, // Lazy loaded via .lazy.tsx
+  component: () => null,
 })

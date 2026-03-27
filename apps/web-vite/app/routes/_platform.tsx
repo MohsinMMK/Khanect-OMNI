@@ -1,20 +1,7 @@
-import { createFileRoute, Outlet, redirect } from '@tanstack/react-router'
+import { createFileRoute, redirect } from '@tanstack/react-router'
 import { getTenantSessionServerFn } from '../lib/server-fns/tenant'
 import { PlatformSkeleton } from '../components/shell/skeletons'
 import { PlatformShell } from '../components/shell/PlatformShell'
-
-// Extend the router context to include session for platform routes
-declare module '@tanstack/react-router' {
-  interface Register {
-    routeContext: {
-      session: {
-        profile: {
-          isSuperAdmin: boolean
-        }
-      }
-    }
-  }
-}
 
 export const Route = createFileRoute('/_platform')({
   beforeLoad: async () => {
@@ -37,9 +24,5 @@ export const Route = createFileRoute('/_platform')({
 })
 
 function PlatformLayout() {
-  return (
-    <PlatformShell>
-      <Outlet />
-    </PlatformShell>
-  )
+  return <PlatformShell />
 }

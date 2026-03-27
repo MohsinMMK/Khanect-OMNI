@@ -14,6 +14,15 @@ import { RootErrorComponent, NotFoundComponent } from '../components/shell/error
 // createDataLayerQueryClient() applies project-standard staleTime and gcTime.
 export const queryClient = createDataLayerQueryClient()
 
+// Register queryClient in router context for use in route loaders
+declare module '@tanstack/react-router' {
+  interface Register {
+    routeContext: {
+      queryClient: typeof queryClient
+    }
+  }
+}
+
 export const Route = createRootRoute({
   head: () => ({
     meta: [
@@ -30,6 +39,9 @@ export const Route = createRootRoute({
   component: RootComponent,
   errorComponent: RootErrorComponent,
   notFoundComponent: NotFoundComponent,
+  beforeLoad: () => {
+    return { queryClient }
+  },
 })
 
 function RootComponent() {

@@ -53,10 +53,27 @@ export interface PlatformOverviewStats {
   newThisMonth: number
 }
 
+// Row type definitions for Supabase queries
+interface TenantRow {
+  id: string
+  name: string
+  slug: string
+  plan_type: string
+  is_active: boolean
+  is_verified: boolean
+  inserted_at: string
+}
+
 interface ProfileRow {
-  tenant_id: string | null
+  id: string
+  full_name: string | null
   role: string | null
-  is_super_admin: boolean | null
+  is_super_admin: boolean
+  tenant_id: string | null
+}
+
+interface ProfileCountRow {
+  tenant_id: string | null
 }
 
 // ============================================================================
@@ -79,7 +96,8 @@ const platformAdminMiddleware = createMiddleware({ type: 'function' }).server(
       .eq('id', user.id)
       .single()
     
-    if (!profile?.is_super_admin) throw redirect({ to: '/login' })
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    if (!(profile as any)?.is_super_admin) throw redirect({ to: '/login' })
     
     return next({ context: { userId: user.id, isSuperAdmin: true } })
   },
@@ -110,7 +128,7 @@ export const listPlatformHospitalsServerFn = createServerFn({ method: 'GET' })
       return []
     }
 
-    const tenantIds = tenants.map((t) => t.id)
+    const tenantIds = tenants.map((t) => (t as TenantRow).id)
 
     const { data: profileCounts } = await supabase
       .from('profiles')
@@ -119,21 +137,22 @@ export const listPlatformHospitalsServerFn = createServerFn({ method: 'GET' })
       .eq('is_super_admin', false)
 
     const countByTenant: Record<string, number> = {}
-    for (const row of profileCounts ?? []) {
-      if (row.tenant_id) {
-        countByTenant[row.tenant_id] = (countByTenant[row.tenant_id] ?? 0) + 1
+    for (const row of (profileCounts ?? []) as ProfileCountRow[]) {
+      const tenantId = row.tenant_id
+      if (tenantId) {
+        countByTenant[tenantId] = (countByTenant[tenantId] ?? 0) + 1
       }
     }
 
-    return tenants.map((t) => ({
-      id: t.id as string,
-      name: t.name as string,
-      slug: t.slug as string,
-      planType: t.plan_type as string,
-      isActive: t.is_active as boolean,
-      isVerified: t.is_verified as boolean,
-      insertedAt: t.inserted_at as string,
-      userCount: countByTenant[t.id as string] ?? 0,
+    return (tenants as TenantRow[]).map((t) => ({
+      id: t.id,
+      name: t.name,
+      slug: t.slug,
+      planType: t.plan_type,
+      isActive: t.is_active,
+      isVerified: t.is_verified,
+      insertedAt: t.inserted_at,
+      userCount: countByTenant[t.id] ?? 0,
     }))
   })
 
@@ -147,7 +166,7 @@ export const getPlatformHospitalByIdServerFn = createServerFn({ method: 'GET' })
     const supabase = createSupabaseServerClient()
 
     // Validate UUID format
-    const uuidSchema = v.string([v.uuid()])
+    const uuidSchema = v.pipe(v.string(), v.uuid())
     const validatedId = v.parse(uuidSchema, data.id)
 
     const { data: tenant, error: tenantError } = await supabase
@@ -169,24 +188,27 @@ export const getPlatformHospitalByIdServerFn = createServerFn({ method: 'GET' })
       throw new Error(`Failed to load users: ${usersError.message}`)
     }
 
+    const tenantRow = tenant as TenantRow
+    const userRows = (users ?? []) as ProfileRow[]
+    
     // Calculate user count
-    const userCount = (users ?? []).filter(u => !u.is_super_admin).length
+    const userCount = userRows.filter(u => !u.is_super_admin).length
 
     return {
-      id: tenant.id as string,
-      name: tenant.name as string,
-      slug: tenant.slug as string,
-      planType: tenant.plan_type as string,
-      isActive: tenant.is_active as boolean,
-      isVerified: tenant.is_verified as boolean,
-      insertedAt: tenant.inserted_at as string,
+      id: tenantRow.id,
+      name: tenantRow.name,
+      slug: tenantRow.slug,
+      planType: tenantRow.plan_type,
+      isActive: tenantRow.is_active,
+      isVerified: tenantRow.is_verified,
+      insertedAt: tenantRow.inserted_at,
       userCount,
-      users: (users ?? []).map((u) => ({
-        id: u.id as string,
-        fullName: u.full_name as string | null,
-        role: u.role as string | null,
-        isSuperAdmin: u.is_super_admin as boolean,
-        tenantId: u.tenant_id as string | null,
+      users: userRows.map((u) => ({
+        id: u.id,
+        fullName: u.full_name,
+        role: u.role,
+        isSuperAdmin: u.is_super_admin,
+        tenantId: u.tenant_id,
       })),
     }
   })
@@ -209,12 +231,12 @@ export const listPlatformUsersServerFn = createServerFn({ method: 'GET' })
       throw new Error(`Failed to load users: ${error.message}`)
     }
 
-    return (data ?? []).map((u) => ({
-      id: u.id as string,
-      fullName: u.full_name as string | null,
-      role: u.role as string | null,
-      isSuperAdmin: u.is_super_admin as boolean,
-      tenantId: u.tenant_id as string | null,
+    return (data as ProfileRow[]).map((u) => ({
+      id: u.id,
+      fullName: u.full_name,
+      role: u.role,
+      isSuperAdmin: u.is_super_admin,
+      tenantId: u.tenant_id,
     }))
   })
 

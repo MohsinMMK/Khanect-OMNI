@@ -1,8 +1,7 @@
 import { createLazyFileRoute } from '@tanstack/react-router'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { platformOverviewQueryOptions } from '../lib/server-fns/platform'
-import { Card, CardContent, CardHeader, CardTitle } from '@khanect/ui/components/ui/card'
-import { Buildings, Users, Building2, TrendingUp } from '@phosphor-icons/react'
+import { Buildings, Users, Building, TrendUp } from '@phosphor-icons/react'
 
 export const Route = createLazyFileRoute('/_platform/')({
   component: PlatformOverviewPage,
@@ -21,7 +20,7 @@ function PlatformOverviewPage() {
     {
       title: 'Active Hospitals',
       value: stats.activeHospitals,
-      icon: Building2,
+      icon: Building,
       description: 'Currently operational',
     },
     {
@@ -33,7 +32,7 @@ function PlatformOverviewPage() {
     {
       title: 'New This Month',
       value: stats.newThisMonth,
-      icon: TrendingUp,
+      icon: TrendUp,
       description: 'Hospitals added',
     },
   ]
@@ -49,59 +48,43 @@ function PlatformOverviewPage() {
 
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
         {statCards.map((stat) => (
-          <Card key={stat.title}>
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">{stat.title}</CardTitle>
+          <div key={stat.title} className="rounded-xl border bg-card p-6 shadow-sm">
+            <div className="flex flex-row items-center justify-between space-y-0 pb-2">
+              <p className="text-sm font-medium">{stat.title}</p>
               <stat.icon className="h-4 w-4 text-muted-foreground" weight="duotone" />
-            </CardHeader>
-            <CardContent>
-              <div className="text-2xl font-bold">{stat.value}</div>
-              <p className="text-xs text-muted-foreground">{stat.description}</p>
-            </CardContent>
-          </Card>
+            </div>
+            <div className="text-2xl font-bold">{stat.value}</div>
+            <p className="text-xs text-muted-foreground">{stat.description}</p>
+          </div>
         ))}
       </div>
 
       <div className="grid gap-4 md:grid-cols-2">
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-base">Quick Actions</CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-2">
-            <p className="text-sm text-muted-foreground">
-              Manage hospitals and users across the platform
-            </p>
-            <div className="flex gap-2">
-              <a
-                href="/platform/hospitals"
-                className="text-sm text-primary hover:underline"
-              >
-                View Hospitals →
-              </a>
-              <a
-                href="/platform/users"
-                className="text-sm text-primary hover:underline"
-              >
-                View Users →
-              </a>
-            </div>
-          </CardContent>
-        </Card>
+        <div className="rounded-xl border bg-card p-6 shadow-sm">
+          <h3 className="text-base font-semibold mb-4">Quick Actions</h3>
+          <p className="text-sm text-muted-foreground mb-4">
+            Manage hospitals and users across the platform
+          </p>
+          <div className="flex gap-4">
+            <a href="/platform/hospitals" className="text-sm text-primary hover:underline">
+              View Hospitals →
+            </a>
+            <a href="/platform/users" className="text-sm text-primary hover:underline">
+              View Users →
+            </a>
+          </div>
+        </div>
 
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-base">System Status</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="flex items-center gap-2">
-              <span className="h-2 w-2 rounded-full bg-success" />
-              <span className="text-sm">All systems operational</span>
-            </div>
-            <p className="text-xs text-muted-foreground mt-2">
-              Platform running normally across all regions
-            </p>
-          </CardContent>
-        </Card>
+        <div className="rounded-xl border bg-card p-6 shadow-sm">
+          <h3 className="text-base font-semibold mb-4">System Status</h3>
+          <div className="flex items-center gap-2">
+            <span className="h-2 w-2 rounded-full bg-green-500" />
+            <span className="text-sm">All systems operational</span>
+          </div>
+          <p className="text-xs text-muted-foreground mt-2">
+            Platform running normally across all regions
+          </p>
+        </div>
       </div>
     </div>
   )

@@ -9,11 +9,11 @@ description: Get Shit Done - Universal project management system for AI agents (
 
 ## Overview
 
-GSD v1.27.0 is a complete meta-prompting and spec-driven development system. It provides structured workflows for planning, executing, verifying, and completing development work across any LLM tool.
+GSD v1.29.0 is a complete meta-prompting and spec-driven development system. It provides structured workflows for planning, executing, verifying, and completing development work across any LLM tool.
 
 | Component | Location |
 |-----------|----------|
-| **Commands** | `.claude/commands/gsd/*.md` (52 commands) |
+| **Commands** | `.claude/commands/gsd/*.md` (57 commands) |
 | **Workflows** | `.claude/get-shit-done/workflows/*.md` |
 | **Templates** | `.claude/get-shit-done/templates/*.md` |
 | **References** | `.claude/get-shit-done/references/*.md` |
@@ -66,7 +66,7 @@ Use slash commands if configured:
 ### For Codex / Gemini CLI
 Read the command markdown file and follow its instructions, or directly read workflows from `.claude/get-shit-done/workflows/`.
 
-## Core Commands (52 Total)
+## Core Commands (57 Total)
 
 ### Lifecycle Commands
 | Command | Purpose | File |
@@ -77,6 +77,9 @@ Read the command markdown file and follow its instructions, or directly read wor
 | `audit-milestone` | Audit milestone progress | `.claude/commands/gsd/audit-milestone.md` |
 | `pause-work` | Pause current work | `.claude/commands/gsd/pause-work.md` |
 | `resume-work` | Resume paused work | `.claude/commands/gsd/resume-work.md` |
+| `new-workspace` | Create new workspace | `.claude/commands/gsd/new-workspace.md` |
+| `remove-workspace` | Remove a workspace | `.claude/commands/gsd/remove-workspace.md` |
+| `list-workspaces` | List all workspaces | `.claude/commands/gsd/list-workspaces.md` |
 
 ### Planning Commands
 | Command | Purpose | File |
@@ -88,6 +91,9 @@ Read the command markdown file and follow its instructions, or directly read wor
 | `add-phase` | Add a phase to milestone | `.claude/commands/gsd/add-phase.md` |
 | `insert-phase` | Insert phase at position | `.claude/commands/gsd/insert-phase.md` |
 | `remove-phase` | Remove a phase | `.claude/commands/gsd/remove-phase.md` |
+| `debug` | Debug issues | `.claude/commands/gsd/debug.md` |
+| `discuss-phase` | Discuss phase assumptions | `.claude/commands/gsd/discuss-phase.md` |
+| `list-phase-assumptions` | List phase assumptions | `.claude/commands/gsd/list-phase-assumptions.md` |
 
 ### Execution Commands
 | Command | Purpose | File |
@@ -99,6 +105,13 @@ Read the command markdown file and follow its instructions, or directly read wor
 | `add-tests` | Add tests to code | `.claude/commands/gsd/add-tests.md` |
 | `add-todo` | Add a todo item | `.claude/commands/gsd/add-todo.md` |
 | `fast` | Trivial inline tasks | `.claude/commands/gsd/fast.md` |
+| `manager` | Manager mode | `.claude/commands/gsd/manager.md` |
+| `map-codebase` | Map codebase structure | `.claude/commands/gsd/map-codebase.md` |
+| `milestone-summary` | Generate milestone summary | `.claude/commands/gsd/milestone-summary.md` |
+| `note` | Take notes | `.claude/commands/gsd/note.md` |
+| `thread` | Manage conversation threads | `.claude/commands/gsd/thread.md` |
+| `ui-phase` | UI-focused phase planning | `.claude/commands/gsd/ui-phase.md` |
+| `workstreams` | Manage workstreams | `.claude/commands/gsd/workstreams.md` |
 
 ### Verification Commands
 | Command | Purpose | File |
@@ -121,6 +134,16 @@ Read the command markdown file and follow its instructions, or directly read wor
 | `pr-branch` | Clean PR branches | `.claude/commands/gsd/pr-branch.md` |
 | `help` | Show GSD help | `.claude/commands/gsd/help.md` |
 | `settings` | View/edit settings | `.claude/commands/gsd/settings.md` |
+| `forensics` | Analyze failures | `.claude/commands/gsd/forensics.md` |
+| `next` | Get next actions | `.claude/commands/gsd/next.md` |
+| `profile-user` | Profile user preferences | `.claude/commands/gsd/profile-user.md` |
+| `reapply-patches` | Reapply patches after update | `.claude/commands/gsd/reapply-patches.md` |
+| `review-backlog` | Review backlog items | `.claude/commands/gsd/review-backlog.md` |
+| `session-report` | Generate session report | `.claude/commands/gsd/session-report.md` |
+| `set-profile` | Set user profile | `.claude/commands/gsd/set-profile.md` |
+| `update` | Update GSD system | `.claude/commands/gsd/update.md` |
+| `join-discord` | Join GSD Discord community | `.claude/commands/gsd/join-discord.md` |
+| `cleanup` | Cleanup workspace | `.claude/commands/gsd/cleanup.md` |
 
 ## Protocol
 
@@ -234,34 +257,38 @@ GSD works alongside other skills:
 ## Commands Quick Reference
 
 ```
-# Lifecycle
+# Lifecycle (10)
 new-project, new-milestone, complete-milestone, audit-milestone
-pause-work, resume-work
+pause-work, resume-work, new-workspace, remove-workspace, list-workspaces
+manager
 
-# Planning
+# Planning (11)
 plan-phase, research-phase, discovery-phase, plan-milestone-gaps
-add-phase, insert-phase, remove-phase
+add-phase, insert-phase, remove-phase, debug, discuss-phase
+list-phase-assumptions, ui-phase, workstreams
 
-# Execution
+# Execution (14)
 execute-phase, do, quick, fast, autonomous, add-tests, add-todo
+map-codebase, milestone-summary, note, thread, forensics
+next, update
 
-# Verification
+# Verification (5)
 verify-work, validate-phase, ui-review, audit-uat, health
 
-# Information
-progress, check-todos, stats, help, settings
-map-codebase, diagnose-issues, cleanup
+# Information (12)
+progress, check-todos, stats, help, settings, cleanup
+diagnose-issues, reapply-patches, profile-user, set-profile
+session-report, review-backlog
 
-# Communication
-note, discuss-phase, profile-user, set-profile
-session-report, ship, next, reapply-patches, thread
+# Communication (3)
+note, discuss-phase, thread
 
-# Code Review
+# Code Review (2)
 review, pr-branch
 
-# Backlog
+# Backlog (2)
 plant-seed, add-backlog, review-backlog
 
-# Community
+# Community (1)
 join-discord
 ```

@@ -9,6 +9,7 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
+import { Route as PlatformRouteImport } from './routes/_platform'
 import { Route as AuthRouteImport } from './routes/_auth'
 import { Route as AuthenticatedRouteImport } from './routes/_authenticated'
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated._admin'
@@ -19,7 +20,17 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthLoginRouteImport } from './routes/_auth.login'
 import { Route as AuthSignupRouteImport } from './routes/_auth.signup'
 import { Route as AuthConsentIdRouteImport } from './routes/_auth.consent.$id'
-import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated._admin.dashboard'
+import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated.dashboard'
+import { Route as PlatformIndexRouteImport } from './routes/_platform.index'
+import { Route as PlatformHospitalsRouteImport } from './routes/_platform.hospitals'
+import { Route as PlatformSettingsRouteImport } from './routes/_platform.settings'
+import { Route as PlatformUsersRouteImport } from './routes/_platform.users'
+import { Route as PlatformHospitalsIdRouteImport } from './routes/_platform.hospitals.$id'
+
+const PlatformRoute = PlatformRouteImport.update({
+  id: '/_platform',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 const AuthRoute = AuthRouteImport.update({
   id: '/_auth',
@@ -81,20 +92,62 @@ const AuthenticatedDashboardRoute = AuthenticatedDashboardRouteImport.update({
   getParentRoute: () => AuthenticatedAdminRoute,
 } as any)
 
+const PlatformIndexRoute = PlatformIndexRouteImport.update({
+  id: '/_platform/',
+  path: '/platform',
+  getParentRoute: () => PlatformRoute,
+} as any)
+
+const PlatformHospitalsRoute = PlatformHospitalsRouteImport.update({
+  id: '/_platform/hospitals',
+  path: '/platform/hospitals',
+  getParentRoute: () => PlatformRoute,
+} as any)
+
+const PlatformSettingsRoute = PlatformSettingsRouteImport.update({
+  id: '/_platform/settings',
+  path: '/platform/settings',
+  getParentRoute: () => PlatformRoute,
+} as any)
+
+const PlatformUsersRoute = PlatformUsersRouteImport.update({
+  id: '/_platform/users',
+  path: '/platform/users',
+  getParentRoute: () => PlatformRoute,
+} as any)
+
+const PlatformHospitalsIdRoute = PlatformHospitalsIdRouteImport.update({
+  id: '/_platform/hospitals/$id',
+  path: '/platform/hospitals/$id',
+  getParentRoute: () => PlatformRoute,
+} as any)
+
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/login': typeof AuthLoginRoute
   '/signup': typeof AuthSignupRoute
   '/consent/$id': typeof AuthConsentIdRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
+  '/platform': typeof PlatformIndexRoute
+  '/platform/hospitals': typeof PlatformHospitalsRoute
+  '/platform/settings': typeof PlatformSettingsRoute
+  '/platform/users': typeof PlatformUsersRoute
+  '/platform/hospitals/$id': typeof PlatformHospitalsIdRoute
 }
+
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/login': typeof AuthLoginRoute
   '/signup': typeof AuthSignupRoute
   '/consent/$id': typeof AuthConsentIdRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
+  '/platform': typeof PlatformIndexRoute
+  '/platform/hospitals': typeof PlatformHospitalsRoute
+  '/platform/settings': typeof PlatformSettingsRoute
+  '/platform/users': typeof PlatformUsersRoute
+  '/platform/hospitals/$id': typeof PlatformHospitalsIdRoute
 }
+
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
@@ -108,12 +161,19 @@ export interface FileRoutesById {
   '/_authenticated/_facilities': typeof AuthenticatedFacilitiesRoute
   '/_authenticated/_fulfillment': typeof AuthenticatedFulfillmentRoute
   '/_authenticated/_admin/dashboard': typeof AuthenticatedDashboardRoute
+  '/_platform': typeof PlatformRoute
+  '/_platform/': typeof PlatformIndexRoute
+  '/_platform/hospitals': typeof PlatformHospitalsRoute
+  '/_platform/settings': typeof PlatformSettingsRoute
+  '/_platform/users': typeof PlatformUsersRoute
+  '/_platform/hospitals/$id': typeof PlatformHospitalsIdRoute
 }
+
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/login' | '/signup' | '/consent/$id' | '/dashboard'
+  fullPaths: '/' | '/login' | '/signup' | '/consent/$id' | '/dashboard' | '/platform' | '/platform/hospitals' | '/platform/settings' | '/platform/users' | '/platform/hospitals/$id'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/login' | '/signup' | '/consent/$id' | '/dashboard'
+  to: '/' | '/login' | '/signup' | '/consent/$id' | '/dashboard' | '/platform' | '/platform/hospitals' | '/platform/settings' | '/platform/users' | '/platform/hospitals/$id'
   id:
     | '__root__'
     | '/'
@@ -127,12 +187,20 @@ export interface FileRouteTypes {
     | '/_authenticated/_facilities'
     | '/_authenticated/_fulfillment'
     | '/_authenticated/_admin/dashboard'
+    | '/_platform'
+    | '/_platform/'
+    | '/_platform/hospitals'
+    | '/_platform/settings'
+    | '/_platform/users'
+    | '/_platform/hospitals/$id'
   fileRoutesById: FileRoutesById
 }
+
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthRoute: typeof AuthRoute
   AuthenticatedRoute: typeof AuthenticatedRoute
+  PlatformRoute: typeof PlatformRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -214,6 +282,48 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedDashboardRouteImport
       parentRoute: typeof AuthenticatedAdminRouteImport
     }
+    '/_platform': {
+      id: '/_platform'
+      path: ''
+      fullPath: ''
+      preLoaderRoute: typeof PlatformRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_platform/': {
+      id: '/_platform/'
+      path: '/platform'
+      fullPath: '/platform'
+      preLoaderRoute: typeof PlatformIndexRouteImport
+      parentRoute: typeof PlatformRouteImport
+    }
+    '/_platform/hospitals': {
+      id: '/_platform/hospitals'
+      path: '/platform/hospitals'
+      fullPath: '/platform/hospitals'
+      preLoaderRoute: typeof PlatformHospitalsRouteImport
+      parentRoute: typeof PlatformRouteImport
+    }
+    '/_platform/settings': {
+      id: '/_platform/settings'
+      path: '/platform/settings'
+      fullPath: '/platform/settings'
+      preLoaderRoute: typeof PlatformSettingsRouteImport
+      parentRoute: typeof PlatformRouteImport
+    }
+    '/_platform/users': {
+      id: '/_platform/users'
+      path: '/platform/users'
+      fullPath: '/platform/users'
+      preLoaderRoute: typeof PlatformUsersRouteImport
+      parentRoute: typeof PlatformRouteImport
+    }
+    '/_platform/hospitals/$id': {
+      id: '/_platform/hospitals/$id'
+      path: '/platform/hospitals/$id'
+      fullPath: '/platform/hospitals/$id'
+      preLoaderRoute: typeof PlatformHospitalsIdRouteImport
+      parentRoute: typeof PlatformRouteImport
+    }
   }
 }
 
@@ -234,11 +344,21 @@ const AuthenticatedRouteChildren = {
   AuthenticatedFulfillmentRoute: AuthenticatedFulfillmentRoute,
 }
 
+const PlatformRouteChildren = {
+  PlatformIndexRoute: PlatformIndexRoute,
+  PlatformHospitalsRoute: PlatformHospitalsRoute,
+  PlatformSettingsRoute: PlatformSettingsRoute,
+  PlatformUsersRoute: PlatformUsersRoute,
+  PlatformHospitalsIdRoute: PlatformHospitalsIdRoute,
+}
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthRoute: AuthRoute.update({ children: AuthRouteChildren } as any),
   AuthenticatedRoute: AuthenticatedRoute.update({ children: AuthenticatedRouteChildren } as any),
+  PlatformRoute: PlatformRoute.update({ children: PlatformRouteChildren } as any),
 }
+
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()

@@ -1,10 +1,4 @@
 import { createLazyFileRoute } from '@tanstack/react-router'
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@khanect/ui/components/ui/card'
-import { Button } from '@khanect/ui/components/ui/button'
-import { Input } from '@khanect/ui/components/ui/input'
-import { Label } from '@khanect/ui/components/ui/label'
-import { Switch } from '@khanect/ui/components/ui/switch'
-import { Separator } from '@khanect/ui/components/ui/separator'
 import { Gear, Bell, Shield, Palette } from '@phosphor-icons/react'
 
 export const Route = createLazyFileRoute('/_platform/settings')({
@@ -23,114 +17,110 @@ function PlatformSettingsPage() {
 
       <div className="space-y-6 max-w-2xl">
         {/* General Settings */}
-        <Card>
-          <CardHeader>
+        <div className="rounded-xl border bg-card shadow-sm">
+          <div className="p-6 border-b">
             <div className="flex items-center gap-2">
               <Gear className="h-5 w-5 text-muted-foreground" weight="duotone" />
-              <CardTitle className="text-base">General</CardTitle>
+              <h3 className="text-base font-semibold">General</h3>
             </div>
-            <CardDescription>
-              Basic platform configuration
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-4">
+            <p className="text-sm text-muted-foreground mt-1">Basic platform configuration</p>
+          </div>
+          <div className="p-6 space-y-4">
             <div className="grid gap-2">
-              <Label htmlFor="platform-name">Platform Name</Label>
-              <Input id="platform-name" defaultValue="Khanect OMNI Health" />
+              <label className="text-sm font-medium">Platform Name</label>
+              <input 
+                type="text" 
+                defaultValue="Khanect OMNI Health" 
+                className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
+              />
             </div>
             <div className="grid gap-2">
-              <Label htmlFor="support-email">Support Email</Label>
-              <Input id="support-email" type="email" defaultValue="support@khanect.com" />
+              <label className="text-sm font-medium">Support Email</label>
+              <input 
+                type="email" 
+                defaultValue="support@khanect.com" 
+                className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
+              />
             </div>
-          </CardContent>
-        </Card>
+          </div>
+        </div>
 
         {/* Notifications */}
-        <Card>
-          <CardHeader>
+        <div className="rounded-xl border bg-card shadow-sm">
+          <div className="p-6 border-b">
             <div className="flex items-center gap-2">
               <Bell className="h-5 w-5 text-muted-foreground" weight="duotone" />
-              <CardTitle className="text-base">Notifications</CardTitle>
+              <h3 className="text-base font-semibold">Notifications</h3>
             </div>
-            <CardDescription>
-              Global notification settings
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-4">
+            <p className="text-sm text-muted-foreground mt-1">Global notification settings</p>
+          </div>
+          <div className="p-6 space-y-4">
             <div className="flex items-center justify-between">
               <div>
-                <Label htmlFor="email-notifications" className="font-normal">Email Notifications</Label>
+                <p className="text-sm font-medium">Email Notifications</p>
                 <p className="text-sm text-muted-foreground">Send email alerts for critical events</p>
               </div>
-              <Switch id="email-notifications" defaultChecked />
+              <input type="checkbox" defaultChecked className="h-4 w-4" />
             </div>
-            <Separator />
-            <div className="flex items-center justify-between">
+            <div className="border-t pt-4 flex items-center justify-between">
               <div>
-                <Label htmlFor="new-hospital-alerts" className="font-normal">New Hospital Alerts</Label>
+                <p className="text-sm font-medium">New Hospital Alerts</p>
                 <p className="text-sm text-muted-foreground">Notify when new hospitals are registered</p>
               </div>
-              <Switch id="new-hospital-alerts" defaultChecked />
+              <input type="checkbox" defaultChecked className="h-4 w-4" />
             </div>
-          </CardContent>
-        </Card>
+          </div>
+        </div>
 
         {/* Security */}
-        <Card>
-          <CardHeader>
+        <div className="rounded-xl border bg-card shadow-sm">
+          <div className="p-6 border-b">
             <div className="flex items-center gap-2">
               <Shield className="h-5 w-5 text-muted-foreground" weight="duotone" />
-              <CardTitle className="text-base">Security</CardTitle>
+              <h3 className="text-base font-semibold">Security</h3>
             </div>
-            <CardDescription>
-              Security and access settings
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-4">
+            <p className="text-sm text-muted-foreground mt-1">Security and access settings</p>
+          </div>
+          <div className="p-6 space-y-4">
             <div className="flex items-center justify-between">
               <div>
-                <Label htmlFor="mfa-required" className="font-normal">Require MFA</Label>
+                <p className="text-sm font-medium">Require MFA</p>
                 <p className="text-sm text-muted-foreground">Require two-factor authentication for all users</p>
               </div>
-              <Switch id="mfa-required" />
+              <input type="checkbox" className="h-4 w-4" />
             </div>
-            <Separator />
-            <div className="flex items-center justify-between">
+            <div className="border-t pt-4 flex items-center justify-between">
               <div>
-                <Label htmlFor="session-timeout" className="font-normal">Auto Logout</Label>
+                <p className="text-sm font-medium">Auto Logout</p>
                 <p className="text-sm text-muted-foreground">Automatically log out inactive users</p>
               </div>
-              <Switch id="session-timeout" defaultChecked />
+              <input type="checkbox" defaultChecked className="h-4 w-4" />
             </div>
-          </CardContent>
-        </Card>
+          </div>
+        </div>
 
         {/* Appearance */}
-        <Card>
-          <CardHeader>
+        <div className="rounded-xl border bg-card shadow-sm">
+          <div className="p-6 border-b">
             <div className="flex items-center gap-2">
               <Palette className="h-5 w-5 text-muted-foreground" weight="duotone" />
-              <CardTitle className="text-base">Appearance</CardTitle>
+              <h3 className="text-base font-semibold">Appearance</h3>
             </div>
-            <CardDescription>
-              Customize platform appearance
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            <div className="grid gap-2">
-              <Label>Default Theme</Label>
-              <div className="flex gap-2">
-                <Button variant="outline" className="flex-1">Light</Button>
-                <Button variant="outline" className="flex-1">Dark</Button>
-                <Button variant="default" className="flex-1">System</Button>
-              </div>
+            <p className="text-sm text-muted-foreground mt-1">Customize platform appearance</p>
+          </div>
+          <div className="p-6">
+            <label className="text-sm font-medium">Default Theme</label>
+            <div className="flex gap-2 mt-2">
+              <button className="flex-1 rounded-lg border px-4 py-2 text-sm hover:bg-muted">Light</button>
+              <button className="flex-1 rounded-lg border px-4 py-2 text-sm hover:bg-muted">Dark</button>
+              <button className="flex-1 rounded-lg bg-primary px-4 py-2 text-sm text-primary-foreground">System</button>
             </div>
-          </CardContent>
-        </Card>
+          </div>
+        </div>
 
         <div className="flex justify-end gap-2">
-          <Button variant="outline">Cancel</Button>
-          <Button>Save Changes</Button>
+          <button className="rounded-lg border px-4 py-2 text-sm font-medium hover:bg-muted">Cancel</button>
+          <button className="rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90">Save Changes</button>
         </div>
       </div>
     </div>

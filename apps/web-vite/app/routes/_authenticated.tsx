@@ -4,15 +4,6 @@ import { AuthenticatedSkeleton } from '../components/shell/skeletons'
 import { AuthErrorComponent } from '../components/shell/error-components'
 import type { TenantSession } from '@khanect/data-layer'
 
-// Extend the router context to include session
-declare module '@tanstack/react-router' {
-  interface Register {
-    routeContext: {
-      session: TenantSession
-    }
-  }
-}
-
 export const Route = createFileRoute('/_authenticated')({
   beforeLoad: async () => {
     // Resolve the authenticated tenant session on the server.
@@ -31,3 +22,6 @@ function AuthenticatedLayout() {
   // Just render Outlet — chrome is handled by role layouts
   return <Outlet />
 }
+
+// Re-export TenantSession type for use in other routes
+export type { TenantSession }

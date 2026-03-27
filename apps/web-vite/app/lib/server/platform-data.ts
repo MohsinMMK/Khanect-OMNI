@@ -31,6 +31,10 @@ interface ProfileRow {
   tenant_id: string | null
 }
 
+interface ProfileCountRow {
+  tenant_id: string | null
+}
+
 // ============================================================================
 // Public result types
 // ============================================================================
@@ -95,7 +99,7 @@ export async function fetchAllHospitals(): Promise<PlatformHospitalResult[]> {
     return []
   }
 
-  const tenantIds = tenants.map((t) => t.id)
+  const tenantIds = (tenants as TenantRow[]).map((t) => t.id)
 
   const { data: profileCounts } = await supabase
     .from('profiles')
@@ -104,9 +108,10 @@ export async function fetchAllHospitals(): Promise<PlatformHospitalResult[]> {
     .eq('is_super_admin', false)
 
   const countByTenant: Record<string, number> = {}
-  for (const row of profileCounts ?? []) {
-    if (row.tenant_id) {
-      countByTenant[row.tenant_id] = (countByTenant[row.tenant_id] ?? 0) + 1
+  for (const row of (profileCounts ?? []) as ProfileCountRow[]) {
+    const tenantId = row.tenant_id
+    if (tenantId) {
+      countByTenant[tenantId] = (countByTenant[tenantId] ?? 0) + 1
     }
   }
 
@@ -157,9 +162,8 @@ export async function fetchHospitalById(
   }
 
   const tenantRow = tenant as TenantRow
-  const userCount = (users ?? []).filter(
-    (u) => !(u as ProfileRow).is_super_admin,
-  ).length
+  const userRows = (users ?? []) as ProfileRow[]
+  const userCount = userRows.filter(u => !u.is_super_admin).length
 
   return {
     id: tenantRow.id,
@@ -170,7 +174,7 @@ export async function fetchHospitalById(
     isVerified: tenantRow.is_verified,
     insertedAt: tenantRow.inserted_at,
     userCount,
-    users: (users as ProfileRow[]).map((u) => ({
+    users: userRows.map((u) => ({
       id: u.id,
       fullName: u.full_name,
       role: u.role,

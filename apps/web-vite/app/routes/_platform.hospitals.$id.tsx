@@ -1,10 +1,10 @@
-import { createFileRoute, ErrorComponent } from '@tanstack/react-router'
+import { createFileRoute } from '@tanstack/react-router'
 import * as v from 'valibot'
-import { platformHospitalDetailQueryOptions } from '../../lib/server-fns/platform'
+import { platformHospitalDetailQueryOptions } from '../lib/server-fns/platform'
 
 // UUID validation schema for $id param
 const HospitalParamsSchema = v.object({
-  id: v.string([v.uuid()]),
+  id: v.pipe(v.string(), v.uuid()),
 })
 
 export const Route = createFileRoute('/_platform/hospitals/$id')({
@@ -16,12 +16,7 @@ export const Route = createFileRoute('/_platform/hospitals/$id')({
       platformHospitalDetailQueryOptions(params.id),
     )
   },
-  errorComponent: HospitalErrorComponent,
-  component: () => null, // Lazy loaded via .lazy.tsx
-})
-
-function HospitalErrorComponent({ error }: { error: Error }) {
-  return (
+  errorComponent: ({ error }: { error: Error }) => (
     <div className="p-6">
       <div className="rounded-2xl border border-destructive/20 bg-destructive/5 p-6">
         <h2 className="text-base font-semibold text-destructive mb-2">
@@ -32,5 +27,6 @@ function HospitalErrorComponent({ error }: { error: Error }) {
         </p>
       </div>
     </div>
-  )
-}
+  ),
+  component: () => null,
+})

@@ -1,11 +1,7 @@
 import { createLazyFileRoute } from '@tanstack/react-router'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { platformUsersQueryOptions } from '../lib/server-fns/platform'
-import { Card, CardContent, CardHeader, CardTitle } from '@khanect/ui/components/ui/card'
-import { Button } from '@khanect/ui/components/ui/button'
-import { Badge } from '@khanect/ui/components/ui/badge'
-import { Input } from '@khanect/ui/components/ui/input'
-import { Users, Plus, Search, Building } from '@phosphor-icons/react'
+import { Users, Plus, MagnifyingGlass, Building } from '@phosphor-icons/react'
 
 export const Route = createLazyFileRoute('/_platform/users')({
   component: PlatformUsersPage,
@@ -23,40 +19,41 @@ function PlatformUsersPage() {
             Manage users across all tenants
           </p>
         </div>
-        <Button className="gap-2">
+        <button className="inline-flex items-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90">
           <Plus className="h-4 w-4" />
           Add User
-        </Button>
+        </button>
       </div>
 
       {/* Search */}
       <div className="relative max-w-md">
-        <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-        <Input placeholder="Search users..." className="pl-10" />
+        <MagnifyingGlass className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+        <input 
+          type="text"
+          placeholder="Search users..." 
+          className="flex h-10 w-full rounded-md border border-input bg-background pl-10 pr-3 py-2 text-sm"
+        />
       </div>
 
       {users.length === 0 ? (
-        <Card>
-          <CardContent className="flex flex-col items-center justify-center py-12">
+        <div className="rounded-xl border bg-card p-12 shadow-sm">
+          <div className="flex flex-col items-center justify-center">
             <Users className="h-12 w-12 text-muted-foreground/50 mb-4" weight="duotone" />
             <h3 className="text-lg font-semibold">No users</h3>
             <p className="text-sm text-muted-foreground mt-1">
               No users have been added yet.
             </p>
-          </CardContent>
-        </Card>
+          </div>
+        </div>
       ) : (
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-base">All Users ({users.length})</CardTitle>
-          </CardHeader>
-          <CardContent>
+        <div className="rounded-xl border bg-card shadow-sm">
+          <div className="p-6 border-b">
+            <h3 className="text-base font-semibold">All Users ({users.length})</h3>
+          </div>
+          <div className="p-6">
             <div className="divide-y">
               {users.map((user) => (
-                <div
-                  key={user.id}
-                  className="flex items-center justify-between py-4 first:pt-0 last:pb-0"
-                >
+                <div key={user.id} className="flex items-center justify-between py-4 first:pt-0 last:pb-0">
                   <div className="flex items-center gap-4">
                     <div className="h-10 w-10 rounded-full bg-primary/10 flex items-center justify-center text-sm font-medium text-primary">
                       {user.fullName
@@ -64,9 +61,7 @@ function PlatformUsersPage() {
                         : user.id.slice(0, 2).toUpperCase()}
                     </div>
                     <div>
-                      <p className="font-medium">
-                        {user.fullName || `User ${user.id.slice(0, 8)}`}
-                      </p>
+                      <p className="font-medium">{user.fullName || `User ${user.id.slice(0, 8)}`}</p>
                       <div className="flex items-center gap-2 text-sm text-muted-foreground">
                         <span>{user.role || 'No role'}</span>
                         {user.tenantId && (
@@ -83,17 +78,19 @@ function PlatformUsersPage() {
                   </div>
                   <div className="flex items-center gap-2">
                     {user.isSuperAdmin && (
-                      <Badge variant="secondary">Super Admin</Badge>
+                      <span className="inline-flex items-center rounded-full bg-muted px-2 py-0.5 text-xs font-medium">
+                        Super Admin
+                      </span>
                     )}
-                    <Button variant="ghost" size="sm">
+                    <button className="rounded-lg border px-3 py-1.5 text-sm font-medium hover:bg-muted">
                       Edit
-                    </Button>
+                    </button>
                   </div>
                 </div>
               ))}
             </div>
-          </CardContent>
-        </Card>
+          </div>
+        </div>
       )}
     </div>
   )
