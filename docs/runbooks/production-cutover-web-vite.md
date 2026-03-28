@@ -62,6 +62,23 @@ Document current production web image (in case rollback needed):
 kubectl -n apps-production get deployment web -o jsonpath='{.spec.template.spec.containers[0].image}'
 ```
 
+### Auth Compatibility Verification
+
+Before cutover, verify auth compatibility:
+
+```bash
+# Run automated auth checks
+./scripts/verify-auth-compatibility.sh staging
+
+# If all pass, proceed. If failures, investigate before cutover.
+```
+
+**Manual auth verification:**
+- [ ] Login with test account works
+- [ ] Session persists across navigation
+- [ ] All persona routes accessible with appropriate roles
+- [ ] Logout clears session
+
 ---
 
 ## Production Deployment Steps
@@ -98,6 +115,20 @@ Once rollout completes, run verification:
 Expected: All checks pass
 
 ### Step 4: Post-Deploy Verification
+
+#### Auth Smoke Tests (First 2 minutes)
+
+- [ ] Login works with production credentials
+- [ ] Session cookie set correctly
+- [ ] Authenticated routes accessible
+- [ ] No auth errors in browser console
+
+If any auth issues detected, execute immediate rollback:
+```bash
+./infra/k8s/web-vite/overlays/production/blue-green-cutover.sh rollback
+```
+
+#### General Verification
 
 Verify external accessibility:
 
