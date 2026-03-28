@@ -1,0 +1,30 @@
+# Canary ingress patch for nginx ingress controller
+# Enables traffic splitting between blue (existing web) and green (web-vite)
+# Usage: Apply this patch to enable canary, remove to go full green
+
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: web-vite-canary
+  annotations:
+    nginx.ingress.kubernetes.io/canary: "true"
+    nginx.ingress.kubernetes.io/canary-weight: "10"
+    nginx.ingress.kubernetes.io/canary-by-header: "canary"
+    nginx.ingress.kubernetes.io/canary-by-header-value: "always"
+spec:
+  ingressClassName: nginx
+  rules:
+    - host: omni.khanect.com
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: web-vite
+                port:
+                  number: 80
+  tls:
+    - hosts:
+        - omni.khanect.com
+      secretName: web-vite-production-tls

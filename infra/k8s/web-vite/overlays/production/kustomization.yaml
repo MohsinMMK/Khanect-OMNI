@@ -3,6 +3,8 @@ kind: Kustomization
 
 resources:
   - ../../base
+  # Uncomment to enable canary ingress:
+  # - canary-ingress.yaml
 
 namespace: apps-production
 
