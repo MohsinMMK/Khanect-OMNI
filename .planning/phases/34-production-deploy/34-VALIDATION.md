@@ -39,6 +39,31 @@
 | Readiness probe functioning | ✅ | /api/ready validates env vars |
 | Rolling update works | ✅ | Zero-downtime deployment tested |
 
+#### Readiness Probe (Deep Checks)
+
+The `/api/ready` endpoint performs the following checks:
+
+| Check | Type | Timeout | Behavior |
+|-------|------|---------|----------|
+| SUPABASE_URL env var | Required | — | Error if missing |
+| SUPABASE_ANON_KEY env var | Required | — | Error if missing |
+| Supabase connectivity | Required | 3s | Error if unreachable |
+| Backend API connectivity | Warning | 3s | Warning only, non-blocking |
+| SITE_URL env var | Optional | — | Warning if missing |
+| LIVEKIT_URL env var | Optional | — | Warning if missing |
+
+**Probe Configuration:**
+- Path: `/api/ready`
+- Initial delay: 10s (allows for connectivity checks)
+- Period: 10s
+- Timeout: 5s
+- Failure threshold: 3
+
+**Benefits:**
+- Pod only receives traffic when Supabase is confirmed reachable
+- Prevents "ready but can't connect" scenarios
+- Latency metrics for dependency health
+
 ### 5. Observability
 
 | Check | Status | Evidence |
@@ -97,6 +122,46 @@
 - [ ] Verify production health
 - [ ] Monitor for 30 minutes
 - [ ] Announce deployment complete
+
+### Dimension 9: Auth/Session Compatibility
+
+**Goal:** Ensure authentication and session handling works correctly after migration.
+
+#### Verification Checklist
+
+| Check | Method | Expected Result |
+|-------|--------|-----------------|
+| Login page loads | HTTP GET /login | 200 OK |
+| Login form submits | POST /auth/login | Session established |
+| Session cookie set | Inspect cookies | HttpOnly, Secure, SameSite |
+| Session persists | Navigate pages | Session maintained |
+| Protected routes | GET /admin | Redirects if unauthenticated |
+| Logout works | POST /auth/logout | Session cleared |
+| Supabase auth | Check config | Valid URL and anon key |
+
+#### Automated Testing
+
+```bash
+# Run auth compatibility verification
+./scripts/verify-auth-compatibility.sh staging
+./scripts/verify-auth-compatibility.sh production
+```
+
+#### Manual Testing Required
+
+- [ ] Login with valid credentials
+- [ ] Login with invalid credentials (error handling)
+- [ ] Session refresh after expiration
+- [ ] Logout and re-login
+- [ ] Access each persona dashboard (admin, provider, facilities, fulfillment)
+
+#### Rollback Triggers
+
+**Immediately rollback if:**
+- Login completely non-functional
+- Sessions not persisting
+- Any persona cannot access their routes
+- Auth errors > 5% of requests
 
 ## Rollback Procedure
 
