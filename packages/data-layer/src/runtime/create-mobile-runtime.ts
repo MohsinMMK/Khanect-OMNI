@@ -158,8 +158,8 @@ export interface MobileRuntimeDeps {
   listPatients?: (params: { limit?: number; offset?: number; search?: string }) => Promise<MobilePatientListResult>
   /** tRPC mobile.patients.get.query — staff app */
   getPatientById?: (params: { id: string }) => Promise<MobilePatientDetailResult>
-  /** tRPC mobile.patients.billingSummary.query — patient app */
-  getBillingSummary?: (params: { patient_id: string }) => Promise<MobileBillingSummaryResult>
+  /** tRPC mobile.patients.billingSummary.query — patient app (uses { id } matching the tRPC input schema) */
+  getBillingSummary?: (params: { id: string }) => Promise<MobileBillingSummaryResult>
   /** tRPC mobile.compliance.summary.query — patient app */
   getComplianceSummary?: (params: { patient_id: string }) => Promise<MobileComplianceSummaryResult>
   /** tRPC mobile.tasks.list.query — staff app */
@@ -365,7 +365,7 @@ export function createMobileRuntime(deps: MobileRuntimeDeps): DataLayerRuntime {
             disclaimer: '',
           }
         }
-        const result = await deps.getBillingSummary({ patient_id: patientId })
+        const result = await deps.getBillingSummary({ id: patientId })
         return result.data
       },
     },

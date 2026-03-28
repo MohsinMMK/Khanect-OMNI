@@ -183,7 +183,7 @@ export function createMobileRuntime(deps) {
                         disclaimer: '',
                     };
                 }
-                const result = await deps.getBillingSummary({ patient_id: patientId });
+                const result = await deps.getBillingSummary({ id: patientId });
                 return result.data;
             },
         },
