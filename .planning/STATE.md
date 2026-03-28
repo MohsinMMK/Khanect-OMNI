@@ -3,13 +3,13 @@ gsd_state_version: 1.0
 milestone: v3.0
 milestone_name: TanStack Start Migration + Mobile v2
 status: active
-stopped_at: Completed 32-03 and 32-04
-last_updated: "2026-03-28T19:19:32.306Z"
+stopped_at: Completed 32-05-PLAN.md
+last_updated: "2026-03-28T21:00:00.000Z"
 progress:
   total_phases: 11
-  completed_phases: 7
-  total_plans: 35
-  completed_plans: 33
+  completed_phases: 8
+  total_plans: 36
+  completed_plans: 36
 ---
 
 # Project State
@@ -19,41 +19,42 @@ progress:
 See: .planning/PROJECT.md (updated 2026-03-27)
 
 **Core value:** Unified, compliant hospital operations across multiple tenants with strict India data residency, ABDM interoperability, fine-grained authorization, and AI-assisted workflows.
-**Current focus:** Phase 32 — mobile-data-alignment
+**Current focus:** Phase 33 — Edge Deployment
 
 ## Current Position
 
-Phase: 32 (mobile-data-alignment) — EXECUTING
-Plan: 4 of 5
-Foundation: 24 (vite-plus-foundation) â€” COMPLETE (Plan 01 of 01, realigned 2026-03-27)
+Phase: 32 (mobile-data-alignment) — COMPLETE (Plan 05 of 05)
+Foundation: 24 (vite-plus-foundation) — COMPLETE (Plan 01 of 01, realigned 2026-03-27)
 
-**Latest completion:** Plan 31-02 - exemplar forms and server validation
+**Latest completion:** Plan 32-05 - Phase 32 verification and closeout
 
 | Deliverable | Status |
 |-------------|--------|
-| Workspace Vite+ CLI | âœ… `pnpm exec vp` verified (`vp v0.1.14`, `vite v8.0.2`) |
-| Web-vite `vp` build/test/check baseline | âœ… Passing |
-| Web-vite typecheck | âœ… Passing |
-| Web-vite build | âœ… Passing |
-| Data-layer anti-regression check | âœ… Passing |
-| Playwright route verification | âœ… 5/5 scenarios passing |
-| Route migration requirement | âœ… `ROUTE-01` satisfied |
-| Phase verification report | Pass: 31-VERIFICATION.md updated |
-| Phase 32 planning set | ✅ 32-CONTEXT.md, 32-RESEARCH.md, 32-01 through 32-05, 32-VALIDATION.md |
+| tasks/wards/alerts Valibot contracts | ✅ In `@khanect/data-layer` |
+| billing/compliance summary schemas | ✅ In `@khanect/data-layer` |
+| DataLayerRuntime extended | ✅ tasks, wards, alerts, billing.summary, compliance.summary |
+| createMobileRuntime wired with tRPC | ✅ Both mobile apps wired |
+| Patient billing/compliance screens | ✅ On shared hooks (Plan 32-03) |
+| Staff screens + sync invalidation | ✅ On shared hooks; WatermelonDB sync invalidates task queries (Plan 32-04) |
+| data-layer tests | ✅ 91 tests PASS (4 files) |
+| mobile-patient tests | ✅ 26 tests PASS (6 files) |
+| mobile-staff tests | ✅ 49 tests PASS (9 files) |
+| Phase verification report | ✅ 32-VERIFICATION.md created |
 
-**Next:** `/gsd:execute-phase 32`
+**Next:** Phase 33 — Edge Deployment (Cloudflare Workers India)
 
 ---
 
 ## Recent Progress
 
-**Phase 32: Mobile Data Alignment** (Planned 2026-03-28)
+**Phase 32: Mobile Data Alignment** (Completed 2026-03-28)
 
-- 5/5 plan files now exist with a real execution split and validation contract
-- Phase scope was corrected to the actual mobile transport surface: patients, billing summary, compliance summary, tasks, wards, alerts, tenant, schedule
-- The earlier draft issue was removed: there is no `mobile.staff.list`, so mobile `staff` remains an explicit stub instead of fake parity
-- Validation now uses the real repo tooling (`vitest` + `tsc`), not stale `jest` assumptions
-- Phase 32 handoff: Ready for execution
+- 5/5 plans complete; verification passed (`32-VERIFICATION.md`)
+- Shared data-layer contracts (tasks, wards, alerts, billing summary, compliance summary) added to `@khanect/data-layer`
+- Both mobile apps wired to real tRPC transport via `createMobileRuntime`
+- Patient billing and compliance screens migrated to shared hooks; legacy service wrappers removed
+- Staff rounds/tasks/alerts/patient chart migrated; WatermelonDB sync worker wired to TanStack Query invalidation
+- Phase 32 handoff: Ready for Phase 33 (Edge Deployment)
 
 ---
 **Phase 31: Forms + Valibot** (Completed 2026-03-28)
@@ -223,24 +224,24 @@ Foundation: 24 (vite-plus-foundation) â€” COMPLETE (Plan 01 of 01, realigne
 
 **Velocity:**
 
-- Total plans completed (v3.0): 36 (1 Phase 24 + 4 Phase 25 + 9 Phase 26 + 6 Phase 27 + 3 Phase 28 + 6 Phase 29 + 5 Phase 30 + 2 Phase 31)
+- Total plans completed (v3.0): 41 (1 Phase 24 + 4 Phase 25 + 9 Phase 26 + 6 Phase 27 + 3 Phase 28 + 6 Phase 29 + 5 Phase 30 + 2 Phase 31 + 5 Phase 32)
 - Plan 24-01 duration: 45 min
 - Plan 26-08 duration: 90 min
-- Total execution time: Phases 24-31 complete
+- Total execution time: Phases 24-32 complete
 
 **By Phase:**
 
 | Phase | Plans | Status |
 |-------|-------|--------|
-| 24 | 1 | âœ… Complete |
-| 25 | 4 | âœ… Complete |
-| 26 | 9 of 9 | âœ… Complete |
-| 27 | 6 of 6 | âœ… Complete |
-| 28 | 3 of 3 | âœ… Complete |
-| 29 | 6 of 6 | âœ… Complete |
-| 30 | 5 of 5 | âœ… Complete |
+| 24 | 1 | Complete |
+| 25 | 4 | Complete |
+| 26 | 9 of 9 | Complete |
+| 27 | 6 of 6 | Complete |
+| 28 | 3 of 3 | Complete |
+| 29 | 6 of 6 | Complete |
+| 30 | 5 of 5 | Complete |
 | 31 | 2 of 2 | Complete |
-| 32 | 0 of 5 | Planned |
+| 32 | 5 of 5 | Complete |
 
 ---
 | Phase 31-forms-valibot P01 | 9 | 2 tasks | 13 files |

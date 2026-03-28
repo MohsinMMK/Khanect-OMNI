@@ -1,10 +1,11 @@
 ---
 phase: 32
 slug: mobile-data-alignment
-status: planned
+status: complete
 nyquist_compliant: true
 wave_0_complete: true
 created: 2026-03-28
+completed: 2026-03-28
 ---
 
 # Phase 32 - Validation Strategy
@@ -38,11 +39,11 @@ created: 2026-03-28
 
 | Task ID | Plan | Wave | Requirement | Test Type | Automated Command | File Exists | Status |
 |---------|------|------|-------------|-----------|-------------------|-------------|--------|
-| 32-01-01 | 01 | 1 | ALIGN-01 | contract + hook unit | `pnpm --filter @khanect/data-layer exec vitest run src/__tests__/contracts.test.ts && pnpm --filter @khanect/data-layer exec vitest run src/__tests__/hooks.test.ts && pnpm --filter @khanect/data-layer run typecheck` | Planned | ⬜ pending |
-| 32-02-01 | 02 | 2 | ALIGN-01 | runtime unit + mobile compile | `pnpm --filter @khanect/data-layer exec vitest run src/__tests__/create-mobile-runtime.test.ts && pnpm --filter @khanect/mobile-patient run typecheck && pnpm --filter @khanect/mobile-staff run typecheck` | Wave 0 covered | ⬜ pending |
-| 32-03-01 | 03 | 3 | ALIGN-01 | app regression | `pnpm --filter @khanect/mobile-patient run test:run && pnpm --filter @khanect/mobile-patient run typecheck` | Existing suite | ⬜ pending |
-| 32-04-01 | 04 | 3 | ALIGN-01 | app regression + sync regression | `pnpm --filter @khanect/mobile-staff run test:run && pnpm --filter @khanect/mobile-staff run typecheck` | Existing suite | ⬜ pending |
-| 32-05-01 | 05 | 4 | ALIGN-01 | phase verification | `pnpm --filter @khanect/data-layer run typecheck && pnpm --filter @khanect/data-layer exec vitest run && pnpm --filter @khanect/mobile-patient run typecheck && pnpm --filter @khanect/mobile-patient run test:run && pnpm --filter @khanect/mobile-staff run typecheck && pnpm --filter @khanect/mobile-staff run test:run` | Planned | ⬜ pending |
+| 32-01-01 | 01 | 1 | ALIGN-01 | contract + hook unit | `pnpm --filter @khanect/data-layer exec vitest run src/__tests__/contracts.test.ts && pnpm --filter @khanect/data-layer exec vitest run src/__tests__/hooks.test.ts && pnpm --filter @khanect/data-layer run typecheck` | Yes | ✅ green |
+| 32-02-01 | 02 | 2 | ALIGN-01 | runtime unit + mobile compile | `pnpm --filter @khanect/data-layer exec vitest run src/__tests__/create-mobile-runtime.test.ts && pnpm --filter @khanect/mobile-patient run typecheck && pnpm --filter @khanect/mobile-staff run typecheck` | Yes | ✅ green |
+| 32-03-01 | 03 | 3 | ALIGN-01 | app regression | `pnpm --filter @khanect/mobile-patient run test:run && pnpm --filter @khanect/mobile-patient run typecheck` | Yes | ✅ green |
+| 32-04-01 | 04 | 3 | ALIGN-01 | app regression + sync regression | `pnpm --filter @khanect/mobile-staff run test:run && pnpm --filter @khanect/mobile-staff run typecheck` | Yes | ✅ green |
+| 32-05-01 | 05 | 4 | ALIGN-01 | phase verification | `pnpm --filter @khanect/data-layer run typecheck && pnpm --filter @khanect/data-layer exec vitest run && pnpm --filter @khanect/mobile-patient run typecheck && pnpm --filter @khanect/mobile-patient run test:run && pnpm --filter @khanect/mobile-staff run typecheck && pnpm --filter @khanect/mobile-staff run test:run` | Yes | ✅ green |
 
 *Status: ⬜ pending · ✅ green · ❌ red · ⚠️ flaky*
 
