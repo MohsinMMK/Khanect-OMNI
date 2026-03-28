@@ -1,10 +1,13 @@
 import { useState } from 'react'
 import { Link, useNavigate, createLazyFileRoute } from '@tanstack/react-router'
-import { Eye, EyeSlash, CircleNotch } from '@phosphor-icons/react'
+import { Eye, EyeSlash } from '@phosphor-icons/react'
 import * as v from 'valibot'
 import { createSupabaseBrowserClient } from '../lib/supabase/client'
+import { useAppForm } from '../components/forms/form-hook'
+import { Field, FieldLabel, FieldError } from '../components/forms/field'
 
-// Simple Valibot schema for form validation
+// Route-local login schema — not in data-layer because this is a UI auth form,
+// not a data mutation. Login calls Supabase Auth directly (no server function).
 const loginSchema = v.object({
   email: v.pipe(v.string(), v.minLength(1, 'Email is required'), v.email('Enter a valid email')),
   password: v.pipe(v.string(), v.minLength(6, 'Password must be at least 6 characters')),
@@ -21,60 +24,51 @@ export const Route = createLazyFileRoute('/_auth/login')({
 function LoginPage() {
   const [showPassword, setShowPassword] = useState(false)
   const [serverError, setServerError] = useState<string | null>(null)
-  const [isSubmitting, setIsSubmitting] = useState(false)
   const navigate = useNavigate()
 
-  async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
-    e.preventDefault()
-    setServerError(null)
-    setIsSubmitting(true)
+  const form = useAppForm({
+    defaultValues: {
+      email: '',
+      password: '',
+    },
+    validators: {
+      onChange: loginSchema,
+    },
+    onSubmit: async ({ value }) => {
+      setServerError(null)
+      try {
+        const supabase = createSupabaseBrowserClient()
 
-    const formData = new FormData(e.currentTarget)
-    const email = formData.get('email') as string
-    const password = formData.get('password') as string
+        const {
+          data: { user },
+          error,
+        } = await supabase.auth.signInWithPassword({
+          email: value.email,
+          password: value.password,
+        })
 
-    // Client-side validation
-    const result = v.safeParse(loginSchema, { email, password })
-    if (!result.success) {
-      setServerError(result.issues[0]?.message || 'Invalid input')
-      setIsSubmitting(false)
-      return
-    }
+        if (error) {
+          throw error
+        }
 
-    try {
-      const supabase = createSupabaseBrowserClient()
-      
-      const {
-        data: { user },
-        error,
-      } = await supabase.auth.signInWithPassword({
-        email,
-        password,
-      })
+        if (user) {
+          const { data } = await supabase
+            .from('profiles')
+            .select('is_super_admin')
+            .eq('id', user.id)
+            .single()
 
-      if (error) {
-        throw error
+          const profile = data as SuperAdminProfile | null
+          const isSuperAdmin = profile?.is_super_admin === true
+          navigate({ to: (isSuperAdmin ? '/platform' : '/dashboard') as any, search: {} as any } as any)
+        } else {
+          navigate({ to: '/dashboard' as any, search: {} as any } as any)
+        }
+      } catch (err) {
+        setServerError(err instanceof Error ? err.message : 'Unable to sign in')
       }
-
-      if (user) {
-        const { data } = await supabase
-          .from('profiles')
-          .select('is_super_admin')
-          .eq('id', user.id)
-          .single()
-
-        const profile = data as SuperAdminProfile | null
-        const isSuperAdmin = profile?.is_super_admin === true
-        navigate({ to: (isSuperAdmin ? '/platform' : '/dashboard') as any, search: {} as any } as any)
-      } else {
-        navigate({ to: '/dashboard' as any, search: {} as any } as any)
-      }
-    } catch (err) {
-      setServerError(err instanceof Error ? err.message : 'Unable to sign in')
-    } finally {
-      setIsSubmitting(false)
-    }
-  }
+    },
+  })
 
   return (
     <div className="p-6 flex flex-col gap-6">
@@ -86,7 +80,7 @@ function LoginPage() {
         </p>
       </div>
 
-      {/* Error message */}
+      {/* Server error banner */}
       {serverError && (
         <div className="rounded-lg border border-destructive/20 bg-destructive/10 p-3 text-sm text-destructive">
           {serverError}
@@ -94,70 +88,77 @@ function LoginPage() {
       )}
 
       {/* Form */}
-      <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-        <div className="flex flex-col gap-1.5">
-          <label htmlFor="email" className="text-xs text-muted-foreground">
-            Email
-          </label>
-          <input
-            id="email"
-            name="email"
-            type="email"
-            placeholder="eg. john@hospital.com"
-            autoComplete="email"
-            required
-            className="flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-sm transition-colors file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
-          />
-        </div>
-
-        <div className="flex flex-col gap-1.5">
-          <div className="flex items-center justify-between">
-            <label htmlFor="password" className="text-xs text-muted-foreground">
-              Password
-            </label>
-            <a
-              href="/forgot-password"
-              className="text-xs text-muted-foreground hover:text-foreground transition-colors"
-              tabIndex={-1}
-            >
-              Forgot password?
-            </a>
-          </div>
-          <div className="relative">
-            <input
-              id="password"
-              name="password"
-              type={showPassword ? 'text' : 'password'}
-              placeholder="Enter your password"
-              autoComplete="current-password"
-              required
-              className="flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-sm transition-colors file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 pr-10"
+      <form
+        onSubmit={(e) => {
+          e.preventDefault()
+          form.handleSubmit()
+        }}
+        className="flex flex-col gap-4"
+      >
+        {/* Email field — pre-bound TextField */}
+        <form.AppField name="email">
+          {(field) => (
+            <field.TextField
+              label="Email"
+              type="email"
+              placeholder="eg. john@hospital.com"
+              autoComplete="email"
             />
-            <button
-              type="button"
-              onClick={() => setShowPassword((v) => !v)}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
-              aria-label={showPassword ? 'Hide password' : 'Show password'}
-            >
-              {showPassword ? <EyeSlash size={16} /> : <Eye size={16} />}
-            </button>
-          </div>
-        </div>
-
-        <button
-          type="submit"
-          disabled={isSubmitting}
-          className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 bg-primary text-primary-foreground shadow hover:bg-primary/90 h-9 px-4 py-2 mt-2 w-full"
-        >
-          {isSubmitting ? (
-            <>
-              <CircleNotch className="animate-spin" size={16} />
-              Signing in…
-            </>
-          ) : (
-            'Sign In'
           )}
-        </button>
+        </form.AppField>
+
+        {/* Password field — custom render for show/hide toggle */}
+        <form.AppField name="password">
+          {(field) => (
+            <Field
+              data-invalid={
+                field.state.meta.isTouched && field.state.meta.errors.length > 0
+                  ? true
+                  : undefined
+              }
+            >
+              <div className="flex items-center justify-between">
+                <FieldLabel>Password</FieldLabel>
+                <a
+                  href="/forgot-password"
+                  className="text-xs text-muted-foreground hover:text-foreground transition-colors"
+                  tabIndex={-1}
+                >
+                  Forgot password?
+                </a>
+              </div>
+              <div className="relative">
+                <input
+                  value={field.state.value}
+                  onChange={(e) => field.handleChange(e.target.value)}
+                  onBlur={field.handleBlur}
+                  type={showPassword ? 'text' : 'password'}
+                  placeholder="Enter your password"
+                  autoComplete="current-password"
+                  className="flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-sm transition-colors placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 pr-10"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword((v) => !v)}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+                  aria-label={showPassword ? 'Hide password' : 'Show password'}
+                >
+                  {showPassword ? <EyeSlash size={16} /> : <Eye size={16} />}
+                </button>
+              </div>
+              {field.state.meta.isTouched && field.state.meta.errors.length > 0 && (
+                <FieldError
+                  errors={field.state.meta.errors.map((e) => ({ message: String(e) }))}
+                />
+              )}
+            </Field>
+          )}
+        </form.AppField>
+
+        {/* Submit button */}
+        <form.AppForm>
+          <form.SubmitButton label="Sign In" loadingLabel="Signing in..." />
+        </form.AppForm>
       </form>
 
       <div className="relative">
