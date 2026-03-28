@@ -45,7 +45,25 @@ Foundation: 24 (vite-plus-foundation) — COMPLETE (Plan 01 of 01)
 | **Nyquist validation** | ✅ 33-VALIDATION.md (compliant) |
 | **UAT completed** | ✅ 33-UAT.md (11/11 passed) |
 
-**Next:** Phase 34 — Production Hardening (Edge Deployment, Security Audits, Load Testing)
+**Next:** Phase 34 — Production Deploy (Context gathered, ready for planning)
+
+## Phase 34 — IN PROGRESS 📋
+
+**Status:** Context gathered via discuss-phase
+**Goal:** Deploy migrated web-vite to production on DOKS
+
+| Decision | Value |
+|----------|-------|
+| Build Strategy | SSR on Kubernetes using Vinxi |
+| Environment | DPDP-strict — all runtime via K8s |
+| Domain | Direct cutover (omni.khanect.com) |
+| Validation | Staging gate before production |
+
+**Artifacts:**
+- `34-CONTEXT.md` — Implementation decisions
+- `34-DISCUSSION-LOG.md` — Decision audit trail
+
+**Next step:** `/gsd:plan-phase 34`
 
 ## Phase 33 — COMPLETE ✅
 
