@@ -26,6 +26,10 @@ export default defineConfig(({ mode }) => {
         routeFileIgnorePattern:
           '(^|/)(__tests__/.*|.*\\.test\\.(ts|tsx|js|jsx)$|.*\\.js$)',
       },
+      server: {
+        // Enable Nitro server routes for API endpoints
+        scanDirs: ['./server'],
+      },
     }),
     react(),
   ],

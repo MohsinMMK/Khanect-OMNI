@@ -29,7 +29,7 @@ import type {
   AiQueryRequest,
   AiQueryResponse,
 } from '../contracts/ai.js'
-import type { Task, TaskListResponse, TaskListInput } from '../contracts/tasks.js'
+import type { TaskListResponse, TaskListInput } from '../contracts/tasks.js'
 import type { WardsListResponse, WardsListInput } from '../contracts/wards.js'
 import type { AlertsListResponse, AlertsListInput } from '../contracts/alerts.js'
 import type { BillingSummary } from '../contracts/billing.js'
