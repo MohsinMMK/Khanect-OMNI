@@ -208,6 +208,31 @@ Plans:
 - [ ] 30-04-PLAN.md — Wave 2 facilities history and fulfillment inventory tables
 - [ ] 30-05-PLAN.md — Wave 3 verification, roadmap/state sync, and phase closeout
 
+### Phase 31: Forms + Valibot
+**Goal**: Deliver type-safe form validation in the web-vite app using TanStack Form + Valibot, with shared mutation contracts in @khanect/data-layer and foundation + exemplar forms
+**Depends on**: Phase 25
+**Requirements**: FORM-01
+**CLI Guidance**: `pnpm exec tanstack --help` and `pnpm exec vp --help` are available during this phase.
+**Success Criteria** (what must be TRUE):
+  1. TanStack Form + Valibot adapter is integrated with shared form primitives
+  2. Mutation Valibot schemas live in @khanect/data-layer for entity CRUD, with route-local UI extensions
+  3. Defense-in-depth validation: same schema validates on client (instant UX) and server (.inputValidator)
+  4. 2-3 exemplar forms prove the pattern across different complexity levels (auth, entity CRUD, settings)
+**Plans**: TBD
+**UI hint**: yes
+
+### Phase 32: Mobile Data Alignment
+**Goal**: Migrate mobile apps from direct tRPC + local API layers to @khanect/data-layer hooks, wire contract-matching runtime domains, add missing contracts (tasks, wards, alerts), and migrate legacy api.ts domain-by-domain
+**Depends on**: Phase 25
+**Requirements**: ALIGN-01
+**Success Criteria** (what must be TRUE):
+  1. Both mobile runtimes wire all contract-matching domains (schedule, patients, staff, billing, compliance, tenant)
+  2. New Valibot contracts exist for tasks, wards, and alerts in @khanect/data-layer
+  3. Legacy api.ts sections are replaced domain-by-domain with data-layer hooks
+  4. Offline sync layers (WatermelonDB/AsyncStorage) coexist with TanStack Query read cache
+  5. Staff app recursive bug at api.ts:180 (setCachedPatient) is fixed
+**Plans**: TBD
+
 ## Progress
 
 | Phase | Milestone | Plans Complete | Status | Completed |
