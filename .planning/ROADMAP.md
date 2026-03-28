@@ -245,7 +245,7 @@ Plans:
 - [x] 32-02-PLAN.md - runtime wiring and reusable mobile query-client foundation
 - [x] 32-03-PLAN.md - patient mobile billing/compliance migration
 - [x] 32-04-PLAN.md - staff mobile rounds/tasks/alerts/patient-chart migration and sync bridge
-- [ ] 32-05-PLAN.md - verification, docs sync, and phase closeout
+- [x] 32-05-PLAN.md - verification, docs sync, and phase closeout
 ## Progress
 
 | Phase | Milestone | Plans Complete | Status | Completed |
@@ -261,7 +261,7 @@ Plans:
 | 25 | v3.0 | 4/4 | Complete    | 2026-03-26 |
 | 26 | v3.0 | 9/9 | Complete | 2026-03-27 |
 | 27-31 | v3.0 | 22/22 | Complete | 2026-03-28 |
-| 32 | v3.0 | 3/5 | In Progress|  |
+| 32 | v3.0 | 5/5 | Complete   | 2026-03-28 |
 | 33-37 | v3.0 | 0/? | Not started | - |
 
 
