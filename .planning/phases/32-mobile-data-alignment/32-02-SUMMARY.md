@@ -167,3 +167,16 @@ completed: 2026-03-28
 ---
 *Phase: 32-mobile-data-alignment*
 *Completed: 2026-03-28*
+
+## Self-Check: PASSED
+
+- FOUND: packages/data-layer/src/__tests__/create-mobile-runtime.test.ts
+- FOUND: apps/mobile-patient/src/lib/query-client.ts
+- FOUND: apps/mobile-staff/src/lib/query-client.ts
+- FOUND: .planning/phases/32-mobile-data-alignment/32-02-SUMMARY.md
+- FOUND commit 106d09304 (feat(32-02): wire createMobileRuntime with optional Phase 32 transport deps)
+- FOUND commit 9eb187e14 (feat(32-02): wire Expo runtimes with real tRPC deps and expose queryClient singletons)
+- FOUND commit 3e5250573 (docs(32-02): complete runtime wiring and query client foundation plan summary)
+- All 91 data-layer tests pass
+- mobile-patient typecheck: PASS
+- mobile-staff typecheck: PASS
