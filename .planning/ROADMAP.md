@@ -66,7 +66,7 @@ The active milestone is v3.0, which migrates the web surface to TanStack Start +
 - [x] **Phase 29: Real-Time + LiveKit** â€” Voice and real-time sync | âœ… Complete 2026-03-27 | 6 plans | VERIFICATION.md | CLI guidance available: `tanstack`, `vp`
 - [x] **Phase 30: Data Tables + Virtualization** - screen-specific TanStack Table experiences, row/column virtualization, responsive fallbacks | Complete 2026-03-28 | 5 plans | VERIFICATION.md | CLI guidance available: `tanstack`, `vp`
 - [x] **Phase 31: Forms + Valibot** - type-safe validation, shared mutation schemas, and exemplar forms | Complete 2026-03-28 | 2 plans | VERIFICATION.md | CLI guidance available: `tanstack`, `vp`
-- [ ] **Phase 32: Mobile Data Alignment** â€” Shared data layer | CLI guidance available: `tanstack`, `vp`
+- [ ] **Phase 32: Mobile Data Alignment** â€” planned 2026-03-28 | 5 plans | CLI guidance available: `tanstack`, `vp`
 - [ ] **Phase 33: Edge Deployment** â€” Cloudflare Workers India | CLI guidance available: `tanstack`, `vp`
 - [ ] **Phase 34: Testing + Observability** â€” migration verification | CLI guidance available: `tanstack`, `vp`
 - [ ] **Phase 35: Production Deploy** â€” migrated web live | CLI guidance available: `tanstack`, `vp`
@@ -225,21 +225,27 @@ Plans:
 **UI hint**: yes
 
 Plans:
-- [x] 31-01-PLAN.md GÇö TanStack Form foundation, shared field primitives, and mutation schemas
-- [x] 31-02-PLAN.md GÇö Exemplar login, patient creation, and settings forms with server validation
+- [x] 31-01-PLAN.md Gï¿½ï¿½ TanStack Form foundation, shared field primitives, and mutation schemas
+- [x] 31-02-PLAN.md Gï¿½ï¿½ Exemplar login, patient creation, and settings forms with server validation
 
 ### Phase 32: Mobile Data Alignment
-**Goal**: Migrate mobile apps from direct tRPC + local API layers to @khanect/data-layer hooks, wire contract-matching runtime domains, add missing contracts (tasks, wards, alerts), and migrate legacy api.ts domain-by-domain
+**Goal**: Align the mobile apps with `@khanect/data-layer` by wiring the real mobile-backed runtime domains, adding missing mobile contracts, and migrating legacy read paths domain-by-domain
 **Depends on**: Phase 25
 **Requirements**: ALIGN-01
 **Success Criteria** (what must be TRUE):
-  1. Both mobile runtimes wire all contract-matching domains (schedule, patients, staff, billing, compliance, tenant)
-  2. New Valibot contracts exist for tasks, wards, and alerts in @khanect/data-layer
-  3. Legacy api.ts sections are replaced domain-by-domain with data-layer hooks
-  4. Offline sync layers (WatermelonDB/AsyncStorage) coexist with TanStack Query read cache
-  5. Staff app recursive bug at api.ts:180 (setCachedPatient) is fixed
-**Plans**: TBD
+  1. `@khanect/data-layer` covers the mobile-backed domains needed by the apps: patients, tasks, wards, alerts, billing summary, and compliance summary
+  2. `createMobileRuntime()` and both Expo runtimes wire the real mobile transport surface while leaving unsupported namespaces explicit
+  3. Patient billing/compliance and staff rounds/tasks/alerts/patient-chart reads use shared hooks instead of broad legacy read wrappers
+  4. Offline sync layers (WatermelonDB/AsyncStorage) coexist with TanStack Query read cache, and sync completion invalidates the affected query keys
+  5. The staff patient-cache recursion bug in `apps/mobile-staff/src/lib/api.ts` is removed or fixed during the migration
+**Plans**: 5 plans
 
+Plans:
+- [ ] 32-01-PLAN.md - shared contract and hook foundation for mobile-backed domains
+- [ ] 32-02-PLAN.md - runtime wiring and reusable mobile query-client foundation
+- [ ] 32-03-PLAN.md - patient mobile billing/compliance migration
+- [ ] 32-04-PLAN.md - staff mobile rounds/tasks/alerts/patient-chart migration and sync bridge
+- [ ] 32-05-PLAN.md - verification, docs sync, and phase closeout
 ## Progress
 
 | Phase | Milestone | Plans Complete | Status | Completed |
@@ -255,4 +261,7 @@ Plans:
 | 25 | v3.0 | 4/4 | Complete    | 2026-03-26 |
 | 26 | v3.0 | 9/9 | Complete | 2026-03-27 |
 | 27-31 | v3.0 | 22/22 | Complete | 2026-03-28 |
-| 32-37 | v3.0 | 0/? | Not started | - |
+| 32 | v3.0 | 0/5 | Planned | - |
+| 33-37 | v3.0 | 0/? | Not started | - |
+
+

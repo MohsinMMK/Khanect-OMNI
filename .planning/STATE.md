@@ -3,12 +3,12 @@ gsd_state_version: 1.0
 milestone: v3.0
 milestone_name: TanStack Start Migration + Mobile v2
 status: active
-stopped_at: Completed 31-02-PLAN.md
-last_updated: "2026-03-28T11:59:23.645Z"
+stopped_at: Completed 32 planning
+last_updated: "2026-03-28T13:45:00.000Z"
 progress:
-  total_phases: 11
+  total_phases: 14
   completed_phases: 8
-  total_plans: 36
+  total_plans: 41
   completed_plans: 36
 ---
 
@@ -19,12 +19,12 @@ progress:
 See: .planning/PROJECT.md (updated 2026-03-27)
 
 **Core value:** Unified, compliant hospital operations across multiple tenants with strict India data residency, ABDM interoperability, fine-grained authorization, and AI-assisted workflows.
-**Current focus:** Phase 31 - Forms + Valibot (COMPLETE)
+**Current focus:** Phase 32 - Mobile Data Alignment (PLANNED)
 
 ## Current Position
 
-Phase: 31 (forms-valibot) - COMPLETE (Plan 02 of 02)
-Plan: Complete
+Phase: 32 (mobile-data-alignment) - PLANNED (Plan 05 of 05)
+Plan: Ready for execution
 Foundation: 24 (vite-plus-foundation) â€” COMPLETE (Plan 01 of 01, realigned 2026-03-27)
 
 **Latest completion:** Plan 31-02 - exemplar forms and server validation
@@ -38,14 +38,24 @@ Foundation: 24 (vite-plus-foundation) â€” COMPLETE (Plan 01 of 01, realigne
 | Data-layer anti-regression check | âœ… Passing |
 | Playwright route verification | âœ… 5/5 scenarios passing |
 | Route migration requirement | âœ… `ROUTE-01` satisfied |
-| Phase verification report | Pass: `31-VERIFICATION.md` updated |
+| Phase verification report | Pass: 31-VERIFICATION.md updated |
+| Phase 32 planning set | ✅ 32-CONTEXT.md, 32-RESEARCH.md, 32-01 through 32-05, 32-VALIDATION.md |
 
-**Next:** Phase 32 planning / discussion
+**Next:** `/gsd:execute-phase 32`
 
 ---
 
 ## Recent Progress
 
+**Phase 32: Mobile Data Alignment** (Planned 2026-03-28)
+
+- 5/5 plan files now exist with a real execution split and validation contract
+- Phase scope was corrected to the actual mobile transport surface: patients, billing summary, compliance summary, tasks, wards, alerts, tenant, schedule
+- The earlier draft issue was removed: there is no `mobile.staff.list`, so mobile `staff` remains an explicit stub instead of fake parity
+- Validation now uses the real repo tooling (`vitest` + `tsc`), not stale `jest` assumptions
+- Phase 32 handoff: Ready for execution
+
+---
 **Phase 31: Forms + Valibot** (Completed 2026-03-28)
 
 - 2/2 plans complete; verification passed (`31-VERIFICATION.md`)
@@ -229,7 +239,8 @@ Foundation: 24 (vite-plus-foundation) â€” COMPLETE (Plan 01 of 01, realigne
 | 28 | 3 of 3 | âœ… Complete |
 | 29 | 6 of 6 | âœ… Complete |
 | 30 | 5 of 5 | âœ… Complete |
-| 31 | 2 of 2 | Γ£à Complete |
+| 31 | 2 of 2 | Complete |
+| 32 | 0 of 5 | Planned |
 
 ---
 | Phase 31-forms-valibot P01 | 9 | 2 tasks | 13 files |
@@ -237,8 +248,8 @@ Foundation: 24 (vite-plus-foundation) â€” COMPLETE (Plan 01 of 01, realigne
 
 ## Session Continuity
 
-Last session: 2026-03-28T11:52:49.429Z
-Stopped At: Completed 31-02-PLAN.md
+Last session: 2026-03-28T13:45:00.000Z
+Stopped At: Completed 32 planning
 Resume file: None
 
 ---
@@ -321,6 +332,13 @@ Resume file: None
 - `patient.register` used as the authorization action for patient creation (not `patient.write` which doesn't exist in `AuthorizationAction` enum)
 - `CreatePatientInputSchema` cast with `as any` for form `validators.onChange` â€” type gap between optional schema fields (returning `undefined`) and form `defaultValues` (empty strings); runtime behavior correct
 
+### Decisions (Phase 32 Planning)
+
+- Mobile alignment is scoped to the domains the mobile contract router actually exposes: patients, tasks, wards, alerts, billing summary, compliance summary, tenant, and schedule.
+- `DataLayerRuntime.staff.list` stays stubbed on mobile because no `mobile.staff.list` transport exists today.
+- Shared patient contracts must expand for the staff chart screen before app migration can start.
+- Billing and compliance require summary variants, not forced reuse of the existing web-list contracts.
+- Query invalidation after sync is part of the phase because the mobile apps already keep durable offline write layers outside TanStack Query.
 ### Phase 26 Foundation Complete
 
 Fulfillment routes now have:
@@ -362,4 +380,9 @@ Fulfillment routes now have:
 ### Parallel Track
 
 - **Phase 22:** Nurse Clinical Tools (vitals, MAR, shift handoffs) â€” independent of web-vite
+
+
+
+
+
 

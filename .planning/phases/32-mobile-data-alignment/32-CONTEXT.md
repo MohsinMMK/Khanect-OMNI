@@ -1,84 +1,165 @@
-# Phase 32: Mobile Data Alignment — Context
+# Phase 32: Mobile Data Alignment - Context
 
-## Phase Goal
-Migrate the two mobile apps (`mobile-patient` and `mobile-staff`) from their current direct-tRPC + local-API-layer data access pattern to consuming `@khanect/data-layer` hooks and contracts consistently, eliminating duplicated type definitions, normalizers, and API calls.
+**Gathered:** 2026-03-28
+**Status:** Ready for planning
 
-## Requirement
-- ALIGN-01: Shared data access aligns web and mobile clients
+<domain>
+## Phase Boundary
 
-## Current State
+Align the mobile apps with `@khanect/data-layer` for the mobile-backed domains that actually exist today, so mobile read paths stop depending on broad hand-rolled `api.ts` wrappers.
 
-### Data Layer (`packages/data-layer/`)
-- `DataLayerRuntime` interface with 11 domain namespaces: tenant, ai, schedule, patients, staff, billing, compliance, documents, statistics, fulfillment, facilities
-- `createMobileRuntime()` factory exists — only **schedule** and **tenant** domains actually wired; all others return stubs (empty arrays, zeros)
-- Shared TanStack Query hooks for every domain
-- Valibot contracts for all 11 domains (read-focused)
+**In Scope:**
+- Extend `@khanect/data-layer` for the missing mobile domains: tasks, wards, alerts
+- Extend existing shared contracts where the current mobile shape is richer than the web-first contract
+- Add mobile summary variants for billing and compliance
+- Wire `createMobileRuntime()` and both Expo apps to the real mobile transport surface
+- Migrate mobile patient billing/compliance reads to shared hooks
+- Migrate mobile staff rounds/tasks/alerts/patient-detail reads to shared hooks
+- Keep offline write layers intact and invalidate TanStack Query caches after sync completion
+- Remove or isolate the migrated read sections from legacy mobile `api.ts` files
 
-### Patient App (`apps/mobile-patient/`)
-- `lib/api.ts`: ~254 lines, hand-rolled types + tRPC calls for: schedule, clinical summary, billing summary, compliance, notifications
-- `lib/data-layer/runtime.ts`: calls `createMobileRuntime()` but only schedule wired
-- Only `useScheduleWindowQuery` hook actually consumed
-- **WatermelonDB initialized but bypassed** — `appointmentRepository` and `syncQueue` use AsyncStorage (JSON serialization), not WatermelonDB queries
-- Sync queue with retry logic, optimistic updates, entity ID replacement
-- Test coverage: 2 files / 6 tests
+**Out of Scope:**
+- New mobile features or screens
+- Replacing WatermelonDB / AsyncStorage with a different offline stack
+- Barcode scan migration
+- Clinical summary / notifications contract work for patient mobile
+- A new `mobile.staff.list` transport surface that does not exist today
+</domain>
 
-### Staff App (`apps/mobile-staff/`)
-- `lib/api.ts`: ~543 lines, hand-rolled types + tRPC calls for: tasks, patients, wards, barcode scan, alerts, schedule events
-- `lib/data-layer/runtime.ts`: calls `createMobileRuntime()` but only schedule wired
-- Only `useScheduleWindowQuery` hook actually consumed
-- **Properly uses WatermelonDB** with model classes, hydrate-from-DB pattern, 4 tables: tasks, alerts, schedule_events, sync_queue
-- Sync workers with retry/telemetry, conflict resolution
-- **BUG: `api.ts` line 180** — `setCachedPatient` calls itself (recursive, infinite loop risk)
-- Test coverage: 4 files / 35 tests
+<decisions>
+## Implementation Decisions
 
-### Contract Mismatches
-- **Billing:** Mobile calls `billingSummary` (returns invoices+payments) but data-layer has `list() => BillingRecord[]`
-- **Compliance:** Similar mismatch between mobile summary endpoint and data-layer list contract
-- **Staff-specific domains:** tasks, wards, alerts, barcode scan have NO contracts in data-layer
+### D-01: Wire Only Mobile-Backed Shared Domains
+**Decision:** Phase 32 wires the shared runtime for the domains the mobile contract surface actually supports: `tenant`, `schedule`, `patients`, `billing.summary`, `compliance.summary`, `tasks`, `wards`, and `alerts`.
 
-### Storage Layer Asymmetry
-- Patient app: AsyncStorage-based repositories (WatermelonDB bypassed)
-- Staff app: Proper WatermelonDB with model classes and in-memory cache hydration
-- Both have purpose-built sync queues with retry, backoff, optimistic updates
+**Explicit non-goal:** `DataLayerRuntime.staff.list` remains a stub in mobile because there is no `mobile.staff.list` endpoint in `packages/api-client/src/mobile-contract.ts`.
 
-## Decisions
+**Rationale:** The earlier draft overstated the scope by naming `staff` as a contract-matching mobile domain. That transport does not exist.
 
-### D-01: Runtime Wiring — Wire Contract-Matching Domains + Explicit Stubs
-Wire 6 domains where contracts AND tRPC endpoints align: schedule (already done), patients, staff, billing, compliance, tenant. Keep explicit stubs for domains with no mobile backend usage: documents, statistics, fulfillment, facilities, ai.
+### D-02: Keep Dual-Layer Offline Architecture
+**Decision:** WatermelonDB / AsyncStorage continue to own durable offline writes, optimistic entities, retry, and replay. TanStack Query owns online read caching, deduplication, and refetch.
 
-**Why:** Both apps still primarily use direct tRPC via `api.ts`, not data-layer hooks (only `useScheduleWindowQuery` consumed). Wiring contract-matching domains provides real value. Billing and compliance contracts need shape alignment first (summary vs list endpoints). Stubs return empty data — safe, no runtime errors.
+**Integration point:** successful sync flush or optimistic task mutation completion invalidates the affected query keys.
 
-### D-02: Offline Sync — Keep Both Layers (WatermelonDB + TanStack Query)
-WatermelonDB/AsyncStorage owns durable offline writes (sync queue, conflict resolution, optimistic entities). TanStack Query owns online read cache (deduplication, background refetch). Wire sync-flush events to trigger TQ cache invalidation.
+**Rationale:** The existing sync workers already solve the hard offline-write problem. Replacing them would be unnecessary risk for hospital operations.
 
-**Why:** Hospital environment in Hyderabad — connectivity unreliable. Offline writes that survive app restarts are non-negotiable for patient safety. TQ persistence plugins persist read cache only, not write-ahead/mutation queues. Both apps have battle-tested sync infrastructure. Key integration point: sync flush → TQ invalidation (bounded, well-understood pattern).
+### D-03: Add Mobile-First Contracts, Not Generic Placeholders
+**Decision:** Add dedicated contracts for `tasks`, `wards`, and `alerts`, and extend the shared patient, billing, and compliance contracts to match the real mobile shapes.
 
-### D-03: Missing Contracts — Add Tasks, Wards, Alerts; Skip Barcode Scan
-Create Valibot schemas, hooks, and runtime interface entries for tasks, wards, and alerts in `@khanect/data-layer`. Barcode scan stays as thin tRPC wrapper in staff `api.ts`.
+**Examples:**
+- Patient detail must cover `blood_group`, `allergies`, `appointments`, `tasks`, and `currentBed`
+- Billing needs a summary shape, not only flat `BillingRecord[]`
+- Compliance needs a summary shape, not only flat `ComplianceItem[]`
+- Alerts use the mobile severity vocabulary (`low | medium | high | urgent`)
 
-**Why:** Tasks, wards, alerts are standard CRUD/query patterns matching existing namespaces. Barcode scan is a device-triggered mutation (camera → patient lookup) with no list/filter/paginate pattern — sole mutation-only namespace would be an awkward fit in `DataLayerRuntime`. Covers ~100 of 136 lines of hand-rolled types. Scan's 36 lines are small maintenance cost.
+**Rationale:** The current web-first contracts are too shallow for the staff chart and patient billing/compliance screens.
 
-### D-04: Legacy API Removal — Domain-by-Domain
-Migrate one domain at a time: wire data-layer → update call sites → delete `api.ts` section → verify. Schedule already done as proof.
+### D-04: Migrate Read Paths Domain-by-Domain
+**Decision:** Phase 32 migrates read paths to shared hooks domain-by-domain, while keeping specialized write and device-triggered helpers isolated when needed.
 
-**Why:** Thin test coverage (6 + 35 tests) makes clean break too risky. Domain-by-domain gives incremental verification. Staff `api.ts` has types imported by DB repository files (`alertsRepository.ts`, `scheduleRepository.ts`, `tasksRepository.ts`) — move types to data-layer contracts first per domain pass. Fix recursive bug at `api.ts:180` during patient domain migration.
+**Implication:** task status updates and barcode scan may stay on focused helpers this phase even after read-side `api.ts` sections are removed.
 
-**Migration order suggestion:**
-1. patients (both apps use, contracts exist)
-2. billing (patient app, needs contract shape alignment)
-3. compliance (patient app, needs contract shape alignment)
-4. tasks (staff app, new contract)
-5. wards (staff app, new contract)
-6. alerts (staff app, new contract)
-7. clinical summary / notifications (patient app, may need new contracts)
+**Rationale:** This keeps the migration aligned with the real codebase without forcing a mutation-system redesign into the same phase.
 
-## Dependencies
-- Phase 25 (complete): `@khanect/data-layer` with `createMobileRuntime`
-- Phase 31 (planned): Mutation contracts in data-layer — Phase 32 benefits from shared write schemas
-- Phase 30 (in progress): No direct dependency
+### D-05: Use Route-Local Loading/Error Wrappers for Suspense Hooks
+**Decision:** Mobile screens that adopt suspense-based shared hooks should use route-local loading and error shells instead of introducing a broad mobile testing/rendering abstraction.
 
-## Out of Scope
-- Barcode scan migration (stays as direct tRPC in staff app)
-- Unifying patient app AsyncStorage vs staff app WatermelonDB storage backends
-- Push notification registration (device-specific, not data-domain)
-- New mobile screens or features
+**Rationale:** The mobile apps do not currently ship a React Native render-test stack. Small route-local wrappers are the lowest-risk migration path.
+
+### D-06: Close the Recursive Staff Cache Bug by Removing the Legacy Read Path
+**Decision:** The `setCachedPatient()` recursion bug in `apps/mobile-staff/src/lib/api.ts` is resolved as part of the patient-detail migration, either by deleting that helper with the migrated read path or by replacing it with a non-recursive implementation if any shared helper remains.
+
+**Rationale:** The bug lives inside the legacy patient read path. The cleanest fix is to stop depending on that path.
+
+### Claude's Discretion
+- Exact route-local fallback component shape for suspense-driven mobile screens
+- Whether task mutation helpers stay in `api.ts` temporarily or move to a narrower helper module during the staff migration wave
+- Exact invalidation granularity (`taskKeys.all` vs list/detail subsets), as long as it stays domain-scoped and reliable
+</decisions>
+
+<canonical_refs>
+## Canonical References
+
+**Downstream agents MUST read these before implementation.**
+
+### Shared Runtime and Contracts
+- `packages/data-layer/src/runtime/create-mobile-runtime.ts`
+- `packages/data-layer/src/runtime/types.ts`
+- `packages/data-layer/src/contracts/patients.ts`
+- `packages/data-layer/src/contracts/billing.ts`
+- `packages/data-layer/src/contracts/compliance.ts`
+- `packages/data-layer/src/index.ts`
+
+### Mobile Transport Surface
+- `packages/api-client/src/mobile-contract.ts`
+- `apps/mobile-patient/src/lib/trpc/client.ts`
+- `apps/mobile-staff/src/lib/trpc/client.ts`
+
+### Mobile App Surfaces
+- `apps/mobile-patient/src/lib/data-layer/runtime.ts`
+- `apps/mobile-patient/src/app/billing.tsx`
+- `apps/mobile-patient/src/app/compliance.tsx`
+- `apps/mobile-patient/src/lib/api.ts`
+- `apps/mobile-staff/src/lib/data-layer/runtime.ts`
+- `apps/mobile-staff/src/app/(tabs)/index.tsx`
+- `apps/mobile-staff/src/app/(tabs)/tasks.tsx`
+- `apps/mobile-staff/src/app/(tabs)/alerts.tsx`
+- `apps/mobile-staff/src/app/patient/[id].tsx`
+- `apps/mobile-staff/src/lib/api.ts`
+
+### Offline / Cache Integration
+- `apps/mobile-patient/src/components/providers/QueryProvider.tsx`
+- `apps/mobile-staff/src/components/providers/QueryProvider.tsx`
+- `apps/mobile-staff/src/lib/sync/worker.ts`
+- `apps/mobile-staff/src/db/repositories/tasksRepository.ts`
+- `apps/mobile-staff/src/db/repositories/alertsRepository.ts`
+</canonical_refs>
+
+<code_context>
+## Existing Code Insights
+
+### Confirmed Current State
+- `createMobileRuntime()` currently wires only `tenant` and `schedule`; all other namespaces are stubs.
+- `packages/api-client/src/mobile-contract.ts` exposes `mobile.tasks`, `mobile.patients`, `mobile.wards`, `mobile.alerts`, `mobile.compliance.summary`, and `mobile.patients.billingSummary`.
+- There is **no** `mobile.staff` router namespace.
+- Both mobile apps already use `createDataLayerQueryClient()` through a local `QueryProvider`, but the client instance is hidden inside component state and cannot currently be reused by sync workers.
+- Both mobile apps use `vitest`; neither app currently includes a native render-test library.
+
+### Contract Gaps
+- `PatientDetailSchema` in `packages/data-layer` does not cover the richer staff chart shape.
+- Billing and compliance contracts are web-list oriented and do not match the patient-mobile summary responses.
+- Tasks, wards, and alerts do not yet exist as first-class shared domains.
+
+### Migration Targets
+- Patient mobile: billing and compliance screens are still `useEffect` + service-wrapper driven.
+- Staff mobile: rounds, tasks, alerts, and patient chart still depend on the broad `src/lib/api.ts` read surface.
+- Staff schedule already proves that a shared runtime + shared hook path works on mobile.
+</code_context>
+
+<specifics>
+## Specific Ideas
+
+- Treat Phase 32 as a five-plan phase:
+  1. contract and hook foundation
+  2. mobile runtime wiring + query-client foundation
+  3. patient app migration
+  4. staff app migration + sync invalidation
+  5. verification and closeout
+- Keep the migration honest about unsupported namespaces instead of pretending the mobile layer has parity with web.
+- Prefer deleting migrated read helpers over keeping parallel codepaths alive.
+</specifics>
+
+<deferred>
+## Deferred Ideas
+
+- Patient clinical summary as a shared data-layer domain
+- Notification-message contracts
+- Barcode scan migration into the shared runtime
+- Shared mutation hooks for mobile task updates
+</deferred>
+
+---
+
+*Phase: 32-mobile-data-alignment*
+*Context gathered: 2026-03-28*
+*Based on: the live mobile contract router, current Expo app read paths, and the existing `@khanect/data-layer` runtime surface*
