@@ -2,14 +2,14 @@
 gsd_state_version: 1.0
 milestone: v3.0
 milestone_name: TanStack Start Migration + Mobile v2
-status: active
-stopped_at: Completed Phase 33 (Testing + Observability)
-last_updated: "2026-03-29T02:50:00.000Z"
+status: executing
+stopped_at: Completed 32-05-PLAN.md
+last_updated: "2026-03-28T22:39:32.304Z"
 progress:
-  total_phases: 14
-  completed_phases: 10
-  total_plans: 46
-  completed_plans: 46
+  total_phases: 11
+  completed_phases: 8
+  total_plans: 35
+  completed_plans: 35
 ---
 
 # Project State
@@ -19,11 +19,12 @@ progress:
 See: .planning/PROJECT.md (updated 2026-03-27)
 
 **Core value:** Unified, compliant hospital operations across multiple tenants with strict India data residency, ABDM interoperability, fine-grained authorization, and AI-assisted workflows.
-**Current focus:** Phase 34 — Production Hardening (Next Phase)
+**Current focus:** Phase 34 — production-deploy
 
 ## Current Position
 
-Phase: 33 (testing-observability) — COMPLETE (Plan 05 of 05)
+Phase: 34 (production-deploy) — EXECUTING
+Plan: 1 of 6
 Previous: 32 (mobile-data-alignment) — COMPLETE (Plan 05 of 05)
 Foundation: 24 (vite-plus-foundation) — COMPLETE (Plan 01 of 01)
 
@@ -49,10 +50,11 @@ Foundation: 24 (vite-plus-foundation) — COMPLETE (Plan 01 of 01)
 
 ## Phase 34 — REVIEWED ⚠️
 
-**Status:** Cross-AI review complete — P0 concerns identified
+**Status:** Executing Phase 34 — Plan 01 Complete ✅
 **Goal:** Deploy migrated web-vite to production on DOKS
 
 **Review Summary:**
+
 - Reviewers: Gemini CLI, Codex CLI
 - Consensus: Plans are infrastructure-complete but rollout-incomplete
 - Risk Level: HIGH (before addressing P0 concerns) → MEDIUM (after)
@@ -75,6 +77,7 @@ Foundation: 24 (vite-plus-foundation) — COMPLETE (Plan 01 of 01)
 | 34-PLAN-06 | 4 | Validation & cutover |
 
 **Artifacts:**
+
 - `34-CONTEXT.md` — Implementation decisions
 - `34-DISCUSSION-LOG.md` — Decision audit trail
 - `34-RESEARCH.md` — TanStack Start deployment patterns
@@ -89,6 +92,29 @@ Foundation: 24 (vite-plus-foundation) — COMPLETE (Plan 01 of 01)
 | Auth/session compatibility | Login/session breaks | Auth validation checklist |
 
 **Next step:** `/gsd:plan-phase 34 --reviews` to incorporate feedback, OR proceed with awareness of risks
+
+### Plan 34-01 Complete ✅
+
+**Containerization for web-vite** — Completed 2026-03-29
+
+| Deliverable | Status |
+|-------------|--------|
+| Multi-stage Dockerfile | ✅ `infra/docker/web-vite.Dockerfile` |
+| Optimized .dockerignore | ✅ Repository root `.dockerignore` |
+| Local Docker build | ⚠️ Skipped (no Docker daemon) — verify manually |
+| Summary document | ✅ `34-01-SUMMARY.md` |
+
+**Key Features:**
+- 4-stage build (base, deps, builder, runner) with node:20-alpine
+- pnpm@10.12.1 with corepack for reproducible builds
+- DPDP-compliant: No ARG instructions (runtime env injection only)
+- Nitro server output at `.output/server/index.mjs`
+- Excludes mobile apps and backend services from build context
+
+**Commits:**
+- `8d1a0df9d` — chore(docker): optimize .dockerignore for web-vite builds
+- `<hash>` — feat(infra): add multi-stage Dockerfile for web-vite
+- `1cc4d338a` — docs(34-01): add summary for containerization plan
 
 ## Phase 33 — COMPLETE ✅
 
@@ -111,6 +137,7 @@ All 5 plans completed with 97 tests passing.
 ## Phase 34 (Next)
 
 Potential focus areas for Phase 34:
+
 - Edge deployment infrastructure (DigitalOcean, Vercel Edge)
 - Security audit and penetration testing
 - Load testing and performance benchmarking
