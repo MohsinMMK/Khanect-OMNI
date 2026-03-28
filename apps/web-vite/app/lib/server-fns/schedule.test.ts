@@ -11,8 +11,8 @@ import { describe, it, expect, vi, beforeEach } from 'vitest'
 
 // --- mocks ---------------------------------------------------------------
 
-vi.mock('../supabase/server', () => ({
-  createSupabaseServerClient: vi.fn(),
+vi.mock('../supabase/request.server', () => ({
+  createRequestSupabaseServerClient: vi.fn(),
 }))
 
 vi.mock('./middleware/tenant-context', () => ({
@@ -24,7 +24,7 @@ vi.mock('./middleware/audit', () => ({
   logAuditEvent: vi.fn().mockResolvedValue(undefined),
 }))
 
-import { createSupabaseServerClient } from '../supabase/server'
+import { createRequestSupabaseServerClient } from '../supabase/request.server'
 import {
   fetchTenantScheduleWindow,
   fetchTenantScheduleFormOptions,
@@ -113,24 +113,28 @@ describe('fetchTenantScheduleWindow', () => {
         tenantId: '',
         profileId: '00000000-0000-0000-0000-000000000001',
         role: 'admin',
-        from: new Date('2026-03-01T00:00:00Z'),
-        to: new Date('2026-03-08T00:00:00Z'),
+        input: {
+          from: '2026-03-01T00:00:00Z',
+          to: '2026-03-08T00:00:00Z',
+        },
       })
     ).rejects.toThrow()
   })
 
   it('returns schedule events scoped to the given tenantId', async () => {
     const mock = makeScheduleMock()
-    vi.mocked(createSupabaseServerClient).mockReturnValue(
-      { from: mock.from } as unknown as ReturnType<typeof createSupabaseServerClient>
+    vi.mocked(createRequestSupabaseServerClient).mockResolvedValue(
+      { from: mock.from } as unknown as Awaited<ReturnType<typeof createRequestSupabaseServerClient>>
     )
 
     const result = await fetchTenantScheduleWindow({
       tenantId: VALID_TENANT_ID,
       profileId: '00000000-0000-0000-0000-000000000001',
       role: 'admin',
-      from: new Date('2026-03-01T00:00:00Z'),
-      to: new Date('2026-03-08T00:00:00Z'),
+      input: {
+        from: '2026-03-01T00:00:00Z',
+        to: '2026-03-08T00:00:00Z',
+      },
     })
 
     expect(result).toHaveProperty('events')
@@ -168,8 +172,8 @@ describe('fetchTenantScheduleFormOptions', () => {
       }
     })
 
-    vi.mocked(createSupabaseServerClient).mockReturnValue(
-      { from } as unknown as ReturnType<typeof createSupabaseServerClient>
+    vi.mocked(createRequestSupabaseServerClient).mockResolvedValue(
+      { from } as unknown as Awaited<ReturnType<typeof createRequestSupabaseServerClient>>
     )
 
     const result = await fetchTenantScheduleFormOptions(VALID_TENANT_ID)
@@ -211,13 +215,13 @@ describe('setTenantScheduleEventStatus', () => {
     const eqFn = vi.fn().mockReturnThis()
     const selectFn = vi.fn().mockResolvedValue({ error: null })
 
-    vi.mocked(createSupabaseServerClient).mockReturnValue({
+    vi.mocked(createRequestSupabaseServerClient).mockResolvedValue({
       from: vi.fn().mockReturnValue({
         update: updateFn,
         eq: eqFn,
         select: selectFn,
       }),
-    } as unknown as ReturnType<typeof createSupabaseServerClient>)
+    } as unknown as Awaited<ReturnType<typeof createRequestSupabaseServerClient>>)
 
     await setTenantScheduleEventStatus({
       tenantId: VALID_TENANT_ID,
