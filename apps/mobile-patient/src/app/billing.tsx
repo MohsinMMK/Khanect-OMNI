@@ -1,10 +1,20 @@
-import React, { useEffect, useState } from 'react';
-import { View, Text, ScrollView, RefreshControl, StyleSheet, TouchableOpacity, ActivityIndicator, Platform } from 'react-native';
+import React, { Suspense } from 'react';
+import {
+  View,
+  Text,
+  ScrollView,
+  RefreshControl,
+  StyleSheet,
+  TouchableOpacity,
+  ActivityIndicator,
+  Platform,
+} from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { CreditCard, ChevronLeft, Receipt, CheckCircle, Clock } from 'lucide-react-native';
+import { CreditCard, ChevronLeft, Receipt } from 'lucide-react-native';
 import { useRouter } from 'expo-router';
 import { useAuthStore } from '../stores/authStore';
-import { getPatientBillingSummary, BillingSummary, Invoice } from '../lib/billing/service';
+import { useBillingSummaryQuery, type BillingInvoice, type BillingSummary } from '@khanect/data-layer';
+import { createMobilePatientRuntime } from '../lib/data-layer/runtime';
 
 const cardShadowStyle =
   Platform.OS === 'web'
@@ -17,199 +27,219 @@ const cardShadowStyle =
         elevation: 2,
       };
 
+const runtime = createMobilePatientRuntime();
+
+function formatCurrency(amount: number, currency: string = 'INR') {
+  return new Intl.NumberFormat('en-IN', {
+    style: 'currency',
+    currency,
+  }).format(amount / 100);
+}
+
+function getStatusColor(status: string) {
+  switch (status) {
+    case 'paid':
+    case 'completed':
+      return '#22c55e';
+    case 'pending':
+    case 'partial':
+    case 'sent':
+      return '#f59e0b';
+    case 'overdue':
+    case 'failed':
+      return '#ef4444';
+    case 'draft':
+    case 'cancelled':
+    case 'refunded':
+    default:
+      return '#6b7280';
+  }
+}
+
+function BillingHeader({ onBack }: { onBack: () => void }) {
+  return (
+    <View style={styles.header}>
+      <TouchableOpacity onPress={onBack} style={styles.backButton}>
+        <ChevronLeft color="#374151" size={24} />
+      </TouchableOpacity>
+      <Text style={styles.headerTitle}>Billing & Payments</Text>
+      <View style={{ width: 24 }} />
+    </View>
+  );
+}
+
+function BillingContent({
+  patientId,
+  onRefresh,
+  refreshing,
+}: {
+  patientId: string;
+  onRefresh: () => void;
+  refreshing: boolean;
+}) {
+  const { data: summary, refetch } = useBillingSummaryQuery(runtime, patientId);
+
+  const handleRefresh = () => {
+    onRefresh();
+    void refetch();
+  };
+
+  return (
+    <ScrollView
+      contentContainerStyle={styles.scrollContent}
+      refreshControl={<RefreshControl refreshing={refreshing} onRefresh={handleRefresh} />}
+    >
+      {/* Balance Card */}
+      <View style={[styles.card, styles.balanceCard]}>
+        <View style={styles.balanceHeader}>
+          <CreditCard color="#ffffff" size={24} />
+          <Text style={styles.balanceTitle}>Current Balance</Text>
+        </View>
+        <Text style={styles.balanceAmount}>
+          {formatCurrency(summary.current_balance, summary.invoices[0]?.currency || 'INR')}
+        </Text>
+        <View style={styles.balanceStats}>
+          <View style={styles.balanceStat}>
+            <Text style={styles.balanceStatLabel}>Total Invoiced</Text>
+            <Text style={styles.balanceStatValue}>{formatCurrency(summary.total_invoiced)}</Text>
+          </View>
+          <View style={styles.balanceStatDivider} />
+          <View style={styles.balanceStat}>
+            <Text style={styles.balanceStatLabel}>Total Paid</Text>
+            <Text style={styles.balanceStatValue}>{formatCurrency(summary.total_paid)}</Text>
+          </View>
+        </View>
+      </View>
+
+      <View style={styles.infoBox}>
+        <Text style={styles.infoText}>{summary.summary}</Text>
+      </View>
+
+      {/* Invoices List */}
+      <Text style={styles.sectionTitle}>Recent Invoices</Text>
+      {summary.invoices.length === 0 ? (
+        <Text style={styles.emptyText}>No invoices found</Text>
+      ) : (
+        summary.invoices.map((invoice: BillingInvoice) => (
+          <View key={invoice.id} style={styles.invoiceCard}>
+            <View style={styles.invoiceHeader}>
+              <View style={styles.invoiceTitleContainer}>
+                <Receipt color="#4b5563" size={20} />
+                <Text style={styles.invoiceNumber}>{invoice.invoice_number}</Text>
+              </View>
+              <View style={[styles.badge, { backgroundColor: getStatusColor(invoice.status) }]}>
+                <Text style={styles.badgeText}>{invoice.status}</Text>
+              </View>
+            </View>
+            <View style={styles.invoiceBody}>
+              <View style={styles.invoiceRow}>
+                <Text style={styles.invoiceLabel}>Date</Text>
+                <Text style={styles.invoiceValue}>{new Date(invoice.invoice_date).toLocaleDateString()}</Text>
+              </View>
+              <View style={styles.invoiceRow}>
+                <Text style={styles.invoiceLabel}>Due</Text>
+                <Text style={styles.invoiceValue}>{new Date(invoice.due_date).toLocaleDateString()}</Text>
+              </View>
+              <View style={styles.invoiceRow}>
+                <Text style={styles.invoiceLabel}>Total</Text>
+                <Text style={styles.invoiceValue}>{formatCurrency(invoice.total_amount, invoice.currency)}</Text>
+              </View>
+              {invoice.balance_due > 0 && (
+                <View style={styles.invoiceRow}>
+                  <Text style={styles.invoiceLabel}>Balance Due</Text>
+                  <Text style={[styles.invoiceValue, styles.textDanger]}>
+                    {formatCurrency(invoice.balance_due, invoice.currency)}
+                  </Text>
+                </View>
+              )}
+            </View>
+          </View>
+        ))
+      )}
+
+      {/* Disclaimer */}
+      <Text style={styles.disclaimer}>{summary.disclaimer}</Text>
+    </ScrollView>
+  );
+}
+
+function BillingLoading({ onBack }: { onBack: () => void }) {
+  return (
+    <SafeAreaView style={styles.container}>
+      <BillingHeader onBack={onBack} />
+      <View style={styles.centerContainer}>
+        <ActivityIndicator size="large" color="#2563eb" />
+        <Text style={styles.loadingText}>Loading billing data...</Text>
+      </View>
+    </SafeAreaView>
+  );
+}
+
+function BillingError({
+  onBack,
+  onRetry,
+  refreshing,
+  message,
+}: {
+  onBack: () => void;
+  onRetry: () => void;
+  refreshing: boolean;
+  message: string;
+}) {
+  return (
+    <SafeAreaView style={styles.container}>
+      <BillingHeader onBack={onBack} />
+      <ScrollView
+        contentContainerStyle={styles.centerContainer}
+        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRetry} />}
+      >
+        <Text style={styles.errorText}>{message}</Text>
+        <TouchableOpacity style={styles.retryButton} onPress={onRetry}>
+          <Text style={styles.retryButtonText}>Try Again</Text>
+        </TouchableOpacity>
+      </ScrollView>
+    </SafeAreaView>
+  );
+}
+
 export default function BillingScreen() {
   const router = useRouter();
   const { user } = useAuthStore();
   const patientId = user?.user_metadata?.patient_id || user?.app_metadata?.patient_id;
 
-  const [summary, setSummary] = useState<BillingSummary | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [refreshing, setRefreshing] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [refreshing, setRefreshing] = React.useState(false);
 
-  const loadBilling = async () => {
-    if (!patientId) {
-      setError('Patient record not linked to account');
-      setLoading(false);
-      setRefreshing(false);
-      return;
-    }
+  const handleRefresh = () => setRefreshing(true);
+  const handleRefreshDone = () => setRefreshing(false);
 
-    try {
-      setError(null);
-      const data = await getPatientBillingSummary(patientId);
-      setSummary(data);
-    } catch (err) {
-      console.error('Failed to load billing:', err);
-      setError('Could not load your billing data. Please try again later.');
-    } finally {
-      setLoading(false);
-      setRefreshing(false);
-    }
-  };
-
-  useEffect(() => {
-    loadBilling();
-  }, [patientId]);
-
-  const onRefresh = () => {
-    setRefreshing(true);
-    loadBilling();
-  };
-
-  const formatCurrency = (amount: number, currency: string = 'INR') => {
-    return new Intl.NumberFormat('en-IN', {
-      style: 'currency',
-      currency: currency,
-    }).format(amount / 100);
-  };
-
-  const getStatusColor = (status: string) => {
-    switch (status) {
-      case 'paid':
-      case 'completed':
-        return '#22c55e'; // green
-      case 'pending':
-      case 'partial':
-      case 'sent':
-        return '#f59e0b'; // amber
-      case 'overdue':
-      case 'failed':
-        return '#ef4444'; // red
-      case 'draft':
-      case 'cancelled':
-      case 'refunded':
-      default:
-        return '#6b7280'; // gray
-    }
-  };
-
-  if (loading) {
+  if (!patientId) {
     return (
-      <SafeAreaView style={styles.container}>
-        <View style={styles.header}>
-          <TouchableOpacity onPress={() => router.back()} style={styles.backButton}>
-            <ChevronLeft color="#374151" size={24} />
-          </TouchableOpacity>
-          <Text style={styles.headerTitle}>Billing & Payments</Text>
-          <View style={{ width: 24 }} />
-        </View>
-        <View style={styles.centerContainer}>
-          <ActivityIndicator size="large" color="#2563eb" />
-          <Text style={styles.loadingText}>Loading billing data...</Text>
-        </View>
-      </SafeAreaView>
-    );
-  }
-
-  if (error || !summary) {
-    return (
-      <SafeAreaView style={styles.container}>
-        <View style={styles.header}>
-          <TouchableOpacity onPress={() => router.back()} style={styles.backButton}>
-            <ChevronLeft color="#374151" size={24} />
-          </TouchableOpacity>
-          <Text style={styles.headerTitle}>Billing & Payments</Text>
-          <View style={{ width: 24 }} />
-        </View>
-        <ScrollView 
-          contentContainerStyle={styles.centerContainer}
-          refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
-        >
-          <Text style={styles.errorText}>{error || 'Something went wrong'}</Text>
-          <TouchableOpacity style={styles.retryButton} onPress={onRefresh}>
-            <Text style={styles.retryButtonText}>Try Again</Text>
-          </TouchableOpacity>
-        </ScrollView>
-      </SafeAreaView>
+      <BillingError
+        onBack={() => router.back()}
+        onRetry={() => router.back()}
+        refreshing={false}
+        message="Patient record not linked to account"
+      />
     );
   }
 
   return (
     <SafeAreaView style={styles.container}>
-      <View style={styles.header}>
-        <TouchableOpacity onPress={() => router.back()} style={styles.backButton}>
-          <ChevronLeft color="#374151" size={24} />
-        </TouchableOpacity>
-        <Text style={styles.headerTitle}>Billing & Payments</Text>
-        <View style={{ width: 24 }} />
-      </View>
-
-      <ScrollView 
-        contentContainerStyle={styles.scrollContent}
-        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
+      <BillingHeader onBack={() => router.back()} />
+      <Suspense
+        fallback={
+          <View style={styles.centerContainer}>
+            <ActivityIndicator size="large" color="#2563eb" />
+            <Text style={styles.loadingText}>Loading billing data...</Text>
+          </View>
+        }
       >
-        {/* Balance Card */}
-        <View style={[styles.card, styles.balanceCard]}>
-          <View style={styles.balanceHeader}>
-            <CreditCard color="#ffffff" size={24} />
-            <Text style={styles.balanceTitle}>Current Balance</Text>
-          </View>
-          <Text style={styles.balanceAmount}>
-            {formatCurrency(summary.current_balance, summary.invoices[0]?.currency || 'INR')}
-          </Text>
-          <View style={styles.balanceStats}>
-            <View style={styles.balanceStat}>
-              <Text style={styles.balanceStatLabel}>Total Invoiced</Text>
-              <Text style={styles.balanceStatValue}>{formatCurrency(summary.total_invoiced)}</Text>
-            </View>
-            <View style={styles.balanceStatDivider} />
-            <View style={styles.balanceStat}>
-              <Text style={styles.balanceStatLabel}>Total Paid</Text>
-              <Text style={styles.balanceStatValue}>{formatCurrency(summary.total_paid)}</Text>
-            </View>
-          </View>
-        </View>
-
-        <View style={styles.infoBox}>
-          <Text style={styles.infoText}>{summary.summary}</Text>
-        </View>
-
-        {/* Invoices List */}
-        <Text style={styles.sectionTitle}>Recent Invoices</Text>
-        {summary.invoices.length === 0 ? (
-          <Text style={styles.emptyText}>No invoices found</Text>
-        ) : (
-          summary.invoices.map((invoice: Invoice) => (
-            <View key={invoice.id} style={styles.invoiceCard}>
-              <View style={styles.invoiceHeader}>
-                <View style={styles.invoiceTitleContainer}>
-                  <Receipt color="#4b5563" size={20} />
-                  <Text style={styles.invoiceNumber}>{invoice.invoice_number}</Text>
-                </View>
-                <View style={[styles.badge, { backgroundColor: getStatusColor(invoice.status) }]}>
-                  <Text style={styles.badgeText}>{invoice.status}</Text>
-                </View>
-              </View>
-              <View style={styles.invoiceBody}>
-                <View style={styles.invoiceRow}>
-                  <Text style={styles.invoiceLabel}>Date</Text>
-                  <Text style={styles.invoiceValue}>{new Date(invoice.invoice_date).toLocaleDateString()}</Text>
-                </View>
-                <View style={styles.invoiceRow}>
-                  <Text style={styles.invoiceLabel}>Due</Text>
-                  <Text style={styles.invoiceValue}>{new Date(invoice.due_date).toLocaleDateString()}</Text>
-                </View>
-                <View style={styles.invoiceRow}>
-                  <Text style={styles.invoiceLabel}>Total</Text>
-                  <Text style={styles.invoiceValue}>{formatCurrency(invoice.total_amount, invoice.currency)}</Text>
-                </View>
-                {invoice.balance_due > 0 && (
-                  <View style={styles.invoiceRow}>
-                    <Text style={styles.invoiceLabel}>Balance Due</Text>
-                    <Text style={[styles.invoiceValue, styles.textDanger]}>
-                      {formatCurrency(invoice.balance_due, invoice.currency)}
-                    </Text>
-                  </View>
-                )}
-              </View>
-            </View>
-          ))
-        )}
-
-        {/* Disclaimer */}
-        <Text style={styles.disclaimer}>{summary.disclaimer}</Text>
-      </ScrollView>
+        <BillingContent
+          patientId={patientId}
+          onRefresh={handleRefresh}
+          refreshing={refreshing}
+        />
+      </Suspense>
     </SafeAreaView>
   );
 }
