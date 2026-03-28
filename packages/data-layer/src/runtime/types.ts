@@ -29,6 +29,11 @@ import type {
   AiQueryRequest,
   AiQueryResponse,
 } from '../contracts/ai.js'
+import type { Task, TaskListResponse, TaskListInput } from '../contracts/tasks.js'
+import type { WardsListResponse, WardsListInput } from '../contracts/wards.js'
+import type { AlertsListResponse, AlertsListInput } from '../contracts/alerts.js'
+import type { BillingSummary } from '../contracts/billing.js'
+import type { ComplianceSummary } from '../contracts/compliance.js'
 
 export interface ScheduleWindowResult {
   events: ScheduleEvent[]
@@ -89,9 +94,20 @@ export interface DataLayerRuntime {
   }
   billing: {
     list: () => Promise<BillingRecord[]>
+    summary: (patientId: string) => Promise<BillingSummary>
   }
   compliance: {
     list: () => Promise<ComplianceItem[]>
+    summary: (patientId: string) => Promise<ComplianceSummary>
+  }
+  tasks: {
+    list: (input?: TaskListInput) => Promise<TaskListResponse>
+  }
+  wards: {
+    list: (input?: WardsListInput) => Promise<WardsListResponse>
+  }
+  alerts: {
+    list: (input?: AlertsListInput) => Promise<AlertsListResponse>
   }
   documents: {
     list: () => Promise<Document[]>

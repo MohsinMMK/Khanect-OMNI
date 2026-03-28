@@ -11,6 +11,9 @@ import type {
   FulfillmentInventoryListInput,
   FulfillmentAlertListInput,
 } from '../contracts/fulfillment.js'
+import type { TaskListInput } from '../contracts/tasks.js'
+import type { WardsListInput } from '../contracts/wards.js'
+import type { AlertsListInput } from '../contracts/alerts.js'
 
 export const tenantKeys = {
   all: ['tenant'] as const,
@@ -44,11 +47,13 @@ export const staffKeys = {
 export const billingKeys = {
   all: ['billing'] as const,
   list: () => [...billingKeys.all, 'list'] as const,
+  summary: (patientId: string) => [...billingKeys.all, 'summary', patientId] as const,
 }
 
 export const complianceKeys = {
   all: ['compliance'] as const,
   list: () => [...complianceKeys.all, 'list'] as const,
+  summary: (patientId: string) => [...complianceKeys.all, 'summary', patientId] as const,
 }
 
 export const documentsKeys = {
@@ -67,4 +72,19 @@ export const fulfillmentKeys = {
   queue: (tenantId: string, input: FulfillmentQueueListInput = {}) => [...fulfillmentKeys.all, 'queue', tenantId, input] as const,
   inventory: (tenantId: string, input: FulfillmentInventoryListInput = {}) => [...fulfillmentKeys.all, 'inventory', tenantId, input] as const,
   alerts: (tenantId: string, input: FulfillmentAlertListInput = {}) => [...fulfillmentKeys.all, 'alerts', tenantId, input] as const,
+}
+
+export const tasksKeys = {
+  all: ['tasks'] as const,
+  list: (input: TaskListInput = undefined) => [...tasksKeys.all, 'list', input] as const,
+}
+
+export const wardsKeys = {
+  all: ['wards'] as const,
+  list: (input: WardsListInput = undefined) => [...wardsKeys.all, 'list', input] as const,
+}
+
+export const alertsKeys = {
+  all: ['alerts'] as const,
+  list: (input: AlertsListInput = undefined) => [...alertsKeys.all, 'list', input] as const,
 }

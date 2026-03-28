@@ -18,3 +18,10 @@ export function complianceListQueryOptions(runtime) {
         staleTime: 30_000,
     });
 }
+export function complianceSummaryQueryOptions(runtime, patientId) {
+    return queryOptions({
+        queryKey: complianceKeys.summary(patientId),
+        queryFn: () => runtime.compliance.summary(patientId),
+        staleTime: 30_000,
+    });
+}

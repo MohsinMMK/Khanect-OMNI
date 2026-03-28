@@ -5,7 +5,7 @@
  * No surface-local imports (no `zod`, no `@supabase/supabase-js`, etc.).
  */
 import { useSuspenseQuery } from '@tanstack/react-query';
-import { complianceListQueryOptions } from './query-options.js';
+import { complianceListQueryOptions, complianceSummaryQueryOptions } from './query-options.js';
 /**
  * Hook that returns compliance items using suspense.
  *
@@ -18,4 +18,7 @@ import { complianceListQueryOptions } from './query-options.js';
  */
 export function useComplianceListQuery(runtime) {
     return useSuspenseQuery(complianceListQueryOptions(runtime));
+}
+export function useComplianceSummaryQuery(runtime, patientId) {
+    return useSuspenseQuery(complianceSummaryQueryOptions(runtime, patientId));
 }

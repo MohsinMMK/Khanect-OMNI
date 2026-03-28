@@ -156,10 +156,43 @@ export function createMobileRuntime(deps: MobileRuntimeDeps): DataLayerRuntime {
       async list() {
         return []
       },
+      async summary(_patientId: string) {
+        // Stub — wired in Plan 32-02
+        return {
+          patient_id: _patientId,
+          display_name: '',
+          current_balance: 0,
+          total_invoiced: 0,
+          total_paid: 0,
+          invoices: [],
+          payments: [],
+          summary: '',
+          disclaimer: '',
+        }
+      },
     },
     compliance: {
       async list() {
         return []
+      },
+      async summary(_patientId: string) {
+        // Stub — wired in Plan 32-02
+        throw new Error('compliance.summary not yet wired on mobile. Implement in Plan 32-02.')
+      },
+    },
+    tasks: {
+      async list() {
+        return { data: [], total: 0, offset: 0, limit: 20 }
+      },
+    },
+    wards: {
+      async list() {
+        return { data: [], totalBeds: 0, occupiedBeds: 0, availableBeds: 0 }
+      },
+    },
+    alerts: {
+      async list() {
+        return { data: [], total: 0 }
       },
     },
     documents: {

@@ -18,3 +18,10 @@ export function billingListQueryOptions(runtime) {
         staleTime: 30_000,
     });
 }
+export function billingSummaryQueryOptions(runtime, patientId) {
+    return queryOptions({
+        queryKey: billingKeys.summary(patientId),
+        queryFn: () => runtime.billing.summary(patientId),
+        staleTime: 30_000,
+    });
+}

@@ -63,9 +63,11 @@ const mockRuntime = {
   },
   billing: {
     list: vi.fn().mockResolvedValue([]),
+    summary: vi.fn().mockResolvedValue({ patient_id: 'p1', invoices: [], payments: [] }),
   },
   compliance: {
     list: vi.fn().mockResolvedValue([]),
+    summary: vi.fn().mockResolvedValue({ patient_id: 'p1', consent: {}, dpdp: {}, abdm: {} }),
   },
   documents: {
     list: vi.fn().mockResolvedValue([]),
@@ -87,6 +89,15 @@ const mockRuntime = {
     listJobs: vi.fn().mockResolvedValue({ jobs: [] }),
     listAlerts: vi.fn().mockResolvedValue({ alerts: [] }),
     listHistory: vi.fn().mockResolvedValue({ items: [] }),
+  },
+  tasks: {
+    list: vi.fn().mockResolvedValue({ data: [], total: 0, offset: 0, limit: 20 }),
+  },
+  wards: {
+    list: vi.fn().mockResolvedValue({ data: [], totalBeds: 0, occupiedBeds: 0, availableBeds: 0 }),
+  },
+  alerts: {
+    list: vi.fn().mockResolvedValue({ data: [], total: 0 }),
   },
 }
 
@@ -271,5 +282,124 @@ describe('useTenantSessionQuery hook export', () => {
     // Key should be ['tenant', 'session'] — stable across calls
     expect(opts.queryKey).toEqual(['tenant', 'session'])
     expect(opts.staleTime).toBe(30_000)
+  })
+})
+
+// ---------------------------------------------------------------------------
+// Phase 32 new domain hook exports and query-option builders
+// ---------------------------------------------------------------------------
+
+describe('tasks hooks and query options (Phase 32)', () => {
+  it('useTasksListQuery is exported as a function from tasks hooks module', async () => {
+    const { useTasksListQuery } = await import('../tasks/hooks.js')
+    expect(typeof useTasksListQuery).toBe('function')
+  })
+
+  it('tasksListQueryOptions returns stable queryKey and queryFn', async () => {
+    const { tasksListQueryOptions } = await vi.importActual<{
+      tasksListQueryOptions: (
+        runtime: typeof mockRuntime,
+        input?: Record<string, unknown>,
+      ) => { queryKey: unknown[]; staleTime: number; queryFn: () => Promise<unknown> }
+    }>('../tasks/query-options.js')
+
+    const opts = tasksListQueryOptions(mockRuntime)
+    expect(opts.queryKey).toContain('tasks')
+    expect(opts.staleTime).toBe(30_000)
+    expect(typeof opts.queryFn).toBe('function')
+  })
+
+  it('tasksListQueryOptions queryFn delegates to runtime.tasks.list', async () => {
+    const { tasksListQueryOptions } = await vi.importActual<{
+      tasksListQueryOptions: (
+        runtime: typeof mockRuntime,
+      ) => { queryFn: () => Promise<unknown> }
+    }>('../tasks/query-options.js')
+
+    const opts = tasksListQueryOptions(mockRuntime)
+    await opts.queryFn()
+    expect(mockRuntime.tasks.list).toHaveBeenCalled()
+  })
+})
+
+describe('wards hooks and query options (Phase 32)', () => {
+  it('useWardsListQuery is exported as a function from wards hooks module', async () => {
+    const { useWardsListQuery } = await import('../wards/hooks.js')
+    expect(typeof useWardsListQuery).toBe('function')
+  })
+
+  it('wardsListQueryOptions returns stable queryKey and queryFn', async () => {
+    const { wardsListQueryOptions } = await vi.importActual<{
+      wardsListQueryOptions: (
+        runtime: typeof mockRuntime,
+      ) => { queryKey: unknown[]; staleTime: number; queryFn: () => Promise<unknown> }
+    }>('../wards/query-options.js')
+
+    const opts = wardsListQueryOptions(mockRuntime)
+    expect(opts.queryKey).toContain('wards')
+    expect(opts.staleTime).toBe(30_000)
+    expect(typeof opts.queryFn).toBe('function')
+  })
+})
+
+describe('alerts hooks and query options (Phase 32)', () => {
+  it('useAlertsListQuery is exported as a function from alerts hooks module', async () => {
+    const { useAlertsListQuery } = await import('../alerts/hooks.js')
+    expect(typeof useAlertsListQuery).toBe('function')
+  })
+
+  it('alertsListQueryOptions returns stable queryKey and queryFn', async () => {
+    const { alertsListQueryOptions } = await vi.importActual<{
+      alertsListQueryOptions: (
+        runtime: typeof mockRuntime,
+      ) => { queryKey: unknown[]; staleTime: number; queryFn: () => Promise<unknown> }
+    }>('../alerts/query-options.js')
+
+    const opts = alertsListQueryOptions(mockRuntime)
+    expect(opts.queryKey).toContain('alerts')
+    expect(opts.staleTime).toBe(30_000)
+    expect(typeof opts.queryFn).toBe('function')
+  })
+})
+
+describe('billing summary hook and query options (Phase 32)', () => {
+  it('useBillingSummaryQuery is exported as a function from billing hooks module', async () => {
+    const { useBillingSummaryQuery } = await import('../billing/hooks.js')
+    expect(typeof useBillingSummaryQuery).toBe('function')
+  })
+
+  it('billingSummaryQueryOptions returns stable queryKey with patientId', async () => {
+    const { billingSummaryQueryOptions } = await vi.importActual<{
+      billingSummaryQueryOptions: (
+        runtime: typeof mockRuntime,
+        patientId: string,
+      ) => { queryKey: unknown[]; staleTime: number; queryFn: () => Promise<unknown> }
+    }>('../billing/query-options.js')
+
+    const opts = billingSummaryQueryOptions(mockRuntime, 'patient-001')
+    expect(opts.queryKey).toContain('billing')
+    expect(opts.queryKey).toContain('patient-001')
+    expect(typeof opts.queryFn).toBe('function')
+  })
+})
+
+describe('compliance summary hook and query options (Phase 32)', () => {
+  it('useComplianceSummaryQuery is exported as a function from compliance hooks module', async () => {
+    const { useComplianceSummaryQuery } = await import('../compliance/hooks.js')
+    expect(typeof useComplianceSummaryQuery).toBe('function')
+  })
+
+  it('complianceSummaryQueryOptions returns stable queryKey with patientId', async () => {
+    const { complianceSummaryQueryOptions } = await vi.importActual<{
+      complianceSummaryQueryOptions: (
+        runtime: typeof mockRuntime,
+        patientId: string,
+      ) => { queryKey: unknown[]; staleTime: number; queryFn: () => Promise<unknown> }
+    }>('../compliance/query-options.js')
+
+    const opts = complianceSummaryQueryOptions(mockRuntime, 'patient-001')
+    expect(opts.queryKey).toContain('compliance')
+    expect(opts.queryKey).toContain('patient-001')
+    expect(typeof opts.queryFn).toBe('function')
   })
 })

@@ -25,10 +25,12 @@ export const staffKeys = {
 export const billingKeys = {
     all: ['billing'],
     list: () => [...billingKeys.all, 'list'],
+    summary: (patientId) => [...billingKeys.all, 'summary', patientId],
 };
 export const complianceKeys = {
     all: ['compliance'],
     list: () => [...complianceKeys.all, 'list'],
+    summary: (patientId) => [...complianceKeys.all, 'summary', patientId],
 };
 export const documentsKeys = {
     all: ['documents'],
@@ -44,4 +46,16 @@ export const fulfillmentKeys = {
     queue: (tenantId, input = {}) => [...fulfillmentKeys.all, 'queue', tenantId, input],
     inventory: (tenantId, input = {}) => [...fulfillmentKeys.all, 'inventory', tenantId, input],
     alerts: (tenantId, input = {}) => [...fulfillmentKeys.all, 'alerts', tenantId, input],
+};
+export const tasksKeys = {
+    all: ['tasks'],
+    list: (input = undefined) => [...tasksKeys.all, 'list', input],
+};
+export const wardsKeys = {
+    all: ['wards'],
+    list: (input = undefined) => [...wardsKeys.all, 'list', input],
+};
+export const alertsKeys = {
+    all: ['alerts'],
+    list: (input = undefined) => [...alertsKeys.all, 'list', input],
 };
