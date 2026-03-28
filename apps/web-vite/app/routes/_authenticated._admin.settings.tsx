@@ -1,10 +1,10 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { useMutation } from '@tanstack/react-query'
 import { useState } from 'react'
-import { useAppForm } from '~/components/forms/form-hook'
-import { FieldGroup } from '~/components/forms/field'
+import { useAppForm } from '../components/forms/form-hook'
+import { FieldGroup } from '../components/forms/field'
 import { UpdateProfileInputSchema } from '@khanect/data-layer'
-import { updateProfileServerFn, getProfileServerFn } from '~/lib/server-fns/settings'
+import { updateProfileServerFn, getProfileServerFn } from '../lib/server-fns/settings'
 
 export const Route = createFileRoute('/_authenticated/_admin/settings')({
   loader: async () => {

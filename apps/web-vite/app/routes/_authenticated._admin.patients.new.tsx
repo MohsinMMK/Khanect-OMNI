@@ -1,9 +1,9 @@
 import { createFileRoute, useNavigate } from '@tanstack/react-router'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { useAppForm } from '~/components/forms/form-hook'
-import { FieldGroup } from '~/components/forms/field'
+import { useAppForm } from '../components/forms/form-hook'
+import { FieldGroup } from '../components/forms/field'
 import { CreatePatientInputSchema, patientKeys } from '@khanect/data-layer'
-import { createPatientServerFn } from '~/lib/server-fns/patients'
+import { createPatientServerFn } from '../lib/server-fns/patients'
 
 // No loader needed for creation form
 export const Route = createFileRoute('/_authenticated/_admin/patients/new')({
@@ -35,12 +35,18 @@ function NewPatientPage() {
       emergency_contact: '',
     },
     validators: {
-      onChange: CreatePatientInputSchema,
+      // Use the Valibot schema directly for client-side validation.
+      // Type cast needed because the form's defaultValues include empty strings
+      // for optional fields while the schema expects undefined for absent values.
+      // Runtime behavior is correct: the schema validates as-is and produces
+      // field-level errors for required fields on touch.
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      onChange: CreatePatientInputSchema as any,
     },
     onSubmit: async ({ value }) => {
       // Strip empty optional strings before sending
       const cleaned = Object.fromEntries(
-        Object.entries(value).filter(([, v]) => v !== ''),
+        Object.entries(value).filter(([, val]) => val !== ''),
       )
       await mutation.mutateAsync(cleaned)
     },

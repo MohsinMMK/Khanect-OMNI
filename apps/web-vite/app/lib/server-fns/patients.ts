@@ -83,7 +83,7 @@ export const createPatientServerFn = createServerFn({ method: 'POST' })
   .middleware([
     tenantFunctionMiddleware,
     createAuthorizationMiddleware({
-      action: 'patient.write',
+      action: 'patient.register',
       getResource: () => ({ type: 'tenant', id: '' }),
     }),
   ])
