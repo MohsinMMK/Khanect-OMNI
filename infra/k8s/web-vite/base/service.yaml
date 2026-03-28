@@ -1,0 +1,15 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: web-vite
+  labels:
+    app: web-vite
+spec:
+  type: ClusterIP
+  selector:
+    app: web-vite
+  ports:
+    - port: 80
+      targetPort: 3000
+      protocol: TCP
+      name: http

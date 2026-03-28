@@ -1,0 +1,29 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: web-vite
+  annotations:
+    cert-manager.io/cluster-issuer: letsencrypt-prod
+    nginx.ingress.kubernetes.io/proxy-body-size: "50m"
+    nginx.ingress.kubernetes.io/proxy-read-timeout: "300"
+    nginx.ingress.kubernetes.io/proxy-send-timeout: "300"
+  labels:
+    app.kubernetes.io/component: ingress
+    app.kubernetes.io/part-of: khanect-omni
+spec:
+  ingressClassName: nginx
+  rules:
+    - host: web-vite.invalid
+      http:
+        paths:
+          - backend:
+              service:
+                name: web-vite
+                port:
+                  number: 80
+            path: /
+            pathType: Prefix
+  tls:
+    - hosts:
+        - web-vite.invalid
+      secretName: web-vite-tls

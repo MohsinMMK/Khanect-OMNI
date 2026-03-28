@@ -2,9 +2,9 @@
 gsd_state_version: 1.0
 milestone: v3.0
 milestone_name: TanStack Start Migration + Mobile v2
-status: executing
+status: completed
 stopped_at: Completed 32-05-PLAN.md
-last_updated: "2026-03-29T02:44:11.353Z"
+last_updated: "2026-03-28T23:14:55.060Z"
 progress:
   total_phases: 11
   completed_phases: 8
@@ -23,8 +23,8 @@ See: .planning/PROJECT.md (updated 2026-03-27)
 
 ## Current Position
 
-Phase: 34 (production-deploy) — EXECUTING
-Plan: 2 of 6
+Phase: 34
+Plan: Not started
 Previous: 32 (mobile-data-alignment) — COMPLETE (Plan 05 of 05)
 Foundation: 24 (vite-plus-foundation) — COMPLETE (Plan 01 of 01)
 
@@ -46,11 +46,11 @@ Foundation: 24 (vite-plus-foundation) — COMPLETE (Plan 01 of 01)
 | **Nyquist validation** | ✅ 33-VALIDATION.md (compliant) |
 | **UAT completed** | ✅ 33-UAT.md (11/11 passed) |
 
-**Next:** Phase 34 — Production Deploy (Context gathered, ready for planning)
+**Next:** Phase 35 — Mobile Navigation v2
 
 ## Phase 34 — REVIEWED ⚠️
 
-**Status:** Executing Phase 34 — Plan 05 Complete ✅
+**Status:** Milestone complete
 **Goal:** Deploy migrated web-vite to production on DOKS
 
 **Review Summary:**
@@ -67,14 +67,14 @@ Foundation: 24 (vite-plus-foundation) — COMPLETE (Plan 01 of 01)
 | Validation | Staging gate before production |
 
 **Plans Created:**
-| Plan | Wave | Focus |
-|------|------|-------|
-| 34-PLAN-01 | 1 | Containerization (Dockerfile) |
-| 34-PLAN-04 | 2 | Health endpoints (/api/health, /api/ready) |
-| 34-PLAN-02 | 2 | K8s base manifests |
-| 34-PLAN-03 | 2 | K8s overlays (staging/production) |
-| 34-PLAN-05 | 3 | CI/CD workflows |
-| 34-PLAN-06 | 4 | Validation & cutover |
+| Plan | Wave | Focus | Status |
+|------|------|-------|--------|
+| 34-PLAN-01 | 1 | Containerization (Dockerfile) | ✅ Complete |
+| 34-PLAN-04 | 2 | Health endpoints (/api/health, /api/ready) | ✅ Complete |
+| 34-PLAN-02 | 2 | K8s base manifests | ✅ Complete |
+| 34-PLAN-03 | 2 | K8s overlays (staging/production) | ✅ Complete |
+| 34-PLAN-05 | 3 | CI/CD workflows | ✅ Complete |
+| 34-PLAN-06 | 4 | Validation & cutover | ✅ Complete |
 
 **Artifacts:**
 
@@ -105,6 +105,7 @@ Foundation: 24 (vite-plus-foundation) — COMPLETE (Plan 01 of 01)
 | Summary document | ✅ `34-01-SUMMARY.md` |
 
 **Key Features:**
+
 - 4-stage build (base, deps, builder, runner) with node:20-alpine
 - pnpm@10.12.1 with corepack for reproducible builds
 - DPDP-compliant: No ARG instructions (runtime env injection only)
@@ -112,6 +113,7 @@ Foundation: 24 (vite-plus-foundation) — COMPLETE (Plan 01 of 01)
 - Excludes mobile apps and backend services from build context
 
 **Commits:**
+
 - `8d1a0df9d` — chore(docker): optimize .dockerignore for web-vite builds
 - `<hash>` — feat(infra): add multi-stage Dockerfile for web-vite
 - `1cc4d338a` — docs(34-01): add summary for containerization plan
@@ -133,12 +135,14 @@ Foundation: 24 (vite-plus-foundation) — COMPLETE (Plan 01 of 01)
 | Summary document | ✅ `34-03-SUMMARY.md` |
 
 **Key Features:**
+
 - Staging: 1 replica, production: 2 replicas
 - Zero-downtime RollingUpdate strategy in production (maxUnavailable: 0)
 - Environment-specific TLS secrets (web-vite-staging-tls, web-vite-production-tls)
 - Image tag placeholder (sha-required) for CI/CD updates
 
 **Commits:**
+
 - `d2c8e1b12` — feat(infra): add staging Kustomize overlay for web-vite
 - `cc10ad523` — feat(infra): add production Kustomize overlay for web-vite
 
@@ -157,6 +161,7 @@ Foundation: 24 (vite-plus-foundation) — COMPLETE (Plan 01 of 01)
 | Summary document | ✅ `34-02-SUMMARY.md` |
 
 **Key Features:**
+
 - Replicas: 2 for baseline high availability
 - Health probes: `/api/health` endpoint (from Plan 34-04)
 - Resources: 200m/512Mi requests, 1/1Gi limits
@@ -164,6 +169,7 @@ Foundation: 24 (vite-plus-foundation) — COMPLETE (Plan 01 of 01)
 - Kustomize base with common labels for resource identification
 
 **Commits:**
+
 - `TBD` — feat(infra): add K8s base manifests for web-vite deployment
 
 ### Plan 34-04 Complete ✅
@@ -180,6 +186,7 @@ Foundation: 24 (vite-plus-foundation) — COMPLETE (Plan 01 of 01)
 | Summary document | ✅ `34-04-SUMMARY.md` |
 
 **Key Features:**
+
 - Nitro server routes for TanStack Start compatibility
 - /api/health - Liveness probe (status, timestamp, uptime)
 - /api/ready - Readiness probe with env var validation
@@ -187,6 +194,7 @@ Foundation: 24 (vite-plus-foundation) — COMPLETE (Plan 01 of 01)
 - Also fixed pre-existing type error in data-layer
 
 **Commits:**
+
 - `6f21e474a` — feat(health): add basic health endpoint for liveness probes
 - `44b7467c2` — feat(health): add readiness endpoint with dependency checks
 - `29492d821` — feat(health): implement health check endpoints with Nitro server routes
@@ -204,6 +212,7 @@ Foundation: 24 (vite-plus-foundation) — COMPLETE (Plan 01 of 01)
 | Summary document | ✅ `34-05-SUMMARY.md` |
 
 **Key Features:**
+
 - Staging: Automatic deploy on web-vite changes with CI gate
 - Production: Manual trigger with image tag verification
 - Environment sync: Manual workflow for K8s secret management
@@ -212,6 +221,7 @@ Foundation: 24 (vite-plus-foundation) — COMPLETE (Plan 01 of 01)
 - Rollback command output on production deploys
 
 **Commits:**
+
 - `6b74629f6` — feat(cicd): add web-vite staging deployment workflow
 - `412bdd6a7` — feat(cicd): add web-vite production deployment workflow
 - `0b50e73de` — feat(cicd): add web-vite environment sync workflow
