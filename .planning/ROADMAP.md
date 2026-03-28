@@ -242,7 +242,7 @@ Plans:
 
 Plans:
 - [x] 32-01-PLAN.md - shared contract and hook foundation for mobile-backed domains
-- [ ] 32-02-PLAN.md - runtime wiring and reusable mobile query-client foundation
+- [x] 32-02-PLAN.md - runtime wiring and reusable mobile query-client foundation
 - [ ] 32-03-PLAN.md - patient mobile billing/compliance migration
 - [ ] 32-04-PLAN.md - staff mobile rounds/tasks/alerts/patient-chart migration and sync bridge
 - [ ] 32-05-PLAN.md - verification, docs sync, and phase closeout
@@ -261,7 +261,7 @@ Plans:
 | 25 | v3.0 | 4/4 | Complete    | 2026-03-26 |
 | 26 | v3.0 | 9/9 | Complete | 2026-03-27 |
 | 27-31 | v3.0 | 22/22 | Complete | 2026-03-28 |
-| 32 | v3.0 | 1/5 | In Progress|  |
+| 32 | v3.0 | 2/5 | In Progress|  |
 | 33-37 | v3.0 | 0/? | Not started | - |
 
 
