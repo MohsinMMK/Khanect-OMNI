@@ -48,25 +48,25 @@ Foundation: 24 (vite-plus-foundation) — COMPLETE (Plan 01 of 01)
 
 **Next:** Phase 35 — Mobile Navigation v2
 
-## Phase 34 — REVIEWED ⚠️
+## Phase 34 — COMPLETE ✅ (Risks Eliminated)
 
-**Status:** Milestone complete
+**Status:** Milestone complete — All P0 risks mitigated
 **Goal:** Deploy migrated web-vite to production on DOKS
 
 **Review Summary:**
 
 - Reviewers: Gemini CLI, Codex CLI
-- Consensus: Plans are infrastructure-complete but rollout-incomplete
-- Risk Level: HIGH (before addressing P0 concerns) → MEDIUM (after)
+- Original Risk Level: HIGH
+- **Current Risk Level: MEDIUM** ✅ (All P0 concerns addressed)
 
 | Decision | Value |
 |----------|-------|
 | Build Strategy | SSR on Kubernetes using Vinxi |
 | Environment | DPDP-strict — all runtime via K8s |
-| Domain | Direct cutover (omni.khanect.com) |
-| Validation | Staging gate before production |
+| Domain | Blue/green cutover (zero-downtime) |
+| Validation | Staging gate + auth compatibility + deep readiness |
 
-**Plans Created:**
+**Plans Completed (10 total):**
 | Plan | Wave | Focus | Status |
 |------|------|-------|--------|
 | 34-PLAN-01 | 1 | Containerization (Dockerfile) | ✅ Complete |
@@ -75,6 +75,19 @@ Foundation: 24 (vite-plus-foundation) — COMPLETE (Plan 01 of 01)
 | 34-PLAN-03 | 2 | K8s overlays (staging/production) | ✅ Complete |
 | 34-PLAN-05 | 3 | CI/CD workflows | ✅ Complete |
 | 34-PLAN-06 | 4 | Validation & cutover | ✅ Complete |
+| **34-PLAN-07** | **5** | **Blue/green deployment** | ✅ **Gap Closed** |
+| **34-PLAN-08** | **5** | **Deep readiness checks** | ✅ **Gap Closed** |
+| **34-PLAN-09** | **5** | **Runtime config API** | ✅ **Gap Closed** |
+| **34-PLAN-10** | **5** | **Auth compatibility** | ✅ **Gap Closed** |
+
+**Gap Closure Summary:**
+
+| P0 Concern | Mitigation | Artifact |
+|------------|------------|----------|
+| Direct cutover risk | Blue/green deployment | `blue-green-cutover.sh` + canary ingress |
+| Shallow readiness | Supabase connectivity check | Enhanced `/api/ready` with 3s timeout |
+| Runtime config | Server-side config API | `/api/config` + client loader |
+| Auth compatibility | Validation checklist + tests | `auth-compatibility-web-vite.md` + verify script |
 
 **Artifacts:**
 
@@ -82,16 +95,9 @@ Foundation: 24 (vite-plus-foundation) — COMPLETE (Plan 01 of 01)
 - `34-DISCUSSION-LOG.md` — Decision audit trail
 - `34-RESEARCH.md` — TanStack Start deployment patterns
 - `34-REVIEWS.md` — Cross-AI review feedback
-
-**P0 Concerns to Address:**
-| Concern | Impact | Suggested Fix |
-|---------|--------|---------------|
-| Direct cutover risk | Downtime if issues occur | Blue/green ingress switch |
-| Shallow readiness checks | Pod ready but can't connect to DB | Add Supabase connectivity check |
-| Runtime config for browser | Vite may bundle env at build | Runtime config API endpoint |
-| Auth/session compatibility | Login/session breaks | Auth validation checklist |
-
-**Next step:** `/gsd:plan-phase 34 --reviews` to incorporate feedback, OR proceed with awareness of risks
+- `34-GAP-CLOSURE.md` — P0 risk mitigation summary
+- `34-VALIDATION.md` — 9-dimension validation (includes auth)
+- `34-SUMMARY.md` — Phase closeout
 
 ### Plan 34-01 Complete ✅
 
