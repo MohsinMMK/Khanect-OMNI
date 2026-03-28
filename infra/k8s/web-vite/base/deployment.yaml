@@ -41,13 +41,18 @@ spec:
             limits:
               cpu: "1"
               memory: 1Gi
+          # Readiness probe checks:
+          # 1. Required env vars present (SUPABASE_URL, SUPABASE_ANON_KEY)
+          # 2. Supabase connectivity (3s timeout)
+          # 3. Backend API connectivity (warning only)
+          # Returns 503 if critical checks fail - pod receives no traffic
           readinessProbe:
             httpGet:
               path: /api/ready
               port: 3000
-            initialDelaySeconds: 5
+            initialDelaySeconds: 10  # Increased to allow for connectivity checks
             periodSeconds: 10
-            timeoutSeconds: 5
+            timeoutSeconds: 5        # Must be > endpoint's 3s timeout + buffer
             failureThreshold: 3
           livenessProbe:
             httpGet:
