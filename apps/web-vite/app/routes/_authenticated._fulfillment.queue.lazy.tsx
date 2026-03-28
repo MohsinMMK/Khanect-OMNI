@@ -1,15 +1,20 @@
 import { createLazyFileRoute } from '@tanstack/react-router'
 import { useSuspenseQuery } from '@tanstack/react-query'
-import { fulfillmentQueueQueryOptions } from '../lib/server-fns/fulfillment'
+import { fulfillmentQueueQueryOptions, useTenantSessionQuery } from '@khanect/data-layer'
 import { ClipboardText, CheckCircle, Clock, User, Plus, Funnel } from '@phosphor-icons/react'
 import { useState } from 'react'
+import { createWebRuntime } from '../lib/data-layer/runtime'
+
+const webRuntime = createWebRuntime()
 
 export const Route = createLazyFileRoute('/_authenticated/_fulfillment/queue')({
   component: FulfillmentQueuePage,
 })
 
 function FulfillmentQueuePage() {
-  const { data: queueResult } = useSuspenseQuery(fulfillmentQueueQueryOptions)
+  const sessionQuery = useTenantSessionQuery(webRuntime)
+  const tenantId = sessionQuery.data?.tenantId ?? ''
+  const { data: queueResult } = useSuspenseQuery(fulfillmentQueueQueryOptions(webRuntime, tenantId))
   const [filterStatus, setFilterStatus] = useState<string>('all')
 
   const filteredItems = queueResult.items.filter((item) => {

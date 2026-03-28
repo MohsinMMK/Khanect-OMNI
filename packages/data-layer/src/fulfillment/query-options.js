@@ -19,30 +19,30 @@ export function fulfillmentBoardQueryOptions(runtime, tenantId) {
 /**
  * Returns TanStack Query options for fetching the fulfillment queue.
  */
-export function fulfillmentQueueQueryOptions(runtime, tenantId) {
+export function fulfillmentQueueQueryOptions(runtime, tenantId, input = {}) {
     return queryOptions({
-        queryKey: fulfillmentKeys.queue(tenantId),
-        queryFn: () => runtime.fulfillment.listQueue(tenantId),
+        queryKey: fulfillmentKeys.queue(tenantId, input),
+        queryFn: () => runtime.fulfillment.listQueue(tenantId, input),
         staleTime: 30_000,
     });
 }
 /**
  * Returns TanStack Query options for fetching inventory items.
  */
-export function fulfillmentInventoryQueryOptions(runtime, tenantId) {
+export function fulfillmentInventoryQueryOptions(runtime, tenantId, input = {}) {
     return queryOptions({
-        queryKey: fulfillmentKeys.inventory(tenantId),
-        queryFn: () => runtime.fulfillment.listInventory(tenantId),
+        queryKey: fulfillmentKeys.inventory(tenantId, input),
+        queryFn: () => runtime.fulfillment.listInventory(tenantId, input),
         staleTime: 60_000,
     });
 }
 /**
  * Returns TanStack Query options for fetching fulfillment alerts.
  */
-export function fulfillmentAlertsQueryOptions(runtime, tenantId) {
+export function fulfillmentAlertsQueryOptions(runtime, tenantId, input = {}) {
     return queryOptions({
-        queryKey: fulfillmentKeys.alerts(tenantId),
-        queryFn: () => runtime.fulfillment.listAlerts(tenantId),
+        queryKey: fulfillmentKeys.alerts(tenantId, input),
+        queryFn: () => runtime.fulfillment.listAlerts(tenantId, input),
         staleTime: 30_000,
     });
 }

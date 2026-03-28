@@ -1,9 +1,9 @@
 ---
 phase: 30
 slug: data-tables-virtualization
-status: draft
+status: complete
 nyquist_compliant: true
-wave_0_complete: false
+wave_0_complete: true
 created: 2026-03-28
 ---
 
@@ -38,23 +38,31 @@ created: 2026-03-28
 
 | Task ID | Plan | Wave | Requirement | Test Type | Automated Command | File Exists | Status |
 |---------|------|------|-------------|-----------|-------------------|-------------|--------|
-| 30-01-01 | 01 | 1 | TABLE-01 | contract + unit | `pnpm --filter @khanect/data-layer test && pnpm --filter @khanect/web-vite exec vitest run app/lib/server-fns/table-data.test.ts` | Planned in Plan 01 | ⬜ pending |
-| 30-02-01 | 02 | 2 | TABLE-01 | route-source unit | `pnpm --filter @khanect/web-vite exec vitest run app/routes/__tests__/phase-30-admin-provider-tables.test.ts` | Planned in Plan 02 | ⬜ pending |
-| 30-03-01 | 03 | 2 | TABLE-01 | route-source unit | `pnpm --filter @khanect/web-vite exec vitest run app/routes/__tests__/phase-30-platform-tables.test.ts` | Planned in Plan 03 | ⬜ pending |
-| 30-04-01 | 04 | 2 | TABLE-01 | route-source unit | `pnpm --filter @khanect/web-vite exec vitest run app/routes/__tests__/phase-30-facilities-fulfillment-tables.test.ts` | Planned in Plan 04 | ⬜ pending |
-| 30-05-01 | 05 | 3 | TABLE-01 | integration + verification | `pnpm nx run-many -t lint,typecheck,test,build --all` | Planned in Plan 05 | ⬜ pending |
+| 30-01-01 | 01 | 1 | TABLE-01 | contract + unit | `pnpm --filter @khanect/data-layer test && pnpm --filter @khanect/web-vite exec vitest run app/lib/server-fns/table-data.test.ts` | Completed in Plan 01 | ✅ green |
+| 30-02-01 | 02 | 2 | TABLE-01 | route-source unit | `pnpm --filter @khanect/web-vite exec vitest run app/routes/__tests__/phase-30-admin-provider-tables.test.ts` | Completed in Plan 02 | ✅ green |
+| 30-03-01 | 03 | 2 | TABLE-01 | route-source unit | `pnpm --filter @khanect/web-vite exec vitest run app/routes/__tests__/phase-30-platform-tables.test.ts` | Completed in Plan 03 | ✅ green |
+| 30-04-01 | 04 | 2 | TABLE-01 | route-source unit | `pnpm --filter @khanect/web-vite exec vitest run app/routes/__tests__/phase-30-facilities-fulfillment-tables.test.ts` | Completed in Plan 04 | ✅ green |
+| 30-05-01 | 05 | 3 | TABLE-01 | integration + verification | `pnpm nx run-many -t lint,typecheck,test,build --all` | Completed in Plan 05 | ✅ green |
 
 *Status: ⬜ pending · ✅ green · ❌ red · ⚠️ flaky*
 
 ---
 
+## Final Plan Split
+
+- Plan 30-01: foundation and shared table-state plumbing
+- Plan 30-02: admin/provider table screens
+- Plan 30-03: platform table screens
+- Plan 30-04: facilities and fulfillment table screens
+- Plan 30-05: verification and closeout
+
 ## Wave 0 Requirements
 
-- [ ] `packages/data-layer/src/contracts/table.ts` — shared table-state contract and page-info shape
-- [ ] `packages/ui/src/components/table.tsx` — shared table primitive for desktop routes
-- [ ] `packages/ui/src/components/card.tsx` — card shell for narrow-screen expandable rows
-- [ ] `packages/ui/src/components/skeleton.tsx` — loading states for table shells and cards
-- [ ] `apps/web-vite/app/lib/server-fns/table-data.test.ts` — shared server-fn contract coverage for list inputs and page info
+- [x] `packages/data-layer/src/contracts/table.ts` — shared table-state contract and page-info shape
+- [x] `packages/ui/src/components/table.tsx` — shared table primitive for desktop routes
+- [x] `packages/ui/src/components/card.tsx` — card shell for narrow-screen expandable rows
+- [x] `packages/ui/src/components/skeleton.tsx` — loading states for table shells and cards
+- [x] `apps/web-vite/app/lib/server-fns/table-data.test.ts` — shared server-fn contract coverage for list inputs and page info
 
 ---
 
@@ -71,11 +79,11 @@ created: 2026-03-28
 
 ## Validation Sign-Off
 
-- [ ] All tasks have explicit automated verify or Wave 0 dependencies
-- [ ] Sampling continuity: no 3 consecutive tasks without automated verify
-- [ ] Wave 0 covers all missing references
-- [ ] No watch-mode flags
-- [ ] Feedback latency < 120s for targeted checks
-- [ ] `nyquist_compliant: true` set in frontmatter
+- [x] All tasks have explicit automated verify or Wave 0 dependencies
+- [x] Sampling continuity: no 3 consecutive tasks without automated verify
+- [x] Wave 0 covers all missing references
+- [x] No watch-mode flags
+- [x] Feedback latency < 120s for targeted checks
+- [x] `nyquist_compliant: true` set in frontmatter
 
-**Approval:** pending
+**Approval:** passed

@@ -16,8 +16,8 @@ import { patientsListQueryOptions, patientDetailQueryOptions } from './query-opt
  * const { data } = usePatientsListQuery(runtime)
  * ```
  */
-export function usePatientsListQuery(runtime) {
-    return useSuspenseQuery(patientsListQueryOptions(runtime));
+export function usePatientsListQuery(runtime, input = {}) {
+    return useSuspenseQuery(patientsListQueryOptions(runtime, input));
 }
 /**
  * Hook that returns a single patient by ID.

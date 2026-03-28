@@ -16,6 +16,6 @@ import { staffListQueryOptions } from './query-options.js';
  * const { data } = useStaffListQuery(runtime)
  * ```
  */
-export function useStaffListQuery(runtime) {
-    return useSuspenseQuery(staffListQueryOptions(runtime));
+export function useStaffListQuery(runtime, input = {}) {
+    return useSuspenseQuery(staffListQueryOptions(runtime, input));
 }

@@ -1,6 +1,11 @@
 import * as v from 'valibot'
+import {
+  TablePaginationInputSchema,
+  TableSortDirectionSchema,
+} from './table.js'
 
 const UuidSchema = v.pipe(v.string(), v.uuid())
+const OptionalSearchSchema = v.optional(v.pipe(v.string(), v.minLength(1)))
 
 export const FacilitiesJobStatusSchema = v.picklist([
   'pending',
@@ -41,27 +46,42 @@ export const FacilitiesAlertSchema = v.object({
   resolved: v.boolean(),
 })
 
-export const FacilitiesJobListInputSchema = v.object({
+const FacilitiesJobListFieldsSchema = v.object({
+  search: OptionalSearchSchema,
+  sortBy: v.optional(v.picklist(['createdAt', 'dueAt', 'priority', 'status'] as const)),
+  sortDirection: v.optional(TableSortDirectionSchema),
   status: v.optional(v.array(FacilitiesJobStatusSchema)),
   priority: v.optional(v.array(FacilitiesJobPrioritySchema)),
   assignedTo: v.optional(UuidSchema),
-  limit: v.optional(v.pipe(v.number(), v.minValue(1), v.maxValue(200))),
-  offset: v.optional(v.pipe(v.number(), v.minValue(0))),
 })
+export const FacilitiesJobListInputSchema = v.intersect([
+  TablePaginationInputSchema,
+  FacilitiesJobListFieldsSchema,
+])
 
-export const FacilitiesAlertListInputSchema = v.object({
+const FacilitiesAlertListFieldsSchema = v.object({
+  search: OptionalSearchSchema,
+  sortBy: v.optional(v.picklist(['createdAt', 'severity', 'resolved'] as const)),
+  sortDirection: v.optional(TableSortDirectionSchema),
   severity: v.optional(v.array(FacilitiesAlertSeveritySchema)),
   resolved: v.optional(v.boolean()),
-  limit: v.optional(v.pipe(v.number(), v.minValue(1), v.maxValue(200))),
-  offset: v.optional(v.pipe(v.number(), v.minValue(0))),
 })
+export const FacilitiesAlertListInputSchema = v.intersect([
+  TablePaginationInputSchema,
+  FacilitiesAlertListFieldsSchema,
+])
 
-export const FacilitiesHistoryListInputSchema = v.object({
+const FacilitiesHistoryListFieldsSchema = v.object({
+  search: OptionalSearchSchema,
+  sortBy: v.optional(v.picklist(['createdAt', 'title', 'priority'] as const)),
+  sortDirection: v.optional(TableSortDirectionSchema),
   from: v.optional(v.string()),
   to: v.optional(v.string()),
-  limit: v.optional(v.pipe(v.number(), v.minValue(1), v.maxValue(200))),
-  offset: v.optional(v.pipe(v.number(), v.minValue(0))),
 })
+export const FacilitiesHistoryListInputSchema = v.intersect([
+  TablePaginationInputSchema,
+  FacilitiesHistoryListFieldsSchema,
+])
 
 export const parseFacilitiesJob = v.parser(FacilitiesJobSchema)
 export const safeParseFacilitiesJob = (input: unknown) =>

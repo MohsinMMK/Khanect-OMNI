@@ -15,18 +15,18 @@ export function useFulfillmentBoardQuery(runtime, tenantId) {
 /**
  * Hook that returns the fulfillment queue items.
  */
-export function useFulfillmentQueueQuery(runtime, tenantId) {
-    return useSuspenseQuery(fulfillmentQueueQueryOptions(runtime, tenantId));
+export function useFulfillmentQueueQuery(runtime, tenantId, input = {}) {
+    return useSuspenseQuery(fulfillmentQueueQueryOptions(runtime, tenantId, input));
 }
 /**
  * Hook that returns inventory items.
  */
-export function useFulfillmentInventoryQuery(runtime, tenantId) {
-    return useSuspenseQuery(fulfillmentInventoryQueryOptions(runtime, tenantId));
+export function useFulfillmentInventoryQuery(runtime, tenantId, input = {}) {
+    return useSuspenseQuery(fulfillmentInventoryQueryOptions(runtime, tenantId, input));
 }
 /**
  * Hook that returns fulfillment alerts.
  */
-export function useFulfillmentAlertsQuery(runtime, tenantId) {
-    return useSuspenseQuery(fulfillmentAlertsQueryOptions(runtime, tenantId));
+export function useFulfillmentAlertsQuery(runtime, tenantId, input = {}) {
+    return useSuspenseQuery(fulfillmentAlertsQueryOptions(runtime, tenantId, input));
 }

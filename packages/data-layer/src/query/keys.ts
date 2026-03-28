@@ -1,5 +1,16 @@
 import type { ScheduleWindowInput } from '../contracts/schedule.js'
-import type { FacilitiesJobListInput, FacilitiesAlertListInput, FacilitiesHistoryListInput } from '../contracts/facilities.js'
+import type {
+  FacilitiesJobListInput,
+  FacilitiesAlertListInput,
+  FacilitiesHistoryListInput,
+} from '../contracts/facilities.js'
+import type { PatientListInput } from '../contracts/patients.js'
+import type { StaffListInput } from '../contracts/staff.js'
+import type {
+  FulfillmentQueueListInput,
+  FulfillmentInventoryListInput,
+  FulfillmentAlertListInput,
+} from '../contracts/fulfillment.js'
 
 export const tenantKeys = {
   all: ['tenant'] as const,
@@ -21,13 +32,13 @@ export const facilitiesKeys = {
 
 export const patientKeys = {
   all: ['patients'] as const,
-  list: () => [...patientKeys.all, 'list'] as const,
+  list: (input: PatientListInput = {}) => [...patientKeys.all, 'list', input] as const,
   detail: (id: string) => [...patientKeys.all, 'detail', id] as const,
 }
 
 export const staffKeys = {
   all: ['staff'] as const,
-  list: () => [...staffKeys.all, 'list'] as const,
+  list: (input: StaffListInput = {}) => [...staffKeys.all, 'list', input] as const,
 }
 
 export const billingKeys = {
@@ -53,7 +64,7 @@ export const statisticsKeys = {
 export const fulfillmentKeys = {
   all: ['fulfillment'] as const,
   board: (tenantId: string) => [...fulfillmentKeys.all, 'board', tenantId] as const,
-  queue: (tenantId: string) => [...fulfillmentKeys.all, 'queue', tenantId] as const,
-  inventory: (tenantId: string) => [...fulfillmentKeys.all, 'inventory', tenantId] as const,
-  alerts: (tenantId: string) => [...fulfillmentKeys.all, 'alerts', tenantId] as const,
+  queue: (tenantId: string, input: FulfillmentQueueListInput = {}) => [...fulfillmentKeys.all, 'queue', tenantId, input] as const,
+  inventory: (tenantId: string, input: FulfillmentInventoryListInput = {}) => [...fulfillmentKeys.all, 'inventory', tenantId, input] as const,
+  alerts: (tenantId: string, input: FulfillmentAlertListInput = {}) => [...fulfillmentKeys.all, 'alerts', tenantId, input] as const,
 }

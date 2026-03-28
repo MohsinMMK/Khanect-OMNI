@@ -4,6 +4,13 @@ import { createWebRuntime } from '../lib/data-layer/runtime'
 
 // Singleton runtime for route loaders
 const webRuntime = createWebRuntime()
+const defaultScheduleInput = {
+  ...getTodayWindow(),
+  sortBy: 'scheduledAt' as const,
+  sortDirection: 'asc' as const,
+  limit: 50,
+  offset: 0,
+}
 
 // Helper to get today's window
 function getTodayWindow() {
@@ -18,9 +25,8 @@ function getTodayWindow() {
 export const Route = createFileRoute('/_authenticated/_admin/schedule')({
   loader: async ({ context }) => {
     // Per D-08: prefetch via queryClient.ensureQueryData
-    const window = getTodayWindow()
     await context.queryClient.ensureQueryData(
-      scheduleWindowQueryOptions(webRuntime, window)
+      scheduleWindowQueryOptions(webRuntime, defaultScheduleInput)
     )
   },
 })

@@ -10,6 +10,7 @@
  */
 
 import { createRequestSupabaseServerClient } from '../supabase/request.server'
+import type { ScheduleWindowInput } from '@khanect/data-layer'
 
 // ---------------------------------------------------------------------------
 // Row types (internal)
@@ -150,8 +151,7 @@ export interface ScheduleWindowParams {
   tenantId: string
   profileId: string
   role: string | null | undefined
-  from: Date
-  to: Date
+  input: ScheduleWindowInput
 }
 
 export interface SetScheduleEventStatusParams {
@@ -174,8 +174,7 @@ export async function fetchTenantScheduleWindow({
   tenantId,
   profileId,
   role,
-  from,
-  to,
+  input,
 }: ScheduleWindowParams): Promise<ScheduleWindowResult> {
   if (!tenantId) {
     throw new Error('tenantId is required for schedule queries')
@@ -183,10 +182,17 @@ export async function fetchTenantScheduleWindow({
 
   const supabase = await createRequestSupabaseServerClient()
   const normalizedRole = normalizeRole(role)
+  const from = new Date(input.from)
+  const to = new Date(input.to)
   const windowStart = startOfDay(from)
   const windowEnd = new Date(to)
   const startIso = windowStart.toISOString()
   const endIso = windowEnd.toISOString()
+  const search = input.search?.trim().toLowerCase() ?? ''
+  const sortBy = input.sortBy ?? 'scheduledAt'
+  const sortDirection = input.sortDirection ?? 'asc'
+  const limit = input.limit ?? 300
+  const offset = input.offset ?? 0
   const warnings: string[] = []
 
   let appointmentRows: AppointmentRow[] = []
@@ -289,8 +295,39 @@ export async function fetchTenantScheduleWindow({
     return a.startTime.localeCompare(b.startTime)
   })
 
+  const filteredEvents = search
+    ? events.filter((event) =>
+        [event.patientName ?? '', event.reason ?? '', event.notes ?? '']
+          .map((value) => value.toLowerCase())
+          .some((value) => value.includes(search)),
+      )
+    : events
+
+  const sortedEvents = [...filteredEvents].sort((a, b) => {
+    const direction = sortDirection === 'desc' ? -1 : 1
+    const left =
+      sortBy === 'status'
+        ? a.status
+        : sortBy === 'patientName'
+          ? a.patientName ?? ''
+          : sortBy === 'reason'
+            ? a.reason ?? ''
+            : a.scheduledAt
+    const right =
+      sortBy === 'status'
+        ? b.status
+        : sortBy === 'patientName'
+          ? b.patientName ?? ''
+          : sortBy === 'reason'
+            ? b.reason ?? ''
+            : b.scheduledAt
+    return left.localeCompare(right) * direction
+  })
+
+  const pagedEvents = sortedEvents.slice(offset, offset + limit)
+
   return {
-    events,
+    events: pagedEvents,
     warning: warnings.length > 0 ? 'Some schedule data could not be loaded.' : null,
   }
 }
@@ -401,4 +438,3 @@ export async function setTenantScheduleEventStatus({
     throw new Error(`Failed to update appointment status: ${error.message}`)
   }
 }
-

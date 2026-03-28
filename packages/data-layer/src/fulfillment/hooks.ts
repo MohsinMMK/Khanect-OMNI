@@ -16,6 +16,11 @@ import type {
   FulfillmentInventoryResult,
   FulfillmentAlertsResult,
 } from '../contracts/fulfillment.js'
+import type {
+  FulfillmentQueueListInput,
+  FulfillmentInventoryListInput,
+  FulfillmentAlertListInput,
+} from '../contracts/fulfillment.js'
 import {
   fulfillmentBoardQueryOptions,
   fulfillmentQueueQueryOptions,
@@ -39,8 +44,9 @@ export function useFulfillmentBoardQuery(
 export function useFulfillmentQueueQuery(
   runtime: DataLayerRuntime,
   tenantId: string,
+  input: FulfillmentQueueListInput = {},
 ): UseSuspenseQueryResult<FulfillmentQueueResult> {
-  return useSuspenseQuery(fulfillmentQueueQueryOptions(runtime, tenantId))
+  return useSuspenseQuery(fulfillmentQueueQueryOptions(runtime, tenantId, input))
 }
 
 /**
@@ -49,8 +55,9 @@ export function useFulfillmentQueueQuery(
 export function useFulfillmentInventoryQuery(
   runtime: DataLayerRuntime,
   tenantId: string,
+  input: FulfillmentInventoryListInput = {},
 ): UseSuspenseQueryResult<FulfillmentInventoryResult> {
-  return useSuspenseQuery(fulfillmentInventoryQueryOptions(runtime, tenantId))
+  return useSuspenseQuery(fulfillmentInventoryQueryOptions(runtime, tenantId, input))
 }
 
 /**
@@ -59,6 +66,7 @@ export function useFulfillmentInventoryQuery(
 export function useFulfillmentAlertsQuery(
   runtime: DataLayerRuntime,
   tenantId: string,
+  input: FulfillmentAlertListInput = {},
 ): UseSuspenseQueryResult<FulfillmentAlertsResult> {
-  return useSuspenseQuery(fulfillmentAlertsQueryOptions(runtime, tenantId))
+  return useSuspenseQuery(fulfillmentAlertsQueryOptions(runtime, tenantId, input))
 }

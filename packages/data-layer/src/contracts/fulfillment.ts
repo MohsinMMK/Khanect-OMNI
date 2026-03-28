@@ -1,6 +1,12 @@
 import * as v from 'valibot'
+import {
+  TablePaginationInputSchema,
+  TablePageInfoSchema,
+  TableSortDirectionSchema,
+} from './table.js'
 
 const UuidSchema = v.pipe(v.string(), v.uuid())
+const OptionalSearchSchema = v.optional(v.pipe(v.string(), v.minLength(1)))
 
 export const FulfillmentQueueItemSchema = v.object({
   id: UuidSchema,
@@ -14,6 +20,19 @@ export const FulfillmentQueueItemSchema = v.object({
 })
 export type FulfillmentQueueItem = v.InferOutput<typeof FulfillmentQueueItemSchema>
 
+export const FulfillmentQueueListInputSchema = v.intersect([
+  TablePaginationInputSchema,
+  v.object({
+    search: OptionalSearchSchema,
+    sortBy: v.optional(
+      v.picklist(['createdAt', 'priority', 'status', 'patientName'] as const),
+    ),
+    sortDirection: v.optional(TableSortDirectionSchema),
+  }),
+])
+export type FulfillmentQueueListInput = v.InferOutput<typeof FulfillmentQueueListInputSchema>
+export const parseFulfillmentQueueListInput = v.parser(FulfillmentQueueListInputSchema)
+
 export const InventoryItemSchema = v.object({
   id: UuidSchema,
   name: v.string(),
@@ -25,6 +44,19 @@ export const InventoryItemSchema = v.object({
 })
 export type InventoryItem = v.InferOutput<typeof InventoryItemSchema>
 
+export const FulfillmentInventoryListInputSchema = v.intersect([
+  TablePaginationInputSchema,
+  v.object({
+    search: OptionalSearchSchema,
+    sortBy: v.optional(
+      v.picklist(['name', 'category', 'quantity', 'lastRestocked'] as const),
+    ),
+    sortDirection: v.optional(TableSortDirectionSchema),
+  }),
+])
+export type FulfillmentInventoryListInput = v.InferOutput<typeof FulfillmentInventoryListInputSchema>
+export const parseFulfillmentInventoryListInput = v.parser(FulfillmentInventoryListInputSchema)
+
 export const FulfillmentAlertSchema = v.object({
   id: UuidSchema,
   title: v.string(),
@@ -33,6 +65,19 @@ export const FulfillmentAlertSchema = v.object({
   resolved: v.boolean(),
 })
 export type FulfillmentAlert = v.InferOutput<typeof FulfillmentAlertSchema>
+
+export const FulfillmentAlertListInputSchema = v.intersect([
+  TablePaginationInputSchema,
+  v.object({
+    search: OptionalSearchSchema,
+    sortBy: v.optional(
+      v.picklist(['createdAt', 'type', 'resolved'] as const),
+    ),
+    sortDirection: v.optional(TableSortDirectionSchema),
+  }),
+])
+export type FulfillmentAlertListInput = v.InferOutput<typeof FulfillmentAlertListInputSchema>
+export const parseFulfillmentAlertListInput = v.parser(FulfillmentAlertListInputSchema)
 
 export const FulfillmentBoardStatsSchema = v.object({
   queue_count: v.number(),
@@ -43,18 +88,21 @@ export type FulfillmentBoardStats = v.InferOutput<typeof FulfillmentBoardStatsSc
 
 export const FulfillmentQueueResultSchema = v.object({
   items: v.array(FulfillmentQueueItemSchema),
+  pageInfo: TablePageInfoSchema,
   warning: v.optional(v.string()),
 })
 export type FulfillmentQueueResult = v.InferOutput<typeof FulfillmentQueueResultSchema>
 
 export const FulfillmentInventoryResultSchema = v.object({
   items: v.array(InventoryItemSchema),
+  pageInfo: TablePageInfoSchema,
   warning: v.optional(v.string()),
 })
 export type FulfillmentInventoryResult = v.InferOutput<typeof FulfillmentInventoryResultSchema>
 
 export const FulfillmentAlertsResultSchema = v.object({
   items: v.array(FulfillmentAlertSchema),
+  pageInfo: TablePageInfoSchema,
   warning: v.optional(v.string()),
 })
 export type FulfillmentAlertsResult = v.InferOutput<typeof FulfillmentAlertsResultSchema>

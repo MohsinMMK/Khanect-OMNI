@@ -17,6 +17,9 @@ function mapEvent(e) {
         notes: e.notes ?? undefined,
     };
 }
+function emptyPageInfo() {
+    return { limit: 0, offset: 0, total: 0, hasMore: false };
+}
 export function createMobileRuntime(deps) {
     return {
         tenant: {
@@ -50,6 +53,14 @@ export function createMobileRuntime(deps) {
                 }
             },
         },
+        ai: {
+            async query() {
+                throw new Error('AI query not implemented on mobile in this phase');
+            },
+            async stream() {
+                throw new Error('AI stream not implemented on mobile in this phase');
+            },
+        },
         schedule: {
             async listWindow(input) {
                 const result = await deps.listEvents({
@@ -79,7 +90,7 @@ export function createMobileRuntime(deps) {
         // Stub implementations for other domains - mobile doesn't use these yet
         patients: {
             async list() {
-                return { patients: [] };
+                return { patients: [], pageInfo: emptyPageInfo() };
             },
             async getById(id) {
                 return {
@@ -92,7 +103,7 @@ export function createMobileRuntime(deps) {
         },
         staff: {
             async list() {
-                return { staff: [] };
+                return { staff: [], pageInfo: emptyPageInfo() };
             },
         },
         billing: {
@@ -128,24 +139,24 @@ export function createMobileRuntime(deps) {
                 };
             },
             async listQueue() {
-                return { items: [] };
+                return { items: [], pageInfo: emptyPageInfo() };
             },
             async listInventory() {
-                return { items: [] };
+                return { items: [], pageInfo: emptyPageInfo() };
             },
             async listAlerts() {
-                return { items: [] };
+                return { items: [], pageInfo: emptyPageInfo() };
             },
         },
         facilities: {
             async listJobs() {
-                return { jobs: [] };
+                return { jobs: [], pageInfo: emptyPageInfo() };
             },
             async listAlerts() {
-                return { alerts: [] };
+                return { alerts: [], pageInfo: emptyPageInfo() };
             },
             async listHistory() {
-                return { items: [] };
+                return { items: [], pageInfo: emptyPageInfo() };
             },
         },
     };

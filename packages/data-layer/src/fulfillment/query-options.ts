@@ -8,6 +8,11 @@
 import { queryOptions } from '@tanstack/react-query'
 import { fulfillmentKeys } from '../query/keys.js'
 import type { DataLayerRuntime } from '../runtime/types.js'
+import type {
+  FulfillmentQueueListInput,
+  FulfillmentInventoryListInput,
+  FulfillmentAlertListInput,
+} from '../contracts/fulfillment.js'
 
 /**
  * Returns TanStack Query options for fetching fulfillment board stats and recent items.
@@ -23,10 +28,14 @@ export function fulfillmentBoardQueryOptions(runtime: DataLayerRuntime, tenantId
 /**
  * Returns TanStack Query options for fetching the fulfillment queue.
  */
-export function fulfillmentQueueQueryOptions(runtime: DataLayerRuntime, tenantId: string) {
+export function fulfillmentQueueQueryOptions(
+  runtime: DataLayerRuntime,
+  tenantId: string,
+  input: FulfillmentQueueListInput = {},
+) {
   return queryOptions({
-    queryKey: fulfillmentKeys.queue(tenantId),
-    queryFn: () => runtime.fulfillment.listQueue(tenantId),
+    queryKey: fulfillmentKeys.queue(tenantId, input),
+    queryFn: () => runtime.fulfillment.listQueue(tenantId, input),
     staleTime: 30_000,
   })
 }
@@ -34,10 +43,14 @@ export function fulfillmentQueueQueryOptions(runtime: DataLayerRuntime, tenantId
 /**
  * Returns TanStack Query options for fetching inventory items.
  */
-export function fulfillmentInventoryQueryOptions(runtime: DataLayerRuntime, tenantId: string) {
+export function fulfillmentInventoryQueryOptions(
+  runtime: DataLayerRuntime,
+  tenantId: string,
+  input: FulfillmentInventoryListInput = {},
+) {
   return queryOptions({
-    queryKey: fulfillmentKeys.inventory(tenantId),
-    queryFn: () => runtime.fulfillment.listInventory(tenantId),
+    queryKey: fulfillmentKeys.inventory(tenantId, input),
+    queryFn: () => runtime.fulfillment.listInventory(tenantId, input),
     staleTime: 60_000,
   })
 }
@@ -45,10 +58,14 @@ export function fulfillmentInventoryQueryOptions(runtime: DataLayerRuntime, tena
 /**
  * Returns TanStack Query options for fetching fulfillment alerts.
  */
-export function fulfillmentAlertsQueryOptions(runtime: DataLayerRuntime, tenantId: string) {
+export function fulfillmentAlertsQueryOptions(
+  runtime: DataLayerRuntime,
+  tenantId: string,
+  input: FulfillmentAlertListInput = {},
+) {
   return queryOptions({
-    queryKey: fulfillmentKeys.alerts(tenantId),
-    queryFn: () => runtime.fulfillment.listAlerts(tenantId),
+    queryKey: fulfillmentKeys.alerts(tenantId, input),
+    queryFn: () => runtime.fulfillment.listAlerts(tenantId, input),
     staleTime: 30_000,
   })
 }

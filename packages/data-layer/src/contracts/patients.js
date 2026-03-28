@@ -1,6 +1,8 @@
 import * as v from 'valibot';
+import { TablePaginationInputSchema, TableSortDirectionSchema, } from './table.js';
 const UuidSchema = v.pipe(v.string(), v.uuid());
 const OptionalTextSchema = v.optional(v.pipe(v.string(), v.minLength(1)));
+const OptionalSearchSchema = v.optional(v.pipe(v.string(), v.minLength(1)));
 export const PatientSchema = v.object({
     id: UuidSchema,
     first_name: v.string(),
@@ -19,14 +21,19 @@ export const PatientDetailSchema = v.intersect([
         emergency_contact: OptionalTextSchema,
     }),
 ]);
-export const PatientListInputSchema = v.object({
-    limit: v.optional(v.pipe(v.number(), v.minValue(1), v.maxValue(500))),
-    offset: v.optional(v.pipe(v.number(), v.minValue(0))),
-});
+export const PatientListInputSchema = v.intersect([
+    TablePaginationInputSchema,
+    v.object({
+        search: OptionalSearchSchema,
+        sortBy: v.optional(v.picklist(['name', 'email', 'createdAt'])),
+        sortDirection: v.optional(TableSortDirectionSchema),
+    }),
+]);
 export const PatientByIdInputSchema = v.object({
     id: UuidSchema,
 });
 export const parsePatient = v.parser(PatientSchema);
+export const parsePatientListInput = v.parser(PatientListInputSchema);
 export const safeParsePatient = (input) => v.safeParse(PatientSchema, input);
 // --- Mutation schemas (Phase 31) ---
 export const CreatePatientInputSchema = v.object({

@@ -11,10 +11,10 @@ import { staffKeys } from '../query/keys.js';
  *
  * Tenant scope is managed inside the runtime.
  */
-export function staffListQueryOptions(runtime) {
+export function staffListQueryOptions(runtime, input = {}) {
     return queryOptions({
-        queryKey: staffKeys.list(),
-        queryFn: () => runtime.staff.list(),
+        queryKey: staffKeys.list(input),
+        queryFn: () => runtime.staff.list(input),
         staleTime: 30_000,
     });
 }

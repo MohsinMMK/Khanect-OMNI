@@ -11,7 +11,7 @@
 
 import { createRequestSupabaseServerClient } from '../supabase/request.server'
 import { isSchemaMismatchError } from './schema-compat'
-import type { CreatePatientInput } from '@khanect/data-layer'
+import type { CreatePatientInput, PatientListInput, TablePageInfo } from '@khanect/data-layer'
 
 interface PatientRow {
   id: string
@@ -29,7 +29,7 @@ interface PatientRow {
 
 export interface FetchTenantPatientsParams {
   tenantId: string
-  limit?: number
+  input?: PatientListInput
 }
 
 export interface FetchTenantPatientsResult {
@@ -44,6 +44,7 @@ export interface FetchTenantPatientsResult {
     abha_id: string | undefined
     created_at: string
   }>
+  pageInfo: TablePageInfo
   warning?: string
 }
 
@@ -59,25 +60,36 @@ export interface FetchTenantPatientByIdParams {
  */
 export async function fetchTenantPatients({
   tenantId,
-  limit = 500,
+  input = {},
 }: FetchTenantPatientsParams): Promise<FetchTenantPatientsResult> {
   if (!tenantId) {
     throw new Error('tenantId is required for patient queries')
   }
 
   const supabase = await createRequestSupabaseServerClient()
+  const limit = input.limit ?? 500
+  const offset = input.offset ?? 0
+  const search = input.search?.trim().toLowerCase() ?? ''
+  const sortBy = input.sortBy ?? 'name'
+  const sortDirection = input.sortDirection ?? 'asc'
 
   const { data, error } = await supabase
     .from('patients')
     .select('id, first_name, last_name, date_of_birth, gender, phone, email, abha_id, created_at')
     .eq('tenant_id', tenantId)
     .order('first_name', { ascending: true })
-    .limit(limit)
+    .limit(500)
 
   if (error) {
     if (isSchemaMismatchError(error)) {
       return {
         patients: [],
+        pageInfo: {
+          limit,
+          offset,
+          total: 0,
+          hasMore: false,
+        },
         warning: 'Patient records are not available in this environment yet.',
       }
     }
@@ -85,8 +97,41 @@ export async function fetchTenantPatients({
   }
 
   const rows = (data ?? []) as PatientRow[]
+  const filteredRows = search
+    ? rows.filter((row) => {
+        const haystack = [
+          row.first_name,
+          row.last_name,
+          row.email,
+          row.phone,
+          row.abha_id,
+        ]
+          .filter(Boolean)
+          .map((value) => value?.toLowerCase() ?? '')
+        return haystack.some((value) => value.includes(search))
+      })
+    : rows
+
+  const sortedRows = [...filteredRows].sort((a, b) => {
+    const direction = sortDirection === 'desc' ? -1 : 1
+    const left =
+      sortBy === 'email'
+        ? a.email ?? ''
+        : sortBy === 'createdAt'
+          ? a.created_at
+          : `${a.first_name ?? ''} ${a.last_name ?? ''}`.trim()
+    const right =
+      sortBy === 'email'
+        ? b.email ?? ''
+        : sortBy === 'createdAt'
+          ? b.created_at
+          : `${b.first_name ?? ''} ${b.last_name ?? ''}`.trim()
+    return left.localeCompare(right) * direction
+  })
+
+  const pagedRows = sortedRows.slice(offset, offset + limit)
   return {
-    patients: rows.map((row) => ({
+    patients: pagedRows.map((row) => ({
       id: row.id,
       first_name: row.first_name ?? '',
       last_name: row.last_name ?? '',
@@ -97,6 +142,12 @@ export async function fetchTenantPatients({
       abha_id: row.abha_id ?? undefined,
       created_at: row.created_at,
     })),
+    pageInfo: {
+      limit,
+      offset,
+      total: sortedRows.length,
+      hasMore: offset + pagedRows.length < sortedRows.length,
+    },
   }
 }
 
@@ -162,7 +213,6 @@ export async function fetchTenantPatientById({
     emergency_contact: row.emergency_contact ?? undefined,
   }
 }
-
 /**
  * Inserts a new patient record scoped to the given tenantId.
  *
@@ -188,7 +238,9 @@ export async function insertTenantPatient({
     .select()
     .single()
 
-  if (error) throw new Error(`Failed to create patient: ${error.message}`)
+  if (error) {
+    throw new Error(`Failed to create patient: ${error.message}`)
+  }
+
   return patient
 }
-

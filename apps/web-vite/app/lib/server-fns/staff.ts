@@ -6,7 +6,11 @@
  */
 
 import { createServerFn } from '@tanstack/react-start'
-import type { StaffListResult } from '@khanect/data-layer'
+import {
+  StaffListInputSchema,
+  type StaffListResult,
+} from '@khanect/data-layer'
+import * as v from 'valibot'
 import { tenantFunctionMiddleware, type TenantFunctionContext } from './middleware/tenant-context'
 import { fetchTenantStaff } from '../server/staff-data'
 
@@ -15,13 +19,11 @@ import { fetchTenantStaff } from '../server/staff-data'
  */
 export const listStaffServerFn = createServerFn({ method: 'GET' })
   .middleware([tenantFunctionMiddleware])
-  .handler(async ({ context }): Promise<StaffListResult> => {
+  .inputValidator((input: unknown) => v.parse(StaffListInputSchema, input))
+  .handler(async ({ context, data }): Promise<StaffListResult> => {
     const ctx = context as TenantFunctionContext
-    const result = await fetchTenantStaff({
+    return fetchTenantStaff({
       tenantId: ctx.tenantId,
+      input: data,
     })
-    return {
-      staff: result.staff,
-      warning: result.warning,
-    }
   })

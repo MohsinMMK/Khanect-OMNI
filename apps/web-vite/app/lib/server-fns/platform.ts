@@ -28,6 +28,24 @@ export interface PlatformHospital {
   userCount: number
 }
 
+export interface PlatformHospitalListInput {
+  search?: string
+  sortBy?: 'name' | 'slug' | 'planType' | 'insertedAt' | 'userCount' | 'isActive' | 'isVerified'
+  sortDirection?: 'asc' | 'desc'
+  limit?: number
+  offset?: number
+}
+
+export interface PlatformHospitalListResult {
+  hospitals: PlatformHospital[]
+  pageInfo: {
+    limit: number
+    offset: number
+    total: number
+    hasMore: boolean
+  }
+}
+
 export interface PlatformHospitalDetail extends PlatformHospital {
   users: Array<{
     id: string
@@ -44,6 +62,24 @@ export interface PlatformUser {
   role: string | null
   isSuperAdmin: boolean
   tenantId: string | null
+}
+
+export interface PlatformUserListInput {
+  search?: string
+  sortBy?: 'fullName' | 'role' | 'tenantId' | 'isSuperAdmin'
+  sortDirection?: 'asc' | 'desc'
+  limit?: number
+  offset?: number
+}
+
+export interface PlatformUserListResult {
+  users: PlatformUser[]
+  pageInfo: {
+    limit: number
+    offset: number
+    total: number
+    hasMore: boolean
+  }
 }
 
 export interface PlatformOverviewStats {
@@ -74,6 +110,37 @@ interface ProfileRow {
 
 interface ProfileCountRow {
   tenant_id: string | null
+}
+
+export const PlatformHospitalListInputSchema = v.object({
+  search: v.optional(v.pipe(v.string(), v.minLength(1))),
+  sortBy: v.optional(
+    v.picklist(['name', 'slug', 'planType', 'insertedAt', 'userCount', 'isActive', 'isVerified'] as const),
+  ),
+  sortDirection: v.optional(v.picklist(['asc', 'desc'] as const)),
+  limit: v.optional(v.pipe(v.number(), v.minValue(1), v.maxValue(500))),
+  offset: v.optional(v.pipe(v.number(), v.minValue(0))),
+})
+
+export const PlatformUserListInputSchema = v.object({
+  search: v.optional(v.pipe(v.string(), v.minLength(1))),
+  sortBy: v.optional(v.picklist(['fullName', 'role', 'tenantId', 'isSuperAdmin'] as const)),
+  sortDirection: v.optional(v.picklist(['asc', 'desc'] as const)),
+  limit: v.optional(v.pipe(v.number(), v.minValue(1), v.maxValue(500))),
+  offset: v.optional(v.pipe(v.number(), v.minValue(0))),
+})
+
+function buildPageInfo(total: number, limit: number, offset: number, returned: number) {
+  return {
+    limit,
+    offset,
+    total,
+    hasMore: offset + returned < total,
+  }
+}
+
+function compareStrings(left: string, right: string, direction: 'asc' | 'desc') {
+  return left.localeCompare(right) * (direction === 'desc' ? -1 : 1)
 }
 
 // ============================================================================
@@ -118,11 +185,17 @@ const platformAdminMiddleware = createMiddleware({ type: 'function' }).server(
  */
 export const listPlatformHospitalsServerFn = createServerFn({ method: 'GET' })
   .middleware([platformAdminMiddleware])
-  .handler(async (ctx): Promise<PlatformHospital[]> => {
+  .inputValidator((input: unknown) => v.parse(PlatformHospitalListInputSchema, input))
+  .handler(async ({ data, ...ctx }): Promise<PlatformHospitalListResult> => {
     const request = (ctx as { request?: Request }).request
     const supabase = await createSupabaseServerClient(
       request?.headers.get('cookie') ?? undefined,
     )
+    const limit = data.limit ?? 50
+    const offset = data.offset ?? 0
+    const search = data.search?.trim().toLowerCase() ?? ''
+    const sortBy = data.sortBy ?? 'insertedAt'
+    const sortDirection = data.sortDirection ?? 'desc'
 
     const { data: tenants, error } = await supabase
       .from('tenants')
@@ -134,7 +207,7 @@ export const listPlatformHospitalsServerFn = createServerFn({ method: 'GET' })
     }
 
     if (!tenants || tenants.length === 0) {
-      return []
+      return { hospitals: [], pageInfo: buildPageInfo(0, limit, offset, 0) }
     }
 
     const tenantIds = (tenants as TenantRow[]).map((t: TenantRow) => t.id)
@@ -153,7 +226,7 @@ export const listPlatformHospitalsServerFn = createServerFn({ method: 'GET' })
       }
     }
 
-    return (tenants as TenantRow[]).map((t) => ({
+    const hospitals = (tenants as TenantRow[]).map((t) => ({
       id: t.id,
       name: t.name,
       slug: t.slug,
@@ -163,6 +236,53 @@ export const listPlatformHospitalsServerFn = createServerFn({ method: 'GET' })
       insertedAt: t.inserted_at,
       userCount: countByTenant[t.id] ?? 0,
     }))
+
+    const filteredHospitals = search
+      ? hospitals.filter((hospital) =>
+          [hospital.name, hospital.slug, hospital.planType, hospital.insertedAt, String(hospital.userCount)]
+            .map((value) => value.toLowerCase())
+            .some((value) => value.includes(search)),
+        )
+      : hospitals
+
+    const sortedHospitals = [...filteredHospitals].sort((a, b) => {
+      const left =
+        sortBy === 'name'
+          ? a.name
+          : sortBy === 'slug'
+            ? a.slug
+            : sortBy === 'planType'
+              ? a.planType
+              : sortBy === 'userCount'
+                ? String(a.userCount)
+                : sortBy === 'isActive'
+                  ? String(a.isActive)
+                  : sortBy === 'isVerified'
+                    ? String(a.isVerified)
+                    : a.insertedAt
+      const right =
+        sortBy === 'name'
+          ? b.name
+          : sortBy === 'slug'
+            ? b.slug
+            : sortBy === 'planType'
+              ? b.planType
+              : sortBy === 'userCount'
+                ? String(b.userCount)
+                : sortBy === 'isActive'
+                  ? String(b.isActive)
+                  : sortBy === 'isVerified'
+                    ? String(b.isVerified)
+                    : b.insertedAt
+      return compareStrings(left, right, sortDirection)
+    })
+
+    const pagedHospitals = sortedHospitals.slice(offset, offset + limit)
+
+    return {
+      hospitals: pagedHospitals,
+      pageInfo: buildPageInfo(sortedHospitals.length, limit, offset, pagedHospitals.length),
+    }
   })
 
 /**
@@ -230,13 +350,19 @@ export const getPlatformHospitalByIdServerFn = createServerFn({ method: 'GET' })
  */
 export const listPlatformUsersServerFn = createServerFn({ method: 'GET' })
   .middleware([platformAdminMiddleware])
-  .handler(async (ctx): Promise<PlatformUser[]> => {
+  .inputValidator((input: unknown) => v.parse(PlatformUserListInputSchema, input))
+  .handler(async ({ data, ...ctx }): Promise<PlatformUserListResult> => {
     const request = (ctx as { request?: Request }).request
     const supabase = await createSupabaseServerClient(
       request?.headers.get('cookie') ?? undefined,
     )
+    const limit = data.limit ?? 50
+    const offset = data.offset ?? 0
+    const search = data.search?.trim().toLowerCase() ?? ''
+    const sortBy = data.sortBy ?? 'fullName'
+    const sortDirection = data.sortDirection ?? 'asc'
 
-    const { data, error } = await supabase
+    const { data: profileRows, error } = await supabase
       .from('profiles')
       .select('id, full_name, role, is_super_admin, tenant_id')
       .eq('is_super_admin', false)
@@ -246,13 +372,48 @@ export const listPlatformUsersServerFn = createServerFn({ method: 'GET' })
       throw new Error(`Failed to load users: ${error.message}`)
     }
 
-    return (data as ProfileRow[]).map((u) => ({
+    const users = (profileRows as ProfileRow[]).map((u) => ({
       id: u.id,
       fullName: u.full_name,
       role: u.role,
       isSuperAdmin: u.is_super_admin,
       tenantId: u.tenant_id,
     }))
+
+    const filteredUsers = search
+      ? users.filter((user) =>
+          [user.fullName ?? '', user.role ?? '', user.tenantId ?? '', String(user.isSuperAdmin)]
+            .map((value) => value.toLowerCase())
+            .some((value) => value.includes(search)),
+        )
+      : users
+
+    const sortedUsers = [...filteredUsers].sort((a, b) => {
+      const left =
+        sortBy === 'role'
+          ? a.role ?? ''
+          : sortBy === 'tenantId'
+            ? a.tenantId ?? ''
+            : sortBy === 'isSuperAdmin'
+              ? String(a.isSuperAdmin)
+              : a.fullName ?? ''
+      const right =
+        sortBy === 'role'
+          ? b.role ?? ''
+          : sortBy === 'tenantId'
+            ? b.tenantId ?? ''
+            : sortBy === 'isSuperAdmin'
+              ? String(b.isSuperAdmin)
+              : b.fullName ?? ''
+      return compareStrings(left, right, sortDirection)
+    })
+
+    const pagedUsers = sortedUsers.slice(offset, offset + limit)
+
+    return {
+      users: pagedUsers,
+      pageInfo: buildPageInfo(sortedUsers.length, limit, offset, pagedUsers.length),
+    }
   })
 
 /**
@@ -303,9 +464,9 @@ export const getPlatformOverviewServerFn = createServerFn({ method: 'GET' })
 // Platform is cross-tenant — not shared via @khanect/data-layer
 // ============================================================================
 
-export const platformHospitalsQueryOptions = queryOptions({
-  queryKey: ['platform', 'hospitals'],
-  queryFn: () => listPlatformHospitalsServerFn(),
+export const platformHospitalsQueryOptions = (input: PlatformHospitalListInput = {}) => queryOptions({
+  queryKey: ['platform', 'hospitals', input],
+  queryFn: () => listPlatformHospitalsServerFn({ data: input }),
   staleTime: 120_000,
 })
 
@@ -315,9 +476,9 @@ export const platformHospitalDetailQueryOptions = (id: string) => queryOptions({
   staleTime: 120_000,
 })
 
-export const platformUsersQueryOptions = queryOptions({
-  queryKey: ['platform', 'users'],
-  queryFn: () => listPlatformUsersServerFn(),
+export const platformUsersQueryOptions = (input: PlatformUserListInput = {}) => queryOptions({
+  queryKey: ['platform', 'users', input],
+  queryFn: () => listPlatformUsersServerFn({ data: input }),
   staleTime: 120_000,
 })
 
@@ -326,4 +487,3 @@ export const platformOverviewQueryOptions = queryOptions({
   queryFn: () => getPlatformOverviewServerFn(),
   staleTime: 60_000,
 })
-

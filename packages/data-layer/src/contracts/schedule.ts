@@ -1,4 +1,8 @@
 import * as v from 'valibot'
+import {
+  TablePaginationInputSchema,
+  TableSortDirectionSchema,
+} from './table.js'
 
 const IsoTimestampSchema = v.pipe(
   v.string(),
@@ -11,6 +15,7 @@ const IsoTimestampSchema = v.pipe(
 const UuidSchema = v.pipe(v.string(), v.uuid())
 const OptionalUuidSchema = v.optional(UuidSchema)
 const OptionalTextSchema = v.optional(v.pipe(v.string(), v.minLength(1)))
+const OptionalSearchSchema = v.optional(v.pipe(v.string(), v.minLength(1)))
 
 export const ScheduleEventStatusSchema = v.picklist([
   'scheduled',
@@ -20,15 +25,21 @@ export const ScheduleEventStatusSchema = v.picklist([
   'no_show',
 ] as const)
 
-export const ScheduleWindowInputSchema = v.object({
-  from: IsoTimestampSchema,
-  to: IsoTimestampSchema,
-  providerId: OptionalUuidSchema,
-  patientId: OptionalUuidSchema,
-  status: v.optional(v.array(ScheduleEventStatusSchema)),
-  limit: v.optional(v.pipe(v.number(), v.minValue(1), v.maxValue(200))),
-  offset: v.optional(v.pipe(v.number(), v.minValue(0))),
-})
+export const ScheduleWindowInputSchema = v.intersect([
+  TablePaginationInputSchema,
+  v.object({
+    from: IsoTimestampSchema,
+    to: IsoTimestampSchema,
+    providerId: OptionalUuidSchema,
+    patientId: OptionalUuidSchema,
+    status: v.optional(v.array(ScheduleEventStatusSchema)),
+    search: OptionalSearchSchema,
+    sortBy: v.optional(
+      v.picklist(['scheduledAt', 'status', 'patientName', 'reason'] as const),
+    ),
+    sortDirection: v.optional(TableSortDirectionSchema),
+  }),
+])
 
 export const ScheduleEventSchema = v.object({
   id: UuidSchema,

@@ -13,6 +13,7 @@ import type {
   ScheduleWindowInput,
 } from '../contracts/schedule.js'
 import type { TenantSession } from '../contracts/tenant.js'
+import type { TablePageInfo } from '../contracts/table.js'
 import type { DataLayerRuntime, ScheduleWindowResult } from './types.js'
 
 interface ScheduleEventRow {
@@ -56,6 +57,10 @@ function mapEvent(e: ScheduleEventRow): ScheduleEvent {
     reason: e.title || undefined,
     notes: e.notes ?? undefined,
   }
+}
+
+function emptyPageInfo(): TablePageInfo {
+  return { limit: 0, offset: 0, total: 0, hasMore: false }
 }
 
 export function createMobileRuntime(deps: MobileRuntimeDeps): DataLayerRuntime {
@@ -131,7 +136,7 @@ export function createMobileRuntime(deps: MobileRuntimeDeps): DataLayerRuntime {
     // Stub implementations for other domains - mobile doesn't use these yet
     patients: {
       async list() {
-        return { patients: [] }
+        return { patients: [], pageInfo: emptyPageInfo() }
       },
       async getById(id: string) {
         return {
@@ -144,7 +149,7 @@ export function createMobileRuntime(deps: MobileRuntimeDeps): DataLayerRuntime {
     },
     staff: {
       async list() {
-        return { staff: [] }
+        return { staff: [], pageInfo: emptyPageInfo() }
       },
     },
     billing: {
@@ -180,24 +185,24 @@ export function createMobileRuntime(deps: MobileRuntimeDeps): DataLayerRuntime {
         }
       },
       async listQueue() {
-        return { items: [] }
+        return { items: [], pageInfo: emptyPageInfo() }
       },
       async listInventory() {
-        return { items: [] }
+        return { items: [], pageInfo: emptyPageInfo() }
       },
       async listAlerts() {
-        return { items: [] }
+        return { items: [], pageInfo: emptyPageInfo() }
       },
     },
     facilities: {
       async listJobs() {
-        return { jobs: [] }
+        return { jobs: [], pageInfo: emptyPageInfo() }
       },
       async listAlerts() {
-        return { alerts: [] }
+        return { alerts: [], pageInfo: emptyPageInfo() }
       },
       async listHistory() {
-        return { items: [] }
+        return { items: [], pageInfo: emptyPageInfo() }
       },
     },
   }

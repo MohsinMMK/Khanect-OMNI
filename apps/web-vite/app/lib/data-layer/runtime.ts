@@ -25,6 +25,9 @@ import type {
   PatientListInput,
   StaffListResult,
   StaffListInput,
+  FulfillmentQueueListInput,
+  FulfillmentInventoryListInput,
+  FulfillmentAlertListInput,
 } from '@khanect/data-layer'
 import { getTenantSessionServerFn } from '../server-fns/tenant'
 import {
@@ -150,16 +153,16 @@ export function createWebRuntime(): DataLayerRuntime {
       },
     },
     patients: {
-      async list(_input?: PatientListInput): Promise<PatientListResult> {
-        return listPatientsServerFn()
+      async list(input: PatientListInput = {}): Promise<PatientListResult> {
+        return listPatientsServerFn({ data: input })
       },
       async getById(id: string): Promise<PatientDetail> {
         return getPatientByIdServerFn({ data: { id } })
       },
     },
     staff: {
-      async list(_input?: StaffListInput): Promise<StaffListResult> {
-        return listStaffServerFn()
+      async list(input: StaffListInput = {}): Promise<StaffListResult> {
+        return listStaffServerFn({ data: input })
       },
     },
     billing: {
@@ -213,14 +216,14 @@ export function createWebRuntime(): DataLayerRuntime {
       async getBoard(_tenantId: string) {
         return listFulfillmentBoardServerFn()
       },
-      async listQueue(_tenantId: string) {
-        return listFulfillmentQueueServerFn()
+      async listQueue(_tenantId: string, input: FulfillmentQueueListInput = {}) {
+        return listFulfillmentQueueServerFn({ data: input })
       },
-      async listInventory(_tenantId: string) {
-        return listFulfillmentInventoryServerFn()
+      async listInventory(_tenantId: string, input: FulfillmentInventoryListInput = {}) {
+        return listFulfillmentInventoryServerFn({ data: input })
       },
-      async listAlerts(_tenantId: string) {
-        return listFulfillmentAlertsServerFn()
+      async listAlerts(_tenantId: string, input: FulfillmentAlertListInput = {}) {
+        return listFulfillmentAlertsServerFn({ data: input })
       },
     },
   }

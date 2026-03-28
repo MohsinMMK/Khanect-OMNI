@@ -5,6 +5,23 @@ import {
   ScheduleWindowInputSchema,
   parseScheduleWindowInput,
 } from '../contracts/schedule.js'
+import {
+  TablePageInfoSchema,
+  TableSortDirectionSchema,
+  parseTablePageInfo,
+} from '../contracts/table.js'
+import {
+  PatientListInputSchema,
+  parsePatientListInput,
+} from '../contracts/patients.js'
+import {
+  StaffListInputSchema,
+  parseStaffListInput,
+} from '../contracts/staff.js'
+import {
+  FulfillmentQueueListInputSchema,
+  parseFulfillmentQueueListInput,
+} from '../contracts/fulfillment.js'
 import { TenantSessionSchema, parseTenantSession } from '../contracts/tenant.js'
 
 const validTenantSession = {
@@ -73,5 +90,62 @@ describe('schedule contracts', () => {
     })
 
     expect(result.success).toBe(true)
+  })
+})
+
+describe('table contracts', () => {
+  it('parses shared table page info payloads', () => {
+    const payload = {
+      limit: 25,
+      offset: 50,
+      total: 100,
+      hasMore: true,
+    }
+
+    expect(parseTablePageInfo(payload)).toEqual(payload)
+  })
+
+  it('rejects invalid sort directions', () => {
+    const result = safeParse(TableSortDirectionSchema, 'up')
+
+    expect(result.success).toBe(false)
+  })
+})
+
+describe('table-aware list inputs', () => {
+  it('parses patient list inputs with search and sorting', () => {
+    const payload = {
+      search: 'alice',
+      sortBy: 'name',
+      sortDirection: 'asc',
+      limit: 25,
+      offset: 0,
+    }
+
+    expect(parsePatientListInput(payload)).toEqual(payload)
+  })
+
+  it('parses staff list inputs with search and sorting', () => {
+    const payload = {
+      search: 'nurse',
+      sortBy: 'role',
+      sortDirection: 'desc',
+      limit: 25,
+      offset: 50,
+    }
+
+    expect(parseStaffListInput(payload)).toEqual(payload)
+  })
+
+  it('parses fulfillment queue list inputs with search and sorting', () => {
+    const payload = {
+      search: 'ward',
+      sortBy: 'priority',
+      sortDirection: 'desc',
+      limit: 50,
+      offset: 100,
+    }
+
+    expect(parseFulfillmentQueueListInput(payload)).toEqual(payload)
   })
 })

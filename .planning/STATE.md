@@ -2,14 +2,14 @@
 gsd_state_version: 1.0
 milestone: v3.0
 milestone_name: TanStack Start Migration + Mobile v2
-status: unknown
+status: active
 stopped_at: Completed 31-02-PLAN.md
 last_updated: "2026-03-28T11:59:23.645Z"
 progress:
   total_phases: 11
-  completed_phases: 7
-  total_plans: 31
-  completed_plans: 30
+  completed_phases: 8
+  total_plans: 36
+  completed_plans: 36
 ---
 
 # Project State
@@ -19,32 +19,50 @@ progress:
 See: .planning/PROJECT.md (updated 2026-03-27)
 
 **Core value:** Unified, compliant hospital operations across multiple tenants with strict India data residency, ABDM interoperability, fine-grained authorization, and AI-assisted workflows.
-**Current focus:** Phase 31 — forms-valibot
+**Current focus:** Phase 31 - Forms + Valibot (COMPLETE)
 
 ## Current Position
 
-Phase: 32
-Plan: Not started
-Foundation: 24 (vite-plus-foundation) — COMPLETE (Plan 01 of 01, realigned 2026-03-27)
+Phase: 31 (forms-valibot) - COMPLETE (Plan 02 of 02)
+Plan: Complete
+Foundation: 24 (vite-plus-foundation) â€” COMPLETE (Plan 01 of 01, realigned 2026-03-27)
 
-**Latest completion:** Plan 29-06 — documentation and phase verification
+**Latest completion:** Plan 31-02 - exemplar forms and server validation
 
 | Deliverable | Status |
 |-------------|--------|
-| Workspace Vite+ CLI | ✅ `pnpm exec vp` verified (`vp v0.1.14`, `vite v8.0.2`) |
-| Web-vite `vp` build/test/check baseline | ✅ Passing |
-| Web-vite typecheck | ✅ Passing |
-| Web-vite build | ✅ Passing |
-| Data-layer anti-regression check | ✅ Passing |
-| Playwright route verification | ✅ 5/5 scenarios passing |
-| Route migration requirement | ✅ `ROUTE-01` satisfied |
-| Phase verification report | ✅ `29-VERIFICATION.md` updated to passed |
+| Workspace Vite+ CLI | âœ… `pnpm exec vp` verified (`vp v0.1.14`, `vite v8.0.2`) |
+| Web-vite `vp` build/test/check baseline | âœ… Passing |
+| Web-vite typecheck | âœ… Passing |
+| Web-vite build | âœ… Passing |
+| Data-layer anti-regression check | âœ… Passing |
+| Playwright route verification | âœ… 5/5 scenarios passing |
+| Route migration requirement | âœ… `ROUTE-01` satisfied |
+| Phase verification report | Pass: `31-VERIFICATION.md` updated |
 
-**Next:** Phase 30 execution planning / verification
+**Next:** Phase 32 planning / discussion
 
 ---
 
 ## Recent Progress
+
+**Phase 31: Forms + Valibot** (Completed 2026-03-28)
+
+- 2/2 plans complete; verification passed (`31-VERIFICATION.md`)
+- TanStack Form + Valibot foundation landed with shared mutation schemas in `@khanect/data-layer`
+- Login, new patient, and settings flows now use the validated server/client form pattern
+- Phase 31 handoff explicitly says: Ready for Phase 32 planning
+
+---
+
+**Phase 30: Data Tables + Virtualization** (Completed 2026-03-28)
+
+- 5/5 plans complete; verification passed (`30-VALIDATION.md`)
+- Screen-specific TanStack Table screens replaced the old cards-only and raw table surfaces
+- Dense tables use row and column virtualization where required
+- Phase 30 handoff explicitly says: Ready for Phase 31 planning
+
+---
 
 **Phase 29: Real-Time + LiveKit** (Completed 2026-03-27)
 
@@ -195,21 +213,23 @@ Foundation: 24 (vite-plus-foundation) — COMPLETE (Plan 01 of 01, realigned 202
 
 **Velocity:**
 
-- Total plans completed (v3.0): 29 (1 Phase 24 + 4 Phase 25 + 9 Phase 26 + 6 Phase 27 + 3 Phase 28 + 6 Phase 29)
+- Total plans completed (v3.0): 36 (1 Phase 24 + 4 Phase 25 + 9 Phase 26 + 6 Phase 27 + 3 Phase 28 + 6 Phase 29 + 5 Phase 30 + 2 Phase 31)
 - Plan 24-01 duration: 45 min
 - Plan 26-08 duration: 90 min
-- Total execution time: Phases 24-29 complete
+- Total execution time: Phases 24-31 complete
 
 **By Phase:**
 
 | Phase | Plans | Status |
 |-------|-------|--------|
-| 24 | 1 | ✅ Complete |
-| 25 | 4 | ✅ Complete |
-| 26 | 9 of 9 | ✅ Complete |
-| 27 | 6 of 6 | ✅ Complete |
-| 28 | 3 of 3 | ✅ Complete |
-| 29 | 6 of 6 | ✅ Complete |
+| 24 | 1 | âœ… Complete |
+| 25 | 4 | âœ… Complete |
+| 26 | 9 of 9 | âœ… Complete |
+| 27 | 6 of 6 | âœ… Complete |
+| 28 | 3 of 3 | âœ… Complete |
+| 29 | 6 of 6 | âœ… Complete |
+| 30 | 5 of 5 | âœ… Complete |
+| 31 | 2 of 2 | Γ£à Complete |
 
 ---
 | Phase 31-forms-valibot P01 | 9 | 2 tasks | 13 files |
@@ -281,7 +301,7 @@ Resume file: None
 ### Decisions (Plan 26-07)
 
 - Platform routes are cross-tenant: no `tenantFunctionMiddleware`, no `.eq('tenant_id', ...)`
-- Query options colocated in `platform.ts` (not in `@khanect/data-layer` — platform is web-only)
+- Query options colocated in `platform.ts` (not in `@khanect/data-layer` â€” platform is web-only)
 - Tailwind CSS classes used directly in lazy components (avoiding @khanect/ui dependency during migration)
 - Route tree manually updated (TanStack Router CLI looks for routes in `src/routes` not `app/routes`)
 - `__root.tsx` exposes `queryClient` in route context for use in route loaders
@@ -291,15 +311,15 @@ Resume file: None
 - Form infrastructure uses `createFormHook` + `createFormHookContexts` for type-safe pre-bound field composition (not bare `useForm`)
 - Field primitives are standalone (no cva/Label/Separator) for web-vite isolation from old app's shadcn registry
 - Mutation schemas live in `@khanect/data-layer/contracts` per D-02 (business rules shared across web, mobile, server)
-- Compiled `.js` files in `src/contracts/` must be kept in sync with `.ts` sources — checked-in project convention
+- Compiled `.js` files in `src/contracts/` must be kept in sync with `.ts` sources â€” checked-in project convention
 - `src/contracts/__tests__` excluded from tsc build to allow `.js` extension imports in test files under Vitest
 
 ### Decisions (Plan 31-02)
 
-- Route-local `loginSchema` stays in the route file (not data-layer) — login calls Supabase Auth directly, not a data mutation per D-02
-- Relative imports (`../`) used in new form routes instead of `~/` alias — tsc resolves `~/*` to app root, not `app/` subdir (Vite alias works but tsc does not)
+- Route-local `loginSchema` stays in the route file (not data-layer) â€” login calls Supabase Auth directly, not a data mutation per D-02
+- Relative imports (`../`) used in new form routes instead of `~/` alias â€” tsc resolves `~/*` to app root, not `app/` subdir (Vite alias works but tsc does not)
 - `patient.register` used as the authorization action for patient creation (not `patient.write` which doesn't exist in `AuthorizationAction` enum)
-- `CreatePatientInputSchema` cast with `as any` for form `validators.onChange` — type gap between optional schema fields (returning `undefined`) and form `defaultValues` (empty strings); runtime behavior correct
+- `CreatePatientInputSchema` cast with `as any` for form `validators.onChange` â€” type gap between optional schema fields (returning `undefined`) and form `defaultValues` (empty strings); runtime behavior correct
 
 ### Phase 26 Foundation Complete
 
@@ -320,13 +340,13 @@ Fulfillment routes now have:
 
 ## Completed Phase 27
 
-- **Phase 27:** OpenFGA Integration — ✅ Complete 2026-03-27
-  - Plan 27-01: OpenFGA SDK Setup and Client ✅
-  - Plan 27-02: Authorization Core Logic ✅
-  - Plan 27-03: Authorization Middleware ✅
-  - Plan 27-04: Integration with Existing Server Functions ✅
-  - Plan 27-05: Testing and Verification ✅
-  - Plan 27-06: Documentation and Migration Guide ✅
+- **Phase 27:** OpenFGA Integration â€” âœ… Complete 2026-03-27
+  - Plan 27-01: OpenFGA SDK Setup and Client âœ…
+  - Plan 27-02: Authorization Core Logic âœ…
+  - Plan 27-03: Authorization Middleware âœ…
+  - Plan 27-04: Integration with Existing Server Functions âœ…
+  - Plan 27-05: Testing and Verification âœ…
+  - Plan 27-06: Documentation and Migration Guide âœ…
 
 ### Phase 26 Completed Plans
 
@@ -341,4 +361,5 @@ Fulfillment routes now have:
 
 ### Parallel Track
 
-- **Phase 22:** Nurse Clinical Tools (vitals, MAR, shift handoffs) — independent of web-vite
+- **Phase 22:** Nurse Clinical Tools (vitals, MAR, shift handoffs) â€” independent of web-vite
+

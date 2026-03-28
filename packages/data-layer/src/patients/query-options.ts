@@ -8,17 +8,17 @@
 import { queryOptions } from '@tanstack/react-query'
 import { patientKeys } from '../query/keys.js'
 import type { DataLayerRuntime, PatientListResult } from '../runtime/types.js'
-import type { PatientDetail } from '../contracts/patients.js'
+import type { PatientDetail, PatientListInput } from '../contracts/patients.js'
 
 /**
  * Returns TanStack Query options for fetching the list of patients.
  *
  * Tenant scope is managed inside the runtime.
  */
-export function patientsListQueryOptions(runtime: DataLayerRuntime) {
+export function patientsListQueryOptions(runtime: DataLayerRuntime, input: PatientListInput = {}) {
   return queryOptions<PatientListResult>({
-    queryKey: patientKeys.list(),
-    queryFn: () => runtime.patients.list(),
+    queryKey: patientKeys.list(input),
+    queryFn: () => runtime.patients.list(input),
     staleTime: 30_000,
   })
 }

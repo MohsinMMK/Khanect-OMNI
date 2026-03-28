@@ -1,18 +1,23 @@
 import { createLazyFileRoute } from '@tanstack/react-router'
 import { useSuspenseQuery } from '@tanstack/react-query'
-import { fulfillmentAlertsQueryOptions } from '../lib/server-fns/fulfillment'
+import { fulfillmentAlertsQueryOptions, useTenantSessionQuery } from '@khanect/data-layer'
 import { Warning, CheckCircle, WarningOctagon, TrendUp } from '@phosphor-icons/react'
+import { createWebRuntime } from '../lib/data-layer/runtime'
+
+const webRuntime = createWebRuntime()
 
 export const Route = createLazyFileRoute('/_authenticated/_fulfillment/alerts')({
   component: FulfillmentAlertsPage,
 })
 
 function FulfillmentAlertsPage() {
-  const { data: alertsResult } = useSuspenseQuery(fulfillmentAlertsQueryOptions)
+  const sessionQuery = useTenantSessionQuery(webRuntime)
+  const tenantId = sessionQuery.data?.tenantId ?? ''
+  const { data: alertsResult } = useSuspenseQuery(fulfillmentAlertsQueryOptions(webRuntime, tenantId))
 
-  const criticalCount = alertsResult.items.filter(a => a.type === 'urgent_order').length
-  const stockCount = alertsResult.items.filter(a => a.type === 'low_stock').length
-  const overdueCount = alertsResult.items.filter(a => a.type === 'overdue').length
+  const criticalCount = alertsResult.items.filter((a) => a.type === 'urgent_order').length
+  const stockCount = alertsResult.items.filter((a) => a.type === 'low_stock').length
+  const overdueCount = alertsResult.items.filter((a) => a.type === 'overdue').length
 
   return (
     <div className="p-6 space-y-6">

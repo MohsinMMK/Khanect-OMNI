@@ -7,7 +7,7 @@
 
 import { useSuspenseQuery, type UseSuspenseQueryResult } from '@tanstack/react-query'
 import type { DataLayerRuntime } from '../runtime/types.js'
-import type { Patient, PatientDetail } from '../contracts/patients.js'
+import type { Patient, PatientDetail, PatientListInput } from '../contracts/patients.js'
 import { patientsListQueryOptions, patientDetailQueryOptions } from './query-options.js'
 
 /**
@@ -22,8 +22,9 @@ import { patientsListQueryOptions, patientDetailQueryOptions } from './query-opt
  */
 export function usePatientsListQuery(
   runtime: DataLayerRuntime,
+  input: PatientListInput = {},
 ): UseSuspenseQueryResult<{ patients: Patient[]; warning?: string }> {
-  return useSuspenseQuery(patientsListQueryOptions(runtime))
+  return useSuspenseQuery(patientsListQueryOptions(runtime, input))
 }
 
 /**
