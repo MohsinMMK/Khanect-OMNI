@@ -3,13 +3,13 @@ gsd_state_version: 1.0
 milestone: v3.0
 milestone_name: TanStack Start Migration + Mobile v2
 status: unknown
-stopped_at: Completed 31-01-PLAN.md
-last_updated: "2026-03-28T11:37:15.162Z"
+stopped_at: Completed 31-02-PLAN.md
+last_updated: "2026-03-28T11:52:49.435Z"
 progress:
   total_phases: 11
-  completed_phases: 6
+  completed_phases: 7
   total_plans: 31
-  completed_plans: 29
+  completed_plans: 30
 ---
 
 # Project State
@@ -213,11 +213,12 @@ Foundation: 24 (vite-plus-foundation) — COMPLETE (Plan 01 of 01, realigned 202
 
 ---
 | Phase 31-forms-valibot P01 | 9 | 2 tasks | 13 files |
+| Phase 31-forms-valibot P02 | 42 | 3 tasks | 9 files |
 
 ## Session Continuity
 
-Last session: 2026-03-28T11:37:15.155Z
-Stopped At: Completed 31-01-PLAN.md
+Last session: 2026-03-28T11:52:49.429Z
+Stopped At: Completed 31-02-PLAN.md
 Resume file: None
 
 ---
@@ -292,6 +293,13 @@ Resume file: None
 - Mutation schemas live in `@khanect/data-layer/contracts` per D-02 (business rules shared across web, mobile, server)
 - Compiled `.js` files in `src/contracts/` must be kept in sync with `.ts` sources — checked-in project convention
 - `src/contracts/__tests__` excluded from tsc build to allow `.js` extension imports in test files under Vitest
+
+### Decisions (Plan 31-02)
+
+- Route-local `loginSchema` stays in the route file (not data-layer) — login calls Supabase Auth directly, not a data mutation per D-02
+- Relative imports (`../`) used in new form routes instead of `~/` alias — tsc resolves `~/*` to app root, not `app/` subdir (Vite alias works but tsc does not)
+- `patient.register` used as the authorization action for patient creation (not `patient.write` which doesn't exist in `AuthorizationAction` enum)
+- `CreatePatientInputSchema` cast with `as any` for form `validators.onChange` — type gap between optional schema fields (returning `undefined`) and form `defaultValues` (empty strings); runtime behavior correct
 
 ### Phase 26 Foundation Complete
 

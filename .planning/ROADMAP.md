@@ -65,7 +65,7 @@ The active milestone is v3.0, which migrates the web surface to TanStack Start +
 - [x] **Phase 28: AI Agent Integration** — Streaming Genkit Go | ✅ Complete 2026-03-27 | 3 plans | VERIFICATION.md | CLI guidance: `tanstack`, `vp`
 - [x] **Phase 29: Real-Time + LiveKit** — Voice and real-time sync | ✅ Complete 2026-03-27 | 6 plans | VERIFICATION.md | CLI guidance available: `tanstack`, `vp`
 - [ ] **Phase 30: Data Tables + Virtualization** — TanStack Table | CLI guidance available: `tanstack`, `vp`
-- [ ] **Phase 31: Forms + Valibot** — Type-safe validation | CLI guidance available: `tanstack`, `vp`
+- [x] **Phase 31: Forms + Valibot** — Type-safe validation | CLI guidance available: `tanstack`, `vp` (completed 2026-03-28)
 - [ ] **Phase 32: Mobile Data Alignment** — Shared data layer | CLI guidance available: `tanstack`, `vp`
 - [ ] **Phase 33: Edge Deployment** — Cloudflare Workers India | CLI guidance available: `tanstack`, `vp`
 - [ ] **Phase 34: Testing + Observability** — migration verification | CLI guidance available: `tanstack`, `vp`
