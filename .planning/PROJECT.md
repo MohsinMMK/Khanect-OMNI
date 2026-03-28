@@ -59,4 +59,4 @@ Unified, compliant hospital operations across multiple tenants with strict India
 | In-app LiveKit voice remains the supported voice architecture | Simpler DPDP story and better runtime control than PSTN/SIP | ✓ Good |
 
 ---
-*Last updated: 2026-03-27 after Phase 24 Vite+ foundation realignment*
+*Last updated: 2026-03-28 after Phase 32 Mobile Data Alignment completion*
