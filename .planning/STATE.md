@@ -116,6 +116,31 @@ Foundation: 24 (vite-plus-foundation) — COMPLETE (Plan 01 of 01)
 - `<hash>` — feat(infra): add multi-stage Dockerfile for web-vite
 - `1cc4d338a` — docs(34-01): add summary for containerization plan
 
+### Plan 34-04 Complete ✅
+
+**Health Check Endpoints** — Completed 2026-03-29
+
+| Deliverable | Status |
+|-------------|--------|
+| Health endpoint | ✅ `apps/web-vite/server/routes/api/health.ts` |
+| Readiness endpoint | ✅ `apps/web-vite/server/routes/api/ready.ts` |
+| Nitro configuration | ✅ `vite.config.ts` scanDirs updated |
+| Build verification | ✅ `pnpm build` passes |
+| K8s probe config | ⏸️ Pending Plan 02 (K8s base manifests) |
+| Summary document | ✅ `34-04-SUMMARY.md` |
+
+**Key Features:**
+- Nitro server routes for TanStack Start compatibility
+- /api/health - Liveness probe (status, timestamp, uptime)
+- /api/ready - Readiness probe with env var validation
+- Returns 503 when SUPABASE_URL or SUPABASE_ANON_KEY missing
+- Also fixed pre-existing type error in data-layer
+
+**Commits:**
+- `6f21e474a` — feat(health): add basic health endpoint for liveness probes
+- `44b7467c2` — feat(health): add readiness endpoint with dependency checks
+- `29492d821` — feat(health): implement health check endpoints with Nitro server routes
+
 ## Phase 33 — COMPLETE ✅
 
 All 5 plans completed with 97 tests passing.
