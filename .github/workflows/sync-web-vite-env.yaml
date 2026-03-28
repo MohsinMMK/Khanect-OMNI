@@ -1,0 +1,71 @@
+name: Sync Web-Vite Environment
+
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: 'Environment to sync'
+        required: true
+        type: choice
+        options:
+          - staging
+          - production
+
+env:
+  DOCTL_VERSION: v1.153.0
+
+jobs:
+  sync-env:
+    name: Sync environment secrets
+    runs-on: self-hosted
+    environment: ${{ github.event.inputs.environment }}
+
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Install doctl
+        run: |
+          curl -fsSLo doctl.tar.gz "https://github.com/digitalocean/doctl/releases/download/${DOCTL_VERSION}/doctl-${DOCTL_VERSION#v}-linux-amd64.tar.gz"
+          tar -xzf doctl.tar.gz doctl
+          sudo install -m 0755 doctl /usr/local/bin/doctl
+          rm -f doctl doctl.tar.gz
+          doctl auth init -t ${{ secrets.DIGITALOCEAN_ACCESS_TOKEN }}
+
+      - name: Install kubectl
+        run: |
+          if ! command -v kubectl &> /dev/null; then
+            curl -LO "https://dl.k8s.io/release/$(curl -L -s https://dl.k8s.io/release/stable.txt)/bin/linux/amd64/kubectl"
+            chmod +x kubectl
+            sudo mv kubectl /usr/local/bin/
+          fi
+
+      - name: Configure kubectl
+        run: doctl kubernetes cluster kubeconfig save ${{ secrets.DOKS_CLUSTER_ID }}
+
+      - name: Sync environment to K8s secret
+        env:
+          ENVIRONMENT: ${{ github.event.inputs.environment }}
+          NAMESPACE: apps-${{ github.event.inputs.environment }}
+        run: |
+          # Base64 encode values
+          SUPABASE_URL_B64=$(printf '%s' '${{ secrets.SUPABASE_URL }}' | base64 | tr -d '\n')
+          SUPABASE_ANON_KEY_B64=$(printf '%s' '${{ secrets.SUPABASE_ANON_KEY }}' | base64 | tr -d '\n')
+          API_URL_B64=$(printf '%s' '${{ secrets.API_URL }}' | base64 | tr -d '\n')
+          SITE_URL_B64=$(printf '%s' '${{ secrets.SITE_URL }}' | base64 | tr -d '\n')
+          
+          # Create or patch secret
+          kubectl -n "$NAMESPACE" create secret generic web-vite-env \
+            --from-literal=SUPABASE_URL='${{ secrets.SUPABASE_URL }}' \
+            --from-literal=SUPABASE_ANON_KEY='${{ secrets.SUPABASE_ANON_KEY }}' \
+            --from-literal=API_URL='${{ secrets.API_URL }}' \
+            --from-literal=SITE_URL='${{ secrets.SITE_URL }}' \
+            --dry-run=client -o yaml | kubectl apply -f -
+          
+          echo "::notice::Synced environment to $NAMESPACE/web-vite-env"
+
+      - name: Restart deployment to pick up new env
+        env:
+          NAMESPACE: apps-${{ github.event.inputs.environment }}
+        run: |
+          kubectl -n "$NAMESPACE" rollout restart deployment/web-vite
+          kubectl -n "$NAMESPACE" rollout status deployment/web-vite --timeout=120s
