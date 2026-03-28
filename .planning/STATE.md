@@ -47,9 +47,9 @@ Foundation: 24 (vite-plus-foundation) — COMPLETE (Plan 01 of 01)
 
 **Next:** Phase 34 — Production Deploy (Context gathered, ready for planning)
 
-## Phase 34 — IN PROGRESS 📋
+## Phase 34 — PLANNED ✅
 
-**Status:** Context gathered via discuss-phase
+**Status:** Planning complete — 6 plans ready for execution
 **Goal:** Deploy migrated web-vite to production on DOKS
 
 | Decision | Value |
@@ -58,6 +58,16 @@ Foundation: 24 (vite-plus-foundation) — COMPLETE (Plan 01 of 01)
 | Environment | DPDP-strict — all runtime via K8s |
 | Domain | Direct cutover (omni.khanect.com) |
 | Validation | Staging gate before production |
+
+**Plans Created:**
+| Plan | Wave | Focus |
+|------|------|-------|
+| 34-PLAN-01 | 1 | Containerization (Dockerfile) |
+| 34-PLAN-04 | 2 | Health endpoints (/api/health, /api/ready) |
+| 34-PLAN-02 | 2 | K8s base manifests |
+| 34-PLAN-03 | 2 | K8s overlays (staging/production) |
+| 34-PLAN-05 | 3 | CI/CD workflows |
+| 34-PLAN-06 | 4 | Validation & cutover |
 
 **Artifacts:**
 - `34-CONTEXT.md` — Implementation decisions
