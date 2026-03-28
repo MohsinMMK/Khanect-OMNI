@@ -1,8 +1,12 @@
 import { View, Text, TouchableOpacity, FlatList, RefreshControl } from 'react-native';
-import { useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { useState, useCallback, useEffect } from 'react';
-import { fetchTasks, Task, updateTaskStatus } from '../../lib/api';
+import { Suspense, useCallback, useState } from 'react';
+import { useTasksListQuery } from '@khanect/data-layer';
+import type { Task } from '@khanect/data-layer';
+import { createMobileStaffRuntime } from '../../lib/data-layer/runtime';
+import { updateTaskStatus } from '../../lib/api';
+
+const runtime = createMobileStaffRuntime();
 
 const priorityColors = {
   urgent: { bg: 'bg-red-100', text: 'text-red-700' },
@@ -11,14 +15,7 @@ const priorityColors = {
   low: { bg: 'bg-gray-100', text: 'text-gray-700' },
 };
 
-const statusColors = {
-  pending: { bg: 'bg-gray-100', text: 'text-gray-700' },
-  in_progress: { bg: 'bg-blue-100', text: 'text-blue-700' },
-  completed: { bg: 'bg-green-100', text: 'text-green-700' },
-  cancelled: { bg: 'bg-red-100', text: 'text-red-700' },
-};
-
-function formatDueTime(dueAt?: string): string {
+function formatDueTime(dueAt?: string | null): string {
   if (!dueAt) return 'No deadline';
   const date = new Date(dueAt);
   const now = new Date();
@@ -32,43 +29,30 @@ function formatDueTime(dueAt?: string): string {
   return date.toLocaleDateString();
 }
 
-export default function TasksScreen() {
-  const router = useRouter();
-  const [tasks, setTasks] = useState<Task[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [refreshing, setRefreshing] = useState(false);
-  const [filter, setFilter] = useState<'all' | 'pending' | 'in_progress'>('all');
+type FilterValue = 'all' | 'pending' | 'in_progress';
 
-  const loadTasks = useCallback(async () => {
-    try {
-      const statusParam = filter === 'all' ? 'pending,in_progress' : filter;
-      const data = await fetchTasks({ status: statusParam });
-      setTasks(data.tasks);
-    } catch (err) {
-      console.error('Failed to load tasks:', err);
-    } finally {
-      setLoading(false);
-      setRefreshing(false);
-    }
-  }, [filter]);
+interface TasksContentProps {
+  filter: FilterValue;
+}
 
-  useEffect(() => {
-    loadTasks();
-  }, [loadTasks]);
+function TasksContent({ filter }: TasksContentProps) {
+  const input = filter === 'all' ? undefined : { status: filter as Task['status'] };
+  const { data, refetch } = useTasksListQuery(runtime, input);
 
-  const onRefresh = useCallback(() => {
-    setRefreshing(true);
-    loadTasks();
-  }, [loadTasks]);
+  const tasks = data.data;
+
+  const onRefresh = useCallback(async () => {
+    await refetch();
+  }, [refetch]);
 
   const handleStatusUpdate = useCallback(async (taskId: string, newStatus: 'in_progress' | 'completed') => {
     try {
       await updateTaskStatus(taskId, newStatus);
-      loadTasks();
+      await refetch();
     } catch (err) {
       console.error('Failed to update task:', err);
     }
-  }, [loadTasks]);
+  }, [refetch]);
 
   const keyExtractor = useCallback((item: Task) => item.id, []);
 
@@ -118,20 +102,31 @@ export default function TasksScreen() {
     );
   }, [handleStatusUpdate]);
 
-  if (loading) {
-    return (
-      <SafeAreaView className="flex-1 bg-gray-50 items-center justify-center">
-        <Text className="text-gray-500">Loading...</Text>
-      </SafeAreaView>
-    );
-  }
+  return (
+    <FlatList
+      data={tasks}
+      keyExtractor={keyExtractor}
+      renderItem={renderTask}
+      contentContainerStyle={{ paddingHorizontal: 24, paddingBottom: 24 }}
+      refreshControl={<RefreshControl refreshing={false} onRefresh={onRefresh} />}
+      ListEmptyComponent={
+        <View className="items-center py-8">
+          <Text className="text-gray-500">No tasks found</Text>
+        </View>
+      }
+    />
+  );
+}
+
+export default function TasksScreen() {
+  const [filter, setFilter] = useState<FilterValue>('all');
 
   return (
     <SafeAreaView className="flex-1 bg-gray-50">
       <View className="px-6 pt-4 pb-2">
         <Text className="text-2xl font-bold text-gray-900">Tasks</Text>
         <Text className="text-gray-600 mb-4">Your assigned tasks</Text>
-        
+
         <View className="flex-row gap-2 mb-4">
           {(['all', 'pending', 'in_progress'] as const).map((f) => (
             <TouchableOpacity
@@ -147,18 +142,15 @@ export default function TasksScreen() {
         </View>
       </View>
 
-      <FlatList
-        data={tasks}
-        keyExtractor={keyExtractor}
-        renderItem={renderTask}
-        contentContainerStyle={{ paddingHorizontal: 24, paddingBottom: 24 }}
-        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
-        ListEmptyComponent={
-          <View className="items-center py-8">
-            <Text className="text-gray-500">No tasks found</Text>
+      <Suspense
+        fallback={
+          <View className="flex-1 items-center justify-center">
+            <Text className="text-gray-500">Loading...</Text>
           </View>
         }
-      />
+      >
+        <TasksContent filter={filter} />
+      </Suspense>
     </SafeAreaView>
   );
 }
