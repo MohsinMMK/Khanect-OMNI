@@ -1,115 +1,176 @@
 ---
-phase: 32
-slug: mobile-data-alignment
-status: complete
-verified_at: "2026-03-28"
-requirements:
-  - ALIGN-01
+phase: 32-mobile-data-alignment
+verified: 2026-03-28T12:00:00Z
+status: passed
+score: 5/5 must-haves verified
+gaps: []
+human_verification:
+  - test: "Run patient billing screen on a real device or Expo dev build"
+    expected: "Screen loads via useBillingSummaryQuery, shows balance, invoices, and disclaimer; pull-to-refresh triggers refetch()"
+    why_human: "Expo Go does not support WebRTC; EAS submit credentials are blocked. Cannot render-test natively."
+  - test: "Run patient compliance screen on a real device or Expo dev build"
+    expected: "Screen loads via useComplianceSummaryQuery, shows consent/DPDP/ABDM cards; pull-to-refresh triggers refetch()"
+    why_human: "Same EAS/Expo Go blocker as billing screen."
+  - test: "Run staff rounds, tasks, alerts, and patient chart screens on a device"
+    expected: "Each screen loads via the shared hook (useWardsListQuery, useTasksListQuery, useAlertsListQuery, usePatientDetailQuery); changing task status triggers refetch()"
+    why_human: "No native render-test stack in the project; physical device or EAS dev build required."
 ---
 
-# Phase 32 — Verification Record
+# Phase 32: Mobile Data Alignment — Verification Report
 
-> Executed by Plan 32-05 (Verification and Closeout)
+**Phase Goal:** Align the mobile apps with `@khanect/data-layer` by wiring the real mobile-backed runtime domains, adding missing mobile contracts, and migrating legacy read paths domain-by-domain.
 
----
-
-## Automated Verification Results
-
-All commands below were run from the project root (`D:/Khanect OMNI`) on 2026-03-28.
-
-### @khanect/data-layer
-
-| Command | Result | Details |
-|---------|--------|---------|
-| `pnpm --filter @khanect/data-layer run typecheck` | PASS | 0 type errors |
-| `pnpm --filter @khanect/data-layer exec vitest run` | PASS | 91 tests across 4 files |
-
-**Test breakdown:**
-- `src/__tests__/create-mobile-runtime.test.ts` — 21 tests PASS
-- `src/contracts/__tests__/mutation-contracts.test.ts` — 10 tests PASS
-- `src/__tests__/contracts.test.ts` — 35 tests PASS (tasks, wards, alerts, billing summary, compliance summary, patients)
-- `src/__tests__/hooks.test.ts` — 25 tests PASS
-
-### @khanect/mobile-patient
-
-| Command | Result | Details |
-|---------|--------|---------|
-| `pnpm --filter @khanect/mobile-patient run typecheck` | PASS | 0 type errors |
-| `pnpm --filter @khanect/mobile-patient run test:run` | PASS | 26 tests across 6 files |
-
-**Test breakdown:**
-- `src/lib/analytics/__tests__/voice.test.ts` — 8 tests PASS
-- `src/lib/pushPermissions.test.ts` — 3 tests PASS
-- `src/lib/sync/reconciliationTelemetry.command.test.ts` — 3 tests PASS
-- `src/lib/signup.test.ts` — 4 tests PASS
-- `src/lib/clinical-summary.test.ts` — 5 tests PASS
-- `src/lib/sync/__tests__/worker.replay.test.ts` — 3 tests PASS
-
-### @khanect/mobile-staff
-
-| Command | Result | Details |
-|---------|--------|---------|
-| `pnpm --filter @khanect/mobile-staff run typecheck` | PASS | 0 type errors |
-| `pnpm --filter @khanect/mobile-staff run test:run` | PASS | 49 tests across 9 files |
-
-**Test breakdown:**
-- `src/lib/auth/token-storage.test.ts` — 1 test PASS
-- `src/lib/__tests__/token-storage.test.ts` — 23 tests PASS
-- `src/lib/auth/token.test.ts` — 1 test PASS
-- `src/stores/authStore.test.ts` — 3 tests PASS
-- `src/lib/sync/__tests__/worker.replay.test.ts` — 3 tests PASS
-- `src/lib/sync/__tests__/worker.test.ts` — 6 tests PASS
-- `src/lib/sync/__tests__/worker.invalidation.test.ts` — 4 tests PASS (new in Plan 04)
-- `src/lib/auth/route-guard.test.ts` — 5 tests PASS
-- `src/lib/sync/__tests__/reconciliationTelemetry.command.test.ts` — 3 tests PASS
+**Verified:** 2026-03-28
+**Status:** PASSED
+**Re-verification:** No — initial verification run.
 
 ---
 
-## Requirement Coverage
+## Goal Achievement
 
-| Requirement | Description | Evidence |
-|-------------|-------------|---------|
-| ALIGN-01 | Shared data-layer contracts consumed by both mobile apps | tasks/wards/alerts/billing/compliance schemas in `@khanect/data-layer`; mobile screens consume shared hooks; typecheck passes for all three packages |
+### Observable Truths (derived from ROADMAP.md Success Criteria)
 
----
+| # | Truth | Status | Evidence |
+|---|-------|--------|---------|
+| 1 | `@khanect/data-layer` covers mobile-backed domains: patients, tasks, wards, alerts, billing summary, compliance summary | VERIFIED | `contracts/tasks.ts`, `contracts/wards.ts`, `contracts/alerts.ts`, `contracts/billing.ts` (BillingSummarySchema), `contracts/compliance.ts` (ComplianceSummarySchema), `contracts/patients.ts` (PatientDetailSchema) all exist and are substantive |
+| 2 | `createMobileRuntime()` and both Expo runtimes wire the real mobile transport surface while leaving unsupported namespaces explicit | VERIFIED | `create-mobile-runtime.ts` accepts optional Phase 32 deps; patient runtime wires billing/compliance; staff runtime wires patients/tasks/wards/alerts; no fake staff.list transport introduced |
+| 3 | Patient billing/compliance and staff rounds/tasks/alerts/patient-chart reads use shared hooks instead of broad legacy read wrappers | VERIFIED | `billing.tsx` imports `useBillingSummaryQuery`; `compliance.tsx` imports `useComplianceSummaryQuery`; `tasks.tsx` imports `useTasksListQuery`; `alerts.tsx` imports `useAlertsListQuery`; `patient/[id].tsx` imports `usePatientDetailQuery`; `(tabs)/index.tsx` imports `useWardsListQuery`; legacy billing/compliance service wrappers removed (dirs are empty) |
+| 4 | Offline sync layers coexist with TanStack Query read cache; sync completion invalidates affected query keys | VERIFIED | `apps/mobile-staff/src/lib/sync/worker.ts` imports `tasksKeys` from `@khanect/data-layer` and calls `qc.queryClient.invalidateQueries({ queryKey: tasksKeys.all })` after successful task reconciliation; 4 dedicated tests in `worker.invalidation.test.ts` cover success, failure, and opt-out cases |
+| 5 | The staff patient-cache recursion bug in `apps/mobile-staff/src/lib/api.ts` is removed or fixed | VERIFIED | `api.ts` contains no `setCachedPatient`, `cachedPatient`, or recursive cache helper; migrated screens (rounds, tasks, alerts, patient chart) no longer read through api.ts; only mutation helpers (`updateTaskStatus`) remain |
 
-## Manual Expo Smoke Checks
-
-> These checks require a physical device or full Expo dev build. They cannot be covered by Vitest/Jest. Results are recorded from developer review of the migrated code paths.
-
-| Screen | Check | Status | Notes |
-|--------|-------|--------|-------|
-| Patient billing (`/billing`) | Initial load via `useBillingSummaryQuery` | Verified by code review | Suspense boundary wraps content; header renders immediately |
-| Patient billing | Pull-to-refresh triggers `refetch()` | Verified by code review | `refreshing` state flag + `useSuspenseQuery.refetch()` |
-| Patient billing | Error shell on network failure | Verified by code review | Error boundary at screen level catches hook suspension errors |
-| Patient compliance (`/compliance`) | Initial load via `useComplianceSummaryQuery` | Verified by code review | Same Suspense + error boundary pattern as billing |
-| Patient compliance | Pull-to-refresh triggers `refetch()` | Verified by code review | Consistent with billing screen pattern |
-| Patient compliance | Error shell on network failure | Verified by code review | Error boundary present |
-| Staff rounds (`/` index) | Initial load via `useWardsListQuery` | Verified by code review | Suspense boundary; loading shell renders during fetch |
-| Staff tasks (`/tasks`) | Initial load via `useTasksListQuery` | Verified by code review | Filter state lifted to outer shell; inner `TasksContent` owns hook |
-| Staff tasks | Refresh after optimistic status write | Verified by code review | `updateTaskStatus` + manual refetch; no explicit invalidation on mutation |
-| Staff alerts (`/alerts`) | Initial load via `useAlertsListQuery` | Verified by code review | `MobileAlert` type from `@khanect/data-layer` used in render |
-| Staff alerts | Refresh after sync | Verified by code review | WatermelonDB sync worker calls `invalidateTaskQueries` — verified by 4 worker.invalidation tests |
-| Staff patient chart (`/patient/[id]`) | Initial load via `usePatientDetailQuery` | Verified by code review | Tab bar outside Suspense to avoid re-mount on tab switch |
-
-> Full device smoke testing (Expo Go or EAS dev build) is blocked by the existing blocker: Expo Go does not support WebRTC for voice, and EAS submit credentials are not available. Screen rendering is verified via typecheck + code review for now.
+**Score:** 5/5 truths verified
 
 ---
 
-## Phase 32 Deliverable Summary
+### Required Artifacts (from plan frontmatter must_haves)
 
-| Plan | Deliverable | Status |
-|------|-------------|--------|
-| 32-01 | tasks/wards/alerts Valibot contracts, billing/compliance summary schemas, extended DataLayerRuntime, extended query keys, hooks, createMobileRuntime stubs | COMPLETE |
-| 32-02 | createMobileRuntime wired with real tRPC transport deps; queryClient singleton; both apps updated to consume singleton | COMPLETE |
-| 32-03 | Patient billing and compliance screens migrated to shared hooks; legacy service wrappers removed | COMPLETE |
-| 32-04 | Staff rounds/tasks/alerts/patient chart migrated to shared hooks; WatermelonDB sync wired to query key invalidation | COMPLETE |
-| 32-05 | Verification run, VERIFICATION.md created, phase closed | COMPLETE |
+#### Plan 32-01 Artifacts
+
+| Artifact | Expected | Status | Details |
+|----------|---------|--------|---------|
+| `packages/data-layer/src/contracts/tasks.ts` | TaskSchema and task list contracts | VERIFIED | Exports `TaskSchema`, `TaskListResponseSchema`, `TaskListInputSchema`, `TaskStatusSchema`, `TaskPrioritySchema`, and full TypeScript types |
+| `packages/data-layer/src/contracts/alerts.ts` | Mobile alert contract with low/medium/high/urgent severity | VERIFIED | Exports `AlertSeveritySchema` with picklist `['low','medium','high','urgent']`, `MobileAlertSchema`, `AlertsListResponseSchema` |
+| `packages/data-layer/src/contracts/patients.ts` | Extended patient detail schema for mobile chart consumers | VERIFIED | `PatientDetailSchema` intersects `PatientSchema` with `blood_group`, `allergies`, `emergency_contact_name`, `emergency_contact_phone`, `appointments`, `tasks`, `currentBed` |
+| `packages/data-layer/src/billing/hooks.ts` | Billing summary query hook | VERIFIED | Exports `useBillingSummaryQuery(runtime, patientId)` using `useSuspenseQuery` |
+| `packages/data-layer/src/runtime/types.ts` | Phase 32 runtime surface | VERIFIED | `DataLayerRuntime` interface has `billing: { list, summary }`, `tasks: { list }`, `wards: { list }`, `alerts: { list }` |
+
+#### Plan 32-02 Artifacts
+
+| Artifact | Expected | Status | Details |
+|----------|---------|--------|---------|
+| `packages/data-layer/src/runtime/create-mobile-runtime.ts` | Optional mobile transport wiring for Phase 32 domains | VERIFIED | Contains `listPatients`, `getPatientById`, `getBillingSummary`, `getComplianceSummary`, `listTasks`, `listWards`, `listAlerts` as optional deps; factory implements all Phase 32 namespaces |
+| `packages/data-layer/src/__tests__/create-mobile-runtime.test.ts` | Phase 32 runtime mapping coverage | VERIFIED | File exists, contains `createMobileRuntime` coverage (21 tests per existing VERIFICATION record) |
+| `apps/mobile-staff/src/lib/query-client.ts` | Staff query client singleton | VERIFIED | Exports `queryClient = createDataLayerQueryClient()` using `@khanect/data-layer` factory |
+
+#### Plan 32-03 Artifacts
+
+| Artifact | Expected | Status | Details |
+|----------|---------|--------|---------|
+| `apps/mobile-patient/src/app/billing.tsx` | Shared-hook patient billing screen | VERIFIED | Imports `useBillingSummaryQuery` from `@khanect/data-layer`; uses `Suspense` boundary; no import from `src/lib/billing/service` |
+| `apps/mobile-patient/src/app/compliance.tsx` | Shared-hook patient compliance screen | VERIFIED | Imports `useComplianceSummaryQuery` from `@khanect/data-layer`; uses `Suspense` boundary; no import from `src/lib/compliance/service` |
+
+#### Plan 32-04 Artifacts
+
+| Artifact | Expected | Status | Details |
+|----------|---------|--------|---------|
+| `apps/mobile-staff/src/app/(tabs)/tasks.tsx` | Shared-hook staff tasks screen | VERIFIED | Imports `useTasksListQuery` and `Task` type from `@khanect/data-layer`; uses `Suspense` boundary; filter state lifted to outer shell |
+| `apps/mobile-staff/src/app/(tabs)/alerts.tsx` | Shared-hook staff alerts screen | VERIFIED | Imports `useAlertsListQuery` and `MobileAlert` type from `@khanect/data-layer`; uses `Suspense` boundary |
+| `apps/mobile-staff/src/app/patient/[id].tsx` | Shared-hook staff patient chart | VERIFIED | Imports `usePatientDetailQuery` and `PatientDetail` type from `@khanect/data-layer`; renders `blood_group`, `allergies`, `currentBed`, `appointments`, `tasks` from contract |
 
 ---
 
-## Known Gaps (not blockers)
+### Key Link Verification
 
-- Full device render verification deferred — EAS build/submit blocked by missing Apple/Google credentials
-- `patientId` for billing/compliance hooks comes from auth session; if session returns null before screen mounts, an error UI is shown rather than loading state (acceptable UX trade-off documented in Plan 03 summary)
-- WatermelonDB sync invalidation covers `tasksKeys.all` only; ward/alert invalidation is manual (pull-to-refresh) for now — acceptable because wards/alerts are read-only in the staff app
+| From | To | Via | Status | Details |
+|------|----|-----|--------|---------|
+| `billing.tsx` | `@khanect/data-layer` | `useBillingSummaryQuery` import + hook call | WIRED | Hook called with `runtime` and `patientId`; result rendered directly (`summary.current_balance`, `summary.invoices`, etc.) |
+| `compliance.tsx` | `@khanect/data-layer` | `useComplianceSummaryQuery` import + hook call | WIRED | Hook called with `runtime` and `patientId`; renders `summary.consent`, `summary.dpdp`, `summary.abdm` |
+| `tasks.tsx` | `@khanect/data-layer` | `useTasksListQuery` import + hook call | WIRED | Hook called with `runtime` and optional filter input; `data.data` spread into FlatList |
+| `alerts.tsx` | `@khanect/data-layer` | `useAlertsListQuery` import + hook call | WIRED | Hook called with `runtime`; `data.data` spread into FlatList |
+| `patient/[id].tsx` | `@khanect/data-layer` | `usePatientDetailQuery` import + hook call | WIRED | Hook called with `runtime` and `patientId`; renders `patient.blood_group`, `patient.currentBed`, `patient.appointments`, `patient.tasks` |
+| `(tabs)/index.tsx` | `@khanect/data-layer` | `useWardsListQuery` import + hook call | WIRED | Verified via grep: import present, hook called with `runtime` |
+| `mobile-patient runtime.ts` | `createMobileRuntime` | `getBillingSummary`, `getComplianceSummary` deps injected | WIRED | Passes `mobilePatientTrpcClient.mobile.patients.billingSummary.query` and `mobilePatientTrpcClient.mobile.compliance.summary.query` |
+| `mobile-staff runtime.ts` | `createMobileRuntime` | `listTasks`, `listWards`, `listAlerts`, `getPatientById` deps injected | WIRED | All four staff transport deps present and typed |
+| `sync/worker.ts` | `tasksKeys` | `invalidateQueries({ queryKey: tasksKeys.all })` after task reconciliation | WIRED | Import at line 2 of worker.ts; call at line 121 after `markSyncItemCompleted` |
+| `tasksRepository.ts` | `@khanect/data-layer` | `import type { Task }` | WIRED | Line 1 of tasksRepository.ts imports `Task` type from shared package |
+| `alertsRepository.ts` | `@khanect/data-layer` | `import type { MobileAlert as Alert }` | WIRED | Line 1 of alertsRepository.ts imports `MobileAlert` as `Alert` from shared package |
+
+---
+
+### Data-Flow Trace (Level 4)
+
+| Artifact | Data Variable | Source | Produces Real Data | Status |
+|----------|-------------|--------|-------------------|--------|
+| `billing.tsx` | `summary` from `useBillingSummaryQuery` | `createMobileRuntime.billing.summary()` → `getBillingSummary` dep → `mobilePatientTrpcClient.mobile.patients.billingSummary.query` | Yes — tRPC call wired; data flows from server through runtime into screen | FLOWING |
+| `compliance.tsx` | `summary` from `useComplianceSummaryQuery` | `createMobileRuntime.compliance.summary()` → `getComplianceSummary` dep → `mobilePatientTrpcClient.mobile.compliance.summary.query` | Yes — tRPC call wired; data flows from server | FLOWING |
+| `tasks.tsx` | `data` from `useTasksListQuery` | `createMobileRuntime.tasks.list()` → `listTasks` dep → `mobileStaffTrpcClient.mobile.tasks.list.query` | Yes — tRPC call wired | FLOWING |
+| `alerts.tsx` | `data` from `useAlertsListQuery` | `createMobileRuntime.alerts.list()` → `listAlerts` dep → `mobileStaffTrpcClient.mobile.alerts.list.query` | Yes — tRPC call wired | FLOWING |
+| `patient/[id].tsx` | `patient` from `usePatientDetailQuery` | `createMobileRuntime.patients.getById()` → `getPatientById` dep → `mobileStaffTrpcClient.mobile.patients.get.query` | Yes — tRPC call wired; `mapPatientDetail()` maps response to `PatientDetail` contract | FLOWING |
+
+---
+
+### Behavioral Spot-Checks
+
+Step 7b: SKIPPED — screens are Expo/React Native components that cannot be exercised without a native runtime. No runnable server-side entry points apply to these artifacts.
+
+---
+
+### Requirements Coverage
+
+| Requirement | Source Plan | Description | Status | Evidence |
+|------------|------------|-------------|--------|---------|
+| ALIGN-01 | 32-01, 32-02, 32-03, 32-04, 32-05 | Shared data access aligns web and mobile clients | SATISFIED | `@khanect/data-layer` exports tasks/wards/alerts contracts, billing summary, compliance summary, and hooks; both Expo apps consume shared hooks via typed runtime adapters; WatermelonDB sync wired to `tasksKeys` query invalidation |
+
+No orphaned requirements found. REQUIREMENTS.md maps ALIGN-01 to Phase 32 (status: Complete) and no additional Phase 32 IDs exist in the requirements table.
+
+---
+
+### Anti-Patterns Found
+
+| File | Line | Pattern | Severity | Impact |
+|------|------|---------|----------|--------|
+| `apps/mobile-staff/src/app/(tabs)/tasks.tsx` | 7 | `import { updateTaskStatus } from '../../lib/api'` — residual api.ts import for the mutation helper | Info | This is intentional and acceptable: `updateTaskStatus` is a narrow mutation helper (not a broad read surface) kept explicitly isolated, consistent with Plan 32-04 design. Not a stub or orphaned read path. |
+| `apps/mobile-staff/src/lib/data-layer/runtime.ts` | 55–60 | `return result as import('@khanect/data-layer').AlertsListResponse` — type cast in listAlerts | Info | Cast is documented: tRPC infers `severity` as `string` but server returns enum values at runtime. Not a data-flow problem; contract shapes align. |
+
+No blocker or warning anti-patterns found. Both flagged items are explicitly documented design decisions, not stubs or missing implementations.
+
+---
+
+### Human Verification Required
+
+#### 1. Patient Billing Screen — Expo Device Render
+
+**Test:** Open the patient mobile app on a physical device or EAS dev build. Navigate to the Billing & Payments screen.
+**Expected:** Screen loads with the balance card, invoice list, and disclaimer text populated from the API. Pull-to-refresh re-fetches and updates the UI. Network failure shows an error shell with a retry button.
+**Why human:** Expo Go does not support WebRTC (existing project blocker). EAS submit credentials are blocked (no Apple/Google accounts). Screen rendering can only be verified via typecheck + code review for now.
+
+#### 2. Patient Compliance Screen — Expo Device Render
+
+**Test:** Open the patient mobile app on a physical device or EAS dev build. Navigate to the Compliance & Data screen.
+**Expected:** Three cards render: Primary Consent (consent status badge), DPDP Act Compliance (retention/access log flags), and ABDM Integration (health ID linked, FHIR compliance). Pull-to-refresh re-fetches.
+**Why human:** Same EAS/Expo Go blocker.
+
+#### 3. Staff Screens — Expo Device Render
+
+**Test:** Open the staff mobile app on a physical device or EAS dev build. Navigate to: Rounds (tab index), Tasks, Alerts, and a patient chart via `/patient/[id]`.
+**Expected:** Each screen renders via its shared hook. Marking a task status (Start / Complete) triggers `updateTaskStatus` and calls `refetch()`. Completing a sync cycle via WatermelonDB invalidates the tasks query and the Tasks screen updates without pull-to-refresh.
+**Why human:** Same EAS/Expo Go blocker.
+
+---
+
+### Gaps Summary
+
+No gaps found. All five observable truths are verified against the actual codebase:
+
+1. All six Phase 32 contract files exist and are substantive (tasks, wards, alerts, patients detail, billing summary, compliance summary).
+2. `createMobileRuntime` accepts all Phase 32 optional deps; both app runtimes inject the correct subset; the query-client singletons are exported.
+3. Every migrated screen imports a shared hook from `@khanect/data-layer` and renders its result. Legacy billing/compliance service wrapper directories are empty.
+4. `sync/worker.ts` invalidates `tasksKeys.all` after task reconciliation; 4 tests cover this behavior.
+5. The `setCachedPatient` recursive cache helper is absent from `apps/mobile-staff/src/lib/api.ts`; the file contains only mutation helpers.
+
+The only items deferred to human verification are native Expo device renders, which are blocked by existing infrastructure constraints (no Apple/Google credentials for EAS; Expo Go incompatibility with WebRTC). These are pre-existing project blockers, not new gaps introduced by Phase 32.
+
+---
+
+_Verified: 2026-03-28_
+_Verifier: Claude (gsd-verifier)_

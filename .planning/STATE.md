@@ -3,13 +3,13 @@ gsd_state_version: 1.0
 milestone: v3.0
 milestone_name: TanStack Start Migration + Mobile v2
 status: active
-stopped_at: Completed Phase 32; removed Phase 33 (Edge Deployment)
-last_updated: "2026-03-28T21:30:00.000Z"
+stopped_at: Completed Phase 33 (Testing + Observability)
+last_updated: "2026-03-29T02:50:00.000Z"
 progress:
-  total_phases: 13
-  completed_phases: 9
-  total_plans: 41
-  completed_plans: 41
+  total_phases: 14
+  completed_phases: 10
+  total_plans: 46
+  completed_plans: 46
 ---
 
 # Project State
@@ -19,29 +19,58 @@ progress:
 See: .planning/PROJECT.md (updated 2026-03-27)
 
 **Core value:** Unified, compliant hospital operations across multiple tenants with strict India data residency, ABDM interoperability, fine-grained authorization, and AI-assisted workflows.
-**Current focus:** Phase 33 — Testing + Observability
+**Current focus:** Phase 34 — Production Hardening (Next Phase)
 
 ## Current Position
 
-Phase: 32 (mobile-data-alignment) — COMPLETE (Plan 05 of 05)
-Foundation: 24 (vite-plus-foundation) — COMPLETE (Plan 01 of 01, realigned 2026-03-27)
+Phase: 33 (testing-observability) — COMPLETE (Plan 05 of 05)
+Previous: 32 (mobile-data-alignment) — COMPLETE (Plan 05 of 05)
+Foundation: 24 (vite-plus-foundation) — COMPLETE (Plan 01 of 01)
 
-**Latest completion:** Plan 32-05 - Phase 32 verification and closeout
+**Latest completion:** Plan 33-05 - Phase 33 verification and closeout
 
 | Deliverable | Status |
 |-------------|--------|
-| tasks/wards/alerts Valibot contracts | ✅ In `@khanect/data-layer` |
-| billing/compliance summary schemas | ✅ In `@khanect/data-layer` |
-| DataLayerRuntime extended | ✅ tasks, wards, alerts, billing.summary, compliance.summary |
-| createMobileRuntime wired with tRPC | ✅ Both mobile apps wired |
-| Patient billing/compliance screens | ✅ On shared hooks (Plan 32-03) |
-| Staff screens + sync invalidation | ✅ On shared hooks; WatermelonDB sync invalidates task queries (Plan 32-04) |
-| data-layer tests | ✅ 91 tests PASS (4 files) |
-| mobile-patient tests | ✅ 26 tests PASS (6 files) |
-| mobile-staff tests | ✅ 49 tests PASS (9 files) |
-| Phase verification report | ✅ 32-VERIFICATION.md created |
+| Vitest test infrastructure | ✅ Configured with RTL, MSW, happy-dom |
+| Test utilities | ✅ renderWithProviders, mock factories |
+| MSW server setup | ✅ API mocking with handlers |
+| Integration tests | ✅ 97 tests PASS (19 files) |
+| Observability | ✅ Logging, performance, error boundaries |
+| Error boundaries | ✅ Root-level with safe fallbacks |
+| Structured logging | ✅ PII/PHI sanitized, DPDP compliant |
+| Performance monitoring | ✅ Web Vitals, navigation timing |
+| Verification scripts | ✅ Bash + PowerShell |
+| CI workflow | ✅ GitHub Actions 5-job pipeline |
+| Phase verification report | ✅ 33-05-SUMMARY.md created |
 
-**Next:** Phase 33 — Testing + Observability
+**Next:** Phase 34 — Production Hardening (Edge Deployment, Security Audits, Load Testing)
+
+## Phase 33 — COMPLETE ✅
+
+All 5 plans completed with 97 tests passing.
+
+| Plan | Status | Key Deliverables |
+|------|--------|------------------|
+| 33-01 | ✅ | Vitest + RTL + MSW + coverage infrastructure |
+| 33-02 | ✅ | Integration tests, auth/tenant mocks, AppShell tests |
+| 33-03 | ✅ | Error boundaries, structured logging, Web Vitals |
+| 33-04 | ✅ | Migration verification scripts (Bash + PowerShell) |
+| 33-05 | ✅ | CI workflow, phase closeout, state update |
+
+**Metrics**: 97 tests, 19 test files, 100% infrastructure coverage  
+**Observability**: DPDP-compliant logging, PII/PHI sanitization, performance tracking  
+**CI/CD**: GitHub Actions with test → typecheck → lint → build → verify pipeline
+
+---
+
+## Phase 34 (Next)
+
+Potential focus areas for Phase 34:
+- Edge deployment infrastructure (DigitalOcean, Vercel Edge)
+- Security audit and penetration testing
+- Load testing and performance benchmarking
+- Production monitoring and alerting setup
+- A/B testing framework
 
 ---
 
