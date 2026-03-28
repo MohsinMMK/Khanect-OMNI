@@ -1,0 +1,43 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+resources:
+  - ../../base
+
+namespace: apps-production
+
+images:
+  - name: registry.digitalocean.com/khanect-omni/web-vite
+    newTag: sha-required
+
+replicas:
+  - name: web-vite
+    count: 2
+
+patches:
+  - target:
+      kind: Ingress
+      name: web-vite
+    patch: |-
+      - op: replace
+        path: /spec/rules/0/host
+        value: omni.khanect.com
+      - op: replace
+        path: /spec/tls/0/hosts/0
+        value: omni.khanect.com
+      - op: replace
+        path: /spec/tls/0/secretName
+        value: web-vite-production-tls
+
+  # Add pod disruption budget for production
+  - target:
+      kind: Deployment
+      name: web-vite
+    patch: |-
+      - op: add
+        path: /spec/strategy
+        value:
+          type: RollingUpdate
+          rollingUpdate:
+            maxSurge: 1
+            maxUnavailable: 0
