@@ -2,14 +2,14 @@
 gsd_state_version: 1.0
 milestone: v3.0
 milestone_name: TanStack Start Migration + Mobile v2
-status: active
-stopped_at: Completed 32 planning
-last_updated: "2026-03-28T13:45:00.000Z"
+status: unknown
+stopped_at: Completed 32-01-PLAN.md
+last_updated: "2026-03-28T18:37:20.431Z"
 progress:
-  total_phases: 14
-  completed_phases: 8
-  total_plans: 41
-  completed_plans: 36
+  total_phases: 11
+  completed_phases: 7
+  total_plans: 35
+  completed_plans: 31
 ---
 
 # Project State
@@ -19,12 +19,12 @@ progress:
 See: .planning/PROJECT.md (updated 2026-03-27)
 
 **Core value:** Unified, compliant hospital operations across multiple tenants with strict India data residency, ABDM interoperability, fine-grained authorization, and AI-assisted workflows.
-**Current focus:** Phase 32 - Mobile Data Alignment (PLANNED)
+**Current focus:** Phase 32 — mobile-data-alignment
 
 ## Current Position
 
-Phase: 32 (mobile-data-alignment) - PLANNED (Plan 05 of 05)
-Plan: Ready for execution
+Phase: 32 (mobile-data-alignment) — EXECUTING
+Plan: 2 of 5
 Foundation: 24 (vite-plus-foundation) â€” COMPLETE (Plan 01 of 01, realigned 2026-03-27)
 
 **Latest completion:** Plan 31-02 - exemplar forms and server validation
@@ -245,11 +245,12 @@ Foundation: 24 (vite-plus-foundation) â€” COMPLETE (Plan 01 of 01, realigne
 ---
 | Phase 31-forms-valibot P01 | 9 | 2 tasks | 13 files |
 | Phase 31-forms-valibot P02 | 42 | 3 tasks | 9 files |
+| Phase 32-mobile-data-alignment P01 | 17 | 2 tasks | 40 files |
 
 ## Session Continuity
 
-Last session: 2026-03-28T13:45:00.000Z
-Stopped At: Completed 32 planning
+Last session: 2026-03-28T18:37:20.423Z
+Stopped At: Completed 32-01-PLAN.md
 Resume file: None
 
 ---
@@ -339,6 +340,15 @@ Resume file: None
 - Shared patient contracts must expand for the staff chart screen before app migration can start.
 - Billing and compliance require summary variants, not forced reuse of the existing web-list contracts.
 - Query invalidation after sync is part of the phase because the mobile apps already keep durable offline write layers outside TanStack Query.
+
+### Decisions (Plan 32-01)
+
+- Alert severity for mobile uses `low | medium | high | urgent` vocabulary — distinct from facilities domain `info | warning | critical`.
+- BillingSummarySchema and ComplianceSummarySchema added as parallel mobile-first summary variants alongside existing web-list contracts (not replacements).
+- PatientDetailSchema extended with optional nullable fields for blood_group, allergies, emergency_contact_name/phone, appointments, tasks, currentBed — existing web consumers unaffected.
+- createMobileRuntime() billing.summary stub returns empty-but-typed BillingSummary shape (safe); compliance.summary stub throws since actual transport wired in Plan 32-02.
+- Compiled .js files maintained in sync with .ts sources per established Plan 31-01 convention — applies to all new tasks/wards/alerts domain modules too.
+
 ### Phase 26 Foundation Complete
 
 Fulfillment routes now have:
@@ -380,9 +390,3 @@ Fulfillment routes now have:
 ### Parallel Track
 
 - **Phase 22:** Nurse Clinical Tools (vitals, MAR, shift handoffs) â€” independent of web-vite
-
-
-
-
-
-
