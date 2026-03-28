@@ -1,4 +1,4 @@
-import type { Task } from '../api';
+import type { Task } from '@khanect/data-layer';
 
 type SyncableTaskStatus = Extract<Task['status'], 'in_progress' | 'completed'>;
 type SyncableTaskPriority = Task['priority'];

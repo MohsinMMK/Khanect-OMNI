@@ -1,11 +1,8 @@
 import type {
-  MobilePatientDetail as RemotePatientDetail,
-  MobilePatientSummary as RemotePatientSummary,
   MobileScanResult as RemoteScanResult,
   MobileScheduleTimelineEvent as RemoteScheduleEvent,
-  MobileTask as RemoteTask,
-  MobileWardSummary as RemoteWardSummary,
 } from '@khanect/api-client';
+import type { Task } from '@khanect/data-layer';
 import { TokenError } from './auth/token';
 import { mobileStaffTrpcClient } from './trpc/client';
 import { normalizeTask } from './trpc/task-normalizer';
@@ -23,20 +20,9 @@ import {
 // Types — kept for WatermelonDB repositories and offline mutation paths
 // ---------------------------------------------------------------------------
 
-export interface Task {
-  id: string;
-  tenant_id: string;
-  assigned_to: string;
-  created_by: string;
-  title: string;
-  description?: string;
-  priority: 'low' | 'medium' | 'high' | 'urgent';
-  status: 'pending' | 'in_progress' | 'completed' | 'cancelled';
-  due_at?: string;
-  completed_at?: string;
-  created_at: string;
-  updated_at: string;
-}
+// Re-export shared Task contract so consumers that imported Task from here
+// continue to compile without changes during the migration transition.
+export type { Task } from '@khanect/data-layer';
 
 export interface Alert {
   id: string;
@@ -103,11 +89,7 @@ export function isAuthError(error: unknown): boolean {
 // Internal normalizers
 // ---------------------------------------------------------------------------
 
-type TaskStatus = Task['status'];
 type TaskPriority = Task['priority'];
-
-const VALID_TASK_STATUSES: TaskStatus[] = ['pending', 'in_progress', 'completed', 'cancelled'];
-const VALID_TASK_PRIORITIES: TaskPriority[] = ['low', 'medium', 'high', 'urgent'];
 
 function toOptionalString(value: string | null | undefined): string | undefined {
   return value ?? undefined;
@@ -136,19 +118,6 @@ function normalizeScheduleEvent(event: RemoteScheduleEvent): ScheduleEvent {
     provider_id: toOptionalString(event.provider_id),
     assignee_id: toOptionalString(event.assignee_id),
   };
-}
-
-function parseList<T extends string>(value: string | undefined, validValues: readonly T[]): T[] | undefined {
-  if (!value) {
-    return undefined;
-  }
-
-  const normalized = value
-    .split(',')
-    .map((entry) => entry.trim())
-    .filter((entry): entry is T => validValues.includes(entry as T));
-
-  return normalized.length > 0 ? normalized : undefined;
 }
 
 // ---------------------------------------------------------------------------

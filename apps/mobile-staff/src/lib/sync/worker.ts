@@ -1,4 +1,5 @@
-import type { Task } from '../api';
+import type { Task } from '@khanect/data-layer';
+import { tasksKeys } from '@khanect/data-layer';
 import { normalizeTask } from '../trpc/task-normalizer';
 import {
   isSyncableTaskPriority,
@@ -75,6 +76,12 @@ interface StaffSyncWorkerDeps {
     };
   };
   logger: StaffSyncLogger;
+  /**
+   * Optional callback to invalidate shared TanStack Query keys after a
+   * successful sync so the migrated read screens refresh immediately.
+   * Injected by default via the queryClient singleton.
+   */
+  invalidateTaskQueries?: () => Promise<void>;
 }
 
 let loadedDefaultDeps: StaffSyncWorkerDeps | null = null;
@@ -86,6 +93,8 @@ async function getDefaultDeps(): Promise<StaffSyncWorkerDeps> {
 
   const db = await import('../../db');
   const trpc = await import('../trpc/client');
+
+  const qc = await import('../query-client');
 
   const defaultDeps: StaffSyncWorkerDeps = {
     listPendingSyncItems: db.listPendingSyncItems,
@@ -108,6 +117,9 @@ async function getDefaultDeps(): Promise<StaffSyncWorkerDeps> {
       },
     },
     logger: console,
+    invalidateTaskQueries: async () => {
+      await qc.queryClient.invalidateQueries({ queryKey: tasksKeys.all });
+    },
   };
 
   loadedDefaultDeps = defaultDeps;
@@ -234,6 +246,9 @@ async function reconcileTaskStatus(
     winner: resolution.winner,
     reason: resolution.reason,
   });
+
+  // Invalidate shared query cache so migrated screens refresh immediately
+  await deps.invalidateTaskQueries?.().catch(() => undefined);
 }
 
 async function reconcileTaskPriority(
@@ -273,6 +288,9 @@ async function reconcileTaskPriority(
     winner: resolution.winner,
     reason: resolution.reason,
   });
+
+  // Invalidate shared query cache so migrated screens refresh immediately
+  await deps.invalidateTaskQueries?.().catch(() => undefined);
 }
 
 async function processQueueItem(item: SyncQueueItem, deps: StaffSyncWorkerDeps): Promise<void> {
