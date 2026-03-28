@@ -4,6 +4,9 @@
  * Eliminates duplication between mobile-patient and mobile-staff by
  * accepting injected dependencies (supabase client, tenant resolver,
  * tRPC client) and returning a fully-wired `DataLayerRuntime`.
+ *
+ * All Phase 32 domain transport deps are optional so the factory is
+ * backwards-compatible with app runtimes that wire only a subset.
  */
 function mapEvent(e) {
     return {
@@ -15,6 +18,48 @@ function mapEvent(e) {
         status: e.status ?? 'scheduled',
         reason: e.title || undefined,
         notes: e.notes ?? undefined,
+    };
+}
+function mapPatient(row) {
+    return {
+        id: row.id,
+        first_name: row.first_name,
+        last_name: row.last_name,
+        date_of_birth: row.date_of_birth ?? undefined,
+        phone: row.phone ?? undefined,
+        created_at: row.created_at,
+    };
+}
+function mapPatientDetail(row) {
+    return {
+        id: row.id,
+        first_name: row.first_name,
+        last_name: row.last_name,
+        date_of_birth: row.date_of_birth ?? undefined,
+        phone: row.phone ?? undefined,
+        email: row.email ?? undefined,
+        created_at: row.created_at,
+        address: row.address ?? undefined,
+        emergency_contact_name: row.emergency_contact_name ?? undefined,
+        emergency_contact_phone: row.emergency_contact_phone ?? undefined,
+        blood_group: row.blood_group ?? undefined,
+        allergies: row.allergies ?? undefined,
+        updated_at: row.updated_at,
+        appointments: row.appointments?.map((a) => ({
+            id: a.id,
+            scheduled_at: a.scheduled_at,
+            status: a.status,
+            reason: a.reason ?? undefined,
+            notes: a.notes ?? undefined,
+        })),
+        tasks: row.tasks?.map((t) => ({
+            id: t.id,
+            title: t.title,
+            status: t.status,
+            priority: t.priority,
+            due_at: t.due_at ?? undefined,
+        })),
+        currentBed: row.currentBed ?? undefined,
     };
 }
 function emptyPageInfo() {
@@ -70,8 +115,7 @@ export function createMobileRuntime(deps) {
                     patient_id: input.patientId,
                 });
                 const rows = deps.eventFilter ? result.data.filter(deps.eventFilter) : result.data;
-                const events = rows.map(mapEvent);
-                return { events };
+                return { events: rows.map(mapEvent) };
             },
             async listFormOptions(_tenantId) {
                 return { patients: [], providers: [] };
@@ -87,22 +131,37 @@ export function createMobileRuntime(deps) {
                 };
             },
         },
-        // Stub implementations for other domains - mobile doesn't use these yet
         patients: {
-            async list() {
-                return { patients: [], pageInfo: emptyPageInfo() };
+            async list(input) {
+                if (!deps.listPatients) {
+                    return { patients: [], pageInfo: emptyPageInfo() };
+                }
+                const result = await deps.listPatients({
+                    limit: input?.limit,
+                    offset: input?.offset,
+                    search: input?.search,
+                });
+                return {
+                    patients: result.data.map(mapPatient),
+                    pageInfo: {
+                        limit: result.limit,
+                        offset: result.offset,
+                        total: result.total,
+                        hasMore: result.offset + result.data.length < result.total,
+                    },
+                };
             },
             async getById(id) {
-                return {
-                    id,
-                    first_name: '',
-                    last_name: '',
-                    created_at: new Date().toISOString(),
-                };
+                if (!deps.getPatientById) {
+                    return { id, first_name: '', last_name: '', created_at: new Date().toISOString() };
+                }
+                const result = await deps.getPatientById({ id });
+                return mapPatientDetail(result.data);
             },
         },
         staff: {
             async list() {
+                // No mobile.staff.list endpoint — staff app uses WatermelonDB for staff lookup
                 return { staff: [], pageInfo: emptyPageInfo() };
             },
         },
@@ -110,10 +169,71 @@ export function createMobileRuntime(deps) {
             async list() {
                 return [];
             },
+            async summary(patientId) {
+                if (!deps.getBillingSummary) {
+                    return {
+                        patient_id: patientId,
+                        display_name: '',
+                        current_balance: 0,
+                        total_invoiced: 0,
+                        total_paid: 0,
+                        invoices: [],
+                        payments: [],
+                        summary: '',
+                        disclaimer: '',
+                    };
+                }
+                const result = await deps.getBillingSummary({ patient_id: patientId });
+                return result.data;
+            },
         },
         compliance: {
             async list() {
                 return [];
+            },
+            async summary(patientId) {
+                if (!deps.getComplianceSummary) {
+                    throw new Error('compliance.summary: getComplianceSummary dep not injected. Wire it via MobileRuntimeDeps.');
+                }
+                const result = await deps.getComplianceSummary({ patient_id: patientId });
+                return result.data;
+            },
+        },
+        tasks: {
+            async list(input) {
+                if (!deps.listTasks) {
+                    return { data: [], total: 0, offset: 0, limit: 20 };
+                }
+                const result = await deps.listTasks({
+                    status: input?.status,
+                    priority: input?.priority,
+                    assigned_to: input?.assigned_to,
+                    limit: input?.limit,
+                    offset: input?.offset,
+                });
+                return { data: result.data, total: result.total, offset: result.offset, limit: result.limit };
+            },
+        },
+        wards: {
+            async list(input) {
+                if (!deps.listWards) {
+                    return { data: [], totalBeds: 0, occupiedBeds: 0, availableBeds: 0 };
+                }
+                const result = await deps.listWards({ limit: input?.limit, offset: input?.offset });
+                return { data: result.data, totalBeds: result.totalBeds, occupiedBeds: result.occupiedBeds, availableBeds: result.availableBeds };
+            },
+        },
+        alerts: {
+            async list(input) {
+                if (!deps.listAlerts) {
+                    return { data: [], total: 0 };
+                }
+                const result = await deps.listAlerts({
+                    severity: input?.severity,
+                    limit: input?.limit,
+                    offset: input?.offset,
+                });
+                return { data: result.data, total: result.total };
             },
         },
         documents: {
