@@ -1,0 +1,16 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: web-vite-canary
+  labels:
+    app: web-vite-canary
+    app.kubernetes.io/part-of: khanect-omni
+spec:
+  type: ClusterIP
+  selector:
+    app: web-vite
+  ports:
+    - port: 80
+      targetPort: 3000
+      protocol: TCP
+      name: http
