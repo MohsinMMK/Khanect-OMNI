@@ -2,14 +2,14 @@
 gsd_state_version: 1.0
 milestone: v3.0
 milestone_name: TanStack Start Migration + Mobile v2
-status: planned
-stopped_at: Phase 30 plans drafted
-last_updated: "2026-03-27T21:25:38.9050902Z"
+status: unknown
+stopped_at: Completed 31-01-PLAN.md
+last_updated: "2026-03-28T11:37:15.162Z"
 progress:
-  total_phases: 9
+  total_phases: 11
   completed_phases: 6
-  total_plans: 23
-  completed_plans: 28
+  total_plans: 31
+  completed_plans: 29
 ---
 
 # Project State
@@ -19,11 +19,12 @@ progress:
 See: .planning/PROJECT.md (updated 2026-03-27)
 
 **Core value:** Unified, compliant hospital operations across multiple tenants with strict India data residency, ABDM interoperability, fine-grained authorization, and AI-assisted workflows.
-**Current focus:** Phase 30 — Data Tables + Virtualization (PLANNED)
+**Current focus:** Phase 31 — forms-valibot
 
 ## Current Position
 
-Phase: 29 (realtime-livekit) — COMPLETE (Plan 06 of 06)
+Phase: 31 (forms-valibot) — EXECUTING
+Plan: 2 of 2
 Foundation: 24 (vite-plus-foundation) — COMPLETE (Plan 01 of 01, realigned 2026-03-27)
 
 **Latest completion:** Plan 29-06 — documentation and phase verification
@@ -211,12 +212,13 @@ Foundation: 24 (vite-plus-foundation) — COMPLETE (Plan 01 of 01, realigned 202
 | 29 | 6 of 6 | ✅ Complete |
 
 ---
+| Phase 31-forms-valibot P01 | 9 | 2 tasks | 13 files |
 
 ## Session Continuity
 
-Last session: 2026-03-27T21:25:38.9050902Z
-Stopped At: Phase 30 plans drafted
-Resume file: .planning/phases/30-data-tables-virtualization/30-CONTEXT.md
+Last session: 2026-03-28T11:37:15.155Z
+Stopped At: Completed 31-01-PLAN.md
+Resume file: None
 
 ---
 
@@ -282,6 +284,14 @@ Resume file: .planning/phases/30-data-tables-virtualization/30-CONTEXT.md
 - Tailwind CSS classes used directly in lazy components (avoiding @khanect/ui dependency during migration)
 - Route tree manually updated (TanStack Router CLI looks for routes in `src/routes` not `app/routes`)
 - `__root.tsx` exposes `queryClient` in route context for use in route loaders
+
+### Decisions (Plan 31-01)
+
+- Form infrastructure uses `createFormHook` + `createFormHookContexts` for type-safe pre-bound field composition (not bare `useForm`)
+- Field primitives are standalone (no cva/Label/Separator) for web-vite isolation from old app's shadcn registry
+- Mutation schemas live in `@khanect/data-layer/contracts` per D-02 (business rules shared across web, mobile, server)
+- Compiled `.js` files in `src/contracts/` must be kept in sync with `.ts` sources — checked-in project convention
+- `src/contracts/__tests__` excluded from tsc build to allow `.js` extension imports in test files under Vitest
 
 ### Phase 26 Foundation Complete
 

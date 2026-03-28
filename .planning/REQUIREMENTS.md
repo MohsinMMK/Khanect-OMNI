@@ -62,7 +62,7 @@ Requirements for the active TanStack Start migration milestone. Each maps to the
 - [ ] **AI-01**: AI agent interactions stream through the migrated web surface
 - [ ] **REALTIME-01**: Real-time sync and LiveKit experiences work in the migrated stack
 - [ ] **TABLE-01**: Data tables support virtualization for large hospital datasets
-- [ ] **FORM-01**: Forms use type-safe Valibot validation in the migrated stack
+- [x] **FORM-01**: Forms use type-safe Valibot validation in the migrated stack
 - [ ] **ALIGN-01**: Shared data access aligns web and mobile clients
 - [ ] **EDGE-01**: Migrated web deployment targets an India-resident edge runtime
 - [ ] **OBS-01**: Migration work is covered by verification and observability
@@ -119,7 +119,7 @@ Explicitly excluded. Documented to prevent scope creep.
 | AI-01 | 28 | Pending |
 | REALTIME-01 | 29 | Pending |
 | TABLE-01 | 30 | Pending |
-| FORM-01 | 31 | Pending |
+| FORM-01 | 31 | Complete |
 | ALIGN-01 | 32 | Pending |
 | EDGE-01 | 33 | Pending |
 | OBS-01 | 34 | Pending |
