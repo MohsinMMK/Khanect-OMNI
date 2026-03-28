@@ -10,6 +10,7 @@ import { QueryClientProvider } from '@tanstack/react-query'
 import { createDataLayerQueryClient } from '@khanect/data-layer'
 import { RootErrorComponent, NotFoundComponent } from '../components/shell/error-components'
 import { ErrorBoundary, observeWebVitals } from '../lib/observability'
+import { getRuntimeConfig, RuntimeConfig } from '../lib/config/runtime'
 
 // Initialize performance monitoring
 if (typeof window !== 'undefined') {
@@ -22,6 +23,7 @@ export const queryClient = createDataLayerQueryClient()
 
 export interface RouterAppContext {
   queryClient: typeof queryClient
+  runtimeConfig?: RuntimeConfig
 }
 
 export const Route = createRootRouteWithContext<RouterAppContext>()({
@@ -48,9 +50,35 @@ export const Route = createRootRouteWithContext<RouterAppContext>()({
   component: RootComponent,
   errorComponent: RootErrorComponent,
   notFoundComponent: NotFoundComponent,
+  // Load runtime config before rendering
+  beforeLoad: async () => {
+    const runtimeConfig = await getRuntimeConfig()
+    return { runtimeConfig }
+  },
 })
 
 function RootComponent() {
+  const { runtimeConfig } = Route.useRouteContext()
+  
+  // If config failed to load, show error
+  if (!runtimeConfig?.supabase.url) {
+    return (
+      <html lang="en">
+        <head>
+          <HeadContent />
+        </head>
+        <body>
+          <div style={{ padding: '2rem', textAlign: 'center' }}>
+            <h1>Configuration Error</h1>
+            <p>Failed to load application configuration.</p>
+            <p>Please refresh the page or contact support.</p>
+          </div>
+          <Scripts />
+        </body>
+      </html>
+    )
+  }
+  
   return (
     <RootDocument>
       <ErrorBoundary>
