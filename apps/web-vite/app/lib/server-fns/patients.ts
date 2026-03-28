@@ -7,10 +7,11 @@
 
 import { createServerFn } from '@tanstack/react-start'
 import * as v from 'valibot'
-import type { PatientListResult, PatientDetail } from '@khanect/data-layer'
+import type { PatientListResult, PatientDetail, CreatePatientInput } from '@khanect/data-layer'
+import { CreatePatientInputSchema } from '@khanect/data-layer'
 import { tenantFunctionMiddleware, type TenantFunctionContext } from './middleware/tenant-context'
 import { createAuthorizationMiddleware } from './middleware/authorization'
-import { fetchTenantPatients, fetchTenantPatientById } from '../server/patients-data'
+import { fetchTenantPatients, fetchTenantPatientById, insertTenantPatient } from '../server/patients-data'
 import { checkAuthorization } from '../auth/check'
 
 const PatientByIdInputSchema = v.object({
@@ -71,4 +72,23 @@ export const getPatientByIdServerFn = createServerFn({ method: 'GET' })
       tenantId: ctx.tenantId,
       id: data.id,
     })
+  })
+
+/**
+ * Server function to create a new patient.
+ * Defense-in-depth: .inputValidator() gates with same schema used on client.
+ * Requires patient.write permission at tenant level.
+ */
+export const createPatientServerFn = createServerFn({ method: 'POST' })
+  .middleware([
+    tenantFunctionMiddleware,
+    createAuthorizationMiddleware({
+      action: 'patient.write',
+      getResource: () => ({ type: 'tenant', id: '' }),
+    }),
+  ])
+  .inputValidator((input: unknown) => v.parse(CreatePatientInputSchema, input))
+  .handler(async ({ context, data }: { context: TenantFunctionContext; data: CreatePatientInput }) => {
+    const ctx = context as TenantFunctionContext
+    return insertTenantPatient({ tenantId: ctx.tenantId, data })
   })

@@ -11,6 +11,7 @@
 
 import { createRequestSupabaseServerClient } from '../supabase/request.server'
 import { isSchemaMismatchError } from './schema-compat'
+import type { CreatePatientInput } from '@khanect/data-layer'
 
 interface PatientRow {
   id: string
@@ -160,5 +161,34 @@ export async function fetchTenantPatientById({
     address: row.address ?? undefined,
     emergency_contact: row.emergency_contact ?? undefined,
   }
+}
+
+/**
+ * Inserts a new patient record scoped to the given tenantId.
+ *
+ * Tenant isolation is enforced by explicitly setting tenant_id on insert
+ * (defense-in-depth alongside RLS).
+ */
+export async function insertTenantPatient({
+  tenantId,
+  data,
+}: {
+  tenantId: string
+  data: CreatePatientInput
+}) {
+  if (!tenantId) {
+    throw new Error('tenantId is required for patient insert')
+  }
+
+  const supabase = await createRequestSupabaseServerClient()
+
+  const { data: patient, error } = await supabase
+    .from('patients')
+    .insert({ ...data, tenant_id: tenantId })
+    .select()
+    .single()
+
+  if (error) throw new Error(`Failed to create patient: ${error.message}`)
+  return patient
 }
 
