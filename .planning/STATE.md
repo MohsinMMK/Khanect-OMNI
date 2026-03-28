@@ -24,7 +24,7 @@ See: .planning/PROJECT.md (updated 2026-03-27)
 ## Current Position
 
 Phase: 34 (production-deploy) — EXECUTING
-Plan: 1 of 6
+Plan: 2 of 6
 Previous: 32 (mobile-data-alignment) — COMPLETE (Plan 05 of 05)
 Foundation: 24 (vite-plus-foundation) — COMPLETE (Plan 01 of 01)
 
@@ -50,7 +50,7 @@ Foundation: 24 (vite-plus-foundation) — COMPLETE (Plan 01 of 01)
 
 ## Phase 34 — REVIEWED ⚠️
 
-**Status:** Executing Phase 34 — Plan 01 Complete ✅
+**Status:** Executing Phase 34 — Plan 03 Complete ✅
 **Goal:** Deploy migrated web-vite to production on DOKS
 
 **Review Summary:**
@@ -115,6 +115,56 @@ Foundation: 24 (vite-plus-foundation) — COMPLETE (Plan 01 of 01)
 - `8d1a0df9d` — chore(docker): optimize .dockerignore for web-vite builds
 - `<hash>` — feat(infra): add multi-stage Dockerfile for web-vite
 - `1cc4d338a` — docs(34-01): add summary for containerization plan
+
+### Plan 34-03 Complete ✅
+
+**Kubernetes Environment Overlays** — Completed 2026-03-29
+
+| Deliverable | Status |
+|-------------|--------|
+| Staging overlay | ✅ `infra/k8s/web-vite/overlays/staging/kustomization.yaml` |
+| Production overlay | ✅ `infra/k8s/web-vite/overlays/production/kustomization.yaml` |
+| Staging namespace | ✅ `apps-staging` |
+| Production namespace | ✅ `apps-production` |
+| Staging hostname | ✅ `omni-staging.khanect.com` |
+| Production hostname | ✅ `omni.khanect.com` |
+| Kustomize render (staging) | ✅ Renders successfully |
+| Kustomize render (production) | ✅ Renders successfully |
+| Summary document | ✅ `34-03-SUMMARY.md` |
+
+**Key Features:**
+- Staging: 1 replica, production: 2 replicas
+- Zero-downtime RollingUpdate strategy in production (maxUnavailable: 0)
+- Environment-specific TLS secrets (web-vite-staging-tls, web-vite-production-tls)
+- Image tag placeholder (sha-required) for CI/CD updates
+
+**Commits:**
+- `d2c8e1b12` — feat(infra): add staging Kustomize overlay for web-vite
+- `cc10ad523` — feat(infra): add production Kustomize overlay for web-vite
+
+### Plan 34-02 Complete ✅
+
+**Kubernetes Base Manifests** — Completed 2026-03-29
+
+| Deliverable | Status |
+|-------------|--------|
+| Deployment manifest | ✅ `infra/k8s/web-vite/base/deployment.yaml` |
+| Service manifest | ✅ `infra/k8s/web-vite/base/service.yaml` |
+| Ingress manifest | ✅ `infra/k8s/web-vite/base/ingress.yaml` |
+| Kustomization | ✅ `infra/k8s/web-vite/base/kustomization.yaml` |
+| Kustomize build | ✅ Renders successfully |
+| Dry-run validation | ✅ All resources pass |
+| Summary document | ✅ `34-02-SUMMARY.md` |
+
+**Key Features:**
+- Replicas: 2 for baseline high availability
+- Health probes: `/api/health` endpoint (from Plan 34-04)
+- Resources: 200m/512Mi requests, 1/1Gi limits
+- Ingress with TLS, nginx class, and cert-manager annotations
+- Kustomize base with common labels for resource identification
+
+**Commits:**
+- `TBD` — feat(infra): add K8s base manifests for web-vite deployment
 
 ### Plan 34-04 Complete ✅
 
