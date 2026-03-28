@@ -67,7 +67,7 @@ The active milestone is v3.0, which migrates the web surface to TanStack Start +
 - [x] **Phase 30: Data Tables + Virtualization** - screen-specific TanStack Table experiences, row/column virtualization, responsive fallbacks | Complete 2026-03-28 | 5 plans | VERIFICATION.md | CLI guidance available: `tanstack`, `vp`
 - [x] **Phase 31: Forms + Valibot** - type-safe validation, shared mutation schemas, and exemplar forms | Complete 2026-03-28 | 2 plans | VERIFICATION.md | CLI guidance available: `tanstack`, `vp`
 - [x] **Phase 32: Mobile Data Alignment** — shared data-layer contracts consumed by both mobile apps | Complete 2026-03-28 | 5 plans | VERIFICATION.md | CLI guidance available: `tanstack`, `vp`
-- [ ] **Phase 33: Testing + Observability** — migration verification | CLI guidance available: `tanstack`, `vp`
+- [x] **Phase 33: Testing + Observability** — migration verification | ✅ Complete 2026-03-29 | 5 plans | 33-VALIDATION.md | 33-UAT.md | CLI guidance available: `tanstack`, `vp`
 - [ ] **Phase 34: Production Deploy** — migrated web live | CLI guidance available: `tanstack`, `vp`
 - [ ] **Phase 35: Mobile Navigation v2** — unified patterns | CLI guidance available: `tanstack`, `vp`
 - [ ] **Phase 36: Mobile UI Alignment** — shared design system | CLI guidance available: `tanstack`, `vp`
