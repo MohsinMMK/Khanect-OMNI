@@ -1,143 +1,57 @@
-import type { User, UserRole } from '@khanect/data-layer'
+import type { TenantSession } from '@khanect/data-layer'
+import { createMockTenantSession, createMockTenantProfile } from './data-layer'
 
 /**
  * Mock authentication data and helpers for testing.
  * 
- * Provides factories for creating mock users, sessions, and auth states
+ * Provides factories for creating mock sessions and auth states
  * to test components under different authentication scenarios.
  * 
  * @example
- * // Test with authenticated user
- * const user = createMockUser({ role: 'admin' })
+ * // Test with authenticated admin
+ * const session = createMockAuthSession({ role: 'admin' })
  * 
- * // Test with specific permissions
- * const provider = createMockUser({ role: 'provider', permissions: [...] })
+ * // Test with specific role
+ * const provider = createMockAuthSession({ role: 'provider' })
  */
 
-// UUID generator for tests
-function generateUUID(): string {
-  return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (c) => {
-    const r = (Math.random() * 16) | 0
-    const v = c === 'x' ? r : (r & 0x3) | 0x8
-    return v.toString(16)
-  })
-}
+export type UserRole = 'admin' | 'provider' | 'nurse' | 'staff' | 'facilities' | 'fulfillment' | 'patient'
 
-export interface MockUserOverrides {
-  id?: string
-  email?: string
-  name?: string
-  role?: UserRole
+export interface MockAuthSessionOverrides {
   tenantId?: string
-  hospitalId?: string
-  isActive?: boolean
-  emailVerified?: boolean
-  createdAt?: string
-  updatedAt?: string
-}
-
-/**
- * Create a mock user for testing.
- */
-export function createMockUser(overrides: MockUserOverrides = {}): User {
-  const now = new Date().toISOString()
-  return {
-    id: overrides.id ?? generateUUID(),
-    email: overrides.email ?? 'test@example.com',
-    name: overrides.name ?? 'Test User',
-    role: overrides.role ?? 'admin',
-    tenantId: overrides.tenantId ?? generateUUID(),
-    hospitalId: overrides.hospitalId ?? generateUUID(),
-    isActive: overrides.isActive ?? true,
-    emailVerified: overrides.emailVerified ?? true,
-    createdAt: overrides.createdAt ?? now,
-    updatedAt: overrides.updatedAt ?? now,
-  }
-}
-
-export interface MockSessionOverrides {
-  user?: User
-  accessToken?: string
-  refreshToken?: string
-  expiresAt?: number
-}
-
-/**
- * Mock session for authentication context.
- */
-export interface MockSession {
-  user: User
-  accessToken: string
-  refreshToken: string
-  expiresAt: number
+  userId?: string
+  role?: UserRole
+  fullName?: string
+  isSuperAdmin?: boolean
 }
 
 /**
  * Create a mock authenticated session.
  */
-export function createMockSession(overrides: MockSessionOverrides = {}): MockSession {
-  const user = overrides.user ?? createMockUser()
-  
-  return {
-    user,
-    accessToken: overrides.accessToken ?? `mock-access-token-${user.id}`,
-    refreshToken: overrides.refreshToken ?? `mock-refresh-token-${user.id}`,
-    expiresAt: overrides.expiresAt ?? Date.now() + 3600000, // 1 hour from now
-  }
+export function createMockAuthSession(overrides: MockAuthSessionOverrides = {}): TenantSession {
+  return createMockTenantSession({
+    tenantId: overrides.tenantId,
+    userId: overrides.userId,
+    profile: createMockTenantProfile({
+      role: overrides.role ?? 'admin',
+      fullName: overrides.fullName,
+      isSuperAdmin: overrides.isSuperAdmin ?? false,
+    }),
+  })
 }
 
 /**
- * Pre-built mock users for common roles.
- */
-export const mockUsers = {
-  admin: createMockUser({ 
-    role: 'admin', 
-    name: 'Admin User',
-    email: 'admin@hospital.com'
-  }),
-  provider: createMockUser({ 
-    role: 'provider', 
-    name: 'Dr. Smith',
-    email: 'dr.smith@hospital.com'
-  }),
-  nurse: createMockUser({ 
-    role: 'nurse', 
-    name: 'Nurse Johnson',
-    email: 'nurse.johnson@hospital.com'
-  }),
-  staff: createMockUser({ 
-    role: 'staff', 
-    name: 'Staff Member',
-    email: 'staff@hospital.com'
-  }),
-  facilities: createMockUser({ 
-    role: 'facilities', 
-    name: 'Facilities Manager',
-    email: 'facilities@hospital.com'
-  }),
-  fulfillment: createMockUser({ 
-    role: 'fulfillment', 
-    name: 'Fulfillment Staff',
-    email: 'fulfillment@hospital.com'
-  }),
-  patient: createMockUser({ 
-    role: 'patient', 
-    name: 'Patient User',
-    email: 'patient@example.com'
-  }),
-}
-
-/**
- * Pre-built mock sessions for each role.
+ * Pre-built mock sessions for common roles.
  */
 export const mockSessions = {
-  admin: createMockSession({ user: mockUsers.admin }),
-  provider: createMockSession({ user: mockUsers.provider }),
-  nurse: createMockSession({ user: mockUsers.nurse }),
-  staff: createMockSession({ user: mockUsers.staff }),
-  facilities: createMockSession({ user: mockUsers.facilities }),
-  fulfillment: createMockSession({ user: mockUsers.fulfillment }),
-  patient: createMockSession({ user: mockUsers.patient }),
+  admin: createMockAuthSession({ role: 'admin', fullName: 'Admin User' }),
+  provider: createMockAuthSession({ role: 'provider', fullName: 'Dr. Smith' }),
+  nurse: createMockAuthSession({ role: 'nurse', fullName: 'Nurse Johnson' }),
+  staff: createMockAuthSession({ role: 'staff', fullName: 'Staff Member' }),
+  facilities: createMockAuthSession({ role: 'facilities', fullName: 'Facilities Manager' }),
+  fulfillment: createMockAuthSession({ role: 'fulfillment', fullName: 'Fulfillment Staff' }),
+  patient: createMockAuthSession({ role: 'patient', fullName: 'Patient User' }),
+  superAdmin: createMockAuthSession({ role: 'admin', fullName: 'Super Admin', isSuperAdmin: true }),
 }
 
 /**
@@ -173,20 +87,19 @@ export const authStates = {
 /**
  * Create a mock Supabase session response.
  */
-export function createMockSupabaseSession(user: User = createMockUser()) {
+export function createMockSupabaseSession(session: TenantSession = mockSessions.admin) {
   return {
     session: {
-      access_token: `mock-access-token-${user.id}`,
-      refresh_token: `mock-refresh-token-${user.id}`,
+      access_token: `mock-access-token-${session.userId}`,
+      refresh_token: `mock-refresh-token-${session.userId}`,
       expires_at: Math.floor(Date.now() / 1000) + 3600,
       user: {
-        id: user.id,
-        email: user.email,
+        id: session.userId,
+        email: `${session.profile.role}@hospital.com`,
         user_metadata: {
-          name: user.name,
-          role: user.role,
-          tenant_id: user.tenantId,
-          hospital_id: user.hospitalId,
+          name: session.profile.fullName,
+          role: session.profile.role,
+          tenant_id: session.tenantId,
         },
       },
     },

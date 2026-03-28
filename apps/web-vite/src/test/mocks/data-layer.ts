@@ -1,11 +1,12 @@
 import type { 
-  Patient, 
-  StaffMember, 
-  Appointment,
-  ScheduleWindow,
-  PatientStatus,
-  StaffRole,
-  AppointmentStatus,
+  Patient,
+  PatientDetail,
+  StaffMember,
+  BillingRecord,
+  ComplianceItem,
+  TenantSession,
+  TenantRecord,
+  TenantProfile,
 } from '@khanect/data-layer'
 
 /**
@@ -15,7 +16,7 @@ import type {
  * Use them to generate consistent test data with sensible defaults.
  * 
  * @example
- * const patient = createMockPatient({ name: 'John Doe' })
+ * const patient = createMockPatient({ first_name: 'John' })
  * const patients = Array.from({ length: 5 }, () => createMockPatient())
  */
 
@@ -30,120 +31,176 @@ function generateUUID(): string {
 
 interface MockPatientOverrides {
   id?: string
-  tenantId?: string
-  name?: string
-  email?: string | null
-  phone?: string | null
-  dateOfBirth?: string | null
-  gender?: 'male' | 'female' | 'other' | null
-  status?: PatientStatus
-  createdAt?: string
-  updatedAt?: string
+  first_name?: string
+  last_name?: string
+  date_of_birth?: string | undefined
+  gender?: string | undefined
+  phone?: string | undefined
+  email?: string | undefined
+  abha_id?: string | undefined
+  created_at?: string
 }
 
 export function createMockPatient(overrides: MockPatientOverrides = {}): Patient {
   const now = new Date().toISOString()
   return {
     id: overrides.id ?? generateUUID(),
-    tenantId: overrides.tenantId ?? generateUUID(),
-    name: overrides.name ?? 'Test Patient',
-    email: overrides.email ?? 'patient@example.com',
-    phone: overrides.phone ?? '+91-98765-43210',
-    dateOfBirth: overrides.dateOfBirth ?? '1990-01-01',
-    gender: overrides.gender ?? 'male',
-    status: overrides.status ?? 'active',
-    createdAt: overrides.createdAt ?? now,
-    updatedAt: overrides.updatedAt ?? now,
+    first_name: overrides.first_name ?? 'Test',
+    last_name: overrides.last_name ?? 'Patient',
+    date_of_birth: overrides.date_of_birth,
+    gender: overrides.gender,
+    phone: overrides.phone,
+    email: overrides.email,
+    abha_id: overrides.abha_id,
+    created_at: overrides.created_at ?? now,
+  }
+}
+
+interface MockPatientDetailOverrides extends MockPatientOverrides {
+  address?: string | undefined
+  emergency_contact?: string | undefined
+  emergency_contact_name?: string | undefined
+  emergency_contact_phone?: string | undefined
+  blood_group?: string | undefined
+  allergies?: string | undefined
+  updated_at?: string
+}
+
+export function createMockPatientDetail(overrides: MockPatientDetailOverrides = {}): PatientDetail {
+  const patient = createMockPatient(overrides)
+  const now = new Date().toISOString()
+  
+  return {
+    ...patient,
+    address: overrides.address,
+    emergency_contact: overrides.emergency_contact,
+    emergency_contact_name: overrides.emergency_contact_name,
+    emergency_contact_phone: overrides.emergency_contact_phone,
+    blood_group: overrides.blood_group,
+    allergies: overrides.allergies,
+    updated_at: overrides.updated_at ?? now,
+    appointments: [],
+    tasks: [],
+    currentBed: null,
   }
 }
 
 interface MockStaffMemberOverrides {
   id?: string
-  tenantId?: string
-  userId?: string
-  name?: string
+  first_name?: string
+  last_name?: string
   email?: string
-  role?: StaffRole
-  department?: string | null
-  phone?: string | null
-  isActive?: boolean
-  createdAt?: string
-  updatedAt?: string
+  role?: string
+  role_override?: string | undefined
+  created_at?: string
 }
 
 export function createMockStaffMember(overrides: MockStaffMemberOverrides = {}): StaffMember {
   const now = new Date().toISOString()
   return {
     id: overrides.id ?? generateUUID(),
-    tenantId: overrides.tenantId ?? generateUUID(),
-    userId: overrides.userId ?? generateUUID(),
-    name: overrides.name ?? 'Test Staff',
+    first_name: overrides.first_name ?? 'Test',
+    last_name: overrides.last_name ?? 'Staff',
     email: overrides.email ?? 'staff@example.com',
     role: overrides.role ?? 'provider',
-    department: overrides.department ?? 'General',
-    phone: overrides.phone ?? '+91-98765-43211',
-    isActive: overrides.isActive ?? true,
-    createdAt: overrides.createdAt ?? now,
-    updatedAt: overrides.updatedAt ?? now,
+    role_override: overrides.role_override,
+    created_at: overrides.created_at ?? now,
   }
 }
 
-interface MockAppointmentOverrides {
+interface MockBillingRecordOverrides {
   id?: string
-  tenantId?: string
-  patientId?: string
-  providerId?: string
-  scheduledAt?: string
-  durationMinutes?: number
-  status?: AppointmentStatus
-  type?: string
-  notes?: string | null
+  patientName?: string
+  amount?: number
+  status?: 'pending' | 'paid' | 'overdue' | 'cancelled'
+  description?: string | undefined
   createdAt?: string
-  updatedAt?: string
 }
 
-export function createMockAppointment(overrides: MockAppointmentOverrides = {}): Appointment {
+export function createMockBillingRecord(overrides: MockBillingRecordOverrides = {}): BillingRecord {
   const now = new Date().toISOString()
-  const scheduledAt = new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString() // Tomorrow
-  
   return {
     id: overrides.id ?? generateUUID(),
-    tenantId: overrides.tenantId ?? generateUUID(),
-    patientId: overrides.patientId ?? generateUUID(),
-    providerId: overrides.providerId ?? generateUUID(),
-    scheduledAt: overrides.scheduledAt ?? scheduledAt,
-    durationMinutes: overrides.durationMinutes ?? 30,
-    status: overrides.status ?? 'scheduled',
-    type: overrides.type ?? 'consultation',
-    notes: overrides.notes ?? null,
+    patientName: overrides.patientName ?? 'Test Patient',
+    amount: overrides.amount ?? 1000,
+    status: overrides.status ?? 'pending',
+    description: overrides.description,
     createdAt: overrides.createdAt ?? now,
-    updatedAt: overrides.updatedAt ?? now,
   }
 }
 
-interface MockScheduleWindowOverrides {
+interface MockComplianceItemOverrides {
   id?: string
-  tenantId?: string
-  providerId?: string
-  date?: string
-  startTime?: string
-  endTime?: string
-  isAvailable?: boolean
-  appointmentId?: string | null
+  category?: string
+  title?: string
+  status?: 'compliant' | 'non_compliant' | 'pending_review'
+  lastChecked?: string
+  dueDate?: string
+  description?: string | undefined
 }
 
-export function createMockScheduleWindow(overrides: MockScheduleWindowOverrides = {}): ScheduleWindow {
-  const date = new Date().toISOString().split('T')[0]
+export function createMockComplianceItem(overrides: MockComplianceItemOverrides = {}): ComplianceItem {
+  const now = new Date().toISOString()
+  const future = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString().split('T')[0]
+  const nowIso = now.slice(0, 16) // Trim to match ISO format without seconds
   
   return {
     id: overrides.id ?? generateUUID(),
+    category: overrides.category ?? 'data_privacy',
+    title: overrides.title ?? 'DPDP Compliance Check',
+    status: overrides.status ?? 'compliant',
+    lastChecked: overrides.lastChecked ?? nowIso,
+    dueDate: overrides.dueDate ?? future,
+    description: overrides.description,
+  }
+}
+
+interface MockTenantRecordOverrides {
+  id?: string
+  name?: string
+  slug?: string
+}
+
+export function createMockTenantRecord(overrides: MockTenantRecordOverrides = {}): TenantRecord {
+  const name = overrides.name ?? 'Test Hospital'
+  const slug = overrides.slug ?? name.toLowerCase().replace(/\s+/g, '-')
+  
+  return {
+    id: overrides.id ?? generateUUID(),
+    name,
+    slug,
+  }
+}
+
+interface MockTenantProfileOverrides {
+  id?: string
+  fullName?: string | undefined
+  role?: string
+  isSuperAdmin?: boolean
+}
+
+export function createMockTenantProfile(overrides: MockTenantProfileOverrides = {}): TenantProfile {
+  return {
+    id: overrides.id ?? generateUUID(),
+    fullName: overrides.fullName,
+    role: overrides.role ?? 'admin',
+    isSuperAdmin: overrides.isSuperAdmin ?? false,
+  }
+}
+
+interface MockTenantSessionOverrides {
+  tenantId?: string
+  userId?: string
+  tenant?: TenantRecord
+  profile?: TenantProfile
+}
+
+export function createMockTenantSession(overrides: MockTenantSessionOverrides = {}): TenantSession {
+  return {
     tenantId: overrides.tenantId ?? generateUUID(),
-    providerId: overrides.providerId ?? generateUUID(),
-    date: overrides.date ?? date,
-    startTime: overrides.startTime ?? '09:00',
-    endTime: overrides.endTime ?? '10:00',
-    isAvailable: overrides.isAvailable ?? true,
-    appointmentId: overrides.appointmentId ?? null,
+    userId: overrides.userId ?? generateUUID(),
+    tenant: overrides.tenant ?? createMockTenantRecord(),
+    profile: overrides.profile ?? createMockTenantProfile(),
   }
 }
 
@@ -154,30 +211,43 @@ export const mockData = {
   patients: {
     single: createMockPatient(),
     list: Array.from({ length: 5 }, (_, i) => 
-      createMockPatient({ name: `Patient ${i + 1}`, email: `patient${i + 1}@example.com` })
+      createMockPatient({ 
+        first_name: `Patient${i + 1}`,
+        email: `patient${i + 1}@example.com`
+      })
     ),
   },
   staff: {
     single: createMockStaffMember(),
     list: Array.from({ length: 3 }, (_, i) => 
-      createMockStaffMember({ name: `Staff ${i + 1}`, role: i === 0 ? 'admin' : 'provider' })
+      createMockStaffMember({ 
+        first_name: `Staff${i + 1}`,
+        role: i === 0 ? 'admin' : 'provider'
+      })
     ),
   },
-  appointments: {
-    single: createMockAppointment(),
+  billing: {
+    single: createMockBillingRecord(),
     list: Array.from({ length: 5 }, (_, i) => 
-      createMockAppointment({ 
-        scheduledAt: new Date(Date.now() + (i + 1) * 24 * 60 * 60 * 1000).toISOString() 
+      createMockBillingRecord({ 
+        patientName: `Patient ${i + 1}`,
+        amount: (i + 1) * 500,
+        status: i % 2 === 0 ? 'paid' : 'pending'
       })
     ),
   },
-  scheduleWindows: {
-    single: createMockScheduleWindow(),
-    list: Array.from({ length: 8 }, (_, i) => 
-      createMockScheduleWindow({ 
-        startTime: `${9 + Math.floor(i / 2)}:${i % 2 === 0 ? '00' : '30'}`,
-        endTime: `${9 + Math.floor((i + 1) / 2)}:${(i + 1) % 2 === 0 ? '00' : '30'}`,
+  compliance: {
+    single: createMockComplianceItem(),
+    list: Array.from({ length: 3 }, (_, i) => 
+      createMockComplianceItem({ 
+        category: ['data_privacy', 'security', 'operational'][i],
+        status: ['compliant', 'compliant', 'pending_review'][i] as 'compliant' | 'non_compliant' | 'pending_review'
       })
     ),
+  },
+  tenantSessions: {
+    admin: createMockTenantSession({ profile: createMockTenantProfile({ role: 'admin' }) }),
+    provider: createMockTenantSession({ profile: createMockTenantProfile({ role: 'provider' }) }),
+    nurse: createMockTenantSession({ profile: createMockTenantProfile({ role: 'nurse' }) }),
   },
 }

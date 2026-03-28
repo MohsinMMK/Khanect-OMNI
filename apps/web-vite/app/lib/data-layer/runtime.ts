@@ -174,6 +174,20 @@ export function createWebRuntime(): DataLayerRuntime {
           status: record.status as 'cancelled' | 'pending' | 'paid' | 'overdue',
         }))
       },
+      async summary(patientId: string) {
+        // TODO: Implement billing summary server function
+        return {
+          patient_id: patientId,
+          display_name: 'Patient Name',
+          current_balance: 0,
+          total_invoiced: 0,
+          total_paid: 0,
+          invoices: [],
+          payments: [],
+          summary: 'No billing activity',
+          disclaimer: 'Summary for informational purposes only',
+        }
+      },
     },
     compliance: {
       async list() {
@@ -183,6 +197,27 @@ export function createWebRuntime(): DataLayerRuntime {
           status: item.status as 'compliant' | 'non_compliant' | 'pending_review',
           description: item.description ?? undefined,
         }))
+      },
+      async summary(patientId: string) {
+        // TODO: Implement compliance summary server function
+        return {
+          patient_id: patientId,
+          consent: {
+            patient_id: patientId,
+            status: 'pending' as const,
+          },
+          dpdp: {
+            retention_compliant: true,
+            access_logs_available: true,
+            overall_status: 'compliant' as const,
+          },
+          abdm: {
+            health_id_linked: false,
+            fhir_compliant: false,
+            consent_manager_status: 'pending' as const,
+          },
+          generated_at: new Date().toISOString(),
+        }
       },
     },
     documents: {
@@ -224,6 +259,37 @@ export function createWebRuntime(): DataLayerRuntime {
       },
       async listAlerts(_tenantId: string, input: FulfillmentAlertListInput = {}) {
         return listFulfillmentAlertsServerFn({ data: input })
+      },
+    },
+    tasks: {
+      async list() {
+        // TODO: Implement tasks server function
+        return {
+          data: [],
+          total: 0,
+          offset: 0,
+          limit: 20,
+        }
+      },
+    },
+    wards: {
+      async list() {
+        // TODO: Implement wards server function
+        return {
+          data: [],
+          totalBeds: 0,
+          occupiedBeds: 0,
+          availableBeds: 0,
+        }
+      },
+    },
+    alerts: {
+      async list() {
+        // TODO: Implement alerts server function
+        return {
+          data: [],
+          total: 0,
+        }
       },
     },
   }

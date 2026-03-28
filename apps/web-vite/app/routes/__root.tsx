@@ -9,6 +9,12 @@ import { TanStackRouterDevtools } from '@tanstack/react-router-devtools'
 import { QueryClientProvider } from '@tanstack/react-query'
 import { createDataLayerQueryClient } from '@khanect/data-layer'
 import { RootErrorComponent, NotFoundComponent } from '../components/shell/error-components'
+import { ErrorBoundary, observeWebVitals } from '../lib/observability'
+
+// Initialize performance monitoring
+if (typeof window !== 'undefined') {
+  observeWebVitals()
+}
 
 // Singleton QueryClient shared across the entire web-vite surface.
 // createDataLayerQueryClient() applies project-standard staleTime and gcTime.
@@ -47,10 +53,12 @@ export const Route = createRootRouteWithContext<RouterAppContext>()({
 function RootComponent() {
   return (
     <RootDocument>
-      <QueryClientProvider client={queryClient}>
-        <Outlet />
-        <TanStackRouterDevtools />
-      </QueryClientProvider>
+      <ErrorBoundary>
+        <QueryClientProvider client={queryClient}>
+          <Outlet />
+          <TanStackRouterDevtools />
+        </QueryClientProvider>
+      </ErrorBoundary>
     </RootDocument>
   )
 }

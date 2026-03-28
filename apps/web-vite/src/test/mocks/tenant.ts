@@ -1,4 +1,9 @@
-import type { Tenant, TenantSession } from '@khanect/data-layer'
+import type { TenantSession, TenantRecord } from '@khanect/data-layer'
+import { 
+  createMockTenantSession, 
+  createMockTenantRecord, 
+  createMockTenantProfile,
+} from './data-layer'
 
 /**
  * Mock tenant data and helpers for testing.
@@ -8,97 +13,54 @@ import type { Tenant, TenantSession } from '@khanect/data-layer'
  * 
  * @example
  * // Single tenant context
- * const tenant = createMockTenant({ name: 'City Hospital' })
+ * const tenant = createMockTenantRecord({ name: 'City Hospital' })
  * 
  * // Multi-tenant scenario
- * const tenants = [createMockTenant(), createMockTenant()]
+ * const tenants = [createMockTenantRecord(), createMockTenantRecord()]
  */
-
-// UUID generator for tests
-function generateUUID(): string {
-  return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (c) => {
-    const r = (Math.random() * 16) | 0
-    const v = c === 'x' ? r : (r & 0x3) | 0x8
-    return v.toString(16)
-  })
-}
-
-export interface MockTenantOverrides {
-  id?: string
-  name?: string
-  slug?: string
-  domain?: string | null
-  settings?: Record<string, unknown>
-  isActive?: boolean
-  createdAt?: string
-  updatedAt?: string
-}
-
-/**
- * Create a mock tenant for testing.
- */
-export function createMockTenant(overrides: MockTenantOverrides = {}): Tenant {
-  const now = new Date().toISOString()
-  const name = overrides.name ?? 'Test Hospital'
-  const slug = overrides.slug ?? name.toLowerCase().replace(/\s+/g, '-')
-  
-  return {
-    id: overrides.id ?? generateUUID(),
-    name,
-    slug,
-    domain: overrides.domain ?? `${slug}.khanect.local`,
-    settings: overrides.settings ?? {
-      timezone: 'Asia/Kolkata',
-      currency: 'INR',
-      language: 'en-IN',
-    },
-    isActive: overrides.isActive ?? true,
-    createdAt: overrides.createdAt ?? now,
-    updatedAt: overrides.updatedAt ?? now,
-  }
-}
 
 export interface MockTenantSessionOverrides {
-  tenant?: Tenant
+  tenantId?: string
   userId?: string
+  tenantName?: string
+  tenantSlug?: string
   role?: string
-  permissions?: string[]
+  fullName?: string
+  isSuperAdmin?: boolean
 }
 
 /**
  * Create a mock tenant session for testing.
- * This matches the TenantSession type used in the app.
  */
-export function createMockTenantSession(
+export function createMockTenantSessionFull(
   overrides: MockTenantSessionOverrides = {}
 ): TenantSession {
-  const tenant = overrides.tenant ?? createMockTenant()
-  
-  return {
-    tenantId: tenant.id,
-    userId: overrides.userId ?? generateUUID(),
-    role: overrides.role ?? 'admin',
-    permissions: overrides.permissions ?? ['*'],
-    hospitalId: tenant.id, // In this context, tenant = hospital
-  }
+  return createMockTenantSession({
+    tenantId: overrides.tenantId,
+    userId: overrides.userId,
+    tenant: createMockTenantRecord({
+      name: overrides.tenantName,
+      slug: overrides.tenantSlug,
+    }),
+    profile: createMockTenantProfile({
+      role: overrides.role ?? 'admin',
+      fullName: overrides.fullName,
+      isSuperAdmin: overrides.isSuperAdmin ?? false,
+    }),
+  })
 }
 
 /**
  * Pre-built mock tenants for common scenarios.
  */
 export const mockTenants = {
-  primary: createMockTenant({ 
+  primary: createMockTenantRecord({ 
     name: 'City General Hospital',
     slug: 'city-general'
   }),
-  secondary: createMockTenant({ 
+  secondary: createMockTenantRecord({ 
     name: 'Metro Medical Center',
     slug: 'metro-medical'
-  }),
-  inactive: createMockTenant({ 
-    name: 'Inactive Hospital',
-    slug: 'inactive-hospital',
-    isActive: false
   }),
 }
 
@@ -106,20 +68,24 @@ export const mockTenants = {
  * Pre-built tenant sessions for common scenarios.
  */
 export const mockTenantSessions = {
-  admin: createMockTenantSession({ 
-    tenant: mockTenants.primary,
+  admin: createMockTenantSessionFull({ 
+    tenantName: 'City General Hospital',
     role: 'admin',
-    permissions: ['*']
   }),
-  provider: createMockTenantSession({ 
-    tenant: mockTenants.primary,
+  provider: createMockTenantSessionFull({ 
+    tenantName: 'City General Hospital',
     role: 'provider',
-    permissions: ['patient.read', 'patient.edit_clinical', 'appointment.book']
+    fullName: 'Dr. Smith',
   }),
-  nurse: createMockTenantSession({ 
-    tenant: mockTenants.primary,
+  nurse: createMockTenantSessionFull({ 
+    tenantName: 'City General Hospital',
     role: 'nurse',
-    permissions: ['patient.read', 'vitals.record', 'medication.administer']
+    fullName: 'Nurse Johnson',
+  }),
+  platformAdmin: createMockTenantSessionFull({
+    tenantName: 'Platform',
+    role: 'admin',
+    isSuperAdmin: true,
   }),
 }
 
@@ -155,9 +121,9 @@ export const multiTenantScenarios = {
 /**
  * Create mock tenant list response.
  */
-export function createMockTenantList(count: number = 3): Tenant[] {
+export function createMockTenantList(count: number = 3): TenantRecord[] {
   return Array.from({ length: count }, (_, i) => 
-    createMockTenant({ 
+    createMockTenantRecord({ 
       name: `Hospital ${i + 1}`,
       slug: `hospital-${i + 1}`
     })
