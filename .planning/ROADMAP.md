@@ -67,11 +67,10 @@ The active milestone is v3.0, which migrates the web surface to TanStack Start +
 - [x] **Phase 30: Data Tables + Virtualization** - screen-specific TanStack Table experiences, row/column virtualization, responsive fallbacks | Complete 2026-03-28 | 5 plans | VERIFICATION.md | CLI guidance available: `tanstack`, `vp`
 - [x] **Phase 31: Forms + Valibot** - type-safe validation, shared mutation schemas, and exemplar forms | Complete 2026-03-28 | 2 plans | VERIFICATION.md | CLI guidance available: `tanstack`, `vp`
 - [x] **Phase 32: Mobile Data Alignment** — shared data-layer contracts consumed by both mobile apps | Complete 2026-03-28 | 5 plans | VERIFICATION.md | CLI guidance available: `tanstack`, `vp`
-- [ ] **Phase 33: Edge Deployment** — Cloudflare Workers India | CLI guidance available: `tanstack`, `vp`
-- [ ] **Phase 34: Testing + Observability** — migration verification | CLI guidance available: `tanstack`, `vp`
-- [ ] **Phase 35: Production Deploy** — migrated web live | CLI guidance available: `tanstack`, `vp`
-- [ ] **Phase 36: Mobile Navigation v2** — unified patterns | CLI guidance available: `tanstack`, `vp`
-- [ ] **Phase 37: Mobile UI Alignment** — shared design system | CLI guidance available: `tanstack`, `vp`
+- [ ] **Phase 33: Testing + Observability** — migration verification | CLI guidance available: `tanstack`, `vp`
+- [ ] **Phase 34: Production Deploy** — migrated web live | CLI guidance available: `tanstack`, `vp`
+- [ ] **Phase 35: Mobile Navigation v2** — unified patterns | CLI guidance available: `tanstack`, `vp`
+- [ ] **Phase 36: Mobile UI Alignment** — shared design system | CLI guidance available: `tanstack`, `vp`
 
 ## Phase Details
 
@@ -262,6 +261,6 @@ Plans:
 | 26 | v3.0 | 9/9 | Complete | 2026-03-27 |
 | 27-31 | v3.0 | 22/22 | Complete | 2026-03-28 |
 | 32 | v3.0 | 5/5 | Complete   | 2026-03-28 |
-| 33-37 | v3.0 | 0/? | Not started | - |
+| 33-36 | v3.0 | 0/? | Not started | - |
 
 
