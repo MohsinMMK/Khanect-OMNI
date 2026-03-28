@@ -7,6 +7,7 @@ import {
 const UuidSchema = v.pipe(v.string(), v.uuid())
 const OptionalTextSchema = v.optional(v.pipe(v.string(), v.minLength(1)))
 const OptionalSearchSchema = v.optional(v.pipe(v.string(), v.minLength(1)))
+const OptionalNullableTextSchema = v.optional(v.nullable(v.string()))
 
 export const PatientSchema = v.object({
   id: UuidSchema,
@@ -20,11 +21,50 @@ export const PatientSchema = v.object({
   created_at: v.string(),
 })
 
+// Mobile patient appointment summary (nested in patient detail)
+export const PatientAppointmentSummarySchema = v.object({
+  id: v.string(),
+  scheduled_at: v.string(),
+  status: v.string(),
+  reason: OptionalNullableTextSchema,
+  notes: OptionalNullableTextSchema,
+})
+
+// Mobile patient task summary (nested in patient detail)
+export const PatientTaskSummarySchema = v.object({
+  id: v.string(),
+  title: v.string(),
+  status: v.string(),
+  priority: v.string(),
+  due_at: OptionalNullableTextSchema,
+})
+
+// Mobile current bed (nested in patient detail)
+export const PatientCurrentBedSchema = v.optional(
+  v.nullable(
+    v.object({
+      id: v.string(),
+      bed_number: v.string(),
+      ward_id: v.string(),
+      status: v.string(),
+    }),
+  ),
+)
+
 export const PatientDetailSchema = v.intersect([
   PatientSchema,
   v.object({
-    address: OptionalTextSchema,
-    emergency_contact: OptionalTextSchema,
+    address: OptionalNullableTextSchema,
+    emergency_contact: OptionalNullableTextSchema,
+    // Extended mobile staff chart fields
+    emergency_contact_name: OptionalNullableTextSchema,
+    emergency_contact_phone: OptionalNullableTextSchema,
+    blood_group: OptionalNullableTextSchema,
+    allergies: OptionalNullableTextSchema,
+    updated_at: v.optional(v.string()),
+    appointments: v.optional(v.array(PatientAppointmentSummarySchema)),
+    tasks: v.optional(v.array(PatientTaskSummarySchema)),
+    currentBed: PatientCurrentBedSchema,
   }),
 ])
 
@@ -49,6 +89,8 @@ export const safeParsePatient = (input: unknown) => v.safeParse(PatientSchema, i
 
 export type Patient = v.InferOutput<typeof PatientSchema>
 export type PatientDetail = v.InferOutput<typeof PatientDetailSchema>
+export type PatientAppointmentSummary = v.InferOutput<typeof PatientAppointmentSummarySchema>
+export type PatientTaskSummary = v.InferOutput<typeof PatientTaskSummarySchema>
 export type PatientListInput = v.InferOutput<typeof PatientListInputSchema>
 export type PatientByIdInput = v.InferOutput<typeof PatientByIdInputSchema>
 

@@ -19,3 +19,54 @@ export const ComplianceItemSchema = v.object({
 });
 export const parseComplianceItem = v.parser(ComplianceItemSchema);
 export const safeParseComplianceItem = (input) => v.safeParse(ComplianceItemSchema, input);
+// --- Mobile summary schemas (Phase 32) ---
+export const ConsentStatusValueSchema = v.picklist([
+    'granted',
+    'pending',
+    'revoked',
+    'expired',
+]);
+export const ConsentSummarySchema = v.object({
+    patient_id: UuidSchema,
+    status: ConsentStatusValueSchema,
+    date: OptionalTextSchema,
+    type: OptionalTextSchema,
+    version: OptionalTextSchema,
+    purpose: OptionalTextSchema,
+});
+export const DpdpComplianceStatusSchema = v.picklist([
+    'compliant',
+    'non_compliant',
+    'partial',
+]);
+export const DpdpComplianceSchema = v.object({
+    retention_compliant: v.boolean(),
+    access_logs_available: v.boolean(),
+    last_audit_date: OptionalTextSchema,
+    findings: v.optional(v.array(v.string())),
+    overall_status: DpdpComplianceStatusSchema,
+});
+export const AbdmConsentManagerStatusSchema = v.picklist([
+    'active',
+    'inactive',
+    'pending',
+]);
+export const AbdmStatusSchema = v.object({
+    health_id_linked: v.boolean(),
+    health_id: OptionalTextSchema,
+    linkage_date: OptionalTextSchema,
+    fhir_compliant: v.boolean(),
+    consent_manager_status: AbdmConsentManagerStatusSchema,
+});
+export const ComplianceSummarySchema = v.object({
+    patient_id: UuidSchema,
+    consent: ConsentSummarySchema,
+    dpdp: DpdpComplianceSchema,
+    abdm: AbdmStatusSchema,
+    generated_at: v.string(),
+});
+export const ComplianceSummaryInputSchema = v.object({
+    patient_id: UuidSchema,
+});
+export const parseComplianceSummary = v.parser(ComplianceSummarySchema);
+export const safeParseComplianceSummary = (input) => v.safeParse(ComplianceSummarySchema, input);

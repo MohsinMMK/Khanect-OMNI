@@ -18,3 +18,59 @@ export const BillingRecordSchema = v.object({
 });
 export const parseBillingRecord = v.parser(BillingRecordSchema);
 export const safeParseBillingRecord = (input) => v.safeParse(BillingRecordSchema, input);
+// --- Mobile summary schemas (Phase 32) ---
+export const BillingInvoiceStatusSchema = v.picklist([
+    'draft',
+    'sent',
+    'partial',
+    'paid',
+    'overdue',
+    'cancelled',
+    'refunded',
+]);
+export const BillingPaymentMethodSchema = v.picklist([
+    'cash',
+    'card',
+    'upi',
+    'bank_transfer',
+    'insurance',
+    'wallet',
+    'other',
+]);
+export const BillingPaymentStatusSchema = v.picklist([
+    'pending',
+    'completed',
+    'failed',
+    'refunded',
+]);
+export const BillingInvoiceSchema = v.object({
+    id: v.string(),
+    invoice_number: v.string(),
+    invoice_date: v.string(),
+    due_date: v.string(),
+    total_amount: v.number(),
+    amount_paid: v.number(),
+    balance_due: v.number(),
+    status: BillingInvoiceStatusSchema,
+    currency: v.string(),
+});
+export const BillingPaymentSchema = v.object({
+    id: v.string(),
+    amount: v.number(),
+    method: BillingPaymentMethodSchema,
+    payment_date: v.string(),
+    status: BillingPaymentStatusSchema,
+});
+export const BillingSummarySchema = v.object({
+    patient_id: v.string(),
+    display_name: v.string(),
+    current_balance: v.number(),
+    total_invoiced: v.number(),
+    total_paid: v.number(),
+    invoices: v.array(BillingInvoiceSchema),
+    payments: v.array(BillingPaymentSchema),
+    summary: v.string(),
+    disclaimer: v.string(),
+});
+export const parseBillingSummary = v.parser(BillingSummarySchema);
+export const safeParseBillingSummary = (input) => v.safeParse(BillingSummarySchema, input);
