@@ -25,3 +25,7 @@ export const TenantSessionInputSchema = v.pick(TenantSessionSchema, [
 ]);
 export const parseTenantSession = v.parser(TenantSessionSchema);
 export const safeParseTenantSession = (input) => v.safeParse(TenantSessionSchema, input);
+// --- Mutation schemas (Phase 31) ---
+export const UpdateProfileInputSchema = v.object({
+    fullName: v.pipe(v.string(), v.minLength(1, 'Name is required'), v.maxLength(200, 'Name too long')),
+});
