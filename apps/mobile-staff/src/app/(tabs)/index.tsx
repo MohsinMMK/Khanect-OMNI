@@ -1,44 +1,28 @@
 import { View, Text, TouchableOpacity, FlatList, RefreshControl } from 'react-native';
 import { useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { useState, useCallback, useEffect } from 'react';
-import { fetchWards, WardSummary } from '../../lib/api';
+import { Suspense, useCallback } from 'react';
+import { useWardsListQuery } from '@khanect/data-layer';
+import type { WardSummary } from '@khanect/data-layer';
+import { createMobileStaffRuntime } from '../../lib/data-layer/runtime';
+import { queryClient } from '../../lib/query-client';
 
-export default function RoundsScreen() {
+const runtime = createMobileStaffRuntime();
+
+function RoundsContent() {
   const router = useRouter();
-  const [wards, setWards] = useState<WardSummary[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [refreshing, setRefreshing] = useState(false);
-  const [errorMessage, setErrorMessage] = useState<string | null>(null);
-  const [stats, setStats] = useState({ totalBeds: 0, occupiedBeds: 0, availableBeds: 0 });
+  const { data, refetch } = useWardsListQuery(runtime);
 
-  const loadData = useCallback(async () => {
-    try {
-      const data = await fetchWards();
-      setWards(data.wards);
-      setStats({
-        totalBeds: data.totalBeds,
-        occupiedBeds: data.occupiedBeds,
-        availableBeds: data.availableBeds,
-      });
-      setErrorMessage(null);
-    } catch (err) {
-      setErrorMessage('Unable to load ward data right now. Pull to retry.');
-      console.warn('Failed to load wards:', err);
-    } finally {
-      setLoading(false);
-      setRefreshing(false);
-    }
-  }, []);
+  const wards = data.data;
+  const stats = {
+    totalBeds: data.totalBeds,
+    occupiedBeds: data.occupiedBeds,
+    availableBeds: data.availableBeds,
+  };
 
-  useEffect(() => {
-    loadData();
-  }, [loadData]);
-
-  const onRefresh = useCallback(() => {
-    setRefreshing(true);
-    loadData();
-  }, [loadData]);
+  const onRefresh = useCallback(async () => {
+    await refetch();
+  }, [refetch]);
 
   const keyExtractor = useCallback((item: WardSummary) => item.id, []);
 
@@ -63,14 +47,6 @@ export default function RoundsScreen() {
     </TouchableOpacity>
   ), [router]);
 
-  if (loading) {
-    return (
-      <SafeAreaView className="flex-1 bg-gray-50 items-center justify-center">
-        <Text className="text-gray-500">Loading...</Text>
-      </SafeAreaView>
-    );
-  }
-
   return (
     <SafeAreaView className="flex-1 bg-gray-50">
       <FlatList
@@ -78,16 +54,11 @@ export default function RoundsScreen() {
         keyExtractor={keyExtractor}
         renderItem={renderWard}
         contentContainerStyle={{ padding: 24 }}
-        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
+        refreshControl={<RefreshControl refreshing={false} onRefresh={onRefresh} />}
         ListHeaderComponent={
           <>
             <Text className="text-2xl font-bold text-gray-900 mb-2">Rounds</Text>
             <Text className="text-gray-600 mb-6">Ward overview</Text>
-            {errorMessage ? (
-              <View className="mb-4 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3">
-                <Text className="text-sm text-amber-800">{errorMessage}</Text>
-              </View>
-            ) : null}
             <View className="flex-row gap-4 mb-6">
               <View className="flex-1 bg-blue-50 p-4 rounded-2xl">
                 <Text className="text-2xl font-bold text-blue-700">{stats.totalBeds}</Text>
@@ -114,3 +85,20 @@ export default function RoundsScreen() {
     </SafeAreaView>
   );
 }
+
+export default function RoundsScreen() {
+  return (
+    <Suspense
+      fallback={
+        <SafeAreaView className="flex-1 bg-gray-50 items-center justify-center">
+          <Text className="text-gray-500">Loading...</Text>
+        </SafeAreaView>
+      }
+    >
+      <RoundsContent />
+    </Suspense>
+  );
+}
+
+// Expose queryClient for use in tests/sync invalidation
+export { queryClient };

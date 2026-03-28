@@ -1,7 +1,10 @@
-import type { Alert } from '../../lib/api';
+import type { MobileAlert as Alert } from '@khanect/data-layer';
 import { getStaffDatabase } from '../database';
 import { AlertModel } from '../models';
 import { asString, RawRecord, toTimestamp } from './utils';
+
+// Re-export the shared contract type for consumers that import Alert from here
+export type { MobileAlert as Alert } from '@khanect/data-layer';
 
 function parseAlert(raw: RawRecord): Alert | null {
   const id = asString(raw.id);
@@ -17,10 +20,17 @@ function parseAlert(raw: RawRecord): Alert | null {
     return null;
   }
 
+  // Validate severity against shared contract enum; fall back to 'low' for unknown values
+  const validSeverities = ['low', 'medium', 'high', 'urgent'] as const;
+  type Severity = typeof validSeverities[number];
+  const normalizedSeverity: Severity = validSeverities.includes(severity as Severity)
+    ? (severity as Severity)
+    : 'low';
+
   return {
     id,
     type,
-    severity,
+    severity: normalizedSeverity,
     title,
     description,
     createdAt,

@@ -1,8 +1,12 @@
 import { View, Text, TouchableOpacity, FlatList, RefreshControl } from 'react-native';
 import { useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { useState, useCallback, useEffect } from 'react';
-import { fetchAlerts, Alert } from '../../lib/api';
+import { Suspense, useCallback } from 'react';
+import { useAlertsListQuery } from '@khanect/data-layer';
+import type { MobileAlert } from '@khanect/data-layer';
+import { createMobileStaffRuntime } from '../../lib/data-layer/runtime';
+
+const runtime = createMobileStaffRuntime();
 
 const severityColors = {
   urgent: { bg: 'bg-red-100', text: 'text-red-700', border: 'border-red-200' },
@@ -11,42 +15,25 @@ const severityColors = {
   low: { bg: 'bg-gray-100', text: 'text-gray-700', border: 'border-gray-200' },
 };
 
-export default function AlertsScreen() {
+function AlertsContent() {
   const router = useRouter();
-  const [alerts, setAlerts] = useState<Alert[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [refreshing, setRefreshing] = useState(false);
+  const { data, refetch } = useAlertsListQuery(runtime);
 
-  const loadAlerts = useCallback(async () => {
-    try {
-      const data = await fetchAlerts();
-      setAlerts(data.alerts);
-    } catch (err) {
-      console.error('Failed to load alerts:', err);
-    } finally {
-      setLoading(false);
-      setRefreshing(false);
-    }
-  }, []);
+  const alerts = data.data;
 
-  useEffect(() => {
-    loadAlerts();
-  }, [loadAlerts]);
+  const onRefresh = useCallback(async () => {
+    await refetch();
+  }, [refetch]);
 
-  const onRefresh = useCallback(() => {
-    setRefreshing(true);
-    loadAlerts();
-  }, [loadAlerts]);
-
-  const handlePress = useCallback((alert: Alert) => {
+  const handlePress = useCallback((alert: MobileAlert) => {
     if (alert.entityType === 'patient') {
       router.push(`/patient/${alert.entityId}`);
     }
   }, [router]);
 
-  const keyExtractor = useCallback((item: Alert) => item.id, []);
+  const keyExtractor = useCallback((item: MobileAlert) => item.id, []);
 
-  const renderAlert = useCallback(({ item: alert }: { item: Alert }) => {
+  const renderAlert = useCallback(({ item: alert }: { item: MobileAlert }) => {
     const colors = severityColors[alert.severity as keyof typeof severityColors] || severityColors.low;
     return (
       <TouchableOpacity
@@ -77,14 +64,23 @@ export default function AlertsScreen() {
     );
   }, [handlePress]);
 
-  if (loading) {
-    return (
-      <SafeAreaView className="flex-1 bg-gray-50 items-center justify-center">
-        <Text className="text-gray-500">Loading...</Text>
-      </SafeAreaView>
-    );
-  }
+  return (
+    <FlatList
+      data={alerts}
+      keyExtractor={keyExtractor}
+      renderItem={renderAlert}
+      contentContainerStyle={{ paddingHorizontal: 24, paddingBottom: 24 }}
+      refreshControl={<RefreshControl refreshing={false} onRefresh={onRefresh} />}
+      ListEmptyComponent={
+        <View className="items-center py-8">
+          <Text className="text-gray-500">No alerts</Text>
+        </View>
+      }
+    />
+  );
+}
 
+export default function AlertsScreen() {
   return (
     <SafeAreaView className="flex-1 bg-gray-50">
       <View className="px-6 pt-4 pb-2">
@@ -92,18 +88,15 @@ export default function AlertsScreen() {
         <Text className="text-gray-600 mb-4">Critical notifications</Text>
       </View>
 
-      <FlatList
-        data={alerts}
-        keyExtractor={keyExtractor}
-        renderItem={renderAlert}
-        contentContainerStyle={{ paddingHorizontal: 24, paddingBottom: 24 }}
-        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
-        ListEmptyComponent={
-          <View className="items-center py-8">
-            <Text className="text-gray-500">No alerts</Text>
+      <Suspense
+        fallback={
+          <View className="flex-1 items-center justify-center">
+            <Text className="text-gray-500">Loading...</Text>
           </View>
         }
-      />
+      >
+        <AlertsContent />
+      </Suspense>
     </SafeAreaView>
   );
 }

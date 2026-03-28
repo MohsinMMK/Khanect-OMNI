@@ -1,15 +1,11 @@
 import type { MobileTask as RemoteTask } from '@khanect/api-client';
-import type { Task } from '../api';
-
-function toOptionalString(value: string | null | undefined): string | undefined {
-  return value ?? undefined;
-}
+import type { Task } from '@khanect/data-layer';
 
 export function normalizeTask(task: RemoteTask): Task {
   return {
     ...task,
-    description: toOptionalString(task.description),
-    due_at: toOptionalString(task.due_at),
-    completed_at: toOptionalString(task.completed_at),
+    description: task.description ?? null,
+    due_at: task.due_at ?? null,
+    completed_at: task.completed_at ?? null,
   };
 }

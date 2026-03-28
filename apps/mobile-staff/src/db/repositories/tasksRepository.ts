@@ -1,4 +1,4 @@
-import type { Task } from '../../lib/api';
+import type { Task } from '@khanect/data-layer';
 import { getStaffDatabase } from '../database';
 import { TaskModel } from '../models';
 import { asString, RawRecord, toTimestamp } from './utils';
@@ -33,11 +33,11 @@ function parseTask(raw: RawRecord): Task | null {
     assigned_to: assignedTo,
     created_by: createdBy,
     title,
-    description: asString(raw.description),
+    description: asString(raw.description) ?? null,
     priority: normalizePriority(asString(raw.priority)),
     status: normalizeStatus(asString(raw.status)),
-    due_at: asString(raw.due_at),
-    completed_at: asString(raw.completed_at),
+    due_at: asString(raw.due_at) ?? null,
+    completed_at: asString(raw.completed_at) ?? null,
     created_at: createdAt,
     updated_at: updatedAt,
   };
@@ -140,7 +140,7 @@ export async function listTasks(filters?: {
   }
 
   return items.sort((a, b) => {
-    const dueDiff = toTimestamp(a.due_at) - toTimestamp(b.due_at);
+    const dueDiff = toTimestamp(a.due_at ?? undefined) - toTimestamp(b.due_at ?? undefined);
     if (dueDiff !== 0) {
       return dueDiff;
     }
