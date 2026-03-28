@@ -4,7 +4,7 @@ milestone: v3.0
 milestone_name: TanStack Start Migration + Mobile v2
 status: executing
 stopped_at: Completed 32-05-PLAN.md
-last_updated: "2026-03-28T22:39:32.304Z"
+last_updated: "2026-03-29T02:44:11.353Z"
 progress:
   total_phases: 11
   completed_phases: 8
@@ -50,7 +50,7 @@ Foundation: 24 (vite-plus-foundation) — COMPLETE (Plan 01 of 01)
 
 ## Phase 34 — REVIEWED ⚠️
 
-**Status:** Executing Phase 34 — Plan 03 Complete ✅
+**Status:** Executing Phase 34 — Plan 05 Complete ✅
 **Goal:** Deploy migrated web-vite to production on DOKS
 
 **Review Summary:**
@@ -190,6 +190,32 @@ Foundation: 24 (vite-plus-foundation) — COMPLETE (Plan 01 of 01)
 - `6f21e474a` — feat(health): add basic health endpoint for liveness probes
 - `44b7467c2` — feat(health): add readiness endpoint with dependency checks
 - `29492d821` — feat(health): implement health check endpoints with Nitro server routes
+
+### Plan 34-05 Complete ✅
+
+**CI/CD Workflow Integration** — Completed 2026-03-29
+
+| Deliverable | Status |
+|-------------|--------|
+| Staging deployment workflow | ✅ `.github/workflows/deploy-web-vite-staging.yaml` |
+| Production deployment workflow | ✅ `.github/workflows/deploy-web-vite-production.yaml` |
+| Environment sync workflow | ✅ `.github/workflows/sync-web-vite-env.yaml` |
+| YAML syntax validation | ✅ All workflows valid |
+| Summary document | ✅ `34-05-SUMMARY.md` |
+
+**Key Features:**
+- Staging: Automatic deploy on web-vite changes with CI gate
+- Production: Manual trigger with image tag verification
+- Environment sync: Manual workflow for K8s secret management
+- Self-hosted runner for DOKS cluster access
+- Concurrency groups prevent simultaneous deployments
+- Rollback command output on production deploys
+
+**Commits:**
+- `6b74629f6` — feat(cicd): add web-vite staging deployment workflow
+- `412bdd6a7` — feat(cicd): add web-vite production deployment workflow
+- `0b50e73de` — feat(cicd): add web-vite environment sync workflow
+- `3e4d0a15c` — docs(34-05): add summary for CI/CD workflow integration
 
 ## Phase 33 — COMPLETE ✅
 
