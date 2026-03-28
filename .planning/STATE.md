@@ -47,10 +47,15 @@ Foundation: 24 (vite-plus-foundation) — COMPLETE (Plan 01 of 01)
 
 **Next:** Phase 34 — Production Deploy (Context gathered, ready for planning)
 
-## Phase 34 — PLANNED ✅
+## Phase 34 — REVIEWED ⚠️
 
-**Status:** Planning complete — 6 plans ready for execution
+**Status:** Cross-AI review complete — P0 concerns identified
 **Goal:** Deploy migrated web-vite to production on DOKS
+
+**Review Summary:**
+- Reviewers: Gemini CLI, Codex CLI
+- Consensus: Plans are infrastructure-complete but rollout-incomplete
+- Risk Level: HIGH (before addressing P0 concerns) → MEDIUM (after)
 
 | Decision | Value |
 |----------|-------|
@@ -72,8 +77,18 @@ Foundation: 24 (vite-plus-foundation) — COMPLETE (Plan 01 of 01)
 **Artifacts:**
 - `34-CONTEXT.md` — Implementation decisions
 - `34-DISCUSSION-LOG.md` — Decision audit trail
+- `34-RESEARCH.md` — TanStack Start deployment patterns
+- `34-REVIEWS.md` — Cross-AI review feedback
 
-**Next step:** `/gsd:plan-phase 34`
+**P0 Concerns to Address:**
+| Concern | Impact | Suggested Fix |
+|---------|--------|---------------|
+| Direct cutover risk | Downtime if issues occur | Blue/green ingress switch |
+| Shallow readiness checks | Pod ready but can't connect to DB | Add Supabase connectivity check |
+| Runtime config for browser | Vite may bundle env at build | Runtime config API endpoint |
+| Auth/session compatibility | Login/session breaks | Auth validation checklist |
+
+**Next step:** `/gsd:plan-phase 34 --reviews` to incorporate feedback, OR proceed with awareness of risks
 
 ## Phase 33 — COMPLETE ✅
 
