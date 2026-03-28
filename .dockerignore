@@ -1,18 +1,57 @@
-node_modules
+# Build outputs
+apps/web-vite/.output/
+apps/web-vite/dist/
+apps/web-vite/node_modules/
 .next
-.git
-.env*
+dist/
+
+# Development files
+**/.git/
+**/.github/
+**/node_modules/
+**/.env*
 !.env.example
-*.md
-*.tar.gz
-.planning
+**/*.log
+
+# Test files (keep for potential test-in-docker scenarios)
+# **/*.test.ts
+# **/*.test.tsx
+
+# Documentation
+**/*.md
+docs/
+.planning/
 .claude
 .agents
+
+# IDE
+**/.vscode/
+**/.idea/
+**/.cursor/
+
+# OS
+**/.DS_Store
+**/Thumbs.db
+
+# Mobile apps (not needed for web-vite build)
+apps/mobile-patient/
+apps/mobile-staff/
+
+# Backend services (not needed for web-vite build)
+services/backend/
+
+# Infrastructure (Terraform configs not needed for app build)
 infra/terraform
 infra/k8s
-apps/mobile-patient
-apps/mobile-staff
+
+# Database migrations (not needed at build time)
 supabase
+
+# Config
 /config
-/docs
+
+# Scripts
 /scripts
+
+# Archives
+*.tar.gz
