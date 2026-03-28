@@ -180,6 +180,67 @@ kubectl -n apps-production rollout history deployment/web-vite
 
 Rollback time: < 2 minutes
 
+## Runtime Configuration Pattern
+
+### Problem
+Vite bundles `import.meta.env` at build time, which:
+- Breaks DPDP compliance (env vars in build artifacts)
+- Prevents environment-specific configuration
+- Requires rebuild for config changes
+
+### Solution
+Runtime configuration API that serves env vars at request time:
+
+**Server Endpoint:** `/api/config`
+- Reads env vars at request time
+- Returns only public/safe configuration
+- Sets no-cache headers
+
+**Client Loader:** `app/lib/config/runtime.ts`
+- Fetches config on app startup
+- Caches for session duration
+- React Query integration available
+
+### Configuration Flow
+
+```
+Browser → /api/config → Server reads process.env → Returns JSON
+   ↓
+Client caches config → App uses runtime values
+```
+
+### Security
+- Only public vars exposed (SUPABASE_URL, SUPABASE_ANON_KEY)
+- Secrets remain server-side only
+- No build-time env bundling
+
+### Usage
+
+```typescript
+// In components
+import { getCachedConfig, getSupabaseConfig } from '@/lib/config/runtime'
+
+const { url, anonKey } = getSupabaseConfig()
+```
+
+### Files
+
+| File | Purpose |
+|------|---------|
+| `server/routes/api/config.ts` | Server endpoint for runtime config |
+| `app/lib/config/runtime.ts` | Client loader and helper functions |
+| `app/routes/__root.tsx` | Root route integration with beforeLoad |
+
+### Verification
+
+| Check | Status |
+|-------|--------|
+| `/api/config` endpoint exists | ✅ |
+| Returns correct JSON structure | ✅ |
+| Cache-Control: no-store header | ✅ |
+| Client loader fetches config | ✅ |
+| TypeScript types correct | ✅ |
+
 ---
 
 **Next Step:** Execute production deployment via GitHub Actions workflow.
