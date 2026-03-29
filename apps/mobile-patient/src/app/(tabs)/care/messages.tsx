@@ -1,9 +1,16 @@
 import { View, Text, ScrollView, RefreshControl } from 'react-native';
 import { useCallback, useEffect, useState } from 'react';
-import { Bell } from 'lucide-react-native';
+import { Bell } from 'phosphor-react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { fetchNotifications, type NotificationMessage } from '../../lib/api';
+import { fetchNotifications, type NotificationMessage } from '../../../lib/api';
 
+/**
+ * Messages screen -- migrated from (tabs)/messages.tsx into the Care stack.
+ *
+ * Displays patient notifications and care messages. Preserves original
+ * functionality: pull-to-refresh, notification list, empty state.
+ * Icon migrated from Lucide to Phosphor.
+ */
 export default function MessagesScreen() {
   const [refreshing, setRefreshing] = useState(false);
   const [notifications, setNotifications] = useState<NotificationMessage[]>([]);
