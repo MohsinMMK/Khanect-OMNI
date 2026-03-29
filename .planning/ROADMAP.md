@@ -245,6 +245,50 @@ Plans:
 - [x] 32-03-PLAN.md - patient mobile billing/compliance migration
 - [x] 32-04-PLAN.md - staff mobile rounds/tasks/alerts/patient-chart migration and sync bridge
 - [x] 32-05-PLAN.md - verification, docs sync, and phase closeout
+### Phase 33: Testing + Observability
+**Goal**: Verify migration quality with comprehensive test coverage and production observability
+**Depends on**: Phase 26, Phase 31
+**Requirements**: TBD
+**Success Criteria** (what must be TRUE):
+  1. Migration test coverage validates all critical user flows
+  2. Observability dashboards monitor migration health
+  3. No regression in existing test suites
+**Plans**: 5 plans
+
+### Phase 34: Production Deploy
+**Goal**: Deploy the migrated web app to production with zero-downtime cutover
+**Depends on**: Phase 33
+**Requirements**: TBD
+**Success Criteria** (what must be TRUE):
+  1. Migrated web app serves production traffic
+  2. Runtime configuration enables gradual rollout
+  3. Rollback procedure verified
+**Plans**: 6 plans
+
+### Phase 35: Mobile Navigation v2
+**Goal**: Unify mobile navigation patterns across patient and staff Expo apps with shared utilities, restructured tabs, deep linking, and standardized transitions
+**Depends on**: Phase 32
+**Requirements**: TBD
+**Success Criteria** (what must be TRUE):
+  1. Shared navigation utilities (route constants, hooks, layout components) live in `@khanect/shared`
+  2. Patient app has Home/Appointments/Records/Care/Profile tabs with Care grouping messages, voice, AI, emergency
+  3. Staff app has Rounds/Tasks/Schedule/Alerts/Profile tabs with Scan as FAB + header icon
+  4. Unified `khanect://` deep link scheme works for both apps with Valibot route param validation
+  5. Push notification deep links navigate correctly in both apps
+  6. Platform-native screen transitions (iOS slide/modal, Android material axis) with configurable modal/stack classification
+  7. Icons migrated from Lucide to phosphor-react-native
+  8. Navigation analytics track screen views, timing, gestures, and errors
+**Plans**: TBD
+
+### Phase 36: Mobile UI Alignment
+**Goal**: Shared design system across mobile apps aligned with web
+**Depends on**: Phase 35
+**Requirements**: TBD
+**Success Criteria** (what must be TRUE):
+  1. Shared UI components align with web design system
+  2. Consistent typography, spacing, and color tokens
+**Plans**: TBD
+
 ## Progress
 
 | Phase | Milestone | Plans Complete | Status | Completed |
