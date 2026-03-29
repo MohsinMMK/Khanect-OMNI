@@ -278,7 +278,14 @@ Plans:
   6. Platform-native screen transitions (iOS slide/modal, Android material axis) with configurable modal/stack classification
   7. Icons migrated from Lucide to phosphor-react-native
   8. Navigation analytics track screen views, timing, gestures, and errors
-**Plans**: TBD
+**Plans**: 5 plans
+
+Plans:
+- [x] 35-01-PLAN.md — shared navigation foundation in `@khanect/shared`, deep-link parsing, route constants, and Wave 0 analytics/tests
+- [ ] 35-02-PLAN.md — patient NativeTabs shell, Care route group, Phosphor icon migration, and patient tab restructure
+- [ ] 35-03-PLAN.md — staff NativeTabs shell, Scan FAB/header actions, Profile tab, and staff tab restructure
+- [ ] 35-04-PLAN.md — cross-app `khanect://` deep linking and push-notification navigation wiring
+- [ ] 35-05-PLAN.md — transition classification, validation bookkeeping, and phase closeout
 
 ### Phase 36: Mobile UI Alignment
 **Goal**: Shared design system across mobile apps aligned with web

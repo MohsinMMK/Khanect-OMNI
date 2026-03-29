@@ -67,7 +67,7 @@ Requirements for the active TanStack Start migration milestone. Each maps to the
 - [ ] **EDGE-01**: Migrated web deployment targets an India-resident edge runtime
 - [ ] **OBS-01**: Migration work is covered by verification and observability
 - [x] **DEPLOY-01**: The migrated web surface can be deployed to production safely
-- [ ] **NAV-01**: Mobile navigation v2 unifies shared patterns across apps
+- [x] **NAV-01**: Mobile navigation v2 unifies shared patterns across apps
 - [ ] **UI-01**: Mobile UI aligns with the shared design system
 
 ## Out of Scope
@@ -124,7 +124,7 @@ Explicitly excluded. Documented to prevent scope creep.
 | EDGE-01 | 33 | Pending |
 | OBS-01 | 34 | Pending |
 | DEPLOY-01 | 34 | Complete |
-| NAV-01 | 36 | Pending |
+| NAV-01 | 36 | Complete |
 | UI-01 | 37 | Pending |
 
 **Coverage:**
