@@ -73,3 +73,31 @@ export async function unregisterDevicePushToken(accessToken: string): Promise<vo
     registeredToken = null;
   }
 }
+
+// ---------------------------------------------------------------------------
+// Notification response handling (tap-to-navigate)
+// ---------------------------------------------------------------------------
+
+/**
+ * Extract the deep link URL from a notification response payload.
+ *
+ * The push payload contract (D-10) expects `data.link` to contain a
+ * `khanect://` deep link. This helper extracts the raw URL string so
+ * that the root layout can pass it through the shared `parseDeepLink()`
+ * resolver.
+ *
+ * @returns The `khanect://` URL string, or `null` if no link is present.
+ */
+export function extractDeepLinkFromNotification(
+  response: Notifications.NotificationResponse,
+): string | null {
+  const data = response.notification.request.content.data;
+  if (!data || typeof data !== 'object') return null;
+
+  const link = (data as Record<string, unknown>).link;
+  if (typeof link === 'string' && link.length > 0) {
+    return link;
+  }
+
+  return null;
+}

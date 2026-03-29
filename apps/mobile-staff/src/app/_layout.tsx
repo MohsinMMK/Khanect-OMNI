@@ -3,7 +3,7 @@ import { Redirect, Slot, usePathname, useRouter } from 'expo-router';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useCallback } from 'react';
-import { ActivityIndicator, View } from 'react-native';
+import { ActivityIndicator, Platform, View } from 'react-native';
 import * as Linking from 'expo-linking';
 import { useAuthStore } from '../stores/authStore';
 import { startStaffSyncWorker, stopStaffSyncWorker } from '../lib/sync/worker';
@@ -14,11 +14,30 @@ import { parseDeepLink, getStaffRoute } from '@khanect/shared/navigation';
 export default function RootLayout() {
   const router = useRouter();
   const pathname = usePathname();
-  const { isAuthenticated, isLoading, initializeAuth } = useAuthStore();
+  const { isAuthenticated, isLoading, session, initializeAuth } = useAuthStore();
 
   useEffect(() => {
     initializeAuth();
   }, []);
+
+  // Register push token when authenticated (mirrors patient app pattern)
+  useEffect(() => {
+    if (Platform.OS === 'web' || !isAuthenticated || !session?.access_token) return;
+
+    let cancelled = false;
+    void import('../lib/push')
+      .then(async ({ registerDevicePushToken }) => {
+        if (cancelled) return;
+        await registerDevicePushToken(session.access_token);
+      })
+      .catch(() => {
+        // Push registration failures should not block the app shell.
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [isAuthenticated, session?.access_token]);
 
   useEffect(() => {
     if (!isAuthenticated) {
@@ -83,6 +102,41 @@ export default function RootLayout() {
 
     return () => {
       subscription.remove();
+    };
+  }, [isAuthenticated, handleDeepLink]);
+
+  // Listen for push notification taps — extract data.link and navigate (D-10)
+  useEffect(() => {
+    if (Platform.OS === 'web' || !isAuthenticated) return;
+
+    let subscription: { remove(): void } | null = null;
+
+    void import('expo-notifications')
+      .then((Notifications) => {
+        // Check if a notification was tapped while the app was killed (cold start)
+        void Notifications.getLastNotificationResponseAsync().then((response) => {
+          if (!response) return;
+          void import('../lib/push').then(({ extractDeepLinkFromNotification }) => {
+            const url = extractDeepLinkFromNotification(response);
+            if (url) handleDeepLink(url);
+          });
+        });
+
+        subscription = Notifications.addNotificationResponseReceivedListener(
+          (response) => {
+            void import('../lib/push').then(({ extractDeepLinkFromNotification }) => {
+              const url = extractDeepLinkFromNotification(response);
+              if (url) handleDeepLink(url);
+            });
+          },
+        );
+      })
+      .catch(() => {
+        // Notification listener registration failures should not block the app.
+      });
+
+    return () => {
+      subscription?.remove();
     };
   }, [isAuthenticated, handleDeepLink]);
 

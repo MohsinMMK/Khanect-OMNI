@@ -171,6 +171,41 @@ export default function RootLayout() {
     };
   }, [isAuthenticated, handleDeepLink]);
 
+  // Listen for push notification taps — extract data.link and navigate (D-10)
+  useEffect(() => {
+    if (Platform.OS === 'web' || !isAuthenticated) return;
+
+    let subscription: { remove(): void } | null = null;
+
+    void import('expo-notifications')
+      .then((Notifications) => {
+        // Also check if a notification was tapped while the app was killed (cold start)
+        void Notifications.getLastNotificationResponseAsync().then((response) => {
+          if (!response) return;
+          void import('../lib/push').then(({ extractDeepLinkFromNotification }) => {
+            const url = extractDeepLinkFromNotification(response);
+            if (url) handleDeepLink(url);
+          });
+        });
+
+        subscription = Notifications.addNotificationResponseReceivedListener(
+          (response) => {
+            void import('../lib/push').then(({ extractDeepLinkFromNotification }) => {
+              const url = extractDeepLinkFromNotification(response);
+              if (url) handleDeepLink(url);
+            });
+          },
+        );
+      })
+      .catch(() => {
+        // Notification listener registration failures should not block the app.
+      });
+
+    return () => {
+      subscription?.remove();
+    };
+  }, [isAuthenticated, handleDeepLink]);
+
   if (isLoading) {
     return (
       <View className="flex-1 items-center justify-center bg-white">
