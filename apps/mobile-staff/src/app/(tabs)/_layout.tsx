@@ -1,67 +1,49 @@
-import { View, Text, TouchableOpacity } from 'react-native';
-import { Tabs } from 'expo-router';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { NativeTabs } from 'expo-router/unstable-native-tabs';
+import * as Haptics from 'expo-haptics';
 
-function TabBarIcon({ focused, label }: { focused: boolean; label: string }) {
-  return (
-    <Text className={`text-xs ${focused ? 'text-primary-600 font-semibold' : 'text-gray-500'}`}>
-      {label}
-    </Text>
-  );
-}
-
+/**
+ * Staff app tab layout using NativeTabs (SDK 55 native tab bar).
+ *
+ * Five tabs: Rounds, Tasks, Schedule, Alerts, Profile.
+ * Scan is no longer a tab -- it lives at /scan (non-tab route)
+ * and is accessible via FAB on Rounds/Tasks or header icon elsewhere.
+ *
+ * SF Symbol names are for iOS; md names are for Android Material Symbols.
+ */
 export default function TabLayout() {
   return (
-    <Tabs
-      screenOptions={{
-        headerShown: false,
-        tabBarStyle: {
-          backgroundColor: '#ffffff',
-          borderTopWidth: 1,
-          borderTopColor: '#e5e7eb',
-          paddingTop: 8,
-          paddingBottom: 8,
-          height: 60,
+    <NativeTabs
+      tintColor="#2563eb"
+      screenListeners={{
+        tabPress: () => {
+          Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
         },
-        tabBarActiveTintColor: '#2563eb',
-        tabBarInactiveTintColor: '#6b7280',
       }}
     >
-      <Tabs.Screen
-        name="index"
-        options={{
-          title: 'Rounds',
-          tabBarIcon: ({ focused }) => <TabBarIcon focused={focused} label="Rounds" />,
-        }}
-      />
-      <Tabs.Screen
-        name="tasks"
-        options={{
-          title: 'Tasks',
-          tabBarIcon: ({ focused }) => <TabBarIcon focused={focused} label="Tasks" />,
-        }}
-      />
-      <Tabs.Screen
-        name="schedule"
-        options={{
-          title: 'Schedule',
-          tabBarIcon: ({ focused }) => <TabBarIcon focused={focused} label="Schedule" />,
-        }}
-      />
-      <Tabs.Screen
-        name="scan"
-        options={{
-          title: 'Scan',
-          tabBarIcon: ({ focused }) => <TabBarIcon focused={focused} label="Scan" />,
-        }}
-      />
-      <Tabs.Screen
-        name="alerts"
-        options={{
-          title: 'Alerts',
-          tabBarIcon: ({ focused }) => <TabBarIcon focused={focused} label="Alerts" />,
-        }}
-      />
-    </Tabs>
+      <NativeTabs.Trigger name="index">
+        <NativeTabs.Trigger.Icon sf="clipboard.fill" md="assignment" />
+        <NativeTabs.Trigger.Label>Rounds</NativeTabs.Trigger.Label>
+      </NativeTabs.Trigger>
+
+      <NativeTabs.Trigger name="tasks">
+        <NativeTabs.Trigger.Icon sf="checkmark.square.fill" md="check_box" />
+        <NativeTabs.Trigger.Label>Tasks</NativeTabs.Trigger.Label>
+      </NativeTabs.Trigger>
+
+      <NativeTabs.Trigger name="schedule">
+        <NativeTabs.Trigger.Icon sf="calendar" md="calendar_today" />
+        <NativeTabs.Trigger.Label>Schedule</NativeTabs.Trigger.Label>
+      </NativeTabs.Trigger>
+
+      <NativeTabs.Trigger name="alerts">
+        <NativeTabs.Trigger.Icon sf="bell.fill" md="notifications" />
+        <NativeTabs.Trigger.Label>Alerts</NativeTabs.Trigger.Label>
+      </NativeTabs.Trigger>
+
+      <NativeTabs.Trigger name="profile">
+        <NativeTabs.Trigger.Icon sf="person.crop.circle.fill" md="account_circle" />
+        <NativeTabs.Trigger.Label>Profile</NativeTabs.Trigger.Label>
+      </NativeTabs.Trigger>
+    </NativeTabs>
   );
 }

@@ -4,7 +4,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useState } from 'react';
 import { CameraView, useCameraPermissions } from 'expo-camera';
 import { BarcodeScanningResult } from 'expo-camera/build/Camera.types';
-import { scanBarcode, ScanResult } from '../../lib/api';
+import { scanBarcode, ScanResult } from '../lib/api';
 
 export default function ScanScreen() {
   const router = useRouter();
@@ -16,11 +16,11 @@ export default function ScanScreen() {
 
   const handleBarCodeScanned = async (scanningResult: BarcodeScanningResult) => {
     if (scanned || loading) return;
-    
+
     setScanned(true);
     setLoading(true);
     setError(null);
-    
+
     try {
       const data = await scanBarcode(scanningResult.data);
       setResult(data);
