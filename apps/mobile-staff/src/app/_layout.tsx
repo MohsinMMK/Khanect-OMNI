@@ -1,5 +1,5 @@
 import '../global.css';
-import { Redirect, Slot, usePathname, useRouter } from 'expo-router';
+import { Redirect, Stack, usePathname, useRouter } from 'expo-router';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useCallback } from 'react';
@@ -162,7 +162,24 @@ export default function RootLayout() {
     <QueryProvider>
       <SafeAreaProvider>
         <StatusBar style="auto" />
-        <Slot />
+        <Stack screenOptions={{ headerShown: false }}>
+          {/* Tab shell — default stack push transition */}
+          <Stack.Screen name="(tabs)" />
+
+          {/* Modal screens (D-13): slide from bottom, all platforms */}
+          <Stack.Screen
+            name="scan"
+            options={{
+              presentation: 'modal',
+            }}
+          />
+
+          {/* Detail screens — default stack push (slide from right) */}
+          <Stack.Screen name="patient/[id]" />
+
+          {/* Auth screen — no gesture back */}
+          <Stack.Screen name="login" options={{ gestureEnabled: false }} />
+        </Stack>
       </SafeAreaProvider>
     </QueryProvider>
   );

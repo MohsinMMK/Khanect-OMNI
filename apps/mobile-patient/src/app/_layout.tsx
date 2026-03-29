@@ -1,5 +1,5 @@
 import '../global.css';
-import { Slot, useRouter, usePathname } from 'expo-router';
+import { Stack, useRouter, usePathname } from 'expo-router';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useCallback } from 'react';
@@ -219,7 +219,41 @@ export default function RootLayout() {
       <SafeAreaProvider>
         <StatusBar style="auto" />
         <VoiceProviderWrapper>
-          <Slot />
+          <Stack screenOptions={{ headerShown: false }}>
+            {/* Tab shell — default stack push transition */}
+            <Stack.Screen name="(tabs)" />
+
+            {/* Modal screens (D-13): slide from bottom, all platforms */}
+            <Stack.Screen
+              name="voice-call"
+              options={{
+                presentation: 'modal',
+                gestureEnabled: false, // D-14: disable swipe-dismiss on active voice
+              }}
+            />
+            <Stack.Screen
+              name="booking"
+              options={{
+                presentation: 'modal',
+                gestureEnabled: false, // D-14: disable swipe-dismiss during booking form
+              }}
+            />
+            <Stack.Screen
+              name="emergency"
+              options={{
+                presentation: 'modal',
+              }}
+            />
+
+            {/* Auth screens — default stack push, no gesture back */}
+            <Stack.Screen name="login" options={{ gestureEnabled: false }} />
+            <Stack.Screen name="signup" options={{ gestureEnabled: false }} />
+
+            {/* Detail/utility screens — default stack push (slide from right) */}
+            <Stack.Screen name="billing" />
+            <Stack.Screen name="compliance" />
+            <Stack.Screen name="voice-history" />
+          </Stack>
         </VoiceProviderWrapper>
       </SafeAreaProvider>
     </QueryProvider>
