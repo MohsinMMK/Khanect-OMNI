@@ -9,3 +9,6 @@ export * from './supabase/client.js';
 
 // Export constants
 export * from './constants/index.js';
+
+// Export navigation utilities
+export * from './navigation/index.js';
