@@ -1,20 +1,116 @@
-import { Tabs } from 'expo-router';
-import { Home, Calendar, FileText, MessageCircle, User } from 'lucide-react-native';
+import { NativeTabs } from 'expo-router/unstable-native-tabs';
+import * as Haptics from 'expo-haptics';
+import {
+  House,
+  CalendarBlank,
+  FolderOpen,
+  Heart,
+  UserCircle,
+} from 'phosphor-react-native';
+import { PATIENT_ROUTES } from '@khanect/shared/navigation';
+
+/**
+ * Patient tab configuration driven by shared route constants.
+ *
+ * Five tabs: Home, Appointments, Records, Care, Profile.
+ * Uses NativeTabs (expo-router SDK 55) with Phosphor icons
+ * and light haptic feedback on tab press.
+ */
+
+/** Badge count for the Care tab. Returns undefined when not available. */
+function useCareTabBadge(): string | undefined {
+  // Placeholder: wire to useUnreadCount from @khanect/data-layer
+  // when the real-time unread messages query is available.
+  return undefined;
+}
+
+/** Format badge text, capping at 99+. */
+function formatBadge(count: string | undefined): string | undefined {
+  if (!count) return undefined;
+  const n = Number(count);
+  if (Number.isNaN(n) || n <= 0) return undefined;
+  return n > 99 ? '99+' : String(n);
+}
 
 export default function TabLayout() {
+  const rawBadge = useCareTabBadge();
+  const careBadge = formatBadge(rawBadge);
+
   return (
-    <Tabs screenOptions={{
-      headerShown: false,
-      tabBarActiveTintColor: '#2563eb',
-      tabBarInactiveTintColor: '#6b7280',
-      tabBarStyle: { backgroundColor: '#ffffff', borderTopWidth: 1, borderTopColor: '#e5e7eb', paddingTop: 8, paddingBottom: 8, height: 60 },
-      tabBarLabelStyle: { fontSize: 12, fontWeight: '500' },
-    }}>
-      <Tabs.Screen name="index" options={{ title: 'Home', tabBarIcon: ({ color, size }) => <Home color={color} size={size} /> }} />
-      <Tabs.Screen name="appointments" options={{ title: 'Appointments', tabBarIcon: ({ color, size }) => <Calendar color={color} size={size} /> }} />
-      <Tabs.Screen name="records" options={{ title: 'Records', tabBarIcon: ({ color, size }) => <FileText color={color} size={size} /> }} />
-      <Tabs.Screen name="messages" options={{ title: 'Messages', tabBarIcon: ({ color, size }) => <MessageCircle color={color} size={size} /> }} />
-      <Tabs.Screen name="profile" options={{ title: 'Profile', tabBarIcon: ({ color, size }) => <User color={color} size={size} /> }} />
-    </Tabs>
+    <NativeTabs
+      tintColor="#2563eb"
+      iconColor={{ default: '#6b7280', selected: '#2563eb' }}
+      labelStyle={{
+        default: { fontSize: 12, fontWeight: '600', color: '#6b7280' },
+        selected: { fontSize: 12, fontWeight: '600', color: '#2563eb' },
+      }}
+      screenListeners={{
+        tabPress: () => {
+          try {
+            void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+          } catch {
+            // Haptics unavailable (e.g. simulator) — swallow silently.
+          }
+        },
+      }}
+    >
+      <NativeTabs.Trigger name={PATIENT_ROUTES.HOME}>
+        <NativeTabs.Trigger.Icon
+          sf={{ default: 'house', selected: 'house.fill' }}
+          src={{
+            default: <House size={24} color="#6b7280" />,
+            selected: <House size={24} color="#2563eb" weight="fill" />,
+          }}
+        />
+        <NativeTabs.Trigger.Label>Home</NativeTabs.Trigger.Label>
+      </NativeTabs.Trigger>
+
+      <NativeTabs.Trigger name={PATIENT_ROUTES.APPOINTMENTS}>
+        <NativeTabs.Trigger.Icon
+          sf={{ default: 'calendar', selected: 'calendar' }}
+          src={{
+            default: <CalendarBlank size={24} color="#6b7280" />,
+            selected: <CalendarBlank size={24} color="#2563eb" weight="fill" />,
+          }}
+        />
+        <NativeTabs.Trigger.Label>Appointments</NativeTabs.Trigger.Label>
+      </NativeTabs.Trigger>
+
+      <NativeTabs.Trigger name={PATIENT_ROUTES.RECORDS}>
+        <NativeTabs.Trigger.Icon
+          sf={{ default: 'folder', selected: 'folder.fill' }}
+          src={{
+            default: <FolderOpen size={24} color="#6b7280" />,
+            selected: <FolderOpen size={24} color="#2563eb" weight="fill" />,
+          }}
+        />
+        <NativeTabs.Trigger.Label>Records</NativeTabs.Trigger.Label>
+      </NativeTabs.Trigger>
+
+      <NativeTabs.Trigger name={PATIENT_ROUTES.CARE}>
+        <NativeTabs.Trigger.Icon
+          sf={{ default: 'heart', selected: 'heart.fill' }}
+          src={{
+            default: <Heart size={24} color="#6b7280" />,
+            selected: <Heart size={24} color="#2563eb" weight="fill" />,
+          }}
+        />
+        <NativeTabs.Trigger.Label>Care</NativeTabs.Trigger.Label>
+        {careBadge ? (
+          <NativeTabs.Trigger.Badge>{careBadge}</NativeTabs.Trigger.Badge>
+        ) : null}
+      </NativeTabs.Trigger>
+
+      <NativeTabs.Trigger name={PATIENT_ROUTES.PROFILE}>
+        <NativeTabs.Trigger.Icon
+          sf={{ default: 'person.circle', selected: 'person.circle.fill' }}
+          src={{
+            default: <UserCircle size={24} color="#6b7280" />,
+            selected: <UserCircle size={24} color="#2563eb" weight="fill" />,
+          }}
+        />
+        <NativeTabs.Trigger.Label>Profile</NativeTabs.Trigger.Label>
+      </NativeTabs.Trigger>
+    </NativeTabs>
   );
 }
