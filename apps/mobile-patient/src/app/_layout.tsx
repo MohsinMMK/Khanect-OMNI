@@ -2,14 +2,16 @@ import '../global.css';
 import { Slot, useRouter, usePathname } from 'expo-router';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
-import { useEffect } from 'react';
+import { useEffect, useCallback } from 'react';
 import { QueryProvider } from '../components/providers/QueryProvider';
 import { useAuthStore } from '../stores/authStore';
 import { ActivityIndicator, Platform, View } from 'react-native';
+import * as Linking from 'expo-linking';
 import { startPatientSyncWorker, stopPatientSyncWorker } from '../lib/sync/worker';
 import { VoiceProvider } from '../contexts/VoiceContext';
 import { useVoiceRoom } from '../hooks/useVoiceRoom';
 import { voiceAnalytics } from '../lib/analytics/voice';
+import { parseDeepLink, getPatientRoute } from '@khanect/shared/navigation';
 
 // Initialize LiveKit globals exactly once at app startup.
 // @livekit/react-native is native-only (uses requireNativeComponent) so we
@@ -114,6 +116,60 @@ export default function RootLayout() {
       stop();
     };
   }, [isAuthenticated]);
+
+  // Deep link handler — resolves khanect:// URLs into validated navigation targets
+  const handleDeepLink = useCallback(
+    (url: string) => {
+      if (!isAuthenticated) return;
+
+      const result = parseDeepLink(url);
+      if (!result.success) {
+        // Invalid deep link — stay on current screen
+        return;
+      }
+
+      // Only handle links targeting the patient app
+      if (result.data.app !== 'patient') return;
+
+      try {
+        const path = getPatientRoute(
+          result.data.route as Parameters<typeof getPatientRoute>[0],
+          result.data.params,
+        );
+        router.replace(path);
+      } catch {
+        // Unknown route — fall back to home
+        router.replace('/');
+      }
+    },
+    [isAuthenticated, router],
+  );
+
+  // Process the initial URL that launched the app (cold start deep link)
+  useEffect(() => {
+    if (!isAuthenticated) return;
+
+    void Linking.getInitialURL()
+      .then((url) => {
+        if (url) handleDeepLink(url);
+      })
+      .catch(() => {
+        // Linking failures should not block the app shell.
+      });
+  }, [isAuthenticated, handleDeepLink]);
+
+  // Subscribe to incoming deep links while the app is running (warm start)
+  useEffect(() => {
+    if (!isAuthenticated) return;
+
+    const subscription = Linking.addEventListener('url', (event) => {
+      handleDeepLink(event.url);
+    });
+
+    return () => {
+      subscription.remove();
+    };
+  }, [isAuthenticated, handleDeepLink]);
 
   if (isLoading) {
     return (

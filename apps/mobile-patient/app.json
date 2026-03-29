@@ -25,6 +25,7 @@
       },
       "package": "com.khanect.patient"
     },
+    "scheme": "khanect",
     "web": {
       "bundler": "metro"
     },

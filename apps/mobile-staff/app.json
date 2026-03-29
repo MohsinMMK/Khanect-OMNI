@@ -23,6 +23,7 @@
       },
       "package": "com.khanect.staff"
     },
+    "scheme": "khanect",
     "web": {
       "bundler": "metro"
     },
