@@ -7,6 +7,8 @@ import type { WardSummary } from '@khanect/data-layer';
 import { createMobileStaffRuntime } from '../../lib/data-layer/runtime';
 import { queryClient } from '../../lib/query-client';
 import { ScanFAB } from '../../components/ScanFAB';
+import { EmptyState, SurfaceCard } from '@khanect/shared';
+import { StaffScreenShell } from '../../components/staff-screen-shell';
 
 const runtime = createMobileStaffRuntime();
 
@@ -57,30 +59,26 @@ function RoundsContent() {
         contentContainerStyle={{ padding: 24 }}
         refreshControl={<RefreshControl refreshing={false} onRefresh={onRefresh} />}
         ListHeaderComponent={
-          <>
-            <Text className="text-2xl font-bold text-gray-900 mb-2">Rounds</Text>
-            <Text className="text-gray-600 mb-6">Ward overview</Text>
+          <StaffScreenShell title="Rounds" subtitle="Ward overview">
             <View className="flex-row gap-4 mb-6">
-              <View className="flex-1 bg-blue-50 p-4 rounded-2xl">
+              <SurfaceCard persona="staff" style={{ flex: 1 }}>
                 <Text className="text-2xl font-bold text-blue-700">{stats.totalBeds}</Text>
                 <Text className="text-blue-600 text-sm">Total Beds</Text>
-              </View>
-              <View className="flex-1 bg-green-50 p-4 rounded-2xl">
+              </SurfaceCard>
+              <SurfaceCard persona="staff" style={{ flex: 1 }}>
                 <Text className="text-2xl font-bold text-green-700">{stats.availableBeds}</Text>
                 <Text className="text-green-600 text-sm">Available</Text>
-              </View>
-              <View className="flex-1 bg-orange-50 p-4 rounded-2xl">
+              </SurfaceCard>
+              <SurfaceCard persona="staff" style={{ flex: 1 }}>
                 <Text className="text-2xl font-bold text-orange-700">{stats.occupiedBeds}</Text>
                 <Text className="text-orange-600 text-sm">Occupied</Text>
-              </View>
+              </SurfaceCard>
             </View>
             <Text className="text-lg font-semibold text-gray-900 mb-4">Wards</Text>
-          </>
+          </StaffScreenShell>
         }
         ListEmptyComponent={
-          <View className="items-center py-8">
-            <Text className="text-gray-500">No wards found</Text>
-          </View>
+          <EmptyState persona="staff" title="No active items" body="No wards found" />
         }
       />
     </SafeAreaView>

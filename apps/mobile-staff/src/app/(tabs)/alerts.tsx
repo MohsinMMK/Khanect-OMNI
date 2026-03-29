@@ -6,6 +6,7 @@ import { useAlertsListQuery } from '@khanect/data-layer';
 import type { MobileAlert } from '@khanect/data-layer';
 import { createMobileStaffRuntime } from '../../lib/data-layer/runtime';
 import { ScanHeaderIcon } from '../../components/ScanHeaderIcon';
+import { EmptyState, ScreenHeader } from '@khanect/shared';
 
 const runtime = createMobileStaffRuntime();
 
@@ -73,9 +74,7 @@ function AlertsContent() {
       contentContainerStyle={{ paddingHorizontal: 24, paddingBottom: 24 }}
       refreshControl={<RefreshControl refreshing={false} onRefresh={onRefresh} />}
       ListEmptyComponent={
-        <View className="items-center py-8">
-          <Text className="text-gray-500">No alerts</Text>
-        </View>
+        <EmptyState persona="staff" title="No active items" body="No alerts" />
       }
     />
   );
@@ -86,7 +85,7 @@ export default function AlertsScreen() {
     <SafeAreaView className="flex-1 bg-gray-50">
       <View className="px-6 pt-4 pb-2">
         <View className="flex-row justify-between items-center">
-          <Text className="text-2xl font-bold text-gray-900">Alerts</Text>
+          <ScreenHeader persona="staff" title="Alerts" />
           <ScanHeaderIcon />
         </View>
         <Text className="text-gray-600 mb-4">Critical notifications</Text>

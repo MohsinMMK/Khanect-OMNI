@@ -2,7 +2,9 @@ import { View, Text, ScrollView, TouchableOpacity, Alert } from 'react-native';
 import { useRouter } from 'expo-router';
 import { User, Bell, Shield, HelpCircle, LogOut, ChevronRight, Fingerprint, CreditCard, FileCheck } from 'lucide-react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { SurfaceCard } from '@khanect/shared';
 import { useAuthStore } from '../../stores/authStore';
+import { PatientScreenShell } from '../../components/patient-screen-shell';
 
 export default function ProfileScreen() {
   const router = useRouter();
@@ -31,12 +33,10 @@ export default function ProfileScreen() {
   return (
     <SafeAreaView className="flex-1 bg-gray-50">
       <ScrollView className="flex-1 px-4" showsVerticalScrollIndicator={false}>
-        <View className="py-6">
-          <Text className="text-2xl font-bold text-gray-900">Profile</Text>
-        </View>
+        <PatientScreenShell title="Profile">
 
         {/* Profile Card */}
-        <View className="bg-white rounded-2xl border border-gray-100 p-4 mb-6">
+        <SurfaceCard persona="patient" style={{ marginBottom: 24 }}>
           <View className="flex-row items-center">
             <View className="w-16 h-16 rounded-full bg-primary-100 items-center justify-center">
               <User color="#2563eb" size={32} />
@@ -46,23 +46,24 @@ export default function ProfileScreen() {
               <Text className="text-gray-500">{userEmail}</Text>
             </View>
           </View>
-        </View>
+        </SurfaceCard>
 
         {/* Settings */}
-        <View className="bg-white rounded-2xl border border-gray-100 px-4 mb-6">
+        <SurfaceCard persona="patient" style={{ marginBottom: 24, paddingHorizontal: 16 }}>
           <SettingItem icon={<CreditCard color="#6b7280" size={20} />} title="Billing & Payments" subtitle="View invoices and balance" onPress={() => router.push('/billing')} />
           <SettingItem icon={<FileCheck color="#6b7280" size={20} />} title="Compliance & Data" subtitle="DPDP & ABDM status" onPress={() => router.push('/compliance')} />
           <SettingItem icon={<Bell color="#6b7280" size={20} />} title="Notifications" subtitle="Manage notification preferences" />
           <SettingItem icon={<Fingerprint color="#6b7280" size={20} />} title="Biometric Login" subtitle="Use Face ID or fingerprint" />
           <SettingItem icon={<Shield color="#6b7280" size={20} />} title="Privacy & Security" />
           <SettingItem icon={<HelpCircle color="#6b7280" size={20} />} title="Help & Support" />
-        </View>
+        </SurfaceCard>
 
         {/* Sign Out */}
         <TouchableOpacity className="bg-white rounded-2xl border border-gray-100 p-4 flex-row items-center justify-center" onPress={handleSignOut}>
           <LogOut color="#dc2626" size={20} />
           <Text className="text-red-600 font-semibold ml-2">Sign Out</Text>
         </TouchableOpacity>
+        </PatientScreenShell>
       </ScrollView>
     </SafeAreaView>
   );

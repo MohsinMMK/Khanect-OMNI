@@ -5,6 +5,8 @@ import { Calendar, FileText, Pill, Stethoscope, Clock, MapPin, Lightbulb } from 
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useAuthStore } from '../../stores/authStore';
 import { VoiceButton } from '../../components/voice/VoiceButton';
+import { SurfaceCard } from '@khanect/shared';
+import { PatientScreenShell } from '../../components/patient-screen-shell';
 
 export default function HomeScreen() {
   const router = useRouter();
@@ -16,10 +18,7 @@ export default function HomeScreen() {
     <SafeAreaView className="flex-1 bg-gray-50">
       <ScrollView className="flex-1 px-4" showsVerticalScrollIndicator={false}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => setTimeout(() => setRefreshing(false), 1000)} />}>
-        <View className="py-6">
-          <Text className="text-2xl font-bold text-gray-900">Welcome back,</Text>
-          <Text className="text-xl text-gray-600">{userName}</Text>
-        </View>
+        <PatientScreenShell title="Welcome back," subtitle={userName}>
 
         {/* Quick Actions */}
         <View className="flex-row gap-3 mb-4">
@@ -36,7 +35,7 @@ export default function HomeScreen() {
         </View>
 
         {/* Upcoming Appointment */}
-        <View className="bg-white rounded-2xl border border-gray-100 p-4 mb-4">
+        <SurfaceCard persona="patient" style={{ marginBottom: 16 }}>
           <Text className="text-base font-semibold text-gray-900 mb-3">Upcoming Appointment</Text>
           <View className="flex-row items-start gap-3">
             <View className="w-12 h-12 rounded-full bg-primary-100 items-center justify-center">
@@ -57,28 +56,28 @@ export default function HomeScreen() {
               </View>
             </View>
           </View>
-        </View>
+        </SurfaceCard>
 
         {/* Stats */}
         <View className="flex-row gap-3 mb-4">
-          <View className="flex-1 bg-white rounded-2xl border border-gray-100 p-4">
+          <SurfaceCard persona="patient" style={{ flex: 1 }}>
             <View className="flex-row items-center gap-2">
               <Stethoscope color="#2563eb" size={20} />
               <Text className="text-2xl font-bold text-gray-900">3</Text>
             </View>
             <Text className="text-gray-500 text-sm mt-1">Visits this month</Text>
-          </View>
-          <View className="flex-1 bg-white rounded-2xl border border-gray-100 p-4">
+          </SurfaceCard>
+          <SurfaceCard persona="patient" style={{ flex: 1 }}>
             <View className="flex-row items-center gap-2">
               <Pill color="#16a34a" size={20} />
               <Text className="text-2xl font-bold text-gray-900">5</Text>
             </View>
             <Text className="text-gray-500 text-sm mt-1">Active prescriptions</Text>
-          </View>
+          </SurfaceCard>
         </View>
 
         {/* Health Tip */}
-        <View className="bg-primary-50 rounded-2xl p-4 mb-6">
+        <SurfaceCard persona="patient" style={{ marginBottom: 24 }}>
           <View className="flex-row items-start gap-3">
             <View className="w-10 h-10 rounded-full bg-primary-100 items-center justify-center">
               <Lightbulb color="#2563eb" size={20} />
@@ -88,7 +87,8 @@ export default function HomeScreen() {
               <Text className="text-primary-700 text-sm mt-1">Drink at least 8 glasses of water daily to maintain optimal health.</Text>
             </View>
           </View>
-        </View>
+        </SurfaceCard>
+        </PatientScreenShell>
       </ScrollView>
       <VoiceButton />
     </SafeAreaView>

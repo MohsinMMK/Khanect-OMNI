@@ -8,6 +8,8 @@ import {
   CaretRight,
 } from 'phosphor-react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { SurfaceCard } from '@khanect/shared';
+import { PatientScreenShell } from '../../../components/patient-screen-shell';
 
 /**
  * Care hub screen -- the unified entry point for care interactions.
@@ -57,12 +59,10 @@ export default function CareHubScreen() {
   return (
     <SafeAreaView className="flex-1 bg-gray-50">
       <ScrollView className="flex-1 px-4" showsVerticalScrollIndicator={false}>
-        <View className="py-6">
-          <Text className="text-2xl font-bold text-gray-900">Care</Text>
-          <Text className="text-gray-600 mt-1">
-            Messages, calls, and AI support appear here
-          </Text>
-        </View>
+        <PatientScreenShell
+          title="Care"
+          subtitle="Messages, calls, and AI support appear here"
+        >
 
         {/* Primary CTA */}
         <TouchableOpacity
@@ -111,11 +111,12 @@ export default function CareHubScreen() {
         />
 
         {/* Empty state hint */}
-        <View className="mt-4 mb-8">
+        <SurfaceCard persona="patient" style={{ marginTop: 16, marginBottom: 32 }}>
           <Text className="text-xs text-gray-400 text-center">
             No active care interactions
           </Text>
-        </View>
+        </SurfaceCard>
+        </PatientScreenShell>
       </ScrollView>
     </SafeAreaView>
   );

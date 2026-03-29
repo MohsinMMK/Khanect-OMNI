@@ -3,6 +3,7 @@ import { useRouter } from 'expo-router';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Plus, ChevronRight } from 'lucide-react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { EmptyState, SurfaceCard } from '@khanect/shared';
 import { format } from 'date-fns';
 import {
   fetchMedicalRecords,
@@ -16,6 +17,7 @@ import {
   type ClinicalSummaryCardState,
 } from '../../lib/clinical-summary';
 import { useAuthStore } from '../../stores/authStore';
+import { PatientScreenShell } from '../../components/patient-screen-shell';
 
 const categoryIcons: Record<MedicalRecord['category'], string> = {
   'Lab Results': 'LAB',
@@ -125,8 +127,8 @@ export default function RecordsScreen() {
         showsVerticalScrollIndicator={false}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
       >
-        <View className="flex-row items-center justify-between py-6">
-          <Text className="text-2xl font-bold text-gray-900">Medical Records</Text>
+        <PatientScreenShell title="Medical Records">
+        <View className="flex-row items-center justify-between pb-6">
           <TouchableOpacity className="rounded-full bg-primary-600 p-2" onPress={() => router.push('/records/upload')}>
             <Plus color="white" size={24} />
           </TouchableOpacity>
@@ -154,7 +156,8 @@ export default function RecordsScreen() {
 
         <View className="mb-6">
           {filteredRecords.map((record) => (
-            <TouchableOpacity key={record.id} className="mb-3 flex-row items-center rounded-xl border border-gray-100 bg-white p-4">
+            <TouchableOpacity key={record.id}>
+            <SurfaceCard persona="patient" style={{ marginBottom: 12 }}>
               <View className="mr-3 h-12 w-12 items-center justify-center rounded-xl bg-gray-100">
                 <Text className="text-xs font-semibold text-gray-600">{categoryIcons[record.category]}</Text>
               </View>
@@ -167,15 +170,19 @@ export default function RecordsScreen() {
                 </View>
               </View>
               <ChevronRight color="#9ca3af" size={20} />
+            </SurfaceCard>
             </TouchableOpacity>
           ))}
 
           {filteredRecords.length === 0 ? (
-            <View className="rounded-xl border border-dashed border-gray-200 bg-white p-4">
-              <Text className="text-sm text-gray-500">No records available offline for this filter.</Text>
-            </View>
+            <EmptyState
+              persona="patient"
+              title="Nothing here yet"
+              body="No records available offline for this filter."
+            />
           ) : null}
         </View>
+        </PatientScreenShell>
       </ScrollView>
     </SafeAreaView>
   );

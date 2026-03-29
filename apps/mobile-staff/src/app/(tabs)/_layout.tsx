@@ -1,6 +1,7 @@
 import { NativeTabs } from 'expo-router/unstable-native-tabs';
 import * as Haptics from 'expo-haptics';
 import { useTaskBadgeCount, useAlertBadgeCount } from '../../hooks/useBadgeCounts';
+import { mobileColorTokens, mobilePersonas } from '@khanect/shared';
 
 /**
  * Format a badge count for display.
@@ -28,14 +29,17 @@ function formatBadge(count: number): string | undefined {
 export default function TabLayout() {
   const taskCount = useTaskBadgeCount();
   const { count: alertCount, hasEmergency } = useAlertBadgeCount();
+  const staffPersona = mobilePersonas.staff;
 
   const taskBadge = formatBadge(taskCount);
   const alertBadge = formatBadge(alertCount);
 
   return (
     <NativeTabs
-      tintColor="#2563eb"
-      badgeBackgroundColor={hasEmergency ? '#dc2626' : '#2563eb'}
+      tintColor={staffPersona.accent}
+      badgeBackgroundColor={
+        hasEmergency ? mobileColorTokens.destructive : staffPersona.accent
+      }
       screenListeners={{
         tabPress: () => {
           Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);

@@ -2,7 +2,9 @@ import { View, Text, ScrollView, RefreshControl } from 'react-native';
 import { useCallback, useEffect, useState } from 'react';
 import { Bell } from 'phosphor-react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { EmptyState, SurfaceCard } from '@khanect/shared';
 import { fetchNotifications, type NotificationMessage } from '../../../lib/api';
+import { PatientScreenShell } from '../../../components/patient-screen-shell';
 
 /**
  * Messages screen -- migrated from (tabs)/messages.tsx into the Care stack.
@@ -40,18 +42,21 @@ export default function MessagesScreen() {
         showsVerticalScrollIndicator={false}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
       >
-        <View className="py-6">
-          <Text className="text-2xl font-bold text-gray-900">Notifications</Text>
-          <Text className="text-gray-600 mt-1">Stay updated on your healthcare</Text>
-        </View>
+        <PatientScreenShell
+          title="Notifications"
+          subtitle="Stay updated on your healthcare"
+        >
 
         <View className="mb-6">
           {notifications.map((notification) => (
-            <View
+            <SurfaceCard
               key={notification.id}
-              className={`bg-white rounded-xl border border-gray-100 p-4 mb-3 ${
-                !notification.read ? 'border-l-4 border-l-primary-600' : ''
-              }`}
+              persona="patient"
+              style={
+                !notification.read
+                  ? { borderLeftWidth: 4, borderLeftColor: '#0ea5e9', marginBottom: 12 }
+                  : { marginBottom: 12 }
+              }
             >
               <View className="flex-row items-start gap-3">
                 <View className={`w-10 h-10 rounded-full items-center justify-center ${!notification.read ? 'bg-primary-100' : 'bg-gray-100'}`}>
@@ -63,15 +68,18 @@ export default function MessagesScreen() {
                   <Text className="text-gray-400 text-xs mt-2">{new Date(notification.createdAt).toLocaleDateString()}</Text>
                 </View>
               </View>
-            </View>
+            </SurfaceCard>
           ))}
 
           {notifications.length === 0 ? (
-            <View className="rounded-xl border border-dashed border-gray-200 bg-white p-4">
-              <Text className="text-sm text-gray-500">No notifications are currently available offline.</Text>
-            </View>
+            <EmptyState
+              persona="patient"
+              title="Nothing here yet"
+              body="No notifications are currently available offline."
+            />
           ) : null}
         </View>
+        </PatientScreenShell>
       </ScrollView>
     </SafeAreaView>
   );

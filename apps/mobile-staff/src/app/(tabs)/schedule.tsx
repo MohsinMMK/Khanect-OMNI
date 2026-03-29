@@ -4,6 +4,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useScheduleWindowQuery, type ScheduleEvent } from '@khanect/data-layer';
 import { createMobileStaffRuntime } from '../../lib/data-layer/runtime';
 import { ScanHeaderIcon } from '../../components/ScanHeaderIcon';
+import { EmptyState, ErrorState, ScreenHeader } from '@khanect/shared';
 
 // Singleton runtime created once per module load.
 const mobileRuntime = createMobileStaffRuntime();
@@ -69,17 +70,17 @@ export default function ScheduleScreen() {
         }
       >
         <View className="flex-row justify-between items-center mb-2">
-          <Text className="text-2xl font-bold text-gray-900">Schedule</Text>
+          <ScreenHeader persona="staff" title="Schedule" />
           <ScanHeaderIcon />
         </View>
         <Text className="text-gray-600 mb-6">Today's timeline</Text>
 
         {error ? (
-          <View className="mb-4 rounded-xl border border-red-200 bg-red-50 p-3">
-            <Text className="text-sm text-red-700">
-              {error instanceof Error ? error.message : 'Failed to load schedule'}
-            </Text>
-          </View>
+          <ErrorState
+            persona="staff"
+            title="Unable to load the latest data."
+            body={error instanceof Error ? error.message : 'Failed to load schedule'}
+          />
         ) : null}
 
         {isLoading ? (
@@ -87,9 +88,11 @@ export default function ScheduleScreen() {
             <Text className="text-gray-500">Loading schedule...</Text>
           </View>
         ) : events.length === 0 ? (
-          <View className="items-center py-8">
-            <Text className="text-gray-500">No items scheduled for today</Text>
-          </View>
+          <EmptyState
+            persona="staff"
+            title="No active items"
+            body="No items scheduled for today"
+          />
         ) : (
           Object.entries(groupedEvents).map(([timeLabel, timeEvents]) => (
             <View key={timeLabel} className="mb-4">

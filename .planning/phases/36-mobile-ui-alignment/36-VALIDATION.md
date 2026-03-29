@@ -38,11 +38,16 @@ created: 2026-03-30
 
 | Task ID | Plan | Wave | Requirement | Test Type | Automated Command | File Exists | Status |
 |---------|------|------|-------------|-----------|-------------------|-------------|--------|
-| 36-01-01 | 01 | 1 | UI-01 | typecheck | `pnpm --filter @khanect/shared run typecheck` | ✅ | ⬜ pending |
-| 36-01-02 | 01 | 1 | UI-01 | build | `pnpm --filter @khanect/shared run build` | ✅ | ⬜ pending |
-| 36-02-01 | 02 | 1 | UI-01 | unit/regression | `pnpm --filter @khanect/mobile-patient exec vitest run` | ✅ | ⬜ pending |
-| 36-03-01 | 03 | 2 | UI-01 | typecheck | `pnpm --filter @khanect/mobile-patient run typecheck` | ✅ | ⬜ pending |
-| 36-04-01 | 04 | 2 | UI-01 | typecheck | `pnpm --filter @khanect/mobile-staff run typecheck` | ✅ | ⬜ pending |
+| 36-01-01 | 01 | 1 | UI-01 | unit | `pnpm --filter @khanect/shared exec vitest run src/mobile-ui/__tests__/tokens.test.ts` | ✅ | ✅ green |
+| 36-01-02 | 01 | 1 | UI-01 | typecheck | `pnpm --filter @khanect/shared run typecheck` | ✅ | ✅ green |
+| 36-02-01 | 02 | 1 | UI-01 | unit | `pnpm --filter @khanect/shared exec vitest run src/mobile-ui/__tests__/components.test.tsx` | ✅ | ✅ green |
+| 36-02-02 | 02 | 1 | UI-01 | build | `pnpm --filter @khanect/shared run build` | ✅ | ✅ green |
+| 36-03-01 | 03 | 2 | UI-01 | unit | `pnpm --filter @khanect/mobile-patient exec vitest run src/components/__tests__/patient-screen-shell.test.tsx` | ✅ | ✅ green |
+| 36-03-02 | 03 | 2 | UI-01 | typecheck | `pnpm --filter @khanect/mobile-patient run typecheck` | ✅ | ✅ green |
+| 36-03-03 | 03 | 2 | UI-01 | regression | `pnpm --filter @khanect/mobile-patient exec vitest run` | ✅ | ✅ green |
+| 36-04-01 | 04 | 2 | UI-01 | unit | `pnpm --filter @khanect/mobile-staff exec vitest run src/components/__tests__/staff-screen-shell.test.tsx` | ✅ | ✅ green |
+| 36-04-02 | 04 | 2 | UI-01 | typecheck | `pnpm --filter @khanect/mobile-staff run typecheck` | ✅ | ✅ green |
+| 36-04-03 | 04 | 2 | UI-01 | regression | `pnpm --filter @khanect/mobile-staff exec vitest run` | ✅ | ✅ green |
 
 *Status: ⬜ pending · ✅ green · ❌ red · ⚠️ flaky*
 
@@ -62,6 +67,18 @@ created: 2026-03-30
 |----------|-------------|------------|-------------------|
 | Patient and staff feel distinct while sharing the same system | UI-01 | visual expression and density are not fully provable by unit tests | compare at least one patient shell screen and one staff shell screen in an Expo runtime or simulator and confirm spacing, emphasis, and accent treatment differ while component structure stays aligned |
 | Shared shell adoption updates visible navigation-surfaces correctly | UI-01 | NativeTabs and screen chrome need runtime visual confirmation | review patient and staff tab shells after adoption and capture summary notes/screenshots in plan closeout |
+
+## Recorded Command Outcomes
+
+- `pnpm --filter @khanect/shared run build` — passed
+- `pnpm --filter @khanect/shared exec vitest run src/mobile-ui/__tests__/tokens.test.ts` — passed
+- `pnpm --filter @khanect/shared exec vitest run src/mobile-ui/__tests__/components.test.tsx` — passed
+- `pnpm --filter @khanect/mobile-patient run typecheck` — passed
+- `pnpm --filter @khanect/mobile-staff run typecheck` — passed
+- `pnpm --filter @khanect/mobile-patient exec vitest run` — passed (40 tests)
+- `pnpm --filter @khanect/mobile-staff exec vitest run` — passed (50 tests)
+- `pnpm nx run-many -t typecheck,test --projects=mobile-patient,mobile-staff,shared` — returned `No tasks were run`; workspace target names did not match the command as written
+- `pnpm --filter @khanect/shared exec vitest run` — failed in pre-existing shared tests that resolve script paths relative to the package directory; Phase 36 verification relied on the targeted mobile-ui test paths plus shared build/typecheck instead
 
 ---
 

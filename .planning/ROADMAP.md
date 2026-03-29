@@ -70,7 +70,7 @@ The active milestone is v3.0, which migrates the web surface to TanStack Start +
 - [x] **Phase 33: Testing + Observability** — migration verification | ✅ Complete 2026-03-29 | 5 plans | 33-VALIDATION.md | 33-UAT.md | CLI guidance available: `tanstack`, `vp`
 - [x] **Phase 34: Production Deploy** — migrated web live | ✅ Complete 2026-03-29 | 10 plans | 34-VALIDATION.md | CLI guidance available: `tanstack`, `vp`
 - [x] **Phase 35: Mobile Navigation v2** — unified patterns | ✅ Complete 2026-03-30 | 5 plans | 35-VALIDATION.md | 35-VERIFICATION.md | CLI guidance available: `tanstack`, `vp`
-- [ ] **Phase 36: Mobile UI Alignment** — shared design system | CLI guidance available: `tanstack`, `vp`
+- [x] **Phase 36: Mobile UI Alignment** — shared design system | CLI guidance available: `tanstack`, `vp` (completed 2026-03-29)
 
 ## Phase Details
 

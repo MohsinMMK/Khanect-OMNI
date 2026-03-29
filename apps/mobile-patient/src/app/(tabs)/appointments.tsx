@@ -9,6 +9,7 @@ import {
   useSetScheduleEventStatusMutation,
   type ScheduleEvent,
 } from '@khanect/data-layer';
+import { EmptyState, ErrorState, ScreenHeader } from '@khanect/shared';
 import { createMobilePatientRuntime } from '../../lib/data-layer/runtime';
 
 // Singleton runtime created once per module load.
@@ -176,8 +177,8 @@ export default function AppointmentsScreen() {
     }
     if ('type' in item && item.type === 'empty') {
       return (
-        <View className="rounded-xl border border-dashed border-gray-200 bg-white p-4 mb-3">
-          <Text className="text-sm text-gray-500">{item.message}</Text>
+        <View className="mb-3">
+          <EmptyState persona="patient" title="Nothing here yet" body={item.message} />
         </View>
       );
     }
@@ -192,7 +193,7 @@ export default function AppointmentsScreen() {
   return (
     <SafeAreaView className="flex-1 bg-gray-50">
       <View className="px-4 py-6 flex-row items-center justify-between">
-        <Text className="text-2xl font-bold text-gray-900">Appointments</Text>
+        <ScreenHeader persona="patient" title="Appointments" />
         <TouchableOpacity
           className="bg-primary-600 rounded-full p-2"
           onPress={() => router.push('/booking')}
@@ -202,10 +203,12 @@ export default function AppointmentsScreen() {
       </View>
 
       {error && (
-        <View className="mx-4 mb-4 rounded-xl border border-red-200 bg-red-50 p-3">
-          <Text className="text-sm text-red-700">
-            {error instanceof Error ? error.message : 'Failed to load appointments'}
-          </Text>
+        <View className="mx-4 mb-4">
+          <ErrorState
+            persona="patient"
+            title="We couldn't load this right now."
+            body={error instanceof Error ? error.message : 'Failed to load appointments'}
+          />
         </View>
       )}
 

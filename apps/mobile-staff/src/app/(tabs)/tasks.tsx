@@ -6,6 +6,7 @@ import type { Task } from '@khanect/data-layer';
 import { createMobileStaffRuntime } from '../../lib/data-layer/runtime';
 import { updateTaskStatus } from '../../lib/api';
 import { ScanFAB } from '../../components/ScanFAB';
+import { EmptyState, ScreenHeader } from '@khanect/shared';
 
 const runtime = createMobileStaffRuntime();
 
@@ -111,9 +112,7 @@ function TasksContent({ filter }: TasksContentProps) {
       contentContainerStyle={{ paddingHorizontal: 24, paddingBottom: 24 }}
       refreshControl={<RefreshControl refreshing={false} onRefresh={onRefresh} />}
       ListEmptyComponent={
-        <View className="items-center py-8">
-          <Text className="text-gray-500">No tasks found</Text>
-        </View>
+        <EmptyState persona="staff" title="No active items" body="No tasks found" />
       }
     />
   );
@@ -126,8 +125,7 @@ export default function TasksScreen() {
     <View style={{ flex: 1 }}>
       <SafeAreaView className="flex-1 bg-gray-50">
         <View className="px-6 pt-4 pb-2">
-          <Text className="text-2xl font-bold text-gray-900">Tasks</Text>
-          <Text className="text-gray-600 mb-4">Your assigned tasks</Text>
+          <ScreenHeader persona="staff" title="Tasks" subtitle="Your assigned tasks" />
 
           <View className="flex-row gap-2 mb-4">
             {(['all', 'pending', 'in_progress'] as const).map((f) => (
