@@ -2,14 +2,14 @@
 gsd_state_version: 1.0
 milestone: v3.0
 milestone_name: TanStack Start Migration + Mobile v2
-status: in_progress
-stopped_at: Phase 35 complete — verified
-last_updated: "2026-03-30T04:30:00.000Z"
+status: verifying
+stopped_at: Phase 36 context gathered
+last_updated: "2026-03-29T23:10:56.523Z"
 progress:
   total_phases: 15
   completed_phases: 10
-  total_plans: 50
-  completed_plans: 59
+  total_plans: 45
+  completed_plans: 55
 ---
 
 # Project State
@@ -62,6 +62,7 @@ Foundation: 24 (vite-plus-foundation) — COMPLETE (Plan 01 of 01)
 | 35-05 | 3 | Transition Wiring & Closeout | ✅ 2 commits |
 
 **Key Deliverables:**
+
 - `@khanect/shared/navigation` — route constants, deep-link parser, typed router, analytics contract
 - Patient 5-tab NativeTabs: Home, Appointments, Records, Care, Profile
 - Staff 5-tab NativeTabs: Rounds, Tasks, Schedule, Alerts, Profile (Scan→FAB/header)
@@ -504,9 +505,9 @@ Potential focus areas for Phase 34:
 
 ## Session Continuity
 
-Last session: 2026-03-30T04:30:00.000Z
-Stopped At: Phase 35 complete and verified
-Resume file: None
+Last session: 2026-03-29T23:10:56.518Z
+Stopped At: Phase 36 context gathered
+Resume file: .planning/phases/36-mobile-ui-alignment/36-CONTEXT.md
 
 ---
 
