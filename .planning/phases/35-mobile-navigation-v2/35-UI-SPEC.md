@@ -54,15 +54,18 @@ Declared values (must be multiples of 4):
 
 | Role | Size | Weight | Line Height | Usage |
 |------|------|--------|-------------|-------|
-| Tab label | 12px | 500 (medium) | N/A (single line) | Tab bar labels — current: `fontSize: 12, fontWeight: '500'` — preserve |
+| Tab label | 12px | 600 (semibold) | N/A (single line) | Tab bar labels — semibold gives the active tab label presence consistent with the filled-icon active state |
 | Body | 16px | 400 (regular) | 1.5 | Screen body text, list items, description copy |
 | Label / Caption | 14px | 400 (regular) | 1.4 | Supporting copy, secondary metadata, badge text |
 | Heading | 20px | 600 (semibold) | 1.2 | Screen titles, section headers |
+
+**Weight scale (exactly 2):** 400 (regular) and 600 (semibold). No intermediate weight (500) is used anywhere in this phase.
 
 **Notes:**
 - No custom font family. NativeWind default maps to system font stack per platform.
 - Heading weight 600 matches web's `font-semibold tracking-tight` convention (docs/reference/typography/README.md).
 - Tab label size 12px is from the existing patient tab layout — do not change, as NativeTabs respects platform conventions.
+- Prior source declared weight 500 for tab labels; this contract supersedes that with 600 to stay within the 2-weight maximum and provide stronger visual differentiation on the active state.
 
 ---
 
@@ -148,23 +151,23 @@ The motion contract from `docs/reference/motion/README.md` applies to mobile. Re
 
 ### Patient App Tabs (post-migration)
 
-| Order | Tab Name | Route | Icon (Phosphor) | Badge |
-|-------|----------|-------|-----------------|-------|
-| 1 | Home | `index` | `House` (filled when active) | None |
-| 2 | Appointments | `appointments` | `CalendarBlank` (filled when active) | None |
-| 3 | Records | `records` | `FolderOpen` (filled when active) | None |
-| 4 | Care | `care` | `Heart` (filled when active) | Unread messages count |
-| 5 | Profile | `profile` | `UserCircle` (filled when active) | None |
+| Order | Tab Name | Route | Icon (Phosphor) | Badge | Primary Visual Anchor on Load |
+|-------|----------|-------|-----------------|-------|-------------------------------|
+| 1 | Home | `index` | `House` (filled when active) | None | The upcoming appointment card at the top of the list — a prominent accent-bordered card showing the next appointment date, doctor name, and a "Book Appointment" CTA if empty. |
+| 2 | Appointments | `appointments` | `CalendarBlank` (filled when active) | None | The date-grouped appointment list header row for today or the nearest upcoming date. |
+| 3 | Records | `records` | `FolderOpen` (filled when active) | None | The most recently added health record card at the top of the list, or the empty state illustration with "Book Appointment" CTA if no records exist. |
+| 4 | Care | `care` | `Heart` (filled when active) | Unread messages count | The most recent care message or AI interaction thread at the top of the conversation list. |
+| 5 | Profile | `profile` | `UserCircle` (filled when active) | None | The user's name and ABHA ID row at the top of the profile page, rendered in heading size (20px, 600). |
 
 ### Staff App Tabs (post-migration)
 
-| Order | Tab Name | Route | Icon (Phosphor) | Badge |
-|-------|----------|-------|-----------------|-------|
-| 1 | Rounds | `index` | `Clipboard` (filled when active) | None |
-| 2 | Tasks | `tasks` | `CheckSquare` (filled when active) | Pending tasks count |
-| 3 | Schedule | `schedule` | `CalendarBlank` (filled when active) | None |
-| 4 | Alerts | `alerts` | `Bell` (filled when active) | Active alerts count (red when emergency) |
-| 5 | Profile | `profile` | `UserCircle` (filled when active) | None |
+| Order | Tab Name | Route | Icon (Phosphor) | Badge | Primary Visual Anchor on Load |
+|-------|----------|-------|-----------------|-------|-------------------------------|
+| 1 | Rounds | `index` | `Clipboard` (filled when active) | None | The first patient card in the rounds list — patient name at 20px/600 weight with current ward and room number, plus the FAB in the lower-right corner. |
+| 2 | Tasks | `tasks` | `CheckSquare` (filled when active) | Pending tasks count | The highest-priority pending task card at the top of the list, with the FAB in the lower-right corner for quick scan access. |
+| 3 | Schedule | `schedule` | `CalendarBlank` (filled when active) | None | The current-day column header in the schedule grid, centered and scrolled into view on mount. |
+| 4 | Alerts | `alerts` | `Bell` (filled when active) | Active alerts count (red when emergency) | The most urgent active alert card, sorted to the top; emergency alerts render with a `#dc2626` left-border accent. |
+| 5 | Profile | `profile` | `UserCircle` (filled when active) | None | The staff member's name and role badge row at the top of the profile page, rendered in heading size (20px, 600). |
 
 **Icon weight rule:** Use Phosphor `Fill` variant for active tab; `Regular` variant for inactive tab. Icon size: 24px in tab triggers.
 
@@ -219,7 +222,9 @@ The motion contract from `docs/reference/motion/README.md` applies to mobile. Re
 | Haptic feedback on tab press | D-06 / CONTEXT.md |
 | Tab bar height 60px | Existing `_layout.tsx` code |
 | Tab bar colors `#2563eb` / `#6b7280` | Existing `_layout.tsx` code |
-| Tab label size 12px / weight 500 | Existing patient `_layout.tsx` code |
+| Tab label size 12px | Existing patient `_layout.tsx` code |
+| Tab label weight changed 500 → 600 | UI checker revision — weight 500 removed to stay within 2-weight maximum |
+| Primary visual anchors per screen | UI checker revision — Dimension 2 flag resolved |
 | Motion principles | `docs/reference/motion/README.md` |
 | Mobile does not use web semantic tokens | `docs/reference/mobile/research.md` |
 
