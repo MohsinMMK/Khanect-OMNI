@@ -6,6 +6,7 @@ import { useWardsListQuery } from '@khanect/data-layer';
 import type { WardSummary } from '@khanect/data-layer';
 import { createMobileStaffRuntime } from '../../lib/data-layer/runtime';
 import { queryClient } from '../../lib/query-client';
+import { ScanFAB } from '../../components/ScanFAB';
 
 const runtime = createMobileStaffRuntime();
 
@@ -88,15 +89,18 @@ function RoundsContent() {
 
 export default function RoundsScreen() {
   return (
-    <Suspense
-      fallback={
-        <SafeAreaView className="flex-1 bg-gray-50 items-center justify-center">
-          <Text className="text-gray-500">Loading...</Text>
-        </SafeAreaView>
-      }
-    >
-      <RoundsContent />
-    </Suspense>
+    <View style={{ flex: 1 }}>
+      <Suspense
+        fallback={
+          <SafeAreaView className="flex-1 bg-gray-50 items-center justify-center">
+            <Text className="text-gray-500">Loading...</Text>
+          </SafeAreaView>
+        }
+      >
+        <RoundsContent />
+      </Suspense>
+      <ScanFAB />
+    </View>
   );
 }
 

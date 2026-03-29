@@ -1,5 +1,16 @@
 import { NativeTabs } from 'expo-router/unstable-native-tabs';
 import * as Haptics from 'expo-haptics';
+import { useTaskBadgeCount, useAlertBadgeCount } from '../../hooks/useBadgeCounts';
+
+/**
+ * Format a badge count for display.
+ * Returns undefined when count is 0 (badge hidden).
+ * Caps display at "99+" for large counts.
+ */
+function formatBadge(count: number): string | undefined {
+  if (count <= 0) return undefined;
+  return count > 99 ? '99+' : String(count);
+}
 
 /**
  * Staff app tab layout using NativeTabs (SDK 55 native tab bar).
@@ -8,12 +19,23 @@ import * as Haptics from 'expo-haptics';
  * Scan is no longer a tab -- it lives at /scan (non-tab route)
  * and is accessible via FAB on Rounds/Tasks or header icon elsewhere.
  *
+ * Badge counts:
+ * - Tasks: pending task count
+ * - Alerts: active alert count (emergency-red when urgent alerts present)
+ *
  * SF Symbol names are for iOS; md names are for Android Material Symbols.
  */
 export default function TabLayout() {
+  const taskCount = useTaskBadgeCount();
+  const { count: alertCount, hasEmergency } = useAlertBadgeCount();
+
+  const taskBadge = formatBadge(taskCount);
+  const alertBadge = formatBadge(alertCount);
+
   return (
     <NativeTabs
       tintColor="#2563eb"
+      badgeBackgroundColor={hasEmergency ? '#dc2626' : '#2563eb'}
       screenListeners={{
         tabPress: () => {
           Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
@@ -28,6 +50,9 @@ export default function TabLayout() {
       <NativeTabs.Trigger name="tasks">
         <NativeTabs.Trigger.Icon sf="checkmark.square.fill" md="check_box" />
         <NativeTabs.Trigger.Label>Tasks</NativeTabs.Trigger.Label>
+        {taskBadge != null && (
+          <NativeTabs.Trigger.Badge>{taskBadge}</NativeTabs.Trigger.Badge>
+        )}
       </NativeTabs.Trigger>
 
       <NativeTabs.Trigger name="schedule">
@@ -38,6 +63,9 @@ export default function TabLayout() {
       <NativeTabs.Trigger name="alerts">
         <NativeTabs.Trigger.Icon sf="bell.fill" md="notifications" />
         <NativeTabs.Trigger.Label>Alerts</NativeTabs.Trigger.Label>
+        {alertBadge != null && (
+          <NativeTabs.Trigger.Badge>{alertBadge}</NativeTabs.Trigger.Badge>
+        )}
       </NativeTabs.Trigger>
 
       <NativeTabs.Trigger name="profile">

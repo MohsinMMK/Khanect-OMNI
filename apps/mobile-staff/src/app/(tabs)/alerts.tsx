@@ -5,6 +5,7 @@ import { Suspense, useCallback } from 'react';
 import { useAlertsListQuery } from '@khanect/data-layer';
 import type { MobileAlert } from '@khanect/data-layer';
 import { createMobileStaffRuntime } from '../../lib/data-layer/runtime';
+import { ScanHeaderIcon } from '../../components/ScanHeaderIcon';
 
 const runtime = createMobileStaffRuntime();
 
@@ -84,7 +85,10 @@ export default function AlertsScreen() {
   return (
     <SafeAreaView className="flex-1 bg-gray-50">
       <View className="px-6 pt-4 pb-2">
-        <Text className="text-2xl font-bold text-gray-900">Alerts</Text>
+        <View className="flex-row justify-between items-center">
+          <Text className="text-2xl font-bold text-gray-900">Alerts</Text>
+          <ScanHeaderIcon />
+        </View>
         <Text className="text-gray-600 mb-4">Critical notifications</Text>
       </View>
 

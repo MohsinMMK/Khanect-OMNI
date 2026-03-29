@@ -3,6 +3,7 @@ import { RefreshControl, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useScheduleWindowQuery, type ScheduleEvent } from '@khanect/data-layer';
 import { createMobileStaffRuntime } from '../../lib/data-layer/runtime';
+import { ScanHeaderIcon } from '../../components/ScanHeaderIcon';
 
 // Singleton runtime created once per module load.
 const mobileRuntime = createMobileStaffRuntime();
@@ -67,7 +68,10 @@ export default function ScheduleScreen() {
           <RefreshControl refreshing={isRefetching} onRefresh={() => refetch()} />
         }
       >
-        <Text className="text-2xl font-bold text-gray-900 mb-2">Schedule</Text>
+        <View className="flex-row justify-between items-center mb-2">
+          <Text className="text-2xl font-bold text-gray-900">Schedule</Text>
+          <ScanHeaderIcon />
+        </View>
         <Text className="text-gray-600 mb-6">Today's timeline</Text>
 
         {error ? (

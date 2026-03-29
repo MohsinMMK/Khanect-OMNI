@@ -2,6 +2,7 @@ import { View, Text, TouchableOpacity, ScrollView } from 'react-native';
 import { useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useAuthStore } from '../../stores/authStore';
+import { ScanHeaderIcon } from '../../components/ScanHeaderIcon';
 
 export default function ProfileScreen() {
   const router = useRouter();
@@ -19,13 +20,16 @@ export default function ProfileScreen() {
   return (
     <SafeAreaView className="flex-1 bg-gray-50">
       <ScrollView className="flex-1 p-6">
-        <View className="mb-6">
-          <Text className="text-xl font-semibold text-gray-900">
-            {metadata?.name ?? 'Staff Member'}
-          </Text>
-          <Text className="text-sm text-gray-500">
-            {metadata?.role ?? 'Staff'}
-          </Text>
+        <View className="flex-row justify-between items-center mb-6">
+          <View>
+            <Text className="text-xl font-semibold text-gray-900">
+              {metadata?.name ?? 'Staff Member'}
+            </Text>
+            <Text className="text-sm text-gray-500">
+              {metadata?.role ?? 'Staff'}
+            </Text>
+          </View>
+          <ScanHeaderIcon />
         </View>
 
         <View className="bg-white rounded-2xl border border-gray-200 mb-6">
