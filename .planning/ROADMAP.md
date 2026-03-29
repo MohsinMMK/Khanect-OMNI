@@ -9,7 +9,7 @@ The active milestone is v3.0, which migrates the web surface to TanStack Start +
 - ✅ **v1.0 Production Hardening** — phases 1-7 (shipped 2026-03-12)
 - ✅ **v2.16 Mobile & Compliance Enhancement** — phases 8-18 (shipped 2026-03-20)
 - ⏸ **v2.17 Production Auth, Voice & ABDM** — carryover closeout (verification and phases 22-23 still open)
-- 🚧 **v3.0 TanStack Start Migration + Mobile v2** — phases 24-37 (in progress)
+- 🚧 **v3.0 TanStack Start Migration + Mobile v2** — phases 24-36 (in progress)
 
 ## Phases
 
@@ -68,8 +68,8 @@ The active milestone is v3.0, which migrates the web surface to TanStack Start +
 - [x] **Phase 31: Forms + Valibot** - type-safe validation, shared mutation schemas, and exemplar forms | Complete 2026-03-28 | 2 plans | VERIFICATION.md | CLI guidance available: `tanstack`, `vp`
 - [x] **Phase 32: Mobile Data Alignment** — shared data-layer contracts consumed by both mobile apps | Complete 2026-03-28 | 5 plans | VERIFICATION.md | CLI guidance available: `tanstack`, `vp`
 - [x] **Phase 33: Testing + Observability** — migration verification | ✅ Complete 2026-03-29 | 5 plans | 33-VALIDATION.md | 33-UAT.md | CLI guidance available: `tanstack`, `vp`
-- [x] **Phase 34: Production Deploy** — migrated web live | ✅ Complete 2026-03-29 | 6 plans | 34-VALIDATION.md | CLI guidance available: `tanstack`, `vp`
-- [ ] **Phase 35: Mobile Navigation v2** — unified patterns | CLI guidance available: `tanstack`, `vp`
+- [x] **Phase 34: Production Deploy** — migrated web live | ✅ Complete 2026-03-29 | 10 plans | 34-VALIDATION.md | CLI guidance available: `tanstack`, `vp`
+- [x] **Phase 35: Mobile Navigation v2** — unified patterns | ✅ Complete 2026-03-30 | 5 plans | 35-VALIDATION.md | 35-VERIFICATION.md | CLI guidance available: `tanstack`, `vp`
 - [ ] **Phase 36: Mobile UI Alignment** — shared design system | CLI guidance available: `tanstack`, `vp`
 
 ## Phase Details

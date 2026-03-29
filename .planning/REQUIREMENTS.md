@@ -124,8 +124,8 @@ Explicitly excluded. Documented to prevent scope creep.
 | EDGE-01 | 33 | Pending |
 | OBS-01 | 34 | Pending |
 | DEPLOY-01 | 34 | Complete |
-| NAV-01 | 36 | Complete |
-| UI-01 | 37 | Pending |
+| NAV-01 | 35 | Complete |
+| UI-01 | 36 | Pending |
 
 **Coverage:**
 - Open/current requirements: 38 total
