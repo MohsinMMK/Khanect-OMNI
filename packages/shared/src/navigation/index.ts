@@ -37,3 +37,15 @@ export type {
   TypedRouter,
   DeepLinkHookResult,
 } from './hooks.js';
+
+// Navigation analytics contract and factory
+export { createNavigationAnalytics } from './analytics.js';
+export type {
+  NavigationEventType,
+  ScreenViewEvent,
+  NavigationTimingEvent,
+  GestureEvent,
+  NavigationErrorEvent,
+  NavigationEvent,
+  NavigationAnalytics,
+} from './analytics.js';
