@@ -2,14 +2,14 @@
 gsd_state_version: 1.0
 milestone: v3.0
 milestone_name: TanStack Start Migration + Mobile v2
-status: completed
-stopped_at: Completed 35-04-PLAN.md
-last_updated: "2026-03-29T22:13:58.215Z"
+status: in_progress
+stopped_at: Phase 35 complete — verified
+last_updated: "2026-03-30T04:30:00.000Z"
 progress:
   total_phases: 15
-  completed_phases: 9
-  total_plans: 45
-  completed_plans: 54
+  completed_phases: 10
+  total_plans: 50
+  completed_plans: 59
 ---
 
 # Project State
@@ -19,16 +19,16 @@ progress:
 See: .planning/PROJECT.md (updated 2026-03-27)
 
 **Core value:** Unified, compliant hospital operations across multiple tenants with strict India data residency, ABDM interoperability, fine-grained authorization, and AI-assisted workflows.
-**Current focus:** Phase 34 — production-deploy
+**Current focus:** Phase 36 — Mobile UI Alignment
 
 ## Current Position
 
-Phase: 34
+Phase: 36
 Plan: Not started
-Previous: 32 (mobile-data-alignment) — COMPLETE (Plan 05 of 05)
+Previous: 35 (mobile-navigation-v2) — COMPLETE (Plan 05 of 05, verified 12/12)
 Foundation: 24 (vite-plus-foundation) — COMPLETE (Plan 01 of 01)
 
-**Latest completion:** Plan 33-05 - Phase 33 verification and closeout
+**Latest completion:** Phase 35 — Mobile Navigation v2 (verified)
 
 | Deliverable | Status |
 |-------------|--------|
@@ -46,7 +46,33 @@ Foundation: 24 (vite-plus-foundation) — COMPLETE (Plan 01 of 01)
 | **Nyquist validation** | ✅ 33-VALIDATION.md (compliant) |
 | **UAT completed** | ✅ 33-UAT.md (11/11 passed) |
 
-**Next:** Phase 35 — Mobile Navigation v2
+**Next:** Phase 36 — Mobile UI Alignment
+
+## Phase 35 — COMPLETE ✅ (Verified 12/12)
+
+**Status:** Complete — all must-haves verified
+**Goal:** Unify mobile navigation patterns across patient and staff Expo apps
+
+| Plan | Wave | Focus | Status |
+|------|------|-------|--------|
+| 35-01 | 1 | Shared Navigation Foundation | ✅ 3 commits, 51 tests |
+| 35-02 | 2 | Patient Navigation Restructure | ✅ 3 commits |
+| 35-03 | 2 | Staff Navigation Restructure | ✅ 3 commits |
+| 35-04 | 3 | Deep Linking & Notifications | ✅ 3 commits |
+| 35-05 | 3 | Transition Wiring & Closeout | ✅ 2 commits |
+
+**Key Deliverables:**
+- `@khanect/shared/navigation` — route constants, deep-link parser, typed router, analytics contract
+- Patient 5-tab NativeTabs: Home, Appointments, Records, Care, Profile
+- Staff 5-tab NativeTabs: Rounds, Tasks, Schedule, Alerts, Profile (Scan→FAB/header)
+- `khanect://` deep link scheme with Valibot validation in both apps
+- Push notification tap navigation in both apps
+- Modal/stack transition classification per D-12/D-13/D-14
+- 51 new shared navigation tests, 88 mobile tests green
+
+**Manual device verification pending:** haptics, push delivery, visual transitions, deep link cold-start
+
+**Artifacts:** 35-CONTEXT.md, 35-RESEARCH.md, 35-UI-SPEC.md, 35-VALIDATION.md, 35-VERIFICATION.md, 35-01 through 35-05 SUMMARY.md
 
 ## Phase 34 — COMPLETE ✅ (Risks Eliminated)
 
@@ -460,6 +486,9 @@ Potential focus areas for Phase 34:
 | 30 | 5 of 5 | Complete |
 | 31 | 2 of 2 | Complete |
 | 32 | 5 of 5 | Complete |
+| 33 | 5 of 5 | Complete |
+| 34 | 10 of 10 | Complete |
+| 35 | 5 of 5 | Complete |
 
 ---
 | Phase 31-forms-valibot P01 | 9 | 2 tasks | 13 files |
@@ -475,8 +504,8 @@ Potential focus areas for Phase 34:
 
 ## Session Continuity
 
-Last session: 2026-03-29T22:13:58.208Z
-Stopped At: Completed 35-04-PLAN.md
+Last session: 2026-03-30T04:30:00.000Z
+Stopped At: Phase 35 complete and verified
 Resume file: None
 
 ---
