@@ -3,8 +3,8 @@ gsd_state_version: 1.0
 milestone: v3.1
 milestone_name: Codebase Simplification
 status: active
-stopped_at: Phase 37 completed; Phase 38 discussion next
-last_updated: "2026-03-30T06:48:07.5313748+05:30"
+stopped_at: Phase 38 context gathered
+last_updated: "2026-03-30T07:00:34.8726480+05:30"
 progress:
   total_phases: 6
   completed_phases: 1
@@ -19,23 +19,23 @@ progress:
 See: `.planning/PROJECT.md` (updated 2026-03-30)
 
 **Core value:** Unified, compliant hospital operations across multiple tenants with strict India data residency, ABDM interoperability, fine-grained authorization, and AI-assisted workflows.
-**Current focus:** Phase 37 is complete; the next cleanup discussion starts with Phase 38.
+**Current focus:** Phase 38 context is gathered and ready for planning.
 
 ## Current Position
 
 Phase: 38
-Plan: not started
-Status: Phase 37 completed
-Last activity: 2026-03-30 — Phase 37 inventories, safety rails, and handoff completed
+Plan: context gathered
+Status: Ready for planning
+Last activity: 2026-03-30 — Phase 38 context and discussion log created
 
-**Next:** `/gsd:discuss-phase 38`
+**Next:** `/gsd:plan-phase 38`
 
 ## Milestone Breakdown
 
 | Phase | Name | Status |
 |-------|------|--------|
 | 37 | Dead Code Inventory & Safety Rails | Completed |
-| 38 | Shared Packages & Tooling Cleanup | Not started |
+| 38 | Shared Packages & Tooling Cleanup | Context gathered |
 | 39 | Web Surface Cleanup | Not started |
 | 40 | Mobile Surface Cleanup | Not started |
 | 41 | Backend & Agent Cleanup | Not started |
@@ -46,6 +46,8 @@ Last activity: 2026-03-30 — Phase 37 inventories, safety rails, and handoff co
 - `v3.0` is archived, tagged, and no longer owns the live requirements file
 - `v3.1` starts with audit-first cleanup rather than direct deletion
 - Phase 37 now provides a master audit, section inventories, and a verification matrix for later cleanup work
+- Phase 38 is locked to aggressive shared/tooling cleanup with strict per-change verification
+- Phase 38 prefers fully explicit surviving workflow names over generic defaults
 - Web cleanup remains blocked on the `apps/web` versus `apps/web-vite` ambiguity pair
 - Mobile cleanup should target narrow candidates such as mixed icon sets, placeholder screens, and legacy API fallback wiring
 - Backend cleanup must preserve ABDM, LiveKit voice, and other carryover-sensitive runtime paths until replacements are proven
