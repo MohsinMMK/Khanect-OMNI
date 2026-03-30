@@ -2,11 +2,11 @@
 gsd_state_version: 1.0
 milestone: v3.1
 milestone_name: Codebase Simplification
-status: planning
-stopped_at: Requirements definition
-last_updated: "2026-03-30T06:21:06.6243067+05:30"
+status: active
+stopped_at: Roadmap created
+last_updated: "2026-03-30T06:23:09.2704773+05:30"
 progress:
-  total_phases: 0
+  total_phases: 6
   completed_phases: 0
   total_plans: 0
   completed_plans: 0
@@ -19,28 +19,31 @@ progress:
 See: `.planning/PROJECT.md` (updated 2026-03-30)
 
 **Core value:** Unified, compliant hospital operations across multiple tenants with strict India data residency, ABDM interoperability, fine-grained authorization, and AI-assisted workflows.
-**Current focus:** Define milestone v3.1 for dead-code removal, simplification, and section-by-section optimization.
+**Current focus:** Phase 37 planning for the cleanup milestone.
 
 ## Current Position
 
-Phase: Not started (defining requirements)
-Plan: —
-Status: Defining requirements
-Last activity: 2026-03-30 — Milestone v3.1 started
+Phase: 37
+Plan: Not started
+Status: Roadmap created
+Last activity: 2026-03-30 — Milestone v3.1 roadmap created
 
-## Milestone Intent
+**Next:** `/gsd:discuss-phase 37`
 
-- Audit dead and duplicated code before deleting it
-- Clean the repo one section at a time instead of running a repo-wide sweep
-- Keep verification and rollback confidence explicit for every section
+## Milestone Breakdown
 
-## Carryover Context
-
-- `v2.17` closeout remains tracked separately and is not part of the v3.1 simplification scope
-- `v3.0` is archived and tagged at `v3.0`
+| Phase | Name | Status |
+|-------|------|--------|
+| 37 | Dead Code Inventory & Safety Rails | Not started |
+| 38 | Shared Packages & Tooling Cleanup | Not started |
+| 39 | Web Surface Cleanup | Not started |
+| 40 | Mobile Surface Cleanup | Not started |
+| 41 | Backend & Agent Cleanup | Not started |
+| 42 | Final Simplification Pass & Closeout | Not started |
 
 ## Accumulated Context
 
-- Shared foundations in `@khanect/data-layer` and `@khanect/shared` should be treated as primary sources of truth during cleanup
-- The migrated TanStack Start web app is now the shipped web path; cleanup should not re-open migration decisions unless dead code proves the path is still duplicated
+- `v3.0` is archived, tagged, and no longer owns the live requirements file
+- `v3.1` starts with audit-first cleanup rather than direct deletion
+- `v2.17` carryover remains separate so cleanup work does not get blocked on external/manual dependencies
 - Unrelated local modification remains in `AGENTS.md` and must stay untouched

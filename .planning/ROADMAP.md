@@ -2,9 +2,7 @@
 
 ## Overview
 
-`v3.0` is shipped and archived. The next milestone has not been started yet.
-
-Carryover from `v2.17` remains visible because it still represents open product obligations, but it is not part of the shipped `v3.0` scope.
+`v3.0` is shipped and archived. `v3.1` is the active milestone and focuses on dead-code removal, simplification, and section-by-section optimization. Carryover from `v2.17` remains visible, but it is tracked separately from the cleanup milestone.
 
 ## Milestones
 
@@ -12,6 +10,7 @@ Carryover from `v2.17` remains visible because it still represents open product 
 - ✅ **v2.16 Mobile & Compliance Enhancement** — phases 8-18 (shipped 2026-03-20)
 - ⏸ **v2.17 Production Auth, Voice & ABDM** — carryover closeout only; phases 22-23 remain open
 - ✅ **v3.0 TanStack Start Migration + Mobile v2** — phases 24-36 (shipped 2026-03-30)
+- 🚧 **v3.1 Codebase Simplification** — phases 37-42 (in progress)
 
 ## Carryover
 
@@ -23,16 +22,86 @@ Carryover from `v2.17` remains visible because it still represents open product 
 - [ ] Phase 22: Nurse Clinical Tools
 - [ ] Phase 23: OpenFGA Enforce Cutover
 
-## Latest Shipped Milestone
+## Current Milestone
 
-### v3.0 TanStack Start Migration + Mobile v2
+### v3.1 Codebase Simplification
 
-**Archive:** `.planning/milestones/v3.0-ROADMAP.md`
-**Audit:** `.planning/milestones/v3.0-MILESTONE-AUDIT.md`
+**Goal:** Remove dead code, duplicate pathways, and stale tooling section by section without regressing shipped behavior.
 
-- Phases 24-36 shipped and audited
-- 53 plans completed across the scoped milestone
-- Web migration, shared data layer, web feature parity, production deploy, and shared mobile v2 architecture all landed in scope
+- [ ] **Phase 37: Dead Code Inventory & Safety Rails** — identify dead/stale code, supported paths, and deletion rules
+- [ ] **Phase 38: Shared Packages & Tooling Cleanup** — simplify shared packages, scripts, configs, and duplicate task entrypoints
+- [ ] **Phase 39: Web Surface Cleanup** — remove dead legacy web code and migration leftovers while preserving the shipped TanStack Start path
+- [ ] **Phase 40: Mobile Surface Cleanup** — remove dead mobile wrappers, screens, and services while preserving patient and staff behavior
+- [ ] **Phase 41: Backend & Agent Cleanup** — remove stale backend/AI handlers, adapters, and integration scaffolding without regressing runtime behavior
+- [ ] **Phase 42: Final Simplification Pass & Closeout** — measure reductions, run final verification, and document what was removed
+
+## Phase Details
+
+### Phase 37: Dead Code Inventory & Safety Rails
+
+**Goal:** Establish an evidence-based deletion inventory and define safe removal criteria before any broad cleanup starts.
+**Depends on:** Nothing
+**Requirements:** AUDIT-01, AUDIT-02
+**Success Criteria:**
+1. Each major repository section has a dead/stale candidate list with evidence and confidence level
+2. Supported execution paths are distinguished from legacy or duplicate paths before deletion begins
+3. Cleanup verification expectations are documented so later phases can delete code safely
+**Plans:** 2-4 plans expected
+
+### Phase 38: Shared Packages & Tooling Cleanup
+
+**Goal:** Remove unused shared exports, duplicate task entrypoints, and stale configs from the workspace foundation.
+**Depends on:** Phase 37
+**Requirements:** SIMP-01, SIMP-02
+**Success Criteria:**
+1. Shared packages expose only the supported contracts and utilities still consumed by shipped surfaces
+2. Duplicate scripts or config paths are consolidated to one supported workflow per repeated task
+3. Cleanup summaries record what was removed and what remains intentionally retained
+**Plans:** 2-4 plans expected
+
+### Phase 39: Web Surface Cleanup
+
+**Goal:** Eliminate dead web code and migration leftovers while preserving the shipped TanStack Start web surface.
+**Depends on:** Phase 37, Phase 38
+**Requirements:** WEB-01
+**Success Criteria:**
+1. Dead or duplicate web modules tied to legacy paths are removed or isolated from the shipped web surface
+2. The supported web runtime path remains clear and testable after cleanup
+3. Web verification proves no regression in shipped behavior
+**Plans:** 2-4 plans expected
+
+### Phase 40: Mobile Surface Cleanup
+
+**Goal:** Simplify patient and staff apps by removing dead wrappers, screens, and services while preserving shipped flows.
+**Depends on:** Phase 37, Phase 38
+**Requirements:** MOB-01
+**Success Criteria:**
+1. Dead mobile read paths, wrappers, or screens are removed only after supported flows are confirmed
+2. Patient and staff apps still use the shared mobile contracts as the supported source of truth
+3. Mobile verification proves no regression in shipped behavior
+**Plans:** 2-4 plans expected
+
+### Phase 41: Backend & Agent Cleanup
+
+**Goal:** Simplify backend and AI service code by removing stale handlers, adapters, and scaffolding that are no longer part of the supported runtime path.
+**Depends on:** Phase 37, Phase 38
+**Requirements:** API-01
+**Success Criteria:**
+1. Dead backend and AI integration scaffolding is removed with evidence that the supported runtime path remains intact
+2. Deployment and operational documentation still point to the correct supported services
+3. Backend verification proves no regression in shipped behavior
+**Plans:** 2-4 plans expected
+
+### Phase 42: Final Simplification Pass & Closeout
+
+**Goal:** Consolidate cleanup outcomes, capture measurable simplification wins, and verify the milestone end to end.
+**Depends on:** Phase 38, Phase 39, Phase 40, Phase 41
+**Requirements:** PERF-01, VERIFY-01
+**Success Criteria:**
+1. The milestone records measurable reductions in dead code, duplicate paths, or verification/build overhead
+2. Scoped verification passes for every cleaned section and for the final integrated state
+3. Final documentation clearly states what was removed, what remains, and why
+**Plans:** 2-3 plans expected
 
 ## Progress
 
@@ -42,7 +111,8 @@ Carryover from `v2.17` remains visible because it still represents open product 
 | v2.16 | Shipped | Archived |
 | v2.17 | Carryover | Closeout still pending |
 | v3.0 | Shipped | Archived |
+| v3.1 | In progress | Cleanup roadmap created |
 
 ## Next
 
-Next strict GSD step: start the next milestone with `/gsd:new-milestone`.
+Next strict GSD step: `/gsd:discuss-phase 37`
