@@ -1,16 +1,28 @@
-//go:build !livekit_audio
+//go:build !cgo
 
 package agent
 
-import lksdk "github.com/livekit/server-sdk-go/v2"
+import (
+	"errors"
 
-// noopAudioPublisher is used when CGO is unavailable (e.g., Windows dev, cross-compiled builds).
-// TTS audio is silently dropped — the client still receives transcripts via the data channel.
-type noopAudioPublisher struct{}
+	lksdk "github.com/livekit/server-sdk-go/v2"
+)
+
+// cgoUnavailablePublisher is a compilation safeguard that returns explicit errors
+// when audio publishing is requested but CGO is not available. Production LiveKit
+// deployments require CGO for Opus encoding. This file ensures builds without CGO
+// fail fast rather than silently dropping audio data.
+type cgoUnavailablePublisher struct{}
 
 func newAudioPublisher(_ *lksdk.Room, _ int) (audioPublisher, error) {
-	return &noopAudioPublisher{}, nil
+	return nil, errors.New("audio publishing requires CGO enabled")
 }
 
-func (p *noopAudioPublisher) WritePCM(_ []byte) error { return nil }
-func (p *noopAudioPublisher) Close() error            { return nil }
+func (p *cgoUnavailablePublisher) WritePCM(_ []byte) error {
+	return errors.New("audio publisher not initialized: CGO is required")
+}
+
+func (p *cgoUnavailablePublisher) Close() error {
+	// Safe to call on uninitialized publisher
+	return nil
+}
