@@ -94,16 +94,36 @@ func (a *AgentAdapter) FindPatientByPhone(
 	}, nil
 }
 
-// GetPatientHistory retrieves recent appointments for context
-// Note: This is a placeholder - actual implementation would call appointments service
+// GetPatientHistory retrieves recent appointments for context.
+//
+// TODO(Phase 22): Implement cross-service call to appointments service.
+// Currently returns empty slice as intentional scaffolding - voice agent
+// operates with reduced context rather than failing.
+//
+// Integration path: Use appointments.Service.ListAppointments with:
+//   - PatientID filter (string conversion of patientID)
+//   - Status: ["scheduled", "completed", "confirmed"]
+//   - Sort by date descending (default in ListAppointments)
+//   - Limit as provided
+//
+// Mapping from appointments.Appointment to AppointmentSummary:
+//   - Appointment.ID.String() -> AppointmentSummary.AppointmentID
+//   - Appointment.ScheduledAt -> AppointmentSummary.Date
+//   - Appointment.DepartmentID ( dereference if not nil) -> AppointmentSummary.Department
+//   - Appointment.Status (string) -> AppointmentSummary.Status
 func (a *AgentAdapter) GetPatientHistory(
 	ctx context.Context,
 	tenantID uuid.UUID,
 	patientID uuid.UUID,
 	limit int,
 ) ([]AppointmentSummary, error) {
-	// Placeholder: In production, this would query appointments service
-	// For now, return empty slice
+	// Intentional scaffolding: Returns empty slice.
+	// Future implementation should:
+	// 1. Import appointments service client or use encore client
+	// 2. Call ListAppointments with patient filter using patientID.String()
+	// 3. Map Appointment objects to AppointmentSummary slice
+	// 4. Respect limit parameter
+	// 5. Handle empty results gracefully (already handled by returning empty slice)
 	return []AppointmentSummary{}, nil
 }
 
