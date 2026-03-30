@@ -227,30 +227,13 @@ func (s *Service) UpdateClaimStatus(ctx context.Context, id string, req *UpdateC
 	return &updated, nil
 }
 
-// UploadClaimDocument uploads a document for a claim (stub).
+// UploadClaimDocument uploads a document for a claim.
+// TODO(Billing-v2): Implement document upload to S3/MinIO.
+// Currently returns error as intentional scaffolding.
 //
 //encore:api method=POST path=/billing/insurance-claims/:id/documents
 func (s *Service) UploadClaimDocument(ctx context.Context, id string) (*ClaimDocument, error) {
-	// In production, this would handle multipart/form-data upload to storage.
-	// Stub implementation for API contract compliance.
-	_, err := uuid.Parse(id)
-	if err != nil {
-		return nil, &errs.Error{Code: errs.InvalidArgument, Message: "invalid claim ID"}
-	}
-
-	_, err = requireTenant(ctx)
-	if err != nil {
-		return nil, err
-	}
-
-	return &ClaimDocument{
-		ID:           uuid.New().String(),
-		ClaimID:      id,
-		DocumentType: "other",
-		FileName:     "placeholder.pdf",
-		FileURL:      "",
-		UploadedAt:   time.Now(),
-	}, nil
+	return nil, fmt.Errorf("document upload not yet implemented (see TODO Billing-v2)")
 }
 
 // ListInsuranceClaims returns a filtered, paginated list of claims.
