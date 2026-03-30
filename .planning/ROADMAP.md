@@ -46,7 +46,12 @@
 1. Each major repository section has a dead/stale candidate list with evidence and confidence level
 2. Supported execution paths are distinguished from legacy or duplicate paths before deletion begins
 3. Cleanup verification expectations are documented so later phases can delete code safely
-**Plans:** 2-4 plans expected
+**Plans:** 3 plans
+
+Plans:
+- [x] 37-01-PLAN.md — audit baseline and supported path classification
+- [x] 37-02-PLAN.md — per-section inventories for shared/tooling, web, mobile, and backend/AI
+- [x] 37-03-PLAN.md — verification matrix, safety rails, and phase closeout handoff
 
 ### Phase 38: Shared Packages & Tooling Cleanup
 
@@ -115,4 +120,4 @@
 
 ## Next
 
-Next strict GSD step: `/gsd:discuss-phase 37`
+Next strict GSD step: `/gsd:execute-phase 37`
