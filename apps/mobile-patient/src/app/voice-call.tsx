@@ -2,7 +2,7 @@ import React, { useEffect, useRef } from 'react';
 import { View, Text, TouchableOpacity, ActivityIndicator } from 'react-native';
 import { useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Phone, Mic, MicOff, RefreshCw, Users, AlertCircle } from 'lucide-react-native';
+import { Phone, Microphone, MicrophoneSlash, ArrowsClockwise, Users, WarningCircle } from 'phosphor-react-native';
 import { useVoice } from '../contexts/VoiceContext';
 import { voiceAnalytics } from '../lib/analytics/voice';
 import { BookingConfirmation } from '../components/voice/BookingConfirmation';
@@ -42,7 +42,7 @@ function UnavailableStateCard({
     <View className="bg-gray-800 rounded-2xl p-6 w-full mb-8">
       <View className="items-center mb-4">
         <View className="w-16 h-16 rounded-full bg-gray-700 items-center justify-center mb-4">
-          <MicOff color="#9ca3af" size={32} />
+          <MicrophoneSlash color="#9ca3af" size={32} />
         </View>
         <Text className="text-white text-xl font-semibold text-center">
           Voice Assistant Unavailable
@@ -59,7 +59,7 @@ function UnavailableStateCard({
           className="bg-primary-600 rounded-xl py-3 px-6 mb-3 flex-row items-center justify-center"
           onPress={onRetry}
         >
-          <RefreshCw color="white" size={20} className="mr-2" />
+          <ArrowsClockwise color="white" size={20} style={{ marginRight: 8 }} />
           <Text className="text-white font-semibold ml-2">Try Again</Text>
         </TouchableOpacity>
       )}
@@ -141,7 +141,7 @@ function HandoffStateCard({
     <View className="bg-amber-900/30 rounded-2xl p-6 w-full mb-8 border border-amber-700/50">
       <View className="items-center mb-4">
         <View className="w-16 h-16 rounded-full bg-amber-800/50 items-center justify-center mb-4">
-          <AlertCircle color="#fbbf24" size={32} />
+          <WarningCircle color="#fbbf24" size={32} />
         </View>
         <Text className="text-white text-xl font-semibold text-center">
           Connection Lost
@@ -330,9 +330,9 @@ export default function VoiceCallScreen() {
             className={`w-32 h-32 rounded-full items-center justify-center ${stateColor}`}
           >
             {sessionState === 'listening' ? (
-              <Mic color="white" size={48} />
+              <Microphone color="white" size={48} />
             ) : (
-              <MicOff color="white" size={48} />
+              <MicrophoneSlash color="white" size={48} />
             )}
           </View>
           <Text className="text-white text-xl font-semibold mt-6">

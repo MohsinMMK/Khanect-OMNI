@@ -1,7 +1,7 @@
 import { View, Text, ScrollView, RefreshControl, TouchableOpacity } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Plus, ChevronRight } from 'lucide-react-native';
+import { Plus, CaretRight } from 'phosphor-react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { EmptyState, SurfaceCard } from '@khanect/shared';
 import { format } from 'date-fns';
@@ -169,7 +169,7 @@ export default function RecordsScreen() {
                   <Text className="text-sm text-gray-500">{format(new Date(record.uploadedAt), 'MMM d, yyyy')}</Text>
                 </View>
               </View>
-              <ChevronRight color="#9ca3af" size={20} />
+              <CaretRight color="#9ca3af" size={20} />
             </SurfaceCard>
             </TouchableOpacity>
           ))}

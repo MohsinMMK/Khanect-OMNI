@@ -1,7 +1,7 @@
 import { View, Text, FlatList, RefreshControl, TouchableOpacity, ActivityIndicator } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useMemo } from 'react';
-import { Plus, Calendar, Clock, ChevronRight } from 'lucide-react-native';
+import { Plus, Calendar, Clock, CaretRight } from 'phosphor-react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { format } from 'date-fns';
 import {
@@ -134,7 +134,7 @@ export default function AppointmentsScreen() {
             </View>
           )}
         </View>
-        <ChevronRight color="#9ca3af" size={20} />
+        <CaretRight color="#9ca3af" size={20} />
       </TouchableOpacity>
     );
   };

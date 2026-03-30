@@ -1,5 +1,5 @@
 import { View, Text, TouchableOpacity, Platform } from 'react-native';
-import { Calendar, MapPin, User } from 'lucide-react-native';
+import { Calendar, MapPin, User } from 'phosphor-react-native';
 import { voiceAnalytics } from '../../lib/analytics/voice';
 import { VoiceErrorType, createVoiceError, reportVoiceError } from '../../lib/errors';
 import type { BookingPayload } from '../../types/voice';

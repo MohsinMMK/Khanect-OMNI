@@ -1,6 +1,6 @@
 import { View, Text, ScrollView, TouchableOpacity, Alert } from 'react-native';
 import { useRouter } from 'expo-router';
-import { User, Bell, Shield, HelpCircle, LogOut, ChevronRight, Fingerprint, CreditCard, FileCheck } from 'lucide-react-native';
+import { User, Bell, Shield, Question, SignOut, CaretRight, Fingerprint, CreditCard, SealCheck } from 'phosphor-react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { SurfaceCard } from '@khanect/shared';
 import { useAuthStore } from '../../stores/authStore';
@@ -26,7 +26,7 @@ export default function ProfileScreen() {
         <Text className="text-base font-medium text-gray-900">{title}</Text>
         {subtitle && <Text className="text-gray-500 text-sm">{subtitle}</Text>}
       </View>
-      <ChevronRight color="#9ca3af" size={20} />
+      <CaretRight color="#9ca3af" size={20} />
     </TouchableOpacity>
   );
 
@@ -51,16 +51,16 @@ export default function ProfileScreen() {
         {/* Settings */}
         <SurfaceCard persona="patient" style={{ marginBottom: 24, paddingHorizontal: 16 }}>
           <SettingItem icon={<CreditCard color="#6b7280" size={20} />} title="Billing & Payments" subtitle="View invoices and balance" onPress={() => router.push('/billing')} />
-          <SettingItem icon={<FileCheck color="#6b7280" size={20} />} title="Compliance & Data" subtitle="DPDP & ABDM status" onPress={() => router.push('/compliance')} />
+          <SettingItem icon={<SealCheck color="#6b7280" size={20} />} title="Compliance & Data" subtitle="DPDP & ABDM status" onPress={() => router.push('/compliance')} />
           <SettingItem icon={<Bell color="#6b7280" size={20} />} title="Notifications" subtitle="Manage notification preferences" />
           <SettingItem icon={<Fingerprint color="#6b7280" size={20} />} title="Biometric Login" subtitle="Use Face ID or fingerprint" />
           <SettingItem icon={<Shield color="#6b7280" size={20} />} title="Privacy & Security" />
-          <SettingItem icon={<HelpCircle color="#6b7280" size={20} />} title="Help & Support" />
+          <SettingItem icon={<Question color="#6b7280" size={20} />} title="Help & Support" />
         </SurfaceCard>
 
         {/* Sign Out */}
         <TouchableOpacity className="bg-white rounded-2xl border border-gray-100 p-4 flex-row items-center justify-center" onPress={handleSignOut}>
-          <LogOut color="#dc2626" size={20} />
+          <SignOut color="#dc2626" size={20} />
           <Text className="text-red-600 font-semibold ml-2">Sign Out</Text>
         </TouchableOpacity>
         </PatientScreenShell>

@@ -10,7 +10,7 @@ import {
   Platform,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Shield, Database, Activity, ChevronLeft } from 'lucide-react-native';
+import { Shield, Database, Pulse, CaretLeft } from 'phosphor-react-native';
 import { useRouter } from 'expo-router';
 import { useAuthStore } from '../stores/authStore';
 import { useComplianceSummaryQuery } from '@khanect/data-layer';
@@ -52,7 +52,7 @@ function ComplianceHeader({ onBack }: { onBack: () => void }) {
   return (
     <View style={styles.header}>
       <TouchableOpacity onPress={onBack} style={styles.backButton}>
-        <ChevronLeft color="#374151" size={24} />
+        <CaretLeft color="#374151" size={24} />
       </TouchableOpacity>
       <Text style={styles.headerTitle}>Compliance & Data</Text>
       <View style={{ width: 24 }} />
@@ -140,7 +140,7 @@ function ComplianceContent({
       <View style={styles.card}>
         <View style={styles.cardHeader}>
           <View style={styles.cardTitleContainer}>
-            <Activity color="#4b5563" size={20} />
+            <Pulse color="#4b5563" size={20} />
             <Text style={styles.cardTitle}>ABDM Integration</Text>
           </View>
           <View style={[styles.badge, { backgroundColor: getStatusColor(summary.abdm.consent_manager_status) }]}>

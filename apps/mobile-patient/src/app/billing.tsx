@@ -10,7 +10,7 @@ import {
   Platform,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { CreditCard, ChevronLeft, Receipt } from 'lucide-react-native';
+import { CreditCard, CaretLeft, Receipt } from 'phosphor-react-native';
 import { useRouter } from 'expo-router';
 import { useAuthStore } from '../stores/authStore';
 import { useBillingSummaryQuery, type BillingInvoice, type BillingSummary } from '@khanect/data-layer';
@@ -60,7 +60,7 @@ function BillingHeader({ onBack }: { onBack: () => void }) {
   return (
     <View style={styles.header}>
       <TouchableOpacity onPress={onBack} style={styles.backButton}>
-        <ChevronLeft color="#374151" size={24} />
+        <CaretLeft color="#374151" size={24} />
       </TouchableOpacity>
       <Text style={styles.headerTitle}>Billing & Payments</Text>
       <View style={{ width: 24 }} />

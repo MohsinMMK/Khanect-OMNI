@@ -1,6 +1,6 @@
 import { TouchableOpacity, View, Text, Platform } from 'react-native';
 import { useRouter } from 'expo-router';
-import { Mic, MicOff, AlertCircle } from 'lucide-react-native';
+import { Microphone, MicrophoneSlash, WarningCircle } from 'phosphor-react-native';
 import { useVoice } from '../../contexts/VoiceContext';
 
 const voiceFabShadowStyle =
@@ -59,12 +59,12 @@ export function VoiceButton() {
   // Dynamic icon based on availability
   const getIcon = () => {
     if (showHandoffIndicator) {
-      return <AlertCircle color="white" size={24} />;
+      return <WarningCircle color="white" size={24} />;
     }
     if (isUnavailable) {
-      return <MicOff color="white" size={24} />;
+      return <MicrophoneSlash color="white" size={24} />;
     }
-    return <Mic color="white" size={24} />;
+    return <Microphone color="white" size={24} />;
   };
 
   return (
@@ -108,9 +108,9 @@ export function CompactVoiceButton() {
       accessibilityLabel={isAvailable ? "Start voice call" : "Voice unavailable"}
     >
       {isAvailable ? (
-        <Mic color="white" size={20} />
+        <Microphone color="white" size={20} />
       ) : (
-        <MicOff color="white" size={20} />
+        <MicrophoneSlash color="white" size={20} />
       )}
     </TouchableOpacity>
   );
@@ -133,9 +133,9 @@ export function VoiceEntryCard() {
       <View className="flex-row items-center">
         <View className={`w-12 h-12 rounded-full ${isAvailable ? 'bg-primary-100' : 'bg-gray-100'} items-center justify-center mr-4`}>
           {isAvailable ? (
-            <Mic color="#2563eb" size={24} />
+            <Microphone color="#2563eb" size={24} />
           ) : (
-            <MicOff color="#9ca3af" size={24} />
+            <MicrophoneSlash color="#9ca3af" size={24} />
           )}
         </View>
         <View className="flex-1">

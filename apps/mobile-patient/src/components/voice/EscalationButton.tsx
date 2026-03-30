@@ -1,6 +1,6 @@
 import React from 'react';
 import { TouchableOpacity, View, Text } from 'react-native';
-import { User } from 'lucide-react-native';
+import { User } from 'phosphor-react-native';
 import Animated, { 
   useAnimatedStyle, 
   withSpring,

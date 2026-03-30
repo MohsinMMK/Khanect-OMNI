@@ -1,7 +1,7 @@
 import { View, Text, ScrollView, RefreshControl, TouchableOpacity } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
-import { Calendar, FileText, Pill, Stethoscope, Clock, MapPin, Lightbulb } from 'lucide-react-native';
+import { Calendar, FileText, Pill, Stethoscope, Clock, MapPin, Lightbulb } from 'phosphor-react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useAuthStore } from '../../stores/authStore';
 import { VoiceButton } from '../../components/voice/VoiceButton';

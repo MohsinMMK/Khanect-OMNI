@@ -1,6 +1,6 @@
 import React from 'react';
 import { TouchableOpacity, View, Animated, Platform } from 'react-native';
-import { Siren } from 'lucide-react-native';
+import { Siren } from 'phosphor-react-native';
 import * as Haptics from 'expo-haptics';
 
 interface EmergencyButtonProps {
@@ -115,7 +115,7 @@ export function EmergencyButton({
               }),
         }}
       >
-        <Siren size={24} color="white" fill="white" />
+        <Siren size={24} color="white" weight="fill" />
       </Animated.View>
     </TouchableOpacity>
   );

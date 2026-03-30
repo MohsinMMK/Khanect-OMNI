@@ -2,7 +2,7 @@ import React from 'react';
 import { View, Text, TouchableOpacity, Linking } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
-import { Phone, MapPin, ArrowLeft, Siren } from 'lucide-react-native';
+import { Phone, MapPin, ArrowLeft, Siren } from 'phosphor-react-native';
 import * as Haptics from 'expo-haptics';
 
 // TODO: Get from tenant config or environment
@@ -37,7 +37,7 @@ export default function EmergencyScreen() {
             className="w-20 h-20 rounded-full items-center justify-center mb-4"
             style={{ backgroundColor: '#fee2e2' }} // red-100
           >
-            <Siren size={40} color="#dc2626" fill="#dc2626" />
+            <Siren size={40} color="#dc2626" weight="fill" />
           </View>
           
           <Text 
@@ -89,7 +89,7 @@ export default function EmergencyScreen() {
           className="flex-row items-center justify-center py-4 rounded-xl mb-4"
           style={{ backgroundColor: '#dc2626', height: 56 }}
         >
-          <Phone size={24} color="white" fill="white" />
+          <Phone size={24} color="white" weight="fill" />
           <Text className="ml-2 text-white font-semibold text-lg">
             Call Hospital Now
           </Text>
