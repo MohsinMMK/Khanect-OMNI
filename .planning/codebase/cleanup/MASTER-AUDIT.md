@@ -1,9 +1,41 @@
 # Master Cleanup Audit
 
 **Generated:** 2026-03-30  
-**Updated:** 2026-03-30 (Phase 40 complete)  
+**Updated:** 2026-03-30 (Phase 41 complete)  
 **Source tool:** `node scripts/audit-cleanup-candidates.mjs`  
 **Milestone:** `v3.1 Codebase Simplification`
+
+## Phase 41 Summary
+
+Phase 41 (Backend & Agent Cleanup) completed on 2026-03-30 with the following changes:
+
+### CGO Audio Fallback Cleanup (Wave 1, Plan 41-01)
+
+- `services/backend/agent/audio_publish_stub.go` - Hardened to explicit CGO errors
+- `services/backend/agent/audio/encoder.go` - Documented as compilation safeguards
+- `services/backend/agent/audio_publish.go` - Updated interface documentation
+- No more silent audio drop behavior; explicit errors now returned
+
+### Patient Adapter Placeholder Documentation (Wave 1, Plan 41-02)
+
+- `services/backend/patients/agent_adapter.go` - Marked as intentional scaffolding for Phase 22
+- Added `TODO(Phase 22)` marker with detailed integration documentation
+
+### Billing and Reports Stub Documentation (Wave 1, Plan 41-03)
+
+- `services/backend/billing/invoice.go` - GetInvoicePDF returns explicit error with `TODO(Billing-v2)`
+- `services/backend/billing/claim.go` - UploadClaimDocument returns explicit error with `TODO(Billing-v2)`
+- `services/backend/reports/service.go` - Scheduled reports TODO updated to Phase 22
+
+### Phase Closeout (Wave 2, Plan 41-04)
+
+- Updated [backend-agent.md](./sections/backend-agent.md) with Phase 41 completion status
+- All verification commands pass
+- Protected surfaces (ABDM, LiveKit) remain protected
+
+See [41-SUMMARY.md](../phases/41-backend-agent-cleanup/41-SUMMARY.md) for full details.
+
+---
 
 ## Phase 40 Summary
 
@@ -138,6 +170,9 @@ Phase 38 (Shared Packages & Tooling Cleanup) completed on 2026-03-30 with the fo
 
 ## Backend and Agent Highlights
 
+- ✅ [sections/backend-agent.md](./sections/backend-agent.md) updated: Phase 41 completed - CGO audio fallback hardened, patient adapter documented, billing/reports stubs marked with TODOs.
+- ✅ CGO audio fallback now returns explicit errors instead of silent drops.
+- ✅ Placeholder business logic explicitly marked as intentional scaffolding for Phase 22.
 - [sections/backend-agent.md](./sections/backend-agent.md) preserves `services/backend`, ABDM, and LiveKit voice surfaces as protected carryover-sensitive code.
 - The AI compatibility layer is the highest-signal backend cleanup review area because it explicitly advertises compatibility-mode behavior.
 - Stubbed backend service paths are recorded as review candidates, not deletion approvals.
