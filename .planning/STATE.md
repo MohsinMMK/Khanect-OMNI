@@ -9,7 +9,7 @@ progress:
   total_phases: 6
   completed_phases: 4
   total_plans: 19
-  completed_plans: 12
+  completed_plans: 13
 ---
 
 # Project State
@@ -159,16 +159,16 @@ Phase 38 completed successfully on 2026-03-30:
 
 ## Plans Created
 
-| Plan | Wave | Focus | Files |
-|------|------|-------|-------|
-| 40-01 | 1 | Icon standardization (lucide → phosphor) | 12 files in mobile-patient |
-| 40-02 | 2 | Placeholder screen removal | voice-history.tsx deleted |
-| 40-03 | 3 | Legacy API cleanup | trpc clients in both apps |
-| 40-04 | 4 | Closeout and audit update | All tracking documents |
-| 41-01 | 1 | CGO audio fallback cleanup | audio_publish_stub.go, encoder.go |
-| 41-02 | 1 | Patient adapter placeholder docs | agent_adapter.go |
-| 41-03 | 1 | Billing/reports stub TODOs | invoice.go, claim.go, service.go |
-| 41-04 | 2 | Phase closeout | Audit docs, STATE.md |
+| Plan | Wave | Focus | Files | Status |
+|------|------|-------|-------|--------|
+| 40-01 | 1 | Icon standardization (lucide → phosphor) | 12 files in mobile-patient | ✅ Done |
+| 40-02 | 2 | Placeholder screen removal | voice-history.tsx deleted | ✅ Done |
+| 40-03 | 3 | Legacy API cleanup | trpc clients in both apps | ✅ Done |
+| 40-04 | 4 | Closeout and audit update | All tracking documents | ✅ Done |
+| 41-01 | 1 | CGO audio fallback cleanup | audio_publish_stub.go, encoder.go | 🔄 In Progress |
+| 41-02 | 1 | Patient adapter placeholder docs | agent_adapter.go | ✅ Done |
+| 41-03 | 1 | Billing/reports stub TODOs | invoice.go, claim.go, service.go | 🔄 In Progress |
+| 41-04 | 2 | Phase closeout | Audit docs, STATE.md | ⏳ Planned |
 
 ## Next Strict GSD Step
 
