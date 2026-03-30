@@ -44,12 +44,30 @@
 ## Next Section Reports
 
 - `sections/shared-tooling.md` — created
-- `sections/web.md` — pending
-- `sections/mobile.md` — pending
-- `sections/backend-agent.md` — pending
+- `sections/web.md` — created
+- `sections/mobile.md` — created
+- `sections/backend-agent.md` — created
 
 ## Shared and Tooling Highlights
 
 - `package.json:scripts.dev:web` is the first clear duplicate alias candidate because it matches `dev`.
 - `package.json:scripts.build:web` remains blocked by the unresolved web-path ambiguity.
 - `packages/ui` remains an active package, but it should be reviewed in the dedicated shared/tooling cleanup phase because its current consumer surface is narrow.
+
+## Web Highlights
+
+- [sections/web.md](./sections/web.md) records `apps/web` and `apps/web-vite` as the current web ambiguity pair.
+- `scripts/verify-migration.sh` and `scripts/verify-migration.ps1` are the first credible web cleanup candidates once the supported runtime path is proven.
+- Hostinger build and start scripts remain blocked because they still point at `apps/web`.
+
+## Mobile Highlights
+
+- [sections/mobile.md](./sections/mobile.md) records both Expo apps as supported surfaces rather than dead-code candidates.
+- The patient app's remaining `lucide-react-native` imports are the clearest mobile simplification candidate.
+- Legacy mobile API fallback wiring and placeholder patient screens remain review-only until runtime or product intent is confirmed.
+
+## Backend and Agent Highlights
+
+- [sections/backend-agent.md](./sections/backend-agent.md) preserves `services/backend`, ABDM, and LiveKit voice surfaces as protected carryover-sensitive code.
+- The AI compatibility layer is the highest-signal backend cleanup review area because it explicitly advertises compatibility-mode behavior.
+- Stubbed backend service paths are recorded as review candidates, not deletion approvals.
