@@ -4,7 +4,7 @@ import lksdk "github.com/livekit/server-sdk-go/v2"
 
 // audioPublisher writes TTS audio back to a LiveKit room as a published audio track.
 // The CGO implementation creates a PCMLocalTrack with Opus encoding.
-// The non-CGO stub silently drops audio (the data channel still delivers transcripts).
+// The non-CGO compilation safeguard returns explicit errors (CGO is required for audio).
 type audioPublisher interface {
 	// WritePCM writes signed 16-bit little-endian PCM samples to the track.
 	WritePCM(pcm []byte) error
