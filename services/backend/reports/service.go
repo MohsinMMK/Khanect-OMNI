@@ -602,7 +602,7 @@ func (s *Service) ListReportHistory(ctx context.Context, criteria *ReportListCri
 	}, nil
 }
 
-// ---- Scheduled Reports (stub implementations for Phase 16) ----
+// ---- Scheduled Reports (TODO: Phase 22 - Nurse Clinical Tools) ----
 
 // CreateScheduledReport creates a new scheduled report.
 //
