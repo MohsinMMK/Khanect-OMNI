@@ -28,7 +28,7 @@
 
 **Goal:** Remove dead code, duplicate pathways, and stale tooling section by section without regressing shipped behavior.
 
-- [ ] **Phase 37: Dead Code Inventory & Safety Rails** — identify dead/stale code, supported paths, and deletion rules
+- [x] **Phase 37: Dead Code Inventory & Safety Rails** — identify dead/stale code, supported paths, and deletion rules
 - [ ] **Phase 38: Shared Packages & Tooling Cleanup** — simplify shared packages, scripts, configs, and duplicate task entrypoints
 - [ ] **Phase 39: Web Surface Cleanup** — remove dead legacy web code and migration leftovers while preserving the shipped TanStack Start path
 - [ ] **Phase 40: Mobile Surface Cleanup** — remove dead mobile wrappers, screens, and services while preserving patient and staff behavior
@@ -116,8 +116,8 @@ Plans:
 | v2.16 | Shipped | Archived |
 | v2.17 | Carryover | Closeout still pending |
 | v3.0 | Shipped | Archived |
-| v3.1 | In progress | Cleanup roadmap created |
+| v3.1 | In progress | Phase 37 audit baseline complete; Phase 38 not started |
 
 ## Next
 
-Next strict GSD step: `/gsd:execute-phase 37`
+Next strict GSD step: `/gsd:discuss-phase 38`
