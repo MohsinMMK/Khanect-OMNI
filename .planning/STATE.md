@@ -3,7 +3,7 @@ gsd_state_version: 1.0
 milestone: v3.1
 milestone_name: Codebase Simplification
 status: active
-stopped_at: Roadmap created
+stopped_at: Phase 37 context gathered
 last_updated: "2026-03-30T06:23:09.2704773+05:30"
 progress:
   total_phases: 6
@@ -19,22 +19,22 @@ progress:
 See: `.planning/PROJECT.md` (updated 2026-03-30)
 
 **Core value:** Unified, compliant hospital operations across multiple tenants with strict India data residency, ABDM interoperability, fine-grained authorization, and AI-assisted workflows.
-**Current focus:** Phase 37 planning for the cleanup milestone.
+**Current focus:** Phase 37 context is gathered and ready for planning.
 
 ## Current Position
 
 Phase: 37
 Plan: Not started
-Status: Roadmap created
-Last activity: 2026-03-30 — Milestone v3.1 roadmap created
+Status: Context gathered
+Last activity: 2026-03-30 — Phase 37 context gathered
 
-**Next:** `/gsd:discuss-phase 37`
+**Next:** `/gsd:plan-phase 37`
 
 ## Milestone Breakdown
 
 | Phase | Name | Status |
 |-------|------|--------|
-| 37 | Dead Code Inventory & Safety Rails | Not started |
+| 37 | Dead Code Inventory & Safety Rails | Context gathered |
 | 38 | Shared Packages & Tooling Cleanup | Not started |
 | 39 | Web Surface Cleanup | Not started |
 | 40 | Mobile Surface Cleanup | Not started |
