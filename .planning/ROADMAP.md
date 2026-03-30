@@ -64,11 +64,11 @@ The active milestone is v3.0, which migrates the web surface to TanStack Start +
 - [x] **Phase 27: OpenFGA Integration** — Fine-grained ReBAC | ✅ Complete 2026-03-27 | 6 plans | CLI guidance available: `tanstack`, `vp`
 - [x] **Phase 28: AI Agent Integration** — Streaming Genkit Go | ✅ Complete 2026-03-27 | 3 plans | VERIFICATION.md | CLI guidance: `tanstack`, `vp`
 - [x] **Phase 29: Real-Time + LiveKit** — Voice and real-time sync | ✅ Complete 2026-03-27 | 6 plans | VERIFICATION.md | CLI guidance available: `tanstack`, `vp`
-- [x] **Phase 30: Data Tables + Virtualization** - screen-specific TanStack Table experiences, row/column virtualization, responsive fallbacks | Complete 2026-03-28 | 5 plans | VERIFICATION.md | CLI guidance available: `tanstack`, `vp`
+- [x] **Phase 30: Data Tables + Virtualization** - screen-specific TanStack Table experiences, row/column virtualization, responsive fallbacks | ✅ Complete 2026-03-28 | 5 plans | 30-VERIFICATION.md | CLI guidance available: `tanstack`, `vp`
 - [x] **Phase 31: Forms + Valibot** - type-safe validation, shared mutation schemas, and exemplar forms | Complete 2026-03-28 | 2 plans | VERIFICATION.md | CLI guidance available: `tanstack`, `vp`
 - [x] **Phase 32: Mobile Data Alignment** — shared data-layer contracts consumed by both mobile apps | Complete 2026-03-28 | 5 plans | VERIFICATION.md | CLI guidance available: `tanstack`, `vp`
-- [x] **Phase 33: Testing + Observability** — migration verification | ✅ Complete 2026-03-29 | 5 plans | 33-VALIDATION.md | 33-UAT.md | CLI guidance available: `tanstack`, `vp`
-- [x] **Phase 34: Production Deploy** — migrated web live | ✅ Complete 2026-03-29 | 10 plans | 34-VALIDATION.md | CLI guidance available: `tanstack`, `vp`
+- [x] **Phase 33: Testing + Observability** — migration verification | ✅ Complete 2026-03-29 | 5 plans | 33-VALIDATION.md | 33-VERIFICATION.md | 33-UAT.md | CLI guidance available: `tanstack`, `vp`
+- [x] **Phase 34: Production Deploy** — migrated web live | ✅ Complete 2026-03-29 | 10 plans | 34-VALIDATION.md | 34-VERIFICATION.md | CLI guidance available: `tanstack`, `vp`
 - [x] **Phase 35: Mobile Navigation v2** — unified patterns | ✅ Complete 2026-03-30 | 5 plans | 35-VALIDATION.md | 35-VERIFICATION.md | CLI guidance available: `tanstack`, `vp`
 - [x] **Phase 36: Mobile UI Alignment** — shared design system | CLI guidance available: `tanstack`, `vp` (completed 2026-03-29)
 
@@ -175,10 +175,32 @@ Plans:
 - [x] 26-07-PLAN.md — Platform shell + routes with super admin guard (✅ Complete 2026-03-27)
 - [x] 26-08-PLAN.md — Integration verification + human review (✅ Complete 2026-03-27)
 
+### Phase 27: OpenFGA Integration
+**Goal**: Bring fine-grained ReBAC authorization to the migrated web surface via OpenFGA
+**Depends on**: Phase 26
+**Requirements**: AUTHZ-01
+**Success Criteria** (what must be TRUE):
+  1. OpenFGA client and authorization types are integrated into the TanStack Start stack
+  2. Route guards and server functions can enforce resource-level permissions
+  3. Authorization behavior is verified through tests, typecheck, lint, and build
+**Plans**: 6 plans
+**Completed**: 2026-03-27
+
+### Phase 28: AI Agent Integration
+**Goal**: Integrate streaming AI agent interactions into the migrated web surface
+**Depends on**: Phase 27
+**Requirements**: AI-01
+**Success Criteria** (what must be TRUE):
+  1. Shared AI data contracts exist in the data layer
+  2. Server functions proxy AI query and stream flows to the backend
+  3. The migrated shell exposes assistant UI backed by verified SSE streaming
+**Plans**: 3 plans
+**Completed**: 2026-03-27
+
 ### Phase 29: Real-Time + LiveKit
 **Goal**: Integrate LiveKit real-time voice and data synchronization into the TanStack Start web-vite application for AI-assisted voice interactions.
 **Depends on**: Phase 26
-**Requirements**: VOICE-01, VOICE-02, VOICE-03, VOICE-04, VOICE-05
+**Requirements**: REALTIME-01
 **CLI Guidance**: `pnpm exec tanstack --help` and `pnpm exec vp --help` are available during this phase. Use them as helpers for LiveKit and TanStack Start questions, not as a replacement for the established repo config and verification commands.
 **Success Criteria** (what must be TRUE):
   1. Voice calls connect from the web-vite app to LiveKit using server-generated tokens.
@@ -248,27 +270,30 @@ Plans:
 ### Phase 33: Testing + Observability
 **Goal**: Verify migration quality with comprehensive test coverage and production observability
 **Depends on**: Phase 26, Phase 31
-**Requirements**: TBD
+**Requirements**: OBS-01
 **Success Criteria** (what must be TRUE):
   1. Migration test coverage validates all critical user flows
   2. Observability dashboards monitor migration health
   3. No regression in existing test suites
 **Plans**: 5 plans
+**Completed**: 2026-03-29
 
 ### Phase 34: Production Deploy
 **Goal**: Deploy the migrated web app to production with zero-downtime cutover
 **Depends on**: Phase 33
-**Requirements**: TBD
+**Requirements**: DEPLOY-01, EDGE-01
 **Success Criteria** (what must be TRUE):
   1. Migrated web app serves production traffic
   2. Runtime configuration enables gradual rollout
   3. Rollback procedure verified
-**Plans**: 6 plans
+  4. Production runtime remains India-resident on the shipped infrastructure
+**Plans**: 10 plans
+**Completed**: 2026-03-29
 
 ### Phase 35: Mobile Navigation v2
 **Goal**: Unify mobile navigation patterns across patient and staff Expo apps with shared utilities, restructured tabs, deep linking, and standardized transitions
 **Depends on**: Phase 32
-**Requirements**: TBD
+**Requirements**: NAV-01
 **Success Criteria** (what must be TRUE):
   1. Shared navigation utilities (route constants, hooks, layout components) live in `@khanect/shared`
   2. Patient app has Home/Appointments/Records/Care/Profile tabs with Care grouping messages, voice, AI, emergency
@@ -285,16 +310,23 @@ Plans:
 - [x] 35-02-PLAN.md — patient NativeTabs shell, Care route group, Phosphor icon migration, and patient tab restructure
 - [x] 35-03-PLAN.md — staff NativeTabs shell, Scan FAB/header actions, Profile tab, and staff tab restructure
 - [x] 35-04-PLAN.md — cross-app `khanect://` deep linking and push-notification navigation wiring
-- [ ] 35-05-PLAN.md — transition classification, validation bookkeeping, and phase closeout
+- [x] 35-05-PLAN.md — transition classification, validation bookkeeping, and phase closeout
 
 ### Phase 36: Mobile UI Alignment
 **Goal**: Shared design system across mobile apps aligned with web
 **Depends on**: Phase 35
-**Requirements**: TBD
+**Requirements**: UI-01
 **Success Criteria** (what must be TRUE):
   1. Shared UI components align with web design system
   2. Consistent typography, spacing, and color tokens
-**Plans**: TBD
+**Plans**: 4 plans
+**Completed**: 2026-03-30
+
+Plans:
+- [x] 36-01-PLAN.md — token and persona contract
+- [x] 36-02-PLAN.md — shared foundation primitives in `@khanect/shared`
+- [x] 36-03-PLAN.md — patient app adoption on representative screens
+- [x] 36-04-PLAN.md — staff app adoption, validation, and closeout
 
 ## Progress
 
@@ -310,9 +342,15 @@ Plans:
 | 24 | v3.0 | 1/1 | Complete | 2026-03-27 |
 | 25 | v3.0 | 4/4 | Complete    | 2026-03-26 |
 | 26 | v3.0 | 9/9 | Complete | 2026-03-27 |
-| 27-31 | v3.0 | 22/22 | Complete | 2026-03-28 |
+| 27 | v3.0 | 6/6 | Complete | 2026-03-27 |
+| 28 | v3.0 | 3/3 | Complete | 2026-03-27 |
+| 29 | v3.0 | 6/6 | Complete | 2026-03-27 |
+| 30 | v3.0 | 5/5 | Complete | 2026-03-28 |
+| 31 | v3.0 | 2/2 | Complete | 2026-03-28 |
 | 32 | v3.0 | 5/5 | Complete   | 2026-03-28 |
 | 33 | v3.0 | 5/5 | Complete | 2026-03-29 |
-| 34 | v3.0 | 6/6 | Complete    | 2026-03-28 |
+| 34 | v3.0 | 10/10 | Complete | 2026-03-29 |
+| 35 | v3.0 | 5/5 | Complete | 2026-03-30 |
+| 36 | v3.0 | 4/4 | Complete | 2026-03-30 |
 
 
