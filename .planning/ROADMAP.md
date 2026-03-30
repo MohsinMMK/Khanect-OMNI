@@ -29,7 +29,7 @@
 **Goal:** Remove dead code, duplicate pathways, and stale tooling section by section without regressing shipped behavior.
 
 - [x] **Phase 37: Dead Code Inventory & Safety Rails** — identify dead/stale code, supported paths, and deletion rules
-- [ ] **Phase 38: Shared Packages & Tooling Cleanup** — simplify shared packages, scripts, configs, and duplicate task entrypoints
+- [x] **Phase 38: Shared Packages & Tooling Cleanup** — simplify shared packages, scripts, configs, and duplicate task entrypoints (completed 2026-03-30)
 - [ ] **Phase 39: Web Surface Cleanup** — remove dead legacy web code and migration leftovers while preserving the shipped TanStack Start path
 - [ ] **Phase 40: Mobile Surface Cleanup** — remove dead mobile wrappers, screens, and services while preserving patient and staff behavior
 - [ ] **Phase 41: Backend & Agent Cleanup** — remove stale backend/AI handlers, adapters, and integration scaffolding without regressing runtime behavior
@@ -63,12 +63,13 @@ Plans:
 2. Duplicate scripts or config paths are consolidated to one supported workflow per repeated task
 3. Cleanup summaries record what was removed and what remains intentionally retained
 **Plans:** 4 plans
+**Completed:** 2026-03-30
 
 Plans:
-- [ ] 38-01-PLAN.md — root tooling duplicate cleanup
-- [ ] 38-02-PLAN.md — protected shared package surface cleanup
-- [ ] 38-03-PLAN.md — `@khanect/ui` consumer normalization and review-only cleanup
-- [ ] 38-04-PLAN.md — closeout, audit alignment, and handoff
+- [x] 38-01-PLAN.md — root tooling duplicate cleanup (removed `dev:web` duplicate)
+- [x] 38-02-PLAN.md — protected shared package surface cleanup (trimmed @khanect/shared and @khanect/data-layer exports)
+- [x] 38-03-PLAN.md — `@khanect/ui` consumer normalization and review-only cleanup (normalized to root export)
+- [x] 38-04-PLAN.md — closeout, audit alignment, and handoff
 
 ### Phase 39: Web Surface Cleanup
 
@@ -122,8 +123,8 @@ Plans:
 | v2.16 | Shipped | Archived |
 | v2.17 | Carryover | Closeout still pending |
 | v3.0 | Shipped | Archived |
-| v3.1 | In progress | Phase 37 audit baseline complete; Phase 38 planned and ready for execution |
+| v3.1 | In progress | Phase 37 complete; Phase 38 complete (2026-03-30); Phase 39 ready for discussion |
 
 ## Next
 
-Next strict GSD step: `/gsd:execute-phase 38`
+Next strict GSD step: `/gsd:discuss-phase 39`
