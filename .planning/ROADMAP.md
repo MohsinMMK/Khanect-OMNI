@@ -109,7 +109,13 @@ Plans:
 1. Dead backend and AI integration scaffolding is removed with evidence that the supported runtime path remains intact
 2. Deployment and operational documentation still point to the correct supported services
 3. Backend verification proves no regression in shipped behavior
-**Plans:** 2-4 plans expected
+**Plans:** 4 plans
+
+Plans:
+- [ ] 41-01-PLAN.md — CGO audio fallback stub cleanup (harden to explicit error)
+- [ ] 41-02-PLAN.md — Patient adapter placeholder documentation (mark as Phase 22 scaffolding)
+- [ ] 41-03-PLAN.md — Billing and reports stub documentation (TODO markers)
+- [ ] 41-04-PLAN.md — Phase closeout and audit update
 
 ### Phase 42: Final Simplification Pass & Closeout
 
