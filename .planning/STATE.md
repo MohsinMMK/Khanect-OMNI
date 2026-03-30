@@ -167,13 +167,32 @@ Phase 38 completed successfully on 2026-03-30:
 | 40-04 | 4 | Closeout and audit update | All tracking documents | ✅ Done |
 | 41-01 | 1 | CGO audio fallback cleanup | audio_publish_stub.go, encoder.go | 🔄 In Progress |
 | 41-02 | 1 | Patient adapter placeholder docs | agent_adapter.go | ✅ Done |
-| 41-03 | 1 | Billing/reports stub TODOs | invoice.go, claim.go, service.go | 🔄 In Progress |
+| 41-03 | 1 | Billing/reports stub TODOs | invoice.go, claim.go, service.go | ✅ Done |
 | 41-04 | 2 | Phase closeout | Audit docs, STATE.md | ⏳ Planned |
+
+## Plan 41-03 Execution Summary
+
+**Status:** Completed 2026-03-30
+
+### Commits
+- `663dacbb4` - feat(billing): mark GetInvoicePDF with TODO(Billing-v2) marker
+- `caf740e64` - feat(billing): harden UploadClaimDocument stub with explicit error
+- `a2f523fd9` - feat(reports): update scheduled reports TODO to Phase 22
+
+### Files Modified
+- `services/backend/billing/invoice.go` - GetInvoicePDF now returns explicit error with TODO marker
+- `services/backend/billing/claim.go` - UploadClaimDocument now returns explicit error with TODO marker
+- `services/backend/reports/service.go` - Scheduled reports TODO updated from Phase 16 to Phase 22
+
+### Verification
+- Build: ✅ `go build ./billing/... ./reports/...` passes
+- TODO markers: ✅ All present and correctly formatted
+- No fake data: ✅ Stubs return explicit errors
 
 ## Next Strict GSD Step
 
-`/gsd:execute-phase 41`
+`/gsd:execute-phase 41` (remaining plans 41-01, 41-04)
 
-Phase 41 (Backend & Agent Cleanup) is ready for execution with 4 plans:
-- Wave 1: CGO audio fallback stub cleanup (3 parallel plans)
-- Wave 2: Phase closeout and audit update
+Phase 41 (Backend & Agent Cleanup) in progress:
+- Wave 1: Plan 41-03 complete; Plans 41-01, 41-02 pending
+- Wave 2: Plan 41-04 phase closeout pending
