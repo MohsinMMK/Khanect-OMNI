@@ -354,13 +354,13 @@ func (s *Service) SendInvoice(ctx context.Context, id string, req *SendInvoiceRe
 	return &updated, nil
 }
 
-// GetInvoicePDF generates invoice PDF (stub — returns metadata).
+// GetInvoicePDF generates invoice PDF.
+// TODO(Billing-v2): Implement PDF generation using gotenberg or similar.
+// Currently returns error as intentional scaffolding.
 //
 //encore:api method=GET path=/billing/invoices/:id/pdf
 func (s *Service) GetInvoicePDF(ctx context.Context, id string) (*Invoice, error) {
-	// In production, this would generate a PDF and return binary.
-	// For now, return the invoice data as a placeholder.
-	return s.GetInvoice(ctx, id)
+	return nil, fmt.Errorf("PDF generation not yet implemented (see TODO Billing-v2)")
 }
 
 // ListInvoices returns a filtered, paginated list of invoices.
