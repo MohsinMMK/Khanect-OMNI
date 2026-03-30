@@ -112,8 +112,8 @@ Plans:
 **Plans:** 4 plans
 
 Plans:
-- [ ] 41-01-PLAN.md — CGO audio fallback stub cleanup (harden to explicit error)
-- [ ] 41-02-PLAN.md — Patient adapter placeholder documentation (mark as Phase 22 scaffolding)
+- [x] 41-01-PLAN.md — CGO audio fallback stub cleanup (harden to explicit error) — completed 2026-03-30
+- [x] 41-02-PLAN.md — Patient adapter placeholder documentation (mark as Phase 22 scaffolding) — completed 2026-03-30
 - [x] 41-03-PLAN.md — Billing and reports stub documentation (TODO markers) — completed 2026-03-30
 - [ ] 41-04-PLAN.md — Phase closeout and audit update
 
@@ -136,7 +136,7 @@ Plans:
 | v2.16 | Shipped | Archived |
 | v2.17 | Carryover | Closeout still pending |
 | v3.0 | Shipped | Archived |
-| v3.1 | In progress | Phase 37 complete; Phase 38 complete (2026-03-30); Phase 39 complete (2026-03-30); Phase 40 complete (2026-03-30); Phase 41 in progress (1/4 plans complete) |
+| v3.1 | In progress | Phase 37 complete; Phase 38 complete (2026-03-30); Phase 39 complete (2026-03-30); Phase 40 complete (2026-03-30); Phase 41 in progress (3/4 plans complete) |
 
 ## Next
 
