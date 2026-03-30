@@ -18,7 +18,7 @@ vi.mock('@tanstack/react-router', async () => {
 })
 
 // Mock the UI utils
-vi.mock('@khanect/ui/lib/utils', () => ({
+vi.mock('@khanect/ui', () => ({
   cn: (...classes: (string | undefined | null | false)[]) => classes.filter(Boolean).join(' '),
 }))
 

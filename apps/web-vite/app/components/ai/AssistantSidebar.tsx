@@ -1,6 +1,6 @@
 import { useState, useRef, useEffect } from 'react'
 import { PaperPlaneRight, Robot, Trash, X } from '@phosphor-icons/react'
-import { cn } from '@khanect/ui/lib/utils'
+import { cn } from '@khanect/ui'
 import { useParams } from '@tanstack/react-router'
 import { useAiStream } from '../../lib/data-layer/ai-hooks'
 import { createWebRuntime } from '../../lib/data-layer/runtime'

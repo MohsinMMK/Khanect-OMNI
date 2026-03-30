@@ -1,6 +1,6 @@
 import { useRouter } from '@tanstack/react-router'
 import { WarningCircle, LockSimple, XCircle } from '@phosphor-icons/react'
-import { cn } from "@khanect/ui/lib/utils"
+import { cn } from '@khanect/ui'
 
 /**
  * Error boundary components for TanStack Router.

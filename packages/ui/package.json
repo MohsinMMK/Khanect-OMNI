@@ -6,12 +6,6 @@
   "exports": {
     ".": {
       "import": "./src/index.ts"
-    },
-    "./lib/utils": {
-      "import": "./lib/utils.ts"
-    },
-    "./components/*": {
-      "import": "./src/components/*.tsx"
     }
   },
   "dependencies": {

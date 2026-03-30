@@ -1,6 +1,6 @@
 import { createContext, useContext, useState, type ReactNode } from 'react'
 import { Calendar, Robot } from '@phosphor-icons/react'
-import { cn } from '@khanect/ui/lib/utils'
+import { cn } from '@khanect/ui'
 import type { PersonaType } from './TopNavBar'
 import { AssistantSidebar } from '../ai/AssistantSidebar'
 

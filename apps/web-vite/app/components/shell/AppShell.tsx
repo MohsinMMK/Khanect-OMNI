@@ -1,5 +1,5 @@
 import { Outlet, useRouterState } from '@tanstack/react-router'
-import { cn } from '@khanect/ui/lib/utils'
+import { cn } from '@khanect/ui'
 import { AdminSidebar } from './AdminSidebar'
 import { ProviderSidebar } from './ProviderSidebar'
 import { FacilitiesSidebar } from './FacilitiesSidebar'

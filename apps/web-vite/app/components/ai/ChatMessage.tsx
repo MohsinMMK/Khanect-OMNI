@@ -1,4 +1,4 @@
-import { cn } from '@khanect/ui/lib/utils'
+import { cn } from '@khanect/ui'
 import { Robot, User, Wrench } from '@phosphor-icons/react'
 import type { Message } from '../../lib/data-layer/ai-hooks'
 

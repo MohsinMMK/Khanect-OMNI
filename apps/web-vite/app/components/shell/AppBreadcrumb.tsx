@@ -1,6 +1,6 @@
 import { Link, useRouterState, useNavigate } from '@tanstack/react-router'
 import { CaretDown } from '@phosphor-icons/react'
-import { cn } from '@khanect/ui/lib/utils'
+import { cn } from '@khanect/ui'
 import { PERSONA_CONFIG, getPageLabel } from './route-labels'
 
 interface AppBreadcrumbProps {

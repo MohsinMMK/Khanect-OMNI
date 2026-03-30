@@ -1,5 +1,5 @@
 import { Link, useRouterState } from '@tanstack/react-router'
-import { cn } from '@khanect/ui/lib/utils'
+import { cn } from '@khanect/ui'
 import { platformSidebarConfig } from './platform-sidebar-config'
 import type { SidebarNavItem, SidebarMatchMode } from './sidebar-config'
 

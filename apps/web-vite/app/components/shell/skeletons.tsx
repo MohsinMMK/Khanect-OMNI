@@ -1,4 +1,4 @@
-import { cn } from "@khanect/ui/lib/utils"
+import { cn } from '@khanect/ui'
 
 /**
  * Skeleton components for pending states during route transitions.
