@@ -43,7 +43,13 @@
 
 ## Next Section Reports
 
-- `sections/shared-tooling.md` — next
+- `sections/shared-tooling.md` — created
 - `sections/web.md` — pending
 - `sections/mobile.md` — pending
 - `sections/backend-agent.md` — pending
+
+## Shared and Tooling Highlights
+
+- `package.json:scripts.dev:web` is the first clear duplicate alias candidate because it matches `dev`.
+- `package.json:scripts.build:web` remains blocked by the unresolved web-path ambiguity.
+- `packages/ui` remains an active package, but it should be reviewed in the dedicated shared/tooling cleanup phase because its current consumer surface is narrow.
