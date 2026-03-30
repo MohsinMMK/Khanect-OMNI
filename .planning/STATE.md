@@ -3,13 +3,13 @@ gsd_state_version: 1.0
 milestone: v3.1
 milestone_name: Codebase Simplification
 status: active
-stopped_at: Phase 41 planned - ready for execution
-last_updated: "2026-03-30T07:44:45+05:30"
+stopped_at: Phase 41 in progress - 41-01 complete
+last_updated: "2026-03-30T07:50:00+05:30"
 progress:
   total_phases: 6
   completed_phases: 4
   total_plans: 19
-  completed_plans: 13
+  completed_plans: 14
 ---
 
 # Project State
@@ -165,7 +165,7 @@ Phase 38 completed successfully on 2026-03-30:
 | 40-02 | 2 | Placeholder screen removal | voice-history.tsx deleted | ✅ Done |
 | 40-03 | 3 | Legacy API cleanup | trpc clients in both apps | ✅ Done |
 | 40-04 | 4 | Closeout and audit update | All tracking documents | ✅ Done |
-| 41-01 | 1 | CGO audio fallback cleanup | audio_publish_stub.go, encoder.go | 🔄 In Progress |
+| 41-01 | 1 | CGO audio fallback cleanup | audio_publish_stub.go, encoder.go | ✅ Done |
 | 41-02 | 1 | Patient adapter placeholder docs | agent_adapter.go | ✅ Done |
 | 41-03 | 1 | Billing/reports stub TODOs | invoice.go, claim.go, service.go | ✅ Done |
 | 41-04 | 2 | Phase closeout | Audit docs, STATE.md | ⏳ Planned |
@@ -189,10 +189,29 @@ Phase 38 completed successfully on 2026-03-30:
 - TODO markers: ✅ All present and correctly formatted
 - No fake data: ✅ Stubs return explicit errors
 
+## Plan 41-01 Execution Summary
+
+**Status:** Completed 2026-03-30
+
+### Commits
+- `af21287ee` - refactor(agent): replace audio stub with explicit CGO error
+- `12c4036ac` - docs(agent): document encoder stubs as compilation safeguards
+- `447c66d1b` - docs(agent): update audio publisher interface comment
+
+### Files Modified
+- `services/backend/agent/audio_publish_stub.go` - Major refactor: explicit errors, standard `!cgo` tag
+- `services/backend/agent/audio/encoder.go` - Documentation: compilation safeguard comments
+- `services/backend/agent/audio_publish.go` - Documentation: updated interface comments
+
+### Verification
+- Build: ✅ `go build ./agent/...` passes (no CGO)
+- Tests: ✅ `go test ./agent/audio/...` passes
+- No silent drops: ✅ `rg "silently dropped" services/backend/agent/` returns no matches
+
 ## Next Strict GSD Step
 
-`/gsd:execute-phase 41` (remaining plans 41-01, 41-04)
+`/gsd:execute-phase 41` (remaining plan 41-04)
 
 Phase 41 (Backend & Agent Cleanup) in progress:
-- Wave 1: Plan 41-03 complete; Plans 41-01, 41-02 pending
+- Wave 1: Plans 41-01, 41-02, 41-03 complete
 - Wave 2: Plan 41-04 phase closeout pending
