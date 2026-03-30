@@ -1,16 +1,9 @@
-import path from 'node:path'
-import { pathToFileURL } from 'node:url'
 import { describe, expect, it } from 'vitest'
 
 describe('createChildEnv', () => {
   it('filters invalid env entries that break child process spawning on Windows', async () => {
-    const modulePath = path.resolve(
-      process.cwd(),
-      'scripts',
-      'run-web-command.mjs'
-    )
-    const moduleUrl = pathToFileURL(modulePath).href
-    const { createChildEnv } = await import(moduleUrl)
+    const moduleUrl = new URL('../../../scripts/run-web-command.mjs', import.meta.url)
+    const { createChildEnv } = await import(moduleUrl.href)
 
     const result = createChildEnv({
       VALID_KEY: 'valid',
@@ -32,13 +25,8 @@ describe('createChildEnv', () => {
 
 describe('resolvePackageManager', () => {
   it('uses cmd.exe with pnpm on Windows when pnpm is available', async () => {
-    const modulePath = path.resolve(
-      process.cwd(),
-      'scripts',
-      'run-web-command.mjs'
-    )
-    const moduleUrl = pathToFileURL(modulePath).href
-    const { resolvePackageManager } = await import(moduleUrl)
+    const moduleUrl = new URL('../../../scripts/run-web-command.mjs', import.meta.url)
+    const { resolvePackageManager } = await import(moduleUrl.href)
 
     const probeCalls: string[] = []
 

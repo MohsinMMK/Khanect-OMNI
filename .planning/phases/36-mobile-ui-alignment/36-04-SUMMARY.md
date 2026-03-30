@@ -22,4 +22,4 @@ Adopted the shared mobile UI layer on representative staff surfaces and closed p
 ## Notes
 
 - Staff retains denser operational presentation while using the same shared primitives.
-- `pnpm nx run-many -t typecheck,test --projects=mobile-patient,mobile-staff,shared` returned `No tasks were run`; this was recorded as a workspace target mismatch rather than a code regression.
+- `pnpm nx run-many -t "typecheck,test" -p shared mobile-patient mobile-staff` passes; the earlier unquoted comma form was a PowerShell parsing issue, not a workspace mismatch.

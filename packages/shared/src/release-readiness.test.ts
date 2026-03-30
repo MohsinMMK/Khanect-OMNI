@@ -1,10 +1,8 @@
-import path from 'node:path'
-import { pathToFileURL } from 'node:url'
 import { describe, expect, it } from 'vitest'
 
 async function loadModule() {
-  const modulePath = path.resolve(process.cwd(), 'scripts', 'lib', 'release-readiness.mjs')
-  return import(pathToFileURL(modulePath).href)
+  const moduleUrl = new URL('../../../scripts/lib/release-readiness.mjs', import.meta.url)
+  return import(moduleUrl.href)
 }
 
 describe('validateOpenFgaReleaseReadiness', () => {

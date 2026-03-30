@@ -46,13 +46,8 @@ describe('loadWebEnv', () => {
     delete process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
     process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY = 'process-anon'
 
-    const modulePath = path.resolve(
-      process.cwd(),
-      'scripts',
-      'lib',
-      'load-web-env.mjs'
-    )
-    const { loadWebEnv } = await import(modulePath)
+    const moduleUrl = new URL('../../../scripts/lib/load-web-env.mjs', import.meta.url)
+    const { loadWebEnv } = await import(moduleUrl.href)
     loadWebEnv({ rootDir })
 
     expect(process.env.NEXT_PUBLIC_SUPABASE_URL).toBe('https://app.supabase.co')

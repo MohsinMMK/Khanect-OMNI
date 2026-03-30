@@ -201,8 +201,8 @@ Those CLIs are not available in this shell right now. Plans need static verifica
 |----------|-------|
 | Framework | Vitest + TypeScript typecheck |
 | Config file | `apps/mobile-patient/vitest.config.ts`, `apps/mobile-staff/vitest.config.ts` |
-| Quick run command | `pnpm nx run-many -t typecheck,test --projects=mobile-patient,mobile-staff,shared` |
-| Full suite command | `pnpm nx run-many -t lint,typecheck,test --projects=mobile-patient,mobile-staff,shared` |
+| Quick run command | `pnpm nx run-many -t "typecheck,test" -p shared mobile-patient mobile-staff` |
+| Full suite command | `pnpm nx run-many -t "lint,typecheck,test" -p shared mobile-patient mobile-staff` |
 | Estimated runtime | ~60-120 seconds |
 
 ### Phase Behaviors -> Verification

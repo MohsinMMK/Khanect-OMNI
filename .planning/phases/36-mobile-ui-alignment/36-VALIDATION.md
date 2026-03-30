@@ -18,17 +18,17 @@ created: 2026-03-30
 | Property | Value |
 |----------|-------|
 | **Framework** | Vitest + TypeScript typecheck |
-| **Config file** | `apps/mobile-patient/vitest.config.ts`, `apps/mobile-staff/vitest.config.ts`, `packages/shared/tsconfig.json` |
-| **Quick run command** | `pnpm nx run-many -t typecheck,test --projects=mobile-patient,mobile-staff,shared` |
-| **Full suite command** | `pnpm nx run-many -t lint,typecheck,test --projects=mobile-patient,mobile-staff,shared` |
+| **Config file** | `apps/mobile-patient/vitest.config.ts`, `apps/mobile-staff/vitest.config.ts`, `packages/shared/vitest.config.ts` |
+| **Quick run command** | `pnpm nx run-many -t "typecheck,test" -p shared mobile-patient mobile-staff` |
+| **Full suite command** | `pnpm nx run-many -t "lint,typecheck,test" -p shared mobile-patient mobile-staff` |
 | **Estimated runtime** | ~120 seconds |
 
 ---
 
 ## Sampling Rate
 
-- **After every task commit:** Run `pnpm nx run-many -t typecheck,test --projects=mobile-patient,mobile-staff,shared`
-- **After every plan wave:** Run `pnpm nx run-many -t lint,typecheck,test --projects=mobile-patient,mobile-staff,shared`
+- **After every task commit:** Run `pnpm nx run-many -t "typecheck,test" -p shared mobile-patient mobile-staff`
+- **After every plan wave:** Run `pnpm nx run-many -t "lint,typecheck,test" -p shared mobile-patient mobile-staff`
 - **Before `/gsd:verify-work`:** Full suite must be green
 - **Max feedback latency:** 120 seconds
 
@@ -77,8 +77,9 @@ created: 2026-03-30
 - `pnpm --filter @khanect/mobile-staff run typecheck` — passed
 - `pnpm --filter @khanect/mobile-patient exec vitest run` — passed (40 tests)
 - `pnpm --filter @khanect/mobile-staff exec vitest run` — passed (50 tests)
-- `pnpm nx run-many -t typecheck,test --projects=mobile-patient,mobile-staff,shared` — returned `No tasks were run`; workspace target names did not match the command as written
-- `pnpm --filter @khanect/shared exec vitest run` — failed in pre-existing shared tests that resolve script paths relative to the package directory; Phase 36 verification relied on the targeted mobile-ui test paths plus shared build/typecheck instead
+- `pnpm --filter @khanect/shared exec vitest run` — passed (8 files, 73 tests)
+- `pnpm nx run-many -t "typecheck,test" -p shared mobile-patient mobile-staff` — passed
+- `pnpm nx run-many -t "lint,typecheck,test" -p shared mobile-patient mobile-staff` — passed
 
 ---
 

@@ -1,6 +1,6 @@
 ---
 phase: 36-mobile-ui-alignment
-verified: 2026-03-30T05:13:03+05:30
+verified: 2026-03-30T05:40:32+05:30
 status: passed
 score: 9/9 must-haves verified
 gaps: []
@@ -19,7 +19,7 @@ human_verification:
 # Phase 36: Mobile UI Alignment Verification Report
 
 **Phase Goal:** Shared design system across mobile apps aligned with web.
-**Verified:** 2026-03-30T05:13:03+05:30
+**Verified:** 2026-03-30T05:40:32+05:30
 **Status:** PASSED
 
 ## Goal Achievement
@@ -60,16 +60,19 @@ human_verification:
 |----------|---------|--------|--------|
 | Shared token tests | `pnpm --filter @khanect/shared exec vitest run src/mobile-ui/__tests__/tokens.test.ts` | 4 tests passed | PASS |
 | Shared component tests | `pnpm --filter @khanect/shared exec vitest run src/mobile-ui/__tests__/components.test.tsx` | 1 test passed | PASS |
+| Shared full suite | `pnpm --filter @khanect/shared exec vitest run` | 8 files, 73 tests, all pass | PASS |
 | Shared build | `pnpm --filter @khanect/shared run build` | Clean | PASS |
 | Patient typecheck | `pnpm --filter @khanect/mobile-patient run typecheck` | Clean | PASS |
 | Staff typecheck | `pnpm --filter @khanect/mobile-staff run typecheck` | Clean | PASS |
 | Patient tests | `pnpm --filter @khanect/mobile-patient exec vitest run` | 8 files, 40 tests, all pass | PASS |
 | Staff tests | `pnpm --filter @khanect/mobile-staff exec vitest run` | 10 files, 50 tests, all pass | PASS |
+| Combined Nx check | `pnpm nx run-many -t "typecheck,test" -p shared mobile-patient mobile-staff` | All 6 tasks pass | PASS |
+| Combined Nx full suite | `pnpm nx run-many -t "lint,typecheck,test" -p shared mobile-patient mobile-staff` | All 9 tasks pass | PASS |
 
 ### Notes On Verification Scope
 
-- `pnpm nx run-many -t typecheck,test --projects=mobile-patient,mobile-staff,shared` returned `No tasks were run`; this appears to be a workspace target-name mismatch rather than a code regression.
-- `pnpm --filter @khanect/shared exec vitest run` still fails in pre-existing shared tests that import script files via package-relative paths. Phase 36 verification therefore used the targeted new mobile-ui tests plus shared build/typecheck and the full mobile app suites.
+- The original unquoted PowerShell command `pnpm nx run-many -t typecheck,test --projects=mobile-patient,mobile-staff,shared` was malformed by shell parsing. Quoted multi-target syntax with `-p shared mobile-patient mobile-staff` works.
+- Shared package tests now resolve repo scripts via `import.meta.url`, so `pnpm --filter @khanect/shared exec vitest run` passes under package-local execution.
 
 ### Requirements Coverage
 
@@ -83,5 +86,5 @@ No implementation gaps were found against the Phase 36 plan must-haves. Remainin
 
 ---
 
-_Verified: 2026-03-30T05:13:03+05:30_
+_Verified: 2026-03-30T05:40:32+05:30_
 _Verifier: Codex inline verification_

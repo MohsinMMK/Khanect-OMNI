@@ -31,7 +31,7 @@
     "test": {
       "executor": "nx:run-commands",
       "options": {
-        "command": "pnpm exec vitest run packages/shared/src/load-web-env.test.ts packages/shared/src/run-web-command-env.test.ts packages/shared/src/validators/example.test.ts"
+        "command": "pnpm --dir packages/shared exec vitest run"
       }
     }
   },
