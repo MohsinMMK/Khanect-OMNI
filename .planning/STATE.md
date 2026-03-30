@@ -3,7 +3,7 @@ gsd_state_version: 1.0
 milestone: v3.1
 milestone_name: Codebase Simplification
 status: active
-stopped_at: Phase 41 context gathered - ready for planning
+stopped_at: Phase 41 planned - ready for execution
 last_updated: "2026-03-30T07:44:45+05:30"
 progress:
   total_phases: 6
@@ -38,7 +38,7 @@ Completed: 2026-03-30
 | 38 | Shared Packages & Tooling Cleanup | Completed (2026-03-30) |
 | 39 | Web Surface Cleanup | Completed (2026-03-30) |
 | 40 | Mobile Surface Cleanup | Completed (2026-03-30) |
-| 41 | Backend & Agent Cleanup | Not started |
+| 41 | Backend & Agent Cleanup | Planned |
 | 42 | Final Simplification Pass & Closeout | Not started |
 
 ## Phase 40 Completion Summary
@@ -165,13 +165,15 @@ Phase 38 completed successfully on 2026-03-30:
 | 40-02 | 2 | Placeholder screen removal | voice-history.tsx deleted |
 | 40-03 | 3 | Legacy API cleanup | trpc clients in both apps |
 | 40-04 | 4 | Closeout and audit update | All tracking documents |
+| 41-01 | 1 | CGO audio fallback cleanup | audio_publish_stub.go, encoder.go |
+| 41-02 | 1 | Patient adapter placeholder docs | agent_adapter.go |
+| 41-03 | 1 | Billing/reports stub TODOs | invoice.go, claim.go, service.go |
+| 41-04 | 2 | Phase closeout | Audit docs, STATE.md |
 
 ## Next Strict GSD Step
 
-`/gsd:execute-phase 40`
+`/gsd:execute-phase 41`
 
-Phase 40 (Mobile Surface Cleanup) is ready for execution with 4 waves:
-- Wave 1: Standardize icon library in mobile-patient
-- Wave 2: Remove placeholder screens
-- Wave 3: Clean legacy API fallback wiring
-- Wave 4: Closeout and audit update
+Phase 41 (Backend & Agent Cleanup) is ready for execution with 4 plans:
+- Wave 1: CGO audio fallback stub cleanup (3 parallel plans)
+- Wave 2: Phase closeout and audit update
