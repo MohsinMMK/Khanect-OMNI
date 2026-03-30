@@ -62,7 +62,13 @@ Plans:
 1. Shared packages expose only the supported contracts and utilities still consumed by shipped surfaces
 2. Duplicate scripts or config paths are consolidated to one supported workflow per repeated task
 3. Cleanup summaries record what was removed and what remains intentionally retained
-**Plans:** 2-4 plans expected
+**Plans:** 4 plans
+
+Plans:
+- [ ] 38-01-PLAN.md — root tooling duplicate cleanup
+- [ ] 38-02-PLAN.md — protected shared package surface cleanup
+- [ ] 38-03-PLAN.md — `@khanect/ui` consumer normalization and review-only cleanup
+- [ ] 38-04-PLAN.md — closeout, audit alignment, and handoff
 
 ### Phase 39: Web Surface Cleanup
 
@@ -116,8 +122,8 @@ Plans:
 | v2.16 | Shipped | Archived |
 | v2.17 | Carryover | Closeout still pending |
 | v3.0 | Shipped | Archived |
-| v3.1 | In progress | Phase 37 audit baseline complete; Phase 38 not started |
+| v3.1 | In progress | Phase 37 audit baseline complete; Phase 38 planned and ready for execution |
 
 ## Next
 
-Next strict GSD step: `/gsd:discuss-phase 38`
+Next strict GSD step: `/gsd:execute-phase 38`
