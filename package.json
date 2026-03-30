@@ -10,7 +10,6 @@
   "scripts": {
     "start": "node scripts/hostinger-entry.js",
     "dev": "node scripts/run-web-command.mjs dev",
-    "dev:web": "node scripts/run-web-command.mjs dev",
     "dev:web-vite:vp": "pnpm --dir apps/web-vite exec vp dev",
     "dev:mobile-patient": "nx run mobile-patient:dev",
     "dev:mobile-staff": "nx run mobile-staff:dev",
