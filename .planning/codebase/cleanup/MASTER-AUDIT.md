@@ -1,9 +1,32 @@
 # Master Cleanup Audit
 
 **Generated:** 2026-03-30  
-**Updated:** 2026-03-30 (Phase 39 complete)  
+**Updated:** 2026-03-30 (Phase 40 complete)  
 **Source tool:** `node scripts/audit-cleanup-candidates.mjs`  
 **Milestone:** `v3.1 Codebase Simplification`
+
+## Phase 40 Summary
+
+Phase 40 (Mobile Surface Cleanup) completed on 2026-03-30 with the following changes:
+
+### Icon Standardization (Wave 1)
+- Migrated 12 files from `lucide-react-native` to `phosphor-react-native`
+- Removed `lucide-react-native` dependency from mobile-patient
+- 30+ icon imports updated across tab screens, app screens, and voice components
+
+### Placeholder Removal (Wave 2)
+- Deleted `apps/mobile-patient/src/app/voice-history.tsx` (placeholder with no backend)
+- Removed voice-history route registration from `_layout.tsx`
+- Cleaned up `useCareTabBadge` placeholder from `(tabs)/_layout.tsx`
+
+### Legacy API Cleanup (Wave 3)
+- Removed `EXPO_PUBLIC_API_URL` fallback from both tRPC clients
+- Established clean separation: tRPC uses `TRPC_URL`, REST uses `API_URL`
+- Both mobile apps now have consistent API client initialization
+
+See [40-SUMMARY.md](../phases/40-mobile-surface-cleanup/40-SUMMARY.md) for full details.
+
+---
 
 ## Phase 39 Summary
 
@@ -109,9 +132,9 @@ Phase 38 (Shared Packages & Tooling Cleanup) completed on 2026-03-30 with the fo
 
 ## Mobile Highlights
 
-- [sections/mobile.md](./sections/mobile.md) records both Expo apps as supported surfaces rather than dead-code candidates.
-- The patient app's remaining `lucide-react-native` imports are mobile simplification candidates for Phase 40.
-- Legacy mobile API fallback wiring and placeholder patient screens remain review-only until runtime or product intent is confirmed.
+- ✅ [sections/mobile.md](./sections/mobile.md) updated: Phase 40 completed - lucide-react-native removed, placeholder screens cleaned, legacy API fallback removed.
+- ✅ Both Expo apps remain supported surfaces with clean dependency trees.
+- ✅ Icon library now consistent: phosphor-react-native across both mobile-patient and mobile-staff.
 
 ## Backend and Agent Highlights
 

@@ -31,7 +31,7 @@
 - [x] **Phase 37: Dead Code Inventory & Safety Rails** — identify dead/stale code, supported paths, and deletion rules
 - [x] **Phase 38: Shared Packages & Tooling Cleanup** — simplify shared packages, scripts, configs, and duplicate task entrypoints (completed 2026-03-30)
 - [x] **Phase 39: Web Surface Cleanup** — remove dead legacy web code and migration leftovers while preserving the shipped TanStack Start path (completed 2026-03-30)
-- [ ] **Phase 40: Mobile Surface Cleanup** — remove dead mobile wrappers, screens, and services while preserving patient and staff behavior
+- [x] **Phase 40: Mobile Surface Cleanup** — remove dead mobile wrappers, screens, and services while preserving patient and staff behavior (completed 2026-03-30)
 - [ ] **Phase 41: Backend & Agent Cleanup** — remove stale backend/AI handlers, adapters, and integration scaffolding without regressing runtime behavior
 - [ ] **Phase 42: Final Simplification Pass & Closeout** — measure reductions, run final verification, and document what was removed
 
@@ -130,8 +130,8 @@ Plans:
 | v2.16 | Shipped | Archived |
 | v2.17 | Carryover | Closeout still pending |
 | v3.0 | Shipped | Archived |
-| v3.1 | In progress | Phase 37 complete; Phase 38 complete (2026-03-30); Phase 39 complete (2026-03-30); Phase 40 ready for discussion |
+| v3.1 | In progress | Phase 37 complete; Phase 38 complete (2026-03-30); Phase 39 complete (2026-03-30); Phase 40 complete (2026-03-30) |
 
 ## Next
 
-Next strict GSD step: `/gsd:discuss-phase 40`
+Next strict GSD step: `/gsd:discuss-phase 41`

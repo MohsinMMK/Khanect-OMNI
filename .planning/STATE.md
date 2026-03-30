@@ -3,13 +3,13 @@ gsd_state_version: 1.0
 milestone: v3.1
 milestone_name: Codebase Simplification
 status: active
-stopped_at: Phase 40 planned
+stopped_at: Phase 40 complete - ready for Phase 41
 last_updated: "2026-03-30T07:44:45+05:30"
 progress:
   total_phases: 6
-  completed_phases: 3
+  completed_phases: 4
   total_plans: 19
-  completed_plans: 11
+  completed_plans: 12
 ---
 
 # Project State
@@ -19,16 +19,16 @@ progress:
 See: `.planning/PROJECT.md` (updated 2026-03-30)
 
 **Core value:** Unified, compliant hospital operations across multiple tenants with strict India data residency, ABDM interoperability, fine-grained authorization, and AI-assisted workflows.
-**Current focus:** Phase 40 plans created. Ready for execution.
+**Current focus:** Phase 40 completed. Ready for Phase 41 discussion.
 
 ## Current Position
 
 Phase: 40
-Plan: 4 plans created (40-01 through 40-04)
-Status: Planned, ready for execution
-Last activity: 2026-03-30 — Phase 40 discussion completed in AUTO mode
+Plan: 4 waves completed (40-01 through 40-04)
+Status: Completed
+Completed: 2026-03-30
 
-**Next:** `/gsd:execute-phase 40`
+**Next:** `/gsd:discuss-phase 41`
 
 ## Milestone Breakdown
 
@@ -37,11 +37,32 @@ Last activity: 2026-03-30 — Phase 40 discussion completed in AUTO mode
 | 37 | Dead Code Inventory & Safety Rails | Completed |
 | 38 | Shared Packages & Tooling Cleanup | Completed (2026-03-30) |
 | 39 | Web Surface Cleanup | Completed (2026-03-30) |
-| 40 | Mobile Surface Cleanup | Planned (4 waves) |
+| 40 | Mobile Surface Cleanup | Completed (2026-03-30) |
 | 41 | Backend & Agent Cleanup | Not started |
 | 42 | Final Simplification Pass & Closeout | Not started |
 
-## Phase 40 Context Summary
+## Phase 40 Completion Summary
+
+Phase 40 completed successfully on 2026-03-30:
+
+### What Was Removed/Cleaned
+- `lucide-react-native` dependency from mobile-patient
+- `apps/mobile-patient/src/app/voice-history.tsx` placeholder screen
+- `useCareTabBadge` placeholder function from (tabs)/_layout.tsx
+- Legacy `EXPO_PUBLIC_API_URL` fallback from both tRPC clients
+- 30+ icon imports migrated from lucide to phosphor
+
+### What Was Preserved
+- Both mobile apps (mobile-patient, mobile-staff) - fully functional
+- All authentication flows
+- Core navigation and routing
+- Voice call functionality (LiveKit integration)
+- Care tab screens and all working API integrations
+
+### Requirements Completed
+- ✅ MOB-01: Simplify mobile apps while preserving shipped flows
+
+### Phase 40 Context Summary (Historical)
 
 Phase 40 discussion completed in AUTO mode. Key decisions captured:
 
