@@ -1,16 +1,38 @@
 # Master Cleanup Audit
 
 **Generated:** 2026-03-30  
-**Updated:** 2026-03-30 (Phase 38 complete)  
+**Updated:** 2026-03-30 (Phase 39 complete)  
 **Source tool:** `node scripts/audit-cleanup-candidates.mjs`  
 **Milestone:** `v3.1 Codebase Simplification`
 
-## Root Findings
+## Phase 39 Summary
 
-1. Root `dev` and `build:web` workflows still route through [scripts/run-web-command.mjs](D:/Khanect%20OMNI/scripts/run-web-command.mjs), which resolves [apps/web](D:/Khanect%20OMNI/apps/web/package.json) through [load-web-env.mjs](D:/Khanect%20OMNI/scripts/lib/load-web-env.mjs).
-2. `apps/web-vite` is the shipped and operationally relevant web surface for v3.1. The root workspace exposes dedicated `web-vite` commands.
-3. The web surface is currently an ambiguity pair: `apps/web` is still root-runtime-backed (blocked commands), while `apps/web-vite` is the supported shipped surface. This ambiguity is deferred to Phase 39.
-4. Mobile apps, shared packages, and backend services all show active evidence and are preserved as keep surfaces.
+Phase 39 (Web Surface Cleanup) completed on 2026-03-30 with the following removals:
+
+### Removed Applications
+- `apps/web` - Legacy Next.js 16.2.0 application (~22,133 files, ~4.2 GB)
+- `@khanect/web` package - Removed with apps/web
+
+### Removed Scripts and Commands
+- `build:web`, `build:web:deploy` - Blocked commands targeting removed apps/web
+- `preflight:web-runtime`, `preflight:web-runtime:deploy` - Next.js validators
+- `verify:runtime`, `dev` - Blocked root commands
+- `scripts/run-web-command.mjs` - Wrapper for removed apps/web
+- `scripts/lib/load-web-env.mjs` - Path resolver for removed apps/web
+- `scripts/verify-migration.sh`, `scripts/verify-migration.ps1` - Phase 33 scripts
+- `scripts/check-migrated-stack-validators.mjs` - Migrated-stack validator
+- `scripts/build-hostinger.mjs`, `scripts/hostinger-entry.js` - Hostinger scripts
+
+### Current Web Surface
+- `apps/web-vite` is the **sole supported web surface**
+- All web commands now route through web-vite variants
+- See [39-SUMMARY.md](../phases/39-web-surface-cleanup/39-SUMMARY.md) for full details
+
+## Root Findings (Phase 39 Post-Cleanup)
+
+1. `apps/web-vite` is the sole shipped and operationally relevant web surface for v3.1.
+2. The web surface ambiguity (`apps/web` vs `apps/web-vite`) has been resolved.
+3. Mobile apps, shared packages, and backend services all show active evidence and are preserved as keep surfaces.
 
 ## Phase 38 Summary
 
@@ -33,19 +55,14 @@ Phase 38 (Shared Packages & Tooling Cleanup) completed on 2026-03-30 with the fo
 - `./lib/utils` subpath export (normalized to root export)
 - `./components/*` subpath exports (no consumers)
 
-### Preserved Blockers
-- `build:web`, `build:web:deploy`, `preflight:web-runtime`, `preflight:web-runtime:deploy` - blocked pending Phase 39
-- `@khanect/api-client/schemas` - preserved for legacy apps/web compatibility
-- `@khanect/shared` types, navigation, mobile-ui root exports - active consumers
-
 ## Root Script Entry Points
 
 | Script | Current Target | Status |
 |--------|----------------|--------|
-| `dev` | `scripts/run-web-command.mjs dev` | Keep (blocked on web ambiguity) |
+| ~~`dev`~~ | ~~`scripts/run-web-command.mjs dev`~~ | **Removed in Phase 39** |
 | ~~`dev:web`~~ | ~~`scripts/run-web-command.mjs dev`~~ | **Removed in Phase 38** |
-| `build:web` | `scripts/run-web-command.mjs build` | Blocked (Phase 39) |
-| `build:web:deploy` | `scripts/run-web-command.mjs build` after preflight | Blocked (Phase 39) |
+| ~~`build:web`~~ | ~~`scripts/run-web-command.mjs build`~~ | **Removed in Phase 39** |
+| ~~`build:web:deploy`~~ | ~~`scripts/run-web-command.mjs build`~~ | **Removed in Phase 39** |
 | `dev:web-vite:vp` | `apps/web-vite` Vite+ dev | Supported |
 | `build:web-vite:vp` | `apps/web-vite` Vite+ build | Supported |
 | `check:web-vite:vp` | `@khanect/web-vite` check | Supported |
@@ -58,8 +75,8 @@ Phase 38 (Shared Packages & Tooling Cleanup) completed on 2026-03-30 with the fo
 
 | Section | Current Role | Evidence Tier | Status | Reason / Dependency | Verification |
 |---------|--------------|---------------|--------|---------------------|--------------|
-| `apps/web` | Root web wrapper target | `runtime-backed` | `blocked` | Root wrappers still resolve this app; blocked pending Phase 39 resolution | `node scripts/audit-cleanup-candidates.mjs` and verify root web commands before any removal |
-| `apps/web-vite` | Migrated web surface | `build-backed` | `supported` | Dedicated root/package scripts and v3.0 shipped artifacts keep it active | `pnpm --filter @khanect/web-vite run typecheck` and shipped v3.0 verification paths |
+| ~~`apps/web`~~ | ~~Legacy Next.js surface~~ | ~~`runtime-backed`~~ | **removed** | Removed in Phase 39 - superseded by web-vite | N/A |
+| `apps/web-vite` | Migrated web surface | `build-backed` | `supported` | Sole supported web surface post-Phase 39 | `pnpm --filter @khanect/web-vite run typecheck` |
 | `apps/mobile-patient` | Patient mobile app | `build-backed` | `supported` | Dedicated root dev script and active Expo package manifest | `pnpm --filter @khanect/mobile-patient run typecheck` |
 | `apps/mobile-staff` | Staff mobile app | `build-backed` | `supported` | Dedicated root dev script and active Expo package manifest | `pnpm --filter @khanect/mobile-staff run typecheck` |
 | `packages/shared` | Shared cross-surface foundation | `build-backed` | `keep` | Consumed by web and mobile apps; trimmed stale exports in Phase 38 | `pnpm --filter @khanect/shared run typecheck` |
@@ -71,24 +88,24 @@ Phase 38 (Shared Packages & Tooling Cleanup) completed on 2026-03-30 with the fo
 ## Next Section Reports
 
 - `sections/shared-tooling.md` — updated for Phase 38 completion
-- `sections/web.md` — created
+- `sections/web.md` — updated for Phase 39 completion
 - `sections/mobile.md` — created
 - `sections/backend-agent.md` — created
 
 ## Shared and Tooling Highlights
 
 - ✅ `package.json:scripts.dev:web` removed in Phase 38 (was duplicate of `dev`)
-- ⛔ `package.json:scripts.build:web` remains blocked by unresolved web-path ambiguity (Phase 39)
+- ✅ `package.json:scripts.build:web` removed in Phase 39
 - ✅ `packages/ui` exports normalized to root contract in Phase 38
 - ✅ `packages/shared` stale root exports removed in Phase 38
 - ✅ `packages/data-layer` documents/statistics exports removed in Phase 38
 
 ## Web Highlights
 
-- [sections/web.md](./sections/web.md) records `apps/web` and `apps/web-vite` as the current web ambiguity pair.
-- Phase 38 deferred `apps/web` vs `apps/web-vite` resolution to Phase 39.
-- `scripts/verify-migration.sh` and `scripts/verify-migration.ps1` are candidates for Phase 39 cleanup.
-- Hostinger build and start scripts remain blocked because they still point at `apps/web`.
+- ✅ [sections/web.md](./sections/web.md) updated: `apps/web` removed, `apps/web-vite` is sole supported surface.
+- ✅ Phase 39 resolved the `apps/web` vs `apps/web-vite` ambiguity.
+- ✅ All blocked web commands removed.
+- ✅ Hostinger build and start scripts removed (web-vite deployment active).
 
 ## Mobile Highlights
 

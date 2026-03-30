@@ -303,4 +303,45 @@ docs(api): update tRPC procedure docs
 
 ---
 
+## GSD Quick Start
+
+Use this section in any new chat, with any LLM, when you want strict GSD behavior from the start.
+
+### Canonical Trigger
+
+Type exactly:
+
+```text
+GSD START
+```
+
+### Required Agent Behavior
+
+When a user says `GSD START`, the agent must:
+
+1. Treat the upstream GSD repo (`https://github.com/gsd-build/get-shit-done`) and this repo's local `.claude` GSD files as the source of truth.
+2. Prefer this repo's local GSD command and workflow files under `.claude/commands/gsd/` and `.claude/get-shit-done/workflows/`.
+3. Load the matching GSD command file before taking any action.
+4. Load the workflow referenced by that command before summarizing, planning, or asking follow-up questions.
+5. State the active GSD command and current workflow step explicitly.
+6. If the user only says `GSD START` with no other command, default to the repo-local `gsd:next` command/workflow.
+7. After running the `gsd:next` workflow, tell the user the next GSD action for this repo and ask what they want to do next only if the workflow requires user input.
+
+### Strictness Rules
+
+- Do not paraphrase GSD behavior from memory when command/workflow files exist.
+- Do not use globally installed GSD copies ahead of the repo-local `.claude` version.
+- Do not skip from "state lookup" to freeform advice; route through the relevant GSD command first.
+- If repo-local GSD and upstream GSD differ, prefer the repo-local `.claude` implementation for this repository and note the difference briefly.
+
+### Short Form For New Chats
+
+If a model does not automatically follow the `GSD START` trigger, use:
+
+```text
+GSD START. Use this repo's local .claude GSD files plus the upstream GSD repo as source of truth. Load the matching GSD command and workflow first, state the active workflow step, then continue.
+```
+
+---
+
 > **Remember:** Always verify before claiming done. Run tests, typecheck, lint, and build. Never bypass tenant isolation. Security first.

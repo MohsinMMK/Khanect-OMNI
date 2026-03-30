@@ -30,7 +30,7 @@
 
 - [x] **Phase 37: Dead Code Inventory & Safety Rails** — identify dead/stale code, supported paths, and deletion rules
 - [x] **Phase 38: Shared Packages & Tooling Cleanup** — simplify shared packages, scripts, configs, and duplicate task entrypoints (completed 2026-03-30)
-- [ ] **Phase 39: Web Surface Cleanup** — remove dead legacy web code and migration leftovers while preserving the shipped TanStack Start path
+- [x] **Phase 39: Web Surface Cleanup** — remove dead legacy web code and migration leftovers while preserving the shipped TanStack Start path (completed 2026-03-30)
 - [ ] **Phase 40: Mobile Surface Cleanup** — remove dead mobile wrappers, screens, and services while preserving patient and staff behavior
 - [ ] **Phase 41: Backend & Agent Cleanup** — remove stale backend/AI handlers, adapters, and integration scaffolding without regressing runtime behavior
 - [ ] **Phase 42: Final Simplification Pass & Closeout** — measure reductions, run final verification, and document what was removed
@@ -80,7 +80,14 @@ Plans:
 1. Dead or duplicate web modules tied to legacy paths are removed or isolated from the shipped web surface
 2. The supported web runtime path remains clear and testable after cleanup
 3. Web verification proves no regression in shipped behavior
-**Plans:** 2-4 plans expected
+**Plans:** 4 plans
+**Completed:** 2026-03-30
+
+Plans:
+- [x] 39-01-PLAN.md — Remove legacy apps/web (~22,133 files, ~4.2 GB removed)
+- [x] 39-02-PLAN.md — Remove blocked root scripts (6 commands, 3 scripts removed)
+- [x] 39-03-PLAN.md — Clean up migration and Hostinger scripts (5 scripts removed)
+- [x] 39-04-PLAN.md — Closeout and audit update
 
 ### Phase 40: Mobile Surface Cleanup
 
@@ -123,8 +130,8 @@ Plans:
 | v2.16 | Shipped | Archived |
 | v2.17 | Carryover | Closeout still pending |
 | v3.0 | Shipped | Archived |
-| v3.1 | In progress | Phase 37 complete; Phase 38 complete (2026-03-30); Phase 39 ready for discussion |
+| v3.1 | In progress | Phase 37 complete; Phase 38 complete (2026-03-30); Phase 39 complete (2026-03-30); Phase 40 ready for discussion |
 
 ## Next
 
-Next strict GSD step: `/gsd:discuss-phase 39`
+Next strict GSD step: `/gsd:discuss-phase 40`

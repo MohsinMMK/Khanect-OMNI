@@ -77,8 +77,9 @@ function findDependencyConsumers(packages, packageName) {
 function buildFindings() {
   const rootPackage = readJson('package.json')
   const workspacePackages = collectWorkspacePackages()
-  const runWebCommandSource = readText('scripts/run-web-command.mjs')
-  const loadWebEnvSource = readText('scripts/lib/load-web-env.mjs')
+  // Note: scripts/run-web-command.mjs and scripts/lib/load-web-env.mjs were removed in Phase 39-02
+  const runWebCommandExists = fileExists('scripts/run-web-command.mjs')
+  const loadWebEnvExists = fileExists('scripts/lib/load-web-env.mjs')
 
   const webRootScripts = findRootScripts(
     rootPackage,
@@ -86,6 +87,7 @@ function buildFindings() {
       ['dev', 'dev:web', 'build:web', 'build:web:deploy'].includes(name) &&
       command.includes('run-web-command.mjs')
   )
+  // Phase 39-02: These scripts should no longer exist in package.json
 
   const webViteRootScripts = findRootScripts(
     rootPackage,
@@ -122,12 +124,12 @@ function buildFindings() {
         'Root dev/build web scripts still route through scripts/run-web-command.mjs, which resolves apps/web via load-web-env.mjs.',
       evidence: [
         ...webRootScripts.map(script => `root script: ${script.name} -> ${script.command}`),
-        runWebCommandSource.includes('loadWebEnv()')
-          ? 'scripts/run-web-command.mjs loads web app path via loadWebEnv()'
-          : 'scripts/run-web-command.mjs requires manual review',
-        loadWebEnvSource.includes("path.join(rootDir, 'apps', 'web')")
-          ? 'scripts/lib/load-web-env.mjs hardcodes apps/web as appDir'
-          : 'scripts/lib/load-web-env.mjs requires manual review',
+        runWebCommandExists
+          ? 'scripts/run-web-command.mjs exists (legacy - Phase 39-02 removal pending)'
+          : 'scripts/run-web-command.mjs removed in Phase 39-02',
+        loadWebEnvExists
+          ? 'scripts/lib/load-web-env.mjs exists (legacy - Phase 39-02 removal pending)'
+          : 'scripts/lib/load-web-env.mjs removed in Phase 39-02',
       ],
     },
     {
