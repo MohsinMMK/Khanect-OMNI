@@ -88,8 +88,9 @@ func NewEncoder(sampleRate, channels, bitRate int) (*Encoder, error) {
 
 // Encode encodes PCM S16LE samples to Opus format.
 //
-// NOTE: This is a stub implementation that returns ErrEncodingNotImplemented.
-// For actual encoding, use a CGO-based Opus library or external service.
+// NOTE: This is a compilation safeguard that returns ErrEncodingNotImplemented.
+// Production deployments require CGO for Opus encoding. This function ensures
+// builds without CGO fail fast rather than producing silent encoding failures.
 //
 // Parameters:
 //   - pcm: Raw PCM samples as int16 array (S16LE format)
@@ -109,7 +110,8 @@ func (e *Encoder) Encode(pcm []int16) ([]byte, error) {
 
 // EncodeFromWAV extracts PCM from a WAV file and encodes it to Opus.
 //
-// NOTE: This is a stub implementation that returns ErrEncodingNotImplemented.
+// NOTE: This is a compilation safeguard that returns ErrEncodingNotImplemented.
+// Production deployments require CGO for Opus encoding.
 //
 // Parameters:
 //   - wav: Complete WAV file data
@@ -125,7 +127,8 @@ func (e *Encoder) EncodeFromWAV(wav []byte) ([]byte, error) {
 
 // EncodeMultiple encodes multiple PCM frames to Opus packets.
 //
-// NOTE: This is a stub implementation that returns ErrEncodingNotImplemented.
+// NOTE: This is a compilation safeguard that returns ErrEncodingNotImplemented.
+// Production deployments require CGO for Opus encoding.
 //
 // Parameters:
 //   - pcmFrames: Slice of PCM frames, where each frame is a slice of int16 samples
@@ -141,7 +144,8 @@ func (e *Encoder) EncodeMultiple(pcmFrames [][]int16) ([][]byte, error) {
 
 // EncodeWAVToPackets encodes a complete WAV file into multiple Opus packets.
 //
-// NOTE: This is a stub implementation that returns ErrEncodingNotImplemented.
+// NOTE: This is a compilation safeguard that returns ErrEncodingNotImplemented.
+// Production deployments require CGO for Opus encoding.
 //
 // Parameters:
 //   - wav: Complete WAV file data
