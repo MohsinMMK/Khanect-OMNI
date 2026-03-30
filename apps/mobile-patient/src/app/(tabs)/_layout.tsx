@@ -18,24 +18,7 @@ import { mobileColorTokens, mobilePersonas } from '@khanect/shared';
  * and light haptic feedback on tab press.
  */
 
-/** Badge count for the Care tab. Returns undefined when not available. */
-function useCareTabBadge(): string | undefined {
-  // Placeholder: wire to useUnreadCount from @khanect/data-layer
-  // when the real-time unread messages query is available.
-  return undefined;
-}
-
-/** Format badge text, capping at 99+. */
-function formatBadge(count: string | undefined): string | undefined {
-  if (!count) return undefined;
-  const n = Number(count);
-  if (Number.isNaN(n) || n <= 0) return undefined;
-  return n > 99 ? '99+' : String(n);
-}
-
 export default function TabLayout() {
-  const rawBadge = useCareTabBadge();
-  const careBadge = formatBadge(rawBadge);
   const patientPersona = mobilePersonas.patient;
 
   return (
@@ -115,9 +98,7 @@ export default function TabLayout() {
           }}
         />
         <NativeTabs.Trigger.Label>Care</NativeTabs.Trigger.Label>
-        {careBadge ? (
-          <NativeTabs.Trigger.Badge>{careBadge}</NativeTabs.Trigger.Badge>
-        ) : null}
+
       </NativeTabs.Trigger>
 
       <NativeTabs.Trigger name={PATIENT_ROUTES.PROFILE}>

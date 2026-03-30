@@ -252,7 +252,7 @@ export default function RootLayout() {
             {/* Detail/utility screens — default stack push (slide from right) */}
             <Stack.Screen name="billing" />
             <Stack.Screen name="compliance" />
-            <Stack.Screen name="voice-history" />
+
           </Stack>
         </VoiceProviderWrapper>
       </SafeAreaProvider>

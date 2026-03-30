@@ -7,11 +7,6 @@ function resolveTrpcBaseUrl(): string {
     return explicitTrpcUrl
   }
 
-  const legacyMobileApiUrl = process.env.EXPO_PUBLIC_API_URL
-  if (legacyMobileApiUrl && legacyMobileApiUrl.length > 0) {
-    return legacyMobileApiUrl.replace(/\/api\/v1\/mobile\/?$/, '')
-  }
-
   return 'http://localhost:3000'
 }
 
