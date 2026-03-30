@@ -11,7 +11,7 @@ export function createSupabaseBrowserClient() {
   const supabaseKey = import.meta.env.VITE_SUPABASE_ANON_KEY
 
   if (!supabaseUrl || !supabaseKey) {
-    throw new Error('Supabase configuration missing')
+    throw new Error('Supabase configuration missing. Set the local public Supabase env values before signing in.')
   }
 
   cachedClient = createBrowserClient(supabaseUrl, supabaseKey)

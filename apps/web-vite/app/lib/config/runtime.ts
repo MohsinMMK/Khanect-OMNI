@@ -1,28 +1,16 @@
 /**
  * Runtime Configuration Loader
- * 
+ *
  * Fetches configuration from server at runtime.
  * This ensures env vars are not bundled at build time.
  */
 
-import { queryOptions } from '@tanstack/react-query'
+import {
+  buildRuntimeConfigFromEnv,
+  type RuntimeConfig,
+} from './runtime-shared'
 
-export interface RuntimeConfig {
-  supabase: {
-    url: string
-    anonKey: string
-  }
-  api: {
-    url: string | null
-  }
-  site: {
-    url: string | null
-  }
-  livekit: {
-    url: string | null
-  }
-  environment: 'development' | 'staging' | 'production'
-}
+export type { RuntimeConfig } from './runtime-shared'
 
 let cachedConfig: RuntimeConfig | null = null
 let configPromise: Promise<RuntimeConfig> | null = null
@@ -49,6 +37,13 @@ export async function getRuntimeConfig(): Promise<RuntimeConfig> {
   if (cachedConfig) {
     return cachedConfig
   }
+
+  // SSR has direct access to runtime env, so avoid a relative fetch that will
+  // fail without a browser base URL.
+  if (typeof window === 'undefined') {
+    cachedConfig = buildRuntimeConfigFromEnv()
+    return cachedConfig
+  }
   
   // Return existing promise if in-flight
   if (configPromise) {
@@ -73,42 +68,4 @@ export function getCachedConfig(): RuntimeConfig {
     throw new Error('Runtime config not loaded. Call getRuntimeConfig() first.')
   }
   return cachedConfig
-}
-
-/**
- * React Query options for runtime config
- */
-export const runtimeConfigQueryOptions = queryOptions({
-  queryKey: ['runtime-config'],
-  queryFn: fetchRuntimeConfig,
-  staleTime: Infinity, // Config doesn't change during session
-  gcTime: Infinity,
-})
-
-/**
- * Check if running in production
- */
-export function isProduction(): boolean {
-  return getCachedConfig().environment === 'production'
-}
-
-/**
- * Check if running in staging
- */
-export function isStaging(): boolean {
-  return getCachedConfig().environment === 'staging'
-}
-
-/**
- * Get Supabase configuration
- */
-export function getSupabaseConfig(): { url: string; anonKey: string } {
-  return getCachedConfig().supabase
-}
-
-/**
- * Get API URL
- */
-export function getApiUrl(): string | null {
-  return getCachedConfig().api.url
 }

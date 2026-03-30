@@ -5,7 +5,7 @@ import path from 'path'
 
 // https://vitejs.dev/config/
 export default defineConfig(({ mode }) => {
-  const sharedEnvDir = path.resolve(__dirname, '../web')
+  const sharedEnvDir = path.resolve(__dirname, '../..')
   const sharedEnv = loadEnv(mode, sharedEnvDir, '')
   const supabaseUrl = sharedEnv.VITE_SUPABASE_URL ?? sharedEnv.NEXT_PUBLIC_SUPABASE_URL
   const supabaseAnonKey =

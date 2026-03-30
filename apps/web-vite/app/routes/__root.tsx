@@ -3,6 +3,7 @@ import {
   createRootRouteWithContext,
   HeadContent,
   Scripts,
+  useRouterState,
 } from '@tanstack/react-router'
 import type { ReactNode } from 'react'
 import { TanStackRouterDevtools } from '@tanstack/react-router-devtools'
@@ -11,6 +12,10 @@ import { createDataLayerQueryClient } from '@khanect/data-layer'
 import { RootErrorComponent, NotFoundComponent } from '../components/shell/error-components'
 import { ErrorBoundary, observeWebVitals } from '../lib/observability'
 import { getRuntimeConfig, RuntimeConfig } from '../lib/config/runtime'
+import {
+  canRenderWithoutRuntimeConfig,
+  hasRequiredRuntimeConfig,
+} from '../lib/config/route-access'
 
 // Initialize performance monitoring
 if (typeof window !== 'undefined') {
@@ -59,9 +64,13 @@ export const Route = createRootRouteWithContext<RouterAppContext>()({
 
 function RootComponent() {
   const { runtimeConfig } = Route.useRouteContext()
-  
-  // If config failed to load, show error
-  if (!runtimeConfig?.supabase.url) {
+  const pathname = useRouterState({
+    select: (state) => state.location.pathname,
+  })
+  const hasConfig = hasRequiredRuntimeConfig(runtimeConfig)
+  const allowRouteWithoutConfig = canRenderWithoutRuntimeConfig(pathname)
+
+  if (!hasConfig && !allowRouteWithoutConfig) {
     return (
       <html lang="en">
         <head>
@@ -83,11 +92,21 @@ function RootComponent() {
     <RootDocument>
       <ErrorBoundary>
         <QueryClientProvider client={queryClient}>
+          {!hasConfig ? <RuntimeConfigWarning /> : null}
           <Outlet />
           <TanStackRouterDevtools />
         </QueryClientProvider>
       </ErrorBoundary>
     </RootDocument>
+  )
+}
+
+function RuntimeConfigWarning() {
+  return (
+    <div className="border-b border-amber-500/20 bg-amber-500/10 px-4 py-3 text-sm text-amber-900">
+      Local auth configuration is missing. The login UI is available, but sign-in
+      requires valid Supabase env values in <code>.env.local</code>.
+    </div>
   )
 }
 

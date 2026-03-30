@@ -7,7 +7,7 @@
     "packages/*"
   ],
   "scripts": {
-    "dev:web-vite:vp": "pnpm --dir apps/web-vite exec vp dev",
+    "dev:web-vite": "pnpm --dir apps/web-vite dev",
     "dev:mobile-patient": "nx run mobile-patient:dev",
     "dev:mobile-staff": "nx run mobile-staff:dev",
     "build:nx": "nx run-many -t build --all --exclude=backend",

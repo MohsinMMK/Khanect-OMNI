@@ -1,4 +1,5 @@
 import { defineEventHandler } from 'h3'
+import { getRuntimeEnvValue } from '../../../app/lib/config/runtime-shared'
 
 interface HealthCheck {
   status: 'ok' | 'error' | 'warning'
@@ -16,28 +17,54 @@ interface ReadinessResponse {
 export default defineEventHandler(async (event): Promise<ReadinessResponse> => {
   const checks: Record<string, HealthCheck> = {}
   let overallStatus: 'ok' | 'error' = 'ok'
+  const supabaseUrl = getRuntimeEnvValue(process.env, [
+    'SUPABASE_URL',
+    'NEXT_PUBLIC_SUPABASE_URL',
+    'VITE_SUPABASE_URL',
+  ])
+  const supabaseAnonKey = getRuntimeEnvValue(process.env, [
+    'SUPABASE_ANON_KEY',
+    'NEXT_PUBLIC_SUPABASE_ANON_KEY',
+    'VITE_SUPABASE_ANON_KEY',
+  ])
+  const apiUrl = getRuntimeEnvValue(process.env, [
+    'API_URL',
+    'NEXT_PUBLIC_API_URL',
+    'VITE_API_URL',
+  ])
+  const siteUrl = getRuntimeEnvValue(process.env, [
+    'SITE_URL',
+    'NEXT_PUBLIC_SITE_URL',
+    'VITE_SITE_URL',
+  ])
+  const livekitUrl = getRuntimeEnvValue(process.env, [
+    'LIVEKIT_URL',
+    'NEXT_PUBLIC_LIVEKIT_URL',
+    'VITE_LIVEKIT_URL',
+    'VITE_LIVEKIT_WS_URL',
+  ])
 
   // Check 1: Required environment variables present
-  const requiredEnvVars = ['SUPABASE_URL', 'SUPABASE_ANON_KEY']
-  for (const envVar of requiredEnvVars) {
-    if (!process.env[envVar]) {
-      checks[envVar] = { status: 'error', error: 'Missing environment variable' }
-      overallStatus = 'error'
-    } else {
-      checks[envVar] = { status: 'ok' }
-    }
+  checks['SUPABASE_URL'] = supabaseUrl
+    ? { status: 'ok' }
+    : { status: 'error', error: 'Missing environment variable' }
+  checks['SUPABASE_ANON_KEY'] = supabaseAnonKey
+    ? { status: 'ok' }
+    : { status: 'error', error: 'Missing environment variable' }
+  if (!supabaseUrl || !supabaseAnonKey) {
+    overallStatus = 'error'
   }
 
   // Check 2: Supabase connectivity (lightweight health check)
-  if (process.env.SUPABASE_URL) {
+  if (supabaseUrl) {
     const startTime = Date.now()
     try {
       // Lightweight health check to Supabase REST API
-      const healthUrl = `${process.env.SUPABASE_URL}/rest/v1/`
+      const healthUrl = `${supabaseUrl}/rest/v1/`
       const response = await fetch(healthUrl, {
         method: 'HEAD',
         headers: {
-          'apikey': process.env.SUPABASE_ANON_KEY || '',
+          'apikey': supabaseAnonKey || '',
         },
         // Short timeout to fail fast
         signal: AbortSignal.timeout(3000),
@@ -76,10 +103,10 @@ export default defineEventHandler(async (event): Promise<ReadinessResponse> => {
   }
 
   // Check 3: Backend API connectivity (if configured)
-  if (process.env.API_URL) {
+  if (apiUrl) {
     const startTime = Date.now()
     try {
-      const response = await fetch(`${process.env.API_URL}/health`, {
+      const response = await fetch(`${apiUrl}/health`, {
         method: 'GET',
         signal: AbortSignal.timeout(3000),
       })
@@ -113,12 +140,13 @@ export default defineEventHandler(async (event): Promise<ReadinessResponse> => {
   }
 
   // Check 4: Optional environment variables
-  const optionalEnvVars = ['SITE_URL', 'LIVEKIT_URL']
-  for (const envVar of optionalEnvVars) {
-    checks[envVar] = {
-      status: process.env[envVar] ? 'ok' : 'warning',
-      error: process.env[envVar] ? undefined : 'Optional variable not set',
-    }
+  checks['SITE_URL'] = {
+    status: siteUrl ? 'ok' : 'warning',
+    error: siteUrl ? undefined : 'Optional variable not set',
+  }
+  checks['LIVEKIT_URL'] = {
+    status: livekitUrl ? 'ok' : 'warning',
+    error: livekitUrl ? undefined : 'Optional variable not set',
   }
 
   const response: ReadinessResponse = {
