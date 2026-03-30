@@ -3,12 +3,12 @@ gsd_state_version: 1.0
 milestone: v3.1
 milestone_name: Codebase Simplification
 status: active
-stopped_at: Phase 39 completed
+stopped_at: Phase 40 planned
 last_updated: "2026-03-30T07:44:45+05:30"
 progress:
   total_phases: 6
   completed_phases: 3
-  total_plans: 15
+  total_plans: 19
   completed_plans: 11
 ---
 
@@ -19,16 +19,16 @@ progress:
 See: `.planning/PROJECT.md` (updated 2026-03-30)
 
 **Core value:** Unified, compliant hospital operations across multiple tenants with strict India data residency, ABDM interoperability, fine-grained authorization, and AI-assisted workflows.
-**Current focus:** Phase 39 completed. Phase 40 (Mobile Surface Cleanup) is ready for discussion and planning.
+**Current focus:** Phase 40 plans created. Ready for execution.
 
 ## Current Position
 
-Phase: 40 (next)
-Plan: Not yet created
-Status: Ready for planning
-Last activity: 2026-03-30 — Phase 39 completed with full web surface cleanup
+Phase: 40
+Plan: 4 plans created (40-01 through 40-04)
+Status: Planned, ready for execution
+Last activity: 2026-03-30 — Phase 40 discussion completed in AUTO mode
 
-**Next:** `/gsd:discuss-phase 40`
+**Next:** `/gsd:execute-phase 40`
 
 ## Milestone Breakdown
 
@@ -37,9 +37,50 @@ Last activity: 2026-03-30 — Phase 39 completed with full web surface cleanup
 | 37 | Dead Code Inventory & Safety Rails | Completed |
 | 38 | Shared Packages & Tooling Cleanup | Completed (2026-03-30) |
 | 39 | Web Surface Cleanup | Completed (2026-03-30) |
-| 40 | Mobile Surface Cleanup | Not started |
+| 40 | Mobile Surface Cleanup | Planned (4 waves) |
 | 41 | Backend & Agent Cleanup | Not started |
 | 42 | Final Simplification Pass & Closeout | Not started |
+
+## Phase 40 Context Summary
+
+Phase 40 discussion completed in AUTO mode. Key decisions captured:
+
+### Decisions (D-01 through D-05)
+
+| Decision | Description | Status |
+|----------|-------------|--------|
+| D-01 | Standardize icon library: migrate mobile-patient from lucide to phosphor | Approved |
+| D-02 | Remove placeholder screens: voice-history.tsx candidate for removal | Approved |
+| D-03 | Clean legacy API fallback: remove EXPO_PUBLIC_API_URL from tRPC clients | Approved |
+| D-04 | Audit unused wrappers: verify voice component usage before removal | Approved |
+| D-05 | Preserve all working patient/staff flows | Confirmed |
+
+### Files to be Modified
+
+**Icon Migration (12 files):**
+- `apps/mobile-patient/src/app/(tabs)/index.tsx`
+- `apps/mobile-patient/src/app/(tabs)/appointments.tsx`
+- `apps/mobile-patient/src/app/(tabs)/records.tsx`
+- `apps/mobile-patient/src/app/(tabs)/profile.tsx`
+- `apps/mobile-patient/src/app/emergency.tsx`
+- `apps/mobile-patient/src/app/compliance.tsx`
+- Plus 6 voice-related files to verify
+
+**Placeholder Removal:**
+- `apps/mobile-patient/src/app/voice-history.tsx` (remove)
+
+**Legacy API Cleanup:**
+- `apps/mobile-patient/src/lib/trpc/client.ts`
+- `apps/mobile-staff/src/lib/trpc/client.ts`
+
+### Protected Surfaces
+
+- `apps/mobile-patient` - Full app preserved
+- `apps/mobile-staff` - Full app preserved
+- Authentication flows
+- Core navigation and routing
+- All working API integrations
+- Database and sync functionality
 
 ## Phase 39 Summary
 
@@ -91,16 +132,25 @@ Phase 38 completed successfully on 2026-03-30:
 - Phase 37 provided a master audit, section inventories, and a verification matrix for later cleanup work
 - Phase 38 completed aggressive shared/tooling cleanup with strict per-change verification
 - Phase 39 resolved the `apps/web` versus `apps/web-vite` ambiguity and removed all legacy web code
-- Mobile cleanup (Phase 40) should target narrow candidates such as mixed icon sets, placeholder screens, and legacy API fallback wiring
+- Phase 40 context captured: icon standardization, placeholder removal, legacy API cleanup
 - Backend cleanup (Phase 41) must preserve ABDM, LiveKit voice, and other carryover-sensitive runtime paths until replacements are proven
 - `v2.17` carryover remains separate so cleanup work does not get blocked on external/manual dependencies
 
+## Plans Created
+
+| Plan | Wave | Focus | Files |
+|------|------|-------|-------|
+| 40-01 | 1 | Icon standardization (lucide → phosphor) | 12 files in mobile-patient |
+| 40-02 | 2 | Placeholder screen removal | voice-history.tsx deleted |
+| 40-03 | 3 | Legacy API cleanup | trpc clients in both apps |
+| 40-04 | 4 | Closeout and audit update | All tracking documents |
+
 ## Next Strict GSD Step
 
-`/gsd:discuss-phase 40`
+`/gsd:execute-phase 40`
 
-Phase 40 (Mobile Surface Cleanup) will:
-- Remove dead mobile wrappers, screens, and services
-- Preserve patient and staff app behavior
-- Target mixed icon sets (lucide-react-native), placeholder screens, legacy API fallback wiring
-- Follow the same audit-first, verify-always approach as Phases 38-39
+Phase 40 (Mobile Surface Cleanup) is ready for execution with 4 waves:
+- Wave 1: Standardize icon library in mobile-patient
+- Wave 2: Remove placeholder screens
+- Wave 3: Clean legacy API fallback wiring
+- Wave 4: Closeout and audit update
