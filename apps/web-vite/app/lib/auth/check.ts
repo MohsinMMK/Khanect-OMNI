@@ -4,7 +4,7 @@
  * Performs OpenFGA check with fallback behavior based on enforcement mode.
  */
 
-import { fgaClient, isOpenFgaConfigured, getEffectiveMode } from './openfga-client'
+import { getFgaClient, isOpenFgaConfigured, getEffectiveMode } from './openfga-client'
 import { buildCheckTuple, buildContextualTuples } from './tuples'
 import { logAuthorizationDecision } from './observability'
 import type {
@@ -92,7 +92,7 @@ export async function checkAuthorization(
   try {
     // Perform OpenFGA check
     // Note: contextualTuples goes in the body, not options
-    const result = await fgaClient.check({
+    const result = await getFgaClient().check({
       user: tupleKey.user,
       relation: tupleKey.relation,
       object: tupleKey.object,

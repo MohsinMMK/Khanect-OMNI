@@ -8,6 +8,7 @@
  */
 
 import { createServerFn } from '@tanstack/react-start'
+import { getRequestHeader } from '@tanstack/react-start/server'
 import { redirect } from '@tanstack/react-router'
 import { TenantSessionSchema, type TenantSession } from '@khanect/data-layer'
 import * as v from 'valibot'
@@ -101,9 +102,9 @@ export async function getTenantSessionOrRedirect(
  * Redirects unauthenticated users to /login.
  */
 export const getTenantSessionServerFn = createServerFn({ method: 'GET' }).handler(
-  async (ctx): Promise<TenantSession> => {
-    const request = (ctx as { request?: Request }).request
-    return getTenantSessionOrRedirect(request?.headers.get('cookie') ?? undefined)
+  async (): Promise<TenantSession> => {
+    const cookieHeader = getRequestHeader('cookie')
+    return getTenantSessionOrRedirect(cookieHeader ?? undefined)
   },
 )
 

@@ -8,6 +8,7 @@
 
 import { createServerFn } from '@tanstack/react-start'
 import { createMiddleware } from '@tanstack/react-start'
+import { getRequestHeader } from '@tanstack/react-start/server'
 import { redirect } from '@tanstack/react-router'
 import { queryOptions } from '@tanstack/react-query'
 import * as v from 'valibot'
@@ -94,10 +95,8 @@ interface TenantRow {
   id: string
   name: string
   slug: string
-  plan_type: string
-  is_active: boolean
-  is_verified: boolean
-  inserted_at: string
+  subscription_status: string | null
+  created_at: string | null
 }
 
 interface ProfileRow {
@@ -152,11 +151,9 @@ function compareStrings(left: string, right: string, direction: 'asc' | 'desc') 
  * Cross-tenant — does NOT use tenantFunctionMiddleware.
  */
 const platformAdminMiddleware = createMiddleware({ type: 'function' }).server(
-  async ({ next, ...ctx }) => {
-    const request = (ctx as { request?: Request }).request
-    const supabase = await createSupabaseServerClient(
-      request?.headers.get('cookie') ?? undefined,
-    )
+  async ({ next }) => {
+    const cookieHeader = getRequestHeader('cookie')
+    const supabase = await createSupabaseServerClient(cookieHeader ?? undefined)
     const {
       data: { user },
       error: userError,
@@ -199,8 +196,8 @@ export const listPlatformHospitalsServerFn = createServerFn({ method: 'GET' })
 
     const { data: tenants, error } = await supabase
       .from('tenants')
-      .select('id, name, slug, plan_type, is_active, is_verified, inserted_at')
-      .order('inserted_at', { ascending: false })
+      .select('id, name, slug, subscription_status, created_at')
+      .order('created_at', { ascending: false })
 
     if (error) {
       throw new Error(`Failed to load hospitals: ${error.message}`)
@@ -230,10 +227,10 @@ export const listPlatformHospitalsServerFn = createServerFn({ method: 'GET' })
       id: t.id,
       name: t.name,
       slug: t.slug,
-      planType: t.plan_type,
-      isActive: t.is_active,
-      isVerified: t.is_verified,
-      insertedAt: t.inserted_at,
+      planType: t.subscription_status ?? 'active',
+      isActive: t.subscription_status !== 'inactive',
+      isVerified: true,
+      insertedAt: t.created_at ?? new Date().toISOString(),
       userCount: countByTenant[t.id] ?? 0,
     }))
 
@@ -303,7 +300,7 @@ export const getPlatformHospitalByIdServerFn = createServerFn({ method: 'GET' })
 
     const { data: tenant, error: tenantError } = await supabase
       .from('tenants')
-      .select('id, name, slug, plan_type, is_active, is_verified, inserted_at')
+      .select('id, name, slug, subscription_status, created_at')
       .eq('id', validatedId)
       .single()
 
@@ -330,10 +327,10 @@ export const getPlatformHospitalByIdServerFn = createServerFn({ method: 'GET' })
       id: tenantRow.id,
       name: tenantRow.name,
       slug: tenantRow.slug,
-      planType: tenantRow.plan_type,
-      isActive: tenantRow.is_active,
-      isVerified: tenantRow.is_verified,
-      insertedAt: tenantRow.inserted_at,
+      planType: tenantRow.subscription_status ?? 'active',
+      isActive: tenantRow.subscription_status !== 'inactive',
+      isVerified: true,
+      insertedAt: tenantRow.created_at ?? new Date().toISOString(),
       userCount,
       users: userRows.map((u) => ({
         id: u.id,
@@ -436,7 +433,7 @@ export const getPlatformOverviewServerFn = createServerFn({ method: 'GET' })
       supabase
         .from('tenants')
         .select('*', { count: 'exact', head: true })
-        .eq('is_active', true),
+        .neq('subscription_status', 'inactive'),
       supabase
         .from('profiles')
         .select('*', { count: 'exact', head: true })
@@ -449,7 +446,7 @@ export const getPlatformOverviewServerFn = createServerFn({ method: 'GET' })
     const { count: newThisMonth } = await supabase
       .from('tenants')
       .select('*', { count: 'exact', head: true })
-      .gte('inserted_at', firstOfMonth)
+      .gte('created_at', firstOfMonth)
 
     return {
       totalHospitals: totalHospitals ?? 0,

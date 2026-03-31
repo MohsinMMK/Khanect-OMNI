@@ -8,7 +8,7 @@ const mockFgaClientCheck = vi.fn()
 vi.mock('./openfga-client', () => ({
   getEffectiveMode: () => mockGetEffectiveMode(),
   isOpenFgaConfigured: () => mockIsOpenFgaConfigured(),
-  fgaClient: { check: (...args: unknown[]) => mockFgaClientCheck(...args) },
+  getFgaClient: () => ({ check: (...args: unknown[]) => mockFgaClientCheck(...args) }),
   openFgaConfig: { mode: 'shadow' },
 }))
 

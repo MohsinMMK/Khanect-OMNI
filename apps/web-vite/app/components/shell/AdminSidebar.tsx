@@ -1,6 +1,7 @@
 import { Link, useRouterState } from '@tanstack/react-router'
 import { cn } from '@khanect/ui'
 import { adminSidebarConfig } from './admin-sidebar-config'
+import { LogoutButton } from './LogoutButton'
 import type { SidebarNavItem, SidebarMatchMode } from './sidebar-config'
 
 function isRouteActive(to: string, currentPath: string, match: SidebarMatchMode): boolean {
@@ -74,6 +75,7 @@ export function AdminSidebar() {
           </span>
           <span className="text-sm font-medium truncate">My Account</span>
         </div>
+        <LogoutButton />
       </div>
     </aside>
   )

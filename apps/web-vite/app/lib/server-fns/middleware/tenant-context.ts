@@ -7,6 +7,7 @@
  */
 
 import { createMiddleware } from '@tanstack/react-start'
+import { getRequestHeader } from '@tanstack/react-start/server'
 import { redirect } from '@tanstack/react-router'
 import { createSupabaseServerClient } from '../../supabase/server'
 import { resolveEffectiveRole } from '../../auth/role-capabilities'
@@ -75,11 +76,9 @@ async function resolveTenantContextFromCookie(
  * the server-side context for downstream handlers.
  */
 export const tenantFunctionMiddleware = createMiddleware({ type: 'function' }).server(
-  async ({ next, ...ctx }) => {
-    const request = (ctx as { request?: Request }).request
-    const tenantCtx = await resolveTenantContextFromCookie(
-      request?.headers.get('cookie') ?? undefined,
-    )
+  async ({ next }) => {
+    const cookieHeader = getRequestHeader('cookie')
+    const tenantCtx = await resolveTenantContextFromCookie(cookieHeader ?? undefined)
     return next({ context: tenantCtx })
   },
 )

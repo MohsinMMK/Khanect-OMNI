@@ -13,6 +13,7 @@ import { Route as PlatformRouteImport } from './routes/_platform'
 import { Route as AuthenticatedRouteImport } from './routes/_authenticated'
 import { Route as AuthRouteImport } from './routes/_auth'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as ApiConfigRouteImport } from './routes/api.config'
 import { Route as PlatformPlatformRouteImport } from './routes/_platform.platform'
 import { Route as AuthenticatedVoiceRouteImport } from './routes/_authenticated.voice'
 import { Route as AuthenticatedProviderRouteImport } from './routes/_authenticated._provider'
@@ -75,6 +76,11 @@ const AuthRoute = AuthRouteImport.update({
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiConfigRoute = ApiConfigRouteImport.update({
+  id: '/api/config',
+  path: '/api/config',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PlatformPlatformRoute = PlatformPlatformRouteImport.update({
@@ -465,6 +471,7 @@ export interface FileRoutesByFullPath {
   '/unauthorized': typeof AuthUnauthorizedRoute
   '/voice': typeof AuthenticatedVoiceRouteWithChildren
   '/platform': typeof PlatformPlatformRouteWithChildren
+  '/api/config': typeof ApiConfigRoute
   '/consent/$id': typeof AuthConsentIdRoute
   '/ai-assistant': typeof AuthenticatedAdminAiAssistantRoute
   '/analytics': typeof AuthenticatedAdminAnalyticsRoute
@@ -509,6 +516,7 @@ export interface FileRoutesByTo {
   '/signup': typeof AuthSignupRoute
   '/unauthorized': typeof AuthUnauthorizedRoute
   '/platform': typeof PlatformPlatformRouteWithChildren
+  '/api/config': typeof ApiConfigRoute
   '/consent/$id': typeof AuthConsentIdRoute
   '/ai-assistant': typeof AuthenticatedAdminAiAssistantRoute
   '/analytics': typeof AuthenticatedAdminAnalyticsRoute
@@ -562,6 +570,7 @@ export interface FileRoutesById {
   '/_authenticated/_provider': typeof AuthenticatedProviderRouteWithChildren
   '/_authenticated/voice': typeof AuthenticatedVoiceRouteWithChildren
   '/_platform/platform': typeof PlatformPlatformRouteWithChildren
+  '/api/config': typeof ApiConfigRoute
   '/_auth/consent/$id': typeof AuthConsentIdRoute
   '/_authenticated/_admin/ai-assistant': typeof AuthenticatedAdminAiAssistantRoute
   '/_authenticated/_admin/analytics': typeof AuthenticatedAdminAnalyticsRoute
@@ -609,6 +618,7 @@ export interface FileRouteTypes {
     | '/unauthorized'
     | '/voice'
     | '/platform'
+    | '/api/config'
     | '/consent/$id'
     | '/ai-assistant'
     | '/analytics'
@@ -653,6 +663,7 @@ export interface FileRouteTypes {
     | '/signup'
     | '/unauthorized'
     | '/platform'
+    | '/api/config'
     | '/consent/$id'
     | '/ai-assistant'
     | '/analytics'
@@ -705,6 +716,7 @@ export interface FileRouteTypes {
     | '/_authenticated/_provider'
     | '/_authenticated/voice'
     | '/_platform/platform'
+    | '/api/config'
     | '/_auth/consent/$id'
     | '/_authenticated/_admin/ai-assistant'
     | '/_authenticated/_admin/analytics'
@@ -749,6 +761,7 @@ export interface RootRouteChildren {
   AuthRoute: typeof AuthRouteWithChildren
   AuthenticatedRoute: typeof AuthenticatedRouteWithChildren
   PlatformRoute: typeof PlatformRouteWithChildren
+  ApiConfigRoute: typeof ApiConfigRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -779,6 +792,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/config': {
+      id: '/api/config'
+      path: '/api/config'
+      fullPath: '/api/config'
+      preLoaderRoute: typeof ApiConfigRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_platform/platform': {
@@ -1380,6 +1400,7 @@ const rootRouteChildren: RootRouteChildren = {
   AuthRoute: AuthRouteWithChildren,
   AuthenticatedRoute: AuthenticatedRouteWithChildren,
   PlatformRoute: PlatformRouteWithChildren,
+  ApiConfigRoute: ApiConfigRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

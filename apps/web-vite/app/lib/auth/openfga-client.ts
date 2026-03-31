@@ -2,9 +2,9 @@
  * OpenFGA client singleton for web-vite.
  *
  * Follows TanStack Start server-only pattern:
- * - Client initialized once and reused
+ * - Client lazy-initialized on first use
  * - Environment-based configuration
- * - Graceful degradation when not configured
+ * - Never created when OpenFGA is not configured
  */
 
 import { OpenFgaClient, CredentialsMethod } from '@openfga/sdk'
@@ -55,28 +55,28 @@ export function isOpenFgaConfigured(): boolean {
   )
 }
 
-/**
- * Singleton OpenFGA client instance.
- *
- * Note: This client is only used when:
- * 1. OPENFGA_ENFORCEMENT_MODE !== 'disabled'
- * 2. All required config (apiUrl, storeId, authorizationModelId) is present
- */
-export const fgaClient = new OpenFgaClient({
-  apiUrl: openFgaConfig.apiUrl ?? 'http://localhost:8080',
-  storeId: openFgaConfig.storeId ?? '',
-  authorizationModelId: openFgaConfig.authorizationModelId ?? undefined,
-  credentials: openFgaConfig.apiToken
-    ? {
-        method: CredentialsMethod.ApiToken,
-        config: { token: openFgaConfig.apiToken },
-      }
-    : undefined,
-  retryParams: {
-    maxRetry: 3,
-    minWaitInMs: 250,
-  },
-})
+let _fgaClient: OpenFgaClient | null = null
+
+export function getFgaClient(): OpenFgaClient {
+  if (!_fgaClient) {
+    _fgaClient = new OpenFgaClient({
+      apiUrl: openFgaConfig.apiUrl ?? 'http://localhost:8080',
+      storeId: openFgaConfig.storeId ?? '',
+      authorizationModelId: openFgaConfig.authorizationModelId ?? undefined,
+      credentials: openFgaConfig.apiToken
+        ? {
+            method: CredentialsMethod.ApiToken,
+            config: { token: openFgaConfig.apiToken },
+          }
+        : undefined,
+      retryParams: {
+        maxRetry: 3,
+        minWaitInMs: 250,
+      },
+    })
+  }
+  return _fgaClient
+}
 
 /**
  * Get effective enforcement mode considering configuration state.
