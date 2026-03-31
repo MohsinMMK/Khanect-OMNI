@@ -7,8 +7,11 @@ export function LogoutButton() {
 
   async function handleLogout() {
     const supabase = createSupabaseBrowserClient()
-    await supabase.auth.signOut()
-    router.navigate({ to: '/login' })
+    try {
+      await supabase.auth.signOut()
+    } finally {
+      router.navigate({ to: '/login' })
+    }
   }
 
   return (

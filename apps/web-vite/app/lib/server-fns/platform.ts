@@ -13,6 +13,7 @@ import { redirect } from '@tanstack/react-router'
 import { queryOptions } from '@tanstack/react-query'
 import * as v from 'valibot'
 import { createSupabaseServerClient } from '../supabase/server'
+import type { SupabaseClient } from '@supabase/supabase-js'
 
 // ============================================================================
 // Types
@@ -129,6 +130,8 @@ export const PlatformUserListInputSchema = v.object({
   offset: v.optional(v.pipe(v.number(), v.minValue(0))),
 })
 
+const TENANT_SELECT = 'id, name, slug, subscription_status, created_at' as const
+
 function buildPageInfo(total: number, limit: number, offset: number, returned: number) {
   return {
     limit,
@@ -138,17 +141,39 @@ function buildPageInfo(total: number, limit: number, offset: number, returned: n
   }
 }
 
-function compareStrings(left: string, right: string, direction: 'asc' | 'desc') {
-  return left.localeCompare(right) * (direction === 'desc' ? -1 : 1)
+function compareValues(left: string | number | boolean, right: string | number | boolean, direction: 'asc' | 'desc') {
+  if (typeof left === 'number' && typeof right === 'number') {
+    return (left - right) * (direction === 'desc' ? -1 : 1)
+  }
+  return String(left).localeCompare(String(right)) * (direction === 'desc' ? -1 : 1)
+}
+
+function mapTenantRowToHospital(t: TenantRow, userCount: number): PlatformHospital {
+  return {
+    id: t.id,
+    name: t.name,
+    slug: t.slug,
+    planType: t.subscription_status ?? 'active',
+    isActive: t.subscription_status !== 'inactive',
+    isVerified: true,
+    insertedAt: t.created_at ?? new Date().toISOString(),
+    userCount,
+  }
 }
 
 // ============================================================================
 // Middleware
 // ============================================================================
 
+interface PlatformAdminContext {
+  userId: string
+  isSuperAdmin: true
+  supabase: SupabaseClient
+}
+
 /**
  * Middleware that verifies the current user is a super admin.
- * Cross-tenant — does NOT use tenantFunctionMiddleware.
+ * Passes the authenticated Supabase client to handlers via context.
  */
 const platformAdminMiddleware = createMiddleware({ type: 'function' }).server(
   async ({ next }) => {
@@ -159,17 +184,17 @@ const platformAdminMiddleware = createMiddleware({ type: 'function' }).server(
       error: userError,
     } = await supabase.auth.getUser()
     if (userError || !user) throw redirect({ to: '/login' as any, search: {} as any } as any)
-    
+
     const { data: profile } = await supabase
       .from('profiles')
       .select('is_super_admin')
       .eq('id', user.id)
       .single()
-    
+
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     if (!(profile as any)?.is_super_admin) throw redirect({ to: '/login' as any, search: {} as any } as any)
-    
-    return next({ context: { userId: user.id, isSuperAdmin: true } })
+
+    return next({ context: { userId: user.id, isSuperAdmin: true as const, supabase } })
   },
 )
 
@@ -183,11 +208,8 @@ const platformAdminMiddleware = createMiddleware({ type: 'function' }).server(
 export const listPlatformHospitalsServerFn = createServerFn({ method: 'GET' })
   .middleware([platformAdminMiddleware])
   .inputValidator((input: unknown) => v.parse(PlatformHospitalListInputSchema, input))
-  .handler(async ({ data, ...ctx }): Promise<PlatformHospitalListResult> => {
-    const request = (ctx as { request?: Request }).request
-    const supabase = await createSupabaseServerClient(
-      request?.headers.get('cookie') ?? undefined,
-    )
+  .handler(async ({ data, context }): Promise<PlatformHospitalListResult> => {
+    const { supabase } = context as PlatformAdminContext
     const limit = data.limit ?? 50
     const offset = data.offset ?? 0
     const search = data.search?.trim().toLowerCase() ?? ''
@@ -196,7 +218,7 @@ export const listPlatformHospitalsServerFn = createServerFn({ method: 'GET' })
 
     const { data: tenants, error } = await supabase
       .from('tenants')
-      .select('id, name, slug, subscription_status, created_at')
+      .select(TENANT_SELECT)
       .order('created_at', { ascending: false })
 
     if (error) {
@@ -223,16 +245,9 @@ export const listPlatformHospitalsServerFn = createServerFn({ method: 'GET' })
       }
     }
 
-    const hospitals = (tenants as TenantRow[]).map((t) => ({
-      id: t.id,
-      name: t.name,
-      slug: t.slug,
-      planType: t.subscription_status ?? 'active',
-      isActive: t.subscription_status !== 'inactive',
-      isVerified: true,
-      insertedAt: t.created_at ?? new Date().toISOString(),
-      userCount: countByTenant[t.id] ?? 0,
-    }))
+    const hospitals = (tenants as TenantRow[]).map((t) =>
+      mapTenantRowToHospital(t, countByTenant[t.id] ?? 0),
+    )
 
     const filteredHospitals = search
       ? hospitals.filter((hospital) =>
@@ -243,35 +258,17 @@ export const listPlatformHospitalsServerFn = createServerFn({ method: 'GET' })
       : hospitals
 
     const sortedHospitals = [...filteredHospitals].sort((a, b) => {
-      const left =
-        sortBy === 'name'
-          ? a.name
-          : sortBy === 'slug'
-            ? a.slug
-            : sortBy === 'planType'
-              ? a.planType
-              : sortBy === 'userCount'
-                ? String(a.userCount)
-                : sortBy === 'isActive'
-                  ? String(a.isActive)
-                  : sortBy === 'isVerified'
-                    ? String(a.isVerified)
-                    : a.insertedAt
-      const right =
-        sortBy === 'name'
-          ? b.name
-          : sortBy === 'slug'
-            ? b.slug
-            : sortBy === 'planType'
-              ? b.planType
-              : sortBy === 'userCount'
-                ? String(b.userCount)
-                : sortBy === 'isActive'
-                  ? String(b.isActive)
-                  : sortBy === 'isVerified'
-                    ? String(b.isVerified)
-                    : b.insertedAt
-      return compareStrings(left, right, sortDirection)
+      const getValue = (h: PlatformHospital): string | number | boolean => {
+        switch (sortBy) {
+          case 'name': return h.name
+          case 'slug': return h.slug
+          case 'planType': return h.planType
+          case 'userCount': return h.userCount
+          case 'isActive': return h.isActive ? 1 : 0
+          default: return h.insertedAt
+        }
+      }
+      return compareValues(getValue(a), getValue(b), sortDirection)
     })
 
     const pagedHospitals = sortedHospitals.slice(offset, offset + limit)
@@ -287,21 +284,14 @@ export const listPlatformHospitalsServerFn = createServerFn({ method: 'GET' })
  */
 export const getPlatformHospitalByIdServerFn = createServerFn({ method: 'GET' })
   .middleware([platformAdminMiddleware])
-  .inputValidator((input: unknown) => v.parse(v.object({ id: v.string() }), input))
-  .handler(async ({ data, ...ctx }): Promise<PlatformHospitalDetail> => {
-    const request = (ctx as { request?: Request }).request
-    const supabase = await createSupabaseServerClient(
-      request?.headers.get('cookie') ?? undefined,
-    )
-
-    // Validate UUID format
-    const uuidSchema = v.pipe(v.string(), v.uuid())
-    const validatedId = v.parse(uuidSchema, data.id)
+  .inputValidator((input: unknown) => v.parse(v.object({ id: v.pipe(v.string(), v.uuid()) }), input))
+  .handler(async ({ data, context }): Promise<PlatformHospitalDetail> => {
+    const { supabase } = context as PlatformAdminContext
 
     const { data: tenant, error: tenantError } = await supabase
       .from('tenants')
-      .select('id, name, slug, subscription_status, created_at')
-      .eq('id', validatedId)
+      .select(TENANT_SELECT)
+      .eq('id', data.id)
       .single()
 
     if (tenantError || !tenant) {
@@ -311,7 +301,7 @@ export const getPlatformHospitalByIdServerFn = createServerFn({ method: 'GET' })
     const { data: users, error: usersError } = await supabase
       .from('profiles')
       .select('id, full_name, role, is_super_admin, tenant_id')
-      .eq('tenant_id', validatedId)
+      .eq('tenant_id', data.id)
 
     if (usersError) {
       throw new Error(`Failed to load users: ${usersError.message}`)
@@ -319,19 +309,10 @@ export const getPlatformHospitalByIdServerFn = createServerFn({ method: 'GET' })
 
     const tenantRow = tenant as TenantRow
     const userRows = (users ?? []) as ProfileRow[]
-    
-    // Calculate user count
     const userCount = userRows.filter(u => !u.is_super_admin).length
 
     return {
-      id: tenantRow.id,
-      name: tenantRow.name,
-      slug: tenantRow.slug,
-      planType: tenantRow.subscription_status ?? 'active',
-      isActive: tenantRow.subscription_status !== 'inactive',
-      isVerified: true,
-      insertedAt: tenantRow.created_at ?? new Date().toISOString(),
-      userCount,
+      ...mapTenantRowToHospital(tenantRow, userCount),
       users: userRows.map((u) => ({
         id: u.id,
         fullName: u.full_name,
@@ -348,11 +329,8 @@ export const getPlatformHospitalByIdServerFn = createServerFn({ method: 'GET' })
 export const listPlatformUsersServerFn = createServerFn({ method: 'GET' })
   .middleware([platformAdminMiddleware])
   .inputValidator((input: unknown) => v.parse(PlatformUserListInputSchema, input))
-  .handler(async ({ data, ...ctx }): Promise<PlatformUserListResult> => {
-    const request = (ctx as { request?: Request }).request
-    const supabase = await createSupabaseServerClient(
-      request?.headers.get('cookie') ?? undefined,
-    )
+  .handler(async ({ data, context }): Promise<PlatformUserListResult> => {
+    const { supabase } = context as PlatformAdminContext
     const limit = data.limit ?? 50
     const offset = data.offset ?? 0
     const search = data.search?.trim().toLowerCase() ?? ''
@@ -386,23 +364,15 @@ export const listPlatformUsersServerFn = createServerFn({ method: 'GET' })
       : users
 
     const sortedUsers = [...filteredUsers].sort((a, b) => {
-      const left =
-        sortBy === 'role'
-          ? a.role ?? ''
-          : sortBy === 'tenantId'
-            ? a.tenantId ?? ''
-            : sortBy === 'isSuperAdmin'
-              ? String(a.isSuperAdmin)
-              : a.fullName ?? ''
-      const right =
-        sortBy === 'role'
-          ? b.role ?? ''
-          : sortBy === 'tenantId'
-            ? b.tenantId ?? ''
-            : sortBy === 'isSuperAdmin'
-              ? String(b.isSuperAdmin)
-              : b.fullName ?? ''
-      return compareStrings(left, right, sortDirection)
+      const getValue = (u: PlatformUser): string => {
+        switch (sortBy) {
+          case 'role': return u.role ?? ''
+          case 'tenantId': return u.tenantId ?? ''
+          case 'isSuperAdmin': return String(u.isSuperAdmin)
+          default: return u.fullName ?? ''
+        }
+      }
+      return compareValues(getValue(a), getValue(b), sortDirection)
     })
 
     const pagedUsers = sortedUsers.slice(offset, offset + limit)
@@ -418,16 +388,17 @@ export const listPlatformUsersServerFn = createServerFn({ method: 'GET' })
  */
 export const getPlatformOverviewServerFn = createServerFn({ method: 'GET' })
   .middleware([platformAdminMiddleware])
-  .handler(async (ctx): Promise<PlatformOverviewStats> => {
-    const request = (ctx as { request?: Request }).request
-    const supabase = await createSupabaseServerClient(
-      request?.headers.get('cookie') ?? undefined,
-    )
+  .handler(async ({ context }): Promise<PlatformOverviewStats> => {
+    const { supabase } = context as PlatformAdminContext
+
+    const now = new Date()
+    const firstOfMonth = new Date(now.getFullYear(), now.getMonth(), 1).toISOString()
 
     const [
       { count: totalHospitals },
       { count: activeHospitals },
       { count: totalUsers },
+      { count: newThisMonth },
     ] = await Promise.all([
       supabase.from('tenants').select('*', { count: 'exact', head: true }),
       supabase
@@ -438,15 +409,11 @@ export const getPlatformOverviewServerFn = createServerFn({ method: 'GET' })
         .from('profiles')
         .select('*', { count: 'exact', head: true })
         .eq('is_super_admin', false),
+      supabase
+        .from('tenants')
+        .select('*', { count: 'exact', head: true })
+        .gte('created_at', firstOfMonth),
     ])
-
-    const now = new Date()
-    const firstOfMonth = new Date(now.getFullYear(), now.getMonth(), 1).toISOString()
-
-    const { count: newThisMonth } = await supabase
-      .from('tenants')
-      .select('*', { count: 'exact', head: true })
-      .gte('created_at', firstOfMonth)
 
     return {
       totalHospitals: totalHospitals ?? 0,
