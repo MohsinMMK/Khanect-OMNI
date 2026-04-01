@@ -1,91 +1,91 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-const originalEnv = process.env
-const originalWindow = globalThis.window
+const originalEnv = process.env;
+const originalWindow = globalThis.window;
 
-describe('getRuntimeConfig', () => {
+describe("getRuntimeConfig", () => {
   beforeEach(() => {
-    vi.resetModules()
-    vi.restoreAllMocks()
-    process.env = { ...originalEnv }
-    delete (globalThis as { window?: Window }).window
-  })
+    vi.resetModules();
+    vi.restoreAllMocks();
+    process.env = { ...originalEnv };
+    delete (globalThis as { window?: Window }).window;
+  });
 
   afterEach(() => {
-    process.env = originalEnv
-    vi.unstubAllGlobals()
+    process.env = originalEnv;
+    vi.unstubAllGlobals();
 
     if (originalWindow) {
-      globalThis.window = originalWindow
+      globalThis.window = originalWindow;
     } else {
-      delete (globalThis as { window?: Window }).window
+      delete (globalThis as { window?: Window }).window;
     }
-  })
+  });
 
-  it('reads runtime config from the server environment during SSR', async () => {
-    process.env.SUPABASE_URL = 'https://supabase.example.co'
-    process.env.SUPABASE_ANON_KEY = 'anon-key'
-    process.env.API_URL = 'https://api.example.co'
-    process.env.SITE_URL = 'https://app.example.co'
-    process.env.LIVEKIT_URL = 'wss://livekit.example.co'
-    process.env.NODE_ENV = 'development'
+  it("reads runtime config from the server environment during SSR", async () => {
+    process.env.SUPABASE_URL = "https://supabase.example.co";
+    process.env.SUPABASE_ANON_KEY = "anon-key";
+    process.env.API_URL = "https://api.example.co";
+    process.env.SITE_URL = "https://app.example.co";
+    process.env.LIVEKIT_URL = "wss://livekit.example.co";
+    process.env.NODE_ENV = "development";
 
     const fetchSpy = vi.fn(async () => {
-      throw new Error('fetch should not run during SSR')
-    })
-    vi.stubGlobal('fetch', fetchSpy)
+      throw new Error("fetch should not run during SSR");
+    });
+    vi.stubGlobal("fetch", fetchSpy);
 
-    const { getRuntimeConfig } = await import('./runtime')
+    const { getRuntimeConfig } = await import("./runtime");
 
     await expect(getRuntimeConfig()).resolves.toEqual({
       supabase: {
-        url: 'https://supabase.example.co',
-        anonKey: 'anon-key',
+        url: "https://supabase.example.co",
+        anonKey: "anon-key",
       },
       api: {
-        url: 'https://api.example.co',
+        url: "https://api.example.co",
       },
       site: {
-        url: 'https://app.example.co',
+        url: "https://app.example.co",
       },
       livekit: {
-        url: 'wss://livekit.example.co',
+        url: "wss://livekit.example.co",
       },
-      environment: 'development',
-    })
-    expect(fetchSpy).not.toHaveBeenCalled()
-  })
+      environment: "development",
+    });
+    expect(fetchSpy).not.toHaveBeenCalled();
+  });
 
-  it('supports the documented NEXT_PUBLIC env names during SSR', async () => {
-    process.env.NEXT_PUBLIC_SUPABASE_URL = 'https://public-supabase.example.co'
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY = 'public-anon-key'
-    process.env.NEXT_PUBLIC_SITE_URL = 'https://staging.example.co'
-    process.env.VITE_LIVEKIT_WS_URL = 'wss://livekit.example.co'
-    process.env.NODE_ENV = 'production'
+  it("supports the documented NEXT_PUBLIC env names during SSR", async () => {
+    process.env.NEXT_PUBLIC_SUPABASE_URL = "https://public-supabase.example.co";
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY = "public-anon-key";
+    process.env.NEXT_PUBLIC_SITE_URL = "https://staging.example.co";
+    process.env.VITE_LIVEKIT_WS_URL = "wss://livekit.example.co";
+    process.env.NODE_ENV = "production";
 
     const fetchSpy = vi.fn(async () => {
-      throw new Error('fetch should not run during SSR')
-    })
-    vi.stubGlobal('fetch', fetchSpy)
+      throw new Error("fetch should not run during SSR");
+    });
+    vi.stubGlobal("fetch", fetchSpy);
 
-    const { getRuntimeConfig } = await import('./runtime')
+    const { getRuntimeConfig } = await import("./runtime");
 
     await expect(getRuntimeConfig()).resolves.toEqual({
       supabase: {
-        url: 'https://public-supabase.example.co',
-        anonKey: 'public-anon-key',
+        url: "https://public-supabase.example.co",
+        anonKey: "public-anon-key",
       },
       api: {
         url: null,
       },
       site: {
-        url: 'https://staging.example.co',
+        url: "https://staging.example.co",
       },
       livekit: {
-        url: 'wss://livekit.example.co',
+        url: "wss://livekit.example.co",
       },
-      environment: 'staging',
-    })
-    expect(fetchSpy).not.toHaveBeenCalled()
-  })
-})
+      environment: "staging",
+    });
+    expect(fetchSpy).not.toHaveBeenCalled();
+  });
+});

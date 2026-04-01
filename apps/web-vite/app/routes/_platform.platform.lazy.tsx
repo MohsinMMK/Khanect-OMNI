@@ -1,50 +1,48 @@
-import { createLazyFileRoute } from '@tanstack/react-router'
-import { useSuspenseQuery } from '@tanstack/react-query'
-import { platformOverviewQueryOptions } from '../lib/server-fns/platform'
-import { PlatformHospitalsTable } from '../components/tables/platform-hospitals-table'
-import { Buildings, Users, Building, TrendUp } from '@phosphor-icons/react'
+import { createLazyFileRoute } from "@tanstack/react-router";
+import { useSuspenseQuery } from "@tanstack/react-query";
+import { platformOverviewQueryOptions } from "../lib/server-fns/platform";
+import { PlatformHospitalsTable } from "../components/tables/platform-hospitals-table";
+import { Buildings, Users, Building, TrendUp } from "@phosphor-icons/react";
 
-export const Route = createLazyFileRoute('/_platform/platform')({
+export const Route = createLazyFileRoute("/_platform/platform")({
   component: PlatformOverviewPage,
-})
+});
 
 function PlatformOverviewPage() {
-  const { data: stats } = useSuspenseQuery(platformOverviewQueryOptions)
+  const { data: stats } = useSuspenseQuery(platformOverviewQueryOptions);
 
   const statCards = [
     {
-      title: 'Total Hospitals',
+      title: "Total Hospitals",
       value: stats.totalHospitals,
       icon: Buildings,
-      description: 'Across all tenants',
+      description: "Across all tenants",
     },
     {
-      title: 'Active Hospitals',
+      title: "Active Hospitals",
       value: stats.activeHospitals,
       icon: Building,
-      description: 'Currently operational',
+      description: "Currently operational",
     },
     {
-      title: 'Total Users',
+      title: "Total Users",
       value: stats.totalUsers,
       icon: Users,
-      description: 'Non-admin users',
+      description: "Non-admin users",
     },
     {
-      title: 'New This Month',
+      title: "New This Month",
       value: stats.newThisMonth,
       icon: TrendUp,
-      description: 'Hospitals added',
+      description: "Hospitals added",
     },
-  ]
+  ];
 
   return (
     <div className="flex flex-col gap-6 p-6">
       <div>
         <h1 className="text-2xl font-semibold tracking-tight">Platform Overview</h1>
-        <p className="text-muted-foreground mt-1">
-          Cross-tenant statistics and system health
-        </p>
+        <p className="text-muted-foreground mt-1">Cross-tenant statistics and system health</p>
       </div>
 
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
@@ -92,5 +90,5 @@ function PlatformOverviewPage() {
         </div>
       </div>
     </div>
-  )
+  );
 }

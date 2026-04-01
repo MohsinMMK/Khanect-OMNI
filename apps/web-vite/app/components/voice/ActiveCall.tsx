@@ -1,66 +1,66 @@
-import { useEffect } from 'react'
-import { LiveKitRoom, useRoomContext } from '@livekit/components-react'
-import { RoomEvent } from 'livekit-client'
-import type { VoiceCallState } from '../../lib/livekit/types'
+import { useEffect } from "react";
+import { LiveKitRoom, useRoomContext } from "@livekit/components-react";
+import { RoomEvent } from "livekit-client";
+import type { VoiceCallState } from "../../lib/livekit/types";
 
 interface ActiveCallProps {
-  token: string
-  wsUrl: string
-  agentStatus: VoiceCallState['agentStatus']
-  muted: boolean
-  onDisconnected: () => void
-  onAgentStatusChange: (status: VoiceCallState['agentStatus']) => void
+  token: string;
+  wsUrl: string;
+  agentStatus: VoiceCallState["agentStatus"];
+  muted: boolean;
+  onDisconnected: () => void;
+  onAgentStatusChange: (status: VoiceCallState["agentStatus"]) => void;
 }
 
-function AgentStatusIndicator({ status }: { status: VoiceCallState['agentStatus'] }) {
+function AgentStatusIndicator({ status }: { status: VoiceCallState["agentStatus"] }) {
   const statusConfig = {
-    connecting: { color: 'bg-yellow-400', text: 'Connecting...' },
-    listening: { color: 'bg-green-400', text: 'Listening' },
-    thinking: { color: 'bg-blue-400', text: 'Thinking...' },
-    speaking: { color: 'bg-purple-400', text: 'Speaking' },
-    ended: { color: 'bg-gray-400', text: 'Ended' },
-  }
+    connecting: { color: "bg-yellow-400", text: "Connecting..." },
+    listening: { color: "bg-green-400", text: "Listening" },
+    thinking: { color: "bg-blue-400", text: "Thinking..." },
+    speaking: { color: "bg-purple-400", text: "Speaking" },
+    ended: { color: "bg-gray-400", text: "Ended" },
+  };
 
-  const config = statusConfig[status]
+  const config = statusConfig[status];
 
   return (
     <div className="flex items-center gap-2">
       <span className={`w-3 h-3 rounded-full animate-pulse ${config.color}`} />
       <span className="text-sm text-gray-600">{config.text}</span>
     </div>
-  )
+  );
 }
 
 function RoomEventHandler({
   onAgentStatusChange,
 }: {
-  onAgentStatusChange: (status: VoiceCallState['agentStatus']) => void
+  onAgentStatusChange: (status: VoiceCallState["agentStatus"]) => void;
 }) {
-  const room = useRoomContext()
+  const room = useRoomContext();
 
   useEffect(() => {
     // Listen for agent state changes via data messages
     const handleDataReceived = (payload: Uint8Array, participant?: { identity: string }) => {
-      if (participant?.identity?.includes('agent')) {
+      if (participant?.identity?.includes("agent")) {
         try {
-          const data = JSON.parse(new TextDecoder().decode(payload))
-          if (data.type === 'agent-status') {
-            onAgentStatusChange(data.status)
+          const data = JSON.parse(new TextDecoder().decode(payload));
+          if (data.type === "agent-status") {
+            onAgentStatusChange(data.status);
           }
         } catch {
           // Ignore invalid data
         }
       }
-    }
+    };
 
-    room.on(RoomEvent.DataReceived, handleDataReceived)
+    room.on(RoomEvent.DataReceived, handleDataReceived);
 
     return () => {
-      room.off(RoomEvent.DataReceived, handleDataReceived)
-    }
-  }, [room, onAgentStatusChange])
+      room.off(RoomEvent.DataReceived, handleDataReceived);
+    };
+  }, [room, onAgentStatusChange]);
 
-  return null
+  return null;
 }
 
 export function ActiveCall({
@@ -86,5 +86,5 @@ export function ActiveCall({
         {/* Audio visualizer or avatar would go here */}
       </div>
     </LiveKitRoom>
-  )
+  );
 }

@@ -1,93 +1,93 @@
-import { useState, useEffect } from 'react'
-import { Link, useNavigate, createLazyFileRoute } from '@tanstack/react-router'
-import { Eye, EyeSlash, CircleNotch } from '@phosphor-icons/react'
-import * as v from 'valibot'
-import { createSupabaseBrowserClient } from '../lib/supabase/client'
+import { useState, useEffect } from "react";
+import { Link, useNavigate, createLazyFileRoute } from "@tanstack/react-router";
+import { Eye, EyeSlash, CircleNotch } from "@phosphor-icons/react";
+import * as v from "valibot";
+import { createSupabaseBrowserClient } from "../lib/supabase/client";
 
 // Simple Valibot schema for form validation
 const signupSchema = v.object({
-  fullName: v.pipe(v.string(), v.minLength(2, 'Full name must be at least 2 characters')),
-  email: v.pipe(v.string(), v.minLength(1, 'Email is required'), v.email('Enter a valid email')),
-  password: v.pipe(v.string(), v.minLength(6, 'Password must be at least 6 characters')),
-  tenantId: v.pipe(v.string(), v.minLength(1, 'Please select an organization')),
-})
+  fullName: v.pipe(v.string(), v.minLength(2, "Full name must be at least 2 characters")),
+  email: v.pipe(v.string(), v.minLength(1, "Email is required"), v.email("Enter a valid email")),
+  password: v.pipe(v.string(), v.minLength(6, "Password must be at least 6 characters")),
+  tenantId: v.pipe(v.string(), v.minLength(1, "Please select an organization")),
+});
 
 interface ActiveTenant {
-  id: string
-  name: string
+  id: string;
+  name: string;
 }
 
-export const Route = createLazyFileRoute('/_auth/signup')({
+export const Route = createLazyFileRoute("/_auth/signup")({
   component: SignupPage,
-})
+});
 
 function SignupPage() {
-  const [showPassword, setShowPassword] = useState(false)
-  const [serverError, setServerError] = useState<string | null>(null)
-  const [tenants, setTenants] = useState<ActiveTenant[]>([])
-  const [tenantsLoading, setTenantsLoading] = useState(true)
-  const [tenantsError, setTenantsError] = useState<string | null>(null)
-  const [isSubmitting, setIsSubmitting] = useState(false)
-  const [selectedTenant, setSelectedTenant] = useState('')
-  const navigate = useNavigate()
+  const [showPassword, setShowPassword] = useState(false);
+  const [serverError, setServerError] = useState<string | null>(null);
+  const [tenants, setTenants] = useState<ActiveTenant[]>([]);
+  const [tenantsLoading, setTenantsLoading] = useState(true);
+  const [tenantsError, setTenantsError] = useState<string | null>(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [selectedTenant, setSelectedTenant] = useState("");
+  const navigate = useNavigate();
 
   // Load active tenants on mount
   useEffect(() => {
-    let mounted = true
+    let mounted = true;
 
     async function loadTenants() {
       try {
-        const supabase = createSupabaseBrowserClient()
+        const supabase = createSupabaseBrowserClient();
         const { data, error } = await supabase
-          .from('tenants')
-          .select('id, name')
-          .eq('is_active', true)
-          .order('name')
+          .from("tenants")
+          .select("id, name")
+          .eq("is_active", true)
+          .order("name");
 
-        if (error) throw error
-        
-        if (!mounted) return
-        const activeTenants = (data ?? []) as ActiveTenant[]
-        setTenants(activeTenants)
+        if (error) throw error;
+
+        if (!mounted) return;
+        const activeTenants = (data ?? []) as ActiveTenant[];
+        setTenants(activeTenants);
         if (activeTenants.length === 1) {
-          setSelectedTenant(activeTenants[0].id)
+          setSelectedTenant(activeTenants[0].id);
         }
       } catch (err) {
-        if (!mounted) return
-        setTenantsError(err instanceof Error ? err.message : 'Failed to load organizations')
+        if (!mounted) return;
+        setTenantsError(err instanceof Error ? err.message : "Failed to load organizations");
       } finally {
-        if (mounted) setTenantsLoading(false)
+        if (mounted) setTenantsLoading(false);
       }
     }
 
-    void loadTenants()
+    void loadTenants();
     return () => {
-      mounted = false
-    }
-  }, [])
+      mounted = false;
+    };
+  }, []);
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
-    e.preventDefault()
-    setServerError(null)
-    setIsSubmitting(true)
+    e.preventDefault();
+    setServerError(null);
+    setIsSubmitting(true);
 
-    const formData = new FormData(e.currentTarget)
-    const fullName = formData.get('fullName') as string
-    const email = formData.get('email') as string
-    const password = formData.get('password') as string
-    const tenantId = selectedTenant
+    const formData = new FormData(e.currentTarget);
+    const fullName = formData.get("fullName") as string;
+    const email = formData.get("email") as string;
+    const password = formData.get("password") as string;
+    const tenantId = selectedTenant;
 
     // Client-side validation
-    const result = v.safeParse(signupSchema, { fullName, email, password, tenantId })
+    const result = v.safeParse(signupSchema, { fullName, email, password, tenantId });
     if (!result.success) {
-      setServerError(result.issues[0]?.message || 'Invalid input')
-      setIsSubmitting(false)
-      return
+      setServerError(result.issues[0]?.message || "Invalid input");
+      setIsSubmitting(false);
+      return;
     }
 
     try {
-      const supabase = createSupabaseBrowserClient()
-      
+      const supabase = createSupabaseBrowserClient();
+
       const { error } = await supabase.auth.signUp({
         email,
         password,
@@ -98,17 +98,21 @@ function SignupPage() {
           },
           emailRedirectTo: `${window.location.origin}/auth/callback`,
         },
-      })
+      });
 
       if (error) {
-        throw error
+        throw error;
       }
 
-      navigate({ to: '/login' as any, search: { message: 'Check your email to confirm your account' } as any, params: {} as any } as any)
+      navigate({
+        to: "/login" as any,
+        search: { message: "Check your email to confirm your account" } as any,
+        params: {} as any,
+      } as any);
     } catch (err) {
-      setServerError(err instanceof Error ? err.message : 'Unable to create account')
+      setServerError(err instanceof Error ? err.message : "Unable to create account");
     } finally {
-      setIsSubmitting(false)
+      setIsSubmitting(false);
     }
   }
 
@@ -174,7 +178,7 @@ function SignupPage() {
             <input
               id="password"
               name="password"
-              type={showPassword ? 'text' : 'password'}
+              type={showPassword ? "text" : "password"}
               placeholder="Enter your password"
               autoComplete="new-password"
               required
@@ -184,7 +188,7 @@ function SignupPage() {
               type="button"
               onClick={() => setShowPassword((v) => !v)}
               className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
-              aria-label={showPassword ? 'Hide password' : 'Show password'}
+              aria-label={showPassword ? "Hide password" : "Show password"}
             >
               {showPassword ? <EyeSlash size={16} /> : <Eye size={16} />}
             </button>
@@ -216,7 +220,9 @@ function SignupPage() {
             </select>
           )}
           {!tenantsLoading && !tenantsError && tenants.length === 0 && (
-            <p className="text-xs text-destructive">No active organizations available for signup.</p>
+            <p className="text-xs text-destructive">
+              No active organizations available for signup.
+            </p>
           )}
         </div>
 
@@ -231,7 +237,7 @@ function SignupPage() {
               Creating account…
             </>
           ) : (
-            'Sign Up'
+            "Sign Up"
           )}
         </button>
       </form>
@@ -246,9 +252,9 @@ function SignupPage() {
       </div>
 
       <p className="text-center text-sm text-muted-foreground">
-        Already have an account?{' '}
+        Already have an account?{" "}
         <Link
-          to={'/login' as any}
+          to={"/login" as any}
           search={{} as any}
           className="font-semibold text-foreground hover:text-foreground/80 transition-colors"
         >
@@ -256,5 +262,5 @@ function SignupPage() {
         </Link>
       </p>
     </div>
-  )
+  );
 }

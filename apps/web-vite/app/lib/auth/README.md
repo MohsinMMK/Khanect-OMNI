@@ -9,53 +9,55 @@ This module provides ReBAC (Relationship-Based Access Control) authorization usi
 ### Adding Authorization to a Server Function
 
 ```typescript
-import { createServerFn } from '@tanstack/react-start'
-import { tenantFunctionMiddleware } from '../middleware/tenant-context'
-import { createAuthorizationMiddleware } from '../middleware/authorization'
+import { createServerFn } from "@tanstack/react-start";
+import { tenantFunctionMiddleware } from "../middleware/tenant-context";
+import { createAuthorizationMiddleware } from "../middleware/authorization";
 
 // Tenant-level authorization (e.g., list patients)
-export const listPatientsServerFn = createServerFn({ method: 'GET' })
+export const listPatientsServerFn = createServerFn({ method: "GET" })
   .middleware([
     tenantFunctionMiddleware,
     createAuthorizationMiddleware({
-      action: 'patient.read',
-      getResource: () => ({ type: 'tenant', id: '' }),
+      action: "patient.read",
+      getResource: () => ({ type: "tenant", id: "" }),
     }),
   ])
   .handler(async ({ context }) => {
     // Handler only runs if authorized
-  })
+  });
 
 // Resource-level authorization (e.g., get specific patient)
-export const getPatientServerFn = createServerFn({ method: 'GET' })
+export const getPatientServerFn = createServerFn({ method: "GET" })
   .middleware([tenantFunctionMiddleware])
   .handler(async ({ context, data }) => {
     const decision = await checkAuthorization({
       userId: context.userId,
       tenantId: context.tenantId,
-      action: 'patient.read',
-      resource: { type: 'patient', id: data.id },
-    })
-    
+      action: "patient.read",
+      resource: { type: "patient", id: data.id },
+    });
+
     if (!decision.allowed) {
-      throw new Error(JSON.stringify({
-        type: 'authorization_denied',
-        action: 'patient.read',
-        resource: { type: 'patient', id: data.id },
-      }))
+      throw new Error(
+        JSON.stringify({
+          type: "authorization_denied",
+          action: "patient.read",
+          resource: { type: "patient", id: data.id },
+        }),
+      );
     }
-    
+
     // Fetch data...
-  })
+  });
 ```
 
 ## Enforcement Modes
 
-| Mode | Behavior | Use Case |
-|------|----------|----------|
-| `disabled` | Always allow, skip OpenFGA calls | Local dev without OpenFGA server |
-| `shadow` | Check OpenFGA but always allow, log mismatches | Migration phase - validate tuples |
-| `enforce` | Deny if OpenFGA returns false | Production with full tuple coverage |
+| Mode       | Behavior                                       | Use Case                            |
+| ---------- | ---------------------------------------------- | ----------------------------------- |
+| `disabled` | Always allow, skip OpenFGA calls               | Local dev without OpenFGA server    |
+| `shadow`   | Check OpenFGA but always allow, log mismatches | Migration phase - validate tuples   |
+| `enforce`  | Deny if OpenFGA returns false                  | Production with full tuple coverage |
 
 Set via `OPENFGA_ENFORCEMENT_MODE` environment variable. Default: `shadow`
 
@@ -143,6 +145,7 @@ Analyze Logs for tuple gaps
 ```
 
 Check logs for `wouldDeny: true` to find missing tuples:
+
 ```json
 {"type":"openfga_authorization","wouldDeny":true,"action":"patient.read",...}
 ```
@@ -180,6 +183,7 @@ pnpm --filter @khanect/web-vite run typecheck
 ### "openfga_not_configured" in enforce mode
 
 Check that all required environment variables are set:
+
 - OPENFGA_API_URL
 - OPENFGA_STORE_ID
 - OPENFGA_AUTHORIZATION_MODEL_ID
@@ -187,6 +191,7 @@ Check that all required environment variables are set:
 ### Authorization denied unexpectedly
 
 Check OpenFGA tuples:
+
 ```bash
 # List tuples for a user
 curl -X POST $OPENFGA_API_URL/stores/$OPENFGA_STORE_ID/read \

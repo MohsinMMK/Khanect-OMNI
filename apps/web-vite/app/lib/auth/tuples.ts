@@ -4,123 +4,117 @@
  * Maps domain actions to OpenFGA tuple keys per authorization-model.fga
  */
 
-import type { AuthorizationAction, AuthorizationInput } from './types'
+import type { AuthorizationAction, AuthorizationInput } from "./types";
 
 export interface TupleKey {
-  user: string
-  relation: string
-  object: string
+  user: string;
+  relation: string;
+  object: string;
 }
 
 function toUserObject(userId: string): string {
-  return `user:${userId}`
+  return `user:${userId}`;
 }
 
 function toTenantObject(tenantId: string): string {
-  return `tenant:${tenantId}`
+  return `tenant:${tenantId}`;
 }
 
 function toPatientObject(patientId: string): string {
-  return `patient:${patientId}`
+  return `patient:${patientId}`;
 }
 
 function toAppointmentObject(appointmentId: string): string {
-  return `appointment:${appointmentId}`
+  return `appointment:${appointmentId}`;
 }
 
-function requireResourceId(
-  value: string | undefined,
-  resource: 'patient' | 'appointment'
-): string {
-  const normalized = value?.trim()
+function requireResourceId(value: string | undefined, resource: "patient" | "appointment"): string {
+  const normalized = value?.trim();
   if (!normalized) {
-    throw new Error(`${resource}_id_required`)
+    throw new Error(`${resource}_id_required`);
   }
-  return normalized
+  return normalized;
 }
 
 /**
  * Build the primary tuple key for an authorization check.
  */
-export function buildCheckTuple(
-  action: AuthorizationAction,
-  input: AuthorizationInput
-): TupleKey {
-  const user = toUserObject(input.userId)
-  const tenant = toTenantObject(input.tenantId)
+export function buildCheckTuple(action: AuthorizationAction, input: AuthorizationInput): TupleKey {
+  const user = toUserObject(input.userId);
+  const tenant = toTenantObject(input.tenantId);
 
   switch (action) {
-    case 'patient.read':
+    case "patient.read":
       return {
         user,
-        relation: input.resource.id ? 'can_read' : 'can_read_patient',
+        relation: input.resource.id ? "can_read" : "can_read_patient",
         object: input.resource.id
-          ? toPatientObject(requireResourceId(input.resource.id, 'patient'))
+          ? toPatientObject(requireResourceId(input.resource.id, "patient"))
           : tenant,
-      }
+      };
 
-    case 'patient.register':
+    case "patient.register":
       return {
         user,
-        relation: 'can_register_patient',
+        relation: "can_register_patient",
         object: tenant,
-      }
+      };
 
-    case 'patient.edit_profile':
+    case "patient.edit_profile":
       return {
         user,
-        relation: 'can_update_profile',
-        object: toPatientObject(requireResourceId(input.resource.id, 'patient')),
-      }
+        relation: "can_update_profile",
+        object: toPatientObject(requireResourceId(input.resource.id, "patient")),
+      };
 
-    case 'patient.edit_clinical':
+    case "patient.edit_clinical":
       return {
         user,
-        relation: 'can_edit_clinical',
-        object: toPatientObject(requireResourceId(input.resource.id, 'patient')),
-      }
+        relation: "can_edit_clinical",
+        object: toPatientObject(requireResourceId(input.resource.id, "patient")),
+      };
 
-    case 'appointment.book':
+    case "appointment.book":
       return input.resource.id && input.isPatientSelf
         ? {
             user,
-            relation: 'can_book_appointment',
-            object: toPatientObject(requireResourceId(input.resource.id, 'patient')),
+            relation: "can_book_appointment",
+            object: toPatientObject(requireResourceId(input.resource.id, "patient")),
           }
         : {
             user,
-            relation: 'can_book_appointment',
+            relation: "can_book_appointment",
             object: tenant,
-          }
+          };
 
-    case 'appointment.update':
+    case "appointment.update":
       return {
         user,
-        relation: 'can_update',
-        object: toAppointmentObject(requireResourceId(input.appointmentId, 'appointment')),
-      }
+        relation: "can_update",
+        object: toAppointmentObject(requireResourceId(input.appointmentId, "appointment")),
+      };
 
-    case 'report.upload':
+    case "report.upload":
       return {
         user,
-        relation: 'can_upload_report',
+        relation: "can_upload_report",
         object: tenant,
-      }
+      };
 
-    case 'scan.lookup':
+    case "scan.lookup":
       return {
         user,
-        relation: 'can_scan_patient',
+        relation: "can_scan_patient",
         object: tenant,
-      }
+      };
 
     default:
       // Fallback to basic membership check
       return {
         user,
-        relation: 'member',
+        relation: "member",
         object: tenant,
-      }
+      };
   }
 }
 
@@ -131,17 +125,17 @@ export function buildCheckTuple(
  * not persisted to the OpenFGA store.
  */
 export function buildContextualTuples(input: AuthorizationInput): TupleKey[] {
-  const userObject = toUserObject(input.userId)
-  const tuples: TupleKey[] = []
+  const userObject = toUserObject(input.userId);
+  const tuples: TupleKey[] = [];
 
   // Patient self-access contextual tuple
-  if (input.resource.type === 'patient' && input.resource.id && input.isPatientSelf) {
+  if (input.resource.type === "patient" && input.resource.id && input.isPatientSelf) {
     tuples.push({
       user: userObject,
-      relation: 'self_user',
+      relation: "self_user",
       object: toPatientObject(input.resource.id),
-    })
+    });
   }
 
-  return tuples
+  return tuples;
 }

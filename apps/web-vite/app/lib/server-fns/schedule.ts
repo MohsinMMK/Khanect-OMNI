@@ -7,68 +7,68 @@
  * underlying server/schedule-data layer.
  */
 
-import { createServerFn } from '@tanstack/react-start'
-import * as v from 'valibot'
+import { createServerFn } from "@tanstack/react-start";
+import * as v from "valibot";
 import {
   ScheduleWindowInputSchema,
   ScheduleSetStatusInputSchema,
   type ScheduleFormOptions,
-} from '@khanect/data-layer'
-import { tenantFunctionMiddleware, type TenantFunctionContext } from './middleware/tenant-context'
-import { auditMutationMiddleware } from './middleware/audit'
+} from "@khanect/data-layer";
+import { tenantFunctionMiddleware, type TenantFunctionContext } from "./middleware/tenant-context";
+import { auditMutationMiddleware } from "./middleware/audit";
 import {
   fetchTenantScheduleWindow,
   fetchTenantScheduleFormOptions,
   setTenantScheduleEventStatus,
   type ScheduleWindowResult,
-} from '../server/schedule-data'
+} from "../server/schedule-data";
 
 /**
  * Server function that returns schedule events for a time window.
  * Tenant is resolved from middleware — not trusted from input.
  */
-export const listScheduleWindowServerFn = createServerFn({ method: 'GET' })
+export const listScheduleWindowServerFn = createServerFn({ method: "GET" })
   .middleware([tenantFunctionMiddleware])
   .inputValidator((input: unknown) => v.parse(ScheduleWindowInputSchema, input))
   .handler(async ({ context, data }): Promise<ScheduleWindowResult> => {
-    const ctx = context as TenantFunctionContext
+    const ctx = context as TenantFunctionContext;
     return fetchTenantScheduleWindow({
       tenantId: ctx.tenantId,
       profileId: ctx.userId,
       role: ctx.role,
       input: data,
-    })
-  })
+    });
+  });
 
 /**
  * Server function that returns patient/provider options for schedule forms.
  * Tenant is resolved from middleware.
  */
-export const listScheduleFormOptionsServerFn = createServerFn({ method: 'GET' })
+export const listScheduleFormOptionsServerFn = createServerFn({ method: "GET" })
   .middleware([tenantFunctionMiddleware])
   .handler(async ({ context }): Promise<ScheduleFormOptions> => {
-    const ctx = context as TenantFunctionContext
-    const result = await fetchTenantScheduleFormOptions(ctx.tenantId)
+    const ctx = context as TenantFunctionContext;
+    const result = await fetchTenantScheduleFormOptions(ctx.tenantId);
     return {
       patients: result.patients,
       providers: result.providers,
       warning: result.warning ?? undefined,
-    }
-  })
+    };
+  });
 
 /**
  * Server function that updates a schedule event's status.
  * Uses audit middleware and applies explicit tenant_id filter in the data layer.
  */
-export const setScheduleEventStatusServerFn = createServerFn({ method: 'POST' })
+export const setScheduleEventStatusServerFn = createServerFn({ method: "POST" })
   .middleware([tenantFunctionMiddleware, auditMutationMiddleware])
   .inputValidator((input: unknown) => v.parse(ScheduleSetStatusInputSchema, input))
   .handler(async ({ context, data }): Promise<{ success: true }> => {
-    const ctx = context as TenantFunctionContext
+    const ctx = context as TenantFunctionContext;
     await setTenantScheduleEventStatus({
       tenantId: ctx.tenantId,
       id: data.id,
       status: data.status,
-    })
-    return { success: true }
-  })
+    });
+    return { success: true };
+  });

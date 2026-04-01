@@ -1,1 +1,1 @@
-export { Route } from './routes/__root'
+export { Route } from "./routes/__root";

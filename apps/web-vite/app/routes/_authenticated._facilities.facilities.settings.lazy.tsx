@@ -1,38 +1,28 @@
-import { createLazyFileRoute } from '@tanstack/react-router'
-import { 
-  Bell, 
-  Moon, 
-  Shield, 
-  DeviceMobile, 
-  User, 
-  Globe,
-  FloppyDisk
-} from '@phosphor-icons/react'
-import { useState } from 'react'
+import { createLazyFileRoute } from "@tanstack/react-router";
+import { Bell, Moon, Shield, DeviceMobile, User, Globe, FloppyDisk } from "@phosphor-icons/react";
+import { useState } from "react";
 
-export const Route = createLazyFileRoute('/_authenticated/_facilities/facilities/settings')({
+export const Route = createLazyFileRoute("/_authenticated/_facilities/facilities/settings")({
   component: FacilitiesSettingsPage,
-})
+});
 
 function FacilitiesSettingsPage() {
   const [notifications, setNotifications] = useState({
     push: true,
     email: false,
     sms: true,
-  })
+  });
 
   const [preferences, setPreferences] = useState({
     darkMode: false,
     compactView: false,
-  })
+  });
 
   return (
     <div className="p-6 space-y-6">
       <div>
         <h1 className="text-2xl font-semibold tracking-tight">Settings</h1>
-        <p className="text-muted-foreground mt-1">
-          Manage your preferences and account settings
-        </p>
+        <p className="text-muted-foreground mt-1">Manage your preferences and account settings</p>
       </div>
 
       <div className="space-y-6 max-w-2xl">
@@ -48,7 +38,7 @@ function FacilitiesSettingsPage() {
               <input
                 type="checkbox"
                 checked={notifications.push}
-                onChange={(e) => setNotifications(p => ({ ...p, push: e.target.checked }))}
+                onChange={(e) => setNotifications((p) => ({ ...p, push: e.target.checked }))}
                 className="rounded border-gray-300"
               />
             </label>
@@ -57,7 +47,7 @@ function FacilitiesSettingsPage() {
               <input
                 type="checkbox"
                 checked={notifications.email}
-                onChange={(e) => setNotifications(p => ({ ...p, email: e.target.checked }))}
+                onChange={(e) => setNotifications((p) => ({ ...p, email: e.target.checked }))}
                 className="rounded border-gray-300"
               />
             </label>
@@ -66,7 +56,7 @@ function FacilitiesSettingsPage() {
               <input
                 type="checkbox"
                 checked={notifications.sms}
-                onChange={(e) => setNotifications(p => ({ ...p, sms: e.target.checked }))}
+                onChange={(e) => setNotifications((p) => ({ ...p, sms: e.target.checked }))}
                 className="rounded border-gray-300"
               />
             </label>
@@ -85,7 +75,7 @@ function FacilitiesSettingsPage() {
               <input
                 type="checkbox"
                 checked={preferences.darkMode}
-                onChange={(e) => setPreferences(p => ({ ...p, darkMode: e.target.checked }))}
+                onChange={(e) => setPreferences((p) => ({ ...p, darkMode: e.target.checked }))}
                 className="rounded border-gray-300"
               />
             </label>
@@ -94,7 +84,7 @@ function FacilitiesSettingsPage() {
               <input
                 type="checkbox"
                 checked={preferences.compactView}
-                onChange={(e) => setPreferences(p => ({ ...p, compactView: e.target.checked }))}
+                onChange={(e) => setPreferences((p) => ({ ...p, compactView: e.target.checked }))}
                 className="rounded border-gray-300"
               />
             </label>
@@ -132,5 +122,5 @@ function FacilitiesSettingsPage() {
         </div>
       </div>
     </div>
-  )
+  );
 }

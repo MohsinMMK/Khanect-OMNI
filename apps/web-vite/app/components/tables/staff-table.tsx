@@ -1,5 +1,5 @@
-import * as React from 'react'
-import { useSuspenseQuery } from '@tanstack/react-query'
+import * as React from "react";
+import { useSuspenseQuery } from "@tanstack/react-query";
 import {
   flexRender,
   getCoreRowModel,
@@ -9,100 +9,81 @@ import {
   type RowSelectionState,
   type SortingState,
   type Updater,
-} from '@tanstack/react-table'
-import {
-  type StaffListInput,
-  staffListQueryOptions,
-} from '@khanect/data-layer'
-import { createWebRuntime } from '../../lib/data-layer/runtime'
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from '@khanect/ui'
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from '@khanect/ui'
-import { cn } from '@khanect/ui'
+} from "@tanstack/react-table";
+import { type StaffListInput, staffListQueryOptions } from "@khanect/data-layer";
+import { createWebRuntime } from "../../lib/data-layer/runtime";
+import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@khanect/ui";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@khanect/ui";
+import { cn } from "@khanect/ui";
 
-const webRuntime = createWebRuntime()
-const DEFAULT_PAGE_SIZE = 25
+const webRuntime = createWebRuntime();
+const DEFAULT_PAGE_SIZE = 25;
 
 function resolveUpdater<T>(updater: Updater<T>, previous: T): T {
-  return typeof updater === 'function' ? (updater as (value: T) => T)(previous) : updater
+  return typeof updater === "function" ? (updater as (value: T) => T)(previous) : updater;
 }
 
 function displayName(firstName: string, lastName: string) {
-  return `${firstName} ${lastName}`.trim()
+  return `${firstName} ${lastName}`.trim();
 }
 
 function formatDate(value: string) {
   return new Date(value).toLocaleDateString([], {
-    year: 'numeric',
-    month: 'short',
-    day: 'numeric',
-  })
+    year: "numeric",
+    month: "short",
+    day: "numeric",
+  });
 }
 
 export function StaffTable() {
-  const [search, setSearch] = React.useState('')
-  const [sorting, setSorting] = React.useState<SortingState>([
-    { id: 'name', desc: false },
-  ])
+  const [search, setSearch] = React.useState("");
+  const [sorting, setSorting] = React.useState<SortingState>([{ id: "name", desc: false }]);
   const [pagination, setPagination] = React.useState<PaginationState>({
     pageIndex: 0,
     pageSize: DEFAULT_PAGE_SIZE,
-  })
-  const [rowSelection, setRowSelection] = React.useState<RowSelectionState>({})
-  const [roleFilter, setRoleFilter] = React.useState('')
-  const [overrideFilter, setOverrideFilter] = React.useState<'all' | 'set' | 'empty'>('all')
-  const [expandedId, setExpandedId] = React.useState<string | null>(null)
+  });
+  const [rowSelection, setRowSelection] = React.useState<RowSelectionState>({});
+  const [roleFilter, setRoleFilter] = React.useState("");
+  const [overrideFilter, setOverrideFilter] = React.useState<"all" | "set" | "empty">("all");
+  const [expandedId, setExpandedId] = React.useState<string | null>(null);
 
   const input = React.useMemo<StaffListInput>(() => {
-    const sort = sorting[0]
+    const sort = sorting[0];
     return {
       search: search.trim() || undefined,
-      sortBy: (sort?.id as StaffListInput['sortBy']) ?? 'name',
-      sortDirection: sort?.desc ? 'desc' : 'asc',
+      sortBy: (sort?.id as StaffListInput["sortBy"]) ?? "name",
+      sortDirection: sort?.desc ? "desc" : "asc",
       limit: pagination.pageSize,
       offset: pagination.pageIndex * pagination.pageSize,
-    }
-  }, [pagination.pageIndex, pagination.pageSize, search, sorting])
+    };
+  }, [pagination.pageIndex, pagination.pageSize, search, sorting]);
 
-  const { data } = useSuspenseQuery(staffListQueryOptions(webRuntime, input))
+  const { data } = useSuspenseQuery(staffListQueryOptions(webRuntime, input));
   const visibleRows = React.useMemo(
     () =>
       data.staff.filter((member) => {
         const roleMatches = roleFilter
           ? member.role.toLowerCase().includes(roleFilter.toLowerCase())
-          : true
+          : true;
         const overrideMatches =
-          overrideFilter === 'all'
+          overrideFilter === "all"
             ? true
-            : overrideFilter === 'set'
+            : overrideFilter === "set"
               ? Boolean(member.role_override)
-              : !member.role_override
-        return roleMatches && overrideMatches
+              : !member.role_override;
+        return roleMatches && overrideMatches;
       }),
     [data.staff, overrideFilter, roleFilter],
-  )
+  );
 
   React.useEffect(() => {
-    setPagination((current) => (current.pageIndex === 0 ? current : { ...current, pageIndex: 0 }))
-  }, [search, sorting])
+    setPagination((current) => (current.pageIndex === 0 ? current : { ...current, pageIndex: 0 }));
+  }, [search, sorting]);
 
   const columns = React.useMemo<ColumnDef<(typeof data.staff)[number]>[]>(
     () => [
       {
-        id: 'select',
+        id: "select",
         header: ({ table }) => (
           <input
             type="checkbox"
@@ -110,7 +91,7 @@ export function StaffTable() {
             checked={table.getIsAllPageRowsSelected()}
             ref={(element) => {
               if (element) {
-                element.indeterminate = table.getIsSomePageRowsSelected()
+                element.indeterminate = table.getIsSomePageRowsSelected();
               }
             }}
             onChange={table.getToggleAllPageRowsSelectedHandler()}
@@ -127,45 +108,47 @@ export function StaffTable() {
       },
       {
         accessorFn: (member) => displayName(member.first_name, member.last_name),
-        id: 'name',
+        id: "name",
         header: ({ column }) => (
-          <button type="button" className="inline-flex items-center gap-1" onClick={column.getToggleSortingHandler()}>
+          <button
+            type="button"
+            className="inline-flex items-center gap-1"
+            onClick={column.getToggleSortingHandler()}
+          >
             Name
             <span className="text-xs text-muted-foreground">
-              {column.getIsSorted() === 'asc'
-                ? '↑'
-                : column.getIsSorted() === 'desc'
-                  ? '↓'
-                  : '↕'}
+              {column.getIsSorted() === "asc" ? "↑" : column.getIsSorted() === "desc" ? "↓" : "↕"}
             </span>
           </button>
         ),
         cell: ({ row }) => (
           <div>
-            <div className="font-medium text-foreground">{displayName(row.original.first_name, row.original.last_name)}</div>
+            <div className="font-medium text-foreground">
+              {displayName(row.original.first_name, row.original.last_name)}
+            </div>
             <div className="text-xs text-muted-foreground">{row.original.role}</div>
           </div>
         ),
       },
       {
-        accessorKey: 'email',
+        accessorKey: "email",
         header: ({ column }) => (
-          <button type="button" className="inline-flex items-center gap-1" onClick={column.getToggleSortingHandler()}>
+          <button
+            type="button"
+            className="inline-flex items-center gap-1"
+            onClick={column.getToggleSortingHandler()}
+          >
             Email
             <span className="text-xs text-muted-foreground">
-              {column.getIsSorted() === 'asc'
-                ? '↑'
-                : column.getIsSorted() === 'desc'
-                  ? '↓'
-                  : '↕'}
+              {column.getIsSorted() === "asc" ? "↑" : column.getIsSorted() === "desc" ? "↓" : "↕"}
             </span>
           </button>
         ),
         cell: ({ row }) => row.original.email,
       },
       {
-        accessorKey: 'role',
-        header: 'Role',
+        accessorKey: "role",
+        header: "Role",
         cell: ({ row }) => (
           <span className="inline-flex rounded-full bg-primary/10 px-2 py-1 text-xs font-medium text-primary">
             {row.original.role}
@@ -173,19 +156,19 @@ export function StaffTable() {
         ),
       },
       {
-        accessorKey: 'role_override',
-        header: 'Role Override',
-        cell: ({ row }) => row.original.role_override ?? '—',
+        accessorKey: "role_override",
+        header: "Role Override",
+        cell: ({ row }) => row.original.role_override ?? "—",
       },
       {
-        accessorKey: 'created_at',
-        id: 'createdAt',
-        header: 'Created',
+        accessorKey: "created_at",
+        id: "createdAt",
+        header: "Created",
         cell: ({ row }) => formatDate(row.original.created_at),
       },
     ],
     [],
-  )
+  );
 
   const table = useReactTable({
     data: visibleRows,
@@ -203,8 +186,9 @@ export function StaffTable() {
     getRowId: (row) => row.id,
     onSortingChange: (updater) => setSorting((current) => resolveUpdater(updater, current)),
     onPaginationChange: (updater) => setPagination((current) => resolveUpdater(updater, current)),
-    onRowSelectionChange: (updater) => setRowSelection((current) => resolveUpdater(updater, current)),
-  })
+    onRowSelectionChange: (updater) =>
+      setRowSelection((current) => resolveUpdater(updater, current)),
+  });
 
   return (
     <div className="space-y-4">
@@ -272,7 +256,8 @@ export function StaffTable() {
             Previous
           </button>
           <span className="min-w-24 text-center">
-            Page {pagination.pageIndex + 1} of {Math.max(1, Math.ceil(data.pageInfo.total / pagination.pageSize))}
+            Page {pagination.pageIndex + 1} of{" "}
+            {Math.max(1, Math.ceil(data.pageInfo.total / pagination.pageSize))}
           </span>
           <button
             type="button"
@@ -309,7 +294,10 @@ export function StaffTable() {
             <TableBody>
               {table.getRowModel().rows.length === 0 ? (
                 <TableRow>
-                  <TableCell colSpan={columns.length} className="py-12 text-center text-muted-foreground">
+                  <TableCell
+                    colSpan={columns.length}
+                    className="py-12 text-center text-muted-foreground"
+                  >
                     No staff members found
                   </TableCell>
                 </TableRow>
@@ -317,11 +305,13 @@ export function StaffTable() {
                 table.getRowModel().rows.map((row) => (
                   <TableRow
                     key={row.id}
-                    data-state={row.getIsSelected() ? 'selected' : undefined}
+                    data-state={row.getIsSelected() ? "selected" : undefined}
                     className="transition-all duration-200 hover:-translate-y-0.5 hover:bg-muted/50"
                   >
                     {row.getVisibleCells().map((cell) => (
-                      <TableCell key={cell.id}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</TableCell>
+                      <TableCell key={cell.id}>
+                        {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                      </TableCell>
                     ))}
                   </TableRow>
                 ))
@@ -338,14 +328,20 @@ export function StaffTable() {
           </div>
         ) : (
           visibleRows.map((member) => {
-            const expanded = expandedId === member.id
+            const expanded = expandedId === member.id;
             return (
               <Card
                 key={member.id}
                 size="sm"
-                className={cn('overflow-hidden border border-border/70 shadow-sm transition-all duration-300', expanded && 'ring-1 ring-primary/20')}
+                className={cn(
+                  "overflow-hidden border border-border/70 shadow-sm transition-all duration-300",
+                  expanded && "ring-1 ring-primary/20",
+                )}
               >
-                <CardHeader className="cursor-pointer" onClick={() => setExpandedId(expanded ? null : member.id)}>
+                <CardHeader
+                  className="cursor-pointer"
+                  onClick={() => setExpandedId(expanded ? null : member.id)}
+                >
                   <div className="flex items-start justify-between gap-3">
                     <div>
                       <CardTitle>{displayName(member.first_name, member.last_name)}</CardTitle>
@@ -367,18 +363,24 @@ export function StaffTable() {
                 <CardContent>
                   <div className="grid grid-cols-2 gap-3 text-sm">
                     <div>
-                      <div className="text-xs uppercase tracking-wide text-muted-foreground">Role</div>
+                      <div className="text-xs uppercase tracking-wide text-muted-foreground">
+                        Role
+                      </div>
                       <div>{member.role}</div>
                     </div>
                     <div>
-                      <div className="text-xs uppercase tracking-wide text-muted-foreground">Override</div>
-                      <div>{member.role_override ?? '—'}</div>
+                      <div className="text-xs uppercase tracking-wide text-muted-foreground">
+                        Override
+                      </div>
+                      <div>{member.role_override ?? "—"}</div>
                     </div>
                   </div>
                   <div
                     className={cn(
-                      'grid overflow-hidden transition-all duration-300 ease-out',
-                      expanded ? 'mt-4 grid-rows-[1fr] opacity-100' : 'mt-0 grid-rows-[0fr] opacity-0',
+                      "grid overflow-hidden transition-all duration-300 ease-out",
+                      expanded
+                        ? "mt-4 grid-rows-[1fr] opacity-100"
+                        : "mt-0 grid-rows-[0fr] opacity-0",
                     )}
                   >
                     <div className="min-h-0 text-sm text-muted-foreground">
@@ -393,14 +395,14 @@ export function StaffTable() {
                     className="text-xs font-medium text-primary"
                     onClick={() => setExpandedId(expanded ? null : member.id)}
                   >
-                    {expanded ? 'Collapse' : 'Expand'}
+                    {expanded ? "Collapse" : "Expand"}
                   </button>
                 </CardFooter>
               </Card>
-            )
+            );
           })
         )}
       </div>
     </div>
-  )
+  );
 }

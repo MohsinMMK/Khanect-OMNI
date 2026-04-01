@@ -1,46 +1,39 @@
-import { createFileRoute } from '@tanstack/react-router'
-import { useLiveKit } from '../lib/livekit/useLiveKit'
-import { PreJoin } from '../components/voice/PreJoin'
-import { ActiveCall } from '../components/voice/ActiveCall'
-import { CallControls } from '../components/voice/CallControls'
-import type { LocalUserChoices } from '@livekit/components-react'
+import { createFileRoute } from "@tanstack/react-router";
+import { useLiveKit } from "../lib/livekit/useLiveKit";
+import { PreJoin } from "../components/voice/PreJoin";
+import { ActiveCall } from "../components/voice/ActiveCall";
+import { CallControls } from "../components/voice/CallControls";
+import type { LocalUserChoices } from "@livekit/components-react";
 
-export const Route = createFileRoute('/_authenticated/voice/')({
+export const Route = createFileRoute("/_authenticated/voice/")({
   component: VoicePage,
-})
+});
 
 function VoicePage() {
-  const {
-    state,
-    tokenData,
-    startCall,
-    endCall,
-    setMuted,
-    setAgentStatus,
-    setCallStatus,
-  } = useLiveKit()
+  const { state, tokenData, startCall, endCall, setMuted, setAgentStatus, setCallStatus } =
+    useLiveKit();
 
   const handlePreJoinSubmit = async (choices: LocalUserChoices) => {
     if (choices.audioEnabled) {
-      await startCall()
+      await startCall();
     }
-  }
+  };
 
   const handlePreJoinError = (error: Error) => {
-    console.error('PreJoin error:', error)
-  }
+    console.error("PreJoin error:", error);
+  };
 
   const handleDisconnected = () => {
-    setCallStatus('disconnected')
-  }
+    setCallStatus("disconnected");
+  };
 
   return (
     <div className="flex-1 flex flex-col">
-      {state.status === 'idle' && (
+      {state.status === "idle" && (
         <PreJoin onSubmit={handlePreJoinSubmit} onError={handlePreJoinError} />
       )}
 
-      {(state.status === 'connecting' || state.status === 'connected') && tokenData && (
+      {(state.status === "connecting" || state.status === "connected") && tokenData && (
         <div className="flex-1 flex flex-col">
           <div className="flex-1">
             <ActiveCall
@@ -62,11 +55,16 @@ function VoicePage() {
         </div>
       )}
 
-      {state.status === 'error' && (
+      {state.status === "error" && (
         <div className="flex-1 flex flex-col items-center justify-center p-8">
           <div className="text-red-500 mb-4">
             <svg className="w-12 h-12" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth={2}
+                d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
+              />
             </svg>
           </div>
           <h2 className="text-lg font-semibold mb-2">Connection Error</h2>
@@ -80,5 +78,5 @@ function VoicePage() {
         </div>
       )}
     </div>
-  )
+  );
 }

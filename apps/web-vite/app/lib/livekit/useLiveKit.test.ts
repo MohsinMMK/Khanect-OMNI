@@ -1,39 +1,39 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest'
+import { describe, it, expect, vi, beforeEach } from "vitest";
 
 // Mock React's useState and useCallback
-const mockSetState = vi.fn()
-const mockUseState = vi.fn(() => [{}, mockSetState])
-const mockUseCallback = vi.fn((fn) => fn)
+const mockSetState = vi.fn();
+const mockUseState = vi.fn(() => [{}, mockSetState]);
+const mockUseCallback = vi.fn((fn) => fn);
 
-vi.mock('react', () => ({
+vi.mock("react", () => ({
   useState: mockUseState,
   useCallback: mockUseCallback,
-}))
+}));
 
 // Mock React Query
-const mockMutateAsync = vi.fn()
+const mockMutateAsync = vi.fn();
 const mockUseMutation = vi.fn(() => ({
   mutateAsync: mockMutateAsync,
   isPending: false,
-}))
+}));
 
-vi.mock('@tanstack/react-query', () => ({
+vi.mock("@tanstack/react-query", () => ({
   useMutation: mockUseMutation,
-}))
+}));
 
 // Mock server functions
-vi.mock('../server-fns/livekit', () => ({
+vi.mock("../server-fns/livekit", () => ({
   requestLiveKitTokenServerFn: vi.fn(),
   endLiveKitSessionServerFn: vi.fn(),
-}))
+}));
 
-describe('useLiveKit', () => {
+describe("useLiveKit", () => {
   beforeEach(() => {
-    vi.clearAllMocks()
-  })
+    vi.clearAllMocks();
+  });
 
-  it('module imports correctly', async () => {
-    const { useLiveKit } = await import('./useLiveKit')
-    expect(typeof useLiveKit).toBe('function')
-  })
-})
+  it("module imports correctly", async () => {
+    const { useLiveKit } = await import("./useLiveKit");
+    expect(typeof useLiveKit).toBe("function");
+  });
+});

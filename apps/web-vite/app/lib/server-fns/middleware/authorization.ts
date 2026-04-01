@@ -13,38 +13,38 @@
  * ```
  */
 
-import { createMiddleware } from '@tanstack/react-start'
-import { redirect } from '@tanstack/react-router'
-import { checkAuthorization } from '../../auth/check'
-import type { AuthorizationAction, AuthorizationResource } from '../../auth/types'
-import type { TenantFunctionContext } from './tenant-context'
+import { createMiddleware } from "@tanstack/react-start";
+import { redirect } from "@tanstack/react-router";
+import { checkAuthorization } from "../../auth/check";
+import type { AuthorizationAction, AuthorizationResource } from "../../auth/types";
+import type { TenantFunctionContext } from "./tenant-context";
 
 // Extended context type
 export interface AuthorizationMiddlewareContext {
   authorizationDecision: {
-    allowed: boolean
-    source: 'openfga' | 'fallback'
-    reason?: string
-  }
+    allowed: boolean;
+    source: "openfga" | "fallback";
+    reason?: string;
+  };
 }
 
 interface AuthorizationMiddlewareOptions {
-  action: AuthorizationAction
+  action: AuthorizationAction;
   /**
    * Function to determine the resource from tenant context.
    * For resource-specific checks (like patient.read with patient ID),
    * use the handler to do additional checks after middleware passes.
    */
-  getResource: (ctx: TenantFunctionContext) => AuthorizationResource
-  patientId?: string
-  appointmentId?: string
-  isPatientSelf?: boolean
-  isAssignedProvider?: boolean
+  getResource: (ctx: TenantFunctionContext) => AuthorizationResource;
+  patientId?: string;
+  appointmentId?: string;
+  isPatientSelf?: boolean;
+  isAssignedProvider?: boolean;
   /**
    * If true, throws redirect to /unauthorized instead of returning decision.
    * Use for strict enforcement where unauthorized users shouldn't proceed.
    */
-  strict?: boolean
+  strict?: boolean;
 }
 
 /**
@@ -71,42 +71,40 @@ interface AuthorizationMiddlewareOptions {
  * ```
  */
 export function createAuthorizationMiddleware(options: AuthorizationMiddlewareOptions) {
-  return createMiddleware({ type: 'function' }).server(
-    async ({ next, context }) => {
-      const tenantCtx = context as unknown as TenantFunctionContext
+  return createMiddleware({ type: "function" }).server(async ({ next, context }) => {
+    const tenantCtx = context as unknown as TenantFunctionContext;
 
-      const resource = options.getResource(tenantCtx)
+    const resource = options.getResource(tenantCtx);
 
-      const decision = await checkAuthorization({
-        userId: tenantCtx.userId,
-        tenantId: tenantCtx.tenantId,
-        action: options.action,
-        resource,
-        patientId: options.patientId,
-        appointmentId: options.appointmentId,
-        isPatientSelf: options.isPatientSelf,
-        isAssignedProvider: options.isAssignedProvider,
-      })
+    const decision = await checkAuthorization({
+      userId: tenantCtx.userId,
+      tenantId: tenantCtx.tenantId,
+      action: options.action,
+      resource,
+      patientId: options.patientId,
+      appointmentId: options.appointmentId,
+      isPatientSelf: options.isPatientSelf,
+      isAssignedProvider: options.isAssignedProvider,
+    });
 
-      // Strict mode: redirect on denial
-      if (options.strict && !decision.allowed) {
-        throw redirect({
-          to: '/unauthorized',
-          search: { reason: 'authorization_denied' },
-        } as unknown as Parameters<typeof redirect>[0])
-      }
-
-      return next({
-        context: {
-          authorizationDecision: {
-            allowed: decision.allowed,
-            source: decision.source,
-            reason: decision.reason,
-          },
-        } as AuthorizationMiddlewareContext,
-      })
+    // Strict mode: redirect on denial
+    if (options.strict && !decision.allowed) {
+      throw redirect({
+        to: "/unauthorized",
+        search: { reason: "authorization_denied" },
+      } as unknown as Parameters<typeof redirect>[0]);
     }
-  )
+
+    return next({
+      context: {
+        authorizationDecision: {
+          allowed: decision.allowed,
+          source: decision.source,
+          reason: decision.reason,
+        },
+      } as AuthorizationMiddlewareContext,
+    });
+  });
 }
 
 /**
@@ -116,13 +114,13 @@ export function createAuthorizationMiddleware(options: AuthorizationMiddlewareOp
  * differently (e.g., return partial data, show upgrade UI, etc.)
  */
 export const authorizationCheckMiddleware = createMiddleware({
-  type: 'function',
+  type: "function",
 }).server(async ({ next }) => {
   // This is a placeholder - in practice you'd need to know what to check
   // Most use cases should use createAuthorizationMiddleware()
   return next({
     context: {
-      authorizationDecision: { allowed: true, source: 'fallback' as const },
+      authorizationDecision: { allowed: true, source: "fallback" as const },
     } as AuthorizationMiddlewareContext,
-  })
-})
+  });
+});

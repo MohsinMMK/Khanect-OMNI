@@ -9,21 +9,21 @@
  * This file is server-only. Do not import it in client components.
  */
 
-import { createRequestSupabaseServerClient } from '../supabase/request.server'
+import { createRequestSupabaseServerClient } from "../supabase/request.server";
 
 // ---------------------------------------------------------------------------
 // Row types (internal)
 // ---------------------------------------------------------------------------
 
 interface DocumentRow {
-  id: string
-  tenant_id: string
-  name: string | null
-  type: string | null
-  patient_id: string | null
-  uploaded_by: string | null
-  created_at: string
-  size_bytes: number | null
+  id: string;
+  tenant_id: string;
+  name: string | null;
+  type: string | null;
+  patient_id: string | null;
+  uploaded_by: string | null;
+  created_at: string;
+  size_bytes: number | null;
 }
 
 // ---------------------------------------------------------------------------
@@ -31,24 +31,24 @@ interface DocumentRow {
 // ---------------------------------------------------------------------------
 
 export interface DocumentsListResult {
-  documents: DocumentItem[]
-  warning: string | null
+  documents: DocumentItem[];
+  warning: string | null;
 }
 
 export interface DocumentItem {
-  id: string
-  name: string
-  type: string
-  patientId: string | null
-  uploadedBy: string
-  createdAt: string
-  sizeBytes: number
+  id: string;
+  name: string;
+  type: string;
+  patientId: string | null;
+  uploadedBy: string;
+  createdAt: string;
+  sizeBytes: number;
 }
 
 export interface DocumentsDataContext {
-  tenantId: string
-  userId: string
-  role: string
+  tenantId: string;
+  userId: string;
+  role: string;
 }
 
 // ---------------------------------------------------------------------------
@@ -61,40 +61,41 @@ export interface DocumentsDataContext {
  *
  * Throws if `tenantId` is empty — callers must supply a resolved tenant context.
  */
-export async function fetchTenantDocuments(ctx: DocumentsDataContext): Promise<DocumentsListResult> {
+export async function fetchTenantDocuments(
+  ctx: DocumentsDataContext,
+): Promise<DocumentsListResult> {
   if (!ctx.tenantId) {
-    throw new Error('tenantId is required for documents queries')
+    throw new Error("tenantId is required for documents queries");
   }
 
-  const supabase = await createRequestSupabaseServerClient()
-  const warnings: string[] = []
+  const supabase = await createRequestSupabaseServerClient();
+  const warnings: string[] = [];
 
   const { data, error } = await supabase
-    .from('documents')
-    .select('id, tenant_id, name, type, patient_id, uploaded_by, created_at, size_bytes')
-    .eq('tenant_id', ctx.tenantId)
-    .order('created_at', { ascending: false })
-    .limit(200)
+    .from("documents")
+    .select("id, tenant_id, name, type, patient_id, uploaded_by, created_at, size_bytes")
+    .eq("tenant_id", ctx.tenantId)
+    .order("created_at", { ascending: false })
+    .limit(200);
 
   if (error) {
-    warnings.push('documents')
+    warnings.push("documents");
   }
 
-  const rows = (data ?? []) as DocumentRow[]
+  const rows = (data ?? []) as DocumentRow[];
 
   const documents: DocumentItem[] = rows.map((row) => ({
     id: row.id,
-    name: row.name ?? 'Untitled',
-    type: row.type ?? 'other',
+    name: row.name ?? "Untitled",
+    type: row.type ?? "other",
     patientId: row.patient_id,
-    uploadedBy: row.uploaded_by ?? 'Unknown',
+    uploadedBy: row.uploaded_by ?? "Unknown",
     createdAt: row.created_at,
     sizeBytes: row.size_bytes ?? 0,
-  }))
+  }));
 
   return {
     documents,
-    warning: warnings.length > 0 ? 'Some documents could not be loaded.' : null,
-  }
+    warning: warnings.length > 0 ? "Some documents could not be loaded." : null,
+  };
 }
-

@@ -1,43 +1,43 @@
-import { Link, useRouterState } from '@tanstack/react-router'
-import { cn } from '@khanect/ui'
-import { LogoutButton } from './LogoutButton'
-import type { SharedSidebarConfig, SidebarNavItem, SidebarMatchMode } from './sidebar-config'
+import { Link, useRouterState } from "@tanstack/react-router";
+import { cn } from "@khanect/ui";
+import { LogoutButton } from "./LogoutButton";
+import type { SharedSidebarConfig, SidebarNavItem, SidebarMatchMode } from "./sidebar-config";
 
 function isRouteActive(to: string, currentPath: string, match: SidebarMatchMode): boolean {
-  if (match === 'exact') return currentPath === to
-  if (match === 'root-or-exact') return currentPath === to || currentPath === '/'
-  return currentPath === to || currentPath.startsWith(to + '/')
+  if (match === "exact") return currentPath === to;
+  if (match === "root-or-exact") return currentPath === to || currentPath === "/";
+  return currentPath === to || currentPath.startsWith(to + "/");
 }
 
 function SidebarNavLink({ item, currentPath }: { item: SidebarNavItem; currentPath: string }) {
-  const isActive = isRouteActive(item.to, currentPath, item.match ?? 'prefix')
-  const Icon = isActive ? item.activeIcon : item.icon
+  const isActive = isRouteActive(item.to, currentPath, item.match ?? "prefix");
+  const Icon = isActive ? item.activeIcon : item.icon;
 
   return (
     <Link
       to={item.to}
       className={cn(
-        'flex items-center gap-3 rounded-lg px-3 py-2 text-sm transition-colors',
+        "flex items-center gap-3 rounded-lg px-3 py-2 text-sm transition-colors",
         isActive
-          ? 'bg-primary/10 text-primary font-medium'
-          : 'text-sidebar-foreground/80 hover:text-sidebar-foreground',
+          ? "bg-primary/10 text-primary font-medium"
+          : "text-sidebar-foreground/80 hover:text-sidebar-foreground",
       )}
     >
-      <Icon weight={isActive ? 'fill' : 'regular'} className="h-4 w-4 shrink-0" />
+      <Icon weight={isActive ? "fill" : "regular"} className="h-4 w-4 shrink-0" />
       <span className="truncate">{item.label}</span>
     </Link>
-  )
+  );
 }
 
 interface SidebarShellProps {
-  config: SharedSidebarConfig
-  title: string
-  accountLabel: string
+  config: SharedSidebarConfig;
+  title: string;
+  accountLabel: string;
 }
 
 export function SidebarShell({ config, title, accountLabel }: SidebarShellProps) {
-  const routerState = useRouterState()
-  const currentPath = routerState.location.pathname
+  const routerState = useRouterState();
+  const currentPath = routerState.location.pathname;
 
   return (
     <aside className="w-[200px] shrink-0 bg-sidebar border-r border-sidebar-border flex flex-col">
@@ -75,5 +75,5 @@ export function SidebarShell({ config, title, accountLabel }: SidebarShellProps)
         <LogoutButton />
       </div>
     </aside>
-  )
+  );
 }

@@ -4,13 +4,13 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "vite dev --host 127.0.0.1 --port 3000",
-    "build": "tsc --noEmit && vp build",
-    "preview": "vp preview",
-    "lint": "vp lint app src vite.config.ts vitest.config.ts tanstack-router.config.ts package.json tsconfig.json postcss.config.mjs",
-    "check": "vp check --no-fmt app src vite.config.ts vitest.config.ts tanstack-router.config.ts package.json tsconfig.json postcss.config.mjs",
-    "test": "vp test --config vitest.config.ts",
-    "test:run": "vp test --run --config vitest.config.ts",
+    "dev": "vp dev --configLoader native --config vite.config.mjs --host 127.0.0.1 --port 3000",
+    "build": "tsc --noEmit && vp build --configLoader native --config vite.config.mjs",
+    "preview": "vp preview --configLoader native --config vite.config.mjs",
+    "lint": "vp lint app src vite.config.mjs vitest.config.mjs tanstack-router.config.ts package.json tsconfig.json postcss.config.mjs",
+    "check": "vp check --no-fmt app src vite.config.mjs vitest.config.mjs tanstack-router.config.ts package.json tsconfig.json postcss.config.mjs",
+    "test": "vp test --configLoader native --config vitest.config.mjs",
+    "test:run": "vp test --configLoader native --run --config vitest.config.mjs",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
@@ -26,6 +26,7 @@
     "@tanstack/react-router": "^1.168.4",
     "@tanstack/react-router-devtools": "^1.166.11",
     "@tanstack/react-start": "^1.167.8",
+    "@tanstack/react-store": "^0.9.3",
     "@tanstack/react-table": "^8.21.3",
     "@tanstack/react-virtual": "^3.13.23",
     "@tanstack/valibot-form-adapter": "^0.42.1",
@@ -35,6 +36,7 @@
     "valibot": "^1.1.0"
   },
   "devDependencies": {
+    "@playwright/test": "^1.58.2",
     "@tailwindcss/postcss": "^4.2.2",
     "@tanstack/router-plugin": "^1.167.5",
     "@testing-library/jest-dom": "^6.9.1",
@@ -42,7 +44,7 @@
     "@testing-library/user-event": "^14.6.1",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
-    "@vitejs/plugin-react": "^4.7.0",
+    "@vitejs/plugin-react": "^6.0.1",
     "@vitest/coverage-v8": "^4.1.2",
     "happy-dom": "^20.8.9",
     "msw": "^2.12.14",
@@ -50,7 +52,7 @@
     "tailwindcss": "^4.2.2",
     "tw-animate-css": "^1.4.0",
     "typescript": "^5.9.3",
-    "vite": "^7.3.1",
-    "vitest": "^4.0.18"
+    "vite": "^8.0.2",
+    "vitest": "^4.1.2"
   }
 }

@@ -1,9 +1,9 @@
-import { PreJoin as LiveKitPreJoin } from '@livekit/components-react'
-import type { LocalUserChoices } from '@livekit/components-react'
+import { PreJoin as LiveKitPreJoin } from "@livekit/components-react";
+import type { LocalUserChoices } from "@livekit/components-react";
 
 interface PreJoinProps {
-  onSubmit: (choices: LocalUserChoices) => void
-  onError: (error: Error) => void
+  onSubmit: (choices: LocalUserChoices) => void;
+  onError: (error: Error) => void;
 }
 
 export function PreJoin({ onSubmit, onError }: PreJoinProps) {
@@ -25,5 +25,5 @@ export function PreJoin({ onSubmit, onError }: PreJoinProps) {
         camLabel="Camera"
       />
     </div>
-  )
+  );
 }

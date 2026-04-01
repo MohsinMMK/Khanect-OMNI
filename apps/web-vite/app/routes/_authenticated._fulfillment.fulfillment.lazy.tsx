@@ -1,38 +1,38 @@
-import { createLazyFileRoute, Link } from '@tanstack/react-router'
-import { useSuspenseQuery } from '@tanstack/react-query'
-import { fulfillmentBoardQueryOptions } from '../lib/server-fns/fulfillment'
-import { ClipboardText, Warning, CheckCircle, Plus } from '@phosphor-icons/react'
+import { createLazyFileRoute, Link } from "@tanstack/react-router";
+import { useSuspenseQuery } from "@tanstack/react-query";
+import { fulfillmentBoardQueryOptions } from "../lib/server-fns/fulfillment";
+import { ClipboardText, Warning, CheckCircle, Plus } from "@phosphor-icons/react";
 
-export const Route = createLazyFileRoute('/_authenticated/_fulfillment/fulfillment')({
+export const Route = createLazyFileRoute("/_authenticated/_fulfillment/fulfillment")({
   component: FulfillmentBoardPage,
-})
+});
 
 function FulfillmentBoardPage() {
-  const { data: board } = useSuspenseQuery(fulfillmentBoardQueryOptions)
+  const { data: board } = useSuspenseQuery(fulfillmentBoardQueryOptions);
 
   const statCards = [
     {
-      title: 'Pending Queue',
+      title: "Pending Queue",
       value: board.stats.queue_count,
       icon: ClipboardText,
-      description: 'Items awaiting processing',
-      href: '/queue',
+      description: "Items awaiting processing",
+      href: "/queue",
     },
     {
-      title: 'Active Alerts',
+      title: "Active Alerts",
       value: board.stats.alert_count,
       icon: Warning,
-      description: 'Requires attention',
-      href: '/alerts',
+      description: "Requires attention",
+      href: "/alerts",
     },
     {
-      title: 'Completed Today',
+      title: "Completed Today",
       value: board.stats.completed_today,
       icon: CheckCircle,
-      description: 'Items processed',
-      href: '/fulfillment/schedule',
+      description: "Items processed",
+      href: "/fulfillment/schedule",
     },
-  ]
+  ];
 
   return (
     <div className="p-6 space-y-6">
@@ -81,23 +81,34 @@ function FulfillmentBoardPage() {
           ) : (
             <div className="space-y-3">
               {board.recent_queue.map((item) => (
-                <div key={item.id} className="flex items-center justify-between py-2 border-b last:border-0">
+                <div
+                  key={item.id}
+                  className="flex items-center justify-between py-2 border-b last:border-0"
+                >
                   <div>
                     <p className="text-sm font-medium">{item.patient_name}</p>
                     <p className="text-xs text-muted-foreground">{item.description}</p>
                   </div>
-                  <span className={`inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium ${
-                    item.priority === 'stat' ? 'bg-destructive/10 text-destructive' :
-                    item.priority === 'urgent' ? 'bg-warning/10 text-warning' :
-                    'bg-muted text-muted-foreground'
-                  }`}>
+                  <span
+                    className={`inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium ${
+                      item.priority === "stat"
+                        ? "bg-destructive/10 text-destructive"
+                        : item.priority === "urgent"
+                          ? "bg-warning/10 text-warning"
+                          : "bg-muted text-muted-foreground"
+                    }`}
+                  >
                     {item.priority}
                   </span>
                 </div>
               ))}
             </div>
           )}
-          <Link to={'/queue' as any} search={{} as any} className="text-sm text-primary hover:underline mt-4 inline-block">
+          <Link
+            to={"/queue" as any}
+            search={{} as any}
+            className="text-sm text-primary hover:underline mt-4 inline-block"
+          >
             View all queue →
           </Link>
         </div>
@@ -109,27 +120,40 @@ function FulfillmentBoardPage() {
           ) : (
             <div className="space-y-3">
               {board.recent_alerts.map((alert) => (
-                <div key={alert.id} className="flex items-center justify-between py-2 border-b last:border-0">
+                <div
+                  key={alert.id}
+                  className="flex items-center justify-between py-2 border-b last:border-0"
+                >
                   <div>
                     <p className="text-sm font-medium">{alert.title}</p>
-                    <p className="text-xs text-muted-foreground capitalize">{alert.type.replace('_', ' ')}</p>
+                    <p className="text-xs text-muted-foreground capitalize">
+                      {alert.type.replace("_", " ")}
+                    </p>
                   </div>
-                  <span className={`inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium ${
-                    alert.type === 'low_stock' ? 'bg-warning/10 text-warning' :
-                    alert.type === 'urgent_order' ? 'bg-destructive/10 text-destructive' :
-                    'bg-muted text-muted-foreground'
-                  }`}>
-                    {alert.type.replace('_', ' ')}
+                  <span
+                    className={`inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium ${
+                      alert.type === "low_stock"
+                        ? "bg-warning/10 text-warning"
+                        : alert.type === "urgent_order"
+                          ? "bg-destructive/10 text-destructive"
+                          : "bg-muted text-muted-foreground"
+                    }`}
+                  >
+                    {alert.type.replace("_", " ")}
                   </span>
                 </div>
               ))}
             </div>
           )}
-          <Link to={'/alerts' as any} search={{} as any} className="text-sm text-primary hover:underline mt-4 inline-block">
+          <Link
+            to={"/alerts" as any}
+            search={{} as any}
+            className="text-sm text-primary hover:underline mt-4 inline-block"
+          >
             View all alerts →
           </Link>
         </div>
       </div>
     </div>
-  )
+  );
 }

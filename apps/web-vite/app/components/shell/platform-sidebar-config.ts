@@ -1,10 +1,5 @@
-import {
-  Buildings,
-  Users,
-  House,
-  Gear,
-} from "@phosphor-icons/react"
-import type { SharedSidebarConfig } from "./sidebar-config"
+import { Buildings, Users, House, Gear } from "@phosphor-icons/react";
+import type { SharedSidebarConfig } from "./sidebar-config";
 
 export const platformSidebarConfig: SharedSidebarConfig = {
   groups: [
@@ -23,4 +18,4 @@ export const platformSidebarConfig: SharedSidebarConfig = {
     settingsPath: "/platform/settings",
     initialsFallback: "SA",
   },
-}
+};

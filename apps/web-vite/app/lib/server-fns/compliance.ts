@@ -5,35 +5,35 @@
  * route props or client-supplied parameters.
  */
 
-import { createServerFn } from '@tanstack/react-start'
-import { queryOptions } from '@tanstack/react-query'
-import { tenantFunctionMiddleware, type TenantFunctionContext } from './middleware/tenant-context'
-import { fetchTenantCompliance, type ComplianceListResult } from '../server/compliance-data'
+import { createServerFn } from "@tanstack/react-start";
+import { queryOptions } from "@tanstack/react-query";
+import { tenantFunctionMiddleware, type TenantFunctionContext } from "./middleware/tenant-context";
+import { fetchTenantCompliance, type ComplianceListResult } from "../server/compliance-data";
 
 // Query key factory for compliance
 export const complianceKeys = {
-  all: ['compliance'] as const,
-  list: () => [...complianceKeys.all, 'list'] as const,
-}
+  all: ["compliance"] as const,
+  list: () => [...complianceKeys.all, "list"] as const,
+};
 
 // Query options for compliance list - used in loader and component
 export const complianceListQueryOptions = queryOptions<ComplianceListResult>({
   queryKey: complianceKeys.list(),
   queryFn: () => listComplianceServerFn(),
   staleTime: 30_000,
-})
+});
 
 /**
  * Server function that returns compliance items for the current tenant.
  * Tenant is resolved from middleware — not trusted from input.
  */
-export const listComplianceServerFn = createServerFn({ method: 'GET' })
+export const listComplianceServerFn = createServerFn({ method: "GET" })
   .middleware([tenantFunctionMiddleware])
   .handler(async ({ context }): Promise<ComplianceListResult> => {
-    const ctx = context as TenantFunctionContext
+    const ctx = context as TenantFunctionContext;
     return fetchTenantCompliance({
       tenantId: ctx.tenantId,
       userId: ctx.userId,
       role: ctx.role,
-    })
-  })
+    });
+  });

@@ -1,17 +1,17 @@
-import { createLazyFileRoute, useNavigate } from '@tanstack/react-router'
-import { useSuspenseQuery } from '@tanstack/react-query'
-import { platformHospitalDetailQueryOptions } from '../lib/server-fns/platform'
-import { ArrowLeft, Buildings, Users, Pencil, Power } from '@phosphor-icons/react'
-import { PlatformHospitalUsersTable } from '../components/tables/platform-hospital-users-table'
+import { createLazyFileRoute, useNavigate } from "@tanstack/react-router";
+import { useSuspenseQuery } from "@tanstack/react-query";
+import { platformHospitalDetailQueryOptions } from "../lib/server-fns/platform";
+import { ArrowLeft, Buildings, Users, Pencil, Power } from "@phosphor-icons/react";
+import { PlatformHospitalUsersTable } from "../components/tables/platform-hospital-users-table";
 
-export const Route = createLazyFileRoute('/_platform/platform/hospitals/$id')({
+export const Route = createLazyFileRoute("/_platform/platform/hospitals/$id")({
   component: PlatformHospitalDetailPage,
-})
+});
 
 function PlatformHospitalDetailPage() {
-  const { id } = Route.useParams() as { id: string }
-  const navigate = useNavigate()
-  const { data: hospital } = useSuspenseQuery(platformHospitalDetailQueryOptions(id))
+  const { id } = Route.useParams() as { id: string };
+  const navigate = useNavigate();
+  const { data: hospital } = useSuspenseQuery(platformHospitalDetailQueryOptions(id));
 
   return (
     <div className="p-6">
@@ -19,7 +19,7 @@ function PlatformHospitalDetailPage() {
       <div className="flex items-start justify-between">
         <div className="flex items-center gap-4">
           <button
-            onClick={() => navigate({ to: '/platform/hospitals' as any, search: {} as any } as any)}
+            onClick={() => navigate({ to: "/platform/hospitals" as any, search: {} as any } as any)}
             className="inline-flex items-center justify-center rounded-lg border p-2 hover:bg-muted"
           >
             <ArrowLeft className="h-4 w-4" />
@@ -27,12 +27,14 @@ function PlatformHospitalDetailPage() {
           <div>
             <div className="flex items-center gap-2">
               <h1 className="text-2xl font-semibold tracking-tight">{hospital.name}</h1>
-              <span className={`inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium ${
-                hospital.isActive 
-                  ? 'bg-primary/10 text-primary' 
-                  : 'bg-muted text-muted-foreground'
-              }`}>
-                {hospital.isActive ? 'Active' : 'Inactive'}
+              <span
+                className={`inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium ${
+                  hospital.isActive
+                    ? "bg-primary/10 text-primary"
+                    : "bg-muted text-muted-foreground"
+                }`}
+              >
+                {hospital.isActive ? "Active" : "Inactive"}
               </span>
             </div>
             <p className="text-muted-foreground">@{hospital.slug}</p>
@@ -41,7 +43,7 @@ function PlatformHospitalDetailPage() {
         <div className="flex gap-2">
           <button className="inline-flex items-center gap-2 rounded-lg border px-4 py-2 text-sm font-medium hover:bg-muted">
             <Power className="h-4 w-4" />
-            {hospital.isActive ? 'Deactivate' : 'Activate'}
+            {hospital.isActive ? "Deactivate" : "Activate"}
           </button>
           <button className="inline-flex items-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90">
             <Pencil className="h-4 w-4" />
@@ -94,5 +96,5 @@ function PlatformHospitalDetailPage() {
         <PlatformHospitalUsersTable users={hospital.users} />
       </div>
     </div>
-  )
+  );
 }

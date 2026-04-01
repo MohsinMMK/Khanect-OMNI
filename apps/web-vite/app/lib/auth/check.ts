@@ -4,25 +4,25 @@
  * Performs OpenFGA check with fallback behavior based on enforcement mode.
  */
 
-import { getFgaClient, isOpenFgaConfigured, getEffectiveMode } from './openfga-client'
-import { buildCheckTuple, buildContextualTuples } from './tuples'
-import { logAuthorizationDecision } from './observability'
+import { getFgaClient, isOpenFgaConfigured, getEffectiveMode } from "./openfga-client";
+import { buildCheckTuple, buildContextualTuples } from "./tuples";
+import { logAuthorizationDecision } from "./observability";
 import type {
   AuthorizationAction,
   AuthorizationInput,
   AuthorizationDecision,
   AuthorizationResource,
-} from './types'
+} from "./types";
 
 export interface CheckAuthorizationOptions {
-  userId: string
-  tenantId: string
-  action: AuthorizationAction
-  resource: AuthorizationResource
-  patientId?: string
-  appointmentId?: string
-  isPatientSelf?: boolean
-  isAssignedProvider?: boolean
+  userId: string;
+  tenantId: string;
+  action: AuthorizationAction;
+  resource: AuthorizationResource;
+  patientId?: string;
+  appointmentId?: string;
+  isPatientSelf?: boolean;
+  isAssignedProvider?: boolean;
 }
 
 /**
@@ -34,10 +34,10 @@ export interface CheckAuthorizationOptions {
  * - enforce: Denies if OpenFGA returns false
  */
 export async function checkAuthorization(
-  options: CheckAuthorizationOptions
+  options: CheckAuthorizationOptions,
 ): Promise<AuthorizationDecision> {
-  const mode = getEffectiveMode()
-  const startTime = Date.now()
+  const mode = getEffectiveMode();
+  const startTime = Date.now();
 
   const input: AuthorizationInput = {
     userId: options.userId,
@@ -48,46 +48,46 @@ export async function checkAuthorization(
     appointmentId: options.appointmentId,
     isPatientSelf: options.isPatientSelf,
     isAssignedProvider: options.isAssignedProvider,
-  }
+  };
 
   // Disabled mode: skip all checks
-  if (mode === 'disabled') {
+  if (mode === "disabled") {
     const decision: AuthorizationDecision = {
       allowed: true,
       mode,
-      source: 'fallback',
-      reason: 'openfga_disabled',
-    }
-    await logAuthorizationDecision(input, decision, { durationMs: Date.now() - startTime })
-    return decision
+      source: "fallback",
+      reason: "openfga_disabled",
+    };
+    await logAuthorizationDecision(input, decision, { durationMs: Date.now() - startTime });
+    return decision;
   }
 
   // Not configured: fallback based on mode
   if (!isOpenFgaConfigured()) {
-    if (mode === 'enforce') {
+    if (mode === "enforce") {
       const decision: AuthorizationDecision = {
         allowed: false,
         mode,
-        source: 'fallback',
-        reason: 'openfga_not_configured',
-      }
-      await logAuthorizationDecision(input, decision, { durationMs: Date.now() - startTime })
-      return decision
+        source: "fallback",
+        reason: "openfga_not_configured",
+      };
+      await logAuthorizationDecision(input, decision, { durationMs: Date.now() - startTime });
+      return decision;
     }
 
     const decision: AuthorizationDecision = {
       allowed: true,
       mode,
-      source: 'fallback',
-      reason: 'openfga_not_configured',
-    }
-    await logAuthorizationDecision(input, decision, { durationMs: Date.now() - startTime })
-    return decision
+      source: "fallback",
+      reason: "openfga_not_configured",
+    };
+    await logAuthorizationDecision(input, decision, { durationMs: Date.now() - startTime });
+    return decision;
   }
 
   // Build tuples for the check
-  const tupleKey = buildCheckTuple(input.action, input)
-  const contextualTuples = buildContextualTuples(input)
+  const tupleKey = buildCheckTuple(input.action, input);
+  const contextualTuples = buildContextualTuples(input);
 
   try {
     // Perform OpenFGA check
@@ -101,57 +101,57 @@ export async function checkAuthorization(
         relation: t.relation,
         object: t.object,
       })),
-    })
+    });
 
-    const isAllowed = result.allowed ?? false
+    const isAllowed = result.allowed ?? false;
 
     // Shadow mode: always allow but log what would have happened
-    if (mode === 'shadow' && !isAllowed) {
+    if (mode === "shadow" && !isAllowed) {
       const decision: AuthorizationDecision = {
         allowed: true,
         mode,
-        source: 'openfga',
-        reason: 'shadow_mode_denied',
-      }
+        source: "openfga",
+        reason: "shadow_mode_denied",
+      };
       await logAuthorizationDecision(input, decision, {
         wouldDeny: true,
         durationMs: Date.now() - startTime,
-      })
-      return decision
+      });
+      return decision;
     }
 
     // Enforce mode or shadow mode with allowed=true
     const decision: AuthorizationDecision = {
       allowed: isAllowed,
       mode,
-      source: 'openfga',
-      ...(isAllowed ? {} : { reason: 'openfga_denied' }),
-    }
-    await logAuthorizationDecision(input, decision, { durationMs: Date.now() - startTime })
-    return decision
+      source: "openfga",
+      ...(isAllowed ? {} : { reason: "openfga_denied" }),
+    };
+    await logAuthorizationDecision(input, decision, { durationMs: Date.now() - startTime });
+    return decision;
   } catch (error) {
     // Error handling based on mode
-    const errorMessage = error instanceof Error ? error.message : 'openfga_error'
+    const errorMessage = error instanceof Error ? error.message : "openfga_error";
 
-    if (mode === 'enforce') {
+    if (mode === "enforce") {
       const decision: AuthorizationDecision = {
         allowed: false,
         mode,
-        source: 'openfga',
+        source: "openfga",
         reason: errorMessage,
-      }
-      await logAuthorizationDecision(input, decision, { durationMs: Date.now() - startTime })
-      return decision
+      };
+      await logAuthorizationDecision(input, decision, { durationMs: Date.now() - startTime });
+      return decision;
     }
 
     // Shadow mode: allow on error
     const decision: AuthorizationDecision = {
       allowed: true,
       mode,
-      source: 'fallback',
+      source: "fallback",
       reason: errorMessage,
-    }
-    await logAuthorizationDecision(input, decision, { durationMs: Date.now() - startTime })
-    return decision
+    };
+    await logAuthorizationDecision(input, decision, { durationMs: Date.now() - startTime });
+    return decision;
   }
 }

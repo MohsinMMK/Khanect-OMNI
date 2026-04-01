@@ -1,13 +1,13 @@
-import { useFormContext } from '../form-hook'
-import { CircleNotch } from '@phosphor-icons/react'
+import { useFormContext } from "../form-hook";
+import { CircleNotch } from "@phosphor-icons/react";
 
 interface Props {
-  label: string
-  loadingLabel?: string
+  label: string;
+  loadingLabel?: string;
 }
 
 export function SubmitButton({ label, loadingLabel }: Props) {
-  const form = useFormContext()
+  const form = useFormContext();
   return (
     <form.Subscribe
       selector={(state) => ({
@@ -24,7 +24,7 @@ export function SubmitButton({ label, loadingLabel }: Props) {
           {isSubmitting ? (
             <>
               <CircleNotch className="animate-spin" size={16} />
-              {loadingLabel ?? 'Saving...'}
+              {loadingLabel ?? "Saving..."}
             </>
           ) : (
             label
@@ -32,5 +32,5 @@ export function SubmitButton({ label, loadingLabel }: Props) {
         </button>
       )}
     </form.Subscribe>
-  )
+  );
 }

@@ -5,18 +5,18 @@
  * Full enforcement still happens in server functions.
  */
 
-import { redirect } from '@tanstack/react-router'
-import { checkAuthorization } from './check'
-import type { AuthorizationAction, AuthorizationResource } from './types'
+import { redirect } from "@tanstack/react-router";
+import { checkAuthorization } from "./check";
+import type { AuthorizationAction, AuthorizationResource } from "./types";
 
 interface RouteAuthorizationOptions {
-  userId: string
-  tenantId: string
-  action: AuthorizationAction
-  resource: AuthorizationResource
-  patientId?: string
-  appointmentId?: string
-  isPatientSelf?: boolean
+  userId: string;
+  tenantId: string;
+  action: AuthorizationAction;
+  resource: AuthorizationResource;
+  patientId?: string;
+  appointmentId?: string;
+  isPatientSelf?: boolean;
 }
 
 /**
@@ -25,19 +25,17 @@ interface RouteAuthorizationOptions {
  * Throws redirect to /unauthorized if not authorized.
  * Use for UI-level access control (hiding routes, navigation guards).
  */
-export async function requireAuthorization(
-  options: RouteAuthorizationOptions
-): Promise<void> {
-  const decision = await checkAuthorization(options)
+export async function requireAuthorization(options: RouteAuthorizationOptions): Promise<void> {
+  const decision = await checkAuthorization(options);
 
   if (!decision.allowed) {
     throw redirect({
-      to: '/unauthorized',
+      to: "/unauthorized",
       search: {
-        reason: 'authorization_denied',
+        reason: "authorization_denied",
         action: options.action,
       },
-    } as unknown as Parameters<typeof redirect>[0])
+    } as unknown as Parameters<typeof redirect>[0]);
   }
 }
 
@@ -47,8 +45,8 @@ export async function requireAuthorization(
  * Returns boolean for conditional UI rendering.
  */
 export async function checkRouteAuthorization(
-  options: RouteAuthorizationOptions
+  options: RouteAuthorizationOptions,
 ): Promise<boolean> {
-  const decision = await checkAuthorization(options)
-  return decision.allowed
+  const decision = await checkAuthorization(options);
+  return decision.allowed;
 }

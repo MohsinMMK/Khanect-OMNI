@@ -10,8 +10,8 @@
  * required to be present upstream.
  */
 
-import { createMiddleware } from '@tanstack/react-start'
-import { createSupabaseServerClient } from '../../supabase/server'
+import { createMiddleware } from "@tanstack/react-start";
+import { createSupabaseServerClient } from "../../supabase/server";
 
 // ---------------------------------------------------------------------------
 // Local lightweight audit event types
@@ -19,31 +19,31 @@ import { createSupabaseServerClient } from '../../supabase/server'
 // ---------------------------------------------------------------------------
 
 export type AuditEventType =
-  | 'data_access'
-  | 'consent_granted'
-  | 'consent_revoked'
-  | 'data_export'
-  | 'data_deletion'
-  | 'login'
-  | 'logout'
-  | 'failed_auth'
+  | "data_access"
+  | "consent_granted"
+  | "consent_revoked"
+  | "data_export"
+  | "data_deletion"
+  | "login"
+  | "logout"
+  | "failed_auth";
 
-export type ActorType = 'user' | 'system' | 'external'
+export type ActorType = "user" | "system" | "external";
 
 export interface AuditLogEntry {
-  event_type: AuditEventType
-  actor_id: string
-  actor_type: ActorType
-  tenant_id: string
-  patient_id?: string
-  resource_type?: string
-  resource_id?: string
-  action: string
-  reason?: string
-  data_categories?: string[]
-  ip_address?: string
-  user_agent?: string
-  metadata?: Record<string, unknown>
+  event_type: AuditEventType;
+  actor_id: string;
+  actor_type: ActorType;
+  tenant_id: string;
+  patient_id?: string;
+  resource_type?: string;
+  resource_id?: string;
+  action: string;
+  reason?: string;
+  data_categories?: string[];
+  ip_address?: string;
+  user_agent?: string;
+  metadata?: Record<string, unknown>;
 }
 
 /**
@@ -54,18 +54,18 @@ export interface AuditLogEntry {
  */
 export async function logAuditEvent(entry: AuditLogEntry): Promise<void> {
   try {
-    const supabase = await createSupabaseServerClient()
+    const supabase = await createSupabaseServerClient();
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const { error } = await (supabase as any).from('audit_log').insert({
+    const { error } = await (supabase as any).from("audit_log").insert({
       ...entry,
       timestamp: new Date().toISOString(),
-    })
+    });
     if (error) {
-      console.error('[audit] Failed to write audit log entry:', error)
+      console.error("[audit] Failed to write audit log entry:", error);
       // Do not rethrow — audit failures must not affect operation results
     }
   } catch (err) {
-    console.error('[audit] Unexpected error writing audit log:', err)
+    console.error("[audit] Unexpected error writing audit log:", err);
     // Do not rethrow — audit failures must not affect operation results
   }
 }
@@ -82,29 +82,28 @@ export async function logAuditEvent(entry: AuditLogEntry): Promise<void> {
  * Attach this middleware AFTER `tenantFunctionMiddleware` so that the
  * tenant context (userId, tenantId) is available in context.
  */
-export const auditMutationMiddleware = createMiddleware({ type: 'function' }).server(
+export const auditMutationMiddleware = createMiddleware({ type: "function" }).server(
   async ({ next, context }) => {
     // Run the actual mutation first
-    const result = await next()
+    const result = await next();
 
     // Best-effort audit — never rethrow
     try {
-      const ctx = (context as unknown) as { userId?: string; tenantId?: string } | undefined
+      const ctx = context as unknown as { userId?: string; tenantId?: string } | undefined;
       if (ctx?.userId && ctx?.tenantId) {
         await logAuditEvent({
-          event_type: 'data_access',
+          event_type: "data_access",
           actor_id: ctx.userId,
-          actor_type: 'user',
+          actor_type: "user",
           tenant_id: ctx.tenantId,
-          action: 'mutation',
-        })
+          action: "mutation",
+        });
       }
     } catch (err) {
-      console.error('[audit] Middleware: audit write failed (suppressed):', err)
+      console.error("[audit] Middleware: audit write failed (suppressed):", err);
       // Do not rethrow — audit failures must not affect operation results
     }
 
-    return result
+    return result;
   },
-)
-
+);

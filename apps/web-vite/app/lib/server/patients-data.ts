@@ -9,48 +9,48 @@
  * This file is server-only. Do not import it in client components.
  */
 
-import { createRequestSupabaseServerClient } from '../supabase/request.server'
-import { isSchemaMismatchError } from './schema-compat'
-import type { CreatePatientInput, PatientListInput, TablePageInfo } from '@khanect/data-layer'
+import { createRequestSupabaseServerClient } from "../supabase/request.server";
+import { isSchemaMismatchError } from "./schema-compat";
+import type { CreatePatientInput, PatientListInput, TablePageInfo } from "@khanect/data-layer";
 
 interface PatientRow {
-  id: string
-  first_name: string | null
-  last_name: string | null
-  date_of_birth: string | null
-  gender: string | null
-  phone: string | null
-  email: string | null
-  abha_id: string | null
-  address: string | null
-  emergency_contact: string | null
-  created_at: string
+  id: string;
+  first_name: string | null;
+  last_name: string | null;
+  date_of_birth: string | null;
+  gender: string | null;
+  phone: string | null;
+  email: string | null;
+  abha_id: string | null;
+  address: string | null;
+  emergency_contact: string | null;
+  created_at: string;
 }
 
 export interface FetchTenantPatientsParams {
-  tenantId: string
-  input?: PatientListInput
+  tenantId: string;
+  input?: PatientListInput;
 }
 
 export interface FetchTenantPatientsResult {
   patients: Array<{
-    id: string
-    first_name: string
-    last_name: string
-    date_of_birth: string | undefined
-    gender: string | undefined
-    phone: string | undefined
-    email: string | undefined
-    abha_id: string | undefined
-    created_at: string
-  }>
-  pageInfo: TablePageInfo
-  warning?: string
+    id: string;
+    first_name: string;
+    last_name: string;
+    date_of_birth: string | undefined;
+    gender: string | undefined;
+    phone: string | undefined;
+    email: string | undefined;
+    abha_id: string | undefined;
+    created_at: string;
+  }>;
+  pageInfo: TablePageInfo;
+  warning?: string;
 }
 
 export interface FetchTenantPatientByIdParams {
-  tenantId: string
-  id: string
+  tenantId: string;
+  id: string;
 }
 
 /**
@@ -63,22 +63,22 @@ export async function fetchTenantPatients({
   input = {},
 }: FetchTenantPatientsParams): Promise<FetchTenantPatientsResult> {
   if (!tenantId) {
-    throw new Error('tenantId is required for patient queries')
+    throw new Error("tenantId is required for patient queries");
   }
 
-  const supabase = await createRequestSupabaseServerClient()
-  const limit = input.limit ?? 500
-  const offset = input.offset ?? 0
-  const search = input.search?.trim().toLowerCase() ?? ''
-  const sortBy = input.sortBy ?? 'name'
-  const sortDirection = input.sortDirection ?? 'asc'
+  const supabase = await createRequestSupabaseServerClient();
+  const limit = input.limit ?? 500;
+  const offset = input.offset ?? 0;
+  const search = input.search?.trim().toLowerCase() ?? "";
+  const sortBy = input.sortBy ?? "name";
+  const sortDirection = input.sortDirection ?? "asc";
 
   const { data, error } = await supabase
-    .from('patients')
-    .select('id, first_name, last_name, date_of_birth, gender, phone, email, abha_id, created_at')
-    .eq('tenant_id', tenantId)
-    .order('first_name', { ascending: true })
-    .limit(500)
+    .from("patients")
+    .select("id, first_name, last_name, date_of_birth, gender, phone, email, abha_id, created_at")
+    .eq("tenant_id", tenantId)
+    .order("first_name", { ascending: true })
+    .limit(500);
 
   if (error) {
     if (isSchemaMismatchError(error)) {
@@ -90,51 +90,45 @@ export async function fetchTenantPatients({
           total: 0,
           hasMore: false,
         },
-        warning: 'Patient records are not available in this environment yet.',
-      }
+        warning: "Patient records are not available in this environment yet.",
+      };
     }
-    throw new Error(`Failed to fetch patients: ${error.message}`)
+    throw new Error(`Failed to fetch patients: ${error.message}`);
   }
 
-  const rows = (data ?? []) as PatientRow[]
+  const rows = (data ?? []) as PatientRow[];
   const filteredRows = search
     ? rows.filter((row) => {
-        const haystack = [
-          row.first_name,
-          row.last_name,
-          row.email,
-          row.phone,
-          row.abha_id,
-        ]
+        const haystack = [row.first_name, row.last_name, row.email, row.phone, row.abha_id]
           .filter(Boolean)
-          .map((value) => value?.toLowerCase() ?? '')
-        return haystack.some((value) => value.includes(search))
+          .map((value) => value?.toLowerCase() ?? "");
+        return haystack.some((value) => value.includes(search));
       })
-    : rows
+    : rows;
 
   const sortedRows = [...filteredRows].sort((a, b) => {
-    const direction = sortDirection === 'desc' ? -1 : 1
+    const direction = sortDirection === "desc" ? -1 : 1;
     const left =
-      sortBy === 'email'
-        ? a.email ?? ''
-        : sortBy === 'createdAt'
+      sortBy === "email"
+        ? (a.email ?? "")
+        : sortBy === "createdAt"
           ? a.created_at
-          : `${a.first_name ?? ''} ${a.last_name ?? ''}`.trim()
+          : `${a.first_name ?? ""} ${a.last_name ?? ""}`.trim();
     const right =
-      sortBy === 'email'
-        ? b.email ?? ''
-        : sortBy === 'createdAt'
+      sortBy === "email"
+        ? (b.email ?? "")
+        : sortBy === "createdAt"
           ? b.created_at
-          : `${b.first_name ?? ''} ${b.last_name ?? ''}`.trim()
-    return left.localeCompare(right) * direction
-  })
+          : `${b.first_name ?? ""} ${b.last_name ?? ""}`.trim();
+    return left.localeCompare(right) * direction;
+  });
 
-  const pagedRows = sortedRows.slice(offset, offset + limit)
+  const pagedRows = sortedRows.slice(offset, offset + limit);
   return {
     patients: pagedRows.map((row) => ({
       id: row.id,
-      first_name: row.first_name ?? '',
-      last_name: row.last_name ?? '',
+      first_name: row.first_name ?? "",
+      last_name: row.last_name ?? "",
       date_of_birth: row.date_of_birth ?? undefined,
       gender: row.gender ?? undefined,
       phone: row.phone ?? undefined,
@@ -148,7 +142,7 @@ export async function fetchTenantPatients({
       total: sortedRows.length,
       hasMore: offset + pagedRows.length < sortedRows.length,
     },
-  }
+  };
 }
 
 /**
@@ -160,49 +154,49 @@ export async function fetchTenantPatientById({
   tenantId,
   id,
 }: FetchTenantPatientByIdParams): Promise<{
-  id: string
-  first_name: string
-  last_name: string
-  date_of_birth: string | undefined
-  gender: string | undefined
-  phone: string | undefined
-  email: string | undefined
-  abha_id: string | undefined
-  created_at: string
-  address: string | undefined
-  emergency_contact: string | undefined
+  id: string;
+  first_name: string;
+  last_name: string;
+  date_of_birth: string | undefined;
+  gender: string | undefined;
+  phone: string | undefined;
+  email: string | undefined;
+  abha_id: string | undefined;
+  created_at: string;
+  address: string | undefined;
+  emergency_contact: string | undefined;
 }> {
   if (!tenantId) {
-    throw new Error('tenantId is required for patient queries')
+    throw new Error("tenantId is required for patient queries");
   }
   if (!id) {
-    throw new Error('patient id is required')
+    throw new Error("patient id is required");
   }
 
-  const supabase = await createRequestSupabaseServerClient()
+  const supabase = await createRequestSupabaseServerClient();
 
   const { data, error } = await supabase
-    .from('patients')
+    .from("patients")
     .select(
-      'id, first_name, last_name, date_of_birth, gender, phone, email, abha_id, address, emergency_contact, created_at',
+      "id, first_name, last_name, date_of_birth, gender, phone, email, abha_id, address, emergency_contact, created_at",
     )
-    .eq('tenant_id', tenantId)
-    .eq('id', id)
-    .single()
+    .eq("tenant_id", tenantId)
+    .eq("id", id)
+    .single();
 
   if (error) {
-    throw new Error(`Failed to fetch patient: ${error.message}`)
+    throw new Error(`Failed to fetch patient: ${error.message}`);
   }
 
   if (!data) {
-    throw new Error('Patient not found')
+    throw new Error("Patient not found");
   }
 
-  const row = data as PatientRow
+  const row = data as PatientRow;
   return {
     id: row.id,
-    first_name: row.first_name ?? '',
-    last_name: row.last_name ?? '',
+    first_name: row.first_name ?? "",
+    last_name: row.last_name ?? "",
     date_of_birth: row.date_of_birth ?? undefined,
     gender: row.gender ?? undefined,
     phone: row.phone ?? undefined,
@@ -211,7 +205,7 @@ export async function fetchTenantPatientById({
     created_at: row.created_at,
     address: row.address ?? undefined,
     emergency_contact: row.emergency_contact ?? undefined,
-  }
+  };
 }
 /**
  * Inserts a new patient record scoped to the given tenantId.
@@ -223,24 +217,24 @@ export async function insertTenantPatient({
   tenantId,
   data,
 }: {
-  tenantId: string
-  data: CreatePatientInput
+  tenantId: string;
+  data: CreatePatientInput;
 }) {
   if (!tenantId) {
-    throw new Error('tenantId is required for patient insert')
+    throw new Error("tenantId is required for patient insert");
   }
 
-  const supabase = await createRequestSupabaseServerClient()
+  const supabase = await createRequestSupabaseServerClient();
 
   const { data: patient, error } = await supabase
-    .from('patients')
+    .from("patients")
     .insert({ ...data, tenant_id: tenantId })
     .select()
-    .single()
+    .single();
 
   if (error) {
-    throw new Error(`Failed to create patient: ${error.message}`)
+    throw new Error(`Failed to create patient: ${error.message}`);
   }
 
-  return patient
+  return patient;
 }

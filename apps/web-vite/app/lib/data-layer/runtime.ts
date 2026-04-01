@@ -7,7 +7,7 @@
  * about Start's `createServerFn` API.
  */
 
-import type { DataLayerRuntime, ScheduleWindowResult } from '@khanect/data-layer'
+import type { DataLayerRuntime, ScheduleWindowResult } from "@khanect/data-layer";
 import type {
   TenantSession,
   ScheduleFormOptions,
@@ -28,31 +28,31 @@ import type {
   FulfillmentQueueListInput,
   FulfillmentInventoryListInput,
   FulfillmentAlertListInput,
-} from '@khanect/data-layer'
-import { getTenantSessionServerFn } from '../server-fns/tenant'
+} from "@khanect/data-layer";
 import {
   listScheduleWindowServerFn,
   listScheduleFormOptionsServerFn,
   setScheduleEventStatusServerFn,
-} from '../server-fns/schedule'
+} from "../server-fns/schedule";
 import {
   listFacilitiesJobsServerFn,
   listFacilitiesAlertsServerFn,
   listFacilitiesHistoryServerFn,
-} from '../server-fns/facilities'
-import { listPatientsServerFn, getPatientByIdServerFn } from '../server-fns/patients'
-import { listStaffServerFn } from '../server-fns/staff'
-import { listBillingServerFn } from '../server-fns/billing'
-import { listComplianceServerFn } from '../server-fns/compliance'
-import { listDocumentsServerFn } from '../server-fns/documents'
-import { getDashboardStatsServerFn } from '../server-fns/statistics'
+} from "../server-fns/facilities";
+import { listPatientsServerFn, getPatientByIdServerFn } from "../server-fns/patients";
+import { listStaffServerFn } from "../server-fns/staff";
+import { listBillingServerFn } from "../server-fns/billing";
+import { listComplianceServerFn } from "../server-fns/compliance";
+import { listDocumentsServerFn } from "../server-fns/documents";
+import { getDashboardStatsServerFn } from "../server-fns/statistics";
 import {
   listFulfillmentBoardServerFn,
   listFulfillmentQueueServerFn,
   listFulfillmentInventoryServerFn,
   listFulfillmentAlertsServerFn,
-} from '../server-fns/fulfillment'
-import { queryAiServerFn, streamAiServerFn } from '../server-fns/ai'
+} from "../server-fns/fulfillment";
+import { queryAiServerFn, streamAiServerFn } from "../server-fns/ai";
+import { getBrowserTenantSession } from "../auth/browser-session";
 
 /**
  * Creates a `DataLayerRuntime` adapter for the web-vite surface.
@@ -71,29 +71,22 @@ export function createWebRuntime(): DataLayerRuntime {
   return {
     tenant: {
       async getSession(): Promise<TenantSession | null> {
-        try {
-          return await getTenantSessionServerFn()
-        } catch {
-          // getTenantSessionServerFn throws a redirect on unauthenticated requests.
-          // Return null here so that query hooks can handle the missing session
-          // gracefully (e.g., redirect or show an empty state).
-          return null
-        }
+        return getBrowserTenantSession();
       },
     },
     ai: {
       async query(input) {
-        return queryAiServerFn({ data: input })
+        return queryAiServerFn({ data: input });
       },
       async stream(input) {
-        return streamAiServerFn({ data: input })
+        return streamAiServerFn({ data: input });
       },
     },
     schedule: {
       async listWindow(input: ScheduleWindowInput): Promise<ScheduleWindowResult> {
         const result = await listScheduleWindowServerFn({
           data: input,
-        })
+        });
         // Map from server-local ScheduleEventItem to data-layer ScheduleEvent.
         // Extra fields (patientName, startTime, endTime, dayIndex) are intentionally
         // dropped here as the contracts type does not include them.
@@ -105,13 +98,13 @@ export function createWebRuntime(): DataLayerRuntime {
               patientId: e.patientId ?? undefined,
               scheduledAt: e.scheduledAt,
               durationMinutes: e.durationMinutes,
-              status: e.status as ScheduleEvent['status'],
+              status: e.status as ScheduleEvent["status"],
               reason: e.reason ?? undefined,
               notes: e.notes ?? undefined,
             }),
           ),
           warning: result.warning ?? undefined,
-        }
+        };
       },
 
       async listFormOptions(_tenantId: string): Promise<ScheduleFormOptions> {
@@ -119,84 +112,84 @@ export function createWebRuntime(): DataLayerRuntime {
         // derives tenant context from the session server-side. The parameter
         // exists on the interface so callers can pass the session tenantId
         // for cache-key purposes via scheduleFormOptionsQueryOptions().
-        const result = await listScheduleFormOptionsServerFn()
+        const result = await listScheduleFormOptionsServerFn();
         return {
           patients: result.patients,
           providers: result.providers,
           warning: result.warning ?? undefined,
-        }
+        };
       },
 
       async setStatus(input: ScheduleSetStatusInput): Promise<ScheduleEvent> {
-        await setScheduleEventStatusServerFn({ data: input })
+        await setScheduleEventStatusServerFn({ data: input });
         // The server function returns { success: true }. We echo back the
         // input shape as a minimal reconciled event so callers can do
         // optimistic cache invalidation if needed.
         return {
           id: input.id,
-          providerId: '',
+          providerId: "",
           scheduledAt: new Date().toISOString(),
           durationMinutes: 30,
           status: input.status,
-        }
+        };
       },
     },
     facilities: {
       async listJobs(input?: FacilitiesJobListInput): Promise<FacilitiesJobListResult> {
-        return listFacilitiesJobsServerFn({ data: input ?? {} })
+        return listFacilitiesJobsServerFn({ data: input ?? {} });
       },
       async listAlerts(input?: FacilitiesAlertListInput): Promise<FacilitiesAlertListResult> {
-        return listFacilitiesAlertsServerFn({ data: input ?? {} })
+        return listFacilitiesAlertsServerFn({ data: input ?? {} });
       },
       async listHistory(input?: FacilitiesHistoryListInput): Promise<FacilitiesHistoryListResult> {
-        return listFacilitiesHistoryServerFn({ data: input ?? {} })
+        return listFacilitiesHistoryServerFn({ data: input ?? {} });
       },
     },
     patients: {
       async list(input: PatientListInput = {}): Promise<PatientListResult> {
-        return listPatientsServerFn({ data: input })
+        return listPatientsServerFn({ data: input });
       },
       async getById(id: string): Promise<PatientDetail> {
-        return getPatientByIdServerFn({ data: { id } })
+        return getPatientByIdServerFn({ data: { id } });
       },
     },
     staff: {
       async list(input: StaffListInput = {}): Promise<StaffListResult> {
-        return listStaffServerFn({ data: input })
+        return listStaffServerFn({ data: input });
       },
     },
     billing: {
       async list() {
-        const result = await listBillingServerFn()
+        const result = await listBillingServerFn();
         return result.records.map((record) => ({
           ...record,
           description: record.description ?? undefined,
-          status: record.status as 'cancelled' | 'pending' | 'paid' | 'overdue',
-        }))
+          status: record.status as "cancelled" | "pending" | "paid" | "overdue",
+        }));
       },
       async summary(patientId: string) {
         // TODO: Implement billing summary server function
         return {
           patient_id: patientId,
-          display_name: 'Patient Name',
+          display_name: "Patient Name",
           current_balance: 0,
           total_invoiced: 0,
           total_paid: 0,
           invoices: [],
           payments: [],
-          summary: 'No billing activity',
-          disclaimer: 'Summary for informational purposes only',
-        }
+          summary: "No billing activity",
+          disclaimer: "Summary for informational purposes only",
+        };
       },
     },
     compliance: {
       async list() {
-        const result = await listComplianceServerFn()
+        const result = await listComplianceServerFn();
         return result.items.map((item) => ({
           ...item,
-          status: item.status as 'compliant' | 'non_compliant' | 'pending_review',
+          status: item.status as "compliant" | "non_compliant" | "pending_review",
           description: item.description ?? undefined,
-        }))
+        }));
       },
       async summary(patientId: string) {
         // TODO: Implement compliance summary server function
@@ -204,61 +197,61 @@ export function createWebRuntime(): DataLayerRuntime {
           patient_id: patientId,
           consent: {
             patient_id: patientId,
-            status: 'pending' as const,
+            status: "pending" as const,
           },
           dpdp: {
             retention_compliant: true,
             access_logs_available: true,
-            overall_status: 'compliant' as const,
+            overall_status: "compliant" as const,
           },
           abdm: {
             health_id_linked: false,
             fhir_compliant: false,
-            consent_manager_status: 'pending' as const,
+            consent_manager_status: "pending" as const,
           },
           generated_at: new Date().toISOString(),
-        }
+        };
       },
     },
     documents: {
       async list() {
-        const result = await listDocumentsServerFn()
+        const result = await listDocumentsServerFn();
         return result.documents.map((document) => ({
           ...document,
           type: document.type as
-            | 'pdf'
-            | 'image'
-            | 'lab_report'
-            | 'prescription'
-            | 'consent_form'
-            | 'other',
+            | "pdf"
+            | "image"
+            | "lab_report"
+            | "prescription"
+            | "consent_form"
+            | "other",
           patientId: document.patientId ?? undefined,
-        }))
+        }));
       },
     },
     statistics: {
       async getOverview() {
-        const result = await getDashboardStatsServerFn()
+        const result = await getDashboardStatsServerFn();
         return {
           patientCount: result.patientCount,
           appointmentsTodayCount: result.appointmentsTodayCount,
           staffCount: result.staffCount,
           revenueThisMonth: result.revenueThisMonth ?? undefined,
-        }
+        };
       },
     },
     fulfillment: {
       async getBoard(_tenantId: string) {
-        return listFulfillmentBoardServerFn()
+        return listFulfillmentBoardServerFn();
       },
       async listQueue(_tenantId: string, input: FulfillmentQueueListInput = {}) {
-        return listFulfillmentQueueServerFn({ data: input })
+        return listFulfillmentQueueServerFn({ data: input });
       },
       async listInventory(_tenantId: string, input: FulfillmentInventoryListInput = {}) {
-        return listFulfillmentInventoryServerFn({ data: input })
+        return listFulfillmentInventoryServerFn({ data: input });
       },
       async listAlerts(_tenantId: string, input: FulfillmentAlertListInput = {}) {
-        return listFulfillmentAlertsServerFn({ data: input })
+        return listFulfillmentAlertsServerFn({ data: input });
       },
     },
     tasks: {
@@ -269,7 +262,7 @@ export function createWebRuntime(): DataLayerRuntime {
           total: 0,
           offset: 0,
           limit: 20,
-        }
+        };
       },
     },
     wards: {
@@ -280,7 +273,7 @@ export function createWebRuntime(): DataLayerRuntime {
           totalBeds: 0,
           occupiedBeds: 0,
           availableBeds: 0,
-        }
+        };
       },
     },
     alerts: {
@@ -289,8 +282,8 @@ export function createWebRuntime(): DataLayerRuntime {
         return {
           data: [],
           total: 0,
-        }
+        };
       },
     },
-  }
+  };
 }

@@ -1,26 +1,23 @@
-import { describe, expect, it, vi, beforeEach } from 'vitest'
-import { createWebRuntime } from '../data-layer/runtime'
-import {
-  platformHospitalsQueryOptions,
-  platformUsersQueryOptions,
-} from './platform'
+import { describe, expect, it, vi, beforeEach } from "vitest";
+import { createWebRuntime } from "../data-layer/runtime";
+import { platformHospitalsQueryOptions, platformUsersQueryOptions } from "./platform";
 
-vi.mock('./patients', () => ({
+vi.mock("./patients", () => ({
   listPatientsServerFn: vi.fn().mockResolvedValue({
     patients: [],
     warning: undefined,
   }),
   getPatientByIdServerFn: vi.fn(),
-}))
+}));
 
-vi.mock('./staff', () => ({
+vi.mock("./staff", () => ({
   listStaffServerFn: vi.fn().mockResolvedValue({
     staff: [],
     warning: undefined,
   }),
-}))
+}));
 
-vi.mock('./fulfillment', () => ({
+vi.mock("./fulfillment", () => ({
   listFulfillmentBoardServerFn: vi.fn(),
   listFulfillmentQueueServerFn: vi.fn().mockResolvedValue({
     items: [],
@@ -34,88 +31,88 @@ vi.mock('./fulfillment', () => ({
     items: [],
     warning: undefined,
   }),
-}))
+}));
 
-describe('createWebRuntime table forwarding', () => {
+describe("createWebRuntime table forwarding", () => {
   beforeEach(() => {
-    vi.clearAllMocks()
-  })
+    vi.clearAllMocks();
+  });
 
-  it('forwards patient table state into the server function', async () => {
-    const runtime = createWebRuntime()
+  it("forwards patient table state into the server function", async () => {
+    const runtime = createWebRuntime();
     const input = {
-      search: 'alice',
-      sortBy: 'name',
-      sortDirection: 'asc',
+      search: "alice",
+      sortBy: "name",
+      sortDirection: "asc",
       limit: 25,
       offset: 50,
-    } as const
+    } as const;
 
-    await runtime.patients.list(input)
+    await runtime.patients.list(input);
 
-    const { listPatientsServerFn } = await import('./patients')
-    expect(listPatientsServerFn).toHaveBeenCalledWith({ data: input })
-  })
+    const { listPatientsServerFn } = await import("./patients");
+    expect(listPatientsServerFn).toHaveBeenCalledWith({ data: input });
+  });
 
-  it('forwards staff table state into the server function', async () => {
-    const runtime = createWebRuntime()
+  it("forwards staff table state into the server function", async () => {
+    const runtime = createWebRuntime();
     const input = {
-      search: 'nurse',
-      sortBy: 'role',
-      sortDirection: 'desc',
+      search: "nurse",
+      sortBy: "role",
+      sortDirection: "desc",
       limit: 25,
       offset: 0,
-    } as const
+    } as const;
 
-    await runtime.staff.list(input)
+    await runtime.staff.list(input);
 
-    const { listStaffServerFn } = await import('./staff')
-    expect(listStaffServerFn).toHaveBeenCalledWith({ data: input })
-  })
+    const { listStaffServerFn } = await import("./staff");
+    expect(listStaffServerFn).toHaveBeenCalledWith({ data: input });
+  });
 
-  it('forwards fulfillment queue table state into the server function', async () => {
-    const runtime = createWebRuntime()
+  it("forwards fulfillment queue table state into the server function", async () => {
+    const runtime = createWebRuntime();
     const input = {
-      search: 'ward',
-      sortBy: 'priority',
-      sortDirection: 'desc',
+      search: "ward",
+      sortBy: "priority",
+      sortDirection: "desc",
       limit: 50,
       offset: 100,
-    } as const
+    } as const;
 
-    await runtime.fulfillment.listQueue('tenant-1', input)
+    await runtime.fulfillment.listQueue("tenant-1", input);
 
-    const { listFulfillmentQueueServerFn } = await import('./fulfillment')
-    expect(listFulfillmentQueueServerFn).toHaveBeenCalledWith({ data: input })
-  })
-})
+    const { listFulfillmentQueueServerFn } = await import("./fulfillment");
+    expect(listFulfillmentQueueServerFn).toHaveBeenCalledWith({ data: input });
+  });
+});
 
-describe('platform query options', () => {
-  it('keys hospitals queries by the full input object', () => {
+describe("platform query options", () => {
+  it("keys hospitals queries by the full input object", () => {
     const input = {
-      search: 'city',
-      sortBy: 'name',
-      sortDirection: 'asc',
+      search: "city",
+      sortBy: "name",
+      sortDirection: "asc",
       limit: 25,
       offset: 0,
-    } as const
+    } as const;
 
-    const opts = platformHospitalsQueryOptions(input)
+    const opts = platformHospitalsQueryOptions(input);
 
-    expect(opts.queryKey).toEqual(['platform', 'hospitals', input])
-  })
+    expect(opts.queryKey).toEqual(["platform", "hospitals", input]);
+  });
 
-  it('keys users queries by the full input object', () => {
+  it("keys users queries by the full input object", () => {
     const input = {
-      search: 'admin',
-      sortBy: 'fullName',
-      sortDirection: 'desc',
+      search: "admin",
+      sortBy: "fullName",
+      sortDirection: "desc",
       limit: 25,
       offset: 50,
-    } as const
+    } as const;
 
-    const opts = platformUsersQueryOptions(input)
+    const opts = platformUsersQueryOptions(input);
 
-    expect(opts.queryKey).toEqual(['platform', 'users', input])
-  })
-})
+    expect(opts.queryKey).toEqual(["platform", "users", input]);
+  });
+});

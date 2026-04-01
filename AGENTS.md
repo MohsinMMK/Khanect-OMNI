@@ -11,10 +11,10 @@
 
 | Component | Tech | Location |
 |-----------|------|----------|
-| Web Dashboard | Next.js 16.2.0 + React 19 | `apps/web/` |
+| Web Dashboard | TanStack Start + Vite + React 19 | `apps/web-vite/` |
 | Patient Mobile | Expo 55 / React Native | `apps/mobile-patient/` |
 | Staff Mobile | Expo 55 / React Native | `apps/mobile-staff/` |
-| Backend | Go 1.24 + Encore.go | `services/backend/` |
+| Backend | Go 1.25 + Encore.go | `services/backend/` |
 | AI Service | Genkit v1.4.0 + LiveKit | `services/backend/agent/` (40 src + 32 test files) |
 | Database | PostgreSQL 16 (CloudNativePG) | Self-hosted Supabase on DOKS |
 
@@ -24,22 +24,22 @@
 
 ```bash
 # Development
-pnpm nx run web:dev                              # Web dev server
-pnpm nx run mobile-patient:dev                   # Patient mobile
-cd services/backend && encore run                # Backend + AI
+pnpm nx run web-vite:dev                          # Web dev server
+pnpm nx run mobile-patient:dev                    # Patient mobile
+cd services/backend && encore run                 # Backend + AI
 
 # Verification (MUST run before claiming done)
 pnpm nx run-many -t lint,typecheck,test,build --all
-pnpm --filter @khanect/web exec vitest run       # 298 tests (55 test files)
-pnpm run preflight:release                       # Release blockers
+pnpm --filter @khanect/web-vite exec vitest run   # Web tests
+pnpm run preflight:release                        # Release blockers
 
 # Backend
-cd services/backend && go test ./...             # Go tests
+cd services/backend && go test ./...              # Go tests
 
-# E2E (Playwright — 5 specs, 5 browser targets)
-pnpm --filter @khanect/web exec playwright test
-pnpm --filter @khanect/web exec playwright test --project=chromium
-encore check --tests                             # Schema check
+# E2E (Playwright dependency present; committed spec suite absent)
+pnpm --filter @khanect/web-vite exec playwright test          # only if e2e specs are restored
+pnpm --filter @khanect/web-vite exec playwright test --project=chromium  # single browser, when specs exist
+encore check --tests                              # Schema check
 ```
 
 ---
@@ -49,25 +49,39 @@ encore check --tests                             # Schema check
 ### Code
 | Path | Purpose |
 |------|---------|
-| `apps/web/src/server/trpc/routers/` | tRPC API endpoints |
-| `apps/web/src/features/` | Domain modules (auth, billing, patients, schedule, etc.) |
-| `apps/web/src/lib/` | Service modules (auth, errors, supabase, trpc, trpc-rate-limit) |
-| `apps/web/src/components/ui/` | Reusable UI (shadcn/Base UI) |
+| `apps/web-vite/` | TanStack Start web surface on Vite |
+| `apps/web-vite/app/routes/` | TanStack Router file-based routes |
+| `apps/web-vite/app/lib/server-fns/` | Server functions with tenant/audit middleware |
+| `apps/web-vite/app/components/` | React components (shell, tables, forms, voice) |
+| `apps/mobile-patient/src/app/` | Expo Router app entry, layouts, and screens for patient |
+| `apps/mobile-staff/src/app/` | Expo Router app entry, layouts, and screens for staff |
+| `services/backend/` | Go Encore backend and API surface |
 | `services/backend/agent/` | AI voice/chat service (40 src + 32 test files) |
 | `services/backend/auditlog/` | Shared audit logging for DPDP compliance |
-| `packages/api-client/` | Zod schemas, tRPC types |
+| `packages/api-client/` | tRPC types, Zod schemas |
+| `packages/data-layer/` | TanStack Query hooks, Valibot contracts |
+| `packages/shared/` | Shared utilities, constants, env loaders |
+| `packages/ui/` | Shared UI primitives and components |
+| `config/openfga/` | Authorization model and rollout config |
 | `supabase/migrations/` | PostgreSQL migrations |
+| `scripts/` | Preflight, verification, sync, and helper scripts |
 
 ### Documentation
 | Path | Purpose |
 |------|---------|
 | `CLAUDE.md` | Architecture & operating guide |
-| `.planning/codebase/` | Deep docs (3,300 lines): STACK, ARCHITECTURE, STRUCTURE, CONVENTIONS, TESTING, CONCERNS, INTEGRATIONS |
+| `.planning/codebase/` | Deep docs (STACK, ARCHITECTURE, STRUCTURE, CONVENTIONS, TESTING, CONCERNS, INTEGRATIONS) |
+| `.planning/codebase/STACK.md` | Stack, runtime, and dependency inventory |
+| `.planning/codebase/STRUCTURE.md` | Folder map and surface boundaries |
+| `.planning/codebase/CONVENTIONS.md` | Code conventions, aliases, and patterns |
+| `.planning/codebase/TESTING.md` | Test layout and verification commands |
+| `.planning/codebase/CONCERNS.md` | Known issues and risk list |
+| `.planning/codebase/INTEGRATIONS.md` | External services and third-party wiring |
 | `.planning/PROJECT.md` | Project overview |
-| `.planning/ROADMAP.md` | Phases 1-18+ roadmap |
-| `.planning/STATE.md` | Current state (v2.17 planning) |
-| `docs/reference/` | UI/design system (colors, spacing, typography, 37 components, motion, accessibility, screen-specs) |
-| `docs/architecture/agents/` | AI agent architecture (11 docs: orchestrator, sub-agents, voice, escalation, observability) |
+| `.planning/ROADMAP.md` | Phases 1-42+ roadmap |
+| `.planning/STATE.md` | Current state (v3.1 Codebase Simplification) |
+| `docs/reference/` | UI/design system (colors, spacing, typography, components, motion, screen-specs, accessibility, frontend patterns, shadcn compliance) |
+| `docs/architecture/agents/` | AI agent architecture (11 docs: orchestrator, sub-agents, voice, escalation, observability, model governance) |
 | `docs/auth/` | Authentication (architecture, api-guide, troubleshooting, security-incident) |
 | `docs/security/` | Security (auth-config, OpenFGA coverage, replay-protection, secrets, tenant-isolation) |
 | `docs/operations/` | Runbooks (ABDM callback, LiveKit voice: observability, production, Android, pilot) |
@@ -103,25 +117,26 @@ encore check --tests                             # Schema check
 ## Design System Standards
 
 ### Layout & Spacing
-- **Padding:** 16px (`p-4`) — enforced by `UniversalLayout`
+- **Padding:** 16px (`p-4`) — enforced by layout components
 - **Spacing:** Use `gap-*` NOT `space-y-*` or `space-x-*`
 - **Sidebar:** 200px expanded / 64px collapsed
 - **RightSidebar:** 384px (`w-96`)
 
 ### Components
 ```tsx
-// UniversalLayout for all dashboard pages
-import { UniversalLayout } from '@/components/shared/layout'
+// Persona-based shell for all dashboard pages
+import { AdminSidebar } from '@/components/shell/AdminSidebar'
 export default function Page() {
   return (
-    <UniversalLayout persona="admin">  {/* admin | provider | facilities | fulfillment */}
-      <Content />
-    </UniversalLayout>
+    <div className="flex">
+      <AdminSidebar />
+      <main className="flex-1 p-4"><Content /></main>
+    </div>
   )
 }
 
 // Component pattern
-import { cn } from '@/lib/utils'
+import { cn } from '@khanect/ui'
 export function Button({ className, ...props }: ButtonProps) {
   return <button className={cn('base-classes', className)} {...props} />
 }
@@ -130,7 +145,7 @@ export function Button({ className, ...props }: ButtonProps) {
 ### Tokens
 - **Colors:** Semantic OKLCH (`bg-card`, `text-foreground`, `border-input`)
 - **Themes:** emerald (default), sky, teal — runtime switchable
-- **Icons:** Phosphor via `@/components/icons/PhosphorIcon`
+- **Icons:** Phosphor via `@phosphor-icons/react`
 - **No hardcoded values:** Use Tailwind tokens or semantic CSS variables
 
 ---
@@ -156,16 +171,16 @@ export function Button({ className, ...props }: ButtonProps) {
 - ✅ Backend audit logging implemented across all 5 domain services (DPDP compliant)
 - ✅ tRPC rate limiting on all routes (Redis + in-memory fallback)
 - ✅ HTTP security headers configured (CSP, HSTS, X-Frame-Options, etc.)
-- Platform admin feature (15 files) has zero tests
+- ⚠️ Platform admin area has targeted tests, but broader coverage is still incomplete
 
 ### Verification Required
 Before claiming work complete, run:
 ```bash
 # Web changes
-pnpm --filter @khanect/web run lint
-pnpm --filter @khanect/web run typecheck   # regenerates Next route types before tsc
-pnpm --filter @khanect/web exec vitest run
-pnpm --filter @khanect/web run build
+pnpm --filter @khanect/web-vite run lint
+pnpm --filter @khanect/web-vite run typecheck
+pnpm --filter @khanect/web-vite exec vitest run
+pnpm --filter @khanect/web-vite run build
 
 # Or full verification
 pnpm nx run-many -t lint,typecheck,test,build --all
@@ -173,16 +188,19 @@ pnpm nx run-many -t lint,typecheck,test,build --all
 
 ---
 
-## Current State (2026-03-25)
+## Current State (2026-03-31)
 
 | Milestone | Status |
 |-----------|--------|
+| **Milestone v3.1** | 🔄 **In Progress** — Codebase Simplification |
+| Phase 38 | ✅ Shared Packages & Tooling Cleanup complete |
+| Phase 39 | ✅ Web Surface Cleanup — removed legacy Next.js `apps/web/` |
+| Phase 40 | ✅ Mobile Surface Cleanup — icon standardization, placeholder removal |
+| Phase 41 | ✅ Backend & Agent Cleanup — CGO audio, stub documentation |
 | **Milestone v2.16** | ✅ **Complete** — all 18 phases done |
 | All 5 Agent Types | ✅ Triage, Booking, Clinical, Billing, Compliance with role-based access |
 | LiveKit Voice Gateway | ⏸️ Not deployed yet — code/config ready, runtime blocked on infra + secrets |
 | Mobile Compliance/Billing | ✅ Patient app views + automated alerts + scheduled audits |
-| Mobile Patient App Web | ✅ Fixed LiveKit crash, NativeWind CSS, signup tenant association |
-| Mobile User Login | ✅ User logged in via mobile patient app web runtime |
 | Super Admin Platform | ✅ Cross-tenant hospital + user management |
 | Self-hosted Supabase | ✅ Operational on DOKS BLR1 |
 | CI/CD | ✅ ~12 min builds, NX affected |
@@ -193,8 +211,8 @@ pnpm nx run-many -t lint,typecheck,test,build --all
 | Mobile EAS Credentials | ⏸️ Blocked — pending Apple/Google accounts |
 
 ### Test Status
-- **Web unit:** 45 Vitest files, 242 tests
-- **Web e2e:** 5 Playwright specs (auth, navigation, critical-paths, ABDM) × 5 browsers
+- **Web unit:** Vitest files in `apps/web-vite/`
+- **Web e2e:** Playwright dependency present, but no committed spec suite checked in
 - **Backend Go:** 40 src + 32 test files
 - **Mobile Patient:** 2 files, 6 tests
 - **Mobile Staff:** 4 files, 35 tests
@@ -232,28 +250,20 @@ Full agent architecture documentation at `docs/architecture/agents/` (11 documen
 
 ## Common Patterns
 
-### tRPC Procedure
+### Server Function
 ```ts
-export const scheduleRouter = router({
-  getAppointments: roleProcedure(['provider', 'admin'])
-    .input(GetAppointmentsSchema)
-    .query(async ({ ctx, input }) => {
-      await authorizeAccess({
-        userId: ctx.userId,
-        tenantId: ctx.tenantId,
-        object: `patient:${input.patientId}`,
-        relation: 'can_read',
-      })
-      // implementation
-    }),
-})
+export const getPatients = createServerFn({ method: 'GET' })
+  .middleware([tenantFunctionMiddleware])
+  .handler(async ({ context }) => {
+    // context.userId, context.tenantId, context.role available
+    return fetchPatients(context.tenantId)
+  })
 ```
 
 ### Error Handling
 ```ts
-import { SafeMessage, safeError } from '@/lib/errors'
 // Never expose internal errors
-throw safeError('Failed to load patient', { cause: error })
+throw new Error('Failed to load patient')
 ```
 
 ### Commits
@@ -262,7 +272,7 @@ feat(schedule): add appointment booking
 fix(auth): resolve JWT expiration
 refactor(billing): simplify invoice generation
 test(dashboard): add control tower tests
-docs(api): update tRPC procedure docs
+docs(api): update server function docs
 ```
 
 ---

@@ -1,5 +1,5 @@
-import * as React from 'react'
-import { useSuspenseQuery } from '@tanstack/react-query'
+import * as React from "react";
+import { useSuspenseQuery } from "@tanstack/react-query";
 import {
   flexRender,
   getCoreRowModel,
@@ -9,13 +9,13 @@ import {
   type RowSelectionState,
   type SortingState,
   type Updater,
-} from '@tanstack/react-table'
-import { useVirtualizer } from '@tanstack/react-virtual'
+} from "@tanstack/react-table";
+import { useVirtualizer } from "@tanstack/react-virtual";
 import {
   type PlatformUser,
   type PlatformUserListInput,
   platformUsersQueryOptions,
-} from '../../lib/server-fns/platform'
+} from "../../lib/server-fns/platform";
 import {
   Card,
   CardContent,
@@ -30,208 +30,199 @@ import {
   TableHeader,
   TableRow,
   cn,
-} from '@khanect/ui'
+} from "@khanect/ui";
 
-const DEFAULT_PAGE_SIZE = 25
+const DEFAULT_PAGE_SIZE = 25;
 
 function resolveUpdater<T>(updater: Updater<T>, previous: T): T {
-  return typeof updater === 'function' ? (updater as (value: T) => T)(previous) : updater
+  return typeof updater === "function" ? (updater as (value: T) => T)(previous) : updater;
 }
 
 function displayName(user: PlatformUser) {
-  return user.fullName || `User ${user.id.slice(0, 8)}`
+  return user.fullName || `User ${user.id.slice(0, 8)}`;
 }
 
 function initials(user: PlatformUser) {
-  if (!user.fullName) return user.id.slice(0, 2).toUpperCase()
-  const parts = user.fullName.split(' ').filter(Boolean)
-  return parts.map((part) => part[0]).join('').slice(0, 2).toUpperCase()
+  if (!user.fullName) return user.id.slice(0, 2).toUpperCase();
+  const parts = user.fullName.split(" ").filter(Boolean);
+  return parts
+    .map((part) => part[0])
+    .join("")
+    .slice(0, 2)
+    .toUpperCase();
 }
 
 export function PlatformUsersTable() {
-  const [search, setSearch] = React.useState('')
-  const [roleFilter, setRoleFilter] = React.useState('')
-  const [sorting, setSorting] = React.useState<SortingState>([
-    { id: 'fullName', desc: false },
-  ])
+  const [search, setSearch] = React.useState("");
+  const [roleFilter, setRoleFilter] = React.useState("");
+  const [sorting, setSorting] = React.useState<SortingState>([{ id: "fullName", desc: false }]);
   const [pagination, setPagination] = React.useState<PaginationState>({
     pageIndex: 0,
     pageSize: DEFAULT_PAGE_SIZE,
-  })
-  const [rowSelection, setRowSelection] = React.useState<RowSelectionState>({})
-  const [expandedId, setExpandedId] = React.useState<string | null>(null)
-  const scrollRef = React.useRef<HTMLDivElement | null>(null)
+  });
+  const [rowSelection, setRowSelection] = React.useState<RowSelectionState>({});
+  const [expandedId, setExpandedId] = React.useState<string | null>(null);
+  const scrollRef = React.useRef<HTMLDivElement | null>(null);
 
   const input = React.useMemo<PlatformUserListInput>(() => {
-    const sort = sorting[0]
+    const sort = sorting[0];
     return {
       search: search.trim() || undefined,
-      sortBy: (sort?.id as PlatformUserListInput['sortBy']) ?? 'fullName',
-      sortDirection: sort?.desc ? 'desc' : 'asc',
+      sortBy: (sort?.id as PlatformUserListInput["sortBy"]) ?? "fullName",
+      sortDirection: sort?.desc ? "desc" : "asc",
       limit: pagination.pageSize,
       offset: pagination.pageIndex * pagination.pageSize,
-    }
-  }, [pagination.pageIndex, pagination.pageSize, search, sorting])
+    };
+  }, [pagination.pageIndex, pagination.pageSize, search, sorting]);
 
-  const { data } = useSuspenseQuery(platformUsersQueryOptions(input))
+  const { data } = useSuspenseQuery(platformUsersQueryOptions(input));
 
   const roleOptions = React.useMemo(() => {
-    const roles = new Set<string>()
+    const roles = new Set<string>();
     for (const user of data.users) {
-      if (user.role) roles.add(user.role)
+      if (user.role) roles.add(user.role);
     }
-    return Array.from(roles).sort((a, b) => a.localeCompare(b))
-  }, [data.users])
+    return Array.from(roles).sort((a, b) => a.localeCompare(b));
+  }, [data.users]);
 
   const filteredRows = React.useMemo(() => {
-    if (!roleFilter) return data.users
+    if (!roleFilter) return data.users;
     return data.users.filter((user) =>
-      (user.role ?? '').toLowerCase().includes(roleFilter.toLowerCase()),
-    )
-  }, [data.users, roleFilter])
+      (user.role ?? "").toLowerCase().includes(roleFilter.toLowerCase()),
+    );
+  }, [data.users, roleFilter]);
 
   React.useEffect(() => {
-    setPagination((current) => (current.pageIndex === 0 ? current : { ...current, pageIndex: 0 }))
-  }, [roleFilter, search, sorting])
+    setPagination((current) => (current.pageIndex === 0 ? current : { ...current, pageIndex: 0 }));
+  }, [roleFilter, search, sorting]);
 
-  const columns = React.useMemo<ColumnDef<PlatformUser>[]>(() => [
-    {
-      id: 'select',
-      size: 48,
-      header: ({ table }) => (
-        <input
-          type="checkbox"
-          aria-label="Select all users on this page"
-          checked={table.getIsAllPageRowsSelected()}
-          ref={(element) => {
-            if (element) element.indeterminate = table.getIsSomePageRowsSelected()
-          }}
-          onChange={table.getToggleAllPageRowsSelectedHandler()}
-        />
-      ),
-      cell: ({ row }) => (
-        <input
-          type="checkbox"
-          aria-label={`Select ${displayName(row.original)}`}
-          checked={row.getIsSelected()}
-          onChange={row.getToggleSelectedHandler()}
-        />
-      ),
-    },
-    {
-      accessorKey: 'fullName',
-      id: 'fullName',
-      size: 240,
-      header: ({ column }) => (
-        <button
-          type="button"
-          className="inline-flex items-center gap-1"
-          onClick={column.getToggleSortingHandler()}
-        >
-          User
-          <span className="text-xs text-muted-foreground">
-            {column.getIsSorted() === 'asc'
-              ? '↑'
-              : column.getIsSorted() === 'desc'
-                ? '↓'
-                : '↕'}
-          </span>
-        </button>
-      ),
-      cell: ({ row }) => (
-        <div className="flex items-center gap-3">
-          <div className="flex h-9 w-9 items-center justify-center rounded-full bg-primary/10 text-xs font-semibold text-primary">
-            {initials(row.original)}
-          </div>
-          <div className="min-w-0">
-            <div className="truncate font-medium text-foreground">{displayName(row.original)}</div>
-            <div className="text-xs text-muted-foreground">#{row.original.id.slice(0, 8)}</div>
-          </div>
-        </div>
-      ),
-    },
-    {
-      accessorKey: 'role',
-      id: 'role',
-      size: 160,
-      header: ({ column }) => (
-        <button
-          type="button"
-          className="inline-flex items-center gap-1"
-          onClick={column.getToggleSortingHandler()}
-        >
-          Role
-          <span className="text-xs text-muted-foreground">
-            {column.getIsSorted() === 'asc'
-              ? '↑'
-              : column.getIsSorted() === 'desc'
-                ? '↓'
-                : '↕'}
-          </span>
-        </button>
-      ),
-      cell: ({ row }) => (
-        <span className="inline-flex rounded-full border border-input px-2 py-1 text-xs text-muted-foreground">
-          {row.original.role ?? 'No role'}
-        </span>
-      ),
-    },
-    {
-      accessorKey: 'tenantId',
-      id: 'tenantId',
-      size: 200,
-      header: ({ column }) => (
-        <button
-          type="button"
-          className="inline-flex items-center gap-1"
-          onClick={column.getToggleSortingHandler()}
-        >
-          Tenant
-          <span className="text-xs text-muted-foreground">
-            {column.getIsSorted() === 'asc'
-              ? '↑'
-              : column.getIsSorted() === 'desc'
-                ? '↓'
-                : '↕'}
-          </span>
-        </button>
-      ),
-      cell: ({ row }) => (
-        <span className="text-xs text-muted-foreground">
-          {row.original.tenantId ? row.original.tenantId.slice(0, 8) : '—'}
-        </span>
-      ),
-    },
-    {
-      accessorKey: 'isSuperAdmin',
-      id: 'isSuperAdmin',
-      size: 160,
-      header: ({ column }) => (
-        <button
-          type="button"
-          className="inline-flex items-center gap-1"
-          onClick={column.getToggleSortingHandler()}
-        >
-          Super Admin
-          <span className="text-xs text-muted-foreground">
-            {column.getIsSorted() === 'asc'
-              ? '↑'
-              : column.getIsSorted() === 'desc'
-                ? '↓'
-                : '↕'}
-          </span>
-        </button>
-      ),
-      cell: ({ row }) =>
-        row.original.isSuperAdmin ? (
-          <span className="inline-flex rounded-full bg-muted px-2 py-1 text-xs font-medium text-foreground">
-            Super Admin
-          </span>
-        ) : (
-          <span className="text-xs text-muted-foreground">Standard</span>
+  const columns = React.useMemo<ColumnDef<PlatformUser>[]>(
+    () => [
+      {
+        id: "select",
+        size: 48,
+        header: ({ table }) => (
+          <input
+            type="checkbox"
+            aria-label="Select all users on this page"
+            checked={table.getIsAllPageRowsSelected()}
+            ref={(element) => {
+              if (element) element.indeterminate = table.getIsSomePageRowsSelected();
+            }}
+            onChange={table.getToggleAllPageRowsSelectedHandler()}
+          />
         ),
-    },
-  ], [])
+        cell: ({ row }) => (
+          <input
+            type="checkbox"
+            aria-label={`Select ${displayName(row.original)}`}
+            checked={row.getIsSelected()}
+            onChange={row.getToggleSelectedHandler()}
+          />
+        ),
+      },
+      {
+        accessorKey: "fullName",
+        id: "fullName",
+        size: 240,
+        header: ({ column }) => (
+          <button
+            type="button"
+            className="inline-flex items-center gap-1"
+            onClick={column.getToggleSortingHandler()}
+          >
+            User
+            <span className="text-xs text-muted-foreground">
+              {column.getIsSorted() === "asc" ? "↑" : column.getIsSorted() === "desc" ? "↓" : "↕"}
+            </span>
+          </button>
+        ),
+        cell: ({ row }) => (
+          <div className="flex items-center gap-3">
+            <div className="flex h-9 w-9 items-center justify-center rounded-full bg-primary/10 text-xs font-semibold text-primary">
+              {initials(row.original)}
+            </div>
+            <div className="min-w-0">
+              <div className="truncate font-medium text-foreground">
+                {displayName(row.original)}
+              </div>
+              <div className="text-xs text-muted-foreground">#{row.original.id.slice(0, 8)}</div>
+            </div>
+          </div>
+        ),
+      },
+      {
+        accessorKey: "role",
+        id: "role",
+        size: 160,
+        header: ({ column }) => (
+          <button
+            type="button"
+            className="inline-flex items-center gap-1"
+            onClick={column.getToggleSortingHandler()}
+          >
+            Role
+            <span className="text-xs text-muted-foreground">
+              {column.getIsSorted() === "asc" ? "↑" : column.getIsSorted() === "desc" ? "↓" : "↕"}
+            </span>
+          </button>
+        ),
+        cell: ({ row }) => (
+          <span className="inline-flex rounded-full border border-input px-2 py-1 text-xs text-muted-foreground">
+            {row.original.role ?? "No role"}
+          </span>
+        ),
+      },
+      {
+        accessorKey: "tenantId",
+        id: "tenantId",
+        size: 200,
+        header: ({ column }) => (
+          <button
+            type="button"
+            className="inline-flex items-center gap-1"
+            onClick={column.getToggleSortingHandler()}
+          >
+            Tenant
+            <span className="text-xs text-muted-foreground">
+              {column.getIsSorted() === "asc" ? "↑" : column.getIsSorted() === "desc" ? "↓" : "↕"}
+            </span>
+          </button>
+        ),
+        cell: ({ row }) => (
+          <span className="text-xs text-muted-foreground">
+            {row.original.tenantId ? row.original.tenantId.slice(0, 8) : "—"}
+          </span>
+        ),
+      },
+      {
+        accessorKey: "isSuperAdmin",
+        id: "isSuperAdmin",
+        size: 160,
+        header: ({ column }) => (
+          <button
+            type="button"
+            className="inline-flex items-center gap-1"
+            onClick={column.getToggleSortingHandler()}
+          >
+            Super Admin
+            <span className="text-xs text-muted-foreground">
+              {column.getIsSorted() === "asc" ? "↑" : column.getIsSorted() === "desc" ? "↓" : "↕"}
+            </span>
+          </button>
+        ),
+        cell: ({ row }) =>
+          row.original.isSuperAdmin ? (
+            <span className="inline-flex rounded-full bg-muted px-2 py-1 text-xs font-medium text-foreground">
+              Super Admin
+            </span>
+          ) : (
+            <span className="text-xs text-muted-foreground">Standard</span>
+          ),
+      },
+    ],
+    [],
+  );
 
   const table = useReactTable({
     data: filteredRows,
@@ -249,21 +240,22 @@ export function PlatformUsersTable() {
     getRowId: (row) => row.id,
     onSortingChange: (updater) => setSorting((current) => resolveUpdater(updater, current)),
     onPaginationChange: (updater) => setPagination((current) => resolveUpdater(updater, current)),
-    onRowSelectionChange: (updater) => setRowSelection((current) => resolveUpdater(updater, current)),
-  })
+    onRowSelectionChange: (updater) =>
+      setRowSelection((current) => resolveUpdater(updater, current)),
+  });
 
-  const desktopRows = table.getRowModel().rows
-  const headerGroup = table.getHeaderGroups()[0]
-  const columnCount = headerGroup?.headers.length ?? 0
-  const shouldVirtualizeRows = desktopRows.length > 20
-  const shouldVirtualizeColumns = shouldVirtualizeRows && columnCount > 4
+  const desktopRows = table.getRowModel().rows;
+  const headerGroup = table.getHeaderGroups()[0];
+  const columnCount = headerGroup?.headers.length ?? 0;
+  const shouldVirtualizeRows = desktopRows.length > 20;
+  const shouldVirtualizeColumns = shouldVirtualizeRows && columnCount > 4;
   const rowVirtualizer = useVirtualizer({
     count: desktopRows.length,
     getScrollElement: () => scrollRef.current,
     estimateSize: () => 76,
     overscan: 8,
     enabled: shouldVirtualizeRows,
-  })
+  });
   const columnVirtualizer = useVirtualizer({
     horizontal: true,
     count: columnCount,
@@ -271,8 +263,8 @@ export function PlatformUsersTable() {
     estimateSize: (index) => headerGroup?.headers[index]?.getSize?.() ?? 180,
     overscan: 3,
     enabled: shouldVirtualizeColumns,
-  })
-  const totalColumnSize = shouldVirtualizeColumns ? columnVirtualizer.getTotalSize() : undefined
+  });
+  const totalColumnSize = shouldVirtualizeColumns ? columnVirtualizer.getTotalSize() : undefined;
 
   return (
     <div className="flex flex-col gap-4">
@@ -336,8 +328,8 @@ export function PlatformUsersTable() {
         <div
           ref={scrollRef}
           className={cn(
-            'max-h-[72vh] overflow-auto rounded-2xl border bg-card shadow-sm',
-            '[&_[data-slot=table-container]]:overflow-visible',
+            "max-h-[72vh] overflow-auto rounded-2xl border bg-card shadow-sm",
+            "[&_[data-slot=table-container]]:overflow-visible",
           )}
         >
           <Table style={totalColumnSize ? { width: totalColumnSize } : undefined}>
@@ -345,18 +337,18 @@ export function PlatformUsersTable() {
               {table.getHeaderGroups().map((group) => (
                 <TableRow
                   key={group.id}
-                  className={shouldVirtualizeColumns ? 'relative' : undefined}
+                  className={shouldVirtualizeColumns ? "relative" : undefined}
                   style={shouldVirtualizeColumns ? { height: 44 } : undefined}
                 >
                   {shouldVirtualizeColumns
                     ? columnVirtualizer.getVirtualItems().map((virtualColumn) => {
-                        const header = group.headers[virtualColumn.index]
+                        const header = group.headers[virtualColumn.index];
                         return (
                           <TableHead
                             key={header.id}
                             className="whitespace-nowrap"
                             style={{
-                              position: 'absolute',
+                              position: "absolute",
                               left: virtualColumn.start,
                               width: virtualColumn.size,
                             }}
@@ -365,7 +357,7 @@ export function PlatformUsersTable() {
                               ? null
                               : flexRender(header.column.columnDef.header, header.getContext())}
                           </TableHead>
-                        )
+                        );
                       })
                     : group.headers.map((header) => (
                         <TableHead key={header.id} className="whitespace-nowrap">
@@ -382,7 +374,7 @@ export function PlatformUsersTable() {
               style={
                 shouldVirtualizeRows
                   ? {
-                      display: 'block',
+                      display: "block",
                       height: rowVirtualizer.getTotalSize(),
                       width: totalColumnSize,
                     }
@@ -393,38 +385,41 @@ export function PlatformUsersTable() {
             >
               {desktopRows.length === 0 ? (
                 <TableRow>
-                  <TableCell colSpan={columns.length} className="py-12 text-center text-muted-foreground">
+                  <TableCell
+                    colSpan={columns.length}
+                    className="py-12 text-center text-muted-foreground"
+                  >
                     No users found
                   </TableCell>
                 </TableRow>
               ) : shouldVirtualizeRows ? (
                 rowVirtualizer.getVirtualItems().map((virtualRow) => {
-                  const row = desktopRows[virtualRow.index]
+                  const row = desktopRows[virtualRow.index];
                   return (
                     <TableRow
                       key={row.id}
-                      data-state={row.getIsSelected() ? 'selected' : undefined}
+                      data-state={row.getIsSelected() ? "selected" : undefined}
                       className={cn(
-                        'absolute left-0 right-0 border-b bg-background/80 transition-all duration-200 hover:-translate-y-0.5 hover:bg-muted/50',
-                        shouldVirtualizeColumns && 'relative',
+                        "absolute left-0 right-0 border-b bg-background/80 transition-all duration-200 hover:-translate-y-0.5 hover:bg-muted/50",
+                        shouldVirtualizeColumns && "relative",
                       )}
                       style={{ transform: `translateY(${virtualRow.start}px)` }}
                     >
                       {shouldVirtualizeColumns
                         ? columnVirtualizer.getVirtualItems().map((virtualColumn) => {
-                            const cell = row.getVisibleCells()[virtualColumn.index]
+                            const cell = row.getVisibleCells()[virtualColumn.index];
                             return (
                               <TableCell
                                 key={cell.id}
                                 style={{
-                                  position: 'absolute',
+                                  position: "absolute",
                                   left: virtualColumn.start,
                                   width: virtualColumn.size,
                                 }}
                               >
                                 {flexRender(cell.column.columnDef.cell, cell.getContext())}
                               </TableCell>
-                            )
+                            );
                           })
                         : row.getVisibleCells().map((cell) => (
                             <TableCell key={cell.id} className="whitespace-nowrap">
@@ -432,33 +427,33 @@ export function PlatformUsersTable() {
                             </TableCell>
                           ))}
                     </TableRow>
-                  )
+                  );
                 })
               ) : (
                 desktopRows.map((row) => (
                   <TableRow
                     key={row.id}
-                    data-state={row.getIsSelected() ? 'selected' : undefined}
+                    data-state={row.getIsSelected() ? "selected" : undefined}
                     className={cn(
-                      'transition-all duration-200 hover:-translate-y-0.5 hover:bg-muted/50',
-                      shouldVirtualizeColumns && 'relative',
+                      "transition-all duration-200 hover:-translate-y-0.5 hover:bg-muted/50",
+                      shouldVirtualizeColumns && "relative",
                     )}
                   >
                     {shouldVirtualizeColumns
                       ? columnVirtualizer.getVirtualItems().map((virtualColumn) => {
-                          const cell = row.getVisibleCells()[virtualColumn.index]
+                          const cell = row.getVisibleCells()[virtualColumn.index];
                           return (
                             <TableCell
                               key={cell.id}
                               style={{
-                                position: 'absolute',
+                                position: "absolute",
                                 left: virtualColumn.start,
                                 width: virtualColumn.size,
                               }}
                             >
                               {flexRender(cell.column.columnDef.cell, cell.getContext())}
                             </TableCell>
-                          )
+                          );
                         })
                       : row.getVisibleCells().map((cell) => (
                           <TableCell key={cell.id} className="whitespace-nowrap">
@@ -480,21 +475,26 @@ export function PlatformUsersTable() {
           </div>
         ) : (
           filteredRows.map((user) => {
-            const expanded = expandedId === user.id
+            const expanded = expandedId === user.id;
             return (
               <Card
                 key={user.id}
                 size="sm"
                 className={cn(
-                  'overflow-hidden border border-border/70 shadow-sm transition-all duration-300',
-                  expanded && 'ring-1 ring-primary/20',
+                  "overflow-hidden border border-border/70 shadow-sm transition-all duration-300",
+                  expanded && "ring-1 ring-primary/20",
                 )}
               >
-                <CardHeader className="cursor-pointer" onClick={() => setExpandedId(expanded ? null : user.id)}>
+                <CardHeader
+                  className="cursor-pointer"
+                  onClick={() => setExpandedId(expanded ? null : user.id)}
+                >
                   <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0">
                       <CardTitle>{displayName(user)}</CardTitle>
-                      <CardDescription className="truncate">{user.role ?? 'No role assigned'}</CardDescription>
+                      <CardDescription className="truncate">
+                        {user.role ?? "No role assigned"}
+                      </CardDescription>
                     </div>
                     <input
                       type="checkbox"
@@ -512,40 +512,46 @@ export function PlatformUsersTable() {
                 <CardContent>
                   <div className="grid grid-cols-2 gap-3 text-sm">
                     <div>
-                      <div className="text-xs uppercase tracking-wide text-muted-foreground">Tenant</div>
-                      <div>{user.tenantId ? user.tenantId.slice(0, 8) : '—'}</div>
+                      <div className="text-xs uppercase tracking-wide text-muted-foreground">
+                        Tenant
+                      </div>
+                      <div>{user.tenantId ? user.tenantId.slice(0, 8) : "—"}</div>
                     </div>
                     <div>
-                      <div className="text-xs uppercase tracking-wide text-muted-foreground">Super Admin</div>
-                      <div>{user.isSuperAdmin ? 'Yes' : 'No'}</div>
+                      <div className="text-xs uppercase tracking-wide text-muted-foreground">
+                        Super Admin
+                      </div>
+                      <div>{user.isSuperAdmin ? "Yes" : "No"}</div>
                     </div>
                   </div>
                   <div
                     className={cn(
-                      'grid overflow-hidden transition-all duration-300 ease-out',
-                      expanded ? 'mt-4 grid-rows-[1fr] opacity-100' : 'mt-0 grid-rows-[0fr] opacity-0',
+                      "grid overflow-hidden transition-all duration-300 ease-out",
+                      expanded
+                        ? "mt-4 grid-rows-[1fr] opacity-100"
+                        : "mt-0 grid-rows-[0fr] opacity-0",
                     )}
                   >
                     <div className="flex min-h-0 flex-col gap-2 text-sm text-muted-foreground">
                       <div>ID #{user.id.slice(0, 12)}</div>
-                      <div>Role: {user.role ?? 'No role assigned'}</div>
+                      <div>Role: {user.role ?? "No role assigned"}</div>
                     </div>
                   </div>
                 </CardContent>
                 <CardFooter className="justify-between">
                   <span className="text-xs text-muted-foreground">
-                    {user.isSuperAdmin ? 'Super admin user' : 'Standard access'}
+                    {user.isSuperAdmin ? "Super admin user" : "Standard access"}
                   </span>
                   <button
                     type="button"
                     className="text-xs font-medium text-primary"
                     onClick={() => setExpandedId(expanded ? null : user.id)}
                   >
-                    {expanded ? 'Collapse' : 'Expand'}
+                    {expanded ? "Collapse" : "Expand"}
                   </button>
                 </CardFooter>
               </Card>
-            )
+            );
           })
         )}
       </div>
@@ -565,7 +571,8 @@ export function PlatformUsersTable() {
           Previous
         </button>
         <span className="min-w-24 text-center">
-          Page {pagination.pageIndex + 1} of {Math.max(1, Math.ceil(data.pageInfo.total / pagination.pageSize))}
+          Page {pagination.pageIndex + 1} of{" "}
+          {Math.max(1, Math.ceil(data.pageInfo.total / pagination.pageSize))}
         </span>
         <button
           type="button"
@@ -582,5 +589,5 @@ export function PlatformUsersTable() {
         </button>
       </div>
     </div>
-  )
+  );
 }

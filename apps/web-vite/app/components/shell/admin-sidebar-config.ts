@@ -10,8 +10,8 @@ import {
   Gear,
   Sparkle,
   Code,
-} from "@phosphor-icons/react"
-import type { SharedSidebarConfig } from "./sidebar-config"
+} from "@phosphor-icons/react";
+import type { SharedSidebarConfig } from "./sidebar-config";
 
 // Admin sidebar config - dropped /education, /articles, /chats (confirmed config drift)
 export const adminSidebarConfig: SharedSidebarConfig = {
@@ -19,7 +19,13 @@ export const adminSidebarConfig: SharedSidebarConfig = {
     {
       label: "General",
       items: [
-        { to: "/dashboard", label: "Dashboard", icon: House, activeIcon: House, match: "root-or-exact" },
+        {
+          to: "/dashboard",
+          label: "Dashboard",
+          icon: House,
+          activeIcon: House,
+          match: "root-or-exact",
+        },
         { to: "/staff", label: "Staff", icon: UsersThree, activeIcon: UsersThree },
         { to: "/schedule", label: "Schedule", icon: CalendarCheck, activeIcon: CalendarCheck },
         { to: "/patients", label: "Patients", icon: Users, activeIcon: Users },
@@ -49,4 +55,4 @@ export const adminSidebarConfig: SharedSidebarConfig = {
     settingsPath: "/settings",
     initialsFallback: "KA",
   },
-}
+};

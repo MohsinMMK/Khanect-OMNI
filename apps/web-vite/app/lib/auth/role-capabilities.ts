@@ -11,13 +11,16 @@
  */
 
 export interface RoleSource {
-  role?: string | null
-  role_override?: string | null
+  role?: string | null;
+  role_override?: string | null;
 }
 
 function normalizeRoleValue(value: string | null | undefined): string | null {
-  if (!value) return null
-  return value.trim().toLowerCase().replace(/[\s-]+/g, '_')
+  if (!value) return null;
+  return value
+    .trim()
+    .toLowerCase()
+    .replace(/[\s-]+/g, "_");
 }
 
 /**
@@ -25,5 +28,5 @@ function normalizeRoleValue(value: string | null | undefined): string | null {
  * Prefers `role_override` when set, falls back to `role`.
  */
 export function resolveEffectiveRole(source: RoleSource): string | null {
-  return normalizeRoleValue(source.role_override ?? source.role ?? null)
+  return normalizeRoleValue(source.role_override ?? source.role ?? null);
 }

@@ -1,11 +1,5 @@
-import {
-  CalendarCheck,
-  FileText,
-  FolderOpen,
-  ChatCircle,
-  House,
-} from "@phosphor-icons/react"
-import type { SharedSidebarConfig } from "./sidebar-config"
+import { CalendarCheck, FileText, FolderOpen, ChatCircle, House } from "@phosphor-icons/react";
+import type { SharedSidebarConfig } from "./sidebar-config";
 
 export const fulfillmentSidebarConfig: SharedSidebarConfig = {
   groups: [
@@ -16,7 +10,12 @@ export const fulfillmentSidebarConfig: SharedSidebarConfig = {
         { to: "/queue", label: "Queue", icon: FileText, activeIcon: FileText },
         { to: "/inventory", label: "Inventory", icon: FolderOpen, activeIcon: FolderOpen },
         { to: "/alerts", label: "Alerts", icon: ChatCircle, activeIcon: ChatCircle },
-        { to: "/fulfillment/schedule", label: "Schedule", icon: CalendarCheck, activeIcon: CalendarCheck },
+        {
+          to: "/fulfillment/schedule",
+          label: "Schedule",
+          icon: CalendarCheck,
+          activeIcon: CalendarCheck,
+        },
       ],
     },
   ],
@@ -25,4 +24,4 @@ export const fulfillmentSidebarConfig: SharedSidebarConfig = {
     settingsPath: "/fulfillment/settings",
     initialsFallback: "FL",
   },
-}
+};

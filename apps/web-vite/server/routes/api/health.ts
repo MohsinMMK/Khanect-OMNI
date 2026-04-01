@@ -4,11 +4,11 @@
  */
 export default defineEventHandler(() => {
   const health = {
-    status: 'ok',
-    service: 'web-vite',
+    status: "ok",
+    service: "web-vite",
     timestamp: new Date().toISOString(),
     uptime: process.uptime(),
-  }
+  };
 
-  return health
-})
+  return health;
+});

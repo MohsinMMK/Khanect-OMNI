@@ -1,5 +1,5 @@
-import * as React from 'react'
-import { useQuery, useSuspenseQuery } from '@tanstack/react-query'
+import * as React from "react";
+import { useQuery, useSuspenseQuery } from "@tanstack/react-query";
 import {
   flexRender,
   getCoreRowModel,
@@ -8,205 +8,194 @@ import {
   type RowSelectionState,
   type SortingState,
   type Updater,
-} from '@tanstack/react-table'
-import { useVirtualizer } from '@tanstack/react-virtual'
+} from "@tanstack/react-table";
+import { useVirtualizer } from "@tanstack/react-virtual";
 import {
   type ScheduleEvent,
   type ScheduleWindowInput,
   scheduleFormOptionsQueryOptions,
   scheduleWindowQueryOptions,
   useTenantSessionQuery,
-} from '@khanect/data-layer'
-import { createWebRuntime } from '../../lib/data-layer/runtime'
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from '@khanect/ui'
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from '@khanect/ui'
-import { cn } from '@khanect/ui'
+} from "@khanect/data-layer";
+import { createWebRuntime } from "../../lib/data-layer/runtime";
+import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@khanect/ui";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@khanect/ui";
+import { cn } from "@khanect/ui";
 
-const webRuntime = createWebRuntime()
-const DEFAULT_PAGE_SIZE = 50
+const webRuntime = createWebRuntime();
+const DEFAULT_PAGE_SIZE = 50;
 
 function resolveUpdater<T>(updater: Updater<T>, previous: T): T {
-  return typeof updater === 'function' ? (updater as (value: T) => T)(previous) : updater
+  return typeof updater === "function" ? (updater as (value: T) => T)(previous) : updater;
 }
 
 function getTodayWindow() {
-  const now = new Date()
-  const dayStart = new Date(now)
-  dayStart.setHours(0, 0, 0, 0)
-  const dayEnd = new Date(now)
-  dayEnd.setHours(23, 59, 59, 999)
-  return { from: dayStart.toISOString(), to: dayEnd.toISOString() }
+  const now = new Date();
+  const dayStart = new Date(now);
+  dayStart.setHours(0, 0, 0, 0);
+  const dayEnd = new Date(now);
+  dayEnd.setHours(23, 59, 59, 999);
+  return { from: dayStart.toISOString(), to: dayEnd.toISOString() };
 }
 
 function formatTime(value: string) {
   return new Date(value).toLocaleTimeString([], {
-    hour: '2-digit',
-    minute: '2-digit',
-  })
+    hour: "2-digit",
+    minute: "2-digit",
+  });
 }
 
-function statusTone(status: ScheduleEvent['status']) {
+function statusTone(status: ScheduleEvent["status"]) {
   switch (status) {
-    case 'confirmed':
-      return 'bg-emerald-100 text-emerald-800'
-    case 'completed':
-      return 'bg-slate-100 text-slate-800'
-    case 'cancelled':
-      return 'bg-rose-100 text-rose-800'
-    case 'no_show':
-      return 'bg-amber-100 text-amber-800'
+    case "confirmed":
+      return "bg-emerald-100 text-emerald-800";
+    case "completed":
+      return "bg-slate-100 text-slate-800";
+    case "cancelled":
+      return "bg-rose-100 text-rose-800";
+    case "no_show":
+      return "bg-amber-100 text-amber-800";
     default:
-      return 'bg-sky-100 text-sky-800'
+      return "bg-sky-100 text-sky-800";
   }
 }
 
 export function ScheduleTable() {
-  const [search, setSearch] = React.useState('')
-  const [sorting, setSorting] = React.useState<SortingState>([
-    { id: 'scheduledAt', desc: false },
-  ])
-  const [statusFilter, setStatusFilter] = React.useState<ScheduleEvent['status'] | 'all'>('all')
-  const [providerFilter, setProviderFilter] = React.useState('')
-  const [patientFilter, setPatientFilter] = React.useState('')
-  const [rowSelection, setRowSelection] = React.useState<RowSelectionState>({})
-  const [expandedId, setExpandedId] = React.useState<string | null>(null)
-  const scrollRef = React.useRef<HTMLDivElement | null>(null)
+  const [search, setSearch] = React.useState("");
+  const [sorting, setSorting] = React.useState<SortingState>([{ id: "scheduledAt", desc: false }]);
+  const [statusFilter, setStatusFilter] = React.useState<ScheduleEvent["status"] | "all">("all");
+  const [providerFilter, setProviderFilter] = React.useState("");
+  const [patientFilter, setPatientFilter] = React.useState("");
+  const [rowSelection, setRowSelection] = React.useState<RowSelectionState>({});
+  const [expandedId, setExpandedId] = React.useState<string | null>(null);
+  const scrollRef = React.useRef<HTMLDivElement | null>(null);
 
-  const sessionQuery = useTenantSessionQuery(webRuntime)
-  const tenantId = sessionQuery.data?.tenantId ?? ''
+  const sessionQuery = useTenantSessionQuery(webRuntime);
+  const tenantId = sessionQuery.data?.tenantId ?? "";
   const formOptionsQuery = useQuery({
     ...scheduleFormOptionsQueryOptions(webRuntime, tenantId),
     enabled: Boolean(tenantId),
-  })
+  });
 
   const input = React.useMemo<ScheduleWindowInput>(() => {
-    const sort = sorting[0]
+    const sort = sorting[0];
     return {
       ...getTodayWindow(),
       search: search.trim() || undefined,
-      status: statusFilter === 'all' ? undefined : [statusFilter],
+      status: statusFilter === "all" ? undefined : [statusFilter],
       providerId: providerFilter.trim() || undefined,
       patientId: patientFilter.trim() || undefined,
-      sortBy: (sort?.id as ScheduleWindowInput['sortBy']) ?? 'scheduledAt',
-      sortDirection: sort?.desc ? 'desc' : 'asc',
+      sortBy: (sort?.id as ScheduleWindowInput["sortBy"]) ?? "scheduledAt",
+      sortDirection: sort?.desc ? "desc" : "asc",
       limit: DEFAULT_PAGE_SIZE,
       offset: 0,
-    }
-  }, [patientFilter, providerFilter, search, sorting, statusFilter])
+    };
+  }, [patientFilter, providerFilter, search, sorting, statusFilter]);
 
-  const { data } = useSuspenseQuery(scheduleWindowQueryOptions(webRuntime, input))
-  const rows = data.events
+  const { data } = useSuspenseQuery(scheduleWindowQueryOptions(webRuntime, input));
+  const rows = data.events;
 
   const displayPatient = React.useCallback(
     (event: ScheduleEvent) => {
-      const match = formOptionsQuery.data?.patients.find((option) => option.id === event.patientId)
-      return match?.label ?? event.patientId ?? 'Unassigned'
+      const match = formOptionsQuery.data?.patients.find((option) => option.id === event.patientId);
+      return match?.label ?? event.patientId ?? "Unassigned";
     },
     [formOptionsQuery.data?.patients],
-  )
+  );
 
   const displayProvider = React.useCallback(
     (providerId: string) => {
-      const match = formOptionsQuery.data?.providers.find((option) => option.id === providerId)
-      return match?.label ?? providerId
+      const match = formOptionsQuery.data?.providers.find((option) => option.id === providerId);
+      return match?.label ?? providerId;
     },
     [formOptionsQuery.data?.providers],
-  )
+  );
 
   const columns = React.useMemo<ColumnDef<ScheduleEvent>[]>(
     () => [
       {
-        accessorKey: 'scheduledAt',
-        id: 'scheduledAt',
+        accessorKey: "scheduledAt",
+        id: "scheduledAt",
         header: ({ column }) => (
-          <button type="button" className="inline-flex items-center gap-1" onClick={column.getToggleSortingHandler()}>
+          <button
+            type="button"
+            className="inline-flex items-center gap-1"
+            onClick={column.getToggleSortingHandler()}
+          >
             Time
             <span className="text-xs text-muted-foreground">
-              {column.getIsSorted() === 'asc'
-                ? '↑'
-                : column.getIsSorted() === 'desc'
-                  ? '↓'
-                  : '↕'}
+              {column.getIsSorted() === "asc" ? "↑" : column.getIsSorted() === "desc" ? "↓" : "↕"}
             </span>
           </button>
         ),
         cell: ({ row }) => formatTime(row.original.scheduledAt),
       },
       {
-        id: 'patientName',
+        id: "patientName",
         accessorFn: (event) => displayPatient(event),
         header: ({ column }) => (
-          <button type="button" className="inline-flex items-center gap-1" onClick={column.getToggleSortingHandler()}>
+          <button
+            type="button"
+            className="inline-flex items-center gap-1"
+            onClick={column.getToggleSortingHandler()}
+          >
             Patient
             <span className="text-xs text-muted-foreground">
-              {column.getIsSorted() === 'asc'
-                ? '↑'
-                : column.getIsSorted() === 'desc'
-                  ? '↓'
-                  : '↕'}
+              {column.getIsSorted() === "asc" ? "↑" : column.getIsSorted() === "desc" ? "↓" : "↕"}
             </span>
           </button>
         ),
         cell: ({ row }) => displayPatient(row.original),
       },
       {
-        accessorKey: 'reason',
+        accessorKey: "reason",
         header: ({ column }) => (
-          <button type="button" className="inline-flex items-center gap-1" onClick={column.getToggleSortingHandler()}>
+          <button
+            type="button"
+            className="inline-flex items-center gap-1"
+            onClick={column.getToggleSortingHandler()}
+          >
             Reason
             <span className="text-xs text-muted-foreground">
-              {column.getIsSorted() === 'asc'
-                ? '↑'
-                : column.getIsSorted() === 'desc'
-                  ? '↓'
-                  : '↕'}
+              {column.getIsSorted() === "asc" ? "↑" : column.getIsSorted() === "desc" ? "↓" : "↕"}
             </span>
           </button>
         ),
-        cell: ({ row }) => row.original.reason ?? '—',
+        cell: ({ row }) => row.original.reason ?? "—",
       },
       {
-        accessorKey: 'durationMinutes',
-        header: 'Duration',
+        accessorKey: "durationMinutes",
+        header: "Duration",
         cell: ({ row }) => `${row.original.durationMinutes} min`,
       },
       {
-        accessorKey: 'status',
+        accessorKey: "status",
         header: ({ column }) => (
-          <button type="button" className="inline-flex items-center gap-1" onClick={column.getToggleSortingHandler()}>
+          <button
+            type="button"
+            className="inline-flex items-center gap-1"
+            onClick={column.getToggleSortingHandler()}
+          >
             Status
             <span className="text-xs text-muted-foreground">
-              {column.getIsSorted() === 'asc'
-                ? '↑'
-                : column.getIsSorted() === 'desc'
-                  ? '↓'
-                  : '↕'}
+              {column.getIsSorted() === "asc" ? "↑" : column.getIsSorted() === "desc" ? "↓" : "↕"}
             </span>
           </button>
         ),
         cell: ({ row }) => (
-          <span className={cn('inline-flex rounded-full px-2 py-1 text-xs font-medium', statusTone(row.original.status))}>
+          <span
+            className={cn(
+              "inline-flex rounded-full px-2 py-1 text-xs font-medium",
+              statusTone(row.original.status),
+            )}
+          >
             {row.original.status}
           </span>
         ),
       },
     ],
     [displayPatient],
-  )
+  );
 
   const table = useReactTable({
     data: rows,
@@ -220,20 +209,21 @@ export function ScheduleTable() {
     getCoreRowModel: getCoreRowModel(),
     getRowId: (row) => row.id,
     onSortingChange: (updater) => setSorting((current) => resolveUpdater(updater, current)),
-    onRowSelectionChange: (updater) => setRowSelection((current) => resolveUpdater(updater, current)),
-  })
+    onRowSelectionChange: (updater) =>
+      setRowSelection((current) => resolveUpdater(updater, current)),
+  });
 
-  const shouldVirtualize = table.getRowModel().rows.length > 18
+  const shouldVirtualize = table.getRowModel().rows.length > 18;
   const rowVirtualizer = useVirtualizer({
     count: table.getRowModel().rows.length,
     getScrollElement: () => scrollRef.current,
     estimateSize: () => 80,
     overscan: 8,
     enabled: shouldVirtualize,
-  })
+  });
 
-  const providerOptions = formOptionsQuery.data?.providers ?? []
-  const patientOptions = formOptionsQuery.data?.patients ?? []
+  const providerOptions = formOptionsQuery.data?.providers ?? [];
+  const patientOptions = formOptionsQuery.data?.patients ?? [];
 
   return (
     <div className="space-y-4">
@@ -307,7 +297,10 @@ export function ScheduleTable() {
       ) : null}
 
       <div className="hidden md:block">
-        <div ref={scrollRef} className="max-h-[72vh] overflow-auto rounded-2xl border bg-card shadow-sm">
+        <div
+          ref={scrollRef}
+          className="max-h-[72vh] overflow-auto rounded-2xl border bg-card shadow-sm"
+        >
           <Table>
             <TableHeader className="sticky top-0 z-20 bg-background/95 backdrop-blur">
               {table.getHeaderGroups().map((headerGroup) => (
@@ -324,21 +317,28 @@ export function ScheduleTable() {
             </TableHeader>
             <TableBody
               className="relative"
-              style={shouldVirtualize ? { display: 'block', height: rowVirtualizer.getTotalSize() } : undefined}
+              style={
+                shouldVirtualize
+                  ? { display: "block", height: rowVirtualizer.getTotalSize() }
+                  : undefined
+              }
             >
               {table.getRowModel().rows.length === 0 ? (
                 <TableRow>
-                  <TableCell colSpan={columns.length} className="py-12 text-center text-muted-foreground">
+                  <TableCell
+                    colSpan={columns.length}
+                    className="py-12 text-center text-muted-foreground"
+                  >
                     No events scheduled for today
                   </TableCell>
                 </TableRow>
               ) : shouldVirtualize ? (
                 rowVirtualizer.getVirtualItems().map((virtualRow) => {
-                  const row = table.getRowModel().rows[virtualRow.index]
+                  const row = table.getRowModel().rows[virtualRow.index];
                   return (
                     <TableRow
                       key={row.id}
-                      data-state={row.getIsSelected() ? 'selected' : undefined}
+                      data-state={row.getIsSelected() ? "selected" : undefined}
                       className="absolute left-0 right-0 border-b bg-background/80 transition-all duration-200 hover:-translate-y-0.5 hover:bg-muted/50"
                       style={{ transform: `translateY(${virtualRow.start}px)` }}
                     >
@@ -348,13 +348,13 @@ export function ScheduleTable() {
                         </TableCell>
                       ))}
                     </TableRow>
-                  )
+                  );
                 })
               ) : (
                 table.getRowModel().rows.map((row) => (
                   <TableRow
                     key={row.id}
-                    data-state={row.getIsSelected() ? 'selected' : undefined}
+                    data-state={row.getIsSelected() ? "selected" : undefined}
                     className="transition-all duration-200 hover:-translate-y-0.5 hover:bg-muted/50"
                   >
                     {row.getVisibleCells().map((cell) => (
@@ -377,20 +377,31 @@ export function ScheduleTable() {
           </div>
         ) : (
           rows.map((event) => {
-            const expanded = expandedId === event.id
+            const expanded = expandedId === event.id;
             return (
               <Card
                 key={event.id}
                 size="sm"
-                className={cn('overflow-hidden border border-border/70 shadow-sm transition-all duration-300', expanded && 'ring-1 ring-primary/20')}
+                className={cn(
+                  "overflow-hidden border border-border/70 shadow-sm transition-all duration-300",
+                  expanded && "ring-1 ring-primary/20",
+                )}
               >
-                <CardHeader className="cursor-pointer" onClick={() => setExpandedId(expanded ? null : event.id)}>
+                <CardHeader
+                  className="cursor-pointer"
+                  onClick={() => setExpandedId(expanded ? null : event.id)}
+                >
                   <div className="flex items-start justify-between gap-3">
                     <div>
                       <CardTitle>{formatTime(event.scheduledAt)}</CardTitle>
                       <CardDescription>{displayPatient(event)}</CardDescription>
                     </div>
-                    <span className={cn('rounded-full px-2 py-1 text-xs font-medium', statusTone(event.status))}>
+                    <span
+                      className={cn(
+                        "rounded-full px-2 py-1 text-xs font-medium",
+                        statusTone(event.status),
+                      )}
+                    >
                       {event.status}
                     </span>
                   </div>
@@ -398,43 +409,52 @@ export function ScheduleTable() {
                 <CardContent>
                   <div className="grid grid-cols-2 gap-3 text-sm">
                     <div>
-                      <div className="text-xs uppercase tracking-wide text-muted-foreground">Reason</div>
-                      <div>{event.reason ?? '—'}</div>
+                      <div className="text-xs uppercase tracking-wide text-muted-foreground">
+                        Reason
+                      </div>
+                      <div>{event.reason ?? "—"}</div>
                     </div>
                     <div>
-                      <div className="text-xs uppercase tracking-wide text-muted-foreground">Duration</div>
+                      <div className="text-xs uppercase tracking-wide text-muted-foreground">
+                        Duration
+                      </div>
                       <div>{event.durationMinutes} min</div>
                     </div>
                   </div>
                   <div
                     className={cn(
-                      'grid overflow-hidden transition-all duration-300 ease-out',
-                      expanded ? 'mt-4 grid-rows-[1fr] opacity-100' : 'mt-0 grid-rows-[0fr] opacity-0',
+                      "grid overflow-hidden transition-all duration-300 ease-out",
+                      expanded
+                        ? "mt-4 grid-rows-[1fr] opacity-100"
+                        : "mt-0 grid-rows-[0fr] opacity-0",
                     )}
                   >
                     <div className="min-h-0 space-y-2 text-sm text-muted-foreground">
-                      <div>Provider: {event.providerId ? displayProvider(event.providerId) : 'Unassigned'}</div>
+                      <div>
+                        Provider:{" "}
+                        {event.providerId ? displayProvider(event.providerId) : "Unassigned"}
+                      </div>
                       <div>Patient: {displayPatient(event)}</div>
                     </div>
                   </div>
                 </CardContent>
                 <CardFooter className="justify-between">
                   <span className="text-xs text-muted-foreground">
-                    {event.reason ?? 'No reason recorded'}
+                    {event.reason ?? "No reason recorded"}
                   </span>
                   <button
                     type="button"
                     className="text-xs font-medium text-primary"
                     onClick={() => setExpandedId(expanded ? null : event.id)}
                   >
-                    {expanded ? 'Collapse' : 'Expand'}
+                    {expanded ? "Collapse" : "Expand"}
                   </button>
                 </CardFooter>
               </Card>
-            )
+            );
           })
         )}
       </div>
     </div>
-  )
+  );
 }

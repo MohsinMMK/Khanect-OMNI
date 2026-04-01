@@ -1,34 +1,34 @@
-import { createLazyFileRoute } from '@tanstack/react-router'
-import { useSuspenseQuery } from '@tanstack/react-query'
-import { scheduleWindowQueryOptions } from '@khanect/data-layer'
-import { createWebRuntime } from '../lib/data-layer/runtime'
-import { Calendar, Clock } from '@phosphor-icons/react'
-import { useMemo } from 'react'
+import { createLazyFileRoute } from "@tanstack/react-router";
+import { useSuspenseQuery } from "@tanstack/react-query";
+import { scheduleWindowQueryOptions } from "@khanect/data-layer";
+import { createWebRuntime } from "../lib/data-layer/runtime";
+import { Calendar, Clock } from "@phosphor-icons/react";
+import { useMemo } from "react";
 
-const webRuntime = createWebRuntime()
+const webRuntime = createWebRuntime();
 
-export const Route = createLazyFileRoute('/_authenticated/_fulfillment/fulfillment/schedule')({
+export const Route = createLazyFileRoute("/_authenticated/_fulfillment/fulfillment/schedule")({
   component: FulfillmentSchedulePage,
-})
+});
 
 function formatTime(dateString: string): string {
-  const date = new Date(dateString)
-  return date.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: false })
+  const date = new Date(dateString);
+  return date.toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit", hour12: false });
 }
 
 function FulfillmentSchedulePage() {
   const todayWindow = useMemo(() => {
-    const now = new Date()
-    const dayStart = new Date(now)
-    dayStart.setHours(0, 0, 0, 0)
-    const dayEnd = new Date(now)
-    dayEnd.setHours(23, 59, 59, 999)
-    return { from: dayStart.toISOString(), to: dayEnd.toISOString() }
-  }, [])
+    const now = new Date();
+    const dayStart = new Date(now);
+    dayStart.setHours(0, 0, 0, 0);
+    const dayEnd = new Date(now);
+    dayEnd.setHours(23, 59, 59, 999);
+    return { from: dayStart.toISOString(), to: dayEnd.toISOString() };
+  }, []);
 
   const { data: scheduleResult } = useSuspenseQuery(
-    scheduleWindowQueryOptions(webRuntime, todayWindow)
-  )
+    scheduleWindowQueryOptions(webRuntime, todayWindow),
+  );
 
   return (
     <div className="p-6 space-y-6">
@@ -63,16 +63,23 @@ function FulfillmentSchedulePage() {
                 </div>
                 <div className="flex-1">
                   <p className="text-sm font-medium">
-                    Patient ID: {event.patientId ? event.patientId.slice(0, 8) : 'Unknown'}
+                    Patient ID: {event.patientId ? event.patientId.slice(0, 8) : "Unknown"}
                   </p>
-                  <p className="text-xs text-muted-foreground">{event.reason || 'No reason provided'}</p>
+                  <p className="text-xs text-muted-foreground">
+                    {event.reason || "No reason provided"}
+                  </p>
                 </div>
-                <span className={`inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium ${
-                  event.status === 'completed' ? 'bg-green-100 text-green-700' :
-                  event.status === 'cancelled' ? 'bg-destructive/10 text-destructive' :
-                  event.status === 'confirmed' ? 'bg-primary/10 text-primary' :
-                  'bg-muted text-muted-foreground'
-                }`}>
+                <span
+                  className={`inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium ${
+                    event.status === "completed"
+                      ? "bg-green-100 text-green-700"
+                      : event.status === "cancelled"
+                        ? "bg-destructive/10 text-destructive"
+                        : event.status === "confirmed"
+                          ? "bg-primary/10 text-primary"
+                          : "bg-muted text-muted-foreground"
+                  }`}
+                >
                   {event.status}
                 </span>
               </div>
@@ -81,5 +88,5 @@ function FulfillmentSchedulePage() {
         )}
       </div>
     </div>
-  )
+  );
 }

@@ -1,30 +1,30 @@
-import { createFileRoute } from '@tanstack/react-router'
-import { useMutation } from '@tanstack/react-query'
-import { useState } from 'react'
-import { useAppForm } from '../components/forms/form-hook'
-import { FieldGroup } from '../components/forms/field'
-import { UpdateProfileInputSchema } from '@khanect/data-layer'
-import { updateProfileServerFn, getProfileServerFn } from '../lib/server-fns/settings'
+import { createFileRoute } from "@tanstack/react-router";
+import { useMutation } from "@tanstack/react-query";
+import { useState } from "react";
+import { useAppForm } from "../components/forms/form-hook";
+import { FieldGroup } from "../components/forms/field";
+import { UpdateProfileInputSchema } from "@khanect/data-layer";
+import { updateProfileServerFn, getProfileServerFn } from "../lib/server-fns/settings";
 
-export const Route = createFileRoute('/_authenticated/_admin/settings')({
+export const Route = createFileRoute("/_authenticated/_admin/settings")({
   loader: async () => {
-    const profile = await getProfileServerFn()
-    return { profile }
+    const profile = await getProfileServerFn();
+    return { profile };
   },
   component: SettingsPage,
-})
+});
 
 function SettingsPage() {
-  const { profile } = Route.useLoaderData()
-  const [saved, setSaved] = useState(false)
+  const { profile } = Route.useLoaderData();
+  const [saved, setSaved] = useState(false);
 
   const mutation = useMutation({
     mutationFn: (data: unknown) => updateProfileServerFn({ data }),
     onSuccess: () => {
-      setSaved(true)
-      setTimeout(() => setSaved(false), 3000)
+      setSaved(true);
+      setTimeout(() => setSaved(false), 3000);
     },
-  })
+  });
 
   const form = useAppForm({
     defaultValues: {
@@ -34,9 +34,9 @@ function SettingsPage() {
       onChange: UpdateProfileInputSchema,
     },
     onSubmit: async ({ value }) => {
-      await mutation.mutateAsync(value)
+      await mutation.mutateAsync(value);
     },
-  })
+  });
 
   return (
     <div className="p-4 max-w-2xl space-y-6">
@@ -62,16 +62,14 @@ function SettingsPage() {
 
         <form
           onSubmit={(e) => {
-            e.preventDefault()
-            form.handleSubmit()
+            e.preventDefault();
+            form.handleSubmit();
           }}
           className="space-y-4"
         >
           <FieldGroup>
             <form.AppField name="fullName">
-              {(field) => (
-                <field.TextField label="Name" placeholder="Enter your full name" />
-              )}
+              {(field) => <field.TextField label="Name" placeholder="Enter your full name" />}
             </form.AppField>
           </FieldGroup>
 
@@ -81,5 +79,5 @@ function SettingsPage() {
         </form>
       </div>
     </div>
-  )
+  );
 }

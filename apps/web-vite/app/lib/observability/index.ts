@@ -6,7 +6,7 @@
  */
 
 // Error handling
-export { ErrorBoundary, RouteErrorComponent, useErrorHandler } from './error-boundary'
+export { ErrorBoundary, RouteErrorComponent, useErrorHandler } from "./error-boundary";
 
 // Logging
 export {
@@ -17,7 +17,7 @@ export {
   type LogLevel,
   type LogContext,
   type LogEntry,
-} from './logging'
+} from "./logging";
 
 // Performance
 export {
@@ -34,4 +34,4 @@ export {
   withPerformanceTracking,
   type NavigationTiming,
   type WebVitalsMetrics,
-} from './performance'
+} from "./performance";

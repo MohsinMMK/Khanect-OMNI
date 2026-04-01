@@ -1,47 +1,47 @@
-import { createLazyFileRoute } from '@tanstack/react-router'
-import { Gear, Bell, Shield, Users } from '@phosphor-icons/react'
+import { createLazyFileRoute } from "@tanstack/react-router";
+import { Gear, Bell, Shield, Users } from "@phosphor-icons/react";
 
-export const Route = createLazyFileRoute('/_authenticated/_fulfillment/fulfillment/settings')({
+export const Route = createLazyFileRoute("/_authenticated/_fulfillment/fulfillment/settings")({
   component: FulfillmentSettingsPage,
-})
+});
 
 function FulfillmentSettingsPage() {
   const settingsGroups = [
     {
-      title: 'General',
+      title: "General",
       icon: Gear,
       settings: [
-        { name: 'Working Hours', value: '08:00 - 20:00' },
-        { name: 'Timezone', value: 'Asia/Kolkata (IST)' },
-        { name: 'Default Priority', value: 'Routine' },
+        { name: "Working Hours", value: "08:00 - 20:00" },
+        { name: "Timezone", value: "Asia/Kolkata (IST)" },
+        { name: "Default Priority", value: "Routine" },
       ],
     },
     {
-      title: 'Notifications',
+      title: "Notifications",
       icon: Bell,
       settings: [
-        { name: 'Email Alerts', value: 'Enabled' },
-        { name: 'SMS Alerts', value: 'Disabled' },
-        { name: 'Push Notifications', value: 'Enabled' },
+        { name: "Email Alerts", value: "Enabled" },
+        { name: "SMS Alerts", value: "Disabled" },
+        { name: "Push Notifications", value: "Enabled" },
       ],
     },
     {
-      title: 'Permissions',
+      title: "Permissions",
       icon: Shield,
       settings: [
-        { name: 'Allow Self-Assignment', value: 'Yes' },
-        { name: 'Require Approval For', value: 'Stat Orders' },
+        { name: "Allow Self-Assignment", value: "Yes" },
+        { name: "Require Approval For", value: "Stat Orders" },
       ],
     },
     {
-      title: 'Team',
+      title: "Team",
       icon: Users,
       settings: [
-        { name: 'Active Staff', value: '12 members' },
-        { name: 'On-Call Staff', value: '3 members' },
+        { name: "Active Staff", value: "12 members" },
+        { name: "On-Call Staff", value: "3 members" },
       ],
     },
-  ]
+  ];
 
   return (
     <div className="p-6 space-y-6">
@@ -61,7 +61,10 @@ function FulfillmentSettingsPage() {
             </div>
             <div className="space-y-3">
               {group.settings.map((setting) => (
-                <div key={setting.name} className="flex items-center justify-between py-2 border-b last:border-0">
+                <div
+                  key={setting.name}
+                  className="flex items-center justify-between py-2 border-b last:border-0"
+                >
                   <span className="text-sm text-muted-foreground">{setting.name}</span>
                   <span className="text-sm font-medium">{setting.value}</span>
                 </div>
@@ -71,5 +74,5 @@ function FulfillmentSettingsPage() {
         ))}
       </div>
     </div>
-  )
+  );
 }

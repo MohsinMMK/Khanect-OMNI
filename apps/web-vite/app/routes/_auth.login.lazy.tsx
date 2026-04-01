@@ -1,43 +1,43 @@
-import { useState } from 'react'
-import { Link, useNavigate, createLazyFileRoute } from '@tanstack/react-router'
-import { Eye, EyeSlash } from '@phosphor-icons/react'
-import * as v from 'valibot'
-import { createSupabaseBrowserClient } from '../lib/supabase/client'
-import { useAppForm } from '../components/forms/form-hook'
-import { Field, FieldLabel, FieldError } from '../components/forms/field'
+import { useState } from "react";
+import { Link, useNavigate, createLazyFileRoute } from "@tanstack/react-router";
+import { Eye, EyeSlash } from "@phosphor-icons/react";
+import * as v from "valibot";
+import { createSupabaseBrowserClient } from "../lib/supabase/client";
+import { useAppForm } from "../components/forms/form-hook";
+import { Field, FieldLabel, FieldError } from "../components/forms/field";
 
 // Route-local login schema — not in data-layer because this is a UI auth form,
 // not a data mutation. Login calls Supabase Auth directly (no server function).
 const loginSchema = v.object({
-  email: v.pipe(v.string(), v.minLength(1, 'Email is required'), v.email('Enter a valid email')),
-  password: v.pipe(v.string(), v.minLength(6, 'Password must be at least 6 characters')),
-})
+  email: v.pipe(v.string(), v.minLength(1, "Email is required"), v.email("Enter a valid email")),
+  password: v.pipe(v.string(), v.minLength(6, "Password must be at least 6 characters")),
+});
 
 interface SuperAdminProfile {
-  is_super_admin: boolean | null
+  is_super_admin: boolean | null;
 }
 
-export const Route = createLazyFileRoute('/_auth/login')({
+export const Route = createLazyFileRoute("/_auth/login")({
   component: LoginPage,
-})
+});
 
 function LoginPage() {
-  const [showPassword, setShowPassword] = useState(false)
-  const [serverError, setServerError] = useState<string | null>(null)
-  const navigate = useNavigate()
+  const [showPassword, setShowPassword] = useState(false);
+  const [serverError, setServerError] = useState<string | null>(null);
+  const navigate = useNavigate();
 
   const form = useAppForm({
     defaultValues: {
-      email: '',
-      password: '',
+      email: "",
+      password: "",
     },
     validators: {
       onChange: loginSchema,
     },
     onSubmit: async ({ value }) => {
-      setServerError(null)
+      setServerError(null);
       try {
-        const supabase = createSupabaseBrowserClient()
+        const supabase = createSupabaseBrowserClient();
 
         const {
           data: { user },
@@ -45,30 +45,33 @@ function LoginPage() {
         } = await supabase.auth.signInWithPassword({
           email: value.email,
           password: value.password,
-        })
+        });
 
         if (error) {
-          throw error
+          throw error;
         }
 
         if (user) {
           const { data } = await supabase
-            .from('profiles')
-            .select('is_super_admin')
-            .eq('id', user.id)
-            .single()
+            .from("profiles")
+            .select("is_super_admin")
+            .eq("id", user.id)
+            .single();
 
-          const profile = data as SuperAdminProfile | null
-          const isSuperAdmin = profile?.is_super_admin === true
-          navigate({ to: (isSuperAdmin ? '/platform' : '/dashboard') as any, search: {} as any } as any)
+          const profile = data as SuperAdminProfile | null;
+          const isSuperAdmin = profile?.is_super_admin === true;
+          navigate({
+            to: (isSuperAdmin ? "/platform" : "/dashboard") as any,
+            search: {} as any,
+          } as any);
         } else {
-          navigate({ to: '/dashboard' as any, search: {} as any } as any)
+          navigate({ to: "/dashboard" as any, search: {} as any } as any);
         }
       } catch (err) {
-        setServerError(err instanceof Error ? err.message : 'Unable to sign in')
+        setServerError(err instanceof Error ? err.message : "Unable to sign in");
       }
     },
-  })
+  });
 
   return (
     <div className="p-6 flex flex-col gap-6">
@@ -90,8 +93,8 @@ function LoginPage() {
       {/* Form */}
       <form
         onSubmit={(e) => {
-          e.preventDefault()
-          form.handleSubmit()
+          e.preventDefault();
+          form.handleSubmit();
         }}
         className="flex flex-col gap-4"
       >
@@ -112,9 +115,7 @@ function LoginPage() {
           {(field) => (
             <Field
               data-invalid={
-                field.state.meta.isTouched && field.state.meta.errors.length > 0
-                  ? true
-                  : undefined
+                field.state.meta.isTouched && field.state.meta.errors.length > 0 ? true : undefined
               }
             >
               <div className="flex items-center justify-between">
@@ -132,7 +133,7 @@ function LoginPage() {
                   value={field.state.value}
                   onChange={(e) => field.handleChange(e.target.value)}
                   onBlur={field.handleBlur}
-                  type={showPassword ? 'text' : 'password'}
+                  type={showPassword ? "text" : "password"}
                   placeholder="Enter your password"
                   autoComplete="current-password"
                   className="flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-sm transition-colors placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 pr-10"
@@ -141,15 +142,13 @@ function LoginPage() {
                   type="button"
                   onClick={() => setShowPassword((v) => !v)}
                   className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
-                  aria-label={showPassword ? 'Hide password' : 'Show password'}
+                  aria-label={showPassword ? "Hide password" : "Show password"}
                 >
                   {showPassword ? <EyeSlash size={16} /> : <Eye size={16} />}
                 </button>
               </div>
               {field.state.meta.isTouched && field.state.meta.errors.length > 0 && (
-                <FieldError
-                  errors={field.state.meta.errors.map((e) => ({ message: String(e) }))}
-                />
+                <FieldError errors={field.state.meta.errors.map((e) => ({ message: String(e) }))} />
               )}
             </Field>
           )}
@@ -171,9 +170,9 @@ function LoginPage() {
       </div>
 
       <p className="text-center text-sm text-muted-foreground">
-        Don&apos;t have an account?{' '}
+        Don&apos;t have an account?{" "}
         <Link
-          to={'/signup' as any}
+          to={"/signup" as any}
           search={{} as any}
           className="font-semibold text-foreground hover:text-foreground/80 transition-colors"
         >
@@ -181,5 +180,5 @@ function LoginPage() {
         </Link>
       </p>
     </div>
-  )
+  );
 }

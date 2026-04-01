@@ -1,23 +1,25 @@
-import { createLazyFileRoute } from '@tanstack/react-router'
-import { useSuspenseQuery } from '@tanstack/react-query'
-import { fulfillmentAlertsQueryOptions, useTenantSessionQuery } from '@khanect/data-layer'
-import { Warning, CheckCircle, WarningOctagon, TrendUp } from '@phosphor-icons/react'
-import { createWebRuntime } from '../lib/data-layer/runtime'
+import { createLazyFileRoute } from "@tanstack/react-router";
+import { useSuspenseQuery } from "@tanstack/react-query";
+import { fulfillmentAlertsQueryOptions, useTenantSessionQuery } from "@khanect/data-layer";
+import { Warning, CheckCircle, WarningOctagon, TrendUp } from "@phosphor-icons/react";
+import { createWebRuntime } from "../lib/data-layer/runtime";
 
-const webRuntime = createWebRuntime()
+const webRuntime = createWebRuntime();
 
-export const Route = createLazyFileRoute('/_authenticated/_fulfillment/alerts')({
+export const Route = createLazyFileRoute("/_authenticated/_fulfillment/alerts")({
   component: FulfillmentAlertsPage,
-})
+});
 
 function FulfillmentAlertsPage() {
-  const sessionQuery = useTenantSessionQuery(webRuntime)
-  const tenantId = sessionQuery.data?.tenantId ?? ''
-  const { data: alertsResult } = useSuspenseQuery(fulfillmentAlertsQueryOptions(webRuntime, tenantId))
+  const sessionQuery = useTenantSessionQuery(webRuntime);
+  const tenantId = sessionQuery.data?.tenantId ?? "";
+  const { data: alertsResult } = useSuspenseQuery(
+    fulfillmentAlertsQueryOptions(webRuntime, tenantId),
+  );
 
-  const criticalCount = alertsResult.items.filter((a) => a.type === 'urgent_order').length
-  const stockCount = alertsResult.items.filter((a) => a.type === 'low_stock').length
-  const overdueCount = alertsResult.items.filter((a) => a.type === 'overdue').length
+  const criticalCount = alertsResult.items.filter((a) => a.type === "urgent_order").length;
+  const stockCount = alertsResult.items.filter((a) => a.type === "low_stock").length;
+  const overdueCount = alertsResult.items.filter((a) => a.type === "overdue").length;
 
   return (
     <div className="p-6 space-y-6">
@@ -79,28 +81,33 @@ function FulfillmentAlertsPage() {
                 className="flex items-center justify-between py-3 px-4 rounded-lg border hover:bg-muted/50 transition-colors"
               >
                 <div className="flex items-center gap-3">
-                  {alert.type === 'urgent_order' && (
+                  {alert.type === "urgent_order" && (
                     <WarningOctagon className="h-5 w-5 text-destructive" weight="fill" />
                   )}
-                  {alert.type === 'low_stock' && (
+                  {alert.type === "low_stock" && (
                     <TrendUp className="h-5 w-5 text-warning" weight="fill" />
                   )}
-                  {alert.type === 'overdue' && (
+                  {alert.type === "overdue" && (
                     <Warning className="h-5 w-5 text-muted-foreground" weight="fill" />
                   )}
                   <div>
                     <p className="text-sm font-medium">{alert.title}</p>
                     <p className="text-xs text-muted-foreground capitalize">
-                      {alert.type.replace('_', ' ')} • {new Date(alert.created_at).toLocaleDateString()}
+                      {alert.type.replace("_", " ")} •{" "}
+                      {new Date(alert.created_at).toLocaleDateString()}
                     </p>
                   </div>
                 </div>
-                <span className={`inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium ${
-                  alert.type === 'urgent_order' ? 'bg-destructive/10 text-destructive' :
-                  alert.type === 'low_stock' ? 'bg-warning/10 text-warning' :
-                  'bg-muted text-muted-foreground'
-                }`}>
-                  {alert.type.replace('_', ' ')}
+                <span
+                  className={`inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium ${
+                    alert.type === "urgent_order"
+                      ? "bg-destructive/10 text-destructive"
+                      : alert.type === "low_stock"
+                        ? "bg-warning/10 text-warning"
+                        : "bg-muted text-muted-foreground"
+                  }`}
+                >
+                  {alert.type.replace("_", " ")}
                 </span>
               </div>
             ))}
@@ -108,5 +115,5 @@ function FulfillmentAlertsPage() {
         )}
       </div>
     </div>
-  )
+  );
 }

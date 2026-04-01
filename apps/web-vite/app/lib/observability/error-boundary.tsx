@@ -1,18 +1,18 @@
-import React, { Component, type ReactNode, type ErrorInfo } from 'react'
-import { createLogger } from './logging'
+import React, { Component, type ReactNode, type ErrorInfo } from "react";
+import { createLogger } from "./logging";
 
-const logger = createLogger('ErrorBoundary')
+const logger = createLogger("ErrorBoundary");
 
 export interface ErrorBoundaryProps {
-  children: ReactNode
-  fallback?: ReactNode
-  onError?: (error: Error, errorInfo: ErrorInfo) => void
+  children: ReactNode;
+  fallback?: ReactNode;
+  onError?: (error: Error, errorInfo: ErrorInfo) => void;
 }
 
 export interface ErrorBoundaryState {
-  hasError: boolean
-  error: Error | null
-  errorId: string | null
+  hasError: boolean;
+  error: Error | null;
+  errorId: string | null;
 }
 
 /**
@@ -28,40 +28,40 @@ export interface ErrorBoundaryState {
  */
 export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundaryState> {
   constructor(props: ErrorBoundaryProps) {
-    super(props)
-    this.state = { hasError: false, error: null, errorId: null }
+    super(props);
+    this.state = { hasError: false, error: null, errorId: null };
   }
 
   static getDerivedStateFromError(error: Error): ErrorBoundaryState {
     // Generate error ID for support reference
-    const errorId = `err_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`
-    return { hasError: true, error, errorId }
+    const errorId = `err_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
+    return { hasError: true, error, errorId };
   }
 
   override componentDidCatch(error: Error, errorInfo: ErrorInfo): void {
     // Log the error with sanitized context
-    logger.error('React render error', error, {
+    logger.error("React render error", error, {
       componentStack: errorInfo.componentStack,
       errorId: this.state.errorId,
-    })
+    });
 
     // Call optional error handler
-    this.props.onError?.(error, errorInfo)
+    this.props.onError?.(error, errorInfo);
   }
 
   private handleReload = (): void => {
-    window.location.reload()
-  }
+    window.location.reload();
+  };
 
   private handleGoHome = (): void => {
-    window.location.href = '/'
-  }
+    window.location.href = "/";
+  };
 
   override render(): ReactNode {
     if (this.state.hasError) {
       // Use custom fallback if provided
       if (this.props.fallback) {
-        return this.props.fallback
+        return this.props.fallback;
       }
 
       // Default error UI - safe, no internal details
@@ -85,13 +85,11 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
               </svg>
             </div>
 
-            <h1 className="text-2xl font-bold text-gray-900 mb-4">
-              Something went wrong
-            </h1>
+            <h1 className="text-2xl font-bold text-gray-900 mb-4">Something went wrong</h1>
 
             <p className="text-gray-600 mb-6">
-              We apologize for the inconvenience. Please try again or contact support
-              if the problem persists.
+              We apologize for the inconvenience. Please try again or contact support if the problem
+              persists.
             </p>
 
             {this.state.errorId && (
@@ -131,10 +129,10 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
             )}
           </div>
         </div>
-      )
+      );
     }
 
-    return this.props.children
+    return this.props.children;
   }
 }
 
@@ -142,16 +140,14 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
  * Simple error component for route-level error handling.
  */
 export function RouteErrorComponent({ error }: { error: Error }): React.ReactElement {
-  const errorId = `err_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`
+  const errorId = `err_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
 
-  logger.error('Route error', error, { errorId })
+  logger.error("Route error", error, { errorId });
 
   return (
     <div className="min-h-[400px] flex items-center justify-center p-4">
       <div className="text-center">
-        <h2 className="text-xl font-semibold text-gray-900 mb-2">
-          Unable to load this page
-        </h2>
+        <h2 className="text-xl font-semibold text-gray-900 mb-2">Unable to load this page</h2>
         <p className="text-gray-600 mb-4">
           There was a problem loading this content. Please try again.
         </p>
@@ -160,7 +156,7 @@ export function RouteErrorComponent({ error }: { error: Error }): React.ReactEle
         </p>
       </div>
     </div>
-  )
+  );
 }
 
 /**
@@ -168,7 +164,7 @@ export function RouteErrorComponent({ error }: { error: Error }): React.ReactEle
  */
 export function useErrorHandler(context: string): (error: Error) => string {
   return (error: Error): string => {
-    const errorId = logger.error(`[${context}] Async error`, error)
-    return errorId
-  }
+    const errorId = logger.error(`[${context}] Async error`, error);
+    return errorId;
+  };
 }

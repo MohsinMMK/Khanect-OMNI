@@ -1,16 +1,16 @@
-import { useRouter } from '@tanstack/react-router'
-import { SignOut } from '@phosphor-icons/react'
-import { createSupabaseBrowserClient } from '../../lib/supabase/client'
+import { useRouter } from "@tanstack/react-router";
+import { SignOut } from "@phosphor-icons/react";
+import { createSupabaseBrowserClient } from "../../lib/supabase/client";
 
 export function LogoutButton() {
-  const router = useRouter()
+  const router = useRouter();
 
   async function handleLogout() {
-    const supabase = createSupabaseBrowserClient()
+    const supabase = createSupabaseBrowserClient();
     try {
-      await supabase.auth.signOut()
+      await supabase.auth.signOut();
     } finally {
-      router.navigate({ to: '/login' })
+      router.navigate({ to: "/login" });
     }
   }
 
@@ -23,5 +23,5 @@ export function LogoutButton() {
       <SignOut className="h-4 w-4 shrink-0" />
       <span>Log out</span>
     </button>
-  )
+  );
 }

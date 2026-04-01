@@ -1,10 +1,10 @@
-import { MagnifyingGlass, Bell } from '@phosphor-icons/react'
-import { AppBreadcrumb } from './AppBreadcrumb'
+import { MagnifyingGlass, Bell } from "@phosphor-icons/react";
+import { AppBreadcrumb } from "./AppBreadcrumb";
 
-export type PersonaType = 'admin' | 'provider' | 'facilities' | 'fulfillment'
+export type PersonaType = "admin" | "provider" | "facilities" | "fulfillment";
 
 interface TopNavBarProps {
-  persona: PersonaType
+  persona: PersonaType;
 }
 
 export function TopNavBar({ persona }: TopNavBarProps) {
@@ -37,5 +37,5 @@ export function TopNavBar({ persona }: TopNavBarProps) {
         </button>
       </div>
     </header>
-  )
+  );
 }

@@ -5,27 +5,23 @@
  * This ensures env vars are not bundled at build time.
  */
 
-import {
-  buildRuntimeConfigFromEnv,
-  type RuntimeConfig,
-} from './runtime-shared'
+import { buildRuntimeConfigFromEnv, type RuntimeConfig } from "./runtime-shared";
 
-export type { RuntimeConfig } from './runtime-shared'
+export type { RuntimeConfig } from "./runtime-shared";
 
-let cachedConfig: RuntimeConfig | null = null
-let configPromise: Promise<RuntimeConfig> | null = null
+let cachedConfig: RuntimeConfig | null = null;
+let configPromise: Promise<RuntimeConfig> | null = null;
 
-/**
- * Fetch runtime config from server
- */
-async function fetchRuntimeConfig(): Promise<RuntimeConfig> {
-  const response = await fetch('/api/config')
-  
-  if (!response.ok) {
-    throw new Error(`Failed to load runtime config: ${response.status}`)
-  }
-  
-  return response.json()
+function buildBrowserRuntimeConfig(): RuntimeConfig {
+  return buildRuntimeConfigFromEnv({
+    NODE_ENV: import.meta.env.MODE,
+    VITE_SUPABASE_URL: import.meta.env.VITE_SUPABASE_URL,
+    VITE_SUPABASE_ANON_KEY: import.meta.env.VITE_SUPABASE_ANON_KEY,
+    VITE_API_URL: import.meta.env.VITE_API_URL,
+    VITE_SITE_URL: import.meta.env.VITE_SITE_URL,
+    VITE_LIVEKIT_URL: import.meta.env.VITE_LIVEKIT_URL,
+    VITE_LIVEKIT_WS_URL: import.meta.env.VITE_LIVEKIT_WS_URL,
+  });
 }
 
 /**
@@ -35,28 +31,25 @@ async function fetchRuntimeConfig(): Promise<RuntimeConfig> {
 export async function getRuntimeConfig(): Promise<RuntimeConfig> {
   // Return cached if available
   if (cachedConfig) {
-    return cachedConfig
+    return cachedConfig;
   }
 
-  // SSR has direct access to runtime env, so avoid a relative fetch that will
-  // fail without a browser base URL.
-  if (typeof window === 'undefined') {
-    cachedConfig = buildRuntimeConfigFromEnv()
-    return cachedConfig
+  if (typeof window === "undefined") {
+    cachedConfig = buildRuntimeConfigFromEnv();
+    return cachedConfig;
   }
-  
+
   // Return existing promise if in-flight
   if (configPromise) {
-    return configPromise
+    return configPromise;
   }
-  
-  // Fetch and cache
-  configPromise = fetchRuntimeConfig().then(config => {
-    cachedConfig = config
-    return config
-  })
-  
-  return configPromise
+
+  configPromise = Promise.resolve(buildBrowserRuntimeConfig()).then((config) => {
+    cachedConfig = config;
+    return config;
+  });
+
+  return configPromise;
 }
 
 /**
@@ -65,7 +58,7 @@ export async function getRuntimeConfig(): Promise<RuntimeConfig> {
  */
 export function getCachedConfig(): RuntimeConfig {
   if (!cachedConfig) {
-    throw new Error('Runtime config not loaded. Call getRuntimeConfig() first.')
+    throw new Error("Runtime config not loaded. Call getRuntimeConfig() first.");
   }
-  return cachedConfig
+  return cachedConfig;
 }

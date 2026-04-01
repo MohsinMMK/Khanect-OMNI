@@ -9,21 +9,21 @@
  * This file is server-only. Do not import it in client components.
  */
 
-import { createRequestSupabaseServerClient } from '../supabase/request.server'
+import { createRequestSupabaseServerClient } from "../supabase/request.server";
 
 // ---------------------------------------------------------------------------
 // Row types (internal)
 // ---------------------------------------------------------------------------
 
 interface ComplianceRow {
-  id: string
-  tenant_id: string
-  category: string | null
-  title: string | null
-  description: string | null
-  status: string | null
-  last_checked: string | null
-  due_date: string | null
+  id: string;
+  tenant_id: string;
+  category: string | null;
+  title: string | null;
+  description: string | null;
+  status: string | null;
+  last_checked: string | null;
+  due_date: string | null;
 }
 
 // ---------------------------------------------------------------------------
@@ -31,24 +31,24 @@ interface ComplianceRow {
 // ---------------------------------------------------------------------------
 
 export interface ComplianceListResult {
-  items: ComplianceItem[]
-  warning: string | null
+  items: ComplianceItem[];
+  warning: string | null;
 }
 
 export interface ComplianceItem {
-  id: string
-  category: string
-  title: string
-  description: string | null
-  status: string
-  lastChecked: string
-  dueDate: string
+  id: string;
+  category: string;
+  title: string;
+  description: string | null;
+  status: string;
+  lastChecked: string;
+  dueDate: string;
 }
 
 export interface ComplianceDataContext {
-  tenantId: string
-  userId: string
-  role: string
+  tenantId: string;
+  userId: string;
+  role: string;
 }
 
 // ---------------------------------------------------------------------------
@@ -61,40 +61,41 @@ export interface ComplianceDataContext {
  *
  * Throws if `tenantId` is empty — callers must supply a resolved tenant context.
  */
-export async function fetchTenantCompliance(ctx: ComplianceDataContext): Promise<ComplianceListResult> {
+export async function fetchTenantCompliance(
+  ctx: ComplianceDataContext,
+): Promise<ComplianceListResult> {
   if (!ctx.tenantId) {
-    throw new Error('tenantId is required for compliance queries')
+    throw new Error("tenantId is required for compliance queries");
   }
 
-  const supabase = await createRequestSupabaseServerClient()
-  const warnings: string[] = []
+  const supabase = await createRequestSupabaseServerClient();
+  const warnings: string[] = [];
 
   const { data, error } = await supabase
-    .from('compliance_items')
-    .select('id, tenant_id, category, title, description, status, last_checked, due_date')
-    .eq('tenant_id', ctx.tenantId)
-    .order('due_date', { ascending: true })
-    .limit(200)
+    .from("compliance_items")
+    .select("id, tenant_id, category, title, description, status, last_checked, due_date")
+    .eq("tenant_id", ctx.tenantId)
+    .order("due_date", { ascending: true })
+    .limit(200);
 
   if (error) {
-    warnings.push('compliance')
+    warnings.push("compliance");
   }
 
-  const rows = (data ?? []) as ComplianceRow[]
+  const rows = (data ?? []) as ComplianceRow[];
 
   const items: ComplianceItem[] = rows.map((row) => ({
     id: row.id,
-    category: row.category ?? 'General',
-    title: row.title ?? 'Untitled',
+    category: row.category ?? "General",
+    title: row.title ?? "Untitled",
     description: row.description,
-    status: row.status ?? 'pending_review',
+    status: row.status ?? "pending_review",
     lastChecked: row.last_checked ?? row.due_date ?? new Date().toISOString(),
-    dueDate: row.due_date ?? new Date().toISOString().split('T')[0],
-  }))
+    dueDate: row.due_date ?? new Date().toISOString().split("T")[0],
+  }));
 
   return {
     items,
-    warning: warnings.length > 0 ? 'Some compliance data could not be loaded.' : null,
-  }
+    warning: warnings.length > 0 ? "Some compliance data could not be loaded." : null,
+  };
 }
-

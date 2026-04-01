@@ -1,5 +1,5 @@
-import { Outlet } from '@tanstack/react-router'
-import { PlatformSidebar } from './PlatformSidebar'
+import { Outlet } from "@tanstack/react-router";
+import { PlatformSidebar } from "./PlatformSidebar";
 
 export function PlatformShell() {
   return (
@@ -9,5 +9,5 @@ export function PlatformShell() {
         <Outlet />
       </div>
     </div>
-  )
+  );
 }

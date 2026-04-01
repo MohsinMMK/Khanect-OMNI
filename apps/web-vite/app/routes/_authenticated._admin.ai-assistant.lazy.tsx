@@ -1,30 +1,34 @@
-import { createLazyFileRoute } from '@tanstack/react-router'
-import { useState } from 'react'
+import { createLazyFileRoute } from "@tanstack/react-router";
+import { useState } from "react";
 
-export const Route = createLazyFileRoute('/_authenticated/_admin/ai-assistant')({
+export const Route = createLazyFileRoute("/_authenticated/_admin/ai-assistant")({
   component: AIAssistantPage,
-})
+});
 
 function AIAssistantPage() {
-  const [messages, setMessages] = useState<{ role: 'user' | 'assistant'; content: string }[]>([
-    { role: 'assistant', content: 'Hello! I\'m your AI assistant. How can I help you today?' },
-  ])
-  const [input, setInput] = useState('')
+  const [messages, setMessages] = useState<{ role: "user" | "assistant"; content: string }[]>([
+    { role: "assistant", content: "Hello! I'm your AI assistant. How can I help you today?" },
+  ]);
+  const [input, setInput] = useState("");
 
   const handleSend = () => {
-    if (!input.trim()) return
+    if (!input.trim()) return;
 
-    setMessages((prev) => [...prev, { role: 'user', content: input }])
-    setInput('')
+    setMessages((prev) => [...prev, { role: "user", content: input }]);
+    setInput("");
 
     // Simulate AI response
     setTimeout(() => {
       setMessages((prev) => [
         ...prev,
-        { role: 'assistant', content: 'This is a placeholder response. AI integration will be implemented in a future phase.' },
-      ])
-    }, 1000)
-  }
+        {
+          role: "assistant",
+          content:
+            "This is a placeholder response. AI integration will be implemented in a future phase.",
+        },
+      ]);
+    }, 1000);
+  };
 
   return (
     <div className="p-6 space-y-6 h-[calc(100vh-4rem)] flex flex-col">
@@ -40,15 +44,11 @@ function AIAssistantPage() {
           {messages.map((message, index) => (
             <div
               key={index}
-              className={`flex ${
-                message.role === 'user' ? 'justify-end' : 'justify-start'
-              }`}
+              className={`flex ${message.role === "user" ? "justify-end" : "justify-start"}`}
             >
               <div
                 className={`max-w-[80%] rounded-lg px-4 py-2 ${
-                  message.role === 'user'
-                    ? 'bg-primary text-primary-foreground'
-                    : 'bg-muted'
+                  message.role === "user" ? "bg-primary text-primary-foreground" : "bg-muted"
                 }`}
               >
                 <p className="text-sm">{message.content}</p>
@@ -62,7 +62,7 @@ function AIAssistantPage() {
             type="text"
             value={input}
             onChange={(e) => setInput(e.target.value)}
-            onKeyDown={(e) => e.key === 'Enter' && handleSend()}
+            onKeyDown={(e) => e.key === "Enter" && handleSend()}
             placeholder="Type your message..."
             className="flex-1 rounded-lg border bg-background px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary"
           />
@@ -75,5 +75,5 @@ function AIAssistantPage() {
         </div>
       </div>
     </div>
-  )
+  );
 }

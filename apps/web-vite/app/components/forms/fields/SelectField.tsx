@@ -1,20 +1,18 @@
-import { useFieldContext } from '../form-hook'
-import { Field, FieldLabel, FieldError } from '../field'
+import { useFieldContext } from "../form-hook";
+import { Field, FieldLabel, FieldError } from "../field";
 
 interface Props {
-  label: string
-  options: Array<{ value: string; label: string }>
-  placeholder?: string
+  label: string;
+  options: Array<{ value: string; label: string }>;
+  placeholder?: string;
 }
 
 export function SelectField({ label, options, placeholder }: Props) {
-  const field = useFieldContext<string>()
+  const field = useFieldContext<string>();
   return (
     <Field
       data-invalid={
-        field.state.meta.isTouched && field.state.meta.errors.length > 0
-          ? true
-          : undefined
+        field.state.meta.isTouched && field.state.meta.errors.length > 0 ? true : undefined
       }
     >
       <FieldLabel>{label}</FieldLabel>
@@ -32,10 +30,8 @@ export function SelectField({ label, options, placeholder }: Props) {
         ))}
       </select>
       {field.state.meta.isTouched && field.state.meta.errors.length > 0 && (
-        <FieldError
-          errors={field.state.meta.errors.map((e) => ({ message: String(e) }))}
-        />
+        <FieldError errors={field.state.meta.errors.map((e) => ({ message: String(e) }))} />
       )}
     </Field>
-  )
+  );
 }

@@ -7,14 +7,14 @@
  * This file is server-only. Do not import it in client components.
  */
 
-import type { UpdateProfileInput } from '@khanect/data-layer'
-import { createRequestSupabaseServerClient } from '../supabase/request.server'
+import type { UpdateProfileInput } from "@khanect/data-layer";
+import { createRequestSupabaseServerClient } from "../supabase/request.server";
 
 interface ProfileRow {
-  id: string
-  full_name: string | null
-  role: string | null
-  is_super_admin: boolean | null
+  id: string;
+  full_name: string | null;
+  role: string | null;
+  is_super_admin: boolean | null;
 }
 
 /**
@@ -22,20 +22,20 @@ interface ProfileRow {
  */
 export async function fetchUserProfile({ userId }: { userId: string }) {
   if (!userId) {
-    throw new Error('userId is required for profile fetch')
+    throw new Error("userId is required for profile fetch");
   }
 
-  const supabase = await createRequestSupabaseServerClient()
+  const supabase = await createRequestSupabaseServerClient();
   const { data, error } = await supabase
-    .from('profiles')
-    .select('id, full_name, role, is_super_admin')
-    .eq('id', userId)
-    .single()
+    .from("profiles")
+    .select("id, full_name, role, is_super_admin")
+    .eq("id", userId)
+    .single();
 
-  if (error) throw new Error(`Failed to fetch profile: ${error.message}`)
+  if (error) throw new Error(`Failed to fetch profile: ${error.message}`);
 
-  const row = data as ProfileRow
-  return { fullName: row.full_name ?? '' }
+  const row = data as ProfileRow;
+  return { fullName: row.full_name ?? "" };
 }
 
 /**
@@ -45,19 +45,19 @@ export async function updateUserProfile({
   userId,
   data,
 }: {
-  userId: string
-  data: UpdateProfileInput
+  userId: string;
+  data: UpdateProfileInput;
 }) {
   if (!userId) {
-    throw new Error('userId is required for profile update')
+    throw new Error("userId is required for profile update");
   }
 
-  const supabase = await createRequestSupabaseServerClient()
+  const supabase = await createRequestSupabaseServerClient();
   const { error } = await supabase
-    .from('profiles')
+    .from("profiles")
     .update({ full_name: data.fullName })
-    .eq('id', userId)
+    .eq("id", userId);
 
-  if (error) throw new Error(`Failed to update profile: ${error.message}`)
-  return { success: true }
+  if (error) throw new Error(`Failed to update profile: ${error.message}`);
+  return { success: true };
 }

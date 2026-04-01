@@ -1,15 +1,17 @@
-import { createFileRoute } from '@tanstack/react-router'
-import { fulfillmentQueueQueryOptions, tenantSessionQueryOptions } from '@khanect/data-layer'
-import { createWebRuntime } from '../lib/data-layer/runtime'
+import { createFileRoute } from "@tanstack/react-router";
+import { fulfillmentQueueQueryOptions, tenantSessionQueryOptions } from "@khanect/data-layer";
+import { createWebRuntime } from "../lib/data-layer/runtime";
 
-const webRuntime = createWebRuntime()
+const webRuntime = createWebRuntime();
 
-export const Route = createFileRoute('/_authenticated/_fulfillment/queue')({
+export const Route = createFileRoute("/_authenticated/_fulfillment/queue")({
   loader: async ({ context }) => {
-    const session = await context.queryClient.ensureQueryData(tenantSessionQueryOptions(webRuntime))
-    const tenantId = session?.tenantId ?? ''
+    const session = await context.queryClient.ensureQueryData(
+      tenantSessionQueryOptions(webRuntime),
+    );
+    const tenantId = session?.tenantId ?? "";
 
-    await context.queryClient.ensureQueryData(fulfillmentQueueQueryOptions(webRuntime, tenantId))
+    await context.queryClient.ensureQueryData(fulfillmentQueueQueryOptions(webRuntime, tenantId));
   },
   component: () => null,
-})
+});

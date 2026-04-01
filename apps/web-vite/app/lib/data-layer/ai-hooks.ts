@@ -1,17 +1,22 @@
-import { useState, useCallback } from 'react'
-import type { DataLayerRuntime, AiQueryRequest, AiStreamChunk, AiToolCall } from '@khanect/data-layer'
+import { useState, useCallback } from "react";
+import type {
+  DataLayerRuntime,
+  AiQueryRequest,
+  AiStreamChunk,
+  AiToolCall,
+} from "@khanect/data-layer";
 
 export interface Message {
-  role: 'user' | 'assistant'
-  content: string
-  toolCalls?: AiToolCall[]
-  isError?: boolean
+  role: "user" | "assistant";
+  content: string;
+  toolCalls?: AiToolCall[];
+  isError?: boolean;
 }
 
 export interface UseAiStreamOptions {
-  runtime: DataLayerRuntime
-  onDone?: (finalContent: string) => void
-  onError?: (error: Error) => void
+  runtime: DataLayerRuntime;
+  onDone?: (finalContent: string) => void;
+  onError?: (error: Error) => void;
 }
 
 /**
@@ -19,112 +24,117 @@ export interface UseAiStreamOptions {
  * Handles SSE parsing, message accumulation, and tool-call state.
  */
 export function useAiStream({ runtime, onDone, onError }: UseAiStreamOptions) {
-  const [messages, setMessages] = useState<Message[]>([])
-  const [isStreaming, setIsStreaming] = useState(false)
-  const [currentContent, setCurrentContent] = useState('')
-  const [currentToolCalls, setCurrentToolCalls] = useState<AiToolCall[]>([])
+  const [messages, setMessages] = useState<Message[]>([]);
+  const [isStreaming, setIsStreaming] = useState(false);
+  const [currentContent, setCurrentContent] = useState("");
+  const [currentToolCalls, setCurrentToolCalls] = useState<AiToolCall[]>([]);
 
-  const generate = useCallback(async (query: string, sessionId?: string, context?: Record<string, any>) => {
-    setIsStreaming(true)
-    setCurrentContent('')
-    setCurrentToolCalls([])
-    
-    // Add user message to history
-    setMessages(prev => [...prev, { role: 'user', content: query }])
+  const generate = useCallback(
+    async (query: string, sessionId?: string, context?: Record<string, any>) => {
+      setIsStreaming(true);
+      setCurrentContent("");
+      setCurrentToolCalls([]);
 
-    try {
-      const input: AiQueryRequest = {
-        query,
-        session_id: sessionId,
-        context,
-        stream: true,
-      }
+      // Add user message to history
+      setMessages((prev) => [...prev, { role: "user", content: query }]);
 
-      const response = await runtime.ai.stream(input)
-      
-      if (!response.body) {
-        throw new Error('No response body available for streaming')
-      }
+      try {
+        const input: AiQueryRequest = {
+          query,
+          session_id: sessionId,
+          context,
+          stream: true,
+        };
 
-      const reader = response.body.getReader()
-      const decoder = new TextDecoder()
-      let accumulatedContent = ''
-      let accumulatedToolCalls: AiToolCall[] = []
-      let buffer = ''
+        const response = await runtime.ai.stream(input);
 
-      while (true) {
-        const { done, value } = await reader.read()
-        if (done) break
+        if (!response.body) {
+          throw new Error("No response body available for streaming");
+        }
 
-        buffer += decoder.decode(value, { stream: true })
-        
-        // Process SSE lines
-        const lines = buffer.split('\n')
-        // Keep the last partial line in the buffer
-        buffer = lines.pop() || ''
+        const reader = response.body.getReader();
+        const decoder = new TextDecoder();
+        let accumulatedContent = "";
+        let accumulatedToolCalls: AiToolCall[] = [];
+        let buffer = "";
 
-        for (const line of lines) {
-          const trimmed = line.trim()
-          if (!trimmed || !trimmed.startsWith('data: ')) continue
-          
-          const rawData = trimmed.slice(6)
-          if (rawData === '[DONE]') {
-            setIsStreaming(false)
-            continue
-          }
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
 
-          try {
-            const chunk: AiStreamChunk = JSON.parse(rawData)
-            
-            if (chunk.type === 'content' && chunk.content) {
-              accumulatedContent += chunk.content
-              setCurrentContent(accumulatedContent)
-            } else if (chunk.type === 'tool_call' && chunk.tool_call) {
-              accumulatedToolCalls.push(chunk.tool_call)
-              setCurrentToolCalls([...accumulatedToolCalls])
-            } else if (chunk.type === 'error' && chunk.error) {
-              throw new Error(chunk.error)
+          buffer += decoder.decode(value, { stream: true });
+
+          // Process SSE lines
+          const lines = buffer.split("\n");
+          // Keep the last partial line in the buffer
+          buffer = lines.pop() || "";
+
+          for (const line of lines) {
+            const trimmed = line.trim();
+            if (!trimmed || !trimmed.startsWith("data: ")) continue;
+
+            const rawData = trimmed.slice(6);
+            if (rawData === "[DONE]") {
+              setIsStreaming(false);
+              continue;
             }
-          } catch (e) {
-            console.error('Failed to parse stream chunk', e)
+
+            try {
+              const chunk: AiStreamChunk = JSON.parse(rawData);
+
+              if (chunk.type === "content" && chunk.content) {
+                accumulatedContent += chunk.content;
+                setCurrentContent(accumulatedContent);
+              } else if (chunk.type === "tool_call" && chunk.tool_call) {
+                accumulatedToolCalls.push(chunk.tool_call);
+                setCurrentToolCalls([...accumulatedToolCalls]);
+              } else if (chunk.type === "error" && chunk.error) {
+                throw new Error(chunk.error);
+              }
+            } catch (e) {
+              console.error("Failed to parse stream chunk", e);
+            }
           }
         }
-      }
 
-      // Stream complete
-      const finalAssistantMessage: Message = {
-        role: 'assistant',
-        content: accumulatedContent,
-        toolCalls: accumulatedToolCalls.length > 0 ? accumulatedToolCalls : undefined,
-      }
-      
-      setMessages(prev => [...prev, finalAssistantMessage])
-      setCurrentContent('')
-      setCurrentToolCalls([])
-      onDone?.(accumulatedContent)
+        // Stream complete
+        const finalAssistantMessage: Message = {
+          role: "assistant",
+          content: accumulatedContent,
+          toolCalls: accumulatedToolCalls.length > 0 ? accumulatedToolCalls : undefined,
+        };
 
-    } catch (err) {
-      const error = err instanceof Error ? err : new Error('Unknown streaming error')
-      console.error('Streaming failed:', error)
-      
-      setMessages(prev => [...prev, { 
-        role: 'assistant', 
-        content: `Error: ${error.message}`,
-        isError: true 
-      }])
-      
-      onError?.(error)
-    } finally {
-      setIsStreaming(false)
-    }
-  }, [runtime, onDone, onError])
+        setMessages((prev) => [...prev, finalAssistantMessage]);
+        setCurrentContent("");
+        setCurrentToolCalls([]);
+        onDone?.(accumulatedContent);
+      } catch (err) {
+        const error = err instanceof Error ? err : new Error("Unknown streaming error");
+        console.error("Streaming failed:", error);
+
+        setMessages((prev) => [
+          ...prev,
+          {
+            role: "assistant",
+            content: `Error: ${error.message}`,
+            isError: true,
+          },
+        ]);
+
+        onError?.(error);
+      } finally {
+        setIsStreaming(false);
+      }
+    },
+    [runtime, onDone, onError],
+  );
 
   const clear = useCallback(() => {
-    setMessages([])
-    setCurrentContent('')
-    setCurrentToolCalls([])
-    setIsStreaming(false)
-  }, [])
+    setMessages([]);
+    setCurrentContent("");
+    setCurrentToolCalls([]);
+    setIsStreaming(false);
+  }, []);
 
   return {
     messages,
@@ -133,5 +143,5 @@ export function useAiStream({ runtime, onDone, onError }: UseAiStreamOptions) {
     currentToolCalls,
     generate,
     clear,
-  }
+  };
 }

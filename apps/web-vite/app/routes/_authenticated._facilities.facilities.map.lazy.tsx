@@ -1,9 +1,9 @@
-import { createLazyFileRoute } from '@tanstack/react-router'
-import { MapPin, Compass, Building, WarningCircle } from '@phosphor-icons/react'
+import { createLazyFileRoute } from "@tanstack/react-router";
+import { MapPin, Compass, Building, WarningCircle } from "@phosphor-icons/react";
 
-export const Route = createLazyFileRoute('/_authenticated/_facilities/facilities/map')({
+export const Route = createLazyFileRoute("/_authenticated/_facilities/facilities/map")({
   component: FacilitiesMapPage,
-})
+});
 
 function FacilitiesMapPage() {
   // Placeholder map component - interactive map would be implemented here
@@ -11,9 +11,7 @@ function FacilitiesMapPage() {
     <div className="p-6 space-y-6 h-full">
       <div>
         <h1 className="text-2xl font-semibold tracking-tight">Facility Map</h1>
-        <p className="text-muted-foreground mt-1">
-          Interactive floor plan and location tracking
-        </p>
+        <p className="text-muted-foreground mt-1">Interactive floor plan and location tracking</p>
       </div>
 
       <div className="rounded-xl border bg-card p-8 flex flex-col items-center justify-center min-h-[400px]">
@@ -25,12 +23,12 @@ function FacilitiesMapPage() {
                 key={i}
                 className={`aspect-square rounded-lg border-2 flex items-center justify-center ${
                   i === 5
-                    ? 'border-red-400 bg-red-50'
+                    ? "border-red-400 bg-red-50"
                     : i === 10
-                      ? 'border-orange-400 bg-orange-50'
+                      ? "border-orange-400 bg-orange-50"
                       : i === 3
-                        ? 'border-blue-400 bg-blue-50'
-                        : 'border-dashed border-muted-foreground/25'
+                        ? "border-blue-400 bg-blue-50"
+                        : "border-dashed border-muted-foreground/25"
                 }`}
               >
                 {i === 5 && <WarningCircle className="h-6 w-6 text-red-500" weight="fill" />}
@@ -65,11 +63,11 @@ function FacilitiesMapPage() {
           <Building className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
           <h3 className="text-lg font-medium">Interactive Map</h3>
           <p className="text-muted-foreground mt-2 max-w-md">
-            Full interactive facility map with real-time staff locations,
-            job markers, and navigation will be implemented here.
+            Full interactive facility map with real-time staff locations, job markers, and
+            navigation will be implemented here.
           </p>
         </div>
       </div>
     </div>
-  )
+  );
 }

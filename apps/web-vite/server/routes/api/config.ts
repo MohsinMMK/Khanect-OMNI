@@ -1,8 +1,8 @@
-import { defineEventHandler } from 'h3'
+import { defineEventHandler } from "h3";
 import {
   buildRuntimeConfigFromEnv,
   type RuntimeConfig,
-} from '../../../app/lib/config/runtime-shared'
+} from "../../../app/lib/config/runtime-shared";
 
 export default defineEventHandler((event): RuntimeConfig => {
   /**
@@ -16,8 +16,8 @@ export default defineEventHandler((event): RuntimeConfig => {
    */
 
   // Set cache headers - config may change per deployment
-  event.node.res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate')
-  event.node.res.setHeader('Pragma', 'no-cache')
+  event.node.res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate");
+  event.node.res.setHeader("Pragma", "no-cache");
 
-  return buildRuntimeConfigFromEnv()
-})
+  return buildRuntimeConfigFromEnv();
+});

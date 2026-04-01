@@ -1,10 +1,10 @@
-import { useRouter } from '@tanstack/react-router'
-import { WarningCircle, LockSimple, XCircle } from '@phosphor-icons/react'
-import { cn } from '@khanect/ui'
+import { useRouter } from "@tanstack/react-router";
+import { WarningCircle, LockSimple, XCircle } from "@phosphor-icons/react";
+import { cn } from "@khanect/ui";
 
 /**
  * Error boundary components for TanStack Router.
- * 
+ *
  * RootErrorComponent: Full-page fallback for unrecoverable errors.
  * AuthErrorComponent: Session resolution failures.
  * RouteErrorCard: In-page error within shell chrome.
@@ -12,18 +12,18 @@ import { cn } from '@khanect/ui'
 
 // Generate a correlation ID for error tracking
 function generateCorrelationId(): string {
-  return `err_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`
+  return `err_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
 }
 
 interface RootErrorComponentProps {
-  error?: Error
-  reset?: () => void
+  error?: Error;
+  reset?: () => void;
 }
 
 // Global fallback for __root.tsx - catches unrecoverable errors
 export function RootErrorComponent(_props: RootErrorComponentProps) {
-  const correlationId = generateCorrelationId()
-  
+  const correlationId = generateCorrelationId();
+
   return (
     <div className="min-h-svh flex items-center justify-center bg-background p-4">
       <div className="max-w-md w-full text-center">
@@ -32,57 +32,96 @@ export function RootErrorComponent(_props: RootErrorComponentProps) {
         <p className="text-sm text-muted-foreground mt-2">
           An unexpected error occurred. Reload the page or contact support.
         </p>
-        <p className="font-mono text-xs text-muted-foreground mt-1">
-          ID: {correlationId}
-        </p>
+        <p className="font-mono text-xs text-muted-foreground mt-1">ID: {correlationId}</p>
         <button
           type="button"
           onClick={() => window.location.reload()}
           className={cn(
             "mt-4 inline-flex items-center justify-center rounded-md px-4 py-2",
             "bg-primary text-primary-foreground text-sm font-medium",
-            "hover:bg-primary/90 transition-colors"
+            "hover:bg-primary/90 transition-colors",
           )}
         >
           Reload page
         </button>
       </div>
     </div>
-  )
+  );
 }
 
 // Auth error component for _authenticated.tsx
-export function AuthErrorComponent() {
-  const router = useRouter()
+interface AuthErrorComponentProps {
+  error?: Error;
+}
+
+export function AuthErrorComponent({ error }: AuthErrorComponentProps) {
+  const router = useRouter();
+
+  // Check if this is a configuration error
+  const isConfigError = error?.message?.includes("Supabase configuration missing");
   
+  // Check for the specific content-type invariant error
+  const isContentTypeError = error?.message?.includes("content-type header");
+
   return (
     <div className="min-h-svh flex items-center justify-center bg-background p-4">
-      <div className="max-w-sm w-full text-center">
+      <div className="max-w-md w-full text-center">
         <LockSimple className="size-10 text-destructive mx-auto mb-3" />
-        <h1 className="text-lg font-semibold">Session could not be loaded</h1>
+        <h1 className="text-lg font-semibold">
+          {isConfigError ? "Configuration Error" : "Session could not be loaded"}
+        </h1>
         <p className="text-sm text-muted-foreground mt-2">
-          Check your connection and try again.
+          {isConfigError
+            ? "The application is not properly configured. Please check your environment variables."
+            : isContentTypeError
+              ? "Connection to authentication service failed. Try clearing cookies or checking browser extensions."
+              : "Check your connection and try again."}
         </p>
+        {error?.message && (
+          <p className="text-xs text-muted-foreground/70 mt-3 px-4 py-2 bg-muted rounded font-mono">
+            {error.message}
+          </p>
+        )}
+        {isContentTypeError && (
+          <div className="text-xs text-muted-foreground/70 mt-2 px-4 py-2 bg-muted/50 rounded">
+            <p className="font-semibold mb-1">Troubleshooting tips:</p>
+            <ul className="text-left list-disc list-inside space-y-1">
+              <li>Disable ad blockers or privacy extensions</li>
+              <li>Clear browser cookies for localhost</li>
+              <li>Try incognito/private browsing mode</li>
+              <li>Check browser console (F12) for CORS errors</li>
+            </ul>
+            <p className="mt-2 font-mono text-[10px] opacity-70">
+              Error: Supabase response missing Content-Type header. Usually caused by extensions or network issues.
+            </p>
+          </div>
+        )}
         <button
           type="button"
           onClick={() => router.invalidate()}
           className={cn(
             "mt-4 inline-flex items-center justify-center rounded-md px-4 py-2",
             "bg-primary text-primary-foreground text-sm font-medium",
-            "hover:bg-primary/90 transition-colors"
+            "hover:bg-primary/90 transition-colors",
           )}
         >
           Try again
         </button>
+        {isConfigError && (
+          <p className="text-xs text-muted-foreground mt-4">
+            Make sure <code>VITE_SUPABASE_URL</code> and <code>VITE_SUPABASE_ANON_KEY</code> are set
+            in your <code>.env.local</code> file.
+          </p>
+        )}
       </div>
     </div>
-  )
+  );
 }
 
 // Not found component for 404s
 export function NotFoundComponent() {
-  const router = useRouter()
-  
+  const router = useRouter();
+
   return (
     <div className="min-h-svh flex items-center justify-center bg-background p-4">
       <div className="max-w-sm w-full text-center">
@@ -92,29 +131,29 @@ export function NotFoundComponent() {
         </p>
         <button
           type="button"
-          onClick={() => router.navigate({ to: '/dashboard' as any, search: {} as any } as any)}
+          onClick={() => router.navigate({ to: "/dashboard" as any, search: {} as any } as any)}
           className={cn(
             "mt-4 inline-flex items-center justify-center rounded-md px-4 py-2",
             "bg-primary text-primary-foreground text-sm font-medium",
-            "hover:bg-primary/90 transition-colors"
+            "hover:bg-primary/90 transition-colors",
           )}
         >
           Go to dashboard
         </button>
       </div>
     </div>
-  )
+  );
 }
 
 interface RouteErrorCardProps {
-  error: Error
-  title?: string
+  error: Error;
+  title?: string;
 }
 
 // In-page error card for route-specific errors
 export function RouteErrorCard({ error, title = "Error loading content" }: RouteErrorCardProps) {
-  const router = useRouter()
-  
+  const router = useRouter();
+
   return (
     <div className="rounded-2xl border border-destructive/20 bg-destructive/5 p-6">
       <XCircle className="size-8 text-destructive mb-2" />
@@ -130,5 +169,5 @@ export function RouteErrorCard({ error, title = "Error loading content" }: Route
         Go back
       </button>
     </div>
-  )
+  );
 }

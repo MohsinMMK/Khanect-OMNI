@@ -1,11 +1,5 @@
-import {
-  CalendarCheck,
-  FolderOpen,
-  ChartBar,
-  ChatCircle,
-  House,
-} from "@phosphor-icons/react"
-import type { SharedSidebarConfig } from "./sidebar-config"
+import { CalendarCheck, FolderOpen, ChartBar, ChatCircle, House } from "@phosphor-icons/react";
+import type { SharedSidebarConfig } from "./sidebar-config";
 
 export const facilitiesSidebarConfig: SharedSidebarConfig = {
   groups: [
@@ -13,7 +7,12 @@ export const facilitiesSidebarConfig: SharedSidebarConfig = {
       label: "General",
       items: [
         { to: "/facilities", label: "My Jobs", icon: House, activeIcon: House, match: "exact" },
-        { to: "/facilities/schedule", label: "Schedule", icon: CalendarCheck, activeIcon: CalendarCheck },
+        {
+          to: "/facilities/schedule",
+          label: "Schedule",
+          icon: CalendarCheck,
+          activeIcon: CalendarCheck,
+        },
         { to: "/facilities/map", label: "Location Map", icon: FolderOpen, activeIcon: FolderOpen },
         { to: "/facilities/history", label: "History", icon: ChartBar, activeIcon: ChartBar },
         { to: "/facilities/alerts", label: "Alerts", icon: ChatCircle, activeIcon: ChatCircle },
@@ -25,4 +24,4 @@ export const facilitiesSidebarConfig: SharedSidebarConfig = {
     settingsPath: "/facilities/settings",
     initialsFallback: "FC",
   },
-}
+};

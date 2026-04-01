@@ -1,16 +1,16 @@
-import { Outlet, useRouterState } from '@tanstack/react-router'
-import { cn } from '@khanect/ui'
-import { AdminSidebar } from './AdminSidebar'
-import { ProviderSidebar } from './ProviderSidebar'
-import { FacilitiesSidebar } from './FacilitiesSidebar'
-import { FulfillmentSidebar } from './FulfillmentSidebar'
-import { TopNavBar } from './TopNavBar'
-import { RightSidebarDrawer, RightSidebarDrawerProvider } from './RightSidebarDrawer'
+import { Outlet, useRouterState } from "@tanstack/react-router";
+import { cn } from "@khanect/ui";
+import { AdminSidebar } from "./AdminSidebar";
+import { ProviderSidebar } from "./ProviderSidebar";
+import { FacilitiesSidebar } from "./FacilitiesSidebar";
+import { FulfillmentSidebar } from "./FulfillmentSidebar";
+import { TopNavBar } from "./TopNavBar";
+import { RightSidebarDrawer, RightSidebarDrawerProvider } from "./RightSidebarDrawer";
 
-export type PersonaType = 'admin' | 'provider' | 'facilities' | 'fulfillment'
+export type PersonaType = "admin" | "provider" | "facilities" | "fulfillment";
 
 interface AppShellProps {
-  persona: PersonaType
+  persona: PersonaType;
 }
 
 export function AppShell({ persona }: AppShellProps) {
@@ -19,14 +19,15 @@ export function AppShell({ persona }: AppShellProps) {
     provider: ProviderSidebar,
     facilities: FacilitiesSidebar,
     fulfillment: FulfillmentSidebar,
-  }[persona]
+  }[persona];
 
-  const showRightDrawer = persona === 'admin' || persona === 'provider'
-  
+  const showRightDrawer = persona === "admin" || persona === "provider";
+
   // Detect schedule routes using pathname
-  const routerState = useRouterState()
-  const pathname = routerState.location.pathname
-  const isScheduleRoute = pathname.startsWith('/schedule') || pathname.startsWith('/provider/schedule')
+  const routerState = useRouterState();
+  const pathname = routerState.location.pathname;
+  const isScheduleRoute =
+    pathname.startsWith("/schedule") || pathname.startsWith("/provider/schedule");
 
   return (
     <RightSidebarDrawerProvider>
@@ -37,8 +38,8 @@ export function AppShell({ persona }: AppShellProps) {
           <div className="flex flex-1 min-w-0 overflow-hidden p-4 pr-16">
             <main
               className={cn(
-                'flex-1 min-w-0',
-                isScheduleRoute ? 'overflow-hidden' : 'overflow-y-auto'
+                "flex-1 min-w-0",
+                isScheduleRoute ? "overflow-hidden" : "overflow-y-auto",
               )}
             >
               <div className="p-0">
@@ -51,5 +52,5 @@ export function AppShell({ persona }: AppShellProps) {
       </div>
       {/* Toaster would go here */}
     </RightSidebarDrawerProvider>
-  )
+  );
 }

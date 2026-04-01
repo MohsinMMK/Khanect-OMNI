@@ -1,4 +1,4 @@
-import { cn } from '@khanect/ui'
+import { cn } from "@khanect/ui";
 
 /**
  * Skeleton components for pending states during route transitions.
@@ -28,12 +28,12 @@ export function AuthenticatedSkeleton() {
         </div>
       </div>
     </div>
-  )
+  );
 }
 
 // Role layout skeleton - chrome rendered, content area skeletonized
 interface RoleLayoutSkeletonProps {
-  persona: 'admin' | 'provider' | 'facilities' | 'fulfillment'
+  persona: "admin" | "provider" | "facilities" | "fulfillment";
 }
 
 export function RoleLayoutSkeleton({ persona: _persona }: RoleLayoutSkeletonProps) {
@@ -57,7 +57,7 @@ export function RoleLayoutSkeleton({ persona: _persona }: RoleLayoutSkeletonProp
         </div>
       </div>
     </div>
-  )
+  );
 }
 
 // Platform shell skeleton
@@ -73,7 +73,7 @@ export function PlatformSkeleton() {
         <Skeleton className="h-64 rounded-2xl mt-4" />
       </div>
     </div>
-  )
+  );
 }
 
 // Auth layout skeleton
@@ -82,17 +82,12 @@ export function AuthSkeleton() {
     <div className="min-h-svh flex items-center justify-center bg-background p-4 animate-pulse motion-reduce:animate-none">
       <Skeleton className="h-96 w-full max-w-sm rounded-3xl" />
     </div>
-  )
+  );
 }
 
 // Individual skeleton component
 function Skeleton({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) {
-  return (
-    <div
-      className={cn("bg-muted rounded-md", className)}
-      {...props}
-    />
-  )
+  return <div className={cn("bg-muted rounded-md", className)} {...props} />;
 }
 
-export { Skeleton }
+export { Skeleton };
