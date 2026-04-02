@@ -1,7 +1,9 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, useNavigate, createLazyFileRoute } from "@tanstack/react-router";
 import { Eye, EyeSlash } from "@phosphor-icons/react";
 import * as v from "valibot";
+import { getBrowserTenantSession } from "../lib/auth/browser-session";
+import { getAuthenticatedHomePath, waitForBrowserAuthSession } from "../lib/auth/login-flow";
 import { createSupabaseBrowserClient } from "../lib/supabase/client";
 import { useAppForm } from "../components/forms/form-hook";
 import { Field, FieldLabel, FieldError } from "../components/forms/field";
@@ -26,6 +28,27 @@ function LoginPage() {
   const [serverError, setServerError] = useState<string | null>(null);
   const navigate = useNavigate();
 
+  useEffect(() => {
+    let active = true;
+
+    const redirectAuthenticatedUsers = async () => {
+      const session = await getBrowserTenantSession();
+      const target = getAuthenticatedHomePath(session?.profile ?? null);
+
+      if (!active || !target) {
+        return;
+      }
+
+      await navigate({ to: target as any, search: {} as any, replace: true } as any);
+    };
+
+    void redirectAuthenticatedUsers();
+
+    return () => {
+      active = false;
+    };
+  }, [navigate]);
+
   const form = useAppForm({
     defaultValues: {
       email: "",
@@ -40,7 +63,7 @@ function LoginPage() {
         const supabase = createSupabaseBrowserClient();
 
         const {
-          data: { user },
+          data: { user, session },
           error,
         } = await supabase.auth.signInWithPassword({
           email: value.email,
@@ -51,22 +74,28 @@ function LoginPage() {
           throw error;
         }
 
-        if (user) {
-          const { data } = await supabase
-            .from("profiles")
-            .select("is_super_admin")
-            .eq("id", user.id)
-            .single();
+        const activeSession = session ?? (await waitForBrowserAuthSession(supabase));
+        const activeUser = user ?? activeSession?.user;
 
-          const profile = data as SuperAdminProfile | null;
-          const isSuperAdmin = profile?.is_super_admin === true;
-          navigate({
-            to: (isSuperAdmin ? "/platform" : "/dashboard") as any,
-            search: {} as any,
-          } as any);
-        } else {
-          navigate({ to: "/dashboard" as any, search: {} as any } as any);
+        if (!activeUser) {
+          throw new Error("Sign-in succeeded, but the browser session could not be restored.");
         }
+
+        const { data } = await supabase
+          .from("profiles")
+          .select("is_super_admin")
+          .eq("id", activeUser.id)
+          .single();
+
+        const profile = data as SuperAdminProfile | null;
+        const destination = getAuthenticatedHomePath({
+          isSuperAdmin: profile?.is_super_admin === true,
+        });
+
+        navigate({
+          to: destination as any,
+          search: {} as any,
+        } as any);
       } catch (err) {
         setServerError(err instanceof Error ? err.message : "Unable to sign in");
       }

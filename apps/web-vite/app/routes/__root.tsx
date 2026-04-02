@@ -1,4 +1,10 @@
-import { Outlet, createRootRouteWithContext, useRouterState } from "@tanstack/react-router";
+import {
+  HeadContent,
+  Outlet,
+  Scripts,
+  createRootRouteWithContext,
+  useRouterState,
+} from "@tanstack/react-router";
 
 import { TanStackRouterDevtools } from "@tanstack/react-router-devtools";
 import { QueryClientProvider } from "@tanstack/react-query";
@@ -58,30 +64,46 @@ function RootComponent() {
 
   if (!hasConfig && !allowRouteWithoutConfig) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-background p-4 text-center">
-        <div className="max-w-md">
-          <h1 className="text-xl font-semibold">Configuration Error</h1>
-          <p className="mt-2 text-sm text-muted-foreground">
-            Failed to load application configuration.
-          </p>
-          <p className="mt-1 text-sm text-muted-foreground">
-            Please refresh the page or contact support.
-          </p>
-        </div>
-      </div>
+      <html lang="en">
+        <head>
+          <HeadContent />
+        </head>
+        <body>
+          <div className="flex min-h-screen items-center justify-center bg-background p-4 text-center">
+            <div className="max-w-md">
+              <h1 className="text-xl font-semibold">Configuration Error</h1>
+              <p className="mt-2 text-sm text-muted-foreground">
+                Failed to load application configuration.
+              </p>
+              <p className="mt-1 text-sm text-muted-foreground">
+                Please refresh the page or contact support.
+              </p>
+            </div>
+          </div>
+          <Scripts />
+        </body>
+      </html>
     );
   }
 
   return (
-    <div className="min-h-screen bg-background text-foreground">
-      <ErrorBoundary>
-        <QueryClientProvider client={queryClient}>
-          {!hasConfig ? <RuntimeConfigWarning /> : null}
-          <Outlet />
-          <TanStackRouterDevtools />
-        </QueryClientProvider>
-      </ErrorBoundary>
-    </div>
+    <html lang="en">
+      <head>
+        <HeadContent />
+      </head>
+      <body>
+        <div className="min-h-screen bg-background text-foreground">
+          <ErrorBoundary>
+            <QueryClientProvider client={queryClient}>
+              {!hasConfig ? <RuntimeConfigWarning /> : null}
+              <Outlet />
+              <TanStackRouterDevtools />
+            </QueryClientProvider>
+          </ErrorBoundary>
+        </div>
+        <Scripts />
+      </body>
+    </html>
   );
 }
 

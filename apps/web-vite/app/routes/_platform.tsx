@@ -2,6 +2,7 @@ import { createFileRoute, redirect } from "@tanstack/react-router";
 import { getBrowserTenantSession } from "../lib/auth/browser-session";
 import { PlatformSkeleton } from "../components/shell/skeletons";
 import { PlatformShell } from "../components/shell/PlatformShell";
+import { isRecoverableAuthError, isRouterRedirect } from "../lib/auth/error-classification";
 
 export const Route = createFileRoute("/_platform")({
   beforeLoad: async () => {
@@ -15,8 +16,11 @@ export const Route = createFileRoute("/_platform")({
       }
       return { session };
     } catch (error) {
-      if (error && typeof error === "object" && "to" in error) {
+      if (isRouterRedirect(error)) {
         throw error;
+      }
+      if (isRecoverableAuthError(error)) {
+        throw redirect({ to: "/login" as any, search: {} as any } as any);
       }
       throw redirect({ to: "/login" as any, search: {} as any } as any);
     }

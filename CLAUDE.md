@@ -23,7 +23,13 @@ Client (web/mobile) -> Server Functions -> Supabase + Go backend
                         \-> /api/ai/* endpoints on Go agent service
 ```
 
-- **Web:** TanStack Start + Vite + React 19 (`apps/web-vite/`) — sole supported web surface
+- **Web:** TanStack Start + Vite+ (`vp`) + React 19 (`apps/web-vite/`) — sole supported web surface
+  - `vite` is aliased to `@voidzero-dev/vite-plus-core` via pnpm overrides to prevent module-identity mismatches that break the TanStack Start dev server (`Cannot GET /`)
+  - **Run Vite+ tools through `vp`:** from `apps/web-vite/` use `cd apps/web-vite; pnpm exec vp --help` to discover commands. Do not assume standard `vite` or `vitest` CLI behavior
+  - `__root.tsx` must render the full HTML document shell with `<HeadContent />` and `<Scripts />`
+  - `src/client.tsx` hydrates the entire `document` using `StartClient` from `@tanstack/react-start/client`; do not use `createRoot(document.getElementById("root"))`
+  - **TanStack CLI:** run `cd apps/web-vite; pnpm exec tanstack --help` for TanStack-specific commands (e.g., `tanstack generate` to regenerate the route tree)
+  - Layout routes with lazy children should avoid `pendingComponent` during SSR to prevent hydration mismatches
 - **Mobile:** Expo 55 / React Native 0.83.2 — patient (`apps/mobile-patient/`) + staff (`apps/mobile-staff/`)
 - **Backend:** Go 1.25 modular monolith with Encore.go v1.52.1 (`services/backend/`)
 - **AI:** Go `agent` service (`services/backend/agent/`) using Genkit v1.4.0, LiveKit voice gateway (`server-sdk-go/v2`)

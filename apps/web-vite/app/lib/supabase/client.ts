@@ -3,12 +3,10 @@ import { createBrowserClient } from "@supabase/ssr";
 let cachedClient: ReturnType<typeof createBrowserClient> | null = null;
 
 /**
- * Creates a browser-side Supabase client with proper cookie handling.
- * 
- * The @supabase/ssr package requires cookie configuration for auth state
- * to persist across page reloads. Without this, getUser() will fail with
- * "Invariant failed: expected content-type header to be set" because
- * the auth session cannot be properly maintained.
+ * Creates a browser-side Supabase client.
+ *
+ * Rely on @supabase/ssr's built-in browser cookie handling so auth cookie
+ * chunking and stale-cookie cleanup stay consistent with the package logic.
  */
 export function createSupabaseBrowserClient() {
   if (cachedClient) {
@@ -35,29 +33,11 @@ export function createSupabaseBrowserClient() {
       persistSession: true,
       detectSessionInUrl: true,
     },
-    cookies: {
-      getAll() {
-        // Parse all cookies from document.cookie
-        if (typeof document === "undefined") {
-          return [];
-        }
-        return document.cookie.split(";").map((cookie) => {
-          const [name, ...rest] = cookie.trim().split("=");
-          return { name, value: rest.join("=") };
-        });
-      },
-      setAll(cookies) {
-        // Set cookies to persist auth state
-        if (typeof document === "undefined") {
-          return;
-        }
-        cookies.forEach((cookie) => {
-          const cookieString = `${cookie.name}=${cookie.value}${cookie.options?.expires ? `; expires=${cookie.options.expires.toUTCString()}` : ""}${cookie.options?.path ? `; path=${cookie.options.path}` : "; path=/"}${cookie.options?.domain ? `; domain=${cookie.options.domain}` : ""}${cookie.options?.secure ? "; secure" : ""}${cookie.options?.sameSite ? `; samesite=${cookie.options.sameSite}` : ""}`;
-          document.cookie = cookieString;
-        });
-      },
-    },
   });
-  
+
   return cachedClient;
+}
+
+export function resetSupabaseBrowserClientForTests() {
+  cachedClient = null;
 }

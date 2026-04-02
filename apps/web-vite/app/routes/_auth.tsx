@@ -1,10 +1,7 @@
 import { createFileRoute, Outlet } from "@tanstack/react-router";
-import { AuthSkeleton } from "../components/shell/skeletons";
 
 export const Route = createFileRoute("/_auth")({
   component: AuthLayout,
-  pendingComponent: AuthSkeleton,
-  pendingMs: 200,
 });
 
 function AuthLayout() {

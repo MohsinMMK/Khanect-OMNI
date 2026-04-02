@@ -1,6 +1,6 @@
 # Feature Ownership Map
 
-Verified against `apps/web/src/features`.
+Verified against the current `apps/web-vite` route and feature ownership model.
 
 ## Feature Domains
 
@@ -13,7 +13,7 @@ Verified against `apps/web/src/features`.
 | `documents` | document library and base management | `components/DocumentsPage.tsx` | [`../screen-specs/admin/documents.md`](../screen-specs/admin/documents.md) |
 | `facilities` | facilities queue widgets and alerts | `components/JobStream.tsx`, `components/JobCard.tsx`, `components/PriorityAlert.tsx` | [`../screen-specs/facilities/my-jobs.md`](../screen-specs/facilities/my-jobs.md), [`../screen-specs/facilities/alerts.md`](../screen-specs/facilities/alerts.md), [`../screen-specs/facilities/location-map.md`](../screen-specs/facilities/location-map.md) |
 | `fulfillment` | fulfillment board, queue, and inventory surfaces | `components/KanbanBoard.tsx`, `components/ServiceQueue.tsx`, `components/InventoryAlerts.tsx` | [`../screen-specs/fulfillment/fulfillment-board.md`](../screen-specs/fulfillment/fulfillment-board.md), [`../screen-specs/fulfillment/queue.md`](../screen-specs/fulfillment/queue.md), [`../screen-specs/fulfillment/inventory.md`](../screen-specs/fulfillment/inventory.md), [`../screen-specs/fulfillment/alerts.md`](../screen-specs/fulfillment/alerts.md) |
-| `marketing` | landing page and public marketing shell | `components/landing-page.tsx` | `reference-map only` |
+| `marketing` | public root landing page and auth entry surface | `apps/web-vite/app/routes/index.tsx` | `reference-map only` |
 | `patients` | patient list, detail, registration, ABDM consent | `pages/PatientsIndexPageContent.tsx`, `pages/NewPatientPageContent.tsx`, `pages/PatientDetailsPageContent.tsx` | [`../screen-specs/admin/patients.md`](../screen-specs/admin/patients.md), [`../screen-specs/provider/patients.md`](../screen-specs/provider/patients.md) |
 | `platform-admin` | cross-tenant platform administration | `pages/PlatformOverviewPage.tsx`, `pages/HospitalsPage.tsx`, `pages/HospitalDetailPage.tsx`, `pages/UsersPage.tsx`, `pages/PlatformSettingsPage.tsx` | [`../screen-specs/platform/overview.md`](../screen-specs/platform/overview.md), [`../screen-specs/platform/hospitals.md`](../screen-specs/platform/hospitals.md), [`../screen-specs/platform/hospital-detail.md`](../screen-specs/platform/hospital-detail.md), [`../screen-specs/platform/users.md`](../screen-specs/platform/users.md), [`../screen-specs/platform/settings.md`](../screen-specs/platform/settings.md) |
 | `provider` | provider dashboard widgets and copilot panels | `components/TaskStream.tsx`, `components/SmartAlerts.tsx`, provider copilot sidebars | [`../screen-specs/provider/dashboard.md`](../screen-specs/provider/dashboard.md) |

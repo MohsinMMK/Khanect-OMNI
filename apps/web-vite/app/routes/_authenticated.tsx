@@ -2,6 +2,7 @@ import { createFileRoute, Outlet, redirect } from "@tanstack/react-router";
 import { getBrowserTenantSession } from "../lib/auth/browser-session";
 import { AuthenticatedSkeleton } from "../components/shell/skeletons";
 import { AuthErrorComponent } from "../components/shell/error-components";
+import { isRecoverableAuthError, isRouterRedirect } from "../lib/auth/error-classification";
 import type { TenantSession } from "@khanect/data-layer";
 
 export const Route = createFileRoute("/_authenticated")({
@@ -13,15 +14,15 @@ export const Route = createFileRoute("/_authenticated")({
       }
       return { session };
     } catch (error) {
-      // If it's already a redirect, re-throw it
-      if (error && typeof error === "object" && "_type" in error && error._type === "redirect") {
+      if (isRouterRedirect(error)) {
         throw error;
       }
-      
-      // Log the error for debugging
+
+      if (isRecoverableAuthError(error)) {
+        throw redirect({ to: "/login" as any, search: {} as any } as any);
+      }
+
       console.error("[_authenticated] beforeLoad error:", error);
-      
-      // Re-throw other errors to show the error component
       throw error;
     }
   },

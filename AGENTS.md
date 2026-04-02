@@ -250,6 +250,76 @@ Full agent architecture documentation at `docs/architecture/agents/` (11 documen
 
 ## Common Patterns
 
+### TanStack Start Web-Vite Setup
+
+**Vite+ dependency resolution**
+`apps/web-vite` uses `vite-plus` (`vp`) with TanStack Start. To avoid `Cannot GET /` errors caused by a module-identity mismatch, the workspace forces a single `vite` instance via `pnpm-workspace.yaml` overrides and an explicit alias in `apps/web-vite/package.json`:
+
+> **Agent rule:** Whenever you need to run `vite`, `vitest`, `rolldown`, or any other Vite+ bundled tool, run it through `vp` from `apps/web-vite/` (`cd apps/web-vite; pnpm exec vp <command>`). Use `pnpm exec vp --help` to discover available commands and flags instead of assuming standard Vite CLI behavior.
+
+```yaml
+# pnpm-workspace.yaml
+overrides:
+  vite: npm:@voidzero-dev/vite-plus-core@0.1.14
+  vitest: npm:@voidzero-dev/vite-plus-test@0.1.14
+```
+
+```json
+// apps/web-vite/package.json (devDependencies)
+{
+  "vite-plus": "^0.1.14",
+  "vite": "npm:@voidzero-dev/vite-plus-core@0.1.14"
+}
+```
+
+**Root route must render the document shell**
+`app/routes/__root.tsx` must output `<html>`, `<HeadContent />`, and `<Scripts />`:
+
+```tsx
+function RootDocument({ children }: { children: React.ReactNode }) {
+  return (
+    <html lang="en">
+      <head><HeadContent /></head>
+      <body>{children}<Scripts /></body>
+    </html>
+  );
+}
+```
+
+Without this, the server returns a bare `<div>` and the page stays blank because no client `<script>` tag is injected.
+
+**Client entry must hydrate the document with `StartClient`**
+`src/client.tsx` must use TanStack Start's canonical entry, not a plain SPA `createRoot`:
+
+```tsx
+import { StrictMode, startTransition } from "react";
+import { hydrateRoot } from "react-dom/client";
+import { StartClient } from "@tanstack/react-start/client";
+import "./globals.css";
+
+startTransition(() => {
+  hydrateRoot(
+    document,
+    <StrictMode>
+      <StartClient />
+    </StrictMode>,
+  );
+});
+```
+
+Using `document.getElementById("root")` throws `Missing root element` because the root route now owns the full `<html>` document.
+
+**TanStack CLI**
+The TanStack CLI (`tanstack`) is available via `pnpm exec` from `apps/web-vite/`. Use it for route generation, migrations, and any TanStack-specific scaffolding:
+
+```bash
+cd apps/web-vite; pnpm exec tanstack --help
+cd apps/web-vite; pnpm exec tanstack generate   # regenerate route tree
+```
+
+**Avoid `pendingComponent` on layout routes with lazy children**
+Layout routes that wrap lazy-loaded routes should not set `pendingComponent` / `pendingMs` if the skeleton DOM differs from the layout DOM. During SSR the server may render the skeleton while the client renders the real layout, causing a React hydration mismatch.
+
 ### Server Function
 ```ts
 export const getPatients = createServerFn({ method: 'GET' })

@@ -1,6 +1,13 @@
+import { useEffect } from "react";
 import { useRouter } from "@tanstack/react-router";
 import { WarningCircle, LockSimple, XCircle } from "@phosphor-icons/react";
 import { cn } from "@khanect/ui";
+import {
+  getErrorMessage,
+  isRecoverableAuthError,
+  isServerFnTransportError,
+  isSupabaseConfigError,
+} from "../../lib/auth/error-classification";
 
 /**
  * Error boundary components for TanStack Router.
@@ -56,45 +63,55 @@ interface AuthErrorComponentProps {
 
 export function AuthErrorComponent({ error }: AuthErrorComponentProps) {
   const router = useRouter();
+  const errorMessage = getErrorMessage(error);
+  const isConfigError = isSupabaseConfigError(error);
+  const isTransportError = isServerFnTransportError(error);
+  const shouldRedirectToLogin = !isConfigError && isRecoverableAuthError(error);
 
-  // Check if this is a configuration error
-  const isConfigError = error?.message?.includes("Supabase configuration missing");
-  
-  // Check for the specific content-type invariant error
-  const isContentTypeError = error?.message?.includes("content-type header");
+  useEffect(() => {
+    if (!shouldRedirectToLogin) {
+      return;
+    }
+
+    void router.navigate({ to: "/login" as any });
+  }, [router, shouldRedirectToLogin]);
+
+  if (shouldRedirectToLogin) {
+    return (
+      <div className="min-h-svh flex items-center justify-center bg-background p-4">
+        <div className="max-w-md w-full text-center">
+          <LockSimple className="size-10 text-destructive mx-auto mb-3" />
+          <h1 className="text-lg font-semibold">Redirecting to login</h1>
+          <p className="text-sm text-muted-foreground mt-2">
+            Your session could not be restored. Sending you to the sign-in page.
+          </p>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-svh flex items-center justify-center bg-background p-4">
       <div className="max-w-md w-full text-center">
         <LockSimple className="size-10 text-destructive mx-auto mb-3" />
         <h1 className="text-lg font-semibold">
-          {isConfigError ? "Configuration Error" : "Session could not be loaded"}
+          {isConfigError
+            ? "Configuration Error"
+            : isTransportError
+              ? "Page data could not be loaded"
+              : "Session could not be loaded"}
         </h1>
         <p className="text-sm text-muted-foreground mt-2">
           {isConfigError
             ? "The application is not properly configured. Please check your environment variables."
-            : isContentTypeError
-              ? "Connection to authentication service failed. Try clearing cookies or checking browser extensions."
+            : isTransportError
+              ? "The app reached the page, but a server-function request failed. Reload after the dev server is healthy."
               : "Check your connection and try again."}
         </p>
-        {error?.message && (
+        {errorMessage && (
           <p className="text-xs text-muted-foreground/70 mt-3 px-4 py-2 bg-muted rounded font-mono">
-            {error.message}
+            {errorMessage}
           </p>
-        )}
-        {isContentTypeError && (
-          <div className="text-xs text-muted-foreground/70 mt-2 px-4 py-2 bg-muted/50 rounded">
-            <p className="font-semibold mb-1">Troubleshooting tips:</p>
-            <ul className="text-left list-disc list-inside space-y-1">
-              <li>Disable ad blockers or privacy extensions</li>
-              <li>Clear browser cookies for localhost</li>
-              <li>Try incognito/private browsing mode</li>
-              <li>Check browser console (F12) for CORS errors</li>
-            </ul>
-            <p className="mt-2 font-mono text-[10px] opacity-70">
-              Error: Supabase response missing Content-Type header. Usually caused by extensions or network issues.
-            </p>
-          </div>
         )}
         <button
           type="button"

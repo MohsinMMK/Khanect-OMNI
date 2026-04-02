@@ -7,11 +7,12 @@ vi.mock("@supabase/ssr", () => ({
 }));
 
 // Import after mocking
-import { createSupabaseBrowserClient } from "./client";
+import { createSupabaseBrowserClient, resetSupabaseBrowserClientForTests } from "./client";
 
 describe("createSupabaseBrowserClient", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    resetSupabaseBrowserClientForTests();
     
     // Mock successful client creation
     mockCreateBrowserClient.mockReturnValue({
@@ -45,7 +46,7 @@ describe("createSupabaseBrowserClient", () => {
     import.meta.env.VITE_SUPABASE_ANON_KEY = originalKey;
   });
 
-  it("should create client with cookies configuration (root cause fix)", () => {
+  it("should create client with package-default browser cookie handling", () => {
     // Act
     createSupabaseBrowserClient();
     
@@ -55,12 +56,8 @@ describe("createSupabaseBrowserClient", () => {
     const callArgs = mockCreateBrowserClient.mock.calls[0];
     const options = callArgs[2];
     
-    // ROOT CAUSE FIX: Verify cookies configuration exists
-    // Without cookies, @supabase/ssr throws "Invariant failed: expected content-type header to be set"
     expect(options).toBeDefined();
-    expect(options.cookies).toBeDefined();
-    expect(typeof options.cookies.getAll).toBe("function");
-    expect(typeof options.cookies.setAll).toBe("function");
+    expect(options.cookies).toBeUndefined();
     
     // Verify auth configuration
     expect(options.auth).toEqual({

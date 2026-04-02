@@ -1,12 +1,12 @@
-# Multi-stage Dockerfile for TanStack Start + Vite+ (Vinxi/Nitro) deployment
+# Multi-stage Dockerfile for TanStack Start + Vite+ deployment
 # Build context: repo root
 #
 # NOTES:
-# 1. Output structure differs from Next.js: .output/ vs .next/standalone
-#    TanStack Start with Vinxi outputs to .output/ with Nitro server bundle
+# 1. Current build output is apps/web-vite/dist with a server entry at
+#    dist/server/server.js and client assets under dist/client
 # 2. No build-time env vars (DPDP-compliant): All configuration injected at runtime
 #    This ensures secrets are never baked into image layers
-# 3. Nitro server entry point: .output/server/index.mjs
+# 3. Server entry point: dist/server/server.js
 
 # --- Base stage ---
 FROM node:20-alpine AS base
@@ -43,7 +43,7 @@ COPY package.json pnpm-workspace.yaml tsconfig.base.json ./
 
 # Build the web-vite app
 # This runs: tsc --noEmit && vp build
-# Output goes to apps/web-vite/.output/
+# Output goes to apps/web-vite/dist/
 RUN pnpm --filter @khanect/web-vite run build
 
 # --- Production runner ---
@@ -53,10 +53,9 @@ WORKDIR /app
 ENV NODE_ENV=production
 ENV PORT=3000
 
-# Copy only the Nitro server bundle from builder
-# Vinxi/Nitro outputs to .output/ directory
-COPY --from=builder /app/apps/web-vite/.output ./.output
+# Copy the built app bundle
+COPY --from=builder /app/apps/web-vite/dist ./dist
 
 EXPOSE 3000
 
-CMD ["node", ".output/server/index.mjs"]
+CMD ["node", "dist/server/server.js"]

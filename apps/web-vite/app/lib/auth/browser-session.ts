@@ -29,9 +29,20 @@ export async function getBrowserTenantSession(): Promise<TenantSession | null> {
 
   try {
     const supabase = createSupabaseBrowserClient();
-    
-    // Debug: Log Supabase URL being used
-    console.log("[browser-session] Supabase URL:", import.meta.env.VITE_SUPABASE_URL);
+    const {
+      data: { session },
+      error: sessionError,
+    } = await supabase.auth.getSession();
+
+    if (sessionError) {
+      console.error("[browser-session] getSession error:", sessionError.message, sessionError);
+      return null;
+    }
+
+    if (!session?.access_token) {
+      console.log("[browser-session] No persisted session found");
+      return null;
+    }
 
     const {
       data: { user },
@@ -44,7 +55,7 @@ export async function getBrowserTenantSession(): Promise<TenantSession | null> {
     }
     
     if (!user) {
-      console.log("[browser-session] No user found");
+      console.log("[browser-session] No authenticated user found");
       return null;
     }
 
@@ -93,20 +104,8 @@ export async function getBrowserTenantSession(): Promise<TenantSession | null> {
       },
     });
   } catch (error) {
-    // Log detailed error information for debugging
     if (error instanceof Error) {
       console.error("[browser-session] Unexpected error:", error.message);
-      console.error("[browser-session] Error stack:", error.stack);
-      
-      // Check for specific Supabase SSR errors
-      if (error.message.includes("content-type") || error.message.includes("Invariant")) {
-        console.error("[browser-session] CONTENT-TYPE ERROR DETECTED - This usually means:");
-        console.error("  1. A browser extension is blocking/intercepting the request");
-        console.error("  2. The server is returning an HTML error page instead of JSON");
-        console.error("  3. CORS issues are preventing proper response handling");
-        console.error("  4. Network connectivity issues");
-        console.error("  Try: Disable extensions, clear cookies, or use incognito mode");
-      }
     } else {
       console.error("[browser-session] Non-Error thrown:", error);
     }

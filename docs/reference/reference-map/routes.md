@@ -1,6 +1,6 @@
 # Route Inventory
 
-Verified against `apps/web/src/app`.
+Verified against `apps/web-vite/app/routes`.
 
 ## Coverage Legend
 
@@ -17,10 +17,10 @@ These routes are intentionally tracked here instead of under `screen-specs/`.
 
 | Route | Group | Wrapper file | Primary screen entry | Owner | Docs |
 | --- | --- | --- | --- | --- | --- |
-| `/` | root | `apps/web/src/app/page.tsx` | `apps/web/src/features/marketing/components/landing-page.tsx` | marketing | `reference-only` |
-| `/login` | `(auth)` | `apps/web/src/app/(auth)/login/page.tsx` | same file, backed by `clientAuthService` | auth | `reference-only` |
-| `/signup` | `(auth)` | `apps/web/src/app/(auth)/signup/page.tsx` | same file, backed by `clientAuthService` and `clientTenantService` | auth | `reference-only` |
-| `/consent/[id]` | `(auth)` | `apps/web/src/app/(auth)/consent/[id]/page.tsx` | `apps/web/src/features/patients/components/abdm/PatientConsentApprovalPage.tsx` | patients | `reference-only` |
+| `/` | root | `apps/web-vite/app/routes/index.tsx` | same file, public landing page with auth CTAs | marketing | `reference-only` |
+| `/login` | `(auth)` | `apps/web-vite/app/routes/_auth.login.lazy.tsx` | same file, backed by Supabase browser auth | auth | `reference-only` |
+| `/signup` | `(auth)` | `apps/web-vite/app/routes/_auth.signup.lazy.tsx` | same file, backed by Supabase browser auth and tenant lookup | auth | `reference-only` |
+| `/consent/[id]` | `(auth)` | `apps/web-vite/app/routes/_auth.consent.$id.lazy.tsx` | patient consent approval route | patients | `reference-only` |
 
 ## Admin Routes
 

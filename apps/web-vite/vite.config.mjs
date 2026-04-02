@@ -17,6 +17,9 @@ export default defineConfig(({ mode }) => {
     plugins: [
       tanstackStart({
         srcDirectory: ".",
+        spa: {
+          enabled: true,
+        },
         client: {
           entry: "./src/client.tsx",
         },
@@ -60,7 +63,6 @@ export default defineConfig(({ mode }) => {
     server: {
       port: 3000,
     },
-    appType: "spa",
     envDir: sharedEnvDir,
     define: {
       "import.meta.env.VITE_SUPABASE_URL": JSON.stringify(supabaseUrl),
