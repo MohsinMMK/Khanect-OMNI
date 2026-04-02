@@ -15,7 +15,7 @@ We use a split secret model:
 | **Runtime (DOKS)** | Kubernetes Secrets | DOKS cluster namespaces |
 | **Self-hosted Runner Host** | Runner-local credentials | Hostinger VPS |
 
-**Important:** the Hostinger VPS is the GitHub Actions runner host. It is not the web app runtime secret store anymore. The web and backend runtimes now consume Kubernetes secrets on DOKS.
+The Hostinger VPS is only the GitHub Actions runner host. It is not the live web app runtime secret store. The web and backend runtimes consume Kubernetes secrets on DOKS.
 
 ---
 
@@ -34,7 +34,7 @@ nano .env.local
 pnpm dev
 ```
 
-**Important:** `.env.local` is gitignored and will never be committed.
+`.env.local` is gitignored and should never be committed.
 
 ---
 
@@ -58,12 +58,25 @@ Repository admins should add these in **Settings > Secrets and variables > Actio
 
 #### Derived Values, Not GitHub Secrets
 
-These values are still required by the web app, but the deploy workflows no longer read them from `secrets.*`:
+These values are still required by the web app, but the deploy workflows do not treat them as the canonical GitHub secret source:
 
 | Value | Source of Truth | Delivery Path |
 |-------|-----------------|---------------|
-| `NEXT_PUBLIC_SUPABASE_URL` | Fixed public gateway URL: `https://db.khanect.com` | Exported in workflow, patched into `web-env`, passed as Docker build arg |
-| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | `supabase/supabase-jwt` secret (`ANON_KEY`) | Read by workflow from cluster, patched into `web-env`, passed as Docker build arg |
+| `VITE_SUPABASE_URL` | Supabase project URL | Exported in workflow, patched into `web-env`, passed as Docker build arg |
+| `VITE_SUPABASE_ANON_KEY` | `supabase/supabase-jwt` secret (`ANON_KEY`) | Read by workflow from cluster, patched into `web-env`, passed as Docker build arg |
+| `VITE_API_URL` | API base URL | Exported in workflow, patched into `web-env`, passed as Docker build arg |
+| `VITE_SITE_URL` | Public site URL | Exported in workflow, patched into `web-env`, passed as Docker build arg |
+
+Compatibility aliases are still accepted by the runtime loader, but they are not canonical:
+
+- `SUPABASE_URL`
+- `NEXT_PUBLIC_SUPABASE_URL`
+- `SUPABASE_ANON_KEY`
+- `NEXT_PUBLIC_SUPABASE_ANON_KEY`
+- `API_URL`
+- `NEXT_PUBLIC_API_URL`
+- `SITE_URL`
+- `NEXT_PUBLIC_SITE_URL`
 
 #### Optional / Pending Secrets
 
@@ -72,10 +85,10 @@ These values are still required by the web app, but the deploy workflows no long
 | `SENTRY_DSN` | Error tracking | Optional |
 | `RESEND_API_KEY` | Email sending | Optional |
 | `ANTHROPIC_API_KEY` | AI features | Optional |
-| `LIVEKIT_URL` | LiveKit voice gateway URL | **Not yet configured** — blocked on LiveKit Cloud setup |
+| `LIVEKIT_URL` | LiveKit voice gateway URL | **Not yet configured** |
 | `LIVEKIT_API_KEY` | LiveKit API authentication | **Not yet configured** |
 | `LIVEKIT_API_SECRET` | LiveKit API signing | **Not yet configured** |
-| `OPENFGA_API_URL` | OpenFGA server URL | **Not configured** — OpenFGA not deployed |
+| `OPENFGA_API_URL` | OpenFGA server URL | **Not configured** |
 | `OPENFGA_STORE_ID` | OpenFGA store identifier | **Not configured** |
 | `OPENFGA_AUTHORIZATION_MODEL_ID` | OpenFGA model ID | **Not configured** |
 
@@ -90,7 +103,7 @@ The web deployment consumes the namespace-local `web-env` secret:
 - `apps-staging/web-env`
 - `apps-production/web-env`
 
-The deploy workflows patch `web-env` before rollout so the runtime env and Docker build args stay aligned.
+The deploy workflows patch `web-env` before rollout so the runtime env and Docker build args stay aligned. The live app reads `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, `VITE_API_URL`, and `VITE_SITE_URL` from that runtime secret.
 
 #### Supabase JWT and Kong
 
@@ -106,6 +119,12 @@ That script is the source of truth for:
 - live Kong key-auth credentials inside `kong-config`
 
 This prevents `kubectl apply -k infra/k8s/supabase` from overwriting live JWT/Kong values with placeholders.
+
+For auth-related docs, the important part is:
+
+- `supabase-jwt` is the source of the live Supabase anon key used by deploy automation
+- `web-env` receives the derived public runtime values
+- backend JWT validation still relies on `SUPABASE_URL` and `SUPABASE_JWT_SECRET`
 
 #### Other Kubernetes Secrets
 
@@ -140,7 +159,7 @@ Do not treat `/opt/khanect/.env.production` on the VPS as the source of truth fo
 
 ### How to Rotate
 
-1. **Supabase JWT / ANON / service role path**
+1. **Supabase JWT / anon / service role path**
    - Rotate or regenerate the underlying values.
    - Re-run `bash scripts/generate-supabase-jwt.sh`.
    - Re-run the affected deploy so `web-env` and web build args pick up the new values.
@@ -162,7 +181,7 @@ New team members need:
 2. Access to secrets (via 1Password or team lead)
 3. Fill in their local `.env.local`
 
-**Never share `.env.local` files in Slack/email.** Use 1Password or similar.
+Do not share `.env.local` files in Slack or email. Use 1Password or similar.
 
 ---
 

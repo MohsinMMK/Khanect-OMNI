@@ -1,152 +1,63 @@
 # Replay Protection Strategy
 
-This document describes the replay protection mechanisms for JWT tokens in the Khanect Omni Health platform.
+Replay protection is implemented in the backend, but it is not a distributed, cluster-wide nonce service yet.
 
-## Overview
+## What Exists Today
 
-Replay attacks occur when a valid token is intercepted and reused by an attacker. This document outlines strategies to prevent token replay.
+### 1. Short token lifetime
 
-## Current Implementation (as of 2026-03-23)
+The live auth flow still relies on short-lived JWTs as the first line of defense.
 
-Only basic protections are active. Nonce-based replay protection (described below as "Recommended") is **NOT implemented** — it remains a design document for future work.
+### 2. JWT `jti` tracking in the backend verifier
 
-### 1. Short Token Expiry (ACTIVE)
+`services/backend/auth/verifier.go` parses `jti` into `claims.TokenID` and checks it against an in-memory `seenTokens` cache:
 
-- **Expiry Time**: 1 hour
-- **Effect**: Limits the window for replay attacks
-- **Trade-off**: Requires frequent token refresh
+- if the token has no `jti`, replay checking is skipped
+- if the `jti` has already been seen, verification returns `ErrReplayDetected`
+- if the `jti` is new, it is stored until token expiry
+- expired entries are cleaned up by a background goroutine
 
-### 2. Token Binding (ACTIVE)
+That means replay protection is active, but it is process-local unless the verifier is wired to a shared cache.
 
-Tokens include claims that bind them to specific contexts:
+### 3. Shared replay-cache abstractions exist
 
-```json
-{
-  "sub": "user-uuid",
-  "aud": "authenticated",
-  "iss": "https://project.supabase.co/auth/v1"
-}
-```
+`services/backend/security/jwt/replay.go` defines reusable cache implementations:
 
-Note: The `cid` (client-context-id) claim shown previously is not actually present in Supabase-issued JWTs.
+- `RedisReplayCache`
+- `InMemoryReplayCache`
+- `NoOpReplayCache`
 
-### 3. Clock Skew Tolerance (ACTIVE — Go backend only)
+Those types are available for a distributed deployment, but the live verifier path still uses the in-memory `seenTokens` map by default.
 
-- **Tolerance**: 5 minutes
-- **Purpose**: Accommodates legitimate time differences between servers
-- **Implementation**: Tokens with `iat` > now + 5min are rejected
-- **Note**: This validation runs in the Go Encore backend. The web app delegates token validation to Supabase Auth client libraries.
+## Current Deployment Reality
 
-## Future: Nonce-Based Replay Protection (NOT IMPLEMENTED)
+- Replays are detected by the backend auth verifier, not by the web app.
+- The protection is strongest within a single running backend process.
+- A backend restart clears the in-memory replay cache.
+- Multiple backend instances do not share replay state unless the verifier is connected to a shared cache.
 
-### Architecture
+## Related Token Checks
 
-```
-Client Request
-    ↓
-Token Validation
-    ↓
-Nonce Check (Redis)
-    ↓
-Accept/Reject
-```
+Replay protection is separate from the other JWT checks the backend performs:
 
-### Implementation
+- signature verification
+- issuer validation
+- audience validation
+- expiration validation
+- not-before validation where applicable
 
-#### 1. Token with JTI (JWT ID)
+## What This Is Not
 
-```json
-{
-  "sub": "user-uuid",
-  "jti": "unique-token-id-123",
-  "exp": 1234571490
-}
-```
+- It is not a Redis-backed distributed nonce service in production today.
+- It is not request signing.
+- It is not a client-side browser token binding mechanism.
 
-#### 2. Redis Nonce Store
+## Operational Guidance
 
-```go
-// Store nonce with TTL = token expiry
-func StoreNonce(ctx context.Context, jti string, expiry time.Duration) error {
-    key := fmt.Sprintf("nonce:%s", jti)
-    return redis.Set(ctx, key, "1", expiry).Err()
-}
-
-// Check if nonce exists
-func NonceExists(ctx context.Context, jti string) (bool, error) {
-    key := fmt.Sprintf("nonce:%s", jti)
-    return redis.Exists(ctx, key).Result()
-}
-```
-
-#### 3. Validation Middleware
-
-```go
-func ReplayProtectedMiddleware(next http.Handler) http.Handler {
-    return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-        token := extractToken(r)
-        claims := parseToken(token)
-        
-        // Check JTI exists
-        if claims.JTI == "" {
-            http.Error(w, "Token missing JTI", 401)
-            return
-        }
-        
-        // Check if nonce already used
-        exists, _ := NonceExists(r.Context(), claims.JTI)
-        if exists {
-            http.Error(w, "Token replay detected", 401)
-            return
-        }
-        
-        // Store nonce
-        ttl := time.Until(time.Unix(claims.Exp, 0))
-        StoreNonce(r.Context(), claims.JTI, ttl)
-        
-        next.ServeHTTP(w, r)
-    })
-}
-```
-
-### Trade-offs
-
-| Aspect | Impact |
-|--------|--------|
-| Storage | Redis memory for active tokens |
-| Latency | +1-2ms for Redis lookup |
-| Complexity | Additional infrastructure component |
-| Security | Prevents all replay attacks |
-
-## Future Alternative: Request Signing (NOT IMPLEMENTED)
-
-For high-security operations, implement request signing:
-
-```
-Authorization: Bearer <token>
-X-Request-Signature: <HMAC(request-body, client-secret)>
-X-Request-Timestamp: <unix-timestamp>
-X-Request-Nonce: <unique-nonce>
-```
-
-This approach:
-- Binds the request to the token
-- Prevents replay across different requests
-- Adds cryptographic proof of request origin
-
-## Implementation Priority
-
-1. **Active**: Short token expiry (1 hour) + HTTPS
-2. **Not started**: Add JTI claim to tokens
-3. **Not started**: Implement Redis nonce storage (Redis infrastructure exists for mobile rate limiting but is not used for replay protection)
-4. **Not started**: Add request signing for sensitive operations
-
-## Compliance
-
-This strategy aligns with:
-- **HIPAA**: Technical safeguards for access control
-- **DPDP 2023**: Reasonable security practices
-- **SOC 2**: Logical access security
+- Keep access tokens short-lived.
+- Preserve `jti` if the issuer provides it.
+- Treat missing `jti` as a reduced-security path.
+- If the deployment needs cross-instance replay protection, wire the verifier to a shared `ReplayCache` implementation.
 
 ## References
 

@@ -1,188 +1,97 @@
 # Tenant Isolation Guide
 
-This document describes the multi-tenant isolation mechanisms in Khanect Omni Health.
+Tenant isolation is enforced across the web app, backend, and database. The model is shared database plus tenant-scoped rows, with RLS as the final barrier.
 
 ## Overview
 
-Khanect uses a **shared database, tenant-scoped rows** model. Each table contains a `tenant_id` column, and Row Level Security (RLS) policies ensure tenants can only access their own data.
+The live app does not use a legacy `apps/web` tRPC context anymore. The current web surface is `apps/web-vite`, and tenant context is resolved through TanStack Start server functions plus the Go backend auth middleware.
 
-## Architecture
+## Web Tenant Context
 
-```
-┌─────────────────────────────────────────────────────────┐
-│                    API Request                          │
-└─────────────────────┬───────────────────────────────────┘
-                      │
-              ┌───────▼────────┐
-              │  Auth Middleware│
-              │  (JWT validation)│
-              └───────┬────────┘
-                      │
-              ┌───────▼────────┐
-              │ Tenant Middleware│
-              │ (Extract tenant_id)│
-              └───────┬────────┘
-                      │
-              ┌───────▼────────┐
-              │ Repository Layer│
-              │ (Enforce scope) │
-              └───────┬────────┘
-                      │
-              ┌───────▼────────┐
-              │  PostgreSQL RLS │
-              │  (Final barrier)│
-              └───────┬────────┘
-                      │
-              ┌───────▼────────┐
-              │  Tenant Data   │
-              └────────────────┘
-```
+`apps/web-vite/app/lib/server-fns/middleware/tenant-context.ts` resolves tenant context from the request cookie and the Supabase session:
 
-## Tenant Context
+- creates a Supabase server client from the incoming cookie
+- calls `auth.getUser()`
+- queries the `profiles` table for `tenant_id`, `role`, and `is_super_admin`
+- returns `{ userId, tenantId, role, isSuperAdmin }`
 
-### Backend (Go)
+If the session is missing or incomplete, the middleware throws a structured unauthorized error or a `Tenant context is required` failure.
 
-```go
-// Extract tenant from context
-tenantID := tenant.GetTenantID(ctx)
+The same pattern is used by protected server functions, so the web app does not depend on caller-supplied tenant headers.
 
-// Require tenant context
-tc, err := tenant.RequireTenantContext(ctx)
-if err != nil {
-    return err // No tenant context
-}
+## Route Guards
 
-// Use scoped repository
-repo := tenant.NewScopedRepository("patients")
-if err := repo.ValidateTenantAccess(ctx, patient.TenantID); err != nil {
-    return err // Cross-tenant access attempt
-}
-```
+Web routes that need authenticated access are guarded with TanStack Router `beforeLoad` hooks in the current route tree. Public auth screens stay public, but dashboard and platform routes require a resolved session.
 
-### Database (RLS)
+## Backend Tenant Context
 
-```sql
--- Enable RLS
-ALTER TABLE patients ENABLE ROW LEVEL SECURITY;
+The Go backend validates bearer JWTs and injects user context from the token claims:
 
--- Create policy
-CREATE POLICY "tenant_isolation_patients" ON patients
-    USING (tenant_id = current_setting('app.current_tenant')::uuid)
-    WITH CHECK (tenant_id = current_setting('app.current_tenant')::uuid);
+- `sub` for user ID
+- `tenant_id` from the token or app metadata
+- `role` from the token or app metadata
+- `is_super_admin` from app metadata where needed
 
--- Set tenant context before queries
-SELECT set_tenant_context('tenant-uuid');
-```
+This is the source of truth for backend tenant-aware operations.
 
-## Tenant-Scoped Tables
+## Database Isolation
 
-| Table | RLS Enabled | Notes |
-|-------|-------------|-------|
-| `patients` | ✅ | Core patient data |
-| `appointments` | ✅ | Scheduling data |
-| `invoices` | ✅ | Billing data |
-| `inventory` | ✅ | Stock management |
-| `documents` | ✅ | PHI documents |
-| `tasks` | ✅ | Workflow tasks |
-| `audit_logs` | ✅ | Append-only |
-| `consent_artifacts` | ✅ | ABDM compliance |
+Row Level Security remains the last enforcement layer. The docs and codebase treat RLS as mandatory, not optional.
+
+Practical rule:
+
+- application and backend code must scope queries correctly
+- database RLS must still deny any accidental cross-tenant access
 
 ## Security Layers
 
 ### Layer 1: Application
+
 - JWT validation
-- Tenant context extraction
-- Role-based access control
+- session and tenant resolution
+- role checks
 
-### Layer 2: Repository
-- Tenant scope enforcement
-- Query filtering
-- Entity validation
+### Layer 2: Backend Middleware
 
-### Layer 3: Database (RLS)
-- Row-level policies
-- Automatic filtering
-- Deny by default
+- authenticated user context
+- tenant-aware request handling
+- safe unauthorized failures
 
-## Testing Cross-Tenant Isolation
+### Layer 3: Database RLS
 
-```bash
-# Test 1: Same tenant access (should succeed)
-curl -H "Authorization: Bearer $TENANT_A_TOKEN" \
-     -H "X-Tenant-ID: tenant-a" \
-     /api/v1/patients/tenant-a-patient
-
-# Test 2: Cross-tenant access (should fail with 403)
-curl -H "Authorization: Bearer $TENANT_A_TOKEN" \
-     -H "X-Tenant-ID: tenant-a" \
-     /api/v1/patients/tenant-b-patient
-```
-
-## Implementation Status (as of 2026-03-24)
-
-| Component | Status | Notes |
-|-----------|--------|-------|
-| **RLS Policies** | ✅ Active | All tenant-scoped tables have RLS enabled with `current_setting('app.current_tenant')` |
-| **Tenant Context** | ✅ Automated | `TenantAwareSupabase` wrapper in tRPC context auto-sets `app.current_tenant` |
-| **Backend Audit Logging** | ✅ Implemented | Full DPDP-compliant audit logging across all 5 domain services |
-| **OpenFGA** | ⚠️ Configurable | Coded and configurable (disabled/shadow/enforce), server deployment optional |
-| **Rate Limiting** | ✅ Active | tRPC routes have rate limiting (Redis + in-memory fallback) |
-| **Security Headers** | ✅ Active | CSP, HSTS, and other security headers configured |
-
-## Compliance
-
-| Framework | Requirement | Implementation |
-|-----------|-------------|----------------|
-| HIPAA | Minimum necessary | RLS + role-based filtering |
-| DPDP 2023 | Purpose limitation | Tenant-scoped queries |
-| SOC 2 | Logical separation | Multi-layer isolation |
+- deny by default
+- final isolation barrier
 
 ## Audit Logging
 
-> **Current state (2026-03-24):** Backend audit logging is **fully implemented** across all five Go domain services (`patients`, `appointments`, `billing`, `inventory`, `reports`). The `auditlog` package provides DPDP-compliant audit trails for all CREATE, UPDATE, DELETE, and READ operations.
->
-> Each audit log entry includes: timestamp, user ID, tenant ID, action type, resource type/ID, changes (for updates), IP address, and user agent.
+Backend audit logging is implemented across the Go domain services. Denied access and tenant-scoped actions are now expected to be logged through the shared audit logging package.
 
-Cross-tenant access denials are logged:
+## OpenFGA
 
-```go
-// Log denied access (IMPLEMENTED)
-auditLog(ctx, auditlog.ActionAccessDenied, auditlog.ResourcePatient, patientID,
-    auditlog.WithDetails(map[string]any{
-        "attempted_tenant": dataTenantID,
-        "user_tenant": userTenantID,
-        "reason": "cross_tenant_access_attempt",
-    }),
-)
-```
+OpenFGA is present in the codebase as an authorization layer, but it is effectively disabled unless the deployment supplies the required `OPENFGA_*` environment variables and server configuration.
+
+Do not describe OpenFGA as active tenant isolation unless the deployment is actually configured.
+
+## Testing
+
+Use real authenticated sessions when testing tenant isolation:
+
+- verify access with two different user/tenant combinations
+- confirm that cross-tenant reads and writes fail
+- check that the failure path is `401` or `403` depending on where the request is rejected
+
+Do not rely on a manually supplied `X-Tenant-ID` header as the isolation mechanism. The live app resolves tenant context from the authenticated session and profile lookup.
 
 ## Best Practices
 
-1. **Always use repository helpers** - Don't manually filter by tenant_id
-2. **Validate at multiple layers** - App + Repository + DB
-3. **Test with adversarial scenarios** - See `services/backend/tenant/security_test.go`
-4. **Log all access denials** - For security monitoring (note: backend audit logging not yet implemented)
-5. **Never expose tenant IDs** - In error messages or logs
-
-## Emergency Procedures
-
-### Disable RLS (Emergency Only)
-
-```sql
--- DANGER: Disables tenant isolation
-ALTER TABLE patients DISABLE ROW LEVEL SECURITY;
-```
-
-### Check RLS Status
-
-```sql
-SELECT schemaname, tablename, rowsecurity 
-FROM pg_tables 
-WHERE rowsecurity = true;
-```
+1. Always resolve tenant context from auth state, not from untrusted client headers.
+2. Keep tenant checks in the web layer, backend layer, and database layer.
+3. Treat missing tenant context as a hard failure.
+4. Preserve tenant IDs in logs only when needed for auditability.
+5. Keep RLS enabled on tenant-scoped tables.
 
 ## Related Documents
 
 - [Auth Configuration](./auth-configuration.md)
 - [Replay Protection](./replay-protection.md)
-- Phase 12 Evidence: `projects/feature-stack-migration/evidence/phase-12/`
+- [Secret Management](./SECRET-MANAGEMENT.md)
