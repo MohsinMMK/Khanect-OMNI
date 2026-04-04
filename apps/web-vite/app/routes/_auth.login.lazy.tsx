@@ -1,8 +1,10 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Link, useNavigate, createLazyFileRoute } from "@tanstack/react-router";
-import { Eye, EyeSlash } from "@phosphor-icons/react";
+import { Eye, EyeSlash } from "@/components/icons/lucide";
 import * as v from "valibot";
-import { getBrowserTenantSession } from "../lib/auth/browser-session";
+import { Alert, AlertDescription, AlertTitle } from "@khanect/ui";
+import { Button } from "@khanect/ui";
+import { Input } from "@khanect/ui";
 import { getAuthenticatedHomePath, waitForBrowserAuthSession } from "../lib/auth/login-flow";
 import { createSupabaseBrowserClient } from "../lib/supabase/client";
 import { useAppForm } from "../components/forms/form-hook";
@@ -27,27 +29,6 @@ function LoginPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [serverError, setServerError] = useState<string | null>(null);
   const navigate = useNavigate();
-
-  useEffect(() => {
-    let active = true;
-
-    const redirectAuthenticatedUsers = async () => {
-      const session = await getBrowserTenantSession();
-      const target = getAuthenticatedHomePath(session?.profile ?? null);
-
-      if (!active || !target) {
-        return;
-      }
-
-      await navigate({ to: target as any, search: {} as any, replace: true } as any);
-    };
-
-    void redirectAuthenticatedUsers();
-
-    return () => {
-      active = false;
-    };
-  }, [navigate]);
 
   const form = useAppForm({
     defaultValues: {
@@ -92,10 +73,7 @@ function LoginPage() {
           isSuperAdmin: profile?.is_super_admin === true,
         });
 
-        navigate({
-          to: destination as any,
-          search: {} as any,
-        } as any);
+        navigate({ to: destination ?? "/dashboard" });
       } catch (err) {
         setServerError(err instanceof Error ? err.message : "Unable to sign in");
       }
@@ -104,7 +82,6 @@ function LoginPage() {
 
   return (
     <div className="p-6 flex flex-col gap-6">
-      {/* Heading */}
       <div className="text-center">
         <h2 className="text-2xl font-semibold text-foreground">Sign In Account</h2>
         <p className="mt-1.5 text-sm text-muted-foreground">
@@ -112,14 +89,13 @@ function LoginPage() {
         </p>
       </div>
 
-      {/* Server error banner */}
       {serverError && (
-        <div className="rounded-lg border border-destructive/20 bg-destructive/10 p-3 text-sm text-destructive">
-          {serverError}
-        </div>
+        <Alert variant="destructive">
+          <AlertTitle>Sign-in failed</AlertTitle>
+          <AlertDescription>{serverError}</AlertDescription>
+        </Alert>
       )}
 
-      {/* Form */}
       <form
         onSubmit={(e) => {
           e.preventDefault();
@@ -158,23 +134,25 @@ function LoginPage() {
                 </a>
               </div>
               <div className="relative">
-                <input
+                <Input
                   value={field.state.value}
                   onChange={(e) => field.handleChange(e.target.value)}
                   onBlur={field.handleBlur}
                   type={showPassword ? "text" : "password"}
                   placeholder="Enter your password"
                   autoComplete="current-password"
-                  className="flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-sm transition-colors placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 pr-10"
+                  className="h-10 pr-10"
                 />
-                <button
+                <Button
                   type="button"
+                  variant="ghost"
+                  size="icon-sm"
                   onClick={() => setShowPassword((v) => !v)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+                  className="absolute right-1 top-1/2 -translate-y-1/2"
                   aria-label={showPassword ? "Hide password" : "Show password"}
                 >
-                  {showPassword ? <EyeSlash size={16} /> : <Eye size={16} />}
-                </button>
+                  {showPassword ? <EyeSlash /> : <Eye />}
+                </Button>
               </div>
               {field.state.meta.isTouched && field.state.meta.errors.length > 0 && (
                 <FieldError errors={field.state.meta.errors.map((e) => ({ message: String(e) }))} />
@@ -203,7 +181,7 @@ function LoginPage() {
         <Link
           to={"/signup" as any}
           search={{} as any}
-          className="font-semibold text-foreground hover:text-foreground/80 transition-colors"
+          className="font-medium text-foreground underline-offset-4 transition-colors hover:underline"
         >
           Sign up
         </Link>

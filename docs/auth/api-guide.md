@@ -31,9 +31,11 @@ const session = await getBrowserTenantSession();
 Important web rules:
 
 - `/` is public and shows the landing page.
-- `/login` redirects already-authenticated users to `/dashboard` or `/platform`.
+- `/login` always renders the login form — it does not auto-redirect authenticated users.
+- After successful sign-in, the user is routed to `/platform` (super admins) or `/dashboard` (regular users).
 - Protected route groups use TanStack Router `beforeLoad` guards.
 - Server functions read the incoming cookie header and resolve tenant context server-side.
+- Logout calls `supabase.auth.signOut()` and navigates back to `/login`.
 
 The web app does not use the removed `apps/web` Next.js request proxy.
 
@@ -63,13 +65,14 @@ Patient and staff apps both use `signInWithPassword`, `getSession`, `refreshSess
 
 ## Backend Authentication
 
-The Encore auth service exposes real endpoints in [`services/backend/auth/api.go`](../../services/backend/auth/api.go):
+The Encore auth service exposes real endpoints in [`services/backend/auth/service.go`](../../services/backend/auth/service.go):
 
-- `/auth/verify`
-- `/auth/refresh`
-- `/auth/revoke`
-- `/auth/me`
-- `/auth/health`
+- `/auth/health` — health check (public, raw)
+- `/auth/verify` — verify token and return claims (public)
+- `/auth/introspect` — RFC 7662 token introspection (public)
+- `/auth/refresh` — refresh access token (public)
+- `/auth/revoke` — revoke token (requires auth)
+- `/auth/me` — get current user context (requires auth)
 
 Bearer token validation is handled in [`services/backend/auth/middleware.go`](../../services/backend/auth/middleware.go). The middleware validates signatures, extracts claims, and injects a `UserContext` containing `UserID`, `TenantID`, `Role`, and `Email`.
 
@@ -140,3 +143,4 @@ OpenFGA is wired into the web-vite codebase, but its effect depends on runtime c
 - The web app does not rely on SSR cookies in the old `apps/web` surface.
 - Mobile does not use the web app's browser session flow.
 - The live web auth boundary is not the old `proxy.ts` request middleware.
+- `/login` does not auto-redirect authenticated users — it always shows the form.

@@ -4,6 +4,8 @@ import { PreJoin } from "../components/voice/PreJoin";
 import { ActiveCall } from "../components/voice/ActiveCall";
 import { CallControls } from "../components/voice/CallControls";
 import type { LocalUserChoices } from "@livekit/components-react";
+import { Button } from "@khanect/ui";
+import { Card, CardContent } from "@khanect/ui";
 
 export const Route = createFileRoute("/_authenticated/voice/")({
   component: VoicePage,
@@ -56,8 +58,9 @@ function VoicePage() {
       )}
 
       {state.status === "error" && (
-        <div className="flex-1 flex flex-col items-center justify-center p-8">
-          <div className="text-red-500 mb-4">
+        <Card className="flex-1">
+          <CardContent className="flex h-full flex-col items-center justify-center p-8 text-center">
+            <div className="mb-4 text-destructive">
             <svg className="w-12 h-12" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path
                 strokeLinecap="round"
@@ -66,16 +69,12 @@ function VoicePage() {
                 d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
               />
             </svg>
-          </div>
-          <h2 className="text-lg font-semibold mb-2">Connection Error</h2>
-          <p className="text-gray-600 mb-4">{state.error}</p>
-          <button
-            onClick={() => window.location.reload()}
-            className="px-4 py-2 bg-blue-500 text-white rounded hover:bg-blue-600"
-          >
-            Try Again
-          </button>
-        </div>
+            </div>
+            <h2 className="mb-2 text-lg font-semibold">Connection Error</h2>
+            <p className="mb-4 text-muted-foreground">{state.error}</p>
+            <Button onClick={() => window.location.reload()}>Try Again</Button>
+          </CardContent>
+        </Card>
       )}
     </div>
   );

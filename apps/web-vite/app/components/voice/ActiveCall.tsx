@@ -2,6 +2,7 @@ import { useEffect } from "react";
 import { LiveKitRoom, useRoomContext } from "@livekit/components-react";
 import { RoomEvent } from "livekit-client";
 import type { VoiceCallState } from "../../lib/livekit/types";
+import { cn } from "@khanect/ui/lib/utils";
 
 interface ActiveCallProps {
   token: string;
@@ -14,19 +15,19 @@ interface ActiveCallProps {
 
 function AgentStatusIndicator({ status }: { status: VoiceCallState["agentStatus"] }) {
   const statusConfig = {
-    connecting: { color: "bg-yellow-400", text: "Connecting..." },
-    listening: { color: "bg-green-400", text: "Listening" },
-    thinking: { color: "bg-blue-400", text: "Thinking..." },
-    speaking: { color: "bg-purple-400", text: "Speaking" },
-    ended: { color: "bg-gray-400", text: "Ended" },
+    connecting: { color: "bg-warning", text: "Connecting..." },
+    listening: { color: "bg-success", text: "Listening" },
+    thinking: { color: "bg-info", text: "Thinking..." },
+    speaking: { color: "bg-primary", text: "Speaking" },
+    ended: { color: "bg-muted-foreground", text: "Ended" },
   };
 
   const config = statusConfig[status];
 
   return (
     <div className="flex items-center gap-2">
-      <span className={`w-3 h-3 rounded-full animate-pulse ${config.color}`} />
-      <span className="text-sm text-gray-600">{config.text}</span>
+      <span className={cn("size-3 animate-pulse rounded-full", config.color)} />
+      <span className="text-sm text-muted-foreground">{config.text}</span>
     </div>
   );
 }

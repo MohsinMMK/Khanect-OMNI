@@ -18,14 +18,25 @@ The public web entrypoint is the landing route in [`apps/web-vite/app/routes/ind
 
 The browser auth flow is:
 
-1. The user lands on `/` or `/login`.
-2. Login calls `createSupabaseBrowserClient().auth.signInWithPassword()`.
-3. After sign-in, the route reads `profiles.is_super_admin` to choose `/platform` or `/dashboard`.
-4. `getBrowserTenantSession()` calls `supabase.auth.getSession()`, then `supabase.auth.getUser()`, then queries `profiles` and `tenants`.
-5. Protected route groups use TanStack Router `beforeLoad` guards in:
-   - [`apps/web-vite/app/routes/_authenticated.tsx`](../../apps/web-vite/app/routes/_authenticated.tsx)
-   - [`apps/web-vite/app/routes/_platform.tsx`](../../apps/web-vite/app/routes/_platform.tsx)
-   - persona routes such as [`apps/web-vite/app/routes/_authenticated._admin.tsx`](../../apps/web-vite/app/routes/_authenticated._admin.tsx)
+1. The user lands on `/` (landing page) and clicks Login to reach `/login`.
+2. `/login` always renders the email/password form — it does not auto-redirect authenticated users.
+3. Login calls `createSupabaseBrowserClient().auth.signInWithPassword()`.
+4. After sign-in, the route reads `profiles.is_super_admin` to choose `/platform` (super admins) or `/dashboard` (regular users).
+5. `getBrowserTenantSession()` calls `supabase.auth.getSession()`, then `supabase.auth.getUser()`, then queries `profiles` and `tenants`.
+6. Protected route groups use TanStack Router `beforeLoad` guards in:
+   - [`apps/web-vite/app/routes/_authenticated.tsx`](../../apps/web-vite/app/routes/_authenticated.tsx) — requires valid session (userId + tenantId)
+   - [`apps/web-vite/app/routes/_platform.tsx`](../../apps/web-vite/app/routes/_platform.tsx) — requires super admin
+   - Persona routes with role-based guards:
+     - [`_authenticated._admin.tsx`](../../apps/web-vite/app/routes/_authenticated._admin.tsx) — admin, provider, staff
+     - [`_authenticated._provider.tsx`](../../apps/web-vite/app/routes/_authenticated._provider.tsx) — provider, admin
+     - [`_authenticated._facilities.tsx`](../../apps/web-vite/app/routes/_authenticated._facilities.tsx) — staff, admin
+     - [`_authenticated._fulfillment.tsx`](../../apps/web-vite/app/routes/_authenticated._fulfillment.tsx) — staff, admin, provider
+7. Logout calls `supabase.auth.signOut()` and navigates to `/login`.
+
+Additional public auth routes:
+- `/signup` — multi-step registration form (name, email, password, tenant selection)
+- `/consent/:id` — OAuth 2.0 consent flow
+- `/unauthorized` — access denied page (shows reason from query params)
 
 There is no web request proxy like `apps/web/src/proxy.ts`. Route protection is implemented inside the router tree.
 
@@ -55,13 +66,28 @@ Staff auth adds gateway-oriented token storage so bearer auth and tenant context
 
 The backend auth service lives in [`services/backend/auth`](../../services/backend/auth). Its core pieces are:
 
-- [`middleware.go`](../../services/backend/auth/middleware.go) for bearer-token validation and request context injection.
-- [`context.go`](../../services/backend/auth/context.go) for `UserContext` helpers.
-- [`verifier.go`](../../services/backend/auth/verifier.go) for JWT validation and replay protection.
-- [`service.go`](../../services/backend/auth/service.go) for refresh/revoke/me helpers.
-- [`api.go`](../../services/backend/auth/api.go) for the public auth endpoints.
+- [`middleware.go`](../../services/backend/auth/middleware.go) — bearer-token validation, `EncoreAuthHandler`, and request context injection.
+- [`context.go`](../../services/backend/auth/context.go) — `UserContext` struct with `RequireUserContext`, `RequireTenant`, and `RequireRole`.
+- [`verifier.go`](../../services/backend/auth/verifier.go) — JWT validation with JWKS caching and replay protection.
+- [`validation.go`](../../services/backend/auth/validation.go) — token validation with JWKS caching layer.
+- [`service.go`](../../services/backend/auth/service.go) — API service with verify, introspect, refresh, revoke, and me endpoints.
+- [`errors.go`](../../services/backend/auth/errors.go) — auth-specific error types and safe HTTP error mapping.
+- [`compat.go`](../../services/backend/auth/compat.go) — compatibility layer with Claims struct and context helpers.
 
 The backend extracts `role` and `tenant_id` from top-level claims or `app_metadata`, then injects a `UserContext` into the request context. Protected handlers use `RequireUserContext`, `RequireTenant`, and `RequireRole`.
+
+### Security and Observability
+
+The [`services/backend/security/jwt`](../../services/backend/security/jwt) package provides:
+- `SecurityConfig` — JWT validation configuration (audiences, issuer, clock skew, signing algorithms)
+- `SecurityValidator` — comprehensive claim validation (type, algorithm, issuer, audience, replay)
+- `ReplayCache` — interface with Redis, in-memory, and no-op implementations
+- `JTIValidator` — JWT ID format validation
+
+The [`services/backend/observability/auth`](../../services/backend/observability/auth) package provides:
+- `AlertManager` — sliding-window alert detection (P1-P4 severity levels)
+- `Logger` — privacy-compliant structured JSON logging with SHA-256 user masking
+- Prometheus metrics — auth attempts, latency, token refresh, session tracking, security events
 
 Important caveat: the token service is still partially implementation-limited. Refresh tokens are stored in-memory in the current service code, so do not document it as a durable session store.
 
@@ -81,3 +107,4 @@ The live checks are implemented in [`apps/web-vite/app/lib/auth/check.ts`](../..
 - There is no `proxy.ts` request boundary in the live web stack.
 - The live web auth boundary is not tRPC procedure guards.
 - The public root route is a landing page, not an auto-redirect to `/dashboard`.
+- `/login` does not auto-redirect authenticated users — it always shows the login form.

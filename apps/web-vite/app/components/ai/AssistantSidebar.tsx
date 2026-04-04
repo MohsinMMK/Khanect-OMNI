@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect } from "react";
-import { PaperPlaneRight, Robot, Trash, X } from "@phosphor-icons/react";
+import { PaperPlaneRight, Robot, Trash, X } from "@/components/icons/lucide";
 import { cn } from "@khanect/ui";
 import { useParams } from "@tanstack/react-router";
 import { useAiStream } from "../../lib/data-layer/ai-hooks";

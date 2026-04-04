@@ -1,12 +1,16 @@
 import { createLazyFileRoute } from "@tanstack/react-router";
+import { ContentSkeleton } from "../components/shell/ContentSkeleton";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { scheduleWindowQueryOptions } from "@khanect/data-layer";
 import { createWebRuntime } from "../lib/data-layer/runtime";
+import { Badge } from "@khanect/ui";
+import { Card, CardContent } from "@khanect/ui";
 
 const webRuntime = createWebRuntime();
 
 export const Route = createLazyFileRoute("/_authenticated/_provider/provider/schedule")({
   component: ProviderSchedulePage,
+  pendingComponent: ContentSkeleton,
 });
 
 function ProviderSchedulePage() {
@@ -32,24 +36,24 @@ function ProviderSchedulePage() {
   });
 
   return (
-    <div className="p-4 space-y-6">
+    <div className="flex flex-col gap-6 p-4">
       <div className="flex justify-between items-center">
         <div>
           <h1 className="text-2xl font-semibold">Schedule</h1>
-          <p className="text-gray-600">Manage your appointments and availability</p>
+          <p className="text-muted-foreground">Manage your appointments and availability</p>
         </div>
       </div>
 
       {events.length === 0 ? (
-        <div className="p-8 bg-gray-50 rounded-lg text-center text-gray-500">
+        <div className="rounded-lg bg-muted p-8 text-center text-muted-foreground">
           <p className="text-lg font-medium">No appointments this week</p>
           <p className="mt-1">Your schedule is clear for the coming days.</p>
         </div>
       ) : (
-        <div className="space-y-6">
+        <div className="flex flex-col gap-6">
           {sortedDates.map((date) => (
-            <div key={date} className="space-y-3">
-              <h2 className="text-lg font-semibold text-gray-800">{date}</h2>
+            <div key={date} className="flex flex-col gap-3">
+              <h2 className="text-lg font-semibold">{date}</h2>
               <div className="grid gap-3">
                 {eventsByDay[date]
                   .sort((a, b) => {
@@ -58,12 +62,13 @@ function ProviderSchedulePage() {
                     return new Date(a.scheduledAt).getTime() - new Date(b.scheduledAt).getTime();
                   })
                   .map((event) => (
-                    <div
+                    <Card
                       key={event.id}
-                      className="p-4 bg-white rounded-lg shadow border border-gray-200 flex items-center justify-between"
+                      className="flex items-center justify-between"
                     >
-                      <div className="flex items-center gap-4">
-                        <div className="text-sm font-medium text-gray-600 w-20">
+                      <CardContent className="flex w-full items-center justify-between p-4">
+                        <div className="flex items-center gap-4">
+                          <div className="w-20 text-sm font-medium text-muted-foreground">
                           {event.scheduledAt
                             ? new Date(event.scheduledAt).toLocaleTimeString("en-IN", {
                                 hour: "2-digit",
@@ -72,28 +77,29 @@ function ProviderSchedulePage() {
                             : "TBD"}
                         </div>
                         <div>
-                          <p className="font-medium text-gray-900">
+                          <p className="font-medium">
                             Patient ID: {event.patientId ? event.patientId.slice(0, 8) : "Unknown"}
                           </p>
-                          <p className="text-sm text-gray-500">
+                          <p className="text-sm text-muted-foreground">
                             {event.reason ?? "General Consultation"}
                           </p>
                         </div>
-                      </div>
-                      <span
-                        className={`px-3 py-1 text-sm rounded-full ${
-                          event.status === "completed"
-                            ? "bg-green-100 text-green-700"
-                            : event.status === "cancelled"
-                              ? "bg-red-100 text-red-700"
-                              : event.status === "confirmed"
-                                ? "bg-blue-100 text-blue-700"
-                                : "bg-gray-100 text-gray-700"
-                        }`}
-                      >
+                        </div>
+                        <Badge
+                          variant={
+                            event.status === "completed"
+                              ? "secondary"
+                              : event.status === "cancelled"
+                                ? "destructive"
+                                : event.status === "confirmed"
+                                  ? "default"
+                                  : "outline"
+                          }
+                        >
                         {event.status}
-                      </span>
-                    </div>
+                        </Badge>
+                      </CardContent>
+                    </Card>
                   ))}
               </div>
             </div>

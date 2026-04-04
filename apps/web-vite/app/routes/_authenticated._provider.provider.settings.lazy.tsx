@@ -1,7 +1,13 @@
 import { createLazyFileRoute } from "@tanstack/react-router";
+import { ContentSkeleton } from "../components/shell/ContentSkeleton";
+import { Button } from "@khanect/ui";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@khanect/ui";
+import { Input } from "@khanect/ui";
+import { Field, FieldGroup, FieldLabel } from "../components/forms/field";
 
 export const Route = createLazyFileRoute("/_authenticated/_provider/provider/settings")({
   component: ProviderSettingsPage,
+  pendingComponent: ContentSkeleton,
 });
 
 function ProviderSettingsPage() {
@@ -11,88 +17,77 @@ function ProviderSettingsPage() {
   const profile = session?.profile;
 
   return (
-    <div className="p-4 space-y-6">
-      <div>
+    <div className="flex flex-col gap-6 p-4">
+      <div className="flex flex-col gap-1">
         <h1 className="text-2xl font-semibold">Settings</h1>
-        <p className="text-gray-600">Configure your preferences and account settings</p>
+        <p className="text-muted-foreground">Configure your preferences and account settings</p>
       </div>
 
-      {/* Profile Section */}
-      <div className="bg-white rounded-lg shadow p-6 space-y-4">
-        <h2 className="text-lg font-semibold">Profile Information</h2>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div>
-            <label className="block text-sm font-medium text-gray-700">Full Name</label>
-            <input
-              type="text"
-              defaultValue={profile?.fullName ?? ""}
-              className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none"
-              placeholder="Your full name"
-            />
-          </div>
-          <div>
-            <label className="block text-sm font-medium text-gray-700">Email</label>
-            <input
-              type="email"
-              defaultValue={profile?.email ?? ""}
-              disabled
-              className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 text-sm bg-gray-50 text-gray-500"
-            />
-          </div>
-        </div>
-      </div>
+      <Card>
+        <CardHeader>
+          <CardTitle>Profile Information</CardTitle>
+          <CardDescription>Review the basic profile fields used across the provider app.</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <FieldGroup className="grid grid-cols-1 gap-4 md:grid-cols-2">
+            <Field>
+              <FieldLabel>Full Name</FieldLabel>
+              <Input type="text" defaultValue={profile?.fullName ?? ""} placeholder="Your full name" />
+            </Field>
+            <Field>
+              <FieldLabel>Email</FieldLabel>
+              <Input type="email" defaultValue={profile?.email ?? ""} disabled />
+            </Field>
+          </FieldGroup>
+        </CardContent>
+      </Card>
 
-      {/* Notifications Section */}
-      <div className="bg-white rounded-lg shadow p-6 space-y-4">
-        <h2 className="text-lg font-semibold">Notifications</h2>
-        <div className="space-y-3">
-          <label className="flex items-center gap-3">
-            <input type="checkbox" defaultChecked className="rounded border-gray-300" />
-            <span className="text-sm text-gray-700">Email notifications for new appointments</span>
-          </label>
-          <label className="flex items-center gap-3">
-            <input type="checkbox" defaultChecked className="rounded border-gray-300" />
-            <span className="text-sm text-gray-700">SMS alerts for urgent patient updates</span>
-          </label>
-          <label className="flex items-center gap-3">
-            <input type="checkbox" className="rounded border-gray-300" />
-            <span className="text-sm text-gray-700">Daily schedule summary</span>
-          </label>
-        </div>
-      </div>
+      <Card>
+        <CardHeader>
+          <CardTitle>Notifications</CardTitle>
+          <CardDescription>Choose which reminders and summaries you want to receive.</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <FieldGroup className="gap-4">
+            <label className="flex items-center gap-3 text-sm">
+              <input type="checkbox" defaultChecked className="size-4 rounded border-input" />
+              <span>Email notifications for new appointments</span>
+            </label>
+            <label className="flex items-center gap-3 text-sm">
+              <input type="checkbox" defaultChecked className="size-4 rounded border-input" />
+              <span>SMS alerts for urgent patient updates</span>
+            </label>
+            <label className="flex items-center gap-3 text-sm">
+              <input type="checkbox" className="size-4 rounded border-input" />
+              <span>Daily schedule summary</span>
+            </label>
+          </FieldGroup>
+        </CardContent>
+      </Card>
 
-      {/* Availability Section */}
-      <div className="bg-white rounded-lg shadow p-6 space-y-4">
-        <h2 className="text-lg font-semibold">Availability</h2>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div>
-            <label className="block text-sm font-medium text-gray-700">Working Hours Start</label>
-            <input
-              type="time"
-              defaultValue="08:00"
-              className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none"
-            />
-          </div>
-          <div>
-            <label className="block text-sm font-medium text-gray-700">Working Hours End</label>
-            <input
-              type="time"
-              defaultValue="16:00"
-              className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none"
-            />
-          </div>
-        </div>
-      </div>
+      <Card>
+        <CardHeader>
+          <CardTitle>Availability</CardTitle>
+          <CardDescription>Set the default hours used for schedule planning.</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <FieldGroup className="grid grid-cols-1 gap-4 md:grid-cols-2">
+            <Field>
+              <FieldLabel>Working Hours Start</FieldLabel>
+              <Input type="time" defaultValue="08:00" />
+            </Field>
+            <Field>
+              <FieldLabel>Working Hours End</FieldLabel>
+              <Input type="time" defaultValue="16:00" />
+            </Field>
+          </FieldGroup>
+        </CardContent>
+      </Card>
 
-      {/* Save Button */}
       <div className="flex justify-end">
-        <button
-          type="button"
-          className="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 transition-colors"
-          onClick={() => alert("Settings saved! (Demo only)")}
-        >
+        <Button type="button" onClick={() => alert("Settings saved! (Demo only)")}>
           Save Changes
-        </button>
+        </Button>
       </div>
     </div>
   );

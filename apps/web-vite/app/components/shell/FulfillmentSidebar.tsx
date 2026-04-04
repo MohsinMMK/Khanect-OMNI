@@ -1,8 +1,6 @@
 import { fulfillmentSidebarConfig } from "./fulfillment-sidebar-config";
-import { SidebarShell } from "./SidebarShell";
+import { AppSidebar } from "./AppSidebar";
 
 export function FulfillmentSidebar() {
-  return (
-    <SidebarShell config={fulfillmentSidebarConfig} title="Khanect" accountLabel="My Account" />
-  );
+  return <AppSidebar config={fulfillmentSidebarConfig} title="Khanect" persona="fulfillment" />;
 }

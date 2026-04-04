@@ -1,6 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useMutation } from "@tanstack/react-query";
 import { useState } from "react";
+import { Alert, AlertDescription, AlertTitle } from "@khanect/ui";
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@khanect/ui";
 import { useAppForm } from "../components/forms/form-hook";
 import { FieldGroup } from "../components/forms/field";
 import { UpdateProfileInputSchema } from "@khanect/data-layer";
@@ -39,25 +41,31 @@ function SettingsPage() {
   });
 
   return (
-    <div className="p-4 max-w-2xl space-y-6">
+    <div className="max-w-2xl space-y-6 p-4">
       <div>
         <h1 className="text-2xl font-semibold">Settings</h1>
         <p className="text-sm text-muted-foreground">Manage your account and preferences</p>
       </div>
 
-      <div className="bg-card rounded-lg border p-6">
-        <h2 className="text-lg font-medium mb-4">Account Settings</h2>
+      <Card className="border border-border/70 py-0">
+        <CardHeader>
+          <CardTitle>Account Settings</CardTitle>
+          <CardDescription>Update the profile information shown across the web app.</CardDescription>
+        </CardHeader>
+        <CardContent>
 
         {mutation.error && (
-          <div className="rounded-lg border border-destructive/20 bg-destructive/10 p-3 text-sm text-destructive mb-4">
-            {mutation.error.message}
-          </div>
+          <Alert variant="destructive" className="mb-4">
+            <AlertTitle>Update failed</AlertTitle>
+            <AlertDescription>{mutation.error.message}</AlertDescription>
+          </Alert>
         )}
 
         {saved && (
-          <div className="rounded-lg border border-emerald-500/20 bg-emerald-500/10 p-3 text-sm text-emerald-700 mb-4">
-            Profile updated successfully.
-          </div>
+          <Alert className="mb-4">
+            <AlertTitle>Saved</AlertTitle>
+            <AlertDescription>Profile updated successfully.</AlertDescription>
+          </Alert>
         )}
 
         <form
@@ -77,7 +85,8 @@ function SettingsPage() {
             <form.SubmitButton label="Save Changes" loadingLabel="Saving..." />
           </form.AppForm>
         </form>
-      </div>
+        </CardContent>
+      </Card>
     </div>
   );
 }

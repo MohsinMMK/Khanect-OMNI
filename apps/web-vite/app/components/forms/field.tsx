@@ -1,4 +1,5 @@
 import { useMemo } from "react";
+import { cn } from "@khanect/ui/lib/utils";
 
 // Standalone field layout primitives for web-vite forms.
 // Ported from apps/web/src/components/ui/field.tsx but simplified:
@@ -12,12 +13,7 @@ function Field({ className, ...props }: React.ComponentProps<"div">) {
     <div
       role="group"
       data-slot="field"
-      className={[
-        "group/field flex w-full flex-col gap-2 data-[invalid=true]:text-destructive",
-        className,
-      ]
-        .filter(Boolean)
-        .join(" ")}
+      className={cn("group/field flex w-full flex-col gap-2 data-[invalid=true]:text-destructive", className)}
       {...props}
     />
   );
@@ -27,9 +23,7 @@ function FieldLabel({ className, ...props }: React.ComponentProps<"label">) {
   return (
     <label
       data-slot="field-label"
-      className={["flex w-fit gap-2 text-sm leading-snug font-medium", className]
-        .filter(Boolean)
-        .join(" ")}
+      className={cn("flex w-fit gap-2 text-sm leading-snug font-medium", className)}
       {...props}
     />
   );
@@ -39,7 +33,7 @@ function FieldDescription({ className, ...props }: React.ComponentProps<"p">) {
   return (
     <p
       data-slot="field-description"
-      className={["text-sm text-muted-foreground", className].filter(Boolean).join(" ")}
+      className={cn("text-sm text-muted-foreground", className)}
       {...props}
     />
   );
@@ -83,7 +77,7 @@ function FieldError({
     <div
       role="alert"
       data-slot="field-error"
-      className={["text-sm font-normal text-destructive", className].filter(Boolean).join(" ")}
+      className={cn("text-sm font-normal text-destructive", className)}
       {...props}
     >
       {content}
@@ -95,7 +89,7 @@ function FieldGroup({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
       data-slot="field-group"
-      className={["flex w-full flex-col gap-5", className].filter(Boolean).join(" ")}
+      className={cn("flex w-full flex-col gap-5", className)}
       {...props}
     />
   );
@@ -105,7 +99,7 @@ function FieldSet({ className, ...props }: React.ComponentProps<"fieldset">) {
   return (
     <fieldset
       data-slot="field-set"
-      className={["flex flex-col gap-4", className].filter(Boolean).join(" ")}
+      className={cn("flex flex-col gap-4", className)}
       {...props}
     />
   );

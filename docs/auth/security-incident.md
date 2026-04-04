@@ -7,7 +7,8 @@ This runbook covers authentication-related security incidents for the live Khane
 - Web auth/session handling in `apps/web-vite`
 - Mobile auth/token storage in the Expo apps
 - Backend JWT validation and replay protection in `services/backend/auth`
-- Security metrics and alerts in `services/backend/observability/auth` and `services/backend/security/jwt`
+- Security metrics and alerts in `services/backend/observability/auth` (AlertManager, Logger, Prometheus metrics)
+- JWT security validation in `services/backend/security/jwt` (SecurityValidator, ReplayCache, JTIValidator)
 
 ## Incident Severity
 
@@ -35,7 +36,8 @@ Replay protection is real in backend code and keyed by `jti`.
 
 **Investigation**
 
-- Review `services/backend/auth/verifier.go` and the auth security metrics/alerts.
+- Review `services/backend/auth/verifier.go` and `services/backend/security/jwt/replay.go`.
+- Check `services/backend/observability/auth/alerts.go` for `DetectReplayAttack()` alerts.
 - Check whether the replay came from the same device, a second device, or a proxy.
 - Verify whether the token service or replay cache restarted.
 
@@ -135,3 +137,4 @@ These are backend JWT validation failures from `services/backend/auth/verifier.g
 - The backend auth service still has implementation-limited pieces in `services/backend/auth/service.go`; do not assume a durable database-backed refresh-token store unless the code changes.
 - OpenFGA is present in the web-vite codebase, but authorization may fall back when unconfigured.
 - The removed `apps/web` Next.js request boundary is not part of the current incident response path.
+- `/login` does not auto-redirect authenticated users — it always shows the form. Users must explicitly sign out to clear their session.

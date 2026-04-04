@@ -21,9 +21,16 @@ import { createWebRuntime } from "../../lib/data-layer/runtime";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@khanect/ui";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@khanect/ui";
 import { cn } from "@khanect/ui";
+import { Alert, AlertDescription } from "@khanect/ui";
+import { Button } from "@khanect/ui";
+import { Input } from "@khanect/ui";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@khanect/ui";
+import { Badge } from "@khanect/ui";
 
 const webRuntime = createWebRuntime();
 const DEFAULT_PAGE_SIZE = 50;
+const ALL_PROVIDERS = "__all_providers__";
+const ALL_PATIENTS = "__all_patients__";
 
 function resolveUpdater<T>(updater: Updater<T>, previous: T): T {
   return typeof updater === "function" ? (updater as (value: T) => T)(previous) : updater;
@@ -48,15 +55,15 @@ function formatTime(value: string) {
 function statusTone(status: ScheduleEvent["status"]) {
   switch (status) {
     case "confirmed":
-      return "bg-emerald-100 text-emerald-800";
+      return "bg-success/15 text-success";
     case "completed":
-      return "bg-slate-100 text-slate-800";
+      return "bg-secondary text-secondary-foreground";
     case "cancelled":
-      return "bg-rose-100 text-rose-800";
+      return "bg-destructive/15 text-destructive";
     case "no_show":
-      return "bg-amber-100 text-amber-800";
+      return "bg-warning/15 text-warning";
     default:
-      return "bg-sky-100 text-sky-800";
+      return "bg-info/15 text-info";
   }
 }
 
@@ -183,14 +190,9 @@ export function ScheduleTable() {
           </button>
         ),
         cell: ({ row }) => (
-          <span
-            className={cn(
-              "inline-flex rounded-full px-2 py-1 text-xs font-medium",
-              statusTone(row.original.status),
-            )}
-          >
+          <Badge className={cn("border-transparent", statusTone(row.original.status))}>
             {row.original.status}
-          </span>
+          </Badge>
         ),
       },
     ],
@@ -238,52 +240,68 @@ export function ScheduleTable() {
           </p>
         </div>
         <div className="grid gap-2 md:grid-cols-3 md:min-w-[46rem]">
-          <input
+          <Input
             aria-label="Search schedule"
             value={search}
             onChange={(event) => setSearch(event.target.value)}
             placeholder="Search reason, patient, status"
-            className="h-10 rounded-md border border-input bg-background px-3 text-sm outline-none transition focus:border-ring focus:ring-2 focus:ring-ring/20 md:col-span-3"
+            className="md:col-span-3"
           />
-          <select
+          <Select
             aria-label="Filter schedule status"
             value={statusFilter}
-            onChange={(event) => setStatusFilter(event.target.value as typeof statusFilter)}
-            className="h-10 rounded-md border border-input bg-background px-3 text-sm outline-none transition focus:border-ring focus:ring-2 focus:ring-ring/20"
+            onValueChange={(value) => setStatusFilter(value as typeof statusFilter)}
           >
-            <option value="all">All statuses</option>
-            <option value="scheduled">Scheduled</option>
-            <option value="confirmed">Confirmed</option>
-            <option value="completed">Completed</option>
-            <option value="cancelled">Cancelled</option>
-            <option value="no_show">No show</option>
-          </select>
-          <select
+            <SelectTrigger aria-label="Filter schedule status">
+              <SelectValue placeholder="All statuses" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">All statuses</SelectItem>
+              <SelectItem value="scheduled">Scheduled</SelectItem>
+              <SelectItem value="confirmed">Confirmed</SelectItem>
+              <SelectItem value="completed">Completed</SelectItem>
+              <SelectItem value="cancelled">Cancelled</SelectItem>
+              <SelectItem value="no_show">No show</SelectItem>
+            </SelectContent>
+          </Select>
+          <Select
             aria-label="Filter schedule provider"
-            value={providerFilter}
-            onChange={(event) => setProviderFilter(event.target.value)}
-            className="h-10 rounded-md border border-input bg-background px-3 text-sm outline-none transition focus:border-ring focus:ring-2 focus:ring-ring/20"
+            value={providerFilter || ALL_PROVIDERS}
+            onValueChange={(value) =>
+              setProviderFilter(!value || value === ALL_PROVIDERS ? "" : value)
+            }
           >
-            <option value="">All providers</option>
-            {providerOptions.map((option) => (
-              <option key={option.id} value={option.id}>
-                {option.label}
-              </option>
-            ))}
-          </select>
-          <select
+            <SelectTrigger aria-label="Filter schedule provider">
+              <SelectValue placeholder="All providers" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value={ALL_PROVIDERS}>All providers</SelectItem>
+              {providerOptions.map((option) => (
+                <SelectItem key={option.id} value={option.id}>
+                  {option.label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+          <Select
             aria-label="Filter schedule patient"
-            value={patientFilter}
-            onChange={(event) => setPatientFilter(event.target.value)}
-            className="h-10 rounded-md border border-input bg-background px-3 text-sm outline-none transition focus:border-ring focus:ring-2 focus:ring-ring/20"
+            value={patientFilter || ALL_PATIENTS}
+            onValueChange={(value) =>
+              setPatientFilter(!value || value === ALL_PATIENTS ? "" : value)
+            }
           >
-            <option value="">All patients</option>
-            {patientOptions.map((option) => (
-              <option key={option.id} value={option.id}>
-                {option.label}
-              </option>
-            ))}
-          </select>
+            <SelectTrigger aria-label="Filter schedule patient">
+              <SelectValue placeholder="All patients" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value={ALL_PATIENTS}>All patients</SelectItem>
+              {patientOptions.map((option) => (
+                <SelectItem key={option.id} value={option.id}>
+                  {option.label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
           <div className="inline-flex h-10 items-center rounded-md border border-dashed border-input px-4 text-sm text-muted-foreground">
             {rows.length} appointments
           </div>
@@ -291,9 +309,9 @@ export function ScheduleTable() {
       </div>
 
       {data.warning ? (
-        <div className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
-          {data.warning}
-        </div>
+        <Alert>
+          <AlertDescription>{data.warning}</AlertDescription>
+        </Alert>
       ) : null}
 
       <div className="hidden md:block">
@@ -396,14 +414,9 @@ export function ScheduleTable() {
                       <CardTitle>{formatTime(event.scheduledAt)}</CardTitle>
                       <CardDescription>{displayPatient(event)}</CardDescription>
                     </div>
-                    <span
-                      className={cn(
-                        "rounded-full px-2 py-1 text-xs font-medium",
-                        statusTone(event.status),
-                      )}
-                    >
+                    <Badge className={cn("border-transparent", statusTone(event.status))}>
                       {event.status}
-                    </span>
+                    </Badge>
                   </div>
                 </CardHeader>
                 <CardContent>
@@ -442,13 +455,15 @@ export function ScheduleTable() {
                   <span className="text-xs text-muted-foreground">
                     {event.reason ?? "No reason recorded"}
                   </span>
-                  <button
+                  <Button
                     type="button"
-                    className="text-xs font-medium text-primary"
+                    variant="link"
+                    size="sm"
+                    className="h-auto px-0 text-xs"
                     onClick={() => setExpandedId(expanded ? null : event.id)}
                   >
                     {expanded ? "Collapse" : "Expand"}
-                  </button>
+                  </Button>
                 </CardFooter>
               </Card>
             );

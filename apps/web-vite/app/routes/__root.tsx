@@ -16,6 +16,7 @@ import {
   canRenderWithoutRuntimeConfig,
   hasRequiredRuntimeConfig,
 } from "../lib/config/route-access";
+import { Alert, AlertDescription, AlertTitle } from "@khanect/ui";
 
 // Initialize performance monitoring
 if (typeof window !== "undefined") {
@@ -109,9 +110,12 @@ function RootComponent() {
 
 function RuntimeConfigWarning() {
   return (
-    <div className="border-b border-amber-500/20 bg-amber-500/10 px-4 py-3 text-sm text-amber-900">
-      Local auth configuration is missing. The login UI is available, but sign-in requires valid
-      Supabase env values in <code>.env.local</code>.
-    </div>
+    <Alert>
+      <AlertTitle>Local auth configuration is missing</AlertTitle>
+      <AlertDescription>
+        The login UI is available, but sign-in requires valid Supabase env values in{" "}
+        <code>.env.local</code>.
+      </AlertDescription>
+    </Alert>
   );
 }

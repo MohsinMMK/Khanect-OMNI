@@ -1,5 +1,6 @@
 import { describe, it, expect, vi } from "vitest";
 import { screen } from "@testing-library/react";
+import type React from "react";
 import { renderWithProviders } from "../../../src/test/utils";
 import { AppShell } from "./AppShell";
 
@@ -20,6 +21,8 @@ vi.mock("@tanstack/react-router", async () => {
 // Mock the UI utils
 vi.mock("@khanect/ui", () => ({
   cn: (...classes: (string | undefined | null | false)[]) => classes.filter(Boolean).join(" "),
+  SidebarProvider: ({ children }: { children: React.ReactNode }) => <div data-testid="sidebar-provider">{children}</div>,
+  SidebarInset: ({ children }: { children: React.ReactNode }) => <div data-testid="sidebar-inset">{children}</div>,
 }));
 
 // Mock the sidebar components
@@ -39,14 +42,6 @@ vi.mock("./FulfillmentSidebar", () => ({
   FulfillmentSidebar: () => <aside data-testid="fulfillment-sidebar">Fulfillment Sidebar</aside>,
 }));
 
-vi.mock("./TopNavBar", () => ({
-  TopNavBar: ({ persona }: { persona: string }) => (
-    <nav data-testid="top-navbar" data-persona={persona}>
-      Top Navbar
-    </nav>
-  ),
-}));
-
 vi.mock("./RightSidebarDrawer", () => ({
   RightSidebarDrawer: ({ persona }: { persona: string }) => (
     <aside data-testid="right-drawer" data-persona={persona}>
@@ -63,8 +58,6 @@ describe("AppShell", () => {
     renderWithProviders(<AppShell persona="admin" />);
 
     expect(screen.getByTestId("admin-sidebar")).toBeInTheDocument();
-    expect(screen.getByTestId("top-navbar")).toBeInTheDocument();
-    expect(screen.getByTestId("top-navbar")).toHaveAttribute("data-persona", "admin");
     expect(screen.getByTestId("outlet")).toBeInTheDocument();
     expect(screen.getByTestId("right-drawer")).toBeInTheDocument();
   });
@@ -73,7 +66,6 @@ describe("AppShell", () => {
     renderWithProviders(<AppShell persona="provider" />);
 
     expect(screen.getByTestId("provider-sidebar")).toBeInTheDocument();
-    expect(screen.getByTestId("top-navbar")).toHaveAttribute("data-persona", "provider");
     expect(screen.getByTestId("right-drawer")).toBeInTheDocument();
   });
 
@@ -81,7 +73,6 @@ describe("AppShell", () => {
     renderWithProviders(<AppShell persona="facilities" />);
 
     expect(screen.getByTestId("facilities-sidebar")).toBeInTheDocument();
-    expect(screen.getByTestId("top-navbar")).toHaveAttribute("data-persona", "facilities");
     // Facilities don't have right drawer
     expect(screen.queryByTestId("right-drawer")).not.toBeInTheDocument();
   });
@@ -90,7 +81,6 @@ describe("AppShell", () => {
     renderWithProviders(<AppShell persona="fulfillment" />);
 
     expect(screen.getByTestId("fulfillment-sidebar")).toBeInTheDocument();
-    expect(screen.getByTestId("top-navbar")).toHaveAttribute("data-persona", "fulfillment");
     // Fulfillment don't have right drawer
     expect(screen.queryByTestId("right-drawer")).not.toBeInTheDocument();
   });

@@ -3,8 +3,12 @@ packages:
   - packages/*
 
 overrides:
-  vite: npm:@voidzero-dev/vite-plus-core@0.1.14
-  vitest: npm:@voidzero-dev/vite-plus-test@0.1.14
-
-patchedDependencies:
-  metro-config@0.83.3: patches/metro-config@0.83.3.patch
+  vite: npm:@voidzero-dev/vite-plus-core@0.1.15
+  vitest: npm:@voidzero-dev/vite-plus-test@0.1.15
+packageExtensions:
+  '@voidzero-dev/vite-plus-test@0.1.15':
+    peerDependencies:
+      vite: 'npm:@voidzero-dev/vite-plus-core@0.1.15'
+  '@khanect/data-layer@0.1.0':
+    dependencies:
+      vitest: 'npm:@voidzero-dev/vite-plus-test@0.1.15'

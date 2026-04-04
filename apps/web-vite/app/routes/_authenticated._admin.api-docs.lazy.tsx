@@ -1,40 +1,44 @@
 import { createLazyFileRoute } from "@tanstack/react-router";
+import { ContentSkeleton } from "../components/shell/ContentSkeleton";
+import { Badge } from "@khanect/ui";
+import { Card, CardContent } from "@khanect/ui";
 
 export const Route = createLazyFileRoute("/_authenticated/_admin/api-docs")({
   component: APIDocsPage,
+  pendingComponent: ContentSkeleton,
 });
 
 function APIDocsPage() {
   return (
-    <div className="p-6 space-y-6">
+    <div className="flex flex-col gap-6 p-6">
       <div>
         <h1 className="text-2xl font-semibold tracking-tight">API Documentation</h1>
-        <p className="text-muted-foreground mt-1">Reference documentation for the Khanect API</p>
+        <p className="mt-1 text-muted-foreground">Reference documentation for the Khanect API</p>
       </div>
 
-      <div className="rounded-xl border bg-card p-8 shadow-sm">
-        <div className="space-y-6">
-          <section>
-            <h2 className="text-lg font-semibold mb-3">Authentication</h2>
-            <p className="text-sm text-muted-foreground mb-3">
+      <Card>
+        <CardContent className="flex flex-col gap-6 py-6">
+          <section className="flex flex-col gap-3">
+            <h2 className="text-lg font-semibold">Authentication</h2>
+            <p className="text-sm text-muted-foreground">
               All API requests require authentication via JWT bearer token in the Authorization
               header.
             </p>
-            <code className="block bg-muted rounded-lg p-3 text-sm">
+            <code className="block rounded-lg bg-muted p-3 text-sm">
               Authorization: Bearer {"<your-jwt-token>"}
             </code>
           </section>
 
-          <section>
-            <h2 className="text-lg font-semibold mb-3">Base URL</h2>
-            <code className="block bg-muted rounded-lg p-3 text-sm">
+          <section className="flex flex-col gap-3">
+            <h2 className="text-lg font-semibold">Base URL</h2>
+            <code className="block rounded-lg bg-muted p-3 text-sm">
               https://api.khanect.com/v1
             </code>
           </section>
 
-          <section>
-            <h2 className="text-lg font-semibold mb-3">Endpoints</h2>
-            <div className="space-y-3">
+          <section className="flex flex-col gap-3">
+            <h2 className="text-lg font-semibold">Endpoints</h2>
+            <div className="flex flex-col gap-3">
               <Endpoint method="GET" path="/patients" description="List all patients" />
               <Endpoint method="POST" path="/patients" description="Create a new patient" />
               <Endpoint method="GET" path="/appointments" description="List appointments" />
@@ -44,15 +48,15 @@ function APIDocsPage() {
             </div>
           </section>
 
-          <section>
-            <h2 className="text-lg font-semibold mb-3">Coming Soon</h2>
+          <section className="flex flex-col gap-3">
+            <h2 className="text-lg font-semibold">Coming Soon</h2>
             <p className="text-sm text-muted-foreground">
               Interactive API explorer with OpenAPI/Swagger documentation will be available in a
               future release.
             </p>
           </section>
-        </div>
-      </div>
+        </CardContent>
+      </Card>
     </div>
   );
 }
@@ -66,23 +70,19 @@ function Endpoint({
   path: string;
   description: string;
 }) {
-  const methodColors: Record<string, string> = {
-    GET: "bg-blue-100 text-blue-800",
-    POST: "bg-green-100 text-green-800",
-    PUT: "bg-yellow-100 text-yellow-800",
-    DELETE: "bg-red-100 text-red-800",
-    PATCH: "bg-purple-100 text-purple-800",
+  const methodVariants: Record<string, "default" | "secondary" | "destructive" | "outline"> = {
+    GET: "secondary",
+    POST: "default",
+    PUT: "outline",
+    DELETE: "destructive",
+    PATCH: "outline",
   };
 
   return (
-    <div className="flex items-center gap-3 p-3 bg-muted rounded-lg">
-      <span
-        className={`px-2 py-0.5 rounded text-xs font-medium ${methodColors[method] ?? "bg-gray-100"}`}
-      >
-        {method}
-      </span>
+    <div className="flex items-center gap-3 rounded-lg bg-muted p-3">
+      <Badge variant={methodVariants[method] ?? "outline"}>{method}</Badge>
       <code className="text-sm font-mono">{path}</code>
-      <span className="text-sm text-muted-foreground ml-auto">{description}</span>
+      <span className="ml-auto text-sm text-muted-foreground">{description}</span>
     </div>
   );
 }

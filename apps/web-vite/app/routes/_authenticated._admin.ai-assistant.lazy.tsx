@@ -1,8 +1,10 @@
 import { createLazyFileRoute } from "@tanstack/react-router";
+import { ContentSkeleton } from "../components/shell/ContentSkeleton";
 import { useState } from "react";
 
 export const Route = createLazyFileRoute("/_authenticated/_admin/ai-assistant")({
   component: AIAssistantPage,
+  pendingComponent: ContentSkeleton,
 });
 
 function AIAssistantPage() {

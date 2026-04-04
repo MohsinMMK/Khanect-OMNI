@@ -1,6 +1,6 @@
 import { adminSidebarConfig } from "./admin-sidebar-config";
-import { SidebarShell } from "./SidebarShell";
+import { AppSidebar } from "./AppSidebar";
 
 export function AdminSidebar() {
-  return <SidebarShell config={adminSidebarConfig} title="Khanect" accountLabel="My Account" />;
+  return <AppSidebar config={adminSidebarConfig} title="Khanect" persona="admin" />;
 }

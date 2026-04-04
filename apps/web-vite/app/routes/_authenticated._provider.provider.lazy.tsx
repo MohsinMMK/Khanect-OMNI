@@ -1,12 +1,17 @@
 import { createLazyFileRoute, Link } from "@tanstack/react-router";
+import { ContentSkeleton } from "../components/shell/ContentSkeleton";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { scheduleWindowQueryOptions } from "@khanect/data-layer";
 import { createWebRuntime } from "../lib/data-layer/runtime";
+import { Badge } from "@khanect/ui";
+import { Card, CardContent } from "@khanect/ui";
+import { buttonVariants } from "@khanect/ui";
 
 const webRuntime = createWebRuntime();
 
 export const Route = createLazyFileRoute("/_authenticated/_provider/provider")({
   component: ProviderDashboardPage,
+  pendingComponent: ContentSkeleton,
 });
 
 function ProviderDashboardPage() {
@@ -23,12 +28,12 @@ function ProviderDashboardPage() {
   };
 
   return (
-    <div className="p-4 space-y-6">
+    <div className="flex flex-col gap-6 p-4">
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-semibold">{getGreeting()}, Doctor</h1>
-          <p className="text-gray-600 mt-1">
+          <p className="mt-1 text-muted-foreground">
             Clinical worklist, pending tasks, and smart alerts for your shift.
           </p>
         </div>
@@ -40,55 +45,56 @@ function ProviderDashboardPage() {
               month: "long",
             })}
           </p>
-          <p className="text-xs text-gray-500">Shift: 8:00 AM - 4:00 PM</p>
+          <p className="text-xs text-muted-foreground">Shift: 8:00 AM - 4:00 PM</p>
         </div>
       </div>
 
       {/* Today's Schedule */}
-      <div className="space-y-4">
+      <div className="flex flex-col gap-4">
         <div className="flex items-center justify-between">
           <h2 className="text-lg font-semibold">Today&apos;s Appointments</h2>
           <Link
             to={"/provider/schedule" as any}
             search={{} as any}
-            className="text-sm text-blue-600 hover:text-blue-800"
+            className={buttonVariants({ variant: "link" })}
           >
             View Full Schedule →
           </Link>
         </div>
 
         {events.length === 0 ? (
-          <div className="p-6 bg-gray-50 rounded-lg text-center text-gray-500">
+          <div className="rounded-lg bg-muted p-6 text-center text-muted-foreground">
             No appointments scheduled for today
           </div>
         ) : (
           <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
             {events.slice(0, 6).map((event) => (
-              <div key={event.id} className="p-4 bg-white rounded-lg shadow border border-gray-200">
+              <Card key={event.id}>
+                <CardContent className="p-4">
                 <div className="flex items-start justify-between">
                   <div>
-                    <p className="font-medium text-gray-900">
+                    <p className="font-medium">
                       {event.patientId
                         ? `Patient ${event.patientId.slice(0, 8)}`
                         : "Unknown Patient"}
                     </p>
-                    <p className="text-sm text-gray-500">
+                    <p className="text-sm text-muted-foreground">
                       {event.reason ?? "General Consultation"}
                     </p>
                   </div>
-                  <span
-                    className={`px-2 py-1 text-xs rounded-full ${
+                  <Badge
+                    variant={
                       event.status === "confirmed"
-                        ? "bg-green-100 text-green-800"
+                        ? "secondary"
                         : event.status === "scheduled"
-                          ? "bg-blue-100 text-blue-800"
-                          : "bg-gray-100 text-gray-800"
-                    }`}
+                          ? "default"
+                          : "outline"
+                    }
                   >
                     {event.status}
-                  </span>
+                  </Badge>
                 </div>
-                <p className="mt-2 text-sm text-gray-600">
+                <p className="mt-2 text-sm text-muted-foreground">
                   {event.scheduledAt
                     ? new Date(event.scheduledAt).toLocaleTimeString("en-IN", {
                         hour: "2-digit",
@@ -96,7 +102,8 @@ function ProviderDashboardPage() {
                       })
                     : "Time TBD"}
                 </p>
-              </div>
+                </CardContent>
+              </Card>
             ))}
           </div>
         )}
@@ -107,26 +114,26 @@ function ProviderDashboardPage() {
         <Link
           to={"/provider/patients" as any}
           search={{} as any}
-          className="p-4 bg-blue-50 rounded-lg hover:bg-blue-100 transition-colors"
+          className="rounded-lg border bg-card p-4 transition-colors hover:bg-muted"
         >
-          <h3 className="font-medium text-blue-900">Patients</h3>
-          <p className="text-sm text-blue-700">View and manage patient records</p>
+          <h3 className="font-medium">Patients</h3>
+          <p className="text-sm text-muted-foreground">View and manage patient records</p>
         </Link>
         <Link
           to={"/provider/schedule" as any}
           search={{} as any}
-          className="p-4 bg-green-50 rounded-lg hover:bg-green-100 transition-colors"
+          className="rounded-lg border bg-card p-4 transition-colors hover:bg-muted"
         >
-          <h3 className="font-medium text-green-900">Schedule</h3>
-          <p className="text-sm text-green-700">Manage appointments and availability</p>
+          <h3 className="font-medium">Schedule</h3>
+          <p className="text-sm text-muted-foreground">Manage appointments and availability</p>
         </Link>
         <Link
           to={"/provider/settings" as any}
           search={{} as any}
-          className="p-4 bg-gray-50 rounded-lg hover:bg-gray-100 transition-colors"
+          className="rounded-lg border bg-card p-4 transition-colors hover:bg-muted"
         >
-          <h3 className="font-medium text-gray-900">Settings</h3>
-          <p className="text-sm text-gray-700">Configure your preferences</p>
+          <h3 className="font-medium">Settings</h3>
+          <p className="text-sm text-muted-foreground">Configure your preferences</p>
         </Link>
       </div>
     </div>

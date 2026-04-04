@@ -1,5 +1,6 @@
 import { useFormContext } from "../form-hook";
-import { CircleNotch } from "@phosphor-icons/react";
+import { CircleNotch } from "@/components/icons/lucide";
+import { Button } from "@khanect/ui";
 
 interface Props {
   label: string;
@@ -16,20 +17,21 @@ export function SubmitButton({ label, loadingLabel }: Props) {
       })}
     >
       {({ isSubmitting, canSubmit }) => (
-        <button
+        <Button
           type="submit"
           disabled={!canSubmit || isSubmitting}
-          className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 bg-primary text-primary-foreground shadow hover:bg-primary/90 h-9 px-4 py-2 w-full"
+          size="lg"
+          className="w-full"
         >
           {isSubmitting ? (
             <>
-              <CircleNotch className="animate-spin" size={16} />
+              <CircleNotch data-icon="inline-start" />
               {loadingLabel ?? "Saving..."}
             </>
           ) : (
             label
           )}
-        </button>
+        </Button>
       )}
     </form.Subscribe>
   );

@@ -1,14 +1,19 @@
 import { createLazyFileRoute } from "@tanstack/react-router";
+import { ContentSkeleton } from "../components/shell/ContentSkeleton";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { scheduleWindowQueryOptions } from "@khanect/data-layer";
 import { createWebRuntime } from "../lib/data-layer/runtime";
-import { Calendar, Clock, WarningCircle, User } from "@phosphor-icons/react";
+import { Calendar, Clock, WarningCircle, User } from "@/components/icons/lucide";
 import { useMemo } from "react";
+import { Alert, AlertDescription } from "@khanect/ui";
+import { Badge } from "@khanect/ui";
+import { Card, CardContent } from "@khanect/ui";
 
 const webRuntime = createWebRuntime();
 
 export const Route = createLazyFileRoute("/_authenticated/_facilities/facilities/schedule")({
   component: FacilitiesSchedulePage,
+  pendingComponent: ContentSkeleton,
 });
 
 function FacilitiesSchedulePage() {
@@ -63,21 +68,22 @@ function FacilitiesSchedulePage() {
   }, [data.events]);
 
   return (
-    <div className="p-6 space-y-6">
+    <div className="flex flex-col gap-6 p-6">
       <div>
         <h1 className="text-2xl font-semibold tracking-tight">Schedule</h1>
         <p className="text-muted-foreground mt-1">Weekly schedule and shift assignments</p>
       </div>
 
       {data.warning && (
-        <div className="rounded-lg border border-yellow-200 bg-yellow-50 p-4 flex items-center gap-3">
-          <WarningCircle className="h-5 w-5 text-yellow-600" />
-          <p className="text-sm text-yellow-800">{data.warning}</p>
-        </div>
+        <Alert>
+          <WarningCircle className="h-5 w-5 text-warning" />
+          <AlertDescription>{data.warning}</AlertDescription>
+        </Alert>
       )}
 
-      <div className="rounded-xl border bg-card p-6">
-        <div className="flex items-center justify-between mb-6">
+      <Card>
+        <CardContent className="p-6">
+        <div className="mb-6 flex items-center justify-between">
           <div className="flex items-center gap-2">
             <Calendar className="h-5 w-5 text-muted-foreground" />
             <span className="font-medium">
@@ -97,10 +103,10 @@ function FacilitiesSchedulePage() {
                     key={event.id}
                     className={`rounded-lg p-3 text-left text-xs ${
                       event.status === "completed"
-                        ? "bg-green-50 border border-green-200"
+                        ? "border border-border bg-muted/40"
                         : event.status === "cancelled"
-                          ? "bg-red-50 border border-red-200"
-                          : "bg-blue-50 border border-blue-200"
+                          ? "border border-destructive/20 bg-destructive/5"
+                          : "border border-primary/20 bg-primary/5"
                     }`}
                   >
                     <div className="font-medium truncate">{event.reason || "Appointment"}</div>
@@ -117,6 +123,19 @@ function FacilitiesSchedulePage() {
                         Patient
                       </div>
                     )}
+                    <div className="mt-2">
+                      <Badge
+                        variant={
+                          event.status === "completed"
+                            ? "secondary"
+                            : event.status === "cancelled"
+                              ? "destructive"
+                              : "outline"
+                        }
+                      >
+                        {event.status.replace("_", " ")}
+                      </Badge>
+                    </div>
                   </div>
                 ))}
                 {eventsByDay[index]?.length === 0 && (
@@ -126,7 +145,8 @@ function FacilitiesSchedulePage() {
             </div>
           ))}
         </div>
-      </div>
+        </CardContent>
+      </Card>
     </div>
   );
 }

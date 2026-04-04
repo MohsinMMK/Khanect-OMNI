@@ -1,8 +1,10 @@
 import { createLazyFileRoute } from "@tanstack/react-router";
-import { Gear, Bell, Shield, Palette } from "@phosphor-icons/react";
+import { ContentSkeleton } from "../components/shell/ContentSkeleton";
+import { Gear, Bell, Shield, Palette } from "@/components/icons/lucide";
 
 export const Route = createLazyFileRoute("/_platform/platform/settings")({
   component: PlatformSettingsPage,
+  pendingComponent: ContentSkeleton,
 });
 
 function PlatformSettingsPage() {

@@ -1,33 +1,49 @@
 import { createFileRoute, Outlet, redirect } from "@tanstack/react-router";
 import { getBrowserTenantSession } from "../lib/auth/browser-session";
-import { AuthenticatedSkeleton } from "../components/shell/skeletons";
 import { AuthErrorComponent } from "../components/shell/error-components";
-import { isRecoverableAuthError, isRouterRedirect } from "../lib/auth/error-classification";
 import type { TenantSession } from "@khanect/data-layer";
 
+// Route context interface for type safety
+interface AuthenticatedRouteContext {
+  session: TenantSession;
+}
+
+// Loading component shown while checking authentication
+function AuthLoading() {
+  return (
+    <div className="flex min-h-screen items-center justify-center bg-background">
+      <div className="flex flex-col items-center gap-4">
+        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary" />
+        <p className="text-sm text-muted-foreground">Checking authentication...</p>
+      </div>
+    </div>
+  );
+}
+
 export const Route = createFileRoute("/_authenticated")({
-  beforeLoad: async () => {
+  beforeLoad: async (): Promise<AuthenticatedRouteContext> => {
+    console.log("[auth] _authenticated beforeLoad starting...");
+    
+    let session: TenantSession | null = null;
+    
     try {
-      const session = await getBrowserTenantSession();
-      if (!session) {
-        throw redirect({ to: "/login" as any, search: {} as any } as any);
-      }
-      return { session };
+      session = await getBrowserTenantSession();
+      console.log("[auth] _authenticated session result:", { hasSession: !!session, userId: session?.userId, tenantId: session?.tenantId });
     } catch (error) {
-      if (isRouterRedirect(error)) {
-        throw error;
-      }
-
-      if (isRecoverableAuthError(error)) {
-        throw redirect({ to: "/login" as any, search: {} as any } as any);
-      }
-
-      console.error("[_authenticated] beforeLoad error:", error);
-      throw error;
+      console.error("[auth] _authenticated Session fetch failed:", error);
+      throw redirect({ to: "/login" });
     }
+    
+    // Strict null check - must have valid session with all required fields
+    if (!session || !session.userId || !session.tenantId) {
+      console.log("[auth] _authenticated No valid session, redirecting to login");
+      throw redirect({ to: "/login" });
+    }
+    
+    console.log("[auth] _authenticated Session valid, allowing access");
+    return { session };
   },
-  pendingComponent: AuthenticatedSkeleton,
-  pendingMs: 200,
+  pendingComponent: AuthLoading,
   errorComponent: AuthErrorComponent,
   component: AuthenticatedLayout,
 });

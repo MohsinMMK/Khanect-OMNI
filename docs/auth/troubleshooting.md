@@ -25,14 +25,19 @@ If a symptom mentions `apps/web`, `proxy.ts`, or the old tRPC request boundary, 
 
 **Expected behavior**
 
-- `/` is a public landing page.
-- `/login` is public, but it redirects already-authenticated users to `/dashboard` or `/platform`.
+- `/` is a public landing page with a Login button.
+- `/login` always renders the email/password form — it does not auto-redirect.
+- After successful sign-in, the user is routed to `/platform` (super admins) or `/dashboard` (regular users).
 
-**If you are bounced somewhere unexpected**
+**If the login form does not appear**
 
-- Check [`apps/web-vite/app/routes/index.tsx`](../../apps/web-vite/app/routes/index.tsx) and [`apps/web-vite/app/routes/_auth.login.lazy.tsx`](../../apps/web-vite/app/routes/_auth.login.lazy.tsx).
-- Confirm `getBrowserTenantSession()` returns a tenant session.
+- Check [`apps/web-vite/app/routes/_auth.login.lazy.tsx`](../../apps/web-vite/app/routes/_auth.login.lazy.tsx) for any redirect logic that may have been re-introduced.
+- Check the `_auth.tsx` layout renders the `<Outlet />` correctly.
+
+**If sign-in succeeds but routes to the wrong place**
+
 - Confirm `profiles.is_super_admin` is correct for the account.
+- Check `getAuthenticatedHomePath()` in [`apps/web-vite/app/lib/auth/login-flow.ts`](../../apps/web-vite/app/lib/auth/login-flow.ts).
 - Confirm the user has a matching `tenants` row.
 
 ## 2. Web server functions return `Unauthorized: No valid session found`

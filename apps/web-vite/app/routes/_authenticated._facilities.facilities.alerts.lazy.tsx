@@ -1,13 +1,18 @@
 import { createLazyFileRoute } from "@tanstack/react-router";
+import { ContentSkeleton } from "../components/shell/ContentSkeleton";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { facilitiesAlertsQueryOptions } from "@khanect/data-layer";
 import { createWebRuntime } from "../lib/data-layer/runtime";
-import { Warning, WarningCircle, CheckCircle, Info } from "@phosphor-icons/react";
+import { Warning, WarningCircle, CheckCircle, Info } from "@/components/icons/lucide";
+import { Alert, AlertDescription } from "@khanect/ui";
+import { Badge } from "@khanect/ui";
+import { Card, CardContent } from "@khanect/ui";
 
 const webRuntime = createWebRuntime();
 
 export const Route = createLazyFileRoute("/_authenticated/_facilities/facilities/alerts")({
   component: FacilitiesAlertsPage,
+  pendingComponent: ContentSkeleton,
 });
 
 function FacilitiesAlertsPage() {
@@ -16,22 +21,22 @@ function FacilitiesAlertsPage() {
   const severityIcon = (severity: string) => {
     switch (severity) {
       case "critical":
-        return <Warning className="h-5 w-5 text-red-600" weight="fill" />;
+        return <Warning className="h-5 w-5 text-destructive" weight="fill" />;
       case "warning":
-        return <WarningCircle className="h-5 w-5 text-orange-600" weight="fill" />;
+        return <WarningCircle className="h-5 w-5 text-warning" weight="fill" />;
       default:
-        return <Info className="h-5 w-5 text-blue-600" weight="fill" />;
+        return <Info className="h-5 w-5 text-primary" weight="fill" />;
     }
   };
 
   const severityClass = (severity: string) => {
     switch (severity) {
       case "critical":
-        return "border-red-200 bg-red-50";
+        return "border-destructive/20 bg-destructive/5";
       case "warning":
-        return "border-orange-200 bg-orange-50";
+        return "border-warning/20 bg-warning/5";
       default:
-        return "border-blue-200 bg-blue-50";
+        return "border-border bg-card";
     }
   };
 
@@ -39,7 +44,7 @@ function FacilitiesAlertsPage() {
   const resolvedAlerts = data.alerts.filter((a) => a.resolved);
 
   return (
-    <div className="p-6 space-y-6">
+    <div className="flex flex-col gap-6 p-6">
       <div>
         <h1 className="text-2xl font-semibold tracking-tight">Alerts</h1>
         <p className="text-muted-foreground mt-1">
@@ -48,79 +53,79 @@ function FacilitiesAlertsPage() {
       </div>
 
       {data.warning && (
-        <div className="rounded-lg border border-yellow-200 bg-yellow-50 p-4 flex items-center gap-3">
-          <WarningCircle className="h-5 w-5 text-yellow-600" />
-          <p className="text-sm text-yellow-800">{data.warning}</p>
-        </div>
+        <Alert>
+          <WarningCircle className="h-5 w-5 text-warning" />
+          <AlertDescription>{data.warning}</AlertDescription>
+        </Alert>
       )}
 
       {unresolvedAlerts.length > 0 && (
-        <div className="space-y-4">
-          <h2 className="text-lg font-medium flex items-center gap-2">
-            <Warning className="h-5 w-5 text-red-600" />
+        <div className="flex flex-col gap-4">
+          <h2 className="flex items-center gap-2 text-lg font-medium">
+            <Warning className="h-5 w-5 text-destructive" />
             Active Alerts ({unresolvedAlerts.length})
           </h2>
           {unresolvedAlerts.map((alert) => (
-            <div
+            <Card
               key={alert.id}
-              className={`rounded-xl border p-6 shadow-sm ${severityClass(alert.severity)}`}
+              className={severityClass(alert.severity)}
             >
-              <div className="flex items-start gap-4">
+              <CardContent className="flex items-start gap-4 p-6">
                 {severityIcon(alert.severity)}
                 <div className="flex-1">
                   <h3 className="font-semibold">{alert.title}</h3>
-                  <p className="text-sm text-muted-foreground mt-1">
+                  <p className="mt-1 text-sm text-muted-foreground">
                     Created: {new Date(alert.created_at).toLocaleString()}
                   </p>
                 </div>
-                <span
-                  className={`px-3 py-1 rounded-full text-xs font-medium ${
+                <Badge
+                  variant={
                     alert.severity === "critical"
-                      ? "bg-red-100 text-red-800"
+                      ? "destructive"
                       : alert.severity === "warning"
-                        ? "bg-orange-100 text-orange-800"
-                        : "bg-blue-100 text-blue-800"
-                  }`}
+                        ? "outline"
+                        : "secondary"
+                  }
                 >
                   {alert.severity}
-                </span>
-              </div>
-            </div>
+                </Badge>
+              </CardContent>
+            </Card>
           ))}
         </div>
       )}
 
       {resolvedAlerts.length > 0 && (
-        <div className="space-y-4">
-          <h2 className="text-lg font-medium flex items-center gap-2">
-            <CheckCircle className="h-5 w-5 text-green-600" />
+        <div className="flex flex-col gap-4">
+          <h2 className="flex items-center gap-2 text-lg font-medium">
+            <CheckCircle className="h-5 w-5 text-primary" />
             Resolved ({resolvedAlerts.length})
           </h2>
           {resolvedAlerts.map((alert) => (
-            <div key={alert.id} className="rounded-xl border bg-muted/30 p-6 opacity-75">
-              <div className="flex items-center gap-4">
-                <CheckCircle className="h-5 w-5 text-green-600" />
+            <Card key={alert.id} className="opacity-75">
+              <CardContent className="flex items-center gap-4 p-6">
+                <CheckCircle className="h-5 w-5 text-primary" />
                 <div className="flex-1">
                   <h3 className="font-medium">{alert.title}</h3>
                   <p className="text-sm text-muted-foreground">
                     Created: {new Date(alert.created_at).toLocaleString()}
                   </p>
                 </div>
-                <span className="px-3 py-1 rounded-full text-xs font-medium bg-green-100 text-green-800">
-                  Resolved
-                </span>
-              </div>
-            </div>
+                <Badge variant="secondary">Resolved</Badge>
+              </CardContent>
+            </Card>
           ))}
         </div>
       )}
 
       {data.alerts.length === 0 && (
-        <div className="rounded-xl border bg-card p-12 text-center">
-          <CheckCircle className="h-12 w-12 text-green-600 mx-auto mb-4" />
-          <h3 className="text-lg font-medium">All Clear</h3>
-          <p className="text-muted-foreground mt-2">No active alerts at the moment.</p>
-        </div>
+        <Card>
+          <CardContent className="py-12 text-center">
+            <CheckCircle className="mx-auto mb-4 h-12 w-12 text-primary" />
+            <h3 className="text-lg font-medium">All Clear</h3>
+            <p className="mt-2 text-muted-foreground">No active alerts at the moment.</p>
+          </CardContent>
+        </Card>
       )}
     </div>
   );

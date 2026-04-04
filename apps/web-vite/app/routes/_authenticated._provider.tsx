@@ -1,6 +1,5 @@
 import { createFileRoute, redirect } from "@tanstack/react-router";
 import { AppShell } from "../components/shell/AppShell";
-import { RoleLayoutSkeleton } from "../components/shell/skeletons";
 import { ROLE_ALLOWED } from "../components/shell/route-labels";
 import type { TenantSession } from "@khanect/data-layer";
 
@@ -18,8 +17,6 @@ export const Route = createFileRoute("/_authenticated/_provider")({
     }
     return { persona: "provider" as const };
   },
-  pendingComponent: () => <RoleLayoutSkeleton persona="provider" />,
-  pendingMs: 200,
   component: ProviderLayout,
 });
 

@@ -1,10 +1,12 @@
 import { createLazyFileRoute, Link } from "@tanstack/react-router";
+import { ContentSkeleton } from "../components/shell/ContentSkeleton";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { fulfillmentBoardQueryOptions } from "../lib/server-fns/fulfillment";
-import { ClipboardText, Warning, CheckCircle, Plus } from "@phosphor-icons/react";
+import { ClipboardText, Warning, CheckCircle, Plus } from "@/components/icons/lucide";
 
 export const Route = createLazyFileRoute("/_authenticated/_fulfillment/fulfillment")({
   component: FulfillmentBoardPage,
+  pendingComponent: ContentSkeleton,
 });
 
 function FulfillmentBoardPage() {

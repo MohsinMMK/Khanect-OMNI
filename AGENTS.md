@@ -150,6 +150,93 @@ export function Button({ className, ...props }: ButtonProps) {
 
 ---
 
+## shadcn/ui Components (Monorepo Pattern)
+
+This project uses the official shadcn/ui **monorepo pattern**. All UI components live in `packages/ui/` and are exported through `@khanect/ui`.
+
+### Component Location
+
+| Path | Purpose |
+|------|---------|
+| `packages/ui/src/components/` | All shadcn components (button, card, sidebar, etc.) |
+| `packages/ui/src/hooks/` | Shared hooks (use-mobile, etc.) |
+| `packages/ui/lib/utils.ts` | `cn()` utility function |
+| `packages/ui/components.json` | shadcn CLI configuration |
+
+### Import Pattern
+
+**Always import from `@khanect/ui`** (not from individual component files):
+
+```tsx
+// ✅ Correct — import from the package index
+import { Button, Card, CardHeader, Badge } from "@khanect/ui";
+import { cn } from "@khanect/ui";
+
+// ❌ Wrong — don't import from component paths
+import { Button } from "@khanect/ui/components/button";
+```
+
+### Adding New Components
+
+Use the shadcn CLI from the **app directory** (`apps/web-vite/`):
+
+```bash
+cd apps/web-vite
+
+# Add official shadcn components
+pnpm dlx shadcn@latest add button card dialog
+
+# Add from community registries (e.g., MagicUI)
+pnpm dlx shadcn@latest add @magicui/bento-grid
+```
+
+The CLI will automatically:
+- Install components to `packages/ui/src/components/`
+- Update `packages/ui/src/index.ts` exports
+- Handle dependencies and imports
+
+### Available Components
+
+The following components are already installed:
+- `alert`, `avatar`, `badge`, `bento-grid`, `button`, `card`
+- `dropdown-menu`, `input`, `label`, `select`, `separator`
+- `sheet`, `sidebar`, `skeleton`, `table`, `tabs`, `textarea`, `tooltip`
+
+### Component Configuration
+
+Both `components.json` files are configured for the monorepo:
+
+**`apps/web-vite/components.json`:**
+```json
+{
+  "aliases": {
+    "ui": "@khanect/ui",
+    "utils": "@khanect/ui/lib/utils",
+    "hooks": "@khanect/ui/hooks"
+  }
+}
+```
+
+**`packages/ui/components.json`:**
+```json
+{
+  "aliases": {
+    "components": "@khanect/ui/components",
+    "utils": "@khanect/ui/lib/utils",
+    "hooks": "@khanect/ui/hooks"
+  }
+}
+```
+
+### Troubleshooting
+
+If imports fail after adding a component:
+1. Check that the component was added to `packages/ui/src/index.ts` exports
+2. Run `pnpm install` to sync workspace dependencies
+3. Restart the TypeScript language server in your editor
+
+---
+
 ## Critical Rules
 
 ### Security & Compliance

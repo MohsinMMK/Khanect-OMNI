@@ -1,8 +1,8 @@
-import type { IconProps } from "@phosphor-icons/react";
+import type { IconProps } from "../icons/lucide";
 import type { ComponentType } from "react";
 
-// Icons are imported from @phosphor-icons/react in the sidebar components
-// We use the icon names here for type safety
+export type PersonaType = "admin" | "provider" | "facilities" | "fulfillment";
+
 export type SidebarIconComponent = ComponentType<IconProps>;
 
 export type SidebarMatchMode = "prefix" | "exact" | "root-or-exact";
@@ -13,6 +13,7 @@ export interface SidebarNavItem {
   icon: SidebarIconComponent;
   activeIcon: SidebarIconComponent;
   match?: SidebarMatchMode;
+  shortcut?: string;
 }
 
 export interface SidebarNavGroup {

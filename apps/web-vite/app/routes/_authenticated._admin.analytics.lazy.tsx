@@ -1,23 +1,29 @@
 import { createLazyFileRoute } from "@tanstack/react-router";
+import { ContentSkeleton } from "../components/shell/ContentSkeleton";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { statisticsOverviewQueryOptions } from "../lib/server-fns/statistics";
+import { Alert, AlertDescription } from "@khanect/ui";
+import { Card, CardContent } from "@khanect/ui";
 
 export const Route = createLazyFileRoute("/_authenticated/_admin/analytics")({
   component: AnalyticsPage,
+  pendingComponent: ContentSkeleton,
 });
 
 function AnalyticsPage() {
   const { data } = useSuspenseQuery(statisticsOverviewQueryOptions);
 
   return (
-    <div className="p-6 space-y-6">
+    <div className="flex flex-col gap-6 p-6">
       <div>
         <h1 className="text-2xl font-semibold tracking-tight">Analytics</h1>
         <p className="text-muted-foreground mt-1">Hospital performance metrics and insights</p>
       </div>
 
       {data.warning && (
-        <div className="rounded-lg bg-yellow-50 p-4 text-yellow-800">{data.warning}</div>
+        <Alert>
+          <AlertDescription>{data.warning}</AlertDescription>
+        </Alert>
       )}
 
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
@@ -39,14 +45,16 @@ function AnalyticsPage() {
         />
       </div>
 
-      <div className="rounded-xl border bg-card p-8 shadow-sm">
-        <div className="flex flex-col items-center justify-center text-center">
-          <h3 className="text-lg font-semibold mb-2">Advanced Analytics</h3>
-          <p className="text-sm text-muted-foreground max-w-md">
-            Detailed analytics dashboards with charts, trends, and reports will be available here.
-          </p>
-        </div>
-      </div>
+      <Card>
+        <CardContent className="py-8">
+          <div className="flex flex-col items-center justify-center text-center">
+            <h3 className="mb-2 text-lg font-semibold">Advanced Analytics</h3>
+            <p className="max-w-md text-sm text-muted-foreground">
+              Detailed analytics dashboards with charts, trends, and reports will be available here.
+            </p>
+          </div>
+        </CardContent>
+      </Card>
     </div>
   );
 }
@@ -61,10 +69,12 @@ function StatCard({
   description: string;
 }) {
   return (
-    <div className="rounded-xl border bg-card p-6 shadow-sm">
+    <Card>
+      <CardContent className="p-6">
       <p className="text-sm text-muted-foreground">{title}</p>
       <p className="text-3xl font-bold mt-2">{value}</p>
       <p className="text-xs text-muted-foreground mt-1">{description}</p>
-    </div>
+      </CardContent>
+    </Card>
   );
 }

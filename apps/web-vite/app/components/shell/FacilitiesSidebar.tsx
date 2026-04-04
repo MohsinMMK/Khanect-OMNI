@@ -1,8 +1,6 @@
 import { facilitiesSidebarConfig } from "./facilities-sidebar-config";
-import { SidebarShell } from "./SidebarShell";
+import { AppSidebar } from "./AppSidebar";
 
 export function FacilitiesSidebar() {
-  return (
-    <SidebarShell config={facilitiesSidebarConfig} title="Khanect" accountLabel="My Account" />
-  );
+  return <AppSidebar config={facilitiesSidebarConfig} title="Khanect" persona="facilities" />;
 }

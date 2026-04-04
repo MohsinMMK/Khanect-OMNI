@@ -1,9 +1,13 @@
 import { createLazyFileRoute } from "@tanstack/react-router";
-import { Bell, Moon, Shield, DeviceMobile, User, Globe, FloppyDisk } from "@phosphor-icons/react";
+import { ContentSkeleton } from "../components/shell/ContentSkeleton";
+import { Bell, Moon, Shield, DeviceMobile, User, Globe, FloppyDisk } from "@/components/icons/lucide";
 import { useState } from "react";
+import { Button } from "@khanect/ui";
+import { Card, CardContent, CardHeader, CardTitle } from "@khanect/ui";
 
 export const Route = createLazyFileRoute("/_authenticated/_facilities/facilities/settings")({
   component: FacilitiesSettingsPage,
+  pendingComponent: ContentSkeleton,
 });
 
 function FacilitiesSettingsPage() {
@@ -19,27 +23,27 @@ function FacilitiesSettingsPage() {
   });
 
   return (
-    <div className="p-6 space-y-6">
+    <div className="flex flex-col gap-6 p-6">
       <div>
         <h1 className="text-2xl font-semibold tracking-tight">Settings</h1>
         <p className="text-muted-foreground mt-1">Manage your preferences and account settings</p>
       </div>
 
-      <div className="space-y-6 max-w-2xl">
-        {/* Notifications Section */}
-        <div className="rounded-xl border bg-card p-6">
-          <div className="flex items-center gap-3 mb-4">
+      <div className="flex max-w-2xl flex-col gap-6">
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center gap-3">
             <Bell className="h-5 w-5 text-primary" />
-            <h2 className="text-lg font-medium">Notifications</h2>
-          </div>
-          <div className="space-y-4">
+              Notifications
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="flex flex-col gap-4">
             <label className="flex items-center justify-between cursor-pointer">
               <span className="text-sm">Push notifications</span>
               <input
                 type="checkbox"
                 checked={notifications.push}
                 onChange={(e) => setNotifications((p) => ({ ...p, push: e.target.checked }))}
-                className="rounded border-gray-300"
               />
             </label>
             <label className="flex items-center justify-between cursor-pointer">
@@ -48,7 +52,6 @@ function FacilitiesSettingsPage() {
                 type="checkbox"
                 checked={notifications.email}
                 onChange={(e) => setNotifications((p) => ({ ...p, email: e.target.checked }))}
-                className="rounded border-gray-300"
               />
             </label>
             <label className="flex items-center justify-between cursor-pointer">
@@ -57,26 +60,25 @@ function FacilitiesSettingsPage() {
                 type="checkbox"
                 checked={notifications.sms}
                 onChange={(e) => setNotifications((p) => ({ ...p, sms: e.target.checked }))}
-                className="rounded border-gray-300"
               />
             </label>
-          </div>
-        </div>
+          </CardContent>
+        </Card>
 
-        {/* Appearance Section */}
-        <div className="rounded-xl border bg-card p-6">
-          <div className="flex items-center gap-3 mb-4">
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center gap-3">
             <Moon className="h-5 w-5 text-primary" />
-            <h2 className="text-lg font-medium">Appearance</h2>
-          </div>
-          <div className="space-y-4">
+              Appearance
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="flex flex-col gap-4">
             <label className="flex items-center justify-between cursor-pointer">
               <span className="text-sm">Dark mode</span>
               <input
                 type="checkbox"
                 checked={preferences.darkMode}
                 onChange={(e) => setPreferences((p) => ({ ...p, darkMode: e.target.checked }))}
-                className="rounded border-gray-300"
               />
             </label>
             <label className="flex items-center justify-between cursor-pointer">
@@ -85,40 +87,39 @@ function FacilitiesSettingsPage() {
                 type="checkbox"
                 checked={preferences.compactView}
                 onChange={(e) => setPreferences((p) => ({ ...p, compactView: e.target.checked }))}
-                className="rounded border-gray-300"
               />
             </label>
-          </div>
-        </div>
+          </CardContent>
+        </Card>
 
-        {/* Account Section */}
-        <div className="rounded-xl border bg-card p-6">
-          <div className="flex items-center gap-3 mb-4">
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center gap-3">
             <User className="h-5 w-5 text-primary" />
-            <h2 className="text-lg font-medium">Account</h2>
-          </div>
-          <div className="space-y-4">
-            <button className="w-full text-left px-4 py-3 rounded-lg border hover:bg-muted transition-colors flex items-center gap-3">
+              Account
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="flex flex-col gap-4">
+            <Button variant="outline" className="w-full justify-start gap-3">
               <Shield className="h-4 w-4 text-muted-foreground" />
               <span className="text-sm">Change password</span>
-            </button>
-            <button className="w-full text-left px-4 py-3 rounded-lg border hover:bg-muted transition-colors flex items-center gap-3">
+            </Button>
+            <Button variant="outline" className="w-full justify-start gap-3">
               <DeviceMobile className="h-4 w-4 text-muted-foreground" />
               <span className="text-sm">Update phone number</span>
-            </button>
-            <button className="w-full text-left px-4 py-3 rounded-lg border hover:bg-muted transition-colors flex items-center gap-3">
+            </Button>
+            <Button variant="outline" className="w-full justify-start gap-3">
               <Globe className="h-4 w-4 text-muted-foreground" />
               <span className="text-sm">Language preferences</span>
-            </button>
-          </div>
-        </div>
+            </Button>
+          </CardContent>
+        </Card>
 
-        {/* Save Button */}
         <div className="flex justify-end">
-          <button className="inline-flex items-center gap-2 px-6 py-3 bg-primary text-primary-foreground rounded-lg font-medium hover:bg-primary/90 transition-colors">
+          <Button className="gap-2 px-6 py-3">
             <FloppyDisk className="h-4 w-4" />
             Save Changes
-          </button>
+          </Button>
         </div>
       </div>
     </div>

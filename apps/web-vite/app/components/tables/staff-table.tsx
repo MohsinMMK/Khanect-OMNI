@@ -15,6 +15,11 @@ import { createWebRuntime } from "../../lib/data-layer/runtime";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@khanect/ui";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@khanect/ui";
 import { cn } from "@khanect/ui";
+import { Alert, AlertDescription } from "@khanect/ui";
+import { Button } from "@khanect/ui";
+import { Badge } from "@khanect/ui";
+import { Input } from "@khanect/ui";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@khanect/ui";
 
 const webRuntime = createWebRuntime();
 const DEFAULT_PAGE_SIZE = 25;
@@ -150,9 +155,7 @@ export function StaffTable() {
         accessorKey: "role",
         header: "Role",
         cell: ({ row }) => (
-          <span className="inline-flex rounded-full bg-primary/10 px-2 py-1 text-xs font-medium text-primary">
-            {row.original.role}
-          </span>
+          <Badge variant="secondary">{row.original.role}</Badge>
         ),
       },
       {
@@ -203,30 +206,33 @@ export function StaffTable() {
           </p>
         </div>
         <div className="grid gap-2 md:grid-cols-3 md:min-w-[42rem]">
-          <input
+          <Input
             aria-label="Search staff"
             value={search}
             onChange={(event) => setSearch(event.target.value)}
             placeholder="Search staff"
-            className="h-10 rounded-md border border-input bg-background px-3 text-sm outline-none transition focus:border-ring focus:ring-2 focus:ring-ring/20 md:col-span-3"
+            className="md:col-span-3"
           />
-          <input
+          <Input
             aria-label="Filter staff role"
             value={roleFilter}
             onChange={(event) => setRoleFilter(event.target.value)}
             placeholder="Filter by role"
-            className="h-10 rounded-md border border-input bg-background px-3 text-sm outline-none transition focus:border-ring focus:ring-2 focus:ring-ring/20"
           />
-          <select
+          <Select
             aria-label="Filter override state"
             value={overrideFilter}
-            onChange={(event) => setOverrideFilter(event.target.value as typeof overrideFilter)}
-            className="h-10 rounded-md border border-input bg-background px-3 text-sm outline-none transition focus:border-ring focus:ring-2 focus:ring-ring/20"
+            onValueChange={(value) => setOverrideFilter(value as typeof overrideFilter)}
           >
-            <option value="all">All overrides</option>
-            <option value="set">Overrides set</option>
-            <option value="empty">No override</option>
-          </select>
+            <SelectTrigger aria-label="Filter override state">
+              <SelectValue placeholder="All overrides" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">All overrides</SelectItem>
+              <SelectItem value="set">Overrides set</SelectItem>
+              <SelectItem value="empty">No override</SelectItem>
+            </SelectContent>
+          </Select>
           <div className="inline-flex h-10 items-center rounded-md border border-dashed border-input px-4 text-sm text-muted-foreground">
             {visibleRows.length} visible
           </div>
@@ -234,17 +240,18 @@ export function StaffTable() {
       </div>
 
       {data.warning ? (
-        <div className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
-          {data.warning}
-        </div>
+        <Alert>
+          <AlertDescription>{data.warning}</AlertDescription>
+        </Alert>
       ) : null}
 
       <div className="flex items-center justify-between text-sm text-muted-foreground">
         <span>{data.pageInfo.total} total staff members</span>
         <div className="flex items-center gap-2">
-          <button
+          <Button
             type="button"
-            className="rounded-md border border-input px-3 py-1.5 transition-colors hover:bg-muted disabled:opacity-40"
+            variant="outline"
+            size="sm"
             onClick={() =>
               setPagination((current) => ({
                 ...current,
@@ -254,14 +261,15 @@ export function StaffTable() {
             disabled={pagination.pageIndex === 0}
           >
             Previous
-          </button>
+          </Button>
           <span className="min-w-24 text-center">
             Page {pagination.pageIndex + 1} of{" "}
             {Math.max(1, Math.ceil(data.pageInfo.total / pagination.pageSize))}
           </span>
-          <button
+          <Button
             type="button"
-            className="rounded-md border border-input px-3 py-1.5 transition-colors hover:bg-muted disabled:opacity-40"
+            variant="outline"
+            size="sm"
             onClick={() =>
               setPagination((current) => ({
                 ...current,
@@ -271,7 +279,7 @@ export function StaffTable() {
             disabled={!data.pageInfo.hasMore}
           >
             Next
-          </button>
+          </Button>
         </div>
       </div>
 
@@ -390,13 +398,15 @@ export function StaffTable() {
                 </CardContent>
                 <CardFooter className="justify-between">
                   <span className="text-xs text-muted-foreground">{member.role}</span>
-                  <button
+                  <Button
                     type="button"
-                    className="text-xs font-medium text-primary"
+                    variant="link"
+                    size="sm"
+                    className="h-auto px-0 text-xs"
                     onClick={() => setExpandedId(expanded ? null : member.id)}
                   >
                     {expanded ? "Collapse" : "Expand"}
-                  </button>
+                  </Button>
                 </CardFooter>
               </Card>
             );

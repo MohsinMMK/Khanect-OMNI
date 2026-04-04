@@ -30,10 +30,7 @@ export default defineConfig(({ mode }) => {
           autoCodeSplitting: true,
           routeFileIgnorePattern: "(^|/)(__tests__/.*|.*\\.test\\.(ts|tsx|js|jsx)$|.*\\.js$)",
         },
-        server: {
-          // Enable Nitro server routes for API endpoints
-          scanDirs: ["./server"],
-        },
+        // server disabled for testing
       }),
       react(),
     ],

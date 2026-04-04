@@ -32,6 +32,9 @@ import {
   TableRow,
   cn,
 } from "@khanect/ui";
+import { Button } from "@khanect/ui";
+import { Input } from "@khanect/ui";
+import { Badge } from "@khanect/ui";
 
 const webRuntime = createWebRuntime();
 const DEFAULT_PAGE_SIZE = 25;
@@ -58,7 +61,7 @@ function formatDate(value?: string) {
 }
 
 function stockTone(item: InventoryItem) {
-  return isLowStock(item) ? "bg-amber-100 text-amber-800" : "bg-emerald-100 text-emerald-800";
+  return isLowStock(item) ? "bg-warning/15 text-warning" : "bg-success/15 text-success";
 }
 
 export function FulfillmentInventoryTable() {
@@ -134,7 +137,7 @@ export function FulfillmentInventoryTable() {
           </button>
         ),
         cell: ({ row }) => (
-          <div className={cn("font-medium", isLowStock(row.original) && "text-amber-700")}>
+          <div className={cn("font-medium", isLowStock(row.original) && "text-warning")}>
             {row.original.quantity} {row.original.unit}
           </div>
         ),
@@ -148,14 +151,9 @@ export function FulfillmentInventoryTable() {
         id: "status",
         header: "Stock Status",
         cell: ({ row }) => (
-          <span
-            className={cn(
-              "inline-flex items-center rounded-full px-2 py-1 text-xs font-medium",
-              stockTone(row.original),
-            )}
-          >
+          <Badge className={cn("border-transparent", stockTone(row.original))}>
             {isLowStock(row.original) ? "Low stock" : "OK"}
-          </span>
+          </Badge>
         ),
       },
       {
@@ -215,25 +213,20 @@ export function FulfillmentInventoryTable() {
           </p>
         </div>
         <div className="flex flex-col gap-3 md:min-w-[34rem] md:flex-row md:items-center">
-          <input
+          <Input
             aria-label="Search inventory"
             value={search}
             onChange={(event) => setSearch(event.target.value)}
             placeholder="Search name, category, restock date"
-            className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm outline-none transition focus:border-ring focus:ring-2 focus:ring-ring/20 md:flex-1"
+            className="md:flex-1"
           />
-          <button
+          <Button
             type="button"
-            className={cn(
-              "inline-flex h-10 items-center justify-center rounded-md border px-4 text-sm font-medium transition-colors",
-              lowStockOnly
-                ? "border-amber-300 bg-amber-50 text-amber-900"
-                : "border-input hover:bg-muted",
-            )}
+            variant={lowStockOnly ? "secondary" : "outline"}
             onClick={() => setLowStockOnly((current) => !current)}
           >
             Low stock only
-          </button>
+          </Button>
         </div>
       </div>
 
@@ -253,9 +246,10 @@ export function FulfillmentInventoryTable() {
       <div className="flex items-center justify-between text-sm text-muted-foreground">
         <span>{rows.length} inventory items visible</span>
         <div className="flex items-center gap-2">
-          <button
+          <Button
             type="button"
-            className="rounded-md border border-input px-3 py-1.5 transition-colors hover:bg-muted disabled:opacity-40"
+            variant="outline"
+            size="sm"
             onClick={() =>
               setPagination((current) => ({
                 ...current,
@@ -265,17 +259,18 @@ export function FulfillmentInventoryTable() {
             disabled={pagination.pageIndex === 0}
           >
             Previous
-          </button>
-          <button
+          </Button>
+          <Button
             type="button"
-            className="rounded-md border border-input px-3 py-1.5 transition-colors hover:bg-muted disabled:opacity-40"
+            variant="outline"
+            size="sm"
             onClick={() =>
               setPagination((current) => ({ ...current, pageIndex: current.pageIndex + 1 }))
             }
             disabled={!data.pageInfo.hasMore}
           >
             Next
-          </button>
+          </Button>
         </div>
       </div>
 
@@ -324,7 +319,7 @@ export function FulfillmentInventoryTable() {
                       key={row.id}
                       className={cn(
                         "absolute left-0 right-0 border-b bg-background/80 transition-all duration-200 hover:-translate-y-0.5 hover:bg-muted/50",
-                        lowStock && "border-l-4 border-l-amber-500",
+                        lowStock && "border-l-4 border-l-warning",
                       )}
                       style={{ transform: `translateY(${virtualRow.start}px)`, width: "100%" }}
                     >
@@ -344,7 +339,7 @@ export function FulfillmentInventoryTable() {
                       key={row.id}
                       className={cn(
                         "transition-all duration-200 hover:-translate-y-0.5 hover:bg-muted/50",
-                        lowStock && "border-l-4 border-l-amber-500 bg-amber-50/50",
+                        lowStock && "border-l-4 border-l-warning bg-warning/5",
                       )}
                     >
                       {row.getVisibleCells().map((cell) => (
@@ -376,7 +371,7 @@ export function FulfillmentInventoryTable() {
                 size="sm"
                 className={cn(
                   "overflow-hidden border border-border/70 shadow-sm transition-all duration-300",
-                  lowStock && "border-amber-300 ring-1 ring-amber-200",
+                  lowStock && "border-warning/40 ring-1 ring-warning/20",
                   expanded && "ring-1 ring-primary/20",
                 )}
               >
@@ -389,11 +384,9 @@ export function FulfillmentInventoryTable() {
                       <CardTitle>{item.name}</CardTitle>
                       <CardDescription className="truncate">{item.category}</CardDescription>
                     </div>
-                    <span
-                      className={cn("rounded-full px-2 py-1 text-xs font-medium", stockTone(item))}
-                    >
+                    <Badge className={cn("border-transparent", stockTone(item))}>
                       {lowStock ? "Low stock" : "OK"}
-                    </span>
+                    </Badge>
                   </div>
                 </CardHeader>
                 <CardContent>
@@ -402,7 +395,7 @@ export function FulfillmentInventoryTable() {
                       <div className="text-xs uppercase tracking-wide text-muted-foreground">
                         Quantity
                       </div>
-                      <div className={cn("font-medium", lowStock && "text-amber-700")}>
+                      <div className={cn("font-medium", lowStock && "text-warning")}>
                         {item.quantity} {item.unit}
                       </div>
                     </div>
@@ -433,13 +426,15 @@ export function FulfillmentInventoryTable() {
                       ? `Restocked ${formatDate(item.last_restocked)}`
                       : "No restock date"}
                   </span>
-                  <button
+                  <Button
                     type="button"
-                    className="text-xs font-medium text-primary"
+                    variant="link"
+                    size="sm"
+                    className="h-auto px-0 text-xs"
                     onClick={() => setExpandedId(expanded ? null : item.id)}
                   >
                     {expanded ? "Collapse" : "Expand"}
-                  </button>
+                  </Button>
                 </CardFooter>
               </Card>
             );

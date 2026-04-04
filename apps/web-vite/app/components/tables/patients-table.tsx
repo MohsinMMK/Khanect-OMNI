@@ -17,6 +17,9 @@ import { createWebRuntime } from "../../lib/data-layer/runtime";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@khanect/ui";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@khanect/ui";
 import { cn } from "@khanect/ui";
+import { Alert, AlertDescription } from "@khanect/ui";
+import { buttonVariants, Button } from "@khanect/ui";
+import { Input } from "@khanect/ui";
 
 const webRuntime = createWebRuntime();
 const DEFAULT_PAGE_SIZE = 25;
@@ -155,7 +158,7 @@ export function PatientsTable({ persona }: PatientsTableProps) {
             to={persona === "admin" ? "/patients/$id" : "/provider/patients/$id"}
             params={{ id: row.original.id } as any}
             search={{} as any}
-            className="inline-flex items-center rounded-md border border-input px-3 py-1.5 text-xs font-medium text-foreground transition-colors hover:bg-muted"
+            className={buttonVariants({ variant: "outline", size: "sm" })}
           >
             View
           </Link>
@@ -208,18 +211,18 @@ export function PatientsTable({ persona }: PatientsTableProps) {
           </p>
         </div>
         <div className="flex flex-col gap-3 md:min-w-[26rem] md:flex-row md:items-center">
-          <input
+          <Input
             aria-label="Search patients"
             value={search}
             onChange={(event) => setSearch(event.target.value)}
             placeholder="Search name, email, phone, ABHA"
-            className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm outline-none transition focus:border-ring focus:ring-2 focus:ring-ring/20 md:flex-1"
+            className="md:flex-1"
           />
           {persona === "admin" ? (
             <Link
               to="/patients/new"
               search={{} as any}
-              className="inline-flex h-10 items-center justify-center rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground transition-colors hover:opacity-95"
+              className={buttonVariants({ size: "default" })}
             >
               New Patient
             </Link>
@@ -232,17 +235,18 @@ export function PatientsTable({ persona }: PatientsTableProps) {
       </div>
 
       {data.warning ? (
-        <div className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
-          {data.warning}
-        </div>
+        <Alert>
+          <AlertDescription>{data.warning}</AlertDescription>
+        </Alert>
       ) : null}
 
       <div className="flex items-center justify-between text-sm text-muted-foreground">
         <span>{data.pageInfo.total} total patients</span>
         <div className="flex items-center gap-2">
-          <button
+          <Button
             type="button"
-            className="rounded-md border border-input px-3 py-1.5 transition-colors hover:bg-muted disabled:opacity-40"
+            variant="outline"
+            size="sm"
             onClick={() =>
               setPagination((current) => ({
                 ...current,
@@ -252,14 +256,15 @@ export function PatientsTable({ persona }: PatientsTableProps) {
             disabled={pagination.pageIndex === 0}
           >
             Previous
-          </button>
+          </Button>
           <span className="min-w-24 text-center">
             Page {pagination.pageIndex + 1} of{" "}
             {Math.max(1, Math.ceil(data.pageInfo.total / pagination.pageSize))}
           </span>
-          <button
+          <Button
             type="button"
-            className="rounded-md border border-input px-3 py-1.5 transition-colors hover:bg-muted disabled:opacity-40"
+            variant="outline"
+            size="sm"
             onClick={() =>
               setPagination((current) => ({
                 ...current,
@@ -269,7 +274,7 @@ export function PatientsTable({ persona }: PatientsTableProps) {
             disabled={!data.pageInfo.hasMore}
           >
             Next
-          </button>
+          </Button>
         </div>
       </div>
 
@@ -417,7 +422,7 @@ export function PatientsTable({ persona }: PatientsTableProps) {
                         to={persona === "admin" ? "/patients/$id" : "/provider/patients/$id"}
                         params={{ id: patient.id } as any}
                         search={{} as any}
-                        className="inline-flex items-center rounded-md border border-input px-3 py-1.5 text-xs font-medium text-foreground transition-colors hover:bg-muted"
+                        className={buttonVariants({ variant: "outline", size: "sm" })}
                       >
                         Open patient
                       </Link>
@@ -428,13 +433,15 @@ export function PatientsTable({ persona }: PatientsTableProps) {
                   <span className="text-xs text-muted-foreground">
                     {patient.abha_id ? `ABHA ${patient.abha_id}` : "No ABHA ID"}
                   </span>
-                  <button
+                  <Button
                     type="button"
-                    className="text-xs font-medium text-primary"
+                    variant="link"
+                    size="sm"
+                    className="h-auto px-0 text-xs"
                     onClick={() => setExpandedId(expanded ? null : patient.id)}
                   >
                     {expanded ? "Collapse" : "Expand"}
-                  </button>
+                  </Button>
                 </CardFooter>
               </Card>
             );

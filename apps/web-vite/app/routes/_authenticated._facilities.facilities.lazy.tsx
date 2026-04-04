@@ -1,20 +1,25 @@
 import { createLazyFileRoute } from "@tanstack/react-router";
+import { ContentSkeleton } from "../components/shell/ContentSkeleton";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { facilitiesJobsQueryOptions } from "@khanect/data-layer";
 import { createWebRuntime } from "../lib/data-layer/runtime";
-import { ClipboardText, WarningCircle } from "@phosphor-icons/react";
+import { ClipboardText, WarningCircle } from "@/components/icons/lucide";
+import { Alert, AlertDescription } from "@khanect/ui";
+import { Badge } from "@khanect/ui";
+import { Card, CardContent } from "@khanect/ui";
 
 const webRuntime = createWebRuntime();
 
 export const Route = createLazyFileRoute("/_authenticated/_facilities/facilities")({
   component: FacilitiesJobsPage,
+  pendingComponent: ContentSkeleton,
 });
 
 function FacilitiesJobsPage() {
   const { data } = useSuspenseQuery(facilitiesJobsQueryOptions(webRuntime));
 
   return (
-    <div className="p-6 space-y-6">
+    <div className="flex flex-col gap-6 p-6">
       <div>
         <h1 className="text-2xl font-semibold tracking-tight">My Jobs</h1>
         <p className="text-muted-foreground mt-1">
@@ -23,65 +28,67 @@ function FacilitiesJobsPage() {
       </div>
 
       {data.warning && (
-        <div className="rounded-lg border border-yellow-200 bg-yellow-50 p-4 flex items-center gap-3">
-          <WarningCircle className="h-5 w-5 text-yellow-600" />
-          <p className="text-sm text-yellow-800">{data.warning}</p>
-        </div>
+        <Alert>
+          <WarningCircle className="h-5 w-5 text-warning" />
+          <AlertDescription>{data.warning}</AlertDescription>
+        </Alert>
       )}
 
       {data.jobs.length === 0 ? (
-        <div className="rounded-xl border bg-card p-12 text-center">
-          <ClipboardText className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
-          <h3 className="text-lg font-medium">No jobs assigned</h3>
-          <p className="text-muted-foreground mt-2">
-            You don&apos;t have any active jobs at the moment.
-          </p>
-        </div>
+        <Card>
+          <CardContent className="py-12 text-center">
+            <ClipboardText className="mx-auto mb-4 h-12 w-12 text-muted-foreground" />
+            <h3 className="text-lg font-medium">No jobs assigned</h3>
+            <p className="mt-2 text-muted-foreground">
+              You don&apos;t have any active jobs at the moment.
+            </p>
+          </CardContent>
+        </Card>
       ) : (
-        <div className="space-y-4">
+        <div className="flex flex-col gap-4">
           {data.jobs.map((job) => (
-            <div
+            <Card
               key={job.id}
-              className="rounded-xl border bg-card p-6 shadow-sm hover:shadow-md transition-shadow"
+              className="transition-shadow hover:shadow-md"
             >
-              <div className="flex items-start justify-between">
+              <CardContent className="flex items-start justify-between p-6">
                 <div>
                   <h3 className="font-semibold text-lg">{job.title}</h3>
                   {job.description && (
-                    <p className="text-muted-foreground mt-1">{job.description}</p>
+                    <p className="mt-1 text-muted-foreground">{job.description}</p>
                   )}
                 </div>
-                <span
-                  className={`px-3 py-1 rounded-full text-xs font-medium ${
+                <Badge
+                  variant={
                     job.priority === "urgent"
-                      ? "bg-red-100 text-red-800"
+                      ? "destructive"
                       : job.priority === "high"
-                        ? "bg-orange-100 text-orange-800"
+                        ? "outline"
                         : job.priority === "low"
-                          ? "bg-green-100 text-green-800"
-                          : "bg-blue-100 text-blue-800"
-                  }`}
+                          ? "secondary"
+                          : "outline"
+                  }
                 >
                   {job.priority}
-                </span>
-              </div>
-              <div className="mt-4 flex items-center gap-4 text-sm text-muted-foreground">
-                <span
-                  className={`px-2 py-0.5 rounded ${
+                </Badge>
+              </CardContent>
+              <div className="flex items-center gap-4 px-6 pb-6 text-sm text-muted-foreground">
+                <Badge
+                  variant={
                     job.status === "completed"
-                      ? "bg-green-50 text-green-700"
+                      ? "secondary"
                       : job.status === "in_progress"
-                        ? "bg-blue-50 text-blue-700"
+                        ? "default"
                         : job.status === "overdue"
-                          ? "bg-red-50 text-red-700"
-                          : "bg-gray-50 text-gray-700"
-                  }`}
+                          ? "destructive"
+                          : "outline"
+                  }
                 >
                   {job.status.replace("_", " ")}
-                </span>
+                </Badge>
                 {job.due_at && <span>Due: {new Date(job.due_at).toLocaleDateString()}</span>}
               </div>
-            </div>
+            </Card>
           ))}
         </div>
       )}

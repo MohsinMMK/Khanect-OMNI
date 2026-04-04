@@ -1,5 +1,8 @@
 import React, { Component, type ReactNode, type ErrorInfo } from "react";
 import { createLogger } from "./logging";
+import { Button } from "@khanect/ui";
+import { Alert, AlertDescription, AlertTitle } from "@khanect/ui";
+import { Warning } from "@/components/icons/lucide";
 
 const logger = createLogger("ErrorBoundary");
 
@@ -66,66 +69,46 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
 
       // Default error UI - safe, no internal details
       return (
-        <div className="min-h-screen flex items-center justify-center bg-gray-50 p-4">
-          <div className="max-w-md w-full bg-white rounded-lg shadow-lg p-8 text-center">
-            <div className="mb-6">
-              <svg
-                className="mx-auto h-16 w-16 text-red-500"
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke="currentColor"
-                aria-hidden="true"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"
-                />
-              </svg>
+        <div className="flex min-h-screen items-center justify-center bg-background p-4">
+          <div className="flex w-full max-w-md flex-col gap-6 rounded-xl border bg-card p-8 text-center shadow-sm">
+            <div className="flex justify-center">
+              <div className="flex size-16 items-center justify-center rounded-full bg-destructive/10 text-destructive">
+                <Warning className="size-8" aria-hidden="true" />
+              </div>
             </div>
 
-            <h1 className="text-2xl font-bold text-gray-900 mb-4">Something went wrong</h1>
-
-            <p className="text-gray-600 mb-6">
-              We apologize for the inconvenience. Please try again or contact support if the problem
-              persists.
-            </p>
+            <div className="flex flex-col gap-2">
+              <h1 className="text-2xl font-semibold tracking-tight">Something went wrong</h1>
+              <p className="text-sm text-muted-foreground">
+                Please try again or contact support if the problem persists.
+              </p>
+            </div>
 
             {this.state.errorId && (
-              <div className="mb-6 p-3 bg-gray-100 rounded text-sm">
-                <p className="text-gray-500">Reference ID:</p>
-                <code className="text-gray-700 font-mono">{this.state.errorId}</code>
-              </div>
+              <Alert>
+                <AlertTitle>Reference ID</AlertTitle>
+                <AlertDescription>
+                  <code className="font-mono text-xs">{this.state.errorId}</code>
+                </AlertDescription>
+              </Alert>
             )}
 
-            <div className="flex flex-col sm:flex-row gap-3 justify-center">
-              <button
-                onClick={this.handleReload}
-                className="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
-              >
-                Reload Page
-              </button>
-
-              <button
-                onClick={this.handleGoHome}
-                className="px-6 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition-colors"
-              >
+            <div className="flex flex-col justify-center gap-3 sm:flex-row">
+              <Button onClick={this.handleReload}>Reload Page</Button>
+              <Button variant="outline" onClick={this.handleGoHome}>
                 Go to Dashboard
-              </button>
+              </Button>
             </div>
 
             {import.meta.env.DEV && this.state.error && (
-              <div className="mt-8 text-left">
-                <details className="bg-red-50 rounded-lg p-4">
-                  <summary className="text-red-800 font-medium cursor-pointer">
-                    Development Error Details
-                  </summary>
-                  <pre className="mt-4 text-xs text-red-700 overflow-auto">
-                    {this.state.error.stack}
-                  </pre>
-                </details>
-              </div>
+              <details className="rounded-lg border bg-destructive/5 p-4 text-left">
+                <summary className="cursor-pointer font-medium text-destructive">
+                  Development Error Details
+                </summary>
+                <pre className="mt-4 overflow-auto text-xs text-destructive">
+                  {this.state.error.stack}
+                </pre>
+              </details>
             )}
           </div>
         </div>
@@ -145,13 +128,13 @@ export function RouteErrorComponent({ error }: { error: Error }): React.ReactEle
   logger.error("Route error", error, { errorId });
 
   return (
-    <div className="min-h-[400px] flex items-center justify-center p-4">
+    <div className="flex min-h-[400px] items-center justify-center p-4">
       <div className="text-center">
-        <h2 className="text-xl font-semibold text-gray-900 mb-2">Unable to load this page</h2>
-        <p className="text-gray-600 mb-4">
+        <h2 className="mb-2 text-xl font-semibold">Unable to load this page</h2>
+        <p className="mb-4 text-muted-foreground">
           There was a problem loading this content. Please try again.
         </p>
-        <p className="text-sm text-gray-500">
+        <p className="text-sm text-muted-foreground">
           Reference: <code>{errorId}</code>
         </p>
       </div>

@@ -1,119 +1,193 @@
+import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
 import { Link, createFileRoute } from "@tanstack/react-router";
-import { ArrowRight, Buildings, CalendarDots, ShieldCheck } from "@phosphor-icons/react";
+import { Buildings, CalendarDots, ShieldCheck } from "@/components/icons/lucide";
+import {
+  ArrowRight,
+  Gear,
+  Stethoscope,
+  Package,
+} from "@phosphor-icons/react";
+import { PersonaCard } from "../components/persona-card";
+import { buttonVariants } from "@khanect/ui";
+import { Card, CardContent, CardTitle, CardDescription } from "@khanect/ui";
+import { cn } from "@khanect/ui/lib/utils";
+import { getBrowserTenantSession } from "../lib/auth/browser-session";
 
 export const Route = createFileRoute("/")({
   component: LandingPage,
 });
 
 function LandingPage() {
+  const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const [isChecking, setIsChecking] = useState(true);
+
+  useEffect(() => {
+    console.log("[auth] Landing page checking auth state...");
+    getBrowserTenantSession()
+      .then((session) => {
+        const hasAuth = !!session?.userId && !!session?.tenantId;
+        console.log("[auth] Landing page auth check:", { hasAuth, userId: session?.userId });
+        setIsAuthenticated(hasAuth);
+      })
+      .catch((error) => {
+        console.error("[auth] Landing page auth check failed:", error);
+        setIsAuthenticated(false);
+      })
+      .finally(() => {
+        setIsChecking(false);
+      });
+  }, []);
+
+  // Dynamic CTA based on auth state
+  const primaryPath = isAuthenticated ? "/dashboard" : "/login";
+  const primaryLabel = isAuthenticated ? "Continue to Dashboard" : "Get started";
+  const secondaryPath = isAuthenticated ? "/dashboard" : "/login";
+  const secondaryLabel = isAuthenticated ? "Go to Dashboard" : "Sign in";
+
   return (
-    <main className="relative min-h-screen overflow-hidden bg-background text-foreground">
-      <div className="absolute inset-x-0 top-0 h-72 bg-gradient-to-b from-primary/12 via-primary/5 to-transparent" />
-      <div className="absolute inset-y-0 right-0 hidden w-1/3 bg-[radial-gradient(circle_at_top,theme(colors.primary/.12),transparent_60%)] lg:block" />
-
-      <div className="relative mx-auto flex min-h-screen w-full max-w-6xl flex-col px-4 py-6 sm:px-6 lg:px-8">
-        <header className="flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-primary text-primary-foreground shadow-sm">
-              <span className="text-lg font-semibold">K</span>
+    <div className="min-h-screen bg-background">
+      {/* Hero Section */}
+      <header className="border-b">
+        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
+          <Link to="/" className="flex items-center gap-2">
+            <div className="flex size-8 items-center justify-center rounded-lg bg-primary text-primary-foreground font-semibold">
+              K
             </div>
-            <div>
-              <p className="text-lg font-semibold">Khanect</p>
-              <p className="text-sm text-muted-foreground">OMNI Health</p>
-            </div>
-          </div>
-
-          <Link
-            to={"/login" as any}
-            search={{} as any}
-            className="inline-flex min-h-11 items-center justify-center rounded-full border border-border bg-card px-4 text-sm font-medium text-foreground shadow-sm transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
-          >
-            Sign In
+            <span className="text-lg font-semibold">Khanect</span>
           </Link>
-        </header>
+          <nav className="flex items-center gap-4">
+            <Link
+              to="/login"
+              className={cn(buttonVariants({ size: "sm" }))}
+            >
+              Login
+            </Link>
+          </nav>
+        </div>
+      </header>
 
-        <section className="flex flex-1 items-center py-12 sm:py-16 lg:py-20">
-          <div className="grid w-full gap-10 lg:grid-cols-[minmax(0,1.1fr)_minmax(320px,0.9fr)] lg:items-center">
-            <div className="max-w-2xl">
-              <div className="inline-flex items-center rounded-full border border-primary/20 bg-primary/10 px-3 py-1 text-sm font-medium text-primary">
-                Multi-tenant operations for hospitals in Hyderabad
-              </div>
-
-              <h1 className="mt-6 max-w-xl text-4xl font-semibold tracking-tight sm:text-5xl">
-                Khanect OMNI Health
-              </h1>
-
-              <p className="mt-4 max-w-xl text-base leading-7 text-muted-foreground sm:text-lg">
-                A unified operations workspace for staffing, scheduling, patient flow, billing,
-                and compliance. Start from the public landing page, then sign in to continue to
-                your hospital dashboard.
-              </p>
-
-              <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-                <Link
-                  to={"/login" as any}
-                  search={{} as any}
-                  className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-primary px-5 text-sm font-semibold text-primary-foreground shadow-sm transition-colors hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
-                >
-                  Sign In
-                  <ArrowRight size={16} weight="bold" />
-                </Link>
-
-                <Link
-                  to={"/signup" as any}
-                  search={{} as any}
-                  className="inline-flex min-h-11 items-center justify-center rounded-full border border-border bg-background px-5 text-sm font-semibold text-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
-                >
-                  Create Account
-                </Link>
-              </div>
+      {/* Hero */}
+      <section className="relative overflow-hidden py-24 lg:py-32">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="text-center">
+            <h1 className="text-4xl font-bold tracking-tight text-foreground sm:text-6xl">
+              Healthcare management
+              <br />
+              <span className="text-primary">simplified</span>
+            </h1>
+            <p className="mx-auto mt-6 max-w-2xl text-lg text-muted-foreground">
+              Khanect OMNI is a comprehensive hospital management platform designed 
+              for multi-tenant healthcare operations in India.
+            </p>
+            <div className="mt-10 flex items-center justify-center gap-4">
+              <Link
+                to={primaryPath}
+                className={cn(buttonVariants({ size: "lg" }))}
+              >
+                {isChecking ? "Loading..." : primaryLabel}
+                <ArrowRight className="ml-2 size-4" />
+              </Link>
+              <Link
+                to={secondaryPath}
+                className={cn(buttonVariants({ variant: "outline", size: "lg" }))}
+              >
+                {secondaryLabel}
+              </Link>
             </div>
-
-            <section className="rounded-[28px] border border-border/70 bg-card/95 p-6 shadow-sm backdrop-blur">
-              <div className="grid gap-4">
-                <FeatureCard
-                  icon={<Buildings size={20} weight="duotone" />}
-                  title="Tenant-safe by design"
-                  description="Hospital-level isolation, role-aware access, and deployment aligned to India data residency requirements."
-                />
-                <FeatureCard
-                  icon={<CalendarDots size={20} weight="duotone" />}
-                  title="Operational command center"
-                  description="Move from sign-in to schedule, staffing, and patient coordination without a separate marketing shell."
-                />
-                <FeatureCard
-                  icon={<ShieldCheck size={20} weight="duotone" />}
-                  title="Compliance-ready workflows"
-                  description="Billing, audit, and clinical operations stay inside a single surface for staff and platform admins."
-                />
-              </div>
-            </section>
           </div>
-        </section>
-      </div>
-    </main>
+        </div>
+      </section>
+
+      {/* Persona Grid */}
+      <section className="border-t bg-muted/30 py-24">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="mb-12 text-center">
+            <h2 className="text-3xl font-bold tracking-tight text-foreground">
+              Built for every role
+            </h2>
+            <p className="mx-auto mt-4 max-w-xl text-muted-foreground">
+              Specialized interfaces designed for each persona in your healthcare ecosystem
+            </p>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 auto-rows-[12rem]">
+            <PersonaCard 
+              name="Admin" 
+              description="Hospital administration, staff management, and operational oversight" 
+              Icon={Gear} 
+            />
+            <PersonaCard 
+              name="Provider" 
+              description="Clinical care workflows, patient management, and treatment planning" 
+              Icon={Stethoscope} 
+            />
+            <PersonaCard 
+              name="Facilities" 
+              description="Asset management, maintenance tracking, and resource allocation" 
+              Icon={Buildings} 
+            />
+            <PersonaCard 
+              name="Fulfillment" 
+              description="Inventory control, pharmacy management, and supply chain" 
+              Icon={Package} 
+            />
+          </div>
+        </div>
+      </section>
+
+      {/* Features */}
+      <section className="py-24">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="grid grid-cols-1 gap-8 md:grid-cols-3">
+            <FeatureCard
+              icon={<ShieldCheck className="size-6" />}
+              title="DPDP Compliant"
+              description="Built with Indian data protection regulations in mind. All patient data stays in India."
+            />
+            <FeatureCard
+              icon={<CalendarDots className="size-6" />}
+              title="ABDM Ready"
+              description="Integrated with Ayushman Bharat Digital Mission for seamless healthcare connectivity."
+            />
+            <FeatureCard
+              icon={<Buildings className="size-6" />}
+              title="Multi-tenant"
+              description="Single platform serving multiple hospitals with complete data isolation."
+            />
+          </div>
+        </div>
+      </section>
+
+      {/* Footer */}
+      <footer className="border-t py-12">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="flex flex-col items-center justify-between gap-4 sm:flex-row">
+            <div className="flex items-center gap-2">
+              <div className="flex size-8 items-center justify-center rounded-lg bg-primary text-primary-foreground font-semibold">
+                K
+              </div>
+              <span className="font-semibold">Khanect</span>
+            </div>
+            <p className="text-sm text-muted-foreground">
+              © 2025 Khanect Health. All rights reserved.
+            </p>
+          </div>
+        </div>
+      </footer>
+    </div>
   );
 }
 
-interface FeatureCardProps {
-  icon: ReactNode;
-  title: string;
-  description: string;
-}
-
-function FeatureCard({ icon, title, description }: FeatureCardProps) {
+function FeatureCard({ icon, title, description }: { icon: ReactNode; title: string; description: string }) {
   return (
-    <article className="rounded-3xl border border-border bg-background/80 p-5">
-      <div className="flex items-start gap-4">
-        <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-primary/10 text-primary">
+    <Card className="border-none shadow-none">
+      <CardContent className="pt-6">
+        <div className="mb-4 inline-flex items-center justify-center rounded-lg bg-primary/10 p-3 text-primary">
           {icon}
         </div>
-        <div>
-          <h2 className="text-base font-semibold">{title}</h2>
-          <p className="mt-1 text-sm leading-6 text-muted-foreground">{description}</p>
-        </div>
-      </div>
-    </article>
+        <CardTitle className="mb-2">{title}</CardTitle>
+        <CardDescription>{description}</CardDescription>
+      </CardContent>
+    </Card>
   );
 }

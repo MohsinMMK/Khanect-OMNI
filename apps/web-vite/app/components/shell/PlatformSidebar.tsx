@@ -1,8 +1,6 @@
 import { platformSidebarConfig } from "./platform-sidebar-config";
-import { SidebarShell } from "./SidebarShell";
+import { AppSidebar } from "./AppSidebar";
 
 export function PlatformSidebar() {
-  return (
-    <SidebarShell config={platformSidebarConfig} title="Platform" accountLabel="Super Admin" />
-  );
+  return <AppSidebar config={platformSidebarConfig} title="Platform" persona="admin" />;
 }

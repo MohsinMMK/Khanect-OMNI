@@ -12,19 +12,14 @@ export function AuthenticatedSkeleton() {
       {/* Sidebar skeleton */}
       <div className="w-[200px] shrink-0 bg-sidebar border-r border-sidebar-border" />
       {/* Content skeleton */}
-      <div className="flex-1 flex flex-col">
-        {/* TopNavBar skeleton */}
-        <div className="h-12 bg-sidebar/80 border-b border-sidebar-border" />
-        {/* Page content skeleton */}
-        <div className="p-4 pr-16 flex flex-col gap-4">
-          <Skeleton className="h-8 w-48" />
-          <Skeleton className="h-4 w-full" />
-          <Skeleton className="h-4 w-3/4" />
-          <div className="grid grid-cols-3 gap-4 mt-4">
-            <Skeleton className="h-32 rounded-2xl" />
-            <Skeleton className="h-32 rounded-2xl" />
-            <Skeleton className="h-32 rounded-2xl" />
-          </div>
+      <div className="flex-1 px-4 pr-16 pb-4 flex flex-col gap-4">
+        <Skeleton className="h-8 w-48" />
+        <Skeleton className="h-4 w-full" />
+        <Skeleton className="h-4 w-3/4" />
+        <div className="grid grid-cols-3 gap-4 mt-4">
+          <Skeleton className="h-32 rounded-2xl" />
+          <Skeleton className="h-32 rounded-2xl" />
+          <Skeleton className="h-32 rounded-2xl" />
         </div>
       </div>
     </div>
@@ -41,19 +36,15 @@ export function RoleLayoutSkeleton({ persona: _persona }: RoleLayoutSkeletonProp
     <div className="flex min-h-svh w-full">
       {/* Sidebar placeholder - non-pulsing */}
       <div className="w-[200px] shrink-0 bg-sidebar border-r border-sidebar-border" />
-      <div className="flex-1 flex flex-col">
-        {/* TopNavBar placeholder */}
-        <div className="h-12 bg-sidebar/80 border-b border-sidebar-border" />
-        {/* Content skeleton - animated */}
-        <div className="p-4 pr-16 flex flex-col gap-4 animate-pulse motion-reduce:animate-none">
-          <Skeleton className="h-8 w-48" />
-          <Skeleton className="h-4 w-full" />
-          <Skeleton className="h-4 w-3/4" />
-          <div className="grid grid-cols-3 gap-4 mt-4">
-            <Skeleton className="h-32 rounded-2xl" />
-            <Skeleton className="h-32 rounded-2xl" />
-            <Skeleton className="h-32 rounded-2xl" />
-          </div>
+      {/* Content skeleton - animated */}
+      <div className="flex-1 px-4 pr-16 pb-4 flex flex-col gap-4 animate-pulse motion-reduce:animate-none">
+        <Skeleton className="h-8 w-48" />
+        <Skeleton className="h-4 w-full" />
+        <Skeleton className="h-4 w-3/4" />
+        <div className="grid grid-cols-3 gap-4 mt-4">
+          <Skeleton className="h-32 rounded-2xl" />
+          <Skeleton className="h-32 rounded-2xl" />
+          <Skeleton className="h-32 rounded-2xl" />
         </div>
       </div>
     </div>

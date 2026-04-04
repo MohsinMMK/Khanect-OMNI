@@ -1,14 +1,19 @@
 import { createLazyFileRoute } from "@tanstack/react-router";
+import { ContentSkeleton } from "../components/shell/ContentSkeleton";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { scheduleWindowQueryOptions } from "@khanect/data-layer";
 import { createWebRuntime } from "../lib/data-layer/runtime";
-import { Calendar, Clock } from "@phosphor-icons/react";
+import { Calendar, Clock } from "@/components/icons/lucide";
 import { useMemo } from "react";
+import { Alert, AlertDescription } from "@khanect/ui";
+import { Badge } from "@khanect/ui";
+import { Card, CardContent } from "@khanect/ui";
 
 const webRuntime = createWebRuntime();
 
 export const Route = createLazyFileRoute("/_authenticated/_fulfillment/fulfillment/schedule")({
   component: FulfillmentSchedulePage,
+  pendingComponent: ContentSkeleton,
 });
 
 function formatTime(dateString: string): string {
@@ -31,7 +36,7 @@ function FulfillmentSchedulePage() {
   );
 
   return (
-    <div className="p-6 space-y-6">
+    <div className="flex flex-col gap-6 p-6">
       <div>
         <h1 className="text-2xl font-semibold tracking-tight">Fulfillment Schedule</h1>
         <p className="text-muted-foreground mt-1">
@@ -40,13 +45,14 @@ function FulfillmentSchedulePage() {
       </div>
 
       {scheduleResult?.warning && (
-        <div className="rounded-lg border border-warning/50 bg-warning/10 px-4 py-3 text-sm text-warning">
-          {scheduleResult.warning}
-        </div>
+        <Alert>
+          <AlertDescription>{scheduleResult.warning}</AlertDescription>
+        </Alert>
       )}
 
-      <div className="rounded-xl border bg-card p-6 shadow-sm">
-        <div className="flex items-center gap-2 mb-4">
+      <Card>
+        <CardContent className="p-6">
+        <div className="mb-4 flex items-center gap-2">
           <Calendar className="h-5 w-5 text-muted-foreground" />
           <h2 className="text-lg font-semibold">Today&apos;s Schedule</h2>
         </div>
@@ -56,7 +62,7 @@ function FulfillmentSchedulePage() {
         ) : (
           <div className="space-y-3">
             {scheduleResult?.events.map((event) => (
-              <div key={event.id} className="flex items-start gap-4 py-3 border-b last:border-0">
+              <div key={event.id} className="flex items-start gap-4 border-b py-3 last:border-0">
                 <div className="flex items-center gap-2 text-sm text-muted-foreground min-w-[100px]">
                   <Clock className="h-4 w-4" />
                   {formatTime(event.scheduledAt)}
@@ -69,24 +75,25 @@ function FulfillmentSchedulePage() {
                     {event.reason || "No reason provided"}
                   </p>
                 </div>
-                <span
-                  className={`inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium ${
+                <Badge
+                  variant={
                     event.status === "completed"
-                      ? "bg-green-100 text-green-700"
+                      ? "secondary"
                       : event.status === "cancelled"
-                        ? "bg-destructive/10 text-destructive"
+                        ? "destructive"
                         : event.status === "confirmed"
-                          ? "bg-primary/10 text-primary"
-                          : "bg-muted text-muted-foreground"
-                  }`}
+                          ? "default"
+                          : "outline"
+                  }
                 >
                   {event.status}
-                </span>
+                </Badge>
               </div>
             ))}
           </div>
         )}
-      </div>
+        </CardContent>
+      </Card>
     </div>
   );
 }

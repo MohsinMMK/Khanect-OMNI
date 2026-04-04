@@ -1,6 +1,6 @@
 import { providerSidebarConfig } from "./provider-sidebar-config";
-import { SidebarShell } from "./SidebarShell";
+import { AppSidebar } from "./AppSidebar";
 
 export function ProviderSidebar() {
-  return <SidebarShell config={providerSidebarConfig} title="Khanect" accountLabel="My Account" />;
+  return <AppSidebar config={providerSidebarConfig} title="Khanect" persona="provider" />;
 }

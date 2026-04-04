@@ -1,7 +1,12 @@
 import { useState, useEffect } from "react";
 import { Link, useNavigate, createLazyFileRoute } from "@tanstack/react-router";
-import { Eye, EyeSlash, CircleNotch } from "@phosphor-icons/react";
+import { Eye, EyeSlash, CircleNotch } from "@/components/icons/lucide";
 import * as v from "valibot";
+import { Alert, AlertDescription, AlertTitle } from "@khanect/ui";
+import { Button } from "@khanect/ui";
+import { Input } from "@khanect/ui";
+import { Label } from "@khanect/ui";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@khanect/ui";
 import { createSupabaseBrowserClient } from "../lib/supabase/client";
 
 // Simple Valibot schema for form validation
@@ -126,98 +131,92 @@ function SignupPage() {
         </p>
       </div>
 
-      {/* Error messages */}
       {serverError && (
-        <div className="rounded-lg border border-destructive/20 bg-destructive/10 p-3 text-sm text-destructive">
-          {serverError}
-        </div>
+        <Alert variant="destructive">
+          <AlertTitle>Sign-up failed</AlertTitle>
+          <AlertDescription>{serverError}</AlertDescription>
+        </Alert>
       )}
       {tenantsError && (
-        <div className="rounded-lg border border-destructive/20 bg-destructive/10 p-3 text-sm text-destructive">
-          {tenantsError}
-        </div>
+        <Alert variant="destructive">
+          <AlertTitle>Organization lookup failed</AlertTitle>
+          <AlertDescription>{tenantsError}</AlertDescription>
+        </Alert>
       )}
 
-      {/* Form */}
       <form onSubmit={handleSubmit} className="flex flex-col gap-4">
         <div className="flex flex-col gap-1.5">
-          <label htmlFor="fullName" className="text-xs text-muted-foreground">
-            Full Name
-          </label>
-          <input
+          <Label htmlFor="fullName">Full Name</Label>
+          <Input
             id="fullName"
             name="fullName"
             type="text"
             placeholder="eg. Dr. Jane Smith"
             autoComplete="name"
             required
-            className="flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-sm transition-colors file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
+            className="h-10"
           />
         </div>
 
         <div className="flex flex-col gap-1.5">
-          <label htmlFor="email" className="text-xs text-muted-foreground">
-            Email
-          </label>
-          <input
+          <Label htmlFor="email">Email</Label>
+          <Input
             id="email"
             name="email"
             type="email"
             placeholder="eg. john@hospital.com"
             autoComplete="email"
             required
-            className="flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-sm transition-colors file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
+            className="h-10"
           />
         </div>
 
         <div className="flex flex-col gap-1.5">
-          <label htmlFor="password" className="text-xs text-muted-foreground">
-            Password
-          </label>
+          <Label htmlFor="password">Password</Label>
           <div className="relative">
-            <input
+            <Input
               id="password"
               name="password"
               type={showPassword ? "text" : "password"}
               placeholder="Enter your password"
               autoComplete="new-password"
               required
-              className="flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-sm transition-colors file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 pr-10"
+              className="h-10 pr-10"
             />
-            <button
+            <Button
               type="button"
+              variant="ghost"
+              size="icon-sm"
               onClick={() => setShowPassword((v) => !v)}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+              className="absolute right-1 top-1/2 -translate-y-1/2"
               aria-label={showPassword ? "Hide password" : "Show password"}
             >
-              {showPassword ? <EyeSlash size={16} /> : <Eye size={16} />}
-            </button>
+              {showPassword ? <EyeSlash /> : <Eye />}
+            </Button>
           </div>
         </div>
 
         <div className="flex flex-col gap-1.5">
-          <label htmlFor="tenantId" className="text-xs text-muted-foreground">
-            Organization
-          </label>
+          <Label htmlFor="tenantId">Organization</Label>
           {tenantsLoading ? (
-            <div className="h-9 w-full rounded-md border border-input bg-muted animate-pulse" />
+            <div className="h-10 w-full animate-pulse rounded-lg bg-muted" />
           ) : (
-            <select
-              id="tenantId"
-              name="tenantId"
+            <Select
               value={selectedTenant}
-              onChange={(e) => setSelectedTenant(e.target.value)}
-              required
               disabled={!!tenantsError || tenants.length === 0}
-              className="flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
+              onValueChange={(value) => setSelectedTenant(value ?? "")}
             >
-              <option value="">Select organization</option>
-              {tenants.map((tenant) => (
-                <option key={tenant.id} value={tenant.id}>
-                  {tenant.name}
-                </option>
-              ))}
-            </select>
+              <SelectTrigger id="tenantId" className="h-10 w-full">
+                <SelectValue placeholder="Select organization" />
+              </SelectTrigger>
+              <SelectContent>
+                {tenants.map((tenant) => (
+                  <SelectItem key={tenant.id} value={tenant.id}>
+                    {tenant.name}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
           )}
           {!tenantsLoading && !tenantsError && tenants.length === 0 && (
             <p className="text-xs text-destructive">
@@ -226,20 +225,21 @@ function SignupPage() {
           )}
         </div>
 
-        <button
+        <Button
           type="submit"
           disabled={isSubmitting || tenantsLoading || !!tenantsError || tenants.length === 0}
-          className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 bg-primary text-primary-foreground shadow hover:bg-primary/90 h-9 px-4 py-2 mt-2 w-full"
+          size="lg"
+          className="mt-2 w-full"
         >
           {isSubmitting ? (
             <>
-              <CircleNotch className="animate-spin" size={16} />
+              <CircleNotch data-icon="inline-start" />
               Creating account…
             </>
           ) : (
             "Sign Up"
           )}
-        </button>
+        </Button>
       </form>
 
       <div className="relative">
@@ -256,7 +256,7 @@ function SignupPage() {
         <Link
           to={"/login" as any}
           search={{} as any}
-          className="font-semibold text-foreground hover:text-foreground/80 transition-colors"
+          className="font-medium text-foreground underline-offset-4 transition-colors hover:underline"
         >
           Log in
         </Link>

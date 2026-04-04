@@ -1,10 +1,11 @@
 import { Link, useRouterState, useNavigate } from "@tanstack/react-router";
-import { CaretDown } from "@phosphor-icons/react";
+import { CaretDown } from "@/components/icons/lucide";
 import { cn } from "@khanect/ui";
 import { PERSONA_CONFIG, getPageLabel } from "./route-labels";
+import type { PersonaType } from "./sidebar-config";
 
 interface AppBreadcrumbProps {
-  currentPersona: "admin" | "provider" | "facilities" | "fulfillment";
+  currentPersona: PersonaType;
 }
 
 export function AppBreadcrumb({ currentPersona }: AppBreadcrumbProps) {
@@ -15,8 +16,8 @@ export function AppBreadcrumb({ currentPersona }: AppBreadcrumbProps) {
   const pageLabel = getPageLabel(routeId);
 
   return (
-    <nav aria-label="breadcrumb" className="text-sidebar-foreground/80">
-      <ol className="flex items-center gap-2 text-sm">
+    <nav aria-label="breadcrumb" className="text-muted-foreground">
+      <ol className="flex items-center gap-1.5 text-xs">
         {/* Home crumb */}
         <li>
           <Link
@@ -45,7 +46,7 @@ export function AppBreadcrumb({ currentPersona }: AppBreadcrumbProps) {
             </button>
 
             {/* Dropdown menu */}
-            <div className="absolute left-0 top-full mt-1 hidden group-hover:block z-50 min-w-[160px] rounded-md border border-sidebar-border bg-sidebar p-1 shadow-lg">
+            <div className="absolute left-0 top-full mt-1 hidden group-hover:block z-50 min-w-[160px] rounded-md border bg-popover p-1 shadow-lg">
               {Object.entries(PERSONA_CONFIG).map(([key, cfg]) => (
                 <button
                   key={key}
@@ -54,8 +55,8 @@ export function AppBreadcrumb({ currentPersona }: AppBreadcrumbProps) {
                   className={cn(
                     "w-full text-left px-2 py-1.5 text-sm rounded-sm transition-colors",
                     key === currentPersona
-                      ? "text-foreground bg-accent/20"
-                      : "text-sidebar-foreground hover:bg-sidebar-accent",
+                      ? "text-foreground bg-accent"
+                      : "text-foreground hover:bg-accent",
                   )}
                 >
                   {cfg.label}

@@ -1,4 +1,4 @@
-import { CalendarCheck, Users, House } from "@phosphor-icons/react";
+import { CalendarCheck, Users, House } from "@/components/icons/lucide";
 import type { SharedSidebarConfig } from "./sidebar-config";
 
 export const providerSidebarConfig: SharedSidebarConfig = {

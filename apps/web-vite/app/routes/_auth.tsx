@@ -1,4 +1,5 @@
 import { createFileRoute, Outlet } from "@tanstack/react-router";
+import { Card } from "@khanect/ui";
 
 export const Route = createFileRoute("/_auth")({
   component: AuthLayout,
@@ -6,10 +7,10 @@ export const Route = createFileRoute("/_auth")({
 
 function AuthLayout() {
   return (
-    <div className="bg-background min-h-svh flex items-center justify-center p-4">
-      <div className="max-w-sm w-full rounded-3xl border border-border bg-card shadow-soft">
+    <div className="min-h-svh bg-background flex items-center justify-center p-4">
+      <Card className="w-full max-w-sm rounded-3xl py-0 shadow-sm">
         <Outlet />
-      </div>
+      </Card>
     </div>
   );
 }
