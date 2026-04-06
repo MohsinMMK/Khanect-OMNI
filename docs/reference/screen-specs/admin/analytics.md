@@ -2,27 +2,25 @@
 
 - Route: `/analytics`
 - Route group: `(dashboard)`
-- Wrapper file: `apps/web/src/app/(dashboard)/analytics/page.tsx`
-- Primary screen entry: route-level composition with `AnalyticsLayout` and analytics dashboard components
-- Layout shell: inherited `UniversalLayout persona="admin"` through `(dashboard)/layout.tsx`
+- Wrapper file: `apps/web-vite/app/routes/_authenticated._admin.analytics.lazy.tsx`
+- Primary screen entry: route-level composition with an executive summary wrapper plus `StatisticsReportsDashboard`
+- Layout shell: `AppShell persona="admin"`
 
 ## Purpose
 
-Admin analytics dashboard for high-level operational, occupancy, and financial summary views.
+Executive-insights surface for administrators. This route highlights the strongest financial, compliance, and operational movements, then links back into `/statistics` for detailed reporting.
 
 ## Supporting Components
 
-- `apps/web/src/components/shared/layout/AnalyticsLayout.tsx`
-- `apps/web/src/features/dashboard/components/analytics/DateRangeFilter.tsx`
-- `apps/web/src/features/dashboard/components/analytics/ExportTools.tsx`
-- `apps/web/src/features/dashboard/components/analytics/MetricCard.tsx`
-- `apps/web/src/features/dashboard/components/analytics/AnalyticsCharts.tsx`
+- `apps/web-vite/app/routes/_authenticated._admin.analytics.lazy.tsx`
+- `apps/web-vite/app/components/statistics/StatisticsReportsDashboard.tsx`
+- `apps/web-vite/app/lib/server/statistics-data.ts`
 
 ## Implementation Notes
 
-- this page is route-composed rather than feature-page owned
-- the route is not currently wired into `adminSidebarConfig`, so treat it as an admin utility page rather than a primary sidebar destination
-- `AnalyticsLayout` exposes tabs for `/analytics/occupancy`, `/analytics/financial`, and `/analytics/operational`, but those App Router pages do not currently exist
+- this page shares the same tenant-safe reporting contract as `/statistics`
+- the route remains a secondary admin destination focused on insight cards and executive framing rather than full report density
+- the page cross-links to `/statistics` for detailed drill-down work
 
 ## Related Docs
 

@@ -2,27 +2,28 @@
 
 - Route: `/statistics`
 - Route group: `(dashboard)`
-- Wrapper file: `apps/web/src/app/(dashboard)/statistics/page.tsx`
+- Wrapper file: `apps/web-vite/app/routes/_authenticated._admin.statistics.lazy.tsx`
 - Primary screen entry: route-level composition using:
-  - `apps/web/src/features/statistics/components/StatisticsControls.tsx`
-  - `apps/web/src/features/statistics/components/StatisticsActiveTab.tsx`
-  - `apps/web/src/features/statistics/lib/statistics-route-state.ts`
-- Layout shell: `UniversalLayout persona="admin"`
+  - `apps/web-vite/app/components/statistics/StatisticsReportsDashboard.tsx`
+  - `apps/web-vite/app/lib/server/statistics-data.ts`
+  - `apps/web-vite/app/lib/statistics/reporting-view-model.ts`
+- Layout shell: `AppShell persona="admin"`
 
 ## Purpose
 
-Admin reporting and analytics surface driven by route state and feature components rather than a single page-content wrapper.
+Tenant-scoped reporting hub for operational personas, department health, finance, and compliance. This route is the detailed admin reporting workspace and owns the denser chart/table experience.
 
 ## Key Dependencies
 
-- `apps/web/src/features/statistics/components/*`
-- `apps/web/src/components/shared/layout/AnalyticsLayout.tsx`
+- `apps/web-vite/app/components/statistics/*`
+- `@khanect/ui` chart, tabs, table, select, card, and alert primitives
 
 ## Implementation Notes
 
-- `/statistics` is live and documented here
-- `/analytics` is a separate admin route with overlapping intent but a different implementation path; see [`analytics.md`](./analytics.md)
-- KPI cards and charts should follow chart-token and semantic-token guidance rather than raw palette classes
+- `/statistics` is the primary admin reporting destination
+- `/analytics` consumes the same reporting contract but presents an executive-insights wrapper; see [`analytics.md`](./analytics.md)
+- filters currently support client-side persona/department slicing against the loaded reporting payload
+- KPI cards and charts follow semantic/chart token guidance rather than raw palette classes
 
 ## Related Docs
 

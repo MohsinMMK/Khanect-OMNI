@@ -233,10 +233,10 @@ export function createWebRuntime(): DataLayerRuntime {
       async getOverview() {
         const result = await getDashboardStatsServerFn();
         return {
-          patientCount: result.patientCount,
-          appointmentsTodayCount: result.appointmentsTodayCount,
-          staffCount: result.staffCount,
-          revenueThisMonth: result.revenueThisMonth ?? undefined,
+          patientCount: result.overview.patientCount,
+          appointmentsTodayCount: result.overview.appointmentsTodayCount,
+          staffCount: result.overview.staffCount,
+          revenueThisMonth: result.overview.revenueThisMonth ?? undefined,
         };
       },
     },
