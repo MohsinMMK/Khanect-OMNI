@@ -1,9 +1,9 @@
 # Platform Overview
 
 - Route: `/platform`
-- Route group: `(platform)`
-- Wrapper file: `apps/web/src/app/(platform)/platform/page.tsx`
-- Primary screen entry: `apps/web/src/features/platform-admin/pages/PlatformOverviewPage.tsx`
+- Route group: `_platform`
+- Wrapper file: `apps/web-vite/app/routes/_platform/platform/page.lazy.tsx`
+- Primary screen entry: `apps/web-vite/app/components/platform/pages/PlatformOverviewPage.tsx`
 - Layout shell: `PlatformLayout`
 
 ## Purpose
@@ -12,10 +12,10 @@ Top-level platform administration overview with hospital metrics and the hospita
 
 ## Supporting Components
 
-- `apps/web/src/features/platform-admin/components/PlatformStatsCards.tsx`
-- `apps/web/src/features/platform-admin/components/HospitalTable.tsx`
-- `apps/web/src/features/platform-admin/components/CreateHospitalDialog.tsx`
-- `apps/web/src/features/platform-admin/hooks/useHospitals.ts`
+- `apps/web-vite/app/components/platform/components/PlatformStatsCards.tsx`
+- `apps/web-vite/app/components/platform/components/HospitalTable.tsx`
+- `apps/web-vite/app/components/platform/components/CreateHospitalDialog.tsx`
+- `apps/web-vite/app/components/platform/hooks/useHospitals.ts`
 
 ## Implementation Notes
 

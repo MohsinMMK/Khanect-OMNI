@@ -1,10 +1,10 @@
 # Admin Settings
 
 - Route: `/settings`
-- Route group: `(dashboard)`
-- Wrapper file: `apps/web/src/app/(dashboard)/settings/page.tsx`
-- Primary screen entry: `apps/web/src/features/settings/pages/SettingsPageContent.tsx`
-- Layout shell: `UniversalLayout persona="admin"`
+- Route group: `_authenticated._admin`
+- Wrapper file: `apps/web-vite/app/routes/_authenticated._admin.settings.lazy.tsx`
+- Primary screen entry: `apps/web-vite/app/components/settings/SettingsPageContent.tsx`
+- Layout shell: `AdminSidebar` shell
 
 ## Purpose
 
@@ -12,13 +12,13 @@ Shared settings workspace for profile, notifications, security, and appearance, 
 
 ## Key Dependencies
 
-- `apps/web/src/features/settings/components/SettingsHeader.tsx`
-- `apps/web/src/features/settings/components/SettingsTabs.tsx`
-- `apps/web/src/features/settings/components/profile/*`
-- `apps/web/src/features/settings/components/notifications/*`
-- `apps/web/src/features/settings/components/security/*`
-- `apps/web/src/features/settings/components/appearance/*`
-- `apps/web/src/features/settings/hooks/useColorTheme.ts`
+- `apps/web-vite/app/components/settings/SettingsHeader.tsx`
+- `apps/web-vite/app/components/settings/SettingsTabs.tsx`
+- `apps/web-vite/app/components/settings/profile/*`
+- `apps/web-vite/app/components/settings/notifications/*`
+- `apps/web-vite/app/components/settings/security/*`
+- `apps/web-vite/app/components/settings/appearance/*`
+- `apps/web-vite/app/hooks/useColorTheme.ts`
 
 ## Implementation Notes
 

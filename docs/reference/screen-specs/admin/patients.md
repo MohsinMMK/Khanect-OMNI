@@ -3,17 +3,17 @@
 - Routes:
   - `/patients`
   - `/patients/new`
-  - `/patients/[id]`
-- Route group: `(dashboard)`
+  - `/patients/$id`
+- Route group: `_authenticated._admin`
 - Wrapper files:
-  - `apps/web/src/app/(dashboard)/patients/page.tsx`
-  - `apps/web/src/app/(dashboard)/patients/new/page.tsx`
-  - `apps/web/src/app/(dashboard)/patients/[id]/page.tsx`
+  - `apps/web-vite/app/routes/_authenticated._admin.patients.lazy.tsx`
+  - `apps/web-vite/app/routes/_authenticated._admin.patients.new.lazy.tsx`
+  - `apps/web-vite/app/routes/_authenticated._admin.patients.$id.lazy.tsx`
 - Primary screen entries:
-  - `apps/web/src/features/patients/pages/PatientsIndexPageContent.tsx`
-  - `apps/web/src/features/patients/pages/NewPatientPageContent.tsx`
-  - `apps/web/src/features/patients/pages/PatientDetailsPageContent.tsx`
-- Layout shell: `UniversalLayout persona="admin"`
+  - `apps/web-vite/app/components/patients/PatientsIndexPageContent.tsx`
+  - `apps/web-vite/app/components/patients/NewPatientPageContent.tsx`
+  - `apps/web-vite/app/components/patients/PatientDetailsPageContent.tsx`
+- Layout shell: `AdminSidebar` shell
 
 ## Purpose
 
@@ -25,19 +25,19 @@ Admin patient workspace covering list management, patient registration, and deta
 | --- | --- | --- |
 | `/patients` | `PatientsIndexPageContent` | list and search surface |
 | `/patients/new` | `NewPatientPageContent` | intake and registration |
-| `/patients/[id]` | `PatientDetailsPageContent` | detailed patient view |
+| `/patients/$id` | `PatientDetailsPageContent` | detailed patient view |
 
 ## Key Dependencies
 
-- `apps/web/src/features/patients/components/PatientHeader.tsx`
-- `apps/web/src/features/patients/components/sidebar/*`
-- `apps/web/src/features/patients/components/clinical/*`
-- `apps/web/src/features/patients/components/visit/*`
+- `apps/web-vite/app/components/patients/PatientHeader.tsx`
+- `apps/web-vite/app/components/patients/sidebar/*`
+- `apps/web-vite/app/components/patients/clinical/*`
+- `apps/web-vite/app/components/patients/visit/*`
 
 ## Implementation Notes
 
 - this is one of the clearer feature-owned page-content areas in the app
-- both admin and provider patient routes reuse the same `patients/pages/*` screens
+- both admin and provider patient routes reuse the same `patients/*` screens
 - right drawer availability comes from the shell, but the patient docs should not assume it is part of the primary patient workflow
 
 ## Related Docs

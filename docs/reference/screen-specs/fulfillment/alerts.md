@@ -1,8 +1,8 @@
 # Fulfillment Alerts
 
 - Route: `/alerts`
-- Route group: `(fulfillment)`
-- Wrapper file: `apps/web/src/app/(fulfillment)/alerts/page.tsx`
+- Route group: `_authenticated._fulfillment`
+- Wrapper file: `apps/web-vite/app/routes/_authenticated._fulfillment/alerts/index.lazy.tsx`
 - Primary screen entry: inline route composition using `InventoryAlerts`
 - Layout shell: `UniversalLayout persona="fulfillment"`
 

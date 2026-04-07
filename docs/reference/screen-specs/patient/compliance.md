@@ -32,7 +32,7 @@ Each card has:
 ## Key Dependencies
 
 - `expo-router` - Navigation
-- `lucide-react-native` - Icons (Shield, Database, Activity, ChevronLeft)
+- `@phosphor-icons/react` - Icons (Shield, Database, Activity, CaretLeft)
 - `react-native-safe-area-context` - SafeAreaView
 - `../stores/authStore` - User data (patient_id)
 - `../lib/compliance/service` - `getPatientComplianceSummary`, `ComplianceSummary`

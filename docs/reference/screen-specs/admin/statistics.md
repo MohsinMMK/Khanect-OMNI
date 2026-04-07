@@ -1,7 +1,7 @@
 # Admin Statistics
 
 - Route: `/statistics`
-- Route group: `(dashboard)`
+- Route group: `_authenticated._admin`
 - Wrapper file: `apps/web-vite/app/routes/_authenticated._admin.statistics.lazy.tsx`
 - Primary screen entry: route-level composition using:
   - `apps/web-vite/app/components/statistics/StatisticsReportsDashboard.tsx`

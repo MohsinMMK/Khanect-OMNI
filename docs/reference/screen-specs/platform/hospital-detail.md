@@ -1,9 +1,9 @@
 # Platform Hospital Detail
 
 - Route: `/platform/hospitals/[id]`
-- Route group: `(platform)`
-- Wrapper file: `apps/web/src/app/(platform)/platform/hospitals/[id]/page.tsx`
-- Primary screen entry: `apps/web/src/features/platform-admin/pages/HospitalDetailPage.tsx`
+- Route group: `_platform`
+- Wrapper file: `apps/web-vite/app/routes/_platform/platform/hospitals/$id/page.lazy.tsx`
+- Primary screen entry: `apps/web-vite/app/components/platform/pages/HospitalDetailPage.tsx`
 - Layout shell: `PlatformLayout`
 
 ## Purpose
@@ -12,9 +12,9 @@ Detail route for a single hospital, including hospital status and user listing.
 
 ## Supporting Components
 
-- `apps/web/src/features/platform-admin/components/HospitalStatusBadge.tsx`
-- `apps/web/src/features/platform-admin/components/UserTable.tsx`
-- `apps/web/src/lib/trpc/client.ts`
+- `apps/web-vite/app/components/platform/components/HospitalStatusBadge.tsx`
+- `apps/web-vite/app/components/platform/components/UserTable.tsx`
+- `apps/web-vite/app/lib/trpc/client.ts`
 
 ## Implementation Notes
 

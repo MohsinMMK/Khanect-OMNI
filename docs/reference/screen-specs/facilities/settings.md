@@ -1,9 +1,9 @@
 # Facilities Settings
 
 - Route: `/facilities/settings`
-- Route group: `(facilities)`
-- Wrapper file: `apps/web/src/app/(facilities)/facilities/settings/page.tsx`
-- Primary screen entry: `apps/web/src/features/settings/pages/SettingsPageContent.tsx`
+- Route group: `_authenticated._facilities`
+- Wrapper file: `apps/web-vite/app/routes/_authenticated._facilities/facilities/settings/index.lazy.tsx`
+- Primary screen entry: `apps/web-vite/app/components/settings/pages/SettingsPageContent.tsx`
 - Layout shell: `UniversalLayout persona="facilities"`
 
 ## Purpose

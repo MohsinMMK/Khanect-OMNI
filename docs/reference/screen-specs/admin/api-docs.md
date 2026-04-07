@@ -1,10 +1,10 @@
 # Admin API Docs
 
 - Route: `/api-docs`
-- Route group: `(dashboard)`
-- Wrapper file: `apps/web/src/app/(dashboard)/api-docs/page.tsx`
+- Route group: `_authenticated._admin`
+- Wrapper file: `apps/web-vite/app/routes/_authenticated._admin.api-docs.lazy.tsx`
 - Primary screen entry: same file; inline OpenAPI and tRPC reference surface
-- Layout shell: page wraps `UniversalLayout persona="admin"` directly
+- Layout shell: page wraps `AdminSidebar` shell directly
 
 ## Purpose
 
@@ -12,17 +12,17 @@ Admin-facing API documentation page with a static OpenAPI preview and a lightwei
 
 ## Key Dependencies
 
-- `apps/web/src/app/api/health/route.ts`
-- `apps/web/src/app/api/ai/chat/route.ts`
-- `apps/web/src/app/api/trpc/[trpc]/route.ts`
-- `apps/web/src/components/shared/layout/UniversalLayout.tsx`
-- `apps/web/src/components/ui/tabs.tsx`
+- `services/backend/` API health endpoints
+- `services/backend/agent/` AI service endpoints
+- `packages/api-client/` tRPC router
+- `apps/web-vite/app/components/shell/AdminSidebar.tsx`
+- `@khanect/ui/components/tabs`
 
 ## Implementation Notes
 
-- this page is an implementation exception because it wraps `UniversalLayout` inside the page file
+- this page is an implementation exception because it wraps the admin shell inside the page file
 - the displayed OpenAPI document is hardcoded in the route file, not generated from backend contracts
-- the tRPC section currently prints `apps/web/src/server/trpc/router/` as the router location, but the live router file is `apps/web/src/server/trpc/router.ts`
+- the tRPC section currently references `packages/api-client/src/` as the router location
 
 ## Related Docs
 

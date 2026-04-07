@@ -4,7 +4,7 @@ Use these rules whenever `docs/reference/` and the live frontend disagree.
 
 ## Authority Order
 
-1. live implementation in `apps/web/src/app`, `apps/web/src/components/shared/layout`, and `apps/web/src/features`
+1. live implementation in `apps/web-vite/app`, `apps/web-vite/app/components`, and `apps/web-vite/app/lib`
 2. verified inventories in `docs/reference/reference-map/`
 3. screen behavior docs in `docs/reference/screen-specs/`
 4. shared UI rules in the rest of `docs/reference/`
@@ -14,9 +14,11 @@ Use these rules whenever `docs/reference/` and the live frontend disagree.
 
 | Layer | Owns |
 | --- | --- |
-| `apps/web/src/app` | route tree, route wrappers, route-group layouts |
-| `apps/web/src/components/shared/layout` | shell composition, sidebars, top nav, right drawer |
-| `apps/web/src/features` | primary screen implementations, page-content files, feature ownership |
+| `apps/web-vite/app/routes` | route tree, route wrappers, route-group layouts (TanStack Router) |
+| `apps/web-vite/app/components/shell` | shell composition, sidebars, top nav (`AdminSidebar`, `ProviderSidebar`, etc.) |
+| `apps/web-vite/app/components/*/index.ts` | primary screen implementations, page-content files |
+| `apps/web-vite/app/lib/server-fns` | server functions using `createServerFn` |
+| `apps/web-vite/app/lib/auth` | authentication logic, route guards, OpenFGA client |
 | `docs/reference/reference-map` | verified navigation between routes, features, and shell files |
 | `docs/reference/screen-specs` | screen behavior and UX notes tied to live files |
 | `.planning/codebase` | broader architecture, conventions, testing, concerns |
@@ -24,7 +26,7 @@ Use these rules whenever `docs/reference/` and the live frontend disagree.
 ## Practical Rules
 
 - If a screen doc and the route wrapper disagree, trust the route wrapper.
-- If a shell note and `UniversalLayout.tsx` disagree, trust `UniversalLayout.tsx`.
+- If a shell note and the actual sidebar component disagree, trust the component.
 - If a design rule is not present in code or guardrails, mark it as guidance instead of fact.
 - If a route exists without a screen-spec doc, record the gap explicitly instead of guessing.
 
@@ -36,6 +38,14 @@ When changing frontend docs:
 2. update `reference-map/` if the route, feature, or shell map changed
 3. update the relevant persona screen doc
 4. update cross-cutting docs only if the shared rule actually changed
+
+## TanStack Router Conventions
+
+- Routes use file-based routing with `.lazy.tsx` suffix for automatic code splitting
+- Layout routes use underscore prefix (`_layout.tsx`)
+- Route groups use underscore prefix (`_authenticated._admin.tsx`)
+- Route parameters use `$` prefix (`patients.$id.tsx`)
+- Index routes use `index.tsx` in their folder
 
 ## Related Files
 

@@ -1,12 +1,12 @@
 # Provider Dashboard
 
 - Route: `/provider`
-- Route group: `(provider)`
-- Wrapper file: `apps/web/src/app/(provider)/provider/page.tsx`
+- Route group: `_authenticated._provider`
+- Wrapper file: `apps/web-vite/app/routes/_authenticated._provider/provider/index.lazy.tsx`
 - Primary screen entries:
-  - `apps/web/src/features/dashboard/components/ClinicalWorklistPanel.tsx`
-  - `apps/web/src/features/provider/components/TaskStream.tsx`
-  - `apps/web/src/features/provider/components/SmartAlerts.tsx`
+  - `apps/web-vite/app/components/dashboard/components/ClinicalWorklistPanel.tsx`
+  - `apps/web-vite/app/components/provider/components/TaskStream.tsx`
+  - `apps/web-vite/app/components/provider/components/SmartAlerts.tsx`
 - Layout shell: `UniversalLayout persona="provider"`
 
 ## Purpose

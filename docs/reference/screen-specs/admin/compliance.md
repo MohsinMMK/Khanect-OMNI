@@ -1,10 +1,10 @@
 # Admin Compliance
 
 - Route: `/compliance`
-- Route group: `(dashboard)`
-- Wrapper file: `apps/web/src/app/(dashboard)/compliance/page.tsx`
-- Primary screen entry: `apps/web/src/features/compliance/components/ComplianceDashboard.tsx`
-- Layout shell: page wraps `UniversalLayout persona="admin"` directly
+- Route group: `_authenticated._admin`
+- Wrapper file: `apps/web-vite/app/routes/_authenticated._admin.compliance.lazy.tsx`
+- Primary screen entry: `apps/web-vite/app/components/compliance/ComplianceDashboard.tsx`
+- Layout shell: page wraps `AdminSidebar` shell directly
 
 ## Purpose
 
@@ -12,12 +12,12 @@ Admin compliance dashboard for DPDP, ABDM, consent, and related compliance monit
 
 ## Key Dependencies
 
-- `apps/web/src/features/compliance/components/ComplianceDashboard.tsx`
-- `apps/web/src/features/compliance/components/*`
+- `apps/web-vite/app/components/compliance/ComplianceDashboard.tsx`
+- `apps/web-vite/app/components/compliance/*`
 
 ## Implementation Notes
 
-- this page is an implementation exception because it wraps `UniversalLayout` in the page file instead of relying solely on `(dashboard)/layout.tsx`
+- this page is an implementation exception because it wraps the admin shell in the page file instead of relying solely on the layout route
 - treat the wrapper as authoritative until the route is normalized to the standard layout pattern
 - compliance UI already participates in the semantic-token cleanup and should not use hardcoded Tailwind accent palettes
 

@@ -1,6 +1,6 @@
 # UI Reference
 
-This folder is the UI-first reference surface for the live `apps/web` frontend.
+This folder is the UI-first reference surface for the live `apps/web-vite` frontend and mobile apps.
 
 Use it to move quickly between:
 
@@ -26,6 +26,8 @@ For broader architecture, testing, and technical concerns, use `.planning/codeba
 | I need accessibility guidance | [`accessibility/README.md`](./accessibility/README.md) |
 | I need one-page constants | [`INDEX.md`](./INDEX.md) |
 | I need mobile app notes | [`mobile/README.md`](./mobile/README.md) |
+| I need data-layer patterns | [`data-layer/README.md`](./data-layer/README.md) |
+| I need server function patterns | [`server-functions/README.md`](./server-functions/README.md) |
 
 ## Folder Map
 
@@ -41,6 +43,8 @@ For broader architecture, testing, and technical concerns, use `.planning/codeba
 | `accessibility/` | keyboard, contrast, screen-reader, and motion-preference guidance |
 | `frontend-patterns/` | frontend conventions that shape UI composition |
 | `mobile/` | supplementary notes for the Expo mobile apps |
+| `data-layer/` | TanStack Query hooks, caching, data fetching patterns |
+| `server-functions/` | TanStack Start server functions, middleware patterns |
 | `08-design-system-quick-reference.md` | compact web design-system cheatsheet |
 | `10-shadcn-compliance.md` | shadcn and Base UI conventions |
 
@@ -48,15 +52,23 @@ For broader architecture, testing, and technical concerns, use `.planning/codeba
 
 Open code first when the docs and implementation differ.
 
-Primary code anchors:
+### Web-Vite Primary Code Anchors:
 
-- `apps/web/src/app/layout.tsx`
-- `apps/web/src/app/**/page.tsx`
-- `apps/web/src/components/shared/layout/UniversalLayout.tsx`
-- `apps/web/src/components/shared/layout/RightSidebarDrawer.tsx`
-- `apps/web/src/components/shared/layout/sidebar-config.ts`
-- `apps/web/src/app/globals.css`
-- `apps/web/src/features/**`
+- `apps/web-vite/app/routes/__root.tsx` - Root layout
+- `apps/web-vite/app/routes/*.tsx` - Route definitions
+- `apps/web-vite/app/components/shell/` - Sidebar and shell components
+- `apps/web-vite/app/components/shell/sidebar-config.ts` - Navigation links
+- `apps/web-vite/app/lib/server-fns/` - Server functions
+- `apps/web-vite/app/lib/auth/` - Authentication logic
+- `apps/web-vite/src/globals.css` - Global styles and CSS variables
+
+### Mobile Primary Code Anchors:
+
+- `apps/mobile-patient/src/app/` - Patient app screens
+- `apps/mobile-staff/src/app/` - Staff app screens
+- `apps/mobile-*/src/components/` - Shared mobile components
+- `apps/mobile-*/src/lib/api.ts` - tRPC client
+- `apps/mobile-*/src/db/` - WatermelonDB schema and repositories
 
 Then use this folder in this order:
 
@@ -72,7 +84,7 @@ This folder covers frontend UI reference only.
 - For auth workflows and incidents: `docs/auth/`
 - For security controls: `docs/security/`
 - For operational runbooks: `docs/operations/`
-- For scoped implementation work: `docs/plans/`
+- For API documentation: `docs/api/`
 
 ## Maintenance Rule
 

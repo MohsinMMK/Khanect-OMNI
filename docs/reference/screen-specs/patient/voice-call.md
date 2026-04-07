@@ -38,7 +38,7 @@ AI voice assistant interface for patients. Handles voice connection, session sta
 ## Key Dependencies
 
 - `expo-router` - Navigation
-- `lucide-react-native` - Icons (Phone, Mic, MicOff, RefreshCw, Users, AlertCircle)
+- `@phosphor-icons/react` - Icons (Phone, Microphone, MicrophoneSlash, ArrowsClockwise, Users, WarningCircle)
 - `react-native-safe-area-context` - SafeAreaView
 - `../contexts/VoiceContext` - `useVoice` hook
 - `../lib/analytics/voice` - `voiceAnalytics`

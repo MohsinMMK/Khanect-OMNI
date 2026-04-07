@@ -1,9 +1,9 @@
 # Fulfillment Schedule
 
 - Route: `/fulfillment/schedule`
-- Route group: `(fulfillment)`
-- Wrapper file: `apps/web/src/app/(fulfillment)/fulfillment/schedule/page.tsx`
-- Primary screen entry: `apps/web/src/features/schedule/pages/SchedulePageContent.tsx`
+- Route group: `_authenticated._fulfillment`
+- Wrapper file: `apps/web-vite/app/routes/_authenticated._fulfillment/fulfillment/schedule/index.lazy.tsx`
+- Primary screen entry: `apps/web-vite/app/components/schedule/pages/SchedulePageContent.tsx`
 - Layout shell: `UniversalLayout persona="fulfillment"`
 
 ## Purpose

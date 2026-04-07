@@ -15,11 +15,33 @@ Use this folder to navigate the live frontend by route, feature, and shell behav
 
 This folder is the bridge between:
 
-- live implementation in `apps/web/src/app` and `apps/web/src/features`
+- live implementation in `apps/web-vite/app/routes` and `apps/web-vite/app/components`
 - UI rules in `docs/reference/`
 - broader architecture docs in `.planning/codebase/`
 
 It is intentionally code-backed and inventory-heavy. If a detail is not verified from source, it should not be stated here as fact.
+
+## TanStack Router File-Based Routing
+
+The web-vite app uses TanStack Router with file-based routing:
+
+- Routes are defined by files in `apps/web-vite/app/routes/`
+- `.lazy.tsx` suffix enables automatic code splitting
+- Underscore prefix (`_`) creates layout routes
+- Dollar sign (`$`) creates route parameters
+
+Example route file structure:
+```
+routes/
+├── __root.tsx              # Root layout with html/head/body
+├── _auth.tsx               # Auth group layout
+├── _auth.login.lazy.tsx    # /login route
+├── _auth.signup.lazy.tsx   # /signup route
+├── _authenticated.tsx      # Authenticated group layout
+├── _authenticated._admin.tsx           # Admin persona layout
+├── _authenticated._admin.dashboard.lazy.tsx   # /dashboard
+└── _authenticated._admin.patients.index.lazy.tsx  # /patients
+```
 
 ## Related Docs
 

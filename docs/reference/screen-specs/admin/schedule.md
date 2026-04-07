@@ -1,10 +1,10 @@
 # Admin Schedule
 
 - Route: `/schedule`
-- Route group: `(dashboard)`
-- Wrapper file: `apps/web/src/app/(dashboard)/schedule/page.tsx`
-- Primary screen entry: `apps/web/src/features/schedule/pages/SchedulePageContent.tsx`
-- Layout shell: `UniversalLayout persona="admin"`
+- Route group: `_authenticated._admin`
+- Wrapper file: `apps/web-vite/app/routes/_authenticated._admin.schedule.lazy.tsx`
+- Primary screen entry: `apps/web-vite/app/components/schedule/SchedulePageContent.tsx`
+- Layout shell: `AdminSidebar` shell
 
 ## Purpose
 
@@ -12,15 +12,15 @@ Shared schedule workspace reused across multiple personas, with the admin route 
 
 ## Key Dependencies
 
-- `apps/web/src/features/schedule/components/ScheduleHeader.tsx`
-- `apps/web/src/features/schedule/components/DayTimelineView.tsx`
-- `apps/web/src/features/schedule/components/WeekTimelineView.tsx`
-- `apps/web/src/features/schedule/components/MonthTimelineView.tsx`
-- `apps/web/src/features/schedule/components/CurrentTimeIndicator.tsx`
+- `apps/web-vite/app/components/schedule/ScheduleHeader.tsx`
+- `apps/web-vite/app/components/schedule/DayTimelineView.tsx`
+- `apps/web-vite/app/components/schedule/WeekTimelineView.tsx`
+- `apps/web-vite/app/components/schedule/MonthTimelineView.tsx`
+- `apps/web-vite/app/components/schedule/CurrentTimeIndicator.tsx`
 
 ## Implementation Notes
 
-- `UniversalLayout` applies special overflow handling to `/schedule`
+- the admin shell applies special overflow handling to `/schedule`
 - this route uses the same `SchedulePageContent` component reused by provider, facilities, and fulfillment schedule pages
 - schedule cards and statuses now follow semantic and chart-token guidance documented elsewhere in `docs/reference`
 

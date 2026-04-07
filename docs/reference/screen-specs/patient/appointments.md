@@ -35,7 +35,7 @@ Displays patient's appointment history with upcoming and past sections. Allows b
 
 - `expo-router` - Navigation
 - `date-fns` - Date formatting
-- `lucide-react-native` - Icons (Plus, Calendar, Clock, ChevronRight)
+- `@phosphor-icons/react` - Icons (Plus, Calendar, Clock, CaretRight)
 - `react-native-safe-area-context` - SafeAreaView
 - `../../lib/api` - `fetchScheduleEvents`, `ScheduleEvent`, `ScheduleEventStatus`
 

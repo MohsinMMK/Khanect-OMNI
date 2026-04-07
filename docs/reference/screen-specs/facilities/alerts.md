@@ -1,8 +1,8 @@
 # Facilities Alerts
 
 - Route: `/facilities/alerts`
-- Route group: `(facilities)`
-- Wrapper file: `apps/web/src/app/(facilities)/facilities/alerts/page.tsx`
+- Route group: `_authenticated._facilities`
+- Wrapper file: `apps/web-vite/app/routes/_authenticated._facilities/facilities/alerts/index.lazy.tsx`
 - Primary screen entry: inline route component with `PriorityAlert`
 - Layout shell: `UniversalLayout persona="facilities"`
 

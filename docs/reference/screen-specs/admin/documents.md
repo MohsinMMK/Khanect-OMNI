@@ -1,10 +1,10 @@
 # Admin Documents
 
 - Route: `/documents`
-- Route group: `(dashboard)`
-- Wrapper file: `apps/web/src/app/(dashboard)/documents/page.tsx`
-- Primary screen entry: `apps/web/src/features/documents/components/DocumentsPage.tsx`
-- Layout shell: `UniversalLayout persona="admin"`
+- Route group: `_authenticated._admin`
+- Wrapper file: `apps/web-vite/app/routes/_authenticated._admin.documents.lazy.tsx`
+- Primary screen entry: `apps/web-vite/app/components/documents/DocumentsPage.tsx`
+- Layout shell: `AdminSidebar` shell
 
 ## Purpose
 

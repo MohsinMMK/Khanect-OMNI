@@ -28,7 +28,7 @@ Emergency assistance screen triggered from voice call. Provides quick access to 
 ## Key Dependencies
 
 - `expo-router` - Navigation
-- `lucide-react-native` - Icons (Phone, MapPin, ArrowLeft, Siren)
+- `@phosphor-icons/react` - Icons (Phone, MapPin, ArrowLeft, Siren)
 - `expo-haptics` - Haptic feedback
 - `react-native` - Linking (for tel: URLs)
 - `react-native-safe-area-context` - SafeAreaView

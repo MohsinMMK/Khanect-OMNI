@@ -27,7 +27,7 @@ Displays patient notifications and messages from the healthcare system.
 
 ## Key Dependencies
 
-- `lucide-react-native` - Icons (Bell)
+- `@phosphor-icons/react` - Icons (Bell)
 - `react-native-safe-area-context` - SafeAreaView
 - `../../lib/api` - `fetchNotifications`, `NotificationMessage`
 

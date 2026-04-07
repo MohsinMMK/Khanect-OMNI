@@ -1,10 +1,10 @@
 # Admin Billing
 
 - Route: `/billing`
-- Route group: `(dashboard)`
-- Wrapper file: `apps/web/src/app/(dashboard)/billing/page.tsx`
-- Primary screen entry: `apps/web/src/features/billing/components/BillingPage.tsx`
-- Layout shell: `UniversalLayout persona="admin"`
+- Route group: `_authenticated._admin`
+- Wrapper file: `apps/web-vite/app/routes/_authenticated._admin.billing.lazy.tsx`
+- Primary screen entry: `apps/web-vite/app/components/billing/BillingPage.tsx`
+- Layout shell: `AdminSidebar` shell
 
 ## Purpose
 
@@ -12,11 +12,11 @@ Admin billing workspace for invoice review, revenue summaries, and transaction t
 
 ## Key Dependencies
 
-- `apps/web/src/features/billing/components/BillingStatCard.tsx`
-- `apps/web/src/features/billing/components/InvoiceTable.tsx`
-- `apps/web/src/features/billing/components/RevenueDonut.tsx`
-- `apps/web/src/features/billing/components/LatestTransactions.tsx`
-- `apps/web/src/features/billing/components/WaitingBills.tsx`
+- `apps/web-vite/app/components/billing/BillingStatCard.tsx`
+- `apps/web-vite/app/components/billing/InvoiceTable.tsx`
+- `apps/web-vite/app/components/billing/RevenueDonut.tsx`
+- `apps/web-vite/app/components/billing/LatestTransactions.tsx`
+- `apps/web-vite/app/components/billing/WaitingBills.tsx`
 
 ## Implementation Notes
 

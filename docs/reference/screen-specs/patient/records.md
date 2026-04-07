@@ -40,7 +40,7 @@ Displays patient's medical records with AI-generated clinical summary and catego
 
 - `expo-router` - Navigation
 - `date-fns` - Date formatting
-- `lucide-react-native` - Icons (Plus, ChevronRight)
+- `@phosphor-icons/react` - Icons (Plus, CaretRight)
 - `react-native-safe-area-context` - SafeAreaView
 - `../../lib/api` - `fetchMedicalRecords`, `fetchPatientClinicalSummary`
 - `../../lib/clinical-summary` - `loadClinicalSummaryCardState`, `resolvePatientRecordId`

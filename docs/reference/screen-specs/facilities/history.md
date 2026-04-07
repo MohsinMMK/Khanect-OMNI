@@ -1,8 +1,8 @@
 # Facilities History
 
 - Route: `/facilities/history`
-- Route group: `(facilities)`
-- Wrapper file: `apps/web/src/app/(facilities)/facilities/history/page.tsx`
+- Route group: `_authenticated._facilities`
+- Wrapper file: `apps/web-vite/app/routes/_authenticated._facilities/facilities/history/index.lazy.tsx`
 - Primary screen entry: inline route component with `MOCK_HISTORY`
 - Layout shell: `UniversalLayout persona="facilities"`
 

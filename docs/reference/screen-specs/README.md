@@ -10,33 +10,33 @@ Use this folder after you already know the route, feature, or shell file from [`
 
 | Persona/family | Route group | Primary routes | Shell | Sidebar source | Current coverage |
 | --- | --- | --- | --- | --- | --- |
-| `admin` | `(dashboard)` | `/dashboard`, `/staff`, `/schedule`, `/patients`, `/billing`, `/documents`, `/statistics`, `/settings`, `/compliance`, `/analytics`, `/api-docs`, `/ai-assistant` | `UniversalLayout persona="admin"` | `adminSidebarConfig` | covered |
-| `provider` | `(provider)` | `/provider`, `/provider/patients`, `/provider/schedule`, `/provider/settings` | `UniversalLayout persona="provider"` | `providerSidebarConfig` | covered |
-| `facilities` | `(facilities)` | `/facilities`, `/facilities/schedule`, `/facilities/map`, `/facilities/history`, `/facilities/alerts`, `/facilities/settings` | `UniversalLayout persona="facilities"` | `facilitiesSidebarConfig` | covered |
-| `fulfillment` | `(fulfillment)` | `/fulfillment`, `/queue`, `/inventory`, `/alerts`, `/fulfillment/schedule`, `/fulfillment/settings` | `UniversalLayout persona="fulfillment"` | `fulfillmentSidebarConfig` | covered |
-| `platform` | `(platform)` | `/platform`, `/platform/hospitals`, `/platform/users`, `/platform/settings` | `PlatformLayout` | platform-specific sidebar | covered |
+| `admin` | `_authenticated._admin` | `/dashboard`, `/staff`, `/schedule`, `/patients`, `/billing`, `/documents`, `/statistics`, `/settings`, `/compliance`, `/analytics`, `/api-docs`, `/ai-assistant` | `AdminSidebar` + persona layout | `adminSidebarConfig` | covered |
+| `provider` | `_authenticated._provider` | `/provider`, `/provider/patients`, `/provider/schedule`, `/provider/settings` | `ProviderSidebar` + persona layout | `providerSidebarConfig` | covered |
+| `facilities` | `_authenticated._facilities` | `/facilities`, `/facilities/schedule`, `/facilities/map`, `/facilities/history`, `/facilities/alerts`, `/facilities/settings` | `FacilitiesSidebar` + persona layout | `facilitiesSidebarConfig` | covered |
+| `fulfillment` | `_authenticated._fulfillment` | `/fulfillment`, `/fulfillment/queue`, `/fulfillment/inventory`, `/fulfillment/alerts`, `/fulfillment/schedule`, `/fulfillment/settings` | `FulfillmentSidebar` + persona layout | `fulfillmentSidebarConfig` | covered |
+| `platform` | `_platform` | `/platform`, `/platform/hospitals`, `/platform/users`, `/platform/settings` | `PlatformSidebar` + platform layout | platform-specific sidebar | covered |
 
 ### Mobile Personas
 
 | Persona | App | Primary screens | Navigation | Shell | Current coverage |
 | --- | --- | --- | --- | --- | --- |
-| `patient` | mobile-patient | Home, Appointments, Records, Messages, Profile, Booking, Billing, Compliance, Voice Call, Emergency | Tab bar (5 tabs) + Stack | `SafeAreaView` + custom tab layout | covered |
-| `staff` | mobile-staff | Rounds, Tasks, Schedule, Scan, Alerts, Patient Detail | Tab bar (5 tabs) + Stack | `SafeAreaView` + custom tab layout | covered |
+| `patient` | mobile-patient | Home, Appointments, Records, Profile, Booking, Billing, Compliance, Voice Call, Emergency | Tab bar (5 tabs) + Stack | `patient-screen-shell` | covered |
+| `staff` | mobile-staff | Rounds, Tasks, Schedule, Scan, Alerts, Patient Detail | Tab bar (5 tabs) + Stack | `staff-screen-shell` | covered |
 
 ## Route Group Mapping
 
-### Web Routes
+### Web Routes (TanStack Router)
 
 | Route group | Screen-spec home |
 | --- | --- |
-| `(dashboard)` | [`admin/`](./admin/) |
-| `(provider)` | [`provider/`](./provider/) |
-| `(facilities)` | [`facilities/`](./facilities/) |
-| `(fulfillment)` | [`fulfillment/`](./fulfillment/) |
-| `(platform)` | [`platform/`](./platform/) |
-| root and `(auth)` | tracked in [`../reference-map/routes.md`](../reference-map/routes.md) |
+| `_authenticated._admin` | [`admin/`](./admin/) |
+| `_authenticated._provider` | [`provider/`](./provider/) |
+| `_authenticated._facilities` | [`facilities/`](./facilities/) |
+| `_authenticated._fulfillment` | [`fulfillment/`](./fulfillment/) |
+| `_platform` | [`platform/`](./platform/) |
+| root and `_auth` | tracked in [`../reference-map/routes.md`](../reference-map/routes.md) |
 
-### Mobile Routes
+### Mobile Routes (Expo Router)
 
 | App | Screen-spec home |
 | --- | --- |
@@ -47,18 +47,17 @@ Use this folder after you already know the route, feature, or shell file from [`
 
 ### Web Shells
 
-- `UniversalLayout` is the standard shell for admin, provider, facilities, and fulfillment.
-- `RightSidebarDrawer` is the shared right-rail system, but it is currently rendered only for admin and provider inside `UniversalLayout`.
-- `PlatformLayout` is a separate shell family and should not be described as a normal persona variant of `UniversalLayout`.
-- auth and public screens are route docs, not persona docs.
+- Persona-based shells use dedicated sidebar components: `AdminSidebar`, `ProviderSidebar`, `FacilitiesSidebar`, `FulfillmentSidebar`, `PlatformSidebar`
+- Layout routes handle shell composition in `apps/web-vite/app/routes/_authenticated._*.tsx`
+- `RightSidebar` is the shared right-rail system (384px width)
+- auth and public screens are route docs, not persona docs
 
 ### Mobile Shells
 
-- All mobile screens use `SafeAreaView` from `react-native-safe-area-context` for safe area handling.
-- Tab screens are wrapped in `(tabs)/_layout.tsx` using Expo Router's `Tabs` component.
-- Non-tab screens (modals, detail views) use stack navigation.
-- Mobile screens use NativeWind (Tailwind-style classes) for styling.
-- Platform-specific handling (iOS/Android differences) is documented per-screen.
+- All mobile screens use `patient-screen-shell` or `staff-screen-shell` wrappers
+- Tab screens are wrapped in `(tabs)/_layout.tsx` using Expo Router's native tabs
+- Non-tab screens (modals, detail views) use stack navigation
+- Mobile screens use NativeWind (Tailwind-style classes) for styling
 
 ## What Each Screen Doc Must Contain
 
@@ -68,8 +67,8 @@ Every web screen doc should identify:
 
 - route
 - route group
-- wrapper file
-- primary page-content or component file
+- wrapper file (e.g., `apps/web-vite/app/routes/_authenticated._admin.dashboard.lazy.tsx`)
+- primary component file
 - owning feature
 - layout shell
 - navigation source when relevant
@@ -85,16 +84,39 @@ Every mobile screen doc should identify:
 - layout file (tab layout or stack navigator)
 - navigation type (`tabs`, `stack`, `modal`)
 - owning feature
-- platform considerations (iOS/Android differences, safe areas)
-- native module usage (if any)
-- implementation notes for live exceptions or gaps
+- platform considerations
+- implementation notes
 
-If a route is still implemented inline at the page file, say so directly instead of pretending there is a deeper page-content file.
+## File Structure Patterns
+
+### Web-Vite (TanStack Router)
+
+```
+app/routes/
+├── _authenticated._admin.dashboard.lazy.tsx      # /dashboard
+├── _authenticated._admin.patients.index.lazy.tsx # /patients
+├── _authenticated._admin.patients.$id.lazy.tsx   # /patients/:id
+└── ...
+```
+
+### Mobile (Expo Router)
+
+```
+src/app/
+├── _layout.tsx           # Root layout with auth
+├── (tabs)/
+│   ├── _layout.tsx       # Tab bar configuration
+│   ├── index.tsx         # Home screen
+│   ├── appointments.tsx  # Appointments tab
+│   └── ...
+├── booking.tsx           # Modal screen
+└── voice-call.tsx        # Modal screen
+```
 
 ## Current Coverage Priorities
 
 - keep the admin utility routes in sync when `/analytics`, `/api-docs`, or `/ai-assistant` change
-- document new admin routes as soon as they land instead of letting the route inventory drift again
+- document new routes as soon as they land instead of letting the route inventory drift
 
 ## Open A Persona Folder
 
@@ -117,4 +139,4 @@ For routes that do not belong to these persona folders yet, start in [`../refere
 
 - See [`mobile-shared.md`](./mobile-shared.md) for shared mobile patterns and conventions
 - See `patient/components/tab-bar.md` and `staff/components/tab-bar.md` for tab navigation details
-- Mobile screens use NativeWind for styling - see the [mobile web runtime runbook](../../operations/mobile-web-runtime.md) for configuration details
+- Mobile screens use NativeWind for styling

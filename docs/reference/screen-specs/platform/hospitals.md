@@ -1,9 +1,9 @@
 # Platform Hospitals
 
 - Route: `/platform/hospitals`
-- Route group: `(platform)`
-- Wrapper file: `apps/web/src/app/(platform)/platform/hospitals/page.tsx`
-- Primary screen entry: `apps/web/src/features/platform-admin/pages/HospitalsPage.tsx`
+- Route group: `_platform`
+- Wrapper file: `apps/web-vite/app/routes/_platform/platform/hospitals/page.lazy.tsx`
+- Primary screen entry: `apps/web-vite/app/components/platform/pages/HospitalsPage.tsx`
 - Layout shell: `PlatformLayout`
 
 ## Purpose
@@ -12,9 +12,9 @@ Dedicated hospitals management route within platform admin.
 
 ## Supporting Components
 
-- `apps/web/src/features/platform-admin/components/HospitalTable.tsx`
-- `apps/web/src/features/platform-admin/components/CreateHospitalDialog.tsx`
-- `apps/web/src/features/platform-admin/hooks/useHospitals.ts`
+- `apps/web-vite/app/components/platform/components/HospitalTable.tsx`
+- `apps/web-vite/app/components/platform/components/CreateHospitalDialog.tsx`
+- `apps/web-vite/app/components/platform/hooks/useHospitals.ts`
 
 ## Related Docs
 

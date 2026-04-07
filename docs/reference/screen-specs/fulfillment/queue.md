@@ -1,9 +1,9 @@
 # Fulfillment Queue
 
 - Route: `/queue`
-- Route group: `(fulfillment)`
-- Wrapper file: `apps/web/src/app/(fulfillment)/queue/page.tsx`
-- Primary screen entry: `apps/web/src/features/fulfillment/components/ServiceQueue.tsx`
+- Route group: `_authenticated._fulfillment`
+- Wrapper file: `apps/web-vite/app/routes/_authenticated._fulfillment/queue/index.lazy.tsx`
+- Primary screen entry: `apps/web-vite/app/components/fulfillment/components/ServiceQueue.tsx`
 - Layout shell: `UniversalLayout persona="fulfillment"`
 
 ## Purpose

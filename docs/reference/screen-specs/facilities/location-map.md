@@ -1,8 +1,8 @@
 # Facilities Location Map
 
 - Route: `/facilities/map`
-- Route group: `(facilities)`
-- Wrapper file: `apps/web/src/app/(facilities)/facilities/map/page.tsx`
+- Route group: `_authenticated._facilities`
+- Wrapper file: `apps/web-vite/app/routes/_authenticated._facilities/facilities/map/index.lazy.tsx`
 - Primary screen entry: inline route component with `MapPin` placeholder state
 - Layout shell: `UniversalLayout persona="facilities"`
 

@@ -27,7 +27,7 @@ Primary landing surface for patients after authentication. Provides quick action
 ## Key Dependencies
 
 - `expo-router` - Navigation (`useRouter`)
-- `lucide-react-native` - Icons (Calendar, FileText, Pill, Stethoscope, Clock, MapPin, Lightbulb)
+- `@phosphor-icons/react` - Icons (Calendar, FileText, Pill, Stethoscope, Clock, MapPin, Lightbulb)
 - `react-native-safe-area-context` - SafeAreaView
 - `../../stores/authStore` - User data
 - `../../components/voice/VoiceButton` - Voice assistant FAB

@@ -1,7 +1,7 @@
 # Admin Analytics
 
 - Route: `/analytics`
-- Route group: `(dashboard)`
+- Route group: `_authenticated._admin`
 - Wrapper file: `apps/web-vite/app/routes/_authenticated._admin.analytics.lazy.tsx`
 - Primary screen entry: route-level composition with an executive summary wrapper plus `StatisticsReportsDashboard`
 - Layout shell: `AppShell persona="admin"`

@@ -32,7 +32,7 @@ Displays patient's billing summary, current balance, and invoice history.
 ## Key Dependencies
 
 - `expo-router` - Navigation
-- `lucide-react-native` - Icons (CreditCard, ChevronLeft, Receipt)
+- `@phosphor-icons/react` - Icons (CreditCard, CaretLeft, Receipt)
 - `react-native-safe-area-context` - SafeAreaView
 - `../stores/authStore` - User data (patient_id)
 - `../lib/billing/service` - `getPatientBillingSummary`, `BillingSummary`, `Invoice`

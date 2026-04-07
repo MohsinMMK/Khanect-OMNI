@@ -21,81 +21,89 @@ These routes are intentionally tracked here instead of under `screen-specs/`.
 | `/login` | `(auth)` | `apps/web-vite/app/routes/_auth.login.lazy.tsx` | same file, backed by Supabase browser auth | auth | `reference-only` |
 | `/signup` | `(auth)` | `apps/web-vite/app/routes/_auth.signup.lazy.tsx` | same file, backed by Supabase browser auth and tenant lookup | auth | `reference-only` |
 | `/consent/[id]` | `(auth)` | `apps/web-vite/app/routes/_auth.consent.$id.lazy.tsx` | patient consent approval route | patients | `reference-only` |
+| `/unauthorized` | `(auth)` | `apps/web-vite/app/routes/_auth.unauthorized.tsx` | unauthorized access page | auth | `reference-only` |
 
 ## Admin Routes
 
-Route-group shell: `apps/web/src/app/(dashboard)/layout.tsx`
+Route-group shell: `apps/web-vite/app/routes/_authenticated._admin.tsx`
 
 | Route | Group | Wrapper file | Primary screen entry | Owner | Docs |
 | --- | --- | --- | --- | --- | --- |
-| `/dashboard` | `(dashboard)` | `apps/web/src/app/(dashboard)/dashboard/page.tsx` | `DashboardPageClient` + `StatsBentoCards` | dashboard | [`covered`](../screen-specs/admin/dashboard.md) |
-| `/staff` | `(dashboard)` | `apps/web/src/app/(dashboard)/staff/page.tsx` | `apps/web/src/features/staff/components/StaffPageContent.tsx` | staff | [`covered`](../screen-specs/admin/staff.md) |
-| `/schedule` | `(dashboard)` | `apps/web/src/app/(dashboard)/schedule/page.tsx` | `apps/web/src/features/schedule/pages/SchedulePageContent.tsx` | schedule | [`covered`](../screen-specs/admin/schedule.md) |
-| `/patients` | `(dashboard)` | `apps/web/src/app/(dashboard)/patients/page.tsx` | `apps/web/src/features/patients/pages/PatientsIndexPageContent.tsx` | patients | [`covered`](../screen-specs/admin/patients.md) |
-| `/patients/new` | `(dashboard)` | `apps/web/src/app/(dashboard)/patients/new/page.tsx` | `apps/web/src/features/patients/pages/NewPatientPageContent.tsx` | patients | [`covered`](../screen-specs/admin/patients.md) |
-| `/patients/[id]` | `(dashboard)` | `apps/web/src/app/(dashboard)/patients/[id]/page.tsx` | `apps/web/src/features/patients/pages/PatientDetailsPageContent.tsx` | patients | [`covered`](../screen-specs/admin/patients.md) |
-| `/statistics` | `(dashboard)` | `apps/web/src/app/(dashboard)/statistics/page.tsx` | route-level composition with `StatisticsControls` and `StatisticsActiveTab` | statistics | [`covered`](../screen-specs/admin/statistics.md) |
-| `/billing` | `(dashboard)` | `apps/web/src/app/(dashboard)/billing/page.tsx` | `apps/web/src/features/billing/components/BillingPage.tsx` | billing | [`covered`](../screen-specs/admin/billing.md) |
-| `/documents` | `(dashboard)` | `apps/web/src/app/(dashboard)/documents/page.tsx` | `apps/web/src/features/documents/components/DocumentsPage.tsx` | documents | [`covered`](../screen-specs/admin/documents.md) |
-| `/settings` | `(dashboard)` | `apps/web/src/app/(dashboard)/settings/page.tsx` | `apps/web/src/features/settings/pages/SettingsPageContent.tsx` | settings | [`covered`](../screen-specs/admin/settings.md) |
-| `/compliance` | `(dashboard)` | `apps/web/src/app/(dashboard)/compliance/page.tsx` | `apps/web/src/features/compliance/components/ComplianceDashboard.tsx` | compliance | [`covered`](../screen-specs/admin/compliance.md) |
-| `/analytics` | `(dashboard)` | `apps/web/src/app/(dashboard)/analytics/page.tsx` | route-level composition with analytics dashboard components | dashboard | [`covered`](../screen-specs/admin/analytics.md) |
-| `/api-docs` | `(dashboard)` | `apps/web/src/app/(dashboard)/api-docs/page.tsx` | same file, inline admin surface | dashboard | [`covered`](../screen-specs/admin/api-docs.md) |
-| `/ai-assistant` | `(dashboard)` | `apps/web/src/app/(dashboard)/ai-assistant/page.tsx` | same file, inline admin surface | dashboard | [`covered`](../screen-specs/admin/ai-assistant.md) |
+| `/dashboard` | `_admin` | `apps/web-vite/app/routes/_authenticated._admin.dashboard.lazy.tsx` | `DashboardPage` with `StatsBentoCards` | dashboard | [`covered`](../screen-specs/admin/dashboard.md) |
+| `/staff` | `_admin` | `apps/web-vite/app/routes/_authenticated._admin.staff.lazy.tsx` | `StaffPageContent` with data table | staff | [`covered`](../screen-specs/admin/staff.md) |
+| `/schedule` | `_admin` | `apps/web-vite/app/routes/_authenticated._admin.schedule.lazy.tsx` | `SchedulePageContent` with calendar | schedule | [`covered`](../screen-specs/admin/schedule.md) |
+| `/patients` | `_admin` | `apps/web-vite/app/routes/_authenticated._admin.patients.index.lazy.tsx` | `PatientsIndexPage` with data table | patients | [`covered`](../screen-specs/admin/patients.md) |
+| `/patients/new` | `_admin` | `apps/web-vite/app/routes/_authenticated._admin.patients.new.lazy.tsx` | `NewPatientPage` with form | patients | [`covered`](../screen-specs/admin/patients.md) |
+| `/patients/$id` | `_admin` | `apps/web-vite/app/routes/_authenticated._admin.patients.$id.lazy.tsx` | `PatientDetailPage` with tabs | patients | [`covered`](../screen-specs/admin/patients.md) |
+| `/statistics` | `_admin` | `apps/web-vite/app/routes/_authenticated._admin.statistics.lazy.tsx` | `StatisticsPage` with controls and tabs | statistics | [`covered`](../screen-specs/admin/statistics.md) |
+| `/billing` | `_admin` | `apps/web-vite/app/routes/_authenticated._admin.billing.lazy.tsx` | `BillingPage` with table and stats | billing | [`covered`](../screen-specs/admin/billing.md) |
+| `/documents` | `_admin` | `apps/web-vite/app/routes/_authenticated._admin.documents.lazy.tsx` | `DocumentsPage` with file management | documents | [`covered`](../screen-specs/admin/documents.md) |
+| `/settings` | `_admin` | `apps/web-vite/app/routes/_authenticated._admin.settings.lazy.tsx` | `SettingsPage` with configuration | settings | [`covered`](../screen-specs/admin/settings.md) |
+| `/compliance` | `_admin` | `apps/web-vite/app/routes/_authenticated._admin.compliance.lazy.tsx` | `ComplianceDashboard` with DPDP checks | compliance | [`covered`](../screen-specs/admin/compliance.md) |
+| `/analytics` | `_admin` | `apps/web-vite/app/routes/_authenticated._admin.analytics.lazy.tsx` | `AnalyticsPage` with charts | dashboard | [`covered`](../screen-specs/admin/analytics.md) |
+| `/api-docs` | `_admin` | `apps/web-vite/app/routes/_authenticated._admin.api-docs.lazy.tsx` | API documentation surface | dashboard | [`covered`](../screen-specs/admin/api-docs.md) |
+| `/ai-assistant` | `_admin` | `apps/web-vite/app/routes/_authenticated._admin.ai-assistant.lazy.tsx` | AI chat interface with streaming | dashboard | [`covered`](../screen-specs/admin/ai-assistant.md) |
 
 ## Provider Routes
 
-Route-group shell: `apps/web/src/app/(provider)/layout.tsx`
+Route-group shell: `apps/web-vite/app/routes/_authenticated._provider.tsx`
 
 | Route | Group | Wrapper file | Primary screen entry | Owner | Docs |
 | --- | --- | --- | --- | --- | --- |
-| `/provider` | `(provider)` | `apps/web/src/app/(provider)/provider/page.tsx` | same file, composed from provider and dashboard components | provider | [`covered`](../screen-specs/provider/dashboard.md) |
-| `/provider/patients` | `(provider)` | `apps/web/src/app/(provider)/provider/patients/page.tsx` | `apps/web/src/features/patients/pages/PatientsIndexPageContent.tsx` | patients | [`covered`](../screen-specs/provider/patients.md) |
-| `/provider/patients/[id]` | `(provider)` | `apps/web/src/app/(provider)/provider/patients/[id]/page.tsx` | `apps/web/src/features/patients/pages/PatientDetailsPageContent.tsx` | patients | [`covered`](../screen-specs/provider/patients.md) |
-| `/provider/schedule` | `(provider)` | `apps/web/src/app/(provider)/provider/schedule/page.tsx` | `apps/web/src/features/schedule/pages/SchedulePageContent.tsx` | schedule | [`covered`](../screen-specs/provider/schedule.md) |
-| `/provider/settings` | `(provider)` | `apps/web/src/app/(provider)/provider/settings/page.tsx` | `apps/web/src/features/settings/pages/SettingsPageContent.tsx` | settings | [`covered`](../screen-specs/provider/settings.md) |
+| `/provider` | `_provider` | `apps/web-vite/app/routes/_authenticated._provider.index.lazy.tsx` | `ProviderDashboard` with patient overview | provider | [`covered`](../screen-specs/provider/dashboard.md) |
+| `/provider/patients` | `_provider` | `apps/web-vite/app/routes/_authenticated._provider.patients.index.lazy.tsx` | `PatientsIndexPage` with provider view | patients | [`covered`](../screen-specs/provider/patients.md) |
+| `/provider/patients/$id` | `_provider` | `apps/web-vite/app/routes/_authenticated._provider.patients.$id.lazy.tsx` | `PatientDetailPage` with clinical focus | patients | [`covered`](../screen-specs/provider/patients.md) |
+| `/provider/schedule` | `_provider` | `apps/web-vite/app/routes/_authenticated._provider.schedule.lazy.tsx` | `SchedulePage` with provider calendar | schedule | [`covered`](../screen-specs/provider/schedule.md) |
+| `/provider/settings` | `_provider` | `apps/web-vite/app/routes/_authenticated._provider.settings.lazy.tsx` | `SettingsPage` with provider preferences | settings | [`covered`](../screen-specs/provider/settings.md) |
 
 ## Facilities Routes
 
-Route-group shell: `apps/web/src/app/(facilities)/layout.tsx`
+Route-group shell: `apps/web-vite/app/routes/_authenticated._facilities.tsx`
 
 | Route | Group | Wrapper file | Primary screen entry | Owner | Docs |
 | --- | --- | --- | --- | --- | --- |
-| `/facilities` | `(facilities)` | `apps/web/src/app/(facilities)/facilities/page.tsx` | same file, composed from `JobStream` and `PriorityAlert` | facilities | [`covered`](../screen-specs/facilities/my-jobs.md) |
-| `/facilities/schedule` | `(facilities)` | `apps/web/src/app/(facilities)/facilities/schedule/page.tsx` | `apps/web/src/features/schedule/pages/SchedulePageContent.tsx` | schedule | [`covered`](../screen-specs/facilities/schedule.md) |
-| `/facilities/map` | `(facilities)` | `apps/web/src/app/(facilities)/facilities/map/page.tsx` | same file, inline map surface | facilities | [`covered`](../screen-specs/facilities/location-map.md) |
-| `/facilities/history` | `(facilities)` | `apps/web/src/app/(facilities)/facilities/history/page.tsx` | same file, inline history surface | facilities | [`covered`](../screen-specs/facilities/history.md) |
-| `/facilities/alerts` | `(facilities)` | `apps/web/src/app/(facilities)/facilities/alerts/page.tsx` | same file with `PriorityAlert` | facilities | [`covered`](../screen-specs/facilities/alerts.md) |
-| `/facilities/settings` | `(facilities)` | `apps/web/src/app/(facilities)/facilities/settings/page.tsx` | `apps/web/src/features/settings/pages/SettingsPageContent.tsx` | settings | [`covered`](../screen-specs/facilities/settings.md) |
+| `/facilities` | `_facilities` | `apps/web-vite/app/routes/_authenticated._facilities.index.lazy.tsx` | `FacilitiesHome` with job stream and alerts | facilities | [`covered`](../screen-specs/facilities/my-jobs.md) |
+| `/facilities/schedule` | `_facilities` | `apps/web-vite/app/routes/_authenticated._facilities.schedule.lazy.tsx` | `SchedulePage` with facilities view | schedule | [`covered`](../screen-specs/facilities/schedule.md) |
+| `/facilities/map` | `_facilities` | `apps/web-vite/app/routes/_authenticated._facilities.map.lazy.tsx` | `LocationMap` with facility locations | facilities | [`covered`](../screen-specs/facilities/location-map.md) |
+| `/facilities/history` | `_facilities` | `apps/web-vite/app/routes/_authenticated._facilities.history.lazy.tsx` | `HistoryPage` with job history | facilities | [`covered`](../screen-specs/facilities/history.md) |
+| `/facilities/alerts` | `_facilities` | `apps/web-vite/app/routes/_authenticated._facilities.alerts.lazy.tsx` | `AlertsPage` with priority alerts | facilities | [`covered`](../screen-specs/facilities/alerts.md) |
+| `/facilities/settings` | `_facilities` | `apps/web-vite/app/routes/_authenticated._facilities.settings.lazy.tsx` | `SettingsPage` with facilities config | settings | [`covered`](../screen-specs/facilities/settings.md) |
 
 ## Fulfillment Routes
 
-Route-group shell: `apps/web/src/app/(fulfillment)/layout.tsx`
+Route-group shell: `apps/web-vite/app/routes/_authenticated._fulfillment.tsx`
 
 | Route | Group | Wrapper file | Primary screen entry | Owner | Docs |
 | --- | --- | --- | --- | --- | --- |
-| `/fulfillment` | `(fulfillment)` | `apps/web/src/app/(fulfillment)/fulfillment/page.tsx` | `apps/web/src/features/fulfillment/components/KanbanBoard.tsx` | fulfillment | [`covered`](../screen-specs/fulfillment/fulfillment-board.md) |
-| `/queue` | `(fulfillment)` | `apps/web/src/app/(fulfillment)/queue/page.tsx` | `apps/web/src/features/fulfillment/components/ServiceQueue.tsx` | fulfillment | [`covered`](../screen-specs/fulfillment/queue.md) |
-| `/inventory` | `(fulfillment)` | `apps/web/src/app/(fulfillment)/inventory/page.tsx` | `apps/web/src/features/fulfillment/components/InventoryAlerts.tsx` | fulfillment | [`covered`](../screen-specs/fulfillment/inventory.md) |
-| `/alerts` | `(fulfillment)` | `apps/web/src/app/(fulfillment)/alerts/page.tsx` | `apps/web/src/features/fulfillment/components/InventoryAlerts.tsx` | fulfillment | [`covered`](../screen-specs/fulfillment/alerts.md) |
-| `/fulfillment/schedule` | `(fulfillment)` | `apps/web/src/app/(fulfillment)/fulfillment/schedule/page.tsx` | `apps/web/src/features/schedule/pages/SchedulePageContent.tsx` | schedule | [`covered`](../screen-specs/fulfillment/schedule.md) |
-| `/fulfillment/settings` | `(fulfillment)` | `apps/web/src/app/(fulfillment)/fulfillment/settings/page.tsx` | `apps/web/src/features/settings/pages/SettingsPageContent.tsx` | settings | [`covered`](../screen-specs/fulfillment/settings.md) |
+| `/fulfillment` | `_fulfillment` | `apps/web-vite/app/routes/_authenticated._fulfillment.index.lazy.tsx` | `FulfillmentBoard` with Kanban view | fulfillment | [`covered`](../screen-specs/fulfillment/fulfillment-board.md) |
+| `/fulfillment/queue` | `_fulfillment` | `apps/web-vite/app/routes/_authenticated._fulfillment.queue.lazy.tsx` | `ServiceQueue` with order management | fulfillment | [`covered`](../screen-specs/fulfillment/queue.md) |
+| `/fulfillment/inventory` | `_fulfillment` | `apps/web-vite/app/routes/_authenticated._fulfillment.inventory.lazy.tsx` | `InventoryPage` with stock alerts | fulfillment | [`covered`](../screen-specs/fulfillment/inventory.md) |
+| `/fulfillment/alerts` | `_fulfillment` | `apps/web-vite/app/routes/_authenticated._fulfillment.alerts.lazy.tsx` | `AlertsPage` with inventory alerts | fulfillment | [`covered`](../screen-specs/fulfillment/alerts.md) |
+| `/fulfillment/schedule` | `_fulfillment` | `apps/web-vite/app/routes/_authenticated._fulfillment.schedule.lazy.tsx` | `SchedulePage` with fulfillment calendar | schedule | [`covered`](../screen-specs/fulfillment/schedule.md) |
+| `/fulfillment/settings` | `_fulfillment` | `apps/web-vite/app/routes/_authenticated._fulfillment.settings.lazy.tsx` | `SettingsPage` with fulfillment config | settings | [`covered`](../screen-specs/fulfillment/settings.md) |
 
 ## Platform Routes
 
-Route-group shell: `apps/web/src/app/(platform)/layout.tsx`
+Route-group shell: `apps/web-vite/app/routes/_platform.tsx`
 
 | Route | Group | Wrapper file | Primary screen entry | Owner | Docs |
 | --- | --- | --- | --- | --- | --- |
-| `/platform` | `(platform)` | `apps/web/src/app/(platform)/platform/page.tsx` | `apps/web/src/features/platform-admin/pages/PlatformOverviewPage.tsx` | platform-admin | [`covered`](../screen-specs/platform/overview.md) |
-| `/platform/hospitals` | `(platform)` | `apps/web/src/app/(platform)/platform/hospitals/page.tsx` | `apps/web/src/features/platform-admin/pages/HospitalsPage.tsx` | platform-admin | [`covered`](../screen-specs/platform/hospitals.md) |
-| `/platform/hospitals/[id]` | `(platform)` | `apps/web/src/app/(platform)/platform/hospitals/[id]/page.tsx` | `apps/web/src/features/platform-admin/pages/HospitalDetailPage.tsx` | platform-admin | [`covered`](../screen-specs/platform/hospital-detail.md) |
-| `/platform/users` | `(platform)` | `apps/web/src/app/(platform)/platform/users/page.tsx` | `apps/web/src/features/platform-admin/pages/UsersPage.tsx` | platform-admin | [`covered`](../screen-specs/platform/users.md) |
-| `/platform/settings` | `(platform)` | `apps/web/src/app/(platform)/platform/settings/page.tsx` | `apps/web/src/features/platform-admin/pages/PlatformSettingsPage.tsx` | platform-admin | [`covered`](../screen-specs/platform/settings.md) |
+| `/platform` | `_platform` | `apps/web-vite/app/routes/_platform.index.lazy.tsx` | `PlatformOverview` with hospital stats | platform-admin | [`covered`](../screen-specs/platform/overview.md) |
+| `/platform/hospitals` | `_platform` | `apps/web-vite/app/routes/_platform.hospitals.index.lazy.tsx` | `HospitalsPage` with hospital list | platform-admin | [`covered`](../screen-specs/platform/hospitals.md) |
+| `/platform/hospitals/$id` | `_platform` | `apps/web-vite/app/routes/_platform.hospitals.$id.lazy.tsx` | `HospitalDetailPage` with management | platform-admin | [`covered`](../screen-specs/platform/hospital-detail.md) |
+| `/platform/users` | `_platform` | `apps/web-vite/app/routes/_platform.users.lazy.tsx` | `UsersPage` with cross-tenant users | platform-admin | [`covered`](../screen-specs/platform/users.md) |
+| `/platform/settings` | `_platform` | `apps/web-vite/app/routes/_platform.settings.lazy.tsx` | `PlatformSettings` with global config | platform-admin | [`covered`](../screen-specs/platform/settings.md) |
 
-## Live Implementation Notes
+## Voice Routes
 
-- Admin, provider, facilities, and fulfillment routes are grouped by persona, but only some pages delegate to dedicated `features/*/pages/*PageContent.tsx` files.
-- Platform routes are fully page-backed from `features/platform-admin/pages/*`, but they use a separate layout path from the persona shells.
-- `sidebar-config.ts` currently exposes admin links for `/education`, `/articles`, and `/chats`, but there are no matching App Router pages under `apps/web/src/app`.
-- Some admin pages inside `(dashboard)` also wrap `UniversalLayout` directly in the page file. Those should be treated as implementation exceptions, not the standard shell model.
+| Route | Group | Wrapper file | Primary screen entry | Owner | Docs |
+| --- | --- | --- | --- | --- | --- |
+| `/voice` | `_authenticated` | `apps/web-vite/app/routes/_authenticated.voice.lazy.tsx` | `VoicePage` with LiveKit integration | voice | `missing` |
+
+## Implementation Notes
+
+- All routes use **TanStack Router file-based routing** with `.lazy.tsx` suffix for code splitting
+- Route groups use underscore prefix (`_auth`, `_authenticated`, `_admin`, etc.) for layout organization
+- Persona-based shells are defined in layout routes (`_authenticated._admin.tsx`, etc.)
+- Components are colocated in `apps/web-vite/app/components/` by feature (not in separate `features/` folder)
+- Server functions are in `apps/web-vite/app/lib/server-fns/` using `createServerFn`

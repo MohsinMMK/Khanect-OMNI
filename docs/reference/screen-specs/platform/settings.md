@@ -1,9 +1,9 @@
 # Platform Settings
 
 - Route: `/platform/settings`
-- Route group: `(platform)`
-- Wrapper file: `apps/web/src/app/(platform)/platform/settings/page.tsx`
-- Primary screen entry: `apps/web/src/features/platform-admin/pages/PlatformSettingsPage.tsx`
+- Route group: `_platform`
+- Wrapper file: `apps/web-vite/app/routes/_platform/platform/settings/page.lazy.tsx`
+- Primary screen entry: `apps/web-vite/app/components/platform/pages/PlatformSettingsPage.tsx`
 - Layout shell: `PlatformLayout`
 
 ## Purpose
