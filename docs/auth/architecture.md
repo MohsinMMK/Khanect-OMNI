@@ -49,6 +49,26 @@ Web data access uses TanStack Start server functions plus cookie-aware Supabase 
 - [`apps/web-vite/app/lib/server-fns/middleware/authorization.ts`](../../apps/web-vite/app/lib/server-fns/middleware/authorization.ts) adds optional OpenFGA checks for route/server-function authorization.
 - [`apps/web-vite/app/lib/data-layer/runtime.ts`](../../apps/web-vite/app/lib/data-layer/runtime.ts) adapts the shared `@khanect/data-layer` hooks to these server functions.
 
+### Cross-Origin Auth (JWT Interceptor)
+
+Since the web app runs on `localhost:3000` (or `omni.khanect.com`) while Supabase Auth is on `db.khanect.com`, cookies are not sent cross-origin. To solve this, we use a **JWT Interceptor** pattern:
+
+1. **Client-side**: [`jwtInterceptorMiddleware`](../../apps/web-vite/app/lib/server-fns/middleware/jwt-interceptor.ts) runs before each server function call and injects the Supabase JWT into the `Authorization` header.
+2. **Server-side**: [`tenantFunctionMiddleware`](../../apps/web-vite/app/lib/server-fns/middleware/tenant-context.ts) validates the JWT and resolves tenant context.
+
+**Usage in server functions:**
+```typescript
+import { jwtInterceptorMiddleware, tenantFunctionMiddleware } from "./middleware";
+
+export const myServerFn = createServerFn({ method: "GET" })
+  .middleware([jwtInterceptorMiddleware, tenantFunctionMiddleware])
+  .handler(async ({ context }) => {
+    // context.userId, context.tenantId available
+  });
+```
+
+**Important**: All server functions that require auth MUST include `jwtInterceptorMiddleware` as the **first** middleware.
+
 This is the important distinction from the old web app: the live web surface does not use tRPC as its primary auth boundary.
 
 ## Mobile Auth Flow

@@ -1,5 +1,5 @@
 import { useFormContext } from "../form-hook";
-import { CircleNotch } from "@/components/icons/lucide";
+import { CircleNotch } from "@/components/icons/phosphor";
 import { Button } from "@khanect/ui";
 
 interface Props {

@@ -1,11 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import * as v from "valibot";
-import { patientDetailQueryOptions } from "@khanect/data-layer";
-import { createWebRuntime } from "../lib/data-layer/runtime";
 import { RouteErrorCard } from "../components/shell/error-components";
-
-// Singleton runtime for route loaders
-const webRuntime = createWebRuntime();
 
 // Valibot schema for UUID validation
 const UuidSchema = v.pipe(v.string(), v.uuid());
@@ -19,9 +14,9 @@ export const Route = createFileRoute("/_authenticated/_admin/patients/$id")({
     }
     return { id: result.output };
   },
-  loader: async ({ context, params }) => {
-    // Per D-08: prefetch via queryClient.ensureQueryData
-    await context.queryClient.ensureQueryData(patientDetailQueryOptions(webRuntime, params.id));
+  // Note: Data fetching moved to lazy route (client-only) to avoid SSR auth issues
+  loader: async () => {
+    return null;
   },
   errorComponent: PatientDetailError,
 });

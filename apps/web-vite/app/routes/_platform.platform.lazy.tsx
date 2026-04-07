@@ -3,7 +3,7 @@ import { ContentSkeleton } from "../components/shell/ContentSkeleton";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { platformOverviewQueryOptions } from "../lib/server-fns/platform";
 import { PlatformHospitalsTable } from "../components/tables/platform-hospitals-table";
-import { Buildings, Users, Building, TrendUp } from "@/components/icons/lucide";
+import { Buildings, Users, Building, TrendUp } from "@/components/icons/phosphor";
 import { buttonVariants } from "@khanect/ui";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@khanect/ui";
 

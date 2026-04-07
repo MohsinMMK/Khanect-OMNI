@@ -1,6 +1,6 @@
 import { createLazyFileRoute } from "@tanstack/react-router";
 import { ContentSkeleton } from "../components/shell/ContentSkeleton";
-import { useSuspenseQuery } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import { complianceListQueryOptions } from "../lib/server-fns/compliance";
 import { Alert, AlertDescription } from "@khanect/ui";
 import { Badge } from "@khanect/ui";
@@ -12,7 +12,29 @@ export const Route = createLazyFileRoute("/_authenticated/_admin/compliance")({
 });
 
 function CompliancePage() {
-  const { data } = useSuspenseQuery(complianceListQueryOptions);
+  const { data } = useQuery({
+    ...complianceListQueryOptions,
+    enabled: typeof window !== 'undefined',
+  });
+
+  // Handle loading state
+  if (!data) {
+    return (
+      <div className="flex flex-col gap-6 p-6">
+        <div>
+          <h1 className="text-2xl font-semibold tracking-tight">Compliance</h1>
+          <p className="mt-1 text-muted-foreground">Monitor DPDP and ABDM compliance</p>
+        </div>
+        <Card>
+          <CardContent className="py-12">
+            <div className="flex flex-col items-center justify-center text-center">
+              <h3 className="text-lg font-semibold">Loading...</h3>
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+    );
+  }
 
   return (
     <div className="flex flex-col gap-6 p-6">

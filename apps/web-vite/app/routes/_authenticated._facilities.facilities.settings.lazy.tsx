@@ -1,6 +1,6 @@
 import { createLazyFileRoute } from "@tanstack/react-router";
 import { ContentSkeleton } from "../components/shell/ContentSkeleton";
-import { Bell, Moon, Shield, DeviceMobile, User, Globe, FloppyDisk } from "@/components/icons/lucide";
+import { Bell, Moon, Shield, DeviceMobile, User, Globe, FloppyDisk } from "@/components/icons/phosphor";
 import { useState } from "react";
 import { Button } from "@khanect/ui";
 import { Card, CardContent, CardHeader, CardTitle } from "@khanect/ui";

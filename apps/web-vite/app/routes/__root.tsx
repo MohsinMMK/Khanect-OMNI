@@ -1,3 +1,4 @@
+import React from "react";
 import {
   HeadContent,
   Outlet,
@@ -6,8 +7,15 @@ import {
   useRouterState,
 } from "@tanstack/react-router";
 
-import { TanStackRouterDevtools } from "@tanstack/react-router-devtools";
 import { QueryClientProvider } from "@tanstack/react-query";
+
+const TanStackRouterDevtools = import.meta.env.DEV
+  ? React.lazy(() =>
+      import("@tanstack/react-router-devtools").then((m) => ({
+        default: m.TanStackRouterDevtools,
+      }))
+    )
+  : () => null;
 import { createDataLayerQueryClient } from "@khanect/data-layer";
 import { RootErrorComponent, NotFoundComponent } from "../components/shell/error-components";
 import { ErrorBoundary, observeWebVitals } from "../lib/observability";
@@ -43,6 +51,10 @@ export const Route = createRootRouteWithContext<RouterAppContext>()({
       {
         title: "Khanect OMNI Health",
       },
+    ],
+    links: [
+      { rel: "dns-prefetch", href: "https://db.khanect.com" },
+      { rel: "preconnect", href: "https://db.khanect.com", crossOrigin: "anonymous" },
     ],
   }),
   component: RootComponent,
@@ -98,7 +110,9 @@ function RootComponent() {
             <QueryClientProvider client={queryClient}>
               {!hasConfig ? <RuntimeConfigWarning /> : null}
               <Outlet />
-              <TanStackRouterDevtools />
+              <React.Suspense>
+                <TanStackRouterDevtools />
+              </React.Suspense>
             </QueryClientProvider>
           </ErrorBoundary>
         </div>

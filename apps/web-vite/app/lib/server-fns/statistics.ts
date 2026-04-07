@@ -8,8 +8,12 @@
 import { createServerFn } from "@tanstack/react-start";
 import { queryOptions } from "@tanstack/react-query";
 import * as v from "valibot";
-import { tenantFunctionMiddleware, type TenantFunctionContext } from "./middleware/tenant-context";
-import { auditMutationMiddleware } from "./middleware/audit";
+import {
+  jwtInterceptorMiddleware,
+  tenantFunctionMiddleware,
+  auditMutationMiddleware,
+  type TenantFunctionContext,
+} from "./middleware";
 import { fetchTenantDashboardStats, type DashboardStatsResult } from "../server/statistics-data";
 import {
   generateStatisticsExport,
@@ -49,7 +53,7 @@ export const reportHistoryQueryOptions = queryOptions<StatisticsReportHistoryRec
  * Tenant is resolved from middleware — not trusted from input.
  */
 export const getDashboardStatsServerFn = createServerFn({ method: "GET" })
-  .middleware([tenantFunctionMiddleware])
+  .middleware([jwtInterceptorMiddleware, tenantFunctionMiddleware])
   .handler(async ({ context }): Promise<DashboardStatsResult> => {
     const ctx = context as TenantFunctionContext;
     return fetchTenantDashboardStats({
@@ -60,7 +64,7 @@ export const getDashboardStatsServerFn = createServerFn({ method: "GET" })
   });
 
 export const getStatisticsReportHistoryServerFn = createServerFn({ method: "GET" })
-  .middleware([tenantFunctionMiddleware])
+  .middleware([jwtInterceptorMiddleware, tenantFunctionMiddleware])
   .handler(async ({ context }): Promise<StatisticsReportHistoryRecord[]> => {
     const ctx = context as TenantFunctionContext;
     return listStatisticsReportHistory({
@@ -69,7 +73,7 @@ export const getStatisticsReportHistoryServerFn = createServerFn({ method: "GET"
   });
 
 export const exportStatisticsReportServerFn = createServerFn({ method: "POST" })
-  .middleware([tenantFunctionMiddleware, auditMutationMiddleware])
+  .middleware([jwtInterceptorMiddleware, tenantFunctionMiddleware, auditMutationMiddleware])
   .inputValidator((input: unknown) => v.parse(StatisticsExportInputSchema, input))
   .handler(async ({ context, data }): Promise<StatisticsExportResult> => {
     const ctx = context as TenantFunctionContext;

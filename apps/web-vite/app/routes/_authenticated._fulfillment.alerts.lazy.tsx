@@ -2,7 +2,7 @@ import { createLazyFileRoute } from "@tanstack/react-router";
 import { ContentSkeleton } from "../components/shell/ContentSkeleton";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { fulfillmentAlertsQueryOptions, useTenantSessionQuery } from "@khanect/data-layer";
-import { Warning, CheckCircle, WarningOctagon, TrendUp } from "@/components/icons/lucide";
+import { Warning, CheckCircle, WarningOctagon, TrendUp } from "@/components/icons/phosphor";
 import { createWebRuntime } from "../lib/data-layer/runtime";
 import { Badge } from "@khanect/ui";
 import { Card, CardContent } from "@khanect/ui";

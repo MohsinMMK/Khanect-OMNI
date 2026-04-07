@@ -141,6 +141,15 @@ export {
   TooltipContent,
   TooltipProvider,
 } from './components/tooltip'
+export { Checkbox } from './components/checkbox'
+export {
+  Collapsible,
+  CollapsibleTrigger,
+  CollapsibleContent,
+} from './components/collapsible'
+
+export { Progress } from './components/progress'
+export { ScrollArea, ScrollBar } from './components/scroll-area'
 
 // Hooks
 export { useIsMobile } from './hooks/use-mobile'

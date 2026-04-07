@@ -1,0 +1,516 @@
+"use client"
+
+import { useState, useEffect } from "react";
+import { cn } from "@khanect/ui";
+import {
+  Sheet,
+  SheetContent,
+  SheetHeader,
+  SheetTitle,
+  SheetDescription,
+} from "@khanect/ui";
+import { Avatar, AvatarFallback } from "@khanect/ui";
+import { Badge } from "@khanect/ui";
+import { Button } from "@khanect/ui";
+import { Input } from "@khanect/ui";
+import { Label } from "@khanect/ui";
+import { Separator } from "@khanect/ui";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@khanect/ui";
+import {
+  Envelope,
+  Phone,
+  MapPin,
+  Calendar,
+  Shield,
+  Stethoscope,
+  Package,
+  Building,
+  Users,
+  Pencil,
+  Trash,
+  X,
+  Check,
+  User,
+  Briefcase,
+  CaretLeft,
+  CaretRight,
+} from "@/components/icons/phosphor";
+import type { StaffMember } from "@khanect/data-layer";
+
+interface StaffMemberWithUI extends StaffMember {
+  job_title?: string;
+  phone?: string;
+  status?: "active" | "onboarding" | "terminated";
+  nationality?: string;
+  location?: string;
+  join_date?: string;
+  department?: string;
+}
+
+interface StaffDetailSheetProps {
+  staff: StaffMemberWithUI | null;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  onEdit?: (staff: StaffMemberWithUI) => void;
+  onDelete?: (staff: StaffMemberWithUI) => void;
+  onEmail?: (staff: StaffMemberWithUI) => void;
+  onSave?: (staff: StaffMemberWithUI) => void;
+}
+
+const ROLE_CONFIG: Record<
+  string,
+  { icon: React.ComponentType; label: string; color: string; bg: string }
+> = {
+  admin: { icon: Shield, label: "Administrator", color: "text-purple-600", bg: "bg-purple-50" },
+  provider: { icon: Stethoscope, label: "Healthcare Provider", color: "text-emerald-600", bg: "bg-emerald-50" },
+  fulfillment: { icon: Package, label: "Fulfillment Staff", color: "text-amber-600", bg: "bg-amber-50" },
+  facilities: { icon: Building, label: "Facilities Staff", color: "text-blue-600", bg: "bg-blue-50" },
+  super_admin: { icon: Shield, label: "Super Admin", color: "text-red-600", bg: "bg-red-50" },
+};
+
+const STATUS_CONFIG: Record<string, { dot: string; label: string }> = {
+  active: { dot: "bg-emerald-500", label: "Active" },
+  onboarding: { dot: "bg-blue-500", label: "Onboarding" },
+  terminated: { dot: "bg-red-500", label: "Terminated" },
+};
+
+const COUNTRY_FLAGS: Record<string, string> = {
+  japanese: "🇯🇵",
+  american: "🇺🇸",
+  brazilian: "🇧🇷",
+  korean: "🇰🇷",
+  indonesian: "🇮🇩",
+};
+
+export function StaffDetailSheet({
+  staff,
+  open,
+  onOpenChange,
+  onEdit,
+  onDelete,
+  onEmail,
+  onSave,
+}: StaffDetailSheetProps) {
+  const [isExpanded, setIsExpanded] = useState(false);
+  const [formData, setFormData] = useState<StaffMemberWithUI | null>(null);
+
+  // Initialize form data when staff changes
+  useEffect(() => {
+    if (staff) {
+      setFormData({ ...staff });
+      setIsExpanded(false); // Reset to peek mode on new staff
+    }
+  }, [staff?.id, open]);
+
+  // Close sheet when pressing Escape in peek mode
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape" && isExpanded) {
+        setIsExpanded(false);
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [isExpanded]);
+
+  if (!staff || !formData) return null;
+
+  const roleConfig = ROLE_CONFIG[staff.role.toLowerCase()] || {
+    icon: Users,
+    label: staff.role.replace(/_/g, " "),
+    color: "text-gray-600",
+    bg: "bg-gray-50",
+  };
+  const RoleIcon = roleConfig.icon;
+
+  const statusConfig = STATUS_CONFIG[formData.status || "active"] || STATUS_CONFIG.active;
+  const fullName = `${formData.first_name} ${formData.last_name}`;
+  const initials = `${formData.first_name[0]}${formData.last_name[0]}`.toUpperCase();
+  const flag = COUNTRY_FLAGS[formData.nationality?.toLowerCase() || ""] || "🌍";
+
+  const handleSave = () => {
+    onSave?.(formData);
+    onEdit?.(formData);
+    setIsExpanded(false); // Collapse back to peek mode
+  };
+
+  const handleCancel = () => {
+    setFormData({ ...staff });
+    setIsExpanded(false); // Collapse back to peek mode
+  };
+
+  const updateField = (field: keyof StaffMemberWithUI, value: string) => {
+    setFormData((prev) => prev ? { ...prev, [field]: value } : null);
+  };
+
+  return (
+    <Sheet open={open} onOpenChange={onOpenChange}>
+      <SheetContent 
+        side="right" 
+        className={cn(
+          "transition-all duration-300 ease-in-out p-0 overflow-hidden",
+          isExpanded ? "w-full sm:max-w-2xl" : "w-80"
+        )}
+      >
+        {/* Expand/Collapse Toggle Button */}
+        <Button
+          variant="secondary"
+          size="icon"
+          className="absolute -left-4 top-20 h-8 w-4 rounded-l-md rounded-r-none shadow-md z-50 p-0 min-w-0"
+          onClick={() => setIsExpanded(!isExpanded)}
+          aria-label={isExpanded ? "Collapse panel" : "Expand panel"}
+        >
+          {isExpanded ? <CaretLeft /> : <CaretRight />}
+        </Button>
+
+        <div className={cn(
+          "h-full overflow-y-auto",
+          isExpanded ? "opacity-100" : "opacity-100"
+        )}>
+          <SheetHeader className="pb-4 px-6 pt-6">
+            <SheetTitle className="sr-only">Staff Details</SheetTitle>
+            <SheetDescription className="sr-only">
+              Detailed information about {fullName}
+            </SheetDescription>
+          </SheetHeader>
+
+          {/* Profile Header */}
+          <div className="flex flex-col items-center text-center px-6 pb-6">
+            <Avatar className={cn(
+              "ring-4 ring-background shadow-sm transition-all duration-300",
+              isExpanded ? "size-24" : "size-16"
+            )}>
+              <AvatarFallback className="text-xl font-medium bg-gradient-to-br from-primary/20 to-primary/5">
+                {initials}
+              </AvatarFallback>
+            </Avatar>
+
+            <h2 className={cn(
+              "mt-3 font-semibold transition-all duration-300",
+              isExpanded ? "text-xl" : "text-base"
+            )}>
+              {fullName}
+            </h2>
+            
+            {!isExpanded && (
+              <p className="text-sm text-muted-foreground mt-1">
+                {formData.job_title || staff.role.replace(/_/g, " ")}
+              </p>
+            )}
+
+            {/* Role Badge */}
+            <Badge
+              variant="secondary"
+              className={cn(
+                "mt-2 gap-1.5 border-0 font-medium uppercase tracking-wide",
+                roleConfig.bg, roleConfig.color,
+                isExpanded ? "text-xs" : "text-[10px]"
+              )}
+            >
+              <RoleIcon />
+              {roleConfig.label}
+            </Badge>
+
+            {/* Status */}
+            <div className="flex items-center gap-2 mt-2">
+              <span className={cn("rounded-full", statusConfig.dot, isExpanded ? "size-2" : "size-1.5")} />
+              <span className={cn("text-muted-foreground", isExpanded ? "text-sm" : "text-xs")}>
+                {statusConfig.label}
+              </span>
+            </div>
+          </div>
+
+          <Separator />
+
+          {/* Content: Peek Mode vs Expanded Mode */}
+          {isExpanded ? (
+            // EXPANDED MODE: Full Edit Form
+            <div className="px-6 py-6 space-y-6">
+              {/* Name Fields */}
+              <div className="grid grid-cols-2 gap-3">
+                <div className="space-y-1.5">
+                  <Label htmlFor="firstName" className="text-xs">First Name</Label>
+                  <Input
+                    id="firstName"
+                    value={formData.first_name}
+                    onChange={(e) => updateField("first_name", e.target.value)}
+                    className="h-9"
+                  />
+                </div>
+                <div className="space-y-1.5">
+                  <Label htmlFor="lastName" className="text-xs">Last Name</Label>
+                  <Input
+                    id="lastName"
+                    value={formData.last_name}
+                    onChange={(e) => updateField("last_name", e.target.value)}
+                    className="h-9"
+                  />
+                </div>
+              </div>
+
+              {/* Job Title */}
+              <div className="space-y-1.5">
+                <Label htmlFor="jobTitle" className="text-xs flex items-center gap-1.5">
+                  <Briefcase className="size-3" />
+                  Job Title
+                </Label>
+                <Input
+                  id="jobTitle"
+                  value={formData.job_title || ""}
+                  onChange={(e) => updateField("job_title", e.target.value)}
+                  className="h-9"
+                  placeholder="Enter job title"
+                />
+              </div>
+
+              {/* Status */}
+              <div className="space-y-1.5">
+                <Label htmlFor="status" className="text-xs">Status</Label>
+                <Select
+                  value={formData.status || "active"}
+                  onValueChange={(value) => updateField("status", value as "active" | "onboarding" | "terminated")}
+                >
+                  <SelectTrigger id="status" className="h-9">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="active">Active</SelectItem>
+                    <SelectItem value="onboarding">Onboarding</SelectItem>
+                    <SelectItem value="terminated">Terminated</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+
+              <Separator />
+
+              {/* Contact Information */}
+              <div className="space-y-3">
+                <h3 className="text-xs font-medium text-muted-foreground uppercase tracking-wide">
+                  Contact Information
+                </h3>
+                
+                <div className="space-y-1.5">
+                  <Label htmlFor="email" className="text-xs flex items-center gap-1.5">
+                    <Envelope className="size-3" />
+                    Email
+                  </Label>
+                  <Input
+                    id="email"
+                    type="email"
+                    value={formData.email}
+                    onChange={(e) => updateField("email", e.target.value)}
+                    className="h-9"
+                  />
+                </div>
+
+                <div className="space-y-1.5">
+                  <Label htmlFor="phone" className="text-xs flex items-center gap-1.5">
+                    <Phone className="size-3" />
+                    Phone
+                  </Label>
+                  <Input
+                    id="phone"
+                    value={formData.phone || ""}
+                    onChange={(e) => updateField("phone", e.target.value)}
+                    className="h-9"
+                    placeholder="+1 234 567 8900"
+                  />
+                </div>
+
+                <div className="space-y-1.5">
+                  <Label htmlFor="location" className="text-xs flex items-center gap-1.5">
+                    <MapPin className="size-3" />
+                    Location
+                  </Label>
+                  <Input
+                    id="location"
+                    value={formData.location || ""}
+                    onChange={(e) => updateField("location", e.target.value)}
+                    className="h-9"
+                    placeholder="City, Country"
+                  />
+                </div>
+              </div>
+
+              <Separator />
+
+              {/* Additional Details */}
+              <div className="space-y-3">
+                <h3 className="text-xs font-medium text-muted-foreground uppercase tracking-wide">
+                  Additional Details
+                </h3>
+
+                <div className="space-y-1.5">
+                  <Label htmlFor="nationality" className="text-xs flex items-center gap-1.5">
+                    <User className="size-3" />
+                    Nationality
+                  </Label>
+                  <Input
+                    id="nationality"
+                    value={formData.nationality || ""}
+                    onChange={(e) => updateField("nationality", e.target.value)}
+                    className="h-9"
+                    placeholder="e.g., American"
+                  />
+                </div>
+
+                <div className="grid grid-cols-2 gap-3">
+                  <div className="space-y-1.5">
+                    <Label htmlFor="joinDate" className="text-xs flex items-center gap-1.5">
+                      <Calendar className="size-3" />
+                      Join Date
+                    </Label>
+                    <Input
+                      id="joinDate"
+                      type="date"
+                      value={formData.join_date || ""}
+                      onChange={(e) => updateField("join_date", e.target.value)}
+                      className="h-9"
+                    />
+                  </div>
+                  <div className="space-y-1.5">
+                    <Label htmlFor="department" className="text-xs flex items-center gap-1.5">
+                      <Shield className="size-3" />
+                      Department
+                    </Label>
+                    <Input
+                      id="department"
+                      value={formData.department || ""}
+                      onChange={(e) => updateField("department", e.target.value)}
+                      className="h-9"
+                      placeholder="e.g., General"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              <Separator />
+
+              {/* Staff ID */}
+              <div>
+                <h3 className="text-xs font-medium text-muted-foreground uppercase tracking-wide mb-3">
+                  Staff ID
+                </h3>
+                <div className="flex items-center justify-between p-3 rounded-lg bg-muted">
+                  <span className="text-sm font-mono">#{staff.id.toUpperCase()}</span>
+                  <Badge variant="outline" className="text-xs">
+                    {staff.role_override ? "Role Override Active" : "Standard Access"}
+                  </Badge>
+                </div>
+              </div>
+            </div>
+          ) : (
+            // PEEK MODE: Summary View
+            <div className="px-6 py-4 space-y-4">
+              {/* Quick Info */}
+              <div className="space-y-3">
+                <div className="flex items-center gap-3">
+                  <div className="flex items-center justify-center size-8 rounded-lg bg-muted">
+                    <Envelope className="size-4 text-muted-foreground" />
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <p className="text-sm font-medium truncate">{formData.email}</p>
+                    <p className="text-xs text-muted-foreground">Email</p>
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-3">
+                  <div className="flex items-center justify-center size-8 rounded-lg bg-muted">
+                    <Phone className="size-4 text-muted-foreground" />
+                  </div>
+                  <div className="flex-1">
+                    <p className="text-sm font-medium">{formData.phone || "-"}</p>
+                    <p className="text-xs text-muted-foreground">Phone</p>
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-3">
+                  <div className="flex items-center justify-center size-8 rounded-lg bg-muted text-base">
+                    {flag}
+                  </div>
+                  <div className="flex-1">
+                    <p className="text-sm font-medium capitalize">{formData.nationality || "-"}</p>
+                    <p className="text-xs text-muted-foreground">Nationality</p>
+                  </div>
+                </div>
+              </div>
+
+              <Separator />
+
+              {/* Staff ID Summary */}
+              <div className="flex items-center justify-between p-2 rounded-lg bg-muted">
+                <span className="text-xs font-mono text-muted-foreground">
+                  #{staff.id.slice(-6).toUpperCase()}
+                </span>
+                <Badge variant="outline" className="text-[10px]">
+                  {staff.role_override ? "Override" : "Standard"}
+                </Badge>
+              </div>
+            </div>
+          )}
+        </div>
+
+        {/* Footer Actions */}
+        <div className="absolute bottom-0 left-0 right-0 p-4 border-t bg-muted/50">
+          {isExpanded ? (
+            // Expanded: Save/Cancel
+            <div className="flex gap-2">
+              <Button
+                variant="outline"
+                className="flex-1"
+                onClick={handleCancel}
+              >
+                <X data-icon="inline-start" />
+                Cancel
+              </Button>
+              <Button
+                className="flex-1"
+                onClick={handleSave}
+              >
+                <Check data-icon="inline-start" />
+                Save
+              </Button>
+            </div>
+          ) : (
+            // Peek: Email/Edit/Delete
+            <div className="flex gap-2">
+              <Button
+                variant="outline"
+                size="sm"
+                className="flex-1"
+                onClick={() => onEmail?.(staff)}
+              >
+                <Envelope className="size-4" />
+              </Button>
+              <Button
+                variant="outline"
+                size="sm"
+                className="flex-1"
+                onClick={() => setIsExpanded(true)}
+              >
+                <Pencil className="size-4" />
+              </Button>
+              <Button
+                variant="outline"
+                size="sm"
+                className="flex-1 text-red-600 hover:text-red-600 hover:bg-red-50"
+                onClick={() => {
+                  onOpenChange(false);
+                  onDelete?.(staff);
+                }}
+              >
+                <Trash className="size-4" />
+              </Button>
+            </div>
+          )}
+        </div>
+      </SheetContent>
+    </Sheet>
+  );
+}

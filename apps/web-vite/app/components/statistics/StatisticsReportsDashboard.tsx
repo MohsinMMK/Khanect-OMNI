@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import {
   Alert,
   AlertDescription,
@@ -14,6 +14,9 @@ import {
   ChartContainer,
   ChartTooltip,
   ChartTooltipContent,
+  Collapsible,
+  CollapsibleContent,
+  CollapsibleTrigger,
   Select,
   SelectContent,
   SelectGroup,
@@ -31,6 +34,7 @@ import {
   TabsList,
   TabsTrigger,
 } from "@khanect/ui";
+import { CaretDown, CaretUp, Download, ArrowsClockwise } from "@phosphor-icons/react";
 import { Area, AreaChart, Bar, BarChart, CartesianGrid, Line, LineChart, XAxis, YAxis } from "recharts";
 
 export type StatisticsReportFilters = {
@@ -229,37 +233,37 @@ export function StatisticsReportsDashboard({
 
   const personaOptions = ["all", ...data.personas.map((persona) => persona.key)];
 
-  return (
-    <div className="flex flex-col gap-6 p-6">
-      <Card className="overflow-hidden border-border/70 bg-gradient-to-br from-background via-card to-muted/30">
-        <CardHeader className="flex flex-col gap-4 border-b border-border/60 bg-background/80">
-          <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
-            <div className="flex flex-col gap-2">
-              <div className="flex flex-wrap items-center gap-2">
-                <Badge variant="secondary">Live reporting</Badge>
-                <Badge variant="outline">
-                  Updated {new Date(data.generatedAt).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" })}
-                </Badge>
-              </div>
-              <div className="flex flex-col gap-1">
-                <CardTitle className="text-3xl tracking-tight">{title}</CardTitle>
-                <CardDescription className="max-w-3xl text-sm">{description}</CardDescription>
-              </div>
-            </div>
+  const [exportsOpen, setExportsOpen] = useState(false);
 
-            <div className="flex flex-wrap items-center gap-2">
-              <Button variant="outline" size="sm" onClick={onRefresh}>
-                Refresh
+  return (
+    <div className="flex flex-col gap-4 p-4">
+      <Card className="overflow-hidden border-border/70 bg-gradient-to-br from-background via-card to-muted/30">
+        <CardHeader className="flex flex-col gap-3 p-4 border-b border-border/60 bg-background/80">
+          {/* Compact Title Row */}
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <div className="flex flex-col gap-1 min-w-0">
+              <div className="flex flex-wrap items-center gap-2">
+                <CardTitle className="text-xl tracking-tight">{title}</CardTitle>
+                <Badge variant="secondary" className="text-[10px] h-5">Live</Badge>
+              </div>
+              <CardDescription className="text-xs max-w-xl">{description}</CardDescription>
+            </div>
+            <div className="flex items-center gap-2">
+              <Button variant="outline" size="sm" onClick={onRefresh} className="h-8 gap-1.5">
+                <ArrowsClockwise className="size-3.5" />
+                <span className="hidden sm:inline">Refresh</span>
               </Button>
-              <Button size="sm" onClick={onExport} disabled={isExporting}>
+              <Button size="sm" onClick={onExport} disabled={isExporting} className="h-8 gap-1.5">
+                <Download className="size-3.5" />
                 {isExporting ? "Exporting..." : "Export"}
               </Button>
             </div>
           </div>
 
-          <div className="grid gap-3 md:grid-cols-3">
-            <div className="flex flex-col gap-2">
-              <label className="text-xs font-medium uppercase tracking-[0.18em] text-muted-foreground">Date range</label>
+          {/* Compact Inline Filters */}
+          <div className="flex flex-wrap items-end gap-3 pt-1">
+            <div className="flex flex-col gap-1.5 min-w-[120px] flex-1">
+              <span className="text-[10px] font-medium uppercase tracking-wider text-muted-foreground">Date range</span>
               <Select
                 value={filters.dateRange}
                 onValueChange={(value) =>
@@ -269,21 +273,21 @@ export function StatisticsReportsDashboard({
                   })
                 }
               >
-                <SelectTrigger aria-label="Date range">
-                  <SelectValue placeholder="Choose a date range" />
+                <SelectTrigger aria-label="Date range" className="h-8 text-xs">
+                  <SelectValue placeholder="Date range" />
                 </SelectTrigger>
                 <SelectContent>
                   <SelectGroup>
-                    <SelectItem value="7d">Last 7 days</SelectItem>
-                    <SelectItem value="30d">Last 30 days</SelectItem>
-                    <SelectItem value="90d">Last 90 days</SelectItem>
+                    <SelectItem value="7d" className="text-xs">Last 7 days</SelectItem>
+                    <SelectItem value="30d" className="text-xs">Last 30 days</SelectItem>
+                    <SelectItem value="90d" className="text-xs">Last 90 days</SelectItem>
                   </SelectGroup>
                 </SelectContent>
               </Select>
             </div>
 
-            <div className="flex flex-col gap-2">
-              <label className="text-xs font-medium uppercase tracking-[0.18em] text-muted-foreground">Persona</label>
+            <div className="flex flex-col gap-1.5 min-w-[120px] flex-1">
+              <span className="text-[10px] font-medium uppercase tracking-wider text-muted-foreground">Persona</span>
               <Select
                 value={filters.persona}
                 onValueChange={(value) =>
@@ -293,13 +297,13 @@ export function StatisticsReportsDashboard({
                   })
                 }
               >
-                <SelectTrigger aria-label="Persona">
-                  <SelectValue placeholder="Choose a persona" />
+                <SelectTrigger aria-label="Persona" className="h-8 text-xs">
+                  <SelectValue placeholder="Persona" />
                 </SelectTrigger>
                 <SelectContent>
                   <SelectGroup>
                     {personaOptions.map((persona) => (
-                      <SelectItem key={persona} value={persona}>
+                      <SelectItem key={persona} value={persona} className="text-xs">
                         {persona === "all" ? "All personas" : persona.charAt(0).toUpperCase() + persona.slice(1)}
                       </SelectItem>
                     ))}
@@ -308,8 +312,8 @@ export function StatisticsReportsDashboard({
               </Select>
             </div>
 
-            <div className="flex flex-col gap-2">
-              <label className="text-xs font-medium uppercase tracking-[0.18em] text-muted-foreground">Department</label>
+            <div className="flex flex-col gap-1.5 min-w-[120px] flex-1">
+              <span className="text-[10px] font-medium uppercase tracking-wider text-muted-foreground">Department</span>
               <Select
                 value={filters.department}
                 onValueChange={(value) =>
@@ -319,13 +323,13 @@ export function StatisticsReportsDashboard({
                   })
                 }
               >
-                <SelectTrigger aria-label="Department">
-                  <SelectValue placeholder="Choose a department" />
+                <SelectTrigger aria-label="Department" className="h-8 text-xs">
+                  <SelectValue placeholder="Department" />
                 </SelectTrigger>
                 <SelectContent>
                   <SelectGroup>
                     {departmentOptions.map((department) => (
-                      <SelectItem key={department} value={department}>
+                      <SelectItem key={department} value={department} className="text-xs">
                         {department}
                       </SelectItem>
                     ))}
@@ -333,50 +337,61 @@ export function StatisticsReportsDashboard({
                 </SelectContent>
               </Select>
             </div>
+
+            <div className="hidden sm:flex items-center gap-1.5 text-[10px] text-muted-foreground whitespace-nowrap pb-2">
+              <span>Updated</span>
+              <span>{new Date(data.generatedAt).toLocaleString("en-IN", { dateStyle: "short", timeStyle: "short" })}</span>
+            </div>
           </div>
         </CardHeader>
 
         {data.warning ? (
-          <CardContent className="pt-4">
-            <Alert>
-              <AlertDescription>{data.warning}</AlertDescription>
+          <CardContent className="p-4 pt-3">
+            <Alert className="py-2">
+              <AlertDescription className="text-xs">{data.warning}</AlertDescription>
             </Alert>
           </CardContent>
         ) : null}
       </Card>
 
-      <Card className="border-border/70 bg-card/80">
-        <CardHeader className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
-          <div className="flex flex-col gap-1">
-            <CardTitle className="text-lg">Recent exports</CardTitle>
-            <CardDescription>Server-backed report history for the latest statistics CSV generations.</CardDescription>
+      {/* Collapsible Recent Exports */}
+      <Collapsible open={exportsOpen} onOpenChange={setExportsOpen} className="border-border/70 bg-card/80 rounded-lg border">
+        <CollapsibleTrigger className="flex w-full items-center justify-between p-3 text-left hover:bg-muted/30 transition-colors rounded-lg cursor-pointer">
+          <div className="flex items-center gap-2">
+            <span className="text-sm font-medium">Recent exports</span>
+            <Badge variant="outline" className="text-[10px] h-5">{exportHistory.length}</Badge>
           </div>
-          <Badge variant="outline">{exportHistory.length} recent items</Badge>
-        </CardHeader>
-        <CardContent>
-          {exportHistory.length > 0 ? (
-            <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
-              {exportHistory.map((item) => (
-                <div key={item.id} className="rounded-2xl border border-border/60 bg-background/80 p-4">
-                  <div className="flex items-center justify-between gap-2">
-                    <p className="text-sm font-medium capitalize">{item.format}</p>
-                    <Badge variant="secondary">{item.reportType}</Badge>
+          <div className="flex items-center gap-2 text-muted-foreground">
+            <span className="text-xs hidden sm:inline">{exportsOpen ? "Hide" : "Show"} history</span>
+            {exportsOpen ? <CaretUp className="size-4" /> : <CaretDown className="size-4" />}
+          </div>
+        </CollapsibleTrigger>
+        <CollapsibleContent>
+          <div className="px-3 pb-3">
+            {exportHistory.length > 0 ? (
+              <div className="grid gap-2 md:grid-cols-2 xl:grid-cols-3">
+                {exportHistory.map((item) => (
+                  <div key={item.id} className="rounded-lg border border-border/60 bg-background/80 p-3">
+                    <div className="flex items-center justify-between gap-2">
+                      <p className="text-xs font-medium capitalize">{item.format}</p>
+                      <Badge variant="secondary" className="text-[10px] h-5">{item.reportType}</Badge>
+                    </div>
+                    <p className="mt-2 text-xs text-muted-foreground">{item.periodLabel}</p>
+                    <p className="mt-1 text-xs">
+                      {new Date(item.generatedAt).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" })}
+                    </p>
+                    <p className="mt-1 text-[10px] text-muted-foreground">
+                      {item.fileSize != null ? `${item.fileSize} bytes` : "Size unavailable"}
+                    </p>
                   </div>
-                  <p className="mt-3 text-sm text-muted-foreground">{item.periodLabel}</p>
-                  <p className="mt-2 text-sm">
-                    {new Date(item.generatedAt).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" })}
-                  </p>
-                  <p className="mt-2 text-xs text-muted-foreground">
-                    {item.fileSize != null ? `${item.fileSize} bytes` : "Size unavailable"}
-                  </p>
-                </div>
-              ))}
-            </div>
-          ) : (
-            <p className="text-sm text-muted-foreground">No exports recorded yet</p>
-          )}
-        </CardContent>
-      </Card>
+                ))}
+              </div>
+            ) : (
+              <p className="text-xs text-muted-foreground py-2">No exports recorded yet</p>
+            )}
+          </div>
+        </CollapsibleContent>
+      </Collapsible>
 
       <Tabs defaultValue="overview" className="flex flex-col gap-6">
         <TabsList className="grid w-full grid-cols-4 lg:w-[32rem]">
@@ -411,12 +426,12 @@ export function StatisticsReportsDashboard({
           </div>
 
           <div className="grid gap-4 xl:grid-cols-[1.5fr_0.95fr]">
-            <Card className="border-border/70">
+            <Card className="border-border/70 min-h-[400px]">
               <CardHeader>
                 <CardTitle className="text-lg">Operational momentum</CardTitle>
                 <CardDescription>Appointments, tasks, and occupancy pressure for the selected range.</CardDescription>
               </CardHeader>
-              <CardContent>
+              <CardContent className="min-h-[320px]">
                 <ChartContainer config={overviewChartConfig} className="min-h-[320px] w-full">
                   <LineChart accessibilityLayer data={data.overview.trends} margin={{ left: 8, right: 8, top: 12, bottom: 0 }}>
                     <CartesianGrid vertical={false} />
@@ -456,9 +471,6 @@ export function StatisticsReportsDashboard({
             </Card>
           </div>
 
-          <PersonaSection personas={data.personas} />
-          <DepartmentSection departments={data.departments} />
-          <FinancialComplianceSection financial={data.financial} compliance={data.compliance} trends={data.overview.trends} />
         </TabsContent>
 
         <TabsContent value="personas" className="flex flex-col gap-6">
@@ -558,12 +570,12 @@ function DepartmentSection({ departments }: { departments: StatisticsDepartmentS
 
       {departments.length > 0 ? (
         <div className="grid gap-4 xl:grid-cols-[1.15fr_1fr]">
-          <Card className="border-border/70">
+          <Card className="border-border/70 min-h-[380px]">
             <CardHeader>
               <CardTitle className="text-lg">Department comparison</CardTitle>
               <CardDescription>Occupancy and patient load side by side.</CardDescription>
             </CardHeader>
-            <CardContent>
+            <CardContent className="min-h-[300px]">
               <ChartContainer config={chartConfig} className="min-h-[300px] w-full">
                 <BarChart accessibilityLayer data={chartData} margin={{ left: 4, right: 4, top: 12, bottom: 0 }}>
                   <CartesianGrid vertical={false} />
@@ -646,12 +658,12 @@ function FinancialComplianceSection({
       />
 
       <div className="grid gap-4 xl:grid-cols-[1.2fr_0.8fr]">
-        <Card className="border-border/70">
+        <Card className="border-border/70 min-h-[340px]">
           <CardHeader>
             <CardTitle className="text-lg">Revenue progression</CardTitle>
             <CardDescription>Paid collections across the selected reporting window.</CardDescription>
           </CardHeader>
-          <CardContent>
+          <CardContent className="min-h-[260px]">
             <ChartContainer config={financeChartConfig} className="min-h-[260px] w-full">
               <AreaChart accessibilityLayer data={trends} margin={{ left: 4, right: 4, top: 12, bottom: 0 }}>
                 <CartesianGrid vertical={false} />

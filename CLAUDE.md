@@ -6,7 +6,7 @@
 
 Multi-tenant hospital management platform for 5-10 hospitals in Hyderabad, India. Monorepo with TypeScript clients and a Go Encore backend that also owns the AI compatibility surface.
 
-**Codebase docs:** `.planning/codebase/` (refreshed 2026-03-31)
+**Codebase docs:** `.planning/codebase/` (refreshed 2026-04-08)
 `STACK.md` Â· `INTEGRATIONS.md` Â· `ARCHITECTURE.md` Â· `STRUCTURE.md` Â· `CONVENTIONS.md` Â· `TESTING.md` Â· `CONCERNS.md`
 
 **Project docs:** `docs/` (70 files, 5,760 lines)
@@ -26,9 +26,14 @@ Client (web/mobile) -> Server Functions -> Supabase + Go backend
 - **Web:** TanStack Start + Vite+ (`vp`) + React 19 (`apps/web-vite/`) â€” sole supported web surface
   - `vite` is aliased to `@voidzero-dev/vite-plus-core` via pnpm overrides to prevent module-identity mismatches that break the TanStack Start dev server (`Cannot GET /`)
   - **Run Vite+ tools through `vp`:** from `apps/web-vite/` use `cd apps/web-vite; pnpm exec vp --help` to discover commands. Do not assume standard `vite` or `vitest` CLI behavior
+  - **VP CLI scripts:** `fmt` (formatting), `staged` (staged file checking), `analyze` (bundle visualization)
   - `__root.tsx` must render the full HTML document shell with `<HeadContent />` and `<Scripts />`
-  - `src/client.tsx` hydrates the entire `document` using `StartClient` from `@tanstack/react-start/client`; do not use `createRoot(document.getElementById("root"))`
-  - **TanStack CLI:** run `cd apps/web-vite; pnpm exec tanstack --help` for TanStack-specific commands (e.g., `tanstack generate` to regenerate the route tree)
+  - `src/client.tsx` hydrates the entire `document` using `StartClient` from `@tanstack/react-start/client`; do not use `createRoot(document.getElementById(“root”))`
+  - **TanStack CLI:** run `cd apps/web-vite; pnpm exec tanstack --help` for TanStack-specific commands
+  - **TanStack versions pinned:** react-router 1.168.10, react-start 1.167.16, router-plugin 1.167.12, devtools 1.166.11
+  - **Router performance:** `defaultPreload: “intent”`, `defaultPreloadStaleTime: 30s`, `ContentSkeleton` as `defaultPendingComponent`
+  - **Build optimization:** Vendor chunk splitting (react, tanstack, base-ui, recharts, phosphor, livekit, supabase), brotli+gzip compression, lazy-loaded devtools (production tree-shaken)
+  - **Preconnect:** DNS prefetch + preconnect hints for `db.khanect.com` in `__root.tsx`
   - Layout routes with lazy children should avoid `pendingComponent` during SSR to prevent hydration mismatches
 - **Mobile:** Expo 55 / React Native 0.83.2 â€” patient (`apps/mobile-patient/`) + staff (`apps/mobile-staff/`)
 - **Backend:** Go 1.25 modular monolith with Encore.go v1.52.1 (`services/backend/`)
@@ -70,9 +75,10 @@ Client (web/mobile) -> Server Functions -> Supabase + Go backend
 
 ### shadcn/ui Components (Monorepo)
 
-This project uses the official shadcn/ui **monorepo pattern**:
+This project uses the official shadcn/ui **monorepo pattern** with Base UI primitives (not Radix):
 - Components live in `packages/ui/src/components/`
-- Import from `@khanect/ui` (single entry point)
+- Import from `@khanect/ui` (barrel) or `@khanect/ui/components/*` (sub-path for tree-shaking)
+- **Icons:** Phosphor only (`@phosphor-icons/react`) — `lucide-react` and `@radix-ui/react-icons` removed
 - Add components via CLI: `cd apps/web-vite && pnpm dlx shadcn@latest add <component>`
 - See AGENTS.md for full usage details
 
@@ -81,11 +87,19 @@ This project uses the official shadcn/ui **monorepo pattern**:
 
 `auth`, `tenant`, `rbac`, `patients`, `appointments`, `billing`, `inventory`, `reports`, `abdm`, `jobs`, `security`, `observability`, `agent` â€” each with its own `migrations/` directory.
 
-## Current State (2026-03-31)
+## Current State (2026-04-08)
 
 **Milestone v3.1 in progress** â€” Codebase Simplification. Phases 38-41 complete (shared cleanup, web surface cleanup, mobile cleanup, backend cleanup). Phase 42 (Final Simplification) ready to start.
 
-**Phase 41 deliverables:** CGO audio fallback hardened to explicit errors, patient adapter documented as Phase 22 scaffolding, billing/reports stubs marked with TODOs.
+**Enterprise optimization complete (2026-04-08):**
+- Lucide icons fully migrated to Phosphor (32 files); `lucide-react` and `@radix-ui/react-icons` removed
+- Vendor chunk splitting: React (178KB), Supabase (198KB), Base UI (217KB), Phosphor (253KB), Recharts (373KB), TanStack (467KB), LiveKit (521KB isolated to voice page)
+- Brotli+gzip pre-compression via `vite-plugin-compression2`
+- Router preloading on intent with `ContentSkeleton` pending component
+- TanStack Router devtools lazy-loaded (production tree-shaken)
+- TanStack versions pinned to prevent cross-version issues
+- `packages/ui` sub-path exports for tree-shaking granularity
+- VP CLI scripts: `fmt`, `staged`, `analyze`
 
 **Prior milestones:** v2.16 shipped (18 phases), v2.17 carryover (Phases 19-21 code-complete, 22-23 not started).
 
@@ -130,6 +144,9 @@ This project uses the official shadcn/ui **monorepo pattern**:
 - Some routes intentionally outside OpenFGA surface (`mobile.upload.status`, schedule list endpoints)
 - `packages/api-client` lacks dedicated runtime unit coverage (contract validated via typecheck only)
 - Encore Cloud auto-deploy disabled (manual only); Encore Cloud test env has migration ordering issue (doesn't affect self-hosted)
+- Toast/sonner component not yet in `packages/ui` â€” skipped due to `next-themes` dependency conflict
+- `ScrollArea` in `packages/ui` is a lightweight div wrapper (Base UI lacks a scroll primitive)
+- 6 pre-existing test failures (phase-30 ensureQueryData assertions + statistics fixture mismatches) â€” unrelated to optimization work
 
 ## Secret Management
 
@@ -177,6 +194,11 @@ pnpm --filter @khanect/web-vite run lint
 pnpm --filter @khanect/web-vite run typecheck
 pnpm --filter @khanect/web-vite exec vitest run
 pnpm --filter @khanect/web-vite run build
+
+# VP CLI utilities
+cd apps/web-vite && pnpm run fmt                    # Format with VP
+cd apps/web-vite && pnpm run staged                 # Check staged files
+cd apps/web-vite && pnpm run analyze                # Bundle visualization
 ```
 
 ### Test expectations
@@ -203,9 +225,11 @@ pnpm --filter @khanect/web-vite run build
 - **Toolchain:** pnpm + Nx â€” do not use Bun. `bun.lock` is gitignored.
 - **Build outputs:** `packages/*/dist/` gitignored. Encore-generated files (`encore.gen.go`, `.encore/`) gitignored.
 - **API:** App traffic via server functions; AI endpoints on Go under `/api/ai/*` (incl. `POST /api/ai/voice/token`)
-- **Auth flow:** Server function middleware â†’ JWT â†’ tenant context â†’ authorization
+- **Auth flow:** Server function middleware (jwtInterceptorMiddleware → tenantFunctionMiddleware) → JWT validation → tenant context → authorization. Note: jwtInterceptorMiddleware is required for cross-origin auth (localhost:3000 → db.khanect.com) â†’ JWT â†’ tenant context â†’ authorization
 - **OpenFGA modes:** `OPENFGA_ENFORCEMENT_MODE` = `disabled` | `shadow` | `enforce`
+- **Icons:** Phosphor only (`@phosphor-icons/react`) via `createIcon()` factory in `app/components/icons/phosphor.tsx` — no Lucide or Radix icons
 - **UI system:** shadcn/base-nova registry, Base UI primitives, Phosphor icons, semantic OKLCH tokens (`emerald`, `sky`, `teal` variants)
+- **Build:** Vendor chunk splitting (7 chunks), brotli+gzip compression, lazy devtools, intent preloading
 - **Error handling:** SafeMessage pattern, error boundaries, correlation IDs, retry utilities
 - **Docs usage:** `docs/reference/` for UI/design, `.planning/codebase/` for architecture, `docs/auth/` + `docs/security/` for ops, `docs/architecture/agents/` for AI agent system, `docs/operations/` for runbooks
 

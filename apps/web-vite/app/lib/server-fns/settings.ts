@@ -9,7 +9,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import * as v from "valibot";
 import { UpdateProfileInputSchema, type UpdateProfileInput } from "@khanect/data-layer";
-import { tenantFunctionMiddleware, type TenantFunctionContext } from "./middleware/tenant-context";
+import { jwtInterceptorMiddleware, tenantFunctionMiddleware, type TenantFunctionContext } from "./middleware";
 import { fetchUserProfile, updateUserProfile } from "../server/settings-data";
 
 /**
@@ -17,7 +17,7 @@ import { fetchUserProfile, updateUserProfile } from "../server/settings-data";
  * Defense-in-depth: .inputValidator() gates with same schema used on client.
  */
 export const updateProfileServerFn = createServerFn({ method: "POST" })
-  .middleware([tenantFunctionMiddleware])
+  .middleware([jwtInterceptorMiddleware, tenantFunctionMiddleware])
   .inputValidator((input: unknown) => v.parse(UpdateProfileInputSchema, input))
   .handler(
     async ({ context, data }: { context: TenantFunctionContext; data: UpdateProfileInput }) => {
@@ -30,7 +30,7 @@ export const updateProfileServerFn = createServerFn({ method: "POST" })
  * Server function to get the current user's profile for pre-filling the form.
  */
 export const getProfileServerFn = createServerFn({ method: "GET" })
-  .middleware([tenantFunctionMiddleware])
+  .middleware([jwtInterceptorMiddleware, tenantFunctionMiddleware])
   .handler(async ({ context }) => {
     const ctx = context as TenantFunctionContext;
     return fetchUserProfile({ userId: ctx.userId });

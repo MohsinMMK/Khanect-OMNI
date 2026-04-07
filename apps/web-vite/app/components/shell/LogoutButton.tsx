@@ -1,5 +1,5 @@
 import { useRouter } from "@tanstack/react-router";
-import { SignOut } from "@/components/icons/lucide";
+import { SignOut } from "@/components/icons/phosphor";
 import { Button } from "@khanect/ui";
 import { createSupabaseBrowserClient } from "../../lib/supabase/client";
 

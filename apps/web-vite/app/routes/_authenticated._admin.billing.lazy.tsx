@@ -1,74 +1,138 @@
 import { createLazyFileRoute } from "@tanstack/react-router";
-import { ContentSkeleton } from "../components/shell/ContentSkeleton";
-import { useSuspenseQuery } from "@tanstack/react-query";
-import { billingListQueryOptions } from "../lib/server-fns/billing";
+import { useState } from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Alert, AlertDescription } from "@khanect/ui";
-import { Badge } from "@khanect/ui";
-import { Card, CardContent } from "@khanect/ui";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@khanect/ui";
+import { StatsCards } from "../components/billing/StatsCards";
+import { BillingTable } from "../components/billing/BillingTable";
+import { PaymentSheet } from "../components/billing/PaymentSheet";
+import type { Invoice } from "../components/billing/ExpandableInvoiceRow";
+import {
+  billingListQueryOptions,
+  billingKeys,
+  recordPaymentServerFn,
+} from "../lib/server-fns/billing";
 
 export const Route = createLazyFileRoute("/_authenticated/_admin/billing")({
   component: BillingPage,
-  pendingComponent: ContentSkeleton,
 });
 
 function BillingPage() {
-  const { data } = useSuspenseQuery(billingListQueryOptions);
+  const queryClient = useQueryClient();
+  const { data, isLoading, error } = useQuery({
+    ...billingListQueryOptions,
+    enabled: typeof window !== "undefined",
+  });
+
+  const [selectedInvoice, setSelectedInvoice] = useState<Invoice | null>(null);
+  const [isPaymentSheetOpen, setIsPaymentSheetOpen] = useState(false);
+
+  const handlePaymentClick = (invoice: Invoice) => {
+    setSelectedInvoice(invoice);
+    setIsPaymentSheetOpen(true);
+  };
+
+  const handlePaymentComplete = async (amount: number, method: string) => {
+    if (!selectedInvoice) return;
+
+    try {
+      const result = await recordPaymentServerFn({
+        data: {
+          invoiceId: selectedInvoice.id,
+          amount,
+          method,
+        },
+      });
+
+      if (result.success) {
+        // Invalidate and refetch billing data
+        queryClient.invalidateQueries({ queryKey: billingKeys.list() });
+      }
+    } catch (err) {
+      console.error("Payment failed:", err);
+    }
+  };
+
+  // Default empty summary
+  const summary = data?.summary || {
+    totalRevenue: 0,
+    revenueChange: 0,
+    totalProfit: 0,
+    profitChange: 0,
+  };
 
   return (
     <div className="flex flex-col gap-6 p-6">
+      {/* Page Header */}
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight">Billing</h1>
-        <p className="mt-1 text-muted-foreground">Manage invoices and payments</p>
+        <h1 className="text-2xl font-semibold tracking-tight">Sales</h1>
+        <p className="mt-1 text-muted-foreground">
+          Manage invoices and payments
+        </p>
       </div>
 
-      {data.warning && (
+      {/* Error Alert */}
+      {error && (
+        <Alert variant="destructive">
+          <AlertDescription>
+            Failed to load billing data. Please try again.
+          </AlertDescription>
+        </Alert>
+      )}
+
+      {/* Warning Alert */}
+      {data?.warning && (
         <Alert>
           <AlertDescription>{data.warning}</AlertDescription>
         </Alert>
       )}
 
-      {data.records.length === 0 ? (
-        <Card>
-          <CardContent className="py-12">
-            <div className="flex flex-col items-center justify-center text-center">
-              <h3 className="text-lg font-semibold">No billing records</h3>
-              <p className="mt-1 text-sm text-muted-foreground">
-                Billing records will appear here.
-              </p>
-            </div>
-          </CardContent>
-        </Card>
-      ) : (
-        <Card>
-          <div className="divide-y">
-            {data.records.map((record) => (
-              <div key={record.id} className="p-4 flex items-center justify-between">
-                <div>
-                  <p className="font-medium">{record.patientName}</p>
-                  <p className="text-sm text-muted-foreground">
-                    {record.description ?? "No description"}
-                  </p>
-                </div>
-                <div className="text-right">
-                  <p className="font-medium">₹{record.amount.toFixed(2)}</p>
-                  <Badge
-                    variant={
-                      record.status === "paid"
-                        ? "secondary"
-                        : record.status === "overdue"
-                          ? "destructive"
-                          : "outline"
-                    }
-                    className="mt-1"
-                  >
-                    {record.status}
-                  </Badge>
-                </div>
-              </div>
-            ))}
+      {/* Stats Cards */}
+      <StatsCards
+        revenue={summary.totalRevenue / 100}
+        revenueChange={summary.revenueChange / 100}
+        profit={summary.totalProfit / 100}
+        profitChange={summary.profitChange / 100}
+      />
+
+      {/* Tabs */}
+      <Tabs defaultValue="bills" className="w-full">
+        <TabsList className="w-full sm:w-auto">
+          <TabsTrigger value="bills" className="flex-1 sm:flex-none">
+            Bill
+          </TabsTrigger>
+          <TabsTrigger value="payments" className="flex-1 sm:flex-none">
+            Payment Received
+          </TabsTrigger>
+        </TabsList>
+
+        <TabsContent value="bills" className="mt-6">
+          <BillingTable
+            invoices={data?.invoices || []}
+            isLoading={isLoading}
+            onPaymentClick={handlePaymentClick}
+          />
+        </TabsContent>
+
+        <TabsContent value="payments" className="mt-6">
+          <div className="flex flex-col items-center justify-center py-16 text-center">
+            <p className="text-muted-foreground">
+              Payment history will be displayed here.
+            </p>
           </div>
-        </Card>
-      )}
+        </TabsContent>
+      </Tabs>
+
+      {/* Payment Sheet */}
+      <PaymentSheet
+        invoice={selectedInvoice}
+        isOpen={isPaymentSheetOpen}
+        onClose={() => {
+          setIsPaymentSheetOpen(false);
+          setSelectedInvoice(null);
+        }}
+        onPaymentComplete={handlePaymentComplete}
+      />
     </div>
   );
 }

@@ -13,7 +13,7 @@ import {
   AiQueryResponseSchema,
   type AiQueryResponse,
 } from "@khanect/data-layer";
-import { tenantFunctionMiddleware, type TenantFunctionContext } from "./middleware/tenant-context";
+import { jwtInterceptorMiddleware, tenantFunctionMiddleware, type TenantFunctionContext } from "./middleware";
 
 const ENCORE_API_URL = process.env.ENCORE_API_URL || "http://localhost:4000";
 
@@ -21,7 +21,7 @@ const ENCORE_API_URL = process.env.ENCORE_API_URL || "http://localhost:4000";
  * Proxies a synchronous AI query to the backend orchestrator.
  */
 export const queryAiServerFn = createServerFn({ method: "POST" })
-  .middleware([tenantFunctionMiddleware])
+  .middleware([jwtInterceptorMiddleware, tenantFunctionMiddleware])
   .inputValidator((input: unknown) => v.parse(AiQueryRequestSchema, input))
   .handler(async ({ context, data }): Promise<AiQueryResponse> => {
     const ctx = context as TenantFunctionContext;
@@ -53,7 +53,7 @@ export const queryAiServerFn = createServerFn({ method: "POST" })
  * Returns a standard Response object with text/event-stream content type.
  */
 export const streamAiServerFn = createServerFn({ method: "POST" })
-  .middleware([tenantFunctionMiddleware])
+  .middleware([jwtInterceptorMiddleware, tenantFunctionMiddleware])
   .inputValidator((input: unknown) => v.parse(AiQueryRequestSchema, input))
   .handler(async ({ context, data }): Promise<Response> => {
     const ctx = context as TenantFunctionContext;

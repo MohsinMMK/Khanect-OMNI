@@ -1,5 +1,5 @@
 import { Link, useRouterState, useNavigate } from "@tanstack/react-router";
-import { CaretDown } from "@/components/icons/lucide";
+import { CaretDown } from "@/components/icons/phosphor";
 import { cn } from "@khanect/ui";
 import { PERSONA_CONFIG, getPageLabel } from "./route-labels";
 import type { PersonaType } from "./sidebar-config";

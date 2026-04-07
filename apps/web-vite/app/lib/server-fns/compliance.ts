@@ -7,7 +7,7 @@
 
 import { createServerFn } from "@tanstack/react-start";
 import { queryOptions } from "@tanstack/react-query";
-import { tenantFunctionMiddleware, type TenantFunctionContext } from "./middleware/tenant-context";
+import { jwtInterceptorMiddleware, tenantFunctionMiddleware, type TenantFunctionContext } from "./middleware";
 import { fetchTenantCompliance, type ComplianceListResult } from "../server/compliance-data";
 
 // Query key factory for compliance
@@ -28,7 +28,7 @@ export const complianceListQueryOptions = queryOptions<ComplianceListResult>({
  * Tenant is resolved from middleware — not trusted from input.
  */
 export const listComplianceServerFn = createServerFn({ method: "GET" })
-  .middleware([tenantFunctionMiddleware])
+  .middleware([jwtInterceptorMiddleware, tenantFunctionMiddleware])
   .handler(async ({ context }): Promise<ComplianceListResult> => {
     const ctx = context as TenantFunctionContext;
     return fetchTenantCompliance({

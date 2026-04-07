@@ -1,6 +1,7 @@
 import { createRouter as createTanStackRouter } from "@tanstack/react-router";
 import { routeTree } from "../app/routeTree.gen";
 import { queryClient } from "../app/routes/__root";
+import { ContentSkeleton } from "../app/components/shell/ContentSkeleton";
 
 export function getRouter() {
   return createTanStackRouter({
@@ -9,6 +10,11 @@ export function getRouter() {
     context: {
       queryClient,
     },
+    defaultPreload: "intent",
+    defaultPreloadStaleTime: 30_000,
+    defaultPendingMs: 400,
+    defaultPendingMinMs: 200,
+    defaultPendingComponent: ContentSkeleton,
   });
 }
 

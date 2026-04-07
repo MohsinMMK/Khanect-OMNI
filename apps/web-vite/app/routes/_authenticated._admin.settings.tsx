@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { Alert, AlertDescription, AlertTitle } from "@khanect/ui";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@khanect/ui";
@@ -9,15 +9,19 @@ import { UpdateProfileInputSchema } from "@khanect/data-layer";
 import { updateProfileServerFn, getProfileServerFn } from "../lib/server-fns/settings";
 
 export const Route = createFileRoute("/_authenticated/_admin/settings")({
+  // Note: Data fetching moved to component (client-only) to avoid SSR auth issues
   loader: async () => {
-    const profile = await getProfileServerFn();
-    return { profile };
+    return null;
   },
   component: SettingsPage,
 });
 
 function SettingsPage() {
-  const { profile } = Route.useLoaderData();
+  const { data: profile, isLoading } = useQuery({
+    queryKey: ['profile'],
+    queryFn: () => getProfileServerFn(),
+    enabled: typeof window !== 'undefined',
+  });
   const [saved, setSaved] = useState(false);
 
   const mutation = useMutation({
@@ -27,6 +31,25 @@ function SettingsPage() {
       setTimeout(() => setSaved(false), 3000);
     },
   });
+
+  // Handle loading state
+  if (isLoading || !profile) {
+    return (
+      <div className="max-w-2xl space-y-6 p-4">
+        <div>
+          <h1 className="text-2xl font-semibold">Settings</h1>
+          <p className="text-sm text-muted-foreground">Manage your account and preferences</p>
+        </div>
+        <Card className="border border-border/70 py-0">
+          <CardContent className="py-12">
+            <div className="flex flex-col items-center justify-center text-center">
+              <h3 className="text-lg font-semibold">Loading...</h3>
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+    );
+  }
 
   const form = useAppForm({
     defaultValues: {

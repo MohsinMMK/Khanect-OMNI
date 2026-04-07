@@ -2,7 +2,7 @@ import React, { Component, type ReactNode, type ErrorInfo } from "react";
 import { createLogger } from "./logging";
 import { Button } from "@khanect/ui";
 import { Alert, AlertDescription, AlertTitle } from "@khanect/ui";
-import { Warning } from "@/components/icons/lucide";
+import { Warning } from "@/components/icons/phosphor";
 
 const logger = createLogger("ErrorBoundary");
 

@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import { useRouter } from "@tanstack/react-router";
-import { WarningCircle, LockSimple, XCircle } from "@/components/icons/lucide";
+import { WarningCircle, LockSimple, XCircle } from "@/components/icons/phosphor";
 import { cn } from "@khanect/ui";
 import {
   getErrorMessage,

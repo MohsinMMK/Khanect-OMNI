@@ -11,7 +11,7 @@
 
 | Component | Tech | Location |
 |-----------|------|----------|
-| Web Dashboard | TanStack Start + Vite + React 19 | `apps/web-vite/` |
+| Web Dashboard | TanStack Start + Vite+ (VP) + React 19 | `apps/web-vite/` |
 | Patient Mobile | Expo 55 / React Native | `apps/mobile-patient/` |
 | Staff Mobile | Expo 55 / React Native | `apps/mobile-staff/` |
 | Backend | Go 1.25 + Encore.go | `services/backend/` |
@@ -145,7 +145,7 @@ export function Button({ className, ...props }: ButtonProps) {
 ### Tokens
 - **Colors:** Semantic OKLCH (`bg-card`, `text-foreground`, `border-input`)
 - **Themes:** emerald (default), sky, teal — runtime switchable
-- **Icons:** Phosphor via `@phosphor-icons/react`
+- **Icons:** Phosphor only via `@phosphor-icons/react` — `lucide-react` and `@radix-ui/react-icons` removed. All icons use `createIcon()` factory in `app/components/icons/phosphor.tsx`
 - **No hardcoded values:** Use Tailwind tokens or semantic CSS variables
 
 ---
@@ -165,15 +165,17 @@ This project uses the official shadcn/ui **monorepo pattern**. All UI components
 
 ### Import Pattern
 
-**Always import from `@khanect/ui`** (not from individual component files):
+Import from `@khanect/ui` (barrel) or use sub-path exports for tree-shaking:
 
 ```tsx
-// ✅ Correct — import from the package index
+// ✅ Barrel import — most common
 import { Button, Card, CardHeader, Badge } from "@khanect/ui";
 import { cn } from "@khanect/ui";
 
-// ❌ Wrong — don't import from component paths
+// ✅ Sub-path import — for tree-shaking granularity
 import { Button } from "@khanect/ui/components/button";
+import { cn } from "@khanect/ui/lib/utils";
+import { useIsMobile } from "@khanect/ui/hooks/use-mobile";
 ```
 
 ### Adding New Components
@@ -198,8 +200,9 @@ The CLI will automatically:
 ### Available Components
 
 The following components are already installed:
-- `alert`, `avatar`, `badge`, `bento-grid`, `button`, `card`
-- `dropdown-menu`, `input`, `label`, `select`, `separator`
+- `alert`, `avatar`, `badge`, `bento-grid`, `button`, `card`, `chart`
+- `checkbox`, `collapsible`, `command`, `dialog`, `dropdown-menu`
+- `input`, `label`, `progress`, `scroll-area`, `select`, `separator`
 - `sheet`, `sidebar`, `skeleton`, `table`, `tabs`, `textarea`, `tooltip`
 
 ### Component Configuration
@@ -275,7 +278,7 @@ pnpm nx run-many -t lint,typecheck,test,build --all
 
 ---
 
-## Current State (2026-03-31)
+## Current State (2026-04-08)
 
 | Milestone | Status |
 |-----------|--------|
@@ -284,6 +287,7 @@ pnpm nx run-many -t lint,typecheck,test,build --all
 | Phase 39 | ✅ Web Surface Cleanup — removed legacy Next.js `apps/web/` |
 | Phase 40 | ✅ Mobile Surface Cleanup — icon standardization, placeholder removal |
 | Phase 41 | ✅ Backend & Agent Cleanup — CGO audio, stub documentation |
+| Enterprise Optimization | ✅ Lucide→Phosphor migration, vendor splitting, compression, router perf, TanStack pinning, UI sub-path exports |
 | **Milestone v2.16** | ✅ **Complete** — all 18 phases done |
 | All 5 Agent Types | ✅ Triage, Booking, Clinical, Billing, Compliance with role-based access |
 | LiveKit Voice Gateway | ⏸️ Not deployed yet — code/config ready, runtime blocked on infra + secrets |
@@ -359,6 +363,21 @@ overrides:
 }
 ```
 
+**VP CLI scripts:**
+```bash
+cd apps/web-vite && pnpm run fmt       # Format with VP
+cd apps/web-vite && pnpm run staged    # Check staged files
+cd apps/web-vite && pnpm run analyze   # Bundle visualization (rollup-plugin-visualizer)
+```
+
+**Build optimization (vite.config.mjs):**
+- **Vendor chunk splitting:** `manualChunks` separates react, tanstack, base-ui, recharts, phosphor, livekit, supabase into independently-cached chunks
+- **Compression:** `vite-plugin-compression2` produces `.br` (brotli) + `.gz` (gzip) for production builds
+- **TanStack versions pinned:** react-router 1.168.10, react-start 1.167.16, router-plugin 1.167.12, devtools 1.166.11
+- **Router:** `defaultPreload: "intent"`, `defaultPreloadStaleTime: 30s`, `ContentSkeleton` as `defaultPendingComponent`
+- **Devtools:** Lazy-loaded via `React.lazy()` — production tree-shaken to zero
+- **Preconnect:** DNS prefetch + preconnect for `db.khanect.com` in `__root.tsx`
+
 **Root route must render the document shell**
 `app/routes/__root.tsx` must output `<html>`, `<HeadContent />`, and `<Scripts />`:
 
@@ -409,13 +428,17 @@ Layout routes that wrap lazy-loaded routes should not set `pendingComponent` / `
 
 ### Server Function
 ```ts
+import { jwtInterceptorMiddleware, tenantFunctionMiddleware } from './middleware';
+
 export const getPatients = createServerFn({ method: 'GET' })
-  .middleware([tenantFunctionMiddleware])
+  .middleware([jwtInterceptorMiddleware, tenantFunctionMiddleware])
   .handler(async ({ context }) => {
     // context.userId, context.tenantId, context.role available
     return fetchPatients(context.tenantId)
   })
 ```
+
+**Important:** `jwtInterceptorMiddleware` must be **first** in the middleware chain. It injects the Supabase JWT from the browser session into the request headers, solving the cross-origin cookie issue (localhost:3000 → db.khanect.com).
 
 ### Error Handling
 ```ts

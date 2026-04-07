@@ -14,6 +14,7 @@ import { queryOptions } from "@tanstack/react-query";
 import * as v from "valibot";
 import { createSupabaseServerClient } from "../supabase/server";
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { jwtInterceptorMiddleware } from "./middleware";
 
 // ============================================================================
 // Types
@@ -217,7 +218,7 @@ const platformAdminMiddleware = createMiddleware({ type: "function" }).server(as
  * List all hospitals across all tenants (cross-tenant).
  */
 export const listPlatformHospitalsServerFn = createServerFn({ method: "GET" })
-  .middleware([platformAdminMiddleware])
+  .middleware([jwtInterceptorMiddleware, platformAdminMiddleware])
   .inputValidator((input: unknown) => v.parse(PlatformHospitalListInputSchema, input))
   .handler(async ({ data, context }): Promise<PlatformHospitalListResult> => {
     const { supabase } = context as PlatformAdminContext;
@@ -306,7 +307,7 @@ export const listPlatformHospitalsServerFn = createServerFn({ method: "GET" })
  * Get a single hospital by ID with its users (cross-tenant).
  */
 export const getPlatformHospitalByIdServerFn = createServerFn({ method: "GET" })
-  .middleware([platformAdminMiddleware])
+  .middleware([jwtInterceptorMiddleware, platformAdminMiddleware])
   .inputValidator((input: unknown) =>
     v.parse(v.object({ id: v.pipe(v.string(), v.uuid()) }), input),
   )
@@ -352,7 +353,7 @@ export const getPlatformHospitalByIdServerFn = createServerFn({ method: "GET" })
  * List all users across all tenants (cross-tenant).
  */
 export const listPlatformUsersServerFn = createServerFn({ method: "GET" })
-  .middleware([platformAdminMiddleware])
+  .middleware([jwtInterceptorMiddleware, platformAdminMiddleware])
   .inputValidator((input: unknown) => v.parse(PlatformUserListInputSchema, input))
   .handler(async ({ data, context }): Promise<PlatformUserListResult> => {
     const { supabase } = context as PlatformAdminContext;
@@ -416,7 +417,7 @@ export const listPlatformUsersServerFn = createServerFn({ method: "GET" })
  * Get platform overview stats (cross-tenant).
  */
 export const getPlatformOverviewServerFn = createServerFn({ method: "GET" })
-  .middleware([platformAdminMiddleware])
+  .middleware([jwtInterceptorMiddleware, platformAdminMiddleware])
   .handler(async ({ context }): Promise<PlatformOverviewStats> => {
     const { supabase } = context as PlatformAdminContext;
 

@@ -1,5 +1,5 @@
 import * as React from "react";
-import { useQuery, useSuspenseQuery } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import {
   flexRender,
   getCoreRowModel,
@@ -99,8 +99,31 @@ export function ScheduleTable() {
     };
   }, [patientFilter, providerFilter, search, sorting, statusFilter]);
 
-  const { data } = useSuspenseQuery(scheduleWindowQueryOptions(webRuntime, input));
-  const rows = data.events;
+  const { data, isLoading } = useQuery({
+    ...scheduleWindowQueryOptions(webRuntime, input),
+    enabled: typeof window !== 'undefined',
+  });
+  const rows = data?.events ?? [];
+
+  // Handle loading state
+  if (isLoading || !data) {
+    return (
+      <div className="space-y-4">
+        <div className="flex flex-col gap-3 rounded-2xl border bg-card/90 p-4 shadow-sm md:flex-row md:items-end md:justify-between">
+          <div className="space-y-1">
+            <p className="text-xs font-medium uppercase tracking-[0.2em] text-muted-foreground">
+              Schedule
+            </p>
+            <h2 className="text-2xl font-semibold tracking-tight">Today&apos;s schedule</h2>
+            <p className="text-sm text-muted-foreground">Loading...</p>
+          </div>
+        </div>
+        <div className="rounded-2xl border bg-card p-12 text-center">
+          <p className="text-muted-foreground">Loading schedule...</p>
+        </div>
+      </div>
+    );
+  }
 
   const displayPatient = React.useCallback(
     (event: ScheduleEvent) => {

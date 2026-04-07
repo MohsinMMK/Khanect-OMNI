@@ -20,7 +20,7 @@ import {
   type FulfillmentInventoryListInput,
   type FulfillmentAlertListInput,
 } from "@khanect/data-layer";
-import { tenantFunctionMiddleware, type TenantFunctionContext } from "./middleware/tenant-context";
+import { jwtInterceptorMiddleware, tenantFunctionMiddleware, type TenantFunctionContext } from "./middleware";
 import {
   fetchFulfillmentBoard,
   fetchFulfillmentQueue,
@@ -37,7 +37,7 @@ import {
  * Tenant is resolved from middleware — not trusted from input.
  */
 export const listFulfillmentBoardServerFn = createServerFn({ method: "GET" })
-  .middleware([tenantFunctionMiddleware])
+  .middleware([jwtInterceptorMiddleware, tenantFunctionMiddleware])
   .handler(async ({ context }): Promise<FulfillmentBoardResult> => {
     const ctx = context as TenantFunctionContext;
     return fetchFulfillmentBoard(ctx.tenantId);
@@ -48,7 +48,7 @@ export const listFulfillmentBoardServerFn = createServerFn({ method: "GET" })
  * Tenant is resolved from middleware.
  */
 export const listFulfillmentQueueServerFn = createServerFn({ method: "GET" })
-  .middleware([tenantFunctionMiddleware])
+  .middleware([jwtInterceptorMiddleware, tenantFunctionMiddleware])
   .inputValidator((input: unknown) => v.parse(FulfillmentQueueListInputSchema, input))
   .handler(async ({ context, data }): Promise<FulfillmentQueueResult> => {
     const ctx = context as TenantFunctionContext;
@@ -60,7 +60,7 @@ export const listFulfillmentQueueServerFn = createServerFn({ method: "GET" })
  * Tenant is resolved from middleware.
  */
 export const listFulfillmentInventoryServerFn = createServerFn({ method: "GET" })
-  .middleware([tenantFunctionMiddleware])
+  .middleware([jwtInterceptorMiddleware, tenantFunctionMiddleware])
   .inputValidator((input: unknown) => v.parse(FulfillmentInventoryListInputSchema, input))
   .handler(async ({ context, data }): Promise<FulfillmentInventoryResult> => {
     const ctx = context as TenantFunctionContext;
@@ -72,7 +72,7 @@ export const listFulfillmentInventoryServerFn = createServerFn({ method: "GET" }
  * Tenant is resolved from middleware.
  */
 export const listFulfillmentAlertsServerFn = createServerFn({ method: "GET" })
-  .middleware([tenantFunctionMiddleware])
+  .middleware([jwtInterceptorMiddleware, tenantFunctionMiddleware])
   .inputValidator((input: unknown) => v.parse(FulfillmentAlertListInputSchema, input))
   .handler(async ({ context, data }): Promise<FulfillmentAlertsResult> => {
     const ctx = context as TenantFunctionContext;

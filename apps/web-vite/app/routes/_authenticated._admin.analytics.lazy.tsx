@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { useQuery, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, createLazyFileRoute } from "@tanstack/react-router";
 import { Badge, Card, CardContent, CardDescription, CardHeader, CardTitle, buttonVariants } from "@khanect/ui";
 import { StatisticsReportsDashboard, type StatisticsReportFilters } from "../components/statistics/StatisticsReportsDashboard";
@@ -19,7 +19,10 @@ export const Route = createLazyFileRoute("/_authenticated/_admin/analytics")({
 });
 
 export function AnalyticsPage() {
-  const { data } = useSuspenseQuery(statisticsOverviewQueryOptions);
+  const { data } = useQuery({
+    ...statisticsOverviewQueryOptions,
+    enabled: typeof window !== 'undefined',
+  });
   const { data: exportHistory = [] } = useQuery(reportHistoryQueryOptions);
   const queryClient = useQueryClient();
   const [filters, setFilters] = useState<StatisticsReportFilters>({
@@ -28,6 +31,25 @@ export function AnalyticsPage() {
     department: "All departments",
   });
   const [isExporting, setIsExporting] = useState(false);
+
+  // Handle loading state
+  if (!data) {
+    return (
+      <div className="flex flex-col gap-6 p-6">
+        <div>
+          <h1 className="text-2xl font-semibold tracking-tight">Analytics</h1>
+          <p className="max-w-3xl text-sm text-muted-foreground">Insight-led reporting for administrators who want the strongest movements, risks, and opportunities before drilling into the full statistics workspace.</p>
+        </div>
+        <Card>
+          <CardContent className="py-12">
+            <div className="flex flex-col items-center justify-center text-center">
+              <h3 className="text-lg font-semibold">Loading...</h3>
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+    );
+  }
 
   const reportData = buildStatisticsReportData(data, filters);
   async function handleExport() {

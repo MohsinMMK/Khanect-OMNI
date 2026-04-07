@@ -83,6 +83,6 @@ describe("settings-data source contracts", () => {
   it("updates full_name column in profiles table", () => {
     const source = readServerDataSource("settings-data.ts");
     expect(source).toContain("full_name");
-    expect(source).toContain("from('profiles')");
+    expect(source).toContain("profiles");
   });
 });

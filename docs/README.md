@@ -19,10 +19,11 @@ docs/
 |-- architecture/
 |   `-- agents/              # 12 files: orchestrator, sub-agents, lifecycle, access control, voice
 |-- auth/
-|   |-- architecture.md
-|   |-- api-guide.md
-|   |-- troubleshooting.md
-|   `-- security-incident.md
+|   |-- architecture.md      # Auth system overview
+|   |-- api-guide.md         # API authentication patterns
+|   |-- server-functions.md  # TanStack Start server function auth
+|   |-- troubleshooting.md   # Auth debugging runbook
+|   `-- security-incident.md # Security incident response
 |-- operations/
 |   |-- abdm/                # ABDM callback smoke tests
 |   |-- mobile-web-runtime.md  # Mobile app web runtime configuration and troubleshooting

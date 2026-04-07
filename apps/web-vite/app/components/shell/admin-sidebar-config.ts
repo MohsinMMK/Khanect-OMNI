@@ -10,7 +10,7 @@ import {
   Gear,
   Sparkle,
   Code,
-} from "@/components/icons/lucide";
+} from "@/components/icons/phosphor";
 import type { SharedSidebarConfig } from "./sidebar-config";
 
 // Admin sidebar config - dropped /education, /articles, /chats (confirmed config drift)

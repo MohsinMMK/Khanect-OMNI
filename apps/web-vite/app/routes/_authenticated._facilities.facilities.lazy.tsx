@@ -3,7 +3,7 @@ import { ContentSkeleton } from "../components/shell/ContentSkeleton";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { facilitiesJobsQueryOptions } from "@khanect/data-layer";
 import { createWebRuntime } from "../lib/data-layer/runtime";
-import { ClipboardText, WarningCircle } from "@/components/icons/lucide";
+import { ClipboardText, WarningCircle } from "@/components/icons/phosphor";
 import { Alert, AlertDescription } from "@khanect/ui";
 import { Badge } from "@khanect/ui";
 import { Card, CardContent } from "@khanect/ui";

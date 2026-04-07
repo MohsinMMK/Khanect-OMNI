@@ -1,0 +1,329 @@
+"use client"
+
+import {
+  Sheet,
+  SheetContent,
+  SheetHeader,
+  SheetTitle,
+  SheetDescription,
+} from "@khanect/ui";
+import { Avatar, AvatarFallback } from "@khanect/ui";
+import { Badge } from "@khanect/ui";
+import { Button } from "@khanect/ui";
+import { Card, CardContent, CardHeader, CardTitle } from "@khanect/ui";
+import {
+  Envelope,
+  Phone,
+  MapPin,
+  Calendar,
+  User,
+  Drop,
+  WarningCircle,
+  Heart,
+  Pencil,
+  Trash,
+} from "@/components/icons/phosphor";
+import type { Patient, PatientDetail } from "@khanect/data-layer";
+import { cn } from "@khanect/ui";
+
+type PatientWithDetail = Patient & Partial<Omit<PatientDetail, keyof Patient>>;
+
+interface PatientViewSheetProps {
+  patient: PatientWithDetail | null;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  onEdit: () => void;
+  onDelete?: (patient: PatientWithDetail) => void;
+  onEmail?: (patient: PatientWithDetail) => void;
+  editOpen?: boolean;
+}
+
+const GENDER_LABELS: Record<string, string> = {
+  male: "Male",
+  female: "Female",
+  other: "Other",
+  prefer_not_to_say: "Prefer not to say",
+};
+
+const BLOOD_GROUP_COLORS: Record<string, string> = {
+  "A+": "text-red-600 bg-red-50",
+  "A-": "text-red-700 bg-red-100",
+  "B+": "text-blue-600 bg-blue-50",
+  "B-": "text-blue-700 bg-blue-100",
+  "AB+": "text-purple-600 bg-purple-50",
+  "AB-": "text-purple-700 bg-purple-100",
+  "O+": "text-green-600 bg-green-50",
+  "O-": "text-green-700 bg-green-100",
+};
+
+function formatDate(value: string | null | undefined) {
+  if (!value) return "-";
+  return new Date(value).toLocaleDateString([], {
+    year: "numeric",
+    month: "short",
+    day: "numeric",
+  });
+}
+
+function calculateAge(dateOfBirth: string | null | undefined): string {
+  if (!dateOfBirth) return "-";
+  const birthDate = new Date(dateOfBirth);
+  const today = new Date();
+  let age = today.getFullYear() - birthDate.getFullYear();
+  const monthDiff = today.getMonth() - birthDate.getMonth();
+  if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < birthDate.getDate())) {
+    age--;
+  }
+  return `${age} years`;
+}
+
+export function PatientViewSheet({
+  patient,
+  open,
+  onOpenChange,
+  onEdit,
+  onDelete,
+  onEmail,
+  editOpen = false,
+}: PatientViewSheetProps) {
+  if (!patient) return null;
+
+  const fullName = `${patient.first_name} ${patient.last_name}`;
+  const initials = `${patient.first_name[0]}${patient.last_name[0]}`.toUpperCase();
+  const genderLabel = GENDER_LABELS[patient.gender || ""] || patient.gender || "-";
+  const bloodGroup = patient.blood_group || "Unknown";
+  const bloodGroupStyle = BLOOD_GROUP_COLORS[bloodGroup] || "text-gray-600 bg-gray-50";
+
+  return (
+    <Sheet open={open} onOpenChange={onOpenChange}>
+      <SheetContent 
+        side="right" 
+        className={cn(
+          "!w-[620px] sm:max-w-none p-0 overflow-hidden flex-col rounded-xl",
+          editOpen && "z-[55]"
+        )}
+        style={{
+          top: '16px',
+          bottom: '16px',
+          height: 'calc(100vh - 32px)',
+          right: editOpen ? '0px' : '8px',
+          transform: editOpen ? 'translateX(84%)' : 'translateX(0)',
+          transition: 'transform 300ms ease-in-out',
+        }}
+        overlayClassName={editOpen ? "!hidden" : ""}
+      >
+        <SheetHeader className="sr-only">
+          <SheetTitle>Patient Details</SheetTitle>
+          <SheetDescription>View details for {fullName}</SheetDescription>
+        </SheetHeader>
+
+        <div className="flex-1 overflow-y-auto p-6">
+          {/* Profile Header */}
+          <div className="flex flex-col items-center text-center mb-6">
+            <Avatar className="size-24 ring-4 ring-background shadow-sm">
+              <AvatarFallback className="text-2xl font-medium bg-gradient-to-br from-primary/20 to-primary/5">
+                {initials}
+              </AvatarFallback>
+            </Avatar>
+
+            <h2 className="mt-4 text-xl font-semibold">{fullName}</h2>
+            <p className="text-sm text-muted-foreground">
+              Patient ID: #{patient.id.slice(-8).toUpperCase()}
+            </p>
+
+            <div className="flex items-center gap-3 mt-3">
+              <Badge
+                variant="secondary"
+                className={`gap-1.5 ${bloodGroupStyle} border-0 font-medium uppercase text-[10px] tracking-wide`}
+              >
+                <Drop />
+                {bloodGroup}
+              </Badge>
+              {patient.gender && (
+                <div className="flex items-center gap-2">
+                  <User className="size-4 text-muted-foreground" />
+                  <span className="text-xs text-muted-foreground">{genderLabel}</span>
+                </div>
+              )}
+            </div>
+          </div>
+
+          {/* Contact Information Card */}
+          <Card className="mb-4">
+            <CardHeader className="pb-3">
+              <CardTitle className="text-sm font-medium text-muted-foreground uppercase tracking-wide">
+                Contact Information
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="grid gap-4">
+              <div className="flex items-center gap-4">
+                <div className="flex items-center justify-center size-10 rounded-lg bg-muted">
+                  <Envelope />
+                </div>
+                <div className="flex-1 min-w-0">
+                  <p className="text-sm font-medium">{patient.email || "Not provided"}</p>
+                  <p className="text-xs text-muted-foreground">Email Address</p>
+                </div>
+              </div>
+
+              <div className="flex items-center gap-4">
+                <div className="flex items-center justify-center size-10 rounded-lg bg-muted">
+                  <Phone />
+                </div>
+                <div className="flex-1">
+                  <p className="text-sm font-medium">{patient.phone || "Not provided"}</p>
+                  <p className="text-xs text-muted-foreground">Phone Number</p>
+                </div>
+              </div>
+
+              <div className="flex items-center gap-4">
+                <div className="flex items-center justify-center size-10 rounded-lg bg-muted">
+                  <MapPin />
+                </div>
+                <div className="flex-1">
+                  <p className="text-sm font-medium">{patient.address || "Not provided"}</p>
+                  <p className="text-xs text-muted-foreground">Address</p>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+
+          {/* Medical Information Card */}
+          <Card className="mb-4">
+            <CardHeader className="pb-3">
+              <CardTitle className="text-sm font-medium text-muted-foreground uppercase tracking-wide">
+                Medical Information
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="grid grid-cols-2 gap-4">
+                <div className="flex items-center gap-3">
+                  <div className="flex items-center justify-center size-10 rounded-lg bg-muted">
+                    <Calendar />
+                  </div>
+                  <div>
+                    <p className="text-sm font-medium">{formatDate(patient.date_of_birth)}</p>
+                    <p className="text-xs text-muted-foreground">
+                      DOB ({calculateAge(patient.date_of_birth)})
+                    </p>
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-3">
+                  <div className="flex items-center justify-center size-10 rounded-lg bg-muted">
+                    <Drop />
+                  </div>
+                  <div>
+                    <p className="text-sm font-medium">{patient.blood_group || "-"}</p>
+                    <p className="text-xs text-muted-foreground">Blood Group</p>
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-3 col-span-2">
+                  <div className="flex items-center justify-center size-10 rounded-lg bg-muted">
+                    <WarningCircle />
+                  </div>
+                  <div className="flex-1">
+                    <p className="text-sm font-medium">{patient.allergies || "No known allergies"}</p>
+                    <p className="text-xs text-muted-foreground">Allergies</p>
+                  </div>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+
+          {/* ABHA ID Card */}
+          {patient.abha_id && (
+            <Card className="mb-4">
+              <CardHeader className="pb-3">
+                <CardTitle className="text-sm font-medium text-muted-foreground uppercase tracking-wide">
+                  ABHA (Ayushman Bharat)
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="flex items-center gap-3">
+                  <div className="flex items-center justify-center size-10 rounded-lg bg-emerald-50 text-emerald-600">
+                    <Heart weight="fill" />
+                  </div>
+                  <div>
+                    <p className="text-sm font-medium font-mono">{patient.abha_id}</p>
+                    <p className="text-xs text-muted-foreground">ABHA ID</p>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          )}
+
+          {/* Emergency Contact Card */}
+          <Card>
+            <CardHeader className="pb-3">
+              <CardTitle className="text-sm font-medium text-muted-foreground uppercase tracking-wide">
+                Emergency Contact
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="grid gap-3">
+                <div className="flex items-center gap-3">
+                  <div className="flex items-center justify-center size-10 rounded-lg bg-muted">
+                    <User />
+                  </div>
+                  <div>
+                    <p className="text-sm font-medium">
+                      {patient.emergency_contact_name || patient.emergency_contact || "Not provided"}
+                    </p>
+                    <p className="text-xs text-muted-foreground">Name</p>
+                  </div>
+                </div>
+
+                {patient.emergency_contact_phone && (
+                  <div className="flex items-center gap-3">
+                    <div className="flex items-center justify-center size-10 rounded-lg bg-muted">
+                      <Phone />
+                    </div>
+                    <div>
+                      <p className="text-sm font-medium">{patient.emergency_contact_phone}</p>
+                      <p className="text-xs text-muted-foreground">Phone</p>
+                    </div>
+                  </div>
+                )}
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+
+        {/* Footer Actions */}
+        <div className="flex-shrink-0 p-4 border-t bg-muted/50">
+          <div className="flex gap-3">
+            <Button
+              variant="outline"
+              className="flex-1"
+              onClick={() => onEmail?.(patient)}
+              disabled={!patient.email}
+            >
+              <Envelope />
+              <span className="ml-2">Email</span>
+            </Button>
+            <Button
+              className="flex-1"
+              onClick={onEdit}
+            >
+              <Pencil />
+              <span className="ml-2">Edit</span>
+            </Button>
+            <Button
+              variant="outline"
+              className="flex-1 text-destructive hover:text-destructive hover:bg-destructive/10"
+              onClick={() => {
+                onOpenChange(false);
+                onDelete?.(patient);
+              }}
+            >
+              <Trash />
+              <span className="ml-2">Delete</span>
+            </Button>
+          </div>
+        </div>
+      </SheetContent>
+    </Sheet>
+  );
+}

@@ -5,7 +5,10 @@
   "type": "module",
   "main": "./src/index.ts",
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./components/*": "./src/components/*.tsx",
+    "./lib/*": "./lib/*.ts",
+    "./hooks/*": "./src/hooks/*.ts"
   },
   "dependencies": {
     "clsx": "^2.1.1",

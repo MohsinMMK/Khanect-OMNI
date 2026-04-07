@@ -1,5 +1,5 @@
 import { createContext, useContext, useState, type ReactNode } from "react";
-import { Calendar, Robot, Bell } from "@/components/icons/lucide";
+import { Calendar, Robot, Bell } from "@/components/icons/phosphor";
 import { cn } from "@khanect/ui";
 import type { PersonaType } from "./sidebar-config";
 import { AssistantSidebar } from "../ai/AssistantSidebar";

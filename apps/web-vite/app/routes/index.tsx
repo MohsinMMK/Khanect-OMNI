@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
 import { Link, createFileRoute } from "@tanstack/react-router";
-import { Buildings, CalendarDots, ShieldCheck } from "@/components/icons/lucide";
+import { Buildings, CalendarDots, ShieldCheck } from "@/components/icons/phosphor";
 import {
   ArrowRight,
   Gear,

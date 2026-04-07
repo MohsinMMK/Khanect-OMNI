@@ -67,6 +67,7 @@ export async function fetchTenantStaff({
     .from("profiles")
     .select("id, full_name, role, created_at")
     .eq("tenant_id", tenantId)
+    .not("role", "eq", "patient")
     .order("full_name", { ascending: true })
     .limit(300);
 

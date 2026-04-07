@@ -1,108 +1,135 @@
 /**
- * Tenant context middleware for protected server functions.
+ * Tenant context middleware - Hybrid approach
  *
- * Enforces that every protected server function has a resolved tenant context
- * (userId, tenantId, role) before the handler executes. Mirrors the
- * `enforceTenantContext` pattern from the legacy tRPC `tenantProcedure`.
+ * Tries TanStack Start session first, falls back to JWT from Authorization header.
+ * This supports both:
+ * - Server-side login (TanStack Start session)
+ * - Client-side Supabase login (JWT in header via fetch-interceptor)
  */
 
-import { createMiddleware } from '@tanstack/react-start'
-import { getRequestHeader } from '@tanstack/react-start/server'
-import { createSupabaseServerClient } from '../../supabase/server'
-import { resolveEffectiveRole } from '../../auth/role-capabilities'
+import { createMiddleware } from "@tanstack/react-start";
+import { getRequestHeader } from "@tanstack/react-start/server";
+import { useAppSession, type AppSessionData } from "../../auth/session";
+import { createSupabaseServiceClient } from "../../supabase/server";
+import { resolveEffectiveRole } from "../../auth/role-capabilities";
 
 export interface TenantFunctionContext {
-  userId: string
-  tenantId: string
-  role: string
-  isSuperAdmin: boolean
+  userId: string;
+  tenantId: string;
+  role: string;
+  isSuperAdmin: boolean;
 }
 
 interface ProfileRow {
-  tenant_id: string | null
-  role: string | null
-  is_super_admin: boolean | null
+  tenant_id: string | null;
+  role: string | null;
+  is_super_admin: boolean | null;
 }
 
-// Track if config is missing to avoid repeated errors
-let configErrorLogged = false
-
 /**
- * Resolves and validates tenant context from the current request session.
- * Returns null when user is unauthenticated.
+ * Validates JWT and returns tenant context
  */
-async function resolveTenantContextFromCookie(
-  cookieHeader?: string,
-): Promise<TenantFunctionContext | null> {
-  // Check env vars first to provide better error message
-  const supabaseUrl = (import.meta.env as Record<string, string | undefined>).VITE_SUPABASE_URL
-  const supabaseAnonKey = (import.meta.env as Record<string, string | undefined>).VITE_SUPABASE_ANON_KEY
-  
-  if (!supabaseUrl || !supabaseAnonKey) {
-    if (!configErrorLogged) {
-      console.error('[tenant-context] Supabase configuration missing. Set VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY in .env.local')
-      configErrorLogged = true
+async function validateJwtAndGetContext(jwtToken: string): Promise<{
+  ctx: TenantFunctionContext | null;
+  reason: string;
+}> {
+  const supabase = createSupabaseServiceClient();
+
+  try {
+    // Validate the JWT by calling getUser with the token
+    const {
+      data: { user },
+      error: userError,
+    } = await supabase.auth.getUser(jwtToken);
+
+    if (userError || !user) {
+      return {
+        ctx: null,
+        reason: `JWT validation failed: ${userError?.message ?? "invalid token"}`,
+      };
     }
-    return null
-  }
-  
-  const supabase = await createSupabaseServerClient(cookieHeader)
 
-  const {
-    data: { user },
-    error: userError,
-  } = await supabase.auth.getUser()
+    // Get user profile for tenant info
+    const { data: profileData, error: profileError } = await supabase
+      .from("profiles")
+      .select("tenant_id, role, is_super_admin")
+      .eq("id", user.id)
+      .single();
 
-  if (userError || !user) {
-    return null
-  }
+    if (profileError || !profileData) {
+      return { ctx: null, reason: "profile not found" };
+    }
 
-  const { data: profileData, error: profileError } = await supabase
-    .from('profiles')
-    .select('tenant_id, role, is_super_admin')
-    .eq('id', user.id)
-    .single()
+    const profile = profileData as ProfileRow;
 
-  if (profileError || !profileData) {
-    throw new Error('Tenant context is required')
-  }
+    if (!profile.tenant_id || !profile.role) {
+      return { ctx: null, reason: "tenant context incomplete" };
+    }
 
-  const profile = profileData as ProfileRow
+    const effectiveRole = resolveEffectiveRole({ role: profile.role }) ?? profile.role;
 
-  if (!profile.tenant_id || !profile.role) {
-    throw new Error('Tenant context is required')
-  }
-
-  const effectiveRole = resolveEffectiveRole({ role: profile.role }) ?? profile.role
-
-  return {
-    userId: user.id,
-    tenantId: profile.tenant_id,
-    role: effectiveRole,
-    isSuperAdmin: profile.is_super_admin ?? false,
+    return {
+      ctx: {
+        userId: user.id,
+        tenantId: profile.tenant_id,
+        role: effectiveRole,
+        isSuperAdmin: profile.is_super_admin ?? false,
+      },
+      reason: "ok (via JWT)",
+    };
+  } catch (error) {
+    return { ctx: null, reason: `JWT validation error: ${error}` };
   }
 }
 
 /**
  * Shared middleware for server functions that require an authenticated
- * tenant context. Injects `{ userId, tenantId, role, isSuperAdmin }` into
- * the server-side context for downstream handlers.
- * 
+ * tenant context. Hybrid approach:
+ * 1. Try TanStack Start session first
+ * 2. Fallback to JWT from Authorization header
+ *
  * Throws a serialized error for unauthenticated users.
  */
-export const tenantFunctionMiddleware = createMiddleware({ type: 'function' }).server(
+export const tenantFunctionMiddleware = createMiddleware({ type: "function" }).server(
   async ({ next }) => {
-    const cookieHeader = getRequestHeader('cookie')
-    const tenantCtx = await resolveTenantContextFromCookie(cookieHeader ?? undefined)
-    
-    // If no context (unauthenticated or config error), throw a structured error
-    if (!tenantCtx) {
-      // Throw a plain object that can be serialized as JSON
-      const error = new Error('Unauthorized: No valid session found')
-      ;(error as Error & { statusCode: number }).statusCode = 401
-      throw error
+    // Try 1: TanStack Start session
+    const session = await useAppSession();
+    const sessionData = session.data as AppSessionData;
+
+    if (sessionData.userId && sessionData.tenantId) {
+      const effectiveRole = resolveEffectiveRole({ role: sessionData.role }) ?? sessionData.role;
+
+      return next({
+        context: {
+          userId: sessionData.userId,
+          tenantId: sessionData.tenantId,
+          role: effectiveRole,
+          isSuperAdmin: sessionData.isSuperAdmin ?? false,
+        },
+      });
     }
-    
-    return next({ context: tenantCtx })
+
+    // Try 2: JWT from Authorization header (for Supabase client-side auth)
+    const authHeader = getRequestHeader("authorization");
+    console.log("[tenant-context] Auth header present:", !!authHeader);
+    if (authHeader?.startsWith("Bearer ")) {
+      const jwtToken = authHeader.substring(7);
+      console.log("[tenant-context] JWT token received, length:", jwtToken.length);
+      const { ctx: tenantCtx, reason } = await validateJwtAndGetContext(jwtToken);
+
+      if (tenantCtx) {
+        console.log("[tenant-context] JWT validation success");
+        return next({ context: tenantCtx });
+      }
+      console.log("[tenant-context] JWT validation failed:", reason);
+    }
+
+    // Neither worked - unauthorized
+    const error = new Error("Unauthorized: No active session or valid token");
+    (error as Error & { statusCode: number }).statusCode = 401;
+    throw error;
   },
-)
+);
+
+// Note: optionalTenantFunctionMiddleware removed temporarily due to TypeScript issues
+// Can be added back when needed with proper typing

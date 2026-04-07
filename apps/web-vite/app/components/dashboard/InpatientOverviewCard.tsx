@@ -72,28 +72,28 @@ function ValuePillLabel(props: {
 
 export function InpatientOverviewCard({ data }: InpatientOverviewCardProps) {
   return (
-    <Card className="overflow-hidden border-border/70 bg-gradient-to-br from-background via-muted/30 to-muted/60">
-      <CardHeader className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-        <div className="space-y-2">
+    <Card className="h-full overflow-hidden border-transparent ring-0 bg-gradient-to-br from-background/82 via-muted/35 to-muted/50 shadow-[0_0_24px_rgba(15,23,42,0.08)] backdrop-blur-sm">
+      <CardHeader className="shrink-0 flex flex-col gap-2.5 pb-4 sm:flex-row sm:items-start sm:justify-between">
+        <div className="space-y-1.5">
           <CardTitle className="text-lg font-semibold">Inpatient Trend</CardTitle>
-          <div className="space-y-1">
-            <div className="text-4xl font-semibold tracking-tight text-blue-600">+73.6%</div>
-            <p className="text-sm text-muted-foreground">better than last month</p>
+          <div className="space-y-0.5">
+            <div className="text-3xl font-semibold tracking-tight text-blue-600">+73.6%</div>
+            <p className="text-xs text-muted-foreground">better than last month</p>
           </div>
         </div>
         <div className="flex flex-wrap items-center gap-2 text-xs font-medium text-foreground/80">
-          <div className="inline-flex min-h-11 items-center rounded-full border border-border/70 bg-white px-3 py-2 shadow-sm">
+          <div className="inline-flex min-h-9 items-center rounded-full border border-border/70 bg-white px-3 py-1.5 shadow-sm">
             Sort by Month <CaretDown className="ml-1 size-3.5" weight="bold" />
           </div>
-          <div className="inline-flex min-h-11 items-center rounded-full border border-border/70 bg-white px-3 py-2 shadow-sm">
+          <div className="inline-flex min-h-9 items-center rounded-full border border-border/70 bg-white px-3 py-1.5 shadow-sm">
             All Sources
           </div>
         </div>
       </CardHeader>
-      <CardContent className="pt-0">
-        <div className="h-80 w-full">
-          <ResponsiveContainer width="100%" height="100%" minWidth={320} minHeight={320}>
-            <BarChart data={data} margin={{ top: 18, right: 8, left: -12, bottom: 0 }} barCategoryGap="22%">
+      <CardContent className="flex h-full min-h-0 flex-col pt-0">
+        <div className="min-h-0 flex-1">
+          <ResponsiveContainer width="100%" height="100%" minWidth={240} minHeight={0}>
+            <BarChart data={data} margin={{ top: 12, right: 8, left: -12, bottom: -4 }} barCategoryGap="20%">
               <defs>
                 <pattern id="inpatient-bar-dark" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(35)">
                   <rect width="10" height="10" fill="var(--foreground)" />
@@ -133,12 +133,12 @@ export function InpatientOverviewCard({ data }: InpatientOverviewCardProps) {
             </BarChart>
           </ResponsiveContainer>
         </div>
-        <div className="mt-4 flex flex-wrap items-center gap-4 text-sm text-muted-foreground">
-          <div className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-3 py-1 text-emerald-700">
+        <div className="mt-2 shrink-0 flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+          <div className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-1 text-emerald-700">
             <CaretUp className="size-3.5" weight="fill" />
             Peak occupancy is holding above the monthly baseline.
           </div>
-          <div className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-3 py-1 text-slate-600">
+          <div className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2.5 py-1 text-slate-600">
             <CaretDown className="size-3.5" weight="fill" />
             Updated for inpatient admissions only.
           </div>

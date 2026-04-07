@@ -2,7 +2,7 @@ import { createLazyFileRoute, useNavigate } from "@tanstack/react-router";
 import { ContentSkeleton } from "../components/shell/ContentSkeleton";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { platformHospitalDetailQueryOptions } from "../lib/server-fns/platform";
-import { ArrowLeft, Buildings, Users, Pencil, Power } from "@/components/icons/lucide";
+import { ArrowLeft, Buildings, Users, Pencil, Power } from "@/components/icons/phosphor";
 import { PlatformHospitalUsersTable } from "../components/tables/platform-hospital-users-table";
 
 export const Route = createLazyFileRoute("/_platform/platform/hospitals/$id")({

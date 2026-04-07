@@ -34,10 +34,31 @@ Important web rules:
 - `/login` always renders the login form — it does not auto-redirect authenticated users.
 - After successful sign-in, the user is routed to `/platform` (super admins) or `/dashboard` (regular users).
 - Protected route groups use TanStack Router `beforeLoad` guards.
-- Server functions read the incoming cookie header and resolve tenant context server-side.
+- Server functions read the incoming `Authorization` header (JWT) and resolve tenant context server-side.
 - Logout calls `supabase.auth.signOut()` and navigates back to `/login`.
 
 The web app does not use the removed `apps/web` Next.js request proxy.
+
+### Server Functions with JWT Auth
+
+Since the web app and Supabase Auth are on different origins (cross-origin), server functions use **JWT Interceptor** middleware to pass the auth token:
+
+```typescript
+import { createServerFn } from "@tanstack/react-start";
+import { jwtInterceptorMiddleware, tenantFunctionMiddleware } from "./middleware";
+
+export const listPatientsServerFn = createServerFn({ method: "GET" })
+  .middleware([jwtInterceptorMiddleware, tenantFunctionMiddleware])
+  .handler(async ({ context }) => {
+    // context.userId and context.tenantId are available
+    return fetchPatients(context.tenantId);
+  });
+```
+
+**Key points:**
+- `jwtInterceptorMiddleware` MUST be first - it injects the JWT from Supabase session into the request
+- `tenantFunctionMiddleware` validates the JWT and resolves tenant context
+- This pattern bypasses the cross-origin cookie limitation
 
 ## Mobile Authentication
 

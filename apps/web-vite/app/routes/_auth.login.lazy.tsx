@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link, useNavigate, createLazyFileRoute } from "@tanstack/react-router";
-import { Eye, EyeSlash } from "@/components/icons/lucide";
+import { Eye, EyeSlash } from "@/components/icons/phosphor";
 import * as v from "valibot";
 import { Alert, AlertDescription, AlertTitle } from "@khanect/ui";
 import { Button } from "@khanect/ui";

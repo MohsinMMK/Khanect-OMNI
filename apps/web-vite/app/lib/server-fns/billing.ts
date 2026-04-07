@@ -7,8 +7,17 @@
 
 import { createServerFn } from "@tanstack/react-start";
 import { queryOptions } from "@tanstack/react-query";
-import { tenantFunctionMiddleware, type TenantFunctionContext } from "./middleware/tenant-context";
-import { fetchTenantBilling, type BillingListResult } from "../server/billing-data";
+import * as v from "valibot";
+import {
+  jwtInterceptorMiddleware,
+  tenantFunctionMiddleware,
+  type TenantFunctionContext,
+} from "./middleware";
+import {
+  fetchTenantBilling,
+  recordPayment,
+  type BillingListResult,
+} from "../server/billing-data";
 
 // Query key factory for billing
 export const billingKeys = {
@@ -28,7 +37,7 @@ export const billingListQueryOptions = queryOptions<BillingListResult>({
  * Tenant is resolved from middleware — not trusted from input.
  */
 export const listBillingServerFn = createServerFn({ method: "GET" })
-  .middleware([tenantFunctionMiddleware])
+  .middleware([jwtInterceptorMiddleware, tenantFunctionMiddleware])
   .handler(async ({ context }): Promise<BillingListResult> => {
     const ctx = context as TenantFunctionContext;
     return fetchTenantBilling({
@@ -36,4 +45,32 @@ export const listBillingServerFn = createServerFn({ method: "GET" })
       userId: ctx.userId,
       role: ctx.role,
     });
+  });
+
+// Schema for payment input
+const RecordPaymentInputSchema = v.object({
+  invoiceId: v.string(),
+  amount: v.number(),
+  method: v.string(),
+  notes: v.optional(v.string()),
+});
+
+export type RecordPaymentInput = v.InferOutput<typeof RecordPaymentInputSchema>;
+
+/**
+ * Server function to record a payment.
+ */
+export const recordPaymentServerFn = createServerFn({ method: "POST" })
+  .middleware([jwtInterceptorMiddleware, tenantFunctionMiddleware])
+  .inputValidator((input: unknown) => v.parse(RecordPaymentInputSchema, input))
+  .handler(async ({ context, data }): Promise<{ success: boolean; error?: string }> => {
+    const ctx = context as TenantFunctionContext;
+    return recordPayment(
+      {
+        tenantId: ctx.tenantId,
+        userId: ctx.userId,
+        role: ctx.role,
+      },
+      data
+    );
   });

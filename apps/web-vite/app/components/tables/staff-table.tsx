@@ -40,7 +40,12 @@ function formatDate(value: string) {
   });
 }
 
-export function StaffTable() {
+interface StaffTableProps {
+  externalRoleFilter?: string;
+  hideHeader?: boolean;
+}
+
+export function StaffTable({ externalRoleFilter, hideHeader }: StaffTableProps) {
   const [search, setSearch] = React.useState("");
   const [sorting, setSorting] = React.useState<SortingState>([{ id: "name", desc: false }]);
   const [pagination, setPagination] = React.useState<PaginationState>({
@@ -51,6 +56,12 @@ export function StaffTable() {
   const [roleFilter, setRoleFilter] = React.useState("");
   const [overrideFilter, setOverrideFilter] = React.useState<"all" | "set" | "empty">("all");
   const [expandedId, setExpandedId] = React.useState<string | null>(null);
+
+  // Reset row selection when external filter changes
+  React.useEffect(() => {
+    setRowSelection({});
+    setPagination((current) => ({ ...current, pageIndex: 0 }));
+  }, [externalRoleFilter]);
 
   const input = React.useMemo<StaffListInput>(() => {
     const sort = sorting[0];
@@ -64,22 +75,40 @@ export function StaffTable() {
   }, [pagination.pageIndex, pagination.pageSize, search, sorting]);
 
   const { data } = useSuspenseQuery(staffListQueryOptions(webRuntime, input));
-  const visibleRows = React.useMemo(
-    () =>
-      data.staff.filter((member) => {
-        const roleMatches = roleFilter
-          ? member.role.toLowerCase().includes(roleFilter.toLowerCase())
-          : true;
-        const overrideMatches =
-          overrideFilter === "all"
-            ? true
-            : overrideFilter === "set"
-              ? Boolean(member.role_override)
-              : !member.role_override;
-        return roleMatches && overrideMatches;
-      }),
-    [data.staff, overrideFilter, roleFilter],
-  );
+  const visibleRows = React.useMemo(() => {
+    return data.staff.filter((member) => {
+      // External role filter from tabs
+      let externalRoleMatches = true;
+      if (externalRoleFilter && externalRoleFilter !== "all") {
+        if (externalRoleFilter === "other") {
+          const knownRoles = ["admin", "provider", "fulfillment", "facilities"];
+          externalRoleMatches = !knownRoles.includes(member.role.toLowerCase());
+        } else if (externalRoleFilter === "admin") {
+          externalRoleMatches =
+            member.role.toLowerCase() === "admin" ||
+            member.role.toLowerCase() === "super_admin";
+        } else {
+          externalRoleMatches =
+            member.role.toLowerCase() === externalRoleFilter.toLowerCase();
+        }
+      }
+
+      // Internal role text filter
+      const roleMatches = roleFilter
+        ? member.role.toLowerCase().includes(roleFilter.toLowerCase())
+        : true;
+
+      // Override filter
+      const overrideMatches =
+        overrideFilter === "all"
+          ? true
+          : overrideFilter === "set"
+            ? Boolean(member.role_override)
+            : !member.role_override;
+
+      return externalRoleMatches && roleMatches && overrideMatches;
+    });
+  }, [data.staff, externalRoleFilter, overrideFilter, roleFilter]);
 
   React.useEffect(() => {
     setPagination((current) => (current.pageIndex === 0 ? current : { ...current, pageIndex: 0 }));
@@ -195,6 +224,7 @@ export function StaffTable() {
 
   return (
     <div className="space-y-4">
+      {!hideHeader && (
       <div className="flex flex-col gap-3 rounded-2xl border bg-card/90 p-4 shadow-sm md:flex-row md:items-end md:justify-between">
         <div className="space-y-1">
           <p className="text-xs font-medium uppercase tracking-[0.2em] text-muted-foreground">
@@ -238,6 +268,7 @@ export function StaffTable() {
           </div>
         </div>
       </div>
+      )}
 
       {data.warning ? (
         <Alert>

@@ -1,5 +1,5 @@
 import { cn } from "@khanect/ui";
-import { Robot, User, Wrench } from "@/components/icons/lucide";
+import { Robot, User, Wrench } from "@/components/icons/phosphor";
 import type { Message } from "../../lib/data-layer/ai-hooks";
 
 interface ChatMessageProps {

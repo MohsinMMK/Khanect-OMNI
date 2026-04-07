@@ -1,5 +1,8 @@
 # Ingress + TLS for Supabase API at db.khanect.com
 # Prerequisites: ingress-nginx + cert-manager installed in platform namespace
+# IMPORTANT: ingress-nginx-controller service MUST be type LoadBalancer (not NodePort)
+# to provision a DigitalOcean LB. Node pool recycles can revert the type — see
+# docs/auth/troubleshooting.md section 11 and docs/operations/supabase-kong-cors.md
 ---
 apiVersion: cert-manager.io/v1
 kind: ClusterIssuer

@@ -2,7 +2,7 @@ import { createLazyFileRoute } from "@tanstack/react-router";
 import { ContentSkeleton } from "../components/shell/ContentSkeleton";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { fulfillmentQueueQueryOptions, useTenantSessionQuery } from "@khanect/data-layer";
-import { ClipboardText, CheckCircle, Clock, User, Plus, Funnel } from "@/components/icons/lucide";
+import { ClipboardText, CheckCircle, Clock, User, Plus, Funnel } from "@/components/icons/phosphor";
 import { useState } from "react";
 import { createWebRuntime } from "../lib/data-layer/runtime";
 import { Badge } from "@khanect/ui";

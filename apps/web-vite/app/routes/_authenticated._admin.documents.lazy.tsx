@@ -1,6 +1,6 @@
 import { createLazyFileRoute } from "@tanstack/react-router";
 import { ContentSkeleton } from "../components/shell/ContentSkeleton";
-import { useSuspenseQuery } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import { documentsListQueryOptions } from "../lib/server-fns/documents";
 import { Alert, AlertDescription } from "@khanect/ui";
 import { Badge } from "@khanect/ui";
@@ -12,7 +12,29 @@ export const Route = createLazyFileRoute("/_authenticated/_admin/documents")({
 });
 
 function DocumentsPage() {
-  const { data } = useSuspenseQuery(documentsListQueryOptions);
+  const { data } = useQuery({
+    ...documentsListQueryOptions,
+    enabled: typeof window !== 'undefined',
+  });
+
+  // Handle loading state
+  if (!data) {
+    return (
+      <div className="flex flex-col gap-6 p-6">
+        <div>
+          <h1 className="text-2xl font-semibold tracking-tight">Documents</h1>
+          <p className="text-muted-foreground mt-1">Manage patient and staff documents</p>
+        </div>
+        <Card>
+          <CardContent className="py-12">
+            <div className="flex flex-col items-center justify-center text-center">
+              <h3 className="text-lg font-semibold">Loading...</h3>
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+    );
+  }
 
   const formatFileSize = (bytes: number) => {
     if (bytes === 0) return "0 B";

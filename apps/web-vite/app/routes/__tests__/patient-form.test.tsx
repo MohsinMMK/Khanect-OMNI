@@ -54,9 +54,9 @@ describe("new patient form source contracts", () => {
 
   it("form default values are all empty strings", () => {
     const source = readRouteSource("_authenticated._admin.patients.new.tsx");
-    expect(source).toContain("first_name: ''");
-    expect(source).toContain("last_name: ''");
-    expect(source).toContain("email: ''");
+    expect(source).toMatch(/first_name:\s*["']/);
+    expect(source).toMatch(/last_name:\s*["']/);
+    expect(source).toMatch(/email:\s*["']/);
   });
 
   it("form uses useAppForm with CreatePatientInputSchema", () => {

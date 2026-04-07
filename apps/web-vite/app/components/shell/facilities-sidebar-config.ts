@@ -1,4 +1,4 @@
-import { CalendarCheck, FolderOpen, ChartBar, ChatCircle, House } from "@/components/icons/lucide";
+import { CalendarCheck, FolderOpen, ChartBar, ChatCircle, House } from "@/components/icons/phosphor";
 import type { SharedSidebarConfig } from "./sidebar-config";
 
 export const facilitiesSidebarConfig: SharedSidebarConfig = {

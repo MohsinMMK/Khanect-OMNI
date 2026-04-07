@@ -111,6 +111,7 @@ Access-Control-Allow-Headers: Accept,Authorization,Content-Type,apikey,x-client-
 
 | Date | Issue | Resolution |
 |------|-------|------------|
+| 2026-04-07 | Cross-origin auth failures: Server functions returned "Unauthorized: No active session or valid token" because JWT wasn't reaching server. | Implemented `jwtInterceptorMiddleware` using TanStack Start's CustomFetch pattern to inject `Authorization: Bearer <jwt>` header into all server function requests. Updated all server functions to include middleware chain: `[jwtInterceptorMiddleware, tenantFunctionMiddleware]`. |
 | 2026-04-05 | Node pool recycle deleted DO Load Balancer; ingress-nginx service reverted to NodePort. All ingresses unreachable. | Restored service to LoadBalancer type, new LB provisioned (`152.42.157.165`), DNS updated at Hostinger. |
 | 2026-04-05 | CORS headers missing `x-supabase-api-version`, `accept-profile`, `content-profile`. Kong had default (empty) CORS plugin config. | Added explicit CORS plugin config with all Supabase client headers to all three services. |
 

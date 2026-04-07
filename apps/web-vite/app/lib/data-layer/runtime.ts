@@ -161,10 +161,13 @@ export function createWebRuntime(): DataLayerRuntime {
     billing: {
       async list() {
         const result = await listBillingServerFn();
-        return result.records.map((record) => ({
-          ...record,
-          description: record.description ?? undefined,
-          status: record.status as "cancelled" | "pending" | "paid" | "overdue",
+        return result.invoices.map((invoice) => ({
+          id: invoice.id,
+          patientName: invoice.patient_name,
+          description: invoice.notes ?? undefined,
+          amount: invoice.total_amount / 100,
+          status: invoice.status === "paid" ? "paid" : invoice.status === "cancelled" ? "cancelled" : invoice.balance_due > 0 ? "pending" : "overdue" as "cancelled" | "pending" | "paid" | "overdue",
+          createdAt: invoice.created_at,
         }));
       },
       async summary(patientId: string) {

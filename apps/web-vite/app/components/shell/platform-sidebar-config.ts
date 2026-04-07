@@ -1,4 +1,4 @@
-import { Buildings, Users, House, Gear } from "@/components/icons/lucide";
+import { Buildings, Users, House, Gear } from "@/components/icons/phosphor";
 import type { SharedSidebarConfig } from "./sidebar-config";
 
 export const platformSidebarConfig: SharedSidebarConfig = {

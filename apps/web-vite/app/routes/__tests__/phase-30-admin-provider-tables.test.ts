@@ -19,7 +19,7 @@ describe("phase 30 admin/provider table wave", () => {
     expect(patientsTable).toContain("hidden md:block");
     expect(adminPatientsRoute).toContain("ensureQueryData");
     expect(providerPatientsRoute).toContain("ensureQueryData");
-    expect(adminPatientsLazy).toContain("PatientsTable");
+    expect(adminPatientsLazy).toContain("PatientDataTable");
     expect(providerPatientsLazy).toContain("PatientsTable");
   });
 

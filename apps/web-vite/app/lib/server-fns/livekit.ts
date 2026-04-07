@@ -6,7 +6,7 @@
 
 import { createServerFn } from "@tanstack/react-start";
 import * as v from "valibot";
-import { tenantFunctionMiddleware, type TenantFunctionContext } from "./middleware/tenant-context";
+import { jwtInterceptorMiddleware, tenantFunctionMiddleware, type TenantFunctionContext } from "./middleware";
 import { liveKitServerConfig } from "../livekit/config";
 import type { LiveKitTokenResponse } from "../livekit/types";
 
@@ -23,7 +23,7 @@ const EndLiveKitSessionInputSchema = v.object({
  * Creates a new room if roomName not provided.
  */
 export const requestLiveKitTokenServerFn = createServerFn({ method: "POST" })
-  .middleware([tenantFunctionMiddleware])
+  .middleware([jwtInterceptorMiddleware, tenantFunctionMiddleware])
   .inputValidator((input: unknown) => v.parse(RequestLiveKitTokenInputSchema, input))
   .handler(async ({ context, data }): Promise<LiveKitTokenResponse> => {
     const ctx = context as TenantFunctionContext;
@@ -67,7 +67,7 @@ export const requestLiveKitTokenServerFn = createServerFn({ method: "POST" })
  * Notifies backend to disconnect agent.
  */
 export const endLiveKitSessionServerFn = createServerFn({ method: "POST" })
-  .middleware([tenantFunctionMiddleware])
+  .middleware([jwtInterceptorMiddleware, tenantFunctionMiddleware])
   .inputValidator((input: unknown) => v.parse(EndLiveKitSessionInputSchema, input))
   .handler(async ({ context, data }): Promise<void> => {
     const ctx = context as TenantFunctionContext;

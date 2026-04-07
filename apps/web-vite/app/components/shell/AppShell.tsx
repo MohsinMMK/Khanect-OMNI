@@ -60,11 +60,11 @@ export function AppShell({ persona }: AppShellProps) {
             <div className="flex flex-1 min-w-0 overflow-hidden px-4 pr-16 pb-4">
               <main
                 className={cn(
-                  "flex-1 min-w-0",
+                  "flex-1 min-w-0 h-full min-h-0",
                   isScheduleRoute ? "overflow-hidden" : "overflow-y-auto",
                 )}
               >
-                <div className="p-0">
+                <div className="h-full min-h-0 p-0">
                   <Outlet />
                 </div>
               </main>

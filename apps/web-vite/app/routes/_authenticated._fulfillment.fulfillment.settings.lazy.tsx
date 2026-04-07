@@ -1,6 +1,6 @@
 import { createLazyFileRoute } from "@tanstack/react-router";
 import { ContentSkeleton } from "../components/shell/ContentSkeleton";
-import { Gear, Bell, Shield, Users } from "@/components/icons/lucide";
+import { Gear, Bell, Shield, Users } from "@/components/icons/phosphor";
 
 export const Route = createLazyFileRoute("/_authenticated/_fulfillment/fulfillment/settings")({
   component: FulfillmentSettingsPage,

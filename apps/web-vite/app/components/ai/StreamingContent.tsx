@@ -1,5 +1,5 @@
 import { cn } from "@khanect/ui";
-import { Robot, Spinner, Wrench } from "@/components/icons/lucide";
+import { Robot, Spinner, Wrench } from "@/components/icons/phosphor";
 import type { AiToolCall } from "@khanect/data-layer";
 
 interface StreamingContentProps {

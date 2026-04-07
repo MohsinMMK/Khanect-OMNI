@@ -1,9 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { complianceListQueryOptions } from "../lib/server-fns/compliance";
 
 export const Route = createFileRoute("/_authenticated/_admin/compliance")({
-  loader: async ({ context }) => {
-    await context.queryClient.ensureQueryData(complianceListQueryOptions);
+  // Note: Data fetching moved to lazy route (client-only) to avoid SSR auth issues
+  loader: async () => {
+    return null;
   },
-  component: () => null,
 });

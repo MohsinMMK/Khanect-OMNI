@@ -16,7 +16,7 @@ import {
   useSidebar,
 } from "@khanect/ui";
 import { cn } from "@khanect/ui";
-import { MagnifyingGlass } from "@/components/icons/lucide";
+import { MagnifyingGlass } from "@/components/icons/phosphor";
 import {
   Select,
   SelectContent,

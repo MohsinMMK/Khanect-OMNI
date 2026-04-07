@@ -1,6 +1,6 @@
 import { useParams, createLazyFileRoute } from "@tanstack/react-router";
 import { Link } from "@tanstack/react-router";
-import { ShieldCheck, CheckCircle, XCircle } from "@/components/icons/lucide";
+import { ShieldCheck, CheckCircle, XCircle } from "@/components/icons/phosphor";
 import { useState } from "react";
 
 export const Route = createLazyFileRoute("/_auth/consent/$id")({

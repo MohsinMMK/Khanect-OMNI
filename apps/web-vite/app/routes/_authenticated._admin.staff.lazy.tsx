@@ -1,12 +1,254 @@
-import { createLazyFileRoute } from "@tanstack/react-router";
-import { ContentSkeleton } from "../components/shell/ContentSkeleton";
-import { StaffTable } from "../components/tables/staff-table";
+import { createLazyFileRoute, useSearch } from "@tanstack/react-router";
+import { useQuery } from "@tanstack/react-query";
+import { staffListQueryOptions } from "@khanect/data-layer";
+import { createWebRuntime } from "../lib/data-layer/runtime";
+import {
+  StaffPersonaTabs,
+  StaffToolbar,
+  StaffDataTable,
+  StaffGrid,
+  StaffViewSheet,
+  StaffEditSheet,
+  type StaffPersona,
+  type ViewMode,
+} from "../components/staff";
+import type { StaffMember } from "@khanect/data-layer";
+import { useState, useMemo } from "react";
+
+const webRuntime = createWebRuntime();
+
+// Extended staff type with UI-specific fields
+interface StaffMemberWithUI extends StaffMember {
+  job_title?: string;
+  phone?: string;
+  status?: "active" | "onboarding" | "terminated";
+  nationality?: string;
+  location?: string;
+}
+
+// Mock data enhancer - adds UI-specific fields
+function enhanceStaffData(staff: StaffMember[]): StaffMemberWithUI[] {
+  const nationalities = ["Japanese", "American", "Brazilian", "Korean", "Indonesian"];
+  const locations = ["Madrid, Spain", "Sydney, Australia", "Jakarta, Indonesia"];
+  const jobTitles: Record<string, string> = {
+    admin: "Admin Manager",
+    provider: "Medical Doctor",
+    fulfillment: "Pharmacy Staff",
+    facilities: "Facilities Manager",
+    super_admin: "Super Administrator",
+  };
+  
+  return staff.map((member, index) => ({
+    ...member,
+    job_title: jobTitles[member.role.toLowerCase()] || member.role,
+    phone: `+${Math.floor(Math.random() * 90 + 10)} ${Math.floor(Math.random() * 900 + 100)} ${Math.floor(Math.random() * 900 + 100)} ${Math.floor(Math.random() * 900 + 100)}`,
+    status: Math.random() > 0.3 ? "active" : Math.random() > 0.5 ? "onboarding" : "terminated",
+    nationality: nationalities[index % nationalities.length],
+    location: locations[index % locations.length],
+  }));
+}
+
+// Search params type
+interface StaffSearchParams {
+  persona?: StaffPersona;
+  view?: ViewMode;
+}
 
 export const Route = createLazyFileRoute("/_authenticated/_admin/staff")({
   component: StaffPage,
-  pendingComponent: ContentSkeleton,
 });
 
 function StaffPage() {
-  return <StaffTable />;
+  const search = useSearch({ from: "/_authenticated/_admin/staff" }) as StaffSearchParams;
+  const navigate = Route.useNavigate();
+
+  const activePersona = search.persona || "all";
+  const viewMode = search.view || "table";
+  const [searchQuery, setSearchQuery] = useState("");
+  const [selectedIds, setSelectedIds] = useState<string[]>([]);
+  const [selectedStaff, setSelectedStaff] = useState<StaffMemberWithUI | null>(null);
+  const [viewOpen, setViewOpen] = useState(false);
+  const [editOpen, setEditOpen] = useState(false);
+  const [addOpen, setAddOpen] = useState(false);
+
+  const { data } = useQuery({
+    ...staffListQueryOptions(webRuntime, {
+      sortBy: "name",
+      sortDirection: "asc",
+      limit: 100,
+      offset: 0,
+    }),
+    enabled: typeof window !== 'undefined',
+  });
+
+  // Enhance staff data with UI fields
+  const enhancedStaff = useMemo(() => enhanceStaffData(data?.staff ?? []), [data?.staff]);
+
+  // Filter by persona/role tab
+  const filteredByPersona = useMemo(() => {
+    if (activePersona === "all") return enhancedStaff;
+    return enhancedStaff.filter((s) => s.role.toLowerCase() === activePersona);
+  }, [enhancedStaff, activePersona]);
+
+  // Filter by search query
+  const filteredStaff = useMemo(() => {
+    if (!searchQuery.trim()) return filteredByPersona;
+    const query = searchQuery.toLowerCase();
+    return filteredByPersona.filter(
+      (s) =>
+        s.first_name.toLowerCase().includes(query) ||
+        s.last_name.toLowerCase().includes(query) ||
+        s.email.toLowerCase().includes(query) ||
+        s.role.toLowerCase().includes(query)
+    );
+  }, [filteredByPersona, searchQuery]);
+
+  // Calculate counts for tabs
+  const counts = useMemo(
+    () => ({
+      all: enhancedStaff.length,
+      admin: enhancedStaff.filter((s) => s.role.toLowerCase() === "admin").length,
+      provider: enhancedStaff.filter((s) => s.role.toLowerCase() === "provider").length,
+      fulfillment: enhancedStaff.filter((s) => s.role.toLowerCase() === "fulfillment").length,
+      facilities: enhancedStaff.filter((s) => s.role.toLowerCase() === "facilities").length,
+    }),
+    [enhancedStaff]
+  );
+
+  const handlePersonaChange = (persona: StaffPersona) => {
+    navigate({
+      search: { 
+        ...search,
+        persona: persona === "all" ? undefined : persona 
+      },
+      replace: true,
+    });
+    setSelectedIds([]);
+  };
+
+  const handleViewChange = (view: ViewMode) => {
+    navigate({
+      search: { 
+        ...search,
+        view: view === "table" ? undefined : view 
+      },
+      replace: true,
+    });
+  };
+
+  const handleAdd = () => {
+    setAddOpen(true);
+  };
+
+  const handleFilter = () => {
+    console.log("Filter clicked");
+  };
+
+  const handleViewStaff = (staff: StaffMemberWithUI) => {
+    setSelectedStaff(staff);
+    setViewOpen(true);
+    setEditOpen(false);
+  };
+
+  const handleEditStaff = () => {
+    setEditOpen(true);
+  };
+
+  const handleSaveStaff = (staff: StaffMemberWithUI) => {
+    console.log("Save staff:", staff);
+    // TODO: Implement save API call
+    setEditOpen(false);
+    setAddOpen(false);
+  };
+
+  const handleDeleteStaff = (staff: StaffMemberWithUI) => {
+    console.log("Delete staff:", staff);
+  };
+
+  const handleEmailStaff = (staff: StaffMemberWithUI) => {
+    console.log("Email staff:", staff);
+  };
+
+  const handleViewClose = (open: boolean) => {
+    setViewOpen(open);
+    if (!open) {
+      // When view closes, also close edit
+      setEditOpen(false);
+      setSelectedStaff(null);
+    }
+  };
+
+  const handleAddClose = (open: boolean) => {
+    setAddOpen(open);
+  };
+
+  return (
+    <div className="flex flex-col gap-6">
+      {/* Tabs and Toolbar on same row with top spacing */}
+      <div className="flex items-center justify-between mt-6">
+        <StaffPersonaTabs
+          value={activePersona}
+          onChange={handlePersonaChange}
+          counts={counts}
+        />
+        <StaffToolbar
+          viewMode={viewMode}
+          onViewChange={handleViewChange}
+          searchValue={searchQuery}
+          onSearchChange={setSearchQuery}
+          onFilter={handleFilter}
+          onAdd={handleAdd}
+        />
+      </div>
+
+      {/* Content */}
+      {viewMode === "table" ? (
+        <StaffDataTable
+          staff={filteredStaff}
+          selectedIds={selectedIds}
+          onSelectionChange={setSelectedIds}
+          onView={handleViewStaff}
+          onEdit={handleEditStaff}
+          onDelete={handleDeleteStaff}
+          onEmail={handleEmailStaff}
+        />
+      ) : (
+        <StaffGrid 
+          staff={filteredStaff} 
+          onView={handleViewStaff}
+          onEdit={handleEditStaff}
+          onDelete={handleDeleteStaff}
+          onEmail={handleEmailStaff}
+        />
+      )}
+
+      {/* View Sheet - Left Panel */}
+      <StaffViewSheet
+        staff={selectedStaff}
+        open={viewOpen}
+        onOpenChange={handleViewClose}
+        onEdit={handleEditStaff}
+        onDelete={handleDeleteStaff}
+        onEmail={handleEmailStaff}
+        editOpen={editOpen}
+      />
+
+      {/* Edit Sheet - Right Panel (beside View) */}
+      <StaffEditSheet
+        staff={selectedStaff}
+        open={editOpen}
+        onOpenChange={setEditOpen}
+        onSave={handleSaveStaff}
+        viewSheetOpen={viewOpen}
+      />
+
+      {/* Add Sheet - Single Panel (for adding new staff) */}
+      <StaffEditSheet
+        open={addOpen}
+        onOpenChange={handleAddClose}
+        onSave={handleSaveStaff}
+        mode="add"
+      />
+    </div>
+  );
 }

@@ -1,6 +1,6 @@
 import { createLazyFileRoute } from "@tanstack/react-router";
 import { ContentSkeleton } from "../components/shell/ContentSkeleton";
-import { MapPin, Compass, Building, WarningCircle } from "@/components/icons/lucide";
+import { MapPin, Compass, Building, WarningCircle } from "@/components/icons/phosphor";
 import { Card, CardContent } from "@khanect/ui";
 
 export const Route = createLazyFileRoute("/_authenticated/_facilities/facilities/map")({

@@ -1,10 +1,18 @@
-import { createLazyFileRoute, Link } from "@tanstack/react-router";
+import { createLazyFileRoute, useNavigate } from "@tanstack/react-router";
 import { ContentSkeleton } from "../components/shell/ContentSkeleton";
-import { useSuspenseQuery } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import { patientDetailQueryOptions } from "@khanect/data-layer";
 import { createWebRuntime } from "../lib/data-layer/runtime";
-import { buttonVariants } from "@khanect/ui";
-import { Card, CardContent } from "@khanect/ui";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@khanect/ui";
+import { useState } from "react";
+import {
+  PatientDetailHeader,
+  PatientInformationTab,
+  AppointmentHistoryTab,
+  NextTreatmentTab,
+  MedicalRecordTab,
+  type PatientWithUI,
+} from "../components/patient";
 
 const webRuntime = createWebRuntime();
 
@@ -15,77 +23,110 @@ export const Route = createLazyFileRoute("/_authenticated/_admin/patients/$id")(
 
 function PatientDetailPage() {
   const { id } = Route.useParams() as { id: string };
-  const { data: patient } = useSuspenseQuery(patientDetailQueryOptions(webRuntime, id));
+  const navigate = useNavigate();
+  const [activeTab, setActiveTab] = useState("information");
+  const [conditionNote, setConditionNote] = useState<string | null>(null);
+
+  const { data: patient, isLoading } = useQuery({
+    ...patientDetailQueryOptions(webRuntime, id),
+    enabled: typeof window !== "undefined",
+  });
+
+  // Handle loading state
+  if (isLoading || !patient) {
+    return (
+      <div className="flex flex-col gap-6 p-4">
+        <ContentSkeleton />
+      </div>
+    );
+  }
+
+  // Merge server data with local UI state
+  const patientWithUI: PatientWithUI = {
+    ...patient,
+    condition_note: conditionNote ?? undefined,
+    // Mock data for demo if not present from server
+    oral_habits: {
+      last_dental_visit: "Less than 3 months ago",
+      started_dental_care: "About 20 years old",
+      teeth_wash_frequency: "Twice",
+      uses_mouthwash: true,
+      uses_floss: true,
+      toothbrush_change_frequency: "Every 3 months",
+      last_updated: "12 June 2022",
+    },
+    condition_questions: {
+      has_uneven_jawline: false,
+      has_braces: false,
+      has_dental_implants: false,
+    },
+  };
+
+  const handleCreateAppointment = () => {
+    // Navigate to appointments page
+    navigate({ to: "/" });
+  };
+
+  const handleUpdateCondition = (condition: string | null) => {
+    setConditionNote(condition);
+    // TODO: Save to server
+    console.log("Updating condition:", condition);
+  };
 
   return (
     <div className="flex flex-col gap-6 p-4">
-      <div className="flex items-center gap-4">
-        <Link
-          to={"/patients" as any}
-          search={{} as any}
-          className={buttonVariants({ variant: "link" })}
-        >
-          ← Back to Patients
-        </Link>
-      </div>
+      {/* Patient Header */}
+      <PatientDetailHeader
+        patient={patientWithUI}
+        onCreateAppointment={handleCreateAppointment}
+        onUpdateCondition={handleUpdateCondition}
+      />
 
-      <Card>
-        <CardContent className="p-6">
-        <h1 className="text-2xl font-semibold">
-          {patient.first_name} {patient.last_name}
-        </h1>
-        <p className="text-muted-foreground">Patient ID: {patient.id}</p>
+      {/* Tabs */}
+      <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
+        <TabsList className="w-full justify-start bg-transparent border-b rounded-none h-auto p-0 gap-6">
+          <TabsTrigger
+            value="information"
+            className="rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:shadow-none py-3 px-1"
+          >
+            Patient Information
+          </TabsTrigger>
+          <TabsTrigger
+            value="appointments"
+            className="rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:shadow-none py-3 px-1"
+          >
+            Appointment History
+          </TabsTrigger>
+          <TabsTrigger
+            value="treatment"
+            className="rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:shadow-none py-3 px-1"
+          >
+            Next Treatment
+          </TabsTrigger>
+          <TabsTrigger
+            value="records"
+            className="rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:shadow-none py-3 px-1"
+          >
+            Medical Record
+          </TabsTrigger>
+        </TabsList>
 
-        <div className="mt-6 grid grid-cols-1 md:grid-cols-2 gap-6">
-          <div>
-            <h2 className="text-sm font-medium uppercase tracking-wider text-muted-foreground">
-              Contact Information
-            </h2>
-            <dl className="mt-3 space-y-2">
-              <div>
-                <dt className="text-sm text-muted-foreground">Phone</dt>
-                <dd className="text-sm font-medium">{patient.phone ?? "-"}</dd>
-              </div>
-              <div>
-                <dt className="text-sm text-muted-foreground">Email</dt>
-                <dd className="text-sm font-medium">{patient.email ?? "-"}</dd>
-              </div>
-              <div>
-                <dt className="text-sm text-muted-foreground">Address</dt>
-                <dd className="text-sm font-medium">{patient.address ?? "-"}</dd>
-              </div>
-            </dl>
-          </div>
+        <TabsContent value="information" className="mt-6">
+          <PatientInformationTab patient={patientWithUI} />
+        </TabsContent>
 
-          <div>
-            <h2 className="text-sm font-medium uppercase tracking-wider text-muted-foreground">
-              Medical Information
-            </h2>
-            <dl className="mt-3 space-y-2">
-              <div>
-                <dt className="text-sm text-muted-foreground">Date of Birth</dt>
-                <dd className="text-sm font-medium">{patient.date_of_birth ?? "-"}</dd>
-              </div>
-              <div>
-                <dt className="text-sm text-muted-foreground">Gender</dt>
-                <dd className="text-sm font-medium">{patient.gender ?? "-"}</dd>
-              </div>
-              <div>
-                <dt className="text-sm text-muted-foreground">ABHA ID</dt>
-                <dd className="text-sm font-medium">{patient.abha_id ?? "-"}</dd>
-              </div>
-            </dl>
-          </div>
-        </div>
+        <TabsContent value="appointments" className="mt-6">
+          <AppointmentHistoryTab patient={patientWithUI} />
+        </TabsContent>
 
-        <div className="mt-6">
-          <h2 className="text-sm font-medium uppercase tracking-wider text-muted-foreground">
-            Emergency Contact
-          </h2>
-          <p className="mt-3 text-sm">{patient.emergency_contact ?? "-"}</p>
-        </div>
-        </CardContent>
-      </Card>
+        <TabsContent value="treatment" className="mt-6">
+          <NextTreatmentTab patient={patientWithUI} />
+        </TabsContent>
+
+        <TabsContent value="records" className="mt-6">
+          <MedicalRecordTab patient={patientWithUI} />
+        </TabsContent>
+      </Tabs>
     </div>
   );
 }

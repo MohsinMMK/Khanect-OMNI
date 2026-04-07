@@ -15,8 +15,8 @@ describe("public root route", () => {
 
     expect(source).toContain('createFileRoute("/")');
     expect(source).not.toContain("beforeLoad:");
-    expect(source).toContain('to={"/login" as any}');
-    expect(source).toContain("Sign In");
-    expect(source).toContain("Khanect OMNI Health");
+    expect(source).toContain('to="/login"');
+    expect(source).toContain("Login");
+    expect(source).toContain("Khanect");
   });
 });

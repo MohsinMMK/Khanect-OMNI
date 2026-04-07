@@ -1,33 +1,23 @@
 import * as React from "react";
-import { Link } from "@tanstack/react-router";
-import { useSuspenseQuery } from "@tanstack/react-query";
 import {
   flexRender,
   getCoreRowModel,
   useReactTable,
   type ColumnDef,
-  type PaginationState,
   type RowSelectionState,
   type SortingState,
-  type Updater,
 } from "@tanstack/react-table";
 import { useVirtualizer } from "@tanstack/react-virtual";
-import { type Patient, type PatientListInput, patientsListQueryOptions } from "@khanect/data-layer";
-import { createWebRuntime } from "../../lib/data-layer/runtime";
+import { type Patient } from "@khanect/data-layer";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@khanect/ui";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@khanect/ui";
 import { cn } from "@khanect/ui";
-import { Alert, AlertDescription } from "@khanect/ui";
-import { buttonVariants, Button } from "@khanect/ui";
-import { Input } from "@khanect/ui";
-
-const webRuntime = createWebRuntime();
-const DEFAULT_PAGE_SIZE = 25;
-
-type PatientsTablePersona = "admin" | "provider";
+import { Button } from "@khanect/ui";
+import { Eye } from "@/components/icons/phosphor";
 
 export interface PatientsTableProps {
-  persona: PatientsTablePersona;
+  patients: Patient[];
+  onView: (patient: Patient) => void;
 }
 
 function formatDate(value: string) {
@@ -42,38 +32,11 @@ function fullName(patient: Patient) {
   return `${patient.first_name} ${patient.last_name}`.trim();
 }
 
-function resolveUpdater<T>(updater: Updater<T>, previous: T): T {
-  return typeof updater === "function" ? (updater as (value: T) => T)(previous) : updater;
-}
-
-export function PatientsTable({ persona }: PatientsTableProps) {
-  const [search, setSearch] = React.useState("");
+export function PatientsTable({ patients, onView }: PatientsTableProps) {
   const [sorting, setSorting] = React.useState<SortingState>([{ id: "name", desc: false }]);
-  const [pagination, setPagination] = React.useState<PaginationState>({
-    pageIndex: 0,
-    pageSize: DEFAULT_PAGE_SIZE,
-  });
   const [rowSelection, setRowSelection] = React.useState<RowSelectionState>({});
   const [expandedId, setExpandedId] = React.useState<string | null>(null);
   const scrollRef = React.useRef<HTMLDivElement | null>(null);
-
-  const input = React.useMemo<PatientListInput>(() => {
-    const sort = sorting[0];
-    return {
-      search: search.trim() || undefined,
-      sortBy: (sort?.id as PatientListInput["sortBy"]) ?? "name",
-      sortDirection: sort?.desc ? "desc" : "asc",
-      limit: pagination.pageSize,
-      offset: pagination.pageIndex * pagination.pageSize,
-    };
-  }, [pagination.pageIndex, pagination.pageSize, search, sorting]);
-
-  const { data } = useSuspenseQuery(patientsListQueryOptions(webRuntime, input));
-  const rows = data.patients;
-
-  React.useEffect(() => {
-    setPagination((current) => (current.pageIndex === 0 ? current : { ...current, pageIndex: 0 }));
-  }, [search, sorting]);
 
   const columns = React.useMemo<ColumnDef<Patient>[]>(
     () => [
@@ -154,38 +117,33 @@ export function PatientsTable({ persona }: PatientsTableProps) {
         id: "actions",
         header: "Actions",
         cell: ({ row }) => (
-          <Link
-            to={persona === "admin" ? "/patients/$id" : "/provider/patients/$id"}
-            params={{ id: row.original.id } as any}
-            search={{} as any}
-            className={buttonVariants({ variant: "outline", size: "sm" })}
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => onView(row.original)}
           >
+            <Eye className="mr-1 size-4" />
             View
-          </Link>
+          </Button>
         ),
       },
     ],
-    [persona],
+    [onView],
   );
 
   const table = useReactTable({
-    data: rows,
+    data: patients,
     columns,
     state: {
       sorting,
-      pagination,
       rowSelection,
     },
     manualSorting: true,
-    manualPagination: true,
     enableRowSelection: true,
-    pageCount: Math.max(1, Math.ceil(data.pageInfo.total / pagination.pageSize)),
     getCoreRowModel: getCoreRowModel(),
     getRowId: (row) => row.id,
-    onSortingChange: (updater) => setSorting((current) => resolveUpdater(updater, current)),
-    onPaginationChange: (updater) => setPagination((current) => resolveUpdater(updater, current)),
-    onRowSelectionChange: (updater) =>
-      setRowSelection((current) => resolveUpdater(updater, current)),
+    onSortingChange: setSorting,
+    onRowSelectionChange: setRowSelection,
   });
 
   const desktopRows = table.getRowModel().rows;
@@ -200,84 +158,6 @@ export function PatientsTable({ persona }: PatientsTableProps) {
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-col gap-3 rounded-2xl border bg-card/90 p-4 shadow-sm md:flex-row md:items-end md:justify-between">
-        <div className="space-y-1">
-          <p className="text-xs font-medium uppercase tracking-[0.2em] text-muted-foreground">
-            Patients
-          </p>
-          <h2 className="text-2xl font-semibold tracking-tight">Patient directory</h2>
-          <p className="text-sm text-muted-foreground">
-            Search, sort, and review patients with a compact mobile fallback.
-          </p>
-        </div>
-        <div className="flex flex-col gap-3 md:min-w-[26rem] md:flex-row md:items-center">
-          <Input
-            aria-label="Search patients"
-            value={search}
-            onChange={(event) => setSearch(event.target.value)}
-            placeholder="Search name, email, phone, ABHA"
-            className="md:flex-1"
-          />
-          {persona === "admin" ? (
-            <Link
-              to="/patients/new"
-              search={{} as any}
-              className={buttonVariants({ size: "default" })}
-            >
-              New Patient
-            </Link>
-          ) : (
-            <div className="inline-flex h-10 items-center rounded-md border border-dashed border-input px-4 text-sm text-muted-foreground">
-              Read only
-            </div>
-          )}
-        </div>
-      </div>
-
-      {data.warning ? (
-        <Alert>
-          <AlertDescription>{data.warning}</AlertDescription>
-        </Alert>
-      ) : null}
-
-      <div className="flex items-center justify-between text-sm text-muted-foreground">
-        <span>{data.pageInfo.total} total patients</span>
-        <div className="flex items-center gap-2">
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            onClick={() =>
-              setPagination((current) => ({
-                ...current,
-                pageIndex: Math.max(0, current.pageIndex - 1),
-              }))
-            }
-            disabled={pagination.pageIndex === 0}
-          >
-            Previous
-          </Button>
-          <span className="min-w-24 text-center">
-            Page {pagination.pageIndex + 1} of{" "}
-            {Math.max(1, Math.ceil(data.pageInfo.total / pagination.pageSize))}
-          </span>
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            onClick={() =>
-              setPagination((current) => ({
-                ...current,
-                pageIndex: current.pageIndex + 1,
-              }))
-            }
-            disabled={!data.pageInfo.hasMore}
-          >
-            Next
-          </Button>
-        </div>
-      </div>
-
       <div className="hidden md:block">
         <div
           ref={scrollRef}
@@ -352,18 +232,18 @@ export function PatientsTable({ persona }: PatientsTableProps) {
         </div>
       </div>
 
+      {/* Mobile Cards */}
       <div className="space-y-3 md:hidden">
-        {rows.length === 0 ? (
+        {patients.length === 0 ? (
           <div className="rounded-2xl border bg-card p-6 text-center text-sm text-muted-foreground">
             No patients found
           </div>
         ) : (
-          rows.map((patient) => {
+          patients.map((patient) => {
             const expanded = expandedId === patient.id;
             return (
               <Card
                 key={patient.id}
-                size="sm"
                 className={cn(
                   "overflow-hidden border border-border/70 shadow-sm transition-all duration-300",
                   expanded && "ring-1 ring-primary/20",
@@ -418,14 +298,14 @@ export function PatientsTable({ persona }: PatientsTableProps) {
                   >
                     <div className="min-h-0 space-y-2 text-sm text-muted-foreground">
                       <div>Created {formatDate(patient.created_at)}</div>
-                      <Link
-                        to={persona === "admin" ? "/patients/$id" : "/provider/patients/$id"}
-                        params={{ id: patient.id } as any}
-                        search={{} as any}
-                        className={buttonVariants({ variant: "outline", size: "sm" })}
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() => onView(patient)}
                       >
+                        <Eye className="mr-1 size-4" />
                         Open patient
-                      </Link>
+                      </Button>
                     </div>
                   </div>
                 </CardContent>

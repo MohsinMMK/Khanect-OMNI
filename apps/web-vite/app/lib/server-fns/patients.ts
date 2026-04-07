@@ -14,8 +14,12 @@ import {
   type PatientDetail,
   type CreatePatientInput,
 } from "@khanect/data-layer";
-import { tenantFunctionMiddleware, type TenantFunctionContext } from "./middleware/tenant-context";
-import { createAuthorizationMiddleware } from "./middleware/authorization";
+import {
+  jwtInterceptorMiddleware,
+  tenantFunctionMiddleware,
+  createAuthorizationMiddleware,
+  type TenantFunctionContext,
+} from "./middleware";
 import {
   fetchTenantPatients,
   fetchTenantPatientById,
@@ -33,6 +37,7 @@ const PatientByIdInputSchema = v.object({
  */
 export const listPatientsServerFn = createServerFn({ method: "GET" })
   .middleware([
+    jwtInterceptorMiddleware,
     tenantFunctionMiddleware,
     createAuthorizationMiddleware({
       action: "patient.read",
@@ -53,7 +58,7 @@ export const listPatientsServerFn = createServerFn({ method: "GET" })
  * Validates the ID with Valibot UUID schema and checks patient.read permission.
  */
 export const getPatientByIdServerFn = createServerFn({ method: "GET" })
-  .middleware([tenantFunctionMiddleware])
+  .middleware([jwtInterceptorMiddleware, tenantFunctionMiddleware])
   .inputValidator((input: unknown) => v.parse(PatientByIdInputSchema, input))
   .handler(
     async ({
@@ -98,6 +103,7 @@ export const getPatientByIdServerFn = createServerFn({ method: "GET" })
  */
 export const createPatientServerFn = createServerFn({ method: "POST" })
   .middleware([
+    jwtInterceptorMiddleware,
     tenantFunctionMiddleware,
     createAuthorizationMiddleware({
       action: "patient.register",

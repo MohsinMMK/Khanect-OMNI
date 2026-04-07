@@ -1,0 +1,164 @@
+
+import { Card, CardContent } from "@khanect/ui";
+import { Avatar, AvatarFallback } from "@khanect/ui";
+import { Badge } from "@khanect/ui";
+import { Button } from "@khanect/ui";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@khanect/ui";
+import {
+  DotsThree,
+  Envelope,
+  Phone,
+  Pencil,
+  Trash,
+  Shield,
+  Stethoscope,
+  Package,
+  Building,
+  Users,
+  Clock,
+  CheckCircle,
+} from "@/components/icons/phosphor";
+import type { StaffMember } from "@khanect/data-layer";
+
+interface StaffCardProps {
+  staff: StaffMember;
+  onEdit?: (staff: StaffMember) => void;
+  onDelete?: (staff: StaffMember) => void;
+  onEmail?: (staff: StaffMember) => void;
+  onView?: (staff: StaffMember) => void;
+}
+
+const ROLE_CONFIG: Record<
+  string,
+  { icon: React.ComponentType<{ className?: string }>; color: string; bg: string }
+> = {
+  admin: { icon: Shield, color: "text-purple-600", bg: "bg-purple-50" },
+  provider: { icon: Stethoscope, color: "text-emerald-600", bg: "bg-emerald-50" },
+  fulfillment: { icon: Package, color: "text-amber-600", bg: "bg-amber-50" },
+  facilities: { icon: Building, color: "text-blue-600", bg: "bg-blue-50" },
+  super_admin: { icon: Shield, color: "text-red-600", bg: "bg-red-50" },
+};
+
+export function StaffCard({ staff, onEdit, onDelete, onEmail, onView }: StaffCardProps) {
+  const roleConfig = ROLE_CONFIG[staff.role.toLowerCase()] || {
+    icon: Users,
+    color: "text-gray-600",
+    bg: "bg-gray-50",
+  };
+  const RoleIcon = roleConfig.icon;
+
+  const fullName = `${staff.first_name} ${staff.last_name}`;
+  const initials = `${staff.first_name[0]}${staff.last_name[0]}`.toUpperCase();
+
+  const activityLevel = Math.floor(Math.random() * 40) + 60; // Mock activity 60-100%
+
+  return (
+    <Card 
+      className="group relative overflow-hidden transition-all duration-200 hover:shadow-md cursor-pointer"
+      onClick={() => onView?.(staff)}
+    >
+      <CardContent className="p-5">
+        {/* Header with menu */}
+        <div className="absolute right-3 top-3">
+          <DropdownMenu>
+            <DropdownMenuTrigger>
+              <Button variant="ghost" size="icon" className="size-8 opacity-0 group-hover:opacity-100 transition-opacity">
+                <DotsThree className="size-4" />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+              <DropdownMenuItem onClick={() => onEmail?.(staff)}>
+                <Envelope className="mr-2 size-4" />
+                Send Email
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={(e) => e.stopPropagation()}>
+                <Phone className="mr-2 size-4" />
+                Call
+              </DropdownMenuItem>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem onClick={(e) => {
+              e.stopPropagation();
+              onEdit?.(staff);
+            }}>
+                <Pencil className="mr-2 size-4" />
+                Edit
+              </DropdownMenuItem>
+              <DropdownMenuItem
+                className="text-red-600 focus:text-red-600"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onDelete?.(staff);
+                }}
+              >
+                <Trash className="mr-2 size-4" />
+                Delete
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        </div>
+
+        {/* Avatar and Name */}
+        <div className="flex flex-col items-center text-center">
+          <div className="relative">
+            <Avatar className="size-20 ring-4 ring-background">
+              <AvatarFallback className="text-lg font-medium bg-gradient-to-br from-primary/20 to-primary/5">
+                {initials}
+              </AvatarFallback>
+            </Avatar>
+            {staff.role_override && (
+              <div className="absolute -bottom-1 -right-1 rounded-full bg-amber-500 p-1">
+                <Clock className="size-3 text-white" />
+              </div>
+            )}
+          </div>
+
+          <h3 className="mt-3 font-semibold text-base">{fullName}</h3>
+          <p className="text-xs text-muted-foreground">{staff.email}</p>
+
+          {/* Role Badge */}
+          <Badge
+            variant="secondary"
+            className={`mt-3 gap-1.5 ${roleConfig.bg} ${roleConfig.color} border-0 font-medium uppercase text-[10px] tracking-wide`}
+          >
+            <RoleIcon className="size-3" />
+            {staff.role.replace(/_/g, " ")}
+          </Badge>
+        </div>
+
+        {/* Activity Bar */}
+        <div className="mt-4 space-y-2">
+          <div className="flex items-center justify-between text-xs">
+            <div className="flex items-center gap-1.5 text-muted-foreground">
+              <CheckCircle className="size-3" />
+              <span>Activity</span>
+            </div>
+            <span className="font-medium">{activityLevel}%</span>
+          </div>
+          <div className="h-1.5 w-full overflow-hidden rounded-full bg-muted">
+            <div
+              className="h-full rounded-full bg-gradient-to-r from-primary to-primary/70 transition-all duration-500"
+              style={{ width: `${activityLevel}%` }}
+            />
+          </div>
+        </div>
+
+        {/* Footer Info */}
+        <div className="mt-4 flex items-center justify-between border-t pt-3 text-xs text-muted-foreground">
+          <span>ID: {staff.id.slice(-6).toUpperCase()}</span>
+          {staff.role_override && (
+            <span className="flex items-center gap-1 text-amber-600">
+              <Clock className="size-3" />
+              Override
+            </span>
+          )}
+        </div>
+      </CardContent>
+    </Card>
+  );
+}

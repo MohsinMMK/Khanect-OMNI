@@ -15,7 +15,7 @@ import {
   type FacilitiesAlertListResult,
   type FacilitiesHistoryListResult,
 } from "@khanect/data-layer";
-import { tenantFunctionMiddleware, type TenantFunctionContext } from "./middleware/tenant-context";
+import { jwtInterceptorMiddleware, tenantFunctionMiddleware, type TenantFunctionContext } from "./middleware";
 import {
   fetchTenantFacilitiesJobs,
   fetchTenantFacilitiesAlerts,
@@ -26,7 +26,7 @@ import {
  * Server function that returns facilities jobs for the current tenant.
  */
 export const listFacilitiesJobsServerFn = createServerFn({ method: "GET" })
-  .middleware([tenantFunctionMiddleware])
+  .middleware([jwtInterceptorMiddleware, tenantFunctionMiddleware])
   .inputValidator((input: unknown) => v.parse(FacilitiesJobListInputSchema, input))
   .handler(async ({ context, data }): Promise<FacilitiesJobListResult> => {
     const ctx = context as TenantFunctionContext;
@@ -43,7 +43,7 @@ export const listFacilitiesJobsServerFn = createServerFn({ method: "GET" })
  * Server function that returns facilities alerts for the current tenant.
  */
 export const listFacilitiesAlertsServerFn = createServerFn({ method: "GET" })
-  .middleware([tenantFunctionMiddleware])
+  .middleware([jwtInterceptorMiddleware, tenantFunctionMiddleware])
   .inputValidator((input: unknown) => v.parse(FacilitiesAlertListInputSchema, input))
   .handler(async ({ context, data }): Promise<FacilitiesAlertListResult> => {
     const ctx = context as TenantFunctionContext;
@@ -58,7 +58,7 @@ export const listFacilitiesAlertsServerFn = createServerFn({ method: "GET" })
  * Server function that returns facilities history for the current tenant.
  */
 export const listFacilitiesHistoryServerFn = createServerFn({ method: "GET" })
-  .middleware([tenantFunctionMiddleware])
+  .middleware([jwtInterceptorMiddleware, tenantFunctionMiddleware])
   .inputValidator((input: unknown) => v.parse(FacilitiesHistoryListInputSchema, input))
   .handler(async ({ context, data }): Promise<FacilitiesHistoryListResult> => {
     const ctx = context as TenantFunctionContext;

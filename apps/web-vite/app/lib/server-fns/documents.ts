@@ -7,7 +7,7 @@
 
 import { createServerFn } from "@tanstack/react-start";
 import { queryOptions } from "@tanstack/react-query";
-import { tenantFunctionMiddleware, type TenantFunctionContext } from "./middleware/tenant-context";
+import { jwtInterceptorMiddleware, tenantFunctionMiddleware, type TenantFunctionContext } from "./middleware";
 import { fetchTenantDocuments, type DocumentsListResult } from "../server/documents-data";
 
 // Query key factory for documents
@@ -28,7 +28,7 @@ export const documentsListQueryOptions = queryOptions<DocumentsListResult>({
  * Tenant is resolved from middleware — not trusted from input.
  */
 export const listDocumentsServerFn = createServerFn({ method: "GET" })
-  .middleware([tenantFunctionMiddleware])
+  .middleware([jwtInterceptorMiddleware, tenantFunctionMiddleware])
   .handler(async ({ context }): Promise<DocumentsListResult> => {
     const ctx = context as TenantFunctionContext;
     return fetchTenantDocuments({

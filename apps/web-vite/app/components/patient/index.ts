@@ -1,0 +1,14 @@
+export { PatientViewSheet } from "./PatientViewSheet";
+export { PatientEditSheet } from "./PatientEditSheet";
+export { PatientStatusTabs, type PatientStatus } from "./PatientStatusTabs";
+export { PatientToolbar } from "./PatientToolbar";
+export { PatientDataTable } from "./PatientDataTable";
+export { PatientCard } from "./PatientCard";
+export { PatientGrid } from "./PatientGrid";
+export { PatientDetailHeader } from "./PatientDetailHeader";
+export { PatientInformationTab } from "./tabs/PatientInformationTab";
+export { AppointmentHistoryTab } from "./tabs/AppointmentHistoryTab";
+export { NextTreatmentTab } from "./tabs/NextTreatmentTab";
+export { MedicalRecordTab } from "./tabs/MedicalRecordTab";
+export { DentalChart } from "./odontogram/DentalChart";
+export type { PatientWithUI } from "./types";
