@@ -24,9 +24,13 @@ The following origins are configured:
 | Origin | Purpose |
 |--------|---------|
 | `http://localhost:3000` | Local dev |
+| `https://localhost:3000` | Local dev (HTTPS) |
 | `http://127.0.0.1:3000` | Local dev (alternate) |
+| `https://127.0.0.1:3000` | Local dev (HTTPS alternate) |
 | `http://localhost:5173` | Vite dev server |
+| `https://localhost:5173` | Vite dev server (HTTPS) |
 | `http://127.0.0.1:5173` | Vite dev server (alternate) |
+| `https://127.0.0.1:5173` | Vite dev server (HTTPS alternate) |
 | `https://omni.khanect.com` | Production web |
 | `https://omni-staging.khanect.com` | Staging web |
 
