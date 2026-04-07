@@ -19,10 +19,10 @@ data:
     consumers:
       - username: anon
         keyauth_credentials:
-          - key: CHANGEME-sync-from-supabase-jwt
+          - key: CHANGEME-anon-key-sync-from-supabase-jwt
       - username: service_role
         keyauth_credentials:
-          - key: CHANGEME-sync-from-supabase-jwt
+          - key: CHANGEME-service-key-sync-from-supabase-jwt
 
     services:
       - name: auth-v1
@@ -34,6 +34,33 @@ data:
               - /auth/v1/
         plugins:
           - name: cors
+            config:
+              origins:
+                - "http://localhost:3000"
+                - "http://127.0.0.1:3000"
+                - "https://omni.khanect.com"
+                - "https://omni-staging.khanect.com"
+                - "http://localhost:5173"
+                - "http://127.0.0.1:5173"
+              methods:
+                - GET
+                - POST
+                - PUT
+                - PATCH
+                - DELETE
+                - OPTIONS
+              headers:
+                - Accept
+                - Authorization
+                - Content-Type
+                - apikey
+                - x-client-info
+                - x-supabase-api-version
+              exposed_headers:
+                - Content-Length
+                - Content-Range
+              credentials: true
+              max_age: 86400
           - name: key-auth
             config:
               hide_credentials: false
@@ -47,6 +74,37 @@ data:
               - /rest/v1/
         plugins:
           - name: cors
+            config:
+              origins:
+                - "http://localhost:3000"
+                - "http://127.0.0.1:3000"
+                - "https://omni.khanect.com"
+                - "https://omni-staging.khanect.com"
+                - "http://localhost:5173"
+                - "http://127.0.0.1:5173"
+              methods:
+                - GET
+                - POST
+                - PUT
+                - PATCH
+                - DELETE
+                - OPTIONS
+              headers:
+                - Accept
+                - Authorization
+                - Content-Type
+                - apikey
+                - x-client-info
+                - x-supabase-api-version
+                - accept-profile
+                - content-profile
+                - Prefer
+                - Range
+              exposed_headers:
+                - Content-Length
+                - Content-Range
+              credentials: true
+              max_age: 86400
           - name: key-auth
             config:
               hide_credentials: false
@@ -60,6 +118,33 @@ data:
               - /realtime/v1/
         plugins:
           - name: cors
+            config:
+              origins:
+                - "http://localhost:3000"
+                - "http://127.0.0.1:3000"
+                - "https://omni.khanect.com"
+                - "https://omni-staging.khanect.com"
+                - "http://localhost:5173"
+                - "http://127.0.0.1:5173"
+              methods:
+                - GET
+                - POST
+                - PUT
+                - PATCH
+                - DELETE
+                - OPTIONS
+              headers:
+                - Accept
+                - Authorization
+                - Content-Type
+                - apikey
+                - x-client-info
+                - x-supabase-api-version
+              exposed_headers:
+                - Content-Length
+                - Content-Range
+              credentials: true
+              max_age: 86400
           - name: key-auth
             config:
               hide_credentials: false
@@ -110,10 +195,10 @@ spec:
           resources:
             requests:
               cpu: 100m
-              memory: 128Mi
-            limits:
-              cpu: 250m
               memory: 256Mi
+            limits:
+              cpu: 500m
+              memory: 512Mi
           readinessProbe:
             tcpSocket:
               port: 8000
