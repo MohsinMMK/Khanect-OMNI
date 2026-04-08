@@ -122,6 +122,34 @@ export function StatisticsPage() {
   });
   const [isExporting, setIsExporting] = useState(false);
 
+  /* ----- derived (all hooks before any early return) -------------- */
+  const insightCards = useMemo(
+    () =>
+      data
+        ? [
+            {
+              ...insightCardDefs[0],
+              value: `${data.financial.collectionRate}%`,
+              detail: `${data.financial.overdueInvoiceCount} overdue`,
+              sparklineData: data.trends.revenue,
+            },
+            {
+              ...insightCardDefs[1],
+              value: data.compliance.critical.toString(),
+              detail: `${data.compliance.total} tracked`,
+              sparklineData: [] as StatisticsTrendDatum[],
+            },
+            {
+              ...insightCardDefs[2],
+              value: data.overview.openTaskCount.toString(),
+              detail: `${data.overview.fulfillmentQueueCount} in queue`,
+              sparklineData: data.trends.tasks,
+            },
+          ]
+        : [],
+    [data],
+  );
+
   /* ----- loading -------------------------------------------------- */
   if (!data) {
     return (
@@ -156,30 +184,6 @@ export function StatisticsPage() {
       setIsExporting(false);
     }
   }
-
-  const insightCards = useMemo(
-    () => [
-      {
-        ...insightCardDefs[0],
-        value: `${data.financial.collectionRate}%`,
-        detail: `${data.financial.overdueInvoiceCount} overdue`,
-        sparklineData: data.trends.revenue,
-      },
-      {
-        ...insightCardDefs[1],
-        value: data.compliance.critical.toString(),
-        detail: `${data.compliance.total} tracked`,
-        sparklineData: [] as StatisticsTrendDatum[],
-      },
-      {
-        ...insightCardDefs[2],
-        value: data.overview.openTaskCount.toString(),
-        detail: `${data.overview.fulfillmentQueueCount} in queue`,
-        sparklineData: data.trends.tasks,
-      },
-    ],
-    [data],
-  );
 
   return (
     <div className="flex flex-col gap-3 p-4">

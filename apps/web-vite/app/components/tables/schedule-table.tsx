@@ -105,26 +105,7 @@ export function ScheduleTable() {
   });
   const rows = data?.events ?? [];
 
-  // Handle loading state
-  if (isLoading || !data) {
-    return (
-      <div className="space-y-4">
-        <div className="flex flex-col gap-3 rounded-2xl border bg-card/90 p-4 shadow-sm md:flex-row md:items-end md:justify-between">
-          <div className="space-y-1">
-            <p className="text-xs font-medium uppercase tracking-[0.2em] text-muted-foreground">
-              Schedule
-            </p>
-            <h2 className="text-2xl font-semibold tracking-tight">Today&apos;s schedule</h2>
-            <p className="text-sm text-muted-foreground">Loading...</p>
-          </div>
-        </div>
-        <div className="rounded-2xl border bg-card p-12 text-center">
-          <p className="text-muted-foreground">Loading schedule...</p>
-        </div>
-      </div>
-    );
-  }
-
+  // All hooks must be called before any early return (Rules of Hooks)
   const displayPatient = React.useCallback(
     (event: ScheduleEvent) => {
       const match = formOptionsQuery.data?.patients.find((option) => option.id === event.patientId);
@@ -249,6 +230,25 @@ export function ScheduleTable() {
 
   const providerOptions = formOptionsQuery.data?.providers ?? [];
   const patientOptions = formOptionsQuery.data?.patients ?? [];
+
+  if (isLoading || !data) {
+    return (
+      <div className="space-y-4">
+        <div className="flex flex-col gap-3 rounded-2xl border bg-card/90 p-4 shadow-sm md:flex-row md:items-end md:justify-between">
+          <div className="space-y-1">
+            <p className="text-xs font-medium uppercase tracking-[0.2em] text-muted-foreground">
+              Schedule
+            </p>
+            <h2 className="text-2xl font-semibold tracking-tight">Today&apos;s schedule</h2>
+            <p className="text-sm text-muted-foreground">Loading...</p>
+          </div>
+        </div>
+        <div className="rounded-2xl border bg-card p-12 text-center">
+          <p className="text-muted-foreground">Loading schedule...</p>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-4">

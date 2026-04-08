@@ -7,12 +7,12 @@ allowBuilds:
   nx: true
 
 overrides:
-  vite: npm:@voidzero-dev/vite-plus-core@0.1.15
-  vitest: npm:@voidzero-dev/vite-plus-test@0.1.15
+  vite: npm:@voidzero-dev/vite-plus-core@0.1.16
+  vitest: npm:@voidzero-dev/vite-plus-test@0.1.16
 packageExtensions:
   '@khanect/data-layer@0.1.0':
     dependencies:
-      vitest: 'npm:@voidzero-dev/vite-plus-test@0.1.15'
-  '@voidzero-dev/vite-plus-test@0.1.15':
+      vitest: 'npm:@voidzero-dev/vite-plus-test@0.1.16'
+  '@voidzero-dev/vite-plus-test@0.1.16':
     peerDependencies:
-      vite: 'npm:@voidzero-dev/vite-plus-core@0.1.15'
+      vite: 'npm:@voidzero-dev/vite-plus-core@0.1.16'

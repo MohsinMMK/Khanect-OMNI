@@ -34,7 +34,8 @@ Use this folder after you already know the route, feature, or shell file from [`
 | `_authenticated._facilities` | [`facilities/`](./facilities/) |
 | `_authenticated._fulfillment` | [`fulfillment/`](./fulfillment/) |
 | `_platform` | [`platform/`](./platform/) |
-| root and `_auth` | tracked in [`../reference-map/routes.md`](../reference-map/routes.md) |
+| root `/` (public landing) | [`landing.md`](./landing.md) |
+| `_auth` | tracked in [`../reference-map/routes.md`](../reference-map/routes.md) |
 
 ### Mobile Routes (Expo Router)
 

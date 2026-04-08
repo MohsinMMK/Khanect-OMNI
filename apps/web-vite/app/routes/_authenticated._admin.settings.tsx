@@ -32,7 +32,19 @@ function SettingsPage() {
     },
   });
 
-  // Handle loading state
+  // All hooks before any early return (Rules of Hooks)
+  const form = useAppForm({
+    defaultValues: {
+      fullName: profile?.fullName ?? "",
+    },
+    validators: {
+      onChange: UpdateProfileInputSchema,
+    },
+    onSubmit: async ({ value }) => {
+      await mutation.mutateAsync(value);
+    },
+  });
+
   if (isLoading || !profile) {
     return (
       <div className="max-w-2xl space-y-6 p-4">
@@ -50,18 +62,6 @@ function SettingsPage() {
       </div>
     );
   }
-
-  const form = useAppForm({
-    defaultValues: {
-      fullName: profile.fullName,
-    },
-    validators: {
-      onChange: UpdateProfileInputSchema,
-    },
-    onSubmit: async ({ value }) => {
-      await mutation.mutateAsync(value);
-    },
-  });
 
   return (
     <div className="max-w-2xl space-y-6 p-4">
