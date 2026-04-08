@@ -1,6 +1,6 @@
 module backend
 
-go 1.25.0
+go 1.25.3
 
 require (
 	encore.dev v1.52.1
