@@ -1,12 +1,12 @@
 # Technology Stack
 
-**Analysis Date:** 2026-04-08
+**Analysis Date:** 2026-04-08 (Updated: April 2026)
 
 ## Languages
 
 **Primary:**
-- **TypeScript** 5.9.3 - Frontend apps (TanStack Start, Expo/React Native), shared packages, tRPC APIs
-- **Go** 1.25.0 - Backend services using Encore.go framework
+- **TypeScript** 5.9.3 (6.0 Beta available) - Frontend apps (TanStack Start, Expo/React Native), shared packages, tRPC APIs
+- **Go** 1.25.3 - Backend services using Encore.go framework
 - **YAML** - Kubernetes manifests, CI/CD workflows, Docker Compose
 
 **Secondary:**
@@ -16,24 +16,24 @@
 ## Runtime
 
 **Environment:**
-- **Node.js** 20.11.0 (managed via `.nvmrc`)
-- **Go** 1.25.0 with Encore.go framework
+- **Node.js** 22.22.2 LTS 'Jod' / 25.9.0 Current (managed via `.nvmrc`)
+- **Go** 1.25.3 with Encore.go framework
 
 **Package Manager:**
-- **pnpm** 10.33.0 - Primary package manager (version pinned in root `package.json` via `packageManager` field)
+- **pnpm** 10.33.0 / 11 Beta - Primary package manager (version pinned in root `package.json` via `packageManager` field)
 - Lockfile: `pnpm-lock.yaml` present
 - Workspace config: `pnpm-workspace.yaml` with `apps/*` and `packages/*`
 
 ## Frameworks
 
 **Core:**
-- **TanStack Start** 1.167.16 - Web frontend at `apps/web-vite/` on Vite+
-- **TanStack Router** 1.168.10 (pinned) - File-based routing for web
-- **TanStack Router Plugin** 1.167.12 (pinned) - Vite plugin for route code-splitting
-- **TanStack Router Devtools** 1.166.11 (pinned) - Lazy-loaded, tree-shaken in production
-- **Expo** 55.0.5 - Mobile apps (patient & staff)
-- **React** 19.x - UI framework for web and mobile
-- **React Native** 0.83.2 - Native mobile apps
+- **TanStack Start** 1.167.16+ - Web frontend at `apps/web-vite/` on Vite+
+- **TanStack Router** 1.168.10+ (pinned) - File-based routing for web
+- **TanStack Router Plugin** 1.167.12+ (pinned) - Vite plugin for route code-splitting
+- **TanStack Router Devtools** 1.166.11+ (pinned) - Lazy-loaded, tree-shaken in production
+- **Expo** 55.0.5+ / SDK 56 coming Q2 2026 - Mobile apps (patient & staff)
+- **React** 19.2 - UI framework for web and mobile
+- **React Native** 0.85.x - Native mobile apps (0.83-0.85 supported)
 - **Encore.go** v1.52.1 - Go backend framework with built-in observability
 - **tRPC** 11.12.x - Type-safe APIs between frontend and backend
 
@@ -52,7 +52,7 @@
 - **@vitejs/plugin-react** 6.0.1 - React Fast Refresh and JSX transform
 - **Tailwind CSS** 4.2.2 (web), 3.4.19 (mobile) - Styling
 - **TypeScript** 5.9.3 - Type checking
-- **ESLint** 10.0.3 - Linting
+- **ESLint** 10.x - Linting
 - **shadcn** 4.1.2 - Component scaffolding CLI
 
 ## Key Dependencies
@@ -201,9 +201,9 @@ Run from `apps/web-vite/`:
 ## Platform Requirements
 
 **Development:**
-- Node.js 20.11.0+ (use nvm: `nvm use`)
-- pnpm 10.33.0+ package manager
-- Go 1.25.0+ (for backend)
+- Node.js 22.22.2+ LTS / 25.9.0+ Current (use nvm: `nvm use`)
+- pnpm 10.33.0+ / 11 Beta package manager
+- Go 1.25.3+ (for backend)
 - Encore CLI (`encore` command)
 - Docker (for local Supabase)
 - VP CLI (`vp`) installed via vite-plus
