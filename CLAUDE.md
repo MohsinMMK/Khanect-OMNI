@@ -101,7 +101,7 @@ This project uses the official shadcn/ui **monorepo pattern** with Base UI primi
 - `packages/ui` sub-path exports for tree-shaking granularity
 - VP CLI scripts: `fmt`, `staged`, `analyze`
 
-**Prior milestones:** v2.16 shipped (18 phases), v2.17 carryover (Phases 19-21 code-complete, 22-23 not started).
+**Prior milestones:** Archived in `.planning/milestones/` — v2.16 (18 phases), v3.0 (codebase simplification).
 
 **Super Admin Platform Dashboard complete** â€” `_platform` route group with dedicated layout + sidebar, cross-tenant hospital management (CRUD, activate/deactivate), cross-tenant user management, and platform overview stats.
 

@@ -77,9 +77,9 @@ encore check --tests                              # Schema check
 | `.planning/codebase/TESTING.md` | Test layout and verification commands |
 | `.planning/codebase/CONCERNS.md` | Known issues and risk list |
 | `.planning/codebase/INTEGRATIONS.md` | External services and third-party wiring |
-| `.planning/PROJECT.md` | Project overview |
-| `.planning/ROADMAP.md` | Phases 1-42+ roadmap |
-| `.planning/STATE.md` | Current state (v3.1 Codebase Simplification) |
+| `.planning/PROJECT.md` | Project overview (GSD format) |
+| `.planning/ROADMAP.md` | v0.1 roadmap — fresh start |
+| `.planning/STATE.md` | Current state (v0.1 Phase 1) |
 | `docs/reference/` | UI/design system (colors, spacing, typography, components, motion, screen-specs, accessibility, frontend patterns, shadcn compliance) |
 | `docs/architecture/agents/` | AI agent architecture (11 docs: orchestrator, sub-agents, voice, escalation, observability, model governance) |
 | `docs/auth/` | Authentication (architecture, api-guide, troubleshooting, security-incident) |
@@ -95,7 +95,7 @@ encore check --tests                              # Schema check
 | `test-driven-development` | Any feature/bugfix (red-green-refactor) |
 | `systematic-debugging` | Bugs, test failures |
 | `verification-before-completion` | Before claiming work complete |
-| `gsd` | Multi-phase projects, milestones (44 commands) |
+| `gsd` | Multi-phase projects, milestones (68 commands) |
 | `coss-ui-ux` | Frontend UI with shadcn patterns |
 | `ui-ux-pro-max` | Design intelligence & UX review |
 | `requesting-code-review` | Before merging major features |
@@ -282,21 +282,9 @@ pnpm nx run-many -t lint,typecheck,test,build --all
 
 | Milestone | Status |
 |-----------|--------|
-| **Milestone v3.1** | 🔄 **In Progress** — Codebase Simplification |
-| Phase 38 | ✅ Shared Packages & Tooling Cleanup complete |
-| Phase 39 | ✅ Web Surface Cleanup — removed legacy Next.js `apps/web/` |
-| Phase 40 | ✅ Mobile Surface Cleanup — icon standardization, placeholder removal |
-| Phase 41 | ✅ Backend & Agent Cleanup — CGO audio, stub documentation |
-| Enterprise Optimization | ✅ Lucide→Phosphor migration, vendor splitting, compression, router perf, TanStack pinning, UI sub-path exports |
-| **Milestone v2.16** | ✅ **Complete** — all 18 phases done |
-| All 5 Agent Types | ✅ Triage, Booking, Clinical, Billing, Compliance with role-based access |
-| LiveKit Voice Gateway | ⏸️ Not deployed yet — code/config ready, runtime blocked on infra + secrets |
-| Mobile Compliance/Billing | ✅ Patient app views + automated alerts + scheduled audits |
-| Super Admin Platform | ✅ Cross-tenant hospital + user management |
-| Self-hosted Supabase | ✅ Operational on DOKS BLR1 |
-| CI/CD | ✅ ~12 min builds, NX affected |
-| **Milestone v2.17** | 🔄 **In Progress** — Production Auth, Voice & ABDM |
-| OpenFGA Enforcement | ⏸️ Blocked — server not deployed |
+| **Milestone v0.1** | 🔄 **In Progress** — Fresh Start |
+| Phase 1 | 🔄 Project Initialization — Setting up GSD v1.34.2 structure |
+| **Previous milestones** | 📦 Archived — See `.planning/milestones/` for v2.16, v3.0 history |
 | ABDM Callback Verification | ⏸️ Blocked — needs sandbox credentials |
 | Backend Audit Logging | ✅ Implemented across all 5 Go domain services |
 | Mobile EAS Credentials | ⏸️ Blocked — pending Apple/Google accounts |
