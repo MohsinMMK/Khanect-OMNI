@@ -45,7 +45,6 @@ export const ROUTE_LABELS: Record<string, string> = {
   "/_authenticated/_admin/documents": "Documents",
   "/_authenticated/_admin/settings": "Settings",
   "/_authenticated/_admin/compliance": "Compliance",
-  "/_authenticated/_admin/analytics": "Analytics",
   "/_authenticated/_admin/api-docs": "API Docs",
   "/_authenticated/_admin/ai-assistant": "AI Assistant",
 

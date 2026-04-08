@@ -141,6 +141,8 @@ type StatisticsReportsDashboardProps = {
   isExporting?: boolean;
   title?: string;
   description?: string;
+  /** When true, the dashboard skips its own card header (title/filters/actions). The parent page renders those instead. */
+  headless?: boolean;
 };
 
 const overviewChartConfig = {
@@ -225,6 +227,7 @@ export function StatisticsReportsDashboard({
   isExporting = false,
   title = "Statistics & Reports",
   description = "A tenant-wide reporting workspace for operational personas, department activity, finance, and compliance.",
+  headless = false,
 }: StatisticsReportsDashboardProps) {
   const departmentOptions = useMemo(
     () => ["All departments", ...data.departments.map((department) => department.name)],
@@ -236,123 +239,131 @@ export function StatisticsReportsDashboard({
   const [exportsOpen, setExportsOpen] = useState(false);
 
   return (
-    <div className="flex flex-col gap-4 p-4">
-      <Card className="overflow-hidden border-border/70 bg-gradient-to-br from-background via-card to-muted/30">
-        <CardHeader className="flex flex-col gap-3 p-4 border-b border-border/60 bg-background/80">
-          {/* Compact Title Row */}
-          <div className="flex flex-wrap items-start justify-between gap-3">
-            <div className="flex flex-col gap-1 min-w-0">
-              <div className="flex flex-wrap items-center gap-2">
-                <CardTitle className="text-xl tracking-tight">{title}</CardTitle>
-                <Badge variant="secondary" className="text-[10px] h-5">Live</Badge>
+    <div className="flex flex-col gap-3">
+      {!headless && (
+        <Card className="overflow-hidden border-border/70 bg-gradient-to-br from-background via-card to-muted/30">
+          <CardHeader className="flex flex-col gap-3 p-4 border-b border-border/60 bg-background/80">
+            {/* Compact Title Row */}
+            <div className="flex flex-wrap items-start justify-between gap-3">
+              <div className="flex flex-col gap-1 min-w-0">
+                <div className="flex flex-wrap items-center gap-2">
+                  <CardTitle className="text-xl tracking-tight">{title}</CardTitle>
+                  <Badge variant="secondary" className="text-[10px] h-5">Live</Badge>
+                </div>
+                <CardDescription className="text-xs max-w-xl">{description}</CardDescription>
               </div>
-              <CardDescription className="text-xs max-w-xl">{description}</CardDescription>
-            </div>
-            <div className="flex items-center gap-2">
-              <Button variant="outline" size="sm" onClick={onRefresh} className="h-8 gap-1.5">
-                <ArrowsClockwise className="size-3.5" />
-                <span className="hidden sm:inline">Refresh</span>
-              </Button>
-              <Button size="sm" onClick={onExport} disabled={isExporting} className="h-8 gap-1.5">
-                <Download className="size-3.5" />
-                {isExporting ? "Exporting..." : "Export"}
-              </Button>
-            </div>
-          </div>
-
-          {/* Compact Inline Filters */}
-          <div className="flex flex-wrap items-end gap-3 pt-1">
-            <div className="flex flex-col gap-1.5 min-w-[120px] flex-1">
-              <span className="text-[10px] font-medium uppercase tracking-wider text-muted-foreground">Date range</span>
-              <Select
-                value={filters.dateRange}
-                onValueChange={(value) =>
-                  onFiltersChange?.({
-                    ...filters,
-                    dateRange: value ?? filters.dateRange,
-                  })
-                }
-              >
-                <SelectTrigger aria-label="Date range" className="h-8 text-xs">
-                  <SelectValue placeholder="Date range" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectGroup>
-                    <SelectItem value="7d" className="text-xs">Last 7 days</SelectItem>
-                    <SelectItem value="30d" className="text-xs">Last 30 days</SelectItem>
-                    <SelectItem value="90d" className="text-xs">Last 90 days</SelectItem>
-                  </SelectGroup>
-                </SelectContent>
-              </Select>
+              <div className="flex items-center gap-2">
+                <Button variant="outline" size="sm" onClick={onRefresh} className="h-8 gap-1.5">
+                  <ArrowsClockwise className="size-3.5" />
+                  <span className="hidden sm:inline">Refresh</span>
+                </Button>
+                <Button size="sm" onClick={onExport} disabled={isExporting} className="h-8 gap-1.5">
+                  <Download className="size-3.5" />
+                  {isExporting ? "Exporting..." : "Export"}
+                </Button>
+              </div>
             </div>
 
-            <div className="flex flex-col gap-1.5 min-w-[120px] flex-1">
-              <span className="text-[10px] font-medium uppercase tracking-wider text-muted-foreground">Persona</span>
-              <Select
-                value={filters.persona}
-                onValueChange={(value) =>
-                  onFiltersChange?.({
-                    ...filters,
-                    persona: value ?? filters.persona,
-                  })
-                }
-              >
-                <SelectTrigger aria-label="Persona" className="h-8 text-xs">
-                  <SelectValue placeholder="Persona" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectGroup>
-                    {personaOptions.map((persona) => (
-                      <SelectItem key={persona} value={persona} className="text-xs">
-                        {persona === "all" ? "All personas" : persona.charAt(0).toUpperCase() + persona.slice(1)}
-                      </SelectItem>
-                    ))}
-                  </SelectGroup>
-                </SelectContent>
-              </Select>
-            </div>
+            {/* Compact Inline Filters */}
+            <div className="flex flex-wrap items-end gap-3 pt-1">
+              <div className="flex flex-col gap-1.5 min-w-[120px] flex-1">
+                <span className="text-[10px] font-medium uppercase tracking-wider text-muted-foreground">Date range</span>
+                <Select
+                  value={filters.dateRange}
+                  onValueChange={(value) =>
+                    onFiltersChange?.({
+                      ...filters,
+                      dateRange: value ?? filters.dateRange,
+                    })
+                  }
+                >
+                  <SelectTrigger aria-label="Date range" className="h-8 text-xs">
+                    <SelectValue placeholder="Date range" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectGroup>
+                      <SelectItem value="7d" className="text-xs">Last 7 days</SelectItem>
+                      <SelectItem value="30d" className="text-xs">Last 30 days</SelectItem>
+                      <SelectItem value="90d" className="text-xs">Last 90 days</SelectItem>
+                    </SelectGroup>
+                  </SelectContent>
+                </Select>
+              </div>
 
-            <div className="flex flex-col gap-1.5 min-w-[120px] flex-1">
-              <span className="text-[10px] font-medium uppercase tracking-wider text-muted-foreground">Department</span>
-              <Select
-                value={filters.department}
-                onValueChange={(value) =>
-                  onFiltersChange?.({
-                    ...filters,
-                    department: value ?? filters.department,
-                  })
-                }
-              >
-                <SelectTrigger aria-label="Department" className="h-8 text-xs">
-                  <SelectValue placeholder="Department" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectGroup>
-                    {departmentOptions.map((department) => (
-                      <SelectItem key={department} value={department} className="text-xs">
-                        {department}
-                      </SelectItem>
-                    ))}
-                  </SelectGroup>
-                </SelectContent>
-              </Select>
-            </div>
+              <div className="flex flex-col gap-1.5 min-w-[120px] flex-1">
+                <span className="text-[10px] font-medium uppercase tracking-wider text-muted-foreground">Persona</span>
+                <Select
+                  value={filters.persona}
+                  onValueChange={(value) =>
+                    onFiltersChange?.({
+                      ...filters,
+                      persona: value ?? filters.persona,
+                    })
+                  }
+                >
+                  <SelectTrigger aria-label="Persona" className="h-8 text-xs">
+                    <SelectValue placeholder="Persona" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectGroup>
+                      {personaOptions.map((persona) => (
+                        <SelectItem key={persona} value={persona} className="text-xs">
+                          {persona === "all" ? "All personas" : persona.charAt(0).toUpperCase() + persona.slice(1)}
+                        </SelectItem>
+                      ))}
+                    </SelectGroup>
+                  </SelectContent>
+                </Select>
+              </div>
 
-            <div className="hidden sm:flex items-center gap-1.5 text-[10px] text-muted-foreground whitespace-nowrap pb-2">
-              <span>Updated</span>
-              <span>{new Date(data.generatedAt).toLocaleString("en-IN", { dateStyle: "short", timeStyle: "short" })}</span>
-            </div>
-          </div>
-        </CardHeader>
+              <div className="flex flex-col gap-1.5 min-w-[120px] flex-1">
+                <span className="text-[10px] font-medium uppercase tracking-wider text-muted-foreground">Department</span>
+                <Select
+                  value={filters.department}
+                  onValueChange={(value) =>
+                    onFiltersChange?.({
+                      ...filters,
+                      department: value ?? filters.department,
+                    })
+                  }
+                >
+                  <SelectTrigger aria-label="Department" className="h-8 text-xs">
+                    <SelectValue placeholder="Department" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectGroup>
+                      {departmentOptions.map((department) => (
+                        <SelectItem key={department} value={department} className="text-xs">
+                          {department}
+                        </SelectItem>
+                      ))}
+                    </SelectGroup>
+                  </SelectContent>
+                </Select>
+              </div>
 
-        {data.warning ? (
-          <CardContent className="p-4 pt-3">
-            <Alert className="py-2">
-              <AlertDescription className="text-xs">{data.warning}</AlertDescription>
-            </Alert>
-          </CardContent>
-        ) : null}
-      </Card>
+              <div className="hidden sm:flex items-center gap-1.5 text-[10px] text-muted-foreground whitespace-nowrap pb-2">
+                <span>Updated</span>
+                <span>{new Date(data.generatedAt).toLocaleString("en-IN", { dateStyle: "short", timeStyle: "short" })}</span>
+              </div>
+            </div>
+          </CardHeader>
+
+          {data.warning ? (
+            <CardContent className="p-4 pt-3">
+              <Alert className="py-2">
+                <AlertDescription className="text-xs">{data.warning}</AlertDescription>
+              </Alert>
+            </CardContent>
+          ) : null}
+        </Card>
+      )}
+
+      {headless && data.warning ? (
+        <Alert className="py-2">
+          <AlertDescription className="text-xs">{data.warning}</AlertDescription>
+        </Alert>
+      ) : null}
 
       {/* Collapsible Recent Exports */}
       <Collapsible open={exportsOpen} onOpenChange={setExportsOpen} className="border-border/70 bg-card/80 rounded-lg border">
@@ -393,7 +404,7 @@ export function StatisticsReportsDashboard({
         </CollapsibleContent>
       </Collapsible>
 
-      <Tabs defaultValue="overview" className="flex flex-col gap-6">
+      <Tabs defaultValue="overview" className="flex flex-col gap-4">
         <TabsList className="grid w-full grid-cols-4 lg:w-[32rem]">
           <TabsTrigger value="overview">Overview</TabsTrigger>
           <TabsTrigger value="personas">Personas</TabsTrigger>

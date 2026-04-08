@@ -43,7 +43,6 @@ vi.mock("../lib/statistics/export", () => ({
 
 import { useQuery, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { downloadStatisticsFile } from "../lib/statistics/export";
-import { AnalyticsPage } from "./_authenticated._admin.analytics.lazy";
 import { StatisticsPage } from "./_authenticated._admin.statistics.lazy";
 import type { DashboardStatsResult } from "../lib/server/statistics-data";
 import { exportStatisticsReportServerFn } from "../lib/server-fns/statistics";
@@ -123,23 +122,32 @@ const reportingData: DashboardStatsResult = {
   },
 };
 
-describe("statistics and analytics pages", () => {
+describe("statistics page", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     vi.mocked(useSuspenseQuery).mockReturnValue({ data: reportingData } as ReturnType<typeof useSuspenseQuery>);
-    vi.mocked(useQuery).mockReturnValue({
-      data: [
-        {
-          id: "history-1",
-          reportType: "statistics",
-          format: "csv",
-          generatedAt: "2026-04-06T09:00:00.000Z",
-          generatedBy: "user-1",
-          fileSize: 128,
-          periodLabel: "Last 30 days",
-        },
-      ],
-    } as ReturnType<typeof useQuery>);
+
+    // useQuery is called twice: first for statisticsOverviewQueryOptions, second for reportHistoryQueryOptions
+    let useQueryCallCount = 0;
+    vi.mocked(useQuery).mockImplementation(() => {
+      useQueryCallCount++;
+      if (useQueryCallCount % 2 === 1) {
+        return { data: reportingData } as ReturnType<typeof useQuery>;
+      }
+      return {
+        data: [
+          {
+            id: "history-1",
+            reportType: "statistics",
+            format: "csv",
+            generatedAt: "2026-04-06T09:00:00.000Z",
+            generatedBy: "user-1",
+            fileSize: 128,
+            periodLabel: "Last 30 days",
+          },
+        ],
+      } as ReturnType<typeof useQuery>;
+    });
     vi.mocked(useQueryClient).mockReturnValue({
       invalidateQueries: vi.fn().mockResolvedValue(undefined),
     } as unknown as ReturnType<typeof useQueryClient>);
@@ -158,27 +166,22 @@ describe("statistics and analytics pages", () => {
     });
   });
 
-  it("renders the statistics page and exports the current report", async () => {
+  it("renders the statistics page with executive insight cards and exports the current report", async () => {
     const { user } = renderWithProviders(<StatisticsPage />);
 
-    expect(screen.getByText("Statistics & Reports")).toBeInTheDocument();
+    expect(screen.getAllByText("Statistics & Reports").length).toBeGreaterThanOrEqual(1);
+
+    // Executive insight strip (labels may also appear in the dashboard, so use getAllByText)
+    expect(screen.getAllByText(/collection rate/i).length).toBeGreaterThanOrEqual(1);
+    expect(screen.getAllByText(/operational risk/i).length).toBeGreaterThanOrEqual(1);
+    expect(screen.getAllByText(/service pressure/i).length).toBeGreaterThanOrEqual(1);
+    expect(screen.getAllByText("75%").length).toBeGreaterThanOrEqual(1);
+
+    // Export flow
     await user.click(screen.getByRole("button", { name: "Export" }));
 
     expect(exportStatisticsReportServerFn).toHaveBeenCalledTimes(1);
     expect(downloadStatisticsFile).toHaveBeenCalledTimes(1);
     expect(screen.getByText("Recent exports")).toBeInTheDocument();
-  });
-
-  it("renders the analytics page with its executive wrapper and export action", async () => {
-    const { user } = renderWithProviders(<AnalyticsPage />);
-
-    expect(screen.getByText("Analytics")).toBeInTheDocument();
-    expect(screen.getByText("Executive view")).toBeInTheDocument();
-    expect(screen.getByText("Open Detailed Reports")).toHaveAttribute("to", "/statistics");
-
-    await user.click(screen.getByRole("button", { name: "Export" }));
-
-    expect(exportStatisticsReportServerFn).toHaveBeenCalledTimes(1);
-    expect(downloadStatisticsFile).toHaveBeenCalledTimes(1);
   });
 });

@@ -13,14 +13,13 @@ describe("Route Labels", () => {
       "billing",
       "compliance",
       "documents",
-      "analytics",
       "settings",
       "staff",
       "statistics",
       "ai-assistant",
       "api-docs",
     ];
-    expect(adminRoutes.length).toBe(12);
+    expect(adminRoutes.length).toBe(11);
   });
 
   it("PERSONA_ROOTS maps all 4 operational personas", () => {

@@ -35,12 +35,11 @@ Route-group shell: `apps/web-vite/app/routes/_authenticated._admin.tsx`
 | `/patients` | `_admin` | `apps/web-vite/app/routes/_authenticated._admin.patients.index.lazy.tsx` | `PatientsIndexPage` with data table | patients | [`covered`](../screen-specs/admin/patients.md) |
 | `/patients/new` | `_admin` | `apps/web-vite/app/routes/_authenticated._admin.patients.new.lazy.tsx` | `NewPatientPage` with form | patients | [`covered`](../screen-specs/admin/patients.md) |
 | `/patients/$id` | `_admin` | `apps/web-vite/app/routes/_authenticated._admin.patients.$id.lazy.tsx` | `PatientDetailPage` with tabs | patients | [`covered`](../screen-specs/admin/patients.md) |
-| `/statistics` | `_admin` | `apps/web-vite/app/routes/_authenticated._admin.statistics.lazy.tsx` | `StatisticsPage` with controls and tabs | statistics | [`covered`](../screen-specs/admin/statistics.md) |
+| `/statistics` | `_admin` | `apps/web-vite/app/routes/_authenticated._admin.statistics.lazy.tsx` | `StatisticsPage` with compact header, insight strip, and headless dashboard tabs | statistics | [`covered`](../screen-specs/admin/statistics.md) |
 | `/billing` | `_admin` | `apps/web-vite/app/routes/_authenticated._admin.billing.lazy.tsx` | `BillingPage` with table and stats | billing | [`covered`](../screen-specs/admin/billing.md) |
 | `/documents` | `_admin` | `apps/web-vite/app/routes/_authenticated._admin.documents.lazy.tsx` | `DocumentsPage` with file management | documents | [`covered`](../screen-specs/admin/documents.md) |
 | `/settings` | `_admin` | `apps/web-vite/app/routes/_authenticated._admin.settings.lazy.tsx` | `SettingsPage` with configuration | settings | [`covered`](../screen-specs/admin/settings.md) |
 | `/compliance` | `_admin` | `apps/web-vite/app/routes/_authenticated._admin.compliance.lazy.tsx` | `ComplianceDashboard` with DPDP checks | compliance | [`covered`](../screen-specs/admin/compliance.md) |
-| `/analytics` | `_admin` | `apps/web-vite/app/routes/_authenticated._admin.analytics.lazy.tsx` | `AnalyticsPage` with charts | dashboard | [`covered`](../screen-specs/admin/analytics.md) |
 | `/api-docs` | `_admin` | `apps/web-vite/app/routes/_authenticated._admin.api-docs.lazy.tsx` | API documentation surface | dashboard | [`covered`](../screen-specs/admin/api-docs.md) |
 | `/ai-assistant` | `_admin` | `apps/web-vite/app/routes/_authenticated._admin.ai-assistant.lazy.tsx` | AI chat interface with streaming | dashboard | [`covered`](../screen-specs/admin/ai-assistant.md) |
 

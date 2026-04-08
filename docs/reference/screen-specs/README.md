@@ -10,7 +10,7 @@ Use this folder after you already know the route, feature, or shell file from [`
 
 | Persona/family | Route group | Primary routes | Shell | Sidebar source | Current coverage |
 | --- | --- | --- | --- | --- | --- |
-| `admin` | `_authenticated._admin` | `/dashboard`, `/staff`, `/schedule`, `/patients`, `/billing`, `/documents`, `/statistics`, `/settings`, `/compliance`, `/analytics`, `/api-docs`, `/ai-assistant` | `AdminSidebar` + persona layout | `adminSidebarConfig` | covered |
+| `admin` | `_authenticated._admin` | `/dashboard`, `/staff`, `/schedule`, `/patients`, `/billing`, `/documents`, `/statistics`, `/settings`, `/compliance`, `/api-docs`, `/ai-assistant` | `AdminSidebar` + persona layout | `adminSidebarConfig` | covered |
 | `provider` | `_authenticated._provider` | `/provider`, `/provider/patients`, `/provider/schedule`, `/provider/settings` | `ProviderSidebar` + persona layout | `providerSidebarConfig` | covered |
 | `facilities` | `_authenticated._facilities` | `/facilities`, `/facilities/schedule`, `/facilities/map`, `/facilities/history`, `/facilities/alerts`, `/facilities/settings` | `FacilitiesSidebar` + persona layout | `facilitiesSidebarConfig` | covered |
 | `fulfillment` | `_authenticated._fulfillment` | `/fulfillment`, `/fulfillment/queue`, `/fulfillment/inventory`, `/fulfillment/alerts`, `/fulfillment/schedule`, `/fulfillment/settings` | `FulfillmentSidebar` + persona layout | `fulfillmentSidebarConfig` | covered |
@@ -115,7 +115,7 @@ src/app/
 
 ## Current Coverage Priorities
 
-- keep the admin utility routes in sync when `/analytics`, `/api-docs`, or `/ai-assistant` change
+- keep the admin utility routes in sync when `/api-docs` or `/ai-assistant` change
 - document new routes as soon as they land instead of letting the route inventory drift
 
 ## Open A Persona Folder
