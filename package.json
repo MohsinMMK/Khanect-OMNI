@@ -2,6 +2,10 @@
   "name": "khanect-omni-health",
   "version": "0.1.0",
   "private": true,
+  "engines": {
+    "node": ">=25.0.0",
+    "pnpm": ">=10.0.0"
+  },
   "workspaces": [
     "apps/*",
     "packages/*"
@@ -26,13 +30,13 @@
   },
   "devDependencies": {
     "@tanstack/cli": "^0.62.4",
-    "@types/node": "^25.4.0",
+    "@types/node": "^25.5.2",
     "eslint": "^10.0.3",
-    "nx": "^22.5.4",
+    "nx": "^22.6.4",
     "playwright": "^1.58.2",
-    "typescript": "^5.9.3",
+    "typescript": "^6.0.2",
     "vite-plus": "^0.1.14",
-    "vitest": "^4.1.2"
+    "vitest": "^4.1.3"
   },
   "ignoreScripts": [
     "sharp",

@@ -1,24 +1,23 @@
 {
   "compilerOptions": {
-    "baseUrl": ".",
     "paths": {
       "@khanect/shared": [
-        "packages/shared/src/index.ts"
+        "./packages/shared/src/index.ts"
       ],
       "@khanect/shared/*": [
-        "packages/shared/src/*"
+        "./packages/shared/src/*"
       ],
       "@khanect/api-client": [
-        "packages/api-client/src/index.ts"
+        "./packages/api-client/src/index.ts"
       ],
       "@khanect/api-client/*": [
-        "packages/api-client/src/*"
+        "./packages/api-client/src/*"
       ],
       "@khanect/data-layer": [
-        "packages/data-layer/src/index.ts"
+        "./packages/data-layer/src/index.ts"
       ],
       "@khanect/data-layer/*": [
-        "packages/data-layer/src/*"
+        "./packages/data-layer/src/*"
       ]
     }
   }

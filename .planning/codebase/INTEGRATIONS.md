@@ -1,21 +1,21 @@
 # External Integrations
 
-**Analysis Date:** 2026-04-08
+**Analysis Date:** 2026-04-08 (v0.1 Fresh Start)
 
 ## APIs & External Services
 
 **Authentication & Identity:**
 - **Supabase Auth** (GoTrue) - Primary authentication provider
-  - Client: `@supabase/supabase-js` 2.49.4, `@supabase/ssr` 0.9.0
+  - Client: `@supabase/supabase-js` 2.102.1 (unified across web/mobile), `@supabase/ssr` 0.9.0
   - Env vars: `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` (client-side); `SUPABASE_SERVICE_ROLE_KEY` (server-side)
   - `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` accepted as compatibility fallbacks
   - Self-hosted on DOKS BLR1 in `supabase` namespace
   - DNS prefetch + preconnect configured for `db.khanect.com` in the web app HTML shell
-  - Server client: `apps/web-vite/app/lib/supabase/server.ts`
+  - Server client: `apps/web-vite/app/lib/supabase/server.ts` (uses service role key)
 
 **Authorization:**
 - **OpenFGA** - Fine-grained authorization
-  - SDK: `@openfga/sdk` 0.9.3 (TypeScript)
+  - SDK: `@openfga/sdk` 0.9.4 (TypeScript)
   - Model: `config/openfga/authorization-model.fga`
   - Lifecycle: `config/openfga/lifecycle.json`
   - Client: `apps/web-vite/app/lib/auth/openfga-client.ts`
@@ -51,7 +51,7 @@
 
 **Real-time Communication:**
 - **LiveKit** - Voice gateway and real-time audio
-  - Client SDK: `livekit-client` 2.17.3 (web), `@livekit/react-native` 2.9.6 (mobile)
+  - Client SDK: `livekit-client` 2.18.1 (web), `@livekit/react-native` 2.10.0 (mobile)
   - React components: `@livekit/components-react` 2.9.20
   - Server SDK: `github.com/livekit/server-sdk-go/v2` 2.16.0
   - Media SDK: `github.com/livekit/media-sdk`

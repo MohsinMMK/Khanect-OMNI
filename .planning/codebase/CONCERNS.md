@@ -1,6 +1,6 @@
 # Codebase Concerns
 
-**Analysis Date:** 2026-04-08
+**Analysis Date:** 2026-04-08 (v0.1 Fresh Start)
 
 ## Tech Debt
 

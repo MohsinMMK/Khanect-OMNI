@@ -1,6 +1,6 @@
 # Coding Conventions
 
-**Analysis Date:** 2026-04-08
+**Analysis Date:** 2026-04-08 (v0.1 Fresh Start)
 
 ## Naming Patterns
 
@@ -41,14 +41,14 @@
 
 **Linting:**
 - **VP CLI** (`vp lint`) for web-vite: `pnpm --filter @khanect/web-vite run lint`
-- ESLint 10.0.3 at root level
+- ESLint ^10.0.3 at root level
 - Command: `pnpm nx run-many -t lint`
 - NX caching for lint tasks
 - VP check (lint without format): `pnpm --filter @khanect/web-vite run check`
 
 **TypeScript:**
 - Strict mode enabled
-- TypeScript 5.9.3
+- TypeScript 6.0.2
 - Path aliases via `tsconfig.base.json`:
   - `@khanect/shared/*` -> `packages/shared/src/*`
   - `@khanect/api-client/*` -> `packages/api-client/src/*`

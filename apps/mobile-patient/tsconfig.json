@@ -4,6 +4,7 @@
     "strict": true,
     "skipLibCheck": true,
     "jsx": "react-native",
+    "types": ["node"],
     "paths": {
       "@khanect/api-client": ["../../packages/api-client/src/index.ts"],
       "@khanect/api-client/*": ["../../packages/api-client/src/*"],
