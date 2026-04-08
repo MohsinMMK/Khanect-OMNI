@@ -1,6 +1,6 @@
 # Technology Stack
 
-**Analysis Date:** 2026-04-08 (Updated: April 2026)
+**Analysis Date:** 2026-04-08 (Actual Versions Updated: 2026-04-08)
 
 ## Languages
 
@@ -31,9 +31,9 @@
 - **TanStack Router** 1.168.10+ (pinned) - File-based routing for web
 - **TanStack Router Plugin** 1.167.12+ (pinned) - Vite plugin for route code-splitting
 - **TanStack Router Devtools** 1.166.11+ (pinned) - Lazy-loaded, tree-shaken in production
-- **Expo** 55.0.5+ / SDK 56 coming Q2 2026 - Mobile apps (patient & staff)
-- **React** 19.2 - UI framework for web and mobile
-- **React Native** 0.85.x - Native mobile apps (0.83-0.85 supported)
+- **Expo** 55.0.11 - Mobile apps (patient & staff) - SDK 56 coming Q2 2026
+- **React** 19.2.4 - UI framework for web and mobile
+- **React Native** 0.85.0 - Native mobile apps
 - **Encore.go** v1.52.1 - Go backend framework with built-in observability
 - **tRPC** 11.12.x - Type-safe APIs between frontend and backend
 
@@ -93,7 +93,7 @@
 - **@openfga/sdk** 0.9.3 - Fine-grained authorization
 
 **Mobile-Specific:**
-- **expo-router** 55.0.7 - File-based routing for mobile
+- **expo-router** ~55.0.7 - File-based routing for mobile
 - **nativewind** 4.1.0 - Tailwind for React Native
 - **@nozbe/watermelondb** 0.28.0 - Local SQLite database
 - **zustand** 5.0.3 - Client state management
