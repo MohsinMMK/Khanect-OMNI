@@ -2,10 +2,10 @@
 
 - Route: `/facilities`
 - Route group: `_authenticated._facilities`
-- Wrapper file: `apps/web-vite/app/routes/_authenticated._facilities/facilities/index.lazy.tsx`
+- Wrapper file: `apps/web-vite/src/routes/_authenticated._facilities/facilities/index.lazy.tsx`
 - Primary screen entries:
-  - `apps/web-vite/app/components/facilities/components/JobStream.tsx`
-  - `apps/web-vite/app/components/facilities/components/PriorityAlert.tsx`
+  - `apps/web-vite/src/components/facilities/components/JobStream.tsx`
+  - `apps/web-vite/src/components/facilities/components/PriorityAlert.tsx`
 - Layout shell: `UniversalLayout persona="facilities"`
 
 ## Purpose

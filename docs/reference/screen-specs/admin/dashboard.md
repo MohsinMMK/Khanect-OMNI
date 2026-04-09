@@ -2,10 +2,10 @@
 
 - Route: `/dashboard`
 - Route group: `_authenticated._admin`
-- Wrapper file: `apps/web-vite/app/routes/_authenticated._admin.dashboard.lazy.tsx`
+- Wrapper file: `apps/web-vite/src/routes/_authenticated._admin.dashboard.lazy.tsx`
 - Primary screen entries:
-  - `apps/web-vite/app/components/dashboard/StatsBentoCards.tsx`
-  - `apps/web-vite/app/components/dashboard/DashboardPageClient.tsx`
+  - `apps/web-vite/src/components/dashboard/StatsBentoCards.tsx`
+  - `apps/web-vite/src/components/dashboard/DashboardPageClient.tsx`
 - Layout shell: `AdminSidebar` shell
 - Navigation source: `adminSidebarConfig`
 
@@ -22,9 +22,9 @@ Primary admin landing surface for operational overview, KPI bento cards, and the
 
 ## Key Dependencies
 
-- `apps/web-vite/app/components/dashboard/StatsBentoCards.tsx`
-- `apps/web-vite/app/components/dashboard/DashboardPageClient.tsx`
-- `apps/web-vite/app/components/shell/RightSidebarDrawer.tsx`
+- `apps/web-vite/src/components/dashboard/StatsBentoCards.tsx`
+- `apps/web-vite/src/components/dashboard/DashboardPageClient.tsx`
+- `apps/web-vite/src/components/shell/RightSidebarDrawer.tsx`
 
 ## Implementation Notes
 

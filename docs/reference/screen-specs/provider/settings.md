@@ -2,8 +2,8 @@
 
 - Route: `/provider/settings`
 - Route group: `_authenticated._provider`
-- Wrapper file: `apps/web-vite/app/routes/_authenticated._provider/provider/settings/index.lazy.tsx`
-- Primary screen entry: `apps/web-vite/app/components/settings/pages/SettingsPageContent.tsx`
+- Wrapper file: `apps/web-vite/src/routes/_authenticated._provider/provider/settings/index.lazy.tsx`
+- Primary screen entry: `apps/web-vite/src/components/settings/pages/SettingsPageContent.tsx`
 - Layout shell: `UniversalLayout persona="provider"`
 
 ## Purpose

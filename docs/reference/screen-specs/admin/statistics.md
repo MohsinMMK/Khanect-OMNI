@@ -2,11 +2,11 @@
 
 - Route: `/statistics`
 - Route group: `_authenticated._admin`
-- Wrapper file: `apps/web-vite/app/routes/_authenticated._admin.statistics.lazy.tsx`
+- Wrapper file: `apps/web-vite/src/routes/_authenticated._admin.statistics.lazy.tsx`
 - Primary screen entry: route-level composition using:
-  - `apps/web-vite/app/components/statistics/StatisticsReportsDashboard.tsx`
-  - `apps/web-vite/app/lib/server/statistics-data.ts`
-  - `apps/web-vite/app/lib/statistics/reporting-view-model.ts`
+  - `apps/web-vite/src/components/statistics/StatisticsReportsDashboard.tsx`
+  - `apps/web-vite/src/lib/server/statistics-data.ts`
+  - `apps/web-vite/src/lib/statistics/reporting-view-model.ts`
 - Layout shell: `AppShell persona="admin"`
 
 ## Purpose
@@ -15,7 +15,7 @@ Tenant-scoped reporting hub for operational personas, department health, finance
 
 ## Key Dependencies
 
-- `apps/web-vite/app/components/statistics/*`
+- `apps/web-vite/src/components/statistics/*`
 - `@khanect/ui` chart, tabs, table, select, card, and alert primitives
 - `recharts` for sparkline mini-charts in insight strip
 

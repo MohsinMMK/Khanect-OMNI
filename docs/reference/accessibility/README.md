@@ -72,16 +72,13 @@ Khanect OMNI targets **WCAG 2.1 Level AA** with select Level AAA features for cr
 
 ```bash
 # Standard web verification
-pnpm --filter @khanect/web run lint
-pnpm --filter @khanect/web run typecheck
+pnpm --filter @khanect/web-vite run lint
+pnpm --filter @khanect/web-vite run typecheck
+pnpm --filter @khanect/web-vite run test:run
+pnpm --filter @khanect/web-vite run build
 
-# Guardrail that blocks raw accent palettes in app source
-pnpm --filter @khanect/web exec vitest run src/features/settings/hooks/useColorTheme.test.ts
-
-# Shared UI audits
-pnpm --filter @khanect/web run audit:shadcn
-pnpm --filter @khanect/web run audit:hardcoded
-pnpm --filter @khanect/web run lint:layout
+# Direct VP CLI example
+cd apps/web-vite; pnpm exec vp test --configLoader native --run --config vitest.config.mjs
 ```
 
 > **Note:** Dedicated `audit:a11y` and `audit:contrast` scripts are not implemented. Use the checks above plus browser dev tools, keyboard testing, and screen readers.

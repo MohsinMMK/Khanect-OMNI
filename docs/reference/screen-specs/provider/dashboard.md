@@ -2,11 +2,11 @@
 
 - Route: `/provider`
 - Route group: `_authenticated._provider`
-- Wrapper file: `apps/web-vite/app/routes/_authenticated._provider/provider/index.lazy.tsx`
+- Wrapper file: `apps/web-vite/src/routes/_authenticated._provider/provider/index.lazy.tsx`
 - Primary screen entries:
-  - `apps/web-vite/app/components/dashboard/components/ClinicalWorklistPanel.tsx`
-  - `apps/web-vite/app/components/provider/components/TaskStream.tsx`
-  - `apps/web-vite/app/components/provider/components/SmartAlerts.tsx`
+  - `apps/web-vite/src/components/dashboard/components/ClinicalWorklistPanel.tsx`
+  - `apps/web-vite/src/components/provider/components/TaskStream.tsx`
+  - `apps/web-vite/src/components/provider/components/SmartAlerts.tsx`
 - Layout shell: `UniversalLayout persona="provider"`
 
 ## Purpose

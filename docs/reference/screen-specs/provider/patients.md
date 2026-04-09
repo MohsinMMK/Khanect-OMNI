@@ -5,11 +5,11 @@
   - `/provider/patients/[id]`
 - Route group: `_authenticated._provider`
 - Wrapper files:
-  - `apps/web-vite/app/routes/_authenticated._provider/provider/patients/index.lazy.tsx`
-  - `apps/web-vite/app/routes/_authenticated._provider/provider/patients/[id]/index.lazy.tsx`
+  - `apps/web-vite/src/routes/_authenticated._provider/provider/patients/index.lazy.tsx`
+  - `apps/web-vite/src/routes/_authenticated._provider/provider/patients/[id]/index.lazy.tsx`
 - Primary screen entries:
-  - `apps/web-vite/app/components/patients/pages/PatientsIndexPageContent.tsx`
-  - `apps/web-vite/app/components/patients/pages/PatientDetailsPageContent.tsx`
+  - `apps/web-vite/src/components/patients/pages/PatientsIndexPageContent.tsx`
+  - `apps/web-vite/src/components/patients/pages/PatientDetailsPageContent.tsx`
 - Layout shell: `UniversalLayout persona="provider"`
 
 ## Purpose

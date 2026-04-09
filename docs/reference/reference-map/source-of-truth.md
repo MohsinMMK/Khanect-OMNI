@@ -4,7 +4,7 @@ Use these rules whenever `docs/reference/` and the live frontend disagree.
 
 ## Authority Order
 
-1. live implementation in `apps/web-vite/app`, `apps/web-vite/app/components`, and `apps/web-vite/app/lib`
+1. live implementation in `apps/web-vite/src`, `apps/web-vite/src/components`, and `apps/web-vite/src/lib`
 2. verified inventories in `docs/reference/reference-map/`
 3. screen behavior docs in `docs/reference/screen-specs/`
 4. shared UI rules in the rest of `docs/reference/`
@@ -14,11 +14,11 @@ Use these rules whenever `docs/reference/` and the live frontend disagree.
 
 | Layer | Owns |
 | --- | --- |
-| `apps/web-vite/app/routes` | route tree, route wrappers, route-group layouts (TanStack Router) |
-| `apps/web-vite/app/components/shell` | shell composition, sidebars, top nav (`AdminSidebar`, `ProviderSidebar`, etc.) |
-| `apps/web-vite/app/components/*/index.ts` | primary screen implementations, page-content files |
-| `apps/web-vite/app/lib/server-fns` | server functions using `createServerFn` |
-| `apps/web-vite/app/lib/auth` | authentication logic, route guards, OpenFGA client |
+| `apps/web-vite/src/routes` | route tree, route wrappers, route-group layouts (TanStack Router) |
+| `apps/web-vite/src/components/shell` | shell composition, sidebars, top nav (`AdminSidebar`, `ProviderSidebar`, etc.) |
+| `apps/web-vite/src/components/*/index.ts` | primary screen implementations, page-content files |
+| `apps/web-vite/src/lib/server-fns` | server functions using `createServerFn` |
+| `apps/web-vite/src/lib/auth` | authentication logic, route guards, OpenFGA client |
 | `docs/reference/reference-map` | verified navigation between routes, features, and shell files |
 | `docs/reference/screen-specs` | screen behavior and UX notes tied to live files |
 | `.planning/codebase` | broader architecture, conventions, testing, concerns |
@@ -41,11 +41,13 @@ When changing frontend docs:
 
 ## TanStack Router Conventions
 
-- Routes use file-based routing with `.lazy.tsx` suffix for automatic code splitting
+- Routes use TanStack file-based routing with a mixed flat/directory structure
+- Automatic code splitting comes from the TanStack bundler plugin with `autoCodeSplitting: true`
+- `.lazy.tsx` files are used only when a route explicitly splits non-critical route config with `createLazyFileRoute`
 - Layout routes use underscore prefix (`_layout.tsx`)
 - Route groups use underscore prefix (`_authenticated._admin.tsx`)
 - Route parameters use `$` prefix (`patients.$id.tsx`)
-- Index routes use `index.tsx` in their folder
+- Index routes can use `index.tsx` in a directory route or the flat file equivalent supported by TanStack Router
 
 ## Related Files
 

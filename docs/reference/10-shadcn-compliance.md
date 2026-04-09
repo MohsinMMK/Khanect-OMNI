@@ -4,20 +4,21 @@ Use this guide when updating shared UI primitives or reviewing feature markup ag
 
 ## Verified Against
 
-- `apps/web/components.json`
-- `apps/web/src/app/globals.css`
-- `apps/web/src/components/ui/button.tsx`
-- `apps/web/src/components/ui/card.tsx`
-- `apps/web/src/components/ui/field.tsx`
-- `apps/web/src/components/ui/select.tsx`
-- `apps/web/src/features/settings/hooks/useColorTheme.test.ts`
+- `apps/web-vite/components.json`
+- `packages/ui/components.json`
+- `packages/ui/src/styles/globals.css`
+- `packages/ui/src/components/button.tsx`
+- `packages/ui/src/components/card.tsx`
+- `packages/ui/src/components/field.tsx`
+- `packages/ui/src/components/select.tsx`
+- `apps/web-vite/src/globals.css`
 
 ## Project Baseline
 
-- style preset: `base-nova`
-- primitive layer: Base UI-backed local wrappers
+- style preset: `base-mira` via preset `b1D2dyKm`
+- primitive layer: Base UI-backed shared monorepo package
 - icon library: `phosphor`
-- CSS variables: enabled through `src/app/globals.css`
+- CSS variables: enabled through `packages/ui/src/styles/globals.css`
 
 ## Critical Rules
 
@@ -30,7 +31,7 @@ Use this guide when updating shared UI primitives or reviewing feature markup ag
 
 - use `bg-card`, `text-foreground`, `text-muted-foreground`, `border-border`, `bg-primary`, and semantic status utilities
 - do not ship `bg-emerald-*`, `text-sky-*`, `border-amber-*`, `bg-red-*`, `text-violet-*`, or similar palette classes in app source
-- the palette-ban guardrail lives in `useColorTheme.test.ts`
+- no dedicated palette-ban test is currently checked in; verify against app source and the semantic token contract
 
 ### 3. Use `size-*` for equal dimensions
 
@@ -38,7 +39,7 @@ Use this guide when updating shared UI primitives or reviewing feature markup ag
 
 ### 4. Use `cn()` for conditional classes
 
-- shared class assembly should go through `cn()` from `@/lib/utils`
+- shared class assembly should go through `cn()` from `@khanect/ui/lib/utils`
 
 ### 5. Avoid manual dark-mode overrides
 
@@ -60,17 +61,15 @@ Use this guide when updating shared UI primitives or reviewing feature markup ag
 
 ### 8. Prefer existing primitives
 
-- use `Separator`, `Skeleton`, `Alert`, `Badge`, `toast()` from `sonner`, and the existing field and card primitives before inventing custom markup
+- use `Separator`, `Skeleton`, `Alert`, `Badge`, `Toaster`/`toast()` from `@khanect/ui/components/sonner`, and the shared field/card primitives before inventing custom markup
 
 ## Verification Commands
 
 ```bash
-pnpm --filter @khanect/web run lint
-pnpm --filter @khanect/web run typecheck
-pnpm --filter @khanect/web exec vitest run src/features/settings/hooks/useColorTheme.test.ts
-pnpm --filter @khanect/web run audit:shadcn
-pnpm --filter @khanect/web run audit:hardcoded
-pnpm --filter @khanect/web run lint:layout
+pnpm --filter @khanect/web-vite run lint
+pnpm --filter @khanect/web-vite run typecheck
+pnpm --filter @khanect/web-vite run test:run
+pnpm --filter @khanect/web-vite run build
 ```
 
 ## Review Checklist
@@ -79,7 +78,7 @@ pnpm --filter @khanect/web run lint:layout
 - [ ] colors use semantic tokens
 - [ ] equal icon or avatar dimensions use `size-*`
 - [ ] conditional classes use `cn()`
-- [ ] cards and fields use shared composition
+- [ ] cards and fields use the shared `@khanect/ui` composition
 - [ ] icons come from the Phosphor wrapper
 - [ ] no stale `384px` right-drawer assumption leaked into shared UI docs
 

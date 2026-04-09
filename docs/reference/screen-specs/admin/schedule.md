@@ -2,8 +2,8 @@
 
 - Route: `/schedule`
 - Route group: `_authenticated._admin`
-- Wrapper file: `apps/web-vite/app/routes/_authenticated._admin.schedule.lazy.tsx`
-- Primary screen entry: `apps/web-vite/app/components/schedule/SchedulePageContent.tsx`
+- Wrapper file: `apps/web-vite/src/routes/_authenticated._admin.schedule.lazy.tsx`
+- Primary screen entry: `apps/web-vite/src/components/schedule/SchedulePageContent.tsx`
 - Layout shell: `AdminSidebar` shell
 
 ## Purpose
@@ -12,11 +12,11 @@ Shared schedule workspace reused across multiple personas, with the admin route 
 
 ## Key Dependencies
 
-- `apps/web-vite/app/components/schedule/ScheduleHeader.tsx`
-- `apps/web-vite/app/components/schedule/DayTimelineView.tsx`
-- `apps/web-vite/app/components/schedule/WeekTimelineView.tsx`
-- `apps/web-vite/app/components/schedule/MonthTimelineView.tsx`
-- `apps/web-vite/app/components/schedule/CurrentTimeIndicator.tsx`
+- `apps/web-vite/src/components/schedule/ScheduleHeader.tsx`
+- `apps/web-vite/src/components/schedule/DayTimelineView.tsx`
+- `apps/web-vite/src/components/schedule/WeekTimelineView.tsx`
+- `apps/web-vite/src/components/schedule/MonthTimelineView.tsx`
+- `apps/web-vite/src/components/schedule/CurrentTimeIndicator.tsx`
 
 ## Implementation Notes
 

@@ -4,11 +4,10 @@ Use this folder when the task touches semantic tokens, runtime theme switching, 
 
 ## Verified Against
 
-- `apps/web/components.json`
-- `apps/web/src/app/globals.css`
-- `apps/web/src/components/shared/providers/ThemeProvider.tsx`
-- `apps/web/src/features/settings/hooks/useColorTheme.ts`
-- `apps/web/src/features/settings/hooks/useColorTheme.test.ts`
+- `apps/web-vite/components.json`
+- `apps/web-vite/src/globals.css`
+- `packages/ui/src/styles/globals.css`
+- `apps/web-vite/src/routes/_authenticated._admin.settings.tsx`
 
 ## Current Contract
 
@@ -17,16 +16,6 @@ Use this folder when the task touches semantic tokens, runtime theme switching, 
 - Status meaning stays semantic across themes: `success`, `warning`, `destructive`, and `info`.
 - Charts use `chart-1` through `chart-5` plus helper tokens such as `chart-grid` and `chart-axis`.
 - Shell surfaces should use sidebar and background tokens instead of ad hoc dark overlays or palette literals.
-
-## Runtime Theme Model
-
-| Concern | Current implementation |
-| --- | --- |
-| Storage key | `app-color-theme` |
-| DOM attribute | `data-color-theme` |
-| Broadcast event | `color-theme-changed` |
-| Supported presets | `emerald`, `sky`, `teal` |
-| Light and dark support | handled through shared semantic token names in `globals.css` |
 
 ## Semantic Utility Map
 
@@ -44,9 +33,9 @@ Use these utility families in feature code:
 
 ## Guardrails
 
-- `useColorTheme.test.ts` blocks raw Tailwind palette utility families such as `emerald`, `sky`, `amber`, `red`, `violet`, `indigo`, and `gray` in app source.
 - Theme-specific values belong in `globals.css`, not in feature component class strings.
 - If a new screen seems to need a theme-specific class, the token contract is usually the thing that needs adjustment.
+- No dedicated palette-ban test is currently checked in; verify semantic color usage against app source and the token files above.
 
 ## Explicitly Avoid
 
@@ -56,8 +45,8 @@ Use these utility families in feature code:
 
 ## What To Check First
 
-- If the task is about runtime theme switching, read `useColorTheme.ts` and `ThemeProvider.tsx`.
-- If the task is about surface tokens or chart colors, read `globals.css`.
+- If the task is about surface tokens or chart colors, read `apps/web-vite/src/globals.css` and `packages/ui/src/styles/globals.css`.
+- If the task is about the current settings implementation, read `apps/web-vite/src/routes/_authenticated._admin.settings.tsx`.
 - If a doc and code disagree, follow [`../reference-map/source-of-truth.md`](../reference-map/source-of-truth.md).
 
 ## Related Docs

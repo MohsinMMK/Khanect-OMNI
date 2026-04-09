@@ -49,7 +49,7 @@ Use this folder after you already know the route, feature, or shell file from [`
 ### Web Shells
 
 - Persona-based shells use dedicated sidebar components: `AdminSidebar`, `ProviderSidebar`, `FacilitiesSidebar`, `FulfillmentSidebar`, `PlatformSidebar`
-- Layout routes handle shell composition in `apps/web-vite/app/routes/_authenticated._*.tsx`
+- Layout routes handle shell composition in `apps/web-vite/src/routes/_authenticated._*.tsx`
 - `RightSidebar` is the shared right-rail system (384px width)
 - auth and public screens are route docs, not persona docs
 
@@ -68,7 +68,7 @@ Every web screen doc should identify:
 
 - route
 - route group
-- wrapper file (e.g., `apps/web-vite/app/routes/_authenticated._admin.dashboard.lazy.tsx`)
+- wrapper/config file (e.g., `apps/web-vite/src/routes/_authenticated._admin.patients.tsx`)
 - primary component file
 - owning feature
 - layout shell
@@ -94,9 +94,12 @@ Every mobile screen doc should identify:
 
 ```
 app/routes/
-├── _authenticated._admin.dashboard.lazy.tsx      # /dashboard
-├── _authenticated._admin.patients.index.lazy.tsx # /patients
-├── _authenticated._admin.patients.$id.lazy.tsx   # /patients/:id
+├── _authenticated._admin.dashboard.tsx           # /dashboard route config
+├── _authenticated._admin.dashboard.lazy.tsx      # /dashboard route component
+├── _authenticated._admin.patients.tsx            # /patients route config
+├── _authenticated._admin.patients.lazy.tsx       # /patients route component
+├── _authenticated._admin.patients.$id.tsx        # /patients/:id route config
+├── _authenticated._admin.patients.$id.lazy.tsx   # /patients/:id route component
 └── ...
 ```
 

@@ -2,8 +2,8 @@
 
 - Route: `/settings`
 - Route group: `_authenticated._admin`
-- Wrapper file: `apps/web-vite/app/routes/_authenticated._admin.settings.lazy.tsx`
-- Primary screen entry: `apps/web-vite/app/components/settings/SettingsPageContent.tsx`
+- Wrapper file: `apps/web-vite/src/routes/_authenticated._admin.settings.tsx`
+- Primary screen entry: same file
 - Layout shell: `AdminSidebar` shell
 
 ## Purpose
@@ -12,18 +12,16 @@ Shared settings workspace for profile, notifications, security, and appearance, 
 
 ## Key Dependencies
 
-- `apps/web-vite/app/components/settings/SettingsHeader.tsx`
-- `apps/web-vite/app/components/settings/SettingsTabs.tsx`
-- `apps/web-vite/app/components/settings/profile/*`
-- `apps/web-vite/app/components/settings/notifications/*`
-- `apps/web-vite/app/components/settings/security/*`
-- `apps/web-vite/app/components/settings/appearance/*`
-- `apps/web-vite/app/hooks/useColorTheme.ts`
+- `apps/web-vite/src/routes/_authenticated._admin.settings.tsx`
+- `apps/web-vite/src/components/forms/form-hook.tsx`
+- `apps/web-vite/src/components/forms/field.tsx`
+- `packages/ui/src/styles/globals.css`
+- `apps/web-vite/src/globals.css`
 
 ## Implementation Notes
 
 - settings is a shared feature reused by admin, provider, facilities, and fulfillment routes
-- runtime color-theme behavior is owned by `useColorTheme.ts` and the semantic token contract in `globals.css`
+- semantic color behavior is owned by the shared/app token contract in `globals.css`
 - admin remains the most complete screen-spec anchor for this shared settings surface
 
 ## Related Docs

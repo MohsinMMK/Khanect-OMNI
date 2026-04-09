@@ -90,6 +90,8 @@ apps/mobile-staff/AuthKey_*.p8
 .npmrc
 debug.log
 tmp-*.txt
+.tmp-*.err
+.tmp-*.out
 .continue-here.md
 skills-lock.json
 skills/

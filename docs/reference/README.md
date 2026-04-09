@@ -54,12 +54,12 @@ Open code first when the docs and implementation differ.
 
 ### Web-Vite Primary Code Anchors:
 
-- `apps/web-vite/app/routes/__root.tsx` - Root layout
-- `apps/web-vite/app/routes/*.tsx` - Route definitions
-- `apps/web-vite/app/components/shell/` - Sidebar and shell components
-- `apps/web-vite/app/components/shell/sidebar-config.ts` - Navigation links
-- `apps/web-vite/app/lib/server-fns/` - Server functions
-- `apps/web-vite/app/lib/auth/` - Authentication logic
+- `apps/web-vite/src/routes/__root.tsx` - Root layout
+- `apps/web-vite/src/routes/*.tsx` - Route definitions
+- `apps/web-vite/src/components/shell/` - Sidebar and shell components
+- `apps/web-vite/src/components/shell/sidebar-config.ts` - Navigation links
+- `apps/web-vite/src/lib/server-fns/` - Server functions
+- `apps/web-vite/src/lib/auth/` - Authentication logic
 - `apps/web-vite/src/globals.css` - Global styles and CSS variables
 
 ### Mobile Primary Code Anchors:

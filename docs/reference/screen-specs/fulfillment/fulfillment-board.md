@@ -2,8 +2,8 @@
 
 - Route: `/fulfillment`
 - Route group: `_authenticated._fulfillment`
-- Wrapper file: `apps/web-vite/app/routes/_authenticated._fulfillment/fulfillment/index.lazy.tsx`
-- Primary screen entry: `apps/web-vite/app/components/fulfillment/components/KanbanBoard.tsx`
+- Wrapper file: `apps/web-vite/src/routes/_authenticated._fulfillment/fulfillment/index.lazy.tsx`
+- Primary screen entry: `apps/web-vite/src/components/fulfillment/components/KanbanBoard.tsx`
 - Layout shell: `UniversalLayout persona="fulfillment"`
 
 ## Purpose
@@ -12,11 +12,11 @@ Main fulfillment board for the Kanban-based service workflow.
 
 ## Key Dependencies
 
-- `apps/web-vite/app/components/fulfillment/components/KanbanBoard.tsx`
-- `apps/web-vite/app/components/fulfillment/components/KanbanCard.tsx`
-- `apps/web-vite/app/components/fulfillment/components/KanbanColumn.tsx`
-- `apps/web-vite/app/components/fulfillment/lib/board-domain.ts`
-- `apps/web-vite/app/components/fulfillment/lib/board-adapter.ts`
+- `apps/web-vite/src/components/fulfillment/components/KanbanBoard.tsx`
+- `apps/web-vite/src/components/fulfillment/components/KanbanCard.tsx`
+- `apps/web-vite/src/components/fulfillment/components/KanbanColumn.tsx`
+- `apps/web-vite/src/components/fulfillment/lib/board-domain.ts`
+- `apps/web-vite/src/components/fulfillment/lib/board-adapter.ts`
 
 ## Implementation Notes
 

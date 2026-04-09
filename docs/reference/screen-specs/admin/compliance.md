@@ -2,8 +2,8 @@
 
 - Route: `/compliance`
 - Route group: `_authenticated._admin`
-- Wrapper file: `apps/web-vite/app/routes/_authenticated._admin.compliance.lazy.tsx`
-- Primary screen entry: `apps/web-vite/app/components/compliance/ComplianceDashboard.tsx`
+- Wrapper file: `apps/web-vite/src/routes/_authenticated._admin.compliance.lazy.tsx`
+- Primary screen entry: `apps/web-vite/src/components/compliance/ComplianceDashboard.tsx`
 - Layout shell: page wraps `AdminSidebar` shell directly
 
 ## Purpose
@@ -12,8 +12,8 @@ Admin compliance dashboard for DPDP, ABDM, consent, and related compliance monit
 
 ## Key Dependencies
 
-- `apps/web-vite/app/components/compliance/ComplianceDashboard.tsx`
-- `apps/web-vite/app/components/compliance/*`
+- `apps/web-vite/src/components/compliance/ComplianceDashboard.tsx`
+- `apps/web-vite/src/components/compliance/*`
 
 ## Implementation Notes
 

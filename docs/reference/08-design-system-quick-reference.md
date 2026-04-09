@@ -6,20 +6,20 @@
 
 | Aspect | Value |
 | --- | --- |
-| Registry style | shadcn `base-nova` |
-| Primitive layer | Base UI-backed local wrappers |
+| Registry style | shadcn `base-mira` (`b1D2dyKm`) |
+| Primitive layer | Base UI-backed shared monorepo package |
 | Base color | `neutral` |
 | Default accent preset | `emerald` |
 | Runtime theme presets | `emerald`, `sky`, `teal` |
 | Main shell | `UniversalLayout` for admin, provider, facilities, fulfillment |
-| Platform shell | `apps/web/src/app/(platform)/layout.tsx` |
+| Platform shell | `apps/web-vite/src/routes/_platform.platform.lazy.tsx` |
 | Spacing rule | `gap-*`, not `space-x/y-*` |
 | Icons | `@/components/icons/phosphor` |
-| CSS theme model | semantic CSS variables in `src/app/globals.css` |
+| CSS theme model | shared semantic CSS variables in `packages/ui/src/styles/globals.css` |
 | Package manager | pnpm |
 | Task runner | Nx |
 | React | 19 |
-| Next.js | 16.2.0 |
+| TanStack Start | Vite+ / React 19 |
 
 ## Core Tokens
 
@@ -74,7 +74,7 @@ import { UniversalLayout } from '@/components/shared/layout'
 </UniversalLayout>
 ```
 
-Platform routes are the exception and use `apps/web/src/app/(platform)/layout.tsx`.
+Platform routes are the exception and use the `_platform` route group in `apps/web-vite/src/routes/`.
 
 ## Preferred Patterns
 
@@ -102,26 +102,22 @@ Platform routes are the exception and use `apps/web/src/app/(platform)/layout.ts
 ## Commands
 
 ```bash
-pnpm --filter @khanect/web run lint
-pnpm --filter @khanect/web run typecheck
-pnpm --filter @khanect/web exec vitest run
-pnpm --filter @khanect/web run build
-pnpm --filter @khanect/web exec vitest run src/features/settings/hooks/useColorTheme.test.ts
-pnpm --filter @khanect/web run lint:layout
-pnpm --filter @khanect/web run audit:shadcn
-pnpm --filter @khanect/web run audit:hardcoded
+pnpm --filter @khanect/web-vite run lint
+pnpm --filter @khanect/web-vite run typecheck
+pnpm --filter @khanect/web-vite run test:run
+pnpm --filter @khanect/web-vite run build
 ```
 
 ## File Locations
 
 | Type | Location |
 | --- | --- |
-| Theme tokens | `apps/web/src/app/globals.css` |
-| Theme hook | `apps/web/src/features/settings/hooks/useColorTheme.ts` |
+| Theme tokens | `packages/ui/src/styles/globals.css` |
+| App-specific utilities | `apps/web-vite/src/globals.css` |
 | Shell map | `docs/reference/reference-map/layout-and-shell.md` |
-| UI primitives | `apps/web/src/components/ui/` |
-| Icons | `apps/web/src/components/icons/phosphor.tsx` |
-| shadcn registry config | `apps/web/components.json` |
+| UI primitives | `packages/ui/src/components/` |
+| Icons | `apps/web-vite/src/components/icons/phosphor.tsx` |
+| shadcn registry config | `apps/web-vite/components.json` and `packages/ui/components.json` |
 
 ## Common Mistakes
 
@@ -142,7 +138,7 @@ pnpm --filter @khanect/web run audit:hardcoded
 
 ## CI Guardrail
 
-`apps/web/src/features/settings/hooks/useColorTheme.test.ts` enforces the semantic color contract in app source.
+The shared preset contract lives in `packages/ui/src/styles/globals.css`; app-specific semantic tokens are extended in `apps/web-vite/src/globals.css`.
 
 ## Resources
 

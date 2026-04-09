@@ -17,7 +17,7 @@ Verified quick lookup for the live web shell, token contract, and fastest naviga
 
 ## Current Shell Constants
 
-Validated against `apps/web/src/app/globals.css`, `UniversalLayout.tsx`, and `RightSidebarDrawer.tsx`.
+Validated against `apps/web-vite/src/globals.css`, `UniversalLayout.tsx`, and `RightSidebarDrawer.tsx`.
 
 | Concern | Value | Source |
 | --- | --- | --- |
@@ -54,27 +54,26 @@ Validated against `apps/web/src/app/globals.css`, `UniversalLayout.tsx`, and `Ri
 
 Guardrail:
 
-- `apps/web/src/features/settings/hooks/useColorTheme.test.ts` blocks raw Tailwind accent palettes in app source.
+- No dedicated palette-ban test is currently checked in; validate semantic color usage against `apps/web-vite/src/globals.css` and app source.
 
 ## Route and Persona Notes
 
 - `admin`, `provider`, `facilities`, and `fulfillment` share `UniversalLayout`.
 - `platform` is a separate shell family and should not be documented as a normal persona shell.
 - auth and public pages belong in `reference-map/routes.md`, not under `screen-specs/`.
-- `sidebar-config.ts` currently contains some admin links without matching App Router pages. Treat config and route inventory separately.
+- `sidebar-config.ts` currently contains some admin links without matching route files. Treat config and route inventory separately.
 - mobile apps live under `apps/mobile-patient` and `apps/mobile-staff` and are documented separately in `mobile/`.
 
 ## Core Source Files
 
 | File | Why it matters |
 | --- | --- |
-| `apps/web/src/app/layout.tsx` | root providers and top-level HTML/body shell |
-| `apps/web/src/app/globals.css` | semantic tokens, layout variables, utility helpers |
-| `apps/web/src/components/shared/layout/UniversalLayout.tsx` | main operational persona shell |
-| `apps/web/src/components/shared/layout/RightSidebarDrawer.tsx` | shared right rail and drawer system |
-| `apps/web/src/components/shared/layout/sidebar-config.ts` | persona navigation definitions |
-| `apps/web/src/features/settings/hooks/useColorTheme.ts` | runtime theme variants |
-| `apps/web/src/features/settings/hooks/useColorTheme.test.ts` | semantic color enforcement |
+| `apps/web-vite/src/routes/__root.tsx` | root providers and top-level HTML/body shell |
+| `apps/web-vite/src/globals.css` | semantic tokens, layout variables, utility helpers |
+| `apps/web-vite/src/components/shared/layout/UniversalLayout.tsx` | main operational persona shell |
+| `apps/web-vite/src/components/shared/layout/RightSidebarDrawer.tsx` | shared right rail and drawer system |
+| `apps/web-vite/src/components/shared/layout/sidebar-config.ts` | persona navigation definitions |
+| `packages/ui/src/styles/globals.css` | shared preset token contract |
 
 ## Next Docs To Open
 

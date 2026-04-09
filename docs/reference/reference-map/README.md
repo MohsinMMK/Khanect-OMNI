@@ -15,7 +15,7 @@ Use this folder to navigate the live frontend by route, feature, and shell behav
 
 This folder is the bridge between:
 
-- live implementation in `apps/web-vite/app/routes` and `apps/web-vite/app/components`
+- live implementation in `apps/web-vite/src/routes` and `apps/web-vite/src/components`
 - UI rules in `docs/reference/`
 - broader architecture docs in `.planning/codebase/`
 
@@ -25,22 +25,25 @@ It is intentionally code-backed and inventory-heavy. If a detail is not verified
 
 The web-vite app uses TanStack Router with file-based routing:
 
-- Routes are defined by files in `apps/web-vite/app/routes/`
-- `.lazy.tsx` suffix enables automatic code splitting
+- Routes are defined by files in `apps/web-vite/src/routes/`
+- `autoCodeSplitting: true` in the TanStack bundler plugin enables automatic code splitting
+- `.lazy.tsx` files are the manual file-based split for non-critical route config via `createLazyFileRoute`
 - Underscore prefix (`_`) creates layout routes
 - Dollar sign (`$`) creates route parameters
+- The repo uses a mixed flat/directory route tree
 
 Example route file structure:
 ```
 routes/
-├── __root.tsx              # Root layout with html/head/body
-├── _auth.tsx               # Auth group layout
-├── _auth.login.lazy.tsx    # /login route
-├── _auth.signup.lazy.tsx   # /signup route
-├── _authenticated.tsx      # Authenticated group layout
-├── _authenticated._admin.tsx           # Admin persona layout
-├── _authenticated._admin.dashboard.lazy.tsx   # /dashboard
-└── _authenticated._admin.patients.index.lazy.tsx  # /patients
+├── __root.tsx                        # Root layout with html/head/body
+├── _auth.tsx                         # Auth group layout
+├── _auth.login.tsx                   # /login route config
+├── _auth.login.lazy.tsx              # /login route component
+├── _authenticated.tsx                # Authenticated group layout
+├── _authenticated._admin.tsx         # Admin persona layout
+├── _authenticated._admin.patients.tsx      # /patients route config
+├── _authenticated._admin.patients.lazy.tsx # /patients route component
+└── _authenticated.voice.index.tsx    # /voice index route inside a directory-style branch
 ```
 
 ## Related Docs

@@ -80,11 +80,7 @@ Our semantic tokens are designed to meet contrast requirements:
 
 ```bash
 # Guardrail that blocks raw accent palettes in app source
-pnpm --filter @khanect/web exec vitest run src/features/settings/hooks/useColorTheme.test.ts
-
-# Shared UI audits
-pnpm --filter @khanect/web run audit:shadcn
-pnpm --filter @khanect/web run audit:hardcoded
+cd apps/web-vite; pnpm exec vp test --configLoader native --run --config vitest.config.mjs
 
 # Use browser devtools
 # Chrome: DevTools → Lighthouse → Accessibility

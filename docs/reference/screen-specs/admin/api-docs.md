@@ -2,7 +2,7 @@
 
 - Route: `/api-docs`
 - Route group: `_authenticated._admin`
-- Wrapper file: `apps/web-vite/app/routes/_authenticated._admin.api-docs.lazy.tsx`
+- Wrapper file: `apps/web-vite/src/routes/_authenticated._admin.api-docs.lazy.tsx`
 - Primary screen entry: same file; inline OpenAPI and tRPC reference surface
 - Layout shell: page wraps `AdminSidebar` shell directly
 
@@ -15,7 +15,7 @@ Admin-facing API documentation page with a static OpenAPI preview and a lightwei
 - `services/backend/` API health endpoints
 - `services/backend/agent/` AI service endpoints
 - `packages/api-client/` tRPC router
-- `apps/web-vite/app/components/shell/AdminSidebar.tsx`
+- `apps/web-vite/src/components/shell/AdminSidebar.tsx`
 - `@khanect/ui/components/tabs`
 
 ## Implementation Notes

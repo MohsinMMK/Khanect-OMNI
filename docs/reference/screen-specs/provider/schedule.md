@@ -2,8 +2,8 @@
 
 - Route: `/provider/schedule`
 - Route group: `_authenticated._provider`
-- Wrapper file: `apps/web-vite/app/routes/_authenticated._provider/provider/schedule/index.lazy.tsx`
-- Primary screen entry: `apps/web-vite/app/components/schedule/pages/SchedulePageContent.tsx`
+- Wrapper file: `apps/web-vite/src/routes/_authenticated._provider/provider/schedule/index.lazy.tsx`
+- Primary screen entry: `apps/web-vite/src/components/schedule/pages/SchedulePageContent.tsx`
 - Layout shell: `UniversalLayout persona="provider"`
 
 ## Purpose

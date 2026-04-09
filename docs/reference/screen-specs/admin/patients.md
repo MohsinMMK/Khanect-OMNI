@@ -6,13 +6,13 @@
   - `/patients/$id`
 - Route group: `_authenticated._admin`
 - Wrapper files:
-  - `apps/web-vite/app/routes/_authenticated._admin.patients.lazy.tsx`
-  - `apps/web-vite/app/routes/_authenticated._admin.patients.new.lazy.tsx`
-  - `apps/web-vite/app/routes/_authenticated._admin.patients.$id.lazy.tsx`
+  - `apps/web-vite/src/routes/_authenticated._admin.patients.lazy.tsx`
+  - `apps/web-vite/src/routes/_authenticated._admin.patients.new.lazy.tsx`
+  - `apps/web-vite/src/routes/_authenticated._admin.patients.$id.lazy.tsx`
 - Primary screen entries:
-  - `apps/web-vite/app/components/patients/PatientsIndexPageContent.tsx`
-  - `apps/web-vite/app/components/patients/NewPatientPageContent.tsx`
-  - `apps/web-vite/app/components/patients/PatientDetailsPageContent.tsx`
+  - `apps/web-vite/src/components/patients/PatientsIndexPageContent.tsx`
+  - `apps/web-vite/src/components/patients/NewPatientPageContent.tsx`
+  - `apps/web-vite/src/components/patients/PatientDetailsPageContent.tsx`
 - Layout shell: `AdminSidebar` shell
 
 ## Purpose
@@ -29,10 +29,10 @@ Admin patient workspace covering list management, patient registration, and deta
 
 ## Key Dependencies
 
-- `apps/web-vite/app/components/patients/PatientHeader.tsx`
-- `apps/web-vite/app/components/patients/sidebar/*`
-- `apps/web-vite/app/components/patients/clinical/*`
-- `apps/web-vite/app/components/patients/visit/*`
+- `apps/web-vite/src/components/patients/PatientHeader.tsx`
+- `apps/web-vite/src/components/patients/sidebar/*`
+- `apps/web-vite/src/components/patients/clinical/*`
+- `apps/web-vite/src/components/patients/visit/*`
 
 ## Implementation Notes
 
