@@ -1,9 +1,22 @@
-import { Card, CardContent, CardHeader, CardTitle } from "@khanect/ui";
+import { useMemo, useState } from "react";
+
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@khanect/ui";
 
 export type DepartmentOccupancyItem = {
   name: string;
   occupancy: number;
   detail: string;
+  category?: "critical" | "general" | "pediatrics";
 };
 
 type DepartmentOccupancyCardProps = {
@@ -11,6 +24,8 @@ type DepartmentOccupancyCardProps = {
   comparisonLabel: string;
   departments: DepartmentOccupancyItem[];
 };
+
+type ViewOption = "all" | "critical" | "general" | "pediatrics";
 
 const TOTAL_SEGMENTS = 24;
 
@@ -47,6 +62,8 @@ export function DepartmentOccupancyCard({
   comparisonLabel,
   departments,
 }: DepartmentOccupancyCardProps) {
+  const [view, setView] = useState<ViewOption>("all");
+
   const activeSegments = Math.max(1, Math.round((occupancy / 100) * TOTAL_SEGMENTS));
   const gaugeSegments = Array.from({ length: TOTAL_SEGMENTS }, (_, index) => ({
     index,
@@ -54,10 +71,29 @@ export function DepartmentOccupancyCard({
     ...getSegmentGeometry(index, TOTAL_SEGMENTS),
   }));
 
+  const filteredDepartments = useMemo(() => {
+    if (view === "all") return departments;
+    return departments.filter((d) => {
+      const category = d.category ?? inferCategory(d.name);
+      return category === view;
+    });
+  }, [departments, view]);
+
   return (
     <Card className="h-full overflow-hidden border-transparent ring-0 bg-background/80 shadow-[0_0_24px_rgba(15,23,42,0.08)] backdrop-blur-sm">
-      <CardHeader className="shrink-0 pb-3">
-        <CardTitle className="text-lg font-semibold">Department Occupancy</CardTitle>
+      <CardHeader className="shrink-0 flex flex-row items-center justify-between pb-3">
+        <CardTitle className="text-base font-semibold">Department Occupancy</CardTitle>
+        <Select value={view} onValueChange={(v) => setView(v as ViewOption)}>
+          <SelectTrigger className="h-8 w-auto gap-1 rounded-full border-primary/30 bg-primary/5 px-3 text-xs font-medium text-primary">
+            <SelectValue placeholder="View" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">All Departments</SelectItem>
+            <SelectItem value="critical">Critical (ICU/ER)</SelectItem>
+            <SelectItem value="general">General Wards</SelectItem>
+            <SelectItem value="pediatrics">Pediatrics</SelectItem>
+          </SelectContent>
+        </Select>
       </CardHeader>
       <CardContent className="flex h-full min-h-0 flex-col gap-3">
         <div className="flex min-h-0 flex-[0.95] items-center rounded-2xl bg-muted/20 px-3 py-3 backdrop-blur-sm">
@@ -100,7 +136,7 @@ export function DepartmentOccupancyCard({
           </div>
 
           <div className="grid min-h-0 flex-1 auto-rows-fr gap-2">
-            {departments.map((department) => (
+            {filteredDepartments.map((department) => (
               <div
                 key={department.name}
                 className="flex min-h-0 items-center rounded-2xl bg-muted/20 px-3 py-2 backdrop-blur-sm"
@@ -125,4 +161,15 @@ export function DepartmentOccupancyCard({
       </CardContent>
     </Card>
   );
+}
+
+function inferCategory(name: string): "critical" | "general" | "pediatrics" {
+  const lower = name.toLowerCase();
+  if (lower.includes("icu") || lower.includes("emergency") || lower.includes("er")) {
+    return "critical";
+  }
+  if (lower.includes("pediatric") || lower.includes("children")) {
+    return "pediatrics";
+  }
+  return "general";
 }

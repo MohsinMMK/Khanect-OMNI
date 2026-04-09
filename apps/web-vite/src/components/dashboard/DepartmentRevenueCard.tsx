@@ -1,4 +1,16 @@
-import { Card, CardContent, CardHeader, CardTitle } from "@khanect/ui";
+import { useMemo, useState } from "react";
+
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@khanect/ui";
 
 export interface DepartmentRevenueDatum {
   name: string;
@@ -9,6 +21,8 @@ export interface DepartmentRevenueCardProps {
   data: DepartmentRevenueDatum[];
 }
 
+type PeriodOption = "month" | "quarter" | "year";
+
 const CIRCLE_COLORS = [
   "color-mix(in oklab, var(--primary) 15%, transparent)",
   "color-mix(in oklab, var(--primary) 30%, transparent)",
@@ -16,6 +30,11 @@ const CIRCLE_COLORS = [
   "color-mix(in oklab, var(--primary) 70%, transparent)",
 ];
 
+const PERIOD_MULTIPLIERS: Record<PeriodOption, number> = {
+  month: 1,
+  quarter: 3,
+  year: 12,
+};
 
 export function formatRevenue(value: number): string {
   if (value % 1 === 0) return `$${value}K`;
@@ -23,7 +42,17 @@ export function formatRevenue(value: number): string {
 }
 
 export function DepartmentRevenueCard({ data }: DepartmentRevenueCardProps) {
-  const sorted = [...data].sort((a, b) => b.revenue - a.revenue);
+  const [period, setPeriod] = useState<PeriodOption>("month");
+
+  const adjustedData = useMemo(() => {
+    const multiplier = PERIOD_MULTIPLIERS[period];
+    return data.map((item) => ({
+      ...item,
+      revenue: Math.round(item.revenue * multiplier * 10) / 10,
+    }));
+  }, [data, period]);
+
+  const sorted = [...adjustedData].sort((a, b) => b.revenue - a.revenue);
 
   const cx = 130;
   const baseline = 210;
@@ -33,8 +62,18 @@ export function DepartmentRevenueCard({ data }: DepartmentRevenueCardProps) {
 
   return (
     <Card className="h-full overflow-hidden border-transparent ring-0 bg-background/80 shadow-[0_0_24px_rgba(15,23,42,0.08)] backdrop-blur-sm">
-      <CardHeader className="shrink-0 pb-3">
+      <CardHeader className="shrink-0 flex flex-row items-center justify-between pb-3">
         <CardTitle className="text-base font-semibold">Revenue by Dept.</CardTitle>
+        <Select value={period} onValueChange={(v) => setPeriod(v as PeriodOption)}>
+          <SelectTrigger className="h-8 w-auto gap-1 rounded-full border-primary/30 bg-primary/5 px-3 text-xs font-medium text-primary">
+            <SelectValue placeholder="Period" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="month">This Month</SelectItem>
+            <SelectItem value="quarter">This Quarter</SelectItem>
+            <SelectItem value="year">This Year</SelectItem>
+          </SelectContent>
+        </Select>
       </CardHeader>
       <CardContent className="flex min-h-0 flex-1 items-center justify-center pb-4 pt-0">
         <svg

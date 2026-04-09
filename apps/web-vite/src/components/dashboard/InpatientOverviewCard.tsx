@@ -1,8 +1,19 @@
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { CaretDown, CaretUp } from "@phosphor-icons/react";
 import { Bar, BarChart, Cell, LabelList, ResponsiveContainer, XAxis, YAxis } from "recharts";
 
-import { Card, CardContent, CardHeader, CardTitle, cn } from "@khanect/ui";
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+  cn,
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@khanect/ui";
 
 export type InpatientOverviewDatum = {
   month: string;
@@ -12,6 +23,9 @@ export type InpatientOverviewDatum = {
 type InpatientOverviewCardProps = {
   data: InpatientOverviewDatum[];
 };
+
+type SortOption = "month-asc" | "month-desc" | "value-high" | "value-low";
+type SourceOption = "all" | "inpatient" | "outpatient" | "emergency";
 
 const BAR_PATTERNS = [
   { fill: "url(#inpatient-bar-primary)", stroke: "var(--primary)" },
@@ -68,10 +82,29 @@ function ValuePillLabel(props: any) {
 }
 
 export function InpatientOverviewCard({ data }: InpatientOverviewCardProps) {
+  const [sortBy, setSortBy] = useState<SortOption>("month-asc");
+  const [source, setSource] = useState<SourceOption>("all");
+
   const prefersReducedMotion = useMemo(() => {
     if (typeof window === "undefined") return false;
     return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   }, []);
+
+  const sortedData = useMemo(() => {
+    const sorted = [...data];
+    switch (sortBy) {
+      case "month-asc":
+        return sorted;
+      case "month-desc":
+        return sorted.reverse();
+      case "value-high":
+        return sorted.sort((a, b) => b.value - a.value);
+      case "value-low":
+        return sorted.sort((a, b) => a.value - b.value);
+      default:
+        return sorted;
+    }
+  }, [data, sortBy]);
 
   return (
     <Card className="h-full overflow-hidden border-transparent ring-0 bg-gradient-to-br from-background/82 via-muted/35 to-muted/50 shadow-[0_0_24px_rgba(15,23,42,0.08)] backdrop-blur-sm">
@@ -79,19 +112,35 @@ export function InpatientOverviewCard({ data }: InpatientOverviewCardProps) {
         <div className="space-y-1.5">
           <CardTitle className="text-lg font-semibold">Inpatient Trend</CardTitle>
         </div>
-        <div className="flex flex-wrap items-center gap-2 text-xs font-medium text-foreground/80">
-          <div className="inline-flex min-h-9 items-center rounded-full border border-border/70 bg-white px-3 py-1.5 shadow-sm">
-            Sort by Month <CaretDown className="ml-1 size-3.5" weight="bold" />
-          </div>
-          <div className="inline-flex min-h-9 items-center rounded-full border border-border/70 bg-white px-3 py-1.5 shadow-sm">
-            All Sources
-          </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <Select value={sortBy} onValueChange={(v) => setSortBy(v as SortOption)}>
+            <SelectTrigger className="h-8 w-auto gap-1 rounded-full border-primary/30 bg-primary/5 px-3 text-xs font-medium text-primary">
+              <SelectValue placeholder="Sort" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="month-asc">Month (Jan-Dec)</SelectItem>
+              <SelectItem value="month-desc">Month (Dec-Jan)</SelectItem>
+              <SelectItem value="value-high">Value (High-Low)</SelectItem>
+              <SelectItem value="value-low">Value (Low-High)</SelectItem>
+            </SelectContent>
+          </Select>
+          <Select value={source} onValueChange={(v) => setSource(v as SourceOption)}>
+            <SelectTrigger className="h-8 w-auto gap-1 rounded-full border-primary/30 bg-primary/5 px-3 text-xs font-medium text-primary">
+              <SelectValue placeholder="Source" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">All Sources</SelectItem>
+              <SelectItem value="inpatient">Inpatient</SelectItem>
+              <SelectItem value="outpatient">Outpatient</SelectItem>
+              <SelectItem value="emergency">Emergency</SelectItem>
+            </SelectContent>
+          </Select>
         </div>
       </CardHeader>
       <CardContent className="flex h-full min-h-0 flex-col pt-0">
         <div className="min-h-0 flex-1">
           <ResponsiveContainer width="100%" height="100%" minWidth={240} minHeight={0}>
-            <BarChart data={data} margin={{ top: 12, right: 8, left: 8, bottom: -4 }} barCategoryGap="20%">
+            <BarChart data={sortedData} margin={{ top: 12, right: 8, left: 8, bottom: -4 }} barCategoryGap="20%">
               <defs>
                 <pattern id="inpatient-bar-primary" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(35)">
                   <rect width="10" height="10" fill="var(--primary)" />
@@ -119,10 +168,9 @@ export function InpatientOverviewCard({ data }: InpatientOverviewCardProps) {
                 animationDuration={prefersReducedMotion ? 0 : 800}
                 animationEasing="ease-out"
                 animationBegin={prefersReducedMotion ? 0 : 100}
-
               >
                 <LabelList dataKey="value" position="top" content={<ValuePillLabel />} />
-                {data.map((entry, index) => {
+                {sortedData.map((entry, index) => {
                   const pattern = BAR_PATTERNS[index % BAR_PATTERNS.length];
 
                   return (
@@ -150,7 +198,7 @@ export function InpatientOverviewCard({ data }: InpatientOverviewCardProps) {
           </div>
           <div className="inline-flex items-center gap-1 rounded-full bg-muted px-2.5 py-1 text-muted-foreground">
             <CaretDown className="size-3.5" weight="fill" />
-            Updated for inpatient admissions only.
+            Updated for {source === "all" ? "all" : source} admissions only.
           </div>
         </div>
       </CardContent>
