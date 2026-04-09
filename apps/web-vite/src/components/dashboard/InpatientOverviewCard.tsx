@@ -254,85 +254,89 @@ function MonthDetailSheet({ month, totalValue, onClose }: MonthDetailSheetProps)
 
   return (
     <Sheet open={!!month} onOpenChange={(open) => !open && onClose()}>
-      <SheetContent className="w-full sm:max-w-md overflow-y-auto">
-        <SheetHeader className="space-y-2.5 pb-4">
-          <div className="flex items-center justify-between">
-            <SheetTitle className="text-xl font-semibold">{month} 2024 Admissions</SheetTitle>
-            <SheetClose className="rounded-full p-2 hover:bg-muted transition-colors">
-              <X className="size-4" />
-            </SheetClose>
-          </div>
-          <div className="flex items-center gap-2">
-            <Badge variant="secondary" className="text-lg font-semibold px-3 py-1">
-              {totalValue} Total
-            </Badge>
-            <span className="text-sm text-muted-foreground">admissions this month</span>
-          </div>
-        </SheetHeader>
+      <SheetContent className="w-full sm:max-w-[580px] overflow-y-auto my-4 mr-2 rounded-lg">
+        <div className="flex flex-col h-full">
+          <SheetHeader className="space-y-3 pb-4 shrink-0">
+            <div className="flex items-start justify-between gap-4">
+              <SheetTitle className="text-xl font-semibold leading-tight">{month} 2024 Admissions</SheetTitle>
+              <SheetClose className="rounded-full p-2 hover:bg-muted transition-colors shrink-0 mt-0.5">
+                <X className="size-4" />
+              </SheetClose>
+            </div>
+            <div className="flex items-center gap-2">
+              <Badge variant="secondary" className="text-lg font-semibold px-3 py-1">
+                {totalValue} Total
+              </Badge>
+              <span className="text-sm text-muted-foreground">admissions this month</span>
+            </div>
+          </SheetHeader>
 
-        <Separator className="my-4" />
+          <Separator className="shrink-0" />
 
-        {/* Department Breakdown */}
-        <div className="space-y-4">
-          <h3 className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">
-            By Department
-          </h3>
-          <div className="space-y-3">
-            {departmentData.map((dept) => (
-              <div key={dept.name} className="space-y-1.5">
-                <div className="flex items-center justify-between text-sm">
-                  <span className="font-medium">{dept.name}</span>
-                  <span className="text-muted-foreground">{dept.value}</span>
-                </div>
-                <div className="h-2 w-full rounded-full bg-muted overflow-hidden">
+          <div className="flex-1 overflow-y-auto py-5 space-y-6">
+            {/* Department Breakdown */}
+            <div className="space-y-4">
+              <h3 className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">
+                By Department
+              </h3>
+              <div className="space-y-3.5">
+                {departmentData.map((dept) => (
+                  <div key={dept.name} className="space-y-1.5">
+                    <div className="flex items-center justify-between text-sm">
+                      <span className="font-medium truncate pr-4">{dept.name}</span>
+                      <span className="text-muted-foreground shrink-0 tabular-nums">{dept.value}</span>
+                    </div>
+                    <div className="h-2 w-full rounded-full bg-muted overflow-hidden">
+                      <div
+                        className={cn("h-full rounded-full transition-all duration-500", dept.color)}
+                        style={{ width: `${(dept.value / totalValue) * 100}%` }}
+                      />
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            <Separator />
+
+            {/* Top Diagnoses */}
+            <div className="space-y-4">
+              <h3 className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">
+                Top Diagnoses
+              </h3>
+              <div className="space-y-2">
+                {diagnoses.map((diagnosis, index) => (
                   <div
-                    className={cn("h-full rounded-full transition-all duration-500", dept.color)}
-                    style={{ width: `${(dept.value / totalValue) * 100}%` }}
-                  />
-                </div>
+                    key={diagnosis.name}
+                    className="flex items-center justify-between rounded-lg bg-muted/50 px-3 py-3"
+                  >
+                    <div className="flex items-center gap-3 min-w-0">
+                      <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-primary/10 text-xs font-semibold text-primary">
+                        {index + 1}
+                      </span>
+                      <span className="text-sm font-medium truncate">{diagnosis.name}</span>
+                    </div>
+                    <span className="text-sm text-muted-foreground shrink-0 tabular-nums ml-3">{diagnosis.count}</span>
+                  </div>
+                ))}
               </div>
-            ))}
-          </div>
-        </div>
+            </div>
 
-        <Separator className="my-6" />
+            <Separator />
 
-        {/* Top Diagnoses */}
-        <div className="space-y-4">
-          <h3 className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">
-            Top Diagnoses
-          </h3>
-          <div className="space-y-2">
-            {diagnoses.map((diagnosis, index) => (
-              <div
-                key={diagnosis.name}
-                className="flex items-center justify-between rounded-lg bg-muted/50 px-3 py-2.5"
-              >
-                <div className="flex items-center gap-3">
-                  <span className="flex size-6 items-center justify-center rounded-full bg-primary/10 text-xs font-semibold text-primary">
-                    {index + 1}
-                  </span>
-                  <span className="text-sm font-medium">{diagnosis.name}</span>
-                </div>
-                <span className="text-sm text-muted-foreground">{diagnosis.count}</span>
+            {/* Quick Stats */}
+            <div className="grid grid-cols-2 gap-4">
+              <div className="rounded-lg bg-muted/50 p-4 flex flex-col items-center justify-center">
+                <p className="text-2xl font-bold text-primary tabular-nums">{Math.round(totalValue / 30)}</p>
+                <p className="text-xs text-muted-foreground mt-1">Avg per day</p>
               </div>
-            ))}
-          </div>
-        </div>
-
-        <Separator className="my-6" />
-
-        {/* Quick Stats */}
-        <div className="grid grid-cols-2 gap-3">
-          <div className="rounded-lg bg-muted/50 p-3 text-center">
-            <p className="text-2xl font-bold text-primary">{Math.round(totalValue / 30)}</p>
-            <p className="text-xs text-muted-foreground">Avg per day</p>
-          </div>
-          <div className="rounded-lg bg-muted/50 p-3 text-center">
-            <p className="text-2xl font-bold text-emerald-600">
-              {Math.round((totalValue / 150) * 100)}%
-            </p>
-            <p className="text-xs text-muted-foreground">Capacity</p>
+              <div className="rounded-lg bg-muted/50 p-4 flex flex-col items-center justify-center">
+                <p className="text-2xl font-bold text-emerald-600 tabular-nums">
+                  {Math.round((totalValue / 150) * 100)}%
+                </p>
+                <p className="text-xs text-muted-foreground mt-1">Capacity</p>
+              </div>
+            </div>
           </div>
         </div>
       </SheetContent>
