@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { CaretDown, CaretUp } from "@phosphor-icons/react";
+import { CaretDown, CaretUp, X } from "@phosphor-icons/react";
 import { Bar, BarChart, Cell, LabelList, ResponsiveContainer, XAxis, YAxis } from "recharts";
 
 import {
@@ -13,6 +13,13 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
+  Sheet,
+  SheetContent,
+  SheetHeader,
+  SheetTitle,
+  SheetClose,
+  Separator,
+  Badge,
 } from "@khanect/ui";
 
 export type InpatientOverviewDatum = {
@@ -26,6 +33,146 @@ type InpatientOverviewCardProps = {
 
 type SortOption = "month-asc" | "month-desc" | "value-high" | "value-low";
 type SourceOption = "all" | "inpatient" | "outpatient" | "emergency";
+
+// Mock department breakdown data
+const DEPARTMENT_BREAKDOWN: Record<string, { name: string; value: number; color: string }[]> = {
+  Jan: [
+    { name: "General Medicine", value: 32, color: "bg-emerald-500" },
+    { name: "Emergency", value: 28, color: "bg-rose-500" },
+    { name: "Surgery", value: 15, color: "bg-blue-500" },
+    { name: "Pediatrics", value: 10, color: "bg-amber-500" },
+  ],
+  Feb: [
+    { name: "General Medicine", value: 35, color: "bg-emerald-500" },
+    { name: "Emergency", value: 30, color: "bg-rose-500" },
+    { name: "Surgery", value: 18, color: "bg-blue-500" },
+    { name: "Pediatrics", value: 9, color: "bg-amber-500" },
+  ],
+  Mar: [
+    { name: "General Medicine", value: 28, color: "bg-emerald-500" },
+    { name: "Emergency", value: 25, color: "bg-rose-500" },
+    { name: "Surgery", value: 14, color: "bg-blue-500" },
+    { name: "Pediatrics", value: 11, color: "bg-amber-500" },
+  ],
+  Apr: [
+    { name: "General Medicine", value: 38, color: "bg-emerald-500" },
+    { name: "Emergency", value: 32, color: "bg-rose-500" },
+    { name: "Surgery", value: 20, color: "bg-blue-500" },
+    { name: "Pediatrics", value: 15, color: "bg-amber-500" },
+  ],
+  May: [
+    { name: "General Medicine", value: 42, color: "bg-emerald-500" },
+    { name: "Emergency", value: 35, color: "bg-rose-500" },
+    { name: "Surgery", value: 22, color: "bg-blue-500" },
+    { name: "Pediatrics", value: 19, color: "bg-amber-500" },
+  ],
+  Jun: [
+    { name: "General Medicine", value: 45, color: "bg-emerald-500" },
+    { name: "Emergency", value: 38, color: "bg-rose-500" },
+    { name: "Surgery", value: 24, color: "bg-blue-500" },
+    { name: "Pediatrics", value: 18, color: "bg-amber-500" },
+  ],
+  Jul: [
+    { name: "General Medicine", value: 48, color: "bg-emerald-500" },
+    { name: "Emergency", value: 40, color: "bg-rose-500" },
+    { name: "Surgery", value: 26, color: "bg-blue-500" },
+    { name: "Pediatrics", value: 20, color: "bg-amber-500" },
+  ],
+  Aug: [
+    { name: "General Medicine", value: 46, color: "bg-emerald-500" },
+    { name: "Emergency", value: 36, color: "bg-rose-500" },
+    { name: "Surgery", value: 25, color: "bg-blue-500" },
+    { name: "Pediatrics", value: 21, color: "bg-amber-500" },
+  ],
+  Sep: [
+    { name: "General Medicine", value: 40, color: "bg-emerald-500" },
+    { name: "Emergency", value: 33, color: "bg-rose-500" },
+    { name: "Surgery", value: 21, color: "bg-blue-500" },
+    { name: "Pediatrics", value: 16, color: "bg-amber-500" },
+  ],
+  Oct: [
+    { name: "General Medicine", value: 34, color: "bg-emerald-500" },
+    { name: "Emergency", value: 29, color: "bg-rose-500" },
+    { name: "Surgery", value: 18, color: "bg-blue-500" },
+    { name: "Pediatrics", value: 14, color: "bg-amber-500" },
+  ],
+  Nov: [
+    { name: "General Medicine", value: 31, color: "bg-emerald-500" },
+    { name: "Emergency", value: 26, color: "bg-rose-500" },
+    { name: "Surgery", value: 16, color: "bg-blue-500" },
+    { name: "Pediatrics", value: 15, color: "bg-amber-500" },
+  ],
+  Dec: [
+    { name: "General Medicine", value: 36, color: "bg-emerald-500" },
+    { name: "Emergency", value: 30, color: "bg-rose-500" },
+    { name: "Surgery", value: 19, color: "bg-blue-500" },
+    { name: "Pediatrics", value: 17, color: "bg-amber-500" },
+  ],
+};
+
+// Mock top diagnoses
+const TOP_DIAGNOSES: Record<string, { name: string; count: number }[]> = {
+  Jan: [
+    { name: "Respiratory Infections", count: 18 },
+    { name: "Cardiovascular Issues", count: 12 },
+    { name: "Orthopedic Injuries", count: 8 },
+  ],
+  Feb: [
+    { name: "Respiratory Infections", count: 22 },
+    { name: "Cardiovascular Issues", count: 14 },
+    { name: "Gastrointestinal", count: 10 },
+  ],
+  Mar: [
+    { name: "Allergies & Asthma", count: 15 },
+    { name: "Respiratory Infections", count: 12 },
+    { name: "Cardiovascular Issues", count: 9 },
+  ],
+  Apr: [
+    { name: "Trauma & Injuries", count: 20 },
+    { name: "Respiratory Infections", count: 16 },
+    { name: "Cardiovascular Issues", count: 13 },
+  ],
+  May: [
+    { name: "Heat-related Illness", count: 24 },
+    { name: "Trauma & Injuries", count: 18 },
+    { name: "Respiratory Infections", count: 14 },
+  ],
+  Jun: [
+    { name: "Heat-related Illness", count: 28 },
+    { name: "Trauma & Injuries", count: 20 },
+    { name: "Gastrointestinal", count: 15 },
+  ],
+  Jul: [
+    { name: "Heat-related Illness", count: 30 },
+    { name: "Trauma & Injuries", count: 22 },
+    { name: "Vector-borne Diseases", count: 18 },
+  ],
+  Aug: [
+    { name: "Heat-related Illness", count: 26 },
+    { name: "Vector-borne Diseases", count: 20 },
+    { name: "Trauma & Injuries", count: 18 },
+  ],
+  Sep: [
+    { name: "Vector-borne Diseases", count: 22 },
+    { name: "Respiratory Infections", count: 18 },
+    { name: "Trauma & Injuries", count: 14 },
+  ],
+  Oct: [
+    { name: "Respiratory Infections", count: 20 },
+    { name: "Dengue/Malaria", count: 12 },
+    { name: "Cardiovascular Issues", count: 10 },
+  ],
+  Nov: [
+    { name: "Respiratory Infections", count: 18 },
+    { name: "Cardiovascular Issues", count: 11 },
+    { name: "Diabetes Management", count: 8 },
+  ],
+  Dec: [
+    { name: "Respiratory Infections", count: 24 },
+    { name: "Cardiovascular Issues", count: 15 },
+    { name: "Orthopedic Injuries", count: 10 },
+  ],
+};
 
 const BAR_PATTERNS = [
   { fill: "url(#inpatient-bar-primary)", stroke: "var(--primary)" },
@@ -93,9 +240,110 @@ function ValuePillLabel(props: any) {
   );
 }
 
+interface MonthDetailSheetProps {
+  month: string | null;
+  totalValue: number;
+  onClose: () => void;
+}
+
+function MonthDetailSheet({ month, totalValue, onClose }: MonthDetailSheetProps) {
+  if (!month) return null;
+
+  const departmentData = DEPARTMENT_BREAKDOWN[month] || [];
+  const diagnoses = TOP_DIAGNOSES[month] || [];
+
+  return (
+    <Sheet open={!!month} onOpenChange={(open) => !open && onClose()}>
+      <SheetContent className="w-full sm:max-w-md overflow-y-auto">
+        <SheetHeader className="space-y-2.5 pb-4">
+          <div className="flex items-center justify-between">
+            <SheetTitle className="text-xl font-semibold">{month} 2024 Admissions</SheetTitle>
+            <SheetClose className="rounded-full p-2 hover:bg-muted transition-colors">
+              <X className="size-4" />
+            </SheetClose>
+          </div>
+          <div className="flex items-center gap-2">
+            <Badge variant="secondary" className="text-lg font-semibold px-3 py-1">
+              {totalValue} Total
+            </Badge>
+            <span className="text-sm text-muted-foreground">admissions this month</span>
+          </div>
+        </SheetHeader>
+
+        <Separator className="my-4" />
+
+        {/* Department Breakdown */}
+        <div className="space-y-4">
+          <h3 className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">
+            By Department
+          </h3>
+          <div className="space-y-3">
+            {departmentData.map((dept) => (
+              <div key={dept.name} className="space-y-1.5">
+                <div className="flex items-center justify-between text-sm">
+                  <span className="font-medium">{dept.name}</span>
+                  <span className="text-muted-foreground">{dept.value}</span>
+                </div>
+                <div className="h-2 w-full rounded-full bg-muted overflow-hidden">
+                  <div
+                    className={cn("h-full rounded-full transition-all duration-500", dept.color)}
+                    style={{ width: `${(dept.value / totalValue) * 100}%` }}
+                  />
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <Separator className="my-6" />
+
+        {/* Top Diagnoses */}
+        <div className="space-y-4">
+          <h3 className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">
+            Top Diagnoses
+          </h3>
+          <div className="space-y-2">
+            {diagnoses.map((diagnosis, index) => (
+              <div
+                key={diagnosis.name}
+                className="flex items-center justify-between rounded-lg bg-muted/50 px-3 py-2.5"
+              >
+                <div className="flex items-center gap-3">
+                  <span className="flex size-6 items-center justify-center rounded-full bg-primary/10 text-xs font-semibold text-primary">
+                    {index + 1}
+                  </span>
+                  <span className="text-sm font-medium">{diagnosis.name}</span>
+                </div>
+                <span className="text-sm text-muted-foreground">{diagnosis.count}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <Separator className="my-6" />
+
+        {/* Quick Stats */}
+        <div className="grid grid-cols-2 gap-3">
+          <div className="rounded-lg bg-muted/50 p-3 text-center">
+            <p className="text-2xl font-bold text-primary">{Math.round(totalValue / 30)}</p>
+            <p className="text-xs text-muted-foreground">Avg per day</p>
+          </div>
+          <div className="rounded-lg bg-muted/50 p-3 text-center">
+            <p className="text-2xl font-bold text-emerald-600">
+              {Math.round((totalValue / 150) * 100)}%
+            </p>
+            <p className="text-xs text-muted-foreground">Capacity</p>
+          </div>
+        </div>
+      </SheetContent>
+    </Sheet>
+  );
+}
+
 export function InpatientOverviewCard({ data }: InpatientOverviewCardProps) {
   const [sortBy, setSortBy] = useState<SortOption>("month-asc");
   const [source, setSource] = useState<SourceOption>("all");
+  const [selectedMonth, setSelectedMonth] = useState<string | null>(null);
 
   const prefersReducedMotion = useMemo(() => {
     if (typeof window === "undefined") return false;
@@ -118,102 +366,118 @@ export function InpatientOverviewCard({ data }: InpatientOverviewCardProps) {
     }
   }, [data, sortBy]);
 
-  return (
-    <Card className="h-full overflow-hidden border-transparent ring-0 bg-gradient-to-br from-background/82 via-muted/35 to-muted/50 shadow-[0_0_24px_rgba(15,23,42,0.08)] backdrop-blur-sm">
-      <CardHeader className="shrink-0 flex flex-col gap-2.5 pb-4 sm:flex-row sm:items-start sm:justify-between">
-        <div className="space-y-1.5">
-          <CardTitle className="text-lg font-semibold">Inpatient Trend</CardTitle>
-        </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <Select value={sortBy} onValueChange={(v) => setSortBy(v as SortOption)}>
-            <SelectTrigger className="h-8 w-auto gap-1 rounded-full border-primary/30 bg-primary/5 px-3 text-xs font-medium text-primary">
-              <SelectValue placeholder="Sort" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="month-asc">Month (Jan-Dec)</SelectItem>
-              <SelectItem value="month-desc">Month (Dec-Jan)</SelectItem>
-              <SelectItem value="value-high">Value (High-Low)</SelectItem>
-              <SelectItem value="value-low">Value (Low-High)</SelectItem>
-            </SelectContent>
-          </Select>
-          <Select value={source} onValueChange={(v) => setSource(v as SourceOption)}>
-            <SelectTrigger className="h-8 w-auto gap-1 rounded-full border-primary/30 bg-primary/5 px-3 text-xs font-medium text-primary">
-              <SelectValue placeholder="Source" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">All Sources</SelectItem>
-              <SelectItem value="inpatient">Inpatient</SelectItem>
-              <SelectItem value="outpatient">Outpatient</SelectItem>
-              <SelectItem value="emergency">Emergency</SelectItem>
-            </SelectContent>
-          </Select>
-        </div>
-      </CardHeader>
-      <CardContent className="flex h-full min-h-0 flex-col pt-0">
-        <div className="min-h-0 flex-1">
-          <ResponsiveContainer width="100%" height="100%" minWidth={240} minHeight={0}>
-            <BarChart data={sortedData} margin={{ top: 12, right: 8, left: 8, bottom: -4 }} barCategoryGap="20%">
-              <defs>
-                <pattern id="inpatient-bar-primary" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(35)">
-                  <rect width="10" height="10" fill="var(--primary)" />
-                  <rect width="3" height="10" fill="var(--primary-foreground)" opacity="0.32" />
-                </pattern>
-              </defs>
-              <XAxis
-                dataKey="month"
-                axisLine={false}
-                tickLine={false}
-                tickMargin={10}
-                tick={{ fill: "var(--muted-foreground)", fontSize: 12, fontWeight: 600 }}
-              />
-              <YAxis
-                axisLine={false}
-                tickLine={false}
-                tickMargin={8}
-                width={36}
-                tick={{ fill: "var(--muted-foreground)", fontSize: 11 }}
-              />
-              <Bar
-                dataKey="value"
-                radius={[18, 18, 12, 12]}
-                maxBarSize={54}
-                animationDuration={prefersReducedMotion ? 0 : 800}
-                animationEasing="ease-out"
-                animationBegin={prefersReducedMotion ? 0 : 100}
-              >
-                <LabelList dataKey="value" position="top" content={<ValuePillLabel />} />
-                {sortedData.map((entry, index) => {
-                  const pattern = BAR_PATTERNS[index % BAR_PATTERNS.length];
+  const selectedMonthData = useMemo(() => {
+    if (!selectedMonth) return null;
+    return sortedData.find((d) => d.month === selectedMonth);
+  }, [selectedMonth, sortedData]);
 
-                  return (
-                    <Cell
-                      key={`${entry.month}-${entry.value}`}
-                      fill={pattern.fill}
-                      stroke={pattern.stroke}
-                      strokeWidth={1.25}
-                      className={cn(
-                        "transition-all duration-200 cursor-pointer opacity-95 hover:opacity-100 hover:stroke-[2px]",
-                        index === 2 && "opacity-100",
-                        "hover:[filter:drop-shadow(0_4px_12px_rgba(0,0,0,0.15))]"
-                      )}
-                    />
-                  );
-                })}
-              </Bar>
-            </BarChart>
-          </ResponsiveContainer>
-        </div>
-        <div className="mt-2 shrink-0 flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-          <div className="inline-flex items-center gap-1 rounded-full bg-primary/10 px-2.5 py-1 text-primary">
-            <CaretUp className="size-3.5" weight="fill" />
-            Peak occupancy is holding above the monthly baseline.
+  return (
+    <>
+      <Card className="h-full overflow-hidden border-transparent ring-0 bg-gradient-to-br from-background/82 via-muted/35 to-muted/50 shadow-[0_0_24px_rgba(15,23,42,0.08)] backdrop-blur-sm">
+        <CardHeader className="shrink-0 flex flex-col gap-2.5 pb-4 sm:flex-row sm:items-start sm:justify-between">
+          <div className="space-y-1.5">
+            <CardTitle className="text-lg font-semibold">Inpatient Trend</CardTitle>
           </div>
-          <div className="inline-flex items-center gap-1 rounded-full bg-muted px-2.5 py-1 text-muted-foreground">
-            <CaretDown className="size-3.5" weight="fill" />
-            Updated for {source === "all" ? "all" : source} admissions only.
+          <div className="flex flex-wrap items-center gap-2">
+            <Select value={sortBy} onValueChange={(v) => setSortBy(v as SortOption)}>
+              <SelectTrigger className="h-8 w-auto gap-1 rounded-full border-primary/30 bg-primary/5 px-3 text-xs font-medium text-primary">
+                <SelectValue placeholder="Sort" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="month-asc">Month (Jan-Dec)</SelectItem>
+                <SelectItem value="month-desc">Month (Dec-Jan)</SelectItem>
+                <SelectItem value="value-high">Value (High-Low)</SelectItem>
+                <SelectItem value="value-low">Value (Low-High)</SelectItem>
+              </SelectContent>
+            </Select>
+            <Select value={source} onValueChange={(v) => setSource(v as SourceOption)}>
+              <SelectTrigger className="h-8 w-auto gap-1 rounded-full border-primary/30 bg-primary/5 px-3 text-xs font-medium text-primary">
+                <SelectValue placeholder="Source" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">All Sources</SelectItem>
+                <SelectItem value="inpatient">Inpatient</SelectItem>
+                <SelectItem value="outpatient">Outpatient</SelectItem>
+                <SelectItem value="emergency">Emergency</SelectItem>
+              </SelectContent>
+            </Select>
           </div>
-        </div>
-      </CardContent>
-    </Card>
+        </CardHeader>
+        <CardContent className="flex h-full min-h-0 flex-col pt-0">
+          <div className="min-h-0 flex-1">
+            <ResponsiveContainer width="100%" height="100%" minWidth={240} minHeight={0}>
+              <BarChart data={sortedData} margin={{ top: 12, right: 8, left: 8, bottom: -4 }} barCategoryGap="20%">
+                <defs>
+                  <pattern id="inpatient-bar-primary" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(35)">
+                    <rect width="10" height="10" fill="var(--primary)" />
+                    <rect width="3" height="10" fill="var(--primary-foreground)" opacity="0.32" />
+                  </pattern>
+                </defs>
+                <XAxis
+                  dataKey="month"
+                  axisLine={false}
+                  tickLine={false}
+                  tickMargin={10}
+                  tick={{ fill: "var(--muted-foreground)", fontSize: 12, fontWeight: 600 }}
+                />
+                <YAxis
+                  axisLine={false}
+                  tickLine={false}
+                  tickMargin={8}
+                  width={36}
+                  tick={{ fill: "var(--muted-foreground)", fontSize: 11 }}
+                />
+                <Bar
+                  dataKey="value"
+                  radius={[18, 18, 12, 12]}
+                  maxBarSize={54}
+                  animationDuration={prefersReducedMotion ? 0 : 800}
+                  animationEasing="ease-out"
+                  animationBegin={prefersReducedMotion ? 0 : 100}
+                >
+                  <LabelList dataKey="value" position="top" content={<ValuePillLabel />} />
+                  {sortedData.map((entry, index) => {
+                    const pattern = BAR_PATTERNS[index % BAR_PATTERNS.length];
+
+                    return (
+                      <Cell
+                        key={`${entry.month}-${entry.value}`}
+                        fill={pattern.fill}
+                        stroke={pattern.stroke}
+                        strokeWidth={1.25}
+                        className={cn(
+                          "transition-all duration-200 cursor-pointer opacity-95 hover:opacity-100 hover:stroke-[2px]",
+                          index === 2 && "opacity-100",
+                          "hover:[filter:drop-shadow(0_4px_12px_rgba(0,0,0,0.15))]"
+                        )}
+                        onClick={() => setSelectedMonth(entry.month)}
+                        role="button"
+                        aria-label={`View details for ${entry.month}: ${entry.value} admissions`}
+                      />
+                    );
+                  })}
+                </Bar>
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
+          <div className="mt-2 shrink-0 flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+            <div className="inline-flex items-center gap-1 rounded-full bg-primary/10 px-2.5 py-1 text-primary">
+              <CaretUp className="size-3.5" weight="fill" />
+              Peak occupancy is holding above the monthly baseline.
+            </div>
+            <div className="inline-flex items-center gap-1 rounded-full bg-muted px-2.5 py-1 text-muted-foreground">
+              <CaretDown className="size-3.5" weight="fill" />
+              Updated for {source === "all" ? "all" : source} admissions only.
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+
+      <MonthDetailSheet
+        month={selectedMonth}
+        totalValue={selectedMonthData?.value ?? 0}
+        onClose={() => setSelectedMonth(null)}
+      />
+    </>
   );
 }
