@@ -72,8 +72,6 @@ jobs:
           fetch-depth: 0
 
       - uses: pnpm/action-setup@v4
-        with:
-          version: 10
 
       # Use local pnpm store — no remote cache needed on self-hosted
       - uses: actions/setup-node@v5
