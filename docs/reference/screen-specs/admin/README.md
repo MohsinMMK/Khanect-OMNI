@@ -1,45 +1,56 @@
 # Admin Screens
 
-Verified against `apps/web/src/app/(dashboard)` and the shared admin shell files.
+Verified against `apps/web-vite/src/routes/` and the shared admin shell files.
 
 ## Persona Scope
 
-- route group: `(dashboard)`
-- default shell: `apps/web/src/app/(dashboard)/layout.tsx`
-- shell component: `apps/web/src/components/shared/layout/UniversalLayout.tsx`
-- sidebar config: `apps/web/src/components/shared/layout/sidebar-config.ts`
-- right drawer: `apps/web/src/components/shared/layout/RightSidebarDrawer.tsx`
+- route group: `_authenticated/_admin`
+- layout route: `apps/web-vite/src/routes/_authenticated._admin.tsx`
+- shell component: `apps/web-vite/src/components/shell/AdminSidebar.tsx`
+- sidebar config: `apps/web-vite/src/components/shell/admin-sidebar-config.ts`
+- right drawer: `apps/web-vite/src/components/shell/RightSidebarDrawer.tsx`
 
 ## Route Inventory
 
-| Route | Wrapper file | Primary screen entry | Owning feature | Right drawer | Doc status |
-| --- | --- | --- | --- | --- | --- |
-| `/dashboard` | `apps/web/src/app/(dashboard)/dashboard/page.tsx` | `DashboardPageClient` + `StatsBentoCards` | dashboard | available | documented |
-| `/staff` | `apps/web/src/app/(dashboard)/staff/page.tsx` | `apps/web/src/features/staff/components/StaffPageContent.tsx` | staff | available | documented |
-| `/schedule` | `apps/web/src/app/(dashboard)/schedule/page.tsx` | `apps/web/src/features/schedule/pages/SchedulePageContent.tsx` | schedule | hidden for schedule route | documented |
-| `/patients` | `apps/web/src/app/(dashboard)/patients/page.tsx` | `apps/web/src/features/patients/pages/PatientsIndexPageContent.tsx` | patients | available | documented |
-| `/patients/new` | `apps/web/src/app/(dashboard)/patients/new/page.tsx` | `apps/web/src/features/patients/pages/NewPatientPageContent.tsx` | patients | available | documented |
-| `/patients/[id]` | `apps/web/src/app/(dashboard)/patients/[id]/page.tsx` | `apps/web/src/features/patients/pages/PatientDetailsPageContent.tsx` | patients | available | documented |
-| `/statistics` | `apps/web/src/app/(dashboard)/statistics/page.tsx` | route-level composition with `StatisticsControls` and `StatisticsActiveTab` | statistics | available | documented |
-| `/billing` | `apps/web/src/app/(dashboard)/billing/page.tsx` | `apps/web/src/features/billing/components/BillingPage.tsx` | billing | available | documented |
-| `/documents` | `apps/web/src/app/(dashboard)/documents/page.tsx` | `apps/web/src/features/documents/components/DocumentsPage.tsx` | documents | available | documented |
-| `/settings` | `apps/web/src/app/(dashboard)/settings/page.tsx` | `apps/web/src/features/settings/pages/SettingsPageContent.tsx` | settings | available | documented |
-| `/compliance` | `apps/web/src/app/(dashboard)/compliance/page.tsx` | `apps/web/src/features/compliance/components/ComplianceDashboard.tsx` | compliance | available, page wraps its own layout | documented |
-| `/api-docs` | `apps/web/src/app/(dashboard)/api-docs/page.tsx` | inline admin page | dashboard | page wraps its own layout | documented |
-| `/ai-assistant` | `apps/web/src/app/(dashboard)/ai-assistant/page.tsx` | inline admin page | dashboard | page wraps its own layout | documented |
+| Route | Route File | Primary Component | Owning Feature | Right Drawer | Doc Status |
+|-------|------------|-------------------|----------------|--------------|------------|
+| `/dashboard` | `_authenticated._admin.dashboard.lazy.tsx` | `DashboardPage` with 4 card components | dashboard | available | documented |
+| `/staff` | `_authenticated._admin.staff.lazy.tsx` | Staff management interface | staff | available | documented |
+| `/schedule` | `_authenticated._admin.schedule.lazy.tsx` | Schedule/appointments view | schedule | hidden for schedule route | documented |
+| `/patients` | `_authenticated._admin.patients.lazy.tsx` | Patient list/index | patients | available | documented |
+| `/patients/new` | `_authenticated._admin.patients.new.tsx` | New patient form | patients | available | documented |
+| `/patients/$id` | `_authenticated._admin.patients.$id.lazy.tsx` | Patient detail view | patients | available | documented |
+| `/statistics` | `_authenticated._admin.statistics.lazy.tsx` | Statistics & reports | statistics | available | documented |
+| `/billing` | `_authenticated._admin.billing.lazy.tsx` | Billing dashboard | billing | available | documented |
+| `/documents` | `_authenticated._admin.documents.lazy.tsx` | Documents base | documents | available | documented |
+| `/settings` | `_authenticated._admin.settings.tsx` | Settings page | settings | available | documented |
+| `/compliance` | `_authenticated._admin.compliance.lazy.tsx` | Compliance dashboard | compliance | available, page wraps own layout | documented |
+| `/api-docs` | `_authenticated._admin.api-docs.lazy.tsx` | API documentation | dashboard | available, page wraps own layout | documented |
+| `/ai-assistant` | `_authenticated._admin.ai-assistant.lazy.tsx` | AI assistant interface | dashboard | available, page wraps own layout | documented |
 
 ## Navigation Notes
 
-- `adminSidebarConfig` currently defines navigation for `/dashboard`, `/staff`, `/schedule`, `/patients`, `/statistics`, `/education`, `/articles`, `/billing`, and `/documents`.
-- `/education`, `/articles`, and `/chats` are in sidebar config but do not currently exist under `apps/web/src/app`.
-- `/api-docs` and `/ai-assistant` exist as admin routes but are not part of the primary admin sidebar config.
-- treat those entries as navigation drift, not as valid screen coverage.
+- `adminSidebarConfig` defines navigation for: Dashboard, Staff, Schedule, Patients, Statistics, Billing, Documents, Compliance, AI Assistant, API Docs, and Settings
+- All routes listed above exist and are implemented in the codebase
+- Sidebar groups: General (Dashboard, Staff, Schedule, Patients, Statistics), Tools (Billing, Documents), System (Compliance, AI Assistant, API Docs, Settings)
 
 ## Shared Shell Notes
 
-- `UniversalLayout` always renders the admin sidebar and top nav.
-- the right drawer rail is present for the admin persona, but screen docs should call out when a page effectively uses the full width.
-- `/compliance`, `/api-docs`, and `/ai-assistant` currently wrap `UniversalLayout` directly inside the page file rather than relying only on the route-group layout.
+- `AdminSidebar` renders the navigation rail and account menu
+- The right drawer rail is present for all admin routes via the `_authenticated._admin.tsx` layout
+- Route-level components can choose to use or hide the right drawer
+- `/compliance`, `/api-docs`, and `/ai-assistant` may wrap additional layout components internally
+
+## Dashboard Card Components
+
+The dashboard route renders four specialized data visualization cards:
+
+| Component | File | Description |
+|-----------|------|-------------|
+| `InpatientOverviewCard` | `apps/web-vite/src/components/dashboard/InpatientOverviewCard.tsx` | 12-month bar chart with sorting, filtering, and detail sheet |
+| `DepartmentOccupancyCard` | `apps/web-vite/src/components/dashboard/DepartmentOccupancyCard.tsx` | Semi-circular gauge with department occupancy list |
+| `AverageWaitTimeCard` | `apps/web-vite/src/components/dashboard/AverageWaitTimeCard.tsx` | Area chart for wait time trends by period |
+| `DepartmentRevenueCard` | `apps/web-vite/src/components/dashboard/DepartmentRevenueCard.tsx` | Concentric circles visualization for revenue |
 
 ## Screen Docs
 
