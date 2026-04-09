@@ -78,10 +78,6 @@ export function InpatientOverviewCard({ data }: InpatientOverviewCardProps) {
       <CardHeader className="shrink-0 flex flex-col gap-2.5 pb-4 sm:flex-row sm:items-start sm:justify-between">
         <div className="space-y-1.5">
           <CardTitle className="text-lg font-semibold">Inpatient Trend</CardTitle>
-          <div className="space-y-0.5">
-            <div className="text-3xl font-semibold tracking-tight text-primary">+73.6%</div>
-            <p className="text-xs text-muted-foreground">better than last month</p>
-          </div>
         </div>
         <div className="flex flex-wrap items-center gap-2 text-xs font-medium text-foreground/80">
           <div className="inline-flex min-h-9 items-center rounded-full border border-border/70 bg-white px-3 py-1.5 shadow-sm">
