@@ -30,7 +30,7 @@ cd services/backend && encore run                 # Backend + AI
 
 # Verification (MUST run before claiming done)
 pnpm nx run-many -t lint,typecheck,test,build --all
-pnpm --filter @khanect/web-vite exec vitest run   # Web tests
+pnpm --filter @khanect/web-vite run test:run      # Web tests
 pnpm run preflight:release                        # Release blockers
 
 # Backend
@@ -269,7 +269,7 @@ Before claiming work complete, run:
 # Web changes
 pnpm --filter @khanect/web-vite run lint
 pnpm --filter @khanect/web-vite run typecheck
-pnpm --filter @khanect/web-vite exec vitest run
+pnpm --filter @khanect/web-vite run test:run
 pnpm --filter @khanect/web-vite run build
 
 # Or full verification
@@ -339,15 +339,15 @@ Full agent architecture documentation at `docs/architecture/agents/` (11 documen
 ```yaml
 # pnpm-workspace.yaml
 overrides:
-  vite: npm:@voidzero-dev/vite-plus-core@0.1.14
-  vitest: npm:@voidzero-dev/vite-plus-test@0.1.14
+  vite: npm:@voidzero-dev/vite-plus-core@0.1.16
+  vitest: npm:@voidzero-dev/vite-plus-test@0.1.16
 ```
 
 ```json
 // apps/web-vite/package.json (devDependencies)
 {
-  "vite-plus": "^0.1.14",
-  "vite": "npm:@voidzero-dev/vite-plus-core@0.1.14"
+  "vite-plus": "0.1.16",
+  "vite": "npm:@voidzero-dev/vite-plus-core@0.1.16"
 }
 ```
 
@@ -404,11 +404,13 @@ startTransition(() => {
 Using `document.getElementById("root")` throws `Missing root element` because the root route now owns the full `<html>` document.
 
 **TanStack CLI**
-The TanStack CLI (`tanstack`) is available via `pnpm exec` from `apps/web-vite/`. Use it for route generation, migrations, and any TanStack-specific scaffolding:
+The TanStack CLI (`tanstack`) is available via `pnpm exec` from `apps/web-vite/`. Use it for docs lookup, ecosystem/package inspection, and TanStack version pinning:
 
 ```bash
 cd apps/web-vite; pnpm exec tanstack --help
-cd apps/web-vite; pnpm exec tanstack generate   # regenerate route tree
+cd apps/web-vite; pnpm exec tanstack search-docs "code splitting"
+cd apps/web-vite; pnpm exec tanstack doc router guide/code-splitting
+cd apps/web-vite; pnpm exec tanstack pin-versions
 ```
 
 **Avoid `pendingComponent` on layout routes with lazy children**

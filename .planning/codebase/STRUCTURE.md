@@ -66,7 +66,7 @@
   - `_authenticated._fulfillment.*` - Fulfillment persona (alerts, inventory, queue)
   - `_platform.*` - Super admin platform management (hospitals, users, settings)
   - `_authenticated.voice.*` - Voice session interface
-- Pattern: `.tsx` for route config (loaders, beforeLoad), `.lazy.tsx` for component code (auto code-split)
+- Pattern: file-based routing with mixed flat and directory files. Route config lives in `.tsx`; when a route uses `createLazyFileRoute`, the non-critical UI moves to a `.lazy.tsx` companion file.
 - Tests: `__tests__/` subdirectory for route-level tests
 
 **apps/web-vite/app/components/:**
@@ -193,7 +193,7 @@
 ## Naming Conventions
 
 **Files:**
-- Routes: `_layout.group.page.tsx` (config) + `_layout.group.page.lazy.tsx` (component)
+- Routes: route config in `.tsx`, with optional `.lazy.tsx` companion files for non-critical route configuration
 - Components: PascalCase (e.g., `AdminSidebar.tsx`, `PatientCard.tsx`)
 - Hooks: camelCase with `use` prefix (e.g., `useLiveKit.ts`)
 - Server functions: camelCase (e.g., `patients.ts`, `billing.ts`)
@@ -212,7 +212,7 @@
 
 **New Web Route:**
 - Route config: `apps/web-vite/app/routes/_authenticated._[persona].[feature].tsx`
-- Route component: `apps/web-vite/app/routes/_authenticated._[persona].[feature].lazy.tsx`
+- Optional lazy companion: `apps/web-vite/app/routes/_authenticated._[persona].[feature].lazy.tsx`
 - Feature components: `apps/web-vite/app/components/[feature]/ComponentName.tsx`
 - Server function: `apps/web-vite/app/lib/server-fns/[feature].ts`
 - Data contract: `packages/data-layer/src/contracts/[feature].ts`
@@ -295,7 +295,7 @@
 
 **apps/web-vite/app/routeTree.gen.ts:**
 - Purpose: Auto-generated route tree from TanStack Router
-- Generated: Yes (on dev/build via `tanstack generate`)
+- Generated: Yes (during dev/build by the TanStack Router bundler plugin)
 - Committed: Yes (checked in)
 
 ---

@@ -1,7 +1,7 @@
 import { createRouter as createTanStackRouter } from "@tanstack/react-router";
-import { routeTree } from "../app/routeTree.gen";
-import { queryClient } from "../app/routes/__root";
-import { ContentSkeleton } from "../app/components/shell/ContentSkeleton";
+import { routeTree } from "./routeTree.gen";
+import { queryClient } from "./routes/__root";
+import { ContentSkeleton } from "./components/shell/ContentSkeleton";
 
 export function getRouter() {
   return createTanStackRouter({

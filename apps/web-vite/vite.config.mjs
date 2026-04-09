@@ -7,6 +7,36 @@ import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
+const normalizeId = (id) => id.replaceAll("\\", "/");
+const packageUiDir = normalizeId(resolve(__dirname, "../../packages/ui"));
+const webSrcDir = normalizeId(resolve(__dirname, "./src"));
+
+function isUiRuntimeModule(id) {
+  const normalizedId = normalizeId(id);
+
+  return (
+    normalizedId.startsWith(`${packageUiDir}/src/components/`) ||
+    normalizedId === `${packageUiDir}/src/index.ts` ||
+    normalizedId === `${packageUiDir}/lib/utils.ts` ||
+    normalizedId.includes("/node_modules/.pnpm/@base-ui+") ||
+    normalizedId.includes("/node_modules/.pnpm/@floating-ui+") ||
+    normalizedId.includes("/node_modules/.pnpm/tabbable@") ||
+    normalizedId.includes("/node_modules/.pnpm/class-variance-authority@") ||
+    normalizedId.includes("/node_modules/.pnpm/clsx@") ||
+    normalizedId.includes("/node_modules/.pnpm/tailwind-merge@")
+  );
+}
+
+function isLiveKitRuntimeModule(id) {
+  const normalizedId = normalizeId(id);
+
+  return (
+    normalizedId.startsWith(`${webSrcDir}/components/voice/`) ||
+    normalizedId.startsWith(`${webSrcDir}/lib/livekit/`) ||
+    normalizedId.includes("/node_modules/.pnpm/livekit-client@") ||
+    normalizedId.includes("/node_modules/.pnpm/@livekit+components-react@")
+  );
+}
 
 export default defineConfig(({ mode }) => {
   const sharedEnvDir = resolve(__dirname, "../..");
@@ -23,19 +53,26 @@ export default defineConfig(({ mode }) => {
   return {
     plugins: [
       tanstackStart({
-        srcDirectory: ".",
+        srcDirectory: "./src",
         spa: {
           enabled: true,
         },
         client: {
-          entry: "./src/client.tsx",
+          entry: "./client.tsx",
         },
         router: {
-          entry: "./src/router.tsx",
-          routesDirectory: "./app/routes",
-          generatedRouteTree: "./app/routeTree.gen.ts",
+          entry: "./router.tsx",
+          routesDirectory: "./routes",
+          generatedRouteTree: "./routeTree.gen.ts",
           autoCodeSplitting: true,
           routeFileIgnorePattern: "(^|/)(__tests__/.*|.*\\.test\\.(ts|tsx|js|jsx)$|.*\\.js$)",
+        },
+        importProtection: {
+          exclude: [
+            /src\/test\//,
+            /src\/routeTree\.gen\.ts$/,
+            /\.test\.(ts|tsx|js|jsx)$/,
+          ],
         },
       }),
       react(),
@@ -53,7 +90,6 @@ export default defineConfig(({ mode }) => {
       extensions: [".mts", ".ts", ".tsx", ".mjs", ".js", ".jsx", ".json"],
       alias: [
         { find: /^@\/(.*)$/, replacement: `${resolve(__dirname, "./src")}/$1` },
-        { find: /^~\/(.*)$/, replacement: `${resolve(__dirname, "./app")}/$1` },
         {
           find: /^@khanect\/data-layer$/,
           replacement: resolve(__dirname, "../../packages/data-layer/src/index.ts"),
@@ -77,30 +113,30 @@ export default defineConfig(({ mode }) => {
       cssCodeSplit: true,
       sourcemap: "hidden",
       assetsInlineLimit: 4096,
-      rollupOptions: {
+      rolldownOptions: {
+        checks: {
+          pluginTimings: false,
+        },
         output: {
-          manualChunks(id) {
-            if (id.includes("node_modules/react/") || id.includes("node_modules/react-dom/")) {
-              return "vendor-react";
-            }
-            if (id.includes("node_modules/@tanstack/")) {
-              return "vendor-tanstack";
-            }
-            if (id.includes("node_modules/@base-ui/")) {
-              return "vendor-base-ui";
-            }
-            if (id.includes("node_modules/recharts") || id.includes("node_modules/d3-")) {
-              return "vendor-recharts";
-            }
-            if (id.includes("node_modules/@phosphor-icons/")) {
-              return "vendor-phosphor";
-            }
-            if (id.includes("node_modules/livekit-client") || id.includes("node_modules/@livekit/")) {
-              return "vendor-livekit";
-            }
-            if (id.includes("node_modules/@supabase/")) {
-              return "vendor-supabase";
-            }
+          codeSplitting: {
+            groups: [
+              {
+                name: "livekit",
+                test: isLiveKitRuntimeModule,
+                priority: 20,
+                entriesAware: true,
+                minSize: 32 * 1024,
+                maxSize: 256 * 1024,
+              },
+              {
+                name: "ui",
+                test: isUiRuntimeModule,
+                priority: 10,
+                entriesAware: true,
+                minSize: 64 * 1024,
+                maxSize: 256 * 1024,
+              },
+            ],
           },
         },
       },

@@ -1,5 +1,5 @@
 import { defineEventHandler } from "h3";
-import { getRuntimeEnvValue } from "../../../app/lib/config/runtime-shared";
+import { getRuntimeEnvValue } from "../../../src/lib/config/runtime-shared";
 
 interface HealthCheck {
   status: "ok" | "error" | "warning";

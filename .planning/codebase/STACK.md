@@ -48,7 +48,7 @@
 
 **Build/Dev:**
 - **NX** 22.6.4 - Monorepo task runner and caching
-- **Vite+ (VP)** 0.1.14 CLI / 0.1.15 core - Extended Vite tooling (`vite` is aliased to `@voidzero-dev/vite-plus-core` via pnpm overrides)
+- **Vite+ (VP)** 0.1.16 - Extended Vite tooling (`vite` is aliased to `@voidzero-dev/vite-plus-core` via pnpm overrides)
 - **@vitejs/plugin-react** 6.0.1 - React Fast Refresh and JSX transform
 - **Tailwind CSS** 4.2.2 (web), 3.4.19 (mobile) - Styling
 - **TypeScript** 6.0.2 - Type checking
