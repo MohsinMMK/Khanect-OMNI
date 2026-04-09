@@ -10,10 +10,10 @@ export interface DepartmentRevenueCardProps {
 }
 
 const CIRCLE_COLORS = [
-  "hsl(16, 80%, 93%)",
-  "hsl(16, 78%, 86%)",
-  "hsl(14, 72%, 78%)",
-  "hsl(12, 68%, 70%)",
+  "color-mix(in oklab, var(--primary) 15%, transparent)",
+  "color-mix(in oklab, var(--primary) 30%, transparent)",
+  "color-mix(in oklab, var(--primary) 50%, transparent)",
+  "color-mix(in oklab, var(--primary) 70%, transparent)",
 ];
 
 

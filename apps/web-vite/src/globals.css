@@ -104,6 +104,13 @@
   --success-foreground: var(--color-emerald-700);
   --warning: var(--color-amber-500);
   --warning-foreground: var(--color-amber-700);
+  
+  /* Chart semantic mapping - use these in components instead of hardcoded colors */
+  --chart-accent: var(--primary);
+  --chart-info: var(--info);
+  --chart-warning: var(--warning);
+  --chart-success: var(--success);
+  --chart-danger: var(--destructive);
   --chart-axis: var(--muted-foreground);
   --chart-grid: color-mix(in srgb, var(--border) 68%, transparent);
   --chart-series-1: var(--chart-1);
@@ -160,6 +167,13 @@
   --success-foreground: var(--color-emerald-400);
   --warning: var(--color-amber-500);
   --warning-foreground: var(--color-amber-400);
+  
+  /* Chart semantic mapping - use these in components instead of hardcoded colors */
+  --chart-accent: var(--primary);
+  --chart-info: var(--info);
+  --chart-warning: var(--warning);
+  --chart-success: var(--success);
+  --chart-danger: var(--destructive);
 }
 
 @layer base {

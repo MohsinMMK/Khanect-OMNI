@@ -37,7 +37,7 @@ const PERIOD_LABELS: Record<TimePeriod, string> = {
 const chartConfig = {
   waitTime: {
     label: "Wait Time",
-    color: "hsl(24, 90%, 55%)",
+    color: "var(--primary)",
   },
 } satisfies ChartConfig;
 
@@ -61,7 +61,7 @@ function WaitTimeTooltipContent({
   const minutes = payload[0]?.value ?? 0;
 
   return (
-    <div className="rounded-full bg-[hsl(24,90%,55%)] px-3 py-1 text-xs font-semibold text-white shadow-md">
+    <div className="rounded-full bg-primary px-3 py-1 text-xs font-semibold text-primary-foreground shadow-md">
       {formatWaitTime(minutes)}
     </div>
   );
@@ -76,7 +76,7 @@ export function AverageWaitTimeCard({ data }: AverageWaitTimeCardProps) {
       <CardHeader className="shrink-0 flex flex-row items-center justify-between pb-3">
         <CardTitle className="text-base font-semibold">Avg. Wait Time</CardTitle>
         <Select value={period} onValueChange={(v) => setPeriod(v as TimePeriod)}>
-          <SelectTrigger className="h-8 w-auto gap-1 rounded-full border-[hsl(24,90%,55%)]/30 bg-[hsl(24,90%,55%)]/5 px-3 text-xs font-medium text-[hsl(24,90%,55%)]">
+          <SelectTrigger className="h-8 w-auto gap-1 rounded-full border-primary/30 bg-primary/5 px-3 text-xs font-medium text-primary">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -92,9 +92,9 @@ export function AverageWaitTimeCard({ data }: AverageWaitTimeCardProps) {
         <ChartContainer config={chartConfig} className={cn("min-h-0 w-full flex-1")}>
           <AreaChart data={chartData} margin={{ top: 8, right: 12, left: 12, bottom: 0 }}>
             <defs>
-              <linearGradient id="emberGradient" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="hsl(24, 90%, 55%)" stopOpacity={0.3} />
-                <stop offset="100%" stopColor="hsl(24, 90%, 55%)" stopOpacity={0.02} />
+              <linearGradient id="waitTimeGradient" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stopColor="var(--primary)" stopOpacity={0.3} />
+                <stop offset="100%" stopColor="var(--primary)" stopOpacity={0.02} />
               </linearGradient>
             </defs>
             <XAxis
@@ -102,20 +102,20 @@ export function AverageWaitTimeCard({ data }: AverageWaitTimeCardProps) {
               axisLine={false}
               tickLine={false}
               tickMargin={8}
-              tick={{ fill: "#94a3b8", fontSize: 12, fontWeight: 600 }}
+              tick={{ fill: "var(--muted-foreground)", fontSize: 12, fontWeight: 600 }}
             />
             <ChartTooltip
-              cursor={{ stroke: "hsl(24, 90%, 55%)", strokeDasharray: "4 4", strokeWidth: 1.5 }}
+              cursor={{ stroke: "var(--primary)", strokeDasharray: "4 4", strokeWidth: 1.5 }}
               content={<WaitTimeTooltipContent />}
             />
             <Area
               type="natural"
               dataKey="minutes"
-              stroke="hsl(24, 90%, 55%)"
+              stroke="var(--primary)"
               strokeWidth={2}
-              fill="url(#emberGradient)"
+              fill="url(#waitTimeGradient)"
               dot={false}
-              activeDot={{ r: 4, fill: "hsl(24, 90%, 55%)", stroke: "white", strokeWidth: 2 }}
+              activeDot={{ r: 4, fill: "var(--primary)", stroke: "white", strokeWidth: 2 }}
             />
           </AreaChart>
         </ChartContainer>

@@ -32,28 +32,14 @@ function getSegmentColor(index: number, activeSegments: number) {
     return "var(--muted)";
   }
 
-  const palette = [
-    "#1473ff",
-    "#1d7afc",
-    "#2883ff",
-    "#338cff",
-    "#3e94ff",
-    "#4b9cff",
-    "#57a5ff",
-    "#64adff",
-    "#71b6ff",
-    "#7ebeff",
-    "#8bc7ff",
-    "#98cfff",
-    "#a6d7ff",
-    "#b4dfff",
-    "#c2e7ff",
-    "#d0efff",
-    "#def6ff",
-    "#ecfbff",
+  // Use primary (emerald) token with varying opacity for gradient effect
+  const opacitySteps = [
+    "1", "0.95", "0.9", "0.85", "0.8", "0.75",
+    "0.7", "0.65", "0.6", "0.55", "0.5", "0.45",
+    "0.4", "0.35", "0.3", "0.25", "0.2", "0.15",
   ];
 
-  return palette[Math.min(index, palette.length - 1)];
+  return `color-mix(in oklab, var(--primary) ${parseFloat(opacitySteps[Math.min(index, opacitySteps.length - 1)]) * 100}%, transparent)`;
 }
 
 export function DepartmentOccupancyCard({
