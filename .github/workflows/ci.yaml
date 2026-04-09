@@ -105,22 +105,18 @@ jobs:
       # Run all checks sequentially in one job — avoids 4x cache restore overhead
       - name: Lint
         run: |
-          pnpm exec nx affected -t lint --base=${{ steps.nx-base.outputs.base }} --head=${{ steps.nx-base.outputs.head }} --parallel=2 || \
           pnpm exec nx run-many -t lint --all --exclude=backend --parallel=2
 
       - name: Typecheck
         run: |
-          pnpm exec nx affected -t typecheck --base=${{ steps.nx-base.outputs.base }} --head=${{ steps.nx-base.outputs.head }} --parallel=2 || \
           pnpm exec nx run-many -t typecheck --all --exclude=backend --parallel=2
 
       - name: Test
         run: |
-          pnpm exec nx affected -t test --base=${{ steps.nx-base.outputs.base }} --head=${{ steps.nx-base.outputs.head }} --parallel=2 || \
           pnpm exec nx run-many -t test --all --exclude=backend --parallel=2
 
       - name: Build
         run: |
-          pnpm exec nx affected -t build --base=${{ steps.nx-base.outputs.base }} --head=${{ steps.nx-base.outputs.head }} --parallel=2 || \
           pnpm exec nx run-many -t build --all --exclude=backend --parallel=2
 
   backend:
