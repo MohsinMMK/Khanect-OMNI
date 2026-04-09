@@ -273,7 +273,7 @@ function MonthDetailSheet({ month, totalValue, onClose }: MonthDetailSheetProps)
 
           <Separator className="shrink-0" />
 
-          <div className="flex-1 overflow-y-auto py-5 space-y-6">
+          <div className="flex-1 overflow-y-auto py-5 px-6 space-y-6">
             {/* Department Breakdown */}
             <div className="space-y-4">
               <h3 className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">
