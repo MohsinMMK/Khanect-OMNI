@@ -26,12 +26,18 @@ export const Route = createLazyFileRoute("/_authenticated/_admin/dashboard")({
 });
 
 const PATIENT_DATA = [
-  { month: "Oct", value: 80 },
-  { month: "Nov", value: 90 },
+  { month: "Jan", value: 85 },
+  { month: "Feb", value: 92 },
+  { month: "Mar", value: 78 },
+  { month: "Apr", value: 105 },
+  { month: "May", value: 118 },
+  { month: "Jun", value: 125 },
+  { month: "Jul", value: 134 },
+  { month: "Aug", value: 128 },
+  { month: "Sep", value: 110 },
+  { month: "Oct", value: 95 },
+  { month: "Nov", value: 88 },
   { month: "Dec", value: 102 },
-  { month: "Jan", value: 118 },
-  { month: "Feb", value: 95 },
-  { month: "Mar", value: 140 },
 ] satisfies InpatientOverviewDatum[];
 
 const DEPARTMENT_OCCUPANCY = [
