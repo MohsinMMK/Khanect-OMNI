@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { CaretDown, CaretUp, X } from "@phosphor-icons/react";
+import { CaretDown, CaretUp } from "@phosphor-icons/react";
 import { Bar, BarChart, Cell, LabelList, ResponsiveContainer, XAxis, YAxis } from "recharts";
 
 import {
@@ -17,7 +17,7 @@ import {
   SheetContent,
   SheetHeader,
   SheetTitle,
-  SheetClose,
+
   Separator,
   Badge,
 } from "@khanect/ui";
@@ -254,37 +254,45 @@ function MonthDetailSheet({ month, totalValue, onClose }: MonthDetailSheetProps)
 
   return (
     <Sheet open={!!month} onOpenChange={(open) => !open && onClose()}>
-      <SheetContent className="w-full data-[side=right]:sm:max-w-[750px] my-4 mr-2 rounded-lg p-0">
+      <SheetContent className="w-full data-[side=right]:sm:max-w-[750px] my-4 mr-2 rounded-lg p-0" showCloseButton={false}>
         <div className="flex flex-col h-full">
-          <SheetHeader className="space-y-3 pb-4 shrink-0">
-            <div className="flex items-start justify-between gap-4">
-              <SheetTitle className="text-xl font-semibold leading-tight">{month} 2024 Admissions</SheetTitle>
-              <SheetClose className="rounded-full size-11 flex items-center justify-center hover:bg-muted transition-colors shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
-                <X className="size-4" />
-              </SheetClose>
-            </div>
-            <div className="flex items-center gap-2">
-              <Badge variant="secondary" className="text-lg font-semibold px-3 py-1">
-                {totalValue} Total
-              </Badge>
-              <span className="text-sm text-muted-foreground">admissions this month</span>
+          <SheetHeader className="space-y-4 px-6 pt-6 pb-4 shrink-0">
+            <div className="flex items-center justify-between gap-4">
+              <div className="space-y-1">
+                <SheetTitle className="text-xl font-semibold">{month} 2024</SheetTitle>
+                <p className="text-sm text-muted-foreground">Monthly Admission Overview</p>
+              </div>
+              <div className="flex items-center gap-3">
+                <Badge variant="default" className="text-base font-bold px-4 py-1.5">
+                  {totalValue}
+                </Badge>
+              </div>
             </div>
           </SheetHeader>
 
           <Separator className="shrink-0" />
 
-          <div className="flex-1 overflow-y-auto py-5 px-6 space-y-6">
+          <div className="flex-1 overflow-y-auto py-6 px-6 space-y-8 pb-6">
             {/* Department Breakdown */}
-            <div className="space-y-4">
-              <h3 className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">
-                By Department
-              </h3>
-              <div className="space-y-3.5">
+            <div className="space-y-5">
+              <div className="flex items-center justify-between">
+                <h3 className="text-sm font-semibold">Department Distribution</h3>
+                <span className="text-xs text-muted-foreground">Admissions</span>
+              </div>
+              <div className="space-y-4">
                 {departmentData.map((dept) => (
-                  <div key={dept.name} className="space-y-1.5">
-                    <div className="flex items-center justify-between text-sm">
-                      <span className="font-medium truncate pr-4">{dept.name}</span>
-                      <span className="text-muted-foreground shrink-0 tabular-nums">{dept.value}</span>
+                  <div key={dept.name} className="group">
+                    <div className="flex items-center justify-between mb-2">
+                      <div className="flex items-center gap-3">
+                        <div className={cn("size-2.5 rounded-full", dept.color.replace("bg-", "bg-"))} />
+                        <span className="text-sm font-medium">{dept.name}</span>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <span className="text-sm font-semibold tabular-nums">{dept.value}</span>
+                        <span className="text-xs text-muted-foreground tabular-nums">
+                          ({Math.round((dept.value / totalValue) * 100)}%)
+                        </span>
+                      </div>
                     </div>
                     <div className="h-2 w-full rounded-full bg-muted overflow-hidden">
                       <div
@@ -300,23 +308,29 @@ function MonthDetailSheet({ month, totalValue, onClose }: MonthDetailSheetProps)
             <Separator />
 
             {/* Top Diagnoses */}
-            <div className="space-y-4">
-              <h3 className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">
-                Top Diagnoses
-              </h3>
-              <div className="space-y-2">
+            <div className="space-y-5">
+              <div className="flex items-center justify-between">
+                <h3 className="text-sm font-semibold">Top Primary Diagnoses</h3>
+                <span className="text-xs text-muted-foreground">Cases</span>
+              </div>
+              <div className="space-y-3">
                 {diagnoses.map((diagnosis, index) => (
                   <div
                     key={diagnosis.name}
-                    className="flex items-center justify-between rounded-lg bg-muted/50 px-3 py-3"
+                    className="flex items-center gap-4 p-3 rounded-lg border border-border/50 bg-card/50 hover:bg-muted/50 transition-colors"
                   >
-                    <div className="flex items-center gap-3 min-w-0">
-                      <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-primary/10 text-xs font-semibold text-primary">
-                        {index + 1}
-                      </span>
-                      <span className="text-sm font-medium truncate">{diagnosis.name}</span>
+                    <div className="flex size-8 shrink-0 items-center justify-center rounded-full bg-primary/10 text-sm font-bold text-primary">
+                      {index + 1}
                     </div>
-                    <span className="text-sm text-muted-foreground shrink-0 tabular-nums ml-3">{diagnosis.count}</span>
+                    <div className="flex-1 min-w-0">
+                      <p className="text-sm font-medium truncate">{diagnosis.name}</p>
+                      <p className="text-xs text-muted-foreground">
+                        {Math.round((diagnosis.count / totalValue) * 100)}% of admissions
+                      </p>
+                    </div>
+                    <div className="text-right">
+                      <p className="text-sm font-semibold tabular-nums">{diagnosis.count}</p>
+                    </div>
                   </div>
                 ))}
               </div>
@@ -325,16 +339,20 @@ function MonthDetailSheet({ month, totalValue, onClose }: MonthDetailSheetProps)
             <Separator />
 
             {/* Quick Stats */}
-            <div className="grid grid-cols-2 gap-4">
-              <div className="rounded-lg bg-muted/50 p-4 flex flex-col items-center justify-center">
+            <div className="grid grid-cols-3 gap-4">
+              <div className="rounded-xl border border-border/50 bg-card p-4 flex flex-col items-center justify-center gap-1">
                 <p className="text-2xl font-bold text-primary tabular-nums">{Math.round(totalValue / 30)}</p>
-                <p className="text-xs text-muted-foreground mt-1">Avg per day</p>
+                <p className="text-xs text-muted-foreground">Daily Avg</p>
               </div>
-              <div className="rounded-lg bg-muted/50 p-4 flex flex-col items-center justify-center">
+              <div className="rounded-xl border border-border/50 bg-card p-4 flex flex-col items-center justify-center gap-1">
                 <p className="text-2xl font-bold text-success tabular-nums">
                   {Math.round((totalValue / 150) * 100)}%
                 </p>
-                <p className="text-xs text-muted-foreground mt-1">Capacity</p>
+                <p className="text-xs text-muted-foreground">Capacity</p>
+              </div>
+              <div className="rounded-xl border border-border/50 bg-card p-4 flex flex-col items-center justify-center gap-1">
+                <p className="text-2xl font-bold tabular-nums">{totalValue > 100 ? "↑" : "→"}</p>
+                <p className="text-xs text-muted-foreground">Trend</p>
               </div>
             </div>
           </div>
