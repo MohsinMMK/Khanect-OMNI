@@ -10,7 +10,7 @@
 
 # --- Base stage ---
 FROM node:20-alpine AS base
-RUN corepack enable && corepack prepare pnpm@10.12.1 --activate
+RUN corepack enable && corepack prepare pnpm@10.33.0 --activate
 WORKDIR /app
 
 # --- Dependencies ---
@@ -34,6 +34,8 @@ FROM base AS builder
 # Copy node_modules from deps stage
 COPY --from=deps /app/node_modules ./node_modules
 COPY --from=deps /app/apps/web-vite/node_modules ./apps/web-vite/node_modules
+COPY --from=deps /app/packages/ui/node_modules ./packages/ui/node_modules
+COPY --from=deps /app/packages/data-layer/node_modules ./packages/data-layer/node_modules
 
 # Copy all source files
 COPY apps/web-vite/ apps/web-vite/
