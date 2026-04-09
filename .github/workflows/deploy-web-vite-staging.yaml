@@ -23,7 +23,7 @@ env:
 jobs:
   ci-gate:
     name: CI gate
-    uses: ./.github/workflows/web-vite-ci.yml
+    uses: ./.github/workflows/ci.yaml
     secrets: inherit
 
   deploy-prereq:
