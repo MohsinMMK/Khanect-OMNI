@@ -25,6 +25,7 @@ import {
   hasRequiredRuntimeConfig,
 } from "../lib/config/route-access";
 import { Alert, AlertDescription, AlertTitle } from "@khanect/ui";
+import { ThemeProvider } from "../lib/theme";
 
 // Initialize performance monitoring
 if (typeof window !== "undefined") {
@@ -105,17 +106,19 @@ function RootComponent() {
         <HeadContent />
       </head>
       <body>
-        <div className="min-h-screen bg-background text-foreground">
-          <ErrorBoundary>
-            <QueryClientProvider client={queryClient}>
-              {!hasConfig ? <RuntimeConfigWarning /> : null}
-              <Outlet />
-              <React.Suspense>
-                <TanStackRouterDevtools />
-              </React.Suspense>
-            </QueryClientProvider>
-          </ErrorBoundary>
-        </div>
+        <ThemeProvider>
+          <div className="min-h-screen bg-background text-foreground">
+            <ErrorBoundary>
+              <QueryClientProvider client={queryClient}>
+                {!hasConfig ? <RuntimeConfigWarning /> : null}
+                <Outlet />
+                <React.Suspense>
+                  <TanStackRouterDevtools />
+                </React.Suspense>
+              </QueryClientProvider>
+            </ErrorBoundary>
+          </div>
+        </ThemeProvider>
         <Scripts />
       </body>
     </html>

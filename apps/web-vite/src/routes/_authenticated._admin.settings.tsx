@@ -1,12 +1,28 @@
+"use client";
+
 import { createFileRoute } from "@tanstack/react-router";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { useState } from "react";
-import { Alert, AlertDescription, AlertTitle } from "@khanect/ui";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@khanect/ui";
+import { Moon, Sun } from "@phosphor-icons/react";
+import {
+  Alert,
+  AlertDescription,
+  AlertTitle,
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+  CardDescription,
+  Label,
+  Separator,
+  Switch,
+  cn,
+} from "@khanect/ui";
 import { useAppForm } from "../components/forms/form-hook";
 import { FieldGroup } from "../components/forms/field";
 import { UpdateProfileInputSchema } from "@khanect/data-layer";
 import { updateProfileServerFn, getProfileServerFn } from "../lib/server-fns/settings";
+import { useTheme, type AccentColor } from "../lib/theme";
 
 export const Route = createFileRoute("/_authenticated/_admin/settings")({
   // Note: Data fetching moved to component (client-only) to avoid SSR auth issues
@@ -16,13 +32,20 @@ export const Route = createFileRoute("/_authenticated/_admin/settings")({
   component: SettingsPage,
 });
 
+const ACCENT_COLORS: { value: AccentColor; label: string; colorClass: string }[] = [
+  { value: "emerald", label: "Emerald", colorClass: "bg-emerald-500" },
+  { value: "sky", label: "Sky", colorClass: "bg-sky-500" },
+  { value: "teal", label: "Teal", colorClass: "bg-teal-500" },
+];
+
 function SettingsPage() {
   const { data: profile, isLoading } = useQuery({
-    queryKey: ['profile'],
+    queryKey: ["profile"],
     queryFn: () => getProfileServerFn(),
-    enabled: typeof window !== 'undefined',
+    enabled: typeof window !== "undefined",
   });
   const [saved, setSaved] = useState(false);
+  const { accent, setAccent, isDark, toggleDark } = useTheme();
 
   const mutation = useMutation({
     mutationFn: (data: unknown) => updateProfileServerFn({ data }),
@@ -70,44 +93,111 @@ function SettingsPage() {
         <p className="text-sm text-muted-foreground">Manage your account and preferences</p>
       </div>
 
+      {/* Account Settings Card */}
       <Card className="border border-border/70 py-0">
         <CardHeader>
           <CardTitle>Account Settings</CardTitle>
           <CardDescription>Update the profile information shown across the web app.</CardDescription>
         </CardHeader>
         <CardContent>
+          {mutation.error && (
+            <Alert variant="destructive" className="mb-4">
+              <AlertTitle>Update failed</AlertTitle>
+              <AlertDescription>{mutation.error.message}</AlertDescription>
+            </Alert>
+          )}
 
-        {mutation.error && (
-          <Alert variant="destructive" className="mb-4">
-            <AlertTitle>Update failed</AlertTitle>
-            <AlertDescription>{mutation.error.message}</AlertDescription>
-          </Alert>
-        )}
+          {saved && (
+            <Alert className="mb-4">
+              <AlertTitle>Saved</AlertTitle>
+              <AlertDescription>Profile updated successfully.</AlertDescription>
+            </Alert>
+          )}
 
-        {saved && (
-          <Alert className="mb-4">
-            <AlertTitle>Saved</AlertTitle>
-            <AlertDescription>Profile updated successfully.</AlertDescription>
-          </Alert>
-        )}
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              form.handleSubmit();
+            }}
+            className="space-y-4"
+          >
+            <FieldGroup>
+              <form.AppField name="fullName">
+                {(field) => <field.TextField label="Name" placeholder="Enter your full name" />}
+              </form.AppField>
+            </FieldGroup>
 
-        <form
-          onSubmit={(e) => {
-            e.preventDefault();
-            form.handleSubmit();
-          }}
-          className="space-y-4"
-        >
-          <FieldGroup>
-            <form.AppField name="fullName">
-              {(field) => <field.TextField label="Name" placeholder="Enter your full name" />}
-            </form.AppField>
-          </FieldGroup>
+            <form.AppForm>
+              <form.SubmitButton label="Save Changes" loadingLabel="Saving..." />
+            </form.AppForm>
+          </form>
+        </CardContent>
+      </Card>
 
-          <form.AppForm>
-            <form.SubmitButton label="Save Changes" loadingLabel="Saving..." />
-          </form.AppForm>
-        </form>
+      {/* Appearance Card */}
+      <Card className="border border-border/70 py-0">
+        <CardHeader>
+          <CardTitle>Appearance</CardTitle>
+          <CardDescription>Customize your interface theme and preferences</CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-6">
+          {/* Dark Mode Toggle */}
+          <div className="flex items-center justify-between gap-4">
+            <div className="space-y-0.5">
+              <div className="flex items-center gap-2">
+                {isDark ? (
+                  <Moon className="size-4 text-muted-foreground" weight="fill" />
+                ) : (
+                  <Sun className="size-4 text-muted-foreground" weight="fill" />
+                )}
+                <Label htmlFor="dark-mode">Dark Mode</Label>
+              </div>
+              <p className="text-sm text-muted-foreground">Toggle between light and dark interface</p>
+            </div>
+            <Switch
+              id="dark-mode"
+              checked={isDark}
+              onCheckedChange={toggleDark}
+              aria-label="Toggle dark mode"
+            />
+          </div>
+
+          <Separator />
+
+          {/* Accent Color Selector */}
+          <div className="space-y-3">
+            <Label>Accent Color</Label>
+            <p className="text-sm text-muted-foreground">Choose your preferred accent color theme</p>
+            <div
+              className="grid grid-cols-3 gap-3"
+              role="radiogroup"
+              aria-label="Select accent color theme"
+            >
+              {ACCENT_COLORS.map((theme) => {
+                const isSelected = accent === theme.value;
+                return (
+                  <button
+                    key={theme.value}
+                    type="button"
+                    onClick={() => setAccent(theme.value)}
+                    className={cn(
+                      "flex flex-col items-center gap-2 rounded-lg border py-3 px-4 transition-all",
+                      "hover:bg-muted/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                      isSelected
+                        ? "border-primary bg-primary/5 ring-1 ring-primary"
+                        : "border-border bg-card"
+                    )}
+                    role="radio"
+                    aria-checked={isSelected}
+                    aria-label={`Select ${theme.label} theme`}
+                  >
+                    <div className={`size-8 rounded-full ${theme.colorClass}`} aria-hidden="true" />
+                    <span className="text-sm font-medium">{theme.label}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
         </CardContent>
       </Card>
     </div>
