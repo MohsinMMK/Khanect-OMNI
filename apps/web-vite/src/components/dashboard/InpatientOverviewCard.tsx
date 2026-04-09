@@ -272,7 +272,7 @@ function MonthDetailSheet({ month, totalValue, onClose }: MonthDetailSheetProps)
 
           <Separator className="shrink-0" />
 
-          <div className="flex-1 overflow-y-auto py-6 px-6 space-y-8">
+          <div className="flex-1 overflow-y-auto py-6 px-6 pb-8 space-y-8">
             {/* Department Breakdown */}
             <div className="space-y-5">
               <div className="flex items-center justify-between">
@@ -339,7 +339,7 @@ function MonthDetailSheet({ month, totalValue, onClose }: MonthDetailSheetProps)
             <Separator />
 
             {/* Quick Stats */}
-            <div className="grid grid-cols-3 gap-4 pb-4">
+            <div className="grid grid-cols-3 gap-4">
               <div className="rounded-xl border border-border/50 bg-card p-4 flex flex-col items-center justify-center gap-1">
                 <p className="text-2xl font-bold text-primary tabular-nums">{Math.round(totalValue / 30)}</p>
                 <p className="text-xs text-muted-foreground">Daily Avg</p>
