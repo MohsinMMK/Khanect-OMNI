@@ -92,6 +92,7 @@ debug.log
 tmp-*.txt
 .tmp-*.err
 .tmp-*.out
+.tmp/
 .continue-here.md
 skills-lock.json
 skills/
