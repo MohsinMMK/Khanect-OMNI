@@ -146,9 +146,9 @@ export default defineConfig(({ mode }) => {
     },
     envDir: sharedEnvDir,
     define: {
-      "import.meta.env.VITE_SUPABASE_URL": JSON.stringify(supabaseUrl),
-      "import.meta.env.VITE_SUPABASE_URL_SSR": JSON.stringify(supabaseUrlSSR),
-      "import.meta.env.VITE_SUPABASE_ANON_KEY": JSON.stringify(supabaseAnonKey),
+      "import.meta.env.VITE_SUPABASE_URL": JSON.stringify(supabaseUrl ?? ""),
+      "import.meta.env.VITE_SUPABASE_URL_SSR": JSON.stringify(supabaseUrlSSR ?? ""),
+      "import.meta.env.VITE_SUPABASE_ANON_KEY": JSON.stringify(supabaseAnonKey ?? ""),
     },
     test: {
       globals: true,

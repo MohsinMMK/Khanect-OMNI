@@ -9,7 +9,7 @@
 # 3. Server entry point: dist/server/server.js
 
 # --- Base stage ---
-FROM node:20-alpine AS base
+FROM node:25-alpine AS base
 RUN corepack enable && corepack prepare pnpm@10.33.0 --activate
 WORKDIR /app
 
@@ -49,7 +49,7 @@ COPY package.json pnpm-workspace.yaml tsconfig.base.json ./
 RUN pnpm --filter @khanect/web-vite run build
 
 # --- Production runner ---
-FROM node:20-alpine AS runner
+FROM node:25-alpine AS runner
 WORKDIR /app
 
 ENV NODE_ENV=production
