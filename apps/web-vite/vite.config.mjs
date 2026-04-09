@@ -17,7 +17,7 @@ function isUiRuntimeModule(id) {
   return (
     normalizedId.startsWith(`${packageUiDir}/src/components/`) ||
     normalizedId === `${packageUiDir}/src/index.ts` ||
-    normalizedId === `${packageUiDir}/lib/utils.ts` ||
+    normalizedId === `${packageUiDir}/src/lib/utils.ts` ||
     normalizedId.includes("/node_modules/.pnpm/@base-ui+") ||
     normalizedId.includes("/node_modules/.pnpm/@floating-ui+") ||
     normalizedId.includes("/node_modules/.pnpm/tabbable@") ||
@@ -104,7 +104,7 @@ export default defineConfig(({ mode }) => {
         },
         {
           find: /^@khanect\/ui\/(.*)$/,
-          replacement: `${resolve(__dirname, "../../packages/ui")}/$1`,
+          replacement: `${resolve(__dirname, "../../packages/ui/src")}/$1`,
         },
       ],
     },
