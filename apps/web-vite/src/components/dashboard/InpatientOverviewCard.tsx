@@ -51,10 +51,21 @@ function ValuePillLabel(props: any) {
   const index = props.index ?? 0;
   const label = formatInpatientValue(rawValue);
   const isEven = index % 2 === 0;
-  const pillWidth = Math.max(42, label.length * 9 + 12);
-  const pillHeight = 24;
-  const pillX = x + Math.max(4, (width - pillWidth) / 2);
-  const pillY = y + 3;
+
+  // Calculate pill size to fit inside the bar
+  const padding = 4;
+  const maxPillWidth = Math.max(32, width - padding * 2);
+  const estimatedTextWidth = label.length * 7 + 8;
+  const pillWidth = Math.min(estimatedTextWidth, maxPillWidth);
+  const pillHeight = 18;
+
+  // Center horizontally within the bar
+  const pillX = x + (width - pillWidth) / 2;
+  // Position inside the bar (top portion)
+  const pillY = y + 6;
+
+  // Adjust font size if pill is very small
+  const fontSize = pillWidth < 36 ? 9 : 10;
 
   return (
     <g className="opacity-100">
@@ -63,15 +74,16 @@ function ValuePillLabel(props: any) {
         y={pillY}
         width={pillWidth}
         height={pillHeight}
-        rx={12}
+        rx={pillHeight / 2}
         fill="rgba(255,255,255,0.96)"
         stroke={isEven ? "var(--primary)" : "var(--border)"}
+        strokeWidth={1}
       />
       <text
         x={pillX + pillWidth / 2}
-        y={pillY + pillHeight / 2 + 3.5}
+        y={pillY + pillHeight / 2 + fontSize / 3}
         fill="#111827"
-        fontSize="10.5"
+        fontSize={fontSize}
         fontWeight="700"
         textAnchor="middle"
       >
