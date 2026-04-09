@@ -91,7 +91,7 @@ export function InpatientOverviewCard({ data }: InpatientOverviewCardProps) {
       <CardContent className="flex h-full min-h-0 flex-col pt-0">
         <div className="min-h-0 flex-1">
           <ResponsiveContainer width="100%" height="100%" minWidth={240} minHeight={0}>
-            <BarChart data={data} margin={{ top: 12, right: 8, left: -12, bottom: -4 }} barCategoryGap="20%">
+            <BarChart data={data} margin={{ top: 12, right: 8, left: 8, bottom: -4 }} barCategoryGap="20%">
               <defs>
                 <pattern id="inpatient-bar-primary" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(35)">
                   <rect width="10" height="10" fill="var(--primary)" />
