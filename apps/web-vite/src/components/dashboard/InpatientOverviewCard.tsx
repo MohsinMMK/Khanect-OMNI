@@ -254,12 +254,12 @@ function MonthDetailSheet({ month, totalValue, onClose }: MonthDetailSheetProps)
 
   return (
     <Sheet open={!!month} onOpenChange={(open) => !open && onClose()}>
-      <SheetContent className="w-full sm:max-w-[580px] overflow-y-auto my-4 mr-2 rounded-lg">
+      <SheetContent className="w-full sm:max-w-[580px] my-4 mr-2 rounded-lg p-0">
         <div className="flex flex-col h-full">
           <SheetHeader className="space-y-3 pb-4 shrink-0">
             <div className="flex items-start justify-between gap-4">
               <SheetTitle className="text-xl font-semibold leading-tight">{month} 2024 Admissions</SheetTitle>
-              <SheetClose className="rounded-full p-2 hover:bg-muted transition-colors shrink-0 mt-0.5">
+              <SheetClose className="rounded-full size-11 flex items-center justify-center hover:bg-muted transition-colors shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
                 <X className="size-4" />
               </SheetClose>
             </div>
@@ -331,7 +331,7 @@ function MonthDetailSheet({ month, totalValue, onClose }: MonthDetailSheetProps)
                 <p className="text-xs text-muted-foreground mt-1">Avg per day</p>
               </div>
               <div className="rounded-lg bg-muted/50 p-4 flex flex-col items-center justify-center">
-                <p className="text-2xl font-bold text-emerald-600 tabular-nums">
+                <p className="text-2xl font-bold text-success tabular-nums">
                   {Math.round((totalValue / 150) * 100)}%
                 </p>
                 <p className="text-xs text-muted-foreground mt-1">Capacity</p>
