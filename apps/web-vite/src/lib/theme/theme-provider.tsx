@@ -61,43 +61,37 @@ interface ThemeProviderProps {
 }
 
 export function ThemeProvider({ children }: ThemeProviderProps) {
-  const [mounted, setMounted] = useState(false);
-  const [accent, setAccentState] = useState<AccentColor>("emerald");
-  const [isDark, setIsDark] = useState(false);
-
-  // Initialize from storage on mount
-  useEffect(() => {
+  // Initialize state synchronously from localStorage to prevent FOUT
+  const [accent, setAccentState] = useState<AccentColor>(() => {
+    if (typeof window === "undefined") return "emerald";
     const stored = loadStoredState();
-    if (stored) {
-      setAccentState(stored.accent);
-      setIsDark(stored.isDark);
-    } else {
-      const initial = getInitialState();
-      setAccentState(initial.accent);
-      setIsDark(initial.isDark);
-    }
-    setMounted(true);
-  }, []);
+    return stored?.accent || "emerald";
+  });
 
-  // Apply accent theme
+  const [isDark, setIsDark] = useState<boolean>(() => {
+    if (typeof window === "undefined") return false;
+    const stored = loadStoredState();
+    return stored?.isDark ?? getInitialState().isDark;
+  });
+
+  const [mounted, setMounted] = useState(false);
+
+  // Apply accent theme immediately on mount
   useEffect(() => {
-    if (!mounted) return;
-
     const root = document.documentElement;
     root.setAttribute("data-theme", accent);
-  }, [accent, mounted]);
+    setMounted(true);
+  }, [accent]);
 
-  // Apply dark mode
+  // Apply dark mode immediately on mount
   useEffect(() => {
-    if (!mounted) return;
-
     const root = document.documentElement;
     if (isDark) {
       root.classList.add("dark");
     } else {
       root.classList.remove("dark");
     }
-  }, [isDark, mounted]);
+  }, [isDark]);
 
   // Persist to storage
   useEffect(() => {
@@ -113,6 +107,26 @@ export function ThemeProvider({ children }: ThemeProviderProps) {
     }
   }, [accent, isDark, mounted]);
 
+  // Listen for system theme changes (only when no manual preference exists)
+  useEffect(() => {
+    const media = window.matchMedia("(prefers-color-scheme: dark)");
+    
+    const listener = (e: MediaQueryListEvent) => {
+      // Only auto-update if user hasn't manually set a preference
+      try {
+        const hasStoredPreference = localStorage.getItem(STORAGE_KEY);
+        if (!hasStoredPreference) {
+          setIsDark(e.matches);
+        }
+      } catch {
+        // Storage access failed, ignore
+      }
+    };
+
+    media.addEventListener("change", listener);
+    return () => media.removeEventListener("change", listener);
+  }, []);
+
   const setAccent = (newAccent: AccentColor) => {
     setAccentState(newAccent);
   };
@@ -120,11 +134,6 @@ export function ThemeProvider({ children }: ThemeProviderProps) {
   const toggleDark = () => {
     setIsDark((prev) => !prev);
   };
-
-  // Prevent flash of wrong theme
-  if (!mounted) {
-    return <>{children}</>;
-  }
 
   return (
     <ThemeContext.Provider value={{ accent, setAccent, isDark, toggleDark }}>

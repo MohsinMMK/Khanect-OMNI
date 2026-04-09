@@ -57,6 +57,25 @@ export const Route = createRootRouteWithContext<RouterAppContext>()({
       { rel: "dns-prefetch", href: "https://db.khanect.com" },
       { rel: "preconnect", href: "https://db.khanect.com", crossOrigin: "anonymous" },
     ],
+    scripts: [
+      {
+        type: "text/javascript",
+        children: `
+          (function() {
+            try {
+              const stored = localStorage.getItem('khanect-theme');
+              if (stored) {
+                const parsed = JSON.parse(stored);
+                if (parsed.accent) document.documentElement.setAttribute('data-theme', parsed.accent);
+                if (parsed.isDark) document.documentElement.classList.add('dark');
+              } else if (window.matchMedia('(prefers-color-scheme: dark)').matches) {
+                document.documentElement.classList.add('dark');
+              }
+            } catch (e) {}
+          })();
+        `,
+      },
+    ],
   }),
   component: RootComponent,
   errorComponent: RootErrorComponent,

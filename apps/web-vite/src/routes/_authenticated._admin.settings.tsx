@@ -32,10 +32,10 @@ export const Route = createFileRoute("/_authenticated/_admin/settings")({
   component: SettingsPage,
 });
 
-const ACCENT_COLORS: { value: AccentColor; label: string; colorClass: string }[] = [
-  { value: "emerald", label: "Emerald", colorClass: "bg-emerald-500" },
-  { value: "sky", label: "Sky", colorClass: "bg-sky-500" },
-  { value: "teal", label: "Teal", colorClass: "bg-teal-500" },
+const ACCENT_COLORS: { value: AccentColor; label: string; color: string }[] = [
+  { value: "emerald", label: "Emerald", color: "oklch(0.508 0.118 165.612)" },
+  { value: "sky", label: "Sky", color: "oklch(0.539 0.128 234.462)" },
+  { value: "teal", label: "Teal", color: "oklch(0.511 0.096 186.391)" },
 ];
 
 function SettingsPage() {
@@ -191,7 +191,11 @@ function SettingsPage() {
                     aria-checked={isSelected}
                     aria-label={`Select ${theme.label} theme`}
                   >
-                    <div className={`size-8 rounded-full ${theme.colorClass}`} aria-hidden="true" />
+                    <div
+                      className="size-8 rounded-full"
+                      style={{ backgroundColor: theme.color }}
+                      aria-hidden="true"
+                    />
                     <span className="text-sm font-medium">{theme.label}</span>
                   </button>
                 );

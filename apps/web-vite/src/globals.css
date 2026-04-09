@@ -195,6 +195,11 @@
   --primary-foreground: oklch(0.262 0.051 172.552);
   --sidebar-primary: oklch(0.696 0.17 230.48);
   --sidebar-primary-foreground: oklch(0.262 0.051 172.552);
+  --chart-1: oklch(0.75 0.12 230);
+  --chart-2: oklch(0.6 0.1 230);
+  --chart-3: oklch(0.5 0.08 230);
+  --chart-4: oklch(0.4 0.06 230);
+  --chart-5: oklch(0.3 0.04 230);
 }
 
 /* Teal Theme - Light */
@@ -216,6 +221,11 @@
   --primary-foreground: oklch(0.262 0.051 172.552);
   --sidebar-primary: oklch(0.637 0.13 184.48);
   --sidebar-primary-foreground: oklch(0.262 0.051 172.552);
+  --chart-1: oklch(0.75 0.12 185);
+  --chart-2: oklch(0.6 0.1 185);
+  --chart-3: oklch(0.5 0.08 185);
+  --chart-4: oklch(0.4 0.06 185);
+  --chart-5: oklch(0.3 0.04 185);
 }
 
 @layer base {
