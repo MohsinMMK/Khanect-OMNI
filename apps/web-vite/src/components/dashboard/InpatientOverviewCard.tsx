@@ -254,7 +254,7 @@ function MonthDetailSheet({ month, totalValue, onClose }: MonthDetailSheetProps)
 
   return (
     <Sheet open={!!month} onOpenChange={(open) => !open && onClose()}>
-      <SheetContent className="w-full data-[side=right]:sm:max-w-[750px] my-4 mr-2 rounded-lg p-0" showCloseButton={true}>
+      <SheetContent className="w-full data-[side=right]:sm:max-w-[750px] my-4 mr-2 rounded-lg p-0 pt-12" showCloseButton={true}>
         <div className="flex flex-col h-full">
           <SheetHeader className="space-y-4 px-6 pt-6 pb-4 shrink-0">
             <div className="flex items-center justify-between gap-4">
