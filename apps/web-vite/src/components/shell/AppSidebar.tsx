@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { Link, useRouterState, useNavigate } from "@tanstack/react-router";
+import { Link, useRouterState, useNavigate, useRouter } from "@tanstack/react-router";
 import {
   Sidebar,
   SidebarContent,
@@ -16,7 +16,14 @@ import {
   useSidebar,
 } from "@khanect/ui";
 import { cn } from "@khanect/ui";
-import { MagnifyingGlass } from "@/components/icons/phosphor";
+import {
+  MagnifyingGlass,
+  User,
+  Gear,
+  Bell,
+  SignOut,
+  CaretDown,
+} from "@/components/icons/phosphor";
 import {
   Select,
   SelectContent,
@@ -33,8 +40,16 @@ import {
   CommandList,
   CommandSeparator,
   CommandShortcut,
+  DropdownMenu,
+  DropdownMenuTrigger,
+  DropdownMenuContent,
+  DropdownMenuGroup,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  Avatar,
+  AvatarFallback,
 } from "@khanect/ui";
-import { LogoutButton } from "./LogoutButton";
+import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import type { SharedSidebarConfig, SidebarMatchMode, PersonaType } from "./sidebar-config";
 
 function isRouteActive(to: string, currentPath: string, match: SidebarMatchMode): boolean {
@@ -55,6 +70,26 @@ const personas = [
   { label: "Facilities", value: "facilities" as const, path: "/facilities" },
   { label: "Fulfillment", value: "fulfillment" as const, path: "/fulfillment" },
 ];
+
+function LogoutMenuItem() {
+  const router = useRouter();
+
+  async function handleLogout() {
+    const supabase = createSupabaseBrowserClient();
+    try {
+      await supabase.auth.signOut();
+    } finally {
+      router.navigate({ to: "/login" });
+    }
+  }
+
+  return (
+    <DropdownMenuItem variant="destructive" onClick={handleLogout}>
+      <SignOut data-icon="inline-start" />
+      Sign Out
+    </DropdownMenuItem>
+  );
+}
 
 export function AppSidebar({ config, title: _title, persona }: AppSidebarProps) {
   const routerState = useRouterState();
@@ -210,20 +245,66 @@ export function AppSidebar({ config, title: _title, persona }: AppSidebarProps) 
         </SidebarContent>
 
         <SidebarFooter>
-          <div className="flex items-center gap-2 px-2">
-            <span className="inline-flex size-8 shrink-0 items-center justify-center rounded-lg bg-accent/30 text-xs font-medium">
-              {config.account.initialsFallback}
-            </span>
-            <span
-              className={cn(
-                "text-sm font-medium truncate transition-opacity duration-200",
-                isCollapsed && "opacity-0 hidden"
-              )}
-            >
-              My Account
-            </span>
-          </div>
-          <LogoutButton />
+          <SidebarMenu>
+            <SidebarMenuItem>
+              <DropdownMenu>
+                <DropdownMenuTrigger
+                  render={
+                    <SidebarMenuButton
+                      size="md"
+                      className="w-full justify-start px-2 data-[state=open]:bg-sidebar-accent"
+                    >
+                      <Avatar className="size-8 shrink-0">
+                        <AvatarFallback className="bg-accent/30 text-xs font-medium">
+                          {config.account.initialsFallback}
+                        </AvatarFallback>
+                      </Avatar>
+                      {!isCollapsed && (
+                        <>
+                          <div className="flex-1 text-left min-w-0">
+                            <span className="block text-sm font-medium truncate">
+                              My Account
+                            </span>
+                          </div>
+                          <CaretDown className="ml-auto text-muted-foreground shrink-0" />
+                        </>
+                      )}
+                    </SidebarMenuButton>
+                  }
+                />
+                <DropdownMenuContent
+                  side="top"
+                  align="start"
+                  className="w-56"
+                >
+                  <DropdownMenuGroup>
+                    <DropdownMenuItem
+                      onClick={() => navigate({ to: config.account.profilePath })}
+                    >
+                      <User data-icon="inline-start" />
+                      Account
+                    </DropdownMenuItem>
+                    <DropdownMenuItem
+                      onClick={() => navigate({ to: config.account.settingsPath })}
+                    >
+                      <Gear data-icon="inline-start" />
+                      Settings
+                    </DropdownMenuItem>
+                    <DropdownMenuItem
+                      onClick={() =>
+                        navigate({ to: "/settings" })
+                      }
+                    >
+                      <Bell data-icon="inline-start" />
+                      Notifications
+                    </DropdownMenuItem>
+                  </DropdownMenuGroup>
+                  <DropdownMenuSeparator />
+                  <LogoutMenuItem />
+                </DropdownMenuContent>
+              </DropdownMenu>
+            </SidebarMenuItem>
+          </SidebarMenu>
         </SidebarFooter>
         <SidebarRail />
       </Sidebar>
