@@ -96,7 +96,7 @@ export function RightSidebarDrawer({ persona }: RightSidebarDrawerProps) {
         className={cn(
           "fixed right-0 top-0 bottom-0 z-50",
           "w-12",
-          "bg-background/80 backdrop-blur-sm",
+          "bg-sidebar",
           "border-l border-border/50",
           "flex flex-col items-center gap-3 pt-4 pb-4",
         )}
