@@ -25,6 +25,8 @@ export interface SidebarAccountConfig {
   profilePath: string;
   settingsPath: string;
   initialsFallback: string;
+  name: string;
+  email: string;
 }
 
 export interface SharedSidebarConfig {

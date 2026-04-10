@@ -263,7 +263,10 @@ export function AppSidebar({ config, title: _title, persona }: AppSidebarProps) 
                         <>
                           <div className="flex-1 text-left min-w-0">
                             <span className="block text-sm font-medium truncate">
-                              My Account
+                              {config.account.name}
+                            </span>
+                            <span className="block text-xs text-muted-foreground truncate">
+                              {config.account.email}
                             </span>
                           </div>
                           <CaretDown className="ml-auto text-muted-foreground shrink-0" />
@@ -277,6 +280,19 @@ export function AppSidebar({ config, title: _title, persona }: AppSidebarProps) 
                   align="start"
                   className="w-56"
                 >
+                  {/* Header with avatar + name + email */}
+                  <div className="flex items-center gap-2 p-2">
+                    <Avatar className="size-8 shrink-0">
+                      <AvatarFallback className="bg-accent/30 text-xs font-medium">
+                        {config.account.initialsFallback}
+                      </AvatarFallback>
+                    </Avatar>
+                    <div className="flex-1 min-w-0">
+                      <p className="text-sm font-medium truncate">{config.account.name}</p>
+                      <p className="text-xs text-muted-foreground truncate">{config.account.email}</p>
+                    </div>
+                  </div>
+                  <DropdownMenuSeparator />
                   <DropdownMenuGroup>
                     <DropdownMenuItem
                       onClick={() => navigate({ to: config.account.profilePath })}
@@ -291,9 +307,7 @@ export function AppSidebar({ config, title: _title, persona }: AppSidebarProps) 
                       Settings
                     </DropdownMenuItem>
                     <DropdownMenuItem
-                      onClick={() =>
-                        navigate({ to: "/settings" })
-                      }
+                      onClick={() => navigate({ to: "/settings" })}
                     >
                       <Bell data-icon="inline-start" />
                       Notifications

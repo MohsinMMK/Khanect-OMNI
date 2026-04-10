@@ -53,5 +53,7 @@ export const adminSidebarConfig: SharedSidebarConfig = {
     profilePath: "/settings/profile",
     settingsPath: "/settings",
     initialsFallback: "KA",
+    name: "Khanect Admin",
+    email: "admin@khanect.com",
   },
 };

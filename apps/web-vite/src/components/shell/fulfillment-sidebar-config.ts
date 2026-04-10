@@ -23,5 +23,7 @@ export const fulfillmentSidebarConfig: SharedSidebarConfig = {
     profilePath: "/fulfillment",
     settingsPath: "/fulfillment/settings",
     initialsFallback: "FL",
+    name: "Fulfillment User",
+    email: "fulfillment@khanect.com",
   },
 };

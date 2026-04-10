@@ -17,5 +17,7 @@ export const platformSidebarConfig: SharedSidebarConfig = {
     profilePath: "/platform",
     settingsPath: "/platform/settings",
     initialsFallback: "SA",
+    name: "Super Admin",
+    email: "super@khanect.com",
   },
 };

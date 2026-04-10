@@ -21,5 +21,7 @@ export const providerSidebarConfig: SharedSidebarConfig = {
     profilePath: "/provider",
     settingsPath: "/provider/settings",
     initialsFallback: "PR",
+    name: "Provider User",
+    email: "provider@khanect.com",
   },
 };

@@ -23,5 +23,7 @@ export const facilitiesSidebarConfig: SharedSidebarConfig = {
     profilePath: "/facilities",
     settingsPath: "/facilities/settings",
     initialsFallback: "FC",
+    name: "Facilities User",
+    email: "facilities@khanect.com",
   },
 };
