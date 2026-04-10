@@ -158,7 +158,7 @@ Hooks use standard TanStack Query error handling:
 const { error, isError } = usePatients();
 
 if (isError) {
-  // error is typed as TRPCClientError
+  // error is typed based on your server function error handling
   console.error(error.message);
 }
 ```

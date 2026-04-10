@@ -2,44 +2,48 @@
 
 ## Verified Against
 
-- `apps/web/src/app/api/trpc/[trpc]/route.ts`
-- `apps/web/src/lib/trpc/react.tsx`
-- `apps/web/src/lib/trpc/client.ts`
-- `apps/web/src/lib/trpc/query-client.ts`
-- `apps/web/src/lib/hooks/use-smart-query.ts`
-- `apps/web/src/server/trpc/router.ts`
+- `apps/web-vite/src/lib/server-fns/` (TanStack Start server functions)
+- `apps/web-vite/src/lib/data-layer/` (TanStack Query hooks and runtime)
+- `apps/web-vite/src/lib/server-fns/middleware/` (JWT, tenant context, audit)
 
 ## Current Default Path
 
-The live web app primarily uses `tRPC + React Query`.
+The live web app primarily uses **TanStack Start server functions + TanStack Query**.
 
 | Use case | Current path |
 | --- | --- |
-| client component query/mutation | `trpc.<router>.<procedure>.useQuery()` / `useMutation()` |
-| imperative adapter or helper | `getWebTrpcClient()` |
-| server entrypoint | `src/app/api/trpc/[trpc]/route.ts` |
-| query client defaults | `src/lib/trpc/query-client.ts` |
+| server function | `createServerFn()` in `src/lib/server-fns/*.ts` |
+| query hook | `useQuery()` from `@tanstack/react-query` |
+| mutation hook | `useMutation()` from `@tanstack/react-query` |
+| data layer hooks | `@khanect/data-layer` package |
+| query client defaults | `src/lib/data-layer/runtime.ts` |
 
-## `useSmartQuery`
+## TanStack Start Server Functions
 
-`useSmartQuery` exists in `src/lib/hooks/use-smart-query.ts` and provides:
+Server functions are defined using `createServerFn()` and located in `src/lib/server-fns/`:
 
-- local in-memory caching
-- retry logic
-- window-focus and reconnect refetching
-- manual invalidation helpers
+```ts
+import { createServerFn } from '@tanstack/react-start';
 
-Current repo status:
+export const getPatients = createServerFn({ method: 'GET' })
+  .middleware([jwtInterceptorMiddleware, tenantFunctionMiddleware])
+  .handler(async ({ context }) => {
+    // Server-side logic with tenant isolation
+    return fetchPatients(context.tenantId);
+  });
+```
 
-- the helper exists and is documented in code
-- the March 24, 2026 scan found no active route-level callsites for `useSmartQuery(...)`
-- treat it as a utility that may support isolated flows, not as the main production fetch contract
+Features:
+- Type-safe server-side code with automatic client-side calling
+- Middleware chain for auth, tenant context, and audit logging
+- Multi-tenant isolation enforced at the server function level
 
 ## Practical Rules
 
-- Prefer tRPC for new web work when the data belongs to the existing server contract.
-- Use `getWebTrpcClient()` for imperative adapters that do not fit hook usage.
-- Reach for `useSmartQuery` only when the work genuinely sits outside the tRPC path and you can justify the divergence.
+- Use TanStack Start server functions for all new data fetching needs
+- Import server functions directly from `~/lib/server-fns/*`
+- Use `@khanect/data-layer` for shared query hooks and query options
+- Always include the middleware chain for protected routes
 
 ## Related Docs
 

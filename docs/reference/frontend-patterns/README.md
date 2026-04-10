@@ -4,14 +4,11 @@ Use this folder for UI-adjacent runtime helpers: configuration, feature flags, i
 
 ## Verified Against
 
-- `apps/web/src/config/index.ts`
-- `apps/web/src/lib/config/env.ts`
-- `apps/web/src/lib/features/feature-flags.tsx`
-- `apps/web/src/lib/features/i18n.ts`
-- `apps/web/src/lib/hooks/use-smart-query.ts`
-- `apps/web/src/lib/trpc/react.tsx`
-- `apps/web/src/lib/trpc/client.ts`
-- `apps/web/src/server/trpc/`
+- `apps/web-vite/src/lib/config/runtime.ts`
+- `apps/web-vite/src/lib/config/route-access.ts`
+- `apps/web-vite/src/lib/config/runtime-shared.ts`
+- `apps/web-vite/src/lib/server-fns/` (TanStack Start server functions)
+- `apps/web-vite/src/lib/data-layer/` (TanStack Query hooks)
 
 ## What This Folder Owns
 
@@ -20,13 +17,13 @@ Use this folder for UI-adjacent runtime helpers: configuration, feature flags, i
 | [`configuration.md`](./configuration.md) | shared config objects, env-backed defaults, and config drift notes |
 | [`feature-flags.md`](./feature-flags.md) | local feature-flag utilities and current exposure status |
 | [`i18n.md`](./i18n.md) | runtime language helpers and current localization maturity |
-| [`data-fetching.md`](./data-fetching.md) | tRPC and client-side fetch patterns used by the web app |
+| [`data-fetching.md`](./data-fetching.md) | TanStack Start server functions and data fetching patterns |
 
 ## Current Status
 
-- Live screen data flow is primarily `tRPC + React Query`.
-- Config, feature-flag, and i18n utilities exist in the repo, but they are not the main shell or route source of truth.
-- `useSmartQuery` exists as a helper, but it is not the default production data path for the current screen implementations.
+- Live screen data flow is primarily **TanStack Start server functions + TanStack Query**.
+- Config and utilities exist in the repo, but they are not the main shell or route source of truth.
+- Server functions in `src/lib/server-fns/` are the default production data path.
 - Route and shell ownership belong in [`../reference-map/`](../reference-map/README.md), not here.
 
 ## Practical Rules

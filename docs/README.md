@@ -2,14 +2,17 @@
 
 This repository separates documentation by purpose:
 
+- `onboarding/` for new developer setup and environment configuration
 - `architecture/` for system architecture (agent orchestration, sub-agents, voice workflows)
 - `auth/` for authentication architecture and operations
 - `api/` for backend API documentation
+- `database/` for database schema, RLS policies, and multi-tenant data isolation
 - `mobile/` for mobile app architecture and patterns
 - `operations/` for operational runbooks (ABDM callbacks, voice/LiveKit)
 - `plans/` for implementation plans and scoped follow-up work
 - `reference/` for design-system and UI reference material
 - `security/` for security implementation and authorization
+- `troubleshooting/` for consolidated troubleshooting guides and debugging
 - `archive/` for historical documentation
 
 Start with [reference/README.md](./reference/README.md) when you are implementing UI, tokens, layouts, patterns, or screen-level changes.
@@ -19,6 +22,8 @@ Start with [reference/README.md](./reference/README.md) when you are implementin
 ```text
 docs/
 |-- README.md
+|-- onboarding/              # New developer setup guide
+|   `-- README.md            # Environment setup, common issues
 |-- architecture/
 |   `-- agents/              # 11 files: orchestrator, sub-agents, lifecycle, access control, voice
 |-- auth/
@@ -28,7 +33,10 @@ docs/
 |   |-- troubleshooting.md   # Auth debugging runbook
 |   `-- security-incident.md # Security incident response
 |-- api/                     # Backend API documentation
-|   `-- README.md            # API endpoints and service structure
+|   |-- README.md            # API endpoints and service structure
+|   `-- endpoints.md         # Complete API endpoint reference
+|-- database/                # Database documentation
+|   `-- schema.md            # Schema, RLS policies, tenant isolation
 |-- mobile/                  # Mobile app documentation
 |   `-- README.md            # Mobile architecture and patterns
 |-- operations/
@@ -69,15 +77,21 @@ docs/
 |   |-- replay-protection.md
 |   |-- SECRET-MANAGEMENT.md
 |   `-- tenant-isolation.md
-`-- archive/                 # Historical documentation
+`-- troubleshooting/          # Consolidated troubleshooting
+|   `-- README.md            # Common issues, debug commands, escalation
+-- archive/                 # Historical documentation
     `-- README.md
 ```
 
 ## Use This When
 
+### New Developer Setup
+- Open `onboarding/` for step-by-step setup instructions, prerequisites, environment configuration, and common first-time issues.
+
 ### Architecture & Design
 - Open `architecture/agents/` for agent orchestration design, sub-agent registry, request lifecycle, access control, voice workflows, and observability.
 - Open `api/` for backend API endpoints, service structure, and Encore.go documentation.
+- Open `database/` for database schema documentation, RLS policies, and multi-tenant data isolation.
 - Open `mobile/` for mobile app architecture, offline sync, and native module patterns.
 
 ### Authentication & Security
@@ -107,8 +121,16 @@ docs/
 ### Planning
 - Open `plans/` for active implementation plans and scoped refactor proposals.
 
+### Troubleshooting
+- Open `troubleshooting/` for consolidated debugging guides, diagnostic commands, and common issue resolutions.
+- Open `auth/troubleshooting.md` for authentication-specific issues.
+
 ## Recent Updates
 
+- **2026-04-09**: Created `onboarding/` documentation for new developers
+- **2026-04-09**: Created `database/schema.md` for database documentation
+- **2026-04-09**: Created `api/endpoints.md` for complete API reference
+- **2026-04-09**: Created `troubleshooting/` consolidated troubleshooting guide
 - **2026-04-08**: Updated all path references from `apps/web/src/` to `apps/web-vite/app/`
 - **2026-04-08**: Added TanStack Router documentation to `reference/reference-map/`
 - **2026-04-08**: Created `reference/data-layer/` documentation
