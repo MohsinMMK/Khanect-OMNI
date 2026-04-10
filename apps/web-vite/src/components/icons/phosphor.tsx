@@ -14,6 +14,7 @@ import {
   CaretDown as CaretDownIcon,
   CaretLeft as CaretLeftIcon,
   CaretRight as CaretRightIcon,
+  CaretUpDown as CaretUpDownIcon,
   ChartBar as ChartBarIcon,
   ChatCircle as ChatCircleIcon,
   Check as CheckIcon,
@@ -106,6 +107,7 @@ export const CalendarDots = createIcon(CalendarDotsIcon);
 export const CaretDown = createIcon(CaretDownIcon);
 export const CaretLeft = createIcon(CaretLeftIcon);
 export const CaretRight = createIcon(CaretRightIcon);
+export const CaretUpDown = createIcon(CaretUpDownIcon);
 export const ChartBar = createIcon(ChartBarIcon);
 export const ChatCircle = createIcon(ChatCircleIcon);
 export const Check = createIcon(CheckIcon);

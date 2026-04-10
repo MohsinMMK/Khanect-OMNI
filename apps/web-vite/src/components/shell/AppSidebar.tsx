@@ -22,7 +22,7 @@ import {
   Gear,
   Bell,
   SignOut,
-  CaretDown,
+  CaretUpDown,
 } from "@/components/icons/phosphor";
 import {
   Select,
@@ -269,7 +269,7 @@ export function AppSidebar({ config, title: _title, persona }: AppSidebarProps) 
                               {config.account.email}
                             </span>
                           </div>
-                          <CaretDown className="ml-auto text-muted-foreground shrink-0" />
+                          <CaretUpDown className="ml-auto text-muted-foreground shrink-0" />
                         </>
                       )}
                     </SidebarMenuButton>
