@@ -24,6 +24,7 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
+  Command,
   CommandDialog,
   CommandEmpty,
   CommandGroup,
@@ -190,6 +191,11 @@ export function AppSidebar({ config, title: _title, persona }: AppSidebarProps) 
                           render={<Link to={item.to} />}
                           isActive={isActive}
                           tooltip={item.label}
+                          size="md"
+                          className={cn(
+                            "transition-colors",
+                            !isActive && "text-muted-foreground hover:text-foreground"
+                          )}
                         >
                           <Icon weight={isActive ? "fill" : "regular"} />
                           <span>{item.label}</span>
@@ -224,43 +230,45 @@ export function AppSidebar({ config, title: _title, persona }: AppSidebarProps) 
 
       {/* Command Palette Dialog */}
       <CommandDialog open={commandOpen} onOpenChange={setCommandOpen}>
-        <CommandInput placeholder="Type a command or search..." />
-        <CommandList>
-          <CommandEmpty>No results found.</CommandEmpty>
-          {config.groups.map((group) => (
-            <CommandGroup key={group.label} heading={group.label}>
-              {group.items.map((item) => {
-                const Icon = item.icon;
-                return (
-                  <CommandItem
-                    key={item.to}
-                    onSelect={() => handleCommandSelect(item.to)}
-                  >
-                    <Icon className="size-4" />
-                    <span>{item.label}</span>
-                    {item.shortcut && (
-                      <CommandShortcut>{item.shortcut}</CommandShortcut>
-                    )}
-                  </CommandItem>
-                );
-              })}
-            </CommandGroup>
-          ))}
-          <CommandSeparator />
-          <CommandGroup heading="Personas">
-            {personas.map((p) => (
-              <CommandItem
-                key={p.value}
-                onSelect={() => {
-                  setCommandOpen(false);
-                  navigate({ to: p.path as any });
-                }}
-              >
-                <span>Switch to {p.label}</span>
-              </CommandItem>
+        <Command>
+          <CommandInput placeholder="Type a command or search..." />
+          <CommandList>
+            <CommandEmpty>No results found.</CommandEmpty>
+            {config.groups.map((group) => (
+              <CommandGroup key={group.label} heading={group.label}>
+                {group.items.map((item) => {
+                  const Icon = item.icon;
+                  return (
+                    <CommandItem
+                      key={item.to}
+                      onSelect={() => handleCommandSelect(item.to)}
+                    >
+                      <Icon className="size-4" />
+                      <span>{item.label}</span>
+                      {item.shortcut && (
+                        <CommandShortcut>{item.shortcut}</CommandShortcut>
+                      )}
+                    </CommandItem>
+                  );
+                })}
+              </CommandGroup>
             ))}
-          </CommandGroup>
-        </CommandList>
+            <CommandSeparator />
+            <CommandGroup heading="Personas">
+              {personas.map((p) => (
+                <CommandItem
+                  key={p.value}
+                  onSelect={() => {
+                    setCommandOpen(false);
+                    navigate({ to: p.path as any });
+                  }}
+                >
+                  <span>Switch to {p.label}</span>
+                </CommandItem>
+              ))}
+            </CommandGroup>
+          </CommandList>
+        </Command>
       </CommandDialog>
     </>
   );

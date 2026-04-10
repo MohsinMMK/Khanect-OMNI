@@ -3,7 +3,16 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { useState } from "react";
-import { Moon, Sun } from "@phosphor-icons/react";
+import {
+  User,
+  Gear,
+  Palette,
+  Bell,
+  Clock,
+  Code,
+  Sparkle,
+  Check,
+} from "@/components/icons/phosphor";
 import {
   Alert,
   AlertDescription,
@@ -13,9 +22,6 @@ import {
   CardHeader,
   CardTitle,
   CardDescription,
-  Label,
-  Separator,
-  Switch,
   cn,
 } from "@khanect/ui";
 import { useAppForm } from "../components/forms/form-hook";
@@ -25,28 +31,122 @@ import { updateProfileServerFn, getProfileServerFn } from "../lib/server-fns/set
 import { useTheme, type AccentColor } from "../lib/theme";
 
 export const Route = createFileRoute("/_authenticated/_admin/settings")({
-  // Note: Data fetching moved to component (client-only) to avoid SSR auth issues
   loader: async () => {
     return null;
   },
   component: SettingsPage,
 });
 
-const ACCENT_COLORS: { value: AccentColor; label: string; color: string }[] = [
-  { value: "emerald", label: "Emerald", color: "oklch(0.508 0.118 165.612)" },
-  { value: "sky", label: "Sky", color: "oklch(0.539 0.128 234.462)" },
-  { value: "teal", label: "Teal", color: "oklch(0.511 0.096 186.391)" },
+// Extended accent colors to match mockup
+type ExtendedAccentColor = AccentColor | "blue" | "green" | "purple" | "orange";
+
+const ACCENT_COLORS: { value: ExtendedAccentColor; label: string; color: string }[] = [
+  { value: "blue", label: "Blue", color: "oklch(0.546 0.245 262.881)" },
+  { value: "green", label: "Green", color: "oklch(0.527 0.245 142.1)" },
+  { value: "purple", label: "Purple", color: "oklch(0.558 0.245 292.7)" },
+  { value: "orange", label: "Orange", color: "oklch(0.646 0.222 55.1)" },
+];
+
+const SETTINGS_NAV = [
+  { id: "account", label: "Account", icon: User },
+  { id: "general", label: "General", icon: Gear },
+  { id: "appearance", label: "Appearance", icon: Palette },
+  { id: "notifications", label: "Notifications", icon: Bell },
+  { id: "reminders", label: "Reminders", icon: Clock },
+  { id: "integrations", label: "Integrations", icon: Code },
+  { id: "upgrade", label: "Upgrade to Pro", icon: Sparkle, highlight: true },
+];
+
+const FONT_STYLES = [
+  { id: "sans", label: "Default", preview: "Ag" },
+  { id: "rounded", label: "Rounded", preview: "Ag" },
+  { id: "serif", label: "Serif", preview: "Ag" },
 ];
 
 function SettingsPage() {
+  const [activeTab, setActiveTab] = useState("appearance");
   const { data: profile, isLoading } = useQuery({
     queryKey: ["profile"],
     queryFn: () => getProfileServerFn(),
     enabled: typeof window !== "undefined",
   });
-  const [saved, setSaved] = useState(false);
-  const { accent, setAccent, isDark, toggleDark } = useTheme();
 
+  if (isLoading || !profile) {
+    return (
+      <div className="flex gap-6 p-4">
+        <aside className="w-64 shrink-0">
+          <div className="h-96 rounded-lg bg-muted animate-pulse" />
+        </aside>
+        <main className="flex-1 max-w-2xl">
+          <div className="h-96 rounded-lg bg-muted animate-pulse" />
+        </main>
+      </div>
+    );
+  }
+
+  return (
+    <div className="flex gap-6 p-4">
+      {/* Left sidebar - settings navigation */}
+      <aside className="w-64 shrink-0">
+        <div className="mb-4">
+          <h2 className="text-lg font-semibold">Settings</h2>
+        </div>
+        <nav className="space-y-1" role="tablist">
+          {SETTINGS_NAV.map((item) => {
+            const Icon = item.icon;
+            const isActive = activeTab === item.id;
+            return (
+              <button
+                key={item.id}
+                onClick={() => setActiveTab(item.id)}
+                className={cn(
+                  "w-full flex items-center gap-3 px-3 py-2 rounded-md text-sm font-medium transition-colors",
+                  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                  isActive
+                    ? "bg-muted text-foreground"
+                    : "text-muted-foreground hover:bg-muted/50 hover:text-foreground",
+                  item.highlight && !isActive && "text-amber-500"
+                )}
+                role="tab"
+                aria-selected={isActive}
+                aria-controls={`${item.id}-panel`}
+              >
+                <Icon className="size-4" />
+                <span className="text-sm">{item.label}</span>
+              </button>
+            );
+          })}
+        </nav>
+      </aside>
+
+      {/* Right content */}
+      <main className="flex-1 max-w-2xl">
+        {activeTab === "account" && <AccountSettings profile={profile} />}
+        {activeTab === "appearance" && <AppearanceSettings />}
+        {activeTab === "general" && (
+          <PlaceholderSettings title="General" description="General application settings" />
+        )}
+        {activeTab === "notifications" && (
+          <PlaceholderSettings title="Notifications" description="Manage your notification preferences" />
+        )}
+        {activeTab === "reminders" && (
+          <PlaceholderSettings title="Reminders" description="Configure reminder settings" />
+        )}
+        {activeTab === "integrations" && (
+          <PlaceholderSettings title="Integrations" description="Manage third-party integrations" />
+        )}
+        {activeTab === "upgrade" && (
+          <PlaceholderSettings title="Upgrade to Pro" description="Unlock premium features" />
+        )}
+      </main>
+    </div>
+  );
+}
+
+// Account Settings Section
+function AccountSettings({ profile }: { profile: { fullName: string; email?: string } }) {
+  const [saved, setSaved] = useState(false);
+  
   const mutation = useMutation({
     mutationFn: (data: unknown) => updateProfileServerFn({ data }),
     onSuccess: () => {
@@ -55,10 +155,9 @@ function SettingsPage() {
     },
   });
 
-  // All hooks before any early return (Rules of Hooks)
   const form = useAppForm({
     defaultValues: {
-      fullName: profile?.fullName ?? "",
+      fullName: profile.fullName ?? "",
     },
     validators: {
       onChange: UpdateProfileInputSchema,
@@ -68,47 +167,28 @@ function SettingsPage() {
     },
   });
 
-  if (isLoading || !profile) {
-    return (
-      <div className="max-w-2xl space-y-6 p-4">
-        <div>
-          <h1 className="text-2xl font-semibold">Settings</h1>
-          <p className="text-sm text-muted-foreground">Manage your account and preferences</p>
-        </div>
-        <Card className="border border-border/70 py-0">
-          <CardContent className="py-12">
-            <div className="flex flex-col items-center justify-center text-center">
-              <h3 className="text-lg font-semibold">Loading...</h3>
-            </div>
-          </CardContent>
-        </Card>
-      </div>
-    );
-  }
-
   return (
-    <div className="max-w-2xl space-y-6 p-4">
+    <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-semibold">Settings</h1>
-        <p className="text-sm text-muted-foreground">Manage your account and preferences</p>
+        <h1 className="text-2xl font-semibold">Account</h1>
+        <p className="text-sm text-muted-foreground">Manage your account settings and profile</p>
       </div>
 
-      {/* Account Settings Card */}
-      <Card className="border border-border/70 py-0">
+      <Card>
         <CardHeader>
-          <CardTitle>Account Settings</CardTitle>
-          <CardDescription>Update the profile information shown across the web app.</CardDescription>
+          <CardTitle>Profile Information</CardTitle>
+          <CardDescription>Update your profile details</CardDescription>
         </CardHeader>
-        <CardContent>
+        <CardContent className="space-y-4">
           {mutation.error && (
-            <Alert variant="destructive" className="mb-4">
+            <Alert variant="destructive">
               <AlertTitle>Update failed</AlertTitle>
               <AlertDescription>{mutation.error.message}</AlertDescription>
             </Alert>
           )}
 
           {saved && (
-            <Alert className="mb-4">
+            <Alert>
               <AlertTitle>Saved</AlertTitle>
               <AlertDescription>Profile updated successfully.</AlertDescription>
             </Alert>
@@ -123,7 +203,7 @@ function SettingsPage() {
           >
             <FieldGroup>
               <form.AppField name="fullName">
-                {(field) => <field.TextField label="Name" placeholder="Enter your full name" />}
+                {(field) => <field.TextField label="Full Name" placeholder="Enter your full name" />}
               </form.AppField>
             </FieldGroup>
 
@@ -133,74 +213,208 @@ function SettingsPage() {
           </form>
         </CardContent>
       </Card>
+    </div>
+  );
+}
 
-      {/* Appearance Card */}
-      <Card className="border border-border/70 py-0">
+// Appearance Settings Section
+function AppearanceSettings() {
+  const { accent, setAccent, isDark, toggleDark } = useTheme();
+  const [selectedFont, setSelectedFont] = useState("sans");
+
+  // Map accent to closest available
+  const currentAccent = ACCENT_COLORS.find(c => c.value === accent)?.value || "blue";
+
+  return (
+    <div className="space-y-6">
+      <div>
+        <h1 className="text-2xl font-semibold">Appearance</h1>
+        <p className="text-sm text-muted-foreground">Customize your UI theme and preferences</p>
+      </div>
+
+      <Card>
         <CardHeader>
-          <CardTitle>Appearance</CardTitle>
-          <CardDescription>Customize your interface theme and preferences</CardDescription>
+          <CardTitle>Theme</CardTitle>
+          <CardDescription>Choose your preferred theme</CardDescription>
         </CardHeader>
-        <CardContent className="space-y-6">
-          {/* Dark Mode Toggle */}
-          <div className="flex items-center justify-between gap-4">
-            <div className="space-y-0.5">
-              <div className="flex items-center gap-2">
-                {isDark ? (
-                  <Moon className="size-4 text-muted-foreground" weight="fill" />
-                ) : (
-                  <Sun className="size-4 text-muted-foreground" weight="fill" />
-                )}
-                <Label htmlFor="dark-mode">Dark Mode</Label>
-              </div>
-              <p className="text-sm text-muted-foreground">Toggle between light and dark interface</p>
-            </div>
-            <Switch
-              id="dark-mode"
-              checked={isDark}
-              onCheckedChange={toggleDark}
-              aria-label="Toggle dark mode"
+        <CardContent>
+          <div className="grid grid-cols-3 gap-4">
+            <ThemeCard
+              theme="light"
+              label="Light"
+              isSelected={!isDark}
+              onClick={() => isDark && toggleDark()}
+            />
+            <ThemeCard
+              theme="dark"
+              label="Dark"
+              isSelected={isDark}
+              onClick={() => !isDark && toggleDark()}
+            />
+            <ThemeCard
+              theme="system"
+              label="System"
+              isSelected={false}
+              onClick={() => toggleDark()}
             />
           </div>
+        </CardContent>
+      </Card>
 
-          <Separator />
+      <Card>
+        <CardHeader>
+          <CardTitle>Accent Color</CardTitle>
+          <CardDescription>Choose your preferred accent color</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <div className="flex gap-3">
+            {ACCENT_COLORS.map((color) => (
+              <button
+                key={color.value}
+                onClick={() => setAccent(color.value as AccentColor)}
+                className={cn(
+                  "size-10 rounded-full border-2 transition-all",
+                  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                  currentAccent === color.value
+                    ? "border-primary ring-2 ring-primary ring-offset-2 ring-offset-background"
+                    : "border-transparent hover:scale-110"
+                )}
+                style={{ backgroundColor: color.color }}
+                aria-label={`Select ${color.label} accent color`}
+                title={color.label}
+              />
+            ))}
+          </div>
+        </CardContent>
+      </Card>
 
-          {/* Accent Color Selector */}
-          <div className="space-y-3">
-            <Label>Accent Color</Label>
-            <p className="text-sm text-muted-foreground">Choose your preferred accent color theme</p>
-            <div
-              className="grid grid-cols-3 gap-3"
-              role="radiogroup"
-              aria-label="Select accent color theme"
-            >
-              {ACCENT_COLORS.map((theme) => {
-                const isSelected = accent === theme.value;
-                return (
-                  <button
-                    key={theme.value}
-                    type="button"
-                    onClick={() => setAccent(theme.value)}
-                    className={cn(
-                      "flex flex-col items-center gap-2 rounded-lg border py-3 px-4 transition-all",
-                      "hover:bg-muted/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-                      isSelected
-                        ? "border-primary bg-primary/5 ring-1 ring-primary"
-                        : "border-border bg-card"
-                    )}
-                    role="radio"
-                    aria-checked={isSelected}
-                    aria-label={`Select ${theme.label} theme`}
-                  >
-                    <div
-                      className="size-8 rounded-full"
-                      style={{ backgroundColor: theme.color }}
-                      aria-hidden="true"
-                    />
-                    <span className="text-sm font-medium">{theme.label}</span>
-                  </button>
-                );
-              })}
+      <Card>
+        <CardHeader>
+          <CardTitle>Font Style</CardTitle>
+          <CardDescription>Choose your preferred font style</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <div className="flex gap-4">
+            {FONT_STYLES.map((font) => (
+              <button
+                key={font.id}
+                onClick={() => setSelectedFont(font.id)}
+                className={cn(
+                  "flex flex-col items-center gap-2 px-6 py-4 rounded-lg border-2 transition-all",
+                  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                  selectedFont === font.id
+                    ? "border-primary bg-primary/5"
+                    : "border-border bg-card hover:border-muted-foreground/50"
+                )}
+              >
+                <span
+                  className="text-2xl font-medium"
+                  style={{
+                    fontFamily:
+                      font.id === "sans"
+                        ? "system-ui, sans-serif"
+                        : font.id === "rounded"
+                        ? "system-ui, sans-serif"
+                        : "Georgia, serif",
+                    fontWeight: font.id === "rounded" ? 500 : 400,
+                  }}
+                >
+                  {font.preview}
+                </span>
+                <span className="text-xs text-muted-foreground">{font.label}</span>
+              </button>
+            ))}
+          </div>
+        </CardContent>
+      </Card>
+    </div>
+  );
+}
+
+// Theme Card Component
+function ThemeCard({
+  theme,
+  label,
+  isSelected,
+  onClick,
+}: {
+  theme: "light" | "dark" | "system";
+  label: string;
+  isSelected: boolean;
+  onClick: () => void;
+}) {
+  return (
+    <button
+      onClick={onClick}
+      className={cn(
+        "relative rounded-lg border-2 p-3 text-left transition-all",
+        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+        isSelected
+          ? "border-primary bg-primary/5"
+          : "border-border bg-card hover:border-muted-foreground/50"
+      )}
+    >
+      {/* Theme preview */}
+      <div
+        className={cn(
+          "aspect-video rounded-md mb-3 border",
+          theme === "light" && "bg-white border-gray-200",
+          theme === "dark" && "bg-slate-900 border-slate-800",
+          theme === "system" && "bg-gradient-to-r from-white to-slate-900 border-gray-300"
+        )}
+      >
+        {/* Mock content lines */}
+        <div className="p-2 space-y-1.5">
+          <div
+            className={cn(
+              "h-1.5 rounded w-3/4",
+              theme === "light" && "bg-gray-200",
+              theme === "dark" && "bg-slate-800",
+              theme === "system" && "bg-gray-300"
+            )}
+          />
+          <div
+            className={cn(
+              "h-1.5 rounded w-1/2",
+              theme === "light" && "bg-gray-200",
+              theme === "dark" && "bg-slate-800",
+              theme === "system" && "bg-gray-300"
+            )}
+          />
+        </div>
+      </div>
+
+      <div className="flex items-center justify-between">
+        <span className="text-sm font-medium">{label}</span>
+        {isSelected && <Check className="size-4 text-primary" />}
+      </div>
+    </button>
+  );
+}
+
+// Placeholder for other settings sections
+function PlaceholderSettings({ title, description }: { title: string; description: string }) {
+  return (
+    <div className="space-y-6">
+      <div>
+        <h1 className="text-2xl font-semibold">{title}</h1>
+        <p className="text-sm text-muted-foreground">{description}</p>
+      </div>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>Coming Soon</CardTitle>
+          <CardDescription>This section is under development</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <div className="flex flex-col items-center justify-center py-12 text-center">
+            <div className="size-12 rounded-full bg-muted flex items-center justify-center mb-4">
+              <Gear className="size-6 text-muted-foreground" />
             </div>
+            <h3 className="text-lg font-medium">Work in Progress</h3>
+            <p className="text-sm text-muted-foreground mt-1">
+              This settings section will be available soon.
+            </p>
           </div>
         </CardContent>
       </Card>
