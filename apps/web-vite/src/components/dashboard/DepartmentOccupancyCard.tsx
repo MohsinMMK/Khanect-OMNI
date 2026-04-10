@@ -80,7 +80,7 @@ export function DepartmentOccupancyCard({
   }, [departments, view]);
 
   return (
-    <Card className="h-full overflow-hidden border-transparent ring-0 bg-background/80 shadow-[0_0_24px_rgba(15,23,42,0.08)] backdrop-blur-sm">
+    <Card className="h-full overflow-hidden border-transparent ring-0 bg-background/80 shadow-[0_0_16px_rgba(15,23,42,0.05)] backdrop-blur-sm">
       <CardHeader className="shrink-0 flex flex-row items-center justify-between pb-3">
         <CardTitle className="text-base font-semibold">Department Occupancy</CardTitle>
         <Select value={view} onValueChange={(v) => setView(v as ViewOption)}>
@@ -95,8 +95,8 @@ export function DepartmentOccupancyCard({
           </SelectContent>
         </Select>
       </CardHeader>
-      <CardContent className="flex h-full min-h-0 flex-col gap-3">
-        <div className="flex min-h-0 flex-[0.95] items-center rounded-2xl bg-muted/20 px-3 py-3 backdrop-blur-sm">
+      <CardContent className="flex h-full min-h-0 flex-col gap-2 pt-0 pb-2">
+        <div className="flex min-h-0 flex-[0.6] items-center px-3">
           <div className="mx-auto h-full w-full max-w-[290px]">
             <svg
               viewBox="0 0 320 190"
@@ -127,7 +127,7 @@ export function DepartmentOccupancyCard({
           </div>
         </div>
 
-        <div className="flex min-h-0 flex-1 flex-col gap-3">
+        <div className="flex min-h-0 flex-1 flex-col gap-2">
           <div className="flex items-center justify-between">
             <h3 className="text-sm font-semibold uppercase tracking-[0.16em] text-muted-foreground">
               Departments
@@ -139,7 +139,7 @@ export function DepartmentOccupancyCard({
             {filteredDepartments.map((department) => (
               <div
                 key={department.name}
-                className="flex min-h-0 items-center rounded-2xl bg-muted/20 px-3 py-2 backdrop-blur-sm"
+                className="flex min-h-0 items-center rounded-2xl border border-dashed border-border/60 bg-muted/20 px-3 py-2 backdrop-blur-sm"
               >
                 <div className="flex w-full items-start justify-between gap-3">
                   <div className="space-y-0.5">

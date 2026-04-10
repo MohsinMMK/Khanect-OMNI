@@ -61,7 +61,7 @@ export function DepartmentRevenueCard({ data }: DepartmentRevenueCardProps) {
   const radiusStep = (maxRadius - minRadius) / (sorted.length - 1);
 
   return (
-    <Card className="h-full overflow-hidden border-transparent ring-0 bg-background/80 shadow-[0_0_24px_rgba(15,23,42,0.08)] backdrop-blur-sm">
+    <Card className="h-full overflow-hidden border-transparent ring-0 bg-background/80 shadow-[0_0_16px_rgba(15,23,42,0.05)] backdrop-blur-sm">
       <CardHeader className="shrink-0 flex flex-row items-center justify-between pb-3">
         <CardTitle className="text-base font-semibold">Revenue by Dept.</CardTitle>
         <Select value={period} onValueChange={(v) => setPeriod(v as PeriodOption)}>

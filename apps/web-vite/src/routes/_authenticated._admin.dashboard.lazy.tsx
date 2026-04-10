@@ -78,7 +78,7 @@ const DEPARTMENT_REVENUE = [
 ] satisfies DepartmentRevenueDatum[];
 
 const dashboardCardClassName =
-  "border-transparent ring-0 bg-background/80 shadow-[0_0_24px_rgba(15,23,42,0.08)] backdrop-blur-sm";
+  "border-transparent ring-0 bg-background/80 shadow-[0_0_16px_rgba(15,23,42,0.05)] backdrop-blur-sm";
 
 function DashboardPage() {
   // Use useQuery with enabled: false during SSR to prevent auth errors

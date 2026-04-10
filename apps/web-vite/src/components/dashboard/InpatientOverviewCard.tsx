@@ -395,7 +395,7 @@ export function InpatientOverviewCard({ data }: InpatientOverviewCardProps) {
 
   return (
     <>
-      <Card className="h-full overflow-hidden border-transparent ring-0 bg-gradient-to-br from-background/82 via-muted/35 to-muted/50 shadow-[0_0_24px_rgba(15,23,42,0.08)] backdrop-blur-sm">
+      <Card className="h-full overflow-hidden border-transparent ring-0 bg-background/80 shadow-[0_0_16px_rgba(15,23,42,0.05)] backdrop-blur-sm">
         <CardHeader className="shrink-0 flex flex-col gap-2.5 pb-4 sm:flex-row sm:items-start sm:justify-between">
           <div className="space-y-1.5">
             <CardTitle className="text-lg font-semibold">Inpatient Trend</CardTitle>
