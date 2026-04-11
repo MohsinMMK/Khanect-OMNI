@@ -10,7 +10,7 @@ const webRuntime = createWebRuntime();
 // Valibot schema for UUID validation
 const UuidSchema = v.pipe(v.string(), v.uuid());
 
-export const Route = createFileRoute("/_authenticated/_provider/provider/patients/$id")({
+export const Route = createFileRoute("/_authenticated/_provider/provider_/patients_/$id")({
   parseParams: (params) => {
     // Validate $id param with Valibot UUID schema
     const result = v.safeParse(UuidSchema, (params as { id: string }).id);

@@ -17,7 +17,7 @@ function getWeekWindow() {
   return { from: weekStart.toISOString(), to: weekEnd.toISOString() };
 }
 
-export const Route = createFileRoute("/_authenticated/_provider/provider/schedule")({
+export const Route = createFileRoute("/_authenticated/_provider/provider_/schedule")({
   loader: async ({ context }) => {
     // Per D-08: prefetch via queryClient.ensureQueryData
     const window = getWeekWindow();

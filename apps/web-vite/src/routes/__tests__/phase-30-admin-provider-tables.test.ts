@@ -9,9 +9,9 @@ describe("phase 30 admin/provider table wave", () => {
   it("keeps patient table screens responsive and table-driven", () => {
     const patientsTable = read("../../components/tables/patients-table.tsx");
     const adminPatientsRoute = read("../_authenticated._admin.patients.tsx");
-    const providerPatientsRoute = read("../_authenticated._provider.provider.patients.tsx");
+    const providerPatientsRoute = read("../_authenticated._provider.provider_.patients.tsx");
     const adminPatientsLazy = read("../_authenticated._admin.patients.lazy.tsx");
-    const providerPatientsLazy = read("../_authenticated._provider.provider.patients.lazy.tsx");
+    const providerPatientsLazy = read("../_authenticated._provider.provider_.patients.lazy.tsx");
 
     expect(patientsTable).toContain("useReactTable");
     expect(patientsTable).toContain("useVirtualizer");

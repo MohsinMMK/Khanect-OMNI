@@ -5,7 +5,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@khan
 import { Input } from "@khanect/ui";
 import { Field, FieldGroup, FieldLabel } from "../components/forms/field";
 
-export const Route = createLazyFileRoute("/_authenticated/_provider/provider/settings")({
+export const Route = createLazyFileRoute("/_authenticated/_provider/provider_/settings")({
   component: ProviderSettingsPage,
   pendingComponent: ContentSkeleton,
 });

@@ -11,7 +11,7 @@ const defaultPatientTableInput = {
   offset: 0,
 };
 
-export const Route = createFileRoute("/_authenticated/_provider/provider/patients")({
+export const Route = createFileRoute("/_authenticated/_provider/provider_/patients")({
   loader: async ({ context }) => {
     // Per D-08: prefetch via queryClient.ensureQueryData
     await context.queryClient.ensureQueryData(

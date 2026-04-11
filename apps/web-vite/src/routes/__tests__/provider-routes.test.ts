@@ -33,7 +33,7 @@ describe("provider route source contracts", () => {
   });
 
   it("provider schedule reuses the shared calendar surface in provider mode", () => {
-    const source = readRouteSource("_authenticated._provider.provider.schedule.lazy.tsx");
+    const source = readRouteSource("_authenticated._provider.provider_.schedule.lazy.tsx");
 
     expect(source).toContain("SchedulePageContent");
     expect(source).toContain('surface="provider"');
@@ -41,8 +41,20 @@ describe("provider route source contracts", () => {
     expect(source).not.toContain("No appointments this week");
   });
 
+  it("provider schedule route is not nested under the provider dashboard page", () => {
+    const routeTree = readFileSync(
+      path.resolve(__dirname, "..", "..", "routeTree.gen.ts"),
+      "utf8",
+    );
+
+    expect(routeTree).toContain("AuthenticatedProviderProviderScheduleRoute");
+    expect(routeTree).not.toMatch(
+      /AuthenticatedProviderProviderScheduleRoute[\s\S]*?getParentRoute:\s*\(\)\s*=>\s*AuthenticatedProviderProviderRoute/,
+    );
+  });
+
   it("provider patient detail route validates params with Valibot UUID parsing", () => {
-    const source = readRouteSource("_authenticated._provider.provider.patients.$id.tsx");
+    const source = readRouteSource("_authenticated._provider.provider_.patients_.$id.tsx");
 
     expect(source).toContain("v.uuid()");
     expect(source).toContain("safeParse");

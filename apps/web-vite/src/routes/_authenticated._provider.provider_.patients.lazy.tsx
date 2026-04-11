@@ -28,7 +28,7 @@ function enhancePatientData(patients: Patient[]): PatientWithDetail[] {
   }));
 }
 
-export const Route = createLazyFileRoute("/_authenticated/_provider/provider/patients")({
+export const Route = createLazyFileRoute("/_authenticated/_provider/provider_/patients")({
   component: ProviderPatientsPage,
 });
 

@@ -8,7 +8,7 @@ import { Card, CardContent } from "@khanect/ui";
 
 const webRuntime = createWebRuntime();
 
-export const Route = createLazyFileRoute("/_authenticated/_provider/provider/patients/$id")({
+export const Route = createLazyFileRoute("/_authenticated/_provider/provider_/patients_/$id")({
   component: ProviderPatientDetailPage,
   pendingComponent: ContentSkeleton,
 });

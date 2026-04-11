@@ -50,10 +50,10 @@ export const ROUTE_LABELS: Record<string, string> = {
 
   // Provider routes
   "/_authenticated/_provider/provider": "Dashboard",
-  "/_authenticated/_provider/provider/patients": "My Patients",
-  "/_authenticated/_provider/provider/patients/$id": "Patient Details",
-  "/_authenticated/_provider/provider/schedule": "Schedule",
-  "/_authenticated/_provider/provider/settings": "Settings",
+  "/_authenticated/_provider/provider_/patients": "My Patients",
+  "/_authenticated/_provider/provider_/patients_/$id": "Patient Details",
+  "/_authenticated/_provider/provider_/schedule": "Schedule",
+  "/_authenticated/_provider/provider_/settings": "Settings",
 
   // Facilities routes
   "/_authenticated/_facilities/facilities": "Jobs",

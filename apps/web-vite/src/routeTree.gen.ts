@@ -46,9 +46,9 @@ import { Route as AuthenticatedAdminApiDocsRouteImport } from './routes/_authent
 import { Route as AuthenticatedAdminAiAssistantRouteImport } from './routes/_authenticated._admin.ai-assistant'
 import { Route as AuthConsentIdRouteImport } from './routes/_auth.consent.$id'
 import { Route as PlatformPlatformHospitalsIdRouteImport } from './routes/_platform.platform.hospitals.$id'
-import { Route as AuthenticatedProviderProviderSettingsRouteImport } from './routes/_authenticated._provider.provider.settings'
-import { Route as AuthenticatedProviderProviderScheduleRouteImport } from './routes/_authenticated._provider.provider.schedule'
-import { Route as AuthenticatedProviderProviderPatientsRouteImport } from './routes/_authenticated._provider.provider.patients'
+import { Route as AuthenticatedProviderProviderSettingsRouteImport } from './routes/_authenticated._provider.provider_.settings'
+import { Route as AuthenticatedProviderProviderScheduleRouteImport } from './routes/_authenticated._provider.provider_.schedule'
+import { Route as AuthenticatedProviderProviderPatientsRouteImport } from './routes/_authenticated._provider.provider_.patients'
 import { Route as AuthenticatedFulfillmentFulfillmentSettingsRouteImport } from './routes/_authenticated._fulfillment.fulfillment.settings'
 import { Route as AuthenticatedFulfillmentFulfillmentScheduleRouteImport } from './routes/_authenticated._fulfillment.fulfillment.schedule'
 import { Route as AuthenticatedFacilitiesFacilitiesSettingsRouteImport } from './routes/_authenticated._facilities.facilities.settings'
@@ -58,7 +58,7 @@ import { Route as AuthenticatedFacilitiesFacilitiesHistoryRouteImport } from './
 import { Route as AuthenticatedFacilitiesFacilitiesAlertsRouteImport } from './routes/_authenticated._facilities.facilities.alerts'
 import { Route as AuthenticatedAdminPatientsNewRouteImport } from './routes/_authenticated._admin.patients.new'
 import { Route as AuthenticatedAdminPatientsIdRouteImport } from './routes/_authenticated._admin.patients.$id'
-import { Route as AuthenticatedProviderProviderPatientsIdRouteImport } from './routes/_authenticated._provider.provider.patients.$id'
+import { Route as AuthenticatedProviderProviderPatientsIdRouteImport } from './routes/_authenticated._provider.provider_.patients_.$id'
 
 const PlatformRoute = PlatformRouteImport.update({
   id: '/_platform',
@@ -330,31 +330,31 @@ const PlatformPlatformHospitalsIdRoute =
   )
 const AuthenticatedProviderProviderSettingsRoute =
   AuthenticatedProviderProviderSettingsRouteImport.update({
-    id: '/settings',
-    path: '/settings',
-    getParentRoute: () => AuthenticatedProviderProviderRoute,
+    id: '/provider_/settings',
+    path: '/provider/settings',
+    getParentRoute: () => AuthenticatedProviderRoute,
   } as any).lazy(() =>
-    import('./routes/_authenticated._provider.provider.settings.lazy').then(
+    import('./routes/_authenticated._provider.provider_.settings.lazy').then(
       (d) => d.Route,
     ),
   )
 const AuthenticatedProviderProviderScheduleRoute =
   AuthenticatedProviderProviderScheduleRouteImport.update({
-    id: '/schedule',
-    path: '/schedule',
-    getParentRoute: () => AuthenticatedProviderProviderRoute,
+    id: '/provider_/schedule',
+    path: '/provider/schedule',
+    getParentRoute: () => AuthenticatedProviderRoute,
   } as any).lazy(() =>
-    import('./routes/_authenticated._provider.provider.schedule.lazy').then(
+    import('./routes/_authenticated._provider.provider_.schedule.lazy').then(
       (d) => d.Route,
     ),
   )
 const AuthenticatedProviderProviderPatientsRoute =
   AuthenticatedProviderProviderPatientsRouteImport.update({
-    id: '/patients',
-    path: '/patients',
-    getParentRoute: () => AuthenticatedProviderProviderRoute,
+    id: '/provider_/patients',
+    path: '/provider/patients',
+    getParentRoute: () => AuthenticatedProviderRoute,
   } as any).lazy(() =>
-    import('./routes/_authenticated._provider.provider.patients.lazy').then(
+    import('./routes/_authenticated._provider.provider_.patients.lazy').then(
       (d) => d.Route,
     ),
   )
@@ -446,11 +446,11 @@ const AuthenticatedAdminPatientsIdRoute =
   )
 const AuthenticatedProviderProviderPatientsIdRoute =
   AuthenticatedProviderProviderPatientsIdRouteImport.update({
-    id: '/$id',
-    path: '/$id',
-    getParentRoute: () => AuthenticatedProviderProviderPatientsRoute,
+    id: '/provider_/patients_/$id',
+    path: '/provider/patients/$id',
+    getParentRoute: () => AuthenticatedProviderRoute,
   } as any).lazy(() =>
-    import('./routes/_authenticated._provider.provider.patients.$id.lazy').then(
+    import('./routes/_authenticated._provider.provider_.patients_.$id.lazy').then(
       (d) => d.Route,
     ),
   )
@@ -480,7 +480,7 @@ export interface FileRoutesByFullPath {
   '/fulfillment': typeof AuthenticatedFulfillmentFulfillmentRouteWithChildren
   '/inventory': typeof AuthenticatedFulfillmentInventoryRoute
   '/queue': typeof AuthenticatedFulfillmentQueueRoute
-  '/provider': typeof AuthenticatedProviderProviderRouteWithChildren
+  '/provider': typeof AuthenticatedProviderProviderRoute
   '/platform/hospitals': typeof PlatformPlatformHospitalsRouteWithChildren
   '/platform/settings': typeof PlatformPlatformSettingsRoute
   '/platform/users': typeof PlatformPlatformUsersRoute
@@ -494,7 +494,7 @@ export interface FileRoutesByFullPath {
   '/facilities/settings': typeof AuthenticatedFacilitiesFacilitiesSettingsRoute
   '/fulfillment/schedule': typeof AuthenticatedFulfillmentFulfillmentScheduleRoute
   '/fulfillment/settings': typeof AuthenticatedFulfillmentFulfillmentSettingsRoute
-  '/provider/patients': typeof AuthenticatedProviderProviderPatientsRouteWithChildren
+  '/provider/patients': typeof AuthenticatedProviderProviderPatientsRoute
   '/provider/schedule': typeof AuthenticatedProviderProviderScheduleRoute
   '/provider/settings': typeof AuthenticatedProviderProviderSettingsRoute
   '/platform/hospitals/$id': typeof PlatformPlatformHospitalsIdRoute
@@ -524,7 +524,7 @@ export interface FileRoutesByTo {
   '/fulfillment': typeof AuthenticatedFulfillmentFulfillmentRouteWithChildren
   '/inventory': typeof AuthenticatedFulfillmentInventoryRoute
   '/queue': typeof AuthenticatedFulfillmentQueueRoute
-  '/provider': typeof AuthenticatedProviderProviderRouteWithChildren
+  '/provider': typeof AuthenticatedProviderProviderRoute
   '/platform/hospitals': typeof PlatformPlatformHospitalsRouteWithChildren
   '/platform/settings': typeof PlatformPlatformSettingsRoute
   '/platform/users': typeof PlatformPlatformUsersRoute
@@ -538,7 +538,7 @@ export interface FileRoutesByTo {
   '/facilities/settings': typeof AuthenticatedFacilitiesFacilitiesSettingsRoute
   '/fulfillment/schedule': typeof AuthenticatedFulfillmentFulfillmentScheduleRoute
   '/fulfillment/settings': typeof AuthenticatedFulfillmentFulfillmentSettingsRoute
-  '/provider/patients': typeof AuthenticatedProviderProviderPatientsRouteWithChildren
+  '/provider/patients': typeof AuthenticatedProviderProviderPatientsRoute
   '/provider/schedule': typeof AuthenticatedProviderProviderScheduleRoute
   '/provider/settings': typeof AuthenticatedProviderProviderSettingsRoute
   '/platform/hospitals/$id': typeof PlatformPlatformHospitalsIdRoute
@@ -577,7 +577,7 @@ export interface FileRoutesById {
   '/_authenticated/_fulfillment/fulfillment': typeof AuthenticatedFulfillmentFulfillmentRouteWithChildren
   '/_authenticated/_fulfillment/inventory': typeof AuthenticatedFulfillmentInventoryRoute
   '/_authenticated/_fulfillment/queue': typeof AuthenticatedFulfillmentQueueRoute
-  '/_authenticated/_provider/provider': typeof AuthenticatedProviderProviderRouteWithChildren
+  '/_authenticated/_provider/provider': typeof AuthenticatedProviderProviderRoute
   '/_platform/platform/hospitals': typeof PlatformPlatformHospitalsRouteWithChildren
   '/_platform/platform/settings': typeof PlatformPlatformSettingsRoute
   '/_platform/platform/users': typeof PlatformPlatformUsersRoute
@@ -591,11 +591,11 @@ export interface FileRoutesById {
   '/_authenticated/_facilities/facilities/settings': typeof AuthenticatedFacilitiesFacilitiesSettingsRoute
   '/_authenticated/_fulfillment/fulfillment/schedule': typeof AuthenticatedFulfillmentFulfillmentScheduleRoute
   '/_authenticated/_fulfillment/fulfillment/settings': typeof AuthenticatedFulfillmentFulfillmentSettingsRoute
-  '/_authenticated/_provider/provider/patients': typeof AuthenticatedProviderProviderPatientsRouteWithChildren
-  '/_authenticated/_provider/provider/schedule': typeof AuthenticatedProviderProviderScheduleRoute
-  '/_authenticated/_provider/provider/settings': typeof AuthenticatedProviderProviderSettingsRoute
+  '/_authenticated/_provider/provider_/patients': typeof AuthenticatedProviderProviderPatientsRoute
+  '/_authenticated/_provider/provider_/schedule': typeof AuthenticatedProviderProviderScheduleRoute
+  '/_authenticated/_provider/provider_/settings': typeof AuthenticatedProviderProviderSettingsRoute
   '/_platform/platform/hospitals/$id': typeof PlatformPlatformHospitalsIdRoute
-  '/_authenticated/_provider/provider/patients/$id': typeof AuthenticatedProviderProviderPatientsIdRoute
+  '/_authenticated/_provider/provider_/patients_/$id': typeof AuthenticatedProviderProviderPatientsIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -734,11 +734,11 @@ export interface FileRouteTypes {
     | '/_authenticated/_facilities/facilities/settings'
     | '/_authenticated/_fulfillment/fulfillment/schedule'
     | '/_authenticated/_fulfillment/fulfillment/settings'
-    | '/_authenticated/_provider/provider/patients'
-    | '/_authenticated/_provider/provider/schedule'
-    | '/_authenticated/_provider/provider/settings'
+    | '/_authenticated/_provider/provider_/patients'
+    | '/_authenticated/_provider/provider_/schedule'
+    | '/_authenticated/_provider/provider_/settings'
     | '/_platform/platform/hospitals/$id'
-    | '/_authenticated/_provider/provider/patients/$id'
+    | '/_authenticated/_provider/provider_/patients_/$id'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -1010,26 +1010,26 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PlatformPlatformHospitalsIdRouteImport
       parentRoute: typeof PlatformPlatformHospitalsRoute
     }
-    '/_authenticated/_provider/provider/settings': {
-      id: '/_authenticated/_provider/provider/settings'
-      path: '/settings'
+    '/_authenticated/_provider/provider_/settings': {
+      id: '/_authenticated/_provider/provider_/settings'
+      path: '/provider/settings'
       fullPath: '/provider/settings'
       preLoaderRoute: typeof AuthenticatedProviderProviderSettingsRouteImport
-      parentRoute: typeof AuthenticatedProviderProviderRoute
+      parentRoute: typeof AuthenticatedProviderRoute
     }
-    '/_authenticated/_provider/provider/schedule': {
-      id: '/_authenticated/_provider/provider/schedule'
-      path: '/schedule'
+    '/_authenticated/_provider/provider_/schedule': {
+      id: '/_authenticated/_provider/provider_/schedule'
+      path: '/provider/schedule'
       fullPath: '/provider/schedule'
       preLoaderRoute: typeof AuthenticatedProviderProviderScheduleRouteImport
-      parentRoute: typeof AuthenticatedProviderProviderRoute
+      parentRoute: typeof AuthenticatedProviderRoute
     }
-    '/_authenticated/_provider/provider/patients': {
-      id: '/_authenticated/_provider/provider/patients'
-      path: '/patients'
+    '/_authenticated/_provider/provider_/patients': {
+      id: '/_authenticated/_provider/provider_/patients'
+      path: '/provider/patients'
       fullPath: '/provider/patients'
       preLoaderRoute: typeof AuthenticatedProviderProviderPatientsRouteImport
-      parentRoute: typeof AuthenticatedProviderProviderRoute
+      parentRoute: typeof AuthenticatedProviderRoute
     }
     '/_authenticated/_fulfillment/fulfillment/settings': {
       id: '/_authenticated/_fulfillment/fulfillment/settings'
@@ -1094,12 +1094,12 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminPatientsIdRouteImport
       parentRoute: typeof AuthenticatedAdminPatientsRoute
     }
-    '/_authenticated/_provider/provider/patients/$id': {
-      id: '/_authenticated/_provider/provider/patients/$id'
-      path: '/$id'
+    '/_authenticated/_provider/provider_/patients_/$id': {
+      id: '/_authenticated/_provider/provider_/patients_/$id'
+      path: '/provider/patients/$id'
       fullPath: '/provider/patients/$id'
       preLoaderRoute: typeof AuthenticatedProviderProviderPatientsIdRouteImport
-      parentRoute: typeof AuthenticatedProviderProviderPatientsRoute
+      parentRoute: typeof AuthenticatedProviderRoute
     }
   }
 }
@@ -1249,49 +1249,24 @@ const AuthenticatedFulfillmentRouteWithChildren =
     AuthenticatedFulfillmentRouteChildren,
   )
 
-interface AuthenticatedProviderProviderPatientsRouteChildren {
+interface AuthenticatedProviderRouteChildren {
+  AuthenticatedProviderProviderRoute: typeof AuthenticatedProviderProviderRoute
+  AuthenticatedProviderProviderPatientsRoute: typeof AuthenticatedProviderProviderPatientsRoute
+  AuthenticatedProviderProviderScheduleRoute: typeof AuthenticatedProviderProviderScheduleRoute
+  AuthenticatedProviderProviderSettingsRoute: typeof AuthenticatedProviderProviderSettingsRoute
   AuthenticatedProviderProviderPatientsIdRoute: typeof AuthenticatedProviderProviderPatientsIdRoute
 }
 
-const AuthenticatedProviderProviderPatientsRouteChildren: AuthenticatedProviderProviderPatientsRouteChildren =
-  {
-    AuthenticatedProviderProviderPatientsIdRoute:
-      AuthenticatedProviderProviderPatientsIdRoute,
-  }
-
-const AuthenticatedProviderProviderPatientsRouteWithChildren =
-  AuthenticatedProviderProviderPatientsRoute._addFileChildren(
-    AuthenticatedProviderProviderPatientsRouteChildren,
-  )
-
-interface AuthenticatedProviderProviderRouteChildren {
-  AuthenticatedProviderProviderPatientsRoute: typeof AuthenticatedProviderProviderPatientsRouteWithChildren
-  AuthenticatedProviderProviderScheduleRoute: typeof AuthenticatedProviderProviderScheduleRoute
-  AuthenticatedProviderProviderSettingsRoute: typeof AuthenticatedProviderProviderSettingsRoute
-}
-
-const AuthenticatedProviderProviderRouteChildren: AuthenticatedProviderProviderRouteChildren =
-  {
-    AuthenticatedProviderProviderPatientsRoute:
-      AuthenticatedProviderProviderPatientsRouteWithChildren,
-    AuthenticatedProviderProviderScheduleRoute:
-      AuthenticatedProviderProviderScheduleRoute,
-    AuthenticatedProviderProviderSettingsRoute:
-      AuthenticatedProviderProviderSettingsRoute,
-  }
-
-const AuthenticatedProviderProviderRouteWithChildren =
-  AuthenticatedProviderProviderRoute._addFileChildren(
-    AuthenticatedProviderProviderRouteChildren,
-  )
-
-interface AuthenticatedProviderRouteChildren {
-  AuthenticatedProviderProviderRoute: typeof AuthenticatedProviderProviderRouteWithChildren
-}
-
 const AuthenticatedProviderRouteChildren: AuthenticatedProviderRouteChildren = {
-  AuthenticatedProviderProviderRoute:
-    AuthenticatedProviderProviderRouteWithChildren,
+  AuthenticatedProviderProviderRoute: AuthenticatedProviderProviderRoute,
+  AuthenticatedProviderProviderPatientsRoute:
+    AuthenticatedProviderProviderPatientsRoute,
+  AuthenticatedProviderProviderScheduleRoute:
+    AuthenticatedProviderProviderScheduleRoute,
+  AuthenticatedProviderProviderSettingsRoute:
+    AuthenticatedProviderProviderSettingsRoute,
+  AuthenticatedProviderProviderPatientsIdRoute:
+    AuthenticatedProviderProviderPatientsIdRoute,
 }
 
 const AuthenticatedProviderRouteWithChildren =
