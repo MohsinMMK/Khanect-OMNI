@@ -43,6 +43,7 @@ export const ScheduleWindowInputSchema = v.intersect([
 
 export const ScheduleEventSchema = v.object({
   id: UuidSchema,
+  kind: v.optional(v.picklist(['appointment', 'task'] as const)),
   patientId: OptionalUuidSchema,
   providerId: UuidSchema,
   scheduledAt: IsoTimestampSchema,

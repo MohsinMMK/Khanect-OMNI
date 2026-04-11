@@ -71,6 +71,8 @@ export const setScheduleEventStatusServerFn = createServerFn({ method: "POST" })
     const ctx = context as TenantFunctionContext;
     await setTenantScheduleEventStatus({
       tenantId: ctx.tenantId,
+      profileId: ctx.userId,
+      role: ctx.role,
       id: data.id,
       status: data.status,
     });

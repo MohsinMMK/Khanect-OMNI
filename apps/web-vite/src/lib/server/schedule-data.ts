@@ -124,12 +124,35 @@ function getPatientName(patient: AppointmentRow["patient"]): string | null {
   return fullName || null;
 }
 
+function normalizeAppointmentStatus(status: string | null | undefined): string {
+  const value = normalizeRole(status);
+  if (
+    value === "scheduled" ||
+    value === "confirmed" ||
+    value === "completed" ||
+    value === "cancelled" ||
+    value === "no_show"
+  ) {
+    return value;
+  }
+  return "scheduled";
+}
+
+function normalizeTaskStatus(status: string | null | undefined): string {
+  const value = normalizeRole(status);
+  if (value === "completed") return "completed";
+  if (value === "cancelled") return "cancelled";
+  if (value === "in_progress") return "confirmed";
+  return "scheduled";
+}
+
 // ---------------------------------------------------------------------------
 // Public result types
 // ---------------------------------------------------------------------------
 
 export interface ScheduleEventItem {
   id: string;
+  kind: "appointment" | "task";
   providerId: string;
   patientId: string | null;
   scheduledAt: string;
@@ -172,6 +195,8 @@ export interface ScheduleWindowParams {
 
 export interface SetScheduleEventStatusParams {
   tenantId: string;
+  profileId?: string;
+  role?: string | null | undefined;
   id: string;
   status: string;
 }
@@ -209,6 +234,7 @@ export async function fetchTenantScheduleWindow({
   const sortDirection = input.sortDirection ?? "asc";
   const limit = input.limit ?? 300;
   const offset = input.offset ?? 0;
+  const statusFilter = input.status as readonly string[] | undefined;
   const warnings: string[] = [];
 
   let appointmentRows: AppointmentRow[] = [];
@@ -228,12 +254,13 @@ export async function fetchTenantScheduleWindow({
       .eq("tenant_id", tenantId)
       .gte("scheduled_at", startIso)
       .lt("scheduled_at", endIso)
-      .order("scheduled_at", { ascending: true })
-      .limit(300);
+      .order("scheduled_at", { ascending: true });
 
     if (PROVIDER_ROLES.has(normalizedRole)) {
       appointmentQuery = appointmentQuery.eq("provider_id", profileId);
     }
+
+    appointmentQuery = appointmentQuery.limit(300);
 
     const { data, error } = await appointmentQuery;
     if (error) {
@@ -249,12 +276,13 @@ export async function fetchTenantScheduleWindow({
     .eq("tenant_id", tenantId)
     .gte("due_at", startIso)
     .lt("due_at", endIso)
-    .order("due_at", { ascending: true })
-    .limit(300);
+    .order("due_at", { ascending: true });
 
   if (!ADMIN_ROLES.has(normalizedRole)) {
     taskQuery = taskQuery.eq("assigned_to", profileId);
   }
+
+  taskQuery = taskQuery.limit(300);
 
   const { data: taskData, error: taskError } = await taskQuery;
   if (taskError) {
@@ -271,12 +299,13 @@ export async function fetchTenantScheduleWindow({
     const safeDuration = Math.max(15, Math.min(480, row.duration_minutes ?? 30));
     const end = addMinutes(start, safeDuration);
     events.push({
-      id: `appointment-${row.id}`,
+      id: row.id,
+      kind: "appointment",
       providerId: row.provider_id,
       patientId: row.patient_id ?? null,
       scheduledAt: row.scheduled_at,
       durationMinutes: safeDuration,
-      status: String(row.status ?? "").toLowerCase(),
+      status: normalizeAppointmentStatus(row.status),
       reason: row.reason ?? null,
       notes: row.notes ?? null,
       patientName: getPatientName(row.patient),
@@ -291,12 +320,13 @@ export async function fetchTenantScheduleWindow({
     const start = new Date(row.due_at!);
     const end = addMinutes(start, 30);
     events.push({
-      id: `task-${row.id}`,
+      id: row.id,
+      kind: "task",
       providerId: row.assigned_to,
       patientId: null,
       scheduledAt: row.due_at!,
       durationMinutes: 30,
-      status: String(row.status ?? "").toLowerCase(),
+      status: normalizeTaskStatus(row.status),
       reason: row.title,
       notes: row.description ?? null,
       patientName: null,
@@ -311,13 +341,15 @@ export async function fetchTenantScheduleWindow({
     return a.startTime.localeCompare(b.startTime);
   });
 
-  const filteredEvents = search
-    ? events.filter((event) =>
-        [event.patientName ?? "", event.reason ?? "", event.notes ?? ""]
-          .map((value) => value.toLowerCase())
-          .some((value) => value.includes(search)),
-      )
-    : events;
+  const filteredEvents = events.filter((event) => {
+    if (input.providerId && event.providerId !== input.providerId) return false;
+    if (input.patientId && event.patientId !== input.patientId) return false;
+    if (statusFilter?.length && !statusFilter.includes(event.status)) return false;
+    if (!search) return true;
+    return [event.patientName ?? "", event.reason ?? "", event.notes ?? ""]
+      .map((value) => value.toLowerCase())
+      .some((value) => value.includes(search));
+  });
 
   const sortedEvents = [...filteredEvents].sort((a, b) => {
     const direction = sortDirection === "desc" ? -1 : 1;
@@ -428,6 +460,8 @@ export async function fetchTenantScheduleFormOptions(
  */
 export async function setTenantScheduleEventStatus({
   tenantId,
+  profileId,
+  role,
   id,
   status,
 }: SetScheduleEventStatusParams): Promise<void> {
@@ -443,12 +477,17 @@ export async function setTenantScheduleEventStatus({
   // Supabase JS without a typed schema treats the update payload as 'never' —
   // cast through unknown to allow arbitrary update data while preserving runtime correctness.
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const { error } = await (supabase as any)
+  let query = (supabase as any)
     .from("appointments")
     .update({ status })
     .eq("tenant_id", tenantId)
-    .eq("id", id)
-    .select();
+    .eq("id", id);
+
+  if (PROVIDER_ROLES.has(normalizeRole(role))) {
+    query = query.eq("provider_id", profileId ?? "");
+  }
+
+  const { error } = await query.select();
 
   if (error) {
     throw new Error(`Failed to update appointment status: ${error.message}`);

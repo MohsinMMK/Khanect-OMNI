@@ -1,5 +1,9 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { scheduleWindowQueryOptions } from "@khanect/data-layer";
+import {
+  alertsListQueryOptions,
+  scheduleWindowQueryOptions,
+  tasksListQueryOptions,
+} from "@khanect/data-layer";
 import { createWebRuntime } from "../lib/data-layer/runtime";
 
 // Singleton runtime for route loaders
@@ -19,6 +23,14 @@ export const Route = createFileRoute("/_authenticated/_provider/provider")({
   loader: async ({ context }) => {
     // Per D-08: prefetch via queryClient.ensureQueryData
     const window = getTodayWindow();
-    await context.queryClient.ensureQueryData(scheduleWindowQueryOptions(webRuntime, window));
+    await Promise.all([
+      context.queryClient.ensureQueryData(scheduleWindowQueryOptions(webRuntime, window)),
+      context.queryClient.ensureQueryData(
+        tasksListQueryOptions(webRuntime, { limit: 12, offset: 0 }),
+      ),
+      context.queryClient.ensureQueryData(
+        alertsListQueryOptions(webRuntime, { limit: 8, offset: 0 }),
+      ),
+    ]);
   },
 });

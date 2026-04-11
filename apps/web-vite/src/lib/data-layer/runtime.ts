@@ -28,12 +28,16 @@ import type {
   FulfillmentQueueListInput,
   FulfillmentInventoryListInput,
   FulfillmentAlertListInput,
+  TaskListInput,
+  AlertsListInput,
 } from "@khanect/data-layer";
 import {
   listScheduleWindowServerFn,
   listScheduleFormOptionsServerFn,
   setScheduleEventStatusServerFn,
 } from "../server-fns/schedule";
+import { listTasksServerFn } from "../server-fns/tasks";
+import { listAlertsServerFn } from "../server-fns/alerts";
 import {
   listFacilitiesJobsServerFn,
   listFacilitiesAlertsServerFn,
@@ -94,6 +98,7 @@ export function createWebRuntime(): DataLayerRuntime {
           events: result.events.map(
             (e): ScheduleEvent => ({
               id: e.id,
+              kind: e.kind,
               providerId: e.providerId,
               patientId: e.patientId ?? undefined,
               scheduledAt: e.scheduledAt,
@@ -258,14 +263,8 @@ export function createWebRuntime(): DataLayerRuntime {
       },
     },
     tasks: {
-      async list() {
-        // TODO: Implement tasks server function
-        return {
-          data: [],
-          total: 0,
-          offset: 0,
-          limit: 20,
-        };
+      async list(input?: TaskListInput) {
+        return listTasksServerFn({ data: input });
       },
     },
     wards: {
@@ -280,12 +279,8 @@ export function createWebRuntime(): DataLayerRuntime {
       },
     },
     alerts: {
-      async list() {
-        // TODO: Implement alerts server function
-        return {
-          data: [],
-          total: 0,
-        };
+      async list(input?: AlertsListInput) {
+        return listAlertsServerFn({ data: input });
       },
     },
   };

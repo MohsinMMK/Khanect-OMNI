@@ -203,7 +203,7 @@ function AccountSettings({ profile }: { profile: { fullName: string; email?: str
           >
             <FieldGroup>
               <form.AppField name="fullName">
-                {(field) => <field.TextField label="Full Name" placeholder="Enter your full name" />}
+                {(field) => <field.TextField label="Name" placeholder="Enter your name" />}
               </form.AppField>
             </FieldGroup>
 

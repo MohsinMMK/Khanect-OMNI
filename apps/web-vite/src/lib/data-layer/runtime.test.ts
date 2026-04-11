@@ -21,6 +21,14 @@ vi.mock("../server-fns/schedule", () => ({
   setScheduleEventStatusServerFn: vi.fn(),
 }));
 
+vi.mock("../server-fns/tasks", () => ({
+  listTasksServerFn: vi.fn(),
+}));
+
+vi.mock("../server-fns/alerts", () => ({
+  listAlertsServerFn: vi.fn(),
+}));
+
 vi.mock("../server-fns/ai", () => ({
   queryAiServerFn: vi.fn(),
 }));
@@ -34,6 +42,8 @@ import {
   listScheduleFormOptionsServerFn,
   setScheduleEventStatusServerFn,
 } from "../server-fns/schedule";
+import { listTasksServerFn } from "../server-fns/tasks";
+import { listAlertsServerFn } from "../server-fns/alerts";
 import { queryAiServerFn } from "../server-fns/ai";
 import { getBrowserTenantSession } from "../auth/browser-session";
 import { createWebRuntime } from "./runtime";
@@ -214,5 +224,51 @@ describe("createWebRuntime — ai.query", () => {
     expect(queryAiServerFn).toHaveBeenCalledWith({ data: input });
     expect(result.content).toBe("AI Response");
     expect(result.session_id).toBe("sess-001");
+  });
+});
+
+// ---------------------------------------------------------------------------
+// createWebRuntime — provider workbench adapters
+// ---------------------------------------------------------------------------
+
+describe("createWebRuntime — tasks.list", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+
+  it("delegates to listTasksServerFn with { data: input }", async () => {
+    const input = { status: "pending" as const, limit: 5, offset: 0 };
+    vi.mocked(listTasksServerFn).mockResolvedValue({
+      data: [],
+      total: 0,
+      offset: 0,
+      limit: 5,
+    } as any);
+
+    const runtime = createWebRuntime();
+    const result = await runtime.tasks.list(input);
+
+    expect(listTasksServerFn).toHaveBeenCalledWith({ data: input });
+    expect(result.limit).toBe(5);
+  });
+});
+
+describe("createWebRuntime — alerts.list", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+
+  it("delegates to listAlertsServerFn with { data: input }", async () => {
+    const input = { severity: "urgent" as const, limit: 5, offset: 0 };
+    vi.mocked(listAlertsServerFn).mockResolvedValue({
+      data: [],
+      total: 0,
+    } as any);
+
+    const runtime = createWebRuntime();
+    const result = await runtime.alerts.list(input);
+
+    expect(listAlertsServerFn).toHaveBeenCalledWith({ data: input });
+    expect(result.total).toBe(0);
   });
 });

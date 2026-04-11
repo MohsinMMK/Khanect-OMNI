@@ -20,8 +20,8 @@ describe("InpatientOverviewCard", () => {
     );
 
     expect(screen.getByText("Inpatient Trend")).toBeInTheDocument();
-    expect(screen.getByText("+73.6%")).toBeInTheDocument();
-    expect(screen.getByText("better than last month")).toBeInTheDocument();
+    expect(screen.getByText("Peak occupancy is holding above the monthly baseline.")).toBeInTheDocument();
+    expect(screen.getByText(/Updated for all admissions only\./)).toBeInTheDocument();
     expect(screen.getByText("Oct")).toBeInTheDocument();
     expect(screen.getByText("Jan")).toBeInTheDocument();
     expect(screen.getByText("118")).toBeInTheDocument();

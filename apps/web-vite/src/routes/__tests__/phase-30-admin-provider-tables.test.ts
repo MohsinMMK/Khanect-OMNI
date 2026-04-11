@@ -24,9 +24,12 @@ describe("phase 30 admin/provider table wave", () => {
     expect(providerPatientsLazy).toContain("PatientsTable");
   });
 
-  it("keeps staff and schedule screens responsive and table-driven", () => {
+  it("keeps staff table responsive and the schedule screen calendar-driven", () => {
     const staffTable = read("../../components/tables/staff-table.tsx");
-    const scheduleTable = read("../../components/tables/schedule-table.tsx");
+    const schedulePage = read("../../components/schedule/SchedulePageContent.tsx");
+    const dayView = read("../../components/schedule/DayTimelineView.tsx");
+    const weekView = read("../../components/schedule/WeekTimelineView.tsx");
+    const monthView = read("../../components/schedule/MonthTimelineView.tsx");
     const staffRoute = read("../_authenticated._admin.staff.tsx");
     const scheduleRoute = read("../_authenticated._admin.schedule.tsx");
     const staffLazy = read("../_authenticated._admin.staff.lazy.tsx");
@@ -35,14 +38,17 @@ describe("phase 30 admin/provider table wave", () => {
     expect(staffTable).toContain("useReactTable");
     expect(staffTable).toContain("manualPagination");
     expect(staffTable).toContain("md:hidden");
-    expect(scheduleTable).toContain("useReactTable");
-    expect(scheduleTable).toContain("useVirtualizer");
-    expect(scheduleTable).toContain("md:hidden");
-    expect(scheduleTable).toContain("hidden md:block");
+    expect(schedulePage).toContain("scheduleWindowQueryOptions");
+    expect(schedulePage).toContain("DayTimelineView");
+    expect(schedulePage).toContain("WeekTimelineView");
+    expect(schedulePage).toContain("MonthTimelineView");
+    expect(dayView).toContain("layoutDayEvents");
+    expect(weekView).toContain("getWeekDays");
+    expect(monthView).toContain("getMonthGridDays");
     expect(staffRoute).toContain("ensureQueryData");
     expect(scheduleRoute).toContain("ensureQueryData");
     expect(staffLazy).toContain("StaffDataTable");
     expect(staffLazy).toContain("useSuspenseQuery");
-    expect(scheduleLazy).toContain("ScheduleTable");
+    expect(scheduleLazy).toContain("SchedulePageContent");
   });
 });

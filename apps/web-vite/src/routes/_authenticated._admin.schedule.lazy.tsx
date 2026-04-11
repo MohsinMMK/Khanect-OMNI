@@ -1,6 +1,6 @@
 import { createLazyFileRoute } from "@tanstack/react-router";
 import { ContentSkeleton } from "../components/shell/ContentSkeleton";
-import { ScheduleTable } from "../components/tables/schedule-table";
+import { SchedulePageContent } from "../components/schedule/SchedulePageContent";
 
 export const Route = createLazyFileRoute("/_authenticated/_admin/schedule")({
   component: SchedulePage,
@@ -8,5 +8,5 @@ export const Route = createLazyFileRoute("/_authenticated/_admin/schedule")({
 });
 
 function SchedulePage() {
-  return <ScheduleTable />;
+  return <SchedulePageContent />;
 }

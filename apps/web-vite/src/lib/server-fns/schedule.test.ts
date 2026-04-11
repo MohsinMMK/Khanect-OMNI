@@ -146,6 +146,132 @@ describe("fetchTenantScheduleWindow", () => {
     expect(tenantEqCall).toBeDefined();
     expect(tenantEqCall![1]).toBe(VALID_TENANT_ID);
   });
+
+  it("filters admin schedule events by provider, patient, and status input", async () => {
+    const appointmentRows = [
+      {
+        id: "00000000-0000-0000-0000-000000000101",
+        patient_id: "00000000-0000-0000-0000-000000000201",
+        provider_id: "00000000-0000-0000-0000-000000000301",
+        scheduled_at: "2026-03-02T09:00:00Z",
+        duration_minutes: 30,
+        status: "confirmed",
+        reason: "Cardiology review",
+        notes: null,
+        patient: null,
+      },
+      {
+        id: "00000000-0000-0000-0000-000000000102",
+        patient_id: "00000000-0000-0000-0000-000000000202",
+        provider_id: "00000000-0000-0000-0000-000000000302",
+        scheduled_at: "2026-03-02T10:00:00Z",
+        duration_minutes: 30,
+        status: "scheduled",
+        reason: "General review",
+        notes: null,
+        patient: null,
+      },
+    ];
+    const taskRows = [
+      {
+        id: "00000000-0000-0000-0000-000000000103",
+        assigned_to: "00000000-0000-0000-0000-000000000301",
+        title: "Review discharge note",
+        description: null,
+        status: "pending",
+        priority: "medium",
+        due_at: "2026-03-02T11:00:00Z",
+        created_at: "2026-03-01T11:00:00Z",
+      },
+    ];
+
+    const from = vi.fn().mockImplementation((table: string) => {
+      const rows = table === "tasks" ? taskRows : appointmentRows;
+      return {
+        select: vi.fn().mockReturnThis(),
+        eq: vi.fn().mockReturnThis(),
+        gte: vi.fn().mockReturnThis(),
+        lt: vi.fn().mockReturnThis(),
+        order: vi.fn().mockReturnThis(),
+        limit: vi.fn().mockResolvedValue({ data: rows, error: null }),
+      };
+    });
+    vi.mocked(createRequestSupabaseServerClient).mockResolvedValue({ from } as unknown as Awaited<
+      ReturnType<typeof createRequestSupabaseServerClient>
+    >);
+
+    const result = await fetchTenantScheduleWindow({
+      tenantId: VALID_TENANT_ID,
+      profileId: "00000000-0000-0000-0000-000000000999",
+      role: "admin",
+      input: {
+        from: "2026-03-01T00:00:00Z",
+        to: "2026-03-08T00:00:00Z",
+        providerId: "00000000-0000-0000-0000-000000000301",
+        patientId: "00000000-0000-0000-0000-000000000201",
+        status: ["confirmed"],
+      },
+    });
+
+    expect(result.events).toHaveLength(1);
+    expect(result.events[0]).toMatchObject({
+      id: "00000000-0000-0000-0000-000000000101",
+      kind: "appointment",
+      providerId: "00000000-0000-0000-0000-000000000301",
+      patientId: "00000000-0000-0000-0000-000000000201",
+      status: "confirmed",
+    });
+  });
+
+  it("normalizes assigned task rows into non-appointment schedule events", async () => {
+    const from = vi.fn().mockImplementation((table: string) => ({
+      select: vi.fn().mockReturnThis(),
+      eq: vi.fn().mockReturnThis(),
+      gte: vi.fn().mockReturnThis(),
+      lt: vi.fn().mockReturnThis(),
+      order: vi.fn().mockReturnThis(),
+      limit: vi.fn().mockResolvedValue({
+        data:
+          table === "tasks"
+            ? [
+                {
+                  id: "00000000-0000-0000-0000-000000000104",
+                  assigned_to: "00000000-0000-0000-0000-000000000301",
+                  title: "Review lab result",
+                  description: "HbA1c pending",
+                  status: "in_progress",
+                  priority: "high",
+                  due_at: "2026-03-02T11:00:00Z",
+                  created_at: "2026-03-01T11:00:00Z",
+                },
+              ]
+            : [],
+        error: null,
+      }),
+    }));
+    vi.mocked(createRequestSupabaseServerClient).mockResolvedValue({ from } as unknown as Awaited<
+      ReturnType<typeof createRequestSupabaseServerClient>
+    >);
+
+    const result = await fetchTenantScheduleWindow({
+      tenantId: VALID_TENANT_ID,
+      profileId: "00000000-0000-0000-0000-000000000301",
+      role: "provider",
+      input: {
+        from: "2026-03-01T00:00:00Z",
+        to: "2026-03-08T00:00:00Z",
+      },
+    });
+
+    expect(result.events).toHaveLength(1);
+    expect(result.events[0]).toMatchObject({
+      id: "00000000-0000-0000-0000-000000000104",
+      kind: "task",
+      providerId: "00000000-0000-0000-0000-000000000301",
+      status: "confirmed",
+      reason: "Review lab result",
+    });
+  });
 });
 
 describe("fetchTenantScheduleFormOptions", () => {
@@ -244,5 +370,32 @@ describe("setTenantScheduleEventStatus", () => {
     const tenantEqCall = eqCalls.find((call: unknown[]) => call[0] === "tenant_id");
     expect(tenantEqCall).toBeDefined();
     expect(tenantEqCall![1]).toBe(VALID_TENANT_ID);
+  });
+
+  it("adds provider ownership filter for provider status mutations", async () => {
+    const updateFn = vi.fn().mockReturnThis();
+    const eqFn = vi.fn().mockReturnThis();
+    const selectFn = vi.fn().mockResolvedValue({ error: null });
+
+    vi.mocked(createRequestSupabaseServerClient).mockResolvedValue({
+      from: vi.fn().mockReturnValue({
+        update: updateFn,
+        eq: eqFn,
+        select: selectFn,
+      }),
+    } as unknown as Awaited<ReturnType<typeof createRequestSupabaseServerClient>>);
+
+    await setTenantScheduleEventStatus({
+      tenantId: VALID_TENANT_ID,
+      profileId: "00000000-0000-0000-0000-000000000301",
+      role: "provider",
+      id: VALID_EVENT_ID,
+      status: "confirmed",
+    });
+
+    expect(eqFn.mock.calls).toContainEqual([
+      "provider_id",
+      "00000000-0000-0000-0000-000000000301",
+    ]);
   });
 });

@@ -19,6 +19,28 @@ describe("provider route source contracts", () => {
     expect(source).not.toContain("start_time");
   });
 
+  it("provider dashboard composes schedule, tasks, alerts, and tenant identity", () => {
+    const source = readRouteSource("_authenticated._provider.provider.lazy.tsx");
+
+    expect(source).toContain("useTenantSessionQuery");
+    expect(source).toContain("tasksListQueryOptions");
+    expect(source).toContain("alertsListQueryOptions");
+    expect(source).toContain("Clinical worklist");
+    expect(source).toContain("Task stream");
+    expect(source).toContain("Smart alerts");
+    expect(source).toContain("TabsList");
+    expect(source).toContain("Empty");
+  });
+
+  it("provider schedule reuses the shared calendar surface in provider mode", () => {
+    const source = readRouteSource("_authenticated._provider.provider.schedule.lazy.tsx");
+
+    expect(source).toContain("SchedulePageContent");
+    expect(source).toContain('surface="provider"');
+    expect(source).not.toContain("eventsByDay");
+    expect(source).not.toContain("No appointments this week");
+  });
+
   it("provider patient detail route validates params with Valibot UUID parsing", () => {
     const source = readRouteSource("_authenticated._provider.provider.patients.$id.tsx");
 
