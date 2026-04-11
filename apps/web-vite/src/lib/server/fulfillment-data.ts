@@ -283,7 +283,11 @@ export async function fetchFulfillmentQueue(
     .limit(500);
 
   if (error) {
-    throw new Error(`Failed to load queue: ${error.message}`);
+    return {
+      items: [],
+      pageInfo: pageInfo(0, limit, offset, 0),
+      warning: `Queue data could not be loaded: ${error.message}`,
+    };
   }
 
   const items: FulfillmentQueueItem[] = ((data ?? []) as QueueItemRow[]).map((row) => ({
@@ -359,7 +363,11 @@ export async function fetchFulfillmentInventory(
     .limit(500);
 
   if (error) {
-    throw new Error(`Failed to load inventory: ${error.message}`);
+    return {
+      items: [],
+      pageInfo: pageInfo(0, limit, offset, 0),
+      warning: `Inventory data could not be loaded: ${error.message}`,
+    };
   }
 
   const items: InventoryItem[] = ((data ?? []) as InventoryItemRow[]).map((row) => ({
@@ -435,7 +443,11 @@ export async function fetchFulfillmentAlerts(
     .limit(500);
 
   if (error) {
-    throw new Error(`Failed to load alerts: ${error.message}`);
+    return {
+      items: [],
+      pageInfo: pageInfo(0, limit, offset, 0),
+      warning: `Alerts data could not be loaded: ${error.message}`,
+    };
   }
 
   const items: FulfillmentAlert[] = ((data ?? []) as AlertRow[]).map((row) => ({
