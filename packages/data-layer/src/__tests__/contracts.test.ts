@@ -13,6 +13,7 @@ import {
 import {
   PatientListInputSchema,
   PatientDetailSchema,
+  PatientRecordDetailSchema,
   parsePatientListInput,
 } from '../contracts/patients.js'
 import {
@@ -509,6 +510,150 @@ describe('extended patient detail contracts', () => {
       created_at: '2026-03-01T00:00:00Z',
     }
     const result = safeParse(PatientDetailSchema, payload)
+    expect(result.success).toBe(true)
+  })
+})
+
+// ---------------------------------------------------------------------------
+// Full Patient Record DetailSchema
+// ---------------------------------------------------------------------------
+
+describe('patient record detail contracts', () => {
+  it('parses a full patient record with normalized clinical modules', () => {
+    const payload = {
+      patient: {
+        id: '33333333-3333-4333-8333-333333333333',
+        first_name: 'Neha',
+        last_name: 'Rao',
+        created_at: '2026-04-12T08:00:00Z',
+        phone: '+919876543210',
+        blood_group: 'B+',
+        allergies: 'Penicillin',
+        appointments: [],
+        tasks: [],
+      },
+      appointments: [
+        {
+          id: 'appt-001',
+          scheduled_at: '2026-04-11T10:30:00Z',
+          status: 'completed',
+          reason: 'Follow up',
+          notes: 'Stable',
+        },
+      ],
+      documents: [
+        {
+          id: '44444444-4444-4444-8444-444444444444',
+          name: 'CBC report.pdf',
+          type: 'lab_report',
+          patientId: '33333333-3333-4333-8333-333333333333',
+          uploadedBy: 'Lab',
+          createdAt: '2026-04-11T11:00:00Z',
+          sizeBytes: 2048,
+        },
+      ],
+      tasks: [
+        {
+          id: 'task-001',
+          title: 'Review vitals',
+          status: 'pending',
+          priority: 'high',
+          due_at: '2026-04-12T12:00:00Z',
+        },
+      ],
+      vitals: [
+        {
+          id: '55555555-5555-4555-8555-555555555555',
+          recordedAt: '2026-04-12T07:45:00Z',
+          temperatureC: 37.2,
+          pulseBpm: 82,
+          systolicBp: 120,
+          diastolicBp: 78,
+          oxygenSaturationPct: 98,
+          respiratoryRateBpm: 16,
+          notes: null,
+        },
+      ],
+      labResults: [
+        {
+          id: '66666666-6666-4666-8666-666666666666',
+          resultedAt: '2026-04-11T09:30:00Z',
+          testName: 'CBC',
+          status: 'final',
+          resultValue: 'Normal',
+          referenceRange: null,
+          unit: null,
+          interpretation: 'normal',
+          notes: null,
+        },
+      ],
+      diagnoses: [
+        {
+          id: '77777777-7777-4777-8777-777777777777',
+          recordedAt: '2026-04-10T09:00:00Z',
+          code: '5A11',
+          system: 'ICD-11',
+          label: 'Dental caries',
+          status: 'active',
+          notes: null,
+        },
+      ],
+      imagingStudies: [
+        {
+          id: '88888888-8888-4888-8888-888888888888',
+          performedAt: '2026-04-10T10:00:00Z',
+          modality: 'X-ray',
+          title: 'Panoramic dental X-ray',
+          status: 'available',
+          reportSummary: 'No acute findings',
+          documentId: null,
+        },
+      ],
+      clinicalNotes: [
+        {
+          id: '99999999-9999-4999-8999-999999999999',
+          recordedAt: '2026-04-10T10:30:00Z',
+          authorName: 'Dr. Iyer',
+          noteType: 'progress',
+          title: 'Progress note',
+          body: 'Reviewed symptoms and care plan.',
+        },
+      ],
+      abdm: {
+        linked: true,
+        abhaNumber: '12345678901234',
+        abhaAddress: 'neha@abdm',
+        kycStatus: 'VERIFIED',
+        consentStatus: 'GRANTED',
+      },
+      warnings: [],
+    }
+
+    const result = safeParse(PatientRecordDetailSchema, payload)
+    expect(result.success).toBe(true)
+  })
+
+  it('parses a patient record with empty optional modules and warnings', () => {
+    const payload = {
+      patient: {
+        id: 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
+        first_name: 'Arun',
+        last_name: 'Mehta',
+        created_at: '2026-04-12T08:00:00Z',
+      },
+      appointments: [],
+      documents: [],
+      tasks: [],
+      vitals: [],
+      labResults: [],
+      diagnoses: [],
+      imagingStudies: [],
+      clinicalNotes: [],
+      abdm: { linked: false },
+      warnings: ['clinical notes unavailable'],
+    }
+
+    const result = safeParse(PatientRecordDetailSchema, payload)
     expect(result.success).toBe(true)
   })
 })

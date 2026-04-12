@@ -338,6 +338,25 @@ export function createMobileRuntime(deps: MobileRuntimeDeps): DataLayerRuntime {
         const result = await deps.getPatientById({ id })
         return mapPatientDetail(result.data)
       },
+
+      async getRecord(id: string) {
+        const patient = deps.getPatientById
+          ? mapPatientDetail((await deps.getPatientById({ id })).data)
+          : { id, first_name: '', last_name: '', created_at: new Date().toISOString() }
+        return {
+          patient,
+          appointments: patient.appointments ?? [],
+          documents: [],
+          tasks: patient.tasks ?? [],
+          vitals: [],
+          labResults: [],
+          diagnoses: [],
+          imagingStudies: [],
+          clinicalNotes: [],
+          abdm: { linked: Boolean(patient.abha_id) },
+          warnings: [],
+        }
+      },
     },
 
     staff: {

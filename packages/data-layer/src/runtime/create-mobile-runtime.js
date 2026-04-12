@@ -44,6 +44,7 @@ function mapPatientDetail(row) {
         emergency_contact_phone: row.emergency_contact_phone ?? undefined,
         blood_group: row.blood_group ?? undefined,
         allergies: row.allergies ?? undefined,
+        medical_history: row.medical_history ?? undefined,
         updated_at: row.updated_at,
         appointments: row.appointments?.map((a) => ({
             id: a.id,
@@ -157,6 +158,24 @@ export function createMobileRuntime(deps) {
                 }
                 const result = await deps.getPatientById({ id });
                 return mapPatientDetail(result.data);
+            },
+            async getRecord(id) {
+                const patient = deps.getPatientById
+                    ? mapPatientDetail((await deps.getPatientById({ id })).data)
+                    : { id, first_name: '', last_name: '', created_at: new Date().toISOString() };
+                return {
+                    patient,
+                    appointments: patient.appointments ?? [],
+                    documents: [],
+                    tasks: patient.tasks ?? [],
+                    vitals: [],
+                    labResults: [],
+                    diagnoses: [],
+                    imagingStudies: [],
+                    clinicalNotes: [],
+                    abdm: { linked: Boolean(patient.abha_id) },
+                    warnings: [],
+                };
             },
         },
         staff: {

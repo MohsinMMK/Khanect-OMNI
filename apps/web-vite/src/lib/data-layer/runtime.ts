@@ -21,8 +21,9 @@ import type {
   FacilitiesAlertListResult,
   FacilitiesHistoryListResult,
   PatientListResult,
-  PatientDetail,
   PatientListInput,
+  PatientDetail,
+  PatientRecordDetail,
   StaffListResult,
   StaffListInput,
   FulfillmentQueueListInput,
@@ -43,7 +44,7 @@ import {
   listFacilitiesAlertsServerFn,
   listFacilitiesHistoryServerFn,
 } from "../server-fns/facilities";
-import { listPatientsServerFn, getPatientByIdServerFn } from "../server-fns/patients";
+import { listPatientsServerFn, getPatientByIdServerFn, getPatientRecordByIdServerFn } from "../server-fns/patients";
 import { listStaffServerFn } from "../server-fns/staff";
 import { listBillingServerFn } from "../server-fns/billing";
 import { listComplianceServerFn } from "../server-fns/compliance";
@@ -156,6 +157,9 @@ export function createWebRuntime(): DataLayerRuntime {
       },
       async getById(id: string): Promise<PatientDetail> {
         return getPatientByIdServerFn({ data: { id } });
+      },
+      async getRecord(id: string): Promise<PatientRecordDetail> {
+        return getPatientRecordByIdServerFn({ data: { id } });
       },
     },
     staff: {

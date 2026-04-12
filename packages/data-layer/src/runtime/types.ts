@@ -6,7 +6,7 @@ import type {
 } from '../contracts/schedule.js'
 import type { TablePageInfo } from '../contracts/table.js'
 import type { TenantSession } from '../contracts/tenant.js'
-import type { Patient, PatientDetail, PatientListInput } from '../contracts/patients.js'
+import type { Patient, PatientDetail, PatientListInput, PatientRecordDetail } from '../contracts/patients.js'
 import type { StaffMember, StaffListInput } from '../contracts/staff.js'
 import type { BillingRecord } from '../contracts/billing.js'
 import type { ComplianceItem } from '../contracts/compliance.js'
@@ -88,6 +88,7 @@ export interface DataLayerRuntime {
   patients: {
     list: (input?: PatientListInput) => Promise<PatientListResult>
     getById: (id: string) => Promise<PatientDetail>
+    getRecord: (id: string) => Promise<PatientRecordDetail>
   }
   staff: {
     list: (input?: StaffListInput) => Promise<StaffListResult>

@@ -17,7 +17,8 @@ import { Eye } from "@/components/icons/phosphor";
 
 export interface PatientsTableProps {
   patients: Patient[];
-  onView: (patient: Patient) => void;
+  onView?: (patient: Patient) => void;
+  onNavigate?: (patientId: string) => void;
 }
 
 function formatDate(value: string) {
@@ -32,11 +33,32 @@ function fullName(patient: Patient) {
   return `${patient.first_name} ${patient.last_name}`.trim();
 }
 
-export function PatientsTable({ patients, onView }: PatientsTableProps) {
+export function PatientsTable({ patients, onView, onNavigate }: PatientsTableProps) {
   const [sorting, setSorting] = React.useState<SortingState>([{ id: "name", desc: false }]);
   const [rowSelection, setRowSelection] = React.useState<RowSelectionState>({});
   const [expandedId, setExpandedId] = React.useState<string | null>(null);
   const scrollRef = React.useRef<HTMLDivElement | null>(null);
+
+  const openPatient = React.useCallback(
+    (patient: Patient) => {
+      if (onNavigate) {
+        onNavigate(patient.id);
+        return;
+      }
+      onView?.(patient);
+    },
+    [onNavigate, onView],
+  );
+
+  const handlePatientKeyDown = React.useCallback(
+    (event: React.KeyboardEvent, patient: Patient) => {
+      if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        openPatient(patient);
+      }
+    },
+    [openPatient],
+  );
 
   const columns = React.useMemo<ColumnDef<Patient>[]>(
     () => [
@@ -61,6 +83,7 @@ export function PatientsTable({ patients, onView }: PatientsTableProps) {
             aria-label={`Select ${fullName(row.original)}`}
             checked={row.getIsSelected()}
             onChange={row.getToggleSelectedHandler()}
+            onClick={(event) => event.stopPropagation()}
           />
         ),
       },
@@ -120,15 +143,20 @@ export function PatientsTable({ patients, onView }: PatientsTableProps) {
           <Button
             variant="outline"
             size="sm"
-            onClick={() => onView(row.original)}
+            onClick={(event) => {
+              event.stopPropagation();
+              openPatient(row.original);
+            }}
           >
-            <Eye className="mr-1 size-4" />
+            <span data-icon="inline-start">
+              <Eye />
+            </span>
             View
           </Button>
         ),
       },
     ],
-    [onView],
+    [openPatient],
   );
 
   const table = useReactTable({
@@ -157,7 +185,7 @@ export function PatientsTable({ patients, onView }: PatientsTableProps) {
   });
 
   return (
-    <div className="space-y-4">
+    <div className="flex flex-col gap-4">
       <div className="hidden md:block">
         <div
           ref={scrollRef}
@@ -201,7 +229,11 @@ export function PatientsTable({ patients, onView }: PatientsTableProps) {
                     <TableRow
                       key={row.id}
                       data-state={row.getIsSelected() ? "selected" : undefined}
-                      className="absolute left-0 right-0 border-b bg-background/80 transition-all duration-200 hover:-translate-y-0.5 hover:bg-muted/50"
+                      role="button"
+                      tabIndex={0}
+                      onClick={() => openPatient(row.original)}
+                      onKeyDown={(event) => handlePatientKeyDown(event, row.original)}
+                      className="absolute left-0 right-0 cursor-pointer border-b bg-background/80 transition-colors duration-200 hover:bg-muted/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none"
                       style={{ transform: `translateY(${virtualRow.start}px)` }}
                     >
                       {row.getVisibleCells().map((cell) => (
@@ -217,7 +249,11 @@ export function PatientsTable({ patients, onView }: PatientsTableProps) {
                   <TableRow
                     key={row.id}
                     data-state={row.getIsSelected() ? "selected" : undefined}
-                    className="transition-all duration-200 hover:-translate-y-0.5 hover:bg-muted/50"
+                    role="button"
+                    tabIndex={0}
+                    onClick={() => openPatient(row.original)}
+                    onKeyDown={(event) => handlePatientKeyDown(event, row.original)}
+                    className="cursor-pointer transition-colors duration-200 hover:bg-muted/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none"
                   >
                     {row.getVisibleCells().map((cell) => (
                       <TableCell key={cell.id} className="whitespace-nowrap">
@@ -233,7 +269,7 @@ export function PatientsTable({ patients, onView }: PatientsTableProps) {
       </div>
 
       {/* Mobile Cards */}
-      <div className="space-y-3 md:hidden">
+      <div className="flex flex-col gap-3 md:hidden">
         {patients.length === 0 ? (
           <div className="rounded-2xl border bg-card p-6 text-center text-sm text-muted-foreground">
             No patients found
@@ -244,14 +280,19 @@ export function PatientsTable({ patients, onView }: PatientsTableProps) {
             return (
               <Card
                 key={patient.id}
+                role={onNavigate ? "button" : undefined}
+                tabIndex={onNavigate ? 0 : undefined}
+                onClick={onNavigate ? () => openPatient(patient) : undefined}
+                onKeyDown={onNavigate ? (event) => handlePatientKeyDown(event, patient) : undefined}
                 className={cn(
-                  "overflow-hidden border border-border/70 shadow-sm transition-all duration-300",
+                  "overflow-hidden border border-border/70 shadow-sm transition-colors duration-200 motion-reduce:transition-none",
+                  onNavigate && "cursor-pointer hover:bg-muted/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                   expanded && "ring-1 ring-primary/20",
                 )}
               >
                 <CardHeader
-                  className="cursor-pointer"
-                  onClick={() => setExpandedId(expanded ? null : patient.id)}
+                  className={cn(!onNavigate && "cursor-pointer")}
+                  onClick={onNavigate ? undefined : () => setExpandedId(expanded ? null : patient.id)}
                 >
                   <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0">
@@ -264,6 +305,7 @@ export function PatientsTable({ patients, onView }: PatientsTableProps) {
                       type="checkbox"
                       aria-label={`Select ${fullName(patient)}`}
                       checked={!!rowSelection[patient.id]}
+                      onClick={(event) => event.stopPropagation()}
                       onChange={(event) =>
                         setRowSelection((current) => ({
                           ...current,
@@ -296,14 +338,19 @@ export function PatientsTable({ patients, onView }: PatientsTableProps) {
                         : "mt-0 grid-rows-[0fr] opacity-0",
                     )}
                   >
-                    <div className="min-h-0 space-y-2 text-sm text-muted-foreground">
+                    <div className="flex min-h-0 flex-col gap-2 text-sm text-muted-foreground">
                       <div>Created {formatDate(patient.created_at)}</div>
                       <Button
                         variant="outline"
                         size="sm"
-                        onClick={() => onView(patient)}
+                        onClick={(event) => {
+                          event.stopPropagation();
+                          openPatient(patient);
+                        }}
                       >
-                        <Eye className="mr-1 size-4" />
+                        <span data-icon="inline-start">
+                          <Eye />
+                        </span>
                         Open patient
                       </Button>
                     </div>
@@ -318,7 +365,10 @@ export function PatientsTable({ patients, onView }: PatientsTableProps) {
                     variant="link"
                     size="sm"
                     className="h-auto px-0 text-xs"
-                    onClick={() => setExpandedId(expanded ? null : patient.id)}
+                    onClick={(event) => {
+                      event.stopPropagation();
+                      setExpandedId(expanded ? null : patient.id);
+                    }}
                   >
                     {expanded ? "Collapse" : "Expand"}
                   </Button>

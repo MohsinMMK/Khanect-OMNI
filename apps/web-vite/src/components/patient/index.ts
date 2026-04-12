@@ -1,4 +1,5 @@
 export { PatientViewSheet } from "./PatientViewSheet";
+export { PatientRecordPageContent } from "./PatientRecordPageContent";
 export { PatientEditSheet } from "./PatientEditSheet";
 export { PatientStatusTabs, type PatientStatus } from "./PatientStatusTabs";
 export { PatientToolbar } from "./PatientToolbar";

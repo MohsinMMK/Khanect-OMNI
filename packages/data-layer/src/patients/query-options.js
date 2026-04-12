@@ -30,3 +30,15 @@ export function patientDetailQueryOptions(runtime, id) {
         staleTime: 30_000,
     });
 }
+/**
+ * Returns TanStack Query options for the full patient record workspace.
+ *
+ * Tenant scope is managed inside the runtime.
+ */
+export function patientRecordQueryOptions(runtime, id) {
+    return queryOptions({
+        queryKey: patientKeys.record(id),
+        queryFn: () => runtime.patients.getRecord(id),
+        staleTime: 30_000,
+    });
+}

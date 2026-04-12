@@ -12,6 +12,7 @@ import {
   PatientListInputSchema,
   type PatientListResult,
   type PatientDetail,
+  type PatientRecordDetail,
   type CreatePatientInput,
 } from "@khanect/data-layer";
 import {
@@ -23,9 +24,11 @@ import {
 import {
   fetchTenantPatients,
   fetchTenantPatientById,
+  fetchTenantPatientRecordById,
   insertTenantPatient,
 } from "../server/patients-data";
 import { checkAuthorization } from "../auth/check";
+import { logAuditEvent } from "./middleware/audit";
 
 const PatientByIdInputSchema = v.object({
   id: v.pipe(v.string(), v.uuid()),
@@ -93,6 +96,59 @@ export const getPatientByIdServerFn = createServerFn({ method: "GET" })
         tenantId: ctx.tenantId,
         id: data.id,
       });
+    },
+  );
+
+export const getPatientRecordByIdServerFn = createServerFn({ method: "GET" })
+  .middleware([jwtInterceptorMiddleware, tenantFunctionMiddleware])
+  .inputValidator((input: unknown) => v.parse(PatientByIdInputSchema, input))
+  .handler(
+    async ({
+      context,
+      data,
+    }: {
+      context: TenantFunctionContext;
+      data: v.InferOutput<typeof PatientByIdInputSchema>;
+    }): Promise<PatientRecordDetail> => {
+      const ctx = context as TenantFunctionContext;
+
+      const decision = await checkAuthorization({
+        userId: ctx.userId,
+        tenantId: ctx.tenantId,
+        action: "patient.read",
+        resource: { type: "patient", id: data.id },
+        patientId: data.id,
+      });
+
+      if (!decision.allowed) {
+        throw new Error(
+          JSON.stringify({
+            type: "authorization_denied",
+            action: "patient.read",
+            resource: { type: "patient", id: data.id },
+          }),
+        );
+      }
+
+      const record = await fetchTenantPatientRecordById({
+        tenantId: ctx.tenantId,
+        id: data.id,
+      });
+
+      await logAuditEvent({
+        event_type: "data_access",
+        actor_id: ctx.userId,
+        actor_type: "user",
+        tenant_id: ctx.tenantId,
+        patient_id: data.id,
+        resource_type: "patient",
+        resource_id: data.id,
+        action: "read",
+        data_categories: ["patient_profile", "clinical_record"],
+        metadata: { source: "patient_record_detail" },
+      });
+
+      return record;
     },
   );
 

@@ -11,7 +11,12 @@
 
 import { createSupabaseServiceClient } from "../supabase/server";
 import { isSchemaMismatchError } from "./schema-compat";
-import type { CreatePatientInput, PatientListInput, TablePageInfo } from "@khanect/data-layer";
+import type {
+  CreatePatientInput,
+  PatientListInput,
+  PatientRecordDetail,
+  TablePageInfo,
+} from "@khanect/data-layer";
 
 interface PatientRow {
   id: string;
@@ -21,10 +26,105 @@ interface PatientRow {
   gender: string | null;
   phone: string | null;
   email: string | null;
-  abha_id: string | null;
-  address: string | null;
-  emergency_contact: string | null;
+  abha_id?: string | null;
+  abha_number?: string | null;
+  address: unknown;
+  emergency_contact: unknown;
+  blood_group?: string | null;
+  allergies?: string | string[] | null;
+  medical_history?: string | null;
   created_at: string;
+  updated_at?: string | null;
+}
+
+interface AppointmentRecordRow {
+  id: string;
+  scheduled_at: string;
+  status: string | null;
+  reason: string | null;
+  notes: string | null;
+}
+
+interface TaskRecordRow {
+  id: string;
+  title: string;
+  status: string | null;
+  priority: string | null;
+  due_at: string | null;
+}
+
+interface DocumentRecordRow {
+  id: string;
+  name: string | null;
+  type: string | null;
+  patient_id: string | null;
+  uploaded_by: string | null;
+  created_at: string;
+  size_bytes: number | null;
+}
+
+interface VitalRecordRow {
+  id: string;
+  recorded_at: string;
+  temperature_c: number | null;
+  pulse_bpm: number | null;
+  systolic_bp: number | null;
+  diastolic_bp: number | null;
+  oxygen_saturation_pct: number | null;
+  respiratory_rate_bpm: number | null;
+  notes: string | null;
+}
+
+interface LabRecordRow {
+  id: string;
+  resulted_at: string;
+  test_name: string;
+  status: string | null;
+  result_value: string | null;
+  reference_range: string | null;
+  unit: string | null;
+  interpretation: string | null;
+  notes: string | null;
+}
+
+interface DiagnosisRecordRow {
+  id: string;
+  recorded_at: string;
+  code: string | null;
+  system: string | null;
+  label: string;
+  status: string | null;
+  notes: string | null;
+}
+
+interface ImagingRecordRow {
+  id: string;
+  performed_at: string;
+  modality: string;
+  title: string;
+  status: string | null;
+  report_summary: string | null;
+  document_id: string | null;
+}
+
+interface ClinicalNoteRecordRow {
+  id: string;
+  recorded_at: string;
+  author_name: string | null;
+  note_type: string | null;
+  title: string | null;
+  body: string;
+}
+
+interface AbdmRecordRow {
+  abha_number: string | null;
+  abha_address: string | null;
+  kyc_status: string | null;
+  status: string | null;
+}
+
+interface ConsentRecordRow {
+  status: string | null;
 }
 
 export interface FetchTenantPatientsParams {
@@ -51,6 +151,62 @@ export interface FetchTenantPatientsResult {
 export interface FetchTenantPatientByIdParams {
   tenantId: string;
   id: string;
+}
+
+type OptionalModuleName =
+  | "Appointments"
+  | "Tasks"
+  | "Documents"
+  | "Vitals"
+  | "Lab results"
+  | "Diagnoses"
+  | "Imaging studies"
+  | "Clinical notes"
+  | "ABDM status"
+  | "ABDM consent";
+
+function normalizeAllergies(value: PatientRow["allergies"]): string | undefined {
+  if (!value) return undefined;
+  if (Array.isArray(value)) return value.filter(Boolean).join(", ") || undefined;
+  return value;
+}
+
+function normalizeAddress(value: unknown): string | undefined {
+  if (!value) return undefined;
+  if (typeof value === "string") return value;
+  if (typeof value === "object") {
+    const record = value as Record<string, unknown>;
+    return [record.line1, record.line2, record.city, record.state, record.postal_code, record.country]
+      .filter((part): part is string => typeof part === "string" && part.trim().length > 0)
+      .join(", ") || undefined;
+  }
+  return undefined;
+}
+
+async function loadOptionalRows<T>(
+  warnings: string[],
+  label: OptionalModuleName,
+  query: PromiseLike<{ data: unknown; error: { message?: string } | null }>,
+): Promise<T[]> {
+  const { data, error } = await query;
+  if (error) {
+    warnings.push(`${label} could not be loaded.`);
+    return [];
+  }
+  return (data ?? []) as T[];
+}
+
+async function loadOptionalSingle<T>(
+  warnings: string[],
+  label: OptionalModuleName,
+  query: PromiseLike<{ data: unknown; error: { message?: string } | null }>,
+): Promise<T | null> {
+  const { data, error } = await query;
+  if (error) {
+    warnings.push(`${label} could not be loaded.`);
+    return null;
+  }
+  return (data ?? null) as T | null;
 }
 
 /**
@@ -101,7 +257,7 @@ export async function fetchTenantPatients({
   const rows = (data ?? []) as PatientRow[];
   const filteredRows = search
     ? rows.filter((row) => {
-        const haystack = [row.first_name, row.last_name, row.email, row.phone, row.abha_id]
+        const haystack = [row.first_name, row.last_name, row.email, row.phone, row.abha_id ?? row.abha_number]
           .filter(Boolean)
           .map((value) => value?.toLowerCase() ?? "");
         return haystack.some((value) => value.includes(search));
@@ -135,7 +291,7 @@ export async function fetchTenantPatients({
       gender: row.gender ?? undefined,
       phone: row.phone ?? undefined,
       email: row.email ?? undefined,
-      abha_id: row.abha_id ?? undefined,
+      abha_id: row.abha_id ?? row.abha_number ?? undefined,
       created_at: row.created_at,
     })),
     pageInfo: {
@@ -204,10 +360,269 @@ export async function fetchTenantPatientById({
     gender: row.gender ?? undefined,
     phone: row.phone ?? undefined,
     email: row.email ?? undefined,
-    abha_id: row.abha_id ?? undefined,
+    abha_id: row.abha_id ?? row.abha_number ?? undefined,
     created_at: row.created_at,
-    address: row.address ?? undefined,
-    emergency_contact: row.emergency_contact ?? undefined,
+    address: normalizeAddress(row.address),
+    emergency_contact: normalizeAddress(row.emergency_contact),
+  };
+}
+
+export async function fetchTenantPatientRecordById({
+  tenantId,
+  id,
+}: FetchTenantPatientByIdParams): Promise<PatientRecordDetail> {
+  if (!tenantId) {
+    throw new Error("tenantId is required for patient queries");
+  }
+  if (!id) {
+    throw new Error("patient id is required");
+  }
+
+  const supabase = createSupabaseServiceClient();
+  const warnings: string[] = [];
+
+  const { data: patientData, error: patientError } = await supabase
+    .from("patients")
+    .select(
+      "id, first_name, last_name, date_of_birth, gender, phone, email, abha_number, address, emergency_contact, blood_group, allergies, medical_history, created_at, updated_at",
+    )
+    .eq("tenant_id", tenantId)
+    .eq("id", id)
+    .single();
+
+  if (patientError) {
+    throw new Error(`Failed to fetch patient: ${patientError.message}`);
+  }
+  if (!patientData) {
+    throw new Error("Patient not found");
+  }
+
+  const patientRow = patientData as PatientRow;
+  const appointments = await loadOptionalRows<AppointmentRecordRow>(
+    warnings,
+    "Appointments",
+    supabase
+      .from("appointments")
+      .select("id, scheduled_at, status, reason, notes")
+      .eq("tenant_id", tenantId)
+      .eq("patient_id", id)
+      .order("scheduled_at", { ascending: false })
+      .limit(50),
+  );
+  const tasks = await loadOptionalRows<TaskRecordRow>(
+    warnings,
+    "Tasks",
+    supabase
+      .from("tasks")
+      .select("id, title, status, priority, due_at")
+      .eq("tenant_id", tenantId)
+      .eq("patient_id", id)
+      .order("due_at", { ascending: false })
+      .limit(50),
+  );
+  const documents = await loadOptionalRows<DocumentRecordRow>(
+    warnings,
+    "Documents",
+    supabase
+      .from("documents")
+      .select("id, name, type, patient_id, uploaded_by, created_at, size_bytes")
+      .eq("tenant_id", tenantId)
+      .eq("patient_id", id)
+      .order("created_at", { ascending: false })
+      .limit(50),
+  );
+  const vitals = await loadOptionalRows<VitalRecordRow>(
+    warnings,
+    "Vitals",
+    supabase
+      .from("patient_vitals")
+      .select(
+        "id, recorded_at, temperature_c, pulse_bpm, systolic_bp, diastolic_bp, oxygen_saturation_pct, respiratory_rate_bpm, notes",
+      )
+      .eq("tenant_id", tenantId)
+      .eq("patient_id", id)
+      .order("recorded_at", { ascending: false })
+      .limit(30),
+  );
+  const labResults = await loadOptionalRows<LabRecordRow>(
+    warnings,
+    "Lab results",
+    supabase
+      .from("patient_lab_results")
+      .select("id, resulted_at, test_name, status, result_value, reference_range, unit, interpretation, notes")
+      .eq("tenant_id", tenantId)
+      .eq("patient_id", id)
+      .order("resulted_at", { ascending: false })
+      .limit(50),
+  );
+  const diagnoses = await loadOptionalRows<DiagnosisRecordRow>(
+    warnings,
+    "Diagnoses",
+    supabase
+      .from("patient_diagnoses")
+      .select("id, recorded_at, code, system, label, status, notes")
+      .eq("tenant_id", tenantId)
+      .eq("patient_id", id)
+      .order("recorded_at", { ascending: false })
+      .limit(50),
+  );
+  const imagingStudies = await loadOptionalRows<ImagingRecordRow>(
+    warnings,
+    "Imaging studies",
+    supabase
+      .from("patient_imaging_studies")
+      .select("id, performed_at, modality, title, status, report_summary, document_id")
+      .eq("tenant_id", tenantId)
+      .eq("patient_id", id)
+      .order("performed_at", { ascending: false })
+      .limit(50),
+  );
+  const clinicalNotes = await loadOptionalRows<ClinicalNoteRecordRow>(
+    warnings,
+    "Clinical notes",
+    supabase
+      .from("patient_clinical_notes")
+      .select("id, recorded_at, author_name, note_type, title, body")
+      .eq("tenant_id", tenantId)
+      .eq("patient_id", id)
+      .order("recorded_at", { ascending: false })
+      .limit(50),
+  );
+  const abdmRecord = await loadOptionalSingle<AbdmRecordRow>(
+    warnings,
+    "ABDM status",
+    supabase
+      .from("abdm_abha_records")
+      .select("abha_number, abha_address, kyc_status, status")
+      .eq("tenant_id", tenantId)
+      .eq("patient_id", id)
+      .maybeSingle(),
+  );
+  const consentRecord = await loadOptionalSingle<ConsentRecordRow>(
+    warnings,
+    "ABDM consent",
+    supabase
+      .from("abdm_consent_artifacts")
+      .select("status")
+      .eq("tenant_id", tenantId)
+      .eq("patient_id", id)
+      .order("created_at", { ascending: false })
+      .limit(1)
+      .maybeSingle(),
+  );
+
+  return {
+    patient: {
+      id: patientRow.id,
+      first_name: patientRow.first_name ?? "",
+      last_name: patientRow.last_name ?? "",
+      date_of_birth: patientRow.date_of_birth ?? undefined,
+      gender: patientRow.gender ?? undefined,
+      phone: patientRow.phone ?? undefined,
+      email: patientRow.email ?? undefined,
+      abha_id: patientRow.abha_id ?? patientRow.abha_number ?? undefined,
+      created_at: patientRow.created_at,
+      updated_at: patientRow.updated_at ?? undefined,
+      address: normalizeAddress(patientRow.address),
+      emergency_contact: normalizeAddress(patientRow.emergency_contact),
+      blood_group: patientRow.blood_group ?? undefined,
+      allergies: normalizeAllergies(patientRow.allergies),
+      medical_history: patientRow.medical_history ?? undefined,
+      appointments: appointments.map((row) => ({
+        id: row.id,
+        scheduled_at: row.scheduled_at,
+        status: row.status ?? "scheduled",
+        reason: row.reason ?? null,
+        notes: row.notes ?? null,
+      })),
+      tasks: tasks.map((row) => ({
+        id: row.id,
+        title: row.title,
+        status: row.status ?? "pending",
+        priority: row.priority ?? "medium",
+        due_at: row.due_at ?? null,
+      })),
+      currentBed: null,
+    },
+    appointments: appointments.map((row) => ({
+      id: row.id,
+      scheduled_at: row.scheduled_at,
+      status: row.status ?? "scheduled",
+      reason: row.reason ?? null,
+      notes: row.notes ?? null,
+    })),
+    documents: documents.map((row) => ({
+      id: row.id,
+      name: row.name ?? "Untitled",
+      type: (row.type ?? "other") as PatientRecordDetail["documents"][number]["type"],
+      patientId: row.patient_id ?? undefined,
+      uploadedBy: row.uploaded_by ?? "Unknown",
+      createdAt: row.created_at,
+      sizeBytes: row.size_bytes ?? 0,
+    })),
+    tasks: tasks.map((row) => ({
+      id: row.id,
+      title: row.title,
+      status: row.status ?? "pending",
+      priority: row.priority ?? "medium",
+      due_at: row.due_at ?? null,
+    })),
+    vitals: vitals.map((row) => ({
+      id: row.id,
+      recordedAt: row.recorded_at,
+      temperatureC: row.temperature_c,
+      pulseBpm: row.pulse_bpm,
+      systolicBp: row.systolic_bp,
+      diastolicBp: row.diastolic_bp,
+      oxygenSaturationPct: row.oxygen_saturation_pct,
+      respiratoryRateBpm: row.respiratory_rate_bpm,
+      notes: row.notes,
+    })),
+    labResults: labResults.map((row) => ({
+      id: row.id,
+      resultedAt: row.resulted_at,
+      testName: row.test_name,
+      status: row.status ?? "final",
+      resultValue: row.result_value,
+      referenceRange: row.reference_range,
+      unit: row.unit,
+      interpretation: row.interpretation,
+      notes: row.notes,
+    })),
+    diagnoses: diagnoses.map((row) => ({
+      id: row.id,
+      recordedAt: row.recorded_at,
+      code: row.code,
+      system: row.system,
+      label: row.label,
+      status: row.status ?? "active",
+      notes: row.notes,
+    })),
+    imagingStudies: imagingStudies.map((row) => ({
+      id: row.id,
+      performedAt: row.performed_at,
+      modality: row.modality,
+      title: row.title,
+      status: row.status ?? "available",
+      reportSummary: row.report_summary,
+      documentId: row.document_id,
+    })),
+    clinicalNotes: clinicalNotes.map((row) => ({
+      id: row.id,
+      recordedAt: row.recorded_at,
+      authorName: row.author_name,
+      noteType: row.note_type ?? "progress",
+      title: row.title ?? "Clinical note",
+      body: row.body,
+    })),
+    abdm: {
+      linked: abdmRecord?.status === "LINKED" || Boolean(abdmRecord?.abha_number ?? patientRow.abha_id ?? patientRow.abha_number),
+      abhaNumber: abdmRecord?.abha_number ?? patientRow.abha_id ?? patientRow.abha_number ?? null,
+      abhaAddress: abdmRecord?.abha_address ?? null,
+      kycStatus: abdmRecord?.kyc_status ?? null,
+      consentStatus: consentRecord?.status ?? null,
+    },
+    warnings,
   };
 }
 /**

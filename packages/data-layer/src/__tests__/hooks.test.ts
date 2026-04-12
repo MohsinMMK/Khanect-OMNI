@@ -57,6 +57,7 @@ const mockRuntime = {
   patients: {
     list: vi.fn().mockResolvedValue({ patients: [] }),
     getById: vi.fn().mockResolvedValue({}),
+    getRecord: vi.fn().mockResolvedValue({}),
   },
   staff: {
     list: vi.fn().mockResolvedValue({ staff: [] }),
@@ -319,6 +320,42 @@ describe('tasks hooks and query options (Phase 32)', () => {
     const opts = tasksListQueryOptions(mockRuntime)
     await opts.queryFn()
     expect(mockRuntime.tasks.list).toHaveBeenCalled()
+  })
+})
+
+describe('patient record hook and query options', () => {
+  it('usePatientRecordQuery is exported as a function from patients hooks module', async () => {
+    const { usePatientRecordQuery } = await import('../patients/hooks.js')
+    expect(typeof usePatientRecordQuery).toBe('function')
+  })
+
+  it('patientRecordQueryOptions returns stable queryKey with patient id', async () => {
+    const { patientRecordQueryOptions } = await vi.importActual<{
+      patientRecordQueryOptions: (
+        runtime: typeof mockRuntime,
+        id: string,
+      ) => { queryKey: unknown[]; staleTime: number; queryFn: () => Promise<unknown> }
+    }>('../patients/query-options.js')
+
+    const opts = patientRecordQueryOptions(mockRuntime, 'patient-001')
+    expect(opts.queryKey).toContain('patients')
+    expect(opts.queryKey).toContain('record')
+    expect(opts.queryKey).toContain('patient-001')
+    expect(opts.staleTime).toBe(30_000)
+    expect(typeof opts.queryFn).toBe('function')
+  })
+
+  it('patientRecordQueryOptions queryFn delegates to runtime.patients.getRecord', async () => {
+    const { patientRecordQueryOptions } = await vi.importActual<{
+      patientRecordQueryOptions: (
+        runtime: typeof mockRuntime,
+        id: string,
+      ) => { queryFn: () => Promise<unknown> }
+    }>('../patients/query-options.js')
+
+    const opts = patientRecordQueryOptions(mockRuntime, 'patient-001')
+    await opts.queryFn()
+    expect(mockRuntime.patients.getRecord).toHaveBeenCalledWith('patient-001')
   })
 })
 

@@ -37,6 +37,7 @@ export const patientKeys = {
   all: ['patients'] as const,
   list: (input: PatientListInput = {}) => [...patientKeys.all, 'list', input] as const,
   detail: (id: string) => [...patientKeys.all, 'detail', id] as const,
+  record: (id: string) => [...patientKeys.all, 'record', id] as const,
 }
 
 export const staffKeys = {

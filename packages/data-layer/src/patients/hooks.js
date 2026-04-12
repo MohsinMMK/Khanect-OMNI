@@ -5,7 +5,7 @@
  * No surface-local imports (no `zod`, no `@supabase/supabase-js`, etc.).
  */
 import { useSuspenseQuery } from '@tanstack/react-query';
-import { patientsListQueryOptions, patientDetailQueryOptions } from './query-options.js';
+import { patientsListQueryOptions, patientDetailQueryOptions, patientRecordQueryOptions } from './query-options.js';
 /**
  * Hook that returns the list of patients.
  *
@@ -32,4 +32,13 @@ export function usePatientsListQuery(runtime, input = {}) {
  */
 export function usePatientDetailQuery(runtime, id) {
     return useSuspenseQuery(patientDetailQueryOptions(runtime, id));
+}
+/**
+ * Hook that returns the full patient record workspace data.
+ *
+ * @param runtime - Surface-local adapter implementing `DataLayerRuntime`.
+ * @param id - The patient UUID.
+ */
+export function usePatientRecordQuery(runtime, id) {
+    return useSuspenseQuery(patientRecordQueryOptions(runtime, id));
 }

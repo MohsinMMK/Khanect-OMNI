@@ -7,8 +7,8 @@
 
 import { useSuspenseQuery, type UseSuspenseQueryResult } from '@tanstack/react-query'
 import type { DataLayerRuntime } from '../runtime/types.js'
-import type { Patient, PatientDetail, PatientListInput } from '../contracts/patients.js'
-import { patientsListQueryOptions, patientDetailQueryOptions } from './query-options.js'
+import type { Patient, PatientDetail, PatientListInput, PatientRecordDetail } from '../contracts/patients.js'
+import { patientsListQueryOptions, patientDetailQueryOptions, patientRecordQueryOptions } from './query-options.js'
 
 /**
  * Hook that returns the list of patients.
@@ -43,4 +43,17 @@ export function usePatientDetailQuery(
   id: string,
 ): UseSuspenseQueryResult<PatientDetail> {
   return useSuspenseQuery(patientDetailQueryOptions(runtime, id))
+}
+
+/**
+ * Hook that returns the full patient record workspace data.
+ *
+ * @param runtime - Surface-local adapter implementing `DataLayerRuntime`.
+ * @param id - The patient UUID.
+ */
+export function usePatientRecordQuery(
+  runtime: DataLayerRuntime,
+  id: string,
+): UseSuspenseQueryResult<PatientRecordDetail> {
+  return useSuspenseQuery(patientRecordQueryOptions(runtime, id))
 }

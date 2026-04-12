@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import * as v from "valibot";
-import { patientDetailQueryOptions } from "@khanect/data-layer";
+import { patientRecordQueryOptions } from "@khanect/data-layer";
 import { createWebRuntime } from "../lib/data-layer/runtime";
 import { RouteErrorCard } from "../components/shell/error-components";
 
@@ -21,7 +21,7 @@ export const Route = createFileRoute("/_authenticated/_provider/provider_/patien
   },
   loader: async ({ context, params }) => {
     // Per D-08: prefetch via queryClient.ensureQueryData
-    await context.queryClient.ensureQueryData(patientDetailQueryOptions(webRuntime, params.id));
+    await context.queryClient.ensureQueryData(patientRecordQueryOptions(webRuntime, params.id));
   },
   errorComponent: PatientDetailError,
 });

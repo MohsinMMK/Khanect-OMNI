@@ -60,4 +60,20 @@ describe("provider route source contracts", () => {
     expect(source).toContain("safeParse");
     expect(source).toContain("ensureQueryData");
   });
+
+  it("provider patient directory navigates rows to the full patient record page", () => {
+    const source = readRouteSource("_authenticated._provider.provider_.patients.lazy.tsx");
+
+    expect(source).toContain("useNavigate");
+    expect(source).toContain("onNavigate");
+    expect(source).toContain("/provider/patients/$id");
+    expect(source).not.toContain("PatientViewSheet");
+  });
+
+  it("provider patient detail renders the shared full patient record surface", () => {
+    const source = readRouteSource("_authenticated._provider.provider_.patients_.$id.lazy.tsx");
+
+    expect(source).toContain("patientRecordQueryOptions");
+    expect(source).toContain("PatientRecordPageContent");
+  });
 });

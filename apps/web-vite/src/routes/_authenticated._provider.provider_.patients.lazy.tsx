@@ -1,8 +1,7 @@
-import { createLazyFileRoute } from "@tanstack/react-router";
+import { createLazyFileRoute, useNavigate } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
-import { patientsListQueryOptions, type Patient, type PatientDetail } from "@khanect/data-layer";
+import { patientsListQueryOptions } from "@khanect/data-layer";
 import { createWebRuntime } from "../lib/data-layer/runtime";
-import { PatientViewSheet } from "../components/patient";
 import { PatientsTable } from "../components/tables/patients-table";
 import { Input } from "@khanect/ui";
 import { MagnifyingGlass } from "@/components/icons/phosphor";
@@ -10,32 +9,13 @@ import { useState, useMemo } from "react";
 
 const webRuntime = createWebRuntime();
 
-type PatientWithDetail = Patient & Partial<Omit<PatientDetail, keyof Patient>>;
-
-// Mock data enhancer - adds UI-specific fields
-function enhancePatientData(patients: Patient[]): PatientWithDetail[] {
-  const bloodGroups = ["A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"];
-  const allergies = ["None", "Penicillin", "Shellfish", "Peanuts", "Latex"];
-  
-  return patients.map((patient, index) => ({
-    ...patient,
-    blood_group: bloodGroups[index % bloodGroups.length],
-    allergies: index % 5 === 0 ? allergies[index % allergies.length] : "None",
-    address: null,
-    emergency_contact: null,
-    emergency_contact_name: index % 3 === 0 ? "Emergency Contact" : null,
-    emergency_contact_phone: index % 3 === 0 ? "+91 98765 43210" : null,
-  }));
-}
-
 export const Route = createLazyFileRoute("/_authenticated/_provider/provider_/patients")({
   component: ProviderPatientsPage,
 });
 
 function ProviderPatientsPage() {
   const [searchQuery, setSearchQuery] = useState("");
-  const [selectedPatient, setSelectedPatient] = useState<PatientWithDetail | null>(null);
-  const [viewOpen, setViewOpen] = useState(false);
+  const navigate = useNavigate();
 
   const { data } = useSuspenseQuery(
     patientsListQueryOptions(webRuntime, {
@@ -46,14 +26,11 @@ function ProviderPatientsPage() {
     })
   );
 
-  // Enhance patient data with UI fields
-  const enhancedPatients = useMemo(() => enhancePatientData(data.patients), [data.patients]);
-
   // Filter by search query
   const filteredPatients = useMemo(() => {
-    if (!searchQuery.trim()) return enhancedPatients;
+    if (!searchQuery.trim()) return data.patients;
     const query = searchQuery.toLowerCase();
-    return enhancedPatients.filter(
+    return data.patients.filter(
       (p) =>
         p.first_name.toLowerCase().includes(query) ||
         p.last_name.toLowerCase().includes(query) ||
@@ -61,24 +38,14 @@ function ProviderPatientsPage() {
         p.phone?.toLowerCase().includes(query) ||
         p.abha_id?.toLowerCase().includes(query)
     );
-  }, [enhancedPatients, searchQuery]);
+  }, [data.patients, searchQuery]);
 
-  const handleViewPatient = (patient: PatientWithDetail) => {
-    setSelectedPatient(patient);
-    setViewOpen(true);
-  };
-
-  const handleEmailPatient = (patient: PatientWithDetail) => {
-    if (patient.email) {
-      window.location.href = `mailto:${patient.email}`;
-    }
-  };
-
-  const handleViewClose = (open: boolean) => {
-    setViewOpen(open);
-    if (!open) {
-      setSelectedPatient(null);
-    }
+  const handleNavigatePatient = (patientId: string) => {
+    navigate({
+      to: "/provider/patients/$id" as any,
+      params: { id: patientId } as any,
+      search: {} as any,
+    });
   };
 
   return (
@@ -114,16 +81,7 @@ function ProviderPatientsPage() {
       {/* Patient Table */}
       <PatientsTable 
         patients={filteredPatients}
-        onView={handleViewPatient}
-      />
-
-      {/* View Sheet - Read Only */}
-      <PatientViewSheet
-        patient={selectedPatient}
-        open={viewOpen}
-        onOpenChange={handleViewClose}
-        onEdit={() => {}} // No-op for provider
-        onEmail={handleEmailPatient}
+        onNavigate={handleNavigatePatient}
       />
     </div>
   );

@@ -7,7 +7,7 @@ const webRuntime = createWebRuntime();
 const defaultPatientTableInput = {
   sortBy: "name" as const,
   sortDirection: "asc" as const,
-  limit: 25,
+  limit: 100,
   offset: 0,
 };
 
