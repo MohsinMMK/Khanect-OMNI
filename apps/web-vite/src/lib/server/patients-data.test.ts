@@ -5,7 +5,7 @@ vi.mock("../supabase/server", () => ({
 }));
 
 import { createSupabaseServiceClient } from "../supabase/server";
-import { fetchTenantPatientRecordById } from "./patients-data";
+import { fetchTenantPatientById, fetchTenantPatientRecordById } from "./patients-data";
 
 const TENANT_ID = "00000000-0000-4000-8000-000000000001";
 const PATIENT_ID = "00000000-0000-4000-8000-000000000002";
@@ -49,9 +49,15 @@ describe("fetchTenantPatientRecordById", () => {
           email: "neha@example.test",
           date_of_birth: "1990-01-01",
           gender: "female",
-          address: "Hyderabad",
-          emergency_contact: "Arun +919999999999",
-          blood_group: "B+",
+          address_line1: "12 Clinic Road",
+          address_line2: "Banjara Hills",
+          city: "Hyderabad",
+          state: "Telangana",
+          postal_code: "500034",
+          country: "India",
+          emergency_contact_name: "Arun",
+          emergency_contact_phone: "+919999999999",
+          blood_type: "B+",
           allergies: ["Penicillin"],
           medical_history: "Asthma",
           abha_number: "12345678901234",
@@ -91,12 +97,21 @@ describe("fetchTenantPatientRecordById", () => {
       id: PATIENT_ID,
       first_name: "Neha",
       abha_id: "12345678901234",
+      address: "12 Clinic Road, Banjara Hills, Hyderabad, Telangana, 500034, India",
+      emergency_contact: "Arun +919999999999",
+      blood_group: "B+",
       allergies: "Penicillin",
     });
     expect(result.appointments).toHaveLength(1);
     expect(result.warnings).toEqual([]);
     expect(chains.patients.eq).toHaveBeenCalledWith("tenant_id", TENANT_ID);
     expect(chains.patients.eq).toHaveBeenCalledWith("id", PATIENT_ID);
+    const patientSelect = vi.mocked(chains.patients.select).mock.calls[0]?.[0] as string;
+    expect(patientSelect).toContain("address_line1");
+    expect(patientSelect).toContain("blood_type");
+    expect(patientSelect).not.toContain("address,");
+    expect(patientSelect).not.toContain("emergency_contact,");
+    expect(patientSelect).not.toContain("blood_group");
     for (const [table, chain] of Object.entries(chains)) {
       if (table === "patients") continue;
       expect(chain.eq).toHaveBeenCalledWith("tenant_id", TENANT_ID);
@@ -129,5 +144,48 @@ describe("fetchTenantPatientRecordById", () => {
 
     expect(result.vitals).toEqual([]);
     expect(result.warnings).toContain("Vitals could not be loaded.");
+  });
+
+  it("maps canonical patient schema columns in the thin patient detail fetch", async () => {
+    const patientChain = makeChain({
+      data: {
+        id: PATIENT_ID,
+        first_name: "Neha",
+        last_name: "Rao",
+        phone: "+919876543210",
+        email: "neha@example.test",
+        date_of_birth: "1990-01-01",
+        gender: "female",
+        address_line1: "12 Clinic Road",
+        address_line2: null,
+        city: "Hyderabad",
+        state: "Telangana",
+        postal_code: "500034",
+        country: "India",
+        emergency_contact_name: "Arun",
+        emergency_contact_phone: "+919999999999",
+        abha_number: "12345678901234",
+        created_at: "2026-04-12T08:00:00Z",
+      },
+      error: null,
+    });
+    const from = vi.fn().mockImplementation((table: string) => {
+      if (table === "patients") return patientChain;
+      throw new Error(`unexpected table ${table}`);
+    });
+    vi.mocked(createSupabaseServiceClient).mockReturnValue({ from } as any);
+
+    const result = await fetchTenantPatientById({ tenantId: TENANT_ID, id: PATIENT_ID });
+
+    expect(result).toMatchObject({
+      id: PATIENT_ID,
+      address: "12 Clinic Road, Hyderabad, Telangana, 500034, India",
+      emergency_contact: "Arun +919999999999",
+      abha_id: "12345678901234",
+    });
+    const patientSelect = vi.mocked(patientChain.select).mock.calls[0]?.[0] as string;
+    expect(patientSelect).toContain("address_line1");
+    expect(patientSelect).not.toContain("address,");
+    expect(patientSelect).not.toContain("emergency_contact,");
   });
 });

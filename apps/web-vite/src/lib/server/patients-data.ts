@@ -28,9 +28,18 @@ interface PatientRow {
   email: string | null;
   abha_id?: string | null;
   abha_number?: string | null;
-  address: unknown;
-  emergency_contact: unknown;
+  address?: unknown;
+  address_line1?: string | null;
+  address_line2?: string | null;
+  city?: string | null;
+  state?: string | null;
+  postal_code?: string | null;
+  country?: string | null;
+  emergency_contact?: unknown;
+  emergency_contact_name?: string | null;
+  emergency_contact_phone?: string | null;
   blood_group?: string | null;
+  blood_type?: string | null;
   allergies?: string | string[] | null;
   medical_history?: string | null;
   created_at: string;
@@ -176,11 +185,41 @@ function normalizeAddress(value: unknown): string | undefined {
   if (typeof value === "string") return value;
   if (typeof value === "object") {
     const record = value as Record<string, unknown>;
-    return [record.line1, record.line2, record.city, record.state, record.postal_code, record.country]
+    return [
+      record.line1,
+      record.line2,
+      record.address_line1,
+      record.address_line2,
+      record.city,
+      record.state,
+      record.postal_code,
+      record.country,
+    ]
       .filter((part): part is string => typeof part === "string" && part.trim().length > 0)
       .join(", ") || undefined;
   }
   return undefined;
+}
+
+function normalizePatientAddress(row: PatientRow): string | undefined {
+  const structuredAddress = [
+    row.address_line1,
+    row.address_line2,
+    row.city,
+    row.state,
+    row.postal_code,
+    row.country,
+  ]
+    .filter((part): part is string => typeof part === "string" && part.trim().length > 0)
+    .join(", ");
+  return structuredAddress || normalizeAddress(row.address);
+}
+
+function normalizeEmergencyContact(row: PatientRow): string | undefined {
+  const structuredContact = [row.emergency_contact_name, row.emergency_contact_phone]
+    .filter((part): part is string => typeof part === "string" && part.trim().length > 0)
+    .join(" ");
+  return structuredContact || normalizeAddress(row.emergency_contact);
 }
 
 async function loadOptionalRows<T>(
@@ -323,6 +362,9 @@ export async function fetchTenantPatientById({
   created_at: string;
   address: string | undefined;
   emergency_contact: string | undefined;
+  emergency_contact_name?: string | undefined;
+  emergency_contact_phone?: string | undefined;
+  blood_group?: string | undefined;
 }> {
   if (!tenantId) {
     throw new Error("tenantId is required for patient queries");
@@ -337,7 +379,7 @@ export async function fetchTenantPatientById({
   const { data, error } = await supabase
     .from("patients")
     .select(
-      "id, first_name, last_name, date_of_birth, gender, phone, email, abha_number, address, emergency_contact, created_at",
+      "id, first_name, last_name, date_of_birth, gender, phone, email, abha_number, address_line1, address_line2, city, state, postal_code, country, emergency_contact_name, emergency_contact_phone, blood_type, created_at",
     )
     .eq("tenant_id", tenantId)
     .eq("id", id)
@@ -362,8 +404,11 @@ export async function fetchTenantPatientById({
     email: row.email ?? undefined,
     abha_id: row.abha_id ?? row.abha_number ?? undefined,
     created_at: row.created_at,
-    address: normalizeAddress(row.address),
-    emergency_contact: normalizeAddress(row.emergency_contact),
+    address: normalizePatientAddress(row),
+    emergency_contact: normalizeEmergencyContact(row),
+    emergency_contact_name: row.emergency_contact_name ?? undefined,
+    emergency_contact_phone: row.emergency_contact_phone ?? undefined,
+    blood_group: row.blood_type ?? row.blood_group ?? undefined,
   };
 }
 
@@ -384,7 +429,7 @@ export async function fetchTenantPatientRecordById({
   const { data: patientData, error: patientError } = await supabase
     .from("patients")
     .select(
-      "id, first_name, last_name, date_of_birth, gender, phone, email, abha_number, address, emergency_contact, blood_group, allergies, medical_history, created_at, updated_at",
+      "id, first_name, last_name, date_of_birth, gender, phone, email, abha_number, address_line1, address_line2, city, state, postal_code, country, emergency_contact_name, emergency_contact_phone, blood_type, allergies, medical_history, created_at, updated_at",
     )
     .eq("tenant_id", tenantId)
     .eq("id", id)
@@ -523,9 +568,11 @@ export async function fetchTenantPatientRecordById({
       abha_id: patientRow.abha_id ?? patientRow.abha_number ?? undefined,
       created_at: patientRow.created_at,
       updated_at: patientRow.updated_at ?? undefined,
-      address: normalizeAddress(patientRow.address),
-      emergency_contact: normalizeAddress(patientRow.emergency_contact),
-      blood_group: patientRow.blood_group ?? undefined,
+      address: normalizePatientAddress(patientRow),
+      emergency_contact: normalizeEmergencyContact(patientRow),
+      emergency_contact_name: patientRow.emergency_contact_name ?? undefined,
+      emergency_contact_phone: patientRow.emergency_contact_phone ?? undefined,
+      blood_group: patientRow.blood_type ?? patientRow.blood_group ?? undefined,
       allergies: normalizeAllergies(patientRow.allergies),
       medical_history: patientRow.medical_history ?? undefined,
       appointments: appointments.map((row) => ({
