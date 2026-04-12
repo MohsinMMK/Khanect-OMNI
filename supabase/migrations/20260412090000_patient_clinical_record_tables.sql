@@ -102,13 +102,25 @@ ALTER TABLE patient_diagnoses ENABLE ROW LEVEL SECURITY;
 ALTER TABLE patient_imaging_studies ENABLE ROW LEVEL SECURITY;
 ALTER TABLE patient_clinical_notes ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY IF NOT EXISTS patient_vitals_tenant_isolation ON patient_vitals
-  USING (tenant_id = current_setting('app.current_tenant')::UUID);
-CREATE POLICY IF NOT EXISTS patient_lab_results_tenant_isolation ON patient_lab_results
-  USING (tenant_id = current_setting('app.current_tenant')::UUID);
-CREATE POLICY IF NOT EXISTS patient_diagnoses_tenant_isolation ON patient_diagnoses
-  USING (tenant_id = current_setting('app.current_tenant')::UUID);
-CREATE POLICY IF NOT EXISTS patient_imaging_studies_tenant_isolation ON patient_imaging_studies
-  USING (tenant_id = current_setting('app.current_tenant')::UUID);
-CREATE POLICY IF NOT EXISTS patient_clinical_notes_tenant_isolation ON patient_clinical_notes
-  USING (tenant_id = current_setting('app.current_tenant')::UUID);
+DO $$ BEGIN
+  IF NOT EXISTS (SELECT FROM pg_policies WHERE tablename = 'patient_vitals' AND policyname = 'patient_vitals_tenant_isolation') THEN
+    CREATE POLICY patient_vitals_tenant_isolation ON patient_vitals
+      USING (tenant_id = current_setting('app.current_tenant')::UUID);
+  END IF;
+  IF NOT EXISTS (SELECT FROM pg_policies WHERE tablename = 'patient_lab_results' AND policyname = 'patient_lab_results_tenant_isolation') THEN
+    CREATE POLICY patient_lab_results_tenant_isolation ON patient_lab_results
+      USING (tenant_id = current_setting('app.current_tenant')::UUID);
+  END IF;
+  IF NOT EXISTS (SELECT FROM pg_policies WHERE tablename = 'patient_diagnoses' AND policyname = 'patient_diagnoses_tenant_isolation') THEN
+    CREATE POLICY patient_diagnoses_tenant_isolation ON patient_diagnoses
+      USING (tenant_id = current_setting('app.current_tenant')::UUID);
+  END IF;
+  IF NOT EXISTS (SELECT FROM pg_policies WHERE tablename = 'patient_imaging_studies' AND policyname = 'patient_imaging_studies_tenant_isolation') THEN
+    CREATE POLICY patient_imaging_studies_tenant_isolation ON patient_imaging_studies
+      USING (tenant_id = current_setting('app.current_tenant')::UUID);
+  END IF;
+  IF NOT EXISTS (SELECT FROM pg_policies WHERE tablename = 'patient_clinical_notes' AND policyname = 'patient_clinical_notes_tenant_isolation') THEN
+    CREATE POLICY patient_clinical_notes_tenant_isolation ON patient_clinical_notes
+      USING (tenant_id = current_setting('app.current_tenant')::UUID);
+  END IF;
+END $$;

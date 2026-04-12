@@ -24,7 +24,7 @@ BEGIN
     gender                 = COALESCE(gender, 'male'),
     phone                  = COALESCE(phone, '+91 98765 12345'),
     blood_type             = COALESCE(blood_type, 'O+'),
-    allergies              = COALESCE(allergies, 'Penicillin (severe), Peanuts (mild)'),
+    allergies              = COALESCE(allergies, ARRAY['Penicillin (severe)', 'Peanuts (mild)']),
     medical_history        = COALESCE(medical_history,
       'Hypertension (dx 2021); Type 2 Diabetes (dx 2023); Appendectomy 2010.'),
     city                   = COALESCE(city, 'Hyderabad'),
@@ -32,7 +32,7 @@ BEGIN
     country                = COALESCE(country, 'India'),
     emergency_contact_name = COALESCE(emergency_contact_name, 'Priya Reddy'),
     emergency_contact_phone= COALESCE(emergency_contact_phone, '+91 98765 67890'),
-    abha_number            = COALESCE(abha_number, '14-2345-6789-0123')
+    abha_number            = COALESCE(abha_number, '14234567890123')
   WHERE id = v_patient_id;
 
   -- ─── 2. Vitals (10 weekly readings, oldest first) ──────────────────────────
@@ -169,41 +169,47 @@ BEGIN
     LIMIT 1
   );
 
-  -- ─── 8. Appointments ───────────────────────────────────────────────────────
-  INSERT INTO appointments
-    (tenant_id, patient_id, scheduled_at, status, reason, notes)
-  SELECT v_tenant_id, v_patient_id, scheduled_at, status, reason, notes
-  FROM (VALUES
-    (NOW() + INTERVAL '3 days',  'scheduled',  'Follow-up consultation',   'Routine HTN + DM2 follow-up. Bring BP log.'),
-    (NOW() - INTERVAL '1 month', 'completed',  'Initial consultation',     'First visit. History taking and baseline investigations ordered.'),
-    (NOW() - INTERVAL '2 months','completed',  'Diabetes review',          'Post-diagnosis DM2 management plan established.')
-  ) AS t(scheduled_at, status, reason, notes)
-  WHERE NOT EXISTS (
-    SELECT 1 FROM appointments
-    WHERE patient_id = v_patient_id AND tenant_id = v_tenant_id
-    LIMIT 1
-  );
+  -- ─── 8. Appointments (only if table exists in this DB) ────────────────────
+  IF EXISTS (SELECT FROM information_schema.tables WHERE table_schema = 'public' AND table_name = 'appointments') THEN
+    INSERT INTO appointments
+      (tenant_id, patient_id, scheduled_at, status, reason, notes)
+    SELECT v_tenant_id, v_patient_id, scheduled_at, status, reason, notes
+    FROM (VALUES
+      (NOW() + INTERVAL '3 days',  'scheduled',  'Follow-up consultation',   'Routine HTN + DM2 follow-up. Bring BP log.'),
+      (NOW() - INTERVAL '1 month', 'completed',  'Initial consultation',     'First visit. History taking and baseline investigations ordered.'),
+      (NOW() - INTERVAL '2 months','completed',  'Diabetes review',          'Post-diagnosis DM2 management plan established.')
+    ) AS t(scheduled_at, status, reason, notes)
+    WHERE NOT EXISTS (
+      SELECT 1 FROM appointments
+      WHERE patient_id = v_patient_id AND tenant_id = v_tenant_id
+      LIMIT 1
+    );
+  END IF;
 
-  -- ─── 9. ABDM link ──────────────────────────────────────────────────────────
-  INSERT INTO abdm_abha_records
-    (tenant_id, patient_id, abha_number, status, kyc_status)
-  VALUES
-    (v_tenant_id, v_patient_id, '14-2345-6789-0123', 'LINKED', 'VERIFIED')
-  ON CONFLICT DO NOTHING;
+  -- ─── 9. ABDM link (only if table exists in this DB) ───────────────────────
+  IF EXISTS (SELECT FROM information_schema.tables WHERE table_schema = 'public' AND table_name = 'abdm_abha_records') THEN
+    INSERT INTO abdm_abha_records
+      (tenant_id, patient_id, abha_number, status, kyc_status)
+    VALUES
+      (v_tenant_id, v_patient_id, '14234567890123', 'LINKED', 'VERIFIED')
+    ON CONFLICT DO NOTHING;
+  END IF;
 
-  -- ─── 10. Tasks ─────────────────────────────────────────────────────────────
-  INSERT INTO tasks
-    (tenant_id, patient_id, title, status, priority, due_at)
-  SELECT v_tenant_id, v_patient_id, title, status, priority, due_at
-  FROM (VALUES
-    ('Review HbA1c and adjust Metformin if needed', 'pending',   'medium', NOW() + INTERVAL '1 day'),
-    ('Schedule ophthalmology referral',             'pending',   'low',    NOW() + INTERVAL '7 days'),
-    ('Patient education: diabetes self-monitoring', 'completed', 'medium', NULL)
-  ) AS t(title, status, priority, due_at)
-  WHERE NOT EXISTS (
-    SELECT 1 FROM tasks
-    WHERE patient_id = v_patient_id AND tenant_id = v_tenant_id
-    LIMIT 1
-  );
+  -- ─── 10. Tasks (only if table exists in this DB) ──────────────────────────
+  IF EXISTS (SELECT FROM information_schema.tables WHERE table_schema = 'public' AND table_name = 'tasks') THEN
+    INSERT INTO tasks
+      (tenant_id, patient_id, title, status, priority, due_at)
+    SELECT v_tenant_id, v_patient_id, title, status, priority, due_at
+    FROM (VALUES
+      ('Review HbA1c and adjust Metformin if needed', 'pending',   'medium', NOW() + INTERVAL '1 day'),
+      ('Schedule ophthalmology referral',             'pending',   'low',    NOW() + INTERVAL '7 days'),
+      ('Patient education: diabetes self-monitoring', 'completed', 'medium', NULL)
+    ) AS t(title, status, priority, due_at)
+    WHERE NOT EXISTS (
+      SELECT 1 FROM tasks
+      WHERE patient_id = v_patient_id AND tenant_id = v_tenant_id
+      LIMIT 1
+    );
+  END IF;
 
 END $$;

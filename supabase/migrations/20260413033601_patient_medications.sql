@@ -27,6 +27,9 @@ CREATE INDEX IF NOT EXISTS idx_patient_medications_tenant_patient_prescribed
 
 ALTER TABLE patient_medications ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY IF NOT EXISTS patient_medications_tenant_isolation
-  ON patient_medications
-  USING (tenant_id = current_setting('app.current_tenant')::UUID);
+DO $$ BEGIN
+  IF NOT EXISTS (SELECT FROM pg_policies WHERE tablename = 'patient_medications' AND policyname = 'patient_medications_tenant_isolation') THEN
+    CREATE POLICY patient_medications_tenant_isolation ON patient_medications
+      USING (tenant_id = current_setting('app.current_tenant')::UUID);
+  END IF;
+END $$;
