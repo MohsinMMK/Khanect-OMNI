@@ -70,10 +70,11 @@ describe("provider route source contracts", () => {
     expect(source).not.toContain("PatientViewSheet");
   });
 
-  it("provider patient detail renders the shared full patient record surface", () => {
+  it("provider patient detail renders the clinical workspace surface", () => {
     const source = readRouteSource("_authenticated._provider.provider_.patients_.$id.lazy.tsx");
 
     expect(source).toContain("patientRecordQueryOptions");
-    expect(source).toContain("PatientRecordPageContent");
+    expect(source).toContain("PatientWorkspace");
+    expect(source).toContain("patientMedicationsListQueryOptions");
   });
 });

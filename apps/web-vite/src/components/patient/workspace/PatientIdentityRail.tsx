@@ -46,7 +46,7 @@ export function PatientIdentityRail({
     ?? patient.abha_id;
 
   return (
-    <Card className={compact ? "rounded-xl" : "rounded-2xl"}>
+    <Card className={compact ? "rounded-xl" : "rounded-2xl motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-left-2 motion-safe:duration-300"}>
       <CardContent className={compact ? "p-4" : "p-5 space-y-4"}>
         {/* Avatar + name */}
         <div className={`flex ${compact ? "flex-row gap-4 items-center" : "flex-col items-center text-center gap-3"}`}>

@@ -209,7 +209,7 @@ function KpiCard({
 }) {
   return (
     <Card
-      className="cursor-pointer transition-all duration-200 hover:scale-[1.01] hover:shadow-md active:scale-[0.99]"
+      className="cursor-pointer hover:shadow-md motion-safe:transition-all motion-safe:duration-200 motion-safe:hover:scale-[1.01] motion-safe:active:scale-[0.99]"
       onClick={onClick}
     >
       <CardContent className="p-4">

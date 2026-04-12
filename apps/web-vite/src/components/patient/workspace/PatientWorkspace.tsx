@@ -104,37 +104,35 @@ export function PatientWorkspace({ record, medications, runtime }: PatientWorksp
               <TabsTrigger value="visits">Visits &amp; Orders</TabsTrigger>
             </TabsList>
 
-            <div className="motion-safe:animate-in motion-safe:fade-in motion-safe:duration-200">
-              <TabsContent value="summary" className="mt-0">
-                <SummaryTab record={record} onTabChange={setActiveTab} />
-              </TabsContent>
-              <TabsContent value="clinical" className="mt-0">
-                <ClinicalTab
-                  record={record}
-                  medications={medications}
-                  runtime={runtime}
-                  onAddDiagnosis={() => setDiagnosisOpen(true)}
-                  onPrescribe={() => setPrescribeOpen(true)}
-                />
-              </TabsContent>
-              <TabsContent value="vitals" className="mt-0">
-                <VitalsTab
-                  record={record}
-                  runtime={runtime}
-                  onRecordVitals={() => setVitalsOpen(true)}
-                />
-              </TabsContent>
-              <TabsContent value="notes" className="mt-0">
-                <NotesTab
-                  record={record}
-                  runtime={runtime}
-                  onNewNote={() => setNoteOpen(true)}
-                />
-              </TabsContent>
-              <TabsContent value="visits" className="mt-0">
-                <VisitsOrdersTab record={record} />
-              </TabsContent>
-            </div>
+            <TabsContent value="summary" className="mt-0 motion-safe:animate-in motion-safe:fade-in motion-safe:duration-200">
+              <SummaryTab record={record} onTabChange={setActiveTab} />
+            </TabsContent>
+            <TabsContent value="clinical" className="mt-0 motion-safe:animate-in motion-safe:fade-in motion-safe:duration-200">
+              <ClinicalTab
+                record={record}
+                medications={medications}
+                runtime={runtime}
+                onAddDiagnosis={() => setDiagnosisOpen(true)}
+                onPrescribe={() => setPrescribeOpen(true)}
+              />
+            </TabsContent>
+            <TabsContent value="vitals" className="mt-0 motion-safe:animate-in motion-safe:fade-in motion-safe:duration-200">
+              <VitalsTab
+                record={record}
+                runtime={runtime}
+                onRecordVitals={() => setVitalsOpen(true)}
+              />
+            </TabsContent>
+            <TabsContent value="notes" className="mt-0 motion-safe:animate-in motion-safe:fade-in motion-safe:duration-200">
+              <NotesTab
+                record={record}
+                runtime={runtime}
+                onNewNote={() => setNoteOpen(true)}
+              />
+            </TabsContent>
+            <TabsContent value="visits" className="mt-0 motion-safe:animate-in motion-safe:fade-in motion-safe:duration-200">
+              <VisitsOrdersTab record={record} />
+            </TabsContent>
           </Tabs>
         </main>
 
