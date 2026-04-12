@@ -357,6 +357,34 @@ export function createMobileRuntime(deps: MobileRuntimeDeps): DataLayerRuntime {
           warnings: [],
         }
       },
+
+      async listMedications(_patientId: string) {
+        return { medications: [] }
+      },
+
+      async recordVital() {
+        throw new Error('recordVital not supported on mobile runtime')
+      },
+
+      async addClinicalNote() {
+        throw new Error('addClinicalNote not supported on mobile runtime')
+      },
+
+      async addDiagnosis() {
+        throw new Error('addDiagnosis not supported on mobile runtime')
+      },
+
+      async updateDiagnosis() {
+        throw new Error('updateDiagnosis not supported on mobile runtime')
+      },
+
+      async prescribeMedication() {
+        throw new Error('prescribeMedication not supported on mobile runtime')
+      },
+
+      async updatePatient() {
+        throw new Error('updatePatient not supported on mobile runtime')
+      },
     },
 
     staff: {

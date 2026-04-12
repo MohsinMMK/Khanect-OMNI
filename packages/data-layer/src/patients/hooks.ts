@@ -5,10 +5,28 @@
  * No surface-local imports (no `zod`, no `@supabase/supabase-js`, etc.).
  */
 
-import { useSuspenseQuery, type UseSuspenseQueryResult } from '@tanstack/react-query'
+import { useSuspenseQuery, useMutation, useQueryClient, type UseSuspenseQueryResult } from '@tanstack/react-query'
 import type { DataLayerRuntime } from '../runtime/types.js'
-import type { Patient, PatientDetail, PatientListInput, PatientRecordDetail } from '../contracts/patients.js'
-import { patientsListQueryOptions, patientDetailQueryOptions, patientRecordQueryOptions } from './query-options.js'
+import type {
+  Patient,
+  PatientDetail,
+  PatientListInput,
+  PatientRecordDetail,
+  PatientMedicationsListResult,
+  CreatePatientVitalInput,
+  CreatePatientClinicalNoteInput,
+  CreatePatientDiagnosisInput,
+  CreatePatientMedicationInput,
+  UpdatePatientInput,
+  UpdatePatientDiagnosisInput,
+} from '../contracts/patients.js'
+import {
+  patientsListQueryOptions,
+  patientDetailQueryOptions,
+  patientRecordQueryOptions,
+  patientMedicationsListQueryOptions,
+} from './query-options.js'
+import { patientKeys } from '../query/keys.js'
 
 /**
  * Hook that returns the list of patients.
@@ -56,4 +74,72 @@ export function usePatientRecordQuery(
   id: string,
 ): UseSuspenseQueryResult<PatientRecordDetail> {
   return useSuspenseQuery(patientRecordQueryOptions(runtime, id))
+}
+
+export function usePatientMedicationsQuery(
+  runtime: DataLayerRuntime,
+  patientId: string,
+): UseSuspenseQueryResult<PatientMedicationsListResult> {
+  return useSuspenseQuery(patientMedicationsListQueryOptions(runtime, patientId))
+}
+
+export function useRecordVitalMutation(runtime: DataLayerRuntime, patientId: string) {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: (input: CreatePatientVitalInput) => runtime.patients.recordVital(input),
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: patientKeys.record(patientId) })
+    },
+  })
+}
+
+export function useAddClinicalNoteMutation(runtime: DataLayerRuntime, patientId: string) {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: (input: CreatePatientClinicalNoteInput) => runtime.patients.addClinicalNote(input),
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: patientKeys.record(patientId) })
+    },
+  })
+}
+
+export function useAddDiagnosisMutation(runtime: DataLayerRuntime, patientId: string) {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: (input: CreatePatientDiagnosisInput) => runtime.patients.addDiagnosis(input),
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: patientKeys.record(patientId) })
+    },
+  })
+}
+
+export function useUpdateDiagnosisMutation(runtime: DataLayerRuntime, patientId: string) {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: (input: UpdatePatientDiagnosisInput) => runtime.patients.updateDiagnosis(input),
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: patientKeys.record(patientId) })
+    },
+  })
+}
+
+export function usePrescribeMedicationMutation(runtime: DataLayerRuntime, patientId: string) {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: (input: CreatePatientMedicationInput) => runtime.patients.prescribeMedication(input),
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: patientKeys.medications(patientId) })
+    },
+  })
+}
+
+export function useUpdatePatientMutation(runtime: DataLayerRuntime, patientId: string) {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: (input: UpdatePatientInput) => runtime.patients.updatePatient(input),
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: patientKeys.detail(patientId) })
+      void qc.invalidateQueries({ queryKey: patientKeys.record(patientId) })
+    },
+  })
 }

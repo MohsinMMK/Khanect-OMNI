@@ -8,7 +8,7 @@
 import { queryOptions } from '@tanstack/react-query'
 import { patientKeys } from '../query/keys.js'
 import type { DataLayerRuntime, PatientListResult } from '../runtime/types.js'
-import type { PatientDetail, PatientListInput, PatientRecordDetail } from '../contracts/patients.js'
+import type { PatientDetail, PatientListInput, PatientMedicationsListResult, PatientRecordDetail } from '../contracts/patients.js'
 
 /**
  * Returns TanStack Query options for fetching the list of patients.
@@ -45,6 +45,14 @@ export function patientRecordQueryOptions(runtime: DataLayerRuntime, id: string)
   return queryOptions<PatientRecordDetail>({
     queryKey: patientKeys.record(id),
     queryFn: () => runtime.patients.getRecord(id),
+    staleTime: 30_000,
+  })
+}
+
+export function patientMedicationsListQueryOptions(runtime: DataLayerRuntime, patientId: string) {
+  return queryOptions<PatientMedicationsListResult>({
+    queryKey: patientKeys.medications(patientId),
+    queryFn: () => runtime.patients.listMedications(patientId),
     staleTime: 30_000,
   })
 }

@@ -16,6 +16,16 @@ import type {
   PatientListInput,
   PatientRecordDetail,
   TablePageInfo,
+  PatientVital,
+  PatientClinicalNote,
+  PatientDiagnosis,
+  PatientMedication,
+  PatientDetail,
+  CreatePatientVitalInput,
+  CreatePatientClinicalNoteInput,
+  CreatePatientDiagnosisInput,
+  CreatePatientMedicationInput,
+  UpdatePatientInput,
 } from "@khanect/data-layer";
 
 interface PatientRow {
@@ -704,4 +714,311 @@ export async function insertTenantPatient({
   }
 
   return patient;
+}
+
+export async function fetchTenantPatientMedications({
+  tenantId,
+  patientId,
+}: {
+  tenantId: string;
+  patientId: string;
+}): Promise<{ medications: PatientMedication[]; warning?: string }> {
+  const supabase = createSupabaseServiceClient();
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const { data, error } = await (supabase as any)
+    .from("patient_medications")
+    .select("*")
+    .eq("tenant_id", tenantId)
+    .eq("patient_id", patientId)
+    .order("prescribed_at", { ascending: false });
+
+  if (error) {
+    if (isSchemaMismatchError(error)) {
+      return { medications: [], warning: "Medications table not yet available" };
+    }
+    throw new Error(`Failed to fetch medications: ${(error as { message: string }).message}`);
+  }
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const medications: PatientMedication[] = ((data as any[]) ?? []).map((row: any) => ({
+    id: row.id,
+    prescribedAt: row.prescribed_at,
+    name: row.name,
+    genericName: row.generic_name ?? null,
+    dosage: row.dosage ?? null,
+    frequency: row.frequency ?? null,
+    route: row.route ?? null,
+    durationDays: row.duration_days ?? null,
+    status: row.status ?? "active",
+    instructions: row.instructions ?? null,
+    prescriberName: row.prescriber_name ?? null,
+  }));
+
+  return { medications };
+}
+
+export async function insertTenantPatientVital({
+  tenantId,
+  patientId,
+  data,
+  actorUserId,
+}: {
+  tenantId: string;
+  patientId: string;
+  data: Omit<CreatePatientVitalInput, "patientId">;
+  actorUserId?: string;
+}): Promise<PatientVital> {
+  const supabase = createSupabaseServiceClient();
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const { data: row, error } = await (supabase as any)
+    .from("patient_vitals")
+    .insert({
+      tenant_id: tenantId,
+      patient_id: patientId,
+      temperature_c: data.temperatureC ?? null,
+      pulse_bpm: data.pulseBpm ?? null,
+      systolic_bp: data.systolicBp ?? null,
+      diastolic_bp: data.diastolicBp ?? null,
+      oxygen_saturation_pct: data.oxygenSaturationPct ?? null,
+      respiratory_rate_bpm: data.respiratoryRateBpm ?? null,
+      notes: data.notes ?? null,
+      created_by: actorUserId ?? null,
+      updated_by: actorUserId ?? null,
+    })
+    .select()
+    .single();
+
+  if (error) throw new Error(`Failed to record vital: ${(error as { message: string }).message}`);
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const r = row as any;
+  return {
+    id: r.id,
+    recordedAt: r.recorded_at,
+    temperatureC: r.temperature_c,
+    pulseBpm: r.pulse_bpm,
+    systolicBp: r.systolic_bp,
+    diastolicBp: r.diastolic_bp,
+    oxygenSaturationPct: r.oxygen_saturation_pct,
+    respiratoryRateBpm: r.respiratory_rate_bpm,
+    notes: r.notes,
+  };
+}
+
+export async function insertTenantPatientClinicalNote({
+  tenantId,
+  patientId,
+  data,
+  actorUserId,
+  authorName,
+}: {
+  tenantId: string;
+  patientId: string;
+  data: Omit<CreatePatientClinicalNoteInput, "patientId">;
+  actorUserId?: string;
+  authorName?: string;
+}): Promise<PatientClinicalNote> {
+  const supabase = createSupabaseServiceClient();
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const { data: row, error } = await (supabase as any)
+    .from("patient_clinical_notes")
+    .insert({
+      tenant_id: tenantId,
+      patient_id: patientId,
+      note_type: data.noteType,
+      title: data.title,
+      body: data.body,
+      author_id: actorUserId ?? null,
+      author_name: authorName ?? null,
+      created_by: actorUserId ?? null,
+      updated_by: actorUserId ?? null,
+    })
+    .select()
+    .single();
+
+  if (error) throw new Error(`Failed to add clinical note: ${(error as { message: string }).message}`);
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const r = row as any;
+  return {
+    id: r.id,
+    recordedAt: r.recorded_at,
+    authorName: r.author_name ?? null,
+    noteType: r.note_type ?? "progress",
+    title: r.title ?? "Clinical note",
+    body: r.body,
+  };
+}
+
+export async function insertTenantPatientDiagnosis({
+  tenantId,
+  patientId,
+  data,
+  actorUserId,
+}: {
+  tenantId: string;
+  patientId: string;
+  data: Omit<CreatePatientDiagnosisInput, "patientId">;
+  actorUserId?: string;
+}): Promise<PatientDiagnosis> {
+  const supabase = createSupabaseServiceClient();
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const { data: row, error } = await (supabase as any)
+    .from("patient_diagnoses")
+    .insert({
+      tenant_id: tenantId,
+      patient_id: patientId,
+      label: data.label,
+      code: data.code ?? null,
+      system: data.system ?? null,
+      status: data.status ?? "active",
+      notes: data.notes ?? null,
+      created_by: actorUserId ?? null,
+      updated_by: actorUserId ?? null,
+    })
+    .select()
+    .single();
+
+  if (error) throw new Error(`Failed to add diagnosis: ${(error as { message: string }).message}`);
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const r = row as any;
+  return {
+    id: r.id,
+    recordedAt: r.recorded_at,
+    code: r.code ?? null,
+    system: r.system ?? null,
+    label: r.label,
+    status: r.status ?? "active",
+    notes: r.notes ?? null,
+  };
+}
+
+export async function updateTenantPatientDiagnosis({
+  tenantId,
+  patientId,
+  id,
+  status,
+  actorUserId,
+}: {
+  tenantId: string;
+  patientId: string;
+  id: string;
+  status: string;
+  actorUserId?: string;
+}): Promise<PatientDiagnosis> {
+  const supabase = createSupabaseServiceClient();
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const { data: row, error } = await (supabase as any)
+    .from("patient_diagnoses")
+    .update({ status, updated_by: actorUserId ?? null })
+    .eq("id", id)
+    .eq("tenant_id", tenantId)
+    .eq("patient_id", patientId)
+    .select()
+    .single();
+
+  if (error) throw new Error(`Failed to update diagnosis: ${(error as { message: string }).message}`);
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const r = row as any;
+  return {
+    id: r.id,
+    recordedAt: r.recorded_at,
+    code: r.code ?? null,
+    system: r.system ?? null,
+    label: r.label,
+    status: r.status ?? "active",
+    notes: r.notes ?? null,
+  };
+}
+
+export async function insertTenantPatientMedication({
+  tenantId,
+  patientId,
+  data,
+  actorUserId,
+  prescriberName,
+}: {
+  tenantId: string;
+  patientId: string;
+  data: Omit<CreatePatientMedicationInput, "patientId">;
+  actorUserId?: string;
+  prescriberName?: string;
+}): Promise<PatientMedication> {
+  const supabase = createSupabaseServiceClient();
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const { data: row, error } = await (supabase as any)
+    .from("patient_medications")
+    .insert({
+      tenant_id: tenantId,
+      patient_id: patientId,
+      name: data.name,
+      dosage: data.dosage ?? null,
+      frequency: data.frequency ?? null,
+      route: data.route ?? null,
+      duration_days: data.durationDays ?? null,
+      instructions: data.instructions ?? null,
+      prescribed_by: actorUserId ?? null,
+      prescriber_name: prescriberName ?? null,
+      created_by: actorUserId ?? null,
+      updated_by: actorUserId ?? null,
+    })
+    .select()
+    .single();
+
+  if (error) throw new Error(`Failed to prescribe medication: ${(error as { message: string }).message}`);
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const r = row as any;
+  return {
+    id: r.id,
+    prescribedAt: r.prescribed_at,
+    name: r.name,
+    genericName: r.generic_name ?? null,
+    dosage: r.dosage ?? null,
+    frequency: r.frequency ?? null,
+    route: r.route ?? null,
+    durationDays: r.duration_days ?? null,
+    status: r.status ?? "active",
+    instructions: r.instructions ?? null,
+    prescriberName: r.prescriber_name ?? null,
+  };
+}
+
+export async function updateTenantPatient({
+  tenantId,
+  patientId,
+  data,
+  actorUserId,
+}: {
+  tenantId: string;
+  patientId: string;
+  data: Omit<UpdatePatientInput, "id">;
+  actorUserId?: string;
+}): Promise<PatientDetail> {
+  const supabase = createSupabaseServiceClient();
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const updatePayload: Record<string, any> = { updated_by: actorUserId ?? null };
+  if (data.first_name !== undefined) updatePayload.first_name = data.first_name;
+  if (data.last_name !== undefined) updatePayload.last_name = data.last_name;
+  if (data.date_of_birth !== undefined) updatePayload.date_of_birth = data.date_of_birth;
+  if (data.gender !== undefined) updatePayload.gender = data.gender;
+  if (data.phone !== undefined) updatePayload.phone = data.phone;
+  if (data.email !== undefined) updatePayload.email = data.email;
+  if (data.abha_id !== undefined) updatePayload.abha_id = data.abha_id;
+  if (data.address !== undefined) updatePayload.address = data.address;
+  if (data.emergency_contact !== undefined) updatePayload.emergency_contact = data.emergency_contact;
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const { error } = await (supabase as any)
+    .from("patients")
+    .update(updatePayload)
+    .eq("id", patientId)
+    .eq("tenant_id", tenantId);
+
+  if (error) throw new Error(`Failed to update patient: ${(error as { message: string }).message}`);
+
+  return fetchTenantPatientById({ tenantId, id: patientId });
 }

@@ -24,6 +24,17 @@ import type {
   PatientListInput,
   PatientDetail,
   PatientRecordDetail,
+  PatientMedicationsListResult,
+  PatientVital,
+  PatientClinicalNote,
+  PatientDiagnosis,
+  PatientMedication,
+  CreatePatientVitalInput,
+  CreatePatientClinicalNoteInput,
+  CreatePatientDiagnosisInput,
+  CreatePatientMedicationInput,
+  UpdatePatientInput,
+  UpdatePatientDiagnosisInput,
   StaffListResult,
   StaffListInput,
   FulfillmentQueueListInput,
@@ -44,7 +55,18 @@ import {
   listFacilitiesAlertsServerFn,
   listFacilitiesHistoryServerFn,
 } from "../server-fns/facilities";
-import { listPatientsServerFn, getPatientByIdServerFn, getPatientRecordByIdServerFn } from "../server-fns/patients";
+import {
+  listPatientsServerFn,
+  getPatientByIdServerFn,
+  getPatientRecordByIdServerFn,
+  listPatientMedicationsServerFn,
+  recordPatientVitalServerFn,
+  addPatientClinicalNoteServerFn,
+  addPatientDiagnosisServerFn,
+  updatePatientDiagnosisServerFn,
+  prescribeMedicationServerFn,
+  updatePatientServerFn,
+} from "../server-fns/patients";
 import { listStaffServerFn } from "../server-fns/staff";
 import { listBillingServerFn } from "../server-fns/billing";
 import { listComplianceServerFn } from "../server-fns/compliance";
@@ -160,6 +182,27 @@ export function createWebRuntime(): DataLayerRuntime {
       },
       async getRecord(id: string): Promise<PatientRecordDetail> {
         return getPatientRecordByIdServerFn({ data: { id } });
+      },
+      async listMedications(patientId: string): Promise<PatientMedicationsListResult> {
+        return listPatientMedicationsServerFn({ data: { id: patientId } });
+      },
+      async recordVital(input: CreatePatientVitalInput): Promise<PatientVital> {
+        return recordPatientVitalServerFn({ data: input });
+      },
+      async addClinicalNote(input: CreatePatientClinicalNoteInput): Promise<PatientClinicalNote> {
+        return addPatientClinicalNoteServerFn({ data: input });
+      },
+      async addDiagnosis(input: CreatePatientDiagnosisInput): Promise<PatientDiagnosis> {
+        return addPatientDiagnosisServerFn({ data: input });
+      },
+      async updateDiagnosis(input: UpdatePatientDiagnosisInput): Promise<PatientDiagnosis> {
+        return updatePatientDiagnosisServerFn({ data: input });
+      },
+      async prescribeMedication(input: CreatePatientMedicationInput): Promise<PatientMedication> {
+        return prescribeMedicationServerFn({ data: input });
+      },
+      async updatePatient(input: UpdatePatientInput): Promise<PatientDetail> {
+        return updatePatientServerFn({ data: input });
       },
     },
     staff: {

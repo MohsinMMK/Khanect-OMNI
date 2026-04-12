@@ -209,3 +209,75 @@ export const UpdatePatientInputSchema = v.object({
 
 export type CreatePatientInput = v.InferOutput<typeof CreatePatientInputSchema>
 export type UpdatePatientInput = v.InferOutput<typeof UpdatePatientInputSchema>
+
+// --- Clinical workspace mutation schemas (Phase 02 premium upgrade) ---
+
+export const PatientMedicationSchema = v.object({
+  id: UuidSchema,
+  prescribedAt: v.string(),
+  name: v.string(),
+  genericName: OptionalNullableTextSchema,
+  dosage: OptionalNullableTextSchema,
+  frequency: OptionalNullableTextSchema,
+  route: OptionalNullableTextSchema,
+  durationDays: v.optional(v.nullable(v.number())),
+  status: v.string(),
+  instructions: OptionalNullableTextSchema,
+  prescriberName: OptionalNullableTextSchema,
+})
+
+export const CreatePatientVitalInputSchema = v.object({
+  patientId: UuidSchema,
+  temperatureC: v.optional(v.number()),
+  pulseBpm: v.optional(v.number()),
+  systolicBp: v.optional(v.number()),
+  diastolicBp: v.optional(v.number()),
+  oxygenSaturationPct: v.optional(v.number()),
+  respiratoryRateBpm: v.optional(v.number()),
+  notes: v.optional(v.string()),
+})
+
+export const CreatePatientClinicalNoteInputSchema = v.object({
+  patientId: UuidSchema,
+  noteType: v.picklist(['progress', 'assessment', 'plan', 'consult', 'discharge']),
+  title: v.pipe(v.string(), v.minLength(1), v.maxLength(200)),
+  body: v.pipe(v.string(), v.minLength(1)),
+})
+
+export const CreatePatientDiagnosisInputSchema = v.object({
+  patientId: UuidSchema,
+  label: v.pipe(v.string(), v.minLength(1), v.maxLength(200)),
+  code: v.optional(v.string()),
+  system: v.optional(v.picklist(['ICD-10', 'ICD-11', 'SNOMED'])),
+  status: v.optional(v.picklist(['active', 'resolved', 'inactive'])),
+  notes: v.optional(v.string()),
+})
+
+export const CreatePatientMedicationInputSchema = v.object({
+  patientId: UuidSchema,
+  name: v.pipe(v.string(), v.minLength(1)),
+  dosage: v.optional(v.string()),
+  frequency: v.optional(v.string()),
+  route: v.optional(v.picklist(['Oral', 'IV', 'IM', 'Subcutaneous', 'Topical', 'Inhaled'])),
+  durationDays: v.optional(v.number()),
+  instructions: v.optional(v.string()),
+})
+
+export const UpdatePatientDiagnosisInputSchema = v.object({
+  id: UuidSchema,
+  patientId: UuidSchema,
+  status: v.picklist(['active', 'resolved', 'inactive']),
+})
+
+export const PatientMedicationsListResultSchema = v.object({
+  medications: v.array(PatientMedicationSchema),
+  warning: v.optional(v.string()),
+})
+
+export type PatientMedication = v.InferOutput<typeof PatientMedicationSchema>
+export type CreatePatientVitalInput = v.InferOutput<typeof CreatePatientVitalInputSchema>
+export type CreatePatientClinicalNoteInput = v.InferOutput<typeof CreatePatientClinicalNoteInputSchema>
+export type CreatePatientDiagnosisInput = v.InferOutput<typeof CreatePatientDiagnosisInputSchema>
+export type CreatePatientMedicationInput = v.InferOutput<typeof CreatePatientMedicationInputSchema>
+export type UpdatePatientDiagnosisInput = v.InferOutput<typeof UpdatePatientDiagnosisInputSchema>
+export type PatientMedicationsListResult = v.InferOutput<typeof PatientMedicationsListResultSchema>

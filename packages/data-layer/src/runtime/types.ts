@@ -6,7 +6,23 @@ import type {
 } from '../contracts/schedule.js'
 import type { TablePageInfo } from '../contracts/table.js'
 import type { TenantSession } from '../contracts/tenant.js'
-import type { Patient, PatientDetail, PatientListInput, PatientRecordDetail } from '../contracts/patients.js'
+import type {
+  Patient,
+  PatientDetail,
+  PatientListInput,
+  PatientRecordDetail,
+  PatientVital,
+  PatientClinicalNote,
+  PatientDiagnosis,
+  PatientMedication,
+  PatientMedicationsListResult,
+  CreatePatientVitalInput,
+  CreatePatientClinicalNoteInput,
+  CreatePatientDiagnosisInput,
+  CreatePatientMedicationInput,
+  UpdatePatientInput,
+  UpdatePatientDiagnosisInput,
+} from '../contracts/patients.js'
 import type { StaffMember, StaffListInput } from '../contracts/staff.js'
 import type { BillingRecord } from '../contracts/billing.js'
 import type { ComplianceItem } from '../contracts/compliance.js'
@@ -89,6 +105,13 @@ export interface DataLayerRuntime {
     list: (input?: PatientListInput) => Promise<PatientListResult>
     getById: (id: string) => Promise<PatientDetail>
     getRecord: (id: string) => Promise<PatientRecordDetail>
+    listMedications: (patientId: string) => Promise<PatientMedicationsListResult>
+    recordVital: (input: CreatePatientVitalInput) => Promise<PatientVital>
+    addClinicalNote: (input: CreatePatientClinicalNoteInput) => Promise<PatientClinicalNote>
+    addDiagnosis: (input: CreatePatientDiagnosisInput) => Promise<PatientDiagnosis>
+    updateDiagnosis: (input: UpdatePatientDiagnosisInput) => Promise<PatientDiagnosis>
+    prescribeMedication: (input: CreatePatientMedicationInput) => Promise<PatientMedication>
+    updatePatient: (input: UpdatePatientInput) => Promise<PatientDetail>
   }
   staff: {
     list: (input?: StaffListInput) => Promise<StaffListResult>
