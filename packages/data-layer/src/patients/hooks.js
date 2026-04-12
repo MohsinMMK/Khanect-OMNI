@@ -4,8 +4,9 @@
  * Depends only on `@tanstack/react-query` and the shared runtime interface.
  * No surface-local imports (no `zod`, no `@supabase/supabase-js`, etc.).
  */
-import { useSuspenseQuery } from '@tanstack/react-query';
-import { patientsListQueryOptions, patientDetailQueryOptions, patientRecordQueryOptions } from './query-options.js';
+import { useSuspenseQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { patientsListQueryOptions, patientDetailQueryOptions, patientRecordQueryOptions, patientMedicationsListQueryOptions } from './query-options.js';
+import { patientKeys } from '../query/keys.js';
 /**
  * Hook that returns the list of patients.
  *
@@ -41,4 +42,52 @@ export function usePatientDetailQuery(runtime, id) {
  */
 export function usePatientRecordQuery(runtime, id) {
     return useSuspenseQuery(patientRecordQueryOptions(runtime, id));
+}
+export function usePatientMedicationsQuery(runtime, patientId) {
+    return useSuspenseQuery(patientMedicationsListQueryOptions(runtime, patientId));
+}
+export function useRecordVitalMutation(runtime, patientId) {
+    const qc = useQueryClient();
+    return useMutation({
+        mutationFn: (input) => runtime.patients.recordVital(input),
+        onSuccess: () => { void qc.invalidateQueries({ queryKey: patientKeys.record(patientId) }); },
+    });
+}
+export function useAddClinicalNoteMutation(runtime, patientId) {
+    const qc = useQueryClient();
+    return useMutation({
+        mutationFn: (input) => runtime.patients.addClinicalNote(input),
+        onSuccess: () => { void qc.invalidateQueries({ queryKey: patientKeys.record(patientId) }); },
+    });
+}
+export function useAddDiagnosisMutation(runtime, patientId) {
+    const qc = useQueryClient();
+    return useMutation({
+        mutationFn: (input) => runtime.patients.addDiagnosis(input),
+        onSuccess: () => { void qc.invalidateQueries({ queryKey: patientKeys.record(patientId) }); },
+    });
+}
+export function useUpdateDiagnosisMutation(runtime, patientId) {
+    const qc = useQueryClient();
+    return useMutation({
+        mutationFn: (input) => runtime.patients.updateDiagnosis(input),
+        onSuccess: () => { void qc.invalidateQueries({ queryKey: patientKeys.record(patientId) }); },
+    });
+}
+export function usePrescribeMedicationMutation(runtime, patientId) {
+    const qc = useQueryClient();
+    return useMutation({
+        mutationFn: (input) => runtime.patients.prescribeMedication(input),
+        onSuccess: () => { void qc.invalidateQueries({ queryKey: patientKeys.medications(patientId) }); },
+    });
+}
+export function useUpdatePatientMutation(runtime, patientId) {
+    const qc = useQueryClient();
+    return useMutation({
+        mutationFn: (input) => runtime.patients.updatePatient(input),
+        onSuccess: () => {
+            void qc.invalidateQueries({ queryKey: patientKeys.detail(patientId) });
+            void qc.invalidateQueries({ queryKey: patientKeys.record(patientId) });
+        },
+    });
 }

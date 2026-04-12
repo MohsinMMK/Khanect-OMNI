@@ -42,3 +42,10 @@ export function patientRecordQueryOptions(runtime, id) {
         staleTime: 30_000,
     });
 }
+export function patientMedicationsListQueryOptions(runtime, patientId) {
+    return queryOptions({
+        queryKey: patientKeys.medications(patientId),
+        queryFn: () => runtime.patients.listMedications(patientId),
+        staleTime: 30_000,
+    });
+}
