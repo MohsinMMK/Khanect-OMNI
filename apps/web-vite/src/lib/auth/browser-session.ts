@@ -48,23 +48,13 @@ export async function getBrowserTenantSession(): Promise<TenantSession | null> {
       return null;
     }
     
-    console.log("[auth] Session found, getting user...");
+    const user = session.user;
 
-    const {
-      data: { user },
-      error: userError,
-    } = await supabase.auth.getUser();
-
-    if (userError) {
-      console.error("[auth] getUser error:", userError.message, userError);
-      return null;
-    }
-    
     if (!user) {
-      console.log("[auth] No authenticated user found");
+      console.log("[auth] No authenticated user in session");
       return null;
     }
-    
+
     console.log("[auth] User found:", user.id);
 
     const { data: profileData, error: profileError } = await supabase

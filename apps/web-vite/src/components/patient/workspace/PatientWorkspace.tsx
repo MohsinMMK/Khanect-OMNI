@@ -1,0 +1,199 @@
+"use client";
+
+import { useState, useCallback } from "react";
+import { useNavigate } from "@tanstack/react-router";
+import type { PatientRecordDetail, PatientMedication } from "@khanect/data-layer";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@khanect/ui";
+import { PatientIdentityRail } from "./PatientIdentityRail";
+import { PatientQuickActions } from "./PatientQuickActions";
+import { PatientBreadcrumb } from "./PatientBreadcrumb";
+import { PatientAllergyBanner } from "./PatientAllergyBanner";
+import { PatientCommandPalette } from "./PatientCommandPalette";
+import { useKeyboardShortcuts } from "./useKeyboardShortcuts";
+import { SummaryTab } from "../tabs/SummaryTab";
+import { ClinicalTab } from "../tabs/ClinicalTab";
+import { VitalsTab } from "../tabs/VitalsTab";
+import { NotesTab } from "../tabs/NotesTab";
+import { VisitsOrdersTab } from "../tabs/VisitsOrdersTab";
+import { RecordVitalsDialog } from "../modals/RecordVitalsDialog";
+import { NewClinicalNoteDialog } from "../modals/NewClinicalNoteDialog";
+import { AddDiagnosisDialog } from "../modals/AddDiagnosisDialog";
+import { PrescribeMedicationDialog } from "../modals/PrescribeMedicationDialog";
+import { EditPatientDialog } from "../modals/EditPatientDialog";
+import type { DataLayerRuntime } from "@khanect/data-layer";
+
+export type WorkspaceTab = "summary" | "clinical" | "vitals" | "notes" | "visits";
+
+interface PatientWorkspaceProps {
+  record: PatientRecordDetail;
+  medications: PatientMedication[];
+  runtime: DataLayerRuntime;
+}
+
+export function PatientWorkspace({ record, medications, runtime }: PatientWorkspaceProps) {
+  const navigate = useNavigate();
+  const [activeTab, setActiveTab] = useState<WorkspaceTab>("summary");
+  const [paletteOpen, setPaletteOpen] = useState(false);
+  const [vitalsOpen, setVitalsOpen] = useState(false);
+  const [noteOpen, setNoteOpen] = useState(false);
+  const [diagnosisOpen, setDiagnosisOpen] = useState(false);
+  const [prescribeOpen, setPrescribeOpen] = useState(false);
+  const [editPatientOpen, setEditPatientOpen] = useState(false);
+
+  const goBack = useCallback(
+    () => navigate({ to: "/provider/patients" as never, search: {} as never }),
+    [navigate],
+  );
+
+  useKeyboardShortcuts({
+    onGoTab: setActiveTab,
+    onNewNote: () => setNoteOpen(true),
+    onRecordVitals: () => setVitalsOpen(true),
+    onOpenPalette: () => setPaletteOpen(true),
+  });
+
+  const patientId = record.patient.id;
+  const hasAllergies = Boolean(record.patient.allergies);
+
+  return (
+    <div className="flex flex-col min-h-screen bg-background">
+      {/* Top bar */}
+      <PatientBreadcrumb
+        patientName={`${record.patient.first_name} ${record.patient.last_name}`}
+        onBack={goBack}
+        onOpenPalette={() => setPaletteOpen(true)}
+      />
+
+      {hasAllergies && (
+        <PatientAllergyBanner allergies={record.patient.allergies!} />
+      )}
+
+      {/* 3-column layout */}
+      <div className="flex flex-1 gap-4 px-4 pb-6 pt-2 max-w-screen-2xl mx-auto w-full items-start">
+        {/* Left: Identity rail */}
+        <aside className="hidden lg:flex flex-col w-[280px] shrink-0 sticky top-[72px] self-start">
+          <PatientIdentityRail
+            patient={record.patient}
+            diagnoses={record.diagnoses}
+            onEditPatient={() => setEditPatientOpen(true)}
+          />
+        </aside>
+
+        {/* Centre: Main tabs */}
+        <main className="flex-1 min-w-0">
+          {/* Mobile identity card */}
+          <div className="lg:hidden mb-4">
+            <PatientIdentityRail
+              patient={record.patient}
+              diagnoses={record.diagnoses}
+              onEditPatient={() => setEditPatientOpen(true)}
+              compact
+            />
+          </div>
+
+          <Tabs
+            value={activeTab}
+            onValueChange={(v) => setActiveTab(v as WorkspaceTab)}
+            className="w-full"
+          >
+            <TabsList className="w-full overflow-x-auto justify-start mb-4 h-auto flex-wrap gap-1">
+              <TabsTrigger value="summary">Summary</TabsTrigger>
+              <TabsTrigger value="clinical">Clinical</TabsTrigger>
+              <TabsTrigger value="vitals">Vitals</TabsTrigger>
+              <TabsTrigger value="notes">Notes</TabsTrigger>
+              <TabsTrigger value="visits">Visits &amp; Orders</TabsTrigger>
+            </TabsList>
+
+            <div className="motion-safe:animate-in motion-safe:fade-in motion-safe:duration-200">
+              <TabsContent value="summary" className="mt-0">
+                <SummaryTab record={record} onTabChange={setActiveTab} />
+              </TabsContent>
+              <TabsContent value="clinical" className="mt-0">
+                <ClinicalTab
+                  record={record}
+                  medications={medications}
+                  runtime={runtime}
+                  onAddDiagnosis={() => setDiagnosisOpen(true)}
+                  onPrescribe={() => setPrescribeOpen(true)}
+                />
+              </TabsContent>
+              <TabsContent value="vitals" className="mt-0">
+                <VitalsTab
+                  record={record}
+                  runtime={runtime}
+                  onRecordVitals={() => setVitalsOpen(true)}
+                />
+              </TabsContent>
+              <TabsContent value="notes" className="mt-0">
+                <NotesTab
+                  record={record}
+                  runtime={runtime}
+                  onNewNote={() => setNoteOpen(true)}
+                />
+              </TabsContent>
+              <TabsContent value="visits" className="mt-0">
+                <VisitsOrdersTab record={record} />
+              </TabsContent>
+            </div>
+          </Tabs>
+        </main>
+
+        {/* Right: Quick actions */}
+        <aside className="hidden xl:flex flex-col w-[260px] shrink-0 sticky top-[72px] self-start gap-3">
+          <PatientQuickActions
+            onRecordVitals={() => setVitalsOpen(true)}
+            onNewNote={() => setNoteOpen(true)}
+            onAddDiagnosis={() => setDiagnosisOpen(true)}
+            onPrescribe={() => setPrescribeOpen(true)}
+            onEditPatient={() => setEditPatientOpen(true)}
+          />
+        </aside>
+      </div>
+
+      {/* Modals */}
+      <RecordVitalsDialog
+        open={vitalsOpen}
+        onOpenChange={setVitalsOpen}
+        patientId={patientId}
+        runtime={runtime}
+      />
+      <NewClinicalNoteDialog
+        open={noteOpen}
+        onOpenChange={setNoteOpen}
+        patientId={patientId}
+        runtime={runtime}
+      />
+      <AddDiagnosisDialog
+        open={diagnosisOpen}
+        onOpenChange={setDiagnosisOpen}
+        patientId={patientId}
+        runtime={runtime}
+      />
+      <PrescribeMedicationDialog
+        open={prescribeOpen}
+        onOpenChange={setPrescribeOpen}
+        patientId={patientId}
+        runtime={runtime}
+      />
+      <EditPatientDialog
+        open={editPatientOpen}
+        onOpenChange={setEditPatientOpen}
+        patient={record.patient}
+        runtime={runtime}
+      />
+
+      <PatientCommandPalette
+        open={paletteOpen}
+        onOpenChange={setPaletteOpen}
+        record={record}
+        medications={medications}
+        onGoTab={setActiveTab}
+        onRecordVitals={() => setVitalsOpen(true)}
+        onNewNote={() => setNoteOpen(true)}
+        onAddDiagnosis={() => setDiagnosisOpen(true)}
+        onPrescribe={() => setPrescribeOpen(true)}
+        onBack={goBack}
+      />
+    </div>
+  );
+}
