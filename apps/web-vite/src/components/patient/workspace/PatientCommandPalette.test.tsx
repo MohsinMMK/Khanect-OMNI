@@ -93,6 +93,8 @@ describe("PatientCommandPalette", () => {
         onAddDiagnosis={vi.fn()}
         onPrescribe={vi.fn()}
         onBack={vi.fn()}
+        onUploadDoc={vi.fn()}
+        onNewAppointment={vi.fn()}
       />,
     );
 
@@ -116,6 +118,8 @@ describe("PatientCommandPalette", () => {
         onAddDiagnosis={vi.fn()}
         onPrescribe={vi.fn()}
         onBack={vi.fn()}
+        onUploadDoc={vi.fn()}
+        onNewAppointment={vi.fn()}
       />,
     );
 
@@ -139,6 +143,8 @@ describe("PatientCommandPalette", () => {
         onAddDiagnosis={vi.fn()}
         onPrescribe={vi.fn()}
         onBack={vi.fn()}
+        onUploadDoc={vi.fn()}
+        onNewAppointment={vi.fn()}
       />,
     );
 
@@ -161,6 +167,8 @@ describe("PatientCommandPalette", () => {
         onAddDiagnosis={vi.fn()}
         onPrescribe={vi.fn()}
         onBack={vi.fn()}
+        onUploadDoc={vi.fn()}
+        onNewAppointment={vi.fn()}
       />,
     );
 
@@ -183,6 +191,8 @@ describe("PatientCommandPalette", () => {
         onAddDiagnosis={vi.fn()}
         onPrescribe={vi.fn()}
         onBack={onBack}
+        onUploadDoc={vi.fn()}
+        onNewAppointment={vi.fn()}
       />,
     );
 

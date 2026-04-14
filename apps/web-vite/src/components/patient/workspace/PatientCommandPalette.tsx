@@ -13,12 +13,14 @@ import type { PatientRecordDetail, PatientMedication } from "@khanect/data-layer
 import type { WorkspaceTab } from "./PatientWorkspace";
 import {
   ArrowLeft,
+  Calendar,
   ChartBar,
   ClipboardText,
   Heartbeat,
   Note,
   Pill,
   Stethoscope,
+  UploadSimple,
   User,
 } from "@phosphor-icons/react";
 
@@ -33,6 +35,8 @@ interface PatientCommandPaletteProps {
   onAddDiagnosis: () => void;
   onPrescribe: () => void;
   onBack: () => void;
+  onUploadDoc: () => void;
+  onNewAppointment: () => void;
 }
 
 export function PatientCommandPalette({
@@ -46,6 +50,8 @@ export function PatientCommandPalette({
   onAddDiagnosis,
   onPrescribe,
   onBack,
+  onUploadDoc,
+  onNewAppointment,
 }: PatientCommandPaletteProps) {
   function run(fn: () => void) {
     onOpenChange(false);
@@ -102,6 +108,14 @@ export function PatientCommandPalette({
           <CommandItem onSelect={() => run(onPrescribe)}>
             <Pill className="mr-2 size-4" />
             Prescribe medication
+          </CommandItem>
+          <CommandItem onSelect={() => run(onUploadDoc)}>
+            <UploadSimple className="mr-2 size-4" aria-hidden />
+            Upload document
+          </CommandItem>
+          <CommandItem onSelect={() => run(onNewAppointment)}>
+            <Calendar className="mr-2 size-4" aria-hidden />
+            New appointment
           </CommandItem>
         </CommandGroup>
 
