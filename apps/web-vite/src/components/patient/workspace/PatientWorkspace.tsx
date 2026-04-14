@@ -6,6 +6,7 @@ import type { PatientRecordDetail, PatientMedication } from "@khanect/data-layer
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@khanect/ui";
 import { PatientIdentityRail } from "./PatientIdentityRail";
 import { PatientQuickActions } from "./PatientQuickActions";
+import { PatientTimelineFeed } from "./PatientTimelineFeed";
 import { PatientBreadcrumb } from "./PatientBreadcrumb";
 import { PatientAllergyBanner } from "./PatientAllergyBanner";
 import { PatientCommandPalette } from "./PatientCommandPalette";
@@ -147,6 +148,7 @@ export function PatientWorkspace({ record, medications, runtime, currentUserId }
             onPrescribe={() => setPrescribeOpen(true)}
             onEditPatient={() => setEditPatientOpen(true)}
           />
+          <PatientTimelineFeed record={record} />
         </aside>
       </div>
 

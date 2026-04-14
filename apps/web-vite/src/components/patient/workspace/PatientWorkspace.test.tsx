@@ -181,6 +181,6 @@ describe("PatientWorkspace", () => {
 
     await user.click(screen.getByRole("tab", { name: "Notes" }));
 
-    expect(screen.getByText("Follow-up note")).toBeInTheDocument();
+    expect(screen.getAllByText("Follow-up note").length).toBeGreaterThanOrEqual(1);
   });
 });
