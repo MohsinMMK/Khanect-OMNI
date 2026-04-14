@@ -1,8 +1,10 @@
+"use client"
+
 import * as React from "react"
 import { Dialog as DialogPrimitive } from "@base-ui/react/dialog"
 
-import { cn } from "../lib/utils"
-import { Button } from "./button"
+import { cn } from "@khanect/ui/lib/utils"
+import { Button } from "@khanect/ui/components/button"
 import { XIcon } from "@phosphor-icons/react"
 
 function Dialog({ ...props }: DialogPrimitive.Root.Props) {

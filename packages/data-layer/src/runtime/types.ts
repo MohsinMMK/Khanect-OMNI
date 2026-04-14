@@ -26,7 +26,8 @@ import type {
 import type { StaffMember, StaffListInput } from '../contracts/staff.js'
 import type { BillingRecord } from '../contracts/billing.js'
 import type { ComplianceItem } from '../contracts/compliance.js'
-import type { Document } from '../contracts/documents.js'
+import type { Document, CreatePatientDocumentInput, PatientDocument } from '../contracts/documents.js'
+import type { CreateAppointmentInput, Appointment } from '../contracts/appointments.js'
 import type { DashboardStats } from '../contracts/statistics.js'
 import type {
   FulfillmentBoardResult,
@@ -112,6 +113,7 @@ export interface DataLayerRuntime {
     updateDiagnosis: (input: UpdatePatientDiagnosisInput) => Promise<PatientDiagnosis>
     prescribeMedication: (input: CreatePatientMedicationInput) => Promise<PatientMedication>
     updatePatient: (input: UpdatePatientInput) => Promise<PatientDetail>
+    uploadDocument: (input: CreatePatientDocumentInput) => Promise<PatientDocument>
   }
   staff: {
     list: (input?: StaffListInput) => Promise<StaffListResult>
@@ -135,6 +137,9 @@ export interface DataLayerRuntime {
   }
   documents: {
     list: () => Promise<Document[]>
+  }
+  appointments: {
+    create: (input: CreateAppointmentInput) => Promise<Appointment>
   }
   statistics: {
     getOverview: () => Promise<DashboardStats>

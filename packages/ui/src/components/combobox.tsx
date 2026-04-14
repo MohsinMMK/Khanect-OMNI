@@ -1,14 +1,16 @@
+"use client"
+
 import * as React from "react"
 import { Combobox as ComboboxPrimitive } from "@base-ui/react"
 
-import { cn } from "../lib/utils"
-import { Button } from "./button"
+import { cn } from "@khanect/ui/lib/utils"
+import { Button } from "@khanect/ui/components/button"
 import {
   InputGroup,
   InputGroupAddon,
   InputGroupButton,
   InputGroupInput,
-} from "./input-group"
+} from "@khanect/ui/components/input-group"
 import { CaretDownIcon, XIcon, CheckIcon } from "@phosphor-icons/react"
 
 const Combobox = ComboboxPrimitive.Root

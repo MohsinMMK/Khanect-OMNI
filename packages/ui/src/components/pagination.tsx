@@ -1,7 +1,7 @@
 import * as React from "react"
 
-import { cn } from "../lib/utils"
-import { Button } from "./button"
+import { cn } from "@khanect/ui/lib/utils"
+import { Button } from "@khanect/ui/components/button"
 import { CaretLeftIcon, CaretRightIcon, DotsThreeIcon } from "@phosphor-icons/react"
 
 function Pagination({ className, ...props }: React.ComponentProps<"nav">) {

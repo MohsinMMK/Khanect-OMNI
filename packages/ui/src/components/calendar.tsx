@@ -6,8 +6,8 @@ import {
   type Locale,
 } from "react-day-picker"
 
-import { cn } from "../lib/utils"
-import { Button, buttonVariants } from "./button"
+import { cn } from "@khanect/ui/lib/utils"
+import { Button, buttonVariants } from "@khanect/ui/components/button"
 import { CaretLeftIcon, CaretRightIcon, CaretDownIcon } from "@phosphor-icons/react"
 
 function Calendar({

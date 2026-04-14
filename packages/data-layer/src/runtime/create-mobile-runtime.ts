@@ -385,6 +385,10 @@ export function createMobileRuntime(deps: MobileRuntimeDeps): DataLayerRuntime {
       async updatePatient() {
         throw new Error('updatePatient not supported on mobile runtime')
       },
+
+      async uploadDocument() {
+        throw new Error('uploadDocument not supported on mobile runtime')
+      },
     },
 
     staff: {
@@ -473,6 +477,12 @@ export function createMobileRuntime(deps: MobileRuntimeDeps): DataLayerRuntime {
     documents: {
       async list() {
         return []
+      },
+    },
+
+    appointments: {
+      async create() {
+        throw new Error('appointments.create not supported on mobile runtime')
       },
     },
 

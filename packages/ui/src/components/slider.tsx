@@ -1,6 +1,6 @@
 import { Slider as SliderPrimitive } from "@base-ui/react/slider"
 
-import { cn } from "../lib/utils"
+import { cn } from "@khanect/ui/lib/utils"
 
 function Slider({
   className,

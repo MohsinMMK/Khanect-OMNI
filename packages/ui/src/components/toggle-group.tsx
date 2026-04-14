@@ -3,8 +3,8 @@ import { Toggle as TogglePrimitive } from "@base-ui/react/toggle"
 import { ToggleGroup as ToggleGroupPrimitive } from "@base-ui/react/toggle-group"
 import { type VariantProps } from "class-variance-authority"
 
-import { cn } from "../lib/utils"
-import { toggleVariants } from "./toggle"
+import { cn } from "@khanect/ui/lib/utils"
+import { toggleVariants } from "@khanect/ui/components/toggle"
 
 const ToggleGroupContext = React.createContext<
   VariantProps<typeof toggleVariants> & {

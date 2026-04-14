@@ -1,4 +1,5 @@
 import * as v from 'valibot'
+import { OptionalNullableTextSchema } from './common.js'
 
 const IsoTimestampSchema = v.pipe(
   v.string(),
@@ -36,3 +37,23 @@ export const safeParseDocument = (input: unknown) =>
 
 export type DocumentType = v.InferOutput<typeof DocumentTypeSchema>
 export type Document = v.InferOutput<typeof DocumentSchema>
+
+export const CreatePatientDocumentInputSchema = v.object({
+  patientId: UuidSchema,
+  name: v.pipe(v.string(), v.minLength(1), v.maxLength(255)),
+  type: v.picklist(['lab_report', 'imaging', 'prescription', 'discharge_summary', 'consent', 'other']),
+  notes: v.optional(v.string()),
+  sizeBytes: v.optional(v.number()),
+})
+export type CreatePatientDocumentInput = v.InferOutput<typeof CreatePatientDocumentInputSchema>
+
+export const PatientDocumentSchema = v.object({
+  id: UuidSchema,
+  patientId: UuidSchema,
+  name: v.string(),
+  type: v.string(),
+  createdAt: v.string(),
+  sizeBytes: v.number(),
+  uploadedBy: OptionalNullableTextSchema,
+})
+export type PatientDocument = v.InferOutput<typeof PatientDocumentSchema>

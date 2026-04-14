@@ -226,7 +226,7 @@ export function AppSidebar({ config, title: _title, persona }: AppSidebarProps) 
                           render={<Link to={item.to} />}
                           isActive={isActive}
                           tooltip={item.label}
-                          size="md"
+                          size="default"
                           className={cn(
                             "transition-colors",
                             !isActive && "text-muted-foreground hover:text-foreground"
@@ -251,7 +251,7 @@ export function AppSidebar({ config, title: _title, persona }: AppSidebarProps) 
                 <DropdownMenuTrigger
                   render={
                     <SidebarMenuButton
-                      size="md"
+                      size="default"
                       className="w-full justify-start px-2 data-[state=open]:bg-sidebar-accent"
                     >
                       <Avatar className="size-8 shrink-0">

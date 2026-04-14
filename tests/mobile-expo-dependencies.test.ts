@@ -28,38 +28,39 @@ describe('mobile Expo dependency alignment', () => {
 
   it('keeps patient dependencies on the Expo SDK 55 expected versions', () => {
     expectDependencyVersions(patientPackageJson, {
-      'expo-asset': '~55.0.10',
-      'expo-constants': '~55.0.9',
-      'expo-linking': '~55.0.8',
-      'expo-local-authentication': '~55.0.9',
-      'expo-modules-core': '~55.0.17',
-      'expo-notifications': '~55.0.13',
-      'expo-router': '~55.0.7',
-      'expo-secure-store': '~55.0.9',
-      react: '19.2.0',
-      'react-dom': '19.2.0',
+      'expo-asset': '~55.0.15',
+      'expo-constants': '~55.0.14',
+      'expo-linking': '~55.0.13',
+      'expo-local-authentication': '~55.0.13',
+      'expo-modules-core': '~55.0.22',
+      'expo-notifications': '~55.0.19',
+      'expo-router': '~55.0.12',
+      'expo-secure-store': '~55.0.13',
+      react: '19.2.4',
+      'react-dom': '19.2.4',
       'react-native-css-interop': '0.2.2',
       'react-native-reanimated': '4.2.1',
       'react-native-safe-area-context': '~5.6.2',
+      'react-native-svg': '15.15.3',
       'react-native-screens': '~4.23.0',
-      'react-native-worklets': '0.7.2',
+      'react-native-worklets': '0.7.4',
     });
   });
 
   it('keeps staff dependencies on the Expo SDK 55 expected versions', () => {
     expectDependencyVersions(staffPackageJson, {
-      'expo-camera': '~55.0.11',
-      'expo-constants': '~55.0.9',
-      'expo-linking': '~55.0.8',
-      'expo-router': '~55.0.7',
-      'expo-secure-store': '~55.0.9',
-      react: '19.2.0',
-      'react-dom': '19.2.0',
+      'expo-camera': '~55.0.15',
+      'expo-constants': '~55.0.14',
+      'expo-linking': '~55.0.13',
+      'expo-router': '~55.0.12',
+      'expo-secure-store': '~55.0.13',
+      react: '19.2.4',
+      'react-dom': '19.2.4',
       'react-native-css-interop': '0.2.2',
       'react-native-reanimated': '4.2.1',
       'react-native-safe-area-context': '~5.6.2',
       'react-native-screens': '~4.23.0',
-      'react-native-worklets': '0.7.2',
+      'react-native-worklets': '0.7.4',
     });
   });
 

@@ -6,6 +6,7 @@ export * from './contracts/patients.js'
 export * from './contracts/staff.js'
 export * from './contracts/billing.js'
 export * from './contracts/compliance.js'
+export * from './contracts/index.js'
 
 export * from './contracts/facilities.js'
 export * from './contracts/fulfillment.js'
