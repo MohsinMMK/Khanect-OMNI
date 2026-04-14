@@ -354,22 +354,19 @@ func (s *Service) RecordVital(ctx context.Context, id string, req *RecordVitalRe
 | A2 | The web's 24-hour clinical note edit window logic (author match + timestamp diff) is sufficient for mobile compliance and does not need additional mobile-specific rules. | Common Pitfalls | If compliance requires stricter rules, the shared logic must be updated |
 | A3 | `expo-haptics` and `phosphor-react-native` versions in `mobile-staff/package.json` are sufficient for the new UI components and do not need upgrading. | Standard Stack | Feature gaps if newer SDK features are needed |
 
-## Open Questions
+## Open Questions (RESOLVED)
 
-1. **Should mobile clinical mutations be routed through existing TanStack Start server functions (web) or new Go Encore endpoints?**
-   - What we know: The mobile app uses tRPC that talks to a Go proxy/Encore directly; server functions are web-only.
-   - What's unclear: Whether there is an existing tRPC-to-server-function bridge for clinical mutations.
-   - Recommendation: Add new Go Encore endpoints in `services/backend/mobile/` for vitals/notes/diagnoses/medications to keep mobile self-contained and avoid coupling mobile to the web server-function surface.
+1. **RESOLVED — Should mobile clinical mutations be routed through existing TanStack Start server functions (web) or new Go Encore endpoints?**
+   - Decision: Add new Go Encore endpoints in `services/backend/mobile/` for vitals/notes/diagnoses/medications to keep mobile self-contained and avoid coupling mobile to the web server-function surface.
+   - Rationale: The mobile app uses tRPC that talks to a Go proxy/Encore directly; server functions are web-only.
 
-2. **Does the sync worker need to support clinical entity reconciliation (conflict policy) like it does for tasks?**
-   - What we know: Tasks have `resolveTaskStatusConflict` and `resolveTaskPriorityConflict`.
-   - What's unclear: Whether vitals/notes need similar conflict resolution or can use simple "last write wins" replay.
-   - Recommendation: Start with simple replay (no conflict resolution) for vitals and notes because they are append-only or author-scoped; document this decision.
+2. **RESOLVED — Does the sync worker need to support clinical entity reconciliation (conflict policy) like it does for tasks?**
+   - Decision: Start with simple replay (no conflict resolution) for vitals and notes because they are append-only or author-scoped.
+   - Rationale: Vitals are append-only; notes are author-scoped with a 24h edit window enforced server-side. Conflict resolution is unnecessary for Phase 6.
 
-3. **Is there an existing `patient_medications` mutation endpoint (prescribe/update) that mobile should expose, or is MAR view-only for nurses?**
-   - What we know: `usePrescribeMedicationMutation` exists in data-layer, but MAR for nurses is typically view-only + "administered" checkbox.
-   - What's unclear: Whether the scope includes marking medications as administered.
-   - Recommendation: For MOB-03, implement a read-only MAR view with an "administered" toggle that calls a lightweight `markMedicationAdministered` endpoint (or defer if out of scope).
+3. **RESOLVED — Is there an existing `patient_medications` mutation endpoint (prescribe/update) that mobile should expose, or is MAR view-only for nurses?**
+   - Decision: Implement a read-only MAR view with an "administered" toggle that calls a lightweight `markMedicationAdministered` endpoint.
+   - Rationale: MOB-03 success criteria explicitly require "mark medications as administered in the MAR view." The existing `prescribeMedication` hook is provider-only; nurses need a separate `administer` mutation.
 
 ## Environment Availability
 
