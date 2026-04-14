@@ -14,7 +14,7 @@
 | Web Dashboard | TanStack Start + Vite+ (VP) + React 19 | `apps/web-vite/` |
 | Patient Mobile | Expo 55 / React Native | `apps/mobile-patient/` |
 | Staff Mobile | Expo 55 / React Native | `apps/mobile-staff/` |
-| Backend | Go 1.25 + Encore.go | `services/backend/` |
+| Backend | Go 1.26 + Encore.go | `services/backend/` |
 | AI Service | Genkit v1.4.0 + LiveKit | `services/backend/agent/` (40 src + 32 test files) |
 | Database | PostgreSQL 16 (CloudNativePG) | Self-hosted Supabase on DOKS |
 
@@ -261,6 +261,8 @@ If imports fail after adding a component:
 - ✅ Backend audit logging implemented across all 5 domain services (DPDP compliant)
 - ✅ tRPC rate limiting on all routes (Redis + in-memory fallback)
 - ✅ HTTP security headers configured (CSP, HSTS, X-Frame-Options, etc.)
+- ✅ Server-side 24h clinical note edit window enforced
+- ✅ `data_write` audit event type added and used for all write mutations
 - ⚠️ Platform admin area has targeted tests, but broader coverage is still incomplete
 
 ### Verification Required
@@ -278,19 +280,22 @@ pnpm nx run-many -t lint,typecheck,test,build --all
 
 ---
 
-## Current State (2026-04-08)
+## Current State (2026-04-14)
 
 | Milestone | Status |
 |-----------|--------|
-| **Milestone v0.1** | 🔄 **In Progress** — Fresh Start |
-| Phase 1 | 🔄 Project Initialization — Setting up GSD v1.34.2 structure |
-| **Previous milestones** | 📦 Archived — See `.planning/milestones/` for v2.16, v3.0 history |
+| **Milestone v0.1 Foundation** | ✅ **Complete** |
+| Phase 1 | ✅ Project Initialization — Complete |
+| Phase 2 | ✅ Provider Patient Detail Premium — Complete |
+| **Previous milestones** | 📦 Archived — See `.planning/milestones/` for v2.16, v3.0, v0.1 history |
 | ABDM Callback Verification | ⏸️ Blocked — needs sandbox credentials |
 | Backend Audit Logging | ✅ Implemented across all 5 Go domain services |
 | Mobile EAS Credentials | ⏸️ Blocked — pending Apple/Google accounts |
+| Admin CRUD (patients/staff) | ✅ Wired with server functions and query invalidation |
+| Note Edit Window | ✅ Enforced server-side with 24h + author check |
 
 ### Test Status
-- **Web unit:** Vitest files in `apps/web-vite/`
+- **Web unit:** 51 Vitest files, 208 tests passing
 - **Web e2e:** Playwright dependency present, but no committed spec suite checked in
 - **Backend Go:** 40 src + 32 test files
 - **Mobile Patient:** 2 files, 6 tests
@@ -365,56 +370,7 @@ cd apps/web-vite && pnpm run analyze   # Bundle visualization (rollup-plugin-vis
 - **Router:** `defaultPreload: "intent"`, `defaultPreloadStaleTime: 30s`, `ContentSkeleton` as `defaultPendingComponent`
 - **Devtools:** Lazy-loaded via `React.lazy()` — production tree-shaken to zero
 - **Preconnect:** DNS prefetch + preconnect for `db.khanect.com` in `__root.tsx`
-
-**Root route must render the document shell**
-`app/routes/__root.tsx` must output `<html>`, `<HeadContent />`, and `<Scripts />`:
-
-```tsx
-function RootDocument({ children }: { children: React.ReactNode }) {
-  return (
-    <html lang="en">
-      <head><HeadContent /></head>
-      <body>{children}<Scripts /></body>
-    </html>
-  );
-}
-```
-
-Without this, the server returns a bare `<div>` and the page stays blank because no client `<script>` tag is injected.
-
-**Client entry must hydrate the document with `StartClient`**
-`src/client.tsx` must use TanStack Start's canonical entry, not a plain SPA `createRoot`:
-
-```tsx
-import { StrictMode, startTransition } from "react";
-import { hydrateRoot } from "react-dom/client";
-import { StartClient } from "@tanstack/react-start/client";
-import "./globals.css";
-
-startTransition(() => {
-  hydrateRoot(
-    document,
-    <StrictMode>
-      <StartClient />
-    </StrictMode>,
-  );
-});
-```
-
-Using `document.getElementById("root")` throws `Missing root element` because the root route now owns the full `<html>` document.
-
-**TanStack CLI**
-The TanStack CLI (`tanstack`) is available via `pnpm exec` from `apps/web-vite/`. Use it for docs lookup, ecosystem/package inspection, and TanStack version pinning:
-
-```bash
-cd apps/web-vite; pnpm exec tanstack --help
-cd apps/web-vite; pnpm exec tanstack search-docs "code splitting"
-cd apps/web-vite; pnpm exec tanstack doc router guide/code-splitting
-cd apps/web-vite; pnpm exec tanstack pin-versions
-```
-
-**Avoid `pendingComponent` on layout routes with lazy children**
-Layout routes that wrap lazy-loaded routes should not set `pendingComponent` / `pendingMs` if the skeleton DOM differs from the layout DOM. During SSR the server may render the skeleton while the client renders the real layout, causing a React hydration mismatch.
+- Layout routes with lazy children should avoid `pendingComponent` during SSR to prevent hydration mismatches
 
 ### Server Function
 ```ts
@@ -425,7 +381,7 @@ export const getPatients = createServerFn({ method: 'GET' })
   .handler(async ({ context }) => {
     // context.userId, context.tenantId, context.role available
     return fetchPatients(context.tenantId)
-  })
+  });
 ```
 
 **Important:** `jwtInterceptorMiddleware` must be **first** in the middleware chain. It injects the Supabase JWT from the browser session into the request headers, solving the cross-origin cookie issue (localhost:3000 → db.khanect.com).

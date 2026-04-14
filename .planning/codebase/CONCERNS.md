@@ -1,6 +1,6 @@
 # Codebase Concerns
 
-**Analysis Date:** 2026-04-14 (after v0.1 Foundation completion)
+**Analysis Date:** 2026-04-14 (after v0.1 Foundation completion and cleanup sweep)
 
 ## Active Tech Debt
 
@@ -21,18 +21,6 @@
 - Files: `services/backend/agent/audio_publish_stub.go`, `services/backend/agent/audio_publish_cgo.go`
 - Impact: Voice features fail without CGO-enabled builds
 - Fix approach: Ensure `CGO_ENABLED=1` in production Docker builds; document build requirements
-
-**Go Version Mismatch in CI:**
-- Issue: `services/backend/go.mod` declares `go 1.25.0` but `.github/workflows/ci.yaml` installs Go 1.24
-- Files: `services/backend/go.mod` (line 3), `.github/workflows/ci.yaml` (line 143)
-- Impact: CI may miss Go 1.25 language features or behave differently than local dev
-- Fix approach: Update CI workflow `go-version` to `"1.25"` to match `go.mod`
-
-**Audit Event Type Semantic Gap:**
-- Issue: `data_write` is not defined in `AuditEventType`, so creation events use `data_access` instead
-- Files: `packages/shared/src/audit.ts`, `services/backend/auditlog/auditlog.go`
-- Impact: Audit logs are less semantically precise; may complicate compliance reporting
-- Fix approach: Add `data_write` to `AuditEventType` union and migrate creation-event audit calls
 
 **ScrollArea is a Lightweight Wrapper:**
 - Issue: `packages/ui/src/components/scroll-area.tsx` is a simple div wrapper, not a full Radix-style scroll primitive with custom scrollbar rendering
@@ -60,12 +48,6 @@
 
 ## Known Issues
 
-**Full Vitest Suite Timeout / Test Pollution:**
-- Issue: Running the complete `vitest run` in `apps/web-vite` exceeds 300s and encounters timeout-related flakiness in unrelated auth/statistics tests
-- Trigger: `cd apps/web-vite && npx vitest run`
-- Workaround: Focused test runs (e.g., `npx vitest run src/components/patient`) are reliable
-- Fix approach: Investigate test isolation, reduce global setup overhead, or split heavy statistics tests into a separate test project
-
 **Pre-Existing Stale Route Tests (6 tests):**
 - Issue: 6 tests fail due to route architecture changes — data-fetching moved from route loaders to lazy routes
 - Files:
@@ -84,11 +66,6 @@
 - Impact: Cannot publish mobile apps to stores
 - Workaround: Local development builds only
 
-**K8s Namespace Mismatch:**
-- Issue: Observability manifests target `monitoring` namespace but cluster defines `observability`
-- Files: Deployment manifests and runbooks split across `scripts/`, `docs/operations/`, and backend deploy config
-- Impact: Monitoring may not deploy correctly
-
 **ABDM Callback Verification Blocked:**
 - Issue: ABDM callback implementation exists but verification blocked on sandbox credentials
 - Files: `services/backend/abdm/callbacks.go`, `services/backend/abdm/security.go`
@@ -102,12 +79,6 @@
 - Files: `apps/web-vite/app/lib/auth/openfga-client.ts`
 - Current mitigation: Role-based UI hiding via `role-capabilities.ts`, but no server-side enforcement
 - Recommendations: Deploy OpenFGA as highest-priority security fix; use shadow mode first with observability to catch false denials
-
-**Client-Side Note Edit Gate Only:**
-- Risk: The 24-hour clinical note edit window is enforced only in the UI (`NotesTab`), not on the server
-- Files: `apps/web-vite/src/components/patient/tabs/NotesTab.tsx`
-- Current mitigation: Edit button is disabled client-side; server mutation does not re-validate the time window
-- Recommendations: Add server-side timestamp check in the update note server function before persisting changes
 
 **Rate Limiting:**
 - Risk: Redis-based rate limiting with in-memory fallback
@@ -168,7 +139,7 @@
 
 **Data Layer Runtime Abstraction:**
 - Files: `packages/data-layer/src/runtime/`, `apps/web-vite/app/lib/data-layer/runtime.ts`
-- Why fragile: Adapts between tRPC (mobile) and server functions (web); several methods are TODO stubs (billing, compliance, tasks, wards, alerts)
+- Why fragile: Adapts between tRPC (mobile) and server functions (web). Remaining unimplemented surfaces (billing summary, compliance summary, wards list) now throw structured `Error` objects instead of returning dummy data, which is safer but still requires implementation.
 - Safe modification: Maintain interface contracts; update both implementations when adding new methods
 
 **Voice Gateway:**
@@ -224,18 +195,19 @@
 | `services/backend/billing/claim.go:231` | Billing-v2: Document upload |
 | `services/backend/patients/agent_adapter.go:99` | Phase 22: Cross-service integration |
 | `services/backend/reports/service.go:605` | Phase 22: Scheduled reports |
-| `apps/web-vite/app/lib/data-layer/runtime.ts:174` | Billing summary server function |
-| `apps/web-vite/app/lib/data-layer/runtime.ts:198` | Compliance summary server function |
-| `apps/web-vite/app/lib/data-layer/runtime.ts:262` | Tasks server function |
-| `apps/web-vite/app/lib/data-layer/runtime.ts:273` | Wards server function |
-| `apps/web-vite/app/lib/data-layer/runtime.ts:284` | Alerts server function |
-| `apps/web-vite/app/routes/_authenticated._admin.patients.lazy.tsx:148` | Implement save API call |
-| `apps/web-vite/app/routes/_authenticated._admin.patients.lazy.tsx:155` | Implement delete API call |
-| `apps/web-vite/app/routes/_authenticated._admin.patients.$id.lazy.tsx:72` | Save to server |
-| `apps/web-vite/app/routes/_authenticated._admin.staff.lazy.tsx:159` | Implement save API call |
 | `apps/mobile-patient/src/app/emergency.tsx:8` | Get from tenant config |
 
 ## Resolved Concerns
+
+**Cleanup Sweep (2026-04-14):**
+- ✅ CI Go version updated to 1.26 (matches `go.mod`)
+- ✅ K8s LiveKit namespace fixed (`monitoring` → `observability`)
+- ✅ `data_write` added to `AuditEventType`; all write mutations migrated from `data_access`
+- ✅ Server-side 24h clinical note edit window enforced (`updatePatientClinicalNoteServerFn`)
+- ✅ Admin patient lazy route save/delete wired (`createPatientServerFn`, `updatePatientServerFn`, `deletePatientServerFn`)
+- ✅ Admin staff lazy route save/delete wired (`createStaffServerFn`, `updateStaffServerFn`, `deleteStaffServerFn`)
+- ✅ Data-layer runtime stubs replaced with structured `Error` throws
+- ✅ Full vitest suite passes: 51 files, 208 tests
 
 **v0.1 Foundation — Phase 2 Completed (2026-04-14):**
 - Provider clinical workspace fully functional at `/provider/patients/:id`
@@ -275,12 +247,6 @@
 - Files: `services/backend/abdm/callbacks.go`
 - Risk: Production ABDM failures
 - Priority: High (blocked on credentials)
-
-**Patient/Staff CRUD in Lazy Routes:**
-- What's not tested: Save and delete operations are TODO stubs in lazy route files
-- Files: `apps/web-vite/app/routes/_authenticated._admin.patients.lazy.tsx`, `apps/web-vite/app/routes/_authenticated._admin.staff.lazy.tsx`
-- Risk: Users encounter non-functional save/delete buttons
-- Priority: Medium (UI present but non-functional)
 
 ---
 
