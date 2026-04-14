@@ -1,5 +1,5 @@
 import { createLazyFileRoute, useSearch } from "@tanstack/react-router";
-import { useSuspenseQuery } from "@tanstack/react-query";
+import { useSuspenseQuery, useQueryClient } from "@tanstack/react-query";
 import {
   StaffPersonaTabs,
   StaffToolbar,
@@ -13,6 +13,7 @@ import {
 import type { StaffMember } from "@khanect/data-layer";
 import { useState, useMemo } from "react";
 import { adminStaffListQuery } from "../lib/admin-table-queries";
+import { createStaffServerFn, updateStaffServerFn, deleteStaffServerFn } from "../lib/server-fns/staff";
 
 // Extended staff type with UI-specific fields
 interface StaffMemberWithUI extends StaffMember {
@@ -58,6 +59,7 @@ export const Route = createLazyFileRoute("/_authenticated/_admin/staff")({
 function StaffPage() {
   const search = useSearch({ from: "/_authenticated/_admin/staff" }) as StaffSearchParams;
   const navigate = Route.useNavigate();
+  const queryClient = useQueryClient();
 
   const activePersona = search.persona || "all";
   const viewMode = search.view || "table";
@@ -143,15 +145,36 @@ function StaffPage() {
     setEditOpen(true);
   };
 
-  const handleSaveStaff = (staff: StaffMemberWithUI) => {
-    console.log("Save staff:", staff);
-    // TODO: Implement save API call
+  const handleSaveStaff = async (staff: StaffMemberWithUI) => {
+    const isAdd = !staff.id;
+    if (isAdd) {
+      await createStaffServerFn({
+        data: {
+          first_name: staff.first_name,
+          last_name: staff.last_name,
+          email: staff.email,
+          role: staff.role,
+        },
+      });
+    } else {
+      await updateStaffServerFn({
+        data: {
+          id: staff.id,
+          first_name: staff.first_name,
+          last_name: staff.last_name,
+          email: staff.email,
+          role: staff.role,
+        },
+      });
+    }
+    await queryClient.invalidateQueries({ queryKey: adminStaffListQuery().queryKey });
     setEditOpen(false);
     setAddOpen(false);
   };
 
-  const handleDeleteStaff = (staff: StaffMemberWithUI) => {
-    console.log("Delete staff:", staff);
+  const handleDeleteStaff = async (staff: StaffMemberWithUI) => {
+    await deleteStaffServerFn({ data: { id: staff.id } });
+    await queryClient.invalidateQueries({ queryKey: adminStaffListQuery().queryKey });
   };
 
   const handleEmailStaff = (staff: StaffMemberWithUI) => {

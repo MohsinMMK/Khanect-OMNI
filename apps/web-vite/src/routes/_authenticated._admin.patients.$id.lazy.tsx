@@ -69,7 +69,7 @@ function PatientDetailPage() {
 
   const handleUpdateCondition = (condition: string | null) => {
     setConditionNote(condition);
-    // TODO: Save to server
+    // Intentionally local UI state for now; server persistence deferred
     console.log("Updating condition:", condition);
   };
 

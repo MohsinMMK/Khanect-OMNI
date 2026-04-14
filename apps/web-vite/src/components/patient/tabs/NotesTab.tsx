@@ -11,8 +11,12 @@ import {
   EmptyDescription,
   EmptyHeader,
   EmptyTitle,
+  Input,
+  Textarea,
 } from "@khanect/ui";
 import { Plus } from "@phosphor-icons/react";
+import { useUpdateClinicalNoteMutation } from "@khanect/data-layer";
+import { toast } from "sonner";
 
 interface NotesTabProps {
   record: PatientRecordDetail;
@@ -37,9 +41,13 @@ function fmtDate(d: string) {
   });
 }
 
-export function NotesTab({ record, currentUserId, onNewNote }: NotesTabProps) {
+export function NotesTab({ record, runtime, currentUserId, onNewNote }: NotesTabProps) {
   const [filter, setFilter] = useState<NoteFilter>("all");
   const [expanded, setExpanded] = useState<Set<string>>(new Set());
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [editTitle, setEditTitle] = useState("");
+  const [editBody, setEditBody] = useState("");
+  const mutation = useUpdateClinicalNoteMutation(runtime, record.patient.id);
 
   const isOwnRecent = (note: PatientClinicalNote) =>
     note.authorId != null &&
@@ -63,6 +71,38 @@ export function NotesTab({ record, currentUserId, onNewNote }: NotesTabProps) {
       if (next.has(id)) next.delete(id); else next.add(id);
       return next;
     });
+  }
+
+  function startEdit(note: PatientClinicalNote) {
+    setEditingId(note.id);
+    setEditTitle(note.title);
+    setEditBody(note.body);
+  }
+
+  function cancelEdit() {
+    setEditingId(null);
+    setEditTitle("");
+    setEditBody("");
+  }
+
+  function saveEdit(note: PatientClinicalNote) {
+    mutation.mutate(
+      {
+        id: note.id,
+        patientId: record.patient.id,
+        title: editTitle.trim(),
+        body: editBody.trim(),
+      },
+      {
+        onSuccess: () => {
+          toast.success("Note updated");
+          cancelEdit();
+        },
+        onError: (err: Error) => {
+          toast.error(err.message || "Failed to update note");
+        },
+      },
+    );
   }
 
   return (
@@ -100,37 +140,76 @@ export function NotesTab({ record, currentUserId, onNewNote }: NotesTabProps) {
         <div className="space-y-3">
           {notes.map((note) => {
             const isExpanded = expanded.has(note.id);
+            const isEditing = editingId === note.id;
             return (
               <Card
                 key={note.id}
                 className="cursor-pointer transition-colors hover:bg-muted/30"
-                onClick={() => toggle(note.id)}
+                onClick={() => !isEditing && toggle(note.id)}
               >
                 <CardContent className="p-4 space-y-2">
                   <div className="flex items-start justify-between gap-3">
-                    <div className="min-w-0">
-                      <p className="font-semibold text-sm">{note.title}</p>
-                      <p className="text-xs text-muted-foreground mt-0.5">
-                        {note.authorName ?? "Unknown"} · {fmtDate(note.recordedAt)}
-                      </p>
+                    <div className="min-w-0 flex-1">
+                      {isEditing ? (
+                        <div className="space-y-2" onClick={(e) => e.stopPropagation()}>
+                          <Input
+                            value={editTitle}
+                            onChange={(e) => setEditTitle(e.target.value)}
+                            className="text-sm"
+                            placeholder="Note title"
+                          />
+                          <p className="text-xs text-muted-foreground mt-0.5">
+                            {note.authorName ?? "Unknown"} · {fmtDate(note.recordedAt)}
+                          </p>
+                        </div>
+                      ) : (
+                        <>
+                          <p className="font-semibold text-sm">{note.title}</p>
+                          <p className="text-xs text-muted-foreground mt-0.5">
+                            {note.authorName ?? "Unknown"} · {fmtDate(note.recordedAt)}
+                          </p>
+                        </>
+                      )}
                     </div>
                     <div className="flex items-center gap-2 shrink-0">
-                      {/* Phase 02 surfaces the affordance only; edit endpoint to follow. */}
-                      {isOwnRecent(note) ? (
-                        <Button size="xs" variant="ghost" disabled title="Note editing arrives in a follow-up phase">Edit</Button>
-                      ) : null}
-                      {isOwnAged(note) ? (
-                        <Button size="xs" variant="ghost" disabled title="Append addendum (coming soon)">Append addendum</Button>
-                      ) : null}
-                      <Badge variant="outline" className="text-xs capitalize">
-                        {note.noteType}
-                      </Badge>
+                      {isEditing ? (
+                        <div className="flex items-center gap-2" onClick={(e) => e.stopPropagation()}>
+                          <Button size="xs" variant="outline" onClick={cancelEdit}>Cancel</Button>
+                          <Button size="xs" onClick={() => saveEdit(note)} disabled={mutation.isPending || !editTitle.trim() || !editBody.trim()}>
+                            {mutation.isPending ? "Saving…" : "Save"}
+                          </Button>
+                        </div>
+                      ) : (
+                        <>
+                          {isOwnRecent(note) ? (
+                            <Button size="xs" variant="ghost" onClick={(e) => { e.stopPropagation(); startEdit(note); }}>Edit</Button>
+                          ) : null}
+                          {isOwnAged(note) ? (
+                            <Button size="xs" variant="ghost" disabled title="Append addendum (coming soon)">Append addendum</Button>
+                          ) : null}
+                          <Badge variant="outline" className="text-xs capitalize">
+                            {note.noteType}
+                          </Badge>
+                        </>
+                      )}
                     </div>
                   </div>
-                  {isExpanded && (
-                    <pre className="whitespace-pre-wrap text-sm font-sans leading-relaxed text-muted-foreground border-t pt-3 mt-2">
-                      {note.body}
-                    </pre>
+                  {(isExpanded || isEditing) && (
+                    isEditing ? (
+                      <div onClick={(e) => e.stopPropagation()}>
+                        <Textarea
+                          value={editBody}
+                          onChange={(e) => setEditBody(e.target.value)}
+                          rows={6}
+                          className="text-sm"
+                          placeholder="Note body"
+                        />
+                      </div>
+                    ) : (
+                      <pre className="whitespace-pre-wrap text-sm font-sans leading-relaxed text-muted-foreground border-t pt-3 mt-2">
+                        {note.body}
+                      </pre>
+                    )
                   )}
                 </CardContent>
               </Card>

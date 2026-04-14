@@ -19,6 +19,7 @@ import type {
   CreatePatientMedicationInput,
   UpdatePatientInput,
   UpdatePatientDiagnosisInput,
+  UpdatePatientClinicalNoteInput,
 } from '../contracts/patients.js'
 import {
   patientsListQueryOptions,
@@ -112,6 +113,16 @@ export function useAddClinicalNoteMutation(runtime: DataLayerRuntime, patientId:
   const qc = useQueryClient()
   return useMutation({
     mutationFn: (input: CreatePatientClinicalNoteInput) => runtime.patients.addClinicalNote(input),
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: patientKeys.record(patientId) })
+    },
+  })
+}
+
+export function useUpdateClinicalNoteMutation(runtime: DataLayerRuntime, patientId: string) {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: (input: UpdatePatientClinicalNoteInput) => runtime.patients.updateClinicalNote(input),
     onSuccess: () => {
       void qc.invalidateQueries({ queryKey: patientKeys.record(patientId) })
     },

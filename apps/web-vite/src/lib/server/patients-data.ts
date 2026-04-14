@@ -855,6 +855,76 @@ export async function insertTenantPatientClinicalNote({
   };
 }
 
+export async function updateTenantPatientClinicalNote({
+  tenantId,
+  patientId,
+  id,
+  data,
+  actorUserId,
+}: {
+  tenantId: string;
+  patientId: string;
+  id: string;
+  data: { title: string; body: string };
+  actorUserId?: string;
+}): Promise<PatientClinicalNote> {
+  const supabase = createSupabaseServiceClient();
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const { data: row, error } = await (supabase as any)
+    .from("patient_clinical_notes")
+    .select("id, recorded_at, author_id, author_name, note_type, title, body")
+    .eq("id", id)
+    .eq("tenant_id", tenantId)
+    .eq("patient_id", patientId)
+    .single();
+
+  if (error) {
+    throw new Error(`Failed to fetch clinical note: ${(error as { message: string }).message}`);
+  }
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const existing = row as any;
+  if (existing.author_id !== actorUserId) {
+    throw new Error("You can only edit notes that you authored.");
+  }
+
+  const recordedAt = new Date(existing.recorded_at).getTime();
+  const now = Date.now();
+  if (now - recordedAt >= 24 * 60 * 60 * 1000) {
+    throw new Error("Notes can only be edited within 24 hours of creation.");
+  }
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const { data: updatedRow, error: updateError } = await (supabase as any)
+    .from("patient_clinical_notes")
+    .update({
+      title: data.title,
+      body: data.body,
+      updated_by: actorUserId ?? null,
+    })
+    .eq("id", id)
+    .eq("tenant_id", tenantId)
+    .eq("patient_id", patientId)
+    .select()
+    .single();
+
+  if (updateError) {
+    throw new Error(`Failed to update clinical note: ${(updateError as { message: string }).message}`);
+  }
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const r = updatedRow as any;
+  return {
+    id: r.id,
+    recordedAt: r.recorded_at,
+    authorName: r.author_name ?? null,
+    authorId: r.author_id ?? null,
+    noteType: r.note_type ?? "progress",
+    title: r.title ?? "Clinical note",
+    body: r.body,
+  };
+}
+
 export async function insertTenantPatientDiagnosis({
   tenantId,
   patientId,
@@ -1023,6 +1093,27 @@ export async function insertTenantPatientDocument({
     sizeBytes: r.size_bytes ?? 0,
     uploadedBy: r.uploaded_by ?? null,
   };
+}
+
+export async function deleteTenantPatient({
+  tenantId,
+  patientId,
+}: {
+  tenantId: string;
+  patientId: string;
+}): Promise<{ success: boolean }> {
+  const supabase = createSupabaseServiceClient();
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const { error } = await (supabase as any)
+    .from("patients")
+    .delete()
+    .eq("id", patientId)
+    .eq("tenant_id", tenantId);
+
+  if (error) throw new Error(`Failed to delete patient: ${(error as { message: string }).message}`);
+
+  return { success: true };
 }
 
 export async function updateTenantPatient({

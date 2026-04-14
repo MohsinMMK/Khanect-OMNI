@@ -20,6 +20,7 @@ import { createSupabaseServerClient } from "../../supabase/server";
 
 export type AuditEventType =
   | "data_access"
+  | "data_write"
   | "consent_granted"
   | "consent_revoked"
   | "data_export"

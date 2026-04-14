@@ -16,6 +16,7 @@ import {
   CreatePatientDiagnosisInputSchema,
   CreatePatientMedicationInputSchema,
   UpdatePatientDiagnosisInputSchema,
+  UpdatePatientClinicalNoteInputSchema,
   CreatePatientDocumentInputSchema,
   type PatientListResult,
   type PatientDetail,
@@ -27,6 +28,7 @@ import {
   type CreatePatientDiagnosisInput,
   type CreatePatientMedicationInput,
   type UpdatePatientDiagnosisInput,
+  type UpdatePatientClinicalNoteInput,
   type PatientMedicationsListResult,
 } from "@khanect/data-layer";
 import {
@@ -43,16 +45,22 @@ import {
   fetchTenantPatientMedications,
   insertTenantPatientVital,
   insertTenantPatientClinicalNote,
+  updateTenantPatientClinicalNote,
   insertTenantPatientDiagnosis,
   updateTenantPatientDiagnosis,
   insertTenantPatientMedication,
   updateTenantPatient,
   insertTenantPatientDocument,
+  deleteTenantPatient,
 } from "../server/patients-data";
 import { checkAuthorization } from "../auth/check";
 import { logAuditEvent } from "./middleware/audit";
 
 const PatientByIdInputSchema = v.object({
+  id: v.pipe(v.string(), v.uuid()),
+});
+
+const DeletePatientInputSchema = v.object({
   id: v.pipe(v.string(), v.uuid()),
 });
 
@@ -237,7 +245,7 @@ export const recordPatientVitalServerFn = createServerFn({ method: "POST" })
       actorUserId: ctx.userId,
     });
     await logAuditEvent({
-      event_type: "data_access",
+      event_type: "data_write",
       actor_id: ctx.userId,
       actor_type: "user",
       tenant_id: ctx.tenantId,
@@ -274,7 +282,7 @@ export const addPatientClinicalNoteServerFn = createServerFn({ method: "POST" })
       actorUserId: ctx.userId,
     });
     await logAuditEvent({
-      event_type: "data_access",
+      event_type: "data_write",
       actor_id: ctx.userId,
       actor_type: "user",
       tenant_id: ctx.tenantId,
@@ -284,6 +292,44 @@ export const addPatientClinicalNoteServerFn = createServerFn({ method: "POST" })
       action: "create_note",
       data_categories: ["clinical_record"],
       metadata: { noteType: noteData.noteType },
+    });
+    return note;
+  });
+
+export const updatePatientClinicalNoteServerFn = createServerFn({ method: "POST" })
+  .middleware([jwtInterceptorMiddleware, tenantFunctionMiddleware])
+  .inputValidator((input: unknown) => v.parse(UpdatePatientClinicalNoteInputSchema, input))
+  .handler(async ({ context, data }: { context: TenantFunctionContext; data: UpdatePatientClinicalNoteInput }) => {
+    const ctx = context as TenantFunctionContext;
+    const decision = await checkAuthorization({
+      userId: ctx.userId,
+      tenantId: ctx.tenantId,
+      action: "patient.edit_clinical",
+      resource: { type: "patient", id: data.patientId },
+      patientId: data.patientId,
+    });
+    if (!decision.allowed) {
+      throw new Error(JSON.stringify({ type: "authorization_denied", action: "patient.write" }));
+    }
+    const { patientId, id, ...noteData } = data;
+    const note = await updateTenantPatientClinicalNote({
+      tenantId: ctx.tenantId,
+      patientId,
+      id,
+      data: noteData,
+      actorUserId: ctx.userId,
+    });
+    await logAuditEvent({
+      event_type: "data_write",
+      actor_id: ctx.userId,
+      actor_type: "user",
+      tenant_id: ctx.tenantId,
+      patient_id: patientId,
+      resource_type: "patient_clinical_note",
+      resource_id: note.id,
+      action: "update_note",
+      data_categories: ["clinical_record"],
+      metadata: {},
     });
     return note;
   });
@@ -311,7 +357,7 @@ export const addPatientDiagnosisServerFn = createServerFn({ method: "POST" })
       actorUserId: ctx.userId,
     });
     await logAuditEvent({
-      event_type: "data_access",
+      event_type: "data_write",
       actor_id: ctx.userId,
       actor_type: "user",
       tenant_id: ctx.tenantId,
@@ -372,7 +418,7 @@ export const prescribeMedicationServerFn = createServerFn({ method: "POST" })
       actorUserId: ctx.userId,
     });
     await logAuditEvent({
-      event_type: "data_access",
+      event_type: "data_write",
       actor_id: ctx.userId,
       actor_type: "user",
       tenant_id: ctx.tenantId,
@@ -409,7 +455,7 @@ export const updatePatientServerFn = createServerFn({ method: "POST" })
       actorUserId: ctx.userId,
     });
     await logAuditEvent({
-      event_type: "data_access",
+      event_type: "data_write",
       actor_id: ctx.userId,
       actor_type: "user",
       tenant_id: ctx.tenantId,
@@ -438,11 +484,51 @@ export const uploadPatientDocumentServerFn = createServerFn({ method: 'POST' })
     const { patientId, ...domain } = data;
     const result = await insertTenantPatientDocument({ tenantId: ctx.tenantId, patientId, data: domain, actorUserId: ctx.userId });
     await logAuditEvent({
-      event_type: 'data_access', actor_id: ctx.userId, actor_type: 'user',
+      event_type: 'data_write', actor_id: ctx.userId, actor_type: 'user',
       tenant_id: ctx.tenantId, patient_id: patientId,
       resource_type: 'document', resource_id: result.id,
       action: 'create_document', data_categories: ['clinical_record'],
       metadata: { documentType: domain.type, name: domain.name },
+    });
+    return result;
+  });
+
+export const deletePatientServerFn = createServerFn({ method: 'POST' })
+  .middleware([jwtInterceptorMiddleware, tenantFunctionMiddleware])
+  .inputValidator((input: unknown) => v.parse(DeletePatientInputSchema, input))
+  .handler(async ({ context, data }: { context: TenantFunctionContext; data: v.InferOutput<typeof DeletePatientInputSchema> }) => {
+    const ctx = context as TenantFunctionContext;
+    const decision = await checkAuthorization({
+      userId: ctx.userId,
+      tenantId: ctx.tenantId,
+      action: 'patient.edit_profile',
+      resource: { type: 'patient', id: data.id },
+      patientId: data.id,
+    });
+    if (!decision.allowed) {
+      const clinicalDecision = await checkAuthorization({
+        userId: ctx.userId,
+        tenantId: ctx.tenantId,
+        action: 'patient.edit_clinical',
+        resource: { type: 'patient', id: data.id },
+        patientId: data.id,
+      });
+      if (!clinicalDecision.allowed) {
+        throw new Error(JSON.stringify({ type: 'authorization_denied', action: 'patient.edit_profile' }));
+      }
+    }
+    const result = await deleteTenantPatient({ tenantId: ctx.tenantId, patientId: data.id });
+    await logAuditEvent({
+      event_type: 'data_write',
+      actor_id: ctx.userId,
+      actor_type: 'user',
+      tenant_id: ctx.tenantId,
+      patient_id: data.id,
+      resource_type: 'patient',
+      resource_id: data.id,
+      action: 'delete_patient',
+      data_categories: ['patient_profile'],
+      metadata: {},
     });
     return result;
   });

@@ -22,6 +22,7 @@ import type {
   CreatePatientMedicationInput,
   UpdatePatientInput,
   UpdatePatientDiagnosisInput,
+  UpdatePatientClinicalNoteInput,
 } from '../contracts/patients.js'
 import type { StaffMember, StaffListInput } from '../contracts/staff.js'
 import type { BillingRecord } from '../contracts/billing.js'
@@ -109,6 +110,7 @@ export interface DataLayerRuntime {
     listMedications: (patientId: string) => Promise<PatientMedicationsListResult>
     recordVital: (input: CreatePatientVitalInput) => Promise<PatientVital>
     addClinicalNote: (input: CreatePatientClinicalNoteInput) => Promise<PatientClinicalNote>
+    updateClinicalNote: (input: UpdatePatientClinicalNoteInput) => Promise<PatientClinicalNote>
     addDiagnosis: (input: CreatePatientDiagnosisInput) => Promise<PatientDiagnosis>
     updateDiagnosis: (input: UpdatePatientDiagnosisInput) => Promise<PatientDiagnosis>
     prescribeMedication: (input: CreatePatientMedicationInput) => Promise<PatientMedication>

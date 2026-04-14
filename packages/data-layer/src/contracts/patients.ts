@@ -270,6 +270,13 @@ export const UpdatePatientDiagnosisInputSchema = v.object({
   status: v.picklist(['active', 'resolved', 'inactive']),
 })
 
+export const UpdatePatientClinicalNoteInputSchema = v.object({
+  id: UuidSchema,
+  patientId: UuidSchema,
+  title: v.pipe(v.string(), v.minLength(1), v.maxLength(200)),
+  body: v.pipe(v.string(), v.minLength(1)),
+})
+
 export const PatientMedicationsListResultSchema = v.object({
   medications: v.array(PatientMedicationSchema),
   warning: v.optional(v.string()),
@@ -281,4 +288,5 @@ export type CreatePatientClinicalNoteInput = v.InferOutput<typeof CreatePatientC
 export type CreatePatientDiagnosisInput = v.InferOutput<typeof CreatePatientDiagnosisInputSchema>
 export type CreatePatientMedicationInput = v.InferOutput<typeof CreatePatientMedicationInputSchema>
 export type UpdatePatientDiagnosisInput = v.InferOutput<typeof UpdatePatientDiagnosisInputSchema>
+export type UpdatePatientClinicalNoteInput = v.InferOutput<typeof UpdatePatientClinicalNoteInputSchema>
 export type PatientMedicationsListResult = v.InferOutput<typeof PatientMedicationsListResultSchema>

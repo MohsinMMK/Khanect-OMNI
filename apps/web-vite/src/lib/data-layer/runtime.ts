@@ -35,6 +35,7 @@ import type {
   CreatePatientMedicationInput,
   UpdatePatientInput,
   UpdatePatientDiagnosisInput,
+  UpdatePatientClinicalNoteInput,
   StaffListResult,
   StaffListInput,
   FulfillmentQueueListInput,
@@ -67,6 +68,7 @@ import {
   listPatientMedicationsServerFn,
   recordPatientVitalServerFn,
   addPatientClinicalNoteServerFn,
+  updatePatientClinicalNoteServerFn,
   addPatientDiagnosisServerFn,
   updatePatientDiagnosisServerFn,
   prescribeMedicationServerFn,
@@ -198,6 +200,9 @@ export function createWebRuntime(): DataLayerRuntime {
       async addClinicalNote(input: CreatePatientClinicalNoteInput): Promise<PatientClinicalNote> {
         return addPatientClinicalNoteServerFn({ data: input });
       },
+      async updateClinicalNote(input: UpdatePatientClinicalNoteInput): Promise<PatientClinicalNote> {
+        return updatePatientClinicalNoteServerFn({ data: input });
+      },
       async addDiagnosis(input: CreatePatientDiagnosisInput): Promise<PatientDiagnosis> {
         return addPatientDiagnosisServerFn({ data: input });
       },
@@ -234,19 +239,8 @@ export function createWebRuntime(): DataLayerRuntime {
           createdAt: invoice.created_at,
         }));
       },
-      async summary(patientId: string) {
-        // TODO: Implement billing summary server function
-        return {
-          patient_id: patientId,
-          display_name: "Patient Name",
-          current_balance: 0,
-          total_invoiced: 0,
-          total_paid: 0,
-          invoices: [],
-          payments: [],
-          summary: "No billing activity",
-          disclaimer: "Summary for informational purposes only",
-        };
+      async summary() {
+        throw new Error("[runtime] Billing summary server function is not yet implemented");
       },
     },
     compliance: {
@@ -258,26 +252,8 @@ export function createWebRuntime(): DataLayerRuntime {
           description: item.description ?? undefined,
         }));
       },
-      async summary(patientId: string) {
-        // TODO: Implement compliance summary server function
-        return {
-          patient_id: patientId,
-          consent: {
-            patient_id: patientId,
-            status: "pending" as const,
-          },
-          dpdp: {
-            retention_compliant: true,
-            access_logs_available: true,
-            overall_status: "compliant" as const,
-          },
-          abdm: {
-            health_id_linked: false,
-            fhir_compliant: false,
-            consent_manager_status: "pending" as const,
-          },
-          generated_at: new Date().toISOString(),
-        };
+      async summary() {
+        throw new Error("[runtime] Compliance summary server function is not yet implemented");
       },
     },
     documents: {
@@ -328,13 +304,7 @@ export function createWebRuntime(): DataLayerRuntime {
     },
     wards: {
       async list() {
-        // TODO: Implement wards server function
-        return {
-          data: [],
-          totalBeds: 0,
-          occupiedBeds: 0,
-          availableBeds: 0,
-        };
+        throw new Error("[runtime] Wards list server function is not yet implemented");
       },
     },
     alerts: {

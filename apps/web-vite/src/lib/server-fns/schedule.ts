@@ -98,7 +98,7 @@ export const createAppointmentServerFn = createServerFn({ method: 'POST' })
     const { patientId, ...apptData } = data;
     const result = await insertTenantAppointment({ tenantId: ctx.tenantId, patientId, data: apptData, actorUserId: ctx.userId });
     await logAuditEvent({
-      event_type: 'data_access', actor_id: ctx.userId, actor_type: 'user',
+      event_type: 'data_write', actor_id: ctx.userId, actor_type: 'user',
       tenant_id: ctx.tenantId, patient_id: patientId,
       resource_type: 'appointment', resource_id: result.id,
       action: 'create_appointment', data_categories: ['scheduling'],

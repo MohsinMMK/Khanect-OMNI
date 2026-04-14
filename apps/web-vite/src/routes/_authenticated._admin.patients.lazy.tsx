@@ -1,5 +1,5 @@
 import { createLazyFileRoute, useSearch, useNavigate as useRouterNavigate } from "@tanstack/react-router";
-import { useSuspenseQuery } from "@tanstack/react-query";
+import { useSuspenseQuery, useQueryClient } from "@tanstack/react-query";
 import { type Patient, type CreatePatientInput, type UpdatePatientInput } from "@khanect/data-layer";
 import {
   PatientViewSheet,
@@ -14,6 +14,7 @@ import {
 import type { ViewMode } from "../components/staff/ViewToggle";
 import { useState, useMemo } from "react";
 import { adminPatientsListQuery } from "../lib/admin-table-queries";
+import { createPatientServerFn, updatePatientServerFn, deletePatientServerFn } from "../lib/server-fns/patients";
 
 const STATUSES: PatientStatus[] = ["active", "admitted", "discharged", "critical"];
 
@@ -47,6 +48,7 @@ function PatientsPage() {
   const search = useSearch({ from: "/_authenticated/_admin/patients" }) as PatientsSearchParams;
   const navigate = Route.useNavigate();
   const routerNavigate = useRouterNavigate();
+  const queryClient = useQueryClient();
 
   const activeStatus: PatientStatus = search.status || "all";
   const viewMode: ViewMode = search.view || "table";
@@ -133,16 +135,20 @@ function PatientsPage() {
     setEditOpen(true);
   };
 
-  const handleSavePatient = (patientData: CreatePatientInput | UpdatePatientInput) => {
-    console.log("Save patient:", patientData);
-    // TODO: Implement save API call using createPatientServerFn or updatePatientServerFn
+  const handleSavePatient = async (patientData: CreatePatientInput | UpdatePatientInput) => {
+    if ("id" in patientData) {
+      await updatePatientServerFn({ data: patientData });
+    } else {
+      await createPatientServerFn({ data: patientData });
+    }
+    await queryClient.invalidateQueries({ queryKey: adminPatientsListQuery().queryKey });
     setEditOpen(false);
     setAddOpen(false);
   };
 
-  const handleDeletePatient = (patient: { id: string; first_name: string; last_name: string }) => {
-    console.log("Delete patient:", patient);
-    // TODO: Implement delete API call
+  const handleDeletePatient = async (patient: { id: string; first_name: string; last_name: string }) => {
+    await deletePatientServerFn({ data: { id: patient.id } });
+    await queryClient.invalidateQueries({ queryKey: adminPatientsListQuery().queryKey });
   };
 
   const handleEmailPatient = (patient: { email?: string | null }) => {

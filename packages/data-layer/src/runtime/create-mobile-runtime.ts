@@ -370,6 +370,10 @@ export function createMobileRuntime(deps: MobileRuntimeDeps): DataLayerRuntime {
         throw new Error('addClinicalNote not supported on mobile runtime')
       },
 
+      async updateClinicalNote() {
+        throw new Error('updateClinicalNote not supported on mobile runtime')
+      },
+
       async addDiagnosis() {
         throw new Error('addDiagnosis not supported on mobile runtime')
       },
