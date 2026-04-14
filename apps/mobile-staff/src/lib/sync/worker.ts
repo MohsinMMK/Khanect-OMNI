@@ -1,6 +1,11 @@
 import type { Task } from '@khanect/data-layer';
-import { tasksKeys } from '@khanect/data-layer';
+import { tasksKeys, patientKeys } from '@khanect/data-layer';
 import { normalizeTask } from '../trpc/task-normalizer';
+import {
+  normalizeVital,
+  normalizeClinicalNote,
+  normalizeMedication,
+} from '../trpc/clinical-normalizer';
 import {
   isSyncableTaskPriority,
   isSyncableTaskStatus,
@@ -62,6 +67,9 @@ interface StaffSyncWorkerDeps {
     options?: { nextAttemptAt?: string | null; attempts?: number },
   ) => Promise<void>;
   upsertTask: (task: Task) => Promise<void>;
+  upsertVital?: (vital: { id: string; recordedAt: string; temperatureC: number | null; pulseBpm: number | null; systolicBp: number | null; diastolicBp: number | null; oxygenSaturationPct: number | null; respiratoryRateBpm: number | null; notes: string | null }) => Promise<void>;
+  upsertNote?: (note: { id: string; recordedAt: string; authorName: string | null; authorId: string | null; noteType: string; title: string; body: string }) => Promise<void>;
+  upsertMedication?: (medication: { id: string; prescribedAt: string; name: string; genericName: string | null; dosage: string | null; frequency: string | null; route: string | null; durationDays: number | null; status: string; instructions: string | null; prescriberName: string | null }) => Promise<void>;
   trpcClient: {
     mobile: {
       tasks: {
@@ -73,6 +81,20 @@ interface StaffSyncWorkerDeps {
           }) => Promise<{ data?: Task }>;
         };
       };
+      patients: {
+        recordVital?: {
+          mutate: (input: { patient_id: string; temperature?: number; blood_pressure?: string; pulse?: number; respiratory_rate?: number; spo2?: number; notes?: string }) => Promise<{ data?: { id: string; recorded_at: string; temperature?: number | null; blood_pressure?: string | null; pulse?: number | null; respiratory_rate?: number | null; spo2?: number | null; notes?: string | null } }>;
+        };
+        addClinicalNote?: {
+          mutate: (input: { patient_id: string; note_type: string; title: string; body: string }) => Promise<{ data?: { id: string; recorded_at: string; note_type: string; title: string; body: string; author_id?: string | null; author_name?: string | null } }>;
+        };
+        updateClinicalNote?: {
+          mutate: (input: { id: string; patient_id: string; title: string; body: string }) => Promise<{ data?: { id: string; recorded_at: string; note_type: string; title: string; body: string; author_id?: string | null; author_name?: string | null } }>;
+        };
+        markMedicationAdministered?: {
+          mutate: (input: { id: string; patient_id: string }) => Promise<{ data?: { id: string; prescribed_at: string; name: string; generic_name?: string | null; dosage?: string | null; frequency?: string | null; route?: string | null; duration_days?: number | null; status: string; instructions?: string | null; prescriber_name?: string | null } }>;
+        };
+      };
     };
   };
   logger: StaffSyncLogger;
@@ -82,6 +104,7 @@ interface StaffSyncWorkerDeps {
    * Injected by default via the queryClient singleton.
    */
   invalidateTaskQueries?: () => Promise<void>;
+  invalidatePatientRecordQueries?: (patientId: string) => Promise<void>;
 }
 
 let loadedDefaultDeps: StaffSyncWorkerDeps | null = null;
@@ -102,6 +125,9 @@ async function getDefaultDeps(): Promise<StaffSyncWorkerDeps> {
     markSyncItemCompleted: db.markSyncItemCompleted,
     markSyncItemFailed: db.markSyncItemFailed,
     upsertTask: db.upsertTask,
+    upsertVital: db.upsertVital,
+    upsertNote: db.upsertNote,
+    upsertMedication: db.upsertMedication,
     trpcClient: {
       mobile: {
         tasks: {
@@ -114,11 +140,48 @@ async function getDefaultDeps(): Promise<StaffSyncWorkerDeps> {
             },
           },
         },
+        patients: {
+          recordVital: {
+            mutate: async (input) => {
+              const result = await trpc.mobileStaffTrpcClient.mobile.patients.recordVital.mutate(input);
+              return {
+                data: result.data ? normalizeVital(result.data) : undefined,
+              };
+            },
+          },
+          addClinicalNote: {
+            mutate: async (input) => {
+              const result = await trpc.mobileStaffTrpcClient.mobile.patients.addClinicalNote.mutate(input);
+              return {
+                data: result.data ? normalizeClinicalNote(result.data) : undefined,
+              };
+            },
+          },
+          updateClinicalNote: {
+            mutate: async (input) => {
+              const result = await trpc.mobileStaffTrpcClient.mobile.patients.updateClinicalNote.mutate(input);
+              return {
+                data: result.data ? normalizeClinicalNote(result.data) : undefined,
+              };
+            },
+          },
+          markMedicationAdministered: {
+            mutate: async (input) => {
+              const result = await trpc.mobileStaffTrpcClient.mobile.patients.markMedicationAdministered.mutate(input);
+              return {
+                data: result.data ? normalizeMedication(result.data) : undefined,
+              };
+            },
+          },
+        },
       },
     },
     logger: console,
     invalidateTaskQueries: async () => {
       await qc.queryClient.invalidateQueries({ queryKey: tasksKeys.all });
+    },
+    invalidatePatientRecordQueries: async (patientId) => {
+      await qc.queryClient.invalidateQueries({ queryKey: patientKeys.record(patientId) });
     },
   };
 
@@ -293,7 +356,155 @@ async function reconcileTaskPriority(
   await deps.invalidateTaskQueries?.().catch(() => undefined);
 }
 
+function parseVitalSyncPayload(item: SyncQueueItem): { patient_id: string; temperature?: number; blood_pressure?: string; pulse?: number; respiratory_rate?: number; spo2?: number; notes?: string } | null {
+  if (item.entityType !== 'vital' || item.operation !== 'create') {
+    return null;
+  }
+  const patientId = typeof item.payload.patient_id === 'string' ? item.payload.patient_id : item.payload.patientId;
+  if (typeof patientId !== 'string' || patientId.length === 0) {
+    return null;
+  }
+  return {
+    patient_id: patientId,
+    temperature: typeof item.payload.temperatureC === 'number' ? item.payload.temperatureC : typeof item.payload.temperature === 'number' ? item.payload.temperature : undefined,
+    blood_pressure: typeof item.payload.blood_pressure === 'string' ? item.payload.blood_pressure : undefined,
+    pulse: typeof item.payload.pulseBpm === 'number' ? item.payload.pulseBpm : typeof item.payload.pulse === 'number' ? item.payload.pulse : undefined,
+    respiratory_rate: typeof item.payload.respiratoryRateBpm === 'number' ? item.payload.respiratoryRateBpm : typeof item.payload.respiratory_rate === 'number' ? item.payload.respiratory_rate : undefined,
+    spo2: typeof item.payload.oxygenSaturationPct === 'number' ? item.payload.oxygenSaturationPct : typeof item.payload.spo2 === 'number' ? item.payload.spo2 : undefined,
+    notes: typeof item.payload.notes === 'string' ? item.payload.notes : undefined,
+  };
+}
+
+function parseNoteCreateSyncPayload(item: SyncQueueItem): { patient_id: string; note_type: string; title: string; body: string } | null {
+  if (item.entityType !== 'note' || item.operation !== 'create') {
+    return null;
+  }
+  const patientId = typeof item.payload.patient_id === 'string' ? item.payload.patient_id : item.payload.patientId;
+  const noteType = typeof item.payload.noteType === 'string' ? item.payload.noteType : typeof item.payload.note_type === 'string' ? item.payload.note_type : '';
+  const title = typeof item.payload.title === 'string' ? item.payload.title : '';
+  const body = typeof item.payload.body === 'string' ? item.payload.body : '';
+  if (typeof patientId !== 'string' || patientId.length === 0 || !noteType || !title || !body) {
+    return null;
+  }
+  return { patient_id: patientId, note_type: noteType, title, body };
+}
+
+function parseNoteUpdateSyncPayload(item: SyncQueueItem): { id: string; patient_id: string; title: string; body: string } | null {
+  if (item.entityType !== 'note' || item.operation !== 'update') {
+    return null;
+  }
+  const id = typeof item.payload.id === 'string' ? item.payload.id : item.entityId;
+  const patientId = typeof item.payload.patient_id === 'string' ? item.payload.patient_id : item.payload.patientId;
+  const title = typeof item.payload.title === 'string' ? item.payload.title : '';
+  const body = typeof item.payload.body === 'string' ? item.payload.body : '';
+  if (!id || typeof patientId !== 'string' || patientId.length === 0 || !title || !body) {
+    return null;
+  }
+  return { id, patient_id: patientId, title, body };
+}
+
+function parseMedicationAdministeredSyncPayload(item: SyncQueueItem): { id: string; patient_id: string } | null {
+  if (item.entityType !== 'medication' || item.operation !== 'administer') {
+    return null;
+  }
+  const id = typeof item.payload.id === 'string' ? item.payload.id : item.entityId;
+  const patientId = typeof item.payload.patient_id === 'string' ? item.payload.patient_id : item.payload.patientId;
+  if (!id || typeof patientId !== 'string' || patientId.length === 0) {
+    return null;
+  }
+  return { id, patient_id: patientId };
+}
+
+async function reconcileVital(
+  item: SyncQueueItem,
+  payload: { patient_id: string; temperature?: number; blood_pressure?: string; pulse?: number; respiratory_rate?: number; spo2?: number; notes?: string },
+  deps: StaffSyncWorkerDeps,
+): Promise<void> {
+  if (!deps.trpcClient.mobile.patients?.recordVital) {
+    throw new Error('recordVital not available on sync worker trpcClient');
+  }
+  const result = await deps.trpcClient.mobile.patients.recordVital.mutate(payload);
+  if (result.data && deps.upsertVital) {
+    await deps.upsertVital(result.data);
+  }
+  await deps.invalidatePatientRecordQueries?.(payload.patient_id).catch(() => undefined);
+  await emitTelemetry(deps.logger, {
+    itemId: item.id,
+    entityType: item.entityType,
+    operation: item.operation,
+    attempt: item.attempts + 1,
+    outcome: 'completed',
+  });
+}
+
+async function reconcileNoteCreate(
+  item: SyncQueueItem,
+  payload: { patient_id: string; note_type: string; title: string; body: string },
+  deps: StaffSyncWorkerDeps,
+): Promise<void> {
+  if (!deps.trpcClient.mobile.patients?.addClinicalNote) {
+    throw new Error('addClinicalNote not available on sync worker trpcClient');
+  }
+  const result = await deps.trpcClient.mobile.patients.addClinicalNote.mutate(payload);
+  if (result.data && deps.upsertNote) {
+    await deps.upsertNote(result.data);
+  }
+  await deps.invalidatePatientRecordQueries?.(payload.patient_id).catch(() => undefined);
+  await emitTelemetry(deps.logger, {
+    itemId: item.id,
+    entityType: item.entityType,
+    operation: item.operation,
+    attempt: item.attempts + 1,
+    outcome: 'completed',
+  });
+}
+
+async function reconcileNoteUpdate(
+  item: SyncQueueItem,
+  payload: { id: string; patient_id: string; title: string; body: string },
+  deps: StaffSyncWorkerDeps,
+): Promise<void> {
+  if (!deps.trpcClient.mobile.patients?.updateClinicalNote) {
+    throw new Error('updateClinicalNote not available on sync worker trpcClient');
+  }
+  const result = await deps.trpcClient.mobile.patients.updateClinicalNote.mutate(payload);
+  if (result.data && deps.upsertNote) {
+    await deps.upsertNote(result.data);
+  }
+  await deps.invalidatePatientRecordQueries?.(payload.patient_id).catch(() => undefined);
+  await emitTelemetry(deps.logger, {
+    itemId: item.id,
+    entityType: item.entityType,
+    operation: item.operation,
+    attempt: item.attempts + 1,
+    outcome: 'completed',
+  });
+}
+
+async function reconcileMedicationAdministered(
+  item: SyncQueueItem,
+  payload: { id: string; patient_id: string },
+  deps: StaffSyncWorkerDeps,
+): Promise<void> {
+  if (!deps.trpcClient.mobile.patients?.markMedicationAdministered) {
+    throw new Error('markMedicationAdministered not available on sync worker trpcClient');
+  }
+  const result = await deps.trpcClient.mobile.patients.markMedicationAdministered.mutate(payload);
+  if (result.data && deps.upsertMedication) {
+    await deps.upsertMedication(result.data);
+  }
+  await deps.invalidatePatientRecordQueries?.(payload.patient_id).catch(() => undefined);
+  await emitTelemetry(deps.logger, {
+    itemId: item.id,
+    entityType: item.entityType,
+    operation: item.operation,
+    attempt: item.attempts + 1,
+    outcome: 'completed',
+  });
+}
+
 async function processQueueItem(item: SyncQueueItem, deps: StaffSyncWorkerDeps): Promise<void> {
+  deps.logger.info('[processQueueItem] start', item.entityType, item.operation);
   const parsedStatus = parseTaskStatusSyncPayload(item);
   if (parsedStatus) {
     await reconcileTaskStatus(item, parsedStatus.status, parsedStatus.taskId, deps);
@@ -303,6 +514,30 @@ async function processQueueItem(item: SyncQueueItem, deps: StaffSyncWorkerDeps):
   const parsedPriority = parseTaskPrioritySyncPayload(item);
   if (parsedPriority) {
     await reconcileTaskPriority(item, parsedPriority.priority, parsedPriority.taskId, deps);
+    return;
+  }
+
+  const parsedVital = parseVitalSyncPayload(item);
+  if (parsedVital) {
+    await reconcileVital(item, parsedVital, deps);
+    return;
+  }
+
+  const parsedNoteCreate = parseNoteCreateSyncPayload(item);
+  if (parsedNoteCreate) {
+    await reconcileNoteCreate(item, parsedNoteCreate, deps);
+    return;
+  }
+
+  const parsedNoteUpdate = parseNoteUpdateSyncPayload(item);
+  if (parsedNoteUpdate) {
+    await reconcileNoteUpdate(item, parsedNoteUpdate, deps);
+    return;
+  }
+
+  const parsedMedicationAdministered = parseMedicationAdministeredSyncPayload(item);
+  if (parsedMedicationAdministered) {
+    await reconcileMedicationAdministered(item, parsedMedicationAdministered, deps);
     return;
   }
 

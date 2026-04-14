@@ -53,9 +53,9 @@ describe('resolveTaskPriorityConflict', () => {
 
 describe('drainStaffSyncQueue', () => {
   it('marks queue item failed with no next retry when attempt limit is reached', async () => {
-    const markSyncItemFailed = vi.fn();
-    const markSyncItemProcessing = vi.fn();
-    const markSyncItemCompleted = vi.fn();
+    const markSyncItemFailed = vi.fn().mockResolvedValue(undefined);
+    const markSyncItemProcessing = vi.fn().mockResolvedValue(undefined);
+    const markSyncItemCompleted = vi.fn().mockResolvedValue(undefined);
 
     const deps = {
       listPendingSyncItems: vi.fn().mockResolvedValue([
@@ -74,7 +74,7 @@ describe('drainStaffSyncQueue', () => {
       markSyncItemProcessing,
       markSyncItemCompleted,
       markSyncItemFailed,
-      upsertTask: vi.fn(),
+      upsertTask: vi.fn().mockResolvedValue(undefined),
       trpcClient: {
         mobile: {
           tasks: {
@@ -102,5 +102,78 @@ describe('drainStaffSyncQueue', () => {
         nextAttemptAt: null,
       }),
     );
+  });
+
+  it('processes a vital:create queue item to completion and invalidates patient record queries', async () => {
+    const markSyncItemFailed = vi.fn().mockResolvedValue(undefined);
+    const markSyncItemProcessing = vi.fn().mockResolvedValue(undefined);
+    const markSyncItemCompleted = vi.fn().mockResolvedValue(undefined);
+    const upsertVital = vi.fn().mockResolvedValue(undefined);
+    const invalidatePatientRecordQueries = vi.fn().mockResolvedValue(undefined);
+    const recordVitalMutate = vi.fn().mockResolvedValue({
+      data: {
+        id: 'vital-1',
+        recorded_at: '2024-01-01T00:00:00Z',
+        temperature: 98.6,
+        pulse: 72,
+        spo2: 99,
+        notes: null,
+      },
+    });
+
+    const deps = {
+      listPendingSyncItems: vi.fn().mockResolvedValue([
+        {
+          id: 'queue-vital-1',
+          entityType: 'vital',
+          entityId: 'vital-1',
+          operation: 'create',
+          payload: { patient_id: 'patient-1', temperatureC: 98.6, pulseBpm: 72 },
+          status: 'pending',
+          attempts: 0,
+          createdAt: new Date().toISOString(),
+          updatedAt: new Date().toISOString(),
+        },
+      ]),
+      markSyncItemProcessing,
+      markSyncItemCompleted,
+      markSyncItemFailed,
+      upsertTask: vi.fn().mockResolvedValue(undefined),
+      upsertVital,
+      trpcClient: {
+        mobile: {
+          tasks: {
+            update: {
+              mutate: vi.fn().mockResolvedValue(undefined),
+            },
+          },
+          patients: {
+            recordVital: {
+              mutate: recordVitalMutate,
+            },
+          },
+        },
+      },
+      logger: {
+        info: vi.fn(),
+        warn: vi.fn(),
+      },
+      invalidatePatientRecordQueries,
+    };
+
+    let error: unknown;
+    try {
+      await drainStaffSyncQueue(deps as any);
+    } catch (e) {
+      error = e;
+    }
+
+    expect(error).toBeUndefined();
+    expect(markSyncItemProcessing).toHaveBeenCalledWith('queue-vital-1');
+    expect(recordVitalMutate).toHaveBeenCalledWith(expect.objectContaining({ patient_id: 'patient-1' }));
+    expect(upsertVital).toHaveBeenCalled();
+    expect(invalidatePatientRecordQueries).toHaveBeenCalledWith('patient-1');
+    expect(markSyncItemCompleted).toHaveBeenCalledWith('queue-vital-1');
+    expect(markSyncItemFailed).not.toHaveBeenCalled();
   });
 });
