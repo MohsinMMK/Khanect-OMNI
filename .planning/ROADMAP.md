@@ -19,7 +19,7 @@ Fresh roadmap starting from v0.1. Building Khanect Omni Health from the ground u
 **Phases:**
 
 - [x] **Phase 1: Project Initialization** — Define scope, requirements, and initial structure
-- [ ] **Phase 2: Provider Patient Detail Premium** — Full clinical workspace for doctors at `/provider/patients/:id`
+- [x] **Phase 2: Provider Patient Detail Premium** — Full clinical workspace for doctors at `/provider/patients/:id` (awaiting human verification)
 
 ## Future Milestones
 
