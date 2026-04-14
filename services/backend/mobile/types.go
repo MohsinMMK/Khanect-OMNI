@@ -1,0 +1,179 @@
+package mobile
+
+import (
+	"time"
+
+	"github.com/google/uuid"
+)
+
+// TaskStatus represents the current state of a task.
+type TaskStatus string
+
+const (
+	TaskStatusPending    TaskStatus = "pending"
+	TaskStatusInProgress TaskStatus = "in_progress"
+	TaskStatusCompleted  TaskStatus = "completed"
+	TaskStatusCancelled  TaskStatus = "cancelled"
+)
+
+// TaskPriority represents the priority level of a task.
+type TaskPriority string
+
+const (
+	TaskPriorityLow    TaskPriority = "low"
+	TaskPriorityMedium TaskPriority = "medium"
+	TaskPriorityHigh   TaskPriority = "high"
+	TaskPriorityUrgent TaskPriority = "urgent"
+)
+
+// Task represents a staff task.
+type Task struct {
+	ID          uuid.UUID    `json:"id"`
+	TenantID    uuid.UUID    `json:"tenant_id"`
+	AssignedTo  uuid.UUID    `json:"assigned_to"`
+	CreatedBy   uuid.UUID    `json:"created_by"`
+	Title       string       `json:"title"`
+	Description *string      `json:"description,omitempty"`
+	Priority    TaskPriority `json:"priority"`
+	Status      TaskStatus   `json:"status"`
+	DueAt       *time.Time   `json:"due_at,omitempty"`
+	CompletedAt *time.Time   `json:"completed_at,omitempty"`
+	CreatedAt   time.Time    `json:"created_at"`
+	UpdatedAt   time.Time    `json:"updated_at"`
+}
+
+// UpdateTaskRequest is the request to update a task.
+type UpdateTaskRequest struct {
+	Status   *TaskStatus   `json:"status,omitempty"`
+	Priority *TaskPriority `json:"priority,omitempty"`
+}
+
+// CompleteTaskRequest is the request to complete a task.
+type CompleteTaskRequest struct {
+	CompletedAt *time.Time `json:"completed_at,omitempty"`
+}
+
+// TaskResponse wraps a task for API responses.
+type TaskResponse struct {
+	Data *Task `json:"data"`
+}
+
+// Vital represents a recorded patient vital.
+type Vital struct {
+	ID                   uuid.UUID  `json:"id"`
+	PatientID            uuid.UUID  `json:"patient_id"`
+	RecordedAt           time.Time  `json:"recorded_at"`
+	TemperatureC         *float64   `json:"temperature_c,omitempty"`
+	PulseBpm             *int       `json:"pulse_bpm,omitempty"`
+	SystolicBp           *int       `json:"systolic_bp,omitempty"`
+	DiastolicBp          *int       `json:"diastolic_bp,omitempty"`
+	OxygenSaturationPct  *float64   `json:"oxygen_saturation_pct,omitempty"`
+	RespiratoryRateBpm   *int       `json:"respiratory_rate_bpm,omitempty"`
+	Notes                *string    `json:"notes,omitempty"`
+	CreatedBy            uuid.UUID  `json:"created_by"`
+	CreatedAt            time.Time  `json:"created_at"`
+	UpdatedAt            time.Time  `json:"updated_at"`
+}
+
+// RecordVitalRequest is the request to record a patient vital.
+type RecordVitalRequest struct {
+	PatientID            uuid.UUID  `json:"patient_id"`
+	TemperatureC         *float64   `json:"temperature_c,omitempty"`
+	PulseBpm             *int       `json:"pulse_bpm,omitempty"`
+	SystolicBp           *int       `json:"systolic_bp,omitempty"`
+	DiastolicBp          *int       `json:"diastolic_bp,omitempty"`
+	OxygenSaturationPct  *float64   `json:"oxygen_saturation_pct,omitempty"`
+	RespiratoryRateBpm   *int       `json:"respiratory_rate_bpm,omitempty"`
+	Notes                *string    `json:"notes,omitempty"`
+}
+
+// VitalResponse wraps a vital for API responses.
+type VitalResponse struct {
+	Data *Vital `json:"data"`
+}
+
+// ClinicalNote represents a patient clinical note.
+type ClinicalNote struct {
+	ID         uuid.UUID  `json:"id"`
+	PatientID  uuid.UUID  `json:"patient_id"`
+	RecordedAt time.Time  `json:"recorded_at"`
+	AuthorID   *uuid.UUID `json:"author_id,omitempty"`
+	AuthorName *string    `json:"author_name,omitempty"`
+	NoteType   string     `json:"note_type"`
+	Title      string     `json:"title"`
+	Body       string     `json:"body"`
+	CreatedAt  time.Time  `json:"created_at"`
+	UpdatedAt  time.Time  `json:"updated_at"`
+}
+
+// AddClinicalNoteRequest is the request to add a clinical note.
+type AddClinicalNoteRequest struct {
+	PatientID uuid.UUID `json:"patient_id"`
+	NoteType  string    `json:"note_type"`
+	Title     string    `json:"title"`
+	Body      string    `json:"body"`
+}
+
+// UpdateClinicalNoteRequest is the request to update a clinical note.
+type UpdateClinicalNoteRequest struct {
+	Title string `json:"title"`
+	Body  string `json:"body"`
+}
+
+// ClinicalNoteResponse wraps a clinical note for API responses.
+type ClinicalNoteResponse struct {
+	Data *ClinicalNote `json:"data"`
+}
+
+// Diagnosis represents a patient diagnosis.
+type Diagnosis struct {
+	ID        uuid.UUID  `json:"id"`
+	PatientID uuid.UUID  `json:"patient_id"`
+	RecordedAt time.Time `json:"recorded_at"`
+	Code      *string    `json:"code,omitempty"`
+	System    *string    `json:"system,omitempty"`
+	Label     string     `json:"label"`
+	Status    string     `json:"status"`
+	Notes     *string    `json:"notes,omitempty"`
+	CreatedAt time.Time  `json:"created_at"`
+	UpdatedAt time.Time  `json:"updated_at"`
+}
+
+// ListDiagnosesResponse wraps a list of diagnoses for API responses.
+type ListDiagnosesResponse struct {
+	Data []Diagnosis `json:"data"`
+}
+
+// Medication represents a patient medication.
+type Medication struct {
+	ID             uuid.UUID  `json:"id"`
+	PatientID      uuid.UUID  `json:"patient_id"`
+	PrescribedAt   time.Time  `json:"prescribed_at"`
+	Name           string     `json:"name"`
+	GenericName    *string    `json:"generic_name,omitempty"`
+	Dosage         *string    `json:"dosage,omitempty"`
+	Frequency      *string    `json:"frequency,omitempty"`
+	Route          *string    `json:"route,omitempty"`
+	DurationDays   *int       `json:"duration_days,omitempty"`
+	Status         string     `json:"status"`
+	Instructions   *string    `json:"instructions,omitempty"`
+	PrescribedBy   *uuid.UUID `json:"prescribed_by,omitempty"`
+	PrescriberName *string    `json:"prescriber_name,omitempty"`
+	CreatedAt      time.Time  `json:"created_at"`
+	UpdatedAt      time.Time  `json:"updated_at"`
+}
+
+// ListMedicationsResponse wraps a list of medications for API responses.
+type ListMedicationsResponse struct {
+	Data []Medication `json:"data"`
+}
+
+// AdministerMedicationRequest is the request to mark a medication as administered.
+type AdministerMedicationRequest struct {
+	AdministeredAt *time.Time `json:"administered_at,omitempty"`
+}
+
+// MedicationResponse wraps a medication for API responses.
+type MedicationResponse struct {
+	Data *Medication `json:"data"`
+}
