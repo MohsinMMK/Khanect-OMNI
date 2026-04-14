@@ -4,6 +4,7 @@ package auth
 import (
 	"context"
 	"crypto/ecdsa"
+	"crypto/elliptic"
 	"crypto/rsa"
 	"crypto/x509"
 	"encoding/base64"
@@ -278,7 +279,44 @@ func jwkToRSAPublicKey(jwk *JWK) (*rsa.PublicKey, error) {
 
 // jwkToECDSAPublicKey converts a JWK to an ECDSA public key.
 func jwkToECDSAPublicKey(jwk *JWK) (*ecdsa.PublicKey, error) {
-	return nil, fmt.Errorf("ECDSA not yet implemented")
+	if jwk.Kty != "EC" {
+		return nil, fmt.Errorf("unsupported key type: %s", jwk.Kty)
+	}
+
+	var curve elliptic.Curve
+	switch jwk.Crv {
+	case "P-256":
+		curve = elliptic.P256()
+	case "P-384":
+		curve = elliptic.P384()
+	case "P-521":
+		curve = elliptic.P521()
+	default:
+		return nil, fmt.Errorf("unsupported curve: %s", jwk.Crv)
+	}
+
+	xBytes, err := base64.RawURLEncoding.DecodeString(jwk.X)
+	if err != nil {
+		return nil, fmt.Errorf("failed to decode x coordinate: %w", err)
+	}
+
+	yBytes, err := base64.RawURLEncoding.DecodeString(jwk.Y)
+	if err != nil {
+		return nil, fmt.Errorf("failed to decode y coordinate: %w", err)
+	}
+
+	x := new(big.Int).SetBytes(xBytes)
+	y := new(big.Int).SetBytes(yBytes)
+
+	if !curve.IsOnCurve(x, y) {
+		return nil, fmt.Errorf("ECDSA public key is not on curve")
+	}
+
+	return &ecdsa.PublicKey{
+		Curve: curve,
+		X:     x,
+		Y:     y,
+	}, nil
 }
 
 // getStringClaim extracts a string claim from map claims.

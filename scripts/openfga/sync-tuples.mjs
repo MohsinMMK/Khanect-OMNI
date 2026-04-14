@@ -353,7 +353,8 @@ async function loadActiveGraph(supabase) {
 }
 
 async function main() {
-  const applyChanges = getFlag('apply') && !getFlag('dry-run')
+  const isVerify = getFlag('verify')
+  const applyChanges = getFlag('apply') && !getFlag('dry-run') && !isVerify
   const tenantFilter = normalizeText(getOption('tenant', ''))
   const openfgaConfig = createOpenFgaConfig()
   const supabase = createSupabaseAdminClient()
@@ -432,8 +433,10 @@ async function main() {
     }
   }
 
+  const totalChanges = tenantWrites + tenantDeletes + resourceWrites + resourceDeletes
+
   console.log(JSON.stringify({
-    mode: applyChanges ? 'apply' : 'dry-run',
+    mode: isVerify ? 'verify' : (applyChanges ? 'apply' : 'dry-run'),
     tenantFilter: tenantFilter || null,
     tenantCount: activeTenants.length,
     uncoveredTenants,
@@ -443,7 +446,12 @@ async function main() {
       resourceWrites,
       resourceDeletes,
     },
+    driftDetected: totalChanges > 0,
   }, null, 2))
+
+  if (isVerify && totalChanges > 0) {
+    process.exit(1)
+  }
 
   if (getFlag('strict') && uncoveredTenants.length > 0) {
     process.exit(1)

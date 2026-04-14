@@ -319,7 +319,13 @@ func (a *LiveKitAgent) handleUtterance(
 			"message":   emergency.Message,
 			"timestamp": time.Now().UTC().Format(time.RFC3339),
 		})
-		// Log and return - don't process further
+		// Escalate session in DB and audit log
+		_ = a.sessions.EscalateSession(ctx, session.SessionID, string(emergency.Reason), emergency.Keyword)
+		// Disconnect agent after a short delay so patient isn't left alone
+		go func(sid uuid.UUID) {
+			time.Sleep(5 * time.Second)
+			a.DisconnectSession(sid)
+		}(session.SessionID)
 		return
 	}
 

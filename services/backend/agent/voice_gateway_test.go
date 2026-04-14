@@ -75,6 +75,18 @@ func (m *fakeVoiceSessionManager) SetLanguage(_ context.Context, _ uuid.UUID, la
 	return nil
 }
 
+func (m *fakeVoiceSessionManager) EscalateSession(_ context.Context, sessionID uuid.UUID, reason string, keyword string) error {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+
+	if session, ok := m.sessions[sessionID]; ok {
+		session.State = SessionStateEscalated
+		session.EscalationReason = &reason
+		session.EscalationKeyword = &keyword
+	}
+	return nil
+}
+
 func (m *fakeVoiceSessionManager) CleanupSession(_ context.Context, _ uuid.UUID, reason string) error {
 	m.mu.Lock()
 	defer m.mu.Unlock()

@@ -61,6 +61,7 @@ import {
   listFacilitiesAlertsServerFn,
   listFacilitiesHistoryServerFn,
 } from "../server-fns/facilities";
+import { listWardsServerFn } from "../server-fns/wards";
 import {
   listPatientsServerFn,
   getPatientByIdServerFn,
@@ -77,7 +78,7 @@ import {
 } from "../server-fns/patients";
 import { listStaffServerFn } from "../server-fns/staff";
 import { listBillingServerFn, getPatientBillingSummaryServerFn } from "../server-fns/billing";
-import { listComplianceServerFn } from "../server-fns/compliance";
+import { listComplianceServerFn, getComplianceSummaryServerFn } from "../server-fns/compliance";
 import { listDocumentsServerFn } from "../server-fns/documents";
 import { getDashboardStatsServerFn } from "../server-fns/statistics";
 import {
@@ -273,8 +274,8 @@ export function createWebRuntime(): DataLayerRuntime {
           description: item.description ?? undefined,
         }));
       },
-      async summary() {
-        throw new Error("[runtime] Compliance summary server function is not yet implemented");
+      async summary(patientId: string) {
+        return getComplianceSummaryServerFn({ data: { patientId } });
       },
     },
     documents: {
@@ -324,8 +325,8 @@ export function createWebRuntime(): DataLayerRuntime {
       },
     },
     wards: {
-      async list() {
-        throw new Error("[runtime] Wards list server function is not yet implemented");
+      async list(input) {
+        return listWardsServerFn({ data: input ?? {} });
       },
     },
     alerts: {

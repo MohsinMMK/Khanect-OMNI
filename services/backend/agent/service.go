@@ -61,7 +61,7 @@ func initService() (*Service, error) {
 		return nil, err
 	}
 	ttsConfig := LoadTTSConfigFromEnv()
-	sessionManager := NewVoiceSessionManager(repo)
+	sessionManager := NewVoiceSessionManager(repo).WithAuditLogger(auditlog.NewLogger(dbAgent))
 	queryRuntime := NewDefaultQueryRuntime(context.Background())
 	triageEngine := NewTriageEngine()
 	appointmentAdapter := NewAppointmentAdapter(nil)

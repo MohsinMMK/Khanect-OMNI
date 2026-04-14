@@ -31,6 +31,15 @@ patches:
         path: /spec/tls/0/secretName
         value: web-vite-production-tls
 
+  # Enforce OpenFGA in production (override base secret shadow mode)
+  - target:
+      kind: Secret
+      name: web-vite-env
+    patch: |-
+      - op: replace
+        path: /stringData/OPENFGA_ENFORCEMENT_MODE
+        value: enforce
+
   # Add pod disruption budget for production
   - target:
       kind: Deployment

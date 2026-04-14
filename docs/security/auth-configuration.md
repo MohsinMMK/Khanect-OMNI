@@ -150,11 +150,54 @@ The `web-vite-env` secret is managed by:
 
 The tracked manifest at `infra/k8s/web-vite/base/secrets.yaml` documents the expected keys.
 
+## OpenFGA Production Enforce Mode Rollout
+
+Production is configured to run OpenFGA in **enforce mode**. The production overlay explicitly overrides the base secret:
+
+```yaml
+# infra/k8s/web-vite/overlays/production/kustomization.yaml
+- target:
+    kind: Secret
+    name: web-vite-env
+  patch: |-
+    - op: replace
+      path: /stringData/OPENFGA_ENFORCEMENT_MODE
+      value: enforce
+```
+
+### Pre-Rollout Checklist
+
+1. **Shadow mode burn-in complete** — staging has run shadow mode for at least 7 days with zero unexpected denials.
+2. **Tuple sync verified** — `scripts/openfga/sync-tuples.mjs` reports 0 drift for all tenants.
+3. **Model published** — `config/openfga/lifecycle.json` contains valid `storeId` and `authorizationModelId`.
+4. **Observability ready** — Grafana dashboards or log alerts are configured for `shadowDenied` and `fallback` events.
+5. **Rollback plan** — on-call engineer knows how to switch `OPENFGA_ENFORCEMENT_MODE` back to `shadow` via `kubectl edit secret -n apps-production`.
+
+### Deployment
+
+1. Run `.github/workflows/sync-web-vite-env.yaml` for `production` to ensure the secret contains the latest `OPENFGA_*` values.
+2. Trigger `.github/workflows/deploy-web-vite-production.yaml` with the desired image tag.
+3. Verify the first pod starts successfully and health checks pass.
+4. Monitor logs for `openfga_denied` — a small number of legitimate denials is expected; any spike indicates a tuple gap.
+
+### Emergency Rollback
+
+If enforce mode causes widespread access issues:
+
+```bash
+kubectl -n apps-production patch secret web-vite-env --type=json \
+  -p='[{"op":"replace","path":"/data/OPENFGA_ENFORCEMENT_MODE","value":"c2hhZG93"}]'
+kubectl -n apps-production rollout restart deployment/web-vite
+```
+
+The base64 value `c2hhZG93` decodes to `shadow`.
+
 ## Troubleshooting
 
 - If the web app cannot resolve Supabase config, check `web-env` first and then the compatibility aliases in `apps/web-vite/app/lib/config/runtime-shared.ts`.
 - If backend auth returns unauthorized, verify `SUPABASE_URL` and `SUPABASE_JWT_SECRET`.
 - If mobile sign-in fails, check `EXPO_PUBLIC_SUPABASE_URL`, `EXPO_PUBLIC_SUPABASE_ANON_KEY`, and device secure storage support.
+- If OpenFGA enforce mode blocks legitimate access, check tuple sync drift and confirm the user's role is correctly mapped.
 
 ## Related Documents
 

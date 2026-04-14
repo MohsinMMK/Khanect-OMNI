@@ -32,6 +32,7 @@ type JWTClaims struct {
 	Iat          int64                  `json:"iat"`
 	AppMetadata  map[string]interface{} `json:"app_metadata"`
 	UserMetadata map[string]interface{} `json:"user_metadata"`
+	IsEmergency  bool                   `json:"-"`
 }
 
 // AuthGatewayConfig configures the auth gateway.
@@ -64,6 +65,9 @@ type JWK struct {
 	N   string `json:"n"`
 	E   string `json:"e"`
 	Alg string `json:"alg"`
+	Crv string `json:"crv"`
+	X   string `json:"x"`
+	Y   string `json:"y"`
 }
 
 // ExtractBearerToken extracts the bearer token from the Authorization header.
@@ -114,10 +118,11 @@ func JWTMiddleware(config *AuthGatewayConfig) middleware.Signature {
 
 		// Create user context
 		userCtx := &UserContext{
-			UserID:   claims.Sub,
-			Email:    claims.Email,
-			Role:     claims.Role,
-			TenantID: claims.TenantID,
+			UserID:      claims.Sub,
+			Email:       claims.Email,
+			Role:        claims.Role,
+			TenantID:    claims.TenantID,
+			IsEmergency: claims.IsEmergency,
 		}
 
 		// Extract role from app_metadata if not in top-level claims
@@ -155,14 +160,20 @@ func EncoreAuthHandler(ctx context.Context, token string) (auth.UID, *UserContex
 
 	claims, err := ValidateToken(ctx, token, config)
 	if err != nil {
-		return "", nil, err
+		// Fallback to emergency token validation
+		emergencyClaims, emErr := ValidateEmergencyToken(token)
+		if emErr != nil {
+			return "", nil, err
+		}
+		claims = emergencyClaims
 	}
 
 	userCtx := &UserContext{
-		UserID:   claims.Sub,
-		Email:    claims.Email,
-		Role:     claims.Role,
-		TenantID: claims.TenantID,
+		UserID:      claims.Sub,
+		Email:       claims.Email,
+		Role:        claims.Role,
+		TenantID:    claims.TenantID,
+		IsEmergency: claims.IsEmergency,
 	}
 
 	// Extract from app_metadata if needed

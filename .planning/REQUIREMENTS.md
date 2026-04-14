@@ -8,7 +8,7 @@
 
 ### Security & Authorization (AUTH)
 
-- [ ] **AUTH-01**: Deploy OpenFGA server on DOKS BLR1 with the existing authorization model
+- [x] **AUTH-01**: Deploy OpenFGA server on DOKS BLR1 with the existing authorization model
 - [x] **AUTH-02**: Implement tuple backfill job for all existing tenants, users, and roles
 - [x] **AUTH-03**: Enable OpenFGA shadow mode on staging for 1–2 weeks with observability and logging
 - [ ] **AUTH-04**: Promote OpenFGA from shadow to enforce mode in production
@@ -35,9 +35,9 @@
 
 ### Mobile Clinical Workspace (MOB)
 
-- [ ] **MOB-01**: Build bedside vitals charting in staff mobile app
-- [ ] **MOB-02**: Add clinical notes (SOAP) creation and editing with 24h server-side edit window
-- [ ] **MOB-03**: Implement diagnoses and medication administration record (MAR) views
+- [x] **MOB-01**: Build bedside vitals charting in staff mobile app
+- [x] **MOB-02**: Add clinical notes (SOAP) creation and editing with 24h server-side edit window
+- [x] **MOB-03**: Implement diagnoses and medication administration record (MAR) views
 - [x] **MOB-04**: Extend WatermelonDB schema and sync for offline clinical data
 - [x] **MOB-05**: Add server-side permission re-validation for every synced mutation
 - [x] **MOB-06**: Add `expo-document-picker` for secure in-app document/photo capture

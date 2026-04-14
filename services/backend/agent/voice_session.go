@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"time"
 
+	"backend/auditlog"
 	"github.com/google/uuid"
 )
 
@@ -20,6 +21,7 @@ const (
 	SessionStateListening          SessionState = "listening"
 	SessionStateProcessing         SessionState = "processing"
 	SessionStateResponding         SessionState = "responding"
+	SessionStateEscalated          SessionState = "escalated"
 	SessionStateCompleted          SessionState = "completed"
 	SessionStateDisconnected       SessionState = "disconnected"
 	SessionStateError              SessionState = "error"
@@ -30,7 +32,7 @@ func (s SessionState) IsValid() bool {
 	switch s {
 	case SessionStateConnecting, SessionStateAuthenticating, SessionStateLanguageDetecting,
 		SessionStateListening, SessionStateProcessing, SessionStateResponding,
-		SessionStateCompleted, SessionStateDisconnected, SessionStateError:
+		SessionStateEscalated, SessionStateCompleted, SessionStateDisconnected, SessionStateError:
 		return true
 	}
 	return false
@@ -38,7 +40,7 @@ func (s SessionState) IsValid() bool {
 
 // IsTerminal returns true if the session has ended
 func (s SessionState) IsTerminal() bool {
-	return s == SessionStateCompleted || s == SessionStateDisconnected || s == SessionStateError
+	return s == SessionStateCompleted || s == SessionStateDisconnected || s == SessionStateError || s == SessionStateEscalated
 }
 
 // Turn represents a single conversation turn
@@ -66,7 +68,9 @@ type VoiceSession struct {
 	BookingID           *uuid.UUID      `json:"booking_id,omitempty"`
 	EmergencyFlag       bool            `json:"emergency_flag"`
 	EmergencyTriggeredAt *time.Time     `json:"emergency_triggered_at,omitempty"`
+	EscalatedAt         *time.Time      `json:"escalated_at,omitempty"`
 	EscalationReason    *string         `json:"escalation_reason,omitempty"`
+	EscalationKeyword   *string         `json:"escalation_keyword,omitempty"`
 	ContextHistory      []Turn          `json:"context_history"`
 	ContextSummary      *string         `json:"context_summary,omitempty"`
 	TurnCount           int             `json:"turn_count"`
@@ -112,12 +116,13 @@ var ValidStateTransitions = map[SessionState][]SessionState{
 	SessionStateConnecting:        {SessionStateAuthenticating, SessionStateDisconnected, SessionStateError},
 	SessionStateAuthenticating:    {SessionStateLanguageDetecting, SessionStateDisconnected, SessionStateError},
 	SessionStateLanguageDetecting: {SessionStateListening, SessionStateDisconnected, SessionStateError},
-	SessionStateListening:         {SessionStateProcessing, SessionStateDisconnected, SessionStateError},
-	SessionStateProcessing:        {SessionStateResponding, SessionStateDisconnected, SessionStateError},
-	SessionStateResponding:        {SessionStateListening, SessionStateCompleted, SessionStateDisconnected, SessionStateError},
+	SessionStateListening:         {SessionStateProcessing, SessionStateEscalated, SessionStateDisconnected, SessionStateError},
+	SessionStateProcessing:        {SessionStateResponding, SessionStateEscalated, SessionStateDisconnected, SessionStateError},
+	SessionStateResponding:        {SessionStateListening, SessionStateEscalated, SessionStateCompleted, SessionStateDisconnected, SessionStateError},
+	SessionStateEscalated:         {SessionStateDisconnected, SessionStateCompleted},
 	SessionStateCompleted:         {},
 	SessionStateDisconnected:      {},
-	SessionStateError:             {SessionStateDisconnected},
+	SessionStateError:             {SessionStateDisconnected, SessionStateEscalated},
 }
 
 // CanTransition checks if a state transition is valid
@@ -139,8 +144,9 @@ func CanTransition(from, to SessionState) bool {
 
 // VoiceSessionManager handles voice session lifecycle
 type VoiceSessionManager struct {
-	repo   *Repository
-	config SessionConfig
+	repo       *Repository
+	config     SessionConfig
+	auditLogger *auditlog.Logger
 }
 
 // NewVoiceSessionManager creates a new session manager
@@ -149,6 +155,12 @@ func NewVoiceSessionManager(repo *Repository) *VoiceSessionManager {
 		repo:   repo,
 		config: DefaultSessionConfig(),
 	}
+}
+
+// WithAuditLogger returns a manager with an audit logger attached
+func (m *VoiceSessionManager) WithAuditLogger(logger *auditlog.Logger) *VoiceSessionManager {
+	m.auditLogger = logger
+	return m
 }
 
 // WithConfig returns a manager with custom config
@@ -261,6 +273,47 @@ func (m *VoiceSessionManager) SetEmergencyFlag(ctx context.Context, sessionID uu
 	}
 
 	return m.repo.UpdateVoiceSession(ctx, sessionID, updates)
+}
+
+// EscalateSession escalates a voice session to human support.
+// It updates the session state, records escalation metadata, writes an audit log,
+// and optionally notifies any connected listeners.
+func (m *VoiceSessionManager) EscalateSession(ctx context.Context, sessionID uuid.UUID, reason string, keyword string) error {
+	session, err := m.GetSession(ctx, sessionID)
+	if err != nil {
+		return err
+	}
+	if session == nil {
+		return fmt.Errorf("session not found: %s", sessionID)
+	}
+
+	now := time.Now().UTC()
+	updates := map[string]any{
+		"state":               SessionStateEscalated,
+		"previous_state":      session.State,
+		"escalated_at":        now,
+		"escalation_reason":   reason,
+		"escalation_keyword":  keyword,
+		"updated_at":          now,
+		"last_activity_at":    now,
+		"expires_at":          now.Add(m.config.DefaultTimeout),
+	}
+
+	if err := m.repo.UpdateVoiceSession(ctx, sessionID, updates); err != nil {
+		return fmt.Errorf("update voice session for escalation: %w", err)
+	}
+
+	if m.auditLogger != nil {
+		_ = m.auditLogger.LogCreate(ctx, "VOICE_ESCALATION", "voice_session", sessionID, map[string]any{
+			"tenant_id":  session.TenantID,
+			"user_id":    session.UserID,
+			"reason":     reason,
+			"keyword":    keyword,
+			"escalated_at": now,
+		})
+	}
+
+	return nil
 }
 
 // AddTurn adds a conversation turn to the session
@@ -403,6 +456,7 @@ func (r *Repository) CreateVoiceSession(ctx context.Context, session *VoiceSessi
 		INSERT INTO voice_sessions (
 			id, session_id, tenant_id, user_id, state, language, intent,
 			triage_result, triage_urgency, booking_id, emergency_flag,
+			escalated_at, escalation_reason, escalation_keyword,
 			context_history, turn_count, token_count, token_budget,
 			audio_format, sample_rate, connected_at, last_activity_at, expires_at,
 			correlation_id, client_info, consent_given, consent_recorded_at, consent_purpose,
@@ -410,10 +464,11 @@ func (r *Repository) CreateVoiceSession(ctx context.Context, session *VoiceSessi
 		) VALUES (
 			$1, $2, $3, $4, $5, $6, $7,
 			$8, $9, $10, $11,
-			$12, $13, $14, $15,
-			$16, $17, $18, $19, $20,
-			$21, $22, $23, $24, $25,
-			$26, $27
+			$12, $13, $14,
+			$15, $16, $17, $18,
+			$19, $20, $21, $22, $23,
+			$24, $25, $26, $27, $28,
+			$29, $30
 		)
 	`
 
@@ -421,6 +476,7 @@ func (r *Repository) CreateVoiceSession(ctx context.Context, session *VoiceSessi
 		session.ID, session.SessionID, session.TenantID, session.UserID,
 		session.State, session.Language, session.Intent,
 		session.TriageResult, session.TriageUrgency, session.BookingID, session.EmergencyFlag,
+		session.EscalatedAt, session.EscalationReason, session.EscalationKeyword,
 		contextHistoryJSON, session.TurnCount, session.TokenCount, session.TokenBudget,
 		session.AudioFormat, session.SampleRate, session.ConnectedAt, session.LastActivityAt, session.ExpiresAt,
 		session.CorrelationID, session.ClientInfo, session.ConsentGiven, session.ConsentRecordedAt, session.ConsentPurpose,
@@ -438,7 +494,7 @@ func (r *Repository) GetVoiceSessionBySessionID(ctx context.Context, sessionID u
 		SELECT id, session_id, tenant_id, user_id, state, previous_state,
 			language, language_confidence, intent, intent_confidence,
 			triage_result, triage_urgency, booking_id,
-			emergency_flag, emergency_triggered_at, escalation_reason,
+			emergency_flag, emergency_triggered_at, escalated_at, escalation_reason, escalation_keyword,
 			context_history, context_summary, turn_count, token_count, token_budget,
 			audio_format, sample_rate, connected_at, last_activity_at, disconnected_at, expires_at,
 			correlation_id, client_info, consent_given, consent_recorded_at, consent_purpose,
@@ -505,7 +561,7 @@ func (r *Repository) ListActiveVoiceSessions(ctx context.Context, tenantID uuid.
 		SELECT id, session_id, tenant_id, user_id, state, previous_state,
 			language, language_confidence, intent, intent_confidence,
 			triage_result, triage_urgency, booking_id,
-			emergency_flag, emergency_triggered_at, escalation_reason,
+			emergency_flag, emergency_triggered_at, escalated_at, escalation_reason, escalation_keyword,
 			context_history, context_summary, turn_count, token_count, token_budget,
 			audio_format, sample_rate, connected_at, last_activity_at, disconnected_at, expires_at,
 			correlation_id, client_info, consent_given, consent_recorded_at, consent_purpose,
@@ -534,6 +590,45 @@ func (r *Repository) ListActiveVoiceSessions(ctx context.Context, tenantID uuid.
 	return sessions, nil
 }
 
+// ListEscalatedSessions lists recently escalated sessions for a tenant
+func (r *Repository) ListEscalatedSessions(ctx context.Context, tenantID uuid.UUID, limit int) ([]VoiceSession, error) {
+	if limit <= 0 || limit > 100 {
+		limit = 25
+	}
+
+	query := `
+		SELECT id, session_id, tenant_id, user_id, state, previous_state,
+			language, language_confidence, intent, intent_confidence,
+			triage_result, triage_urgency, booking_id,
+			emergency_flag, emergency_triggered_at, escalated_at, escalation_reason, escalation_keyword,
+			context_history, context_summary, turn_count, token_count, token_budget,
+			audio_format, sample_rate, connected_at, last_activity_at, disconnected_at, expires_at,
+			correlation_id, client_info, consent_given, consent_recorded_at, consent_purpose,
+			created_at, updated_at
+		FROM voice_sessions
+		WHERE tenant_id = $1
+		  AND escalated_at IS NOT NULL
+		ORDER BY escalated_at DESC
+		LIMIT $2
+	`
+
+	rows, err := r.db.Query(ctx, query, tenantID, limit)
+	if err != nil {
+		return nil, fmt.Errorf("list escalated sessions: %w", err)
+	}
+	defer rows.Close()
+
+	var sessions []VoiceSession
+	for rows.Next() {
+		session, err := r.scanVoiceSession(rows)
+		if err != nil {
+			return nil, err
+		}
+		sessions = append(sessions, *session)
+	}
+	return sessions, nil
+}
+
 // scanVoiceSession scans a voice session from a row
 func (r *Repository) scanVoiceSession(scanner interface{ Scan(dest ...any) error }) (*VoiceSession, error) {
 	var session VoiceSession
@@ -546,7 +641,9 @@ func (r *Repository) scanVoiceSession(scanner interface{ Scan(dest ...any) error
 		triageUrgency       sql.NullString
 		bookingID           sql.NullString
 		emergencyTriggeredAt sql.NullTime
+		escalatedAt         sql.NullTime
 		escalationReason    sql.NullString
+		escalationKeyword   sql.NullString
 		contextSummary      sql.NullString
 		connectedAt         sql.NullTime
 		disconnectedAt      sql.NullTime
@@ -562,7 +659,7 @@ func (r *Repository) scanVoiceSession(scanner interface{ Scan(dest ...any) error
 		&session.State, &previousState,
 		&language, &languageConfidence, &intent, &intentConfidence,
 		&session.TriageResult, &triageUrgency, &bookingID,
-		&session.EmergencyFlag, &emergencyTriggeredAt, &escalationReason,
+		&session.EmergencyFlag, &emergencyTriggeredAt, &escalatedAt, &escalationReason, &escalationKeyword,
 		&contextHistoryJSON, &contextSummary, &session.TurnCount, &session.TokenCount, &session.TokenBudget,
 		&session.AudioFormat, &session.SampleRate, &connectedAt, &session.LastActivityAt, &disconnectedAt, &session.ExpiresAt,
 		&session.CorrelationID, &clientInfoJSON, &session.ConsentGiven, &consentRecordedAt, &consentPurpose,
@@ -603,8 +700,14 @@ func (r *Repository) scanVoiceSession(scanner interface{ Scan(dest ...any) error
 	if emergencyTriggeredAt.Valid {
 		session.EmergencyTriggeredAt = &emergencyTriggeredAt.Time
 	}
+	if escalatedAt.Valid {
+		session.EscalatedAt = &escalatedAt.Time
+	}
 	if escalationReason.Valid {
 		session.EscalationReason = &escalationReason.String
+	}
+	if escalationKeyword.Valid {
+		session.EscalationKeyword = &escalationKeyword.String
 	}
 	if contextSummary.Valid {
 		session.ContextSummary = &contextSummary.String

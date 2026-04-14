@@ -20,8 +20,6 @@ import type { TablePageInfo } from '../contracts/table.js'
 import type {
   Patient,
   PatientDetail,
-  PatientVital,
-  PatientClinicalNote,
   PatientDiagnosis,
   PatientMedicationsListResult,
   CreatePatientVitalInput,

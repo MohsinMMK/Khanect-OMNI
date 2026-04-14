@@ -608,3 +608,54 @@ func TestFailureTracker_LastFailureTime(t *testing.T) {
 		t.Error("LastFailureTime should be between before and after timestamps")
 	}
 }
+
+func TestVoiceSessionManager_EscalateSession(t *testing.T) {
+	repo := NewRepository(testDB)
+	manager := NewVoiceSessionManager(repo)
+
+	session, err := manager.CreateSession(nil, uuid.New(), "user", "corr", nil)
+	if err != nil {
+		t.Fatalf("CreateSession failed: %v", err)
+	}
+
+	// Transition to listening so escalation is valid
+	_ = manager.UpdateSessionState(nil, session.SessionID, SessionStateListening)
+
+	err = manager.EscalateSession(nil, session.SessionID, string(EscalationP0Emergency), "chest pain")
+	if err != nil {
+		t.Fatalf("EscalateSession failed: %v", err)
+	}
+
+	updated, err := manager.GetSession(nil, session.SessionID)
+	if err != nil {
+		t.Fatalf("GetSession failed: %v", err)
+	}
+	if updated.State != SessionStateEscalated {
+		t.Errorf("State = %v, want %v", updated.State, SessionStateEscalated)
+	}
+	if updated.EscalatedAt == nil {
+		t.Error("EscalatedAt should be set")
+	}
+	if updated.EscalationReason == nil || *updated.EscalationReason != string(EscalationP0Emergency) {
+		t.Errorf("EscalationReason = %v, want %v", dereferenceString(updated.EscalationReason), string(EscalationP0Emergency))
+	}
+	if updated.EscalationKeyword == nil || *updated.EscalationKeyword != "chest pain" {
+		t.Errorf("EscalationKeyword = %v, want %q", dereferenceString(updated.EscalationKeyword), "chest pain")
+	}
+}
+
+func TestVoiceSessionManager_EscalateSession_InvalidTransition(t *testing.T) {
+	repo := NewRepository(testDB)
+	manager := NewVoiceSessionManager(repo)
+
+	session, err := manager.CreateSession(nil, uuid.New(), "user", "corr", nil)
+	if err != nil {
+		t.Fatalf("CreateSession failed: %v", err)
+	}
+
+	// Session is in "connecting" state — escalation from connecting is not allowed
+	err = manager.EscalateSession(nil, session.SessionID, string(EscalationP0Emergency), "chest pain")
+	if err == nil {
+		t.Fatal("Expected error for invalid state transition, got nil")
+	}
+}

@@ -14,6 +14,7 @@ type voiceSessionLifecycle interface {
 	CreateSession(ctx context.Context, tenantID uuid.UUID, userID, correlationID string, clientInfo json.RawMessage) (*VoiceSession, error)
 	UpdateSessionState(ctx context.Context, sessionID uuid.UUID, newState SessionState) error
 	SetLanguage(ctx context.Context, sessionID uuid.UUID, language string, confidence float64) error
+	EscalateSession(ctx context.Context, sessionID uuid.UUID, reason string, keyword string) error
 	CleanupSession(ctx context.Context, sessionID uuid.UUID, reason string) error
 }
 

@@ -278,6 +278,107 @@ func (s *Service) GetServiceStats(ctx context.Context, w http.ResponseWriter, re
 	writeJSON(w, http.StatusOK, buildServiceStatsResponse(s.startedAt, s.toolCatalog, identity))
 }
 
+// VoiceEscalationItem represents a single voice escalation for the admin dashboard.
+type VoiceEscalationItem struct {
+	SessionID         string    `json:"session_id"`
+	TenantID          string    `json:"tenant_id"`
+	UserID            string    `json:"user_id"`
+	State             string    `json:"state"`
+	Reason            string    `json:"reason,omitempty"`
+	Keyword           string    `json:"keyword,omitempty"`
+	EscalatedAt       time.Time `json:"escalated_at,omitempty"`
+	EmergencyFlag     bool      `json:"emergency_flag"`
+	LastActivityAt    time.Time `json:"last_activity_at"`
+	CorrelationID     string    `json:"correlation_id"`
+}
+
+// ListVoiceEscalationsResponse contains recent voice escalations.
+type ListVoiceEscalationsResponse struct {
+	Escalations []VoiceEscalationItem `json:"escalations"`
+	Total       int                   `json:"total"`
+}
+
+//encore:api public raw method=GET path=/api/ai/voice/escalations
+func ListVoiceEscalations(w http.ResponseWriter, req *http.Request) {
+	service, ok := getDefaultAgentService(w)
+	if !ok {
+		return
+	}
+	service.ListVoiceEscalations(req.Context(), w, req)
+}
+
+// ListVoiceEscalations returns recent voice escalations for the admin dashboard.
+func (s *Service) ListVoiceEscalations(ctx context.Context, w http.ResponseWriter, req *http.Request) {
+	identity, err := resolveIdentity(ctx)
+	if err != nil {
+		writeError(w, http.StatusForbidden, "AuthorizationError", "Authentication required")
+		return
+	}
+	if NormalizeCompatRole(identity.Role) != CompatRoleAdmin {
+		writeError(w, http.StatusForbidden, "AuthorizationError", "Admin role required")
+		return
+	}
+
+	tenantID, parseErr := uuid.Parse(identity.TenantID)
+	if parseErr != nil {
+		writeError(w, http.StatusBadRequest, "ValidationError", "invalid tenant id")
+		return
+	}
+
+	limitStr := req.URL.Query().Get("limit")
+	limit := 25
+	if limitStr != "" {
+		if parsed, err := strconv.Atoi(limitStr); err == nil && parsed > 0 && parsed <= 100 {
+			limit = parsed
+		}
+	}
+
+	sessions, err := s.voiceSessionManager.ListActiveSessions(ctx, tenantID, limit)
+	if err != nil {
+		writeError(w, http.StatusInternalServerError, "InternalError", "failed to fetch escalations")
+		return
+	}
+
+	// Filter to only escalated sessions
+	var items []VoiceEscalationItem
+	for _, session := range sessions {
+		if session.State != SessionStateEscalated && session.EscalatedAt == nil {
+			continue
+		}
+		items = append(items, VoiceEscalationItem{
+			SessionID:      session.SessionID.String(),
+			TenantID:       session.TenantID.String(),
+			UserID:         session.UserID,
+			State:          string(session.State),
+			Reason:         dereferenceString(session.EscalationReason),
+			Keyword:        dereferenceString(session.EscalationKeyword),
+			EscalatedAt:    dereferenceTime(session.EscalatedAt),
+			EmergencyFlag:  session.EmergencyFlag,
+			LastActivityAt: session.LastActivityAt,
+			CorrelationID:  session.CorrelationID,
+		})
+	}
+
+	writeJSON(w, http.StatusOK, ListVoiceEscalationsResponse{
+		Escalations: items,
+		Total:       len(items),
+	})
+}
+
+func dereferenceString(s *string) string {
+	if s == nil {
+		return ""
+	}
+	return *s
+}
+
+func dereferenceTime(t *time.Time) time.Time {
+	if t == nil {
+		return time.Time{}
+	}
+	return *t
+}
+
 //encore:api public method=POST path=/api/ai/triage/assess
 func (s *Service) TriageAssess(ctx context.Context, req *TriageRequest) (*TriageResponse, error) {
 	if _, err := resolveIdentity(ctx); err != nil {
