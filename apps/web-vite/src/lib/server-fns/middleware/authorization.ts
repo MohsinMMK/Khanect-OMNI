@@ -23,7 +23,7 @@ import type { TenantFunctionContext } from "./tenant-context";
 export interface AuthorizationMiddlewareContext {
   authorizationDecision: {
     allowed: boolean;
-    source: "openfga" | "fallback";
+    source: "openfga" | "fallback" | "cache" | "circuit_breaker";
     reason?: string;
   };
 }

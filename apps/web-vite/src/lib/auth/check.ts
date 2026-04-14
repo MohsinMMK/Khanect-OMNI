@@ -7,6 +7,17 @@
 import { getFgaClient, isOpenFgaConfigured, getEffectiveMode } from "./openfga-client";
 import { buildCheckTuple, buildContextualTuples } from "./tuples";
 import { logAuthorizationDecision } from "./observability";
+import {
+  buildCacheKey,
+  getCachedDecision,
+  setCachedDecision,
+} from "./cache";
+import {
+  isCircuitBreakerOpen,
+  recordOpenFgaSuccess,
+  recordOpenFgaFailure,
+  getCircuitBreakerState,
+} from "./circuit-breaker";
 import type {
   AuthorizationAction,
   AuthorizationInput,
@@ -24,6 +35,9 @@ export interface CheckAuthorizationOptions {
   isPatientSelf?: boolean;
   isAssignedProvider?: boolean;
 }
+
+const ALLOWED_TTL_MS = 60_000;
+const DENIED_TTL_MS = 30_000;
 
 /**
  * Check if a user is authorized to perform an action on a resource.
@@ -53,6 +67,8 @@ export async function checkAuthorization(
   // Build tuples upfront so they can be logged even on fallback paths
   const tupleKey = buildCheckTuple(input.action, input);
   const contextualTuples = buildContextualTuples(input);
+  const cacheKey = buildCacheKey(options);
+  const circuitBreakerState = getCircuitBreakerState();
 
   // Disabled mode: skip all checks
   if (mode === "disabled") {
@@ -65,6 +81,23 @@ export async function checkAuthorization(
     await logAuthorizationDecision(input, decision, {
       durationMs: Date.now() - startTime,
       tupleKey,
+      circuitBreakerState,
+    });
+    return decision;
+  }
+
+  // Check cache before anything else
+  const cached = getCachedDecision(cacheKey);
+  if (cached) {
+    const decision: AuthorizationDecision = {
+      ...cached,
+      source: "cache",
+    };
+    await logAuthorizationDecision(input, decision, {
+      durationMs: Date.now() - startTime,
+      tupleKey,
+      cacheHit: true,
+      circuitBreakerState,
     });
     return decision;
   }
@@ -81,6 +114,8 @@ export async function checkAuthorization(
       await logAuthorizationDecision(input, decision, {
         durationMs: Date.now() - startTime,
         tupleKey,
+        cacheMiss: true,
+        circuitBreakerState,
       });
       return decision;
     }
@@ -94,6 +129,26 @@ export async function checkAuthorization(
     await logAuthorizationDecision(input, decision, {
       durationMs: Date.now() - startTime,
       tupleKey,
+      cacheMiss: true,
+      circuitBreakerState,
+    });
+    return decision;
+  }
+
+  // Circuit breaker check
+  if (isCircuitBreakerOpen()) {
+    const allowed = mode === "shadow";
+    const decision: AuthorizationDecision = {
+      allowed,
+      mode,
+      source: "circuit_breaker",
+      reason: "circuit_breaker_open",
+    };
+    await logAuthorizationDecision(input, decision, {
+      durationMs: Date.now() - startTime,
+      tupleKey,
+      cacheMiss: true,
+      circuitBreakerState,
     });
     return decision;
   }
@@ -112,7 +167,9 @@ export async function checkAuthorization(
       })),
     });
 
+    recordOpenFgaSuccess();
     const isAllowed = result.allowed ?? false;
+    const ttlMs = isAllowed ? ALLOWED_TTL_MS : DENIED_TTL_MS;
 
     // Shadow mode: always allow but log what would have happened
     if (mode === "shadow" && !isAllowed) {
@@ -122,10 +179,13 @@ export async function checkAuthorization(
         source: "openfga",
         reason: "shadow_mode_denied",
       };
+      setCachedDecision(cacheKey, decision, ttlMs);
       await logAuthorizationDecision(input, decision, {
         wouldDeny: true,
         durationMs: Date.now() - startTime,
         tupleKey,
+        cacheMiss: true,
+        circuitBreakerState,
       });
       return decision;
     }
@@ -137,12 +197,18 @@ export async function checkAuthorization(
       source: "openfga",
       ...(isAllowed ? {} : { reason: "openfga_denied" }),
     };
+    setCachedDecision(cacheKey, decision, ttlMs);
     await logAuthorizationDecision(input, decision, {
       durationMs: Date.now() - startTime,
       tupleKey,
+      cacheMiss: true,
+      circuitBreakerState,
     });
     return decision;
   } catch (error) {
+    recordOpenFgaFailure();
+    const currentStateAfterFailure = getCircuitBreakerState();
+
     // Error handling based on mode
     const errorMessage = error instanceof Error ? error.message : "openfga_error";
 
@@ -156,6 +222,8 @@ export async function checkAuthorization(
       await logAuthorizationDecision(input, decision, {
         durationMs: Date.now() - startTime,
         tupleKey,
+        cacheMiss: true,
+        circuitBreakerState: currentStateAfterFailure,
       });
       return decision;
     }
@@ -170,6 +238,8 @@ export async function checkAuthorization(
     await logAuthorizationDecision(input, decision, {
       durationMs: Date.now() - startTime,
       tupleKey,
+      cacheMiss: true,
+      circuitBreakerState: currentStateAfterFailure,
     });
     return decision;
   }

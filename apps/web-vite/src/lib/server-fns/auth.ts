@@ -6,6 +6,9 @@ import { createServerFn } from "@tanstack/react-start";
 import { redirect } from "@tanstack/react-router";
 import { useAppSession } from "../auth/session";
 import { createSupabaseServiceClient } from "../supabase/server";
+import { getAuthCacheStats } from "../auth/cache";
+import { getCircuitBreakerState } from "../auth/circuit-breaker";
+import { getAuthorizationMetrics } from "../auth/observability";
 import * as v from "valibot";
 
 const LoginInputSchema = v.object({
@@ -133,4 +136,25 @@ export const refreshTokenFn = createServerFn({ method: "POST" }).handler(async (
   });
 
   return { success: true };
+});
+
+/**
+ * Get authorization observability metrics for platform admins.
+ * Returns cache stats, circuit breaker state, and authorization metrics.
+ */
+export const getAuthorizationObservabilityFn = createServerFn({ method: "GET" }).handler(async () => {
+  const session = await useAppSession();
+  const data = session.data;
+
+  if (!data.userId || !data.isSuperAdmin) {
+    throw new Error("Unauthorized");
+  }
+
+  return {
+    cache: getAuthCacheStats(),
+    circuitBreaker: {
+      state: getCircuitBreakerState(),
+    },
+    metrics: getAuthorizationMetrics(),
+  };
 });

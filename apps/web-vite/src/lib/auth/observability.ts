@@ -15,6 +15,9 @@ interface AuthorizationMetrics {
   denied: number;
   shadowDenied: number;
   fallback: number;
+  cacheHits: number;
+  cacheMisses: number;
+  circuitBreaker: number;
 }
 
 const metrics: AuthorizationMetrics = {
@@ -23,6 +26,9 @@ const metrics: AuthorizationMetrics = {
   denied: 0,
   shadowDenied: 0,
   fallback: 0,
+  cacheHits: 0,
+  cacheMisses: 0,
+  circuitBreaker: 0,
 };
 
 export function getAuthorizationMetrics(): AuthorizationMetrics {
@@ -35,6 +41,9 @@ export function resetAuthorizationMetrics(): void {
   metrics.denied = 0;
   metrics.shadowDenied = 0;
   metrics.fallback = 0;
+  metrics.cacheHits = 0;
+  metrics.cacheMisses = 0;
+  metrics.circuitBreaker = 0;
 }
 
 /**
@@ -53,6 +62,9 @@ export async function logAuthorizationDecision(
     mismatch?: boolean;
     durationMs?: number;
     tupleKey?: TupleKey;
+    cacheHit?: boolean;
+    cacheMiss?: boolean;
+    circuitBreakerState?: string;
   },
 ): Promise<void> {
   try {
@@ -60,6 +72,14 @@ export async function logAuthorizationDecision(
 
     if (decision.source === "fallback") {
       metrics.fallback++;
+    } else if (decision.source === "cache") {
+      if (options?.cacheHit) {
+        metrics.cacheHits++;
+      } else {
+        metrics.cacheMisses++;
+      }
+    } else if (decision.source === "circuit_breaker") {
+      metrics.circuitBreaker++;
     } else if (options?.wouldDeny) {
       metrics.shadowDenied++;
     } else if (decision.allowed) {
@@ -82,6 +102,9 @@ export async function logAuthorizationDecision(
       wouldDeny: options?.wouldDeny,
       mismatch: options?.mismatch,
       durationMs: options?.durationMs,
+      cacheHit: options?.cacheHit,
+      cacheMiss: options?.cacheMiss,
+      circuitBreakerState: options?.circuitBreakerState,
     };
 
     const isShadowDeny = decision.mode === "shadow" && options?.wouldDeny;
