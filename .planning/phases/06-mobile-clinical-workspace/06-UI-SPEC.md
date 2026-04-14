@@ -1,10 +1,11 @@
 ---
 phase: 6
 slug: mobile-clinical-workspace
-status: draft
+status: approved
 shadcn_initialized: false
 preset: none
 created: 2026-04-15
+reviewed_at: 2026-04-15
 ---
 
 # Phase 6 — Mobile Clinical Workspace UI Design Contract
