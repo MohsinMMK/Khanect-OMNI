@@ -61,7 +61,11 @@ export function createMobileStaffRuntime(): DataLayerRuntime {
 
     // Clinical workspace
     recordVital: (params) => mobileStaffTrpcClient.mobile.patients.recordVital.mutate(params),
-    addClinicalNote: (params) => mobileStaffTrpcClient.mobile.patients.addClinicalNote.mutate(params),
+    addClinicalNote: (params) =>
+      mobileStaffTrpcClient.mobile.patients.addClinicalNote.mutate({
+        ...params,
+        note_type: params.note_type as 'progress' | 'assessment' | 'plan' | 'consult' | 'discharge',
+      }),
     updateClinicalNote: (params) => mobileStaffTrpcClient.mobile.patients.updateClinicalNote.mutate(params),
     listDiagnoses: (params) => mobileStaffTrpcClient.mobile.patients.listDiagnoses.query(params),
     listMedications: (params) => mobileStaffTrpcClient.mobile.patients.listMedications.query(params),

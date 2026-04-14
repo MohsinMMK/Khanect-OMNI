@@ -83,16 +83,16 @@ interface StaffSyncWorkerDeps {
       };
       patients: {
         recordVital?: {
-          mutate: (input: { patient_id: string; temperature?: number; blood_pressure?: string; pulse?: number; respiratory_rate?: number; spo2?: number; notes?: string }) => Promise<{ data?: { id: string; recorded_at: string; temperature?: number | null; blood_pressure?: string | null; pulse?: number | null; respiratory_rate?: number | null; spo2?: number | null; notes?: string | null } }>;
+          mutate: (input: { patient_id: string; temperature?: number; blood_pressure?: string; pulse?: number; respiratory_rate?: number; spo2?: number; notes?: string }) => Promise<{ data?: { id: string; recordedAt: string; temperatureC?: number | null; pulseBpm?: number | null; systolicBp?: number | null; diastolicBp?: number | null; oxygenSaturationPct?: number | null; respiratoryRateBpm?: number | null; notes?: string | null } }>;
         };
         addClinicalNote?: {
-          mutate: (input: { patient_id: string; note_type: string; title: string; body: string }) => Promise<{ data?: { id: string; recorded_at: string; note_type: string; title: string; body: string; author_id?: string | null; author_name?: string | null } }>;
+          mutate: (input: { patient_id: string; note_type: string; title: string; body: string }) => Promise<{ data?: { id: string; recordedAt: string; noteType: string; title: string; body: string; authorId?: string | null; authorName?: string | null } }>;
         };
         updateClinicalNote?: {
-          mutate: (input: { id: string; patient_id: string; title: string; body: string }) => Promise<{ data?: { id: string; recorded_at: string; note_type: string; title: string; body: string; author_id?: string | null; author_name?: string | null } }>;
+          mutate: (input: { id: string; patient_id: string; title: string; body: string }) => Promise<{ data?: { id: string; recordedAt: string; noteType: string; title: string; body: string; authorId?: string | null; authorName?: string | null } }>;
         };
         markMedicationAdministered?: {
-          mutate: (input: { id: string; patient_id: string }) => Promise<{ data?: { id: string; prescribed_at: string; name: string; generic_name?: string | null; dosage?: string | null; frequency?: string | null; route?: string | null; duration_days?: number | null; status: string; instructions?: string | null; prescriber_name?: string | null } }>;
+          mutate: (input: { id: string; patient_id: string }) => Promise<{ data?: { id: string; prescribedAt: string; name: string; genericName?: string | null; dosage?: string | null; frequency?: string | null; route?: string | null; durationDays?: number | null; status: string; instructions?: string | null; prescriberName?: string | null } }>;
         };
       };
     };
@@ -151,7 +151,10 @@ async function getDefaultDeps(): Promise<StaffSyncWorkerDeps> {
           },
           addClinicalNote: {
             mutate: async (input) => {
-              const result = await trpc.mobileStaffTrpcClient.mobile.patients.addClinicalNote.mutate(input);
+              const result = await trpc.mobileStaffTrpcClient.mobile.patients.addClinicalNote.mutate({
+                ...input,
+                note_type: input.note_type as 'progress' | 'assessment' | 'plan' | 'consult' | 'discharge',
+              });
               return {
                 data: result.data ? normalizeClinicalNote(result.data) : undefined,
               };
@@ -425,7 +428,7 @@ async function reconcileVital(
   }
   const result = await deps.trpcClient.mobile.patients.recordVital.mutate(payload);
   if (result.data && deps.upsertVital) {
-    await deps.upsertVital(result.data);
+    await deps.upsertVital(result.data as Parameters<NonNullable<typeof deps.upsertVital>>[0]);
   }
   await deps.invalidatePatientRecordQueries?.(payload.patient_id).catch(() => undefined);
   await emitTelemetry(deps.logger, {
@@ -447,7 +450,7 @@ async function reconcileNoteCreate(
   }
   const result = await deps.trpcClient.mobile.patients.addClinicalNote.mutate(payload);
   if (result.data && deps.upsertNote) {
-    await deps.upsertNote(result.data);
+    await deps.upsertNote(result.data as Parameters<NonNullable<typeof deps.upsertNote>>[0]);
   }
   await deps.invalidatePatientRecordQueries?.(payload.patient_id).catch(() => undefined);
   await emitTelemetry(deps.logger, {
@@ -469,7 +472,7 @@ async function reconcileNoteUpdate(
   }
   const result = await deps.trpcClient.mobile.patients.updateClinicalNote.mutate(payload);
   if (result.data && deps.upsertNote) {
-    await deps.upsertNote(result.data);
+    await deps.upsertNote(result.data as Parameters<NonNullable<typeof deps.upsertNote>>[0]);
   }
   await deps.invalidatePatientRecordQueries?.(payload.patient_id).catch(() => undefined);
   await emitTelemetry(deps.logger, {
@@ -491,7 +494,7 @@ async function reconcileMedicationAdministered(
   }
   const result = await deps.trpcClient.mobile.patients.markMedicationAdministered.mutate(payload);
   if (result.data && deps.upsertMedication) {
-    await deps.upsertMedication(result.data);
+    await deps.upsertMedication(result.data as Parameters<NonNullable<typeof deps.upsertMedication>>[0]);
   }
   await deps.invalidatePatientRecordQueries?.(payload.patient_id).catch(() => undefined);
   await emitTelemetry(deps.logger, {

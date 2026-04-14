@@ -493,8 +493,6 @@ export type MobileScheduleEventResponse = z.infer<typeof mobileScheduleEventResp
 export type MobilePatientComplianceSummaryResponse = z.infer<typeof mobilePatientComplianceSummaryResponseSchema>
 export type MobilePatientComplianceSummaryInput = z.infer<typeof complianceSummaryInputSchema>
 export type MobilePatientBillingSummaryResponse = z.infer<typeof mobilePatientBillingSummaryResponseSchema>
-export type MobileVitalResponse = z.infer<typeof mobileVitalResponseSchema>
-export type MobileClinicalNoteResponse = z.infer<typeof mobileClinicalNoteResponseSchema>
-export type MobileListDiagnosesResponse = z.infer<typeof mobileListDiagnosesResponseSchema>
-export type MobileListMedicationsResponse = z.infer<typeof mobileListMedicationsResponseSchema>
-export type MobileMarkMedicationAdministeredResponse = z.infer<typeof mobileMarkMedicationAdministeredResponseSchema>
+// Response types moved to schemas.ts to avoid duplicate exports:
+// MobileVitalResponse, MobileClinicalNoteResponse, MobileListDiagnosesResponse,
+// MobileListMedicationsResponse, MobileMarkMedicationAdministeredResponse
