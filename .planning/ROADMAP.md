@@ -41,8 +41,9 @@ To be defined as v0.1 progresses.
 
 **Goal:** Ship a premium, fully-functional clinical workspace for doctors at `/provider/patients/:id`
 **Depends on:** Phase 1
+**Status:** In Progress — Plan 02-01 complete (backend mutations for appointments and documents)
 **Requirements:** Full clinical read + write (vitals, notes, diagnoses, medications, documents), command palette, motion, accessibility, audit logging
-**Success Criteria:**
+**Success Criteria:
 1. Doctor can record vitals, add SOAP note, add diagnosis, prescribe medication — all persisted to Supabase with audit log
 2. `patient_medications` migration runs without error; RLS policy enforced
 3. All 5 tabs (Summary, Clinical, Vitals, Notes, Visits & Orders) render with real seeded data — no empty states on test patient
