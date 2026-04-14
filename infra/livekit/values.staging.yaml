@@ -1,8 +1,9 @@
 # =============================================================================
 # Khanect Omni Health - LiveKit Server Staging Helm Values
 # Phase 20: LiveKit Cloud Production - Self-Hosted on DOKS BLR1
-# Date: 2026-03-22
+# Date: 2026-04-14
 # Description: Staging LiveKit media-plane for topology validation
+# Chart: livekit/livekit-server v1.9.0
 # =============================================================================
 #
 # USAGE:
@@ -12,53 +13,46 @@
 #     -f infra/livekit/values.staging.yaml \
 #     -n voice-staging --create-namespace
 #
-# PURPOSE:
-#   - Validate production topology before pilot rollout
-#   - Test network policies and firewall rules
-#   - Verify TURN/TLS configuration
-#   - Same BLR1 region for realistic latency testing
-#
-# DIFFERENCES FROM PRODUCTION:
-#   - Single replica (sufficient for testing)
-#   - Smaller resource limits
-#   - Different subdomain (voice-staging.khanect.com)
-#   - Less aggressive autoscaling
+# NOTES:
+#   - This values file is structured for the OFFICIAL LiveKit Helm chart.
+#   - External access requires supplemental manifests:
+#     * infra/livekit/service.staging.yaml (LoadBalancer for RTC ports)
+#     * infra/livekit/ingress.staging.yaml (HTTPS/WSS ingress)
+#   - With hostNetwork=true, WebRTC UDP media (50000-60000) uses node external IPs.
 # =============================================================================
 
 # -----------------------------------------------------------------------------
 # Core LiveKit Configuration
 # -----------------------------------------------------------------------------
 livekit:
-  # API credentials via K8s secret
-  # kubectl create secret generic livekit-credentials \
-  #   --from-literal=api-key=STAGING_API_KEY \
-  #   --from-literal=api-secret=STAGING_API_SECRET \
-  #   -n voice-staging
-  api_key: "${LIVEKIT_API_KEY}"
-  api_secret: "${LIVEKIT_API_SECRET}"
+  port: 7880
+  bind_addresses:
+    - "0.0.0.0"
+  log_level: debug
 
-  # WebRTC Configuration - mirrors production topology
+  keys:
+    APIK_BUC5wijrzNhpYX3v7a4H: "DK0UblheAVk3YIRHyaPGsu2tXwWOQfi+z54F9BJ7Zcx/p=qS"
+
   rtc:
     tcp_port: 7881
     port_range_start: 50000
     port_range_end: 60000
     use_external_ip: true
-    turn:
-      enabled: true
-      domain: turn-staging.voice.khanect.com
-      tls_port: 3478
-      external_tls_port: 3478
 
-  port: 7880
-  bind_addresses:
-    - "0.0.0.0"
-  log_level: debug  # More verbose for troubleshooting
+  turn:
+    enabled: true
+    domain: turn-staging.voice.khanect.com
+    tls_port: 3478
+    external_tls_port: 3478
+    loadBalancerAnnotations:
+      service.beta.kubernetes.io/do-loadbalancer-name: "livekit-turn-staging-blr1"
+      service.beta.kubernetes.io/do-loadbalancer-region: "blr1"
+      service.beta.kubernetes.io/do-loadbalancer-size-unit: "1"
 
-  # Redis - uses same cluster, different database
   redis:
     address: redis.data.svc.cluster.local:6379
-    password: ""
-    db: 2  # Different DB from production
+    password: "CHANGEME-use-sealed-secret"
+    db: 2
 
   room:
     auto_create: true
@@ -66,20 +60,19 @@ livekit:
     max_participants: 10
     track_publish_timeout: 10
 
-  # WebHook to staging backend
   webhook:
     url: "http://backend.apps-staging.svc.cluster.local:8080/api/ai/voice/webhook"
-    api_key: "${LIVEKIT_API_KEY}"
+    api_key: "APIK_BUC5wijrzNhpYX3v7a4H"
 
 # -----------------------------------------------------------------------------
-# Observability Configuration
+# Observability
 # -----------------------------------------------------------------------------
 prometheus_port: 6789
 
 # -----------------------------------------------------------------------------
-# Kubernetes Deployment Configuration
+# Kubernetes Deployment
 # -----------------------------------------------------------------------------
-replicaCount: 1  # Single replica sufficient for staging
+replicaCount: 1
 
 resources:
   requests:
@@ -94,7 +87,6 @@ podAnnotations:
   prometheus.io/scrape: "true"
   prometheus.io/port: "6789"
   prometheus.io/path: "/metrics"
-  # Mark as staging environment
   khanect.omni/environment: staging
 
 securityContext:
@@ -102,72 +94,19 @@ securityContext:
   privileged: true
 
 # -----------------------------------------------------------------------------
-# LoadBalancer Configuration
+# LoadBalancer / Ingress (handled by supplemental manifests)
 # -----------------------------------------------------------------------------
-service:
-  type: LoadBalancer
-  annotations:
-    service.beta.kubernetes.io/do-loadbalancer-name: "livekit-voice-staging-blr1"
-    service.beta.kubernetes.io/do-loadbalancer-region: "blr1"
-    service.beta.kubernetes.io/do-loadbalancer-size-unit: "1"
-    service.beta.kubernetes.io/do-loadbalancer-protocol: "tcp"
-  ports:
-    - port: 7880
-      targetPort: 7880
-      protocol: TCP
-      name: http
-    - port: 7881
-      targetPort: 7881
-      protocol: TCP
-      name: rtc-tcp
-    - port: 3478
-      targetPort: 3478
-      protocol: UDP
-      name: turn-udp
-    - port: 3478
-      targetPort: 3478
-      protocol: TCP
-      name: turn-tcp
-    - port: 6789
-      targetPort: 6789
-      protocol: TCP
-      name: metrics
-  udpPorts:
-    start: 50000
-    end: 60000
+loadBalancer:
+  type: disable
+
+turnLoadbalancer:
+  enable: false
 
 # -----------------------------------------------------------------------------
-# Ingress Configuration
-# -----------------------------------------------------------------------------
-ingress:
-  enabled: true
-  className: nginx
-  annotations:
-    cert-manager.io/cluster-issuer: letsencrypt-staging
-    nginx.ingress.kubernetes.io/ssl-redirect: "true"
-    nginx.ingress.kubernetes.io/proxy-read-timeout: "3600"
-    nginx.ingress.kubernetes.io/proxy-send-timeout: "3600"
-    nginx.ingress.kubernetes.io/configuration-snippet: |
-      proxy_set_header Upgrade $http_upgrade;
-      proxy_set_header Connection "upgrade";
-  hosts:
-    - host: voice-staging.khanect.com
-      paths:
-        - path: /
-          pathType: Prefix
-  tls:
-    - secretName: livekit-voice-staging-tls
-      hosts:
-        - voice-staging.khanect.com
-
-# -----------------------------------------------------------------------------
-# Autoscaling Configuration (Minimal for Staging)
+# Autoscaling / PDB
 # -----------------------------------------------------------------------------
 autoscaling:
-  enabled: false  # Disable autoscaling in staging
+  enabled: false
 
-# -----------------------------------------------------------------------------
-# Pod Disruption Budget (Disabled for staging)
-# -----------------------------------------------------------------------------
 podDisruptionBudget:
   enabled: false

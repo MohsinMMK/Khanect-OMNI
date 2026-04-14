@@ -57,6 +57,7 @@ import {
   Phone as PhoneIcon,
   Plus as PlusIcon,
   Power as PowerIcon,
+  Receipt as ReceiptIcon,
   Robot as RobotIcon,
   Shield as ShieldIcon,
   ShieldCheck as ShieldCheckIcon,
@@ -65,10 +66,12 @@ import {
   SpinnerGap as SpinnerGapIcon,
   Stethoscope as StethoscopeIcon,
   Trash as TrashIcon,
+  TrendDown as TrendDownIcon,
   TrendUp as TrendUpIcon,
   User as UserIcon,
   UserPlus as UserPlusIcon,
   Users as UsersIcon,
+  Wallet as WalletIcon,
   Warning as WarningIcon,
   WarningCircle as WarningCircleIcon,
   WarningOctagon as WarningOctagonIcon,
@@ -150,6 +153,7 @@ export const Pencil = createIcon(PencilIcon);
 export const Phone = createIcon(PhoneIcon);
 export const Plus = createIcon(PlusIcon);
 export const Power = createIcon(PowerIcon);
+export const Receipt = createIcon(ReceiptIcon);
 export const Robot = createIcon(RobotIcon);
 export const Shield = createIcon(ShieldIcon);
 export const ShieldCheck = createIcon(ShieldCheckIcon);
@@ -158,11 +162,13 @@ export const Sparkle = createIcon(SparkleIcon);
 export const Spinner = createIcon(SpinnerGapIcon);
 export const Stethoscope = createIcon(StethoscopeIcon);
 export const Trash = createIcon(TrashIcon);
+export const TrendDown = createIcon(TrendDownIcon);
 export const TrendUp = createIcon(TrendUpIcon);
 export const User = createIcon(UserIcon);
 export const UserPlus = createIcon(UserPlusIcon);
 export const Users = createIcon(UsersIcon);
 export const UsersThree = createIcon(UsersIcon);
+export const Wallet = createIcon(WalletIcon);
 export const Warning = createIcon(WarningIcon);
 export const WarningCircle = createIcon(WarningCircleIcon);
 export const WarningOctagon = createIcon(WarningOctagonIcon);

@@ -26,9 +26,10 @@ type LiveKitAgent struct {
 	pipeline *VoiceFlowPipeline
 
 	// mu protects activeRooms and sessionRooms
-	mu           sync.RWMutex
-	activeRooms  map[string]context.CancelFunc
-	sessionRooms map[uuid.UUID]*lksdk.Room // sessionID -> room mapping for data channel
+	mu              sync.RWMutex
+	activeRooms     map[string]context.CancelFunc
+	sessionRooms    map[uuid.UUID]*lksdk.Room // sessionID -> room mapping for data channel
+	sessionRoomNames map[uuid.UUID]string     // sessionID -> roomName for disconnect
 
 	// Escalation tracking
 	failureTracker *FailureTracker
@@ -55,10 +56,11 @@ func NewLiveKitAgent(
 		stt:            stt,
 		tts:            tts,
 		pipeline:       pipeline,
-		activeRooms:    make(map[string]context.CancelFunc),
-		sessionRooms:   make(map[uuid.UUID]*lksdk.Room),
-		failureTracker: NewFailureTracker(),
-		metrics:        metrics,
+		activeRooms:      make(map[string]context.CancelFunc),
+		sessionRooms:     make(map[uuid.UUID]*lksdk.Room),
+		sessionRoomNames: make(map[uuid.UUID]string),
+		failureTracker:   NewFailureTracker(),
+		metrics:          metrics,
 	}
 }
 
@@ -77,10 +79,12 @@ func (a *LiveKitAgent) JoinAndServe(ctx context.Context, roomName string, sessio
 	a.metrics.RecordVoiceSessionStarted(session.TenantID.String(), language)
 	a.metrics.RecordLiveKitActiveRoomChange(session.TenantID.String(), 1)
 
+	sessionStartTime := time.Now()
 	defer func() {
 		a.mu.Lock()
 		delete(a.activeRooms, roomName)
 		delete(a.sessionRooms, session.SessionID)
+		delete(a.sessionRoomNames, session.SessionID)
 		a.mu.Unlock()
 
 		// Clean up escalation tracking for this session
@@ -88,6 +92,7 @@ func (a *LiveKitAgent) JoinAndServe(ctx context.Context, roomName string, sessio
 
 		// Track session end metrics
 		a.metrics.RecordLiveKitActiveRoomChange(session.TenantID.String(), -1)
+		a.metrics.RecordVoiceSessionEnded(session.TenantID.String(), language, "agent_left", time.Since(sessionStartTime))
 
 		_ = a.sessions.CleanupSession(context.Background(), session.SessionID, "agent_left")
 	}()
@@ -140,6 +145,7 @@ func (a *LiveKitAgent) JoinAndServe(ctx context.Context, roomName string, sessio
 	// Track room for data channel messages
 	a.mu.Lock()
 	a.sessionRooms[session.SessionID] = room
+	a.sessionRoomNames[session.SessionID] = roomName
 	a.mu.Unlock()
 
 	// Create and publish an audio track for TTS responses.
@@ -294,10 +300,14 @@ func (a *LiveKitAgent) handleUtterance(
 	pub audioPublisher,
 ) {
 	// 1. STT: audio → transcript
+	sttStart := time.Now()
 	transcript, lang, err := a.transcribe(ctx, audioData)
+	sttDuration := time.Since(sttStart)
 	if err != nil || strings.TrimSpace(transcript) == "" {
+		a.metrics.RecordRequestDuration("stt", sttDuration)
 		return
 	}
+	a.metrics.RecordRequestDuration("stt", sttDuration)
 
 	// 2. Check for P0 emergency FIRST (before anything else)
 	if emergency := CheckP0Emergency(transcript); emergency != nil {
@@ -350,8 +360,11 @@ func (a *LiveKitAgent) handleUtterance(
 	}
 
 	// 5. Voice pipeline: transcript → response text
+	pipelineStart := time.Now()
 	response, err := a.pipeline.Process(ctx, state, transcript)
+	pipelineDuration := time.Since(pipelineStart)
 	if err != nil || strings.TrimSpace(response) == "" {
+		a.metrics.RecordRequestDuration("pipeline", pipelineDuration)
 		// Track failure for frustration detection
 		a.failureTracker.TrackFailure(session.SessionID, "pipeline_error")
 		// Check if we should escalate due to frustration
@@ -365,6 +378,7 @@ func (a *LiveKitAgent) handleUtterance(
 		}
 		return
 	}
+	a.metrics.RecordRequestDuration("pipeline", pipelineDuration)
 
 	// Success - reset failure count
 	a.failureTracker.ResetFailures(session.SessionID)
@@ -374,7 +388,10 @@ func (a *LiveKitAgent) handleUtterance(
 
 	// 7. TTS: response text → audio (published to LiveKit room as audio track)
 	_ = a.sessions.UpdateSessionState(ctx, session.SessionID, SessionStateResponding)
+	ttsStart := time.Now()
 	a.synthesizeResponse(ctx, response, state.Language, pub)
+	ttsDuration := time.Since(ttsStart)
+	a.metrics.RecordRequestDuration("tts", ttsDuration)
 
 	if isFarewell {
 		_ = a.sessions.CleanupSession(ctx, session.SessionID, "farewell")
@@ -486,6 +503,31 @@ func (a *LiveKitAgent) Shutdown() {
 		cancel()
 		delete(a.activeRooms, roomName)
 	}
+}
+
+// DisconnectSession disconnects the agent from the LiveKit room for the given session.
+func (a *LiveKitAgent) DisconnectSession(sessionID uuid.UUID) bool {
+	a.mu.Lock()
+	roomName, ok := a.sessionRoomNames[sessionID]
+	if !ok {
+		a.mu.Unlock()
+		return false
+	}
+
+	cancel, ok := a.activeRooms[roomName]
+	room := a.sessionRooms[sessionID]
+	delete(a.activeRooms, roomName)
+	delete(a.sessionRooms, sessionID)
+	delete(a.sessionRoomNames, sessionID)
+	a.mu.Unlock()
+
+	if ok {
+		cancel()
+	}
+	if room != nil {
+		room.Disconnect()
+	}
+	return true
 }
 
 // buildWAV creates a WAV file from raw PCM byte data.

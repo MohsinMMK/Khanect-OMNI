@@ -5,6 +5,7 @@ resources:
   - service.yaml
   - service-canary.yaml
   - ingress.yaml
+  - secrets.yaml
 
 commonLabels:
   app.kubernetes.io/name: web-vite

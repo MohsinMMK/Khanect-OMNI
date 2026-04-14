@@ -227,13 +227,82 @@ func (s *Service) UpdateClaimStatus(ctx context.Context, id string, req *UpdateC
 	return &updated, nil
 }
 
-// UploadClaimDocument uploads a document for a claim.
-// TODO(Billing-v2): Implement document upload to S3/MinIO.
-// Currently returns error as intentional scaffolding.
+// UploadClaimDocument uploads a document for a claim to Supabase Storage.
 //
 //encore:api method=POST path=/billing/insurance-claims/:id/documents
-func (s *Service) UploadClaimDocument(ctx context.Context, id string) (*ClaimDocument, error) {
-	return nil, fmt.Errorf("document upload not yet implemented (see TODO Billing-v2)")
+func (s *Service) UploadClaimDocument(ctx context.Context, id string, req *UploadClaimDocumentRequest) (*ClaimDocument, error) {
+	tenantID, err := requireTenant(ctx)
+	if err != nil {
+		return nil, err
+	}
+
+	claimID, err := uuid.Parse(id)
+	if err != nil {
+		return nil, &errs.Error{Code: errs.InvalidArgument, Message: "invalid claim ID"}
+	}
+
+	_, err = s.getClaimByID(ctx, tenantID, claimID)
+	if err != nil {
+		if err == sql.ErrNoRows {
+			return nil, &errs.Error{Code: errs.NotFound, Message: "insurance claim not found"}
+		}
+		return nil, err
+	}
+
+	if req.FileName == "" {
+		return nil, &errs.Error{Code: errs.InvalidArgument, Message: "file_name is required"}
+	}
+	if req.DocumentType == "" {
+		return nil, &errs.Error{Code: errs.InvalidArgument, Message: "document_type is required"}
+	}
+	if len(req.Data) == 0 {
+		return nil, &errs.Error{Code: errs.InvalidArgument, Message: "file data is required"}
+	}
+
+	if s.storage == nil {
+		return nil, &errs.Error{Code: errs.FailedPrecondition, Message: "storage not configured"}
+	}
+
+	storagePath := fmt.Sprintf("%s/%s/%s", tenantID.String(), claimID.String(), req.FileName)
+	bucket := "claim-documents"
+	contentType := req.ContentType
+	if contentType == "" {
+		contentType = "application/octet-stream"
+	}
+
+	if err := s.storage.UploadFile(ctx, bucket, storagePath, req.Data, contentType); err != nil {
+		return nil, fmt.Errorf("failed to upload document: %w", err)
+	}
+
+	fileURL, err := s.storage.CreateSignedURL(ctx, bucket, storagePath, 3600)
+	if err != nil {
+		return nil, fmt.Errorf("failed to generate signed URL: %w", err)
+	}
+
+	doc := &ClaimDocument{
+		ID:           uuid.New().String(),
+		ClaimID:      claimID.String(),
+		DocumentType: req.DocumentType,
+		FileName:     req.FileName,
+		FileURL:      fileURL,
+		Description:  req.Description,
+		UploadedAt:   time.Now(),
+	}
+
+	insertDoc := `
+		INSERT INTO claim_documents (
+			id, tenant_id, claim_id, document_type, file_name, file_url, storage_path, description, uploaded_by
+		) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
+	`
+	_, err = s.db.Exec(ctx, insertDoc,
+		doc.ID, tenantID, claimID, doc.DocumentType, doc.FileName, doc.FileURL, storagePath, doc.Description, getUserID(ctx),
+	)
+	if err != nil {
+		return nil, fmt.Errorf("failed to save document metadata: %w", err)
+	}
+
+	s.auditLog(ctx, "CLAIM_DOCUMENT_UPLOADED", "claim_document", uuid.MustParse(doc.ID), nil, doc)
+	return doc, nil
 }
 
 // ListInsuranceClaims returns a filtered, paginated list of claims.

@@ -117,6 +117,17 @@ jobs:
       - name: Verify staging overlay render
         run: kubectl kustomize infra/k8s/web-vite/overlays/staging > /tmp/web-vite-staging-manifests.yaml
 
+      - name: Patch web-vite-env with OpenFGA secrets
+        run: |
+          kubectl -n apps-staging get secret web-vite-env >/dev/null
+          OPENFGA_API_URL_B64=$(printf '%s' '${{ secrets.OPENFGA_API_URL }}' | base64 | tr -d '\n')
+          OPENFGA_STORE_ID_B64=$(printf '%s' '${{ secrets.OPENFGA_STORE_ID }}' | base64 | tr -d '\n')
+          OPENFGA_AUTHORIZATION_MODEL_ID_B64=$(printf '%s' '${{ secrets.OPENFGA_AUTHORIZATION_MODEL_ID }}' | base64 | tr -d '\n')
+          OPENFGA_API_TOKEN_B64=$(printf '%s' '${{ secrets.OPENFGA_API_TOKEN }}' | base64 | tr -d '\n')
+          OPENFGA_ENFORCEMENT_MODE_B64=$(printf '%s' '${{ secrets.OPENFGA_ENFORCEMENT_MODE }}' | base64 | tr -d '\n')
+          OPENFGA_REQUEST_TIMEOUT_MS_B64=$(printf '%s' '${{ secrets.OPENFGA_REQUEST_TIMEOUT_MS }}' | base64 | tr -d '\n')
+          kubectl -n apps-staging patch secret web-vite-env --type merge -p "{\"data\":{\"OPENFGA_API_URL\":\"$OPENFGA_API_URL_B64\",\"OPENFGA_STORE_ID\":\"$OPENFGA_STORE_ID_B64\",\"OPENFGA_AUTHORIZATION_MODEL_ID\":\"$OPENFGA_AUTHORIZATION_MODEL_ID_B64\",\"OPENFGA_API_TOKEN\":\"$OPENFGA_API_TOKEN_B64\",\"OPENFGA_ENFORCEMENT_MODE\":\"$OPENFGA_ENFORCEMENT_MODE_B64\",\"OPENFGA_REQUEST_TIMEOUT_MS\":\"$OPENFGA_REQUEST_TIMEOUT_MS_B64\"}}"
+
       - name: Apply web-vite staging manifests
         run: kubectl apply -k infra/k8s/web-vite/overlays/staging
 

@@ -228,7 +228,7 @@ func TestPaisaToRupees(t *testing.T) {
 
 func TestComputeItemTotals(t *testing.T) {
 	item := InvoiceItem{
-		Quantity:   100,  // 1 unit (quantity * 100)
+		Quantity:   100,   // 1 unit (quantity * 100)
 		UnitPrice:  50000, // 500.00 INR in paisa
 		TaxPercent: 1800,  // 18% in basis points
 	}

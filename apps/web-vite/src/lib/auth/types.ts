@@ -49,6 +49,8 @@ export interface AuthorizationLogEntry {
   tenantId: string;
   action: AuthorizationAction;
   resource: AuthorizationResource;
+  relation?: string;
+  object?: string;
   decision: "allowed" | "denied";
   mode: EnforcementMode;
   source: "openfga" | "fallback";

@@ -1,0 +1,52 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: openfga-publish-model
+  namespace: auth
+spec:
+  template:
+    spec:
+      restartPolicy: OnFailure
+      containers:
+        - name: publisher
+          image: golang:1.23-alpine
+          command:
+            - sh
+            - -c
+            - |
+              set -e
+              export GOTOOLCHAIN=auto
+              apk add --no-cache curl sed
+              go install github.com/openfga/cli/cmd/fga@v0.7.12
+              OPENFGA_URL="http://openfga.auth.svc.cluster.local:8080"
+              API_TOKEN="${OPENFGA_AUTHN_PRESHARED_KEYS}"
+              
+              echo "Creating store..."
+              STORE_RESPONSE=$(/root/go/bin/fga store create --api-url "${OPENFGA_URL}" --api-token "${API_TOKEN}" --name khanect-omni-staging)
+              echo "Store response: ${STORE_RESPONSE}"
+              STORE_ID=$(echo "${STORE_RESPONSE}" | sed 's/.*"id":"\([^"]*\)".*/\1/')
+              echo "Store ID: ${STORE_ID}"
+              
+              echo "Publishing authorization model..."
+              MODEL_RESPONSE=$(/root/go/bin/fga model write --api-url "${OPENFGA_URL}" --api-token "${API_TOKEN}" --store-id "${STORE_ID}" --file /model/authorization-model.fga)
+              echo "Model response: ${MODEL_RESPONSE}"
+              MODEL_ID=$(echo "${MODEL_RESPONSE}" | sed 's/.*"authorization_model_id":"\([^"]*\)".*/\1/')
+              echo "Model ID: ${MODEL_ID}"
+              
+              echo "STORE_ID=${STORE_ID}"
+              echo "MODEL_ID=${MODEL_ID}"
+          env:
+            - name: OPENFGA_AUTHN_PRESHARED_KEYS
+              valueFrom:
+                secretKeyRef:
+                  name: openfga-runtime
+                  key: OPENFGA_AUTHN_PRESHARED_KEYS
+            - name: GOTOOLCHAIN
+              value: auto
+          volumeMounts:
+            - name: model
+              mountPath: /model
+      volumes:
+        - name: model
+          configMap:
+            name: openfga-model

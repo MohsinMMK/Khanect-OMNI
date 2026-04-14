@@ -17,19 +17,26 @@ import (
 //
 //encore:service
 type Service struct {
-	db     *sqldb.Database
-	logger *auditlog.Logger
+	db        *sqldb.Database
+	logger    *auditlog.Logger
+	storage   *StorageClient
+	gotenberg *GotenbergClient
 }
 
 var dbBilling = sqldb.NewDatabase("billing", sqldb.DatabaseConfig{
 	Migrations: "./migrations",
 })
 
-// initService initializes the billing service with its database.
+// initService initializes the billing service with its database and external clients.
 func initService() (*Service, error) {
+	storageClient, _ := NewStorageClientFromEnv()
+	gotenbergClient := NewGotenbergClientFromEnv()
+
 	return &Service{
-		db:     dbBilling,
-		logger: auditlog.NewLogger(dbBilling),
+		db:        dbBilling,
+		logger:    auditlog.NewLogger(dbBilling),
+		storage:   storageClient,
+		gotenberg: gotenbergClient,
 	}, nil
 }
 

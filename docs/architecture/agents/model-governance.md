@@ -68,3 +68,46 @@ Each prompt artifact should include:
 ## Testing mode
 
 `AI_PROVIDER_MODE=mock` gives deterministic outputs for end-to-end tests without live-provider cost. That mode is a governance tool as much as a developer convenience.
+
+---
+
+## AI Autonomy Limitations & Human-in-the-Loop
+
+### Multi-step reliability degradation
+
+AI agents have an estimated ~95% success rate per individual step. In multi-step workflows, reliability degrades exponentially:
+
+| Steps | Success Rate (95% per step) |
+|-------|----------------------------|
+| 1 step | 95% |
+| 5 steps | ~77% (0.95^5) |
+| 10 steps | ~59% (0.95^10) |
+| 20 steps | ~36% (0.95^20) |
+
+This means that long "autonomous" workflows—such as planning, implementation, testing, and deployment chained together—are not reliably autonomous in practice. Human oversight is required at critical decision points.
+
+### Policy and compliance requirements
+
+- **GitHub policy:** "With GitHub Agentic Workflows, pull requests are never merged automatically, and humans must always review and approve."
+- **Healthcare context:** All code, prompts, or configuration changes that affect patient data, clinical workflows, or billing logic require human review before deployment.
+- **DPDP compliance:** Automated processing must be auditable. Every AI-generated or AI-assisted state change must have a traceable human approver.
+
+### Language guidelines
+
+Use qualified language when describing AI capabilities internally and externally:
+
+| Instead of | Use |
+|------------|-----|
+| "autonomous" | "AI-assisted with human oversight" |
+| "self-healing CI/CD" | "AI-assisted CI/CD with human review required" |
+| "instantly" | "with minimal latency" or add a time estimate |
+| "fully automated" | "automated with human approval required" |
+
+### Human-in-the-Loop checklist
+
+Before any AI-assisted change reaches production:
+- [ ] A human developer has reviewed the generated code, prompt, or configuration
+- [ ] The change has passed the relevant test suite (unit, integration, or smoke)
+- [ ] The change has been audit-logged with the approver's identity
+- [ ] For patient-facing agents: safety screening has passed with 0% bypass rate
+- [ ] A rollback plan is documented in case the change causes regressions

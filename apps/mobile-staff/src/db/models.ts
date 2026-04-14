@@ -16,4 +16,34 @@ export class SyncQueueModel extends Model {
   static table = 'sync_queue';
 }
 
-export const staffDbModels = [TaskModel, AlertModel, ScheduleEventModel, SyncQueueModel];
+export class PatientModel extends Model {
+  static table = 'patients';
+}
+
+export class VitalsModel extends Model {
+  static table = 'vitals';
+}
+
+export class ClinicalNoteModel extends Model {
+  static table = 'clinical_notes';
+}
+
+export class DiagnosisModel extends Model {
+  static table = 'diagnoses';
+}
+
+export class MedicationModel extends Model {
+  static table = 'medications';
+}
+
+export const staffDbModels = [
+  TaskModel,
+  AlertModel,
+  ScheduleEventModel,
+  SyncQueueModel,
+  PatientModel,
+  VitalsModel,
+  ClinicalNoteModel,
+  DiagnosisModel,
+  MedicationModel,
+];

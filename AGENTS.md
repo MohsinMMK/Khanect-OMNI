@@ -253,9 +253,12 @@ If imports fail after adding a component:
 
 ### OpenFGA Authorization
 - **Model:** `config/openfga/authorization-model.fga`
-- **Current Mode:** Effectively `disabled` — `authorizeAccess()` checks `isConfigured()` which returns false (no `OPENFGA_*` env vars)
-- **⚠️ Server NOT deployed** — no pods on DOKS, no container on VPS, no env vars set
-- **Prerequisites:** Deploy server, publish model, write tuples, set env vars, shadow mode first
+- **Store ID:** `01KP6EDQ2TFVPJ70K81EB0EH0M` (khanect-omni-staging)
+- **Model ID:** `01KP6FG65C69GNAD8M4YW6KA58`
+- **Current Mode:** Effectively `disabled` — `authorizeAccess()` checks `isConfigured()` which returns false (no `OPENFGA_*` env vars set in app runtime yet)
+- **✅ Server deployed** — 2 replicas running in `auth` namespace on DOKS BLR1
+- **✅ Model published** — authorization model v1.1 published to staging store
+- **⚠️ Next:** Set `OPENFGA_API_URL`, `OPENFGA_STORE_ID`, `OPENFGA_AUTHORIZATION_MODEL_ID` in GitHub Secrets / app env, write tuples, shadow mode first
 
 ### Security Enhancements (Recently Implemented)
 - ✅ Backend audit logging implemented across all 5 domain services (DPDP compliant)
@@ -293,13 +296,27 @@ pnpm nx run-many -t lint,typecheck,test,build --all
 | Mobile EAS Credentials | ⏸️ Blocked — pending Apple/Google accounts |
 | Admin CRUD (patients/staff) | ✅ Wired with server functions and query invalidation |
 | Note Edit Window | ✅ Enforced server-side with 24h + author check |
+| OpenFGA Model Publish | ✅ Store `01KP6EDQ2TFVPJ70K81EB0EH0M`, model `01KP6FG65C69GNAD8M4YW6KA58` published |
+| LiveKit Staging | ✅ Deployed on DOKS BLR1 (`voice-staging`, LB `144.126.252.205`) |
+| Billing Storage + PDF | ✅ Supabase Storage buckets + Gotenberg 8 manifests, stubs implemented |
+| Billing Reports + Cron | ✅ Encore cron + Resend email + `.xlsx` export via `excelize/v2` |
+| LiveKit Endpoints | ✅ `/api/ai/livekit/token` and `/api/ai/livekit/session/end` exposed |
+| Voice Latency Monitoring | ✅ Per-utterance STT/LLM/TTS latency tracking wired to metrics |
+| Voice DPDP Consent | ✅ Consent gate enforced before voice recording |
+| OpenFGA Tuple Backfill | ✅ K8s CronJob + normalized RBAC schema support |
+| Mobile Sync Permissions | ✅ `services/backend/mobile/` with RBAC-protected task endpoints |
+| OpenFGA Shadow Mode | ✅ Staging deployment with structured logging, metrics, and K8s secrets |
+| Billing Summary UI | ✅ Provider dashboard billing tab with stats, chart, and invoices table |
+| Payment Ledger | ✅ Immutable `GET /billing/ledger` + frontend table with running balance |
+| Staff Mobile Clinical DB | ✅ WatermelonDB v2 with patients, vitals, notes, diagnoses, medications |
+| Staff Document Picker | ✅ `expo-document-picker` added with `/claims/upload` screen |
 
 ### Test Status
 - **Web unit:** 51 Vitest files, 208 tests passing
 - **Web e2e:** Playwright dependency present, but no committed spec suite checked in
 - **Backend Go:** 40 src + 32 test files
 - **Mobile Patient:** 2 files, 6 tests
-- **Mobile Staff:** 4 files, 35 tests
+- **Mobile Staff:** 10 files, 50 tests
 - **Shared:** 4 test files
 
 ---
@@ -325,7 +342,9 @@ pnpm nx run-many -t lint,typecheck,test,build --all
 - LiveKit-based architecture with Genkit voice pipeline
 - P0 emergency detection, safety screening, circuit breakers
 - Silence detection, CGO-conditional audio publishing
-- **Status:** Deployed to staging, needs physical device testing + LiveKit Cloud credentials
+- **Staging:** Deployed in `voice-staging` namespace, LB `144.126.252.205`, ingress `voice-staging.khanect.com`
+- **Production:** Manifests ready; pending DNS + node firewall + secrets
+- **Next:** Physical device testing + populate GitHub Secrets (`LIVEKIT_URL`, `LIVEKIT_API_KEY`, `LIVEKIT_API_SECRET`)
 
 ### Deep Docs
 Full agent architecture documentation at `docs/architecture/agents/` (11 documents covering orchestrator, sub-agents, voice workflows, escalation, access control, tenant isolation, observability, model governance, and implementation status).

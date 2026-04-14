@@ -57,6 +57,8 @@ func (s *Service) VoiceToken(ctx context.Context, req *VoiceTokenRequest) (*Voic
 			errCode = errs.PermissionDenied
 		case RateLimited:
 			errCode = errs.ResourceExhausted
+		case ConsentRequired:
+			errCode = errs.FailedPrecondition
 		case VoiceUnavailable:
 			errCode = errs.Unavailable
 		case ReconnectRequired:
@@ -83,6 +85,65 @@ func (s *Service) VoiceToken(ctx context.Context, req *VoiceTokenRequest) (*Voic
 	}
 
 	return response, nil
+}
+
+// LiveKitToken is an alias for VoiceToken at the preferred LiveKit path.
+//
+//encore:api public method=POST path=/api/ai/livekit/token
+func (s *Service) LiveKitToken(ctx context.Context, req *VoiceTokenRequest) (*VoiceTokenResponse, error) {
+	return s.VoiceToken(ctx, req)
+}
+
+// EndLiveKitSessionRequest ends an active LiveKit voice session.
+type EndLiveKitSessionRequest struct {
+	SessionID string `json:"session_id"`
+}
+
+// EndLiveKitSessionResponse confirms session termination.
+type EndLiveKitSessionResponse struct {
+	Success bool `json:"success"`
+}
+
+// EndLiveKitSession finds the active voice session, cleans it up, and disconnects
+// the agent from the LiveKit room if still connected.
+//
+//encore:api public method=POST path=/api/ai/livekit/session/end
+func (s *Service) EndLiveKitSession(ctx context.Context, req *EndLiveKitSessionRequest) (*EndLiveKitSessionResponse, error) {
+	if req == nil || req.SessionID == "" {
+		return nil, &errs.Error{
+			Code:    errs.InvalidArgument,
+			Message: "session_id is required",
+		}
+	}
+
+	sessionID, err := uuid.Parse(req.SessionID)
+	if err != nil {
+		return nil, &errs.Error{
+			Code:    errs.InvalidArgument,
+			Message: "Invalid session ID",
+		}
+	}
+
+	session, err := s.voiceSessionManager.GetSession(ctx, sessionID)
+	if err != nil {
+		return nil, &errs.Error{
+			Code:    errs.Internal,
+			Message: "Failed to retrieve session",
+		}
+	}
+	if session == nil || session.State.IsTerminal() {
+		return &EndLiveKitSessionResponse{Success: true}, nil
+	}
+
+	// Cleanup session in DB
+	_ = s.voiceSessionManager.CleanupSession(ctx, sessionID, "user_requested_end")
+
+	// Disconnect agent from room if connected
+	if s.livekitAgent != nil {
+		s.livekitAgent.DisconnectSession(sessionID)
+	}
+
+	return &EndLiveKitSessionResponse{Success: true}, nil
 }
 
 // VoiceStream is kept for backward compatibility — returns an error directing

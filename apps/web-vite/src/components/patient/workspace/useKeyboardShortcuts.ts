@@ -15,6 +15,7 @@ const TAB_MAP: Record<string, WorkspaceTab> = {
   v: "vitals",
   n: "notes",
   o: "visits",
+  b: "billing",
 };
 
 export function useKeyboardShortcuts({

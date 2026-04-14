@@ -139,7 +139,7 @@ describe("PatientWorkspace", () => {
     expect(screen.getAllByText("Arjun Reddy").length).toBeGreaterThan(0);
   });
 
-  it("renders all 5 tab triggers", () => {
+  it("renders all 6 tab triggers", () => {
     renderWithProviders(
       <PatientWorkspace record={record} medications={medications} runtime={mockRuntime} />,
     );
@@ -149,6 +149,7 @@ describe("PatientWorkspace", () => {
     expect(screen.getByRole("tab", { name: "Vitals" })).toBeInTheDocument();
     expect(screen.getByRole("tab", { name: "Notes" })).toBeInTheDocument();
     expect(screen.getByRole("tab", { name: /Visits/i })).toBeInTheDocument();
+    expect(screen.getByRole("tab", { name: "Billing" })).toBeInTheDocument();
   });
 
   it("shows the allergy banner when patient has allergies", () => {
@@ -184,5 +185,16 @@ describe("PatientWorkspace", () => {
     await user.click(screen.getByRole("tab", { name: "Notes" }));
 
     expect(screen.getAllByText("Follow-up note").length).toBeGreaterThanOrEqual(1);
+  });
+
+  it("switches to the Billing tab and shows empty state", async () => {
+    const user = userEvent.setup();
+    renderWithProviders(
+      <PatientWorkspace record={record} medications={medications} runtime={mockRuntime} />,
+    );
+
+    await user.click(screen.getByRole("tab", { name: "Billing" }));
+
+    expect(screen.getByText("No billing data")).toBeInTheDocument();
   });
 });

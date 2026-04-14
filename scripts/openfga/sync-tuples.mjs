@@ -71,6 +71,15 @@ function normalizeRole(role) {
   return normalizeText(role).toLowerCase().replace(/[\s-]+/g, '_')
 }
 
+function extractRoleSlug(roleData) {
+  if (!roleData) return ''
+  if (Array.isArray(roleData)) {
+    if (roleData.length === 0) return ''
+    return normalizeText(roleData[0].slug)
+  }
+  return normalizeText(roleData.slug)
+}
+
 function serializeTupleKey(tupleKey) {
   return `${tupleKey.user}|${tupleKey.relation}|${tupleKey.object}`
 }
@@ -204,18 +213,40 @@ function createSupabaseAdminClient() {
   })
 }
 
-function buildTenantTupleKeys(profiles) {
+function buildTenantTupleKeysFromRbac(users, userRoles, profiles) {
   const tupleKeys = []
-  for (const profile of profiles) {
-    const tenantObject = toTenantObject(profile.tenant_id)
-    const userObject = toUserObject(profile.id)
+  const seen = new Set()
+
+  function add(userId, tenantId, roleSlug) {
+    if (!hasValue(userId) || !hasValue(tenantId)) return
+    const key = `${userId}|${tenantId}|${roleSlug}`
+    if (seen.has(key)) return
+    seen.add(key)
+
+    const tenantObject = toTenantObject(tenantId)
+    const userObject = toUserObject(userId)
     tupleKeys.push({ user: userObject, relation: 'member', object: tenantObject })
 
-    const relation = ROLE_TO_RELATION.get(normalizeRole(profile.role))
+    const relation = ROLE_TO_RELATION.get(normalizeRole(roleSlug))
     if (relation) {
       tupleKeys.push({ user: userObject, relation, object: tenantObject })
     }
   }
+
+  for (const user of users ?? []) {
+    const slug = extractRoleSlug(user.roles)
+    add(user.id, user.tenant_id, slug)
+  }
+
+  for (const ur of userRoles ?? []) {
+    const slug = extractRoleSlug(ur.roles)
+    add(ur.user_id, ur.tenant_id, slug)
+  }
+
+  for (const profile of profiles ?? []) {
+    add(profile.id, profile.tenant_id, profile.role)
+  }
+
   return dedupeTupleKeys(tupleKeys)
 }
 
@@ -227,6 +258,14 @@ function buildPatientTupleKeys(patient, providerIds = []) {
       object: toTenantObject(patient.tenant_id),
     },
   ]
+
+  if (hasValue(patient.user_id)) {
+    tupleKeys.push({
+      user: toUserObject(patient.user_id),
+      relation: 'self_user',
+      object: toPatientObject(patient.id),
+    })
+  }
 
   for (const providerId of providerIds.filter(hasValue)) {
     tupleKeys.push({
@@ -280,21 +319,34 @@ async function replaceObjectTuples(config, object, desiredTupleKeys, applyChange
 }
 
 async function loadActiveGraph(supabase) {
-  const [{ data: tenants, error: tenantsError }, { data: profiles, error: profilesError }, { data: patients, error: patientsError }, { data: appointments, error: appointmentsError }] = await Promise.all([
+  const [
+    { data: tenants, error: tenantsError },
+    { data: profiles, error: profilesError },
+    { data: users, error: usersError },
+    { data: userRoles, error: userRolesError },
+    { data: patients, error: patientsError },
+    { data: appointments, error: appointmentsError },
+  ] = await Promise.all([
     supabase.from('tenants').select('id, name, is_active').eq('is_active', true),
     supabase.from('profiles').select('id, tenant_id, role'),
-    supabase.from('patients').select('id, tenant_id').eq('is_active', true),
+    supabase.from('users').select('id, tenant_id, role_id, roles(slug)'),
+    supabase.from('user_roles').select('user_id, tenant_id, role_id, roles(slug)'),
+    supabase.from('patients').select('id, tenant_id, user_id').eq('is_active', true),
     supabase.from('appointments').select('id, tenant_id, patient_id, provider_id'),
   ])
 
   if (tenantsError) throw new Error(`Failed to load tenants: ${tenantsError.message}`)
   if (profilesError) throw new Error(`Failed to load profiles: ${profilesError.message}`)
+  if (usersError) throw new Error(`Failed to load users: ${usersError.message}`)
+  if (userRolesError) throw new Error(`Failed to load user_roles: ${userRolesError.message}`)
   if (patientsError) throw new Error(`Failed to load patients: ${patientsError.message}`)
   if (appointmentsError) throw new Error(`Failed to load appointments: ${appointmentsError.message}`)
 
   return {
     tenants: tenants ?? [],
     profiles: profiles ?? [],
+    users: users ?? [],
+    userRoles: userRoles ?? [],
     patients: patients ?? [],
     appointments: appointments ?? [],
   }
@@ -308,15 +360,8 @@ async function main() {
   const graph = await loadActiveGraph(supabase)
 
   const activeTenants = graph.tenants.filter((tenant) => !tenantFilter || tenant.id === tenantFilter)
-  const profilesByTenant = new Map()
   const appointmentsByTenant = new Map()
   const providerIdsByPatient = new Map()
-
-  for (const profile of graph.profiles) {
-    const bucket = profilesByTenant.get(profile.tenant_id) ?? []
-    bucket.push(profile)
-    profilesByTenant.set(profile.tenant_id, bucket)
-  }
 
   for (const appointment of graph.appointments) {
     const appointmentBucket = appointmentsByTenant.get(appointment.tenant_id) ?? []
@@ -337,10 +382,13 @@ async function main() {
   let resourceDeletes = 0
 
   for (const tenant of activeTenants) {
-    const tenantProfiles = profilesByTenant.get(tenant.id) ?? []
     const tenantAppointments = appointmentsByTenant.get(tenant.id) ?? []
     const tenantPatients = graph.patients.filter((patient) => patient.tenant_id === tenant.id)
-    const tenantTupleKeys = buildTenantTupleKeys(tenantProfiles)
+    const tenantProfiles = (graph.profiles ?? []).filter((p) => p.tenant_id === tenant.id)
+    const tenantUsers = (graph.users ?? []).filter((u) => u.tenant_id === tenant.id)
+    const tenantUserRoles = (graph.userRoles ?? []).filter((ur) => ur.tenant_id === tenant.id)
+
+    const tenantTupleKeys = buildTenantTupleKeysFromRbac(tenantUsers, tenantUserRoles, tenantProfiles)
     const tenantDiff = await replaceObjectTuples(
       openfgaConfig,
       toTenantObject(tenant.id),
@@ -406,4 +454,3 @@ main().catch((error) => {
   console.error(error instanceof Error ? error.message : error)
   process.exit(1)
 })
-

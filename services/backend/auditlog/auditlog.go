@@ -153,6 +153,19 @@ func (l *Logger) LogRead(ctx context.Context, action string, resourceType string
 	})
 }
 
+// LogDataWrite logs a data mutation (create/update/delete) with event type data_write.
+func (l *Logger) LogDataWrite(ctx context.Context, resourceType string, resourceID uuid.UUID, newValue interface{}) error {
+	newJSON, _ := json.Marshal(newValue)
+	return l.Log(ctx, Entry{
+		TenantID:     GetTenantID(ctx),
+		UserID:       GetUserID(ctx),
+		Action:       "data_write",
+		ResourceType: resourceType,
+		ResourceID:   resourceID,
+		NewValues:    newJSON,
+	})
+}
+
 // calculateChanges computes the difference between old and new values
 func calculateChanges(old, new interface{}) map[string]interface{} {
 	oldMap, ok1 := structToMap(old)

@@ -108,6 +108,42 @@ export interface BillingDataContext {
 }
 
 // ---------------------------------------------------------------------------
+// Patient billing summary types
+// ---------------------------------------------------------------------------
+
+export interface PatientBillingChartDataPoint {
+  date: string;
+  invoiced: number;
+  paid: number;
+}
+
+export interface PatientBillingInvoice {
+  id: string;
+  invoice_number: string;
+  invoice_date: string;
+  due_date: string;
+  subtotal: number;
+  tax_amount: number;
+  discount_amount: number;
+  total_amount: number;
+  amount_paid: number;
+  balance_due: number;
+  status: string;
+  currency: string;
+}
+
+export interface PatientBillingSummaryResult {
+  totalInvoiced: number;
+  totalPaid: number;
+  totalOutstanding: number;
+  balanceDue: number;
+  totalGst: number;
+  invoices: PatientBillingInvoice[];
+  chartData: PatientBillingChartDataPoint[];
+  warning: string | null;
+}
+
+// ---------------------------------------------------------------------------
 // Helper: Format patient name
 // ---------------------------------------------------------------------------
 
@@ -288,6 +324,259 @@ export async function fetchTenantBilling(
       profitChange: currentMonthProfit - lastMonthProfit,
     },
     warning: warnings.length > 0 ? `Some data could not be loaded: ${warnings.join(", ")}` : null,
+  };
+}
+
+// ---------------------------------------------------------------------------
+// fetchPatientBillingSummary - Billing summary scoped to a single patient
+// ---------------------------------------------------------------------------
+
+/**
+ * Returns billing summary for a specific patient within the tenant.
+ * Includes invoice list, aggregated totals, GST breakdown, and chart data.
+ */
+export async function fetchPatientBillingSummary(
+  ctx: BillingDataContext,
+  patientId: string
+): Promise<PatientBillingSummaryResult> {
+  if (!ctx.tenantId) {
+    throw new Error("tenantId is required for billing queries");
+  }
+
+  const supabase = await createRequestSupabaseServerClient();
+  const warnings: string[] = [];
+
+  // Fetch all invoices for this patient
+  const { data: invoicesData, error: invoicesError } = await supabase
+    .from("invoices")
+    .select(
+      "id, tenant_id, invoice_number, patient_id, invoice_date, due_date, subtotal, tax_amount, discount_amount, total_amount, amount_paid, balance_due, status, currency, notes, created_at, updated_at, created_by, updated_by"
+    )
+    .eq("tenant_id", ctx.tenantId)
+    .eq("patient_id", patientId)
+    .order("created_at", { ascending: false });
+
+  if (invoicesError) {
+    warnings.push("invoices");
+  }
+
+  const invoiceRows = (invoicesData || []) as InvoiceRow[];
+
+  // Build invoice objects
+  const invoices: PatientBillingInvoice[] = invoiceRows.map((row) => ({
+    id: row.id,
+    invoice_number: row.invoice_number,
+    invoice_date: row.invoice_date,
+    due_date: row.due_date,
+    subtotal: row.subtotal,
+    tax_amount: row.tax_amount,
+    discount_amount: row.discount_amount,
+    total_amount: row.total_amount,
+    amount_paid: row.amount_paid,
+    balance_due: row.balance_due,
+    status: row.status,
+    currency: row.currency,
+  }));
+
+  // Calculate totals
+  const totalInvoiced = invoices.reduce((sum, inv) => sum + inv.total_amount, 0);
+  const totalPaid = invoices.reduce((sum, inv) => sum + inv.amount_paid, 0);
+  const totalOutstanding = invoices.reduce((sum, inv) => sum + Math.max(0, inv.balance_due), 0);
+  const balanceDue = totalOutstanding;
+
+  // Calculate total GST from invoice tax amounts
+  const totalGst = invoices.reduce((sum, inv) => sum + inv.tax_amount, 0);
+
+  // Build chart data — group by month for readability
+  const chartMap = new Map<string, { invoiced: number; paid: number }>();
+  for (const inv of invoices) {
+    const label = new Date(inv.invoice_date).toLocaleDateString("en-IN", {
+      month: "short",
+      year: "2-digit",
+    });
+    const existing = chartMap.get(label) || { invoiced: 0, paid: 0 };
+    existing.invoiced += inv.total_amount;
+    existing.paid += inv.amount_paid;
+    chartMap.set(label, existing);
+  }
+  // Preserve chronological order
+  const chartData: PatientBillingChartDataPoint[] = Array.from(chartMap.entries())
+    .reverse()
+    .map(([date, vals]) => ({
+      date,
+      invoiced: vals.invoiced,
+      paid: vals.paid,
+    }));
+
+  return {
+    totalInvoiced,
+    totalPaid,
+    totalOutstanding,
+    balanceDue,
+    totalGst,
+    invoices,
+    chartData,
+    warning: warnings.length > 0 ? `Some data could not be loaded: ${warnings.join(", ")}` : null,
+  };
+}
+
+// ---------------------------------------------------------------------------
+// Payment Ledger
+// ---------------------------------------------------------------------------
+
+export interface PaymentLedgerEntry {
+  id: string;
+  type: "payment" | "refund";
+  amount: number;
+  method: string;
+  invoice_id: string;
+  patient_id: string;
+  created_by: string;
+  created_at: string;
+  notes: string | null;
+  running_balance: number;
+  patient_name?: string;
+  invoice_number?: string;
+  recorded_by_name?: string;
+}
+
+export interface PaymentLedgerResult {
+  entries: PaymentLedgerEntry[];
+  total: number;
+  page: number;
+  limit: number;
+  total_pages: number;
+}
+
+export async function fetchPaymentLedger(
+  ctx: BillingDataContext,
+  page = 1,
+  limit = 50
+): Promise<PaymentLedgerResult> {
+  if (!ctx.tenantId) {
+    throw new Error("tenantId is required");
+  }
+
+  const supabase = await createRequestSupabaseServerClient();
+
+  const { data: paymentsData, error: paymentsError } = await supabase
+    .from("payments")
+    .select(
+      "id, tenant_id, invoice_id, patient_id, amount, method, payment_date, status, refund_amount, refund_reason, notes, created_at, created_by"
+    )
+    .eq("tenant_id", ctx.tenantId)
+    .order("created_at", { ascending: true })
+    .limit(1000);
+
+  if (paymentsError) {
+    throw new Error("Failed to fetch payment ledger");
+  }
+
+  const paymentRows = (paymentsData || []) as Array<{
+    id: string;
+    tenant_id: string;
+    invoice_id: string;
+    patient_id: string;
+    amount: number;
+    method: string;
+    payment_date: string;
+    status: string;
+    refund_amount: number;
+    refund_reason: string | null;
+    notes: string | null;
+    created_at: string;
+    created_by: string;
+  }>;
+
+  const patientIds = [...new Set(paymentRows.map((p) => p.patient_id))];
+  const invoiceIds = [...new Set(paymentRows.map((p) => p.invoice_id))];
+  const creatorIds = [...new Set(paymentRows.map((p) => p.created_by).filter(Boolean))];
+
+  const [patientMap, invoiceMap, creatorMap] = await Promise.all([
+    getPatientNames(supabase, patientIds, ctx.tenantId),
+    (async () => {
+      if (invoiceIds.length === 0) return new Map<string, string>();
+      const { data, error } = await supabase
+        .from("invoices")
+        .select("id, invoice_number")
+        .in("id", invoiceIds)
+        .eq("tenant_id", ctx.tenantId);
+      if (error || !data) return new Map<string, string>();
+      const map = new Map<string, string>();
+      for (const inv of data as Array<{ id: string; invoice_number: string }>) {
+        map.set(inv.id, inv.invoice_number);
+      }
+      return map;
+    })(),
+    (async () => {
+      if (creatorIds.length === 0) return new Map<string, string>();
+      const { data, error } = await supabase
+        .from("profiles")
+        .select("id, full_name")
+        .in("id", creatorIds)
+        .eq("tenant_id", ctx.tenantId);
+      if (error || !data) return new Map<string, string>();
+      const map = new Map<string, string>();
+      for (const prof of data as Array<{ id: string; full_name: string }>) {
+        map.set(prof.id, prof.full_name);
+      }
+      return map;
+    })(),
+  ]);
+
+  const entries: PaymentLedgerEntry[] = [];
+  let runningBalance = 0;
+
+  for (const p of paymentRows) {
+    runningBalance += p.amount;
+    entries.push({
+      id: p.id,
+      type: "payment",
+      amount: p.amount,
+      method: p.method,
+      invoice_id: p.invoice_id,
+      patient_id: p.patient_id,
+      created_by: p.created_by,
+      created_at: p.created_at,
+      notes: p.notes,
+      running_balance: runningBalance,
+      patient_name: patientMap.get(p.patient_id)?.name || "Unknown Patient",
+      invoice_number: invoiceMap.get(p.invoice_id) || "—",
+      recorded_by_name: creatorMap.get(p.created_by) || "Unknown",
+    });
+
+    if (p.refund_amount > 0) {
+      runningBalance -= p.refund_amount;
+      entries.push({
+        id: `${p.id}-refund`,
+        type: "refund",
+        amount: p.refund_amount,
+        method: p.method,
+        invoice_id: p.invoice_id,
+        patient_id: p.patient_id,
+        created_by: p.created_by,
+        created_at: p.created_at,
+        notes: p.refund_reason,
+        running_balance: runningBalance,
+        patient_name: patientMap.get(p.patient_id)?.name || "Unknown Patient",
+        invoice_number: invoiceMap.get(p.invoice_id) || "—",
+        recorded_by_name: creatorMap.get(p.created_by) || "Unknown",
+      });
+    }
+  }
+
+  const total = entries.length;
+  const start = (page - 1) * limit;
+  const end = Math.min(start + limit, total);
+  const paginated = start < end ? entries.slice(start, end) : [];
+  const totalPages = Math.max(1, Math.ceil(total / limit));
+
+  return {
+    entries: paginated,
+    total,
+    page,
+    limit,
+    total_pages: totalPages,
   };
 }
 

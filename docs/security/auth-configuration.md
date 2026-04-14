@@ -107,8 +107,48 @@ Recommended settings in Supabase Auth:
 ## Security Notes
 
 - Backend audit logging is implemented across the Go domain services.
-- OpenFGA authorization is present in code but remains disabled unless configured with the required `OPENFGA_*` environment variables.
+- OpenFGA authorization is present in code and enabled in staging via shadow mode with the required `OPENFGA_*` environment variables.
 - The web auth flow should not be documented as a separate `apps/web` Next.js app; that surface was removed.
+
+## OpenFGA Shadow Mode Rollout
+
+The web-vite app supports three enforcement modes via `OPENFGA_ENFORCEMENT_MODE`:
+
+- `disabled` — skips all OpenFGA checks and always allows
+- `shadow` (default) — calls OpenFGA, logs all decisions, always allows at runtime
+- `enforce` — denies access when OpenFGA returns false
+
+### Staging Configuration
+
+Staging runs OpenFGA in **shadow mode**. The runtime reads these env vars from the `web-vite-env` secret in the `apps-staging` namespace:
+
+```bash
+OPENFGA_API_URL=https://openfga-auth.auth.svc.cluster.local:8080
+OPENFGA_STORE_ID=01KP6EDQ2TFVPJ70K81EB0EH0M
+OPENFGA_AUTHORIZATION_MODEL_ID=01KP6FG65C69GNAD8M4YW6KA58
+OPENFGA_API_TOKEN=<token>
+OPENFGA_ENFORCEMENT_MODE=shadow
+OPENFGA_REQUEST_TIMEOUT_MS=2500
+```
+
+### Observability
+
+In shadow mode every authorization check is logged with structured JSON:
+
+- `allowed` decisions go to stdout at `info` level
+- `denied` decisions (including `wouldDeny` shadow denials) go to stdout at `warn` level
+- Each log entry includes `userId`, `tenantId`, `action`, `relation`, `object`, `decision`, `mode`, `source`, and `durationMs`
+
+A lightweight in-memory counter tracks `totalChecks`, `allowed`, `denied`, `shadowDenied`, and `fallback` counts for runtime introspection.
+
+### Deployment
+
+The `web-vite-env` secret is managed by:
+
+1. `.github/workflows/sync-web-vite-env.yaml` — manual sync workflow
+2. `.github/workflows/deploy-web-vite-staging.yaml` — patched automatically on every staging deploy
+
+The tracked manifest at `infra/k8s/web-vite/base/secrets.yaml` documents the expected keys.
 
 ## Troubleshooting
 

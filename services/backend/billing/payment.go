@@ -115,6 +115,9 @@ func (s *Service) RecordPayment(ctx context.Context, req *CreatePaymentRequest) 
 	}
 
 	s.auditLog(ctx, "PAYMENT_RECORDED", "payment", payment.ID, nil, payment)
+	if s.logger != nil {
+		s.logger.LogDataWrite(ctx, "payment", payment.ID, payment)
+	}
 	return payment, nil
 }
 
@@ -223,7 +226,118 @@ func (s *Service) RefundPayment(ctx context.Context, id string, req *RefundReque
 	pay.Status = newStatus
 
 	s.auditLog(ctx, "PAYMENT_REFUNDED", "payment", payID, nil, pay)
+	if s.logger != nil {
+		s.logger.LogDataWrite(ctx, "payment", payID, pay)
+	}
 	return pay, nil
+}
+
+// GetPaymentLedger returns a chronological, immutable payment ledger for a tenant.
+// The ledger includes payment entries and synthesized refund entries.
+//
+//encore:api method=GET path=/billing/ledger
+func (s *Service) GetPaymentLedger(ctx context.Context, criteria *PaymentLedgerCriteria) (*PaymentLedgerResponse, error) {
+	tenantID, err := requireTenant(ctx)
+	if err != nil {
+		return nil, err
+	}
+
+	if criteria == nil {
+		criteria = &PaymentLedgerCriteria{Page: 1, Limit: 50}
+	}
+	if criteria.Limit <= 0 || criteria.Limit > 200 {
+		criteria.Limit = 50
+	}
+	if criteria.Page <= 0 {
+		criteria.Page = 1
+	}
+
+	query := `
+		SELECT id, tenant_id, invoice_id, patient_id, amount, method, transaction_id,
+			payment_date, status, refund_amount, refund_reason, notes, created_at, created_by
+		FROM payments WHERE tenant_id = $1
+		ORDER BY created_at ASC, id ASC
+	`
+	rows, err := s.db.Query(ctx, query, tenantID)
+	if err != nil {
+		return nil, fmt.Errorf("failed to query ledger: %w", err)
+	}
+	defer rows.Close()
+
+	var entries []LedgerEntry
+	var runningBalance int64
+	refundNS := uuid.MustParse("6ba7b810-9dad-11d1-80b4-00c04fd430c8")
+
+	for rows.Next() {
+		var p Payment
+		err := rows.Scan(
+			&p.ID, &p.TenantID, &p.InvoiceID, &p.PatientID, &p.Amount,
+			&p.Method, &p.TransactionID, &p.PaymentDate, &p.Status,
+			&p.RefundAmount, &p.RefundReason, &p.Notes, &p.CreatedAt, &p.CreatedBy,
+		)
+		if err != nil {
+			return nil, err
+		}
+
+		runningBalance += p.Amount
+		entries = append(entries, LedgerEntry{
+			ID:             p.ID,
+			Type:           LedgerEntryTypePayment,
+			Amount:         p.Amount,
+			Method:         p.Method,
+			InvoiceID:      p.InvoiceID,
+			PatientID:      p.PatientID,
+			CreatedBy:      p.CreatedBy,
+			CreatedAt:      p.CreatedAt,
+			Notes:          p.Notes,
+			RunningBalance: runningBalance,
+		})
+
+		if p.RefundAmount > 0 {
+			runningBalance -= p.RefundAmount
+			refundID := uuid.NewSHA1(refundNS, []byte(p.ID.String()+"-refund"))
+			entries = append(entries, LedgerEntry{
+				ID:             refundID,
+				Type:           LedgerEntryTypeRefund,
+				Amount:         p.RefundAmount,
+				Method:         p.Method,
+				InvoiceID:      p.InvoiceID,
+				PatientID:      p.PatientID,
+				CreatedBy:      p.CreatedBy,
+				CreatedAt:      p.CreatedAt,
+				Notes:          p.RefundReason,
+				RunningBalance: runningBalance,
+			})
+		}
+	}
+
+	// Apply pagination in-memory
+	total := len(entries)
+	start := (criteria.Page - 1) * criteria.Limit
+	end := start + criteria.Limit
+	if start > total {
+		start = total
+	}
+	if end > total {
+		end = total
+	}
+	var paginated []LedgerEntry
+	if start < end {
+		paginated = entries[start:end]
+	}
+
+	totalPages := total / criteria.Limit
+	if total%criteria.Limit > 0 {
+		totalPages++
+	}
+
+	return &PaymentLedgerResponse{
+		Data:       paginated,
+		Total:      total,
+		Page:       criteria.Page,
+		Limit:      criteria.Limit,
+		TotalPages: totalPages,
+	}, nil
 }
 
 // ListPayments returns a filtered, paginated list of payments.

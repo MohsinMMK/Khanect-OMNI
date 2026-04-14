@@ -15,15 +15,29 @@ import {
 } from "./middleware";
 import {
   fetchTenantBilling,
+  fetchPatientBillingSummary,
+  fetchPaymentLedger,
   recordPayment,
   type BillingListResult,
+  type PatientBillingSummaryResult,
+  type PaymentLedgerResult,
 } from "../server/billing-data";
 
 // Query key factory for billing
 export const billingKeys = {
   all: ["billing"] as const,
   list: () => [...billingKeys.all, "list"] as const,
+  patientSummary: (patientId: string) => [...billingKeys.all, "patient-summary", patientId] as const,
+  ledger: (page: number, limit: number) => [...billingKeys.all, "ledger", page, limit] as const,
 };
+
+// Query options for patient billing summary - used in provider patient detail
+export const patientBillingSummaryQueryOptions = (patientId: string) =>
+  queryOptions<PatientBillingSummaryResult>({
+    queryKey: billingKeys.patientSummary(patientId),
+    queryFn: () => getPatientBillingSummaryServerFn({ data: { patientId } }),
+    staleTime: 30_000,
+  });
 
 // Query options for billing list - used in loader and component
 export const billingListQueryOptions = queryOptions<BillingListResult>({
@@ -31,6 +45,14 @@ export const billingListQueryOptions = queryOptions<BillingListResult>({
   queryFn: () => listBillingServerFn(),
   staleTime: 30_000,
 });
+
+// Query options for payment ledger
+export const paymentLedgerQueryOptions = (page = 1, limit = 50) =>
+  queryOptions<PaymentLedgerResult>({
+    queryKey: billingKeys.ledger(page, limit),
+    queryFn: () => getPaymentLedgerServerFn({ data: { page, limit } }),
+    staleTime: 30_000,
+  });
 
 /**
  * Server function that returns billing records for the current tenant.
@@ -45,6 +67,45 @@ export const listBillingServerFn = createServerFn({ method: "GET" })
       userId: ctx.userId,
       role: ctx.role,
     });
+  });
+
+/**
+ * Server function that returns the payment ledger for the current tenant.
+ */
+export const getPaymentLedgerServerFn = createServerFn({ method: "GET" })
+  .middleware([jwtInterceptorMiddleware, tenantFunctionMiddleware])
+  .inputValidator((input: unknown) =>
+    v.parse(v.object({ page: v.optional(v.number()), limit: v.optional(v.number()) }), input)
+  )
+  .handler(async ({ context, data }): Promise<PaymentLedgerResult> => {
+    const ctx = context as TenantFunctionContext;
+    return fetchPaymentLedger(
+      {
+        tenantId: ctx.tenantId,
+        userId: ctx.userId,
+        role: ctx.role,
+      },
+      data.page,
+      data.limit
+    );
+  });
+
+/**
+ * Server function that returns a patient's billing summary.
+ */
+export const getPatientBillingSummaryServerFn = createServerFn({ method: "GET" })
+  .middleware([jwtInterceptorMiddleware, tenantFunctionMiddleware])
+  .inputValidator((input: unknown) => v.parse(v.object({ patientId: v.string() }), input))
+  .handler(async ({ context, data }): Promise<PatientBillingSummaryResult> => {
+    const ctx = context as TenantFunctionContext;
+    return fetchPatientBillingSummary(
+      {
+        tenantId: ctx.tenantId,
+        userId: ctx.userId,
+        role: ctx.role,
+      },
+      data.patientId
+    );
   });
 
 // Schema for payment input

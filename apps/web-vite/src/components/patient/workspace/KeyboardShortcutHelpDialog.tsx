@@ -10,6 +10,7 @@ const SHORTCUTS: Array<[string, string]> = [
   ['g v', 'Go to Vitals tab'],
   ['g n', 'Go to Notes tab'],
   ['g o', 'Go to Visits tab'],
+  ['g b', 'Go to Billing tab'],
   ['n', 'New note'],
   ['v', 'Record vitals'],
   ['Esc', 'Close modal'],

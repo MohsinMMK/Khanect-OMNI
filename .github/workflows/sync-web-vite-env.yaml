@@ -52,6 +52,12 @@ jobs:
           SUPABASE_ANON_KEY_B64=$(printf '%s' '${{ secrets.SUPABASE_ANON_KEY }}' | base64 | tr -d '\n')
           API_URL_B64=$(printf '%s' '${{ secrets.API_URL }}' | base64 | tr -d '\n')
           SITE_URL_B64=$(printf '%s' '${{ secrets.SITE_URL }}' | base64 | tr -d '\n')
+          OPENFGA_API_URL_B64=$(printf '%s' '${{ secrets.OPENFGA_API_URL }}' | base64 | tr -d '\n')
+          OPENFGA_STORE_ID_B64=$(printf '%s' '${{ secrets.OPENFGA_STORE_ID }}' | base64 | tr -d '\n')
+          OPENFGA_AUTHORIZATION_MODEL_ID_B64=$(printf '%s' '${{ secrets.OPENFGA_AUTHORIZATION_MODEL_ID }}' | base64 | tr -d '\n')
+          OPENFGA_API_TOKEN_B64=$(printf '%s' '${{ secrets.OPENFGA_API_TOKEN }}' | base64 | tr -d '\n')
+          OPENFGA_ENFORCEMENT_MODE_B64=$(printf '%s' '${{ secrets.OPENFGA_ENFORCEMENT_MODE }}' | base64 | tr -d '\n')
+          OPENFGA_REQUEST_TIMEOUT_MS_B64=$(printf '%s' '${{ secrets.OPENFGA_REQUEST_TIMEOUT_MS }}' | base64 | tr -d '\n')
           
           # Create or patch secret
           kubectl -n "$NAMESPACE" create secret generic web-vite-env \
@@ -59,6 +65,12 @@ jobs:
             --from-literal=SUPABASE_ANON_KEY='${{ secrets.SUPABASE_ANON_KEY }}' \
             --from-literal=API_URL='${{ secrets.API_URL }}' \
             --from-literal=SITE_URL='${{ secrets.SITE_URL }}' \
+            --from-literal=OPENFGA_API_URL='${{ secrets.OPENFGA_API_URL }}' \
+            --from-literal=OPENFGA_STORE_ID='${{ secrets.OPENFGA_STORE_ID }}' \
+            --from-literal=OPENFGA_AUTHORIZATION_MODEL_ID='${{ secrets.OPENFGA_AUTHORIZATION_MODEL_ID }}' \
+            --from-literal=OPENFGA_API_TOKEN='${{ secrets.OPENFGA_API_TOKEN }}' \
+            --from-literal=OPENFGA_ENFORCEMENT_MODE='${{ secrets.OPENFGA_ENFORCEMENT_MODE }}' \
+            --from-literal=OPENFGA_REQUEST_TIMEOUT_MS='${{ secrets.OPENFGA_REQUEST_TIMEOUT_MS }}' \
             --dry-run=client -o yaml | kubectl apply -f -
           
           echo "::notice::Synced environment to $NAMESPACE/web-vite-env"

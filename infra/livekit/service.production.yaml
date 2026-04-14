@@ -1,0 +1,37 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: livekit-lb
+  namespace: voice
+  annotations:
+    service.beta.kubernetes.io/do-loadbalancer-name: "livekit-voice-blr1"
+    service.beta.kubernetes.io/do-loadbalancer-region: "blr1"
+    service.beta.kubernetes.io/do-loadbalancer-size-unit: "2"
+    service.beta.kubernetes.io/do-loadbalancer-protocol: "tcp"
+spec:
+  type: LoadBalancer
+  externalTrafficPolicy: Local
+  selector:
+    app.kubernetes.io/name: livekit-server
+    app.kubernetes.io/instance: livekit
+  ports:
+    - port: 7880
+      targetPort: 7880
+      protocol: TCP
+      name: http
+    - port: 7881
+      targetPort: 7881
+      protocol: TCP
+      name: rtc-tcp
+    - port: 3478
+      targetPort: 3478
+      protocol: UDP
+      name: turn-udp
+    - port: 3478
+      targetPort: 3478
+      protocol: TCP
+      name: turn-tcp
+    - port: 6789
+      targetPort: 6789
+      protocol: TCP
+      name: metrics

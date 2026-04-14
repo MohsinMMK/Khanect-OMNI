@@ -5,6 +5,7 @@ import (
 	"os"
 	"time"
 
+	"backend/auditlog"
 	"backend/observability/agent"
 	"encore.dev/storage/sqldb"
 )
@@ -26,6 +27,7 @@ type Service struct {
 	livekitAgent        *LiveKitAgent
 	voiceSessionManager *VoiceSessionManager
 	auditWriter         AgentAuditWriter
+	auditLogger         *auditlog.Logger
 	startedAt           time.Time
 }
 
@@ -93,6 +95,7 @@ func initService() (*Service, error) {
 		livekitAgent:        livekitAgent,
 		voiceSessionManager: sessionManager,
 		auditWriter:         NewAgentAuditWriter(dbAgent),
+		auditLogger:         auditlog.NewLogger(dbAgent),
 		startedAt:           time.Now().UTC(),
 	}, nil
 }

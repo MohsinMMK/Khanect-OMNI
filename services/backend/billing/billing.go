@@ -197,6 +197,8 @@ func (inv *Invoice) Validate() error {
 // InvoiceItem represents a line item on an invoice.
 type InvoiceItem struct {
 	ID             string `json:"id"`
+	InvoiceID      string `json:"invoice_id"`
+	TenantID       string `json:"tenant_id"`
 	Description    string `json:"description"`
 	Quantity       int64  `json:"quantity"`        // fixed-point: quantity * 100
 	UnitPrice      int64  `json:"unit_price"`      // paisa
@@ -344,6 +346,41 @@ func CalculateGST(amountPaisa int64, rate GSTRate, interState bool) (cgst, sgst,
 	cgst = int64(math.Round(float64(amountPaisa) * rate.CGST / 100))
 	sgst = int64(math.Round(float64(amountPaisa) * rate.SGST / 100))
 	return cgst, sgst, 0, cgst + sgst
+}
+
+// ---- Ledger Types ----
+
+type LedgerEntryType string
+
+const (
+	LedgerEntryTypePayment LedgerEntryType = "payment"
+	LedgerEntryTypeRefund  LedgerEntryType = "refund"
+)
+
+type LedgerEntry struct {
+	ID             uuid.UUID       `json:"id"`
+	Type           LedgerEntryType `json:"type"`
+	Amount         int64           `json:"amount"` // paisa
+	Method         PaymentMethod   `json:"method"`
+	InvoiceID      uuid.UUID       `json:"invoice_id"`
+	PatientID      uuid.UUID       `json:"patient_id"`
+	CreatedBy      uuid.UUID       `json:"created_by"`
+	CreatedAt      time.Time       `json:"created_at"`
+	Notes          *string         `json:"notes,omitempty"`
+	RunningBalance int64           `json:"running_balance"` // paisa
+}
+
+type PaymentLedgerCriteria struct {
+	Page  int `json:"page"`
+	Limit int `json:"limit"`
+}
+
+type PaymentLedgerResponse struct {
+	Data       []LedgerEntry `json:"data"`
+	Total      int           `json:"total"`
+	Page       int           `json:"page"`
+	Limit      int           `json:"limit"`
+	TotalPages int           `json:"total_pages"`
 }
 
 // ---- Amount Conversion Helpers ----
@@ -552,6 +589,21 @@ type ClaimDocument struct {
 	FileURL      string    `json:"file_url"`
 	Description  *string   `json:"description,omitempty"`
 	UploadedAt   time.Time `json:"uploaded_at"`
+}
+
+type UploadClaimDocumentRequest struct {
+	FileName     string  `json:"file_name"`
+	DocumentType string  `json:"document_type"`
+	ContentType  string  `json:"content_type"`
+	Data         []byte  `json:"data"`
+	Description  *string `json:"description,omitempty"`
+}
+
+type InvoicePDFResponse struct {
+	FileURL     string     `json:"file_url"`
+	ContentType string     `json:"content_type"`
+	FileName    string     `json:"file_name"`
+	ExpiresAt   *time.Time `json:"expires_at,omitempty"`
 }
 
 // ---- Invoice Number Generation ----

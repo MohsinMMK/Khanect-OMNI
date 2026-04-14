@@ -7,6 +7,7 @@ import (
 	"net/http"
 	"time"
 
+	"backend/auditlog"
 	"github.com/google/uuid"
 	"github.com/livekit/protocol/auth"
 	"github.com/livekit/protocol/livekit"
@@ -17,6 +18,8 @@ import (
 type VoiceTokenRequest struct {
 	// Language hint from client (optional, e.g., "hi-IN", "en-IN")
 	Language string `json:"language,omitempty"`
+	// ConsentGiven confirms the user has consented to voice recording (DPDP)
+	ConsentGiven bool `json:"consent_given"`
 }
 
 // VoiceTokenResponse is returned to the client with connection details.
@@ -43,6 +46,8 @@ const (
 	AuthRequired VoiceAvailabilityCode = "AUTH_REQUIRED"
 	// RateLimited - Too many requests
 	RateLimited VoiceAvailabilityCode = "RATE_LIMITED"
+	// ConsentRequired - User consent for voice recording not provided
+	ConsentRequired VoiceAvailabilityCode = "CONSENT_REQUIRED"
 	// UnknownError - Unclassified error
 	UnknownError VoiceAvailabilityCode = "UNKNOWN_ERROR"
 )
@@ -178,6 +183,13 @@ func (s *Service) createVoiceToken(ctx context.Context, identity *Identity, req 
 			false).withHandoffOptions(standardHandoffOptions()), nil
 	}
 
+	// DPDP consent check
+	if req == nil || !req.ConsentGiven {
+		return nil, newVoiceError(ConsentRequired,
+			"Voice recording consent is required before starting a voice session.",
+			false), nil
+	}
+
 	sessionID := uuid.NewString()
 	roomName := generateRoomName(identity.TenantID, sessionID)
 
@@ -195,6 +207,21 @@ func (s *Service) createVoiceToken(ctx context.Context, identity *Identity, req 
 		return nil, newVoiceError(VoiceUnavailable,
 			"Unable to initialize voice session. Please try again or contact support.",
 			true).withRetryAfter(3).withHandoffOptions(standardHandoffOptions()), nil
+	}
+
+	// Record consent and write audit log
+	_ = s.voiceSessionManager.RecordConsent(ctx, session.SessionID, req.ConsentGiven, "voice_assistant")
+	if s.auditLogger != nil {
+		userID, _ := uuid.Parse(identity.UserID)
+		_ = s.auditLogger.Log(ctx, auditlog.Entry{
+			TenantID:     tenantID,
+			UserID:       userID,
+			Action:       "VOICE_CONSENT_GIVEN",
+			ResourceType: "voice_session",
+			ResourceID:   session.SessionID,
+			NewValues:    mustJSON(map[string]any{"consent_given": req.ConsentGiven, "consent_purpose": "voice_assistant"}),
+			CreatedAt:    time.Now().UTC(),
+		})
 	}
 
 	// Generate client token
@@ -229,4 +256,9 @@ func writeTokenError(w http.ResponseWriter, payload *VoiceErrorPayload, statusCo
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(statusCode)
 	json.NewEncoder(w).Encode(VoiceTokenErrorResponse{Error: *payload})
+}
+
+func mustJSON(v any) json.RawMessage {
+	b, _ := json.Marshal(v)
+	return b
 }

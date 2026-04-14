@@ -80,6 +80,9 @@ type VoiceSession struct {
 	ExpiresAt           time.Time       `json:"expires_at"`
 	CorrelationID       string          `json:"correlation_id"`
 	ClientInfo          json.RawMessage `json:"client_info,omitempty"`
+	ConsentGiven        bool            `json:"consent_given"`
+	ConsentRecordedAt   *time.Time      `json:"consent_recorded_at,omitempty"`
+	ConsentPurpose      *string         `json:"consent_purpose,omitempty"`
 	CreatedAt           time.Time       `json:"created_at"`
 	UpdatedAt           time.Time       `json:"updated_at"`
 }
@@ -344,6 +347,20 @@ func (m *VoiceSessionManager) SetLanguage(ctx context.Context, sessionID uuid.UU
 	return m.repo.UpdateVoiceSession(ctx, sessionID, updates)
 }
 
+// RecordConsent records DPDP consent for a voice session
+func (m *VoiceSessionManager) RecordConsent(ctx context.Context, sessionID uuid.UUID, given bool, purpose string) error {
+	now := time.Now().UTC()
+	updates := map[string]any{
+		"consent_given":       given,
+		"consent_recorded_at": now,
+		"consent_purpose":     purpose,
+		"updated_at":          now,
+		"last_activity_at":    now,
+		"expires_at":          now.Add(m.config.DefaultTimeout),
+	}
+	return m.repo.UpdateVoiceSession(ctx, sessionID, updates)
+}
+
 // CleanupSession marks a session as disconnected
 func (m *VoiceSessionManager) CleanupSession(ctx context.Context, sessionID uuid.UUID, reason string) error {
 	now := time.Now().UTC()
@@ -388,13 +405,15 @@ func (r *Repository) CreateVoiceSession(ctx context.Context, session *VoiceSessi
 			triage_result, triage_urgency, booking_id, emergency_flag,
 			context_history, turn_count, token_count, token_budget,
 			audio_format, sample_rate, connected_at, last_activity_at, expires_at,
-			correlation_id, client_info, created_at, updated_at
+			correlation_id, client_info, consent_given, consent_recorded_at, consent_purpose,
+			created_at, updated_at
 		) VALUES (
 			$1, $2, $3, $4, $5, $6, $7,
 			$8, $9, $10, $11,
 			$12, $13, $14, $15,
 			$16, $17, $18, $19, $20,
-			$21, $22, $23, $24
+			$21, $22, $23, $24, $25,
+			$26, $27
 		)
 	`
 
@@ -404,7 +423,8 @@ func (r *Repository) CreateVoiceSession(ctx context.Context, session *VoiceSessi
 		session.TriageResult, session.TriageUrgency, session.BookingID, session.EmergencyFlag,
 		contextHistoryJSON, session.TurnCount, session.TokenCount, session.TokenBudget,
 		session.AudioFormat, session.SampleRate, session.ConnectedAt, session.LastActivityAt, session.ExpiresAt,
-		session.CorrelationID, session.ClientInfo, session.CreatedAt, session.UpdatedAt,
+		session.CorrelationID, session.ClientInfo, session.ConsentGiven, session.ConsentRecordedAt, session.ConsentPurpose,
+		session.CreatedAt, session.UpdatedAt,
 	)
 	if err != nil {
 		return fmt.Errorf("create voice session: %w", err)
@@ -421,7 +441,8 @@ func (r *Repository) GetVoiceSessionBySessionID(ctx context.Context, sessionID u
 			emergency_flag, emergency_triggered_at, escalation_reason,
 			context_history, context_summary, turn_count, token_count, token_budget,
 			audio_format, sample_rate, connected_at, last_activity_at, disconnected_at, expires_at,
-			correlation_id, client_info, created_at, updated_at
+			correlation_id, client_info, consent_given, consent_recorded_at, consent_purpose,
+			created_at, updated_at
 		FROM voice_sessions
 		WHERE session_id = $1
 	`
@@ -487,7 +508,8 @@ func (r *Repository) ListActiveVoiceSessions(ctx context.Context, tenantID uuid.
 			emergency_flag, emergency_triggered_at, escalation_reason,
 			context_history, context_summary, turn_count, token_count, token_budget,
 			audio_format, sample_rate, connected_at, last_activity_at, disconnected_at, expires_at,
-			correlation_id, client_info, created_at, updated_at
+			correlation_id, client_info, consent_given, consent_recorded_at, consent_purpose,
+			created_at, updated_at
 		FROM voice_sessions
 		WHERE tenant_id = $1
 		  AND state NOT IN ('completed', 'disconnected', 'error')
@@ -528,6 +550,8 @@ func (r *Repository) scanVoiceSession(scanner interface{ Scan(dest ...any) error
 		contextSummary      sql.NullString
 		connectedAt         sql.NullTime
 		disconnectedAt      sql.NullTime
+		consentRecordedAt   sql.NullTime
+		consentPurpose      sql.NullString
 	)
 
 	contextHistoryJSON := json.RawMessage("[]")
@@ -541,7 +565,8 @@ func (r *Repository) scanVoiceSession(scanner interface{ Scan(dest ...any) error
 		&session.EmergencyFlag, &emergencyTriggeredAt, &escalationReason,
 		&contextHistoryJSON, &contextSummary, &session.TurnCount, &session.TokenCount, &session.TokenBudget,
 		&session.AudioFormat, &session.SampleRate, &connectedAt, &session.LastActivityAt, &disconnectedAt, &session.ExpiresAt,
-		&session.CorrelationID, &clientInfoJSON, &session.CreatedAt, &session.UpdatedAt,
+		&session.CorrelationID, &clientInfoJSON, &session.ConsentGiven, &consentRecordedAt, &consentPurpose,
+		&session.CreatedAt, &session.UpdatedAt,
 	)
 	if err != nil {
 		if err == sql.ErrNoRows {
@@ -589,6 +614,12 @@ func (r *Repository) scanVoiceSession(scanner interface{ Scan(dest ...any) error
 	}
 	if disconnectedAt.Valid {
 		session.DisconnectedAt = &disconnectedAt.Time
+	}
+	if consentRecordedAt.Valid {
+		session.ConsentRecordedAt = &consentRecordedAt.Time
+	}
+	if consentPurpose.Valid {
+		session.ConsentPurpose = &consentPurpose.String
 	}
 
 	// Parse JSON fields

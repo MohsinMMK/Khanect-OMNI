@@ -389,7 +389,7 @@ func TestCreateVoiceToken_NoLiveKitConfig(t *testing.T) {
 		UserID:   "patient-123",
 	}
 
-	response, voiceErr, internalErr := service.createVoiceToken(context.Background(), identity, nil)
+	response, voiceErr, internalErr := service.createVoiceToken(context.Background(), identity, &VoiceTokenRequest{ConsentGiven: true})
 
 	assert.Nil(t, response)
 	assert.Nil(t, internalErr)
@@ -413,7 +413,7 @@ func TestCreateVoiceToken_InvalidTenant(t *testing.T) {
 		UserID:   "patient-123",
 	}
 
-	response, voiceErr, internalErr := service.createVoiceToken(context.Background(), identity, nil)
+	response, voiceErr, internalErr := service.createVoiceToken(context.Background(), identity, &VoiceTokenRequest{ConsentGiven: true})
 
 	assert.Nil(t, response)
 	assert.Nil(t, internalErr)

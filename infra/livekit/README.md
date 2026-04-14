@@ -55,6 +55,10 @@ This directory contains Helm values and documentation for self-hosted LiveKit Se
 |------|---------|
 | `values.production.yaml` | Production LiveKit configuration (2+ replicas, autoscaling) |
 | `values.staging.yaml` | Staging configuration (single replica, debug logging) |
+| `service.production.yaml` | DigitalOcean LoadBalancer for production RTC/TURN ports |
+| `service.staging.yaml` | DigitalOcean LoadBalancer for staging RTC/TURN ports |
+| `ingress.production.yaml` | nginx ingress for production HTTPS/WSS signaling |
+| `ingress.staging.yaml` | nginx ingress for staging HTTPS/WSS signaling |
 
 ## Quick Start
 
@@ -74,22 +78,27 @@ helm repo add livekit https://helm.livekit.io
 helm repo update
 
 # Create namespace
-kubectl create namespace voice
+kubectl create namespace voice-staging
 
 # Create credentials secret
 kubectl create secret generic livekit-credentials \
   --from-literal=api-key="${LIVEKIT_API_KEY}" \
   --from-literal=api-secret="${LIVEKIT_API_SECRET}" \
-  -n voice
+  -n voice-staging
 
-# Install production LiveKit
-helm upgrade --install livekit livekit/livekit-server \
-  -f infra/livekit/values.production.yaml \
-  -n voice
+# Install staging LiveKit
+helm upgrade --install livekit-staging livekit/livekit-server \
+  -f infra/livekit/values.staging.yaml \
+  -n voice-staging
+
+# Apply supplemental LoadBalancer and Ingress manifests
+kubectl apply -f infra/livekit/service.staging.yaml
+kubectl apply -f infra/livekit/ingress.staging.yaml
 
 # Verify installation
-kubectl -n voice get pods
-kubectl -n voice get svc
+kubectl -n voice-staging get pods
+kubectl -n voice-staging get svc
+kubectl -n voice-staging get ingress
 ```
 
 ## Network Requirements

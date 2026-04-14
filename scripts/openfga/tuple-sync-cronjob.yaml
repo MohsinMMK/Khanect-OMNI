@@ -1,0 +1,98 @@
+# Deploy the ConfigMap before applying this CronJob:
+#   kubectl create configmap openfga-sync-script \
+#     --from-file=sync-tuples.mjs=scripts/openfga/sync-tuples.mjs \
+#     -n auth --dry-run=client -o yaml | kubectl apply -f -
+#
+# Required secrets:
+#   - openfga-runtime (key: OPENFGA_AUTHN_PRESHARED_KEYS) — optional API token
+#   - supabase-jwt (keys: SUPABASE_URL or NEXT_PUBLIC_SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY)
+
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: openfga-tuple-sync
+  namespace: auth
+  labels:
+    app.kubernetes.io/name: openfga-tuple-sync
+    app.kubernetes.io/part-of: auth
+    app.kubernetes.io/component: cronjob
+spec:
+  schedule: "0 */6 * * *"
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 2
+      ttlSecondsAfterFinished: 86400
+      template:
+        metadata:
+          labels:
+            app.kubernetes.io/name: openfga-tuple-sync
+            app.kubernetes.io/part-of: auth
+            app.kubernetes.io/component: cronjob
+        spec:
+          restartPolicy: OnFailure
+          containers:
+            - name: sync
+              image: node:22-alpine
+              workingDir: /tmp
+              command:
+                - sh
+                - -c
+                - |
+                  set -e
+                  npm init -y >/dev/null 2>&1
+                  npm install @supabase/supabase-js@2 --silent
+                  node /scripts/sync-tuples.mjs --apply
+              env:
+                - name: OPENFGA_API_URL
+                  value: "http://openfga.auth.svc.cluster.local:8080"
+                - name: OPENFGA_STORE_ID
+                  valueFrom:
+                    configMapKeyRef:
+                      name: openfga-model
+                      key: OPENFGA_STORE_ID
+                - name: OPENFGA_AUTHORIZATION_MODEL_ID
+                  valueFrom:
+                    configMapKeyRef:
+                      name: openfga-model
+                      key: OPENFGA_AUTHORIZATION_MODEL_ID
+                - name: OPENFGA_API_TOKEN
+                  valueFrom:
+                    secretKeyRef:
+                      name: openfga-runtime
+                      key: OPENFGA_AUTHN_PRESHARED_KEYS
+                      optional: true
+                - name: SUPABASE_URL
+                  valueFrom:
+                    secretKeyRef:
+                      name: supabase-jwt
+                      key: SUPABASE_URL
+                      optional: true
+                - name: NEXT_PUBLIC_SUPABASE_URL
+                  valueFrom:
+                    secretKeyRef:
+                      name: supabase-jwt
+                      key: NEXT_PUBLIC_SUPABASE_URL
+                      optional: true
+                - name: SUPABASE_SERVICE_ROLE_KEY
+                  valueFrom:
+                    secretKeyRef:
+                      name: supabase-jwt
+                      key: SUPABASE_SERVICE_ROLE_KEY
+              volumeMounts:
+                - name: scripts
+                  mountPath: /scripts
+              resources:
+                requests:
+                  cpu: 50m
+                  memory: 128Mi
+                limits:
+                  cpu: 250m
+                  memory: 256Mi
+          volumes:
+            - name: scripts
+              configMap:
+                name: openfga-sync-script
+                defaultMode: 0755

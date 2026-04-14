@@ -16,6 +16,7 @@ import {
   Calendar,
   ChartBar,
   ClipboardText,
+  CurrencyInr,
   Heartbeat,
   Note,
   Pill,
@@ -87,6 +88,10 @@ export function PatientCommandPalette({
           <CommandItem onSelect={() => run(() => onGoTab("visits"))}>
             <ClipboardText className="mr-2 size-4" />
             Visits &amp; Orders
+          </CommandItem>
+          <CommandItem onSelect={() => run(() => onGoTab("billing"))}>
+            <CurrencyInr className="mr-2 size-4" />
+            Billing
           </CommandItem>
         </CommandGroup>
 

@@ -18,6 +18,7 @@ const (
 	ReportTypeValuation         ReportType = "valuation"
 	ReportTypeStockMovement     ReportType = "stock_movement"
 	ReportTypeCategoryBreakdown ReportType = "category_breakdown"
+	ReportTypeBillingSummary    ReportType = "billing_summary"
 )
 
 // ReportFormat represents export formats.
@@ -34,7 +35,8 @@ const (
 func IsValidReportType(s string) bool {
 	switch ReportType(s) {
 	case ReportTypeInventorySummary, ReportTypeLowStock, ReportTypeUsage,
-		ReportTypeValuation, ReportTypeStockMovement, ReportTypeCategoryBreakdown:
+		ReportTypeValuation, ReportTypeStockMovement, ReportTypeCategoryBreakdown,
+		ReportTypeBillingSummary:
 		return true
 	}
 	return false

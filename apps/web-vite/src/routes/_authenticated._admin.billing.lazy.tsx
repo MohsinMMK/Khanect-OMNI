@@ -11,7 +11,9 @@ import {
   billingListQueryOptions,
   billingKeys,
   recordPaymentServerFn,
+  paymentLedgerQueryOptions,
 } from "../lib/server-fns/billing";
+import { PaymentLedgerTable } from "../components/billing/PaymentLedgerTable";
 
 export const Route = createLazyFileRoute("/_authenticated/_admin/billing")({
   component: BillingPage,
@@ -115,11 +117,7 @@ function BillingPage() {
         </TabsContent>
 
         <TabsContent value="payments" className="mt-6">
-          <div className="flex flex-col items-center justify-center py-16 text-center">
-            <p className="text-muted-foreground">
-              Payment history will be displayed here.
-            </p>
-          </div>
+          <PaymentLedgerTab />
         </TabsContent>
       </Tabs>
 
@@ -134,5 +132,34 @@ function BillingPage() {
         onPaymentComplete={handlePaymentComplete}
       />
     </div>
+  );
+}
+
+function PaymentLedgerTab() {
+  const { data, isLoading, error } = useQuery({
+    ...paymentLedgerQueryOptions(1, 100),
+    enabled: typeof window !== "undefined",
+  });
+
+  const handleExport = () => {
+    // Placeholder: can be wired to ExportBillingReport endpoint
+    console.log("Export payment ledger requested");
+    window.open("/billing/reports/export?from_date=2024-01-01&to_date=2024-12-31&format=xlsx", "_blank");
+  };
+
+  if (error) {
+    return (
+      <div className="flex flex-col items-center justify-center py-16 text-center">
+        <p className="text-destructive">Failed to load payment ledger.</p>
+      </div>
+    );
+  }
+
+  return (
+    <PaymentLedgerTable
+      entries={data?.entries || []}
+      isLoading={isLoading}
+      onExport={handleExport}
+    />
   );
 }

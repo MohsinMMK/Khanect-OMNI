@@ -50,6 +50,10 @@ export async function checkAuthorization(
     isAssignedProvider: options.isAssignedProvider,
   };
 
+  // Build tuples upfront so they can be logged even on fallback paths
+  const tupleKey = buildCheckTuple(input.action, input);
+  const contextualTuples = buildContextualTuples(input);
+
   // Disabled mode: skip all checks
   if (mode === "disabled") {
     const decision: AuthorizationDecision = {
@@ -58,7 +62,10 @@ export async function checkAuthorization(
       source: "fallback",
       reason: "openfga_disabled",
     };
-    await logAuthorizationDecision(input, decision, { durationMs: Date.now() - startTime });
+    await logAuthorizationDecision(input, decision, {
+      durationMs: Date.now() - startTime,
+      tupleKey,
+    });
     return decision;
   }
 
@@ -71,7 +78,10 @@ export async function checkAuthorization(
         source: "fallback",
         reason: "openfga_not_configured",
       };
-      await logAuthorizationDecision(input, decision, { durationMs: Date.now() - startTime });
+      await logAuthorizationDecision(input, decision, {
+        durationMs: Date.now() - startTime,
+        tupleKey,
+      });
       return decision;
     }
 
@@ -81,13 +91,12 @@ export async function checkAuthorization(
       source: "fallback",
       reason: "openfga_not_configured",
     };
-    await logAuthorizationDecision(input, decision, { durationMs: Date.now() - startTime });
+    await logAuthorizationDecision(input, decision, {
+      durationMs: Date.now() - startTime,
+      tupleKey,
+    });
     return decision;
   }
-
-  // Build tuples for the check
-  const tupleKey = buildCheckTuple(input.action, input);
-  const contextualTuples = buildContextualTuples(input);
 
   try {
     // Perform OpenFGA check
@@ -116,6 +125,7 @@ export async function checkAuthorization(
       await logAuthorizationDecision(input, decision, {
         wouldDeny: true,
         durationMs: Date.now() - startTime,
+        tupleKey,
       });
       return decision;
     }
@@ -127,7 +137,10 @@ export async function checkAuthorization(
       source: "openfga",
       ...(isAllowed ? {} : { reason: "openfga_denied" }),
     };
-    await logAuthorizationDecision(input, decision, { durationMs: Date.now() - startTime });
+    await logAuthorizationDecision(input, decision, {
+      durationMs: Date.now() - startTime,
+      tupleKey,
+    });
     return decision;
   } catch (error) {
     // Error handling based on mode
@@ -140,7 +153,10 @@ export async function checkAuthorization(
         source: "openfga",
         reason: errorMessage,
       };
-      await logAuthorizationDecision(input, decision, { durationMs: Date.now() - startTime });
+      await logAuthorizationDecision(input, decision, {
+        durationMs: Date.now() - startTime,
+        tupleKey,
+      });
       return decision;
     }
 
@@ -151,7 +167,10 @@ export async function checkAuthorization(
       source: "fallback",
       reason: errorMessage,
     };
-    await logAuthorizationDecision(input, decision, { durationMs: Date.now() - startTime });
+    await logAuthorizationDecision(input, decision, {
+      durationMs: Date.now() - startTime,
+      tupleKey,
+    });
     return decision;
   }
 }

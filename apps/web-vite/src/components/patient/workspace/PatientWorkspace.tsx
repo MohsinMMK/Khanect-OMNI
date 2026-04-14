@@ -17,6 +17,7 @@ import { ClinicalTab } from "../tabs/ClinicalTab";
 import { VitalsTab } from "../tabs/VitalsTab";
 import { NotesTab } from "../tabs/NotesTab";
 import { VisitsOrdersTab } from "../tabs/VisitsOrdersTab";
+import { BillingTab } from "../tabs/BillingTab";
 import { RecordVitalsDialog } from "../modals/RecordVitalsDialog";
 import { NewClinicalNoteDialog } from "../modals/NewClinicalNoteDialog";
 import { AddDiagnosisDialog } from "../modals/AddDiagnosisDialog";
@@ -25,17 +26,19 @@ import { EditPatientDialog } from "../modals/EditPatientDialog";
 import { UploadDocumentDialog } from "../modals/UploadDocumentDialog";
 import { NewAppointmentDialog } from "../modals/NewAppointmentDialog";
 import type { DataLayerRuntime } from "@khanect/data-layer";
+import type { PatientBillingSummaryResult } from "../../../lib/server/billing-data";
 
-export type WorkspaceTab = "summary" | "clinical" | "vitals" | "notes" | "visits";
+export type WorkspaceTab = "summary" | "clinical" | "vitals" | "notes" | "visits" | "billing";
 
 interface PatientWorkspaceProps {
   record: PatientRecordDetail;
   medications: PatientMedication[];
+  billingSummary?: PatientBillingSummaryResult | null;
   runtime: DataLayerRuntime;
   currentUserId?: string | null;
 }
 
-export function PatientWorkspace({ record, medications, runtime, currentUserId }: PatientWorkspaceProps) {
+export function PatientWorkspace({ record, medications, billingSummary, runtime, currentUserId }: PatientWorkspaceProps) {
   const navigate = useNavigate();
   const [activeTab, setActiveTab] = useState<WorkspaceTab>("summary");
   const [paletteOpen, setPaletteOpen] = useState(false);
@@ -111,6 +114,7 @@ export function PatientWorkspace({ record, medications, runtime, currentUserId }
               <TabsTrigger value="vitals">Vitals</TabsTrigger>
               <TabsTrigger value="notes">Notes</TabsTrigger>
               <TabsTrigger value="visits">Visits &amp; Orders</TabsTrigger>
+              <TabsTrigger value="billing">Billing</TabsTrigger>
             </TabsList>
 
             <TabsContent value="summary" className="mt-0 motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-1 motion-safe:duration-200">
@@ -142,6 +146,9 @@ export function PatientWorkspace({ record, medications, runtime, currentUserId }
             </TabsContent>
             <TabsContent value="visits" className="mt-0 motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-1 motion-safe:duration-200">
               <VisitsOrdersTab record={record} />
+            </TabsContent>
+            <TabsContent value="billing" className="mt-0 motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-1 motion-safe:duration-200">
+              <BillingTab data={billingSummary} />
             </TabsContent>
           </Tabs>
         </main>

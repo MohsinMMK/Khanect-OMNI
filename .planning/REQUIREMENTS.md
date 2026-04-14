@@ -9,38 +9,38 @@
 ### Security & Authorization (AUTH)
 
 - [ ] **AUTH-01**: Deploy OpenFGA server on DOKS BLR1 with the existing authorization model
-- [ ] **AUTH-02**: Implement tuple backfill job for all existing tenants, users, and roles
-- [ ] **AUTH-03**: Enable OpenFGA shadow mode on staging for 1–2 weeks with observability and logging
+- [x] **AUTH-02**: Implement tuple backfill job for all existing tenants, users, and roles
+- [x] **AUTH-03**: Enable OpenFGA shadow mode on staging for 1–2 weeks with observability and logging
 - [ ] **AUTH-04**: Promote OpenFGA from shadow to enforce mode in production
 - [ ] **AUTH-05**: Add break-glass emergency access mechanism for critical outages
 - [ ] **AUTH-06**: Cache authorization decisions and add circuit breakers to prevent latency spikes
 
 ### Billing & Reports (BILL)
 
-- [ ] **BILL-01**: Implement GST-compliant invoice PDF generation (Gotenberg 8 or fpdf fallback)
-- [ ] **BILL-02**: Unstub claim document upload with quarantine scanning and tracking
-- [ ] **BILL-03**: Build patient billing summary UI in web dashboard
-- [ ] **BILL-04**: Implement payment ledger with immutable audit trail
-- [ ] **BILL-05**: Build scheduled reports with Encore cron and email delivery
-- [ ] **BILL-06**: Add `.xlsx` export capability for financial/operational reports
+- [x] **BILL-01**: Implement GST-compliant invoice PDF generation (Gotenberg 8 or fpdf fallback)
+- [x] **BILL-02**: Unstub claim document upload with quarantine scanning and tracking
+- [x] **BILL-03**: Build patient billing summary UI in web dashboard
+- [x] **BILL-04**: Implement payment ledger with immutable audit trail
+- [x] **BILL-05**: Build scheduled reports with Encore cron and email delivery
+- [x] **BILL-06**: Add `.xlsx` export capability for financial/operational reports
 
 ### Voice Pilot (VOICE)
 
-- [ ] **VOICE-01**: Provision LiveKit on DOKS BLR1 for DPDP-compliant voice infrastructure
-- [ ] **VOICE-02**: Expose missing Encore endpoints: `/api/ai/livekit/token` and `/api/ai/livekit/session/end`
+- [x] **VOICE-01**: Provision LiveKit on DOKS BLR1 for DPDP-compliant voice infrastructure
+- [x] **VOICE-02**: Expose missing Encore endpoints: `/api/ai/livekit/token` and `/api/ai/livekit/session/end`
 - [ ] **VOICE-03**: Implement P0 emergency keyword detection with automatic human handoff
 - [ ] **VOICE-04**: Conduct physical device testing on Android/iOS via `expo-dev-client`
-- [ ] **VOICE-05**: Add latency monitoring and circuit breakers for STT/LLM/TTS pipeline
-- [ ] **VOICE-06**: Collect explicit DPDP consent before voice recording begins
+- [x] **VOICE-05**: Add latency monitoring and circuit breakers for STT/LLM/TTS pipeline
+- [x] **VOICE-06**: Collect explicit DPDP consent before voice recording begins
 
 ### Mobile Clinical Workspace (MOB)
 
 - [ ] **MOB-01**: Build bedside vitals charting in staff mobile app
 - [ ] **MOB-02**: Add clinical notes (SOAP) creation and editing with 24h server-side edit window
 - [ ] **MOB-03**: Implement diagnoses and medication administration record (MAR) views
-- [ ] **MOB-04**: Extend WatermelonDB schema and sync for offline clinical data
-- [ ] **MOB-05**: Add server-side permission re-validation for every synced mutation
-- [ ] **MOB-06**: Add `expo-document-picker` for secure in-app document/photo capture
+- [x] **MOB-04**: Extend WatermelonDB schema and sync for offline clinical data
+- [x] **MOB-05**: Add server-side permission re-validation for every synced mutation
+- [x] **MOB-06**: Add `expo-document-picker` for secure in-app document/photo capture
 
 ---
 

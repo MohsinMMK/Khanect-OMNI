@@ -7,7 +7,7 @@
  * about Start's `createServerFn` API.
  */
 
-import type { DataLayerRuntime, ScheduleWindowResult } from "@khanect/data-layer";
+import type { DataLayerRuntime, ScheduleWindowResult, BillingSummary } from "@khanect/data-layer";
 import type {
   TenantSession,
   ScheduleFormOptions,
@@ -76,7 +76,7 @@ import {
   uploadPatientDocumentServerFn,
 } from "../server-fns/patients";
 import { listStaffServerFn } from "../server-fns/staff";
-import { listBillingServerFn } from "../server-fns/billing";
+import { listBillingServerFn, getPatientBillingSummaryServerFn } from "../server-fns/billing";
 import { listComplianceServerFn } from "../server-fns/compliance";
 import { listDocumentsServerFn } from "../server-fns/documents";
 import { getDashboardStatsServerFn } from "../server-fns/statistics";
@@ -239,8 +239,29 @@ export function createWebRuntime(): DataLayerRuntime {
           createdAt: invoice.created_at,
         }));
       },
-      async summary() {
-        throw new Error("[runtime] Billing summary server function is not yet implemented");
+      async summary(patientId: string): Promise<BillingSummary> {
+        const result = await getPatientBillingSummaryServerFn({ data: { patientId } });
+        return {
+          patient_id: patientId,
+          display_name: "",
+          current_balance: result.balanceDue,
+          total_invoiced: result.totalInvoiced,
+          total_paid: result.totalPaid,
+          invoices: result.invoices.map((inv) => ({
+            id: inv.id,
+            invoice_number: inv.invoice_number,
+            invoice_date: inv.invoice_date,
+            due_date: inv.due_date,
+            total_amount: inv.total_amount,
+            amount_paid: inv.amount_paid,
+            balance_due: inv.balance_due,
+            status: inv.status as BillingSummary["invoices"][number]["status"],
+            currency: inv.currency,
+          })),
+          payments: [],
+          summary: "",
+          disclaimer: "",
+        };
       },
     },
     compliance: {

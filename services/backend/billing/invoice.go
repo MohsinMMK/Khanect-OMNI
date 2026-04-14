@@ -5,6 +5,7 @@ import (
 	"context"
 	"database/sql"
 	"fmt"
+	"strings"
 	"time"
 
 	"encore.dev/beta/errs"
@@ -354,13 +355,65 @@ func (s *Service) SendInvoice(ctx context.Context, id string, req *SendInvoiceRe
 	return &updated, nil
 }
 
-// GetInvoicePDF generates invoice PDF.
-// TODO(Billing-v2): Implement PDF generation using gotenberg or similar.
-// Currently returns error as intentional scaffolding.
+// GetInvoicePDF generates an invoice PDF via Gotenberg and uploads it to Supabase Storage.
 //
 //encore:api method=GET path=/billing/invoices/:id/pdf
-func (s *Service) GetInvoicePDF(ctx context.Context, id string) (*Invoice, error) {
-	return nil, fmt.Errorf("PDF generation not yet implemented (see TODO Billing-v2)")
+func (s *Service) GetInvoicePDF(ctx context.Context, id string) (*InvoicePDFResponse, error) {
+	tenantID, err := requireTenant(ctx)
+	if err != nil {
+		return nil, err
+	}
+
+	invID, err := uuid.Parse(id)
+	if err != nil {
+		return nil, &errs.Error{Code: errs.InvalidArgument, Message: "invalid invoice ID"}
+	}
+
+	inv, err := s.getInvoiceByID(ctx, tenantID, invID)
+	if err != nil {
+		if err == sql.ErrNoRows {
+			return nil, &errs.Error{Code: errs.NotFound, Message: "invoice not found"}
+		}
+		return nil, err
+	}
+
+	if s.gotenberg == nil {
+		return nil, &errs.Error{Code: errs.FailedPrecondition, Message: "PDF generation not configured"}
+	}
+	if s.storage == nil {
+		return nil, &errs.Error{Code: errs.FailedPrecondition, Message: "storage not configured"}
+	}
+
+	items, err := s.getInvoiceItems(ctx, tenantID, invID)
+	if err != nil {
+		return nil, fmt.Errorf("failed to load invoice items: %w", err)
+	}
+
+	html := buildInvoiceHTML(inv, items)
+	pdfData, err := s.gotenberg.ConvertHTML(ctx, html)
+	if err != nil {
+		return nil, fmt.Errorf("failed to generate PDF: %w", err)
+	}
+
+	bucket := "invoice-pdfs"
+	storagePath := fmt.Sprintf("%s/%s.pdf", tenantID.String(), invID.String())
+
+	if err := s.storage.UploadFile(ctx, bucket, storagePath, pdfData, "application/pdf"); err != nil {
+		return nil, fmt.Errorf("failed to upload PDF: %w", err)
+	}
+
+	fileURL, err := s.storage.CreateSignedURL(ctx, bucket, storagePath, 3600)
+	if err != nil {
+		return nil, fmt.Errorf("failed to generate download URL: %w", err)
+	}
+
+	expiresAt := time.Now().Add(time.Hour)
+	return &InvoicePDFResponse{
+		FileURL:     fileURL,
+		ContentType: "application/pdf",
+		FileName:    fmt.Sprintf("%s.pdf", inv.InvoiceNumber),
+		ExpiresAt:   &expiresAt,
+	}, nil
 }
 
 // ListInvoices returns a filtered, paginated list of invoices.
@@ -471,4 +524,84 @@ func (s *Service) ListInvoices(ctx context.Context, criteria *InvoiceListCriteri
 		Limit:      criteria.Limit,
 		TotalPages: totalPages,
 	}, nil
+}
+
+func (s *Service) getInvoiceItems(ctx context.Context, tenantID, invID uuid.UUID) ([]InvoiceItem, error) {
+	query := `
+		SELECT id, invoice_id, tenant_id, description, quantity, unit_price,
+			tax_percent, tax_amount, discount_amount, total
+		FROM invoice_items WHERE invoice_id = $1 AND tenant_id = $2
+	`
+	rows, err := s.db.Query(ctx, query, invID, tenantID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+
+	var items []InvoiceItem
+	for rows.Next() {
+		var item InvoiceItem
+		err := rows.Scan(
+			&item.ID, &item.InvoiceID, &item.TenantID, &item.Description,
+			&item.Quantity, &item.UnitPrice, &item.TaxPercent, &item.TaxAmount,
+			&item.DiscountAmount, &item.Total,
+		)
+		if err != nil {
+			return nil, err
+		}
+		items = append(items, item)
+	}
+	return items, nil
+}
+
+func buildInvoiceHTML(inv *Invoice, items []InvoiceItem) string {
+	var sb strings.Builder
+	sb.WriteString(`<!DOCTYPE html>
+<html>
+<head>
+	<meta charset="UTF-8">
+	<title>Invoice ` + inv.InvoiceNumber + `</title>
+	<style>
+		body { font-family: Arial, sans-serif; margin: 40px; }
+		h1 { color: #333; }
+		table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+		th, td { border: 1px solid #ddd; padding: 12px; text-align: left; }
+		th { background-color: #f4f4f4; }
+		.total { font-weight: bold; }
+	</style>
+</head>
+<body>
+	<h1>Invoice ` + inv.InvoiceNumber + `</h1>
+	<p>Date: ` + inv.InvoiceDate + `</p>
+	<p>Due Date: ` + inv.DueDate + `</p>
+	<table>
+		<tr><th>Description</th><th>Qty</th><th>Unit Price</th><th>Tax</th><th>Total</th></tr>`)
+
+	for _, item := range items {
+		qty := float64(item.Quantity) / 100
+		price := float64(item.UnitPrice) / 100
+		tax := float64(item.TaxAmount) / 100
+		total := float64(item.Total) / 100
+		sb.WriteString(fmt.Sprintf(
+			`<tr><td>%s</td><td>%.2f</td><td>%.2f</td><td>%.2f</td><td>%.2f</td></tr>`,
+			item.Description, qty, price, tax, total,
+		))
+	}
+
+	sb.WriteString(fmt.Sprintf(`</table>
+	<p class="total">Subtotal: %.2f INR</p>
+	<p class="total">Tax: %.2f INR</p>
+	<p class="total">Discount: %.2f INR</p>
+	<p class="total">Total: %.2f INR</p>
+	<p class="total">Balance Due: %.2f INR</p>
+</body>
+</html>`,
+		float64(inv.Subtotal)/100,
+		float64(inv.TaxAmount)/100,
+		float64(inv.DiscountAmount)/100,
+		float64(inv.TotalAmount)/100,
+		float64(inv.BalanceDue)/100,
+	))
+
+	return sb.String()
 }

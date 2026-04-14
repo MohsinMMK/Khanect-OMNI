@@ -1,7 +1,7 @@
 import { appSchema, tableSchema } from '@nozbe/watermelondb';
 
 export const staffDbSchema = appSchema({
-  version: 1,
+  version: 2,
   tables: [
     tableSchema({
       name: 'tasks',
@@ -58,6 +58,78 @@ export const staffDbSchema = appSchema({
         { name: 'next_attempt_at', type: 'string', isOptional: true, isIndexed: true },
         { name: 'created_at_iso', type: 'string', isIndexed: true },
         { name: 'updated_at_iso', type: 'string' },
+      ],
+    }),
+    tableSchema({
+      name: 'patients',
+      columns: [
+        { name: 'tenant_id', type: 'string', isIndexed: true },
+        { name: 'remote_id', type: 'string', isIndexed: true },
+        { name: 'name', type: 'string' },
+        { name: 'date_of_birth', type: 'string', isOptional: true },
+        { name: 'gender', type: 'string', isOptional: true },
+        { name: 'phone', type: 'string', isOptional: true },
+        { name: 'email', type: 'string', isOptional: true },
+        { name: 'address', type: 'string', isOptional: true },
+        { name: 'blood_group', type: 'string', isOptional: true },
+        { name: 'allergies', type: 'string', isOptional: true },
+        { name: 'created_at_iso', type: 'string' },
+        { name: 'updated_at_iso', type: 'string' },
+      ],
+    }),
+    tableSchema({
+      name: 'vitals',
+      columns: [
+        { name: 'tenant_id', type: 'string', isIndexed: true },
+        { name: 'patient_id', type: 'string', isIndexed: true },
+        { name: 'recorded_by', type: 'string', isIndexed: true },
+        { name: 'temperature', type: 'number', isOptional: true },
+        { name: 'blood_pressure', type: 'string', isOptional: true },
+        { name: 'pulse', type: 'number', isOptional: true },
+        { name: 'respiratory_rate', type: 'number', isOptional: true },
+        { name: 'spo2', type: 'number', isOptional: true },
+        { name: 'weight_kg', type: 'number', isOptional: true },
+        { name: 'height_cm', type: 'number', isOptional: true },
+        { name: 'recorded_at', type: 'string', isIndexed: true },
+        { name: 'created_at_iso', type: 'string' },
+      ],
+    }),
+    tableSchema({
+      name: 'clinical_notes',
+      columns: [
+        { name: 'tenant_id', type: 'string', isIndexed: true },
+        { name: 'patient_id', type: 'string', isIndexed: true },
+        { name: 'authored_by', type: 'string', isIndexed: true },
+        { name: 'note_type', type: 'string', isIndexed: true },
+        { name: 'content', type: 'string' },
+        { name: 'edited_at', type: 'string', isOptional: true },
+        { name: 'created_at_iso', type: 'string' },
+      ],
+    }),
+    tableSchema({
+      name: 'diagnoses',
+      columns: [
+        { name: 'tenant_id', type: 'string', isIndexed: true },
+        { name: 'patient_id', type: 'string', isIndexed: true },
+        { name: 'diagnosed_by', type: 'string', isIndexed: true },
+        { name: 'icd10_code', type: 'string', isIndexed: true },
+        { name: 'description', type: 'string', isOptional: true },
+        { name: 'diagnosed_at', type: 'string', isIndexed: true },
+        { name: 'created_at_iso', type: 'string' },
+      ],
+    }),
+    tableSchema({
+      name: 'medications',
+      columns: [
+        { name: 'tenant_id', type: 'string', isIndexed: true },
+        { name: 'patient_id', type: 'string', isIndexed: true },
+        { name: 'prescribed_by', type: 'string', isIndexed: true },
+        { name: 'name', type: 'string' },
+        { name: 'dosage', type: 'string', isOptional: true },
+        { name: 'frequency', type: 'string', isOptional: true },
+        { name: 'duration_days', type: 'number', isOptional: true },
+        { name: 'prescribed_at', type: 'string', isIndexed: true },
+        { name: 'created_at_iso', type: 'string' },
       ],
     }),
   ],
