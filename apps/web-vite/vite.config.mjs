@@ -88,6 +88,10 @@ export default defineConfig(({ mode }) => {
     ],
     resolve: {
       extensions: [".mts", ".ts", ".tsx", ".mjs", ".js", ".jsx", ".json"],
+      extensionAlias: {
+        ".js": [".ts", ".tsx", ".js"],
+        ".mjs": [".mts", ".mjs"],
+      },
       alias: [
         { find: /^@\/(.*)$/, replacement: `${resolve(__dirname, "./src")}/$1` },
         {
