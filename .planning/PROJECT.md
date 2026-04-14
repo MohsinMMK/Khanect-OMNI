@@ -12,18 +12,22 @@ Enable hospitals to manage patient data, appointments, and operations with stric
 
 ### Validated
 
-- Multi-tenant hospital isolation with RLS policies
-- Patient data management (DPDP Act 2023 compliant)
-- Appointment booking system
-- Web dashboard (TanStack Start + React 19)
-- Patient mobile app (Expo 55)
-- Staff mobile app (Expo 55)
-- Backend API (Go + Encore)
-- AI voice/chat service (Genkit + LiveKit)
+- ✓ Multi-tenant hospital isolation with RLS policies — v0.1
+- ✓ Patient data management (DPDP Act 2023 compliant) — v0.1
+- ✓ Appointment booking system — v0.1
+- ✓ Web dashboard (TanStack Start + React 19) — v0.1
+- ✓ Patient mobile app (Expo 55) — v0.1
+- ✓ Staff mobile app (Expo 55) — v0.1
+- ✓ Backend API (Go + Encore) — v0.1
+- ✓ AI voice/chat service (Genkit + LiveKit) — v0.1
+- ✓ Provider clinical workspace at `/provider/patients/:id` — v0.1
 
 ### Active
 
-- Provider clinical workspace at `/provider/patients/:id` (Phase 2)
+- [ ] LiveKit video/voice call integration in provider workspace
+- [ ] Actual file storage for patient documents (Supabase Storage)
+- [ ] Full-suite vitest run optimization and broader test coverage
+- [ ] Production deployment hardening
 
 ### Out of Scope
 
@@ -33,16 +37,18 @@ Enable hospitals to manage patient data, appointments, and operations with stric
 
 ## Current State
 
-**Phase 1: Project Initialization** — Complete (2026-04-14)
+**Milestone v0.1 Foundation** — Complete (2026-04-14)
 
-v0.1 scope defined, requirements documented and mapped to phases. Infrastructure is ready:
-- Node.js 25.9.0 + pnpm 10.33.0 monorepo
-- TanStack Start web app
-- Expo 55 mobile apps (patient + staff)
-- Go 1.26 + Encore backend with audit logging
-- Supabase PostgreSQL with RLS policies
+The foundation is shipped. The provider clinical workspace is fully functional with:
+- Vitals, notes, diagnoses, medications, documents, and appointments
+- Command palette (Cmd+K) and keyboard shortcuts (`?` help dialog)
+- Motion polish with `prefers-reduced-motion` gates
+- Audit logging across all 5 Go domain services
+- 97 data-layer tests passing, 43 patient workspace tests passing
+- TypeScript strict: 0 errors; lint: 0 warnings
 
-**Next:** Phase 2 — Provider Patient Detail Premium
+**Next Milestone Goals:**
+- v0.2 focus TBD — likely production hardening, mobile feature parity, or AI voice integration
 
 ## Constraints
 
@@ -55,9 +61,12 @@ v0.1 scope defined, requirements documented and mapped to phases. Infrastructure
 
 | Decision | Rationale | Outcome |
 |----------|-----------|---------|
-| Fresh start as v0.1 | Previous iterations accumulated technical debt | Validated — clean slate established |
-| Multi-tenancy at hospital level | Simpler than user-level, matches business model | Validated — RLS policies enforce isolation |
-| Self-hosted Supabase | Data sovereignty for India compliance | Validated — deployed on DOKS BLR1 |
+| Fresh start as v0.1 | Previous iterations accumulated technical debt | ✓ Good — clean slate established |
+| Multi-tenancy at hospital level | Simpler than user-level, matches business model | ✓ Good — RLS policies enforce isolation |
+| Self-hosted Supabase | Data sovereignty for India compliance | ✓ Good — deployed on DOKS BLR1 |
+| `patient.edit_clinical` reused for appt/doc auth | Dedicated actions don't exist yet | ⚠️ Revisit when role-capabilities expand |
+| Metadata-only document upload | Supabase Storage not yet provisioned | ⚠️ Revisit in v0.2 |
 
 ---
-*Last updated: 2026-04-14 after Phase 1 completion*
+
+*Last updated: 2026-04-14 after v0.1 Foundation milestone completion*

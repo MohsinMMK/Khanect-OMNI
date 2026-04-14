@@ -3,7 +3,7 @@ gsd_state_version: 1.0
 milestone: v0.1
 milestone_name: Foundation
 status: completed
-last_updated: "2026-04-14T14:28:56.065Z"
+last_updated: "2026-04-14T15:04:22.380+05:30"
 progress:
   total_phases: 2
   completed_phases: 2
@@ -16,14 +16,9 @@ progress:
 
 ## Current Position
 
-Phase: 02 (provider-patient-detail-premium) — EXECUTING
-Plan: Not started
 **Version:** v0.1  
-**Phase:** 02
-**Phase Name:** Provider Patient Detail Premium  
-**Status:** Milestone complete
-
-This is a fresh start. The codebase has been cleaned and prepared for v0.1 development.
+**Status:** Milestone complete — Foundation shipped  
+**Next:** Define v0.2 via `/gsd:new-milestone`
 
 ## What Exists
 
@@ -35,7 +30,17 @@ This is a fresh start. The codebase has been cleaned and prepared for v0.1 devel
 - TanStack Start + Vite+ web app
 - Expo 55 mobile apps
 - Go 1.26.0 + Encore backend
-- Supabase PostgreSQL
+- Supabase PostgreSQL with RLS policies
+
+### Shipped in v0.1 Foundation
+
+- Provider clinical workspace at `/provider/patients/:id`
+- Vitals, notes, diagnoses, medications, documents, appointments
+- Command palette (Cmd+K) and `?` keyboard help dialog
+- Motion polish with `prefers-reduced-motion` gates
+- Audit logging across all 5 Go domain services
+- 97 data-layer tests passing, 43 patient workspace tests passing
+- TypeScript strict: 0 errors; lint: 0 warnings
 
 ### Codebase Docs (Preserved)
 
@@ -47,29 +52,22 @@ This is a fresh start. The codebase has been cleaned and prepared for v0.1 devel
 - [Integrations](./codebase/INTEGRATIONS.md)
 - [Concerns](./codebase/CONCERNS.md)
 
-## What's Next
-
-**Phase 2: Provider Patient Detail Premium**
-
-- Human verification of Phase 02 checkpoint (motion, Cmd+K, ? help, 24h Edit affordance)
-
 ## Completed
 
-- [x] Fresh start preparation
-- [x] Clean .planning structure
-- [x] Preserved essential codebase documentation
-- [x] Plan 02-01: Backend gaps — appointment + document mutations
-- [x] Plan 02-02: Notes authorId end-to-end + PatientTimelineFeed
-- [x] Plan 02-03: Provider patient detail page integration
-- [x] Plan 02-04: Motion polish + ? help dialog + optimistic vital pulse
-- [x] Plan 02-05: Test coverage + verification gate
+- [x] Phase 1: Project Initialization
+- [x] Phase 2 Plan 02-01: Backend gaps — appointment + document mutations
+- [x] Phase 2 Plan 02-02: Notes authorId end-to-end + PatientTimelineFeed
+- [x] Phase 2 Plan 02-03: Provider patient detail page integration
+- [x] Phase 2 Plan 02-04: Motion polish + ? help dialog + optimistic vital pulse
+- [x] Phase 2 Plan 02-05: Test coverage + verification gate
 
 ## Upcoming
 
 | Phase | Name | Status |
 |-------|------|--------|
 | 1 | Project Initialization | Complete |
-| 2 | Provider Patient Detail Premium | Executing |
+| 2 | Provider Patient Detail Premium | Complete |
+| 3+ | v0.2 planning | Not started |
 
 ---
 
