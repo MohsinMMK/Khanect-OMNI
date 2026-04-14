@@ -18,7 +18,8 @@ Fresh roadmap starting from v0.1. Building Khanect Omni Health from the ground u
 
 **Phases:**
 
-- [ ] **Phase 1: Project Initialization** — Define scope, requirements, and initial structure
+- [x] **Phase 1: Project Initialization** — Define scope, requirements, and initial structure
+- [ ] **Phase 2: Provider Patient Detail Premium** — Full clinical workspace for doctors at `/provider/patients/:id`
 
 ## Future Milestones
 
@@ -35,6 +36,19 @@ To be defined as v0.1 progresses.
 1. Clear v0.1 scope documented
 2. Requirements defined and approved
 3. First implementation plan created
+
+### Phase 2: Provider Patient Detail Premium
+
+**Goal:** Ship a premium, fully-functional clinical workspace for doctors at `/provider/patients/:id`
+**Depends on:** Phase 1
+**Requirements:** Full clinical read + write (vitals, notes, diagnoses, medications, documents), command palette, motion, accessibility, audit logging
+**Success Criteria:**
+1. Doctor can record vitals, add SOAP note, add diagnosis, prescribe medication — all persisted to Supabase with audit log
+2. `patient_medications` migration runs without error; RLS policy enforced
+3. All 5 tabs (Summary, Clinical, Vitals, Notes, Visits & Orders) render with real seeded data — no empty states on test patient
+4. Cmd+K command palette opens and executes all actions
+5. Motion spec respected (stagger entrance, tab crossfade, modal slide) with `prefers-reduced-motion` gate
+6. TypeScript strict: 0 errors; lint: 0 warnings; all new tests pass
 
 ---
 
