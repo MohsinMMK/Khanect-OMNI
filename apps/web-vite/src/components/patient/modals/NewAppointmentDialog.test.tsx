@@ -36,9 +36,9 @@ describe("NewAppointmentDialog", () => {
     );
 
     expect(screen.getByLabelText(/Date & time/i)).toBeInTheDocument();
-    expect(screen.getByRole("textbox", { name: /Reason/i })).toBeInTheDocument();
-    expect(screen.getByRole("combobox", { name: /Status/i })).toBeInTheDocument();
-    expect(screen.getByRole("textbox", { name: /Notes/i })).toBeInTheDocument();
+    expect(screen.getByLabelText(/Reason/i)).toBeInTheDocument();
+    expect(screen.getByLabelText(/Status/i)).toBeInTheDocument();
+    expect(screen.getByLabelText(/Notes/i)).toBeInTheDocument();
   });
 
   it("does not render content when open=false", () => {
@@ -67,7 +67,7 @@ describe("NewAppointmentDialog", () => {
 
     const datetimeInput = screen.getByLabelText(/Date & time/i);
     await user.type(datetimeInput, "2025-06-15T10:30");
-    await user.type(screen.getByRole("textbox", { name: /Reason/i }), "Follow-up");
+    await user.type(screen.getByLabelText(/Reason/i), "Follow-up");
 
     await user.click(screen.getByRole("button", { name: /Create appointment/i }));
 

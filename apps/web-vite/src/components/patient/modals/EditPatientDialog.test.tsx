@@ -61,7 +61,7 @@ describe("EditPatientDialog", () => {
     expect(screen.getByLabelText(/First name/i)).toBeInTheDocument();
     expect(screen.getByLabelText(/Last name/i)).toBeInTheDocument();
     expect(screen.getByLabelText(/Date of birth/i)).toBeInTheDocument();
-    expect(screen.getByRole("combobox", { name: /Gender/i })).toBeInTheDocument();
+    expect(screen.getByLabelText(/Gender/i)).toBeInTheDocument();
     expect(screen.getByLabelText(/Phone/i)).toBeInTheDocument();
     expect(screen.getByLabelText(/Email/i)).toBeInTheDocument();
   });

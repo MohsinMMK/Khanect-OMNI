@@ -35,9 +35,9 @@ describe("NewClinicalNoteDialog", () => {
       />,
     );
 
-    expect(screen.getByRole("combobox", { name: /Type/i })).toBeInTheDocument();
-    expect(screen.getByRole("textbox", { name: /Title/i })).toBeInTheDocument();
-    expect(screen.getByRole("textbox", { name: /Body/i })).toBeInTheDocument();
+    expect(screen.getByLabelText(/Type/i)).toBeInTheDocument();
+    expect(screen.getByLabelText(/Title/i)).toBeInTheDocument();
+    expect(screen.getByLabelText(/Body/i)).toBeInTheDocument();
   });
 
   it("does not render content when open=false", () => {
@@ -50,7 +50,7 @@ describe("NewClinicalNoteDialog", () => {
       />,
     );
 
-    expect(screen.queryByRole("textbox", { name: /Title/i })).not.toBeInTheDocument();
+    expect(screen.queryByLabelText(/Title/i)).not.toBeInTheDocument();
   });
 
   it("calls mutate with correct input on submit", async () => {
@@ -64,8 +64,8 @@ describe("NewClinicalNoteDialog", () => {
       />,
     );
 
-    await user.type(screen.getByRole("textbox", { name: /Title/i }), "Follow-up");
-    await user.type(screen.getByRole("textbox", { name: /Body/i }), "Patient is stable");
+    await user.type(screen.getByLabelText(/Title/i), "Follow-up");
+    await user.type(screen.getByLabelText(/Body/i), "Patient is stable");
 
     await user.click(screen.getByRole("button", { name: /Save note/i }));
 

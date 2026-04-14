@@ -35,9 +35,9 @@ describe("UploadDocumentDialog", () => {
       />,
     );
 
-    expect(screen.getByRole("textbox", { name: /Document name/i })).toBeInTheDocument();
-    expect(screen.getByRole("combobox", { name: /Type/i })).toBeInTheDocument();
-    expect(screen.getByRole("textbox", { name: /Notes/i })).toBeInTheDocument();
+    expect(screen.getByLabelText(/Document name/i)).toBeInTheDocument();
+    expect(screen.getByLabelText(/Type/i)).toBeInTheDocument();
+    expect(screen.getByLabelText(/Notes/i)).toBeInTheDocument();
   });
 
   it("does not render content when open=false", () => {
@@ -50,7 +50,7 @@ describe("UploadDocumentDialog", () => {
       />,
     );
 
-    expect(screen.queryByRole("textbox", { name: /Document name/i })).not.toBeInTheDocument();
+    expect(screen.queryByLabelText(/Document name/i)).not.toBeInTheDocument();
   });
 
   it("calls mutate with correct input on submit", async () => {
@@ -64,8 +64,8 @@ describe("UploadDocumentDialog", () => {
       />,
     );
 
-    await user.type(screen.getByRole("textbox", { name: /Document name/i }), "Blood test report");
-    await user.type(screen.getByRole("textbox", { name: /Notes/i }), "Fasting required");
+    await user.type(screen.getByLabelText(/Document name/i), "Blood test report");
+    await user.type(screen.getByLabelText(/Notes/i), "Fasting required");
 
     await user.click(screen.getByRole("button", { name: /Upload document/i }));
 

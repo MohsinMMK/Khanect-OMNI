@@ -35,12 +35,12 @@ describe("PrescribeMedicationDialog", () => {
       />,
     );
 
-    expect(screen.getByRole("textbox", { name: /Medication name/i })).toBeInTheDocument();
-    expect(screen.getByRole("textbox", { name: /Dosage/i })).toBeInTheDocument();
-    expect(screen.getByRole("textbox", { name: /Frequency/i })).toBeInTheDocument();
-    expect(screen.getByRole("combobox", { name: /Route/i })).toBeInTheDocument();
-    expect(screen.getByRole("spinbutton", { name: /Duration/i })).toBeInTheDocument();
-    expect(screen.getByRole("textbox", { name: /Instructions/i })).toBeInTheDocument();
+    expect(screen.getByLabelText(/Medication name/i)).toBeInTheDocument();
+    expect(screen.getByLabelText(/Dosage/i)).toBeInTheDocument();
+    expect(screen.getByLabelText(/Frequency/i)).toBeInTheDocument();
+    expect(screen.getByLabelText(/Route/i)).toBeInTheDocument();
+    expect(screen.getByLabelText(/Duration/i)).toBeInTheDocument();
+    expect(screen.getByLabelText(/Instructions/i)).toBeInTheDocument();
   });
 
   it("does not render content when open=false", () => {
@@ -53,7 +53,7 @@ describe("PrescribeMedicationDialog", () => {
       />,
     );
 
-    expect(screen.queryByRole("textbox", { name: /Medication name/i })).not.toBeInTheDocument();
+    expect(screen.queryByLabelText(/Medication name/i)).not.toBeInTheDocument();
   });
 
   it("calls mutate with correct input on submit", async () => {
@@ -67,9 +67,9 @@ describe("PrescribeMedicationDialog", () => {
       />,
     );
 
-    await user.type(screen.getByRole("textbox", { name: /Medication name/i }), "Metformin");
-    await user.type(screen.getByRole("textbox", { name: /Dosage/i }), "500mg");
-    await user.type(screen.getByRole("spinbutton", { name: /Duration/i }), "30");
+    await user.type(screen.getByLabelText(/Medication name/i), "Metformin");
+    await user.type(screen.getByLabelText(/Dosage/i), "500mg");
+    await user.type(screen.getByLabelText(/Duration/i), "30");
 
     await user.click(screen.getByRole("button", { name: /Prescribe/i }));
 

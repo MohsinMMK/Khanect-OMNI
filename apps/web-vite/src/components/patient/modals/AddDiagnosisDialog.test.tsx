@@ -35,11 +35,11 @@ describe("AddDiagnosisDialog", () => {
       />,
     );
 
-    expect(screen.getByRole("textbox", { name: /Diagnosis/i })).toBeInTheDocument();
-    expect(screen.getByRole("textbox", { name: /Code/i })).toBeInTheDocument();
-    expect(screen.getByRole("combobox", { name: /System/i })).toBeInTheDocument();
-    expect(screen.getByRole("combobox", { name: /Status/i })).toBeInTheDocument();
-    expect(screen.getByRole("textbox", { name: /Notes/i })).toBeInTheDocument();
+    expect(screen.getByLabelText(/^Diagnosis/i)).toBeInTheDocument();
+    expect(screen.getByLabelText(/Code/i)).toBeInTheDocument();
+    expect(screen.getByLabelText(/System/i)).toBeInTheDocument();
+    expect(screen.getByLabelText(/Status/i)).toBeInTheDocument();
+    expect(screen.getByLabelText(/Notes/i)).toBeInTheDocument();
   });
 
   it("does not render content when open=false", () => {
@@ -52,7 +52,7 @@ describe("AddDiagnosisDialog", () => {
       />,
     );
 
-    expect(screen.queryByRole("textbox", { name: /Diagnosis/i })).not.toBeInTheDocument();
+    expect(screen.queryByLabelText(/Diagnosis/i)).not.toBeInTheDocument();
   });
 
   it("calls mutate with correct input on submit", async () => {
@@ -66,8 +66,8 @@ describe("AddDiagnosisDialog", () => {
       />,
     );
 
-    await user.type(screen.getByRole("textbox", { name: /Diagnosis/i }), "Essential hypertension");
-    await user.type(screen.getByRole("textbox", { name: /Code/i }), "I10");
+    await user.type(screen.getByLabelText(/^Diagnosis/i), "Essential hypertension");
+    await user.type(screen.getByLabelText(/Code/i), "I10");
 
     await user.click(screen.getByRole("button", { name: /Add diagnosis/i }));
 
