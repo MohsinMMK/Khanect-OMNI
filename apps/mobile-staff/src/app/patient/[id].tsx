@@ -1,9 +1,12 @@
 import { View, Text, TouchableOpacity, ScrollView, RefreshControl, ActivityIndicator } from 'react-native';
+import { EmptyState } from '@khanect/shared/mobile-ui';
 import { useRouter, useLocalSearchParams } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Suspense, useCallback, useState } from 'react';
-import { usePatientDetailQuery } from '@khanect/data-layer';
-import type { PatientDetail } from '@khanect/data-layer';
+import { usePatientRecordQuery } from '@khanect/data-layer';
+import type { PatientRecordDetail } from '@khanect/data-layer';
+import { DiagnosisList } from '../../components/diagnoses/DiagnosisList';
+import { MedicationList } from '../../components/mar/MedicationList';
 import { createMobileStaffRuntime } from '../../lib/data-layer/runtime';
 
 const runtime = createMobileStaffRuntime();
@@ -22,21 +25,24 @@ function calculateAge(dob?: string | null): string {
 
 interface PatientChartContentProps {
   patientId: string;
-  activeTab: 'overview' | 'appointments' | 'tasks';
+  activeTab: 'overview' | 'vitals' | 'notes' | 'diagnoses' | 'mar' | 'appointments' | 'tasks';
   onRefresh: () => Promise<void>;
 }
 
 function PatientChartContent({ patientId, activeTab, onRefresh }: PatientChartContentProps) {
   const router = useRouter();
-  const { data: patient, refetch } = usePatientDetailQuery(runtime, patientId);
+  const { data: record, refetch } = usePatientRecordQuery(runtime, patientId);
 
   const handleRefresh = useCallback(async () => {
     await refetch();
     await onRefresh();
   }, [refetch, onRefresh]);
 
-  const appointments = patient.appointments ?? [];
-  const tasks = patient.tasks ?? [];
+  const patient = record.patient;
+  const appointments = record.appointments ?? [];
+  const tasks = record.tasks ?? [];
+  const vitals = record.vitals ?? [];
+  const clinicalNotes = record.clinicalNotes ?? [];
 
   return (
     <ScrollView
@@ -86,6 +92,113 @@ function PatientChartContent({ patientId, activeTab, onRefresh }: PatientChartCo
           <View className="bg-yellow-50 p-4 rounded-2xl border border-yellow-200 mb-4">
             <Text className="text-yellow-800 font-semibold mb-1">Allergies</Text>
             <Text className="text-yellow-700">{patient.allergies}</Text>
+          </View>
+        )}
+
+        {activeTab === 'vitals' && (
+          <View>
+            <View className="flex-row justify-between items-center mb-4">
+              <Text className="text-gray-900 font-semibold text-lg">Vitals</Text>
+              <TouchableOpacity
+                onPress={() => router.push(`/patient/${patientId}/vitals`)}
+                className="bg-primary-600 px-4 py-2 rounded-lg"
+              >
+                <Text className="text-white font-medium">+ Record</Text>
+              </TouchableOpacity>
+            </View>
+
+            {vitals.length === 0 ? (
+              <EmptyState persona="staff" title="No active items" body="No vitals recorded yet. Tap + to add the first reading." />
+            ) : (
+              <View className="bg-white p-4 rounded-2xl border border-gray-200">
+                {vitals.map((vital) => (
+                  <View key={vital.id} className="py-3 border-b border-gray-100 last:border-0">
+                    <Text className="text-gray-500 text-xs mb-1">
+                      {new Date(vital.recordedAt).toLocaleString()}
+                    </Text>
+                    <View className="flex-row flex-wrap gap-2">
+                      {vital.temperatureC !== null && (
+                        <View className="bg-gray-100 px-2 py-1 rounded">
+                          <Text className="text-gray-700 text-xs">Temp: {vital.temperatureC}°C</Text>
+                        </View>
+                      )}
+                      {(vital.systolicBp !== null || vital.diastolicBp !== null) && (
+                        <View className="bg-gray-100 px-2 py-1 rounded">
+                          <Text className="text-gray-700 text-xs">
+                            BP: {vital.systolicBp ?? '--'}/{vital.diastolicBp ?? '--'}
+                          </Text>
+                        </View>
+                      )}
+                      {vital.pulseBpm !== null && (
+                        <View className="bg-gray-100 px-2 py-1 rounded">
+                          <Text className="text-gray-700 text-xs">Pulse: {vital.pulseBpm} bpm</Text>
+                        </View>
+                      )}
+                      {vital.oxygenSaturationPct !== null && (
+                        <View className="bg-gray-100 px-2 py-1 rounded">
+                          <Text className="text-gray-700 text-xs">SpO₂: {vital.oxygenSaturationPct}%</Text>
+                        </View>
+                      )}
+                      {vital.respiratoryRateBpm !== null && (
+                        <View className="bg-gray-100 px-2 py-1 rounded">
+                          <Text className="text-gray-700 text-xs">RR: {vital.respiratoryRateBpm} bpm</Text>
+                        </View>
+                      )}
+                    </View>
+                    {vital.notes && <Text className="text-gray-600 text-sm mt-2">{vital.notes}</Text>}
+                  </View>
+                ))}
+              </View>
+            )}
+          </View>
+        )}
+
+        {activeTab === 'notes' && (
+          <View>
+            <View className="flex-row justify-between items-center mb-4">
+              <Text className="text-gray-900 font-semibold text-lg">Clinical Notes</Text>
+              <TouchableOpacity
+                onPress={() => router.push(`/patient/${patientId}/note`)}
+                className="bg-primary-600 px-4 py-2 rounded-lg"
+              >
+                <Text className="text-white font-medium">+ Write</Text>
+              </TouchableOpacity>
+            </View>
+
+            {clinicalNotes.length === 0 ? (
+              <EmptyState persona="staff" title="No active items" body="No clinical notes yet. Tap + to write a SOAP note." />
+            ) : (
+              <View className="bg-white p-4 rounded-2xl border border-gray-200">
+                {clinicalNotes.map((note) => (
+                  <View key={note.id} className="py-3 border-b border-gray-100 last:border-0">
+                    <View className="flex-row justify-between items-start mb-1">
+                      <Text className="text-gray-900 font-medium flex-1">{note.title}</Text>
+                      <View className="bg-blue-100 px-2 py-0.5 rounded ml-2">
+                        <Text className="text-blue-700 text-xs capitalize">{note.noteType}</Text>
+                      </View>
+                    </View>
+                    <Text className="text-gray-500 text-xs mb-1">
+                      {note.authorName || 'Unknown'} • {new Date(note.recordedAt).toLocaleString()}
+                    </Text>
+                    <Text className="text-gray-600 text-sm" numberOfLines={3}>{note.body}</Text>
+                  </View>
+                ))}
+              </View>
+            )}
+          </View>
+        )}
+
+        {activeTab === 'diagnoses' && (
+          <View>
+            <Text className="text-gray-900 font-semibold text-lg mb-4">Diagnoses</Text>
+            <DiagnosisList patientId={patientId} />
+          </View>
+        )}
+
+        {activeTab === 'mar' && (
+          <View>
+            <Text className="text-gray-900 font-semibold text-lg mb-4">Medications</Text>
+            <MedicationList patientId={patientId} />
           </View>
         )}
 
@@ -223,7 +336,7 @@ function PatientChartContent({ patientId, activeTab, onRefresh }: PatientChartCo
 export default function PatientChartScreen() {
   const router = useRouter();
   const { id: patientId } = useLocalSearchParams<{ id: string }>();
-  const [activeTab, setActiveTab] = useState<'overview' | 'appointments' | 'tasks'>('overview');
+  const [activeTab, setActiveTab] = useState<'overview' | 'vitals' | 'notes' | 'diagnoses' | 'mar' | 'appointments' | 'tasks'>('overview');
 
   const onRefresh = useCallback(async () => {
     // no-op: refetch is handled inside PatientChartContent via the query hook
@@ -243,8 +356,8 @@ export default function PatientChartScreen() {
 
   return (
     <SafeAreaView className="flex-1 bg-gray-50">
-      <View className="flex-row gap-2 px-6 pt-4 pb-2">
-        {(['overview', 'appointments', 'tasks'] as const).map((tab) => (
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} className="flex-row gap-2 px-6 pt-4 pb-2">
+        {(['overview', 'vitals', 'notes', 'diagnoses', 'mar', 'appointments', 'tasks'] as const).map((tab) => (
           <TouchableOpacity
             key={tab}
             onPress={() => setActiveTab(tab)}
@@ -255,7 +368,7 @@ export default function PatientChartScreen() {
             </Text>
           </TouchableOpacity>
         ))}
-      </View>
+      </ScrollView>
 
       <Suspense
         fallback={
