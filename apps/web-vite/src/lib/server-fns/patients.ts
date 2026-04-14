@@ -16,6 +16,7 @@ import {
   CreatePatientDiagnosisInputSchema,
   CreatePatientMedicationInputSchema,
   UpdatePatientDiagnosisInputSchema,
+  CreatePatientDocumentInputSchema,
   type PatientListResult,
   type PatientDetail,
   type PatientRecordDetail,
@@ -46,6 +47,7 @@ import {
   updateTenantPatientDiagnosis,
   insertTenantPatientMedication,
   updateTenantPatient,
+  insertTenantPatientDocument,
 } from "../server/patients-data";
 import { checkAuthorization } from "../auth/check";
 import { logAuditEvent } from "./middleware/audit";
@@ -419,4 +421,28 @@ export const updatePatientServerFn = createServerFn({ method: "POST" })
       metadata: {},
     });
     return patient;
+  });
+
+export const uploadPatientDocumentServerFn = createServerFn({ method: 'POST' })
+  .middleware([jwtInterceptorMiddleware, tenantFunctionMiddleware])
+  .inputValidator((input: unknown) => v.parse(CreatePatientDocumentInputSchema, input))
+  .handler(async ({ context, data }) => {
+    const ctx = context as TenantFunctionContext;
+    const decision = await checkAuthorization({
+      userId: ctx.userId, tenantId: ctx.tenantId,
+      action: 'patient.edit_clinical',
+      resource: { type: 'patient', id: data.patientId },
+      patientId: data.patientId,
+    });
+    if (!decision.allowed) throw new Error(JSON.stringify({ type: 'authorization_denied', action: 'patient.write' }));
+    const { patientId, ...domain } = data;
+    const result = await insertTenantPatientDocument({ tenantId: ctx.tenantId, patientId, data: domain, actorUserId: ctx.userId });
+    await logAuditEvent({
+      event_type: 'data_access', actor_id: ctx.userId, actor_type: 'user',
+      tenant_id: ctx.tenantId, patient_id: patientId,
+      resource_type: 'document', resource_id: result.id,
+      action: 'create_document', data_categories: ['clinical_record'],
+      metadata: { documentType: domain.type, name: domain.name },
+    });
+    return result;
   });

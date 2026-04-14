@@ -12,6 +12,7 @@ import * as v from "valibot";
 import {
   ScheduleWindowInputSchema,
   ScheduleSetStatusInputSchema,
+  CreateAppointmentInputSchema,
   type ScheduleFormOptions,
 } from "@khanect/data-layer";
 import {
@@ -20,12 +21,15 @@ import {
   auditMutationMiddleware,
   type TenantFunctionContext,
 } from "./middleware";
+import { checkAuthorization } from "../auth/check";
+import { logAuditEvent } from "./middleware/audit";
 import {
   fetchTenantScheduleWindow,
   fetchTenantScheduleFormOptions,
   setTenantScheduleEventStatus,
   type ScheduleWindowResult,
 } from "../server/schedule-data";
+import { insertTenantAppointment } from "../server/appointments-data";
 
 /**
  * Server function that returns schedule events for a time window.
@@ -77,4 +81,28 @@ export const setScheduleEventStatusServerFn = createServerFn({ method: "POST" })
       status: data.status,
     });
     return { success: true };
+  });
+
+export const createAppointmentServerFn = createServerFn({ method: 'POST' })
+  .middleware([jwtInterceptorMiddleware, tenantFunctionMiddleware])
+  .inputValidator((input: unknown) => v.parse(CreateAppointmentInputSchema, input))
+  .handler(async ({ context, data }) => {
+    const ctx = context as TenantFunctionContext;
+    const decision = await checkAuthorization({
+      userId: ctx.userId, tenantId: ctx.tenantId,
+      action: 'patient.edit_clinical',
+      resource: { type: 'patient', id: data.patientId },
+      patientId: data.patientId,
+    });
+    if (!decision.allowed) throw new Error(JSON.stringify({ type: 'authorization_denied', action: 'patient.write' }));
+    const { patientId, ...apptData } = data;
+    const result = await insertTenantAppointment({ tenantId: ctx.tenantId, patientId, data: apptData, actorUserId: ctx.userId });
+    await logAuditEvent({
+      event_type: 'data_access', actor_id: ctx.userId, actor_type: 'user',
+      tenant_id: ctx.tenantId, patient_id: patientId,
+      resource_type: 'appointment', resource_id: result.id,
+      action: 'create_appointment', data_categories: ['scheduling'],
+      metadata: { scheduledAt: apptData.scheduledAt },
+    });
+    return result;
   });

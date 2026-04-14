@@ -42,11 +42,16 @@ import type {
   FulfillmentAlertListInput,
   TaskListInput,
   AlertsListInput,
+  PatientDocument,
+  CreatePatientDocumentInput,
+  Appointment,
+  CreateAppointmentInput,
 } from "@khanect/data-layer";
 import {
   listScheduleWindowServerFn,
   listScheduleFormOptionsServerFn,
   setScheduleEventStatusServerFn,
+  createAppointmentServerFn,
 } from "../server-fns/schedule";
 import { listTasksServerFn } from "../server-fns/tasks";
 import { listAlertsServerFn } from "../server-fns/alerts";
@@ -66,6 +71,7 @@ import {
   updatePatientDiagnosisServerFn,
   prescribeMedicationServerFn,
   updatePatientServerFn,
+  uploadPatientDocumentServerFn,
 } from "../server-fns/patients";
 import { listStaffServerFn } from "../server-fns/staff";
 import { listBillingServerFn } from "../server-fns/billing";
@@ -203,6 +209,14 @@ export function createWebRuntime(): DataLayerRuntime {
       },
       async updatePatient(input: UpdatePatientInput): Promise<PatientDetail> {
         return updatePatientServerFn({ data: input });
+      },
+      async uploadDocument(input: CreatePatientDocumentInput): Promise<PatientDocument> {
+        return uploadPatientDocumentServerFn({ data: input });
+      },
+    },
+    appointments: {
+      async create(input: CreateAppointmentInput): Promise<Appointment> {
+        return createAppointmentServerFn({ data: input });
       },
     },
     staff: {

@@ -26,6 +26,8 @@ import type {
   CreatePatientDiagnosisInput,
   CreatePatientMedicationInput,
   UpdatePatientInput,
+  CreatePatientDocumentInput,
+  PatientDocument,
 } from "@khanect/data-layer";
 
 interface PatientRow {
@@ -983,6 +985,40 @@ export async function insertTenantPatientMedication({
     status: r.status ?? "active",
     instructions: r.instructions ?? null,
     prescriberName: r.prescriber_name ?? null,
+  };
+}
+
+export async function insertTenantPatientDocument({
+  tenantId, patientId, data, actorUserId,
+}: {
+  tenantId: string;
+  patientId: string;
+  data: Omit<CreatePatientDocumentInput, 'patientId'>;
+  actorUserId?: string;
+}): Promise<PatientDocument> {
+  const supabase = createSupabaseServiceClient();
+  const { data: row, error } = await (supabase as any)
+    .from('documents')
+    .insert({
+      tenant_id: tenantId,
+      patient_id: patientId,
+      name: data.name,
+      type: data.type,
+      size_bytes: data.sizeBytes ?? 0,
+      uploaded_by: actorUserId ?? null,
+    })
+    .select()
+    .single();
+  if (error) throw new Error(`Failed to upload document: ${(error as { message: string }).message}`);
+  const r = row as any;
+  return {
+    id: r.id,
+    patientId: r.patient_id,
+    name: r.name,
+    type: r.type,
+    createdAt: r.created_at,
+    sizeBytes: r.size_bytes ?? 0,
+    uploadedBy: r.uploaded_by ?? null,
   };
 }
 
