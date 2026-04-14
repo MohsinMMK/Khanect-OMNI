@@ -1,8 +1,8 @@
 # Codebase Concerns
 
-**Analysis Date:** 2026-04-08 (v0.1 Fresh Start)
+**Analysis Date:** 2026-04-14 (after v0.1 Foundation completion)
 
-## Tech Debt
+## Active Tech Debt
 
 **OpenFGA Authorization (Allow-All Fallback):**
 - Issue: OpenFGA server not deployed; `authorizeAccess()` falls back to allow-all when `OPENFGA_*` env vars are missing
@@ -28,10 +28,16 @@
 - Impact: CI may miss Go 1.25 language features or behave differently than local dev
 - Fix approach: Update CI workflow `go-version` to `"1.25"` to match `go.mod`
 
+**Audit Event Type Semantic Gap:**
+- Issue: `data_write` is not defined in `AuditEventType`, so creation events use `data_access` instead
+- Files: `packages/shared/src/audit.ts`, `services/backend/auditlog/auditlog.go`
+- Impact: Audit logs are less semantically precise; may complicate compliance reporting
+- Fix approach: Add `data_write` to `AuditEventType` union and migrate creation-event audit calls
+
 **ScrollArea is a Lightweight Wrapper:**
 - Issue: `packages/ui/src/components/scroll-area.tsx` is a simple div wrapper, not a full Radix-style scroll primitive with custom scrollbar rendering
 - Files: `packages/ui/src/components/scroll-area.tsx`
-- Impact: No custom scrollbar styling, no virtualized scroll track — uses native browser scrollbars. Acceptable trade-off since Base UI lacks a scroll primitive
+- Impact: No custom scrollbar styling, no virtualized scroll track — uses native browser scrollbars
 - Fix approach: Low priority. Replace if Base UI adds a scroll primitive or if custom scrollbar design becomes a requirement
 
 **Sonner/Toast Not Available:**
@@ -41,16 +47,10 @@
 - Fix approach: Either fork Sonner to remove `next-themes` peer dep, use a standalone toast implementation, or wait for Sonner to make `next-themes` optional
 
 **Billing and Reports Stubs:**
-- Issue: `GetInvoicePDF` and `UploadClaimDocument` return "not yet implemented" errors
-- Files: `services/backend/billing/invoice.go:358-363`, `services/backend/billing/claim.go:231-236`
-- Impact: Invoice PDF download and claim document upload are non-functional
-- Fix approach: Implement PDF generation (gotenberg or similar) and document upload (S3/MinIO) as part of Billing-v2
-
-**Scheduled Reports Stub:**
-- Issue: Scheduled report infrastructure exists but is not fully implemented
-- Files: `services/backend/reports/service.go:605`
-- Impact: No automated report generation
-- Fix approach: Implement as part of Phase 22 (Nurse Clinical Tools)
+- Issue: `GetInvoicePDF`, `UploadClaimDocument`, and scheduled reports return "not yet implemented" errors
+- Files: `services/backend/billing/invoice.go:358-363`, `services/backend/billing/claim.go:231-236`, `services/backend/reports/service.go:605`
+- Impact: Invoice PDF download, claim document upload, and automated report generation are non-functional
+- Fix approach: Implement PDF generation (gotenberg or similar), document upload (S3/MinIO), and scheduling as part of a Billing/Reports milestone
 
 **ECDSA JWT Validation Not Implemented:**
 - Issue: Auth validation returns error for ECDSA algorithm
@@ -60,12 +60,17 @@
 
 ## Known Issues
 
-**Pre-Existing Test Failures (6 tests):**
+**Full Vitest Suite Timeout / Test Pollution:**
+- Issue: Running the complete `vitest run` in `apps/web-vite` exceeds 300s and encounters timeout-related flakiness in unrelated auth/statistics tests
+- Trigger: `cd apps/web-vite && npx vitest run`
+- Workaround: Focused test runs (e.g., `npx vitest run src/components/patient`) are reliable
+- Fix approach: Investigate test isolation, reduce global setup overhead, or split heavy statistics tests into a separate test project
+
+**Pre-Existing Stale Route Tests (6 tests):**
 - Issue: 6 tests fail due to route architecture changes — data-fetching moved from route loaders to lazy routes
 - Files:
-  - `apps/web-vite/app/routes/__tests__/phase-30-admin-provider-tables.test.ts` — asserts `ensureQueryData` in `_authenticated._admin.patients.tsx`, `_authenticated._admin.staff.tsx`, `_authenticated._admin.schedule.tsx`, but these route files no longer contain `ensureQueryData` (moved to `.lazy.tsx` counterparts)
-  - `apps/web-vite/app/routes/__tests__/statistics-routes.test.ts` — fixture/heading mismatches with `StatisticsReportsDashboard` component
-- Trigger: Running `vitest run` in `apps/web-vite/`
+  - `apps/web-vite/app/routes/__tests__/phase-30-admin-provider-tables.test.ts`
+  - `apps/web-vite/app/routes/__tests__/statistics-routes.test.ts`
 - Fix approach: Update phase-30 tests to assert `ensureQueryData` in `.lazy.tsx` files instead of base route files. Fix statistics test assertions to match current component output
 
 **Voice Device Testing Gap:**
@@ -81,7 +86,7 @@
 
 **K8s Namespace Mismatch:**
 - Issue: Observability manifests target `monitoring` namespace but cluster defines `observability`
-- Files: deployment manifests and runbooks split across `scripts/`, `docs/operations/`, and backend deploy config
+- Files: Deployment manifests and runbooks split across `scripts/`, `docs/operations/`, and backend deploy config
 - Impact: Monitoring may not deploy correctly
 
 **ABDM Callback Verification Blocked:**
@@ -97,6 +102,12 @@
 - Files: `apps/web-vite/app/lib/auth/openfga-client.ts`
 - Current mitigation: Role-based UI hiding via `role-capabilities.ts`, but no server-side enforcement
 - Recommendations: Deploy OpenFGA as highest-priority security fix; use shadow mode first with observability to catch false denials
+
+**Client-Side Note Edit Gate Only:**
+- Risk: The 24-hour clinical note edit window is enforced only in the UI (`NotesTab`), not on the server
+- Files: `apps/web-vite/src/components/patient/tabs/NotesTab.tsx`
+- Current mitigation: Edit button is disabled client-side; server mutation does not re-validate the time window
+- Recommendations: Add server-side timestamp check in the update note server function before persisting changes
 
 **Rate Limiting:**
 - Risk: Redis-based rate limiting with in-memory fallback
@@ -226,14 +237,18 @@
 
 ## Resolved Concerns
 
+**v0.1 Foundation — Phase 2 Completed (2026-04-14):**
+- Provider clinical workspace fully functional at `/provider/patients/:id`
+- Backend mutation pipelines for appointments and patient documents implemented with auth + audit
+- `PatientTimelineFeed`, `UploadDocumentDialog`, `NewAppointmentDialog` shipped
+- Motion polish (stagger entrance, tab translate, modal slide, allergy ring) and `?` keyboard help dialog delivered
+- 43 patient workspace tests passing; 97 data-layer tests passing
+- `browser-session.test.ts` aligned with current `session.user` implementation
+
 **Dependency Cleanup (resolved 2026-04-08):**
 - `lucide-react` and `@radix-ui/react-icons` fully removed from all packages
 - TanStack versions pinned to prevent cross-version mismatches
 - DevTools no longer bundled in production builds
-
-**CI Backend Test Silence (partially resolved):**
-- `continue-on-error: true` removed from CI backend test step
-- Remaining issue: Go version mismatch (CI uses 1.24, `go.mod` requires 1.25.0)
 
 ## Test Coverage Gaps
 
@@ -243,10 +258,10 @@
 - Risk: Cross-tenant operations may break unnoticed
 - Priority: High
 
-**Phase-30 Route Tests (Stale):**
-- What's broken: 6 tests assert data-fetching patterns that moved from route loaders to lazy routes
+**Stale Route Tests:**
+- What's broken: Tests assert data-fetching patterns that moved from route loaders to lazy routes
 - Files: `apps/web-vite/app/routes/__tests__/phase-30-admin-provider-tables.test.ts`, `apps/web-vite/app/routes/__tests__/statistics-routes.test.ts`
-- Risk: Tests provide false negatives; actual regressions in these routes may go unnoticed since the tests are already known-failing
+- Risk: Tests provide false negatives; actual regressions in these routes may go unnoticed
 - Priority: High — fix or delete stale assertions
 
 **Data Layer Contracts:**
@@ -269,4 +284,4 @@
 
 ---
 
-*Concerns audit: 2026-04-08*
+*Concerns audit: 2026-04-14*
