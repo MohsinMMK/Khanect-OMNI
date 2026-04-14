@@ -135,6 +135,7 @@ export const PatientClinicalNoteSchema = v.object({
   id: UuidSchema,
   recordedAt: v.string(),
   authorName: OptionalNullableTextSchema,
+  authorId: v.optional(v.nullable(UuidSchema)),
   noteType: v.string(),
   title: v.string(),
   body: v.string(),

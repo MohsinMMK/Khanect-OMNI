@@ -132,6 +132,7 @@ interface ClinicalNoteRecordRow {
   id: string;
   recorded_at: string;
   author_name: string | null;
+  author_id: string | null;
   note_type: string | null;
   title: string | null;
   body: string;
@@ -539,7 +540,7 @@ export async function fetchTenantPatientRecordById({
     "Clinical notes",
     supabase
       .from("patient_clinical_notes")
-      .select("id, recorded_at, author_name, note_type, title, body")
+      .select("id, recorded_at, author_name, author_id, note_type, title, body")
       .eq("tenant_id", tenantId)
       .eq("patient_id", id)
       .order("recorded_at", { ascending: false })
@@ -670,6 +671,7 @@ export async function fetchTenantPatientRecordById({
       id: row.id,
       recordedAt: row.recorded_at,
       authorName: row.author_name,
+      authorId: row.author_id ?? null,
       noteType: row.note_type ?? "progress",
       title: row.title ?? "Clinical note",
       body: row.body,
@@ -846,6 +848,7 @@ export async function insertTenantPatientClinicalNote({
     id: r.id,
     recordedAt: r.recorded_at,
     authorName: r.author_name ?? null,
+    authorId: r.author_id ?? null,
     noteType: r.note_type ?? "progress",
     title: r.title ?? "Clinical note",
     body: r.body,
