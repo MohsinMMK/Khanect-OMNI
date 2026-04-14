@@ -22,6 +22,8 @@ vi.mock("@khanect/data-layer", async (importOriginal) => {
     useUpdateDiagnosisMutation: () => ({ mutate: vi.fn(), isPending: false }),
     usePrescribeMedicationMutation: () => ({ mutate: vi.fn(), isPending: false }),
     useUpdatePatientMutation: () => ({ mutate: vi.fn(), isPending: false }),
+    useUploadPatientDocumentMutation: () => ({ mutate: vi.fn(), isPending: false }),
+    useCreateAppointmentMutation: () => ({ mutate: vi.fn(), isPending: false }),
   };
 });
 

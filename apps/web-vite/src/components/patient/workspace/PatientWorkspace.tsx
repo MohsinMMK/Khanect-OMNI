@@ -21,6 +21,8 @@ import { NewClinicalNoteDialog } from "../modals/NewClinicalNoteDialog";
 import { AddDiagnosisDialog } from "../modals/AddDiagnosisDialog";
 import { PrescribeMedicationDialog } from "../modals/PrescribeMedicationDialog";
 import { EditPatientDialog } from "../modals/EditPatientDialog";
+import { UploadDocumentDialog } from "../modals/UploadDocumentDialog";
+import { NewAppointmentDialog } from "../modals/NewAppointmentDialog";
 import type { DataLayerRuntime } from "@khanect/data-layer";
 
 export type WorkspaceTab = "summary" | "clinical" | "vitals" | "notes" | "visits";
@@ -41,6 +43,8 @@ export function PatientWorkspace({ record, medications, runtime, currentUserId }
   const [diagnosisOpen, setDiagnosisOpen] = useState(false);
   const [prescribeOpen, setPrescribeOpen] = useState(false);
   const [editPatientOpen, setEditPatientOpen] = useState(false);
+  const [uploadOpen, setUploadOpen] = useState(false);
+  const [appointmentOpen, setAppointmentOpen] = useState(false);
 
   const goBack = useCallback(
     () => navigate({ to: "/provider/patients" as never, search: {} as never }),
@@ -147,6 +151,8 @@ export function PatientWorkspace({ record, medications, runtime, currentUserId }
             onAddDiagnosis={() => setDiagnosisOpen(true)}
             onPrescribe={() => setPrescribeOpen(true)}
             onEditPatient={() => setEditPatientOpen(true)}
+            onUploadDoc={() => setUploadOpen(true)}
+            onNewAppointment={() => setAppointmentOpen(true)}
           />
           <PatientTimelineFeed record={record} />
         </aside>
@@ -183,6 +189,18 @@ export function PatientWorkspace({ record, medications, runtime, currentUserId }
         patient={record.patient}
         runtime={runtime}
       />
+      <UploadDocumentDialog
+        open={uploadOpen}
+        onOpenChange={setUploadOpen}
+        patientId={patientId}
+        runtime={runtime}
+      />
+      <NewAppointmentDialog
+        open={appointmentOpen}
+        onOpenChange={setAppointmentOpen}
+        patientId={patientId}
+        runtime={runtime}
+      />
 
       <PatientCommandPalette
         open={paletteOpen}
@@ -195,6 +213,8 @@ export function PatientWorkspace({ record, medications, runtime, currentUserId }
         onAddDiagnosis={() => setDiagnosisOpen(true)}
         onPrescribe={() => setPrescribeOpen(true)}
         onBack={goBack}
+        onUploadDoc={() => setUploadOpen(true)}
+        onNewAppointment={() => setAppointmentOpen(true)}
       />
     </div>
   );

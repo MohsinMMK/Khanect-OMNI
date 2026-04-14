@@ -9,6 +9,7 @@ import {
   PencilSimple,
   Calendar,
   VideoCamera,
+  UploadSimple,
 } from "@phosphor-icons/react";
 
 interface PatientQuickActionsProps {
@@ -17,6 +18,8 @@ interface PatientQuickActionsProps {
   onAddDiagnosis: () => void;
   onPrescribe: () => void;
   onEditPatient: () => void;
+  onUploadDoc: () => void;
+  onNewAppointment: () => void;
 }
 
 const actions = [
@@ -27,12 +30,13 @@ const actions = [
     shortcut: "V",
     variant: "default" as const,
   },
-  { label: "New note",      icon: Note,        key: "note"      as const, shortcut: "N", variant: "outline" as const },
-  { label: "Add diagnosis", icon: Stethoscope, key: "diagnosis" as const, shortcut: undefined, variant: "outline" as const },
-  { label: "Prescribe",     icon: Pill,        key: "prescribe" as const, shortcut: undefined, variant: "outline" as const },
-  { label: "Edit patient",  icon: PencilSimple,key: "edit"      as const, shortcut: undefined, variant: "outline" as const },
-  { label: "Start video",   icon: VideoCamera, key: "video"     as const, shortcut: undefined, variant: "outline" as const, disabled: true, title: "Voice consult — coming soon" },
-  { label: "New appointment",icon: Calendar,   key: "appt"      as const, shortcut: undefined, variant: "outline" as const, disabled: true, title: "Schedule — coming soon" },
+  { label: "New note",        icon: Note,         key: "note"      as const, shortcut: "N", variant: "outline" as const },
+  { label: "Add diagnosis",   icon: Stethoscope,  key: "diagnosis" as const, shortcut: undefined, variant: "outline" as const },
+  { label: "Prescribe",       icon: Pill,         key: "prescribe" as const, shortcut: undefined, variant: "outline" as const },
+  { label: "Upload document", icon: UploadSimple, key: "upload"    as const, shortcut: undefined, variant: "outline" as const },
+  { label: "New appointment", icon: Calendar,     key: "appt"      as const, shortcut: undefined, variant: "outline" as const },
+  { label: "Edit patient",    icon: PencilSimple, key: "edit"      as const, shortcut: undefined, variant: "outline" as const },
+  { label: "Start video",     icon: VideoCamera,  key: "video"     as const, shortcut: undefined, variant: "outline" as const, disabled: true, title: "Voice consult — coming soon" },
 ];
 
 export function PatientQuickActions({
@@ -41,12 +45,16 @@ export function PatientQuickActions({
   onAddDiagnosis,
   onPrescribe,
   onEditPatient,
+  onUploadDoc,
+  onNewAppointment,
 }: PatientQuickActionsProps) {
   const handlers: Record<string, (() => void) | undefined> = {
     vitals: onRecordVitals,
     note: onNewNote,
     diagnosis: onAddDiagnosis,
     prescribe: onPrescribe,
+    upload: onUploadDoc,
+    appt: onNewAppointment,
     edit: onEditPatient,
   };
 
