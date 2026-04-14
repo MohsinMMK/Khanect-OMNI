@@ -41,7 +41,7 @@ To be defined as v0.1 progresses.
 
 **Goal:** Ship a premium, fully-functional clinical workspace for doctors at `/provider/patients/:id`
 **Depends on:** Phase 1
-**Status:** In Progress — Plan 02-02 complete (notes authorId + PatientTimelineFeed)
+**Status:** In Progress — Plan 02-04 complete (motion polish + ? help dialog + optimistic vital pulse)
 **Requirements:** Full clinical read + write (vitals, notes, diagnoses, medications, documents), command palette, motion, accessibility, audit logging
 **Success Criteria:
 1. Doctor can record vitals, add SOAP note, add diagnosis, prescribe medication — all persisted to Supabase with audit log
