@@ -58,13 +58,10 @@ describe("getBrowserTenantSession", () => {
     mockCreateSupabaseBrowserClient.mockReturnValue({
       auth: {
         getSession: vi.fn().mockResolvedValue({
-          data: { session: { access_token: "token" } },
+          data: { session: { access_token: "token", user: { id: "9eeccd3a-6575-4109-879a-9dc9ecd785b2" } } },
           error: null,
         }),
-        getUser: vi.fn().mockResolvedValue({
-          data: { user: { id: "9eeccd3a-6575-4109-879a-9dc9ecd785b2" } },
-          error: null,
-        }),
+        getUser: vi.fn(),
       },
       from: vi.fn((table: string) => {
         if (table === "profiles") {
