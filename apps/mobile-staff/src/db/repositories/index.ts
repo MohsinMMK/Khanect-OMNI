@@ -19,3 +19,31 @@ export {
   type SyncQueueItem,
   type SyncQueueStatus,
 } from './syncQueueRepository';
+export {
+  getVitalById,
+  insertVitalOptimistic,
+  listVitals,
+  upsertVital,
+  upsertVitals,
+} from './vitalsRepository';
+export {
+  getNoteById,
+  insertNoteOptimistic,
+  listNotes,
+  updateNoteOptimistic,
+  upsertNote,
+  upsertNotes,
+} from './notesRepository';
+export {
+  getDiagnosisById,
+  listDiagnoses,
+  upsertDiagnosis,
+  upsertDiagnoses,
+} from './diagnosesRepository';
+export {
+  getMedicationById,
+  listMedications,
+  markMedicationAdministeredOptimistic,
+  upsertMedication,
+  upsertMedications,
+} from './medicationsRepository';
