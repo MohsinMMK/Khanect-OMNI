@@ -165,21 +165,24 @@ export function VitalsTab({ record, onRecordVitals }: VitalsTabProps) {
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {vitals.map((v) => (
-                    <TableRow key={v.id}>
-                      <TableCell className="text-xs whitespace-nowrap">{fmtDate(v.recordedAt)}</TableCell>
-                      <TableCell>{fmt(v.temperatureC)}</TableCell>
-                      <TableCell>{fmt(v.pulseBpm, " bpm")}</TableCell>
-                      <TableCell>
-                        {v.systolicBp != null && v.diastolicBp != null
-                          ? `${v.systolicBp}/${v.diastolicBp}`
-                          : "—"}
-                      </TableCell>
-                      <TableCell>{fmt(v.oxygenSaturationPct, "%")}</TableCell>
-                      <TableCell>{fmt(v.respiratoryRateBpm, "/min")}</TableCell>
-                      <TableCell className="text-xs text-muted-foreground max-w-[200px] truncate">{v.notes ?? "—"}</TableCell>
-                    </TableRow>
-                  ))}
+                  {vitals.map((v) => {
+                    const isOptimistic = typeof v.id === 'string' && v.id.startsWith('optimistic-')
+                    return (
+                      <TableRow key={v.id} className={isOptimistic ? 'motion-safe:animate-pulse motion-safe:bg-emerald-500/10' : undefined}>
+                        <TableCell className="text-xs whitespace-nowrap">{fmtDate(v.recordedAt)}</TableCell>
+                        <TableCell>{fmt(v.temperatureC)}</TableCell>
+                        <TableCell>{fmt(v.pulseBpm, " bpm")}</TableCell>
+                        <TableCell>
+                          {v.systolicBp != null && v.diastolicBp != null
+                            ? `${v.systolicBp}/${v.diastolicBp}`
+                            : "—"}
+                        </TableCell>
+                        <TableCell>{fmt(v.oxygenSaturationPct, "%")}</TableCell>
+                        <TableCell>{fmt(v.respiratoryRateBpm, "/min")}</TableCell>
+                        <TableCell className="text-xs text-muted-foreground max-w-[200px] truncate">{v.notes ?? "—"}</TableCell>
+                      </TableRow>
+                    )
+                  })}
                 </TableBody>
               </Table>
             </CardContent>

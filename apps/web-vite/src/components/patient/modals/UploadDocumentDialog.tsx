@@ -30,18 +30,18 @@ export function UploadDocumentDialog({ open, onOpenChange, patientId, runtime }:
         <DialogHeader><DialogTitle>Upload document</DialogTitle></DialogHeader>
         <form onSubmit={(e) => { e.preventDefault(); void form.handleSubmit(); }} className="space-y-3">
           <form.Field name="name">{(f) => (
-            <div className="space-y-1"><Label className="text-xs">Document name *</Label>
-              <Input placeholder="e.g. Blood test report" value={f.state.value} onChange={(e) => f.handleChange(e.target.value)} maxLength={255} required /></div>
+            <div className="space-y-1"><Label htmlFor="doc-name" className="text-xs">Document name *</Label>
+              <Input id="doc-name" placeholder="e.g. Blood test report" value={f.state.value} onChange={(e) => f.handleChange(e.target.value)} maxLength={255} required /></div>
           )}</form.Field>
           <form.Field name="type">{(f) => (
-            <div className="space-y-1"><Label className="text-xs">Type</Label>
-              <NativeSelect value={f.state.value} onChange={(e) => f.handleChange(e.target.value as never)}>
+            <div className="space-y-1"><Label htmlFor="doc-type" className="text-xs">Type</Label>
+              <NativeSelect id="doc-type" value={f.state.value} onChange={(e) => f.handleChange(e.target.value as never)}>
                 {["lab_report","imaging","prescription","discharge_summary","consent","other"].map((s) => <option key={s} value={s}>{s.replace("_"," ")}</option>)}
               </NativeSelect></div>
           )}</form.Field>
           <form.Field name="notes">{(f) => (
-            <div className="space-y-1"><Label className="text-xs">Notes</Label>
-              <Textarea rows={3} placeholder="Optional notes" value={f.state.value} onChange={(e) => f.handleChange(e.target.value)} /></div>
+            <div className="space-y-1"><Label htmlFor="doc-notes" className="text-xs">Notes</Label>
+              <Textarea id="doc-notes" rows={3} placeholder="Optional notes" value={f.state.value} onChange={(e) => f.handleChange(e.target.value)} /></div>
           )}</form.Field>
           <DialogFooter>
             <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>Cancel</Button>

@@ -30,23 +30,23 @@ export function NewClinicalNoteDialog({ open, onOpenChange, patientId, runtime }
           <div className="grid grid-cols-2 gap-3">
             <form.Field name="noteType">{(f) => (
               <div className="space-y-1">
-                <Label className="text-xs">Type</Label>
-                <NativeSelect value={f.state.value} onChange={(e) => f.handleChange(e.target.value as never)}>
+                <Label htmlFor="note-type" className="text-xs">Type</Label>
+                <NativeSelect id="note-type" value={f.state.value} onChange={(e) => f.handleChange(e.target.value as never)}>
                   {["progress","assessment","plan","consult","discharge"].map((t) => <option key={t} value={t}>{t.charAt(0).toUpperCase()+t.slice(1)}</option>)}
                 </NativeSelect>
               </div>
             )}</form.Field>
             <form.Field name="title">{(f) => (
               <div className="space-y-1">
-                <Label className="text-xs">Title</Label>
-                <Input placeholder="Note title" value={f.state.value} onChange={(e) => f.handleChange(e.target.value)} required />
+                <Label htmlFor="note-title" className="text-xs">Title</Label>
+                <Input id="note-title" placeholder="Note title" value={f.state.value} onChange={(e) => f.handleChange(e.target.value)} required />
               </div>
             )}</form.Field>
           </div>
           <form.Field name="body">{(f) => (
             <div className="space-y-1">
-              <Label className="text-xs">Body (SOAP format recommended)</Label>
-              <Textarea placeholder="S: Subjective…&#10;O: Objective…&#10;A: Assessment…&#10;P: Plan…" rows={8} value={f.state.value} onChange={(e) => f.handleChange(e.target.value)} required />
+              <Label htmlFor="note-body" className="text-xs">Body (SOAP format recommended)</Label>
+              <Textarea id="note-body" placeholder="S: Subjective…&#10;O: Objective…&#10;A: Assessment…&#10;P: Plan…" rows={8} value={f.state.value} onChange={(e) => f.handleChange(e.target.value)} required />
             </div>
           )}</form.Field>
           <DialogFooter>

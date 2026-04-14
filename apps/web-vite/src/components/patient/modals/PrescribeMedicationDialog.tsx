@@ -28,32 +28,32 @@ export function PrescribeMedicationDialog({ open, onOpenChange, patientId, runti
         <DialogHeader><DialogTitle>Prescribe medication</DialogTitle></DialogHeader>
         <form onSubmit={(e) => { e.preventDefault(); void form.handleSubmit(); }} className="space-y-3">
           <form.Field name="name">{(f) => (
-            <div className="space-y-1"><Label className="text-xs">Medication name *</Label>
-              <Input placeholder="e.g. Metformin" value={f.state.value} onChange={(e) => f.handleChange(e.target.value)} required /></div>
+            <div className="space-y-1"><Label htmlFor="rx-name" className="text-xs">Medication name *</Label>
+              <Input id="rx-name" placeholder="e.g. Metformin" value={f.state.value} onChange={(e) => f.handleChange(e.target.value)} required /></div>
           )}</form.Field>
           <div className="grid grid-cols-2 gap-3">
             <form.Field name="dosage">{(f) => (
-              <div className="space-y-1"><Label className="text-xs">Dosage</Label>
-                <Input placeholder="e.g. 500mg" value={f.state.value} onChange={(e) => f.handleChange(e.target.value)} /></div>
+              <div className="space-y-1"><Label htmlFor="rx-dosage" className="text-xs">Dosage</Label>
+                <Input id="rx-dosage" placeholder="e.g. 500mg" value={f.state.value} onChange={(e) => f.handleChange(e.target.value)} /></div>
             )}</form.Field>
             <form.Field name="frequency">{(f) => (
-              <div className="space-y-1"><Label className="text-xs">Frequency</Label>
-                <Input placeholder="e.g. Twice daily" value={f.state.value} onChange={(e) => f.handleChange(e.target.value)} /></div>
+              <div className="space-y-1"><Label htmlFor="rx-frequency" className="text-xs">Frequency</Label>
+                <Input id="rx-frequency" placeholder="e.g. Twice daily" value={f.state.value} onChange={(e) => f.handleChange(e.target.value)} /></div>
             )}</form.Field>
             <form.Field name="route">{(f) => (
-              <div className="space-y-1"><Label className="text-xs">Route</Label>
-                <NativeSelect value={f.state.value} onChange={(e) => f.handleChange(e.target.value as never)}>
+              <div className="space-y-1"><Label htmlFor="rx-route" className="text-xs">Route</Label>
+                <NativeSelect id="rx-route" value={f.state.value} onChange={(e) => f.handleChange(e.target.value as never)}>
                   {["Oral","IV","IM","Subcutaneous","Topical","Inhaled"].map((r) => <option key={r} value={r}>{r}</option>)}
                 </NativeSelect></div>
             )}</form.Field>
             <form.Field name="durationDays">{(f) => (
-              <div className="space-y-1"><Label className="text-xs">Duration (days)</Label>
-                <Input type="number" placeholder="Leave empty = ongoing" value={f.state.value} onChange={(e) => f.handleChange(e.target.value)} /></div>
+              <div className="space-y-1"><Label htmlFor="rx-duration" className="text-xs">Duration (days)</Label>
+                <Input id="rx-duration" type="number" placeholder="Leave empty = ongoing" value={f.state.value} onChange={(e) => f.handleChange(e.target.value)} /></div>
             )}</form.Field>
           </div>
           <form.Field name="instructions">{(f) => (
-            <div className="space-y-1"><Label className="text-xs">Instructions</Label>
-              <Input placeholder="e.g. Take with meals" value={f.state.value} onChange={(e) => f.handleChange(e.target.value)} /></div>
+            <div className="space-y-1"><Label htmlFor="rx-instructions" className="text-xs">Instructions</Label>
+              <Input id="rx-instructions" placeholder="e.g. Take with meals" value={f.state.value} onChange={(e) => f.handleChange(e.target.value)} /></div>
           )}</form.Field>
           <DialogFooter>
             <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>Cancel</Button>

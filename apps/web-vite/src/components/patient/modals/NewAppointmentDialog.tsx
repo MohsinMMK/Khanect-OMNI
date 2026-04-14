@@ -29,23 +29,23 @@ export function NewAppointmentDialog({ open, onOpenChange, patientId, runtime }:
         <DialogHeader><DialogTitle>New appointment</DialogTitle></DialogHeader>
         <form onSubmit={(e) => { e.preventDefault(); void form.handleSubmit(); }} className="space-y-3">
           <form.Field name="scheduledAt">{(f) => (
-            <div className="space-y-1"><Label className="text-xs">Date &amp; time *</Label>
+            <div className="space-y-1"><Label htmlFor="appt-when" className="text-xs">Date &amp; time *</Label>
               <Input type="datetime-local" id="appt-when" value={f.state.value} onChange={(e) => f.handleChange(e.target.value)} required /></div>
           )}</form.Field>
           <form.Field name="reason">{(f) => (
-            <div className="space-y-1"><Label className="text-xs">Reason</Label>
+            <div className="space-y-1"><Label htmlFor="appt-reason" className="text-xs">Reason</Label>
               <Input id="appt-reason" placeholder="e.g. Follow-up consultation" value={f.state.value} onChange={(e) => f.handleChange(e.target.value)} maxLength={500} /></div>
           )}</form.Field>
           <form.Field name="status">{(f) => (
-            <div className="space-y-1"><Label className="text-xs">Status</Label>
+            <div className="space-y-1"><Label htmlFor="appt-status" className="text-xs">Status</Label>
               <NativeSelect id="appt-status" value={f.state.value} onChange={(e) => f.handleChange(e.target.value as never)}>
                 <option value="scheduled">Scheduled</option>
                 <option value="confirmed">Confirmed</option>
               </NativeSelect></div>
           )}</form.Field>
           <form.Field name="notes">{(f) => (
-            <div className="space-y-1"><Label className="text-xs">Notes</Label>
-              <Textarea rows={3} placeholder="Optional notes" value={f.state.value} onChange={(e) => f.handleChange(e.target.value)} /></div>
+            <div className="space-y-1"><Label htmlFor="appt-notes" className="text-xs">Notes</Label>
+              <Textarea id="appt-notes" rows={3} placeholder="Optional notes" value={f.state.value} onChange={(e) => f.handleChange(e.target.value)} /></div>
           )}</form.Field>
           <DialogFooter>
             <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>Cancel</Button>

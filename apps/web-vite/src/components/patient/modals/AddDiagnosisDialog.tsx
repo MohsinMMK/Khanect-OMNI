@@ -28,30 +28,30 @@ export function AddDiagnosisDialog({ open, onOpenChange, patientId, runtime }: P
         <DialogHeader><DialogTitle>Add diagnosis</DialogTitle></DialogHeader>
         <form onSubmit={(e) => { e.preventDefault(); void form.handleSubmit(); }} className="space-y-3">
           <form.Field name="label">{(f) => (
-            <div className="space-y-1"><Label className="text-xs">Diagnosis *</Label>
-              <Input placeholder="e.g. Essential hypertension" value={f.state.value} onChange={(e) => f.handleChange(e.target.value)} required /></div>
+            <div className="space-y-1"><Label htmlFor="dx-label" className="text-xs">Diagnosis *</Label>
+              <Input id="dx-label" placeholder="e.g. Essential hypertension" value={f.state.value} onChange={(e) => f.handleChange(e.target.value)} required /></div>
           )}</form.Field>
           <div className="grid grid-cols-2 gap-3">
             <form.Field name="code">{(f) => (
-              <div className="space-y-1"><Label className="text-xs">Code</Label>
-                <Input placeholder="e.g. I10" value={f.state.value} onChange={(e) => f.handleChange(e.target.value)} /></div>
+              <div className="space-y-1"><Label htmlFor="dx-code" className="text-xs">Code</Label>
+                <Input id="dx-code" placeholder="e.g. I10" value={f.state.value} onChange={(e) => f.handleChange(e.target.value)} /></div>
             )}</form.Field>
             <form.Field name="system">{(f) => (
-              <div className="space-y-1"><Label className="text-xs">System</Label>
-                <NativeSelect value={f.state.value} onChange={(e) => f.handleChange(e.target.value as never)}>
+              <div className="space-y-1"><Label htmlFor="dx-system" className="text-xs">System</Label>
+                <NativeSelect id="dx-system" value={f.state.value} onChange={(e) => f.handleChange(e.target.value as never)}>
                   {["ICD-10","ICD-11","SNOMED"].map((s) => <option key={s} value={s}>{s}</option>)}
                 </NativeSelect></div>
             )}</form.Field>
           </div>
           <form.Field name="status">{(f) => (
-            <div className="space-y-1"><Label className="text-xs">Status</Label>
-              <NativeSelect value={f.state.value} onChange={(e) => f.handleChange(e.target.value as never)}>
+            <div className="space-y-1"><Label htmlFor="dx-status" className="text-xs">Status</Label>
+              <NativeSelect id="dx-status" value={f.state.value} onChange={(e) => f.handleChange(e.target.value as never)}>
                 {["active","resolved","inactive"].map((s) => <option key={s} value={s}>{s}</option>)}
               </NativeSelect></div>
           )}</form.Field>
           <form.Field name="notes">{(f) => (
-            <div className="space-y-1"><Label className="text-xs">Notes</Label>
-              <Input placeholder="Optional clinical notes" value={f.state.value} onChange={(e) => f.handleChange(e.target.value)} /></div>
+            <div className="space-y-1"><Label htmlFor="dx-notes" className="text-xs">Notes</Label>
+              <Input id="dx-notes" placeholder="Optional clinical notes" value={f.state.value} onChange={(e) => f.handleChange(e.target.value)} /></div>
           )}</form.Field>
           <DialogFooter>
             <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>Cancel</Button>

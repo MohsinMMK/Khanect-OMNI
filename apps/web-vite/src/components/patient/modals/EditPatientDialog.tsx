@@ -27,12 +27,12 @@ export function EditPatientDialog({ open, onOpenChange, patient, runtime }: Prop
         <DialogHeader><DialogTitle>Edit patient demographics</DialogTitle></DialogHeader>
         <form onSubmit={(e) => { e.preventDefault(); void form.handleSubmit(); }} className="space-y-3">
           <div className="grid grid-cols-2 gap-3">
-            <form.Field name="first_name">{(f) => (<div className="space-y-1"><Label className="text-xs">First name</Label><Input value={f.state.value} onChange={(e) => f.handleChange(e.target.value)} /></div>)}</form.Field>
-            <form.Field name="last_name">{(f) => (<div className="space-y-1"><Label className="text-xs">Last name</Label><Input value={f.state.value} onChange={(e) => f.handleChange(e.target.value)} /></div>)}</form.Field>
-            <form.Field name="date_of_birth">{(f) => (<div className="space-y-1"><Label className="text-xs">Date of birth</Label><Input type="date" value={f.state.value} onChange={(e) => f.handleChange(e.target.value)} /></div>)}</form.Field>
-            <form.Field name="gender">{(f) => (<div className="space-y-1"><Label className="text-xs">Gender</Label><NativeSelect value={f.state.value} onChange={(e) => f.handleChange(e.target.value)}><option value="">—</option>{["male","female","other","prefer_not_to_say"].map((g) => <option key={g} value={g}>{g}</option>)}</NativeSelect></div>)}</form.Field>
-            <form.Field name="phone">{(f) => (<div className="space-y-1"><Label className="text-xs">Phone</Label><Input value={f.state.value} onChange={(e) => f.handleChange(e.target.value)} /></div>)}</form.Field>
-            <form.Field name="email">{(f) => (<div className="space-y-1"><Label className="text-xs">Email</Label><Input type="email" value={f.state.value} onChange={(e) => f.handleChange(e.target.value)} /></div>)}</form.Field>
+            <form.Field name="first_name">{(f) => (<div className="space-y-1"><Label htmlFor="pt-first_name" className="text-xs">First name</Label><Input id="pt-first_name" value={f.state.value} onChange={(e) => f.handleChange(e.target.value)} /></div>)}</form.Field>
+            <form.Field name="last_name">{(f) => (<div className="space-y-1"><Label htmlFor="pt-last_name" className="text-xs">Last name</Label><Input id="pt-last_name" value={f.state.value} onChange={(e) => f.handleChange(e.target.value)} /></div>)}</form.Field>
+            <form.Field name="date_of_birth">{(f) => (<div className="space-y-1"><Label htmlFor="pt-dob" className="text-xs">Date of birth</Label><Input id="pt-dob" type="date" value={f.state.value} onChange={(e) => f.handleChange(e.target.value)} /></div>)}</form.Field>
+            <form.Field name="gender">{(f) => (<div className="space-y-1"><Label htmlFor="pt-gender" className="text-xs">Gender</Label><NativeSelect id="pt-gender" value={f.state.value} onChange={(e) => f.handleChange(e.target.value)}><option value="">—</option>{["male","female","other","prefer_not_to_say"].map((g) => <option key={g} value={g}>{g}</option>)}</NativeSelect></div>)}</form.Field>
+            <form.Field name="phone">{(f) => (<div className="space-y-1"><Label htmlFor="pt-phone" className="text-xs">Phone</Label><Input id="pt-phone" value={f.state.value} onChange={(e) => f.handleChange(e.target.value)} /></div>)}</form.Field>
+            <form.Field name="email">{(f) => (<div className="space-y-1"><Label htmlFor="pt-email" className="text-xs">Email</Label><Input id="pt-email" type="email" value={f.state.value} onChange={(e) => f.handleChange(e.target.value)} /></div>)}</form.Field>
           </div>
           <DialogFooter>
             <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>Cancel</Button>

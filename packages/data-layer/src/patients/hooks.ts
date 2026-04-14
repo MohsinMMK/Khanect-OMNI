@@ -87,9 +87,24 @@ export function useRecordVitalMutation(runtime: DataLayerRuntime, patientId: str
   const qc = useQueryClient()
   return useMutation({
     mutationFn: (input: CreatePatientVitalInput) => runtime.patients.recordVital(input),
-    onSuccess: () => {
-      void qc.invalidateQueries({ queryKey: patientKeys.record(patientId) })
+    onMutate: async (input) => {
+      await qc.cancelQueries({ queryKey: patientKeys.record(patientId) })
+      const previous = qc.getQueryData(patientKeys.record(patientId))
+      qc.setQueryData(patientKeys.record(patientId), (old: any) => {
+        if (!old) return old
+        const provisional = {
+          id: `optimistic-${typeof crypto !== 'undefined' ? crypto.randomUUID() : Math.random().toString(36).slice(2)}`,
+          recordedAt: new Date().toISOString(),
+          ...input,
+        }
+        return { ...old, vitals: [provisional, ...old.vitals] }
+      })
+      return { previous }
     },
+    onError: (_e, _v, ctx) => {
+      if (ctx?.previous) qc.setQueryData(patientKeys.record(patientId), ctx.previous)
+    },
+    onSettled: () => { void qc.invalidateQueries({ queryKey: patientKeys.record(patientId) }) },
   })
 }
 
