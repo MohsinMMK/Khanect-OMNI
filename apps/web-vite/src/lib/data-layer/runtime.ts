@@ -210,9 +210,7 @@ export function createWebRuntime(): DataLayerRuntime {
       async updatePatient(input: UpdatePatientInput): Promise<PatientDetail> {
         return updatePatientServerFn({ data: input });
       },
-      async uploadDocument(input: CreatePatientDocumentInput): Promise<PatientDocument> {
-        return uploadPatientDocumentServerFn({ data: input });
-      },
+      uploadDocument: (input: CreatePatientDocumentInput): Promise<PatientDocument> => uploadPatientDocumentServerFn({ data: input }),
     },
     appointments: {
       async create(input: CreateAppointmentInput): Promise<Appointment> {

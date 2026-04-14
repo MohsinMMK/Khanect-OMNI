@@ -143,3 +143,13 @@ export function useUpdatePatientMutation(runtime: DataLayerRuntime, patientId: s
     },
   })
 }
+
+import type { CreatePatientDocumentInput } from '../contracts/documents.js'
+
+export function useUploadPatientDocumentMutation(runtime: DataLayerRuntime, patientId: string) {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: (input: CreatePatientDocumentInput) => runtime.patients.uploadDocument(input),
+    onSuccess: () => { void qc.invalidateQueries({ queryKey: patientKeys.record(patientId) }) },
+  })
+}
