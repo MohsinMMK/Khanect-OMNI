@@ -70,30 +70,30 @@
 
 | REQ-ID | Phase | Plan |
 |--------|-------|------|
-| AUTH-01 | TBD | TBD |
-| AUTH-02 | TBD | TBD |
-| AUTH-03 | TBD | TBD |
-| AUTH-04 | TBD | TBD |
-| AUTH-05 | TBD | TBD |
-| AUTH-06 | TBD | TBD |
-| BILL-01 | TBD | TBD |
-| BILL-02 | TBD | TBD |
-| BILL-03 | TBD | TBD |
-| BILL-04 | TBD | TBD |
-| BILL-05 | TBD | TBD |
-| BILL-06 | TBD | TBD |
-| VOICE-01 | TBD | TBD |
-| VOICE-02 | TBD | TBD |
-| VOICE-03 | TBD | TBD |
-| VOICE-04 | TBD | TBD |
-| VOICE-05 | TBD | TBD |
-| VOICE-06 | TBD | TBD |
-| MOB-01 | TBD | TBD |
-| MOB-02 | TBD | TBD |
-| MOB-03 | TBD | TBD |
-| MOB-04 | TBD | TBD |
-| MOB-05 | TBD | TBD |
-| MOB-06 | TBD | TBD |
+| AUTH-01 | 3 | Deploy OpenFGA server on DOKS BLR1 with the existing authorization model |
+| AUTH-02 | 4 | Implement tuple backfill job for all existing tenants, users, and roles |
+| AUTH-03 | 5 | Enable OpenFGA shadow mode on staging for 1–2 weeks with observability and logging |
+| AUTH-04 | 7 | Promote OpenFGA from shadow to enforce mode in production |
+| AUTH-05 | 7 | Add break-glass emergency access mechanism for critical outages |
+| AUTH-06 | 7 | Cache authorization decisions and add circuit breakers to prevent latency spikes |
+| BILL-01 | 4 | Implement GST-compliant invoice PDF generation (Gotenberg 8 or fpdf fallback) |
+| BILL-02 | 3 | Unstub claim document upload with quarantine scanning and tracking |
+| BILL-03 | 5 | Build patient billing summary UI in web dashboard |
+| BILL-04 | 5 | Implement payment ledger with immutable audit trail |
+| BILL-05 | 4 | Build scheduled reports with Encore cron and email delivery |
+| BILL-06 | 4 | Add `.xlsx` export capability for financial/operational reports |
+| VOICE-01 | 3 | Provision LiveKit on DOKS BLR1 for DPDP-compliant voice infrastructure |
+| VOICE-02 | 4 | Expose missing Encore endpoints: `/api/ai/livekit/token` and `/api/ai/livekit/session/end` |
+| VOICE-03 | 7 | Implement P0 emergency keyword detection with automatic human handoff |
+| VOICE-04 | 7 | Conduct physical device testing on Android/iOS via `expo-dev-client` |
+| VOICE-05 | 4 | Add latency monitoring and circuit breakers for STT/LLM/TTS pipeline |
+| VOICE-06 | 4 | Collect explicit DPDP consent before voice recording begins |
+| MOB-01 | 6 | Build bedside vitals charting in staff mobile app |
+| MOB-02 | 6 | Add clinical notes (SOAP) creation and editing with 24h server-side edit window |
+| MOB-03 | 6 | Implement diagnoses and medication administration record (MAR) views |
+| MOB-04 | 3 | Extend WatermelonDB schema and sync for offline clinical data |
+| MOB-05 | 4 | Add server-side permission re-validation for every synced mutation |
+| MOB-06 | 3 | Add `expo-document-picker` for secure in-app document/photo capture |
 
 ---
 

@@ -2,10 +2,10 @@
 gsd_state_version: 1.0
 milestone: v0.2
 milestone_name: Production & Platform Expansion
-status: defining_requirements
+status: ready_to_build
 last_updated: "2026-04-14T21:45:00.000+05:30"
 progress:
-  total_phases: 0
+  total_phases: 5
   completed_phases: 0
   total_plans: 0
   completed_plans: 0
@@ -17,8 +17,9 @@ progress:
 ## Current Position
 
 **Version:** v0.2  
-**Status:** Defining requirements  
-**Next:** Complete requirements gathering and roadmap creation
+**Current Phase:** 3 — Infrastructure & Foundations  
+**Status:** Ready to build  
+**Next:** Begin Phase 3 implementation: provision OpenFGA, LiveKit, storage, and mobile foundational dependencies
 
 ## Milestone Goal
 
@@ -40,10 +41,11 @@ Harden the platform for production, deploy voice infrastructure, unstub billing 
 
 | Phase | Name | Status |
 |-------|------|--------|
-| TBD | OpenFGA Enforcement Rollout | Not started |
-| TBD | Billing & Reports | Not started |
-| TBD | Voice Pilot Deployment | Not started |
-| TBD | Mobile Feature Parity | Not started |
+| 3 | Infrastructure & Foundations | Ready to build |
+| 4 | Backend API Surface | Not started |
+| 5 | Web Frontend & Admin Tools | Not started |
+| 6 | Mobile Clinical Workspace | Not started |
+| 7 | Hardening & Enforcement | Not started |
 
 ---
 
