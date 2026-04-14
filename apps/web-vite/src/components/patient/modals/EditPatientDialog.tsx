@@ -23,7 +23,7 @@ export function EditPatientDialog({ open, onOpenChange, patient, runtime }: Prop
   });
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-md">
+      <DialogContent className="sm:max-w-md motion-safe:data-[state=open]:slide-in-from-right-[400px] motion-safe:data-[state=open]:duration-300 motion-safe:data-[state=open]:ease-[cubic-bezier(0.22,1,0.36,1)] motion-safe:data-[state=closed]:slide-out-to-right-[400px] motion-safe:data-[state=closed]:duration-300">
         <DialogHeader><DialogTitle>Edit patient demographics</DialogTitle></DialogHeader>
         <form onSubmit={(e) => { e.preventDefault(); void form.handleSubmit(); }} className="space-y-3">
           <div className="grid grid-cols-2 gap-3">

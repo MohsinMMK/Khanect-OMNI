@@ -61,7 +61,7 @@ export function RecordVitalsDialog({ open, onOpenChange, patientId, runtime }: R
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-md">
+      <DialogContent className="sm:max-w-md motion-safe:data-[state=open]:slide-in-from-right-[400px] motion-safe:data-[state=open]:duration-300 motion-safe:data-[state=open]:ease-[cubic-bezier(0.22,1,0.36,1)] motion-safe:data-[state=closed]:slide-out-to-right-[400px] motion-safe:data-[state=closed]:duration-300">
         <DialogHeader>
           <DialogTitle>Record vitals</DialogTitle>
         </DialogHeader>
