@@ -14,6 +14,7 @@ export const Route = createLazyFileRoute("/_authenticated/_provider/provider_/pa
 
 function ProviderPatientDetailPage() {
   const { id } = Route.useParams() as { id: string };
+  const { session } = Route.useRouteContext() as { session: { userId: string } };
   const { data: record } = useSuspenseQuery(patientRecordQueryOptions(webRuntime, id));
   const { data: medsResult } = useSuspenseQuery(patientMedicationsListQueryOptions(webRuntime, id));
 
@@ -22,6 +23,7 @@ function ProviderPatientDetailPage() {
       record={record}
       medications={medsResult.medications}
       runtime={webRuntime}
+      currentUserId={session.userId}
     />
   );
 }

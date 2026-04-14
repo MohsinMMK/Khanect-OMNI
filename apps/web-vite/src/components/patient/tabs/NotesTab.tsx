@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import type { PatientRecordDetail, DataLayerRuntime } from "@khanect/data-layer";
+import type { PatientRecordDetail, DataLayerRuntime, PatientClinicalNote } from "@khanect/data-layer";
 import {
   Badge,
   Button,
@@ -17,6 +17,7 @@ import { Plus } from "@phosphor-icons/react";
 interface NotesTabProps {
   record: PatientRecordDetail;
   runtime: DataLayerRuntime;
+  currentUserId?: string | null;
   onNewNote: () => void;
 }
 
@@ -36,9 +37,21 @@ function fmtDate(d: string) {
   });
 }
 
-export function NotesTab({ record, onNewNote }: NotesTabProps) {
+export function NotesTab({ record, currentUserId, onNewNote }: NotesTabProps) {
   const [filter, setFilter] = useState<NoteFilter>("all");
   const [expanded, setExpanded] = useState<Set<string>>(new Set());
+
+  const isOwnRecent = (note: PatientClinicalNote) =>
+    note.authorId != null &&
+    currentUserId != null &&
+    note.authorId === currentUserId &&
+    (Date.now() - new Date(note.recordedAt).getTime()) < 24 * 60 * 60 * 1000;
+
+  const isOwnAged = (note: PatientClinicalNote) =>
+    note.authorId != null &&
+    currentUserId != null &&
+    note.authorId === currentUserId &&
+    (Date.now() - new Date(note.recordedAt).getTime()) >= 24 * 60 * 60 * 1000;
 
   const notes = record.clinicalNotes.filter(
     (n) => filter === "all" || n.noteType === filter,
@@ -101,9 +114,18 @@ export function NotesTab({ record, onNewNote }: NotesTabProps) {
                         {note.authorName ?? "Unknown"} · {fmtDate(note.recordedAt)}
                       </p>
                     </div>
-                    <Badge variant="outline" className="text-xs shrink-0 capitalize">
-                      {note.noteType}
-                    </Badge>
+                    <div className="flex items-center gap-2 shrink-0">
+                      {/* Phase 02 surfaces the affordance only; edit endpoint to follow. */}
+                      {isOwnRecent(note) ? (
+                        <Button size="xs" variant="ghost" disabled title="Note editing arrives in a follow-up phase">Edit</Button>
+                      ) : null}
+                      {isOwnAged(note) ? (
+                        <Button size="xs" variant="ghost" disabled title="Append addendum (coming soon)">Append addendum</Button>
+                      ) : null}
+                      <Badge variant="outline" className="text-xs capitalize">
+                        {note.noteType}
+                      </Badge>
+                    </div>
                   </div>
                   {isExpanded && (
                     <pre className="whitespace-pre-wrap text-sm font-sans leading-relaxed text-muted-foreground border-t pt-3 mt-2">

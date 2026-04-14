@@ -28,9 +28,10 @@ interface PatientWorkspaceProps {
   record: PatientRecordDetail;
   medications: PatientMedication[];
   runtime: DataLayerRuntime;
+  currentUserId?: string | null;
 }
 
-export function PatientWorkspace({ record, medications, runtime }: PatientWorkspaceProps) {
+export function PatientWorkspace({ record, medications, runtime, currentUserId }: PatientWorkspaceProps) {
   const navigate = useNavigate();
   const [activeTab, setActiveTab] = useState<WorkspaceTab>("summary");
   const [paletteOpen, setPaletteOpen] = useState(false);
@@ -127,6 +128,7 @@ export function PatientWorkspace({ record, medications, runtime }: PatientWorksp
               <NotesTab
                 record={record}
                 runtime={runtime}
+                currentUserId={currentUserId}
                 onNewNote={() => setNoteOpen(true)}
               />
             </TabsContent>
