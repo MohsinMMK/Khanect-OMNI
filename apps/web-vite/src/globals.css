@@ -358,6 +358,12 @@
   }
 }
 
+@keyframes pulse-ring {
+  0%, 100% { box-shadow: 0 0 0 0 hsl(var(--destructive) / 0.4); }
+  50%      { box-shadow: 0 0 0 6px hsl(var(--destructive) / 0); }
+}
+.animate-pulse-ring { animation: pulse-ring 600ms ease-in-out 1; }
+
 @layer utilities {
   .scrollbar-hide {
     -ms-overflow-style: none;

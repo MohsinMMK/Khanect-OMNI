@@ -11,6 +11,7 @@ import { PatientBreadcrumb } from "./PatientBreadcrumb";
 import { PatientAllergyBanner } from "./PatientAllergyBanner";
 import { PatientCommandPalette } from "./PatientCommandPalette";
 import { useKeyboardShortcuts } from "./useKeyboardShortcuts";
+import { KeyboardShortcutHelpDialog } from "./KeyboardShortcutHelpDialog";
 import { SummaryTab } from "../tabs/SummaryTab";
 import { ClinicalTab } from "../tabs/ClinicalTab";
 import { VitalsTab } from "../tabs/VitalsTab";
@@ -45,6 +46,7 @@ export function PatientWorkspace({ record, medications, runtime, currentUserId }
   const [editPatientOpen, setEditPatientOpen] = useState(false);
   const [uploadOpen, setUploadOpen] = useState(false);
   const [appointmentOpen, setAppointmentOpen] = useState(false);
+  const [helpOpen, setHelpOpen] = useState(false);
 
   const goBack = useCallback(
     () => navigate({ to: "/provider/patients" as never, search: {} as never }),
@@ -56,6 +58,7 @@ export function PatientWorkspace({ record, medications, runtime, currentUserId }
     onNewNote: () => setNoteOpen(true),
     onRecordVitals: () => setVitalsOpen(true),
     onOpenPalette: () => setPaletteOpen(true),
+    onOpenHelp: () => setHelpOpen(true),
   });
 
   const patientId = record.patient.id;
@@ -77,7 +80,7 @@ export function PatientWorkspace({ record, medications, runtime, currentUserId }
       {/* 3-column layout */}
       <div className="flex flex-1 gap-4 px-4 pb-6 pt-2 max-w-screen-2xl mx-auto w-full items-start">
         {/* Left: Identity rail */}
-        <aside className="hidden lg:flex flex-col w-[280px] shrink-0 sticky top-[72px] self-start">
+        <aside className="hidden lg:flex flex-col w-[280px] shrink-0 sticky top-[72px] self-start motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-left-2 motion-safe:duration-300">
           <PatientIdentityRail
             patient={record.patient}
             diagnoses={record.diagnoses}
@@ -86,7 +89,7 @@ export function PatientWorkspace({ record, medications, runtime, currentUserId }
         </aside>
 
         {/* Centre: Main tabs */}
-        <main className="flex-1 min-w-0">
+        <main className="flex-1 min-w-0 motion-safe:animate-in motion-safe:fade-in motion-safe:duration-300 motion-safe:[animation-delay:50ms]">
           {/* Mobile identity card */}
           <div className="lg:hidden mb-4">
             <PatientIdentityRail
@@ -110,10 +113,10 @@ export function PatientWorkspace({ record, medications, runtime, currentUserId }
               <TabsTrigger value="visits">Visits &amp; Orders</TabsTrigger>
             </TabsList>
 
-            <TabsContent value="summary" className="mt-0 motion-safe:animate-in motion-safe:fade-in motion-safe:duration-200">
+            <TabsContent value="summary" className="mt-0 motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-1 motion-safe:duration-200">
               <SummaryTab record={record} onTabChange={setActiveTab} />
             </TabsContent>
-            <TabsContent value="clinical" className="mt-0 motion-safe:animate-in motion-safe:fade-in motion-safe:duration-200">
+            <TabsContent value="clinical" className="mt-0 motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-1 motion-safe:duration-200">
               <ClinicalTab
                 record={record}
                 medications={medications}
@@ -122,14 +125,14 @@ export function PatientWorkspace({ record, medications, runtime, currentUserId }
                 onPrescribe={() => setPrescribeOpen(true)}
               />
             </TabsContent>
-            <TabsContent value="vitals" className="mt-0 motion-safe:animate-in motion-safe:fade-in motion-safe:duration-200">
+            <TabsContent value="vitals" className="mt-0 motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-1 motion-safe:duration-200">
               <VitalsTab
                 record={record}
                 runtime={runtime}
                 onRecordVitals={() => setVitalsOpen(true)}
               />
             </TabsContent>
-            <TabsContent value="notes" className="mt-0 motion-safe:animate-in motion-safe:fade-in motion-safe:duration-200">
+            <TabsContent value="notes" className="mt-0 motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-1 motion-safe:duration-200">
               <NotesTab
                 record={record}
                 runtime={runtime}
@@ -137,14 +140,14 @@ export function PatientWorkspace({ record, medications, runtime, currentUserId }
                 onNewNote={() => setNoteOpen(true)}
               />
             </TabsContent>
-            <TabsContent value="visits" className="mt-0 motion-safe:animate-in motion-safe:fade-in motion-safe:duration-200">
+            <TabsContent value="visits" className="mt-0 motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-1 motion-safe:duration-200">
               <VisitsOrdersTab record={record} />
             </TabsContent>
           </Tabs>
         </main>
 
         {/* Right: Quick actions */}
-        <aside className="hidden xl:flex flex-col w-[260px] shrink-0 sticky top-[72px] self-start gap-3">
+        <aside className="hidden xl:flex flex-col w-[260px] shrink-0 sticky top-[72px] self-start gap-3 motion-safe:animate-in motion-safe:fade-in motion-safe:duration-300 motion-safe:[animation-delay:100ms]">
           <PatientQuickActions
             onRecordVitals={() => setVitalsOpen(true)}
             onNewNote={() => setNoteOpen(true)}
@@ -201,6 +204,8 @@ export function PatientWorkspace({ record, medications, runtime, currentUserId }
         patientId={patientId}
         runtime={runtime}
       />
+
+      <KeyboardShortcutHelpDialog open={helpOpen} onOpenChange={setHelpOpen} />
 
       <PatientCommandPalette
         open={paletteOpen}

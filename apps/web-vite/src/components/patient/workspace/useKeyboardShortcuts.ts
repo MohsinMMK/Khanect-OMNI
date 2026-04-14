@@ -6,6 +6,7 @@ interface KeyboardShortcutsOptions {
   onNewNote: () => void;
   onRecordVitals: () => void;
   onOpenPalette: () => void;
+  onOpenHelp: () => void;
 }
 
 const TAB_MAP: Record<string, WorkspaceTab> = {
@@ -21,6 +22,7 @@ export function useKeyboardShortcuts({
   onNewNote,
   onRecordVitals,
   onOpenPalette,
+  onOpenHelp,
 }: KeyboardShortcutsOptions) {
   const pendingG = useRef(false);
   const gTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -39,6 +41,13 @@ export function useKeyboardShortcuts({
 
     function handler(e: KeyboardEvent) {
       const target = e.target as Element;
+
+      if (e.key === '?' && !e.metaKey && !e.ctrlKey) {
+        e.preventDefault();
+        onOpenHelp();
+        return;
+      }
+
       if (isEditable(target)) return;
 
       // Cmd+K / Ctrl+K — command palette
@@ -86,5 +95,5 @@ export function useKeyboardShortcuts({
       document.removeEventListener("keydown", handler);
       if (gTimer.current) clearTimeout(gTimer.current);
     };
-  }, [onGoTab, onNewNote, onOpenPalette, onRecordVitals]);
+  }, [onGoTab, onNewNote, onOpenPalette, onRecordVitals, onOpenHelp]);
 }
