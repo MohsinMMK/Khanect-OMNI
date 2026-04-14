@@ -12,12 +12,40 @@ vi.mock("./openfga-client", () => ({
   openFgaConfig: { mode: "shadow" },
 }));
 
+// Mock cache and circuit breaker
+const mockGetCachedDecision = vi.fn();
+const mockSetCachedDecision = vi.fn();
+const mockClearAuthCache = vi.fn();
+const mockIsCircuitBreakerOpen = vi.fn();
+const mockRecordOpenFgaSuccess = vi.fn();
+const mockRecordOpenFgaFailure = vi.fn();
+const mockGetCircuitBreakerState = vi.fn();
+
+vi.mock("./cache", () => ({
+  buildCacheKey: (opts: { userId: string; tenantId: string; action: string; resource: { type: string; id: string }; patientId?: string; appointmentId?: string }) =>
+    `${opts.userId}:${opts.tenantId}:${opts.action}:${opts.resource.type}:${opts.resource.id}${opts.patientId ? `:patient:${opts.patientId}` : ""}${opts.appointmentId ? `:appointment:${opts.appointmentId}` : ""}`,
+  getCachedDecision: (key: string) => mockGetCachedDecision(key),
+  setCachedDecision: (key: string, decision: unknown, ttl: number) => mockSetCachedDecision(key, decision, ttl),
+  clearAuthCache: () => mockClearAuthCache(),
+  getAuthCacheStats: () => ({ size: 0, hits: 0, misses: 0 }),
+}));
+
+vi.mock("./circuit-breaker", () => ({
+  isCircuitBreakerOpen: () => mockIsCircuitBreakerOpen(),
+  recordOpenFgaSuccess: () => mockRecordOpenFgaSuccess(),
+  recordOpenFgaFailure: () => mockRecordOpenFgaFailure(),
+  getCircuitBreakerState: () => mockGetCircuitBreakerState(),
+}));
+
 // Import check after mocking
 const { checkAuthorization } = await import("./check");
 
 describe("checkAuthorization", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    mockGetCachedDecision.mockReturnValue(undefined);
+    mockIsCircuitBreakerOpen.mockReturnValue(false);
+    mockGetCircuitBreakerState.mockReturnValue("closed");
   });
 
   it("returns allowed=true in disabled mode", async () => {
@@ -65,6 +93,65 @@ describe("checkAuthorization", () => {
     expect(result.reason).toBe("openfga_not_configured");
   });
 
+  it("returns cached decision with source=cache when cache hit", async () => {
+    mockGetEffectiveMode.mockReturnValue("enforce");
+    mockIsOpenFgaConfigured.mockReturnValue(true);
+    mockGetCachedDecision.mockReturnValue({
+      allowed: true,
+      mode: "enforce",
+      source: "openfga",
+    });
+
+    const result = await checkAuthorization({
+      userId: "user-1",
+      tenantId: "tenant-1",
+      action: "patient.read",
+      resource: { type: "patient", id: "patient-1" },
+    });
+
+    expect(result.allowed).toBe(true);
+    expect(result.source).toBe("cache");
+    expect(mockFgaClientCheck).not.toHaveBeenCalled();
+  });
+
+  it("returns circuit breaker decision when circuit is open in enforce mode", async () => {
+    mockGetEffectiveMode.mockReturnValue("enforce");
+    mockIsOpenFgaConfigured.mockReturnValue(true);
+    mockIsCircuitBreakerOpen.mockReturnValue(true);
+    mockGetCircuitBreakerState.mockReturnValue("open");
+
+    const result = await checkAuthorization({
+      userId: "user-1",
+      tenantId: "tenant-1",
+      action: "patient.read",
+      resource: { type: "patient", id: "patient-1" },
+    });
+
+    expect(result.allowed).toBe(false);
+    expect(result.source).toBe("circuit_breaker");
+    expect(result.reason).toBe("circuit_breaker_open");
+    expect(mockFgaClientCheck).not.toHaveBeenCalled();
+  });
+
+  it("returns circuit breaker decision when circuit is open in shadow mode", async () => {
+    mockGetEffectiveMode.mockReturnValue("shadow");
+    mockIsOpenFgaConfigured.mockReturnValue(true);
+    mockIsCircuitBreakerOpen.mockReturnValue(true);
+    mockGetCircuitBreakerState.mockReturnValue("open");
+
+    const result = await checkAuthorization({
+      userId: "user-1",
+      tenantId: "tenant-1",
+      action: "patient.read",
+      resource: { type: "patient", id: "patient-1" },
+    });
+
+    expect(result.allowed).toBe(true);
+    expect(result.source).toBe("circuit_breaker");
+    expect(result.reason).toBe("circuit_breaker_open");
+    expect(mockFgaClientCheck).not.toHaveBeenCalled();
+  });
+
   it("allows tenant-level patient.read for authorized users", async () => {
     mockGetEffectiveMode.mockReturnValue("enforce");
     mockIsOpenFgaConfigured.mockReturnValue(true);
@@ -85,6 +172,8 @@ describe("checkAuthorization", () => {
       object: "tenant:tenant-1",
       contextualTuples: [],
     });
+    expect(mockSetCachedDecision).toHaveBeenCalled();
+    expect(mockRecordOpenFgaSuccess).toHaveBeenCalled();
   });
 
   it("denies patient.read for unauthorized users in enforce mode", async () => {
@@ -101,6 +190,8 @@ describe("checkAuthorization", () => {
 
     expect(result.allowed).toBe(false);
     expect(result.reason).toBe("openfga_denied");
+    expect(mockSetCachedDecision).toHaveBeenCalled();
+    expect(mockRecordOpenFgaSuccess).toHaveBeenCalled();
   });
 
   it("allows in shadow mode even when OpenFGA denies", async () => {
@@ -117,6 +208,8 @@ describe("checkAuthorization", () => {
 
     expect(result.allowed).toBe(true);
     expect(result.reason).toBe("shadow_mode_denied");
+    expect(mockSetCachedDecision).toHaveBeenCalled();
+    expect(mockRecordOpenFgaSuccess).toHaveBeenCalled();
   });
 
   it("includes contextual tuples for patient self-access", async () => {
@@ -157,6 +250,7 @@ describe("checkAuthorization", () => {
     expect(result.allowed).toBe(true);
     expect(result.source).toBe("fallback");
     expect(result.reason).toBe("network error");
+    expect(mockRecordOpenFgaFailure).toHaveBeenCalled();
   });
 
   it("denies on OpenFGA errors in enforce mode", async () => {
@@ -173,5 +267,6 @@ describe("checkAuthorization", () => {
 
     expect(result.allowed).toBe(false);
     expect(result.reason).toBe("timeout");
+    expect(mockRecordOpenFgaFailure).toHaveBeenCalled();
   });
 });
