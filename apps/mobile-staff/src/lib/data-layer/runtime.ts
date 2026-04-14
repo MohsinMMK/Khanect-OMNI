@@ -59,6 +59,13 @@ export function createMobileStaffRuntime(): DataLayerRuntime {
       return result as import('@khanect/data-layer').AlertsListResponse
     },
 
+    // Clinical workspace
+    recordVital: (params) => mobileStaffTrpcClient.mobile.patients.recordVital.mutate(params),
+    addClinicalNote: (params) => mobileStaffTrpcClient.mobile.patients.addClinicalNote.mutate(params),
+    updateClinicalNote: (params) => mobileStaffTrpcClient.mobile.patients.updateClinicalNote.mutate(params),
+    listDiagnoses: (params) => mobileStaffTrpcClient.mobile.patients.listDiagnoses.query(params),
+    listMedications: (params) => mobileStaffTrpcClient.mobile.patients.listMedications.query(params),
+
     // getBillingSummary, getComplianceSummary not injected:
     // staff uses different billing/compliance workflows (not patient-facing summary)
   })

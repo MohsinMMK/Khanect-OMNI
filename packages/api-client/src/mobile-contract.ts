@@ -20,6 +20,17 @@ import {
   scheduleEventUpdateInputSchema,
   complianceSummaryInputSchema,
   patientComplianceSummarySchema,
+  mobileRecordVitalInputSchema,
+  mobileVitalResponseSchema,
+  mobileAddClinicalNoteInputSchema,
+  mobileUpdateClinicalNoteInputSchema,
+  mobileClinicalNoteResponseSchema,
+  mobileListDiagnosesInputSchema,
+  mobileListDiagnosesResponseSchema,
+  mobileListMedicationsInputSchema,
+  mobileListMedicationsResponseSchema,
+  mobileMarkMedicationAdministeredInputSchema,
+  mobileMarkMedicationAdministeredResponseSchema,
 } from './schemas.js'
 
 // Mobile bundlers import this contract for type inference; tRPC's server-env
@@ -378,6 +389,30 @@ export const mobileAppRouter = router({
         .input(mobilePatientCreateInputSchema)
         .output(mobilePatientCreateResponseSchema)
         .mutation(createTypeOnlyResolver<z.infer<typeof mobilePatientCreateResponseSchema>>()),
+      recordVital: procedure
+        .input(mobileRecordVitalInputSchema)
+        .output(mobileVitalResponseSchema)
+        .mutation(createTypeOnlyResolver<z.infer<typeof mobileVitalResponseSchema>>()),
+      addClinicalNote: procedure
+        .input(mobileAddClinicalNoteInputSchema)
+        .output(mobileClinicalNoteResponseSchema)
+        .mutation(createTypeOnlyResolver<z.infer<typeof mobileClinicalNoteResponseSchema>>()),
+      updateClinicalNote: procedure
+        .input(mobileUpdateClinicalNoteInputSchema)
+        .output(mobileClinicalNoteResponseSchema)
+        .mutation(createTypeOnlyResolver<z.infer<typeof mobileClinicalNoteResponseSchema>>()),
+      listDiagnoses: procedure
+        .input(mobileListDiagnosesInputSchema)
+        .output(mobileListDiagnosesResponseSchema)
+        .query(createTypeOnlyResolver<z.infer<typeof mobileListDiagnosesResponseSchema>>()),
+      listMedications: procedure
+        .input(mobileListMedicationsInputSchema)
+        .output(mobileListMedicationsResponseSchema)
+        .query(createTypeOnlyResolver<z.infer<typeof mobileListMedicationsResponseSchema>>()),
+      markMedicationAdministered: procedure
+        .input(mobileMarkMedicationAdministeredInputSchema)
+        .output(mobileMarkMedicationAdministeredResponseSchema)
+        .mutation(createTypeOnlyResolver<z.infer<typeof mobileMarkMedicationAdministeredResponseSchema>>()),
     }),
     wards: router({
       list: procedure
@@ -458,3 +493,8 @@ export type MobileScheduleEventResponse = z.infer<typeof mobileScheduleEventResp
 export type MobilePatientComplianceSummaryResponse = z.infer<typeof mobilePatientComplianceSummaryResponseSchema>
 export type MobilePatientComplianceSummaryInput = z.infer<typeof complianceSummaryInputSchema>
 export type MobilePatientBillingSummaryResponse = z.infer<typeof mobilePatientBillingSummaryResponseSchema>
+export type MobileVitalResponse = z.infer<typeof mobileVitalResponseSchema>
+export type MobileClinicalNoteResponse = z.infer<typeof mobileClinicalNoteResponseSchema>
+export type MobileListDiagnosesResponse = z.infer<typeof mobileListDiagnosesResponseSchema>
+export type MobileListMedicationsResponse = z.infer<typeof mobileListMedicationsResponseSchema>
+export type MobileMarkMedicationAdministeredResponse = z.infer<typeof mobileMarkMedicationAdministeredResponseSchema>

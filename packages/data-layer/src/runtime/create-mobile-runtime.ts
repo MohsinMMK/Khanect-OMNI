@@ -20,6 +20,13 @@ import type { TablePageInfo } from '../contracts/table.js'
 import type {
   Patient,
   PatientDetail,
+  PatientVital,
+  PatientClinicalNote,
+  PatientDiagnosis,
+  PatientMedicationsListResult,
+  CreatePatientVitalInput,
+  CreatePatientClinicalNoteInput,
+  UpdatePatientClinicalNoteInput,
 } from '../contracts/patients.js'
 import type { TaskListInput, TaskListResponse } from '../contracts/tasks.js'
 import type { WardsListInput, WardsListResponse } from '../contracts/wards.js'
@@ -168,6 +175,16 @@ export interface MobileRuntimeDeps {
   listWards?: (params: { limit?: number; offset?: number }) => Promise<MobileWardsListResult>
   /** tRPC mobile.alerts.list.query — staff app */
   listAlerts?: (params: { severity?: string; limit?: number; offset?: number }) => Promise<MobileAlertsListResult>
+  /** tRPC mobile.patients.recordVital.mutate — staff app */
+  recordVital?: (params: { patient_id: string; temperature?: number; blood_pressure?: string; pulse?: number; respiratory_rate?: number; spo2?: number; notes?: string }) => Promise<{ data: { id: string; recorded_at: string; temperature?: number | null; blood_pressure?: string | null; pulse?: number | null; respiratory_rate?: number | null; spo2?: number | null; notes?: string | null } }>
+  /** tRPC mobile.patients.addClinicalNote.mutate — staff app */
+  addClinicalNote?: (params: { patient_id: string; note_type: string; title: string; body: string }) => Promise<{ data: { id: string; recorded_at: string; note_type: string; title: string; body: string; author_id?: string | null; author_name?: string | null } }>
+  /** tRPC mobile.patients.updateClinicalNote.mutate — staff app */
+  updateClinicalNote?: (params: { id: string; patient_id: string; title: string; body: string }) => Promise<{ data: { id: string; recorded_at: string; note_type: string; title: string; body: string; author_id?: string | null; author_name?: string | null } }>
+  /** tRPC mobile.patients.listDiagnoses.query — staff app */
+  listDiagnoses?: (params: { patient_id: string }) => Promise<{ data: Array<{ id: string; recorded_at: string; code?: string | null; system?: string | null; label: string; status: string; notes?: string | null }> }>
+  /** tRPC mobile.patients.listMedications.query — staff app */
+  listMedications?: (params: { patient_id: string }) => Promise<{ data: Array<{ id: string; prescribed_at: string; name: string; generic_name?: string | null; dosage?: string | null; frequency?: string | null; route?: string | null; duration_days?: number | null; status: string; instructions?: string | null; prescriber_name?: string | null }>; warning?: string }>
 }
 
 // ---------------------------------------------------------------------------
@@ -343,6 +360,42 @@ export function createMobileRuntime(deps: MobileRuntimeDeps): DataLayerRuntime {
         const patient = deps.getPatientById
           ? mapPatientDetail((await deps.getPatientById({ id })).data)
           : { id, first_name: '', last_name: '', created_at: new Date().toISOString() }
+
+        let diagnoses: PatientDiagnosis[] = []
+        if (deps.listDiagnoses) {
+          const dxResult = await deps.listDiagnoses({ patient_id: id })
+          diagnoses = dxResult.data.map((d) => ({
+            id: d.id,
+            recordedAt: d.recorded_at,
+            code: d.code ?? null,
+            system: d.system ?? null,
+            label: d.label,
+            status: d.status,
+            notes: d.notes ?? null,
+          }))
+        }
+
+        let medications: PatientMedicationsListResult = { medications: [] }
+        if (deps.listMedications) {
+          const medResult = await deps.listMedications({ patient_id: id })
+          medications = {
+            medications: medResult.data.map((m) => ({
+              id: m.id,
+              prescribedAt: m.prescribed_at,
+              name: m.name,
+              genericName: m.generic_name ?? null,
+              dosage: m.dosage ?? null,
+              frequency: m.frequency ?? null,
+              route: m.route ?? null,
+              durationDays: m.duration_days ?? null,
+              status: m.status,
+              instructions: m.instructions ?? null,
+              prescriberName: m.prescriber_name ?? null,
+            })),
+            warning: medResult.warning,
+          }
+        }
+
         return {
           patient,
           appointments: patient.appointments ?? [],
@@ -350,28 +403,104 @@ export function createMobileRuntime(deps: MobileRuntimeDeps): DataLayerRuntime {
           tasks: patient.tasks ?? [],
           vitals: [],
           labResults: [],
-          diagnoses: [],
+          diagnoses,
           imagingStudies: [],
           clinicalNotes: [],
           abdm: { linked: Boolean(patient.abha_id) },
           warnings: [],
+          ...medications,
         }
       },
 
-      async listMedications(_patientId: string) {
-        return { medications: [] }
+      async listMedications(patientId: string) {
+        if (!deps.listMedications) {
+          return { medications: [] }
+        }
+        const result = await deps.listMedications({ patient_id: patientId })
+        return {
+          medications: result.data.map((m) => ({
+            id: m.id,
+            prescribedAt: m.prescribed_at,
+            name: m.name,
+            genericName: m.generic_name ?? null,
+            dosage: m.dosage ?? null,
+            frequency: m.frequency ?? null,
+            route: m.route ?? null,
+            durationDays: m.duration_days ?? null,
+            status: m.status,
+            instructions: m.instructions ?? null,
+            prescriberName: m.prescriber_name ?? null,
+          })),
+          warning: result.warning,
+        }
       },
 
-      async recordVital() {
-        throw new Error('recordVital not supported on mobile runtime')
+      async recordVital(input: CreatePatientVitalInput) {
+        if (!deps.recordVital) {
+          throw new Error('recordVital not supported on mobile runtime')
+        }
+        const result = await deps.recordVital({
+          patient_id: input.patientId,
+          temperature: input.temperatureC,
+          blood_pressure: input.systolicBp && input.diastolicBp ? `${input.systolicBp}/${input.diastolicBp}` : undefined,
+          pulse: input.pulseBpm,
+          respiratory_rate: input.respiratoryRateBpm,
+          spo2: input.oxygenSaturationPct,
+          notes: input.notes,
+        })
+        return {
+          id: result.data.id,
+          recordedAt: result.data.recorded_at,
+          temperatureC: result.data.temperature ?? null,
+          pulseBpm: result.data.pulse ?? null,
+          systolicBp: null,
+          diastolicBp: null,
+          oxygenSaturationPct: result.data.spo2 ?? null,
+          respiratoryRateBpm: result.data.respiratory_rate ?? null,
+          notes: result.data.notes ?? null,
+        }
       },
 
-      async addClinicalNote() {
-        throw new Error('addClinicalNote not supported on mobile runtime')
+      async addClinicalNote(input: CreatePatientClinicalNoteInput) {
+        if (!deps.addClinicalNote) {
+          throw new Error('addClinicalNote not supported on mobile runtime')
+        }
+        const result = await deps.addClinicalNote({
+          patient_id: input.patientId,
+          note_type: input.noteType,
+          title: input.title,
+          body: input.body,
+        })
+        return {
+          id: result.data.id,
+          recordedAt: result.data.recorded_at,
+          authorName: result.data.author_name ?? null,
+          authorId: result.data.author_id ?? null,
+          noteType: result.data.note_type,
+          title: result.data.title,
+          body: result.data.body,
+        }
       },
 
-      async updateClinicalNote() {
-        throw new Error('updateClinicalNote not supported on mobile runtime')
+      async updateClinicalNote(input: UpdatePatientClinicalNoteInput) {
+        if (!deps.updateClinicalNote) {
+          throw new Error('updateClinicalNote not supported on mobile runtime')
+        }
+        const result = await deps.updateClinicalNote({
+          id: input.id,
+          patient_id: input.patientId,
+          title: input.title,
+          body: input.body,
+        })
+        return {
+          id: result.data.id,
+          recordedAt: result.data.recorded_at,
+          authorName: result.data.author_name ?? null,
+          authorId: result.data.author_id ?? null,
+          noteType: result.data.note_type,
+          title: result.data.title,
+          body: result.data.body,
+        }
       },
 
       async addDiagnosis() {

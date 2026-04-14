@@ -183,6 +183,73 @@ const mockListAlerts = vi.fn().mockResolvedValue({
   total: 1,
 })
 
+const mockRecordVital = vi.fn().mockResolvedValue({
+  data: {
+    id: '88888888-8888-8888-8888-888888888888',
+    recorded_at: '2024-01-01T00:00:00Z',
+    temperature: 98.6,
+    pulse: 72,
+    spo2: 99,
+    notes: null,
+  },
+})
+
+const mockAddClinicalNote = vi.fn().mockResolvedValue({
+  data: {
+    id: '99999999-9999-9999-9999-999999999999',
+    recorded_at: '2024-01-01T00:00:00Z',
+    note_type: 'progress',
+    title: 'Note title',
+    body: 'Note body',
+    author_id: null,
+    author_name: null,
+  },
+})
+
+const mockUpdateClinicalNote = vi.fn().mockResolvedValue({
+  data: {
+    id: '99999999-9999-9999-9999-999999999999',
+    recorded_at: '2024-01-01T00:00:00Z',
+    note_type: 'progress',
+    title: 'Updated title',
+    body: 'Updated body',
+    author_id: null,
+    author_name: null,
+  },
+})
+
+const mockListDiagnoses = vi.fn().mockResolvedValue({
+  data: [
+    {
+      id: 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa',
+      recorded_at: '2024-01-01T00:00:00Z',
+      code: 'A00',
+      system: 'ICD-10',
+      label: 'Cholera',
+      status: 'active',
+      notes: null,
+    },
+  ],
+})
+
+const mockListMedications = vi.fn().mockResolvedValue({
+  data: [
+    {
+      id: 'bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb',
+      prescribed_at: '2024-01-01T00:00:00Z',
+      name: 'Paracetamol',
+      generic_name: null,
+      dosage: '500mg',
+      frequency: 'twice daily',
+      route: null,
+      duration_days: 7,
+      status: 'active',
+      instructions: null,
+      prescriber_name: null,
+    },
+  ],
+})
+
 const mockListEvents = vi.fn().mockResolvedValue({ data: [] })
 const mockSetEventStatus = vi.fn().mockResolvedValue({ data: { id: 'evt-1', scheduled_at: '2024-01-01T10:00:00Z' } })
 
@@ -344,6 +411,60 @@ describe('createMobileRuntime', () => {
       const result = await runtime.alerts.list()
       expect(result.data).toHaveLength(0)
       expect(result.total).toBe(0)
+    })
+  })
+
+  // ---------- clinical workspace ----------
+  describe('patients clinical methods (wired)', () => {
+    it('recordVital maps tRPC response to PatientVital when recordVital is provided', async () => {
+      const runtime = createMobileRuntime(makeBaseDeps({ recordVital: mockRecordVital }))
+      const vital = await runtime.patients.recordVital({ patientId: '33333333-3333-3333-3333-333333333333', temperatureC: 98.6, pulseBpm: 72 })
+      expect(vital.id).toBe('88888888-8888-8888-8888-888888888888')
+      expect(vital.temperatureC).toBe(98.6)
+      expect(vital.pulseBpm).toBe(72)
+    })
+
+    it('recordVital throws when recordVital dep is not provided', async () => {
+      const runtime = createMobileRuntime(makeBaseDeps())
+      await expect(runtime.patients.recordVital({ patientId: '33333333-3333-3333-3333-333333333333' })).rejects.toThrow()
+    })
+
+    it('addClinicalNote maps tRPC response to PatientClinicalNote when addClinicalNote is provided', async () => {
+      const runtime = createMobileRuntime(makeBaseDeps({ addClinicalNote: mockAddClinicalNote }))
+      const note = await runtime.patients.addClinicalNote({ patientId: '33333333-3333-3333-3333-333333333333', noteType: 'progress', title: 'Note title', body: 'Note body' })
+      expect(note.id).toBe('99999999-9999-9999-9999-999999999999')
+      expect(note.title).toBe('Note title')
+      expect(note.body).toBe('Note body')
+    })
+
+    it('updateClinicalNote maps tRPC response to PatientClinicalNote when updateClinicalNote is provided', async () => {
+      const runtime = createMobileRuntime(makeBaseDeps({ updateClinicalNote: mockUpdateClinicalNote }))
+      const note = await runtime.patients.updateClinicalNote({ id: '99999999-9999-9999-9999-999999999999', patientId: '33333333-3333-3333-3333-333333333333', title: 'Updated title', body: 'Updated body' })
+      expect(note.title).toBe('Updated title')
+      expect(note.body).toBe('Updated body')
+    })
+
+    it('listDiagnoses maps tRPC response to PatientDiagnosis array when listDiagnoses is provided', async () => {
+      const runtime = createMobileRuntime(makeBaseDeps({ listDiagnoses: mockListDiagnoses }))
+      const result = await runtime.patients.getRecord('33333333-3333-3333-3333-333333333333')
+      expect(result.diagnoses).toHaveLength(1)
+      expect(result.diagnoses[0].label).toBe('Cholera')
+      expect(result.diagnoses[0].code).toBe('A00')
+    })
+
+    it('listMedications maps tRPC response to medications list when listMedications is provided', async () => {
+      const runtime = createMobileRuntime(makeBaseDeps({ listMedications: mockListMedications }))
+      const result = await runtime.patients.listMedications('33333333-3333-3333-3333-333333333333')
+      expect(result.medications).toHaveLength(1)
+      expect(result.medications[0].name).toBe('Paracetamol')
+      expect(result.medications[0].dosage).toBe('500mg')
+    })
+
+    it('getRecord includes diagnoses and medications when deps are provided', async () => {
+      const runtime = createMobileRuntime(makeBaseDeps({ getPatientById: mockGetPatientById, listDiagnoses: mockListDiagnoses, listMedications: mockListMedications }))
+      const record = await runtime.patients.getRecord('33333333-3333-3333-3333-333333333333')
+      expect(record.diagnoses).toHaveLength(1)
+      expect(record.medications).toHaveLength(1)
     })
   })
 

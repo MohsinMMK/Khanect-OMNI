@@ -361,6 +361,106 @@ export const abdmHealthRecordsFetchInputSchema = z.object({
   date_to: z.string().datetime().optional(),
 })
 
+// Clinical workspace schemas
+export const mobileRecordVitalInputSchema = z.object({
+  patient_id: z.string().uuid(),
+  temperature: z.number().optional(),
+  blood_pressure: z.string().optional(),
+  pulse: z.number().optional(),
+  respiratory_rate: z.number().optional(),
+  spo2: z.number().optional(),
+  notes: z.string().optional(),
+})
+
+export const mobileVitalResponseSchema = z.object({
+  data: z.object({
+    id: z.string(),
+    recorded_at: z.string(),
+    temperature: z.number().nullable().optional(),
+    blood_pressure: z.string().nullable().optional(),
+    pulse: z.number().nullable().optional(),
+    respiratory_rate: z.number().nullable().optional(),
+    spo2: z.number().nullable().optional(),
+    notes: z.string().nullable().optional(),
+  }),
+})
+
+export const mobileAddClinicalNoteInputSchema = z.object({
+  patient_id: z.string().uuid(),
+  note_type: z.enum(['progress', 'assessment', 'plan', 'consult', 'discharge']),
+  title: z.string().min(1).max(200),
+  body: z.string().min(1),
+})
+
+export const mobileUpdateClinicalNoteInputSchema = z.object({
+  id: z.string().uuid(),
+  patient_id: z.string().uuid(),
+  title: z.string().min(1).max(200),
+  body: z.string().min(1),
+})
+
+export const mobileClinicalNoteResponseSchema = z.object({
+  data: z.object({
+    id: z.string(),
+    recorded_at: z.string(),
+    note_type: z.string(),
+    title: z.string(),
+    body: z.string(),
+    author_id: z.string().nullable().optional(),
+    author_name: z.string().nullable().optional(),
+  }),
+})
+
+export const mobileListDiagnosesInputSchema = z.object({
+  patient_id: z.string().uuid(),
+})
+
+export const mobileDiagnosisSchema = z.object({
+  id: z.string(),
+  recorded_at: z.string(),
+  code: z.string().nullable().optional(),
+  system: z.string().nullable().optional(),
+  label: z.string(),
+  status: z.string(),
+  notes: z.string().nullable().optional(),
+})
+
+export const mobileListDiagnosesResponseSchema = z.object({
+  data: z.array(mobileDiagnosisSchema),
+})
+
+export const mobileListMedicationsInputSchema = z.object({
+  patient_id: z.string().uuid(),
+})
+
+export const mobileMedicationSchema = z.object({
+  id: z.string(),
+  prescribed_at: z.string(),
+  name: z.string(),
+  generic_name: z.string().nullable().optional(),
+  dosage: z.string().nullable().optional(),
+  frequency: z.string().nullable().optional(),
+  route: z.string().nullable().optional(),
+  duration_days: z.number().nullable().optional(),
+  status: z.string(),
+  instructions: z.string().nullable().optional(),
+  prescriber_name: z.string().nullable().optional(),
+})
+
+export const mobileListMedicationsResponseSchema = z.object({
+  data: z.array(mobileMedicationSchema),
+  warning: z.string().optional(),
+})
+
+export const mobileMarkMedicationAdministeredInputSchema = z.object({
+  id: z.string().uuid(),
+  patient_id: z.string().uuid(),
+})
+
+export const mobileMarkMedicationAdministeredResponseSchema = z.object({
+  data: mobileMedicationSchema,
+})
+
 // Compliance schemas
 export const consentStatusSchema = z.object({
   patient_id: z.string().uuid(),
@@ -433,3 +533,18 @@ export type AbdmConsentPollInput = z.infer<typeof abdmConsentPollInputSchema>
 export type AbdmConsentListInput = z.infer<typeof abdmConsentListInputSchema>
 export type AbdmLinkTransaction = z.infer<typeof abdmLinkTransactionSchema>
 export type AbdmPatientStatus = z.infer<typeof abdmPatientStatusSchema>
+
+// Clinical workspace types
+export type MobileRecordVitalInput = z.infer<typeof mobileRecordVitalInputSchema>
+export type MobileVitalResponse = z.infer<typeof mobileVitalResponseSchema>
+export type MobileAddClinicalNoteInput = z.infer<typeof mobileAddClinicalNoteInputSchema>
+export type MobileUpdateClinicalNoteInput = z.infer<typeof mobileUpdateClinicalNoteInputSchema>
+export type MobileClinicalNoteResponse = z.infer<typeof mobileClinicalNoteResponseSchema>
+export type MobileListDiagnosesInput = z.infer<typeof mobileListDiagnosesInputSchema>
+export type MobileDiagnosis = z.infer<typeof mobileDiagnosisSchema>
+export type MobileListDiagnosesResponse = z.infer<typeof mobileListDiagnosesResponseSchema>
+export type MobileListMedicationsInput = z.infer<typeof mobileListMedicationsInputSchema>
+export type MobileMedication = z.infer<typeof mobileMedicationSchema>
+export type MobileListMedicationsResponse = z.infer<typeof mobileListMedicationsResponseSchema>
+export type MobileMarkMedicationAdministeredInput = z.infer<typeof mobileMarkMedicationAdministeredInputSchema>
+export type MobileMarkMedicationAdministeredResponse = z.infer<typeof mobileMarkMedicationAdministeredResponseSchema>
