@@ -1,73 +1,49 @@
 ---
 gsd_state_version: 1.0
-milestone: v0.1
-milestone_name: Foundation
-status: completed
-last_updated: "2026-04-14T15:04:22.380+05:30"
+milestone: v0.2
+milestone_name: Production & Platform Expansion
+status: defining_requirements
+last_updated: "2026-04-14T21:45:00.000+05:30"
 progress:
-  total_phases: 2
-  completed_phases: 2
-  total_plans: 6
-  completed_plans: 6
-  percent: 100
+  total_phases: 0
+  completed_phases: 0
+  total_plans: 0
+  completed_plans: 0
+  percent: 0
 ---
 
-# Project State - v0.1
+# Project State - v0.2
 
 ## Current Position
 
-**Version:** v0.1  
-**Status:** Milestone complete — Foundation shipped  
-**Next:** Define v0.2 via `/gsd:new-milestone`
+**Version:** v0.2  
+**Status:** Defining requirements  
+**Next:** Complete requirements gathering and roadmap creation
 
-## What Exists
+## Milestone Goal
 
-### Infrastructure (Ready)
+Harden the platform for production, deploy voice infrastructure, unstub billing workflows, and extend clinical capabilities to mobile staff.
 
-- Node.js 25.9.0 + pnpm 10.33.0
-- TypeScript 6.0.2
-- NX 22.6.4 monorepo
-- TanStack Start + Vite+ web app
-- Expo 55 mobile apps
-- Go 1.26.0 + Encore backend
-- Supabase PostgreSQL with RLS policies
+## Accumulated Context
 
-### Shipped in v0.1 Foundation
-
-- Provider clinical workspace at `/provider/patients/:id`
-- Vitals, notes, diagnoses, medications, documents, appointments
-- Command palette (Cmd+K) and `?` keyboard help dialog
-- Motion polish with `prefers-reduced-motion` gates
-- Audit logging across all 5 Go domain services
-- 97 data-layer tests passing, 43 patient workspace tests passing
-- TypeScript strict: 0 errors; lint: 0 warnings
-
-### Codebase Docs (Preserved)
-
-- [Architecture](./codebase/ARCHITECTURE.md)
-- [Stack](./codebase/STACK.md)
-- [Structure](./codebase/STRUCTURE.md)
-- [Conventions](./codebase/CONVENTIONS.md)
-- [Testing](./codebase/TESTING.md)
-- [Integrations](./codebase/INTEGRATIONS.md)
-- [Concerns](./codebase/CONCERNS.md)
-
-## Completed
-
-- [x] Phase 1: Project Initialization
-- [x] Phase 2 Plan 02-01: Backend gaps — appointment + document mutations
-- [x] Phase 2 Plan 02-02: Notes authorId end-to-end + PatientTimelineFeed
-- [x] Phase 2 Plan 02-03: Provider patient detail page integration
-- [x] Phase 2 Plan 02-04: Motion polish + ? help dialog + optimistic vital pulse
-- [x] Phase 2 Plan 02-05: Test coverage + verification gate
+### From v0.1 Foundation
+- Multi-tenant hospital isolation with RLS policies is production-ready
+- Provider clinical workspace is fully functional at `/provider/patients/:id`
+- Audit logging is implemented across all 5 Go domain services
+- AI agent orchestrator, triage, booking, clinical, billing, and compliance agents are implemented
+- LiveKit voice gateway code is complete but infrastructure is not yet deployed
+- OpenFGA authorization model is defined but enforcement is disabled (allow-all fallback)
+- Supabase Storage is not yet provisioned for actual file uploads
+- Billing invoice PDF, claim document upload, and scheduled reports are stubbed
 
 ## Upcoming
 
 | Phase | Name | Status |
 |-------|------|--------|
-| 1 | Project Initialization | Complete |
-| 2 | Provider Patient Detail Premium | Complete |
-| 3+ | v0.2 planning | Not started |
+| TBD | OpenFGA Enforcement Rollout | Not started |
+| TBD | Billing & Reports | Not started |
+| TBD | Voice Pilot Deployment | Not started |
+| TBD | Mobile Feature Parity | Not started |
 
 ---
 

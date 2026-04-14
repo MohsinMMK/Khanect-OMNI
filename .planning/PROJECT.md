@@ -35,6 +35,16 @@ Enable hospitals to manage patient data, appointments, and operations with stric
 - Non-hospital use cases — focus is healthcare only
 - Self-hosted option — cloud-only for v0.1
 
+## Current Milestone: v0.2 Production & Platform Expansion
+
+**Goal:** Harden the platform for production, deploy voice infrastructure, unstub billing workflows, and extend clinical capabilities to mobile staff.
+
+**Target features:**
+- OpenFGA authorization enforcement rollout (disabled → shadow → enforce)
+- Billing & Reports implementation (invoice PDFs, claim document uploads, scheduled reports)
+- Voice pilot deployment (LiveKit Cloud provisioning + physical device testing)
+- Mobile feature parity (clinical workspace capabilities in staff mobile app)
+
 ## Current State
 
 **Milestone v0.1 Foundation** — Complete (2026-04-14)
@@ -46,9 +56,6 @@ The foundation is shipped. The provider clinical workspace is fully functional w
 - Audit logging across all 5 Go domain services
 - 97 data-layer tests passing, 43 patient workspace tests passing
 - TypeScript strict: 0 errors; lint: 0 warnings
-
-**Next Milestone Goals:**
-- v0.2 focus TBD — likely production hardening, mobile feature parity, or AI voice integration
 
 ## Constraints
 
