@@ -176,6 +176,11 @@ export default function RootLayout() {
 
           {/* Detail screens — default stack push (slide from right) */}
           <Stack.Screen name="patient/[id]" />
+          <Stack.Screen name="patient/[id]_vitals" />
+          <Stack.Screen name="patient/[id]_note" />
+
+          {/* Claims / Billing screens */}
+          <Stack.Screen name="claims/upload" />
 
           {/* Auth screen — no gesture back */}
           <Stack.Screen name="login" options={{ gestureEnabled: false }} />
