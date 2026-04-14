@@ -35,7 +35,7 @@ export interface AuthorizationInput {
 export interface AuthorizationDecision {
   allowed: boolean;
   mode: EnforcementMode;
-  source: "openfga" | "fallback";
+  source: "openfga" | "fallback" | "cache" | "circuit_breaker";
   reason?: string;
 }
 
@@ -53,8 +53,11 @@ export interface AuthorizationLogEntry {
   object?: string;
   decision: "allowed" | "denied";
   mode: EnforcementMode;
-  source: "openfga" | "fallback";
+  source: "openfga" | "fallback" | "cache" | "circuit_breaker";
   wouldDeny?: boolean;
   mismatch?: boolean;
   durationMs?: number;
+  cacheHit?: boolean;
+  cacheMiss?: boolean;
+  circuitBreakerState?: string;
 }
