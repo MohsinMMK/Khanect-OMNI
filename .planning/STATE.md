@@ -2,25 +2,25 @@
 gsd_state_version: 1.0
 milestone: v0.3
 milestone_name: milestone
-current_phase: 2
-status: executing
-last_updated: "2026-04-15T09:50:00.000Z"
+current_phase: 3
+status: planning
+last_updated: "2026-04-15T09:56:00.000Z"
 progress:
   total_phases: 10
-  completed_phases: 1
-  total_plans: 3
-  completed_plans: 3
+  completed_phases: 2
+  total_plans: 0
+  completed_plans: 0
 ---
 
 # Project State - v0.3
 
 ## Current Position
 
-Phase: 02 (document-storage-&-provider-video) — **ACTIVE**
+Phase: 03 (enforcement-&-test-debt) — **ACTIVE**
 **Version:** v0.3
-**Current Phase:** 2
-**Status:** Execution complete — ready for verification
-**Next:** Verify Phase 2 → Complete → Advance to Phase 3: Enforcement & Test Debt
+**Current Phase:** 3
+**Status:** Ready to plan
+**Next:** Discuss → Plan → Execute Phase 3: Enforcement & Test Debt
 
 ## Milestone Goal
 
@@ -62,16 +62,17 @@ Prepare the platform for a 2-hospital pilot in Hyderabad by delivering inpatient
 - Query invalidation wired so uploads refresh the documents list automatically
 - Provider "Start video" quick action enabled in patient workspace
 - `VideoCallDialog` with `LiveKitRoom` + `VideoConference` for embedded video calls
-- Audit logging for video call initiation (`data_access` / `video_call_start`)
+- Audit logging for video call initiation and termination (`data_access` / `video_call_start`, `end_call`)
 - Web typecheck, lint, and build passing; 1 test skipped due to JSDOM FileReader async timing
+- Phase 02 verified via automated code-level checks; manual UAT skipped per user request
 
 ### v0.3 Phase Roadmap
 
 | Phase | Name | Status |
 |-------|------|--------|
 | 01 | Inpatient Management | Complete |
-| 02 | Document Storage & Provider Video | Active — execution complete |
-| 03 | Enforcement & Test Debt | Pending |
+| 02 | Document Storage & Provider Video | Complete |
+| 03 | Enforcement & Test Debt | Active |
 | 04 | Pilot Hardening | Pending |
 | 05 | Pharmacy & Inventory Management | Pending |
 | 06 | Laboratory & Diagnostics Integration | Pending |
@@ -82,15 +83,14 @@ Prepare the platform for a 2-hospital pilot in Hyderabad by delivering inpatient
 
 ## Upcoming
 
-- Phase 02 Verification: UAT for document upload, signed URL download, and video call flow
-- Phase 03: Enforcement & Test Debt (OpenFGA production enforce, test suite hardening)
+- Phase 03: Enforcement & Test Debt (OpenFGA production enforce, test suite hardening, zero stale/failing tests)
 
 ## Session Continuity
 
 Last session: 2026-04-15
-Stopped at: Phase 02 execution complete, all 3 plans summarized, ready for verification
+Stopped at: Phase 02 complete, advancing to Phase 03
 Resume file: None
 
 ---
 
-*Last updated: 2026-04-15 after Phase 02 execution completion*
+*Last updated: 2026-04-15 after Phase 02 completion and advancement to Phase 03*
