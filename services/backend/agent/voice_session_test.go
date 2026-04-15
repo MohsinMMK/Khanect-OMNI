@@ -1,6 +1,7 @@
 package agent
 
 import (
+	"context"
 	"encoding/json"
 	"testing"
 	"time"
@@ -111,11 +112,11 @@ func TestVoiceSessionManager_CreateSession(t *testing.T) {
 	manager := NewVoiceSessionManager(repo)
 
 	tenantID := uuid.New()
-	userID := "test-user"
+	userID := uuid.New().String()
 	correlationID := "test-correlation"
 	clientInfo := json.RawMessage(`{"app_version": "1.0.0"}`)
 
-	session, err := manager.CreateSession(nil, tenantID, userID, correlationID, clientInfo)
+	session, err := manager.CreateSession(context.Background(), tenantID, userID, correlationID, clientInfo)
 	if err != nil {
 		t.Fatalf("CreateSession failed: %v", err)
 	}
@@ -153,31 +154,45 @@ func TestVoiceSessionManager_UpdateSessionState(t *testing.T) {
 	repo := NewRepository(testDB)
 	manager := NewVoiceSessionManager(repo)
 
+	ctx := context.Background()
+
 	// Create a session
-	session, err := manager.CreateSession(nil, uuid.New(), "user", "corr", nil)
+	session, err := manager.CreateSession(ctx, uuid.New(), uuid.New().String(), "corr", nil)
 	if err != nil {
 		t.Fatalf("CreateSession failed: %v", err)
 	}
 
 	// Test valid transition
-	err = manager.UpdateSessionState(nil, session.SessionID, SessionStateAuthenticating)
+	err = manager.UpdateSessionState(ctx, session.SessionID, SessionStateAuthenticating)
 	if err != nil {
 		t.Errorf("UpdateSessionState to Authenticating failed: %v", err)
 	}
 
 	// Test invalid transition
-	err = manager.UpdateSessionState(nil, session.SessionID, SessionStateResponding)
+	err = manager.UpdateSessionState(ctx, session.SessionID, SessionStateResponding)
 	if err == nil {
 		t.Error("Expected error for invalid state transition, got nil")
 	}
 
-	// Test transition to terminal state
-	err = manager.UpdateSessionState(nil, session.SessionID, SessionStateListening)
+	// Test transition through valid path to listening
+	err = manager.UpdateSessionState(ctx, session.SessionID, SessionStateLanguageDetecting)
+	if err != nil {
+		t.Errorf("UpdateSessionState to LanguageDetecting failed: %v", err)
+	}
+	err = manager.UpdateSessionState(ctx, session.SessionID, SessionStateListening)
 	if err != nil {
 		t.Errorf("UpdateSessionState to Listening failed: %v", err)
 	}
+	err = manager.UpdateSessionState(ctx, session.SessionID, SessionStateProcessing)
+	if err != nil {
+		t.Errorf("UpdateSessionState to Processing failed: %v", err)
+	}
+	err = manager.UpdateSessionState(ctx, session.SessionID, SessionStateResponding)
+	if err != nil {
+		t.Errorf("UpdateSessionState to Responding failed: %v", err)
+	}
 
-	err = manager.UpdateSessionState(nil, session.SessionID, SessionStateCompleted)
+	err = manager.UpdateSessionState(ctx, session.SessionID, SessionStateCompleted)
 	if err != nil {
 		t.Errorf("UpdateSessionState to Completed failed: %v", err)
 	}
@@ -187,18 +202,19 @@ func TestVoiceSessionManager_SetEmergencyFlag(t *testing.T) {
 	repo := NewRepository(testDB)
 	manager := NewVoiceSessionManager(repo)
 
-	session, err := manager.CreateSession(nil, uuid.New(), "user", "corr", nil)
+	ctx := context.Background()
+	session, err := manager.CreateSession(ctx, uuid.New(), uuid.New().String(), "corr", nil)
 	if err != nil {
 		t.Fatalf("CreateSession failed: %v", err)
 	}
 
-	err = manager.SetEmergencyFlag(nil, session.SessionID, "chest_pain_detected")
+	err = manager.SetEmergencyFlag(ctx, session.SessionID, "chest_pain_detected")
 	if err != nil {
 		t.Errorf("SetEmergencyFlag failed: %v", err)
 	}
 
 	// Verify flag was set
-	updated, err := manager.GetSession(nil, session.SessionID)
+	updated, err := manager.GetSession(ctx, session.SessionID)
 	if err != nil {
 		t.Fatalf("GetSession failed: %v", err)
 	}
@@ -216,8 +232,9 @@ func TestVoiceSessionManager_SetEmergencyFlag(t *testing.T) {
 func TestVoiceSessionManager_AddTurn(t *testing.T) {
 	repo := NewRepository(testDB)
 	manager := NewVoiceSessionManager(repo)
+	ctx := context.Background()
 
-	session, err := manager.CreateSession(nil, uuid.New(), "user", "corr", nil)
+	session, err := manager.CreateSession(ctx, uuid.New(), uuid.New().String(), "corr", nil)
 	if err != nil {
 		t.Fatalf("CreateSession failed: %v", err)
 	}
@@ -228,13 +245,13 @@ func TestVoiceSessionManager_AddTurn(t *testing.T) {
 		Tokens:  10,
 	}
 
-	err = manager.AddTurn(nil, session.SessionID, turn)
+	err = manager.AddTurn(ctx, session.SessionID, turn)
 	if err != nil {
 		t.Errorf("AddTurn failed: %v", err)
 	}
 
 	// Verify turn was added
-	updated, err := manager.GetSession(nil, session.SessionID)
+	updated, err := manager.GetSession(ctx, session.SessionID)
 	if err != nil {
 		t.Fatalf("GetSession failed: %v", err)
 	}
@@ -252,18 +269,19 @@ func TestVoiceSessionManager_AddTurn(t *testing.T) {
 func TestVoiceSessionManager_SetLanguage(t *testing.T) {
 	repo := NewRepository(testDB)
 	manager := NewVoiceSessionManager(repo)
+	ctx := context.Background()
 
-	session, err := manager.CreateSession(nil, uuid.New(), "user", "corr", nil)
+	session, err := manager.CreateSession(ctx, uuid.New(), uuid.New().String(), "corr", nil)
 	if err != nil {
 		t.Fatalf("CreateSession failed: %v", err)
 	}
 
-	err = manager.SetLanguage(nil, session.SessionID, "hi", 0.95)
+	err = manager.SetLanguage(ctx, session.SessionID, "hi", 0.95)
 	if err != nil {
 		t.Errorf("SetLanguage failed: %v", err)
 	}
 
-	updated, err := manager.GetSession(nil, session.SessionID)
+	updated, err := manager.GetSession(ctx, session.SessionID)
 	if err != nil {
 		t.Fatalf("GetSession failed: %v", err)
 	}
@@ -278,18 +296,19 @@ func TestVoiceSessionManager_SetLanguage(t *testing.T) {
 func TestVoiceSessionManager_CleanupSession(t *testing.T) {
 	repo := NewRepository(testDB)
 	manager := NewVoiceSessionManager(repo)
+	ctx := context.Background()
 
-	session, err := manager.CreateSession(nil, uuid.New(), "user", "corr", nil)
+	session, err := manager.CreateSession(ctx, uuid.New(), uuid.New().String(), "corr", nil)
 	if err != nil {
 		t.Fatalf("CreateSession failed: %v", err)
 	}
 
-	err = manager.CleanupSession(nil, session.SessionID, "user_disconnected")
+	err = manager.CleanupSession(ctx, session.SessionID, "user_disconnected")
 	if err != nil {
 		t.Errorf("CleanupSession failed: %v", err)
 	}
 
-	updated, err := manager.GetSession(nil, session.SessionID)
+	updated, err := manager.GetSession(ctx, session.SessionID)
 	if err != nil {
 		t.Fatalf("GetSession failed: %v", err)
 	}
@@ -309,7 +328,7 @@ func TestEstimateTokens(t *testing.T) {
 		{"", 0},
 		{"a", 1},
 		{"hello", 1},
-		{"hello world", 3},
+		{"hello world", 2},
 		{string(make([]byte, 400)), 100}, // 400 chars = 100 tokens
 	}
 

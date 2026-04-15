@@ -114,10 +114,11 @@ func TestAdmitPatient(t *testing.T) {
 	tenantID := uuid.New().String()
 	userID := uuid.New().String()
 	patientID := uuid.New()
+	adminCtx := testContext(tenantID, userID, "admin")
 	ctx := testContext(tenantID, userID, "provider")
 
 	// Create ward and bed
-	wardResp, err := svc.CreateWard(ctx, &CreateWardRequest{Name: "Admit Ward"})
+	wardResp, err := svc.CreateWard(adminCtx, &CreateWardRequest{Name: "Admit Ward"})
 	if err != nil {
 		t.Fatalf("CreateWard() error = %v", err)
 	}
@@ -169,9 +170,10 @@ func TestAdmitPatient_OccupiedBedFails(t *testing.T) {
 	userID := uuid.New().String()
 	patientID := uuid.New()
 	otherPatientID := uuid.New()
+	adminCtx := testContext(tenantID, userID, "admin")
 	ctx := testContext(tenantID, userID, "provider")
 
-	wardResp, err := svc.CreateWard(ctx, &CreateWardRequest{Name: "Occupied Ward"})
+	wardResp, err := svc.CreateWard(adminCtx, &CreateWardRequest{Name: "Occupied Ward"})
 	if err != nil {
 		t.Fatalf("CreateWard() error = %v", err)
 	}
@@ -209,9 +211,10 @@ func TestDischargePatient(t *testing.T) {
 	tenantID := uuid.New().String()
 	userID := uuid.New().String()
 	patientID := uuid.New()
+	adminCtx := testContext(tenantID, userID, "admin")
 	ctx := testContext(tenantID, userID, "provider")
 
-	wardResp, err := svc.CreateWard(ctx, &CreateWardRequest{Name: "Discharge Ward"})
+	wardResp, err := svc.CreateWard(adminCtx, &CreateWardRequest{Name: "Discharge Ward"})
 	if err != nil {
 		t.Fatalf("CreateWard() error = %v", err)
 	}
@@ -282,9 +285,10 @@ func TestUpdateBedStatus(t *testing.T) {
 
 	tenantID := uuid.New().String()
 	userID := uuid.New().String()
+	adminCtx := testContext(tenantID, userID, "admin")
 	ctx := testContext(tenantID, userID, "facilities")
 
-	wardResp, err := svc.CreateWard(ctx, &CreateWardRequest{Name: "Status Ward"})
+	wardResp, err := svc.CreateWard(adminCtx, &CreateWardRequest{Name: "Status Ward"})
 	if err != nil {
 		t.Fatalf("CreateWard() error = %v", err)
 	}

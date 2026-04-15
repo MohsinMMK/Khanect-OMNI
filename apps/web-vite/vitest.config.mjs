@@ -10,8 +10,16 @@ import { defineConfig } from "vitest/config";
 import react from "@vitejs/plugin-react";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { loadEnv } from "vite";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
+
+// Load env vars from root .env.local so server-only tests that create
+// Supabase clients do not fail due to missing configuration.
+const rootEnv = loadEnv("", resolve(__dirname, "../.."), "VITE_");
+for (const [key, value] of Object.entries(rootEnv)) {
+  if (!process.env[key]) process.env[key] = value;
+}
 
 export default defineConfig({
   plugins: [react()],

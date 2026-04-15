@@ -110,7 +110,7 @@ var SupportedSTTLanguages = []string{
 }
 
 // languageCodePattern matches BCP-47 language codes (e.g., "en-IN", "hi-IN")
-var languageCodePattern = regexp.MustCompile(`^[a-z]{2}-[A-Z]{2}$`)
+var languageCodePattern = regexp.MustCompile(`(?i)^[a-z]{2}-[a-z]{2}$`)
 
 // Validate checks if the STT configuration is valid
 func (c STTConfig) Validate() error {

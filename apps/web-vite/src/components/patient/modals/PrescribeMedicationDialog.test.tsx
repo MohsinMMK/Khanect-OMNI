@@ -1,4 +1,4 @@
-import { screen } from "@testing-library/react";
+import { screen, fireEvent } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import type { DataLayerRuntime } from "@khanect/data-layer";
@@ -67,9 +67,9 @@ describe("PrescribeMedicationDialog", () => {
       />,
     );
 
-    await user.type(screen.getByLabelText(/Medication name/i), "Metformin");
-    await user.type(screen.getByLabelText(/Dosage/i), "500mg");
-    await user.type(screen.getByLabelText(/Duration/i), "30");
+    fireEvent.change(screen.getByLabelText(/Medication name/i), { target: { value: "Metformin" } });
+    fireEvent.change(screen.getByLabelText(/Dosage/i), { target: { value: "500mg" } });
+    fireEvent.change(screen.getByLabelText(/Duration/i), { target: { value: "30" } });
 
     await user.click(screen.getByRole("button", { name: /Prescribe/i }));
 

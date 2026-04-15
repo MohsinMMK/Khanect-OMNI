@@ -303,17 +303,17 @@ func classifyIntentDeterministic(transcript string) string {
 		}
 	}
 
-	bookingKeywords := []string{"book", "appointment", "schedule", "reserve"}
-	for _, k := range bookingKeywords {
-		if strings.Contains(lower, k) {
-			return "book_appointment"
-		}
-	}
-
 	cancelKeywords := []string{"cancel", "remove", "delete"}
 	for _, k := range cancelKeywords {
 		if strings.Contains(lower, k) {
 			return "cancel_appointment"
+		}
+	}
+
+	bookingKeywords := []string{"book", "appointment", "schedule", "reserve"}
+	for _, k := range bookingKeywords {
+		if strings.Contains(lower, k) {
+			return "book_appointment"
 		}
 	}
 

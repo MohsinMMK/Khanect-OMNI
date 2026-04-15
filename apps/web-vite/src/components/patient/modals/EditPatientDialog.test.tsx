@@ -1,4 +1,4 @@
-import { screen } from "@testing-library/react";
+import { screen, fireEvent } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import type { DataLayerRuntime, PatientDetail } from "@khanect/data-layer";
@@ -90,8 +90,7 @@ describe("EditPatientDialog", () => {
       />,
     );
 
-    await user.clear(screen.getByLabelText(/First name/i));
-    await user.type(screen.getByLabelText(/First name/i), "Jane");
+    fireEvent.change(screen.getByLabelText(/First name/i), { target: { value: "Jane" } });
 
     await user.click(screen.getByRole("button", { name: /Save changes/i }));
 

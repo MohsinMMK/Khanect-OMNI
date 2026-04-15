@@ -622,6 +622,8 @@ func TestVoiceSessionManager_EscalateSession(t *testing.T) {
 	}
 
 	// Transition to listening so escalation is valid
+	_ = manager.UpdateSessionState(ctx, session.SessionID, SessionStateAuthenticating)
+	_ = manager.UpdateSessionState(ctx, session.SessionID, SessionStateLanguageDetecting)
 	_ = manager.UpdateSessionState(ctx, session.SessionID, SessionStateListening)
 
 	err = manager.EscalateSession(ctx, session.SessionID, string(EscalationP0Emergency), "chest pain")

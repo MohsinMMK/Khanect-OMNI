@@ -1,4 +1,4 @@
-import { screen } from "@testing-library/react";
+import { screen, fireEvent } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import type { DataLayerRuntime } from "@khanect/data-layer";
@@ -62,9 +62,9 @@ describe("RecordVitalsDialog", () => {
       />,
     );
 
-    await user.type(screen.getByLabelText(/Pulse/i), "72");
-    await user.type(screen.getByLabelText(/Systolic BP/i), "120");
-    await user.type(screen.getByLabelText(/Diastolic BP/i), "80");
+    fireEvent.change(screen.getByLabelText(/Pulse/i), { target: { value: "72" } });
+    fireEvent.change(screen.getByLabelText(/Systolic BP/i), { target: { value: "120" } });
+    fireEvent.change(screen.getByLabelText(/Diastolic BP/i), { target: { value: "80" } });
 
     await user.click(screen.getByRole("button", { name: /Save vitals/i }));
 

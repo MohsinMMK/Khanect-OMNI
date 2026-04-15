@@ -205,17 +205,18 @@ func TestDischargePatient_Success(t *testing.T) {
 	fakeDB := &fakeQueryExecutor{
 		queryRowResult: fakeRow{scanFn: func(dest ...interface{}) error {
 			*(dest[0].(*uuid.UUID)) = admissionID
-			*(dest[1].(*uuid.UUID)) = patientID
-			*(dest[2].(*uuid.UUID)) = wardID
-			*(dest[3].(*uuid.UUID)) = bedID
-			*(dest[4].(*string)) = "Asthma"
-			*(dest[5].(*int)) = 2
-			*(dest[6].(*time.Time)) = now
-			*(dest[7].(*sql.NullString)) = sql.NullString{String: uuid.New().String(), Valid: true}
-			*(dest[8].(*sql.NullTime)) = sql.NullTime{Valid: false}
-			*(dest[9].(*sql.NullString)) = sql.NullString{Valid: false}
-			*(dest[10].(*time.Time)) = now
+			*(dest[1].(*uuid.UUID)) = uuid.New() // tenant_id
+			*(dest[2].(*uuid.UUID)) = patientID
+			*(dest[3].(*uuid.UUID)) = wardID
+			*(dest[4].(*uuid.UUID)) = bedID
+			*(dest[5].(*string)) = "Asthma"
+			*(dest[6].(*int)) = 2
+			*(dest[7].(*time.Time)) = now
+			*(dest[8].(*sql.NullString)) = sql.NullString{String: uuid.New().String(), Valid: true}
+			*(dest[9].(*sql.NullTime)) = sql.NullTime{Valid: false}
+			*(dest[10].(*sql.NullString)) = sql.NullString{Valid: false}
 			*(dest[11].(*time.Time)) = now
+			*(dest[12].(*time.Time)) = now
 			return nil
 		}},
 	}

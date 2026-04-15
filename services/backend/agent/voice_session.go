@@ -287,6 +287,10 @@ func (m *VoiceSessionManager) EscalateSession(ctx context.Context, sessionID uui
 		return fmt.Errorf("session not found: %s", sessionID)
 	}
 
+	if session.State == SessionStateConnecting || session.State.IsTerminal() {
+		return fmt.Errorf("cannot escalate session in %s state", session.State)
+	}
+
 	now := time.Now().UTC()
 	updates := map[string]any{
 		"state":               SessionStateEscalated,

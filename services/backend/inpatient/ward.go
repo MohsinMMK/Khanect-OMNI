@@ -3,6 +3,7 @@ package inpatient
 import (
 	"context"
 	"database/sql"
+	"fmt"
 	"time"
 
 	"encore.dev/beta/errs"
@@ -204,9 +205,9 @@ func (s *Service) seedDefaultWards(ctx context.Context, tenantID uuid.UUID) (*Wa
 		for j := 1; j <= d.beds; j++ {
 			_, err := s.db.Exec(ctx,
 				`INSERT INTO beds (id, tenant_id, ward_id, bed_number, status, created_at, updated_at) VALUES ($1, $2, $3, $4, $5, $6, $7)`,
-				uuid.New(), tenantID, wardID, j, BedStatusAvailable, now, now)
+				uuid.New(), tenantID, wardID, fmt.Sprintf("%d", j), BedStatusAvailable, now, now)
 			if err != nil {
-				return nil, &errs.Error{Code: errs.Internal, Message: "failed to seed default bed"}
+				return nil, &errs.Error{Code: errs.Internal, Message: fmt.Sprintf("failed to seed default bed: %v", err)}
 			}
 		}
 	}

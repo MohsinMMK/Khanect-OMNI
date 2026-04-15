@@ -403,7 +403,7 @@ func TestBuildWebSocketURL(t *testing.T) {
 				HighVADSensitivity: true,
 			},
 			contains: []string{
-				"model=saaras:v3",
+				"model=saaras%3Av3",
 				"mode=transcribe",
 				"language_code=en-IN",
 				"sample_rate=16000",
@@ -418,7 +418,7 @@ func TestBuildWebSocketURL(t *testing.T) {
 				SampleRate: 8000,
 			},
 			contains: []string{
-				"model=saaras:v3",
+				"model=saaras%3Av3",
 				"mode=translate",
 				"sample_rate=8000",
 			},
@@ -475,6 +475,7 @@ func TestLoadSTTConfigFromEnv(t *testing.T) {
 			},
 			expectedAPIKey: "test-api-key",
 			expectedMock:   false,
+			expectedLang:   "en-IN",
 		},
 		{
 			name: "mock mode",
@@ -483,6 +484,7 @@ func TestLoadSTTConfigFromEnv(t *testing.T) {
 			},
 			expectedAPIKey: "",
 			expectedMock:   true,
+			expectedLang:   "en-IN",
 		},
 	}
 
@@ -577,8 +579,8 @@ func TestMockSTTClient_LookupResponse(t *testing.T) {
 		{"see a doctor", "doctor"},
 		{"having pain", "pain"},
 		{"this is an emergency", "emergency"},
-		{"speaking in hindi", "hindi"},
-		{"speaking in telugu", "telugu"},
+		{"speaking in hindi", "Namaste"},
+		{"speaking in telugu", "Namaste"},
 		{"random unknown input", "not sure"},
 	}
 

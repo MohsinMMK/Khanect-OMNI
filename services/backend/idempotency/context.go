@@ -27,6 +27,9 @@ func WithKey(ctx context.Context, key string) context.Context {
 
 // KeyFrom extracts the idempotency key from context.
 func KeyFrom(ctx context.Context) (string, bool) {
+	if ctx == nil {
+		return "", false
+	}
 	key, ok := ctx.Value(idempotencyKeyContextKey).(string)
 	return key, ok
 }

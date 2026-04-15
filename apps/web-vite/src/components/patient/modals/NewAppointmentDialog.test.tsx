@@ -1,4 +1,4 @@
-import { screen } from "@testing-library/react";
+import { screen, fireEvent } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import type { DataLayerRuntime } from "@khanect/data-layer";
@@ -66,7 +66,7 @@ describe("NewAppointmentDialog", () => {
     );
 
     const datetimeInput = screen.getByLabelText(/Date & time/i);
-    await user.type(datetimeInput, "2025-06-15T10:30");
+    fireEvent.change(datetimeInput, { target: { value: "2025-06-15T10:30" } });
     await user.type(screen.getByLabelText(/Reason/i), "Follow-up");
 
     await user.click(screen.getByRole("button", { name: /Create appointment/i }));
