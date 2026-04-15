@@ -51,6 +51,13 @@
           "max_connections": 20,
           "min_connections": 5
         },
+        "inpatient": {
+          "database": "inpatient",
+          "username": "encore_backend",
+          "password": "${MANAGED_PG_PASSWORD}",
+          "max_connections": 20,
+          "min_connections": 5
+        },
         "jobs": {
           "database": "jobs",
           "username": "encore_backend",
