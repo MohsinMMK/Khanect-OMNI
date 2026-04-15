@@ -50,10 +50,11 @@ type Service struct {
 	logger *auditlog.Logger
 }
 
+var dbMobile = sqldb.NewDatabase("mobile", sqldb.DatabaseConfig{
+	Migrations: "./migrations",
+})
+
 func initService() (*Service, error) {
-	dbMobile := sqldb.NewDatabase("mobile", sqldb.DatabaseConfig{
-		Migrations: "./migrations",
-	})
 	return &Service{
 		db:     sqldbExecutor{db: dbMobile},
 		logger: auditlog.NewLogger(dbMobile),
