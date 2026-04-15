@@ -39,6 +39,7 @@ export const patientKeys = {
   detail: (id: string) => [...patientKeys.all, 'detail', id] as const,
   record: (id: string) => [...patientKeys.all, 'record', id] as const,
   medications: (patientId: string) => [...patientKeys.all, 'medications', patientId] as const,
+  documents: (patientId: string) => [...patientKeys.all, 'documents', patientId] as const,
 }
 
 export const staffKeys = {

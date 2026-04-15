@@ -69,7 +69,7 @@ function DocumentsPage() {
       ) : (
         <Card>
           <div className="divide-y">
-            {data.documents.map((doc) => (
+            {data.documents.map((doc: { id: string; name: string; type: string; uploadedBy: string; createdAt: string; sizeBytes: number }) => (
               <div key={doc.id} className="p-4 flex items-center justify-between">
                 <div>
                   <p className="font-medium">{doc.name}</p>

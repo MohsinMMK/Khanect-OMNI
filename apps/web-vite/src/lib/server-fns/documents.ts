@@ -33,7 +33,5 @@ export const listDocumentsServerFn = createServerFn({ method: "GET" })
     const ctx = context as TenantFunctionContext;
     return fetchTenantDocuments({
       tenantId: ctx.tenantId,
-      userId: ctx.userId,
-      role: ctx.role,
     });
   });

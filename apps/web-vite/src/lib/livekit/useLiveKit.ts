@@ -20,8 +20,8 @@ export function useLiveKit() {
   const [tokenData, setTokenData] = useState<LiveKitTokenResponse | null>(null);
 
   const requestTokenMutation = useMutation({
-    mutationFn: ({ roomName }: { roomName?: string }) =>
-      requestLiveKitTokenServerFn({ data: { roomName } }),
+    mutationFn: ({ roomName, patientId }: { roomName?: string; patientId?: string }) =>
+      requestLiveKitTokenServerFn({ data: { roomName, patientId } }),
     onSuccess: (data) => {
       setTokenData(data);
       setState((prev) => ({
@@ -45,6 +45,14 @@ export function useLiveKit() {
     setState((prev) => ({ ...prev, status: "requesting-permission" }));
     await requestTokenMutation.mutateAsync({});
   }, [requestTokenMutation]);
+
+  const startVideoCall = useCallback(
+    async (roomName: string, patientId?: string) => {
+      setState((prev) => ({ ...prev, status: "requesting-permission" }));
+      await requestTokenMutation.mutateAsync({ roomName, patientId });
+    },
+    [requestTokenMutation],
+  );
 
   const endCall = useCallback(async () => {
     if (state.roomName) {
@@ -77,6 +85,7 @@ export function useLiveKit() {
     state,
     tokenData,
     startCall,
+    startVideoCall,
     endCall,
     setMuted,
     setAgentStatus,

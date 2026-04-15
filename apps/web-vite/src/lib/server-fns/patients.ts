@@ -53,6 +53,8 @@ import {
   insertTenantPatientDocument,
   deleteTenantPatient,
 } from "../server/patients-data";
+import { getPatientDocumentSignedUrl } from "../server/documents-data";
+import { createRequestSupabaseServerClient } from "../supabase/request.server";
 import { checkAuthorization } from "../auth/check";
 import { logAuditEvent } from "./middleware/audit";
 
@@ -491,6 +493,61 @@ export const uploadPatientDocumentServerFn = createServerFn({ method: 'POST' })
       metadata: { documentType: domain.type, name: domain.name },
     });
     return result;
+  });
+
+const GetDocumentSignedUrlInputSchema = v.object({
+  documentId: v.pipe(v.string(), v.uuid()),
+});
+
+export const getPatientDocumentSignedUrlServerFn = createServerFn({ method: 'POST' })
+  .middleware([jwtInterceptorMiddleware, tenantFunctionMiddleware])
+  .inputValidator((input: unknown) => v.parse(GetDocumentSignedUrlInputSchema, input))
+  .handler(async ({ context, data }) => {
+    const ctx = context as TenantFunctionContext;
+    const supabase = createRequestSupabaseServerClient();
+
+    const { data: doc, error } = await (supabase as any)
+      .from('documents')
+      .select('patient_id, storage_path')
+      .eq('id', data.documentId)
+      .eq('tenant_id', ctx.tenantId)
+      .single();
+
+    if (error || !doc) {
+      throw new Error('Document not found');
+    }
+
+    const decision = await checkAuthorization({
+      userId: ctx.userId,
+      tenantId: ctx.tenantId,
+      action: 'patient.read',
+      resource: { type: 'patient', id: doc.patient_id },
+      patientId: doc.patient_id,
+    });
+    if (!decision.allowed) {
+      throw new Error(JSON.stringify({ type: 'authorization_denied', action: 'patient.read' }));
+    }
+
+    if (!doc.storage_path) {
+      throw new Error('Document has no file attached');
+    }
+
+    const signedUrl = await getPatientDocumentSignedUrl({ tenantId: ctx.tenantId }, doc.storage_path);
+
+    await logAuditEvent({
+      event_type: 'data_access',
+      actor_id: ctx.userId,
+      actor_type: 'user',
+      tenant_id: ctx.tenantId,
+      patient_id: doc.patient_id,
+      resource_type: 'document',
+      resource_id: data.documentId,
+      action: 'download_document',
+      data_categories: ['clinical_record'],
+      metadata: {},
+    });
+
+    return { signedUrl };
   });
 
 export const deletePatientServerFn = createServerFn({ method: 'POST' })

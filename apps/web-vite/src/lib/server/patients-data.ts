@@ -11,6 +11,10 @@
 
 import { createSupabaseServiceClient } from "../supabase/server";
 import { isSchemaMismatchError } from "./schema-compat";
+import {
+  uploadPatientDocumentToStorage,
+  getPatientDocumentSignedUrl,
+} from "./documents-data";
 import type {
   CreatePatientInput,
   PatientListInput,
@@ -1070,6 +1074,8 @@ export async function insertTenantPatientDocument({
   actorUserId?: string;
 }): Promise<PatientDocument> {
   const supabase = createSupabaseServiceClient();
+
+  // First insert metadata to get a document ID
   const { data: row, error } = await (supabase as any)
     .from('documents')
     .insert({
@@ -1082,8 +1088,41 @@ export async function insertTenantPatientDocument({
     })
     .select()
     .single();
+
   if (error) throw new Error(`Failed to upload document: ${(error as { message: string }).message}`);
+
   const r = row as any;
+  let storagePath: string | null = null;
+  let fileUrl: string | null = null;
+
+  // If file data is provided, upload to Supabase Storage and update the row
+  if (data.fileBase64 && data.contentType) {
+    try {
+      storagePath = await uploadPatientDocumentToStorage(
+        { tenantId },
+        patientId,
+        r.id,
+        data.fileBase64,
+        data.contentType,
+      );
+      fileUrl = await getPatientDocumentSignedUrl({ tenantId }, storagePath);
+
+      const { error: updateError } = await (supabase as any)
+        .from('documents')
+        .update({ storage_path: storagePath, file_url: fileUrl })
+        .eq('id', r.id)
+        .eq('tenant_id', tenantId);
+
+      if (updateError) {
+        throw new Error(`Failed to update document with storage path: ${updateError.message}`);
+      }
+    } catch (storageError) {
+      // Attempt to clean up the orphaned metadata row on storage failure
+      await (supabase as any).from('documents').delete().eq('id', r.id).eq('tenant_id', tenantId);
+      throw storageError;
+    }
+  }
+
   return {
     id: r.id,
     patientId: r.patient_id,

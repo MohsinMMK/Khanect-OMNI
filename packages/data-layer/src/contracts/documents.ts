@@ -44,6 +44,8 @@ export const CreatePatientDocumentInputSchema = v.object({
   type: v.picklist(['lab_report', 'imaging', 'prescription', 'discharge_summary', 'consent', 'other']),
   notes: v.optional(v.string()),
   sizeBytes: v.optional(v.number()),
+  fileBase64: v.optional(v.string()),
+  contentType: v.optional(v.string()),
 })
 export type CreatePatientDocumentInput = v.InferOutput<typeof CreatePatientDocumentInputSchema>
 

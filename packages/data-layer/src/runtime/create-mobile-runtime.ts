@@ -520,6 +520,10 @@ export function createMobileRuntime(deps: MobileRuntimeDeps): DataLayerRuntime {
       async uploadDocument() {
         throw new Error('uploadDocument not supported on mobile runtime')
       },
+
+      async getDocumentSignedUrl() {
+        throw new Error('getDocumentSignedUrl not supported on mobile runtime')
+      },
     },
 
     staff: {

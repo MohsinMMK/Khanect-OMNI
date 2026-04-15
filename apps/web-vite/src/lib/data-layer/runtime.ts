@@ -80,6 +80,7 @@ import {
   prescribeMedicationServerFn,
   updatePatientServerFn,
   uploadPatientDocumentServerFn,
+  getPatientDocumentSignedUrlServerFn,
 } from "../server-fns/patients";
 import { listStaffServerFn } from "../server-fns/staff";
 import { listBillingServerFn, getPatientBillingSummaryServerFn } from "../server-fns/billing";
@@ -222,6 +223,7 @@ export function createWebRuntime(): DataLayerRuntime {
         return updatePatientServerFn({ data: input });
       },
       uploadDocument: (input: CreatePatientDocumentInput): Promise<PatientDocument> => uploadPatientDocumentServerFn({ data: input }),
+      getDocumentSignedUrl: (documentId: string) => getPatientDocumentSignedUrlServerFn({ data: { documentId } }),
     },
     appointments: {
       async create(input: CreateAppointmentInput): Promise<Appointment> {
@@ -286,7 +288,7 @@ export function createWebRuntime(): DataLayerRuntime {
     documents: {
       async list() {
         const result = await listDocumentsServerFn();
-        return result.documents.map((document) => ({
+        return result.documents.map((document: { id: string; name: string; type: string; patientId?: string | null; uploadedBy: string; createdAt: string; sizeBytes: number }) => ({
           ...document,
           type: document.type as
             | "pdf"

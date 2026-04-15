@@ -123,6 +123,7 @@ export interface DataLayerRuntime {
     prescribeMedication: (input: CreatePatientMedicationInput) => Promise<PatientMedication>
     updatePatient: (input: UpdatePatientInput) => Promise<PatientDetail>
     uploadDocument: (input: CreatePatientDocumentInput) => Promise<PatientDocument>
+    getDocumentSignedUrl: (documentId: string) => Promise<{ signedUrl: string }>
   }
   staff: {
     list: (input?: StaffListInput) => Promise<StaffListResult>

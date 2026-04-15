@@ -3,6 +3,7 @@
 import type { PatientRecordDetail } from "@khanect/data-layer";
 import {
   Badge,
+  Button,
   Card,
   CardContent,
   CardHeader,
@@ -16,12 +17,14 @@ import {
   EmptyTitle,
 } from "@khanect/ui";
 import { Area, AreaChart, CartesianGrid, XAxis, YAxis } from "recharts";
-import { Calendar, CheckCircle, Heartbeat, Stethoscope } from "@phosphor-icons/react";
+import { Calendar, CheckCircle, FileText, Heartbeat, Stethoscope } from "@phosphor-icons/react";
 import type { WorkspaceTab } from "../workspace/PatientWorkspace";
+import type { DataLayerRuntime } from "@khanect/data-layer";
 
 interface SummaryTabProps {
   record: PatientRecordDetail;
   onTabChange: (tab: WorkspaceTab) => void;
+  runtime?: DataLayerRuntime;
 }
 
 function formatDate(dateStr: string): string {
@@ -41,8 +44,8 @@ function formatDateTime(dateStr: string): string {
   });
 }
 
-export function SummaryTab({ record, onTabChange }: SummaryTabProps) {
-  const { vitals, diagnoses, tasks, appointments, clinicalNotes } = record;
+export function SummaryTab({ record, onTabChange, runtime }: SummaryTabProps) {
+  const { vitals, diagnoses, tasks, appointments, clinicalNotes, documents } = record;
 
   const latestVital = vitals[0];
   const activeDx = diagnoses.filter((d) => d.status === "active");
@@ -190,6 +193,49 @@ export function SummaryTab({ record, onTabChange }: SummaryTabProps) {
           </CardContent>
         </Card>
       </div>
+
+      {/* Documents */}
+      <Card>
+        <CardHeader className="pb-2">
+          <CardTitle className="text-sm font-semibold flex items-center gap-2">
+            <FileText className="size-4 text-muted-foreground" />
+            Documents
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          {documents.length > 0 ? (
+            <ul className="space-y-2">
+              {documents.slice(0, 5).map((doc) => (
+                <li key={doc.id} className="flex items-center justify-between gap-2 text-sm rounded-lg border px-3 py-2">
+                  <div className="min-w-0">
+                    <p className="font-medium truncate">{doc.name}</p>
+                    <p className="text-xs text-muted-foreground">{doc.type.replace("_", " ")} · {formatDate(doc.createdAt)}</p>
+                  </div>
+                  {runtime && (
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      className="shrink-0"
+                      onClick={async () => {
+                        try {
+                          const { signedUrl } = await runtime.patients.getDocumentSignedUrl(doc.id);
+                          window.open(signedUrl, "_blank");
+                        } catch {
+                          // ignore
+                        }
+                      }}
+                    >
+                      Download
+                    </Button>
+                  )}
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="text-sm text-muted-foreground">No documents uploaded yet.</p>
+          )}
+        </CardContent>
+      </Card>
     </div>
   );
 }

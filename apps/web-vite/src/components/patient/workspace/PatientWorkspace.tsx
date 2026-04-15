@@ -25,6 +25,7 @@ import { AddDiagnosisDialog } from "../modals/AddDiagnosisDialog";
 import { PrescribeMedicationDialog } from "../modals/PrescribeMedicationDialog";
 import { EditPatientDialog } from "../modals/EditPatientDialog";
 import { UploadDocumentDialog } from "../modals/UploadDocumentDialog";
+import { VideoCallDialog } from "../modals/VideoCallDialog";
 import { NewAppointmentDialog } from "../modals/NewAppointmentDialog";
 import type { DataLayerRuntime } from "@khanect/data-layer";
 import type { PatientBillingSummaryResult } from "../../../lib/server/billing-data";
@@ -49,6 +50,7 @@ export function PatientWorkspace({ record, medications, billingSummary, runtime,
   const [prescribeOpen, setPrescribeOpen] = useState(false);
   const [editPatientOpen, setEditPatientOpen] = useState(false);
   const [uploadOpen, setUploadOpen] = useState(false);
+  const [videoOpen, setVideoOpen] = useState(false);
   const [appointmentOpen, setAppointmentOpen] = useState(false);
   const [helpOpen, setHelpOpen] = useState(false);
 
@@ -120,7 +122,7 @@ export function PatientWorkspace({ record, medications, billingSummary, runtime,
             </TabsList>
 
             <TabsContent value="summary" className="mt-0 motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-1 motion-safe:duration-200">
-              <SummaryTab record={record} onTabChange={setActiveTab} />
+              <SummaryTab record={record} onTabChange={setActiveTab} runtime={runtime} />
             </TabsContent>
             <TabsContent value="clinical" className="mt-0 motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-1 motion-safe:duration-200">
               <ClinicalTab
@@ -167,6 +169,7 @@ export function PatientWorkspace({ record, medications, billingSummary, runtime,
             onPrescribe={() => setPrescribeOpen(true)}
             onEditPatient={() => setEditPatientOpen(true)}
             onUploadDoc={() => setUploadOpen(true)}
+            onStartVideo={() => setVideoOpen(true)}
             onNewAppointment={() => setAppointmentOpen(true)}
           />
           <PatientTimelineFeed record={record} />
@@ -209,6 +212,12 @@ export function PatientWorkspace({ record, medications, billingSummary, runtime,
         onOpenChange={setUploadOpen}
         patientId={patientId}
         runtime={runtime}
+      />
+      <VideoCallDialog
+        open={videoOpen}
+        onOpenChange={setVideoOpen}
+        patientId={patientId}
+        patientName={`${record.patient.first_name} ${record.patient.last_name}`}
       />
       <NewAppointmentDialog
         open={appointmentOpen}
