@@ -37,7 +37,9 @@ export const jwtInterceptorMiddleware = createMiddleware({ type: "function" }).c
     console.log("[jwt-interceptor] Session:", session ? "found" : "NOT FOUND");
 
     if (isSessionRevoked(session)) {
-      throw new Error("Access denied: account inactive");
+      const error = new Error("Access denied: account inactive");
+      (error as Error & { statusCode: number }).statusCode = 403;
+      throw error;
     }
 
     if (session?.access_token) {
