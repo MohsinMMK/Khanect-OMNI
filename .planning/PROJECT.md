@@ -21,6 +21,7 @@ Enable hospitals to manage patient data, appointments, and operations with stric
 - ✓ Backend API (Go + Encore) — v0.1
 - ✓ AI voice/chat service (Genkit + LiveKit) — v0.1
 - ✓ Provider clinical workspace at `/provider/patients/:id` — v0.1
+- ✓ Inpatient Management (bed board, admissions, discharges) — Phase 01 v0.3
 
 ### Active
 
@@ -28,6 +29,7 @@ Enable hospitals to manage patient data, appointments, and operations with stric
 - [ ] Actual file storage for patient documents (Supabase Storage)
 - [ ] Full-suite vitest run optimization and broader test coverage
 - [ ] Production deployment hardening
+- [ ] OpenFGA authorization enforcement rollout completion
 
 ### Out of Scope
 
@@ -35,27 +37,30 @@ Enable hospitals to manage patient data, appointments, and operations with stric
 - Non-hospital use cases — focus is healthcare only
 - Self-hosted option — cloud-only for v0.1
 
-## Current Milestone: v0.2 Production & Platform Expansion
+## Current Milestone: v0.3 Pilot Readiness & Clinical Depth
 
-**Goal:** Harden the platform for production, deploy voice infrastructure, unstub billing workflows, and extend clinical capabilities to mobile staff.
+**Goal:** Prepare the platform for a 2-hospital pilot in Hyderabad by delivering inpatient management, real document storage, video calling in the provider workspace, closing critical test debt, completing the OpenFGA enforcement rollout, and extending into pharmacy, diagnostics, AI operations, and multi-hospital networking.
 
 **Target features:**
-- OpenFGA authorization enforcement rollout (disabled → shadow → enforce)
-- Billing & Reports implementation (invoice PDFs, claim document uploads, scheduled reports)
-- Voice pilot deployment (LiveKit Cloud provisioning + physical device testing)
-- Mobile feature parity (clinical workspace capabilities in staff mobile app)
+- Inpatient bed management, admissions, and discharges
+- Document upload/download with Supabase Storage signed URLs
+- LiveKit video calling from the provider patient workspace
+- Enforcement of OpenFGA authorization across all routes
+- Test suite optimization and expanded coverage
 
 ## Current State
 
 **Milestone v0.1 Foundation** — Complete (2026-04-14)
 
-The foundation is shipped. The provider clinical workspace is fully functional with:
-- Vitals, notes, diagnoses, medications, documents, and appointments
-- Command palette (Cmd+K) and keyboard shortcuts (`?` help dialog)
-- Motion polish with `prefers-reduced-motion` gates
-- Audit logging across all 5 Go domain services
-- 97 data-layer tests passing, 43 patient workspace tests passing
-- TypeScript strict: 0 errors; lint: 0 warnings
+The foundation is shipped. The provider clinical workspace is fully functional with vitals, notes, diagnoses, medications, documents, and appointments.
+
+**Phase 01: Inpatient Management** — Complete (2026-04-15)
+
+- Wards/beds schema with RLS and Encore backend
+- Bed board UI with real-time occupancy display
+- Admission and discharge flows (bed board + patient workspace)
+- Backend Go tests and web server-function tests passing
+- Tenant isolation enforced on all inpatient mutations
 
 ## Constraints
 
@@ -72,8 +77,10 @@ The foundation is shipped. The provider clinical workspace is fully functional w
 | Multi-tenancy at hospital level | Simpler than user-level, matches business model | ✓ Good — RLS policies enforce isolation |
 | Self-hosted Supabase | Data sovereignty for India compliance | ✓ Good — deployed on DOKS BLR1 |
 | `patient.edit_clinical` reused for appt/doc auth | Dedicated actions don't exist yet | ⚠️ Revisit when role-capabilities expand |
-| Metadata-only document upload | Supabase Storage not yet provisioned | ⚠️ Revisit in v0.2 |
+| Metadata-only document upload | Supabase Storage not yet provisioned | ⚠️ Revisit in v0.3 Phase 02 |
+| `rowIterator` interface in Go backend | `*sqldb.Rows` couldn't be mocked directly | ✓ Good — tests compile and service stays testable |
+| Supabase (not Encore) for inpatient mutations | Web-vite server functions already use Supabase pattern | ✓ Good — consistent with existing web stack |
 
 ---
 
-*Last updated: 2026-04-14 after v0.1 Foundation milestone completion*
+*Last updated: 2026-04-15 after Phase 01 completion*
