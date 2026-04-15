@@ -11,9 +11,9 @@ import (
 func TestRecordVoiceSessionStarted(t *testing.T) {
 	collector := NewPrometheusMetricsCollector()
 
-	collector.RecordVoiceSessionStarted("tenant-123", "en")
+	collector.RecordVoiceSessionStarted("tenant-started", "en")
 
-	value := testutil.ToFloat64(ActiveSessions.WithLabelValues("hash:tenant-1"))
+	value := testutil.ToFloat64(ActiveSessions.WithLabelValues("hash:tenant-s"))
 	if value != 1 {
 		t.Errorf("Expected ActiveSessions=1, got %f", value)
 	}
@@ -34,10 +34,10 @@ func TestRecordCircuitBreakerStateChange(t *testing.T) {
 func TestRecordVoiceSessionEnded(t *testing.T) {
 	collector := NewPrometheusMetricsCollector()
 
-	collector.RecordVoiceSessionStarted("tenant-123", "en")
-	collector.RecordVoiceSessionEnded("tenant-123", "en", "success", 30*time.Second)
+	collector.RecordVoiceSessionStarted("tenant-ended", "en")
+	collector.RecordVoiceSessionEnded("tenant-ended", "en", "success", 30*time.Second)
 
-	active := testutil.ToFloat64(ActiveSessions.WithLabelValues("hash:tenant-1"))
+	active := testutil.ToFloat64(ActiveSessions.WithLabelValues("hash:tenant-e"))
 	if active != 0 {
 		t.Errorf("Expected ActiveSessions=0 after end, got %f", active)
 	}

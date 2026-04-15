@@ -2,6 +2,8 @@ package agent
 
 import (
 	"context"
+	"crypto/rand"
+	"encoding/hex"
 	"io"
 	"log/slog"
 	"os"
@@ -82,7 +84,10 @@ func HashID(id string) string {
 	if id == "" {
 		return ""
 	}
-	return "hash:" + id[:8]
+	if len(id) > 8 {
+		return "hash:" + id[:8]
+	}
+	return "hash:" + id
 }
 
 type correlationIDKey struct{}
@@ -105,10 +110,15 @@ func generateCorrelationID() string {
 }
 
 func randomString(n int) string {
-	const letters = "abcdefghijklmnopqrstuvwxyz0123456789"
-	b := make([]byte, n)
-	for i := range b {
-		b[i] = letters[time.Now().UnixNano()%int64(len(letters))]
+	b := make([]byte, n/2+1)
+	if _, err := rand.Read(b); err != nil {
+		// Fallback to time-based if crypto/rand fails
+		const letters = "abcdefghijklmnopqrstuvwxyz0123456789"
+		b = make([]byte, n)
+		for i := range b {
+			b[i] = letters[time.Now().UnixNano()%int64(len(letters))]
+		}
+		return string(b)
 	}
-	return string(b)
+	return hex.EncodeToString(b)[:n]
 }
