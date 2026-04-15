@@ -221,10 +221,15 @@ func (r *fakeRows) Err() error {
 }
 
 type fakeTx struct {
+	parent  *fakeQueryExecutor
 	execErr error
 }
 
 func (t *fakeTx) Exec(ctx context.Context, query string, args ...interface{}) (sqldb.ExecResult, error) {
+	if t.parent != nil {
+		t.parent.execQuery = query
+		t.parent.execArgs = args
+	}
 	if t.execErr != nil {
 		return nil, t.execErr
 	}
@@ -302,5 +307,5 @@ func (e *fakeQueryExecutor) Begin(ctx context.Context) (txInterface, error) {
 	if e.beginErr != nil {
 		return nil, e.beginErr
 	}
-	return &fakeTx{execErr: e.txExecErr}, nil
+	return &fakeTx{parent: e, execErr: e.txExecErr}, nil
 }

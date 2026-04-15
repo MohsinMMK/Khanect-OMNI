@@ -19,6 +19,9 @@ const HeaderIdempotencyKey = "Idempotency-Key"
 
 // WithKey adds an idempotency key to the context.
 func WithKey(ctx context.Context, key string) context.Context {
+	if ctx == nil {
+		return nil
+	}
 	return context.WithValue(ctx, idempotencyKeyContextKey, key)
 }
 

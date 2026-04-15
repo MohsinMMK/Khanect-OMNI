@@ -84,7 +84,7 @@ func TestAdmitPatient_BedNotAvailable(t *testing.T) {
 			*(dest[0].(*uuid.UUID)) = bedID
 			*(dest[1].(*uuid.UUID)) = wardID
 			*(dest[2].(*string)) = "101"
-			*(dest[3].(*string)) = string(BedStatusOccupied)
+			*(dest[3].(*BedStatus)) = BedStatusOccupied
 			*(dest[4].(*sql.NullString)) = sql.NullString{String: uuid.New().String(), Valid: true}
 			*(dest[5].(*time.Time)) = now
 			*(dest[6].(*time.Time)) = now
@@ -120,7 +120,7 @@ func TestAdmitPatient_Success(t *testing.T) {
 			*(dest[0].(*uuid.UUID)) = bedID
 			*(dest[1].(*uuid.UUID)) = wardID
 			*(dest[2].(*string)) = "101"
-			*(dest[3].(*string)) = string(BedStatusAvailable)
+			*(dest[3].(*BedStatus)) = BedStatusAvailable
 			*(dest[4].(*sql.NullString)) = sql.NullString{Valid: false}
 			*(dest[5].(*time.Time)) = now
 			*(dest[6].(*time.Time)) = now
@@ -198,6 +198,7 @@ func TestDischargePatient_NoActiveAdmission(t *testing.T) {
 func TestDischargePatient_Success(t *testing.T) {
 	admissionID := uuid.New()
 	patientID := uuid.New()
+	wardID := uuid.New()
 	bedID := uuid.New()
 	now := time.Now()
 	var admittedBy uuid.UUID
@@ -205,7 +206,7 @@ func TestDischargePatient_Success(t *testing.T) {
 		queryRowResult: fakeRow{scanFn: func(dest ...interface{}) error {
 			*(dest[0].(*uuid.UUID)) = admissionID
 			*(dest[1].(*uuid.UUID)) = patientID
-			*(dest[2].(*uuid.UUID)) = uuid.New() // ward_id
+			*(dest[2].(*uuid.UUID)) = wardID
 			*(dest[3].(*uuid.UUID)) = bedID
 			*(dest[4].(*string)) = "Asthma"
 			*(dest[5].(*int)) = 2
@@ -253,7 +254,7 @@ func TestUpdateBedStatus_Success(t *testing.T) {
 			*(dest[0].(*uuid.UUID)) = bedID
 			*(dest[1].(*uuid.UUID)) = uuid.New() // ward_id
 			*(dest[2].(*string)) = "101"
-			*(dest[3].(*string)) = string(BedStatusMaintenance)
+			*(dest[3].(*BedStatus)) = BedStatusMaintenance
 			*(dest[4].(*sql.NullString)) = sql.NullString{Valid: false}
 			*(dest[5].(*time.Time)) = now
 			*(dest[6].(*time.Time)) = now

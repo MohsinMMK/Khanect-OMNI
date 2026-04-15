@@ -25,9 +25,8 @@ CREATE INDEX idx_idempotency_keys_status ON idempotency_keys(tenant_id, status);
 CREATE INDEX idx_idempotency_keys_resource ON idempotency_keys(resource_type, resource_id) 
     WHERE resource_id IS NOT NULL;
 
--- Partial index for active (non-expired) keys
-CREATE INDEX idx_idempotency_keys_active ON idempotency_keys(key, tenant_id) 
-    WHERE expires_at > NOW();
+-- Composite index for active key lookups
+CREATE INDEX idx_idempotency_keys_active ON idempotency_keys(key, tenant_id, expires_at);
 
 -- Enable row level security
 ALTER TABLE idempotency_keys ENABLE ROW LEVEL SECURITY;
