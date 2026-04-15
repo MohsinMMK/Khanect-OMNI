@@ -14,8 +14,9 @@
  */
 
 import { createMiddleware } from "@tanstack/react-start";
+import { getRequestHeader } from "@tanstack/react-start/server";
 import { redirect } from "@tanstack/react-router";
-import { checkAuthorization } from "../../auth/check";
+import { checkAuthorization, getAuthorizationModeForRoute } from "../../auth/check";
 import type { AuthorizationAction, AuthorizationResource } from "../../auth/types";
 import type { TenantFunctionContext } from "./tenant-context";
 
@@ -70,11 +71,25 @@ interface AuthorizationMiddlewareOptions {
  * })
  * ```
  */
+function resolvePathnameFromRequest(): string {
+  const referer = getRequestHeader("referer");
+  if (referer) {
+    try {
+      return new URL(referer).pathname;
+    } catch {
+      // ignore invalid referer
+    }
+  }
+  return "";
+}
+
 export function createAuthorizationMiddleware(options: AuthorizationMiddlewareOptions) {
   return createMiddleware({ type: "function" }).server(async ({ next, context }) => {
     const tenantCtx = context as unknown as TenantFunctionContext;
 
     const resource = options.getResource(tenantCtx);
+    const pathname = resolvePathnameFromRequest();
+    const mode = getAuthorizationModeForRoute(pathname);
 
     const decision = await checkAuthorization({
       userId: tenantCtx.userId,
@@ -85,6 +100,7 @@ export function createAuthorizationMiddleware(options: AuthorizationMiddlewareOp
       appointmentId: options.appointmentId,
       isPatientSelf: options.isPatientSelf,
       isAssignedProvider: options.isAssignedProvider,
+      mode,
     });
 
     // Strict mode: redirect on denial

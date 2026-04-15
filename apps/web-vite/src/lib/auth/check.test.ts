@@ -38,7 +38,7 @@ vi.mock("./circuit-breaker", () => ({
 }));
 
 // Import check after mocking
-const { checkAuthorization } = await import("./check");
+const { checkAuthorization, getAuthorizationModeForRoute } = await import("./check");
 
 describe("checkAuthorization", () => {
   beforeEach(() => {
@@ -268,5 +268,48 @@ describe("checkAuthorization", () => {
     expect(result.allowed).toBe(false);
     expect(result.reason).toBe("timeout");
     expect(mockRecordOpenFgaFailure).toHaveBeenCalled();
+  });
+
+  it("uses provided mode override instead of global effective mode", async () => {
+    mockGetEffectiveMode.mockReturnValue("shadow");
+    mockIsOpenFgaConfigured.mockReturnValue(false);
+
+    const result = await checkAuthorization({
+      userId: "user-1",
+      tenantId: "tenant-1",
+      action: "patient.read",
+      resource: { type: "patient", id: "patient-1" },
+      mode: "enforce",
+    });
+
+    expect(result.allowed).toBe(false);
+    expect(result.mode).toBe("enforce");
+    expect(result.reason).toBe("openfga_not_configured");
+  });
+});
+
+describe("getAuthorizationModeForRoute", () => {
+  it("returns enforce for /admin/ routes", () => {
+    expect(getAuthorizationModeForRoute("/admin/patients")).toBe("enforce");
+    expect(getAuthorizationModeForRoute("/admin/documents/new")).toBe("enforce");
+  });
+
+  it("returns enforce for specific admin table routes", () => {
+    expect(getAuthorizationModeForRoute("/patients")).toBe("enforce");
+    expect(getAuthorizationModeForRoute("/staff")).toBe("enforce");
+    expect(getAuthorizationModeForRoute("/documents")).toBe("enforce");
+    expect(getAuthorizationModeForRoute("/billing")).toBe("enforce");
+    expect(getAuthorizationModeForRoute("/compliance")).toBe("enforce");
+  });
+
+  it("returns enforce for subpaths of specific routes", () => {
+    expect(getAuthorizationModeForRoute("/patients/123")).toBe("enforce");
+    expect(getAuthorizationModeForRoute("/billing/invoices")).toBe("enforce");
+  });
+
+  it("returns shadow for non-admin routes", () => {
+    expect(getAuthorizationModeForRoute("/provider/patients")).toBe("shadow");
+    expect(getAuthorizationModeForRoute("/dashboard")).toBe("shadow");
+    expect(getAuthorizationModeForRoute("/")).toBe("shadow");
   });
 });

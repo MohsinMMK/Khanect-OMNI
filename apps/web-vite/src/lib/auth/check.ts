@@ -23,6 +23,7 @@ import type {
   AuthorizationInput,
   AuthorizationDecision,
   AuthorizationResource,
+  EnforcementMode,
 } from "./types";
 
 export interface CheckAuthorizationOptions {
@@ -34,10 +35,43 @@ export interface CheckAuthorizationOptions {
   appointmentId?: string;
   isPatientSelf?: boolean;
   isAssignedProvider?: boolean;
+  mode?: EnforcementMode;
 }
 
 const ALLOWED_TTL_MS = 60_000;
 const DENIED_TTL_MS = 30_000;
+
+const DEFAULT_ENFORCE_ROUTES = [
+  "/admin/",
+  "/patients",
+  "/staff",
+  "/documents",
+  "/billing",
+  "/compliance",
+];
+
+/**
+ * Determine the authorization mode for a given route pathname.
+ * Defaults to shadow. Returns enforce for admin CRUD routes and any
+ * paths listed in the ENFORCE_ROUTES env var.
+ */
+export function getAuthorizationModeForRoute(pathname: string): EnforcementMode {
+  const envRoutes = typeof process !== "undefined" && process.env?.ENFORCE_ROUTES
+    ? process.env.ENFORCE_ROUTES.split(",").map((s) => s.trim())
+    : [];
+
+  const enforceRoutes = [...DEFAULT_ENFORCE_ROUTES, ...envRoutes];
+
+  for (const route of enforceRoutes) {
+    if (route.endsWith("/")) {
+      if (pathname.startsWith(route)) return "enforce";
+    } else {
+      if (pathname === route || pathname.startsWith(`${route}/`)) return "enforce";
+    }
+  }
+
+  return "shadow";
+}
 
 /**
  * Check if a user is authorized to perform an action on a resource.
@@ -50,7 +84,7 @@ const DENIED_TTL_MS = 30_000;
 export async function checkAuthorization(
   options: CheckAuthorizationOptions,
 ): Promise<AuthorizationDecision> {
-  const mode = getEffectiveMode();
+  const mode = options.mode ?? getEffectiveMode();
   const startTime = Date.now();
 
   const input: AuthorizationInput = {
