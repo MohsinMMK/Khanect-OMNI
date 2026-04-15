@@ -93,6 +93,8 @@ export const alertsKeys = {
 
 export const inpatientKeys = {
   all: ['inpatient'] as const,
+  wards: () => [...inpatientKeys.all, 'wards'] as const,
+  bed: (bedId: string) => [...inpatientKeys.all, 'bed', bedId] as const,
   admit: () => [...inpatientKeys.all, 'admit'] as const,
   discharge: () => [...inpatientKeys.all, 'discharge'] as const,
 }

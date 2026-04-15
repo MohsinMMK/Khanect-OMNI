@@ -14,7 +14,10 @@ export type AuthorizationAction =
   | "appointment.book"
   | "appointment.update"
   | "report.upload"
-  | "scan.lookup";
+  | "scan.lookup"
+  | "inpatient.admit"
+  | "inpatient.discharge"
+  | "inpatient.bed.update";
 
 export interface AuthorizationResource {
   type: "user" | "tenant" | "patient" | "appointment";

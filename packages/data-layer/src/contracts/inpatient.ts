@@ -1,26 +1,21 @@
 import * as v from 'valibot'
 
 export const AdmitPatientInputSchema = v.object({
-  patientId: v.string(),
-  wardId: v.string(),
-  bedId: v.string(),
-  admissionDiagnosis: v.string(),
+  patientId: v.pipe(v.string(), v.uuid()),
+  wardId: v.pipe(v.string(), v.minLength(1)),
+  bedId: v.pipe(v.string(), v.minLength(1)),
+  admissionDiagnosis: v.pipe(v.string(), v.minLength(1)),
   expectedStayDays: v.pipe(v.number(), v.integer(), v.minValue(1)),
 })
 
 export const DischargePatientInputSchema = v.object({
-  bedId: v.string(),
-  summary: v.string(),
+  patientId: v.pipe(v.string(), v.uuid()),
+  dischargeSummary: v.pipe(v.string(), v.minLength(1)),
 })
 
 export const UpdateBedStatusInputSchema = v.object({
-  bedId: v.string(),
-  status: v.union([
-    v.literal('available'),
-    v.literal('occupied'),
-    v.literal('cleaning'),
-    v.literal('maintenance'),
-  ]),
+  bedId: v.pipe(v.string(), v.minLength(1)),
+  status: v.picklist(['available', 'occupied', 'cleaning', 'maintenance']),
 })
 
 export const AdmitPatientResultSchema = v.object({
@@ -30,7 +25,7 @@ export const AdmitPatientResultSchema = v.object({
 
 export const DischargePatientResultSchema = v.object({
   success: v.boolean(),
-  bedId: v.string(),
+  patientId: v.string(),
 })
 
 export type AdmitPatientInput = v.InferOutput<typeof AdmitPatientInputSchema>

@@ -6,7 +6,6 @@ import (
 	"time"
 
 	"encore.dev/beta/errs"
-	"encore.dev/storage/sqldb"
 	"github.com/google/uuid"
 
 	"backend/rbac"
@@ -27,7 +26,7 @@ func (s *Service) ListBeds(ctx context.Context, criteria *BedListCriteria) (*Bed
 		return nil, &errs.Error{Code: errs.PermissionDenied, Message: err.Error()}
 	}
 
-	var rows *sqldb.Rows
+	var rows rowIterator
 	if criteria != nil && criteria.WardID != "" {
 		wardID, parseErr := uuid.Parse(criteria.WardID)
 		if parseErr != nil {

@@ -144,7 +144,7 @@ export interface DataLayerRuntime {
   inpatient: {
     admit: (input: AdmitPatientInput) => Promise<AdmitPatientResult>
     discharge: (input: DischargePatientInput) => Promise<DischargePatientResult>
-    updateBedStatus: (input: UpdateBedStatusInput) => Promise<{ success: boolean; bedId: string }>
+    updateBedStatus: (input: UpdateBedStatusInput) => Promise<{ success: boolean }>
   }
   alerts: {
     list: (input?: AlertsListInput) => Promise<AlertsListResponse>

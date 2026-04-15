@@ -342,7 +342,8 @@ export function createWebRuntime(): DataLayerRuntime {
         return dischargePatientServerFn({ data: input });
       },
       async updateBedStatus(input) {
-        return updateBedStatusServerFn({ data: input });
+        const result = await updateBedStatusServerFn({ data: input });
+        return { success: result.success };
       },
     },
     alerts: {

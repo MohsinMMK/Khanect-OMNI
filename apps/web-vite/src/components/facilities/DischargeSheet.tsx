@@ -27,14 +27,14 @@ export function DischargeSheet({ open, onOpenChange, bed, runtime }: DischargeSh
 
   const form = useForm({
     defaultValues: {
-      summary: "",
+      dischargeSummary: "",
     },
     onSubmit: async ({ value }) => {
-      if (!bed) return;
+      if (!bed?.patient_id) return;
       mutation.mutate(
         {
-          bedId: bed.id,
-          summary: value.summary.trim(),
+          patientId: bed.patient_id,
+          dischargeSummary: value.dischargeSummary.trim(),
         },
         {
           onSuccess: () => {
@@ -50,7 +50,7 @@ export function DischargeSheet({ open, onOpenChange, bed, runtime }: DischargeSh
     },
   });
 
-  const summaryValue = useStore(form.store, (state) => state.values.summary);
+  const summaryValue = useStore(form.store, (state) => state.values.dischargeSummary);
   const canSubmit = summaryValue.trim().length > 0 && !mutation.isPending;
 
   return (
@@ -67,7 +67,7 @@ export function DischargeSheet({ open, onOpenChange, bed, runtime }: DischargeSh
         </SheetHeader>
 
         <div className="flex flex-1 flex-col gap-4 overflow-y-auto px-6 py-5">
-          <form.Field name="summary">
+          <form.Field name="dischargeSummary">
             {(f) => (
               <div className="flex flex-col gap-2">
                 <Label htmlFor="discharge-summary" className="text-sm">
