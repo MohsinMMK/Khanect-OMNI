@@ -1,77 +1,137 @@
-# Roadmap: v0.2 Production & Platform Expansion
+# Roadmap: v0.3 Pilot Readiness & Clinical Depth
 
-Milestone v0.2 continues from v0.1 Foundation (Phases 1–2) and delivers production hardening, voice infrastructure, billing un-stubbing, and mobile clinical feature parity across five phases.
+Milestone v0.3 prepares the platform for a 2-hospital pilot in Hyderabad by delivering inpatient management, real document storage, video calling in the provider workspace, closing critical test debt, completing the OpenFGA enforcement rollout, and extending into pharmacy, diagnostics, AI operations, and multi-hospital networking.
 
 ---
 
-## Phase 3: Infrastructure & Foundations
+## Phase 1: Inpatient Management (IPD)
 
-**Goal:** Provision all platform infrastructure and mobile foundational dependencies required by downstream feature work.
+**Goal:** Move beyond outpatient workflows to support bed management, admissions, and discharges.
 
-**Requirements:** AUTH-01, BILL-02, VOICE-01, MOB-04, MOB-06
+**Requirements:** IPD-01, IPD-02, IPD-03, IPD-04
 
 **Success Criteria:**
-1. Staging environment has OpenFGA server pods running on DOKS BLR1 and responding to health checks.
-2. LiveKit server is reachable from mobile devices on the hospital network with <100 ms latency.
-3. A test claim document can be uploaded to object storage in BLR1 and returns a signed URL.
-4. WatermelonDB schema migrations run successfully on staff mobile app cold start.
-5. `expo-document-picker` opens the native file selector on both Android and iOS builds.
+1. Admin can view real-time bed occupancy for all wards.
+2. Provider can admit a patient to a specific bed in under 60 seconds.
+3. Discharge releases the bed and generates a summary snapshot.
 
 ---
 
-## Phase 4: Backend API Surface
+## Phase 2: Document Storage & Provider Video
 
-**Goal:** Un-stub backend services and expose complete API contracts for billing, voice, mobile sync, and authorization backfill.
+**Goal:** Unstub the two highest-value "active" requirements from `PROJECT.md`.
 
-**Requirements:** AUTH-02, BILL-01, BILL-05, BILL-06, VOICE-02, VOICE-05, VOICE-06, MOB-05
+**Requirements:** DOC-01, DOC-02, DOC-03, VOICE-04
 
 **Success Criteria:**
-1. API returns a generated GST-compliant invoice PDF for a test billing record.
-2. Encore endpoints `/api/ai/livekit/token` and `/api/ai/livekit/session/end` return 200 with valid payloads.
-3. Scheduled report cron produces and emails an `.xlsx` export on a daily trigger.
-4. Tuple backfill job completes for all existing tenants with zero authorization drift detected.
-5. Server rejects a synced mobile mutation when the user's role has been revoked since last sync.
+1. A PDF can be uploaded to a patient record and retrieved via signed URL.
+2. Provider can initiate a LiveKit video call from the patient workspace.
+3. Call logs and recordings (if consented) are auditable.
 
 ---
 
-## Phase 5: Web Frontend & Admin Tools
+## Phase 3: Enforcement & Test Debt
 
-**Goal:** Deliver billing and admin web experiences, and validate OpenFGA authorization in shadow mode on staging.
+**Goal:** Close security gaps and eliminate false-negative tests before pilot.
 
-**Requirements:** AUTH-03, BILL-03, BILL-04
+**Requirements:** AUTH-07, TEST-01, TEST-02, TEST-03
 
 **Success Criteria:**
-1. Provider can view a patient's billing summary with line items and GST breakdown in the web dashboard.
-2. Admin can view an immutable payment ledger with audit trail for any transaction.
-3. Staging OpenFGA shadow mode logs every authorization check without blocking requests.
+1. Production returns 403 for revoked users on all protected routes.
+2. Zero stale/failing tests in CI.
+3. Full web test suite runs in under 90 seconds.
 
 ---
 
-## Phase 6: Mobile Clinical Workspace
+## Phase 4: Pilot Hardening
 
-**Goal:** Extend staff mobile app with core clinical workflows: vitals, notes, and medication administration.
+**Goal:** Production readiness for real hospital traffic.
 
-**Requirements:** MOB-01, MOB-02, MOB-03
+**Requirements:** PILOT-01, PILOT-02, PILOT-03, PILOT-04, PILOT-05
 
 **Success Criteria:**
-1. Nurse can record and save bedside vitals (BP, temperature, SpO2) in the staff mobile app.
-2. Provider can create and edit a SOAP clinical note within the 24 h window from the mobile app.
-3. Staff can view a patient's active diagnoses and mark medications as administered in the MAR view.
+1. Platform survives a simulated node failure with <2 min downtime.
+2. ABDM callback HMAC verification passes against live sandbox.
+3. 5-minute LiveKit call is stable on physical Android and iOS devices.
 
 ---
 
-## Phase 7: Hardening & Enforcement
+## Phase 5: Pharmacy & Inventory Management
 
-**Goal:** Promote OpenFGA to enforce mode, add emergency safeguards, validate voice escalation, and complete physical device certification.
+**Goal:** Enable end-to-end medication and supply tracking across wards and pharmacies.
 
-**Requirements:** AUTH-04, AUTH-05, AUTH-06, VOICE-03, VOICE-04
+**Requirements:** FUL-01, FUL-02, FUL-03
 
 **Success Criteria:**
-1. A revoked user receives a 403 on every API request in production (OpenFGA enforce mode active).
-2. Break-glass emergency access can be activated by an on-call admin within 60 seconds during an outage.
-3. Voice agent detects a spoken P0 emergency keyword and immediately escalates to a human provider.
-4. Physical device testing on Android and iOS confirms stable audio for a 5-minute LiveKit call.
+1. Pharmacy can view real-time stock levels with expiry warnings.
+2. Nurse can request medications for a ward; pharmacy sees the request in under 10 seconds.
+3. System alerts when any critical medicine drops below a configurable safety stock threshold.
 
 ---
 
-*Roadmap created: 2026-04-14*
+## Phase 6: Laboratory & Diagnostics Integration
+
+**Goal:** Connect clinical workflows to diagnostic orders, results, and digital report delivery.
+
+**Requirements:** LAB-01, LAB-02, LAB-03
+
+**Success Criteria:**
+1. Provider can order a CBC + RFT panel for a patient in 3 clicks.
+2. Lab technician can enter results; abnormal values are visually flagged.
+3. Patient can view their latest lab report in the mobile app within 1 hour of approval.
+
+---
+
+## Phase 7: AI-Powered Operations & Predictive Analytics
+
+**Goal:** Turn accumulated data into actionable operational intelligence for hospital administrators.
+
+**Requirements:** AI-01, AI-02, AI-03
+
+**Success Criteria:**
+1. Admin dashboard shows a 7-day bed occupancy forecast with ≥80% accuracy.
+2. System surfaces at least 3 revenue leakage patterns per week per hospital.
+3. Voice agent report shows average time-to-human-escalation for P0 cases.
+
+---
+
+## Phase 8: Multi-Hospital Network & Referrals
+
+**Goal:** Scale the platform from a single-hospital instance to a true multi-hospital network.
+
+**Requirements:** NET-01, NET-02, NET-03
+
+**Success Criteria:**
+1. Provider at Hospital A can refer a patient to Hospital B; the receiving hospital gets the referral with full medical summary.
+2. Platform admin can view a consolidated dashboard comparing occupancy, revenue, and patient satisfaction across all 5–10 hospitals.
+3. Patient can book a teleconsultation with a specialist at any network hospital from the mobile app.
+
+---
+
+## Phase 9: Patient Engagement & Health Records
+
+**Goal:** Empower patients with self-service access to their health journey, appointments, and education.
+
+**Requirements:** ENG-01, ENG-02, ENG-03
+
+**Success Criteria:**
+1. Patient mobile app shows a unified health timeline (visits, prescriptions, lab results, vitals).
+2. Automated appointment reminders via SMS/push with one-tap reschedule.
+3. Health education content localized for Indian languages (Telugu, Hindi, English) is surfaced post-consultation.
+
+---
+
+## Phase 10: Regulatory Compliance & Audit Automation
+
+**Goal:** Make DPDP 2023 compliance demonstrable and auditable with minimal manual effort.
+
+**Requirements:** COMP-01, COMP-02, COMP-03
+
+**Success Criteria:**
+1. Consent management dashboard shows granular patient consents with full audit trail.
+2. Automated DPDP compliance report can be exported quarterly (data localization, retention, access logs).
+3. Data anonymization pipeline can produce research-safe datasets on request.
+
+---
+
+*Roadmap created: 2026-04-15*

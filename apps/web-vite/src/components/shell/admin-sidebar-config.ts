@@ -10,6 +10,7 @@ import {
   Gear,
   Sparkle,
   Code,
+  Bed,
 } from "@/components/icons/phosphor";
 import type { SharedSidebarConfig } from "./sidebar-config";
 
@@ -29,6 +30,7 @@ export const adminSidebarConfig: SharedSidebarConfig = {
         { to: "/staff", label: "Staff", icon: UsersThree, activeIcon: UsersThree },
         { to: "/schedule", label: "Schedule", icon: CalendarCheck, activeIcon: CalendarCheck },
         { to: "/patients", label: "Patients", icon: Users, activeIcon: Users },
+        { to: "/facilities/beds", label: "Bed Board", icon: Bed, activeIcon: Bed },
         { to: "/statistics", label: "Statistics & reports", icon: ChartBar, activeIcon: ChartBar },
       ],
     },

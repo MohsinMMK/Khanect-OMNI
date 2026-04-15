@@ -13,6 +13,7 @@ import type { PatientRecordDetail, PatientMedication } from "@khanect/data-layer
 import type { WorkspaceTab } from "./PatientWorkspace";
 import {
   ArrowLeft,
+  Bed,
   Calendar,
   ChartBar,
   ClipboardText,
@@ -92,6 +93,10 @@ export function PatientCommandPalette({
           <CommandItem onSelect={() => run(() => onGoTab("billing"))}>
             <CurrencyInr className="mr-2 size-4" />
             Billing
+          </CommandItem>
+          <CommandItem onSelect={() => run(() => onGoTab("admission"))}>
+            <Bed className="mr-2 size-4" />
+            Admission
           </CommandItem>
         </CommandGroup>
 

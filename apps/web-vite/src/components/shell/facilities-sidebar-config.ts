@@ -1,4 +1,4 @@
-import { CalendarCheck, FolderOpen, ChartBar, ChatCircle, House } from "@/components/icons/phosphor";
+import { CalendarCheck, FolderOpen, ChartBar, ChatCircle, House, Bed } from "@/components/icons/phosphor";
 import type { SharedSidebarConfig } from "./sidebar-config";
 
 export const facilitiesSidebarConfig: SharedSidebarConfig = {
@@ -7,6 +7,7 @@ export const facilitiesSidebarConfig: SharedSidebarConfig = {
       label: "General",
       items: [
         { to: "/facilities", label: "My Jobs", icon: House, activeIcon: House, match: "exact" },
+        { to: "/facilities/beds", label: "Bed Board", icon: Bed, activeIcon: Bed },
         {
           to: "/facilities/schedule",
           label: "Schedule",

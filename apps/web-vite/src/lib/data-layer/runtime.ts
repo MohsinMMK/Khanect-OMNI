@@ -63,6 +63,11 @@ import {
 } from "../server-fns/facilities";
 import { listWardsServerFn } from "../server-fns/wards";
 import {
+  admitPatientServerFn,
+  dischargePatientServerFn,
+  updateBedStatusServerFn,
+} from "../server-fns/inpatient";
+import {
   listPatientsServerFn,
   getPatientByIdServerFn,
   getPatientRecordByIdServerFn,
@@ -327,6 +332,17 @@ export function createWebRuntime(): DataLayerRuntime {
     wards: {
       async list(input) {
         return listWardsServerFn({ data: input ?? {} });
+      },
+    },
+    inpatient: {
+      async admit(input) {
+        return admitPatientServerFn({ data: input });
+      },
+      async discharge(input) {
+        return dischargePatientServerFn({ data: input });
+      },
+      async updateBedStatus(input) {
+        return updateBedStatusServerFn({ data: input });
       },
     },
     alerts: {

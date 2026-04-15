@@ -5,12 +5,12 @@ import (
 )
 
 func TestJWKToECDSAPublicKey(t *testing.T) {
-	// P-256 test vector from RFC 7517 / JWK spec
+	// P-256 test vector from RFC 7515 / JOSE spec
 	jwk := &JWK{
 		Kty: "EC",
 		Crv: "P-256",
-		X:   "MKBCTNIcKUSDii11ySs3526iDZ8AiTo7Tu6KPHqv5",
-		Y:   "4Etl6SRW2YiLUrN5vfvVHuhp7x8PxltmWWlbbM4IFyM",
+		X:   "vdgqcW7HALeCHe2TcLBbh6c0LA3ySF9kzgspq3U63hI",
+		Y:   "F_KQg62xVDag0HQa3s3LI8Rr6L8v3AHPtLfTzFtAw3g",
 		Kid: "test-key",
 	}
 
@@ -32,8 +32,8 @@ func TestJWKToECDSAPublicKey_UnsupportedCurve(t *testing.T) {
 	jwk := &JWK{
 		Kty: "EC",
 		Crv: "P-128",
-		X:   "MKBCTNIcKUSDii11ySs3526iDZ8AiTo7Tu6KPHqv5",
-		Y:   "4Etl6SRW2YiLUrN5vfvVHuhp7x8PxltmWWlbbM4IFyM",
+		X:   "vdgqcW7HALeCHe2TcLBbh6c0LA3ySF9kzgspq3U63hI",
+		Y:   "F_KQg62xVDag0HQa3s3LI8Rr6L8v3AHPtLfTzFtAw3g",
 	}
 
 	_, err := jwkToECDSAPublicKey(jwk)

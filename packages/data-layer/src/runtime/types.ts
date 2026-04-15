@@ -52,6 +52,13 @@ import type { WardsListResponse, WardsListInput } from '../contracts/wards.js'
 import type { AlertsListResponse, AlertsListInput } from '../contracts/alerts.js'
 import type { BillingSummary } from '../contracts/billing.js'
 import type { ComplianceSummary } from '../contracts/compliance.js'
+import type {
+  AdmitPatientInput,
+  AdmitPatientResult,
+  DischargePatientInput,
+  DischargePatientResult,
+  UpdateBedStatusInput,
+} from '../contracts/inpatient.js'
 
 export interface ScheduleWindowResult {
   events: ScheduleEvent[]
@@ -133,6 +140,11 @@ export interface DataLayerRuntime {
   }
   wards: {
     list: (input?: WardsListInput) => Promise<WardsListResponse>
+  }
+  inpatient: {
+    admit: (input: AdmitPatientInput) => Promise<AdmitPatientResult>
+    discharge: (input: DischargePatientInput) => Promise<DischargePatientResult>
+    updateBedStatus: (input: UpdateBedStatusInput) => Promise<{ success: boolean; bedId: string }>
   }
   alerts: {
     list: (input?: AlertsListInput) => Promise<AlertsListResponse>

@@ -18,6 +18,7 @@ import { VitalsTab } from "../tabs/VitalsTab";
 import { NotesTab } from "../tabs/NotesTab";
 import { VisitsOrdersTab } from "../tabs/VisitsOrdersTab";
 import { BillingTab } from "../tabs/BillingTab";
+import { AdmissionTab } from "../tabs/AdmissionTab";
 import { RecordVitalsDialog } from "../modals/RecordVitalsDialog";
 import { NewClinicalNoteDialog } from "../modals/NewClinicalNoteDialog";
 import { AddDiagnosisDialog } from "../modals/AddDiagnosisDialog";
@@ -28,7 +29,7 @@ import { NewAppointmentDialog } from "../modals/NewAppointmentDialog";
 import type { DataLayerRuntime } from "@khanect/data-layer";
 import type { PatientBillingSummaryResult } from "../../../lib/server/billing-data";
 
-export type WorkspaceTab = "summary" | "clinical" | "vitals" | "notes" | "visits" | "billing";
+export type WorkspaceTab = "summary" | "clinical" | "vitals" | "notes" | "visits" | "billing" | "admission";
 
 interface PatientWorkspaceProps {
   record: PatientRecordDetail;
@@ -115,6 +116,7 @@ export function PatientWorkspace({ record, medications, billingSummary, runtime,
               <TabsTrigger value="notes">Notes</TabsTrigger>
               <TabsTrigger value="visits">Visits &amp; Orders</TabsTrigger>
               <TabsTrigger value="billing">Billing</TabsTrigger>
+              <TabsTrigger value="admission">Admission</TabsTrigger>
             </TabsList>
 
             <TabsContent value="summary" className="mt-0 motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-1 motion-safe:duration-200">
@@ -149,6 +151,9 @@ export function PatientWorkspace({ record, medications, billingSummary, runtime,
             </TabsContent>
             <TabsContent value="billing" className="mt-0 motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-1 motion-safe:duration-200">
               <BillingTab data={billingSummary} />
+            </TabsContent>
+            <TabsContent value="admission" className="mt-0 motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-1 motion-safe:duration-200">
+              <AdmissionTab patientId={patientId} runtime={runtime} />
             </TabsContent>
           </Tabs>
         </main>

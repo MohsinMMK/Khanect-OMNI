@@ -90,3 +90,9 @@ export const alertsKeys = {
   all: ['alerts'] as const,
   list: (input: AlertsListInput = undefined) => [...alertsKeys.all, 'list', input] as const,
 }
+
+export const inpatientKeys = {
+  all: ['inpatient'] as const,
+  admit: () => [...inpatientKeys.all, 'admit'] as const,
+  discharge: () => [...inpatientKeys.all, 'discharge'] as const,
+}
