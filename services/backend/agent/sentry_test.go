@@ -59,16 +59,23 @@ func TestSanitizeSentryEvent_Nil(t *testing.T) {
 }
 
 func TestRecoverPanic(t *testing.T) {
-	// Test that RecoverPanic catches panics
+	// Test that RecoverPanic catches panics and re-panics
 	ctx := context.Background()
 	
+	var recovered bool
 	func() {
+		defer func() {
+			if r := recover(); r != nil {
+				recovered = true
+			}
+		}()
 		defer RecoverPanic(ctx, "test-session")
 		panic("test panic")
 	}()
 	
-	// If we reach here, RecoverPanic worked (re-panics after capture)
-	t.Error("Expected re-panic after capture")
+	if !recovered {
+		t.Error("Expected re-panic after capture")
+	}
 }
 
 func TestCaptureAgentError_DoesNotPanic(t *testing.T) {

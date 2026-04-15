@@ -1,6 +1,7 @@
 package agent
 
 import (
+	"context"
 	"testing"
 	"time"
 
@@ -450,12 +451,13 @@ func TestFailureTracker_MultipleSessions(t *testing.T) {
 	// Track failures for different sessions
 	ft.TrackFailure(session1, "error_1")
 	ft.TrackFailure(session1, "error_2")
+	ft.TrackFailure(session1, "error_3")
 	ft.TrackFailure(session2, "error_1")
 
 	// Check session 1 stats
 	stats1 := ft.GetSessionStats(session1)
-	if stats1.ConsecutiveFailures != 2 {
-		t.Errorf("Session 1: Expected 2 failures, got %d", stats1.ConsecutiveFailures)
+	if stats1.ConsecutiveFailures != 3 {
+		t.Errorf("Session 1: Expected 3 failures, got %d", stats1.ConsecutiveFailures)
 	}
 
 	// Check session 2 stats
@@ -612,21 +614,22 @@ func TestFailureTracker_LastFailureTime(t *testing.T) {
 func TestVoiceSessionManager_EscalateSession(t *testing.T) {
 	repo := NewRepository(testDB)
 	manager := NewVoiceSessionManager(repo)
+	ctx := context.Background()
 
-	session, err := manager.CreateSession(nil, uuid.New(), "user", "corr", nil)
+	session, err := manager.CreateSession(ctx, uuid.New(), uuid.New().String(), "corr", nil)
 	if err != nil {
 		t.Fatalf("CreateSession failed: %v", err)
 	}
 
 	// Transition to listening so escalation is valid
-	_ = manager.UpdateSessionState(nil, session.SessionID, SessionStateListening)
+	_ = manager.UpdateSessionState(ctx, session.SessionID, SessionStateListening)
 
-	err = manager.EscalateSession(nil, session.SessionID, string(EscalationP0Emergency), "chest pain")
+	err = manager.EscalateSession(ctx, session.SessionID, string(EscalationP0Emergency), "chest pain")
 	if err != nil {
 		t.Fatalf("EscalateSession failed: %v", err)
 	}
 
-	updated, err := manager.GetSession(nil, session.SessionID)
+	updated, err := manager.GetSession(ctx, session.SessionID)
 	if err != nil {
 		t.Fatalf("GetSession failed: %v", err)
 	}
@@ -647,14 +650,15 @@ func TestVoiceSessionManager_EscalateSession(t *testing.T) {
 func TestVoiceSessionManager_EscalateSession_InvalidTransition(t *testing.T) {
 	repo := NewRepository(testDB)
 	manager := NewVoiceSessionManager(repo)
+	ctx := context.Background()
 
-	session, err := manager.CreateSession(nil, uuid.New(), "user", "corr", nil)
+	session, err := manager.CreateSession(ctx, uuid.New(), uuid.New().String(), "corr", nil)
 	if err != nil {
 		t.Fatalf("CreateSession failed: %v", err)
 	}
 
 	// Session is in "connecting" state — escalation from connecting is not allowed
-	err = manager.EscalateSession(nil, session.SessionID, string(EscalationP0Emergency), "chest pain")
+	err = manager.EscalateSession(ctx, session.SessionID, string(EscalationP0Emergency), "chest pain")
 	if err == nil {
 		t.Fatal("Expected error for invalid state transition, got nil")
 	}

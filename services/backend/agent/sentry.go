@@ -107,5 +107,8 @@ func hashForSentry(id string) string {
 	if id == "" {
 		return ""
 	}
-	return "hash:" + id[:8]
+	if len(id) > 8 {
+		return "hash:" + id[:8]
+	}
+	return "hash:" + id
 }

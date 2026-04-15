@@ -166,15 +166,8 @@ func (ld *LanguageDetector) NormalizeLanguageCode(languageCode string) string {
 		return ""
 	}
 
-	// First try the existing NormalizeLanguageCode from stt_client.go
-	// which handles basic normalization
-	normalized := NormalizeLanguageCode(languageCode)
-	if normalized != languageCode {
-		return normalized
-	}
-
-	// Convert to lowercase for comparison
-	lowerCode := strings.ToLower(strings.TrimSpace(languageCode))
+	code := strings.TrimSpace(languageCode)
+	lowerCode := strings.ToLower(code)
 
 	// Check aliases
 	if normalized, exists := languageAliases[lowerCode]; exists {
@@ -190,8 +183,14 @@ func (ld *LanguageDetector) NormalizeLanguageCode(languageCode string) string {
 		}
 	}
 
-	// If we got here, return the normalized code from stt_client.go
-	return normalized
+	// Check if it's already a supported full code (case-insensitive)
+	for _, lang := range SupportedSTTLanguages {
+		if strings.EqualFold(lang, code) {
+			return lang // Return canonical casing
+		}
+	}
+
+	return ""
 }
 
 // ToTTSLanguage maps a detected language to a TTS language.
@@ -254,12 +253,13 @@ func (ld *LanguageDetector) GetConfidenceThreshold() float64 {
 //
 // Returns an error if the threshold is invalid.
 func (ld *LanguageDetector) SetConfidenceThreshold(threshold float64) error {
+	if ld == nil {
+		return ErrInvalidThreshold
+	}
 	if threshold < 0 || threshold > 1 {
 		return ErrInvalidThreshold
 	}
-	if ld != nil {
-		ld.confidenceThreshold = threshold
-	}
+	ld.confidenceThreshold = threshold
 	return nil
 }
 
