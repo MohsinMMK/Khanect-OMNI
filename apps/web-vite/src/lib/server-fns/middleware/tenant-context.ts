@@ -134,6 +134,11 @@ export const tenantFunctionMiddleware = createMiddleware({ type: "function" }).s
         console.log("[tenant-context] JWT validation success");
         return next({ context: tenantCtx });
       }
+      if (reason === "Access denied: account inactive") {
+        const error = new Error(reason);
+        (error as Error & { statusCode: number }).statusCode = 403;
+        throw error;
+      }
       console.log("[tenant-context] JWT validation failed:", reason);
     }
 
