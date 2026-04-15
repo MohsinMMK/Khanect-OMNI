@@ -54,6 +54,17 @@ const (
 	PermTaskAssign   Permission = "task:assign"
 	PermTaskComplete Permission = "task:complete"
 
+	// Inpatient / Ward permissions
+	PermWardView        Permission = "ward:view"
+	PermWardCreate      Permission = "ward:create"
+	PermWardUpdate      Permission = "ward:update"
+	PermWardDelete      Permission = "ward:delete"
+	PermBedView         Permission = "bed:view"
+	PermBedUpdate       Permission = "bed:update"
+	PermAdmissionCreate Permission = "admission:create"
+	PermAdmissionView   Permission = "admission:view"
+	PermDischargeCreate Permission = "discharge:create"
+
 	// Document permissions
 	PermDocumentView   Permission = "document:view"
 	PermDocumentCreate Permission = "document:create"
@@ -115,6 +126,9 @@ var PermissionMatrix = map[Role][]Permission{
 		PermTaskAssign,
 		PermTaskComplete,
 		PermSettingsView,
+		PermWardView,
+		PermBedView,
+		PermBedUpdate,
 	},
 	RoleFulfillment: {
 		// Pharmacy
@@ -169,6 +183,12 @@ var PermissionMatrix = map[Role][]Permission{
 		// Tasks (view/complete assigned)
 		PermTaskView,
 		PermTaskComplete,
+		// Inpatient
+		PermWardView,
+		PermBedView,
+		PermAdmissionCreate,
+		PermAdmissionView,
+		PermDischargeCreate,
 	},
 	RoleAdmin: {
 		// All patient permissions
@@ -234,6 +254,16 @@ var PermissionMatrix = map[Role][]Permission{
 		PermAuditView,
 		// ABDM
 		PermAbdmManage,
+		// Inpatient
+		PermWardView,
+		PermWardCreate,
+		PermWardUpdate,
+		PermWardDelete,
+		PermBedView,
+		PermBedUpdate,
+		PermAdmissionCreate,
+		PermAdmissionView,
+		PermDischargeCreate,
 	},
 	RoleSuperAdmin: {
 		// All permissions
@@ -292,6 +322,16 @@ var PermissionMatrix = map[Role][]Permission{
 		PermAuditView,
 		PermAbdmManage,
 		PermIntegrationManage,
+		// Inpatient
+		PermWardView,
+		PermWardCreate,
+		PermWardUpdate,
+		PermWardDelete,
+		PermBedView,
+		PermBedUpdate,
+		PermAdmissionCreate,
+		PermAdmissionView,
+		PermDischargeCreate,
 		// System permissions (super admin only)
 		PermSystemAdmin,
 		PermSystemConfig,
