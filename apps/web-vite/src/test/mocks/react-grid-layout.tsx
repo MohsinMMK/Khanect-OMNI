@@ -21,10 +21,12 @@ function MockWidthProvider(Component: typeof MockResponsiveGridLayout) {
 
 export const Responsive = MockResponsiveGridLayout;
 export const WidthProvider = MockWidthProvider;
+export const useContainerWidth = () => ({ width: 1200, containerRef: { current: null } });
 
 vi.mock("react-grid-layout", async () => {
   return {
     Responsive: MockResponsiveGridLayout,
     WidthProvider: MockWidthProvider,
+    useContainerWidth: () => ({ width: 1200, containerRef: { current: null } }),
   };
 });
