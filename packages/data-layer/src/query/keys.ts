@@ -99,3 +99,8 @@ export const inpatientKeys = {
   admit: () => [...inpatientKeys.all, 'admit'] as const,
   discharge: () => [...inpatientKeys.all, 'discharge'] as const,
 }
+
+export const dashboardLayoutKeys = {
+  all: ['dashboard-layout'] as const,
+  detail: (userId: string) => [...dashboardLayoutKeys.all, userId] as const,
+}

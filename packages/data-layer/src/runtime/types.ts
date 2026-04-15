@@ -53,6 +53,10 @@ import type { AlertsListResponse, AlertsListInput } from '../contracts/alerts.js
 import type { BillingSummary } from '../contracts/billing.js'
 import type { ComplianceSummary } from '../contracts/compliance.js'
 import type {
+  DashboardLayoutValue,
+  UpdateDashboardLayoutInput,
+} from '../contracts/dashboard-layout.js'
+import type {
   AdmitPatientInput,
   AdmitPatientResult,
   DischargePatientInput,
@@ -169,5 +173,9 @@ export interface DataLayerRuntime {
     listJobs: (input?: FacilitiesJobListInput) => Promise<FacilitiesJobListResult>
     listAlerts: (input?: FacilitiesAlertListInput) => Promise<FacilitiesAlertListResult>
     listHistory: (input?: FacilitiesHistoryListInput) => Promise<FacilitiesHistoryListResult>
+  }
+  dashboardLayout: {
+    get: () => Promise<DashboardLayoutValue | null>
+    update: (input: UpdateDashboardLayoutInput) => Promise<{ success: boolean }>
   }
 }

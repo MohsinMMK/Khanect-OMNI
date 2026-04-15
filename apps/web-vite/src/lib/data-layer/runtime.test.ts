@@ -37,6 +37,8 @@ vi.mock("../auth/browser-session", () => ({
   getBrowserTenantSession: vi.fn(),
 }));
 
+vi.resetModules();
+
 import {
   listScheduleWindowServerFn,
   listScheduleFormOptionsServerFn,

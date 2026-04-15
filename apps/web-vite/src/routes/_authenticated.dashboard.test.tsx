@@ -5,17 +5,13 @@
  * rather than importing server functions directly.
  */
 
-import { describe, it, expect, vi } from "vitest";
+import { describe, it, expect } from "vitest";
+import { dataLayerMockFactory } from "@/test/mocks/data-layer";
 
-// Verify that the data-layer module exports the symbols the dashboard needs.
-vi.mock("@khanect/data-layer", () => ({
-  useTenantSessionQuery: vi.fn().mockReturnValue({ data: null, isLoading: false }),
-  useScheduleWindowQuery: vi.fn().mockReturnValue({ data: undefined, isLoading: false }),
-  createWebRuntime: vi.fn().mockReturnValue({
-    tenant: { getSession: vi.fn() },
-    schedule: { listWindow: vi.fn(), listFormOptions: vi.fn(), setStatus: vi.fn() },
-  }),
-}));
+vi.mock("@khanect/data-layer", async () => {
+  const { dataLayerMockFactory } = await import("@/test/mocks/data-layer");
+  return dataLayerMockFactory();
+});
 
 import { useTenantSessionQuery, useScheduleWindowQuery } from "@khanect/data-layer";
 

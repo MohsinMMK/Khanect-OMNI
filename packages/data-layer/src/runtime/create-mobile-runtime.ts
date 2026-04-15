@@ -673,5 +673,13 @@ export function createMobileRuntime(deps: MobileRuntimeDeps): DataLayerRuntime {
         return { items: [], pageInfo: emptyPageInfo() }
       },
     },
+    dashboardLayout: {
+      async get() {
+        return null
+      },
+      async update() {
+        return { success: true }
+      },
+    },
   }
 }

@@ -94,6 +94,10 @@ import {
   listFulfillmentAlertsServerFn,
 } from "../server-fns/fulfillment";
 import { queryAiServerFn, streamAiServerFn } from "../server-fns/ai";
+import {
+  getDashboardLayoutServerFn,
+  saveDashboardLayoutServerFn,
+} from "../server-fns/dashboard";
 import { getBrowserTenantSession } from "../auth/browser-session";
 
 /**
@@ -351,6 +355,14 @@ export function createWebRuntime(): DataLayerRuntime {
     alerts: {
       async list(input?: AlertsListInput) {
         return listAlertsServerFn({ data: input });
+      },
+    },
+    dashboardLayout: {
+      async get() {
+        return getDashboardLayoutServerFn();
+      },
+      async update(input) {
+        return saveDashboardLayoutServerFn({ data: input });
       },
     },
   };

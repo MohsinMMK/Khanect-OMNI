@@ -1,23 +1,23 @@
 import { createLazyFileRoute } from "@tanstack/react-router";
-import { useQuery } from "@tanstack/react-query";
-import { patientsListQueryOptions, staffListQueryOptions } from "@khanect/data-layer";
-import { Card, CardContent, CardHeader, CardTitle } from "@khanect/ui";
+import { useMemo, useState, useCallback, useRef } from "react";
 
-import {
-  AverageWaitTimeCard,
-  type AverageWaitTimeDatum,
-  type TimePeriod,
+import type {
+  AverageWaitTimeDatum,
+  TimePeriod,
 } from "../components/dashboard/AverageWaitTimeCard";
-import {
-  DepartmentRevenueCard,
-  type DepartmentRevenueDatum,
+import type {
+  DepartmentRevenueDatum,
 } from "../components/dashboard/DepartmentRevenueCard";
-import {
-  DepartmentOccupancyCard,
-  type DepartmentOccupancyItem,
+import type {
+  DepartmentOccupancyItem,
 } from "../components/dashboard/DepartmentOccupancyCard";
-import { InpatientOverviewCard, type InpatientOverviewDatum } from "../components/dashboard/InpatientOverviewCard";
+import type { InpatientOverviewDatum } from "../components/dashboard/InpatientOverviewCard";
+import { DashboardGrid } from "../components/dashboard/DashboardGrid";
+import { EditModeToolbar } from "../components/dashboard/EditModeToolbar";
+import { WidgetPicker } from "../components/dashboard/WidgetPicker";
+import { WIDGET_MAP } from "../components/dashboard/widgets/registry";
 import { createWebRuntime } from "../lib/data-layer/runtime";
+import { useDashboardLayout } from "../lib/dashboard/useDashboardLayout";
 
 const webRuntime = createWebRuntime();
 
@@ -77,60 +77,110 @@ const DEPARTMENT_REVENUE = [
   { name: "Pediatrics", revenue: 4 },
 ] satisfies DepartmentRevenueDatum[];
 
-const dashboardCardClassName =
-  "border-transparent ring-0 bg-background/80 shadow-[0_0_16px_rgba(15,23,42,0.05)] backdrop-blur-sm";
-
 function DashboardPage() {
-  // Use useQuery with enabled: false during SSR to prevent auth errors
-  // JWT interceptor only runs on client, so we skip SSR for auth-required data
-  const { data: patientsResult } = useQuery({
-    ...patientsListQueryOptions(webRuntime),
-    enabled: typeof window !== 'undefined',
-  });
-  const { data: staffResult } = useQuery({
-    ...staffListQueryOptions(webRuntime),
-    enabled: typeof window !== 'undefined',
-  });
+  const { session } = Route.useRouteContext() as { session: { userId: string } };
+  const userId = session.userId ?? "";
+  const { layout, saveLayout, resetToDefault } = useDashboardLayout({ runtime: webRuntime, userId });
+  const [isEditing, setIsEditing] = useState(false);
+  const [pickerOpen, setPickerOpen] = useState(false);
+
+  const debounceRef = useRef<number | null>(null);
+
+  const handleLayoutChange = useCallback(
+    (nextLayout: typeof layout) => {
+      if (debounceRef.current) {
+        window.clearTimeout(debounceRef.current);
+      }
+      debounceRef.current = window.setTimeout(() => {
+        saveLayout(nextLayout);
+      }, 800);
+    },
+    [saveLayout],
+  );
+
+  const handleToggleWidget = useCallback(
+    (widgetId: string) => {
+      const isVisible = layout.visibleWidgets.includes(widgetId);
+      if (isVisible) {
+        const canRemove = layout.visibleWidgets.length > 1;
+        if (!canRemove) return;
+        const nextVisible = layout.visibleWidgets.filter((id) => id !== widgetId);
+        const nextLayouts = {
+          lg: layout.layouts.lg.filter((item) => item.i !== widgetId),
+          md: layout.layouts.md?.filter((item) => item.i !== widgetId),
+          sm: layout.layouts.sm?.filter((item) => item.i !== widgetId),
+        };
+        handleLayoutChange({ ...layout, layouts: nextLayouts, visibleWidgets: nextVisible });
+      } else {
+        const def = WIDGET_MAP.get(widgetId);
+        if (!def) return;
+        const newItem = {
+          i: widgetId,
+          x: 0,
+          y: Infinity,
+          w: def.defaultSize.w,
+          h: def.defaultSize.h,
+        };
+        const nextVisible = [...layout.visibleWidgets, widgetId];
+        const nextLayouts = {
+          lg: [...layout.layouts.lg, newItem],
+          md: layout.layouts.md ? [...layout.layouts.md, newItem] : undefined,
+          sm: layout.layouts.sm ? [...layout.layouts.sm, newItem] : undefined,
+        };
+        handleLayoutChange({ ...layout, layouts: nextLayouts, visibleWidgets: nextVisible });
+      }
+    },
+    [layout, handleLayoutChange],
+  );
+
+  const widgetProps = useMemo(
+    () => ({
+      "stats-row": { bedAvailability: "68 / 120" },
+      "department-occupancy": {
+        occupancy: 22,
+        comparisonLabel: "from yesterday",
+        departments: DEPARTMENT_OCCUPANCY,
+      },
+      "inpatient-overview": { data: PATIENT_DATA },
+      "average-wait-time": { data: WAIT_TIME_DATA },
+      "department-revenue": { data: DEPARTMENT_REVENUE },
+    }),
+    [],
+  );
 
   return (
     <div className="flex min-h-full flex-col gap-3 overflow-hidden px-4 pt-4 pb-4">
-      <div>
-        <h1 className="text-2xl font-semibold tracking-tight">Admin Dashboard</h1>
-        <p className="text-sm text-muted-foreground">Real-time hospital operations at a glance.</p>
-      </div>
-
-      <div className="grid shrink-0 gap-3 md:grid-cols-3">
-        <Card className={dashboardCardClassName}>
-          <CardHeader className="pb-1.5"><CardTitle>Total Patients</CardTitle></CardHeader>
-          <CardContent className="pt-0"><p className="text-2xl font-bold">{patientsResult?.patients.length ?? 0}</p></CardContent>
-        </Card>
-        <Card className={dashboardCardClassName}>
-          <CardHeader className="pb-1.5"><CardTitle>Total Staff</CardTitle></CardHeader>
-          <CardContent className="pt-0"><p className="text-2xl font-bold">{staffResult?.staff.length ?? 0}</p></CardContent>
-        </Card>
-        <Card className={dashboardCardClassName}>
-          <CardHeader className="pb-1.5"><CardTitle>Bed Availability</CardTitle></CardHeader>
-          <CardContent className="pt-0"><p className="text-2xl font-bold">68 / 120</p></CardContent>
-        </Card>
-      </div>
-
-      <div className="grid min-h-0 flex-1 gap-3 lg:grid-cols-3 lg:grid-rows-[minmax(0,1fr)_minmax(0,1fr)]">
-        <div className="min-h-0 lg:row-span-2">
-          <DepartmentOccupancyCard
-            occupancy={22}
-            comparisonLabel="from yesterday"
-            departments={DEPARTMENT_OCCUPANCY}
-          />
+      <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <h1 className="text-2xl font-semibold tracking-tight">Admin Dashboard</h1>
+          <p className="text-sm text-muted-foreground">Real-time hospital operations at a glance.</p>
         </div>
-
-        <div className="min-h-0 lg:col-span-2">
-          <InpatientOverviewCard data={PATIENT_DATA} />
-        </div>
-
-        <AverageWaitTimeCard data={WAIT_TIME_DATA} />
-
-        <DepartmentRevenueCard data={DEPARTMENT_REVENUE} />
+        <EditModeToolbar
+          isEditing={isEditing}
+          onToggleEdit={() => setIsEditing((v) => !v)}
+          onReset={() => {
+            resetToDefault();
+            setIsEditing(false);
+          }}
+          onOpenPicker={() => setPickerOpen(true)}
+        />
       </div>
+
+      <div className="min-h-0 flex-1">
+        <DashboardGrid
+          layout={layout}
+          isEditing={isEditing}
+          onLayoutChange={handleLayoutChange}
+          widgetProps={widgetProps}
+        />
+      </div>
+
+      <WidgetPicker
+        open={pickerOpen}
+        onOpenChange={setPickerOpen}
+        visibleWidgets={layout.visibleWidgets}
+        onToggleWidget={handleToggleWidget}
+      />
     </div>
   );
 }
