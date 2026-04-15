@@ -36,15 +36,16 @@ describe("UploadDocumentDialog", () => {
     expect(screen.getByText(/10MB or smaller/i)).toBeInTheDocument();
   });
 
-  it.skip("calls mutate with fileBase64 when a valid file is selected", async () => {
-    // TODO: revisit FileReader mocking with @tanstack/react-form handleSubmit
-    const mockFileReader = {
-      readAsDataURL: vi.fn(),
-      result: "data:application/pdf;base64,dGVzdA==",
-      onload: null as any,
-      onerror: null as any,
-    };
-    vi.stubGlobal("FileReader", vi.fn(() => mockFileReader));
+  it("calls mutate with fileBase64 when a valid file is selected", async () => {
+    class MockFileReader {
+      result = "data:application/pdf;base64,dGVzdA==";
+      onload: (() => void) | null = null;
+      onerror: (() => void) | null = null;
+      readAsDataURL() {
+        this.onload?.();
+      }
+    }
+    vi.stubGlobal("FileReader", MockFileReader);
 
     render(
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -59,12 +60,6 @@ describe("UploadDocumentDialog", () => {
 
     fireEvent.change(screen.getByLabelText(/document name/i), { target: { value: "Blood test" } });
     fireEvent.click(screen.getByRole("button", { name: /upload document/i }));
-
-    // Trigger FileReader load after the component's onSubmit sets up the handler
-    await waitFor(() => {
-      expect(mockFileReader.readAsDataURL).toHaveBeenCalled();
-    });
-    mockFileReader.onload?.();
 
     await waitFor(() => {
       expect(mockMutate).toHaveBeenCalledWith(

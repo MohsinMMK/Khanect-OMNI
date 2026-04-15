@@ -25,6 +25,8 @@ export default defineConfig({
     globals: true,
     environment: "happy-dom",
     pool: "threads",
+    singleThread: false,
+    maxWorkers: 4,
     include: ["src/**/*.test.ts", "src/**/*.test.tsx"],
     exclude: ["node_modules", "dist", ".vinxi", "build"],
     setupFiles: ["./src/test/setup.ts"],
