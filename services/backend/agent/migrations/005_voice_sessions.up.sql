@@ -61,7 +61,7 @@ CREATE TABLE IF NOT EXISTS voice_sessions (
     CONSTRAINT chk_state CHECK (state IN (
         'connecting', 'authenticating', 'language_detecting', 
         'listening', 'processing', 'responding', 
-        'completed', 'disconnected', 'error'
+        'completed', 'disconnected', 'error', 'escalated'
     )),
     CONSTRAINT chk_language_confidence CHECK (
         language_confidence IS NULL OR (language_confidence >= 0 AND language_confidence <= 1)
