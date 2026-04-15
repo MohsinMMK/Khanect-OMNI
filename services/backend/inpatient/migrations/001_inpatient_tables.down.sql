@@ -1,0 +1,4 @@
+DROP TABLE IF EXISTS discharge_summaries;
+DROP TABLE IF EXISTS admissions;
+DROP TABLE IF EXISTS beds;
+DROP TABLE IF EXISTS wards;
