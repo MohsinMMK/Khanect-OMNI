@@ -3,7 +3,6 @@ import * as v from "valibot";
 import {
   jwtInterceptorMiddleware,
   tenantFunctionMiddleware,
-  type TenantFunctionContext,
 } from "./middleware";
 import {
   AdmitPatientInputSchema,

@@ -1,6 +1,6 @@
 "use client";
 
-import { useForm } from "@tanstack/react-form";
+import { useForm, useStore } from "@tanstack/react-form";
 import {
   Button,
   Sheet,
@@ -50,7 +50,7 @@ export function DischargeSheet({ open, onOpenChange, bed, runtime }: DischargeSh
     },
   });
 
-  const summaryValue = form.useStore((state) => state.values.summary);
+  const summaryValue = useStore(form.store, (state) => state.values.summary);
   const canSubmit = summaryValue.trim().length > 0 && !mutation.isPending;
 
   return (

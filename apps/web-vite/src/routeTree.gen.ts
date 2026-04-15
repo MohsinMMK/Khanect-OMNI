@@ -51,6 +51,7 @@ import { Route as AuthenticatedProviderProviderScheduleRouteImport } from './rou
 import { Route as AuthenticatedProviderProviderPatientsRouteImport } from './routes/_authenticated._provider.provider_.patients'
 import { Route as AuthenticatedFulfillmentFulfillmentSettingsRouteImport } from './routes/_authenticated._fulfillment.fulfillment.settings'
 import { Route as AuthenticatedFulfillmentFulfillmentScheduleRouteImport } from './routes/_authenticated._fulfillment.fulfillment.schedule'
+import { Route as AuthenticatedFacilitiesFacilitiesBedsRouteImport } from './routes/_authenticated._facilities.facilities_.beds'
 import { Route as AuthenticatedFacilitiesFacilitiesSettingsRouteImport } from './routes/_authenticated._facilities.facilities.settings'
 import { Route as AuthenticatedFacilitiesFacilitiesScheduleRouteImport } from './routes/_authenticated._facilities.facilities.schedule'
 import { Route as AuthenticatedFacilitiesFacilitiesMapRouteImport } from './routes/_authenticated._facilities.facilities.map'
@@ -378,6 +379,16 @@ const AuthenticatedFulfillmentFulfillmentScheduleRoute =
       (d) => d.Route,
     ),
   )
+const AuthenticatedFacilitiesFacilitiesBedsRoute =
+  AuthenticatedFacilitiesFacilitiesBedsRouteImport.update({
+    id: '/facilities_/beds',
+    path: '/facilities/beds',
+    getParentRoute: () => AuthenticatedFacilitiesRoute,
+  } as any).lazy(() =>
+    import('./routes/_authenticated._facilities.facilities_.beds.lazy').then(
+      (d) => d.Route,
+    ),
+  )
 const AuthenticatedFacilitiesFacilitiesSettingsRoute =
   AuthenticatedFacilitiesFacilitiesSettingsRouteImport.update({
     id: '/settings',
@@ -492,6 +503,7 @@ export interface FileRoutesByFullPath {
   '/facilities/map': typeof AuthenticatedFacilitiesFacilitiesMapRoute
   '/facilities/schedule': typeof AuthenticatedFacilitiesFacilitiesScheduleRoute
   '/facilities/settings': typeof AuthenticatedFacilitiesFacilitiesSettingsRoute
+  '/facilities/beds': typeof AuthenticatedFacilitiesFacilitiesBedsRoute
   '/fulfillment/schedule': typeof AuthenticatedFulfillmentFulfillmentScheduleRoute
   '/fulfillment/settings': typeof AuthenticatedFulfillmentFulfillmentSettingsRoute
   '/provider/patients': typeof AuthenticatedProviderProviderPatientsRoute
@@ -536,6 +548,7 @@ export interface FileRoutesByTo {
   '/facilities/map': typeof AuthenticatedFacilitiesFacilitiesMapRoute
   '/facilities/schedule': typeof AuthenticatedFacilitiesFacilitiesScheduleRoute
   '/facilities/settings': typeof AuthenticatedFacilitiesFacilitiesSettingsRoute
+  '/facilities/beds': typeof AuthenticatedFacilitiesFacilitiesBedsRoute
   '/fulfillment/schedule': typeof AuthenticatedFulfillmentFulfillmentScheduleRoute
   '/fulfillment/settings': typeof AuthenticatedFulfillmentFulfillmentSettingsRoute
   '/provider/patients': typeof AuthenticatedProviderProviderPatientsRoute
@@ -589,6 +602,7 @@ export interface FileRoutesById {
   '/_authenticated/_facilities/facilities/map': typeof AuthenticatedFacilitiesFacilitiesMapRoute
   '/_authenticated/_facilities/facilities/schedule': typeof AuthenticatedFacilitiesFacilitiesScheduleRoute
   '/_authenticated/_facilities/facilities/settings': typeof AuthenticatedFacilitiesFacilitiesSettingsRoute
+  '/_authenticated/_facilities/facilities_/beds': typeof AuthenticatedFacilitiesFacilitiesBedsRoute
   '/_authenticated/_fulfillment/fulfillment/schedule': typeof AuthenticatedFulfillmentFulfillmentScheduleRoute
   '/_authenticated/_fulfillment/fulfillment/settings': typeof AuthenticatedFulfillmentFulfillmentSettingsRoute
   '/_authenticated/_provider/provider_/patients': typeof AuthenticatedProviderProviderPatientsRoute
@@ -636,6 +650,7 @@ export interface FileRouteTypes {
     | '/facilities/map'
     | '/facilities/schedule'
     | '/facilities/settings'
+    | '/facilities/beds'
     | '/fulfillment/schedule'
     | '/fulfillment/settings'
     | '/provider/patients'
@@ -680,6 +695,7 @@ export interface FileRouteTypes {
     | '/facilities/map'
     | '/facilities/schedule'
     | '/facilities/settings'
+    | '/facilities/beds'
     | '/fulfillment/schedule'
     | '/fulfillment/settings'
     | '/provider/patients'
@@ -732,6 +748,7 @@ export interface FileRouteTypes {
     | '/_authenticated/_facilities/facilities/map'
     | '/_authenticated/_facilities/facilities/schedule'
     | '/_authenticated/_facilities/facilities/settings'
+    | '/_authenticated/_facilities/facilities_/beds'
     | '/_authenticated/_fulfillment/fulfillment/schedule'
     | '/_authenticated/_fulfillment/fulfillment/settings'
     | '/_authenticated/_provider/provider_/patients'
@@ -1045,6 +1062,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedFulfillmentFulfillmentScheduleRouteImport
       parentRoute: typeof AuthenticatedFulfillmentFulfillmentRoute
     }
+    '/_authenticated/_facilities/facilities_/beds': {
+      id: '/_authenticated/_facilities/facilities_/beds'
+      path: '/facilities/beds'
+      fullPath: '/facilities/beds'
+      preLoaderRoute: typeof AuthenticatedFacilitiesFacilitiesBedsRouteImport
+      parentRoute: typeof AuthenticatedFacilitiesRoute
+    }
     '/_authenticated/_facilities/facilities/settings': {
       id: '/_authenticated/_facilities/facilities/settings'
       path: '/settings'
@@ -1196,12 +1220,15 @@ const AuthenticatedFacilitiesFacilitiesRouteWithChildren =
 
 interface AuthenticatedFacilitiesRouteChildren {
   AuthenticatedFacilitiesFacilitiesRoute: typeof AuthenticatedFacilitiesFacilitiesRouteWithChildren
+  AuthenticatedFacilitiesFacilitiesBedsRoute: typeof AuthenticatedFacilitiesFacilitiesBedsRoute
 }
 
 const AuthenticatedFacilitiesRouteChildren: AuthenticatedFacilitiesRouteChildren =
   {
     AuthenticatedFacilitiesFacilitiesRoute:
       AuthenticatedFacilitiesFacilitiesRouteWithChildren,
+    AuthenticatedFacilitiesFacilitiesBedsRoute:
+      AuthenticatedFacilitiesFacilitiesBedsRoute,
   }
 
 const AuthenticatedFacilitiesRouteWithChildren =

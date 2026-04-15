@@ -591,6 +591,18 @@ export function createMobileRuntime(deps: MobileRuntimeDeps): DataLayerRuntime {
       },
     },
 
+    inpatient: {
+      async admit() {
+        throw new Error('inpatient.admit not supported on mobile runtime')
+      },
+      async discharge() {
+        throw new Error('inpatient.discharge not supported on mobile runtime')
+      },
+      async updateBedStatus() {
+        throw new Error('inpatient.updateBedStatus not supported on mobile runtime')
+      },
+    },
+
     alerts: {
       async list(input?: AlertsListInput): Promise<AlertsListResponse> {
         if (!deps.listAlerts) {

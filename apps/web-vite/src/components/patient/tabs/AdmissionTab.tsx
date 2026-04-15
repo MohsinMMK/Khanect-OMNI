@@ -1,6 +1,6 @@
 "use client";
 
-import { useForm } from "@tanstack/react-form";
+import { useForm, useStore } from "@tanstack/react-form";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import {
   Button,
@@ -52,7 +52,7 @@ export function AdmissionTab({ patientId, runtime }: AdmissionTabProps) {
     },
   });
 
-  const selectedWardId = form.useStore((state) => state.values.wardId);
+  const selectedWardId = useStore(form.store, (state) => state.values.wardId);
   const selectedWard = wardsData.data.find((w) => w.id === selectedWardId);
   const availableBeds = selectedWard?.beds.filter((b) => b.status === "available") ?? [];
 
