@@ -3,12 +3,12 @@ gsd_state_version: 1.0
 milestone: v0.3
 milestone_name: milestone
 current_phase: 3
-status: planning
-last_updated: "2026-04-15T09:56:00.000Z"
+status: executing
+last_updated: "2026-04-15T10:00:00.000Z"
 progress:
   total_phases: 10
   completed_phases: 2
-  total_plans: 0
+  total_plans: 4
   completed_plans: 0
 ---
 
@@ -19,8 +19,8 @@ progress:
 Phase: 03 (enforcement-&-test-debt) — **ACTIVE**
 **Version:** v0.3
 **Current Phase:** 3
-**Status:** Ready to plan
-**Next:** Discuss → Plan → Execute Phase 3: Enforcement & Test Debt
+**Status:** Plans ready — ready to execute
+**Next:** Execute Phase 3: Enforcement & Test Debt
 
 ## Milestone Goal
 
@@ -66,13 +66,22 @@ Prepare the platform for a 2-hospital pilot in Hyderabad by delivering inpatient
 - Web typecheck, lint, and build passing; 1 test skipped due to JSDOM FileReader async timing
 - Phase 02 verified via automated code-level checks; manual UAT skipped per user request
 
+### Phase 03 Plans
+
+| Plan | Name | Wave | Status |
+|------|------|------|--------|
+| 03-01 | Revoked User Middleware Gates | 1 | Planned |
+| 03-02 | OpenFGA Per-Route Enforcement Rollout | 1 | Planned |
+| 03-03 | Web Test Suite Hardening & Speedup | 2 | Planned |
+| 03-04 | Backend Go Test Verification | 2 | Planned |
+
 ### v0.3 Phase Roadmap
 
 | Phase | Name | Status |
 |-------|------|--------|
 | 01 | Inpatient Management | Complete |
 | 02 | Document Storage & Provider Video | Complete |
-| 03 | Enforcement & Test Debt | Active |
+| 03 | Enforcement & Test Debt | Active — ready to execute |
 | 04 | Pilot Hardening | Pending |
 | 05 | Pharmacy & Inventory Management | Pending |
 | 06 | Laboratory & Diagnostics Integration | Pending |
@@ -83,14 +92,14 @@ Prepare the platform for a 2-hospital pilot in Hyderabad by delivering inpatient
 
 ## Upcoming
 
-- Phase 03: Enforcement & Test Debt (OpenFGA production enforce, test suite hardening, zero stale/failing tests)
+- Phase 03 execution: revoked user gates, OpenFGA per-route enforce, web test speedup, Go test greenness
 
 ## Session Continuity
 
 Last session: 2026-04-15
-Stopped at: Phase 02 complete, advancing to Phase 03
+Stopped at: Phase 03 planned, 4 plans ready
 Resume file: None
 
 ---
 
-*Last updated: 2026-04-15 after Phase 02 completion and advancement to Phase 03*
+*Last updated: 2026-04-15 after Phase 03 planning completion*
