@@ -105,4 +105,15 @@ export const endLiveKitSessionServerFn = createServerFn({ method: "POST" })
       const error = await response.text();
       throw new Error(`Failed to end session: ${error}`);
     }
+
+    await logAuditEvent({
+      event_type: "data_access",
+      actor_id: ctx.userId,
+      actor_type: "user",
+      tenant_id: ctx.tenantId,
+      resource_type: "livekit_session",
+      resource_id: data.roomName,
+      action: "end_call",
+      reason: "Provider ended video/voice consultation",
+    });
   });
