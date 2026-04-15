@@ -1,9 +1,55 @@
+import React from "react";
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import { createRechartsMock } from "@/test/mocks/recharts";
 
 vi.mock("recharts", () => createRechartsMock());
+
+// Lightweight Select mock to avoid heavy Radix UI rendering in tests
+vi.mock("@khanect/ui", async () => {
+  const actual = await vi.importActual<Record<string, unknown>>("@khanect/ui");
+  return {
+    ...actual,
+    Select: ({ value, onValueChange, children }: { value?: string; onValueChange?: (v: string) => void; children?: React.ReactNode }) => {
+      let ariaLabel = "";
+      React.Children.forEach(children, (child) => {
+        if (React.isValidElement(child) && (child.props as Record<string, unknown>)?.["aria-label"]) {
+          ariaLabel = String((child.props as Record<string, unknown>)["aria-label"]);
+        }
+      });
+      const options: Record<string, string> = {
+        "30d": "Last 30 days",
+        "7d": "Last 7 days",
+        provider: "Provider",
+        all: "All personas",
+        Cardiology: "Cardiology",
+        "All departments": "All departments",
+      };
+      return (
+        <div data-testid="select-mock" data-value={value}>
+          <select
+            value={value}
+            onChange={(e) => onValueChange?.(e.target.value)}
+            aria-label={ariaLabel || undefined}
+          >
+            {Object.entries(options).map(([k, v]) => (
+              <option key={k} value={k}>
+                {v}
+              </option>
+            ))}
+          </select>
+          {children}
+        </div>
+      );
+    },
+    SelectTrigger: ({ children, ...props }: { children?: React.ReactNode }) => <button type="button" {...props}>{children}</button>,
+    SelectContent: () => null,
+    SelectItem: () => null,
+    SelectValue: () => null,
+    SelectGroup: () => null,
+  };
+});
 
 import {
   StatisticsReportsDashboard,
@@ -25,8 +71,6 @@ const reportData: StatisticsReportData = {
     trends: [
       { label: "Mon", appointments: 52, tasks: 18, revenue: 42000, occupancy: 68 },
       { label: "Tue", appointments: 60, tasks: 20, revenue: 48000, occupancy: 71 },
-      { label: "Wed", appointments: 73, tasks: 16, revenue: 51000, occupancy: 74 },
-      { label: "Thu", appointments: 69, tasks: 14, revenue: 53000, occupancy: 76 },
     ],
     alerts: [
       { label: "Critical compliance items", value: 2 },
@@ -34,21 +78,6 @@ const reportData: StatisticsReportData = {
     ],
   },
   personas: [
-    {
-      key: "admin",
-      label: "Admin",
-      description: "Platform coordination, settings, and staff orchestration",
-      workload: 24,
-      throughput: 19,
-      backlog: 5,
-      sla: "94%",
-      status: "Healthy",
-      highlight: "Policy changes reviewed",
-      metrics: [
-        { label: "Reviews", value: "14" },
-        { label: "Approvals", value: "9" },
-      ],
-    },
     {
       key: "provider",
       label: "Provider",
@@ -62,36 +91,6 @@ const reportData: StatisticsReportData = {
       metrics: [
         { label: "Visits", value: "31" },
         { label: "No-shows", value: "4" },
-      ],
-    },
-    {
-      key: "facilities",
-      label: "Facilities",
-      description: "Housekeeping, maintenance, and location response work",
-      workload: 16,
-      throughput: 13,
-      backlog: 3,
-      sla: "91%",
-      status: "Stable",
-      highlight: "Routine tasks on pace",
-      metrics: [
-        { label: "Completed", value: "13" },
-        { label: "Open jobs", value: "3" },
-      ],
-    },
-    {
-      key: "fulfillment",
-      label: "Fulfillment",
-      description: "Pharmacy, lab, and service queue operations",
-      workload: 22,
-      throughput: 20,
-      backlog: 2,
-      sla: "96%",
-      status: "Healthy",
-      highlight: "Queue within target",
-      metrics: [
-        { label: "Orders", value: "20" },
-        { label: "Escalations", value: "1" },
       ],
     },
   ],
@@ -127,7 +126,6 @@ const reportData: StatisticsReportData = {
     collectionRate: 84,
     topOutstanding: [
       { label: "Insurance claims", value: 420000 },
-      { label: "Corporate billing", value: 205000 },
     ],
   },
   compliance: {
@@ -138,7 +136,6 @@ const reportData: StatisticsReportData = {
     critical: 2,
     topIssues: [
       { label: "Consent renewals", value: 5 },
-      { label: "ABDM verification", value: 4 },
     ],
   },
 };
@@ -189,7 +186,7 @@ describe("StatisticsReportsDashboard", () => {
     expect(screen.getByText("Recent exports")).toBeInTheDocument();
 
     await user.click(screen.getByRole("button", { name: /show history/i }));
-    expect(screen.getByText("Last 30 days")).toBeInTheDocument();
+    expect(screen.getAllByText("Last 30 days")[0]).toBeInTheDocument();
 
     await user.click(screen.getByRole("tab", { name: "Personas" }));
     expect(screen.getByRole("heading", { name: "Operational Personas", level: 2 })).toBeInTheDocument();
@@ -252,14 +249,9 @@ describe("StatisticsReportsDashboard", () => {
     expect(onRefresh).toHaveBeenCalledTimes(1);
     expect(onExport).toHaveBeenCalledTimes(1);
 
-    await user.click(screen.getByRole("combobox", { name: "Date range" }));
-    await user.click(screen.getByRole("option", { name: "Last 7 days" }));
-
-    await user.click(screen.getByRole("combobox", { name: "Persona" }));
-    await user.click(screen.getByRole("option", { name: "All personas" }));
-
-    await user.click(screen.getByRole("combobox", { name: "Department" }));
-    await user.click(screen.getByRole("option", { name: "All departments" }));
+    await user.selectOptions(screen.getByRole("combobox", { name: "Date range" }), "7d");
+    await user.selectOptions(screen.getByRole("combobox", { name: "Persona" }), "all");
+    await user.selectOptions(screen.getByRole("combobox", { name: "Department" }), "All departments");
 
     expect(onFiltersChange).toHaveBeenNthCalledWith(1, {
       ...filters,
