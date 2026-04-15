@@ -13,6 +13,7 @@ export interface AppSessionData {
   tenantId: string;
   role: string;
   isSuperAdmin: boolean;
+  status: string; // active, revoked, suspended, inactive
   accessToken: string; // Supabase access token for API calls
   refreshToken: string; // Supabase refresh token
   expiresAt: number; // Token expiration timestamp

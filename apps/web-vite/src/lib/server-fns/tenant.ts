@@ -20,6 +20,7 @@ interface ProfileRow {
   tenant_id: string | null;
   role: string | null;
   is_super_admin: boolean | null;
+  status: string | null;
 }
 
 interface TenantRow {
@@ -50,7 +51,7 @@ export async function getTenantSessionOrRedirect(cookieHeader?: string): Promise
 
   const { data: profileData, error: profileError } = await supabase
     .from("profiles")
-    .select("tenant_id, role, is_super_admin")
+    .select("tenant_id, role, is_super_admin, status")
     .eq("id", user.id)
     .single();
 
@@ -62,6 +63,11 @@ export async function getTenantSessionOrRedirect(cookieHeader?: string): Promise
 
   if (!profile.tenant_id) {
     throw new Error("User is not associated with a tenant");
+  }
+
+  const blockedStatuses = ["revoked", "suspended", "inactive"];
+  if (profile.status && blockedStatuses.includes(profile.status)) {
+    throw new Error("Access denied: account inactive");
   }
 
   const { data: tenantData, error: tenantError } = await supabase

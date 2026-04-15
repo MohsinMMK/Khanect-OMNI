@@ -24,12 +24,13 @@ interface ProfileRow {
   tenant_id: string | null;
   role: string | null;
   is_super_admin: boolean | null;
+  status: string | null;
 }
 
 /**
  * Validates JWT and returns tenant context
  */
-async function validateJwtAndGetContext(jwtToken: string): Promise<{
+export async function validateJwtAndGetContext(jwtToken: string): Promise<{
   ctx: TenantFunctionContext | null;
   reason: string;
 }> {
@@ -52,7 +53,7 @@ async function validateJwtAndGetContext(jwtToken: string): Promise<{
     // Get user profile for tenant info
     const { data: profileData, error: profileError } = await supabase
       .from("profiles")
-      .select("tenant_id, role, is_super_admin")
+      .select("tenant_id, role, is_super_admin, status")
       .eq("id", user.id)
       .single();
 
@@ -64,6 +65,11 @@ async function validateJwtAndGetContext(jwtToken: string): Promise<{
 
     if (!profile.tenant_id || !profile.role) {
       return { ctx: null, reason: "tenant context incomplete" };
+    }
+
+    const blockedStatuses = ["revoked", "suspended", "inactive"];
+    if (profile.status && blockedStatuses.includes(profile.status)) {
+      return { ctx: null, reason: "Access denied: account inactive" };
     }
 
     const effectiveRole = resolveEffectiveRole({ role: profile.role }) ?? profile.role;
@@ -97,6 +103,13 @@ export const tenantFunctionMiddleware = createMiddleware({ type: "function" }).s
     const sessionData = session.data as AppSessionData;
 
     if (sessionData.userId && sessionData.tenantId) {
+      const blockedStatuses = ["revoked", "suspended", "inactive"];
+      if (sessionData.status && blockedStatuses.includes(sessionData.status)) {
+        const error = new Error("Access denied: account inactive");
+        (error as Error & { statusCode: number }).statusCode = 403;
+        throw error;
+      }
+
       const effectiveRole = resolveEffectiveRole({ role: sessionData.role }) ?? sessionData.role;
 
       return next({

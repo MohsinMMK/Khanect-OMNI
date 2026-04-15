@@ -40,11 +40,12 @@ export const loginServerFn = createServerFn({ method: "POST" })
       tenant_id: string;
       role: string;
       is_super_admin: boolean;
+      status: string;
     }
 
     const { data: profileData, error: profileError } = await supabase
       .from("profiles")
-      .select("tenant_id, role, is_super_admin")
+      .select("tenant_id, role, is_super_admin, status")
       .eq("id", authData.user.id)
       .single<ProfileData>();
 
@@ -59,6 +60,7 @@ export const loginServerFn = createServerFn({ method: "POST" })
       tenantId: profileData.tenant_id,
       role: profileData.role || "patient",
       isSuperAdmin: profileData.is_super_admin || false,
+      status: profileData.status || "active",
       accessToken: authData.session.access_token,
       refreshToken: authData.session.refresh_token,
       expiresAt: Date.now() + authData.session.expires_in * 1000,

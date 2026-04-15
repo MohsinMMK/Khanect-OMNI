@@ -12,6 +12,12 @@
 import { createMiddleware } from "@tanstack/react-start";
 import { createSupabaseBrowserClient } from "../../supabase/client";
 
+export function isSessionRevoked(
+  session: { user?: { app_metadata?: { revoked?: boolean } } } | null,
+): boolean {
+  return session?.user?.app_metadata?.revoked === true;
+}
+
 /**
  * Client-side middleware that injects the Supabase JWT token into server function requests.
  *
@@ -29,6 +35,10 @@ export const jwtInterceptorMiddleware = createMiddleware({ type: "function" }).c
     } = await supabase.auth.getSession();
 
     console.log("[jwt-interceptor] Session:", session ? "found" : "NOT FOUND");
+
+    if (isSessionRevoked(session)) {
+      throw new Error("Access denied: account inactive");
+    }
 
     if (session?.access_token) {
       console.log("[jwt-interceptor] Setting up custom fetch with auth header");

@@ -36,6 +36,7 @@ function makeSupabaseMock(
       tenant_id: string | null;
       role: string | null;
       is_super_admin: boolean | null;
+      status?: string | null;
     } | null;
     tenantRow?: { id: string; name: string; slug: string } | null;
     profileError?: boolean;
@@ -58,6 +59,7 @@ function makeSupabaseMock(
           tenant_id: VALID_TENANT_ID,
           role: "provider",
           is_super_admin: false,
+          status: "active",
         };
 
   const tenantRow =
@@ -136,11 +138,31 @@ describe("getTenantSessionOrRedirect", () => {
   it("returns isSuperAdmin true when profile flag is set", async () => {
     vi.mocked(createSupabaseServerClient).mockReturnValue(
       makeSupabaseMock({
-        profileRow: { tenant_id: VALID_TENANT_ID, role: "super_admin", is_super_admin: true },
+        profileRow: { tenant_id: VALID_TENANT_ID, role: "super_admin", is_super_admin: true, status: "active" },
       }) as unknown as ReturnType<typeof createSupabaseServerClient>,
     );
 
     const session = await getTenantSessionOrRedirect();
     expect(session.profile.isSuperAdmin).toBe(true);
+  });
+
+  it("throws when the profile status is revoked", async () => {
+    vi.mocked(createSupabaseServerClient).mockReturnValue(
+      makeSupabaseMock({
+        profileRow: { tenant_id: VALID_TENANT_ID, role: "provider", is_super_admin: false, status: "revoked" },
+      }) as unknown as ReturnType<typeof createSupabaseServerClient>,
+    );
+
+    await expect(getTenantSessionOrRedirect()).rejects.toThrow();
+  });
+
+  it("throws when the profile status is suspended", async () => {
+    vi.mocked(createSupabaseServerClient).mockReturnValue(
+      makeSupabaseMock({
+        profileRow: { tenant_id: VALID_TENANT_ID, role: "provider", is_super_admin: false, status: "suspended" },
+      }) as unknown as ReturnType<typeof createSupabaseServerClient>,
+    );
+
+    await expect(getTenantSessionOrRedirect()).rejects.toThrow();
   });
 });
