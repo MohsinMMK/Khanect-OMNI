@@ -1,6 +1,6 @@
 import { useCallback, useMemo, useRef, useState } from "react";
 import type { Layout } from "react-grid-layout";
-import { Responsive } from "react-grid-layout";
+import { Responsive, useContainerWidth } from "react-grid-layout";
 import "react-grid-layout/css/styles.css";
 
 import { cn } from "@khanect/ui";
@@ -23,6 +23,7 @@ export function DashboardGrid({
   widgetProps,
 }: DashboardGridProps) {
   const reducedMotion = useReducedMotion();
+  const { width, containerRef } = useContainerWidth();
   const [liveMessage, setLiveMessage] = useState<string>("");
   const timeoutRef = useRef<number | null>(null);
 
@@ -47,7 +48,7 @@ export function DashboardGrid({
   }, []);
 
   const handleLayoutChange = useCallback(
-    (currentLayout: Layout, allLayouts: Record<string, Layout>) => {
+    (currentLayout: Layout, allLayouts: Partial<Record<string, Layout>>) => {
       const next: DashboardLayoutValue = {
         ...layout,
         layouts: {
@@ -124,20 +125,19 @@ export function DashboardGrid({
       >
         {liveMessage}
       </div>
-      {/* @ts-expect-error react-grid-layout v2 types are incomplete */}
-      <Responsive
-        className={cn("layout", reducedMotion && "rgl-no-animate")}
-        layouts={layouts}
-        breakpoints={{ lg: 1024, md: 768, sm: 0 }}
-        cols={{ lg: 3, md: 2, sm: 1 }}
-        rowHeight={180}
-        margin={[12, 12]}
-        containerPadding={[0, 0]}
-        isDraggable={isEditing}
-        isResizable={isEditing}
-        draggableHandle=".drag-handle"
-        onLayoutChange={handleLayoutChange}
-        resizeHandles={["se"]}
+      <div ref={containerRef}>
+        <Responsive
+          className={cn("layout", reducedMotion && "rgl-no-animate")}
+          width={width}
+          layouts={layouts}
+          breakpoints={{ lg: 1024, md: 768, sm: 0 }}
+          cols={{ lg: 3, md: 2, sm: 1 }}
+          rowHeight={180}
+          margin={[12, 12]}
+          containerPadding={[0, 0]}
+          dragConfig={{ enabled: isEditing, handle: ".drag-handle" }}
+          resizeConfig={{ enabled: isEditing, handles: ["se"] }}
+          onLayoutChange={handleLayoutChange}
       >
         {visibleWidgets.map((widgetId) => {
           const def = WIDGET_MAP.get(widgetId);
@@ -157,7 +157,8 @@ export function DashboardGrid({
             </div>
           );
         })}
-      </Responsive>
+        </Responsive>
+      </div>
     </>
   );
 }
