@@ -37,6 +37,9 @@ vi.mock("./circuit-breaker", () => ({
   getCircuitBreakerState: () => mockGetCircuitBreakerState(),
 }));
 
+// Clear any cached modules from previous test files so our mocks take effect
+vi.resetModules();
+
 // Import check after mocking
 const { checkAuthorization, getAuthorizationModeForRoute } = await import("./check");
 
