@@ -11,6 +11,7 @@ import (
 	"testing"
 	"time"
 
+	"encore.dev/beta/errs"
 	"github.com/google/uuid"
 )
 
@@ -286,5 +287,152 @@ func TestHandleHIUNotify_ResolvesConsentTenantAndUpdatesStatus(t *testing.T) {
 	artifact := repo.consentArtifacts[artifactID]
 	if artifact.Status != ConsentStatusGranted {
 		t.Fatalf("consent status = %s, want %s", artifact.Status, ConsentStatusGranted)
+	}
+}
+
+func TestHandleHIPConsent_ValidHMAC_SucceedsWithVerificationEnabled(t *testing.T) {
+	ctx := context.Background()
+	repo := newMockRepository()
+	tenantID := uuid.New()
+	patientID := uuid.New()
+	artifactID := uuid.New()
+
+	repo.abhaRecords[uuid.New()] = &ABHARecord{
+		ID:          uuid.New(),
+		TenantID:    tenantID,
+		PatientID:   patientID,
+		ABHANumber:  "123456789012",
+		ABHAAddress: "123456789012@sbx",
+		Status:      "LINKED",
+		LinkedAt:    time.Now(),
+		CreatedAt:   time.Now(),
+		UpdatedAt:   time.Now(),
+	}
+	repo.consentArtifacts[artifactID] = &ConsentArtifact{
+		ID:          artifactID,
+		TenantID:    tenantID,
+		PatientID:   patientID,
+		ABHAAddress: "123456789012@sbx",
+		RequestID:   "consent-verify-1",
+		Status:      ConsentStatusRequested,
+		CreatedAt:   time.Now(),
+		UpdatedAt:   time.Now(),
+	}
+
+	security := NewSecurityManager("test-secret", true)
+	service := &Service{
+		repo:     repo,
+		security: security,
+		config:   &ABDMConfig{HIPID: "hip-1", HIUID: "hiu-1"},
+	}
+
+	payload := HIPConsentRequest{
+		RequestID: "consent-verify-1",
+		Timestamp: time.Now().UTC(),
+		Consent: ConsentDetail{
+			ConsentID: "consent-granted-verify",
+			Patient: PatientReference{
+				ID: "123456789012@sbx",
+			},
+			HIU: HIUReference{ID: "hiu-1"},
+			HIP: &HIPReference{ID: "hip-1"},
+		},
+	}
+
+	body, err := json.Marshal(payload)
+	if err != nil {
+		t.Fatalf("json.Marshal() error = %v", err)
+	}
+
+	req := httptest.NewRequest("POST", "/abdm/callback/hip/consent", bytes.NewReader(body))
+	req.Header.Set("X-Signature", encodeLegacyHMACSignature(security.SignRequest(body)))
+
+	if err := service.HandleHIPConsent(ctx, req); err != nil {
+		t.Fatalf("HandleHIPConsent() error = %v", err)
+	}
+
+	artifact := repo.consentArtifacts[artifactID]
+	if artifact.Status != ConsentStatusGranted {
+		t.Fatalf("consent status = %s, want %s", artifact.Status, ConsentStatusGranted)
+	}
+}
+
+func TestHandleHIPConsent_InvalidHMAC_ReturnsPermissionDenied(t *testing.T) {
+	ctx := context.Background()
+	repo := newMockRepository()
+
+	security := NewSecurityManager("test-secret", true)
+	service := &Service{
+		repo:     repo,
+		security: security,
+		config:   &ABDMConfig{HIPID: "hip-1", HIUID: "hiu-1"},
+	}
+
+	payload := HIPConsentRequest{
+		RequestID: "consent-verify-2",
+		Timestamp: time.Now().UTC(),
+		Consent: ConsentDetail{
+			ConsentID: "consent-granted-verify-2",
+			Patient: PatientReference{
+				ID: "123456789012@sbx",
+			},
+		},
+	}
+
+	body, err := json.Marshal(payload)
+	if err != nil {
+		t.Fatalf("json.Marshal() error = %v", err)
+	}
+
+	req := httptest.NewRequest("POST", "/abdm/callback/hip/consent", bytes.NewReader(body))
+	req.Header.Set("X-Signature", "invalid-signature")
+
+	err = service.HandleHIPConsent(ctx, req)
+	if err == nil {
+		t.Fatal("HandleHIPConsent() expected error, got nil")
+	}
+
+	if e, ok := err.(*errs.Error); !ok || e.Code != errs.PermissionDenied {
+		t.Fatalf("HandleHIPConsent() error = %v, want PermissionDenied", err)
+	}
+}
+
+func TestHandleHIPConsent_MissingSignature_ReturnsPermissionDenied(t *testing.T) {
+	ctx := context.Background()
+	repo := newMockRepository()
+
+	security := NewSecurityManager("test-secret", true)
+	service := &Service{
+		repo:     repo,
+		security: security,
+		config:   &ABDMConfig{HIPID: "hip-1", HIUID: "hiu-1"},
+	}
+
+	payload := HIPConsentRequest{
+		RequestID: "consent-verify-3",
+		Timestamp: time.Now().UTC(),
+		Consent: ConsentDetail{
+			ConsentID: "consent-granted-verify-3",
+			Patient: PatientReference{
+				ID: "123456789012@sbx",
+			},
+		},
+	}
+
+	body, err := json.Marshal(payload)
+	if err != nil {
+		t.Fatalf("json.Marshal() error = %v", err)
+	}
+
+	req := httptest.NewRequest("POST", "/abdm/callback/hip/consent", bytes.NewReader(body))
+	// No signature header
+
+	err = service.HandleHIPConsent(ctx, req)
+	if err == nil {
+		t.Fatal("HandleHIPConsent() expected error, got nil")
+	}
+
+	if e, ok := err.(*errs.Error); !ok || e.Code != errs.PermissionDenied {
+		t.Fatalf("HandleHIPConsent() error = %v, want PermissionDenied", err)
 	}
 }

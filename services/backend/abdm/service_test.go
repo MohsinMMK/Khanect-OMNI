@@ -609,45 +609,6 @@ func TestSecurityManager_VerifyCallbackSignature(t *testing.T) {
 	}
 }
 
-func TestSecurityManager_VerifyRequestAuthenticity(t *testing.T) {
-	secret := "test-secret-key"
-	security := NewSecurityManager(secret, true)
-
-	data := []byte(`{"requestId": "test-123"}`)
-	signature := encodeLegacyHMACSignature(security.SignRequest(data))
-
-	req := httptest.NewRequest("POST", "/callback", strings.NewReader(string(data)))
-	req.Header.Set("X-Signature", signature)
-
-	err := security.VerifyRequestAuthenticity(req, data)
-	if err != nil {
-		t.Errorf("VerifyRequestAuthenticity() error = %v", err)
-	}
-
-	// Test missing signature
-	req2 := httptest.NewRequest("POST", "/callback", strings.NewReader(string(data)))
-	err = security.VerifyRequestAuthenticity(req2, data)
-	if err == nil {
-		t.Error("VerifyRequestAuthenticity() should fail with missing signature")
-	}
-	if _, ok := IsSecurityError(err); !ok {
-		t.Error("VerifyRequestAuthenticity() should return SecurityError")
-	}
-}
-
-func TestSecurityManager_DisabledVerification(t *testing.T) {
-	security := NewSecurityManager("secret", false)
-
-	data := []byte(`{"test": "data"}`)
-	req := httptest.NewRequest("POST", "/callback", strings.NewReader(string(data)))
-
-	// Should pass without signature when disabled
-	err := security.VerifyRequestAuthenticity(req, data)
-	if err != nil {
-		t.Errorf("VerifyRequestAuthenticity() with disabled verification error = %v", err)
-	}
-}
-
 func TestGenerateKeyPair(t *testing.T) {
 	privKey, pubKey, err := GenerateKeyPair()
 	if err != nil {
