@@ -1,271 +1,171 @@
 # External Integrations
 
-**Analysis Date:** 2026-04-08 (v0.1 Fresh Start)
+**Analysis Date:** 2026-04-16
 
 ## APIs & External Services
 
 **Authentication & Identity:**
-- **Supabase Auth** (GoTrue) - Primary authentication provider
-  - Client: `@supabase/supabase-js` 2.102.1 (unified across web/mobile), `@supabase/ssr` 0.9.0
-  - Env vars: `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` (client-side); `SUPABASE_SERVICE_ROLE_KEY` (server-side)
-  - `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` accepted as compatibility fallbacks
-  - Self-hosted on DOKS BLR1 in `supabase` namespace
-  - DNS prefetch + preconnect configured for `db.khanect.com` in the web app HTML shell
-  - Server client: `apps/web-vite/app/lib/supabase/server.ts` (uses service role key)
+- **Supabase Auth** — Primary identity provider using JWT-based authentication
+  - SDK: `@supabase/supabase-js` (TS), custom JWT verifier in Go (`services/backend/auth/`)
+  - Env vars: `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`
+  - Pattern: Supabase issues JWTs; backend (`services/backend/auth/`) verifies tokens via `/auth/verify` and `/auth/introspect`
 
-**Authorization:**
-- **OpenFGA** - Fine-grained authorization
-  - SDK: `@openfga/sdk` 0.9.4 (TypeScript)
-  - Model: `config/openfga/authorization-model.fga`
-  - Lifecycle: `config/openfga/lifecycle.json`
-  - Client: `apps/web-vite/app/lib/auth/openfga-client.ts`
-  - Enforcement: `OPENFGA_ENFORCEMENT_MODE` = `disabled` | `shadow` | `enforce`
-  - Status: Not deployed (allow-all fallback). No OpenFGA server on DOKS or VPS, no `OPENFGA_*` env vars set.
-  - Env vars: `OPENFGA_API_URL`, `OPENFGA_STORE_ID`, `OPENFGA_AUTHORIZATION_MODEL_ID`, `OPENFGA_API_TOKEN`
+**AI / LLM:**
+- **Anthropic Claude** — Primary LLM for agent orchestration
+  - SDK: `github.com/anthropics/anthropic-sdk-go` (via Genkit plugin)
+  - Default model: `anthropic/claude-3-7-sonnet-20250219`
+  - Env var: `ANTHROPIC_API_KEY`
+- **Google Gemini** — Secondary/fallback LLM
+  - SDK: `github.com/firebase/genkit/go/plugins/googlegenai`
+  - Default model: `googleai/gemini-2.5-flash`
+  - Env var: `GOOGLE_AI_API_KEY`
+- **Genkit** — AI framework for routing, prompt management, and voice pipelines
+  - Location: `services/backend/agent/genkit.go`, `services/backend/agent/genkit_voice_pipeline.go`
 
-**Database:**
-- **PostgreSQL 16** - Primary database via CloudNativePG
-  - Connection: Via Supabase (PostgREST + Realtime)
-  - Client: `@supabase/supabase-js`, `pgx/v5` (Go)
-  - Location: Self-hosted on DOKS BLR1 (India)
+**Voice / Real-Time:**
+- **LiveKit** — Self-hosted voice infrastructure for AI-agent calls
+  - SDK: `livekit-client` (web), `@livekit/react-native` (mobile), `github.com/livekit/server-sdk-go/v2` (backend)
+  - Endpoints: `POST /api/ai/livekit/token`, `POST /api/ai/livekit/session/end`
+  - Env vars: `VITE_LIVEKIT_WS_URL`, `LIVEKIT_API_URL`, `LIVEKIT_API_KEY`, `LIVEKIT_API_SECRET`
+  - Deployment: Staging LB `144.126.252.205` (`voice-staging.khanect.com`)
 
-**AI/ML:**
-- **Anthropic Claude** - Primary LLM for agent responses
-  - SDK: `github.com/anthropics/anthropic-sdk-go` (indirect dep via Genkit)
-  - Env vars: `ANTHROPIC_API_KEY`, `ANTHROPIC_BASE_URL`
-  - Provider mode: `AI_PROVIDER_MODE=anthropic`
-
-- **Google Gemini** - Secondary/fallback LLM
-  - SDK: `google.golang.org/genai`
-  - Env vars: `GOOGLE_AI_API_KEY`
-
-- **Firebase Genkit** - AI orchestration framework
-  - Version: v1.4.0
-  - Used for: Agent workflows, model routing, tool orchestration
-  - Location: `services/backend/agent/`
-
-- **Sarvam AI** - Indian language speech-to-text and text-to-speech
-  - Env vars: `SARVAM_API_KEY`
-  - Used in: Go backend voice pipeline (`services/backend/agent/stt_client.go`, `tts_client.go`)
-  - Circuit breaker protection via `gobreaker`
-
-**Real-time Communication:**
-- **LiveKit** - Voice gateway and real-time audio
-  - Client SDK: `livekit-client` 2.18.1 (web), `@livekit/react-native` 2.10.0 (mobile)
-  - React components: `@livekit/components-react` 2.9.20
-  - Server SDK: `github.com/livekit/server-sdk-go/v2` 2.16.0
-  - Media SDK: `github.com/livekit/media-sdk`
-  - Env vars: `LIVEKIT_URL`, `LIVEKIT_API_KEY`, `LIVEKIT_API_SECRET`
-  - Status: Code ready, infrastructure not yet deployed
-  - Voice gateway: `services/backend/agent/livekit_{config,token,agent}.go`
-
-**Monitoring & Observability:**
-- **Sentry** - Error tracking
-  - Go SDK: `github.com/getsentry/sentry-go` 0.43.0
-  - Env var: `SENTRY_DSN`
-  - Web client SDK: not configured in repo
-
-- **Prometheus** - Metrics collection
-  - Go client: `github.com/prometheus/client_golang` 1.23.2
-  - Scraping configured through deployment config outside repo
-
-**Notifications:**
-- **Resend** - Email delivery
+**Email:**
+- **Resend** — Transactional email delivery
+  - SDK: Direct HTTPS (`https://api.resend.com/emails`)
+  - Usage: Billing reports cron (`services/backend/reports/email.go`), agent notifications (`services/backend/agent/notifications.go`)
   - Env vars: `RESEND_API_KEY`, `RESEND_FROM_EMAIL`
 
-- **WhatsApp** - Message delivery
+**Messaging:**
+- **WhatsApp Business API (Meta)** — Patient notifications via WhatsApp
+  - SDK: Direct HTTPS to Meta Graph API
+  - Usage: `services/backend/agent/notifications.go`
   - Env vars: `WHATSAPP_TOKEN`, `WHATSAPP_PHONE_NUMBER_ID`
 
-**Caching:**
-- **Redis 7.4** - Session/cache store
-  - Go client: `github.com/redis/go-redis/v9` 9.18.0
-  - Deployment: DOKS BLR1, `data` namespace, StatefulSet with `redis-credentials` secret
-  - Upstash option for local dev: `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN`
+**Healthcare / Government:**
+- **ABDM (Ayushman Bharat Digital Mission)** — Indian health data interoperability
+  - SDK: Custom HTTP client (`services/backend/abdm/client.go`)
+  - Callbacks: `POST /abdm/callback/hip/consent`, `POST /abdm/callback/hip/data`, `POST /abdm/callback/hiu/notify`, `POST /abdm/callback/gateway/error`
+  - Env vars: `ABDM_CLIENT_ID`, `ABDM_CLIENT_SECRET`, `ABDM_CALLBACK_KEY`
+  - Status: Blocked pending sandbox credentials
+
+**PDF Generation:**
+- **Gotenberg 8** — HTML-to-PDF conversion service
+  - SDK: Custom HTTP client (`services/backend/billing/gotenberg.go`)
+  - Env var: `GOTENBERG_URL`
+  - Local: `http://localhost:3001`; K8s: `http://gotenberg.supabase.svc.cluster.local:3000`
+
+**Fine-Grained Authorization:**
+- **OpenFGA** — Relationship-based access control (RBAC + ABAC)
+  - SDK: `@openfga/sdk` (web), direct HTTP (backend)
+  - Model: `config/openfga/authorization-model.fga`
+  - Mode: `shadow` (logs denials but allows)
+  - Env vars: `OPENFGA_API_URL`, `OPENFGA_STORE_ID`, `OPENFGA_AUTHORIZATION_MODEL_ID`, `OPENFGA_API_TOKEN`, `OPENFGA_ENFORCEMENT_MODE`
+  - Store ID: `01KP6EDQ2TFVPJ70K81EB0EH0M` (staging); Model ID: `01KP6FG65C69GNAD8M4YW6KA58`
 
 ## Data Storage
 
 **Databases:**
-- **PostgreSQL** (Primary)
-  - Provider: CloudNativePG operator on Kubernetes
-  - Connection: Via Supabase (PostgREST + Realtime)
-  - Shared migrations: `supabase/migrations/` (30+ files)
-  - Per-service migrations: `services/backend/*/migrations/`
-  - Total databases: 8 Encore + 1 Supabase web
-  - Location: DOKS BLR1 (India) - DPDP compliance
+- **PostgreSQL 16** — Primary relational database
+  - Deployment: CloudNativePG on DigitalOcean Kubernetes (DOKS BLR1)
+  - Connection: managed via K8s Secret `supabase-db` (`POSTGRES_PASSWORD`, `DATABASE_URL`)
+  - Client: Supabase stack (PostgREST, Go `pgx` indirectly via Encore)
+  - Migrations: `supabase/migrations/`
 
-**Local Storage (Mobile):**
-- **WatermelonDB** - Local SQLite for offline support
-  - Package: `@nozbe/watermelondb` 0.28.0
-  - Used in: Both patient and staff mobile apps
+**Local / Mobile Database:**
+- **SQLite via WatermelonDB** — Offline-first clinical data on staff mobile app
+  - SDK: `@nozbe/watermelondb`
+  - Entities: patients, vitals, notes, diagnoses, medications
 
 **File Storage:**
-- Supabase Storage (via self-hosted Supabase)
+- **Supabase Storage** — Document and asset storage
+  - Buckets: Billing documents, claims uploads
+  - Webhook / client: `@supabase/supabase-js`
 
 **Caching:**
-- **Redis** - Distributed caching on DOKS (`data` namespace)
+- **Redis** — Rate limiting, session caching, API throttling
+  - SDK: `github.com/redis/go-redis/v9` (Go)
+  - Options: Upstash Redis (`UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN`) or self-hosted (`REDIS_URL`)
+  - K8s: `redis.data.svc.cluster.local:6379`
+
+## Authentication & Identity
+
+**Auth Provider:** Supabase Auth (see above)
+- **Implementation:** JWT verification in `services/backend/auth/` with custom claims (`x-user-id`, `x-tenant-id`, `x-role`)
+- **Middleware:** `jwtInterceptorMiddleware` (web server functions), `tenantFunctionMiddleware` (tenant isolation)
+- **Emergency access:** Time-limited emergency JWTs (`services/backend/auth/emergency.go`)
+
+## Monitoring & Observability
+
+**Error Tracking:**
+- **Sentry** — Application error monitoring
+  - SDK: `github.com/getsentry/sentry-go` (Go)
+  - Env var: `SENTRY_DSN`
+
+**Metrics:**
+- **Prometheus** — Backend metrics exposition
+  - SDK: `github.com/prometheus/client_golang`
+  - Custom metrics: LiveKit room joins, agent latency, audio publish failures (`services/backend/observability/agent/metrics.go`)
+
+**Logs:**
+- Encore structured logging (`encore.dev/rlog`) in backend
+- Console / Vite dev server logs in frontend
 
 ## CI/CD & Deployment
 
 **Hosting:**
-- **DigitalOcean Kubernetes (DOKS)** - Primary infrastructure
-  - Region: BLR1 (Bangalore, India)
-  - Cluster: `do-blr1-khanect-omni-staging` (`333fde02-fa8d-421a-9df6-245640e1fb11`)
-  - Namespaces: `apps-staging`, `apps-production`, `supabase`, `data`
-  - Registry: DOCR (DigitalOcean Container Registry)
-
-**DNS:**
-- **Hostinger** - Domain and DNS management
-  - `omni-staging.khanect.com` (staging)
-  - `omni.khanect.com` (production)
-  - `db.khanect.com` (Supabase)
+- **DigitalOcean Kubernetes (DOKS)** — Primary staging and production platform (BLR1 region)
+- **Hostinger VPS** — Web production backup (`194.164.149.3`)
 
 **CI Pipeline:**
-- **GitHub Actions** - `.github/workflows/web-vite-ci.yml`
-  - Jobs: test (with coverage), typecheck, lint, build (after gate), verify (migration)
-  - Coverage uploaded as artifact (7-day retention)
-  - Build artifacts uploaded (7-day retention)
-  - Concurrency: cancel-in-progress per branch
-  - Path filters: `apps/web-vite/**`, `packages/**`
+- **GitHub Actions** — `.github/workflows/`
+  - `ci.yaml` — Lint, typecheck, test, build (Nx); Encore `check --tests` and `encore test`
+  - `deploy-staging.yaml`, `deploy-production.yaml` — DOKS deployments
+  - `deploy-web-vite-staging.yaml`, `deploy-web-vite-production.yaml` — Web app deployments
+  - `sync-web-vite-env.yaml` — Environment synchronization
+  - Runners: self-hosted for TS, `ubuntu-latest` for Go/Encore
 
-- **Self-hosted Runners** on Hostinger VPS
-  - 2 runners: `hostinger-khanect-omni`, `hostinger-khanect-omni-2`
-  - 3GB RAM each
-  - ~12 minute builds with NX affected
+**Container Orchestration:**
+- **Kubernetes** — Manifests in `infra/k8s/`
+  - Namespaces: `supabase`, `data`, `auth`, `voice-staging`, `web`
+  - Secrets: `supabase-jwt`, `redis-credentials`, `web-env`
 
 **Backend Deployment:**
-- **Encore** - Go backend build and deploy
-  - App ID: `khanect-backend-66p2`
-  - Config: `services/backend/encore.app`
-  - Infra configs: `services/backend/infra-config.{staging,production}.json`
-  - Docker build: `encore build docker --config infra-config`
-  - Auto-deploy disabled (manual only)
-
-**Production Deploy:**
-- Manual `workflow_dispatch` with confirmation gate
-- `doctl` for DigitalOcean authentication
+- **Encore** — Managed Go platform (`encore.app` id: `khanect-backend-66p2`)
+  - Commands: `encore run` (dev), `encore check --tests`, `encore test ./...`
 
 ## Environment Configuration
 
-**Required Environment Variables:**
-```bash
-# Supabase (Required)
-VITE_SUPABASE_URL
-VITE_SUPABASE_ANON_KEY
-NEXT_PUBLIC_SUPABASE_URL          # Fallback alias
-NEXT_PUBLIC_SUPABASE_ANON_KEY     # Fallback alias
-SUPABASE_SERVICE_ROLE_KEY
-SUPABASE_JWT_SECRET
+**Required env vars (sample):**
+- `VITE_SUPABASE_URL` / `VITE_SUPABASE_ANON_KEY`
+- `SUPABASE_SERVICE_ROLE_KEY`
+- `SESSION_SECRET` (TanStack Start cookies)
+- `LIVEKIT_API_KEY` / `LIVEKIT_API_SECRET` / `LIVEKIT_API_URL`
+- `ANTHROPIC_API_KEY` or `GOOGLE_AI_API_KEY`
+- `RESEND_API_KEY`
+- `OPENFGA_API_URL`, `OPENFGA_STORE_ID`, `OPENFGA_AUTHORIZATION_MODEL_ID`
+- `REDIS_URL` or `UPSTASH_REDIS_REST_URL` + `UPSTASH_REDIS_REST_TOKEN`
 
-# Session
-SESSION_SECRET
-
-# Redis
-REDIS_URL
-UPSTASH_REDIS_REST_URL            # Alternative for local dev
-UPSTASH_REDIS_REST_TOKEN          # Alternative for local dev
-
-# LiveKit (blocked - infra not deployed)
-LIVEKIT_URL
-LIVEKIT_API_KEY
-LIVEKIT_API_SECRET
-
-# AI Services
-AI_PROVIDER_MODE                   # anthropic | google
-ANTHROPIC_API_KEY
-ANTHROPIC_BASE_URL
-GOOGLE_AI_API_KEY
-SARVAM_API_KEY
-
-# OpenFGA (optional - not enforced)
-OPENFGA_ENFORCEMENT_MODE           # disabled | shadow | enforce
-OPENFGA_API_URL
-OPENFGA_STORE_ID
-OPENFGA_AUTHORIZATION_MODEL_ID
-OPENFGA_API_TOKEN
-
-# Notifications
-RESEND_API_KEY
-RESEND_FROM_EMAIL
-WHATSAPP_TOKEN
-WHATSAPP_PHONE_NUMBER_ID
-
-# Monitoring
-SENTRY_DSN
-VITE_SITE_URL
-
-# Mobile
-EXPO_PUBLIC_SUPABASE_URL
-EXPO_PUBLIC_SUPABASE_ANON_KEY
-EXPO_PUBLIC_API_URL
-EXPO_PUBLIC_TRPC_URL
-
-# Rate Limiting
-MOBILE_API_RATE_LIMIT_WINDOW_MS
-MOBILE_API_RATE_LIMIT_MAX
-
-# Backend
-RETELL_WEBHOOK_SECRET
-RETELL_DEFAULT_LANGUAGES           # hi,te,en
-JOB_FAILURE_WEBHOOK_URL
-```
-
-**Secrets Location:**
-- Local: `.env.local` (gitignored), copy from `.env.example`
+**Secrets location:**
+- Local: `.env.local` (gitignored)
 - CI/CD: GitHub Secrets
-- Production: Kubernetes Secrets
-  - `web-env` secret for web app
-  - `supabase-jwt` for JWT validation (reconciled by `scripts/generate-supabase-jwt.sh`)
-  - `redis-credentials` for Redis
-  - Service-specific secrets per namespace
+- DOKS: Kubernetes Secrets
+- VPS: `/opt/khanect/.env.production`
 
 ## Webhooks & Callbacks
 
 **Incoming:**
-- **ABDM Callbacks** - Ayushman Bharat Digital Mission health data exchange
-  - Status: Implemented, verification blocked (needs ABDM sandbox credentials)
-  - Location: `services/backend/abdm/`
-  - Smoke test: `docs/operations/abdm/phase-21-callback-smoke.md`
-
-- **Supabase Realtime** - Database change events
-  - Status: Available via self-hosted Realtime service (v2.78.12)
-
-- **LiveKit room and participant events** - Voice-session lifecycle signals
-  - Status: Not yet wired (awaiting infrastructure deployment)
+- `POST /abdm/callback/hip/consent` — ABDM consent notifications
+- `POST /abdm/callback/hip/data` — ABDM health data transfer
+- `POST /abdm/callback/hiu/notify` — ABDM HIU notifications
+- `POST /abdm/callback/gateway/error` — ABDM gateway error callbacks
 
 **Outgoing:**
-- **Sarvam AI API** - Speech synthesis and recognition
-- **LiveKit Cloud API** - Room management (when deployed)
-- **ABDM** - Health data exchange via ABHA IDs, consent management, FHIR R4
-- **Slack Webhook** - Job failure notifications (`JOB_FAILURE_WEBHOOK_URL`)
-
-## Compliance & Security
-
-**Data Sovereignty:**
-- All patient data stored in India (DPDP Act 2023 compliance)
-- DigitalOcean BLR1 region exclusively
-- Self-hosted Supabase (not Supabase Cloud)
-
-**Health Data:**
-- ABDM integration for ABHA ID-based health data exchange
-- FHIR R4 format for health records
-- Consent management required
-
-**Audit Logging:**
-- Custom audit log implementation in Go backend (`services/backend/auditlog/`)
-- DPDP-compliant audit trails across 5 domain services
-- Correlation IDs for request tracing
-
-**Multi-Tenant Isolation:**
-- Hospital-level Row-Level Security (RLS)
-- Tenant context derived from JWT middleware, never client-supplied
-- Middleware: `apps/web-vite/app/lib/server-fns/middleware/tenant-context.ts`
-
-**Network Security:**
-- Kubernetes NetworkPolicies for pod-to-pod traffic
-- Ingress controllers with TLS termination
-- Kong API gateway for Supabase services
-- Rate limiting on API routes (Redis + in-memory fallback)
+- `POST https://api.resend.com/emails` — Email dispatch
+- Meta WhatsApp Graph API — WhatsApp message dispatch
+- LiveKit server API — Room and token management
+- ABDM Gateway API — ABHA creation, consent requests, patient linking
+- Slack `JOB_FAILURE_WEBHOOK_URL` — CI failure notifications
 
 ---
 
-*Integration audit: 2026-04-08*
+*Integration audit: 2026-04-16*

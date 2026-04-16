@@ -1,453 +1,279 @@
 # Testing Patterns
 
-**Analysis Date:** 2026-04-08 (v0.1 Fresh Start)
+**Analysis Date:** 2026-04-16
 
 ## Test Framework
 
 **Runner:**
-- **Vitest** 4.1.3 - Primary test runner for all TypeScript/JavaScript projects
-- Config: `apps/web-vite/vitest.config.mjs` for the web app
-- Environment: `happy-dom` for the web app test project
-- Globals: Enabled (no need to import `describe`, `it`, `expect`)
-- Pool: `threads` to avoid Windows fork/spawn failures
+- Vitest 4.1.3 across all TypeScript surfaces.
+- Config: root `vitest.config.ts`, per-app configs in `apps/*/vitest.config.*`, per-package configs in `packages/*/vitest.config.ts`.
 
 **Assertion Library:**
-- Vitest built-in assertions (`expect`)
-- `@testing-library/jest-dom` 6.9.1 - DOM matchers (imported in setup file)
+- Vitest built-in assertions (`expect`) plus `@testing-library/jest-dom` matchers in web-vite.
 
 **Run Commands:**
 ```bash
-# Web app (preferred for web-only changes)
-pnpm --filter @khanect/web-vite run test:run                # Run all web tests once
-pnpm --filter @khanect/web-vite run test                     # Watch mode
-pnpm --dir apps/web-vite exec vp test --configLoader native --config vitest.config.mjs --run  # VP CLI
+# Root — all TS tests
+pnpm test:run                 # Run all tests once
+pnpm test:coverage            # Run with coverage
 
-# Root-level (all projects)
-pnpm vitest run                    # Run all tests once
-pnpm vitest                        # Watch mode
-pnpm test:run                      # Alias via package.json
-pnpm test:coverage                 # Coverage report
+# Web-vite only
+pnpm --filter @khanect/web-vite run test:run
+# or from apps/web-vite/
+pnpm exec vp test --configLoader native --run --config vitest.config.mjs
 
-# Go backend
+# Mobile packages
+pnpm --filter @khanect/mobile-patient run test:run
+pnpm --filter @khanect/mobile-staff run test:run
+
+# Backend Go
 cd services/backend && go test ./...
 ```
 
 ## Test File Organization
 
 **Location:**
-- Co-located with source files (preferred)
-- `app/routes/__tests__/` for route-level source-contract tests
-- `src/test/` for test infrastructure (setup, mocks, utils)
-- `packages/*/src/__tests__/` for package tests
+- Co-located with source files: `src/lib/auth/token.test.ts`
+- Or grouped in `__tests__` directories: `src/lib/sync/__tests__/worker.test.ts`
 
 **Naming:**
-- TypeScript: `*.test.ts` or `*.test.tsx`
-- Go: `*_test.go` (co-located)
+- `*.test.ts` for logic/utilities
+- `*.test.tsx` for React components
+- Go: `*_test.go` co-located with source
 
 **Structure:**
 ```
-apps/web-vite/
-├── app/
-│   ├── components/
-│   │   ├── dashboard/InpatientOverviewCard.test.tsx    # Co-located component test
-│   │   ├── icons/phosphor.test.tsx                     # Icon system test
-│   │   ├── shell/AppShell.test.tsx                     # Shell component test
-│   │   └── statistics/StatisticsReportsDashboard.test.tsx
-│   ├── lib/
-│   │   ├── auth/check.test.ts                          # Co-located utility test
-│   │   ├── server-fns/schedule.test.ts                 # Server function test
-│   │   └── server/statistics-data.test.ts              # Server data test
-│   └── routes/__tests__/                               # Route source-contract tests
-│       ├── phase-30-admin-provider-tables.test.ts
-│       ├── settings-form.test.tsx
-│       └── statistics-routes.test.ts
-└── src/test/
-    ├── setup.ts                                         # Global test setup (MSW)
-    ├── utils.tsx                                        # renderWithProviders helper
-    └── mocks/
-        ├── server.ts                                    # MSW server instance
-        ├── handlers.ts                                  # Default request handlers
-        ├── auth.ts, tenant.ts, data-layer.ts            # Domain mock modules
-        └── index.ts
+apps/web-vite/src/
+  lib/server-fns/schedule.test.ts
+  lib/auth/browser-session.test.ts
+  components/forms/__tests__/form-hook.test.ts
+  test/
+    setup.ts
+    mocks/
+      server.ts
+      handlers.ts
+
+apps/mobile-staff/src/
+  lib/auth/token.test.ts
+  lib/sync/__tests__/worker.test.ts
+  stores/authStore.test.ts
+
+tests/
+  setup.ts              # Root global setup + factories
+  frontend-audit-scripts.test.ts
 ```
 
-## Test Counts
+## Test Environments
 
-**Web App (`apps/web-vite/`):**
-- 39 test files across components, lib, routes, and server functions
+**Web-vite (`apps/web-vite/vitest.config.mjs`):**
+- Environment: `happy-dom`
+- Pool: `threads`, `maxWorkers: 4`
+- Setup: `src/test/setup.ts`
+- Includes MSW server for API mocking.
 
-**Packages:**
-- `packages/data-layer/`: 4 test files (contracts, hooks, mobile runtime, mutation contracts)
-- `packages/shared/`: 7 test files (env loading, mobile UI, navigation, validators)
+**Mobile (`apps/mobile-patient/vitest.config.ts`, `apps/mobile-staff/vitest.config.ts`):**
+- Environment: `node`
+- Alias: `react-native` → `react-native-web`
+- Setup: `src/lib/__tests__/setup.ts`
 
-**Mobile:**
-- `apps/mobile-patient/`: 8 test files (analytics, sync, clinical summary, push, signup)
-- `apps/mobile-staff/`: 8 test files (auth, sync, stores, shell)
+**Packages (`packages/shared/vitest.config.ts`, `packages/data-layer/vitest.config.ts`):**
+- Environment: `node`
+- Globals enabled.
 
-**Backend Go:**
-- 58 total test files across all services
-- `services/backend/agent/`: 32 test files for 41 source files
-- Domain services: `appointments/`, `patients/`, `billing/`, `auth/`, `tenant/`, `rbac/`, `abdm/`, `jobs/`, `inventory/`, `reports/`
-- Infrastructure: `auditlog/`, `idempotency/`, `observability/agent/`, `security/`
-- Integration tests: `test/integration/auth/auth_flow_test.go`
+**Root (`vitest.config.ts`):**
+- Environment: `jsdom`
+- Includes: `packages/**/*.test.ts`, `apps/**/*.test.ts`, `tests/**/*.test.ts`
+- Setup: `tests/setup.ts`
 
 ## Test Structure
 
 **Suite Organization:**
 ```typescript
-import { describe, it, expect, vi, beforeEach } from 'vitest'
+import { describe, it, expect, vi, beforeEach } from "vitest";
 
-describe('featureName', () => {
+describe("fetchTenantScheduleWindow", () => {
   beforeEach(() => {
-    vi.clearAllMocks()
-  })
+    vi.clearAllMocks();
+  });
 
-  it('should do something specific', () => {
-    // Arrange
-    const input = { id: 'test' }
+  it("throws when tenantId is missing", async () => {
+    await expect(
+      fetchTenantScheduleWindow({ tenantId: "", ... })
+    ).rejects.toThrow();
+  });
 
-    // Act
-    const result = process(input)
-
-    // Assert
-    expect(result).toBe(expected)
-  })
-})
+  it("returns schedule events scoped to the given tenantId", async () => {
+    // arrange + act + assert
+  });
+});
 ```
 
 **Patterns:**
-- `beforeEach` for mock cleanup
-- Group related tests with `describe`
-- Descriptive test names: "should [expected behavior]" or plain present-tense descriptions
+- Use `beforeEach(() => { vi.clearAllMocks(); })` in nearly every suite.
+- Use `vi.mock()` at the top of the file, before imports of mocked modules.
+- Prefer `it("does X when Y", ...)` over vague descriptions.
 
 ## Mocking
 
-**Framework:** Vitest built-in mocking (`vi`) + MSW 2.12.14 for HTTP interception
+**Framework:** Vitest `vi` API (`vi.fn`, `vi.mock`, `vi.hoisted`).
 
-**MSW Setup (global):**
+**Patterns:**
 ```typescript
-// src/test/setup.ts
-import '@testing-library/jest-dom'
-import { server } from './mocks/server'
+// Module-level mock with hoisted state
+const clearTokensBaseMock = vi.hoisted(() => vi.fn());
+vi.mock('./token-storage', () => ({
+  clearTokens: clearTokensBaseMock,
+  getAccessToken: vi.fn(),
+}));
 
-beforeAll(() => { server.listen({ onUnhandledRequest: 'warn' }) })
-afterEach(() => { server.resetHandlers() })
-afterAll(() => { server.close() })
-```
-
-**Module Mocking:**
-```typescript
-// Mock server-side modules for unit tests
-vi.mock('../supabase/request.server', () => ({
-  createRequestSupabaseServerClient: vi.fn(),
-}))
-
-vi.mock('./middleware/tenant-context', () => ({
-  tenantFunctionMiddleware: {},
-}))
-
-vi.mock('./middleware/audit', () => ({
-  auditMutationMiddleware: {},
-  logAuditEvent: vi.fn().mockResolvedValue(undefined),
-}))
-```
-
-**Router Mocking:**
-```typescript
-vi.mock('@tanstack/react-router', async () => {
-  const actual = await vi.importActual('@tanstack/react-router')
+// Function mock chains for Supabase query builders
+function makeChain(result: { data: unknown; error: Error | null }) {
   return {
-    ...actual,
-    useRouterState: () => ({ location: { pathname: '/dashboard' } }),
-    Outlet: () => <div data-testid="outlet">Outlet Content</div>,
-  }
-})
-```
-
-**Recharts Mocking (for dashboard tests):**
-```typescript
-vi.mock('recharts', async () => {
-  const actual = await vi.importActual<typeof import('recharts')>('recharts')
-  return {
-    ...actual,
-    ResponsiveContainer: ({ children }: { children: ReactNode }) => {
-      if (isValidElement(children)) {
-        return <div>{cloneElement(children as ReactElement<any>, { width: 640, height: 320 })}</div>
-      }
-      return <div>{children}</div>
-    },
-  }
-})
+    select: vi.fn().mockReturnThis(),
+    eq: vi.fn().mockReturnThis(),
+    single: vi.fn().mockResolvedValue(result),
+  };
+}
 ```
 
 **What to Mock:**
-- External API calls (Supabase client, HTTP endpoints)
-- Middleware chains (tenant-context, audit, authorization)
-- Router state and navigation
-- Chart containers (ResponsiveContainer) for deterministic rendering
-- UI package utilities (`@khanect/ui`)
+- External SDKs: `expo-secure-store`, Supabase clients, `react-native` modules.
+- Data-layer dependencies in server-function tests (`createRequestSupabaseServerClient`).
+- Network requests via MSW in web-vite component tests.
 
 **What NOT to Mock:**
-- Internal utility functions
-- Valibot schema validation (test the real schemas)
-- Data transformations and pure functions
+- Pure utility functions under test (test the real implementation).
+- Valibot schemas (parse real inputs through schemas).
+
+## MSW (Mock Service Worker)
+
+**Setup:**
+- MSW server defined in `apps/web-vite/src/test/mocks/server.ts`.
+- Default handlers in `apps/web-vite/src/test/mocks/handlers.ts`.
+- Integrated in `apps/web-vite/src/test/setup.ts`:
+  ```ts
+  beforeAll(() => server.listen({ onUnhandledRequest: "warn" }));
+  afterEach(() => { cleanup(); server.resetHandlers(); vi.unstubAllGlobals(); });
+  afterAll(() => server.close());
+  ```
+
+**Per-test override:**
+```ts
+import { server } from '@/test/mocks/server';
+import { http, HttpResponse } from 'msw';
+
+it('handles error state', () => {
+  server.use(
+    http.get('/api/patients', () => new HttpResponse(null, { status: 500 }))
+  );
+  // ...test code
+});
+```
 
 ## Fixtures and Factories
 
 **Test Data:**
-- Inline fixtures in test files (preferred for simple cases)
-- Mock Supabase query chains for server data tests
-
-**Supabase Query Chain Mock Pattern:**
-```typescript
-function makeQueryChain(response: QueryResponse, calls: string[]) {
-  const chain: Record<string, unknown> = {}
-  const methods = ['select', 'eq', 'gte', 'lt', 'in', 'order', 'limit', 'range', 'ilike']
-
-  for (const method of methods) {
-    chain[method] = vi.fn((...args: unknown[]) => {
-      calls.push(`${method}:${JSON.stringify(args)}`)
-      return chain
-    })
+- Factory functions live in root `tests/setup.ts`:
+  ```ts
+  export function createMockTenant(overrides = {}) {
+    return {
+      id: '550e8400-e29b-41d4-a716-446655440000',
+      name: 'Test Hospital',
+      slug: 'test-hospital',
+      ...overrides,
+    };
   }
+  ```
+- Similar factories: `createMockUser()`, `createMockPatient()`, `createMockSession()`.
 
-  chain.then = (resolve) => Promise.resolve(response).then(resolve)
-  return chain
-}
+**Usage:**
+```ts
+import { createMockPatient } from "../../../../tests/setup";
+const patient = createMockPatient({ first_name: "Special" });
 ```
-
-**Test Render Helper:**
-```typescript
-// src/test/utils.tsx
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-
-export function createTestQueryClient(): QueryClient {
-  return new QueryClient({
-    defaultOptions: {
-      queries: { retry: false, gcTime: Infinity, staleTime: 0, refetchOnWindowFocus: false },
-    },
-  })
-}
-
-export function renderWithProviders(ui: ReactElement, options?: RenderOptions): RenderResult {
-  const queryClient = createTestQueryClient()
-  return render(ui, {
-    wrapper: ({ children }) => (
-      <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
-    ),
-    ...options,
-  })
-}
-```
-
-## Source-Contract Tests
-
-A distinctive pattern in this codebase: route tests read source files and assert on string contents rather than rendering components. This validates structural contracts without requiring full rendering.
-
-**Pattern:**
-```typescript
-// apps/web-vite/app/routes/__tests__/settings-form.test.tsx
-function readRouteSource(filename: string) {
-  return readFileSync(path.resolve(__dirname, '..', filename), 'utf8')
-}
-
-describe('settings page source contracts', () => {
-  it('settings form uses useAppForm with UpdateProfileInputSchema', () => {
-    const source = readRouteSource('_authenticated._admin.settings.tsx')
-    expect(source).toContain('useAppForm')
-    expect(source).toContain('UpdateProfileInputSchema')
-    expect(source).toContain('form.AppField')
-    expect(source).toContain('updateProfileServerFn')
-  })
-})
-```
-
-**Where used:**
-- `apps/web-vite/app/routes/__tests__/phase-30-admin-provider-tables.test.ts` - Table responsiveness contracts
-- `apps/web-vite/app/routes/__tests__/phase-30-facilities-fulfillment-tables.test.ts` - Fulfillment table contracts
-- `apps/web-vite/app/routes/__tests__/phase-30-platform-tables.test.ts` - Platform admin contracts
-- `apps/web-vite/app/routes/__tests__/statistics-routes.test.ts` - Statistics route contracts
-- `apps/web-vite/app/routes/__tests__/public-root-route.test.tsx` - Landing page contracts
-- `apps/web-vite/app/routes/__tests__/settings-form.test.tsx` - Form contracts
-
-**Purpose:** Ensures routes maintain expected imports, component references, and structural patterns without heavy rendering infrastructure. Catches accidental removals of key integration points.
 
 ## Coverage
 
-**Requirements:** None explicitly enforced in CI
+**Requirements:**
+- No enforced global coverage target.
+- Configured in each Vitest config with v8 provider.
 
 **View Coverage:**
 ```bash
-pnpm vitest run --coverage
+pnpm test:coverage           # HTML + JSON + text reports
 ```
 
-**Report Formats:**
-- text (terminal output)
-- json (for CI)
-- html (visual report)
-
-**Coverage Config:**
-```typescript
-// apps/web-vite/vitest.config.mjs
-coverage: {
-  provider: 'v8',
-  reporter: ['text', 'json', 'html'],
-  include: ['src/**/*.{ts,tsx}', 'app/**/*.{ts,tsx}'],
-  exclude: [
-    'src/test/**',
-    'src/**/*.d.ts',
-    'src/routeTree.gen.ts',
-    'app/routeTree.gen.ts',
-    '**/*.test.{ts,tsx}',
-    'node_modules/**',
-  ],
-}
-```
+**Exclusions:**
+- `src/test/**`, `**/*.config.*`, `**/types/**`, `**/*.d.ts`, `src/routeTree.gen.ts`
 
 ## Test Types
 
 **Unit Tests:**
-- Scope: Single function/component
-- Location: Co-located with source
-- Tools: Vitest + @testing-library/react + @testing-library/user-event
-
-**Server Function Tests:**
-- Scope: Server function behavior with mocked middleware and Supabase
-- Location: `apps/web-vite/app/lib/server-fns/*.test.ts`
-- Pattern: Mock middleware and Supabase client, test data fetching logic
-- Example: `apps/web-vite/app/lib/server-fns/schedule.test.ts`
-
-**Source-Contract Tests:**
-- Scope: Route and component structural integrity
-- Location: `apps/web-vite/app/routes/__tests__/`
-- Pattern: Read source files, assert string contents
-- Example: `apps/web-vite/app/routes/__tests__/phase-30-admin-provider-tables.test.ts`
-
-**Component Tests:**
-- Scope: React component rendering and interaction
-- Location: Co-located with components
-- Tools: @testing-library/react, renderWithProviders helper
-- Example: `apps/web-vite/app/components/dashboard/InpatientOverviewCard.test.tsx`
-
-**Contract Tests (data-layer):**
-- Scope: Valibot schema validation
-- Location: `packages/data-layer/src/__tests__/contracts.test.ts`
-- Pattern: `safeParse` against valid/invalid data
+- Scope: Pure functions, hooks, stores, auth logic, data-layer transformers.
+- Location: Co-located with source.
+- Example: `apps/web-vite/src/lib/auth/browser-session.test.ts`
 
 **Integration Tests:**
-- Scope: Cross-service flows
-- Location: `services/backend/test/integration/`
-- Example: `services/backend/test/integration/auth/auth_flow_test.go`
+- Scope: Server functions + data layer with mocked Supabase clients.
+- Location: `apps/web-vite/src/lib/server-fns/*.test.ts`
+- Pattern: Mock `createRequestSupabaseServerClient`, verify query builder chains and tenant scoping.
+
+**Component Tests:**
+- Scope: React component contract tests (export shapes, conditional renders) in `node`/`happy-dom`.
+- Example: `apps/web-vite/src/components/forms/__tests__/form-hook.test.ts`
+- Full render integration belongs in e2e or browser tests.
 
 **E2E Tests:**
-- Framework: Playwright 1.58.2 (dependency present)
-- Status: No active Playwright config or spec suite checked in
-- When specs are added: `pnpm --filter @khanect/web-vite exec playwright test`
+- Playwright dependency present (`playwright`, `@playwright/test`).
+- No committed spec suite in the repo currently.
+- Axe-core accessibility integration available (`@axe-core/playwright`).
 
 **Go Tests:**
-- Framework: Go standard testing
-- Location: Co-located as `*_test.go`
-- Command: `cd services/backend && go test ./...`
+- Standard `testing` package.
+- Assertion style: direct `if` + `t.Fatalf` or `github.com/stretchr/testify`.
+- Co-located as `*_test.go`.
+- Example: `services/backend/agent/api_test.go`
 
 ## Common Patterns
 
 **Async Testing:**
-```typescript
-it('fetches data asynchronously', async () => {
-  const result = await fetchData()
-  expect(result).toEqual(expected)
-})
+```ts
+await expect(fetchTenantPatientById({ tenantId: "", id })).rejects.toThrow("tenantId is required");
+await expect(getBrowserTenantSession()).resolves.toBeNull();
 ```
 
 **Error Testing:**
-```typescript
-it('throws on invalid input', async () => {
-  await expect(asyncFn(invalidInput)).rejects.toThrow('Expected error')
-})
+```ts
+it("throws when tenantId is missing", async () => {
+  await expect(fn({ tenantId: "" })).rejects.toThrow();
+});
 ```
 
-**Component Testing:**
-```typescript
-import { render, screen } from '@testing-library/react'
-import userEvent from '@testing-library/user-event'
-
-it('renders and interacts', async () => {
-  render(<Component />)
-  await userEvent.click(screen.getByRole('button'))
-  expect(screen.getByText('Result')).toBeInTheDocument()
-})
-```
-
-**Component with Providers:**
-```typescript
-import { renderWithProviders } from '../../../src/test/utils'
-
-it('renders within query provider', () => {
-  renderWithProviders(<AppShell persona="admin" />)
-  expect(screen.getByTestId('admin-sidebar')).toBeInTheDocument()
-})
-```
-
-**Query Options Testing:**
-```typescript
-it('keeps the stable overview query key', () => {
-  expect(statisticsKeys.overview()).toEqual(['statistics', 'overview'])
-  expect(statisticsOverviewQueryOptions.queryKey).toEqual(['statistics', 'overview'])
-  expect(statisticsOverviewQueryOptions.staleTime).toBe(30_000)
-})
-```
-
-**Go Testing:**
+**Go Test Pattern:**
 ```go
-func TestSpecificBehavior(t *testing.T) {
-    mock := &MockDependency{}
-    service := NewService(mock)
-
-    result, err := service.Method(ctx, input)
-
-    if err != nil {
-        t.Fatalf("unexpected error: %v", err)
-    }
-    if result.Field != expected {
-        t.Errorf("Field = %v, want %v", result.Field, expected)
-    }
+func TestBuildTenantResponse(t *testing.T) {
+  identity := &Identity{ TenantID: "...", Role: "provider" }
+  response := buildTenantResponse(identity)
+  if response.Role != "provider" {
+    t.Fatalf("Role = %q, want provider", response.Role)
+  }
 }
 ```
 
-## CI/CD Integration
+## Test Utilities
 
-**Web CI Pipeline:** `.github/workflows/web-vite-ci.yml`
+**Web-vite test utilities:**
+- `apps/web-vite/src/test/mocks/server.ts` — MSW server instance
+- `apps/web-vite/src/test/mocks/handlers.ts` — default handlers
+- `apps/web-vite/src/test/setup.ts` — global setup/cleanup
 
-**Jobs (sequential after parallel gate):**
-1. `test` - Runs `pnpm test` with coverage upload
-2. `typecheck` - Runs `pnpm typecheck` (tsc --noEmit)
-3. `lint` - Runs `pnpm lint` (VP lint)
-4. `build` - Runs after test+typecheck+lint pass (production build)
-5. `verify` - Migration verification script
+**Root test utilities:**
+- `tests/setup.ts` — global factories, `mockFetch`, `mockErrorFetch`, `withTimeout`
 
-**Coverage artifacts:** Uploaded via `actions/upload-artifact@v4`, retained 7 days
-
-**Anti-Regression Guardrail:** `scripts/check-migrated-stack-validators.mjs` enforces no-Zod usage and middleware coverage in the migrated stack
-
-## Test Configuration
-
-**Setup Files:**
-- `apps/web-vite/src/test/setup.ts` - Global setup (MSW server lifecycle, jest-dom matchers)
-- `apps/web-vite/src/test/utils.tsx` - `renderWithProviders`, `createTestQueryClient`
-
-**Mock Modules:**
-- `apps/web-vite/src/test/mocks/server.ts` - MSW server instance
-- `apps/web-vite/src/test/mocks/handlers.ts` - Default HTTP handlers (health check, fallback 404)
-- `apps/web-vite/src/test/mocks/auth.ts` - Auth mock helpers
-- `apps/web-vite/src/test/mocks/tenant.ts` - Tenant context mocks
-- `apps/web-vite/src/test/mocks/data-layer.ts` - Data layer mocks
-
-**Vitest Config (`apps/web-vite/vitest.config.mjs`):**
-- Plugin: `@vitejs/plugin-react`
-- Aliases: `@/` -> `./src`, `~/` -> `./app`, `@khanect/data-layer` -> source
-- Include: `app/**/*.test.{ts,tsx}`, `src/**/*.test.{ts,tsx}`
-- Exclude: `node_modules`, `dist`, `.vinxi`, `build`
+**Mobile test utilities:**
+- `apps/mobile-patient/src/lib/__tests__/setup.ts` — simple `vi.clearAllMocks()` afterEach
+- `apps/mobile-staff/src/lib/__tests__/setup.ts` — same pattern
 
 ---
 
-*Testing analysis: 2026-04-08*
+*Testing analysis: 2026-04-16*
