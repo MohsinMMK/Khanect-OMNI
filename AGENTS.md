@@ -500,3 +500,48 @@ GSD START. Use this repo's local .claude GSD files plus the upstream GSD repo as
 ---
 
 > **Remember:** Always verify before claiming done. Run tests, typecheck, lint, and build. Never bypass tenant isolation. Security first.
+
+## MCP Server Configuration (Docker MCP Toolkit)
+
+This project uses Docker MCP Toolkit with a **profile-based gateway wrapper** to avoid loading all 251 tools into the LLM context window at once. The wrapper script (`C:\Users\Acer\.docker\mcp\mcp-gateway-wrapper.ps1`) switches enabled servers via the `MCP_PROFILE` environment variable before starting the gateway.
+
+### Available Profiles
+
+| Profile | Enabled Servers | Tool Count |
+|---------|-----------------|------------|
+| `lean` (default) | context7, fetch, tavily, prometheus | 20 |
+| `platform` | kubernetes, terraform, hostinger-mcp-server | 156 |
+| `observability` | grafana, prometheus | 62 |
+| `content` | obsidian, tavily, context7, fetch | 26 |
+| `all` | all 11 servers | 251 |
+
+### Client Configurations
+
+All four AI clients point to the same PowerShell wrapper:
+
+- **Kimi CLI** — `C:\Users\Acer\.kimi\mcp-docker.json`
+- **Claude Code** — `C:\Users\Acer\.claude\settings.json`
+- **Codex CLI** — `C:\Users\Acer\.codex\mcp.json`
+- **OpenCode** — `C:\Users\Acer\.opencode\opencode.json`
+
+### Usage
+
+Set the profile before launching any client:
+
+```powershell
+$env:MCP_PROFILE = "platform"
+kimi --mcp-config-file C:\Users\Acer\.kimi\mcp-docker.json
+# or: claude, codex, opencode
+```
+
+### Dynamic MCP Tools (always available)
+
+Regardless of profile, these 6 discovery tools are always loaded:
+- `mcp-find` — search the catalog for servers
+- `mcp-add` — inject a server on-demand into the current session
+- `mcp-remove` — remove a server from the current session
+- `mcp-config-set` — configure a server
+- `mcp-exec` — execute a tool by name
+- `code-mode` — write JavaScript to chain multiple MCP tools
+
+> **Important:** `mcp-add` and `mcp-remove` are **session-scoped**. When you start a new chat, you're back to the profile's base tools. Only run one client at a time per profile to avoid shared state conflicts.
