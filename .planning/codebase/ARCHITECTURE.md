@@ -1,203 +1,324 @@
-# Architecture
+# Architecture Overview
 
-**Analysis Date:** 2026-04-16
+Khanect OMNI is a multi-tenant hospital management platform serving 5–10 hospitals in Hyderabad, India. Tenant isolation is enforced at the hospital level through PostgreSQL RLS policies and application-layer tenant context. All patient data is hosted in India (DigitalOcean BLR1) to comply with the DPDP Act 2023.
 
-## Pattern Overview
-
-**Overall:** Multi-tenant SaaS with domain-driven microservices backend, file-based routing frontend surfaces, and a shared data-layer abstraction with runtime adapters.
-
-**Key Characteristics:**
-- **Tenant isolation at hospital level** — every data operation is scoped to a tenant_id
-- **Backend services built with Encore.go** — each domain is an Encore service with its own database and migrations
-- **Shared data-layer with runtime adapters** — `@khanect/data-layer` exposes unified hooks; web and mobile inject surface-specific runtime adapters
-- **Server functions for web** — TanStack Start `createServerFn` with middleware chains handle auth, tenant resolution, authorization, and audit
-- **tRPC for mobile** — Mobile apps call backend via tRPC over HTTP
-- **File-based routing everywhere** — TanStack Router for web, Expo Router for mobile
-
-## Layers
-
-**Presentation Layer (Web):**
-- Purpose: React 19 UI rendered via TanStack Start on Vite+
-- Location: `apps/web-vite/src/routes/`, `apps/web-vite/src/components/`
-- Contains: Route files, page components, shell components, forms, tables
-- Depends on: `@khanect/ui`, `@khanect/data-layer`, TanStack Router/Query
-- Used by: End users in browser
-
-**Presentation Layer (Mobile):**
-- Purpose: React Native UI via Expo 55
-- Location: `apps/mobile-patient/src/app/`, `apps/mobile-staff/src/app/`
-- Contains: Screen components, tab layouts, navigation hooks
-- Depends on: `@khanect/shared`, `@khanect/data-layer`, NativeWind, Expo Router
-- Used by: Patients and staff on iOS/Android
-
-**Shared Data Layer:**
-- Purpose: Surface-agnostic contracts, query options, and TanStack Query hooks
-- Location: `packages/data-layer/src/`
-- Contains: Valibot contracts, query option factories, React Query hooks, runtime type interface
-- Depends on: `@tanstack/react-query`, `valibot`
-- Used by: Web and mobile apps
-
-**Runtime Adapters:**
-- Purpose: Bridge shared data-layer hooks to surface-specific transport
-- Location: `apps/web-vite/src/lib/data-layer/runtime.ts`, `packages/data-layer/src/runtime/create-mobile-runtime.ts`
-- Contains: `DataLayerRuntime` implementations
-- Depends on: `createServerFn` (web), tRPC clients (mobile)
-- Used by: Data-layer hooks in each surface
-
-**Server Functions (Web-only):**
-- Purpose: Type-safe server-side handlers with auth/tenant/authorization/audit middleware
-- Location: `apps/web-vite/src/lib/server-fns/`
-- Contains: One file per domain (`patients.ts`, `billing.ts`, etc.), `middleware/` subdirectory
-- Depends on: `@tanstack/react-start`, `@khanect/data-layer`, Supabase service client
-- Used by: Web runtime adapter and some route components
-
-**Server Data Access:**
-- Purpose: Raw Supabase queries and RPC calls for server functions
-- Location: `apps/web-vite/src/lib/server/`
-- Contains: `patients-data.ts`, `billing-data.ts`, `dashboard-data.ts`, etc.
-- Depends on: `@supabase/supabase-js` service client
-- Used by: Server functions
-
-**Backend API Layer (Go/Encore):**
-- Purpose: Domain services exposing REST APIs with Encore annotations
-- Location: `services/backend/`
-- Contains: ~20 domain packages (`patients/`, `appointments/`, `billing/`, `agent/`, etc.)
-- Depends on: `encore.dev`, PostgreSQL via `sqldb`, internal packages (`tenant/`, `auditlog/`, `rbac/`)
-- Used by: Mobile apps (tRPC proxies to Encore), some web server functions, AI agent
-
-**Authorization Layer:**
-- Purpose: Fine-grained access control
-- Location: `services/backend/rbac/`, `apps/web-vite/src/lib/auth/`, `config/openfga/`
-- Contains: OpenFGA model, middleware, `checkAuthorization()` helper
-- Depends on: `@openfga/sdk` (web), internal checker (backend)
-- Used by: Server functions and backend services
-
-**Database Layer:**
-- Purpose: Persistent storage with multi-tenant RLS
-- Location: `supabase/migrations/`, `services/backend/*/migrations/`
-- Contains: PostgreSQL migrations for Supabase and Encore service databases
-- Depends on: PostgreSQL 16
-- Used by: Backend services and web server data access
-
-## Data Flow
-
-**Web Data Flow (Read):**
-1. Route component calls `usePatientsListQuery(runtime)` from `@khanect/data-layer`
-2. Hook uses `patientsListQueryOptions(runtime, input)` to build the query key and fetcher
-3. Fetcher delegates to `runtime.patients.list(input)` in `apps/web-vite/src/lib/data-layer/runtime.ts`
-4. Runtime calls `listPatientsServerFn({ data: input })` (TanStack Start server function)
-5. Server function middleware chain runs: `jwtInterceptorMiddleware` → `tenantFunctionMiddleware` → `createAuthorizationMiddleware`
-6. Handler calls `fetchTenantPatients({ tenantId: ctx.tenantId, input })` in `apps/web-vite/src/lib/server/patients-data.ts`
-7. Data function executes Supabase query with `tenant_id` filter
-
-**Web Data Flow (Write):**
-1. UI calls mutation hook (e.g., `useRecordVitalMutation(runtime, patientId)`)
-2. Mutation invokes `runtime.patients.recordVital(input)`
-3. Runtime delegates to `recordPatientVitalServerFn`
-4. Middleware validates JWT, resolves tenant, checks `patient.edit_clinical` authorization
-5. Handler inserts data via `insertTenantPatientVital()` and calls `logAuditEvent()`
-6. On success, `queryClient.invalidateQueries()` refreshes affected queries
-
-**Mobile Data Flow:**
-1. Screen component uses `@khanect/data-layer` hook with mobile runtime
-2. Mobile runtime (from `createMobileRuntime()`) calls injected tRPC client methods
-3. tRPC router in backend (or API proxy) forwards to Encore service APIs
-4. Encore service validates tenant context via `tenant.GetTenantID(ctx)` and executes SQL
-5. Staff mobile uses WatermelonDB for offline clinical data sync (`apps/mobile-staff/src/db/`)
-
-**Backend Service Flow:**
-1. Encore request enters via `//encore:api` annotated method (e.g., `CreatePatient`)
-2. `TenantMiddleware` extracts tenant from auth context and injects it into `context.Context`
-3. Service handler calls `requireTenant(ctx)` to get `tenantID`
-4. Business logic executes, with idempotency checks and validation
-5. Audit logger records the operation via `auditlog.Logger`
-6. Response returns domain model (e.g., `*Patient`)
-
-## Key Abstractions
-
-**DataLayerRuntime:**
-- Purpose: Surface-agnostic contract for all data operations
-- Location: `packages/data-layer/src/runtime/types.ts`
-- Pattern: Interface with domain namespaces (`patients`, `schedule`, `billing`, etc.)
-
-**Server Function Middleware Chain:**
-- Purpose: Reusable cross-cutting concerns for TanStack Start server functions
-- Location: `apps/web-vite/src/lib/server-fns/middleware/`
-- Pattern: `createMiddleware({ type: "function" })` composed in arrays
-- Examples: `jwt-interceptor.ts`, `tenant-context.ts`, `authorization.ts`, `audit.ts`
-
-**Encore Service:**
-- Purpose: Self-contained domain service with API, database, and migrations
-- Location: `services/backend/*/`
-- Pattern: `//encore:service` struct + `//encore:api` methods + `sqldb.NewDatabase`
-- Examples: `services/backend/patients/`, `services/backend/billing/`
-
-**Audit Logger:**
-- Purpose: DPDP-compliant audit logging across all write operations
-- Location: `services/backend/auditlog/auditlog.go`, `apps/web-vite/src/lib/server-fns/middleware/audit.ts`
-- Pattern: `logger.LogCreate(ctx, action, resourceType, entityID, newVal)`
-
-**Tenant Context:**
-- Purpose: Thread-safe propagation of tenant scope
-- Location: `services/backend/tenant/context.go`, `apps/web-vite/src/lib/server-fns/middleware/tenant-context.ts`
-- Pattern: `context.Context` values (Go) and middleware context (TS)
-
-## Entry Points
-
-**Web Application:**
-- Location: `apps/web-vite/src/routes/__root.tsx`
-- Triggers: Browser request to any route
-- Responsibilities: Loads runtime config, initializes QueryClient, renders ThemeProvider and Outlet
-
-**Web Build/Dev:**
-- Location: `apps/web-vite/vite.config.mjs`
-- Triggers: `vp dev` or `vp build`
-- Responsibilities: TanStack Start plugin, React plugin, compression, manual chunk splitting
-
-**Patient Mobile:**
-- Location: `apps/mobile-patient/src/app/_layout.tsx`
-- Triggers: Expo app launch
-- Responsibilities: Sets up navigation, providers, theme
-
-**Staff Mobile:**
-- Location: `apps/mobile-staff/src/app/_layout.tsx`
-- Triggers: Expo app launch
-- Responsibilities: Sets up navigation, WatermelonDB sync, providers
-
-**Backend API:**
-- Location: `services/backend/`
-- Triggers: `encore run` or Encore deployment
-- Responsibilities: Auto-discovers services, sets up databases, exposes APIs
-
-**tRPC Backend Router:**
-- Location: Not fully mapped; mobile apps consume tRPC from backend
-- Triggers: Mobile app requests
-- Responsibilities: Proxies tRPC procedures to Encore service calls
-
-## Error Handling
-
-**Strategy:** Defense-in-depth with explicit error classification and SafeMessage pattern
-
-**Patterns:**
-- **Web server functions:** Throw structured errors with `statusCode` (401/403). Never expose internal errors. Use `JSON.stringify({ type: "authorization_denied" })` for auth failures.
-- **Backend Encore:** Return `*errs.Error` with `errs.InvalidArgument`, `errs.NotFound`, `errs.PermissionDenied` codes.
-- **Client-side:** Error boundaries in `apps/web-vite/src/components/shell/error-components.tsx` catch route and root errors.
-- **Mobile:** Surface-agnostic runtime throws when mobile endpoints are not wired; tRPC client handles transport errors.
-
-## Cross-Cutting Concerns
-
-**Logging:** Structured logging via Encore; web observability via `apps/web-vite/src/lib/observability/`
-
-**Validation:** Valibot on client and server function input validators; Go struct methods (e.g., `Patient.Validate()`) on backend
-
-**Authentication:** Supabase Auth with JWT tokens. Web uses `jwtInterceptorMiddleware` to pass tokens cross-origin. Backend validates via `auth.UserID()`.
-
-**Authorization:** OpenFGA model published but runtime env vars not set in all surfaces (shadow mode in backend, direct checks in web). `checkAuthorization()` helper used in server functions.
-
-**Rate Limiting:** tRPC rate limiting with Redis + in-memory fallback on backend routes.
-
-**Security Headers:** CSP, HSTS, X-Frame-Options configured on web surface.
+| Surface | Stack | Entry Location |
+|---------|-------|----------------|
+| Web Dashboard | TanStack Start + Vite+ (VP) + React 19 | `apps/web-vite/src/` |
+| Patient Mobile | Expo 55 / React Native | `apps/mobile-patient/src/` |
+| Staff Mobile | Expo 55 / React Native | `apps/mobile-staff/src/` |
+| Backend APIs | Go 1.26 + Encore.go | `services/backend/` |
+| AI Voice/Chat | Genkit v1.4.0 + LiveKit | `services/backend/agent/` |
+| Shared UI | shadcn/ui (Base UI) + Tailwind | `packages/ui/` |
+| Data Layer | TanStack Query + Valibot | `packages/data-layer/` |
+| API Contracts | tRPC + Zod | `packages/api-client/` |
 
 ---
 
-*Architecture analysis: 2026-04-16*
+## High-Level Diagram
+
+```
+┌─────────────────┐     ┌─────────────────┐     ┌─────────────────┐
+│   Web Browser   │     │  Patient Mobile │     │   Staff Mobile  │
+│  (TanStack Start│     │  (Expo Router)  │     │  (Expo Router)  │
+│   + React 19)   │     │                 │     │                 │
+└────────┬────────┘     └────────┬────────┘     └────────┬────────┘
+         │                       │                       │
+         │  Server Functions     │      tRPC over HTTP   │      tRPC over HTTP
+         │  (createServerFn)     │      + WatermelonDB   │      + WatermelonDB
+         │                       │                       │
+         ▼                       ▼                       ▼
+┌─────────────────────────────────────────────────────────────────┐
+│                     apps/web-vite (Vite+)                       │
+│  ├─ TanStack Router  (file-based routes in src/routes/)         │
+│  ├─ TanStack Start   (SSR/SPA hybrid, src/start.ts)             │
+│  ├─ Server Functions (src/lib/server-fns/)                      │
+│  └─ Supabase Browser Client  (src/lib/supabase/client.ts)       │
+└─────────────────────────────────────────────────────────────────┘
+         │                       │                       │
+         │                       │                       │
+         ▼                       ▼                       ▼
+┌─────────────────────────────────────────────────────────────────┐
+│                    services/backend (Encore.go)                 │
+│  ├─ patients       ├─ appointments   ├─ billing                  │
+│  ├─ inpatient      ├─ inventory      ├─ auth                     │
+│  ├─ tenant         ├─ rbac           ├─ agent (AI/Voice)        │
+│  ├─ abdm           ├─ mobile         ├─ reports                  │
+│  ├─ jobs           ├─ observability  ├─ auditlog                 │
+│  └─ idempotency    └─ security       └─ ...                      │
+└─────────────────────────────────────────────────────────────────┘
+         │
+         │  Each service owns a sqldb.Database with migrations/
+         ▼
+┌─────────────────────────────────────────────────────────────────┐
+│         PostgreSQL 16 (CloudNativePG / Self-hosted Supabase)    │
+│         RLS policies enforce row-level tenant isolation         │
+└─────────────────────────────────────────────────────────────────┘
+```
+
+---
+
+## Frontend Architecture
+
+### Web Dashboard (`apps/web-vite/`)
+
+**Framework:** TanStack Start on Vite+ (`vp`) with React 19. The build and dev server are always invoked through `vp` to ensure a single Vite instance resolution via the pnpm override.
+
+**Routing:** File-based routing generated by TanStack Router. Route files live in `src/routes/` and follow TanStack Router conventions:
+- `__root.tsx` — root layout and global providers.
+- `_auth.tsx` — layout for unauthenticated routes.
+- `_authenticated._admin.patients.tsx` — nested layout for the admin persona.
+- `_authenticated._provider.provider_.patients_.$id.tsx` — dynamic provider patient detail route.
+- Lazy splitting is applied automatically via `.lazy.tsx` suffixes.
+
+The generated route tree is written to `src/routeTree.gen.ts` and configured in `tanstack-router.config.ts`:
+```ts
+export default {
+  routesDirectory: "./src/routes",
+  generatedRouteTree: "./src/routeTree.gen.ts",
+  autoCodeSplitting: true,
+};
+```
+
+**State Management:**
+- Server state: TanStack Query via `@khanect/data-layer` (`createDataLayerQueryClient()`).
+- Client state: `@tanstack/react-store` for lightweight stores.
+- Theme: `next-themes` wrapped in a custom `ThemeProvider` (`src/lib/theme/theme-provider.tsx`).
+
+**Shell & Layout:**
+- Persona-based sidebars: `AdminSidebar`, `ProviderSidebar`, `FacilitiesSidebar`, `FulfillmentSidebar`, `PlatformSidebar`.
+- Shared skeleton: `ContentSkeleton` is the `defaultPendingComponent`.
+- Right-sidebar drawer pattern: `RightSidebarDrawer` (`w-96`).
+
+**Server Functions (TanStack Start):**
+- Defined in `src/lib/server-fns/` (e.g., `patients.ts`, `billing.ts`, `schedule.ts`).
+- Built with `createServerFn` and chained with middleware.
+- Standard middleware stack:
+  1. `jwtInterceptorMiddleware` (`src/lib/server-fns/middleware/jwt-interceptor.ts`) — client-side injection of the Supabase JWT into the Authorization header.
+  2. `tenantFunctionMiddleware` (`src/lib/server-fns/middleware/tenant-context.ts`) — validates JWT and builds `{ userId, tenantId, role, isSuperAdmin }`.
+  3. `createAuthorizationMiddleware(resource)` — optional RBAC enforcement.
+- Server functions talk to Supabase through `createSupabaseServiceClient()` or to Encore backend APIs.
+
+### Mobile Apps (`apps/mobile-patient/` & `apps/mobile-staff/`)
+
+**Framework:** Expo SDK 55 with React Native 0.85 and Expo Router (file-based routing under `src/app/`).
+
+**Routing:**
+- Entry: `expo-router/entry` (defined in `package.json` `main`).
+- Root layout: `src/app/_layout.tsx`.
+- Tab groups: `src/app/(tabs)/`.
+- Dynamic routes: e.g., `src/app/patient/[id].tsx` (staff).
+
+**Data Fetching:**
+- tRPC proxy client (`@khanect/api-client`) configured in `src/lib/trpc/client.ts`.
+- Base URL resolves from `EXPO_PUBLIC_TRPC_URL` or falls back to `http://localhost:3000`.
+- Auth token is fetched from secure storage via `getValidAccessToken()`.
+
+**Offline Sync (Staff Mobile):**
+- WatermelonDB v2 with local SQLite.
+- Models: patients, vitals, notes, diagnoses, medications, alerts, tasks, schedule.
+- Sync worker: `src/lib/sync/worker.ts` with reconciliation telemetry.
+- Repositories pattern under `src/db/repositories/`.
+
+**Shared Mobile UI:**
+- `packages/shared/src/mobile-ui/` provides `ScreenWrapper`, `ScreenHeader`, `EmptyState`, `LoadingState`, `StatusBadge`, etc.
+
+---
+
+## Backend Architecture (Encore Services)
+
+**Framework:** Go 1.26 + Encore.go (`encore.dev`). The backend is organized as a single Encore application with many service packages.
+
+**Service Pattern:**
+Each service is a Go package containing:
+- `//encore:service` struct (e.g., `type Service struct { db *sqldb.Database; logger *auditlog.Logger }`).
+- `initService()` — dependency injection and initialization.
+- `//encore:api` methods on the service struct — public API surface.
+- `migrations/` — ordered `.up.sql` / `.down.sql` files per service database.
+- `encore.gen.go` — Encore-generated client code.
+
+**Domain Services:**
+
+| Service | Location | Key API Path | Purpose |
+|---------|----------|--------------|---------|
+| Patients | `services/backend/patients/` | `POST /patients` | CRUD + vitals + notes + documents |
+| Appointments | `services/backend/appointments/` | `POST /appointments` | Scheduling + slot booking |
+| Billing | `services/backend/billing/` | `POST /billing/invoices` | Invoicing, payments, claims, reports |
+| Inpatient | `services/backend/inpatient/` | `POST /inpatient/admissions` | Admissions, beds, wards, discharge |
+| Inventory | `services/backend/inventory/` | `POST /inventory/items` | Stock management |
+| Auth | `services/backend/auth/` | `POST /auth/refresh` | Token refresh, middleware compat |
+| Tenant | `services/backend/tenant/` | — | Tenant context extraction |
+| RBAC | `services/backend/rbac/` | — | Role/permission definitions |
+| Agent | `services/backend/agent/` | `POST /agent/query` | AI triage, booking, voice gateway |
+| ABDM | `services/backend/abdm/` | `POST /abdm/abha` | ABDM integration (India health IDs) |
+| Mobile | `services/backend/mobile/` | `GET /mobile/tasks` | Mobile-optimized endpoints with RBAC |
+| Reports | `services/backend/reports/` | `POST /reports/schedule` | Scheduled reports + cron + email |
+| Jobs | `services/backend/jobs/` | — | Background job worker scheduler |
+| Auditlog | `services/backend/auditlog/` | — | Shared DPDP-compliant audit logging |
+| Observability | `services/backend/observability/` | — | Metrics + logging adapters |
+| Idempotency | `services/backend/idempotency/` | — | Idempotency key storage |
+| Security | `services/backend/security/` | — | JWT replay protection, Redis rate limiting |
+
+**Multi-Tenancy:**
+- Every API handler calls `requireTenant(ctx)` (or `tenant.RequireTenantContext`) to extract `tenant_id` from Encore auth context.
+- Database queries always include `tenant_id` filters.
+- PostgreSQL RLS policies provide a defense-in-depth layer.
+
+**Audit & Compliance:**
+- `backend/auditlog` provides a shared `Logger` that writes `data_write` events.
+- All write mutations across the 5 core domain services log audit events.
+
+---
+
+## Data Flow
+
+### Web: Dashboard Page → Server Function → Database
+
+1. **Browser** navigates to a TanStack Router route (e.g., `_authenticated._admin.patients.tsx`).
+2. **Route loader** (if any) or component calls a server function:
+   ```ts
+   const patients = await getPatients({ page: 1 });
+   ```
+3. **Server function** (`src/lib/server-fns/patients.ts`):
+   - Defined with `createServerFn({ method: 'GET' })`.
+   - Middleware chain: `[jwtInterceptorMiddleware, tenantFunctionMiddleware]`.
+   - `jwtInterceptorMiddleware` injects the Supabase JWT into the request headers on the client.
+   - `tenantFunctionMiddleware` validates the JWT server-side and produces `{ userId, tenantId, role }`.
+4. **Data fetcher** (`src/lib/server/patients-data.ts`) uses `createSupabaseServiceClient()` to query the Supabase PostgreSQL database.
+5. **Response** flows back through TanStack Start to the React component.
+
+### Mobile: Screen → tRPC → Encore API → Database
+
+1. **Mobile screen** (e.g., `apps/mobile-staff/src/app/patient/[id].tsx`) uses a TanStack Query hook from `@khanect/data-layer`.
+2. **Hook** calls the tRPC client (`src/lib/trpc/client.ts`) which sends an HTTP request to `/api/trpc` on the web backend (or directly to Encore when configured).
+3. **tRPC router** (web-vite API route or Encore-exposed endpoint) validates input with Zod and forwards to the Encore client.
+4. **Encore API** (e.g., `patients.CreatePatient`) extracts tenant context, applies RBAC, and executes SQL.
+5. **Result** is returned through tRPC back to the mobile UI.
+
+### AI Voice: LiveKit → Agent Service → Genkit
+
+1. **User** joins a LiveKit room via the web (`src/components/voice/`) or mobile (`src/components/voice/`).
+2. **LiveKit Agent** (`services/backend/agent/livekit_agent.go`) handles the session.
+3. **Voice pipeline** (`genkit_voice_pipeline.go`) orchestrates STT → LLM (Claude/Gemini) → TTS.
+4. **Tools** (`services/backend/agent/tools.go`) allow the agent to call Encore APIs (booking, triage, clinical queries) on behalf of the user.
+5. **Circuit breakers, safety screening, and consent gates** protect the flow.
+
+---
+
+## Key Abstractions & Patterns
+
+### 1. Server Function Middleware (`apps/web-vite/src/lib/server-fns/middleware/`)
+- `jwt-interceptor.ts` — Client-only middleware that adds `Authorization: Bearer <jwt>` to all server function HTTP requests.
+- `tenant-context.ts` — Server-only middleware that validates the JWT against Supabase and constructs `TenantFunctionContext`.
+- `authorization.ts` — Reusable RBAC middleware factory (`createAuthorizationMiddleware(resource, action)`).
+- `audit.ts` — Wraps mutations to emit `data_write` audit events.
+
+### 2. Encore Service Initialization
+Example from `services/backend/patients/service.go`:
+```go
+//encore:service
+type Service struct {
+    db     *sqldb.Database
+    logger *auditlog.Logger
+}
+
+var dbPatients = sqldb.NewDatabase("patients", sqldb.DatabaseConfig{
+    Migrations: "./migrations",
+})
+
+func initService() (*Service, error) {
+    return &Service{
+        db:     dbPatients,
+        logger: auditlog.NewLogger(dbPatients),
+    }, nil
+}
+```
+
+### 3. TanStack Query + Data Layer (`packages/data-layer/`)
+- `src/client/query-client.ts` — factory for the project-standard QueryClient.
+- `src/<domain>/hooks.ts` — `useQuery` / `useMutation` wrappers.
+- `src/<domain>/query-options.ts` — reusable `queryOptions` objects.
+- `src/contracts/` — Valibot schemas for web + mobile inputs/outputs.
+
+### 4. tRPC Contract (`packages/api-client/`)
+- `src/trpc.ts` — Factory for `createApiTrpcProxyClient<MobileAppRouter>`.
+- `src/mobile-contract.ts` — Zod-defined mobile router (used by mobile bundlers with `allowOutsideOfServer: true`).
+- `src/schemas.ts` — Shared Zod schemas.
+
+### 5. Persona-Based Shell
+Each dashboard persona has its own sidebar config and layout route:
+- `AdminSidebar` + `_authenticated._admin.*`
+- `ProviderSidebar` + `_authenticated._provider.*`
+- `FacilitiesSidebar` + `_authenticated._facilities.*`
+- `FulfillmentSidebar` + `_authenticated._fulfillment.*`
+- `PlatformShell` + `_platform.*`
+
+### 6. Offline-First Mobile (Staff)
+- WatermelonDB schema in `apps/mobile-staff/src/db/schema.ts`.
+- Sync worker replays local mutations and reconciles server state.
+- Conflict policy in `src/lib/sync/conflictPolicy.ts`.
+
+---
+
+## Entry Points
+
+### Web (`apps/web-vite/`)
+
+| File | Responsibility |
+|------|----------------|
+| `src/client.tsx` | React 19 client hydration root (`hydrateRoot`) |
+| `src/start.ts` | TanStack Start instance (`createStart`) |
+| `src/router.tsx` | TanStack Router creation (`createTanStackRouter`) |
+| `src/routes/__root.tsx` | Root route layout, meta tags, preconnect, QueryClient provider |
+| `src/routes/_auth.tsx` | Unauthenticated layout (login, signup, consent) |
+| `src/routes/_authenticated.tsx` | Authenticated gate layout |
+| `src/routes/index.tsx` | Landing / redirect route |
+| `vite.config.mjs` | Vite+ config with `tanstackStart` plugin, manual chunks, brotli/gzip compression |
+
+### Mobile Patient (`apps/mobile-patient/`)
+
+| File | Responsibility |
+|------|----------------|
+| `package.json` `main` | `expo-router/entry` |
+| `src/app/_layout.tsx` | Root layout, theme, fonts, query provider |
+| `src/app/(tabs)/_layout.tsx` | Tab navigation layout |
+| `src/app/(tabs)/index.tsx` | Home tab screen |
+| `src/lib/trpc/client.ts` | tRPC proxy client for patient app |
+| `src/lib/supabase.ts` | Supabase browser client |
+
+### Mobile Staff (`apps/mobile-staff/`)
+
+| File | Responsibility |
+|------|----------------|
+| `package.json` `main` | `expo-router/entry` |
+| `src/app/_layout.tsx` | Root layout |
+| `src/app/(tabs)/_layout.tsx` | Tab navigation (alerts, index, schedule, tasks, profile) |
+| `src/app/patient/[id].tsx` | Patient detail screen |
+| `src/db/database.ts` | WatermelonDB database initialization |
+| `src/db/repositories/index.ts` | Repository exports |
+| `src/lib/trpc/client.ts` | tRPC proxy client for staff app |
+| `src/lib/sync/worker.ts` | Offline sync orchestrator |
+
+### Backend (`services/backend/`)
+
+| File | Responsibility |
+|------|----------------|
+| `patients/service.go` | Patient CRUD, vitals, notes, diagnoses, medications |
+| `appointments/service.go` | Appointment scheduling and conflict detection |
+| `billing/service.go` | Invoicing, payments, claims, reports, `.xlsx` export |
+| `agent/service.go` | AI service initialization (Genkit, LiveKit, circuit breakers) |
+| `agent/api.go` | Public agent API surface (`/agent/query`, `/agent/livekit/token`) |
+| `auth/service.go` | Token refresh and auth middleware compat |
+| `tenant/context.go` | Tenant context extraction and injection |
+| `auditlog/auditlog.go` | Shared audit logger |
+| `mobile/api.go` | Mobile-specific RBAC-protected endpoints |
+| `reports/cron.go` | Encore cron jobs for scheduled reports |
+
+### Shared Packages
+
+| File | Responsibility |
+|------|----------------|
+| `packages/ui/src/index.ts` | Barrel export of all shadcn/ui components |
+| `packages/data-layer/src/index.ts` | Barrel export of hooks, query options, and contracts |
+| `packages/api-client/src/index.ts` | Exports `schemas`, `mobile-contract`, `trpc` |
+| `packages/shared/src/index.ts` | Shared constants, Supabase client, mobile-ui primitives, navigation helpers |
