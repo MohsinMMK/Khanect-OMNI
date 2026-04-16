@@ -2,14 +2,14 @@
 gsd_state_version: 1.0
 milestone: v0.3
 milestone_name: milestone
-current_phase: 3
-status: executing
-stopped_at: Phase 4 context gathered
-last_updated: "2026-04-16T17:53:37.215Z"
+current_phase: 4
+status: complete
+stopped_at: Phase 04 pilot hardening complete
+last_updated: "2026-04-16T18:15:00.000Z"
 progress:
   total_phases: 10
-  completed_phases: 0
-  total_plans: 0
+  completed_phases: 4
+  total_plans: 4
   completed_plans: 4
 ---
 
@@ -19,9 +19,9 @@ progress:
 
 Phase: 03 (enforcement-&-test-debt) — **COMPLETE**
 **Version:** v0.3
-**Current Phase:** 3
-**Status:** Ready to execute
-**Next:** Plan/execute Phase 4: Pilot Hardening
+**Current Phase:** 4
+**Status:** Complete (with documented blockers)
+**Next:** Phase 5: Pharmacy & Inventory Management
 
 ## Milestone Goal
 
@@ -76,6 +76,22 @@ Prepare the platform for a 2-hospital pilot in Hyderabad by delivering inpatient
 | 03-03 | Web Test Suite Hardening & Speedup | 2 | Complete |
 | 03-04 | Backend Go Test Verification | 2 | Complete |
 
+### Phase 04 Plans
+
+| Plan | Name | Wave | Status |
+|------|------|------|--------|
+| 04-01 | K8s HA Manifest Fixes and Node Drain Resilience Test | 1 | Complete |
+| 04-02 | ABDM Callback Security Tests (HMAC + ECDSA) | 1 | Complete |
+| 04-03 | LiveKit Android EAS Build and 5-Minute Stability Test | 2 | Blocked (documented) |
+| 04-04 | Evidence Archive and Runbook Updates | 3 | Complete |
+
+**Phase 04 Accomplishments:**
+- Production backend replicas bumped to 2; CNPG production overlay created for 3 instances
+- Staging node-drain test executed with ~31s downtime (under 120s SLA)
+- ABDM callback security tests cover HMAC/ECDSA valid/invalid, missing signatures, malformed base64, and header precedence
+- Evidence catalog, LiveKit runbook, and ABDM callback runbook updated with Phase 04 findings
+- LiveKit Android physical device test blocked on DNS (`voice-staging.khanect.com` unresolved) and no test device available
+
 ### v0.3 Phase Roadmap
 
 | Phase | Name | Status |
@@ -83,7 +99,7 @@ Prepare the platform for a 2-hospital pilot in Hyderabad by delivering inpatient
 | 01 | Inpatient Management | Complete |
 | 02 | Document Storage & Provider Video | Complete |
 | 03 | Enforcement & Test Debt | Complete |
-| 04 | Pilot Hardening | Pending |
+| 04 | Pilot Hardening | Complete |
 | 05 | Pharmacy & Inventory Management | Pending |
 | 06 | Laboratory & Diagnostics Integration | Pending |
 | 07 | AI-Powered Operations & Predictive Analytics | Pending |
