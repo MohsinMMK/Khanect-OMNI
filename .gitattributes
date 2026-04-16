@@ -12,6 +12,7 @@
 *.html text eol=lf
 *.yaml text eol=lf
 *.yml text eol=lf
+*.sh text eol=lf
 
 # Treat these files as binary (don't modify line endings)
 *.png binary

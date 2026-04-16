@@ -14,14 +14,13 @@ patches:
       - op: replace
         path: /metadata/namespace
         value: apps-production
-  # Demo: single replica (no HA needed)
   - target:
       kind: Deployment
       name: backend
     patch: |-
       - op: replace
         path: /spec/replicas
-        value: 1
+        value: 2
   # Rolling update strategy
   - target:
       kind: Deployment
