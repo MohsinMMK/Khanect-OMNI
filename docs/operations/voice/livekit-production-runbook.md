@@ -436,3 +436,31 @@ kubectl -n voice describe certificate livekit-voice-tls
 **Last Updated:** 2026-03-23
 **Owner:** Platform Team
 **Review Cycle:** Quarterly or on infrastructure changes
+
+## Phase 04 Pilot Hardening Results
+
+**Date:** 2026-04-16
+
+### Android 5-Minute Stability Test
+- **Device:** N/A (no physical device available in automated environment)
+- **Build:** EAS development profile APK (not executed)
+- **Result:** Blocked
+- **Evidence:** `.planning/phases/04-pilot-hardening/evidence/livekit-android-checklist.md` (intended video `livekit-android-5min-stability.mp4` was not produced due to blocker)
+
+### Blockers Resolved
+- Staging node drain resilience verified: ~31s downtime (well under 120s SLA).
+- Backend HA confirmed: production manifest updated to 2 replicas; CNPG HA overlay created for 3 instances.
+- ABDM callback security automated: HMAC and ECDSA verification paths fully covered by Go tests.
+
+### Blockers Remaining
+- **DNS not configured:** `voice-staging.khanect.com` does not resolve; `voice.khanect.com` also pending.
+- **DOKS node firewall UDP range:** Ports 50000–60000 need to be opened on DigitalOcean cloud firewall.
+- **GitHub Secrets placeholders:** `LIVEKIT_URL`, `LIVEKIT_API_KEY`, `LIVEKIT_API_SECRET` still empty in CI.
+- **Physical device testing:** No Android 12+ device available; must be retried manually.
+- **Production namespace not deployed:** `voice` namespace and LiveKit production Helm release pending DNS + secrets.
+- **Observability namespace mismatch:** Alert/scrape manifests target `monitoring` namespace; cluster uses `observability`.
+
+### Next Steps
+- Deploy production LiveKit namespace after DNS and firewall are finalized.
+- Conduct iOS physical device testing in a future phase.
+- Retry Android 5-minute stability test once `voice-staging.khanect.com` resolves and a physical device is available.

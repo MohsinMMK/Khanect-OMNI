@@ -58,3 +58,29 @@ Archive:
 - Staging passes before production is attempted.
 - Each endpoint returns a non-5xx response with a traceable request ID.
 - Stored evidence includes URLs, timestamps, outcomes, and operator notes.
+
+## Phase 04 Automated Verification
+
+**Date:** 2026-04-16
+
+### Automated Test Coverage
+The following signature verification paths are now covered by automated Go tests in `services/backend/abdm/security_test.go` and `services/backend/abdm/callback_integration_test.go`:
+
+- Valid HMAC-SHA256 signature (header `X-Signature`)
+- Invalid HMAC-SHA256 signature → rejected with `INVALID_SIGNATURE`
+- Valid ECDSA P-256 signature (raw R||S, base64)
+- Invalid ECDSA signature → rejected with `INVALID_SIGNATURE`
+- Missing signature header → rejected with `MISSING_SIGNATURE`
+- Malformed base64 signature → rejected with decoding error
+- Wrong header name (`X-Other-Signature`) → treated as missing
+- Header precedence: `X-Signature` > `X-HIP-Signature` > `X-HIU-Signature`
+
+### Live Sandbox Gap
+Live ABDM sandbox callback testing is **blocked on sandbox credentials**. When credentials are received:
+1. Run `scripts/abdm/verify-callback-reachability.mjs` manually.
+2. Validate that the staging/production callback URLs are reachable from the ABDM sandbox network.
+3. Update this runbook with the live smoke test results.
+
+### Files
+- `services/backend/abdm/security_test.go`
+- `services/backend/abdm/callback_integration_test.go`
