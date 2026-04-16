@@ -2,15 +2,15 @@
 gsd_state_version: 1.0
 milestone: v0.3
 milestone_name: milestone
-current_phase: 4
-status: complete
-stopped_at: Phase 04 pilot hardening complete
-last_updated: "2026-04-16T18:15:00.000Z"
+current_phase: 5
+status: planned
+stopped_at: Phase 05 plans created and verified
+last_updated: "2026-04-17T00:15:00.000Z"
 progress:
   total_phases: 10
   completed_phases: 4
-  total_plans: 4
-  completed_plans: 4
+  total_plans: 7
+  completed_plans: 0
 ---
 
 # Project State - v0.3
@@ -19,9 +19,9 @@ progress:
 
 Phase: 03 (enforcement-&-test-debt) — **COMPLETE**
 **Version:** v0.3
-**Current Phase:** 4
-**Status:** Complete (with documented blockers)
-**Next:** Phase 5: Pharmacy & Inventory Management
+**Current Phase:** 5
+**Status:** Planned and ready for execution
+**Next:** Execute 05-PLAN-01 (Backend), 05-PLAN-02 (Web data layer), 05-PLAN-03 (Frontend UI)
 
 ## Milestone Goal
 
@@ -85,7 +85,19 @@ Prepare the platform for a 2-hospital pilot in Hyderabad by delivering inpatient
 | 04-03 | LiveKit Android EAS Build and 5-Minute Stability Test | 2 | Blocked (documented) |
 | 04-04 | Evidence Archive and Runbook Updates | 3 | Complete |
 
-**Phase 04 Accomplishments:**
+### Phase 05 Plans
+
+| Plan | Name | Wave | Status |
+|------|------|------|--------|
+| 05-01 | Backend: Extend inventory service with fulfillment queue and ward requisition support | 1 | Ready |
+| 05-02 | Web server functions and data layer | 2 | Ready |
+| 05-03 | Frontend: Inventory table enhancements, pharmacy queue, alerts, and ward requisitions UI | 3 | Ready |
+
+**Phase 05 Accomplishments:**
+- UI design contract (UI-SPEC.md) created and approved
+- Pattern mapping (PATTERNS.md) completed
+- 3 executable plans created and verified by plan-checker
+- Plans cover backend fulfillment service, web data layer bridge to Encore, and frontend UI
 - Production backend replicas bumped to 2; CNPG production overlay created for 3 instances
 - Staging node-drain test executed with ~31s downtime (under 120s SLA)
 - ABDM callback security tests cover HMAC/ECDSA valid/invalid, missing signatures, malformed base64, and header precedence
@@ -100,7 +112,7 @@ Prepare the platform for a 2-hospital pilot in Hyderabad by delivering inpatient
 | 02 | Document Storage & Provider Video | Complete |
 | 03 | Enforcement & Test Debt | Complete |
 | 04 | Pilot Hardening | Complete |
-| 05 | Pharmacy & Inventory Management | Pending |
+| 05 | Pharmacy & Inventory Management | Planned |
 | 06 | Laboratory & Diagnostics Integration | Pending |
 | 07 | AI-Powered Operations & Predictive Analytics | Pending |
 | 08 | Multi-Hospital Network & Referrals | Pending |
