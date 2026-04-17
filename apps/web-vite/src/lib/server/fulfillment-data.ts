@@ -1,14 +1,10 @@
 /**
  * Server-only fulfillment data helpers for web-vite (TanStack Start).
  *
- * All queries explicitly scope data to the provided `tenantId` via
- * `.eq('tenant_id', tenantId)` to enforce tenant isolation at the
- * database query level (defense-in-depth alongside RLS).
- *
+ * Thin proxy layer that calls Encore APIs instead of Supabase.
  * This file is server-only. Do not import it in client components.
  */
 
-import { createRequestSupabaseServerClient } from "../supabase/request.server";
 import type {
   FulfillmentQueueListInput,
   FulfillmentInventoryListInput,
@@ -16,38 +12,7 @@ import type {
   TablePageInfo,
 } from "@khanect/data-layer";
 
-// ---------------------------------------------------------------------------
-// Row types (internal)
-// ---------------------------------------------------------------------------
-
-interface QueueItemRow {
-  id: string;
-  type: string | null;
-  patient_name: string | null;
-  description: string | null;
-  status: string | null;
-  priority: string | null;
-  created_at: string;
-  assigned_to: string | null;
-}
-
-interface InventoryItemRow {
-  id: string;
-  name: string | null;
-  category: string | null;
-  quantity: number | null;
-  min_quantity: number | null;
-  unit: string | null;
-  last_restocked: string | null;
-}
-
-interface AlertRow {
-  id: string;
-  title: string | null;
-  type: string | null;
-  created_at: string;
-  resolved: boolean | null;
-}
+const ENCORE_API_URL = process.env.ENCORE_API_URL || "http://localhost:4000";
 
 // ---------------------------------------------------------------------------
 // Public result types
@@ -55,13 +20,19 @@ interface AlertRow {
 
 export interface FulfillmentQueueItem {
   id: string;
-  type: "pharmacy" | "lab" | "diagnostic" | "service";
+  type: "pharmacy" | "lab" | "diagnostic" | "service" | "prescription" | "requisition";
   patient_name: string;
   description: string;
   status: "pending" | "in_progress" | "completed" | "cancelled";
   priority: "routine" | "urgent" | "stat";
   created_at: string;
   assigned_to?: string;
+  source_type?: "prescription" | "requisition";
+  ward_name?: string;
+  bed_name?: string;
+  item_name?: string;
+  sku?: string;
+  quantity?: number;
 }
 
 export interface InventoryItem {
@@ -72,12 +43,17 @@ export interface InventoryItem {
   min_quantity: number;
   unit: string;
   last_restocked?: string;
+  reorder_point?: number;
+  reorder_quantity?: number;
+  expiry_date?: string;
+  sku?: string;
+  status?: "active" | "inactive" | "discontinued";
 }
 
 export interface FulfillmentAlert {
   id: string;
   title: string;
-  type: "low_stock" | "urgent_order" | "overdue";
+  type: "low_stock" | "urgent_order" | "overdue" | "expiring_soon" | "expired";
   created_at: string;
   resolved: boolean;
 }
@@ -117,39 +93,6 @@ export interface FulfillmentAlertsResult {
 // Helper functions
 // ---------------------------------------------------------------------------
 
-function normalizeQueueType(type: string | null): FulfillmentQueueItem["type"] {
-  const validTypes: FulfillmentQueueItem["type"][] = ["pharmacy", "lab", "diagnostic", "service"];
-  return validTypes.includes(type as FulfillmentQueueItem["type"])
-    ? (type as FulfillmentQueueItem["type"])
-    : "service";
-}
-
-function normalizeQueueStatus(status: string | null): FulfillmentQueueItem["status"] {
-  const validStatuses: FulfillmentQueueItem["status"][] = [
-    "pending",
-    "in_progress",
-    "completed",
-    "cancelled",
-  ];
-  return validStatuses.includes(status as FulfillmentQueueItem["status"])
-    ? (status as FulfillmentQueueItem["status"])
-    : "pending";
-}
-
-function normalizeQueuePriority(priority: string | null): FulfillmentQueueItem["priority"] {
-  const validPriorities: FulfillmentQueueItem["priority"][] = ["routine", "urgent", "stat"];
-  return validPriorities.includes(priority as FulfillmentQueueItem["priority"])
-    ? (priority as FulfillmentQueueItem["priority"])
-    : "routine";
-}
-
-function normalizeAlertType(type: string | null): FulfillmentAlert["type"] {
-  const validTypes: FulfillmentAlert["type"][] = ["low_stock", "urgent_order", "overdue"];
-  return validTypes.includes(type as FulfillmentAlert["type"])
-    ? (type as FulfillmentAlert["type"])
-    : "overdue";
-}
-
 function pageInfo(total: number, limit: number, offset: number, returned: number): TablePageInfo {
   return {
     limit,
@@ -159,8 +102,80 @@ function pageInfo(total: number, limit: number, offset: number, returned: number
   };
 }
 
-function sortStrings(left: string, right: string, direction: "asc" | "desc") {
-  return left.localeCompare(right) * (direction === "desc" ? -1 : 1);
+async function encoreGet<T>(path: string, tenantId: string): Promise<T> {
+  const res = await fetch(`${ENCORE_API_URL}${path}`, {
+    headers: { "X-Tenant-ID": tenantId },
+  });
+  if (!res.ok) {
+    throw new Error(`Encore API error: ${res.status} ${res.statusText}`);
+  }
+  return res.json() as Promise<T>;
+}
+
+async function encorePost<T>(path: string, tenantId: string, body: unknown): Promise<T> {
+  const res = await fetch(`${ENCORE_API_URL}${path}`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "X-Tenant-ID": tenantId,
+    },
+    body: JSON.stringify(body),
+  });
+  if (!res.ok) {
+    throw new Error(`Encore API error: ${res.status} ${res.statusText}`);
+  }
+  return res.json() as Promise<T>;
+}
+
+async function encorePut<T>(path: string, tenantId: string, body: unknown): Promise<T> {
+  const res = await fetch(`${ENCORE_API_URL}${path}`, {
+    method: "PUT",
+    headers: {
+      "Content-Type": "application/json",
+      "X-Tenant-ID": tenantId,
+    },
+    body: JSON.stringify(body),
+  });
+  if (!res.ok) {
+    throw new Error(`Encore API error: ${res.status} ${res.statusText}`);
+  }
+  return res.json() as Promise<T>;
+}
+
+function mapQueueItem(item: Record<string, unknown>): FulfillmentQueueItem {
+  return {
+    id: String(item.id),
+    type: (item.type as FulfillmentQueueItem["type"]) || "service",
+    patient_name: String(item.patient_name || ""),
+    description: String(item.description || ""),
+    status: (item.status as FulfillmentQueueItem["status"]) || "pending",
+    priority: (item.priority as FulfillmentQueueItem["priority"]) || "routine",
+    created_at: String(item.created_at),
+    assigned_to: item.assigned_to ? String(item.assigned_to) : undefined,
+    source_type: item.source_type ? (String(item.source_type) as "prescription" | "requisition") : undefined,
+    ward_name: item.ward_name ? String(item.ward_name) : undefined,
+    bed_name: item.bed_name ? String(item.bed_name) : undefined,
+    item_name: item.item_name ? String(item.item_name) : undefined,
+    sku: item.sku ? String(item.sku) : undefined,
+    quantity: typeof item.quantity === "number" ? item.quantity : undefined,
+  };
+}
+
+function mapInventoryItem(item: Record<string, unknown>): InventoryItem {
+  return {
+    id: String(item.id),
+    name: String(item.name || ""),
+    category: String(item.category || ""),
+    quantity: typeof item.quantity === "number" ? item.quantity : 0,
+    min_quantity: typeof item.reorder_point === "number" ? item.reorder_point : 0,
+    unit: String(item.unit || ""),
+    last_restocked: item.last_restocked ? String(item.last_restocked) : undefined,
+    reorder_point: typeof item.reorder_point === "number" ? item.reorder_point : undefined,
+    reorder_quantity: typeof item.reorder_quantity === "number" ? item.reorder_quantity : undefined,
+    expiry_date: item.expiry_date ? String(item.expiry_date) : undefined,
+    sku: item.sku ? String(item.sku) : undefined,
+    status: item.status ? (String(item.status) as InventoryItem["status"]) : undefined,
+  };
 }
 
 // ---------------------------------------------------------------------------
@@ -172,87 +187,33 @@ export async function fetchFulfillmentBoard(tenantId: string): Promise<Fulfillme
     throw new Error("tenantId is required for fulfillment queries");
   }
 
-  const supabase = await createRequestSupabaseServerClient();
+  const [queueRes, alertsRes, completedRes] = await Promise.all([
+    encoreGet<{ data?: unknown[]; total?: number }>(`/fulfillment-queue?type=&status=pending&page=1&limit=1`, tenantId).catch(() => ({ data: [], total: 0 })),
+    encoreGet<{ data?: unknown[]; total?: number }>(`/inventory-alerts/low-stock?page=1&limit=1`, tenantId).catch(() => ({ data: [], total: 0 })),
+    encoreGet<{ data?: unknown[]; total?: number }>(`/fulfillment-queue?type=&status=completed&page=1&limit=1`, tenantId).catch(() => ({ data: [], total: 0 })),
+  ]);
+
+  const [recentQueueRes, recentAlertsRes] = await Promise.all([
+    encoreGet<{ data?: unknown[] }>(`/fulfillment-queue?type=&status=&page=1&limit=5`, tenantId).catch(() => ({ data: [] })),
+    encoreGet<{ data?: unknown[] }>(`/inventory-alerts/low-stock?page=1&limit=5`, tenantId).catch(() => ({ data: [] })),
+  ]);
+
   const warnings: string[] = [];
-
-  // Get queue count
-  const { count: queueCount, error: queueCountError } = await supabase
-    .from("fulfillment_queue")
-    .select("*", { count: "exact", head: true })
-    .eq("tenant_id", tenantId)
-    .eq("status", "pending");
-
-  if (queueCountError) warnings.push("queue count");
-
-  // Get alert count
-  const { count: alertCount, error: alertCountError } = await supabase
-    .from("fulfillment_alerts")
-    .select("*", { count: "exact", head: true })
-    .eq("tenant_id", tenantId)
-    .eq("resolved", false);
-
-  if (alertCountError) warnings.push("alert count");
-
-  // Get completed today
-  const today = new Date();
-  today.setHours(0, 0, 0, 0);
-  const { count: completedToday, error: completedError } = await supabase
-    .from("fulfillment_queue")
-    .select("*", { count: "exact", head: true })
-    .eq("tenant_id", tenantId)
-    .eq("status", "completed")
-    .gte("updated_at", today.toISOString());
-
-  if (completedError) warnings.push("completed count");
-
-  // Get recent queue items
-  const { data: queueData, error: queueError } = await supabase
-    .from("fulfillment_queue")
-    .select("id, type, patient_name, description, status, priority, created_at, assigned_to")
-    .eq("tenant_id", tenantId)
-    .order("created_at", { ascending: false })
-    .limit(5);
-
-  if (queueError) warnings.push("recent queue");
-
-  // Get recent alerts
-  const { data: alertsData, error: alertsError } = await supabase
-    .from("fulfillment_alerts")
-    .select("id, title, type, created_at, resolved")
-    .eq("tenant_id", tenantId)
-    .eq("resolved", false)
-    .order("created_at", { ascending: false })
-    .limit(5);
-
-  if (alertsError) warnings.push("recent alerts");
-
-  const recentQueue: FulfillmentQueueItem[] = ((queueData ?? []) as QueueItemRow[]).map((row) => ({
-    id: row.id,
-    type: normalizeQueueType(row.type),
-    patient_name: row.patient_name ?? "",
-    description: row.description ?? "",
-    status: normalizeQueueStatus(row.status),
-    priority: normalizeQueuePriority(row.priority),
-    created_at: row.created_at,
-    assigned_to: row.assigned_to ?? undefined,
-  }));
-
-  const recentAlerts: FulfillmentAlert[] = ((alertsData ?? []) as AlertRow[]).map((row) => ({
-    id: row.id,
-    title: row.title ?? "",
-    type: normalizeAlertType(row.type),
-    created_at: row.created_at,
-    resolved: row.resolved ?? false,
-  }));
 
   return {
     stats: {
-      queue_count: queueCount ?? 0,
-      alert_count: alertCount ?? 0,
-      completed_today: completedToday ?? 0,
+      queue_count: queueRes.total ?? 0,
+      alert_count: alertsRes.total ?? 0,
+      completed_today: completedRes.total ?? 0,
     },
-    recent_queue: recentQueue,
-    recent_alerts: recentAlerts,
+    recent_queue: (recentQueueRes.data ?? []).map((i) => mapQueueItem(i as Record<string, unknown>)),
+    recent_alerts: (recentAlertsRes.data ?? []).map((i) => mapInventoryItem(i as Record<string, unknown>)).map((inv) => ({
+      id: inv.id,
+      title: `${inv.name} is low stock`,
+      type: "low_stock" as const,
+      created_at: new Date().toISOString(),
+      resolved: false,
+    })),
     warning: warnings.length > 0 ? "Some board data could not be loaded." : undefined,
   };
 }
@@ -269,37 +230,18 @@ export async function fetchFulfillmentQueue(
     throw new Error("tenantId is required for fulfillment queue");
   }
 
-  const supabase = await createRequestSupabaseServerClient();
   const limit = input.limit ?? 100;
   const offset = input.offset ?? 0;
   const search = input.search?.trim().toLowerCase() ?? "";
-  const sortBy = input.sortBy ?? "createdAt";
-  const sortDirection = input.sortDirection ?? "desc";
 
-  const { data, error } = await supabase
-    .from("fulfillment_queue")
-    .select("id, type, patient_name, description, status, priority, created_at, assigned_to")
-    .eq("tenant_id", tenantId)
-    .limit(500);
+  const res = await encoreGet<{ data?: unknown[]; total?: number }>(
+    `/fulfillment-queue?type=&status=&page=1&limit=500`,
+    tenantId,
+  );
 
-  if (error) {
-    return {
-      items: [],
-      pageInfo: pageInfo(0, limit, offset, 0),
-      warning: `Queue data could not be loaded: ${error.message}`,
-    };
-  }
-
-  const items: FulfillmentQueueItem[] = ((data ?? []) as QueueItemRow[]).map((row) => ({
-    id: row.id,
-    type: normalizeQueueType(row.type),
-    patient_name: row.patient_name ?? "",
-    description: row.description ?? "",
-    status: normalizeQueueStatus(row.status),
-    priority: normalizeQueuePriority(row.priority),
-    created_at: row.created_at,
-    assigned_to: row.assigned_to ?? undefined,
-  }));
+  const items: FulfillmentQueueItem[] = (res.data ?? []).map((i) =>
+    mapQueueItem(i as Record<string, unknown>),
+  );
 
   const filteredItems = search
     ? items.filter((item) =>
@@ -309,31 +251,11 @@ export async function fetchFulfillmentQueue(
       )
     : items;
 
-  const sortedItems = [...filteredItems].sort((a, b) => {
-    const left =
-      sortBy === "priority"
-        ? a.priority
-        : sortBy === "status"
-          ? a.status
-          : sortBy === "patientName"
-            ? a.patient_name
-            : a.created_at;
-    const right =
-      sortBy === "priority"
-        ? b.priority
-        : sortBy === "status"
-          ? b.status
-          : sortBy === "patientName"
-            ? b.patient_name
-            : b.created_at;
-    return sortStrings(left, right, sortDirection);
-  });
-
-  const pagedItems = sortedItems.slice(offset, offset + limit);
+  const pagedItems = filteredItems.slice(offset, offset + limit);
 
   return {
     items: pagedItems,
-    pageInfo: pageInfo(sortedItems.length, limit, offset, pagedItems.length),
+    pageInfo: pageInfo(filteredItems.length, limit, offset, pagedItems.length),
   };
 }
 
@@ -349,36 +271,18 @@ export async function fetchFulfillmentInventory(
     throw new Error("tenantId is required for fulfillment inventory");
   }
 
-  const supabase = await createRequestSupabaseServerClient();
   const limit = input.limit ?? 200;
   const offset = input.offset ?? 0;
   const search = input.search?.trim().toLowerCase() ?? "";
-  const sortBy = input.sortBy ?? "name";
-  const sortDirection = input.sortDirection ?? "asc";
 
-  const { data, error } = await supabase
-    .from("inventory_items")
-    .select("id, name, category, quantity, min_quantity, unit, last_restocked")
-    .eq("tenant_id", tenantId)
-    .limit(500);
+  const res = await encoreGet<{ data?: unknown[]; total?: number }>(
+    `/inventory?category=&location=&query=&page=1&limit=500`,
+    tenantId,
+  );
 
-  if (error) {
-    return {
-      items: [],
-      pageInfo: pageInfo(0, limit, offset, 0),
-      warning: `Inventory data could not be loaded: ${error.message}`,
-    };
-  }
-
-  const items: InventoryItem[] = ((data ?? []) as InventoryItemRow[]).map((row) => ({
-    id: row.id,
-    name: row.name ?? "",
-    category: row.category ?? "",
-    quantity: row.quantity ?? 0,
-    min_quantity: row.min_quantity ?? 0,
-    unit: row.unit ?? "",
-    last_restocked: row.last_restocked ?? undefined,
-  }));
+  const items: InventoryItem[] = (res.data ?? []).map((i) =>
+    mapInventoryItem(i as Record<string, unknown>),
+  );
 
   const filteredItems = search
     ? items.filter((item) =>
@@ -388,31 +292,11 @@ export async function fetchFulfillmentInventory(
       )
     : items;
 
-  const sortedItems = [...filteredItems].sort((a, b) => {
-    const left =
-      sortBy === "category"
-        ? a.category
-        : sortBy === "quantity"
-          ? String(a.quantity)
-          : sortBy === "lastRestocked"
-            ? (a.last_restocked ?? "")
-            : a.name;
-    const right =
-      sortBy === "category"
-        ? b.category
-        : sortBy === "quantity"
-          ? String(b.quantity)
-          : sortBy === "lastRestocked"
-            ? (b.last_restocked ?? "")
-            : b.name;
-    return sortStrings(left, right, sortDirection);
-  });
-
-  const pagedItems = sortedItems.slice(offset, offset + limit);
+  const pagedItems = filteredItems.slice(offset, offset + limit);
 
   return {
     items: pagedItems,
-    pageInfo: pageInfo(sortedItems.length, limit, offset, pagedItems.length),
+    pageInfo: pageInfo(filteredItems.length, limit, offset, pagedItems.length),
   };
 }
 
@@ -428,56 +312,132 @@ export async function fetchFulfillmentAlerts(
     throw new Error("tenantId is required for fulfillment alerts");
   }
 
-  const supabase = await createRequestSupabaseServerClient();
   const limit = input.limit ?? 50;
   const offset = input.offset ?? 0;
   const search = input.search?.trim().toLowerCase() ?? "";
-  const sortBy = input.sortBy ?? "createdAt";
-  const sortDirection = input.sortDirection ?? "desc";
 
-  const { data, error } = await supabase
-    .from("fulfillment_alerts")
-    .select("id, title, type, created_at, resolved")
-    .eq("tenant_id", tenantId)
-    .eq("resolved", false)
-    .limit(500);
+  const [lowStockRes, expiringRes] = await Promise.all([
+    encoreGet<{ data?: unknown[]; total?: number }>(`/inventory-alerts/low-stock?page=1&limit=500`, tenantId).catch(() => ({ data: [], total: 0 })),
+    encoreGet<{ data?: unknown[]; total?: number }>(`/inventory-alerts/expiring?days=30&page=1&limit=500`, tenantId).catch(() => ({ data: [], total: 0 })),
+  ]);
 
-  if (error) {
-    return {
-      items: [],
-      pageInfo: pageInfo(0, limit, offset, 0),
-      warning: `Alerts data could not be loaded: ${error.message}`,
-    };
-  }
+  let alerts: FulfillmentAlert[] = [];
 
-  const items: FulfillmentAlert[] = ((data ?? []) as AlertRow[]).map((row) => ({
-    id: row.id,
-    title: row.title ?? "",
-    type: normalizeAlertType(row.type),
-    created_at: row.created_at,
-    resolved: row.resolved ?? false,
-  }));
+  (lowStockRes.data ?? []).forEach((i) => {
+    const inv = mapInventoryItem(i as Record<string, unknown>);
+    alerts.push({
+      id: `low-${inv.id}`,
+      title: `${inv.name} is low stock`,
+      type: "low_stock",
+      created_at: new Date().toISOString(),
+      resolved: false,
+    });
+  });
+
+  (expiringRes.data ?? []).forEach((i) => {
+    const inv = mapInventoryItem(i as Record<string, unknown>);
+    const days = inv.expiry_date
+      ? Math.ceil((new Date(inv.expiry_date).getTime() - Date.now()) / (1000 * 60 * 60 * 24))
+      : 0;
+    alerts.push({
+      id: `exp-${inv.id}`,
+      title: `${inv.name} ${days < 0 ? "expired" : "expiring soon"}`,
+      type: days < 0 ? "expired" : "expiring_soon",
+      created_at: new Date().toISOString(),
+      resolved: false,
+    });
+  });
 
   const filteredItems = search
-    ? items.filter((item) =>
+    ? alerts.filter((item) =>
         [item.title, item.type, String(item.resolved)]
           .map((value) => value.toLowerCase())
           .some((value) => value.includes(search)),
       )
-    : items;
+    : alerts;
 
-  const sortedItems = [...filteredItems].sort((a, b) => {
-    const left =
-      sortBy === "type" ? a.type : sortBy === "resolved" ? String(a.resolved) : a.created_at;
-    const right =
-      sortBy === "type" ? b.type : sortBy === "resolved" ? String(b.resolved) : b.created_at;
-    return sortStrings(left, right, sortDirection);
-  });
-
-  const pagedItems = sortedItems.slice(offset, offset + limit);
+  const pagedItems = filteredItems.slice(offset, offset + limit);
 
   return {
     items: pagedItems,
-    pageInfo: pageInfo(sortedItems.length, limit, offset, pagedItems.length),
+    pageInfo: pageInfo(filteredItems.length, limit, offset, pagedItems.length),
   };
+}
+
+// ---------------------------------------------------------------------------
+// New proxy functions
+// ---------------------------------------------------------------------------
+
+export async function fetchExpiringItems(
+  tenantId: string,
+  input: FulfillmentInventoryListInput = {},
+): Promise<FulfillmentInventoryResult> {
+  if (!tenantId) {
+    throw new Error("tenantId is required for expiring items");
+  }
+
+  const limit = input.limit ?? 200;
+  const offset = input.offset ?? 0;
+  const page = Math.floor(offset / limit) + 1;
+
+  const res = await encoreGet<{ data?: unknown[]; total?: number }>(
+    `/inventory-alerts/expiring?days=30&page=${page}&limit=${limit}`,
+    tenantId,
+  );
+
+  const items: InventoryItem[] = (res.data ?? []).map((i) =>
+    mapInventoryItem(i as Record<string, unknown>),
+  );
+
+  return {
+    items,
+    pageInfo: pageInfo(res.total ?? 0, limit, offset, items.length),
+  };
+}
+
+export async function acknowledgeAlert(
+  tenantId: string,
+  id: string,
+  status: "acknowledged" | "ordered",
+): Promise<void> {
+  if (!tenantId) {
+    throw new Error("tenantId is required");
+  }
+  await encorePut(`/inventory-alerts/${id}/acknowledge`, tenantId, { status });
+}
+
+export async function createQueueItem(
+  tenantId: string,
+  input: Record<string, unknown>,
+): Promise<FulfillmentQueueItem> {
+  if (!tenantId) {
+    throw new Error("tenantId is required");
+  }
+  const res = await encorePost<{ data?: unknown } & Record<string, unknown>>("/fulfillment-queue", tenantId, input);
+  return mapQueueItem(res);
+}
+
+export async function updateQueueItemStatus(
+  tenantId: string,
+  id: string,
+  status: string,
+): Promise<void> {
+  if (!tenantId) {
+    throw new Error("tenantId is required");
+  }
+  await encorePut(`/fulfillment-queue/${id}/status`, tenantId, { status });
+}
+
+export async function adjustStock(
+  tenantId: string,
+  input: { id: string; newQuantity: number; reason: string; notes?: string },
+): Promise<void> {
+  if (!tenantId) {
+    throw new Error("tenantId is required");
+  }
+  await encorePost(`/inventory/${input.id}/adjust`, tenantId, {
+    new_quantity: input.newQuantity,
+    reason: input.reason,
+    notes: input.notes,
+  });
 }

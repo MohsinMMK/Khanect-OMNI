@@ -685,6 +685,143 @@ type ReorderCheckResult struct {
 	Items           []ReorderAlert `json:"items"`
 }
 
+// GetExpiringItems returns inventory items expiring within a given number of days.
+//
+//encore:api method=GET path=/inventory-alerts/expiring
+func (s *Service) GetExpiringItems(ctx context.Context, criteria *ExpiringItemsCriteria) (*InventoryListResponse, error) {
+	tenantID, err := requireTenant(ctx)
+	if err != nil {
+		return nil, err
+	}
+
+	if criteria == nil {
+		criteria = &ExpiringItemsCriteria{Days: 30, Page: 1, Limit: 50}
+	}
+	if criteria.Days <= 0 {
+		criteria.Days = 30
+	}
+	if criteria.Limit <= 0 || criteria.Limit > 200 {
+		criteria.Limit = 50
+	}
+	if criteria.Page <= 0 {
+		criteria.Page = 1
+	}
+	offset := (criteria.Page - 1) * criteria.Limit
+
+	query := `
+		SELECT id, tenant_id, name, sku, category, description, quantity, unit,
+			reorder_point, reorder_quantity, location, status, unit_cost,
+			supplier_id, supplier_name, expiry_date::text, batch_number, is_active,
+			created_at, updated_at, created_by, updated_by
+		FROM inventory
+		WHERE tenant_id = $1 AND is_active = true
+			AND expiry_date IS NOT NULL
+			AND expiry_date <= CURRENT_DATE + INTERVAL '1 day' * $2
+		ORDER BY expiry_date ASC, name ASC
+		LIMIT $3 OFFSET $4
+	`
+
+	rows, err := s.db.Query(ctx, query, tenantID, criteria.Days, criteria.Limit, offset)
+	if err != nil {
+		return nil, fmt.Errorf("failed to list expiring items: %w", err)
+	}
+	defer rows.Close()
+
+	var items []InventoryItem
+	for rows.Next() {
+		var i InventoryItem
+		err := rows.Scan(
+			&i.ID, &i.TenantID, &i.Name, &i.SKU, &i.Category, &i.Description,
+			&i.Quantity, &i.Unit, &i.ReorderPoint, &i.ReorderQuantity,
+			&i.Location, &i.Status, &i.UnitCost, &i.SupplierID, &i.SupplierName,
+			&i.ExpiryDate, &i.BatchNumber, &i.IsActive,
+			&i.CreatedAt, &i.UpdatedAt, &i.CreatedBy, &i.UpdatedBy,
+		)
+		if err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+
+	var total int
+	err = s.db.QueryRow(ctx,
+		"SELECT COUNT(*) FROM inventory WHERE tenant_id = $1 AND is_active = true AND expiry_date IS NOT NULL AND expiry_date <= CURRENT_DATE + INTERVAL '1 day' * $2",
+		tenantID, criteria.Days).Scan(&total)
+	if err != nil {
+		return nil, err
+	}
+
+	totalPages := total / criteria.Limit
+	if total%criteria.Limit > 0 {
+		totalPages++
+	}
+
+	return &InventoryListResponse{
+		Data:       items,
+		Total:      total,
+		Page:       criteria.Page,
+		Limit:      criteria.Limit,
+		TotalPages: totalPages,
+	}, nil
+}
+
+// AcknowledgeReorderAlert marks a reorder alert as acknowledged or ordered.
+//
+//encore:api method=PUT path=/inventory-alerts/:id/acknowledge
+func (s *Service) AcknowledgeReorderAlert(ctx context.Context, id string, req *AcknowledgeReorderRequest) (*ReorderAlert, error) {
+	alertID, err := uuid.Parse(id)
+	if err != nil {
+		return nil, &errs.Error{Code: errs.InvalidArgument, Message: "invalid alert ID"}
+	}
+
+	tenantID, err := requireTenant(ctx)
+	if err != nil {
+		return nil, err
+	}
+
+	if req.Status != "acknowledged" && req.Status != "ordered" {
+		return nil, &errs.Error{Code: errs.InvalidArgument, Message: "status must be acknowledged or ordered"}
+	}
+
+	var alert ReorderAlert
+	err = s.db.QueryRow(ctx, `
+		SELECT id, tenant_id, inventory_id, item_name, sku, current_quantity,
+			reorder_point, suggested_order_quantity, status, created_at,
+			acknowledged_at, acknowledged_by
+		FROM reorder_alerts
+		WHERE id = $1 AND tenant_id = $2
+	`, alertID, tenantID).Scan(
+		&alert.ID, &alert.TenantID, &alert.InventoryID, &alert.ItemName, &alert.SKU,
+		&alert.CurrentQuantity, &alert.ReorderPoint, &alert.SuggestedOrder, &alert.Status, &alert.CreatedAt,
+		&alert.AcknowledgedAt, &alert.AcknowledgedBy,
+	)
+	if err != nil {
+		if err == sql.ErrNoRows {
+			return nil, &errs.Error{Code: errs.NotFound, Message: "alert not found"}
+		}
+		return nil, err
+	}
+
+	old := alert
+	now := time.Now()
+	userID := getUserID(ctx)
+
+	_, err = s.db.Exec(ctx,
+		"UPDATE reorder_alerts SET status = $1, acknowledged_at = $2, acknowledged_by = $3 WHERE id = $4 AND tenant_id = $5",
+		req.Status, now, userID, alertID, tenantID,
+	)
+	if err != nil {
+		return nil, fmt.Errorf("failed to acknowledge alert: %w", err)
+	}
+
+	alert.Status = req.Status
+	alert.AcknowledgedAt = &now
+	alert.AcknowledgedBy = &userID
+
+	s.auditLog(ctx, "REORDER_ALERT_ACKNOWLEDGED", "reorder_alert", alertID, &old, &alert)
+	return &alert, nil
+}
+
 // Helper functions
 
 func (s *Service) getByID(ctx context.Context, tenantID, itemID uuid.UUID) (*InventoryItem, error) {

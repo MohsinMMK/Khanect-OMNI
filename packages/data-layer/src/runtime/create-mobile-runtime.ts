@@ -660,6 +660,21 @@ export function createMobileRuntime(deps: MobileRuntimeDeps): DataLayerRuntime {
       async listAlerts() {
         return { items: [], pageInfo: emptyPageInfo() }
       },
+      async listExpiringItems() {
+        return { items: [], pageInfo: emptyPageInfo() }
+      },
+      async adjustStock() {
+        return { success: false }
+      },
+      async createQueueItem() {
+        throw new Error('fulfillment.createQueueItem not supported on mobile runtime')
+      },
+      async updateQueueItemStatus() {
+        return { success: false }
+      },
+      async acknowledgeAlert() {
+        return { success: false }
+      },
     },
 
     facilities: {

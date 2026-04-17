@@ -2,13 +2,14 @@
 
 import { useForm } from "@tanstack/react-form";
 import { Button, Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, Input, Label, NativeSelect } from "@khanect/ui";
-import { usePrescribeMedicationMutation, type DataLayerRuntime } from "@khanect/data-layer";
+import { usePrescribeMedicationMutation, useCreateQueueItemMutation, type DataLayerRuntime } from "@khanect/data-layer";
 import { toast } from "sonner";
 
 interface Props { open: boolean; onOpenChange: (o: boolean) => void; patientId: string; runtime: DataLayerRuntime; }
 
 export function PrescribeMedicationDialog({ open, onOpenChange, patientId, runtime }: Props) {
   const mutation = usePrescribeMedicationMutation(runtime, patientId);
+  const createQueueItemMutation = useCreateQueueItemMutation(runtime);
   const form = useForm({
     defaultValues: { name: "", dosage: "", frequency: "", route: "Oral" as const, durationDays: "", instructions: "" },
     onSubmit: async ({ value }) => {
@@ -16,7 +17,20 @@ export function PrescribeMedicationDialog({ open, onOpenChange, patientId, runti
       mutation.mutate(
         { patientId, name: value.name.trim(), dosage: value.dosage.trim() || undefined, frequency: value.frequency.trim() || undefined, route: value.route as "Oral", durationDays: value.durationDays ? Number(value.durationDays) : undefined, instructions: value.instructions.trim() || undefined },
         {
-          onSuccess: () => { toast.success("Medication prescribed"); form.reset(); onOpenChange(false); },
+          onSuccess: () => {
+            toast.success("Medication prescribed");
+            toast.info("Prescription added to pharmacy queue.");
+            createQueueItemMutation.mutate({
+              type: "prescription",
+              priority: "routine",
+              patientId,
+              itemName: value.name.trim(),
+              quantity: 1,
+              notes: value.instructions || undefined,
+            });
+            form.reset();
+            onOpenChange(false);
+          },
           onError: () => toast.error("Failed to prescribe medication"),
         },
       );

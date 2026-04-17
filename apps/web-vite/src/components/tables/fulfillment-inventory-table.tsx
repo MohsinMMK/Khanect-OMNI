@@ -35,6 +35,8 @@ import {
 import { Button } from "@khanect/ui";
 import { Input } from "@khanect/ui";
 import { Badge } from "@khanect/ui";
+import { AdjustStockDialog } from "../fulfillment/AdjustStockDialog";
+import { differenceInDays, parseISO } from "date-fns";
 
 const webRuntime = createWebRuntime();
 const DEFAULT_PAGE_SIZE = 25;
@@ -51,7 +53,16 @@ function resolveUpdater<T>(updater: Updater<T>, previous: T): T {
 }
 
 function isLowStock(item: InventoryItem) {
-  return item.quantity <= item.min_quantity;
+  const threshold = item.reorder_point ?? item.min_quantity ?? 0;
+  return item.quantity <= threshold;
+}
+
+function expiryBadge(item: InventoryItem) {
+  if (!item.expiry_date) return <Badge variant="outline">—</Badge>;
+  const days = differenceInDays(parseISO(item.expiry_date), new Date());
+  if (days < 0) return <Badge className="bg-destructive/10 text-destructive border border-destructive/20">Expired</Badge>;
+  if (days <= 30) return <Badge className="bg-info/10 text-info border border-info/20">Expiring soon</Badge>;
+  return <Badge className="bg-success/10 text-success border border-success/20">{days} days</Badge>;
 }
 
 function formatDate(value?: string) {
@@ -73,6 +84,8 @@ export function FulfillmentInventoryTable() {
   });
   const [lowStockOnly, setLowStockOnly] = React.useState(false);
   const [expandedId, setExpandedId] = React.useState<string | null>(null);
+  const [adjustOpen, setAdjustOpen] = React.useState(false);
+  const [adjustItem, setAdjustItem] = React.useState<InventoryItem | null>(null);
   const scrollRef = React.useRef<HTMLDivElement | null>(null);
   const sessionQuery = useTenantSessionQuery(webRuntime);
   const tenantId = sessionQuery.data?.tenantId ?? "";
@@ -172,6 +185,27 @@ export function FulfillmentInventoryTable() {
           </button>
         ),
         cell: ({ row }) => formatDate(row.original.last_restocked),
+      },
+      {
+        id: "expiry",
+        header: "Expiry",
+        cell: ({ row }) => expiryBadge(row.original),
+      },
+      {
+        id: "actions",
+        header: "",
+        cell: ({ row }) => (
+          <Button
+            size="sm"
+            variant="outline"
+            onClick={() => {
+              setAdjustItem(row.original);
+              setAdjustOpen(true);
+            }}
+          >
+            Adjust stock
+          </Button>
+        ),
       },
     ],
     [],
@@ -441,6 +475,15 @@ export function FulfillmentInventoryTable() {
           })
         )}
       </div>
+      <AdjustStockDialog
+        open={adjustOpen}
+        onOpenChange={setAdjustOpen}
+        item={adjustItem}
+        runtime={webRuntime}
+        onSuccess={() => {
+          /* invalidate query if needed */
+        }}
+      />
     </div>
   );
 }

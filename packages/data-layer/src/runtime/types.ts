@@ -35,6 +35,10 @@ import type {
   FulfillmentQueueResult,
   FulfillmentInventoryResult,
   FulfillmentAlertsResult,
+  AdjustStockInput,
+  CreateQueueItemInput,
+  UpdateQueueItemStatusInput,
+  AcknowledgeAlertInput,
 } from '../contracts/fulfillment.js'
 import type {
   FacilitiesJob,
@@ -168,6 +172,11 @@ export interface DataLayerRuntime {
     listQueue: (tenantId: string, input?: import('../contracts/fulfillment.js').FulfillmentQueueListInput) => Promise<FulfillmentQueueResult>
     listInventory: (tenantId: string, input?: import('../contracts/fulfillment.js').FulfillmentInventoryListInput) => Promise<FulfillmentInventoryResult>
     listAlerts: (tenantId: string, input?: import('../contracts/fulfillment.js').FulfillmentAlertListInput) => Promise<FulfillmentAlertsResult>
+    adjustStock: (input: AdjustStockInput) => Promise<{ success: boolean }>
+    createQueueItem: (input: CreateQueueItemInput) => Promise<import('../contracts/fulfillment.js').FulfillmentQueueItem>
+    updateQueueItemStatus: (input: UpdateQueueItemStatusInput) => Promise<{ success: boolean }>
+    acknowledgeAlert: (input: AcknowledgeAlertInput) => Promise<{ success: boolean }>
+    listExpiringItems: (tenantId: string, input?: import('../contracts/fulfillment.js').FulfillmentInventoryListInput) => Promise<FulfillmentInventoryResult>
   }
   facilities: {
     listJobs: (input?: FacilitiesJobListInput) => Promise<FacilitiesJobListResult>

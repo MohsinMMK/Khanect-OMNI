@@ -41,6 +41,10 @@ import type {
   FulfillmentQueueListInput,
   FulfillmentInventoryListInput,
   FulfillmentAlertListInput,
+  AdjustStockInput,
+  CreateQueueItemInput,
+  UpdateQueueItemStatusInput,
+  AcknowledgeAlertInput,
   TaskListInput,
   AlertsListInput,
   PatientDocument,
@@ -92,6 +96,11 @@ import {
   listFulfillmentQueueServerFn,
   listFulfillmentInventoryServerFn,
   listFulfillmentAlertsServerFn,
+  listExpiringItemsServerFn,
+  createQueueItemServerFn,
+  updateQueueItemStatusServerFn,
+  acknowledgeAlertServerFn,
+  adjustStockServerFn,
 } from "../server-fns/fulfillment";
 import { queryAiServerFn, streamAiServerFn } from "../server-fns/ai";
 import {
@@ -328,6 +337,22 @@ export function createWebRuntime(): DataLayerRuntime {
       },
       async listAlerts(_tenantId: string, input: FulfillmentAlertListInput = {}) {
         return listFulfillmentAlertsServerFn({ data: input });
+      },
+      async listExpiringItems(_tenantId: string, input: FulfillmentInventoryListInput = {}) {
+        return listExpiringItemsServerFn({ data: input });
+      },
+      async adjustStock(input: AdjustStockInput) {
+        return adjustStockServerFn({ data: input });
+      },
+      async createQueueItem(input: CreateQueueItemInput) {
+        const result = await createQueueItemServerFn({ data: input });
+        return result as import("@khanect/data-layer").FulfillmentQueueItem;
+      },
+      async updateQueueItemStatus(input: UpdateQueueItemStatusInput) {
+        return updateQueueItemStatusServerFn({ data: input });
+      },
+      async acknowledgeAlert(input: AcknowledgeAlertInput) {
+        return acknowledgeAlertServerFn({ data: input });
       },
     },
     tasks: {

@@ -12,6 +12,10 @@ import {
   FulfillmentQueueListInputSchema,
   FulfillmentInventoryListInputSchema,
   FulfillmentAlertListInputSchema,
+  AdjustStockInputSchema,
+  CreateQueueItemInputSchema,
+  UpdateQueueItemStatusInputSchema,
+  AcknowledgeAlertInputSchema,
   type FulfillmentBoardResult,
   type FulfillmentQueueResult,
   type FulfillmentInventoryResult,
@@ -26,6 +30,11 @@ import {
   fetchFulfillmentQueue,
   fetchFulfillmentInventory,
   fetchFulfillmentAlerts,
+  fetchExpiringItems,
+  createQueueItem,
+  updateQueueItemStatus,
+  acknowledgeAlert,
+  adjustStock,
 } from "../server/fulfillment-data";
 
 // ============================================================================
@@ -79,6 +88,49 @@ export const listFulfillmentAlertsServerFn = createServerFn({ method: "GET" })
     return fetchFulfillmentAlerts(ctx.tenantId, data);
   });
 
+export const listExpiringItemsServerFn = createServerFn({ method: "GET" })
+  .middleware([jwtInterceptorMiddleware, tenantFunctionMiddleware])
+  .inputValidator((input: unknown) => v.parse(FulfillmentInventoryListInputSchema, input))
+  .handler(async ({ context, data }): Promise<FulfillmentInventoryResult> => {
+    const ctx = context as TenantFunctionContext;
+    return fetchExpiringItems(ctx.tenantId, data);
+  });
+
+export const createQueueItemServerFn = createServerFn({ method: "POST" })
+  .middleware([jwtInterceptorMiddleware, tenantFunctionMiddleware])
+  .inputValidator((input: unknown) => v.parse(CreateQueueItemInputSchema, input))
+  .handler(async ({ context, data }): Promise<import("@khanect/data-layer").FulfillmentQueueItem> => {
+    const ctx = context as TenantFunctionContext;
+    return createQueueItem(ctx.tenantId, data as Record<string, unknown>);
+  });
+
+export const updateQueueItemStatusServerFn = createServerFn({ method: "POST" })
+  .middleware([jwtInterceptorMiddleware, tenantFunctionMiddleware])
+  .inputValidator((input: unknown) => v.parse(UpdateQueueItemStatusInputSchema, input))
+  .handler(async ({ context, data }): Promise<{ success: boolean }> => {
+    const ctx = context as TenantFunctionContext;
+    await updateQueueItemStatus(ctx.tenantId, data.id, data.status);
+    return { success: true };
+  });
+
+export const acknowledgeAlertServerFn = createServerFn({ method: "POST" })
+  .middleware([jwtInterceptorMiddleware, tenantFunctionMiddleware])
+  .inputValidator((input: unknown) => v.parse(AcknowledgeAlertInputSchema, input))
+  .handler(async ({ context, data }): Promise<{ success: boolean }> => {
+    const ctx = context as TenantFunctionContext;
+    await acknowledgeAlert(ctx.tenantId, data.id, data.status);
+    return { success: true };
+  });
+
+export const adjustStockServerFn = createServerFn({ method: "POST" })
+  .middleware([jwtInterceptorMiddleware, tenantFunctionMiddleware])
+  .inputValidator((input: unknown) => v.parse(AdjustStockInputSchema, input))
+  .handler(async ({ context, data }): Promise<{ success: boolean }> => {
+    const ctx = context as TenantFunctionContext;
+    await adjustStock(ctx.tenantId, data);
+    return { success: true };
+  });
+
 // ============================================================================
 // Query Options (colocated with server functions)
 // ============================================================================
@@ -107,5 +159,12 @@ export const fulfillmentAlertsQueryOptions = (input: FulfillmentAlertListInput =
   queryOptions({
     queryKey: ["fulfillment", "alerts", input],
     queryFn: () => listFulfillmentAlertsServerFn({ data: input }),
+    staleTime: 30_000,
+  });
+
+export const fulfillmentExpiringItemsQueryOptions = (input: FulfillmentInventoryListInput = {}) =>
+  queryOptions({
+    queryKey: ["fulfillment", "expiring", input],
+    queryFn: () => listExpiringItemsServerFn({ data: input }),
     staleTime: 30_000,
   });

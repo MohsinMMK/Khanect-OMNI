@@ -5,7 +5,7 @@
  * the injected `DataLayerRuntime` so the same builders work on web and mobile.
  */
 
-import { queryOptions } from '@tanstack/react-query'
+import { queryOptions, mutationOptions } from '@tanstack/react-query'
 import { fulfillmentKeys } from '../query/keys.js'
 import type { DataLayerRuntime } from '../runtime/types.js'
 import type {
@@ -67,5 +67,41 @@ export function fulfillmentAlertsQueryOptions(
     queryKey: fulfillmentKeys.alerts(tenantId, input),
     queryFn: () => runtime.fulfillment.listAlerts(tenantId, input),
     staleTime: 30_000,
+  })
+}
+
+export function fulfillmentExpiringItemsQueryOptions(
+  runtime: DataLayerRuntime,
+  tenantId: string,
+  input: FulfillmentInventoryListInput = {},
+) {
+  return queryOptions({
+    queryKey: fulfillmentKeys.expiring(tenantId, input),
+    queryFn: () => runtime.fulfillment.listExpiringItems(tenantId, input),
+    staleTime: 30_000,
+  })
+}
+
+export function adjustStockMutationOptions(runtime: DataLayerRuntime) {
+  return mutationOptions({
+    mutationFn: (input: import('../contracts/fulfillment.js').AdjustStockInput) => runtime.fulfillment.adjustStock(input),
+  })
+}
+
+export function createQueueItemMutationOptions(runtime: DataLayerRuntime) {
+  return mutationOptions({
+    mutationFn: (input: import('../contracts/fulfillment.js').CreateQueueItemInput) => runtime.fulfillment.createQueueItem(input),
+  })
+}
+
+export function updateQueueItemStatusMutationOptions(runtime: DataLayerRuntime) {
+  return mutationOptions({
+    mutationFn: (input: import('../contracts/fulfillment.js').UpdateQueueItemStatusInput) => runtime.fulfillment.updateQueueItemStatus(input),
+  })
+}
+
+export function acknowledgeAlertMutationOptions(runtime: DataLayerRuntime) {
+  return mutationOptions({
+    mutationFn: (input: import('../contracts/fulfillment.js').AcknowledgeAlertInput) => runtime.fulfillment.acknowledgeAlert(input),
   })
 }

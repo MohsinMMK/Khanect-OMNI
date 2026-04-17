@@ -268,6 +268,12 @@ type AcknowledgeReorderRequest struct {
 	Status string `json:"status"` // acknowledged, ordered
 }
 
+type ExpiringItemsCriteria struct {
+	Days   int `json:"days"`
+	Page   int `json:"page"`
+	Limit  int `json:"limit"`
+}
+
 // ---- Category Types ----
 
 type InventoryCategory struct {

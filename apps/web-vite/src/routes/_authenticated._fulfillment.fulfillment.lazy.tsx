@@ -153,6 +153,9 @@ function typeIconBg(type: FulfillmentQueueItem["type"]): string {
     case "lab":        return "bg-warning/10 text-warning";
     case "diagnostic": return "bg-secondary text-secondary-foreground";
     case "service":    return "bg-muted text-muted-foreground";
+    case "prescription": return "bg-primary/10 text-primary";
+    case "requisition":  return "bg-secondary text-secondary-foreground";
+    default:             return "bg-muted text-muted-foreground";
   }
 }
 
@@ -170,6 +173,9 @@ function TypeIcon({ type, className }: { type: FulfillmentQueueItem["type"]; cla
     case "lab":        return <Drop className={className} />;
     case "diagnostic": return <Stethoscope className={className} />;
     case "service":    return <Wrench className={className} />;
+    case "prescription": return <Package className={className} />;
+    case "requisition":  return <Wrench className={className} />;
+    default:             return <Wrench className={className} />;
   }
 }
 
@@ -192,15 +198,20 @@ function alertTypeLabel(type: FulfillmentAlert["type"]): string {
     case "low_stock":    return "Low Stock";
     case "urgent_order": return "Urgent Order";
     case "overdue":      return "Overdue";
+    case "expiring_soon": return "Expiring Soon";
+    case "expired":       return "Expired";
+    default:              return "Alert";
   }
 }
 
-const TYPE_LABELS: Record<TypeFilter, string> = {
+const TYPE_LABELS: Record<FulfillmentQueueItem["type"] | "all", string> = {
   all:        "All",
   pharmacy:   "Pharmacy",
   lab:        "Lab",
   diagnostic: "Diagnostic",
   service:    "Service",
+  prescription: "Prescription",
+  requisition:  "Requisition",
 };
 
 // ---------------------------------------------------------------------------

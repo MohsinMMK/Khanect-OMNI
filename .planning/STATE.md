@@ -2,26 +2,26 @@
 gsd_state_version: 1.0
 milestone: v0.3
 milestone_name: milestone
-current_phase: 5
-status: planned
-stopped_at: Phase 05 plans created and verified
+current_phase: 6
+status: pending
+stopped_at: Phase 05 implementation complete; awaiting Phase 06 planning
 last_updated: "2026-04-17T00:15:00.000Z"
 progress:
   total_phases: 10
-  completed_phases: 4
+  completed_phases: 5
   total_plans: 7
-  completed_plans: 0
+  completed_plans: 7
 ---
 
 # Project State - v0.3
 
 ## Current Position
 
-Phase: 03 (enforcement-&-test-debt) — **COMPLETE**
+Phase: 05 (pharmacy-&-inventory) — **COMPLETE**
 **Version:** v0.3
-**Current Phase:** 5
-**Status:** Planned and ready for execution
-**Next:** Execute 05-PLAN-01 (Backend), 05-PLAN-02 (Web data layer), 05-PLAN-03 (Frontend UI)
+**Current Phase:** 6
+**Status:** Pending — needs planning
+**Next:** Phase 06 — Laboratory & Diagnostics Integration
 
 ## Milestone Goal
 
@@ -89,9 +89,9 @@ Prepare the platform for a 2-hospital pilot in Hyderabad by delivering inpatient
 
 | Plan | Name | Wave | Status |
 |------|------|------|--------|
-| 05-01 | Backend: Extend inventory service with fulfillment queue and ward requisition support | 1 | Ready |
-| 05-02 | Web server functions and data layer | 2 | Ready |
-| 05-03 | Frontend: Inventory table enhancements, pharmacy queue, alerts, and ward requisitions UI | 3 | Ready |
+| 05-01 | Backend: Extend inventory service with fulfillment queue and ward requisition support | 1 | Complete |
+| 05-02 | Web server functions and data layer | 2 | Complete |
+| 05-03 | Frontend: Inventory table enhancements, pharmacy queue, alerts, and ward requisitions UI | 3 | Complete |
 
 **Phase 05 Accomplishments:**
 - UI design contract (UI-SPEC.md) created and approved
@@ -112,7 +112,7 @@ Prepare the platform for a 2-hospital pilot in Hyderabad by delivering inpatient
 | 02 | Document Storage & Provider Video | Complete |
 | 03 | Enforcement & Test Debt | Complete |
 | 04 | Pilot Hardening | Complete |
-| 05 | Pharmacy & Inventory Management | Planned |
+| 05 | Pharmacy & Inventory Management | Complete |
 | 06 | Laboratory & Diagnostics Integration | Pending |
 | 07 | AI-Powered Operations & Predictive Analytics | Pending |
 | 08 | Multi-Hospital Network & Referrals | Pending |

@@ -75,6 +75,7 @@ export const fulfillmentKeys = {
   queue: (tenantId: string, input: FulfillmentQueueListInput = {}) => [...fulfillmentKeys.all, 'queue', tenantId, input] as const,
   inventory: (tenantId: string, input: FulfillmentInventoryListInput = {}) => [...fulfillmentKeys.all, 'inventory', tenantId, input] as const,
   alerts: (tenantId: string, input: FulfillmentAlertListInput = {}) => [...fulfillmentKeys.all, 'alerts', tenantId, input] as const,
+  expiring: (tenantId: string, input: FulfillmentInventoryListInput = {}) => [...fulfillmentKeys.all, 'expiring', tenantId, input] as const,
 }
 
 export const tasksKeys = {

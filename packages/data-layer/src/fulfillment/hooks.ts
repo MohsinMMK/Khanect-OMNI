@@ -7,6 +7,7 @@
 
 import {
   useSuspenseQuery,
+  useMutation,
   type UseSuspenseQueryResult,
 } from '@tanstack/react-query'
 import type { DataLayerRuntime } from '../runtime/types.js'
@@ -26,6 +27,11 @@ import {
   fulfillmentQueueQueryOptions,
   fulfillmentInventoryQueryOptions,
   fulfillmentAlertsQueryOptions,
+  fulfillmentExpiringItemsQueryOptions,
+  adjustStockMutationOptions,
+  createQueueItemMutationOptions,
+  updateQueueItemStatusMutationOptions,
+  acknowledgeAlertMutationOptions,
 } from './query-options.js'
 
 /**
@@ -69,4 +75,28 @@ export function useFulfillmentAlertsQuery(
   input: FulfillmentAlertListInput = {},
 ): UseSuspenseQueryResult<FulfillmentAlertsResult> {
   return useSuspenseQuery(fulfillmentAlertsQueryOptions(runtime, tenantId, input))
+}
+
+export function useFulfillmentExpiringItemsQuery(
+  runtime: DataLayerRuntime,
+  tenantId: string,
+  input: FulfillmentInventoryListInput = {},
+) {
+  return useSuspenseQuery(fulfillmentExpiringItemsQueryOptions(runtime, tenantId, input))
+}
+
+export function useAdjustStockMutation(runtime: DataLayerRuntime) {
+  return useMutation(adjustStockMutationOptions(runtime))
+}
+
+export function useCreateQueueItemMutation(runtime: DataLayerRuntime) {
+  return useMutation(createQueueItemMutationOptions(runtime))
+}
+
+export function useUpdateQueueItemStatusMutation(runtime: DataLayerRuntime) {
+  return useMutation(updateQueueItemStatusMutationOptions(runtime))
+}
+
+export function useAcknowledgeAlertMutation(runtime: DataLayerRuntime) {
+  return useMutation(acknowledgeAlertMutationOptions(runtime))
 }

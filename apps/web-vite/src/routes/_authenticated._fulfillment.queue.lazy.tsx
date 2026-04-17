@@ -23,6 +23,8 @@ import {
   WarningCircle,
   MagnifyingGlass,
 } from "@/components/icons/phosphor";
+import { QueueTypeBadge } from "../components/fulfillment/QueueTypeBadge";
+import { useUpdateQueueItemStatusMutation } from "@khanect/data-layer";
 import { Alert, AlertDescription } from "@khanect/ui";
 import { Badge } from "@khanect/ui";
 import { Button } from "@khanect/ui";
@@ -46,6 +48,7 @@ import {
 } from "@khanect/ui";
 import { cn } from "@khanect/ui/lib/utils";
 import { createWebRuntime } from "../lib/data-layer/runtime";
+import { toast } from "sonner";
 
 const webRuntime = createWebRuntime();
 
@@ -192,6 +195,12 @@ function typeIconBg(type: FulfillmentQueueItem["type"]): string {
       return "bg-secondary text-secondary-foreground";
     case "service":
       return "bg-muted text-muted-foreground";
+    case "prescription":
+      return "bg-primary/10 text-primary";
+    case "requisition":
+      return "bg-secondary text-secondary-foreground";
+    default:
+      return "bg-muted text-muted-foreground";
   }
 }
 
@@ -222,15 +231,23 @@ function TypeIcon({
       return <Stethoscope className={className} />;
     case "service":
       return <Wrench className={className} />;
+    case "prescription":
+      return <Package className={className} />;
+    case "requisition":
+      return <Wrench className={className} />;
+    default:
+      return <Wrench className={className} />;
   }
 }
 
-const TYPE_LABELS: Record<TypeFilter, string> = {
+const TYPE_LABELS: Record<FulfillmentQueueItem["type"] | "all", string> = {
   all: "All",
   pharmacy: "Pharmacy",
   lab: "Lab",
   diagnostic: "Diagnostic",
   service: "Service",
+  prescription: "Prescription",
+  requisition: "Requisition",
 };
 
 const STATUS_LABELS: Record<StatusFilter, string> = {
@@ -379,7 +396,7 @@ function QueueItemRow({
         </p>
         <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
           <PriorityBadge priority={item.priority} />
-          <Badge variant="outline">{TYPE_LABELS[item.type]}</Badge>
+          {item.source_type && <QueueTypeBadge type={item.source_type} />}
           <StatusBadge status={item.status} />
           <span className="text-[11px] text-muted-foreground">
             <time dateTime={item.created_at}>{timeAgo(item.created_at)}</time>
@@ -398,10 +415,14 @@ function QueueItemSheet({
   item,
   open,
   onClose,
+  updateQueueItemStatus,
+  onStatusUpdated,
 }: {
   item: FulfillmentQueueItem | null;
   open: boolean;
   onClose: () => void;
+  updateQueueItemStatus: ReturnType<typeof import("@khanect/data-layer").useUpdateQueueItemStatusMutation>;
+  onStatusUpdated: () => void;
 }) {
   if (!item) return null;
 
@@ -467,12 +488,32 @@ function QueueItemSheet({
             </Button>
             <div className="flex gap-2">
               {item.status === "pending" && (
-                <Button size="sm">Process Order</Button>
+                <Button
+                  size="sm"
+                  onClick={() => {
+                    updateQueueItemStatus.mutate({ id: item.id, status: "in_progress" }, {
+                      onSuccess: () => {
+                        toast.success("Status updated");
+                        onStatusUpdated();
+                      },
+                    });
+                  }}
+                >
+                  Process Order
+                </Button>
               )}
               {item.status === "in_progress" && (
                 <Button
                   size="sm"
                   className="bg-success/10 text-success border border-success/20 hover:bg-success/20"
+                  onClick={() => {
+                    updateQueueItemStatus.mutate({ id: item.id, status: "completed" }, {
+                      onSuccess: () => {
+                        toast.success("Status updated");
+                        onStatusUpdated();
+                      },
+                    });
+                  }}
                 >
                   Mark Complete
                 </Button>
@@ -506,6 +547,7 @@ function FulfillmentQueuePage() {
   const [search, setSearch] = useState("");
   const [selectedItem, setSelectedItem] = useState<FulfillmentQueueItem | null>(null);
   const [sheetOpen, setSheetOpen] = useState(false);
+  const updateQueueItemStatus = useUpdateQueueItemStatusMutation(webRuntime);
 
   // Stats from full unfiltered list
   const pendingCount = useMemo(
@@ -559,6 +601,15 @@ function FulfillmentQueuePage() {
       return matchesStatus && matchesType && matchesSearch;
     });
   }, [items, activeStatus, activeType, search]);
+
+  const priorityOrder = { stat: 0, urgent: 1, routine: 2 };
+  const sortedItems = useMemo(() => {
+    return [...filteredItems].sort((a, b) => {
+      const prioDiff = priorityOrder[a.priority] - priorityOrder[b.priority];
+      if (prioDiff !== 0) return prioDiff;
+      return new Date(a.created_at).getTime() - new Date(b.created_at).getTime();
+    });
+  }, [filteredItems]);
 
   function openItem(item: FulfillmentQueueItem) {
     setSelectedItem(item);
@@ -727,7 +778,7 @@ function FulfillmentQueuePage() {
             </div>
           </CardHeader>
           <CardContent className="p-0">
-            {filteredItems.length === 0 ? (
+            {sortedItems.length === 0 ? (
               <div className="p-6">
                 <Empty>
                   <EmptyHeader>
@@ -736,19 +787,19 @@ function FulfillmentQueuePage() {
                     </EmptyMedia>
                     <EmptyTitle>No items match</EmptyTitle>
                     <EmptyDescription>
-                      No queue items match the current filters.
+                      No queue items match the current filters. Try clearing filters or check back later.
                     </EmptyDescription>
                   </EmptyHeader>
                 </Empty>
               </div>
             ) : (
               <div className="flex flex-col">
-                {filteredItems.map((item, i) => (
+                {sortedItems.map((item, i) => (
                   <div key={item.id}>
                     <div className="px-2">
                       <QueueItemRow item={item} onOpen={openItem} />
                     </div>
-                    {i < filteredItems.length - 1 && (
+                    {i < sortedItems.length - 1 && (
                       <Separator className="mx-4" />
                     )}
                   </div>
@@ -764,6 +815,8 @@ function FulfillmentQueuePage() {
         item={selectedItem}
         open={sheetOpen}
         onClose={() => setSheetOpen(false)}
+        updateQueueItemStatus={updateQueueItemStatus}
+        onStatusUpdated={() => setSheetOpen(false)}
       />
     </>
   );

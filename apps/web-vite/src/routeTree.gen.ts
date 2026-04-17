@@ -8,6 +8,8 @@
 // You should NOT make any changes in this file as it will be overwritten.
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
+import { createFileRoute } from '@tanstack/react-router'
+
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as PlatformRouteImport } from './routes/_platform'
 import { Route as AuthenticatedRouteImport } from './routes/_authenticated'
@@ -60,6 +62,10 @@ import { Route as AuthenticatedFacilitiesFacilitiesAlertsRouteImport } from './r
 import { Route as AuthenticatedAdminPatientsNewRouteImport } from './routes/_authenticated._admin.patients.new'
 import { Route as AuthenticatedAdminPatientsIdRouteImport } from './routes/_authenticated._admin.patients.$id'
 import { Route as AuthenticatedProviderProviderPatientsIdRouteImport } from './routes/_authenticated._provider.provider_.patients_.$id'
+
+const AuthenticatedFulfillmentRequisitionsLazyRouteImport = createFileRoute(
+  '/_authenticated/_fulfillment/requisitions',
+)()
 
 const PlatformRoute = PlatformRouteImport.update({
   id: '/_platform',
@@ -134,6 +140,16 @@ const AuthenticatedVoiceIndexRoute = AuthenticatedVoiceIndexRouteImport.update({
 } as any).lazy(() =>
   import('./routes/_authenticated.voice.index.lazy').then((d) => d.Route),
 )
+const AuthenticatedFulfillmentRequisitionsLazyRoute =
+  AuthenticatedFulfillmentRequisitionsLazyRouteImport.update({
+    id: '/requisitions',
+    path: '/requisitions',
+    getParentRoute: () => AuthenticatedFulfillmentRoute,
+  } as any).lazy(() =>
+    import('./routes/_authenticated._fulfillment.requisitions.lazy').then(
+      (d) => d.Route,
+    ),
+  )
 const PlatformPlatformUsersRoute = PlatformPlatformUsersRouteImport.update({
   id: '/users',
   path: '/users',
@@ -495,6 +511,7 @@ export interface FileRoutesByFullPath {
   '/platform/hospitals': typeof PlatformPlatformHospitalsRouteWithChildren
   '/platform/settings': typeof PlatformPlatformSettingsRoute
   '/platform/users': typeof PlatformPlatformUsersRoute
+  '/requisitions': typeof AuthenticatedFulfillmentRequisitionsLazyRoute
   '/voice/': typeof AuthenticatedVoiceIndexRoute
   '/patients/$id': typeof AuthenticatedAdminPatientsIdRoute
   '/patients/new': typeof AuthenticatedAdminPatientsNewRoute
@@ -540,6 +557,7 @@ export interface FileRoutesByTo {
   '/platform/hospitals': typeof PlatformPlatformHospitalsRouteWithChildren
   '/platform/settings': typeof PlatformPlatformSettingsRoute
   '/platform/users': typeof PlatformPlatformUsersRoute
+  '/requisitions': typeof AuthenticatedFulfillmentRequisitionsLazyRoute
   '/voice': typeof AuthenticatedVoiceIndexRoute
   '/patients/$id': typeof AuthenticatedAdminPatientsIdRoute
   '/patients/new': typeof AuthenticatedAdminPatientsNewRoute
@@ -594,6 +612,7 @@ export interface FileRoutesById {
   '/_platform/platform/hospitals': typeof PlatformPlatformHospitalsRouteWithChildren
   '/_platform/platform/settings': typeof PlatformPlatformSettingsRoute
   '/_platform/platform/users': typeof PlatformPlatformUsersRoute
+  '/_authenticated/_fulfillment/requisitions': typeof AuthenticatedFulfillmentRequisitionsLazyRoute
   '/_authenticated/voice/': typeof AuthenticatedVoiceIndexRoute
   '/_authenticated/_admin/patients/$id': typeof AuthenticatedAdminPatientsIdRoute
   '/_authenticated/_admin/patients/new': typeof AuthenticatedAdminPatientsNewRoute
@@ -642,6 +661,7 @@ export interface FileRouteTypes {
     | '/platform/hospitals'
     | '/platform/settings'
     | '/platform/users'
+    | '/requisitions'
     | '/voice/'
     | '/patients/$id'
     | '/patients/new'
@@ -687,6 +707,7 @@ export interface FileRouteTypes {
     | '/platform/hospitals'
     | '/platform/settings'
     | '/platform/users'
+    | '/requisitions'
     | '/voice'
     | '/patients/$id'
     | '/patients/new'
@@ -740,6 +761,7 @@ export interface FileRouteTypes {
     | '/_platform/platform/hospitals'
     | '/_platform/platform/settings'
     | '/_platform/platform/users'
+    | '/_authenticated/_fulfillment/requisitions'
     | '/_authenticated/voice/'
     | '/_authenticated/_admin/patients/$id'
     | '/_authenticated/_admin/patients/new'
@@ -872,6 +894,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/voice/'
       preLoaderRoute: typeof AuthenticatedVoiceIndexRouteImport
       parentRoute: typeof AuthenticatedVoiceRoute
+    }
+    '/_authenticated/_fulfillment/requisitions': {
+      id: '/_authenticated/_fulfillment/requisitions'
+      path: '/requisitions'
+      fullPath: '/requisitions'
+      preLoaderRoute: typeof AuthenticatedFulfillmentRequisitionsLazyRouteImport
+      parentRoute: typeof AuthenticatedFulfillmentRoute
     }
     '/_platform/platform/users': {
       id: '/_platform/platform/users'
@@ -1259,6 +1288,7 @@ interface AuthenticatedFulfillmentRouteChildren {
   AuthenticatedFulfillmentFulfillmentRoute: typeof AuthenticatedFulfillmentFulfillmentRouteWithChildren
   AuthenticatedFulfillmentInventoryRoute: typeof AuthenticatedFulfillmentInventoryRoute
   AuthenticatedFulfillmentQueueRoute: typeof AuthenticatedFulfillmentQueueRoute
+  AuthenticatedFulfillmentRequisitionsLazyRoute: typeof AuthenticatedFulfillmentRequisitionsLazyRoute
 }
 
 const AuthenticatedFulfillmentRouteChildren: AuthenticatedFulfillmentRouteChildren =
@@ -1269,6 +1299,8 @@ const AuthenticatedFulfillmentRouteChildren: AuthenticatedFulfillmentRouteChildr
     AuthenticatedFulfillmentInventoryRoute:
       AuthenticatedFulfillmentInventoryRoute,
     AuthenticatedFulfillmentQueueRoute: AuthenticatedFulfillmentQueueRoute,
+    AuthenticatedFulfillmentRequisitionsLazyRoute:
+      AuthenticatedFulfillmentRequisitionsLazyRoute,
   }
 
 const AuthenticatedFulfillmentRouteWithChildren =
