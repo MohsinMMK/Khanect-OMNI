@@ -1,4 +1,10 @@
 import type {
+  BedOccupancyForecast,
+  RevenueLeakageReport,
+  VoiceEscalationMetrics,
+} from '../contracts/statistics.js'
+
+import type {
   LabPanelListResponse,
   PatientLabResultsResponse,
   CreateLabOrderInput,
@@ -194,6 +200,11 @@ export interface DataLayerRuntime {
     enterResult: (input: EnterLabResultInput) => Promise<import('../contracts/lab.js').LabResult>
     approveResults: (input: ApproveLabResultsInput) => Promise<import('../contracts/fulfillment.js').FulfillmentQueueItem>
     getOrderResults: (input: LabOrderResultsInput) => Promise<import('../contracts/lab.js').LabResult[]>
+  }
+  analytics: {
+    getBedOccupancyForecast: () => Promise<BedOccupancyForecast>
+    getRevenueLeakage: () => Promise<RevenueLeakageReport>
+    getVoiceEscalationMetrics: () => Promise<VoiceEscalationMetrics>
   }
   facilities: {
     listJobs: (input?: FacilitiesJobListInput) => Promise<FacilitiesJobListResult>
