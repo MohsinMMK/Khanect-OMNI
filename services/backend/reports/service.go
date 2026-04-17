@@ -852,6 +852,334 @@ func (s *Service) auditLog(ctx context.Context, action string, resourceType stri
 	}
 }
 
+// ---- Analytics Endpoints ----
+
+// GetBedOccupancyForecast returns a 7-day bed occupancy forecast.
+// Uses simple moving average + linear trend. No ML required.
+//
+//encore:api method=GET path=/analytics/bed-occupancy-forecast
+func (s *Service) GetBedOccupancyForecast(ctx context.Context) (*BedOccupancyForecast, error) {
+	tenantID, err := requireTenant(ctx)
+	if err != nil {
+		return nil, err
+	}
+
+	now := time.Now()
+	forecast := &BedOccupancyForecast{
+		GeneratedAt: now,
+		TenantID:    tenantID,
+		Historical:  []DailyBedOccupancy{},
+		Forecast:    []ForecastDay{},
+	}
+
+	// Query last 30 days of bed occupancy per day
+	// For each day: count total beds and occupied beds
+	rows, err := s.db.Query(ctx, `
+		WITH daily_occupancy AS (
+			SELECT 
+				DATE(b.occupied_at) as date,
+				COUNT(DISTINCT b.id) as occupied_beds,
+				(SELECT COUNT(*) FROM beds WHERE tenant_id = $1 AND status = 'active') as total_beds
+			FROM beds b
+			WHERE b.tenant_id = $1 
+				AND b.occupied_at >= $2
+				AND b.status = 'occupied'
+			GROUP BY DATE(b.occupied_at)
+			ORDER BY date DESC
+			LIMIT 30
+		)
+		SELECT date, total_beds, occupied_beds,
+			CASE WHEN total_beds > 0 THEN (occupied_beds::float / total_beds) ELSE 0 END as rate
+		FROM daily_occupancy
+		ORDER BY date ASC
+	`, tenantID, now.AddDate(0, 0, -30).Format("2006-01-02"))
+	if err != nil {
+		return nil, fmt.Errorf("failed to query occupancy: %w", err)
+	}
+	defer rows.Close()
+
+	var rates []float64
+	var dates []string
+	for rows.Next() {
+		var d DailyBedOccupancy
+		var date time.Time
+		err := rows.Scan(&date, &d.TotalBeds, &d.OccupiedBeds, &d.OccupancyRate)
+		if err != nil {
+			continue
+		}
+		d.Date = date.Format("2006-01-02")
+		forecast.Historical = append(forecast.Historical, d)
+		rates = append(rates, d.OccupancyRate)
+		dates = append(dates, d.Date)
+	}
+
+	// Simple forecasting: 7-day moving average + trend from last 14 days
+	if len(rates) >= 7 {
+		// Calculate 7-day MA
+		var ma7 float64
+		for i := len(rates) - 7; i < len(rates); i++ {
+			ma7 += rates[i]
+		}
+		ma7 /= 7
+
+		// Calculate trend from last 14 days (if available)
+		var trend float64
+		if len(rates) >= 14 {
+			firstHalf := 0.0
+			secondHalf := 0.0
+			for i := len(rates) - 14; i < len(rates)-7; i++ {
+				firstHalf += rates[i]
+			}
+			for i := len(rates) - 7; i < len(rates); i++ {
+				secondHalf += rates[i]
+			}
+			trend = (secondHalf/7 - firstHalf/7) / 7 // daily trend
+		}
+
+		// Generate 7-day forecast
+		for i := 1; i <= 7; i++ {
+			predicted := ma7 + trend*float64(i)
+			// Clamp between 0 and 1
+			if predicted < 0 {
+				predicted = 0
+			}
+			if predicted > 1 {
+				predicted = 1
+			}
+
+			forecastDay := ForecastDay{
+				Date:          now.AddDate(0, 0, i).Format("2006-01-02"),
+				PredictedRate: predicted,
+				LowerBound:    predicted * 0.85,
+				UpperBound:    predicted*0.85 + 0.15,
+				Confidence:    0.8,
+			}
+			forecast.Forecast = append(forecast.Forecast, forecastDay)
+		}
+
+		// Simple accuracy score: how well did the same model predict the last 7 days
+		if len(rates) >= 14 {
+			var totalError float64
+			for i := len(rates) - 7; i < len(rates); i++ {
+				// Use the model that would have been built at that point
+				idx := i - 7
+				if idx >= 0 {
+					var localMa float64
+					for j := idx; j < idx+7 && j < len(rates); j++ {
+						localMa += rates[j]
+					}
+					localMa /= 7
+					predicted := localMa
+					actual := rates[i]
+					err := predicted - actual
+					if err < 0 {
+						err = -err
+					}
+					totalError += err
+				}
+			}
+			forecast.AccuracyScore = 1 - (totalError / 7)
+			if forecast.AccuracyScore < 0 {
+				forecast.AccuracyScore = 0
+			}
+		}
+	}
+
+	s.auditLogRead(ctx, "ANALYTICS_VIEWED", "bed_occupancy_forecast", uuid.Nil)
+	return forecast, nil
+}
+
+// GetRevenueLeakagePatterns detects revenue anomalies in the last 7 days.
+//
+//encore:api method=GET path=/analytics/revenue-leakage
+func (s *Service) GetRevenueLeakagePatterns(ctx context.Context) (*RevenueLeakageReport, error) {
+	tenantID, err := requireTenant(ctx)
+	if err != nil {
+		return nil, err
+	}
+
+	now := time.Now()
+	startDate := now.AddDate(0, 0, -7).Format("2006-01-02")
+	endDate := now.Format("2006-01-02")
+
+	report := &RevenueLeakageReport{
+		GeneratedAt:    now,
+		TenantID:       tenantID,
+		PeriodStart:    startDate,
+		PeriodEnd:      endDate,
+		Patterns:       []RevenueLeakagePattern{},
+		PatternsByType: make(map[string]int),
+	}
+
+	// Pattern 1: Unbilled services - appointments with no billing record in 24h
+	rows, err := s.db.Query(ctx, `
+		SELECT 
+			a.id::text, a.patient_id::text, p.name as patient_name,
+			a.scheduled_at, a.appointment_type
+		FROM appointments a
+		JOIN patients p ON a.patient_id = p.id
+		LEFT JOIN billing_records br ON br.reference_id = a.id::text AND br.tenant_id = a.tenant_id
+		WHERE a.tenant_id = $1 
+			AND a.scheduled_at >= $2
+			AND a.scheduled_at <= $3
+			AND a.status = 'completed'
+			AND br.id IS NULL
+		LIMIT 50
+	`, tenantID, startDate+" 00:00:00", endDate+" 23:59:59")
+	if err == nil {
+		defer rows.Close()
+		for rows.Next() {
+			var pattern RevenueLeakagePattern
+			var scheduledAt time.Time
+			var apptType string
+			var patientID, patientName string
+			err := rows.Scan(&pattern.ID, &patientID, &patientName, &scheduledAt, &apptType)
+			if err != nil {
+				continue
+			}
+			pattern.PatternType = "unbilled_service"
+			pattern.Severity = "warning"
+			pattern.Title = "Unbilled " + apptType
+			pattern.Description = "Appointment completed but no billing record found"
+			pattern.AmountAtRisk = 50000 // Default 500 INR estimate
+			pattern.Count = 1
+			pattern.PatientID = &patientID
+			pattern.PatientName = &patientName
+			pattern.DetectedAt = now
+			report.Patterns = append(report.Patterns, pattern)
+			report.PatternsByType["unbilled_service"]++
+			report.TotalAtRisk += pattern.AmountAtRisk
+		}
+	}
+
+	// Pattern 2: No-shows - cancelled appointments within 2h of scheduled time
+	rows2, err := s.db.Query(ctx, `
+		SELECT 
+			a.id::text, a.patient_id::text, p.name as patient_name,
+			a.scheduled_at, a.cancelled_at
+		FROM appointments a
+		JOIN patients p ON a.patient_id = p.id
+		WHERE a.tenant_id = $1 
+			AND a.scheduled_at >= $2
+			AND a.scheduled_at <= $3
+			AND a.status = 'cancelled'
+			AND a.cancelled_at IS NOT NULL
+			AND EXTRACT(EPOCH FROM (a.scheduled_at - a.cancelled_at)) < 7200
+		LIMIT 50
+	`, tenantID, startDate+" 00:00:00", endDate+" 23:59:59")
+	if err == nil {
+		defer rows2.Close()
+		for rows2.Next() {
+			var pattern RevenueLeakagePattern
+			var scheduledAt, cancelledAt time.Time
+			var patientID, patientName string
+			err := rows2.Scan(&pattern.ID, &patientID, &patientName, &scheduledAt, &cancelledAt)
+			if err != nil {
+				continue
+			}
+			pattern.PatternType = "no_show"
+			pattern.Severity = "info"
+			pattern.Title = "Late Cancellation"
+			pattern.Description = "Appointment cancelled within 2 hours"
+			pattern.AmountAtRisk = 20000 // 200 INR estimate
+			pattern.Count = 1
+			pattern.PatientID = &patientID
+			pattern.PatientName = &patientName
+			pattern.DetectedAt = now
+			report.Patterns = append(report.Patterns, pattern)
+			report.PatternsByType["no_show"]++
+			report.TotalAtRisk += pattern.AmountAtRisk
+		}
+	}
+
+	report.TotalPatterns = len(report.Patterns)
+
+	s.auditLogRead(ctx, "ANALYTICS_VIEWED", "revenue_leakage", uuid.Nil)
+	return report, nil
+}
+
+// GetVoiceEscalationMetrics returns P0 escalation statistics.
+//
+//encore:api method=GET path=/analytics/voice-escalations
+func (s *Service) GetVoiceEscalationMetrics(ctx context.Context) (*VoiceEscalationMetrics, error) {
+	tenantID, err := requireTenant(ctx)
+	if err != nil {
+		return nil, err
+	}
+
+	now := time.Now()
+	periodStart := now.AddDate(0, 0, -7).Format("2006-01-02")
+	periodEnd := now.Format("2006-01-02")
+
+	metrics := &VoiceEscalationMetrics{
+		GeneratedAt: now,
+		TenantID:    tenantID,
+		PeriodStart: periodStart,
+		PeriodEnd:   periodEnd,
+	}
+
+	// Query total escalations this period
+	var totalEscalations int
+	var avgTimeToEscalation float64
+	err = s.db.QueryRow(ctx, `
+		SELECT 
+			COUNT(*),
+			COALESCE(AVG(EXTRACT(EPOCH FROM (escalated_at - created_at))), 0)
+		FROM escalations 
+		WHERE tenant_id = $1 
+			AND created_at >= $2 
+			AND created_at <= $3
+	`, tenantID, periodStart+" 00:00:00", periodEnd+" 23:59:59").Scan(&totalEscalations, &avgTimeToEscalation)
+	if err != nil {
+		return nil, fmt.Errorf("failed to query escalations: %w", err)
+	}
+	metrics.TotalEscalations = totalEscalations
+	metrics.AvgTimeToEscalationSec = avgTimeToEscalation
+
+	// Query total voice sessions this period for rate calculation
+	var totalSessions int
+	err = s.db.QueryRow(ctx, `
+		SELECT COUNT(*) FROM voice_sessions 
+		WHERE tenant_id = $1 
+			AND created_at >= $2 
+			AND created_at <= $3
+	`, tenantID, periodStart+" 00:00:00", periodEnd+" 23:59:59").Scan(&totalSessions)
+	if err == nil && totalSessions > 0 {
+		metrics.EscalationRate = float64(totalEscalations) / float64(totalSessions)
+	}
+
+	// Query P0 cases resolved vs open
+	var resolved, open int
+	s.db.QueryRow(ctx, `
+		SELECT 
+			COUNT(CASE WHEN status = 'resolved' THEN 1 END),
+			COUNT(CASE WHEN status != 'resolved' THEN 1 END)
+		FROM escalations 
+		WHERE tenant_id = $1 
+			AND created_at >= $2 
+			AND created_at <= $3
+	`, tenantID, periodStart+" 00:00:00", periodEnd+" 23:59:59").Scan(&resolved, &open)
+	metrics.P0CasesResolved = resolved
+	metrics.P0CasesOpen = open
+
+	// Compare to previous period for trend
+	prevStart := now.AddDate(0, 0, -14).Format("2006-01-02")
+	prevEnd := now.AddDate(0, 0, -7).Format("2006-01-02")
+	var prevEscalations int
+	s.db.QueryRow(ctx, `
+		SELECT COUNT(*) FROM escalations 
+		WHERE tenant_id = $1 
+			AND created_at >= $2 
+			AND created_at <= $3
+	`, tenantID, prevStart+" 00:00:00", prevEnd+" 23:59:59").Scan(&prevEscalations)
+	if prevEscalations > 0 {
+		metrics.TrendVsLastPeriod = (float64(totalEscalations-prevEscalations) / float64(prevEscalations)) * 100
+	}
+
+	s.auditLogRead(ctx, "ANALYTICS_VIEWED", "voice_escalation_metrics", uuid.Nil)
+	return metrics, nil
+}
+
 func (s *Service) auditLogRead(ctx context.Context, action string, resourceType string, entityID uuid.UUID) {
 	if s.logger == nil {
 		return

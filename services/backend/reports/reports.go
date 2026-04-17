@@ -307,6 +307,86 @@ type ReportJob struct {
 	ReportID          *uuid.UUID `json:"report_id,omitempty"`
 }
 
+// ---- Analytics Types ----
+
+// DailyBedOccupancy represents a single day's occupancy data.
+type DailyBedOccupancy struct {
+	Date          string  `json:"date"`
+	WardID        string  `json:"ward_id,omitempty"`
+	WardName      string  `json:"ward_name,omitempty"`
+	TotalBeds     int     `json:"total_beds"`
+	OccupiedBeds  int     `json:"occupied_beds"`
+	OccupancyRate float64 `json:"occupancy_rate"`
+}
+
+// BedOccupancyForecast represents a 7-day bed occupancy prediction.
+type BedOccupancyForecast struct {
+	GeneratedAt   time.Time            `json:"generated_at"`
+	TenantID      uuid.UUID            `json:"tenant_id"`
+	WardID        *string              `json:"ward_id,omitempty"`
+	WardName      *string              `json:"ward_name,omitempty"`
+	Historical    []DailyBedOccupancy  `json:"historical"`
+	Forecast      []ForecastDay        `json:"forecast"`
+	AccuracyScore float64              `json:"accuracy_score"` // 0-1, based on historical fit
+}
+
+// ForecastDay represents a single predicted day.
+type ForecastDay struct {
+	Date          string  `json:"date"`
+	PredictedRate float64 `json:"predicted_rate"`
+	LowerBound    float64 `json:"lower_bound"`
+	UpperBound    float64 `json:"upper_bound"`
+	Confidence    float64 `json:"confidence"` // 0-1
+}
+
+// RevenueLeakagePattern represents a detected revenue anomaly.
+type RevenueLeakagePattern struct {
+	ID          uuid.UUID `json:"id"`
+	PatternType string    `json:"pattern_type"` // unbilled_service, no_show, claim_rejection
+	Severity    string    `json:"severity"`     // critical, warning, info
+	Title       string    `json:"title"`
+	Description string    `json:"description"`
+	AmountAtRisk int64    `json:"amount_at_risk"` // paisa
+	Count       int       `json:"count"`
+	PatientID   *string   `json:"patient_id,omitempty"`
+	PatientName *string   `json:"patient_name,omitempty"`
+	DetectedAt  time.Time `json:"detected_at"`
+}
+
+// RevenueLeakageReport aggregates all detected patterns.
+type RevenueLeakageReport struct {
+	GeneratedAt      time.Time               `json:"generated_at"`
+	TenantID         uuid.UUID               `json:"tenant_id"`
+	PeriodStart      string                  `json:"period_start"`
+	PeriodEnd        string                  `json:"period_end"`
+	TotalPatterns    int                     `json:"total_patterns"`
+	TotalAtRisk      int64                   `json:"total_at_risk"` // paisa
+	Patterns         []RevenueLeakagePattern `json:"patterns"`
+	PatternsByType   map[string]int          `json:"patterns_by_type"`
+}
+
+// VoiceEscalationMetrics represents P0 escalation statistics.
+type VoiceEscalationMetrics struct {
+	GeneratedAt            time.Time `json:"generated_at"`
+	TenantID               uuid.UUID `json:"tenant_id"`
+	PeriodStart            string    `json:"period_start"`
+	PeriodEnd              string    `json:"period_end"`
+	TotalEscalations       int       `json:"total_escalations"`
+	AvgTimeToEscalationSec float64   `json:"avg_time_to_escalation_sec"`
+	EscalationRate         float64   `json:"escalation_rate"` // 0-1
+	P0CasesResolved        int       `json:"p0_cases_resolved"`
+	P0CasesOpen            int       `json:"p0_cases_open"`
+	TrendVsLastPeriod      float64   `json:"trend_vs_last_period"` // percentage change
+}
+
+// PredictiveAnalyticsResponse wraps all analytics for the dashboard.
+type PredictiveAnalyticsResponse struct {
+	BedOccupancyForecast   *BedOccupancyForecast   `json:"bed_occupancy_forecast,omitempty"`
+	RevenueLeakage         *RevenueLeakageReport   `json:"revenue_leakage,omitempty"`
+	VoiceEscalationMetrics *VoiceEscalationMetrics `json:"voice_escalation_metrics,omitempty"`
+	GeneratedAt            time.Time               `json:"generated_at"`
+}
+
 // ---- Helper Functions ----
 
 // FormatCurrency formats paisa amount for display (e.g., 10000 -> "100.00")
