@@ -315,3 +315,422 @@ func (s *Service) auditLog(ctx context.Context, action string, resourceType stri
 		s.logger.LogUpdate(ctx, action, resourceType, entityID, oldVal, newVal)
 	}
 }
+
+// ---- Lab API Endpoints ----
+
+// CreateLabOrder creates a new lab order in the fulfillment queue.
+//
+//encore:api method=POST path=/fulfillment-queue/lab
+func (s *Service) CreateLabOrder(ctx context.Context, req *CreateLabOrderRequest) (*QueueItem, error) {
+	if err := req.Validate(); err != nil {
+		return nil, &errs.Error{Code: errs.InvalidArgument, Message: err.Error()}
+	}
+
+	tenantID, err := requireTenant(ctx)
+	if err != nil {
+		return nil, err
+	}
+
+	patientID, err := uuid.Parse(req.PatientID)
+	if err != nil {
+		return nil, &errs.Error{Code: errs.InvalidArgument, Message: "invalid patient_id"}
+	}
+
+	now := time.Now()
+	userID := getUserID(ctx)
+
+	// Determine fulfillment type from panel name heuristic, default to lab
+	ft := TypeLab
+	if req.PanelName != "" {
+		// diagnostic panels: X-ray, MRI, CT, ultrasound
+		lower := req.PanelName
+		if len(lower) >= 3 {
+			// simple check - could be expanded
+			_ = lower
+		}
+	}
+
+	item := &QueueItem{
+		ID:        uuid.New(),
+		TenantID:  tenantID,
+		Type:      ft,
+		Status:    StatusPending,
+		Priority:  FulfillmentPriority(req.Priority),
+		PatientID: &patientID,
+		Quantity:  1,
+		CreatedAt: now,
+		UpdatedAt: now,
+		CreatedBy: userID,
+		UpdatedBy: userID,
+	}
+
+	item.PatientName = &req.PatientName
+	if req.PanelName != "" {
+		item.PanelName = &req.PanelName
+	}
+	if req.Notes != nil {
+		item.Notes = req.Notes
+	}
+	if req.WardID != nil {
+		wid, err := uuid.Parse(*req.WardID)
+		if err == nil {
+			item.WardID = &wid
+		}
+	}
+	if req.WardName != nil {
+		item.WardName = req.WardName
+	}
+	if req.BedName != nil {
+		item.BedName = req.BedName
+	}
+
+	tx, err := s.db.Begin(ctx)
+	if err != nil {
+		return nil, fmt.Errorf("failed to begin transaction: %w", err)
+	}
+	defer tx.Rollback()
+
+	// Insert fulfillment queue item
+	_, err = tx.Exec(ctx, `
+		INSERT INTO fulfillment_queue (
+			id, tenant_id, type, status, priority, patient_id, patient_name,
+			ward_id, ward_name, bed_name, quantity, notes, panel_name,
+			created_at, updated_at, created_by, updated_by
+		) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17)
+	`, item.ID, item.TenantID, item.Type, item.Status, item.Priority,
+		item.PatientID, item.PatientName, item.WardID, item.WardName, item.BedName,
+		item.Quantity, item.Notes, item.PanelName, item.CreatedAt, item.UpdatedAt, item.CreatedBy, item.UpdatedBy)
+	if err != nil {
+		return nil, fmt.Errorf("failed to create lab order: %w", err)
+	}
+
+	// If panel ID provided, create result rows for each test in the panel
+	if req.PanelID != nil {
+		panelID, err := uuid.Parse(*req.PanelID)
+		if err != nil {
+			return nil, &errs.Error{Code: errs.InvalidArgument, Message: "invalid panel_id"}
+		}
+
+		rows, err := tx.Query(ctx, `
+			SELECT id, test_name, test_code, unit, reference_range
+			FROM lab_panel_tests
+			WHERE panel_id = $1
+			ORDER BY sort_order ASC
+		`, panelID)
+		if err != nil {
+			return nil, fmt.Errorf("failed to fetch panel tests: %w", err)
+		}
+		defer rows.Close()
+
+		var testCount int
+		for rows.Next() {
+			var testID uuid.UUID
+			var testName string
+			var testCode, unit, refRange *string
+			err := rows.Scan(&testID, &testName, &testCode, &unit, &refRange)
+			if err != nil {
+				return nil, fmt.Errorf("failed to scan panel test: %w", err)
+			}
+
+			resultID := uuid.New()
+			_, err = tx.Exec(ctx, `
+				INSERT INTO lab_results (
+					id, tenant_id, fulfillment_item_id, patient_id, test_name, test_code,
+					unit, reference_range, created_at, updated_at
+				) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)
+			`, resultID, tenantID, item.ID, patientID, testName, testCode, unit, refRange, now, now)
+			if err != nil {
+				return nil, fmt.Errorf("failed to create lab result row: %w", err)
+			}
+			testCount++
+		}
+
+		// Update test count on queue item
+		_, err = tx.Exec(ctx,
+			"UPDATE fulfillment_queue SET test_count = $1 WHERE id = $2 AND tenant_id = $3",
+			testCount, item.ID, tenantID)
+		if err != nil {
+			return nil, fmt.Errorf("failed to update test count: %w", err)
+		}
+	}
+
+	if err := tx.Commit(); err != nil {
+		return nil, fmt.Errorf("failed to commit transaction: %w", err)
+	}
+
+	s.auditLog(ctx, "LAB_ORDER_CREATED", "fulfillment_queue_item", item.ID, nil, item)
+	return item, nil
+}
+
+// EnterLabResult updates a single lab result with entered values.
+//
+//encore:api method=PUT path=/lab-results/:id
+func (s *Service) EnterLabResult(ctx context.Context, id string, req *EnterLabResultRequest) (*LabResult, error) {
+	if err := req.Validate(); err != nil {
+		return nil, &errs.Error{Code: errs.InvalidArgument, Message: err.Error()}
+	}
+
+	resultID, err := uuid.Parse(id)
+	if err != nil {
+		return nil, &errs.Error{Code: errs.InvalidArgument, Message: "invalid result ID"}
+	}
+
+	tenantID, err := requireTenant(ctx)
+	if err != nil {
+		return nil, err
+	}
+
+	userID := getUserID(ctx)
+	now := time.Now()
+
+	// Verify result exists and belongs to tenant
+	var exists bool
+	err = s.db.QueryRow(ctx,
+		"SELECT true FROM lab_results WHERE id = $1 AND tenant_id = $2",
+		resultID, tenantID).Scan(&exists)
+	if err != nil {
+		if err == sql.ErrNoRows {
+			return nil, &errs.Error{Code: errs.NotFound, Message: "lab result not found"}
+		}
+		return nil, err
+	}
+
+	_, err = s.db.Exec(ctx, `
+		UPDATE lab_results SET
+			value = $1,
+			unit = $2,
+			reference_range = $3,
+			flag = $4,
+			notes = $5,
+			entered_by = $6,
+			entered_at = $7,
+			updated_at = $7
+		WHERE id = $8 AND tenant_id = $9
+	`, req.Value, req.Unit, req.ReferenceRange, req.Flag, req.Notes, userID, now, resultID, tenantID)
+	if err != nil {
+		return nil, fmt.Errorf("failed to update lab result: %w", err)
+	}
+
+	var result LabResult
+	err = s.db.QueryRow(ctx, `
+		SELECT id, tenant_id, fulfillment_item_id, patient_id, test_name, test_code,
+			value, unit, reference_range, flag, entered_by, entered_at,
+			approved_by, approved_at, notes, created_at, updated_at
+		FROM lab_results
+		WHERE id = $1 AND tenant_id = $2
+	`, resultID, tenantID).Scan(
+		&result.ID, &result.TenantID, &result.FulfillmentItemID, &result.PatientID,
+		&result.TestName, &result.TestCode, &result.Value, &result.Unit,
+		&result.ReferenceRange, &result.Flag, &result.EnteredBy, &result.EnteredAt,
+		&result.ApprovedBy, &result.ApprovedAt, &result.Notes, &result.CreatedAt, &result.UpdatedAt,
+	)
+	if err != nil {
+		return nil, err
+	}
+
+	s.auditLog(ctx, "LAB_RESULT_ENTERED", "lab_result", resultID, nil, &result)
+	return &result, nil
+}
+
+// ApproveLabResults approves all results for a lab order and marks it completed.
+//
+//encore:api method=POST path=/fulfillment-queue/lab/:id/approve
+func (s *Service) ApproveLabResults(ctx context.Context, id string, req *ApproveLabResultsRequest) (*QueueItem, error) {
+	if err := req.Validate(); err != nil {
+		return nil, &errs.Error{Code: errs.InvalidArgument, Message: err.Error()}
+	}
+
+	itemID, err := uuid.Parse(id)
+	if err != nil {
+		return nil, &errs.Error{Code: errs.InvalidArgument, Message: "invalid fulfillment item ID"}
+	}
+
+	tenantID, err := requireTenant(ctx)
+	if err != nil {
+		return nil, err
+	}
+
+	userID := getUserID(ctx)
+	now := time.Now()
+
+	// Verify item exists and is a lab order
+	var itemType string
+	err = s.db.QueryRow(ctx,
+		"SELECT type FROM fulfillment_queue WHERE id = $1 AND tenant_id = $2",
+		itemID, tenantID).Scan(&itemType)
+	if err != nil {
+		if err == sql.ErrNoRows {
+			return nil, &errs.Error{Code: errs.NotFound, Message: "lab order not found"}
+		}
+		return nil, err
+	}
+	if itemType != string(TypeLab) && itemType != string(TypeDiagnostic) {
+		return nil, &errs.Error{Code: errs.InvalidArgument, Message: "item is not a lab order"}
+	}
+
+	// Approve all results
+	_, err = s.db.Exec(ctx, `
+		UPDATE lab_results SET
+			approved_by = $1,
+			approved_at = $2,
+			updated_at = $2
+		WHERE fulfillment_item_id = $3 AND tenant_id = $4
+	`, userID, now, itemID, tenantID)
+	if err != nil {
+		return nil, fmt.Errorf("failed to approve lab results: %w", err)
+	}
+
+	// Update queue item status
+	_, err = s.db.Exec(ctx,
+		"UPDATE fulfillment_queue SET status = $1, updated_at = $2, updated_by = $3 WHERE id = $4 AND tenant_id = $5",
+		StatusCompleted, now, userID, itemID, tenantID)
+	if err != nil {
+		return nil, fmt.Errorf("failed to update lab order status: %w", err)
+	}
+
+	item, err := s.GetQueueItem(ctx, id)
+	if err != nil {
+		return nil, err
+	}
+
+	s.auditLog(ctx, "LAB_RESULTS_APPROVED", "fulfillment_queue_item", itemID, nil, item)
+	return item, nil
+}
+
+// ListLabResultsForPatient returns approved lab results grouped by order for a patient.
+//
+//encore:api method=GET path=/patients/:id/lab-results
+func (s *Service) ListLabResultsForPatient(ctx context.Context, id string) (*PatientLabResultsResponse, error) {
+	patientID, err := uuid.Parse(id)
+	if err != nil {
+		return nil, &errs.Error{Code: errs.InvalidArgument, Message: "invalid patient ID"}
+	}
+
+	tenantID, err := requireTenant(ctx)
+	if err != nil {
+		return nil, err
+	}
+
+	// Fetch all approved results for patient
+	rows, err := s.db.Query(ctx, `
+		SELECT lr.id, lr.tenant_id, lr.fulfillment_item_id, lr.patient_id, lr.test_name, lr.test_code,
+			lr.value, lr.unit, lr.reference_range, lr.flag, lr.entered_by, lr.entered_at,
+			lr.approved_by, lr.approved_at, lr.notes, lr.created_at, lr.updated_at,
+			fq.status, fq.panel_name, fq.created_at
+		FROM lab_results lr
+		JOIN fulfillment_queue fq ON fq.id = lr.fulfillment_item_id
+		WHERE lr.patient_id = $1 AND lr.tenant_id = $2 AND lr.approved_at IS NOT NULL
+		ORDER BY fq.created_at DESC, lr.id ASC
+	`, patientID, tenantID)
+	if err != nil {
+		return nil, fmt.Errorf("failed to list lab results: %w", err)
+	}
+	defer rows.Close()
+
+	orderMap := make(map[uuid.UUID]*LabResultsByOrder)
+	for rows.Next() {
+		var r LabResult
+		var orderStatus, panelName string
+		var orderCreatedAt time.Time
+		err := rows.Scan(
+			&r.ID, &r.TenantID, &r.FulfillmentItemID, &r.PatientID,
+			&r.TestName, &r.TestCode, &r.Value, &r.Unit,
+			&r.ReferenceRange, &r.Flag, &r.EnteredBy, &r.EnteredAt,
+			&r.ApprovedBy, &r.ApprovedAt, &r.Notes, &r.CreatedAt, &r.UpdatedAt,
+			&orderStatus, &panelName, &orderCreatedAt,
+		)
+		if err != nil {
+			return nil, err
+		}
+
+		order, ok := orderMap[r.FulfillmentItemID]
+		if !ok {
+			order = &LabResultsByOrder{
+				FulfillmentItemID: r.FulfillmentItemID,
+				PanelName:         panelName,
+				Status:            orderStatus,
+				CreatedAt:         orderCreatedAt,
+				Results:           []LabResult{},
+			}
+			orderMap[r.FulfillmentItemID] = order
+		}
+		order.Results = append(order.Results, r)
+	}
+
+	var orders []LabResultsByOrder
+	for _, order := range orderMap {
+		orders = append(orders, *order)
+	}
+
+	// Sort orders by created_at desc
+	for i := 0; i < len(orders)-1; i++ {
+		for j := i + 1; j < len(orders); j++ {
+			if orders[i].CreatedAt.Before(orders[j].CreatedAt) {
+				orders[i], orders[j] = orders[j], orders[i]
+			}
+		}
+	}
+
+	s.auditLog(ctx, "LAB_RESULTS_VIEWED", "lab_results", patientID, nil, nil)
+	return &PatientLabResultsResponse{Orders: orders}, nil
+}
+
+// ListLabPanels returns all lab panels with their tests.
+//
+//encore:api method=GET path=/lab-panels
+func (s *Service) ListLabPanels(ctx context.Context) (*LabPanelListResponse, error) {
+	tenantID, err := requireTenant(ctx)
+	if err != nil {
+		return nil, err
+	}
+
+	// Fetch panels
+	panelRows, err := s.db.Query(ctx, `
+		SELECT id, tenant_id, name, description, created_at
+		FROM lab_panels
+		WHERE tenant_id = $1 OR tenant_id = '00000000-0000-0000-0000-000000000001'
+		ORDER BY name ASC
+	`, tenantID)
+	if err != nil {
+		return nil, fmt.Errorf("failed to list lab panels: %w", err)
+	}
+	defer panelRows.Close()
+
+	var panels []LabPanel
+	panelMap := make(map[uuid.UUID]*LabPanel)
+	for panelRows.Next() {
+		var p LabPanel
+		err := panelRows.Scan(&p.ID, &p.TenantID, &p.Name, &p.Description, &p.CreatedAt)
+		if err != nil {
+			return nil, err
+		}
+		p.Tests = []LabPanelTest{}
+		panels = append(panels, p)
+		panelMap[p.ID] = &panels[len(panels)-1]
+	}
+
+	// Fetch tests for all panels
+	testRows, err := s.db.Query(ctx, `
+		SELECT id, panel_id, tenant_id, test_name, test_code, unit, reference_range, sort_order
+		FROM lab_panel_tests
+		WHERE tenant_id = $1 OR tenant_id = '00000000-0000-0000-0000-000000000001'
+		ORDER BY panel_id ASC, sort_order ASC
+	`, tenantID)
+	if err != nil {
+		return nil, fmt.Errorf("failed to list lab panel tests: %w", err)
+	}
+	defer testRows.Close()
+
+	for testRows.Next() {
+		var t LabPanelTest
+		err := testRows.Scan(&t.ID, &t.PanelID, &t.TenantID, &t.TestName, &t.TestCode, &t.Unit, &t.ReferenceRange, &t.SortOrder)
+		if err != nil {
+			return nil, err
+		}
+		if panel, ok := panelMap[t.PanelID]; ok {
+			panel.Tests = append(panel.Tests, t)
+		}
+	}
+
+	return &LabPanelListResponse{Panels: panels}, nil
+}
