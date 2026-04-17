@@ -38,11 +38,12 @@
   },
   "scripts": {
     "typecheck": "tsc --noEmit",
-    "lint": "eslint . --max-warnings 0"
+    "lint": "vp lint",
+    "check": "vp check",
+    "test": "vp test"
   },
   "peerDependencies": {
     "react": "^19.2.4",
     "react-dom": "^19.2.4"
   }
 }
-

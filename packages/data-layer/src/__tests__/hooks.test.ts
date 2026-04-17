@@ -5,7 +5,7 @@
  * factories without importing surface-local clients or Zod.
  */
 
-import { describe, expect, it, vi, beforeEach } from 'vitest'
+import { describe, expect, it, vi, beforeEach } from 'vite-plus/test'
 import { QueryClient } from '@tanstack/react-query'
 
 // --- Mocks ----------------------------------------------------------------

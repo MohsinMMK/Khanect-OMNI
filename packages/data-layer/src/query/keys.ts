@@ -105,3 +105,20 @@ export const dashboardLayoutKeys = {
   all: ['dashboard-layout'] as const,
   detail: (userId: string) => [...dashboardLayoutKeys.all, userId] as const,
 }
+
+export const engagementKeys = {
+  all: ['engagement'] as const,
+  timeline: (patientId: string) => [...engagementKeys.all, 'timeline', patientId] as const,
+  reminders: (patientId: string) => [...engagementKeys.all, 'reminders', patientId] as const,
+  education: (input: { language?: string; category?: string } = {}) => [...engagementKeys.all, 'education', input] as const,
+}
+
+export const complianceExtendedKeys = {
+  all: ['compliance-extended'] as const,
+  consents: (patientId: string) => [...complianceExtendedKeys.all, 'consents', patientId] as const,
+  auditLogs: (input: { startDate?: string; endDate?: string; eventType?: string; userId?: string } = {}) =>
+    [...complianceExtendedKeys.all, 'audit-logs', input] as const,
+  reports: (tenantId: string) => [...complianceExtendedKeys.all, 'reports', tenantId] as const,
+  anonymization: (tenantId: string) => [...complianceExtendedKeys.all, 'anonymization', tenantId] as const,
+}
+

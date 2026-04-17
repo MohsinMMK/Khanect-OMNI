@@ -108,6 +108,24 @@ import {
   saveDashboardLayoutServerFn,
 } from "../server-fns/dashboard";
 import { getBrowserTenantSession } from "../auth/browser-session";
+import {
+import {
+  getPatientConsentsServerFn,
+  getAuditLogsServerFn,
+  getComplianceReportsServerFn,
+  getAnonymizationJobsServerFn,
+  createConsentServerFn,
+  updateConsentServerFn,
+  generateReportServerFn,
+  createAnonymizationJobServerFn,
+} from "../server-fns/compliance-extended";
+  getHealthTimelineServerFn,
+  getAppointmentRemindersServerFn,
+  createReminderServerFn,
+  updateReminderServerFn,
+  deleteReminderServerFn,
+  getHealthEducationServerFn,
+} from "../server-fns/engagement";
 
 /**
  * Creates a `DataLayerRuntime` adapter for the web-vite surface.
@@ -380,6 +398,52 @@ export function createWebRuntime(): DataLayerRuntime {
     alerts: {
       async list(input?: AlertsListInput) {
         return listAlertsServerFn({ data: input });
+      },
+    },
+    engagement: {
+      async getHealthTimeline(patientId: string) {
+        return getHealthTimelineServerFn({ data: { patientId } });
+      },
+      async getReminders(patientId: string) {
+        return getAppointmentRemindersServerFn({ data: { patientId } });
+      },
+      async getHealthEducation(input = {}) {
+        return getHealthEducationServerFn({ data: input });
+      },
+      async createReminder(input) {
+        return createReminderServerFn({ data: input });
+      },
+      async updateReminder(id: string, input) {
+        return updateReminderServerFn({ data: { id, input } });
+      },
+      async deleteReminder(id: string) {
+        return deleteReminderServerFn({ data: { id } });
+      },
+    },
+    complianceExtended: {
+      async getPatientConsents(patientId: string) {
+        return getPatientConsentsServerFn({ data: { patientId } });
+      },
+      async getAuditLogs(input = {}) {
+        return getAuditLogsServerFn({ data: input });
+      },
+      async getComplianceReports(tenantId: string) {
+        return getComplianceReportsServerFn({ data: { tenantId } });
+      },
+      async getAnonymizationJobs(tenantId: string) {
+        return getAnonymizationJobsServerFn({ data: { tenantId } });
+      },
+      async createConsent(input) {
+        return createConsentServerFn({ data: input });
+      },
+      async updateConsent(id: string, input) {
+        return updateConsentServerFn({ data: { id, input } });
+      },
+      async generateReport(input) {
+        return generateReportServerFn({ data: input });
+      },
+      async createAnonymizationJob(input) {
+        return createAnonymizationJobServerFn({ data: input });
       },
     },
     dashboardLayout: {

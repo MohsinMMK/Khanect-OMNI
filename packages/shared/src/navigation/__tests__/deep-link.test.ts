@@ -1,4 +1,4 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect } from 'vite-plus/test';
 import { parseDeepLink, DEEP_LINK_SCHEME } from '../deep-link.js';
 
 describe('Deep Link Parser', () => {

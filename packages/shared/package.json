@@ -34,8 +34,10 @@
   "scripts": {
     "build": "tsc",
     "typecheck": "tsc --noEmit",
-    "lint": "eslint . --max-warnings 0",
-    "dev": "tsc --watch"
+    "lint": "vp lint",
+    "dev": "tsc --watch",
+    "check": "vp check",
+    "test": "vp test"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.102.1",
@@ -51,5 +53,3 @@
     "vitest": "^4.1.3"
   }
 }
-
-

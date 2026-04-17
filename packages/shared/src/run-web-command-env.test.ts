@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it } from 'vite-plus/test'
 
 describe('createChildEnv', () => {
   it('filters invalid env entries that break child process spawning on Windows', async () => {

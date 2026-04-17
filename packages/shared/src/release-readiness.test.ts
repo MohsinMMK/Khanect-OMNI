@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it } from 'vite-plus/test'
 
 async function loadModule() {
   const moduleUrl = new URL('../../../scripts/lib/release-readiness.mjs', import.meta.url)

@@ -12,7 +12,7 @@
     "noFallthroughCasesInSwitch": true,
     "esModuleInterop": true,
     "skipLibCheck": true,
-    "types": ["node", "vitest/globals"],
+    "types": ["node"],
     "paths": {
       "@/*": ["./src/*"],
       "@khanect/data-layer": ["../../packages/data-layer/src/index.ts"],

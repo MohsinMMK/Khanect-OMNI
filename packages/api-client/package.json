@@ -18,7 +18,9 @@
   "scripts": {
     "build": "tsc -p tsconfig.json",
     "typecheck": "tsc --noEmit -p tsconfig.json",
-    "test": "echo \"No tests for @khanect/api-client yet\""
+    "test": "vp test",
+    "lint": "vp lint",
+    "check": "vp check"
   },
   "dependencies": {
     "@trpc/client": "^11.12.0",
@@ -29,5 +31,3 @@
     "typescript": "^6.0.2"
   }
 }
-
-

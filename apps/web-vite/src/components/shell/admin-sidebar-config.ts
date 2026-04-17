@@ -12,6 +12,12 @@ import {
   Code,
   Bed,
   ArrowRight,
+  CalendarDays,
+  Bell,
+  BookOpen,
+  Shield,
+  ScrollText,
+  Database,
 } from "@/components/icons/phosphor";
 import type { SharedSidebarConfig } from "./sidebar-config";
 
@@ -43,9 +49,25 @@ export const adminSidebarConfig: SharedSidebarConfig = {
       ],
     },
     {
-      label: "System",
+      label: "Engagement",
+      items: [
+        { to: "/engagement/timeline", label: "Health Timeline", icon: CalendarDays, activeIcon: CalendarDays },
+        { to: "/engagement/reminders", label: "Reminders", icon: Bell, activeIcon: Bell },
+        { to: "/engagement/education", label: "Education", icon: BookOpen, activeIcon: BookOpen },
+      ],
+    },
+    {
+      label: "Compliance",
       items: [
         { to: "/compliance", label: "Compliance", icon: FileText, activeIcon: FileText },
+        { to: "/compliance/consents", label: "Consents", icon: Shield, activeIcon: Shield },
+        { to: "/compliance/audit-logs", label: "Audit Logs", icon: ScrollText, activeIcon: ScrollText },
+        { to: "/compliance/anonymization", label: "Anonymization", icon: Database, activeIcon: Database },
+      ],
+    },
+    {
+      label: "System",
+      items: [
         { to: "/referrals", label: "Referrals", icon: ArrowRight, activeIcon: ArrowRight },
         { to: "/ai-insights", label: "AI Insights", icon: ChartBar, activeIcon: ChartBar },
         { to: "/ai-assistant", label: "AI Assistant", icon: Sparkle, activeIcon: Sparkle },
