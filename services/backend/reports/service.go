@@ -1180,6 +1180,224 @@ func (s *Service) GetVoiceEscalationMetrics(ctx context.Context) (*VoiceEscalati
 	return metrics, nil
 }
 
+// NetworkOccupancyData represents bed occupancy for a single hospital.
+type NetworkOccupancyData struct {
+	HospitalID       uuid.UUID `json:"hospital_id"`
+	HospitalName     string    `json:"hospital_name"`
+	TotalBeds        int       `json:"total_beds"`
+	OccupiedBeds     int       `json:"occupied_beds"`
+	OccupancyRate    float64   `json:"occupancy_rate"`
+	AvailableBeds    int       `json:"available_beds"`
+}
+
+// NetworkOccupancyResponse aggregates occupancy across the network.
+type NetworkOccupancyResponse struct {
+	Hospitals      []NetworkOccupancyData `json:"hospitals"`
+	NetworkTotal   int                    `json:"network_total_beds"`
+	NetworkOccupied int                   `json:"network_occupied_beds"`
+	NetworkRate    float64                `json:"network_occupancy_rate"`
+}
+
+// GetNetworkOccupancy returns bed occupancy for all hospitals in the network.
+//
+//encore:api auth method=GET path=/reports/network/occupancy
+func (s *Service) GetNetworkOccupancy(ctx context.Context) (*NetworkOccupancyResponse, error) {
+	rows, err := s.db.Query(ctx, `
+		SELECT 
+			h.id, h.name,
+			COUNT(b.id) as total_beds,
+			COUNT(CASE WHEN b.status = 'occupied' THEN 1 END) as occupied_beds
+		FROM hospitals h
+		LEFT JOIN wards w ON w.hospital_id = h.id
+		LEFT JOIN beds b ON b.ward_id = w.id
+		WHERE h.status = 'active'
+		GROUP BY h.id, h.name
+		ORDER BY h.name
+	`)
+	if err != nil {
+		return nil, &errs.Error{Code: errs.Internal, Message: "failed to get network occupancy", Cause: err}
+	}
+	defer rows.Close()
+
+	var hospitals []NetworkOccupancyData
+	var networkTotal, networkOccupied int
+
+	for rows.Next() {
+		var h NetworkOccupancyData
+		var name sql.Null[string]
+		err := rows.Scan(&h.HospitalID, &name, &h.TotalBeds, &h.OccupiedBeds)
+		if err != nil {
+			continue
+		}
+		if name.Valid {
+			h.HospitalName = name.V
+		}
+		h.AvailableBeds = h.TotalBeds - h.OccupiedBeds
+		if h.TotalBeds > 0 {
+			h.OccupancyRate = float64(h.OccupiedBeds) / float64(h.TotalBeds)
+		}
+		networkTotal += h.TotalBeds
+		networkOccupied += h.OccupiedBeds
+		hospitals = append(hospitals, h)
+	}
+
+	networkRate := 0.0
+	if networkTotal > 0 {
+		networkRate = float64(networkOccupied) / float64(networkTotal)
+	}
+
+	s.auditLogRead(ctx, "ANALYTICS_VIEWED", "network_occupancy", uuid.Nil)
+	return &NetworkOccupancyResponse{
+		Hospitals:       hospitals,
+		NetworkTotal:    networkTotal,
+		NetworkOccupied: networkOccupied,
+		NetworkRate:     networkRate,
+	}, nil
+}
+
+// NetworkRevenueData represents revenue metrics for a single hospital.
+type NetworkRevenueData struct {
+	HospitalID      uuid.UUID `json:"hospital_id"`
+	HospitalName    string    `json:"hospital_name"`
+	TotalRevenue    int64     `json:"total_revenue_paisa"`
+	InvoiceCount    int       `json:"invoice_count"`
+	AvgInvoiceValue int64     `json:"avg_invoice_value_paisa"`
+}
+
+// NetworkRevenueResponse aggregates revenue across the network.
+type NetworkRevenueResponse struct {
+	Hospitals       []NetworkRevenueData `json:"hospitals"`
+	NetworkRevenue  int64                `json:"network_total_revenue_paisa"`
+	NetworkInvoices int                  `json:"network_total_invoices"`
+}
+
+// GetNetworkRevenue returns revenue metrics for all hospitals in the network.
+//
+//encore:api auth method=GET path=/reports/network/revenue
+func (s *Service) GetNetworkRevenue(ctx context.Context) (*NetworkRevenueResponse, error) {
+	rows, err := s.db.Query(ctx, `
+		SELECT 
+			h.id, h.name,
+			COALESCE(SUM(i.total_amount), 0) as total_revenue,
+			COUNT(i.id) as invoice_count
+		FROM hospitals h
+		LEFT JOIN invoices i ON i.tenant_id = h.id::text
+			AND i.created_at >= NOW() - INTERVAL '30 days'
+		WHERE h.status = 'active'
+		GROUP BY h.id, h.name
+		ORDER BY h.name
+	`)
+	if err != nil {
+		return nil, &errs.Error{Code: errs.Internal, Message: "failed to get network revenue", Cause: err}
+	}
+	defer rows.Close()
+
+	var hospitals []NetworkRevenueData
+	var networkRevenue int64
+	var networkInvoices int
+
+	for rows.Next() {
+		var h NetworkRevenueData
+		var name sql.Null[string]
+		var totalRevenue sql.Null[int64]
+		err := rows.Scan(&h.HospitalID, &name, &totalRevenue, &h.InvoiceCount)
+		if err != nil {
+			continue
+		}
+		if name.Valid {
+			h.HospitalName = name.V
+		}
+		if totalRevenue.Valid {
+			h.TotalRevenue = totalRevenue.V
+		}
+		if h.InvoiceCount > 0 {
+			h.AvgInvoiceValue = h.TotalRevenue / int64(h.InvoiceCount)
+		}
+		networkRevenue += h.TotalRevenue
+		networkInvoices += h.InvoiceCount
+		hospitals = append(hospitals, h)
+	}
+
+	s.auditLogRead(ctx, "ANALYTICS_VIEWED", "network_revenue", uuid.Nil)
+	return &NetworkRevenueResponse{
+		Hospitals:       hospitals,
+		NetworkRevenue:  networkRevenue,
+		NetworkInvoices: networkInvoices,
+	}, nil
+}
+
+// NetworkSatisfactionData represents satisfaction scores for a single hospital.
+type NetworkSatisfactionData struct {
+	HospitalID   uuid.UUID `json:"hospital_id"`
+	HospitalName string    `json:"hospital_name"`
+	AvgRating    float64   `json:"avg_rating"`
+	TotalReviews int       `json:"total_reviews"`
+}
+
+// NetworkSatisfactionResponse aggregates satisfaction across the network.
+type NetworkSatisfactionResponse struct {
+	Hospitals     []NetworkSatisfactionData `json:"hospitals"`
+	NetworkRating float64                   `json:"network_avg_rating"`
+	NetworkReviews int                      `json:"network_total_reviews"`
+}
+
+// GetNetworkSatisfaction returns patient satisfaction scores for all hospitals.
+//
+//encore:api auth method=GET path=/reports/network/satisfaction
+func (s *Service) GetNetworkSatisfaction(ctx context.Context) (*NetworkSatisfactionResponse, error) {
+	rows, err := s.db.Query(ctx, `
+		SELECT 
+			h.id, h.name,
+			COALESCE(AVG(f.rating), 0) as avg_rating,
+			COUNT(f.id) as total_reviews
+		FROM hospitals h
+		LEFT JOIN feedback f ON f.tenant_id = h.id::text
+			AND f.created_at >= NOW() - INTERVAL '30 days'
+		WHERE h.status = 'active'
+		GROUP BY h.id, h.name
+		ORDER BY h.name
+	`)
+	if err != nil {
+		return nil, &errs.Error{Code: errs.Internal, Message: "failed to get network satisfaction", Cause: err}
+	}
+	defer rows.Close()
+
+	var hospitals []NetworkSatisfactionData
+	var totalRating float64
+	var totalReviews int
+
+	for rows.Next() {
+		var h NetworkSatisfactionData
+		var name sql.Null[string]
+		var avgRating sql.Null[float64]
+		err := rows.Scan(&h.HospitalID, &name, &avgRating, &h.TotalReviews)
+		if err != nil {
+			continue
+		}
+		if name.Valid {
+			h.HospitalName = name.V
+		}
+		if avgRating.Valid {
+			h.AvgRating = avgRating.V
+		}
+		totalRating += h.AvgRating * float64(h.TotalReviews)
+		totalReviews += h.TotalReviews
+		hospitals = append(hospitals, h)
+	}
+
+	networkRating := 0.0
+	if totalReviews > 0 {
+		networkRating = totalRating / float64(totalReviews)
+	}
+
+	s.auditLogRead(ctx, "ANALYTICS_VIEWED", "network_satisfaction", uuid.Nil)
+	return &NetworkSatisfactionResponse{
+		Hospitals:      hospitals,
+		NetworkRating:  networkRating,
+		NetworkReviews: totalReviews,
+	}, nil
+}
+
 func (s *Service) auditLogRead(ctx context.Context, action string, resourceType string, entityID uuid.UUID) {
 	if s.logger == nil {
 		return
