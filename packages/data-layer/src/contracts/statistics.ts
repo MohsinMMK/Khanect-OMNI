@@ -84,6 +84,56 @@ export const VoiceEscalationMetricsSchema = v.object({
 export type DailyBedOccupancy = v.InferOutput<typeof DailyBedOccupancySchema>
 export type ForecastDay = v.InferOutput<typeof ForecastDaySchema>
 export type BedOccupancyForecast = v.InferOutput<typeof BedOccupancyForecastSchema>
-export type RevenueLeakagePattern = v.InferOutput<typeof RevenueLeakagePatternSchema>
+// Network analytics types
+export const NetworkOccupancyDataSchema = v.object({
+  hospital_id: v.string(),
+  hospital_name: v.string(),
+  total_beds: v.number(),
+  occupied_beds: v.number(),
+  occupancy_rate: v.number(),
+  available_beds: v.number(),
+})
+
+export const NetworkOccupancyResponseSchema = v.object({
+  hospitals: v.array(NetworkOccupancyDataSchema),
+  network_total_beds: v.number(),
+  network_occupied_beds: v.number(),
+  network_occupancy_rate: v.number(),
+})
+
+export const NetworkRevenueDataSchema = v.object({
+  hospital_id: v.string(),
+  hospital_name: v.string(),
+  total_revenue_paisa: v.number(),
+  invoice_count: v.number(),
+  avg_invoice_value_paisa: v.number(),
+})
+
+export const NetworkRevenueResponseSchema = v.object({
+  hospitals: v.array(NetworkRevenueDataSchema),
+  network_total_revenue_paisa: v.number(),
+  network_total_invoices: v.number(),
+})
+
+export const NetworkSatisfactionDataSchema = v.object({
+  hospital_id: v.string(),
+  hospital_name: v.string(),
+  avg_rating: v.number(),
+  total_reviews: v.number(),
+})
+
+export const NetworkSatisfactionResponseSchema = v.object({
+  hospitals: v.array(NetworkSatisfactionDataSchema),
+  network_avg_rating: v.number(),
+  network_total_reviews: v.number(),
+})
+
+export type NetworkOccupancyData = v.InferOutput<typeof NetworkOccupancyDataSchema>
+export type NetworkOccupancyResponse = v.InferOutput<typeof NetworkOccupancyResponseSchema>
+export type NetworkRevenueData = v.InferOutput<typeof NetworkRevenueDataSchema>
+export type NetworkRevenueResponse = v.InferOutput<typeof NetworkRevenueResponseSchema>
+export type NetworkSatisfactionData = v.InferOutput<typeof NetworkSatisfactionDataSchema>
+export type NetworkSatisfactionResponse = v.InferOutput<typeof NetworkSatisfactionResponseSchema>
+
 export type RevenueLeakageReport = v.InferOutput<typeof RevenueLeakageReportSchema>
 export type VoiceEscalationMetrics = v.InferOutput<typeof VoiceEscalationMetricsSchema>

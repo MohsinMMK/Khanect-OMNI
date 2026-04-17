@@ -1,8 +1,16 @@
 import type {
-  BedOccupancyForecast,
-  RevenueLeakageReport,
-  VoiceEscalationMetrics,
+  NetworkOccupancyResponse,
+  NetworkRevenueResponse,
+  NetworkSatisfactionResponse,
 } from '../contracts/statistics.js'
+
+import type {
+  CreateReferralInput,
+  UpdateReferralStatusInput,
+  ReferralListResponse,
+  ReferralDetail,
+  NetworkHospitalListResponse,
+} from '../contracts/referrals.js'
 
 import type {
   LabPanelListResponse,
@@ -202,9 +210,21 @@ export interface DataLayerRuntime {
     getOrderResults: (input: LabOrderResultsInput) => Promise<import('../contracts/lab.js').LabResult[]>
   }
   analytics: {
-    getBedOccupancyForecast: () => Promise<BedOccupancyForecast>
-    getRevenueLeakage: () => Promise<RevenueLeakageReport>
-    getVoiceEscalationMetrics: () => Promise<VoiceEscalationMetrics>
+    getBedOccupancyForecast: () => Promise<any>
+    getRevenueLeakage: () => Promise<any>
+    getVoiceEscalationMetrics: () => Promise<any>
+  }
+  referrals: {
+    list: (direction?: string) => Promise<ReferralListResponse>
+    get: (id: string) => Promise<ReferralDetail>
+    create: (input: CreateReferralInput) => Promise<import('../contracts/referrals.js').Referral>
+    updateStatus: (id: string, input: UpdateReferralStatusInput) => Promise<import('../contracts/referrals.js').Referral>
+  }
+  network: {
+    listHospitals: () => Promise<NetworkHospitalListResponse>
+    getOccupancy: () => Promise<NetworkOccupancyResponse>
+    getRevenue: () => Promise<NetworkRevenueResponse>
+    getSatisfaction: () => Promise<NetworkSatisfactionResponse>
   }
   facilities: {
     listJobs: (input?: FacilitiesJobListInput) => Promise<FacilitiesJobListResult>

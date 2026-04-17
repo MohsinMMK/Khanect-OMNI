@@ -11,6 +11,7 @@ import {
   Sparkle,
   Code,
   Bed,
+  ArrowRight,
 } from "@/components/icons/phosphor";
 import type { SharedSidebarConfig } from "./sidebar-config";
 
@@ -45,6 +46,7 @@ export const adminSidebarConfig: SharedSidebarConfig = {
       label: "System",
       items: [
         { to: "/compliance", label: "Compliance", icon: FileText, activeIcon: FileText },
+        { to: "/referrals", label: "Referrals", icon: ArrowRight, activeIcon: ArrowRight },
         { to: "/ai-insights", label: "AI Insights", icon: ChartBar, activeIcon: ChartBar },
         { to: "/ai-assistant", label: "AI Assistant", icon: Sparkle, activeIcon: Sparkle },
         { to: "/api-docs", label: "API Docs", icon: Code, activeIcon: Code },
