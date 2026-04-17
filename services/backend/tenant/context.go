@@ -48,7 +48,7 @@ func RequireTenantContext(ctx context.Context) (*TenantContext, error) {
 // ExtractTenantFromAuth extracts tenant info from Encore auth data.
 func ExtractTenantFromAuth(ctx context.Context) (*TenantContext, error) {
 	// Get user info from Encore auth
-	userInfo, ok := auth.Data().(*map[string]interface{})
+	userInfo, ok := auth.Data().(*map[string]any)
 	if !ok || userInfo == nil {
 		return nil, fmt.Errorf("no user data in auth context")
 	}

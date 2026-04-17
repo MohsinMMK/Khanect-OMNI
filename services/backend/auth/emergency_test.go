@@ -16,9 +16,9 @@ func init() {
 	emergencyAuditLogFn = func(ctx context.Context, entry auditlog.Entry) error {
 		return nil
 	}
-	emergencyLogger.Error = func(string, ...interface{}) {}
-	emergencyLogger.Warn = func(string, ...interface{}) {}
-	emergencyLogger.Info = func(string, ...interface{}) {}
+	emergencyLogger.Error = func(string, ...any) {}
+	emergencyLogger.Warn = func(string, ...any) {}
+	emergencyLogger.Info = func(string, ...any) {}
 }
 
 func TestActivateEmergencyAccess(t *testing.T) {

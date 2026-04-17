@@ -67,7 +67,7 @@ async function hydrateCache(): Promise<void> {
       }
     }
   } catch (error) {
-    console.warn('Unable to hydrate schedule cache from WatermelonDB.', error);
+    console.log('Unable to hydrate schedule cache from WatermelonDB.', error);
   }
 }
 
@@ -110,7 +110,7 @@ async function persistReplace(events: ScheduleEvent[]): Promise<void> {
       }
     });
   } catch (error) {
-    console.warn('Unable to persist schedule events to WatermelonDB.', error);
+    console.log('Unable to persist schedule events to WatermelonDB.', error);
   }
 }
 
@@ -149,7 +149,7 @@ async function persistUpsert(events: ScheduleEvent[]): Promise<void> {
       }
     });
   } catch (error) {
-    console.warn('Unable to upsert schedule events to WatermelonDB.', error);
+    console.log('Unable to upsert schedule events to WatermelonDB.', error);
   }
 }
 

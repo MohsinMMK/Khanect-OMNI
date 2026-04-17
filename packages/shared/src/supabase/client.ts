@@ -104,7 +104,7 @@ export async function getCurrentUser(client: TypedSupabaseClient) {
 /**
  * Get tenant-scoped query builder
  */
-export function withTenant<T extends { tenant_id: string }>(
+export function withTenant(
   query: any,
   tenantId: string
 ) {

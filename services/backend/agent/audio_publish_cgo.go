@@ -5,9 +5,9 @@ package agent
 import (
 	"encoding/binary"
 
+	lkmedia "github.com/livekit/media-sdk"
 	lksdk "github.com/livekit/server-sdk-go/v2"
 	"github.com/livekit/server-sdk-go/v2/pkg/media"
-	lkmedia "github.com/livekit/media-sdk"
 )
 
 // liveKitAudioPublisher publishes PCM audio to a LiveKit room via a PCMLocalTrack.

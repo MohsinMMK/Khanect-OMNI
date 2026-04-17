@@ -305,8 +305,8 @@ type bookingConfirmationScanner interface {
 func scanBookingConfirmation(scanner bookingConfirmationScanner) (*BookingConfirmation, error) {
 	var (
 		confirmation  BookingConfirmation
-		appointmentID sql.NullString
-		resolvedAt    sql.NullTime
+		appointmentID sql.Null[string]
+		resolvedAt    sql.Null[time.Time]
 	)
 
 	err := scanner.Scan(
@@ -327,10 +327,10 @@ func scanBookingConfirmation(scanner bookingConfirmationScanner) (*BookingConfir
 		return nil, err
 	}
 	if appointmentID.Valid {
-		confirmation.AppointmentID = &appointmentID.String
+		confirmation.AppointmentID = &appointmentID.V
 	}
 	if resolvedAt.Valid {
-		confirmation.ResolvedAt = &resolvedAt.Time
+		confirmation.ResolvedAt = &resolvedAt.V
 	}
 	return &confirmation, nil
 }

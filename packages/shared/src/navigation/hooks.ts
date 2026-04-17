@@ -8,7 +8,7 @@
  * Apps import these types and the route constants to build their own hooks.
  */
 
-import type { PatientRouteName, StaffRouteName, RouteParams } from './routes.js';
+import type { RouteParams } from './routes.js';
 import type { DeepLinkPayload } from './deep-link.js';
 
 // ---------------------------------------------------------------------------

@@ -260,7 +260,7 @@ func TestTTSClient_CircuitBreakerFallback(t *testing.T) {
 	cb := NewTTSCircuitBreaker(cbConfig, nil)
 
 	// Open the circuit by causing a failure
-	_, _ = cb.Execute(func() (interface{}, error) {
+	_, _ = cb.Execute(func() (any, error) {
 		return nil, ServerError{Message: "server error", Code: 500}
 	})
 

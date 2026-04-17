@@ -309,6 +309,7 @@ export function createMobileRuntime(deps: MobileRuntimeDeps): DataLayerRuntime {
         return { events: rows.map(mapEvent) }
       },
 
+      // eslint-disable-next-line @typescript-eslint/no-unused-vars
       async listFormOptions(_tenantId: string): Promise<ScheduleFormOptions> {
         return { patients: [], providers: [] }
       },

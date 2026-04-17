@@ -22,17 +22,17 @@ var secrets struct {
 
 // JWTClaims represents the expected claims from a Supabase JWT.
 type JWTClaims struct {
-	Sub          string                 `json:"sub"`
-	Email        string                 `json:"email"`
-	Role         string                 `json:"role"`
-	TenantID     string                 `json:"tenant_id"`
-	Aud          string                 `json:"aud"`
-	Iss          string                 `json:"iss"`
-	Exp          int64                  `json:"exp"`
-	Iat          int64                  `json:"iat"`
-	AppMetadata  map[string]interface{} `json:"app_metadata"`
-	UserMetadata map[string]interface{} `json:"user_metadata"`
-	IsEmergency  bool                   `json:"-"`
+	Sub          string         `json:"sub"`
+	Email        string         `json:"email"`
+	Role         string         `json:"role"`
+	TenantID     string         `json:"tenant_id"`
+	Aud          string         `json:"aud"`
+	Iss          string         `json:"iss"`
+	Exp          int64          `json:"exp"`
+	Iat          int64          `json:"iat"`
+	AppMetadata  map[string]any `json:"app_metadata"`
+	UserMetadata map[string]any `json:"user_metadata"`
+	IsEmergency  bool           `json:"-"`
 }
 
 // AuthGatewayConfig configures the auth gateway.
@@ -147,8 +147,9 @@ func JWTMiddleware(config *AuthGatewayConfig) middleware.Signature {
 	}
 }
 
-//encore:authhandler
 // EncoreAuthHandler implements Encore's auth handler.
+//
+//encore:authhandler
 func EncoreAuthHandler(ctx context.Context, token string) (auth.UID, *UserContext, error) {
 	config := DefaultConfig()
 	// Load from Encore secrets or environment variables

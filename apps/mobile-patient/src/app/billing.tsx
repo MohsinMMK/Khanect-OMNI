@@ -1,4 +1,4 @@
-import React, { Suspense } from 'react';
+import { Suspense, useState } from 'react';
 import {
   View,
   Text,
@@ -207,7 +207,7 @@ export default function BillingScreen() {
   const { user } = useAuthStore();
   const patientId = user?.user_metadata?.patient_id || user?.app_metadata?.patient_id;
 
-  const [refreshing, setRefreshing] = React.useState(false);
+  const [refreshing, setRefreshing] = useState(false);
 
   const handleRefresh = () => setRefreshing(true);
   const handleRefreshDone = () => setRefreshing(false);

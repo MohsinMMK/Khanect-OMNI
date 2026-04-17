@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useMemo, useCallback } from 'react';
+import { createContext, useContext, useMemo, useCallback, type ReactNode } from 'react';
 import { useVoiceStore } from '../stores/voiceStore';
 import type { 
   ConnectionState, 
@@ -63,7 +63,7 @@ interface VoiceContextValue {
 const VoiceContext = createContext<VoiceContextValue | null>(null);
 
 interface VoiceProviderProps {
-  children: React.ReactNode;
+  children: ReactNode;
   // These functions are provided by useVoiceRoom
   connect: () => void;
   disconnect: () => void;

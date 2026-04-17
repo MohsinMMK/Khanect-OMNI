@@ -33,7 +33,7 @@ export function getStaffDatabase(): Database | null {
       adapter = new SQLiteAdapter({
         schema: staffDbSchema,
         onSetUpError: (error: unknown) => {
-          console.warn('WatermelonDB setup failed. Falling back to memory cache.', error);
+          console.log('WatermelonDB setup failed. Falling back to memory cache.', error);
         },
       });
     }
@@ -43,7 +43,7 @@ export function getStaffDatabase(): Database | null {
       modelClasses: staffDbModels,
     });
   } catch (error) {
-    console.warn('WatermelonDB bootstrap unavailable. Using memory cache only.', error);
+    console.log('WatermelonDB bootstrap unavailable. Using memory cache only.', error);
     staffDatabase = null;
   }
 

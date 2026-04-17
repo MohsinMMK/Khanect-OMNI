@@ -24,10 +24,10 @@ func (r fakeExecResult) RowsAffected() int64 {
 }
 
 type fakeRow struct {
-	scanFn func(dest ...interface{}) error
+	scanFn func(dest ...any) error
 }
 
-func (r fakeRow) Scan(dest ...interface{}) error {
+func (r fakeRow) Scan(dest ...any) error {
 	if r.scanFn != nil {
 		return r.scanFn(dest...)
 	}
@@ -35,7 +35,7 @@ func (r fakeRow) Scan(dest ...interface{}) error {
 }
 
 type fakeRows struct {
-	data   []map[int]interface{}
+	data   []map[int]any
 	idx    int
 	closed bool
 }
@@ -49,7 +49,7 @@ func (r *fakeRows) Next() bool {
 	return r.idx <= len(r.data)
 }
 
-func (r *fakeRows) Scan(dest ...interface{}) error {
+func (r *fakeRows) Scan(dest ...any) error {
 	if r.idx <= 0 || r.idx > len(r.data) {
 		return errors.New("no current row")
 	}
@@ -83,20 +83,20 @@ func (r *fakeRows) Err() error {
 
 type fakeQueryExecutor struct {
 	execQuery      string
-	execArgs       []interface{}
+	execArgs       []any
 	execErr        error
 	execResult     sqldb.ExecResult
 	query          string
-	queryArgs      []interface{}
+	queryArgs      []any
 	queryErr       error
 	rows           rowIterator
 	queryRowQuery  string
-	queryRowArgs   []interface{}
+	queryRowArgs   []any
 	queryRowResult rowScanner
 	queryRowErr    error
 }
 
-func (e *fakeQueryExecutor) Exec(_ context.Context, query string, args ...interface{}) (sqldb.ExecResult, error) {
+func (e *fakeQueryExecutor) Exec(_ context.Context, query string, args ...any) (sqldb.ExecResult, error) {
 	e.execQuery = query
 	e.execArgs = args
 	if e.execErr != nil {
@@ -108,23 +108,23 @@ func (e *fakeQueryExecutor) Exec(_ context.Context, query string, args ...interf
 	return fakeExecResult{rowsAffected: 1}, nil
 }
 
-func (e *fakeQueryExecutor) QueryRow(_ context.Context, query string, args ...interface{}) rowScanner {
+func (e *fakeQueryExecutor) QueryRow(_ context.Context, query string, args ...any) rowScanner {
 	e.queryRowQuery = query
 	e.queryRowArgs = args
 	if e.queryRowErr != nil {
-		return fakeRow{scanFn: func(dest ...interface{}) error {
+		return fakeRow{scanFn: func(dest ...any) error {
 			return e.queryRowErr
 		}}
 	}
 	if e.queryRowResult != nil {
 		return e.queryRowResult
 	}
-	return fakeRow{scanFn: func(dest ...interface{}) error {
+	return fakeRow{scanFn: func(dest ...any) error {
 		return sql.ErrNoRows
 	}}
 }
 
-func (e *fakeQueryExecutor) Query(_ context.Context, query string, args ...interface{}) (rowIterator, error) {
+func (e *fakeQueryExecutor) Query(_ context.Context, query string, args ...any) (rowIterator, error) {
 	e.query = query
 	e.queryArgs = args
 	if e.queryErr != nil {
@@ -163,9 +163,9 @@ func TestRecordVital_Success(t *testing.T) {
 	temp := 37.5
 	pulse := 72
 	req := &RecordVitalRequest{
-		PatientID:   uuid.MustParse(patientID),
+		PatientID:    uuid.MustParse(patientID),
 		TemperatureC: &temp,
-		PulseBpm:    &pulse,
+		PulseBpm:     &pulse,
 	}
 
 	resp, err := svc.RecordVital(ctx, patientID, req)
@@ -229,7 +229,7 @@ func TestUpdateClinicalNote_Within24h_Success(t *testing.T) {
 	authorID := uuid.MustParse("550e8400-e29b-41d4-a716-446655440001")
 	now := time.Now().Add(-1 * time.Hour)
 	fakeDB := &fakeQueryExecutor{
-		queryRowResult: fakeRow{scanFn: func(dest ...interface{}) error {
+		queryRowResult: fakeRow{scanFn: func(dest ...any) error {
 			*(dest[0].(*uuid.UUID)) = uuid.MustParse("550e8400-e29b-41d4-a716-446655440003")
 			*(dest[1].(*uuid.UUID)) = uuid.MustParse("550e8400-e29b-41d4-a716-446655440002")
 			*(dest[2].(*time.Time)) = now
@@ -266,7 +266,7 @@ func TestUpdateClinicalNote_After24h_Fails(t *testing.T) {
 	authorID := uuid.MustParse("550e8400-e29b-41d4-a716-446655440001")
 	createdAt := time.Now().Add(-25 * time.Hour)
 	fakeDB := &fakeQueryExecutor{
-		queryRowResult: fakeRow{scanFn: func(dest ...interface{}) error {
+		queryRowResult: fakeRow{scanFn: func(dest ...any) error {
 			*(dest[0].(*uuid.UUID)) = uuid.MustParse("550e8400-e29b-41d4-a716-446655440003")
 			*(dest[1].(*uuid.UUID)) = uuid.MustParse("550e8400-e29b-41d4-a716-446655440002")
 			*(dest[2].(*time.Time)) = createdAt
@@ -299,7 +299,7 @@ func TestUpdateClinicalNote_NotAuthor_Fails(t *testing.T) {
 	otherUserID := uuid.MustParse("550e8400-e29b-41d4-a716-446655440009")
 	now := time.Now().Add(-1 * time.Hour)
 	fakeDB := &fakeQueryExecutor{
-		queryRowResult: fakeRow{scanFn: func(dest ...interface{}) error {
+		queryRowResult: fakeRow{scanFn: func(dest ...any) error {
 			*(dest[0].(*uuid.UUID)) = uuid.MustParse("550e8400-e29b-41d4-a716-446655440003")
 			*(dest[1].(*uuid.UUID)) = uuid.MustParse("550e8400-e29b-41d4-a716-446655440002")
 			*(dest[2].(*time.Time)) = now
@@ -330,7 +330,7 @@ func TestUpdateClinicalNote_NotAuthor_Fails(t *testing.T) {
 func TestListDiagnoses_Success(t *testing.T) {
 	fakeDB := &fakeQueryExecutor{
 		rows: &fakeRows{
-			data: []map[int]interface{}{
+			data: []map[int]any{
 				{
 					0: uuid.MustParse("550e8400-e29b-41d4-a716-446655440003"),
 					1: uuid.MustParse("550e8400-e29b-41d4-a716-446655440002"),
@@ -367,7 +367,7 @@ func TestListDiagnoses_Success(t *testing.T) {
 func TestListMedications_Success(t *testing.T) {
 	fakeDB := &fakeQueryExecutor{
 		rows: &fakeRows{
-			data: []map[int]interface{}{
+			data: []map[int]any{
 				{
 					0:  uuid.MustParse("550e8400-e29b-41d4-a716-446655440003"),
 					1:  uuid.MustParse("550e8400-e29b-41d4-a716-446655440002"),
@@ -412,7 +412,7 @@ func TestAdministerMedication_Success(t *testing.T) {
 
 	callCount := 0
 	fakeDB := &fakeQueryExecutor{
-		queryRowResult: fakeRow{scanFn: func(dest ...interface{}) error {
+		queryRowResult: fakeRow{scanFn: func(dest ...any) error {
 			callCount++
 			*(dest[0].(*uuid.UUID)) = medID
 			*(dest[1].(*uuid.UUID)) = patientID

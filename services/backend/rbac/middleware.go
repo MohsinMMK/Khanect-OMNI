@@ -396,7 +396,7 @@ func GetClaimsFromContext(ctx context.Context) *ClaimsHolder {
 
 	if v := ctx.Value(contextKeyClaims); v != nil {
 		// Try to extract as a map (raw JWT claims)
-		if claims, ok := v.(map[string]interface{}); ok {
+		if claims, ok := v.(map[string]any); ok {
 			ch := &ClaimsHolder{}
 			if uid, ok := claims["x-user-id"].(string); ok {
 				ch.UserID = uid
@@ -599,8 +599,8 @@ func RoleMiddlewareHTTP(minRole Role) func(http.Handler) http.Handler {
 func writeForbidden(w http.ResponseWriter, message string) {
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(http.StatusForbidden)
-	response := map[string]interface{}{
-		"error": map[string]interface{}{
+	response := map[string]any{
+		"error": map[string]any{
 			"code":    "Forbidden",
 			"message": message,
 		},

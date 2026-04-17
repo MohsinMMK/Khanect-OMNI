@@ -446,7 +446,7 @@ func (s *Service) ListInventoryItems(ctx context.Context, criteria *InventoryLis
 		FROM inventory
 		WHERE tenant_id = $1 AND is_active = true
 	`
-	args := []interface{}{tenantID}
+	args := []any{tenantID}
 	argN := 1
 
 	if criteria.Category != "" {
@@ -561,7 +561,7 @@ func (s *Service) ListStockAdjustments(ctx context.Context, id string, criteria 
 		FROM stock_adjustments
 		WHERE tenant_id = $1 AND inventory_id = $2
 	`
-	args := []interface{}{tenantID, itemID}
+	args := []any{tenantID, itemID}
 	argN := 2
 
 	if criteria.Reason != "" {
@@ -923,7 +923,7 @@ func (s *Service) createReorderAlert(ctx context.Context, item *InventoryItem) e
 	return err
 }
 
-func (s *Service) auditLog(ctx context.Context, action string, resourceType string, entityID uuid.UUID, oldVal, newVal interface{}) {
+func (s *Service) auditLog(ctx context.Context, action string, resourceType string, entityID uuid.UUID, oldVal, newVal any) {
 	if s.logger == nil {
 		return
 	}

@@ -57,7 +57,7 @@ async function hydrateCache(): Promise<void> {
       }
     }
   } catch (error) {
-    console.warn('Unable to hydrate vitals cache from WatermelonDB.', error);
+    console.log('Unable to hydrate vitals cache from WatermelonDB.', error);
   }
 }
 
@@ -95,7 +95,7 @@ async function persistVitals(vitals: PatientVital[]): Promise<void> {
       }
     });
   } catch (error) {
-    console.warn('Unable to persist vitals to WatermelonDB.', error);
+    console.log('Unable to persist vitals to WatermelonDB.', error);
   }
 }
 

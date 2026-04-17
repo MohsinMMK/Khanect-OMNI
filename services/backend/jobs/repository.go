@@ -13,23 +13,23 @@ import (
 )
 
 type rowScanner interface {
-	Scan(dest ...interface{}) error
+	Scan(dest ...any) error
 }
 
 type queryExecutor interface {
-	Exec(ctx context.Context, query string, args ...interface{}) (sqldb.ExecResult, error)
-	QueryRow(ctx context.Context, query string, args ...interface{}) rowScanner
+	Exec(ctx context.Context, query string, args ...any) (sqldb.ExecResult, error)
+	QueryRow(ctx context.Context, query string, args ...any) rowScanner
 }
 
 type sqldbExecutor struct {
 	db *sqldb.Database
 }
 
-func (e sqldbExecutor) Exec(ctx context.Context, query string, args ...interface{}) (sqldb.ExecResult, error) {
+func (e sqldbExecutor) Exec(ctx context.Context, query string, args ...any) (sqldb.ExecResult, error) {
 	return e.db.Exec(ctx, query, args...)
 }
 
-func (e sqldbExecutor) QueryRow(ctx context.Context, query string, args ...interface{}) rowScanner {
+func (e sqldbExecutor) QueryRow(ctx context.Context, query string, args ...any) rowScanner {
 	return e.db.QueryRow(ctx, query, args...)
 }
 

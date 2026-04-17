@@ -618,7 +618,7 @@ func TestCanFunctions(t *testing.T) {
 // TestRoleLevel verifies role level calculation.
 func TestRoleLevel(t *testing.T) {
 	tests := []struct {
-		role         Role
+		role          Role
 		expectedLevel int
 	}{
 		{RolePatient, 0},

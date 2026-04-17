@@ -21,10 +21,10 @@ func (r fakeExecResult) RowsAffected() int64 {
 }
 
 type fakeRow struct {
-	scanFn func(dest ...interface{}) error
+	scanFn func(dest ...any) error
 }
 
-func (r fakeRow) Scan(dest ...interface{}) error {
+func (r fakeRow) Scan(dest ...any) error {
 	if r.scanFn != nil {
 		return r.scanFn(dest...)
 	}
@@ -33,14 +33,14 @@ func (r fakeRow) Scan(dest ...interface{}) error {
 
 type fakeQueryExecutor struct {
 	execQuery string
-	execArgs  []interface{}
+	execArgs  []any
 	execErr   error
 	query     string
-	queryArgs []interface{}
+	queryArgs []any
 	row       rowScanner
 }
 
-func (e *fakeQueryExecutor) Exec(_ context.Context, query string, args ...interface{}) (sqldb.ExecResult, error) {
+func (e *fakeQueryExecutor) Exec(_ context.Context, query string, args ...any) (sqldb.ExecResult, error) {
 	e.execQuery = query
 	e.execArgs = args
 	if e.execErr != nil {
@@ -49,13 +49,13 @@ func (e *fakeQueryExecutor) Exec(_ context.Context, query string, args ...interf
 	return fakeExecResult{rowsAffected: 1}, nil
 }
 
-func (e *fakeQueryExecutor) QueryRow(_ context.Context, query string, args ...interface{}) rowScanner {
+func (e *fakeQueryExecutor) QueryRow(_ context.Context, query string, args ...any) rowScanner {
 	e.query = query
 	e.queryArgs = args
 	if e.row != nil {
 		return e.row
 	}
-	return fakeRow{scanFn: func(dest ...interface{}) error {
+	return fakeRow{scanFn: func(dest ...any) error {
 		return sql.ErrNoRows
 	}}
 }
@@ -89,7 +89,7 @@ func TestRepositoryDequeueReturnsClaimedJob(t *testing.T) {
 	tenantID := uuid.MustParse("bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb")
 	payload := json.RawMessage(`{"kind":"reminder"}`)
 	fakeDB := &fakeQueryExecutor{
-		row: fakeRow{scanFn: func(dest ...interface{}) error {
+		row: fakeRow{scanFn: func(dest ...any) error {
 			*(dest[0].(*uuid.UUID)) = jobID
 			*(dest[1].(*uuid.UUID)) = tenantID
 			*(dest[2].(*string)) = "default"

@@ -222,23 +222,23 @@ func TestSTTClient_MockMode(t *testing.T) {
 // TestMockSTTClient_KeywordResponses tests mock responses based on audio duration
 func TestMockSTTClient_KeywordResponses(t *testing.T) {
 	tests := []struct {
-		name           string
-		chunkCount     int
+		name               string
+		chunkCount         int
 		expectedTranscript string
 	}{
 		{
-			name:           "short audio (<1s)",
-			chunkCount:     5,
+			name:               "short audio (<1s)",
+			chunkCount:         5,
 			expectedTranscript: "Yes?",
 		},
 		{
-			name:           "medium audio (1-3s)",
-			chunkCount:     20,
+			name:               "medium audio (1-3s)",
+			chunkCount:         20,
 			expectedTranscript: "Hello, I need to book an appointment",
 		},
 		{
-			name:           "long audio (>3s)",
-			chunkCount:     50,
+			name:               "long audio (>3s)",
+			chunkCount:         50,
 			expectedTranscript: "I would like to schedule a consultation with a doctor",
 		},
 	}
@@ -276,33 +276,33 @@ func TestMockSTTClient_KeywordResponses(t *testing.T) {
 // TestSTTClient_LanguageDetection tests language detection with confidence threshold
 func TestSTTClient_LanguageDetection(t *testing.T) {
 	tests := []struct {
-		name            string
-		confidence      float64
-		threshold       float64
+		name             string
+		confidence       float64
+		threshold        float64
 		expectedReliable bool
 	}{
 		{
-			name:            "high confidence above threshold",
-			confidence:      0.85,
-			threshold:       0.7,
+			name:             "high confidence above threshold",
+			confidence:       0.85,
+			threshold:        0.7,
 			expectedReliable: true,
 		},
 		{
-			name:            "confidence at threshold",
-			confidence:      0.7,
-			threshold:       0.7,
+			name:             "confidence at threshold",
+			confidence:       0.7,
+			threshold:        0.7,
 			expectedReliable: true,
 		},
 		{
-			name:            "low confidence below threshold",
-			confidence:      0.5,
-			threshold:       0.7,
+			name:             "low confidence below threshold",
+			confidence:       0.5,
+			threshold:        0.7,
 			expectedReliable: false,
 		},
 		{
-			name:            "zero confidence",
-			confidence:      0.0,
-			threshold:       0.7,
+			name:             "zero confidence",
+			confidence:       0.0,
+			threshold:        0.7,
 			expectedReliable: false,
 		},
 	}
@@ -341,8 +341,8 @@ func TestIsLanguageSupported(t *testing.T) {
 		{"ta-IN", true},
 		{"kn-IN", true},
 		{"ur-IN", true},
-		{"en", true},        // gets normalized to en-IN
-		{"fr-FR", false},    // unsupported language
+		{"en", true},     // gets normalized to en-IN
+		{"fr-FR", false}, // unsupported language
 		{"invalid", false},
 	}
 
@@ -520,9 +520,9 @@ func TestLoadSTTConfigFromEnv(t *testing.T) {
 // TestSTTClient_CircuitBreaker tests circuit breaker integration
 func TestSTTClient_CircuitBreaker(t *testing.T) {
 	cfg := STTConfig{
-		APIKey:       "test-key",
-		MockMode:     false, // Not mock mode
-		SampleRate:   16000,
+		APIKey:     "test-key",
+		MockMode:   false, // Not mock mode
+		SampleRate: 16000,
 	}
 
 	// Create circuit breaker

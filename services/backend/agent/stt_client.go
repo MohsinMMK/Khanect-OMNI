@@ -295,10 +295,10 @@ func (c *STTClient) TranscribeStream(ctx context.Context, audioCh <-chan []byte,
 	}
 
 	_, err := ExecuteWithFallback(c.breaker,
-		func() (interface{}, error) {
+		func() (any, error) {
 			return nil, c.doTranscribeStream(ctx, audioCh, resultCh)
 		},
-		func() (interface{}, error) {
+		func() (any, error) {
 			return nil, c.mockTranscribeStream(ctx, audioCh, resultCh)
 		},
 	)
@@ -347,7 +347,7 @@ func (c *STTClient) readMessages(conn *websocket.Conn, resultCh chan<- STTResult
 		}
 
 		// Try to parse as JSON message
-		var msg map[string]interface{}
+		var msg map[string]any
 		if err := json.Unmarshal(message, &msg); err != nil {
 			continue
 		}
@@ -407,7 +407,7 @@ func (c *STTClient) sendAudioChunks(conn *websocket.Conn, audioCh <-chan []byte,
 			}
 
 			encoded := base64.StdEncoding.EncodeToString(audio)
-			msg := map[string]interface{}{
+			msg := map[string]any{
 				"audio":       encoded,
 				"encoding":    "audio/wav",
 				"sample_rate": c.config.SampleRate,
@@ -424,14 +424,14 @@ func (c *STTClient) sendAudioChunks(conn *websocket.Conn, audioCh <-chan []byte,
 }
 
 // Helper functions for parsing JSON messages
-func getString(m map[string]interface{}, key string) string {
+func getString(m map[string]any, key string) string {
 	if v, ok := m[key].(string); ok {
 		return v
 	}
 	return ""
 }
 
-func getFloat64(m map[string]interface{}, key string) float64 {
+func getFloat64(m map[string]any, key string) float64 {
 	switch v := m[key].(type) {
 	case float64:
 		return v
@@ -445,7 +445,7 @@ func getFloat64(m map[string]interface{}, key string) float64 {
 	return 0
 }
 
-func getBool(m map[string]interface{}, key string) bool {
+func getBool(m map[string]any, key string) bool {
 	if v, ok := m[key].(bool); ok {
 		return v
 	}

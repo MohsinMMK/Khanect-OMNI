@@ -365,7 +365,7 @@ func (s *Service) ListPayments(ctx context.Context, criteria *PaymentListCriteri
 			payment_date, status, refund_amount, refund_reason, notes, created_at, created_by
 		FROM payments WHERE tenant_id = $1
 	`
-	args := []interface{}{tenantID}
+	args := []any{tenantID}
 	argN := 1
 
 	if criteria.InvoiceID != "" {

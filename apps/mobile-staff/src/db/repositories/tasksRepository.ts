@@ -81,7 +81,7 @@ async function hydrateCache(): Promise<void> {
       }
     }
   } catch (error) {
-    console.warn('Unable to hydrate task cache from WatermelonDB.', error);
+    console.log('Unable to hydrate task cache from WatermelonDB.', error);
   }
 }
 
@@ -119,7 +119,7 @@ async function persistTasks(tasks: Task[]): Promise<void> {
       }
     });
   } catch (error) {
-    console.warn('Unable to persist tasks to WatermelonDB.', error);
+    console.log('Unable to persist tasks to WatermelonDB.', error);
   }
 }
 

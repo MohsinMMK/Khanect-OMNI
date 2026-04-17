@@ -73,7 +73,7 @@ async function hydrateCache(): Promise<void> {
       }
     }
   } catch (error) {
-    console.warn('Unable to hydrate alerts cache from WatermelonDB.', error);
+    console.log('Unable to hydrate alerts cache from WatermelonDB.', error);
   }
 }
 
@@ -116,7 +116,7 @@ async function persistReplace(alerts: Alert[]): Promise<void> {
       }
     });
   } catch (error) {
-    console.warn('Unable to persist alerts to WatermelonDB.', error);
+    console.log('Unable to persist alerts to WatermelonDB.', error);
   }
 }
 

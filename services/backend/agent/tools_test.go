@@ -11,10 +11,10 @@ func TestToolCatalogFiltersByRole(t *testing.T) {
 
 	patientTools := catalog.List(CompatRolePatient, "", nil)
 	forbidden := map[string]struct{}{
-		"create_invoice_draft":   {},
-		"run_compliance_audit":   {},
-		"get_patient_count":      {},
-		"calculate_gst":          {},
+		"create_invoice_draft": {},
+		"run_compliance_audit": {},
+		"get_patient_count":    {},
+		"calculate_gst":        {},
 	}
 	for _, tool := range patientTools {
 		if _, blocked := forbidden[tool.Name]; blocked {
@@ -121,9 +121,9 @@ func TestComplianceToolDefinitions(t *testing.T) {
 	catalog := NewToolCatalog(FeatureFlags{ComplianceEnabled: true})
 
 	tests := []struct {
-		name     string
-		toolName string
-		readOnly bool
+		name      string
+		toolName  string
+		readOnly  bool
 		riskLevel string
 	}{
 		{"get_compliance_report", "get_compliance_report", true, "medium"},

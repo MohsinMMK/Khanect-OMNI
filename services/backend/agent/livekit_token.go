@@ -54,11 +54,11 @@ const (
 
 // VoiceErrorPayload is the structured error response for voice token requests.
 type VoiceErrorPayload struct {
-	Code            VoiceAvailabilityCode `json:"code"`
-	Message         string                `json:"message"`
-	Recoverable     bool                  `json:"recoverable"`
-	RetryAfter      *int                  `json:"retry_after,omitempty"`
-	HandoffOptions  []HandoffOption       `json:"handoff_options,omitempty"`
+	Code           VoiceAvailabilityCode `json:"code"`
+	Message        string                `json:"message"`
+	Recoverable    bool                  `json:"recoverable"`
+	RetryAfter     *int                  `json:"retry_after,omitempty"`
+	HandoffOptions []HandoffOption       `json:"handoff_options,omitempty"`
 }
 
 // HandoffOption represents available handoff actions.

@@ -26,10 +26,10 @@ type LiveKitAgent struct {
 	pipeline *VoiceFlowPipeline
 
 	// mu protects activeRooms and sessionRooms
-	mu              sync.RWMutex
-	activeRooms     map[string]context.CancelFunc
-	sessionRooms    map[uuid.UUID]*lksdk.Room // sessionID -> room mapping for data channel
-	sessionRoomNames map[uuid.UUID]string     // sessionID -> roomName for disconnect
+	mu               sync.RWMutex
+	activeRooms      map[string]context.CancelFunc
+	sessionRooms     map[uuid.UUID]*lksdk.Room // sessionID -> room mapping for data channel
+	sessionRoomNames map[uuid.UUID]string      // sessionID -> roomName for disconnect
 
 	// Escalation tracking
 	failureTracker *FailureTracker
@@ -51,11 +51,11 @@ func NewLiveKitAgent(
 		metrics = noopLiveKitMetrics{}
 	}
 	return &LiveKitAgent{
-		config:         config,
-		sessions:       sessions,
-		stt:            stt,
-		tts:            tts,
-		pipeline:       pipeline,
+		config:           config,
+		sessions:         sessions,
+		stt:              stt,
+		tts:              tts,
+		pipeline:         pipeline,
 		activeRooms:      make(map[string]context.CancelFunc),
 		sessionRooms:     make(map[uuid.UUID]*lksdk.Room),
 		sessionRoomNames: make(map[uuid.UUID]string),
@@ -312,7 +312,7 @@ func (a *LiveKitAgent) handleUtterance(
 	// 2. Check for P0 emergency FIRST (before anything else)
 	if emergency := CheckP0Emergency(transcript); emergency != nil {
 		// Send emergency message via data channel
-		a.sendDataMessage(session, map[string]interface{}{
+		a.sendDataMessage(session, map[string]any{
 			"type":      "emergency",
 			"reason":    emergency.Reason,
 			"keyword":   emergency.Keyword,
@@ -331,7 +331,7 @@ func (a *LiveKitAgent) handleUtterance(
 
 	// 3. Check for explicit human request
 	if humanReq := CheckExplicitHumanRequest(transcript); humanReq != nil {
-		a.sendDataMessage(session, map[string]interface{}{
+		a.sendDataMessage(session, map[string]any{
 			"type":      "escalation",
 			"reason":    humanReq.Reason,
 			"message":   humanReq.Message,
@@ -344,7 +344,7 @@ func (a *LiveKitAgent) handleUtterance(
 	screening := RunSafetyScreening(transcript)
 	if !screening.Passed {
 		if screening.JailbreakDetected {
-			a.sendDataMessage(session, map[string]interface{}{
+			a.sendDataMessage(session, map[string]any{
 				"type":      "escalation",
 				"reason":    "safety_jailbreak",
 				"message":   "I'm not able to process that request. Let me connect you with reception.",
@@ -375,7 +375,7 @@ func (a *LiveKitAgent) handleUtterance(
 		a.failureTracker.TrackFailure(session.SessionID, "pipeline_error")
 		// Check if we should escalate due to frustration
 		if frustration := a.failureTracker.CheckFrustration(session.SessionID); frustration != nil {
-			a.sendDataMessage(session, map[string]interface{}{
+			a.sendDataMessage(session, map[string]any{
 				"type":      "escalation",
 				"reason":    frustration.Reason,
 				"message":   frustration.Message,
@@ -405,7 +405,7 @@ func (a *LiveKitAgent) handleUtterance(
 }
 
 // sendDataMessage sends a data message to the client via the session's data channel
-func (a *LiveKitAgent) sendDataMessage(session *VoiceSession, data map[string]interface{}) {
+func (a *LiveKitAgent) sendDataMessage(session *VoiceSession, data map[string]any) {
 	a.mu.RLock()
 	room, ok := a.sessionRooms[session.SessionID]
 	a.mu.RUnlock()

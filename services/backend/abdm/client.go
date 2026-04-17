@@ -84,7 +84,7 @@ func WithRetries(n int) RequestOption {
 }
 
 // doRequest performs an HTTP request with retries and exponential backoff.
-func (c *Client) doRequest(ctx context.Context, method, path string, body interface{}, result interface{}, opts ...RequestOption) error {
+func (c *Client) doRequest(ctx context.Context, method, path string, body any, result any, opts ...RequestOption) error {
 	cfg := &requestConfig{
 		retries: c.config.MaxRetries,
 	}
@@ -198,7 +198,7 @@ func (c *Client) signRequest(body []byte) string {
 
 // CreateABHA initiates ABHA creation via ABDM gateway.
 func (c *Client) CreateABHA(ctx context.Context, req *CreateABHARequest) (*CreateABHAResponse, error) {
-	payload := map[string]interface{}{
+	payload := map[string]any{
 		"aadhaarNumber": req.AadhaarNumber,
 		"mobile":        req.Mobile,
 		"name":          req.Name,
@@ -228,7 +228,7 @@ func (c *Client) CreateABHA(ctx context.Context, req *CreateABHARequest) (*Creat
 // SearchABHA searches for ABHA by mobile or ABHA number.
 func (c *Client) SearchABHA(ctx context.Context, req *SearchABHARequest) (*SearchABHAResponse, error) {
 	var path string
-	var payload interface{}
+	var payload any
 
 	switch {
 	case req.ABHANumber != "":
@@ -315,11 +315,11 @@ func (c *Client) GetABHAStatus(ctx context.Context, abhaNumber string) (*ABHASta
 func (c *Client) RequestConsent(ctx context.Context, req *ConsentRequest) (*ConsentResponse, error) {
 	requestID := generateRequestID()
 
-	payload := map[string]interface{}{
+	payload := map[string]any{
 		"requestId": requestID,
 		"timestamp": time.Now().UTC().Format(time.RFC3339),
-		"consent": map[string]interface{}{
-			"purpose": map[string]interface{}{
+		"consent": map[string]any{
+			"purpose": map[string]any{
 				"code":   req.Purpose.Code,
 				"text":   req.Purpose.Text,
 				"refUri": req.Purpose.RefURI,
@@ -327,11 +327,11 @@ func (c *Client) RequestConsent(ctx context.Context, req *ConsentRequest) (*Cons
 			"patient": map[string]string{
 				"id": req.PatientID + c.config.CMSuffix,
 			},
-			"hiu": map[string]interface{}{
+			"hiu": map[string]any{
 				"id":   c.config.HIUID,
 				"name": req.RequesterName,
 			},
-			"requester": map[string]interface{}{
+			"requester": map[string]any{
 				"name": req.RequesterName,
 				"identifier": map[string]string{
 					"type":   "HIU",
@@ -340,14 +340,14 @@ func (c *Client) RequestConsent(ctx context.Context, req *ConsentRequest) (*Cons
 				},
 			},
 			"hiTypes": req.HiTypes,
-			"permission": map[string]interface{}{
+			"permission": map[string]any{
 				"accessMode": req.AccessMode,
 				"dateRange": map[string]string{
 					"from": req.FromDate.UTC().Format(time.RFC3339),
 					"to":   req.ToDate.UTC().Format(time.RFC3339),
 				},
 				"dataEraseAt": req.DataEraseAt.UTC().Format(time.RFC3339),
-				"frequency": map[string]interface{}{
+				"frequency": map[string]any{
 					"unit":    req.Frequency.Unit,
 					"value":   req.Frequency.Value,
 					"repeats": req.Frequency.Repeats,
@@ -374,7 +374,7 @@ func (c *Client) RequestConsent(ctx context.Context, req *ConsentRequest) (*Cons
 func (c *Client) GetConsentStatus(ctx context.Context, consentID string) (*ConsentStatusResponse, error) {
 	requestID := generateRequestID()
 
-	payload := map[string]interface{}{
+	payload := map[string]any{
 		"requestId": requestID,
 		"timestamp": time.Now().UTC().Format(time.RFC3339),
 		"consentId": consentID,
@@ -403,7 +403,7 @@ func (c *Client) GetConsentStatus(ctx context.Context, consentID string) (*Conse
 func (c *Client) RevokeConsent(ctx context.Context, consentID string) error {
 	requestID := generateRequestID()
 
-	payload := map[string]interface{}{
+	payload := map[string]any{
 		"requestId": requestID,
 		"timestamp": time.Now().UTC().Format(time.RFC3339),
 		"consentId": consentID,

@@ -45,7 +45,7 @@ func (s *Service) AdmitPatient(ctx context.Context, req *AdmitPatientRequest) (*
 
 	// Fetch bed
 	var bed Bed
-	var patientID sql.NullString
+	var patientID sql.Null[string]
 	err = s.db.QueryRow(ctx,
 		`SELECT id, ward_id, bed_number, status, patient_id, created_at, updated_at FROM beds WHERE id = $1 AND tenant_id = $2`,
 		req.BedID, tenantID).Scan(&bed.ID, &bed.WardID, &bed.BedNumber, &bed.Status, &patientID, &bed.CreatedAt, &bed.UpdatedAt)

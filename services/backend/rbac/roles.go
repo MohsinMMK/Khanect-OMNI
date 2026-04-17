@@ -182,12 +182,12 @@ func GetRoleInfo(role Role) RoleInfo {
 // RoleHierarchy defines the inheritance of permissions.
 // Roles higher in the hierarchy inherit permissions from lower roles.
 var RoleHierarchy = []Role{
-	RolePatient,      // Base level
-	RoleFacilities,   // + facilities permissions
-	RoleFulfillment,  // + fulfillment permissions
-	RoleProvider,     // + clinical permissions
-	RoleAdmin,        // + admin permissions
-	RoleSuperAdmin,   // Full access
+	RolePatient,     // Base level
+	RoleFacilities,  // + facilities permissions
+	RoleFulfillment, // + fulfillment permissions
+	RoleProvider,    // + clinical permissions
+	RoleAdmin,       // + admin permissions
+	RoleSuperAdmin,  // Full access
 }
 
 // GetRoleLevel returns the hierarchy level of a role (0 = lowest).

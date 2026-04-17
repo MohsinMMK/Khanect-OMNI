@@ -19,21 +19,21 @@ export function createRechartsMock() {
       children?: ReactNode;
       data?: Array<{ month?: string; value?: number }>;
     }) => (
-      <div data-slot="bar-chart">
+      <svg data-slot="bar-chart">
         {children}
-        <div>
-          {data.map((entry) => (
-            <div key={`${entry.month}-${entry.value}`}>
-              <span>{entry.month}</span>
-              <span>{entry.value}</span>
-            </div>
+        <g>
+          {data.map((entry, i) => (
+            <text key={`bar-${i}`}>
+              <tspan>{entry.month}</tspan>
+              <tspan>{entry.value}</tspan>
+            </text>
           ))}
-        </div>
-      </div>
+        </g>
+      </svg>
     ),
     Bar: ({ children }: { children?: ReactNode }) => <div data-slot="bar">{children}</div>,
     AreaChart: ({ children }: { children?: ReactNode }) => (
-      <div data-slot="area-chart">{children}</div>
+      <svg data-slot="area-chart">{children}</svg>
     ),
     Area: () => null,
     Cell: () => null,

@@ -18,7 +18,7 @@ func TestCrossTenant_AccessDenied(t *testing.T) {
 	// Attempt to access tenant B data from tenant A context
 	repo := NewScopedRepository("patients")
 	err := repo.ValidateTenantAccess(ctxA, tenantBData)
-	
+
 	if err == nil {
 		t.Error("Expected access denied for cross-tenant access")
 	}
@@ -33,7 +33,7 @@ func TestCrossTenant_SameTenantAllowed(t *testing.T) {
 	// Attempt to access tenant A data from tenant A context
 	repo := NewScopedRepository("patients")
 	err := repo.ValidateTenantAccess(ctxA, "tenant-a")
-	
+
 	if err != nil {
 		t.Errorf("Expected access allowed for same tenant, got error: %v", err)
 	}
@@ -115,7 +115,7 @@ func TestCrossTenant_MissingTenantContext(t *testing.T) {
 	}
 
 	// WithTenantScope should fail
-	data := map[string]interface{}{"name": "John"}
+	data := map[string]any{"name": "John"}
 	err = repo.WithTenantScope(ctx, data)
 	if err == nil {
 		t.Error("Expected error when scoping data without tenant context")
@@ -137,10 +137,10 @@ func TestCrossTenant_MissingTenantContext(t *testing.T) {
 // TestCrossTenant_DataIsolation validates data isolation enforcement
 func TestCrossTenant_DataIsolation(t *testing.T) {
 	tests := []struct {
-		name           string
-		ctxTenantID    string
-		dataTenantID   string
-		shouldAllow    bool
+		name         string
+		ctxTenantID  string
+		dataTenantID string
+		shouldAllow  bool
 	}{
 		{
 			name:         "Same tenant access",
@@ -172,10 +172,10 @@ func TestCrossTenant_DataIsolation(t *testing.T) {
 		t.Run(tt.name, func(t *testing.T) {
 			tc := &TenantContext{TenantID: tt.ctxTenantID}
 			ctx := WithTenantContext(context.Background(), tc)
-			
+
 			repo := NewScopedRepository("test_table")
 			err := repo.ValidateTenantAccess(ctx, tt.dataTenantID)
-			
+
 			if tt.shouldAllow && err != nil {
 				t.Errorf("Expected access allowed, got error: %v", err)
 			}
@@ -189,22 +189,22 @@ func TestCrossTenant_DataIsolation(t *testing.T) {
 // TestCrossTenant_ConcurrentAccess validates concurrent tenant isolation
 func TestCrossTenant_ConcurrentAccess(t *testing.T) {
 	// This test simulates concurrent access from different tenants
-	
+
 	tenants := []string{"tenant-a", "tenant-b", "tenant-c"}
 	results := make(chan bool, len(tenants))
-	
+
 	for _, tenantID := range tenants {
 		go func(tid string) {
 			tc := &TenantContext{TenantID: tid}
 			ctx := WithTenantContext(context.Background(), tc)
-			
+
 			// Each tenant should only access their own data
 			repo := NewScopedRepository("patients")
 			err := repo.ValidateTenantAccess(ctx, tid)
 			results <- (err == nil)
 		}(tenantID)
 	}
-	
+
 	// Check all results
 	for i := 0; i < len(tenants); i++ {
 		if !<-results {
@@ -217,23 +217,23 @@ func TestCrossTenant_ConcurrentAccess(t *testing.T) {
 func TestAdversarial_SQLInjection(t *testing.T) {
 	// Attempt SQL injection in tenant ID
 	maliciousTenantID := "tenant-1' OR '1'='1"
-	
+
 	tc := &TenantContext{TenantID: maliciousTenantID}
 	ctx := WithTenantContext(context.Background(), tc)
-	
+
 	sq, err := NewScopedQuery(ctx, "patients")
 	if err != nil {
 		t.Fatalf("Failed to create scoped query: %v", err)
 	}
-	
+
 	// The WHERE clause should contain the literal tenant ID (parameterized)
 	whereClause := sq.WhereClause()
-	
+
 	// Should not contain unescaped SQL
 	if whereClause != "tenant_id = '"+maliciousTenantID+"'" {
 		t.Log("SQL injection attempt detected in WHERE clause - ensure proper parameterization")
 	}
-	
+
 	// In production, use parameterized queries:
 	// WHERE tenant_id = $1 with params=[maliciousTenantID]
 }
@@ -248,7 +248,7 @@ func TestAdversarial_UUIDManipulation(t *testing.T) {
 		"null",
 		"undefined",
 	}
-	
+
 	for _, invalidUUID := range invalidUUIDs {
 		tc := &TenantContext{TenantID: invalidUUID}
 		if !tc.IsValid() {
@@ -257,7 +257,7 @@ func TestAdversarial_UUIDManipulation(t *testing.T) {
 				continue // Expected
 			}
 		}
-		
+
 		// Context should still be creatable (validation happens at DB layer)
 		ctx := WithTenantContext(context.Background(), tc)
 		if ctx == nil {
@@ -270,13 +270,13 @@ func TestAdversarial_UUIDManipulation(t *testing.T) {
 func TestAdversarial_NilContext(t *testing.T) {
 	// Operations with nil context
 	var nilCtx context.Context
-	
+
 	// GetTenantID should handle nil context gracefully
 	tenantID := GetTenantID(nilCtx)
 	if tenantID != "" {
 		t.Errorf("Expected empty tenant ID for nil context, got: %s", tenantID)
 	}
-	
+
 	// TenantContextFrom should handle nil context
 	_, ok := TenantContextFrom(nilCtx)
 	if ok {
@@ -289,23 +289,23 @@ func TestAdversarial_ContextTampering(t *testing.T) {
 	// Create original context
 	tc1 := &TenantContext{TenantID: "tenant-original"}
 	ctx := WithTenantContext(context.Background(), tc1)
-	
+
 	// Verify original
 	id1 := GetTenantID(ctx)
 	if id1 != "tenant-original" {
 		t.Errorf("Expected tenant-original, got %s", id1)
 	}
-	
+
 	// Create derived context with different tenant
 	tc2 := &TenantContext{TenantID: "tenant-derived"}
 	ctx2 := WithTenantContext(ctx, tc2)
-	
+
 	// Original context should be unchanged
 	id1 = GetTenantID(ctx)
 	if id1 != "tenant-original" {
 		t.Errorf("Original context modified: expected tenant-original, got %s", id1)
 	}
-	
+
 	// Derived context should have new tenant
 	id2 := GetTenantID(ctx2)
 	if id2 != "tenant-derived" {

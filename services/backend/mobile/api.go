@@ -617,10 +617,9 @@ func getUserDisplayName(ctx context.Context) string {
 	return ""
 }
 
-func (s *Service) auditLog(ctx context.Context, action string, resourceType string, entityID uuid.UUID, oldVal, newVal interface{}) {
+func (s *Service) auditLog(ctx context.Context, action string, resourceType string, entityID uuid.UUID, oldVal, newVal any) {
 	if s.logger == nil {
 		return
 	}
 	_ = s.logger.LogUpdate(ctx, action, resourceType, entityID, oldVal, newVal)
 }
-

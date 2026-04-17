@@ -29,12 +29,15 @@
     "test:coverage": "vitest run --coverage"
   },
   "devDependencies": {
+    "@eslint/js": "^10.0.1",
     "@tanstack/cli": "^0.62.4",
     "@types/node": "^25.5.2",
     "eslint": "^10.0.3",
+    "eslint-plugin-react": "^7.37.5",
     "nx": "^22.6.4",
     "playwright": "^1.58.2",
     "typescript": "^6.0.2",
+    "typescript-eslint": "^8.58.2",
     "vite-plus": "^0.1.16",
     "vitest": "^4.1.3"
   },

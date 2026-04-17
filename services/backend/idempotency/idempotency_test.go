@@ -146,7 +146,7 @@ func TestKeyStore_StatusTransitions(t *testing.T) {
 
 func TestKeyStore_Expiration(t *testing.T) {
 	now := time.Now()
-	
+
 	// Expired key (1 hour ago)
 	expiredKey := &KeyStore{
 		Key:       GenerateKey(),
@@ -184,7 +184,7 @@ func TestContextOperations(t *testing.T) {
 	if key == "" {
 		t.Error("GenerateKey should not return empty string")
 	}
-	
+
 	// Test MustKey with empty context
 	emptyKey := MustKey(nil)
 	if emptyKey != "" {
@@ -231,7 +231,7 @@ func TestCleanupResult(t *testing.T) {
 func TestResponseCache(t *testing.T) {
 	// This test validates the ResponseCache struct and its methods
 	// without requiring a real database connection
-	
+
 	svc := &Service{}
 	cache := NewResponseCache(svc)
 
@@ -271,8 +271,6 @@ func TestErrorScenarios(t *testing.T) {
 		})
 	}
 }
-
-
 
 // Benchmark key generation
 func BenchmarkGenerateKey(b *testing.B) {

@@ -8,8 +8,6 @@ import (
 	"github.com/sony/gobreaker"
 )
 
-
-
 var (
 	VoiceSessionsTotal = promauto.NewCounterVec(
 		prometheus.CounterOpts{

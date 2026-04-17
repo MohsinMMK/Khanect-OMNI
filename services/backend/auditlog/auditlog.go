@@ -96,7 +96,7 @@ func (l *Logger) Log(ctx context.Context, entry Entry) error {
 }
 
 // LogCreate logs a resource creation
-func (l *Logger) LogCreate(ctx context.Context, action string, resourceType string, resourceID uuid.UUID, newValue interface{}) error {
+func (l *Logger) LogCreate(ctx context.Context, action string, resourceType string, resourceID uuid.UUID, newValue any) error {
 	newJSON, _ := json.Marshal(newValue)
 	return l.Log(ctx, Entry{
 		TenantID:     GetTenantID(ctx),
@@ -109,7 +109,7 @@ func (l *Logger) LogCreate(ctx context.Context, action string, resourceType stri
 }
 
 // LogUpdate logs a resource update with change tracking
-func (l *Logger) LogUpdate(ctx context.Context, action string, resourceType string, resourceID uuid.UUID, oldValue, newValue interface{}) error {
+func (l *Logger) LogUpdate(ctx context.Context, action string, resourceType string, resourceID uuid.UUID, oldValue, newValue any) error {
 	oldJSON, _ := json.Marshal(oldValue)
 	newJSON, _ := json.Marshal(newValue)
 
@@ -130,7 +130,7 @@ func (l *Logger) LogUpdate(ctx context.Context, action string, resourceType stri
 }
 
 // LogDelete logs a resource deletion
-func (l *Logger) LogDelete(ctx context.Context, action string, resourceType string, resourceID uuid.UUID, oldValue interface{}) error {
+func (l *Logger) LogDelete(ctx context.Context, action string, resourceType string, resourceID uuid.UUID, oldValue any) error {
 	oldJSON, _ := json.Marshal(oldValue)
 	return l.Log(ctx, Entry{
 		TenantID:     GetTenantID(ctx),
@@ -154,7 +154,7 @@ func (l *Logger) LogRead(ctx context.Context, action string, resourceType string
 }
 
 // LogDataWrite logs a data mutation (create/update/delete) with event type data_write.
-func (l *Logger) LogDataWrite(ctx context.Context, resourceType string, resourceID uuid.UUID, newValue interface{}) error {
+func (l *Logger) LogDataWrite(ctx context.Context, resourceType string, resourceID uuid.UUID, newValue any) error {
 	newJSON, _ := json.Marshal(newValue)
 	return l.Log(ctx, Entry{
 		TenantID:     GetTenantID(ctx),
@@ -167,7 +167,7 @@ func (l *Logger) LogDataWrite(ctx context.Context, resourceType string, resource
 }
 
 // calculateChanges computes the difference between old and new values
-func calculateChanges(old, new interface{}) map[string]interface{} {
+func calculateChanges(old, new any) map[string]any {
 	oldMap, ok1 := structToMap(old)
 	newMap, ok2 := structToMap(new)
 
@@ -175,10 +175,10 @@ func calculateChanges(old, new interface{}) map[string]interface{} {
 		return nil
 	}
 
-	changes := make(map[string]interface{})
+	changes := make(map[string]any)
 	for key, newVal := range newMap {
 		if oldVal, exists := oldMap[key]; !exists || oldVal != newVal {
-			changes[key] = map[string]interface{}{
+			changes[key] = map[string]any{
 				"from": oldVal,
 				"to":   newVal,
 			}
@@ -189,7 +189,7 @@ func calculateChanges(old, new interface{}) map[string]interface{} {
 }
 
 // structToMap converts a struct to a map using JSON marshaling
-func structToMap(v interface{}) (map[string]interface{}, bool) {
+func structToMap(v any) (map[string]any, bool) {
 	if v == nil {
 		return nil, false
 	}
@@ -199,7 +199,7 @@ func structToMap(v interface{}) (map[string]interface{}, bool) {
 		return nil, false
 	}
 
-	var result map[string]interface{}
+	var result map[string]any
 	if err := json.Unmarshal(data, &result); err != nil {
 		return nil, false
 	}
@@ -258,7 +258,7 @@ func (l *Logger) Query(ctx context.Context, criteria QueryCriteria) (*QueryResul
 		FROM audit_logs
 		WHERE tenant_id = $1
 	`
-	args := []interface{}{criteria.TenantID}
+	args := []any{criteria.TenantID}
 	argCount := 1
 
 	if criteria.ResourceType != "" {

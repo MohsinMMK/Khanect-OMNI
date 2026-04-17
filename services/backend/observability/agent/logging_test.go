@@ -39,7 +39,7 @@ func TestWithFields(t *testing.T) {
 	logger.WithFields(fields).Info("test")
 
 	output := buf.String()
-	var result map[string]interface{}
+	var result map[string]any
 	if err := json.Unmarshal([]byte(output), &result); err != nil {
 		t.Fatalf("Failed to parse JSON: %v", err)
 	}

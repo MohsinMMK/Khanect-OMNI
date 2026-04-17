@@ -8,7 +8,7 @@
  * - unsupported namespaces still return the expected stubbed values
  */
 
-import { describe, it, expect, vi, beforeEach } from 'vitest'
+import { describe, it, expect, vi } from 'vitest'
 import { createMobileRuntime, type MobileRuntimeDeps } from '../runtime/create-mobile-runtime.js'
 
 // Minimal mock auth that returns a valid user

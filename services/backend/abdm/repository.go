@@ -490,7 +490,7 @@ func (r *Repository) ListPatientConsents(ctx context.Context, criteria *ConsentS
 		FROM abdm_consent_artifacts
 		WHERE tenant_id = $1 AND patient_id = $2
 	`
-	args := []interface{}{criteria.TenantID, criteria.PatientID}
+	args := []any{criteria.TenantID, criteria.PatientID}
 
 	if criteria.Status != "" {
 		query += " AND status = $3"

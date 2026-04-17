@@ -117,8 +117,8 @@ func stubWorkerLogging(t *testing.T) {
 
 	originalLogInfo := logInfo
 	originalLogError := logError
-	logInfo = func(string, ...interface{}) {}
-	logError = func(string, ...interface{}) {}
+	logInfo = func(string, ...any) {}
+	logError = func(string, ...any) {}
 	t.Cleanup(func() {
 		logInfo = originalLogInfo
 		logError = originalLogError

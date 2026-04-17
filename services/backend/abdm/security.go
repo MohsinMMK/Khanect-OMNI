@@ -452,8 +452,8 @@ func MaskMobile(mobile string) string {
 }
 
 // SanitizeForLogging sanitizes data for logging.
-func SanitizeForLogging(data map[string]interface{}) map[string]interface{} {
-	sanitized := make(map[string]interface{})
+func SanitizeForLogging(data map[string]any) map[string]any {
+	sanitized := make(map[string]any)
 
 	for k, v := range data {
 		switch k {

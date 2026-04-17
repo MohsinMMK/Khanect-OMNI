@@ -721,7 +721,7 @@ func TestTokenVerifier_VerifyToken_Mock(t *testing.T) {
 		}
 
 		// Parse should succeed but validation should fail
-		token, err := jwt.Parse(tokenString, func(token *jwt.Token) (interface{}, error) {
+		token, err := jwt.Parse(tokenString, func(token *jwt.Token) (any, error) {
 			return &privateKey.PublicKey, nil
 		})
 
@@ -740,7 +740,7 @@ func TestTokenVerifier_VerifyToken_Mock(t *testing.T) {
 			t.Fatalf("Failed to generate token: %v", err)
 		}
 
-		_, err = jwt.Parse(tokenString, func(token *jwt.Token) (interface{}, error) {
+		_, err = jwt.Parse(tokenString, func(token *jwt.Token) (any, error) {
 			return &privateKey.PublicKey, nil // Use different public key
 		})
 

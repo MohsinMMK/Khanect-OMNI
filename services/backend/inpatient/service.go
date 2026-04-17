@@ -11,34 +11,34 @@ import (
 	"encore.dev/storage/sqldb"
 	"github.com/google/uuid"
 
-	bauth "backend/auth"
 	"backend/auditlog"
+	bauth "backend/auth"
 	"backend/rbac"
 	"backend/tenant"
 )
 
 type rowScanner interface {
-	Scan(dest ...interface{}) error
+	Scan(dest ...any) error
 }
 
 type rowIterator interface {
 	Close()
 	Next() bool
-	Scan(dest ...interface{}) error
+	Scan(dest ...any) error
 	Err() error
 }
 
 type txInterface interface {
-	Exec(ctx context.Context, query string, args ...interface{}) (sqldb.ExecResult, error)
-	QueryRow(ctx context.Context, query string, args ...interface{}) rowScanner
+	Exec(ctx context.Context, query string, args ...any) (sqldb.ExecResult, error)
+	QueryRow(ctx context.Context, query string, args ...any) rowScanner
 	Rollback()
 	Commit() error
 }
 
 type dbQueryExecutor interface {
-	Exec(ctx context.Context, query string, args ...interface{}) (sqldb.ExecResult, error)
-	QueryRow(ctx context.Context, query string, args ...interface{}) rowScanner
-	Query(ctx context.Context, query string, args ...interface{}) (rowIterator, error)
+	Exec(ctx context.Context, query string, args ...any) (sqldb.ExecResult, error)
+	QueryRow(ctx context.Context, query string, args ...any) rowScanner
+	Query(ctx context.Context, query string, args ...any) (rowIterator, error)
 	Begin(ctx context.Context) (txInterface, error)
 }
 
@@ -46,15 +46,15 @@ type sqldbExecutor struct {
 	db *sqldb.Database
 }
 
-func (e sqldbExecutor) Exec(ctx context.Context, query string, args ...interface{}) (sqldb.ExecResult, error) {
+func (e sqldbExecutor) Exec(ctx context.Context, query string, args ...any) (sqldb.ExecResult, error) {
 	return e.db.Exec(ctx, query, args...)
 }
 
-func (e sqldbExecutor) QueryRow(ctx context.Context, query string, args ...interface{}) rowScanner {
+func (e sqldbExecutor) QueryRow(ctx context.Context, query string, args ...any) rowScanner {
 	return e.db.QueryRow(ctx, query, args...)
 }
 
-func (e sqldbExecutor) Query(ctx context.Context, query string, args ...interface{}) (rowIterator, error) {
+func (e sqldbExecutor) Query(ctx context.Context, query string, args ...any) (rowIterator, error) {
 	return e.db.Query(ctx, query, args...)
 }
 
@@ -62,11 +62,11 @@ type sqldbTxWrapper struct {
 	tx *sqldb.Tx
 }
 
-func (w sqldbTxWrapper) Exec(ctx context.Context, query string, args ...interface{}) (sqldb.ExecResult, error) {
+func (w sqldbTxWrapper) Exec(ctx context.Context, query string, args ...any) (sqldb.ExecResult, error) {
 	return w.tx.Exec(ctx, query, args...)
 }
 
-func (w sqldbTxWrapper) QueryRow(ctx context.Context, query string, args ...interface{}) rowScanner {
+func (w sqldbTxWrapper) QueryRow(ctx context.Context, query string, args ...any) rowScanner {
 	return w.tx.QueryRow(ctx, query, args...)
 }
 
@@ -136,7 +136,7 @@ func getRole(ctx context.Context) rbac.Role {
 	return rbac.RoleUnknown
 }
 
-func (s *Service) auditLog(ctx context.Context, action string, resourceType string, entityID uuid.UUID, oldVal, newVal interface{}) {
+func (s *Service) auditLog(ctx context.Context, action string, resourceType string, entityID uuid.UUID, oldVal, newVal any) {
 	if s.logger == nil {
 		return
 	}
@@ -159,10 +159,10 @@ func (r fakeExecResult) RowsAffected() int64 {
 }
 
 type fakeRow struct {
-	scanFn func(dest ...interface{}) error
+	scanFn func(dest ...any) error
 }
 
-func (r fakeRow) Scan(dest ...interface{}) error {
+func (r fakeRow) Scan(dest ...any) error {
 	if r.scanFn != nil {
 		return r.scanFn(dest...)
 	}
@@ -170,7 +170,7 @@ func (r fakeRow) Scan(dest ...interface{}) error {
 }
 
 type fakeRows struct {
-	data   []map[int]interface{}
+	data   []map[int]any
 	idx    int
 	closed bool
 }
@@ -184,7 +184,7 @@ func (r *fakeRows) Next() bool {
 	return r.idx <= len(r.data)
 }
 
-func (r *fakeRows) Scan(dest ...interface{}) error {
+func (r *fakeRows) Scan(dest ...any) error {
 	if r.idx <= 0 || r.idx > len(r.data) {
 		return errors.New("no current row")
 	}
@@ -206,10 +206,10 @@ func (r *fakeRows) Scan(dest ...interface{}) error {
 				*ptr = val.(int)
 			case **int:
 				*ptr = val.(*int)
-			case *sql.NullString:
-				*ptr = val.(sql.NullString)
-			case *sql.NullTime:
-				*ptr = val.(sql.NullTime)
+			case *sql.Null[string]:
+				*ptr = val.(sql.Null[string])
+			case *sql.Null[time.Time]:
+				*ptr = val.(sql.Null[time.Time])
 			}
 		}
 	}
@@ -225,7 +225,7 @@ type fakeTx struct {
 	execErr error
 }
 
-func (t *fakeTx) Exec(ctx context.Context, query string, args ...interface{}) (sqldb.ExecResult, error) {
+func (t *fakeTx) Exec(ctx context.Context, query string, args ...any) (sqldb.ExecResult, error) {
 	if t.parent != nil {
 		t.parent.execQuery = query
 		t.parent.execArgs = args
@@ -236,7 +236,7 @@ func (t *fakeTx) Exec(ctx context.Context, query string, args ...interface{}) (s
 	return fakeExecResult{rowsAffected: 1}, nil
 }
 
-func (t *fakeTx) QueryRow(ctx context.Context, query string, args ...interface{}) rowScanner {
+func (t *fakeTx) QueryRow(ctx context.Context, query string, args ...any) rowScanner {
 	return fakeRow{}
 }
 
@@ -248,22 +248,22 @@ func (t *fakeTx) Commit() error {
 
 type fakeQueryExecutor struct {
 	execQuery      string
-	execArgs       []interface{}
+	execArgs       []any
 	execErr        error
 	execResult     sqldb.ExecResult
 	query          string
-	queryArgs      []interface{}
+	queryArgs      []any
 	queryErr       error
 	rows           rowIterator
 	queryRowQuery  string
-	queryRowArgs   []interface{}
+	queryRowArgs   []any
 	queryRowResult rowScanner
 	queryRowErr    error
 	beginErr       error
 	txExecErr      error
 }
 
-func (e *fakeQueryExecutor) Exec(ctx context.Context, query string, args ...interface{}) (sqldb.ExecResult, error) {
+func (e *fakeQueryExecutor) Exec(ctx context.Context, query string, args ...any) (sqldb.ExecResult, error) {
 	e.execQuery = query
 	e.execArgs = args
 	if e.execErr != nil {
@@ -275,23 +275,23 @@ func (e *fakeQueryExecutor) Exec(ctx context.Context, query string, args ...inte
 	return fakeExecResult{rowsAffected: 1}, nil
 }
 
-func (e *fakeQueryExecutor) QueryRow(ctx context.Context, query string, args ...interface{}) rowScanner {
+func (e *fakeQueryExecutor) QueryRow(ctx context.Context, query string, args ...any) rowScanner {
 	e.queryRowQuery = query
 	e.queryRowArgs = args
 	if e.queryRowErr != nil {
-		return fakeRow{scanFn: func(dest ...interface{}) error {
+		return fakeRow{scanFn: func(dest ...any) error {
 			return e.queryRowErr
 		}}
 	}
 	if e.queryRowResult != nil {
 		return e.queryRowResult
 	}
-	return fakeRow{scanFn: func(dest ...interface{}) error {
+	return fakeRow{scanFn: func(dest ...any) error {
 		return sql.ErrNoRows
 	}}
 }
 
-func (e *fakeQueryExecutor) Query(ctx context.Context, query string, args ...interface{}) (rowIterator, error) {
+func (e *fakeQueryExecutor) Query(ctx context.Context, query string, args ...any) (rowIterator, error) {
 	e.query = query
 	e.queryArgs = args
 	if e.queryErr != nil {

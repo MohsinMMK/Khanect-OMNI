@@ -28,7 +28,7 @@ func ValidationMiddleware(svc *Service, config *ValidationConfig) middleware.Sig
 	return func(req middleware.Request, next middleware.Next) middleware.Response {
 		// Extract key from context (set by context middleware)
 		key, exists := KeyFrom(req.Context())
-		
+
 		if config.RequireHeader && !exists {
 			return middleware.Response{
 				Err: &errs.Error{
@@ -37,7 +37,7 @@ func ValidationMiddleware(svc *Service, config *ValidationConfig) middleware.Sig
 				},
 			}
 		}
-		
+
 		if key != "" {
 			// Validate key format
 			if err := ValidateKey(key); err != nil {
@@ -46,7 +46,7 @@ func ValidationMiddleware(svc *Service, config *ValidationConfig) middleware.Sig
 				}
 			}
 		}
-		
+
 		return next(req)
 	}
 }
@@ -100,7 +100,7 @@ func (c *ResponseCache) Set(ctx context.Context, key string, resourceID string) 
 func Handler(svc *Service, config *ValidationConfig, handler func(context.Context, middleware.Request) middleware.Response) middleware.Signature {
 	return func(req middleware.Request, next middleware.Next) middleware.Response {
 		key, exists := KeyFrom(req.Context())
-		
+
 		if config.RequireHeader && !exists {
 			return middleware.Response{
 				Err: &errs.Error{
@@ -109,13 +109,13 @@ func Handler(svc *Service, config *ValidationConfig, handler func(context.Contex
 				},
 			}
 		}
-		
+
 		if key != "" {
 			if err := ValidateKey(key); err != nil {
 				return middleware.Response{Err: err}
 			}
 		}
-		
+
 		return handler(req.Context(), req)
 	}
 }

@@ -720,7 +720,7 @@ func TestMaskMobile(t *testing.T) {
 }
 
 func TestSanitizeForLogging(t *testing.T) {
-	data := map[string]interface{}{
+	data := map[string]any{
 		"abha_number":    "1234-5678-9012",
 		"mobile":         "9876543210",
 		"aadhaar_number": "1234-5678-9012",

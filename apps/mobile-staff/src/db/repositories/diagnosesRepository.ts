@@ -54,7 +54,7 @@ async function hydrateCache(): Promise<void> {
       }
     }
   } catch (error) {
-    console.warn('Unable to hydrate diagnoses cache from WatermelonDB.', error);
+    console.log('Unable to hydrate diagnoses cache from WatermelonDB.', error);
   }
 }
 
@@ -92,7 +92,7 @@ async function persistDiagnoses(diagnoses: PatientDiagnosis[]): Promise<void> {
       }
     });
   } catch (error) {
-    console.warn('Unable to persist diagnoses to WatermelonDB.', error);
+    console.log('Unable to persist diagnoses to WatermelonDB.', error);
   }
 }
 

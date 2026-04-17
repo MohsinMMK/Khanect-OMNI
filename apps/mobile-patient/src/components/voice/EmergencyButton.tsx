@@ -1,4 +1,4 @@
-import React from 'react';
+import { useRef, useEffect } from 'react';
 import { TouchableOpacity, View, Animated, Platform } from 'react-native';
 import { Siren } from 'phosphor-react-native';
 import * as Haptics from 'expo-haptics';
@@ -63,9 +63,9 @@ export function EmergencyButton({
   onPressOut,
 }: EmergencyButtonProps) {
   // Animation scale value
-  const scaleAnim = React.useRef(new Animated.Value(1)).current;
+  const scaleAnim = useRef(new Animated.Value(1)).current;
   
-  React.useEffect(() => {
+  useEffect(() => {
     Animated.spring(scaleAnim, {
       toValue: isPressing ? 0.95 : 1,
       useNativeDriver: true,

@@ -51,14 +51,14 @@ func TestCircuitBreaker_StateTransitions(t *testing.T) {
 
 	// Trigger 3 failures to open circuit
 	for i := 0; i < 3; i++ {
-		_, err := cb.Execute(func() (interface{}, error) {
+		_, err := cb.Execute(func() (any, error) {
 			return nil, errors.New("simulated failure")
 		})
 		require.Error(t, err)
 	}
 
 	// Verify circuit is open
-	_, err := cb.Execute(func() (interface{}, error) {
+	_, err := cb.Execute(func() (any, error) {
 		return []byte("success"), nil
 	})
 	assert.Equal(t, gobreaker.ErrOpenState, err)
@@ -67,7 +67,7 @@ func TestCircuitBreaker_StateTransitions(t *testing.T) {
 	time.Sleep(150 * time.Millisecond)
 
 	// Successful request should close circuit
-	result, err := cb.Execute(func() (interface{}, error) {
+	result, err := cb.Execute(func() (any, error) {
 		return []byte("success"), nil
 	})
 	require.NoError(t, err)
@@ -90,19 +90,19 @@ func TestCircuitBreaker_SeparateBreakers(t *testing.T) {
 
 	// Open STT circuit
 	for i := 0; i < 2; i++ {
-		_, _ = sttCB.Execute(func() (interface{}, error) {
+		_, _ = sttCB.Execute(func() (any, error) {
 			return nil, errors.New("stt failure")
 		})
 	}
 
 	// Verify STT is open
-	_, err := sttCB.Execute(func() (interface{}, error) {
+	_, err := sttCB.Execute(func() (any, error) {
 		return []byte("success"), nil
 	})
 	assert.Equal(t, gobreaker.ErrOpenState, err)
 
 	// Verify TTS still works
-	result, err := ttsCB.Execute(func() (interface{}, error) {
+	result, err := ttsCB.Execute(func() (any, error) {
 		return []byte("tts success"), nil
 	})
 	require.NoError(t, err)
@@ -110,13 +110,13 @@ func TestCircuitBreaker_SeparateBreakers(t *testing.T) {
 
 	// Open TTS circuit
 	for i := 0; i < 2; i++ {
-		_, _ = ttsCB.Execute(func() (interface{}, error) {
+		_, _ = ttsCB.Execute(func() (any, error) {
 			return nil, errors.New("tts failure")
 		})
 	}
 
 	// Verify TTS is now open
-	_, err = ttsCB.Execute(func() (interface{}, error) {
+	_, err = ttsCB.Execute(func() (any, error) {
 		return []byte("success"), nil
 	})
 	assert.Equal(t, gobreaker.ErrOpenState, err)
@@ -134,14 +134,14 @@ func TestCircuitBreaker_IsSuccessful_4xxNotCounted(t *testing.T) {
 
 	// Execute 4xx-like errors (should NOT count as failures)
 	for i := 0; i < 5; i++ {
-		_, err := cb.Execute(func() (interface{}, error) {
+		_, err := cb.Execute(func() (any, error) {
 			return nil, errors.New("400 bad request: invalid input")
 		})
 		require.Error(t, err)
 	}
 
 	// Circuit should still be closed (4xx doesn't count)
-	result, err := cb.Execute(func() (interface{}, error) {
+	result, err := cb.Execute(func() (any, error) {
 		return []byte("success"), nil
 	})
 	require.NoError(t, err)
@@ -149,13 +149,13 @@ func TestCircuitBreaker_IsSuccessful_4xxNotCounted(t *testing.T) {
 
 	// Now trigger 5xx errors (should count)
 	for i := 0; i < 2; i++ {
-		_, _ = cb.Execute(func() (interface{}, error) {
+		_, _ = cb.Execute(func() (any, error) {
 			return nil, errors.New("500 internal server error")
 		})
 	}
 
 	// Circuit should be open
-	_, err = cb.Execute(func() (interface{}, error) {
+	_, err = cb.Execute(func() (any, error) {
 		return []byte("success"), nil
 	})
 	assert.Equal(t, gobreaker.ErrOpenState, err)

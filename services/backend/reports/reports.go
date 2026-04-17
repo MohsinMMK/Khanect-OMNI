@@ -331,11 +331,11 @@ func ParsePeriod(startDate, endDate string) (string, string, error) {
 	// Validate dates
 	_, err := time.Parse("2006-01-02", start)
 	if err != nil {
-		return "", "", fmt.Errorf("invalid start_date format: %v", err)
+		return "", "", fmt.Errorf("invalid start_date format: %w", err)
 	}
 	_, err = time.Parse("2006-01-02", end)
 	if err != nil {
-		return "", "", fmt.Errorf("invalid end_date format: %v", err)
+		return "", "", fmt.Errorf("invalid end_date format: %w", err)
 	}
 
 	return start, end, nil

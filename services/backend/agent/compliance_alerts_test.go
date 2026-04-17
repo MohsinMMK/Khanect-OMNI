@@ -79,9 +79,9 @@ func TestAlertSeverityAssignment(t *testing.T) {
 
 func TestNotificationRouting(t *testing.T) {
 	alert := ComplianceAlert{
-		ID:        uuid.New().String(),
-		Severity:  SeverityCritical,
-		Title:     "Test",
+		ID:       uuid.New().String(),
+		Severity: SeverityCritical,
+		Title:    "Test",
 	}
 	recipients := []NotificationRecipient{
 		{ID: uuid.New().String(), Email: "test@example.com", Token: "token"},

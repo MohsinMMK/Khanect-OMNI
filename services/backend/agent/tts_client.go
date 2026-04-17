@@ -113,7 +113,7 @@ type ttsRequest struct {
 
 // ttsResponse represents the WebSocket response message from Sarvam TTS API
 type ttsResponse struct {
-	Audio    string `json:"audio"`     // base64 encoded WAV
+	Audio    string `json:"audio"` // base64 encoded WAV
 	Language string `json:"language"`
 	Done     bool   `json:"done"`
 	Error    string `json:"error,omitempty"`
@@ -290,10 +290,10 @@ func (c *TTSClient) Synthesize(ctx context.Context, text string, handler TTSStre
 
 	// Use circuit breaker with fallback
 	_, err := ExecuteWithFallback(c.breaker,
-		func() (interface{}, error) {
+		func() (any, error) {
 			return nil, c.synthesizeInternal(ctx, text, handler)
 		},
-		func() (interface{}, error) {
+		func() (any, error) {
 			return nil, c.synthesizeMock(ctx, text, handler)
 		},
 	)
@@ -564,7 +564,7 @@ func init() {
 				result = chunk
 			},
 			onComplete: func() {},
-			onError: func(err error) {},
+			onError:    func(err error) {},
 		}
 		err := mockClient.Synthesize(context.Background(), "Hello! How can I help you today?", handler)
 		return result, err

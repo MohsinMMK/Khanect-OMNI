@@ -97,7 +97,7 @@ func slugifyTenant(name, fallback string) string {
 	return source
 }
 
-func safeEncoreAuthData() (data *map[string]interface{}, ok bool) {
+func safeEncoreAuthData() (data *map[string]any, ok bool) {
 	defer func() {
 		if recover() != nil {
 			data = nil
@@ -110,7 +110,7 @@ func safeEncoreAuthData() (data *map[string]interface{}, ok bool) {
 		return nil, false
 	}
 
-	typed, typedOK := raw.(*map[string]interface{})
+	typed, typedOK := raw.(*map[string]any)
 	if !typedOK {
 		return nil, false
 	}

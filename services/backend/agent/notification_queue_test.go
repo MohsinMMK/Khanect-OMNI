@@ -329,5 +329,3 @@ func TestBackendNotificationRecipientResolverUsesPatientLookupForMissingContactW
 		t.Fatalf("resolved.Email = %q, want existing email preserved", resolved.Email)
 	}
 }
-
-

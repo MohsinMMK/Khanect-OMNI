@@ -60,31 +60,31 @@ type TaskResponse struct {
 
 // Vital represents a recorded patient vital.
 type Vital struct {
-	ID                   uuid.UUID  `json:"id"`
-	PatientID            uuid.UUID  `json:"patient_id"`
-	RecordedAt           time.Time  `json:"recorded_at"`
-	TemperatureC         *float64   `json:"temperature_c,omitempty"`
-	PulseBpm             *int       `json:"pulse_bpm,omitempty"`
-	SystolicBp           *int       `json:"systolic_bp,omitempty"`
-	DiastolicBp          *int       `json:"diastolic_bp,omitempty"`
-	OxygenSaturationPct  *float64   `json:"oxygen_saturation_pct,omitempty"`
-	RespiratoryRateBpm   *int       `json:"respiratory_rate_bpm,omitempty"`
-	Notes                *string    `json:"notes,omitempty"`
-	CreatedBy            uuid.UUID  `json:"created_by"`
-	CreatedAt            time.Time  `json:"created_at"`
-	UpdatedAt            time.Time  `json:"updated_at"`
+	ID                  uuid.UUID `json:"id"`
+	PatientID           uuid.UUID `json:"patient_id"`
+	RecordedAt          time.Time `json:"recorded_at"`
+	TemperatureC        *float64  `json:"temperature_c,omitempty"`
+	PulseBpm            *int      `json:"pulse_bpm,omitempty"`
+	SystolicBp          *int      `json:"systolic_bp,omitempty"`
+	DiastolicBp         *int      `json:"diastolic_bp,omitempty"`
+	OxygenSaturationPct *float64  `json:"oxygen_saturation_pct,omitempty"`
+	RespiratoryRateBpm  *int      `json:"respiratory_rate_bpm,omitempty"`
+	Notes               *string   `json:"notes,omitempty"`
+	CreatedBy           uuid.UUID `json:"created_by"`
+	CreatedAt           time.Time `json:"created_at"`
+	UpdatedAt           time.Time `json:"updated_at"`
 }
 
 // RecordVitalRequest is the request to record a patient vital.
 type RecordVitalRequest struct {
-	PatientID            uuid.UUID  `json:"patient_id"`
-	TemperatureC         *float64   `json:"temperature_c,omitempty"`
-	PulseBpm             *int       `json:"pulse_bpm,omitempty"`
-	SystolicBp           *int       `json:"systolic_bp,omitempty"`
-	DiastolicBp          *int       `json:"diastolic_bp,omitempty"`
-	OxygenSaturationPct  *float64   `json:"oxygen_saturation_pct,omitempty"`
-	RespiratoryRateBpm   *int       `json:"respiratory_rate_bpm,omitempty"`
-	Notes                *string    `json:"notes,omitempty"`
+	PatientID           uuid.UUID `json:"patient_id"`
+	TemperatureC        *float64  `json:"temperature_c,omitempty"`
+	PulseBpm            *int      `json:"pulse_bpm,omitempty"`
+	SystolicBp          *int      `json:"systolic_bp,omitempty"`
+	DiastolicBp         *int      `json:"diastolic_bp,omitempty"`
+	OxygenSaturationPct *float64  `json:"oxygen_saturation_pct,omitempty"`
+	RespiratoryRateBpm  *int      `json:"respiratory_rate_bpm,omitempty"`
+	Notes               *string   `json:"notes,omitempty"`
 }
 
 // VitalResponse wraps a vital for API responses.
@@ -127,16 +127,16 @@ type ClinicalNoteResponse struct {
 
 // Diagnosis represents a patient diagnosis.
 type Diagnosis struct {
-	ID        uuid.UUID  `json:"id"`
-	PatientID uuid.UUID  `json:"patient_id"`
+	ID         uuid.UUID `json:"id"`
+	PatientID  uuid.UUID `json:"patient_id"`
 	RecordedAt time.Time `json:"recorded_at"`
-	Code      *string    `json:"code,omitempty"`
-	System    *string    `json:"system,omitempty"`
-	Label     string     `json:"label"`
-	Status    string     `json:"status"`
-	Notes     *string    `json:"notes,omitempty"`
-	CreatedAt time.Time  `json:"created_at"`
-	UpdatedAt time.Time  `json:"updated_at"`
+	Code       *string   `json:"code,omitempty"`
+	System     *string   `json:"system,omitempty"`
+	Label      string    `json:"label"`
+	Status     string    `json:"status"`
+	Notes      *string   `json:"notes,omitempty"`
+	CreatedAt  time.Time `json:"created_at"`
+	UpdatedAt  time.Time `json:"updated_at"`
 }
 
 // ListDiagnosesResponse wraps a list of diagnoses for API responses.

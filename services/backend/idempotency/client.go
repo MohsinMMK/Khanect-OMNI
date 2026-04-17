@@ -41,8 +41,8 @@ func (c *Client) ProcessRequest(
 	key string,
 	tenantID, userID uuid.UUID,
 	operation, resourceType string,
-	processor func() (interface{}, error),
-) (interface{}, error) {
+	processor func() (any, error),
+) (any, error) {
 	// If no key provided, just process without idempotency
 	if key == "" {
 		return processor()
@@ -134,10 +134,10 @@ type ResourceIdentifiable interface {
 
 // CachedResult represents the result of an idempotent operation.
 type CachedResult struct {
-	Resource     interface{} `json:"resource,omitempty"`
-	ResourceID   uuid.UUID   `json:"resource_id,omitempty"`
-	ResourceType string      `json:"resource_type"`
-	IsCached     bool        `json:"is_cached"`
+	Resource     any       `json:"resource,omitempty"`
+	ResourceID   uuid.UUID `json:"resource_id,omitempty"`
+	ResourceType string    `json:"resource_type"`
+	IsCached     bool      `json:"is_cached"`
 }
 
 // KeyFromRequest extracts the idempotency key from the request context.

@@ -15,16 +15,16 @@ import (
 type SessionState string
 
 const (
-	SessionStateConnecting         SessionState = "connecting"
-	SessionStateAuthenticating     SessionState = "authenticating"
-	SessionStateLanguageDetecting  SessionState = "language_detecting"
-	SessionStateListening          SessionState = "listening"
-	SessionStateProcessing         SessionState = "processing"
-	SessionStateResponding         SessionState = "responding"
-	SessionStateEscalated          SessionState = "escalated"
-	SessionStateCompleted          SessionState = "completed"
-	SessionStateDisconnected       SessionState = "disconnected"
-	SessionStateError              SessionState = "error"
+	SessionStateConnecting        SessionState = "connecting"
+	SessionStateAuthenticating    SessionState = "authenticating"
+	SessionStateLanguageDetecting SessionState = "language_detecting"
+	SessionStateListening         SessionState = "listening"
+	SessionStateProcessing        SessionState = "processing"
+	SessionStateResponding        SessionState = "responding"
+	SessionStateEscalated         SessionState = "escalated"
+	SessionStateCompleted         SessionState = "completed"
+	SessionStateDisconnected      SessionState = "disconnected"
+	SessionStateError             SessionState = "error"
 )
 
 // IsValid checks if the session state is valid
@@ -53,61 +53,61 @@ type Turn struct {
 
 // VoiceSession represents an in-app voice session
 type VoiceSession struct {
-	ID                  uuid.UUID       `json:"id"`
-	SessionID           uuid.UUID       `json:"session_id"`
-	TenantID            uuid.UUID       `json:"tenant_id"`
-	UserID              string          `json:"user_id"`
-	State               SessionState    `json:"state"`
-	PreviousState       *SessionState   `json:"previous_state,omitempty"`
-	Language            *string         `json:"language,omitempty"`
-	LanguageConfidence  *float64        `json:"language_confidence,omitempty"`
-	Intent              *string         `json:"intent,omitempty"`
-	IntentConfidence    *float64        `json:"intent_confidence,omitempty"`
-	TriageResult        json.RawMessage `json:"triage_result,omitempty"`
-	TriageUrgency       *string         `json:"triage_urgency,omitempty"`
-	BookingID           *uuid.UUID      `json:"booking_id,omitempty"`
-	EmergencyFlag       bool            `json:"emergency_flag"`
-	EmergencyTriggeredAt *time.Time     `json:"emergency_triggered_at,omitempty"`
-	EscalatedAt         *time.Time      `json:"escalated_at,omitempty"`
-	EscalationReason    *string         `json:"escalation_reason,omitempty"`
-	EscalationKeyword   *string         `json:"escalation_keyword,omitempty"`
-	ContextHistory      []Turn          `json:"context_history"`
-	ContextSummary      *string         `json:"context_summary,omitempty"`
-	TurnCount           int             `json:"turn_count"`
-	TokenCount          int             `json:"token_count"`
-	TokenBudget         int             `json:"token_budget"`
-	AudioFormat         string          `json:"audio_format"`
-	SampleRate          int             `json:"sample_rate"`
-	ConnectedAt         *time.Time      `json:"connected_at,omitempty"`
-	LastActivityAt      time.Time       `json:"last_activity_at"`
-	DisconnectedAt      *time.Time      `json:"disconnected_at,omitempty"`
-	ExpiresAt           time.Time       `json:"expires_at"`
-	CorrelationID       string          `json:"correlation_id"`
-	ClientInfo          json.RawMessage `json:"client_info,omitempty"`
-	ConsentGiven        bool            `json:"consent_given"`
-	ConsentRecordedAt   *time.Time      `json:"consent_recorded_at,omitempty"`
-	ConsentPurpose      *string         `json:"consent_purpose,omitempty"`
-	CreatedAt           time.Time       `json:"created_at"`
-	UpdatedAt           time.Time       `json:"updated_at"`
+	ID                   uuid.UUID       `json:"id"`
+	SessionID            uuid.UUID       `json:"session_id"`
+	TenantID             uuid.UUID       `json:"tenant_id"`
+	UserID               string          `json:"user_id"`
+	State                SessionState    `json:"state"`
+	PreviousState        *SessionState   `json:"previous_state,omitempty"`
+	Language             *string         `json:"language,omitempty"`
+	LanguageConfidence   *float64        `json:"language_confidence,omitempty"`
+	Intent               *string         `json:"intent,omitempty"`
+	IntentConfidence     *float64        `json:"intent_confidence,omitempty"`
+	TriageResult         json.RawMessage `json:"triage_result,omitempty"`
+	TriageUrgency        *string         `json:"triage_urgency,omitempty"`
+	BookingID            *uuid.UUID      `json:"booking_id,omitempty"`
+	EmergencyFlag        bool            `json:"emergency_flag"`
+	EmergencyTriggeredAt *time.Time      `json:"emergency_triggered_at,omitempty"`
+	EscalatedAt          *time.Time      `json:"escalated_at,omitempty"`
+	EscalationReason     *string         `json:"escalation_reason,omitempty"`
+	EscalationKeyword    *string         `json:"escalation_keyword,omitempty"`
+	ContextHistory       []Turn          `json:"context_history"`
+	ContextSummary       *string         `json:"context_summary,omitempty"`
+	TurnCount            int             `json:"turn_count"`
+	TokenCount           int             `json:"token_count"`
+	TokenBudget          int             `json:"token_budget"`
+	AudioFormat          string          `json:"audio_format"`
+	SampleRate           int             `json:"sample_rate"`
+	ConnectedAt          *time.Time      `json:"connected_at,omitempty"`
+	LastActivityAt       time.Time       `json:"last_activity_at"`
+	DisconnectedAt       *time.Time      `json:"disconnected_at,omitempty"`
+	ExpiresAt            time.Time       `json:"expires_at"`
+	CorrelationID        string          `json:"correlation_id"`
+	ClientInfo           json.RawMessage `json:"client_info,omitempty"`
+	ConsentGiven         bool            `json:"consent_given"`
+	ConsentRecordedAt    *time.Time      `json:"consent_recorded_at,omitempty"`
+	ConsentPurpose       *string         `json:"consent_purpose,omitempty"`
+	CreatedAt            time.Time       `json:"created_at"`
+	UpdatedAt            time.Time       `json:"updated_at"`
 }
 
 // SessionConfig holds configuration for session management
 type SessionConfig struct {
-	DefaultTimeout     time.Duration `json:"default_timeout"`      // Default session timeout
-	TokenBudgetVoice   int           `json:"token_budget_voice"`   // Token budget for voice sessions
-	TokenBudgetChat    int           `json:"token_budget_chat"`    // Token budget for chat sessions
-	MaxTurnsVoice      int           `json:"max_turns_voice"`      // Max turns for voice
-	MaxTurnsChat       int           `json:"max_turns_chat"`       // Max turns for chat
+	DefaultTimeout   time.Duration `json:"default_timeout"`    // Default session timeout
+	TokenBudgetVoice int           `json:"token_budget_voice"` // Token budget for voice sessions
+	TokenBudgetChat  int           `json:"token_budget_chat"`  // Token budget for chat sessions
+	MaxTurnsVoice    int           `json:"max_turns_voice"`    // Max turns for voice
+	MaxTurnsChat     int           `json:"max_turns_chat"`     // Max turns for chat
 }
 
 // DefaultSessionConfig returns the default session configuration
 func DefaultSessionConfig() SessionConfig {
 	return SessionConfig{
-		DefaultTimeout:     5 * time.Minute,
-		TokenBudgetVoice:   4096,
-		TokenBudgetChat:    8192,
-		MaxTurnsVoice:      20,
-		MaxTurnsChat:       50,
+		DefaultTimeout:   5 * time.Minute,
+		TokenBudgetVoice: 4096,
+		TokenBudgetChat:  8192,
+		MaxTurnsVoice:    20,
+		MaxTurnsChat:     50,
 	}
 }
 
@@ -144,8 +144,8 @@ func CanTransition(from, to SessionState) bool {
 
 // VoiceSessionManager handles voice session lifecycle
 type VoiceSessionManager struct {
-	repo       *Repository
-	config     SessionConfig
+	repo        *Repository
+	config      SessionConfig
 	auditLogger *auditlog.Logger
 }
 
@@ -238,9 +238,9 @@ func (m *VoiceSessionManager) UpdateSessionState(ctx context.Context, sessionID 
 
 	now := time.Now().UTC()
 	updates := map[string]any{
-		"state":          newState,
-		"previous_state": session.State,
-		"updated_at":     now,
+		"state":            newState,
+		"previous_state":   session.State,
+		"updated_at":       now,
 		"last_activity_at": now,
 	}
 
@@ -264,12 +264,12 @@ func (m *VoiceSessionManager) UpdateSessionState(ctx context.Context, sessionID 
 func (m *VoiceSessionManager) SetEmergencyFlag(ctx context.Context, sessionID uuid.UUID, reason string) error {
 	now := time.Now().UTC()
 	updates := map[string]any{
-		"emergency_flag":        true,
+		"emergency_flag":         true,
 		"emergency_triggered_at": now,
-		"escalation_reason":     reason,
-		"updated_at":            now,
-		"last_activity_at":      now,
-		"expires_at":            now.Add(m.config.DefaultTimeout),
+		"escalation_reason":      reason,
+		"updated_at":             now,
+		"last_activity_at":       now,
+		"expires_at":             now.Add(m.config.DefaultTimeout),
 	}
 
 	return m.repo.UpdateVoiceSession(ctx, sessionID, updates)
@@ -293,14 +293,14 @@ func (m *VoiceSessionManager) EscalateSession(ctx context.Context, sessionID uui
 
 	now := time.Now().UTC()
 	updates := map[string]any{
-		"state":               SessionStateEscalated,
-		"previous_state":      session.State,
-		"escalated_at":        now,
-		"escalation_reason":   reason,
-		"escalation_keyword":  keyword,
-		"updated_at":          now,
-		"last_activity_at":    now,
-		"expires_at":          now.Add(m.config.DefaultTimeout),
+		"state":              SessionStateEscalated,
+		"previous_state":     session.State,
+		"escalated_at":       now,
+		"escalation_reason":  reason,
+		"escalation_keyword": keyword,
+		"updated_at":         now,
+		"last_activity_at":   now,
+		"expires_at":         now.Add(m.config.DefaultTimeout),
 	}
 
 	if err := m.repo.UpdateVoiceSession(ctx, sessionID, updates); err != nil {
@@ -309,10 +309,10 @@ func (m *VoiceSessionManager) EscalateSession(ctx context.Context, sessionID uui
 
 	if m.auditLogger != nil {
 		_ = m.auditLogger.LogCreate(ctx, "VOICE_ESCALATION", "voice_session", sessionID, map[string]any{
-			"tenant_id":  session.TenantID,
-			"user_id":    session.UserID,
-			"reason":     reason,
-			"keyword":    keyword,
+			"tenant_id":    session.TenantID,
+			"user_id":      session.UserID,
+			"reason":       reason,
+			"keyword":      keyword,
 			"escalated_at": now,
 		})
 	}
@@ -637,22 +637,22 @@ func (r *Repository) ListEscalatedSessions(ctx context.Context, tenantID uuid.UU
 func (r *Repository) scanVoiceSession(scanner interface{ Scan(dest ...any) error }) (*VoiceSession, error) {
 	var session VoiceSession
 	var (
-		previousState       sql.NullString
-		language            sql.NullString
-		languageConfidence  sql.NullFloat64
-		intent              sql.NullString
-		intentConfidence    sql.NullFloat64
-		triageUrgency       sql.NullString
-		bookingID           sql.NullString
-		emergencyTriggeredAt sql.NullTime
-		escalatedAt         sql.NullTime
-		escalationReason    sql.NullString
-		escalationKeyword   sql.NullString
-		contextSummary      sql.NullString
-		connectedAt         sql.NullTime
-		disconnectedAt      sql.NullTime
-		consentRecordedAt   sql.NullTime
-		consentPurpose      sql.NullString
+		previousState        sql.Null[string]
+		language             sql.Null[string]
+		languageConfidence   sql.Null[float64]
+		intent               sql.Null[string]
+		intentConfidence     sql.Null[float64]
+		triageUrgency        sql.Null[string]
+		bookingID            sql.Null[string]
+		emergencyTriggeredAt sql.Null[time.Time]
+		escalatedAt          sql.Null[time.Time]
+		escalationReason     sql.Null[string]
+		escalationKeyword    sql.Null[string]
+		contextSummary       sql.Null[string]
+		connectedAt          sql.Null[time.Time]
+		disconnectedAt       sql.Null[time.Time]
+		consentRecordedAt    sql.Null[time.Time]
+		consentPurpose       sql.Null[string]
 	)
 
 	contextHistoryJSON := json.RawMessage("[]")
@@ -678,55 +678,55 @@ func (r *Repository) scanVoiceSession(scanner interface{ Scan(dest ...any) error
 
 	// Set nullable fields
 	if previousState.Valid {
-		s := SessionState(previousState.String)
+		s := SessionState(previousState.V)
 		session.PreviousState = &s
 	}
 	if language.Valid {
-		session.Language = &language.String
+		session.Language = &language.V
 	}
 	if languageConfidence.Valid {
-		session.LanguageConfidence = &languageConfidence.Float64
+		session.LanguageConfidence = &languageConfidence.V
 	}
 	if intent.Valid {
-		session.Intent = &intent.String
+		session.Intent = &intent.V
 	}
 	if intentConfidence.Valid {
-		session.IntentConfidence = &intentConfidence.Float64
+		session.IntentConfidence = &intentConfidence.V
 	}
 	if triageUrgency.Valid {
-		session.TriageUrgency = &triageUrgency.String
+		session.TriageUrgency = &triageUrgency.V
 	}
 	if bookingID.Valid {
-		if id, err := uuid.Parse(bookingID.String); err == nil {
+		if id, err := uuid.Parse(bookingID.V); err == nil {
 			session.BookingID = &id
 		}
 	}
 	if emergencyTriggeredAt.Valid {
-		session.EmergencyTriggeredAt = &emergencyTriggeredAt.Time
+		session.EmergencyTriggeredAt = &emergencyTriggeredAt.V
 	}
 	if escalatedAt.Valid {
-		session.EscalatedAt = &escalatedAt.Time
+		session.EscalatedAt = &escalatedAt.V
 	}
 	if escalationReason.Valid {
-		session.EscalationReason = &escalationReason.String
+		session.EscalationReason = &escalationReason.V
 	}
 	if escalationKeyword.Valid {
-		session.EscalationKeyword = &escalationKeyword.String
+		session.EscalationKeyword = &escalationKeyword.V
 	}
 	if contextSummary.Valid {
-		session.ContextSummary = &contextSummary.String
+		session.ContextSummary = &contextSummary.V
 	}
 	if connectedAt.Valid {
-		session.ConnectedAt = &connectedAt.Time
+		session.ConnectedAt = &connectedAt.V
 	}
 	if disconnectedAt.Valid {
-		session.DisconnectedAt = &disconnectedAt.Time
+		session.DisconnectedAt = &disconnectedAt.V
 	}
 	if consentRecordedAt.Valid {
-		session.ConsentRecordedAt = &consentRecordedAt.Time
+		session.ConsentRecordedAt = &consentRecordedAt.V
 	}
 	if consentPurpose.Valid {
-		session.ConsentPurpose = &consentPurpose.String
+		session.ConsentPurpose = &consentPurpose.V
 	}
 
 	// Parse JSON fields

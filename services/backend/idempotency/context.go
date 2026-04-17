@@ -45,13 +45,13 @@ func Middleware() middleware.Signature {
 	return func(req middleware.Request, next middleware.Next) middleware.Response {
 		// Extract from header (case-insensitive)
 		key := extractFromHeaders(req)
-		
+
 		if key != "" {
 			// Add to context
 			newCtx := WithKey(req.Context(), key)
 			req = req.WithContext(newCtx)
 		}
-		
+
 		return next(req)
 	}
 }
@@ -59,27 +59,27 @@ func Middleware() middleware.Signature {
 // extractFromHeaders extracts the idempotency key from request headers.
 func extractFromHeaders(req middleware.Request) string {
 	headers := req.Data().Headers
-	
+
 	// Check exact case first
 	if key := headers.Get(HeaderIdempotencyKey); key != "" {
 		return strings.TrimSpace(key)
 	}
-	
+
 	// Check lowercase variant
 	if key := headers.Get(strings.ToLower(HeaderIdempotencyKey)); key != "" {
 		return strings.TrimSpace(key)
 	}
-	
+
 	// Check with underscore separator
 	if key := headers.Get("Idempotency_Key"); key != "" {
 		return strings.TrimSpace(key)
 	}
-	
+
 	// Check X-Idempotency-Key (common alternative)
 	if key := headers.Get("X-Idempotency-Key"); key != "" {
 		return strings.TrimSpace(key)
 	}
-	
+
 	return ""
 }
 
@@ -89,14 +89,14 @@ func GetIdempotencyKey(r *http.Request) string {
 	if r == nil {
 		return ""
 	}
-	
+
 	if key := r.Header.Get(HeaderIdempotencyKey); key != "" {
 		return strings.TrimSpace(key)
 	}
-	
+
 	if key := r.Header.Get("X-Idempotency-Key"); key != "" {
 		return strings.TrimSpace(key)
 	}
-	
+
 	return ""
 }

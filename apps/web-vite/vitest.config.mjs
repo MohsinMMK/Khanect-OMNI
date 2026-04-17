@@ -32,6 +32,7 @@ export default defineConfig({
   test: {
     globals: true,
     environment: "happy-dom",
+    execArgv: ["--no-webstorage"],
     pool: "threads",
     singleThread: false,
     maxWorkers: 4,

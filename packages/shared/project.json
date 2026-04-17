@@ -19,7 +19,7 @@
     "lint": {
       "executor": "nx:run-commands",
       "options": {
-        "command": "pnpm --dir packages/shared run typecheck"
+        "command": "pnpm --dir packages/shared run lint"
       }
     },
     "typecheck": {

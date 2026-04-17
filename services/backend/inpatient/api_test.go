@@ -80,12 +80,12 @@ func TestAdmitPatient_BedNotAvailable(t *testing.T) {
 	wardID := uuid.New()
 	now := time.Now()
 	fakeDB := &fakeQueryExecutor{
-		queryRowResult: fakeRow{scanFn: func(dest ...interface{}) error {
+		queryRowResult: fakeRow{scanFn: func(dest ...any) error {
 			*(dest[0].(*uuid.UUID)) = bedID
 			*(dest[1].(*uuid.UUID)) = wardID
 			*(dest[2].(*string)) = "101"
 			*(dest[3].(*BedStatus)) = BedStatusOccupied
-			*(dest[4].(*sql.NullString)) = sql.NullString{String: uuid.New().String(), Valid: true}
+			*(dest[4].(*sql.Null[string])) = sql.Null[string]{V: uuid.New().String(), Valid: true}
 			*(dest[5].(*time.Time)) = now
 			*(dest[6].(*time.Time)) = now
 			return nil
@@ -116,12 +116,12 @@ func TestAdmitPatient_Success(t *testing.T) {
 	wardID := uuid.New()
 	now := time.Now()
 	fakeDB := &fakeQueryExecutor{
-		queryRowResult: fakeRow{scanFn: func(dest ...interface{}) error {
+		queryRowResult: fakeRow{scanFn: func(dest ...any) error {
 			*(dest[0].(*uuid.UUID)) = bedID
 			*(dest[1].(*uuid.UUID)) = wardID
 			*(dest[2].(*string)) = "101"
 			*(dest[3].(*BedStatus)) = BedStatusAvailable
-			*(dest[4].(*sql.NullString)) = sql.NullString{Valid: false}
+			*(dest[4].(*sql.Null[string])) = sql.Null[string]{Valid: false}
 			*(dest[5].(*time.Time)) = now
 			*(dest[6].(*time.Time)) = now
 			return nil
@@ -175,7 +175,7 @@ func TestDischargePatient_MissingTenant(t *testing.T) {
 
 func TestDischargePatient_NoActiveAdmission(t *testing.T) {
 	fakeDB := &fakeQueryExecutor{
-		queryRowResult: fakeRow{scanFn: func(dest ...interface{}) error {
+		queryRowResult: fakeRow{scanFn: func(dest ...any) error {
 			return sql.ErrNoRows
 		}},
 	}
@@ -203,7 +203,7 @@ func TestDischargePatient_Success(t *testing.T) {
 	now := time.Now()
 	var admittedBy uuid.UUID
 	fakeDB := &fakeQueryExecutor{
-		queryRowResult: fakeRow{scanFn: func(dest ...interface{}) error {
+		queryRowResult: fakeRow{scanFn: func(dest ...any) error {
 			*(dest[0].(*uuid.UUID)) = admissionID
 			*(dest[1].(*uuid.UUID)) = uuid.New() // tenant_id
 			*(dest[2].(*uuid.UUID)) = patientID
@@ -212,9 +212,9 @@ func TestDischargePatient_Success(t *testing.T) {
 			*(dest[5].(*string)) = "Asthma"
 			*(dest[6].(*int)) = 2
 			*(dest[7].(*time.Time)) = now
-			*(dest[8].(*sql.NullString)) = sql.NullString{String: uuid.New().String(), Valid: true}
-			*(dest[9].(*sql.NullTime)) = sql.NullTime{Valid: false}
-			*(dest[10].(*sql.NullString)) = sql.NullString{Valid: false}
+			*(dest[8].(*sql.Null[string])) = sql.Null[string]{V: uuid.New().String(), Valid: true}
+			*(dest[9].(*sql.Null[time.Time])) = sql.Null[time.Time]{Valid: false}
+			*(dest[10].(*sql.Null[string])) = sql.Null[string]{Valid: false}
 			*(dest[11].(*time.Time)) = now
 			*(dest[12].(*time.Time)) = now
 			return nil
@@ -251,12 +251,12 @@ func TestUpdateBedStatus_Success(t *testing.T) {
 	bedID := uuid.New()
 	now := time.Now()
 	fakeDB := &fakeQueryExecutor{
-		queryRowResult: fakeRow{scanFn: func(dest ...interface{}) error {
+		queryRowResult: fakeRow{scanFn: func(dest ...any) error {
 			*(dest[0].(*uuid.UUID)) = bedID
 			*(dest[1].(*uuid.UUID)) = uuid.New() // ward_id
 			*(dest[2].(*string)) = "101"
 			*(dest[3].(*BedStatus)) = BedStatusMaintenance
-			*(dest[4].(*sql.NullString)) = sql.NullString{Valid: false}
+			*(dest[4].(*sql.Null[string])) = sql.Null[string]{Valid: false}
 			*(dest[5].(*time.Time)) = now
 			*(dest[6].(*time.Time)) = now
 			return nil

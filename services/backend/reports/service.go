@@ -68,7 +68,7 @@ func (s *Service) GenerateInventorySummary(ctx context.Context, req *GenerateRep
 	}
 
 	// Get total value and low stock counts
-	var totalValue sql.NullInt64
+	var totalValue sql.Null[int64]
 	err = s.db.QueryRow(ctx, `
 		SELECT COALESCE(SUM(quantity * COALESCE(unit_cost, 0)), 0), 
 		       COUNT(CASE WHEN quantity <= reorder_point THEN 1 END),
@@ -79,7 +79,7 @@ func (s *Service) GenerateInventorySummary(ctx context.Context, req *GenerateRep
 	if err != nil {
 		return nil, fmt.Errorf("failed to calculate value: %w", err)
 	}
-	report.TotalValue = totalValue.Int64
+	report.TotalValue = totalValue.V
 
 	// Get category summary
 	catRows, err := s.db.Query(ctx, `
@@ -218,8 +218,8 @@ func (s *Service) GenerateUsageReport(ctx context.Context, req *GenerateReportRe
 	}
 
 	// Get total consumption (negative differences = consumption)
-	var totalConsumed sql.NullInt64
-	var totalValue sql.NullInt64
+	var totalConsumed sql.Null[int64]
+	var totalValue sql.Null[int64]
 	err = s.db.QueryRow(ctx, `
 		SELECT 
 			COALESCE(SUM(ABS(difference)), 0),
@@ -234,8 +234,8 @@ func (s *Service) GenerateUsageReport(ctx context.Context, req *GenerateReportRe
 	if err != nil {
 		return nil, fmt.Errorf("failed to calculate usage: %w", err)
 	}
-	report.TotalConsumed = int(totalConsumed.Int64)
-	report.TotalValue = totalValue.Int64
+	report.TotalConsumed = int(totalConsumed.V)
+	report.TotalValue = totalValue.V
 
 	// Daily breakdown
 	dailyRows, err := s.db.Query(ctx, `
@@ -355,8 +355,8 @@ func (s *Service) GenerateValuationReport(ctx context.Context, req *GenerateRepo
 	}
 
 	// Get total value and quantity
-	var totalValue sql.NullInt64
-	var totalQty sql.NullInt64
+	var totalValue sql.Null[int64]
+	var totalQty sql.Null[int64]
 	err = s.db.QueryRow(ctx, `
 		SELECT 
 			COALESCE(SUM(quantity * COALESCE(unit_cost, 0)), 0),
@@ -367,8 +367,8 @@ func (s *Service) GenerateValuationReport(ctx context.Context, req *GenerateRepo
 	if err != nil {
 		return nil, fmt.Errorf("failed to calculate totals: %w", err)
 	}
-	report.TotalValue = totalValue.Int64
-	report.TotalQuantity = int(totalQty.Int64)
+	report.TotalValue = totalValue.V
+	report.TotalQuantity = int(totalQty.V)
 
 	// Category valuations
 	catRows, err := s.db.Query(ctx, `
@@ -554,7 +554,7 @@ func (s *Service) ListReportHistory(ctx context.Context, criteria *ReportListCri
 		FROM report_history
 		WHERE tenant_id = $1
 	`
-	args := []interface{}{tenantID}
+	args := []any{tenantID}
 	argN := 1
 
 	if criteria.ReportType != "" {
@@ -681,7 +681,7 @@ func (s *Service) ListScheduledReports(ctx context.Context, criteria *ScheduledR
 		FROM scheduled_reports
 		WHERE tenant_id = $1
 	`
-	args := []interface{}{tenantID}
+	args := []any{tenantID}
 	argN := 1
 
 	if criteria.IsActive != "" {
@@ -834,7 +834,7 @@ func (s *Service) DeleteScheduledReport(ctx context.Context, id string) error {
 
 // ---- Helper Functions ----
 
-func (s *Service) auditLog(ctx context.Context, action string, resourceType string, entityID uuid.UUID, oldVal, newVal interface{}) {
+func (s *Service) auditLog(ctx context.Context, action string, resourceType string, entityID uuid.UUID, oldVal, newVal any) {
 	if s.logger == nil {
 		return
 	}

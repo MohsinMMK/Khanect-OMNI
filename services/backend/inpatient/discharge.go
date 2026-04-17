@@ -36,9 +36,9 @@ func (s *Service) DischargePatient(ctx context.Context, id string, req *Discharg
 	}
 
 	var admission Admission
-	var dischargedAt sql.NullTime
-	var admittedBy sql.NullString
-	var dischargeSummaryID sql.NullString
+	var dischargedAt sql.Null[time.Time]
+	var admittedBy sql.Null[string]
+	var dischargeSummaryID sql.Null[string]
 	err = s.db.QueryRow(ctx,
 		`SELECT id, tenant_id, patient_id, ward_id, bed_id, admission_diagnosis, expected_stay_days, admitted_at, admitted_by, discharged_at, discharge_summary_id, created_at, updated_at FROM admissions WHERE id = $1 AND tenant_id = $2`,
 		admissionID, tenantID).Scan(&admission.ID, &admission.TenantID, &admission.PatientID, &admission.WardID, &admission.BedID, &admission.AdmissionDiagnosis, &admission.ExpectedStayDays, &admission.AdmittedAt, &admittedBy, &dischargedAt, &dischargeSummaryID, &admission.CreatedAt, &admission.UpdatedAt)
@@ -49,14 +49,14 @@ func (s *Service) DischargePatient(ctx context.Context, id string, req *Discharg
 		return nil, &errs.Error{Code: errs.Internal, Message: "failed to get admission"}
 	}
 	if admittedBy.Valid {
-		uid, _ := uuid.Parse(admittedBy.String)
+		uid, _ := uuid.Parse(admittedBy.V)
 		admission.AdmittedBy = &uid
 	}
 	if dischargedAt.Valid {
-		admission.DischargedAt = &dischargedAt.Time
+		admission.DischargedAt = &dischargedAt.V
 	}
 	if dischargeSummaryID.Valid {
-		uid, _ := uuid.Parse(dischargeSummaryID.String)
+		uid, _ := uuid.Parse(dischargeSummaryID.V)
 		admission.DischargeSummaryID = &uid
 	}
 

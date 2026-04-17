@@ -109,11 +109,11 @@ const (
 // This is the source of truth for RBAC in the system.
 var PermissionMatrix = map[Role][]Permission{
 	RolePatient: {
-		PermPatientView,      // Own records only
+		PermPatientView, // Own records only
 		PermAppointmentView,
 		PermAppointmentCreate,
 		PermAppointmentUpdate,
-		PermRecordView,     // Own records only
+		PermRecordView,       // Own records only
 		PermPrescriptionView, // Own prescriptions only
 		PermLabView,          // Own results only
 		PermBillingView,      // Own bills only

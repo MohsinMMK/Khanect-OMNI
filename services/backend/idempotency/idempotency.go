@@ -37,10 +37,10 @@ type KeyStore struct {
 	Key          string    `json:"key"`
 	TenantID     uuid.UUID `json:"tenant_id"`
 	UserID       uuid.UUID `json:"user_id"`
-	Operation    string    `json:"operation"`    // e.g., "patient:create", "inventory:create"
-	ResourceType string    `json:"resource_type"` // e.g., "patient", "inventory_item"
-	ResourceID   uuid.UUID `json:"resource_id"`   // ID of created resource
-	Status       string    `json:"status"`        // "pending", "completed", "failed"
+	Operation    string    `json:"operation"`              // e.g., "patient:create", "inventory:create"
+	ResourceType string    `json:"resource_type"`          // e.g., "patient", "inventory_item"
+	ResourceID   uuid.UUID `json:"resource_id"`            // ID of created resource
+	Status       string    `json:"status"`                 // "pending", "completed", "failed"
 	RequestHash  *string   `json:"request_hash,omitempty"` // Hash of request body for verification
 	CreatedAt    time.Time `json:"created_at"`
 	ExpiresAt    time.Time `json:"expires_at"`

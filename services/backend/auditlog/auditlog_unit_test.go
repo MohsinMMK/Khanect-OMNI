@@ -23,9 +23,9 @@ type TestResource struct {
 func TestCalculateChanges(t *testing.T) {
 	tests := []struct {
 		name     string
-		old      interface{}
-		new      interface{}
-		expected map[string]interface{}
+		old      any
+		new      any
+		expected map[string]any
 	}{
 		{
 			name: "basic change detection",
@@ -41,9 +41,9 @@ func TestCalculateChanges(t *testing.T) {
 				Value:     200,
 				CreatedAt: time.Date(2024, 1, 1, 0, 0, 0, 0, time.UTC),
 			},
-			expected: map[string]interface{}{
-				"name":  map[string]interface{}{"from": "Old Name", "to": "New Name"},
-				"value": map[string]interface{}{"from": float64(100), "to": float64(200)},
+			expected: map[string]any{
+				"name":  map[string]any{"from": "Old Name", "to": "New Name"},
+				"value": map[string]any{"from": float64(100), "to": float64(200)},
 			},
 		},
 		{
@@ -56,7 +56,7 @@ func TestCalculateChanges(t *testing.T) {
 				ID:   uuid.MustParse("550e8400-e29b-41d4-a716-446655440000"),
 				Name: "Same Name",
 			},
-			expected: map[string]interface{}{},
+			expected: map[string]any{},
 		},
 		{
 			name:     "nil values",

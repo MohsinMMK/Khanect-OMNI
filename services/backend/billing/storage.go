@@ -75,7 +75,7 @@ func (c *StorageClient) UploadFile(ctx context.Context, bucket, path string, dat
 // CreateSignedURL generates a temporary signed URL for the given bucket/path.
 func (c *StorageClient) CreateSignedURL(ctx context.Context, bucket, path string, expiresIn int) (string, error) {
 	url := fmt.Sprintf("%s/object/sign/%s", c.baseURL, bucket)
-	body := map[string]interface{}{
+	body := map[string]any{
 		"expiresIn": expiresIn,
 		"paths":     []string{path},
 	}

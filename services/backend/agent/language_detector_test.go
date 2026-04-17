@@ -425,10 +425,10 @@ func TestLanguageDetector_ValidateLanguageCode(t *testing.T) {
 	ld := DefaultLanguageDetector()
 
 	tests := []struct {
-		name      string
-		code      string
-		wantErr   bool
-		expected  string
+		name     string
+		code     string
+		wantErr  bool
+		expected string
 	}{
 		{
 			name:     "valid_code",

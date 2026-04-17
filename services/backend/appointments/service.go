@@ -452,7 +452,7 @@ func (s *Service) ListAppointments(ctx context.Context, criteria *AppointmentLis
 		FROM appointments
 		WHERE tenant_id = $1
 	`
-	args := []interface{}{tenantID}
+	args := []any{tenantID}
 	argN := 1
 
 	if criteria.PatientID != "" {
@@ -512,7 +512,7 @@ func (s *Service) ListAppointments(ctx context.Context, criteria *AppointmentLis
 
 	// Count total
 	countQuery := "SELECT COUNT(*) FROM appointments WHERE tenant_id = $1"
-	countArgs := []interface{}{tenantID}
+	countArgs := []any{tenantID}
 	// Re-apply filters for count (simplified: reuse same WHERE clause)
 	var total int
 	err = s.db.QueryRow(ctx, countQuery, countArgs...).Scan(&total)
@@ -667,7 +667,7 @@ func (s *Service) GetScheduleTimeline(ctx context.Context, criteria *ScheduleTim
 		FROM appointments
 		WHERE tenant_id = $1 AND scheduled_at >= $2 AND ends_at <= $3
 	`
-	args := []interface{}{tenantID, criteria.From, criteria.To}
+	args := []any{tenantID, criteria.From, criteria.To}
 	argN := 3
 
 	if criteria.ProviderID != "" {
@@ -770,7 +770,7 @@ func (s *Service) getByID(ctx context.Context, tenantID uuid.UUID, apptID uuid.U
 	return &a, nil
 }
 
-func (s *Service) auditLog(ctx context.Context, action string, resourceType string, entityID uuid.UUID, oldVal, newVal interface{}) {
+func (s *Service) auditLog(ctx context.Context, action string, resourceType string, entityID uuid.UUID, oldVal, newVal any) {
 	if s.logger == nil {
 		return
 	}

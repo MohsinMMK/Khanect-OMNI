@@ -13,9 +13,9 @@ const (
 	SeverityWarning  AlertSeverity = "warning"
 	SeverityInfo     AlertSeverity = "info"
 
-	AlertConsentExpiring     AlertType = "consent_expiring"
-	AlertDPDPViolation       AlertType = "dpdp_violation"
-	AlertABDMUnlinked        AlertType = "abdm_unlinked"
+	AlertConsentExpiring       AlertType = "consent_expiring"
+	AlertDPDPViolation         AlertType = "dpdp_violation"
+	AlertABDMUnlinked          AlertType = "abdm_unlinked"
 	AlertRetentionNonCompliant AlertType = "retention_non_compliant"
 )
 

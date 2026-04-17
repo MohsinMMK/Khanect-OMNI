@@ -28,7 +28,7 @@ func (s *Service) CreateABHA(ctx context.Context, req *CreateABHARequest) (*Crea
 	}
 
 	// Sanitize for logging
-	sanitizedReq := map[string]interface{}{
+	sanitizedReq := map[string]any{
 		"mobile": MaskMobile(req.Mobile),
 		"name":   req.Name,
 		"gender": req.Gender,

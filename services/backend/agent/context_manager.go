@@ -20,20 +20,20 @@ const (
 
 // Default token budgets and thresholds
 const (
-	DefaultVoiceTokenBudget  = 4096
-	DefaultChatTokenBudget   = 8192
-	SummarizationThreshold   = 0.80 // Trigger at 80% of budget
-	SummarizationReserve     = 512  // Reserve tokens for summarization
-	TurnsToKeepUnsummarized  = 3    // Keep last N turns in full
-	MaxVoiceTurns            = 20
-	MaxChatTurns             = 50
+	DefaultVoiceTokenBudget = 4096
+	DefaultChatTokenBudget  = 8192
+	SummarizationThreshold  = 0.80 // Trigger at 80% of budget
+	SummarizationReserve    = 512  // Reserve tokens for summarization
+	TurnsToKeepUnsummarized = 3    // Keep last N turns in full
+	MaxVoiceTurns           = 20
+	MaxChatTurns            = 50
 )
 
 // ContextSummary represents a summarized portion of the conversation
 type ContextSummary struct {
-	Content     string    `json:"content"`
-	TurnsCovered int      `json:"turns_covered"`
-	CreatedAt   time.Time `json:"created_at"`
+	Content      string    `json:"content"`
+	TurnsCovered int       `json:"turns_covered"`
+	CreatedAt    time.Time `json:"created_at"`
 }
 
 // CriticalState contains fields that must never be summarized away
@@ -51,14 +51,14 @@ type CriticalState struct {
 
 // ContextManager handles bounded context with summarization
 type ContextManager struct {
-	mode         ContextMode
-	tokenBudget  int
-	turns        []Turn
-	summary      *string
-	tokenCount   int
-	critical     CriticalState
-	sessionID    uuid.UUID
-	summarizer   SummarizerFunc
+	mode        ContextMode
+	tokenBudget int
+	turns       []Turn
+	summary     *string
+	tokenCount  int
+	critical    CriticalState
+	sessionID   uuid.UUID
+	summarizer  SummarizerFunc
 }
 
 // SummarizerFunc is the function signature for summarization
@@ -413,13 +413,13 @@ func SimpleSummarizer(ctx context.Context, turns []Turn, critical CriticalState)
 
 // ContextStats provides statistics about context usage
 type ContextStats struct {
-	TokenCount       int     `json:"token_count"`
-	Budget           int     `json:"budget"`
-	Utilization      float64 `json:"utilization"` // 0.0 - 1.0
-	TurnCount        int     `json:"turn_count"`
-	MaxTurns         int     `json:"max_turns"`
-	HasSummary       bool    `json:"has_summary"`
-	ShouldSummarize  bool    `json:"should_summarize"`
+	TokenCount      int     `json:"token_count"`
+	Budget          int     `json:"budget"`
+	Utilization     float64 `json:"utilization"` // 0.0 - 1.0
+	TurnCount       int     `json:"turn_count"`
+	MaxTurns        int     `json:"max_turns"`
+	HasSummary      bool    `json:"has_summary"`
+	ShouldSummarize bool    `json:"should_summarize"`
 }
 
 // GetStats returns context statistics

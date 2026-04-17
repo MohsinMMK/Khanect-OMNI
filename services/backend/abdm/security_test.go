@@ -41,12 +41,12 @@ func TestSecurityManager_VerifyRequestAuthenticity(t *testing.T) {
 	validECDSA := base64.StdEncoding.EncodeToString(append(rPadded, sPadded...))
 
 	tests := []struct {
-		name      string
-		security  *SecurityManager
-		headers   map[string]string
-		setup     func(*SecurityManager)
-		wantErr   bool
-		wantCode  string
+		name     string
+		security *SecurityManager
+		headers  map[string]string
+		setup    func(*SecurityManager)
+		wantErr  bool
+		wantCode string
 	}{
 		{
 			name:     "verification_disabled",

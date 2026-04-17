@@ -40,9 +40,9 @@ var emergencyAuditLogFn = func(ctx context.Context, entry auditlog.Entry) error 
 
 // emergencyLogger is swappable for testing.
 var emergencyLogger = struct {
-	Error func(msg string, keysAndValues ...interface{})
-	Warn  func(msg string, keysAndValues ...interface{})
-	Info  func(msg string, keysAndValues ...interface{})
+	Error func(msg string, keysAndValues ...any)
+	Warn  func(msg string, keysAndValues ...any)
+	Info  func(msg string, keysAndValues ...any)
 }{
 	Error: rlog.Error,
 	Warn:  rlog.Warn,
@@ -141,7 +141,7 @@ func ValidateEmergencyToken(tokenString string) (*JWTClaims, error) {
 		return nil, fmt.Errorf("emergency JWT secret not configured")
 	}
 
-	token, err := jwt.Parse(tokenString, func(token *jwt.Token) (interface{}, error) {
+	token, err := jwt.Parse(tokenString, func(token *jwt.Token) (any, error) {
 		if _, ok := token.Method.(*jwt.SigningMethodHMAC); !ok {
 			return nil, fmt.Errorf("unexpected signing method: %v", token.Header["alg"])
 		}

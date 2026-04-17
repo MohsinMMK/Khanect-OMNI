@@ -62,7 +62,7 @@ func NewSecurityValidator(config *SecurityConfig, cache ReplayCache, logger Secu
 // ValidationResult contains the outcome of token validation.
 type ValidationResult struct {
 	Valid           bool
-	Claims          map[string]interface{}
+	Claims          map[string]any
 	Header          *TokenHeader
 	TokenID         string
 	ValidationError *ValidationError
@@ -72,7 +72,7 @@ type ValidationResult struct {
 func (v *SecurityValidator) ValidateToken(ctx context.Context, token string, correlationID string) (*ValidationResult, error) {
 	result := &ValidationResult{
 		Valid:  false,
-		Claims: make(map[string]interface{}),
+		Claims: make(map[string]any),
 	}
 
 	// Parse header and payload (without verifying signature - that's done separately)
@@ -200,8 +200,8 @@ func (v *SecurityValidator) parseTokenParts(token string) (*TokenHeader, string,
 }
 
 // parseClaims decodes the claims from JSON.
-func (v *SecurityValidator) parseClaims(payload string) (map[string]interface{}, error) {
-	var claims map[string]interface{}
+func (v *SecurityValidator) parseClaims(payload string) (map[string]any, error) {
+	var claims map[string]any
 	if err := json.Unmarshal([]byte(payload), &claims); err != nil {
 		return nil, err
 	}
@@ -271,7 +271,7 @@ func (v *SecurityValidator) validateKeyID(header *TokenHeader) *ValidationError 
 }
 
 // validateIssuer checks the iss claim.
-func (v *SecurityValidator) validateIssuer(claims map[string]interface{}) *ValidationError {
+func (v *SecurityValidator) validateIssuer(claims map[string]any) *ValidationError {
 	iss, ok := claims["iss"].(string)
 	if !ok || iss == "" {
 		return &ValidationError{
@@ -292,7 +292,7 @@ func (v *SecurityValidator) validateIssuer(claims map[string]interface{}) *Valid
 }
 
 // validateAudience checks the aud claim.
-func (v *SecurityValidator) validateAudience(claims map[string]interface{}) *ValidationError {
+func (v *SecurityValidator) validateAudience(claims map[string]any) *ValidationError {
 	audRaw, ok := claims["aud"]
 	if !ok {
 		return &ValidationError{
@@ -306,7 +306,7 @@ func (v *SecurityValidator) validateAudience(claims map[string]interface{}) *Val
 	switch aud := audRaw.(type) {
 	case string:
 		audiences = []string{aud}
-	case []interface{}:
+	case []any:
 		for _, a := range aud {
 			if s, ok := a.(string); ok {
 				audiences = append(audiences, s)
@@ -341,7 +341,7 @@ func (v *SecurityValidator) validateAudience(claims map[string]interface{}) *Val
 }
 
 // validateIssuedAt checks the iat claim with clock skew tolerance.
-func (v *SecurityValidator) validateIssuedAt(claims map[string]interface{}, correlationID string) *ValidationError {
+func (v *SecurityValidator) validateIssuedAt(claims map[string]any, correlationID string) *ValidationError {
 	iatRaw, ok := claims["iat"]
 	if !ok {
 		return &ValidationError{
@@ -383,7 +383,7 @@ func (v *SecurityValidator) validateIssuedAt(claims map[string]interface{}, corr
 }
 
 // validateNotBefore checks the nbf claim with clock skew tolerance.
-func (v *SecurityValidator) validateNotBefore(claims map[string]interface{}, correlationID string) *ValidationError {
+func (v *SecurityValidator) validateNotBefore(claims map[string]any, correlationID string) *ValidationError {
 	nbfRaw, ok := claims["nbf"]
 	if !ok {
 		// nbf is optional, so absence is not an error
@@ -413,7 +413,7 @@ func (v *SecurityValidator) validateNotBefore(claims map[string]interface{}, cor
 }
 
 // validateExpiration checks the exp claim with clock skew tolerance.
-func (v *SecurityValidator) validateExpiration(claims map[string]interface{}, correlationID string) *ValidationError {
+func (v *SecurityValidator) validateExpiration(claims map[string]any, correlationID string) *ValidationError {
 	expRaw, ok := claims["exp"]
 	if !ok {
 		return &ValidationError{
@@ -446,7 +446,7 @@ func (v *SecurityValidator) validateExpiration(claims map[string]interface{}, co
 }
 
 // validateAndCheckReplay validates jti and checks for replay attacks.
-func (v *SecurityValidator) validateAndCheckReplay(ctx context.Context, claims map[string]interface{}, correlationID string) (string, *ValidationError) {
+func (v *SecurityValidator) validateAndCheckReplay(ctx context.Context, claims map[string]any, correlationID string) (string, *ValidationError) {
 	jtiRaw, ok := claims["jti"]
 	if !ok {
 		return "", &ValidationError{
@@ -513,7 +513,7 @@ func (v *SecurityValidator) logSecurityEvent(ctx context.Context, eventType, cor
 }
 
 // parseNumericDate parses a numeric date from various formats.
-func parseNumericDate(v interface{}) (time.Time, error) {
+func parseNumericDate(v any) (time.Time, error) {
 	switch n := v.(type) {
 	case float64:
 		return time.Unix(int64(n), 0).UTC(), nil

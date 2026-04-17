@@ -61,7 +61,7 @@ func TestSanitizeSentryEvent_Nil(t *testing.T) {
 func TestRecoverPanic(t *testing.T) {
 	// Test that RecoverPanic catches panics and re-panics
 	ctx := context.Background()
-	
+
 	var recovered bool
 	func() {
 		defer func() {
@@ -72,7 +72,7 @@ func TestRecoverPanic(t *testing.T) {
 		defer RecoverPanic(ctx, "test-session")
 		panic("test panic")
 	}()
-	
+
 	if !recovered {
 		t.Error("Expected re-panic after capture")
 	}
@@ -82,7 +82,7 @@ func TestCaptureAgentError_DoesNotPanic(t *testing.T) {
 	// Ensure CaptureAgentError doesn't panic without Sentry init
 	ctx := context.Background()
 	err := errors.New("test error")
-	
+
 	// Should not panic
 	CaptureAgentError(ctx, err, "session-123", "tenant-456", "user-789", nil)
 }

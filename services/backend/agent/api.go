@@ -280,16 +280,16 @@ func (s *Service) GetServiceStats(ctx context.Context, w http.ResponseWriter, re
 
 // VoiceEscalationItem represents a single voice escalation for the admin dashboard.
 type VoiceEscalationItem struct {
-	SessionID         string    `json:"session_id"`
-	TenantID          string    `json:"tenant_id"`
-	UserID            string    `json:"user_id"`
-	State             string    `json:"state"`
-	Reason            string    `json:"reason,omitempty"`
-	Keyword           string    `json:"keyword,omitempty"`
-	EscalatedAt       time.Time `json:"escalated_at,omitempty"`
-	EmergencyFlag     bool      `json:"emergency_flag"`
-	LastActivityAt    time.Time `json:"last_activity_at"`
-	CorrelationID     string    `json:"correlation_id"`
+	SessionID      string    `json:"session_id"`
+	TenantID       string    `json:"tenant_id"`
+	UserID         string    `json:"user_id"`
+	State          string    `json:"state"`
+	Reason         string    `json:"reason,omitempty"`
+	Keyword        string    `json:"keyword,omitempty"`
+	EscalatedAt    time.Time `json:"escalated_at,omitempty"`
+	EmergencyFlag  bool      `json:"emergency_flag"`
+	LastActivityAt time.Time `json:"last_activity_at"`
+	CorrelationID  string    `json:"correlation_id"`
 }
 
 // ListVoiceEscalationsResponse contains recent voice escalations.

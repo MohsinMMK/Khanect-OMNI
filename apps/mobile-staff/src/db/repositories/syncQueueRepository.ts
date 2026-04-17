@@ -114,7 +114,7 @@ async function hydrateCache(): Promise<void> {
       }
     }
   } catch (error) {
-    console.warn('Unable to hydrate sync queue from WatermelonDB.', error);
+    console.log('Unable to hydrate sync queue from WatermelonDB.', error);
   }
 }
 
@@ -146,7 +146,7 @@ async function persistItem(item: SyncQueueItem): Promise<void> {
       });
     });
   } catch (error) {
-    console.warn('Unable to persist sync queue item to WatermelonDB.', error);
+    console.log('Unable to persist sync queue item to WatermelonDB.', error);
   }
 }
 

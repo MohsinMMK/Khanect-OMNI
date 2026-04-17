@@ -279,7 +279,7 @@ func (s *Service) ListPatients(ctx context.Context, criteria *PatientSearchCrite
 		FROM patients
 		WHERE tenant_id = $1 AND is_active = true
 	`
-	args := []interface{}{tenantID}
+	args := []any{tenantID}
 	argCount := 1
 
 	if criteria.Query != "" {
@@ -392,7 +392,7 @@ func (s *Service) findByIdempotencyKey(ctx context.Context, tenantID uuid.UUID, 
 	return &p, nil
 }
 
-func (s *Service) auditLog(ctx context.Context, action string, resourceType string, entityID uuid.UUID, oldVal, newVal interface{}) {
+func (s *Service) auditLog(ctx context.Context, action string, resourceType string, entityID uuid.UUID, oldVal, newVal any) {
 	if s.logger == nil {
 		return
 	}

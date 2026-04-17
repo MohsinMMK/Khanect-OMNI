@@ -84,8 +84,8 @@ func (e *AuthError) WriteHTTP(w http.ResponseWriter) {
 		w.Header().Set("X-Token-Expired", "true")
 	}
 
-	response := map[string]interface{}{
-		"error": map[string]interface{}{
+	response := map[string]any{
+		"error": map[string]any{
 			"code":    http.StatusText(e.StatusCode),
 			"message": e.SafeMessage,
 		},
@@ -93,7 +93,7 @@ func (e *AuthError) WriteHTTP(w http.ResponseWriter) {
 
 	// Include correlation ID for debugging (safe, no PII)
 	if e.CorrelationID != "" {
-		response["error"].(map[string]interface{})["correlation_id"] = e.CorrelationID
+		response["error"].(map[string]any)["correlation_id"] = e.CorrelationID
 	}
 
 	//nolint:errcheck // Response write errors can't be reasonably handled here

@@ -146,7 +146,7 @@ func (s *Service) ListQueueItems(ctx context.Context, criteria *QueueItemListCri
 		FROM fulfillment_queue
 		WHERE tenant_id = $1
 	`
-	args := []interface{}{tenantID}
+	args := []any{tenantID}
 	argN := 1
 
 	if criteria.Type != "" {
@@ -303,7 +303,7 @@ func getUserID(ctx context.Context) uuid.UUID {
 	return uid
 }
 
-func (s *Service) auditLog(ctx context.Context, action string, resourceType string, entityID uuid.UUID, oldVal, newVal interface{}) {
+func (s *Service) auditLog(ctx context.Context, action string, resourceType string, entityID uuid.UUID, oldVal, newVal any) {
 	if s.logger == nil {
 		return
 	}

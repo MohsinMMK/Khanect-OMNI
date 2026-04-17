@@ -36,7 +36,7 @@ func CaptureAgentError(
 	sessionID string,
 	tenantID string,
 	userID string,
-	extras map[string]interface{},
+	extras map[string]any,
 ) {
 	hub := sentry.GetHubFromContext(ctx)
 	if hub == nil {
@@ -63,7 +63,7 @@ func CaptureAgentError(
 func RecoverPanic(ctx context.Context, sessionID string) {
 	if r := recover(); r != nil {
 		err := fmt.Errorf("panic: %v", r)
-		CaptureAgentError(ctx, err, sessionID, "", "", map[string]interface{}{
+		CaptureAgentError(ctx, err, sessionID, "", "", map[string]any{
 			"panic": true,
 		})
 		// Re-panic after reporting for graceful degradation

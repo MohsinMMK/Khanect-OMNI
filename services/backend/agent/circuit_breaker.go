@@ -86,7 +86,7 @@ func (n noopMetrics) RecordCircuitBreakerStateChange(name string, from, to gobre
 func (n noopMetrics) RecordVoiceSessionStarted(tenantID, language string)                   {}
 func (n noopMetrics) RecordVoiceSessionEnded(tenantID, language, outcome string, duration time.Duration) {
 }
-func (n noopMetrics) RecordEscalation(tenantID string, reason string)               {}
+func (n noopMetrics) RecordEscalation(tenantID string, reason string)                {}
 func (n noopMetrics) RecordP0Trigger(tenantID, keyword string)                       {}
 func (n noopMetrics) RecordToolCall(tenantID, toolName string)                       {}
 func (n noopMetrics) RecordRequestDuration(operation string, duration time.Duration) {}
@@ -99,10 +99,10 @@ type noopLiveKitMetrics struct {
 	noopMetrics
 }
 
-func (n noopLiveKitMetrics) RecordLiveKitRoomJoined(tenantID, status string)        {}
-func (n noopLiveKitMetrics) RecordLiveKitRoomDisconnected(tenantID, reason string)  {}
-func (n noopLiveKitMetrics) RecordLiveKitReconnect(tenantID, outcome string)        {}
-func (n noopLiveKitMetrics) RecordLiveKitAudioPublishFailure(tenantID string)       {}
+func (n noopLiveKitMetrics) RecordLiveKitRoomJoined(tenantID, status string)          {}
+func (n noopLiveKitMetrics) RecordLiveKitRoomDisconnected(tenantID, reason string)    {}
+func (n noopLiveKitMetrics) RecordLiveKitReconnect(tenantID, outcome string)          {}
+func (n noopLiveKitMetrics) RecordLiveKitAudioPublishFailure(tenantID string)         {}
 func (n noopLiveKitMetrics) RecordLiveKitActiveRoomChange(tenantID string, delta int) {}
 
 // Ensure noopLiveKitMetrics implements LiveKitMetricsCollector
@@ -189,9 +189,9 @@ func NewTTSCircuitBreaker(cfg CircuitBreakerConfig, onStateChange func(name stri
 // ExecuteWithFallback executes an operation with circuit breaker and fallback
 func ExecuteWithFallback(
 	breaker *gobreaker.CircuitBreaker,
-	operation func() (interface{}, error),
-	fallback func() (interface{}, error),
-) (interface{}, error) {
+	operation func() (any, error),
+	fallback func() (any, error),
+) (any, error) {
 	result, err := breaker.Execute(operation)
 	if err == gobreaker.ErrOpenState && fallback != nil {
 		return fallback()

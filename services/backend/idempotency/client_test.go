@@ -109,29 +109,29 @@ func TestClient_ProcessRequest_Scenarios(t *testing.T) {
 	// These tests validate the logic structure without requiring a database
 
 	tests := []struct {
-		name          string
-		key           string
-		wantErr       bool
-		errCode       string
-		operation     func() (interface{}, error)
+		name      string
+		key       string
+		wantErr   bool
+		errCode   string
+		operation func() (any, error)
 	}{
 		{
 			name:      "Empty key - process without idempotency",
 			key:       "",
 			wantErr:   false,
-			operation: func() (interface{}, error) { return "success", nil },
+			operation: func() (any, error) { return "success", nil },
 		},
 		{
 			name:      "Invalid key format",
 			key:       "invalid-key",
 			wantErr:   true,
-			operation: func() (interface{}, error) { return nil, nil },
+			operation: func() (any, error) { return nil, nil },
 		},
 		{
 			name:      "Valid UUID key",
 			key:       uuid.New().String(),
 			wantErr:   true, // Will fail because no DB, but validates format
-			operation: func() (interface{}, error) { return "result", nil },
+			operation: func() (any, error) { return "result", nil },
 		},
 	}
 

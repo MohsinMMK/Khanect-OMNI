@@ -53,7 +53,7 @@ func (a *AgentAdapter) GetPatientForVoice(
 		FullName:       patient.FirstName + " " + patient.LastName,
 		Phone:          patient.Phone,
 		ABHANumber:     patient.ABHANumber,
-		PreferredLang:  "en", // Default, could be from patient profile
+		PreferredLang:  "en",  // Default, could be from patient profile
 		HasAppointment: false, // Would be populated from appointments service
 	}, nil
 }

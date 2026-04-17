@@ -102,7 +102,7 @@ func (s *Service) getClaimByID(ctx context.Context, tenantID uuid.UUID, claimID 
 	return &c, nil
 }
 
-func (s *Service) auditLog(ctx context.Context, action string, resourceType string, entityID uuid.UUID, oldVal, newVal interface{}) {
+func (s *Service) auditLog(ctx context.Context, action string, resourceType string, entityID uuid.UUID, oldVal, newVal any) {
 	if s.logger == nil {
 		return
 	}

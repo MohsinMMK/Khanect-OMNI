@@ -19,18 +19,18 @@ const (
 )
 
 type AuditSchedule struct {
-	ID         string            `json:"id"`
-	TenantID   string            `json:"tenant_id"`
-	Name       string            `json:"name"`
-	AuditType  string            `json:"audit_type"` // dpdp, abdm, full
-	Frequency  ScheduleFrequency `json:"frequency"`
-	DayOfWeek  *int              `json:"day_of_week,omitempty"`
-	TimeOfDay  string            `json:"time_of_day"`
-	IsActive   bool              `json:"is_active"`
-	LastRunAt  *time.Time        `json:"last_run_at,omitempty"`
-	NextRunAt  *time.Time        `json:"next_run_at,omitempty"`
-	CreatedBy  string            `json:"created_by"`
-	CreatedAt  time.Time         `json:"created_at"`
+	ID        string            `json:"id"`
+	TenantID  string            `json:"tenant_id"`
+	Name      string            `json:"name"`
+	AuditType string            `json:"audit_type"` // dpdp, abdm, full
+	Frequency ScheduleFrequency `json:"frequency"`
+	DayOfWeek *int              `json:"day_of_week,omitempty"`
+	TimeOfDay string            `json:"time_of_day"`
+	IsActive  bool              `json:"is_active"`
+	LastRunAt *time.Time        `json:"last_run_at,omitempty"`
+	NextRunAt *time.Time        `json:"next_run_at,omitempty"`
+	CreatedBy string            `json:"created_by"`
+	CreatedAt time.Time         `json:"created_at"`
 }
 
 type ReportSchedule struct {

@@ -28,13 +28,13 @@ const (
 
 // Alert represents a detected alert condition
 type Alert struct {
-	Name          string                 `json:"name"`
-	Severity      AlertSeverity          `json:"severity"`
-	Message       string                 `json:"message"`
-	Timestamp     time.Time              `json:"timestamp"`
-	CorrelationID string                 `json:"correlation_id,omitempty"`
-	Labels        map[string]string      `json:"labels"`
-	Annotations   map[string]string      `json:"annotations"`
+	Name          string            `json:"name"`
+	Severity      AlertSeverity     `json:"severity"`
+	Message       string            `json:"message"`
+	Timestamp     time.Time         `json:"timestamp"`
+	CorrelationID string            `json:"correlation_id,omitempty"`
+	Labels        map[string]string `json:"labels"`
+	Annotations   map[string]string `json:"annotations"`
 }
 
 // AlertHandler is a function that handles alerts
@@ -44,7 +44,7 @@ type AlertHandler func(alert Alert)
 type AlertManager struct {
 	handlers []AlertHandler
 	mu       sync.RWMutex
-	
+
 	// Detection state
 	failureWindow    *SlidingWindow
 	refreshWindow    *SlidingWindow
@@ -53,11 +53,11 @@ type AlertManager struct {
 
 // ClockSkewRecord tracks clock skew for a user
 type ClockSkewRecord struct {
-	UserID         string
-	FirstSeen      time.Time
-	SkewCount      int
-	TotalSkew      time.Duration
-	LastDirection  string
+	UserID        string
+	FirstSeen     time.Time
+	SkewCount     int
+	TotalSkew     time.Duration
+	LastDirection string
 }
 
 // SlidingWindow maintains a sliding window of events for rate detection
@@ -79,7 +79,7 @@ func NewSlidingWindow(window time.Duration) *SlidingWindow {
 func (sw *SlidingWindow) Add(t time.Time) {
 	sw.mu.Lock()
 	defer sw.mu.Unlock()
-	
+
 	// Clean old events
 	cutoff := t.Add(-sw.window)
 	newEvents := make([]time.Time, 0, len(sw.events))
@@ -88,7 +88,7 @@ func (sw *SlidingWindow) Add(t time.Time) {
 			newEvents = append(newEvents, e)
 		}
 	}
-	
+
 	sw.events = append(newEvents, t)
 }
 
@@ -96,7 +96,7 @@ func (sw *SlidingWindow) Add(t time.Time) {
 func (sw *SlidingWindow) Count() int {
 	sw.mu.RLock()
 	defer sw.mu.RUnlock()
-	
+
 	// Clean old events
 	cutoff := time.Now().Add(-sw.window)
 	count := 0
@@ -136,7 +136,7 @@ func (am *AlertManager) fireAlert(alert Alert) {
 	handlers := make([]AlertHandler, len(am.handlers))
 	copy(handlers, am.handlers)
 	am.mu.RUnlock()
-	
+
 	for _, handler := range handlers {
 		go handler(alert)
 	}
@@ -146,7 +146,7 @@ func (am *AlertManager) fireAlert(alert Alert) {
 func (am *AlertManager) CheckAuthFailureRate(ctx context.Context, correlationID string) {
 	count := am.failureWindow.Count()
 	rate := float64(count) / 5.0 // per minute over 5 minute window
-	
+
 	// P1: > 100 failures per minute (sustained)
 	if rate > 100 {
 		RecordSecurityEvent(SecurityEventBruteForceAttempt, SeverityCritical)
@@ -168,13 +168,13 @@ func (am *AlertManager) CheckAuthFailureRate(ctx context.Context, correlationID 
 				"dashboard":   "https://grafana.khanect.health/d/auth-overview",
 			},
 		})
-		LogSecurityEvent(ctx, EventTypeBruteForceAttempt, SeverityCritical, "", "", map[string]interface{}{
+		LogSecurityEvent(ctx, EventTypeBruteForceAttempt, SeverityCritical, "", "", map[string]any{
 			"failure_rate": rate,
 			"window":       "5m",
 		})
 		return
 	}
-	
+
 	// P2: > 20 failures per minute (sustained)
 	if rate > 20 {
 		am.fireAlert(Alert{
@@ -201,7 +201,7 @@ func (am *AlertManager) CheckAuthFailureRate(ctx context.Context, correlationID 
 // DetectReplayAttack detects and handles token replay attempts
 func (am *AlertManager) DetectReplayAttack(ctx context.Context, tokenID, userID, tenantID, correlationID string) {
 	RecordSecurityEvent(SecurityEventReplayDetected, SeverityCritical)
-	
+
 	am.fireAlert(Alert{
 		Name:          "TokenReplayDetected",
 		Severity:      AlertSeverityP1Critical,
@@ -209,10 +209,10 @@ func (am *AlertManager) DetectReplayAttack(ctx context.Context, tokenID, userID,
 		Timestamp:     time.Now(),
 		CorrelationID: correlationID,
 		Labels: map[string]string{
-			"alert":       "TokenReplayDetected",
-			"severity":    "p1",
-			"service":     "auth",
-			"event_type":  "security",
+			"alert":      "TokenReplayDetected",
+			"severity":   "p1",
+			"service":    "auth",
+			"event_type": "security",
 		},
 		Annotations: map[string]string{
 			"summary":     "CRITICAL: Token replay attack detected",
@@ -221,19 +221,19 @@ func (am *AlertManager) DetectReplayAttack(ctx context.Context, tokenID, userID,
 			"dashboard":   "https://grafana.khanect.health/d/auth-security",
 		},
 	})
-	
+
 	LogReplayAttempt(ctx, tokenID, userID, tenantID)
 }
 
 // DetectUnusualRefreshPattern detects suspicious token refresh patterns
 func (am *AlertManager) DetectUnusualRefreshPattern(ctx context.Context, userID, tenantID, correlationID string, refreshCount int, timeWindow time.Duration) {
 	am.refreshWindow.Add(time.Now())
-	
+
 	// Rapid fire: > 10 refreshes in 1 minute
 	if refreshCount > 10 && timeWindow < time.Minute {
 		RecordUnusualRefreshPattern(RefreshPatternRapidFire)
 		RecordSecurityEvent(SecurityEventSuspiciousRefresh, SeverityHigh)
-		
+
 		am.fireAlert(Alert{
 			Name:          "RapidTokenRefresh",
 			Severity:      AlertSeverityP2High,
@@ -241,10 +241,10 @@ func (am *AlertManager) DetectUnusualRefreshPattern(ctx context.Context, userID,
 			Timestamp:     time.Now(),
 			CorrelationID: correlationID,
 			Labels: map[string]string{
-				"alert":       "RapidTokenRefresh",
-				"severity":    "p2",
-				"service":     "auth",
-				"pattern":     "rapid_fire",
+				"alert":    "RapidTokenRefresh",
+				"severity": "p2",
+				"service":  "auth",
+				"pattern":  "rapid_fire",
 			},
 			Annotations: map[string]string{
 				"summary":     "High: Rapid token refresh detected",
@@ -253,20 +253,20 @@ func (am *AlertManager) DetectUnusualRefreshPattern(ctx context.Context, userID,
 				"dashboard":   "https://grafana.khanect.health/d/auth-security",
 			},
 		})
-		
-		LogSecurityEvent(ctx, EventTypeSuspiciousRefresh, SeverityHigh, userID, tenantID, map[string]interface{}{
+
+		LogSecurityEvent(ctx, EventTypeSuspiciousRefresh, SeverityHigh, userID, tenantID, map[string]any{
 			"pattern":       "rapid_fire",
 			"refresh_count": refreshCount,
 			"time_window":   timeWindow.String(),
 		})
 		return
 	}
-	
+
 	// Off-hours refresh (simplified - in production, check against user timezone)
 	hour := time.Now().Hour()
 	if hour < 6 || hour > 23 {
 		RecordUnusualRefreshPattern(RefreshPatternOffHours)
-		
+
 		am.fireAlert(Alert{
 			Name:          "OffHoursTokenRefresh",
 			Severity:      AlertSeverityP3Medium,
@@ -274,10 +274,10 @@ func (am *AlertManager) DetectUnusualRefreshPattern(ctx context.Context, userID,
 			Timestamp:     time.Now(),
 			CorrelationID: correlationID,
 			Labels: map[string]string{
-				"alert":       "OffHoursTokenRefresh",
-				"severity":    "p3",
-				"service":     "auth",
-				"pattern":     "off_hours",
+				"alert":    "OffHoursTokenRefresh",
+				"severity": "p3",
+				"service":  "auth",
+				"pattern":  "off_hours",
 			},
 			Annotations: map[string]string{
 				"summary":     "Medium: Off-hours token refresh",
@@ -291,7 +291,7 @@ func (am *AlertManager) DetectUnusualRefreshPattern(ctx context.Context, userID,
 // DetectClockSkew detects and handles clock skew issues
 func (am *AlertManager) DetectClockSkew(ctx context.Context, userID string, skew time.Duration, direction, correlationID string) {
 	RecordClockSkew(direction)
-	
+
 	// Track in history
 	record, exists := am.clockSkewHistory[userID]
 	if !exists {
@@ -304,14 +304,14 @@ func (am *AlertManager) DetectClockSkew(ctx context.Context, userID string, skew
 	record.SkewCount++
 	record.TotalSkew += skew
 	record.LastDirection = direction
-	
+
 	// Alert on significant skew (> 5 minutes)
 	if skew > 5*time.Minute {
 		severity := AlertSeverityP3Medium
 		if skew > 15*time.Minute {
 			severity = AlertSeverityP2High
 		}
-		
+
 		am.fireAlert(Alert{
 			Name:          "ClockSkewDetected",
 			Severity:      severity,
@@ -331,7 +331,7 @@ func (am *AlertManager) DetectClockSkew(ctx context.Context, userID string, skew
 				"dashboard":   "https://grafana.khanect.health/d/auth-security",
 			},
 		})
-		
+
 		LogClockSkew(ctx, direction, skew, userID)
 	}
 }

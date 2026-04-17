@@ -332,7 +332,7 @@ func (s *Service) ListInsuranceClaims(ctx context.Context, criteria *ClaimListCr
 			created_by, updated_by
 		FROM insurance_claims WHERE tenant_id = $1
 	`
-	args := []interface{}{tenantID}
+	args := []any{tenantID}
 	argN := 1
 
 	if criteria.PatientID != "" {

@@ -267,7 +267,7 @@ func TestDischargePatient(t *testing.T) {
 	}
 
 	// Verify admission discharged_at is set
-	var dischargedAt interface{}
+	var dischargedAt any
 	err = svc.db.QueryRow(ctx, `SELECT discharged_at FROM admissions WHERE id = $1`, admissionID).Scan(&dischargedAt)
 	if err != nil {
 		t.Fatalf("failed to query admission: %v", err)

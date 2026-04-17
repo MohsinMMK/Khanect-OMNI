@@ -12,8 +12,8 @@ import (
 type InventoryStatus string
 
 const (
-	StatusActive    InventoryStatus = "active"
-	StatusInactive  InventoryStatus = "inactive"
+	StatusActive       InventoryStatus = "active"
+	StatusInactive     InventoryStatus = "inactive"
 	StatusDiscontinued InventoryStatus = "discontinued"
 )
 
@@ -53,29 +53,29 @@ func IsValidStatus(s string) bool {
 
 // InventoryItem represents an inventory item in the system.
 type InventoryItem struct {
-	ID               uuid.UUID       `json:"id"`
-	TenantID         uuid.UUID       `json:"tenant_id"`
-	Name             string          `json:"name"`
-	SKU              string          `json:"sku"`
-	Category         string          `json:"category"`
-	Description      *string         `json:"description,omitempty"`
-	Quantity         int             `json:"quantity"`
-	Unit             string          `json:"unit"`
-	ReorderPoint     int             `json:"reorder_point"`
-	ReorderQuantity  int             `json:"reorder_quantity"`
-	Location         string          `json:"location"`
-	Status           InventoryStatus `json:"status"`
-	UnitCost         *int64          `json:"unit_cost,omitempty"` // paisa for valuation
-	SupplierID       *string         `json:"supplier_id,omitempty"`
-	SupplierName     *string         `json:"supplier_name,omitempty"`
-	ExpiryDate       *string         `json:"expiry_date,omitempty"`
-	BatchNumber      *string         `json:"batch_number,omitempty"`
-	IsActive         bool            `json:"is_active"`
-	CreatedAt        time.Time       `json:"created_at"`
-	UpdatedAt        time.Time       `json:"updated_at"`
-	CreatedBy        uuid.UUID       `json:"created_by"`
-	UpdatedBy        uuid.UUID       `json:"updated_by"`
-	IdempotencyKey   *string         `json:"-"`
+	ID              uuid.UUID       `json:"id"`
+	TenantID        uuid.UUID       `json:"tenant_id"`
+	Name            string          `json:"name"`
+	SKU             string          `json:"sku"`
+	Category        string          `json:"category"`
+	Description     *string         `json:"description,omitempty"`
+	Quantity        int             `json:"quantity"`
+	Unit            string          `json:"unit"`
+	ReorderPoint    int             `json:"reorder_point"`
+	ReorderQuantity int             `json:"reorder_quantity"`
+	Location        string          `json:"location"`
+	Status          InventoryStatus `json:"status"`
+	UnitCost        *int64          `json:"unit_cost,omitempty"` // paisa for valuation
+	SupplierID      *string         `json:"supplier_id,omitempty"`
+	SupplierName    *string         `json:"supplier_name,omitempty"`
+	ExpiryDate      *string         `json:"expiry_date,omitempty"`
+	BatchNumber     *string         `json:"batch_number,omitempty"`
+	IsActive        bool            `json:"is_active"`
+	CreatedAt       time.Time       `json:"created_at"`
+	UpdatedAt       time.Time       `json:"updated_at"`
+	CreatedBy       uuid.UUID       `json:"created_by"`
+	UpdatedBy       uuid.UUID       `json:"updated_by"`
+	IdempotencyKey  *string         `json:"-"`
 }
 
 // Validate validates inventory item data.
@@ -161,16 +161,16 @@ func (sa *StockAdjustment) Validate() error {
 
 // ReorderAlert represents a low stock alert.
 type ReorderAlert struct {
-	ID              uuid.UUID `json:"id"`
-	TenantID        uuid.UUID `json:"tenant_id"`
-	InventoryID     uuid.UUID `json:"inventory_id"`
-	ItemName        string    `json:"item_name"`
-	SKU             string    `json:"sku"`
-	CurrentQuantity int       `json:"current_quantity"`
-	ReorderPoint    int       `json:"reorder_point"`
-	SuggestedOrder  int       `json:"suggested_order_quantity"`
-	Status          string    `json:"status"` // pending, acknowledged, ordered
-	CreatedAt       time.Time `json:"created_at"`
+	ID              uuid.UUID  `json:"id"`
+	TenantID        uuid.UUID  `json:"tenant_id"`
+	InventoryID     uuid.UUID  `json:"inventory_id"`
+	ItemName        string     `json:"item_name"`
+	SKU             string     `json:"sku"`
+	CurrentQuantity int        `json:"current_quantity"`
+	ReorderPoint    int        `json:"reorder_point"`
+	SuggestedOrder  int        `json:"suggested_order_quantity"`
+	Status          string     `json:"status"` // pending, acknowledged, ordered
+	CreatedAt       time.Time  `json:"created_at"`
 	AcknowledgedAt  *time.Time `json:"acknowledged_at,omitempty"`
 	AcknowledgedBy  *uuid.UUID `json:"acknowledged_by,omitempty"`
 }
@@ -216,13 +216,13 @@ type AdjustStockRequest struct {
 }
 
 type InventoryListCriteria struct {
-	Category   string   `json:"category,omitempty"`
-	Location   string   `json:"location,omitempty"`
-	Status     []string `json:"status,omitempty"`
-	Query      string   `json:"query,omitempty"` // Search by name/SKU
-	LowStock   bool     `json:"low_stock,omitempty"`
-	Page       int      `json:"page"`
-	Limit      int      `json:"limit"`
+	Category string   `json:"category,omitempty"`
+	Location string   `json:"location,omitempty"`
+	Status   []string `json:"status,omitempty"`
+	Query    string   `json:"query,omitempty"` // Search by name/SKU
+	LowStock bool     `json:"low_stock,omitempty"`
+	Page     int      `json:"page"`
+	Limit    int      `json:"limit"`
 }
 
 type InventoryListResponse struct {
@@ -269,9 +269,9 @@ type AcknowledgeReorderRequest struct {
 }
 
 type ExpiringItemsCriteria struct {
-	Days   int `json:"days"`
-	Page   int `json:"page"`
-	Limit  int `json:"limit"`
+	Days  int `json:"days"`
+	Page  int `json:"page"`
+	Limit int `json:"limit"`
 }
 
 // ---- Category Types ----

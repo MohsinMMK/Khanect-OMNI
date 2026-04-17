@@ -55,7 +55,7 @@ func (sr *ScopedRepository) RequireTenant(ctx context.Context) (string, error) {
 }
 
 // WithTenantScope adds tenant_id to data map.
-func (sr *ScopedRepository) WithTenantScope(ctx context.Context, data map[string]interface{}) error {
+func (sr *ScopedRepository) WithTenantScope(ctx context.Context, data map[string]any) error {
 	tenantID, err := sr.RequireTenant(ctx)
 	if err != nil {
 		return err

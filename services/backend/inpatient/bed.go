@@ -48,14 +48,14 @@ func (s *Service) ListBeds(ctx context.Context, criteria *BedListCriteria) (*Bed
 	var beds []Bed
 	for rows.Next() {
 		var b Bed
-		var patientID sql.NullString
+		var patientID sql.Null[string]
 		err := rows.Scan(&b.ID, &b.WardID, &b.BedNumber, &b.Status, &patientID, &b.CreatedAt, &b.UpdatedAt)
 		if err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan bed"}
 		}
 		b.TenantID = tenantID
 		if patientID.Valid {
-			pid, _ := uuid.Parse(patientID.String)
+			pid, _ := uuid.Parse(patientID.V)
 			b.PatientID = &pid
 		}
 		beds = append(beds, b)
@@ -94,7 +94,7 @@ func (s *Service) UpdateBedStatus(ctx context.Context, id string, req *UpdateBed
 	}
 
 	var current Bed
-	var patientID sql.NullString
+	var patientID sql.Null[string]
 	err = s.db.QueryRow(ctx,
 		`SELECT id, ward_id, bed_number, status, patient_id, created_at, updated_at FROM beds WHERE id = $1 AND tenant_id = $2`,
 		bedID, tenantID).Scan(&current.ID, &current.WardID, &current.BedNumber, &current.Status, &patientID, &current.CreatedAt, &current.UpdatedAt)
@@ -106,7 +106,7 @@ func (s *Service) UpdateBedStatus(ctx context.Context, id string, req *UpdateBed
 	}
 	current.TenantID = tenantID
 	if patientID.Valid {
-		pid, _ := uuid.Parse(patientID.String)
+		pid, _ := uuid.Parse(patientID.V)
 		current.PatientID = &pid
 	}
 

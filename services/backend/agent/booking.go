@@ -3,8 +3,8 @@ package agent
 import (
 	"context"
 	"crypto/sha1"
-	"encoding/json"
 	"encoding/hex"
+	"encoding/json"
 	"fmt"
 	"strings"
 	"time"
@@ -12,6 +12,8 @@ import (
 	"backend/appointments"
 	"encore.dev/beta/errs"
 	"github.com/google/uuid"
+	"golang.org/x/text/cases"
+	"golang.org/x/text/language"
 )
 
 const bookingConfirmationTTL = 30 * time.Minute
@@ -425,7 +427,7 @@ func slotIDFrom(providerID, date, start, end string) string {
 
 func doctorNameFrom(providerID, department string) string {
 	if strings.TrimSpace(department) != "" {
-		return "Dr. " + strings.Title(strings.ReplaceAll(strings.TrimSpace(department), "_", " ")) + " Specialist"
+		return "Dr. " + cases.Title(language.English).String(strings.ReplaceAll(strings.TrimSpace(department), "_", " ")) + " Specialist"
 	}
 	return "Dr. " + providerID
 }

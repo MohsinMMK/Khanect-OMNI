@@ -73,7 +73,7 @@ func (r *RedisReplayCache) MarkUsed(ctx context.Context, jti string, ttl time.Du
 	key := r.prefix + jti
 
 	// Store metadata about the token usage
-	metadata := map[string]interface{}{
+	metadata := map[string]any{
 		"jti":        jti,
 		"used_at":    time.Now().UTC().Format(time.RFC3339),
 		"expires_at": time.Now().UTC().Add(ttl).Format(time.RFC3339),
@@ -205,8 +205,8 @@ type ReplayStats struct {
 
 // InstrumentedReplayCache wraps a ReplayCache with metrics.
 type InstrumentedReplayCache struct {
-	cache  ReplayCache
-	stats  *ReplayStats
+	cache ReplayCache
+	stats *ReplayStats
 }
 
 // NewInstrumentedReplayCache creates an instrumented replay cache.

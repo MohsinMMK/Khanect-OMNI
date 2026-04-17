@@ -21,10 +21,10 @@ import (
 
 // TokenValidator validates JWT tokens.
 type TokenValidator struct {
-	config     *AuthGatewayConfig
-	jwksCache  *JWKSResponse
-	lastFetch  time.Time
-	cacheTTL   time.Duration
+	config    *AuthGatewayConfig
+	jwksCache *JWKSResponse
+	lastFetch time.Time
+	cacheTTL  time.Duration
 }
 
 // NewTokenValidator creates a new token validator.
@@ -126,12 +126,12 @@ func (v *TokenValidator) validate(ctx context.Context, tokenString string) (*JWT
 	jwtClaims.TenantID = getStringClaim(claims, "tenant_id")
 
 	// Extract app_metadata
-	if appMeta, ok := claims["app_metadata"].(map[string]interface{}); ok {
+	if appMeta, ok := claims["app_metadata"].(map[string]any); ok {
 		jwtClaims.AppMetadata = appMeta
 	}
 
 	// Extract user_metadata
-	if userMeta, ok := claims["user_metadata"].(map[string]interface{}); ok {
+	if userMeta, ok := claims["user_metadata"].(map[string]any); ok {
 		jwtClaims.UserMetadata = userMeta
 	}
 
@@ -151,7 +151,7 @@ func (v *TokenValidator) verifySignature(ctx context.Context, tokenString string
 
 // verifyHMAC verifies HMAC-signed tokens.
 func (v *TokenValidator) verifyHMAC(tokenString string) error {
-	token, err := jwt.Parse(tokenString, func(token *jwt.Token) (interface{}, error) {
+	token, err := jwt.Parse(tokenString, func(token *jwt.Token) (any, error) {
 		if _, ok := token.Method.(*jwt.SigningMethodHMAC); !ok {
 			return nil, fmt.Errorf("unexpected signing method: %v", token.Header["alg"])
 		}
@@ -176,7 +176,7 @@ func (v *TokenValidator) verifyRSA(ctx context.Context, tokenString string) erro
 		return fmt.Errorf("failed to fetch JWKS: %w", err)
 	}
 
-	token, err := jwt.Parse(tokenString, func(token *jwt.Token) (interface{}, error) {
+	token, err := jwt.Parse(tokenString, func(token *jwt.Token) (any, error) {
 		// Get the key ID from the token header
 		kid, ok := token.Header["kid"].(string)
 		if !ok {

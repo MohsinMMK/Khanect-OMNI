@@ -108,7 +108,7 @@ func (v *TokenVerifier) VerifyToken(tokenString string) (*Claims, error) {
 	}
 
 	// Parse and verify the token
-	parsedToken, err := jwt.Parse(tokenString, func(token *jwt.Token) (interface{}, error) {
+	parsedToken, err := jwt.Parse(tokenString, func(token *jwt.Token) (any, error) {
 		// Verify signing method
 		if _, ok := token.Method.(*jwt.SigningMethodRSA); !ok {
 			return nil, fmt.Errorf("unexpected signing method: %v", token.Header["alg"])
@@ -298,7 +298,7 @@ func (v *TokenVerifier) extractClaims(token *jwt.Token) (*Claims, error) {
 	switch aud := mapClaims["aud"].(type) {
 	case string:
 		claims.Audience = []string{aud}
-	case []interface{}:
+	case []any:
 		claims.Audience = make([]string, 0, len(aud))
 		for _, a := range aud {
 			if s, ok := a.(string); ok {

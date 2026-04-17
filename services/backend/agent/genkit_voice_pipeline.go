@@ -15,13 +15,13 @@ import (
 // VoicePipelineState holds in-memory state that flows through the voice pipeline steps.
 // This is NOT persisted to Redis — it lives for the duration of the voice session.
 type VoicePipelineState struct {
-	SessionID uuid.UUID `json:"session_id"`
-	TenantID  uuid.UUID `json:"tenant_id"`
-	UserID    string    `json:"user_id"`
-	Language  string    `json:"language"`
-	Intent    string    `json:"intent,omitempty"`
+	SessionID uuid.UUID         `json:"session_id"`
+	TenantID  uuid.UUID         `json:"tenant_id"`
+	UserID    string            `json:"user_id"`
+	Language  string            `json:"language"`
+	Intent    string            `json:"intent,omitempty"`
 	Entities  map[string]string `json:"entities,omitempty"`
-	Turns     []Turn    `json:"turns,omitempty"`
+	Turns     []Turn            `json:"turns,omitempty"`
 	// ToolResults holds results from tool calls (booking, triage, etc.)
 	ToolResults map[string]any `json:"tool_results,omitempty"`
 }

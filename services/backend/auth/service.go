@@ -175,7 +175,7 @@ func (s *TokenService) generateTokenPair(ctx context.Context, userID, tenantID, 
 	s.refreshTokens[refreshToken] = record
 
 	// Generate access token (simplified - in real implementation would be a proper JWT)
-	accessTokenClaims := map[string]interface{}{
+	accessTokenClaims := map[string]any{
 		"sub":         userID,
 		"iss":         s.middleware.config.SupabaseURL,
 		"aud":         []string{s.middleware.config.SupabaseAnonKey},
@@ -201,7 +201,7 @@ func (s *TokenService) generateTokenPair(ctx context.Context, userID, tenantID, 
 }
 
 // buildJWT creates a simple JWT from claims (for testing purposes).
-func (s *TokenService) buildJWT(claims map[string]interface{}) (string, error) {
+func (s *TokenService) buildJWT(claims map[string]any) (string, error) {
 	// In a real implementation, this would properly sign the JWT
 	// For integration tests, we return a mock JWT structure
 	header := map[string]string{

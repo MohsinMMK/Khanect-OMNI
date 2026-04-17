@@ -35,25 +35,25 @@ const (
 
 // Logger provides structured logging for auth events
 type Logger struct {
-	service   string
-	output    *json.Encoder
-	minLevel  LogLevel
+	service  string
+	output   *json.Encoder
+	minLevel LogLevel
 }
 
 // LogEntry represents a structured log entry
 type LogEntry struct {
-	Timestamp     string                 `json:"timestamp"`
-	Level         LogLevel               `json:"level"`
-	Service       string                 `json:"service"`
-	TraceID       string                 `json:"trace_id,omitempty"`
-	CorrelationID string                 `json:"correlation_id,omitempty"`
-	Message       string                 `json:"message"`
-	UserHash      string                 `json:"user_hash,omitempty"`
-	TenantHash    string                 `json:"tenant_hash,omitempty"`
-	EventType     string                 `json:"event_type,omitempty"`
-	Error         *ErrorInfo             `json:"error,omitempty"`
-	Metadata      map[string]interface{} `json:"metadata,omitempty"`
-	DurationMs    int64                  `json:"duration_ms,omitempty"`
+	Timestamp     string         `json:"timestamp"`
+	Level         LogLevel       `json:"level"`
+	Service       string         `json:"service"`
+	TraceID       string         `json:"trace_id,omitempty"`
+	CorrelationID string         `json:"correlation_id,omitempty"`
+	Message       string         `json:"message"`
+	UserHash      string         `json:"user_hash,omitempty"`
+	TenantHash    string         `json:"tenant_hash,omitempty"`
+	EventType     string         `json:"event_type,omitempty"`
+	Error         *ErrorInfo     `json:"error,omitempty"`
+	Metadata      map[string]any `json:"metadata,omitempty"`
+	DurationMs    int64          `json:"duration_ms,omitempty"`
 }
 
 // ErrorInfo contains error details (safe for logging)
@@ -68,7 +68,7 @@ func NewLogger() *Logger {
 	if lvl := os.Getenv("AUTH_LOG_LEVEL"); lvl != "" {
 		minLevel = LogLevel(lvl)
 	}
-	
+
 	return &Logger{
 		service:  "auth-gateway",
 		output:   json.NewEncoder(os.Stdout),
@@ -128,7 +128,7 @@ func (l *Logger) log(ctx context.Context, level LogLevel, message string, fields
 		Level:     level,
 		Service:   l.service,
 		Message:   message,
-		Metadata:  make(map[string]interface{}),
+		Metadata:  make(map[string]any),
 	}
 
 	// Extract context values
@@ -220,10 +220,10 @@ func WithDuration(duration time.Duration) LogField {
 }
 
 // WithMetadata adds metadata to the log (values are checked for PII)
-func WithMetadata(key string, value interface{}) LogField {
+func WithMetadata(key string, value any) LogField {
 	return func(e *LogEntry) {
 		if e.Metadata == nil {
-			e.Metadata = make(map[string]interface{})
+			e.Metadata = make(map[string]any)
 		}
 		e.Metadata[key] = sanitizeValue(key, value)
 	}
@@ -233,7 +233,7 @@ func WithMetadata(key string, value interface{}) LogField {
 func redactSensitiveData(entry *LogEntry) {
 	// Redact any token-like patterns in the message
 	entry.Message = redactTokens(entry.Message)
-	
+
 	// Redact sensitive metadata
 	if entry.Metadata != nil {
 		for key, value := range entry.Metadata {
@@ -254,9 +254,9 @@ func redactTokens(s string) string {
 }
 
 // sanitizeValue sanitizes a value based on its key name
-func sanitizeValue(key string, value interface{}) interface{} {
+func sanitizeValue(key string, value any) any {
 	keyLower := strings.ToLower(key)
-	
+
 	// List of sensitive keys that should be redacted
 	sensitiveKeys := []string{
 		"token", "password", "secret", "key", "credential",
@@ -264,18 +264,18 @@ func sanitizeValue(key string, value interface{}) interface{} {
 		"session", "pin", "otp", "ssn", "mrn", "email",
 		"phone", "mobile", "address", "dob", "birth",
 	}
-	
+
 	for _, sensitive := range sensitiveKeys {
 		if strings.Contains(keyLower, sensitive) {
 			return "[REDACTED]"
 		}
 	}
-	
+
 	// If value is a string that looks like a token, redact it
 	if str, ok := value.(string); ok {
 		return redactTokens(str)
 	}
-	
+
 	return value
 }
 
@@ -324,18 +324,18 @@ func (l *Logger) LogAuthAttempt(ctx context.Context, success bool, userID, tenan
 	if !success {
 		eventType = "auth_failure"
 	}
-	
+
 	fields := []LogField{
 		WithUserID(userID),
 		WithTenantID(tenantID),
 		WithEventType(eventType),
 		WithDuration(duration),
 	}
-	
+
 	if err != nil {
 		fields = append(fields, WithError(err))
 	}
-	
+
 	if success {
 		l.Info(ctx, "Authentication successful", fields...)
 	} else {
@@ -349,17 +349,17 @@ func (l *Logger) LogTokenRefresh(ctx context.Context, success bool, userID strin
 	if !success {
 		eventType = "token_refresh_failure"
 	}
-	
+
 	fields := []LogField{
 		WithUserID(userID),
 		WithEventType(eventType),
 		WithDuration(duration),
 	}
-	
+
 	if err != nil {
 		fields = append(fields, WithError(err))
 	}
-	
+
 	if success {
 		l.Info(ctx, "Token refreshed successfully", fields...)
 	} else {
@@ -368,20 +368,20 @@ func (l *Logger) LogTokenRefresh(ctx context.Context, success bool, userID strin
 }
 
 // LogSecurityEvent logs a security-related event
-func (l *Logger) LogSecurityEvent(ctx context.Context, eventType, severity string, userID, tenantID string, details map[string]interface{}) {
+func (l *Logger) LogSecurityEvent(ctx context.Context, eventType, severity string, userID, tenantID string, details map[string]any) {
 	fields := []LogField{
 		WithUserID(userID),
 		WithTenantID(tenantID),
 		WithEventType(eventType),
 	}
-	
+
 	// Add details as metadata
 	for k, v := range details {
 		fields = append(fields, WithMetadata(k, v))
 	}
-	
+
 	msg := fmt.Sprintf("Security event: %s", eventType)
-	
+
 	switch severity {
 	case "critical":
 		l.Error(ctx, msg, fields...)
@@ -459,7 +459,7 @@ func LogTokenRefresh(ctx context.Context, success bool, userID string, err error
 }
 
 // LogSecurityEvent logs using the default logger
-func LogSecurityEvent(ctx context.Context, eventType, severity string, userID, tenantID string, details map[string]interface{}) {
+func LogSecurityEvent(ctx context.Context, eventType, severity string, userID, tenantID string, details map[string]any) {
 	defaultLogger.LogSecurityEvent(ctx, eventType, severity, userID, tenantID, details)
 }
 
@@ -480,17 +480,17 @@ func LogClockSkew(ctx context.Context, direction string, skew time.Duration, use
 
 // Event type constants for consistent logging
 const (
-	EventTypeAuthSuccess        = "auth_success"
-	EventTypeAuthFailure        = "auth_failure"
-	EventTypeTokenRefresh       = "token_refresh"
-	EventTypeTokenRefreshFail   = "token_refresh_failure"
-	EventTypeSessionCreated     = "session_created"
-	EventTypeSessionDestroyed   = "session_destroyed"
-	EventTypeReplayAttempt      = "replay_attempt"
-	EventTypeInvalidSignature   = "invalid_signature"
-	EventTypeClockSkew          = "clock_skew"
-	EventTypeSuspiciousRefresh  = "suspicious_refresh"
-	EventTypeBruteForceAttempt  = "brute_force_attempt"
-	EventTypeLogout             = "logout"
-	EventTypeMiddlewareCheck    = "middleware_check"
+	EventTypeAuthSuccess       = "auth_success"
+	EventTypeAuthFailure       = "auth_failure"
+	EventTypeTokenRefresh      = "token_refresh"
+	EventTypeTokenRefreshFail  = "token_refresh_failure"
+	EventTypeSessionCreated    = "session_created"
+	EventTypeSessionDestroyed  = "session_destroyed"
+	EventTypeReplayAttempt     = "replay_attempt"
+	EventTypeInvalidSignature  = "invalid_signature"
+	EventTypeClockSkew         = "clock_skew"
+	EventTypeSuspiciousRefresh = "suspicious_refresh"
+	EventTypeBruteForceAttempt = "brute_force_attempt"
+	EventTypeLogout            = "logout"
+	EventTypeMiddlewareCheck   = "middleware_check"
 )

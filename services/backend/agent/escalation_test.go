@@ -10,10 +10,10 @@ import (
 
 func TestCheckP0Emergency(t *testing.T) {
 	tests := []struct {
-		name        string
-		text        string
+		name           string
+		text           string
 		shouldEscalate bool
-		keyword     string
+		keyword        string
 	}{
 		{
 			name:           "chest pain - should escalate",

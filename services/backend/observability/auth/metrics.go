@@ -225,35 +225,35 @@ func UpdateTotalActiveSessions(count float64) {
 
 // AuthOutcome reasons for failure labeling
 const (
-	AuthFailureMissingToken      = "missing_token"
-	AuthFailureInvalidFormat     = "invalid_format"
-	AuthFailureExpired           = "expired"
-	AuthFailureInvalidSignature  = "invalid_signature"
-	AuthFailureInvalidClaims     = "invalid_claims"
-	AuthFailureMalformed         = "malformed"
-	AuthFailureReplay            = "replay"
-	AuthFailureInvalidIssuer     = "invalid_issuer"
-	AuthFailureInvalidAudience   = "invalid_audience"
-	AuthFailureTokenNotYetValid  = "not_yet_valid"
-	AuthFailureOther             = "other"
+	AuthFailureMissingToken     = "missing_token"
+	AuthFailureInvalidFormat    = "invalid_format"
+	AuthFailureExpired          = "expired"
+	AuthFailureInvalidSignature = "invalid_signature"
+	AuthFailureInvalidClaims    = "invalid_claims"
+	AuthFailureMalformed        = "malformed"
+	AuthFailureReplay           = "replay"
+	AuthFailureInvalidIssuer    = "invalid_issuer"
+	AuthFailureInvalidAudience  = "invalid_audience"
+	AuthFailureTokenNotYetValid = "not_yet_valid"
+	AuthFailureOther            = "other"
 )
 
 // Refresh failure reasons
 const (
-	RefreshFailureExpired   = "expired"
-	RefreshFailureRevoked   = "revoked"
-	RefreshFailureInvalid   = "invalid"
-	RefreshFailureNetwork   = "network"
-	RefreshFailureOther     = "other"
+	RefreshFailureExpired = "expired"
+	RefreshFailureRevoked = "revoked"
+	RefreshFailureInvalid = "invalid"
+	RefreshFailureNetwork = "network"
+	RefreshFailureOther   = "other"
 )
 
 // Security event types
 const (
-	SecurityEventReplayDetected      = "replay_detected"
-	SecurityEventInvalidSignature    = "invalid_signature"
-	SecurityEventClockSkew           = "clock_skew"
-	SecurityEventSuspiciousRefresh   = "suspicious_refresh"
-	SecurityEventBruteForceAttempt   = "brute_force_attempt"
+	SecurityEventReplayDetected    = "replay_detected"
+	SecurityEventInvalidSignature  = "invalid_signature"
+	SecurityEventClockSkew         = "clock_skew"
+	SecurityEventSuspiciousRefresh = "suspicious_refresh"
+	SecurityEventBruteForceAttempt = "brute_force_attempt"
 )
 
 // Severity levels

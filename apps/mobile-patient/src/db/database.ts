@@ -34,11 +34,11 @@ function createAdapter() {
     return new SQLiteAdapter({
       schema: patientDbSchema,
       onSetUpError(error: unknown) {
-        console.warn('mobile-patient: WatermelonDB SQLite setup failed, falling back to LokiJS', error);
+        console.log('mobile-patient: WatermelonDB SQLite setup failed, falling back to LokiJS', error);
       },
     });
   } catch (error) {
-    console.warn('mobile-patient: Unable to initialize WatermelonDB SQLite adapter', error);
+    console.log('mobile-patient: Unable to initialize WatermelonDB SQLite adapter', error);
     return createLokiAdapter();
   }
 }
@@ -54,7 +54,7 @@ export function initializePatientDatabase(): Database | null {
       modelClasses: [AppointmentModel, SyncQueueModel],
     });
   } catch (error) {
-    console.warn('mobile-patient: WatermelonDB bootstrap failed', error);
+    console.log('mobile-patient: WatermelonDB bootstrap failed', error);
     patientDatabase = null;
   }
 

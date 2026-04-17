@@ -2,8 +2,8 @@
 package auth_test
 
 import (
-	"crypto/rand"
 	"context"
+	"crypto/rand"
 	"encoding/hex"
 	"errors"
 	"fmt"
@@ -20,7 +20,7 @@ import (
 type contextKey string
 
 const (
-	contextKeyCorrelationID  contextKey = "correlation-id"
+	contextKeyCorrelationID   contextKey = "correlation-id"
 	contextKeyAuthenticatedAt contextKey = "authenticated-at"
 )
 

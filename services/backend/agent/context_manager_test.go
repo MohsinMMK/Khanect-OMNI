@@ -82,7 +82,7 @@ func TestContextManager_ShouldSummarize(t *testing.T) {
 		expected bool
 	}{
 		{"below threshold", 1000, 4096, 5, false},
-		{"at threshold", 3277, 4096, 5, true},  // 80% of 4096
+		{"at threshold", 3277, 4096, 5, true}, // 80% of 4096
 		{"above threshold", 3500, 4096, 5, true},
 		{"insufficient turns", 3500, 4096, 2, false}, // Need > 3 turns
 	}
@@ -180,10 +180,10 @@ func TestContextManager_UpdateCriticalState(t *testing.T) {
 	cm := NewContextManager(ContextModeVoice)
 
 	updates := map[string]any{
-		"language":        "hi",
-		"emergency_flag":  true,
-		"intent":          "booking",
-		"triage_urgency":  "urgent",
+		"language":       "hi",
+		"emergency_flag": true,
+		"intent":         "booking",
+		"triage_urgency": "urgent",
 	}
 
 	err := cm.UpdateCriticalState(updates)

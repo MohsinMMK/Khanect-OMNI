@@ -38,10 +38,10 @@ var (
 
 // Common errors
 var (
-	ErrInvalidWAVHeader   = errors.New("invalid WAV header")
-	ErrUnsupportedFormat  = errors.New("unsupported audio format")
-	ErrInvalidDataSize    = errors.New("invalid data size")
-	ErrInsufficientData   = errors.New("insufficient data for WAV header")
+	ErrInvalidWAVHeader  = errors.New("invalid WAV header")
+	ErrUnsupportedFormat = errors.New("unsupported audio format")
+	ErrInvalidDataSize   = errors.New("invalid data size")
+	ErrInsufficientData  = errors.New("insufficient data for WAV header")
 )
 
 // PCMToWAV converts raw PCM int16 samples to a complete WAV file byte slice.

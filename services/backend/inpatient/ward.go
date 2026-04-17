@@ -77,13 +77,13 @@ func (s *Service) ListWards(ctx context.Context) (*WardListResponse, error) {
 	var wards []Ward
 	for rows.Next() {
 		var w Ward
-		var floor sql.NullString
+		var floor sql.Null[string]
 		err := rows.Scan(&w.ID, &w.Name, &floor, &w.CreatedAt, &w.UpdatedAt, &w.CreatedBy, &w.UpdatedBy)
 		if err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan ward"}
 		}
 		if floor.Valid {
-			w.Floor = &floor.String
+			w.Floor = &floor.V
 		}
 		w.TenantID = tenantID
 		wards = append(wards, w)
@@ -108,14 +108,14 @@ func (s *Service) buildWardListResponse(ctx context.Context, tenantID uuid.UUID,
 	bedMap := make(map[uuid.UUID][]Bed)
 	for bedRows.Next() {
 		var b Bed
-		var patientID sql.NullString
+		var patientID sql.Null[string]
 		err := bedRows.Scan(&b.ID, &b.WardID, &b.BedNumber, &b.Status, &patientID, &b.CreatedAt, &b.UpdatedAt)
 		if err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan bed"}
 		}
 		b.TenantID = tenantID
 		if patientID.Valid {
-			pid, _ := uuid.Parse(patientID.String)
+			pid, _ := uuid.Parse(patientID.V)
 			b.PatientID = &pid
 		}
 		bedMap[b.WardID] = append(bedMap[b.WardID], b)
@@ -236,7 +236,7 @@ func (s *Service) GetWard(ctx context.Context, id string) (*WardWithBedsResponse
 	}
 
 	var w Ward
-	var floor sql.NullString
+	var floor sql.Null[string]
 	err = s.db.QueryRow(ctx,
 		`SELECT id, name, floor, created_at, updated_at, created_by, updated_by FROM wards WHERE id = $1 AND tenant_id = $2`,
 		wardID, tenantID).Scan(&w.ID, &w.Name, &floor, &w.CreatedAt, &w.UpdatedAt, &w.CreatedBy, &w.UpdatedBy)
@@ -248,7 +248,7 @@ func (s *Service) GetWard(ctx context.Context, id string) (*WardWithBedsResponse
 	}
 	w.TenantID = tenantID
 	if floor.Valid {
-		w.Floor = &floor.String
+		w.Floor = &floor.V
 	}
 
 	bedRows, err := s.db.Query(ctx,
@@ -264,14 +264,14 @@ func (s *Service) GetWard(ctx context.Context, id string) (*WardWithBedsResponse
 	available := 0
 	for bedRows.Next() {
 		var b Bed
-		var patientID sql.NullString
+		var patientID sql.Null[string]
 		err := bedRows.Scan(&b.ID, &b.WardID, &b.BedNumber, &b.Status, &patientID, &b.CreatedAt, &b.UpdatedAt)
 		if err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan bed"}
 		}
 		b.TenantID = tenantID
 		if patientID.Valid {
-			pid, _ := uuid.Parse(patientID.String)
+			pid, _ := uuid.Parse(patientID.V)
 			b.PatientID = &pid
 		}
 		beds = append(beds, b)
@@ -307,7 +307,7 @@ func (s *Service) UpdateWard(ctx context.Context, id string, req *UpdateWardRequ
 	}
 
 	var old Ward
-	var floor sql.NullString
+	var floor sql.Null[string]
 	err = s.db.QueryRow(ctx,
 		`SELECT id, name, floor, created_at, updated_at, created_by, updated_by FROM wards WHERE id = $1 AND tenant_id = $2`,
 		wardID, tenantID).Scan(&old.ID, &old.Name, &floor, &old.CreatedAt, &old.UpdatedAt, &old.CreatedBy, &old.UpdatedBy)
@@ -319,7 +319,7 @@ func (s *Service) UpdateWard(ctx context.Context, id string, req *UpdateWardRequ
 	}
 	old.TenantID = tenantID
 	if floor.Valid {
-		old.Floor = &floor.String
+		old.Floor = &floor.V
 	}
 
 	now := time.Now()
@@ -361,7 +361,7 @@ func (s *Service) DeleteWard(ctx context.Context, id string) error {
 	}
 
 	var old Ward
-	var floor sql.NullString
+	var floor sql.Null[string]
 	err = s.db.QueryRow(ctx,
 		`SELECT id, name, floor, created_at, updated_at, created_by, updated_by FROM wards WHERE id = $1 AND tenant_id = $2`,
 		wardID, tenantID).Scan(&old.ID, &old.Name, &floor, &old.CreatedAt, &old.UpdatedAt, &old.CreatedBy, &old.UpdatedBy)
@@ -373,7 +373,7 @@ func (s *Service) DeleteWard(ctx context.Context, id string) error {
 	}
 	old.TenantID = tenantID
 	if floor.Valid {
-		old.Floor = &floor.String
+		old.Floor = &floor.V
 	}
 
 	_, err = s.db.Exec(ctx, `DELETE FROM wards WHERE id = $1 AND tenant_id = $2`, wardID, tenantID)

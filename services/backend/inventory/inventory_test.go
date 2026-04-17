@@ -216,7 +216,7 @@ func TestAdjustStockRequest_Validation(t *testing.T) {
 
 func TestInventoryListCriteria_Defaults(t *testing.T) {
 	criteria := &InventoryListCriteria{}
-	
+
 	// Test default values would be set by the service
 	if criteria.Page != 0 {
 		t.Errorf("Expected default page 0, got %d", criteria.Page)

@@ -10,39 +10,39 @@ func TestBillingToolAccessMatrix(t *testing.T) {
 	catalog := NewToolCatalog(flags)
 
 	tests := []struct {
-		name         string
-		role         CompatRole
-		wantTools    []string
+		name           string
+		role           CompatRole
+		wantTools      []string
 		forbiddenTools []string
 	}{
 		{
-			name:         "patient read-only access",
-			role:         CompatRolePatient,
-			wantTools:    []string{"get_invoice_status", "get_payment_history", "verify_insurance"},
+			name:           "patient read-only access",
+			role:           CompatRolePatient,
+			wantTools:      []string{"get_invoice_status", "get_payment_history", "verify_insurance"},
 			forbiddenTools: []string{"create_invoice_draft", "process_payment"},
 		},
 		{
-			name:         "nurse read-only access",
-			role:         CompatRoleNurse,
-			wantTools:    []string{"get_invoice_status", "get_payment_history", "verify_insurance"},
+			name:           "nurse read-only access",
+			role:           CompatRoleNurse,
+			wantTools:      []string{"get_invoice_status", "get_payment_history", "verify_insurance"},
 			forbiddenTools: []string{"create_invoice_draft", "process_payment"},
 		},
 		{
-			name:         "provider read-only access",
-			role:         CompatRoleProvider,
-			wantTools:    []string{"get_invoice_status", "get_payment_history", "verify_insurance"},
+			name:           "provider read-only access",
+			role:           CompatRoleProvider,
+			wantTools:      []string{"get_invoice_status", "get_payment_history", "verify_insurance"},
 			forbiddenTools: []string{"create_invoice_draft", "process_payment"},
 		},
 		{
-			name:         "staff full access",
-			role:         CompatRoleStaff,
-			wantTools:    []string{"get_invoice_status", "get_payment_history", "verify_insurance", "create_invoice_draft", "process_payment"},
+			name:           "staff full access",
+			role:           CompatRoleStaff,
+			wantTools:      []string{"get_invoice_status", "get_payment_history", "verify_insurance", "create_invoice_draft", "process_payment"},
 			forbiddenTools: []string{},
 		},
 		{
-			name:         "admin full access",
-			role:         CompatRoleAdmin,
-			wantTools:    []string{"get_invoice_status", "get_payment_history", "verify_insurance", "create_invoice_draft", "process_payment"},
+			name:           "admin full access",
+			role:           CompatRoleAdmin,
+			wantTools:      []string{"get_invoice_status", "get_payment_history", "verify_insurance", "create_invoice_draft", "process_payment"},
 			forbiddenTools: []string{},
 		},
 	}

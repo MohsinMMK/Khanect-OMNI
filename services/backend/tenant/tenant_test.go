@@ -120,7 +120,7 @@ func TestScopedRepository_WithTenantScope(t *testing.T) {
 	repo := NewScopedRepository("patients")
 	ctx := context.Background()
 
-	data := map[string]interface{}{
+	data := map[string]any{
 		"name": "John Doe",
 	}
 

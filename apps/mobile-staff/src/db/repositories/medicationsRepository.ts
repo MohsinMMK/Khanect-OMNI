@@ -60,7 +60,7 @@ async function hydrateCache(): Promise<void> {
       }
     }
   } catch (error) {
-    console.warn('Unable to hydrate medications cache from WatermelonDB.', error);
+    console.log('Unable to hydrate medications cache from WatermelonDB.', error);
   }
 }
 
@@ -98,7 +98,7 @@ async function persistMedications(medications: PatientMedication[]): Promise<voi
       }
     });
   } catch (error) {
-    console.warn('Unable to persist medications to WatermelonDB.', error);
+    console.log('Unable to persist medications to WatermelonDB.', error);
   }
 }
 

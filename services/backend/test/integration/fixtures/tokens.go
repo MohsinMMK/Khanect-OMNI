@@ -83,7 +83,7 @@ func (b *TestTokenBuilder) WithAlgorithm(alg string) *TestTokenBuilder {
 // BuildValidToken creates a valid JWT token with the specified claims.
 func (b *TestTokenBuilder) BuildValidToken(userID, tenantID, role string) (string, *auth.Claims, error) {
 	now := time.Now()
-	claims := map[string]interface{}{
+	claims := map[string]any{
 		"sub":         userID,
 		"iss":         b.issuer,
 		"aud":         []string{b.audience},
@@ -122,7 +122,7 @@ func (b *TestTokenBuilder) BuildValidToken(userID, tenantID, role string) (strin
 // BuildExpiredToken creates an expired JWT token.
 func (b *TestTokenBuilder) BuildExpiredToken(userID, tenantID, role string) (string, error) {
 	now := time.Now()
-	claims := map[string]interface{}{
+	claims := map[string]any{
 		"sub":         userID,
 		"iss":         b.issuer,
 		"aud":         []string{b.audience},
@@ -142,7 +142,7 @@ func (b *TestTokenBuilder) BuildExpiredToken(userID, tenantID, role string) (str
 // BuildFutureToken creates a token that is not yet valid.
 func (b *TestTokenBuilder) BuildFutureToken(userID, tenantID, role string) (string, error) {
 	now := time.Now()
-	claims := map[string]interface{}{
+	claims := map[string]any{
 		"sub":         userID,
 		"iss":         b.issuer,
 		"aud":         []string{b.audience},
@@ -162,7 +162,7 @@ func (b *TestTokenBuilder) BuildFutureToken(userID, tenantID, role string) (stri
 // BuildTokenWithWrongIssuer creates a token with an invalid issuer.
 func (b *TestTokenBuilder) BuildTokenWithWrongIssuer(userID, tenantID, role string) (string, error) {
 	now := time.Now()
-	claims := map[string]interface{}{
+	claims := map[string]any{
 		"sub":         userID,
 		"iss":         "https://malicious-issuer.com",
 		"aud":         []string{b.audience},
@@ -182,7 +182,7 @@ func (b *TestTokenBuilder) BuildTokenWithWrongIssuer(userID, tenantID, role stri
 // BuildTokenWithWrongAudience creates a token with an invalid audience.
 func (b *TestTokenBuilder) BuildTokenWithWrongAudience(userID, tenantID, role string) (string, error) {
 	now := time.Now()
-	claims := map[string]interface{}{
+	claims := map[string]any{
 		"sub":         userID,
 		"iss":         b.issuer,
 		"aud":         []string{"wrong-audience"},
@@ -202,7 +202,7 @@ func (b *TestTokenBuilder) BuildTokenWithWrongAudience(userID, tenantID, role st
 // BuildTokenWithMissingClaims creates a token with missing required claims.
 func (b *TestTokenBuilder) BuildTokenWithMissingClaims() (string, error) {
 	now := time.Now()
-	claims := map[string]interface{}{
+	claims := map[string]any{
 		"iss": b.issuer,
 		"aud": []string{b.audience},
 		"iat": now.Unix(),
@@ -217,7 +217,7 @@ func (b *TestTokenBuilder) BuildTokenWithMissingClaims() (string, error) {
 // BuildTokenWithInvalidSignature creates a token with an invalid signature.
 func (b *TestTokenBuilder) BuildTokenWithInvalidSignature(userID, tenantID, role string) (string, error) {
 	now := time.Now()
-	claims := map[string]interface{}{
+	claims := map[string]any{
 		"sub":         userID,
 		"iss":         b.issuer,
 		"aud":         []string{b.audience},
@@ -257,7 +257,7 @@ func (b *TestTokenBuilder) BuildIncompleteToken() string {
 }
 
 // buildJWT creates a JWT token from claims.
-func (b *TestTokenBuilder) buildJWT(claims map[string]interface{}) (string, error) {
+func (b *TestTokenBuilder) buildJWT(claims map[string]any) (string, error) {
 	header := map[string]string{
 		"alg": b.alg,
 		"typ": "JWT",

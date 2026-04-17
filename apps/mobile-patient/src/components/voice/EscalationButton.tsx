@@ -1,4 +1,4 @@
-import React from 'react';
+import { useEffect } from 'react';
 import { TouchableOpacity, View, Text } from 'react-native';
 import { User } from 'phosphor-react-native';
 import Animated, { 
@@ -33,7 +33,7 @@ export function EscalationButton({
   const translateY = useSharedValue(100);
   const opacity = useSharedValue(0);
 
-  React.useEffect(() => {
+  useEffect(() => {
     if (visible) {
       translateY.value = withSpring(0, { damping: 15 });
       opacity.value = withSpring(1);

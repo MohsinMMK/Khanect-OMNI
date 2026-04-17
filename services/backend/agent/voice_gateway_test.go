@@ -787,7 +787,7 @@ func TestVoiceTokenErrorResponseStructure(t *testing.T) {
 	}
 
 	response := VoiceTokenErrorResponse{Error: payload}
-	
+
 	// Verify structure can be serialized
 	data, err := json.Marshal(response)
 	require.NoError(t, err)
@@ -796,7 +796,7 @@ func TestVoiceTokenErrorResponseStructure(t *testing.T) {
 	var parsed VoiceTokenErrorResponse
 	err = json.Unmarshal(data, &parsed)
 	require.NoError(t, err)
-	
+
 	assert.Equal(t, VoiceNotEnabled, parsed.Error.Code)
 	assert.Equal(t, "Voice not enabled for tenant", parsed.Error.Message)
 	assert.False(t, parsed.Error.Recoverable)
