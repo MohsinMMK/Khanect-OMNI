@@ -84,8 +84,6 @@ import type {
   UpdateDashboardLayoutInput,
 } from '../contracts/dashboard-layout.js'
 import type {
-import type {
-import type {
   PatientConsentListResponse,
   AuditLogListResponse,
   AuditLogListInput,
@@ -96,6 +94,7 @@ import type {
   CreateConsentInput,
   UpdateConsentInput,
 } from '../contracts/compliance-extended.js'
+import type {
   HealthTimelineResponse,
   ReminderListResponse,
   CreateReminderInput,
@@ -103,6 +102,7 @@ import type {
   HealthEducationListResponse,
   HealthEducationListInput,
 } from '../contracts/engagement.js'
+import type {
   AdmitPatientInput,
   AdmitPatientResult,
   DischargePatientInput,
