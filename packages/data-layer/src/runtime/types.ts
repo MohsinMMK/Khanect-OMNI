@@ -1,4 +1,13 @@
 import type {
+  LabPanelListResponse,
+  PatientLabResultsResponse,
+  CreateLabOrderInput,
+  EnterLabResultInput,
+  ApproveLabResultsInput,
+  LabOrderResultsInput,
+} from '../contracts/lab.js'
+
+import type {
   ScheduleEvent,
   ScheduleFormOptions,
   ScheduleSetStatusInput,
@@ -177,6 +186,14 @@ export interface DataLayerRuntime {
     updateQueueItemStatus: (input: UpdateQueueItemStatusInput) => Promise<{ success: boolean }>
     acknowledgeAlert: (input: AcknowledgeAlertInput) => Promise<{ success: boolean }>
     listExpiringItems: (tenantId: string, input?: import('../contracts/fulfillment.js').FulfillmentInventoryListInput) => Promise<FulfillmentInventoryResult>
+  }
+  lab: {
+    listPanels: () => Promise<LabPanelListResponse>
+    listPatientResults: (patientId: string) => Promise<PatientLabResultsResponse>
+    createOrder: (input: CreateLabOrderInput) => Promise<import('../contracts/fulfillment.js').FulfillmentQueueItem>
+    enterResult: (input: EnterLabResultInput) => Promise<import('../contracts/lab.js').LabResult>
+    approveResults: (input: ApproveLabResultsInput) => Promise<import('../contracts/fulfillment.js').FulfillmentQueueItem>
+    getOrderResults: (input: LabOrderResultsInput) => Promise<import('../contracts/lab.js').LabResult[]>
   }
   facilities: {
     listJobs: (input?: FacilitiesJobListInput) => Promise<FacilitiesJobListResult>
