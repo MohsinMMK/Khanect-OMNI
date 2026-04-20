@@ -63,9 +63,35 @@ import { Route as AuthenticatedAdminPatientsNewRouteImport } from './routes/_aut
 import { Route as AuthenticatedAdminPatientsIdRouteImport } from './routes/_authenticated._admin.patients.$id'
 import { Route as AuthenticatedProviderProviderPatientsIdRouteImport } from './routes/_authenticated._provider.provider_.patients_.$id'
 
+const AuthenticatedPlatformNetworkLazyRouteImport = createFileRoute(
+  '/_authenticated/_platform/network',
+)()
 const AuthenticatedFulfillmentRequisitionsLazyRouteImport = createFileRoute(
   '/_authenticated/_fulfillment/requisitions',
 )()
+const AuthenticatedAdminReferralsLazyRouteImport = createFileRoute(
+  '/_authenticated/_admin/referrals',
+)()
+const AuthenticatedAdminAiInsightsLazyRouteImport = createFileRoute(
+  '/_authenticated/_admin/ai-insights',
+)()
+const AuthenticatedAdminEngagementTimelineLazyRouteImport = createFileRoute(
+  '/_authenticated/_admin/engagement/timeline',
+)()
+const AuthenticatedAdminEngagementRemindersLazyRouteImport = createFileRoute(
+  '/_authenticated/_admin/engagement/reminders',
+)()
+const AuthenticatedAdminEngagementEducationLazyRouteImport = createFileRoute(
+  '/_authenticated/_admin/engagement/education',
+)()
+const AuthenticatedAdminComplianceConsentsLazyRouteImport = createFileRoute(
+  '/_authenticated/_admin/compliance/consents',
+)()
+const AuthenticatedAdminComplianceAuditLogsLazyRouteImport = createFileRoute(
+  '/_authenticated/_admin/compliance/audit-logs',
+)()
+const AuthenticatedAdminComplianceAnonymizationLazyRouteImport =
+  createFileRoute('/_authenticated/_admin/compliance/anonymization')()
 
 const PlatformRoute = PlatformRouteImport.update({
   id: '/_platform',
@@ -140,6 +166,16 @@ const AuthenticatedVoiceIndexRoute = AuthenticatedVoiceIndexRouteImport.update({
 } as any).lazy(() =>
   import('./routes/_authenticated.voice.index.lazy').then((d) => d.Route),
 )
+const AuthenticatedPlatformNetworkLazyRoute =
+  AuthenticatedPlatformNetworkLazyRouteImport.update({
+    id: '/_platform/network',
+    path: '/network',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any).lazy(() =>
+    import('./routes/_authenticated._platform.network.lazy').then(
+      (d) => d.Route,
+    ),
+  )
 const AuthenticatedFulfillmentRequisitionsLazyRoute =
   AuthenticatedFulfillmentRequisitionsLazyRouteImport.update({
     id: '/requisitions',
@@ -147,6 +183,26 @@ const AuthenticatedFulfillmentRequisitionsLazyRoute =
     getParentRoute: () => AuthenticatedFulfillmentRoute,
   } as any).lazy(() =>
     import('./routes/_authenticated._fulfillment.requisitions.lazy').then(
+      (d) => d.Route,
+    ),
+  )
+const AuthenticatedAdminReferralsLazyRoute =
+  AuthenticatedAdminReferralsLazyRouteImport.update({
+    id: '/referrals',
+    path: '/referrals',
+    getParentRoute: () => AuthenticatedAdminRoute,
+  } as any).lazy(() =>
+    import('./routes/_authenticated._admin.referrals.lazy').then(
+      (d) => d.Route,
+    ),
+  )
+const AuthenticatedAdminAiInsightsLazyRoute =
+  AuthenticatedAdminAiInsightsLazyRouteImport.update({
+    id: '/ai-insights',
+    path: '/ai-insights',
+    getParentRoute: () => AuthenticatedAdminRoute,
+  } as any).lazy(() =>
+    import('./routes/_authenticated._admin.ai-insights.lazy').then(
       (d) => d.Route,
     ),
   )
@@ -335,6 +391,66 @@ const AuthConsentIdRoute = AuthConsentIdRouteImport.update({
 } as any).lazy(() =>
   import('./routes/_auth.consent.$id.lazy').then((d) => d.Route),
 )
+const AuthenticatedAdminEngagementTimelineLazyRoute =
+  AuthenticatedAdminEngagementTimelineLazyRouteImport.update({
+    id: '/engagement/timeline',
+    path: '/engagement/timeline',
+    getParentRoute: () => AuthenticatedAdminRoute,
+  } as any).lazy(() =>
+    import('./routes/_authenticated._admin.engagement.timeline.lazy').then(
+      (d) => d.Route,
+    ),
+  )
+const AuthenticatedAdminEngagementRemindersLazyRoute =
+  AuthenticatedAdminEngagementRemindersLazyRouteImport.update({
+    id: '/engagement/reminders',
+    path: '/engagement/reminders',
+    getParentRoute: () => AuthenticatedAdminRoute,
+  } as any).lazy(() =>
+    import('./routes/_authenticated._admin.engagement.reminders.lazy').then(
+      (d) => d.Route,
+    ),
+  )
+const AuthenticatedAdminEngagementEducationLazyRoute =
+  AuthenticatedAdminEngagementEducationLazyRouteImport.update({
+    id: '/engagement/education',
+    path: '/engagement/education',
+    getParentRoute: () => AuthenticatedAdminRoute,
+  } as any).lazy(() =>
+    import('./routes/_authenticated._admin.engagement.education.lazy').then(
+      (d) => d.Route,
+    ),
+  )
+const AuthenticatedAdminComplianceConsentsLazyRoute =
+  AuthenticatedAdminComplianceConsentsLazyRouteImport.update({
+    id: '/consents',
+    path: '/consents',
+    getParentRoute: () => AuthenticatedAdminComplianceRoute,
+  } as any).lazy(() =>
+    import('./routes/_authenticated._admin.compliance.consents.lazy').then(
+      (d) => d.Route,
+    ),
+  )
+const AuthenticatedAdminComplianceAuditLogsLazyRoute =
+  AuthenticatedAdminComplianceAuditLogsLazyRouteImport.update({
+    id: '/audit-logs',
+    path: '/audit-logs',
+    getParentRoute: () => AuthenticatedAdminComplianceRoute,
+  } as any).lazy(() =>
+    import('./routes/_authenticated._admin.compliance.audit-logs.lazy').then(
+      (d) => d.Route,
+    ),
+  )
+const AuthenticatedAdminComplianceAnonymizationLazyRoute =
+  AuthenticatedAdminComplianceAnonymizationLazyRouteImport.update({
+    id: '/anonymization',
+    path: '/anonymization',
+    getParentRoute: () => AuthenticatedAdminComplianceRoute,
+  } as any).lazy(() =>
+    import('./routes/_authenticated._admin.compliance.anonymization.lazy').then(
+      (d) => d.Route,
+    ),
+  )
 const PlatformPlatformHospitalsIdRoute =
   PlatformPlatformHospitalsIdRouteImport.update({
     id: '/$id',
@@ -494,7 +610,7 @@ export interface FileRoutesByFullPath {
   '/ai-assistant': typeof AuthenticatedAdminAiAssistantRoute
   '/api-docs': typeof AuthenticatedAdminApiDocsRoute
   '/billing': typeof AuthenticatedAdminBillingRoute
-  '/compliance': typeof AuthenticatedAdminComplianceRoute
+  '/compliance': typeof AuthenticatedAdminComplianceRouteWithChildren
   '/dashboard': typeof AuthenticatedAdminDashboardRoute
   '/documents': typeof AuthenticatedAdminDocumentsRoute
   '/patients': typeof AuthenticatedAdminPatientsRouteWithChildren
@@ -511,7 +627,10 @@ export interface FileRoutesByFullPath {
   '/platform/hospitals': typeof PlatformPlatformHospitalsRouteWithChildren
   '/platform/settings': typeof PlatformPlatformSettingsRoute
   '/platform/users': typeof PlatformPlatformUsersRoute
+  '/ai-insights': typeof AuthenticatedAdminAiInsightsLazyRoute
+  '/referrals': typeof AuthenticatedAdminReferralsLazyRoute
   '/requisitions': typeof AuthenticatedFulfillmentRequisitionsLazyRoute
+  '/network': typeof AuthenticatedPlatformNetworkLazyRoute
   '/voice/': typeof AuthenticatedVoiceIndexRoute
   '/patients/$id': typeof AuthenticatedAdminPatientsIdRoute
   '/patients/new': typeof AuthenticatedAdminPatientsNewRoute
@@ -527,6 +646,12 @@ export interface FileRoutesByFullPath {
   '/provider/schedule': typeof AuthenticatedProviderProviderScheduleRoute
   '/provider/settings': typeof AuthenticatedProviderProviderSettingsRoute
   '/platform/hospitals/$id': typeof PlatformPlatformHospitalsIdRoute
+  '/compliance/anonymization': typeof AuthenticatedAdminComplianceAnonymizationLazyRoute
+  '/compliance/audit-logs': typeof AuthenticatedAdminComplianceAuditLogsLazyRoute
+  '/compliance/consents': typeof AuthenticatedAdminComplianceConsentsLazyRoute
+  '/engagement/education': typeof AuthenticatedAdminEngagementEducationLazyRoute
+  '/engagement/reminders': typeof AuthenticatedAdminEngagementRemindersLazyRoute
+  '/engagement/timeline': typeof AuthenticatedAdminEngagementTimelineLazyRoute
   '/provider/patients/$id': typeof AuthenticatedProviderProviderPatientsIdRoute
 }
 export interface FileRoutesByTo {
@@ -540,7 +665,7 @@ export interface FileRoutesByTo {
   '/ai-assistant': typeof AuthenticatedAdminAiAssistantRoute
   '/api-docs': typeof AuthenticatedAdminApiDocsRoute
   '/billing': typeof AuthenticatedAdminBillingRoute
-  '/compliance': typeof AuthenticatedAdminComplianceRoute
+  '/compliance': typeof AuthenticatedAdminComplianceRouteWithChildren
   '/dashboard': typeof AuthenticatedAdminDashboardRoute
   '/documents': typeof AuthenticatedAdminDocumentsRoute
   '/patients': typeof AuthenticatedAdminPatientsRouteWithChildren
@@ -557,7 +682,10 @@ export interface FileRoutesByTo {
   '/platform/hospitals': typeof PlatformPlatformHospitalsRouteWithChildren
   '/platform/settings': typeof PlatformPlatformSettingsRoute
   '/platform/users': typeof PlatformPlatformUsersRoute
+  '/ai-insights': typeof AuthenticatedAdminAiInsightsLazyRoute
+  '/referrals': typeof AuthenticatedAdminReferralsLazyRoute
   '/requisitions': typeof AuthenticatedFulfillmentRequisitionsLazyRoute
+  '/network': typeof AuthenticatedPlatformNetworkLazyRoute
   '/voice': typeof AuthenticatedVoiceIndexRoute
   '/patients/$id': typeof AuthenticatedAdminPatientsIdRoute
   '/patients/new': typeof AuthenticatedAdminPatientsNewRoute
@@ -573,6 +701,12 @@ export interface FileRoutesByTo {
   '/provider/schedule': typeof AuthenticatedProviderProviderScheduleRoute
   '/provider/settings': typeof AuthenticatedProviderProviderSettingsRoute
   '/platform/hospitals/$id': typeof PlatformPlatformHospitalsIdRoute
+  '/compliance/anonymization': typeof AuthenticatedAdminComplianceAnonymizationLazyRoute
+  '/compliance/audit-logs': typeof AuthenticatedAdminComplianceAuditLogsLazyRoute
+  '/compliance/consents': typeof AuthenticatedAdminComplianceConsentsLazyRoute
+  '/engagement/education': typeof AuthenticatedAdminEngagementEducationLazyRoute
+  '/engagement/reminders': typeof AuthenticatedAdminEngagementRemindersLazyRoute
+  '/engagement/timeline': typeof AuthenticatedAdminEngagementTimelineLazyRoute
   '/provider/patients/$id': typeof AuthenticatedProviderProviderPatientsIdRoute
 }
 export interface FileRoutesById {
@@ -595,7 +729,7 @@ export interface FileRoutesById {
   '/_authenticated/_admin/ai-assistant': typeof AuthenticatedAdminAiAssistantRoute
   '/_authenticated/_admin/api-docs': typeof AuthenticatedAdminApiDocsRoute
   '/_authenticated/_admin/billing': typeof AuthenticatedAdminBillingRoute
-  '/_authenticated/_admin/compliance': typeof AuthenticatedAdminComplianceRoute
+  '/_authenticated/_admin/compliance': typeof AuthenticatedAdminComplianceRouteWithChildren
   '/_authenticated/_admin/dashboard': typeof AuthenticatedAdminDashboardRoute
   '/_authenticated/_admin/documents': typeof AuthenticatedAdminDocumentsRoute
   '/_authenticated/_admin/patients': typeof AuthenticatedAdminPatientsRouteWithChildren
@@ -612,7 +746,10 @@ export interface FileRoutesById {
   '/_platform/platform/hospitals': typeof PlatformPlatformHospitalsRouteWithChildren
   '/_platform/platform/settings': typeof PlatformPlatformSettingsRoute
   '/_platform/platform/users': typeof PlatformPlatformUsersRoute
+  '/_authenticated/_admin/ai-insights': typeof AuthenticatedAdminAiInsightsLazyRoute
+  '/_authenticated/_admin/referrals': typeof AuthenticatedAdminReferralsLazyRoute
   '/_authenticated/_fulfillment/requisitions': typeof AuthenticatedFulfillmentRequisitionsLazyRoute
+  '/_authenticated/_platform/network': typeof AuthenticatedPlatformNetworkLazyRoute
   '/_authenticated/voice/': typeof AuthenticatedVoiceIndexRoute
   '/_authenticated/_admin/patients/$id': typeof AuthenticatedAdminPatientsIdRoute
   '/_authenticated/_admin/patients/new': typeof AuthenticatedAdminPatientsNewRoute
@@ -628,6 +765,12 @@ export interface FileRoutesById {
   '/_authenticated/_provider/provider_/schedule': typeof AuthenticatedProviderProviderScheduleRoute
   '/_authenticated/_provider/provider_/settings': typeof AuthenticatedProviderProviderSettingsRoute
   '/_platform/platform/hospitals/$id': typeof PlatformPlatformHospitalsIdRoute
+  '/_authenticated/_admin/compliance/anonymization': typeof AuthenticatedAdminComplianceAnonymizationLazyRoute
+  '/_authenticated/_admin/compliance/audit-logs': typeof AuthenticatedAdminComplianceAuditLogsLazyRoute
+  '/_authenticated/_admin/compliance/consents': typeof AuthenticatedAdminComplianceConsentsLazyRoute
+  '/_authenticated/_admin/engagement/education': typeof AuthenticatedAdminEngagementEducationLazyRoute
+  '/_authenticated/_admin/engagement/reminders': typeof AuthenticatedAdminEngagementRemindersLazyRoute
+  '/_authenticated/_admin/engagement/timeline': typeof AuthenticatedAdminEngagementTimelineLazyRoute
   '/_authenticated/_provider/provider_/patients_/$id': typeof AuthenticatedProviderProviderPatientsIdRoute
 }
 export interface FileRouteTypes {
@@ -661,7 +804,10 @@ export interface FileRouteTypes {
     | '/platform/hospitals'
     | '/platform/settings'
     | '/platform/users'
+    | '/ai-insights'
+    | '/referrals'
     | '/requisitions'
+    | '/network'
     | '/voice/'
     | '/patients/$id'
     | '/patients/new'
@@ -677,6 +823,12 @@ export interface FileRouteTypes {
     | '/provider/schedule'
     | '/provider/settings'
     | '/platform/hospitals/$id'
+    | '/compliance/anonymization'
+    | '/compliance/audit-logs'
+    | '/compliance/consents'
+    | '/engagement/education'
+    | '/engagement/reminders'
+    | '/engagement/timeline'
     | '/provider/patients/$id'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -707,7 +859,10 @@ export interface FileRouteTypes {
     | '/platform/hospitals'
     | '/platform/settings'
     | '/platform/users'
+    | '/ai-insights'
+    | '/referrals'
     | '/requisitions'
+    | '/network'
     | '/voice'
     | '/patients/$id'
     | '/patients/new'
@@ -723,6 +878,12 @@ export interface FileRouteTypes {
     | '/provider/schedule'
     | '/provider/settings'
     | '/platform/hospitals/$id'
+    | '/compliance/anonymization'
+    | '/compliance/audit-logs'
+    | '/compliance/consents'
+    | '/engagement/education'
+    | '/engagement/reminders'
+    | '/engagement/timeline'
     | '/provider/patients/$id'
   id:
     | '__root__'
@@ -761,7 +922,10 @@ export interface FileRouteTypes {
     | '/_platform/platform/hospitals'
     | '/_platform/platform/settings'
     | '/_platform/platform/users'
+    | '/_authenticated/_admin/ai-insights'
+    | '/_authenticated/_admin/referrals'
     | '/_authenticated/_fulfillment/requisitions'
+    | '/_authenticated/_platform/network'
     | '/_authenticated/voice/'
     | '/_authenticated/_admin/patients/$id'
     | '/_authenticated/_admin/patients/new'
@@ -777,6 +941,12 @@ export interface FileRouteTypes {
     | '/_authenticated/_provider/provider_/schedule'
     | '/_authenticated/_provider/provider_/settings'
     | '/_platform/platform/hospitals/$id'
+    | '/_authenticated/_admin/compliance/anonymization'
+    | '/_authenticated/_admin/compliance/audit-logs'
+    | '/_authenticated/_admin/compliance/consents'
+    | '/_authenticated/_admin/engagement/education'
+    | '/_authenticated/_admin/engagement/reminders'
+    | '/_authenticated/_admin/engagement/timeline'
     | '/_authenticated/_provider/provider_/patients_/$id'
   fileRoutesById: FileRoutesById
 }
@@ -895,12 +1065,33 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedVoiceIndexRouteImport
       parentRoute: typeof AuthenticatedVoiceRoute
     }
+    '/_authenticated/_platform/network': {
+      id: '/_authenticated/_platform/network'
+      path: '/network'
+      fullPath: '/network'
+      preLoaderRoute: typeof AuthenticatedPlatformNetworkLazyRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
     '/_authenticated/_fulfillment/requisitions': {
       id: '/_authenticated/_fulfillment/requisitions'
       path: '/requisitions'
       fullPath: '/requisitions'
       preLoaderRoute: typeof AuthenticatedFulfillmentRequisitionsLazyRouteImport
       parentRoute: typeof AuthenticatedFulfillmentRoute
+    }
+    '/_authenticated/_admin/referrals': {
+      id: '/_authenticated/_admin/referrals'
+      path: '/referrals'
+      fullPath: '/referrals'
+      preLoaderRoute: typeof AuthenticatedAdminReferralsLazyRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
+    }
+    '/_authenticated/_admin/ai-insights': {
+      id: '/_authenticated/_admin/ai-insights'
+      path: '/ai-insights'
+      fullPath: '/ai-insights'
+      preLoaderRoute: typeof AuthenticatedAdminAiInsightsLazyRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
     }
     '/_platform/platform/users': {
       id: '/_platform/platform/users'
@@ -1049,6 +1240,48 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthConsentIdRouteImport
       parentRoute: typeof AuthRoute
     }
+    '/_authenticated/_admin/engagement/timeline': {
+      id: '/_authenticated/_admin/engagement/timeline'
+      path: '/engagement/timeline'
+      fullPath: '/engagement/timeline'
+      preLoaderRoute: typeof AuthenticatedAdminEngagementTimelineLazyRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
+    }
+    '/_authenticated/_admin/engagement/reminders': {
+      id: '/_authenticated/_admin/engagement/reminders'
+      path: '/engagement/reminders'
+      fullPath: '/engagement/reminders'
+      preLoaderRoute: typeof AuthenticatedAdminEngagementRemindersLazyRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
+    }
+    '/_authenticated/_admin/engagement/education': {
+      id: '/_authenticated/_admin/engagement/education'
+      path: '/engagement/education'
+      fullPath: '/engagement/education'
+      preLoaderRoute: typeof AuthenticatedAdminEngagementEducationLazyRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
+    }
+    '/_authenticated/_admin/compliance/consents': {
+      id: '/_authenticated/_admin/compliance/consents'
+      path: '/consents'
+      fullPath: '/compliance/consents'
+      preLoaderRoute: typeof AuthenticatedAdminComplianceConsentsLazyRouteImport
+      parentRoute: typeof AuthenticatedAdminComplianceRoute
+    }
+    '/_authenticated/_admin/compliance/audit-logs': {
+      id: '/_authenticated/_admin/compliance/audit-logs'
+      path: '/audit-logs'
+      fullPath: '/compliance/audit-logs'
+      preLoaderRoute: typeof AuthenticatedAdminComplianceAuditLogsLazyRouteImport
+      parentRoute: typeof AuthenticatedAdminComplianceRoute
+    }
+    '/_authenticated/_admin/compliance/anonymization': {
+      id: '/_authenticated/_admin/compliance/anonymization'
+      path: '/anonymization'
+      fullPath: '/compliance/anonymization'
+      preLoaderRoute: typeof AuthenticatedAdminComplianceAnonymizationLazyRouteImport
+      parentRoute: typeof AuthenticatedAdminComplianceRoute
+    }
     '/_platform/platform/hospitals/$id': {
       id: '/_platform/platform/hospitals/$id'
       path: '/$id'
@@ -1173,6 +1406,27 @@ const AuthRouteChildren: AuthRouteChildren = {
 
 const AuthRouteWithChildren = AuthRoute._addFileChildren(AuthRouteChildren)
 
+interface AuthenticatedAdminComplianceRouteChildren {
+  AuthenticatedAdminComplianceAnonymizationLazyRoute: typeof AuthenticatedAdminComplianceAnonymizationLazyRoute
+  AuthenticatedAdminComplianceAuditLogsLazyRoute: typeof AuthenticatedAdminComplianceAuditLogsLazyRoute
+  AuthenticatedAdminComplianceConsentsLazyRoute: typeof AuthenticatedAdminComplianceConsentsLazyRoute
+}
+
+const AuthenticatedAdminComplianceRouteChildren: AuthenticatedAdminComplianceRouteChildren =
+  {
+    AuthenticatedAdminComplianceAnonymizationLazyRoute:
+      AuthenticatedAdminComplianceAnonymizationLazyRoute,
+    AuthenticatedAdminComplianceAuditLogsLazyRoute:
+      AuthenticatedAdminComplianceAuditLogsLazyRoute,
+    AuthenticatedAdminComplianceConsentsLazyRoute:
+      AuthenticatedAdminComplianceConsentsLazyRoute,
+  }
+
+const AuthenticatedAdminComplianceRouteWithChildren =
+  AuthenticatedAdminComplianceRoute._addFileChildren(
+    AuthenticatedAdminComplianceRouteChildren,
+  )
+
 interface AuthenticatedAdminPatientsRouteChildren {
   AuthenticatedAdminPatientsIdRoute: typeof AuthenticatedAdminPatientsIdRoute
   AuthenticatedAdminPatientsNewRoute: typeof AuthenticatedAdminPatientsNewRoute
@@ -1193,7 +1447,7 @@ interface AuthenticatedAdminRouteChildren {
   AuthenticatedAdminAiAssistantRoute: typeof AuthenticatedAdminAiAssistantRoute
   AuthenticatedAdminApiDocsRoute: typeof AuthenticatedAdminApiDocsRoute
   AuthenticatedAdminBillingRoute: typeof AuthenticatedAdminBillingRoute
-  AuthenticatedAdminComplianceRoute: typeof AuthenticatedAdminComplianceRoute
+  AuthenticatedAdminComplianceRoute: typeof AuthenticatedAdminComplianceRouteWithChildren
   AuthenticatedAdminDashboardRoute: typeof AuthenticatedAdminDashboardRoute
   AuthenticatedAdminDocumentsRoute: typeof AuthenticatedAdminDocumentsRoute
   AuthenticatedAdminPatientsRoute: typeof AuthenticatedAdminPatientsRouteWithChildren
@@ -1201,13 +1455,19 @@ interface AuthenticatedAdminRouteChildren {
   AuthenticatedAdminSettingsRoute: typeof AuthenticatedAdminSettingsRoute
   AuthenticatedAdminStaffRoute: typeof AuthenticatedAdminStaffRoute
   AuthenticatedAdminStatisticsRoute: typeof AuthenticatedAdminStatisticsRoute
+  AuthenticatedAdminAiInsightsLazyRoute: typeof AuthenticatedAdminAiInsightsLazyRoute
+  AuthenticatedAdminReferralsLazyRoute: typeof AuthenticatedAdminReferralsLazyRoute
+  AuthenticatedAdminEngagementEducationLazyRoute: typeof AuthenticatedAdminEngagementEducationLazyRoute
+  AuthenticatedAdminEngagementRemindersLazyRoute: typeof AuthenticatedAdminEngagementRemindersLazyRoute
+  AuthenticatedAdminEngagementTimelineLazyRoute: typeof AuthenticatedAdminEngagementTimelineLazyRoute
 }
 
 const AuthenticatedAdminRouteChildren: AuthenticatedAdminRouteChildren = {
   AuthenticatedAdminAiAssistantRoute: AuthenticatedAdminAiAssistantRoute,
   AuthenticatedAdminApiDocsRoute: AuthenticatedAdminApiDocsRoute,
   AuthenticatedAdminBillingRoute: AuthenticatedAdminBillingRoute,
-  AuthenticatedAdminComplianceRoute: AuthenticatedAdminComplianceRoute,
+  AuthenticatedAdminComplianceRoute:
+    AuthenticatedAdminComplianceRouteWithChildren,
   AuthenticatedAdminDashboardRoute: AuthenticatedAdminDashboardRoute,
   AuthenticatedAdminDocumentsRoute: AuthenticatedAdminDocumentsRoute,
   AuthenticatedAdminPatientsRoute: AuthenticatedAdminPatientsRouteWithChildren,
@@ -1215,6 +1475,14 @@ const AuthenticatedAdminRouteChildren: AuthenticatedAdminRouteChildren = {
   AuthenticatedAdminSettingsRoute: AuthenticatedAdminSettingsRoute,
   AuthenticatedAdminStaffRoute: AuthenticatedAdminStaffRoute,
   AuthenticatedAdminStatisticsRoute: AuthenticatedAdminStatisticsRoute,
+  AuthenticatedAdminAiInsightsLazyRoute: AuthenticatedAdminAiInsightsLazyRoute,
+  AuthenticatedAdminReferralsLazyRoute: AuthenticatedAdminReferralsLazyRoute,
+  AuthenticatedAdminEngagementEducationLazyRoute:
+    AuthenticatedAdminEngagementEducationLazyRoute,
+  AuthenticatedAdminEngagementRemindersLazyRoute:
+    AuthenticatedAdminEngagementRemindersLazyRoute,
+  AuthenticatedAdminEngagementTimelineLazyRoute:
+    AuthenticatedAdminEngagementTimelineLazyRoute,
 }
 
 const AuthenticatedAdminRouteWithChildren =
@@ -1350,6 +1618,7 @@ interface AuthenticatedRouteChildren {
   AuthenticatedFulfillmentRoute: typeof AuthenticatedFulfillmentRouteWithChildren
   AuthenticatedProviderRoute: typeof AuthenticatedProviderRouteWithChildren
   AuthenticatedVoiceRoute: typeof AuthenticatedVoiceRouteWithChildren
+  AuthenticatedPlatformNetworkLazyRoute: typeof AuthenticatedPlatformNetworkLazyRoute
 }
 
 const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
@@ -1358,6 +1627,7 @@ const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
   AuthenticatedFulfillmentRoute: AuthenticatedFulfillmentRouteWithChildren,
   AuthenticatedProviderRoute: AuthenticatedProviderRouteWithChildren,
   AuthenticatedVoiceRoute: AuthenticatedVoiceRouteWithChildren,
+  AuthenticatedPlatformNetworkLazyRoute: AuthenticatedPlatformNetworkLazyRoute,
 }
 
 const AuthenticatedRouteWithChildren = AuthenticatedRoute._addFileChildren(
