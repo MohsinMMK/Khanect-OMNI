@@ -1,0 +1,189 @@
+import { render, screen, within } from "@testing-library/react";
+import { describe, expect, it, vi } from "vite-plus/test";
+import React from "react";
+
+// Mock router before importing sidebar
+vi.mock("@tanstack/react-router", () => ({
+  useRouterState: () => ({
+    location: { pathname: "/dashboard" },
+  }),
+  useNavigate: () => vi.fn(),
+  useRouter: () => ({ navigate: vi.fn() }),
+  Link: ({ children, to }: { children: React.ReactNode; to: string }) => (
+    <a href={to} data-to={to}>
+      {children}
+    </a>
+  ),
+}));
+
+// Mock Supabase client to avoid env-dependent initialization
+vi.mock("@/lib/supabase/client", () => ({
+  createSupabaseBrowserClient: () => ({
+    auth: { signOut: vi.fn() },
+  }),
+}));
+
+vi.mock("@khanect/ui", () => ({
+  cn: (...classes: (string | undefined | null | false)[]) => classes.filter(Boolean).join(" "),
+  SidebarProvider: ({ children }: { children: React.ReactNode }) => (
+    <div data-testid="sidebar-provider">{children}</div>
+  ),
+  Sidebar: ({ children }: { children: React.ReactNode }) => <div data-testid="sidebar">{children}</div>,
+  SidebarHeader: ({ children }: { children: React.ReactNode }) => (
+    <div data-testid="sidebar-header">{children}</div>
+  ),
+  SidebarContent: ({ children }: { children: React.ReactNode }) => (
+    <div data-testid="sidebar-content">{children}</div>
+  ),
+  SidebarFooter: ({ children }: { children: React.ReactNode }) => (
+    <div data-testid="sidebar-footer">{children}</div>
+  ),
+  SidebarGroup: ({ children }: { children: React.ReactNode }) => (
+    <div data-testid="sidebar-group">{children}</div>
+  ),
+  SidebarGroupContent: ({ children }: { children: React.ReactNode }) => (
+    <div data-testid="sidebar-group-content">{children}</div>
+  ),
+  SidebarGroupLabel: ({ children }: { children: React.ReactNode }) => (
+    <div data-testid="sidebar-group-label">{children}</div>
+  ),
+  SidebarMenu: ({ children }: { children: React.ReactNode }) => (
+    <ul data-testid="sidebar-menu">{children}</ul>
+  ),
+  SidebarMenuItem: ({ children }: { children: React.ReactNode }) => (
+    <li data-testid="sidebar-menu-item">{children}</li>
+  ),
+  SidebarMenuButton: ({
+    children,
+    isActive,
+    render,
+  }: {
+    children: React.ReactNode;
+    isActive?: boolean;
+    render?: React.ReactElement;
+  }) => {
+    const content = render ? React.cloneElement(render, {}, children) : children;
+    return (
+      <button data-active={isActive ? "true" : "false"} data-testid="sidebar-menu-button">
+        {content}
+      </button>
+    );
+  },
+  SidebarRail: () => <div data-testid="sidebar-rail" />,
+  SidebarTrigger: () => <button data-testid="sidebar-trigger" />,
+  useSidebar: () => ({ state: "expanded" }),
+  CommandDialog: ({ children }: { children: React.ReactNode }) => (
+    <div data-testid="command-dialog">{children}</div>
+  ),
+  Command: ({ children }: { children: React.ReactNode }) => <div data-testid="command">{children}</div>,
+  CommandInput: () => <input data-testid="command-input" />,
+  CommandList: ({ children }: { children: React.ReactNode }) => (
+    <div data-testid="command-list">{children}</div>
+  ),
+  CommandEmpty: () => <div data-testid="command-empty">No results found.</div>,
+  CommandGroup: ({ children, heading }: { children: React.ReactNode; heading?: string }) => (
+    <div data-testid="command-group" data-heading={heading}>
+      {children}
+    </div>
+  ),
+  CommandItem: ({ children }: { children: React.ReactNode }) => (
+    <div data-testid="command-item">{children}</div>
+  ),
+  CommandSeparator: () => <div data-testid="command-separator" />,
+  CommandShortcut: ({ children }: { children: React.ReactNode }) => (
+    <span data-testid="command-shortcut">{children}</span>
+  ),
+  Select: ({ children }: { children: React.ReactNode }) => <div data-testid="select">{children}</div>,
+  SelectTrigger: ({ children }: { children: React.ReactNode }) => (
+    <div data-testid="select-trigger">{children}</div>
+  ),
+  SelectValue: () => <span data-testid="select-value" />,
+  SelectContent: ({ children }: { children: React.ReactNode }) => (
+    <div data-testid="select-content">{children}</div>
+  ),
+  SelectGroup: ({ children }: { children: React.ReactNode }) => (
+    <div data-testid="select-group">{children}</div>
+  ),
+  SelectItem: ({ children }: { children: React.ReactNode }) => (
+    <div data-testid="select-item">{children}</div>
+  ),
+  DropdownMenu: ({ children }: { children: React.ReactNode }) => (
+    <div data-testid="dropdown-menu">{children}</div>
+  ),
+  DropdownMenuTrigger: ({ render }: { render: React.ReactElement }) => (
+    <div data-testid="dropdown-trigger">{render}</div>
+  ),
+  DropdownMenuContent: ({ children }: { children: React.ReactNode }) => (
+    <div data-testid="dropdown-content">{children}</div>
+  ),
+  DropdownMenuGroup: ({ children }: { children: React.ReactNode }) => (
+    <div data-testid="dropdown-group">{children}</div>
+  ),
+  DropdownMenuItem: ({ children }: { children: React.ReactNode }) => (
+    <div data-testid="dropdown-item">{children}</div>
+  ),
+  DropdownMenuSeparator: () => <div data-testid="dropdown-separator" />,
+  Avatar: ({ children }: { children: React.ReactNode }) => <div data-testid="avatar">{children}</div>,
+  AvatarFallback: ({ children }: { children: React.ReactNode }) => (
+    <span data-testid="avatar-fallback">{children}</span>
+  ),
+}));
+
+import { AdminSidebar } from "./AdminSidebar";
+import { adminSidebarConfig } from "./admin-sidebar-config";
+
+describe("AdminSidebar", () => {
+  it("renders sidebar structure", () => {
+    render(<AdminSidebar />);
+
+    expect(screen.getByTestId("sidebar")).toBeInTheDocument();
+    expect(screen.getByTestId("sidebar-header")).toBeInTheDocument();
+    expect(screen.getByTestId("sidebar-content")).toBeInTheDocument();
+    expect(screen.getByTestId("sidebar-footer")).toBeInTheDocument();
+  });
+
+  it("renders all navigation groups from config", () => {
+    render(<AdminSidebar />);
+
+    const groupLabels = screen.getAllByTestId("sidebar-group-label");
+    const labelTexts = groupLabels.map((el) => el.textContent);
+
+    adminSidebarConfig.groups.forEach((group) => {
+      expect(labelTexts).toContain(group.label);
+    });
+  });
+
+  it("renders all navigation items from config", () => {
+    render(<AdminSidebar />);
+
+    const sidebarContent = screen.getByTestId("sidebar-content");
+    adminSidebarConfig.groups.forEach((group) => {
+      group.items.forEach((item) => {
+        // Some labels (e.g., "Compliance") appear as both a group label and an item label
+        expect(within(sidebarContent).getAllByText(item.label).length).toBeGreaterThanOrEqual(1);
+      });
+    });
+  });
+
+  it("renders account info in footer", () => {
+    render(<AdminSidebar />);
+
+    const footer = screen.getByTestId("sidebar-footer");
+    // Account name/email appear in both the trigger button and dropdown content
+    expect(within(footer).getAllByText(adminSidebarConfig.account.name).length).toBeGreaterThanOrEqual(1);
+    expect(within(footer).getAllByText(adminSidebarConfig.account.email).length).toBeGreaterThanOrEqual(1);
+    expect(within(footer).getAllByText(adminSidebarConfig.account.initialsFallback).length).toBeGreaterThanOrEqual(1);
+  });
+
+  it("renders search trigger", () => {
+    render(<AdminSidebar />);
+
+    expect(screen.getByText("Search")).toBeInTheDocument();
+  });
+
+  it("renders command palette dialog", () => {
+    render(<AdminSidebar />);
+
+    expect(screen.getByTestId("command-dialog")).toBeInTheDocument();
+  });
+});
