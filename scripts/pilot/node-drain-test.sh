@@ -28,7 +28,7 @@ else
 fi
 
 LOG_FILE="downtime-$(date +%Y%m%d-%H%M%S).log"
-EVIDENCE_DIR=".planning/phases/04-pilot-hardening/evidence"
+EVIDENCE_DIR="test-artifacts/node-drain"
 
 echo "=== Node Drain Resilience Test ==="
 echo "Environment: $ENVIRONMENT"

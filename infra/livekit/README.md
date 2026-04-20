@@ -225,4 +225,4 @@ helm uninstall livekit -n voice
 
 - [LiveKit Self-Hosting Docs](https://docs.livekit.io/transport/self-hosting/)
 - [LiveKit Kubernetes Deployment](https://docs.livekit.io/transport/self-hosting/kubernetes/)
-- [Phase 20 Plan](../../../.planning/phases/20-livekit-cloud-production/20-01-PLAN.md)
+- [LiveKit Production Runbook](../../docs/operations/voice/livekit-production-runbook.md)

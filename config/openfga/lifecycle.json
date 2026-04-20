@@ -21,10 +21,10 @@
     "Run the repo-owned dry-run tuple sync before promotion reviews and capture uncovered-tenant evidence.",
     "Repair any tuple drift or missing tenant coverage before strict preflight or later enforce planning.",
     "Keep patient self-read/self-edit and the known non-OpenFGA list/upload-status routes outside the active rollout surface unless a future phase expands them.",
-    "Review .planning/phases/02-openfga-enforce-rollout/ before switching OPENFGA_ENFORCEMENT_MODE to enforce.",
+    "Review docs/security/openfga-coverage-preflight.md before switching OPENFGA_ENFORCEMENT_MODE to enforce.",
     "Deploy the tuple-sync CronJob (scripts/openfga/tuple-sync-cronjob.yaml) and keep the openfga-sync-script ConfigMap in sync with scripts/openfga/sync-tuples.mjs."
   ],
   "references": [
-    ".planning/phases/02-openfga-enforce-rollout/02-ENFORCE-ROLLBACK-CHECKLIST.md"
+    "docs/security/openfga-coverage-preflight.md"
   ]
 }

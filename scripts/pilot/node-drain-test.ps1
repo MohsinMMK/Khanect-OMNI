@@ -23,7 +23,7 @@ if ($Environment -eq "staging") {
 }
 
 $LogFile = Join-Path (Get-Location) "downtime-$(Get-Date -Format 'yyyyMMdd-HHmmss').log"
-$EvidenceDir = ".planning/phases/04-pilot-hardening/evidence"
+$EvidenceDir = "test-artifacts/node-drain"
 
 Write-Host "=== Node Drain Resilience Test ==="
 Write-Host "Environment: $Environment"
@@ -102,7 +102,7 @@ foreach ($row in $rows) {
 }
 
 New-Item -ItemType Directory -Path $EvidenceDir -Force | Out-Null
-$evidenceFile = Join-Path (Get-Location) ".planning/phases/04-pilot-hardening/evidence/node-drain-$Environment-$(Get-Date -Format 'yyyyMMdd-HHmmss').log"
+$evidenceFile = Join-Path (Get-Location) "test-artifacts/node-drain/node-drain-$Environment-$(Get-Date -Format 'yyyyMMdd-HHmmss').log"
 Copy-Item $LogFile $evidenceFile -Force
 
 Write-Host ""
