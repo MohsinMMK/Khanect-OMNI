@@ -5,7 +5,7 @@ on:
     branches: [main, master]
     paths:
       - 'services/backend/**'
-      - 'apps/web/**'
+      - 'apps/web-vite/**'
       - 'packages/**'
       - 'infra/**'
       - 'scripts/apply-*.sh'
@@ -66,8 +66,8 @@ jobs:
             echo "::notice::Skipping backend deploy — no backend files changed"
           fi
 
-          # Web: apps/web/ or packages/ or infra/docker/ or web manifests changed
-          if echo "$CHANGED" | grep -qE '^(apps/web/|packages/|infra/docker/|infra/k8s/web/|infra/k8s/web-)' || echo "$CHANGED" | grep -q "force-all"; then
+          # Web: apps/web-vite/ or packages/ or infra/docker/ or web-vite manifests changed
+          if echo "$CHANGED" | grep -qE '^(apps/web-vite/|packages/|infra/docker/|infra/k8s/web-vite/)' || echo "$CHANGED" | grep -q "force-all"; then
             echo "web=true" >> "$GITHUB_OUTPUT"
           else
             echo "web=false" >> "$GITHUB_OUTPUT"
@@ -283,81 +283,61 @@ jobs:
           kubectl -n apps-staging rollout status deployment/backend --timeout=300s
 
       # --- Web build & deploy (conditional) ---
-      - name: Export live staging web auth env
-        if: ${{ needs.deploy-prereq.outputs.deploy_web == 'true' }}
-        working-directory: .
-        run: |
-          ANON_KEY=$(kubectl -n supabase get secret supabase-jwt -o jsonpath='{.data.ANON_KEY}' | base64 -d)
-          if [ -z "$ANON_KEY" ]; then
-            echo "::error::Missing ANON_KEY in supabase/supabase-jwt"
-            exit 1
-          fi
-          echo "NEXT_PUBLIC_SUPABASE_URL=https://db.khanect.com" >> "$GITHUB_ENV"
-          {
-            echo "NEXT_PUBLIC_SUPABASE_ANON_KEY<<EOF"
-            echo "$ANON_KEY"
-            echo "EOF"
-          } >> "$GITHUB_ENV"
-
-      - name: Sync staging web runtime env
-        if: ${{ needs.deploy-prereq.outputs.deploy_web == 'true' }}
-        working-directory: .
-        run: |
-          kubectl -n apps-staging get secret web-env >/dev/null
-          SUPABASE_URL_B64=$(printf '%s' "$NEXT_PUBLIC_SUPABASE_URL" | base64 | tr -d '\n')
-          SUPABASE_ANON_B64=$(printf '%s' "$NEXT_PUBLIC_SUPABASE_ANON_KEY" | base64 | tr -d '\n')
-          SITE_URL_B64=$(printf '%s' 'https://omni-staging.khanect.com' | base64 | tr -d '\n')
-          API_URL_B64=$(printf '%s' 'https://api-staging.khanect.com' | base64 | tr -d '\n')
-          kubectl -n apps-staging patch secret web-env --type merge -p "{\"data\":{\"NEXT_PUBLIC_SUPABASE_URL\":\"$SUPABASE_URL_B64\",\"NEXT_PUBLIC_SUPABASE_ANON_KEY\":\"$SUPABASE_ANON_B64\",\"NEXT_PUBLIC_SITE_URL\":\"$SITE_URL_B64\",\"NEXT_PUBLIC_API_URL\":\"$API_URL_B64\"}}"
-
-      - name: Build web Docker image
+      - name: Build web-vite Docker image
         if: ${{ needs.deploy-prereq.outputs.deploy_web == 'true' }}
         working-directory: .
         run: |
           docker build \
-            --build-arg NEXT_PUBLIC_SUPABASE_URL="$NEXT_PUBLIC_SUPABASE_URL" \
-            --build-arg NEXT_PUBLIC_SUPABASE_ANON_KEY="$NEXT_PUBLIC_SUPABASE_ANON_KEY" \
-            --build-arg NEXT_PUBLIC_SITE_URL=https://omni-staging.khanect.com \
-            --build-arg NEXT_PUBLIC_API_URL=https://api-staging.khanect.com \
-            -f infra/docker/web.Dockerfile \
-            -t khanect-web:${{ github.sha }} \
+            -f infra/docker/web-vite.Dockerfile \
+            -t khanect-web-vite:${{ github.sha }} \
             .
 
-      - name: Refresh DOCR credentials before web push
+      - name: Push web-vite image to DOCR
         if: ${{ needs.deploy-prereq.outputs.deploy_web == 'true' }}
         working-directory: .
         run: |
-          rm -rf "$DOCKER_CONFIG"
-          mkdir -p "$DOCKER_CONFIG"
-          docker logout registry.digitalocean.com >/dev/null 2>&1 || true
-          doctl registry login --expiry-seconds 600
+          docker tag khanect-web-vite:${{ github.sha }} ${{ env.DOCR_REGISTRY }}/web-vite:${{ github.sha }}
+          docker tag khanect-web-vite:${{ github.sha }} ${{ env.DOCR_REGISTRY }}/web-vite:staging
+          docker push ${{ env.DOCR_REGISTRY }}/web-vite:${{ github.sha }}
+          docker push ${{ env.DOCR_REGISTRY }}/web-vite:staging
 
-      - name: Push web image to DOCR
+      - name: Set web-vite image tag in staging overlay
         if: ${{ needs.deploy-prereq.outputs.deploy_web == 'true' }}
-        working-directory: .
-        run: |
-          docker tag khanect-web:${{ github.sha }} ${{ env.DOCR_REGISTRY }}/web:${{ github.sha }}
-          docker push ${{ env.DOCR_REGISTRY }}/web:${{ github.sha }}
-
-      - name: Set web image tag
-        if: ${{ needs.deploy-prereq.outputs.deploy_web == 'true' }}
-        working-directory: infra/k8s/web/overlays/staging
+        working-directory: infra/k8s/web-vite/overlays/staging
         run: |
           kustomize edit set image \
-            registry.digitalocean.com/khanect-omni/web=${{ env.DOCR_REGISTRY }}/web:${{ github.sha }}
+            registry.digitalocean.com/khanect-omni/web-vite=${{ env.DOCR_REGISTRY }}/web-vite:${{ github.sha }}
 
-      - name: Verify web overlay render
+      - name: Verify web-vite staging overlay render
         if: ${{ needs.deploy-prereq.outputs.deploy_web == 'true' }}
         working-directory: .
-        run: kubectl kustomize infra/k8s/web/overlays/staging > /tmp/web-staging-manifests.yaml
+        run: kubectl kustomize infra/k8s/web-vite/overlays/staging > /tmp/web-vite-staging-manifests.yaml
 
-      - name: Apply web manifests
-        if: ${{ needs.deploy-prereq.outputs.deploy_web == 'true' }}
-        working-directory: .
-        run: kubectl apply -k infra/k8s/web/overlays/staging
-
-      - name: Wait for web rollout
+      - name: Patch web-vite-env with runtime secrets
         if: ${{ needs.deploy-prereq.outputs.deploy_web == 'true' }}
         working-directory: .
         run: |
-          kubectl -n apps-staging rollout status deployment/web --timeout=300s
+          kubectl -n apps-staging get secret web-vite-env >/dev/null
+          ANON_KEY=$(kubectl -n supabase get secret supabase-jwt -o jsonpath='{.data.ANON_KEY}' | base64 -d)
+          SUPABASE_URL_B64=$(printf '%s' 'https://db.khanect.com' | base64 | tr -d '\n')
+          SUPABASE_ANON_B64=$(printf '%s' "$ANON_KEY" | base64 | tr -d '\n')
+          SITE_URL_B64=$(printf '%s' 'https://omni-staging.khanect.com' | base64 | tr -d '\n')
+          API_URL_B64=$(printf '%s' 'https://api-staging.khanect.com' | base64 | tr -d '\n')
+          OPENFGA_API_URL_B64=$(printf '%s' '${{ secrets.OPENFGA_API_URL }}' | base64 | tr -d '\n')
+          OPENFGA_STORE_ID_B64=$(printf '%s' '${{ secrets.OPENFGA_STORE_ID }}' | base64 | tr -d '\n')
+          OPENFGA_AUTHORIZATION_MODEL_ID_B64=$(printf '%s' '${{ secrets.OPENFGA_AUTHORIZATION_MODEL_ID }}' | base64 | tr -d '\n')
+          OPENFGA_API_TOKEN_B64=$(printf '%s' '${{ secrets.OPENFGA_API_TOKEN }}' | base64 | tr -d '\n')
+          OPENFGA_ENFORCEMENT_MODE_B64=$(printf '%s' '${{ secrets.OPENFGA_ENFORCEMENT_MODE }}' | base64 | tr -d '\n')
+          OPENFGA_REQUEST_TIMEOUT_MS_B64=$(printf '%s' '${{ secrets.OPENFGA_REQUEST_TIMEOUT_MS }}' | base64 | tr -d '\n')
+          kubectl -n apps-staging patch secret web-vite-env --type merge -p "{\"data\":{\"SUPABASE_URL\":\"$SUPABASE_URL_B64\",\"SUPABASE_ANON_KEY\":\"$SUPABASE_ANON_B64\",\"SITE_URL\":\"$SITE_URL_B64\",\"API_URL\":\"$API_URL_B64\",\"OPENFGA_API_URL\":\"$OPENFGA_API_URL_B64\",\"OPENFGA_STORE_ID\":\"$OPENFGA_STORE_ID_B64\",\"OPENFGA_AUTHORIZATION_MODEL_ID\":\"$OPENFGA_AUTHORIZATION_MODEL_ID_B64\",\"OPENFGA_API_TOKEN\":\"$OPENFGA_API_TOKEN_B64\",\"OPENFGA_ENFORCEMENT_MODE\":\"$OPENFGA_ENFORCEMENT_MODE_B64\",\"OPENFGA_REQUEST_TIMEOUT_MS\":\"$OPENFGA_REQUEST_TIMEOUT_MS_B64\"}}"
+
+      - name: Apply web-vite staging manifests
+        if: ${{ needs.deploy-prereq.outputs.deploy_web == 'true' }}
+        working-directory: .
+        run: kubectl apply -k infra/k8s/web-vite/overlays/staging
+
+      - name: Wait for web-vite rollout
+        if: ${{ needs.deploy-prereq.outputs.deploy_web == 'true' }}
+        working-directory: .
+        run: |
+          kubectl -n apps-staging rollout status deployment/web-vite --timeout=300s
