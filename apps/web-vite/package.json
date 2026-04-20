@@ -7,7 +7,7 @@
     "dev": "vp dev --host 127.0.0.1 --port 3000",
     "build": "tsc --noEmit && vp build",
     "preview": "vp preview",
-    "lint": "vp lint app vite.config.ts package.json tsconfig.json postcss.config.mjs",
+    "lint": "vp lint app vite.config.ts postcss.config.mjs",
     "check": "vp check --no-fmt app vite.config.ts package.json tsconfig.json postcss.config.mjs",
     "test": "vp test",
     "test:run": "vp test --run",

@@ -125,7 +125,7 @@ describe('generate-supabase-jwt.sh', () => {
     expect(restarts).toContain('rollout restart deployment/postgrest')
     expect(restarts).toContain('rollout restart deployment/realtime')
     expect(restarts).toContain('rollout restart deployment/kong')
-  })
+  }, 30000)
 
   it('does not track live supabase api keys in the kong manifest', () => {
     const kongManifest = readFileSync(

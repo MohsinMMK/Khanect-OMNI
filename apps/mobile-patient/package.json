@@ -7,7 +7,7 @@
     "android": "expo start --android",
     "ios": "expo start --ios",
     "web": "expo start --web",
-    "lint": "eslint . --max-warnings 0",
+    "lint": "vp lint .",
     "typecheck": "tsc --noEmit",
     "test": "vitest",
     "test:run": "vitest run"

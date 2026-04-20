@@ -36,14 +36,14 @@ describe('mobile Expo dependency alignment', () => {
       'expo-notifications': '~55.0.19',
       'expo-router': '~55.0.12',
       'expo-secure-store': '~55.0.13',
-      react: '19.2.4',
-      'react-dom': '19.2.4',
-      'react-native-css-interop': '0.2.2',
-      'react-native-reanimated': '4.2.1',
-      'react-native-safe-area-context': '~5.6.2',
-      'react-native-svg': '15.15.3',
-      'react-native-screens': '~4.23.0',
-      'react-native-worklets': '0.7.4',
+      react: '19.2.5',
+      'react-dom': '19.2.5',
+      'react-native-css-interop': '0.2.3',
+      'react-native-reanimated': '4.3.0',
+      'react-native-safe-area-context': '~5.7.0',
+      'react-native-svg': '15.15.4',
+      'react-native-screens': '~4.24.0',
+      'react-native-worklets': '0.8.1',
     });
   });
 
@@ -54,13 +54,13 @@ describe('mobile Expo dependency alignment', () => {
       'expo-linking': '~55.0.13',
       'expo-router': '~55.0.12',
       'expo-secure-store': '~55.0.13',
-      react: '19.2.4',
-      'react-dom': '19.2.4',
-      'react-native-css-interop': '0.2.2',
-      'react-native-reanimated': '4.2.1',
-      'react-native-safe-area-context': '~5.6.2',
-      'react-native-screens': '~4.23.0',
-      'react-native-worklets': '0.7.4',
+      react: '19.2.5',
+      'react-dom': '19.2.5',
+      'react-native-css-interop': '0.2.3',
+      'react-native-reanimated': '4.3.0',
+      'react-native-safe-area-context': '~5.7.0',
+      'react-native-screens': '~4.24.0',
+      'react-native-worklets': '0.8.1',
     });
   });
 
