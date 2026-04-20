@@ -24,30 +24,30 @@ Khanect OMNI is a multi-tenant hospital management platform built as a pnpm mono
 
 | Category | Technology | Version |
 |----------|------------|---------|
-| Meta-framework | TanStack Start | 1.167.16 |
+| Meta-framework | TanStack Start | 1.167.42 |
 | Router | TanStack React Router | 1.168.23 |
-| UI Framework | React | 19.2.4 |
+| UI Framework | React | 19.2.5 |
 | Bundler | Vite+ (`vite-plus`) | 0.1.18 |
 | Styling | Tailwind CSS | 4.2.2 |
-| UI Primitives | `@base-ui/react` | 1.3.0 |
+| UI Primitives | `@base-ui/react` | 1.4.1 |
 | Component System | shadcn/ui (base-mira style) | 4.2.0 CLI |
 | Icons | `@phosphor-icons/react` | 2.1.10 |
-| Forms | `@tanstack/react-form` + Valibot adapter | 1.28.6 / 0.42.1 |
-| Data Fetching | `@tanstack/react-query` | 5.90.21 |
+| Forms | `@tanstack/react-form` + Valibot adapter | 1.29.0 / 0.42.1 |
+| Data Fetching | `@tanstack/react-query` | 5.99.2 |
 | Tables | `@tanstack/react-table` | 8.21.3 |
-| Virtualization | `@tanstack/react-virtual` | 3.13.23 |
-| Charts | Recharts | 3.8.0 |
+| Virtualization | `@tanstack/react-virtual` | 3.13.24 |
+| Charts | Recharts | 3.8.1 |
 | State | `@tanstack/react-store` | 0.9.3 |
-| Voice | `@livekit/components-react` + `livekit-client` | 2.9.20 / 2.18.1 |
-| Auth Client | `@supabase/ssr` + `@supabase/supabase-js` | 0.9.0 / 2.102.1 |
-| Authorization | `@openfga/sdk` | 0.9.4 |
+| Voice | `@livekit/components-react` + `livekit-client` | 2.9.20 / 2.18.4 |
+| Auth Client | `@supabase/ssr` + `@supabase/supabase-js` | 0.10.2 / 2.104.0 |
+| Authorization | `@openfga/sdk` | 0.9.5 |
 | Carousel | `embla-carousel-react` | 8.6.0 |
 | Date Picker | `react-day-picker` | 9.14.0 |
 | OTP Input | `input-otp` | 1.4.2 |
 | Toasts | `sonner` | 2.0.7 |
 | Themes | `next-themes` | 0.4.6 |
 | Sheets | `vaul` | 1.1.2 |
-| Panels | `react-resizable-panels` | 4.9.0 |
+| Panels | `react-resizable-panels` | 4.10.0 |
 | Layout | `react-grid-layout` | 2.2.3 |
 | Fonts | `@fontsource-variable/inter` / `outfit` | 5.2.8 |
 
@@ -58,23 +58,23 @@ Khanect OMNI is a multi-tenant hospital management platform built as a pnpm mono
 | Framework | Expo SDK | 55.0.15 |
 | Router | Expo Router | 55.0.12 |
 | UI Framework | React Native | 0.83.0 |
-| React | React | 19.2.4 |
+| React | React | 19.2.5 |
 | Styling | NativeWind v4 | 4.2.3 |
 | Tailwind | Tailwind CSS | 3.4.19 |
-| CSS Interop | `react-native-css-interop` | 0.2.2 |
-| Animation | `react-native-reanimated` | 4.2.1 |
-| Worklets | `react-native-worklets` | 0.7.4 |
+| CSS Interop | `react-native-css-interop` | 0.2.3 |
+| Animation | `react-native-reanimated` | 4.3.0 |
+| Worklets | `react-native-worklets` | 0.8.0 |
 | Safe Area | `react-native-safe-area-context` | 5.6.2 |
 | Screens | `react-native-screens` | 4.23.0 |
 | SVG | `react-native-svg` | 15.15.3 |
 | Icons | `phosphor-react-native` | 3.0.4 |
 | Offline DB | `@nozbe/watermelondb` | 0.28.0 |
 | Observables | `@nozbe/with-observables` | 1.6.0 |
-| Storage | `@react-native-async-storage/async-storage` | 2.2.0 |
-| NetInfo | `@react-native-community/netinfo` | 11.5.2 |
-| Voice | `@livekit/react-native` + `@livekit/react-native-webrtc` | 2.10.0 / 137.0.2 |
+| Storage | `@react-native-async-storage/async-storage` | 3.0.2 |
+| NetInfo | `@react-native-community/netinfo` | 12.0.1 |
+| Voice | `@livekit/react-native` + `@livekit/react-native-webrtc` | 2.10.0 / 144.0.0 |
 | Expo Plugin | `@livekit/react-native-expo-plugin` | 1.0.2 |
-| LiveKit Client | `livekit-client` | 2.18.1 |
+| LiveKit Client | `livekit-client` | 2.18.4 |
 | Auth | `@supabase/supabase-js` | 2.102.1 |
 | Query | `@tanstack/react-query` | 5.90.21 |
 | tRPC | `@trpc/client` | 11.12.0 |
@@ -98,10 +98,10 @@ Same core stack as `mobile-patient` with these differences:
 
 | Package | Purpose | Key Dependencies |
 |---------|---------|------------------|
-| `packages/api-client/` | tRPC schemas & client | `@trpc/client` ^11.12.0, `@trpc/server` ^11.12.0, `zod` ^4.3.6 |
-| `packages/data-layer/` | Query hooks & Valibot contracts | `@tanstack/react-query` ^5.90.21, `valibot` ^1.3.1 |
-| `packages/shared/` | Utilities, types, validators, Supabase helpers | `@supabase/supabase-js` ^2.102.1, `react` 19.2.4, `react-native` 0.83.0, `valibot` ^1.3.1, `zod` ^4.3.6 |
-| `packages/ui/` | shadcn/ui primitives & components | `@base-ui/react` ^1.3.0, `@phosphor-icons/react` ^2.1.10, `class-variance-authority`, `recharts` 3.8.0, etc. |
+| `packages/api-client/` | tRPC schemas & client | `@trpc/client` ^11.16.0, `@trpc/server` ^11.16.0, `zod` ^4.3.6 |
+| `packages/data-layer/` | Query hooks & Valibot contracts | `@tanstack/react-query` ^5.99.2, `valibot` ^1.3.1 |
+| `packages/shared/` | Utilities, types, validators, Supabase helpers | `@supabase/supabase-js` ^2.104.0, `react` 19.2.5, `react-native` 0.83.0, `valibot` ^1.3.1, `zod` ^4.3.6 |
+| `packages/ui/` | shadcn/ui primitives & components | `@base-ui/react` ^1.4.1, `@phosphor-icons/react` ^2.1.10, `class-variance-authority`, `recharts` 3.8.1, etc. |
 
 ### Backend — `services/backend/`
 
@@ -164,7 +164,7 @@ Same core stack as `mobile-patient` with these differences:
 | **PostCSS** | — | Tailwind v4 plugin pipeline | `apps/web-vite/postcss.config.mjs` |
 | **TypeScript** | 6.0.3 | Type checking across all TS packages | `tsconfig.json` (per package) |
 | **ESLint** | 10.2.1 | Linting | root `package.json` |
-| **Playwright** | 1.58.2 | E2E testing | `apps/web-vite/package.json` |
+| **Playwright** | 1.59.1 | E2E testing | `apps/web-vite/package.json` |
 | **Docker** | — | Local services & image builds | `infra/docker/docker-compose.local.yaml` |
 | **Terraform** | >= 1.6.0 | DO infrastructure provisioning | `infra/terraform/*.tf` |
 
@@ -276,30 +276,30 @@ Same core stack as `mobile-patient` with these differences:
 
 | Dependency | Version | Where Used |
 |------------|---------|------------|
-| `react` | 19.2.4 | Web, mobile, `packages/ui`, `packages/shared` |
-| `react-dom` | 19.2.4 | Web |
+| `react` | 19.2.5 | Web, mobile, `packages/ui`, `packages/shared` |
+| `react-dom` | 19.2.5 | Web |
 | `react-native` | 0.83.0 | Mobile apps, `packages/shared` |
 | `expo` | ~55.0.15 | Mobile apps |
 | `expo-router` | ~55.0.12 | Mobile apps |
-| `tanstack/react-start` | 1.167.16 | Web |
+| `tanstack/react-start` | 1.167.42 | Web |
 | `tanstack/react-router` | 1.168.23 | Web |
-| `tanstack/react-query` | 5.90.21 | Web, mobile |
-| `tanstack/react-form` | 1.28.6 | Web |
-| `@base-ui/react` | 1.3.0 | Web, `packages/ui` |
+| `tanstack/react-query` | 5.99.2 | Web, mobile |
+| `tanstack/react-form` | 1.29.0 | Web |
+| `@base-ui/react` | 1.4.1 | Web, `packages/ui` |
 | `tailwindcss` | 4.2.2 (web) / 3.4.19 (mobile) | All surfaces |
 | `nativewind` | 4.2.3 | Mobile apps |
 | `valibot` | 1.3.1 | Web, `packages/data-layer`, `packages/shared` |
 | `zod` | 4.3.6 | `packages/api-client`, `packages/shared` |
-| `@trpc/client` / `@trpc/server` | 11.12.0 | `packages/api-client`, mobile apps |
-| `@supabase/supabase-js` | 2.102.1 | Web, mobile, backend |
-| `@supabase/ssr` | 0.9.0 | Web |
+| `@trpc/client` / `@trpc/server` | 11.16.0 | `packages/api-client`, mobile apps |
+| `@supabase/supabase-js` | 2.104.0 | Web, mobile, backend |
+| `@supabase/ssr` | 0.10.2 | Web |
 | `@livekit/components-react` | 2.9.20 | Web |
 | `@livekit/react-native` | 2.10.0 | Mobile patient |
-| `livekit-client` | 2.18.1 | Web, mobile patient |
-| `@openfga/sdk` | 0.9.4 | Web |
+| `livekit-client` | 2.18.4 | Web, mobile patient |
+| `@openfga/sdk` | 0.9.5 | Web |
 | `@phosphor-icons/react` | 2.1.10 | Web, `packages/ui` |
 | `phosphor-react-native` | 3.0.4 | Mobile apps |
-| `recharts` | 3.8.0 | Web, `packages/ui` |
+| `recharts` | 3.8.1 | Web, `packages/ui` |
 | `@nozbe/watermelondb` | 0.28.0 | Mobile apps |
 | `encore.dev` | 1.52.1 | Backend |
 | `genkit` (Go) | 1.6.1 | Backend `agent/` |

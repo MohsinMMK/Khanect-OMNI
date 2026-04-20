@@ -64,7 +64,7 @@ Client (web/mobile) -> Server Functions -> Supabase + Go backend
 
 ### Completed
 - **Wave 6 Migration:** `apps/web-vite/src/` → `app/` (424 files). Unified `vite.config.ts` replaces `.mjs` + `vitest.config.mjs` + `tanstack-router.config.ts`. Documentation sweep (500+ markdown files) and stale file cleanup (62 files + 6 dirs).
-- **Root Test Suite Repair:** Removed stale integration tests importing non-existent `@/lib/auth` module; added missing `react-native-worklets@0.7.4` to mobile apps.
+- **Root Test Suite Repair:** Removed stale integration tests importing non-existent `@/lib/auth` module; added missing `react-native-worklets@0.8.0` to mobile apps.
 - **Phase 01 — Inpatient Management:** Wards/beds schema, bed board UI, admission/discharge flows, backend Go tests + web server-function tests (239 passing), tenant isolation, `data_write` audit logging.
 - **Phase 02 — Document Storage & Provider Video:** `patient-documents` Supabase Storage bucket with RLS, upload/download helpers, signed URLs, `VideoCallDialog` with LiveKit, audit logging for video calls.
 - **Enterprise optimization:** Phosphor icons only (Lucide/Radix removed), vendor chunk splitting, brotli+gzip compression, TanStack versions pinned, lazy devtools, VP CLI scripts (`fmt`, `staged`, `analyze`).

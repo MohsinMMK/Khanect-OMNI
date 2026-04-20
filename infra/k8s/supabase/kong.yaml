@@ -185,7 +185,7 @@ spec:
     spec:
       containers:
         - name: kong
-          image: kong:3.8
+          image: kong:3.9.1
           ports:
             - containerPort: 8000
               name: proxy
