@@ -5,6 +5,7 @@ import (
 	"testing"
 	"time"
 
+	"encore.dev/beta/errs"
 	"github.com/google/uuid"
 
 	bauth "backend/auth"
@@ -153,5 +154,139 @@ func TestAcknowledgeReorderAlert(t *testing.T) {
 	_, err = svc.AcknowledgeReorderAlert(ctx, alert.ID.String(), &AcknowledgeReorderRequest{Status: "invalid"})
 	if err == nil {
 		t.Fatal("expected error for invalid status")
+	}
+}
+
+func TestCreateInventoryItem_IdempotencyKey(t *testing.T) {
+	svc, err := initService()
+	if err != nil {
+		t.Fatalf("initService() error = %v", err)
+	}
+
+	tenantID := uuid.New().String()
+	userID := uuid.New().String()
+	ctx := testContext(tenantID, userID)
+
+	idemKey := uuid.New().String()
+	ctx1 := idempotency.WithKey(ctx, idemKey)
+	item1, err := svc.CreateInventoryItem(ctx1, &CreateInventoryItemRequest{
+		Name: "Idem Item", SKU: "IDEM-001", Category: "medicine",
+		InitialQuantity: 10, Unit: "tabs", ReorderPoint: 5, ReorderQuantity: 20, Location: "A1",
+	})
+	if err != nil {
+		t.Fatalf("CreateInventoryItem (first) error = %v", err)
+	}
+	if item1 == nil {
+		t.Fatal("expected item on first call")
+	}
+
+	ctx2 := idempotency.WithKey(ctx, idemKey)
+	item2, err := svc.CreateInventoryItem(ctx2, &CreateInventoryItemRequest{
+		Name: "Idem Item", SKU: "IDEM-002", Category: "medicine",
+		InitialQuantity: 10, Unit: "tabs", ReorderPoint: 5, ReorderQuantity: 20, Location: "A1",
+	})
+	if err != nil {
+		t.Fatalf("CreateInventoryItem (second) error = %v", err)
+	}
+	if item2 == nil {
+		t.Fatal("expected item on second call")
+	}
+	if item1.ID != item2.ID {
+		t.Errorf("idempotency mismatch: got %v, want %v", item2.ID, item1.ID)
+	}
+}
+
+func TestCreateInventoryItem_SKUniqueness(t *testing.T) {
+	svc, err := initService()
+	if err != nil {
+		t.Fatalf("initService() error = %v", err)
+	}
+
+	tenantID := uuid.New().String()
+	userID := uuid.New().String()
+	ctx := testContext(tenantID, userID)
+
+	ctx1 := idempotency.WithKey(ctx, uuid.New().String())
+	_, err = svc.CreateInventoryItem(ctx1, &CreateInventoryItemRequest{
+		Name: "First Item", SKU: "SKU-DUP-001", Category: "medicine",
+		InitialQuantity: 10, Unit: "tabs", ReorderPoint: 5, ReorderQuantity: 20, Location: "A1",
+	})
+	if err != nil {
+		t.Fatalf("CreateInventoryItem (first) error = %v", err)
+	}
+
+	ctx2 := idempotency.WithKey(ctx, uuid.New().String())
+	_, err = svc.CreateInventoryItem(ctx2, &CreateInventoryItemRequest{
+		Name: "Second Item", SKU: "SKU-DUP-001", Category: "medicine",
+		InitialQuantity: 10, Unit: "tabs", ReorderPoint: 5, ReorderQuantity: 20, Location: "A1",
+	})
+	if err == nil {
+		t.Fatal("expected error for duplicate SKU")
+	}
+	e, ok := err.(*errs.Error)
+	if !ok || e.Code != errs.AlreadyExists {
+		t.Fatalf("expected AlreadyExists error, got %T: %v", err, err)
+	}
+}
+
+func TestAdjustStock_Success(t *testing.T) {
+	svc, err := initService()
+	if err != nil {
+		t.Fatalf("initService() error = %v", err)
+	}
+
+	tenantID := uuid.New().String()
+	userID := uuid.New().String()
+	ctx := testContext(tenantID, userID)
+
+	ctxItem := idempotency.WithKey(ctx, uuid.New().String())
+	item, err := svc.CreateInventoryItem(ctxItem, &CreateInventoryItemRequest{
+		Name: "Adjustable Item", SKU: "ADJ-001", Category: "medicine",
+		InitialQuantity: 10, Unit: "tabs", ReorderPoint: 5, ReorderQuantity: 20, Location: "A1",
+	})
+	if err != nil {
+		t.Fatalf("CreateInventoryItem error = %v", err)
+	}
+
+	notes := "restocked"
+	updated, err := svc.AdjustStock(ctx, item.ID.String(), &AdjustStockRequest{
+		NewQuantity: 25,
+		Reason:      AdjustmentReasonPurchase,
+		Notes:       &notes,
+	})
+	if err != nil {
+		t.Fatalf("AdjustStock error = %v", err)
+	}
+	if updated.Quantity != 25 {
+		t.Errorf("quantity = %v, want 25", updated.Quantity)
+	}
+
+	// Verify adjustment record exists
+	adjs, err := svc.ListStockAdjustments(ctx, item.ID.String(), &StockAdjustmentListCriteria{Page: 1, Limit: 50})
+	if err != nil {
+		t.Fatalf("ListStockAdjustments error = %v", err)
+	}
+	if adjs == nil || len(adjs.Data) != 2 { // initial + purchase
+		t.Fatalf("expected 2 adjustments, got %d", len(adjs.Data))
+	}
+
+	// Find the purchase adjustment
+	var found bool
+	for _, a := range adjs.Data {
+		if a.Reason == AdjustmentReasonPurchase {
+			found = true
+			if a.PreviousQty != 10 {
+				t.Errorf("previous_qty = %v, want 10", a.PreviousQty)
+			}
+			if a.NewQty != 25 {
+				t.Errorf("new_qty = %v, want 25", a.NewQty)
+			}
+			if a.Difference != 15 {
+				t.Errorf("difference = %v, want 15", a.Difference)
+			}
+		}
+	}
+	if !found {
+		t.Error("expected purchase adjustment record")
 	}
 }

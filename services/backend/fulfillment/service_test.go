@@ -508,3 +508,134 @@ func TestEnterLabResult_NotFound(t *testing.T) {
 		t.Fatalf("expected NotFound error, got %T: %v", err, err)
 	}
 }
+
+func TestEnterLabResult_Success(t *testing.T) {
+	svc, err := initService()
+	if err != nil {
+		t.Fatalf("initService() error = %v", err)
+	}
+
+	tenantID := uuid.New().String()
+	userID := uuid.New().String()
+	ctx := testContext(tenantID, userID)
+
+	// Create a lab order
+	patientID := uuid.New().String()
+	order, err := svc.CreateLabOrder(ctx, &CreateLabOrderRequest{
+		PatientID:   patientID,
+		PatientName: "Test Patient",
+		PanelName:   "CBC",
+		Priority:    "routine",
+	})
+	if err != nil {
+		t.Fatalf("CreateLabOrder error = %v", err)
+	}
+
+	// Insert a lab result row directly so EnterLabResult can find it
+	resultID := uuid.New()
+	parsedPatientID, _ := uuid.Parse(patientID)
+	_, err = svc.db.Exec(ctx, `
+		INSERT INTO lab_results (id, tenant_id, fulfillment_item_id, patient_id, test_name, test_code, created_at, updated_at)
+		VALUES ($1, $2, $3, $4, $5, $6, NOW(), NOW())
+	`, resultID, tenantID, order.ID, parsedPatientID, "Hemoglobin", "HB")
+	if err != nil {
+		t.Fatalf("failed to insert lab result: %v", err)
+	}
+
+	enterReq := &EnterLabResultRequest{
+		ResultID:       resultID.String(),
+		Value:          "14.2",
+		Unit:           "g/dL",
+		ReferenceRange: "13.5-17.5",
+		Flag:           "normal",
+		Notes:          strPtr("post-meal sample"),
+	}
+
+	result, err := svc.EnterLabResult(ctx, resultID.String(), enterReq)
+	if err != nil {
+		t.Fatalf("EnterLabResult error = %v", err)
+	}
+	if result == nil {
+		t.Fatal("expected result")
+	}
+	if result.Value == nil || *result.Value != "14.2" {
+		t.Errorf("value = %v, want 14.2", result.Value)
+	}
+	if result.Unit == nil || *result.Unit != "g/dL" {
+		t.Errorf("unit = %v, want g/dL", result.Unit)
+	}
+	if result.Flag == nil || *result.Flag != "normal" {
+		t.Errorf("flag = %v, want normal", result.Flag)
+	}
+	if result.EnteredBy == nil {
+		t.Error("expected EnteredBy to be set")
+	}
+	if result.EnteredAt == nil {
+		t.Error("expected EnteredAt to be set")
+	}
+}
+
+func TestUpdateQueueItemStatus_InvalidTransition(t *testing.T) {
+	svc, err := initService()
+	if err != nil {
+		t.Fatalf("initService() error = %v", err)
+	}
+
+	tenantID := uuid.New().String()
+	userID := uuid.New().String()
+	ctx := testContext(tenantID, userID)
+
+	itemName := "Med"
+	item, err := svc.CreateQueueItem(ctx, &CreateQueueItemRequest{
+		Type:     "prescription",
+		Priority: "routine",
+		ItemName: &itemName,
+		Quantity: 1,
+	})
+	if err != nil {
+		t.Fatalf("CreateQueueItem error = %v", err)
+	}
+
+	// pending -> completed
+	_, err = svc.UpdateQueueItemStatus(ctx, item.ID.String(), &UpdateQueueItemStatusRequest{Status: "completed"})
+	if err != nil {
+		t.Fatalf("UpdateQueueItemStatus to completed error = %v", err)
+	}
+
+	// completed -> pending should fail
+	_, err = svc.UpdateQueueItemStatus(ctx, item.ID.String(), &UpdateQueueItemStatusRequest{Status: "pending"})
+	if err == nil {
+		t.Fatal("expected error for completed -> pending transition")
+	}
+	e, ok := err.(*errs.Error)
+	if !ok || e.Code != errs.FailedPrecondition {
+		t.Fatalf("expected FailedPrecondition error, got %T: %v", err, err)
+	}
+
+	// Create another item to test cancelled guard
+	item2, err := svc.CreateQueueItem(ctx, &CreateQueueItemRequest{
+		Type:     "prescription",
+		Priority: "routine",
+		ItemName: &itemName,
+		Quantity: 1,
+	})
+	if err != nil {
+		t.Fatalf("CreateQueueItem error = %v", err)
+	}
+
+	// pending -> cancelled
+	_, err = svc.UpdateQueueItemStatus(ctx, item2.ID.String(), &UpdateQueueItemStatusRequest{Status: "cancelled"})
+	if err != nil {
+		t.Fatalf("UpdateQueueItemStatus to cancelled error = %v", err)
+	}
+
+	// cancelled -> in_progress should fail
+	_, err = svc.UpdateQueueItemStatus(ctx, item2.ID.String(), &UpdateQueueItemStatusRequest{Status: "in_progress"})
+	if err == nil {
+		t.Fatal("expected error for cancelled -> in_progress transition")
+	}
+	e, ok = err.(*errs.Error)
+	if !ok || e.Code != errs.FailedPrecondition {
+		t.Fatalf("expected FailedPrecondition error, got %T: %v", err, err)
+	}
+}

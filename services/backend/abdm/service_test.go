@@ -13,6 +13,9 @@ import (
 
 	"encore.dev/beta/errs"
 	"github.com/google/uuid"
+
+	bauth "backend/auth"
+	"backend/tenant"
 )
 
 func TestABHALinking(t *testing.T) {
@@ -1194,5 +1197,198 @@ func TestErrorTypes(t *testing.T) {
 				t.Errorf("Error code = %v, want %v", err.Code, tt.expected)
 			}
 		})
+	}
+}
+
+func testContextABDM(tenantID, userID string) context.Context {
+	ctx := context.Background()
+	ctx = bauth.WithUserContext(ctx, &bauth.UserContext{
+		UserID:   userID,
+		TenantID: tenantID,
+		Role:     "admin",
+		Email:    "test@example.com",
+	})
+	ctx = tenant.WithTenantContext(ctx, &tenant.TenantContext{
+		TenantID: tenantID,
+	})
+	return ctx
+}
+
+func TestRequestConsent_Success(t *testing.T) {
+	// Create a mock ABDM gateway server
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path == "/v0.5/consent-requests/init" {
+			w.WriteHeader(http.StatusOK)
+			w.Write([]byte(`{"requestId": "req-123456"}`))
+			return
+		}
+		w.WriteHeader(http.StatusNotFound)
+	}))
+	defer server.Close()
+
+	repo := newMockRepository()
+	config := &ABDMConfig{
+		GatewayURL:   server.URL,
+		ClientID:     "test-client",
+		ClientSecret: "test-secret",
+		CMSuffix:     "@sbx",
+		HIUID:        "test-hiu",
+	}
+	client, err := NewClient(config)
+	if err != nil {
+		t.Fatalf("NewClient error = %v", err)
+	}
+
+	svc := &Service{
+		repo:     repo,
+		client:   client,
+		config:   config,
+		security: NewSecurityManager("test-secret", false),
+	}
+
+	tenantID := uuid.New()
+	userID := uuid.New()
+	patientID := uuid.New()
+
+	// Seed a linked ABHA record
+	abhaRecord := &ABHARecord{
+		ID:          uuid.New(),
+		TenantID:    tenantID,
+		PatientID:   patientID,
+		ABHANumber:  "123456789012",
+		ABHAAddress: "123456789012@sbx",
+		Status:      "LINKED",
+		LinkedAt:    time.Now(),
+		CreatedAt:   time.Now(),
+		UpdatedAt:   time.Now(),
+	}
+	if err := repo.CreateABHARecord(context.Background(), abhaRecord); err != nil {
+		t.Fatalf("CreateABHARecord error = %v", err)
+	}
+
+	ctx := testContextABDM(tenantID.String(), userID.String())
+	now := time.Now()
+	future := now.Add(24 * time.Hour)
+
+	resp, err := svc.RequestConsent(ctx, &ConsentRequest{
+		RequesterID:   "test-hiu",
+		RequesterName: "Test Hospital",
+		PatientID:     patientID.String(),
+		Purpose:       ConsentPurpose{Code: "CAREMGMT", Text: "Care Management"},
+		HiTypes:       []ConsentHiType{HiTypePrescription},
+		AccessMode:    AccessModeView,
+		FromDate:      now,
+		ToDate:        future,
+		DataEraseAt:   future.Add(30 * 24 * time.Hour),
+		Frequency:     ConsentFrequency{Unit: "HOUR", Value: 1, Repeats: 0},
+	})
+	if err != nil {
+		t.Fatalf("RequestConsent error = %v", err)
+	}
+	if resp == nil {
+		t.Fatal("expected response")
+	}
+	if resp.RequestID != "req-123456" {
+		t.Errorf("request_id = %v, want req-123456", resp.RequestID)
+	}
+	if resp.Status != ConsentStatusRequested {
+		t.Errorf("status = %v, want REQUESTED", resp.Status)
+	}
+
+	// Verify artifact was stored
+	consents, err := repo.ListPatientConsents(context.Background(), &ConsentSearchCriteria{
+		PatientID: patientID.String(),
+	})
+	if err != nil {
+		t.Fatalf("ListPatientConsents error = %v", err)
+	}
+	if len(consents) != 1 {
+		t.Fatalf("expected 1 consent artifact, got %d", len(consents))
+	}
+	if consents[0].Status != ConsentStatusRequested {
+		t.Errorf("artifact status = %v, want REQUESTED", consents[0].Status)
+	}
+}
+
+func TestRevokeConsent_Success(t *testing.T) {
+	// Create a mock ABDM gateway server
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path == "/v0.5/consents/revoke" {
+			w.WriteHeader(http.StatusOK)
+			w.Write([]byte(`{"status": "ok"}`))
+			return
+		}
+		w.WriteHeader(http.StatusNotFound)
+	}))
+	defer server.Close()
+
+	repo := newMockRepository()
+	config := &ABDMConfig{
+		GatewayURL:   server.URL,
+		ClientID:     "test-client",
+		ClientSecret: "test-secret",
+		CMSuffix:     "@sbx",
+		HIUID:        "test-hiu",
+	}
+	client, err := NewClient(config)
+	if err != nil {
+		t.Fatalf("NewClient error = %v", err)
+	}
+
+	svc := &Service{
+		repo:     repo,
+		client:   client,
+		config:   config,
+		security: NewSecurityManager("test-secret", false),
+	}
+
+	tenantID := uuid.New()
+	patientID := uuid.New()
+	now := time.Now()
+	future := now.Add(24 * time.Hour)
+
+	// Seed a granted consent artifact
+	artifact := &ConsentArtifact{
+		ID:          uuid.New(),
+		TenantID:    tenantID,
+		PatientID:   patientID,
+		ABHAAddress: "patient@sbx",
+		ConsentID:   "consent-abc-123",
+		RequestID:   "req-abc-123",
+		Status:      ConsentStatusGranted,
+		Purpose:     ConsentPurpose{Code: "CAREMGMT", Text: "Care Management"},
+		HiTypes:     []ConsentHiType{HiTypePrescription},
+		AccessMode:  AccessModeView,
+		FromDate:    now,
+		ToDate:      future,
+		DataEraseAt: future.Add(30 * 24 * time.Hour),
+		Frequency:   ConsentFrequency{Unit: "HOUR", Value: 1, Repeats: 0},
+		CreatedAt:   now,
+		UpdatedAt:   now,
+	}
+	if err := repo.CreateConsentArtifact(context.Background(), artifact); err != nil {
+		t.Fatalf("CreateConsentArtifact error = %v", err)
+	}
+
+	ctx := testContextABDM(tenantID.String(), uuid.New().String())
+
+	err = svc.RevokeConsent(ctx, artifact.ID.String())
+	if err != nil {
+		t.Fatalf("RevokeConsent error = %v", err)
+	}
+
+	// Verify artifact was revoked
+	updated, err := repo.GetConsentArtifactByID(context.Background(), tenantID, artifact.ID)
+	if err != nil {
+		t.Fatalf("GetConsentArtifactByID error = %v", err)
+	}
+	if updated == nil {
+		t.Fatal("expected artifact after revoke")
+	}
+	if updated.Status != ConsentStatusRevoked {
+		t.Errorf("status = %v, want REVOKED", updated.Status)
+	}
+	if updated.RevokedAt == nil {
+		t.Error("expected RevokedAt to be set")
 	}
 }
