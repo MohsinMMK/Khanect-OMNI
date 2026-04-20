@@ -210,11 +210,15 @@ pnpm nx run-many -t lint,typecheck,test,build --all
 
 ---
 
-## Current State (2026-04-16)
+## Current State (2026-04-20)
 
 **Milestone v0.3 — Phase 03 (Enforcement & Test Debt) ACTIVE**
 
 ### Recently Completed
+- ✅ **Wave 6 Migration:** `apps/web-vite/src/` → `app/` (424 files). Unified `vite.config.ts` replaces `.mjs` + `vitest.config.mjs` + `tanstack-router.config.ts`.
+- ✅ **Documentation Sweep:** 500+ markdown files synced to new paths, auth patterns, and `vp test --run` commands.
+- ✅ **Stale File Cleanup:** 62 debug/temp files + 6 empty directories removed; `.gitignore` updated.
+- ✅ **Root Test Suite Repair:** Removed stale integration tests importing non-existent `@/lib/auth` module; added missing `react-native-worklets` to mobile apps.
 - ✅ **Inpatient Management:** Wards/beds schema, bed board UI, admission/discharge, Go + web tests (239 passing), tenant isolation, audit logging.
 - ✅ **Document Storage & Provider Video:** `patient-documents` Storage bucket with RLS, upload/download helpers, signed URLs, `VideoCallDialog` with LiveKit, audit logging.
 - ✅ **Enterprise optimization:** Phosphor-only icons, vendor chunk splitting, brotli+gzip, TanStack pins, lazy devtools, VP CLI scripts.
@@ -232,12 +236,13 @@ pnpm nx run-many -t lint,typecheck,test,build --all
 - ⏸️ **OpenFGA enforce:** Pending runtime env vars and tuple backfill.
 
 ### Test Status
-- **Web unit:** ~62 Vitest files, ~320 tests
+- **Web unit:** 66 Vitest files, 293 tests
+- **Root tests:** 8 files, 57 tests
 - **Web e2e:** Playwright present, minimal committed specs
-- **Backend Go:** ~62 `*_test.go` files
+- **Backend Go:** 65 `*_test.go` files
 - **Mobile Patient:** 8 test files
 - **Mobile Staff:** 10 test files
-- **Shared:** 4 test files
+- **Shared / Packages:** 13 test files
 
 ---
 

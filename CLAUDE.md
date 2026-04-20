@@ -12,8 +12,8 @@ Multi-tenant hospital management platform for 5-10 hospitals in Hyderabad, India
 | Component | Tech | Location |
 |-----------|------|----------|
 | Web Dashboard | TanStack Start + Vite+ (VP) + React 19 | `apps/web-vite/` |
-| Patient Mobile | Expo 55 / React Native 0.83.2 | `apps/mobile-patient/` |
-| Staff Mobile | Expo 55 / React Native 0.83.2 | `apps/mobile-staff/` |
+| Patient Mobile | Expo 55 / React Native 0.85.0 | `apps/mobile-patient/` |
+| Staff Mobile | Expo 55 / React Native 0.85.0 | `apps/mobile-staff/` |
 | Backend | Go 1.26 + Encore.go v1.52.1 | `services/backend/` |
 | AI Service | Genkit v1.4.0 + LiveKit | `services/backend/agent/` |
 | Database | PostgreSQL 16 (CloudNativePG) | Self-hosted Supabase on DOKS BLR1 |
@@ -58,11 +58,13 @@ Client (web/mobile) -> Server Functions -> Supabase + Go backend
 
 ---
 
-## Current State (2026-04-16)
+## Current State (2026-04-20)
 
 **Milestone v0.3 — Phase 03 (Enforcement & Test Debt) ACTIVE**
 
 ### Completed
+- **Wave 6 Migration:** `apps/web-vite/src/` → `app/` (424 files). Unified `vite.config.ts` replaces `.mjs` + `vitest.config.mjs` + `tanstack-router.config.ts`. Documentation sweep (500+ markdown files) and stale file cleanup (62 files + 6 dirs).
+- **Root Test Suite Repair:** Removed stale integration tests importing non-existent `@/lib/auth` module; added missing `react-native-worklets@0.7.4` to mobile apps.
 - **Phase 01 — Inpatient Management:** Wards/beds schema, bed board UI, admission/discharge flows, backend Go tests + web server-function tests (239 passing), tenant isolation, `data_write` audit logging.
 - **Phase 02 — Document Storage & Provider Video:** `patient-documents` Supabase Storage bucket with RLS, upload/download helpers, signed URLs, `VideoCallDialog` with LiveKit, audit logging for video calls.
 - **Enterprise optimization:** Phosphor icons only (Lucide/Radix removed), vendor chunk splitting, brotli+gzip compression, TanStack versions pinned, lazy devtools, VP CLI scripts (`fmt`, `staged`, `analyze`).
@@ -139,11 +141,13 @@ cd apps/web-vite && pnpm run analyze   # bundle viz
 ```
 
 ### Test Snapshot
-- **Web unit:** 62 Vitest files (~320 tests)
+- **Web unit:** 66 Vitest files, 293 tests
+- **Root tests:** 8 files, 57 tests
 - **Web e2e:** Playwright present, minimal committed specs
-- **Backend Go:** ~62 `*_test.go` files
+- **Backend Go:** 65 `*_test.go` files
 - **Mobile Patient:** 8 test files
 - **Mobile Staff:** 10 test files
+- **Shared / Packages:** 13 test files
 
 ---
 
