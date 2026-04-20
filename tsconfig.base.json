@@ -18,6 +18,12 @@
       ],
       "@khanect/data-layer/*": [
         "./packages/data-layer/src/*"
+      ],
+      "@khanect/ui": [
+        "./packages/ui/src/index.ts"
+      ],
+      "@khanect/ui/*": [
+        "./packages/ui/src/*"
       ]
     }
   }
