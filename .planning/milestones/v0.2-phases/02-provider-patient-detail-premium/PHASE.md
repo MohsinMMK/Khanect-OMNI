@@ -158,7 +158,7 @@ Implemented via a small `useKeyboardShortcuts` hook (no new dep).
 ### 5.1 New files
 
 ```
-apps/web-vite/src/components/patient/
+apps/web-vite/app/components/patient/
 ├── workspace/
 │   ├── PatientWorkspace.tsx              # new top-level layout replacing PatientRecordPageContent
 │   ├── PatientIdentityRail.tsx           # left sticky column
@@ -194,15 +194,15 @@ apps/web-vite/src/components/patient/
 
 ### 5.2 Files to modify
 
-- `apps/web-vite/src/routes/_authenticated._provider.provider_.patients_.$id.lazy.tsx`
+- `apps/web-vite/app/routes/_authenticated._provider.provider_.patients_.$id.lazy.tsx`
   → swap `PatientRecordPageContent` for `PatientWorkspace`
-- `apps/web-vite/src/routes/_authenticated._provider.provider_.patients_.$id.tsx`
+- `apps/web-vite/app/routes/_authenticated._provider.provider_.patients_.$id.tsx`
   → add `patientMedicationsListQueryOptions` to the loader's `ensureQueryData`
-- `apps/web-vite/src/components/patient/PatientRecordPageContent.tsx`
+- `apps/web-vite/app/components/patient/PatientRecordPageContent.tsx`
   → **keep** (still imported by admin route) — do not delete; admin uses different flow
-- `apps/web-vite/src/lib/server-fns/patients.ts`
+- `apps/web-vite/app/lib/server-fns/patients.ts`
   → add 6 new mutation server fns (see §6.3)
-- `apps/web-vite/src/lib/server/patients-data.ts`
+- `apps/web-vite/app/lib/server/patients-data.ts`
   → add insert helpers for vitals, notes, diagnoses, medications; add update helper for patient
 - `packages/data-layer/src/contracts/patients.ts`
   → add `PatientMedicationSchema`, `CreatePatientVitalInputSchema`, `CreatePatientClinicalNoteInputSchema`, `CreatePatientDiagnosisInputSchema`, `CreatePatientMedicationInputSchema`, `UpdatePatientInputSchema` (already present, widen)
@@ -212,7 +212,7 @@ apps/web-vite/src/components/patient/
   → add `patientMedicationsListQueryOptions`
 - `packages/data-layer/src/runtime/types.ts`
   → extend `DataLayerRuntime.patients` with mutation methods + `listMedications`
-- `apps/web-vite/src/lib/data-layer/runtime.ts` (confirm path during exec)
+- `apps/web-vite/app/lib/data-layer/runtime.ts` (confirm path during exec)
   → implement new runtime methods calling the new server fns
 
 ### 5.3 Data flow (mutation example — Record Vital)
@@ -348,7 +348,7 @@ updatePatient: (input: UpdatePatientInput) => Promise<PatientDetail>
 
 ### 6.3 New server functions
 
-In `apps/web-vite/src/lib/server-fns/patients.ts`, add (mirroring existing `createPatientServerFn` pattern):
+In `apps/web-vite/app/lib/server-fns/patients.ts`, add (mirroring existing `createPatientServerFn` pattern):
 
 - `listPatientMedicationsServerFn` (GET) — `patient.read` authz
 - `recordPatientVitalServerFn` (POST) — `patient.write.vital` authz, audit `data_write`/`create_vital`
@@ -366,7 +366,7 @@ Each enforces:
 
 ### 6.4 Server data helpers
 
-In `apps/web-vite/src/lib/server/patients-data.ts`, add:
+In `apps/web-vite/app/lib/server/patients-data.ts`, add:
 
 - `fetchTenantPatientMedications({ tenantId, patientId })`
 - `insertTenantPatientVital({ tenantId, patientId, data, actorUserId })`
@@ -498,9 +498,9 @@ Track the checklist with GSD or simple `[x]` in this file. Execute **Track A fir
 - [ ] **A3.** Extend `DataLayerRuntime.patients` interface per §6.2.
 - [ ] **A4.** Add `patientMedicationsListQueryOptions` + `patientMedicationsKeys` to `packages/data-layer/src/patients/query-options.ts` + `query/keys.ts`.
 - [ ] **A5.** Add mutation hooks (`useRecordVitalMutation`, etc.) to `packages/data-layer/src/patients/hooks.ts` with standard `onMutate`/`onError`/`onSettled` pattern that invalidates `patientKeys.record(patientId)`.
-- [ ] **A6.** Add server data helpers (inserts + update) in `apps/web-vite/src/lib/server/patients-data.ts` per §6.4. Tests: `patients-data.test.ts` gets new cases (mock Supabase client or integration against local DB if available).
+- [ ] **A6.** Add server data helpers (inserts + update) in `apps/web-vite/app/lib/server/patients-data.ts` per §6.4. Tests: `patients-data.test.ts` gets new cases (mock Supabase client or integration against local DB if available).
 - [ ] **A7.** Add server functions per §6.3 with audit logging and authz.
-- [ ] **A8.** Wire new methods into the web runtime (`apps/web-vite/src/lib/data-layer/runtime.ts`).
+- [ ] **A8.** Wire new methods into the web runtime (`apps/web-vite/app/lib/data-layer/runtime.ts`).
 - [ ] **A9.** Verify: `pnpm --filter @khanect/web-vite run typecheck`, `pnpm --filter @khanect/data-layer run test`.
 
 ### Track B — seed data
@@ -565,7 +565,7 @@ Track the checklist with GSD or simple `[x]` in this file. Execute **Track A fir
 ```bash
 pnpm --filter @khanect/web-vite run lint
 pnpm --filter @khanect/web-vite run typecheck
-pnpm --filter @khanect/web-vite exec vitest run
+pnpm --filter @khanect/web-vite exec vp test --run
 pnpm --filter @khanect/data-layer run test
 pnpm --filter @khanect/web-vite run build
 node scripts/check-migrated-stack-validators.mjs   # no Zod in migrated stack

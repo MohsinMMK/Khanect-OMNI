@@ -17,10 +17,10 @@ Upgrade the provider patient detail page at `/provider/patients/:id` from a read
 
 ## Target
 
-- **Route:** `/provider/patients/:id` (lazy component at `apps/web-vite/src/routes/_authenticated._provider.provider_.patients_.$id.lazy.tsx`)
-- **Main component:** `apps/web-vite/src/components/patient/PatientRecordPageContent.tsx` (replaced by a new workspace)
+- **Route:** `/provider/patients/:id` (lazy component at `apps/web-vite/app/routes/_authenticated._provider.provider_.patients_.$id.lazy.tsx`)
+- **Main component:** `apps/web-vite/app/components/patient/PatientRecordPageContent.tsx` (replaced by a new workspace)
 - **Data layer:** `packages/data-layer/src/patients/` + new mutation hooks
-- **Backend:** new server functions in `apps/web-vite/src/lib/server-fns/patients.ts` + new `patient_medications` table
+- **Backend:** new server functions in `apps/web-vite/app/lib/server-fns/patients.ts` + new `patient_medications` table
 - **Seed data:** new migration for `connect@khanect.com` test patient
 
 ## Estimated effort

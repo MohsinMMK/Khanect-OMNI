@@ -63,7 +63,7 @@ A multi-tenant hospital management foundation with a fully-functional provider c
 
 - LiveKit video/voice call integration deferred
 - Actual file storage in UploadDocumentDialog deferred until Supabase Storage provisioning
-- Full-suite vitest run optimization still needed (focused patient tests are reliable)
+- Full-suite vp test --run optimization still needed (focused patient tests are reliable)
 
 ---
 

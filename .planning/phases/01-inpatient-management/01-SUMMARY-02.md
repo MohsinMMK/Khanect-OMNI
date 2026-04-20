@@ -33,15 +33,15 @@ commit: "ca5af44d8"
 - Updated `packages/data-layer/src/index.ts` exports
 
 ### 3. Server Functions (Stubs)
-- Created `apps/web-vite/src/lib/server-fns/inpatient.ts` with three `createServerFn` stubs:
+- Created `apps/web-vite/app/lib/server-fns/inpatient.ts` with three `createServerFn` stubs:
   - `admitPatientServerFn`
   - `dischargePatientServerFn`
   - `updateBedStatusServerFn`
-- Wired all three into `apps/web-vite/src/lib/data-layer/runtime.ts`
+- Wired all three into `apps/web-vite/app/lib/data-layer/runtime.ts`
 
 ### 4. Route Files
-- Created `apps/web-vite/src/routes/_authenticated._facilities.facilities_.beds.tsx`
-- Created `apps/web-vite/src/routes/_authenticated._facilities.facilities_.beds.lazy.tsx`
+- Created `apps/web-vite/app/routes/_authenticated._facilities.facilities_.beds.tsx`
+- Created `apps/web-vite/app/routes/_authenticated._facilities.facilities_.beds.lazy.tsx`
 
 ### 5. Bed Board Components
 - `BedBoardPage.tsx` — Ward-grouped responsive grid with stats header

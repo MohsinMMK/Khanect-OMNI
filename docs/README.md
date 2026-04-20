@@ -131,7 +131,7 @@ docs/
 - **2026-04-09**: Created `database/schema.md` for database documentation
 - **2026-04-09**: Created `api/endpoints.md` for complete API reference
 - **2026-04-09**: Created `troubleshooting/` consolidated troubleshooting guide
-- **2026-04-08**: Updated all path references from `apps/web/src/` to `apps/web-vite/app/`
+- **2026-04-08**: Updated all path references from `apps/web-vite/app/` to `apps/web-vite/app/`
 - **2026-04-08**: Added TanStack Router documentation to `reference/reference-map/`
 - **2026-04-08**: Created `reference/data-layer/` documentation
 - **2026-04-08**: Created `reference/server-functions/` documentation

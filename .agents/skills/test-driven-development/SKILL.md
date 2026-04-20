@@ -327,7 +327,7 @@ Extract validation for multiple fields if needed.
 ## Project-Specific Notes
 
 - **Test runners:** Use the project's actual runner — `pnpm` (not npm). Web: `pnpm nx run web:test`. Go: `cd services/backend && go test ./...`
-- **tRPC testing:** tRPC procedures need context setup (`supabase`, `userId`, `tenantId`, `role`). Check existing test files in `apps/web/src/` for caller patterns.
+- **tRPC testing:** tRPC procedures need context setup (`supabase`, `userId`, `tenantId`, `role`). Check existing test files in `apps/web-vite/app/` for caller patterns.
 - **Go conventions:** Use table-driven tests and subtests for Go backend code.
 - **RLS testing:** Multi-tenant queries go through RLS. Test with different tenant contexts to verify isolation.
 

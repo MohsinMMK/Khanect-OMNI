@@ -3,8 +3,8 @@
 - Route: `/fulfillment`
 - Route group: `_authenticated/_fulfillment`
 - Route files:
-  - `apps/web-vite/src/routes/_authenticated._fulfillment.fulfillment.tsx` (route definition + loader)
-  - `apps/web-vite/src/routes/_authenticated._fulfillment.fulfillment.lazy.tsx` (page component)
+  - `apps/web-vite/app/routes/_authenticated._fulfillment.fulfillment.tsx` (route definition + loader)
+  - `apps/web-vite/app/routes/_authenticated._fulfillment.fulfillment.lazy.tsx` (page component)
 - Layout shell: `AppShell persona="fulfillment"` via `_authenticated._fulfillment.tsx` layout route
 - Navigation source: `fulfillmentSidebarConfig` (fulfillment persona sidebar)
 
@@ -218,12 +218,12 @@ TanStack Router + TanStack Query error boundaries handle loader failures. No exp
 
 | File | Purpose |
 |------|---------|
-| `apps/web-vite/src/routes/_authenticated._fulfillment.fulfillment.tsx` | Route definition with loader |
-| `apps/web-vite/src/routes/_authenticated._fulfillment.fulfillment.lazy.tsx` | Page component |
-| `apps/web-vite/src/lib/server-fns/fulfillment.ts` | `fulfillmentBoardQueryOptions` + server fn |
-| `apps/web-vite/src/lib/server/fulfillment-data.ts` | `fetchFulfillmentBoard` Supabase queries |
+| `apps/web-vite/app/routes/_authenticated._fulfillment.fulfillment.tsx` | Route definition with loader |
+| `apps/web-vite/app/routes/_authenticated._fulfillment.fulfillment.lazy.tsx` | Page component |
+| `apps/web-vite/app/lib/server-fns/fulfillment.ts` | `fulfillmentBoardQueryOptions` + server fn |
+| `apps/web-vite/app/lib/server/fulfillment-data.ts` | `fetchFulfillmentBoard` Supabase queries |
 | `packages/data-layer/src/contracts/fulfillment.ts` | Valibot contracts + TypeScript types |
-| `apps/web-vite/src/components/icons/phosphor.tsx` | Icon system wrapper |
+| `apps/web-vite/app/components/icons/phosphor.tsx` | Icon system wrapper |
 | `@khanect/ui` | shadcn/base-nova components (Card, Badge, Button, Alert, Sheet, Empty) |
 
 ## Related Docs

@@ -13,13 +13,13 @@
 ### Task 1: Add a shared server auth context resolver
 
 **Files:**
-- Create: `apps/web/src/lib/auth/server-session-context.ts`
-- Create: `apps/web/src/lib/auth/server-session-context.test.ts`
-- Modify: `apps/web/src/lib/auth/role-capabilities.ts`
+- Create: `apps/web-vite/app/lib/auth/server-session-context.ts`
+- Create: `apps/web-vite/app/lib/auth/server-session-context.test.ts`
+- Modify: `apps/web-vite/app/lib/auth/role-capabilities.ts`
 
 **Step 1: Write the failing tests**
 
-Create `apps/web/src/lib/auth/server-session-context.test.ts` with coverage for:
+Create `apps/web-vite/app/lib/auth/server-session-context.test.ts` with coverage for:
 - unauthenticated requests return `user: null` and `profile: null`
 - authenticated users return normalized `role`, `tenantId`, and `isSuperAdmin`
 - `role_override` wins over `role` if present
@@ -50,13 +50,13 @@ it('normalizes a profile row into a shared server auth context', async () => {
 
 **Step 2: Run test to verify it fails**
 
-Run: `pnpm --filter @khanect/web exec vitest run src/lib/auth/server-session-context.test.ts`
+Run: `pnpm --filter @khanect/web-vite exec vp test --run app/lib/auth/server-session-context.test.ts`
 
 Expected: FAIL because `server-session-context.ts` does not exist yet.
 
 **Step 3: Write the minimal implementation**
 
-Create `apps/web/src/lib/auth/server-session-context.ts` around a single exported helper and shared types:
+Create `apps/web-vite/app/lib/auth/server-session-context.ts` around a single exported helper and shared types:
 
 ```ts
 export type ServerSessionContext = {
@@ -94,29 +94,29 @@ export async function resolveServerSessionContext(): Promise<ServerSessionContex
 }
 ```
 
-Extend `RoleSource` in `apps/web/src/lib/auth/role-capabilities.ts` to include `role_override?: string | null`.
+Extend `RoleSource` in `apps/web-vite/app/lib/auth/role-capabilities.ts` to include `role_override?: string | null`.
 
 **Step 4: Run test to verify it passes**
 
-Run: `pnpm --filter @khanect/web exec vitest run src/lib/auth/server-session-context.test.ts`
+Run: `pnpm --filter @khanect/web-vite exec vp test --run app/lib/auth/server-session-context.test.ts`
 
 Expected: PASS.
 
 **Step 5: Commit**
 
 ```bash
-git add apps/web/src/lib/auth/server-session-context.ts apps/web/src/lib/auth/server-session-context.test.ts apps/web/src/lib/auth/role-capabilities.ts
+git add apps/web-vite/app/lib/auth/server-session-context.ts apps/web-vite/app/lib/auth/server-session-context.test.ts apps/web-vite/app/lib/auth/role-capabilities.ts
 git commit -m "refactor(auth): add shared server session resolver"
 ```
 
 ### Task 2: Refactor server auth boundaries to use the shared resolver
 
 **Files:**
-- Modify: `apps/web/src/proxy.ts`
-- Modify: `apps/web/src/server/trpc/context.ts`
-- Modify: `apps/web/src/lib/auth/require-tenant-access.ts`
-- Modify: `apps/web/src/proxy.test.ts`
-- Create: `apps/web/src/lib/auth/require-tenant-access.test.ts`
+- Modify: `apps/web-vite/app/proxy.ts`
+- Modify: `apps/web-vite/app/server/trpc/context.ts`
+- Modify: `apps/web-vite/app/lib/auth/require-tenant-access.ts`
+- Modify: `apps/web-vite/app/proxy.test.ts`
+- Create: `apps/web-vite/app/lib/auth/require-tenant-access.test.ts`
 
 **Step 1: Write the failing tests**
 
@@ -142,7 +142,7 @@ it('uses the shared normalized role when checking tenant access', async () => {
 
 **Step 2: Run test to verify it fails**
 
-Run: `pnpm --filter @khanect/web exec vitest run src/proxy.test.ts src/lib/auth/require-tenant-access.test.ts`
+Run: `pnpm --filter @khanect/web-vite exec vp test --run app/proxy.test.ts app/lib/auth/require-tenant-access.test.ts`
 
 Expected: FAIL because the new resolver is not wired into both boundaries yet.
 
@@ -174,30 +174,30 @@ Keep request-specific concerns local:
 
 **Step 4: Run test to verify it passes**
 
-Run: `pnpm --filter @khanect/web exec vitest run src/proxy.test.ts src/lib/auth/require-tenant-access.test.ts src/server/trpc/routers/abdm.test.ts`
+Run: `pnpm --filter @khanect/web-vite exec vp test --run app/proxy.test.ts app/lib/auth/require-tenant-access.test.ts src/server/trpc/routers/abdm.test.ts`
 
 Expected: PASS.
 
 **Step 5: Commit**
 
 ```bash
-git add apps/web/src/proxy.ts apps/web/src/server/trpc/context.ts apps/web/src/lib/auth/require-tenant-access.ts apps/web/src/proxy.test.ts apps/web/src/lib/auth/require-tenant-access.test.ts
+git add apps/web-vite/app/proxy.ts apps/web-vite/app/server/trpc/context.ts apps/web-vite/app/lib/auth/require-tenant-access.ts apps/web-vite/app/proxy.test.ts apps/web-vite/app/lib/auth/require-tenant-access.test.ts
 git commit -m "refactor(auth): unify tenant resolution across server boundaries"
 ```
 
 ### Task 3: Hydrate TenantProvider from server layouts
 
 **Files:**
-- Modify: `apps/web/src/features/auth/context/TenantContext.tsx`
-- Modify: `apps/web/src/features/auth/services/clientTenantService.ts`
-- Modify: `apps/web/src/features/auth/types/auth.ts`
-- Create: `apps/web/src/features/auth/lib/get-initial-tenant-context.ts`
-- Modify: `apps/web/src/components/shared/layout/UniversalLayout.tsx`
-- Modify: `apps/web/src/app/(dashboard)/layout.tsx`
-- Modify: `apps/web/src/app/(provider)/layout.tsx`
-- Modify: `apps/web/src/app/(facilities)/layout.tsx`
-- Modify: `apps/web/src/app/(fulfillment)/layout.tsx`
-- Create: `apps/web/src/features/auth/context/TenantContext.test.tsx`
+- Modify: `apps/web-vite/app/features/auth/context/TenantContext.tsx`
+- Modify: `apps/web-vite/app/features/auth/services/clientTenantService.ts`
+- Modify: `apps/web-vite/app/features/auth/types/auth.ts`
+- Create: `apps/web-vite/app/features/auth/lib/get-initial-tenant-context.ts`
+- Modify: `apps/web-vite/app/components/shared/layout/UniversalLayout.tsx`
+- Modify: `apps/web-vite/app/app/(dashboard)/layout.tsx`
+- Modify: `apps/web-vite/app/app/(provider)/layout.tsx`
+- Modify: `apps/web-vite/app/app/(facilities)/layout.tsx`
+- Modify: `apps/web-vite/app/app/(fulfillment)/layout.tsx`
+- Create: `apps/web-vite/app/features/auth/context/TenantContext.test.tsx`
 
 **Step 1: Write the failing tests**
 
@@ -227,7 +227,7 @@ it('uses initial tenant context without fetching again on mount', async () => {
 
 **Step 2: Run test to verify it fails**
 
-Run: `pnpm --filter @khanect/web exec vitest run src/features/auth/context/TenantContext.test.tsx`
+Run: `pnpm --filter @khanect/web-vite exec vp test --run src/features/auth/context/TenantContext.test.tsx`
 
 Expected: FAIL because `TenantProvider` does not accept `initialValue` yet.
 
@@ -251,7 +251,7 @@ useEffect(() => {
 }, [initialValue, loadTenantData])
 ```
 
-Create `apps/web/src/features/auth/lib/get-initial-tenant-context.ts` to map the shared server session resolver into the client-facing tenant snapshot shape, then update `UniversalLayout` to accept and forward `initialTenantContext`:
+Create `apps/web-vite/app/features/auth/lib/get-initial-tenant-context.ts` to map the shared server session resolver into the client-facing tenant snapshot shape, then update `UniversalLayout` to accept and forward `initialTenantContext`:
 
 ```ts
 export async function getInitialTenantContext(): Promise<TenantContextRecord | null> {
@@ -296,23 +296,23 @@ Keep `clientTenantService.ts` for explicit reloads and browser-only fallback, bu
 
 **Step 4: Run test to verify it passes**
 
-Run: `pnpm --filter @khanect/web exec vitest run src/features/auth/context/TenantContext.test.tsx src/components/shared/layout/__tests__/layout-spacing.test.tsx`
+Run: `pnpm --filter @khanect/web-vite exec vp test --run src/features/auth/context/TenantContext.test.tsx src/components/shared/layout/__tests__/layout-spacing.test.tsx`
 
 Expected: PASS.
 
 **Step 5: Commit**
 
 ```bash
-git add apps/web/src/features/auth/context/TenantContext.tsx apps/web/src/features/auth/services/clientTenantService.ts apps/web/src/features/auth/types/auth.ts apps/web/src/features/auth/lib/get-initial-tenant-context.ts apps/web/src/components/shared/layout/UniversalLayout.tsx apps/web/src/app/(dashboard)/layout.tsx apps/web/src/app/(provider)/layout.tsx apps/web/src/app/(facilities)/layout.tsx apps/web/src/app/(fulfillment)/layout.tsx apps/web/src/features/auth/context/TenantContext.test.tsx
+git add apps/web-vite/app/features/auth/context/TenantContext.tsx apps/web-vite/app/features/auth/services/clientTenantService.ts apps/web-vite/app/features/auth/types/auth.ts apps/web-vite/app/features/auth/lib/get-initial-tenant-context.ts apps/web-vite/app/components/shared/layout/UniversalLayout.tsx apps/web-vite/app/app/(dashboard)/layout.tsx apps/web-vite/app/app/(provider)/layout.tsx apps/web-vite/app/app/(facilities)/layout.tsx apps/web-vite/app/app/(fulfillment)/layout.tsx apps/web-vite/app/features/auth/context/TenantContext.test.tsx
 git commit -m "refactor(auth): hydrate tenant context from server layouts"
 ```
 
 ### Task 4: Remove the dormant middleware path and add a source guard
 
 **Files:**
-- Delete: `apps/web/src/middleware/index.ts`
-- Create: `apps/web/src/test/auth-request-boundary.test.ts`
-- Modify: `apps/web/src/test/web-package-scripts.test.ts`
+- Delete: `apps/web-vite/app/middleware/index.ts`
+- Create: `apps/web-vite/app/test/auth-request-boundary.test.ts`
+- Modify: `apps/web-vite/app/test/web-package-scripts.test.ts`
 
 **Step 1: Write the failing test**
 
@@ -330,27 +330,27 @@ it('keeps proxy.ts as the only web request auth boundary', () => {
 
 **Step 2: Run test to verify it fails**
 
-Run: `pnpm --filter @khanect/web exec vitest run src/test/auth-request-boundary.test.ts`
+Run: `pnpm --filter @khanect/web-vite exec vp test --run src/test/auth-request-boundary.test.ts`
 
 Expected: FAIL because `src/middleware/index.ts` still exists.
 
 **Step 3: Write the minimal implementation**
 
-- Remove `apps/web/src/middleware/index.ts`
-- If any useful helpers are still needed, move them into a clearly named utility under `apps/web/src/lib/auth/`
+- Remove `apps/web-vite/app/middleware/index.ts`
+- If any useful helpers are still needed, move them into a clearly named utility under `apps/web-vite/app/lib/auth/`
 - Update package or source-guard tests if they enumerate entrypoints
 
 **Step 4: Run test to verify it passes**
 
-Run: `pnpm --filter @khanect/web exec vitest run src/test/auth-request-boundary.test.ts src/proxy.test.ts`
+Run: `pnpm --filter @khanect/web-vite exec vp test --run src/test/auth-request-boundary.test.ts app/proxy.test.ts`
 
 Expected: PASS.
 
 **Step 5: Commit**
 
 ```bash
-git add apps/web/src/test/auth-request-boundary.test.ts apps/web/src/test/web-package-scripts.test.ts
-git rm apps/web/src/middleware/index.ts
+git add apps/web-vite/app/test/auth-request-boundary.test.ts apps/web-vite/app/test/web-package-scripts.test.ts
+git rm apps/web-vite/app/middleware/index.ts
 git commit -m "refactor(auth): remove dormant middleware entrypoint"
 ```
 
@@ -374,9 +374,9 @@ Confirm the change set actually delivers:
 Run:
 
 ```bash
-pnpm --filter @khanect/web run typecheck
-pnpm --filter @khanect/web exec vitest run
-pnpm --filter @khanect/web run build
+pnpm --filter @khanect/web-vite run typecheck
+pnpm --filter @khanect/web-vite exec vp test --run
+pnpm --filter @khanect/web-vite run build
 ```
 
 Expected:

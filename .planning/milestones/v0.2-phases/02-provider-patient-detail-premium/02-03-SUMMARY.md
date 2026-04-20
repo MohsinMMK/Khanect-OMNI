@@ -28,14 +28,14 @@ tech-stack:
 
 key-files:
   created:
-    - apps/web-vite/src/components/patient/modals/UploadDocumentDialog.tsx
-    - apps/web-vite/src/components/patient/modals/NewAppointmentDialog.tsx
+    - apps/web-vite/app/components/patient/modals/UploadDocumentDialog.tsx
+    - apps/web-vite/app/components/patient/modals/NewAppointmentDialog.tsx
   modified:
-    - apps/web-vite/src/components/patient/workspace/PatientWorkspace.tsx
-    - apps/web-vite/src/components/patient/workspace/PatientQuickActions.tsx
-    - apps/web-vite/src/components/patient/workspace/PatientCommandPalette.tsx
-    - apps/web-vite/src/components/patient/workspace/PatientCommandPalette.test.tsx
-    - apps/web-vite/src/components/patient/workspace/PatientWorkspace.test.tsx
+    - apps/web-vite/app/components/patient/workspace/PatientWorkspace.tsx
+    - apps/web-vite/app/components/patient/workspace/PatientQuickActions.tsx
+    - apps/web-vite/app/components/patient/workspace/PatientCommandPalette.tsx
+    - apps/web-vite/app/components/patient/workspace/PatientCommandPalette.test.tsx
+    - apps/web-vite/app/components/patient/workspace/PatientWorkspace.test.tsx
 
 key-decisions:
   - "UploadDocumentDialog is metadata-only; actual file storage deferred until Supabase Storage is provisioned"
@@ -77,13 +77,13 @@ completed: 2026-04-14
 3. **Task 3:** `a318d7b5a` — `feat(02-03): Add NewAppointmentDialog and wire Upload/New Appointment into command palette`
 
 ## Files Created/Modified
-- `apps/web-vite/src/components/patient/modals/UploadDocumentDialog.tsx` — Metadata-only document upload dialog
-- `apps/web-vite/src/components/patient/modals/NewAppointmentDialog.tsx` — Appointment creation dialog with datetime-local input
-- `apps/web-vite/src/components/patient/workspace/PatientWorkspace.tsx` — Mounted dialogs, passed handlers to QuickActions and CommandPalette
-- `apps/web-vite/src/components/patient/workspace/PatientQuickActions.tsx` — Enabled upload and appointment buttons
-- `apps/web-vite/src/components/patient/workspace/PatientCommandPalette.tsx` — Added upload and appointment command items
-- `apps/web-vite/src/components/patient/workspace/PatientWorkspace.test.tsx` — Mocked new mutation hooks
-- `apps/web-vite/src/components/patient/workspace/PatientCommandPalette.test.tsx` — Passed new handler props
+- `apps/web-vite/app/components/patient/modals/UploadDocumentDialog.tsx` — Metadata-only document upload dialog
+- `apps/web-vite/app/components/patient/modals/NewAppointmentDialog.tsx` — Appointment creation dialog with datetime-local input
+- `apps/web-vite/app/components/patient/workspace/PatientWorkspace.tsx` — Mounted dialogs, passed handlers to QuickActions and CommandPalette
+- `apps/web-vite/app/components/patient/workspace/PatientQuickActions.tsx` — Enabled upload and appointment buttons
+- `apps/web-vite/app/components/patient/workspace/PatientCommandPalette.tsx` — Added upload and appointment command items
+- `apps/web-vite/app/components/patient/workspace/PatientWorkspace.test.tsx` — Mocked new mutation hooks
+- `apps/web-vite/app/components/patient/workspace/PatientCommandPalette.test.tsx` — Passed new handler props
 
 ## Decisions Made
 - UploadDocumentDialog is metadata-only; actual file storage deferred until Supabase Storage is provisioned
@@ -99,7 +99,7 @@ completed: 2026-04-14
 - **Issue:** The `Agent` subprocess failed with a connection error before committing Task 2 and Task 3 changes
 - **Fix:** Resumed manually — verified all code was already written correctly, staged and committed the remaining changes, then created the summary
 - **Files modified:** Same as Task 2 and Task 3 commits
-- **Verification:** `pnpm --filter @khanect/web-vite run typecheck` passes; `vitest run PatientWorkspace.test.tsx PatientCommandPalette.test.tsx` passes (10/10)
+- **Verification:** `pnpm --filter @khanect/web-vite run typecheck` passes; `vp test --run PatientWorkspace.test.tsx PatientCommandPalette.test.tsx` passes (10/10)
 
 ## Issues Encountered
 - Background agent for 02-03 failed mid-execution due to an LLM provider connection error. All code changes were already complete on disk; manual commit and summary creation resolved the interruption.

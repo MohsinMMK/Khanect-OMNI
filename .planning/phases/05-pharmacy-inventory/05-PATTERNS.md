@@ -8,7 +8,7 @@
 
 **Goal:** Wire the existing Encore `inventory` service into the web fulfillment UI, add a unified pharmacy fulfillment queue (prescriptions + ward requisitions), and surface low-stock / expiry alerts with quick actions.
 
-**Integration pattern:** TanStack Start server functions proxy to Encore endpoints using `fetch()` + `X-Tenant-ID` / `X-User-ID` headers (established in `apps/web-vite/src/lib/server-fns/ai.ts`). The current Supabase-only `fulfillment-data.ts` stubs are replaced or bridged.
+**Integration pattern:** TanStack Start server functions proxy to Encore endpoints using `fetch()` + `X-Tenant-ID` / `X-User-ID` headers (established in `apps/web-vite/app/lib/server-fns/ai.ts`). The current Supabase-only `fulfillment-data.ts` stubs are replaced or bridged.
 
 ---
 
@@ -27,8 +27,8 @@
 
 | File | Role | Data Flow | Existing Analog | Excerpt / Pattern | Notes |
 |------|------|-----------|-----------------|-------------------|-------|
-| `apps/web-vite/src/lib/server/fulfillment-data.ts` | Server-only data helpers | Bridge Supabase → Encore proxy | Itself (current stubs) | `export async function fetchFulfillmentInventory(...)` currently calls `supabase.from("inventory_items")...` | Replace internals with `fetch()` to `ENCORE_API_URL` or keep as thin mapper. Reuse `pageInfo()` helper. |
-| `apps/web-vite/src/lib/server-fns/fulfillment.ts` | TanStack Start server functions + query options | Read — proxies to Encore | `apps/web-vite/src/lib/server-fns/ai.ts` | ```ts
+| `apps/web-vite/app/lib/server/fulfillment-data.ts` | Server-only data helpers | Bridge Supabase → Encore proxy | Itself (current stubs) | `export async function fetchFulfillmentInventory(...)` currently calls `supabase.from("inventory_items")...` | Replace internals with `fetch()` to `ENCORE_API_URL` or keep as thin mapper. Reuse `pageInfo()` helper. |
+| `apps/web-vite/app/lib/server-fns/fulfillment.ts` | TanStack Start server functions + query options | Read — proxies to Encore | `apps/web-vite/app/lib/server-fns/ai.ts` | ```ts
 const ENCORE_API_URL = process.env.ENCORE_API_URL || "http://localhost:4000";
 export const listFulfillmentInventoryServerFn = createServerFn({ method: "GET" })
   .middleware([jwtInterceptorMiddleware, tenantFunctionMiddleware])
@@ -41,7 +41,7 @@ export const listFulfillmentInventoryServerFn = createServerFn({ method: "GET" }
     ...
   });
 ``` | Extend with `adjustStockServerFn`, `listExpiringItemsServerFn`, `acknowledgeAlertServerFn`, and queue CRUD server functions. |
-| `apps/web-vite/src/lib/server-fns/inpatient.ts` | Mutation server function pattern | Write — audit + auth | Same file | ```ts
+| `apps/web-vite/app/lib/server-fns/inpatient.ts` | Mutation server function pattern | Write — audit + auth | Same file | ```ts
 export const admitPatientServerFn = createServerFn({ method: "POST" })
   .middleware([jwtInterceptorMiddleware, tenantFunctionMiddleware, createAuthorizationMiddleware(...)])
   .inputValidator(...)
@@ -52,43 +52,43 @@ export const admitPatientServerFn = createServerFn({ method: "POST" })
 
 | File | Role | Data Flow | Existing Analog | Excerpt / Pattern | Notes |
 |------|------|-----------|-----------------|-------------------|-------|
-| `apps/web-vite/src/routes/_authenticated._fulfillment.queue.lazy.tsx` | Route component | Read — fulfillment queue | Itself (already exists) | `const { data: queueResult } = useSuspenseQuery(fulfillmentQueueQueryOptions(webRuntime, tenantId));` | Add `prescription` vs `requisition` badges. Use `TYPE_LABELS` and `typeIconBg` pattern. Add queue sorting: `stat` first, then `urgent`, then `routine`; within priority, oldest first. |
-| `apps/web-vite/src/routes/_authenticated._fulfillment.alerts.lazy.tsx` | Route component | Read — alerts | Itself (already exists) | ```tsx
+| `apps/web-vite/app/routes/_authenticated._fulfillment.queue.lazy.tsx` | Route component | Read — fulfillment queue | Itself (already exists) | `const { data: queueResult } = useSuspenseQuery(fulfillmentQueueQueryOptions(webRuntime, tenantId));` | Add `prescription` vs `requisition` badges. Use `TYPE_LABELS` and `typeIconBg` pattern. Add queue sorting: `stat` first, then `urgent`, then `routine`; within priority, oldest first. |
+| `apps/web-vite/app/routes/_authenticated._fulfillment.alerts.lazy.tsx` | Route component | Read — alerts | Itself (already exists) | ```tsx
 <div className="flex items-center justify-between py-3 px-4 rounded-lg border hover:bg-muted/50 transition-colors">
   ...
   <Badge>...</Badge>
 </div>
 ``` | Replace flat list with actionable alert cards: **"Adjust stock"** primary button + **"Acknowledge"** secondary button. Use color contract from UI-SPEC: `low_stock` = warning, `expiring_soon` = info, `expired` = destructive. |
-| `apps/web-vite/src/routes/_authenticated._fulfillment.inventory.lazy.tsx` | Route component | Read — inventory | Itself | Currently just renders `<FulfillmentInventoryTable />`. | No change needed; table component owns enhancements. |
-| **NEW** `apps/web-vite/src/routes/_authenticated._fulfillment.requisitions.lazy.tsx` | Route component | Write → queue | `apps/web-vite/src/routes/_authenticated._fulfillment.queue.lazy.tsx` (layout + stat tiles) + `apps/web-vite/src/components/patient/modals/PrescribeMedicationDialog.tsx` (form dialog pattern) | Use `useForm` from `@tanstack/react-form` with card layout (`gap-4`). CTA copy: **"Request medication"**. | Form fields: Ward & Bed selector, item search (name + SKU), quantity, urgency (Routine / Urgent / STAT), notes. Submit calls new queue creation server function. |
+| `apps/web-vite/app/routes/_authenticated._fulfillment.inventory.lazy.tsx` | Route component | Read — inventory | Itself | Currently just renders `<FulfillmentInventoryTable />`. | No change needed; table component owns enhancements. |
+| **NEW** `apps/web-vite/app/routes/_authenticated._fulfillment.requisitions.lazy.tsx` | Route component | Write → queue | `apps/web-vite/app/routes/_authenticated._fulfillment.queue.lazy.tsx` (layout + stat tiles) + `apps/web-vite/app/components/patient/modals/PrescribeMedicationDialog.tsx` (form dialog pattern) | Use `useForm` from `@tanstack/react-form` with card layout (`gap-4`). CTA copy: **"Request medication"**. | Form fields: Ward & Bed selector, item search (name + SKU), quantity, urgency (Routine / Urgent / STAT), notes. Submit calls new queue creation server function. |
 
 ### Web — Components
 
 | File | Role | Data Flow | Existing Analog | Excerpt / Pattern | Notes |
 |------|------|-----------|-----------------|-------------------|-------|
-| `apps/web-vite/src/components/tables/fulfillment-inventory-table.tsx` | Table + mobile cards | Read — inventory | Itself (already exists) | ```tsx
+| `apps/web-vite/app/components/tables/fulfillment-inventory-table.tsx` | Table + mobile cards | Read — inventory | Itself (already exists) | ```tsx
 function stockTone(item: InventoryItem) {
   return isLowStock(item) ? "bg-warning/15 text-warning" : "bg-success/15 text-success";
 }
 ``` | Enhance with:<br>1. Expiry column + badges (`expiring_soon`, `expired`)<br>2. Low-stock row accents (`border-l-4 border-l-warning`)<br>3. **"Adjust stock"** dialog trigger per row<br>4. Update `InventoryItem` type usage to include `expiry_date`, `reorder_point`, `reorder_quantity`. |
-| **NEW** `apps/web-vite/src/components/fulfillment/AdjustStockDialog.tsx` | Dialog component | Write — adjust stock | `apps/web-vite/src/components/patient/modals/PrescribeMedicationDialog.tsx` | ```tsx
+| **NEW** `apps/web-vite/app/components/fulfillment/AdjustStockDialog.tsx` | Dialog component | Write — adjust stock | `apps/web-vite/app/components/patient/modals/PrescribeMedicationDialog.tsx` | ```tsx
 <Dialog open={open} onOpenChange={onOpenChange}>
   <DialogContent className="sm:max-w-md">
     ...
   </DialogContent>
 </Dialog>
 ``` | Compact dialog (not sheet). Fields: current qty (read-only), new qty, reason dropdown (`restock`, `damaged`, `expired`, `correction`), notes. Uses `useMutation` with `toast.success`. |
-| **NEW** `apps/web-vite/src/components/fulfillment/QueueTypeBadge.tsx` | Presentational badge | — | Existing `StatusBadge` / `PriorityBadge` in queue route | ```tsx
+| **NEW** `apps/web-vite/app/components/fulfillment/QueueTypeBadge.tsx` | Presentational badge | — | Existing `StatusBadge` / `PriorityBadge` in queue route | ```tsx
 function QueueTypeBadge({ type }: { type: "prescription" | "requisition" }) {
   if (type === "prescription") return <Badge className="bg-primary/10 text-primary">Prescription</Badge>;
   return <Badge variant="secondary">Requisition</Badge>;
 }
 ``` | Extracted from queue route to keep it clean. |
-| `apps/web-vite/src/components/shell/fulfillment-sidebar-config.ts` | Sidebar navigation config | — | Itself | ```ts
+| `apps/web-vite/app/components/shell/fulfillment-sidebar-config.ts` | Sidebar navigation config | — | Itself | ```ts
 { to: "/queue", label: "Queue", icon: FileText, activeIcon: FileText },
 { to: "/inventory", label: "Inventory", icon: FolderOpen, activeIcon: FolderOpen },
 ``` | Insert `{ to: "/requisitions", label: "Ward Requisitions", icon: ClipboardText, activeIcon: ClipboardText }` between Queue and Inventory (or after Queue). |
-| `apps/web-vite/src/components/patient/modals/PrescribeMedicationDialog.tsx` | Modal form | Write → prescription + auto-queue | Itself | ```tsx
+| `apps/web-vite/app/components/patient/modals/PrescribeMedicationDialog.tsx` | Modal form | Write → prescription + auto-queue | Itself | ```tsx
 mutation.mutate(..., {
   onSuccess: () => { toast.success("Medication prescribed"); ... }
 });
@@ -132,7 +132,7 @@ export function useFulfillmentInventoryQuery(runtime, tenantId, input) {
 
 **Pattern:** `createServerFn` → `fetch(ENCORE_API_URL + "/inventory")` with tenant headers.
 
-**Concrete excerpt from `apps/web-vite/src/lib/server-fns/ai.ts`:**
+**Concrete excerpt from `apps/web-vite/app/lib/server-fns/ai.ts`:**
 ```ts
 const ENCORE_API_URL = process.env.ENCORE_API_URL || "http://localhost:4000";
 
@@ -194,7 +194,7 @@ const form = useForm({
 });
 ```
 
-**Route file:** `apps/web-vite/src/routes/_authenticated._fulfillment.requisitions.lazy.tsx`
+**Route file:** `apps/web-vite/app/routes/_authenticated._fulfillment.requisitions.lazy.tsx`
 - Use `createLazyFileRoute("/_authenticated/_fulfillment/requisitions")`.
 - Page layout: header + stats strip (optional) + form card.
 - Urgency selector: `NativeSelect` or segmented `Button` group with values `routine`, `urgent`, `stat`.
@@ -205,7 +205,7 @@ const form = useForm({
 
 **Pattern:** Unified list with filter pills + left-border priority accents.
 
-**Closest analog:** `apps/web-vite/src/routes/_authenticated._fulfillment.queue.lazy.tsx`
+**Closest analog:** `apps/web-vite/app/routes/_authenticated._fulfillment.queue.lazy.tsx`
 
 **Concrete excerpts:**
 ```tsx
@@ -244,7 +244,7 @@ const sortedItems = [...items].sort((a, b) => {
 
 **Pattern:** Inline badges + conditional row styling inside `@tanstack/react-table`.
 
-**Closest analog:** `apps/web-vite/src/components/tables/fulfillment-inventory-table.tsx`
+**Closest analog:** `apps/web-vite/app/components/tables/fulfillment-inventory-table.tsx`
 
 **Concrete badge pattern to add:**
 ```tsx
@@ -265,7 +265,7 @@ function expiryBadge(item: InventoryItem) {
 
 **Pattern:** Stat tiles + actionable card list.
 
-**Closest analog:** `apps/web-vite/src/routes/_authenticated._fulfillment.alerts.lazy.tsx`
+**Closest analog:** `apps/web-vite/app/routes/_authenticated._fulfillment.alerts.lazy.tsx`
 
 **Concrete excerpt from existing alerts page:**
 ```tsx
@@ -293,7 +293,7 @@ function expiryBadge(item: InventoryItem) {
 
 **Pattern:** Compact `Dialog` with `useForm` + `useMutation`.
 
-**Closest analog:** `apps/web-vite/src/components/patient/modals/PrescribeMedicationDialog.tsx`
+**Closest analog:** `apps/web-vite/app/components/patient/modals/PrescribeMedicationDialog.tsx`
 
 **Concrete pattern:**
 ```tsx
@@ -371,7 +371,7 @@ function expiryBadge(item: InventoryItem) {
           └────────────────┴────────────────┴─────────────────┘
                               │
                     TanStack Start Server Functions
-                    (apps/web-vite/src/lib/server-fns/fulfillment.ts)
+                    (apps/web-vite/app/lib/server-fns/fulfillment.ts)
                               │
           ┌───────────────────┼───────────────────┐
           │                   │                   │

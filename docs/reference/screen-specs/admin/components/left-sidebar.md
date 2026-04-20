@@ -10,11 +10,11 @@ The admin left sidebar is the current operational navigation shell for admin pag
 
 ## Verified Against
 
-- `apps/web/src/components/shared/layout/Sidebar.tsx`
-- `apps/web/src/components/shared/layout/ProviderSidebar.tsx`
-- `apps/web/src/components/shared/layout/FacilitiesSidebar.tsx`
-- `apps/web/src/components/shared/layout/FulfillmentSidebar.tsx`
-- `apps/web/src/components/shared/layout/sidebar-config.ts`
+- `apps/web-vite/app/components/shared/layout/Sidebar.tsx`
+- `apps/web-vite/app/components/shared/layout/ProviderSidebar.tsx`
+- `apps/web-vite/app/components/shared/layout/FacilitiesSidebar.tsx`
+- `apps/web-vite/app/components/shared/layout/FulfillmentSidebar.tsx`
+- `apps/web-vite/app/components/shared/layout/sidebar-config.ts`
 
 ## Current Structure
 

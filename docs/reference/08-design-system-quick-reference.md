@@ -12,7 +12,7 @@
 | Default accent preset | `emerald` |
 | Runtime theme presets | `emerald`, `sky`, `teal` |
 | Main shell | `UniversalLayout` for admin, provider, facilities, fulfillment |
-| Platform shell | `apps/web-vite/src/routes/_platform.platform.lazy.tsx` |
+| Platform shell | `apps/web-vite/app/routes/_platform.platform.lazy.tsx` |
 | Spacing rule | `gap-*`, not `space-x/y-*` |
 | Icons | `@/components/icons/phosphor` |
 | CSS theme model | shared semantic CSS variables in `packages/ui/src/styles/globals.css` |
@@ -74,7 +74,7 @@ import { UniversalLayout } from '@/components/shared/layout'
 </UniversalLayout>
 ```
 
-Platform routes are the exception and use the `_platform` route group in `apps/web-vite/src/routes/`.
+Platform routes are the exception and use the `_platform` route group in `apps/web-vite/app/routes/`.
 
 ## Preferred Patterns
 
@@ -113,10 +113,10 @@ pnpm --filter @khanect/web-vite run build
 | Type | Location |
 | --- | --- |
 | Theme tokens | `packages/ui/src/styles/globals.css` |
-| App-specific utilities | `apps/web-vite/src/globals.css` |
+| App-specific utilities | `apps/web-vite/app/globals.css` |
 | Shell map | `docs/reference/reference-map/layout-and-shell.md` |
 | UI primitives | `packages/ui/src/components/` |
-| Icons | `apps/web-vite/src/components/icons/phosphor.tsx` |
+| Icons | `apps/web-vite/app/components/icons/phosphor.tsx` |
 | shadcn registry config | `apps/web-vite/components.json` and `packages/ui/components.json` |
 
 ## Common Mistakes
@@ -138,7 +138,7 @@ pnpm --filter @khanect/web-vite run build
 
 ## CI Guardrail
 
-The shared preset contract lives in `packages/ui/src/styles/globals.css`; app-specific semantic tokens are extended in `apps/web-vite/src/globals.css`.
+The shared preset contract lives in `packages/ui/src/styles/globals.css`; app-specific semantic tokens are extended in `apps/web-vite/app/globals.css`.
 
 ## Resources
 

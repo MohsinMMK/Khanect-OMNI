@@ -10,7 +10,7 @@
  * @module tests/integration/auth-flow
  */
 
-import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vite-plus/test';
 import type { Session } from '@supabase/supabase-js';
 import {
   createMockSession,

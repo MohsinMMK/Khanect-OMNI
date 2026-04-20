@@ -11,7 +11,7 @@ requires:
 provides:
   - Zero skipped tests in UploadDocumentDialog.test.tsx
   - Synchronous FileReader mock via direct helper mock
-  - Environment variable loading in vitest.config.mjs for server-only Supabase tests
+  - Environment variable loading in vite.config.ts for server-only Supabase tests
   - Stable full suite execution: 62 test files, 276 tests passing
   - Reduced flaky custom-Select interactions in StatisticsReportsDashboard.test.tsx
 
@@ -23,19 +23,19 @@ tech-stack:
   added: []
   patterns:
     - "Use fireEvent.change instead of user.type for datetime-local and heavy form inputs to cut test time"
-    - "Load root .env.local in vitest.config.mjs so server-only modules get VITE_SUPABASE_URL"
+    - "Load root .env.local in vite.config.ts so server-only modules get VITE_SUPABASE_URL"
     - "Mock testable helpers directly rather than global APIs when JSDOM/happy-dom support is limited"
 
 key-files:
   created: []
   modified:
-    - apps/web-vite/vitest.config.mjs
-    - apps/web-vite/src/components/patient/modals/UploadDocumentDialog.test.tsx
-    - apps/web-vite/src/components/patient/modals/PrescribeMedicationDialog.test.tsx
-    - apps/web-vite/src/components/patient/modals/RecordVitalsDialog.test.tsx
-    - apps/web-vite/src/components/patient/modals/EditPatientDialog.test.tsx
-    - apps/web-vite/src/components/patient/modals/NewAppointmentDialog.test.tsx
-    - apps/web-vite/src/components/statistics/StatisticsReportsDashboard.test.tsx
+    - apps/web-vite/vite.config.ts
+    - apps/web-vite/app/components/patient/modals/UploadDocumentDialog.test.tsx
+    - apps/web-vite/app/components/patient/modals/PrescribeMedicationDialog.test.tsx
+    - apps/web-vite/app/components/patient/modals/RecordVitalsDialog.test.tsx
+    - apps/web-vite/app/components/patient/modals/EditPatientDialog.test.tsx
+    - apps/web-vite/app/components/patient/modals/NewAppointmentDialog.test.tsx
+    - apps/web-vite/app/components/statistics/StatisticsReportsDashboard.test.tsx
 
 key-decisions:
   - "Runtime target of <90s was not achievable without isolate: false, which broke module mocks; we kept isolation ON and documented actual runtime (~301s)"
@@ -55,7 +55,7 @@ completed: 2026-04-16
 
 ## What Changed
 
-1. **vitest.config.mjs**
+1. **vite.config.ts**
    - Added `loadEnv` from Vite to load `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` from the root `.env.local`.
    - Prevents `Supabase configuration missing` errors in server-only tests that instantiate `createSupabaseServerClient`.
 

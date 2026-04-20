@@ -24,8 +24,8 @@
 Run:
 
 ```bash
-Get-ChildItem -Recurse 'apps/web/src/app' -Filter page.tsx | Select-Object FullName
-Get-ChildItem 'apps/web/src/features' -Directory | Select-Object Name
+Get-ChildItem -Recurse 'apps/web-vite/app/app' -Filter page.tsx | Select-Object FullName
+Get-ChildItem 'apps/web-vite/app/features' -Directory | Select-Object Name
 ```
 
 Expected:
@@ -105,7 +105,7 @@ Required sections:
 **Step 3: Rewrite `docs/reference/INDEX.md` as a compact verified cheat sheet**
 
 Required sections:
-- current layout constants from `apps/web/src/app/globals.css` and `UniversalLayout.tsx`
+- current layout constants from `apps/web-vite/app/app/globals.css` and `UniversalLayout.tsx`
 - semantic token rules
 - current shell files
 - quick navigation matrix to `reference-map/` and `screen-specs/`
@@ -141,7 +141,7 @@ git commit -m "docs(reference): refresh entry docs for live frontend map"
 Run:
 
 ```bash
-Get-ChildItem -Recurse 'apps/web/src/app' -Filter page.tsx | Select-Object FullName
+Get-ChildItem -Recurse 'apps/web-vite/app/app' -Filter page.tsx | Select-Object FullName
 Get-ChildItem -Recurse 'docs/reference/screen-specs' -File -Filter *.md | Select-Object FullName
 ```
 
@@ -210,8 +210,8 @@ git commit -m "docs(reference): rebuild screen specs index around personas"
 Run:
 
 ```bash
-rg -n "@/features|UniversalLayout" apps/web/src/app/(dashboard) -g "page.tsx"
-Get-Content -Raw 'apps/web/src/components/shared/layout/sidebar-config.ts'
+rg -n "@/features|UniversalLayout" apps/web-vite/app/app/(dashboard) -g "page.tsx"
+Get-Content -Raw 'apps/web-vite/app/components/shared/layout/sidebar-config.ts'
 ```
 
 Expected:
@@ -245,8 +245,8 @@ Seed structure:
 # Compliance Screen
 
 - Route: `/compliance`
-- Wrapper: `apps/web/src/app/(dashboard)/compliance/page.tsx`
-- Primary component: `apps/web/src/features/compliance/components/ComplianceDashboard.tsx`
+- Wrapper: `apps/web-vite/app/app/(dashboard)/compliance/page.tsx`
+- Primary component: `apps/web-vite/app/features/compliance/components/ComplianceDashboard.tsx`
 - Shell note: currently wraps `UniversalLayout` in the page file itself
 ```
 
@@ -299,7 +299,7 @@ git commit -m "docs(reference): refresh admin screen coverage"
 Run:
 
 ```bash
-rg -n "@/features|UniversalLayout" apps/web/src/app/(provider) apps/web/src/app/(facilities) apps/web/src/app/(fulfillment) -g "page.tsx"
+rg -n "@/features|UniversalLayout" apps/web-vite/app/app/(provider) apps/web-vite/app/app/(facilities) apps/web-vite/app/app/(fulfillment) -g "page.tsx"
 ```
 
 Expected:
@@ -371,8 +371,8 @@ git commit -m "docs(reference): complete provider facilities and fulfillment cov
 Run:
 
 ```bash
-Get-Content -Raw 'apps/web/src/app/(platform)/layout.tsx'
-rg -n "@/features/platform-admin/pages" apps/web/src/app/(platform) -g "page.tsx"
+Get-Content -Raw 'apps/web-vite/app/app/(platform)/layout.tsx'
+rg -n "@/features/platform-admin/pages" apps/web-vite/app/app/(platform) -g "page.tsx"
 ```
 
 Expected:
@@ -449,12 +449,12 @@ Expected:
 **Step 2: Add source-of-truth anchors**
 
 Each updated file should link to relevant live code, for example:
-- `apps/web/src/app/globals.css`
-- `apps/web/src/app/layout.tsx`
-- `apps/web/src/components/shared/layout/UniversalLayout.tsx`
-- `apps/web/src/components/shared/layout/sidebar-config.ts`
-- `apps/web/src/features/settings/hooks/useColorTheme.ts`
-- `apps/web/src/features/settings/hooks/useColorTheme.test.ts`
+- `apps/web-vite/app/app/globals.css`
+- `apps/web-vite/app/app/layout.tsx`
+- `apps/web-vite/app/components/shared/layout/UniversalLayout.tsx`
+- `apps/web-vite/app/components/shared/layout/sidebar-config.ts`
+- `apps/web-vite/app/features/settings/hooks/useColorTheme.ts`
+- `apps/web-vite/app/features/settings/hooks/useColorTheme.test.ts`
 
 **Step 3: Remove unverifiable claims**
 
@@ -548,7 +548,7 @@ git commit -m "docs(reference): organize mobile ux references"
 Run:
 
 ```bash
-Get-ChildItem -Recurse 'apps/web/src/app' -Filter page.tsx | Select-Object FullName
+Get-ChildItem -Recurse 'apps/web-vite/app/app' -Filter page.tsx | Select-Object FullName
 Get-ChildItem -Recurse 'docs/reference/screen-specs' -File -Filter *.md | Select-Object FullName
 ```
 

@@ -12,11 +12,11 @@ This folder is not the primary source of truth for the web frontend. It exists s
 - `apps/mobile-patient/app.json`
 - `apps/mobile-patient/src/app/`
 - `apps/mobile-patient/tailwind.config.js`
-- `apps/mobile-patient/src/lib/auth/token-storage.ts`
+- `apps/mobile-patient/app/lib/auth/token-storage.ts`
 - `apps/mobile-staff/app.json`
 - `apps/mobile-staff/src/app/`
 - `apps/mobile-staff/tailwind.config.js`
-- `apps/mobile-staff/src/lib/auth/token-storage.ts`
+- `apps/mobile-staff/app/lib/auth/token-storage.ts`
 
 ## Current Mobile Shape
 
@@ -27,7 +27,7 @@ This folder is not the primary source of truth for the web frontend. It exists s
 
 ## Important Boundary
 
-- These mobile apps do not currently share the web semantic token contract from `apps/web/src/app/globals.css`.
+- These mobile apps do not currently share the web semantic token contract from `apps/web-vite/app/app/globals.css`.
 - Both mobile apps still define their own NativeWind color palette in `tailwind.config.js`.
 - Use this folder as a repo-grounded mobile note set, not as a generic healthcare design handbook.
 

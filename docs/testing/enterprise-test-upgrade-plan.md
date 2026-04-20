@@ -114,7 +114,7 @@ apps/web-vite/
 
 **Key Files:**
 ```
-apps/web-vite/src/components/patient/
+apps/web-vite/app/components/patient/
 ├── PatientCard.test.tsx (3 tests)
 ├── PatientDataTable.test.tsx (5 tests)
 ├── PatientDetailHeader.test.tsx (2 tests)
@@ -144,7 +144,7 @@ apps/web-vite/src/components/patient/
 
 **Key Files:**
 ```
-apps/web-vite/src/components/billing/
+apps/web-vite/app/components/billing/
 ├── BillingTable.test.tsx (5 tests)
 ├── ExpandableInvoiceRow.test.tsx (3 tests)
 ├── PaymentSheet.test.tsx (7 tests)

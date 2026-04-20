@@ -2,7 +2,7 @@
 
 - Route: `/ai-assistant`
 - Route group: `_authenticated._admin`
-- Wrapper file: `apps/web-vite/src/routes/_authenticated._admin.ai-assistant.lazy.tsx`
+- Wrapper file: `apps/web-vite/app/routes/_authenticated._admin.ai-assistant.lazy.tsx`
 - Primary screen entry: same file; inline chat UI
 - Layout shell: page wraps `AdminSidebar` shell directly
 
@@ -12,8 +12,8 @@ Admin chat surface for the hospital assistant workflow backed by `/api/ai/chat`.
 
 ## Key Dependencies
 
-- `apps/web-vite/src/lib/server-fns/ai-chat.ts`
-- `apps/web-vite/src/components/shell/AdminSidebar.tsx`
+- `apps/web-vite/app/lib/server-fns/ai-chat.ts`
+- `apps/web-vite/app/components/shell/AdminSidebar.tsx`
 - `@khanect/ui/components/button`
 - `@khanect/ui/components/input`
 - `@khanect/ui/components/scroll-area`

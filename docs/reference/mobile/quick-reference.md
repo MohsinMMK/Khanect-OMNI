@@ -6,8 +6,8 @@
 - `apps/mobile-staff/src/app/(tabs)/_layout.tsx`
 - `apps/mobile-patient/tailwind.config.js`
 - `apps/mobile-staff/tailwind.config.js`
-- `apps/mobile-patient/src/lib/auth/token-storage.ts`
-- `apps/mobile-staff/src/lib/auth/token-storage.ts`
+- `apps/mobile-patient/app/lib/auth/token-storage.ts`
+- `apps/mobile-staff/app/lib/auth/token-storage.ts`
 
 ## Current Mobile Facts
 
@@ -29,7 +29,7 @@
 
 - both apps use NativeWind via `tailwind.config.js`
 - both apps currently define a local `primary` blue palette and `gray` palette in Tailwind config
-- both apps use `expo-secure-store` for token persistence through `src/lib/auth/token-storage.ts`
+- both apps use `expo-secure-store` for token persistence through `app/lib/auth/token-storage.ts`
 - both apps include token expiry and refresh checks in their auth storage helpers
 
 ## Documentation Rules

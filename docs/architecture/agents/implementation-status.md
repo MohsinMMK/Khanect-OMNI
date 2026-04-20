@@ -84,8 +84,8 @@
 
 - `config/openfga/authorization-model.fga`
 - `config/openfga/lifecycle.json`
-- `apps/web/src/lib/auth/openfga.ts`
-- `apps/web/src/lib/auth/role-capabilities.ts`
+- `apps/web-vite/app/lib/auth/openfga.ts`
+- `apps/web-vite/app/lib/auth/role-capabilities.ts`
 - `services/backend/auth/`
 - `services/backend/tenant/`
 - `services/backend/rbac/`
@@ -95,8 +95,8 @@
 - `services/backend/observability/auth/metrics.go`
 - `services/backend/observability/auth/alerts.go`
 - `services/backend/observability/auth/logging.go`
-- `apps/web/src/lib/observability/api-telemetry.ts`
-- `apps/web/src/lib/errors/`
+- `apps/web-vite/app/lib/observability/api-telemetry.ts`
+- `apps/web-vite/app/lib/errors/`
 
 ## Remaining planned work
 

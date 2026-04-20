@@ -2,7 +2,7 @@ import { defineEventHandler } from "h3";
 import {
   buildRuntimeConfigFromEnv,
   type RuntimeConfig,
-} from "../../../src/lib/config/runtime-shared";
+} from "../../../app/lib/config/runtime-shared";
 
 export default defineEventHandler((event): RuntimeConfig => {
   /**

@@ -15,7 +15,7 @@
     "dev:mobile-patient": "nx run mobile-patient:dev",
     "dev:mobile-staff": "nx run mobile-staff:dev",
     "build:nx": "nx run-many -t build --all --exclude=backend",
-    "build:web-vite:vp": "pnpm --dir apps/web-vite exec tsc --noEmit && pnpm --dir apps/web-vite exec vp build --configLoader native --config vite.config.mjs",
+    "build:web-vite:vp": "vp run -r --filter @khanect/web-vite build",
     "preflight:release": "node scripts/preflight-release-readiness.mjs --surface=all --mode=report",
     "preflight:release:strict": "node scripts/preflight-release-readiness.mjs --surface=all --mode=strict",
     "lint": "vp run -r lint",
@@ -24,7 +24,7 @@
     "verify:k8s-overlays": "node scripts/verify-k8s-overlays.cjs",
     "typecheck": "vp run -r typecheck",
     "test": "vp test",
-    "test:web-vite:vp": "pnpm --dir apps/web-vite exec vp test --configLoader native --run --config vitest.config.mjs",
+    "test:web-vite:vp": "vp run -r --filter @khanect/web-vite test:run",
     "test:run": "vp test --run",
     "test:coverage": "vp test --run --coverage",
     "check": "vp run -r check"
@@ -39,8 +39,7 @@
     "playwright": "^1.58.2",
     "typescript": "^6.0.2",
     "typescript-eslint": "^8.58.2",
-    "vite-plus": "^0.1.16",
-    "vitest": "^4.1.3"
+    "vite-plus": "^0.1.16"
   },
   "ignoreScripts": [
     "sharp",

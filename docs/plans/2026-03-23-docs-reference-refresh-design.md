@@ -177,18 +177,18 @@ The refreshed docs should make these boundaries explicit:
 
 These files anchor the refresh:
 
-- `apps/web/src/app/layout.tsx`
-- `apps/web/src/app/(dashboard)/layout.tsx`
-- `apps/web/src/app/(provider)/layout.tsx`
-- `apps/web/src/app/(facilities)/layout.tsx`
-- `apps/web/src/app/(fulfillment)/layout.tsx`
-- `apps/web/src/app/(platform)/layout.tsx`
-- `apps/web/src/app/**/page.tsx`
-- `apps/web/src/components/shared/layout/UniversalLayout.tsx`
-- `apps/web/src/components/shared/layout/RightSidebarDrawer.tsx`
-- `apps/web/src/components/shared/layout/sidebar-config.ts`
-- `apps/web/src/app/globals.css`
-- `apps/web/src/features/**`
+- `apps/web-vite/app/app/layout.tsx`
+- `apps/web-vite/app/app/(dashboard)/layout.tsx`
+- `apps/web-vite/app/app/(provider)/layout.tsx`
+- `apps/web-vite/app/app/(facilities)/layout.tsx`
+- `apps/web-vite/app/app/(fulfillment)/layout.tsx`
+- `apps/web-vite/app/app/(platform)/layout.tsx`
+- `apps/web-vite/app/app/**/page.tsx`
+- `apps/web-vite/app/components/shared/layout/UniversalLayout.tsx`
+- `apps/web-vite/app/components/shared/layout/RightSidebarDrawer.tsx`
+- `apps/web-vite/app/components/shared/layout/sidebar-config.ts`
+- `apps/web-vite/app/app/globals.css`
+- `apps/web-vite/app/features/**`
 
 ## Key Drift To Correct
 
@@ -210,8 +210,8 @@ After the refresh:
 
 ## Verification Strategy
 
-- compare route coverage against `apps/web/src/app`
-- compare feature coverage against `apps/web/src/features`
+- compare route coverage against `apps/web-vite/app/app`
+- compare feature coverage against `apps/web-vite/app/features`
 - scan for stale references to removed or inactive structures
 - run `git diff --check -- docs/reference docs/plans`
 

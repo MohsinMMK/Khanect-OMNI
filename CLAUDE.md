@@ -27,7 +27,7 @@ Client (web/mobile) -> Server Functions -> Supabase + Go backend
                         \-> /api/ai/* endpoints on Go agent service
 ```
 
-- **Web:** TanStack Start + Vite+ (`vp`) + React 19. `vite` is aliased to `@voidzero-dev/vite-plus-core` via pnpm overrides. **Always run Vite+ tools through `vp`** from `apps/web-vite/`. `__root.tsx` renders the full HTML shell with `<HeadContent />` and `<Scripts />`. `src/client.tsx` hydrates `document` via `StartClient`.
+- **Web:** TanStack Start + Vite+ (`vp`) + React 19. `vite` is aliased to `@voidzero-dev/vite-plus-core` via pnpm overrides. **Always run Vite+ tools through `vp`** from `apps/web-vite/`. `__root.tsx` renders the full HTML shell with `<HeadContent />` and `<Scripts />`. `app/client.tsx` hydrates `document` via `StartClient`.
 - **Mobile:** Expo 55 / React Native — patient + staff apps.
 - **Backend:** Go modular monolith with Encore.go. Services: `auth`, `tenant`, `rbac`, `patients`, `appointments`, `billing`, `inventory`, `reports`, `abdm`, `jobs`, `security`, `observability`, `agent`, `inpatient`, `mobile`.
 - **AI:** Go `agent` service using Genkit v1.4.0, LiveKit voice gateway (`server-sdk-go/v2`).

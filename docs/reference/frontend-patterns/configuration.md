@@ -2,9 +2,9 @@
 
 ## Verified Against
 
-- `apps/web/src/config/index.ts`
-- `apps/web/src/lib/config/env.ts`
-- `apps/web/src/components/config/ConfigPreview.tsx`
+- `apps/web-vite/app/config/index.ts`
+- `apps/web-vite/app/lib/config/env.ts`
+- `apps/web-vite/app/components/config/ConfigPreview.tsx`
 
 ## Current Config Sources
 
@@ -20,8 +20,8 @@
 ## Important Caveats
 
 - `UI_CONFIG` is not the source of truth for the live shell. The current right drawer implementation is `w-[480px]`, even though `UI_CONFIG.layout.rightSidebar.width` still says `384`.
-- `NAV_CONFIG` is not the authoritative navigation map for active web routes. The live sidebar contract is `apps/web/src/components/shared/layout/sidebar-config.ts`.
-- `ConfigPreview`, `ConfigPanel`, and related config components exist under `apps/web/src/components/config`, but the current route tree does not mount them as a primary user-facing settings surface.
+- `NAV_CONFIG` is not the authoritative navigation map for active web routes. The live sidebar contract is `apps/web-vite/app/components/shared/layout/sidebar-config.ts`.
+- `ConfigPreview`, `ConfigPanel`, and related config components exist under `apps/web-vite/app/components/config`, but the current route tree does not mount them as a primary user-facing settings surface.
 
 ## Environment Model
 

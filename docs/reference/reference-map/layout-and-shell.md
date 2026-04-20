@@ -2,19 +2,19 @@
 
 Verified against:
 
-- `apps/web/src/app/layout.tsx`
-- `apps/web/src/app/(dashboard)/layout.tsx`
-- `apps/web/src/app/(provider)/layout.tsx`
-- `apps/web/src/app/(facilities)/layout.tsx`
-- `apps/web/src/app/(fulfillment)/layout.tsx`
-- `apps/web/src/app/(platform)/layout.tsx`
-- `apps/web/src/components/shared/layout/UniversalLayout.tsx`
-- `apps/web/src/components/shared/layout/RightSidebarDrawer.tsx`
-- `apps/web/src/components/shared/layout/sidebar-config.ts`
+- `apps/web-vite/app/app/layout.tsx`
+- `apps/web-vite/app/app/(dashboard)/layout.tsx`
+- `apps/web-vite/app/app/(provider)/layout.tsx`
+- `apps/web-vite/app/app/(facilities)/layout.tsx`
+- `apps/web-vite/app/app/(fulfillment)/layout.tsx`
+- `apps/web-vite/app/app/(platform)/layout.tsx`
+- `apps/web-vite/app/components/shared/layout/UniversalLayout.tsx`
+- `apps/web-vite/app/components/shared/layout/RightSidebarDrawer.tsx`
+- `apps/web-vite/app/components/shared/layout/sidebar-config.ts`
 
 ## Root App Shell
 
-`apps/web/src/app/layout.tsx` provides the outer application frame:
+`apps/web-vite/app/app/layout.tsx` provides the outer application frame:
 
 - `TRPCProvider`
 - `ThemeProvider`
@@ -28,17 +28,17 @@ This file is the source of truth for global providers and top-level body structu
 
 | Route group | Layout file | Shell | Notes |
 | --- | --- | --- | --- |
-| root | `apps/web/src/app/layout.tsx` | provider shell only | no persona sidebar |
+| root | `apps/web-vite/app/app/layout.tsx` | provider shell only | no persona sidebar |
 | `(auth)` | inherits root | route-owned auth pages | no persona shell |
-| `(dashboard)` | `apps/web/src/app/(dashboard)/layout.tsx` | `UniversalLayout persona="admin"` | default admin shell |
-| `(provider)` | `apps/web/src/app/(provider)/layout.tsx` | `UniversalLayout persona="provider"` | provider shell |
-| `(facilities)` | `apps/web/src/app/(facilities)/layout.tsx` | `UniversalLayout persona="facilities"` | facilities shell |
-| `(fulfillment)` | `apps/web/src/app/(fulfillment)/layout.tsx` | `UniversalLayout persona="fulfillment"` | fulfillment shell |
-| `(platform)` | `apps/web/src/app/(platform)/layout.tsx` | `PlatformLayout` | separate shell path, no `UniversalLayout` |
+| `(dashboard)` | `apps/web-vite/app/app/(dashboard)/layout.tsx` | `UniversalLayout persona="admin"` | default admin shell |
+| `(provider)` | `apps/web-vite/app/app/(provider)/layout.tsx` | `UniversalLayout persona="provider"` | provider shell |
+| `(facilities)` | `apps/web-vite/app/app/(facilities)/layout.tsx` | `UniversalLayout persona="facilities"` | facilities shell |
+| `(fulfillment)` | `apps/web-vite/app/app/(fulfillment)/layout.tsx` | `UniversalLayout persona="fulfillment"` | fulfillment shell |
+| `(platform)` | `apps/web-vite/app/app/(platform)/layout.tsx` | `PlatformLayout` | separate shell path, no `UniversalLayout` |
 
 ## `UniversalLayout`
 
-`apps/web/src/components/shared/layout/UniversalLayout.tsx` is the primary persona shell for:
+`apps/web-vite/app/components/shared/layout/UniversalLayout.tsx` is the primary persona shell for:
 
 - admin
 - provider
@@ -68,7 +68,7 @@ This file is the source of truth for global providers and top-level body structu
 
 ## `RightSidebarDrawer`
 
-`apps/web/src/components/shared/layout/RightSidebarDrawer.tsx` is the shared right-rail and drawer system.
+`apps/web-vite/app/components/shared/layout/RightSidebarDrawer.tsx` is the shared right-rail and drawer system.
 
 ### Current Dimensions
 
@@ -92,7 +92,7 @@ Implementation note:
 
 ## Sidebar Configuration
 
-`apps/web/src/components/shared/layout/sidebar-config.ts` is the source of truth for persona navigation labels, hrefs, icons, and settings/profile paths.
+`apps/web-vite/app/components/shared/layout/sidebar-config.ts` is the source of truth for persona navigation labels, hrefs, icons, and settings/profile paths.
 
 ### Current Config Objects
 
@@ -104,12 +104,12 @@ Implementation note:
 ### Known Navigation Drift
 
 - `adminSidebarConfig` includes `/education`, `/articles`, and `/chats`
-- those routes do not currently exist under `apps/web/src/app`
+- those routes do not currently exist under `apps/web-vite/app/app`
 - treat those entries as config drift until matching routes are implemented or removed
 
 ## Platform Layout Exception
 
-`apps/web/src/app/(platform)/layout.tsx` does not use `UniversalLayout`.
+`apps/web-vite/app/app/(platform)/layout.tsx` does not use `UniversalLayout`.
 
 It uses:
 

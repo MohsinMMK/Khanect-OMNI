@@ -1,0 +1,110 @@
+/**
+ * Revenue Leakage Panel — detected revenue anomalies.
+ */
+
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@khanect/ui";
+import { Badge } from "@khanect/ui";
+import { Button } from "@khanect/ui";
+import {
+  AlertTriangle,
+  AlertCircle,
+  Info,
+  IndianRupee,
+  ArrowRight,
+} from "@/components/icons/phosphor";
+import type { RevenueLeakageReport } from "@khanect/data-layer";
+
+interface RevenueLeakagePanelProps {
+  data: RevenueLeakageReport;
+}
+
+function SeverityIcon({ severity }: { severity: string }) {
+  switch (severity) {
+    case "critical":
+      return <AlertTriangle className="size-4 text-destructive" />;
+    case "warning":
+      return <AlertCircle className="size-4 text-warning" />;
+    default:
+      return <Info className="size-4 text-muted-foreground" />;
+  }
+}
+
+function SeverityBadge({ severity }: { severity: string }) {
+  switch (severity) {
+    case "critical":
+      return <Badge className="bg-destructive/10 text-destructive">Critical</Badge>;
+    case "warning":
+      return <Badge className="bg-warning/10 text-warning">Warning</Badge>;
+    default:
+      return <Badge variant="outline">Info</Badge>;
+  }
+}
+
+export function RevenueLeakagePanel({ data }: RevenueLeakagePanelProps) {
+  const formatCurrency = (paisa: number) => {
+    return `₹${(paisa / 100).toLocaleString("en-IN", { minimumFractionDigits: 2 })}`;
+  };
+
+  return (
+    <Card>
+      <CardHeader>
+        <div className="flex items-center justify-between">
+          <div>
+            <CardTitle className="text-sm font-semibold">Revenue Leakage</CardTitle>
+            <CardDescription>Detected patterns in last 7 days</CardDescription>
+          </div>
+          <Badge variant="secondary">{data.total_patterns} patterns</Badge>
+        </div>
+      </CardHeader>
+      <CardContent className="flex flex-col gap-3">
+        {data.total_at_risk > 0 && (
+          <div className="rounded-lg bg-destructive/5 border border-destructive/10 p-3">
+            <p className="text-xs text-muted-foreground">Total at Risk</p>
+            <p className="text-xl font-semibold text-destructive">
+              {formatCurrency(data.total_at_risk)}
+            </p>
+          </div>
+        )}
+
+        {data.patterns.length === 0 ? (
+          <div className="rounded-lg border border-dashed p-4 text-center">
+            <Info className="mx-auto size-5 text-muted-foreground" />
+            <p className="mt-2 text-sm text-muted-foreground">No revenue leakage detected</p>
+          </div>
+        ) : (
+          <div className="flex flex-col gap-2">
+            {data.patterns.slice(0, 5).map((pattern) => (
+              <div key={pattern.id} className="flex items-start gap-2 rounded-lg border p-2.5">
+                <div className="mt-0.5">
+                  <SeverityIcon severity={pattern.severity} />
+                </div>
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-center justify-between">
+                    <p className="text-sm font-medium">{pattern.title}</p>
+                    <SeverityBadge severity={pattern.severity} />
+                  </div>
+                  <p className="text-xs text-muted-foreground">{pattern.description}</p>
+                  {pattern.patient_name && (
+                    <p className="mt-1 text-xs text-muted-foreground">
+                      Patient: {pattern.patient_name}
+                    </p>
+                  )}
+                  <div className="mt-1 flex items-center gap-1 text-xs font-medium">
+                    <IndianRupee className="size-3" />
+                    {formatCurrency(pattern.amount_at_risk)} at risk
+                  </div>
+                </div>
+              </div>
+            ))}
+            {data.patterns.length > 5 && (
+              <Button variant="ghost" size="sm" className="text-xs">
+                View all {data.patterns.length} patterns
+                <ArrowRight className="ml-1 size-3" />
+              </Button>
+            )}
+          </div>
+        )}
+      </CardContent>
+    </Card>
+  );
+}

@@ -15,7 +15,7 @@
 - `services/backend/voice/` - Voice gateway for teleconsultation
 
 ### Frontend
-- `apps/web-vite/src/routes/_authenticated._platform/` - Platform admin routes
+- `apps/web-vite/app/routes/_authenticated._platform/` - Platform admin routes
 - Admin sidebar has Statistics & Reports link
 - Patient mobile app exists at `apps/patient-mobile/`
 

@@ -6,7 +6,7 @@ description: Use when implementing or restyling frontend UI with COSS-style comp
 # COSS UI UX
 Last Updated: 2026-03-03
 
-Build UI by composing existing `apps/web/src/components/ui` primitives first, then style with project tokens.
+Build UI by composing existing `apps/web-vite/app/components/ui` primitives first, then style with project tokens.
 
 Reference catalog for official COSS docs:
 - `references/coss-ui-catalog.md`
@@ -29,7 +29,7 @@ Do not use this skill for backend-only work.
 
 ## Component Mapping
 
-Available primitives in `apps/web/src/components/ui/`:
+Available primitives in `apps/web-vite/app/components/ui/`:
 
 | Need | Component(s) |
 |------|-------------|
@@ -61,7 +61,7 @@ Icons use **Phosphor** via a local barrel re-export at `@/components/icons/phosp
 
 ## Implementation Workflow
 
-1. Read target screen, `apps/web/src/components/ui`, and `references/coss-ui-catalog.md`.
+1. Read target screen, `apps/web-vite/app/components/ui`, and `references/coss-ui-catalog.md`.
 2. Replace raw controls with mapped primitives.
 3. Use token classes for consistency:
    - Controls: `h-10 rounded-md`
@@ -79,7 +79,7 @@ Icons use **Phosphor** via a local barrel re-export at `@/components/icons/phosp
 - Avoid pill-heavy or overly rounded controls unless requested.
 - Do not bypass `Label` + control associations.
 - Use `dark:` Tailwind variants for dark mode — semantic tokens (`bg-background`, `text-foreground`) handle most cases but verify contrast in both modes.
-- Shared layout components live in `apps/web/src/components/shared/layout/` (e.g., `TopNavBar.tsx`) — check there before building layout-level components from scratch.
+- Shared layout components live in `apps/web-vite/app/components/shared/layout/` (e.g., `TopNavBar.tsx`) — check there before building layout-level components from scratch.
 
 ## Verification
 

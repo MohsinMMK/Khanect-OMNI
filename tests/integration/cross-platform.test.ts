@@ -10,7 +10,7 @@
  * @module tests/integration/cross-platform
  */
 
-import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vite-plus/test';
 import type { Session, SupabaseClient } from '@supabase/supabase-js';
 import {
   createMockSession,

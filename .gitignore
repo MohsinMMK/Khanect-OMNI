@@ -40,7 +40,7 @@ yarn-error.log*
 # env files (can opt-in for committing if needed)
 .env*
 !.env.example
-!apps/web/.env.example
+!apps/web-vite/.env.example
 
 # vercel
 .vercel
@@ -163,9 +163,16 @@ services/backend/infra-config.resolved.json
 .env.infra
 
 # Playwright artifacts
-apps/web/playwright-report/
-apps/web/test-results/
+apps/web-vite/playwright-report/
+apps/web-vite/test-results/
 .playwright-cli/
+
+# Debug artifacts (temporary screenshots and specs)
+debug-*.png
+debug-*.spec.ts
+
+# Codex CLI logs
+.codex-logs/
 
 # Go test binaries
 services/backend/*.test.exe

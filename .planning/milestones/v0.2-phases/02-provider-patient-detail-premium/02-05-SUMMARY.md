@@ -24,18 +24,18 @@ tech-stack:
 
 key-files:
   created:
-    - apps/web-vite/src/components/patient/modals/NewClinicalNoteDialog.test.tsx
-    - apps/web-vite/src/components/patient/modals/AddDiagnosisDialog.test.tsx
-    - apps/web-vite/src/components/patient/modals/PrescribeMedicationDialog.test.tsx
-    - apps/web-vite/src/components/patient/modals/EditPatientDialog.test.tsx
-    - apps/web-vite/src/components/patient/modals/UploadDocumentDialog.test.tsx
-    - apps/web-vite/src/components/patient/modals/NewAppointmentDialog.test.tsx
-    - apps/web-vite/src/components/patient/workspace/PatientTimelineFeed.test.tsx
+    - apps/web-vite/app/components/patient/modals/NewClinicalNoteDialog.test.tsx
+    - apps/web-vite/app/components/patient/modals/AddDiagnosisDialog.test.tsx
+    - apps/web-vite/app/components/patient/modals/PrescribeMedicationDialog.test.tsx
+    - apps/web-vite/app/components/patient/modals/EditPatientDialog.test.tsx
+    - apps/web-vite/app/components/patient/modals/UploadDocumentDialog.test.tsx
+    - apps/web-vite/app/components/patient/modals/NewAppointmentDialog.test.tsx
+    - apps/web-vite/app/components/patient/workspace/PatientTimelineFeed.test.tsx
   modified:
-    - apps/web-vite/src/lib/auth/browser-session.test.ts
+    - apps/web-vite/app/lib/auth/browser-session.test.ts
 
 key-decisions:
-  - "Full-suite vitest run times out (>300s) and shows test pollution in unrelated auth tests; focused patient test runs are reliable and sufficient for this phase"
+  - "Full-suite vp test --run times out (>300s) and shows test pollution in unrelated auth tests; focused patient test runs are reliable and sufficient for this phase"
   - "browser-session test was updated to use session.user instead of calling getUser separately, matching the current implementation"
 
 patterns-established: []
@@ -72,17 +72,17 @@ completed: 2026-04-14
 3. **Task 2:** `0c842fc08` — `fix(02-05): update browser-session test to match current implementation (session.user)`
 
 ## Files Created/Modified
-- `apps/web-vite/src/components/patient/modals/NewClinicalNoteDialog.test.tsx`
-- `apps/web-vite/src/components/patient/modals/AddDiagnosisDialog.test.tsx`
-- `apps/web-vite/src/components/patient/modals/PrescribeMedicationDialog.test.tsx`
-- `apps/web-vite/src/components/patient/modals/EditPatientDialog.test.tsx`
-- `apps/web-vite/src/components/patient/modals/UploadDocumentDialog.test.tsx`
-- `apps/web-vite/src/components/patient/modals/NewAppointmentDialog.test.tsx`
-- `apps/web-vite/src/components/patient/workspace/PatientTimelineFeed.test.tsx`
-- `apps/web-vite/src/lib/auth/browser-session.test.ts`
+- `apps/web-vite/app/components/patient/modals/NewClinicalNoteDialog.test.tsx`
+- `apps/web-vite/app/components/patient/modals/AddDiagnosisDialog.test.tsx`
+- `apps/web-vite/app/components/patient/modals/PrescribeMedicationDialog.test.tsx`
+- `apps/web-vite/app/components/patient/modals/EditPatientDialog.test.tsx`
+- `apps/web-vite/app/components/patient/modals/UploadDocumentDialog.test.tsx`
+- `apps/web-vite/app/components/patient/modals/NewAppointmentDialog.test.tsx`
+- `apps/web-vite/app/components/patient/workspace/PatientTimelineFeed.test.tsx`
+- `apps/web-vite/app/lib/auth/browser-session.test.ts`
 
 ## Decisions Made
-- Full-suite `vitest run` exceeds 300s and encounters test pollution in unrelated auth tests. Focused patient component tests (`npx vitest run src/components/patient`) are the reliable verification path for this phase.
+- Full-suite `vp test --run` exceeds 300s and encounters test pollution in unrelated auth tests. Focused patient component tests (`npx vp test --run src/components/patient`) are the reliable verification path for this phase.
 - `scripts/check-migrated-stack-validators.mjs` does not exist in the repo — skipped per 02-01 deviation.
 
 ## Deviations from Plan
@@ -93,8 +93,8 @@ completed: 2026-04-14
 - **Found during:** Task 3 verification gate
 - **Issue:** The test expected `getBrowserTenantSession` to call `getUser()`, but the actual implementation now reads `user` directly from the session object returned by `getSession()`
 - **Fix:** Updated the mock to embed `user` inside `session` and removed the separate `getUser` mock expectation
-- **Files modified:** `apps/web-vite/src/lib/auth/browser-session.test.ts`
-- **Verification:** `npx vitest run src/lib/auth/browser-session.test.ts` passes (3/3)
+- **Files modified:** `apps/web-vite/app/lib/auth/browser-session.test.ts`
+- **Verification:** `npx vp test --run app/lib/auth/browser-session.test.ts` passes (3/3)
 
 ## Issues Encountered
 - Two patient tests (`RecordVitalsDialog` and `PatientWorkspace`) flaked in the full-suite run but pass reliably in focused runs. This is attributed to test-suite-wide timeout pressure and module-cache pollution, not actual code defects.

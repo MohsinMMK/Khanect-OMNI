@@ -78,7 +78,7 @@ pnpm --filter @khanect/web-vite run test:run
 pnpm --filter @khanect/web-vite run build
 
 # Direct VP CLI example
-cd apps/web-vite; pnpm exec vp test --configLoader native --run --config vitest.config.mjs
+cd apps/web-vite; pnpm exec vp test --run
 ```
 
 > **Note:** Dedicated `audit:a11y` and `audit:contrast` scripts are not implemented. Use the checks above plus browser dev tools, keyboard testing, and screen readers.

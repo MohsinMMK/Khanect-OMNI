@@ -5,15 +5,15 @@ Use this folder when the task is about reusable UI primitives, forms, cards, ove
 ## Verified Against
 
 - `apps/web/components.json`
-- `apps/web/src/components/ui/`
-- `apps/web/src/components/ui/button.tsx`
-- `apps/web/src/components/ui/card.tsx`
-- `apps/web/src/components/ui/field.tsx`
-- `apps/web/src/components/icons/phosphor.tsx`
+- `apps/web-vite/app/components/ui/`
+- `apps/web-vite/app/components/ui/button.tsx`
+- `apps/web-vite/app/components/ui/card.tsx`
+- `apps/web-vite/app/components/ui/field.tsx`
+- `apps/web-vite/app/components/icons/phosphor.tsx`
 
 ## Current Inventory
 
-`apps/web/src/components/ui/` currently contains `39` files, including helper and test files. The main production primitives cover:
+`apps/web-vite/app/components/ui/` currently contains `39` files, including helper and test files. The main production primitives cover:
 
 - form inputs: `input`, `textarea`, `select`, `checkbox`, `combobox`, `autocomplete`, `field`
 - feedback and overlays: `alert`, `dialog`, `sheet`, `popover`, `tooltip`, `sonner`, `skeleton`

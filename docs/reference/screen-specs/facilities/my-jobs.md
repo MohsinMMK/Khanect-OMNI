@@ -2,9 +2,9 @@
 
 - Route: `/facilities`
 - Route group: `_authenticated._facilities`
-- Wrapper file: `apps/web-vite/src/routes/_authenticated._facilities.facilities.lazy.tsx`
+- Wrapper file: `apps/web-vite/app/routes/_authenticated._facilities.facilities.lazy.tsx`
 - Primary screen entries:
-  - `apps/web-vite/src/routes/_authenticated._facilities.facilities.lazy.tsx` (inline route composition)
+  - `apps/web-vite/app/routes/_authenticated._facilities.facilities.lazy.tsx` (inline route composition)
 - Layout shell: `UniversalLayout persona="facilities"`
 - No right drawer: facilities persona does not render the shared right drawer
 
@@ -370,8 +370,8 @@ If `facilitiesJobsQueryOptions` throws, the route-level error boundary catches i
 
 | File | Purpose |
 |------|---------|
-| `apps/web-vite/src/routes/_authenticated._facilities.facilities.lazy.tsx` | Route component — all page composition lives here |
-| `apps/web-vite/src/routes/_authenticated._facilities.facilities.tsx` | Route definition with `facilitiesJobsQueryOptions` loader |
+| `apps/web-vite/app/routes/_authenticated._facilities.facilities.lazy.tsx` | Route component — all page composition lives here |
+| `apps/web-vite/app/routes/_authenticated._facilities.facilities.tsx` | Route definition with `facilitiesJobsQueryOptions` loader |
 | `@khanect/data-layer` — `facilitiesJobsQueryOptions` | TanStack Query options for job list |
 | `@khanect/data-layer` — `FacilitiesJob`, `FacilitiesJobStatus`, `FacilitiesJobPriority` | Domain types from Valibot contracts |
 | `@khanect/ui` — `Card`, `CardContent`, `CardHeader`, `CardTitle`, `CardFooter` | Job cards and stat tiles |

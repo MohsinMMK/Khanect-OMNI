@@ -151,7 +151,7 @@ kubectl create secret generic livekit-credentials \
 ## Mobile Feature Parity
 
 ### Current State
-- **Web clinical workspace:** `PatientWorkspace` in `apps/web-vite/src/components/patient/workspace/` supports:
+- **Web clinical workspace:** `PatientWorkspace` in `apps/web-vite/app/components/patient/workspace/` supports:
   - Summary, Clinical, Vitals, Notes, Visits & Orders tabs
   - Modals: Record Vitals, New Clinical Note, Add Diagnosis, Prescribe Medication, Edit Patient, Upload Document, New Appointment
 - **Staff mobile:** `apps/mobile-staff/src/app/patient/[id].tsx` only shows:

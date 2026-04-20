@@ -4,7 +4,7 @@ TanStack Start `createServerFn` patterns for the Khanect OMNI web frontend.
 
 ## Overview
 
-Server functions in `apps/web-vite/src/lib/server-fns/` provide:
+Server functions in `apps/web-vite/app/lib/server-fns/` provide:
 - **Type-safe server-side code** with automatic client-side calling
 - **Middleware chain** for auth, tenant context, and audit logging
 - **tRPC integration** for backend communication

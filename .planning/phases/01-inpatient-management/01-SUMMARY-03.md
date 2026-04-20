@@ -28,18 +28,18 @@ commit: "cfdad7cc4"
 - Added barrel export in `packages/data-layer/src/contracts/index.ts`
 
 ### 2. Web-Vite Runtime Wiring
-- Wired `inpatient` namespace into `apps/web-vite/src/lib/data-layer/runtime.ts`
+- Wired `inpatient` namespace into `apps/web-vite/app/lib/data-layer/runtime.ts`
 - `admit`, `discharge`, and `updateBedStatus` delegates call the corresponding TanStack Start server functions.
 
 ### 3. TanStack Start Server Functions
-- Implemented `apps/web-vite/src/lib/server-fns/inpatient.ts`:
+- Implemented `apps/web-vite/app/lib/server-fns/inpatient.ts`:
   - `admitPatientServerFn` — POST, middleware `[jwtInterceptorMiddleware, tenantFunctionMiddleware, createAuthorizationMiddleware({ action: "inpatient.admit" })]`
   - `dischargePatientServerFn` — POST, action `"inpatient.discharge"`
   - `updateBedStatusServerFn` — POST, action `"inpatient.bed.update"`
 - All handlers validate with Valibot, log `data_write` audit events, and throw safe error messages.
 
 ### 4. Server-Side Supabase Helpers
-- Created `apps/web-vite/src/lib/server/inpatient-data.ts`:
+- Created `apps/web-vite/app/lib/server/inpatient-data.ts`:
   - `admitTenantPatient` — verifies bed availability, updates bed to `occupied`, inserts admission row.
   - `dischargeTenantPatient` — finds active admission by `patientId`, sets discharge summary, moves bed to `cleaning`.
   - `updateTenantBedStatus` — rejects direct `occupied → available` transitions.
@@ -57,11 +57,11 @@ commit: "cfdad7cc4"
 - Fixed backend compilation by introducing a `rowIterator` interface in `service.go` so `*sqldb.Rows` type assertions work correctly in `bed.go`.
 
 ### 6. Web Tests
-- **Server-function tests:** `apps/web-vite/src/lib/server-fns/inpatient.test.ts` (7 tests)
+- **Server-function tests:** `apps/web-vite/app/lib/server-fns/inpatient.test.ts` (7 tests)
   - Tenant-missing rejection for admit/discharge/update
   - Bed status transition rules (`occupied → available` blocked)
   - Discharge summary persistence and bed-to-cleaning flow
-- **Component tests:** `apps/web-vite/src/components/facilities/BedBoard.test.tsx` (3 tests)
+- **Component tests:** `apps/web-vite/app/components/facilities/BedBoard.test.tsx` (3 tests)
   - Renders ward sections and bed cards
   - Asserts available (emerald), occupied, cleaning, and maintenance status styling
 - Fixed Supabase mock chains in `inpatient.test.ts` to support `.update(...).eq(...).eq(...).select(...).single()`.

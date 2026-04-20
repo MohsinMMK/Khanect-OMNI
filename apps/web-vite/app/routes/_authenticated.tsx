@@ -1,0 +1,61 @@
+import { createFileRoute, Outlet, redirect } from "@tanstack/react-router";
+import { getBrowserTenantSession } from "../lib/auth/browser-session";
+import { AuthErrorComponent } from "../components/shell/error-components";
+import type { TenantSession } from "@khanect/data-layer";
+
+// Route context interface for type safety
+interface AuthenticatedRouteContext {
+  session: TenantSession;
+}
+
+// Loading component shown while checking authentication
+function AuthLoading() {
+  return (
+    <div className="flex min-h-screen items-center justify-center bg-background">
+      <div className="flex flex-col items-center gap-4">
+        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary" />
+        <p className="text-sm text-muted-foreground">Checking authentication...</p>
+      </div>
+    </div>
+  );
+}
+
+export const Route = createFileRoute("/_authenticated")({
+  beforeLoad: async (): Promise<AuthenticatedRouteContext> => {
+    console.log("[auth] _authenticated beforeLoad starting...");
+
+    let session: TenantSession | null = null;
+
+    try {
+      session = await getBrowserTenantSession();
+      console.log("[auth] _authenticated session result:", {
+        hasSession: !!session,
+        userId: session?.userId,
+        tenantId: session?.tenantId,
+      });
+    } catch (error) {
+      console.error("[auth] _authenticated Session fetch failed:", error);
+      throw redirect({ to: "/login" });
+    }
+
+    // Strict null check - must have valid session with all required fields
+    if (!session || !session.userId || !session.tenantId) {
+      console.log("[auth] _authenticated No valid session, redirecting to login");
+      throw redirect({ to: "/login" });
+    }
+
+    console.log("[auth] _authenticated Session valid, allowing access");
+    return { session };
+  },
+  pendingComponent: AuthLoading,
+  errorComponent: AuthErrorComponent,
+  component: AuthenticatedLayout,
+});
+
+function AuthenticatedLayout() {
+  // Just render Outlet — chrome is handled by role layouts
+  return <Outlet />;
+}
+
+// Re-export TenantSession type for use in other routes
+export type { TenantSession };

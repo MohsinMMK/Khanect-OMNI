@@ -2,10 +2,10 @@
 
 ## Verified Against
 
-- `apps/web/src/config/index.ts`
-- `apps/web/src/lib/config/env.ts`
-- `apps/web/src/lib/features/feature-flags.tsx`
-- `apps/web/src/components/config/FeatureFlagPanel.tsx`
+- `apps/web-vite/app/config/index.ts`
+- `apps/web-vite/app/lib/config/env.ts`
+- `apps/web-vite/app/lib/features/feature-flags.tsx`
+- `apps/web-vite/app/components/config/FeatureFlagPanel.tsx`
 
 ## Current Implementation
 

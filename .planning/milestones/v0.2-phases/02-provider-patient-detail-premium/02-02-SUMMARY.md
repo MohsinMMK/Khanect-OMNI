@@ -25,14 +25,14 @@ tech-stack:
 
 key-files:
   created:
-    - apps/web-vite/src/components/patient/workspace/PatientTimelineFeed.tsx
+    - apps/web-vite/app/components/patient/workspace/PatientTimelineFeed.tsx
   modified:
     - packages/data-layer/src/contracts/patients.ts
-    - apps/web-vite/src/lib/server/patients-data.ts
-    - apps/web-vite/src/components/patient/tabs/NotesTab.tsx
-    - apps/web-vite/src/components/patient/workspace/PatientWorkspace.tsx
-    - apps/web-vite/src/routes/_authenticated._provider.provider_.patients_.$id.lazy.tsx
-    - apps/web-vite/src/components/patient/workspace/PatientWorkspace.test.tsx
+    - apps/web-vite/app/lib/server/patients-data.ts
+    - apps/web-vite/app/components/patient/tabs/NotesTab.tsx
+    - apps/web-vite/app/components/patient/workspace/PatientWorkspace.tsx
+    - apps/web-vite/app/routes/_authenticated._provider.provider_.patients_.$id.lazy.tsx
+    - apps/web-vite/app/components/patient/workspace/PatientWorkspace.test.tsx
 
 key-decisions:
   - "Current user discovery: no client-accessible hook exists; currentUserId passed from route context through PatientWorkspace to NotesTab"
@@ -76,15 +76,15 @@ completed: 2026-04-14
 ## Files Created/Modified
 
 ### Created
-- `apps/web-vite/src/components/patient/workspace/PatientTimelineFeed.tsx` — Timeline feed component
+- `apps/web-vite/app/components/patient/workspace/PatientTimelineFeed.tsx` — Timeline feed component
 
 ### Modified
 - `packages/data-layer/src/contracts/patients.ts` — Added `authorId` to `PatientClinicalNoteSchema`
-- `apps/web-vite/src/lib/server/patients-data.ts` — Added `author_id` to select, row interface, fetch mapper, and insert return
-- `apps/web-vite/src/components/patient/tabs/NotesTab.tsx` — Added `currentUserId` prop and Edit/Append buttons
-- `apps/web-vite/src/components/patient/workspace/PatientWorkspace.tsx` — Added `currentUserId` prop and `PatientTimelineFeed` render
-- `apps/web-vite/src/routes/_authenticated._provider.provider_.patients_.$id.lazy.tsx` — Passed `session.userId` to `PatientWorkspace`
-- `apps/web-vite/src/components/patient/workspace/PatientWorkspace.test.tsx` — Fixed assertion to handle duplicate note title text from timeline feed
+- `apps/web-vite/app/lib/server/patients-data.ts` — Added `author_id` to select, row interface, fetch mapper, and insert return
+- `apps/web-vite/app/components/patient/tabs/NotesTab.tsx` — Added `currentUserId` prop and Edit/Append buttons
+- `apps/web-vite/app/components/patient/workspace/PatientWorkspace.tsx` — Added `currentUserId` prop and `PatientTimelineFeed` render
+- `apps/web-vite/app/routes/_authenticated._provider.provider_.patients_.$id.lazy.tsx` — Passed `session.userId` to `PatientWorkspace`
+- `apps/web-vite/app/components/patient/workspace/PatientWorkspace.test.tsx` — Fixed assertion to handle duplicate note title text from timeline feed
 
 ## Decisions Made
 
@@ -105,7 +105,7 @@ None blocking. Typechecks and tests pass.
 
 - `pnpm --filter @khanect/data-layer run typecheck` ✅ 0
 - `pnpm --filter @khanect/web-vite run typecheck` ✅ 0
-- `pnpm --filter @khanect/web-vite exec vitest run PatientWorkspace.test` ✅ 5 passed
+- `pnpm --filter @khanect/web-vite exec vp test --run PatientWorkspace.test` ✅ 5 passed
 
 ## Next Phase Readiness
 

@@ -49,7 +49,7 @@ Use this folder after you already know the route, feature, or shell file from [`
 ### Web Shells
 
 - Persona-based shells use dedicated sidebar components: `AdminSidebar`, `ProviderSidebar`, `FacilitiesSidebar`, `FulfillmentSidebar`, `PlatformSidebar`
-- Layout routes handle shell composition in `apps/web-vite/src/routes/_authenticated._*.tsx`
+- Layout routes handle shell composition in `apps/web-vite/app/routes/_authenticated._*.tsx`
 - `RightSidebar` is the shared right-rail system (384px width)
 - auth and public screens are route docs, not persona docs
 
@@ -68,7 +68,7 @@ Every web screen doc should identify:
 
 - route
 - route group
-- wrapper/config file (e.g., `apps/web-vite/src/routes/_authenticated._admin.patients.tsx`)
+- wrapper/config file (e.g., `apps/web-vite/app/routes/_authenticated._admin.patients.tsx`)
 - primary component file
 - owning feature
 - layout shell

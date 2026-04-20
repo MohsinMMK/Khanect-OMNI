@@ -2,8 +2,8 @@
 
 - Route: `/inventory`
 - Route group: `_authenticated._fulfillment`
-- Wrapper file: `apps/web-vite/src/routes/_authenticated._fulfillment/inventory/index.lazy.tsx`
-- Primary screen entry: `apps/web-vite/src/components/fulfillment/components/InventoryAlerts.tsx`
+- Wrapper file: `apps/web-vite/app/routes/_authenticated._fulfillment/inventory/index.lazy.tsx`
+- Primary screen entry: `apps/web-vite/app/components/fulfillment/components/InventoryAlerts.tsx`
 - Layout shell: `UniversalLayout persona="fulfillment"`
 
 ## Purpose

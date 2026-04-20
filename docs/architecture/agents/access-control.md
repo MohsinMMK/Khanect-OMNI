@@ -79,5 +79,5 @@ Tools in `services/backend/agent/tools.go` define `RequiredRole`:
 ## Enforcement points
 
 - Backend: JWT middleware, tenant middleware, RBAC middleware, and OpenFGA checks before dispatch.
-- Web: `apps/web/src/lib/auth/openfga.ts` and `apps/web/src/lib/auth/role-capabilities.ts`.
+- Web: `apps/web-vite/app/lib/auth/openfga.ts` and `apps/web-vite/app/lib/auth/role-capabilities.ts`.
 - Agent boundary: the orchestrator blocks restricted agent dispatch before any model call or adapter access.

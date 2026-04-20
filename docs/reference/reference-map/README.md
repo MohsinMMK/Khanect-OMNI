@@ -15,7 +15,7 @@ Use this folder to navigate the live frontend by route, feature, and shell behav
 
 This folder is the bridge between:
 
-- live implementation in `apps/web-vite/src/routes` and `apps/web-vite/src/components`
+- live implementation in `apps/web-vite/app/routes` and `apps/web-vite/app/components`
 - UI rules in `docs/reference/`
 - broader architecture docs in `.planning/codebase/`
 
@@ -25,7 +25,7 @@ It is intentionally code-backed and inventory-heavy. If a detail is not verified
 
 The web-vite app uses TanStack Router with file-based routing:
 
-- Routes are defined by files in `apps/web-vite/src/routes/`
+- Routes are defined by files in `apps/web-vite/app/routes/`
 - `autoCodeSplitting: true` in the TanStack bundler plugin enables automatic code splitting
 - `.lazy.tsx` files are the manual file-based split for non-critical route config via `createLazyFileRoute`
 - Underscore prefix (`_`) creates layout routes

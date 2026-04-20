@@ -123,7 +123,7 @@ export { Button, buttonVariants }
 
 ### Phosphor icons only
 
-`lucide-react` and `@radix-ui/react-icons` have been removed. All web icons are created via the `createIcon()` factory in `apps/web-vite/src/components/icons/phosphor.tsx`:
+`lucide-react` and `@radix-ui/react-icons` have been removed. All web icons are created via the `createIcon()` factory in `apps/web-vite/app/components/icons/phosphor.tsx`:
 
 ```tsx
 import { Calendar as CalendarIcon } from "@phosphor-icons/react";
@@ -139,7 +139,7 @@ export const Calendar = createIcon(CalendarIcon);
 
 ### Typical web component structure
 
-From `apps/web-vite/src/components/dashboard/AverageWaitTimeCard.tsx`:
+From `apps/web-vite/app/components/dashboard/AverageWaitTimeCard.tsx`:
 
 ```tsx
 import { useState } from "react";
@@ -187,7 +187,7 @@ import { ScreenHeader, ScreenWrapper } from "@khanect/shared";
 
 - **Never expose internal errors to users.** Use safe, generic messages.
 - Console logs are used heavily in auth flows for debugging (e.g. `[auth] _authenticated beforeLoad starting...`).
-- TanStack Router routes use `errorComponent` (see `apps/web-vite/src/routes/_authenticated.tsx`).
+- TanStack Router routes use `errorComponent` (see `apps/web-vite/app/routes/_authenticated.tsx`).
 
 ### Backend (Go + Encore)
 
@@ -218,13 +218,14 @@ func writeError(w http.ResponseWriter, status int, errorType, message string) {
 
 ### TanStack Start SSR auth flow
 
-The web app does **not** currently use `createServerFn` middleware. Instead it uses:
+The web app uses a layered auth approach:
 
-1. **Route `beforeLoad`** in `apps/web-vite/src/routes/_authenticated.tsx` to guard authenticated routes.
-2. **`getBrowserTenantSession()`** in `apps/web-vite/src/lib/auth/browser-session.ts` for client-side session resolution.
-3. **`createSupabaseServerClient()`** in `apps/web-vite/src/lib/supabase/server.ts` for SSR-safe Supabase access.
+1. **Route `beforeLoad`** in `apps/web-vite/app/routes/_authenticated.tsx` guards authenticated routes at the router level.
+2. **`createServerFn` middleware chain** protects server functions. `jwtInterceptorMiddleware` must be **first**, followed by `tenantFunctionMiddleware`.
+3. **`getBrowserTenantSession()`** in `apps/web-vite/app/lib/auth/browser-session.ts` resolves the client-side session.
+4. **`createSupabaseServerClient()`** in `apps/web-vite/app/lib/supabase/server.ts` provides SSR-safe Supabase access.
 
-Example route guard (`apps/web-vite/src/routes/_authenticated.tsx`):
+Example route guard (`apps/web-vite/app/routes/_authenticated.tsx`):
 
 ```tsx
 export const Route = createFileRoute("/_authenticated")({
@@ -246,9 +247,24 @@ export const Route = createFileRoute("/_authenticated")({
 });
 ```
 
+Example server function with middleware (`apps/web-vite/app/lib/server-fns/middleware/`):
+
+```tsx
+import { jwtInterceptorMiddleware, tenantFunctionMiddleware } from "./middleware";
+
+export const getPatients = createServerFn({ method: "GET" })
+  .middleware([jwtInterceptorMiddleware, tenantFunctionMiddleware])
+  .handler(async ({ context }) => {
+    // context.userId, context.tenantId, context.role available
+    return fetchPatients(context.tenantId);
+  });
+```
+
+> **Important:** `jwtInterceptorMiddleware` must always be **first** in the middleware chain.
+
 ### Supabase server client
 
-From `apps/web-vite/src/lib/supabase/server.ts`:
+From `apps/web-vite/app/lib/supabase/server.ts`:
 
 ```ts
 export async function createSupabaseServerClient(

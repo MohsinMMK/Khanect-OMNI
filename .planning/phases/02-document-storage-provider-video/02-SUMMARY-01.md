@@ -28,12 +28,12 @@ key-files:
   created:
     - supabase/migrations/20260415020000_patient_documents_bucket.sql
     - supabase/migrations/20260415020100_documents_storage_path.sql
-    - apps/web-vite/src/lib/server/documents-data.ts
-    - apps/web-vite/src/routes/_authenticated._admin.documents.lazy.tsx
+    - apps/web-vite/app/lib/server/documents-data.ts
+    - apps/web-vite/app/routes/_authenticated._admin.documents.lazy.tsx
   modified:
-    - apps/web-vite/src/lib/server/patients-data.ts
-    - apps/web-vite/src/lib/server-fns/patients.ts
-    - apps/web-vite/src/lib/data-layer/runtime.ts
+    - apps/web-vite/app/lib/server/patients-data.ts
+    - apps/web-vite/app/lib/server-fns/patients.ts
+    - apps/web-vite/app/lib/data-layer/runtime.ts
     - packages/data-layer/src/contracts/documents.ts
     - packages/data-layer/src/runtime/types.ts
 
@@ -84,13 +84,13 @@ All tasks committed atomically in:
 
 - `supabase/migrations/20260415020000_patient_documents_bucket.sql` — Bucket + RLS policies
 - `supabase/migrations/20260415020100_documents_storage_path.sql` — Schema extensions
-- `apps/web-vite/src/lib/server/documents-data.ts` — Storage helpers
-- `apps/web-vite/src/routes/_authenticated._admin.documents.lazy.tsx` — Admin list UI
-- `apps/web-vite/src/lib/server/patients-data.ts` — Integrated storage upload into document insertion
-- `apps/web-vite/src/lib/server-fns/patients.ts` — Added signed URL server function
+- `apps/web-vite/app/lib/server/documents-data.ts` — Storage helpers
+- `apps/web-vite/app/routes/_authenticated._admin.documents.lazy.tsx` — Admin list UI
+- `apps/web-vite/app/lib/server/patients-data.ts` — Integrated storage upload into document insertion
+- `apps/web-vite/app/lib/server-fns/patients.ts` — Added signed URL server function
 - `packages/data-layer/src/contracts/documents.ts` — Added fileBase64 and contentType to input schema
 - `packages/data-layer/src/runtime/types.ts` — Added `getDocumentSignedUrl` to runtime interface
-- `apps/web-vite/src/lib/data-layer/runtime.ts` — Wired new server functions
+- `apps/web-vite/app/lib/data-layer/runtime.ts` — Wired new server functions
 
 ## Decisions Made
 
@@ -104,8 +104,8 @@ All tasks committed atomically in:
 **1. [Rule 2 - Missing Critical] Added `documents.ts` server functions and query options for admin list**
 - **Found during:** Task 6 (wire into web runtime)
 - **Issue:** Plan focused on upload/download helpers but the admin list page required list query options and a `documents.ts` server-functions module that wasn't explicitly planned.
-- **Fix:** Created `apps/web-vite/src/lib/server-fns/documents.ts` with `listDocumentsServerFn` and `documentsListQueryOptions`, plus data-layer `documentsKeys`.
-- **Files modified:** `apps/web-vite/src/lib/server-fns/documents.ts`, `packages/data-layer/src/query/keys.ts`
+- **Fix:** Created `apps/web-vite/app/lib/server-fns/documents.ts` with `listDocumentsServerFn` and `documentsListQueryOptions`, plus data-layer `documentsKeys`.
+- **Files modified:** `apps/web-vite/app/lib/server-fns/documents.ts`, `packages/data-layer/src/query/keys.ts`
 - **Verification:** Admin documents page renders without type errors; `typecheck` passes.
 - **Committed in:** `32a8bac9b`
 

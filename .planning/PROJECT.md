@@ -27,7 +27,7 @@ Enable hospitals to manage patient data, appointments, and operations with stric
 
 - [ ] LiveKit video/voice call integration in provider workspace
 - [ ] Actual file storage for patient documents (Supabase Storage)
-- [ ] Full-suite vitest run optimization and broader test coverage
+- [ ] Full-suite vp test --run optimization and broader test coverage
 - [ ] Production deployment hardening
 - [ ] OpenFGA authorization enforcement rollout completion
 

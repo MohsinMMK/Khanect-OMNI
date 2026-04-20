@@ -192,7 +192,7 @@ export function createMobileStaffRuntime(): DataLayerRuntime {
 ```
 
 ### Anti-Patterns to Avoid
-- **Putting the 24h edit window check only on the client:** The web backend already enforces this in `updateTenantPatientClinicalNote` [VERIFIED: apps/web-vite/src/lib/server/patients-data.ts]; the mobile backend must do the same.
+- **Putting the 24h edit window check only on the client:** The web backend already enforces this in `updateTenantPatientClinicalNote` [VERIFIED: apps/web-vite/app/lib/server/patients-data.ts]; the mobile backend must do the same.
 - **Bypassing WatermelonDB for reads:** Reading directly from tRPC on every screen mount will be slow offline; use the repository cache-first pattern established for tasks.
 - **Adding Zod schemas in the mobile stack:** The migrated-stack guardrail (`scripts/check-migrated-stack-validators.mjs`) enforces Valibot-only in shared packages.
 
@@ -393,19 +393,19 @@ func (s *Service) RecordVital(ctx context.Context, id string, req *RecordVitalRe
 |----------|-------|
 | Framework | Vitest (mobile-staff) |
 | Config file | `apps/mobile-staff/vitest.config.ts` (inferred from `package.json`) |
-| Quick run command | `pnpm --filter @khanect/mobile-staff exec vitest run` |
-| Full suite command | `pnpm --filter @khanect/mobile-staff exec vitest run` |
+| Quick run command | `pnpm --filter @khanect/mobile-staff exec vp test --run` |
+| Full suite command | `pnpm --filter @khanect/mobile-staff exec vp test --run` |
 
 ### Phase Requirements → Test Map
 | Req ID | Behavior | Test Type | Automated Command | File Exists? |
 |--------|----------|-----------|-------------------|-------------|
-| MOB-01 | Nurse records vitals offline, syncs when online | unit + integration | `vitest run` (repository + API wrapper tests) | ❌ Wave 0 |
-| MOB-02 | Provider creates SOAP note; 24h edit enforced | unit + integration | `vitest run` (note repository + form tests) | ❌ Wave 0 |
-| MOB-03 | Staff views diagnoses and MAR | unit | `vitest run` (screen + repository tests) | ❌ Wave 0 |
+| MOB-01 | Nurse records vitals offline, syncs when online | unit + integration | `vp test --run` (repository + API wrapper tests) | ❌ Wave 0 |
+| MOB-02 | Provider creates SOAP note; 24h edit enforced | unit + integration | `vp test --run` (note repository + form tests) | ❌ Wave 0 |
+| MOB-03 | Staff views diagnoses and MAR | unit | `vp test --run` (screen + repository tests) | ❌ Wave 0 |
 
 ### Sampling Rate
-- **Per task commit:** `pnpm --filter @khanect/mobile-staff exec vitest run`
-- **Per wave merge:** `pnpm --filter @khanect/mobile-staff exec vitest run`
+- **Per task commit:** `pnpm --filter @khanect/mobile-staff exec vp test --run`
+- **Per wave merge:** `pnpm --filter @khanect/mobile-staff exec vp test --run`
 - **Phase gate:** Full suite green before `/gsd-verify-work`
 
 ### Wave 0 Gaps
@@ -453,8 +453,8 @@ func (s *Service) RecordVital(ctx context.Context, id string, req *RecordVitalRe
 - `packages/data-layer/src/runtime/create-mobile-runtime.ts` — Factory and stub methods
 - `packages/data-layer/src/patients/hooks.ts` — Shared clinical workspace hooks
 - `packages/data-layer/src/contracts/patients.ts` — Valibot contracts for vitals/notes/diagnoses/medications
-- `apps/web-vite/src/lib/server-fns/patients.ts` — Web server functions (reference for RBAC + audit)
-- `apps/web-vite/src/lib/server/patients-data.ts` — Supabase data layer (reference for 24h window logic)
+- `apps/web-vite/app/lib/server-fns/patients.ts` — Web server functions (reference for RBAC + audit)
+- `apps/web-vite/app/lib/server/patients-data.ts` — Supabase data layer (reference for 24h window logic)
 - `services/backend/mobile/api.go` — Go mobile service RBAC pattern
 - `services/backend/rbac/permissions.go` — Permission matrix
 - `supabase/migrations/20260412090000_patient_clinical_record_tables.sql` — PG schema for clinical records

@@ -30,11 +30,11 @@ tech-stack:
 key-files:
   created: []
   modified:
-    - apps/web-vite/src/lib/auth/check.ts
-    - apps/web-vite/src/lib/server-fns/middleware/authorization.ts
-    - apps/web-vite/src/lib/auth/check.test.ts
-    - apps/web-vite/src/components/dashboard/DashboardGrid.tsx
-    - apps/web-vite/src/routes/_authenticated.dashboard.test.tsx
+    - apps/web-vite/app/lib/auth/check.ts
+    - apps/web-vite/app/lib/server-fns/middleware/authorization.ts
+    - apps/web-vite/app/lib/auth/check.test.ts
+    - apps/web-vite/app/components/dashboard/DashboardGrid.tsx
+    - apps/web-vite/app/routes/_authenticated.dashboard.test.tsx
 
 key-decisions:
   - "Retain prior commit `a31cf840b` for core implementation; focused execution on verification and blocking-fixes"
@@ -83,11 +83,11 @@ Each task was committed atomically:
 
 ## Files Created/Modified
 
-- `apps/web-vite/src/lib/auth/check.ts` — `getAuthorizationModeForRoute` helper with default enforce routes and `ENFORCE_ROUTES` env support
-- `apps/web-vite/src/lib/server-fns/middleware/authorization.ts` — imports `getAuthorizationModeForRoute`, resolves pathname from request referer, passes mode to `checkAuthorization`
-- `apps/web-vite/src/lib/auth/check.test.ts` — tests for route mode resolution and enforce mode behavior; added `vi.resetModules()` for clean mock isolation
-- `apps/web-vite/src/components/dashboard/DashboardGrid.tsx` — fixed `react-grid-layout` v2 API usage (`dragConfig`, `resizeConfig`, `useContainerWidth`, `width` prop)
-- `apps/web-vite/src/routes/_authenticated.dashboard.test.tsx` — removed unused `dataLayerMockFactory` import
+- `apps/web-vite/app/lib/auth/check.ts` — `getAuthorizationModeForRoute` helper with default enforce routes and `ENFORCE_ROUTES` env support
+- `apps/web-vite/app/lib/server-fns/middleware/authorization.ts` — imports `getAuthorizationModeForRoute`, resolves pathname from request referer, passes mode to `checkAuthorization`
+- `apps/web-vite/app/lib/auth/check.test.ts` — tests for route mode resolution and enforce mode behavior; added `vi.resetModules()` for clean mock isolation
+- `apps/web-vite/app/components/dashboard/DashboardGrid.tsx` — fixed `react-grid-layout` v2 API usage (`dragConfig`, `resizeConfig`, `useContainerWidth`, `width` prop)
+- `apps/web-vite/app/routes/_authenticated.dashboard.test.tsx` — removed unused `dataLayerMockFactory` import
 
 ## Decisions Made
 
@@ -102,7 +102,7 @@ Each task was committed atomically:
 - **Found during:** Task 4 (verification)
 - **Issue:** `DashboardGrid.tsx` used deprecated `react-grid-layout` v1 props (`isDraggable`, `isResizable`, `draggableHandle`, `resizeHandles`) and was missing the required `width` prop; `_authenticated.dashboard.test.tsx` had an unused import
 - **Fix:** Migrated `DashboardGrid.tsx` to v2 API (`dragConfig`, `resizeConfig`, `useContainerWidth`, `width`) and removed the stale `@ts-expect-error`; removed unused import from the dashboard test
-- **Files modified:** `apps/web-vite/src/components/dashboard/DashboardGrid.tsx`, `apps/web-vite/src/routes/_authenticated.dashboard.test.tsx`
+- **Files modified:** `apps/web-vite/app/components/dashboard/DashboardGrid.tsx`, `apps/web-vite/app/routes/_authenticated.dashboard.test.tsx`
 - **Verification:** `cd apps/web-vite && pnpm run typecheck` exits 0
 - **Committed in:** `c7222a277` (Task 4 verification commit)
 
@@ -126,11 +126,11 @@ None — no external service configuration required.
 
 ## Self-Check: PASSED
 
-- [x] `apps/web-vite/src/lib/auth/check.ts` contains `getAuthorizationModeForRoute`
-- [x] `apps/web-vite/src/lib/server-fns/middleware/authorization.ts` imports and uses `getAuthorizationModeForRoute`
-- [x] `apps/web-vite/src/lib/auth/check.test.ts` contains tests for `getAuthorizationModeForRoute` and `/admin/` routes
-- [x] `cd apps/web-vite && pnpm exec vitest run src/lib/config/route-access.test.ts` passes
-- [x] `cd apps/web-vite && pnpm exec vitest run src/lib/auth/check.test.ts` passes
+- [x] `apps/web-vite/app/lib/auth/check.ts` contains `getAuthorizationModeForRoute`
+- [x] `apps/web-vite/app/lib/server-fns/middleware/authorization.ts` imports and uses `getAuthorizationModeForRoute`
+- [x] `apps/web-vite/app/lib/auth/check.test.ts` contains tests for `getAuthorizationModeForRoute` and `/admin/` routes
+- [x] `cd apps/web-vite && pnpm exec vp test --run app/lib/config/route-access.test.ts` passes
+- [x] `cd apps/web-vite && pnpm exec vp test --run app/lib/auth/check.test.ts` passes
 - [x] `cd apps/web-vite && pnpm run typecheck` exits 0
 - [x] Commits `a31cf840b`, `65c0c63b2`, and `c7222a277` are present in `git log`
 - [x] `03-02-SUMMARY.md` exists at `.planning/phases/03-enforcement-test-debt/03-02-SUMMARY.md`

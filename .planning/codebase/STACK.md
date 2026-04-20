@@ -155,8 +155,8 @@ Same core stack as `mobile-patient` with these differences:
 
 | Tool | Version | Purpose | Config File |
 |------|---------|---------|-------------|
-| **Vite+** (`vite-plus`) | 0.1.16 | Web bundler & dev server for `apps/web-vite` | `apps/web-vite/vite.config.mjs` |
-| **Vite+ Test** (`vitest`) | 0.1.16 | Unit testing (via pnpm override) | `apps/web-vite/vitest.config.mjs` |
+| **Vite+** (`vite-plus`) | 0.1.16 | Web bundler & dev server for `apps/web-vite` | `apps/web-vite/vite.config.ts` |
+| **Vite+ Test** (`vite-plus/test`) | 0.1.16 | Unit testing via `vp` CLI | `apps/web-vite/vite.config.ts` |
 | **Encore** | 1.52.1 | Go backend framework & deployment | `services/backend/encore.app` |
 | **Nx** | 22.6.4 | Monorepo task orchestration & caching | `nx.json` |
 | **pnpm** | 10.33.0 | Package manager & workspace linker | `pnpm-workspace.yaml` |
@@ -170,12 +170,12 @@ Same core stack as `mobile-patient` with these differences:
 
 ### Vite+ Custom Configuration
 
-- **`apps/web-vite/vite.config.mjs`**
+- **`apps/web-vite/vite.config.ts`**
   - Uses `@tanstack/react-start/plugin/vite` for TanStack Start
   - `vite-plugin-compression2` for gzip + brotli in production
   - `rollup-plugin-visualizer` for bundle analysis (`--mode analyze`)
   - Custom manual chunk splitting for `livekit` and `ui` runtime modules
-  - Aliases: `@/*` → `src/`, `@khanect/ui` → `packages/ui/src`, `@khanect/data-layer` → `packages/data-layer/src`
+  - Aliases: `@/*` → `app/`, `@khanect/ui` → `packages/ui/src`, `@khanect/data-layer` → `packages/data-layer/src`
 
 ### Metro Configuration (Mobile)
 
@@ -222,10 +222,8 @@ Same core stack as `mobile-patient` with these differences:
 | File | Purpose |
 |------|---------|
 | `apps/web-vite/package.json` | Web app dependencies & scripts |
-| `apps/web-vite/vite.config.mjs` | Vite+ build, aliases, chunk splitting, compression |
-| `apps/web-vite/vitest.config.mjs` | Test configuration |
+| `apps/web-vite/vite.config.ts` | Unified Vite+ config: build, aliases, chunk splitting, compression, TanStack Router, test block |
 | `apps/web-vite/tsconfig.json` | TypeScript paths, bundler resolution, strict mode |
-| `apps/web-vite/tanstack-router.config.ts` | File-based routing config |
 | `apps/web-vite/postcss.config.mjs` | Tailwind CSS v4 PostCSS plugin |
 | `apps/web-vite/components.json` | shadcn/ui CLI config (base-mira style) |
 

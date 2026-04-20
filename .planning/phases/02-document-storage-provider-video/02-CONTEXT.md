@@ -55,22 +55,22 @@ Scope is limited to:
 **Downstream agents MUST read these before planning or implementing.**
 
 ### Document Storage
-- `apps/web-vite/src/components/patient/modals/UploadDocumentDialog.tsx` — Existing metadata-only upload dialog
+- `apps/web-vite/app/components/patient/modals/UploadDocumentDialog.tsx` — Existing metadata-only upload dialog
 - `services/backend/billing/invoice.go` — Existing `UploadFile` / `CreateSignedURL` storage pattern
 - `services/backend/billing/claim.go` — Existing claim document upload with audit logging
 - `AGENTS.md` — Security rules (tenant isolation, audit logging, never bypass RLS)
 
 ### Video Calling
-- `apps/web-vite/src/routes/_authenticated.voice.index.lazy.tsx` — Existing voice call page using LiveKit
-- `apps/web-vite/src/lib/livekit/useLiveKit.ts` — Existing LiveKit hook
-- `apps/web-vite/src/lib/server-fns/livekit.ts` — Existing token server functions
-- `apps/web-vite/src/components/voice/PreJoin.tsx` — Pre-join component
-- `apps/web-vite/src/components/voice/ActiveCall.tsx` — Active call component
-- `apps/web-vite/src/components/voice/CallControls.tsx` — Call controls
+- `apps/web-vite/app/routes/_authenticated.voice.index.lazy.tsx` — Existing voice call page using LiveKit
+- `apps/web-vite/app/lib/livekit/useLiveKit.ts` — Existing LiveKit hook
+- `apps/web-vite/app/lib/server-fns/livekit.ts` — Existing token server functions
+- `apps/web-vite/app/components/voice/PreJoin.tsx` — Pre-join component
+- `apps/web-vite/app/components/voice/ActiveCall.tsx` — Active call component
+- `apps/web-vite/app/components/voice/CallControls.tsx` — Call controls
 
 ### Workspace Integration
-- `apps/web-vite/src/components/patient/workspace/PatientWorkspace.tsx` — Patient workspace where video button will be added
-- `apps/web-vite/src/components/patient/workspace/PatientQuickActions.tsx` — Quick actions card
+- `apps/web-vite/app/components/patient/workspace/PatientWorkspace.tsx` — Patient workspace where video button will be added
+- `apps/web-vite/app/components/patient/workspace/PatientQuickActions.tsx` — Quick actions card
 
 </canonical_refs>
 

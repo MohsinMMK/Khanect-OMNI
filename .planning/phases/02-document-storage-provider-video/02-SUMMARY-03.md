@@ -27,13 +27,13 @@ tech-stack:
 
 key-files:
   created:
-    - apps/web-vite/src/components/patient/modals/VideoCallDialog.tsx
-    - apps/web-vite/src/components/patient/modals/VideoCallDialog.test.tsx
+    - apps/web-vite/app/components/patient/modals/VideoCallDialog.tsx
+    - apps/web-vite/app/components/patient/modals/VideoCallDialog.test.tsx
   modified:
-    - apps/web-vite/src/components/patient/workspace/PatientQuickActions.tsx
-    - apps/web-vite/src/components/patient/workspace/PatientWorkspace.tsx
-    - apps/web-vite/src/lib/livekit/useLiveKit.ts
-    - apps/web-vite/src/lib/server-fns/livekit.ts
+    - apps/web-vite/app/components/patient/workspace/PatientQuickActions.tsx
+    - apps/web-vite/app/components/patient/workspace/PatientWorkspace.tsx
+    - apps/web-vite/app/lib/livekit/useLiveKit.ts
+    - apps/web-vite/app/lib/server-fns/livekit.ts
 
 key-decisions:
   - "Used LiveKitRoom + VideoConference directly instead of PreJoin/ActiveCall/CallControls to simplify the dialog UX and leverage the built-in tile layout"
@@ -79,12 +79,12 @@ All tasks committed atomically in:
 
 ## Files Created/Modified
 
-- `apps/web-vite/src/components/patient/workspace/PatientQuickActions.tsx` — Enabled video action
-- `apps/web-vite/src/components/patient/workspace/PatientWorkspace.tsx` — Wired dialog and handlers
-- `apps/web-vite/src/components/patient/modals/VideoCallDialog.tsx` — LiveKit video dialog
-- `apps/web-vite/src/components/patient/modals/VideoCallDialog.test.tsx` — Dialog tests
-- `apps/web-vite/src/lib/livekit/useLiveKit.ts` — Added `startVideoCall`
-- `apps/web-vite/src/lib/server-fns/livekit.ts` — Audit logging on token generation
+- `apps/web-vite/app/components/patient/workspace/PatientQuickActions.tsx` — Enabled video action
+- `apps/web-vite/app/components/patient/workspace/PatientWorkspace.tsx` — Wired dialog and handlers
+- `apps/web-vite/app/components/patient/modals/VideoCallDialog.tsx` — LiveKit video dialog
+- `apps/web-vite/app/components/patient/modals/VideoCallDialog.test.tsx` — Dialog tests
+- `apps/web-vite/app/lib/livekit/useLiveKit.ts` — Added `startVideoCall`
+- `apps/web-vite/app/lib/server-fns/livekit.ts` — Audit logging on token generation
 
 ## Decisions Made
 
@@ -99,7 +99,7 @@ All tasks committed atomically in:
 - **Found during:** Task 3 (VideoCallDialog creation)
 - **Issue:** Assembling PreJoin, ActiveCall, and CallControls manually would require more state coordination and custom layout for a feature that LiveKit already provides.
 - **Fix:** Used `@livekit/components-react`'s `VideoConference` inside `LiveKitRoom`, which provides participant tiles, screen sharing, and mute/leave controls out of the box.
-- **Files modified:** `apps/web-vite/src/components/patient/modals/VideoCallDialog.tsx`
+- **Files modified:** `apps/web-vite/app/components/patient/modals/VideoCallDialog.tsx`
 - **Verification:** Dialog renders and connects; `typecheck` and tests pass.
 - **Committed in:** `32a8bac9b`
 
@@ -107,7 +107,7 @@ All tasks committed atomically in:
 - **Found during:** Task 1 (PatientQuickActions update)
 - **Issue:** Removing the `disabled` and `title` props from the video action caused TypeScript errors because the map destructuring still expected those fields.
 - **Fix:** Introduced an explicit `ActionItem` interface with optional `disabled` and `title` fields.
-- **Files modified:** `apps/web-vite/src/components/patient/workspace/PatientQuickActions.tsx`
+- **Files modified:** `apps/web-vite/app/components/patient/workspace/PatientQuickActions.tsx`
 - **Verification:** `typecheck` passes.
 - **Committed in:** `32a8bac9b`
 

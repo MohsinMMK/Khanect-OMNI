@@ -1,0 +1,220 @@
+"use client";
+
+import { Card, CardContent, CardHeader, CardTitle } from "@khanect/ui";
+import { Button } from "@khanect/ui";
+import { Image, Plus, FileText } from "@phosphor-icons/react";
+import type { PatientWithUI } from "../types";
+
+interface PatientInformationTabProps {
+  patient: PatientWithUI;
+}
+
+const formatDate = (value: string | undefined) => {
+  if (!value) return "—";
+  return new Date(value).toLocaleDateString([], {
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+  });
+};
+
+export function PatientInformationTab({ patient }: PatientInformationTabProps) {
+  const oralHabits = patient.oral_habits;
+  const attachments = patient.attachments || [];
+  const questions = patient.condition_questions;
+
+  // Default/mock data for demo if not present
+  const defaultHabits = {
+    last_dental_visit: "Less than 3 months ago",
+    started_dental_care: "About 20 years old",
+    teeth_wash_frequency: "Twice",
+    uses_mouthwash: true,
+    uses_floss: true,
+    toothbrush_change_frequency: "Every 3 months",
+    last_updated: "12 June 2022",
+  };
+
+  const habits = oralHabits || defaultHabits;
+
+  return (
+    <div className="space-y-6">
+      {/* Yes/No Questions Row */}
+      <div className="grid grid-cols-3 gap-4">
+        <Card>
+          <CardContent className="p-4">
+            <p className="text-sm text-muted-foreground mb-1">Uneven jawline</p>
+            <p className="font-medium">{questions?.has_uneven_jawline ? "Yes" : "No"}</p>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardContent className="p-4">
+            <p className="text-sm text-muted-foreground mb-1">Has braces</p>
+            <p className="font-medium">{questions?.has_braces ? "Yes" : "No"}</p>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardContent className="p-4">
+            <p className="text-sm text-muted-foreground mb-1">Dental implants</p>
+            <p className="font-medium">{questions?.has_dental_implants ? "Yes" : "No"}</p>
+          </CardContent>
+        </Card>
+      </div>
+
+      {/* Oral Hygiene Habits Section */}
+      <Card>
+        <CardHeader className="pb-3">
+          <div className="flex items-center justify-between">
+            <CardTitle className="text-sm font-semibold uppercase tracking-wide">
+              Oral Hygiene Habits
+            </CardTitle>
+            <span className="text-xs text-muted-foreground">Last update {habits.last_updated}</span>
+          </div>
+        </CardHeader>
+        <CardContent>
+          <div className="grid grid-cols-3 gap-x-8 gap-y-6">
+            <div>
+              <p className="text-sm text-muted-foreground mb-1">Latest dental visit?</p>
+              <p className="font-medium">{habits.last_dental_visit}</p>
+            </div>
+            <div>
+              <p className="text-sm text-muted-foreground mb-1">
+                What time did you start dental care?
+              </p>
+              <p className="font-medium">{habits.started_dental_care}</p>
+            </div>
+            <div>
+              <p className="text-sm text-muted-foreground mb-1">
+                How many times, in a day, do you wash your teeth?
+              </p>
+              <p className="font-medium">{habits.teeth_wash_frequency}</p>
+            </div>
+            <div>
+              <p className="text-sm text-muted-foreground mb-1">Do you use mouthwash?</p>
+              <p className="font-medium">{habits.uses_mouthwash ? "Yes" : "No"}</p>
+            </div>
+            <div>
+              <p className="text-sm text-muted-foreground mb-1">Do you use dental floss?</p>
+              <p className="font-medium">{habits.uses_floss ? "Yes" : "No"}</p>
+            </div>
+            <div>
+              <p className="text-sm text-muted-foreground mb-1">
+                How often do you change your toothbrush?
+              </p>
+              <p className="font-medium">{habits.toothbrush_change_frequency}</p>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* Attachments Section */}
+      <Card>
+        <CardHeader className="pb-3">
+          <CardTitle className="text-sm font-semibold uppercase tracking-wide">
+            Attachment
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          {attachments.length > 0 ? (
+            <div className="grid grid-cols-3 gap-4">
+              {attachments.map((attachment) => (
+                <div key={attachment.id} className="group">
+                  <div className="aspect-video rounded-lg border bg-muted overflow-hidden mb-2">
+                    {attachment.type === "image" ? (
+                      <img
+                        src={attachment.url}
+                        alt={attachment.filename}
+                        className="w-full h-full object-cover group-hover:scale-105 transition-transform"
+                      />
+                    ) : (
+                      <div className="w-full h-full flex items-center justify-center">
+                        <FileText className="size-12 text-muted-foreground" />
+                      </div>
+                    )}
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <Image className="size-4 text-blue-500" />
+                    <span className="text-sm font-medium truncate">{attachment.filename}</span>
+                  </div>
+                  <Button variant="link" size="sm" className="h-auto p-0 text-xs">
+                    <Plus className="size-3 mr-1" />
+                    Add notes
+                  </Button>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <div className="grid grid-cols-3 gap-4">
+              {/* Mock attachments for demo */}
+              {[1, 2, 3].map((i) => (
+                <div key={i} className="group">
+                  <div className="aspect-video rounded-lg border bg-muted overflow-hidden mb-2">
+                    <div className="w-full h-full bg-gradient-to-br from-gray-100 to-gray-200 flex items-center justify-center">
+                      <Image className="size-12 text-gray-400" />
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <Image className="size-4 text-blue-500" />
+                    <span className="text-sm font-medium">Med_Pic_2134.jpg</span>
+                  </div>
+                  <Button variant="link" size="sm" className="h-auto p-0 text-xs">
+                    <Plus className="size-3 mr-1" />
+                    Add notes
+                  </Button>
+                </div>
+              ))}
+            </div>
+          )}
+        </CardContent>
+      </Card>
+
+      {/* Contact & Medical Summary */}
+      <div className="grid grid-cols-2 gap-6">
+        <Card>
+          <CardHeader className="pb-3">
+            <CardTitle className="text-sm font-semibold uppercase tracking-wide">
+              Contact Information
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-3">
+            <div>
+              <p className="text-sm text-muted-foreground">Phone</p>
+              <p className="font-medium">{patient.phone || "—"}</p>
+            </div>
+            <div>
+              <p className="text-sm text-muted-foreground">Email</p>
+              <p className="font-medium">{patient.email || "—"}</p>
+            </div>
+            <div>
+              <p className="text-sm text-muted-foreground">Address</p>
+              <p className="font-medium">{patient.address || "—"}</p>
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader className="pb-3">
+            <CardTitle className="text-sm font-semibold uppercase tracking-wide">
+              Medical Information
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-3">
+            <div>
+              <p className="text-sm text-muted-foreground">Date of Birth</p>
+              <p className="font-medium">
+                {patient.date_of_birth ? formatDate(patient.date_of_birth) : "—"}
+              </p>
+            </div>
+            <div>
+              <p className="text-sm text-muted-foreground">Blood Group</p>
+              <p className="font-medium">{patient.blood_group || "—"}</p>
+            </div>
+            <div>
+              <p className="text-sm text-muted-foreground">Allergies</p>
+              <p className="font-medium">{patient.allergies || "No known allergies"}</p>
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+    </div>
+  );
+}

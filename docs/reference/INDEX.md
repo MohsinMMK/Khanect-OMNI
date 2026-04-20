@@ -17,7 +17,7 @@ Verified quick lookup for the live web shell, token contract, and fastest naviga
 
 ## Current Shell Constants
 
-Validated against `apps/web-vite/src/globals.css`, `UniversalLayout.tsx`, and `RightSidebarDrawer.tsx`.
+Validated against `apps/web-vite/app/globals.css`, `UniversalLayout.tsx`, and `RightSidebarDrawer.tsx`.
 
 | Concern | Value | Source |
 | --- | --- | --- |
@@ -54,7 +54,7 @@ Validated against `apps/web-vite/src/globals.css`, `UniversalLayout.tsx`, and `R
 
 Guardrail:
 
-- No dedicated palette-ban test is currently checked in; validate semantic color usage against `apps/web-vite/src/globals.css` and app source.
+- No dedicated palette-ban test is currently checked in; validate semantic color usage against `apps/web-vite/app/globals.css` and app source.
 
 ## Route and Persona Notes
 
@@ -68,11 +68,11 @@ Guardrail:
 
 | File | Why it matters |
 | --- | --- |
-| `apps/web-vite/src/routes/__root.tsx` | root providers and top-level HTML/body shell |
-| `apps/web-vite/src/globals.css` | semantic tokens, layout variables, utility helpers |
-| `apps/web-vite/src/components/shared/layout/UniversalLayout.tsx` | main operational persona shell |
-| `apps/web-vite/src/components/shared/layout/RightSidebarDrawer.tsx` | shared right rail and drawer system |
-| `apps/web-vite/src/components/shared/layout/sidebar-config.ts` | persona navigation definitions |
+| `apps/web-vite/app/routes/__root.tsx` | root providers and top-level HTML/body shell |
+| `apps/web-vite/app/globals.css` | semantic tokens, layout variables, utility helpers |
+| `apps/web-vite/app/components/shared/layout/UniversalLayout.tsx` | main operational persona shell |
+| `apps/web-vite/app/components/shared/layout/RightSidebarDrawer.tsx` | shared right rail and drawer system |
+| `apps/web-vite/app/components/shared/layout/sidebar-config.ts` | persona navigation definitions |
 | `packages/ui/src/styles/globals.css` | shared preset token contract |
 
 ## Next Docs To Open

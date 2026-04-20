@@ -9,7 +9,7 @@
  * - Adversarial test cases
  */
 
-import { describe, it, expect, beforeAll, beforeEach, afterAll } from 'vitest';
+import { describe, it, expect, beforeAll, beforeEach, afterAll } from 'vite-plus/test';
 
 // ============================================================================
 // Test Configuration and Types

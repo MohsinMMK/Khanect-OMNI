@@ -67,15 +67,15 @@ Out of scope for this phase:
 - `services/backend/inventory/migrations/002_audit_logs.up.sql` — Audit logging schema
 
 ### Web fulfillment UI (stubs / existing routes)
-- `apps/web-vite/src/lib/server/fulfillment-data.ts` — Current Supabase-only fulfillment data helpers (to be replaced/bridged)
-- `apps/web-vite/src/components/tables/fulfillment-inventory-table.tsx` — Existing inventory table UI
-- `apps/web-vite/src/routes/_authenticated._fulfillment.inventory.lazy.tsx` — Inventory route
-- `apps/web-vite/src/routes/_authenticated._fulfillment.queue.lazy.tsx` — Queue route
-- `apps/web-vite/src/routes/_authenticated._fulfillment.alerts.lazy.tsx` — Alerts route
-- `apps/web-vite/src/components/shell/fulfillment-sidebar-config.ts` — Fulfillment sidebar nav
+- `apps/web-vite/app/lib/server/fulfillment-data.ts` — Current Supabase-only fulfillment data helpers (to be replaced/bridged)
+- `apps/web-vite/app/components/tables/fulfillment-inventory-table.tsx` — Existing inventory table UI
+- `apps/web-vite/app/routes/_authenticated._fulfillment.inventory.lazy.tsx` — Inventory route
+- `apps/web-vite/app/routes/_authenticated._fulfillment.queue.lazy.tsx` — Queue route
+- `apps/web-vite/app/routes/_authenticated._fulfillment.alerts.lazy.tsx` — Alerts route
+- `apps/web-vite/app/components/shell/fulfillment-sidebar-config.ts` — Fulfillment sidebar nav
 
 ### Patient workspace prescription flow
-- `apps/web-vite/src/components/patient/modals/PrescribeMedicationDialog.tsx` — Existing prescription dialog
+- `apps/web-vite/app/components/patient/modals/PrescribeMedicationDialog.tsx` — Existing prescription dialog
 
 ### Database migrations
 - `supabase/migrations/20260228160000_inventory_and_reports_tables.sql` — Supabase-side inventory/reporting tables (note: Encore uses its own `inventory` table; integration path is via API, not shared DB)
@@ -101,7 +101,7 @@ Out of scope for this phase:
 - Route-based persona layouts (`_authenticated._fulfillment`)
 
 ### Integration Points
-- Add Encore API client calls inside new or updated TanStack Start server functions in `apps/web-vite/src/lib/server-fns/`
+- Add Encore API client calls inside new or updated TanStack Start server functions in `apps/web-vite/app/lib/server-fns/`
 - Queue data likely needs a new backend endpoint or table (Encore does not yet have a `fulfillment_queue` domain)
 - Ward requisitions UI connects to the same queue creation endpoint
 </code_context>

@@ -7,10 +7,10 @@ This file replaces the old generic mobile healthcare research dump with repo-gro
 - `apps/mobile-patient/src/app/`
 - `apps/mobile-patient/src/app/(tabs)/_layout.tsx`
 - `apps/mobile-patient/src/components/voice/`
-- `apps/mobile-patient/src/lib/auth/`
+- `apps/mobile-patient/app/lib/auth/`
 - `apps/mobile-staff/src/app/`
 - `apps/mobile-staff/src/app/(tabs)/_layout.tsx`
-- `apps/mobile-staff/src/lib/auth/`
+- `apps/mobile-staff/app/lib/auth/`
 
 ## Repo-Grounded Observations
 
@@ -31,7 +31,7 @@ This file replaces the old generic mobile healthcare research dump with repo-gro
 
 - both mobile apps use `expo-secure-store` for token persistence
 - both mobile apps implement typed token-storage helpers with expiration checks
-- both mobile apps include gateway-aligned token helpers under `src/lib/auth/token.ts`
+- both mobile apps include gateway-aligned token helpers under `app/lib/auth/token.ts`
 
 ### Domain Signals
 

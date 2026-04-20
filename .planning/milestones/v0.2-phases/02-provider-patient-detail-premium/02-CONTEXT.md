@@ -169,10 +169,10 @@ The test patient `connect@khanect.com` must have non-empty data for every tab �
 - `docs/reference/frontend-patterns.md` — TanStack Query, server fn, optimistic update patterns
 
 ### Existing patient code to extend
-- `apps/web-vite/src/routes/_authenticated._provider.provider_.patients_.$id.lazy.tsx` — current route (swap workspace in)
-- `apps/web-vite/src/components/patient/PatientRecordPageContent.tsx` — current component (keep, reference patterns)
-- `apps/web-vite/src/lib/server-fns/patients.ts` — existing server fns (add 6 new mutations)
-- `apps/web-vite/src/lib/server/patients-data.ts` — existing query helpers (add insert helpers)
+- `apps/web-vite/app/routes/_authenticated._provider.provider_.patients_.$id.lazy.tsx` — current route (swap workspace in)
+- `apps/web-vite/app/components/patient/PatientRecordPageContent.tsx` — current component (keep, reference patterns)
+- `apps/web-vite/app/lib/server-fns/patients.ts` — existing server fns (add 6 new mutations)
+- `apps/web-vite/app/lib/server/patients-data.ts` — existing query helpers (add insert helpers)
 - `packages/data-layer/src/contracts/patients.ts` — Valibot schemas (add new ones)
 - `packages/data-layer/src/patients/hooks.ts` — TanStack Query hooks (add mutation hooks)
 - `packages/data-layer/src/patients/query-options.ts` — query options (add medications list)
@@ -192,7 +192,7 @@ The test patient `connect@khanect.com` must have non-empty data for every tab �
 
 ### New file tree (from PHASE.md §5.1)
 ```
-apps/web-vite/src/components/patient/
+apps/web-vite/app/components/patient/
 ├── workspace/
 │   ├── PatientWorkspace.tsx
 │   ├── PatientIdentityRail.tsx

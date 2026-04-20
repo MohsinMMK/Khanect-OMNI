@@ -55,10 +55,10 @@ Out of scope for this phase: pharmacy inventory integration, automated billing i
 **Downstream agents MUST read these before planning or implementing.**
 
 ### Web stubs and existing code
-- `apps/web-vite/src/lib/server/wards-data.ts` — Ward/bed data model and default ward stubs
-- `apps/web-vite/src/lib/server-fns/wards.ts` — Tenant-safe wards server function
-- `apps/web-vite/src/components/dashboard/InpatientOverviewCard.tsx` — Existing inpatient trend chart component
-- `apps/web-vite/src/routes/_authenticated._admin.dashboard.lazy.tsx` — Admin dashboard route using the chart
+- `apps/web-vite/app/lib/server/wards-data.ts` — Ward/bed data model and default ward stubs
+- `apps/web-vite/app/lib/server-fns/wards.ts` — Tenant-safe wards server function
+- `apps/web-vite/app/components/dashboard/InpatientOverviewCard.tsx` — Existing inpatient trend chart component
+- `apps/web-vite/app/routes/_authenticated._admin.dashboard.lazy.tsx` — Admin dashboard route using the chart
 
 ### Project conventions
 - `.planning/codebase/CONVENTIONS.md` — Naming, server function patterns, component patterns
@@ -66,7 +66,7 @@ Out of scope for this phase: pharmacy inventory integration, automated billing i
 
 ### Database and backend
 - No existing `wards`/`beds` migration exists — schema must be created in this phase
-- Existing patient workspace tabs pattern at `apps/web-vite/src/components/patient/workspace/PatientWorkspace.tsx`
+- Existing patient workspace tabs pattern at `apps/web-vite/app/components/patient/workspace/PatientWorkspace.tsx`
 
 </canonical_refs>
 

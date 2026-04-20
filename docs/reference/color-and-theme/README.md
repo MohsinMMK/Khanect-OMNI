@@ -5,9 +5,9 @@ Use this folder when the task touches semantic tokens, runtime theme switching, 
 ## Verified Against
 
 - `apps/web-vite/components.json`
-- `apps/web-vite/src/globals.css`
+- `apps/web-vite/app/globals.css`
 - `packages/ui/src/styles/globals.css`
-- `apps/web-vite/src/routes/_authenticated._admin.settings.tsx`
+- `apps/web-vite/app/routes/_authenticated._admin.settings.tsx`
 
 ## Current Contract
 
@@ -45,8 +45,8 @@ Use these utility families in feature code:
 
 ## What To Check First
 
-- If the task is about surface tokens or chart colors, read `apps/web-vite/src/globals.css` and `packages/ui/src/styles/globals.css`.
-- If the task is about the current settings implementation, read `apps/web-vite/src/routes/_authenticated._admin.settings.tsx`.
+- If the task is about surface tokens or chart colors, read `apps/web-vite/app/globals.css` and `packages/ui/src/styles/globals.css`.
+- If the task is about the current settings implementation, read `apps/web-vite/app/routes/_authenticated._admin.settings.tsx`.
 - If a doc and code disagree, follow [`../reference-map/source-of-truth.md`](../reference-map/source-of-truth.md).
 
 ## Related Docs

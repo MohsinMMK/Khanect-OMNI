@@ -11,7 +11,7 @@ import type {
   ReferralListResponse,
   NetworkHospitalListResponse,
 } from '../contracts/referrals.js'
-import { useDataLayerRuntime } from '../runtime/hooks.js'
+import type { DataLayerRuntime } from '../runtime/types.js'
 import {
   referralListQueryOptions,
   referralDetailQueryOptions,
@@ -20,31 +20,26 @@ import {
   updateReferralStatusMutationOptions,
 } from './query-options.js'
 
-export function useReferrals(direction?: string) {
-  const runtime = useDataLayerRuntime()
+export function useReferrals(runtime: DataLayerRuntime, direction?: string) {
   return useSuspenseQuery(referralListQueryOptions(runtime, direction))
 }
 
-export function useReferralDetail(id: string) {
-  const runtime = useDataLayerRuntime()
+export function useReferralDetail(runtime: DataLayerRuntime, id: string) {
   return useSuspenseQuery(referralDetailQueryOptions(runtime, id))
 }
 
-export function useNetworkHospitals() {
-  const runtime = useDataLayerRuntime()
+export function useNetworkHospitals(runtime: DataLayerRuntime) {
   return useSuspenseQuery(networkHospitalsQueryOptions(runtime))
 }
 
-export function useCreateReferral(): UseMutationResult<Referral, Error, CreateReferralInput> {
-  const runtime = useDataLayerRuntime()
+export function useCreateReferral(
+  runtime: DataLayerRuntime,
+): UseMutationResult<Referral, Error, CreateReferralInput> {
   return useMutation(createReferralMutationOptions(runtime))
 }
 
-export function useUpdateReferralStatus(): UseMutationResult<
-  Referral,
-  Error,
-  { id: string; input: UpdateReferralStatusInput }
-> {
-  const runtime = useDataLayerRuntime()
+export function useUpdateReferralStatus(
+  runtime: DataLayerRuntime,
+): UseMutationResult<Referral, Error, { id: string; input: UpdateReferralStatusInput }> {
   return useMutation(updateReferralStatusMutationOptions(runtime))
 }

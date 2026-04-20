@@ -27,7 +27,7 @@ key-files:
     - packages/data-layer/src/contracts/common.ts
     - packages/data-layer/src/contracts/appointments.ts
     - packages/data-layer/src/contracts/index.ts
-    - apps/web-vite/src/lib/server/appointments-data.ts
+    - apps/web-vite/app/lib/server/appointments-data.ts
     - packages/data-layer/src/appointments/hooks.ts
     - packages/data-layer/src/appointments/index.ts
   modified:
@@ -35,10 +35,10 @@ key-files:
     - packages/data-layer/src/runtime/types.ts
     - packages/data-layer/src/runtime/create-mobile-runtime.ts
     - packages/data-layer/src/index.ts
-    - apps/web-vite/src/lib/server/patients-data.ts
-    - apps/web-vite/src/lib/server-fns/patients.ts
-    - apps/web-vite/src/lib/server-fns/schedule.ts
-    - apps/web-vite/src/lib/data-layer/runtime.ts
+    - apps/web-vite/app/lib/server/patients-data.ts
+    - apps/web-vite/app/lib/server-fns/patients.ts
+    - apps/web-vite/app/lib/server-fns/schedule.ts
+    - apps/web-vite/app/lib/data-layer/runtime.ts
     - packages/data-layer/src/patients/hooks.ts
 
 key-decisions:
@@ -81,7 +81,7 @@ completed: 2026-04-14
 - `packages/data-layer/src/contracts/common.ts` — Shared `UuidSchema` and `OptionalNullableTextSchema`
 - `packages/data-layer/src/contracts/appointments.ts` — Appointment input/output Valibot schemas
 - `packages/data-layer/src/contracts/index.ts` — Barrel export for new contract modules
-- `apps/web-vite/src/lib/server/appointments-data.ts` — `insertTenantAppointment` helper
+- `apps/web-vite/app/lib/server/appointments-data.ts` — `insertTenantAppointment` helper
 - `packages/data-layer/src/appointments/hooks.ts` — `useCreateAppointmentMutation`
 - `packages/data-layer/src/appointments/index.ts` — Appointments domain barrel export
 
@@ -90,10 +90,10 @@ completed: 2026-04-14
 - `packages/data-layer/src/runtime/types.ts` — Extended `DataLayerRuntime` with `appointments.create` and `patients.uploadDocument`
 - `packages/data-layer/src/runtime/create-mobile-runtime.ts` — Added stub implementations for mobile compatibility
 - `packages/data-layer/src/index.ts` — Exported new contract and appointments modules
-- `apps/web-vite/src/lib/server/patients-data.ts` — Added `insertTenantPatientDocument`
-- `apps/web-vite/src/lib/server-fns/patients.ts` — Added `uploadPatientDocumentServerFn`
-- `apps/web-vite/src/lib/server-fns/schedule.ts` — Added `createAppointmentServerFn`
-- `apps/web-vite/src/lib/data-layer/runtime.ts` — Wired new server fns into web runtime adapter
+- `apps/web-vite/app/lib/server/patients-data.ts` — Added `insertTenantPatientDocument`
+- `apps/web-vite/app/lib/server-fns/patients.ts` — Added `uploadPatientDocumentServerFn`
+- `apps/web-vite/app/lib/server-fns/schedule.ts` — Added `createAppointmentServerFn`
+- `apps/web-vite/app/lib/data-layer/runtime.ts` — Wired new server fns into web runtime adapter
 - `packages/data-layer/src/patients/hooks.ts` — Added `useUploadPatientDocumentMutation`
 
 ## Decisions Made

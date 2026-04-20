@@ -531,9 +531,9 @@ type Task struct {
 
 ---
 
-### `apps/web-vite/src/lib/server/patients-data.ts` (reference for 24h edit window)
+### `apps/web-vite/app/lib/server/patients-data.ts` (reference for 24h edit window)
 
-**Analog:** `apps/web-vite/src/lib/server/patients-data.ts`
+**Analog:** `apps/web-vite/app/lib/server/patients-data.ts`
 
 **24h edit guard pattern** (lines 858-895):
 ```typescript
@@ -647,7 +647,7 @@ if err := checker.Require(role, rbac.PermRecordCreate); err != nil {
 ```
 
 ### 24h Edit Window Guard
-**Source:** `apps/web-vite/src/lib/server/patients-data.ts` (lines 887-895)
+**Source:** `apps/web-vite/app/lib/server/patients-data.ts` (lines 887-895)
 **Apply to:** Go `UpdateClinicalNote` endpoint
 
 ```go
@@ -720,7 +720,7 @@ Files with no close match in the codebase (planner should use RESEARCH.md patter
 - `apps/mobile-staff/src/`
 - `packages/data-layer/src/`
 - `services/backend/mobile/`
-- `apps/web-vite/src/lib/server/`
+- `apps/web-vite/app/lib/server/`
 
 **Files scanned:** 25+
 **Pattern extraction date:** 2026-04-15

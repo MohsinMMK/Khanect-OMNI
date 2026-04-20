@@ -16,7 +16,7 @@ executed_at: "2026-04-14T15:05:18+05:30"
   - Right quick actions: fade-in with `animation-delay:100ms`
 - Added `motion-safe:slide-in-from-bottom-1` to all 5 `<TabsContent>` blocks for subtle upward translate on tab switch
 - Added single-mount ring pulse (`animate-pulse-ring`) to the allergy banner `<Alert>`
-- Defined `@keyframes pulse-ring` and `.animate-pulse-ring` in `apps/web-vite/src/globals.css`
+- Defined `@keyframes pulse-ring` and `.animate-pulse-ring` in `apps/web-vite/app/globals.css`
 - Created `KeyboardShortcutHelpDialog.tsx` with all 10 locked shortcuts rendered as a definition list
 - Wired `?` key handler in `useKeyboardShortcuts.ts` (before editable-input guard so it works everywhere)
 - Integrated dialog into `PatientWorkspace.tsx` with `helpOpen` state
@@ -36,20 +36,20 @@ executed_at: "2026-04-14T15:05:18+05:30"
 
 ## Files Modified
 
-- `apps/web-vite/src/components/patient/workspace/PatientWorkspace.tsx`
-- `apps/web-vite/src/components/patient/workspace/PatientAllergyBanner.tsx`
-- `apps/web-vite/src/components/patient/workspace/KeyboardShortcutHelpDialog.tsx` (created)
-- `apps/web-vite/src/components/patient/workspace/useKeyboardShortcuts.ts`
-- `apps/web-vite/src/components/patient/tabs/VitalsTab.tsx`
-- `apps/web-vite/src/components/patient/modals/RecordVitalsDialog.tsx`
-- `apps/web-vite/src/components/patient/modals/NewClinicalNoteDialog.tsx`
-- `apps/web-vite/src/components/patient/modals/AddDiagnosisDialog.tsx`
-- `apps/web-vite/src/components/patient/modals/PrescribeMedicationDialog.tsx`
-- `apps/web-vite/src/components/patient/modals/EditPatientDialog.tsx`
-- `apps/web-vite/src/components/patient/modals/UploadDocumentDialog.tsx`
-- `apps/web-vite/src/components/patient/modals/NewAppointmentDialog.tsx`
+- `apps/web-vite/app/components/patient/workspace/PatientWorkspace.tsx`
+- `apps/web-vite/app/components/patient/workspace/PatientAllergyBanner.tsx`
+- `apps/web-vite/app/components/patient/workspace/KeyboardShortcutHelpDialog.tsx` (created)
+- `apps/web-vite/app/components/patient/workspace/useKeyboardShortcuts.ts`
+- `apps/web-vite/app/components/patient/tabs/VitalsTab.tsx`
+- `apps/web-vite/app/components/patient/modals/RecordVitalsDialog.tsx`
+- `apps/web-vite/app/components/patient/modals/NewClinicalNoteDialog.tsx`
+- `apps/web-vite/app/components/patient/modals/AddDiagnosisDialog.tsx`
+- `apps/web-vite/app/components/patient/modals/PrescribeMedicationDialog.tsx`
+- `apps/web-vite/app/components/patient/modals/EditPatientDialog.tsx`
+- `apps/web-vite/app/components/patient/modals/UploadDocumentDialog.tsx`
+- `apps/web-vite/app/components/patient/modals/NewAppointmentDialog.tsx`
 - `packages/data-layer/src/patients/hooks.ts`
-- `apps/web-vite/src/globals.css`
+- `apps/web-vite/app/globals.css`
 
 ## Commits
 

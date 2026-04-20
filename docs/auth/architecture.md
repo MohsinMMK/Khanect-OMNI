@@ -38,7 +38,7 @@ Additional public auth routes:
 - `/consent/:id` — OAuth 2.0 consent flow
 - `/unauthorized` — access denied page (shows reason from query params)
 
-There is no web request proxy like `apps/web/src/proxy.ts`. Route protection is implemented inside the router tree.
+There is no web request proxy like `apps/web-vite/app/proxy.ts`. Route protection is implemented inside the router tree.
 
 ## Web Server Functions
 

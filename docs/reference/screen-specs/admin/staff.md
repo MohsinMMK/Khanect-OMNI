@@ -1,8 +1,8 @@
 # Admin Staff
 
 - Route: `/_authenticated/_admin/staff`
-- Route file: `apps/web-vite/src/routes/_authenticated._admin.staff.tsx`
-- Lazy route file: `apps/web-vite/src/routes/_authenticated._admin.staff.lazy.tsx`
+- Route file: `apps/web-vite/app/routes/_authenticated._admin.staff.tsx`
+- Lazy route file: `apps/web-vite/app/routes/_authenticated._admin.staff.lazy.tsx`
 - Layout: Admin shell with sidebar
 
 ## Purpose
@@ -20,14 +20,14 @@ Admin staff management page for viewing, filtering, and managing hospital person
 - `StaffDetailSheet` - Side panel sheet for viewing and editing staff details (opens on row/card click)
 
 ### Component Location
-- `apps/web-vite/src/components/staff/StaffPersonaTabs.tsx`
-- `apps/web-vite/src/components/staff/StaffToolbar.tsx`
-- `apps/web-vite/src/components/staff/StaffDataTable.tsx`
-- `apps/web-vite/src/components/staff/StaffGrid.tsx`
-- `apps/web-vite/src/components/staff/StaffCard.tsx`
-- `apps/web-vite/src/components/staff/ViewToggle.tsx`
-- `apps/web-vite/src/components/staff/StaffDetailSheet.tsx`
-- `apps/web-vite/src/components/staff/index.ts` (barrel exports)
+- `apps/web-vite/app/components/staff/StaffPersonaTabs.tsx`
+- `apps/web-vite/app/components/staff/StaffToolbar.tsx`
+- `apps/web-vite/app/components/staff/StaffDataTable.tsx`
+- `apps/web-vite/app/components/staff/StaffGrid.tsx`
+- `apps/web-vite/app/components/staff/StaffCard.tsx`
+- `apps/web-vite/app/components/staff/ViewToggle.tsx`
+- `apps/web-vite/app/components/staff/StaffDetailSheet.tsx`
+- `apps/web-vite/app/components/staff/index.ts` (barrel exports)
 
 ## UI Components (shadcn/ui)
 
@@ -130,4 +130,4 @@ interface StaffDetailSheetProps {
 ## Related
 
 - Staff data contracts: `packages/data-layer/src/contracts/staff.ts`
-- Staff table component: `apps/web-vite/src/components/tables/staff-table.tsx`
+- Staff table component: `apps/web-vite/app/components/tables/staff-table.tsx`

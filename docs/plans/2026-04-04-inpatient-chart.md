@@ -25,7 +25,7 @@
 Run:
 ```bash
 cd apps/web-vite
-pnpm exec vp test --configLoader native --run --config vitest.config.mjs app/components/dashboard/InpatientOverviewCard.test.tsx
+pnpm exec vp test --run app/components/dashboard/InpatientOverviewCard.test.tsx
 ```
 
 Expected:
@@ -47,7 +47,7 @@ Expected:
 Run:
 ```bash
 cd apps/web-vite
-pnpm exec vp test --configLoader native --run --config vitest.config.mjs app/components/dashboard/InpatientOverviewCard.test.tsx
+pnpm exec vp test --run app/components/dashboard/InpatientOverviewCard.test.tsx
 ```
 
 Expected:
@@ -79,7 +79,7 @@ Run:
 cd apps/web-vite
 pnpm run lint
 pnpm run typecheck
-pnpm exec vp test --configLoader native --run --config vitest.config.mjs app/components/dashboard/InpatientOverviewCard.test.tsx
+pnpm exec vp test --run app/components/dashboard/InpatientOverviewCard.test.tsx
 ```
 
 Expected:

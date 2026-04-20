@@ -76,8 +76,8 @@ The research reveals that a substantial portion of the Phase 02 workspace has al
 - `EditPatientDialog.tsx` — first/last name, DOB, gender, phone, email, useUpdatePatientMutation
 - All Valibot schemas in `packages/data-layer/src/contracts/patients.ts`
 - All mutation hooks in `packages/data-layer/src/patients/hooks.ts`
-- All server functions in `apps/web-vite/src/lib/server-fns/patients.ts`
-- All runtime adapter methods in `apps/web-vite/src/lib/data-layer/runtime.ts`
+- All server functions in `apps/web-vite/app/lib/server-fns/patients.ts`
+- All runtime adapter methods in `apps/web-vite/app/lib/data-layer/runtime.ts`
 - `patient_medications` migration at `supabase/migrations/20260413033601_patient_medications.sql`
 - Full seed migration at `supabase/migrations/20260413033602_seed_connect_khanect_clinical_record.sql`
 - Test files: `PatientWorkspace.test.tsx`, `PatientCommandPalette.test.tsx`, `RecordVitalsDialog.test.tsx`, `PatientRecordPageContent.test.tsx`
@@ -430,7 +430,7 @@ cmdk uses browser APIs not available in JSDOM. All tests that render `PatientCom
 
 ### Form hook (VERIFIED: read form-hook.ts, all 5 modal files)
 
-The project has a shared form hook factory at `apps/web-vite/src/components/forms/form-hook.ts` using `createFormHook` / `createFormHookContexts`. However, the workspace modals do NOT use `useAppForm` — they use raw `useForm` from `@tanstack/react-form` directly, because the modal forms are simple enough not to need the shared field components.
+The project has a shared form hook factory at `apps/web-vite/app/components/forms/form-hook.ts` using `createFormHook` / `createFormHookContexts`. However, the workspace modals do NOT use `useAppForm` — they use raw `useForm` from `@tanstack/react-form` directly, because the modal forms are simple enough not to need the shared field components.
 
 The established modal pattern:
 ```typescript
@@ -567,14 +567,14 @@ The seed check `WHERE NOT EXISTS (SELECT 1 FROM table WHERE patient_id = ... LIM
 
 Framework: Vitest + @testing-library/react
 Config: `apps/web-vite/` (VP CLI runs vitest)
-Quick run: `pnpm --filter @khanect/web-vite exec vitest run`
+Quick run: `pnpm --filter @khanect/web-vite exec vp test --run`
 Full suite: `pnpm nx run web-vite:test`
 
 ### Existing test infrastructure (VERIFIED)
 
 Shared utilities:
-- `apps/web-vite/src/test/utils.tsx` — `renderWithProviders()` (QueryClientProvider wrapper), `createTestQueryClient()`, re-exports of screen/waitFor/within/userEvent
-- `apps/web-vite/src/test/mocks/recharts` — `createRechartsMock()` factory for vitest
+- `apps/web-vite/app/test/utils.tsx` — `renderWithProviders()` (QueryClientProvider wrapper), `createTestQueryClient()`, re-exports of screen/waitFor/within/userEvent
+- `apps/web-vite/app/test/mocks/recharts` — `createRechartsMock()` factory for vitest
 
 Established mocking patterns:
 1. Recharts: `vi.mock("recharts", () => createRechartsMock())`
@@ -601,7 +601,7 @@ Per CONTEXT.md, the target test structure includes:
 ### Suggested Vitest test structure for new components
 
 ```
-apps/web-vite/src/components/patient/
+apps/web-vite/app/components/patient/
 ├── workspace/
 │   ├── PatientWorkspace.test.tsx         (EXISTS — may need augmentation)
 │   └── PatientCommandPalette.test.tsx    (EXISTS — complete)
@@ -630,7 +630,7 @@ For `UploadDocumentDialog`: will also need a mock for file input handling.
 ### Risk 1: UploadDocumentDialog has no corresponding server function
 `UploadDocumentDialog` is listed in CONTEXT.md as one of the 7 write modals. However, examining `patients.ts` (server fns), `patients-data.ts` (DB helpers), `contracts/patients.ts` (schemas), and `runtime.ts` (runtime adapter), there is NO document upload server function wired for patient documents in the clinical workspace context.
 
-The existing document server fn is a generic `listDocumentsServerFn` (GET only) at `apps/web-vite/src/lib/server-fns/documents.ts`. There is no `uploadPatientDocumentServerFn` with patient-scoped RLS.
+The existing document server fn is a generic `listDocumentsServerFn` (GET only) at `apps/web-vite/app/lib/server-fns/documents.ts`. There is no `uploadPatientDocumentServerFn` with patient-scoped RLS.
 
 **Impact:** To implement `UploadDocumentDialog` end-to-end requires:
 1. A new Valibot schema `CreatePatientDocumentInputSchema`
@@ -645,7 +645,7 @@ This is significant scope. The planner should clarify whether `UploadDocumentDia
 ### Risk 2: NewAppointmentDialog has no clear appointment creation server fn
 Similarly, `NewAppointmentDialog` is listed as one of the 7 modals and CONTEXT.md notes it "reuses existing appointment server fn". However, examining all patient server fns, there is no `createAppointmentServerFn` visible in the patient domain. Appointment creation likely lives in a separate `schedule` or `appointments` server fn file.
 
-**Action needed:** Before planning, verify whether a `createAppointmentServerFn` exists in `apps/web-vite/src/lib/server-fns/` under a different file (schedule, appointments). If it exists, identify the exact function name and input schema to wire `NewAppointmentDialog` to it.
+**Action needed:** Before planning, verify whether a `createAppointmentServerFn` exists in `apps/web-vite/app/lib/server-fns/` under a different file (schedule, appointments). If it exists, identify the exact function name and input schema to wire `NewAppointmentDialog` to it.
 
 ### Risk 3: PatientTimelineFeed component is missing
 CONTEXT.md §193 lists `PatientTimelineFeed.tsx` in the new file tree. `PatientQuickActions.tsx` has "Start video" and "New appointment" buttons already stubbed as disabled, but does NOT render any timeline feed. The Quick Actions panel spec says "Timeline feed (last 6 events, mixed types)". This component needs to be built.
@@ -676,43 +676,43 @@ As documented in section 8, all three columns currently animate simultaneously. 
 
 ## Sources
 
-- `apps/web-vite/src/routes/_authenticated._provider.provider_.patients_.$id.lazy.tsx` — VERIFIED in session
-- `apps/web-vite/src/routes/_authenticated._provider.provider_.patients_.$id.tsx` — VERIFIED in session
-- `apps/web-vite/src/components/patient/PatientRecordPageContent.tsx` — VERIFIED in session
-- `apps/web-vite/src/lib/server-fns/patients.ts` — VERIFIED in session
-- `apps/web-vite/src/lib/server/patients-data.ts` (partial) — VERIFIED in session
+- `apps/web-vite/app/routes/_authenticated._provider.provider_.patients_.$id.lazy.tsx` — VERIFIED in session
+- `apps/web-vite/app/routes/_authenticated._provider.provider_.patients_.$id.tsx` — VERIFIED in session
+- `apps/web-vite/app/components/patient/PatientRecordPageContent.tsx` — VERIFIED in session
+- `apps/web-vite/app/lib/server-fns/patients.ts` — VERIFIED in session
+- `apps/web-vite/app/lib/server/patients-data.ts` (partial) — VERIFIED in session
 - `packages/data-layer/src/contracts/patients.ts` — VERIFIED in session
 - `packages/data-layer/src/patients/hooks.ts` — VERIFIED in session
 - `packages/data-layer/src/patients/query-options.ts` — VERIFIED in session
 - `packages/data-layer/src/runtime/types.ts` — VERIFIED in session
 - `packages/data-layer/src/query/keys.ts` — VERIFIED in session
-- `apps/web-vite/src/lib/data-layer/runtime.ts` — VERIFIED in session
-- `apps/web-vite/src/components/patient/workspace/PatientWorkspace.tsx` — VERIFIED in session
-- `apps/web-vite/src/components/patient/workspace/PatientIdentityRail.tsx` — VERIFIED in session
-- `apps/web-vite/src/components/patient/workspace/PatientQuickActions.tsx` — VERIFIED in session
-- `apps/web-vite/src/components/patient/workspace/PatientBreadcrumb.tsx` — VERIFIED in session
-- `apps/web-vite/src/components/patient/workspace/PatientAllergyBanner.tsx` — VERIFIED in session
-- `apps/web-vite/src/components/patient/workspace/PatientCommandPalette.tsx` — VERIFIED in session
-- `apps/web-vite/src/components/patient/workspace/useKeyboardShortcuts.ts` — VERIFIED in session
-- `apps/web-vite/src/components/patient/tabs/SummaryTab.tsx` — VERIFIED in session
-- `apps/web-vite/src/components/patient/tabs/ClinicalTab.tsx` — VERIFIED in session
-- `apps/web-vite/src/components/patient/tabs/VitalsTab.tsx` — VERIFIED in session
-- `apps/web-vite/src/components/patient/tabs/NotesTab.tsx` — VERIFIED in session
-- `apps/web-vite/src/components/patient/tabs/VisitsOrdersTab.tsx` — VERIFIED in session
-- `apps/web-vite/src/components/patient/modals/RecordVitalsDialog.tsx` — VERIFIED in session
-- `apps/web-vite/src/components/patient/modals/NewClinicalNoteDialog.tsx` — VERIFIED in session
-- `apps/web-vite/src/components/patient/modals/AddDiagnosisDialog.tsx` — VERIFIED in session
-- `apps/web-vite/src/components/patient/modals/PrescribeMedicationDialog.tsx` — VERIFIED in session
-- `apps/web-vite/src/components/patient/modals/EditPatientDialog.tsx` — VERIFIED in session
+- `apps/web-vite/app/lib/data-layer/runtime.ts` — VERIFIED in session
+- `apps/web-vite/app/components/patient/workspace/PatientWorkspace.tsx` — VERIFIED in session
+- `apps/web-vite/app/components/patient/workspace/PatientIdentityRail.tsx` — VERIFIED in session
+- `apps/web-vite/app/components/patient/workspace/PatientQuickActions.tsx` — VERIFIED in session
+- `apps/web-vite/app/components/patient/workspace/PatientBreadcrumb.tsx` — VERIFIED in session
+- `apps/web-vite/app/components/patient/workspace/PatientAllergyBanner.tsx` — VERIFIED in session
+- `apps/web-vite/app/components/patient/workspace/PatientCommandPalette.tsx` — VERIFIED in session
+- `apps/web-vite/app/components/patient/workspace/useKeyboardShortcuts.ts` — VERIFIED in session
+- `apps/web-vite/app/components/patient/tabs/SummaryTab.tsx` — VERIFIED in session
+- `apps/web-vite/app/components/patient/tabs/ClinicalTab.tsx` — VERIFIED in session
+- `apps/web-vite/app/components/patient/tabs/VitalsTab.tsx` — VERIFIED in session
+- `apps/web-vite/app/components/patient/tabs/NotesTab.tsx` — VERIFIED in session
+- `apps/web-vite/app/components/patient/tabs/VisitsOrdersTab.tsx` — VERIFIED in session
+- `apps/web-vite/app/components/patient/modals/RecordVitalsDialog.tsx` — VERIFIED in session
+- `apps/web-vite/app/components/patient/modals/NewClinicalNoteDialog.tsx` — VERIFIED in session
+- `apps/web-vite/app/components/patient/modals/AddDiagnosisDialog.tsx` — VERIFIED in session
+- `apps/web-vite/app/components/patient/modals/PrescribeMedicationDialog.tsx` — VERIFIED in session
+- `apps/web-vite/app/components/patient/modals/EditPatientDialog.tsx` — VERIFIED in session
 - `packages/ui/src/components/command.tsx` — VERIFIED in session
-- `apps/web-vite/src/components/forms/form-hook.ts` — VERIFIED in session
-- `apps/web-vite/src/globals.css` — VERIFIED in session
+- `apps/web-vite/app/components/forms/form-hook.ts` — VERIFIED in session
+- `apps/web-vite/app/globals.css` — VERIFIED in session
 - `supabase/migrations/20260413033601_patient_medications.sql` — VERIFIED in session
 - `supabase/migrations/20260413033602_seed_connect_khanect_clinical_record.sql` — VERIFIED in session
-- `apps/web-vite/src/components/patient/workspace/PatientWorkspace.test.tsx` — VERIFIED in session
-- `apps/web-vite/src/components/patient/workspace/PatientCommandPalette.test.tsx` — VERIFIED in session
-- `apps/web-vite/src/components/patient/modals/RecordVitalsDialog.test.tsx` — VERIFIED in session
-- `apps/web-vite/src/test/utils.tsx` — VERIFIED in session
+- `apps/web-vite/app/components/patient/workspace/PatientWorkspace.test.tsx` — VERIFIED in session
+- `apps/web-vite/app/components/patient/workspace/PatientCommandPalette.test.tsx` — VERIFIED in session
+- `apps/web-vite/app/components/patient/modals/RecordVitalsDialog.test.tsx` — VERIFIED in session
+- `apps/web-vite/app/test/utils.tsx` — VERIFIED in session
 - `.planning/phases/02-provider-patient-detail-premium/02-CONTEXT.md` — VERIFIED in session
 - `.planning/phases/02-provider-patient-detail-premium/PHASE.md` — VERIFIED in session (partial)
 

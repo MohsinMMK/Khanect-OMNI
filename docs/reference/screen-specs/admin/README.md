@@ -1,14 +1,14 @@
 # Admin Screens
 
-Verified against `apps/web-vite/src/routes/` and the shared admin shell files.
+Verified against `apps/web-vite/app/routes/` and the shared admin shell files.
 
 ## Persona Scope
 
 - route group: `_authenticated/_admin`
-- layout route: `apps/web-vite/src/routes/_authenticated._admin.tsx`
-- shell component: `apps/web-vite/src/components/shell/AdminSidebar.tsx`
-- sidebar config: `apps/web-vite/src/components/shell/admin-sidebar-config.ts`
-- right drawer: `apps/web-vite/src/components/shell/RightSidebarDrawer.tsx`
+- layout route: `apps/web-vite/app/routes/_authenticated._admin.tsx`
+- shell component: `apps/web-vite/app/components/shell/AdminSidebar.tsx`
+- sidebar config: `apps/web-vite/app/components/shell/admin-sidebar-config.ts`
+- right drawer: `apps/web-vite/app/components/shell/RightSidebarDrawer.tsx`
 
 ## Route Inventory
 
@@ -47,10 +47,10 @@ The dashboard route renders four specialized data visualization cards:
 
 | Component | File | Description |
 |-----------|------|-------------|
-| `InpatientOverviewCard` | `apps/web-vite/src/components/dashboard/InpatientOverviewCard.tsx` | 12-month bar chart with sorting, filtering, and detail sheet |
-| `DepartmentOccupancyCard` | `apps/web-vite/src/components/dashboard/DepartmentOccupancyCard.tsx` | Semi-circular gauge with department occupancy list |
-| `AverageWaitTimeCard` | `apps/web-vite/src/components/dashboard/AverageWaitTimeCard.tsx` | Area chart for wait time trends by period |
-| `DepartmentRevenueCard` | `apps/web-vite/src/components/dashboard/DepartmentRevenueCard.tsx` | Concentric circles visualization for revenue |
+| `InpatientOverviewCard` | `apps/web-vite/app/components/dashboard/InpatientOverviewCard.tsx` | 12-month bar chart with sorting, filtering, and detail sheet |
+| `DepartmentOccupancyCard` | `apps/web-vite/app/components/dashboard/DepartmentOccupancyCard.tsx` | Semi-circular gauge with department occupancy list |
+| `AverageWaitTimeCard` | `apps/web-vite/app/components/dashboard/AverageWaitTimeCard.tsx` | Area chart for wait time trends by period |
+| `DepartmentRevenueCard` | `apps/web-vite/app/components/dashboard/DepartmentRevenueCard.tsx` | Concentric circles visualization for revenue |
 
 ## Screen Docs
 

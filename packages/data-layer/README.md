@@ -157,7 +157,7 @@ To add a new domain (e.g., `billing`):
 
 ```bash
 # Contracts and hooks tests
-pnpm --filter @khanect/data-layer exec vitest run
+pnpm --filter @khanect/data-layer exec vp test --run
 
 # Web runtime adapter tests
 pnpm --dir apps/web-vite run test:run

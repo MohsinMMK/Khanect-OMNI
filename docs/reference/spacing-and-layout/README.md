@@ -4,18 +4,18 @@ Use this folder when the task changes shell composition, spacing, density, grids
 
 ## Verified Against
 
-- `apps/web/src/app/globals.css`
-- `apps/web/src/app/(platform)/layout.tsx`
-- `apps/web/src/components/shared/layout/UniversalLayout.tsx`
-- `apps/web/src/components/shared/layout/RightSidebarDrawer.tsx`
-- `apps/web/src/components/shared/layout/__tests__/layout-spacing.test.tsx`
+- `apps/web-vite/app/app/globals.css`
+- `apps/web-vite/app/app/(platform)/layout.tsx`
+- `apps/web-vite/app/components/shared/layout/UniversalLayout.tsx`
+- `apps/web-vite/app/components/shared/layout/RightSidebarDrawer.tsx`
+- `apps/web-vite/app/components/shared/layout/__tests__/layout-spacing.test.tsx`
 
 ## Layout Rules That Are Actually Enforced
 
 - Treat `4px` as the atomic spacing increment.
 - Prefer `gap-*` for layout spacing. Do not use `space-x-*` or `space-y-*` in new UI.
 - `UniversalLayout` is the standard shell for `admin`, `provider`, `facilities`, and `fulfillment`.
-- Platform routes use a separate shell in `apps/web/src/app/(platform)/layout.tsx`.
+- Platform routes use a separate shell in `apps/web-vite/app/app/(platform)/layout.tsx`.
 
 ## Current Shell Measurements
 
@@ -33,7 +33,7 @@ Use this folder when the task changes shell composition, spacing, density, grids
 
 ## Important Drift To Remember
 
-`apps/web/src/config/index.ts` still exposes `UI_CONFIG.layout.rightSidebar.width = 384`, but the live shell drawer is `480px` wide. Use the shell implementation and [`../reference-map/layout-and-shell.md`](../reference-map/layout-and-shell.md) as the current truth until that config is aligned.
+`apps/web-vite/app/config/index.ts` still exposes `UI_CONFIG.layout.rightSidebar.width = 384`, but the live shell drawer is `480px` wide. Use the shell implementation and [`../reference-map/layout-and-shell.md`](../reference-map/layout-and-shell.md) as the current truth until that config is aligned.
 
 ## Shell Behavior
 

@@ -25,11 +25,11 @@ tech-stack:
 
 key-files:
   created:
-    - apps/web-vite/src/components/patient/modals/UploadDocumentDialog.test.tsx
+    - apps/web-vite/app/components/patient/modals/UploadDocumentDialog.test.tsx
   modified:
-    - apps/web-vite/src/components/patient/modals/UploadDocumentDialog.tsx
-    - apps/web-vite/src/components/patient/tabs/SummaryTab.tsx
-    - apps/web-vite/src/components/patient/workspace/PatientWorkspace.tsx
+    - apps/web-vite/app/components/patient/modals/UploadDocumentDialog.tsx
+    - apps/web-vite/app/components/patient/tabs/SummaryTab.tsx
+    - apps/web-vite/app/components/patient/workspace/PatientWorkspace.tsx
     - packages/data-layer/src/query/keys.ts
     - packages/data-layer/src/patients/hooks.ts
 
@@ -77,10 +77,10 @@ All tasks committed atomically in:
 
 ## Files Created/Modified
 
-- `apps/web-vite/src/components/patient/modals/UploadDocumentDialog.tsx` — File input, validation, base64 conversion
-- `apps/web-vite/src/components/patient/modals/UploadDocumentDialog.test.tsx` — Dialog tests
-- `apps/web-vite/src/components/patient/tabs/SummaryTab.tsx` — Documents card with download links
-- `apps/web-vite/src/components/patient/workspace/PatientWorkspace.tsx` — Runtime prop drilling
+- `apps/web-vite/app/components/patient/modals/UploadDocumentDialog.tsx` — File input, validation, base64 conversion
+- `apps/web-vite/app/components/patient/modals/UploadDocumentDialog.test.tsx` — Dialog tests
+- `apps/web-vite/app/components/patient/tabs/SummaryTab.tsx` — Documents card with download links
+- `apps/web-vite/app/components/patient/workspace/PatientWorkspace.tsx` — Runtime prop drilling
 - `packages/data-layer/src/query/keys.ts` — Documents query keys
 - `packages/data-layer/src/patients/hooks.ts` — Record invalidation on upload success
 
@@ -97,7 +97,7 @@ All tasks committed atomically in:
 - **Found during:** Task 5 (component test)
 - **Issue:** The `calls mutate with fileBase64 when a valid file is selected` test times out in JSDOM because `FileReader` fires asynchronously and the assertion races the event loop.
 - **Fix:** Marked the test as `.skip` with a TODO comment; the dialog functionality was verified manually and via the other two tests.
-- **Files modified:** `apps/web-vite/src/components/patient/modals/UploadDocumentDialog.test.tsx`
+- **Files modified:** `apps/web-vite/app/components/patient/modals/UploadDocumentDialog.test.tsx`
 - **Verification:** `UploadDocumentDialog.test.tsx` passes with 2/3 tests.
 - **Committed in:** `32a8bac9b`
 

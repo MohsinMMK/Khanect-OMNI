@@ -2,10 +2,10 @@
 
 - Route: `/`
 - Route group: public (no auth required)
-- Wrapper file: `apps/web-vite/src/routes/index.tsx`
+- Wrapper file: `apps/web-vite/app/routes/index.tsx`
 - Primary component: `LandingPage` (inline in route file)
 - Supporting components:
-  - `apps/web-vite/src/components/persona-card.tsx` — `PersonaCard`
+  - `apps/web-vite/app/components/persona-card.tsx` — `PersonaCard`
   - `ComplianceCard` (inline helper in route file)
 - Layout shell: none — standalone full-page dark layout with its own `<header>` and `<footer>`
 - Owning feature: marketing / entry point
@@ -117,8 +117,8 @@ Each card: `--land-surface` background, `border-left: 3px solid accentColor`, ac
 - `@khanect/ui/lib/utils` — `cn`
 - `@phosphor-icons/react` — `ArrowRight`, `ArrowDown`, `Gear`, `Stethoscope`, `Package`
 - `@/components/icons/phosphor` — `Buildings`, `CalendarDots`, `ShieldCheck`
-- `apps/web-vite/src/lib/auth/browser-session.ts` — `getBrowserTenantSession`
-- `apps/web-vite/src/components/persona-card.tsx` — `PersonaCard`
+- `apps/web-vite/app/lib/auth/browser-session.ts` — `getBrowserTenantSession`
+- `apps/web-vite/app/components/persona-card.tsx` — `PersonaCard`
 
 ## Auth Behaviour
 

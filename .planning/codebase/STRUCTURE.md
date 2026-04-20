@@ -125,7 +125,7 @@ D:\Khanect OMNI
 │   │   ├── tailwind.config.js
 │   │   └── vitest.config.ts
 │   └── web-vite/                # TanStack Start + Vite+ (VP) + React 19
-│       ├── src/
+│       ├── app/
 │       │   ├── client.tsx
 │       │   ├── start.ts
 │       │   ├── router.tsx
@@ -183,9 +183,7 @@ D:\Khanect OMNI
 │       ├── server/
 │       │   └── routes/
 │       │       └── api/
-│       ├── vite.config.mjs
-│       ├── tanstack-router.config.ts
-│       ├── vitest.config.mjs
+│       ├── vite.config.ts
 │       ├── postcss.config.mjs
 │       ├── components.json
 │       └── package.json
@@ -295,12 +293,12 @@ D:\Khanect OMNI
 
 | Concern | Location |
 |---------|----------|
-| Web client entry | `apps/web-vite/src/client.tsx` |
-| Web TanStack Start config | `apps/web-vite/src/start.ts` |
-| Web router definition | `apps/web-vite/src/router.tsx` |
-| Web root route | `apps/web-vite/src/routes/__root.tsx` |
-| Web generated route tree | `apps/web-vite/src/routeTree.gen.ts` |
-| Web route files | `apps/web-vite/src/routes/` |
+| Web client entry | `apps/web-vite/app/client.tsx` |
+| Web TanStack Start config | `apps/web-vite/app/start.ts` |
+| Web router definition | `apps/web-vite/app/router.tsx` |
+| Web root route | `apps/web-vite/app/routes/__root.tsx` |
+| Web generated route tree | `apps/web-vite/app/routeTree.gen.ts` |
+| Web route files | `apps/web-vite/app/routes/` |
 | Web API routes (server) | `apps/web-vite/server/routes/api/` |
 | Mobile patient entry | `apps/mobile-patient/package.json` (`main: expo-router/entry`) |
 | Mobile patient root layout | `apps/mobile-patient/src/app/_layout.tsx` |
@@ -316,10 +314,10 @@ D:\Khanect OMNI
 |---------|----------|
 | Shared shadcn components | `packages/ui/src/components/` |
 | Shared component barrel | `packages/ui/src/index.ts` |
-| Web-specific components | `apps/web-vite/src/components/` |
-| Web shell / sidebar configs | `apps/web-vite/src/components/shell/` |
-| Web dashboard widgets | `apps/web-vite/src/components/dashboard/widgets/` |
-| Web icon factory (Phosphor) | `apps/web-vite/src/components/icons/phosphor.tsx` |
+| Web-specific components | `apps/web-vite/app/components/` |
+| Web shell / sidebar configs | `apps/web-vite/app/components/shell/` |
+| Web dashboard widgets | `apps/web-vite/app/components/dashboard/widgets/` |
+| Web icon factory (Phosphor) | `apps/web-vite/app/components/icons/phosphor.tsx` |
 | Mobile shared UI primitives | `packages/shared/src/mobile-ui/components/` |
 | Patient mobile components | `apps/mobile-patient/src/components/` |
 | Staff mobile components | `apps/mobile-staff/src/components/` |
@@ -334,11 +332,11 @@ D:\Khanect OMNI
 | tRPC client factory | `packages/api-client/src/trpc.ts` |
 | Mobile tRPC contract | `packages/api-client/src/mobile-contract.ts` |
 | Zod schemas | `packages/api-client/src/schemas.ts` |
-| Web server functions | `apps/web-vite/src/lib/server-fns/` |
-| Web server function middleware | `apps/web-vite/src/lib/server-fns/middleware/` |
-| Web server function index | `apps/web-vite/src/lib/server-fns/index.ts` |
-| Web data fetchers (adapters) | `apps/web-vite/src/lib/server/` |
-| Web Supabase browser client | `apps/web-vite/src/lib/supabase/client.ts` |
+| Web server functions | `apps/web-vite/app/lib/server-fns/` |
+| Web server function middleware | `apps/web-vite/app/lib/server-fns/middleware/` |
+| Web server function index | `apps/web-vite/app/lib/server-fns/index.ts` |
+| Web data fetchers (adapters) | `apps/web-vite/app/lib/server/` |
+| Web Supabase browser client | `apps/web-vite/app/lib/supabase/client.ts` |
 | Mobile patient tRPC client | `apps/mobile-patient/src/lib/trpc/` |
 | Mobile staff tRPC client | `apps/mobile-staff/src/lib/trpc/` |
 | Staff mobile offline sync | `apps/mobile-staff/src/lib/sync/` |
@@ -447,7 +445,7 @@ D:\Khanect OMNI
 
 ### Directories
 
-- **Domain-oriented grouping** inside `src/components/`, `src/lib/server-fns/`, `packages/data-layer/src/`, and `services/backend/`.
+- **Domain-oriented grouping** inside `app/components/`, `app/lib/server-fns/`, `packages/data-layer/src/`, and `services/backend/`.
 - **Concerns are flat** within a domain; avoid deep nesting beyond 3 levels.
 - **Route groups** use parentheses: `(tabs)/`.
 - **Backend services** are top-level directories under `services/backend/`, each representing an Encore service boundary.
@@ -512,9 +510,7 @@ packages:
 
 | File | Purpose |
 |------|---------|
-| `apps/web-vite/vite.config.mjs` | Vite+ config: TanStack Start plugin, React plugin, manual chunking, compression |
-| `apps/web-vite/tanstack-router.config.ts` | TanStack Router generation config |
-| `apps/web-vite/vitest.config.mjs` | Vitest test config |
+| `apps/web-vite/vite.config.ts` | Unified Vite+ config: TanStack Start, React, TanStack Router, Vitest, manual chunking, compression |
 | `apps/web-vite/postcss.config.mjs` | PostCSS + Tailwind v4 |
 | `apps/web-vite/components.json` | shadcn CLI alias config for monorepo |
 | `apps/web-vite/index.html` | HTML entry template |
@@ -566,7 +562,7 @@ packages:
 | `packages/ui/components.json` | shadcn component registry config |
 | `packages/ui/src/styles/globals.css` | Shared global CSS for UI package |
 | `packages/shared/tailwind.config.ts` | Shared Tailwind v3 config for mobile |
-| `apps/web-vite/src/globals.css` | Web global styles, CSS variables, theme tokens |
+| `apps/web-vite/app/globals.css` | Web global styles, CSS variables, theme tokens |
 
 ### Infrastructure
 

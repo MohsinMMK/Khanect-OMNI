@@ -1,0 +1,82 @@
+import { Outlet, useRouterState } from "@tanstack/react-router";
+import { cn } from "@khanect/ui";
+import { SidebarProvider, SidebarInset } from "@khanect/ui";
+import { AdminSidebar } from "./AdminSidebar";
+import { ProviderSidebar } from "./ProviderSidebar";
+import { FacilitiesSidebar } from "./FacilitiesSidebar";
+import { FulfillmentSidebar } from "./FulfillmentSidebar";
+
+import { RightSidebarDrawer, RightSidebarDrawerProvider } from "./RightSidebarDrawer";
+
+import type { PersonaType } from "./sidebar-config";
+
+export type { PersonaType };
+
+interface AppShellProps {
+  persona: PersonaType;
+}
+
+export function AppShell({ persona }: AppShellProps) {
+  console.log("[shell] AppShell rendering with persona:", persona);
+
+  const SidebarComponent = {
+    admin: AdminSidebar,
+    provider: ProviderSidebar,
+    facilities: FacilitiesSidebar,
+    fulfillment: FulfillmentSidebar,
+  }[persona];
+
+  if (!SidebarComponent) {
+    console.error("[shell] ERROR: No sidebar component found for persona:", persona);
+    return (
+      <div className="flex items-center justify-center min-h-screen bg-background">
+        <div className="text-center">
+          <h2 className="text-lg font-semibold text-destructive">Configuration Error</h2>
+          <p className="text-sm text-muted-foreground mt-2">Unknown persona: {persona}</p>
+        </div>
+      </div>
+    );
+  }
+
+  const showRightDrawer = persona === "admin" || persona === "provider";
+
+  // Detect schedule routes using pathname
+  const routerState = useRouterState();
+  const pathname = routerState.location.pathname;
+  const isScheduleRoute =
+    pathname.startsWith("/schedule") || pathname.startsWith("/provider/schedule");
+
+  console.log("[shell] Rendering AppShell:", {
+    persona,
+    pathname,
+    showRightDrawer,
+    isScheduleRoute,
+  });
+
+  return (
+    <SidebarProvider defaultOpen={true}>
+      <RightSidebarDrawerProvider>
+        <SidebarComponent />
+        <SidebarInset>
+          <div className="flex flex-1 flex-col min-w-0">
+            {/* Clean layout - no top bar */}
+            <div className="flex flex-1 min-w-0 overflow-hidden px-4 pr-16 pb-4">
+              <main
+                className={cn(
+                  "flex-1 min-w-0 h-full min-h-0",
+                  isScheduleRoute ? "overflow-hidden" : "overflow-y-auto",
+                )}
+              >
+                <div className="h-full min-h-0 p-0">
+                  <Outlet />
+                </div>
+              </main>
+              {showRightDrawer && <RightSidebarDrawer persona={persona} />}
+            </div>
+          </div>
+        </SidebarInset>
+        {/* Toaster would go here */}
+      </RightSidebarDrawerProvider>
+    </SidebarProvider>
+  );
+}

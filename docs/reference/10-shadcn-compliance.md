@@ -11,7 +11,7 @@ Use this guide when updating shared UI primitives or reviewing feature markup ag
 - `packages/ui/src/components/card.tsx`
 - `packages/ui/src/components/field.tsx`
 - `packages/ui/src/components/select.tsx`
-- `apps/web-vite/src/globals.css`
+- `apps/web-vite/app/globals.css`
 
 ## Project Baseline
 

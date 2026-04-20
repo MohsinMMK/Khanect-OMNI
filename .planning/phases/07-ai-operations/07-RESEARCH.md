@@ -60,4 +60,4 @@
 | `services/backend/reports/service.go` | Report generation logic | ~200 |
 | `services/backend/agent/escalation.go` | P0 escalation logic | ~150 |
 | `packages/data-layer/src/contracts/statistics.ts` | Dashboard stats contract | 16 |
-| `apps/web-vite/src/routes/_authenticated._admin.statistics.lazy.tsx` | Stats dashboard | ~400 |
+| `apps/web-vite/app/routes/_authenticated._admin.statistics.lazy.tsx` | Stats dashboard | ~400 |

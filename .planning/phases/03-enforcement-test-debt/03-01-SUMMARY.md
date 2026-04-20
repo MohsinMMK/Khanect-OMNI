@@ -26,11 +26,11 @@ key-files:
   created:
     - supabase/migrations/20260415030000_profile_status.sql
   modified:
-    - apps/web-vite/src/lib/server-fns/middleware/tenant-context.ts
-    - apps/web-vite/src/lib/server-fns/middleware/jwt-interceptor.ts
-    - apps/web-vite/src/lib/server-fns/middleware/tenant-context.test.ts
-    - apps/web-vite/src/lib/server-fns/middleware/jwt-interceptor.test.ts
-    - apps/web-vite/src/lib/server-fns/tenant.test.ts
+    - apps/web-vite/app/lib/server-fns/middleware/tenant-context.ts
+    - apps/web-vite/app/lib/server-fns/middleware/jwt-interceptor.ts
+    - apps/web-vite/app/lib/server-fns/middleware/tenant-context.test.ts
+    - apps/web-vite/app/lib/server-fns/middleware/jwt-interceptor.test.ts
+    - apps/web-vite/app/lib/server-fns/tenant.test.ts
 
 key-decisions:
   - "Reuse existing 'Access denied: account inactive' safe message for all blocked statuses to keep client handling uniform"
@@ -79,11 +79,11 @@ Each task was committed atomically (new work required for Tasks 1 and 3; Tasks 2
 ## Files Created/Modified
 
 - `supabase/migrations/20260415030000_profile_status.sql` — Adds `status text DEFAULT 'active'`, index, and backfill.
-- `apps/web-vite/src/lib/server-fns/middleware/tenant-context.ts` — Profile status checks with 403 throws for revoked/suspended/inactive.
-- `apps/web-vite/src/lib/server-fns/middleware/jwt-interceptor.ts` — `app_metadata.revoked` check with 403 throw.
-- `apps/web-vite/src/lib/server-fns/middleware/tenant-context.test.ts` — Tests for active, revoked, suspended, and inactive JWT validation paths.
-- `apps/web-vite/src/lib/server-fns/middleware/jwt-interceptor.test.ts` — Tests for `isSessionRevoked` helper.
-- `apps/web-vite/src/lib/server-fns/tenant.test.ts` — Tests for revoked and suspended profile statuses in session resolution.
+- `apps/web-vite/app/lib/server-fns/middleware/tenant-context.ts` — Profile status checks with 403 throws for revoked/suspended/inactive.
+- `apps/web-vite/app/lib/server-fns/middleware/jwt-interceptor.ts` — `app_metadata.revoked` check with 403 throw.
+- `apps/web-vite/app/lib/server-fns/middleware/tenant-context.test.ts` — Tests for active, revoked, suspended, and inactive JWT validation paths.
+- `apps/web-vite/app/lib/server-fns/middleware/jwt-interceptor.test.ts` — Tests for `isSessionRevoked` helper.
+- `apps/web-vite/app/lib/server-fns/tenant.test.ts` — Tests for revoked and suspended profile statuses in session resolution.
 
 ## Decisions Made
 
@@ -98,16 +98,16 @@ Each task was committed atomically (new work required for Tasks 1 and 3; Tasks 2
 - **Found during:** Task 1 (profile.status check verification)
 - **Issue:** When `validateJwtAndGetContext` returned `ctx: null` with reason `"Access denied: account inactive"`, `tenantFunctionMiddleware` fell through to the generic 401 unauthorized error instead of propagating the 403.
 - **Fix:** Added an explicit check for the blocked-status reason after JWT validation and throw a 403 error immediately.
-- **Files modified:** `apps/web-vite/src/lib/server-fns/middleware/tenant-context.ts`
-- **Verification:** `pnpm run typecheck` exits 0; `vitest run tenant-context.test.ts` passes.
+- **Files modified:** `apps/web-vite/app/lib/server-fns/middleware/tenant-context.ts`
+- **Verification:** `pnpm run typecheck` exits 0; `vp test --run tenant-context.test.ts` passes.
 - **Committed in:** `4f2dec332` (Task 1 fix)
 
 **2. [Rule 1 - Bug Fix] jwtInterceptorMiddleware error lacked statusCode for consistent denial handling**
 - **Found during:** Task 3 (app_metadata.revoked check verification)
 - **Issue:** The client-side middleware threw a plain `Error` without a `statusCode`, making it harder for error boundaries to classify the denial consistently with the server-side gate.
 - **Fix:** Attached `statusCode = 403` to the thrown `Error` in `jwtInterceptorMiddleware`.
-- **Files modified:** `apps/web-vite/src/lib/server-fns/middleware/jwt-interceptor.ts`
-- **Verification:** `vitest run jwt-interceptor.test.ts` passes.
+- **Files modified:** `apps/web-vite/app/lib/server-fns/middleware/jwt-interceptor.ts`
+- **Verification:** `vp test --run jwt-interceptor.test.ts` passes.
 - **Committed in:** `b2f9c38e0` (Task 3 fix)
 
 ---
@@ -132,8 +132,8 @@ None — no external service configuration required.
 
 ## Self-Check
 
-- [x] `apps/web-vite/src/lib/server-fns/middleware/tenant-context.ts` exists and contains status checks + 403 throw.
-- [x] `apps/web-vite/src/lib/server-fns/middleware/jwt-interceptor.ts` exists and contains `app_metadata.revoked` check.
+- [x] `apps/web-vite/app/lib/server-fns/middleware/tenant-context.ts` exists and contains status checks + 403 throw.
+- [x] `apps/web-vite/app/lib/server-fns/middleware/jwt-interceptor.ts` exists and contains `app_metadata.revoked` check.
 - [x] `supabase/migrations/20260415030000_profile_status.sql` exists.
 - [x] Test files contain `revoked` and `inactive` matches.
 - [x] Commits `4f2dec332` and `b2f9c38e0` are present in `git log`.

@@ -2,7 +2,7 @@
 
 - Route: `/settings`
 - Route group: `_authenticated/_admin`
-- Route file: `apps/web-vite/src/routes/_authenticated._admin.settings.tsx`
+- Route file: `apps/web-vite/app/routes/_authenticated._admin.settings.tsx`
 - Primary component: `SettingsPage`
 - Layout shell: `AdminSidebar`
 
@@ -43,13 +43,13 @@ The settings page displays multiple cards in a vertical stack (`max-w-2xl`):
 
 | File | Purpose |
 |------|---------|
-| `apps/web-vite/src/routes/_authenticated._admin.settings.tsx` | Settings page component |
-| `apps/web-vite/src/lib/theme/theme-provider.tsx` | Theme context with `useTheme` hook |
-| `apps/web-vite/src/lib/theme/index.ts` | Barrel exports |
-| `apps/web-vite/src/components/forms/form-hook.tsx` | `useAppForm` hook |
-| `apps/web-vite/src/components/forms/field.tsx` | `FieldGroup` component |
-| `apps/web-vite/src/routes/__root.tsx` | ThemeProvider wrapper + hydration script |
-| `apps/web-vite/src/globals.css` | Theme CSS variables |
+| `apps/web-vite/app/routes/_authenticated._admin.settings.tsx` | Settings page component |
+| `apps/web-vite/app/lib/theme/theme-provider.tsx` | Theme context with `useTheme` hook |
+| `apps/web-vite/app/lib/theme/index.ts` | Barrel exports |
+| `apps/web-vite/app/components/forms/form-hook.tsx` | `useAppForm` hook |
+| `apps/web-vite/app/components/forms/field.tsx` | `FieldGroup` component |
+| `apps/web-vite/app/routes/__root.tsx` | ThemeProvider wrapper + hydration script |
+| `apps/web-vite/app/globals.css` | Theme CSS variables |
 | `packages/ui/src/styles/globals.css` | Shared theme CSS variables |
 
 ## Theme System Architecture

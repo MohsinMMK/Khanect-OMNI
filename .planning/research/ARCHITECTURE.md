@@ -27,7 +27,7 @@ All four share common dependencies:
 
 ### Current State
 - The OpenFGA authorization model is defined in `config/openfga/authorization-model.fga` with `user`, `tenant`, `patient`, and `appointment` types.
-- The web app has a complete client stack (`apps/web-vite/src/lib/auth/openfga-client.ts`, `check.ts`, and `authorization.ts` middleware) supporting three modes: `disabled` | `shadow` | `enforce`.
+- The web app has a complete client stack (`apps/web-vite/app/lib/auth/openfga-client.ts`, `check.ts`, and `authorization.ts` middleware) supporting three modes: `disabled` | `shadow` | `enforce`.
 - **Enforcement is currently disabled** because `isOpenFgaConfigured()` returns `false` — no `OPENFGA_API_URL`, `OPENFGA_STORE_ID`, or `OPENFGA_AUTHORIZATION_MODEL_ID` environment variables are set.
 - Backend Go services do **not** perform OpenFGA checks today; authorization is implicitly handled by RLS + tenant context.
 
@@ -42,9 +42,9 @@ All four share common dependencies:
 
 ### Modified Components
 - **`config/openfga/authorization-model.fga`** — extend model to cover v0.2 surfaces (billing invoices, insurance claims, reports, documents).
-- **`apps/web-vite/src/lib/auth/check.ts`** — add billing/report actions to `AuthorizationAction` union; ensure shadow logging captures new surfaces.
-- **`apps/web-vite/src/lib/server-fns/middleware/authorization.ts`** — wire new actions into server functions for billing, reports, and voice.
-- **All 15 web server function files** (`apps/web-vite/src/lib/server-fns/*.ts`) — opt-in to `createAuthorizationMiddleware` for sensitive routes.
+- **`apps/web-vite/app/lib/auth/check.ts`** — add billing/report actions to `AuthorizationAction` union; ensure shadow logging captures new surfaces.
+- **`apps/web-vite/app/lib/server-fns/middleware/authorization.ts`** — wire new actions into server functions for billing, reports, and voice.
+- **All 15 web server function files** (`apps/web-vite/app/lib/server-fns/*.ts`) — opt-in to `createAuthorizationMiddleware` for sensitive routes.
 - **Backend Go services** (`billing`, `reports`, `patients`, `appointments`, `agent`) — add ReBAC checks at API boundaries if enforcing backend-to-backend calls.
 
 ### Data Flow Changes
@@ -67,7 +67,7 @@ All four share common dependencies:
   - `GetInvoicePDF` (`invoice.go:357`) — returns `fmt.Errorf("PDF generation not yet implemented")`
   - `UploadClaimDocument` (`claim.go:230`) — returns `fmt.Errorf("document upload not yet implemented")`
 - **Reports service** (`services/backend/reports/`) has on-demand inventory reports and a `scheduled_reports` table, but `CreateScheduledReport` uses a simplified 24h next-run calculation and there is **no report execution scheduler** (cron worker).
-- **Web frontend** (`apps/web-vite/src/routes/_authenticated._admin.billing.lazy.tsx`) renders a sales dashboard but uses `fetchTenantBilling` (a simplified BFF helper) rather than calling the Encore billing service directly.
+- **Web frontend** (`apps/web-vite/app/routes/_authenticated._admin.billing.lazy.tsx`) renders a sales dashboard but uses `fetchTenantBilling` (a simplified BFF helper) rather than calling the Encore billing service directly.
 - **Storage infrastructure** is unprovisioned: `infra/terraform/spaces.tf` has DO Spaces buckets commented out.
 
 ### New Components
@@ -77,7 +77,7 @@ All four share common dependencies:
 | Object Storage Client | `packages/shared/src/storage/` or backend package | Upload/download claim documents and report exports |
 | Report Scheduler Worker | `services/backend/jobs/` or `services/backend/reports/scheduler.go` | Poll `scheduled_reports` table and execute jobs |
 | Report Export Formatter | `services/backend/reports/export.go` | Convert report data to CSV/PDF/XLSX |
-| Billing Web Routes (expanded) | `apps/web-vite/src/routes/_authenticated._admin.billing.*` | Invoice detail, claim management, report scheduling UI |
+| Billing Web Routes (expanded) | `apps/web-vite/app/routes/_authenticated._admin.billing.*` | Invoice detail, claim management, report scheduling UI |
 | Mobile Billing Summary Runtime | `apps/mobile-staff/src/lib/data-layer/runtime.ts` | Inject billing queries into staff mobile (currently omitted) |
 
 ### Modified Components
@@ -85,7 +85,7 @@ All four share common dependencies:
 - **`services/backend/billing/claim.go`** — replace `UploadClaimDocument` stub with presigned-upload or direct-to-storage logic; add `ListClaimDocuments` endpoint.
 - **`services/backend/reports/service.go`** — implement a proper cron-aware next-run calculator; add `ExecuteScheduledReport` endpoint.
 - **`services/backend/reports/migrations/`** — add `report_jobs` execution tracking table if not present.
-- **`apps/web-vite/src/lib/server-fns/billing.ts`** — expand from simple `listBillingServerFn` / `recordPaymentServerFn` to proxy full Encore billing APIs (invoices, claims, reports).
+- **`apps/web-vite/app/lib/server-fns/billing.ts`** — expand from simple `listBillingServerFn` / `recordPaymentServerFn` to proxy full Encore billing APIs (invoices, claims, reports).
 - **`packages/data-layer/src/contracts/billing.ts`** — add Valibot schemas for `CreateInvoiceRequest`, `ClaimListCriteria`, `ScheduledReport`, etc., to support full frontend/mobile typing.
 - **`infra/terraform/spaces.tf`** — uncomment and provision DigitalOcean Spaces buckets for documents and reports (DPDP-compliant BLR1 region).
 
@@ -111,9 +111,9 @@ All four share common dependencies:
   - `livekit_agent.go` — server-side agent joining rooms, STT → LLM → TTS pipeline, data-channel escalation
   - `livekit_token.go` — room creation, client/agent JWT generation, structured error payloads
   - `livekit_config.go` — env-var based config (`LIVEKIT_URL`, `LIVEKIT_API_KEY`, `LIVEKIT_API_SECRET`)
-- **Web frontend** (`apps/web-vite/src/routes/_authenticated.voice.index.lazy.tsx`) has a voice call page using `useLiveKit`, `PreJoin`, `ActiveCall`, and `CallControls`.
+- **Web frontend** (`apps/web-vite/app/routes/_authenticated.voice.index.lazy.tsx`) has a voice call page using `useLiveKit`, `PreJoin`, `ActiveCall`, and `CallControls`.
 - **Feature flagging** exists: `isVoiceEnabledForTenant` checks `featureFlags.VoiceEnabled && s.livekitConfig != nil`.
-- **Missing backend API surface:** The web server function `requestLiveKitTokenServerFn` (`apps/web-vite/src/lib/server-fns/livekit.ts`) calls `${liveKitServerConfig.apiUrl}/agent/livekit/token`, but **no such Encore API endpoint exists** in `services/backend/agent/api.go`. The `createVoiceToken` function in `livekit_token.go` is an internal method, not exposed as an `encore:api` route. The same gap exists for `/agent/livekit/session/end`.
+- **Missing backend API surface:** The web server function `requestLiveKitTokenServerFn` (`apps/web-vite/app/lib/server-fns/livekit.ts`) calls `${liveKitServerConfig.apiUrl}/agent/livekit/token`, but **no such Encore API endpoint exists** in `services/backend/agent/api.go`. The `createVoiceToken` function in `livekit_token.go` is an internal method, not exposed as an `encore:api` route. The same gap exists for `/agent/livekit/session/end`.
 
 ### New Components
 | Component | Location | Purpose |
@@ -126,8 +126,8 @@ All four share common dependencies:
 
 ### Modified Components
 - **`services/backend/agent/api.go`** — add `encore:api public` endpoints for LiveKit token generation and session termination. Must resolve identity via `resolveIdentity(ctx)` consistent with other agent APIs.
-- **`apps/web-vite/src/lib/server-fns/livekit.ts`** — update URLs to match actual Encore API paths (likely `/api/ai/livekit/token` rather than `/agent/livekit/token`).
-- **`apps/web-vite/src/lib/livekit/config.ts`** — ensure `apiUrl` points to Encore backend, not a separate LiveKit server.
+- **`apps/web-vite/app/lib/server-fns/livekit.ts`** — update URLs to match actual Encore API paths (likely `/api/ai/livekit/token` rather than `/agent/livekit/token`).
+- **`apps/web-vite/app/lib/livekit/config.ts`** — ensure `apiUrl` points to Encore backend, not a separate LiveKit server.
 - **`apps/mobile-patient/` or `apps/mobile-staff/`** — add voice route, LiveKit RN hooks, and deep-link handling for voice sessions.
 - **K8s Secrets / `.env.local`** — inject `LIVEKIT_URL`, `LIVEKIT_API_KEY`, `LIVEKIT_API_SECRET` for staging and production.
 
@@ -214,7 +214,7 @@ The following order respects dependencies and minimizes blocked workstreams:
 
 ### Phase 3: Web Frontend & Admin Tools (Weeks 4–5)
 9. **Billing web expansion**
-   - Expand `apps/web-vite/src/lib/server-fns/billing.ts` to proxy full Encore billing APIs.
+   - Expand `apps/web-vite/app/lib/server-fns/billing.ts` to proxy full Encore billing APIs.
    - Build invoice detail, claim management, and report scheduling UI.
 10. **Voice web validation**
     - End-to-end test voice route on staging with LiveKit Cloud.

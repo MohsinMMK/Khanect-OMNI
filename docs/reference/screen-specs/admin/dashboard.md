@@ -3,15 +3,15 @@
 - Route: `/dashboard`
 - Route group: `_authenticated/_admin`
 - Route files:
-  - `apps/web-vite/src/routes/_authenticated._admin.dashboard.tsx` (route definition + loader)
-  - `apps/web-vite/src/routes/_authenticated._admin.dashboard.lazy.tsx` (page component)
+  - `apps/web-vite/app/routes/_authenticated._admin.dashboard.tsx` (route definition + loader)
+  - `apps/web-vite/app/routes/_authenticated._admin.dashboard.lazy.tsx` (page component)
 - Primary screen entries:
-  - `apps/web-vite/src/components/dashboard/InpatientOverviewCard.tsx`
-  - `apps/web-vite/src/components/dashboard/DepartmentOccupancyCard.tsx`
-  - `apps/web-vite/src/components/dashboard/AverageWaitTimeCard.tsx`
-  - `apps/web-vite/src/components/dashboard/DepartmentRevenueCard.tsx`
+  - `apps/web-vite/app/components/dashboard/InpatientOverviewCard.tsx`
+  - `apps/web-vite/app/components/dashboard/DepartmentOccupancyCard.tsx`
+  - `apps/web-vite/app/components/dashboard/AverageWaitTimeCard.tsx`
+  - `apps/web-vite/app/components/dashboard/DepartmentRevenueCard.tsx`
 - Layout shell: `AdminSidebar` via `_authenticated._admin.tsx` layout route
-- Navigation source: `adminSidebarConfig` from `apps/web-vite/src/components/shell/admin-sidebar-config.ts`
+- Navigation source: `adminSidebarConfig` from `apps/web-vite/app/components/shell/admin-sidebar-config.ts`
 
 ## Purpose
 
@@ -73,14 +73,14 @@ Sheet specs:
 
 | File | Purpose |
 |------|---------|
-| `apps/web-vite/src/routes/_authenticated._admin.dashboard.tsx` | Route definition with SSR-disabled loader |
-| `apps/web-vite/src/routes/_authenticated._admin.dashboard.lazy.tsx` | Page component with data fetching and layout |
-| `apps/web-vite/src/components/dashboard/InpatientOverviewCard.tsx` | Bar chart card with sorting, filtering, and detail sheet |
-| `apps/web-vite/src/components/dashboard/DepartmentOccupancyCard.tsx` | Gauge visualization with department list |
-| `apps/web-vite/src/components/dashboard/AverageWaitTimeCard.tsx` | Area chart for wait time trends |
-| `apps/web-vite/src/components/dashboard/DepartmentRevenueCard.tsx` | Concentric circles revenue visualization |
-| `apps/web-vite/src/components/shell/AdminSidebar.tsx` | Layout shell component |
-| `apps/web-vite/src/components/shell/admin-sidebar-config.ts` | Navigation configuration |
+| `apps/web-vite/app/routes/_authenticated._admin.dashboard.tsx` | Route definition with SSR-disabled loader |
+| `apps/web-vite/app/routes/_authenticated._admin.dashboard.lazy.tsx` | Page component with data fetching and layout |
+| `apps/web-vite/app/components/dashboard/InpatientOverviewCard.tsx` | Bar chart card with sorting, filtering, and detail sheet |
+| `apps/web-vite/app/components/dashboard/DepartmentOccupancyCard.tsx` | Gauge visualization with department list |
+| `apps/web-vite/app/components/dashboard/AverageWaitTimeCard.tsx` | Area chart for wait time trends |
+| `apps/web-vite/app/components/dashboard/DepartmentRevenueCard.tsx` | Concentric circles revenue visualization |
+| `apps/web-vite/app/components/shell/AdminSidebar.tsx` | Layout shell component |
+| `apps/web-vite/app/components/shell/admin-sidebar-config.ts` | Navigation configuration |
 | `@khanect/data-layer` | TanStack Query hooks for patients/staff data |
 | `@khanect/ui` | shadcn/ui components (Card, Select, Sheet, ChartContainer) |
 | `recharts` | Charting library for data visualizations |

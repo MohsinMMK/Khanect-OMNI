@@ -4,9 +4,9 @@ Use this folder when the task changes text hierarchy, numeric data display, IDs,
 
 ## Verified Against
 
-- `apps/web/src/app/layout.tsx`
-- `apps/web/src/app/globals.css`
-- `apps/web/src/components/ui/field.tsx`
+- `apps/web-vite/app/app/layout.tsx`
+- `apps/web-vite/app/app/globals.css`
+- `apps/web-vite/app/components/ui/field.tsx`
 
 ## Current Type Contract
 

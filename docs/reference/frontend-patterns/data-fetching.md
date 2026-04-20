@@ -2,9 +2,9 @@
 
 ## Verified Against
 
-- `apps/web-vite/src/lib/server-fns/` (TanStack Start server functions)
-- `apps/web-vite/src/lib/data-layer/` (TanStack Query hooks and runtime)
-- `apps/web-vite/src/lib/server-fns/middleware/` (JWT, tenant context, audit)
+- `apps/web-vite/app/lib/server-fns/` (TanStack Start server functions)
+- `apps/web-vite/app/lib/data-layer/` (TanStack Query hooks and runtime)
+- `apps/web-vite/app/lib/server-fns/middleware/` (JWT, tenant context, audit)
 
 ## Current Default Path
 
@@ -12,7 +12,7 @@ The live web app primarily uses **TanStack Start server functions + TanStack Que
 
 | Use case | Current path |
 | --- | --- |
-| server function | `createServerFn()` in `src/lib/server-fns/*.ts` |
+| server function | `createServerFn()` in `app/lib/server-fns/*.ts` |
 | query hook | `useQuery()` from `@tanstack/react-query` |
 | mutation hook | `useMutation()` from `@tanstack/react-query` |
 | data layer hooks | `@khanect/data-layer` package |
@@ -20,7 +20,7 @@ The live web app primarily uses **TanStack Start server functions + TanStack Que
 
 ## TanStack Start Server Functions
 
-Server functions are defined using `createServerFn()` and located in `src/lib/server-fns/`:
+Server functions are defined using `createServerFn()` and located in `app/lib/server-fns/`:
 
 ```ts
 import { createServerFn } from '@tanstack/react-start';

@@ -13,12 +13,12 @@ Khanect OMNI integrates with a range of external services, cloud providers, and 
 - **Service Role Key:** `SUPABASE_SERVICE_ROLE_KEY` (server-side only)
 - **K8s Secret:** `supabase-jwt` (contains `JWT_SECRET`, `ANON_KEY`, `SERVICE_ROLE_KEY`) in `supabase` namespace
 - **Integration Points:**
-  - Web: `@supabase/ssr` with cookie-aware browser client (`apps/web-vite/src/lib/supabase/client.ts`)
+  - Web: `@supabase/ssr` with cookie-aware browser client (`apps/web-vite/app/lib/supabase/client.ts`)
   - Mobile Patient: `@supabase/supabase-js` with `expo-secure-store` persistence (`apps/mobile-patient/src/lib/supabase.ts`)
   - Mobile Staff: `@supabase/supabase-js` with `expo-secure-store` persistence (`apps/mobile-staff/src/lib/supabase.ts`)
   - Backend: Direct JWT validation against Supabase Auth JWKS
 - **Files:**
-  - `apps/web-vite/src/lib/supabase/client.ts`
+  - `apps/web-vite/app/lib/supabase/client.ts`
   - `apps/mobile-patient/src/lib/supabase.ts`
   - `apps/mobile-staff/src/lib/supabase.ts`
   - `services/backend/auth/`
@@ -57,7 +57,7 @@ Khanect OMNI integrates with a range of external services, cloud providers, and 
 - **Staging LB IP:** `144.126.252.205`
 - **Chart:** `livekit/livekit-server v1.9.0`
 - **Integration Points:**
-  - Web: `@livekit/components-react`, `livekit-client` (`apps/web-vite/src/lib/livekit/`)
+  - Web: `@livekit/components-react`, `livekit-client` (`apps/web-vite/app/lib/livekit/`)
   - Mobile Patient: `@livekit/react-native`, `@livekit/react-native-webrtc`
   - Backend: `livekit/server-sdk-go/v2` for token generation and room management (`services/backend/agent/livekit_token.go`)
 - **Webhook:** `POST /api/ai/voice/webhook` → `backend.apps-staging.svc.cluster.local:8080`
@@ -69,7 +69,7 @@ Khanect OMNI integrates with a range of external services, cloud providers, and 
   - `infra/livekit/ingress.staging.yaml` / `ingress.production.yaml`
   - `services/backend/agent/livekit_token.go`
   - `services/backend/agent/livekit_config.go`
-  - `apps/web-vite/src/lib/livekit/config.ts`
+  - `apps/web-vite/app/lib/livekit/config.ts`
 
 ### Resend
 - **Usage:** Transactional email (billing reports, appointment notifications)
@@ -219,8 +219,8 @@ Khanect OMNI integrates with a range of external services, cloud providers, and 
 - **JWT Claims:** Contains `role`, `tenant_id`, `app_metadata`
 - **JWT Interceptor:** `jwtInterceptorMiddleware` injects `Authorization: Bearer <token>` header into TanStack Start server function requests to fix cross-origin cookie issues (`localhost:3000 → db.khanect.com`)
 - **Files:**
-  - `apps/web-vite/src/lib/supabase/client.ts`
-  - `apps/web-vite/src/lib/server-fns/middleware/jwt-interceptor.ts`
+  - `apps/web-vite/app/lib/supabase/client.ts`
+  - `apps/web-vite/app/lib/server-fns/middleware/jwt-interceptor.ts`
   - `apps/mobile-patient/src/lib/supabase.ts`
   - `apps/mobile-staff/src/lib/supabase.ts`
 
@@ -253,9 +253,9 @@ Khanect OMNI integrates with a range of external services, cloud providers, and 
   - `config/openfga/authorization-model.fga`
   - `config/openfga/lifecycle.json`
   - `infra/k8s/auth/openfga.yaml`
-  - `apps/web-vite/src/lib/auth/check.ts`
-  - `apps/web-vite/src/lib/auth/openfga-client.ts`
-  - `apps/web-vite/src/lib/auth/tuples.ts`
+  - `apps/web-vite/app/lib/auth/check.ts`
+  - `apps/web-vite/app/lib/auth/openfga-client.ts`
+  - `apps/web-vite/app/lib/auth/tuples.ts`
 
 ---
 
@@ -390,11 +390,11 @@ Khanect OMNI integrates with a range of external services, cloud providers, and 
 - `OPENFGA_API_TOKEN`
 
 ### Auth & Identity
-- `apps/web-vite/src/lib/supabase/client.ts` — Supabase browser client
-- `apps/web-vite/src/lib/server-fns/middleware/jwt-interceptor.ts` — JWT interceptor
-- `apps/web-vite/src/lib/server-fns/middleware/tenant-context.ts` — Tenant resolution
-- `apps/web-vite/src/lib/auth/check.ts` — OpenFGA checks with shadow/enforce modes
-- `apps/web-vite/src/lib/auth/openfga-client.ts` — OpenFGA SDK client
+- `apps/web-vite/app/lib/supabase/client.ts` — Supabase browser client
+- `apps/web-vite/app/lib/server-fns/middleware/jwt-interceptor.ts` — JWT interceptor
+- `apps/web-vite/app/lib/server-fns/middleware/tenant-context.ts` — Tenant resolution
+- `apps/web-vite/app/lib/auth/check.ts` — OpenFGA checks with shadow/enforce modes
+- `apps/web-vite/app/lib/auth/openfga-client.ts` — OpenFGA SDK client
 - `services/backend/auth/service.go` — Encore auth endpoints
 - `services/backend/security/jwt/validator.go` — JWT validation library
 - `config/openfga/authorization-model.fga` — OpenFGA authorization model v1.1
@@ -404,9 +404,9 @@ Khanect OMNI integrates with a range of external services, cloud providers, and 
 - `services/backend/agent/livekit_token.go` — LiveKit JWT generation and room management
 - `services/backend/agent/livekit_config.go` — LiveKit config loader from env
 - `services/backend/agent/service.go` — Agent service initialization
-- `apps/web-vite/src/lib/livekit/config.ts` — Web LiveKit config
-- `apps/web-vite/src/lib/server-fns/livekit.ts` — Server functions proxying to backend
-- `apps/web-vite/src/components/voice/` — Web voice UI components
+- `apps/web-vite/app/lib/livekit/config.ts` — Web LiveKit config
+- `apps/web-vite/app/lib/server-fns/livekit.ts` — Server functions proxying to backend
+- `apps/web-vite/app/components/voice/` — Web voice UI components
 - `infra/livekit/values.staging.yaml` — LiveKit staging Helm values
 - `infra/livekit/values.production.yaml` — LiveKit production Helm values
 

@@ -9,7 +9,7 @@
 
 | Surface | Primary Framework | Supporting Libraries | Notes |
 |---------|-------------------|----------------------|-------|
-| **Web** | **Vitest** (`vitest@^4.1.3`) | `@testing-library/react@^16.3.2`, `@testing-library/jest-dom@^6.9.1`, `@testing-library/user-event@^14.6.1`, `happy-dom@^20.8.9`, `msw@^2.12.14` | Component + utility + server-function tests. |
+| **Web** | **Vitest via vite-plus/test** (`vp` CLI) | `@testing-library/react@^16.3.2`, `@testing-library/jest-dom@^6.9.1`, `@testing-library/user-event@^14.6.1`, `happy-dom@^20.8.9`, `msw@^2.12.14` | Component + utility + server-function tests. |
 | **Web E2E** | **Playwright** (`playwright@^1.58.2`, `@playwright/test@^1.58.2`) | `@axe-core/playwright@^4.11.1` | Minimal committed suite; mostly debug specs today. |
 | **Mobile (Patient & Staff)** | **Vitest** (`vitest@^4.1.3`) | None (no React Native Testing Library in active use) | Node environment with `react-native-web` alias. Component tests are lightweight function-level assertions. |
 | **Packages** | **Vitest** (`vitest@^4.1.3`) | — | `packages/shared/`, `packages/data-layer/`, etc. |
@@ -31,8 +31,8 @@
 
 | Location | Pattern | File Count (approx.) |
 |----------|---------|----------------------|
-| `apps/web-vite/src/**/*.test.ts` | Utility / server-fn / hook tests | 33 |
-| `apps/web-vite/src/**/*.test.tsx` | Component / route tests | 29 |
+| `apps/web-vite/app/**/*.test.ts` | Utility / server-fn / hook tests | 33 |
+| `apps/web-vite/app/**/*.test.tsx` | Component / route tests | 29 |
 | `apps/mobile-patient/src/**/*.test.{ts,tsx}` | Patient mobile unit tests | 8 |
 | `apps/mobile-staff/src/**/*.test.{ts,tsx}` | Staff mobile unit tests | 10 |
 | `packages/*/src/**/*.test.ts` | Shared package tests | 13 |
@@ -42,15 +42,15 @@
 ### Example Paths by Surface
 
 **Web-Vite**
-- `apps/web-vite/src/components/shell/AppShell.test.tsx`
-- `apps/web-vite/src/lib/auth/browser-session.test.ts`
-- `apps/web-vite/src/lib/server-fns/tenant.test.ts`
-- `apps/web-vite/src/routes/__tests__/route-guards.test.ts`
+- `apps/web-vite/app/components/shell/AppShell.test.tsx`
+- `apps/web-vite/app/lib/auth/browser-session.test.ts`
+- `apps/web-vite/app/lib/server-fns/tenant.test.ts`
+- `apps/web-vite/app/routes/__tests__/route-guards.test.ts`
 
 **Mobile**
 - `apps/mobile-patient/src/components/__tests__/patient-screen-shell.test.tsx`
 - `apps/mobile-patient/src/lib/signup.test.ts`
-- `apps/mobile-staff/src/lib/auth/route-guard.test.ts`
+- `apps/mobile-staff/app/lib/auth/route-guard.test.ts`
 - `apps/mobile-staff/src/stores/authStore.test.ts`
 
 **Packages**
@@ -76,7 +76,7 @@
 Tests heavily use Vitest's `vi.mock()` to stub dependencies before import:
 
 ```ts
-// apps/web-vite/src/lib/auth/browser-session.test.ts
+// apps/web-vite/app/lib/auth/browser-session.test.ts
 vi.mock("../supabase/client", () => ({
   createSupabaseBrowserClient: () => mockCreateSupabaseBrowserClient(),
 }));
@@ -86,7 +86,7 @@ vi.mock("../supabase/client", () => ({
 Components mock external UI primitives and TanStack Router:
 
 ```ts
-// apps/web-vite/src/components/shell/AppShell.test.tsx
+// apps/web-vite/app/components/shell/AppShell.test.tsx
 vi.mock("@tanstack/react-router", async () => {
   const actual = await vi.importActual("@tanstack/react-router");
   return {
@@ -101,12 +101,12 @@ vi.mock("@khanect/ui", () => ({ cn: (...classes) => classes.filter(Boolean).join
 **MSW (Mock Service Worker)**
 Network-layer mocking is set up globally for the web surface:
 
-- Server: `apps/web-vite/src/test/mocks/server.ts`
-- Handlers: `apps/web-vite/src/test/mocks/handlers.ts`
-- Setup: `apps/web-vite/src/test/setup.ts`
+- Server: `apps/web-vite/app/test/mocks/server.ts`
+- Handlers: `apps/web-vite/app/test/mocks/handlers.ts`
+- Setup: `apps/web-vite/app/test/setup.ts`
 
 ```ts
-// apps/web-vite/src/test/setup.ts
+// apps/web-vite/app/test/setup.ts
 import { server } from "./mocks/server";
 beforeAll(() => server.listen({ onUnhandledRequest: "warn" }));
 afterEach(() => { cleanup(); server.resetHandlers(); vi.unstubAllGlobals(); });
@@ -114,7 +114,7 @@ afterAll(() => server.close());
 ```
 
 **Custom render wrapper**
-`apps/web-vite/src/test/utils.tsx` exports `renderWithProviders()`, which wraps components in a test-scoped `QueryClientProvider` with retries disabled:
+`apps/web-vite/app/test/utils.tsx` exports `renderWithProviders()`, which wraps components in a test-scoped `QueryClientProvider` with retries disabled:
 
 ```ts
 export function createTestQueryClient(): QueryClient {
@@ -175,12 +175,12 @@ Coverage is **configured but has no enforcement thresholds**.
 | Config | Provider | Reporters | Inclusions / Exclusions |
 |--------|----------|-----------|------------------------|
 | `vitest.config.ts` (root) | `v8` | `text`, `json`, `html` | Includes `packages/**/*.test.ts`, `apps/**/*.test.ts`, `tests/**/*.test.ts`; excludes `node_modules`, `dist`, `.next`, `types/**` |
-| `apps/web-vite/vitest.config.mjs` | `v8` | `text`, `json`, `html` | Includes `src/**/*.{ts,tsx}`; excludes `src/test/**`, `src/routeTree.gen.ts`, `**/*.test.{ts,tsx}` |
+| `apps/web-vite/vite.config.ts` (unified test config) | `v8` | `text`, `json`, `html` | Includes `app/**/*.{ts,tsx}`; excludes `app/test/**`, `app/routeTree.gen.ts`, `**/*.test.{ts,tsx}` |
 
 **No coverage thresholds** (lines/functions/branches/statements) are defined in any Vitest configuration. Coverage is run on-demand via:
 
 ```bash
-pnpm run test:coverage   # root → vitest run --coverage
+pnpm run test:coverage   # root: vp test --run --coverage
 ```
 
 ---
@@ -267,7 +267,7 @@ pnpm exec nx run mobile-staff:test
 ### Packages
 ```bash
 # shared
-pnpm --dir packages/shared exec vitest run
+pnpm --dir packages/shared exec vp test --run
 # or
 pnpm exec nx run shared:test
 

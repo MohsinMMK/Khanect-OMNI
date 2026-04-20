@@ -58,17 +58,17 @@ Phase 06 connects clinical workflows to diagnostic orders, results, and digital 
 - **Index pattern:** Composite indexes on `(tenant_id, status)` and `(tenant_id, type)`
 
 ### Web Data Layer
-- **Server functions:** `apps/web-vite/src/lib/server-fns/*.ts` — `createServerFn` with middleware
+- **Server functions:** `apps/web-vite/app/lib/server-fns/*.ts` — `createServerFn` with middleware
 - **Middleware:** `jwtInterceptorMiddleware` + `tenantFunctionMiddleware`
-- **Data fetchers:** `apps/web-vite/src/lib/server/fulfillment-data.ts`
+- **Data fetchers:** `apps/web-vite/app/lib/server/fulfillment-data.ts`
 - **Query hooks:** `packages/data-layer/src/fulfillment/hooks.ts`
 - **Contracts:** `packages/data-layer/src/contracts/fulfillment.ts` (Valibot schemas)
 
 ### Web UI
-- **Quick actions:** `apps/web-vite/src/components/patient/workspace/PatientQuickActions.tsx`
-- **Patient tabs:** `apps/web-vite/src/components/patient/tabs/*.tsx`
+- **Quick actions:** `apps/web-vite/app/components/patient/workspace/PatientQuickActions.tsx`
+- **Patient tabs:** `apps/web-vite/app/components/patient/tabs/*.tsx`
 - **Dialogs:** Reuse existing dialog patterns (e.g., `VideoCallDialog`)
-- **Route files:** `apps/web-vite/src/routes/_authenticated.*.tsx`
+- **Route files:** `apps/web-vite/app/routes/_authenticated.*.tsx`
 
 ### Mobile
 - **Expo 55 / React Native 0.85** — staff and patient apps

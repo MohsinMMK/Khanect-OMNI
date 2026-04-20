@@ -10,12 +10,12 @@ The right sidebar is a shared action rail plus floating drawer used by admin and
 
 ## Verified Against
 
-- `apps/web/src/components/shared/layout/RightSidebarDrawer.tsx`
-- `apps/web/src/components/shared/layout/UniversalLayout.tsx`
-- `apps/web/src/components/shared/layout/CalendarSidebar.tsx`
-- `apps/web/src/features/staff/components/StaffBillingCopilotSidebar.tsx`
-- `apps/web/src/features/provider/components/ProviderClinicalCopilotSidebar.tsx`
-- `apps/web/src/features/provider/components/ProviderComplianceCopilotSidebar.tsx`
+- `apps/web-vite/app/components/shared/layout/RightSidebarDrawer.tsx`
+- `apps/web-vite/app/components/shared/layout/UniversalLayout.tsx`
+- `apps/web-vite/app/components/shared/layout/CalendarSidebar.tsx`
+- `apps/web-vite/app/features/staff/components/StaffBillingCopilotSidebar.tsx`
+- `apps/web-vite/app/features/provider/components/ProviderClinicalCopilotSidebar.tsx`
+- `apps/web-vite/app/features/provider/components/ProviderComplianceCopilotSidebar.tsx`
 
 ## Current Structure
 

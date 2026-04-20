@@ -3,8 +3,8 @@
 - Route: `/queue`
 - Route group: `_authenticated/_fulfillment`
 - Route files:
-  - `apps/web-vite/src/routes/_authenticated._fulfillment.queue.tsx` (route definition + loader)
-  - `apps/web-vite/src/routes/_authenticated._fulfillment.queue.lazy.tsx` (page component)
+  - `apps/web-vite/app/routes/_authenticated._fulfillment.queue.tsx` (route definition + loader)
+  - `apps/web-vite/app/routes/_authenticated._fulfillment.queue.lazy.tsx` (page component)
 - Layout shell: `AppShell persona="fulfillment"` via `_authenticated._fulfillment.tsx` layout route
 - Navigation source: `fulfillmentSidebarConfig` (fulfillment persona sidebar)
 - Data: `fulfillmentQueueQueryOptions(webRuntime, tenantId)` → `FulfillmentQueueResult`
@@ -228,11 +228,11 @@ TanStack Router + TanStack Query error boundaries handle loader failures.
 
 | File | Purpose |
 |------|---------|
-| `apps/web-vite/src/routes/_authenticated._fulfillment.queue.tsx` | Route definition with loader |
-| `apps/web-vite/src/routes/_authenticated._fulfillment.queue.lazy.tsx` | Page component |
+| `apps/web-vite/app/routes/_authenticated._fulfillment.queue.tsx` | Route definition with loader |
+| `apps/web-vite/app/routes/_authenticated._fulfillment.queue.lazy.tsx` | Page component |
 | `@khanect/data-layer` | `fulfillmentQueueQueryOptions`, `useTenantSessionQuery`, `FulfillmentQueueResult`, `FulfillmentQueueItem` |
-| `apps/web-vite/src/lib/data-layer/runtime` | `createWebRuntime` |
-| `apps/web-vite/src/components/icons/phosphor.tsx` | Icon system wrapper |
+| `apps/web-vite/app/lib/data-layer/runtime` | `createWebRuntime` |
+| `apps/web-vite/app/components/icons/phosphor.tsx` | Icon system wrapper |
 | `@khanect/ui` | Card, Badge, Button, Alert, Sheet, Empty, Input, Separator |
 
 ## Related Docs
