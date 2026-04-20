@@ -11,6 +11,7 @@
     "check": "vp check --no-fmt app vite.config.ts package.json tsconfig.json postcss.config.mjs",
     "test": "vp test",
     "test:run": "vp test --run",
+    "test:e2e": "playwright test",
     "typecheck": "tsc --noEmit",
     "fmt": "vp fmt app vite.config.ts postcss.config.mjs",
     "staged": "vp staged app",
