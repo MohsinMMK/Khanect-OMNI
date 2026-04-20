@@ -5,7 +5,7 @@
  * rather than importing server functions directly.
  */
 
-import { describe, it, expect } from "vite-plus/test";
+import { describe, it, expect, vi } from "vite-plus/test";
 
 vi.mock("@khanect/data-layer", async () => {
   const { dataLayerMockFactory } = await import("@/test/mocks/data-layer");

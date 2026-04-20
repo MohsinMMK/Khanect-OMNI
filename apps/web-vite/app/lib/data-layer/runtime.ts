@@ -106,6 +106,29 @@ import { queryAiServerFn, streamAiServerFn } from "../server-fns/ai";
 import { getDashboardLayoutServerFn, saveDashboardLayoutServerFn } from "../server-fns/dashboard";
 import { getBrowserTenantSession } from "../auth/browser-session";
 import {
+  listLabPanelsServerFn,
+  listPatientLabResultsServerFn,
+  createLabOrderServerFn,
+  enterLabResultServerFn,
+  approveLabResultsServerFn,
+} from "../server-fns/lab";
+import {
+  getBedOccupancyForecastServerFn,
+  getRevenueLeakageServerFn,
+  getVoiceEscalationMetricsServerFn,
+} from "../server-fns/analytics";
+import {
+  listReferrals,
+  getReferral,
+  createReferral,
+  updateReferralStatus,
+} from "../server/referrals-data";
+import {
+  getNetworkOccupancy,
+  getNetworkRevenue,
+  getNetworkSatisfaction,
+} from "../server/network-data";
+import {
   getPatientConsentsServerFn,
   getAuditLogsServerFn,
   getComplianceReportsServerFn,
@@ -416,6 +439,66 @@ export function createWebRuntime(): DataLayerRuntime {
     alerts: {
       async list(input?: AlertsListInput) {
         return listAlertsServerFn({ data: input });
+      },
+    },
+    lab: {
+      async listPanels() {
+        return listLabPanelsServerFn();
+      },
+      async listPatientResults(patientId: string) {
+        return listPatientLabResultsServerFn({ data: { patientId } });
+      },
+      async createOrder(input) {
+        return createLabOrderServerFn({ data: input });
+      },
+      async enterResult(input) {
+        return enterLabResultServerFn({ data: input });
+      },
+      async approveResults(input) {
+        return approveLabResultsServerFn({ data: input });
+      },
+      async getOrderResults(input) {
+        const results = await listPatientLabResultsServerFn({ data: { patientId: input.fulfillmentItemId } });
+        return results.orders.flatMap((o) => o.results);
+      },
+    },
+    analytics: {
+      async getBedOccupancyForecast() {
+        return getBedOccupancyForecastServerFn();
+      },
+      async getRevenueLeakage() {
+        return getRevenueLeakageServerFn();
+      },
+      async getVoiceEscalationMetrics() {
+        return getVoiceEscalationMetricsServerFn();
+      },
+    },
+    referrals: {
+      async list(direction?: string) {
+        return listReferrals(direction);
+      },
+      async get(id: string) {
+        return getReferral(id);
+      },
+      async create(input) {
+        return createReferral(input);
+      },
+      async updateStatus(id: string, input) {
+        return updateReferralStatus(id, input);
+      },
+    },
+    network: {
+      async listHospitals() {
+        return { hospitals: [] };
+      },
+      async getOccupancy() {
+        return getNetworkOccupancy();
+      },
+      async getRevenue() {
+        return getNetworkRevenue();
+      },
+      async getSatisfaction() {
+        return getNetworkSatisfaction();
       },
     },
     engagement: {

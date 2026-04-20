@@ -1,6 +1,6 @@
 import "@testing-library/jest-dom";
 import { cleanup } from "@testing-library/react";
-import { vi } from "vite-plus/test";
+import { vi, beforeAll, afterEach, afterAll } from "vite-plus/test";
 import { server } from "./mocks/server";
 
 // Suppress happy-dom SVG DOM warnings that bypass console.* and write directly to stderr

@@ -4,7 +4,6 @@
 
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@khanect/ui";
 import { Badge } from "@khanect/ui";
-import { IndianRupee } from "@/components/icons/phosphor";
 import type { NetworkRevenueResponse } from "@khanect/data-layer";
 
 interface NetworkRevenueTableProps {

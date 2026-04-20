@@ -9,7 +9,6 @@ import { Button } from "@khanect/ui";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@khanect/ui";
 import { useReferrals, useUpdateReferralStatus, type DataLayerRuntime } from "@khanect/data-layer";
 import {
-  ArrowRight,
   CheckCircle,
   XCircle,
   Clock,

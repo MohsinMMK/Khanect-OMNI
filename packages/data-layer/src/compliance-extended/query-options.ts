@@ -8,13 +8,13 @@ import type { DataLayerRuntime } from '../runtime/types.js'
 import type {
   PatientConsentListResponse,
   AuditLogListResponse,
-  AuditLogListInput,
   ComplianceReportListResponse,
   GenerateReportInput,
   AnonymizationJobListResponse,
   CreateAnonymizationJobInput,
   CreateConsentInput,
   UpdateConsentInput,
+  AuditEventType,
 } from '../contracts/compliance-extended.js'
 
 export function patientConsentsQueryOptions(runtime: DataLayerRuntime, patientId: string) {
@@ -25,9 +25,14 @@ export function patientConsentsQueryOptions(runtime: DataLayerRuntime, patientId
   })
 }
 
-export function auditLogQueryOptions(runtime: DataLayerRuntime, input: AuditLogListInput = {}) {
+export function auditLogQueryOptions(runtime: DataLayerRuntime, input: { start_date?: string; end_date?: string; event_type?: AuditEventType; user_id?: string } = {}) {
   return queryOptions<AuditLogListResponse>({
-    queryKey: complianceExtendedKeys.auditLogs(input),
+    queryKey: complianceExtendedKeys.auditLogs({
+      startDate: input.start_date,
+      endDate: input.end_date,
+      eventType: input.event_type,
+      userId: input.user_id,
+    }),
     queryFn: () => runtime.complianceExtended.getAuditLogs(input),
     staleTime: 30_000,
   })

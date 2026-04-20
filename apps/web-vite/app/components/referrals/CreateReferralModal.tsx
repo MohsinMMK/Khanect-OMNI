@@ -3,14 +3,22 @@
  */
 
 import { useState } from "react";
-import { Button } from "@khanect/ui";
-import { ModalShell } from "@/components/modals/ModalShell";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@khanect/ui";
-import { Textarea } from "@khanect/ui";
-import { Input } from "@khanect/ui";
-import { Badge } from "@khanect/ui";
+import {
+  Button,
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+  Textarea,
+  Input,
+} from "@khanect/ui";
 import { useCreateReferral, useNetworkHospitals, type DataLayerRuntime } from "@khanect/data-layer";
-import { Crosshair, Building, User, FileText, AlertCircle } from "@/components/icons/phosphor";
+import { Building, User, AlertCircle } from "@/components/icons/phosphor";
 
 interface CreateReferralModalProps {
   patientId: string;
@@ -52,8 +60,12 @@ export function CreateReferralModal({ patientId, patientName, onClose, runtime }
   }
 
   return (
-    <ModalShell title="Create Referral" onClose={onClose} maxWidth="md">
-      <div className="flex flex-col gap-4 py-2">
+    <Dialog open onOpenChange={(open) => { if (!open) onClose(); }}>
+      <DialogContent className="sm:max-w-[480px]">
+        <DialogHeader>
+          <DialogTitle>Create Referral</DialogTitle>
+        </DialogHeader>
+        <div className="flex flex-col gap-4 py-2">
         {/* Patient info */}
         <div className="flex items-center gap-2 rounded-lg bg-muted/50 p-3">
           <User className="size-4 text-primary" />
@@ -63,7 +75,7 @@ export function CreateReferralModal({ patientId, patientName, onClose, runtime }
         {/* Target hospital */}
         <div className="flex flex-col gap-1.5">
           <label className="text-xs font-medium text-muted-foreground">Target Hospital</label>
-          <Select value={toHospitalId} onValueChange={setToHospitalId}>
+          <Select value={toHospitalId} onValueChange={(v: string | null) => setToHospitalId(v ?? "")}>
             <SelectTrigger>
               <SelectValue placeholder="Select hospital..." />
             </SelectTrigger>
@@ -142,6 +154,7 @@ export function CreateReferralModal({ patientId, patientName, onClose, runtime }
           </Button>
         </div>
       </div>
-    </ModalShell>
+      </DialogContent>
+    </Dialog>
   );
 }

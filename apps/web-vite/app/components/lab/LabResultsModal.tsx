@@ -19,9 +19,8 @@ import { Textarea } from "@khanect/ui";
 import { Badge } from "@khanect/ui";
 import { Separator } from "@khanect/ui";
 import { Alert, AlertDescription } from "@khanect/ui";
-import { useToast } from "@khanect/ui";
 import { Drop, CheckCircle, WarningCircle, Flask } from "@/components/icons/phosphor";
-import { labOrderResultsQueryOptions, patientLabResultsQueryOptions } from "@/lib/server-fns/lab";
+import { patientLabResultsQueryOptions } from "@/lib/server-fns/lab";
 import { enterLabResultServerFn, approveLabResultsServerFn } from "@/lib/server-fns/lab";
 import type { LabResult } from "@khanect/data-layer";
 
@@ -42,7 +41,7 @@ export function LabResultsModal({
   panelName,
   status,
 }: LabResultsModalProps) {
-  const { toast } = useToast();
+
 
   // In a real implementation, we'd fetch order results. For now, use patient results as proxy
   const { data: patientResults } = useSuspenseQuery(patientLabResultsQueryOptions({ patientId }));
@@ -68,7 +67,6 @@ export function LabResultsModal({
       notes?: string;
     }) => enterLabResultServerFn({ data: input as Record<string, unknown> }),
     onSuccess: () => {
-      toast({ title: "Result saved" });
       setEditingResult(null);
       resetForm();
     },
@@ -79,7 +77,6 @@ export function LabResultsModal({
     mutationFn: () =>
       approveLabResultsServerFn({ data: { fulfillmentItemId } as Record<string, unknown> }),
     onSuccess: () => {
-      toast({ title: "Results approved", description: "Lab order marked complete" });
       onClose();
     },
     onError: (err: Error) => setError(err.message),

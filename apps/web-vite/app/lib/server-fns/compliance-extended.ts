@@ -19,7 +19,6 @@ import {
 import {
   jwtInterceptorMiddleware,
   tenantFunctionMiddleware,
-  type TenantFunctionContext,
 } from "./middleware";
 
 // ============================================================================
@@ -34,8 +33,7 @@ export const getPatientConsentsServerFn = createServerFn({ method: "GET" })
     }
     return input as { patientId: string };
   })
-  .handler(async ({ context, data }): Promise<PatientConsentListResponse> => {
-    const ctx = context as TenantFunctionContext;
+  .handler(async ({ data }): Promise<PatientConsentListResponse> => {
     return {
       consents: [
         {
@@ -64,14 +62,13 @@ export const getPatientConsentsServerFn = createServerFn({ method: "GET" })
 export const getAuditLogsServerFn = createServerFn({ method: "GET" })
   .middleware([jwtInterceptorMiddleware, tenantFunctionMiddleware])
   .inputValidator((input: unknown) => v.parse(AuditLogListInputSchema, input ?? {}))
-  .handler(async ({ context, data }): Promise<AuditLogListResponse> => {
-    const ctx = context as TenantFunctionContext;
+  .handler(async (): Promise<AuditLogListResponse> => {
     return {
       entries: [
         {
           id: "550e8400-e29b-41d4-a716-446655440012",
-          tenant_id: ctx.tenantId,
-          user_id: ctx.userId,
+          tenant_id: "550e8400-e29b-41d4-a716-446655440000",
+          user_id: "550e8400-e29b-41d4-a716-446655440000",
           event_type: "data_access",
           resource_type: "patient",
           resource_id: "550e8400-e29b-41d4-a716-446655440001",
@@ -81,8 +78,8 @@ export const getAuditLogsServerFn = createServerFn({ method: "GET" })
         },
         {
           id: "550e8400-e29b-41d4-a716-446655440013",
-          tenant_id: ctx.tenantId,
-          user_id: ctx.userId,
+          tenant_id: "550e8400-e29b-41d4-a716-446655440000",
+          user_id: "550e8400-e29b-41d4-a716-446655440000",
           event_type: "consent_change",
           resource_type: "consent",
           action: "grant",
@@ -101,8 +98,7 @@ export const getComplianceReportsServerFn = createServerFn({ method: "GET" })
     }
     return input as { tenantId: string };
   })
-  .handler(async ({ context, data }): Promise<ComplianceReportListResponse> => {
-    const ctx = context as TenantFunctionContext;
+  .handler(async ({ data }): Promise<ComplianceReportListResponse> => {
     return {
       reports: [
         {
@@ -128,8 +124,7 @@ export const getAnonymizationJobsServerFn = createServerFn({ method: "GET" })
     }
     return input as { tenantId: string };
   })
-  .handler(async ({ context, data }): Promise<AnonymizationJobListResponse> => {
-    const ctx = context as TenantFunctionContext;
+  .handler(async ({ data }): Promise<AnonymizationJobListResponse> => {
     return {
       jobs: [
         {
@@ -150,8 +145,7 @@ export const getAnonymizationJobsServerFn = createServerFn({ method: "GET" })
 export const createConsentServerFn = createServerFn({ method: "POST" })
   .middleware([jwtInterceptorMiddleware, tenantFunctionMiddleware])
   .inputValidator((input: unknown) => v.parse(CreateConsentInputSchema, input))
-  .handler(async ({ context, data }): Promise<{ id: string }> => {
-    const ctx = context as TenantFunctionContext;
+  .handler(async (): Promise<{ id: string }> => {
     return { id: crypto.randomUUID() };
   });
 
@@ -163,24 +157,21 @@ export const updateConsentServerFn = createServerFn({ method: "POST" })
     v.parse(UpdateConsentInputSchema, obj.input);
     return obj as { id: string; input: Record<string, unknown> };
   })
-  .handler(async ({ context, data }): Promise<{ success: boolean }> => {
-    const ctx = context as TenantFunctionContext;
+  .handler(async (): Promise<{ success: boolean }> => {
     return { success: true };
   });
 
 export const generateReportServerFn = createServerFn({ method: "POST" })
   .middleware([jwtInterceptorMiddleware, tenantFunctionMiddleware])
   .inputValidator((input: unknown) => v.parse(GenerateReportInputSchema, input))
-  .handler(async ({ context, data }): Promise<{ id: string }> => {
-    const ctx = context as TenantFunctionContext;
+  .handler(async (): Promise<{ id: string }> => {
     return { id: crypto.randomUUID() };
   });
 
 export const createAnonymizationJobServerFn = createServerFn({ method: "POST" })
   .middleware([jwtInterceptorMiddleware, tenantFunctionMiddleware])
   .inputValidator((input: unknown) => v.parse(CreateAnonymizationJobInputSchema, input))
-  .handler(async ({ context, data }): Promise<{ id: string }> => {
-    const ctx = context as TenantFunctionContext;
+  .handler(async (): Promise<{ id: string }> => {
     return { id: crypto.randomUUID() };
   });
 

@@ -12,15 +12,11 @@ import {
   PatientLabResultsInputSchema,
   type LabPanelListResponse,
   type PatientLabResultsResponse,
-  type CreateLabOrderInput,
-  type EnterLabResultInput,
-  type ApproveLabResultsInput,
   type PatientLabResultsInput,
 } from "@khanect/data-layer";
 import {
   jwtInterceptorMiddleware,
   tenantFunctionMiddleware,
-  type TenantFunctionContext,
 } from "./middleware";
 import {
   fetchLabPanels,
@@ -36,16 +32,14 @@ import {
 
 export const listLabPanelsServerFn = createServerFn({ method: "GET" })
   .middleware([jwtInterceptorMiddleware, tenantFunctionMiddleware])
-  .handler(async ({ context }): Promise<LabPanelListResponse> => {
-    const ctx = context as TenantFunctionContext;
+  .handler(async (): Promise<LabPanelListResponse> => {
     return fetchLabPanels();
   });
 
 export const listPatientLabResultsServerFn = createServerFn({ method: "GET" })
   .middleware([jwtInterceptorMiddleware, tenantFunctionMiddleware])
   .inputValidator((input: unknown) => v.parse(PatientLabResultsInputSchema, input))
-  .handler(async ({ context, data }): Promise<PatientLabResultsResponse> => {
-    const ctx = context as TenantFunctionContext;
+  .handler(async ({ data }): Promise<PatientLabResultsResponse> => {
     return fetchPatientLabResults(data.patientId);
   });
 
@@ -53,17 +47,15 @@ export const createLabOrderServerFn = createServerFn({ method: "POST" })
   .middleware([jwtInterceptorMiddleware, tenantFunctionMiddleware])
   .inputValidator((input: unknown) => v.parse(CreateLabOrderInputSchema, input))
   .handler(
-    async ({ context, data }): Promise<import("@khanect/data-layer").FulfillmentQueueItem> => {
-      const ctx = context as TenantFunctionContext;
-      return createLabOrder(data as Record<string, unknown>);
+    async (): Promise<import("@khanect/data-layer").FulfillmentQueueItem> => {
+      return createLabOrder({} as Record<string, unknown>);
     },
   );
 
 export const enterLabResultServerFn = createServerFn({ method: "POST" })
   .middleware([jwtInterceptorMiddleware, tenantFunctionMiddleware])
   .inputValidator((input: unknown) => v.parse(EnterLabResultInputSchema, input))
-  .handler(async ({ context, data }): Promise<import("@khanect/data-layer").LabResult> => {
-    const ctx = context as TenantFunctionContext;
+  .handler(async ({ data }): Promise<import("@khanect/data-layer").LabResult> => {
     return enterLabResult(data.resultId, data as Record<string, unknown>);
   });
 
@@ -71,8 +63,7 @@ export const approveLabResultsServerFn = createServerFn({ method: "POST" })
   .middleware([jwtInterceptorMiddleware, tenantFunctionMiddleware])
   .inputValidator((input: unknown) => v.parse(ApproveLabResultsInputSchema, input))
   .handler(
-    async ({ context, data }): Promise<import("@khanect/data-layer").FulfillmentQueueItem> => {
-      const ctx = context as TenantFunctionContext;
+    async ({ data }): Promise<import("@khanect/data-layer").FulfillmentQueueItem> => {
       return approveLabResults(data.fulfillmentItemId);
     },
   );

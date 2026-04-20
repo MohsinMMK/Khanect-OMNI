@@ -9,11 +9,12 @@ import {
   getNetworkSatisfaction,
 } from "../server/network-data";
 
+const networkAll = ["network"] as const;
 export const networkKeys = {
-  all: ["network"] as const,
-  occupancy: [...networkKeys.all, "occupancy"] as const,
-  revenue: [...networkKeys.all, "revenue"] as const,
-  satisfaction: [...networkKeys.all, "satisfaction"] as const,
+  all: networkAll,
+  occupancy: [...networkAll, "occupancy"] as const,
+  revenue: [...networkAll, "revenue"] as const,
+  satisfaction: [...networkAll, "satisfaction"] as const,
 };
 
 export function networkOccupancyQueryOptions() {

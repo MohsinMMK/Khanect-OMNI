@@ -11,8 +11,8 @@ async function tenantHeaders() {
   if (!session) throw new Error("Unauthorized");
   return {
     "Content-Type": "application/json",
-    Authorization: `Bearer ${session.accessToken}`,
-    "X-Tenant-ID": session.tenantId,
+    Authorization: `Bearer ${session.token}`,
+    "X-Tenant-ID": session.tenantId || "",
   };
 }
 

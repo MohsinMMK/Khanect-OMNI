@@ -7,7 +7,7 @@ import { useSuspenseQuery } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@khanect/ui";
 import { Badge } from "@khanect/ui";
 import { Button } from "@khanect/ui";
-import { Separator } from "@khanect/ui";
+
 import { Empty, EmptyHeader, EmptyMedia, EmptyTitle, EmptyDescription } from "@khanect/ui";
 import { Drop, Flask, ArrowRight, Plus } from "@/components/icons/phosphor";
 import { fulfillmentQueueQueryOptions } from "@/lib/server-fns/fulfillment";
@@ -114,7 +114,7 @@ export function LabOrdersPanel({ patientId, patientName }: LabOrdersPanelProps) 
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-sm font-medium">{item.patient_name}</p>
                     <p className="mt-0.5 text-xs text-muted-foreground">
-                      {item.panel_name || item.description || "Lab order"}
+                      {(item as any).panel_name || item.description || "Lab order"}
                     </p>
                     <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
                       <PriorityBadge priority={item.priority} />
@@ -167,8 +167,8 @@ export function LabOrdersPanel({ patientId, patientName }: LabOrdersPanelProps) 
           open={resultsModalOpen}
           onClose={() => setResultsModalOpen(false)}
           fulfillmentItemId={selectedItem.id}
-          patientId={selectedItem.patient_id || patientId || ""}
-          panelName={selectedItem.panel_name || selectedItem.description || "Lab Order"}
+          patientId={(selectedItem as any).patient_id || patientId || ""}
+          panelName={(selectedItem as any).panel_name || selectedItem.description || "Lab Order"}
           status={selectedItem.status}
         />
       )}

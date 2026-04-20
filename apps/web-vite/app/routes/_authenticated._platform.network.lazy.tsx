@@ -17,9 +17,9 @@ export const Route = createLazyFileRoute("/_authenticated/_platform/network")({
 });
 
 function NetworkDashboardPage() {
-  const { data: occupancy } = useSuspenseQuery(networkOccupancyQueryOptions);
-  const { data: revenue } = useSuspenseQuery(networkRevenueQueryOptions);
-  const { data: satisfaction } = useSuspenseQuery(networkSatisfactionQueryOptions);
+  const { data: occupancy } = useSuspenseQuery(networkOccupancyQueryOptions());
+  const { data: revenue } = useSuspenseQuery(networkRevenueQueryOptions());
+  const { data: satisfaction } = useSuspenseQuery(networkSatisfactionQueryOptions());
 
   return (
     <div className="flex flex-col gap-6 p-6">

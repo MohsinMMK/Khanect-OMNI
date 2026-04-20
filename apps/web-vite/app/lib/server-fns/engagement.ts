@@ -16,7 +16,6 @@ import {
 import {
   jwtInterceptorMiddleware,
   tenantFunctionMiddleware,
-  type TenantFunctionContext,
 } from "./middleware";
 
 // ============================================================================
@@ -31,8 +30,7 @@ export const getHealthTimelineServerFn = createServerFn({ method: "GET" })
     }
     return input as { patientId: string };
   })
-  .handler(async ({ context, data }): Promise<HealthTimelineResponse> => {
-    const ctx = context as TenantFunctionContext;
+  .handler(async ({ data }): Promise<HealthTimelineResponse> => {
     // Stub: return mock timeline data
     return {
       patient_id: data.patientId,
@@ -69,8 +67,7 @@ export const getAppointmentRemindersServerFn = createServerFn({ method: "GET" })
     }
     return input as { patientId: string };
   })
-  .handler(async ({ context, data }): Promise<ReminderListResponse> => {
-    const ctx = context as TenantFunctionContext;
+  .handler(async ({ data }): Promise<ReminderListResponse> => {
     return {
       reminders: [
         {
@@ -90,8 +87,7 @@ export const getAppointmentRemindersServerFn = createServerFn({ method: "GET" })
 export const createReminderServerFn = createServerFn({ method: "POST" })
   .middleware([jwtInterceptorMiddleware, tenantFunctionMiddleware])
   .inputValidator((input: unknown) => v.parse(CreateReminderInputSchema, input))
-  .handler(async ({ context, data }): Promise<{ id: string }> => {
-    const ctx = context as TenantFunctionContext;
+  .handler(async (): Promise<{ id: string }> => {
     return { id: crypto.randomUUID() };
   });
 
@@ -103,8 +99,7 @@ export const updateReminderServerFn = createServerFn({ method: "POST" })
     v.parse(UpdateReminderInputSchema, obj.input);
     return obj as { id: string; input: Record<string, unknown> };
   })
-  .handler(async ({ context, data }): Promise<{ success: boolean }> => {
-    const ctx = context as TenantFunctionContext;
+  .handler(async (): Promise<{ success: boolean }> => {
     return { success: true };
   });
 
@@ -116,8 +111,7 @@ export const deleteReminderServerFn = createServerFn({ method: "POST" })
     }
     return input as { id: string };
   })
-  .handler(async ({ context, data }): Promise<{ success: boolean }> => {
-    const ctx = context as TenantFunctionContext;
+  .handler(async (): Promise<{ success: boolean }> => {
     return { success: true };
   });
 
@@ -126,8 +120,7 @@ export const getHealthEducationServerFn = createServerFn({ method: "GET" })
   .inputValidator((input: unknown) => {
     return v.parse(HealthEducationListInputSchema, input ?? {});
   })
-  .handler(async ({ context, data }): Promise<HealthEducationListResponse> => {
-    const ctx = context as TenantFunctionContext;
+  .handler(async ({ data }): Promise<HealthEducationListResponse> => {
     const articles = [
       {
         id: "550e8400-e29b-41d4-a716-446655440005",

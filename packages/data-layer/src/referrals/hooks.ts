@@ -7,9 +7,6 @@ import type {
   CreateReferralInput,
   UpdateReferralStatusInput,
   Referral,
-  ReferralDetail,
-  ReferralListResponse,
-  NetworkHospitalListResponse,
 } from '../contracts/referrals.js'
 import type { DataLayerRuntime } from '../runtime/types.js'
 import {

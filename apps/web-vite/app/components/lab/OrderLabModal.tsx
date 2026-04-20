@@ -4,7 +4,6 @@
 
 import { useState } from "react";
 import { useMutation, useSuspenseQuery } from "@tanstack/react-query";
-import * as v from "valibot";
 import {
   Dialog,
   DialogContent,
@@ -19,7 +18,6 @@ import { Input } from "@khanect/ui";
 import { Textarea } from "@khanect/ui";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@khanect/ui";
 import { Alert, AlertDescription } from "@khanect/ui";
-import { useToast } from "@khanect/ui";
 import { Drop, WarningCircle } from "@/components/icons/phosphor";
 import { labPanelsQueryOptions } from "@/lib/server-fns/lab";
 import { createLabOrderServerFn } from "@/lib/server-fns/lab";
@@ -44,7 +42,6 @@ export function OrderLabModal({
   wardName,
   bedName,
 }: OrderLabModalProps) {
-  const { toast } = useToast();
   const { data: panelsData } = useSuspenseQuery(labPanelsQueryOptions);
 
   const [panelId, setPanelId] = useState<string>("");
@@ -57,7 +54,6 @@ export function OrderLabModal({
     mutationFn: (input: CreateLabOrderInput) =>
       createLabOrderServerFn({ data: input as Record<string, unknown> }),
     onSuccess: () => {
-      toast({ title: "Lab order created", description: `${panelName} ordered for ${patientName}` });
       reset();
       onClose();
     },
@@ -74,9 +70,10 @@ export function OrderLabModal({
     setError(null);
   }
 
-  function handlePanelChange(value: string) {
-    setPanelId(value);
-    const panel = panelsData?.panels.find((p) => p.id === value);
+  function handlePanelChange(value: string | null) {
+    const id = value ?? "";
+    setPanelId(id);
+    const panel = panelsData?.panels.find((p) => p.id === id);
     if (panel) setPanelName(panel.name);
   }
 
@@ -174,7 +171,7 @@ export function OrderLabModal({
             <Label htmlFor="priority">Priority</Label>
             <Select
               value={priority}
-              onValueChange={(v: "routine" | "urgent" | "stat") => setPriority(v)}
+              onValueChange={(v: string | null) => setPriority((v as "routine" | "urgent" | "stat") ?? "routine")}
             >
               <SelectTrigger id="priority">
                 <SelectValue />

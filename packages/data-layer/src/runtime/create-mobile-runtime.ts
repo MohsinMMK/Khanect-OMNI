@@ -678,6 +678,49 @@ export function createMobileRuntime(deps: MobileRuntimeDeps): DataLayerRuntime {
       },
     },
 
+    lab: {
+      async listPanels() { return { panels: [], pageInfo: emptyPageInfo() } },
+      async listPatientResults(_patientId: string) { return { orders: [] } },
+      async createOrder() { throw new Error('lab.createOrder not supported on mobile runtime') },
+      async enterResult() { throw new Error('lab.enterResult not supported on mobile runtime') },
+      async approveResults() { throw new Error('lab.approveResults not supported on mobile runtime') },
+      async getOrderResults() { return [] },
+    },
+    analytics: {
+      async getBedOccupancyForecast() { return {} },
+      async getRevenueLeakage() { return {} },
+      async getVoiceEscalationMetrics() { return {} },
+    },
+    referrals: {
+      async list() { return { referrals: [], count: 0 } },
+      async get() { throw new Error('referrals.get not supported on mobile runtime') },
+      async create() { throw new Error('referrals.create not supported on mobile runtime') },
+      async updateStatus() { throw new Error('referrals.updateStatus not supported on mobile runtime') },
+    },
+    network: {
+      async listHospitals() { return { hospitals: [], pageInfo: emptyPageInfo() } },
+      async getOccupancy() { return { hospitals: [], network_total_beds: 0, network_occupied_beds: 0, network_occupancy_rate: 0 } },
+      async getRevenue() { return { hospitals: [], network_total_revenue_paisa: 0, network_total_invoices: 0 } },
+      async getSatisfaction() { return { hospitals: [], network_avg_rating: 0, network_total_reviews: 0 } },
+    },
+    engagement: {
+      async getHealthTimeline(patientId: string) { return { events: [], patient_id: patientId } },
+      async getReminders() { return { reminders: [] } },
+      async getHealthEducation() { return { articles: [] } },
+      async createReminder() { throw new Error('engagement.createReminder not supported on mobile runtime') },
+      async updateReminder() { throw new Error('engagement.updateReminder not supported on mobile runtime') },
+      async deleteReminder() { throw new Error('engagement.deleteReminder not supported on mobile runtime') },
+    },
+    complianceExtended: {
+      async getPatientConsents() { return { consents: [] } },
+      async getAuditLogs() { return { entries: [], total: 0 } },
+      async getComplianceReports() { return { reports: [] } },
+      async getAnonymizationJobs() { return { jobs: [] } },
+      async createConsent() { throw new Error('complianceExtended.createConsent not supported on mobile runtime') },
+      async updateConsent() { throw new Error('complianceExtended.updateConsent not supported on mobile runtime') },
+      async generateReport() { throw new Error('complianceExtended.generateReport not supported on mobile runtime') },
+      async createAnonymizationJob() { throw new Error('complianceExtended.createAnonymizationJob not supported on mobile runtime') },
+    },
     facilities: {
       async listJobs() {
         return { jobs: [], pageInfo: emptyPageInfo() }

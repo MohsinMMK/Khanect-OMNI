@@ -6,9 +6,9 @@ import { useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@khanect/ui";
 import { Badge } from "@khanect/ui";
 import { Button } from "@khanect/ui";
-import { usePatientConsents, useCreateConsent, useUpdateConsent } from "@khanect/data-layer";
-import type { DataLayerRuntime, ConsentPurpose, ConsentStatus } from "@khanect/data-layer";
-import { Shield, CheckCircle, XCircle, Clock, FileText } from "@/components/icons/phosphor";
+import { usePatientConsents, useUpdateConsent } from "@khanect/data-layer";
+import type { DataLayerRuntime, ConsentStatus } from "@khanect/data-layer";
+import { Shield, CheckCircle, XCircle, FileText } from "@/components/icons/phosphor";
 
 const PURPOSE_LABELS: Record<string, string> = {
   treatment: "Treatment",

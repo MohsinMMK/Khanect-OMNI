@@ -8,7 +8,7 @@ import { Badge } from "@khanect/ui";
 import { Button } from "@khanect/ui";
 import { useAnonymizationJobs, useCreateAnonymizationJob } from "@khanect/data-layer";
 import type { DataLayerRuntime } from "@khanect/data-layer";
-import { Database, CheckCircle, Clock, AlertCircle, Download } from "@/components/icons/phosphor";
+import { Database, Download } from "@/components/icons/phosphor";
 
 function StatusBadge({ status }: { status: string }) {
   switch (status) {

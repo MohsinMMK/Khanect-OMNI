@@ -12,7 +12,6 @@ import type {
 import {
   jwtInterceptorMiddleware,
   tenantFunctionMiddleware,
-  type TenantFunctionContext,
 } from "./middleware";
 import {
   fetchBedOccupancyForecast,
@@ -26,22 +25,19 @@ import {
 
 export const getBedOccupancyForecastServerFn = createServerFn({ method: "GET" })
   .middleware([jwtInterceptorMiddleware, tenantFunctionMiddleware])
-  .handler(async ({ context }): Promise<BedOccupancyForecast> => {
-    const ctx = context as TenantFunctionContext;
+  .handler(async (): Promise<BedOccupancyForecast> => {
     return fetchBedOccupancyForecast();
   });
 
 export const getRevenueLeakageServerFn = createServerFn({ method: "GET" })
   .middleware([jwtInterceptorMiddleware, tenantFunctionMiddleware])
-  .handler(async ({ context }): Promise<RevenueLeakageReport> => {
-    const ctx = context as TenantFunctionContext;
+  .handler(async (): Promise<RevenueLeakageReport> => {
     return fetchRevenueLeakage();
   });
 
 export const getVoiceEscalationMetricsServerFn = createServerFn({ method: "GET" })
   .middleware([jwtInterceptorMiddleware, tenantFunctionMiddleware])
-  .handler(async ({ context }): Promise<VoiceEscalationMetrics> => {
-    const ctx = context as TenantFunctionContext;
+  .handler(async (): Promise<VoiceEscalationMetrics> => {
     return fetchVoiceEscalationMetrics();
   });
 

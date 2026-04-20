@@ -84,6 +84,14 @@ import type {
   UpdateDashboardLayoutInput,
 } from '../contracts/dashboard-layout.js'
 import type {
+  HealthTimelineResponse,
+  ReminderListResponse,
+  CreateReminderInput,
+  UpdateReminderInput,
+  HealthEducationListResponse,
+  HealthEducationListInput,
+} from '../contracts/engagement.js'
+import type {
   PatientConsentListResponse,
   AuditLogListResponse,
   AuditLogListInput,
@@ -94,14 +102,6 @@ import type {
   CreateConsentInput,
   UpdateConsentInput,
 } from '../contracts/compliance-extended.js'
-import type {
-  HealthTimelineResponse,
-  ReminderListResponse,
-  CreateReminderInput,
-  UpdateReminderInput,
-  HealthEducationListResponse,
-  HealthEducationListInput,
-} from '../contracts/engagement.js'
 import type {
   AdmitPatientInput,
   AdmitPatientResult,
@@ -244,6 +244,24 @@ export interface DataLayerRuntime {
     getOccupancy: () => Promise<NetworkOccupancyResponse>
     getRevenue: () => Promise<NetworkRevenueResponse>
     getSatisfaction: () => Promise<NetworkSatisfactionResponse>
+  }
+  engagement: {
+    getHealthTimeline: (patientId: string) => Promise<HealthTimelineResponse>
+    getReminders: (patientId: string) => Promise<ReminderListResponse>
+    getHealthEducation: (input?: HealthEducationListInput) => Promise<HealthEducationListResponse>
+    createReminder: (input: CreateReminderInput) => Promise<{ id: string }>
+    updateReminder: (id: string, input: UpdateReminderInput) => Promise<{ success: boolean }>
+    deleteReminder: (id: string) => Promise<{ success: boolean }>
+  }
+  complianceExtended: {
+    getPatientConsents: (patientId: string) => Promise<PatientConsentListResponse>
+    getAuditLogs: (input: AuditLogListInput) => Promise<AuditLogListResponse>
+    getComplianceReports: (tenantId: string) => Promise<ComplianceReportListResponse>
+    getAnonymizationJobs: (tenantId: string) => Promise<AnonymizationJobListResponse>
+    createConsent: (input: CreateConsentInput) => Promise<{ id: string }>
+    updateConsent: (id: string, input: UpdateConsentInput) => Promise<{ success: boolean }>
+    generateReport: (input: GenerateReportInput) => Promise<{ id: string }>
+    createAnonymizationJob: (input: CreateAnonymizationJobInput) => Promise<{ id: string }>
   }
   facilities: {
     listJobs: (input?: FacilitiesJobListInput) => Promise<FacilitiesJobListResult>

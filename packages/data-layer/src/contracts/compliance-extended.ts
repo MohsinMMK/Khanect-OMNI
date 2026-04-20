@@ -1,7 +1,6 @@
 import * as v from 'valibot'
 
 const UuidSchema = v.pipe(v.string(), v.uuid())
-const OptionalTextSchema = v.optional(v.pipe(v.string(), v.minLength(1)))
 
 // ---- Consent Management ----
 
@@ -71,7 +70,7 @@ export const AuditLogEntrySchema = v.object({
   action: v.string(),
   ip_address: v.optional(v.string()),
   user_agent: v.optional(v.string()),
-  details: v.optional(v.record(v.string(), v.unknown())),
+  details: v.optional(v.record(v.string(), v.any())),
   created_at: v.string(),
 })
 

@@ -3,12 +3,10 @@
  */
 
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@khanect/ui";
-import { Badge } from "@khanect/ui";
 import {
   Phone,
   TrendingUp,
   TrendingDown,
-  Clock,
   CheckCircle,
   AlertCircle,
 } from "@/components/icons/phosphor";

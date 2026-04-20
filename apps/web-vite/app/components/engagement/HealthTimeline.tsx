@@ -83,7 +83,7 @@ export function HealthTimeline({ runtime, patientId }: HealthTimelineProps) {
       </CardHeader>
       <CardContent>
         <div className="relative ml-2 border-l-2 border-border pl-6">
-          {events.map((event, idx) => (
+          {events.map((event) => (
             <div key={event.id} className="relative mb-6 last:mb-0">
               <div className="absolute -left-[31px] flex size-6 items-center justify-center rounded-full bg-primary/10 text-primary">
                 <EventIcon type={event.type} />

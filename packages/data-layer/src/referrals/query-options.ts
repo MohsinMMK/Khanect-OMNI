@@ -6,9 +6,6 @@ import { queryOptions, mutationOptions } from '@tanstack/react-query'
 import type {
   CreateReferralInput,
   UpdateReferralStatusInput,
-  ReferralListResponse,
-  ReferralDetail,
-  NetworkHospitalListResponse,
 } from '../contracts/referrals.js'
 import type { DataLayerRuntime } from '../runtime/types.js'
 

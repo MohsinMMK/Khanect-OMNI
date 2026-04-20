@@ -1,7 +1,6 @@
 import * as v from 'valibot'
 
 const UuidSchema = v.pipe(v.string(), v.uuid())
-const OptionalTextSchema = v.optional(v.pipe(v.string(), v.minLength(1)))
 
 // ---- Health Timeline ----
 
@@ -22,7 +21,7 @@ export const HealthTimelineEventSchema = v.object({
   date: v.string(),
   title: v.string(),
   description: v.optional(v.string()),
-  metadata: v.optional(v.record(v.string(), v.unknown())),
+  metadata: v.optional(v.record(v.string(), v.any())),
   created_at: v.string(),
 })
 
