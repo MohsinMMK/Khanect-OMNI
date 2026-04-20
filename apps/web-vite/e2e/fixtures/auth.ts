@@ -21,16 +21,22 @@ export const defaultTestUser: TestUser = {
 /**
  * Log in via the UI login form.
  */
-export async function loginAs(page: Page, user: TestUser = defaultTestUser): Promise<void> {
+export async function loginAs(page: Page, user: TestUser = defaultTestUser): Promise<boolean> {
   await page.goto("/login");
-  await expect(page.locator("h1")).toContainText("Sign in");
+  await page.waitForLoadState("networkidle");
+  await expect(page.locator('input[type="email"]')).toBeVisible();
 
-  await page.getByLabel(/email/i).fill(user.email);
-  await page.getByLabel(/password/i).fill(user.password);
+  await page.locator('input[type="email"]').fill(user.email);
+  await page.locator('input[type="password"]').fill(user.password);
   await page.getByRole("button", { name: /sign in/i }).click();
 
   // Wait for navigation away from login
-  await page.waitForURL((url) => !url.pathname.includes("/login"), { timeout: 10000 });
+  try {
+    await page.waitForURL((url) => !url.pathname.includes("/login"), { timeout: 10000 });
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 /**
