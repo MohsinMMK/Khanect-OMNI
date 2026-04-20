@@ -420,25 +420,35 @@ func (s *Service) CreateLabOrder(ctx context.Context, req *CreateLabOrderRequest
 		if err != nil {
 			return nil, fmt.Errorf("failed to fetch panel tests: %w", err)
 		}
-		defer rows.Close()
 
-		var testCount int
+		type panelTest struct {
+			id          uuid.UUID
+			name        string
+			code        *string
+			unit        *string
+			refRange    *string
+		}
+		var tests []panelTest
 		for rows.Next() {
-			var testID uuid.UUID
-			var testName string
-			var testCode, unit, refRange *string
-			err := rows.Scan(&testID, &testName, &testCode, &unit, &refRange)
+			var pt panelTest
+			err := rows.Scan(&pt.id, &pt.name, &pt.code, &pt.unit, &pt.refRange)
 			if err != nil {
+				rows.Close()
 				return nil, fmt.Errorf("failed to scan panel test: %w", err)
 			}
+			tests = append(tests, pt)
+		}
+		rows.Close()
 
+		var testCount int
+		for _, pt := range tests {
 			resultID := uuid.New()
 			_, err = tx.Exec(ctx, `
 				INSERT INTO lab_results (
 					id, tenant_id, fulfillment_item_id, patient_id, test_name, test_code,
 					unit, reference_range, created_at, updated_at
 				) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)
-			`, resultID, tenantID, item.ID, patientID, testName, testCode, unit, refRange, now, now)
+			`, resultID, tenantID, item.ID, patientID, pt.name, pt.code, pt.unit, pt.refRange, now, now)
 			if err != nil {
 				return nil, fmt.Errorf("failed to create lab result row: %w", err)
 			}
