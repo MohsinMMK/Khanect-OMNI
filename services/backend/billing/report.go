@@ -65,7 +65,7 @@ func (s *Service) getBillingSummaryData(ctx context.Context, fromDate, toDate st
 
 	// Daily breakdown
 	dailyQuery := `
-		SELECT invoice_date,
+		SELECT invoice_date::text,
 			COALESCE(SUM(total_amount), 0),
 			COALESCE(SUM(amount_paid), 0),
 			COALESCE(SUM(balance_due), 0),

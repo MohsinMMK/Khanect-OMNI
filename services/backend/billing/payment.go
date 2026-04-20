@@ -254,7 +254,7 @@ func (s *Service) GetPaymentLedger(ctx context.Context, criteria *PaymentLedgerC
 
 	query := `
 		SELECT id, tenant_id, invoice_id, patient_id, amount, method, transaction_id,
-			payment_date, status, refund_amount, refund_reason, notes, created_at, created_by
+			payment_date::text, status, refund_amount, refund_reason, notes, created_at, created_by
 		FROM payments WHERE tenant_id = $1
 		ORDER BY created_at ASC, id ASC
 	`
@@ -362,7 +362,7 @@ func (s *Service) ListPayments(ctx context.Context, criteria *PaymentListCriteri
 
 	query := `
 		SELECT id, tenant_id, invoice_id, patient_id, amount, method, transaction_id,
-			payment_date, status, refund_amount, refund_reason, notes, created_at, created_by
+			payment_date::text, status, refund_amount, refund_reason, notes, created_at, created_by
 		FROM payments WHERE tenant_id = $1
 	`
 	args := []any{tenantID}

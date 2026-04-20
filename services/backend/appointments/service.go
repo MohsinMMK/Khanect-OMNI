@@ -4,6 +4,7 @@ package appointments
 import (
 	"context"
 	"database/sql"
+	"errors"
 	"fmt"
 	"time"
 
@@ -116,7 +117,7 @@ func (s *Service) CreateAppointment(ctx context.Context, req *CreateAppointmentR
 			Message: fmt.Sprintf("scheduling conflict with appointment %s", conflictID),
 		}
 	}
-	if err != sql.ErrNoRows {
+	if !errors.Is(err, sql.ErrNoRows) {
 		return nil, fmt.Errorf("failed to check conflicts: %w", err)
 	}
 
@@ -163,7 +164,7 @@ func (s *Service) GetAppointment(ctx context.Context, id string) (*Appointment, 
 
 	appt, err := s.getByID(ctx, tenantID, apptID)
 	if err != nil {
-		if err == sql.ErrNoRows {
+		if errors.Is(err, sql.ErrNoRows) {
 			return nil, &errs.Error{Code: errs.NotFound, Message: "appointment not found"}
 		}
 		return nil, err
@@ -187,7 +188,7 @@ func (s *Service) UpdateAppointment(ctx context.Context, id string, req *UpdateA
 
 	old, err := s.getByID(ctx, tenantID, apptID)
 	if err != nil {
-		if err == sql.ErrNoRows {
+		if errors.Is(err, sql.ErrNoRows) {
 			return nil, &errs.Error{Code: errs.NotFound, Message: "appointment not found"}
 		}
 		return nil, err
@@ -248,7 +249,7 @@ func (s *Service) UpdateAppointment(ctx context.Context, id string, req *UpdateA
 				Message: fmt.Sprintf("scheduling conflict with appointment %s", conflictID),
 			}
 		}
-		if err != sql.ErrNoRows {
+		if !errors.Is(err, sql.ErrNoRows) {
 			return nil, fmt.Errorf("failed to check conflicts: %w", err)
 		}
 
@@ -305,7 +306,7 @@ func (s *Service) CancelAppointment(ctx context.Context, id string) error {
 
 	old, err := s.getByID(ctx, tenantID, apptID)
 	if err != nil {
-		if err == sql.ErrNoRows {
+		if errors.Is(err, sql.ErrNoRows) {
 			return &errs.Error{Code: errs.NotFound, Message: "appointment not found"}
 		}
 		return err
@@ -346,7 +347,7 @@ func (s *Service) UpdateStatus(ctx context.Context, id string, req *UpdateStatus
 
 	old, err := s.getByID(ctx, tenantID, apptID)
 	if err != nil {
-		if err == sql.ErrNoRows {
+		if errors.Is(err, sql.ErrNoRows) {
 			return nil, &errs.Error{Code: errs.NotFound, Message: "appointment not found"}
 		}
 		return nil, err
@@ -395,7 +396,7 @@ func (s *Service) CheckIn(ctx context.Context, id string, req *CheckInRequest) (
 
 	old, err := s.getByID(ctx, tenantID, apptID)
 	if err != nil {
-		if err == sql.ErrNoRows {
+		if errors.Is(err, sql.ErrNoRows) {
 			return nil, &errs.Error{Code: errs.NotFound, Message: "appointment not found"}
 		}
 		return nil, err

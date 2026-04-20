@@ -437,7 +437,7 @@ func (s *Service) ListInvoices(ctx context.Context, criteria *InvoiceListCriteri
 	offset := (criteria.Page - 1) * criteria.Limit
 
 	query := `
-		SELECT id, tenant_id, invoice_number, patient_id, invoice_date, due_date,
+		SELECT id, tenant_id, invoice_number, patient_id, invoice_date::text, due_date::text,
 			subtotal, tax_amount, discount_amount, total_amount, amount_paid, balance_due,
 			status, currency, notes, created_at, updated_at, created_by, updated_by
 		FROM invoices WHERE tenant_id = $1

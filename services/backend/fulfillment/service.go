@@ -266,6 +266,14 @@ func (s *Service) UpdateQueueItemStatus(ctx context.Context, id string, req *Upd
 		return nil, err
 	}
 
+	// Guard invalid transitions from terminal states
+	if old.Status == StatusCompleted && req.Status != string(StatusCompleted) {
+		return nil, &errs.Error{Code: errs.FailedPrecondition, Message: "cannot transition from completed status"}
+	}
+	if old.Status == StatusCancelled && req.Status != string(StatusCancelled) {
+		return nil, &errs.Error{Code: errs.FailedPrecondition, Message: "cannot transition from cancelled status"}
+	}
+
 	now := time.Now()
 	userID := getUserID(ctx)
 

@@ -44,7 +44,7 @@ func initService() (*Service, error) {
 
 func (s *Service) getInvoiceByID(ctx context.Context, tenantID uuid.UUID, invID uuid.UUID) (*Invoice, error) {
 	query := `
-		SELECT id, tenant_id, invoice_number, patient_id, invoice_date, due_date,
+		SELECT id, tenant_id, invoice_number, patient_id, invoice_date::text, due_date::text,
 			subtotal, tax_amount, discount_amount, total_amount, amount_paid, balance_due,
 			status, currency, notes, created_at, updated_at, created_by, updated_by
 		FROM invoices WHERE id = $1 AND tenant_id = $2
@@ -66,7 +66,7 @@ func (s *Service) getInvoiceByID(ctx context.Context, tenantID uuid.UUID, invID 
 func (s *Service) getPaymentByID(ctx context.Context, tenantID uuid.UUID, payID uuid.UUID) (*Payment, error) {
 	query := `
 		SELECT id, tenant_id, invoice_id, patient_id, amount, method, transaction_id,
-			payment_date, status, refund_amount, refund_reason, notes, created_at, created_by
+			payment_date::text, status, refund_amount, refund_reason, notes, created_at, created_by
 		FROM payments WHERE id = $1 AND tenant_id = $2
 	`
 	var p Payment
