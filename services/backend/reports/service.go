@@ -1215,7 +1215,7 @@ func (s *Service) GetNetworkOccupancy(ctx context.Context) (*NetworkOccupancyRes
 		ORDER BY h.name
 	`)
 	if err != nil {
-		return nil, &errs.Error{Code: errs.Internal, Message: "failed to get network occupancy", Cause: err}
+		return nil, errs.WrapCode(err, errs.Internal, "failed to get network occupancy")
 	}
 	defer rows.Close()
 
@@ -1288,7 +1288,7 @@ func (s *Service) GetNetworkRevenue(ctx context.Context) (*NetworkRevenueRespons
 		ORDER BY h.name
 	`)
 	if err != nil {
-		return nil, &errs.Error{Code: errs.Internal, Message: "failed to get network revenue", Cause: err}
+		return nil, errs.WrapCode(err, errs.Internal, "failed to get network revenue")
 	}
 	defer rows.Close()
 
@@ -1358,7 +1358,7 @@ func (s *Service) GetNetworkSatisfaction(ctx context.Context) (*NetworkSatisfact
 		ORDER BY h.name
 	`)
 	if err != nil {
-		return nil, &errs.Error{Code: errs.Internal, Message: "failed to get network satisfaction", Cause: err}
+		return nil, errs.WrapCode(err, errs.Internal, "failed to get network satisfaction")
 	}
 	defer rows.Close()
 

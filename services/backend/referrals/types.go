@@ -1,6 +1,7 @@
 package referrals
 
 import (
+	"encoding/json"
 	"time"
 
 	"github.com/google/uuid"
@@ -37,7 +38,7 @@ type Referral struct {
 	Reason                 string           `json:"reason"`
 	Priority               ReferralPriority `json:"priority"`
 	ClinicalNotes          *string          `json:"clinical_notes,omitempty"`
-	MedicalSummary         map[string]any   `json:"medical_summary,omitempty"`
+	MedicalSummary         json.RawMessage  `json:"medical_summary,omitempty"`
 	Status                 ReferralStatus   `json:"status"`
 	RejectionReason        *string          `json:"rejection_reason,omitempty"`
 	ScheduledAppointmentID *uuid.UUID       `json:"scheduled_appointment_id,omitempty"`
@@ -53,7 +54,7 @@ type CreateReferralInput struct {
 	Reason              string           `json:"reason"`
 	Priority            ReferralPriority `json:"priority"`
 	ClinicalNotes       *string          `json:"clinical_notes,omitempty"`
-	MedicalSummary      map[string]any   `json:"medical_summary,omitempty"`
+	MedicalSummary      json.RawMessage  `json:"medical_summary,omitempty"`
 }
 
 // UpdateReferralStatusInput is used to accept/reject/complete a referral.

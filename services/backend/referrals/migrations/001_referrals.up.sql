@@ -1,11 +1,11 @@
 -- Cross-hospital patient referrals
 CREATE TABLE referrals (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-    patient_id UUID NOT NULL REFERENCES patients(id),
-    from_hospital_id UUID NOT NULL REFERENCES hospitals(id),
-    to_hospital_id UUID NOT NULL REFERENCES hospitals(id),
-    referring_provider_id UUID REFERENCES profiles(id),
-    receiving_provider_id UUID REFERENCES profiles(id),
+    patient_id UUID NOT NULL,
+    from_hospital_id UUID NOT NULL,
+    to_hospital_id UUID NOT NULL,
+    referring_provider_id UUID,
+    receiving_provider_id UUID,
     reason TEXT NOT NULL,
     priority TEXT NOT NULL DEFAULT 'routine' CHECK (priority IN ('routine', 'urgent', 'emergency')),
     clinical_notes TEXT,

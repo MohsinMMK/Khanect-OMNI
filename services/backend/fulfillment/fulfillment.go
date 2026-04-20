@@ -81,6 +81,7 @@ type QueueItem struct {
 	ItemName    *string             `json:"item_name,omitempty"`
 	SKU         *string             `json:"sku,omitempty"`
 	Quantity    int                 `json:"quantity"`
+	PanelName   *string             `json:"panel_name,omitempty"`
 	Notes       *string             `json:"notes,omitempty"`
 	AssignedTo  *uuid.UUID          `json:"assigned_to,omitempty"`
 	CreatedAt   time.Time           `json:"created_at"`

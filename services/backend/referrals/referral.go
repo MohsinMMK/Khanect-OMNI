@@ -3,7 +3,6 @@ package referrals
 import (
 	"context"
 	"database/sql"
-	"encoding/json"
 
 	"encore.dev/beta/errs"
 	"github.com/google/uuid"
@@ -13,7 +12,7 @@ import (
 
 // CreateReferral creates a new cross-hospital referral.
 //
-//encore:api auth method=POST path=/referrals/create
+//encore:api auth method=POST path=/referrals
 func (s *Service) CreateReferral(ctx context.Context, input *CreateReferralInput) (*Referral, error) {
 	tenantID, err := requireTenant(ctx)
 	if err != nil {
@@ -21,16 +20,15 @@ func (s *Service) CreateReferral(ctx context.Context, input *CreateReferralInput
 	}
 
 	role := getRole(ctx)
-	if !rbac.HasAccess(role, rbac.ResourcePatient, rbac.ActionUpdate) {
+	if !rbac.CanModifyPatientData(role) {
 		return nil, &errs.Error{Code: errs.PermissionDenied, Message: "insufficient permissions"}
 	}
 
 	providerID := getUserID(ctx)
 
 	medicalSummaryJSON := sql.Null[string]{}
-	if input.MedicalSummary != nil {
-		b, _ := json.Marshal(input.MedicalSummary)
-		medicalSummaryJSON = sql.Null[string]{V: string(b), Valid: true}
+	if len(input.MedicalSummary) > 0 {
+		medicalSummaryJSON = sql.Null[string]{V: string(input.MedicalSummary), Valid: true}
 	}
 
 	clinicalNotes := sql.Null[string]{}
@@ -64,18 +62,23 @@ func (s *Service) CreateReferral(ctx context.Context, input *CreateReferralInput
 		&sql.Null[string]{}, &sql.Null[string]{}, &referral.CreatedAt, &referral.UpdatedAt,
 	)
 	if err != nil {
-		return nil, &errs.Error{Code: errs.Internal, Message: "failed to create referral", Cause: err}
+		return nil, errs.WrapCode(err, errs.Internal, "failed to create referral")
 	}
 
 	s.auditLog(ctx, "referral.create", "referral", referral.ID, nil, &referral)
 	return &referral, nil
 }
 
+// ListReferralsInput is the request type for ListReferrals.
+type ListReferralsInput struct {
+	Direction string `json:"direction"`
+}
+
 // ListReferrals returns referrals for the current tenant.
 // Query param `direction` filters by "sent" or "received".
 //
-//encore:api auth method=GET path=/referrals/list
-func (s *Service) ListReferrals(ctx context.Context, direction string) (*ReferralListResponse, error) {
+//encore:api auth method=GET path=/referrals
+func (s *Service) ListReferrals(ctx context.Context, input *ListReferralsInput) (*ReferralListResponse, error) {
 	tenantID, err := requireTenant(ctx)
 	if err != nil {
 		return nil, err
@@ -84,7 +87,7 @@ func (s *Service) ListReferrals(ctx context.Context, direction string) (*Referra
 	var query string
 	var args []any
 
-	switch direction {
+	switch input.Direction {
 	case "sent":
 		query = `
 			SELECT r.id, r.patient_id, r.from_hospital_id, r.to_hospital_id,
@@ -132,7 +135,7 @@ func (s *Service) ListReferrals(ctx context.Context, direction string) (*Referra
 
 	rows, err := s.db.Query(ctx, query, args...)
 	if err != nil {
-		return nil, &errs.Error{Code: errs.Internal, Message: "failed to list referrals", Cause: err}
+		return nil, errs.WrapCode(err, errs.Internal, "failed to list referrals")
 	}
 	defer rows.Close()
 
@@ -191,7 +194,7 @@ func (s *Service) ListReferrals(ctx context.Context, direction string) (*Referra
 
 // GetReferral returns a single referral by ID.
 //
-//encore:api auth method=GET path=/referrals/:id
+//encore:api auth method=GET path=/referrals/by-id/:id
 func (s *Service) GetReferral(ctx context.Context, id string) (*ReferralDetail, error) {
 	referralID, err := uuid.Parse(id)
 	if err != nil {
@@ -259,7 +262,7 @@ func (s *Service) GetReferral(ctx context.Context, id string) (*ReferralDetail, 
 
 // UpdateReferralStatus updates the status of a referral.
 //
-//encore:api auth method=POST path=/referrals/:id/status
+//encore:api auth method=POST path=/referrals/by-id/:id/status
 func (s *Service) UpdateReferralStatus(ctx context.Context, id string, input *UpdateReferralStatusInput) (*Referral, error) {
 	referralID, err := uuid.Parse(id)
 	if err != nil {
@@ -307,25 +310,31 @@ func (s *Service) UpdateReferralStatus(ctx context.Context, id string, input *Up
 		&sql.Null[string]{}, &sql.Null[string]{}, &referral.CreatedAt, &referral.UpdatedAt,
 	)
 	if err != nil {
-		return nil, &errs.Error{Code: errs.Internal, Message: "failed to update referral", Cause: err}
+		return nil, errs.WrapCode(err, errs.Internal, "failed to update referral")
 	}
 
 	s.auditLog(ctx, "referral.status.update", "referral", referral.ID, &currentStatus, &referral.Status)
 	return &referral, nil
 }
 
+// NetworkHospital represents a hospital in the network list.
+type NetworkHospital struct {
+	ID       uuid.UUID `json:"id"`
+	Name     string    `json:"name"`
+	City     string    `json:"city"`
+	Status   string    `json:"status"`
+	BedCount int       `json:"bed_count"`
+}
+
+// NetworkHospitalListResponse is the response for ListNetworkHospitals.
+type NetworkHospitalListResponse struct {
+	Hospitals []NetworkHospital `json:"hospitals"`
+}
+
 // ListNetworkHospitals returns all active hospitals in the network.
 //
 //encore:api auth method=GET path=/hospitals/network
-func (s *Service) ListNetworkHospitals(ctx context.Context) (*struct {
-	Hospitals []struct {
-		ID       uuid.UUID `json:"id"`
-		Name     string    `json:"name"`
-		City     string    `json:"city"`
-		Status   string    `json:"status"`
-		BedCount int       `json:"bed_count"`
-	} `json:"hospitals"`
-}, error) {
+func (s *Service) ListNetworkHospitals(ctx context.Context) (*NetworkHospitalListResponse, error) {
 	rows, err := s.db.Query(ctx, `
 		SELECT h.id, h.name, h.city, h.status, COUNT(b.id) as bed_count
 		FROM hospitals h
@@ -336,25 +345,13 @@ func (s *Service) ListNetworkHospitals(ctx context.Context) (*struct {
 		ORDER BY h.name
 	`)
 	if err != nil {
-		return nil, &errs.Error{Code: errs.Internal, Message: "failed to list network hospitals", Cause: err}
+		return nil, errs.WrapCode(err, errs.Internal, "failed to list network hospitals")
 	}
 	defer rows.Close()
 
-	var hospitals []struct {
-		ID       uuid.UUID `json:"id"`
-		Name     string    `json:"name"`
-		City     string    `json:"city"`
-		Status   string    `json:"status"`
-		BedCount int       `json:"bed_count"`
-	}
+	var hospitals []NetworkHospital
 	for rows.Next() {
-		var h struct {
-			ID       uuid.UUID `json:"id"`
-			Name     string    `json:"name"`
-			City     string    `json:"city"`
-			Status   string    `json:"status"`
-			BedCount int       `json:"bed_count"`
-		}
+		var h NetworkHospital
 		var city sql.Null[string]
 		err := rows.Scan(&h.ID, &h.Name, &city, &h.Status, &h.BedCount)
 		if err != nil {
@@ -366,13 +363,5 @@ func (s *Service) ListNetworkHospitals(ctx context.Context) (*struct {
 		hospitals = append(hospitals, h)
 	}
 
-	return &struct {
-		Hospitals []struct {
-			ID       uuid.UUID `json:"id"`
-			Name     string    `json:"name"`
-			City     string    `json:"city"`
-			Status   string    `json:"status"`
-			BedCount int       `json:"bed_count"`
-		} `json:"hospitals"`
-	}{Hospitals: hospitals}, nil
+	return &NetworkHospitalListResponse{Hospitals: hospitals}, nil
 }

@@ -330,7 +330,7 @@ func TestEnterLabResult(t *testing.T) {
 		Priority:    "routine",
 	}
 
-	item, err := svc.CreateLabOrder(ctx, req)
+	_, err = svc.CreateLabOrder(ctx, req)
 	if err != nil {
 		t.Fatalf("CreateLabOrder() error = %v", err)
 	}
