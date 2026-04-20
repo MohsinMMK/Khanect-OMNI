@@ -20,12 +20,14 @@ Core platform characteristics:
 
 | Surface | Path | Notes |
 | --- | --- | --- |
-| Web dashboard | `apps/web/` | Next.js 16, React 19, Tailwind CSS 4, Base UI |
+| Web dashboard | `apps/web-vite/` | TanStack Start, React 19, Tailwind CSS 4, Base UI |
 | Patient mobile app | `apps/mobile-patient/` | Expo SDK 55, React Native 0.83 |
 | Staff mobile app | `apps/mobile-staff/` | Expo SDK 55, React Native 0.83 |
-| Backend | `services/backend/` | Go 1.24 modular monolith using Encore.go |
+| Backend | `services/backend/` | Go 1.26 modular monolith using Encore.go |
 | AI service | `services/backend/agent/` | Retell-compatible and agent-facing `/api/ai/*` endpoints |
 | Shared API package | `packages/api-client/` | Zod schemas, shared mobile tRPC contract, and client helpers |
+| Data layer | `packages/data-layer/` | TanStack Query hooks, Valibot contracts |
+| Shared UI | `packages/ui/` | shadcn/ui components and design system |
 | Shared utilities | `packages/shared/` | Validators, environment loaders, shared helpers |
 
 ## Getting Started
@@ -49,7 +51,7 @@ pnpm install
 
 ```bash
 # Web
-pnpm nx run web:dev
+pnpm --dir apps/web-vite dev
 
 # Mobile
 pnpm nx run mobile-patient:dev
@@ -91,7 +93,7 @@ Verification notes:
 - `web`, `mobile-patient`, and `mobile-staff` are expected to pass cleanly
 - shared script tests under `packages/shared/src/` are expected to pass cleanly
 - `pnpm run preflight:release` is the repo-owned readiness check for OpenFGA and mobile submission blockers
-- `.planning/phases/02-openfga-enforce-rollout/` contains the operator procedure for the first staging `OPENFGA_ENFORCEMENT_MODE=enforce` trial
+- OpenFGA enforce rollout procedure is documented in `docs/security/openfga-shadow-smoke-checklist.md` and `config/openfga/lifecycle.json`
 
 ## Documentation Map
 
@@ -101,14 +103,15 @@ Verification notes:
 | [`docs/reference/README.md`](./docs/reference/README.md) | UI and design-system entry point |
 | [`docs/auth/`](./docs/auth/) | Authentication architecture and operational docs |
 | [`docs/security/`](./docs/security/) | Security implementation notes |
-| [`.planning/codebase/`](./.planning/codebase/) | Detailed architecture, stack, structure, testing, integrations, concerns |
+| [`docs/architecture/`](./docs/architecture/) | AI agent architecture and system design |
+| [`docs/reference/README.md`](./docs/reference/README.md) | UI reference and screen specifications |
 | [`docs/README.md`](./docs/README.md) | Documentation index for the `docs/` tree |
 
 ## Repository Structure
 
 ```text
 apps/
-  web/                    Next.js hospital dashboard
+  web-vite/               TanStack Start hospital dashboard
   mobile-patient/         Expo patient app
   mobile-staff/           Expo staff app
 packages/
