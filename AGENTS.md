@@ -15,7 +15,7 @@
 | Patient Mobile | Expo 55 / React Native | `apps/mobile-patient/` |
 | Staff Mobile | Expo 55 / React Native | `apps/mobile-staff/` |
 | Backend | Go 1.26 + Encore.go | `services/backend/` |
-| AI Service | Genkit v1.4.0 + LiveKit | `services/backend/agent/` |
+| AI Service | Genkit v1.6.1 + LiveKit | `services/backend/agent/` |
 | Database | PostgreSQL 16 (CloudNativePG) | Self-hosted Supabase on DOKS |
 
 ---

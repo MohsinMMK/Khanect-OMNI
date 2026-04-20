@@ -32,7 +32,7 @@ The primary architectural gap is that the **mobile runtime** (`packages/data-lay
 | `@tanstack/react-query` | 5.90.21 (mobile-staff) / 5.99.0 latest [VERIFIED: npm registry] | Server-state caching, suspense, mutations | Shared across web and mobile via `@khanect/data-layer` |
 | `@trpc/client` | 11.12.0 [VERIFIED: package.json] | Type-safe RPC over HTTP to Go backend | Existing mobile transport layer |
 | `expo` | 55.0.15 [VERIFIED: npm registry] | React Native SDK, camera, haptics | Project standard |
-| `react-native` | 0.85.0 (0.85.1 latest) [VERIFIED: npm registry] | Core mobile framework | Expo 55 compatible |
+| `react-native` | 0.83.0 [VERIFIED: npm registry] | Core mobile framework | Expo 55 compatible |
 | `valibot` | latest (via data-layer) | Schema validation, contracts | Replaces Zod in migrated stack per guardrail |
 | `nativewind` | 4.2.3 | Tailwind CSS for RN | Existing styling approach |
 
@@ -55,7 +55,7 @@ The primary architectural gap is that the **mobile runtime** (`packages/data-lay
 **Version verification:**
 - `@nozbe/watermelondb`: 0.28.0 (current)
 - `expo`: 55.0.15 (current)
-- `react-native`: 0.85.0 (project pinned)
+- `react-native`: 0.83.0 (project pinned)
 
 ## Architecture Patterns
 

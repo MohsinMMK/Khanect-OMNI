@@ -12,10 +12,10 @@ Multi-tenant hospital management platform for 5-10 hospitals in Hyderabad, India
 | Component | Tech | Location |
 |-----------|------|----------|
 | Web Dashboard | TanStack Start + Vite+ (VP) + React 19 | `apps/web-vite/` |
-| Patient Mobile | Expo 55 / React Native 0.85.0 | `apps/mobile-patient/` |
-| Staff Mobile | Expo 55 / React Native 0.85.0 | `apps/mobile-staff/` |
+| Patient Mobile | Expo 55 / React Native 0.83.0 | `apps/mobile-patient/` |
+| Staff Mobile | Expo 55 / React Native 0.83.0 | `apps/mobile-staff/` |
 | Backend | Go 1.26 + Encore.go v1.52.1 | `services/backend/` |
-| AI Service | Genkit v1.4.0 + LiveKit | `services/backend/agent/` |
+| AI Service | Genkit v1.6.1 + LiveKit | `services/backend/agent/` |
 | Database | PostgreSQL 16 (CloudNativePG) | Self-hosted Supabase on DOKS BLR1 |
 
 ---
@@ -30,7 +30,7 @@ Client (web/mobile) -> Server Functions -> Supabase + Go backend
 - **Web:** TanStack Start + Vite+ (`vp`) + React 19. `vite` is aliased to `@voidzero-dev/vite-plus-core` via pnpm overrides. **Always run Vite+ tools through `vp`** from `apps/web-vite/`. `__root.tsx` renders the full HTML shell with `<HeadContent />` and `<Scripts />`. `app/client.tsx` hydrates `document` via `StartClient`.
 - **Mobile:** Expo 55 / React Native — patient + staff apps.
 - **Backend:** Go modular monolith with Encore.go. Services: `auth`, `tenant`, `rbac`, `patients`, `appointments`, `billing`, `inventory`, `reports`, `abdm`, `jobs`, `security`, `observability`, `agent`, `inpatient`, `mobile`.
-- **AI:** Go `agent` service using Genkit v1.4.0, LiveKit voice gateway (`server-sdk-go/v2`).
+- **AI:** Go `agent` service using Genkit v1.6.1, LiveKit voice gateway (`server-sdk-go/v2`).
 - **Database:** CloudNativePG (PG 16) in-cluster on DOKS BLR1 — 8 Encore databases + 1 Supabase web database. Self-hosted Supabase (GoTrue, PostgREST, Realtime, Kong). Migrations in `supabase/migrations/` + `services/backend/*/migrations/`.
 - **Auth:** Supabase Auth (GoTrue) for JWT; OpenFGA fine-grained authorization at `config/openfga/` (env-gated; allow-all fallback until configured).
 

@@ -8,7 +8,7 @@ Khanect OMNI is a multi-tenant hospital management platform serving 5–10 hospi
 | Patient Mobile | Expo 55 / React Native | `apps/mobile-patient/src/` |
 | Staff Mobile | Expo 55 / React Native | `apps/mobile-staff/src/` |
 | Backend APIs | Go 1.26 + Encore.go | `services/backend/` |
-| AI Voice/Chat | Genkit v1.4.0 + LiveKit | `services/backend/agent/` |
+| AI Voice/Chat | Genkit v1.6.1 + LiveKit | `services/backend/agent/` |
 | Shared UI | shadcn/ui (Base UI) + Tailwind | `packages/ui/` |
 | Data Layer | TanStack Query + Valibot | `packages/data-layer/` |
 | API Contracts | tRPC + Zod | `packages/api-client/` |

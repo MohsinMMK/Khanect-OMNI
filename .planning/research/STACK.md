@@ -1,7 +1,7 @@
 # Research: Stack Additions for v0.2
 
 > **Scope:** Identify concrete libraries, tools, infrastructure, and versions needed for the four v0.2 target features.  
-> **Baseline:** TanStack Start + React 19 (web), Expo 55 + React Native 0.85 (mobile), Go 1.26 + Encore.go (backend), PostgreSQL 16 via Supabase on DOKS BLR1, WatermelonDB (mobile offline), Genkit v1.4.0 + LiveKit (AI/voice).
+> **Baseline:** TanStack Start + React 19 (web), Expo 55 + React Native 0.83 (mobile), Go 1.26 + Encore.go (backend), PostgreSQL 16 via Supabase on DOKS BLR1, WatermelonDB (mobile offline), Genkit v1.6.1 + LiveKit (AI/voice).
 
 ---
 

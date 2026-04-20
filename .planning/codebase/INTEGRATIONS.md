@@ -41,7 +41,7 @@ Khanect OMNI integrates with a range of external services, cloud providers, and 
 - **Files:** `services/backend/agent/genkit.go`
 
 ### Genkit
-- **Version:** `github.com/firebase/genkit/go v1.4.0`
+- **Version:** `github.com/firebase/genkit/go v1.6.1`
 - **Usage:** AI orchestration framework for agent queries and voice pipeline
 - **Configuration:** Mock mode via `AI_PROVIDER_MODE=mock`
 - **Temperature:** `AI_TEMPERATURE` / `OPENAI_TEMPERATURE` (default 0.2)

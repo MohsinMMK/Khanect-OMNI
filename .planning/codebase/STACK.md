@@ -25,9 +25,9 @@ Khanect OMNI is a multi-tenant hospital management platform built as a pnpm mono
 | Category | Technology | Version |
 |----------|------------|---------|
 | Meta-framework | TanStack Start | 1.167.16 |
-| Router | TanStack React Router | 1.168.10 |
+| Router | TanStack React Router | 1.168.23 |
 | UI Framework | React | 19.2.4 |
-| Bundler | Vite+ (`vite-plus`) | 0.1.16 |
+| Bundler | Vite+ (`vite-plus`) | 0.1.18 |
 | Styling | Tailwind CSS | 4.2.2 |
 | UI Primitives | `@base-ui/react` | 1.3.0 |
 | Component System | shadcn/ui (base-mira style) | 4.2.0 CLI |
@@ -57,7 +57,7 @@ Khanect OMNI is a multi-tenant hospital management platform built as a pnpm mono
 |----------|------------|---------|
 | Framework | Expo SDK | 55.0.15 |
 | Router | Expo Router | 55.0.12 |
-| UI Framework | React Native | 0.85.0 |
+| UI Framework | React Native | 0.83.0 |
 | React | React | 19.2.4 |
 | Styling | NativeWind v4 | 4.2.3 |
 | Tailwind | Tailwind CSS | 3.4.19 |
@@ -100,7 +100,7 @@ Same core stack as `mobile-patient` with these differences:
 |---------|---------|------------------|
 | `packages/api-client/` | tRPC schemas & client | `@trpc/client` ^11.12.0, `@trpc/server` ^11.12.0, `zod` ^4.3.6 |
 | `packages/data-layer/` | Query hooks & Valibot contracts | `@tanstack/react-query` ^5.90.21, `valibot` ^1.3.1 |
-| `packages/shared/` | Utilities, types, validators, Supabase helpers | `@supabase/supabase-js` ^2.102.1, `react` 19.2.4, `react-native` 0.85.0, `valibot` ^1.3.1, `zod` ^4.3.6 |
+| `packages/shared/` | Utilities, types, validators, Supabase helpers | `@supabase/supabase-js` ^2.102.1, `react` 19.2.4, `react-native` 0.83.0, `valibot` ^1.3.1, `zod` ^4.3.6 |
 | `packages/ui/` | shadcn/ui primitives & components | `@base-ui/react` ^1.3.0, `@phosphor-icons/react` ^2.1.10, `class-variance-authority`, `recharts` 3.8.0, etc. |
 
 ### Backend — `services/backend/`
@@ -109,21 +109,21 @@ Same core stack as `mobile-patient` with these differences:
 |----------|------------|------------------|
 | Framework | Encore.go | `encore.dev` v1.52.1 |
 | Language | Go | 1.26.0 |
-| AI Orchestration | Firebase Genkit | `github.com/firebase/genkit/go` v1.4.0 |
-| LLM — Anthropic | Claude SDK | `github.com/anthropics/anthropic-sdk-go` v1.19.0 |
-| Auth / JWT | `golang-jwt/jwt/v5` | v5.2.0 |
+| AI Orchestration | Firebase Genkit | `github.com/firebase/genkit/go` v1.6.1 |
+| LLM — Anthropic | Claude SDK | `github.com/anthropics/anthropic-sdk-go` v1.37.0 |
+| Auth / JWT | `golang-jwt/jwt/v5` | v5.3.1 |
 | Database Driver | `jackc/pgx/v5` | v5.7.6 |
 | Excel Export | `xuri/excelize/v2` | v2.10.1 |
 | Rate Limiting / Cache | `redis/go-redis/v9` | v9.18.0 |
 | Circuit Breaker | `sony/gobreaker` | v1.0.0 |
-| WebRTC | `pion/webrtc/v4` | v4.2.6 |
+| WebRTC | `pion/webrtc/v4` | v4.2.11 |
 | Opus | `pion/opus` | indirect |
-| LiveKit Server SDK | `livekit/server-sdk-go/v2` | v2.16.0 |
-| LiveKit Protocol | `livekit/protocol` | v1.45.0 |
+| LiveKit Server SDK | `livekit/server-sdk-go/v2` | v2.16.2 |
+| LiveKit Protocol | `livekit/protocol` | v1.45.3 |
 | LiveKit Media SDK | `livekit/media-sdk` | indirect |
-| Observability | Prometheus client, Sentry | `prometheus/client_golang` v1.23.2, `sentry-go` v0.43.0 |
+| Observability | Prometheus client, Sentry | `prometheus/client_golang` v1.23.2, `sentry-go` v0.45.1 |
 | UUID | `google/uuid` | v1.6.0 |
-| Crypto | `golang.org/x/crypto` | v0.48.0 |
+| Crypto | `golang.org/x/crypto` | v0.50.0 |
 | WebSockets | `gorilla/websocket` | v1.5.4-0.20250319132907-e064f32e3674 |
 
 ### Backend Services (Encore packages)
@@ -155,15 +155,15 @@ Same core stack as `mobile-patient` with these differences:
 
 | Tool | Version | Purpose | Config File |
 |------|---------|---------|-------------|
-| **Vite+** (`vite-plus`) | 0.1.16 | Web bundler & dev server for `apps/web-vite` | `apps/web-vite/vite.config.ts` |
-| **Vite+ Test** (`vite-plus/test`) | 0.1.16 | Unit testing via `vp` CLI | `apps/web-vite/vite.config.ts` |
+| **Vite+** (`vite-plus`) | 0.1.18 | Web bundler & dev server for `apps/web-vite` | `apps/web-vite/vite.config.ts` |
+| **Vite+ Test** (`vite-plus/test`) | 0.1.18 | Unit testing via `vp` CLI | `apps/web-vite/vite.config.ts` |
 | **Encore** | 1.52.1 | Go backend framework & deployment | `services/backend/encore.app` |
-| **Nx** | 22.6.4 | Monorepo task orchestration & caching | `nx.json` |
+| **Nx** | 22.6.5 | Monorepo task orchestration & caching | `nx.json` |
 | **pnpm** | 10.33.0 | Package manager & workspace linker | `pnpm-workspace.yaml` |
 | **Tailwind CSS** | 4.2.2 (web), 3.4.19 (mobile) | Utility-first styling | `apps/web-vite/postcss.config.mjs`, mobile `tailwind.config.js` |
 | **PostCSS** | — | Tailwind v4 plugin pipeline | `apps/web-vite/postcss.config.mjs` |
-| **TypeScript** | 6.0.2 | Type checking across all TS packages | `tsconfig.json` (per package) |
-| **ESLint** | 10.0.3 | Linting | root `package.json` |
+| **TypeScript** | 6.0.3 | Type checking across all TS packages | `tsconfig.json` (per package) |
+| **ESLint** | 10.2.1 | Linting | root `package.json` |
 | **Playwright** | 1.58.2 | E2E testing | `apps/web-vite/package.json` |
 | **Docker** | — | Local services & image builds | `infra/docker/docker-compose.local.yaml` |
 | **Terraform** | >= 1.6.0 | DO infrastructure provisioning | `infra/terraform/*.tf` |
@@ -198,8 +198,8 @@ Same core stack as `mobile-patient` with these differences:
     - packages/*
   ```
 - **Overrides** (in `pnpm-workspace.yaml`):
-  - `vite` → `npm:@voidzero-dev/vite-plus-core@0.1.16`
-  - `vitest` → `npm:@voidzero-dev/vite-plus-test@0.1.16`
+  - `vite` → `npm:@voidzero-dev/vite-plus-core@0.1.18`
+  - `vitest` → `npm:@voidzero-dev/vite-plus-test@0.1.18`
 - **Trusted dependencies:** `nx`, `sharp`, `unrs-resolver`
 - **Ignored scripts:** `sharp`, `unrs-resolver`
 
@@ -278,11 +278,11 @@ Same core stack as `mobile-patient` with these differences:
 |------------|---------|------------|
 | `react` | 19.2.4 | Web, mobile, `packages/ui`, `packages/shared` |
 | `react-dom` | 19.2.4 | Web |
-| `react-native` | 0.85.0 | Mobile apps, `packages/shared` |
+| `react-native` | 0.83.0 | Mobile apps, `packages/shared` |
 | `expo` | ~55.0.15 | Mobile apps |
 | `expo-router` | ~55.0.12 | Mobile apps |
 | `tanstack/react-start` | 1.167.16 | Web |
-| `tanstack/react-router` | 1.168.10 | Web |
+| `tanstack/react-router` | 1.168.23 | Web |
 | `tanstack/react-query` | 5.90.21 | Web, mobile |
 | `tanstack/react-form` | 1.28.6 | Web |
 | `@base-ui/react` | 1.3.0 | Web, `packages/ui` |
@@ -302,7 +302,7 @@ Same core stack as `mobile-patient` with these differences:
 | `recharts` | 3.8.0 | Web, `packages/ui` |
 | `@nozbe/watermelondb` | 0.28.0 | Mobile apps |
 | `encore.dev` | 1.52.1 | Backend |
-| `genkit` (Go) | 1.4.0 | Backend `agent/` |
-| `vite-plus` | 0.1.16 | Web build/dev |
-| `nx` | 22.6.4 | Monorepo tasks |
+| `genkit` (Go) | 1.6.1 | Backend `agent/` |
+| `vite-plus` | 0.1.18 | Web build/dev |
+| `nx` | 22.6.5 | Monorepo tasks |
 | `pnpm` | 10.33.0 | Package management |

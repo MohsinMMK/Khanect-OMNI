@@ -8,7 +8,7 @@
 
 - `services/backend/agent/api.go` — HTTP/Encore entry points, JWT validation, query dispatch, booking CRUD, deep-work jobs
 - `services/backend/agent/query.go` — intent routing, dispatch sequencing, deterministic query runtime, agent name selection
-- `services/backend/agent/genkit.go` — Genkit v1.4.0 integration, Anthropic + Google providers, model selection, streaming
+- `services/backend/agent/genkit.go` — Genkit v1.6.1 integration, Anthropic + Google providers, model selection, streaming
 - `services/backend/agent/triage.go` — symptom assessment, urgency scoring, department recommendation
 - `services/backend/agent/safety.go` — input sanitization, PII detection, blocked content screening, jailbreak heuristics
 - `services/backend/agent/context.go` — tenant context propagation, identity resolution, session state

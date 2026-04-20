@@ -34,7 +34,7 @@ The Omni Health agent platform uses a central orchestrator pattern. All AI reque
 
 - `agent/api.go`: request ingress, JWT validation, tenant-context creation, booking endpoints, deep-work jobs, response delivery
 - `agent/query.go`: intent routing, dispatch sequencing, agent name selection, result aggregation
-- `agent/genkit.go`: Genkit v1.4.0 integration, Anthropic + Google providers, model selection, streaming, deterministic fallback
+- `agent/genkit.go`: Genkit v1.6.1 integration, Anthropic + Google providers, model selection, streaming, deterministic fallback
 - `agent/safety.go`: input sanitization, PII detection, blocked content screening, jailbreak heuristics
 - `agent/triage.go`: symptom assessment, urgency scoring, department recommendation
 - `agent/context.go`: tenant context propagation, identity resolution, session state
