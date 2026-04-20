@@ -1,7 +1,18 @@
 -- ============================================================================
--- KHANECT OMNI HEALTH - COMPLETE DATABASE SCHEMA
+-- ⚠️  STALE SCHEMA — DO NOT USE FOR FRESH SETUP
 -- ============================================================================
--- For: Fresh Supabase Project Setup
+-- This file was last updated on 2026-02-23 and is now OUT OF DATE.
+-- Latest migration: 2026-04-15 (supabase/migrations/)
+--
+-- For fresh Supabase project setup, run migrations in sequence instead:
+--   psql -f supabase/migrations/001_*.sql ... (in filename order)
+--
+-- This file is kept for reference only. It is missing ~15 migrations worth
+-- of schema changes (billing storage, wards/beds, patient documents, clinical
+-- records, medications, profile status, and more).
+-- ============================================================================
+-- KHANECT OMNI HEALTH - COMPLETE DATABASE SCHEMA (REFERENCE ONLY)
+-- ============================================================================
 -- Date: 2026-02-23
 -- Description: Complete schema including all tables, RLS policies, functions,
 --              and indexes for multi-tenant healthcare SaaS with ABDM compliance
