@@ -178,3 +178,5 @@ debug-*.spec.ts
 # Go test binaries
 services/backend/*.test.exe
 services/backend/*.test
+
+.worktrees/
