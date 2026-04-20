@@ -59,6 +59,7 @@ import {
   Power as PowerIcon,
   Receipt as ReceiptIcon,
   Robot as RobotIcon,
+  Scroll as ScrollIcon,
   Shield as ShieldIcon,
   ShieldCheck as ShieldCheckIcon,
   SignOut as SignOutIcon,
@@ -155,6 +156,7 @@ export const Plus = createIcon(PlusIcon);
 export const Power = createIcon(PowerIcon);
 export const Receipt = createIcon(ReceiptIcon);
 export const Robot = createIcon(RobotIcon);
+export const ScrollText = createIcon(ScrollIcon);
 export const Shield = createIcon(ShieldIcon);
 export const ShieldCheck = createIcon(ShieldCheckIcon);
 export const SignOut = createIcon(SignOutIcon);
