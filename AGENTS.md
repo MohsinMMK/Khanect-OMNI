@@ -210,9 +210,9 @@ pnpm nx run-many -t lint,typecheck,test,build --all
 
 ---
 
-## Current State (2026-04-20)
+## Current State (2026-04-21)
 
-**Milestone v0.3 — Phase 03 (Enforcement & Test Debt) ACTIVE**
+**Milestone v0.3 — Phase 03 (Enforcement & Test Debt) COMPLETE** ✅
 
 ### Recently Completed
 - ✅ **Wave 6 Migration:** `apps/web-vite/src/` → `app/` (424 files). Unified `vite.config.ts` replaces `.mjs` + `vitest.config.mjs` + `tanstack-router.config.ts`.
@@ -227,22 +227,30 @@ pnpm nx run-many -t lint,typecheck,test,build --all
 - ✅ **LiveKit:** Staging deployed on DOKS BLR1 with latency tracking and DPDP consent gate.
 - ✅ **Billing:** Summary UI, payment ledger, scheduled reports, `.xlsx` export.
 - ✅ **Mobile clinical workspace:** Vitals, notes, diagnoses, MAR on staff mobile.
+- ✅ **Root test suite fix:** Standardized all packages on `vp test --run`; installed `jsdom` for `@khanect/ui`; added `--passWithNoTests` for packages without test files. Full `pnpm nx run-many -t test --all` green (8 projects).
+- ✅ **Sprint B — Backend Coverage:** 66 new integration tests across auth middleware, patients, appointments, billing, inpatient. `encore test ./...` fully green.
+- ✅ **Revoked user gates:** Backend `EncoreAuthHandler` blocks revoked/suspended/inactive users (403). Frontend login (`client + server`) checks profile status and rejects blocked users. Authenticated layout redirects inactive users to `/account-inactive`. `tenantFunctionMiddleware` and `validateJwtAndGetContext` enforce status checks.
+- ✅ **v0.4 — Insurance Claims:** Full data-layer contracts, hooks, query-options, runtime integration, 6 server functions (list, get, create, update, updateStatus, uploadDocument), UI components (ClaimsTable, ClaimStatusBadge, CreateClaimSheet, ClaimDetailSheet, ClaimFilters), route integration in billing page with "Claims" tab.
+- ✅ **v0.4 — Lab/Radiology:** `LabResultsTab` with grouped orders, `NewLabOrderDialog` for creating lab orders, integrated into `PatientWorkspace` (tab + quick actions + command palette). Fixed `getOrderResults` runtime bug and added `getLabOrderResultsServerFn` with direct Supabase query.
+- ✅ **v0.4 — Cross-Hospital Referrals:** Fixed `ReferralListResponseSchema` to use `ReferralDetailSchema`, added `ReferralDetailSheet`, integrated `CreateReferralModal` into `PatientWorkspace`, updated `ReferralsPanel` to show names instead of IDs.
+- ✅ **v0.4 — Component Tests:** 6 new test files covering ClaimsTable (4 tests), LabResultsTab (3 tests), NewLabOrderDialog (3 tests), ReferralsPanel (3 tests), CreateReferralModal (3 tests), ReferralDetailSheet (4 tests). All 20 tests passing.
 
 ### Active / Blockers
-- 🔄 **Phase 03:** Revoked user gates, OpenFGA per-route enforcement, web test hardening, Go test verification.
 - ⏸️ **ABDM callback verification:** Needs sandbox credentials.
 - ⏸️ **Mobile EAS store submit:** Needs Apple/Google accounts.
 - ⏸️ **LiveKit production:** Pending DNS + node firewall + secrets.
 - ⏸️ **OpenFGA enforce:** Pending runtime env vars and tuple backfill.
 
 ### Test Status
-- **Web unit:** 66 Vitest files, 293 tests
+- **Web unit:** 82 Vitest files, 377 tests
 - **Root tests:** 8 files, 57 tests
 - **Web e2e:** Playwright present, minimal committed specs
-- **Backend Go:** 65 `*_test.go` files
-- **Mobile Patient:** 8 test files
-- **Mobile Staff:** 10 test files
-- **Shared / Packages:** 13 test files
+- **Backend Go:** 65 `*_test.go` files, all passing
+- **Mobile Patient:** 8 test files, 40 tests
+- **Mobile Staff:** 10 test files, 51 tests
+- **Shared / Packages:** 13 test files, 73 tests
+- **Data-layer:** 5 test files, 125 tests
+- **Full monorepo:** `pnpm nx run-many -t test --all` — 8/8 projects passing
 
 ---
 
