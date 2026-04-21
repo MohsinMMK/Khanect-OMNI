@@ -1,54 +1,138 @@
 /**
- * Referral TanStack Query options using server functions.
+ * Tenant-safe referral server functions for web-vite (TanStack Start).
+ *
+ * Canonical pattern: createServerFn → direct encoreFetch to Encore backend.
+ * This replaces the legacy ../server/referrals-data direct-fetch wrappers.
  */
 
-import { queryOptions, mutationOptions } from "@tanstack/react-query";
+import { createServerFn } from "@tanstack/react-start";
+import { getRequestHeader } from "@tanstack/react-start/server";
+import * as v from "valibot";
 import {
-  listReferrals,
-  getReferral,
-  createReferral,
-  updateReferralStatus,
-  listNetworkHospitals,
-} from "../server/referrals-data";
-import type { CreateReferralInput, UpdateReferralStatusInput } from "@khanect/data-layer";
+  CreateReferralInputSchema,
+  UpdateReferralStatusInputSchema,
+  type ReferralListResponse,
+  type ReferralDetail,
+  type Referral,
+  type NetworkHospitalListResponse,
+} from "@khanect/data-layer";
+import {
+  jwtInterceptorMiddleware,
+  tenantFunctionMiddleware,
+  createAuthorizationMiddleware,
+} from "./middleware";
 
-export const referralKeys = {
-  all: ["referrals"] as const,
-  lists: (direction?: string) => [...referralKeys.all, "list", direction] as const,
-  detail: (id: string) => [...referralKeys.all, "detail", id] as const,
-  network: ["network", "hospitals"] as const,
-};
+const ENCORE_BASE = process.env.ENCORE_API_BASE || "http://localhost:4000";
 
-export function referralListQueryOptions(direction?: string) {
-  return queryOptions({
-    queryKey: referralKeys.lists(direction),
-    queryFn: () => listReferrals(direction),
+async function encoreFetch<T>(path: string, init?: RequestInit): Promise<T> {
+  const authHeader = getRequestHeader("authorization");
+  const headers: Record<string, string> = {
+    "Content-Type": "application/json",
+    ...(authHeader ? { Authorization: authHeader } : {}),
+  };
+  const res = await fetch(`${ENCORE_BASE}${path}`, {
+    ...init,
+    headers: { ...headers, ...init?.headers },
   });
+  if (!res.ok) {
+    const text = await res.text().catch(() => "");
+    throw new Error(`${res.status}: ${text || res.statusText}`);
+  }
+  return res.json() as Promise<T>;
 }
 
-export function referralDetailQueryOptions(id: string) {
-  return queryOptions({
-    queryKey: referralKeys.detail(id),
-    queryFn: () => getReferral(id),
-  });
-}
+// ============================================================================
+// Server Functions
+// ============================================================================
 
-export function networkHospitalsQueryOptions() {
-  return queryOptions({
-    queryKey: referralKeys.network,
-    queryFn: () => listNetworkHospitals(),
+export const listReferralsServerFn = createServerFn({ method: "GET" })
+  .middleware([
+    jwtInterceptorMiddleware,
+    tenantFunctionMiddleware,
+    createAuthorizationMiddleware({
+      action: "referrals.read",
+      getResource: (ctx) => ({ type: "tenant", id: ctx.tenantId }),
+    }),
+  ])
+  .inputValidator((input: unknown) =>
+    v.parse(v.object({ direction: v.optional(v.string()) }), input),
+  )
+  .handler(async ({ data }): Promise<ReferralListResponse> => {
+    const params = new URLSearchParams();
+    if (data.direction) params.set("direction", data.direction);
+    return encoreFetch<ReferralListResponse>(`/referrals?${params.toString()}`);
   });
-}
 
-export function createReferralMutationOptions() {
-  return mutationOptions({
-    mutationFn: (input: CreateReferralInput) => createReferral(input),
+export const getReferralServerFn = createServerFn({ method: "GET" })
+  .middleware([
+    jwtInterceptorMiddleware,
+    tenantFunctionMiddleware,
+    createAuthorizationMiddleware({
+      action: "referrals.read",
+      getResource: (ctx) => ({ type: "tenant", id: ctx.tenantId }),
+    }),
+  ])
+  .inputValidator((input: unknown) => v.parse(v.object({ id: v.string() }), input))
+  .handler(async ({ data }): Promise<ReferralDetail> => {
+    return encoreFetch<ReferralDetail>(
+      `/referrals/by-id/${encodeURIComponent(data.id)}`,
+    );
   });
-}
 
-export function updateReferralStatusMutationOptions() {
-  return mutationOptions({
-    mutationFn: ({ id, input }: { id: string; input: UpdateReferralStatusInput }) =>
-      updateReferralStatus(id, input),
+export const createReferralServerFn = createServerFn({ method: "POST" })
+  .middleware([
+    jwtInterceptorMiddleware,
+    tenantFunctionMiddleware,
+    createAuthorizationMiddleware({
+      action: "referrals.write",
+      getResource: (ctx) => ({ type: "tenant", id: ctx.tenantId }),
+    }),
+  ])
+  .inputValidator((input: unknown) => v.parse(CreateReferralInputSchema, input))
+  .handler(async ({ data }): Promise<Referral> => {
+    return encoreFetch<Referral>("/referrals", {
+      method: "POST",
+      body: JSON.stringify(data),
+    });
   });
-}
+
+export const updateReferralStatusServerFn = createServerFn({ method: "POST" })
+  .middleware([
+    jwtInterceptorMiddleware,
+    tenantFunctionMiddleware,
+    createAuthorizationMiddleware({
+      action: "referrals.write",
+      getResource: (ctx) => ({ type: "tenant", id: ctx.tenantId }),
+    }),
+  ])
+  .inputValidator((input: unknown) =>
+    v.parse(
+      v.object({
+        id: v.string(),
+        input: UpdateReferralStatusInputSchema,
+      }),
+      input,
+    ),
+  )
+  .handler(async ({ data }): Promise<Referral> => {
+    return encoreFetch<Referral>(
+      `/referrals/by-id/${encodeURIComponent(data.id)}/status`,
+      {
+        method: "POST",
+        body: JSON.stringify(data.input),
+      },
+    );
+  });
+
+export const listNetworkHospitalsServerFn = createServerFn({ method: "GET" })
+  .middleware([
+    jwtInterceptorMiddleware,
+    tenantFunctionMiddleware,
+    createAuthorizationMiddleware({
+      action: "referrals.read",
+      getResource: (ctx) => ({ type: "tenant", id: ctx.tenantId }),
+    }),
+  ])
+  .handler(async (): Promise<NetworkHospitalListResponse> => {
+    return encoreFetch<NetworkHospitalListResponse>("/hospitals/network");
+  });

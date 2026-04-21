@@ -111,6 +111,7 @@ import {
   createLabOrderServerFn,
   enterLabResultServerFn,
   approveLabResultsServerFn,
+  getLabOrderResultsServerFn,
 } from "../server-fns/lab";
 import {
   getBedOccupancyForecastServerFn,
@@ -118,11 +119,12 @@ import {
   getVoiceEscalationMetricsServerFn,
 } from "../server-fns/analytics";
 import {
-  listReferrals,
-  getReferral,
-  createReferral,
-  updateReferralStatus,
-} from "../server/referrals-data";
+  listReferralsServerFn,
+  getReferralServerFn,
+  createReferralServerFn,
+  updateReferralStatusServerFn,
+  listNetworkHospitalsServerFn,
+} from "../server-fns/referrals";
 import {
   getNetworkOccupancy,
   getNetworkRevenue,
@@ -146,6 +148,14 @@ import {
   deleteReminderServerFn,
   getHealthEducationServerFn,
 } from "../server-fns/engagement";
+import {
+  listClaimsServerFn,
+  getClaimServerFn,
+  createClaimServerFn,
+  updateClaimServerFn,
+  updateClaimStatusServerFn,
+  uploadClaimDocumentServerFn,
+} from "../server-fns/claims";
 
 /**
  * Creates a `DataLayerRuntime` adapter for the web-vite surface.
@@ -458,8 +468,7 @@ export function createWebRuntime(): DataLayerRuntime {
         return approveLabResultsServerFn({ data: input });
       },
       async getOrderResults(input) {
-        const results = await listPatientLabResultsServerFn({ data: { patientId: input.fulfillmentItemId } });
-        return results.orders.flatMap((o) => o.results);
+        return getLabOrderResultsServerFn({ data: { fulfillmentItemId: input.fulfillmentItemId } });
       },
     },
     analytics: {
@@ -475,21 +484,41 @@ export function createWebRuntime(): DataLayerRuntime {
     },
     referrals: {
       async list(direction?: string) {
-        return listReferrals(direction);
+        return listReferralsServerFn({ data: { direction } });
       },
       async get(id: string) {
-        return getReferral(id);
+        return getReferralServerFn({ data: { id } });
       },
       async create(input) {
-        return createReferral(input);
+        return createReferralServerFn({ data: input });
       },
       async updateStatus(id: string, input) {
-        return updateReferralStatus(id, input);
+        return updateReferralStatusServerFn({ data: { id, input } });
+      },
+    },
+    claims: {
+      async list(criteria) {
+        return listClaimsServerFn({ data: criteria });
+      },
+      async get(id) {
+        return getClaimServerFn({ data: { id } });
+      },
+      async create(input) {
+        return createClaimServerFn({ data: input });
+      },
+      async update(id, input) {
+        return updateClaimServerFn({ data: { id, input } });
+      },
+      async updateStatus(id, input) {
+        return updateClaimStatusServerFn({ data: { id, input } });
+      },
+      async uploadDocument(id, input) {
+        return uploadClaimDocumentServerFn({ data: { id, input } });
       },
     },
     network: {
       async listHospitals() {
-        return { hospitals: [] };
+        return listNetworkHospitalsServerFn();
       },
       async getOccupancy() {
         return getNetworkOccupancy();

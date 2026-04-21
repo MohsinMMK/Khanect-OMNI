@@ -752,3 +752,49 @@ func (s *Service) ListLabPanels(ctx context.Context) (*LabPanelListResponse, err
 
 	return &LabPanelListResponse{Panels: panels}, nil
 }
+
+// ListLabResultsForOrder returns all lab results for a specific fulfillment item.
+//
+//encore:api method=GET path=/lab-results/by-order/:id
+func (s *Service) ListLabResultsForOrder(ctx context.Context, id string) (*LabResultListResponse, error) {
+	itemID, err := uuid.Parse(id)
+	if err != nil {
+		return nil, &errs.Error{Code: errs.InvalidArgument, Message: "invalid fulfillment item ID"}
+	}
+
+	tenantID, err := requireTenant(ctx)
+	if err != nil {
+		return nil, err
+	}
+
+	rows, err := s.db.Query(ctx, `
+		SELECT id, tenant_id, fulfillment_item_id, patient_id, test_name, test_code,
+			value, unit, reference_range, flag, entered_by, entered_at,
+			approved_by, approved_at, notes, created_at, updated_at
+		FROM lab_results
+		WHERE fulfillment_item_id = $1 AND tenant_id = $2
+		ORDER BY id ASC
+	`, itemID, tenantID)
+	if err != nil {
+		return nil, fmt.Errorf("failed to list lab results: %w", err)
+	}
+	defer rows.Close()
+
+	var results []LabResult
+	for rows.Next() {
+		var r LabResult
+		err := rows.Scan(
+			&r.ID, &r.TenantID, &r.FulfillmentItemID, &r.PatientID,
+			&r.TestName, &r.TestCode, &r.Value, &r.Unit,
+			&r.ReferenceRange, &r.Flag, &r.EnteredBy, &r.EnteredAt,
+			&r.ApprovedBy, &r.ApprovedAt, &r.Notes, &r.CreatedAt, &r.UpdatedAt,
+		)
+		if err != nil {
+			return nil, err
+		}
+		results = append(results, r)
+	}
+
+	s.auditLog(ctx, "LAB_RESULTS_VIEWED", "lab_results", itemID, nil, nil)
+	return &LabResultListResponse{Results: results}, nil
+}
