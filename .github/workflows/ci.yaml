@@ -156,12 +156,12 @@ jobs:
       - name: Verify Docker (required for Encore tests)
         run: |
           if ! docker info &> /dev/null; then
-            echo "::error::Docker not available in self-hosted runner!"
+            echo "::error::Docker daemon is not available. Encore tests require Docker."
             echo ""
-            echo "To fix, apply the runner deployment with Docker socket:"
+            echo "If running on a self-hosted runner, ensure the Docker socket is mounted:"
             echo "  kubectl apply -f infra/k8s/ci/actions-runner.yaml"
             echo ""
-            echo "Or manually patch the runner deployment:"
+            echo "Or patch the runner deployment:"
             echo "  kubectl patch deployment github-actions-runner -p '{\"spec\":{\"template\":{\"spec\":{\"volumes\":[{\"name\":\"docker-sock\",\"hostPath\":{\"path\":\"/var/run/docker.sock\"}}],\"containers\":[{\"name\":\"runner\",\"volumeMounts\":[{\"name\":\"docker-sock\",\"mountPath\":\"/var/run/docker.sock\"}]}]}}}}'"
             exit 1
           fi

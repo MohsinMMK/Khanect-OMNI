@@ -1,3 +1,27 @@
+/**
+ * OpenFGA Tuple Sync Script
+ *
+ * Synchronizes OpenFGA authorization tuples from the Supabase database.
+ * Covers: tenant roles, patient relations, appointment relations, and
+ * domain-scoped tenant relations (billing, staff, document, etc.).
+ *
+ * LOCAL EXECUTION:
+ *   This script depends on @supabase/supabase-js which is installed in
+ *   apps/web-vite/. Run from that package directory:
+ *
+ *     cd apps/web-vite
+ *     node ../../scripts/openfga/sync-tuples.mjs --dry-run
+ *     node ../../scripts/openfga/sync-tuples.mjs --apply
+ *     node ../../scripts/openfga/sync-tuples.mjs --verify --strict
+ *
+ *   Required env vars:
+ *     OPENFGA_API_URL, OPENFGA_STORE_ID, OPENFGA_AUTHORIZATION_MODEL_ID
+ *     SUPABASE_URL (or NEXT_PUBLIC_SUPABASE_URL), SUPABASE_SERVICE_ROLE_KEY
+ *
+ * KUBERNETES:
+ *   See tuple-sync-cronjob.yaml — runs every 6h in the auth namespace.
+ */
+
 import { createClient } from '@supabase/supabase-js'
 
 function normalizeText(value) {
@@ -33,6 +57,35 @@ function toPatientObject(patientId) {
 function toAppointmentObject(appointmentId) {
   return `appointment:${appointmentId}`
 }
+
+/**
+ * Domain-scoped types from the expanded OpenFGA model (v0.5).
+ * Each tenant gets one object per type (e.g. billing:{tenantId}) with a
+ * tenant relation to the tenant object. Computed permissions (can_read,
+ * can_write) derive from tenant roles — no per-object tuples needed.
+ */
+const DOMAIN_TYPES = [
+  'billing',
+  'dashboard',
+  'staff',
+  'document',
+  'schedule',
+  'settings',
+  'platform',
+  'compliance',
+  'facilities',
+  'ward',
+  'lab',
+  'fulfillment',
+  'livekit',
+  'task',
+  'alert',
+  'engagement',
+  'ai',
+  'referrals',
+  'statistics',
+  'inpatient',
+]
 
 const ROLE_TO_RELATION = new Map([
   ['admin', 'admin'],
@@ -303,6 +356,15 @@ function buildAppointmentTupleKeys(appointment) {
   return dedupeTupleKeys(tupleKeys)
 }
 
+function buildDomainTenantTupleKeys(tenantId) {
+  const tenantObject = toTenantObject(tenantId)
+  return DOMAIN_TYPES.map((type) => ({
+    user: tenantObject,
+    relation: 'tenant',
+    object: `${type}:${tenantId}`,
+  }))
+}
+
 async function replaceObjectTuples(config, object, desiredTupleKeys, applyChanges) {
   const [objectTuples, userTuples] = await Promise.all([
     readTuples(config, { object }),
@@ -381,6 +443,8 @@ async function main() {
   let tenantDeletes = 0
   let resourceWrites = 0
   let resourceDeletes = 0
+  let domainWrites = 0
+  let domainDeletes = 0
 
   for (const tenant of activeTenants) {
     const tenantAppointments = appointmentsByTenant.get(tenant.id) ?? []
@@ -431,9 +495,23 @@ async function main() {
       resourceWrites += appointmentDiff.writes.length
       resourceDeletes += appointmentDiff.deletes.length
     }
+
+    // Sync domain-scoped tenant relation tuples (billing, staff, document, etc.)
+    const domainTupleKeys = buildDomainTenantTupleKeys(tenant.id)
+    for (const domainType of DOMAIN_TYPES) {
+      const desired = domainTupleKeys.filter((t) => t.object === `${domainType}:${tenant.id}`)
+      const domainDiff = await replaceObjectTuples(
+        openfgaConfig,
+        `${domainType}:${tenant.id}`,
+        desired,
+        applyChanges
+      )
+      domainWrites += domainDiff.writes.length
+      domainDeletes += domainDiff.deletes.length
+    }
   }
 
-  const totalChanges = tenantWrites + tenantDeletes + resourceWrites + resourceDeletes
+  const totalChanges = tenantWrites + tenantDeletes + resourceWrites + resourceDeletes + domainWrites + domainDeletes
 
   console.log(JSON.stringify({
     mode: isVerify ? 'verify' : (applyChanges ? 'apply' : 'dry-run'),
@@ -445,6 +523,8 @@ async function main() {
       tenantDeletes,
       resourceWrites,
       resourceDeletes,
+      domainWrites,
+      domainDeletes,
     },
     driftDetected: totalChanges > 0,
   }, null, 2))
