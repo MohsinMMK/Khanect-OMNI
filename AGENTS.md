@@ -239,12 +239,15 @@ pnpm nx run-many -t lint,typecheck,test,build --all
 - ✅ **v0.5 — Tuple Sync Expansion:** `sync-tuples.mjs` now generates tenant relation tuples for all 20 domain-scoped types (billing, staff, document, etc.).
 - ✅ **v0.5 — Canary Tenant Enforcement:** `OPENFGA_ENFORCE_CANARY_TENANTS` env var forces enforce mode for specific tenants regardless of global mode. 2 new tests. Expanded `DEFAULT_ENFORCE_ROUTES` with `/ai-insights`, `/ai-assistant`, `/referrals`, `/statistics`, `/voice`, `/engagement/`.
 - ✅ **v0.5 — Shadow→Enforce Transition Script:** `scripts/openfga/transition-mode.mjs` validates OpenFGA health, model publishing, tuple sync drift, and outputs safe kubectl patch commands.
+- ✅ **v0.5 — Mobile EAS Build Workflow:** `.github/workflows/eas-build.yaml` with change detection, manual dispatch, and graceful skip when `EXPO_TOKEN` unavailable. Store submission checklist created.
 
 ### Active / Blockers
 - ⏸️ **ABDM callback verification:** Needs sandbox credentials.
 - ⏸️ **Mobile EAS store submit:** Needs Apple/Google accounts.
 - ⏸️ **LiveKit production:** Pending DNS + node firewall + secrets. Observability namespace mismatch RESOLVED.
 - 🔄 **OpenFGA enforce:** Shadow mode active. Canary tenant enforcement implemented. Transition script (`scripts/openfga/transition-mode.mjs`) ready. Blocked on operator review of shadow logs before flipping to enforce.
+- ⏸️ **Mobile EAS store submit:** EAS build workflow (`.github/workflows/eas-build.yaml`) and store submission checklist (`docs/operations/mobile-store-submission.md`) ready. Blocked on Apple Developer / Google Play accounts.
+- ⏸️ **ABDM sandbox verification:** Backend callback HMAC+ECDSA verification fully tested. Blocked on sandbox credentials.
 
 ### Test Status
 - **Web unit:** 82 Vitest files, 379 tests
