@@ -44,7 +44,29 @@ const DEFAULT_ENFORCE_ROUTES = [
   "/documents",
   "/billing",
   "/compliance",
+  "/ai-insights",
+  "/ai-assistant",
+  "/referrals",
+  "/statistics",
+  "/engagement/",
+  "/voice",
 ];
+
+/**
+ * Parse the ENFORCE_CANARY_TENANTS env var into a Set of tenant IDs.
+ * When a tenant is in this set, authorization checks use enforce mode
+ * regardless of the global mode, enabling safe gradual rollouts.
+ */
+function getCanaryEnforceTenants(): Set<string> {
+  const raw = typeof process !== "undefined" ? process.env?.OPENFGA_ENFORCE_CANARY_TENANTS : undefined;
+  if (!raw) return new Set();
+  return new Set(
+    raw
+      .split(",")
+      .map((s) => s.trim())
+      .filter(Boolean),
+  );
+}
 
 /**
  * Determine the authorization mode for a given route pathname.
@@ -81,7 +103,14 @@ export function getAuthorizationModeForRoute(pathname: string): EnforcementMode 
 export async function checkAuthorization(
   options: CheckAuthorizationOptions,
 ): Promise<AuthorizationDecision> {
-  const mode = options.mode ?? getEffectiveMode();
+  let mode = options.mode ?? getEffectiveMode();
+
+  // Canary tenant override: if this tenant is in the canary list, force enforce
+  // mode so we can validate behavior for specific tenants before global rollout.
+  if (mode !== "enforce" && options.tenantId && getCanaryEnforceTenants().has(options.tenantId)) {
+    mode = "enforce";
+  }
+
   const startTime = Date.now();
 
   // Runtime alert: if user explicitly set enforce but OpenFGA is not configured,

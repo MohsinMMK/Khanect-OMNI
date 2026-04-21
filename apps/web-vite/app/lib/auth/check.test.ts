@@ -297,6 +297,49 @@ describe("checkAuthorization", () => {
     expect(result.mode).toBe("enforce");
     expect(result.reason).toBe("openfga_not_configured");
   });
+
+  it("forces enforce mode for canary tenants regardless of global mode", async () => {
+    const originalEnv = process.env.OPENFGA_ENFORCE_CANARY_TENANTS;
+    process.env.OPENFGA_ENFORCE_CANARY_TENANTS = "canary-tenant,other-tenant";
+    mockGetEffectiveMode.mockReturnValue("shadow");
+    mockIsOpenFgaConfigured.mockReturnValue(false);
+
+    try {
+      const result = await checkAuthorization({
+        userId: "user-1",
+        tenantId: "canary-tenant",
+        action: "patient.read",
+        resource: { type: "patient", id: "patient-1" },
+      });
+
+      expect(result.allowed).toBe(false);
+      expect(result.mode).toBe("enforce");
+      expect(result.reason).toBe("openfga_not_configured");
+    } finally {
+      process.env.OPENFGA_ENFORCE_CANARY_TENANTS = originalEnv;
+    }
+  });
+
+  it("respects global shadow mode for non-canary tenants", async () => {
+    const originalEnv = process.env.OPENFGA_ENFORCE_CANARY_TENANTS;
+    process.env.OPENFGA_ENFORCE_CANARY_TENANTS = "canary-tenant";
+    mockGetEffectiveMode.mockReturnValue("shadow");
+    mockIsOpenFgaConfigured.mockReturnValue(false);
+
+    try {
+      const result = await checkAuthorization({
+        userId: "user-1",
+        tenantId: "regular-tenant",
+        action: "patient.read",
+        resource: { type: "patient", id: "patient-1" },
+      });
+
+      expect(result.allowed).toBe(true);
+      expect(result.mode).toBe("shadow");
+    } finally {
+      process.env.OPENFGA_ENFORCE_CANARY_TENANTS = originalEnv;
+    }
+  });
 });
 
 describe("getAuthorizationModeForRoute", () => {
@@ -316,6 +359,16 @@ describe("getAuthorizationModeForRoute", () => {
   it("returns enforce for subpaths of specific routes", () => {
     expect(getAuthorizationModeForRoute("/patients/123")).toBe("enforce");
     expect(getAuthorizationModeForRoute("/billing/invoices")).toBe("enforce");
+  });
+
+  it("returns enforce for new critical routes", () => {
+    expect(getAuthorizationModeForRoute("/ai-insights")).toBe("enforce");
+    expect(getAuthorizationModeForRoute("/ai-assistant")).toBe("enforce");
+    expect(getAuthorizationModeForRoute("/referrals")).toBe("enforce");
+    expect(getAuthorizationModeForRoute("/statistics")).toBe("enforce");
+    expect(getAuthorizationModeForRoute("/voice")).toBe("enforce");
+    expect(getAuthorizationModeForRoute("/engagement/education")).toBe("enforce");
+    expect(getAuthorizationModeForRoute("/engagement/reminders")).toBe("enforce");
   });
 
   it("returns shadow for non-admin routes", () => {

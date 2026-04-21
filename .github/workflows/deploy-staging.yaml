@@ -329,7 +329,8 @@ jobs:
           OPENFGA_API_TOKEN_B64=$(printf '%s' '${{ secrets.OPENFGA_API_TOKEN }}' | base64 | tr -d '\n')
           OPENFGA_ENFORCEMENT_MODE_B64=$(printf '%s' '${{ secrets.OPENFGA_ENFORCEMENT_MODE }}' | base64 | tr -d '\n')
           OPENFGA_REQUEST_TIMEOUT_MS_B64=$(printf '%s' '${{ secrets.OPENFGA_REQUEST_TIMEOUT_MS }}' | base64 | tr -d '\n')
-          kubectl -n apps-staging patch secret web-vite-env --type merge -p "{\"data\":{\"SUPABASE_URL\":\"$SUPABASE_URL_B64\",\"SUPABASE_ANON_KEY\":\"$SUPABASE_ANON_B64\",\"SITE_URL\":\"$SITE_URL_B64\",\"API_URL\":\"$API_URL_B64\",\"OPENFGA_API_URL\":\"$OPENFGA_API_URL_B64\",\"OPENFGA_STORE_ID\":\"$OPENFGA_STORE_ID_B64\",\"OPENFGA_AUTHORIZATION_MODEL_ID\":\"$OPENFGA_AUTHORIZATION_MODEL_ID_B64\",\"OPENFGA_API_TOKEN\":\"$OPENFGA_API_TOKEN_B64\",\"OPENFGA_ENFORCEMENT_MODE\":\"$OPENFGA_ENFORCEMENT_MODE_B64\",\"OPENFGA_REQUEST_TIMEOUT_MS\":\"$OPENFGA_REQUEST_TIMEOUT_MS_B64\"}}"
+          OPENFGA_ENFORCE_CANARY_TENANTS_B64=$(printf '%s' '${{ secrets.OPENFGA_ENFORCE_CANARY_TENANTS }}' | base64 | tr -d '\n')
+          kubectl -n apps-staging patch secret web-vite-env --type merge -p "{\"data\":{\"SUPABASE_URL\":\"$SUPABASE_URL_B64\",\"SUPABASE_ANON_KEY\":\"$SUPABASE_ANON_B64\",\"SITE_URL\":\"$SITE_URL_B64\",\"API_URL\":\"$API_URL_B64\",\"OPENFGA_API_URL\":\"$OPENFGA_API_URL_B64\",\"OPENFGA_STORE_ID\":\"$OPENFGA_STORE_ID_B64\",\"OPENFGA_AUTHORIZATION_MODEL_ID\":\"$OPENFGA_AUTHORIZATION_MODEL_ID_B64\",\"OPENFGA_API_TOKEN\":\"$OPENFGA_API_TOKEN_B64\",\"OPENFGA_ENFORCEMENT_MODE\":\"$OPENFGA_ENFORCEMENT_MODE_B64\",\"OPENFGA_REQUEST_TIMEOUT_MS\":\"$OPENFGA_REQUEST_TIMEOUT_MS_B64\",\"OPENFGA_ENFORCE_CANARY_TENANTS\":\"$OPENFGA_ENFORCE_CANARY_TENANTS_B64\"}}"
 
       - name: Apply web-vite staging manifests
         if: ${{ needs.deploy-prereq.outputs.deploy_web == 'true' }}
