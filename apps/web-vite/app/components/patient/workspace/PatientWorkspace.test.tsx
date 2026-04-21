@@ -24,6 +24,7 @@ vi.mock("@khanect/data-layer", async (importOriginal) => {
     useUpdatePatientMutation: () => ({ mutate: vi.fn(), isPending: false }),
     useUploadPatientDocumentMutation: () => ({ mutate: vi.fn(), isPending: false }),
     useCreateAppointmentMutation: () => ({ mutate: vi.fn(), isPending: false }),
+    usePatientLabResultsQuery: () => ({ data: { orders: [] }, isLoading: false }),
   };
 });
 
@@ -139,7 +140,7 @@ describe("PatientWorkspace", () => {
     expect(screen.getAllByText("Arjun Reddy").length).toBeGreaterThan(0);
   });
 
-  it("renders all 6 tab triggers", () => {
+  it("renders all 7 tab triggers", () => {
     renderWithProviders(
       <PatientWorkspace record={record} medications={medications} runtime={mockRuntime} />,
     );
@@ -150,6 +151,7 @@ describe("PatientWorkspace", () => {
     expect(screen.getByRole("tab", { name: "Notes" })).toBeInTheDocument();
     expect(screen.getByRole("tab", { name: /Visits/i })).toBeInTheDocument();
     expect(screen.getByRole("tab", { name: "Billing" })).toBeInTheDocument();
+    expect(screen.getByRole("tab", { name: "Lab" })).toBeInTheDocument();
   });
 
   it("shows the allergy banner when patient has allergies", () => {

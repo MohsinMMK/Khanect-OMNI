@@ -11,12 +11,6 @@ import type { DataLayerRuntime } from '../runtime/types.js'
 import type {
   LabPanelListResponse,
   PatientLabResultsResponse,
-  LabResult,
-} from '../contracts/lab.js'
-import type {
-  CreateLabOrderInput,
-  EnterLabResultInput,
-  ApproveLabResultsInput,
 } from '../contracts/lab.js'
 import {
   labPanelsQueryOptions,

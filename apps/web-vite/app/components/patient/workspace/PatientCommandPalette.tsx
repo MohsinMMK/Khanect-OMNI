@@ -18,8 +18,10 @@ import {
   ChartBar,
   ClipboardText,
   CurrencyInr,
+  Flask,
   Heartbeat,
   Note,
+  PaperPlaneRight,
   Pill,
   Stethoscope,
   UploadSimple,
@@ -39,6 +41,8 @@ interface PatientCommandPaletteProps {
   onBack: () => void;
   onUploadDoc: () => void;
   onNewAppointment: () => void;
+  onNewLabOrder?: () => void;
+  onCreateReferral?: () => void;
 }
 
 export function PatientCommandPalette({
@@ -54,6 +58,8 @@ export function PatientCommandPalette({
   onBack,
   onUploadDoc,
   onNewAppointment,
+  onNewLabOrder,
+  onCreateReferral,
 }: PatientCommandPaletteProps) {
   function run(fn: () => void) {
     onOpenChange(false);
@@ -94,6 +100,10 @@ export function PatientCommandPalette({
             <CurrencyInr className="mr-2 size-4" />
             Billing
           </CommandItem>
+          <CommandItem onSelect={() => run(() => onGoTab("lab_results"))}>
+            <Flask className="mr-2 size-4" />
+            Lab Results
+          </CommandItem>
           <CommandItem onSelect={() => run(() => onGoTab("admission"))}>
             <Bed className="mr-2 size-4" />
             Admission
@@ -127,6 +137,18 @@ export function PatientCommandPalette({
             <Calendar className="mr-2 size-4" aria-hidden />
             New appointment
           </CommandItem>
+          {onNewLabOrder && (
+            <CommandItem onSelect={() => run(onNewLabOrder)}>
+              <Flask className="mr-2 size-4" aria-hidden />
+              New lab order
+            </CommandItem>
+          )}
+          {onCreateReferral && (
+            <CommandItem onSelect={() => run(onCreateReferral)}>
+              <PaperPlaneRight className="mr-2 size-4" aria-hidden />
+              Refer patient
+            </CommandItem>
+          )}
         </CommandGroup>
 
         <CommandSeparator />

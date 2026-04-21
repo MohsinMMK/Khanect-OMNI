@@ -10,6 +10,8 @@ import {
   Calendar,
   VideoCamera,
   UploadSimple,
+  Flask,
+  PaperPlaneRight,
 } from "@phosphor-icons/react";
 import type { Icon } from "@phosphor-icons/react";
 
@@ -22,12 +24,14 @@ interface PatientQuickActionsProps {
   onUploadDoc: () => void;
   onNewAppointment: () => void;
   onStartVideo?: () => void;
+  onNewLabOrder?: () => void;
+  onCreateReferral?: () => void;
 }
 
 interface ActionItem {
   label: string;
   icon: Icon;
-  key: "vitals" | "note" | "diagnosis" | "prescribe" | "upload" | "appt" | "edit" | "video";
+  key: "vitals" | "note" | "diagnosis" | "prescribe" | "upload" | "appt" | "edit" | "video" | "lab" | "referral";
   shortcut: string | undefined;
   variant: "default" | "outline";
   disabled?: boolean;
@@ -79,6 +83,20 @@ const actions: ActionItem[] = [
     shortcut: undefined,
     variant: "outline",
   },
+  {
+    label: "New lab order",
+    icon: Flask,
+    key: "lab",
+    shortcut: undefined,
+    variant: "outline",
+  },
+  {
+    label: "Refer patient",
+    icon: PaperPlaneRight,
+    key: "referral",
+    shortcut: undefined,
+    variant: "outline",
+  },
 ];
 
 export function PatientQuickActions({
@@ -90,6 +108,8 @@ export function PatientQuickActions({
   onUploadDoc,
   onNewAppointment,
   onStartVideo,
+  onNewLabOrder,
+  onCreateReferral,
 }: PatientQuickActionsProps) {
   const handlers: Record<string, (() => void) | undefined> = {
     vitals: onRecordVitals,
@@ -100,6 +120,8 @@ export function PatientQuickActions({
     appt: onNewAppointment,
     edit: onEditPatient,
     video: onStartVideo,
+    lab: onNewLabOrder,
+    referral: onCreateReferral,
   };
 
   return (

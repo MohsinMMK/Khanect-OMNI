@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useCallback } from "react";
+import { useState, useCallback, Suspense } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import type { PatientRecordDetail, PatientMedication } from "@khanect/data-layer";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@khanect/ui";
@@ -19,6 +19,7 @@ import { NotesTab } from "../tabs/NotesTab";
 import { VisitsOrdersTab } from "../tabs/VisitsOrdersTab";
 import { BillingTab } from "../tabs/BillingTab";
 import { AdmissionTab } from "../tabs/AdmissionTab";
+import { LabResultsTab } from "../tabs/LabResultsTab";
 import { RecordVitalsDialog } from "../modals/RecordVitalsDialog";
 import { NewClinicalNoteDialog } from "../modals/NewClinicalNoteDialog";
 import { AddDiagnosisDialog } from "../modals/AddDiagnosisDialog";
@@ -27,6 +28,8 @@ import { EditPatientDialog } from "../modals/EditPatientDialog";
 import { UploadDocumentDialog } from "../modals/UploadDocumentDialog";
 import { VideoCallDialog } from "../modals/VideoCallDialog";
 import { NewAppointmentDialog } from "../modals/NewAppointmentDialog";
+import { NewLabOrderDialog } from "../modals/NewLabOrderDialog";
+import { CreateReferralModal } from "../../referrals/CreateReferralModal";
 import type { DataLayerRuntime } from "@khanect/data-layer";
 import type { PatientBillingSummaryResult } from "../../../lib/server/billing-data";
 
@@ -37,6 +40,7 @@ export type WorkspaceTab =
   | "notes"
   | "visits"
   | "billing"
+  | "lab_results"
   | "admission";
 
 interface PatientWorkspaceProps {
@@ -65,6 +69,8 @@ export function PatientWorkspace({
   const [uploadOpen, setUploadOpen] = useState(false);
   const [videoOpen, setVideoOpen] = useState(false);
   const [appointmentOpen, setAppointmentOpen] = useState(false);
+  const [labOrderOpen, setLabOrderOpen] = useState(false);
+  const [referralOpen, setReferralOpen] = useState(false);
   const [helpOpen, setHelpOpen] = useState(false);
 
   const goBack = useCallback(
@@ -129,6 +135,7 @@ export function PatientWorkspace({
               <TabsTrigger value="notes">Notes</TabsTrigger>
               <TabsTrigger value="visits">Visits &amp; Orders</TabsTrigger>
               <TabsTrigger value="billing">Billing</TabsTrigger>
+              <TabsTrigger value="lab_results">Lab</TabsTrigger>
               <TabsTrigger value="admission">Admission</TabsTrigger>
             </TabsList>
 
@@ -184,6 +191,18 @@ export function PatientWorkspace({
               <BillingTab data={billingSummary} />
             </TabsContent>
             <TabsContent
+              value="lab_results"
+              className="mt-0 motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-1 motion-safe:duration-200"
+            >
+              <Suspense fallback={<div className="p-4 text-sm text-muted-foreground">Loading lab results...</div>}>
+                <LabResultsTab
+                  patientId={patientId}
+                  runtime={runtime}
+                  onCreateOrder={() => setLabOrderOpen(true)}
+                />
+              </Suspense>
+            </TabsContent>
+            <TabsContent
               value="admission"
               className="mt-0 motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-1 motion-safe:duration-200"
             >
@@ -203,6 +222,8 @@ export function PatientWorkspace({
             onUploadDoc={() => setUploadOpen(true)}
             onStartVideo={() => setVideoOpen(true)}
             onNewAppointment={() => setAppointmentOpen(true)}
+            onNewLabOrder={() => setLabOrderOpen(true)}
+            onCreateReferral={() => setReferralOpen(true)}
           />
           <PatientTimelineFeed record={record} />
         </aside>
@@ -257,6 +278,21 @@ export function PatientWorkspace({
         patientId={patientId}
         runtime={runtime}
       />
+      <NewLabOrderDialog
+        open={labOrderOpen}
+        onOpenChange={setLabOrderOpen}
+        patientId={patientId}
+        patientName={`${record.patient.first_name} ${record.patient.last_name}`}
+        runtime={runtime}
+      />
+      {referralOpen && (
+        <CreateReferralModal
+          patientId={patientId}
+          patientName={`${record.patient.first_name} ${record.patient.last_name}`}
+          onClose={() => setReferralOpen(false)}
+          runtime={runtime}
+        />
+      )}
 
       <KeyboardShortcutHelpDialog open={helpOpen} onOpenChange={setHelpOpen} />
 
@@ -273,6 +309,8 @@ export function PatientWorkspace({
         onBack={goBack}
         onUploadDoc={() => setUploadOpen(true)}
         onNewAppointment={() => setAppointmentOpen(true)}
+        onNewLabOrder={() => setLabOrderOpen(true)}
+        onCreateReferral={() => setReferralOpen(true)}
       />
     </div>
   );
