@@ -588,3 +588,134 @@ func TestDischargePatient_RBACDenied(t *testing.T) {
 func strPtr(s string) *string {
 	return &s
 }
+
+// ================== Missing-Tenant & Safety Tests ==================
+
+func TestCreateWard_MissingTenant(t *testing.T) {
+	svc, err := initService()
+	if err != nil {
+		t.Fatalf("initService() error = %v", err)
+	}
+
+	// Context without tenant
+	ctx := context.Background()
+	ctx = bauth.WithUserContext(ctx, &bauth.UserContext{
+		UserID:   uuid.New().String(),
+		TenantID: uuid.New().String(),
+		Role:     "admin",
+	})
+
+	req := &CreateWardRequest{Name: "Test Ward", Floor: strPtr("2nd")}
+	_, err = svc.CreateWard(ctx, req)
+	if err == nil {
+		t.Fatal("expected error for missing tenant")
+	}
+	if e, ok := err.(*errs.Error); !ok || e.Code != errs.PermissionDenied {
+		t.Errorf("expected PermissionDenied, got %v", err)
+	}
+}
+
+func TestDischargePatient_AlreadyDischarged(t *testing.T) {
+	svc, err := initService()
+	if err != nil {
+		t.Fatalf("initService() error = %v", err)
+	}
+
+	tenantID := uuid.New().String()
+	userID := uuid.New().String()
+	ctx := testContext(tenantID, userID, "admin")
+
+	// Create ward and bed
+	wardResp, err := svc.CreateWard(ctx, &CreateWardRequest{Name: "Test Ward", Floor: strPtr("2nd")})
+	if err != nil {
+		t.Fatalf("CreateWard() error = %v", err)
+	}
+
+	var bedID string
+	err = svc.db.QueryRow(ctx, `SELECT id FROM beds WHERE ward_id = $1 AND tenant_id = $2 LIMIT 1`, wardResp.Data.ID, tenantID).Scan(&bedID)
+	if err != nil {
+		t.Fatalf("failed to find bed: %v", err)
+	}
+
+	patientID := uuid.New().String()
+	_, err = svc.AdmitPatient(ctx, &AdmitPatientRequest{
+		PatientID: patientID,
+		BedID:     bedID,
+		Reason:    "Test admission",
+	})
+	if err != nil {
+		t.Fatalf("AdmitPatient() error = %v", err)
+	}
+
+	// First discharge should succeed
+	_, err = svc.DischargePatient(ctx, &DischargePatientRequest{
+		PatientID: patientID,
+		BedID:     bedID,
+	})
+	if err != nil {
+		t.Fatalf("first DischargePatient() error = %v", err)
+	}
+
+	// Second discharge should fail
+	_, err = svc.DischargePatient(ctx, &DischargePatientRequest{
+		PatientID: patientID,
+		BedID:     bedID,
+	})
+	if err == nil {
+		t.Fatal("expected error for already-discharged patient")
+	}
+}
+
+func TestUpdateBedStatus_BedNotFound(t *testing.T) {
+	svc, err := initService()
+	if err != nil {
+		t.Fatalf("initService() error = %v", err)
+	}
+
+	tenantID := uuid.New().String()
+	ctx := testContext(tenantID, uuid.New().String(), "admin")
+
+	_, err = svc.UpdateBedStatus(ctx, uuid.New().String(), &UpdateBedStatusRequest{Status: "maintenance"})
+	if err == nil {
+		t.Fatal("expected error for bed not found")
+	}
+}
+
+func TestUpdateBedStatus_OccupiedBedBlocked(t *testing.T) {
+	svc, err := initService()
+	if err != nil {
+		t.Fatalf("initService() error = %v", err)
+	}
+
+	tenantID := uuid.New().String()
+	userID := uuid.New().String()
+	ctx := testContext(tenantID, userID, "admin")
+
+	// Create ward and bed
+	wardResp, err := svc.CreateWard(ctx, &CreateWardRequest{Name: "Test Ward", Floor: strPtr("2nd")})
+	if err != nil {
+		t.Fatalf("CreateWard() error = %v", err)
+	}
+
+	var bedID string
+	err = svc.db.QueryRow(ctx, `SELECT id FROM beds WHERE ward_id = $1 AND tenant_id = $2 LIMIT 1`, wardResp.Data.ID, tenantID).Scan(&bedID)
+	if err != nil {
+		t.Fatalf("failed to find bed: %v", err)
+	}
+
+	// Admit patient to make bed occupied
+	_, err = svc.AdmitPatient(ctx, &AdmitPatientRequest{
+		PatientID: uuid.New().String(),
+		BedID:     bedID,
+		Reason:    "Test admission",
+	})
+	if err != nil {
+		t.Fatalf("AdmitPatient() error = %v", err)
+	}
+
+	// Try to set occupied bed to maintenance directly — should be blocked
+	_, err = svc.UpdateBedStatus(ctx, bedID, &UpdateBedStatusRequest{Status: "maintenance"})
+	if err == nil {
+		t.Fatal("expected error when changing occupied bed status")
+	}
+}

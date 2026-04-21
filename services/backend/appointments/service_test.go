@@ -764,3 +764,87 @@ func TestGetScheduleTimeline(t *testing.T) {
 func strPtr(s string) *string {
 	return &s
 }
+
+// ================== Tenant Isolation & Missing-Tenant Tests ==================
+
+func TestGetAppointment_WrongTenant(t *testing.T) {
+	svc, err := initService()
+	if err != nil {
+		t.Fatalf("initService() error = %v", err)
+	}
+
+	tenantA := uuid.New().String()
+	ctxA := testContext(tenantA, uuid.New().String())
+
+	scheduledAt := time.Now().Add(24 * time.Hour).Truncate(time.Hour)
+	appt := mustCreateAppointment(t, svc, ctxA, uuid.New().String(), uuid.New().String(), scheduledAt, 30)
+
+	// Try to access from tenant B
+	tenantB := uuid.New().String()
+	ctxB := testContext(tenantB, uuid.New().String())
+
+	_, err = svc.GetAppointment(ctxB, appt.ID.String())
+	if err == nil {
+		t.Fatal("expected error for cross-tenant access")
+	}
+	if e, ok := err.(*errs.Error); !ok || e.Code != errs.NotFound {
+		t.Errorf("expected NotFound, got %v", err)
+	}
+}
+
+func TestListAppointments_TenantIsolation(t *testing.T) {
+	svc, err := initService()
+	if err != nil {
+		t.Fatalf("initService() error = %v", err)
+	}
+
+	tenantA := uuid.New().String()
+	ctxA := testContext(tenantA, uuid.New().String())
+
+	scheduledAt := time.Now().Add(24 * time.Hour).Truncate(time.Hour)
+	mustCreateAppointment(t, svc, ctxA, uuid.New().String(), uuid.New().String(), scheduledAt, 30)
+
+	// List from tenant B should see 0 appointments
+	tenantB := uuid.New().String()
+	ctxB := testContext(tenantB, uuid.New().String())
+
+	list, err := svc.ListAppointments(ctxB, &ListAppointmentsCriteria{Page: 1, Limit: 20})
+	if err != nil {
+		t.Fatalf("ListAppointments() error = %v", err)
+	}
+	if list.Total != 0 {
+		t.Errorf("total = %d, want 0 (tenant isolation)", list.Total)
+	}
+}
+
+func TestCreateAppointment_MissingTenant(t *testing.T) {
+	svc, err := initService()
+	if err != nil {
+		t.Fatalf("initService() error = %v", err)
+	}
+
+	// Context without tenant
+	ctx := context.Background()
+	ctx = bauth.WithUserContext(ctx, &bauth.UserContext{
+		UserID:   uuid.New().String(),
+		TenantID: uuid.New().String(),
+		Role:     "admin",
+	})
+	// Deliberately omit tenant.WithTenantContext
+
+	scheduledAt := time.Now().Add(24 * time.Hour).Truncate(time.Hour)
+	req := &CreateAppointmentRequest{
+		PatientID:       uuid.New().String(),
+		ProviderID:      uuid.New().String(),
+		ScheduledAt:     scheduledAt,
+		DurationMinutes: 30,
+	}
+
+	_, err = svc.CreateAppointment(ctx, req)
+	if err == nil {
+		t.Fatal("expected error for missing tenant")
+	}
+	if e, ok := err.(*errs.Error); !ok || e.Code != errs.PermissionDenied {
+		t.Errorf("expected PermissionDenied, got %v", err)
+	}
+}

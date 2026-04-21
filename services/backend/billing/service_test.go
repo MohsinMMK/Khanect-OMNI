@@ -560,3 +560,386 @@ func TestGetPaymentLedger(t *testing.T) {
 		t.Error("running balance should decrease after refund")
 	}
 }
+
+// ================== Insurance Claim Tests ==================
+
+func TestCreateInsuranceClaim_Success(t *testing.T) {
+	svc, err := initService()
+	if err != nil {
+		t.Fatalf("initService() error = %v", err)
+	}
+
+	tenantID := uuid.New().String()
+	userID := uuid.New().String()
+	ctx := testContext(tenantID, userID)
+
+	req := &CreateInsuranceClaimRequest{
+		PatientID:         uuid.New().String(),
+		InsurancePolicyID: "POL-12345",
+		ClaimAmount:       5000.00,
+		InvoiceIDs:        []string{uuid.New().String()},
+		Notes:             "Test claim",
+	}
+
+	claim, err := svc.CreateInsuranceClaim(ctx, req)
+	if err != nil {
+		t.Fatalf("CreateInsuranceClaim() error = %v", err)
+	}
+	if claim == nil {
+		t.Fatal("expected claim")
+	}
+	if claim.ClaimAmount != RupeesToPaisa(req.ClaimAmount) {
+		t.Errorf("claim_amount = %d, want %d", claim.ClaimAmount, RupeesToPaisa(req.ClaimAmount))
+	}
+	if claim.Status != ClaimStatusDraft {
+		t.Errorf("status = %v, want draft", claim.Status)
+	}
+	if claim.ClaimNumber == "" {
+		t.Error("expected claim_number to be set")
+	}
+}
+
+func TestCreateInsuranceClaim_Validation(t *testing.T) {
+	svc, err := initService()
+	if err != nil {
+		t.Fatalf("initService() error = %v", err)
+	}
+
+	ctx := testContext(uuid.New().String(), uuid.New().String())
+
+	tests := []struct {
+		name string
+		req  *CreateInsuranceClaimRequest
+		code errs.ErrCode
+	}{
+		{
+			name: "missing patient_id",
+			req:  &CreateInsuranceClaimRequest{PatientID: "", InsurancePolicyID: "POL-1", ClaimAmount: 100, InvoiceIDs: []string{"inv-1"}},
+			code: errs.InvalidArgument,
+		},
+		{
+			name: "missing insurance_policy_id",
+			req:  &CreateInsuranceClaimRequest{PatientID: uuid.New().String(), InsurancePolicyID: "", ClaimAmount: 100, InvoiceIDs: []string{"inv-1"}},
+			code: errs.InvalidArgument,
+		},
+		{
+			name: "missing invoice_ids",
+			req:  &CreateInsuranceClaimRequest{PatientID: uuid.New().String(), InsurancePolicyID: "POL-1", ClaimAmount: 100, InvoiceIDs: []string{}},
+			code: errs.InvalidArgument,
+		},
+		{
+			name: "zero claim_amount",
+			req:  &CreateInsuranceClaimRequest{PatientID: uuid.New().String(), InsurancePolicyID: "POL-1", ClaimAmount: 0, InvoiceIDs: []string{"inv-1"}},
+			code: errs.InvalidArgument,
+		},
+		{
+			name: "negative claim_amount",
+			req:  &CreateInsuranceClaimRequest{PatientID: uuid.New().String(), InsurancePolicyID: "POL-1", ClaimAmount: -100, InvoiceIDs: []string{"inv-1"}},
+			code: errs.InvalidArgument,
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			_, err := svc.CreateInsuranceClaim(ctx, tt.req)
+			if err == nil {
+				t.Fatal("expected error")
+			}
+			if e, ok := err.(*errs.Error); !ok || e.Code != tt.code {
+				t.Errorf("expected %v, got %v", tt.code, err)
+			}
+		})
+	}
+}
+
+func TestGetInsuranceClaim_Success(t *testing.T) {
+	svc, err := initService()
+	if err != nil {
+		t.Fatalf("initService() error = %v", err)
+	}
+
+	tenantID := uuid.New().String()
+	ctx := testContext(tenantID, uuid.New().String())
+
+	created, err := svc.CreateInsuranceClaim(ctx, &CreateInsuranceClaimRequest{
+		PatientID:         uuid.New().String(),
+		InsurancePolicyID: "POL-12345",
+		ClaimAmount:       5000.00,
+		InvoiceIDs:        []string{uuid.New().String()},
+	})
+	if err != nil {
+		t.Fatalf("setup error: %v", err)
+	}
+
+	claim, err := svc.GetInsuranceClaim(ctx, created.ID.String())
+	if err != nil {
+		t.Fatalf("GetInsuranceClaim() error = %v", err)
+	}
+	if claim.ID != created.ID {
+		t.Errorf("id = %v, want %v", claim.ID, created.ID)
+	}
+}
+
+func TestGetInsuranceClaim_NotFound(t *testing.T) {
+	svc, err := initService()
+	if err != nil {
+		t.Fatalf("initService() error = %v", err)
+	}
+
+	ctx := testContext(uuid.New().String(), uuid.New().String())
+
+	_, err = svc.GetInsuranceClaim(ctx, uuid.New().String())
+	if err == nil {
+		t.Fatal("expected error")
+	}
+	if e, ok := err.(*errs.Error); !ok || e.Code != errs.NotFound {
+		t.Errorf("expected NotFound, got %v", err)
+	}
+}
+
+func TestUpdateInsuranceClaim_Success(t *testing.T) {
+	svc, err := initService()
+	if err != nil {
+		t.Fatalf("initService() error = %v", err)
+	}
+
+	tenantID := uuid.New().String()
+	ctx := testContext(tenantID, uuid.New().String())
+
+	created, err := svc.CreateInsuranceClaim(ctx, &CreateInsuranceClaimRequest{
+		PatientID:         uuid.New().String(),
+		InsurancePolicyID: "POL-12345",
+		ClaimAmount:       5000.00,
+		InvoiceIDs:        []string{uuid.New().String()},
+		Notes:             "Original notes",
+	})
+	if err != nil {
+		t.Fatalf("setup error: %v", err)
+	}
+
+	newAmount := 7500.00
+	newNotes := "Updated notes"
+	updated, err := svc.UpdateInsuranceClaim(ctx, created.ID.String(), &UpdateInsuranceClaimRequest{
+		ClaimAmount: &newAmount,
+		Notes:       &newNotes,
+	})
+	if err != nil {
+		t.Fatalf("UpdateInsuranceClaim() error = %v", err)
+	}
+	if updated.ClaimAmount != RupeesToPaisa(newAmount) {
+		t.Errorf("claim_amount = %d, want %d", updated.ClaimAmount, RupeesToPaisa(newAmount))
+	}
+	if updated.Notes != newNotes {
+		t.Errorf("notes = %v, want %v", updated.Notes, newNotes)
+	}
+}
+
+func TestUpdateClaimStatus_Success(t *testing.T) {
+	svc, err := initService()
+	if err != nil {
+		t.Fatalf("initService() error = %v", err)
+	}
+
+	tenantID := uuid.New().String()
+	ctx := testContext(tenantID, uuid.New().String())
+
+	created, err := svc.CreateInsuranceClaim(ctx, &CreateInsuranceClaimRequest{
+		PatientID:         uuid.New().String(),
+		InsurancePolicyID: "POL-12345",
+		ClaimAmount:       5000.00,
+		InvoiceIDs:        []string{uuid.New().String()},
+	})
+	if err != nil {
+		t.Fatalf("setup error: %v", err)
+	}
+
+	// Draft → Submitted
+	updated, err := svc.UpdateClaimStatus(ctx, created.ID.String(), &UpdateClaimStatusRequest{
+		Status: string(ClaimStatusSubmitted),
+	})
+	if err != nil {
+		t.Fatalf("UpdateClaimStatus() error = %v", err)
+	}
+	if updated.Status != ClaimStatusSubmitted {
+		t.Errorf("status = %v, want submitted", updated.Status)
+	}
+
+	// Submitted → Under Review
+	updated, err = svc.UpdateClaimStatus(ctx, created.ID.String(), &UpdateClaimStatusRequest{
+		Status: string(ClaimStatusUnderReview),
+	})
+	if err != nil {
+		t.Fatalf("UpdateClaimStatus() error = %v", err)
+	}
+	if updated.Status != ClaimStatusUnderReview {
+		t.Errorf("status = %v, want under_review", updated.Status)
+	}
+}
+
+func TestUpdateClaimStatus_InvalidTransition(t *testing.T) {
+	svc, err := initService()
+	if err != nil {
+		t.Fatalf("initService() error = %v", err)
+	}
+
+	tenantID := uuid.New().String()
+	ctx := testContext(tenantID, uuid.New().String())
+
+	created, err := svc.CreateInsuranceClaim(ctx, &CreateInsuranceClaimRequest{
+		PatientID:         uuid.New().String(),
+		InsurancePolicyID: "POL-12345",
+		ClaimAmount:       5000.00,
+		InvoiceIDs:        []string{uuid.New().String()},
+	})
+	if err != nil {
+		t.Fatalf("setup error: %v", err)
+	}
+
+	// Draft → Approved is invalid
+	_, err = svc.UpdateClaimStatus(ctx, created.ID.String(), &UpdateClaimStatusRequest{
+		Status: string(ClaimStatusApproved),
+	})
+	if err == nil {
+		t.Fatal("expected error for invalid transition")
+	}
+	if e, ok := err.(*errs.Error); !ok || e.Code != errs.FailedPrecondition {
+		t.Errorf("expected FailedPrecondition, got %v", err)
+	}
+}
+
+func TestListInsuranceClaims_FilterByPatient(t *testing.T) {
+	svc, err := initService()
+	if err != nil {
+		t.Fatalf("initService() error = %v", err)
+	}
+
+	tenantID := uuid.New().String()
+	ctx := testContext(tenantID, uuid.New().String())
+
+	patientID := uuid.New().String()
+	_, err = svc.CreateInsuranceClaim(ctx, &CreateInsuranceClaimRequest{
+		PatientID:         patientID,
+		InsurancePolicyID: "POL-12345",
+		ClaimAmount:       5000.00,
+		InvoiceIDs:        []string{uuid.New().String()},
+	})
+	if err != nil {
+		t.Fatalf("setup error: %v", err)
+	}
+
+	// Create another claim for different patient
+	_, err = svc.CreateInsuranceClaim(ctx, &CreateInsuranceClaimRequest{
+		PatientID:         uuid.New().String(),
+		InsurancePolicyID: "POL-67890",
+		ClaimAmount:       3000.00,
+		InvoiceIDs:        []string{uuid.New().String()},
+	})
+	if err != nil {
+		t.Fatalf("setup error: %v", err)
+	}
+
+	list, err := svc.ListInsuranceClaims(ctx, &ClaimListCriteria{
+		PatientID: patientID,
+		Page:      1,
+		Limit:     20,
+	})
+	if err != nil {
+		t.Fatalf("ListInsuranceClaims() error = %v", err)
+	}
+	if list.Total != 1 {
+		t.Errorf("total = %d, want 1", list.Total)
+	}
+	if len(list.Data) != 1 {
+		t.Errorf("len(data) = %d, want 1", len(list.Data))
+	}
+}
+
+func TestListInsuranceClaims_TenantIsolation(t *testing.T) {
+	svc, err := initService()
+	if err != nil {
+		t.Fatalf("initService() error = %v", err)
+	}
+
+	tenantA := uuid.New().String()
+	ctxA := testContext(tenantA, uuid.New().String())
+
+	// Create claim in tenant A
+	_, err = svc.CreateInsuranceClaim(ctxA, &CreateInsuranceClaimRequest{
+		PatientID:         uuid.New().String(),
+		InsurancePolicyID: "POL-A",
+		ClaimAmount:       1000.00,
+		InvoiceIDs:        []string{uuid.New().String()},
+	})
+	if err != nil {
+		t.Fatalf("setup error: %v", err)
+	}
+
+	// List from tenant B should see 0 claims
+	tenantB := uuid.New().String()
+	ctxB := testContext(tenantB, uuid.New().String())
+	list, err := svc.ListInsuranceClaims(ctxB, &ClaimListCriteria{Page: 1, Limit: 20})
+	if err != nil {
+		t.Fatalf("ListInsuranceClaims() error = %v", err)
+	}
+	if list.Total != 0 {
+		t.Errorf("total = %d, want 0 (tenant isolation)", list.Total)
+	}
+}
+
+func TestUploadClaimDocument_StorageNotConfigured(t *testing.T) {
+	svc, err := initService()
+	if err != nil {
+		t.Fatalf("initService() error = %v", err)
+	}
+
+	// Force storage to nil
+	svc.storage = nil
+
+	ctx := testContext(uuid.New().String(), uuid.New().String())
+
+	_, err = svc.UploadClaimDocument(ctx, uuid.New().String(), &UploadClaimDocumentRequest{
+		FileName:     "test.pdf",
+		DocumentType: "medical_report",
+		Data:         []byte("test data"),
+	})
+	if err == nil {
+		t.Fatal("expected error when storage not configured")
+	}
+	if e, ok := err.(*errs.Error); !ok || e.Code != errs.FailedPrecondition {
+		t.Errorf("expected FailedPrecondition, got %v", err)
+	}
+}
+
+// ================== Missing-Tenant Test ==================
+
+func TestCreateInvoice_MissingTenant(t *testing.T) {
+	svc, err := initService()
+	if err != nil {
+		t.Fatalf("initService() error = %v", err)
+	}
+
+	// Context without tenant
+	ctx := context.Background()
+	ctx = bauth.WithUserContext(ctx, &bauth.UserContext{
+		UserID:   uuid.New().String(),
+		TenantID: uuid.New().String(),
+		Role:     "admin",
+	})
+
+	req := &CreateInvoiceRequest{
+		PatientID:   uuid.New().String(),
+		InvoiceDate: "2026-03-01",
+		DueDate:     "2026-03-15",
+		Items: []CreateInvoiceItemRequest{
+			{Description: "Test", Quantity: 1, UnitPrice: 100.00},
+		},
+	}
+
+	_, err = svc.CreateInvoice(ctx, req)
+	if err == nil {
+		t.Fatal("expected error for missing tenant")
+	}
+	if e, ok := err.(*errs.Error); !ok || e.Code != errs.PermissionDenied {
+		t.Errorf("expected PermissionDenied, got %v", err)
+	}
+}
