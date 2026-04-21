@@ -39,6 +39,9 @@ var (
 
 	// ErrReplayDetected is returned when a token replay is detected.
 	ErrReplayDetected = errors.New("token replay detected")
+
+	// ErrAccountInactive is returned when a user's account has been revoked, suspended, or deactivated.
+	ErrAccountInactive = errors.New("account access revoked")
 )
 
 // AuthError represents an authentication error with HTTP status code and safe message.

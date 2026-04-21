@@ -26,6 +26,16 @@ const (
 	contextKeyTenantID      testContextKey = "tenant-id"
 )
 
+// mockProfileQueryer is a test double for profile status lookups.
+type mockProfileQueryer struct {
+	status string
+	err    error
+}
+
+func (m *mockProfileQueryer) GetProfileStatus(ctx context.Context, userID string) (string, error) {
+	return m.status, m.err
+}
+
 func extractBearerToken(authHeader string) (string, error) {
 	parts := strings.Fields(authHeader)
 	if len(parts) != 2 || !strings.EqualFold(parts[0], "bearer") || parts[1] == "" {
@@ -852,5 +862,204 @@ func TestHealthCheck(t *testing.T) {
 
 	if body.Checks["jwt_verifier"] == "" {
 		t.Error("expected jwt_verifier check to be present")
+	}
+}
+
+// generateTestHMACToken creates an HMAC-signed JWT for testing EncoreAuthHandler.
+func generateTestHMACToken(secret string, claims jwt.MapClaims) (string, error) {
+	token := jwt.NewWithClaims(jwt.SigningMethodHS256, claims)
+	return token.SignedString([]byte(secret))
+}
+
+func TestEncoreAuthHandler_ActiveUser(t *testing.T) {
+	secret := "test-secret-123"
+	t.Setenv("SUPABASE_JWT_SECRET", secret)
+
+	token, err := generateTestHMACToken(secret, jwt.MapClaims{
+		"sub":         "user-active",
+		"iss":         "https://test.supabase.co",
+		"aud":         "test-audience",
+		"exp":         time.Now().Add(1 * time.Hour).Unix(),
+		"iat":         time.Now().Unix(),
+		"email":       "active@example.com",
+		"role":        "admin",
+		"tenant_id":   "tenant-123",
+		"x-user-id":   "user-active",
+		"x-tenant-id": "tenant-123",
+		"x-role":      "admin",
+	})
+	if err != nil {
+		t.Fatalf("failed to generate token: %v", err)
+	}
+
+	// Inject mock queryer that returns active status
+	oldQueryer := defaultQueryer
+	defaultQueryer = &mockProfileQueryer{status: "active"}
+	defer func() { defaultQueryer = oldQueryer }()
+
+	uid, uc, err := EncoreAuthHandler(context.Background(), token)
+	if err != nil {
+		t.Fatalf("EncoreAuthHandler() error = %v, want nil", err)
+	}
+	if uid != "user-active" {
+		t.Errorf("uid = %v, want %v", uid, "user-active")
+	}
+	if uc.Status != "active" {
+		t.Errorf("uc.Status = %v, want %v", uc.Status, "active")
+	}
+}
+
+func TestEncoreAuthHandler_RevokedUser(t *testing.T) {
+	secret := "test-secret-123"
+	t.Setenv("SUPABASE_JWT_SECRET", secret)
+
+	token, err := generateTestHMACToken(secret, jwt.MapClaims{
+		"sub":         "user-revoked",
+		"iss":         "https://test.supabase.co",
+		"aud":         "test-audience",
+		"exp":         time.Now().Add(1 * time.Hour).Unix(),
+		"iat":         time.Now().Unix(),
+		"email":       "revoked@example.com",
+		"role":        "admin",
+		"tenant_id":   "tenant-123",
+		"x-user-id":   "user-revoked",
+		"x-tenant-id": "tenant-123",
+		"x-role":      "admin",
+	})
+	if err != nil {
+		t.Fatalf("failed to generate token: %v", err)
+	}
+
+	oldQueryer := defaultQueryer
+	defaultQueryer = &mockProfileQueryer{status: "revoked"}
+	defer func() { defaultQueryer = oldQueryer }()
+
+	_, _, err = EncoreAuthHandler(context.Background(), token)
+	if err == nil {
+		t.Fatal("EncoreAuthHandler() error = nil, want error")
+	}
+
+	authErr, ok := err.(*AuthError)
+	if !ok {
+		t.Fatalf("error type = %T, want *AuthError", err)
+	}
+	if authErr.StatusCode != http.StatusForbidden {
+		t.Errorf("StatusCode = %d, want %d", authErr.StatusCode, http.StatusForbidden)
+	}
+}
+
+func TestEncoreAuthHandler_SuspendedUser(t *testing.T) {
+	secret := "test-secret-123"
+	t.Setenv("SUPABASE_JWT_SECRET", secret)
+
+	token, err := generateTestHMACToken(secret, jwt.MapClaims{
+		"sub":         "user-suspended",
+		"iss":         "https://test.supabase.co",
+		"aud":         "test-audience",
+		"exp":         time.Now().Add(1 * time.Hour).Unix(),
+		"iat":         time.Now().Unix(),
+		"email":       "suspended@example.com",
+		"role":        "provider",
+		"tenant_id":   "tenant-123",
+		"x-user-id":   "user-suspended",
+		"x-tenant-id": "tenant-123",
+		"x-role":      "provider",
+	})
+	if err != nil {
+		t.Fatalf("failed to generate token: %v", err)
+	}
+
+	oldQueryer := defaultQueryer
+	defaultQueryer = &mockProfileQueryer{status: "suspended"}
+	defer func() { defaultQueryer = oldQueryer }()
+
+	_, _, err = EncoreAuthHandler(context.Background(), token)
+	if err == nil {
+		t.Fatal("EncoreAuthHandler() error = nil, want error")
+	}
+
+	authErr, ok := err.(*AuthError)
+	if !ok {
+		t.Fatalf("error type = %T, want *AuthError", err)
+	}
+	if authErr.StatusCode != http.StatusForbidden {
+		t.Errorf("StatusCode = %d, want %d", authErr.StatusCode, http.StatusForbidden)
+	}
+}
+
+func TestEncoreAuthHandler_InactiveUser(t *testing.T) {
+	secret := "test-secret-123"
+	t.Setenv("SUPABASE_JWT_SECRET", secret)
+
+	token, err := generateTestHMACToken(secret, jwt.MapClaims{
+		"sub":         "user-inactive",
+		"iss":         "https://test.supabase.co",
+		"aud":         "test-audience",
+		"exp":         time.Now().Add(1 * time.Hour).Unix(),
+		"iat":         time.Now().Unix(),
+		"email":       "inactive@example.com",
+		"role":        "staff",
+		"tenant_id":   "tenant-123",
+		"x-user-id":   "user-inactive",
+		"x-tenant-id": "tenant-123",
+		"x-role":      "staff",
+	})
+	if err != nil {
+		t.Fatalf("failed to generate token: %v", err)
+	}
+
+	oldQueryer := defaultQueryer
+	defaultQueryer = &mockProfileQueryer{status: "inactive"}
+	defer func() { defaultQueryer = oldQueryer }()
+
+	_, _, err = EncoreAuthHandler(context.Background(), token)
+	if err == nil {
+		t.Fatal("EncoreAuthHandler() error = nil, want error")
+	}
+
+	authErr, ok := err.(*AuthError)
+	if !ok {
+		t.Fatalf("error type = %T, want *AuthError", err)
+	}
+	if authErr.StatusCode != http.StatusForbidden {
+		t.Errorf("StatusCode = %d, want %d", authErr.StatusCode, http.StatusForbidden)
+	}
+}
+
+func TestEncoreAuthHandler_DBErrorFallback(t *testing.T) {
+	secret := "test-secret-123"
+	t.Setenv("SUPABASE_JWT_SECRET", secret)
+
+	token, err := generateTestHMACToken(secret, jwt.MapClaims{
+		"sub":         "user-dberror",
+		"iss":         "https://test.supabase.co",
+		"aud":         "test-audience",
+		"exp":         time.Now().Add(1 * time.Hour).Unix(),
+		"iat":         time.Now().Unix(),
+		"email":       "dberror@example.com",
+		"role":        "admin",
+		"tenant_id":   "tenant-123",
+		"x-user-id":   "user-dberror",
+		"x-tenant-id": "tenant-123",
+		"x-role":      "admin",
+	})
+	if err != nil {
+		t.Fatalf("failed to generate token: %v", err)
+	}
+
+	oldQueryer := defaultQueryer
+	defaultQueryer = &mockProfileQueryer{status: "", err: errors.New("db connection failed")}
+	defer func() { defaultQueryer = oldQueryer }()
+
+	// On DB error, the handler falls back to "active" to avoid locking everyone out
+	uid, uc, err := EncoreAuthHandler(context.Background(), token)
+	if err != nil {
+		t.Fatalf("EncoreAuthHandler() error = %v, want nil (fallback on DB error)", err)
+	}
+	if uid != "user-dberror" {
+		t.Errorf("uid = %v, want %v", uid, "user-dberror")
+	}
+	if uc.Status != "active" {
+		t.Errorf("uc.Status = %v, want %v (fallback)", uc.Status, "active")
 	}
 }

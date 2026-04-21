@@ -17,8 +17,9 @@ const loginSchema = v.object({
   password: v.pipe(v.string(), v.minLength(6, "Password must be at least 6 characters")),
 });
 
-interface SuperAdminProfile {
+interface LoginProfile {
   is_super_admin: boolean | null;
+  status: string | null;
 }
 
 export const Route = createLazyFileRoute("/_auth/login")({
@@ -64,11 +65,19 @@ function LoginPage() {
 
         const { data } = await supabase
           .from("profiles")
-          .select("is_super_admin")
+          .select("is_super_admin, status")
           .eq("id", activeUser.id)
           .single();
 
-        const profile = data as SuperAdminProfile | null;
+        const profile = data as LoginProfile | null;
+
+        // Block revoked/suspended/inactive users at login
+        const blockedStatuses = ["revoked", "suspended", "inactive"];
+        if (profile?.status && blockedStatuses.includes(profile.status)) {
+          await supabase.auth.signOut();
+          throw new Error("Account access revoked. Contact your administrator.");
+        }
+
         const destination = getAuthenticatedHomePath({
           isSuperAdmin: profile?.is_super_admin === true,
         });

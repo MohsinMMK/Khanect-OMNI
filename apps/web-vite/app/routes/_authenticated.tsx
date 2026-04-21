@@ -44,6 +44,13 @@ export const Route = createFileRoute("/_authenticated")({
       throw redirect({ to: "/login" });
     }
 
+    // Check for revoked/suspended/inactive accounts
+    const blockedStatuses = ["revoked", "suspended", "inactive"];
+    if (session.profile?.status && blockedStatuses.includes(session.profile.status)) {
+      console.log("[auth] _authenticated Account inactive, redirecting:", session.profile.status);
+      throw redirect({ to: "/account-inactive", search: { reason: session.profile.status } });
+    }
+
     console.log("[auth] _authenticated Session valid, allowing access");
     return { session };
   },

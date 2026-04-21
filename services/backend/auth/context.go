@@ -15,6 +15,7 @@ type UserContext struct {
 	Role        string
 	Email       string
 	IsEmergency bool
+	Status      string // "active", "revoked", "suspended", "inactive"
 }
 
 // contextKey is used for storing user context in request context.
@@ -69,4 +70,12 @@ func (uc *UserContext) RequireRole(roles ...string) error {
 // UID implements encore.dev/beta/auth.UIDer interface.
 func (uc *UserContext) UID() auth.UID {
 	return auth.UID(uc.UserID)
+}
+
+// GetTenantID returns the tenant ID for middleware integration.
+func (uc *UserContext) GetTenantID() string {
+	if uc == nil {
+		return ""
+	}
+	return uc.TenantID
 }

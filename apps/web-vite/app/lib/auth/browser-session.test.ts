@@ -94,6 +94,7 @@ describe("getBrowserTenantSession", () => {
         fullName: undefined,
         role: "admin",
         isSuperAdmin: false,
+        status: "active",
       },
     });
   });

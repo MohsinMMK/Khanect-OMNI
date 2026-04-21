@@ -7,6 +7,7 @@ interface ProfileRow {
   tenant_id: string | null;
   role: string | null;
   is_super_admin: boolean | null;
+  status: string | null;
 }
 
 interface TenantRow {
@@ -59,7 +60,7 @@ export async function getBrowserTenantSession(): Promise<TenantSession | null> {
 
     const { data: profileData, error: profileError } = await supabase
       .from("profiles")
-      .select("tenant_id, role, is_super_admin")
+      .select("tenant_id, role, is_super_admin, status")
       .eq("id", user.id)
       .single();
 
@@ -69,7 +70,13 @@ export async function getBrowserTenantSession(): Promise<TenantSession | null> {
     }
 
     const profile = profileData as ProfileRow;
-    console.log("[auth] Profile found:", { tenant_id: profile.tenant_id, role: profile.role });
+    console.log("[auth] Profile found:", { tenant_id: profile.tenant_id, role: profile.role, status: profile.status });
+
+    const blockedStatuses = ["revoked", "suspended", "inactive"];
+    if (profile.status && blockedStatuses.includes(profile.status)) {
+      console.error("[auth] Account access revoked, status:", profile.status);
+      return null;
+    }
 
     if (!profile.tenant_id) {
       console.error("[auth] Profile has no tenant_id");
@@ -105,6 +112,7 @@ export async function getBrowserTenantSession(): Promise<TenantSession | null> {
         fullName: undefined,
         role: effectiveRole,
         isSuperAdmin: profile.is_super_admin ?? false,
+        status: profile.status ?? "active",
       },
     };
 

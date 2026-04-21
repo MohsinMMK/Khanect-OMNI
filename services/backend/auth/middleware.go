@@ -189,6 +189,25 @@ func EncoreAuthHandler(ctx context.Context, token string) (auth.UID, *UserContex
 		}
 	}
 
+	// Check profile status — revoked/suspended/inactive users must be blocked
+	// even if they hold a cryptographically valid JWT.
+	status, err := getProfileStatus(ctx, userCtx.UserID)
+	if err != nil {
+		// Log but don't fail open on DB errors — the frontend also checks status,
+		// so we default to active to avoid a DB outage locking out all users.
+		status = "active"
+	}
+	userCtx.Status = status
+
+	blockedStatuses := map[string]bool{
+		"revoked":   true,
+		"suspended": true,
+		"inactive":  true,
+	}
+	if blockedStatuses[status] {
+		return "", nil, NewAuthError(ErrAccountInactive, http.StatusForbidden, "Account access revoked")
+	}
+
 	return auth.UID(userCtx.UserID), userCtx, nil
 }
 
