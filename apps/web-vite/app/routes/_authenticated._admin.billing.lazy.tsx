@@ -1,8 +1,9 @@
 import { createLazyFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Alert, AlertDescription } from "@khanect/ui";
+import { Alert, AlertDescription, Button } from "@khanect/ui";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@khanect/ui";
+import { Plus } from "@/components/icons/phosphor";
 import { StatsCards } from "../components/billing/StatsCards";
 import { BillingTable } from "../components/billing/BillingTable";
 import { PaymentSheet } from "../components/billing/PaymentSheet";
@@ -14,6 +15,15 @@ import {
   paymentLedgerQueryOptions,
 } from "../lib/server-fns/billing";
 import { PaymentLedgerTable } from "../components/billing/PaymentLedgerTable";
+import { ClaimsTable } from "../components/claims/ClaimsTable";
+import { CreateClaimSheet } from "../components/claims/CreateClaimSheet";
+import { ClaimDetailSheet } from "../components/claims/ClaimDetailSheet";
+import {
+  claimsListQueryOptions,
+  claimKeys,
+} from "../lib/server-fns/claims";
+import type { InsuranceClaim } from "@khanect/data-layer";
+import { createWebRuntime } from "../lib/data-layer/runtime";
 
 export const Route = createLazyFileRoute("/_authenticated/_admin/billing")({
   component: BillingPage,
@@ -28,6 +38,7 @@ function BillingPage() {
 
   const [selectedInvoice, setSelectedInvoice] = useState<Invoice | null>(null);
   const [isPaymentSheetOpen, setIsPaymentSheetOpen] = useState(false);
+  const [activeTab, setActiveTab] = useState("bills");
 
   const handlePaymentClick = (invoice: Invoice) => {
     setSelectedInvoice(invoice);
@@ -94,13 +105,16 @@ function BillingPage() {
       />
 
       {/* Tabs */}
-      <Tabs defaultValue="bills" className="w-full">
+      <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
         <TabsList className="w-full sm:w-auto">
           <TabsTrigger value="bills" className="flex-1 sm:flex-none">
             Bill
           </TabsTrigger>
           <TabsTrigger value="payments" className="flex-1 sm:flex-none">
             Payment Received
+          </TabsTrigger>
+          <TabsTrigger value="claims" className="flex-1 sm:flex-none">
+            Claims
           </TabsTrigger>
         </TabsList>
 
@@ -114,6 +128,10 @@ function BillingPage() {
 
         <TabsContent value="payments" className="mt-6">
           <PaymentLedgerTab />
+        </TabsContent>
+
+        <TabsContent value="claims" className="mt-6">
+          <ClaimsTab />
         </TabsContent>
       </Tabs>
 
@@ -160,5 +178,68 @@ function PaymentLedgerTab() {
       isLoading={isLoading}
       onExport={handleExport}
     />
+  );
+}
+
+function ClaimsTab() {
+  const runtime = createWebRuntime();
+  const { data, isLoading, error } = useQuery({
+    ...claimsListQueryOptions(),
+    enabled: typeof window !== "undefined",
+  });
+  const queryClient = useQueryClient();
+  const [createOpen, setCreateOpen] = useState(false);
+  const [selectedClaim, setSelectedClaim] = useState<InsuranceClaim | null>(null);
+  const [detailOpen, setDetailOpen] = useState(false);
+
+  const handleViewClaim = (claim: InsuranceClaim) => {
+    setSelectedClaim(claim);
+    setDetailOpen(true);
+  };
+
+  const handleClaimUpdated = () => {
+    queryClient.invalidateQueries({ queryKey: claimKeys.all });
+  };
+
+  return (
+    <div className="flex flex-col gap-4">
+      <div className="flex justify-end">
+        <Button size="sm" onClick={() => setCreateOpen(true)}>
+          <Plus className="mr-1.5 size-4" />
+          New Claim
+        </Button>
+      </div>
+
+      {error && (
+        <Alert variant="destructive">
+          <AlertDescription>Failed to load claims. Please try again.</AlertDescription>
+        </Alert>
+      )}
+
+      <ClaimsTable
+        claims={data?.data || []}
+        isLoading={isLoading}
+        onViewClaim={handleViewClaim}
+      />
+
+      <CreateClaimSheet
+        open={createOpen}
+        onOpenChange={(open) => {
+          setCreateOpen(open);
+          if (!open) handleClaimUpdated();
+        }}
+        runtime={runtime}
+      />
+
+      <ClaimDetailSheet
+        claim={selectedClaim}
+        open={detailOpen}
+        onOpenChange={(open) => {
+          setDetailOpen(open);
+          if (!open) handleClaimUpdated();
+        }}
+        runtime={runtime}
+      />
+    </div>
   );
 }
