@@ -111,13 +111,53 @@ jobs:
         run: |
           pnpm exec nx run-many -t typecheck --all --exclude=backend --parallel=2
 
-      - name: Test
+      - name: Test (packages only — web-vite sharded separately)
         run: |
-          pnpm exec nx run-many -t test --all --exclude=backend --parallel=2
+          pnpm exec nx run-many -t test --all --exclude=backend,web-vite --parallel=2
 
       - name: Build
         run: |
           pnpm exec nx run-many -t build --all --exclude=backend --parallel=2
+
+  test-web-vite:
+    name: Web tests (shard ${{ matrix.shard }}/4)
+    runs-on: self-hosted
+    needs: changes
+    if: ${{ needs.changes.outputs.typescript == 'true' }}
+    strategy:
+      matrix:
+        shard: [1, 2, 3, 4]
+    env:
+      VITEST_SHARD: ${{ matrix.shard }}
+      VITEST_SHARD_TOTAL: 4
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 25
+
+      - name: Configure pnpm store
+        run: |
+          pnpm config set store-dir ${{ env.PNPM_STORE_DIR }}
+          pnpm config set prefer-offline true
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile --prefer-offline
+
+      - name: Build shared packages
+        run: |
+          pnpm --filter @khanect/shared run build &
+          pnpm --filter @khanect/api-client run build &
+          wait
+
+      - name: Test web-vite
+        run: |
+          pnpm exec nx run @khanect/web-vite test:run
 
   backend:
     name: Backend (Encore)

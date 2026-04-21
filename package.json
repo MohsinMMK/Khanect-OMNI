@@ -26,6 +26,7 @@
     "test": "vp test",
     "test:web-vite:vp": "vp run -r --filter @khanect/web-vite test:run",
     "test:run": "vp test --run",
+    "test:changed": "vp test --run --changed",
     "test:coverage": "vp test --run --coverage",
     "check": "vp run -r check"
   },
