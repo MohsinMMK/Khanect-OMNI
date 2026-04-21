@@ -6,13 +6,10 @@
  * domain-scoped tenant relations (billing, staff, document, etc.).
  *
  * LOCAL EXECUTION:
- *   This script depends on @supabase/supabase-js which is installed in
- *   apps/web-vite/. Run from that package directory:
- *
- *     cd apps/web-vite
- *     node ../../scripts/openfga/sync-tuples.mjs --dry-run
- *     node ../../scripts/openfga/sync-tuples.mjs --apply
- *     node ../../scripts/openfga/sync-tuples.mjs --verify --strict
+ *   pnpm add -Dw @supabase/supabase-js   # install once at root
+ *   node scripts/openfga/sync-tuples.mjs --dry-run
+ *   node scripts/openfga/sync-tuples.mjs --apply
+ *   node scripts/openfga/sync-tuples.mjs --verify --strict
  *
  *   Required env vars:
  *     OPENFGA_API_URL, OPENFGA_STORE_ID, OPENFGA_AUTHORIZATION_MODEL_ID
