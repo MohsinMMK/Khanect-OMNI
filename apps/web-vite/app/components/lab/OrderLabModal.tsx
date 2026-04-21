@@ -3,7 +3,7 @@
  */
 
 import { useState } from "react";
-import { useMutation, useSuspenseQuery } from "@tanstack/react-query";
+import { useMutation } from "@tanstack/react-query";
 import {
   Dialog,
   DialogContent,
@@ -19,7 +19,10 @@ import { Textarea } from "@khanect/ui";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@khanect/ui";
 import { Alert, AlertDescription } from "@khanect/ui";
 import { Drop, WarningCircle } from "@/components/icons/phosphor";
-import { labPanelsQueryOptions } from "@/lib/server-fns/lab";
+import {
+  useLabPanelsQuery,
+  type DataLayerRuntime,
+} from "@khanect/data-layer";
 import { createLabOrderServerFn } from "@/lib/server-fns/lab";
 import type { CreateLabOrderInput } from "@khanect/data-layer";
 
@@ -31,6 +34,7 @@ interface OrderLabModalProps {
   wardId?: string;
   wardName?: string;
   bedName?: string;
+  runtime: DataLayerRuntime;
 }
 
 export function OrderLabModal({
@@ -41,8 +45,9 @@ export function OrderLabModal({
   wardId,
   wardName,
   bedName,
+  runtime,
 }: OrderLabModalProps) {
-  const { data: panelsData } = useSuspenseQuery(labPanelsQueryOptions);
+  const { data: panelsData } = useLabPanelsQuery(runtime);
 
   const [panelId, setPanelId] = useState<string>("");
   const [panelName, setPanelName] = useState<string>("");

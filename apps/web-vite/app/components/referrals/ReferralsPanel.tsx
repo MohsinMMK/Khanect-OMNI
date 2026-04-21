@@ -1,20 +1,25 @@
-/**
- * Referrals Panel — incoming/outgoing referral lists with actions.
- */
+"use client";
 
 import { useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@khanect/ui";
 import { Badge } from "@khanect/ui";
 import { Button } from "@khanect/ui";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@khanect/ui";
-import { useReferrals, useUpdateReferralStatus, type DataLayerRuntime } from "@khanect/data-layer";
+import {
+  useReferrals,
+  useUpdateReferralStatus,
+  type DataLayerRuntime,
+  type ReferralDetail,
+} from "@khanect/data-layer";
 import {
   CheckCircle,
   XCircle,
   Clock,
   Building,
   User,
+  Eye,
 } from "@/components/icons/phosphor";
+import { ReferralDetailSheet } from "./ReferralDetailSheet";
 
 function StatusBadge({ status }: { status: string }) {
   switch (status) {
@@ -49,9 +54,10 @@ function PriorityBadge({ priority }: { priority: string }) {
 interface ReferralListProps {
   direction: "sent" | "received";
   runtime: DataLayerRuntime;
+  onViewDetail: (referral: ReferralDetail) => void;
 }
 
-function ReferralList({ direction, runtime }: ReferralListProps) {
+function ReferralList({ direction, runtime, onViewDetail }: ReferralListProps) {
   const { data } = useReferrals(runtime, direction);
   const updateMutation = useUpdateReferralStatus(runtime);
   const [actingId, setActingId] = useState<string | null>(null);
@@ -86,40 +92,52 @@ function ReferralList({ direction, runtime }: ReferralListProps) {
           <div className="min-w-0 flex-1">
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2">
-                <span className="text-sm font-medium">Patient: {r.patient_id.slice(0, 8)}</span>
+                <span className="text-sm font-medium">{r.patient_name}</span>
                 <PriorityBadge priority={r.priority} />
               </div>
               <StatusBadge status={r.status} />
             </div>
-            <p className="mt-0.5 text-xs text-muted-foreground">{r.reason}</p>
+            <p className="mt-0.5 text-xs text-muted-foreground line-clamp-1">{r.reason}</p>
             <div className="mt-1.5 flex items-center gap-1 text-xs text-muted-foreground">
               <Building className="size-3" />
-              {direction === "sent" ? "To:" : "From:"} {r.patient_id.slice(0, 8)}
+              {direction === "sent" ? "To:" : "From:"}{" "}
+              {direction === "sent" ? r.to_hospital_name : r.from_hospital_name}
             </div>
-            {direction === "received" && r.status === "pending" && (
-              <div className="mt-2 flex gap-2">
-                <Button
-                  size="sm"
-                  variant="outline"
-                  className="h-7 text-xs"
-                  onClick={() => handleStatus(r.id, "accepted")}
-                  disabled={actingId === r.id}
-                >
-                  <CheckCircle className="mr-1 size-3" />
-                  Accept
-                </Button>
-                <Button
-                  size="sm"
-                  variant="outline"
-                  className="h-7 text-xs text-destructive"
-                  onClick={() => handleStatus(r.id, "rejected")}
-                  disabled={actingId === r.id}
-                >
-                  <XCircle className="mr-1 size-3" />
-                  Reject
-                </Button>
-              </div>
-            )}
+            <div className="mt-2 flex items-center gap-2">
+              <Button
+                size="sm"
+                variant="ghost"
+                className="h-7 text-xs"
+                onClick={() => onViewDetail(r)}
+              >
+                <Eye className="mr-1 size-3" />
+                View
+              </Button>
+              {direction === "received" && r.status === "pending" && (
+                <>
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    className="h-7 text-xs"
+                    onClick={() => handleStatus(r.id, "accepted")}
+                    disabled={actingId === r.id}
+                  >
+                    <CheckCircle className="mr-1 size-3" />
+                    Accept
+                  </Button>
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    className="h-7 text-xs text-destructive"
+                    onClick={() => handleStatus(r.id, "rejected")}
+                    disabled={actingId === r.id}
+                  >
+                    <XCircle className="mr-1 size-3" />
+                    Reject
+                  </Button>
+                </>
+              )}
+            </div>
           </div>
         </div>
       ))}
@@ -128,6 +146,16 @@ function ReferralList({ direction, runtime }: ReferralListProps) {
 }
 
 export function ReferralsPanel({ runtime }: { runtime: DataLayerRuntime }) {
+  const [selectedReferral, setSelectedReferral] = useState<ReferralDetail | null>(null);
+  const [detailOpen, setDetailOpen] = useState(false);
+  const [detailDirection, setDetailDirection] = useState<"sent" | "received">("sent");
+
+  function handleViewDetail(referral: ReferralDetail, direction: "sent" | "received") {
+    setSelectedReferral(referral);
+    setDetailDirection(direction);
+    setDetailOpen(true);
+  }
+
   return (
     <Card>
       <CardHeader>
@@ -140,12 +168,30 @@ export function ReferralsPanel({ runtime }: { runtime: DataLayerRuntime }) {
             <TabsTrigger value="outgoing">Outgoing</TabsTrigger>
           </TabsList>
           <TabsContent value="incoming" className="mt-3">
-            <ReferralList direction="received" runtime={runtime} />
+            <ReferralList
+              direction="received"
+              runtime={runtime}
+              onViewDetail={(r) => handleViewDetail(r, "received")}
+            />
           </TabsContent>
           <TabsContent value="outgoing" className="mt-3">
-            <ReferralList direction="sent" runtime={runtime} />
+            <ReferralList
+              direction="sent"
+              runtime={runtime}
+              onViewDetail={(r) => handleViewDetail(r, "sent")}
+            />
           </TabsContent>
         </Tabs>
+
+        {selectedReferral && (
+          <ReferralDetailSheet
+            referral={selectedReferral}
+            open={detailOpen}
+            onOpenChange={setDetailOpen}
+            runtime={runtime}
+            direction={detailDirection}
+          />
+        )}
       </CardContent>
     </Card>
   );

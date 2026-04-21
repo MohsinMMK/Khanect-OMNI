@@ -13,7 +13,7 @@ import { Drop, Flask, ArrowRight, Plus } from "@/components/icons/phosphor";
 import { fulfillmentQueueQueryOptions } from "@/lib/server-fns/fulfillment";
 import { OrderLabModal } from "./OrderLabModal";
 import { LabResultsModal } from "./LabResultsModal";
-import type { FulfillmentQueueItem } from "@khanect/data-layer";
+import type { FulfillmentQueueItem, DataLayerRuntime } from "@khanect/data-layer";
 
 function timeAgo(isoStr: string): string {
   const diff = Date.now() - new Date(isoStr).getTime();
@@ -54,9 +54,10 @@ function PriorityBadge({ priority }: { priority: FulfillmentQueueItem["priority"
 interface LabOrdersPanelProps {
   patientId?: string;
   patientName?: string;
+  runtime: DataLayerRuntime;
 }
 
-export function LabOrdersPanel({ patientId, patientName }: LabOrdersPanelProps) {
+export function LabOrdersPanel({ patientId, patientName, runtime }: LabOrdersPanelProps) {
   const { data: queueData } = useSuspenseQuery(fulfillmentQueueQueryOptions());
   const labItems =
     queueData?.items.filter((item) => item.type === "lab" || item.type === "diagnostic") || [];
@@ -159,6 +160,7 @@ export function LabOrdersPanel({ patientId, patientName }: LabOrdersPanelProps) 
           onClose={() => setOrderModalOpen(false)}
           patientId={patientId}
           patientName={patientName}
+          runtime={runtime}
         />
       )}
 
@@ -170,6 +172,7 @@ export function LabOrdersPanel({ patientId, patientName }: LabOrdersPanelProps) 
           patientId={(selectedItem as any).patient_id || patientId || ""}
           panelName={(selectedItem as any).panel_name || selectedItem.description || "Lab Order"}
           status={selectedItem.status}
+          runtime={runtime}
         />
       )}
     </>

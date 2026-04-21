@@ -3,7 +3,7 @@
  */
 
 import { useState } from "react";
-import { useMutation, useSuspenseQuery } from "@tanstack/react-query";
+import { useMutation } from "@tanstack/react-query";
 import {
   Dialog,
   DialogContent,
@@ -20,7 +20,10 @@ import { Badge } from "@khanect/ui";
 import { Separator } from "@khanect/ui";
 import { Alert, AlertDescription } from "@khanect/ui";
 import { Drop, CheckCircle, WarningCircle, Flask } from "@/components/icons/phosphor";
-import { patientLabResultsQueryOptions } from "@/lib/server-fns/lab";
+import {
+  usePatientLabResultsQuery,
+  type DataLayerRuntime,
+} from "@khanect/data-layer";
 import { enterLabResultServerFn, approveLabResultsServerFn } from "@/lib/server-fns/lab";
 import type { LabResult } from "@khanect/data-layer";
 
@@ -31,6 +34,7 @@ interface LabResultsModalProps {
   patientId: string;
   panelName: string;
   status: string;
+  runtime: DataLayerRuntime;
 }
 
 export function LabResultsModal({
@@ -40,11 +44,12 @@ export function LabResultsModal({
   patientId,
   panelName,
   status,
+  runtime,
 }: LabResultsModalProps) {
 
 
   // In a real implementation, we'd fetch order results. For now, use patient results as proxy
-  const { data: patientResults } = useSuspenseQuery(patientLabResultsQueryOptions({ patientId }));
+  const { data: patientResults } = usePatientLabResultsQuery(runtime, patientId);
 
   // Find the order in patient results
   const order = patientResults?.orders.find((o) => o.fulfillment_item_id === fulfillmentItemId);
