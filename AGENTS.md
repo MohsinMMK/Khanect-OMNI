@@ -32,7 +32,7 @@ cd services/backend && encore run
 pnpm nx run-many -t lint,typecheck,test,build --all
 pnpm --filter @khanect/web-vite run test:run
 pnpm run preflight:release
-cd services/backend && go test ./...
+./scripts/test-backend.sh
 encore check --tests
 
 # VP CLI (run from apps/web-vite/)
@@ -228,7 +228,7 @@ pnpm nx run-many -t lint,typecheck,test,build --all
 - ✅ **Billing:** Summary UI, payment ledger, scheduled reports, `.xlsx` export.
 - ✅ **Mobile clinical workspace:** Vitals, notes, diagnoses, MAR on staff mobile.
 - ✅ **Root test suite fix:** Standardized all packages on `vp test --run`; installed `jsdom` for `@khanect/ui`; added `--passWithNoTests` for packages without test files. Full `pnpm nx run-many -t test --all` green (8 projects).
-- ✅ **Sprint B — Backend Coverage:** 66 new integration tests across auth middleware, patients, appointments, billing, inpatient. `encore test ./...` fully green.
+- ✅ **Sprint B — Backend Coverage:** 66 new integration tests across auth middleware, patients, appointments, billing, inpatient. `encore test` fully green.
 - ✅ **Revoked user gates:** Backend `EncoreAuthHandler` blocks revoked/suspended/inactive users (403). Frontend login (`client + server`) checks profile status and rejects blocked users. Authenticated layout redirects inactive users to `/account-inactive`. `tenantFunctionMiddleware` and `validateJwtAndGetContext` enforce status checks.
 - ✅ **v0.4 — Insurance Claims:** Full data-layer contracts, hooks, query-options, runtime integration, 6 server functions (list, get, create, update, updateStatus, uploadDocument), UI components (ClaimsTable, ClaimStatusBadge, CreateClaimSheet, ClaimDetailSheet, ClaimFilters), route integration in billing page with "Claims" tab.
 - ✅ **v0.4 — Lab/Radiology:** `LabResultsTab` with grouped orders, `NewLabOrderDialog` for creating lab orders, integrated into `PatientWorkspace` (tab + quick actions + command palette). Fixed `getOrderResults` runtime bug and added `getLabOrderResultsServerFn` with direct Supabase query.

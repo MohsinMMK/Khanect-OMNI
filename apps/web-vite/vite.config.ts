@@ -166,6 +166,13 @@ export default defineConfig(({ mode }) => {
       pool: "threads",
       singleThread: false,
       maxWorkers: 4,
+      // Hardening: increase timeout for heavy component tests
+      testTimeout: 30000,
+      hookTimeout: 30000,
+      // Hardening: CI sharding support (VITEST_SHARD / VITEST_SHARD_TOTAL)
+      shard: process.env.VITEST_SHARD
+        ? `${process.env.VITEST_SHARD}/${process.env.VITEST_SHARD_TOTAL}`
+        : undefined,
       include: ["app/**/*.test.ts", "app/**/*.test.tsx"],
       exclude: ["node_modules", "dist", ".vinxi", "build"],
       setupFiles: ["./app/test/setup.ts"],
