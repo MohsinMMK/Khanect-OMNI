@@ -71,7 +71,31 @@ export type AuthorizationAction =
   | "statistics.read";
 
 export interface AuthorizationResource {
-  type: "user" | "tenant" | "patient" | "appointment";
+  type:
+    | "user"
+    | "tenant"
+    | "patient"
+    | "appointment"
+    | "billing"
+    | "dashboard"
+    | "staff"
+    | "document"
+    | "schedule"
+    | "settings"
+    | "platform"
+    | "compliance"
+    | "facilities"
+    | "ward"
+    | "lab"
+    | "fulfillment"
+    | "livekit"
+    | "task"
+    | "alert"
+    | "engagement"
+    | "ai"
+    | "referrals"
+    | "statistics"
+    | "inpatient";
   id: string;
 }
 

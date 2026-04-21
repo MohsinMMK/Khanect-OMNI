@@ -108,64 +108,117 @@ export function buildCheckTuple(action: AuthorizationAction, input: Authorizatio
         object: tenant,
       };
 
-    // Billing & financial → tenant-scoped until FGA model expanded
+    // Billing & financial
     case "billing.read":
+      return { user, relation: "can_read", object: `billing:${input.tenantId}` };
     case "billing.write":
+      return { user, relation: "can_write", object: `billing:${input.tenantId}` };
+
     // Dashboard & analytics
     case "dashboard.read":
+      return { user, relation: "can_read", object: `dashboard:${input.tenantId}` };
     case "dashboard.write":
+      return { user, relation: "can_write", object: `dashboard:${input.tenantId}` };
+
     // Staff management
     case "staff.read":
+      return { user, relation: "can_read", object: `staff:${input.tenantId}` };
     case "staff.write":
+      return { user, relation: "can_write", object: `staff:${input.tenantId}` };
+
     // Documents
     case "document.read":
+      return { user, relation: "can_read", object: `document:${input.tenantId}` };
     case "document.write":
+      return { user, relation: "can_write", object: `document:${input.tenantId}` };
+
     // Schedule
     case "schedule.read":
+      return { user, relation: "can_read", object: `schedule:${input.tenantId}` };
     case "schedule.write":
+      return { user, relation: "can_write", object: `schedule:${input.tenantId}` };
+
     // Settings & platform
     case "settings.read":
+      return { user, relation: "can_read", object: `settings:${input.tenantId}` };
     case "settings.write":
+      return { user, relation: "can_write", object: `settings:${input.tenantId}` };
     case "platform.read":
+      return { user, relation: "can_read", object: `platform:${input.tenantId}` };
     case "platform.write":
+      return { user, relation: "can_write", object: `platform:${input.tenantId}` };
+
     // Compliance & audit
     case "compliance.read":
+      return { user, relation: "can_read", object: `compliance:${input.tenantId}` };
     case "compliance.write":
+      return { user, relation: "can_write", object: `compliance:${input.tenantId}` };
+
     // Facilities & wards
     case "facilities.read":
+      return { user, relation: "can_read", object: `facilities:${input.tenantId}` };
     case "facilities.write":
+      return { user, relation: "can_write", object: `facilities:${input.tenantId}` };
     case "ward.read":
+      return { user, relation: "can_read", object: `ward:${input.tenantId}` };
     case "ward.write":
+      return { user, relation: "can_write", object: `ward:${input.tenantId}` };
+
     // Lab & fulfillment
     case "lab.read":
+      return { user, relation: "can_read", object: `lab:${input.tenantId}` };
     case "lab.write":
+      return { user, relation: "can_write", object: `lab:${input.tenantId}` };
     case "fulfillment.read":
+      return { user, relation: "can_read", object: `fulfillment:${input.tenantId}` };
     case "fulfillment.write":
+      return { user, relation: "can_write", object: `fulfillment:${input.tenantId}` };
+
     // LiveKit & communications
     case "livekit.read":
+      return { user, relation: "can_read", object: `livekit:${input.tenantId}` };
     case "livekit.write":
+      return { user, relation: "can_write", object: `livekit:${input.tenantId}` };
+
     // Tasks & alerts
     case "task.read":
+      return { user, relation: "can_read", object: `task:${input.tenantId}` };
     case "task.write":
+      return { user, relation: "can_write", object: `task:${input.tenantId}` };
     case "alert.read":
+      return { user, relation: "can_read", object: `alert:${input.tenantId}` };
     case "alert.write":
+      return { user, relation: "can_write", object: `alert:${input.tenantId}` };
+
     // Engagement & AI
     case "engagement.read":
+      return { user, relation: "can_read", object: `engagement:${input.tenantId}` };
     case "engagement.write":
+      return { user, relation: "can_write", object: `engagement:${input.tenantId}` };
     case "ai.read":
+      return { user, relation: "can_read", object: `ai:${input.tenantId}` };
     case "ai.write":
+      return { user, relation: "can_write", object: `ai:${input.tenantId}` };
+
+    // Referrals
+    case "referrals.read":
+      return { user, relation: "can_read", object: `referrals:${input.tenantId}` };
+    case "referrals.write":
+      return { user, relation: "can_write", object: `referrals:${input.tenantId}` };
+
     // Statistics
     case "statistics.read":
-      // All fall through to tenant membership check until FGA model
-      // is expanded with dedicated types for these resources.
-      return {
-        user,
-        relation: "member",
-        object: tenant,
-      };
+      return { user, relation: "can_read", object: `statistics:${input.tenantId}` };
+
+    // Inpatient
+    case "inpatient.admit":
+    case "inpatient.discharge":
+    case "inpatient.bed.update":
+      return { user, relation: "can_write", object: `inpatient:${input.tenantId}` };
 
     default:
-      // Fallback to basic membership check
+      // Fallback to basic membership check — should not reach here if all
+      // actions are explicitly mapped above.
       return {
         user,
         relation: "member",

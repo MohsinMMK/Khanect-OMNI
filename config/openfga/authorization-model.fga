@@ -22,14 +22,139 @@ type patient
     define tenant: [tenant]
     define self_user: [user]
     define assigned_provider: [user]
-    define can_read: self_user or assigned_provider or tenant#can_read_patient
-    define can_book_appointment: self_user or tenant#can_book_appointment
-    define can_update_profile: tenant#can_register_patient or self_user
-    define can_edit_clinical: assigned_provider or tenant#provider or tenant#admin
+    define can_read: self_user or assigned_provider or can_read_patient from tenant
+    define can_book_appointment: self_user or can_book_appointment from tenant
+    define can_update_profile: can_register_patient from tenant or self_user
+    define can_edit_clinical: assigned_provider or provider from tenant or admin from tenant
 
 type appointment
   relations
     define tenant: [tenant]
     define patient: [patient]
     define assigned_provider: [user]
-    define can_update: assigned_provider or patient#self_user or tenant#can_book_appointment
+    define can_update: assigned_provider or self_user from patient or can_book_appointment from tenant
+
+# ---------------------------------------------------------------------------
+# Domain-scoped authorization types (v0.5 expansion)
+# Coarse-grained: start with tenant-derived roles, refine in future versions.
+# ---------------------------------------------------------------------------
+
+type billing
+  relations
+    define tenant: [tenant]
+    define can_read: admin from tenant or provider from tenant
+    define can_write: admin from tenant
+
+type dashboard
+  relations
+    define tenant: [tenant]
+    define can_read: admin from tenant or provider from tenant or receptionist from tenant or fulfillment from tenant
+    define can_write: admin from tenant
+
+type staff
+  relations
+    define tenant: [tenant]
+    define can_read: admin from tenant or provider from tenant
+    define can_write: admin from tenant
+
+type document
+  relations
+    define tenant: [tenant]
+    define can_read: admin from tenant or provider from tenant or receptionist from tenant or fulfillment from tenant
+    define can_write: admin from tenant or provider from tenant
+
+type schedule
+  relations
+    define tenant: [tenant]
+    define can_read: admin from tenant or provider from tenant or receptionist from tenant or fulfillment from tenant
+    define can_write: admin from tenant or receptionist from tenant
+
+type settings
+  relations
+    define tenant: [tenant]
+    define can_read: admin from tenant or provider from tenant
+    define can_write: admin from tenant
+
+type platform
+  relations
+    define tenant: [tenant]
+    define can_read: admin from tenant
+    define can_write: admin from tenant
+
+type compliance
+  relations
+    define tenant: [tenant]
+    define can_read: admin from tenant or provider from tenant
+    define can_write: admin from tenant
+
+type facilities
+  relations
+    define tenant: [tenant]
+    define can_read: admin from tenant or provider from tenant or receptionist from tenant or fulfillment from tenant
+    define can_write: admin from tenant or fulfillment from tenant
+
+type ward
+  relations
+    define tenant: [tenant]
+    define can_read: admin from tenant or provider from tenant or fulfillment from tenant
+    define can_write: admin from tenant or fulfillment from tenant
+
+type lab
+  relations
+    define tenant: [tenant]
+    define can_read: admin from tenant or provider from tenant or fulfillment from tenant
+    define can_write: admin from tenant or provider from tenant or fulfillment from tenant
+
+type fulfillment
+  relations
+    define tenant: [tenant]
+    define can_read: admin from tenant or provider from tenant or receptionist from tenant or fulfillment from tenant
+    define can_write: admin from tenant or fulfillment from tenant
+
+type livekit
+  relations
+    define tenant: [tenant]
+    define can_read: admin from tenant or provider from tenant
+    define can_write: admin from tenant or provider from tenant
+
+type task
+  relations
+    define tenant: [tenant]
+    define can_read: admin from tenant or provider from tenant or receptionist from tenant or fulfillment from tenant
+    define can_write: admin from tenant or provider from tenant or receptionist from tenant or fulfillment from tenant
+
+type alert
+  relations
+    define tenant: [tenant]
+    define can_read: admin from tenant or provider from tenant or receptionist from tenant or fulfillment from tenant
+    define can_write: admin from tenant or provider from tenant or receptionist from tenant or fulfillment from tenant
+
+type engagement
+  relations
+    define tenant: [tenant]
+    define can_read: admin from tenant or provider from tenant or receptionist from tenant
+    define can_write: admin from tenant or provider from tenant or receptionist from tenant
+
+type ai
+  relations
+    define tenant: [tenant]
+    define can_read: admin from tenant or provider from tenant
+    define can_write: admin from tenant or provider from tenant
+
+type referrals
+  relations
+    define tenant: [tenant]
+    define can_read: admin from tenant or provider from tenant
+    define can_write: admin from tenant or provider from tenant
+
+type statistics
+  relations
+    define tenant: [tenant]
+    define can_read: admin from tenant or provider from tenant
+    define can_write: admin from tenant
+
+type inpatient
+  relations
+    define tenant: [tenant]
+    define can_read: admin from tenant or provider from tenant or fulfillment from tenant
+    define can_write: admin from tenant or provider from tenant

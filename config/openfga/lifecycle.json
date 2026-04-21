@@ -11,7 +11,7 @@
     "OPENFGA_API_TOKEN"
   ],
   "coverageGate": {
-    "surface": "tenant-patient-appointment",
+    "surface": "tenant-patient-appointment-billing-dashboard-staff-document-schedule-settings-platform-compliance-facilities-ward-lab-fulfillment-livekit-task-alert-engagement-ai-referrals-statistics-inpatient",
     "allowWaivers": false,
     "driftBlocksPromotion": true
   },
