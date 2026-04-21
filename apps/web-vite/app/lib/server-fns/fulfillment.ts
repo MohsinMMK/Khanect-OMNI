@@ -27,6 +27,7 @@ import {
 import {
   jwtInterceptorMiddleware,
   tenantFunctionMiddleware,
+  createAuthorizationMiddleware,
   type TenantFunctionContext,
 } from "./middleware";
 import {
@@ -50,7 +51,10 @@ import {
  * Tenant is resolved from middleware — not trusted from input.
  */
 export const listFulfillmentBoardServerFn = createServerFn({ method: "GET" })
-  .middleware([jwtInterceptorMiddleware, tenantFunctionMiddleware])
+  .middleware([jwtInterceptorMiddleware, tenantFunctionMiddleware, createAuthorizationMiddleware({
+    action: "fulfillment.read",
+    getResource: (ctx) => ({ type: "tenant", id: ctx.tenantId }),
+  })])
   .handler(async ({ context }): Promise<FulfillmentBoardResult> => {
     const ctx = context as TenantFunctionContext;
     return fetchFulfillmentBoard(ctx.tenantId);
@@ -61,7 +65,10 @@ export const listFulfillmentBoardServerFn = createServerFn({ method: "GET" })
  * Tenant is resolved from middleware.
  */
 export const listFulfillmentQueueServerFn = createServerFn({ method: "GET" })
-  .middleware([jwtInterceptorMiddleware, tenantFunctionMiddleware])
+  .middleware([jwtInterceptorMiddleware, tenantFunctionMiddleware, createAuthorizationMiddleware({
+    action: "fulfillment.read",
+    getResource: (ctx) => ({ type: "tenant", id: ctx.tenantId }),
+  })])
   .inputValidator((input: unknown) => v.parse(FulfillmentQueueListInputSchema, input))
   .handler(async ({ context, data }): Promise<FulfillmentQueueResult> => {
     const ctx = context as TenantFunctionContext;
@@ -73,7 +80,10 @@ export const listFulfillmentQueueServerFn = createServerFn({ method: "GET" })
  * Tenant is resolved from middleware.
  */
 export const listFulfillmentInventoryServerFn = createServerFn({ method: "GET" })
-  .middleware([jwtInterceptorMiddleware, tenantFunctionMiddleware])
+  .middleware([jwtInterceptorMiddleware, tenantFunctionMiddleware, createAuthorizationMiddleware({
+    action: "fulfillment.read",
+    getResource: (ctx) => ({ type: "tenant", id: ctx.tenantId }),
+  })])
   .inputValidator((input: unknown) => v.parse(FulfillmentInventoryListInputSchema, input))
   .handler(async ({ context, data }): Promise<FulfillmentInventoryResult> => {
     const ctx = context as TenantFunctionContext;
@@ -85,7 +95,10 @@ export const listFulfillmentInventoryServerFn = createServerFn({ method: "GET" }
  * Tenant is resolved from middleware.
  */
 export const listFulfillmentAlertsServerFn = createServerFn({ method: "GET" })
-  .middleware([jwtInterceptorMiddleware, tenantFunctionMiddleware])
+  .middleware([jwtInterceptorMiddleware, tenantFunctionMiddleware, createAuthorizationMiddleware({
+    action: "fulfillment.read",
+    getResource: (ctx) => ({ type: "tenant", id: ctx.tenantId }),
+  })])
   .inputValidator((input: unknown) => v.parse(FulfillmentAlertListInputSchema, input))
   .handler(async ({ context, data }): Promise<FulfillmentAlertsResult> => {
     const ctx = context as TenantFunctionContext;
@@ -93,7 +106,10 @@ export const listFulfillmentAlertsServerFn = createServerFn({ method: "GET" })
   });
 
 export const listExpiringItemsServerFn = createServerFn({ method: "GET" })
-  .middleware([jwtInterceptorMiddleware, tenantFunctionMiddleware])
+  .middleware([jwtInterceptorMiddleware, tenantFunctionMiddleware, createAuthorizationMiddleware({
+    action: "fulfillment.read",
+    getResource: (ctx) => ({ type: "tenant", id: ctx.tenantId }),
+  })])
   .inputValidator((input: unknown) => v.parse(FulfillmentInventoryListInputSchema, input))
   .handler(async ({ context, data }): Promise<FulfillmentInventoryResult> => {
     const ctx = context as TenantFunctionContext;
@@ -101,7 +117,10 @@ export const listExpiringItemsServerFn = createServerFn({ method: "GET" })
   });
 
 export const createQueueItemServerFn = createServerFn({ method: "POST" })
-  .middleware([jwtInterceptorMiddleware, tenantFunctionMiddleware])
+  .middleware([jwtInterceptorMiddleware, tenantFunctionMiddleware, createAuthorizationMiddleware({
+    action: "fulfillment.write",
+    getResource: (ctx) => ({ type: "tenant", id: ctx.tenantId }),
+  })])
   .inputValidator((input: unknown) => v.parse(CreateQueueItemInputSchema, input))
   .handler(
     async ({ context, data }): Promise<import("@khanect/data-layer").FulfillmentQueueItem> => {
@@ -111,7 +130,10 @@ export const createQueueItemServerFn = createServerFn({ method: "POST" })
   );
 
 export const updateQueueItemStatusServerFn = createServerFn({ method: "POST" })
-  .middleware([jwtInterceptorMiddleware, tenantFunctionMiddleware])
+  .middleware([jwtInterceptorMiddleware, tenantFunctionMiddleware, createAuthorizationMiddleware({
+    action: "fulfillment.write",
+    getResource: (ctx) => ({ type: "tenant", id: ctx.tenantId }),
+  })])
   .inputValidator((input: unknown) => v.parse(UpdateQueueItemStatusInputSchema, input))
   .handler(async ({ context, data }): Promise<{ success: boolean }> => {
     const ctx = context as TenantFunctionContext;
@@ -120,7 +142,10 @@ export const updateQueueItemStatusServerFn = createServerFn({ method: "POST" })
   });
 
 export const acknowledgeAlertServerFn = createServerFn({ method: "POST" })
-  .middleware([jwtInterceptorMiddleware, tenantFunctionMiddleware])
+  .middleware([jwtInterceptorMiddleware, tenantFunctionMiddleware, createAuthorizationMiddleware({
+    action: "fulfillment.write",
+    getResource: (ctx) => ({ type: "tenant", id: ctx.tenantId }),
+  })])
   .inputValidator((input: unknown) => v.parse(AcknowledgeAlertInputSchema, input))
   .handler(async ({ context, data }): Promise<{ success: boolean }> => {
     const ctx = context as TenantFunctionContext;
@@ -129,7 +154,10 @@ export const acknowledgeAlertServerFn = createServerFn({ method: "POST" })
   });
 
 export const adjustStockServerFn = createServerFn({ method: "POST" })
-  .middleware([jwtInterceptorMiddleware, tenantFunctionMiddleware])
+  .middleware([jwtInterceptorMiddleware, tenantFunctionMiddleware, createAuthorizationMiddleware({
+    action: "fulfillment.write",
+    getResource: (ctx) => ({ type: "tenant", id: ctx.tenantId }),
+  })])
   .inputValidator((input: unknown) => v.parse(AdjustStockInputSchema, input))
   .handler(async ({ context, data }): Promise<{ success: boolean }> => {
     const ctx = context as TenantFunctionContext;

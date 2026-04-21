@@ -108,6 +108,62 @@ export function buildCheckTuple(action: AuthorizationAction, input: Authorizatio
         object: tenant,
       };
 
+    // Billing & financial → tenant-scoped until FGA model expanded
+    case "billing.read":
+    case "billing.write":
+    // Dashboard & analytics
+    case "dashboard.read":
+    case "dashboard.write":
+    // Staff management
+    case "staff.read":
+    case "staff.write":
+    // Documents
+    case "document.read":
+    case "document.write":
+    // Schedule
+    case "schedule.read":
+    case "schedule.write":
+    // Settings & platform
+    case "settings.read":
+    case "settings.write":
+    case "platform.read":
+    case "platform.write":
+    // Compliance & audit
+    case "compliance.read":
+    case "compliance.write":
+    // Facilities & wards
+    case "facilities.read":
+    case "facilities.write":
+    case "ward.read":
+    case "ward.write":
+    // Lab & fulfillment
+    case "lab.read":
+    case "lab.write":
+    case "fulfillment.read":
+    case "fulfillment.write":
+    // LiveKit & communications
+    case "livekit.read":
+    case "livekit.write":
+    // Tasks & alerts
+    case "task.read":
+    case "task.write":
+    case "alert.read":
+    case "alert.write":
+    // Engagement & AI
+    case "engagement.read":
+    case "engagement.write":
+    case "ai.read":
+    case "ai.write":
+    // Statistics
+    case "statistics.read":
+      // All fall through to tenant membership check until FGA model
+      // is expanded with dedicated types for these resources.
+      return {
+        user,
+        relation: "member",
+        object: tenant,
+      };
+
     default:
       // Fallback to basic membership check
       return {

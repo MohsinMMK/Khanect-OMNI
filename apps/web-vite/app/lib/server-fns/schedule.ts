@@ -19,6 +19,7 @@ import {
   jwtInterceptorMiddleware,
   tenantFunctionMiddleware,
   auditMutationMiddleware,
+  createAuthorizationMiddleware,
   type TenantFunctionContext,
 } from "./middleware";
 import { checkAuthorization } from "../auth/check";
@@ -36,7 +37,14 @@ import { insertTenantAppointment } from "../server/appointments-data";
  * Tenant is resolved from middleware — not trusted from input.
  */
 export const listScheduleWindowServerFn = createServerFn({ method: "GET" })
-  .middleware([jwtInterceptorMiddleware, tenantFunctionMiddleware])
+  .middleware([
+    jwtInterceptorMiddleware,
+    tenantFunctionMiddleware,
+    createAuthorizationMiddleware({
+      action: "schedule.read",
+      getResource: (ctx) => ({ type: "tenant", id: ctx.tenantId }),
+    }),
+  ])
   .inputValidator((input: unknown) => v.parse(ScheduleWindowInputSchema, input))
   .handler(async ({ context, data }): Promise<ScheduleWindowResult> => {
     const ctx = context as TenantFunctionContext;
@@ -53,7 +61,14 @@ export const listScheduleWindowServerFn = createServerFn({ method: "GET" })
  * Tenant is resolved from middleware.
  */
 export const listScheduleFormOptionsServerFn = createServerFn({ method: "GET" })
-  .middleware([jwtInterceptorMiddleware, tenantFunctionMiddleware])
+  .middleware([
+    jwtInterceptorMiddleware,
+    tenantFunctionMiddleware,
+    createAuthorizationMiddleware({
+      action: "schedule.read",
+      getResource: (ctx) => ({ type: "tenant", id: ctx.tenantId }),
+    }),
+  ])
   .handler(async ({ context }): Promise<ScheduleFormOptions> => {
     const ctx = context as TenantFunctionContext;
     const result = await fetchTenantScheduleFormOptions(ctx.tenantId);
@@ -69,7 +84,15 @@ export const listScheduleFormOptionsServerFn = createServerFn({ method: "GET" })
  * Uses audit middleware and applies explicit tenant_id filter in the data layer.
  */
 export const setScheduleEventStatusServerFn = createServerFn({ method: "POST" })
-  .middleware([jwtInterceptorMiddleware, tenantFunctionMiddleware, auditMutationMiddleware])
+  .middleware([
+    jwtInterceptorMiddleware,
+    tenantFunctionMiddleware,
+    createAuthorizationMiddleware({
+      action: "schedule.write",
+      getResource: (ctx) => ({ type: "tenant", id: ctx.tenantId }),
+    }),
+    auditMutationMiddleware,
+  ])
   .inputValidator((input: unknown) => v.parse(ScheduleSetStatusInputSchema, input))
   .handler(async ({ context, data }): Promise<{ success: true }> => {
     const ctx = context as TenantFunctionContext;

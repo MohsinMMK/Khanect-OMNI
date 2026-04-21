@@ -53,6 +53,12 @@ export const loginServerFn = createServerFn({ method: "POST" })
       throw new Error("User profile not found or incomplete");
     }
 
+    // Block revoked/suspended/inactive users at login
+    const blockedStatuses = ["revoked", "suspended", "inactive"];
+    if (profileData.status && blockedStatuses.includes(profileData.status)) {
+      throw new Error("Account access revoked. Contact your administrator.");
+    }
+
     // Store session data in TanStack Start session (same-domain cookie)
     await session.update({
       userId: authData.user.id,
@@ -104,6 +110,7 @@ export const getCurrentUserFn = createServerFn({ method: "GET" }).handler(async 
     tenantId: data.tenantId,
     role: data.role,
     isSuperAdmin: data.isSuperAdmin,
+    status: data.status,
   };
 });
 

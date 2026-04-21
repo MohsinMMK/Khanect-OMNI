@@ -76,10 +76,39 @@ export function getFgaClient(): OpenFgaClient {
 }
 
 /**
+ * Validate OpenFGA configuration and report missing variables.
+ */
+export function validateOpenFGAConfig(): { ok: boolean; missing: string[] } {
+  const required = [
+    "OPENFGA_API_URL",
+    "OPENFGA_STORE_ID",
+    "OPENFGA_AUTHORIZATION_MODEL_ID",
+  ];
+  const missing = required.filter((k) => !process.env[k]?.trim());
+  return { ok: missing.length === 0, missing };
+}
+
+/**
  * Get effective enforcement mode considering configuration state.
+ *
+ * Safety rules:
+ * - "disabled" → always disabled
+ * - "enforce" + configured → enforce
+ * - "enforce" + NOT configured → shadow (log warnings, don't silently allow)
+ * - "shadow" → shadow (regardless of config)
+ * - default → shadow
  */
 export function getEffectiveMode(): EnforcementMode {
   if (openFgaConfig.mode === "disabled") return "disabled";
-  if (!isOpenFgaConfigured()) return "disabled";
-  return openFgaConfig.mode;
+
+  const configured = isOpenFgaConfigured();
+  if (openFgaConfig.mode === "enforce") {
+    if (configured) return "enforce";
+    // FALLBACK: enforce requested but unconfigured → shadow so denials are logged
+    // rather than silently disabling all checks.
+    return "shadow";
+  }
+
+  // shadow (default)
+  return "shadow";
 }

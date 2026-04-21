@@ -19,6 +19,7 @@ import {
 import {
   jwtInterceptorMiddleware,
   tenantFunctionMiddleware,
+  createAuthorizationMiddleware,
 } from "./middleware";
 
 // ============================================================================
@@ -26,7 +27,10 @@ import {
 // ============================================================================
 
 export const getPatientConsentsServerFn = createServerFn({ method: "GET" })
-  .middleware([jwtInterceptorMiddleware, tenantFunctionMiddleware])
+  .middleware([jwtInterceptorMiddleware, tenantFunctionMiddleware, createAuthorizationMiddleware({
+    action: "compliance.read",
+    getResource: (ctx) => ({ type: "tenant", id: ctx.tenantId }),
+  })])
   .inputValidator((input: unknown) => {
     if (typeof input !== "object" || input === null || !("patientId" in input)) {
       throw new Error("patientId is required");
@@ -60,7 +64,10 @@ export const getPatientConsentsServerFn = createServerFn({ method: "GET" })
   });
 
 export const getAuditLogsServerFn = createServerFn({ method: "GET" })
-  .middleware([jwtInterceptorMiddleware, tenantFunctionMiddleware])
+  .middleware([jwtInterceptorMiddleware, tenantFunctionMiddleware, createAuthorizationMiddleware({
+    action: "compliance.read",
+    getResource: (ctx) => ({ type: "tenant", id: ctx.tenantId }),
+  })])
   .inputValidator((input: unknown) => v.parse(AuditLogListInputSchema, input ?? {}))
   .handler(async (): Promise<AuditLogListResponse> => {
     return {
@@ -91,7 +98,10 @@ export const getAuditLogsServerFn = createServerFn({ method: "GET" })
   });
 
 export const getComplianceReportsServerFn = createServerFn({ method: "GET" })
-  .middleware([jwtInterceptorMiddleware, tenantFunctionMiddleware])
+  .middleware([jwtInterceptorMiddleware, tenantFunctionMiddleware, createAuthorizationMiddleware({
+    action: "compliance.read",
+    getResource: (ctx) => ({ type: "tenant", id: ctx.tenantId }),
+  })])
   .inputValidator((input: unknown) => {
     if (typeof input !== "object" || input === null || !("tenantId" in input)) {
       throw new Error("tenantId is required");
@@ -117,7 +127,10 @@ export const getComplianceReportsServerFn = createServerFn({ method: "GET" })
   });
 
 export const getAnonymizationJobsServerFn = createServerFn({ method: "GET" })
-  .middleware([jwtInterceptorMiddleware, tenantFunctionMiddleware])
+  .middleware([jwtInterceptorMiddleware, tenantFunctionMiddleware, createAuthorizationMiddleware({
+    action: "compliance.read",
+    getResource: (ctx) => ({ type: "tenant", id: ctx.tenantId }),
+  })])
   .inputValidator((input: unknown) => {
     if (typeof input !== "object" || input === null || !("tenantId" in input)) {
       throw new Error("tenantId is required");
@@ -143,14 +156,20 @@ export const getAnonymizationJobsServerFn = createServerFn({ method: "GET" })
   });
 
 export const createConsentServerFn = createServerFn({ method: "POST" })
-  .middleware([jwtInterceptorMiddleware, tenantFunctionMiddleware])
+  .middleware([jwtInterceptorMiddleware, tenantFunctionMiddleware, createAuthorizationMiddleware({
+    action: "compliance.write",
+    getResource: (ctx) => ({ type: "tenant", id: ctx.tenantId }),
+  })])
   .inputValidator((input: unknown) => v.parse(CreateConsentInputSchema, input))
   .handler(async (): Promise<{ id: string }> => {
     return { id: crypto.randomUUID() };
   });
 
 export const updateConsentServerFn = createServerFn({ method: "POST" })
-  .middleware([jwtInterceptorMiddleware, tenantFunctionMiddleware])
+  .middleware([jwtInterceptorMiddleware, tenantFunctionMiddleware, createAuthorizationMiddleware({
+    action: "compliance.write",
+    getResource: (ctx) => ({ type: "tenant", id: ctx.tenantId }),
+  })])
   .inputValidator((input: unknown) => {
     const obj = input as Record<string, unknown>;
     if (!obj.id) throw new Error("id is required");
@@ -162,14 +181,20 @@ export const updateConsentServerFn = createServerFn({ method: "POST" })
   });
 
 export const generateReportServerFn = createServerFn({ method: "POST" })
-  .middleware([jwtInterceptorMiddleware, tenantFunctionMiddleware])
+  .middleware([jwtInterceptorMiddleware, tenantFunctionMiddleware, createAuthorizationMiddleware({
+    action: "compliance.write",
+    getResource: (ctx) => ({ type: "tenant", id: ctx.tenantId }),
+  })])
   .inputValidator((input: unknown) => v.parse(GenerateReportInputSchema, input))
   .handler(async (): Promise<{ id: string }> => {
     return { id: crypto.randomUUID() };
   });
 
 export const createAnonymizationJobServerFn = createServerFn({ method: "POST" })
-  .middleware([jwtInterceptorMiddleware, tenantFunctionMiddleware])
+  .middleware([jwtInterceptorMiddleware, tenantFunctionMiddleware, createAuthorizationMiddleware({
+    action: "compliance.write",
+    getResource: (ctx) => ({ type: "tenant", id: ctx.tenantId }),
+  })])
   .inputValidator((input: unknown) => v.parse(CreateAnonymizationJobInputSchema, input))
   .handler(async (): Promise<{ id: string }> => {
     return { id: crypto.randomUUID() };

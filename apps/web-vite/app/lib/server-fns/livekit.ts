@@ -9,6 +9,7 @@ import * as v from "valibot";
 import {
   jwtInterceptorMiddleware,
   tenantFunctionMiddleware,
+  createAuthorizationMiddleware,
   type TenantFunctionContext,
 } from "./middleware";
 import { liveKitServerConfig } from "../livekit/config";
@@ -29,7 +30,10 @@ const EndLiveKitSessionInputSchema = v.object({
  * Creates a new room if roomName not provided.
  */
 export const requestLiveKitTokenServerFn = createServerFn({ method: "POST" })
-  .middleware([jwtInterceptorMiddleware, tenantFunctionMiddleware])
+  .middleware([jwtInterceptorMiddleware, tenantFunctionMiddleware, createAuthorizationMiddleware({
+    action: "livekit.write",
+    getResource: (ctx) => ({ type: "tenant", id: ctx.tenantId }),
+  })])
   .inputValidator((input: unknown) => v.parse(RequestLiveKitTokenInputSchema, input))
   .handler(async ({ context, data }): Promise<LiveKitTokenResponse> => {
     const ctx = context as TenantFunctionContext;
@@ -88,7 +92,10 @@ export const requestLiveKitTokenServerFn = createServerFn({ method: "POST" })
  * Notifies backend to disconnect agent.
  */
 export const endLiveKitSessionServerFn = createServerFn({ method: "POST" })
-  .middleware([jwtInterceptorMiddleware, tenantFunctionMiddleware])
+  .middleware([jwtInterceptorMiddleware, tenantFunctionMiddleware, createAuthorizationMiddleware({
+    action: "livekit.write",
+    getResource: (ctx) => ({ type: "tenant", id: ctx.tenantId }),
+  })])
   .inputValidator((input: unknown) => v.parse(EndLiveKitSessionInputSchema, input))
   .handler(async ({ context, data }): Promise<void> => {
     const ctx = context as TenantFunctionContext;

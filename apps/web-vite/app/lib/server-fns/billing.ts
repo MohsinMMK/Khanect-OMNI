@@ -11,6 +11,7 @@ import * as v from "valibot";
 import {
   jwtInterceptorMiddleware,
   tenantFunctionMiddleware,
+  createAuthorizationMiddleware,
   type TenantFunctionContext,
 } from "./middleware";
 import {
@@ -60,7 +61,14 @@ export const paymentLedgerQueryOptions = (page = 1, limit = 50) =>
  * Tenant is resolved from middleware — not trusted from input.
  */
 export const listBillingServerFn = createServerFn({ method: "GET" })
-  .middleware([jwtInterceptorMiddleware, tenantFunctionMiddleware])
+  .middleware([
+    jwtInterceptorMiddleware,
+    tenantFunctionMiddleware,
+    createAuthorizationMiddleware({
+      action: "billing.read",
+      getResource: (ctx) => ({ type: "tenant", id: ctx.tenantId }),
+    }),
+  ])
   .handler(async ({ context }): Promise<BillingListResult> => {
     const ctx = context as TenantFunctionContext;
     return fetchTenantBilling({
@@ -74,7 +82,14 @@ export const listBillingServerFn = createServerFn({ method: "GET" })
  * Server function that returns the payment ledger for the current tenant.
  */
 export const getPaymentLedgerServerFn = createServerFn({ method: "GET" })
-  .middleware([jwtInterceptorMiddleware, tenantFunctionMiddleware])
+  .middleware([
+    jwtInterceptorMiddleware,
+    tenantFunctionMiddleware,
+    createAuthorizationMiddleware({
+      action: "billing.read",
+      getResource: (ctx) => ({ type: "tenant", id: ctx.tenantId }),
+    }),
+  ])
   .inputValidator((input: unknown) =>
     v.parse(v.object({ page: v.optional(v.number()), limit: v.optional(v.number()) }), input),
   )
@@ -95,7 +110,14 @@ export const getPaymentLedgerServerFn = createServerFn({ method: "GET" })
  * Server function that returns a patient's billing summary.
  */
 export const getPatientBillingSummaryServerFn = createServerFn({ method: "GET" })
-  .middleware([jwtInterceptorMiddleware, tenantFunctionMiddleware])
+  .middleware([
+    jwtInterceptorMiddleware,
+    tenantFunctionMiddleware,
+    createAuthorizationMiddleware({
+      action: "billing.read",
+      getResource: (ctx) => ({ type: "tenant", id: ctx.tenantId }),
+    }),
+  ])
   .inputValidator((input: unknown) => v.parse(v.object({ patientId: v.string() }), input))
   .handler(async ({ context, data }): Promise<PatientBillingSummaryResult> => {
     const ctx = context as TenantFunctionContext;
@@ -123,7 +145,14 @@ export type RecordPaymentInput = v.InferOutput<typeof RecordPaymentInputSchema>;
  * Server function to record a payment.
  */
 export const recordPaymentServerFn = createServerFn({ method: "POST" })
-  .middleware([jwtInterceptorMiddleware, tenantFunctionMiddleware])
+  .middleware([
+    jwtInterceptorMiddleware,
+    tenantFunctionMiddleware,
+    createAuthorizationMiddleware({
+      action: "billing.write",
+      getResource: (ctx) => ({ type: "tenant", id: ctx.tenantId }),
+    }),
+  ])
   .inputValidator((input: unknown) => v.parse(RecordPaymentInputSchema, input))
   .handler(async ({ context, data }): Promise<{ success: boolean; error?: string }> => {
     const ctx = context as TenantFunctionContext;

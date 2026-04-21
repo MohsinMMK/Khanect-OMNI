@@ -38,7 +38,14 @@ const StaffByIdInputSchema = v.object({
  * Server function that returns the list of staff members for the current tenant.
  */
 export const listStaffServerFn = createServerFn({ method: "GET" })
-  .middleware([jwtInterceptorMiddleware, tenantFunctionMiddleware])
+  .middleware([
+    jwtInterceptorMiddleware,
+    tenantFunctionMiddleware,
+    createAuthorizationMiddleware({
+      action: "staff.read",
+      getResource: (ctx) => ({ type: "tenant", id: ctx.tenantId }),
+    }),
+  ])
   .inputValidator((input: unknown) => v.parse(StaffListInputSchema, input))
   .handler(async ({ context, data }): Promise<StaffListResult> => {
     const ctx = context as TenantFunctionContext;

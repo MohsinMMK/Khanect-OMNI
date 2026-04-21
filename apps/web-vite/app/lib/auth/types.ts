@@ -17,7 +17,58 @@ export type AuthorizationAction =
   | "scan.lookup"
   | "inpatient.admit"
   | "inpatient.discharge"
-  | "inpatient.bed.update";
+  | "inpatient.bed.update"
+  // Billing & financial
+  | "billing.read"
+  | "billing.write"
+  // Dashboard & analytics
+  | "dashboard.read"
+  | "dashboard.write"
+  // Staff management
+  | "staff.read"
+  | "staff.write"
+  // Documents
+  | "document.read"
+  | "document.write"
+  // Schedule
+  | "schedule.read"
+  | "schedule.write"
+  // Settings & platform
+  | "settings.read"
+  | "settings.write"
+  | "platform.read"
+  | "platform.write"
+  // Compliance & audit
+  | "compliance.read"
+  | "compliance.write"
+  // Facilities & wards
+  | "facilities.read"
+  | "facilities.write"
+  | "ward.read"
+  | "ward.write"
+  // Lab & fulfillment
+  | "lab.read"
+  | "lab.write"
+  | "fulfillment.read"
+  | "fulfillment.write"
+  // LiveKit & communications
+  | "livekit.read"
+  | "livekit.write"
+  // Tasks & alerts
+  | "task.read"
+  | "task.write"
+  | "alert.read"
+  | "alert.write"
+  // Engagement & AI
+  | "engagement.read"
+  | "engagement.write"
+  | "ai.read"
+  | "ai.write"
+  // Referrals
+  | "referrals.read"
+  | "referrals.write"
+  // Statistics
+  | "statistics.read";
 
 export interface AuthorizationResource {
   type: "user" | "tenant" | "patient" | "appointment";

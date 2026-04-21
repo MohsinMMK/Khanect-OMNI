@@ -14,7 +14,11 @@ import { TenantSessionSchema, type TenantSession } from "@khanect/data-layer";
 import * as v from "valibot";
 import { createSupabaseServerClient } from "../supabase/server";
 import { resolveEffectiveRole } from "../auth/role-capabilities";
-import { jwtInterceptorMiddleware } from "./middleware";
+import {
+  jwtInterceptorMiddleware,
+  tenantFunctionMiddleware,
+  createAuthorizationMiddleware,
+} from "./middleware";
 
 interface ProfileRow {
   tenant_id: string | null;
@@ -107,7 +111,10 @@ export async function getTenantSessionOrRedirect(cookieHeader?: string): Promise
  * Redirects unauthenticated users to /login.
  */
 export const getTenantSessionServerFn = createServerFn({ method: "GET" })
-  .middleware([jwtInterceptorMiddleware])
+  .middleware([jwtInterceptorMiddleware, tenantFunctionMiddleware, createAuthorizationMiddleware({
+    action: "platform.read",
+    getResource: (ctx) => ({ type: "tenant", id: ctx.tenantId }),
+  })])
   .handler(async (): Promise<TenantSession> => {
     const cookieHeader = getRequestHeader("cookie");
     return getTenantSessionOrRedirect(cookieHeader ?? undefined);

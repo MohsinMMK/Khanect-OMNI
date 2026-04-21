@@ -9,12 +9,16 @@ import { AlertsListInputSchema, type AlertsListResponse } from "@khanect/data-la
 import {
   jwtInterceptorMiddleware,
   tenantFunctionMiddleware,
+  createAuthorizationMiddleware,
   type TenantFunctionContext,
 } from "./middleware";
 import { fetchTenantProviderAlerts } from "../server/provider-workbench-data";
 
 export const listAlertsServerFn = createServerFn({ method: "GET" })
-  .middleware([jwtInterceptorMiddleware, tenantFunctionMiddleware])
+  .middleware([jwtInterceptorMiddleware, tenantFunctionMiddleware, createAuthorizationMiddleware({
+    action: "alert.read",
+    getResource: (ctx) => ({ type: "tenant", id: ctx.tenantId }),
+  })])
   .inputValidator((input: unknown) => v.parse(AlertsListInputSchema, input))
   .handler(async ({ context, data }): Promise<AlertsListResponse> => {
     const ctx = context as TenantFunctionContext;

@@ -84,6 +84,20 @@ export async function checkAuthorization(
   const mode = options.mode ?? getEffectiveMode();
   const startTime = Date.now();
 
+  // Runtime alert: if user explicitly set enforce but OpenFGA is not configured,
+  // getEffectiveMode() falls back to shadow. Log a warning so operators notice.
+  if (
+    process.env.OPENFGA_ENFORCEMENT_MODE === "enforce" &&
+    !isOpenFgaConfigured() &&
+    mode === "shadow"
+  ) {
+    console.warn(
+      `[OPENFGA] ENFORCE mode requested but OpenFGA is not configured ` +
+        `(missing OPENFGA_API_URL, OPENFGA_STORE_ID, or OPENFGA_AUTHORIZATION_MODEL_ID). ` +
+        `Falling back to shadow mode.`,
+    );
+  }
+
   const input: AuthorizationInput = {
     userId: options.userId,
     tenantId: options.tenantId,
