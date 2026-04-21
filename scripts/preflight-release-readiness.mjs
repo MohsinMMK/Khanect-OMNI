@@ -50,6 +50,17 @@ function loadOpenFgaCoverageReport() {
   return JSON.parse(output)
 }
 
+function loadOpenFgaTransitionReport() {
+  const output = execFileSync('node', ['scripts/openfga/transition-mode.mjs', '--verify-only'], {
+    cwd: process.cwd(),
+    encoding: 'utf8',
+    env: process.env,
+    stdio: ['ignore', 'pipe', 'pipe'],
+  })
+
+  return JSON.parse(output)
+}
+
 function printUsageAndExit() {
   console.error(
     'Usage: node scripts/preflight-release-readiness.mjs [--surface=all|openfga|mobile] [--mode=report|strict]'
@@ -106,12 +117,22 @@ function collectResults(surface) {
       let coverageReport = null
       let coverageCollectionError = null
 
+      let transitionReport = null
+      let transitionCollectionError = null
+
       if (hasRequiredOpenFgaEnv) {
         try {
           coverageReport = loadOpenFgaCoverageReport()
         } catch (error) {
           coverageCollectionError =
             error instanceof Error ? error.message : 'unknown coverage collection error'
+        }
+
+        try {
+          transitionReport = loadOpenFgaTransitionReport()
+        } catch (error) {
+          transitionCollectionError =
+            error instanceof Error ? error.message : 'unknown transition check error'
         }
       }
 
@@ -124,6 +145,26 @@ function collectResults(surface) {
           coverageCollectionError,
         })
       )
+
+      // Separate result for enforce transition readiness
+      if (transitionReport || transitionCollectionError) {
+        const transitionResult = createBlockedResult('openfga', 'OpenFGA enforce transition')
+        if (transitionCollectionError) {
+          transitionResult.errors.push(`Failed to run transition readiness check: ${transitionCollectionError}`)
+        } else if (!transitionReport.ok) {
+          transitionResult.errors.push('OpenFGA enforce transition checks failed. Run `node scripts/openfga/transition-mode.mjs` for details.')
+          const failedChecks = Object.entries(transitionReport.checks || {})
+            .filter(([, v]) => !v.ok)
+            .map(([k]) => k)
+          if (failedChecks.length > 0) {
+            transitionResult.errors.push(`Failed checks: ${failedChecks.join(', ')}`)
+          }
+        } else {
+          transitionResult.status = 'ready'
+          transitionResult.errors = []
+        }
+        results.push(transitionResult)
+      }
     } catch (error) {
       results.push(
         createBlockedResult(

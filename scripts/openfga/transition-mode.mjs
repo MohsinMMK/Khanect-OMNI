@@ -9,9 +9,9 @@
  *   3. Recent shadow-mode would-deny event count
  *
  * USAGE:
- *   cd apps/web-vite
- *   node ../../scripts/openfga/transition-mode.mjs --dry-run
- *   node ../../scripts/openfga/transition-mode.mjs --apply
+ *   node scripts/openfga/transition-mode.mjs --verify-only
+ *   node scripts/openfga/transition-mode.mjs --dry-run
+ *   node scripts/openfga/transition-mode.mjs --apply
  *
  * ENV:
  *   OPENFGA_API_URL, OPENFGA_STORE_ID, OPENFGA_AUTHORIZATION_MODEL_ID
@@ -100,52 +100,57 @@ async function checkTupleSync() {
   })
 }
 
-async function main() {
-  const isDryRun = !getFlag('apply')
-  const config = createOpenFgaConfig()
+async function runChecks(config) {
+  const results = {
+    health: null,
+    model: null,
+    tupleSync: null,
+    timestamp: new Date().toISOString(),
+    storeId: config.storeId,
+    modelId: config.authorizationModelId,
+  }
 
+  // 1. Server health
+  results.health = await checkServerHealth(config)
+
+  // 2. Model published
+  results.model = await checkModelPublished(config)
+
+  // 3. Tuple sync drift
+  results.tupleSync = await checkTupleSync()
+
+  return results
+}
+
+function printResults(results, isDryRun) {
   console.log('='.repeat(60))
   console.log('OpenFGA Shadow → Enforce Transition Readiness Check')
   console.log('='.repeat(60))
   console.log(`Mode: ${isDryRun ? 'DRY-RUN (read-only)' : 'APPLY (would update)'}`)
-  console.log(`Store: ${config.storeId}`)
-  console.log(`Model: ${config.authorizationModelId}`)
+  console.log(`Store: ${results.storeId}`)
+  console.log(`Model: ${results.modelId}`)
   console.log()
 
-  // 1. Server health
+  const healthOk = results.health?.ok ?? false
   process.stdout.write('1. OpenFGA server health ................ ')
-  const health = await checkServerHealth(config)
-  if (!health.ok) {
-    console.log(`FAIL (${health.status ?? health.error})`)
-    process.exit(1)
-  }
-  console.log(`OK (${health.status})`)
+  console.log(healthOk ? `OK (${results.health.status})` : `FAIL (${results.health?.status ?? results.health?.error})`)
 
-  // 2. Model published
+  const modelOk = results.model?.ok ?? false
   process.stdout.write('2. Authorization model published ........ ')
-  const model = await checkModelPublished(config)
-  if (!model.ok) {
-    console.log(`FAIL (${model.status ?? model.error})`)
-    process.exit(1)
-  }
-  console.log(`OK (${model.typeDefinitions} types)`)
+  console.log(modelOk ? `OK (${results.model.typeDefinitions} types)` : `FAIL (${results.model?.status ?? results.model?.error})`)
 
-  // 3. Tuple sync drift
+  const syncOk = results.tupleSync?.ok ?? false
   process.stdout.write('3. Tuple sync verification .............. ')
-  const sync = await checkTupleSync()
-  if (!sync.ok) {
-    console.log(`DRIFT DETECTED`)
-    if (sync.output) {
-      console.log(`   Writes: ${sync.output.changes?.tenantWrites ?? '?'} tenant, ${sync.output.changes?.resourceWrites ?? '?'} resource, ${sync.output.changes?.domainWrites ?? '?'} domain`)
-      console.log(`   Deletes: ${sync.output.changes?.tenantDeletes ?? '?'} tenant, ${sync.output.changes?.resourceDeletes ?? '?'} resource, ${sync.output.changes?.domainDeletes ?? '?'} domain`)
+  if (syncOk) {
+    console.log('OK (no drift)')
+  } else {
+    console.log('DRIFT DETECTED')
+    if (results.tupleSync.output) {
+      console.log(`   Writes: ${results.tupleSync.output.changes?.tenantWrites ?? '?'} tenant, ${results.tupleSync.output.changes?.resourceWrites ?? '?'} resource, ${results.tupleSync.output.changes?.domainWrites ?? '?'} domain`)
+      console.log(`   Deletes: ${results.tupleSync.output.changes?.tenantDeletes ?? '?'} tenant, ${results.tupleSync.output.changes?.resourceDeletes ?? '?'} resource, ${results.tupleSync.output.changes?.domainDeletes ?? '?'} domain`)
     }
-    console.log(`\nRun: node scripts/openfga/sync-tuples.mjs --apply`)
-    process.exit(1)
   }
-  console.log(`OK (no drift)`)
 
-  // 4. Shadow log summary (best-effort — we can't query logs programmatically
-  // without a logging backend, so we print guidance)
   console.log()
   console.log('4. Shadow-mode would-deny events')
   console.log('   Manual step: query your observability stack for logs with')
@@ -153,12 +158,12 @@ async function main() {
   console.log('   investigate before enforcing.')
   console.log()
 
-  // Summary
+  const allOk = healthOk && modelOk && syncOk
   console.log('='.repeat(60))
-  console.log('RESULT: All automated checks passed.')
+  console.log(`RESULT: ${allOk ? 'All automated checks passed.' : 'One or more checks FAILED.'}`)
   console.log('='.repeat(60))
 
-  if (isDryRun) {
+  if (allOk && isDryRun) {
     console.log()
     console.log('Next steps to enable enforce mode:')
     console.log('  a) Verify shadow logs show zero unexpected would-deny events.')
@@ -167,10 +172,45 @@ async function main() {
     console.log('       kubectl -n apps-staging patch secret web-vite-env --type merge \\')
     console.log('         -p \'{"data":{"OPENFGA_ENFORCEMENT_MODE":"'+ Buffer.from('enforce').toString('base64') + '"}}\'')
     console.log('  d) Re-run this script with --apply after patching.')
-  } else {
+  } else if (allOk) {
     console.log()
     console.log('Apply mode does not automatically patch secrets.')
     console.log('Use the kubectl command above to update the runtime environment.')
+  }
+
+  return allOk
+}
+
+async function main() {
+  const isVerifyOnly = getFlag('verify-only')
+  const isDryRun = !getFlag('apply')
+  const config = createOpenFgaConfig()
+
+  const results = await runChecks(config)
+
+  if (isVerifyOnly) {
+    const allOk = (results.health?.ok ?? false) && (results.model?.ok ?? false) && (results.tupleSync?.ok ?? false)
+    const report = {
+      ok: allOk,
+      timestamp: results.timestamp,
+      storeId: results.storeId,
+      modelId: results.modelId,
+      checks: {
+        health: { ok: results.health?.ok ?? false, status: results.health?.status, error: results.health?.error },
+        model: { ok: results.model?.ok ?? false, typeDefinitions: results.model?.typeDefinitions, error: results.model?.error },
+        tupleSync: { ok: results.tupleSync?.ok ?? false, output: results.tupleSync?.output, error: results.tupleSync?.stderr },
+      },
+    }
+    console.log(JSON.stringify(report, null, 2))
+    process.exit(allOk ? 0 : 1)
+  }
+
+  const allOk = printResults(results, isDryRun)
+  if (!allOk) {
+    if (!results.tupleSync?.ok) {
+      console.log(`\nRun: node scripts/openfga/sync-tuples.mjs --apply`)
+    }
+    process.exit(1)
   }
 }
 

@@ -1,6 +1,22 @@
 # OpenFGA Coverage Preflight
 
-> **STATUS (2026-03-23): OpenFGA is NOT deployed.** There is no OpenFGA server running — no pods on DOKS, no container on VPS, no `OPENFGA_*` environment variables set in any environment. The `authorizeAccess()` path in `apps/web-vite/app/lib/auth/check.ts` falls back to **allow-all** because configuration is missing. The code infrastructure (model, tuple sync, observability, preflight checks) exists in the repo but is entirely inert. None of the checks below can pass until an OpenFGA server is deployed and configured.
+> **STATUS (2026-04-21): OpenFGA server deployed and model published.** The authorization model (v1.1, 24 types) is published to the staging store. Tuple sync covers all domain-scoped types. Shadow mode is active on staging. Production runs in allow-all fallback until runtime env vars (`OPENFGA_API_URL`, `STORE_ID`, `MODEL_ID`) are rolled out.
+>
+> **Enforce mode rollout checklist:**
+> 1. Shadow burn-in complete (7 days, zero unexpected `wouldDeny: true` events)
+> 2. Tuple sync verified — `node scripts/openfga/sync-tuples.mjs --verify` reports no drift
+> 3. Model published — `config/openfga/lifecycle.json` contains valid IDs
+> 4. Transition readiness — `node scripts/openfga/transition-mode.mjs --verify-only` exits 0
+> 5. Canary tenants configured — `OPENFGA_ENFORCE_CANARY_TENANTS` set for gradual rollout
+> 6. Observability ready — Grafana dashboards for `shadowDenied` and `fallback` events
+> 7. Rollback plan documented — on-call knows `kubectl patch secret` command
+>
+> **Emergency rollback:**
+> ```bash
+> kubectl -n apps-production patch secret web-vite-env --type=json \
+>   -p='[{"op":"replace","path":"/data/OPENFGA_ENFORCEMENT_MODE","value":"c2hhZG93"}]'
+> kubectl -n apps-production rollout restart deployment/web-vite
+> ```
 
 ## Purpose
 
