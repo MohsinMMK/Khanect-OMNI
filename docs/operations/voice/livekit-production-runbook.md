@@ -14,7 +14,7 @@
 | Mobile patient voice UI | Implemented | 21 files in `apps/mobile-patient/src/` (hooks, stores, screens, components) |
 | Helm values | Deployed (staging) | `infra/livekit/values.{staging,production}.yaml` updated for official chart v1.9.0 |
 | CI workflow integration | Ready | `LIVEKIT_URL/API_KEY/API_SECRET` referenced in `deploy-staging.yaml` and `deploy-production.yaml` |
-| Observability manifests | Ready to apply | `infra/observability/livekit/{alerts.yaml,prometheus-scrape.yaml,livekit-dashboard.json}` |
+| Observability manifests | Applied | `infra/observability/livekit/{alerts.yaml,prometheus-scrape.yaml,livekit-dashboard.json}` — namespace `observability` |
 | Infra-config templates | Ready | `services/backend/infra-config.{staging,production}.json` include `LiveKitURL/APIKey/APISecret` |
 | Staging K8s secret | Created | `livekit-credentials` in `voice-staging` namespace |
 | Staging LoadBalancer | Provisioned | `144.126.252.205` (UDP/TCP RTC + TURN + metrics) |
@@ -28,7 +28,7 @@
 3. **GitHub Secrets not populated** -- `LIVEKIT_URL`, `LIVEKIT_API_KEY`, `LIVEKIT_API_SECRET` need actual values for CI/CD and backend runtime.
 4. **Production namespace not deployed** -- `voice` namespace and LiveKit production Helm release pending.
 5. **Physical device testing required** -- Expo Go does not support WebRTC. Need Expo development build APK on Android 12+.
-6. **Observability namespace mismatch** -- Alert/scrape manifests target `monitoring` namespace; cluster uses `observability`. Fix before applying.
+6. ~~Observability namespace mismatch~~ **RESOLVED** -- Manifests already target `observability` namespace. Applied and verified. |
 
 ## Purpose
 
@@ -458,7 +458,7 @@ kubectl -n voice describe certificate livekit-voice-tls
 - **GitHub Secrets placeholders:** `LIVEKIT_URL`, `LIVEKIT_API_KEY`, `LIVEKIT_API_SECRET` still empty in CI.
 - **Physical device testing:** No Android 12+ device available; must be retried manually.
 - **Production namespace not deployed:** `voice` namespace and LiveKit production Helm release pending DNS + secrets.
-- **Observability namespace mismatch:** Alert/scrape manifests target `monitoring` namespace; cluster uses `observability`.
+- ~~Observability namespace mismatch~~ **RESOLVED** — manifests already target `observability` namespace.
 
 ### Next Steps
 - Deploy production LiveKit namespace after DNS and firewall are finalized.

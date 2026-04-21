@@ -234,15 +234,20 @@ pnpm nx run-many -t lint,typecheck,test,build --all
 - ✅ **v0.4 — Lab/Radiology:** `LabResultsTab` with grouped orders, `NewLabOrderDialog` for creating lab orders, integrated into `PatientWorkspace` (tab + quick actions + command palette). Fixed `getOrderResults` runtime bug and added `getLabOrderResultsServerFn` with direct Supabase query.
 - ✅ **v0.4 — Cross-Hospital Referrals:** Fixed `ReferralListResponseSchema` to use `ReferralDetailSchema`, added `ReferralDetailSheet`, integrated `CreateReferralModal` into `PatientWorkspace`, updated `ReferralsPanel` to show names instead of IDs.
 - ✅ **v0.4 — Component Tests:** 6 new test files covering ClaimsTable (4 tests), LabResultsTab (3 tests), NewLabOrderDialog (3 tests), ReferralsPanel (3 tests), CreateReferralModal (3 tests), ReferralDetailSheet (4 tests). All 20 tests passing.
+- ✅ **v0.5 — OpenFGA Model Expansion:** Expanded from 3 types → 24 types covering all domain actions. Generated valid `model.json`. Committed.
+- ✅ **v0.5 — Test Hardening:** Vitest sharding config (`VITEST_SHARD`/`VITEST_SHARD_TOTAL`), backend test script (`scripts/test-backend.sh`), CI error message fix.
+- ✅ **v0.5 — Tuple Sync Expansion:** `sync-tuples.mjs` now generates tenant relation tuples for all 20 domain-scoped types (billing, staff, document, etc.).
+- ✅ **v0.5 — Canary Tenant Enforcement:** `OPENFGA_ENFORCE_CANARY_TENANTS` env var forces enforce mode for specific tenants regardless of global mode. 2 new tests. Expanded `DEFAULT_ENFORCE_ROUTES` with `/ai-insights`, `/ai-assistant`, `/referrals`, `/statistics`, `/voice`, `/engagement/`.
+- ✅ **v0.5 — Shadow→Enforce Transition Script:** `scripts/openfga/transition-mode.mjs` validates OpenFGA health, model publishing, tuple sync drift, and outputs safe kubectl patch commands.
 
 ### Active / Blockers
 - ⏸️ **ABDM callback verification:** Needs sandbox credentials.
 - ⏸️ **Mobile EAS store submit:** Needs Apple/Google accounts.
-- ⏸️ **LiveKit production:** Pending DNS + node firewall + secrets.
-- ⏸️ **OpenFGA enforce:** Pending runtime env vars and tuple backfill.
+- ⏸️ **LiveKit production:** Pending DNS + node firewall + secrets. Observability namespace mismatch RESOLVED.
+- 🔄 **OpenFGA enforce:** Shadow mode active. Canary tenant enforcement implemented. Transition script (`scripts/openfga/transition-mode.mjs`) ready. Blocked on operator review of shadow logs before flipping to enforce.
 
 ### Test Status
-- **Web unit:** 82 Vitest files, 377 tests
+- **Web unit:** 82 Vitest files, 379 tests
 - **Root tests:** 8 files, 57 tests
 - **Web e2e:** Playwright present, minimal committed specs
 - **Backend Go:** 65 `*_test.go` files, all passing
