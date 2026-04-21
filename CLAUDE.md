@@ -60,7 +60,7 @@ Client (web/mobile) -> Server Functions -> Supabase + Go backend
 
 ## Current State (2026-04-20)
 
-**Milestone v0.3 — Phase 03 (Enforcement & Test Debt) ACTIVE**
+**Milestone v0.3 — Phase 03 (Enforcement & Test Debt) COMPLETE** ✅
 
 ### Completed
 - **Wave 6 Migration:** `apps/web-vite/src/` → `app/` (424 files). Unified `vite.config.ts` replaces `.mjs` + `vitest.config.mjs` + `tanstack-router.config.ts`. Documentation sweep (500+ markdown files) and stale file cleanup (62 files + 6 dirs).
@@ -70,17 +70,17 @@ Client (web/mobile) -> Server Functions -> Supabase + Go backend
 - **Enterprise optimization:** Phosphor icons only (Lucide/Radix removed), vendor chunk splitting, brotli+gzip compression, TanStack versions pinned, lazy devtools, VP CLI scripts (`fmt`, `staged`, `analyze`).
 - **Platform admin:** `_platform` route group with cross-tenant hospital/staff CRUD.
 - **Security hardening:** Backend audit logging across 5 domain services, tRPC rate limiting (Redis + fallback), HTTP security headers, server-side 24h clinical note edit window, break-glass emergency access, ECDSA JWT validation.
-- **OpenFGA:** Shadow mode active on staging; enforce-mode production overlay ready. Model published to staging store.
+- **OpenFGA:** Shadow mode active on staging; enforce-mode production overlay ready. Model published to staging store. Official `@openfga/syntax-transformer` for model generation. CI test sharding active.
 - **LiveKit:** Staging deployed on DOKS BLR1 (`voice-staging.khanect.com`, LB `144.126.252.205`) with latency tracking and DPDP consent gate.
 - **Billing:** Summary UI, payment ledger, scheduled reports, `.xlsx` export via `excelize/v2`, Supabase Storage buckets.
 - **Mobile clinical workspace:** Vitals, notes, diagnoses, MAR on staff mobile with WatermelonDB v2.
 
 ### Active / Blockers
-- **Phase 03:** Revoked user middleware gates, OpenFGA per-route enforcement rollout, web test hardening, backend Go test verification.
+- **Phase 03 COMPLETE** ✅ — Revoked user gates, OpenFGA per-route enforcement, web test hardening (379 tests), backend Go test verification (65 files) all done.
+- **OpenFGA enforce:** Ready for rollout. Blocked on operator review of shadow logs and runtime env var deployment (`OPENFGA_API_URL`, `STORE_ID`, `MODEL_ID`).
 - **ABDM callback verification:** Blocked — needs sandbox credentials.
 - **Mobile EAS store submit:** Blocked — pending Apple/Google accounts.
 - **LiveKit production:** Manifests ready; pending DNS + node firewall + secrets.
-- **OpenFGA enforce:** Blocked on runtime env vars (`OPENFGA_API_URL`, `STORE_ID`, `MODEL_ID`) and tuple backfill.
 
 ---
 
@@ -105,7 +105,7 @@ Client (web/mobile) -> Server Functions -> Supabase + Go backend
 - **Deploy Production:** Manual `workflow_dispatch` with confirmation gate
 
 ### Known Tech Debt
-- OpenFGA server deployed but runtime unconfigured — allow-all fallback in production
+- OpenFGA server deployed but production runtime unconfigured — allow-all fallback until env vars rolled out
 - LiveKit runtime not deployed yet — code/config ready, infra and secrets still missing
 - Platform admin area has targeted tests, broader coverage incomplete
 - `packages/api-client` lacks dedicated runtime unit coverage

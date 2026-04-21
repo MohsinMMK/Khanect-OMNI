@@ -190,10 +190,13 @@ The CLI automatically installs to `packages/ui/src/components/`, updates `packag
 - **Model:** `config/openfga/authorization-model.fga`
 - **Store ID:** `01KP6EDQ2TFVPJ70K81EB0EH0M` (staging)
 - **Model ID:** `01KP6FG65C69GNAD8M4YW6KA58`
-- **Current Mode:** Effectively `disabled` until `OPENFGA_*` env vars are set in app runtime
+- **Current Mode:** Shadow mode active on staging; enforce-mode production overlay ready. Effectively `disabled` in production until `OPENFGA_*` env vars are set.
 - **✅ Server deployed** — 2 replicas in `auth` namespace on DOKS BLR1
 - **✅ Model published** — v1.1 published to staging store
-- **⚠️ Next:** Set env vars, write tuples, shadow mode first
+- **✅ Model transformer** — `scripts/openfga/transform-model.mjs` uses official `@openfga/syntax-transformer`
+- **✅ Tuple sync** — `scripts/openfga/sync-tuples.mjs` covers all 24 types; CronJob manifest ready
+- **✅ Canary enforcement** — `OPENFGA_ENFORCE_CANARY_TENANTS` forces enforce per tenant
+- **⚠️ Next:** Operator review of shadow logs → runtime env var rollout → enforce mode
 
 ### Verification Required
 Before claiming work complete, run:
@@ -240,13 +243,14 @@ pnpm nx run-many -t lint,typecheck,test,build --all
 - ✅ **v0.5 — Canary Tenant Enforcement:** `OPENFGA_ENFORCE_CANARY_TENANTS` env var forces enforce mode for specific tenants regardless of global mode. 2 new tests. Expanded `DEFAULT_ENFORCE_ROUTES` with `/ai-insights`, `/ai-assistant`, `/referrals`, `/statistics`, `/voice`, `/engagement/`.
 - ✅ **v0.5 — Shadow→Enforce Transition Script:** `scripts/openfga/transition-mode.mjs` validates OpenFGA health, model publishing, tuple sync drift, and outputs safe kubectl patch commands.
 - ✅ **v0.5 — Mobile EAS Build Workflow:** `.github/workflows/eas-build.yaml` with change detection, manual dispatch, and graceful skip when `EXPO_TOKEN` unavailable. Store submission checklist created.
+- ✅ **v0.5 — OpenFGA Model Transformer:** `scripts/openfga/transform-model.mjs` replaces Go temp script with official `@openfga/syntax-transformer`. Generates clean UTF-8 `model.json` with normalization. `--check` flag for CI gating.
+- ✅ **v0.5 — CI Test Sharding:** Web-vite tests split into 4 parallel shards via `VITEST_SHARD`/`VITEST_SHARD_TOTAL`. New `test-web-vite` CI job with matrix strategy. `test:changed` script for local fast feedback.
 
 ### Active / Blockers
 - ⏸️ **ABDM callback verification:** Needs sandbox credentials.
-- ⏸️ **Mobile EAS store submit:** Needs Apple/Google accounts.
+- 🔄 **OpenFGA enforce:** Shadow mode active. Canary tenant enforcement implemented. Transition script (`scripts/openfga/transition-mode.mjs`) ready. Model transformer (`scripts/openfga/transform-model.mjs`) ensures `model.json` stays in sync with DSL. Blocked on operator review of shadow logs and runtime env var rollout before flipping to enforce.
+- ⏸️ **Mobile EAS store submit:** EAS build workflow and store submission checklist ready. Blocked on Apple Developer / Google Play accounts.
 - ⏸️ **LiveKit production:** Pending DNS + node firewall + secrets. Observability namespace mismatch RESOLVED.
-- 🔄 **OpenFGA enforce:** Shadow mode active. Canary tenant enforcement implemented. Transition script (`scripts/openfga/transition-mode.mjs`) ready. Blocked on operator review of shadow logs before flipping to enforce.
-- ⏸️ **Mobile EAS store submit:** EAS build workflow (`.github/workflows/eas-build.yaml`) and store submission checklist (`docs/operations/mobile-store-submission.md`) ready. Blocked on Apple Developer / Google Play accounts.
 - ⏸️ **ABDM sandbox verification:** Backend callback HMAC+ECDSA verification fully tested. Blocked on sandbox credentials.
 
 ### Test Status
