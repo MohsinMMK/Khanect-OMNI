@@ -26,8 +26,15 @@
       "package": "com.khanect.patient"
     },
     "scheme": "khanect",
+    "privacyPolicy": "https://khanect.com/privacy",
+    "termsOfService": "https://khanect.com/terms",
     "web": {
       "bundler": "metro"
+    },
+    "extra": {
+      "eas": {
+        "projectId": "SET_VIA_EAS_INIT"
+      }
     },
     "plugins": [
       "expo-router",

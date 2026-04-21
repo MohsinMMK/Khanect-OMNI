@@ -1,0 +1,195 @@
+name: EAS Build
+
+on:
+  pull_request:
+    branches: [main, master]
+    paths:
+      - 'apps/mobile-patient/**'
+      - 'apps/mobile-staff/**'
+      - 'packages/shared/**'
+      - 'packages/api-client/**'
+      - 'packages/data-layer/**'
+      - '.github/workflows/eas-build.yaml'
+  workflow_dispatch:
+    inputs:
+      app:
+        description: 'Mobile app to build'
+        required: true
+        default: 'both'
+        type: choice
+        options:
+          - patient
+          - staff
+          - both
+      platform:
+        description: 'Platform'
+        required: true
+        default: 'android'
+        type: choice
+        options:
+          - android
+          - ios
+          - all
+      profile:
+        description: 'EAS build profile'
+        required: true
+        default: 'preview'
+        type: choice
+        options:
+          - development
+          - preview
+          - production
+
+concurrency:
+  group: eas-build-${{ github.ref }}-${{ github.event.inputs.app || 'pr' }}
+  cancel-in-progress: true
+
+jobs:
+  changes:
+    name: Detect mobile changes
+    runs-on: ubuntu-latest
+    outputs:
+      patient: ${{ steps.filter.outputs.patient }}
+      staff: ${{ steps.filter.outputs.staff }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 2
+
+      - id: filter
+        run: |
+          if [ "${{ github.event_name }}" == "workflow_dispatch" ]; then
+            echo "patient=${{ github.event.inputs.app == 'patient' || github.event.inputs.app == 'both' }}" >> "$GITHUB_OUTPUT"
+            echo "staff=${{ github.event.inputs.app == 'staff' || github.event.inputs.app == 'both' }}" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          CHANGED=$(git diff --name-only HEAD~1 HEAD 2>/dev/null || echo "force-all")
+
+          if echo "$CHANGED" | grep -qE '^(apps/mobile-patient/|packages/)' || echo "$CHANGED" | grep -q "force-all"; then
+            echo "patient=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "patient=false" >> "$GITHUB_OUTPUT"
+          fi
+
+          if echo "$CHANGED" | grep -qE '^(apps/mobile-staff/|packages/)' || echo "$CHANGED" | grep -q "force-all"; then
+            echo "staff=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "staff=false" >> "$GITHUB_OUTPUT"
+          fi
+
+  build-patient:
+    name: Build Patient App
+    runs-on: ubuntu-latest
+    needs: changes
+    if: ${{ needs.changes.outputs.patient == 'true' }}
+    defaults:
+      run:
+        working-directory: apps/mobile-patient
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Check EAS token
+        id: token
+        run: |
+          if [ -n "${{ secrets.EXPO_TOKEN }}" ]; then
+            echo "has_token=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "has_token=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::Skipping EAS build — EXPO_TOKEN not configured."
+          fi
+
+      - uses: actions/setup-node@v5
+        if: ${{ steps.token.outputs.has_token == 'true' }}
+        with:
+          node-version: 22
+
+      - name: Setup pnpm
+        if: ${{ steps.token.outputs.has_token == 'true' }}
+        uses: pnpm/action-setup@v4
+
+      - name: Install dependencies
+        if: ${{ steps.token.outputs.has_token == 'true' }}
+        run: pnpm install --frozen-lockfile
+
+      - name: Setup EAS
+        if: ${{ steps.token.outputs.has_token == 'true' }}
+        uses: expo/expo-github-action@v8
+        with:
+          eas-version: latest
+          token: ${{ secrets.EXPO_TOKEN }}
+
+      - name: Resolve build profile
+        if: ${{ steps.token.outputs.has_token == 'true' }}
+        id: profile
+        run: |
+          PROFILE="${{ github.event.inputs.profile || 'preview' }}"
+          PLATFORM="${{ github.event.inputs.platform || 'android' }}"
+          echo "profile=$PROFILE" >> "$GITHUB_OUTPUT"
+          echo "platform=$PLATFORM" >> "$GITHUB_OUTPUT"
+
+      - name: Build Patient App
+        if: ${{ steps.token.outputs.has_token == 'true' }}
+        run: |
+          eas build \
+            --profile ${{ steps.profile.outputs.profile }} \
+            --platform ${{ steps.profile.outputs.platform }} \
+            --non-interactive
+
+  build-staff:
+    name: Build Staff App
+    runs-on: ubuntu-latest
+    needs: changes
+    if: ${{ needs.changes.outputs.staff == 'true' }}
+    defaults:
+      run:
+        working-directory: apps/mobile-staff
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Check EAS token
+        id: token
+        run: |
+          if [ -n "${{ secrets.EXPO_TOKEN }}" ]; then
+            echo "has_token=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "has_token=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::Skipping EAS build — EXPO_TOKEN not configured."
+          fi
+
+      - uses: actions/setup-node@v5
+        if: ${{ steps.token.outputs.has_token == 'true' }}
+        with:
+          node-version: 22
+
+      - name: Setup pnpm
+        if: ${{ steps.token.outputs.has_token == 'true' }}
+        uses: pnpm/action-setup@v4
+
+      - name: Install dependencies
+        if: ${{ steps.token.outputs.has_token == 'true' }}
+        run: pnpm install --frozen-lockfile
+
+      - name: Setup EAS
+        if: ${{ steps.token.outputs.has_token == 'true' }}
+        uses: expo/expo-github-action@v8
+        with:
+          eas-version: latest
+          token: ${{ secrets.EXPO_TOKEN }}
+
+      - name: Resolve build profile
+        if: ${{ steps.token.outputs.has_token == 'true' }}
+        id: profile
+        run: |
+          PROFILE="${{ github.event.inputs.profile || 'preview' }}"
+          PLATFORM="${{ github.event.inputs.platform || 'android' }}"
+          echo "profile=$PROFILE" >> "$GITHUB_OUTPUT"
+          echo "platform=$PLATFORM" >> "$GITHUB_OUTPUT"
+
+      - name: Build Staff App
+        if: ${{ steps.token.outputs.has_token == 'true' }}
+        run: |
+          eas build \
+            --profile ${{ steps.profile.outputs.profile }} \
+            --platform ${{ steps.profile.outputs.platform }} \
+            --non-interactive
