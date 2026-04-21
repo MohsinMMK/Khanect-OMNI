@@ -295,3 +295,7 @@ type PatientLabResultsResponse struct {
 type LabPanelListResponse struct {
 	Panels []LabPanel `json:"panels"`
 }
+
+type LabResultListResponse struct {
+	Results []LabResult `json:"results"`
+}

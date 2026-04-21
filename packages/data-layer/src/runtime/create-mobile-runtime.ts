@@ -697,6 +697,14 @@ export function createMobileRuntime(deps: MobileRuntimeDeps): DataLayerRuntime {
       async create() { throw new Error('referrals.create not supported on mobile runtime') },
       async updateStatus() { throw new Error('referrals.updateStatus not supported on mobile runtime') },
     },
+    claims: {
+      async list() { return { data: [], total: 0, page: 1, limit: 20, total_pages: 0 } },
+      async get() { throw new Error('claims.get not supported on mobile runtime') },
+      async create() { throw new Error('claims.create not supported on mobile runtime') },
+      async update() { throw new Error('claims.update not supported on mobile runtime') },
+      async updateStatus() { throw new Error('claims.updateStatus not supported on mobile runtime') },
+      async uploadDocument() { throw new Error('claims.uploadDocument not supported on mobile runtime') },
+    },
     network: {
       async listHospitals() { return { hospitals: [], pageInfo: emptyPageInfo() } },
       async getOccupancy() { return { hospitals: [], network_total_beds: 0, network_occupied_beds: 0, network_occupancy_rate: 0 } },

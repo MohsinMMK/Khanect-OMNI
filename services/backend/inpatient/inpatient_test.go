@@ -331,6 +331,260 @@ func TestUpdateBedStatus(t *testing.T) {
 	}
 }
 
+func TestGetWard_Success(t *testing.T) {
+	svc, err := initService()
+	if err != nil {
+		t.Fatalf("initService() error = %v", err)
+	}
+
+	tenantID := uuid.New().String()
+	adminCtx := testContext(tenantID, uuid.New().String(), "admin")
+	ctx := testContext(tenantID, uuid.New().String(), "provider")
+
+	wardResp, err := svc.CreateWard(adminCtx, &CreateWardRequest{Name: "Get Ward", Floor: strPtr("3rd")})
+	if err != nil {
+		t.Fatalf("CreateWard() error = %v", err)
+	}
+	wardID := wardResp.Data.ID
+
+	// Add a bed
+	bedID := uuid.New()
+	_, err = svc.db.Exec(ctx, `INSERT INTO beds (id, tenant_id, ward_id, bed_number, status) VALUES ($1, $2, $3, $4, $5)`, bedID, tenantID, wardID, "201", BedStatusAvailable)
+	if err != nil {
+		t.Fatalf("failed to insert bed: %v", err)
+	}
+
+	resp, err := svc.GetWard(ctx, wardID.String())
+	if err != nil {
+		t.Fatalf("GetWard() error = %v", err)
+	}
+	if resp.Data == nil {
+		t.Fatal("expected ward data")
+	}
+	if resp.Data.Ward.ID != wardID {
+		t.Errorf("ward id = %v, want %v", resp.Data.Ward.ID, wardID)
+	}
+	if resp.Data.Ward.Name != "Get Ward" {
+		t.Errorf("ward name = %v, want Get Ward", resp.Data.Ward.Name)
+	}
+	if len(resp.Data.Beds) != 1 {
+		t.Errorf("bed count = %d, want 1", len(resp.Data.Beds))
+	}
+	if resp.Data.Available != 1 {
+		t.Errorf("available = %d, want 1", resp.Data.Available)
+	}
+	if resp.Data.Occupied != 0 {
+		t.Errorf("occupied = %d, want 0", resp.Data.Occupied)
+	}
+}
+
+func TestGetWard_NotFound(t *testing.T) {
+	svc, err := initService()
+	if err != nil {
+		t.Fatalf("initService() error = %v", err)
+	}
+
+	ctx := testContext(uuid.New().String(), uuid.New().String(), "provider")
+
+	_, err = svc.GetWard(ctx, uuid.New().String())
+	if err == nil {
+		t.Fatal("expected error")
+	}
+	if e, ok := err.(*errs.Error); !ok || e.Code != errs.NotFound {
+		t.Errorf("expected NotFound, got %v", err)
+	}
+}
+
+func TestUpdateWard_Success(t *testing.T) {
+	svc, err := initService()
+	if err != nil {
+		t.Fatalf("initService() error = %v", err)
+	}
+
+	tenantID := uuid.New().String()
+	adminCtx := testContext(tenantID, uuid.New().String(), "admin")
+	ctx := testContext(tenantID, uuid.New().String(), "admin")
+
+	wardResp, err := svc.CreateWard(adminCtx, &CreateWardRequest{Name: "Update Ward"})
+	if err != nil {
+		t.Fatalf("CreateWard() error = %v", err)
+	}
+	wardID := wardResp.Data.ID
+
+	updated, err := svc.UpdateWard(ctx, wardID.String(), &UpdateWardRequest{Name: "Updated Name", Floor: strPtr("4th")})
+	if err != nil {
+		t.Fatalf("UpdateWard() error = %v", err)
+	}
+	if updated.Data.Name != "Updated Name" {
+		t.Errorf("name = %v, want Updated Name", updated.Data.Name)
+	}
+	if updated.Data.Floor == nil || *updated.Data.Floor != "4th" {
+		t.Errorf("floor = %v, want 4th", updated.Data.Floor)
+	}
+}
+
+func TestDeleteWard_Success(t *testing.T) {
+	svc, err := initService()
+	if err != nil {
+		t.Fatalf("initService() error = %v", err)
+	}
+
+	tenantID := uuid.New().String()
+	adminCtx := testContext(tenantID, uuid.New().String(), "admin")
+	ctx := testContext(tenantID, uuid.New().String(), "admin")
+
+	wardResp, err := svc.CreateWard(adminCtx, &CreateWardRequest{Name: "Delete Ward"})
+	if err != nil {
+		t.Fatalf("CreateWard() error = %v", err)
+	}
+	wardID := wardResp.Data.ID
+
+	// Add a bed that should cascade
+	bedID := uuid.New()
+	_, err = svc.db.Exec(ctx, `INSERT INTO beds (id, tenant_id, ward_id, bed_number, status) VALUES ($1, $2, $3, $4, $5)`, bedID, tenantID, wardID, "301", BedStatusAvailable)
+	if err != nil {
+		t.Fatalf("failed to insert bed: %v", err)
+	}
+
+	err = svc.DeleteWard(ctx, wardID.String())
+	if err != nil {
+		t.Fatalf("DeleteWard() error = %v", err)
+	}
+
+	// Verify ward is gone
+	var count int
+	err = svc.db.QueryRow(ctx, `SELECT COUNT(*) FROM wards WHERE id = $1`, wardID).Scan(&count)
+	if err != nil {
+		t.Fatalf("failed to query ward: %v", err)
+	}
+	if count != 0 {
+		t.Errorf("ward count = %d, want 0", count)
+	}
+
+	// Verify bed is also gone (cascade)
+	err = svc.db.QueryRow(ctx, `SELECT COUNT(*) FROM beds WHERE id = $1`, bedID).Scan(&count)
+	if err != nil {
+		t.Fatalf("failed to query bed: %v", err)
+	}
+	if count != 0 {
+		t.Errorf("bed count = %d, want 0", count)
+	}
+}
+
+func TestListBeds_FilterByWard(t *testing.T) {
+	svc, err := initService()
+	if err != nil {
+		t.Fatalf("initService() error = %v", err)
+	}
+
+	tenantID := uuid.New().String()
+	adminCtx := testContext(tenantID, uuid.New().String(), "admin")
+	ctx := testContext(tenantID, uuid.New().String(), "facilities")
+
+	ward1Resp, err := svc.CreateWard(adminCtx, &CreateWardRequest{Name: "Ward 1"})
+	if err != nil {
+		t.Fatalf("CreateWard() error = %v", err)
+	}
+	ward2Resp, err := svc.CreateWard(adminCtx, &CreateWardRequest{Name: "Ward 2"})
+	if err != nil {
+		t.Fatalf("CreateWard() error = %v", err)
+	}
+
+	// Insert beds
+	_, err = svc.db.Exec(ctx, `INSERT INTO beds (id, tenant_id, ward_id, bed_number, status) VALUES ($1, $2, $3, $4, $5)`, uuid.New(), tenantID, ward1Resp.Data.ID, "A1", BedStatusAvailable)
+	if err != nil {
+		t.Fatalf("failed to insert bed: %v", err)
+	}
+	_, err = svc.db.Exec(ctx, `INSERT INTO beds (id, tenant_id, ward_id, bed_number, status) VALUES ($1, $2, $3, $4, $5)`, uuid.New(), tenantID, ward2Resp.Data.ID, "B1", BedStatusAvailable)
+	if err != nil {
+		t.Fatalf("failed to insert bed: %v", err)
+	}
+
+	// Filter by ward1
+	resp, err := svc.ListBeds(ctx, &BedListCriteria{WardID: ward1Resp.Data.ID.String()})
+	if err != nil {
+		t.Fatalf("ListBeds() error = %v", err)
+	}
+	if len(resp.Data) != 1 {
+		t.Errorf("bed count = %d, want 1", len(resp.Data))
+	}
+	if resp.Data[0].BedNumber != "A1" {
+		t.Errorf("bed number = %v, want A1", resp.Data[0].BedNumber)
+	}
+}
+
+func TestUpdateBedStatus_DirectToOccupied(t *testing.T) {
+	svc, err := initService()
+	if err != nil {
+		t.Fatalf("initService() error = %v", err)
+	}
+
+	tenantID := uuid.New().String()
+	adminCtx := testContext(tenantID, uuid.New().String(), "admin")
+	ctx := testContext(tenantID, uuid.New().String(), "facilities")
+
+	wardResp, err := svc.CreateWard(adminCtx, &CreateWardRequest{Name: "Status Ward 2"})
+	if err != nil {
+		t.Fatalf("CreateWard() error = %v", err)
+	}
+
+	bedID := uuid.New()
+	_, err = svc.db.Exec(ctx, `INSERT INTO beds (id, tenant_id, ward_id, bed_number, status) VALUES ($1, $2, $3, $4, $5)`, bedID, tenantID, wardResp.Data.ID, "401", BedStatusAvailable)
+	if err != nil {
+		t.Fatalf("failed to insert bed: %v", err)
+	}
+
+	_, err = svc.UpdateBedStatus(ctx, bedID.String(), &UpdateBedStatusRequest{Status: BedStatusOccupied})
+	if err == nil {
+		t.Fatal("expected error for direct transition to occupied")
+	}
+	if e, ok := err.(*errs.Error); !ok || e.Code != errs.InvalidArgument {
+		t.Errorf("expected InvalidArgument, got %v", err)
+	}
+}
+
+func TestAdmitPatient_RBACDenied(t *testing.T) {
+	svc, err := initService()
+	if err != nil {
+		t.Fatalf("initService() error = %v", err)
+	}
+
+	ctx := testContext(uuid.New().String(), uuid.New().String(), "patient")
+
+	_, err = svc.AdmitPatient(ctx, &AdmitPatientRequest{
+		PatientID:          uuid.New(),
+		WardID:             uuid.New(),
+		BedID:              uuid.New(),
+		AdmissionDiagnosis: "Flu",
+		ExpectedStayDays:   3,
+	})
+	if err == nil {
+		t.Fatal("expected error for patient role")
+	}
+	if e, ok := err.(*errs.Error); !ok || e.Code != errs.PermissionDenied {
+		t.Errorf("expected PermissionDenied, got %v", err)
+	}
+}
+
+func TestDischargePatient_RBACDenied(t *testing.T) {
+	svc, err := initService()
+	if err != nil {
+		t.Fatalf("initService() error = %v", err)
+	}
+
+	ctx := testContext(uuid.New().String(), uuid.New().String(), "patient")
+
+	_, err = svc.DischargePatient(ctx, uuid.New().String(), &DischargePatientRequest{
+		DischargeDiagnosis: "Recovered",
+	})
+	if err == nil {
+		t.Fatal("expected error for patient role")
+	}
+	if e, ok := err.(*errs.Error); !ok || e.Code != errs.PermissionDenied {
+		t.Errorf("expected PermissionDenied, got %v", err)
+	}
+}
+
 func strPtr(s string) *string {
 	return &s
 }

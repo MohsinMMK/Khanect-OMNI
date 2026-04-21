@@ -13,6 +13,17 @@ import type {
 } from '../contracts/referrals.js'
 
 import type {
+  CreateInsuranceClaimInput,
+  UpdateInsuranceClaimInput,
+  UpdateClaimStatusInput,
+  UploadClaimDocumentInput,
+  ClaimListResponse,
+  InsuranceClaim,
+  ClaimDocument,
+  ClaimListCriteria,
+} from '../contracts/claims.js'
+
+import type {
   LabPanelListResponse,
   PatientLabResultsResponse,
   CreateLabOrderInput,
@@ -238,6 +249,14 @@ export interface DataLayerRuntime {
     get: (id: string) => Promise<ReferralDetail>
     create: (input: CreateReferralInput) => Promise<import('../contracts/referrals.js').Referral>
     updateStatus: (id: string, input: UpdateReferralStatusInput) => Promise<import('../contracts/referrals.js').Referral>
+  }
+  claims: {
+    list: (criteria?: ClaimListCriteria) => Promise<ClaimListResponse>
+    get: (id: string) => Promise<InsuranceClaim>
+    create: (input: CreateInsuranceClaimInput) => Promise<InsuranceClaim>
+    update: (id: string, input: UpdateInsuranceClaimInput) => Promise<InsuranceClaim>
+    updateStatus: (id: string, input: UpdateClaimStatusInput) => Promise<InsuranceClaim>
+    uploadDocument: (id: string, input: UploadClaimDocumentInput) => Promise<ClaimDocument>
   }
   network: {
     listHospitals: () => Promise<NetworkHospitalListResponse>

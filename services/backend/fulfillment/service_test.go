@@ -639,3 +639,64 @@ func TestUpdateQueueItemStatus_InvalidTransition(t *testing.T) {
 		t.Fatalf("expected FailedPrecondition error, got %T: %v", err, err)
 	}
 }
+
+func TestListLabResultsForOrder(t *testing.T) {
+	svc, err := initService()
+	if err != nil {
+		t.Fatalf("initService() error = %v", err)
+	}
+
+	tenantID := uuid.New().String()
+	userID := uuid.New().String()
+	ctx := testContext(tenantID, userID)
+
+	// Create a lab order
+	patientID := uuid.New().String()
+	order, err := svc.CreateLabOrder(ctx, &CreateLabOrderRequest{
+		PatientID:   patientID,
+		PatientName: "Test Patient",
+		PanelName:   "CBC",
+		Priority:    "routine",
+	})
+	if err != nil {
+		t.Fatalf("CreateLabOrder error = %v", err)
+	}
+
+	// Insert a lab result row directly
+	resultID := uuid.New()
+	parsedPatientID, _ := uuid.Parse(patientID)
+	_, err = svc.db.Exec(ctx, `
+		INSERT INTO lab_results (id, tenant_id, fulfillment_item_id, patient_id, test_name, test_code, created_at, updated_at)
+		VALUES ($1, $2, $3, $4, $5, $6, NOW(), NOW())
+	`, resultID, tenantID, order.ID, parsedPatientID, "Hemoglobin", "HB")
+	if err != nil {
+		t.Fatalf("failed to insert lab result: %v", err)
+	}
+
+	// Fetch results by order
+	resp, err := svc.ListLabResultsForOrder(ctx, order.ID.String())
+	if err != nil {
+		t.Fatalf("ListLabResultsForOrder error = %v", err)
+	}
+	if resp == nil {
+		t.Fatal("expected response")
+	}
+	if len(resp.Results) != 1 {
+		t.Fatalf("expected 1 result, got %d", len(resp.Results))
+	}
+	if resp.Results[0].TestName != "Hemoglobin" {
+		t.Errorf("test_name = %v, want Hemoglobin", resp.Results[0].TestName)
+	}
+	if resp.Results[0].TestCode == nil || *resp.Results[0].TestCode != "HB" {
+		t.Errorf("test_code = %v, want HB", resp.Results[0].TestCode)
+	}
+
+	// Fetch results for non-existent order
+	emptyResp, err := svc.ListLabResultsForOrder(ctx, uuid.New().String())
+	if err != nil {
+		t.Fatalf("ListLabResultsForOrder for non-existent error = %v", err)
+	}
+	if len(emptyResp.Results) != 0 {
+		t.Errorf("expected 0 results for non-existent order, got %d", len(emptyResp.Results))
+	}
+}

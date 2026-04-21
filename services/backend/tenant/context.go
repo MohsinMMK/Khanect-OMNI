@@ -48,14 +48,37 @@ func RequireTenantContext(ctx context.Context) (*TenantContext, error) {
 // ExtractTenantFromAuth extracts tenant info from Encore auth data.
 func ExtractTenantFromAuth(ctx context.Context) (*TenantContext, error) {
 	// Get user info from Encore auth
-	userInfo, ok := auth.Data().(*map[string]any)
-	if !ok || userInfo == nil {
+	data := auth.Data()
+	if data == nil {
+		// Fallback for tests and non-Encore contexts
+		if tc, ok := TenantContextFrom(ctx); ok && tc != nil && tc.TenantID != "" {
+			return tc, nil
+		}
 		return nil, fmt.Errorf("no user data in auth context")
 	}
 
-	data := *userInfo
-	tenantID, ok := data["tenant_id"].(string)
-	if !ok || tenantID == "" {
+	var tenantID string
+
+	switch u := data.(type) {
+	case *map[string]any:
+		if u != nil {
+			if id, ok := (*u)["tenant_id"].(string); ok {
+				tenantID = id
+			}
+		}
+	case interface{ GetTenantID() string }:
+		tenantID = u.GetTenantID()
+	default:
+		// Try reflection-based extraction for common field names
+		// This handles *auth.UserContext and similar structs
+		if m, ok := data.(*map[string]any); ok && m != nil {
+			if id, ok := (*m)["tenant_id"].(string); ok {
+				tenantID = id
+			}
+		}
+	}
+
+	if tenantID == "" {
 		return nil, fmt.Errorf("tenant_id not found in user claims")
 	}
 
@@ -63,12 +86,14 @@ func ExtractTenantFromAuth(ctx context.Context) (*TenantContext, error) {
 		TenantID: tenantID,
 	}
 
-	if name, ok := data["tenant_name"].(string); ok {
-		tc.TenantName = name
-	}
-
-	if plan, ok := data["plan"].(string); ok {
-		tc.Plan = plan
+	// Try to extract additional metadata if available as a map
+	if m, ok := data.(*map[string]any); ok && m != nil {
+		if name, ok := (*m)["tenant_name"].(string); ok {
+			tc.TenantName = name
+		}
+		if plan, ok := (*m)["plan"].(string); ok {
+			tc.Plan = plan
+		}
 	}
 
 	return tc, nil

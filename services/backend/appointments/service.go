@@ -511,10 +511,42 @@ func (s *Service) ListAppointments(ctx context.Context, criteria *AppointmentLis
 		appointments = append(appointments, a)
 	}
 
-	// Count total
+	// Count total with same filters
 	countQuery := "SELECT COUNT(*) FROM appointments WHERE tenant_id = $1"
 	countArgs := []any{tenantID}
-	// Re-apply filters for count (simplified: reuse same WHERE clause)
+	countArgN := 1
+
+	if criteria.PatientID != "" {
+		countArgN++
+		countQuery += fmt.Sprintf(" AND patient_id = $%d", countArgN)
+		countArgs = append(countArgs, criteria.PatientID)
+	}
+	if criteria.ProviderID != "" {
+		countArgN++
+		countQuery += fmt.Sprintf(" AND provider_id = $%d", countArgN)
+		countArgs = append(countArgs, criteria.ProviderID)
+	}
+	if criteria.DepartmentID != "" {
+		countArgN++
+		countQuery += fmt.Sprintf(" AND department_id = $%d", countArgN)
+		countArgs = append(countArgs, criteria.DepartmentID)
+	}
+	if len(criteria.Status) > 0 {
+		countArgN++
+		countQuery += fmt.Sprintf(" AND status = ANY($%d)", countArgN)
+		countArgs = append(countArgs, criteria.Status)
+	}
+	if criteria.From != "" {
+		countArgN++
+		countQuery += fmt.Sprintf(" AND scheduled_at >= $%d", countArgN)
+		countArgs = append(countArgs, criteria.From)
+	}
+	if criteria.To != "" {
+		countArgN++
+		countQuery += fmt.Sprintf(" AND scheduled_at <= $%d", countArgN)
+		countArgs = append(countArgs, criteria.To)
+	}
+
 	var total int
 	err = s.db.QueryRow(ctx, countQuery, countArgs...).Scan(&total)
 	if err != nil {

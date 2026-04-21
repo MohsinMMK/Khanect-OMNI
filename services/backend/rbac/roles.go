@@ -2,9 +2,13 @@
 package rbac
 
 import (
+	"errors"
 	"fmt"
 	"strings"
 )
+
+// ErrInsufficientPrivileges is returned when a user lacks the required role/permission.
+var ErrInsufficientPrivileges = errors.New("insufficient privileges")
 
 // Role represents a user role in the system.
 type Role string

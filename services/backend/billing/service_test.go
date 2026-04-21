@@ -4,6 +4,7 @@ import (
 	"context"
 	"testing"
 
+	"encore.dev/beta/errs"
 	"github.com/google/uuid"
 
 	bauth "backend/auth"
@@ -22,6 +23,21 @@ func testContext(tenantID, userID string) context.Context {
 		TenantID: tenantID,
 	})
 	return ctx
+}
+
+func mustCreateInvoice(t *testing.T, svc *Service, ctx context.Context, patientID string, items []CreateInvoiceItemRequest) *Invoice {
+	t.Helper()
+	req := &CreateInvoiceRequest{
+		PatientID:   patientID,
+		InvoiceDate: "2026-03-01",
+		DueDate:     "2026-03-15",
+		Items:       items,
+	}
+	inv, err := svc.CreateInvoice(ctx, req)
+	if err != nil {
+		t.Fatalf("CreateInvoice() error = %v", err)
+	}
+	return inv
 }
 
 func TestCreateInvoice_Success(t *testing.T) {
@@ -69,7 +85,212 @@ func TestCreateInvoice_Success(t *testing.T) {
 	}
 }
 
-func TestRecordPayment_Success(t *testing.T) {
+func TestCreateInvoice_EmptyItems(t *testing.T) {
+	svc, err := initService()
+	if err != nil {
+		t.Fatalf("initService() error = %v", err)
+	}
+
+	ctx := testContext(uuid.New().String(), uuid.New().String())
+
+	req := &CreateInvoiceRequest{
+		PatientID:   uuid.New().String(),
+		InvoiceDate: "2026-03-01",
+		DueDate:     "2026-03-15",
+		Items:       []CreateInvoiceItemRequest{},
+	}
+
+	_, err = svc.CreateInvoice(ctx, req)
+	if err == nil {
+		t.Fatal("expected error")
+	}
+	if e, ok := err.(*errs.Error); !ok || e.Code != errs.InvalidArgument {
+		t.Errorf("expected InvalidArgument, got %v", err)
+	}
+}
+
+func TestGetInvoice_Success(t *testing.T) {
+	svc, err := initService()
+	if err != nil {
+		t.Fatalf("initService() error = %v", err)
+	}
+
+	tenantID := uuid.New().String()
+	ctx := testContext(tenantID, uuid.New().String())
+
+	inv := mustCreateInvoice(t, svc, ctx, uuid.New().String(), []CreateInvoiceItemRequest{
+		{Description: "X-Ray", Quantity: 1, UnitPrice: 200.00},
+	})
+
+	fetched, err := svc.GetInvoice(ctx, inv.ID.String())
+	if err != nil {
+		t.Fatalf("GetInvoice() error = %v", err)
+	}
+	if fetched.ID != inv.ID {
+		t.Errorf("id = %v, want %v", fetched.ID, inv.ID)
+	}
+	if fetched.TotalAmount != inv.TotalAmount {
+		t.Errorf("total_amount = %d, want %d", fetched.TotalAmount, inv.TotalAmount)
+	}
+}
+
+func TestGetInvoice_NotFound(t *testing.T) {
+	svc, err := initService()
+	if err != nil {
+		t.Fatalf("initService() error = %v", err)
+	}
+
+	ctx := testContext(uuid.New().String(), uuid.New().String())
+
+	_, err = svc.GetInvoice(ctx, uuid.New().String())
+	if err == nil {
+		t.Fatal("expected error")
+	}
+	t.Logf("Billing error type: %T, value: %v", err, err)
+	if e, ok := err.(*errs.Error); !ok || e.Code != errs.NotFound {
+		t.Errorf("expected NotFound, got %v", err)
+	}
+}
+
+func TestUpdateInvoice_DraftOnly(t *testing.T) {
+	svc, err := initService()
+	if err != nil {
+		t.Fatalf("initService() error = %v", err)
+	}
+
+	tenantID := uuid.New().String()
+	ctx := testContext(tenantID, uuid.New().String())
+
+	inv := mustCreateInvoice(t, svc, ctx, uuid.New().String(), []CreateInvoiceItemRequest{
+		{Description: "MRI", Quantity: 1, UnitPrice: 5000.00},
+	})
+
+	newNotes := "Updated notes"
+	updated, err := svc.UpdateInvoice(ctx, inv.ID.String(), &UpdateInvoiceRequest{
+		Notes: &newNotes,
+	})
+	if err != nil {
+		t.Fatalf("UpdateInvoice() error = %v", err)
+	}
+	if updated.Notes == nil || *updated.Notes != "Updated notes" {
+		t.Errorf("notes = %v, want Updated notes", updated.Notes)
+	}
+}
+
+func TestUpdateInvoice_SentBlocked(t *testing.T) {
+	svc, err := initService()
+	if err != nil {
+		t.Fatalf("initService() error = %v", err)
+	}
+
+	tenantID := uuid.New().String()
+	ctx := testContext(tenantID, uuid.New().String())
+
+	inv := mustCreateInvoice(t, svc, ctx, uuid.New().String(), []CreateInvoiceItemRequest{
+		{Description: "CT Scan", Quantity: 1, UnitPrice: 3000.00},
+	})
+
+	// Send the invoice first
+	_, err = svc.SendInvoice(ctx, inv.ID.String(), &SendInvoiceRequest{})
+	if err != nil {
+		t.Fatalf("SendInvoice() error = %v", err)
+	}
+
+	// Now try to update
+	newNotes := "Should fail"
+	_, err = svc.UpdateInvoice(ctx, inv.ID.String(), &UpdateInvoiceRequest{Notes: &newNotes})
+	if err == nil {
+		t.Fatal("expected error")
+	}
+	if e, ok := err.(*errs.Error); !ok || e.Code != errs.FailedPrecondition {
+		t.Errorf("expected FailedPrecondition, got %v", err)
+	}
+}
+
+func TestCancelInvoice_Success(t *testing.T) {
+	svc, err := initService()
+	if err != nil {
+		t.Fatalf("initService() error = %v", err)
+	}
+
+	tenantID := uuid.New().String()
+	ctx := testContext(tenantID, uuid.New().String())
+
+	inv := mustCreateInvoice(t, svc, ctx, uuid.New().String(), []CreateInvoiceItemRequest{
+		{Description: "Lab Test", Quantity: 1, UnitPrice: 150.00},
+	})
+
+	err = svc.CancelInvoice(ctx, inv.ID.String(), &CancelInvoiceRequest{})
+	if err != nil {
+		t.Fatalf("CancelInvoice() error = %v", err)
+	}
+
+	updated, err := svc.GetInvoice(ctx, inv.ID.String())
+	if err != nil {
+		t.Fatalf("GetInvoice() error = %v", err)
+	}
+	if updated.Status != InvoiceStatusCancelled {
+		t.Errorf("status = %v, want cancelled", updated.Status)
+	}
+}
+
+func TestCancelInvoice_PaidBlocked(t *testing.T) {
+	svc, err := initService()
+	if err != nil {
+		t.Fatalf("initService() error = %v", err)
+	}
+
+	tenantID := uuid.New().String()
+	ctx := testContext(tenantID, uuid.New().String())
+
+	inv := mustCreateInvoice(t, svc, ctx, uuid.New().String(), []CreateInvoiceItemRequest{
+		{Description: "Surgery", Quantity: 1, UnitPrice: 10000.00},
+	})
+
+	// Pay in full
+	_, err = svc.RecordPayment(ctx, &CreatePaymentRequest{
+		InvoiceID:   inv.ID.String(),
+		Amount:      PaisaToRupees(inv.TotalAmount),
+		Method:      "upi",
+		PaymentDate: "2026-03-01",
+	})
+	if err != nil {
+		t.Fatalf("RecordPayment() error = %v", err)
+	}
+
+	// Try to cancel paid invoice
+	err = svc.CancelInvoice(ctx, inv.ID.String(), &CancelInvoiceRequest{})
+	if err == nil {
+		t.Fatal("expected error")
+	}
+	if e, ok := err.(*errs.Error); !ok || e.Code != errs.FailedPrecondition {
+		t.Errorf("expected FailedPrecondition, got %v", err)
+	}
+}
+
+func TestSendInvoice_Success(t *testing.T) {
+	svc, err := initService()
+	if err != nil {
+		t.Fatalf("initService() error = %v", err)
+	}
+
+	tenantID := uuid.New().String()
+	ctx := testContext(tenantID, uuid.New().String())
+
+	inv := mustCreateInvoice(t, svc, ctx, uuid.New().String(), []CreateInvoiceItemRequest{
+		{Description: "Consultation", Quantity: 1, UnitPrice: 500.00},
+	})
+
+	sent, err := svc.SendInvoice(ctx, inv.ID.String(), &SendInvoiceRequest{})
+	if err != nil {
+		t.Fatalf("SendInvoice() error = %v", err)
+	}
+	if sent.Status != InvoiceStatusSent {
+		t.Errorf("status = %v, want sent", sent.Status)
+	}
+}
+
+func TestRecordPayment_Full(t *testing.T) {
 	svc, err := initService()
 	if err != nil {
 		t.Fatalf("initService() error = %v", err)
@@ -80,7 +301,6 @@ func TestRecordPayment_Success(t *testing.T) {
 	ctx := testContext(tenantID, userID)
 
 	patientID := uuid.New().String()
-	// Create invoice first with a single item
 	invReq := &CreateInvoiceRequest{
 		PatientID:   patientID,
 		InvoiceDate: "2026-03-01",
@@ -95,7 +315,6 @@ func TestRecordPayment_Success(t *testing.T) {
 		t.Fatalf("CreateInvoice() error = %v", err)
 	}
 
-	// Pay the full amount
 	payAmount := PaisaToRupees(inv.TotalAmount)
 	payReq := &CreatePaymentRequest{
 		InvoiceID:   inv.ID.String(),
@@ -121,7 +340,6 @@ func TestRecordPayment_Success(t *testing.T) {
 		t.Errorf("status = %v, want completed", payment.Status)
 	}
 
-	// Verify invoice was updated to paid
 	updatedInv, err := svc.GetInvoice(ctx, inv.ID.String())
 	if err != nil {
 		t.Fatalf("GetInvoice() error = %v", err)
@@ -134,5 +352,211 @@ func TestRecordPayment_Success(t *testing.T) {
 	}
 	if updatedInv.Status != InvoiceStatusPaid {
 		t.Errorf("status = %v, want paid", updatedInv.Status)
+	}
+}
+
+func TestRecordPayment_Partial(t *testing.T) {
+	svc, err := initService()
+	if err != nil {
+		t.Fatalf("initService() error = %v", err)
+	}
+
+	tenantID := uuid.New().String()
+	ctx := testContext(tenantID, uuid.New().String())
+
+	inv := mustCreateInvoice(t, svc, ctx, uuid.New().String(), []CreateInvoiceItemRequest{
+		{Description: "Procedure", Quantity: 1, UnitPrice: 1000.00},
+	})
+
+	// Pay half
+	halfAmount := PaisaToRupees(inv.TotalAmount) / 2
+	_, err = svc.RecordPayment(ctx, &CreatePaymentRequest{
+		InvoiceID:   inv.ID.String(),
+		Amount:      halfAmount,
+		Method:      "cash",
+		PaymentDate: "2026-03-01",
+	})
+	if err != nil {
+		t.Fatalf("RecordPayment() error = %v", err)
+	}
+
+	updatedInv, err := svc.GetInvoice(ctx, inv.ID.String())
+	if err != nil {
+		t.Fatalf("GetInvoice() error = %v", err)
+	}
+	if updatedInv.Status != InvoiceStatusPartial {
+		t.Errorf("status = %v, want partial", updatedInv.Status)
+	}
+	if updatedInv.BalanceDue != inv.TotalAmount/2 {
+		t.Errorf("balance_due = %d, want %d", updatedInv.BalanceDue, inv.TotalAmount/2)
+	}
+}
+
+func TestRecordPayment_Overpayment(t *testing.T) {
+	svc, err := initService()
+	if err != nil {
+		t.Fatalf("initService() error = %v", err)
+	}
+
+	tenantID := uuid.New().String()
+	ctx := testContext(tenantID, uuid.New().String())
+
+	inv := mustCreateInvoice(t, svc, ctx, uuid.New().String(), []CreateInvoiceItemRequest{
+		{Description: "Checkup", Quantity: 1, UnitPrice: 100.00},
+	})
+
+	// Try to pay double
+	_, err = svc.RecordPayment(ctx, &CreatePaymentRequest{
+		InvoiceID:   inv.ID.String(),
+		Amount:      PaisaToRupees(inv.TotalAmount) * 2,
+		Method:      "upi",
+		PaymentDate: "2026-03-01",
+	})
+	if err == nil {
+		t.Fatal("expected error")
+	}
+	if e, ok := err.(*errs.Error); !ok || e.Code != errs.FailedPrecondition {
+		t.Errorf("expected FailedPrecondition, got %v", err)
+	}
+}
+
+func TestRefundPayment_Success(t *testing.T) {
+	svc, err := initService()
+	if err != nil {
+		t.Fatalf("initService() error = %v", err)
+	}
+
+	tenantID := uuid.New().String()
+	ctx := testContext(tenantID, uuid.New().String())
+
+	inv := mustCreateInvoice(t, svc, ctx, uuid.New().String(), []CreateInvoiceItemRequest{
+		{Description: "Treatment", Quantity: 1, UnitPrice: 2000.00},
+	})
+
+	// Pay in full
+	payAmount := PaisaToRupees(inv.TotalAmount)
+	pay, err := svc.RecordPayment(ctx, &CreatePaymentRequest{
+		InvoiceID:   inv.ID.String(),
+		Amount:      payAmount,
+		Method:      "card",
+		PaymentDate: "2026-03-01",
+	})
+	if err != nil {
+		t.Fatalf("RecordPayment() error = %v", err)
+	}
+
+	// Refund half
+	refundAmount := payAmount / 2
+	refunded, err := svc.RefundPayment(ctx, pay.ID.String(), &RefundRequest{
+		Amount: refundAmount,
+		Reason: "Patient request",
+	})
+	if err != nil {
+		t.Fatalf("RefundPayment() error = %v", err)
+	}
+	if refunded.RefundAmount != RupeesToPaisa(refundAmount) {
+		t.Errorf("refund_amount = %d, want %d", refunded.RefundAmount, RupeesToPaisa(refundAmount))
+	}
+
+	// Verify invoice balance updated
+	updatedInv, err := svc.GetInvoice(ctx, inv.ID.String())
+	if err != nil {
+		t.Fatalf("GetInvoice() error = %v", err)
+	}
+	expectedBalance := inv.TotalAmount - pay.Amount + RupeesToPaisa(refundAmount)
+	if updatedInv.BalanceDue != expectedBalance {
+		t.Errorf("balance_due = %d, want %d", updatedInv.BalanceDue, expectedBalance)
+	}
+}
+
+func TestRefundPayment_Excess(t *testing.T) {
+	svc, err := initService()
+	if err != nil {
+		t.Fatalf("initService() error = %v", err)
+	}
+
+	tenantID := uuid.New().String()
+	ctx := testContext(tenantID, uuid.New().String())
+
+	inv := mustCreateInvoice(t, svc, ctx, uuid.New().String(), []CreateInvoiceItemRequest{
+		{Description: "Medicine", Quantity: 1, UnitPrice: 500.00},
+	})
+
+	pay, err := svc.RecordPayment(ctx, &CreatePaymentRequest{
+		InvoiceID:   inv.ID.String(),
+		Amount:      PaisaToRupees(inv.TotalAmount),
+		Method:      "upi",
+		PaymentDate: "2026-03-01",
+	})
+	if err != nil {
+		t.Fatalf("RecordPayment() error = %v", err)
+	}
+
+	// Try to refund more than paid
+	_, err = svc.RefundPayment(ctx, pay.ID.String(), &RefundRequest{
+		Amount: PaisaToRupees(inv.TotalAmount) * 2,
+		Reason: "Too much",
+	})
+	if err == nil {
+		t.Fatal("expected error")
+	}
+	if e, ok := err.(*errs.Error); !ok || e.Code != errs.FailedPrecondition {
+		t.Errorf("expected FailedPrecondition, got %v", err)
+	}
+}
+
+func TestGetPaymentLedger(t *testing.T) {
+	svc, err := initService()
+	if err != nil {
+		t.Fatalf("initService() error = %v", err)
+	}
+
+	tenantID := uuid.New().String()
+	ctx := testContext(tenantID, uuid.New().String())
+
+	inv := mustCreateInvoice(t, svc, ctx, uuid.New().String(), []CreateInvoiceItemRequest{
+		{Description: "Service A", Quantity: 1, UnitPrice: 1000.00},
+	})
+
+	// Record payment
+	pay, err := svc.RecordPayment(ctx, &CreatePaymentRequest{
+		InvoiceID:   inv.ID.String(),
+		Amount:      PaisaToRupees(inv.TotalAmount),
+		Method:      "upi",
+		PaymentDate: "2026-03-01",
+	})
+	if err != nil {
+		t.Fatalf("RecordPayment() error = %v", err)
+	}
+
+	// Refund partial
+	_, err = svc.RefundPayment(ctx, pay.ID.String(), &RefundRequest{
+		Amount: 500.00,
+		Reason: "Partial refund",
+	})
+	if err != nil {
+		t.Fatalf("RefundPayment() error = %v", err)
+	}
+
+	// Get ledger
+	ledger, err := svc.GetPaymentLedger(ctx, &PaymentLedgerCriteria{})
+	if err != nil {
+		t.Fatalf("GetPaymentLedger() error = %v", err)
+	}
+	if ledger.Total != 2 {
+		t.Errorf("total = %d, want 2 (payment + refund)", ledger.Total)
+	}
+
+	// First entry should be payment
+	if ledger.Data[0].Type != LedgerEntryTypePayment {
+		t.Errorf("first entry type = %v, want payment", ledger.Data[0].Type)
+	}
+	// Second entry should be refund
+	if ledger.Data[1].Type != LedgerEntryTypeRefund {
+		t.Errorf("second entry type = %v, want refund", ledger.Data[1].Type)
+	}
+	// Running balance should decrease after refund
+	if ledger.Data[1].RunningBalance >= ledger.Data[0].RunningBalance {
+		t.Error("running balance should decrease after refund")
 	}
 }

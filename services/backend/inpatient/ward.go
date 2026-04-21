@@ -3,6 +3,7 @@ package inpatient
 import (
 	"context"
 	"database/sql"
+	"errors"
 	"fmt"
 	"time"
 
@@ -241,7 +242,7 @@ func (s *Service) GetWard(ctx context.Context, id string) (*WardWithBedsResponse
 		`SELECT id, name, floor, created_at, updated_at, created_by, updated_by FROM wards WHERE id = $1 AND tenant_id = $2`,
 		wardID, tenantID).Scan(&w.ID, &w.Name, &floor, &w.CreatedAt, &w.UpdatedAt, &w.CreatedBy, &w.UpdatedBy)
 	if err != nil {
-		if err == sql.ErrNoRows {
+		if errors.Is(err, sql.ErrNoRows) {
 			return nil, &errs.Error{Code: errs.NotFound, Message: "ward not found"}
 		}
 		return nil, &errs.Error{Code: errs.Internal, Message: "failed to get ward"}
@@ -312,7 +313,7 @@ func (s *Service) UpdateWard(ctx context.Context, id string, req *UpdateWardRequ
 		`SELECT id, name, floor, created_at, updated_at, created_by, updated_by FROM wards WHERE id = $1 AND tenant_id = $2`,
 		wardID, tenantID).Scan(&old.ID, &old.Name, &floor, &old.CreatedAt, &old.UpdatedAt, &old.CreatedBy, &old.UpdatedBy)
 	if err != nil {
-		if err == sql.ErrNoRows {
+		if errors.Is(err, sql.ErrNoRows) {
 			return nil, &errs.Error{Code: errs.NotFound, Message: "ward not found"}
 		}
 		return nil, &errs.Error{Code: errs.Internal, Message: "failed to get ward"}
@@ -366,7 +367,7 @@ func (s *Service) DeleteWard(ctx context.Context, id string) error {
 		`SELECT id, name, floor, created_at, updated_at, created_by, updated_by FROM wards WHERE id = $1 AND tenant_id = $2`,
 		wardID, tenantID).Scan(&old.ID, &old.Name, &floor, &old.CreatedAt, &old.UpdatedAt, &old.CreatedBy, &old.UpdatedBy)
 	if err != nil {
-		if err == sql.ErrNoRows {
+		if errors.Is(err, sql.ErrNoRows) {
 			return &errs.Error{Code: errs.NotFound, Message: "ward not found"}
 		}
 		return &errs.Error{Code: errs.Internal, Message: "failed to get ward"}

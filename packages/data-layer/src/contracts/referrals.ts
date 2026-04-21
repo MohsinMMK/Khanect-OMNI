@@ -15,7 +15,7 @@ export const ReferralSchema = v.object({
   reason: v.string(),
   priority: ReferralPrioritySchema,
   clinical_notes: v.optional(v.string()),
-  medical_summary: v.optional(v.record(v.string(), v.unknown())),
+  medical_summary: v.optional(v.record(v.string(), v.union([v.string(), v.number(), v.boolean(), v.null()]))),
   status: ReferralStatusSchema,
   rejection_reason: v.optional(v.string()),
   scheduled_appointment_id: v.optional(v.string()),
@@ -45,7 +45,7 @@ export const CreateReferralInputSchema = v.object({
   reason: v.string(),
   priority: ReferralPrioritySchema,
   clinical_notes: v.optional(v.string()),
-  medical_summary: v.optional(v.record(v.string(), v.unknown())),
+  medical_summary: v.optional(v.record(v.string(), v.union([v.string(), v.number(), v.boolean(), v.null()]))),
 })
 
 export type CreateReferralInput = v.InferOutput<typeof CreateReferralInputSchema>
@@ -60,7 +60,7 @@ export type UpdateReferralStatusInput = v.InferOutput<typeof UpdateReferralStatu
 
 // List response
 export const ReferralListResponseSchema = v.object({
-  referrals: v.array(ReferralSchema),
+  referrals: v.array(ReferralDetailSchema),
   count: v.number(),
 })
 

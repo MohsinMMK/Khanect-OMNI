@@ -7,6 +7,7 @@ export const TenantProfileSchema = v.object({
   fullName: OptionalLabelSchema,
   role: v.pipe(v.string(), v.minLength(1)),
   isSuperAdmin: v.optional(v.boolean()),
+  status: v.optional(v.string()),
 })
 
 export const TenantRecordSchema = v.object({
