@@ -25,6 +25,7 @@ import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated.
 import { Route as AuthUnauthorizedRouteImport } from './routes/_auth.unauthorized'
 import { Route as AuthSignupRouteImport } from './routes/_auth.signup'
 import { Route as AuthLoginRouteImport } from './routes/_auth.login'
+import { Route as AuthAccountInactiveRouteImport } from './routes/_auth.account-inactive'
 import { Route as AuthenticatedVoiceIndexRouteImport } from './routes/_authenticated.voice.index'
 import { Route as PlatformPlatformUsersRouteImport } from './routes/_platform.platform.users'
 import { Route as PlatformPlatformSettingsRouteImport } from './routes/_platform.platform.settings'
@@ -159,6 +160,11 @@ const AuthLoginRoute = AuthLoginRouteImport.update({
   path: '/login',
   getParentRoute: () => AuthRoute,
 } as any).lazy(() => import('./routes/_auth.login.lazy').then((d) => d.Route))
+const AuthAccountInactiveRoute = AuthAccountInactiveRouteImport.update({
+  id: '/account-inactive',
+  path: '/account-inactive',
+  getParentRoute: () => AuthRoute,
+} as any)
 const AuthenticatedVoiceIndexRoute = AuthenticatedVoiceIndexRouteImport.update({
   id: '/',
   path: '/',
@@ -600,6 +606,7 @@ const AuthenticatedProviderProviderPatientsIdRoute =
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/account-inactive': typeof AuthAccountInactiveRoute
   '/login': typeof AuthLoginRoute
   '/signup': typeof AuthSignupRoute
   '/unauthorized': typeof AuthUnauthorizedRoute
@@ -656,6 +663,7 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/account-inactive': typeof AuthAccountInactiveRoute
   '/login': typeof AuthLoginRoute
   '/signup': typeof AuthSignupRoute
   '/unauthorized': typeof AuthUnauthorizedRoute
@@ -715,6 +723,7 @@ export interface FileRoutesById {
   '/_auth': typeof AuthRouteWithChildren
   '/_authenticated': typeof AuthenticatedRouteWithChildren
   '/_platform': typeof PlatformRouteWithChildren
+  '/_auth/account-inactive': typeof AuthAccountInactiveRoute
   '/_auth/login': typeof AuthLoginRoute
   '/_auth/signup': typeof AuthSignupRoute
   '/_auth/unauthorized': typeof AuthUnauthorizedRoute
@@ -777,6 +786,7 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/account-inactive'
     | '/login'
     | '/signup'
     | '/unauthorized'
@@ -833,6 +843,7 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/account-inactive'
     | '/login'
     | '/signup'
     | '/unauthorized'
@@ -891,6 +902,7 @@ export interface FileRouteTypes {
     | '/_auth'
     | '/_authenticated'
     | '/_platform'
+    | '/_auth/account-inactive'
     | '/_auth/login'
     | '/_auth/signup'
     | '/_auth/unauthorized'
@@ -1056,6 +1068,13 @@ declare module '@tanstack/react-router' {
       path: '/login'
       fullPath: '/login'
       preLoaderRoute: typeof AuthLoginRouteImport
+      parentRoute: typeof AuthRoute
+    }
+    '/_auth/account-inactive': {
+      id: '/_auth/account-inactive'
+      path: '/account-inactive'
+      fullPath: '/account-inactive'
+      preLoaderRoute: typeof AuthAccountInactiveRouteImport
       parentRoute: typeof AuthRoute
     }
     '/_authenticated/voice/': {
@@ -1391,6 +1410,7 @@ declare module '@tanstack/react-router' {
 }
 
 interface AuthRouteChildren {
+  AuthAccountInactiveRoute: typeof AuthAccountInactiveRoute
   AuthLoginRoute: typeof AuthLoginRoute
   AuthSignupRoute: typeof AuthSignupRoute
   AuthUnauthorizedRoute: typeof AuthUnauthorizedRoute
@@ -1398,6 +1418,7 @@ interface AuthRouteChildren {
 }
 
 const AuthRouteChildren: AuthRouteChildren = {
+  AuthAccountInactiveRoute: AuthAccountInactiveRoute,
   AuthLoginRoute: AuthLoginRoute,
   AuthSignupRoute: AuthSignupRoute,
   AuthUnauthorizedRoute: AuthUnauthorizedRoute,

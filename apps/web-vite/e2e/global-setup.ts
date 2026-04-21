@@ -80,7 +80,11 @@ async function ensureTestUser(
       email: TEST_EMAIL,
       password: TEST_PASSWORD,
       email_confirm: true,
-      user_metadata: { role: "admin" },
+      user_metadata: {
+        role: "admin",
+        tenant_id: TEST_TENANT_ID,
+        full_name: "E2E Test Admin",
+      },
     });
 
   if (createError) {

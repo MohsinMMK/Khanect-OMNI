@@ -31,7 +31,7 @@
     "test": {
       "executor": "nx:run-commands",
       "options": {
-        "command": "pnpm --dir apps/mobile-patient exec vitest run"
+        "command": "pnpm --dir apps/mobile-patient exec vp test --run"
       }
     }
   },

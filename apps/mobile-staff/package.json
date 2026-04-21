@@ -10,7 +10,7 @@
     "lint": "vp lint .",
     "typecheck": "tsc --noEmit",
     "test": "vitest",
-    "test:run": "vitest run"
+    "test:run": "vp test --run"
   },
   "dependencies": {
     "@khanect/api-client": "workspace:*",

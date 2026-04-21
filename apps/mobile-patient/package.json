@@ -10,7 +10,7 @@
     "lint": "vp lint .",
     "typecheck": "tsc --noEmit",
     "test": "vitest",
-    "test:run": "vitest run"
+    "test:run": "vp test --run"
   },
   "dependencies": {
     "@config-plugins/react-native-webrtc": "^14.0.0",

@@ -18,7 +18,7 @@
   "scripts": {
     "build": "tsc -p tsconfig.json",
     "typecheck": "tsc --noEmit -p tsconfig.json",
-    "test": "vp test",
+    "test": "vp test --passWithNoTests",
     "lint": "vp lint",
     "check": "vp check"
   },

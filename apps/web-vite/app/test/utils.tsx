@@ -1,4 +1,4 @@
-import React, { ReactElement } from "react";
+import React, { ReactElement, Suspense } from "react";
 import { render, RenderOptions, RenderResult } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { userEvent } from "@testing-library/user-event";
@@ -25,12 +25,22 @@ interface ProvidersWrapperProps {
   queryClient?: QueryClient;
 }
 
+function TestFallback(): ReactElement {
+  return <div data-testid="suspense-fallback">Loading...</div>;
+}
+
 /**
  * Wraps children with all necessary providers for testing.
+ * Includes QueryClientProvider and a Suspense boundary for
+ * components that use useSuspenseQuery.
  */
 function AllProviders({ children, queryClient }: ProvidersWrapperProps): ReactElement {
   const client = queryClient ?? createTestQueryClient();
-  return <QueryClientProvider client={client}>{children}</QueryClientProvider>;
+  return (
+    <QueryClientProvider client={client}>
+      <Suspense fallback={<TestFallback />}>{children}</Suspense>
+    </QueryClientProvider>
+  );
 }
 
 /**
