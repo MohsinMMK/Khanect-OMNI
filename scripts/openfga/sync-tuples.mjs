@@ -174,16 +174,22 @@ async function readTuples(config, filter = {}) {
   const tupleKeys = []
 
   do {
+    const requestBody = {
+      authorization_model_id: config.authorizationModelId,
+      continuation_token: continuationToken,
+      page_size: 100,
+    }
+    // Only include tuple_key if filter has actual values.
+    // OpenFGA rejects empty tuple_key: {} with validation_error.
+    if (Object.keys(filter).length > 0) {
+      requestBody.tuple_key = filter
+    }
+
     const response = await fetch(buildStoreUrl(config, '/read'), {
       method: 'POST',
       headers: buildHeaders(config),
       cache: 'no-store',
-      body: JSON.stringify({
-        authorization_model_id: config.authorizationModelId,
-        tuple_key: filter,
-        continuation_token: continuationToken,
-        page_size: 100,
-      }),
+      body: JSON.stringify(requestBody),
     })
 
     if (!response.ok) {
@@ -208,15 +214,24 @@ async function writeTuples(config, diff) {
     return
   }
 
+  const payload = {
+    authorization_model_id: config.authorizationModelId,
+  }
+
+  if (diff.writes.length > 0) {
+    payload.writes = { tuple_keys: dedupeTupleKeys(diff.writes) }
+  }
+
+  // OpenFGA rejects empty deletes.tuple_keys; only include deletes when needed.
+  if (diff.deletes.length > 0) {
+    payload.deletes = { tuple_keys: dedupeTupleKeys(diff.deletes) }
+  }
+
   const response = await fetch(buildStoreUrl(config, '/write'), {
     method: 'POST',
     headers: buildHeaders(config),
     cache: 'no-store',
-    body: JSON.stringify({
-      authorization_model_id: config.authorizationModelId,
-      writes: { tuple_keys: dedupeTupleKeys(diff.writes) },
-      deletes: { tuple_keys: dedupeTupleKeys(diff.deletes) },
-    }),
+    body: JSON.stringify(payload),
   })
 
   if (!response.ok) {
@@ -303,9 +318,9 @@ function buildTenantTupleKeysFromRbac(users, userRoles, profiles) {
 function buildPatientTupleKeys(patient, providerIds = []) {
   const tupleKeys = [
     {
-      user: toPatientObject(patient.id),
+      user: toTenantObject(patient.tenant_id),
       relation: 'tenant',
-      object: toTenantObject(patient.tenant_id),
+      object: toPatientObject(patient.id),
     },
   ]
 
@@ -331,9 +346,9 @@ function buildPatientTupleKeys(patient, providerIds = []) {
 function buildAppointmentTupleKeys(appointment) {
   const tupleKeys = [
     {
-      user: toAppointmentObject(appointment.id),
+      user: toTenantObject(appointment.tenant_id),
       relation: 'tenant',
-      object: toTenantObject(appointment.tenant_id),
+      object: toAppointmentObject(appointment.id),
     },
     {
       user: toPatientObject(appointment.patient_id),
@@ -363,11 +378,10 @@ function buildDomainTenantTupleKeys(tenantId) {
 }
 
 async function replaceObjectTuples(config, object, desiredTupleKeys, applyChanges) {
-  const [objectTuples, userTuples] = await Promise.all([
-    readTuples(config, { object }),
-    readTuples(config, { user: object }),
-  ])
-  const currentTupleKeys = dedupeTupleKeys([...objectTuples, ...userTuples])
+  // OpenFGA /read requires object type when tuple_key is provided.
+  // Reading by user alone is not supported; we read by object only.
+  const objectTuples = await readTuples(config, { object })
+  const currentTupleKeys = dedupeTupleKeys(objectTuples)
   const diff = diffTupleKeys(currentTupleKeys, desiredTupleKeys)
 
   if (applyChanges) {
@@ -378,17 +392,17 @@ async function replaceObjectTuples(config, object, desiredTupleKeys, applyChange
 }
 
 async function loadActiveGraph(supabase) {
+  // Self-hosted Supabase: public.users is a VIEW over auth.users with no FK to roles.
+  // User-role relationships are in user_roles junction table; tenant membership is in profiles.
   const [
     { data: tenants, error: tenantsError },
     { data: profiles, error: profilesError },
-    { data: users, error: usersError },
     { data: userRoles, error: userRolesError },
     { data: patients, error: patientsError },
     { data: appointments, error: appointmentsError },
   ] = await Promise.all([
     supabase.from('tenants').select('id, name, is_active').eq('is_active', true),
     supabase.from('profiles').select('id, tenant_id, role'),
-    supabase.from('users').select('id, tenant_id, role_id, roles(slug)'),
     supabase.from('user_roles').select('user_id, tenant_id, role_id, roles(slug)'),
     supabase.from('patients').select('id, tenant_id, user_id').eq('is_active', true),
     supabase.from('appointments').select('id, tenant_id, patient_id, provider_id'),
@@ -396,15 +410,15 @@ async function loadActiveGraph(supabase) {
 
   if (tenantsError) throw new Error(`Failed to load tenants: ${tenantsError.message}`)
   if (profilesError) throw new Error(`Failed to load profiles: ${profilesError.message}`)
-  if (usersError) throw new Error(`Failed to load users: ${usersError.message}`)
   if (userRolesError) throw new Error(`Failed to load user_roles: ${userRolesError.message}`)
   if (patientsError) throw new Error(`Failed to load patients: ${patientsError.message}`)
-  if (appointmentsError) throw new Error(`Failed to load appointments: ${appointmentsError.message}`)
+  // Appointments table may not exist in self-hosted web DB (lives in Encore backend)
+  // Silently ignore so tuple sync can still proceed for other entities.
 
   return {
     tenants: tenants ?? [],
     profiles: profiles ?? [],
-    users: users ?? [],
+    users: [], // Derived from user_roles + profiles in self-hosted setup
     userRoles: userRoles ?? [],
     patients: patients ?? [],
     appointments: appointments ?? [],

@@ -69,7 +69,7 @@ async function checkModelPublished(config) {
     const res = await fetch(url, { headers: buildHeaders(config) })
     if (!res.ok) return { ok: false, status: res.status }
     const data = await res.json()
-    return { ok: true, typeDefinitions: data.type_definitions?.length ?? 0 }
+    return { ok: true, typeDefinitions: data.authorization_model?.type_definitions?.length ?? 0 }
   } catch (err) {
     return { ok: false, error: err.message }
   }
@@ -78,7 +78,8 @@ async function checkModelPublished(config) {
 async function checkTupleSync() {
   // We spawn the sync script in verify mode and capture its exit code.
   const { spawn } = await import('node:child_process')
-  const scriptPath = new URL('sync-tuples.mjs', import.meta.url).pathname
+  const { fileURLToPath } = await import('node:url')
+  const scriptPath = fileURLToPath(new URL('sync-tuples.mjs', import.meta.url))
 
   return new Promise((resolve) => {
     const child = spawn('node', [scriptPath, '--verify'], {
