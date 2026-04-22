@@ -56,7 +56,7 @@ test.describe("Schedule / Appointment Booking", () => {
 
       // Soft assertion — some UIs don't use explicit active states
       if (!isActive) {
-        console.log(`[e2e] ${label} view button active state not detected`);
+        // Active state not detected for this UI pattern — acceptable
       }
     }
   });
@@ -70,7 +70,7 @@ test.describe("Schedule / Appointment Booking", () => {
 
     // This is a soft assertion — some schedule views may not show a create button immediately
     if (!visible) {
-      console.log("[e2e] Create appointment button not immediately visible — may require interaction");
+      // Create button not immediately visible — may require interaction in this view
     }
 
     // Page should at least load without errors

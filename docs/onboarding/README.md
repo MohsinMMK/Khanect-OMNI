@@ -193,8 +193,8 @@ pnpm nx run-many -t lint,typecheck,test,build --all
 # Go backend tests
 cd services/backend && go test ./...
 
-# Web-vite specific tests
-pnpm --filter @khanect/web-vite run test:run
+# Web-vite specific tests (from apps/web-vite/)
+cd apps/web-vite && pnpm exec vp test --run
 
 # Release readiness check
 pnpm run preflight:release

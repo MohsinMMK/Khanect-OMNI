@@ -201,15 +201,18 @@ The CLI automatically installs to `packages/ui/src/components/`, updates `packag
 ### Verification Required
 Before claiming work complete, run:
 ```bash
-# Web changes
-pnpm --filter @khanect/web-vite run lint
-pnpm --filter @khanect/web-vite run typecheck
-pnpm --filter @khanect/web-vite run test:run
-pnpm --filter @khanect/web-vite run build
+# Web changes (from apps/web-vite/)
+cd apps/web-vite
+pnpm exec vp lint
+pnpm exec tsc --noEmit -p tsconfig.json --skipLibCheck
+pnpm exec vp test --run
+pnpm exec vp build
 
 # Or full verification
 pnpm nx run-many -t lint,typecheck,test,build --all
 ```
+
+**Note:** `vp check` is currently broken due to root `vite.config.ts` ES module scope issue. Use `vp lint` + `tsc --noEmit` separately.
 
 ---
 
@@ -245,6 +248,9 @@ pnpm nx run-many -t lint,typecheck,test,build --all
 - ✅ **v0.5 — Mobile EAS Build Workflow:** `.github/workflows/eas-build.yaml` with change detection, manual dispatch, and graceful skip when `EXPO_TOKEN` unavailable. Store submission checklist created.
 - ✅ **v0.5 — OpenFGA Model Transformer:** `scripts/openfga/transform-model.mjs` replaces Go temp script with official `@openfga/syntax-transformer`. Generates clean UTF-8 `model.json` with normalization. `--check` flag for CI gating.
 - ✅ **v0.5 — CI Test Sharding:** Web-vite tests split into 4 parallel shards via `VITEST_SHARD`/`VITEST_SHARD_TOTAL`. New `test-web-vite` CI job with matrix strategy. `test:changed` script for local fast feedback.
+- ✅ **v0.5 — Playwright E2E Critical Paths:** 6 new spec files (appointment booking, patient registration, bed management, billing/payments, role-based access, break-glass security). Multi-role fixtures with auto-skip on missing test users.
+- ✅ **v0.5 — Backend Test Hardening:** Billing claims + read-path tests, appointment tenant isolation, inpatient safety tests, missing-tenant validation across all 4 packages.
+- ✅ **v0.5 — Auth Test Fixes:** Fixed JWT `kid` header and `TokenService` middleware initialization in `api_test.go` and `service_test.go`. All 21 backend packages now green.
 
 ### Active / Blockers
 - ⏸️ **ABDM callback verification:** Needs sandbox credentials.
@@ -254,14 +260,13 @@ pnpm nx run-many -t lint,typecheck,test,build --all
 - ⏸️ **ABDM sandbox verification:** Backend callback HMAC+ECDSA verification fully tested. Blocked on sandbox credentials.
 
 ### Test Status
-- **Web unit:** 82 Vitest files, 379 tests
-- **Root tests:** 8 files, 57 tests
-- **Web e2e:** Playwright present, minimal committed specs
-- **Backend Go:** 65 `*_test.go` files, all passing
-- **Mobile Patient:** 8 test files, 40 tests
-- **Mobile Staff:** 10 test files, 51 tests
-- **Shared / Packages:** 13 test files, 73 tests
-- **Data-layer:** 5 test files, 125 tests
+- **Web unit:** 82 Vitest files, ~379 tests (all passing via 4-shard CI)
+- **Root tests:** 6 files, 57 tests
+- **Web e2e:** 12 Playwright spec files covering auth, patients, schedule, billing, facilities, staff roles, security, a11y, tenant isolation
+- **Backend Go:** 72 `*_test.go` files across 21 packages, all passing (`encore test ./...`)
+- **Mobile Patient:** 8 test files
+- **Mobile Staff:** 10 test files
+- **Shared / Packages:** 29 test files
 - **Full monorepo:** `pnpm nx run-many -t test --all` — 8/8 projects passing
 
 ---

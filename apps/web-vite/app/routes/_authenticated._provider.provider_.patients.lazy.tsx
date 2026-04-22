@@ -49,7 +49,7 @@ function ProviderPatientsPage() {
   };
 
   return (
-    <div className="flex flex-col gap-6 mt-6">
+    <div className="flex flex-col gap-6 mt-6" data-testid="patients-list">
       {/* Header with Search */}
       <div className="flex flex-col gap-3 rounded-2xl border bg-card/90 p-4 shadow-sm md:flex-row md:items-end md:justify-between">
         <div className="space-y-1">
@@ -70,6 +70,7 @@ function ProviderPatientsPage() {
               onChange={(event) => setSearchQuery(event.target.value)}
               placeholder="Search name, email, phone, ABHA"
               className="pl-9"
+              data-testid="patient-search"
             />
           </div>
           <div className="inline-flex h-10 items-center rounded-md border border-dashed border-input px-4 text-sm text-muted-foreground">

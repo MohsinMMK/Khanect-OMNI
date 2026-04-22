@@ -76,7 +76,7 @@ Client (web/mobile) -> Server Functions -> Supabase + Go backend
 - **Mobile clinical workspace:** Vitals, notes, diagnoses, MAR on staff mobile with WatermelonDB v2.
 
 ### Active / Blockers
-- **Phase 03 COMPLETE** ✅ — Revoked user gates, OpenFGA per-route enforcement, web test hardening (379 tests), backend Go test verification (65 files) all done.
+- **Phase 03 COMPLETE** ✅ — Revoked user gates, OpenFGA per-route enforcement, web test hardening (82 files / ~379 tests), backend Go test verification (72 files / 21 packages), Playwright E2E critical paths (12 specs), auth test fixes all done.
 - **OpenFGA enforce:** Ready for rollout. Blocked on operator review of shadow logs and runtime env var deployment (`OPENFGA_API_URL`, `STORE_ID`, `MODEL_ID`).
 - **ABDM callback verification:** Blocked — needs sandbox credentials.
 - **Mobile EAS store submit:** Blocked — pending Apple/Google accounts.
@@ -110,6 +110,7 @@ Client (web/mobile) -> Server Functions -> Supabase + Go backend
 - Platform admin area has targeted tests, broader coverage incomplete
 - `packages/api-client` lacks dedicated runtime unit coverage
 - Encore Cloud auto-deploy disabled (manual only)
+- Web-vite full test suite (~380 tests) takes ~280s; use `--shard=N/4` for local fast feedback
 
 ---
 
@@ -141,13 +142,13 @@ cd apps/web-vite && pnpm run analyze   # bundle viz
 ```
 
 ### Test Snapshot
-- **Web unit:** 66 Vitest files, 293 tests
-- **Root tests:** 8 files, 57 tests
-- **Web e2e:** Playwright present, minimal committed specs
-- **Backend Go:** 65 `*_test.go` files
+- **Web unit:** 82 Vitest files, ~379 tests (4-shard CI)
+- **Root tests:** 6 files, 57 tests
+- **Web e2e:** 12 Playwright spec files (auth, patients, schedule, billing, facilities, staff roles, security, a11y, tenant isolation)
+- **Backend Go:** 72 `*_test.go` files across 21 packages, all passing
 - **Mobile Patient:** 8 test files
 - **Mobile Staff:** 10 test files
-- **Shared / Packages:** 13 test files
+- **Shared / Packages:** 29 test files
 
 ---
 

@@ -17,6 +17,7 @@ import (
 
 func generateTestJWT(privateKey *rsa.PrivateKey, claims jwt.MapClaims) (string, error) {
 	token := jwt.NewWithClaims(jwt.SigningMethodRS256, claims)
+	token.Header["kid"] = "test-key-1"
 	return token.SignedString(privateKey)
 }
 
@@ -42,8 +43,13 @@ func createTestVerifier(t *testing.T, privateKey *rsa.PrivateKey) *TokenVerifier
 
 func setupTestServiceWithVerifier(t *testing.T, privateKey *rsa.PrivateKey) *Service {
 	return &Service{
-		verifier:     createTestVerifier(t, privateKey),
-		tokenService: NewTokenService(nil),
+		verifier: createTestVerifier(t, privateKey),
+		tokenService: NewTokenService(&Middleware{
+			config: &AuthGatewayConfig{
+				SupabaseURL:     "https://test.supabase.co",
+				SupabaseAnonKey: "test-anon-key",
+			},
+		}),
 	}
 }
 

@@ -68,7 +68,7 @@ test.describe("Facilities / Bed Management", () => {
     }
 
     // If we get here, no bed dialog opened — that's okay, maybe all beds are in a non-interactive layout
-    console.log("[e2e] No bed detail dialog opened — bed cards may use different interaction pattern");
+    // Bed cards may use different interaction pattern
   });
 
   test("staff can access bed board", async ({ staffPage }) => {

@@ -137,7 +137,7 @@ function PatientsPage() {
   };
 
   const handleFilter = () => {
-    console.log("Filter clicked");
+    // TODO: implement patient filtering
   };
 
   const handleViewPatient = (patient: PatientWithUI) => {
@@ -189,7 +189,7 @@ function PatientsPage() {
   };
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-6" data-testid="patients-list">
       {/* Tabs and Toolbar on same row with top spacing */}
       <div className="flex items-center justify-between mt-6">
         <PatientStatusTabs value={activeStatus} onChange={handleStatusChange} counts={counts} />

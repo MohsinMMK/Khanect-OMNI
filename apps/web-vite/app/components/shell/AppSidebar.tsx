@@ -126,7 +126,7 @@ export function AppSidebar({ config, title: _title, persona }: AppSidebarProps) 
 
   return (
     <>
-      <Sidebar collapsible="icon" variant="sidebar" className="group/sidebar">
+      <Sidebar collapsible="icon" variant="sidebar" className="group/sidebar" data-testid="sidebar">
         <SidebarHeader>
           <div
             className={cn(
@@ -241,6 +241,7 @@ export function AppSidebar({ config, title: _title, persona }: AppSidebarProps) 
             <SidebarMenuItem>
               <DropdownMenu>
                 <DropdownMenuTrigger
+                  data-testid="user-menu"
                   render={
                     <SidebarMenuButton
                       size="default"

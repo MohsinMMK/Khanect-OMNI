@@ -8,7 +8,12 @@ import (
 )
 
 func setupTestTokenService() *TokenService {
-	return NewTokenService(nil)
+	return NewTokenService(&Middleware{
+		config: &AuthGatewayConfig{
+			SupabaseURL:     "https://test.supabase.co",
+			SupabaseAnonKey: "test-anon-key",
+		},
+	})
 }
 
 func unusedCtx() context.Context {
