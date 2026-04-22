@@ -51,11 +51,22 @@ export async function validateJwtAndGetContext(jwtToken: string): Promise<{
     }
 
     // Get user profile for tenant info
-    const { data: profileData, error: profileError } = await supabase
+    let { data: profileData, error: profileError } = await supabase
       .from("profiles")
       .select("tenant_id, role, is_super_admin, status")
       .eq("id", user.id)
       .single();
+
+    // Expand-contract fallback: if status column doesn't exist yet, retry without it
+    if (profileError?.message?.includes("column profiles.status does not exist")) {
+      const fallback = await supabase
+        .from("profiles")
+        .select("tenant_id, role, is_super_admin")
+        .eq("id", user.id)
+        .single();
+      profileData = fallback.data;
+      profileError = fallback.error;
+    }
 
     if (profileError || !profileData) {
       return { ctx: null, reason: "profile not found" };

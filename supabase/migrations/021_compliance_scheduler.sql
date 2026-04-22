@@ -9,7 +9,7 @@ CREATE TABLE IF NOT EXISTS compliance_audit_schedules (
   is_active BOOLEAN DEFAULT TRUE,
   last_run_at TIMESTAMP WITH TIME ZONE,
   next_run_at TIMESTAMP WITH TIME ZONE,
-  created_by UUID NOT NULL REFERENCES users(id),
+  created_by UUID NOT NULL REFERENCES auth.users(id),
   created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
   updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
 );
@@ -27,7 +27,7 @@ CREATE TABLE IF NOT EXISTS compliance_report_schedules (
   is_active BOOLEAN DEFAULT TRUE,
   last_run_at TIMESTAMP WITH TIME ZONE,
   next_run_at TIMESTAMP WITH TIME ZONE,
-  created_by UUID NOT NULL REFERENCES users(id),
+  created_by UUID NOT NULL REFERENCES auth.users(id),
   created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
   updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
 );
@@ -45,22 +45,25 @@ CREATE TABLE IF NOT EXISTS compliance_schedule_jobs (
   created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
 );
 
-CREATE INDEX idx_audit_schedules_tenant ON compliance_audit_schedules(tenant_id);
-CREATE INDEX idx_audit_schedules_next_run ON compliance_audit_schedules(next_run_at) WHERE is_active = TRUE;
-CREATE INDEX idx_report_schedules_tenant ON compliance_report_schedules(tenant_id);
-CREATE INDEX idx_report_schedules_next_run ON compliance_report_schedules(next_run_at) WHERE is_active = TRUE;
-CREATE INDEX idx_schedule_jobs_tenant ON compliance_schedule_jobs(tenant_id);
+CREATE INDEX IF NOT EXISTS idx_audit_schedules_tenant ON compliance_audit_schedules(tenant_id);
+CREATE INDEX IF NOT EXISTS idx_audit_schedules_next_run ON compliance_audit_schedules(next_run_at) WHERE is_active = TRUE;
+CREATE INDEX IF NOT EXISTS idx_report_schedules_tenant ON compliance_report_schedules(tenant_id);
+CREATE INDEX IF NOT EXISTS idx_report_schedules_next_run ON compliance_report_schedules(next_run_at) WHERE is_active = TRUE;
+CREATE INDEX IF NOT EXISTS idx_schedule_jobs_tenant ON compliance_schedule_jobs(tenant_id);
 
 -- RLS
 ALTER TABLE compliance_audit_schedules ENABLE ROW LEVEL SECURITY;
 ALTER TABLE compliance_report_schedules ENABLE ROW LEVEL SECURITY;
 ALTER TABLE compliance_schedule_jobs ENABLE ROW LEVEL SECURITY;
 
+DROP POLICY IF EXISTS "tenant_audit_schedules" ON compliance_audit_schedules;
 CREATE POLICY "tenant_audit_schedules" ON compliance_audit_schedules
-  FOR ALL USING (tenant_id = auth.jwt() ->> 'tenant_id'::uuid);
+  FOR ALL USING (tenant_id = get_my_tenant_id());
 
+DROP POLICY IF EXISTS "tenant_report_schedules" ON compliance_report_schedules;
 CREATE POLICY "tenant_report_schedules" ON compliance_report_schedules
-  FOR ALL USING (tenant_id = auth.jwt() ->> 'tenant_id'::uuid);
+  FOR ALL USING (tenant_id = get_my_tenant_id());
 
+DROP POLICY IF EXISTS "tenant_schedule_jobs" ON compliance_schedule_jobs;
 CREATE POLICY "tenant_schedule_jobs" ON compliance_schedule_jobs
-  FOR ALL USING (tenant_id = auth.jwt() ->> 'tenant_id'::uuid);
+  FOR ALL USING (tenant_id = get_my_tenant_id());

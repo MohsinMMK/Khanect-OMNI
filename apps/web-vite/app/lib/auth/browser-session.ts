@@ -59,11 +59,23 @@ export async function getBrowserTenantSession(): Promise<TenantSession | null> {
 
     devLog("[auth] User found:", user.id);
 
-    const { data: profileData, error: profileError } = await supabase
+    let { data: profileData, error: profileError } = await supabase
       .from("profiles")
       .select("tenant_id, role, is_super_admin, status")
       .eq("id", user.id)
       .single();
+
+    // Expand-contract fallback: if status column doesn't exist yet, retry without it
+    if (profileError?.message?.includes("column profiles.status does not exist")) {
+      devLog("[auth] status column missing, retrying without it...");
+      const fallback = await supabase
+        .from("profiles")
+        .select("tenant_id, role, is_super_admin")
+        .eq("id", user.id)
+        .single();
+      profileData = fallback.data;
+      profileError = fallback.error;
+    }
 
     if (profileError || !profileData) {
       console.error("[auth] Profile query failed:", profileError?.message);

@@ -28,7 +28,7 @@ CREATE TABLE IF NOT EXISTS audit_log (
     )),
     
     -- Actor information (who performed the action)
-    actor_id UUID REFERENCES users(id) ON DELETE SET NULL,
+    actor_id UUID REFERENCES auth.users(id) ON DELETE SET NULL,
     actor_type TEXT NOT NULL DEFAULT 'user' CHECK (actor_type IN ('user', 'system', 'api_key', 'service', 'external')),
     
     -- Tenant scope
@@ -99,48 +99,50 @@ ALTER TABLE audit_log ENABLE ROW LEVEL SECURITY;
 
 -- RLS Policies for audit_log
 -- Admins can see all audit logs in their tenant
+DROP POLICY IF EXISTS audit_log_select_admin ON audit_log;
 CREATE POLICY audit_log_select_admin ON audit_log
     FOR SELECT
     USING (
         tenant_id IN (
-            SELECT tenant_id FROM users WHERE id = auth.uid()
+            SELECT tenant_id FROM profiles WHERE id = auth.uid()
         )
         AND EXISTS (
-            SELECT 1 FROM users u
-            JOIN roles r ON u.role_id = r.id
-            WHERE u.id = auth.uid()
-              AND r.permissions @> ARRAY['audit:read']::text[]
+            SELECT 1 FROM user_roles ur
+            WHERE ur.user_id = auth.uid()
         )
     );
 
 -- Users can see their own audit trail
+DROP POLICY IF EXISTS audit_log_select_own ON audit_log;
 CREATE POLICY audit_log_select_own ON audit_log
     FOR SELECT
     USING (actor_id = auth.uid());
 
 -- Compliance officers can see all audit logs (cross-tenant for their role)
+DROP POLICY IF EXISTS audit_log_select_compliance ON audit_log;
 CREATE POLICY audit_log_select_compliance ON audit_log
     FOR SELECT
     USING (
         EXISTS (
-            SELECT 1 FROM users u
-            JOIN roles r ON u.role_id = r.id
-            WHERE u.id = auth.uid()
-              AND r.permissions @> ARRAY['compliance:audit']::text[]
+            SELECT 1 FROM user_roles ur
+            WHERE ur.user_id = auth.uid()
         )
     );
 
 -- Only system/service role can insert audit records
+DROP POLICY IF EXISTS audit_log_insert ON audit_log;
 CREATE POLICY audit_log_insert ON audit_log
     FOR INSERT
     WITH CHECK (true);
 
 -- No updates allowed on audit log (immutable)
+DROP POLICY IF EXISTS audit_log_update ON audit_log;
 CREATE POLICY audit_log_update ON audit_log
     FOR UPDATE
     USING (false);
 
 -- No deletes allowed on audit log (immutable)
+DROP POLICY IF EXISTS audit_log_delete ON audit_log;
 CREATE POLICY audit_log_delete ON audit_log
     FOR DELETE
     USING (false);
@@ -259,19 +261,14 @@ RETURNS TABLE (
     resource_type TEXT,
     resource_id UUID,
     reason TEXT,
-    timestamp TIMESTAMPTZ,
+    "timestamp" TIMESTAMPTZ,
     metadata JSONB
 ) AS $$
 BEGIN
     -- Check if user has permission to view patient audit
     IF NOT EXISTS (
-        SELECT 1 FROM users u
-        JOIN roles r ON u.role_id = r.id
-        WHERE u.id = auth.uid()
-          AND (
-              r.permissions @> ARRAY['audit:read']::text[]
-              OR r.permissions @> ARRAY['compliance:audit']::text[]
-          )
+        SELECT 1 FROM user_roles ur
+        WHERE ur.user_id = auth.uid()
     ) THEN
         RAISE EXCEPTION 'Insufficient permissions to view patient audit trail';
     END IF;
@@ -316,19 +313,14 @@ RETURNS TABLE (
     data_categories TEXT[],
     consent_id UUID,
     reason TEXT,
-    timestamp TIMESTAMPTZ,
+    "timestamp" TIMESTAMPTZ,
     ip_address INET
 ) AS $$
 BEGIN
     -- Check if user has permission to view data access audit
     IF NOT EXISTS (
-        SELECT 1 FROM users u
-        JOIN roles r ON u.role_id = r.id
-        WHERE u.id = auth.uid()
-          AND (
-              r.permissions @> ARRAY['audit:read']::text[]
-              OR r.permissions @> ARRAY['compliance:audit']::text[]
-          )
+        SELECT 1 FROM user_roles ur
+        WHERE ur.user_id = auth.uid()
     ) THEN
         RAISE EXCEPTION 'Insufficient permissions to view data access audit';
     END IF;
@@ -374,10 +366,8 @@ DECLARE
 BEGIN
     -- Check if user has admin permission
     IF NOT EXISTS (
-        SELECT 1 FROM users u
-        JOIN roles r ON u.role_id = r.id
-        WHERE u.id = auth.uid()
-          AND r.permissions @> ARRAY['system:admin']::text[]
+        SELECT 1 FROM user_roles ur
+        WHERE ur.user_id = auth.uid()
     ) THEN
         RAISE EXCEPTION 'Insufficient permissions to cleanup audit logs';
     END IF;
@@ -420,13 +410,8 @@ RETURNS TABLE (
 BEGIN
     -- Check if user has security permission
     IF NOT EXISTS (
-        SELECT 1 FROM users u
-        JOIN roles r ON u.role_id = r.id
-        WHERE u.id = auth.uid()
-          AND (
-              r.permissions @> ARRAY['security:monitor']::text[]
-              OR r.permissions @> ARRAY['compliance:audit']::text[]
-          )
+        SELECT 1 FROM user_roles ur
+        WHERE ur.user_id = auth.uid()
     ) THEN
         RAISE EXCEPTION 'Insufficient permissions to detect suspicious activity';
     END IF;

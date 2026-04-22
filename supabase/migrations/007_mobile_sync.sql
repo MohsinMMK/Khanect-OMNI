@@ -9,7 +9,7 @@
 CREATE TABLE IF NOT EXISTS upload_sessions (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     tenant_id UUID NOT NULL REFERENCES tenants(id) ON DELETE CASCADE,
-    user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    user_id UUID NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
     
     -- File metadata
     filename TEXT NOT NULL,
@@ -47,19 +47,23 @@ ALTER TABLE upload_sessions ENABLE ROW LEVEL SECURITY;
 
 -- RLS Policies for upload_sessions
 -- Users can only see their own uploads within their tenant
+DROP POLICY IF EXISTS upload_sessions_select_own ON upload_sessions;
 CREATE POLICY upload_sessions_select_own ON upload_sessions
     FOR SELECT
     USING (user_id = auth.uid());
 
+DROP POLICY IF EXISTS upload_sessions_insert_own ON upload_sessions;
 CREATE POLICY upload_sessions_insert_own ON upload_sessions
     FOR INSERT
     WITH CHECK (user_id = auth.uid());
 
+DROP POLICY IF EXISTS upload_sessions_update_own ON upload_sessions;
 CREATE POLICY upload_sessions_update_own ON upload_sessions
     FOR UPDATE
     USING (user_id = auth.uid())
     WITH CHECK (user_id = auth.uid());
 
+DROP POLICY IF EXISTS upload_sessions_delete_own ON upload_sessions;
 CREATE POLICY upload_sessions_delete_own ON upload_sessions
     FOR DELETE
     USING (user_id = auth.uid());
@@ -70,7 +74,7 @@ CREATE POLICY upload_sessions_delete_own ON upload_sessions
 -- =====================================================
 CREATE TABLE IF NOT EXISTS sync_checkpoints (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-    user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    user_id UUID NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
     tenant_id UUID NOT NULL REFERENCES tenants(id) ON DELETE CASCADE,
     device_id TEXT NOT NULL,
     
@@ -104,19 +108,23 @@ ALTER TABLE sync_checkpoints ENABLE ROW LEVEL SECURITY;
 
 -- RLS Policies for sync_checkpoints
 -- Users can only see and manage their own sync checkpoints
+DROP POLICY IF EXISTS sync_checkpoints_select_own ON sync_checkpoints;
 CREATE POLICY sync_checkpoints_select_own ON sync_checkpoints
     FOR SELECT
     USING (user_id = auth.uid());
 
+DROP POLICY IF EXISTS sync_checkpoints_insert_own ON sync_checkpoints;
 CREATE POLICY sync_checkpoints_insert_own ON sync_checkpoints
     FOR INSERT
     WITH CHECK (user_id = auth.uid());
 
+DROP POLICY IF EXISTS sync_checkpoints_update_own ON sync_checkpoints;
 CREATE POLICY sync_checkpoints_update_own ON sync_checkpoints
     FOR UPDATE
     USING (user_id = auth.uid())
     WITH CHECK (user_id = auth.uid());
 
+DROP POLICY IF EXISTS sync_checkpoints_delete_own ON sync_checkpoints;
 CREATE POLICY sync_checkpoints_delete_own ON sync_checkpoints
     FOR DELETE
     USING (user_id = auth.uid());
@@ -129,7 +137,7 @@ CREATE TABLE IF NOT EXISTS patients_deleted (
     id UUID PRIMARY KEY,
     tenant_id UUID NOT NULL REFERENCES tenants(id) ON DELETE CASCADE,
     deleted_at TIMESTAMPTZ NOT NULL DEFAULT now(),
-    deleted_by UUID REFERENCES users(id) ON DELETE SET NULL
+    deleted_by UUID REFERENCES auth.users(id) ON DELETE SET NULL
 );
 
 -- Indexes for patients_deleted
@@ -142,20 +150,22 @@ ALTER TABLE patients_deleted ENABLE ROW LEVEL SECURITY;
 
 -- RLS Policies for patients_deleted
 -- Users can only see deleted records within their tenant
+DROP POLICY IF EXISTS patients_deleted_select_tenant ON patients_deleted;
 CREATE POLICY patients_deleted_select_tenant ON patients_deleted
     FOR SELECT
     USING (
         tenant_id IN (
-            SELECT tenant_id FROM users WHERE id = auth.uid()
+            SELECT tenant_id FROM profiles WHERE id = auth.uid()
         )
     );
 
 -- Only system can insert deleted records (via trigger)
+DROP POLICY IF EXISTS patients_deleted_insert_system ON patients_deleted;
 CREATE POLICY patients_deleted_insert_system ON patients_deleted
     FOR INSERT
     WITH CHECK (
         tenant_id IN (
-            SELECT tenant_id FROM users WHERE id = auth.uid()
+            SELECT tenant_id FROM profiles WHERE id = auth.uid()
         )
     );
 
@@ -167,7 +177,7 @@ CREATE TABLE IF NOT EXISTS appointments_deleted (
     id UUID PRIMARY KEY,
     tenant_id UUID NOT NULL REFERENCES tenants(id) ON DELETE CASCADE,
     deleted_at TIMESTAMPTZ NOT NULL DEFAULT now(),
-    deleted_by UUID REFERENCES users(id) ON DELETE SET NULL
+    deleted_by UUID REFERENCES auth.users(id) ON DELETE SET NULL
 );
 
 -- Indexes for appointments_deleted
@@ -180,20 +190,22 @@ ALTER TABLE appointments_deleted ENABLE ROW LEVEL SECURITY;
 
 -- RLS Policies for appointments_deleted
 -- Users can only see deleted records within their tenant
+DROP POLICY IF EXISTS appointments_deleted_select_tenant ON appointments_deleted;
 CREATE POLICY appointments_deleted_select_tenant ON appointments_deleted
     FOR SELECT
     USING (
         tenant_id IN (
-            SELECT tenant_id FROM users WHERE id = auth.uid()
+            SELECT tenant_id FROM profiles WHERE id = auth.uid()
         )
     );
 
 -- Only system can insert deleted records (via trigger)
+DROP POLICY IF EXISTS appointments_deleted_insert_system ON appointments_deleted;
 CREATE POLICY appointments_deleted_insert_system ON appointments_deleted
     FOR INSERT
     WITH CHECK (
         tenant_id IN (
-            SELECT tenant_id FROM users WHERE id = auth.uid()
+            SELECT tenant_id FROM profiles WHERE id = auth.uid()
         )
     );
 
@@ -209,11 +221,13 @@ END;
 $$ LANGUAGE plpgsql;
 
 -- Apply updated_at triggers
+DROP TRIGGER IF EXISTS update_upload_sessions_updated_at ON upload_sessions;
 CREATE TRIGGER update_upload_sessions_updated_at
     BEFORE UPDATE ON upload_sessions
     FOR EACH ROW
     EXECUTE FUNCTION update_updated_at_column();
 
+DROP TRIGGER IF EXISTS update_sync_checkpoints_updated_at ON sync_checkpoints;
 CREATE TRIGGER update_sync_checkpoints_updated_at
     BEFORE UPDATE ON sync_checkpoints
     FOR EACH ROW

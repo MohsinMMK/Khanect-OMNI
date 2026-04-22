@@ -8,7 +8,7 @@
 -- =====================================================
 CREATE TABLE IF NOT EXISTS push_tokens (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-    user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    user_id UUID NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
     tenant_id UUID NOT NULL REFERENCES tenants(id) ON DELETE CASCADE,
     
     -- Token details
@@ -74,7 +74,7 @@ CREATE TABLE IF NOT EXISTS push_notification_queue (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     
     -- Target information
-    user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    user_id UUID NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
     token TEXT NOT NULL,
     platform TEXT NOT NULL CHECK (platform IN ('ios', 'android', 'web')),
     

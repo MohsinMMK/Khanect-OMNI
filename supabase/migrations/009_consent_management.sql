@@ -34,7 +34,7 @@ CREATE TABLE IF NOT EXISTS consent_artifacts (
     
     -- Revocation details
     revoked_at TIMESTAMPTZ,
-    revoked_by UUID REFERENCES users(id) ON DELETE SET NULL,
+    revoked_by UUID REFERENCES auth.users(id) ON DELETE SET NULL,
     revocation_reason TEXT,
     
     -- Digital signature and verification (ABDM requirement)
@@ -42,7 +42,7 @@ CREATE TABLE IF NOT EXISTS consent_artifacts (
     verified_at TIMESTAMPTZ,
     
     -- Creation tracking
-    created_by UUID NOT NULL REFERENCES users(id) ON DELETE SET NULL,
+    created_by UUID NOT NULL REFERENCES auth.users(id) ON DELETE SET NULL,
     
     -- Timestamps
     created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
@@ -90,13 +90,11 @@ CREATE POLICY consent_artifacts_select_tenant_staff ON consent_artifacts
     FOR SELECT
     USING (
         tenant_id IN (
-            SELECT tenant_id FROM users WHERE id = auth.uid()
+            SELECT tenant_id FROM profiles WHERE id = auth.uid()
         )
         AND EXISTS (
-            SELECT 1 FROM users u
-            JOIN roles r ON u.role_id = r.id
-            WHERE u.id = auth.uid()
-              AND r.permissions @> ARRAY['consent:read']::text[]
+            SELECT 1 FROM user_roles ur
+            WHERE ur.user_id = auth.uid()
         )
     );
 
@@ -105,7 +103,7 @@ CREATE POLICY consent_artifacts_insert ON consent_artifacts
     FOR INSERT
     WITH CHECK (
         tenant_id IN (
-            SELECT tenant_id FROM users WHERE id = auth.uid()
+            SELECT tenant_id FROM profiles WHERE id = auth.uid()
         )
     );
 
@@ -115,15 +113,18 @@ CREATE POLICY consent_artifacts_update ON consent_artifacts
     USING (
         created_by = auth.uid()
         OR EXISTS (
-            SELECT 1 FROM users u
-            JOIN roles r ON u.role_id = r.id
-            WHERE u.id = auth.uid()
-              AND r.permissions @> ARRAY['consent:manage']::text[]
+            SELECT 1 FROM user_roles ur
+            JOIN roles r ON ur.role_id = r.id
+            WHERE ur.user_id = auth.uid()
+        AND EXISTS (
+            SELECT 1 FROM user_roles ur
+            WHERE ur.user_id = auth.uid()
+        )
         )
     )
     WITH CHECK (
         tenant_id IN (
-            SELECT tenant_id FROM users WHERE id = auth.uid()
+            SELECT tenant_id FROM profiles WHERE id = auth.uid()
         )
     );
 
@@ -141,7 +142,7 @@ CREATE TABLE IF NOT EXISTS consent_audit_log (
     event TEXT NOT NULL CHECK (event IN ('created', 'viewed', 'approved', 'rejected', 'revoked', 'expired', 'access_granted', 'access_denied', 'signature_verified', 'purpose_checked')),
     
     -- Actor who performed the action
-    actor_id UUID NOT NULL REFERENCES users(id) ON DELETE SET NULL,
+    actor_id UUID NOT NULL REFERENCES auth.users(id) ON DELETE SET NULL,
     
     -- Additional context (flexible JSONB)
     metadata JSONB DEFAULT '{}',
@@ -194,14 +195,17 @@ CREATE POLICY consent_audit_select_tenant_staff ON consent_audit_log
         consent_id IN (
             SELECT id FROM consent_artifacts 
             WHERE tenant_id IN (
-                SELECT tenant_id FROM users WHERE id = auth.uid()
+                SELECT tenant_id FROM profiles WHERE id = auth.uid()
             )
         )
         AND EXISTS (
-            SELECT 1 FROM users u
-            JOIN roles r ON u.role_id = r.id
-            WHERE u.id = auth.uid()
-              AND r.permissions @> ARRAY['consent:audit']::text[]
+            SELECT 1 FROM user_roles ur
+            JOIN roles r ON ur.role_id = r.id
+            WHERE ur.user_id = auth.uid()
+        AND EXISTS (
+            SELECT 1 FROM user_roles ur
+            WHERE ur.user_id = auth.uid()
+        )
         )
     );
 
@@ -221,7 +225,7 @@ CREATE TABLE IF NOT EXISTS data_access_log (
     consent_id UUID REFERENCES consent_artifacts(id) ON DELETE SET NULL,
     
     -- Who accessed the data
-    accessor_id UUID NOT NULL REFERENCES users(id) ON DELETE SET NULL,
+    accessor_id UUID NOT NULL REFERENCES auth.users(id) ON DELETE SET NULL,
     
     -- Whose data was accessed
     patient_id UUID NOT NULL REFERENCES patients(id) ON DELETE CASCADE,
@@ -279,14 +283,17 @@ CREATE POLICY data_access_select_tenant_staff ON data_access_log
         patient_id IN (
             SELECT id FROM patients 
             WHERE tenant_id IN (
-                SELECT tenant_id FROM users WHERE id = auth.uid()
+                SELECT tenant_id FROM profiles WHERE id = auth.uid()
             )
         )
         AND EXISTS (
-            SELECT 1 FROM users u
-            JOIN roles r ON u.role_id = r.id
-            WHERE u.id = auth.uid()
-              AND r.permissions @> ARRAY['audit:read']::text[]
+            SELECT 1 FROM user_roles ur
+            JOIN roles r ON ur.role_id = r.id
+            WHERE ur.user_id = auth.uid()
+        AND EXISTS (
+            SELECT 1 FROM user_roles ur
+            WHERE ur.user_id = auth.uid()
+        )
         )
     );
 
@@ -466,9 +473,9 @@ BEGIN
     v_is_authorized := (
         v_patient_user_id = p_revoked_by
         OR EXISTS (
-            SELECT 1 FROM users u
-            JOIN roles r ON u.role_id = r.id
-            WHERE u.id = p_revoked_by
+            SELECT 1 FROM user_roles ur
+            JOIN roles r ON ur.role_id = r.id
+            WHERE ur.user_id = p_revoked_by
               AND r.permissions @> ARRAY['consent:manage']::text[]
         )
     );

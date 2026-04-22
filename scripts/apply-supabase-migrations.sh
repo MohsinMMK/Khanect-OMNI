@@ -134,6 +134,18 @@ apply_migration "003_rls_helper_functions" "$MIGRATIONS_DIR/20260201042609_003_r
 # 004 — auto-create profile on GoTrue signup
 apply_migration "004_profile_trigger" "$MIGRATIONS_DIR/20260201044017_004_profile_auto_creation_trigger.sql"
 
+# profile_status — account lifecycle management (safe, only touches profiles)
+apply_migration "profile_status" "$MIGRATIONS_DIR/20260415030000_profile_status.sql"
+
+# wards_beds — inpatient management (safe, standalone tables)
+apply_migration "wards_beds_tables" "$MIGRATIONS_DIR/20260415010000_wards_beds_tables.sql"
+
+# 007 — mobile sync infrastructure (upload_sessions, sync_checkpoints, tombstones)
+apply_migration "007_mobile_sync" "$MIGRATIONS_DIR/007_mobile_sync.sql"
+
+# 008 — push tokens and notification queue
+apply_migration "008_push_notifications" "$MIGRATIONS_DIR/008_push_notifications.sql"
+
 echo ""
 echo "=== Step 2: RLS + RBAC ==="
 
@@ -154,6 +166,21 @@ apply_migration "kv_store" "$MIGRATIONS_DIR/20260131103632_create_kv_table_24f09
 
 # Inventory + reports tables (references tenants only, uses IF NOT EXISTS)
 apply_migration "inventory_and_reports" "$MIGRATIONS_DIR/20260228160000_inventory_and_reports_tables.sql"
+
+# 009 — consent management (ABDM compliance, references patients + auth.users)
+apply_migration "009_consent_management" "$MIGRATIONS_DIR/009_consent_management.sql"
+
+# 010 — comprehensive audit logging (references patients + consent_artifacts)
+apply_migration "010_audit_logging" "$MIGRATIONS_DIR/010_audit_logging.sql"
+
+# 012 — harden service role policies (requires consent_audit_log from 009)
+apply_migration "012_harden_service_role_policies" "$MIGRATIONS_DIR/20260224093000_012_harden_service_role_policies.sql"
+
+# 020 — compliance alerts (references patients, uses get_my_tenant_id)
+apply_migration "020_compliance_alerts" "$MIGRATIONS_DIR/020_compliance_alerts.sql"
+
+# 021 — compliance scheduler (references tenants + auth.users only)
+apply_migration "021_compliance_scheduler" "$MIGRATIONS_DIR/021_compliance_scheduler.sql"
 
 echo ""
 echo "=== Step 4: Supabase role grants ==="
@@ -197,12 +224,12 @@ apply_migration \
 echo ""
 echo "=== Supabase shared migrations complete ==="
 echo ""
-echo "Migrations applied (11 safe, skipped 20 with cross-DB dependencies):"
-echo "  Step 1: tenants, tenant_signup_directory, profiles, rls_helper_functions, profile_auto_creation_trigger"
+echo "Migrations applied (18 safe, 16 skipped with cross-DB dependencies):"
+echo "  Step 1: tenants, tenant_signup_directory, profiles, rls_helper_functions, profile_auto_creation_trigger, profile_status, wards_beds, mobile_sync, push_notifications"
 echo "  Step 2: rls_policies, rbac_system, audit_logs"
-echo "  Step 3: kv_store, inventory_and_reports"
+echo "  Step 3: kv_store, inventory_and_reports, consent_management, audit_logging, compliance_alerts, compliance_scheduler"
 echo "  Step 4: role membership + schema grants (anon, authenticated, service_role)"
-echo "  Step 5: auth_compatibility"
+echo "  Step 5: auth_compatibility, harden_service_role_policies"
 echo ""
 echo "Verify with:"
 echo "  kubectl exec $POD -n $NS -- psql -U $PG_USER -d $DB -c '\\dt public.*'"
