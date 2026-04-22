@@ -631,35 +631,36 @@ func TestDischargePatient_AlreadyDischarged(t *testing.T) {
 		t.Fatalf("CreateWard() error = %v", err)
 	}
 
-	var bedID string
-	err = svc.db.QueryRow(ctx, `SELECT id FROM beds WHERE ward_id = $1 AND tenant_id = $2 LIMIT 1`, wardResp.Data.ID, tenantID).Scan(&bedID)
+	wardID := wardResp.Data.ID
+	bedUUID := uuid.New()
+	_, err = svc.db.Exec(ctx, `INSERT INTO beds (id, tenant_id, ward_id, bed_number, status) VALUES ($1, $2, $3, $4, $5)`, bedUUID, tenantID, wardID, "101", BedStatusAvailable)
 	if err != nil {
-		t.Fatalf("failed to find bed: %v", err)
+		t.Fatalf("failed to insert bed: %v", err)
 	}
 
-	patientID := uuid.New().String()
-	_, err = svc.AdmitPatient(ctx, &AdmitPatientRequest{
-		PatientID: patientID,
-		BedID:     bedID,
-		Reason:    "Test admission",
+	patientID := uuid.New()
+	admitResp, err := svc.AdmitPatient(ctx, &AdmitPatientRequest{
+		PatientID:          patientID,
+		WardID:             wardID,
+		BedID:              bedUUID,
+		AdmissionDiagnosis: "Test admission",
+		ExpectedStayDays:   1,
 	})
 	if err != nil {
 		t.Fatalf("AdmitPatient() error = %v", err)
 	}
 
 	// First discharge should succeed
-	_, err = svc.DischargePatient(ctx, &DischargePatientRequest{
-		PatientID: patientID,
-		BedID:     bedID,
+	_, err = svc.DischargePatient(ctx, admitResp.Data.ID.String(), &DischargePatientRequest{
+		DischargeDiagnosis: "Recovered",
 	})
 	if err != nil {
 		t.Fatalf("first DischargePatient() error = %v", err)
 	}
 
 	// Second discharge should fail
-	_, err = svc.DischargePatient(ctx, &DischargePatientRequest{
-		PatientID: patientID,
-		BedID:     bedID,
+	_, err = svc.DischargePatient(ctx, admitResp.Data.ID.String(), &DischargePatientRequest{
+		DischargeDiagnosis: "Recovered",
 	})
 	if err == nil {
 		t.Fatal("expected error for already-discharged patient")
@@ -697,24 +698,27 @@ func TestUpdateBedStatus_OccupiedBedBlocked(t *testing.T) {
 		t.Fatalf("CreateWard() error = %v", err)
 	}
 
-	var bedID string
-	err = svc.db.QueryRow(ctx, `SELECT id FROM beds WHERE ward_id = $1 AND tenant_id = $2 LIMIT 1`, wardResp.Data.ID, tenantID).Scan(&bedID)
+	wardID := wardResp.Data.ID
+	bedUUID := uuid.New()
+	_, err = svc.db.Exec(ctx, `INSERT INTO beds (id, tenant_id, ward_id, bed_number, status) VALUES ($1, $2, $3, $4, $5)`, bedUUID, tenantID, wardID, "101", BedStatusAvailable)
 	if err != nil {
-		t.Fatalf("failed to find bed: %v", err)
+		t.Fatalf("failed to insert bed: %v", err)
 	}
 
 	// Admit patient to make bed occupied
 	_, err = svc.AdmitPatient(ctx, &AdmitPatientRequest{
-		PatientID: uuid.New().String(),
-		BedID:     bedID,
-		Reason:    "Test admission",
+		PatientID:          uuid.New(),
+		WardID:             wardID,
+		BedID:              bedUUID,
+		AdmissionDiagnosis: "Test admission",
+		ExpectedStayDays:   1,
 	})
 	if err != nil {
 		t.Fatalf("AdmitPatient() error = %v", err)
 	}
 
 	// Try to set occupied bed to maintenance directly — should be blocked
-	_, err = svc.UpdateBedStatus(ctx, bedID, &UpdateBedStatusRequest{Status: "maintenance"})
+	_, err = svc.UpdateBedStatus(ctx, bedUUID.String(), &UpdateBedStatusRequest{Status: "maintenance"})
 	if err == nil {
 		t.Fatal("expected error when changing occupied bed status")
 	}

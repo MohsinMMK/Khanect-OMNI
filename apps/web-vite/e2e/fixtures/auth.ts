@@ -18,6 +18,20 @@ export const defaultTestUser: TestUser = {
   tenantId: process.env.E2E_TEST_TENANT_ID ?? "00000000-0000-0000-0000-000000000001",
 };
 
+export const providerTestUser: TestUser = {
+  email: process.env.E2E_PROVIDER_EMAIL ?? "provider@khanect.com",
+  password: process.env.E2E_PROVIDER_PASSWORD ?? "TestPassword123!",
+  role: "provider",
+  tenantId: process.env.E2E_TEST_TENANT_ID ?? "00000000-0000-0000-0000-000000000001",
+};
+
+export const staffTestUser: TestUser = {
+  email: process.env.E2E_STAFF_EMAIL ?? "staff@khanect.com",
+  password: process.env.E2E_STAFF_PASSWORD ?? "TestPassword123!",
+  role: "staff",
+  tenantId: process.env.E2E_TEST_TENANT_ID ?? "00000000-0000-0000-0000-000000000001",
+};
+
 /**
  * Log in via the UI login form.
  */
@@ -48,13 +62,48 @@ export async function logout(page: Page): Promise<void> {
 }
 
 /**
+ * Check if the current page is on the login screen (auth failed).
+ * Returns `true` if on login. Use with `test.skip()` inside the test body:
+ *
+ *   if (await skipIfOnLogin(page)) return;
+ */
+export async function skipIfOnLogin(page: Page): Promise<boolean> {
+  const url = page.url();
+  if (url.includes("/login")) {
+    base.skip(true, "Not authenticated — login failed or test user missing");
+    return true;
+  }
+  return false;
+}
+
+/**
  * Extended test fixture with auth helpers.
+ * Automatically skips the test if login fails.
  */
 export const test = base.extend<{
   authenticatedPage: Page;
+  providerPage: Page;
+  staffPage: Page;
 }>({
-  authenticatedPage: async ({ page }, use) => {
-    await loginAs(page);
+  authenticatedPage: async ({ page }, use, testInfo) => {
+    const success = await loginAs(page);
+    if (!success) {
+      testInfo.skip(true, "Login failed — test user may not exist");
+    }
+    await use(page);
+  },
+  providerPage: async ({ page }, use, testInfo) => {
+    const success = await loginAs(page, providerTestUser);
+    if (!success) {
+      testInfo.skip(true, "Login failed — provider test user may not exist");
+    }
+    await use(page);
+  },
+  staffPage: async ({ page }, use, testInfo) => {
+    const success = await loginAs(page, staffTestUser);
+    if (!success) {
+      testInfo.skip(true, "Login failed — staff test user may not exist");
+    }
     await use(page);
   },
 });

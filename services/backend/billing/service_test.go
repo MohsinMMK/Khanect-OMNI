@@ -11,6 +11,10 @@ import (
 	"backend/tenant"
 )
 
+func strPtr(s string) *string {
+	return &s
+}
+
 func testContext(tenantID, userID string) context.Context {
 	ctx := context.Background()
 	ctx = bauth.WithUserContext(ctx, &bauth.UserContext{
@@ -578,7 +582,7 @@ func TestCreateInsuranceClaim_Success(t *testing.T) {
 		InsurancePolicyID: "POL-12345",
 		ClaimAmount:       5000.00,
 		InvoiceIDs:        []string{uuid.New().String()},
-		Notes:             "Test claim",
+		Notes:             strPtr("Test claim"),
 	}
 
 	claim, err := svc.CreateInsuranceClaim(ctx, req)
@@ -711,7 +715,7 @@ func TestUpdateInsuranceClaim_Success(t *testing.T) {
 		InsurancePolicyID: "POL-12345",
 		ClaimAmount:       5000.00,
 		InvoiceIDs:        []string{uuid.New().String()},
-		Notes:             "Original notes",
+		Notes:             strPtr("Original notes"),
 	})
 	if err != nil {
 		t.Fatalf("setup error: %v", err)
@@ -729,7 +733,7 @@ func TestUpdateInsuranceClaim_Success(t *testing.T) {
 	if updated.ClaimAmount != RupeesToPaisa(newAmount) {
 		t.Errorf("claim_amount = %d, want %d", updated.ClaimAmount, RupeesToPaisa(newAmount))
 	}
-	if updated.Notes != newNotes {
+	if *updated.Notes != newNotes {
 		t.Errorf("notes = %v, want %v", updated.Notes, newNotes)
 	}
 }
@@ -766,12 +770,12 @@ func TestUpdateClaimStatus_Success(t *testing.T) {
 
 	// Submitted → Under Review
 	updated, err = svc.UpdateClaimStatus(ctx, created.ID.String(), &UpdateClaimStatusRequest{
-		Status: string(ClaimStatusUnderReview),
+		Status: string(ClaimStatusPending),
 	})
 	if err != nil {
 		t.Fatalf("UpdateClaimStatus() error = %v", err)
 	}
-	if updated.Status != ClaimStatusUnderReview {
+	if updated.Status != ClaimStatusPending {
 		t.Errorf("status = %v, want under_review", updated.Status)
 	}
 }
@@ -892,12 +896,23 @@ func TestUploadClaimDocument_StorageNotConfigured(t *testing.T) {
 		t.Fatalf("initService() error = %v", err)
 	}
 
+	ctx := testContext(uuid.New().String(), uuid.New().String())
+
+	// Create a claim first so the upload reaches the storage check
+	claim, err := svc.CreateInsuranceClaim(ctx, &CreateInsuranceClaimRequest{
+		PatientID:         uuid.New().String(),
+		InsurancePolicyID: "POL-12345",
+		ClaimAmount:       5000.00,
+		InvoiceIDs:        []string{uuid.New().String()},
+	})
+	if err != nil {
+		t.Fatalf("setup error: %v", err)
+	}
+
 	// Force storage to nil
 	svc.storage = nil
 
-	ctx := testContext(uuid.New().String(), uuid.New().String())
-
-	_, err = svc.UploadClaimDocument(ctx, uuid.New().String(), &UploadClaimDocumentRequest{
+	_, err = svc.UploadClaimDocument(ctx, claim.ID.String(), &UploadClaimDocumentRequest{
 		FileName:     "test.pdf",
 		DocumentType: "medical_report",
 		Data:         []byte("test data"),

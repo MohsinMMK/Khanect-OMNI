@@ -808,7 +808,7 @@ func TestListAppointments_TenantIsolation(t *testing.T) {
 	tenantB := uuid.New().String()
 	ctxB := testContext(tenantB, uuid.New().String())
 
-	list, err := svc.ListAppointments(ctxB, &ListAppointmentsCriteria{Page: 1, Limit: 20})
+	list, err := svc.ListAppointments(ctxB, &AppointmentListCriteria{Page: 1, Limit: 20})
 	if err != nil {
 		t.Fatalf("ListAppointments() error = %v", err)
 	}

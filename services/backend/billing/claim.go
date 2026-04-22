@@ -375,8 +375,28 @@ func (s *Service) ListInsuranceClaims(ctx context.Context, criteria *ClaimListCr
 		claims = append(claims, c)
 	}
 
+	// Count total matching filtered results (not just tenant-wide)
+	countQuery := "SELECT COUNT(*) FROM insurance_claims WHERE tenant_id = $1"
+	countArgs := []any{tenantID}
+	countArgN := 1
+	if criteria.PatientID != "" {
+		countArgN++
+		countQuery += fmt.Sprintf(" AND patient_id = $%d", countArgN)
+		countArgs = append(countArgs, criteria.PatientID)
+	}
+	if len(criteria.Status) > 0 {
+		countArgN++
+		countQuery += fmt.Sprintf(" AND status = ANY($%d)", countArgN)
+		countArgs = append(countArgs, criteria.Status)
+	}
+	if criteria.ClaimNumber != "" {
+		countArgN++
+		countQuery += fmt.Sprintf(" AND claim_number = $%d", countArgN)
+		countArgs = append(countArgs, criteria.ClaimNumber)
+	}
+
 	var total int
-	err = s.db.QueryRow(ctx, "SELECT COUNT(*) FROM insurance_claims WHERE tenant_id = $1", tenantID).Scan(&total)
+	err = s.db.QueryRow(ctx, countQuery, countArgs...).Scan(&total)
 	if err != nil {
 		return nil, err
 	}
