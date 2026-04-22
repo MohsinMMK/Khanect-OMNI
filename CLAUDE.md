@@ -1,13 +1,13 @@
 # CLAUDE.md - Khanect Omni Health
 
 > Architecture & operations guide. For agent skills, design system, and GSD workflow, see `AGENTS.md`.  
-> **Codebase docs:** `.planning/codebase/` (refreshed 2026-04-16) — `STACK.md` · `INTEGRATIONS.md` · `ARCHITECTURE.md` · `STRUCTURE.md` · `CONVENTIONS.md` · `TESTING.md` · `CONCERNS.md`
+> **Codebase docs:** `.planning/codebase/` (refreshed 2026-04-22) — `STACK.md` · `INTEGRATIONS.md` · `ARCHITECTURE.md` · `STRUCTURE.md` · `CONVENTIONS.md` · `TESTING.md` · `CONCERNS.md`
 
 ---
 
 ## Project Overview
 
-Multi-tenant hospital management platform for 5-10 hospitals in Hyderabad, India. Monorepo with TypeScript clients and a Go Encore backend that also owns the AI compatibility surface. All patient data stays in India (DPDP Act 2023 — DigitalOcean BLR1 region).
+Multi-tenant hospital management platform for 5–10 hospitals in Hyderabad, India. Monorepo with TypeScript clients and a Go Encore backend that also owns the AI compatibility surface. All patient data stays in India (DPDP Act 2023 — DigitalOcean BLR1 region).
 
 | Component | Tech | Location |
 |-----------|------|----------|
@@ -29,7 +29,7 @@ Client (web/mobile) -> Server Functions -> Supabase + Go backend
 
 - **Web:** TanStack Start + Vite+ (`vp`) + React 19. `vite` is aliased to `@voidzero-dev/vite-plus-core` via pnpm overrides. **Always run Vite+ tools through `vp`** from `apps/web-vite/`. `__root.tsx` renders the full HTML shell with `<HeadContent />` and `<Scripts />`. `app/client.tsx` hydrates `document` via `StartClient`.
 - **Mobile:** Expo 55 / React Native — patient + staff apps.
-- **Backend:** Go modular monolith with Encore.go. Services: `auth`, `tenant`, `rbac`, `patients`, `appointments`, `billing`, `inventory`, `reports`, `abdm`, `jobs`, `security`, `observability`, `agent`, `inpatient`, `mobile`.
+- **Backend:** Go modular monolith with Encore.go. Services: `auth`, `tenant`, `rbac`, `patients`, `appointments`, `billing`, `inventory`, `reports`, `abdm`, `jobs`, `security`, `observability`, `agent`, `inpatient`, `mobile`, `referrals`, `fulfillment`.
 - **AI:** Go `agent` service using Genkit v1.6.1, LiveKit voice gateway (`server-sdk-go/v2`).
 - **Database:** CloudNativePG (PG 16) in-cluster on DOKS BLR1 — 8 Encore databases + 1 Supabase web database. Self-hosted Supabase (GoTrue, PostgREST, Realtime, Kong). Migrations in `supabase/migrations/` + `services/backend/*/migrations/`.
 - **Auth:** Supabase Auth (GoTrue) for JWT; OpenFGA fine-grained authorization at `config/openfga/` (env-gated; allow-all fallback until configured).
@@ -58,29 +58,47 @@ Client (web/mobile) -> Server Functions -> Supabase + Go backend
 
 ---
 
-## Current State (2026-04-20)
+## Current State
 
-**Milestone v0.3 — Phase 03 (Enforcement & Test Debt) COMPLETE** ✅
+**Milestone v0.5 COMPLETE** ✅
 
-### Completed
+### v0.3 — Enforcement & Test Debt
 - **Wave 6 Migration:** `apps/web-vite/src/` → `app/` (424 files). Unified `vite.config.ts` replaces `.mjs` + `vitest.config.mjs` + `tanstack-router.config.ts`. Documentation sweep (500+ markdown files) and stale file cleanup (62 files + 6 dirs).
 - **Root Test Suite Repair:** Removed stale integration tests importing non-existent `@/lib/auth` module; added missing `react-native-worklets@0.8.0` to mobile apps.
-- **Phase 01 — Inpatient Management:** Wards/beds schema, bed board UI, admission/discharge flows, backend Go tests + web server-function tests (239 passing), tenant isolation, `data_write` audit logging.
-- **Phase 02 — Document Storage & Provider Video:** `patient-documents` Supabase Storage bucket with RLS, upload/download helpers, signed URLs, `VideoCallDialog` with LiveKit, audit logging for video calls.
+- **Inpatient Management:** Wards/beds schema, bed board UI, admission/discharge flows, backend Go tests + web server-function tests (239 passing), tenant isolation, `data_write` audit logging.
+- **Document Storage & Provider Video:** `patient-documents` Supabase Storage bucket with RLS, upload/download helpers, signed URLs, `VideoCallDialog` with LiveKit, audit logging for video calls.
 - **Enterprise optimization:** Phosphor icons only (Lucide/Radix removed), vendor chunk splitting, brotli+gzip compression, TanStack versions pinned, lazy devtools, VP CLI scripts (`fmt`, `staged`, `analyze`).
 - **Platform admin:** `_platform` route group with cross-tenant hospital/staff CRUD.
 - **Security hardening:** Backend audit logging across 5 domain services, tRPC rate limiting (Redis + fallback), HTTP security headers, server-side 24h clinical note edit window, break-glass emergency access, ECDSA JWT validation.
-- **OpenFGA:** Shadow mode active on staging; enforce-mode production overlay ready. Model published to staging store. Official `@openfga/syntax-transformer` for model generation. CI test sharding active.
+- **OpenFGA:** Shadow mode active on staging; enforce-mode production overlay ready. Model published to staging store.
 - **LiveKit:** Staging deployed on DOKS BLR1 (`voice-staging.khanect.com`, LB `144.126.252.205`) with latency tracking and DPDP consent gate.
 - **Billing:** Summary UI, payment ledger, scheduled reports, `.xlsx` export via `excelize/v2`, Supabase Storage buckets.
 - **Mobile clinical workspace:** Vitals, notes, diagnoses, MAR on staff mobile with WatermelonDB v2.
 
+### v0.4 — Clinical & Financial Features
+- **Insurance Claims:** Full data-layer contracts, hooks, query-options, runtime integration, 6 server functions (list, get, create, update, updateStatus, uploadDocument), UI components (ClaimsTable, ClaimStatusBadge, CreateClaimSheet, ClaimDetailSheet, ClaimFilters), route integration in billing page with "Claims" tab.
+- **Lab/Radiology:** `LabResultsTab` with grouped orders, `NewLabOrderDialog` for creating lab orders, integrated into `PatientWorkspace` (tab + quick actions + command palette). Fixed `getOrderResults` runtime bug and added `getLabOrderResultsServerFn` with direct Supabase query.
+- **Cross-Hospital Referrals:** Fixed `ReferralListResponseSchema` to use `ReferralDetailSchema`, added `ReferralDetailSheet`, integrated `CreateReferralModal` into `PatientWorkspace`, updated `ReferralsPanel` to show names instead of IDs.
+- **Component Tests:** 6 new test files covering ClaimsTable (4 tests), LabResultsTab (3 tests), NewLabOrderDialog (3 tests), ReferralsPanel (3 tests), CreateReferralModal (3 tests), ReferralDetailSheet (4 tests). All 20 tests passing.
+
+### v0.5 — Authorization Hardening & Test Infrastructure
+- **OpenFGA Model Expansion:** Expanded from 3 types → 24 types covering all domain actions. Generated valid `model.json`. Committed.
+- **Test Hardening:** Vitest sharding config (`VITEST_SHARD`/`VITEST_SHARD_TOTAL`), backend test script (`scripts/test-backend.sh`), CI error message fix.
+- **Tuple Sync Expansion:** `sync-tuples.mjs` now generates tenant relation tuples for all 20 domain-scoped types (billing, staff, document, etc.).
+- **Canary Tenant Enforcement:** `OPENFGA_ENFORCE_CANARY_TENANTS` env var forces enforce mode for specific tenants regardless of global mode. 2 new tests. Expanded `DEFAULT_ENFORCE_ROUTES` with `/ai-insights`, `/ai-assistant`, `/referrals`, `/statistics`, `/voice`, `/engagement/`.
+- **Shadow→Enforce Transition Script:** `scripts/openfga/transition-mode.mjs` validates OpenFGA health, model publishing, tuple sync drift, and outputs safe kubectl patch commands.
+- **Mobile EAS Build Workflow:** `.github/workflows/eas-build.yaml` with change detection, manual dispatch, and graceful skip when `EXPO_TOKEN` unavailable. Store submission checklist created.
+- **OpenFGA Model Transformer:** `scripts/openfga/transform-model.mjs` replaces Go temp script with official `@openfga/syntax-transformer`. Generates clean UTF-8 `model.json` with normalization. `--check` flag for CI gating.
+- **CI Test Sharding:** Web-vite tests split into 4 parallel shards via `VITEST_SHARD`/`VITEST_SHARD_TOTAL`. New `test-web-vite` CI job with matrix strategy. `test:changed` script for local fast feedback.
+- **Playwright E2E Critical Paths:** 6 new spec files (appointment booking, patient registration, bed management, billing/payments, role-based access, break-glass security). Multi-role fixtures with auto-skip on missing test users.
+- **Backend Test Hardening:** Billing claims + read-path tests, appointment tenant isolation, inpatient safety tests, missing-tenant validation across all 4 packages.
+- **Auth Test Fixes:** Fixed JWT `kid` header and `TokenService` middleware initialization in `api_test.go` and `service_test.go`. All 21 backend packages now green.
+
 ### Active / Blockers
-- **Phase 03 COMPLETE** ✅ — Revoked user gates, OpenFGA per-route enforcement, web test hardening (82 files / ~379 tests), backend Go test verification (72 files / 21 packages), Playwright E2E critical paths (12 specs), auth test fixes all done.
-- **OpenFGA enforce:** Ready for rollout. Blocked on operator review of shadow logs and runtime env var deployment (`OPENFGA_API_URL`, `STORE_ID`, `MODEL_ID`).
-- **ABDM callback verification:** Blocked — needs sandbox credentials.
-- **Mobile EAS store submit:** Blocked — pending Apple/Google accounts.
-- **LiveKit production:** Manifests ready; pending DNS + node firewall + secrets.
+- 🔄 **OpenFGA enforce:** Shadow mode active. Canary tenant enforcement implemented. Transition script ready. Blocked on operator review of shadow logs and runtime env var deployment (`OPENFGA_API_URL`, `STORE_ID`, `MODEL_ID`).
+- ⏸️ **ABDM callback verification:** Blocked — needs sandbox credentials.
+- ⏸️ **Mobile EAS store submit:** Blocked — pending Apple/Google Developer accounts.
+- ⏸️ **LiveKit production:** Manifests ready; pending DNS + node firewall + secrets.
 
 ---
 
@@ -105,12 +123,16 @@ Client (web/mobile) -> Server Functions -> Supabase + Go backend
 - **Deploy Production:** Manual `workflow_dispatch` with confirmation gate
 
 ### Known Tech Debt
+See `.planning/codebase/CONCERNS.md` for the full audit (tech debt, security risks, performance bottlenecks, fragile areas, and test coverage gaps).
+
+Key items:
 - OpenFGA server deployed but production runtime unconfigured — allow-all fallback until env vars rolled out
 - LiveKit runtime not deployed yet — code/config ready, infra and secrets still missing
 - Platform admin area has targeted tests, broader coverage incomplete
-- `packages/api-client` lacks dedicated runtime unit coverage
+- `packages/api-client` and `packages/ui` lack dedicated unit tests
 - Encore Cloud auto-deploy disabled (manual only)
 - Web-vite full test suite (~380 tests) takes ~280s; use `--shard=N/4` for local fast feedback
+- Large untested Go files: `reports/service.go` (1,285 lines), `rbac/permissions.go` (703 lines), `abdm/repository.go` (629 lines), `security/jwt/validator.go` (470 lines)
 
 ---
 
@@ -132,7 +154,7 @@ pnpm run preflight:release
 cd services/backend && go test ./...
 encore check --tests
 
-# E2E (Playwright dependency present; no committed spec suite)
+# E2E (Playwright — 12 committed spec files)
 pnpm --filter @khanect/web-vite exec playwright test --project=chromium
 
 # VP CLI (from apps/web-vite/)

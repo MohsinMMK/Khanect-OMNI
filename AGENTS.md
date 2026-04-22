@@ -7,16 +7,9 @@
 
 ## Project Overview
 
-**Khanect OMNI** is a multi-tenant hospital management platform for 5-10 hospitals in Hyderabad, India. Multi-tenant isolation at hospital level with RLS policies. All patient data stays in India (DPDP Act 2023) — DigitalOcean BLR1 region.
+**Khanect OMNI** is a multi-tenant hospital management platform for 5–10 hospitals in Hyderabad, India. Multi-tenant isolation at hospital level with RLS policies. All patient data stays in India (DPDP Act 2023) — DigitalOcean BLR1 region.
 
-| Component | Tech | Location |
-|-----------|------|----------|
-| Web Dashboard | TanStack Start + Vite+ (VP) + React 19 | `apps/web-vite/` |
-| Patient Mobile | Expo 55 / React Native | `apps/mobile-patient/` |
-| Staff Mobile | Expo 55 / React Native | `apps/mobile-staff/` |
-| Backend | Go 1.26 + Encore.go | `services/backend/` |
-| AI Service | Genkit v1.6.1 + LiveKit | `services/backend/agent/` |
-| Database | PostgreSQL 16 (CloudNativePG) | Self-hosted Supabase on DOKS |
+For the full architecture overview (components, tech stack, hosting), see **`CLAUDE.md`**.
 
 ---
 
@@ -40,6 +33,8 @@ cd apps/web-vite && pnpm run fmt      # format
 cd apps/web-vite && pnpm run staged   # staged files
 cd apps/web-vite && pnpm run analyze  # bundle viz
 ```
+
+**Note:** `vp check` is currently broken due to root `vite.config.ts` ES module scope issue (`__dirname` in ESM). Use `vp lint` + `tsc --noEmit` separately.
 
 ---
 
@@ -75,21 +70,24 @@ cd apps/web-vite && pnpm run analyze  # bundle viz
 | `docs/security/` | Security |
 | `docs/operations/` | Runbooks |
 
-### Agent Skills (`.agents/skills/`)
-| Skill | Use When |
-|-------|----------|
-| `brainstorming` | Creating features, building components |
-| `writing-plans` | Multi-step task planning |
-| `subagent-driven-development` | Executing plans with subagents |
-| `test-driven-development` | Any feature/bugfix (red-green-refactor) |
-| `systematic-debugging` | Bugs, test failures |
-| `verification-before-completion` | Before claiming work complete |
-| `gsd` | Multi-phase projects, milestones |
-| `coss-ui-ux` | Frontend UI with shadcn patterns |
-| `ui-ux-pro-max` | Design intelligence & UX review |
-| `shadcn` | Managing shadcn/ui components |
-| `using-git-worktrees` | Feature work needing isolation |
-| `finishing-a-development-branch` | Complete work — merge/PR/cleanup |
+---
+
+## Agent Skills
+
+This project has **35+ skills** across `.agents/skills/` and `.claude/skills/`.  
+Key skill categories:
+
+| Category | Skills |
+|----------|--------|
+| **GSD / Project Management** | `gsd`, `gsd-next`, `gsd-plan-phase`, `gsd-execute-phase`, `gsd-verify-work`, `writing-plans`, `executing-plans`, `verification-before-completion` |
+| **Frontend / UI** | `coss-ui-ux`, `ui-ux-pro-max`, `shadcn`, `saas-ui-master`, `web-design-guidelines`, `building-native-ui` |
+| **Testing & Quality** | `test-driven-development`, `systematic-debugging`, `receiving-code-review`, `requesting-code-review` |
+| **Mobile / Expo** | `expo-deployment`, `expo-cicd-workflows`, `expo-dev-client`, `expo-tailwind-setup`, `upgrading-expo`, `use-dom`, `expo-api-routes` |
+| **AI / Voice** | `livekit-agents`, `brainstorming`, `subagent-driven-development` |
+| **DevOps / Infra** | `using-git-worktrees`, `finishing-a-development-branch`, `dispatching-parallel-agents` |
+| **Discovery** | `find-skills`, `using-superpowers` |
+
+> To discover skills dynamically, use the `find-skills` skill or browse `.agents/skills/`.
 
 ### GSD Templates (`.gsd/templates/`)
 - `accessibility-checklist.md` — WCAG 2.1 AA compliance
@@ -188,15 +186,14 @@ The CLI automatically installs to `packages/ui/src/components/`, updates `packag
 
 ### OpenFGA Authorization
 - **Model:** `config/openfga/authorization-model.fga`
-- **Store ID:** `01KP6EDQ2TFVPJ70K81EB0EH0M` (staging)
-- **Model ID:** `01KP6FG65C69GNAD8M4YW6KA58`
+- **Store / Model IDs:** Environment-specific — check `OPENFGA_STORE_ID` and `OPENFGA_MODEL_ID` env vars (staging secrets / K8s config)
 - **Current Mode:** Shadow mode active on staging; enforce-mode production overlay ready. Effectively `disabled` in production until `OPENFGA_*` env vars are set.
-- **✅ Server deployed** — 2 replicas in `auth` namespace on DOKS BLR1
-- **✅ Model published** — v1.1 published to staging store
-- **✅ Model transformer** — `scripts/openfga/transform-model.mjs` uses official `@openfga/syntax-transformer`
-- **✅ Tuple sync** — `scripts/openfga/sync-tuples.mjs` covers all 24 types; CronJob manifest ready
-- **✅ Canary enforcement** — `OPENFGA_ENFORCE_CANARY_TENANTS` forces enforce per tenant
-- **⚠️ Next:** Operator review of shadow logs → runtime env var rollout → enforce mode
+- **Server deployed** — 2 replicas in `auth` namespace on DOKS BLR1
+- **Model published** — v1.1 published to staging store
+- **Model transformer** — `scripts/openfga/transform-model.mjs` uses official `@openfga/syntax-transformer`
+- **Tuple sync** — `scripts/openfga/sync-tuples.mjs` covers all 24 types; CronJob manifest ready
+- **Canary enforcement** — `OPENFGA_ENFORCE_CANARY_TENANTS` forces enforce per tenant
+- **Next:** Operator review of shadow logs → runtime env var rollout → enforce mode
 
 ### Verification Required
 Before claiming work complete, run:
@@ -212,58 +209,25 @@ pnpm exec vp build
 pnpm nx run-many -t lint,typecheck,test,build --all
 ```
 
-**Note:** `vp check` is currently broken due to root `vite.config.ts` ES module scope issue. Use `vp lint` + `tsc --noEmit` separately.
-
 ---
 
-## Current State (2026-04-21)
+## Current State
 
-**Milestone v0.3 — Phase 03 (Enforcement & Test Debt) COMPLETE** ✅
+**Milestone v0.5 COMPLETE** ✅  
+For full milestone details, active blockers, and infrastructure status, see **`CLAUDE.md`**.
 
-### Recently Completed
-- ✅ **Wave 6 Migration:** `apps/web-vite/src/` → `app/` (424 files). Unified `vite.config.ts` replaces `.mjs` + `vitest.config.mjs` + `tanstack-router.config.ts`.
-- ✅ **Documentation Sweep:** 500+ markdown files synced to new paths, auth patterns, and `vp test --run` commands.
-- ✅ **Stale File Cleanup:** 62 debug/temp files + 6 empty directories removed; `.gitignore` updated.
-- ✅ **Root Test Suite Repair:** Removed stale integration tests importing non-existent `@/lib/auth` module; added missing `react-native-worklets` to mobile apps.
-- ✅ **Inpatient Management:** Wards/beds schema, bed board UI, admission/discharge, Go + web tests (239 passing), tenant isolation, audit logging.
-- ✅ **Document Storage & Provider Video:** `patient-documents` Storage bucket with RLS, upload/download helpers, signed URLs, `VideoCallDialog` with LiveKit, audit logging.
-- ✅ **Enterprise optimization:** Phosphor-only icons, vendor chunk splitting, brotli+gzip, TanStack pins, lazy devtools, VP CLI scripts.
-- ✅ **Security hardening:** Backend audit logging, tRPC rate limiting, HTTP security headers, 24h note edit window, break-glass emergency access, ECDSA JWT validation.
-- ✅ **OpenFGA:** Shadow mode active on staging; enforce-mode production overlay ready.
-- ✅ **LiveKit:** Staging deployed on DOKS BLR1 with latency tracking and DPDP consent gate.
-- ✅ **Billing:** Summary UI, payment ledger, scheduled reports, `.xlsx` export.
-- ✅ **Mobile clinical workspace:** Vitals, notes, diagnoses, MAR on staff mobile.
-- ✅ **Root test suite fix:** Standardized all packages on `vp test --run`; installed `jsdom` for `@khanect/ui`; added `--passWithNoTests` for packages without test files. Full `pnpm nx run-many -t test --all` green (8 projects).
-- ✅ **Sprint B — Backend Coverage:** 66 new integration tests across auth middleware, patients, appointments, billing, inpatient. `encore test` fully green.
-- ✅ **Revoked user gates:** Backend `EncoreAuthHandler` blocks revoked/suspended/inactive users (403). Frontend login (`client + server`) checks profile status and rejects blocked users. Authenticated layout redirects inactive users to `/account-inactive`. `tenantFunctionMiddleware` and `validateJwtAndGetContext` enforce status checks.
-- ✅ **v0.4 — Insurance Claims:** Full data-layer contracts, hooks, query-options, runtime integration, 6 server functions (list, get, create, update, updateStatus, uploadDocument), UI components (ClaimsTable, ClaimStatusBadge, CreateClaimSheet, ClaimDetailSheet, ClaimFilters), route integration in billing page with "Claims" tab.
-- ✅ **v0.4 — Lab/Radiology:** `LabResultsTab` with grouped orders, `NewLabOrderDialog` for creating lab orders, integrated into `PatientWorkspace` (tab + quick actions + command palette). Fixed `getOrderResults` runtime bug and added `getLabOrderResultsServerFn` with direct Supabase query.
-- ✅ **v0.4 — Cross-Hospital Referrals:** Fixed `ReferralListResponseSchema` to use `ReferralDetailSchema`, added `ReferralDetailSheet`, integrated `CreateReferralModal` into `PatientWorkspace`, updated `ReferralsPanel` to show names instead of IDs.
-- ✅ **v0.4 — Component Tests:** 6 new test files covering ClaimsTable (4 tests), LabResultsTab (3 tests), NewLabOrderDialog (3 tests), ReferralsPanel (3 tests), CreateReferralModal (3 tests), ReferralDetailSheet (4 tests). All 20 tests passing.
-- ✅ **v0.5 — OpenFGA Model Expansion:** Expanded from 3 types → 24 types covering all domain actions. Generated valid `model.json`. Committed.
-- ✅ **v0.5 — Test Hardening:** Vitest sharding config (`VITEST_SHARD`/`VITEST_SHARD_TOTAL`), backend test script (`scripts/test-backend.sh`), CI error message fix.
-- ✅ **v0.5 — Tuple Sync Expansion:** `sync-tuples.mjs` now generates tenant relation tuples for all 20 domain-scoped types (billing, staff, document, etc.).
-- ✅ **v0.5 — Canary Tenant Enforcement:** `OPENFGA_ENFORCE_CANARY_TENANTS` env var forces enforce mode for specific tenants regardless of global mode. 2 new tests. Expanded `DEFAULT_ENFORCE_ROUTES` with `/ai-insights`, `/ai-assistant`, `/referrals`, `/statistics`, `/voice`, `/engagement/`.
-- ✅ **v0.5 — Shadow→Enforce Transition Script:** `scripts/openfga/transition-mode.mjs` validates OpenFGA health, model publishing, tuple sync drift, and outputs safe kubectl patch commands.
-- ✅ **v0.5 — Mobile EAS Build Workflow:** `.github/workflows/eas-build.yaml` with change detection, manual dispatch, and graceful skip when `EXPO_TOKEN` unavailable. Store submission checklist created.
-- ✅ **v0.5 — OpenFGA Model Transformer:** `scripts/openfga/transform-model.mjs` replaces Go temp script with official `@openfga/syntax-transformer`. Generates clean UTF-8 `model.json` with normalization. `--check` flag for CI gating.
-- ✅ **v0.5 — CI Test Sharding:** Web-vite tests split into 4 parallel shards via `VITEST_SHARD`/`VITEST_SHARD_TOTAL`. New `test-web-vite` CI job with matrix strategy. `test:changed` script for local fast feedback.
-- ✅ **v0.5 — Playwright E2E Critical Paths:** 6 new spec files (appointment booking, patient registration, bed management, billing/payments, role-based access, break-glass security). Multi-role fixtures with auto-skip on missing test users.
-- ✅ **v0.5 — Backend Test Hardening:** Billing claims + read-path tests, appointment tenant isolation, inpatient safety tests, missing-tenant validation across all 4 packages.
-- ✅ **v0.5 — Auth Test Fixes:** Fixed JWT `kid` header and `TokenService` middleware initialization in `api_test.go` and `service_test.go`. All 21 backend packages now green.
-
-### Active / Blockers
-- ⏸️ **ABDM callback verification:** Needs sandbox credentials.
-- 🔄 **OpenFGA enforce:** Shadow mode active. Canary tenant enforcement implemented. Transition script (`scripts/openfga/transition-mode.mjs`) ready. Model transformer (`scripts/openfga/transform-model.mjs`) ensures `model.json` stays in sync with DSL. Blocked on operator review of shadow logs and runtime env var rollout before flipping to enforce.
-- ⏸️ **Mobile EAS store submit:** EAS build workflow and store submission checklist ready. Blocked on Apple Developer / Google Play accounts.
-- ⏸️ **LiveKit production:** Pending DNS + node firewall + secrets. Observability namespace mismatch RESOLVED.
-- ⏸️ **ABDM sandbox verification:** Backend callback HMAC+ECDSA verification fully tested. Blocked on sandbox credentials.
+### Recently Shipped (v0.5)
+- OpenFGA model expanded to 24 types with canary tenant enforcement
+- CI test sharding (4 shards), Playwright E2E critical paths (12 specs)
+- Backend test hardening: 72 `*_test.go` files across 21 packages, all green
+- Mobile EAS build workflow + store submission prep
+- Shadow→enforce transition script and model transformer (`@openfga/syntax-transformer`)
 
 ### Test Status
-- **Web unit:** 82 Vitest files, ~379 tests (all passing via 4-shard CI)
+- **Web unit:** 82 Vitest files, ~379 tests (4-shard CI)
 - **Root tests:** 6 files, 57 tests
-- **Web e2e:** 12 Playwright spec files covering auth, patients, schedule, billing, facilities, staff roles, security, a11y, tenant isolation
-- **Backend Go:** 72 `*_test.go` files across 21 packages, all passing (`encore test ./...`)
+- **Web e2e:** 12 Playwright spec files
+- **Backend Go:** 72 `*_test.go` files across 21 packages, all passing
 - **Mobile Patient:** 8 test files
 - **Mobile Staff:** 10 test files
 - **Shared / Packages:** 29 test files
@@ -348,8 +312,6 @@ GSD START. Use this repo's local .claude GSD files plus the upstream GSD repo as
 | Agent architecture | `docs/architecture/agents/` |
 | Voice operations | `docs/operations/voice/` |
 | ABDM operations | `docs/operations/abdm/` |
-| Project roadmap | `.planning/ROADMAP.md` |
-| Current state | `.planning/STATE.md` |
 
 ---
 
