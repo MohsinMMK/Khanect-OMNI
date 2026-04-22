@@ -107,21 +107,13 @@ export async function logAuthorizationDecision(
     const isEnforceDeny =
       decision.mode === "enforce" && !decision.allowed && decision.source === "openfga";
 
-    // In development: log to console
-    if (process.env.NODE_ENV === "development") {
+    // Only log in development — never leak authorization tuples to production console
+    if (import.meta.env.DEV) {
       if (isShadowDeny || isEnforceDeny) {
         console.warn("[OpenFGA]", JSON.stringify(entry));
       } else {
         console.log("[OpenFGA]", JSON.stringify(entry));
       }
-      return;
-    }
-
-    // In production: structured log for aggregation
-    if (isShadowDeny || isEnforceDeny) {
-      console.warn(JSON.stringify({ type: "openfga_authorization", ...entry }));
-    } else {
-      console.log(JSON.stringify({ type: "openfga_authorization", ...entry }));
     }
   } catch (err) {
     // Logging must never affect authorization decisions

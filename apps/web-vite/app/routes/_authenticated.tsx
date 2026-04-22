@@ -22,13 +22,13 @@ function AuthLoading() {
 
 export const Route = createFileRoute("/_authenticated")({
   beforeLoad: async (): Promise<AuthenticatedRouteContext> => {
-    console.log("[auth] _authenticated beforeLoad starting...");
+    if (import.meta.env.DEV) console.log("[auth] _authenticated beforeLoad starting...");
 
     let session: TenantSession | null = null;
 
     try {
       session = await getBrowserTenantSession();
-      console.log("[auth] _authenticated session result:", {
+      if (import.meta.env.DEV) console.log("[auth] _authenticated session result:", {
         hasSession: !!session,
         userId: session?.userId,
         tenantId: session?.tenantId,
@@ -40,18 +40,18 @@ export const Route = createFileRoute("/_authenticated")({
 
     // Strict null check - must have valid session with all required fields
     if (!session || !session.userId || !session.tenantId) {
-      console.log("[auth] _authenticated No valid session, redirecting to login");
+      if (import.meta.env.DEV) console.log("[auth] _authenticated No valid session, redirecting to login");
       throw redirect({ to: "/login" });
     }
 
     // Check for revoked/suspended/inactive accounts
     const blockedStatuses = ["revoked", "suspended", "inactive"];
     if (session.profile?.status && blockedStatuses.includes(session.profile.status)) {
-      console.log("[auth] _authenticated Account inactive, redirecting:", session.profile.status);
+      if (import.meta.env.DEV) console.log("[auth] _authenticated Account inactive, redirecting:", session.profile.status);
       throw redirect({ to: "/account-inactive", search: { reason: session.profile.status } });
     }
 
-    console.log("[auth] _authenticated Session valid, allowing access");
+    if (import.meta.env.DEV) console.log("[auth] _authenticated Session valid, allowing access");
     return { session };
   },
   pendingComponent: AuthLoading,

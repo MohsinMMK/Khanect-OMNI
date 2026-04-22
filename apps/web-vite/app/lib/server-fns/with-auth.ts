@@ -22,7 +22,9 @@ export async function withAuth<TFn extends (input: any, options?: any) => Promis
   } = await supabase.auth.getSession();
 
   if (!session?.access_token) {
-    throw new Error("No active session - please log in");
+    const error = new Error("No active session - please log in");
+    (error as Error & { statusCode: number }).statusCode = 401;
+    throw error;
   }
 
   return (input: Parameters<TFn>[0]) => {
@@ -49,7 +51,9 @@ export async function callWithAuth<TFn extends (input: any, options?: any) => Pr
   } = await supabase.auth.getSession();
 
   if (!session?.access_token) {
-    throw new Error("No active session - please log in");
+    const error = new Error("No active session - please log in");
+    (error as Error & { statusCode: number }).statusCode = 401;
+    throw error;
   }
 
   return serverFn(input, {

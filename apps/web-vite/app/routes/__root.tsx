@@ -71,7 +71,9 @@ export const Route = createRootRouteWithContext<RouterAppContext>()({
               } else if (window.matchMedia('(prefers-color-scheme: dark)').matches) {
                 document.documentElement.classList.add('dark');
               }
-            } catch (e) {}
+            } catch (e) {
+              console.error("[theme] Failed to parse stored theme:", e);
+            }
           })();
         `,
       },

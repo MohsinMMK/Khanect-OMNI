@@ -124,14 +124,14 @@ export const tenantFunctionMiddleware = createMiddleware({ type: "function" }).s
 
     // Try 2: JWT from Authorization header (for Supabase client-side auth)
     const authHeader = getRequestHeader("authorization");
-    console.log("[tenant-context] Auth header present:", !!authHeader);
+    if (import.meta.env.DEV) console.log("[tenant-context] Auth header present:", !!authHeader);
     if (authHeader?.startsWith("Bearer ")) {
       const jwtToken = authHeader.substring(7);
-      console.log("[tenant-context] JWT token received, length:", jwtToken.length);
+      if (import.meta.env.DEV) console.log("[tenant-context] JWT token received, length:", jwtToken.length);
       const { ctx: tenantCtx, reason } = await validateJwtAndGetContext(jwtToken);
 
       if (tenantCtx) {
-        console.log("[tenant-context] JWT validation success");
+        if (import.meta.env.DEV) console.log("[tenant-context] JWT validation success");
         return next({ context: tenantCtx });
       }
       if (reason === "Access denied: account inactive") {
@@ -139,7 +139,7 @@ export const tenantFunctionMiddleware = createMiddleware({ type: "function" }).s
         (error as Error & { statusCode: number }).statusCode = 403;
         throw error;
       }
-      console.log("[tenant-context] JWT validation failed:", reason);
+      if (import.meta.env.DEV) console.log("[tenant-context] JWT validation failed:", reason);
     }
 
     // Neither worked - unauthorized

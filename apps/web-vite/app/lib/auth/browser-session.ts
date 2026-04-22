@@ -24,15 +24,16 @@ interface TenantRow {
  * fn transport is not available or may return HTML instead of JSON.
  */
 export async function getBrowserTenantSession(): Promise<TenantSession | null> {
-  console.log("[auth] Starting getBrowserTenantSession...");
+  const devLog = (...args: unknown[]) => { if (import.meta.env.DEV) console.log(...args); };
+  devLog("[auth] Starting getBrowserTenantSession...");
 
   if (typeof window === "undefined") {
-    console.log("[auth] SSR detected, returning null");
+    devLog("[auth] SSR detected, returning null");
     return null;
   }
 
   try {
-    console.log("[auth] Creating Supabase browser client...");
+    devLog("[auth] Creating Supabase browser client...");
     const supabase = createSupabaseBrowserClient();
     const {
       data: { session },
@@ -45,18 +46,18 @@ export async function getBrowserTenantSession(): Promise<TenantSession | null> {
     }
 
     if (!session?.access_token) {
-      console.log("[auth] No persisted session found (no access_token)");
+      devLog("[auth] No persisted session found (no access_token)");
       return null;
     }
 
     const user = session.user;
 
     if (!user) {
-      console.log("[auth] No authenticated user in session");
+      devLog("[auth] No authenticated user in session");
       return null;
     }
 
-    console.log("[auth] User found:", user.id);
+    devLog("[auth] User found:", user.id);
 
     const { data: profileData, error: profileError } = await supabase
       .from("profiles")
@@ -70,7 +71,7 @@ export async function getBrowserTenantSession(): Promise<TenantSession | null> {
     }
 
     const profile = profileData as ProfileRow;
-    console.log("[auth] Profile found:", { tenant_id: profile.tenant_id, role: profile.role, status: profile.status });
+    devLog("[auth] Profile found:", { tenant_id: profile.tenant_id, role: profile.role, status: profile.status });
 
     const blockedStatuses = ["revoked", "suspended", "inactive"];
     if (profile.status && blockedStatuses.includes(profile.status)) {
@@ -94,7 +95,7 @@ export async function getBrowserTenantSession(): Promise<TenantSession | null> {
       return null;
     }
 
-    console.log("[auth] Tenant found:", (tenantData as TenantRow).id);
+    devLog("[auth] Tenant found:", (tenantData as TenantRow).id);
 
     const tenant = tenantData as TenantRow;
     const effectiveRole = resolveEffectiveRole({ role: profile.role }) ?? profile.role ?? "staff";
@@ -116,7 +117,7 @@ export async function getBrowserTenantSession(): Promise<TenantSession | null> {
       },
     };
 
-    console.log("[auth] Session built successfully:", {
+    devLog("[auth] Session built successfully:", {
       userId: tenantSession.userId,
       tenantId: tenantSession.tenantId,
       role: tenantSession.profile.role,
