@@ -1,0 +1,38 @@
+﻿
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  annotations:
+    kubectl.kubernetes.io/last-applied-configuration: |
+      {"apiVersion":"networking.k8s.io/v1","kind":"NetworkPolicy","metadata":{"annotations":{},"label
+s":{"policy.khanect.omni/hipaa":"true","policy.khanect.omni/source":"voice","policy.khanect.omni/type
+":"allow"},"name":"allow-voice-access","namespace":"data"},"spec":{"ingress":[{"from":[{"namespaceSel
+ector":{"matchLabels":{"kubernetes.io/metadata.name":"voice"}}}],"ports":[{"port":6379,"protocol":"TC
+P"}]},{"from":[{"ipBlock":{"cidr":"10.10.0.0/24"}}],"ports":[{"port":6379,"protocol":"TCP"}]}],"podSe
+lector":{},"policyTypes":["Ingress"]}}
+  labels:
+    policy.khanect.omni/hipaa: "true"
+    policy.khanect.omni/source: voice
+    policy.khanect.omni/type: allow
+  name: allow-voice-access
+  namespace: data
+spec:
+  ingress:
+  - from:
+    - namespaceSelector:
+        matchLabels:
+          kubernetes.io/metadata.name: voice
+    ports:
+    - port: 6379
+      protocol: TCP
+  - from:
+    - ipBlock:
+        cidr: 10.10.0.0/24
+    ports:
+    - port: 6379
+      protocol: TCP
+  podSelector: {}
+  policyTypes:
+  - Ingress
+
+
