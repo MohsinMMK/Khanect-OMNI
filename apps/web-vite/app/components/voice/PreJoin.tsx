@@ -10,7 +10,7 @@ export function PreJoin({ onSubmit, onError }: PreJoinProps) {
   return (
     <div className="flex flex-col items-center justify-center p-8">
       <h2 className="text-xl font-semibold mb-4">Start Voice Call</h2>
-      <p className="text-gray-600 mb-6">
+      <p className="text-muted-foreground mb-6">
         Connect with our AI assistant for help with appointments, prescriptions, and more.
       </p>
       <LiveKitPreJoin

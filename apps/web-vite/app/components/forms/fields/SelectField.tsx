@@ -1,5 +1,12 @@
 import { useFieldContext } from "../form-hook";
 import { Field, FieldLabel, FieldError } from "../field";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@khanect/ui";
 
 interface Props {
   label: string;
@@ -9,27 +16,27 @@ interface Props {
 
 export function SelectField({ label, options, placeholder }: Props) {
   const field = useFieldContext<string>();
+  const isInvalid = field.state.meta.isTouched && field.state.meta.errors.length > 0;
+
   return (
-    <Field
-      data-invalid={
-        field.state.meta.isTouched && field.state.meta.errors.length > 0 ? true : undefined
-      }
-    >
+    <Field data-invalid={isInvalid ? true : undefined}>
       <FieldLabel>{label}</FieldLabel>
-      <select
+      <Select
         value={field.state.value}
-        onChange={(e) => field.handleChange(e.target.value)}
-        onBlur={field.handleBlur}
-        className="flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
+        onValueChange={(value) => value && field.handleChange(value)}
       >
-        {placeholder && <option value="">{placeholder}</option>}
-        {options.map((opt) => (
-          <option key={opt.value} value={opt.value}>
-            {opt.label}
-          </option>
-        ))}
-      </select>
-      {field.state.meta.isTouched && field.state.meta.errors.length > 0 && (
+        <SelectTrigger aria-invalid={isInvalid} onBlur={field.handleBlur} className="w-full">
+          <SelectValue placeholder={placeholder} />
+        </SelectTrigger>
+        <SelectContent>
+          {options.map((opt) => (
+            <SelectItem key={opt.value} value={opt.value}>
+              {opt.label}
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
+      {isInvalid && (
         <FieldError errors={field.state.meta.errors.map((e) => ({ message: String(e) }))} />
       )}
     </Field>

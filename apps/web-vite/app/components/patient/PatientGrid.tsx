@@ -1,5 +1,7 @@
 import { PatientCard } from "./PatientCard";
 import type { PatientWithUI } from "./types";
+import { Empty, EmptyHeader, EmptyMedia, EmptyTitle, EmptyDescription } from "@khanect/ui";
+import { Users } from "@phosphor-icons/react";
 
 interface PatientGridProps {
   patients: PatientWithUI[];
@@ -20,14 +22,17 @@ export function PatientGrid({
 }: PatientGridProps) {
   if (patients.length === 0) {
     return (
-      <div className="flex min-h-[300px] flex-col items-center justify-center rounded-lg border border-dashed">
-        <div className="text-center">
-          <p className="text-lg font-medium">No patients found</p>
-          <p className="text-sm text-muted-foreground">
+      <Empty className="min-h-[300px]">
+        <EmptyHeader>
+          <EmptyMedia variant="icon">
+            <Users />
+          </EmptyMedia>
+          <EmptyTitle>No patients found</EmptyTitle>
+          <EmptyDescription>
             Try adjusting your filters or add a new patient
-          </p>
-        </div>
-      </div>
+          </EmptyDescription>
+        </EmptyHeader>
+      </Empty>
     );
   }
 

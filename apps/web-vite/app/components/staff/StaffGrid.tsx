@@ -1,5 +1,7 @@
 import { StaffCard } from "./StaffCard";
 import type { StaffMember } from "@khanect/data-layer";
+import { Empty, EmptyHeader, EmptyMedia, EmptyTitle, EmptyDescription } from "@khanect/ui";
+import { UsersThree } from "@phosphor-icons/react";
 
 interface StaffGridProps {
   staff: StaffMember[];
@@ -12,14 +14,17 @@ interface StaffGridProps {
 export function StaffGrid({ staff, onEdit, onDelete, onEmail, onView }: StaffGridProps) {
   if (staff.length === 0) {
     return (
-      <div className="flex min-h-[300px] flex-col items-center justify-center rounded-lg border border-dashed">
-        <div className="text-center">
-          <p className="text-lg font-medium">No staff members found</p>
-          <p className="text-sm text-muted-foreground">
+      <Empty className="min-h-[300px]">
+        <EmptyHeader>
+          <EmptyMedia variant="icon">
+            <UsersThree />
+          </EmptyMedia>
+          <EmptyTitle>No staff members found</EmptyTitle>
+          <EmptyDescription>
             Try adjusting your filters or add new staff
-          </p>
-        </div>
-      </div>
+          </EmptyDescription>
+        </EmptyHeader>
+      </Empty>
     );
   }
 
