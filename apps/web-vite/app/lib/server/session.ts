@@ -1,18 +1,17 @@
 /**
- * Stub session helper for server-side data fetchers.
+ * Session helper — client-safe re-export.
  *
- * TODO: Replace with real session resolution once the auth layer is fully
- * wired into the Encore API client. This stub unblocks the build for
- * Phase 08-10 network/referral/analytics/lab data wrappers.
+ * The real implementation lives in session.server.ts (server-only).
+ * This file exports the type for convenience and a client-safe no-op.
  */
 
-export interface TenantSessionStub {
-  token?: string;
-  tenantId?: string;
-}
+import type { TenantSession } from "./session.server";
+export type { TenantSession };
 
-export function getTenantSession(): TenantSessionStub | null {
-  // Stub: returns empty session. Real implementation should read
-  // from TanStack Start app session or request cookies.
+/**
+ * Client-safe stub — returns null immediately.
+ * The server implementation is in session.server.ts.
+ */
+export async function getTenantSession(): Promise<TenantSession | null> {
   return null;
 }

@@ -2,12 +2,12 @@
  * Network analytics API calls — thin wrappers around the backend Encore APIs.
  */
 
-import { getTenantSession } from "./session";
+import { getTenantSession } from "./session.server";
 
 const BASE = import.meta.env.VITE_ENCORE_BASE_URL ?? "http://localhost:9400";
 
-function apiHeaders() {
-  const session = getTenantSession();
+async function apiHeaders() {
+  const session = await getTenantSession();
   const headers: Record<string, string> = { "Content-Type": "application/json" };
   if (session?.token) headers["Authorization"] = `Bearer ${session.token}`;
   if (session?.tenantId) headers["X-Tenant-ID"] = session.tenantId;
@@ -17,7 +17,7 @@ function apiHeaders() {
 async function safeFetch<T>(url: string, init?: RequestInit): Promise<T> {
   const res = await fetch(`${BASE}${url}`, {
     ...init,
-    headers: { ...apiHeaders(), ...init?.headers },
+    headers: { ...(await apiHeaders()), ...init?.headers },
   });
   if (!res.ok) {
     const text = await res.text().catch(() => "");

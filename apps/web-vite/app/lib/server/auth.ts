@@ -1,8 +1,7 @@
 /**
- * Stub auth helper for server-side data fetchers.
+ * Server-side auth helper for data fetchers.
  *
- * Re-exports getTenantSession from session.ts until a dedicated auth
- * module is implemented for the Encore API client.
+ * Re-exports getTenantSession for Encore API client authentication.
  */
 
-export { getTenantSession } from "./session";
+export { getTenantSession } from "./session.server";

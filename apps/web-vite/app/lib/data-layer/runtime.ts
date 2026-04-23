@@ -126,10 +126,10 @@ import {
   listNetworkHospitalsServerFn,
 } from "../server-fns/referrals";
 import {
-  getNetworkOccupancy,
-  getNetworkRevenue,
-  getNetworkSatisfaction,
-} from "../server/network-data";
+  getNetworkOccupancyServerFn,
+  getNetworkRevenueServerFn,
+  getNetworkSatisfactionServerFn,
+} from "../server-fns/network";
 import {
   getPatientConsentsServerFn,
   getAuditLogsServerFn,
@@ -521,13 +521,13 @@ export function createWebRuntime(): DataLayerRuntime {
         return listNetworkHospitalsServerFn();
       },
       async getOccupancy() {
-        return getNetworkOccupancy();
+        return getNetworkOccupancyServerFn();
       },
       async getRevenue() {
-        return getNetworkRevenue();
+        return getNetworkRevenueServerFn();
       },
       async getSatisfaction() {
-        return getNetworkSatisfaction();
+        return getNetworkSatisfactionServerFn();
       },
     },
     engagement: {

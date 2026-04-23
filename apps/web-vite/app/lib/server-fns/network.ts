@@ -1,7 +1,8 @@
 /**
- * Network analytics TanStack Query options using server functions.
+ * Network analytics server functions and TanStack Query options.
  */
 
+import { createServerFn } from "@tanstack/react-start";
 import { queryOptions } from "@tanstack/react-query";
 import {
   getNetworkOccupancy,
@@ -17,23 +18,35 @@ export const networkKeys = {
   satisfaction: [...networkAll, "satisfaction"] as const,
 };
 
+export const getNetworkOccupancyServerFn = createServerFn({ method: "GET" }).handler(
+  async () => getNetworkOccupancy(),
+);
+
+export const getNetworkRevenueServerFn = createServerFn({ method: "GET" }).handler(
+  async () => getNetworkRevenue(),
+);
+
+export const getNetworkSatisfactionServerFn = createServerFn({ method: "GET" }).handler(
+  async () => getNetworkSatisfaction(),
+);
+
 export function networkOccupancyQueryOptions() {
   return queryOptions({
     queryKey: networkKeys.occupancy,
-    queryFn: () => getNetworkOccupancy(),
+    queryFn: () => getNetworkOccupancyServerFn(),
   });
 }
 
 export function networkRevenueQueryOptions() {
   return queryOptions({
     queryKey: networkKeys.revenue,
-    queryFn: () => getNetworkRevenue(),
+    queryFn: () => getNetworkRevenueServerFn(),
   });
 }
 
 export function networkSatisfactionQueryOptions() {
   return queryOptions({
     queryKey: networkKeys.satisfaction,
-    queryFn: () => getNetworkSatisfaction(),
+    queryFn: () => getNetworkSatisfactionServerFn(),
   });
 }
