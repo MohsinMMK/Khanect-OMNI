@@ -1,6 +1,6 @@
 import { Outlet, useRouterState } from "@tanstack/react-router";
-import { cn } from "@khanect/ui";
-import { SidebarProvider, SidebarInset, useSidebar } from "@khanect/ui";
+import { cn } from "@khanect/ui/lib/utils";
+import { SidebarProvider, SidebarInset, useSidebar } from "@khanect/ui/components/sidebar";
 import { List } from "@/components/icons/phosphor";
 import { AdminSidebar } from "./AdminSidebar";
 import { ProviderSidebar } from "./ProviderSidebar";

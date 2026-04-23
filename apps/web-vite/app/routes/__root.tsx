@@ -16,7 +16,6 @@ const TanStackRouterDevtools = import.meta.env.DEV
       })),
     )
   : () => null;
-import { createDataLayerQueryClient } from "@khanect/data-layer";
 import { RootErrorComponent, NotFoundComponent } from "../components/shell/error-components";
 import { ErrorBoundary, observeWebVitals } from "../lib/observability";
 import { getRuntimeConfig, RuntimeConfig } from "../lib/config/runtime";
@@ -26,15 +25,12 @@ import {
 } from "../lib/config/route-access";
 import { Alert, AlertDescription, AlertTitle } from "@khanect/ui";
 import { ThemeProvider } from "../lib/theme";
+import { queryClient } from "../lib/query-client";
 
 // Initialize performance monitoring
 if (typeof window !== "undefined") {
   observeWebVitals();
 }
-
-// Singleton QueryClient shared across the entire web-vite surface.
-// createDataLayerQueryClient() applies project-standard staleTime and gcTime.
-export const queryClient = createDataLayerQueryClient();
 
 export interface RouterAppContext {
   queryClient: typeof queryClient;

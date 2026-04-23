@@ -1,6 +1,6 @@
 import { createRouter as createTanStackRouter } from "@tanstack/react-router";
 import { routeTree } from "./routeTree.gen";
-import { queryClient } from "./routes/__root";
+import { queryClient } from "./lib/query-client";
 
 export function getRouter() {
   return createTanStackRouter({
