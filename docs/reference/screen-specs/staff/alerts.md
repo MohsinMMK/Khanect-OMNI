@@ -13,7 +13,8 @@ Critical notifications for clinical staff. Shows alerts by severity with quick a
 
 ## Composition
 
-- Header with title "Alerts" and subtitle "Critical notifications"
+- Header with title "Alerts" and `ScanHeaderIcon`
+- Subtitle "Critical notifications"
 - Alert list (FlatList)
 
 ## Alert Card
@@ -29,7 +30,9 @@ Critical notifications for clinical staff. Shows alerts by severity with quick a
 - `expo-router` - Navigation (`useRouter`)
 - `react-native` - FlatList, RefreshControl
 - `react-native-safe-area-context` - SafeAreaView
-- `../../lib/api` - `fetchAlerts`, `Alert`
+- `@khanect/data-layer` - `useAlertsListQuery`, `MobileAlert`
+- `../../lib/data-layer/runtime` - `createMobileStaffRuntime`
+- `../../components/ScanHeaderIcon` - header scan action
 
 ## Severity Colors
 
@@ -46,6 +49,7 @@ Critical notifications for clinical staff. Shows alerts by severity with quick a
 - Alert tap navigates based on `entityType`:
   - `entityType === 'patient'` → `/patient/{entityId}`
   - Others: no action (currently)
+- Scan access via `ScanHeaderIcon` in header
 
 ## Platform Considerations
 
@@ -59,6 +63,7 @@ Critical notifications for clinical staff. Shows alerts by severity with quick a
 - Shows empty state "No alerts"
 - Dual badge layout for severity + type
 - Cards have colored border matching severity
+- Wrapped in `Suspense` with loading fallback
 
 ## Related Docs
 

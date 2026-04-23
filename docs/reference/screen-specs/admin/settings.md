@@ -3,7 +3,7 @@
 - Route: `/settings`
 - Route group: `_authenticated/_admin`
 - Route file: `apps/web-vite/app/routes/_authenticated._admin.settings.tsx`
-- Primary component: `SettingsPage`
+- Primary component: Inline `SettingsPage`
 - Layout shell: `AdminSidebar`
 
 ## Purpose
@@ -12,42 +12,52 @@ Shared settings workspace for profile, appearance, and account preferences. Admi
 
 ## Composition
 
-### Settings Cards
+### Settings Page Structure
 
-The settings page displays multiple cards in a vertical stack (`max-w-2xl`):
+The settings page displays a left sidebar navigation and right content area:
+
+**Left Sidebar Navigation** (`w-64`)
+- Account, General, Appearance, Notifications, Reminders, Integrations, Upgrade to Pro
+- Active state highlighting with `bg-muted`
+
+**Right Content** (`max-w-2xl`)
 
 #### 1. Account Settings Card
 - Full name field (via `useAppForm` + `AppField`)
 - Save changes button with loading state
 - Error alert (destructive variant)
 - Success confirmation alert
-- Loading skeleton state
 
-#### 2. Appearance Card
+#### 2. Appearance Settings Card
 
-**Dark Mode Toggle**
-- `Switch` component from `@khanect/ui`
-- Sun/Moon icons indicate current mode
-- System preference detection on first load
-- Persists to localStorage (`khanect-theme` key)
-- Listens for OS theme changes (when no manual preference set)
+**Theme Selector**
+- Light, Dark, System theme cards with visual previews
+- Instant application via `useTheme`
 
 **Accent Color Selector**
-- Custom button group with `role="radiogroup"` (3 options: Emerald, Sky, Teal)
+- 4 color options: Blue, Green, Purple, Orange
 - Visual preview circles using actual OKLCH color values
-- Selected state: `border-primary bg-primary/5 ring-1 ring-primary`
+- Selected state: `border-primary ring-2 ring-primary ring-offset-2`
 - Instant theme application via `data-theme` attribute
 - Persists to localStorage
+
+**Font Style Selector**
+- 3 options: Default (sans), Rounded, Serif
+- Visual preview with actual font rendering
+
+#### 3. Placeholder Sections
+- General, Notifications, Reminders, Integrations, Upgrade to Pro — all show "Coming Soon" placeholder cards
 
 ## Key Dependencies
 
 | File | Purpose |
 |------|---------|
-| `apps/web-vite/app/routes/_authenticated._admin.settings.tsx` | Settings page component |
+| `apps/web-vite/app/routes/_authenticated._admin.settings.tsx` | Inline `SettingsPage`, `AccountSettings`, `AppearanceSettings`, `PlaceholderSettings`, `ThemeCard` |
 | `apps/web-vite/app/lib/theme/theme-provider.tsx` | Theme context with `useTheme` hook |
 | `apps/web-vite/app/lib/theme/index.ts` | Barrel exports |
-| `apps/web-vite/app/components/forms/form-hook.tsx` | `useAppForm` hook |
+| `apps/web-vite/app/components/forms/form-hook.ts` | `useAppForm` hook |
 | `apps/web-vite/app/components/forms/field.tsx` | `FieldGroup` component |
+| `apps/web-vite/app/lib/server-fns/settings.ts` | `getProfileServerFn`, `updateProfileServerFn` |
 | `apps/web-vite/app/routes/__root.tsx` | ThemeProvider wrapper + hydration script |
 | `apps/web-vite/app/globals.css` | Theme CSS variables |
 | `packages/ui/src/styles/globals.css` | Shared theme CSS variables |
@@ -142,11 +152,13 @@ This prevents:
 
 ## Implementation Notes
 
+- **The settings page component is inline** in `_authenticated._admin.settings.tsx`
 - Settings is a shared feature reused by admin, provider, facilities, and fulfillment routes
 - Semantic color behavior owned by token contract in `globals.css`
 - Theme changes apply immediately without page reload
 - Color previews use inline styles with actual OKLCH values (not Tailwind classes)
 - Uses `"use client"` directive for client-only theme logic
+- `form-hook.ts` is `.ts`, not `.tsx`
 
 ## UI/UX Patterns (shadcn)
 

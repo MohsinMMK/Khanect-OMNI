@@ -2,25 +2,26 @@
 
 - Route: `/platform`
 - Route group: `_platform`
-- Wrapper file: `apps/web-vite/app/routes/_platform/platform/page.lazy.tsx`
-- Primary screen entry: `apps/web-vite/app/components/platform/pages/PlatformOverviewPage.tsx`
-- Layout shell: `PlatformLayout`
+- Route file: `apps/web-vite/app/routes/_platform.platform.lazy.tsx`
+- Primary component: inline `PlatformOverviewPage`
+- Layout shell: `PlatformShell`
 
 ## Purpose
 
-Top-level platform administration overview with hospital metrics and the hospitals table.
+Top-level platform administration overview with hospital metrics and a summary hospitals table.
 
-## Supporting Components
+## Composition
 
-- `apps/web-vite/app/components/platform/components/PlatformStatsCards.tsx`
-- `apps/web-vite/app/components/platform/components/HospitalTable.tsx`
-- `apps/web-vite/app/components/platform/components/CreateHospitalDialog.tsx`
-- `apps/web-vite/app/components/platform/hooks/useHospitals.ts`
+- 4 stat cards: Total Hospitals, Active Hospitals, Total Users, New This Month
+- `PlatformHospitalsTable variant="summary"` for preview
+- Quick Actions card with links to `/platform/hospitals` and `/platform/users`
+- System Status card
 
-## Implementation Notes
+## Key Dependencies
 
-- page content is fully feature-owned
-- data loading, error states, and refresh behavior live inside the feature page component
+- `apps/web-vite/app/components/tables/platform-hospitals-table.tsx` — `PlatformHospitalsTable`
+- `apps/web-vite/app/lib/server-fns/platform.ts` — `platformOverviewQueryOptions`
+- `apps/web-vite/app/components/shell/ContentSkeleton.tsx` — pending state
 
 ## Related Docs
 

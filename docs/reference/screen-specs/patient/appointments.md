@@ -35,9 +35,9 @@ Displays patient's appointment history with upcoming and past sections. Allows b
 
 - `expo-router` - Navigation
 - `date-fns` - Date formatting
-- `@phosphor-icons/react` - Icons (Plus, Calendar, Clock, CaretRight)
+- `phosphor-react-native` - Icons (Plus, Calendar, Clock, CaretRight)
 - `react-native-safe-area-context` - SafeAreaView
-- `../../lib/api` - `fetchScheduleEvents`, `ScheduleEvent`, `ScheduleEventStatus`
+- `@khanect/data-layer` - `useScheduleWindowQuery`, `useSetScheduleEventStatusMutation`, `ScheduleEvent`
 
 ## Status Colors
 
@@ -53,7 +53,7 @@ Displays patient's appointment history with upcoming and past sections. Allows b
 
 - Tab screen (part of main navigation)
 - FAB (+) → `/booking`
-- Appointment cards are tappable (no detail screen yet)
+- Appointment cards are tappable (triggers status confirmation mutation)
 
 ## Platform Considerations
 
@@ -67,6 +67,7 @@ Displays patient's appointment history with upcoming and past sections. Allows b
 - Sorted by date (upcoming ascending, past descending)
 - Uses `PAST_STATUSES` array to determine category
 - Date formatting uses `date-fns` with patterns: 'EEE, MMM d' and 'h:mm a'
+- Data fetched via `@khanect/data-layer` TanStack Query hooks with a mobile patient runtime
 
 ## Related Docs
 

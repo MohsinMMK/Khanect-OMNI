@@ -4,18 +4,18 @@
 - Route group: `_authenticated/_admin`
 - Route files:
   - `apps/web-vite/app/routes/_authenticated._admin.dashboard.tsx` (route definition + loader)
-  - `apps/web-vite/app/routes/_authenticated._admin.dashboard.lazy.tsx` (page component)
+  - `apps/web-vite/app/routes/_authenticated._admin.dashboard.lazy.tsx` (inline page component)
 - Primary screen entries:
-  - `apps/web-vite/app/components/dashboard/InpatientOverviewCard.tsx`
-  - `apps/web-vite/app/components/dashboard/DepartmentOccupancyCard.tsx`
-  - `apps/web-vite/app/components/dashboard/AverageWaitTimeCard.tsx`
-  - `apps/web-vite/app/components/dashboard/DepartmentRevenueCard.tsx`
+  - `apps/web-vite/app/components/dashboard/DashboardGrid.tsx`
+  - `apps/web-vite/app/components/dashboard/EditModeToolbar.tsx`
+  - `apps/web-vite/app/components/dashboard/WidgetPicker.tsx`
+  - `apps/web-vite/app/components/dashboard/widgets/registry.tsx`
 - Layout shell: `AdminSidebar` via `_authenticated._admin.tsx` layout route
 - Navigation source: `adminSidebarConfig` from `apps/web-vite/app/components/shell/admin-sidebar-config.ts`
 
 ## Purpose
 
-Primary admin landing surface for operational overview. Displays real-time hospital KPIs through four interactive dashboard cards and a summary stats row.
+Primary admin landing surface for operational overview. Displays real-time hospital KPIs through an editable widget grid system. Users can toggle edit mode to rearrange, add, or remove widgets.
 
 ## Composition
 
@@ -23,38 +23,40 @@ Primary admin landing surface for operational overview. Displays real-time hospi
 
 ```
 ┌─────────────────────────────────────────────────────────────┐
-│  Admin Dashboard                                            │
+│  Admin Dashboard                                    [Edit]  │
 │  Real-time hospital operations at a glance.                 │
 ├─────────────────────────────────────────────────────────────┤
-│  [Total Patients] [Total Staff] [Bed Availability]         │  ← Stats Row (3 simple cards)
-├─────────────────────────────────────────────────────────────┤
-│  ┌──────────────────┐  ┌──────────────────────────────┐    │
-│  │                  │  │                              │    │
-│  │  Department      │  │  Inpatient Trend            │    │
-│  │  Occupancy       │  │  (Bar chart w/ sort/filter) │    │
-│  │  (Gauge + list)  │  │                              │    │
-│  │                  │  ├──────────────────────────────┤    │
-│  │                  │  │  [Avg Wait Time] [Revenue]   │    │
-│  │                  │  │  (Area chart)   (Circles)    │    │
-│  └──────────────────┘  └──────────────────────────────┘    │
+│  ┌───────────────────────────────────────────────────────┐  │
+│  │                                                       │  │
+│  │  Editable Widget Grid (react-grid-layout)             │  │
+│  │  - Inpatient Trend (bar chart)                        │  │
+│  │  - Department Occupancy (gauge + list)                │  │
+│  │  - Avg Wait Time (area chart)                         │  │
+│  │  - Revenue by Dept (concentric circles)               │  │
+│  │  - Stats Row (bed availability)                       │  │
+│  │                                                       │  │
+│  └───────────────────────────────────────────────────────┘  │
 └─────────────────────────────────────────────────────────────┘
 ```
 
-### Dashboard Cards
+### Widget System
 
-| Card | Component | Visualization | Interactivity |
-|------|-----------|---------------|---------------|
+The dashboard uses a widget registry pattern. Widgets are defined in `apps/web-vite/app/components/dashboard/widgets/registry.tsx` and rendered through `DashboardGrid`.
+
+| Widget | Component | Visualization | Interactivity |
+|--------|-----------|---------------|---------------|
 | **Inpatient Trend** | `InpatientOverviewCard` | 12-month bar chart (Recharts) | Sort dropdown (month/value), Source filter, Click bar → detail sheet |
 | **Department Occupancy** | `DepartmentOccupancyCard` | Semi-circular gauge + department list | View filter dropdown (All/Critical/General/Pediatrics) |
 | **Avg. Wait Time** | `AverageWaitTimeCard` | Area chart with gradient fill | Period dropdown (This Week/Last Week/Last Month) |
 | **Revenue by Dept.** | `DepartmentRevenueCard` | Concentric circles (bubble chart) | Period dropdown (Month/Quarter/Year) |
+| **Stats Row** | `StatsRowWidget` | 3 simple metric cards | Static display |
 
-### Stats Row
+### Edit Mode
 
-Three simple metric cards above the main grid:
-- **Total Patients** - Fetched from `patientsListQueryOptions`, displays patient count
-- **Total Staff** - Fetched from `staffListQueryOptions`, displays staff count  
-- **Bed Availability** - Static display: "68 / 120"
+- `EditModeToolbar` provides toggle edit, reset layout, and open widget picker buttons
+- `WidgetPicker` is a dialog for adding/removing widgets from the grid
+- Layout changes are debounced (800ms) and persisted via `useDashboardLayout`
+- `DashboardGrid` uses `react-grid-layout` for draggable/resizable widgets
 
 ### Inpatient Trend Detail Sheet
 
@@ -74,14 +76,18 @@ Sheet specs:
 | File | Purpose |
 |------|---------|
 | `apps/web-vite/app/routes/_authenticated._admin.dashboard.tsx` | Route definition with SSR-disabled loader |
-| `apps/web-vite/app/routes/_authenticated._admin.dashboard.lazy.tsx` | Page component with data fetching and layout |
+| `apps/web-vite/app/routes/_authenticated._admin.dashboard.lazy.tsx` | Inline `DashboardPage` with widget state management |
+| `apps/web-vite/app/components/dashboard/DashboardGrid.tsx` | Grid layout container using react-grid-layout |
+| `apps/web-vite/app/components/dashboard/EditModeToolbar.tsx` | Edit mode toggle and layout controls |
+| `apps/web-vite/app/components/dashboard/WidgetPicker.tsx` | Widget add/remove dialog |
+| `apps/web-vite/app/components/dashboard/widgets/registry.tsx` | Widget definitions and mapping |
 | `apps/web-vite/app/components/dashboard/InpatientOverviewCard.tsx` | Bar chart card with sorting, filtering, and detail sheet |
 | `apps/web-vite/app/components/dashboard/DepartmentOccupancyCard.tsx` | Gauge visualization with department list |
 | `apps/web-vite/app/components/dashboard/AverageWaitTimeCard.tsx` | Area chart for wait time trends |
 | `apps/web-vite/app/components/dashboard/DepartmentRevenueCard.tsx` | Concentric circles revenue visualization |
+| `apps/web-vite/app/lib/dashboard/useDashboardLayout.ts` | Layout persistence hook |
 | `apps/web-vite/app/components/shell/AdminSidebar.tsx` | Layout shell component |
 | `apps/web-vite/app/components/shell/admin-sidebar-config.ts` | Navigation configuration |
-| `@khanect/data-layer` | TanStack Query hooks for patients/staff data |
 | `@khanect/ui` | shadcn/ui components (Card, Select, Sheet, ChartContainer) |
 | `recharts` | Charting library for data visualizations |
 
@@ -91,21 +97,16 @@ Sheet specs:
 
 Uses TanStack Router's file-based convention:
 - `_authenticated._admin.dashboard.tsx` → route definition
-- `_authenticated._admin.dashboard.lazy.tsx` → lazy-loaded component
+- `_authenticated._admin.dashboard.lazy.tsx` → lazy-loaded inline component
 - `_authenticated._admin.tsx` → parent layout (renders `AdminSidebar`)
 
-### Data Fetching Pattern
+### Data
 
-Dashboard uses client-side data fetching only (SSR disabled for auth-required data):
-
-```tsx
-const { data: patientsResult } = useQuery({
-  ...patientsListQueryOptions(webRuntime),
-  enabled: typeof window !== 'undefined', // Skip SSR
-});
-```
-
-This bypasses the VPS → Supabase connectivity issue during SSR.
+Dashboard currently uses static mock data defined inline in the lazy route file:
+- `PATIENT_DATA` - 12 months of inpatient counts
+- `DEPARTMENT_OCCUPANCY` - ICU, Emergency, Surgery, Pediatrics occupancy
+- `WAIT_TIME_DATA` - Wait times by period (this-week, last-week, last-month)
+- `DEPARTMENT_REVENUE` - Revenue breakdown by department
 
 ### Visual Design System
 

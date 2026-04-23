@@ -30,7 +30,7 @@ Patient profile and settings hub. Displays user info and provides access to bill
 ## Key Dependencies
 
 - `expo-router` - Navigation
-- `@phosphor-icons/react` - Icons (User, Bell, Shield, HelpCircle, SignOut, CaretRight, Fingerprint, CreditCard, FileCheck)
+- `phosphor-react-native` - Icons (User, Bell, Shield, Question, SignOut, CaretRight, Fingerprint, CreditCard, SealCheck)
 - `react-native-safe-area-context` - SafeAreaView
 - `../../stores/authStore` - User data, signOut
 

@@ -2,8 +2,8 @@
 
 - Route: `/`
 - Route group: public (no auth required)
-- Wrapper file: `apps/web-vite/app/routes/index.tsx`
-- Primary component: `LandingPage` (inline in route file)
+- Wrapper file: `apps/web-vite/app/routes/index.tsx` (route stub)
+- Primary component: `LandingPage` (in `apps/web-vite/app/routes/index.lazy.tsx`)
 - Supporting components:
   - `apps/web-vite/app/components/persona-card.tsx` — `PersonaCard`
   - `ComplianceCard` (inline helper in route file)

@@ -1,30 +1,32 @@
 # Facilities Screens
 
-Verified against `apps/web-vite/app/app/(facilities)` and the shared facilities shell.
+Verified against `apps/web-vite/app/routes/_authenticated._facilities.*`.
 
 ## Persona Scope
 
-- route group: `(facilities)`
-- layout file: `apps/web-vite/app/app/(facilities)/layout.tsx`
-- shell: `UniversalLayout persona="facilities"`
-- sidebar config: `facilitiesSidebarConfig`
+- route group: `_authenticated._facilities`
+- layout file: `apps/web-vite/app/routes/_authenticated._facilities.tsx`
+- shell: `AppShell persona="facilities"`
+- sidebar: `FacilitiesSidebar` (from `components/shell/FacilitiesSidebar.tsx`)
 - right drawer: not rendered for the facilities persona
 
 ## Route Inventory
 
-| Route | Wrapper file | Primary screen entry | Owning feature | Doc status |
+| Route | Lazy route file | Primary screen entry | Page type | Doc status |
 | --- | --- | --- | --- | --- |
-| `/facilities` | `apps/web-vite/app/app/(facilities)/facilities/page.tsx` | inline route composition with `JobStream` and `PriorityAlert` | facilities | documented |
-| `/facilities/schedule` | `apps/web-vite/app/app/(facilities)/facilities/schedule/page.tsx` | `apps/web-vite/app/features/schedule/pages/SchedulePageContent.tsx` | schedule | documented |
-| `/facilities/map` | `apps/web-vite/app/app/(facilities)/facilities/map/page.tsx` | inline placeholder map screen | facilities | documented |
-| `/facilities/history` | `apps/web-vite/app/app/(facilities)/facilities/history/page.tsx` | inline mock history table | facilities | documented |
-| `/facilities/alerts` | `apps/web-vite/app/app/(facilities)/facilities/alerts/page.tsx` | inline alert list using `PriorityAlert` | facilities | documented |
-| `/facilities/settings` | `apps/web-vite/app/app/(facilities)/facilities/settings/page.tsx` | `apps/web-vite/app/features/settings/pages/SettingsPageContent.tsx` | settings | documented |
+| `/facilities` | `_authenticated._facilities.facilities.lazy.tsx` | inline `FacilitiesJobsPage` | inline | documented |
+| `/facilities/schedule` | `_authenticated._facilities.facilities.schedule.lazy.tsx` | inline `FacilitiesSchedulePage` | inline | documented |
+| `/facilities/map` | `_authenticated._facilities.facilities.map.lazy.tsx` | inline `FacilitiesMapPage` (placeholder) | inline | documented |
+| `/facilities/history` | `_authenticated._facilities.facilities.history.lazy.tsx` | `FacilitiesHistoryTable` from `components/tables/facilities-history-table` | shared component | documented |
+| `/facilities/alerts` | `_authenticated._facilities.facilities.alerts.lazy.tsx` | inline `FacilitiesAlertsPage` | inline | documented |
+| `/facilities/settings` | `_authenticated._facilities.facilities.settings.lazy.tsx` | inline `FacilitiesSettingsPage` | inline | documented |
 
 ## Notes
 
-- facilities routes are currently split between inline route files and shared feature screens
-- there is no facilities right drawer in the shell
+- All facilities routes are TanStack Router flat files in `apps/web-vite/app/routes/`.
+- Nearly all pages are inline in their lazy route files — only history delegates to a shared table component.
+- There is no facilities right drawer in the shell.
+- **Removed/Incorrect references:** `UniversalLayout`, `SchedulePageContent`, `SettingsPageContent`, `PriorityAlert` do not exist as claimed in older specs.
 
 ## Screen Docs
 

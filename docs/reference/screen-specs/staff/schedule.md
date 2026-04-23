@@ -13,7 +13,8 @@ Daily schedule/timeline for clinical staff. Shows today's appointments and tasks
 
 ## Composition
 
-- Header with title "Schedule" and subtitle "Today's timeline"
+- Header with title "Schedule" and `ScanHeaderIcon`
+- Subtitle "Today's timeline"
 - Error banner (conditional)
 - Loading state
 - Empty state
@@ -22,7 +23,6 @@ Daily schedule/timeline for clinical staff. Shows today's appointments and tasks
 ## Event Card
 
 - Title (bold)
-- Kind badge (Appointment/Task)
 - Status (uppercase, colored)
 - Time range
 - Notes (optional)
@@ -32,7 +32,9 @@ Daily schedule/timeline for clinical staff. Shows today's appointments and tasks
 - `expo-router` - Navigation
 - `react-native` - ScrollView, RefreshControl
 - `react-native-safe-area-context` - SafeAreaView
-- `../../lib/api` - `fetchScheduleEvents`, `ScheduleEvent`
+- `@khanect/data-layer` - `useScheduleWindowQuery`, `ScheduleEvent`
+- `../../lib/data-layer/runtime` - `createMobileStaffRuntime`
+- `../../components/ScanHeaderIcon` - header scan action
 
 ## Status Colors
 
@@ -47,6 +49,7 @@ Daily schedule/timeline for clinical staff. Shows today's appointments and tasks
 
 - Tab screen (part of main navigation)
 - Events currently display-only (no tap action)
+- Scan access via `ScanHeaderIcon` in header
 
 ## Platform Considerations
 

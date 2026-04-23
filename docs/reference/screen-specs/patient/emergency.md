@@ -9,7 +9,7 @@
 
 ## Purpose
 
-Emergency assistance screen triggered from voice call. Provides quick access to call hospital or emergency services.
+Emergency assistance screen triggered from voice call or Care hub. Provides quick access to call hospital or emergency services.
 
 ## Composition
 
@@ -28,7 +28,7 @@ Emergency assistance screen triggered from voice call. Provides quick access to 
 ## Key Dependencies
 
 - `expo-router` - Navigation
-- `@phosphor-icons/react` - Icons (Phone, MapPin, ArrowLeft, Siren)
+- `phosphor-react-native` - Icons (Phone, MapPin, ArrowLeft, Siren)
 - `expo-haptics` - Haptic feedback
 - `react-native` - Linking (for tel: URLs)
 - `react-native-safe-area-context` - SafeAreaView
@@ -45,7 +45,7 @@ const HOSPITAL_ADDRESS = 'Jubilee Hills, Hyderabad';
 
 ## Navigation Notes
 
-- Triggered from VoiceCall screen via emergency long-press
+- Triggered from VoiceCall screen via emergency long-press or from Care hub
 - No tab bar (full-screen modal style)
 - Back to Home → `router.replace('/')`
 
@@ -66,3 +66,4 @@ const HOSPITAL_ADDRESS = 'Jubilee Hills, Hyderabad';
 ## Related Docs
 
 - [`./voice-call.md`](./voice-call.md) - Voice call screen (trigger source)
+- [`./care.md`](./care.md) - Care hub (alternative access point)

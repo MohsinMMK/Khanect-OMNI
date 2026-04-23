@@ -1,10 +1,10 @@
 # Patient Messages Screen
 
-- Route: `/(tabs)/messages`
+- Route: `/(tabs)/care/messages`
 - App: mobile-patient
-- Wrapper file: `apps/mobile-patient/src/app/(tabs)/messages.tsx`
-- Layout file: `apps/mobile-patient/src/app/(tabs)/_layout.tsx`
-- Navigation type: `tabs`
+- Wrapper file: `apps/mobile-patient/src/app/(tabs)/care/messages.tsx`
+- Layout file: `apps/mobile-patient/src/app/(tabs)/care/_layout.tsx`
+- Navigation type: `stack` (within Care tab)
 - Owning feature: notifications
 
 ## Purpose
@@ -27,13 +27,14 @@ Displays patient notifications and messages from the healthcare system.
 
 ## Key Dependencies
 
-- `@phosphor-icons/react` - Icons (Bell)
+- `phosphor-react-native` - Icons (Bell)
 - `react-native-safe-area-context` - SafeAreaView
 - `../../lib/api` - `fetchNotifications`, `NotificationMessage`
 
 ## Navigation Notes
 
-- Tab screen (part of main navigation)
+- Stack screen inside the Care tab
+- Accessed from Care hub → Messages
 - Notification cards currently display-only
 - No detail view or action buttons
 
@@ -45,6 +46,7 @@ Displays patient notifications and messages from the healthcare system.
 
 ## Implementation Notes
 
+- Migrated from `(tabs)/messages.tsx` into the Care stack
 - Currently uses placeholder/empty state in production
 - Unread notifications have:
   - `border-l-4 border-l-primary-600` left border
@@ -56,5 +58,6 @@ Displays patient notifications and messages from the healthcare system.
 
 ## Related Docs
 
+- [`./care.md`](./care.md) - Care hub (access point)
 - [`./profile.md`](./profile.md) - Profile with notification settings link
 - [`../../staff/alerts.md`](../../staff/alerts.md) - Staff alerts screen

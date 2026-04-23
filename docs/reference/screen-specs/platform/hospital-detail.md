@@ -1,25 +1,29 @@
 # Platform Hospital Detail
 
-- Route: `/platform/hospitals/[id]`
+- Route: `/platform/hospitals/$id`
 - Route group: `_platform`
-- Wrapper file: `apps/web-vite/app/routes/_platform/platform/hospitals/$id/page.lazy.tsx`
-- Primary screen entry: `apps/web-vite/app/components/platform/pages/HospitalDetailPage.tsx`
-- Layout shell: `PlatformLayout`
+- Route file: `apps/web-vite/app/routes/_platform.platform.hospitals.$id.lazy.tsx`
+- Primary component: inline `PlatformHospitalDetailPage`
+- Layout shell: `PlatformShell`
 
 ## Purpose
 
 Detail route for a single hospital, including hospital status and user listing.
 
-## Supporting Components
+## Composition
 
-- `apps/web-vite/app/components/platform/components/HospitalStatusBadge.tsx`
-- `apps/web-vite/app/components/platform/components/UserTable.tsx`
-- `apps/web-vite/app/lib/trpc/client.ts`
+- Back button → `/platform/hospitals`
+- Hospital name + active/inactive badge + slug
+- Deactivate/Activate and Edit buttons (placeholder actions)
+- 3 stat cards: Plan Type, Users, Created date
+- Hospital Users section with `PlatformHospitalUsersTable`
+- "Add User" button (placeholder)
 
-## Implementation Notes
+## Key Dependencies
 
-- the feature page resolves the dynamic route param from `paramsPromise`
-- data fetching is route-specific and not abstracted into a shared page-content wrapper
+- `apps/web-vite/app/components/tables/platform-hospital-users-table.tsx` — `PlatformHospitalUsersTable`
+- `apps/web-vite/app/lib/server-fns/platform.ts` — `platformHospitalDetailQueryOptions`
+- `apps/web-vite/app/components/shell/ContentSkeleton.tsx` — pending state
 
 ## Related Docs
 

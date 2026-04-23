@@ -32,10 +32,10 @@ Displays patient's billing summary, current balance, and invoice history.
 ## Key Dependencies
 
 - `expo-router` - Navigation
-- `@phosphor-icons/react` - Icons (CreditCard, CaretLeft, Receipt)
+- `phosphor-react-native` - Icons (CreditCard, CaretLeft, Receipt)
 - `react-native-safe-area-context` - SafeAreaView
 - `../stores/authStore` - User data (patient_id)
-- `../lib/billing/service` - `getPatientBillingSummary`, `BillingSummary`, `Invoice`
+- `@khanect/data-layer` - `useBillingSummaryQuery`, `BillingInvoice`, `BillingSummary`
 
 ## Status Colors
 
@@ -65,6 +65,7 @@ Displays patient's billing summary, current balance, and invoice history.
 - Amounts stored in paise (divide by 100 for rupees)
 - Patient ID from `user?.user_metadata?.patient_id` or `app_metadata`
 - Shows error if patient record not linked
+- Data fetched via `@khanect/data-layer` TanStack Query hooks
 
 ## Related Docs
 

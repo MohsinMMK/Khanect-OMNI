@@ -14,19 +14,19 @@ Verified against `apps/web-vite/app/routes/` and the shared admin shell files.
 
 | Route | Route File | Primary Component | Owning Feature | Right Drawer | Doc Status |
 |-------|------------|-------------------|----------------|--------------|------------|
-| `/dashboard` | `_authenticated._admin.dashboard.lazy.tsx` | `DashboardPage` with 4 card components | dashboard | available | documented |
-| `/staff` | `_authenticated._admin.staff.lazy.tsx` | Staff management interface | staff | available | documented |
-| `/schedule` | `_authenticated._admin.schedule.lazy.tsx` | Schedule/appointments view | schedule | hidden for schedule route | documented |
-| `/patients` | `_authenticated._admin.patients.lazy.tsx` | Patient list/index | patients | available | documented |
-| `/patients/new` | `_authenticated._admin.patients.new.tsx` | New patient form | patients | available | documented |
-| `/patients/$id` | `_authenticated._admin.patients.$id.lazy.tsx` | Patient detail view | patients | available | documented |
-| `/statistics` | `_authenticated._admin.statistics.lazy.tsx` | Statistics & reports | statistics | available | documented |
-| `/billing` | `_authenticated._admin.billing.lazy.tsx` | Billing dashboard | billing | available | documented |
-| `/documents` | `_authenticated._admin.documents.lazy.tsx` | Documents base | documents | available | documented |
-| `/settings` | `_authenticated._admin.settings.tsx` | Settings page | settings | available | documented |
-| `/compliance` | `_authenticated._admin.compliance.lazy.tsx` | Compliance dashboard | compliance | available, page wraps own layout | documented |
-| `/api-docs` | `_authenticated._admin.api-docs.lazy.tsx` | API documentation | dashboard | available, page wraps own layout | documented |
-| `/ai-assistant` | `_authenticated._admin.ai-assistant.lazy.tsx` | AI assistant interface | dashboard | available, page wraps own layout | documented |
+| `/dashboard` | `_authenticated._admin.dashboard.lazy.tsx` | Inline `DashboardPage` with widget grid | dashboard | available | documented |
+| `/staff` | `_authenticated._admin.staff.lazy.tsx` | Inline `StaffPage` with staff management UI | staff | available | documented |
+| `/schedule` | `_authenticated._admin.schedule.lazy.tsx` | `SchedulePageContent` | schedule | hidden for schedule route | documented |
+| `/patients` | `_authenticated._admin.patients.lazy.tsx` | Inline `PatientsPage` with patient list UI | patients | available | documented |
+| `/patients/new` | `_authenticated._admin.patients.new.tsx` | Inline `NewPatientPage` registration form | patients | available | documented |
+| `/patients/$id` | `_authenticated._admin.patients.$id.lazy.tsx` | Inline `PatientDetailPage` with tabs | patients | available | documented |
+| `/statistics` | `_authenticated._admin.statistics.lazy.tsx` | Inline `StatisticsPage` with reporting dashboard | statistics | available | documented |
+| `/billing` | `_authenticated._admin.billing.lazy.tsx` | Inline `BillingPage` with tabs for bills/payments/claims | billing | available | documented |
+| `/documents` | `_authenticated._admin.documents.lazy.tsx` | Inline `DocumentsPage` | documents | available | documented |
+| `/settings` | `_authenticated._admin.settings.tsx` | Inline `SettingsPage` | settings | available | documented |
+| `/compliance` | `_authenticated._admin.compliance.lazy.tsx` | Inline `CompliancePage` | compliance | available, page wraps own layout | documented |
+| `/api-docs` | `_authenticated._admin.api-docs.lazy.tsx` | Inline `APIDocsPage` | dashboard | available, page wraps own layout | documented |
+| `/ai-assistant` | `_authenticated._admin.ai-assistant.lazy.tsx` | Inline `AIAssistantPage` | dashboard | available, page wraps own layout | documented |
 
 ## Navigation Notes
 
@@ -41,9 +41,9 @@ Verified against `apps/web-vite/app/routes/` and the shared admin shell files.
 - Route-level components can choose to use or hide the right drawer
 - `/compliance`, `/api-docs`, and `/ai-assistant` may wrap additional layout components internally
 
-## Dashboard Card Components
+## Dashboard Widget Components
 
-The dashboard route renders four specialized data visualization cards:
+The dashboard route renders an editable widget grid. The following widget components are registered in `apps/web-vite/app/components/dashboard/widgets/registry.tsx`:
 
 | Component | File | Description |
 |-----------|------|-------------|
@@ -51,6 +51,8 @@ The dashboard route renders four specialized data visualization cards:
 | `DepartmentOccupancyCard` | `apps/web-vite/app/components/dashboard/DepartmentOccupancyCard.tsx` | Semi-circular gauge with department occupancy list |
 | `AverageWaitTimeCard` | `apps/web-vite/app/components/dashboard/AverageWaitTimeCard.tsx` | Area chart for wait time trends by period |
 | `DepartmentRevenueCard` | `apps/web-vite/app/components/dashboard/DepartmentRevenueCard.tsx` | Concentric circles visualization for revenue |
+
+These widgets are rendered inside `DashboardGrid` and managed via `useDashboardLayout`.
 
 ## Screen Docs
 

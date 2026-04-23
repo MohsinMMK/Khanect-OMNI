@@ -1,69 +1,67 @@
 # Patient Tab Bar
 
 - Location: `apps/mobile-patient/src/app/(tabs)/_layout.tsx`
-- Type: Expo Router `Tabs` component
+- Type: Expo Router `NativeTabs` component (`expo-router/unstable-native-tabs`)
 - Owning feature: navigation
 
 ## Purpose
 
-Primary navigation for the patient mobile app. Provides persistent access to the 5 main sections of the app.
+Primary navigation for the patient mobile app. Provides persistent access to the 5 main sections of the app using native-style tabs with Phosphor icons and haptic feedback.
 
 ## Tab Configuration
 
-| Tab Name | Route | Icon | Description |
-|----------|-------|------|-------------|
-| Home | `index` | `Home` (lucide-react-native) | Dashboard with quick actions |
-| Appointments | `appointments` | `Calendar` | Upcoming/past appointments |
-| Records | `records` | `FileText` | Medical records & clinical summary |
-| Messages | `messages` | `MessageCircle` | Notifications & alerts |
-| Profile | `profile` | `User` | Settings, billing, compliance |
+| Tab Name | Route | Icon (default) | Icon (selected) | Description |
+|----------|-------|----------------|-----------------|-------------|
+| Home | `index` | `House` | `House` (fill) | Dashboard with quick actions |
+| Appointments | `appointments` | `CalendarBlank` | `CalendarBlank` (fill) | Upcoming/past appointments |
+| Records | `records` | `FolderOpen` | `FolderOpen` (fill) | Medical records & clinical summary |
+| Care | `care` | `Heart` | `Heart` (fill) | Care hub (messages, AI, voice, emergency) |
+| Profile | `profile` | `UserCircle` | `UserCircle` (fill) | Settings, billing, compliance |
 
 ## Visual Design
 
-- **Active tint**: `#2563eb` (primary-600)
-- **Inactive tint**: `#6b7280` (gray-500)
-- **Background**: `#ffffff` (white)
-- **Border**: 1px top border, `#e5e7eb` (gray-200)
-- **Height**: 60px
-- **Padding**: 8px top, 8px bottom
-- **Label style**: 12px, font-weight 500
+- **Active tint**: `patientPersona.accent` (primary brand color)
+- **Inactive tint**: `mobileColorTokens.mutedForeground` (gray)
+- **Label style**: 12px, font-weight 600
+- Icons sourced from `phosphor-react-native` with `weight="fill"` when selected
+- Light haptic feedback on tab press via `expo-haptics`
 
 ## Code Reference
 
 ```tsx
-<Tabs screenOptions={{
-  headerShown: false,
-  tabBarActiveTintColor: '#2563eb',
-  tabBarInactiveTintColor: '#6b7280',
-  tabBarStyle: { 
-    backgroundColor: '#ffffff', 
-    borderTopWidth: 1, 
-    borderTopColor: '#e5e7eb', 
-    paddingTop: 8, 
-    paddingBottom: 8, 
-    height: 60 
-  },
-  tabBarLabelStyle: { fontSize: 12, fontWeight: '500' },
-}}>
-  <Tabs.Screen name="index" options={{ title: 'Home', tabBarIcon: ({ color, size }) => <Home color={color} size={size} /> }} />
-  <Tabs.Screen name="appointments" options={{ title: 'Appointments', tabBarIcon: ({ color, size }) => <Calendar color={color} size={size} /> }} />
-  <Tabs.Screen name="records" options={{ title: 'Records', tabBarIcon: ({ color, size }) => <FileText color={color} size={size} /> }} />
-  <Tabs.Screen name="messages" options={{ title: 'Messages', tabBarIcon: ({ color, size }) => <MessageCircle color={color} size={size} /> }} />
-  <Tabs.Screen name="profile" options={{ title: 'Profile', tabBarIcon: ({ color, size }) => <User color={color} size={size} /> }} />
-</Tabs>
+import { NativeTabs } from 'expo-router/unstable-native-tabs';
+import { House, CalendarBlank, FolderOpen, Heart, UserCircle } from 'phosphor-react-native';
+
+<NativeTabs
+  tintColor={patientPersona.accent}
+  iconColor={{
+    default: mobileColorTokens.mutedForeground,
+    selected: patientPersona.accent,
+  }}
+  labelStyle={{ default: { fontSize: 12, fontWeight: '600', ... }, selected: { ... } }}
+  screenListeners={{ tabPress: () => Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light) }}
+>
+  <NativeTabs.Trigger name={PATIENT_ROUTES.HOME}>...</NativeTabs.Trigger>
+  <NativeTabs.Trigger name={PATIENT_ROUTES.APPOINTMENTS}>...</NativeTabs.Trigger>
+  <NativeTabs.Trigger name={PATIENT_ROUTES.RECORDS}>...</NativeTabs.Trigger>
+  <NativeTabs.Trigger name={PATIENT_ROUTES.CARE}>...</NativeTabs.Trigger>
+  <NativeTabs.Trigger name={PATIENT_ROUTES.PROFILE}>...</NativeTabs.Trigger>
+</NativeTabs>
 ```
 
 ## Platform Considerations
 
+- `NativeTabs` provides native iOS tab bar appearance and behavior
 - Tab bar respects safe areas automatically via `SafeAreaView` context
-- Icons scale with `size` prop provided by Expo Router
-- No custom Android/iOS differences
+- Haptics gracefully degrade on simulator (swallowed silently)
+- No custom Android/iOS differences beyond `NativeTabs` defaults
 
 ## Navigation State
 
 - Tab state persists during navigation within the app
 - Stack screens (booking, billing, etc.) push over the tab bar (tab bar hidden)
 - Return to tabs via `router.back()` or hardware back button
+- Care tab contains its own stack (messages, AI) while keeping the tab bar visible
 
 ## Related Docs
 

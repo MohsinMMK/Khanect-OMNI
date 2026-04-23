@@ -1,35 +1,32 @@
 # Platform Screens
 
-Verified against `apps/web-vite/app/app/(platform)` and `apps/web-vite/app/features/platform-admin/pages`.
+Verified against `apps/web-vite/app/routes/_platform.*` and platform shell files.
 
 ## Persona Scope
 
-- route group: `(platform)`
-- layout file: `apps/web-vite/app/app/(platform)/layout.tsx`
-- shell: `PlatformLayout`
-- sidebar: `apps/web-vite/app/features/platform-admin/components/PlatformSidebar.tsx`
+- route group: `_platform`
+- layout route: `apps/web-vite/app/routes/_platform.tsx`
+- shell: `PlatformShell` (from `components/shell/PlatformShell.tsx`)
+- sidebar: `PlatformSidebar` (from `components/shell/PlatformSidebar.tsx`)
+- sidebar config: `components/shell/platform-sidebar-config.ts`
 
 ## Route Inventory
 
-| Route | Wrapper file | Primary screen entry | Owning feature | Doc status |
+| Route | Lazy Route File | Primary Screen Entry | Page Type | Doc Status |
 | --- | --- | --- | --- | --- |
-| `/platform` | `apps/web-vite/app/app/(platform)/platform/page.tsx` | `apps/web-vite/app/features/platform-admin/pages/PlatformOverviewPage.tsx` | platform-admin | documented |
-| `/platform/hospitals` | `apps/web-vite/app/app/(platform)/platform/hospitals/page.tsx` | `apps/web-vite/app/features/platform-admin/pages/HospitalsPage.tsx` | platform-admin | documented |
-| `/platform/hospitals/[id]` | `apps/web-vite/app/app/(platform)/platform/hospitals/[id]/page.tsx` | `apps/web-vite/app/features/platform-admin/pages/HospitalDetailPage.tsx` | platform-admin | documented |
-| `/platform/users` | `apps/web-vite/app/app/(platform)/platform/users/page.tsx` | `apps/web-vite/app/features/platform-admin/pages/UsersPage.tsx` | platform-admin | documented |
-| `/platform/settings` | `apps/web-vite/app/app/(platform)/platform/settings/page.tsx` | `apps/web-vite/app/features/platform-admin/pages/PlatformSettingsPage.tsx` | platform-admin | documented |
+| `/platform` | `_platform.platform.lazy.tsx` | inline `PlatformOverviewPage` (110 lines) | inline | documented |
+| `/platform/hospitals` | `_platform.platform.hospitals.lazy.tsx` | inline `PlatformHospitalsPage` (16 lines) | inline | documented |
+| `/platform/hospitals/$id` | `_platform.platform.hospitals.$id.lazy.tsx` | inline `PlatformHospitalDetailPage` (102 lines) | inline | documented |
+| `/platform/users` | `_platform.platform.users.lazy.tsx` | inline `PlatformUsersPage` | inline | documented |
+| `/platform/settings` | `_platform.platform.settings.lazy.tsx` | inline `PlatformSettingsPage` | inline | documented |
 
-## Shell Exception
+## Notes
 
-Platform is not a `UniversalLayout` persona.
-
-It uses:
-
-- `SidebarProvider`
-- `PlatformSidebar`
-- `SidebarInset`
-
-Document platform separately from the four operational personas.
+- All platform routes are TanStack Router flat files in `apps/web-vite/app/routes/`.
+- All pages are inline in their lazy route files — no `features/platform-admin/pages/` directory exists.
+- `PlatformShell` wraps `SidebarProvider` + `PlatformSidebar` + `SidebarInset`.
+- **Removed/Incorrect references:** `app/app/(platform)/`, `features/platform-admin/pages/`, `PlatformStatsCards`, `HospitalTable`, `HospitalStatusBadge`, `UserTable`, `CreateHospitalDialog`, `useHospitals`, `useAllUsers` do not exist at claimed paths.
+- Shared table components live in `components/tables/`: `PlatformHospitalsTable`, `PlatformHospitalUsersTable`, `PlatformUsersTable`.
 
 ## Screen Docs
 

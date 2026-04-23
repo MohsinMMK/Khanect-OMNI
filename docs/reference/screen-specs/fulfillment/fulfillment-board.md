@@ -1,10 +1,10 @@
 # Fulfillment Board
 
 - Route: `/fulfillment`
-- Route group: `_authenticated/_fulfillment`
+- Route group: `_authenticated._fulfillment`
 - Route files:
   - `apps/web-vite/app/routes/_authenticated._fulfillment.fulfillment.tsx` (route definition + loader)
-  - `apps/web-vite/app/routes/_authenticated._fulfillment.fulfillment.lazy.tsx` (page component)
+  - `apps/web-vite/app/routes/_authenticated._fulfillment.fulfillment.lazy.tsx` (page component — **inline**)
 - Layout shell: `AppShell persona="fulfillment"` via `_authenticated._fulfillment.tsx` layout route
 - Navigation source: `fulfillmentSidebarConfig` (fulfillment persona sidebar)
 
@@ -13,6 +13,8 @@
 Primary command center for the fulfillment persona. Displays real-time operational KPIs across pharmacy, lab, diagnostic, and service order workflows. Hub for triaging pending queue items and active alerts before drilling into the Queue or Alerts sub-routes.
 
 ## Composition
+
+All composition lives inline in the lazy route file. There is **no** `KanbanBoard` component.
 
 ### Page Layout Structure
 
@@ -42,7 +44,7 @@ Primary command center for the fulfillment persona. Displays real-time operation
 
 ### Stats Strip
 
-Three linked stat tiles rendered in a 3-column grid. Each tile navigates to its corresponding sub-route on click.
+Three linked stat tiles rendered in a 3-column grid. Each tile navigates to its corresponding sub-route on click (wrapped in `Link` from `@tanstack/react-router`).
 
 | Tile | Icon | Value Source | Nav Target | Alert State |
 |------|------|-------------|-----------|-------------|
@@ -57,7 +59,7 @@ Tile anatomy:
 │             Label                │
 └──────────────────────────────────┘
 ```
-- Icon container: `size-9 rounded-lg bg-muted` (default), `bg-destructive/10` when alerts stat
+- Icon container: `size-9 rounded-lg bg-muted` (default), `bg-destructive/10` when alerts stat, `bg-success/10` when completed stat
 - Count: `text-xl font-semibold tabular-nums` — colored when non-zero for alert/complete
 - Label: `text-xs text-muted-foreground`
 
@@ -145,7 +147,7 @@ Clicking a queue item opens the **Queue Item Detail Sheet**.
 
 ### Queue Item Detail Sheet
 
-Slides in from the right when a queue item is clicked. Width: `max-w-[460px]`.
+Slides in from the right when a queue item is clicked. Width: `sm:max-w-[460px]`.
 
 Content:
 - **Header**: Patient name (title), description (subtitle)
@@ -219,9 +221,8 @@ TanStack Router + TanStack Query error boundaries handle loader failures. No exp
 | File | Purpose |
 |------|---------|
 | `apps/web-vite/app/routes/_authenticated._fulfillment.fulfillment.tsx` | Route definition with loader |
-| `apps/web-vite/app/routes/_authenticated._fulfillment.fulfillment.lazy.tsx` | Page component |
+| `apps/web-vite/app/routes/_authenticated._fulfillment.fulfillment.lazy.tsx` | Page component (inline) |
 | `apps/web-vite/app/lib/server-fns/fulfillment.ts` | `fulfillmentBoardQueryOptions` + server fn |
-| `apps/web-vite/app/lib/server/fulfillment-data.ts` | `fetchFulfillmentBoard` Supabase queries |
 | `packages/data-layer/src/contracts/fulfillment.ts` | Valibot contracts + TypeScript types |
 | `apps/web-vite/app/components/icons/phosphor.tsx` | Icon system wrapper |
 | `@khanect/ui` | shadcn/base-nova components (Card, Badge, Button, Alert, Sheet, Empty) |
@@ -230,6 +231,8 @@ TanStack Router + TanStack Query error boundaries handle loader failures. No exp
 
 - [`./queue.md`](./queue.md) — Queue sub-route spec
 - [`./inventory.md`](./inventory.md) — Inventory sub-route spec
-- [`./alerts.md`](./alerts.md) — Alerts sub-route spec (if exists)
+- [`./alerts.md`](./alerts.md) — Alerts sub-route spec
 - [`../../reference-map/layout-and-shell.md`](../../reference-map/layout-and-shell.md) — Shell architecture
 - [`../../spacing-and-layout/README.md`](../../spacing-and-layout/README.md) — Layout tokens and spacing
+
+> **Note:** Earlier specs incorrectly claimed this route used `apps/web-vite/app/features/fulfillment/components/KanbanBoard.tsx`. No such component exists — the board is fully inline in the lazy route file.

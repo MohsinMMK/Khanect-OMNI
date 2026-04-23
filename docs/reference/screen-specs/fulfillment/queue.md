@@ -1,10 +1,10 @@
 # Fulfillment Queue
 
 - Route: `/queue`
-- Route group: `_authenticated/_fulfillment`
+- Route group: `_authenticated._fulfillment`
 - Route files:
   - `apps/web-vite/app/routes/_authenticated._fulfillment.queue.tsx` (route definition + loader)
-  - `apps/web-vite/app/routes/_authenticated._fulfillment.queue.lazy.tsx` (page component)
+  - `apps/web-vite/app/routes/_authenticated._fulfillment.queue.lazy.tsx` (page component — **inline**)
 - Layout shell: `AppShell persona="fulfillment"` via `_authenticated._fulfillment.tsx` layout route
 - Navigation source: `fulfillmentSidebarConfig` (fulfillment persona sidebar)
 - Data: `fulfillmentQueueQueryOptions(webRuntime, tenantId)` → `FulfillmentQueueResult`
@@ -14,6 +14,8 @@
 Full list view of all fulfillment queue items across pharmacy, lab, diagnostic, and service types. Provides search, dual-axis filtering (status + type), and inline detail inspection via a slide-out sheet. Primary workhorse for fulfillment staff processing orders — unlike the board's 5-item preview, this page exposes the complete tenant queue.
 
 ## Composition
+
+All composition lives inline in the lazy route file. There is **no** `ServiceQueue` component.
 
 ### Page Layout Structure
 
@@ -110,7 +112,7 @@ Second pill row, same visual style as status pills.
 - `CardHeader`: "Queue Items" title + `Badge` showing `filteredItems.length`
 - `CardContent`: item rows or empty state
 
-Items rendered as `flex flex-col` of `QueueItemRow` components.
+Items rendered as `flex flex-col` of `QueueItemRow` components (inline in the route file).
 
 **Queue Item Row Anatomy:**
 
@@ -146,6 +148,8 @@ Items rendered as `flex flex-col` of `QueueItemRow` components.
   - `completed` → `bg-success/10 text-success border-success/20` — label: "Completed"
   - `cancelled` → `variant="destructive"` — label: "Cancelled"
 
+- **Source type badge**: `QueueTypeBadge` from `components/fulfillment/QueueTypeBadge` (renders when `item.source_type` is present)
+
 - **Time**: `<time dateTime={isoStr}>{timeAgo(isoStr)}</time>` in `text-[11px] text-muted-foreground`
 
 Clicking a row opens the **Queue Item Detail Sheet**.
@@ -158,9 +162,11 @@ Content:
 - **Header** (`SheetHeader`): Patient name (`SheetTitle`), description (`SheetDescription`)
 - **Details grid** (`grid grid-cols-2 gap-3`): Type (icon + label), Status badge, Priority badge, Received time
 - **Footer** (`SheetFooter`): "Close" (outline) + action button by status:
-  - `pending` → "Process Order" (primary)
-  - `in_progress` → "Mark Complete" (success-styled className)
+  - `pending` → "Process Order" (primary) — calls `updateQueueItemStatus.mutate({ id, status: "in_progress" })`
+  - `in_progress` → "Mark Complete" (success-styled className) — calls `updateQueueItemStatus.mutate({ id, status: "completed" })`
   - `completed` / `cancelled` → "Close" only
+
+Status mutations use `useUpdateQueueItemStatusMutation(webRuntime)` from `@khanect/data-layer`.
 
 ## Screen States
 
@@ -181,7 +187,7 @@ Demo data characteristics:
 `<Alert>` with `WarningCircle` icon above stats strip when `queueResult.warning` is non-empty.
 
 ### Filter-Empty State
-When filters + search yield no matches: `<Empty>` block with `ClipboardText` icon and "No items match the current filters." message.
+When filters + search yield no matches: `<Empty>` block with `ClipboardText` icon and "No items match" message.
 
 ### Error
 TanStack Router + TanStack Query error boundaries handle loader failures.
@@ -229,8 +235,9 @@ TanStack Router + TanStack Query error boundaries handle loader failures.
 | File | Purpose |
 |------|---------|
 | `apps/web-vite/app/routes/_authenticated._fulfillment.queue.tsx` | Route definition with loader |
-| `apps/web-vite/app/routes/_authenticated._fulfillment.queue.lazy.tsx` | Page component |
-| `@khanect/data-layer` | `fulfillmentQueueQueryOptions`, `useTenantSessionQuery`, `FulfillmentQueueResult`, `FulfillmentQueueItem` |
+| `apps/web-vite/app/routes/_authenticated._fulfillment.queue.lazy.tsx` | Page component (inline) |
+| `@khanect/data-layer` | `fulfillmentQueueQueryOptions`, `useTenantSessionQuery`, `useUpdateQueueItemStatusMutation`, `FulfillmentQueueResult`, `FulfillmentQueueItem` |
+| `apps/web-vite/app/components/fulfillment/QueueTypeBadge.tsx` | Source-type badge |
 | `apps/web-vite/app/lib/data-layer/runtime` | `createWebRuntime` |
 | `apps/web-vite/app/components/icons/phosphor.tsx` | Icon system wrapper |
 | `@khanect/ui` | Card, Badge, Button, Alert, Sheet, Empty, Input, Separator |
@@ -241,3 +248,5 @@ TanStack Router + TanStack Query error boundaries handle loader failures.
 - [`./alerts.md`](./alerts.md) — Alerts sub-route spec
 - [`./inventory.md`](./inventory.md) — Inventory sub-route spec
 - [`../../reference-map/layout-and-shell.md`](../../reference-map/layout-and-shell.md) — Shell architecture
+
+> **Note:** Earlier specs incorrectly claimed this route used `apps/web-vite/app/features/fulfillment/components/ServiceQueue.tsx`. No such component exists — the queue is fully inline in the lazy route file.

@@ -27,6 +27,7 @@ vi.mock("@khanect/ui", () => ({
   SidebarInset: ({ children }: { children: React.ReactNode }) => (
     <div data-testid="sidebar-inset">{children}</div>
   ),
+  useSidebar: () => ({ toggleSidebar: vi.fn(), isMobile: false }),
 }));
 
 // Mock the sidebar components

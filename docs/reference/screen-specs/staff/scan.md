@@ -1,10 +1,10 @@
 # Staff Scan Screen
 
-- Route: `/(tabs)/scan`
+- Route: `/scan`
 - App: mobile-staff
-- Wrapper file: `apps/mobile-staff/src/app/(tabs)/scan.tsx`
-- Layout file: `apps/mobile-staff/src/app/(tabs)/_layout.tsx`
-- Navigation type: `tabs`
+- Wrapper file: `apps/mobile-staff/src/app/scan.tsx`
+- Layout file: `apps/mobile-staff/src/app/_layout.tsx` (root layout)
+- Navigation type: `stack`
 - Owning feature: facilities
 
 ## Purpose
@@ -22,7 +22,7 @@ States:
 ## Scanner View
 
 - Full-screen camera (black background)
-- White corner overlay (64x64px)
+- White rounded-rectangle overlay (256x256px)
 - Instruction text: "Point camera at wristband"
 
 ## Success View
@@ -36,10 +36,10 @@ States:
 
 ## Key Dependencies
 
-- `expo-router` - Navigation
+- `expo-router` - Navigation (`useRouter`)
 - `expo-camera` - `CameraView`, `useCameraPermissions`
 - `react-native-safe-area-context` - SafeAreaView
-- `../../lib/api` - `scanBarcode`, `ScanResult`
+- `../lib/api` - `scanBarcode`, `ScanResult`
 
 ## Supported Barcode Types
 
@@ -51,9 +51,11 @@ States:
 
 ## Navigation Notes
 
-- Tab screen (part of main navigation)
+- **Not a tab screen** — accessible via:
+  - `ScanFAB` floating button on Rounds and Tasks screens
+  - `ScanHeaderIcon` in header on Alerts, Schedule, and Profile screens
 - "View Full Chart" → `/patient/{id}`
-- Back navigation returns to scanner (reset state)
+- Back navigation returns to previous screen
 
 ## Platform Considerations
 
@@ -79,3 +81,4 @@ States:
 
 - [`./patient-detail.md`](./patient-detail.md) - Full patient chart
 - [`./home.md`](./home.md) - Ward rounds (alternative access)
+- [`./components/tab-bar.md`](./components/tab-bar.md) - Scan is no longer a tab

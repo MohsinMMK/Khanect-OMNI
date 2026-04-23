@@ -17,17 +17,25 @@ Admin staff management page for viewing, filtering, and managing hospital person
 - `StaffDataTable` - Data table with columns: ID, Name, Job Title, Email, Phone, Status, Nationality, Location, Actions
 - `StaffGrid` - Card grid view alternative to table
 - `ViewToggle` - Toggle between table and grid views
-- `StaffDetailSheet` - Side panel sheet for viewing and editing staff details (opens on row/card click)
+- `StaffViewSheet` - Side panel sheet for viewing staff details (opens on row/card click)
+- `StaffEditSheet` - Side panel sheet for editing staff details
 
-### Component Location
+### Component Locations
 - `apps/web-vite/app/components/staff/StaffPersonaTabs.tsx`
 - `apps/web-vite/app/components/staff/StaffToolbar.tsx`
 - `apps/web-vite/app/components/staff/StaffDataTable.tsx`
 - `apps/web-vite/app/components/staff/StaffGrid.tsx`
 - `apps/web-vite/app/components/staff/StaffCard.tsx`
 - `apps/web-vite/app/components/staff/ViewToggle.tsx`
-- `apps/web-vite/app/components/staff/StaffDetailSheet.tsx`
-- `apps/web-vite/app/components/staff/index.ts` (barrel exports)
+- `apps/web-vite/app/components/staff/StaffViewSheet.tsx`
+- `apps/web-vite/app/components/staff/StaffEditSheet.tsx`
+- `apps/web-vite/app/components/staff/StaffDetailSheet.tsx` — **exists but unused** by the admin route
+- `apps/web-vite/app/components/staff/StaffSearchBar.tsx`
+- `apps/web-vite/app/components/staff/StaffStatsCard.tsx`
+- `apps/web-vite/app/components/staff/StaffStatusTabs.tsx`
+- `apps/web-vite/app/components/staff/StaffTabs.tsx`
+- `apps/web-vite/app/components/staff/StaffActions.tsx`
+- `apps/web-vite/app/components/staff/index.ts` — barrel exports
 
 ## UI Components (shadcn/ui)
 
@@ -69,12 +77,13 @@ The page uses URL search params for state:
 
 ## Data Flow
 
-1. Fetches staff data via `useSuspenseQuery(staffListQueryOptions)`
+1. Fetches staff data via `useSuspenseQuery(adminStaffListQuery())`
 2. Enhances data with UI-specific fields (job_title, phone, status, nationality, location)
 3. Filters by selected persona/role
 4. Filters by search query
 5. Renders either table or grid view based on `viewMode`
-6. Clicking a staff row/card opens the `StaffDetailSheet` with full staff information
+6. Clicking a staff row/card opens the `StaffViewSheet` with full staff information
+7. Edit mode opens `StaffEditSheet`
 
 ## Features
 
@@ -84,48 +93,35 @@ The page uses URL search params for state:
 - **Selection**: Checkbox selection for bulk actions
 - **Favorites**: Heart icon to mark favorite staff members
 - **Actions**: Edit, Delete, Email via dropdown menu
-- **Staff Detail Sheet**: Click any row or card to open a side panel with full staff details including contact info, status, nationality, and quick action buttons
+- **Staff View Sheet**: Click any row or card to open a side panel with full staff details including contact info, status, nationality, and quick action buttons
+- **Staff Edit Sheet**: Inline editing of staff details
 - **Status indicators**: Colored dots for Active (green), Onboarding (blue), Terminated (red)
 - **Nationality flags**: Country flag emojis displayed
 
-## Staff Detail Sheet
+## Staff View Sheet
 
-The `StaffDetailSheet` component slides in from the right side when a staff member is clicked. It supports both **view mode** and **inline edit mode**:
+The `StaffViewSheet` component slides in from the right side when a staff member is clicked:
 
-### View Mode
 - **Profile Header**: Avatar with initials, full name, job title, role badge, and status indicator
 - **Contact Information**: Email, phone, and location with icon labels
 - **Additional Details**: Nationality (with flag), join date, and department
 - **Staff ID**: Displays full staff ID with access level badge
 - **Actions Footer**: Email, Edit, and Delete buttons
 
-### Edit Mode (Inline Editing)
-Clicking **Edit** switches the sheet to edit mode with form inputs:
-- **Name Fields**: First name and last name (side by side)
+## Staff Edit Sheet
+
+The `StaffEditSheet` component provides inline editing:
+- **Name Fields**: First name and last name
 - **Job Title**: Text input
 - **Status**: Dropdown select (Active/Onboarding/Terminated)
-- **Contact**: Email, phone, and location inputs
-- **Details**: Nationality, join date (date picker), and department inputs
+- **Contact**: Email and role inputs
 - **Action Buttons**: Cancel (reverts changes) and Save (applies changes)
 
-### Props
-```typescript
-interface StaffDetailSheetProps {
-  staff: StaffMemberWithUI | null;
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
-  onEdit?: (staff: StaffMemberWithUI) => void;  // Called when save is clicked
-  onDelete?: (staff: StaffMemberWithUI) => void;
-  onEmail?: (staff: StaffMemberWithUI) => void;
-  onSave?: (staff: StaffMemberWithUI) => void;  // Optional separate save handler
-}
-```
+## Important Notes
 
-### State Management
-- Uses internal `isEditing` state to toggle between view/edit modes
-- Maintains local `formData` state for editing
-- Resets to original data when Cancel is clicked
-- Calls `onEdit` or `onSave` when Save is clicked
+- The admin route imports `StaffViewSheet` and `StaffEditSheet` — **not** `StaffDetailSheet`
+- `StaffDetailSheet.tsx` exists in the components directory but is **unused** by the admin staff route
+- The route defines its page component **inline** in `_authenticated._admin.staff.lazy.tsx`
 
 ## Related
 

@@ -16,6 +16,7 @@ Task management for clinical staff. Shows assigned tasks with priority filtering
 - Header with title "Tasks" and subtitle "Your assigned tasks"
 - Filter pills (All Active, Pending, In Progress)
 - Task list (FlatList)
+- `ScanFAB` floating action button
 
 ## Task Card
 
@@ -30,7 +31,10 @@ Task management for clinical staff. Shows assigned tasks with priority filtering
 - `expo-router` - Navigation
 - `react-native` - FlatList, RefreshControl
 - `react-native-safe-area-context` - SafeAreaView
-- `../../lib/api` - `fetchTasks`, `updateTaskStatus`, `Task`
+- `@khanect/data-layer` - `useTasksListQuery`, `Task`
+- `../../lib/api` - `updateTaskStatus`
+- `../../lib/data-layer/runtime` - `createMobileStaffRuntime`
+- `../../components/ScanFAB` - floating scan action button
 
 ## Priority Colors
 
@@ -53,6 +57,7 @@ cancelled (not implemented)
 
 - Tab screen (part of main navigation)
 - No detail screen (actions inline)
+- Scan access via `ScanFAB` floating button
 
 ## Platform Considerations
 
@@ -67,9 +72,10 @@ cancelled (not implemented)
 - Due time formatted relatively:
   - `< 0`: "Xm ago"
   - `< 60m`: "Xm"
-  - `< 24h": "Xh"
+  - `< 24h`: "Xh"
   - `>= 24h`: date string
-- Status update triggers refresh
+- Status update triggers refresh via `updateTaskStatus` then `refetch`
+- Wrapped in `Suspense` with loading fallback
 
 ## Related Docs
 

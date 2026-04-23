@@ -2,24 +2,43 @@
 
 - Routes:
   - `/provider/patients`
-  - `/provider/patients/[id]`
+  - `/provider/patients/$id`
 - Route group: `_authenticated._provider`
-- Wrapper files:
-  - `apps/web-vite/app/routes/_authenticated._provider/provider/patients/index.lazy.tsx`
-  - `apps/web-vite/app/routes/_authenticated._provider/provider/patients/[id]/index.lazy.tsx`
-- Primary screen entries:
-  - `apps/web-vite/app/components/patients/pages/PatientsIndexPageContent.tsx`
-  - `apps/web-vite/app/components/patients/pages/PatientDetailsPageContent.tsx`
-- Layout shell: `UniversalLayout persona="provider"`
+- Layout file: `apps/web-vite/app/routes/_authenticated._provider.tsx`
+- Route files:
+  - `apps/web-vite/app/routes/_authenticated._provider.provider_.patients.lazy.tsx`
+  - `apps/web-vite/app/routes/_authenticated._provider.provider_.patients_.$id.lazy.tsx`
+- Layout shell: `AppShell persona="provider"`
 
 ## Purpose
 
-Provider view of the shared patient workspace, reusing the patient feature screens under provider-specific routes.
+Provider view of the patient directory and individual patient workspace.
 
-## Implementation Notes
+## Implementation
 
-- provider patient screens currently reuse the same feature page-content components used by admin patient routes
-- route ownership changes the shell and navigation context, not the underlying page-content components
+### `/provider/patients` — Patient Directory
+
+Inline route component `ProviderPatientsPage` (~85 lines):
+
+- Uses `patientsListQueryOptions` (sort by name, limit 100)
+- Local state: `searchQuery` for client-side filtering
+- Filter fields: `first_name`, `last_name`, `email`, `phone`, `abha_id`
+- Renders `PatientsTable` from `apps/web-vite/app/components/tables/patients-table`
+- `onNavigate` handler pushes to `/provider/patients/$id`
+- UI includes search input, patient count, and a "Provider View" read-only badge
+
+### `/provider/patients/$id` — Patient Detail
+
+Inline route component `ProviderPatientDetailPage` (~32 lines):
+
+- Reads `id` from `Route.useParams()`
+- Reads `session.userId` from `Route.useRouteContext()`
+- Data queries:
+  - `patientRecordQueryOptions`
+  - `patientMedicationsListQueryOptions`
+  - `patientBillingSummaryQueryOptions` (server function)
+- Delegates rendering to `PatientWorkspace` from `apps/web-vite/app/components/patient/workspace/PatientWorkspace.tsx`
+- Passes `record`, `medications`, `billingSummary`, `runtime`, and `currentUserId`
 
 ## Related Docs
 

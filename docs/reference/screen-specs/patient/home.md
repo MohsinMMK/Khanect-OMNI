@@ -27,7 +27,7 @@ Primary landing surface for patients after authentication. Provides quick action
 ## Key Dependencies
 
 - `expo-router` - Navigation (`useRouter`)
-- `@phosphor-icons/react` - Icons (Calendar, FileText, Pill, Stethoscope, Clock, MapPin, Lightbulb)
+- `phosphor-react-native` - Icons (Calendar, FileText, Pill, Stethoscope, Clock, MapPin, Lightbulb)
 - `react-native-safe-area-context` - SafeAreaView
 - `../../stores/authStore` - User data
 - `../../components/voice/VoiceButton` - Voice assistant FAB
@@ -36,7 +36,7 @@ Primary landing surface for patients after authentication. Provides quick action
 
 - Default route after login
 - Quick action "Book" → `/booking`
-- Quick action "View Records" → `/(tabs)/records`
+- Quick action "View Records" → `/records`
 - Upcoming appointment card is display-only (no tap action)
 - VoiceButton floats above all content, opens `/voice-call`
 

@@ -2,10 +2,11 @@
 
 - Route: `/facilities`
 - Route group: `_authenticated._facilities`
-- Wrapper file: `apps/web-vite/app/routes/_authenticated._facilities.facilities.lazy.tsx`
-- Primary screen entries:
-  - `apps/web-vite/app/routes/_authenticated._facilities.facilities.lazy.tsx` (inline route composition)
-- Layout shell: `UniversalLayout persona="facilities"`
+- Route files:
+  - `apps/web-vite/app/routes/_authenticated._facilities.facilities.tsx` (route definition + loader)
+  - `apps/web-vite/app/routes/_authenticated._facilities.facilities.lazy.tsx` (page component — all composition inline)
+- Layout shell: `AppShell persona="facilities"` via `_authenticated._facilities.tsx` layout route
+- Navigation source: `facilitiesSidebarConfig` (facilities persona sidebar)
 - No right drawer: facilities persona does not render the shared right drawer
 
 ## Purpose
@@ -34,21 +35,21 @@ The screen is intentionally high-signal and low-noise: overdue and urgent jobs d
 │  ▸ URGENT & OVERDUE  (2)                                             │
 │  ┌─────────────────────────────────────────────────────────────────┐ │
 │  │▌[🔧] Boiler Room Pressure Check         [Overdue] [Urgent]      │ │
-│  │▌     Maintenance · Ward 3B · Due: 2h ago                        │ │
+│  │▌     Maintenance · Due: 2h ago                                  │ │
 │  │▌                                        [Start Job] [Details →] │ │
 │  └─────────────────────────────────────────────────────────────────┘ │
 │                                                                       │
 │  ▸ IN PROGRESS  (5)                                                   │
 │  ┌─────────────────────────────────────────────────────────────────┐ │
 │  │▌[🧹] Room 204 Deep Clean                [In Progress] [High]    │ │
-│  │▌     Housekeeping · OPD Block · Due: Today 3:00 PM              │ │
+│  │▌     Housekeeping · Due: Today 3:00 PM                          │ │
 │  │▌     Started 1h ago                     [Mark Done] [Details →] │ │
 │  └─────────────────────────────────────────────────────────────────┘ │
 │                                                                       │
 │  ▸ PENDING  (3)                                                       │
 │  ┌─────────────────────────────────────────────────────────────────┐ │
 │  │  [🔒] Security Patrol — Block C          [Pending] [Medium]     │ │
-│  │        Security · Main Block · Due: Today 6:00 PM               │ │
+│  │        Security · Due: Today 6:00 PM                            │ │
 │  │        Assigned 10:30 AM                 [Start Job] [Details→] │ │
 │  └─────────────────────────────────────────────────────────────────┘ │
 │                                                                       │
@@ -83,7 +84,7 @@ Rendered as a `flex items-center gap-2 flex-wrap` row between the page header an
 
 ### Status Filter Tabs
 
-A `ToggleGroup` (single-select) with these items:
+A row of plain `<button>` pill elements (single-select) with these items:
 
 | Value | Label | Count badge |
 |-------|-------|-------------|
@@ -93,15 +94,15 @@ A `ToggleGroup` (single-select) with these items:
 | `overdue` | Overdue | overdue count — `bg-destructive/10 text-destructive` tint |
 | `completed` | Completed | completed count |
 
-Active tab: `bg-primary/10 text-primary border-primary/20`. Overdue tab tint persists even when inactive to signal urgency.
+Active tab: `border-primary/30 bg-primary/10 text-primary`. Overdue tab tint persists even when inactive to signal urgency.
 
 ### Search Input
 
-`Input` with `MagnifyingGlass` icon inline-start, placeholder `"Search jobs…"`. Filters job list client-side by `title` and `description`. `w-48` at rest, expands to `w-64` on focus via `transition-all duration-200`.
+`Input` with `MagnifyingGlass` icon inline-start, placeholder `"Search jobs…"`. Filters job list client-side by `title` and `description`. `w-44` at rest, expands to `w-56` on focus via `transition-all duration-200`.
 
 ### Sort Dropdown
 
-`DropdownMenu` triggered by a `Button variant="outline" size="sm"` labelled `Sort` with `ArrowsDownUp` icon inline-start.
+`DropdownMenu` triggered by a `Button variant="outline" size="sm"` labelled with `Faders` icon and current sort label.
 
 Sort options inside a `DropdownMenuGroup`:
 - Due Date (default)
@@ -109,7 +110,7 @@ Sort options inside a `DropdownMenuGroup`:
 - Created Date
 - Status
 
-Active sort option shown with a `Check` icon inline-end.
+Active sort option shown with `text-primary font-medium`.
 
 ---
 
@@ -124,7 +125,7 @@ Jobs are grouped into four `Collapsible` sections rendered in fixed order. Compl
 | **Pending** | `status === 'pending'` (non-urgent) | `text-foreground` section label |
 | **Completed** | `status === 'completed'` | `text-muted-foreground` section label — collapsed |
 
-Each section header is `flex items-center gap-2 text-sm font-medium py-2` with a `CaretRight` icon that rotates 90° when expanded (`transition-transform duration-200`), a section label, and a job count `Badge`.
+Each section header is `flex items-center gap-2 text-xs font-semibold uppercase tracking-wide py-2` with a `CaretRight` icon that rotates 90° when expanded (`transition-transform duration-200`), a section label, and a job count `Badge`.
 
 When an active filter narrows the view (e.g., "In Progress" selected in the toolbar), section grouping is replaced with a flat filtered list — sections only apply in the `all` view.
 
@@ -139,7 +140,7 @@ Each job renders as a `Card` with a 4px left-border priority accent stripe and a
 ```
 rounded-xl border border-border bg-card
 transition-all duration-200
-hover:-translate-y-0.5 hover:shadow-elevated
+hover:-translate-y-0.5 hover:shadow-md
 cursor-pointer
 ```
 
@@ -161,12 +162,12 @@ Cards with `status === 'overdue'` override the priority stripe with `border-l-de
 ### Row 1 — Title Row
 
 ```
-flex items-start justify-between gap-3 p-4 pb-0
+flex items-start gap-3 p-4 pb-2
 ```
 
 **Left side:**
-- `CategoryIcon` (size-5) in a `rounded-lg size-8 flex items-center justify-center bg-muted` pill
-- `h3` job title: `font-semibold text-sm leading-snug line-clamp-1`
+- `CategoryIcon` (size-4) in a `rounded-lg size-8 flex items-center justify-center` pill
+- `h3` job title: `font-semibold text-sm leading-snug truncate`
 - Optional `description` below: `text-xs text-muted-foreground line-clamp-2 mt-0.5`
 
 **Right side:**
@@ -176,18 +177,16 @@ flex items-start justify-between gap-3 p-4 pb-0
 ### Row 2 — Meta Row
 
 ```
-flex items-center gap-3 px-4 py-2 text-xs text-muted-foreground
+flex items-center gap-2 px-4 py-1.5 text-xs text-muted-foreground
 ```
 
-- `MapPin` icon (size-3) + location string (parsed from description or a future `location` field; falls back to blank if absent)
-- `Separator orientation="vertical" className="h-3"` (when location is present)
-- `Clock` icon (size-3) + due time string: `"Due: Today 3:00 PM"` / `"Due in 2h"` / `"Due: 2h ago"` (overdue)
+- `Clock` icon (size-3) + due time string: `"Due in 2h"` / `"2h ago"` (overdue)
 - Overdue due-time text: `text-destructive font-medium`
 
 ### Row 3 — Action Footer
 
 ```
-flex items-center justify-between px-4 pb-4
+flex items-center justify-between px-4 pb-4 pt-1
 ```
 
 **Left:** Muted meta — `"Started 1h ago"` / `"Assigned 10:30 AM"` in `text-xs text-muted-foreground`
@@ -196,8 +195,8 @@ flex items-center justify-between px-4 pb-4
 
 | Status | Primary CTA | Secondary |
 |--------|-------------|-----------|
-| `pending` | `Button size="sm"` → "Start Job" | `Button variant="ghost" size="sm"` → "Details" |
-| `in_progress` | `Button size="sm"` variant success-toned → "Mark Done" | `Button variant="ghost" size="sm"` → "Details" |
+| `pending` | `Button size="sm" variant="outline"` → "Start Job" | `Button variant="ghost" size="sm"` → "Details" |
+| `in_progress` | `Button size="sm"` with success-toned classes → "Mark Done" | `Button variant="ghost" size="sm"` → "Details" |
 | `overdue` | `Button size="sm" variant="destructive"` → "Start Now" | `Button variant="ghost" size="sm"` → "Details" |
 | `completed` | — | `Button variant="ghost" size="sm"` → "Details" |
 
@@ -213,10 +212,10 @@ Derived client-side from job `title` keyword matching. Falls back to `ClipboardT
 
 | Category | Title keywords (case-insensitive) | Icon | bg-pill token |
 |----------|----------------------------------|------|--------------|
-| Maintenance | boiler, pipe, electrical, repair, fix, broken, leak, hvac, plumbing, generator | `Wrench` | `bg-warning/10` |
-| Housekeeping | clean, mop, sweep, sanitize, linen, laundry, room, ward, bathroom, disinfect | `Broom` | `bg-primary/10` |
-| Security | patrol, lock, access, badge, visitor, door, surveillance, fire | `ShieldChevron` | `bg-info/10` |
-| General (default) | — | `ClipboardText` | `bg-muted` |
+| Maintenance | boiler, pipe, electrical, repair, fix, broken, leak, hvac, plumbing, generator, filter, wiring, lift, elevator | `Wrench` | `bg-warning/10 text-warning` |
+| Housekeeping | clean, mop, sweep, sanitize, linen, laundry, room, ward, bathroom, disinfect, polish, lobby | `Sparkle` | `bg-primary/10 text-primary` |
+| Security | patrol, lock, access, badge, visitor, door, surveillance, fire, cctv, security | `Shield` | `bg-info/10 text-info` |
+| General (default) | — | `ClipboardText` | `bg-muted text-muted-foreground` |
 
 ---
 
@@ -226,7 +225,7 @@ Derived client-side from job `title` keyword matching. Falls back to `ClipboardT
 
 | Status | Display label | Badge classes |
 |--------|---------------|---------------|
-| `pending` | Pending | `bg-secondary text-secondary-foreground` |
+| `pending` | Pending | `variant="secondary"` |
 | `in_progress` | In Progress | `bg-primary/10 text-primary border border-primary/20` |
 | `completed` | Completed | `bg-success/10 text-success border border-success/20` |
 | `overdue` | Overdue | `bg-destructive/10 text-destructive border border-destructive/20` |
@@ -238,7 +237,7 @@ Derived client-side from job `title` keyword matching. Falls back to `ClipboardT
 | `urgent` | Urgent | `bg-destructive/10 text-destructive border border-destructive/20` |
 | `high` | High | `bg-warning/10 text-warning border border-warning/20` |
 | `medium` | Medium | `bg-primary/10 text-primary border border-primary/20` |
-| `low` | Low | `bg-secondary text-secondary-foreground` |
+| `low` | Low | `variant="secondary"` |
 
 All badges use `Badge` from `@khanect/ui`. No raw palette classes.
 
@@ -250,46 +249,48 @@ Opens when the user clicks anywhere on a job card body, or the explicit "Details
 
 ```
 Sheet — side="right"
-SheetContent — className="w-[480px] flex flex-col gap-0 p-0"
+SheetContent — className="w-[480px] flex flex-col gap-0 p-0 sm:max-w-[480px]"
 ```
 
 ### Sheet Header
 
 ```
 SheetHeader — px-6 pt-6 pb-4 border-b border-border
-  SheetTitle — text-base font-semibold
-  SheetDescription — sr-only (accessibility) or muted subtitle with category
+  SheetTitle — text-sm font-semibold leading-snug
+  SheetDescription — sr-only (accessibility)
 ```
 
-Includes the `StatusBadge` and `PriorityBadge` inline next to the title.
+Includes the `StatusBadge` and `PriorityBadge` inline next to the title, plus the category icon.
 
 ### Sheet Body
 
-Scrollable `flex flex-col gap-6 px-6 py-6 overflow-y-auto flex-1`:
+Scrollable `flex flex-col gap-5 px-6 py-5 overflow-y-auto flex-1`:
 
-**Metadata block** — `dl` with `dt`/`dd` pairs in `grid grid-cols-2 gap-y-3 text-sm`:
-
-| Field | Source | Treatment |
-|-------|--------|-----------|
-| Job ID | `job.id` | `font-mono text-xs text-muted-foreground` (truncated) |
-| Status | `job.status` | `StatusBadge` |
-| Priority | `job.priority` | `PriorityBadge` |
-| Created | `job.created_at` | Formatted date-time, `text-muted-foreground` |
-| Due | `job.due_at` | Formatted; `text-destructive` if overdue |
-| Category | derived | Category icon + label |
-
-**Description** — Full text in `p text-sm text-muted-foreground leading-relaxed`. Renders only if `job.description` is present.
+**Description block** — Full text in `p text-sm text-muted-foreground leading-relaxed`. Renders only if `job.description` is present.
 
 **Separator**
 
-**Status Timeline** — Three-step inline stepper showing `Assigned → Started → Done` with filled/hollow dots tied to current status. Uses `div` with `Separator` between steps. Circles: `size-2.5 rounded-full bg-primary` (reached) vs `bg-border` (not reached).
+**Metadata block** — `dl` with `dt`/`dd` pairs in `grid grid-cols-2 gap-y-4 text-sm`:
+
+| Field | Source | Treatment |
+|-------|--------|-----------|
+| Category | derived | Category icon + label |
+| Priority | `job.priority` | `PriorityBadge` |
+| Due | `job.due_at` | Formatted; `text-destructive` if overdue |
+| Assigned | `job.assigned_to` | `font-mono text-xs text-muted-foreground` (truncated) |
+| Created | `job.created_at` | Formatted date-time, `text-muted-foreground` |
+| Job ID | `job.id` | `font-mono text-xs text-muted-foreground` (truncated) |
+
+**Separator**
+
+**Status Timeline** — Three-step inline stepper showing `Assigned → In Progress → Done` with filled/hollow dots tied to current status. Uses `div` with `h-px w-16` separator between steps. Circles: `size-2.5 rounded-full bg-primary` (reached) vs `bg-border` (not reached).
 
 ### Sheet Footer
 
 `flex items-center justify-between px-6 py-4 border-t border-border`:
 
-| Status | Left button | Right button |
-|--------|-------------|--------------|
+| Status | Left button | Right button(s) |
+|--------|-------------|-----------------|
 | `pending` | — | `Button` → "Start Job" |
 | `in_progress` | `Button variant="outline"` → "Reassign" | `Button` success-toned → "Mark Done" |
 | `overdue` | `Button variant="outline"` → "Reassign" | `Button variant="destructive"` → "Start Now" |
@@ -303,7 +304,7 @@ When `data.warning` is present (a backend advisory, e.g., "Jobs may be delayed d
 
 ```tsx
 <Alert>
-  <WarningCircle className="text-warning" />
+  <WarningCircle className="size-4 text-warning" />
   <AlertDescription>{data.warning}</AlertDescription>
 </Alert>
 ```
@@ -323,11 +324,11 @@ Skeleton — rounded-xl h-9 w-32      (stat tiles × 4)
 
 ### Empty — No Jobs Assigned
 
-Renders when `data.jobs.length === 0` and no filter is active:
+Renders when `data.jobs.length === 0` and no filter is active. Uses demo data (`DEMO_JOBS`) as fallback, so this empty state is rarely seen:
 
 ```
 Card — CardContent centered, py-16
-  ClipboardText — size-12 text-muted-foreground
+  ClipboardText — size-10 text-muted-foreground
   h3 — "No jobs assigned"
   p — "You're all caught up. New jobs will appear here when assigned."
 ```
@@ -338,8 +339,8 @@ Renders when the active filter or search yields zero results:
 
 ```
 Card — CardContent centered, py-12
-  FunnelX — size-10 text-muted-foreground
-  h3 — "No [filter label] jobs"
+  Funnel — size-10 text-muted-foreground
+  h3 — "No [filter label] jobs found"
   p — "Try a different filter or clear your search."
   Button variant="outline" — "Clear filters"
 ```
@@ -354,15 +355,15 @@ If `facilitiesJobsQueryOptions` throws, the route-level error boundary catches i
 
 | Concern | Implementation |
 |---------|----------------|
-| Card hover lift | `transition-all duration-200 hover:-translate-y-0.5 hover:shadow-elevated` |
+| Card hover lift | `transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md` |
 | Overdue accent pulse | `motion-safe:animate-pulse` on the `border-l-4` stripe element only — `motion-reduce:animate-none` |
-| Section caret rotation | `transition-transform duration-200 data-[state=open]:rotate-90` via `Collapsible` |
+| Section caret rotation | `transition-transform duration-200` with `open && "rotate-90"` via `Collapsible` |
 | Filter tab switch | No animation — instant update (list data is already in memory) |
 | Sheet slide-in | Default 300ms ease-out (Base UI `Sheet` component) |
 | Critical overdue info | Never gated behind animation; content visible at `0ms` even with pulse on accent |
 | Focus rings | `focus-visible:ring-2 focus-visible:ring-ring` on all interactive elements via primitives |
-| Touch targets | All action buttons minimum `h-9` (≥ 36px) — job cards themselves are large enough as tap targets |
-| ARIA | `SheetTitle` always rendered; `ToggleGroup` role="group" with `aria-label="Filter jobs by status"` |
+| Touch targets | All action buttons minimum `h-7` — job cards themselves are large enough as tap targets |
+| ARIA | `SheetTitle` always rendered; filter buttons have implicit `role="button"` |
 
 ---
 
@@ -374,19 +375,16 @@ If `facilitiesJobsQueryOptions` throws, the route-level error boundary catches i
 | `apps/web-vite/app/routes/_authenticated._facilities.facilities.tsx` | Route definition with `facilitiesJobsQueryOptions` loader |
 | `@khanect/data-layer` — `facilitiesJobsQueryOptions` | TanStack Query options for job list |
 | `@khanect/data-layer` — `FacilitiesJob`, `FacilitiesJobStatus`, `FacilitiesJobPriority` | Domain types from Valibot contracts |
-| `@khanect/ui` — `Card`, `CardContent`, `CardHeader`, `CardTitle`, `CardFooter` | Job cards and stat tiles |
+| `@khanect/ui` — `Card`, `CardContent` | Job cards and stat tiles |
 | `@khanect/ui` — `Badge` | Status and priority badges |
 | `@khanect/ui` — `Sheet`, `SheetContent`, `SheetHeader`, `SheetTitle`, `SheetDescription`, `SheetFooter` | Job detail panel |
 | `@khanect/ui` — `Alert`, `AlertDescription` | Warning banner |
-| `@khanect/ui` — `Skeleton` | Loading placeholders |
 | `@khanect/ui` — `Input` | Search input |
 | `@khanect/ui` — `Button` | All CTAs |
 | `@khanect/ui` — `DropdownMenu`, `DropdownMenuTrigger`, `DropdownMenuContent`, `DropdownMenuItem`, `DropdownMenuGroup` | Sort dropdown |
-| `@khanect/ui` — `ToggleGroup`, `ToggleGroupItem` | Status filter strip |
 | `@khanect/ui` — `Collapsible`, `CollapsibleTrigger`, `CollapsibleContent` | Priority section groups |
 | `@khanect/ui` — `Separator` | Visual dividers in meta row and sheet |
-| `@khanect/ui` — `Tooltip`, `TooltipTrigger`, `TooltipContent` | Due-time tooltip on truncated timestamps |
-| `@/components/icons/phosphor` | `ClipboardText`, `WarningCircle`, `Warning`, `CheckCircle`, `CircleNotch`, `Wrench`, `Broom`, `ShieldChevron`, `MapPin`, `Clock`, `MagnifyingGlass`, `ArrowsDownUp`, `FunnelX`, `CaretRight` |
+| `@/components/icons/phosphor` | `ClipboardText`, `WarningCircle`, `Warning`, `CheckCircle`, `CircleNotch`, `Wrench`, `Sparkle`, `Shield`, `Clock`, `MagnifyingGlass`, `Faders`, `Funnel`, `CaretRight`, `X` |
 
 ---
 
@@ -394,7 +392,7 @@ If `facilitiesJobsQueryOptions` throws, the route-level error boundary catches i
 
 ### Inline Route Composition
 
-All composition (stats, filter bar, grouped list, sheet) lives directly in the route's `FacilitiesJobsPage` component — no dedicated page-content component. This matches the existing pattern in `facilities.lazy.tsx`.
+All composition (stats, filter bar, grouped list, sheet) lives directly in the route's `FacilitiesJobsPage` component — no dedicated page-content component. This matches the existing pattern in `_authenticated._facilities.facilities.lazy.tsx`.
 
 ### Client-Side Derived State
 
@@ -406,15 +404,7 @@ Stats counts, category inference, section grouping, filter matching, and search 
 
 ### No Right Drawer
 
-The facilities persona does not render the shared right drawer from `UniversalLayout`. Do not add drawer triggers or `pr-16` right padding adjustments.
-
-### Sheet Positioning
-
-The detail sheet should match the admin dashboard pattern for proper spacing:
-
-```tsx
-className="data-[side=right]:top-4 data-[side=right]:bottom-4 data-[side=right]:right-2 data-[side=right]:h-auto w-[480px]"
-```
+The facilities persona does not render the shared right drawer from `AppShell`. Do not add drawer triggers or right padding adjustments.
 
 ---
 
@@ -428,4 +418,3 @@ className="data-[side=right]:top-4 data-[side=right]:bottom-4 data-[side=right]:
 - [`../../10-shadcn-compliance.md`](../../10-shadcn-compliance.md) — shadcn composition rules
 - [`../../motion/README.md`](../../motion/README.md) — Motion and animation guidance
 - [`../../color-and-theme/README.md`](../../color-and-theme/README.md) — Semantic color token map
-- [`../admin/dashboard.md`](../admin/dashboard.md) — Sheet positioning patterns

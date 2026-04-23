@@ -258,12 +258,12 @@ try {
 
 ## Icon Usage
 
-Both apps use `lucide-react-native`:
+Both apps use `phosphor-react-native`:
 
 ```tsx
-import { Home, Calendar, User } from 'lucide-react-native';
+import { House, CalendarBlank, User } from 'phosphor-react-native';
 
-<Home color="#2563eb" size={24} />
+<House color="#2563eb" size={24} weight="duotone" />
 ```
 
 ## Auth Patterns

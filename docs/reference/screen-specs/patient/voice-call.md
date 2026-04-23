@@ -38,7 +38,7 @@ AI voice assistant interface for patients. Handles voice connection, session sta
 ## Key Dependencies
 
 - `expo-router` - Navigation
-- `@phosphor-icons/react` - Icons (Phone, Microphone, MicrophoneSlash, ArrowsClockwise, Users, WarningCircle)
+- `phosphor-react-native` - Icons (Phone, Microphone, MicrophoneSlash, ArrowsClockwise, Users, WarningCircle)
 - `react-native-safe-area-context` - SafeAreaView
 - `../contexts/VoiceContext` - `useVoice` hook
 - `../lib/analytics/voice` - `voiceAnalytics`
@@ -49,7 +49,7 @@ AI voice assistant interface for patients. Handles voice connection, session sta
 ## Navigation Notes
 
 - Full-screen stack (no tab bar)
-- Accessed via VoiceButton FAB on Home screen
+- Accessed via VoiceButton FAB on Home screen or from Care hub
 - Emergency trigger → `/emergency`
 - Escalation → `/reception` (not yet implemented)
 - End call → `router.back()`
@@ -82,6 +82,6 @@ Back    Handoff          Escalation → /reception
 ## Related Docs
 
 - [`./emergency.md`](./emergency.md) - Emergency screen
-- [`./voice-history.md`](./voice-history.md) - Call history
+- [`./care.md`](./care.md) - Care hub (alternative access point)
 - [`./home.md`](./home.md) - Home with VoiceButton
 - [`../../mobile-shared.md`](../../mobile-shared.md) - LiveKit integration notes

@@ -1,25 +1,33 @@
 # Fulfillment Screens
 
-Verified against `apps/web-vite/app/app/(fulfillment)` and the shared fulfillment shell.
+Verified against `apps/web-vite/app/routes/_authenticated._fulfillment.*`.
 
 ## Persona Scope
 
-- route group: `(fulfillment)`
-- layout file: `apps/web-vite/app/app/(fulfillment)/layout.tsx`
-- shell: `UniversalLayout persona="fulfillment"`
-- sidebar config: `fulfillmentSidebarConfig`
-- right drawer: not rendered by `UniversalLayout`, even though the drawer component contains fulfillment billing logic
+- route group: `_authenticated._fulfillment`
+- layout file: `apps/web-vite/app/routes/_authenticated._fulfillment.tsx`
+- shell: `AppShell persona="fulfillment"`
+- sidebar: `FulfillmentSidebar` (from `components/shell/FulfillmentSidebar.tsx`)
+- right drawer: not rendered for the fulfillment persona
 
 ## Route Inventory
 
-| Route | Wrapper file | Primary screen entry | Owning feature | Doc status |
+| Route | Lazy route file | Primary screen entry | Page type | Doc status |
 | --- | --- | --- | --- | --- |
-| `/fulfillment` | `apps/web-vite/app/app/(fulfillment)/fulfillment/page.tsx` | `apps/web-vite/app/features/fulfillment/components/KanbanBoard.tsx` | fulfillment | documented |
-| `/queue` | `apps/web-vite/app/app/(fulfillment)/queue/page.tsx` | `apps/web-vite/app/features/fulfillment/components/ServiceQueue.tsx` | fulfillment | documented |
-| `/inventory` | `apps/web-vite/app/app/(fulfillment)/inventory/page.tsx` | `apps/web-vite/app/features/fulfillment/components/InventoryAlerts.tsx` plus inline placeholder table | fulfillment | documented |
-| `/alerts` | `apps/web-vite/app/app/(fulfillment)/alerts/page.tsx` | inline route composition with cards and `InventoryAlerts` | fulfillment | documented |
-| `/fulfillment/schedule` | `apps/web-vite/app/app/(fulfillment)/fulfillment/schedule/page.tsx` | `apps/web-vite/app/features/schedule/pages/SchedulePageContent.tsx` | schedule | documented |
-| `/fulfillment/settings` | `apps/web-vite/app/app/(fulfillment)/fulfillment/settings/page.tsx` | `apps/web-vite/app/features/settings/pages/SettingsPageContent.tsx` | settings | documented |
+| `/fulfillment` | `_authenticated._fulfillment.fulfillment.lazy.tsx` | inline `FulfillmentBoardPage` | inline | documented |
+| `/queue` | `_authenticated._fulfillment.queue.lazy.tsx` | inline `FulfillmentQueuePage` | inline | documented |
+| `/inventory` | `_authenticated._fulfillment.inventory.lazy.tsx` | `FulfillmentInventoryTable` from `components/tables/fulfillment-inventory-table` | shared component | documented |
+| `/alerts` | `_authenticated._fulfillment.alerts.lazy.tsx` | inline `FulfillmentAlertsPage` | inline | documented |
+| `/fulfillment/schedule` | `_authenticated._fulfillment.fulfillment.schedule.lazy.tsx` | inline `FulfillmentSchedulePage` | inline | documented |
+| `/fulfillment/settings` | `_authenticated._fulfillment.fulfillment.settings.lazy.tsx` | inline `FulfillmentSettingsPage` | inline | documented |
+| `/requisitions` | `_authenticated._fulfillment.requisitions.lazy.tsx` | inline `WardRequisitionsPage` | inline | documented |
+
+## Notes
+
+- All fulfillment routes are TanStack Router flat files in `apps/web-vite/app/routes/`.
+- Nearly all pages are inline in their lazy route files — only inventory delegates to a shared table component.
+- There is no `features/fulfillment/` directory. No `KanbanBoard`, `ServiceQueue`, `InventoryAlerts`, or `PriorityAlert` components exist as claimed in older specs.
+- The `/requisitions` route is a ward medication/supply request form and was not documented in earlier specs.
 
 ## Screen Docs
 
@@ -29,3 +37,4 @@ Verified against `apps/web-vite/app/app/(fulfillment)` and the shared fulfillmen
 - [`alerts.md`](./alerts.md)
 - [`schedule.md`](./schedule.md)
 - [`settings.md`](./settings.md)
+- [`requisitions.md`](./requisitions.md)

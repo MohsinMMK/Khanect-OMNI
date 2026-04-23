@@ -2,6 +2,9 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 
+/* Tell Tailwind v4 to scan monorepo packages for class names */
+@source "../../packages/ui/src";
+
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
@@ -80,11 +83,11 @@
   --border: oklch(0.922 0 0);
   --input: oklch(0.922 0 0);
   --ring: oklch(0.708 0 0);
-  --sidebar: oklch(0.985 0 0);
+  --sidebar: oklch(0.975 0 0);
   --sidebar-foreground: oklch(0.145 0 0);
   --sidebar-accent: oklch(0.97 0 0);
   --sidebar-accent-foreground: oklch(0.205 0 0);
-  --sidebar-border: oklch(0.922 0 0);
+  --sidebar-border: oklch(0.88 0 0);
   --sidebar-ring: oklch(0.708 0 0);
 
   --primary: oklch(0.508 0.118 165.612);
@@ -143,11 +146,11 @@
   --border: oklch(1 0 0 / 10%);
   --input: oklch(1 0 0 / 15%);
   --ring: oklch(0.556 0 0);
-  --sidebar: oklch(0.205 0 0);
+  --sidebar: oklch(0.195 0 0);
   --sidebar-foreground: oklch(0.985 0 0);
   --sidebar-accent: oklch(0.269 0 0);
   --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(1 0 0 / 10%);
+  --sidebar-border: oklch(1 0 0 / 14%);
   --sidebar-ring: oklch(0.556 0 0);
 
   --primary: oklch(0.432 0.095 166.913);
@@ -355,6 +358,31 @@
       inset 0 1px 0 color-mix(in oklab, var(--foreground) 72%, transparent),
       0 0 0 1px color-mix(in oklab, var(--border) 12%, transparent),
       0 4px 9px color-mix(in oklab, var(--border) 6%, transparent);
+  }
+}
+
+/* Sidebar visibility enhancements */
+[data-slot="sidebar-container"] {
+  box-shadow:
+    1px 0 4px color-mix(in oklab, var(--foreground) 4%, transparent),
+    0 0 0 1px color-mix(in oklab, var(--sidebar-border) 50%, transparent);
+}
+
+/* Collapsed rail — subtle background tint so it's never invisible */
+[data-slot="sidebar"][data-state="collapsed"] [data-slot="sidebar-container"] {
+  background: color-mix(in oklab, var(--sidebar) 96%, var(--sidebar-foreground) 4%);
+}
+
+/* Fallback: force sidebar visible on desktop (≥768px) regardless of Tailwind class issues */
+@media (min-width: 768px) {
+  [data-slot="sidebar"] {
+    display: block !important;
+  }
+  [data-slot="sidebar-container"] {
+    display: flex !important;
+  }
+  [data-slot="sidebar-gap"] {
+    width: var(--sidebar-width, 16rem) !important;
   }
 }
 

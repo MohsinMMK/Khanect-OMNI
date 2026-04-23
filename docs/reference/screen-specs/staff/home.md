@@ -32,13 +32,16 @@ Ward overview for clinical staff. Shows bed capacity statistics and list of ward
 - `expo-router` - Navigation (`useRouter`)
 - `react-native` - FlatList, RefreshControl
 - `react-native-safe-area-context` - SafeAreaView
-- `../../lib/api` - `fetchWards`, `WardSummary`
+- `@khanect/data-layer` - `useWardsListQuery`, `WardSummary`
+- `../../lib/data-layer/runtime` - `createMobileStaffRuntime`
+- `../../components/ScanFAB` - floating scan action button
 
 ## Navigation Notes
 
 - Default tab screen (index)
-- Ward tap → `/patients?ward_id={id}` (not yet implemented)
+- Ward tap → `/patients?ward_id={id}`
 - Stats calculated from ward data
+- Scan access via `ScanFAB` floating button
 
 ## Platform Considerations
 
@@ -54,8 +57,9 @@ Ward overview for clinical staff. Shows bed capacity statistics and list of ward
   - `availableBeds`: sum of available beds
 - Ward cards show available count as green badge
 - Empty state shows "No wards found"
+- Wrapped in `Suspense` with loading fallback
 
 ## Related Docs
 
-- [`./scan.md`](./scan.md) - Patient scanning (alternative access)
+- [`./scan.md`](./scan.md) - Patient scanning (via ScanFAB)
 - [`./patient-detail.md`](./patient-detail.md) - Patient chart view

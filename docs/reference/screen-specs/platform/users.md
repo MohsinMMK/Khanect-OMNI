@@ -2,23 +2,22 @@
 
 - Route: `/platform/users`
 - Route group: `_platform`
-- Wrapper file: `apps/web-vite/app/routes/_platform/platform/users/page.lazy.tsx`
-- Primary screen entry: `apps/web-vite/app/components/platform/pages/UsersPage.tsx`
-- Layout shell: `PlatformLayout`
+- Route file: `apps/web-vite/app/routes/_platform.platform.users.lazy.tsx`
+- Primary component: inline `PlatformUsersPage`
+- Layout shell: `PlatformShell`
 
 ## Purpose
 
 Cross-tenant user listing with search and pagination.
 
-## Supporting Components
+## Composition
 
-- `apps/web-vite/app/components/platform/components/UserTable.tsx`
-- `apps/web-vite/app/components/platform/hooks/useAllUsers.ts`
+- Thin wrapper around `PlatformUsersTable` with `p-6` padding
 
-## Implementation Notes
+## Key Dependencies
 
-- search and pagination state are local to `UsersPage.tsx`
-- current page size is defined inside the feature page component
+- `apps/web-vite/app/components/tables/platform-users-table.tsx` — `PlatformUsersTable`
+- `apps/web-vite/app/components/shell/ContentSkeleton.tsx` — pending state
 
 ## Related Docs
 

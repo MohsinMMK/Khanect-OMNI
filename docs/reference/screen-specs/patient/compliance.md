@@ -32,10 +32,10 @@ Each card has:
 ## Key Dependencies
 
 - `expo-router` - Navigation
-- `@phosphor-icons/react` - Icons (Shield, Database, Activity, CaretLeft)
+- `phosphor-react-native` - Icons (Shield, Database, Pulse, CaretLeft)
 - `react-native-safe-area-context` - SafeAreaView
 - `../stores/authStore` - User data (patient_id)
-- `../lib/compliance/service` - `getPatientComplianceSummary`, `ComplianceSummary`
+- `@khanect/data-layer` - `useComplianceSummaryQuery`
 
 ## Status Colors
 
@@ -66,6 +66,7 @@ Each card has:
 - Shows consent purpose, last updated date
 - FHIR compliance indicator for ABDM
 - Last audit date displayed if available
+- Data fetched via `@khanect/data-layer` TanStack Query hooks
 
 ## Related Docs
 
