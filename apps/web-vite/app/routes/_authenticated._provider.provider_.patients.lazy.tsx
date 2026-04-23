@@ -42,9 +42,8 @@ function ProviderPatientsPage() {
 
   const handleNavigatePatient = (patientId: string) => {
     navigate({
-      to: "/provider/patients/$id" as any,
-      params: { id: patientId } as any,
-      search: {} as any,
+      to: "/provider/patients/$id",
+      params: { id: patientId },
     });
   };
 

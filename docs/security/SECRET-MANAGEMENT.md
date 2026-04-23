@@ -100,8 +100,7 @@ Compatibility aliases are still accepted by the runtime loader, but they are not
 
 The web deployment consumes the namespace-local `web-env` secret:
 
-- `apps-staging/web-env`
-- `apps-production/web-env`
+- `apps-production/web-vite-env`
 
 The deploy workflows patch `web-env` before rollout so the runtime env and Docker build args stay aligned. The live app reads `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, `VITE_API_URL`, and `VITE_SITE_URL` from that runtime secret.
 
@@ -222,12 +221,12 @@ Check these in order:
 Likely causes:
 
 - `kong-config` drifted from `supabase-jwt`
-- `web-env` does not match the live `ANON_KEY`
+- `web-vite-env` does not match the live `ANON_KEY`
 
 Fix path:
 
 1. Re-run `bash scripts/generate-supabase-jwt.sh`
-2. Re-run the staging or production deploy workflow so `web-env` is patched again
+2. Re-run the production deploy workflow so `web-vite-env` is patched again
 
 ### CI/CD failing with secret error
 

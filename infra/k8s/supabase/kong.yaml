@@ -45,7 +45,7 @@ data:
                 - "http://127.0.0.1:5173"
                 - "https://127.0.0.1:5173"
                 - "https://omni.khanect.com"
-                - "https://omni-staging.khanect.com"
+                - "https://omni.khanect.com"
               methods:
                 - GET
                 - POST
@@ -89,7 +89,7 @@ data:
                 - "http://127.0.0.1:5173"
                 - "https://127.0.0.1:5173"
                 - "https://omni.khanect.com"
-                - "https://omni-staging.khanect.com"
+                - "https://omni.khanect.com"
               methods:
                 - GET
                 - POST
@@ -137,7 +137,7 @@ data:
                 - "http://127.0.0.1:5173"
                 - "https://127.0.0.1:5173"
                 - "https://omni.khanect.com"
-                - "https://omni-staging.khanect.com"
+                - "https://omni.khanect.com"
               methods:
                 - GET
                 - POST

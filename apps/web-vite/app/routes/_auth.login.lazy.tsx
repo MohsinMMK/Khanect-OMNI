@@ -188,8 +188,7 @@ function LoginPage() {
       <p className="text-center text-sm text-muted-foreground">
         Don&apos;t have an account?{" "}
         <Link
-          to={"/signup" as any}
-          search={{} as any}
+          to="/signup"
           className="font-medium text-foreground underline-offset-4 transition-colors hover:underline"
         >
           Sign up

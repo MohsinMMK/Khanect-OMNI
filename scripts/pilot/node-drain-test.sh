@@ -2,36 +2,23 @@
 set -uo pipefail
 
 # Node Drain Resilience Test Script
-# Usage: ./scripts/pilot/node-drain-test.sh [staging|production] <node-name>
+# Usage: ./scripts/pilot/node-drain-test.sh <node-name>
 
-ENVIRONMENT="${1:-}"
-NODE_NAME="${2:-}"
+NODE_NAME="${1:-}"
 
-if [[ -z "$ENVIRONMENT" || -z "$NODE_NAME" ]]; then
-  echo "Error: Usage: $0 [staging|production] <node-name>"
+if [[ -z "$NODE_NAME" ]]; then
+  echo "Error: Usage: $0 <node-name>"
   exit 1
 fi
 
-if [[ "$ENVIRONMENT" != "staging" && "$ENVIRONMENT" != "production" ]]; then
-  echo "Error: Unknown environment '$ENVIRONMENT'. Use 'staging' or 'production'."
-  exit 1
-fi
-
-if [[ "$ENVIRONMENT" == "staging" ]]; then
-  WEB_URL="https://omni-staging.khanect.com/"
-  BACKEND_URL="https://api-staging.khanect.com/__encore/healthz"
-  NAMESPACE="apps-staging"
-else
-  WEB_URL="https://omni.khanect.com/"
-  BACKEND_URL="https://api.khanect.com/__encore/healthz"
-  NAMESPACE="apps-production"
-fi
+WEB_URL="https://omni.khanect.com/"
+BACKEND_URL="https://api.khanect.com/__encore/healthz"
+NAMESPACE="apps-production"
 
 LOG_FILE="downtime-$(date +%Y%m%d-%H%M%S).log"
 EVIDENCE_DIR="test-artifacts/node-drain"
 
 echo "=== Node Drain Resilience Test ==="
-echo "Environment: $ENVIRONMENT"
 echo "Node: $NODE_NAME"
 echo "Web URL: $WEB_URL"
 echo "Backend URL: $BACKEND_URL"
@@ -96,7 +83,7 @@ while IFS=, read -r ts web backend; do
 done < "$LOG_FILE"
 
 mkdir -p "$EVIDENCE_DIR"
-EVIDENCE_FILE="$EVIDENCE_DIR/node-drain-${ENVIRONMENT}-$(date +%Y%m%d-%H%M%S).log"
+EVIDENCE_FILE="$EVIDENCE_DIR/node-drain-$(date +%Y%m%d-%H%M%S).log"
 cp "$LOG_FILE" "$EVIDENCE_FILE"
 
 echo ""

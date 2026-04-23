@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useCallback, Suspense } from "react";
+import { useState, useCallback, Suspense, lazy } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import type { PatientRecordDetail, PatientMedication } from "@khanect/data-layer";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@khanect/ui";
@@ -26,7 +26,9 @@ import { AddDiagnosisDialog } from "../modals/AddDiagnosisDialog";
 import { PrescribeMedicationDialog } from "../modals/PrescribeMedicationDialog";
 import { EditPatientDialog } from "../modals/EditPatientDialog";
 import { UploadDocumentDialog } from "../modals/UploadDocumentDialog";
-import { VideoCallDialog } from "../modals/VideoCallDialog";
+const VideoCallDialog = lazy(() =>
+  import("../modals/VideoCallDialog").then((m) => ({ default: m.VideoCallDialog })),
+);
 import { NewAppointmentDialog } from "../modals/NewAppointmentDialog";
 import { NewLabOrderDialog } from "../modals/NewLabOrderDialog";
 import { CreateReferralModal } from "../../referrals/CreateReferralModal";
@@ -194,7 +196,11 @@ export function PatientWorkspace({
               value="lab_results"
               className="mt-0 motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-1 motion-safe:duration-200"
             >
-              <Suspense fallback={<div className="p-4 text-sm text-muted-foreground">Loading lab results...</div>}>
+              <Suspense
+                fallback={
+                  <div className="p-4 text-sm text-muted-foreground">Loading lab results...</div>
+                }
+              >
                 <LabResultsTab
                   patientId={patientId}
                   runtime={runtime}
@@ -266,12 +272,14 @@ export function PatientWorkspace({
         patientId={patientId}
         runtime={runtime}
       />
-      <VideoCallDialog
-        open={videoOpen}
-        onOpenChange={setVideoOpen}
-        patientId={patientId}
-        patientName={`${record.patient.first_name} ${record.patient.last_name}`}
-      />
+      <Suspense fallback={null}>
+        <VideoCallDialog
+          open={videoOpen}
+          onOpenChange={setVideoOpen}
+          patientId={patientId}
+          patientName={`${record.patient.first_name} ${record.patient.last_name}`}
+        />
+      </Suspense>
       <NewAppointmentDialog
         open={appointmentOpen}
         onOpenChange={setAppointmentOpen}

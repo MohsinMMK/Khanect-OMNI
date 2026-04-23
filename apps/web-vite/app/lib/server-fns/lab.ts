@@ -85,14 +85,12 @@ export const createLabOrderServerFn = createServerFn({ method: "POST" })
     }),
   ])
   .inputValidator((input: unknown) => v.parse(CreateLabOrderInputSchema, input))
-  .handler(
-    async ({ data }): Promise<import("@khanect/data-layer").FulfillmentQueueItem> => {
-      return encoreFetch<import("@khanect/data-layer").FulfillmentQueueItem>(
-        "/fulfillment-queue/lab",
-        { method: "POST", body: JSON.stringify(data) },
-      );
-    },
-  );
+  .handler(async ({ data }): Promise<import("@khanect/data-layer").FulfillmentQueueItem> => {
+    return encoreFetch<import("@khanect/data-layer").FulfillmentQueueItem>(
+      "/fulfillment-queue/lab",
+      { method: "POST", body: JSON.stringify(data) },
+    );
+  });
 
 export const enterLabResultServerFn = createServerFn({ method: "POST" })
   .middleware([
@@ -127,14 +125,12 @@ export const approveLabResultsServerFn = createServerFn({ method: "POST" })
     }),
   ])
   .inputValidator((input: unknown) => v.parse(ApproveLabResultsInputSchema, input))
-  .handler(
-    async ({ data }): Promise<import("@khanect/data-layer").FulfillmentQueueItem> => {
-      return encoreFetch<import("@khanect/data-layer").FulfillmentQueueItem>(
-        `/fulfillment-queue/lab/${encodeURIComponent(data.fulfillmentItemId)}/approve`,
-        { method: "POST", body: JSON.stringify(data) },
-      );
-    },
-  );
+  .handler(async ({ data }): Promise<import("@khanect/data-layer").FulfillmentQueueItem> => {
+    return encoreFetch<import("@khanect/data-layer").FulfillmentQueueItem>(
+      `/fulfillment-queue/lab/${encodeURIComponent(data.fulfillmentItemId)}/approve`,
+      { method: "POST", body: JSON.stringify(data) },
+    );
+  });
 
 export const getLabOrderResultsServerFn = createServerFn({ method: "GET" })
   .middleware([
@@ -145,13 +141,10 @@ export const getLabOrderResultsServerFn = createServerFn({ method: "GET" })
       getResource: (ctx) => ({ type: "tenant", id: ctx.tenantId }),
     }),
   ])
-  .inputValidator((input: unknown) =>
-    v.parse(v.object({ fulfillmentItemId: v.string() }), input),
-  )
+  .inputValidator((input: unknown) => v.parse(v.object({ fulfillmentItemId: v.string() }), input))
   .handler(async ({ data }): Promise<LabResult[]> => {
     const response = await encoreFetch<{ results: LabResult[] }>(
       `/lab-results/by-order/${encodeURIComponent(data.fulfillmentItemId)}`,
     );
     return response.results;
   });
-

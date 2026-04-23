@@ -42,10 +42,14 @@ const WardsListInputSchema = v.optional(
  * Tenant is resolved from middleware — not trusted from input.
  */
 export const listWardsServerFn = createServerFn({ method: "GET" })
-  .middleware([jwtInterceptorMiddleware, tenantFunctionMiddleware, createAuthorizationMiddleware({
-    action: "ward.read",
-    getResource: (ctx) => ({ type: "tenant", id: ctx.tenantId }),
-  })])
+  .middleware([
+    jwtInterceptorMiddleware,
+    tenantFunctionMiddleware,
+    createAuthorizationMiddleware({
+      action: "ward.read",
+      getResource: (ctx) => ({ type: "tenant", id: ctx.tenantId }),
+    }),
+  ])
   .inputValidator((input: unknown) => v.parse(WardsListInputSchema, input))
   .handler(async ({ context, data }): Promise<WardsListResult> => {
     const ctx = context as TenantFunctionContext;

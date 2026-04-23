@@ -15,10 +15,14 @@ import {
 import { fetchTenantProviderTasks } from "../server/provider-workbench-data";
 
 export const listTasksServerFn = createServerFn({ method: "GET" })
-  .middleware([jwtInterceptorMiddleware, tenantFunctionMiddleware, createAuthorizationMiddleware({
-    action: "task.read",
-    getResource: (ctx) => ({ type: "tenant", id: ctx.tenantId }),
-  })])
+  .middleware([
+    jwtInterceptorMiddleware,
+    tenantFunctionMiddleware,
+    createAuthorizationMiddleware({
+      action: "task.read",
+      getResource: (ctx) => ({ type: "tenant", id: ctx.tenantId }),
+    }),
+  ])
   .inputValidator((input: unknown) => v.parse(TaskListInputSchema, input))
   .handler(async ({ context, data }): Promise<TaskListResponse> => {
     const ctx = context as TenantFunctionContext;

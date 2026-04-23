@@ -10,9 +10,9 @@ export function getRouter() {
       queryClient,
     },
     defaultPreload: "intent",
-    defaultPreloadStaleTime: 30_000,
-    defaultPendingMs: 400,
-    defaultPendingMinMs: 200,
+    defaultPreloadStaleTime: 60_000,
+    defaultPendingMs: 200,
+    defaultPendingMinMs: 100,
   });
 }
 

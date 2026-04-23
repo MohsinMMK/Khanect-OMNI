@@ -119,41 +119,6 @@ metadata:
 
 ---
 # -----------------------------------------------------------------------------
-# Namespace: apps-staging
-# Purpose: Staging environment for application workloads
-# Access: Developers, QA, automated CI/CD
-# -----------------------------------------------------------------------------
-apiVersion: v1
-kind: Namespace
-metadata:
-  name: apps-staging
-  labels:
-    environment: staging
-    tier: application
-    managed-by: platform-team
-    component: apps
-    cost-center: engineering
-    data-classification: internal
-    compliance-scope: none
-    backup-enabled: "false"
-    dr-tier: standard
-    kubernetes.io/metadata.name: apps-staging
-    # GitOps integration
-    argocd.argoproj.io/managed-by: argocd
-  annotations:
-    khanect.omni/docs: "https://wiki.khanect.omni/apps-staging-namespace"
-    khanect.omni/owner: "engineering@khanect.omni"
-    khanect.omni/slack-channel: "#engineering"
-    khanect.omni/oncall: "engineering-oncall"
-    khanect.omni/created-by: "phase-06-automation"
-    khanect.omni/description: "Staging environment for all application workloads"
-    # Resource lifecycle
-    khanect.omni/auto-sleep: "true"
-    khanect.omni/sleep-schedule: "0 20 * * *"
-    khanect.omni/wake-schedule: "0 8 * * 1-5"
-
----
-# -----------------------------------------------------------------------------
 # Namespace: apps-production
 # Purpose: Production environment for application workloads
 # Access: Senior developers (read), SRE (write), automated deployment

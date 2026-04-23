@@ -7,24 +7,46 @@ import type { StaffMember } from "@khanect/data-layer";
 // Mock UI primitives
 vi.mock("@khanect/ui", () => ({
   Card: ({ children, onClick }: { children: React.ReactNode; onClick?: () => void }) => (
-    <div data-testid="card" onClick={onClick}>{children}</div>
+    <div data-testid="card" onClick={onClick}>
+      {children}
+    </div>
   ),
   CardContent: ({ children }: { children: React.ReactNode }) => (
     <div data-testid="card-content">{children}</div>
   ),
-  Avatar: ({ children }: { children: React.ReactNode }) => <div data-testid="avatar">{children}</div>,
+  Avatar: ({ children }: { children: React.ReactNode }) => (
+    <div data-testid="avatar">{children}</div>
+  ),
   AvatarFallback: ({ children }: { children: React.ReactNode }) => (
     <span data-testid="avatar-fallback">{children}</span>
   ),
-  Badge: ({ children }: { children: React.ReactNode }) => <span data-testid="badge">{children}</span>,
-  Button: ({ children, onClick }: { children: React.ReactNode; onClick?: () => void }) => (
-    <button data-testid="button" onClick={onClick}>{children}</button>
+  Badge: ({ children }: { children: React.ReactNode }) => (
+    <span data-testid="badge">{children}</span>
   ),
-  DropdownMenu: ({ children }: { children: React.ReactNode }) => <div data-testid="dropdown">{children}</div>,
-  DropdownMenuTrigger: ({ children }: { children: React.ReactNode }) => <div data-testid="dropdown-trigger">{children}</div>,
-  DropdownMenuContent: ({ children }: { children: React.ReactNode }) => <div data-testid="dropdown-content">{children}</div>,
-  DropdownMenuItem: ({ children, onClick }: { children: React.ReactNode; onClick?: (e: any) => void }) => (
-    <div data-testid="dropdown-item" onClick={onClick}>{children}</div>
+  Button: ({ children, onClick }: { children: React.ReactNode; onClick?: () => void }) => (
+    <button data-testid="button" onClick={onClick}>
+      {children}
+    </button>
+  ),
+  DropdownMenu: ({ children }: { children: React.ReactNode }) => (
+    <div data-testid="dropdown">{children}</div>
+  ),
+  DropdownMenuTrigger: ({ children }: { children: React.ReactNode }) => (
+    <div data-testid="dropdown-trigger">{children}</div>
+  ),
+  DropdownMenuContent: ({ children }: { children: React.ReactNode }) => (
+    <div data-testid="dropdown-content">{children}</div>
+  ),
+  DropdownMenuItem: ({
+    children,
+    onClick,
+  }: {
+    children: React.ReactNode;
+    onClick?: (e: any) => void;
+  }) => (
+    <div data-testid="dropdown-item" onClick={onClick}>
+      {children}
+    </div>
   ),
   DropdownMenuSeparator: () => <hr data-testid="dropdown-separator" />,
 }));
@@ -91,9 +113,9 @@ describe("StaffCard", () => {
     const onEdit = vi.fn();
     render(<StaffCard staff={createStaff()} onEdit={onEdit} />);
 
-    const editItem = screen.getAllByTestId("dropdown-item").find((el) =>
-      el.textContent?.includes("Edit")
-    );
+    const editItem = screen
+      .getAllByTestId("dropdown-item")
+      .find((el) => el.textContent?.includes("Edit"));
     if (editItem) {
       await user.click(editItem);
       expect(onEdit).toHaveBeenCalledTimes(1);
@@ -105,9 +127,9 @@ describe("StaffCard", () => {
     const onDelete = vi.fn();
     render(<StaffCard staff={createStaff()} onDelete={onDelete} />);
 
-    const deleteItem = screen.getAllByTestId("dropdown-item").find((el) =>
-      el.textContent?.includes("Delete")
-    );
+    const deleteItem = screen
+      .getAllByTestId("dropdown-item")
+      .find((el) => el.textContent?.includes("Delete"));
     if (deleteItem) {
       await user.click(deleteItem);
       expect(onDelete).toHaveBeenCalledTimes(1);

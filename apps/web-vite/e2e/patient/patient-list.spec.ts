@@ -7,7 +7,9 @@ test.describe("Patient List", () => {
     await expect(page).toHaveURL(/.*login.*/, { timeout: 15000 });
   });
 
-  test("authenticated admin can view patient list page structure", async ({ authenticatedPage }) => {
+  test("authenticated admin can view patient list page structure", async ({
+    authenticatedPage,
+  }) => {
     await authenticatedPage.goto("/patients");
     await authenticatedPage.waitForLoadState("networkidle");
 

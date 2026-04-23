@@ -25,28 +25,40 @@ import {
 // ============================================================================
 
 export const getBedOccupancyForecastServerFn = createServerFn({ method: "GET" })
-  .middleware([jwtInterceptorMiddleware, tenantFunctionMiddleware, createAuthorizationMiddleware({
-  action: "statistics.read",
-  getResource: (ctx) => ({ type: "tenant", id: ctx.tenantId }),
-})])
+  .middleware([
+    jwtInterceptorMiddleware,
+    tenantFunctionMiddleware,
+    createAuthorizationMiddleware({
+      action: "statistics.read",
+      getResource: (ctx) => ({ type: "tenant", id: ctx.tenantId }),
+    }),
+  ])
   .handler(async (): Promise<BedOccupancyForecast> => {
     return fetchBedOccupancyForecast();
   });
 
 export const getRevenueLeakageServerFn = createServerFn({ method: "GET" })
-  .middleware([jwtInterceptorMiddleware, tenantFunctionMiddleware, createAuthorizationMiddleware({
-  action: "statistics.read",
-  getResource: (ctx) => ({ type: "tenant", id: ctx.tenantId }),
-})])
+  .middleware([
+    jwtInterceptorMiddleware,
+    tenantFunctionMiddleware,
+    createAuthorizationMiddleware({
+      action: "statistics.read",
+      getResource: (ctx) => ({ type: "tenant", id: ctx.tenantId }),
+    }),
+  ])
   .handler(async (): Promise<RevenueLeakageReport> => {
     return fetchRevenueLeakage();
   });
 
 export const getVoiceEscalationMetricsServerFn = createServerFn({ method: "GET" })
-  .middleware([jwtInterceptorMiddleware, tenantFunctionMiddleware, createAuthorizationMiddleware({
-  action: "statistics.read",
-  getResource: (ctx) => ({ type: "tenant", id: ctx.tenantId }),
-})])
+  .middleware([
+    jwtInterceptorMiddleware,
+    tenantFunctionMiddleware,
+    createAuthorizationMiddleware({
+      action: "statistics.read",
+      getResource: (ctx) => ({ type: "tenant", id: ctx.tenantId }),
+    }),
+  ])
   .handler(async (): Promise<VoiceEscalationMetrics> => {
     return fetchVoiceEscalationMetrics();
   });

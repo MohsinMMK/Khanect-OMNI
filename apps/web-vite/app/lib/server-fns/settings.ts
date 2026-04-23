@@ -22,10 +22,14 @@ import { fetchUserProfile, updateUserProfile } from "../server/settings-data";
  * Defense-in-depth: .inputValidator() gates with same schema used on client.
  */
 export const updateProfileServerFn = createServerFn({ method: "POST" })
-  .middleware([jwtInterceptorMiddleware, tenantFunctionMiddleware, createAuthorizationMiddleware({
-    action: "settings.write",
-    getResource: (ctx) => ({ type: "tenant", id: ctx.tenantId }),
-  })])
+  .middleware([
+    jwtInterceptorMiddleware,
+    tenantFunctionMiddleware,
+    createAuthorizationMiddleware({
+      action: "settings.write",
+      getResource: (ctx) => ({ type: "tenant", id: ctx.tenantId }),
+    }),
+  ])
   .inputValidator((input: unknown) => v.parse(UpdateProfileInputSchema, input))
   .handler(
     async ({ context, data }: { context: TenantFunctionContext; data: UpdateProfileInput }) => {
@@ -38,10 +42,14 @@ export const updateProfileServerFn = createServerFn({ method: "POST" })
  * Server function to get the current user's profile for pre-filling the form.
  */
 export const getProfileServerFn = createServerFn({ method: "GET" })
-  .middleware([jwtInterceptorMiddleware, tenantFunctionMiddleware, createAuthorizationMiddleware({
-    action: "settings.read",
-    getResource: (ctx) => ({ type: "tenant", id: ctx.tenantId }),
-  })])
+  .middleware([
+    jwtInterceptorMiddleware,
+    tenantFunctionMiddleware,
+    createAuthorizationMiddleware({
+      action: "settings.read",
+      getResource: (ctx) => ({ type: "tenant", id: ctx.tenantId }),
+    }),
+  ])
   .handler(async ({ context }) => {
     const ctx = context as TenantFunctionContext;
     return fetchUserProfile({ userId: ctx.userId });

@@ -47,10 +47,14 @@ export const complianceSummaryQueryOptions = (patientId: string) =>
  * Tenant is resolved from middleware — not trusted from input.
  */
 export const listComplianceServerFn = createServerFn({ method: "GET" })
-  .middleware([jwtInterceptorMiddleware, tenantFunctionMiddleware, createAuthorizationMiddleware({
-  action: "compliance.read",
-  getResource: (ctx) => ({ type: "tenant", id: ctx.tenantId }),
-})])
+  .middleware([
+    jwtInterceptorMiddleware,
+    tenantFunctionMiddleware,
+    createAuthorizationMiddleware({
+      action: "compliance.read",
+      getResource: (ctx) => ({ type: "tenant", id: ctx.tenantId }),
+    }),
+  ])
   .handler(async ({ context }): Promise<ComplianceListResult> => {
     const ctx = context as TenantFunctionContext;
     return fetchTenantCompliance({
@@ -64,10 +68,14 @@ export const listComplianceServerFn = createServerFn({ method: "GET" })
  * Server function that returns a compliance summary for a specific patient.
  */
 export const getComplianceSummaryServerFn = createServerFn({ method: "GET" })
-  .middleware([jwtInterceptorMiddleware, tenantFunctionMiddleware, createAuthorizationMiddleware({
-  action: "compliance.read",
-  getResource: (ctx) => ({ type: "tenant", id: ctx.tenantId }),
-})])
+  .middleware([
+    jwtInterceptorMiddleware,
+    tenantFunctionMiddleware,
+    createAuthorizationMiddleware({
+      action: "compliance.read",
+      getResource: (ctx) => ({ type: "tenant", id: ctx.tenantId }),
+    }),
+  ])
   .inputValidator((input: unknown) => {
     if (typeof input !== "object" || input === null || !("patientId" in input)) {
       throw new Error("patientId is required");

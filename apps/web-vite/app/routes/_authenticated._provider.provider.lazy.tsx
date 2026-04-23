@@ -192,7 +192,7 @@ function ProviderDashboardPage() {
             <Button
               variant="outline"
               size="sm"
-              render={<Link to={"/provider/schedule" as any} search={{} as any} />}
+              render={<Link to="/provider/schedule" />}
             >
               View schedule
               <ArrowRight data-icon="inline-end" />
@@ -463,8 +463,7 @@ function QuickActions() {
       {actions.map((action) => (
         <Link
           key={action.to}
-          to={action.to as any}
-          search={{} as any}
+          to={action.to}
           className="group rounded-2xl border border-border bg-card p-4 transition-all duration-200 hover:-translate-y-0.5 hover:bg-muted/40 hover:shadow-elevated focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/30 motion-reduce:transition-none motion-reduce:hover:translate-y-0"
         >
           <div className="flex items-center justify-between gap-3">

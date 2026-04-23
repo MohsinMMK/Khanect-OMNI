@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       image_tag:
-        description: 'Image tag to deploy (SHA from staging deploy)'
+        description: 'Image tag to deploy (commit SHA)'
         required: true
         type: string
 

@@ -32,7 +32,7 @@ Client (web/mobile) -> Server Functions -> Supabase + Go backend
 - **Backend:** Go modular monolith with Encore.go. Services: `auth`, `tenant`, `rbac`, `patients`, `appointments`, `billing`, `inventory`, `reports`, `abdm`, `jobs`, `security`, `observability`, `agent`, `inpatient`, `mobile`, `referrals`, `fulfillment`.
 - **AI:** Go `agent` service using Genkit v1.6.1, LiveKit voice gateway (`server-sdk-go/v2`).
 - **Database:** CloudNativePG (PG 16) in-cluster on DOKS BLR1 — 8 Encore databases + 1 Supabase web database. Self-hosted Supabase (GoTrue, PostgREST, Realtime, Kong). Migrations in `supabase/migrations/` + `services/backend/*/migrations/`.
-- **Auth:** Supabase Auth (GoTrue) for JWT; OpenFGA fine-grained authorization at `config/openfga/` (env-gated; allow-all fallback until configured).
+- **Auth:** Supabase Auth (GoTrue) for JWT; OpenFGA fine-grained authorization at `config/openfga/` (env-gated; `shadow` mode active in production, `enforce` pending operator review).
 
 ### Key Codebase Folders
 
@@ -60,7 +60,7 @@ Client (web/mobile) -> Server Functions -> Supabase + Go backend
 
 ## Current State
 
-**Milestone v0.5 COMPLETE** ✅
+**Milestone v0.5 COMPLETE** ✅ | **Production Hardening v0.6-op IN PROGRESS** 🔄
 
 ### v0.3 — Enforcement & Test Debt
 - **Wave 6 Migration:** `apps/web-vite/src/` → `app/` (424 files). Unified `vite.config.ts` replaces `.mjs` + `vitest.config.mjs` + `tanstack-router.config.ts`. Documentation sweep (500+ markdown files) and stale file cleanup (62 files + 6 dirs).
@@ -70,8 +70,8 @@ Client (web/mobile) -> Server Functions -> Supabase + Go backend
 - **Enterprise optimization:** Phosphor icons only (Lucide/Radix removed), vendor chunk splitting, brotli+gzip compression, TanStack versions pinned, lazy devtools, VP CLI scripts (`fmt`, `staged`, `analyze`).
 - **Platform admin:** `_platform` route group with cross-tenant hospital/staff CRUD.
 - **Security hardening:** Backend audit logging across 5 domain services, tRPC rate limiting (Redis + fallback), HTTP security headers, server-side 24h clinical note edit window, break-glass emergency access, ECDSA JWT validation.
-- **OpenFGA:** Shadow mode active on staging; enforce-mode production overlay ready. Model published to staging store.
-- **LiveKit:** Staging deployed on DOKS BLR1 (`voice-staging.khanect.com`, LB `144.126.252.205`) with latency tracking and DPDP consent gate.
+- **OpenFGA:** Shadow mode active; enforce-mode overlay ready. Model published to store.
+- **LiveKit:** Production deployed on DOKS BLR1 (`voice.khanect.com`) with latency tracking and DPDP consent gate.
 - **Billing:** Summary UI, payment ledger, scheduled reports, `.xlsx` export via `excelize/v2`, Supabase Storage buckets.
 - **Mobile clinical workspace:** Vitals, notes, diagnoses, MAR on staff mobile with WatermelonDB v2.
 
@@ -95,10 +95,13 @@ Client (web/mobile) -> Server Functions -> Supabase + Go backend
 - **Auth Test Fixes:** Fixed JWT `kid` header and `TokenService` middleware initialization in `api_test.go` and `service_test.go`. All 21 backend packages now green.
 
 ### Active / Blockers
-- 🔄 **OpenFGA enforce:** Shadow mode active. Canary tenant enforcement implemented. Transition script ready. Blocked on operator review of shadow logs and runtime env var deployment (`OPENFGA_API_URL`, `STORE_ID`, `MODEL_ID`).
+- 🔄 **OpenFGA enforce:** Shadow mode active. Canary tenant enforcement implemented. Transition script ready. Runtime env vars deployed. Blocked on operator review of shadow logs before flipping to `enforce`.
 - ⏸️ **ABDM callback verification:** Blocked — needs sandbox credentials.
 - ⏸️ **Mobile EAS store submit:** Blocked — pending Apple/Google Developer accounts.
-- ⏸️ **LiveKit production:** Manifests ready; pending DNS + node firewall + secrets.
+- ✅ **LiveKit production:** Deployed in `voice` namespace, 2 replicas, TURN LB at `209.38.127.32` (`turn.voice.khanect.com`). Backend patched with internal K8s service URL.
+- ✅ **Web-vite production:** 2 replicas running at `omni.khanect.com`. Health/ready probes passing. TanStack Start build leak fixed via `.server.ts` convention. Node.js HTTP wrapper (`web-vite-start.mjs`) for production server entry.
+- ✅ **Staging removal:** All staging namespaces (`apps-staging`, `voice-staging`), DOCR tags, and DNS records deleted. Savings ~$19/mo.
+- ✅ **Critical fixes applied:** `web-vite-env` K8s secret populated with correct env vars; NetworkPolicy `allow-ingress-nginx` updated to allow port 3000; production overlay OpenFGA mode fixed from `enforce` → `shadow`.
 
 ---
 
@@ -107,7 +110,7 @@ Client (web/mobile) -> Server Functions -> Supabase + Go backend
 ### Hosting Split
 | What | Where |
 |------|-------|
-| Web App (TanStack Start) | DOKS BLR1 — `apps-staging` / `apps-production` |
+| Web App (TanStack Start) | DOKS BLR1 — `apps-production` |
 | Domain & DNS | Hostinger |
 | CI Runners + Monitoring | Hostinger VPS (`194.164.149.3`) |
 | Backend (Go Encore) | DOKS BLR1 — same namespaces, cluster `333fde02-fa8d-421a-9df6-245640e1fb11` |
@@ -119,15 +122,15 @@ Client (web/mobile) -> Server Functions -> Supabase + Go backend
 - **Runners:** 2× self-hosted on Hostinger VPS, 3GB RAM each
 - **NX Affected:** Only builds changed projects (PR vs base, push vs HEAD~1)
 - **Check status:** `gh run list --limit 3` or `bash scripts/check-ci.sh`
-- **Deploy Staging:** `encore build docker --config infra-config` → DOCR → DOKS
+- **Deploy Production:** `encore build docker --config infra-config` → DOCR → DOKS
 - **Deploy Production:** Manual `workflow_dispatch` with confirmation gate
 
 ### Known Tech Debt
 See `.planning/codebase/CONCERNS.md` for the full audit (tech debt, security risks, performance bottlenecks, fragile areas, and test coverage gaps).
 
 Key items:
-- OpenFGA server deployed but production runtime unconfigured — allow-all fallback until env vars rolled out
-- LiveKit runtime not deployed yet — code/config ready, infra and secrets still missing
+- OpenFGA server deployed in `auth` namespace, production store active (`01KMAFXRDVDKGQAP3VQT11STQD`), model published — currently `shadow` mode, blocked on operator review before `enforce`
+- LiveKit production deployed — TURN LB at `209.38.127.32`, backend configured with internal service URL
 - Platform admin area has targeted tests, broader coverage incomplete
 - `packages/api-client` and `packages/ui` lack dedicated unit tests
 - Encore Cloud auto-deploy disabled (manual only)
@@ -201,11 +204,66 @@ cd apps/web-vite && pnpm run analyze   # bundle viz
 
 **Production secrets:**
 - CI/CD → GitHub Secrets
-- DOKS runtime → K8s Secrets (`web-env`, service secrets)
+- DOKS runtime → K8s Secrets (`web-vite-env`, service secrets)
 - Supabase JWT source of truth → `scripts/generate-supabase-jwt.sh`
 - Hostinger VPS → runner-local credentials only
 
 **Never commit `.env.local` to git.**
+
+---
+
+## Documentation Reference
+
+### Architecture & Codebase Deep Dives
+| Need | Go To |
+|------|-------|
+| Tech stack details | `.planning/codebase/STACK.md` |
+| Architecture overview | `.planning/codebase/ARCHITECTURE.md` |
+| File structure conventions | `.planning/codebase/STRUCTURE.md` |
+| Coding standards | `.planning/codebase/CONVENTIONS.md` |
+| Testing patterns | `.planning/codebase/TESTING.md` |
+| Known issues & tech debt | `.planning/codebase/CONCERNS.md` |
+| External integrations | `.planning/codebase/INTEGRATIONS.md` |
+
+### Operations & Runbooks
+| Need | Go To |
+|------|-------|
+| LiveKit production runbook | `docs/operations/voice/livekit-production-runbook.md` |
+| LiveKit observability checklist | `docs/operations/voice/livekit-observability-checklist.md` |
+| Voice pilot rollout | `docs/operations/voice/phase-20-pilot-rollout.md` |
+| ABDM callback smoke tests | `docs/operations/abdm/` |
+| Mobile store submission | `docs/operations/mobile-store-submission.md` |
+
+### Security & Auth
+| Need | Go To |
+|------|-------|
+| Auth architecture | `docs/auth/architecture.md` |
+| OpenFGA preflight / rollout | `docs/security/openfga-coverage-preflight.md` |
+| OpenFGA shadow smoke checklist | `docs/security/openfga-shadow-smoke-checklist.md` |
+| Secret management | `docs/security/SECRET-MANAGEMENT.md` |
+| Tenant isolation | `docs/security/tenant-isolation.md` |
+
+### UI / Frontend Reference
+| Need | Go To |
+|------|-------|
+| Design system quick reference | `docs/reference/08-design-system-quick-reference.md` |
+| shadcn compliance | `docs/reference/10-shadcn-compliance.md` |
+| Screen specs (all personas) | `docs/reference/screen-specs/` |
+| Data-layer patterns | `docs/reference/data-layer/` |
+| Server function patterns | `docs/reference/server-functions/` |
+| Frontend patterns | `docs/reference/frontend-patterns/` |
+
+### Other
+| Need | Go To |
+|------|-------|
+| API endpoints | `docs/api/` |
+| Database schema | `docs/database/schema.md` |
+| Mobile architecture | `docs/mobile/` |
+| New developer onboarding | `docs/onboarding/` |
+| Troubleshooting | `docs/troubleshooting/` |
+| Historical docs | `docs/archive/` |
+
+For the canonical agent instructions (skills, GSD workflow, design system), see **`AGENTS.md`**.
 
 ---
 

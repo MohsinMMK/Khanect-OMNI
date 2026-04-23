@@ -1,7 +1,7 @@
 # Minimal 1-hospital testing environment
 # Usage: terraform apply -var-file="testing.tfvars" -var="do_token=YOUR_TOKEN"
 
-environment = "staging"
+environment = "production"
 region      = "blr1"
 
 # Single pool — skip separate system pool for testing

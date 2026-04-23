@@ -8,7 +8,6 @@ on:
         required: true
         type: choice
         options:
-          - staging
           - production
 
 env:
@@ -65,6 +64,9 @@ jobs:
             --from-literal=SUPABASE_ANON_KEY='${{ secrets.SUPABASE_ANON_KEY }}' \
             --from-literal=API_URL='${{ secrets.API_URL }}' \
             --from-literal=SITE_URL='${{ secrets.SITE_URL }}' \
+            --from-literal=ENCORE_API_URL='${{ secrets.ENCORE_API_URL }}' \
+            --from-literal=SESSION_SECRET='${{ secrets.SESSION_SECRET }}' \
+            --from-literal=VITE_LIVEKIT_WS_URL='${{ secrets.VITE_LIVEKIT_WS_URL }}' \
             --from-literal=OPENFGA_API_URL='${{ secrets.OPENFGA_API_URL }}' \
             --from-literal=OPENFGA_STORE_ID='${{ secrets.OPENFGA_STORE_ID }}' \
             --from-literal=OPENFGA_AUTHORIZATION_MODEL_ID='${{ secrets.OPENFGA_AUTHORIZATION_MODEL_ID }}' \

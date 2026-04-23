@@ -18,10 +18,18 @@ function createStaff(overrides: Partial<StaffMember> = {}): StaffMember {
 // Mock @khanect/ui to avoid heavy renders
 vi.mock("@khanect/ui", () => ({
   Card: ({ children }: { children: React.ReactNode }) => <div data-testid="card">{children}</div>,
-  CardHeader: ({ children }: { children: React.ReactNode }) => <div data-testid="card-header">{children}</div>,
-  CardTitle: ({ children }: { children: React.ReactNode }) => <div data-testid="card-title">{children}</div>,
-  CardContent: ({ children }: { children: React.ReactNode }) => <div data-testid="card-content">{children}</div>,
-  Badge: ({ children }: { children: React.ReactNode }) => <span data-testid="badge">{children}</span>,
+  CardHeader: ({ children }: { children: React.ReactNode }) => (
+    <div data-testid="card-header">{children}</div>
+  ),
+  CardTitle: ({ children }: { children: React.ReactNode }) => (
+    <div data-testid="card-title">{children}</div>
+  ),
+  CardContent: ({ children }: { children: React.ReactNode }) => (
+    <div data-testid="card-content">{children}</div>
+  ),
+  Badge: ({ children }: { children: React.ReactNode }) => (
+    <span data-testid="badge">{children}</span>
+  ),
 }));
 
 describe("StaffStatsCard", () => {
@@ -74,10 +82,7 @@ describe("StaffStatsCard", () => {
   });
 
   it("renders fulfillment overview stats", () => {
-    const staff = [
-      createStaff({ role: "fulfillment" }),
-      createStaff({ role: "fulfillment" }),
-    ];
+    const staff = [createStaff({ role: "fulfillment" }), createStaff({ role: "fulfillment" })];
 
     render(<StaffStatsCard role="fulfillment" staff={staff} />);
 

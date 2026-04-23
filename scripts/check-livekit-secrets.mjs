@@ -92,11 +92,6 @@ const EXCLUDED_PATHS = [
 // Required secret references in deployment workflows
 const REQUIRED_SECRET_REFS = [
   {
-    file: '.github/workflows/deploy-staging.yaml',
-    required: ['LIVEKIT_URL', 'LIVEKIT_API_KEY', 'LIVEKIT_API_SECRET'],
-    optional: true
-  },
-  {
     file: '.github/workflows/deploy-production.yaml',
     required: ['LIVEKIT_URL', 'LIVEKIT_API_KEY', 'LIVEKIT_API_SECRET'],
     optional: true
@@ -133,9 +128,7 @@ function getTrackedFiles() {
   } catch (err) {
     warn('Failed to get tracked files from git, scanning critical files only');
     return [
-      '.github/workflows/deploy-staging.yaml',
       '.github/workflows/deploy-production.yaml',
-      'services/backend/infra-config.staging.json',
       'services/backend/infra-config.production.json',
       'services/backend/agent/livekit_config.go'
     ];
@@ -305,7 +298,6 @@ function checkDeploymentWorkflows() {
  */
 function checkInfraConfigs() {
   const configFiles = [
-    'services/backend/infra-config.staging.json',
     'services/backend/infra-config.production.json'
   ];
   

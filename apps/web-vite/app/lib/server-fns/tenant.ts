@@ -50,7 +50,7 @@ export async function getTenantSessionOrRedirect(cookieHeader?: string): Promise
   } = await supabase.auth.getUser();
 
   if (userError || !user) {
-    throw redirect({ to: "/login" as any, search: {} as any } as any);
+    throw redirect({ to: "/login" });
   }
 
   const { data: profileData, error: profileError } = await supabase
@@ -60,7 +60,7 @@ export async function getTenantSessionOrRedirect(cookieHeader?: string): Promise
     .single();
 
   if (profileError || !profileData) {
-    throw redirect({ to: "/login" as any, search: {} as any } as any);
+    throw redirect({ to: "/login" });
   }
 
   const profile = profileData as ProfileRow;
@@ -111,10 +111,14 @@ export async function getTenantSessionOrRedirect(cookieHeader?: string): Promise
  * Redirects unauthenticated users to /login.
  */
 export const getTenantSessionServerFn = createServerFn({ method: "GET" })
-  .middleware([jwtInterceptorMiddleware, tenantFunctionMiddleware, createAuthorizationMiddleware({
-    action: "platform.read",
-    getResource: (ctx) => ({ type: "tenant", id: ctx.tenantId }),
-  })])
+  .middleware([
+    jwtInterceptorMiddleware,
+    tenantFunctionMiddleware,
+    createAuthorizationMiddleware({
+      action: "platform.read",
+      getResource: (ctx) => ({ type: "tenant", id: ctx.tenantId }),
+    }),
+  ])
   .handler(async (): Promise<TenantSession> => {
     const cookieHeader = getRequestHeader("cookie");
     return getTenantSessionOrRedirect(cookieHeader ?? undefined);

@@ -96,21 +96,33 @@ export function NewLabOrderDialog({
           {/* Panel selector */}
           <div className="flex flex-col gap-1.5">
             <Label htmlFor="lab-panel">Lab Panel</Label>
-            <Select value={panelId} onValueChange={(value: string | null) => setPanelId(value ?? "")}>
+            <Select
+              value={panelId}
+              onValueChange={(value: string | null) => setPanelId(value ?? "")}
+            >
               <SelectTrigger id="lab-panel">
-                <SelectValue placeholder={panelsLoading ? "Loading panels..." : "Select a panel..."} />
+                <SelectValue
+                  placeholder={panelsLoading ? "Loading panels..." : "Select a panel..."}
+                />
               </SelectTrigger>
               <SelectContent>
-                {panels.map((panel: { id: string; name: string; description?: string | null; tests: { id: string; test_name: string }[] }) => (
-                  <SelectItem key={panel.id} value={panel.id}>
-                    <div className="flex flex-col">
-                      <span className="text-sm">{panel.name}</span>
-                      {panel.description && (
-                        <span className="text-xs text-muted-foreground">{panel.description}</span>
-                      )}
-                    </div>
-                  </SelectItem>
-                ))}
+                {panels.map(
+                  (panel: {
+                    id: string;
+                    name: string;
+                    description?: string | null;
+                    tests: { id: string; test_name: string }[];
+                  }) => (
+                    <SelectItem key={panel.id} value={panel.id}>
+                      <div className="flex flex-col">
+                        <span className="text-sm">{panel.name}</span>
+                        {panel.description && (
+                          <span className="text-xs text-muted-foreground">{panel.description}</span>
+                        )}
+                      </div>
+                    </SelectItem>
+                  ),
+                )}
               </SelectContent>
             </Select>
             {selectedPanel && selectedPanel.tests.length > 0 && (

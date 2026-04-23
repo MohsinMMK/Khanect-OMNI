@@ -2,7 +2,7 @@
 kind: Deployment
 metadata:
   name: backend
-  namespace: apps-staging
+  namespace: apps-production
   labels:
     app.kubernetes.io/name: backend
     app.kubernetes.io/part-of: khanect-omni
@@ -21,7 +21,7 @@ spec:
         - name: registry-khanect-omni
       containers:
         - name: backend
-          image: registry.digitalocean.com/khanect-omni/backend:staging
+          image: registry.digitalocean.com/khanect-omni/backend:latest
           imagePullPolicy: Always
           ports:
             - containerPort: 8080
@@ -45,7 +45,7 @@ apiVersion: v1
 kind: Service
 metadata:
   name: backend
-  namespace: apps-staging
+  namespace: apps-production
   labels:
     app.kubernetes.io/name: backend
 spec:

@@ -1,2 +1,1 @@
-import "@fontsource-variable/inter";
-import "@fontsource-variable/outfit";
+import "@fontsource-variable/outfit"; // Primary font — Inter removed, unused

@@ -58,9 +58,12 @@ test.describe("Staff / Role-Based Access Control", () => {
 
       // Wait for auth check + potential redirect
       try {
-        await page.waitForURL((url) => url.pathname.includes("/login") || url.pathname.includes("/unauthorized"), {
-          timeout: 5000,
-        });
+        await page.waitForURL(
+          (url) => url.pathname.includes("/login") || url.pathname.includes("/unauthorized"),
+          {
+            timeout: 5000,
+          },
+        );
       } catch {
         // If no redirect happened, check current URL
       }

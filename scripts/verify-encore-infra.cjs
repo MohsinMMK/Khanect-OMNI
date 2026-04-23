@@ -10,7 +10,6 @@ var configPaths = process.argv.length > 2
       return path.isAbsolute(arg) ? arg : path.resolve(process.cwd(), arg)
     })
   : [
-      path.resolve(backendRoot, 'infra-config.staging.json'),
       path.resolve(backendRoot, 'infra-config.production.json'),
     ]
 

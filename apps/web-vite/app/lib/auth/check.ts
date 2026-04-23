@@ -58,7 +58,8 @@ const DEFAULT_ENFORCE_ROUTES = [
  * regardless of the global mode, enabling safe gradual rollouts.
  */
 function getCanaryEnforceTenants(): Set<string> {
-  const raw = typeof process !== "undefined" ? process.env?.OPENFGA_ENFORCE_CANARY_TENANTS : undefined;
+  const raw =
+    typeof process !== "undefined" ? process.env?.OPENFGA_ENFORCE_CANARY_TENANTS : undefined;
   if (!raw) return new Set();
   return new Set(
     raw

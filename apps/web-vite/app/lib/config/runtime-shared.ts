@@ -12,7 +12,7 @@ export interface RuntimeConfig {
   livekit: {
     url: string | null;
   };
-  environment: "development" | "staging" | "production";
+  environment: "development" | "production";
 }
 
 type RuntimeEnv = Record<string, string | undefined>;
@@ -39,8 +39,7 @@ export function getRuntimeEnvironment(env: RuntimeEnv): RuntimeConfig["environme
     return "development";
   }
 
-  const siteUrl = readEnvValue(env, ["SITE_URL", "NEXT_PUBLIC_SITE_URL", "VITE_SITE_URL"]);
-  return siteUrl?.includes("staging") ? "staging" : "production";
+  return "production";
 }
 
 export function buildRuntimeConfigFromEnv(env: RuntimeEnv = process.env): RuntimeConfig {

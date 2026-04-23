@@ -79,11 +79,7 @@ export function getFgaClient(): OpenFgaClient {
  * Validate OpenFGA configuration and report missing variables.
  */
 export function validateOpenFGAConfig(): { ok: boolean; missing: string[] } {
-  const required = [
-    "OPENFGA_API_URL",
-    "OPENFGA_STORE_ID",
-    "OPENFGA_AUTHORIZATION_MODEL_ID",
-  ];
+  const required = ["OPENFGA_API_URL", "OPENFGA_STORE_ID", "OPENFGA_AUTHORIZATION_MODEL_ID"];
   const missing = required.filter((k) => !process.env[k]?.trim());
   return { ok: missing.length === 0, missing };
 }

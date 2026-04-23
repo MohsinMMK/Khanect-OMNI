@@ -9,7 +9,10 @@ test.describe("Facilities / Bed Management", () => {
     await expect(authenticatedPage.locator("body")).toBeVisible();
 
     // Look for bed board heading
-    const heading = authenticatedPage.locator("h1, h2").filter({ hasText: /bed|ward|facilities/i }).first();
+    const heading = authenticatedPage
+      .locator("h1, h2")
+      .filter({ hasText: /bed|ward|facilities/i })
+      .first();
     const headingVisible = await heading.isVisible().catch(() => false);
 
     // Look for stats tiles
@@ -50,7 +53,8 @@ test.describe("Facilities / Bed Management", () => {
       const btn = allButtons.nth(i);
       const text = await btn.textContent().catch(() => "");
       // Skip nav/sidebar buttons
-      if (/dashboard|patients|schedule|staff|billing|settings|sign out|logout/i.test(text)) continue;
+      if (/dashboard|patients|schedule|staff|billing|settings|sign out|logout/i.test(text))
+        continue;
 
       await btn.click();
       await authenticatedPage.waitForTimeout(500);
@@ -58,7 +62,9 @@ test.describe("Facilities / Bed Management", () => {
       // A dialog or sheet should open
       const dialog = authenticatedPage.locator("[role='dialog']").first();
       const sheet = authenticatedPage.locator("[data-state='open']").first();
-      const modalVisible = await dialog.isVisible().catch(() => false) || await sheet.isVisible().catch(() => false);
+      const modalVisible =
+        (await dialog.isVisible().catch(() => false)) ||
+        (await sheet.isVisible().catch(() => false));
 
       if (modalVisible) {
         // Successfully opened a bed detail dialog
@@ -78,7 +84,10 @@ test.describe("Facilities / Bed Management", () => {
     await expect(staffPage).not.toHaveURL(/.*login.*/);
     await expect(staffPage.locator("body")).toBeVisible();
 
-    const heading = staffPage.locator("h1, h2").filter({ hasText: /bed|ward|facilities/i }).first();
+    const heading = staffPage
+      .locator("h1, h2")
+      .filter({ hasText: /bed|ward|facilities/i })
+      .first();
     const visible = await heading.isVisible().catch(() => false);
     expect(visible).toBe(true);
   });

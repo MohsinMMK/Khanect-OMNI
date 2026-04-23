@@ -127,11 +127,15 @@ docs/
 
 ## Recent Updates
 
+- **2026-04-23**: Production Hardening v0.6-op — Web-vite deployed to `apps-production` (2 replicas at `omni.khanect.com`), LiveKit TURN LB provisioned (`209.38.127.32`), staging fully decommissioned
+- **2026-04-23**: Updated `archive/production-cutover-web-vite.md` — marked cutover complete
+- **2026-04-23**: Updated `operations/voice/livekit-production-runbook.md` — production deployed status
+- **2026-04-23**: Updated `security/openfga-shadow-smoke-checklist.md` — OpenFGA now deployed in shadow mode
 - **2026-04-09**: Created `onboarding/` documentation for new developers
 - **2026-04-09**: Created `database/schema.md` for database documentation
 - **2026-04-09**: Created `api/endpoints.md` for complete API reference
 - **2026-04-09**: Created `troubleshooting/` consolidated troubleshooting guide
-- **2026-04-08**: Updated all path references from `apps/web-vite/app/` to `apps/web-vite/app/`
+- **2026-04-08**: Updated all path references from `apps/web-vite/src/` to `apps/web-vite/app/`
 - **2026-04-08**: Added TanStack Router documentation to `reference/reference-map/`
 - **2026-04-08**: Created `reference/data-layer/` documentation
 - **2026-04-08**: Created `reference/server-functions/` documentation

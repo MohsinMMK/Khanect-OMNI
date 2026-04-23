@@ -310,7 +310,7 @@ function StatTile({
   href: string;
 }) {
   return (
-    <Link to={href as any} search={{} as any} className="block">
+    <Link to={href} className="block">
       <Card className="cursor-pointer transition-shadow hover:shadow-md">
         <CardContent className="flex items-center gap-3 p-4">
           <div
@@ -662,8 +662,7 @@ function FulfillmentBoardPage() {
             </CardContent>
             <div className="border-t border-border px-4 py-3">
               <Link
-                to={"/queue" as any}
-                search={{} as any}
+                to="/queue"
                 className="inline-flex items-center gap-1.5 text-sm text-primary hover:underline"
               >
                 View all queue
@@ -708,8 +707,7 @@ function FulfillmentBoardPage() {
             </CardContent>
             <div className="border-t border-border px-4 py-3">
               <Link
-                to={"/alerts" as any}
-                search={{} as any}
+                to="/alerts"
                 className="inline-flex items-center gap-1.5 text-sm text-primary hover:underline"
               >
                 View all alerts

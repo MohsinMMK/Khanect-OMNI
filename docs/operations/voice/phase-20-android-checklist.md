@@ -5,7 +5,7 @@
 **Languages:** English (en-IN), Hindi (hi-IN), Telugu (te-IN)
 **Networks:** Wi-Fi + 4G (minimum)
 
-## Prerequisites Status (2026-03-23)
+## Prerequisites Status (2026-04-23)
 
 | Prerequisite | Status | Notes |
 |-------------|--------|-------|
@@ -13,12 +13,13 @@
 | Backend voice agent | Done | `services/backend/agent/livekit_{config,token,agent}.go` |
 | Voice pipeline (STT/LLM/TTS) | Done | `services/backend/agent/genkit_voice_pipeline.go` |
 | Expo development build APK | **NOT BUILT** | Expo Go does not support WebRTC; need `eas build` |
-| LiveKit server deployed | **NOT DEPLOYED** | No `voice` namespace on DOKS; Helm values ready |
-| LiveKit secrets configured | **NOT SET** | `LIVEKIT_URL`, `LIVEKIT_API_KEY`, `LIVEKIT_API_SECRET` empty |
+| LiveKit server deployed | ✅ **DEPLOYED** | `voice` namespace, 2 replicas, TURN LB at `209.38.127.32` |
+| LiveKit secrets configured | ✅ **SET** | Secrets in K8s, backend patched with internal service URL |
 | STT/TTS (Sarvam) credentials | **UNVERIFIED** | Need production Sarvam API keys |
 | Physical Android device | **NEEDED** | Android 12+ (API 31+), 4GB+ RAM |
+| DOKS node firewall UDP range | **NEEDED** | Ports 50000–60000 for hostNetwork WebRTC media |
 
-**All infrastructure prerequisites must be resolved before this checklist can be executed.**
+**Remaining blockers:** Physical Android device, Expo dev build, Sarvam credentials, and DOKS UDP firewall before this checklist can be executed.**
 
 ---
 

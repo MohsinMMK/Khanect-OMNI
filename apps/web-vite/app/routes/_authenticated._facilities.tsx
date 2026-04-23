@@ -14,7 +14,7 @@ export const Route = createFileRoute("/_authenticated/_facilities")({
     const role = session.profile.role;
     // Facilities layout accessible by: staff, admin
     if (!ROLE_ALLOWED.facilities.includes(role)) {
-      throw redirect({ to: "/login" as any, search: {} as any } as any);
+      throw redirect({ to: "/login" });
     }
     // OpenFGA ReBAC route guard — shadow mode allows but logs; enforce mode blocks
     await requireAuthorization({

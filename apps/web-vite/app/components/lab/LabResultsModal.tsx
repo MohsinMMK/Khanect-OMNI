@@ -20,10 +20,7 @@ import { Badge } from "@khanect/ui";
 import { Separator } from "@khanect/ui";
 import { Alert, AlertDescription } from "@khanect/ui";
 import { Drop, CheckCircle, WarningCircle, Flask } from "@/components/icons/phosphor";
-import {
-  usePatientLabResultsQuery,
-  type DataLayerRuntime,
-} from "@khanect/data-layer";
+import { usePatientLabResultsQuery, type DataLayerRuntime } from "@khanect/data-layer";
 import { enterLabResultServerFn, approveLabResultsServerFn } from "@/lib/server-fns/lab";
 import type { LabResult } from "@khanect/data-layer";
 
@@ -46,8 +43,6 @@ export function LabResultsModal({
   status,
   runtime,
 }: LabResultsModalProps) {
-
-
   // In a real implementation, we'd fetch order results. For now, use patient results as proxy
   const { data: patientResults } = usePatientLabResultsQuery(runtime, patientId);
 

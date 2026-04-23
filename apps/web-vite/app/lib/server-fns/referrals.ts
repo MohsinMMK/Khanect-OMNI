@@ -74,9 +74,7 @@ export const getReferralServerFn = createServerFn({ method: "GET" })
   ])
   .inputValidator((input: unknown) => v.parse(v.object({ id: v.string() }), input))
   .handler(async ({ data }): Promise<ReferralDetail> => {
-    return encoreFetch<ReferralDetail>(
-      `/referrals/by-id/${encodeURIComponent(data.id)}`,
-    );
+    return encoreFetch<ReferralDetail>(`/referrals/by-id/${encodeURIComponent(data.id)}`);
   });
 
 export const createReferralServerFn = createServerFn({ method: "POST" })
@@ -115,13 +113,10 @@ export const updateReferralStatusServerFn = createServerFn({ method: "POST" })
     ),
   )
   .handler(async ({ data }): Promise<Referral> => {
-    return encoreFetch<Referral>(
-      `/referrals/by-id/${encodeURIComponent(data.id)}/status`,
-      {
-        method: "POST",
-        body: JSON.stringify(data.input),
-      },
-    );
+    return encoreFetch<Referral>(`/referrals/by-id/${encodeURIComponent(data.id)}/status`, {
+      method: "POST",
+      body: JSON.stringify(data.input),
+    });
   });
 
 export const listNetworkHospitalsServerFn = createServerFn({ method: "GET" })

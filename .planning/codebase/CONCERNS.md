@@ -22,11 +22,10 @@
 - Impact: Video call and voice-AI features cannot run in production; staging is the only verified environment.
 - Fix approach: Complete DNS provisioning, apply node firewall, inject `LIVEKIT_API_KEY` / `LIVEKIT_API_SECRET` into the `web-env` K8s Secret, and verify via `scripts/check-livekit-secrets.mjs`.
 
-**VP Check Tool Broken:**
-- Issue: `vp check` is currently broken due to a root `vite.config.ts` ES module scope issue. Agents must run `vp lint` + `tsc --noEmit` separately.
-- Files: `apps/web-vite/vite.config.ts`
-- Impact: Local developer feedback loop is slower; the unified check command documented in VP CLI cannot be trusted.
-- Fix approach: Resolve the ESM scoping conflict in the root Vite+ configuration so that `vp check` can be re-enabled in CI and local workflows.
+**VP Check Tool:** ✅ **RESOLVED 2026-04-23**
+- Issue: `vp check` was previously broken due to a root `vite.config.ts` ES module scope issue.
+- Fix: The ESM conflict no longer manifests. `vp check` now runs format + lint cleanly across 480 files. Typecheck (`tsc --noEmit`) still needs to be run separately.
+- Files: `apps/web-vite/vite.config.ts`, `apps/web-vite/app/lib/server-fns/network.ts`
 
 **Mobile Data-Layer Explicit Stubs:**
 - Issue: Both mobile apps carry explicit stub runtimes for namespaces they do not use (billing summary, compliance summary, staff, tasks, wards, alerts).

@@ -2,18 +2,16 @@
 set -e
 
 # Web-Vite Deployment Verification Script
-# Usage: ./scripts/verify-web-vite-deployment.sh [staging|production]
+# Usage: ./scripts/verify-web-vite-deployment.sh [production]
 
-ENVIRONMENT="${1:-staging}"
+ENVIRONMENT="${1:-production}"
 NAMESPACE="apps-${ENVIRONMENT}"
 HOST=""
 
-if [ "$ENVIRONMENT" = "staging" ]; then
-  HOST="omni-staging.khanect.com"
-elif [ "$ENVIRONMENT" = "production" ]; then
+if [ "$ENVIRONMENT" = "production" ]; then
   HOST="omni.khanect.com"
 else
-  echo "Error: Unknown environment '$ENVIRONMENT'. Use 'staging' or 'production'."
+  echo "Error: Unknown environment '$ENVIRONMENT'. Only 'production' is supported."
   exit 1
 fi
 

@@ -31,10 +31,14 @@ import {
  * Server function that returns facilities jobs for the current tenant.
  */
 export const listFacilitiesJobsServerFn = createServerFn({ method: "GET" })
-  .middleware([jwtInterceptorMiddleware, tenantFunctionMiddleware, createAuthorizationMiddleware({
-    action: "facilities.read",
-    getResource: (ctx) => ({ type: "tenant", id: ctx.tenantId }),
-  })])
+  .middleware([
+    jwtInterceptorMiddleware,
+    tenantFunctionMiddleware,
+    createAuthorizationMiddleware({
+      action: "facilities.read",
+      getResource: (ctx) => ({ type: "tenant", id: ctx.tenantId }),
+    }),
+  ])
   .inputValidator((input: unknown) => v.parse(FacilitiesJobListInputSchema, input))
   .handler(async ({ context, data }): Promise<FacilitiesJobListResult> => {
     const ctx = context as TenantFunctionContext;
@@ -51,10 +55,14 @@ export const listFacilitiesJobsServerFn = createServerFn({ method: "GET" })
  * Server function that returns facilities alerts for the current tenant.
  */
 export const listFacilitiesAlertsServerFn = createServerFn({ method: "GET" })
-  .middleware([jwtInterceptorMiddleware, tenantFunctionMiddleware, createAuthorizationMiddleware({
-    action: "facilities.read",
-    getResource: (ctx) => ({ type: "tenant", id: ctx.tenantId }),
-  })])
+  .middleware([
+    jwtInterceptorMiddleware,
+    tenantFunctionMiddleware,
+    createAuthorizationMiddleware({
+      action: "facilities.read",
+      getResource: (ctx) => ({ type: "tenant", id: ctx.tenantId }),
+    }),
+  ])
   .inputValidator((input: unknown) => v.parse(FacilitiesAlertListInputSchema, input))
   .handler(async ({ context, data }): Promise<FacilitiesAlertListResult> => {
     const ctx = context as TenantFunctionContext;
@@ -69,10 +77,14 @@ export const listFacilitiesAlertsServerFn = createServerFn({ method: "GET" })
  * Server function that returns facilities history for the current tenant.
  */
 export const listFacilitiesHistoryServerFn = createServerFn({ method: "GET" })
-  .middleware([jwtInterceptorMiddleware, tenantFunctionMiddleware, createAuthorizationMiddleware({
-    action: "facilities.read",
-    getResource: (ctx) => ({ type: "tenant", id: ctx.tenantId }),
-  })])
+  .middleware([
+    jwtInterceptorMiddleware,
+    tenantFunctionMiddleware,
+    createAuthorizationMiddleware({
+      action: "facilities.read",
+      getResource: (ctx) => ({ type: "tenant", id: ctx.tenantId }),
+    }),
+  ])
   .inputValidator((input: unknown) => v.parse(FacilitiesHistoryListInputSchema, input))
   .handler(async ({ context, data }): Promise<FacilitiesHistoryListResult> => {
     const ctx = context as TenantFunctionContext;

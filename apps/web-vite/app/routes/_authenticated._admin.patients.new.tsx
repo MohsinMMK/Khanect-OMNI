@@ -1,9 +1,26 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
+import * as v from "valibot";
 import { useAppForm } from "../components/forms/form-hook";
 import { FieldGroup } from "../components/forms/field";
-import { CreatePatientInputSchema, patientKeys } from "@khanect/data-layer";
+import { patientKeys } from "@khanect/data-layer";
 import { createPatientServerFn } from "../lib/server-fns/patients";
+
+// Form-local schema that accepts empty strings for optional fields
+// (the UI components use empty string for unselected/unfilled optional inputs).
+// Empty strings are stripped before the API call, so the server receives
+// the shape expected by CreatePatientInputSchema.
+const NewPatientFormSchema = v.object({
+  first_name: v.pipe(v.string(), v.minLength(1, "First name is required"), v.maxLength(100, "First name too long")),
+  last_name: v.pipe(v.string(), v.minLength(1, "Last name is required"), v.maxLength(100, "Last name too long")),
+  date_of_birth: v.union([v.literal(""), v.pipe(v.string(), v.isoDate("Use YYYY-MM-DD format"))]),
+  gender: v.union([v.literal(""), v.picklist(["male", "female", "other", "prefer_not_to_say"])]),
+  phone: v.union([v.literal(""), v.pipe(v.string(), v.minLength(10, "Phone number too short"), v.maxLength(15, "Phone number too long"))]),
+  email: v.union([v.literal(""), v.pipe(v.string(), v.email("Enter a valid email"))]),
+  abha_id: v.union([v.literal(""), v.pipe(v.string(), v.minLength(1))]),
+  address: v.union([v.literal(""), v.pipe(v.string(), v.minLength(1))]),
+  emergency_contact: v.union([v.literal(""), v.pipe(v.string(), v.minLength(1))]),
+});
 
 // No loader needed for creation form
 export const Route = createFileRoute("/_authenticated/_admin/patients/new")({
@@ -18,7 +35,7 @@ function NewPatientPage() {
     mutationFn: (data: unknown) => createPatientServerFn({ data }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: patientKeys.list() });
-      navigate({ to: "/patients" as any });
+      navigate({ to: "/patients" });
     },
   });
 
@@ -35,13 +52,7 @@ function NewPatientPage() {
       emergency_contact: "",
     },
     validators: {
-      // Use the Valibot schema directly for client-side validation.
-      // Type cast needed because the form's defaultValues include empty strings
-      // for optional fields while the schema expects undefined for absent values.
-      // Runtime behavior is correct: the schema validates as-is and produces
-      // field-level errors for required fields on touch.
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      onChange: CreatePatientInputSchema as any,
+      onChange: NewPatientFormSchema,
     },
     onSubmit: async ({ value }) => {
       // Strip empty optional strings before sending

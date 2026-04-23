@@ -3,30 +3,19 @@
 
 param(
     [Parameter(Mandatory=$true)]
-    [ValidateSet("staging","production")]
-    [string]$Environment,
-
-    [Parameter(Mandatory=$true)]
     [string]$NodeName
 )
 
 $ErrorActionPreference = "Continue"
 
-if ($Environment -eq "staging") {
-    $WebUrl = "https://omni-staging.khanect.com/"
-    $BackendUrl = "https://api-staging.khanect.com/__encore/healthz"
-    $Namespace = "apps-staging"
-} else {
-    $WebUrl = "https://omni.khanect.com/"
-    $BackendUrl = "https://api.khanect.com/__encore/healthz"
-    $Namespace = "apps-production"
-}
+$WebUrl = "https://omni.khanect.com/"
+$BackendUrl = "https://api.khanect.com/__encore/healthz"
+$Namespace = "apps-production"
 
 $LogFile = Join-Path (Get-Location) "downtime-$(Get-Date -Format 'yyyyMMdd-HHmmss').log"
 $EvidenceDir = "test-artifacts/node-drain"
 
 Write-Host "=== Node Drain Resilience Test ==="
-Write-Host "Environment: $Environment"
 Write-Host "Node: $NodeName"
 Write-Host "Web URL: $WebUrl"
 Write-Host "Backend URL: $BackendUrl"
@@ -102,7 +91,7 @@ foreach ($row in $rows) {
 }
 
 New-Item -ItemType Directory -Path $EvidenceDir -Force | Out-Null
-$evidenceFile = Join-Path (Get-Location) "test-artifacts/node-drain/node-drain-$Environment-$(Get-Date -Format 'yyyyMMdd-HHmmss').log"
+$evidenceFile = Join-Path (Get-Location) "test-artifacts/node-drain/node-drain-$(Get-Date -Format 'yyyyMMdd-HHmmss').log"
 Copy-Item $LogFile $evidenceFile -Force
 
 Write-Host ""

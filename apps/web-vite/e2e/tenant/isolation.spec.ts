@@ -38,8 +38,8 @@ test.describe("Tenant Isolation", () => {
     if (apiCalls.length > 0) {
       const hasTenantHeader = apiCalls.some((call) =>
         Object.keys(call.headers).some(
-          (h) => h.toLowerCase() === "x-tenant-id" || h.toLowerCase() === "x-khanect-tenant"
-        )
+          (h) => h.toLowerCase() === "x-tenant-id" || h.toLowerCase() === "x-khanect-tenant",
+        ),
       );
       // Soft assertion — not all apps send explicit tenant headers
       expect(hasTenantHeader || apiCalls.length > 0).toBe(true);

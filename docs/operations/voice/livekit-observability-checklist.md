@@ -1,8 +1,8 @@
 # LiveKit Observability Smoke Checklist - Phase 20
 
-## Status (2026-03-23)
+## Status (2026-04-23)
 
-**NOT EXECUTED** -- Blocked on LiveKit server deployment and physical device availability.
+**PARTIALLY EXECUTABLE** — LiveKit server is deployed in `voice` namespace (2 replicas). Observability manifests are ready but Prometheus/Grafana deployment status in `observability` namespace is unconfirmed. Physical device testing still blocked.
 
 ### Implementation readiness
 
@@ -14,15 +14,15 @@
 | Prometheus ServiceMonitor manifest | Ready to apply | `infra/observability/livekit/prometheus-scrape.yaml` |
 | PrometheusRule alert manifest | Ready to apply | `infra/observability/livekit/alerts.yaml` |
 | Grafana dashboard JSON | Ready to import | `infra/observability/livekit/livekit-dashboard.json` |
-| LiveKit server on DOKS | **NOT DEPLOYED** | No `voice` or `livekit` namespace exists in cluster |
+| LiveKit server on DOKS | **DEPLOYED** | `voice` namespace, 2 replicas, TURN LB at `209.38.127.32` |
 | Prometheus/Grafana on DOKS | **NOT CONFIRMED** | `observability` namespace defined in `infra/k8s/base/namespaces.yaml` but deployment status unknown |
 
 ### Blockers
 
-1. **LiveKit server not deployed** -- No `voice` or `livekit` K8s namespace exists. Helm values are ready at `infra/livekit/values.{staging,production}.yaml`.
-2. **LiveKit secrets not set** -- `LIVEKIT_URL`, `LIVEKIT_API_KEY`, `LIVEKIT_API_SECRET` need adding to GitHub Secrets AND K8s secrets. The CI workflow templates already reference them.
-3. **Physical Android device required** -- Expo Go does not support WebRTC; need Expo development build on Android 12+.
-4. **Observability stack deployment unconfirmed** -- Prometheus Operator + Grafana need to be running in the `observability` namespace before ServiceMonitor/PrometheusRule can take effect.
+1. ~~**LiveKit server not deployed**~~ **RESOLVED** — `voice` namespace exists with Helm release, 2 replicas running.
+2. ~~**LiveKit secrets not set**~~ **RESOLVED** — Secrets populated in K8s (`livekit-credentials` in `voice` namespace) and backend patched with internal service URL.
+3. **Physical Android device required** — Expo Go does not support WebRTC; need Expo development build on Android 12+.
+4. **Observability stack deployment unconfirmed** — Prometheus Operator + Grafana need to be running in the `observability` namespace before ServiceMonitor/PrometheusRule can take effect.
 
 ### Namespace correction
 
@@ -232,4 +232,4 @@ After completing all tests:
 
 *Checklist version: 20-04
 Aligned with: Phase 20 Android-first validation bar
-Last updated: 2026-03-23*
+Last updated: 2026-04-23*

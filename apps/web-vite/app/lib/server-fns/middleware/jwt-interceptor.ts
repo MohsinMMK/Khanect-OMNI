@@ -34,7 +34,8 @@ export const jwtInterceptorMiddleware = createMiddleware({ type: "function" }).c
       data: { session },
     } = await supabase.auth.getSession();
 
-    if (import.meta.env.DEV) console.log("[jwt-interceptor] Session:", session ? "found" : "NOT FOUND");
+    if (import.meta.env.DEV)
+      console.log("[jwt-interceptor] Session:", session ? "found" : "NOT FOUND");
 
     if (isSessionRevoked(session)) {
       const error = new Error("Access denied: account inactive");
@@ -43,7 +44,8 @@ export const jwtInterceptorMiddleware = createMiddleware({ type: "function" }).c
     }
 
     if (session?.access_token) {
-      if (import.meta.env.DEV) console.log("[jwt-interceptor] Setting up custom fetch with auth header");
+      if (import.meta.env.DEV)
+        console.log("[jwt-interceptor] Setting up custom fetch with auth header");
 
       // Use CustomFetch to inject Authorization header into actual HTTP request
       // This is more reliable than passing headers to next()
@@ -51,10 +53,11 @@ export const jwtInterceptorMiddleware = createMiddleware({ type: "function" }).c
         const headers = new Headers(init?.headers);
         if (!headers.has("Authorization")) {
           headers.set("Authorization", `Bearer ${session.access_token}`);
-          if (import.meta.env.DEV) console.log(
-            "[jwt-interceptor] Added auth header to request to",
-            url.toString().slice(0, 50),
-          );
+          if (import.meta.env.DEV)
+            console.log(
+              "[jwt-interceptor] Added auth header to request to",
+              url.toString().slice(0, 50),
+            );
         }
         return fetch(url, { ...init, headers });
       };

@@ -11,7 +11,7 @@ import (
 // SentryConfig holds Sentry configuration
 type SentryConfig struct {
 	DSN         string
-	Environment string // staging|production
+	Environment string // production
 	Release     string
 	SampleRate  float64 // 0.0 to 1.0
 }

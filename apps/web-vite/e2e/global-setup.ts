@@ -7,8 +7,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 const TEST_EMAIL = process.env.E2E_TEST_EMAIL ?? "test@khanect.com";
 const TEST_PASSWORD = process.env.E2E_TEST_PASSWORD ?? "TestPassword123!";
-const TEST_TENANT_ID =
-  process.env.E2E_TEST_TENANT_ID ?? "00000000-0000-0000-0000-000000000001";
+const TEST_TENANT_ID = process.env.E2E_TEST_TENANT_ID ?? "00000000-0000-0000-0000-000000000001";
 
 function loadEnvLocal(): Record<string, string> {
   const envPath = path.resolve(__dirname, "../../../.env.local");
@@ -59,14 +58,13 @@ function loadEnvLocal(): Record<string, string> {
 
 async function ensureTestUser(
   adminClient: SupabaseClient,
-  anonClient: SupabaseClient
+  anonClient: SupabaseClient,
 ): Promise<string> {
   // 1. Check if user already exists by trying to sign in
-  const { data: signInData, error: signInError } =
-    await anonClient.auth.signInWithPassword({
-      email: TEST_EMAIL,
-      password: TEST_PASSWORD,
-    });
+  const { data: signInData } = await anonClient.auth.signInWithPassword({
+    email: TEST_EMAIL,
+    password: TEST_PASSWORD,
+  });
 
   if (signInData?.user) {
     console.log("[e2e:setup] Test user already exists:", signInData.user.id);
@@ -75,21 +73,20 @@ async function ensureTestUser(
 
   // 2. Create user via admin API
   console.log("[e2e:setup] Creating test user...");
-  const { data: createData, error: createError } =
-    await adminClient.auth.admin.createUser({
-      email: TEST_EMAIL,
-      password: TEST_PASSWORD,
-      email_confirm: true,
-      user_metadata: {
-        role: "admin",
-        tenant_id: TEST_TENANT_ID,
-        full_name: "E2E Test Admin",
-      },
-    });
+  const { data: createData, error: createError } = await adminClient.auth.admin.createUser({
+    email: TEST_EMAIL,
+    password: TEST_PASSWORD,
+    email_confirm: true,
+    user_metadata: {
+      role: "admin",
+      tenant_id: TEST_TENANT_ID,
+      full_name: "E2E Test Admin",
+    },
+  });
 
   if (createError) {
     console.warn(
-      `[e2e:setup] Failed to create test user: ${createError.message}. Authenticated E2E tests will be skipped.`
+      `[e2e:setup] Failed to create test user: ${createError.message}. Authenticated E2E tests will be skipped.`,
     );
     return "";
   }
@@ -99,10 +96,7 @@ async function ensureTestUser(
   return userId;
 }
 
-async function ensureProfile(
-  adminClient: SupabaseClient,
-  userId: string
-): Promise<void> {
+async function ensureProfile(adminClient: SupabaseClient, userId: string): Promise<void> {
   // Upsert profiles row
   const { error } = await adminClient.from("profiles").upsert(
     {
@@ -111,7 +105,7 @@ async function ensureProfile(
       tenant_id: TEST_TENANT_ID,
       full_name: "E2E Test Admin",
     },
-    { onConflict: "id" }
+    { onConflict: "id" },
   );
 
   if (error) {
@@ -125,12 +119,11 @@ export default async function globalSetup() {
   const env = loadEnvLocal();
   const supabaseUrl = env.VITE_SUPABASE_URL ?? process.env.VITE_SUPABASE_URL;
   const anonKey = env.VITE_SUPABASE_ANON_KEY ?? process.env.VITE_SUPABASE_ANON_KEY;
-  const serviceKey =
-    env.SUPABASE_SERVICE_ROLE_KEY ?? process.env.SUPABASE_SERVICE_ROLE_KEY;
+  const serviceKey = env.SUPABASE_SERVICE_ROLE_KEY ?? process.env.SUPABASE_SERVICE_ROLE_KEY;
 
   if (!supabaseUrl || !anonKey || !serviceKey) {
     console.warn(
-      "[e2e:setup] Missing Supabase credentials in .env.local. Skipping test user seeding."
+      "[e2e:setup] Missing Supabase credentials in .env.local. Skipping test user seeding.",
     );
     return;
   }

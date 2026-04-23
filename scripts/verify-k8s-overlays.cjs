@@ -7,15 +7,6 @@ const { execFileSync } = require('child_process');
 const repoRoot = path.resolve(__dirname, '..');
 const overlays = [
   {
-    relPath: 'infra/k8s/overlays/staging/kustomization.yaml',
-    buildPath: 'infra/k8s/overlays/staging',
-    resources: [
-      ['Deployment', 'backend', 'apps-staging'],
-      ['Service', 'backend', 'apps-staging'],
-      ['Ingress', 'backend-api', 'apps-staging'],
-    ],
-  },
-  {
     relPath: 'infra/k8s/overlays/production/kustomization.yaml',
     buildPath: 'infra/k8s/overlays/production',
     resources: [
@@ -25,22 +16,12 @@ const overlays = [
     ],
   },
   {
-    relPath: 'infra/k8s/web/overlays/staging/kustomization.yaml',
-    buildPath: 'infra/k8s/web/overlays/staging',
-    resources: [
-      ['Deployment', 'web', 'apps-staging'],
-      ['Service', 'web', 'apps-staging'],
-      ['Ingress', 'web', 'apps-staging'],
-    ],
-    requiredText: ['omni-staging.khanect.com'],
-  },
-  {
     relPath: 'infra/k8s/web/overlays/production/kustomization.yaml',
     buildPath: 'infra/k8s/web/overlays/production',
     resources: [
-      ['Deployment', 'web', 'apps-production'],
-      ['Service', 'web', 'apps-production'],
-      ['Ingress', 'web', 'apps-production'],
+      ['Deployment', 'web-vite', 'apps-production'],
+      ['Service', 'web-vite', 'apps-production'],
+      ['Ingress', 'web-vite', 'apps-production'],
     ],
     requiredText: ['omni.khanect.com'],
   },

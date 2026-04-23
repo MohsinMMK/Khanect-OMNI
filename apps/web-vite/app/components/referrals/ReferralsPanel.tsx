@@ -11,14 +11,7 @@ import {
   type DataLayerRuntime,
   type ReferralDetail,
 } from "@khanect/data-layer";
-import {
-  CheckCircle,
-  XCircle,
-  Clock,
-  Building,
-  User,
-  Eye,
-} from "@/components/icons/phosphor";
+import { CheckCircle, XCircle, Clock, Building, User, Eye } from "@/components/icons/phosphor";
 import { ReferralDetailSheet } from "./ReferralDetailSheet";
 
 function StatusBadge({ status }: { status: string }) {

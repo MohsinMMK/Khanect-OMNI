@@ -29,9 +29,7 @@ test.describe("Admin Shell", () => {
     await expect(page).not.toHaveURL(/.*login.*/);
 
     // Look for sidebar or main navigation using multiple selectors
-    const sidebar = page
-      .locator("aside, nav, [data-testid='sidebar'], [data-testid='app-shell']")
-      .first();
+    page.locator("aside, nav, [data-testid='sidebar'], [data-testid='app-shell']").first();
 
     // Sidebar may not exist on all personas — just verify body renders
     await expect(page.locator("body")).toBeVisible();

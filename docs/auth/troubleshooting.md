@@ -202,7 +202,7 @@ The backend auth service exposes `/auth/verify`, `/auth/refresh`, `/auth/revoke`
 **Symptoms**
 
 - `curl https://db.khanect.com/auth/v1/health` times out.
-- All ingresses (`db.khanect.com`, `api.khanect.com`, `omni-staging.khanect.com`) are down.
+- All ingresses (`db.khanect.com`, `api.khanect.com`, `omni.khanect.com`) are down.
 - Browser shows `Status code: (null)` in CORS errors (indicates network failure, not header mismatch).
 
 **Check**

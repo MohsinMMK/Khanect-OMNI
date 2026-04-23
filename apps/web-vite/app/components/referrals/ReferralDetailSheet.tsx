@@ -50,7 +50,11 @@ function PriorityBadge({ priority }: { priority: string }) {
     case "urgent":
       return <Badge className="bg-warning/10 text-warning text-[10px]">URGENT</Badge>;
     default:
-      return <Badge variant="outline" className="text-[10px]">Routine</Badge>;
+      return (
+        <Badge variant="outline" className="text-[10px]">
+          Routine
+        </Badge>
+      );
   }
 }
 

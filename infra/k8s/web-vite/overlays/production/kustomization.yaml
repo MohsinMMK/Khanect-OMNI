@@ -31,14 +31,16 @@ patches:
         path: /spec/tls/0/secretName
         value: web-vite-production-tls
 
-  # Enforce OpenFGA in production (override base secret shadow mode)
+  # OpenFGA mode: shadow (logging only) until operator review of shadow logs
+  # is complete. Flip to "enforce" only after canary validation passes.
+  # See: docs/security/openfga-coverage-preflight.md
   - target:
       kind: Secret
       name: web-vite-env
     patch: |-
       - op: replace
         path: /stringData/OPENFGA_ENFORCEMENT_MODE
-        value: enforce
+        value: shadow
 
   # Add pod disruption budget for production
   - target:

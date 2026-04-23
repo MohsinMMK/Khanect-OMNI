@@ -44,7 +44,12 @@ export function PatientToolbar({
       </Button>
 
       {/* Add Patient */}
-      <Button size="sm" onClick={onAdd} className="gap-2 h-10 bg-emerald-600 hover:bg-emerald-700" data-testid="add-patient">
+      <Button
+        size="sm"
+        onClick={onAdd}
+        className="gap-2 h-10 bg-emerald-600 hover:bg-emerald-700"
+        data-testid="add-patient"
+      >
         <Plus data-icon="inline-start" />
         Add Patient
       </Button>

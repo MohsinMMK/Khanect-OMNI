@@ -31,7 +31,17 @@ interface PatientQuickActionsProps {
 interface ActionItem {
   label: string;
   icon: Icon;
-  key: "vitals" | "note" | "diagnosis" | "prescribe" | "upload" | "appt" | "edit" | "video" | "lab" | "referral";
+  key:
+    | "vitals"
+    | "note"
+    | "diagnosis"
+    | "prescribe"
+    | "upload"
+    | "appt"
+    | "edit"
+    | "video"
+    | "lab"
+    | "referral";
   shortcut: string | undefined;
   variant: "default" | "outline";
   disabled?: boolean;

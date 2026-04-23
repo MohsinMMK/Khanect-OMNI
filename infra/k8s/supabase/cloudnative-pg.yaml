@@ -94,7 +94,7 @@ spec:
   description: "Khanect Omni Health — PostgreSQL 16 (BLR1, DPDP compliant)"
   imageName: ghcr.io/cloudnative-pg/postgresql:16.8
 
-  # Single instance for staging (set to 3 for production HA)
+  # Single instance for development (set to 3 for production HA)
   instances: 1
 
   # Storage — DigitalOcean Block Storage
@@ -208,7 +208,7 @@ spec:
                   - system
 
 ---
-# Service for external access (apps-staging, apps-production)
+# Service for external access (apps-production)
 # CloudNativePG creates khanect-pg-rw (read-write) and khanect-pg-r (read) services
 # automatically, but we add an ExternalName for easier cross-namespace access
 apiVersion: v1

@@ -96,9 +96,7 @@ export function ClaimDetailSheet({ claim, open, onOpenChange, runtime }: ClaimDe
             Claim {displayClaim.claim_number}
             <ClaimStatusBadge status={displayClaim.status} />
           </SheetTitle>
-          <SheetDescription>
-            Insurance claim details and status management.
-          </SheetDescription>
+          <SheetDescription>Insurance claim details and status management.</SheetDescription>
         </SheetHeader>
 
         <div className="mt-6 flex flex-col gap-5">

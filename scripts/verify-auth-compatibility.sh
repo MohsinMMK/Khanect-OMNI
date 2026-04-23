@@ -1,17 +1,18 @@
 #!/bin/bash
 # Auth/Session Compatibility Verification for web-vite
-# Usage: ./verify-auth-compatibility.sh [staging|production]
+# Usage: ./verify-auth-compatibility.sh [production]
 
 set -euo pipefail
 
-ENVIRONMENT="${1:-staging}"
+ENVIRONMENT="${1:-production}"
 NAMESPACE="apps-${ENVIRONMENT}"
 BASE_URL=""
 
-if [[ "$ENVIRONMENT" == "staging" ]]; then
-    BASE_URL="https://omni-staging.khanect.com"
-else
+if [[ "$ENVIRONMENT" == "production" ]]; then
     BASE_URL="https://omni.khanect.com"
+else
+    echo "Error: Unknown environment '$ENVIRONMENT'. Only 'production' is supported."
+    exit 1
 fi
 
 # Colors for output

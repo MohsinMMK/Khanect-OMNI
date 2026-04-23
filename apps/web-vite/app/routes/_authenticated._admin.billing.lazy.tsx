@@ -18,10 +18,7 @@ import { PaymentLedgerTable } from "../components/billing/PaymentLedgerTable";
 import { ClaimsTable } from "../components/claims/ClaimsTable";
 import { CreateClaimSheet } from "../components/claims/CreateClaimSheet";
 import { ClaimDetailSheet } from "../components/claims/ClaimDetailSheet";
-import {
-  claimsListQueryOptions,
-  claimKeys,
-} from "../lib/server-fns/claims";
+import { claimsListQueryOptions, claimKeys } from "../lib/server-fns/claims";
 import type { InsuranceClaim } from "@khanect/data-layer";
 import { createWebRuntime } from "../lib/data-layer/runtime";
 
@@ -216,11 +213,7 @@ function ClaimsTab() {
         </Alert>
       )}
 
-      <ClaimsTable
-        claims={data?.data || []}
-        isLoading={isLoading}
-        onViewClaim={handleViewClaim}
-      />
+      <ClaimsTable claims={data?.data || []} isLoading={isLoading} onViewClaim={handleViewClaim} />
 
       <CreateClaimSheet
         open={createOpen}

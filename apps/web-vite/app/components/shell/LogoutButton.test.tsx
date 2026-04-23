@@ -15,7 +15,9 @@ vi.mock("@/components/icons/phosphor", () => ({
 
 vi.mock("@khanect/ui", () => ({
   Button: ({ children, onClick }: { children: React.ReactNode; onClick?: () => void }) => (
-    <button data-testid="logout-btn" onClick={onClick}>{children}</button>
+    <button data-testid="logout-btn" onClick={onClick}>
+      {children}
+    </button>
   ),
 }));
 

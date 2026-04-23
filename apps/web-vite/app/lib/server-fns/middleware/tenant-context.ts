@@ -1,15 +1,14 @@
 /**
- * Tenant context middleware - Hybrid approach
+ * Tenant context middleware - JWT-only approach
  *
- * Tries TanStack Start session first, falls back to JWT from Authorization header.
- * This supports both:
- * - Server-side login (TanStack Start session)
- * - Client-side Supabase login (JWT in header via fetch-interceptor)
+ * Validates the Supabase JWT from the Authorization header injected by
+ * jwtInterceptorMiddleware. This is the canonical Vite+ TanStack Start pattern
+ * for auth: client-side middleware injects the token, server-side middleware
+ * validates it.
  */
 
 import { createMiddleware } from "@tanstack/react-start";
 import { getRequestHeader } from "@tanstack/react-start/server";
-import { useAppSession, type AppSessionData } from "../../auth/session";
 import { createSupabaseServiceClient } from "../../supabase/server";
 import { resolveEffectiveRole } from "../../auth/role-capabilities";
 
@@ -101,44 +100,18 @@ export async function validateJwtAndGetContext(jwtToken: string): Promise<{
 
 /**
  * Shared middleware for server functions that require an authenticated
- * tenant context. Hybrid approach:
- * 1. Try TanStack Start session first
- * 2. Fallback to JWT from Authorization header
+ * tenant context. Validates the JWT from the Authorization header.
  *
  * Throws a serialized error for unauthenticated users.
  */
 export const tenantFunctionMiddleware = createMiddleware({ type: "function" }).server(
   async ({ next }) => {
-    // Try 1: TanStack Start session
-    const session = await useAppSession();
-    const sessionData = session.data as AppSessionData;
-
-    if (sessionData.userId && sessionData.tenantId) {
-      const blockedStatuses = ["revoked", "suspended", "inactive"];
-      if (sessionData.status && blockedStatuses.includes(sessionData.status)) {
-        const error = new Error("Access denied: account inactive");
-        (error as Error & { statusCode: number }).statusCode = 403;
-        throw error;
-      }
-
-      const effectiveRole = resolveEffectiveRole({ role: sessionData.role }) ?? sessionData.role;
-
-      return next({
-        context: {
-          userId: sessionData.userId,
-          tenantId: sessionData.tenantId,
-          role: effectiveRole,
-          isSuperAdmin: sessionData.isSuperAdmin ?? false,
-        },
-      });
-    }
-
-    // Try 2: JWT from Authorization header (for Supabase client-side auth)
     const authHeader = getRequestHeader("authorization");
     if (import.meta.env.DEV) console.log("[tenant-context] Auth header present:", !!authHeader);
     if (authHeader?.startsWith("Bearer ")) {
       const jwtToken = authHeader.substring(7);
-      if (import.meta.env.DEV) console.log("[tenant-context] JWT token received, length:", jwtToken.length);
+      if (import.meta.env.DEV)
+        console.log("[tenant-context] JWT token received, length:", jwtToken.length);
       const { ctx: tenantCtx, reason } = await validateJwtAndGetContext(jwtToken);
 
       if (tenantCtx) {

@@ -21,7 +21,7 @@ function PlatformHospitalDetailPage() {
       <div className="flex items-start justify-between">
         <div className="flex items-center gap-4">
           <button
-            onClick={() => navigate({ to: "/platform/hospitals" as any, search: {} as any } as any)}
+            onClick={() => navigate({ to: "/platform/hospitals" })}
             className="inline-flex items-center justify-center rounded-lg border p-2 hover:bg-muted"
           >
             <ArrowLeft className="h-4 w-4" />

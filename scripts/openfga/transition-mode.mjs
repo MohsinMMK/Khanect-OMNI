@@ -170,7 +170,7 @@ function printResults(results, isDryRun) {
     console.log('  a) Verify shadow logs show zero unexpected would-deny events.')
     console.log('  b) Set OPENFGA_ENFORCE_CANARY_TENANTS for a gradual rollout.')
     console.log('  c) Update the web-vite-env secret:')
-    console.log('       kubectl -n apps-staging patch secret web-vite-env --type merge \\')
+    console.log('       kubectl -n apps-production patch secret web-vite-env --type merge \\')
     console.log('         -p \'{"data":{"OPENFGA_ENFORCEMENT_MODE":"'+ Buffer.from('enforce').toString('base64') + '"}}\'')
     console.log('  d) Re-run this script with --apply after patching.')
   } else if (allOk) {

@@ -7,11 +7,11 @@
 variable "environment" {
   description = "Deployment environment"
   type        = string
-  default     = "staging"
+  default     = "production"
 
   validation {
-    condition     = contains(["staging", "production"], var.environment)
-    error_message = "environment must be staging or production"
+    condition     = var.environment == "production"
+    error_message = "environment must be production"
   }
 }
 

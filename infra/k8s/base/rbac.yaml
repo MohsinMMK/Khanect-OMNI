@@ -19,23 +19,6 @@
 # =============================================================================
 
 ---
-# -----------------------------------------------------------------------------
-# Service Account: cicd-deployer
-# Purpose: CI/CD pipeline deployments (GitHub Actions, ArgoCD)
-# Access: Deployment permissions in apps-staging and apps-production
-# -----------------------------------------------------------------------------
-apiVersion: v1
-kind: ServiceAccount
-metadata:
-  name: cicd-deployer
-  namespace: apps-staging
-  labels:
-    app.kubernetes.io/name: cicd-deployer
-    app.kubernetes.io/component: ci-cd
-    app.kubernetes.io/managed-by: platform-team
-automountServiceAccountToken: false
-
----
 apiVersion: v1
 kind: ServiceAccount
 metadata:
@@ -223,24 +206,6 @@ rules:
 # =============================================================================
 
 ---
-# -----------------------------------------------------------------------------
-# Role: namespace-admin (apps-staging)
-# Purpose: Full administrative access within the namespace
-# -----------------------------------------------------------------------------
-apiVersion: rbac.authorization.k8s.io/v1
-kind: Role
-metadata:
-  name: namespace-admin
-  namespace: apps-staging
-  labels:
-    rbac.khanect.omni/level: admin
-    rbac.khanect.omni/scope: namespace
-rules:
-  - apiGroups: ["*"]
-    resources: ["*"]
-    verbs: ["*"]
-
----
 apiVersion: rbac.authorization.k8s.io/v1
 kind: Role
 metadata:
@@ -253,42 +218,6 @@ rules:
   - apiGroups: ["*"]
     resources: ["*"]
     verbs: ["*"]
-
----
-# -----------------------------------------------------------------------------
-# Role: namespace-developer (apps-staging)
-# Purpose: Developer access - can deploy and manage workloads
-# Restrictions: Cannot modify RBAC, resource quotas, or network policies
-# -----------------------------------------------------------------------------
-apiVersion: rbac.authorization.k8s.io/v1
-kind: Role
-metadata:
-  name: namespace-developer
-  namespace: apps-staging
-  labels:
-    rbac.khanect.omni/level: developer
-    rbac.khanect.omni/scope: namespace
-rules:
-  # Workload management
-  - apiGroups: ["", "apps", "batch"]
-    resources: ["pods", "pods/log", "pods/exec", "pods/portforward", "deployments", "replicasets", "statefulsets", "daemonsets", "jobs", "cronjobs"]
-    verbs: ["get", "list", "watch", "create", "update", "patch", "delete"]
-  # Config management
-  - apiGroups: [""]
-    resources: ["configmaps", "secrets", "services", "serviceaccounts"]
-    verbs: ["get", "list", "watch", "create", "update", "patch", "delete"]
-  # Ingress
-  - apiGroups: ["networking.k8s.io"]
-    resources: ["ingresses"]
-    verbs: ["get", "list", "watch", "create", "update", "patch", "delete"]
-  # Autoscaling
-  - apiGroups: ["autoscaling"]
-    resources: ["horizontalpodautoscalers"]
-    verbs: ["get", "list", "watch", "create", "update", "patch", "delete"]
-  # PVCs (but not PVs)
-  - apiGroups: [""]
-    resources: ["persistentvolumeclaims"]
-    verbs: ["get", "list", "watch", "create", "update", "patch", "delete"]
 
 ---
 apiVersion: rbac.authorization.k8s.io/v1
@@ -325,24 +254,6 @@ rules:
     verbs: ["get", "list", "watch"]
 
 ---
-# -----------------------------------------------------------------------------
-# Role: namespace-viewer
-# Purpose: Read-only access for troubleshooting and monitoring
-# -----------------------------------------------------------------------------
-apiVersion: rbac.authorization.k8s.io/v1
-kind: Role
-metadata:
-  name: namespace-viewer
-  namespace: apps-staging
-  labels:
-    rbac.khanect.omni/level: viewer
-    rbac.khanect.omni/scope: namespace
-rules:
-  - apiGroups: ["*"]
-    resources: ["*"]
-    verbs: ["get", "list", "watch"]
-
----
 apiVersion: rbac.authorization.k8s.io/v1
 kind: Role
 metadata:
@@ -355,34 +266,6 @@ rules:
   - apiGroups: ["*"]
     resources: ["*"]
     verbs: ["get", "list", "watch"]
-
----
-# -----------------------------------------------------------------------------
-# Role: cicd-deployer (apps-staging)
-# Purpose: Minimal permissions for CI/CD deployments
-# -----------------------------------------------------------------------------
-apiVersion: rbac.authorization.k8s.io/v1
-kind: Role
-metadata:
-  name: cicd-deployer
-  namespace: apps-staging
-  labels:
-    rbac.khanect.omni/level: service
-    rbac.khanect.omni/scope: namespace
-    rbac.khanect.omni/component: cicd
-rules:
-  # Deployments and related
-  - apiGroups: ["", "apps"]
-    resources: ["pods", "deployments", "replicasets", "services", "configmaps"]
-    verbs: ["get", "list", "watch", "create", "update", "patch", "delete"]
-  # Secrets for image pull and env vars
-  - apiGroups: [""]
-    resources: ["secrets"]
-    verbs: ["get", "list", "create", "update", "patch"]
-  # Jobs for migrations
-  - apiGroups: ["batch"]
-    resources: ["jobs"]
-    verbs: ["get", "list", "watch", "create", "delete"]
 
 ---
 apiVersion: rbac.authorization.k8s.io/v1
@@ -476,68 +359,6 @@ subjects:
   - kind: ServiceAccount
     name: observability-collector
     namespace: observability
-
----
-# -----------------------------------------------------------------------------
-# Role Bindings: apps-staging
-# -----------------------------------------------------------------------------
-apiVersion: rbac.authorization.k8s.io/v1
-kind: RoleBinding
-metadata:
-  name: staging-admins
-  namespace: apps-staging
-  labels:
-    rbac.khanect.omni/binding-type: admin
-    rbac.khanect.omni/environment: staging
-roleRef:
-  apiGroup: rbac.authorization.k8s.io
-  kind: Role
-  name: namespace-admin
-subjects:
-  - kind: ServiceAccount
-    name: platform-controller
-    namespace: platform
-  # Add staging admins
-  # - kind: Group
-  #   name: staging-admins@khanect.omni
-  #   apiGroup: rbac.authorization.k8s.io
-
----
-apiVersion: rbac.authorization.k8s.io/v1
-kind: RoleBinding
-metadata:
-  name: staging-developers
-  namespace: apps-staging
-  labels:
-    rbac.khanect.omni/binding-type: developer
-    rbac.khanect.omni/environment: staging
-roleRef:
-  apiGroup: rbac.authorization.k8s.io
-  kind: Role
-  name: namespace-developer
-subjects:
-  # Add engineering team
-  # - kind: Group
-  #   name: engineering@khanect.omni
-  #   apiGroup: rbac.authorization.k8s.io
-
----
-apiVersion: rbac.authorization.k8s.io/v1
-kind: RoleBinding
-metadata:
-  name: staging-cicd
-  namespace: apps-staging
-  labels:
-    rbac.khanect.omni/binding-type: service
-    rbac.khanect.omni/component: cicd
-roleRef:
-  apiGroup: rbac.authorization.k8s.io
-  kind: Role
-  name: cicd-deployer
-subjects:
-  - kind: ServiceAccount
-    name: cicd-deployer
-    namespace: apps-staging
 
 ---
 # -----------------------------------------------------------------------------

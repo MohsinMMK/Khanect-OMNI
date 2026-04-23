@@ -110,10 +110,9 @@ function SignupPage() {
       }
 
       navigate({
-        to: "/login" as any,
-        search: { message: "Check your email to confirm your account" } as any,
-        params: {} as any,
-      } as any);
+        to: "/login",
+        search: { message: "Check your email to confirm your account" },
+      });
     } catch (err) {
       setServerError(err instanceof Error ? err.message : "Unable to create account");
     } finally {
@@ -254,8 +253,7 @@ function SignupPage() {
       <p className="text-center text-sm text-muted-foreground">
         Already have an account?{" "}
         <Link
-          to={"/login" as any}
-          search={{} as any}
+          to="/login"
           className="font-medium text-foreground underline-offset-4 transition-colors hover:underline"
         >
           Log in

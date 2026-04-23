@@ -24,10 +24,14 @@ import {
 // ============================================================================
 
 export const getHealthTimelineServerFn = createServerFn({ method: "GET" })
-  .middleware([jwtInterceptorMiddleware, tenantFunctionMiddleware, createAuthorizationMiddleware({
-  action: "engagement.read",
-  getResource: (ctx) => ({ type: "tenant", id: ctx.tenantId }),
-})])
+  .middleware([
+    jwtInterceptorMiddleware,
+    tenantFunctionMiddleware,
+    createAuthorizationMiddleware({
+      action: "engagement.read",
+      getResource: (ctx) => ({ type: "tenant", id: ctx.tenantId }),
+    }),
+  ])
   .inputValidator((input: unknown) => {
     if (typeof input !== "object" || input === null || !("patientId" in input)) {
       throw new Error("patientId is required");
@@ -64,10 +68,14 @@ export const getHealthTimelineServerFn = createServerFn({ method: "GET" })
   });
 
 export const getAppointmentRemindersServerFn = createServerFn({ method: "GET" })
-  .middleware([jwtInterceptorMiddleware, tenantFunctionMiddleware, createAuthorizationMiddleware({
-    action: "engagement.read",
-    getResource: (ctx) => ({ type: "tenant", id: ctx.tenantId }),
-  })])
+  .middleware([
+    jwtInterceptorMiddleware,
+    tenantFunctionMiddleware,
+    createAuthorizationMiddleware({
+      action: "engagement.read",
+      getResource: (ctx) => ({ type: "tenant", id: ctx.tenantId }),
+    }),
+  ])
   .inputValidator((input: unknown) => {
     if (typeof input !== "object" || input === null || !("patientId" in input)) {
       throw new Error("patientId is required");
@@ -92,20 +100,28 @@ export const getAppointmentRemindersServerFn = createServerFn({ method: "GET" })
   });
 
 export const createReminderServerFn = createServerFn({ method: "POST" })
-  .middleware([jwtInterceptorMiddleware, tenantFunctionMiddleware, createAuthorizationMiddleware({
-    action: "engagement.write",
-    getResource: (ctx) => ({ type: "tenant", id: ctx.tenantId }),
-  })])
+  .middleware([
+    jwtInterceptorMiddleware,
+    tenantFunctionMiddleware,
+    createAuthorizationMiddleware({
+      action: "engagement.write",
+      getResource: (ctx) => ({ type: "tenant", id: ctx.tenantId }),
+    }),
+  ])
   .inputValidator((input: unknown) => v.parse(CreateReminderInputSchema, input))
   .handler(async (): Promise<{ id: string }> => {
     return { id: crypto.randomUUID() };
   });
 
 export const updateReminderServerFn = createServerFn({ method: "POST" })
-  .middleware([jwtInterceptorMiddleware, tenantFunctionMiddleware, createAuthorizationMiddleware({
-    action: "engagement.write",
-    getResource: (ctx) => ({ type: "tenant", id: ctx.tenantId }),
-  })])
+  .middleware([
+    jwtInterceptorMiddleware,
+    tenantFunctionMiddleware,
+    createAuthorizationMiddleware({
+      action: "engagement.write",
+      getResource: (ctx) => ({ type: "tenant", id: ctx.tenantId }),
+    }),
+  ])
   .inputValidator((input: unknown) => {
     const obj = input as Record<string, unknown>;
     if (!obj.id) throw new Error("id is required");
@@ -117,10 +133,14 @@ export const updateReminderServerFn = createServerFn({ method: "POST" })
   });
 
 export const deleteReminderServerFn = createServerFn({ method: "POST" })
-  .middleware([jwtInterceptorMiddleware, tenantFunctionMiddleware, createAuthorizationMiddleware({
-    action: "engagement.write",
-    getResource: (ctx) => ({ type: "tenant", id: ctx.tenantId }),
-  })])
+  .middleware([
+    jwtInterceptorMiddleware,
+    tenantFunctionMiddleware,
+    createAuthorizationMiddleware({
+      action: "engagement.write",
+      getResource: (ctx) => ({ type: "tenant", id: ctx.tenantId }),
+    }),
+  ])
   .inputValidator((input: unknown) => {
     if (typeof input !== "object" || input === null || !("id" in input)) {
       throw new Error("id is required");
@@ -132,10 +152,14 @@ export const deleteReminderServerFn = createServerFn({ method: "POST" })
   });
 
 export const getHealthEducationServerFn = createServerFn({ method: "GET" })
-  .middleware([jwtInterceptorMiddleware, tenantFunctionMiddleware, createAuthorizationMiddleware({
-    action: "engagement.read",
-    getResource: (ctx) => ({ type: "tenant", id: ctx.tenantId }),
-  })])
+  .middleware([
+    jwtInterceptorMiddleware,
+    tenantFunctionMiddleware,
+    createAuthorizationMiddleware({
+      action: "engagement.read",
+      getResource: (ctx) => ({ type: "tenant", id: ctx.tenantId }),
+    }),
+  ])
   .inputValidator((input: unknown) => {
     return v.parse(HealthEducationListInputSchema, input ?? {});
   })

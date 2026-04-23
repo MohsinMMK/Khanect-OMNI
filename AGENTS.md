@@ -34,7 +34,7 @@ cd apps/web-vite && pnpm run staged   # staged files
 cd apps/web-vite && pnpm run analyze  # bundle viz
 ```
 
-**Note:** `vp check` is currently broken due to root `vite.config.ts` ES module scope issue (`__dirname` in ESM). Use `vp lint` + `tsc --noEmit` separately.
+**Note:** `vp check` runs format + lint. Run `tsc --noEmit` separately for typecheck. Both pass cleanly.
 
 ---
 
@@ -63,12 +63,22 @@ cd apps/web-vite && pnpm run analyze  # bundle viz
 | Path | Purpose |
 |------|---------|
 | `CLAUDE.md` | Architecture & operating guide |
+| `AGENTS.md` | Agent instructions, skills, design system, current state |
 | `.planning/codebase/` | Deep docs (STACK, ARCHITECTURE, STRUCTURE, CONVENTIONS, TESTING, CONCERNS, INTEGRATIONS) |
-| `docs/reference/` | UI/design system |
+| `docs/reference/` | UI/design system, tokens, patterns, screen specs |
 | `docs/architecture/agents/` | AI agent architecture |
-| `docs/auth/` | Authentication |
-| `docs/security/` | Security |
-| `docs/operations/` | Runbooks |
+| `docs/auth/` | Authentication flows, server functions, troubleshooting |
+| `docs/security/` | Security, OpenFGA, secret management, tenant isolation |
+| `docs/operations/` | Operational runbooks (ABDM, voice/LiveKit, mobile) |
+| `docs/api/` | Backend API endpoints and service structure |
+| `docs/database/` | Schema, RLS policies, multi-tenant data isolation |
+| `docs/mobile/` | Mobile app architecture and patterns |
+| `docs/onboarding/` | New developer setup |
+| `docs/plans/` | Implementation plans and scoped follow-up work |
+| `docs/testing/` | Enterprise test upgrade plans |
+| `docs/troubleshooting/` | Consolidated debugging guides |
+| `docs/archive/` | Historical documentation |
+| `docs/compliance/` | ABDM milestones, compliance documentation |
 
 ---
 
@@ -186,14 +196,15 @@ The CLI automatically installs to `packages/ui/src/components/`, updates `packag
 
 ### OpenFGA Authorization
 - **Model:** `config/openfga/authorization-model.fga`
-- **Store / Model IDs:** Environment-specific — check `OPENFGA_STORE_ID` and `OPENFGA_MODEL_ID` env vars (staging secrets / K8s config)
-- **Current Mode:** Shadow mode active on staging; enforce-mode production overlay ready. Effectively `disabled` in production until `OPENFGA_*` env vars are set.
+- **Production Store ID:** `01KMAFXRDVDKGQAP3VQT11STQD` (name: `khanect-omni`)
+- **Production Model ID:** `01KMAFYH20WW80C93MFG644649`
+- **Current Mode:** `shadow` mode active on production. Canary tenant enforcement (`OPENFGA_ENFORCE_CANARY_TENANTS`) implemented. Runtime env vars (`OPENFGA_API_URL`, `STORE_ID`, `MODEL_ID`, `API_TOKEN`) are rolled out in `apps-production`.
 - **Server deployed** — 2 replicas in `auth` namespace on DOKS BLR1
-- **Model published** — v1.1 published to staging store
+- **Model published** — v1.1 published to production store
 - **Model transformer** — `scripts/openfga/transform-model.mjs` uses official `@openfga/syntax-transformer`
 - **Tuple sync** — `scripts/openfga/sync-tuples.mjs` covers all 24 types; CronJob manifest ready
 - **Canary enforcement** — `OPENFGA_ENFORCE_CANARY_TENANTS` forces enforce per tenant
-- **Next:** Operator review of shadow logs → runtime env var rollout → enforce mode
+- **Next:** Operator review of shadow logs → enforce mode
 
 ### Verification Required
 Before claiming work complete, run:
@@ -213,15 +224,36 @@ pnpm nx run-many -t lint,typecheck,test,build --all
 
 ## Current State
 
-**Milestone v0.5 COMPLETE** ✅  
+**Milestone v0.5 COMPLETE** ✅ | **Production Hardening v0.6-op IN PROGRESS** 🔄  
 For full milestone details, active blockers, and infrastructure status, see **`CLAUDE.md`**.
 
 ### Recently Shipped (v0.5)
+- **Staging environment completely removed** — K8s namespaces (`apps-staging`, `voice-staging`), DO LoadBalancer, DOCR tags, DNS records, CI/CD workflows, and all code references deleted
 - OpenFGA model expanded to 24 types with canary tenant enforcement
 - CI test sharding (4 shards), Playwright E2E critical paths (12 specs)
 - Backend test hardening: 72 `*_test.go` files across 21 packages, all green
 - Mobile EAS build workflow + store submission prep
 - Shadow→enforce transition script and model transformer (`@openfga/syntax-transformer`)
+
+### Production Hardening v0.6-op (In Progress)
+- **Web-vite production deployment** — 2 replicas running at `omni.khanect.com` ✅
+  - Fixed `@tanstack/react-start/server` client bundle leak via `.server.ts` convention
+  - Created `infra/docker/web-vite-start.mjs` Node.js HTTP wrapper for TanStack Start handler
+  - Single-stage Dockerfile (pnpm symlinks don't survive cross-stage COPY)
+  - Health/readiness probes: `curl /api/health` → `{"status":"ok"}`
+  - **CRITICAL FIX:** `web-vite-env` K8s secret was empty — patched with correct Supabase, API, LiveKit, OpenFGA values. Deployment restarted.
+  - **CRITICAL FIX:** NetworkPolicy `allow-ingress-nginx` blocked port 3000 — patched live and in manifest (`infra/k8s/base/network-policies.yaml`)
+- **Bundle optimization (Batch A–D)** — Production build output reduced **65%** (20.2MB → 7.0MB) ✅
+  - Disabled production source maps (`sourcemap: false`) — -88% source map size
+  - Removed unused `@fontsource-variable/inter` import — -200KB JS/CSS
+  - `gcTime` reduced 30min → 5min in query client — lower memory pressure
+  - Router prefetch upgraded `intent` → `viewport` — faster perceived load
+  - `font-display: swap` added — eliminates FOIT
+  - `VideoCallDialog` lazy-loaded with Suspense — LiveKit only loads on demand
+  - Rolldown code-splitting groups for `livekit` and `ui` vendor chunks
+- **LiveKit dedicated TURN LB** — `livekit-turn-blr1` at `209.38.127.32`, DNS `turn.voice.khanect.com` ✅
+- **Backend LiveKit config** — Patched with internal K8s service URL (`livekit-livekit-server.voice.svc.cluster.local:80`) ✅
+- **OpenFGA enforce rollout** — Production store active (`01KMAFXRDVDKGQAP3VQT11STQD`), model published, runtime env vars deployed, `shadow` mode. Kustomize overlay fixed from `enforce` → `shadow`. Blocked on operator review before flipping to `enforce` ⏸️
 
 ### Test Status
 - **Web unit:** 82 Vitest files, ~379 tests (4-shard CI)
@@ -303,6 +335,7 @@ GSD START. Use this repo's local .claude GSD files plus the upstream GSD repo as
 | Testing patterns | `.planning/codebase/TESTING.md` |
 | Known issues & tech debt | `.planning/codebase/CONCERNS.md` |
 | External integrations | `.planning/codebase/INTEGRATIONS.md` |
+| Tech stack | `.planning/codebase/STACK.md` |
 | UI tokens | `docs/reference/INDEX.md` |
 | Screen specs | `docs/reference/screen-specs/` |
 | shadcn compliance | `docs/reference/10-shadcn-compliance.md` |
@@ -312,6 +345,15 @@ GSD START. Use this repo's local .claude GSD files plus the upstream GSD repo as
 | Agent architecture | `docs/architecture/agents/` |
 | Voice operations | `docs/operations/voice/` |
 | ABDM operations | `docs/operations/abdm/` |
+| API endpoints | `docs/api/` |
+| Database schema | `docs/database/` |
+| Mobile architecture | `docs/mobile/` |
+| Onboarding | `docs/onboarding/` |
+| Implementation plans | `docs/plans/` |
+| Testing plans | `docs/testing/` |
+| Troubleshooting | `docs/troubleshooting/` |
+| Historical docs | `docs/archive/` |
+| Compliance | `docs/compliance/` |
 
 ---
 

@@ -224,80 +224,6 @@ spec:
         cpu: "6"
         memory: 12Gi
 
-# =============================================================================
-# SECTION 4: APPS-STAGING NAMESPACE
-# =============================================================================
-
----
-# ResourceQuota for apps-staging namespace
-# Staging environment for development and testing
-apiVersion: v1
-kind: ResourceQuota
-metadata:
-  name: apps-staging-quota
-  namespace: apps-staging
-  labels:
-    quota.khanect.omni/scope: application
-    quota.khanect.omni/tier: staging
-    quota.khanect.omni/environment: staging
-spec:
-  hard:
-    # Compute resources
-    requests.cpu: "10"
-    requests.memory: 20Gi
-    limits.cpu: "16"
-    limits.memory: 32Gi
-    # Object counts
-    pods: "20"
-    services: "15"
-    secrets: "30"
-    configmaps: "30"
-    persistentvolumeclaims: "15"
-    services.loadbalancers: "3"
-    services.nodeports: "5"
-    # Workload counts
-    count/deployments.apps: "20"
-    count/replicasets.apps: "40"
-    count/statefulsets.apps: "5"
-    count/daemonsets.apps: "3"
-    count/jobs.batch: "30"
-    count/cronjobs.batch: "15"
-    # Ingress limits
-    count/ingresses.networking.k8s.io: "15"
-
----
-# LimitRange for apps-staging namespace
-apiVersion: v1
-kind: LimitRange
-metadata:
-  name: apps-staging-limits
-  namespace: apps-staging
-  labels:
-    limit.khanect.omni/scope: application
-spec:
-  limits:
-    - type: Container
-      default:
-        cpu: "500m"
-        memory: 512Mi
-      defaultRequest:
-        cpu: "100m"
-        memory: 128Mi
-      max:
-        cpu: "2"
-        memory: 4Gi
-      min:
-        cpu: "10m"
-        memory: 32Mi
-    - type: Pod
-      max:
-        cpu: "4"
-        memory: 8Gi
-
-# =============================================================================
-# SECTION 5: APPS-PRODUCTION NAMESPACE
-# =============================================================================
-
 ---
 # ResourceQuota for apps-production namespace
 # Production environment - larger quotas for HA workloads
@@ -468,17 +394,6 @@ metadata:
 value: 10000
 globalDefault: true
 description: "Standard production workloads"
-
----
-apiVersion: scheduling.k8s.io/v1
-kind: PriorityClass
-metadata:
-  name: staging-default
-  labels:
-    priority.khanect.omni/tier: staging
-value: 1000
-globalDefault: false
-description: "Staging environment workloads"
 
 ---
 apiVersion: scheduling.k8s.io/v1

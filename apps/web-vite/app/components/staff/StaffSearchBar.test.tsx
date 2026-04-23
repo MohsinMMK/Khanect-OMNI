@@ -11,9 +11,7 @@ describe("StaffSearchBar", () => {
   });
 
   it("renders with custom placeholder", () => {
-    render(
-      <StaffSearchBar value="" onChange={vi.fn()} placeholder="Find staff..." />
-    );
+    render(<StaffSearchBar value="" onChange={vi.fn()} placeholder="Find staff..." />);
 
     expect(screen.getByPlaceholderText("Find staff...")).toBeInTheDocument();
   });

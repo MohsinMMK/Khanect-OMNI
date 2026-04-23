@@ -12,7 +12,10 @@ test.describe("Schedule / Appointment Booking", () => {
     await expect(authenticatedPage.locator("body")).toBeVisible();
 
     // Look for schedule header elements
-    const heading = authenticatedPage.locator("h1, h2").filter({ hasText: /schedule|appointment/i }).first();
+    const heading = authenticatedPage
+      .locator("h1, h2")
+      .filter({ hasText: /schedule|appointment/i })
+      .first();
     const isHeadingVisible = await heading.isVisible().catch(() => false);
 
     // Look for view switcher buttons (day/week/month)
@@ -49,10 +52,17 @@ test.describe("Schedule / Appointment Booking", () => {
       await authenticatedPage.waitForTimeout(500);
 
       // After clicking, verify the button appears active/pressed or page content updated
-      const isActive = await btn.evaluate((el) => {
-        const classes = (el as HTMLElement).className || "";
-        return classes.includes("active") || classes.includes("pressed") || classes.includes("selected") || (el as HTMLElement).getAttribute("aria-pressed") === "true";
-      }).catch(() => false);
+      const isActive = await btn
+        .evaluate((el) => {
+          const classes = (el as HTMLElement).className || "";
+          return (
+            classes.includes("active") ||
+            classes.includes("pressed") ||
+            classes.includes("selected") ||
+            (el as HTMLElement).getAttribute("aria-pressed") === "true"
+          );
+        })
+        .catch(() => false);
 
       // Soft assertion — some UIs don't use explicit active states
       if (!isActive) {
@@ -65,7 +75,11 @@ test.describe("Schedule / Appointment Booking", () => {
     await authenticatedPage.goto("/schedule");
     await authenticatedPage.waitForLoadState("networkidle");
 
-    const createBtn = authenticatedPage.getByRole("button", { name: /new appointment|create appointment|book appointment|add appointment/i }).first();
+    const createBtn = authenticatedPage
+      .getByRole("button", {
+        name: /new appointment|create appointment|book appointment|add appointment/i,
+      })
+      .first();
     const visible = await createBtn.isVisible().catch(() => false);
 
     // This is a soft assertion — some schedule views may not show a create button immediately
@@ -84,7 +98,10 @@ test.describe("Schedule / Appointment Booking", () => {
     await expect(providerPage).not.toHaveURL(/.*login.*/);
     await expect(providerPage.locator("body")).toBeVisible();
 
-    const heading = providerPage.locator("h1, h2").filter({ hasText: /schedule|appointment/i }).first();
+    const heading = providerPage
+      .locator("h1, h2")
+      .filter({ hasText: /schedule|appointment/i })
+      .first();
     const visible = await heading.isVisible().catch(() => false);
     expect(visible).toBe(true);
   });

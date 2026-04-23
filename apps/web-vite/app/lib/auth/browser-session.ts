@@ -24,7 +24,9 @@ interface TenantRow {
  * fn transport is not available or may return HTML instead of JSON.
  */
 export async function getBrowserTenantSession(): Promise<TenantSession | null> {
-  const devLog = (...args: unknown[]) => { if (import.meta.env.DEV) console.log(...args); };
+  const devLog = (...args: unknown[]) => {
+    if (import.meta.env.DEV) console.log(...args);
+  };
   devLog("[auth] Starting getBrowserTenantSession...");
 
   if (typeof window === "undefined") {
@@ -83,7 +85,11 @@ export async function getBrowserTenantSession(): Promise<TenantSession | null> {
     }
 
     const profile = profileData as ProfileRow;
-    devLog("[auth] Profile found:", { tenant_id: profile.tenant_id, role: profile.role, status: profile.status });
+    devLog("[auth] Profile found:", {
+      tenant_id: profile.tenant_id,
+      role: profile.role,
+      status: profile.status,
+    });
 
     const blockedStatuses = ["revoked", "suspended", "inactive"];
     if (profile.status && blockedStatuses.includes(profile.status)) {

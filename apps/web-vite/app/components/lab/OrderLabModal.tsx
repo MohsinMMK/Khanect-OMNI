@@ -19,10 +19,7 @@ import { Textarea } from "@khanect/ui";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@khanect/ui";
 import { Alert, AlertDescription } from "@khanect/ui";
 import { Drop, WarningCircle } from "@/components/icons/phosphor";
-import {
-  useLabPanelsQuery,
-  type DataLayerRuntime,
-} from "@khanect/data-layer";
+import { useLabPanelsQuery, type DataLayerRuntime } from "@khanect/data-layer";
 import { createLabOrderServerFn } from "@/lib/server-fns/lab";
 import type { CreateLabOrderInput } from "@khanect/data-layer";
 
@@ -176,7 +173,9 @@ export function OrderLabModal({
             <Label htmlFor="priority">Priority</Label>
             <Select
               value={priority}
-              onValueChange={(v: string | null) => setPriority((v as "routine" | "urgent" | "stat") ?? "routine")}
+              onValueChange={(v: string | null) =>
+                setPriority((v as "routine" | "urgent" | "stat") ?? "routine")
+              }
             >
               <SelectTrigger id="priority">
                 <SelectValue />

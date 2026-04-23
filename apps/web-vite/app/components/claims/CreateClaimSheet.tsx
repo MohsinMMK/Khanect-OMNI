@@ -23,7 +23,12 @@ interface CreateClaimSheetProps {
   defaultPatientId?: string;
 }
 
-export function CreateClaimSheet({ open, onOpenChange, runtime, defaultPatientId = "" }: CreateClaimSheetProps) {
+export function CreateClaimSheet({
+  open,
+  onOpenChange,
+  runtime,
+  defaultPatientId = "",
+}: CreateClaimSheetProps) {
   const createMutation = useCreateClaimMutation(runtime);
   const [patientId, setPatientId] = useState(defaultPatientId);
   const [policyId, setPolicyId] = useState("");
@@ -91,9 +96,7 @@ export function CreateClaimSheet({ open, onOpenChange, runtime, defaultPatientId
       <SheetContent className="sm:max-w-[480px]">
         <SheetHeader>
           <SheetTitle>New Insurance Claim</SheetTitle>
-          <SheetDescription>
-            Create a new TPA / insurance claim for a patient.
-          </SheetDescription>
+          <SheetDescription>Create a new TPA / insurance claim for a patient.</SheetDescription>
         </SheetHeader>
 
         <div className="mt-6 flex flex-col gap-5">

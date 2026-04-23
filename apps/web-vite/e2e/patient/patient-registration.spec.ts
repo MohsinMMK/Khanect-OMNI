@@ -9,7 +9,9 @@ test.describe("Patient / Registration & Detail", () => {
     await expect(authenticatedPage.locator("body")).toBeVisible();
 
     // Look for add patient button
-    const addBtn = authenticatedPage.getByRole("button", { name: /add patient|new patient/i }).first();
+    const addBtn = authenticatedPage
+      .getByRole("button", { name: /add patient|new patient/i })
+      .first();
     const addVisible = await addBtn.isVisible().catch(() => false);
 
     // Look for patient table or grid
@@ -25,7 +27,9 @@ test.describe("Patient / Registration & Detail", () => {
     await authenticatedPage.goto("/patients");
     await authenticatedPage.waitForLoadState("networkidle");
 
-    const addBtn = authenticatedPage.getByRole("button", { name: /add patient|new patient/i }).first();
+    const addBtn = authenticatedPage
+      .getByRole("button", { name: /add patient|new patient/i })
+      .first();
     const visible = await addBtn.isVisible().catch(() => false);
     if (!visible) {
       test.skip(true, "Add Patient button not found — skipping form test");
@@ -38,11 +42,14 @@ test.describe("Patient / Registration & Detail", () => {
     // Look for dialog/sheet
     const dialog = authenticatedPage.locator("[role='dialog']").first();
     const sheet = authenticatedPage.locator("[data-state='open']").first();
-    const modalVisible = await dialog.isVisible().catch(() => false) || await sheet.isVisible().catch(() => false);
+    const modalVisible =
+      (await dialog.isVisible().catch(() => false)) || (await sheet.isVisible().catch(() => false));
     expect(modalVisible).toBe(true);
 
     // Check for common form fields
-    const nameInput = authenticatedPage.locator("input[name='full_name'], input[placeholder*='name' i]").first();
+    const nameInput = authenticatedPage
+      .locator("input[name='full_name'], input[placeholder*='name' i]")
+      .first();
     const phoneInput = authenticatedPage.locator("input[name='phone'], input[type='tel']").first();
     const nameVisible = await nameInput.isVisible().catch(() => false);
     const phoneVisible = await phoneInput.isVisible().catch(() => false);

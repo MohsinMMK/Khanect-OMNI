@@ -1,6 +1,6 @@
 # OpenFGA Coverage Preflight
 
-> **STATUS (2026-04-21): OpenFGA server deployed and model published.** The authorization model (v1.1, 24 types) is published to the staging store. Tuple sync covers all domain-scoped types. Shadow mode is active on staging. Production runs in allow-all fallback until runtime env vars (`OPENFGA_API_URL`, `STORE_ID`, `MODEL_ID`) are rolled out.
+> **STATUS (2026-04-23): OpenFGA server deployed and model published.** The authorization model (v1.1, 24 types) is published to the production store (`01KMAFXRDVDKGQAP3VQT11STQD`). Tuple sync covers all domain-scoped types. Shadow mode is active on production. Runtime env vars (`OPENFGA_API_URL`, `STORE_ID`, `MODEL_ID`) are rolled out in `apps-production`. Blocked on operator review of shadow logs before flipping to `enforce`.
 >
 > **Enforce mode rollout checklist:**
 > 1. Shadow burn-in complete (7 days, zero unexpected `wouldDeny: true` events)

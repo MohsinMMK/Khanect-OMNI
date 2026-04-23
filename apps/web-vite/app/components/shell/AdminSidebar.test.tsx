@@ -28,7 +28,9 @@ vi.mock("@khanect/ui", () => ({
   SidebarProvider: ({ children }: { children: React.ReactNode }) => (
     <div data-testid="sidebar-provider">{children}</div>
   ),
-  Sidebar: ({ children }: { children: React.ReactNode }) => <div data-testid="sidebar">{children}</div>,
+  Sidebar: ({ children }: { children: React.ReactNode }) => (
+    <div data-testid="sidebar">{children}</div>
+  ),
   SidebarHeader: ({ children }: { children: React.ReactNode }) => (
     <div data-testid="sidebar-header">{children}</div>
   ),
@@ -75,7 +77,9 @@ vi.mock("@khanect/ui", () => ({
   CommandDialog: ({ children }: { children: React.ReactNode }) => (
     <div data-testid="command-dialog">{children}</div>
   ),
-  Command: ({ children }: { children: React.ReactNode }) => <div data-testid="command">{children}</div>,
+  Command: ({ children }: { children: React.ReactNode }) => (
+    <div data-testid="command">{children}</div>
+  ),
   CommandInput: () => <input data-testid="command-input" />,
   CommandList: ({ children }: { children: React.ReactNode }) => (
     <div data-testid="command-list">{children}</div>
@@ -93,7 +97,9 @@ vi.mock("@khanect/ui", () => ({
   CommandShortcut: ({ children }: { children: React.ReactNode }) => (
     <span data-testid="command-shortcut">{children}</span>
   ),
-  Select: ({ children }: { children: React.ReactNode }) => <div data-testid="select">{children}</div>,
+  Select: ({ children }: { children: React.ReactNode }) => (
+    <div data-testid="select">{children}</div>
+  ),
   SelectTrigger: ({ children }: { children: React.ReactNode }) => (
     <div data-testid="select-trigger">{children}</div>
   ),
@@ -123,7 +129,9 @@ vi.mock("@khanect/ui", () => ({
     <div data-testid="dropdown-item">{children}</div>
   ),
   DropdownMenuSeparator: () => <div data-testid="dropdown-separator" />,
-  Avatar: ({ children }: { children: React.ReactNode }) => <div data-testid="avatar">{children}</div>,
+  Avatar: ({ children }: { children: React.ReactNode }) => (
+    <div data-testid="avatar">{children}</div>
+  ),
   AvatarFallback: ({ children }: { children: React.ReactNode }) => (
     <span data-testid="avatar-fallback">{children}</span>
   ),
@@ -170,9 +178,15 @@ describe("AdminSidebar", () => {
 
     const footer = screen.getByTestId("sidebar-footer");
     // Account name/email appear in both the trigger button and dropdown content
-    expect(within(footer).getAllByText(adminSidebarConfig.account.name).length).toBeGreaterThanOrEqual(1);
-    expect(within(footer).getAllByText(adminSidebarConfig.account.email).length).toBeGreaterThanOrEqual(1);
-    expect(within(footer).getAllByText(adminSidebarConfig.account.initialsFallback).length).toBeGreaterThanOrEqual(1);
+    expect(
+      within(footer).getAllByText(adminSidebarConfig.account.name).length,
+    ).toBeGreaterThanOrEqual(1);
+    expect(
+      within(footer).getAllByText(adminSidebarConfig.account.email).length,
+    ).toBeGreaterThanOrEqual(1);
+    expect(
+      within(footer).getAllByText(adminSidebarConfig.account.initialsFallback).length,
+    ).toBeGreaterThanOrEqual(1);
   });
 
   it("renders search trigger", () => {

@@ -15,10 +15,14 @@ import {
 import { fetchTenantProviderAlerts } from "../server/provider-workbench-data";
 
 export const listAlertsServerFn = createServerFn({ method: "GET" })
-  .middleware([jwtInterceptorMiddleware, tenantFunctionMiddleware, createAuthorizationMiddleware({
-    action: "alert.read",
-    getResource: (ctx) => ({ type: "tenant", id: ctx.tenantId }),
-  })])
+  .middleware([
+    jwtInterceptorMiddleware,
+    tenantFunctionMiddleware,
+    createAuthorizationMiddleware({
+      action: "alert.read",
+      getResource: (ctx) => ({ type: "tenant", id: ctx.tenantId }),
+    }),
+  ])
   .inputValidator((input: unknown) => v.parse(AlertsListInputSchema, input))
   .handler(async ({ context, data }): Promise<AlertsListResponse> => {
     const ctx = context as TenantFunctionContext;

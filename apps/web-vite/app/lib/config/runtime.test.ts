@@ -59,7 +59,7 @@ describe("getRuntimeConfig", () => {
   it("supports the documented NEXT_PUBLIC env names during SSR", async () => {
     process.env.NEXT_PUBLIC_SUPABASE_URL = "https://public-supabase.example.co";
     process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY = "public-anon-key";
-    process.env.NEXT_PUBLIC_SITE_URL = "https://staging.example.co";
+    process.env.NEXT_PUBLIC_SITE_URL = "https://production.example.co";
     process.env.VITE_LIVEKIT_WS_URL = "wss://livekit.example.co";
     process.env.NODE_ENV = "production";
 
@@ -79,12 +79,12 @@ describe("getRuntimeConfig", () => {
         url: null,
       },
       site: {
-        url: "https://staging.example.co",
+        url: "https://production.example.co",
       },
       livekit: {
         url: "wss://livekit.example.co",
       },
-      environment: "staging",
+      environment: "production",
     });
     expect(fetchSpy).not.toHaveBeenCalled();
   });

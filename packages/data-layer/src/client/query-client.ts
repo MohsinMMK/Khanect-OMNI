@@ -7,6 +7,8 @@ export function createDataLayerQueryClient() {
         staleTime: 30 * 1000,
         gcTime: 30 * 60 * 1000,
         refetchOnWindowFocus: false,
+        refetchOnReconnect: true,
+        notifyOnChangeProps: ["data", "error", "isLoading"],
       },
     },
   })

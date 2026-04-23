@@ -15,6 +15,8 @@ import { Route as PlatformRouteImport } from './routes/_platform'
 import { Route as AuthenticatedRouteImport } from './routes/_authenticated'
 import { Route as AuthRouteImport } from './routes/_auth'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as ApiReadyRouteImport } from './routes/api.ready'
+import { Route as ApiHealthRouteImport } from './routes/api.health'
 import { Route as ApiConfigRouteImport } from './routes/api.config'
 import { Route as PlatformPlatformRouteImport } from './routes/_platform.platform'
 import { Route as AuthenticatedVoiceRouteImport } from './routes/_authenticated.voice'
@@ -111,6 +113,16 @@ const IndexRoute = IndexRouteImport.update({
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any).lazy(() => import('./routes/index.lazy').then((d) => d.Route))
+const ApiReadyRoute = ApiReadyRouteImport.update({
+  id: '/api/ready',
+  path: '/api/ready',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiHealthRoute = ApiHealthRouteImport.update({
+  id: '/api/health',
+  path: '/api/health',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiConfigRoute = ApiConfigRouteImport.update({
   id: '/api/config',
   path: '/api/config',
@@ -613,6 +625,8 @@ export interface FileRoutesByFullPath {
   '/voice': typeof AuthenticatedVoiceRouteWithChildren
   '/platform': typeof PlatformPlatformRouteWithChildren
   '/api/config': typeof ApiConfigRoute
+  '/api/health': typeof ApiHealthRoute
+  '/api/ready': typeof ApiReadyRoute
   '/consent/$id': typeof AuthConsentIdRoute
   '/ai-assistant': typeof AuthenticatedAdminAiAssistantRoute
   '/api-docs': typeof AuthenticatedAdminApiDocsRoute
@@ -669,6 +683,8 @@ export interface FileRoutesByTo {
   '/unauthorized': typeof AuthUnauthorizedRoute
   '/platform': typeof PlatformPlatformRouteWithChildren
   '/api/config': typeof ApiConfigRoute
+  '/api/health': typeof ApiHealthRoute
+  '/api/ready': typeof ApiReadyRoute
   '/consent/$id': typeof AuthConsentIdRoute
   '/ai-assistant': typeof AuthenticatedAdminAiAssistantRoute
   '/api-docs': typeof AuthenticatedAdminApiDocsRoute
@@ -734,6 +750,8 @@ export interface FileRoutesById {
   '/_authenticated/voice': typeof AuthenticatedVoiceRouteWithChildren
   '/_platform/platform': typeof PlatformPlatformRouteWithChildren
   '/api/config': typeof ApiConfigRoute
+  '/api/health': typeof ApiHealthRoute
+  '/api/ready': typeof ApiReadyRoute
   '/_auth/consent/$id': typeof AuthConsentIdRoute
   '/_authenticated/_admin/ai-assistant': typeof AuthenticatedAdminAiAssistantRoute
   '/_authenticated/_admin/api-docs': typeof AuthenticatedAdminApiDocsRoute
@@ -793,6 +811,8 @@ export interface FileRouteTypes {
     | '/voice'
     | '/platform'
     | '/api/config'
+    | '/api/health'
+    | '/api/ready'
     | '/consent/$id'
     | '/ai-assistant'
     | '/api-docs'
@@ -849,6 +869,8 @@ export interface FileRouteTypes {
     | '/unauthorized'
     | '/platform'
     | '/api/config'
+    | '/api/health'
+    | '/api/ready'
     | '/consent/$id'
     | '/ai-assistant'
     | '/api-docs'
@@ -913,6 +935,8 @@ export interface FileRouteTypes {
     | '/_authenticated/voice'
     | '/_platform/platform'
     | '/api/config'
+    | '/api/health'
+    | '/api/ready'
     | '/_auth/consent/$id'
     | '/_authenticated/_admin/ai-assistant'
     | '/_authenticated/_admin/api-docs'
@@ -968,6 +992,8 @@ export interface RootRouteChildren {
   AuthenticatedRoute: typeof AuthenticatedRouteWithChildren
   PlatformRoute: typeof PlatformRouteWithChildren
   ApiConfigRoute: typeof ApiConfigRoute
+  ApiHealthRoute: typeof ApiHealthRoute
+  ApiReadyRoute: typeof ApiReadyRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -998,6 +1024,20 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/ready': {
+      id: '/api/ready'
+      path: '/api/ready'
+      fullPath: '/api/ready'
+      preLoaderRoute: typeof ApiReadyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/health': {
+      id: '/api/health'
+      path: '/api/health'
+      fullPath: '/api/health'
+      preLoaderRoute: typeof ApiHealthRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/config': {
@@ -1702,6 +1742,8 @@ const rootRouteChildren: RootRouteChildren = {
   AuthenticatedRoute: AuthenticatedRouteWithChildren,
   PlatformRoute: PlatformRouteWithChildren,
   ApiConfigRoute: ApiConfigRoute,
+  ApiHealthRoute: ApiHealthRoute,
+  ApiReadyRoute: ApiReadyRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

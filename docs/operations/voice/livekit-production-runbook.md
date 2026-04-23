@@ -1,8 +1,8 @@
 # LiveKit Production Runbook
 
-## Status (2026-04-14)
+## Status (2026-04-23)
 
-**STAGING DEPLOYED** -- LiveKit server is running on DOKS BLR1 in `voice-staging` namespace. Production namespace (`voice`) is ready but not yet deployed.
+**PRODUCTION DEPLOYED** — LiveKit server is running on DOKS BLR1 in `voice` namespace with 2 replicas. Staging environment has been fully decommissioned.
 
 ### What is ready
 
@@ -12,23 +12,24 @@
 | Voice pipeline (STT -> LLM -> TTS) | Implemented | `services/backend/agent/genkit_voice_pipeline.go` |
 | Feature flags | Implemented | `AGENT_VOICE_ENABLED` env var, per-tenant check in `livekit_token.go` |
 | Mobile patient voice UI | Implemented | 21 files in `apps/mobile-patient/src/` (hooks, stores, screens, components) |
-| Helm values | Deployed (staging) | `infra/livekit/values.{staging,production}.yaml` updated for official chart v1.9.0 |
-| CI workflow integration | Ready | `LIVEKIT_URL/API_KEY/API_SECRET` referenced in `deploy-staging.yaml` and `deploy-production.yaml` |
+| Helm values | Deployed (production) | `infra/livekit/values.production.yaml` updated for official chart v1.9.0 |
+| CI workflow integration | Ready | `LIVEKIT_URL/API_KEY/API_SECRET` referenced in `deploy-production.yaml` |
 | Observability manifests | Applied | `infra/observability/livekit/{alerts.yaml,prometheus-scrape.yaml,livekit-dashboard.json}` — namespace `observability` |
-| Infra-config templates | Ready | `services/backend/infra-config.{staging,production}.json` include `LiveKitURL/APIKey/APISecret` |
-| Staging K8s secret | Created | `livekit-credentials` in `voice-staging` namespace |
-| Staging LoadBalancer | Provisioned | `144.126.252.205` (UDP/TCP RTC + TURN + metrics) |
-| Staging Ingress | Created | `voice-staging.khanect.com` (pending DNS + cert challenge) |
-| Production manifests | Ready | `service.production.yaml` + `ingress.production.yaml` created |
+| Infra-config templates | Ready | `services/backend/infra-config.production.json` includes `LiveKitURL/APIKey/APISecret` |
+| Production K8s secret | Created | `livekit-credentials` in `voice` namespace |
+| Production LoadBalancer | Provisioned | TURN LB `livekit-turn-blr1` at `209.38.127.32` |
+| Production Ingress | Created | `voice.khanect.com` via ingress-nginx |
+| TURN DNS | Active | `turn.voice.khanect.com` → `209.38.127.32` |
+| Backend integration | Configured | `LIVEKIT_URL=http://livekit-livekit-server.voice.svc.cluster.local:80` in `apps-production` |
 
-### Blockers before full production rollout
+### Remaining Blockers
 
-1. **DNS records** -- `voice-staging.khanect.com` must point to ingress-nginx LB (`152.42.157.165`) and `voice.khanect.com` must be configured before production deploy.
-2. **DOKS node firewall** -- UDP range 50000-60000 must be opened on DOKS nodes for hostNetwork WebRTC media (DigitalOcean cloud firewall).
-3. **GitHub Secrets not populated** -- `LIVEKIT_URL`, `LIVEKIT_API_KEY`, `LIVEKIT_API_SECRET` need actual values for CI/CD and backend runtime.
-4. **Production namespace not deployed** -- `voice` namespace and LiveKit production Helm release pending.
-5. **Physical device testing required** -- Expo Go does not support WebRTC. Need Expo development build APK on Android 12+.
-6. ~~Observability namespace mismatch~~ **RESOLVED** -- Manifests already target `observability` namespace. Applied and verified. |
+1. **DOKS node firewall** — UDP range 50000-60000 must be opened on DOKS nodes for hostNetwork WebRTC media (DigitalOcean cloud firewall).
+2. **Physical device testing required** — Expo Go does not support WebRTC. Need Expo development build APK on Android 12+.
+3. ~~DNS records~~ **RESOLVED** — `voice.khanect.com` and `turn.voice.khanect.com` configured.
+4. ~~Production namespace~~ **RESOLVED** — `voice` namespace deployed with Helm release.
+5. ~~GitHub Secrets~~ **RESOLVED** — Secrets populated and backend patched.
+6. ~~Observability namespace mismatch~~ **RESOLVED** — Manifests target `observability` namespace. Applied and verified. |
 
 ## Purpose
 
@@ -142,43 +143,23 @@ kubectl -n platform get pods -l app.kubernetes.io/name=ingress-nginx
 kubectl -n voice get secret livekit-credentials
 ```
 
-### Step 2: Deploy to Staging
+### Step 2: Validate Production (Current State)
 
 ```bash
-# Create namespace
-kubectl create namespace voice-staging --dry-run=client -o yaml | kubectl apply -f -
+# Check all pods are ready
+kubectl -n voice get pods
 
-# Create credentials secret
-kubectl create secret generic livekit-credentials \
-  --from-literal=api-key="${STAGING_API_KEY}" \
-  --from-literal=api-secret="${STAGING_API_SECRET}" \
-  -n voice-staging
-
-# Deploy LiveKit
-helm upgrade --install livekit-staging livekit/livekit-server \
-  -f infra/livekit/values.staging.yaml \
-  -n voice-staging \
-  --wait
-
-# Verify
-kubectl -n voice-staging get pods
-kubectl -n voice-staging logs -l app.kubernetes.io/name=livekit
-```
-
-### Step 3: Validate Staging
-
-```bash
-# Check service endpoints
-kubectl -n voice-staging get svc
+# Verify services
+kubectl -n voice get svc
 
 # Verify ingress
-kubectl -n voice-staging get ingress
+kubectl -n platform get ingress livekit
 
 # Test with curl
-curl -s https://voice-staging.khanect.com
+curl -s https://voice.khanect.com
 ```
 
-### Step 4: Deploy to Production
+### Step 3: Deploy to Production (If Reinstall Needed)
 
 ```bash
 # Create namespace
@@ -201,16 +182,17 @@ kubectl -n voice rollout status deployment/livekit
 kubectl -n voice get pods
 ```
 
-### Step 5: Post-Deployment Verification
+### Step 4: Post-Deployment Verification
 
 ```bash
 # Check all pods are ready
 kubectl -n voice get pods
 
-# Verify LoadBalancer has external IP
-kubectl -n voice get svc livekit
+# Verify TURN LoadBalancer
+kubectl -n voice get svc livekit-turn
+# Expected: EXTERNAL-IP = 209.38.127.32
 
-# Check metrics endpoint
+# Verify metrics endpoint
 curl http://$(kubectl -n voice get svc livekit -o jsonpath='{.status.loadBalancer.ingress[0].ip}'):6789/metrics
 
 # Verify in Grafana that metrics are flowing
@@ -433,7 +415,7 @@ kubectl -n voice describe certificate livekit-voice-tls
 
 ---
 
-**Last Updated:** 2026-03-23
+**Last Updated:** 2026-04-23
 **Owner:** Platform Team
 **Review Cycle:** Quarterly or on infrastructure changes
 
@@ -447,20 +429,23 @@ kubectl -n voice describe certificate livekit-voice-tls
 - **Result:** Blocked
 - **Evidence:** `.planning/phases/04-pilot-hardening/evidence/livekit-android-checklist.md` (intended video `livekit-android-5min-stability.mp4` was not produced due to blocker)
 
-### Blockers Resolved
+### Blockers Resolved (2026-04-23)
+- **Production namespace deployed:** `voice` namespace with LiveKit Helm release, 2 replicas running.
+- **TURN LoadBalancer provisioned:** `livekit-turn-blr1` at `209.38.127.32`.
+- **DNS configured:** `voice.khanect.com` and `turn.voice.khanect.com` resolving.
+- **Backend integration:** `LIVEKIT_URL` patched to internal K8s service URL (`livekit-livekit-server.voice.svc.cluster.local:80`).
+- **GitHub Secrets populated:** `LIVEKIT_URL`, `LIVEKIT_API_KEY`, `LIVEKIT_API_SECRET` configured.
 - Staging node drain resilience verified: ~31s downtime (well under 120s SLA).
 - Backend HA confirmed: production manifest updated to 2 replicas; CNPG HA overlay created for 3 instances.
 - ABDM callback security automated: HMAC and ECDSA verification paths fully covered by Go tests.
-
-### Blockers Remaining
-- **DNS not configured:** `voice-staging.khanect.com` does not resolve; `voice.khanect.com` also pending.
-- **DOKS node firewall UDP range:** Ports 50000–60000 need to be opened on DigitalOcean cloud firewall.
-- **GitHub Secrets placeholders:** `LIVEKIT_URL`, `LIVEKIT_API_KEY`, `LIVEKIT_API_SECRET` still empty in CI.
-- **Physical device testing:** No Android 12+ device available; must be retried manually.
-- **Production namespace not deployed:** `voice` namespace and LiveKit production Helm release pending DNS + secrets.
 - ~~Observability namespace mismatch~~ **RESOLVED** — manifests already target `observability` namespace.
 
+### Blockers Remaining
+- **DOKS node firewall UDP range:** Ports 50000–60000 need to be opened on DigitalOcean cloud firewall for hostNetwork WebRTC media.
+- **Physical device testing:** No Android 12+ device available; must be retried manually with Expo development build.
+- **Staging decommissioned:** `voice-staging` namespace removed as part of v0.6-op staging cleanup.
+
 ### Next Steps
-- Deploy production LiveKit namespace after DNS and firewall are finalized.
+- Open DigitalOcean cloud firewall for UDP 50000–60000 on DOKS worker nodes.
 - Conduct iOS physical device testing in a future phase.
-- Retry Android 5-minute stability test once `voice-staging.khanect.com` resolves and a physical device is available.
+- Retry Android 5-minute stability test with `voice.khanect.com` and a physical device.

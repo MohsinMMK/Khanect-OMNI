@@ -20,12 +20,12 @@ function isUiRuntimeModule(id: string) {
     normalizedId.startsWith(`${packageUiDir}/src/components/`) ||
     normalizedId === `${packageUiDir}/src/index.ts` ||
     normalizedId === `${packageUiDir}/src/lib/utils.ts` ||
-    normalizedId.includes("/node_modules/.pnpm/@base-ui+") ||
-    normalizedId.includes("/node_modules/.pnpm/@floating-ui+") ||
-    normalizedId.includes("/node_modules/.pnpm/tabbable@") ||
-    normalizedId.includes("/node_modules/.pnpm/class-variance-authority@") ||
-    normalizedId.includes("/node_modules/.pnpm/clsx@") ||
-    normalizedId.includes("/node_modules/.pnpm/tailwind-merge@")
+    normalizedId.includes("@base-ui") ||
+    normalizedId.includes("@floating-ui") ||
+    normalizedId.includes("tabbable") ||
+    normalizedId.includes("class-variance-authority") ||
+    normalizedId.includes("clsx") ||
+    normalizedId.includes("tailwind-merge")
   );
 }
 
@@ -35,8 +35,8 @@ function isLiveKitRuntimeModule(id: string) {
   return (
     normalizedId.startsWith(`${webAppDir}/components/voice/`) ||
     normalizedId.startsWith(`${webAppDir}/lib/livekit/`) ||
-    normalizedId.includes("/node_modules/.pnpm/livekit-client@") ||
-    normalizedId.includes("/node_modules/.pnpm/@livekit+components-react@")
+    normalizedId.includes("livekit-client") ||
+    normalizedId.includes("@livekit/components-react")
   );
 }
 
@@ -47,9 +47,6 @@ export default defineConfig(({ mode }) => {
   const supabaseAnonKey =
     sharedEnv.VITE_SUPABASE_ANON_KEY ?? sharedEnv.NEXT_PUBLIC_SUPABASE_ANON_KEY;
 
-  // Use the same Supabase URL for SSR (requires hosts file entry for local dev)
-  // Windows: Add "152.42.157.165 db.khanect.com" to C:\Windows\System32\drivers\etc\hosts
-  // VPS: Add "152.42.157.165 db.khanect.com" to /etc/hosts
   const supabaseUrlSSR = supabaseUrl;
 
   // Conditionally skip tanstackStart in test mode so tests run without
@@ -120,8 +117,9 @@ export default defineConfig(({ mode }) => {
     build: {
       target: "esnext",
       cssCodeSplit: true,
-      sourcemap: "hidden",
+      sourcemap: process.env.SOURCEMAP === "true" ? "hidden" : false,
       assetsInlineLimit: 4096,
+      emptyOutDir: false,
       rolldownOptions: {
         checks: {
           pluginTimings: false,
@@ -167,8 +165,8 @@ export default defineConfig(({ mode }) => {
       singleThread: false,
       maxWorkers: 4,
       // Hardening: increase timeout for heavy component tests
-      testTimeout: 30000,
-      hookTimeout: 30000,
+      testTimeout: 15000,
+      hookTimeout: 10000,
       // Hardening: CI sharding support (VITEST_SHARD / VITEST_SHARD_TOTAL)
       shard: process.env.VITEST_SHARD
         ? `${process.env.VITEST_SHARD}/${process.env.VITEST_SHARD_TOTAL}`

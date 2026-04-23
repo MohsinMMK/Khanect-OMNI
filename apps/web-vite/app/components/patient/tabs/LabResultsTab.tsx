@@ -6,10 +6,7 @@ import { Badge } from "@khanect/ui";
 import { Button } from "@khanect/ui";
 
 import { Empty, EmptyHeader, EmptyMedia, EmptyTitle, EmptyDescription } from "@khanect/ui";
-import {
-  usePatientLabResultsQuery,
-  type DataLayerRuntime,
-} from "@khanect/data-layer";
+import { usePatientLabResultsQuery, type DataLayerRuntime } from "@khanect/data-layer";
 import { Flask, CaretDown } from "@/components/icons/phosphor";
 import type { LabResult, LabResultsByOrder } from "@khanect/data-layer";
 
@@ -28,7 +25,11 @@ function FlagBadge({ flag }: { flag?: LabResult["flag"] }) {
     case "critical":
       return <Badge className="bg-destructive/10 text-destructive text-[10px]">Critical</Badge>;
     default:
-      return <Badge variant="outline" className="text-[10px]">Normal</Badge>;
+      return (
+        <Badge variant="outline" className="text-[10px]">
+          Normal
+        </Badge>
+      );
   }
 }
 
@@ -67,7 +68,12 @@ function OrderCard({ order }: { order: LabResultsByOrder }) {
             <CardTitle className="text-sm font-semibold">{order.panel_name}</CardTitle>
             <OrderStatusBadge status={order.status} />
           </div>
-          <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => setExpanded(!expanded)}>
+          <Button
+            variant="ghost"
+            size="icon"
+            className="h-7 w-7"
+            onClick={() => setExpanded(!expanded)}
+          >
             <CaretDown className={`size-4 transition-transform ${expanded ? "rotate-180" : ""}`} />
           </Button>
         </div>
@@ -80,20 +86,28 @@ function OrderCard({ order }: { order: LabResultsByOrder }) {
               <table className="w-full text-sm">
                 <thead>
                   <tr className="border-b bg-muted/50">
-                    <th className="px-3 py-2 text-left text-xs font-medium text-muted-foreground">Test</th>
-                    <th className="px-3 py-2 text-right text-xs font-medium text-muted-foreground">Value</th>
-                    <th className="px-3 py-2 text-left text-xs font-medium text-muted-foreground">Unit</th>
-                    <th className="px-3 py-2 text-left text-xs font-medium text-muted-foreground">Ref Range</th>
-                    <th className="px-3 py-2 text-left text-xs font-medium text-muted-foreground">Flag</th>
+                    <th className="px-3 py-2 text-left text-xs font-medium text-muted-foreground">
+                      Test
+                    </th>
+                    <th className="px-3 py-2 text-right text-xs font-medium text-muted-foreground">
+                      Value
+                    </th>
+                    <th className="px-3 py-2 text-left text-xs font-medium text-muted-foreground">
+                      Unit
+                    </th>
+                    <th className="px-3 py-2 text-left text-xs font-medium text-muted-foreground">
+                      Ref Range
+                    </th>
+                    <th className="px-3 py-2 text-left text-xs font-medium text-muted-foreground">
+                      Flag
+                    </th>
                   </tr>
                 </thead>
                 <tbody>
                   {order.results.map((result) => (
                     <tr key={result.id} className="border-b last:border-0">
                       <td className="px-3 py-2 font-medium">{result.test_name}</td>
-                      <td className="px-3 py-2 text-right tabular-nums">
-                        {result.value ?? "—"}
-                      </td>
+                      <td className="px-3 py-2 text-right tabular-nums">{result.value ?? "—"}</td>
                       <td className="px-3 py-2 text-muted-foreground">{result.unit ?? "—"}</td>
                       <td className="px-3 py-2 text-muted-foreground text-xs">
                         {result.reference_range ?? "—"}
@@ -135,9 +149,7 @@ export function LabResultsTab({ patientId, runtime, onCreateOrder }: LabResultsT
               <Flask className="size-8 text-muted-foreground" />
             </EmptyMedia>
             <EmptyTitle>No lab results</EmptyTitle>
-            <EmptyDescription>
-              This patient has no lab orders or results yet.
-            </EmptyDescription>
+            <EmptyDescription>This patient has no lab orders or results yet.</EmptyDescription>
           </EmptyHeader>
         </Empty>
       ) : (

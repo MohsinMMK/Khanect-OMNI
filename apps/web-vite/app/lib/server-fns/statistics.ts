@@ -54,10 +54,14 @@ export const reportHistoryQueryOptions = queryOptions<StatisticsReportHistoryRec
  * Tenant is resolved from middleware — not trusted from input.
  */
 export const getDashboardStatsServerFn = createServerFn({ method: "GET" })
-  .middleware([jwtInterceptorMiddleware, tenantFunctionMiddleware, createAuthorizationMiddleware({
-  action: "statistics.read",
-  getResource: (ctx) => ({ type: "tenant", id: ctx.tenantId }),
-})])
+  .middleware([
+    jwtInterceptorMiddleware,
+    tenantFunctionMiddleware,
+    createAuthorizationMiddleware({
+      action: "statistics.read",
+      getResource: (ctx) => ({ type: "tenant", id: ctx.tenantId }),
+    }),
+  ])
   .handler(async ({ context }): Promise<DashboardStatsResult> => {
     const ctx = context as TenantFunctionContext;
     return fetchTenantDashboardStats({
@@ -68,10 +72,14 @@ export const getDashboardStatsServerFn = createServerFn({ method: "GET" })
   });
 
 export const getStatisticsReportHistoryServerFn = createServerFn({ method: "GET" })
-  .middleware([jwtInterceptorMiddleware, tenantFunctionMiddleware, createAuthorizationMiddleware({
-  action: "statistics.read",
-  getResource: (ctx) => ({ type: "tenant", id: ctx.tenantId }),
-})])
+  .middleware([
+    jwtInterceptorMiddleware,
+    tenantFunctionMiddleware,
+    createAuthorizationMiddleware({
+      action: "statistics.read",
+      getResource: (ctx) => ({ type: "tenant", id: ctx.tenantId }),
+    }),
+  ])
   .handler(async ({ context }): Promise<StatisticsReportHistoryRecord[]> => {
     const ctx = context as TenantFunctionContext;
     return listStatisticsReportHistory({
@@ -80,10 +88,15 @@ export const getStatisticsReportHistoryServerFn = createServerFn({ method: "GET"
   });
 
 export const exportStatisticsReportServerFn = createServerFn({ method: "POST" })
-  .middleware([jwtInterceptorMiddleware, tenantFunctionMiddleware, createAuthorizationMiddleware({
-  action: "statistics.read",
-  getResource: (ctx) => ({ type: "tenant", id: ctx.tenantId }),
-}), auditMutationMiddleware])
+  .middleware([
+    jwtInterceptorMiddleware,
+    tenantFunctionMiddleware,
+    createAuthorizationMiddleware({
+      action: "statistics.read",
+      getResource: (ctx) => ({ type: "tenant", id: ctx.tenantId }),
+    }),
+    auditMutationMiddleware,
+  ])
   .inputValidator((input: unknown) => v.parse(StatisticsExportInputSchema, input))
   .handler(async ({ context, data }): Promise<StatisticsExportResult> => {
     const ctx = context as TenantFunctionContext;

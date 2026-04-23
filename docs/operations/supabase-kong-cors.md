@@ -32,7 +32,6 @@ The following origins are configured:
 | `http://127.0.0.1:5173` | Vite dev server (alternate) |
 | `https://127.0.0.1:5173` | Vite dev server (HTTPS alternate) |
 | `https://omni.khanect.com` | Production web |
-| `https://omni-staging.khanect.com` | Staging web |
 
 When adding a new frontend origin (e.g., a preview deployment), add it to **all three services** in the ConfigMap.
 

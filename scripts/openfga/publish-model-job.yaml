@@ -22,7 +22,7 @@ spec:
               API_TOKEN="${OPENFGA_AUTHN_PRESHARED_KEYS}"
               
               echo "Creating store..."
-              STORE_RESPONSE=$(/root/go/bin/fga store create --api-url "${OPENFGA_URL}" --api-token "${API_TOKEN}" --name khanect-omni-staging)
+              STORE_RESPONSE=$(/root/go/bin/fga store create --api-url "${OPENFGA_URL}" --api-token "${API_TOKEN}" --name khanect-omni)
               echo "Store response: ${STORE_RESPONSE}"
               STORE_ID=$(echo "${STORE_RESPONSE}" | sed 's/.*"id":"\([^"]*\)".*/\1/')
               echo "Store ID: ${STORE_ID}"

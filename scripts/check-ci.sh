@@ -21,11 +21,11 @@ echo "  Status: $STATUS"
 echo "  Conclusion: $CONCLUSION"
 echo ""
 
-# Get Deploy Staging status specifically
-DEPLOY_STATUS=$(gh run list --workflow="Deploy Staging" --limit 1 --json status,conclusion -q '.[0]')
+# Get Deploy Production status specifically
+DEPLOY_STATUS=$(gh run list --workflow="Deploy Production" --limit 1 --json status,conclusion -q '.[0]')
 DEPLOY_CONCLUSION=$(echo $DEPLOY_STATUS | jq -r '.conclusion')
 
-echo "Deploy Staging (CI Gate):"
+echo "Deploy Production (CI Gate):"
 if [ "$DEPLOY_CONCLUSION" == "success" ]; then
     echo "  ✅ SUCCESS - All checks passed!"
 elif [ "$DEPLOY_CONCLUSION" == "failure" ]; then

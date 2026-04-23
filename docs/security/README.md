@@ -58,11 +58,11 @@ This folder contains security-focused documentation covering:
 - `jti` claim tracking for replay detection
 - Validate signatures and claims server-side only
 
-### OpenFGA Status ⚠️
+### OpenFGA Status 🔄
 
-> **NOT DEPLOYED** (as of 2026-03-23)
+> **DEPLOYED in `shadow` mode** (as of 2026-04-23)
 > 
-> OpenFGA infrastructure exists in code but no server is running. The `authorizeAccess()` path falls back to allow-all behavior. See [`openfga-coverage-preflight.md`](./openfga-coverage-preflight.md) for deployment prerequisites.
+> OpenFGA server is running in `auth` namespace (2 replicas). Production store (`01KMAFXRDVDKGQAP3VQT11STQD`) has model v1.1 published (24 types). Runtime env vars are rolled out in `apps-production`. Enforcement mode is `shadow` — all decisions logged but not enforced. Blocked on operator review of shadow logs before flipping to `enforce`. See [`openfga-coverage-preflight.md`](./openfga-coverage-preflight.md) for rollout prerequisites.
 
 ---
 
@@ -87,9 +87,9 @@ This folder contains security-focused documentation covering:
 
 ## Status
 
-**Last Updated**: 2026-04-09
+**Last Updated**: 2026-04-23
 
 - ✅ Tenant isolation: Implemented across all layers
 - ✅ Replay protection: Active in backend verifier
 - ✅ Secret management: Documented and enforced
-- ⚠️ OpenFGA: Not deployed (requires server, env vars, model publishing)
+- 🔄 OpenFGA: Deployed in `shadow` mode (blocked on operator review before `enforce`)

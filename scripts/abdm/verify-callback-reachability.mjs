@@ -5,7 +5,7 @@ import crypto from 'node:crypto'
 const args = new Set(process.argv.slice(2))
 
 if (args.has('--help') || args.has('-h')) {
-  console.log(`Usage: node scripts/abdm/verify-callback-reachability.mjs --env <staging|production>
+  console.log(`Usage: node scripts/abdm/verify-callback-reachability.mjs --env <production>
 
 Required env:
   ABDM_CALLBACK_BASE_URL
@@ -17,10 +17,10 @@ Required env:
 }
 
 const envIndex = process.argv.indexOf('--env')
-const targetEnv = envIndex >= 0 ? process.argv[envIndex + 1] : null
+const targetEnv = envIndex >= 0 ? process.argv[envIndex + 1] : 'production'
 
-if (!targetEnv || !['staging', 'production'].includes(targetEnv)) {
-  console.error('Missing or invalid --env. Expected staging or production.')
+if (targetEnv !== 'production') {
+  console.error('Only production environment is supported.')
   process.exit(1)
 }
 

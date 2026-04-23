@@ -1,23 +1,21 @@
 # Phase 20 - Voice Pilot Rollout Runbook
 
-**Status:** NOT READY -- Waiting on Android device validation and LiveKit deployment
+**Status:** PARTIALLY READY — LiveKit deployed; blocked on Android device validation and observability stack confirmation
 **Policy:** Per-tenant enablement, single-hospital-first, 24/7 pilot
 **Target Completion:** Within 1 week of Android validation
 
-## Gating Status (2026-03-23)
-
-This runbook cannot be executed until ALL of the following are complete:
+## Gating Status (2026-04-23)
 
 | Gate | Status | Dependency |
 |------|--------|------------|
-| LiveKit server deployed to DOKS | **BLOCKED** | No `voice` namespace; secrets not set |
-| Android device validation checklist | **BLOCKED** | Needs LiveKit + physical device + Expo dev build |
+| LiveKit server deployed to DOKS | ✅ **COMPLETE** | `voice` namespace, 2 replicas, TURN LB at `209.38.127.32` |
+| Android device validation checklist | **BLOCKED** | Needs physical Android 12+ device + Expo dev build |
 | Observability stack operational | **BLOCKED** | Prometheus ServiceMonitor + Grafana dashboard not applied |
 | Feature flag system | Ready | `AGENT_VOICE_ENABLED` implemented in `services/backend/agent/feature_flags.go` |
 | Per-tenant voice toggle | Ready | `isVoiceEnabledForTenant()` in `services/backend/agent/livekit_token.go` |
 | Rollback procedure | Ready | Feature flag disable is immediate |
 
-**Sequence:** Deploy LiveKit -> Set secrets -> Build Expo dev APK -> Execute Android checklist -> Execute this runbook.
+**Sequence:** Build Expo dev APK -> Execute Android checklist -> Confirm observability stack -> Execute this runbook.
 
 ---
 
@@ -310,6 +308,6 @@ Rollback immediately if:
 
 ---
 
-**Document Version:** 1.1
-**Last Updated:** 2026-03-23
+**Document Version:** 1.2
+**Last Updated:** 2026-04-23
 **Next Review:** Upon pilot completion or after 30 days

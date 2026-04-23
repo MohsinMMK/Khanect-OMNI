@@ -7,7 +7,7 @@ export default defineConfig({
   },
   resolve: {
     alias: {
-      "@": resolve(__dirname, "apps/web-vite/app"),
+      "@": resolve(import.meta.dirname, "apps/web-vite/app"),
     },
   },
   test: {

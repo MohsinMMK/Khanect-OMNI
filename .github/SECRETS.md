@@ -9,8 +9,7 @@ This document lists all required GitHub Secrets for the CI/CD pipelines to funct
 | Secret Name | Description | How to Obtain |
 |-------------|-------------|---------------|
 | `DIGITALOCEAN_ACCESS_TOKEN` | DigitalOcean API token | [DO Cloud Console → API](https://cloud.digitalocean.com/account/api/tokens) |
-| `DOKS_CLUSTER_ID` | Staging Kubernetes cluster ID | `doctl kubernetes cluster list` |
-| `DOKS_CLUSTER_ID_PROD` | Production Kubernetes cluster ID | `doctl kubernetes cluster list` |
+| `DOKS_CLUSTER_ID` | Production Kubernetes cluster ID | `doctl kubernetes cluster list` |
 
 ### Backend (Encore.go)
 
@@ -27,9 +26,9 @@ This document lists all required GitHub Secrets for the CI/CD pipelines to funct
 
 ## Environment-Specific Secrets
 
-Some secrets are configured per environment (staging/production):
+All deployments target the production environment:
 
-- `DOKS_CLUSTER_ID_PROD` - Only used in production deployments
+- `DOKS_CLUSTER_ID` - Used for all production deployments
 
 ## Verifying Secrets
 

@@ -19,7 +19,7 @@
       "@khanect/data-layer": ["../../packages/data-layer/src/index.ts"],
       "@khanect/data-layer/*": ["../../packages/data-layer/src/*"],
       "@khanect/ui": ["../../packages/ui/src/index.ts"],
-      "@khanect/ui/*": ["../../packages/ui/src/*"],
+      "@khanect/ui/*": ["../../packages/ui/src/*"]
     }
   },
   "include": ["app"]

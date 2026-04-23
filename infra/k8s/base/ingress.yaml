@@ -59,12 +59,12 @@ spec:
                   number: 8000
 
 ---
-# Backend API ingress (staging)
+# Backend API ingress
 apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
   name: backend-api
-  namespace: apps-staging
+  namespace: apps-production
   labels:
     app.kubernetes.io/part-of: khanect-omni
     app.kubernetes.io/component: ingress

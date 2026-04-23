@@ -25,10 +25,7 @@ import {
 
 const ENCORE_BASE = process.env.ENCORE_API_BASE || "http://localhost:4000";
 
-async function encoreFetch<T>(
-  path: string,
-  init?: RequestInit,
-): Promise<T> {
+async function encoreFetch<T>(path: string, init?: RequestInit): Promise<T> {
   const authHeader = getRequestHeader("authorization");
   const headers: Record<string, string> = {
     "Content-Type": "application/json",
@@ -58,9 +55,7 @@ export const listClaimsServerFn = createServerFn({ method: "GET" })
       getResource: (ctx) => ({ type: "tenant", id: ctx.tenantId }),
     }),
   ])
-  .inputValidator((input: unknown) =>
-    v.parse(v.optional(ClaimListCriteriaSchema, {}), input),
-  )
+  .inputValidator((input: unknown) => v.parse(v.optional(ClaimListCriteriaSchema, {}), input))
   .handler(async ({ data }): Promise<ClaimListResponse> => {
     const params = new URLSearchParams();
     if (data.patient_id) params.set("patient_id", data.patient_id);
@@ -122,13 +117,10 @@ export const updateClaimServerFn = createServerFn({ method: "POST" })
     ),
   )
   .handler(async ({ data }): Promise<InsuranceClaim> => {
-    return encoreFetch<InsuranceClaim>(
-      `/billing/insurance-claims/${encodeURIComponent(data.id)}`,
-      {
-        method: "PATCH",
-        body: JSON.stringify(data.input),
-      },
-    );
+    return encoreFetch<InsuranceClaim>(`/billing/insurance-claims/${encodeURIComponent(data.id)}`, {
+      method: "PATCH",
+      body: JSON.stringify(data.input),
+    });
   });
 
 export const updateClaimStatusServerFn = createServerFn({ method: "POST" })
@@ -193,8 +185,7 @@ export const uploadClaimDocumentServerFn = createServerFn({ method: "POST" })
 
 export const claimKeys = {
   all: ["claims"] as const,
-  lists: (criteria?: ClaimListCriteria) =>
-    [...claimKeys.all, "list", criteria] as const,
+  lists: (criteria?: ClaimListCriteria) => [...claimKeys.all, "list", criteria] as const,
   detail: (id: string) => [...claimKeys.all, "detail", id] as const,
 };
 

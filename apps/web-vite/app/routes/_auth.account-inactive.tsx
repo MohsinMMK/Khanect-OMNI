@@ -26,8 +26,8 @@ function AccountInactivePage() {
         </CardHeader>
         <CardContent className="text-sm text-muted-foreground">
           <p>
-            If you believe this is an error, please contact your hospital administrator
-            or Khanect support.
+            If you believe this is an error, please contact your hospital administrator or Khanect
+            support.
           </p>
         </CardContent>
         <CardFooter className="justify-center">

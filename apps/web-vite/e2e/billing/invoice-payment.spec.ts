@@ -9,7 +9,10 @@ test.describe("Billing / Invoice & Payment", () => {
     await expect(authenticatedPage.locator("body")).toBeVisible();
 
     // Look for billing heading
-    const heading = authenticatedPage.locator("h1, h2").filter({ hasText: /billing|sales|invoice/i }).first();
+    const heading = authenticatedPage
+      .locator("h1, h2")
+      .filter({ hasText: /billing|sales|invoice/i })
+      .first();
     const headingVisible = await heading.isVisible().catch(() => false);
 
     // Look for tabs
@@ -63,9 +66,13 @@ test.describe("Billing / Invoice & Payment", () => {
     await authenticatedPage.waitForLoadState("networkidle");
 
     // Look for payment-related buttons
-    const paymentBtn = authenticatedPage.getByRole("button", { name: /payment|pay|receive/i }).first();
+    const paymentBtn = authenticatedPage
+      .getByRole("button", { name: /payment|pay|receive/i })
+      .first();
     const exportBtn = authenticatedPage.getByRole("button", { name: /export|download/i }).first();
-    const newClaimBtn = authenticatedPage.getByRole("button", { name: /new claim|create claim/i }).first();
+    const newClaimBtn = authenticatedPage
+      .getByRole("button", { name: /new claim|create claim/i })
+      .first();
 
     const paymentVisible = await paymentBtn.isVisible().catch(() => false);
     const exportVisible = await exportBtn.isVisible().catch(() => false);
@@ -93,7 +100,9 @@ test.describe("Billing / Invoice & Payment", () => {
     await authenticatedPage.waitForTimeout(500);
 
     // After clicking claims, look for claim-related UI
-    const newClaimBtn = authenticatedPage.getByRole("button", { name: /new claim|create claim/i }).first();
+    const newClaimBtn = authenticatedPage
+      .getByRole("button", { name: /new claim|create claim/i })
+      .first();
     const claimTable = authenticatedPage.locator("table").first();
     const hasNewClaim = await newClaimBtn.isVisible().catch(() => false);
     const hasTable = await claimTable.isVisible().catch(() => false);

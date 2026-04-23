@@ -63,8 +63,7 @@ export default async function globalTeardown() {
 
   const env = loadEnvLocal();
   const supabaseUrl = env.VITE_SUPABASE_URL ?? process.env.VITE_SUPABASE_URL;
-  const serviceKey =
-    env.SUPABASE_SERVICE_ROLE_KEY ?? process.env.SUPABASE_SERVICE_ROLE_KEY;
+  const serviceKey = env.SUPABASE_SERVICE_ROLE_KEY ?? process.env.SUPABASE_SERVICE_ROLE_KEY;
 
   if (!supabaseUrl || !serviceKey) {
     console.warn("[e2e:teardown] Missing Supabase credentials. Skipping cleanup.");
@@ -77,10 +76,7 @@ export default async function globalTeardown() {
 
   try {
     // Delete profile first (FK constraint if any)
-    const { error: profileErr } = await adminClient
-      .from("profiles")
-      .delete()
-      .eq("id", userId);
+    const { error: profileErr } = await adminClient.from("profiles").delete().eq("id", userId);
     if (profileErr) {
       console.warn("[e2e:teardown] Profile delete warning:", profileErr.message);
     }

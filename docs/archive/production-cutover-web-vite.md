@@ -1,5 +1,7 @@
 # Production Cutover Runbook: Web-Vite Migration
 
+> **STATUS: COMPLETE** — Cutover executed 2026-04-23. Web-vite is the sole production web surface at `omni.khanect.com`. Staging environment has been fully decommissioned. This document is retained as historical reference.
+
 **Purpose:** Execute the production cutover from Next.js web to TanStack Start web-vite  
 **Domain:** omni.khanect.com  
 **Rollback Time:** < 2 minutes  
