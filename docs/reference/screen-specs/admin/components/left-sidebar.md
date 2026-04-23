@@ -1,31 +1,56 @@
 # Left Sidebar Component Specification
 
-> **Admin entry file:** `src/components/shared/layout/Sidebar.tsx`
-> **Layout shell:** `UniversalLayout persona="admin"`
-> **Navigation source:** `src/components/shared/layout/sidebar-config.ts`
+> **Admin entry file:** `apps/web-vite/app/components/shell/AdminSidebar.tsx`
+> **Layout shell:** `AppShell` (`apps/web-vite/app/components/shell/AppShell.tsx`)
+> **Navigation source:** `apps/web-vite/app/components/shell/admin-sidebar-config.ts`
+> **Shared implementation:** `apps/web-vite/app/components/shell/AppSidebar.tsx`
 
 ## Overview
 
-The admin left sidebar is the current operational navigation shell for admin pages. The admin entry component delegates to a shared sidebar implementation with `adminSidebarConfig`, while provider, facilities, and fulfillment use their own persona entry files against the same underlying sidebar pattern.
+The admin left sidebar is a thin wrapper around the shared `AppSidebar` component, passing `adminSidebarConfig`. All four app personas (admin, provider, facilities, fulfillment) share the same underlying `AppSidebar` implementation and differ only by their config object. A fifth `platform` persona exists for super-admin routes.
+
+The sidebar is rendered inside `AppShell`, which wraps it in `SidebarProvider` and `RightSidebarDrawerProvider`, renders a `MobileHeader`, and conditionally shows the right-edge drawer for admin and provider personas.
 
 ## Verified Against
 
-- `apps/web-vite/app/components/shared/layout/Sidebar.tsx`
-- `apps/web-vite/app/components/shared/layout/ProviderSidebar.tsx`
-- `apps/web-vite/app/components/shared/layout/FacilitiesSidebar.tsx`
-- `apps/web-vite/app/components/shared/layout/FulfillmentSidebar.tsx`
-- `apps/web-vite/app/components/shared/layout/sidebar-config.ts`
+- `apps/web-vite/app/components/shell/AppShell.tsx`
+- `apps/web-vite/app/components/shell/AppSidebar.tsx`
+- `apps/web-vite/app/components/shell/AdminSidebar.tsx`
+- `apps/web-vite/app/components/shell/ProviderSidebar.tsx`
+- `apps/web-vite/app/components/shell/FacilitiesSidebar.tsx`
+- `apps/web-vite/app/components/shell/FulfillmentSidebar.tsx`
+- `apps/web-vite/app/components/shell/PlatformSidebar.tsx`
+- `apps/web-vite/app/components/shell/sidebar-config.ts`
+- `apps/web-vite/app/components/shell/admin-sidebar-config.ts`
+- `apps/web-vite/app/components/shell/provider-sidebar-config.ts`
+- `apps/web-vite/app/components/shell/facilities-sidebar-config.ts`
+- `apps/web-vite/app/components/shell/fulfillment-sidebar-config.ts`
+- `apps/web-vite/app/components/shell/platform-sidebar-config.ts`
+- `apps/web-vite/app/components/shell/RightSidebarDrawer.tsx`
+- `apps/web-vite/app/components/shell/SidebarShell.tsx` (deprecated/orphaned)
 
 ## Current Structure
 
 ```
-Sidebar entry
--> shared sidebar implementation with adminSidebarConfig
-   -> SidebarHeader
-   -> SidebarContent
-      -> grouped nav items
-   -> SidebarFooter
-      -> account menu
+AppShell
+-> SidebarProvider (defaultOpen={true})
+   -> RightSidebarDrawerProvider
+      -> AdminSidebar (or Provider/Facilities/Fulfillment/Platform)
+         -> AppSidebar config={adminSidebarConfig}
+            -> Sidebar (from @khanect/ui)
+               -> SidebarHeader
+                  -> Logo + Persona selector dropdown
+                  -> Command palette trigger (⌘K)
+               -> SidebarContent
+                  -> Nav groups with items
+                     -> SidebarMenuItem with icon, label, shortcut
+                     -> Active state via weight={isActive ? "fill" : "regular"}
+               -> SidebarFooter
+                  -> Account dropdown (profile, settings, theme, sign-out)
+      -> SidebarInset
+         -> MobileHeader (hamburger toggle, hidden on md+)
+         -> main content area
+         -> RightSidebarDrawer (admin/provider only)
 ```
 
 ## Current Behavior
@@ -33,38 +58,82 @@ Sidebar entry
 | Concern | Current behavior |
 | --- | --- |
 | Expanded width | `200px` |
-| Collapsed width | `64px` |
-| Collapse control | `useSidebar()` state from the shared sidebar primitive |
-| Active route matching | exact, root-or-exact, or prefix matching from nav item config |
-| Collapsed labels | hidden, with tooltip-based label reveal |
+| Collapsed width | `64px` (`group-data-[collapsible=icon]`) |
+| Collapse control | `useSidebar()` state from `@khanect/ui/components/sidebar`; persisted to `localStorage` |
+| Active route matching | `prefix` (default), `exact`, or `root-or-exact` from nav item `match` field |
+| Collapsed labels | hidden; no tooltip-based reveal (rely on icon recognition) |
 | Account area | profile, settings, theme toggle, and sign-out menu |
+| Persona switcher | `<Select>` dropdown in sidebar header; navigates to persona default route |
+| Command palette | Built into `AppSidebar`; lists all nav items from config; triggered by ⌘K or search button |
+| Right drawer | Calendar + AI assistant toggle; shown only for `admin` and `provider` personas |
+| Mobile header | Hamburger `SidebarTrigger` visible below `md` breakpoint; sticky top bar with backdrop blur |
 
 ## Visual Treatment
 
-- uses sidebar semantic tokens such as `bg-sidebar`, `text-sidebar-foreground`, `bg-sidebar-accent`, and `border-sidebar-border`
-- uses the repo icon wrapper through the sidebar config entries
-- collapsed state swaps the full brand row for a compact branded toggle button
+- Uses sidebar semantic tokens: `bg-sidebar`, `text-sidebar-foreground`, `bg-sidebar-accent`, `border-sidebar-border`
+- Icons from `@/components/icons/phosphor` (Phosphor-only; no lucide/radix)
+- Active icon uses `weight="fill"`, inactive uses `weight="regular"`
+- Collapsed state swaps full brand row for compact branded toggle
+- Mobile header: `bg-background/80 backdrop-blur-sm sticky top-0 z-30`
 
 ## Persona Relationship
 
-| Persona | Entry file | Config object |
-| --- | --- | --- |
-| admin | `Sidebar.tsx` | `adminSidebarConfig` |
-| provider | `ProviderSidebar.tsx` | `providerSidebarConfig` |
-| facilities | `FacilitiesSidebar.tsx` | `facilitiesSidebarConfig` |
-| fulfillment | `FulfillmentSidebar.tsx` | `fulfillmentSidebarConfig` |
+All personas share `AppSidebar` and differ only by config:
 
-## Documentation Rules
+| Persona | Entry file | Config object | Route layout |
+|---------|-----------|---------------|-------------|
+| admin | `AdminSidebar.tsx` | `adminSidebarConfig` | `_authenticated._admin.tsx` |
+| provider | `ProviderSidebar.tsx` | `providerSidebarConfig` | `_authenticated._provider.tsx` |
+| facilities | `FacilitiesSidebar.tsx` | `facilitiesSidebarConfig` | `_authenticated._facilities.tsx` |
+| fulfillment | `FulfillmentSidebar.tsx` | `fulfillmentSidebarConfig` | `_authenticated._fulfillment.tsx` |
+| platform | `PlatformSidebar.tsx` | `platformSidebarConfig` | `_platform.tsx` |
 
-- treat `sidebar-config.ts` as the source of truth for labels, hrefs, icons, and settings/profile paths
-- treat `UniversalLayout.tsx` as the source of truth for when the sidebar is mounted
-- do not document old GSAP width animation behavior; the current sidebar relies on the shared sidebar primitive state
+### Config Group Summary
+
+| Config | Groups | Items | Notable entries |
+|--------|--------|-------|-----------------|
+| `adminSidebarConfig` | 5 | 18 | Dashboard, Staff, Schedule, Patients, Bed Board, Billing, Compliance, AI Insights, AI Assistant |
+| `providerSidebarConfig` | 1 | 3 | Home, My Patients, Schedule |
+| `facilitiesSidebarConfig` | 1 | 6 | My Jobs, Bed Board, Schedule, Location Map, History, Alerts |
+| `fulfillmentSidebarConfig` | 1 | 6 | Board, Queue, Ward Requisitions, Inventory, Alerts, Schedule |
+| `platformSidebarConfig` | 1 | 5 | Overview, Hospitals, Network, Users, Settings |
+
+## Route-Level Integration
+
+Each persona layout route sets `persona` in `beforeLoad` context and role-guards via `ROLE_ALLOWED`:
+
+```tsx
+// Example: _authenticated._admin.tsx
+export const Route = createFileRoute("/_authenticated/_admin")({
+  beforeLoad: async ({ context }) => {
+    if (!ROLE_ALLOWED.admin.includes(session.profile.role)) {
+      throw redirect({ to: "/login" });
+    }
+    await requireAuthorization({ ... }); // OpenFGA ReBAC guard
+    return { persona: "admin" as const };
+  },
+  component: () => <AppShell persona="admin" />,
+});
+```
+
+Platform routes use `PlatformShell` directly with `SidebarProvider defaultOpen={false}`.
 
 ## Related Files
 
-- `Sidebar.tsx`
-- `ProviderSidebar.tsx`
-- `FacilitiesSidebar.tsx`
-- `FulfillmentSidebar.tsx`
-- `sidebar-config.ts`
-- `UniversalLayout.tsx`
+- `AppShell.tsx` — Layout shell; mounts sidebar, mobile header, right drawer
+- `AppSidebar.tsx` — Shared sidebar implementation (all personas)
+- `AdminSidebar.tsx` — Admin persona wrapper
+- `ProviderSidebar.tsx` — Provider persona wrapper
+- `FacilitiesSidebar.tsx` — Facilities persona wrapper
+- `FulfillmentSidebar.tsx` — Fulfillment persona wrapper
+- `PlatformSidebar.tsx` — Platform/super-admin wrapper
+- `sidebar-config.ts` — Type definitions (`PersonaType`, `SharedSidebarConfig`, etc.)
+- `admin-sidebar-config.ts` — Admin nav groups and account config
+- `provider-sidebar-config.ts` — Provider nav groups and account config
+- `facilities-sidebar-config.ts` — Facilities nav groups and account config
+- `fulfillment-sidebar-config.ts` — Fulfillment nav groups and account config
+- `platform-sidebar-config.ts` — Platform nav groups and account config
+- `RightSidebarDrawer.tsx` — Right-edge calendar + AI assistant drawer
+- `SidebarShell.tsx` — Deprecated narrow sidebar; not used by any current route
+- `AppBreadcrumb.tsx` — Breadcrumb nav with persona switcher
+- `route-labels.ts` — Route ID → label mapping, persona role guards
