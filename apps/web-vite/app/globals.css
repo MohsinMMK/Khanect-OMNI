@@ -399,6 +399,34 @@
   animation: pulse-ring 600ms ease-in-out 1;
 }
 
+/* Landing page CSS variables */
+.landing-root {
+  --land-bg: oklch(0.06 0.01 230);
+  --land-surface: oklch(0.09 0.01 225);
+  --land-surface-elevated: oklch(0.11 0.008 225);
+  --land-border: oklch(1 0 0 / 8%);
+  --land-text: oklch(0.97 0.005 90);
+  --land-text-dim: oklch(0.72 0.012 220);
+  --land-text-faint: oklch(0.55 0.012 220);
+  --land-primary: oklch(0.72 0.18 165);
+  --land-primary-glow: oklch(0.55 0.20 165 / 20%);
+  --land-secondary: oklch(0.65 0.15 230);
+  --land-warm: oklch(0.75 0.14 78);
+  background: var(--land-bg);
+  color: var(--land-text);
+}
+
+/* Landing page keyframe animations */
+@keyframes landing-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
+}
+
+@keyframes landing-pulse-glow {
+  0%, 100% { opacity: 0.3; }
+  50% { opacity: 0.6; }
+}
+
 /* react-grid-layout customizations */
 .react-grid-layout {
   position: relative;
