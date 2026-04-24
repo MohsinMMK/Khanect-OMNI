@@ -58,17 +58,17 @@ const TIERS = [
 
 export function PricingPreview() {
   return (
-    <section id="pricing" className="py-24 px-[clamp(1rem,4vw,3rem)]" style={{ background: "oklch(0.06 0.01 230)" }}>
+    <section id="pricing" className="py-24 px-[clamp(1rem,4vw,3rem)]" style={{ background: "var(--land-bg)" }}>
       <div className="mx-auto max-w-6xl">
         <ScrollReveal className="text-center mb-16">
           <h2
             className="font-bold tracking-tight mb-4"
-            style={{ fontSize: "clamp(1.75rem, 4vw, 3rem)", color: "oklch(0.97 0.005 90)" }}
+            style={{ fontSize: "clamp(1.75rem, 4vw, 3rem)", color: "var(--land-text)" }}
           >
             Simple, transparent{" "}
-            <span style={{ color: "oklch(0.72 0.18 165)" }}>pricing.</span>
+            <span style={{ color: "var(--land-primary)" }}>pricing.</span>
           </h2>
-          <p className="mx-auto max-w-xl text-base" style={{ color: "oklch(0.55 0.012 220)" }}>
+          <p className="mx-auto max-w-xl text-base" style={{ color: "var(--land-text-faint)" }}>
             No hidden fees. No long-term contracts. Scale as you grow.
           </p>
         </ScrollReveal>
@@ -93,26 +93,26 @@ export function PricingPreview() {
                 {tier.highlighted && (
                   <div
                     className="absolute -top-3 left-1/2 -translate-x-1/2 rounded-full px-3 py-0.5 text-[10px] font-bold uppercase tracking-wider"
-                    style={{ background: "oklch(0.72 0.18 165)", color: "oklch(0.06 0.01 230)" }}
+                    style={{ background: "var(--land-primary)", color: "var(--land-bg)" }}
                   >
                     Most Popular
                   </div>
                 )}
 
                 <div className="mb-6">
-                  <h3 className="text-lg font-semibold mb-1" style={{ color: "oklch(0.97 0.005 90)" }}>
+                  <h3 className="text-lg font-semibold mb-1" style={{ color: "var(--land-text)" }}>
                     {tier.name}
                   </h3>
-                  <p className="text-sm" style={{ color: "oklch(0.55 0.012 220)" }}>
+                  <p className="text-sm" style={{ color: "var(--land-text-faint)" }}>
                     {tier.description}
                   </p>
                 </div>
 
                 <div className="mb-6">
-                  <span className="text-4xl font-bold" style={{ color: "oklch(0.97 0.005 90)" }}>
+                  <span className="text-4xl font-bold" style={{ color: "var(--land-text)" }}>
                     {tier.price}
                   </span>
-                  <span className="text-sm" style={{ color: "oklch(0.55 0.012 220)" }}>
+                  <span className="text-sm" style={{ color: "var(--land-text-faint)" }}>
                     {tier.period}
                   </span>
                 </div>
@@ -122,7 +122,7 @@ export function PricingPreview() {
                     <li key={feature} className="flex items-start gap-2.5">
                       <Check
                         className="size-4 mt-0.5 shrink-0"
-                        style={{ color: "oklch(0.72 0.18 165)" }}
+                        style={{ color: "var(--land-primary)" }}
                         weight="bold"
                       />
                       <span className="text-sm" style={{ color: "oklch(0.75 0.01 220)" }}>

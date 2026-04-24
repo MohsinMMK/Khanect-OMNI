@@ -16,6 +16,7 @@ interface ScrollRevealProps {
   stagger?: number;
   start?: string;
   once?: boolean;
+  blur?: boolean;
 }
 
 export function ScrollReveal({
@@ -27,6 +28,7 @@ export function ScrollReveal({
   stagger = 0,
   start = "top 85%",
   once = true,
+  blur = false,
 }: ScrollRevealProps) {
   const ref = useRef<HTMLDivElement>(null);
   const reducedMotion = useReducedMotion();
@@ -37,7 +39,7 @@ export function ScrollReveal({
     if (!el) return;
 
     const ctx = gsap.context(() => {
-      gsap.from(el, {
+      const fromVars: gsap.TweenVars = {
         y,
         opacity: 0,
         duration,
@@ -49,11 +51,18 @@ export function ScrollReveal({
           start,
           toggleActions: once ? "play none none none" : "play reverse play reverse",
         },
-      });
+      };
+
+      if (blur) {
+        fromVars.filter = "blur(8px)";
+        (fromVars as Record<string, unknown>).clearProps = "filter";
+      }
+
+      gsap.from(el, fromVars);
     }, el);
 
     return () => ctx.revert();
-  }, [reducedMotion, y, duration, delay, stagger, start, once]);
+  }, [reducedMotion, y, duration, delay, stagger, start, once, blur]);
 
   return (
     <div ref={ref} className={className}>

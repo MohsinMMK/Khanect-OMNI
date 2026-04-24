@@ -17,8 +17,7 @@ describe("public root route", () => {
     expect(routeSource).toContain('createFileRoute("/")');
     expect(routeSource).not.toContain("beforeLoad:");
     expect(lazySource).toContain('createLazyFileRoute("/")');
-    expect(lazySource).toContain('to="/login"');
-    expect(lazySource).toContain("Sign in");
-    expect(lazySource).toContain("Khanect");
+    expect(lazySource).toContain('import { LandingPage }');
+    expect(lazySource).toContain("component: LandingPage");
   });
 });

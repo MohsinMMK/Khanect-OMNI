@@ -12,7 +12,7 @@ export function CTABand() {
         <div
           className="relative mx-auto max-w-5xl overflow-hidden rounded-3xl px-8 py-20 text-center"
           style={{
-            background: "oklch(0.08 0.008 225)",
+            background: "var(--land-surface)",
             border: "1px solid oklch(1 0 0 / 8%)",
           }}
         >
@@ -38,13 +38,13 @@ export function CTABand() {
           <div className="relative z-10">
             <h2
               className="font-bold tracking-tight mb-5"
-              style={{ fontSize: "clamp(1.75rem, 4vw, 3rem)", color: "oklch(0.97 0.005 90)" }}
+              style={{ fontSize: "clamp(1.75rem, 4vw, 3rem)", color: "var(--land-text)" }}
             >
               Ready to transform your operations?
             </h2>
             <p
               className="mx-auto mb-10 max-w-lg text-base"
-              style={{ color: "oklch(0.72 0.012 220)" }}
+              style={{ color: "var(--land-text-dim)" }}
             >
               Join hospitals across Hyderabad already running on Khanect OMNI.
               Start your free trial today — no credit card required.

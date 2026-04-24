@@ -6,8 +6,11 @@ import { HeroSection } from "./sections/HeroSection";
 import { LogoMarquee } from "./sections/LogoMarquee";
 import { StatsSection } from "./sections/StatsSection";
 import { BentoFeatures } from "./sections/BentoFeatures";
+import { ComplianceSection } from "./sections/ComplianceSection";
 import { Scrollytelling } from "./sections/Scrollytelling";
+import { DashboardPreview } from "./sections/DashboardPreview";
 import { Testimonials } from "./sections/Testimonials";
+import { IntegrationsSection } from "./sections/IntegrationsSection";
 import { PricingPreview } from "./sections/PricingPreview";
 import { FAQSection } from "./sections/FAQSection";
 import { CTABand } from "./sections/CTABand";
@@ -24,8 +27,11 @@ export function LandingPage() {
         <LogoMarquee />
         <StatsSection />
         <BentoFeatures />
+        <ComplianceSection />
         <Scrollytelling />
+        <DashboardPreview />
         <Testimonials />
+        <IntegrationsSection />
         <PricingPreview />
         <FAQSection />
         <CTABand />

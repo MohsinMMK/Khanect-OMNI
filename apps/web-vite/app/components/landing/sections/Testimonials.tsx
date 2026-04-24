@@ -39,15 +39,15 @@ export function Testimonials() {
   const prev = () => setActive((a) => (a - 1 + TESTIMONIALS.length) % TESTIMONIALS.length);
 
   return (
-    <section className="py-24 px-[clamp(1rem,4vw,3rem)] overflow-hidden" style={{ background: "oklch(0.06 0.01 230)" }}>
+    <section className="py-24 px-[clamp(1rem,4vw,3rem)] overflow-hidden" style={{ background: "var(--land-bg)" }}>
       <div className="mx-auto max-w-6xl">
         <ScrollReveal className="text-center mb-16">
           <h2
             className="font-bold tracking-tight mb-4"
-            style={{ fontSize: "clamp(1.75rem, 4vw, 3rem)", color: "oklch(0.97 0.005 90)" }}
+            style={{ fontSize: "clamp(1.75rem, 4vw, 3rem)", color: "var(--land-text)" }}
           >
             Trusted by healthcare{" "}
-            <span style={{ color: "oklch(0.72 0.18 165)" }}>leaders.</span>
+            <span style={{ color: "var(--land-primary)" }}>leaders.</span>
           </h2>
         </ScrollReveal>
 
@@ -82,7 +82,7 @@ export function Testimonials() {
                         background: isActive ? "oklch(0.09 0.01 225 / 95%)" : "oklch(0.08 0.008 225 / 80%)",
                         borderColor: isActive ? "oklch(0.72 0.18 165 / 25%)" : "oklch(1 0 0 / 6%)",
                         borderLeftWidth: "3px",
-                        borderLeftColor: "oklch(0.72 0.18 165)",
+                        borderLeftColor: "var(--land-primary)",
                       }}
                     >
                       <Quotes className="size-8 mb-4" style={{ color: "oklch(0.72 0.18 165 / 40%)" }} weight="fill" />
@@ -95,15 +95,15 @@ export function Testimonials() {
                       <div className="flex items-center gap-3">
                         <div
                           className="size-10 rounded-full flex items-center justify-center text-sm font-bold"
-                          style={{ background: "oklch(0.72 0.18 165 / 15%)", color: "oklch(0.72 0.18 165)" }}
+                          style={{ background: "oklch(0.72 0.18 165 / 15%)", color: "var(--land-primary)" }}
                         >
                           {t.name.split(" ").map((n) => n[0]).join("")}
                         </div>
                         <div>
-                          <div className="text-sm font-semibold" style={{ color: "oklch(0.97 0.005 90)" }}>
+                          <div className="text-sm font-semibold" style={{ color: "var(--land-text)" }}>
                             {t.name}
                           </div>
-                          <div className="text-xs" style={{ color: "oklch(0.55 0.012 220)" }}>
+                          <div className="text-xs" style={{ color: "var(--land-text-faint)" }}>
                             {t.role}, {t.hospital}
                           </div>
                         </div>
@@ -135,7 +135,7 @@ export function Testimonials() {
                     onClick={() => setActive(i)}
                     className="size-2 rounded-full transition-all duration-300"
                     style={{
-                      background: i === active ? "oklch(0.72 0.18 165)" : "oklch(1 0 0 / 15%)",
+                      background: i === active ? "var(--land-primary)" : "oklch(1 0 0 / 15%)",
                       width: i === active ? "1.5rem" : "0.5rem",
                     }}
                     aria-label={`Go to testimonial ${i + 1}`}

@@ -399,19 +399,21 @@
   animation: pulse-ring 600ms ease-in-out 1;
 }
 
-/* Landing page CSS variables */
+/* Landing page CSS variables — Bio-Luminescent Meridian */
 .landing-root {
-  --land-bg: oklch(0.06 0.01 230);
-  --land-surface: oklch(0.09 0.01 225);
-  --land-surface-elevated: oklch(0.11 0.008 225);
-  --land-border: oklch(1 0 0 / 8%);
-  --land-text: oklch(0.97 0.005 90);
-  --land-text-dim: oklch(0.72 0.012 220);
-  --land-text-faint: oklch(0.55 0.012 220);
-  --land-primary: oklch(0.72 0.18 165);
-  --land-primary-glow: oklch(0.55 0.20 165 / 20%);
-  --land-secondary: oklch(0.65 0.15 230);
-  --land-warm: oklch(0.75 0.14 78);
+  --land-bg: oklch(0.04 0.008 240);
+  --land-surface: oklch(0.07 0.006 235 / 80%);
+  --land-surface-elevated: oklch(0.10 0.008 230 / 90%);
+  --land-border: oklch(1 0 0 / 6%);
+  --land-border-glow: oklch(0.70 0.20 155 / 20%);
+  --land-text: oklch(0.96 0.004 85);
+  --land-text-dim: oklch(0.68 0.010 220);
+  --land-text-faint: oklch(0.45 0.008 220);
+  --land-primary: oklch(0.70 0.20 155);
+  --land-primary-glow: oklch(0.55 0.22 155 / 25%);
+  --land-secondary: oklch(0.62 0.14 250);
+  --land-warm: oklch(0.78 0.16 75);
+  --land-accent-rose: oklch(0.72 0.14 15);
   background: var(--land-bg);
   color: var(--land-text);
 }
@@ -425,6 +427,110 @@
 @keyframes landing-pulse-glow {
   0%, 100% { opacity: 0.3; }
   50% { opacity: 0.6; }
+}
+
+@keyframes meridian-draw {
+  0% { stroke-dashoffset: 1000; }
+  100% { stroke-dashoffset: 0; }
+}
+
+@keyframes glow-pulse {
+  0%, 100% {
+    box-shadow: 0 0 20px oklch(0.70 0.20 155 / 10%), 0 0 40px oklch(0.70 0.20 155 / 5%);
+  }
+  50% {
+    box-shadow: 0 0 30px oklch(0.70 0.20 155 / 18%), 0 0 60px oklch(0.70 0.20 155 / 10%);
+  }
+}
+
+@keyframes float-ambient {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  33% { transform: translateY(-6px) rotate(0.5deg); }
+  66% { transform: translateY(4px) rotate(-0.3deg); }
+}
+
+@keyframes shine-sweep {
+  0% { transform: translateX(-100%) rotate(25deg); }
+  100% { transform: translateX(200%) rotate(25deg); }
+}
+
+@keyframes meridian-travel {
+  0% { background-position: 0% 50%; }
+  100% { background-position: 200% 50%; }
+}
+
+@keyframes heartbeat {
+  0%, 100% { transform: scale(1); opacity: 0.8; }
+  15% { transform: scale(1.08); opacity: 1; }
+  30% { transform: scale(1); opacity: 0.8; }
+  45% { transform: scale(1.04); opacity: 0.95; }
+  60% { transform: scale(1); opacity: 0.8; }
+}
+
+@keyframes float-up {
+  0% { transform: translateY(100%) scale(0.5); opacity: 0; }
+  10% { opacity: 0.6; }
+  90% { opacity: 0.6; }
+  100% { transform: translateY(-100vh) scale(1); opacity: 0; }
+}
+
+/* Landing utility classes */
+.land-glow-pulse {
+  animation: glow-pulse 4s ease-in-out infinite;
+}
+
+.land-float-ambient {
+  animation: float-ambient 6s ease-in-out infinite;
+}
+
+.land-shine-sweep::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    105deg,
+    transparent 40%,
+    oklch(1 0 0 / 8%) 45%,
+    oklch(1 0 0 / 15%) 50%,
+    oklch(1 0 0 / 8%) 55%,
+    transparent 60%
+  );
+  transform: translateX(-100%) rotate(25deg);
+  pointer-events: none;
+}
+
+.land-shine-sweep:hover::after {
+  animation: shine-sweep 0.8s ease forwards;
+}
+
+.land-gradient-border::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: conic-gradient(from var(--angle, 0deg), var(--land-primary), var(--land-secondary), var(--land-warm), var(--land-primary));
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  opacity: 0;
+  transition: opacity 0.4s ease;
+}
+
+.land-gradient-border:hover::before {
+  opacity: 1;
+  animation: conic-spin 3s linear infinite;
+}
+
+@keyframes conic-spin {
+  to { --angle: 360deg; }
+}
+
+@property --angle {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: false;
 }
 
 /* react-grid-layout customizations */

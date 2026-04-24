@@ -1,8 +1,9 @@
 "use client";
 
-import { useRef, useEffect } from "react";
+import { useRef, useEffect, useState } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { Hospital } from "@phosphor-icons/react";
 import { useReducedMotion } from "../hooks/useReducedMotion";
 
 gsap.registerPlugin(ScrollTrigger);
@@ -21,6 +22,7 @@ const PARTNERS = [
 export function LogoMarquee() {
   const trackRef = useRef<HTMLDivElement>(null);
   const reducedMotion = useReducedMotion();
+  const [isPaused, setIsPaused] = useState(false);
 
   useEffect(() => {
     if (reducedMotion) return;
@@ -28,43 +30,123 @@ export function LogoMarquee() {
     if (!track) return;
 
     const ctx = gsap.context(() => {
-      // Base infinite scroll
-      gsap.to(track, {
+      const tween = gsap.to(track, {
         xPercent: -50,
         duration: 30,
         ease: "none",
         repeat: -1,
       });
 
-      // Speed up on scroll
+      // Pause on hover
+      if (isPaused) {
+        gsap.to(tween, { timeScale: 0, duration: 0.5 });
+      } else {
+        gsap.to(tween, { timeScale: 1, duration: 0.5 });
+      }
+
+      // Speed up on scroll + velocity skew
       ScrollTrigger.create({
         trigger: track,
         start: "top bottom",
         end: "bottom top",
         onUpdate: (self) => {
-          gsap.to(track, {
-            timeScale: 1 + Math.abs(self.getVelocity() / 5000),
+          const velocity = self.getVelocity();
+          const timeScale = isPaused ? 0 : 1 + Math.abs(velocity / 5000);
+          const skewX = Math.max(-3, Math.min(3, velocity / 3000));
+
+          gsap.to(tween, {
+            timeScale,
             duration: 0.3,
             overwrite: true,
+          });
+          gsap.to(track, {
+            skewX,
+            duration: 0.3,
+            ease: "power2.out",
           });
         },
       });
     }, track);
 
     return () => ctx.revert();
-  }, [reducedMotion]);
+  }, [reducedMotion, isPaused]);
 
   return (
-    <section className="relative overflow-hidden border-y py-6" style={{ borderColor: "oklch(1 0 0 / 6%)" }}>
-      <div ref={trackRef} className="flex items-center gap-16 whitespace-nowrap" style={{ width: "max-content" }}>
+    <section
+      className="relative overflow-hidden py-6"
+      style={{ background: "var(--land-bg)" }}
+    >
+      {/* Traveling light border */}
+      <div className="absolute top-0 left-0 right-0 h-px overflow-hidden">
+        <div
+          className="h-full w-full"
+          style={{
+            background: "linear-gradient(90deg, transparent 0%, var(--land-primary) 50%, transparent 100%)",
+            backgroundSize: "200% 100%",
+            animation: "meridian-travel 4s linear infinite",
+            opacity: 0.3,
+          }}
+        />
+      </div>
+      <div className="absolute bottom-0 left-0 right-0 h-px overflow-hidden">
+        <div
+          className="h-full w-full"
+          style={{
+            background: "linear-gradient(90deg, transparent 0%, var(--land-primary) 50%, transparent 100%)",
+            backgroundSize: "200% 100%",
+            animation: "meridian-travel 4s linear infinite reverse",
+            opacity: 0.3,
+          }}
+        />
+      </div>
+
+      {/* Fog gradient masks */}
+      <div
+        className="absolute inset-y-0 left-0 w-32 z-10 pointer-events-none"
+        style={{
+          background: "linear-gradient(90deg, var(--land-bg) 0%, transparent 100%)",
+        }}
+      />
+      <div
+        className="absolute inset-y-0 right-0 w-32 z-10 pointer-events-none"
+        style={{
+          background: "linear-gradient(270deg, var(--land-bg) 0%, transparent 100%)",
+        }}
+      />
+
+      <div
+        ref={trackRef}
+        className="flex items-center gap-16 whitespace-nowrap"
+        style={{ width: "max-content" }}
+        onMouseEnter={() => setIsPaused(true)}
+        onMouseLeave={() => setIsPaused(false)}
+      >
         {[...PARTNERS, ...PARTNERS].map((name, i) => (
-          <span
+          <div
             key={i}
-            className="text-sm font-medium tracking-wide uppercase transition-opacity duration-300 hover:opacity-100"
-            style={{ color: "oklch(0.55 0.012 220)", opacity: 0.4 }}
+            className="flex items-center gap-3 transition-all duration-300 group cursor-default"
+            style={{ opacity: 0.4 }}
+            onMouseEnter={(e) => {
+              e.currentTarget.style.opacity = "1";
+              e.currentTarget.style.transform = "scale(1.05)";
+            }}
+            onMouseLeave={(e) => {
+              e.currentTarget.style.opacity = "0.4";
+              e.currentTarget.style.transform = "scale(1)";
+            }}
           >
-            {name}
-          </span>
+            <Hospital
+              className="size-5 transition-colors duration-300"
+              style={{ color: "var(--land-text-faint)" }}
+              weight="duotone"
+            />
+            <span
+              className="text-sm font-medium tracking-wide uppercase transition-colors duration-300 group-hover:text-[var(--land-primary)]"
+              style={{ color: "var(--land-text-faint)" }}
+            >
+              {name}
+            </span>
+          </div>
         ))}
       </div>
     </section>

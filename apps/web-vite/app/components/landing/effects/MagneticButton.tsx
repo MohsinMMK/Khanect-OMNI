@@ -10,6 +10,7 @@ interface MagneticButtonProps {
   style?: React.CSSProperties;
   strength?: number;
   onClick?: () => void;
+  glowRing?: boolean;
 }
 
 export function MagneticButton({
@@ -18,6 +19,7 @@ export function MagneticButton({
   style,
   strength = 0.3,
   onClick,
+  glowRing = true,
 }: MagneticButtonProps) {
   const ref = useRef<HTMLButtonElement>(null);
   const reducedMotion = useReducedMotion();
@@ -26,6 +28,10 @@ export function MagneticButton({
     if (reducedMotion) return;
     const btn = ref.current;
     if (!btn) return;
+
+    // Disable magnetic effect on touch devices
+    const isTouchDevice = navigator.maxTouchPoints > 0;
+    if (isTouchDevice) return;
 
     const onMove = (e: MouseEvent) => {
       const rect = btn.getBoundingClientRect();
@@ -64,8 +70,18 @@ export function MagneticButton({
   }, [reducedMotion, strength]);
 
   return (
-    <button ref={ref} className={className} style={style} onClick={onClick} type="button">
-      {children}
+    <button ref={ref} className={`relative ${className}`} style={style} onClick={onClick} type="button">
+      {glowRing && (
+        <span
+          className="absolute inset-0 rounded-[inherit] opacity-0 transition-opacity duration-300 pointer-events-none"
+          style={{
+            boxShadow: "0 0 20px oklch(0.70 0.20 155 / 20%), 0 0 40px oklch(0.70 0.20 155 / 10%)",
+          }}
+          onMouseEnter={(e) => { (e.currentTarget as HTMLElement).style.opacity = "1"; }}
+          onMouseLeave={(e) => { (e.currentTarget as HTMLElement).style.opacity = "0"; }}
+        />
+      )}
+      <span className="relative z-10">{children}</span>
     </button>
   );
 }

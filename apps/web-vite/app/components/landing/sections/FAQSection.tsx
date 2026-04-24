@@ -43,24 +43,24 @@ const FAQS = [
 
 export function FAQSection() {
   return (
-    <section className="py-24 px-[clamp(1rem,4vw,3rem)]" style={{ background: "oklch(0.06 0.01 230)" }}>
+    <section className="py-24 px-[clamp(1rem,4vw,3rem)]" style={{ background: "var(--land-bg)" }}>
       <div className="mx-auto max-w-5xl">
         <div className="grid grid-cols-1 lg:grid-cols-5 gap-12 lg:gap-20">
           {/* Left: Heading */}
           <ScrollReveal className="lg:col-span-2">
             <h2
               className="font-bold tracking-tight mb-4"
-              style={{ fontSize: "clamp(1.75rem, 4vw, 2.5rem)", color: "oklch(0.97 0.005 90)" }}
+              style={{ fontSize: "clamp(1.75rem, 4vw, 2.5rem)", color: "var(--land-text)" }}
             >
               Frequently asked{" "}
-              <span style={{ color: "oklch(0.72 0.18 165)" }}>questions.</span>
+              <span style={{ color: "var(--land-primary)" }}>questions.</span>
             </h2>
-            <p className="text-base" style={{ color: "oklch(0.55 0.012 220)" }}>
+            <p className="text-base" style={{ color: "var(--land-text-faint)" }}>
               Everything you need to know. Can&apos;t find what you&apos;re looking for?{" "}
               <a
                 href="mailto:support@khanect.com"
                 className="underline underline-offset-4 hover:text-[oklch(0.72_0.18_165)] transition-colors"
-                style={{ color: "oklch(0.72 0.18 165)" }}
+                style={{ color: "var(--land-primary)" }}
               >
                 Contact us
               </a>
@@ -80,13 +80,13 @@ export function FAQSection() {
                 >
                   <AccordionTrigger
                     className="py-5 text-left text-sm font-semibold hover:no-underline transition-colors"
-                    style={{ color: "oklch(0.97 0.005 90)" }}
+                    style={{ color: "var(--land-text)" }}
                   >
                     {faq.question}
                   </AccordionTrigger>
                   <AccordionContent
                     className="pb-5 text-sm leading-relaxed"
-                    style={{ color: "oklch(0.65 0.012 220)" }}
+                    style={{ color: "var(--land-text-dim)" }}
                   >
                     {faq.answer}
                   </AccordionContent>

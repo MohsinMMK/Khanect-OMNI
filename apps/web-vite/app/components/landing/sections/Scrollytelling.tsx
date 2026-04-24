@@ -27,6 +27,8 @@ export function Scrollytelling() {
       const phases = section.querySelectorAll(".scrolly-phase");
       const texts = section.querySelectorAll(".scrolly-text");
       const mockups = section.querySelectorAll(".scrolly-mockup");
+      const dots = section.querySelectorAll(".scrolly-dot");
+      const line = section.querySelector(".scrolly-line-fill");
 
       const tl = gsap.timeline({
         scrollTrigger: {
@@ -48,7 +50,21 @@ export function Scrollytelling() {
           tl.fromTo(texts[i], { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 0.4 }, i);
           tl.fromTo(mockups[i], { opacity: 0, scale: 0.95 }, { opacity: 1, scale: 1, duration: 0.4 }, i);
         }
+
+        // Animate progress dots
+        if (dots[i]) {
+          tl.to(dots[i], {
+            backgroundColor: "var(--land-primary)",
+            scale: 1.2,
+            duration: 0.1,
+          }, i);
+        }
       });
+
+      // Progress line
+      if (line) {
+        tl.fromTo(line, { scaleY: 0 }, { scaleY: 1, duration: 3.5, ease: "none" }, 0);
+      }
 
       tl.to(texts[phases.length - 1], { opacity: 0, duration: 0.3 });
       tl.to(mockups[phases.length - 1], { opacity: 0, duration: 0.3 }, "<");
@@ -62,35 +78,63 @@ export function Scrollytelling() {
       id="demo"
       ref={sectionRef}
       className="relative min-h-[100dvh] flex items-center justify-center overflow-hidden"
-      style={{ background: "oklch(0.06 0.01 230)" }}
+      style={{ background: "var(--land-bg)" }}
     >
       {/* Background accents */}
       <div
-        className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 size-[800px] rounded-full blur-[150px] opacity-20"
-        style={{ background: "oklch(0.42 0.18 165 / 30%)" }}
+        className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 size-[800px] rounded-full blur-[150px]"
+        style={{
+          background: "var(--land-primary)",
+          opacity: 0.05,
+        }}
       />
 
       <div className="relative z-10 w-full max-w-6xl mx-auto px-[clamp(1rem,4vw,3rem)] flex flex-col lg:flex-row items-center gap-12 lg:gap-20">
         {/* Text side */}
         <div className="flex-1 text-center lg:text-left">
+          {/* Progress indicator */}
+          <div className="hidden lg:flex flex-col items-center gap-3 mb-8 absolute left-0 top-1/2 -translate-y-1/2 -translate-x-8">
+            <div className="relative h-32 w-0.5" style={{ background: "var(--land-border)" }}>
+              <div
+                className="scrolly-line-fill absolute top-0 left-0 w-full origin-top"
+                style={{ background: "var(--land-primary)", height: "100%" }}
+              />
+            </div>
+            <div className="flex flex-col gap-2">
+              {PHASES.map((_, i) => (
+                <div
+                  key={i}
+                  className="scrolly-dot size-2 rounded-full transition-all duration-300"
+                  style={{
+                    background: i === 0 ? "var(--land-primary)" : "var(--land-border)",
+                  }}
+                />
+              ))}
+            </div>
+          </div>
+
           {PHASES.map((phase, i) => (
             <div key={i} className="scrolly-phase">
               <div className="scrolly-text absolute inset-0 flex flex-col justify-center lg:static">
                 <span
                   className="text-sm font-medium uppercase tracking-[0.15em] mb-4"
-                  style={{ color: "oklch(0.72 0.18 165)" }}
+                  style={{ color: "var(--land-primary)" }}
                 >
                   Phase {i + 1} / {PHASES.length}
                 </span>
                 <h2
                   className="font-bold tracking-tight mb-4"
-                  style={{ fontSize: "clamp(2rem, 5vw, 4rem)", color: "oklch(0.97 0.005 90)" }}
+                  style={{
+                    fontSize: "clamp(2rem, 5vw, 4rem)",
+                    color: "var(--land-text)",
+                    letterSpacing: "-0.02em",
+                  }}
                 >
                   {phase.title}
                 </h2>
                 <p
                   className="text-lg leading-relaxed max-w-md mx-auto lg:mx-0"
-                  style={{ color: "oklch(0.72 0.012 220)" }}
+                  style={{ color: "var(--land-text-dim)" }}
                 >
                   {phase.subtitle}
                 </p>
@@ -105,47 +149,47 @@ export function Scrollytelling() {
           <div
             className="scrolly-mockup absolute inset-0 rounded-2xl border p-6 flex flex-col gap-4"
             style={{
-              background: "oklch(0.09 0.01 225 / 90%)",
-              borderColor: "oklch(1 0 0 / 10%)",
+              background: "var(--land-surface-elevated)",
+              borderColor: "var(--land-border)",
               backdropFilter: "blur(12px)",
             }}
           >
             <div className="flex items-center gap-3">
-              <div className="size-8 rounded-lg bg-[oklch(0.72_0.18_165)]" />
-              <div className="h-3 w-32 rounded bg-[oklch(1_0_0_/8%)]" />
+              <div className="size-8 rounded-lg" style={{ background: "var(--land-primary)" }} />
+              <div className="h-3 w-32 rounded" style={{ background: "oklch(1 0 0 / 8%)" }} />
             </div>
             <div className="grid grid-cols-3 gap-3 flex-1">
-              <div className="rounded-xl bg-[oklch(1_0_0_/5%)] p-3">
-                <div className="h-2 w-12 rounded bg-[oklch(1_0_0_/8%)] mb-2" />
-                <div className="h-6 w-16 rounded bg-[oklch(0.72_0.18_165_/20%)]" />
+              <div className="rounded-xl p-3" style={{ background: "oklch(1 0 0 / 5%)" }}>
+                <div className="h-2 w-12 rounded mb-2" style={{ background: "oklch(1 0 0 / 8%)" }} />
+                <div className="h-6 w-16 rounded" style={{ background: "var(--land-primary)", opacity: 0.2 }} />
               </div>
-              <div className="rounded-xl bg-[oklch(1_0_0_/5%)] p-3">
-                <div className="h-2 w-12 rounded bg-[oklch(1_0_0_/8%)] mb-2" />
-                <div className="h-6 w-16 rounded bg-[oklch(0.65_0.15_230_/20%)]" />
+              <div className="rounded-xl p-3" style={{ background: "oklch(1 0 0 / 5%)" }}>
+                <div className="h-2 w-12 rounded mb-2" style={{ background: "oklch(1 0 0 / 8%)" }} />
+                <div className="h-6 w-16 rounded" style={{ background: "var(--land-secondary)", opacity: 0.2 }} />
               </div>
-              <div className="rounded-xl bg-[oklch(1_0_0_/5%)] p-3">
-                <div className="h-2 w-12 rounded bg-[oklch(1_0_0_/8%)] mb-2" />
-                <div className="h-6 w-16 rounded bg-[oklch(0.75_0.14_78_/20%)]" />
+              <div className="rounded-xl p-3" style={{ background: "oklch(1 0 0 / 5%)" }}>
+                <div className="h-2 w-12 rounded mb-2" style={{ background: "oklch(1 0 0 / 8%)" }} />
+                <div className="h-6 w-16 rounded" style={{ background: "var(--land-warm)", opacity: 0.2 }} />
               </div>
             </div>
-            <div className="h-24 rounded-xl bg-[oklch(1_0_0_/5%)]" />
+            <div className="h-24 rounded-xl" style={{ background: "oklch(1 0 0 / 5%)" }} />
           </div>
 
           {/* Mockup 2: Split personas */}
           <div
             className="scrolly-mockup absolute inset-0 rounded-2xl border p-6 grid grid-cols-2 gap-3"
             style={{
-              background: "oklch(0.09 0.01 225 / 90%)",
-              borderColor: "oklch(1 0 0 / 10%)",
+              background: "var(--land-surface-elevated)",
+              borderColor: "var(--land-border)",
               backdropFilter: "blur(12px)",
               opacity: 0,
             }}
           >
             {["Admin", "Provider", "Facilities", "Fulfillment"].map((role) => (
-              <div key={role} className="rounded-xl bg-[oklch(1_0_0_/5%)] p-3 flex flex-col justify-between">
-                <div className="h-2 w-16 rounded bg-[oklch(1_0_0_/8%)]" />
-                <div className="h-2 w-full rounded bg-[oklch(1_0_0_/4%)]" />
-                <div className="text-[10px] font-medium" style={{ color: "oklch(0.55 0.012 220)" }}>{role}</div>
+              <div key={role} className="rounded-xl p-3 flex flex-col justify-between" style={{ background: "oklch(1 0 0 / 5%)" }}>
+                <div className="h-2 w-16 rounded" style={{ background: "oklch(1 0 0 / 8%)" }} />
+                <div className="h-2 w-full rounded" style={{ background: "oklch(1 0 0 / 4%)" }} />
+                <div className="text-[10px] font-medium" style={{ color: "var(--land-text-faint)" }}>{role}</div>
               </div>
             ))}
           </div>
@@ -154,8 +198,8 @@ export function Scrollytelling() {
           <div
             className="scrolly-mockup absolute inset-0 rounded-2xl border p-6 flex flex-col gap-3"
             style={{
-              background: "oklch(0.09 0.01 225 / 90%)",
-              borderColor: "oklch(1 0 0 / 10%)",
+              background: "var(--land-surface-elevated)",
+              borderColor: "var(--land-border)",
               backdropFilter: "blur(12px)",
               opacity: 0,
             }}
@@ -165,14 +209,14 @@ export function Scrollytelling() {
                 <div
                   className="size-6 rounded-full flex items-center justify-center text-[10px] font-bold"
                   style={{
-                    background: i < 3 ? "oklch(0.72 0.18 165 / 20%)" : "oklch(1 0 0 / 8%)",
-                    color: i < 3 ? "oklch(0.72 0.18 165)" : "oklch(0.55 0.012 220)",
+                    background: i < 3 ? "oklch(0.70 0.20 155 / 20%)" : "oklch(1 0 0 / 8%)",
+                    color: i < 3 ? "var(--land-primary)" : "var(--land-text-faint)",
                   }}
                 >
                   {i + 1}
                 </div>
-                <div className="h-2 flex-1 rounded bg-[oklch(1_0_0_/5%)]" />
-                <div className="h-2 w-12 rounded bg-[oklch(1_0_0_/8%)]" />
+                <div className="h-2 flex-1 rounded" style={{ background: "oklch(1 0 0 / 5%)" }} />
+                <div className="h-2 w-12 rounded" style={{ background: "oklch(1 0 0 / 8%)" }} />
               </div>
             ))}
           </div>
@@ -181,24 +225,24 @@ export function Scrollytelling() {
           <div
             className="scrolly-mockup absolute inset-0 rounded-2xl border p-6 flex flex-col gap-4"
             style={{
-              background: "oklch(0.09 0.01 225 / 90%)",
-              borderColor: "oklch(1 0 0 / 10%)",
+              background: "var(--land-surface-elevated)",
+              borderColor: "var(--land-border)",
               backdropFilter: "blur(12px)",
               opacity: 0,
             }}
           >
             <div className="flex items-center gap-2">
-              <div className="size-6 rounded bg-[oklch(0.72_0.18_165_/20%)]" />
-              <div className="h-3 w-24 rounded bg-[oklch(1_0_0_/8%)]" />
+              <div className="size-6 rounded" style={{ background: "var(--land-primary)", opacity: 0.2 }} />
+              <div className="h-3 w-24 rounded" style={{ background: "oklch(1 0 0 / 8%)" }} />
             </div>
-            <div className="flex-1 rounded-xl bg-[oklch(1_0_0_/5%)] p-4">
-              <div className="h-2 w-full rounded bg-[oklch(1_0_0_/4%)] mb-2" />
-              <div className="h-2 w-3/4 rounded bg-[oklch(1_0_0_/4%)] mb-2" />
-              <div className="h-2 w-1/2 rounded bg-[oklch(1_0_0_/4%)]" />
+            <div className="flex-1 rounded-xl p-4" style={{ background: "oklch(1 0 0 / 5%)" }}>
+              <div className="h-2 w-full rounded mb-2" style={{ background: "oklch(1 0 0 / 4%)" }} />
+              <div className="h-2 w-3/4 rounded mb-2" style={{ background: "oklch(1 0 0 / 4%)" }} />
+              <div className="h-2 w-1/2 rounded" style={{ background: "oklch(1 0 0 / 4%)" }} />
             </div>
             <div className="grid grid-cols-2 gap-3">
-              <div className="h-12 rounded-lg bg-[oklch(0.72_0.18_165_/10%)]" />
-              <div className="h-12 rounded-lg bg-[oklch(0.65_0.15_230_/10%)]" />
+              <div className="h-12 rounded-lg" style={{ background: "var(--land-primary)", opacity: 0.1 }} />
+              <div className="h-12 rounded-lg" style={{ background: "var(--land-secondary)", opacity: 0.1 }} />
             </div>
           </div>
         </div>
