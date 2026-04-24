@@ -1,228 +1,219 @@
-# Architecture
+# Architecture Overview
 
-**Analysis Date:** 2026-04-22
-
-## Pattern Overview
-
-**Overall:** Multi-tenant monorepo with layered architecture and runtime-agnostic data layer
-
-**Key Characteristics:**
-- **Monorepo:** PNPM workspaces with Nx task orchestration (`apps/*`, `packages/*`)
-- **Multi-tenant:** Hospital-level isolation via PostgreSQL RLS policies and tenant-scoped queries
-- **Full-stack type safety:** Valibot contracts shared across web, mobile, and backend surfaces
-- **Runtime abstraction:** `DataLayerRuntime` interface lets the same hooks and query builders run on web (server functions) and mobile (tRPC/Expo)
-- **Persona-based routing:** TanStack Router file-based routes grouped by role (`_admin`, `_provider`, `_facilities`, `_fulfillment`, `_platform`)
-- **Backend-as-modules:** Go Encore.go modular monolith with per-service databases, migrations, and generated API clients
-
-## Layers
-
-**Presentation Layer (Web):**
-- Purpose: React 19 UI rendered via TanStack Start + Vite+
-- Location: `apps/web-vite/app/`
-- Contains: Route files, React components, shell layouts, forms, dashboards
-- Depends on: `@khanect/ui`, `@khanect/data-layer`, `@tanstack/react-router`, `@tanstack/react-query`
-- Used by: End users in browser
-
-**Presentation Layer (Mobile):**
-- Purpose: Expo 55 / React Native apps for patients and staff
-- Location: `apps/mobile-patient/src/app/`, `apps/mobile-staff/src/app/`
-- Contains: Expo Router layouts, tab screens, clinical workflows, auth flows
-- Depends on: `@khanect/data-layer`, `@khanect/shared`, `@trpc/client`, `nativewind`
-- Used by: Patients and hospital staff on iOS/Android
-
-**Application / Server Function Layer:**
-- Purpose: TanStack Start server functions that bridge frontend to backend/data
-- Location: `apps/web-vite/app/lib/server-fns/`
-- Contains: `createServerFn` handlers per domain, middleware for auth/tenant/audit
-- Depends on: `@supabase/supabase-js`, `@tanstack/react-start`, `@khanect/data-layer`
-- Used by: Web route loaders and mutations
-
-**Data Layer:**
-- Purpose: Surface-agnostic query logic, contracts, and hooks
-- Location: `packages/data-layer/src/`
-- Contains: Valibot contracts, TanStack Query `queryOptions`, `useMutation`/`useSuspenseQuery` hooks, query keys
-- Depends on: `@tanstack/react-query`, `valibot`
-- Used by: Web, mobile, and any future surfaces
-
-**API Client Layer:**
-- Purpose: Shared tRPC types and Zod schemas for mobile-to-backend communication
-- Location: `packages/api-client/src/`
-- Contains: tRPC router types, mobile contract types, Zod schemas
-- Depends on: `@trpc/server`, `zod`
-- Used by: Mobile apps and backend type checking
-
-**Shared Utilities:**
-- Purpose: Cross-cutting helpers used by all TypeScript surfaces
-- Location: `packages/shared/src/`
-- Contains: Validators, env loaders, constants, navigation helpers, mobile UI primitives, Supabase client factory
-- Depends on: `valibot`, `zod`, `@supabase/supabase-js`
-- Used by: Web, mobile, data-layer, and UI package
-
-**UI Primitives:**
-- Purpose: shadcn/ui component library exported from a single package
-- Location: `packages/ui/src/`
-- Contains: 50+ Base UI / shadcn components, `cn` utility, theme globals
-- Depends on: `@base-ui/react`, `tailwind-merge`, `class-variance-authority`
-- Used by: Web dashboard and any surface needing React UI primitives
-
-**Backend Services:**
-- Purpose: Domain-driven Go services exposing typed APIs via Encore.go
-- Location: `services/backend/`
-- Contains: 20+ service packages (auth, patients, billing, agent, inpatient, etc.), each with API handlers, service logic, repository patterns, migrations
-- Depends on: `encore.dev`, PostgreSQL via `sqldb`, Redis, LiveKit, Genkit
-- Used by: Web server functions, mobile tRPC, AI agents, external integrations (ABDM)
-
-**Database & Storage:**
-- Purpose: Persistent data with tenant isolation
-- Location: `supabase/migrations/`, `services/backend/*/migrations/`
-- Contains: PostgreSQL 16 schemas, RLS policies, functions, indexes; Supabase Storage buckets
-- Depends on: CloudNativePG (in-cluster), Supabase stack (GoTrue, PostgREST, Realtime, Kong)
-- Used by: All backend services and web server functions
-
-## Data Flow
-
-**Web Dashboard Request Flow:**
-
-1. Browser navigates to a TanStack Router route (e.g., `_authenticated._admin.patients.tsx`)
-2. Route loader invokes a server function (`apps/web-vite/app/lib/server-fns/patients.ts`)
-3. `jwtInterceptorMiddleware` injects the Supabase JWT into the request via custom fetch
-4. `tenantFunctionMiddleware` validates the JWT and resolves `tenantId` + `role` on the server
-5. Server function queries Supabase (RLS-scoped) or calls the Go backend via Encore-generated clients
-6. Response flows back through TanStack Query cache to React components
-7. UI renders with `@khanect/ui` primitives and Phosphor icons
-
-**Mobile Request Flow:**
-
-1. Expo Router screen mounts and calls a `@khanect/data-layer` hook (e.g., `usePatientsListQuery`)
-2. Hook uses `queryOptions` that delegate to the injected `DataLayerRuntime`
-3. Mobile runtime adapter (`createMobileRuntime`) maps calls to tRPC client methods
-4. tRPC request hits the Go backend (`services/backend/mobile/api.go`) over HTTP
-5. Backend middleware enforces tenant isolation and audit logging
-6. Response maps back through the runtime into the contract shape consumed by the UI
-
-**AI / Voice Flow:**
-
-1. User initiates voice call via `apps/web-vite/app/components/voice/ActiveCall.tsx`
-2. LiveKit client connects to the LiveKit Cloud/agent service
-3. Go `agent` service (`services/backend/agent/`) handles the session via `livekit-agent.go`
-4. Genkit pipeline (`genkit.go`, `genkit_voice_pipeline.go`) processes speech-to-text, LLM inference, and text-to-speech
-5. Safety layer (`safety.go`, `escalation.go`) monitors for clinical risk and triggers handoffs
-6. Audit logs and LLM usage tracking persist to the agent database
-
-**State Management:**
-- **Server state:** TanStack Query (React Query) with standardized `staleTime` (30s) and `gcTime`
-- **Client state:** React hooks and local component state; no global client-state library
-- **URL state:** TanStack Router search params for filters, tabs, and modals
-- **Mobile offline:** WatermelonDB for staff app clinical data sync
-
-## Key Abstractions
-
-**DataLayerRuntime:**
-- Purpose: Surface-agnostic interface defining every domain operation (patients, billing, schedule, etc.)
-- Examples: `packages/data-layer/src/runtime/types.ts`, `packages/data-layer/src/runtime/create-mobile-runtime.ts`
-- Pattern: Adapter pattern — web runtime wires server functions, mobile runtime wires tRPC
-
-**Server Function with Middleware:**
-- Purpose: Type-safe server-side handlers with cross-cutting concerns composed via middleware
-- Examples: `apps/web-vite/app/lib/server-fns/patients.ts`, `apps/web-vite/app/lib/server-fns/middleware/tenant-context.ts`
-- Pattern: `createServerFn({ method: 'GET' }).middleware([jwtInterceptorMiddleware, tenantFunctionMiddleware]).handler(...)`
-
-**Encore Service:**
-- Purpose: Self-contained Go package exposing typed APIs with its own database and migrations
-- Examples: `services/backend/patients/service.go`, `services/backend/billing/service.go`
-- Pattern: `//encore:service` struct + `//encore:api` methods + `sqldb.NewDatabase`
-
-**Valibot Contracts:**
-- Purpose: Runtime-validated, type-inferred schemas shared across all TypeScript surfaces
-- Examples: `packages/data-layer/src/contracts/patients.ts`, `packages/data-layer/src/contracts/billing.ts`
-- Pattern: `v.object({ ... })` exported as both schema and inferred TypeScript type
-
-**Persona Shell:**
-- Purpose: Role-based navigation and layout wrapper for all dashboard pages
-- Examples: `apps/web-vite/app/components/shell/AdminSidebar.tsx`, `apps/web-vite/app/components/shell/AppShell.tsx`
-- Pattern: Layout route (`_authenticated._admin.tsx`) renders the persona shell; child routes render content
-
-## Entry Points
-
-**Web Application:**
-- Location: `apps/web-vite/app/client.tsx`
-- Triggers: Browser request to the SSR/CSR TanStack Start app
-- Responsibilities: Hydrates the router, mounts React root
-
-**Web Router:**
-- Location: `apps/web-vite/app/router.tsx`
-- Triggers: Imported by `client.tsx` and SSR entry
-- Responsibilities: Creates TanStack Router instance with `routeTree`, query client context, scroll restoration, and preload settings
-
-**Web Root Route:**
-- Location: `apps/web-vite/app/routes/__root.tsx`
-- Triggers: Every route render
-- Responsibilities: HTML shell (`<HeadContent />`, `<Scripts />`), runtime config load, theme provider, error boundary, query client provider
-
-**Mobile Patient App:**
-- Location: `apps/mobile-patient/src/app/_layout.tsx`
-- Triggers: Expo boot
-- Responsibilities: Theme, auth provider, navigation container, tab layout
-
-**Mobile Staff App:**
-- Location: `apps/mobile-staff/src/app/_layout.tsx`
-- Triggers: Expo boot
-- Responsibilities: Theme, auth provider, navigation container, tab layout, WatermelonDB sync
-
-**Backend Encore App:**
-- Location: `services/backend/encore.app`
-- Triggers: `encore run` or Encore deployment
-- Responsibilities: Defines the Encore application ID and language; all services auto-discovered
-
-**Backend API Entry:**
-- Location: `services/backend/*/api.go` (e.g., `services/backend/patients/patient.go`, `services/backend/auth/api.go`)
-- Triggers: HTTP requests routed by Encore
-- Responsibilities: Request/response types, API method annotations, routing paths
-
-**AI Agent Entry:**
-- Location: `services/backend/agent/livekit_agent.go`
-- Triggers: LiveKit room join event
-- Responsibilities: Agent session lifecycle, audio pipeline, Genkit inference, escalation handling
-
-## Error Handling
-
-**Strategy:** Defense in depth with safe messages on the surface and detailed logging internally
-
-**Patterns:**
-- **Frontend:** Error boundaries (`apps/web-vite/app/lib/observability/error-boundary.tsx`) catch React render errors; route-level `errorComponent` handles loader/action errors
-- **Server functions:** Serialized errors with `statusCode`; never expose internal stack traces to the client
-- **Backend:** `encore.dev/beta/errs` typed errors (`InvalidArgument`, `NotFound`, `PermissionDenied`) with structured logging via `rlog`
-- **Auth failures:** `tenantFunctionMiddleware` returns 401/403 with safe messages; revoked users blocked at both client (`jwtInterceptorMiddleware`) and server
-
-## Cross-Cutting Concerns
-
-**Logging:**
-- Backend: Structured logging via `encore.dev/rlog` + `auditlog` package for PHI-aware audit trails
-- Web: Observability wrapper (`apps/web-vite/app/lib/observability/logging.ts`) + performance monitoring (`observeWebVitals`)
-- Agent: LLM usage tracking, voice escalation metrics, compliance alerts
-
-**Validation:**
-- TypeScript surfaces: Valibot contracts (`packages/data-layer/src/contracts/*`)
-- Backend: Per-request `Validate()` methods on domain structs + `encore.dev/beta/errs`
-- Mobile tRPC: Zod schemas in `packages/api-client/src/schemas.ts`
-
-**Authentication:**
-- Primary: Supabase Auth (GoTrue) with JWT tokens passed via `Authorization: Bearer` header
-- Secondary: TanStack Start session cookie for SSR routes
-- Fine-grained authorization: OpenFGA model (`config/openfga/authorization-model.fga`) with shadow-mode enforcement and canary tenant rollout
-- Role resolution: `resolveEffectiveRole` maps roles to capabilities (`apps/web-vite/app/lib/auth/role-capabilities.ts`)
-
-**Tenant Isolation:**
-- Database: PostgreSQL RLS policies on all tenant-scoped tables
-- Backend: `requireTenant(ctx)` helper + tenant-scoped SQL queries
-- Web: `tenantFunctionMiddleware` injects `tenantId` into server function context
-- Mobile: tRPC context resolves tenant from auth metadata
-
-**Audit:**
-- Backend: `auditlog` package with `LogCreate`, `LogUpdate`, `LogDelete`, `LogRead` for every sensitive operation
-- Web: `auditMutationMiddleware` logs server function mutations
-- Storage: Dedicated audit tables per service (`services/backend/*/migrations/00*_audit_logs.*.sql`)
+> Last updated: 2026-04-25
+> Verified against: `CLAUDE.md`, `AGENTS.md`, source files in `apps/`, `packages/`, `services/`, `docs/`, `infra/`, `supabase/migrations/`
 
 ---
 
-*Architecture analysis: 2026-04-22*
+## High-Level Design
+
+Khanect OMNI is a **multi-tenant hospital management platform** serving 5–10 hospitals in Hyderabad, India. It follows a **modular monolith** pattern on the backend and a **monorepo** pattern for the full stack.
+
+The architecture separates concerns into three client surfaces (web, patient mobile, staff mobile), a Go backend with Encore.go, a PostgreSQL database with RLS-based tenant isolation, and an AI voice/chat service built on Genkit and LiveKit.
+
+All patient data is hosted in India (DigitalOcean BLR1 region) to comply with the DPDP Act 2023.
+
+```text
+┌─────────────────────────────────────────────────────────────────────────────┐
+│                              Client Layer                                    │
+│  ┌──────────────┐  ┌──────────────────┐  ┌──────────────────┐               │
+│  │  Web (React) │  │  Patient Mobile  │  │   Staff Mobile   │               │
+│  │ TanStack Start│  │   Expo / RN      │  │   Expo / RN      │               │
+│  └──────┬───────┘  └────────┬─────────┘  └────────┬─────────┘               │
+└─────────┼───────────────────┼─────────────────────┼─────────────────────────┘
+          │                   │                     │
+          ▼                   ▼                     ▼
+┌─────────────────────────────────────────────────────────────────────────────┐
+│                           API / Boundary Layer                               │
+│  ┌─────────────────────────────┐  ┌─────────────────────────────────────┐   │
+│  │  Server Functions (TanStack │  │  tRPC / Encore API (mobile + agent) │   │
+│  │  Start) — JWT interceptor   │  │  — JWT / bearer validation          │   │
+│  │  + tenant context           │  │                                     │   │
+│  └─────────────┬───────────────┘  └──────────────────┬──────────────────┘   │
+└────────────────┼─────────────────────────────────────┼──────────────────────┘
+                 │                                     │
+                 ▼                                     ▼
+┌─────────────────────────────────────────────────────────────────────────────┐
+│                          Backend Services (Go Encore)                        │
+│  ┌─────────┬─────────┬─────────┬─────────┬─────────┬─────────┬─────────┐    │
+│  │  auth   │ tenant  │ patients│appoint- │ billing │inventory│  abdm   │    │
+│  │         │         │         │ ments   │         │         │         │    │
+│  └─────────┴─────────┴─────────┴─────────┴─────────┴─────────┴─────────┘    │
+│  ┌─────────┬─────────┬─────────┬─────────┬─────────┬─────────┬─────────┐    │
+│  │  agent  │inpatient│ referrals│reports │  jobs   │  rbac   │  mobile │    │
+│  │(AI/voice│         │         │         │         │         │         │    │
+│  └─────────┴─────────┴─────────┴─────────┴─────────┴─────────┴─────────┘    │
+│  ┌─────────┬─────────┬───────────────────────────────────────────────────┐   │
+│  │auditlog │security │ observability (auth + agent metrics/logging)      │   │
+│  │         │  jwt    │                                                   │   │
+│  └─────────┴─────────┴───────────────────────────────────────────────────┘   │
+└─────────────────────────────────────────────────────────────────────────────┘
+          │
+          ▼
+┌─────────────────────────────────────────────────────────────────────────────┐
+│                              Data Layer                                      │
+│  ┌─────────────────────────────────────────────────────────────────────┐    │
+│  │  PostgreSQL 16 (CloudNativePG) — multi-tenant with RLS policies     │    │
+│  │  ├─ auth schema (Supabase Auth)                                     │    │
+│  │  └─ public schema (app data: tenants, patients, appointments, ...)  │    │
+│  └─────────────────────────────────────────────────────────────────────┘    │
+│  ┌─────────────────────────┐  ┌─────────────────────────────────────────┐   │
+│  │  Redis 7.4 (StatefulSet)│  │  Supabase Services (GoTrue, PostgREST,  │   │
+│  │  — rate limiting, JWT   │  │  Realtime, Kong) self-hosted on DOKS    │   │
+│  │    replay cache         │  │                                         │   │
+│  └─────────────────────────┘  └─────────────────────────────────────────┘   │
+└─────────────────────────────────────────────────────────────────────────────┘
+```
+
+---
+
+## System Components
+
+| Component | Technology | Purpose | Key Files |
+|-----------|------------|---------|-----------|
+| **Web Dashboard** | TanStack Start + Vite+ (`vp`) + React 19 | Primary web surface for admin, provider, staff, facilities, fulfillment, and platform personas | `apps/web-vite/app/routes/`, `apps/web-vite/app/components/`, `apps/web-vite/app/lib/server-fns/` |
+| **Patient Mobile** | Expo SDK 55 + React Native 0.83.0 | Patient-facing app: appointments, records, billing, voice AI, emergency | `apps/mobile-patient/src/app/`, `apps/mobile-patient/src/components/` |
+| **Staff Mobile** | Expo SDK 55 + React Native 0.83.0 | Staff-facing app: ward rounds, tasks, barcode scanning, alerts, clinical notes | `apps/mobile-staff/src/app/`, `apps/mobile-staff/src/components/` |
+| **Backend API** | Go 1.26 + Encore.go v1.52.1 | Modular monolith exposing REST APIs per service with Encore codegen | `services/backend/`, `services/backend/*/api.go`, `services/backend/*/service.go` |
+| **AI / Voice Service** | Genkit v1.6.1 + LiveKit (server-sdk-go/v2) | STT → LLM → TTS pipeline, voice gateway, chat/query agent, triage, booking | `services/backend/agent/`, `services/backend/agent/livekit_agent.go`, `services/backend/agent/api.go` |
+| **Database** | PostgreSQL 16 (CloudNativePG) | Primary relational store with per-service databases for Encore + shared public schema for Supabase | `supabase/migrations/`, `services/backend/*/migrations/` |
+| **Auth Service** | Supabase Auth (GoTrue) + custom JWT validation | JWT issuance, session management, role claims | `services/backend/auth/`, `apps/web-vite/app/lib/auth/`, `apps/mobile-*/src/lib/auth/` |
+| **Authorization** | OpenFGA | Fine-grained relation-based authorization (24 types); shadow mode in production | `config/openfga/authorization-model.fga`, `apps/web-vite/app/lib/auth/check.ts` |
+| **Cache** | Redis 7.4 (DOKS StatefulSet) | Rate limiting, JWT replay protection, auth circuit breaker caching | `services/backend/security/redis_client.go`, `apps/web-vite/app/lib/auth/cache.ts` |
+| **Data Layer** | TanStack Query + Valibot contracts | Shared hooks, query options, and runtime contracts used by web and mobile | `packages/data-layer/src/` |
+| **API Client** | tRPC (Zod schemas) | Type-safe API client types and mobile contracts | `packages/api-client/src/` |
+| **UI Primitives** | shadcn/ui + Base UI + Tailwind CSS v4 | Shared React component library for web | `packages/ui/src/components/` |
+| **Shared Utils** | TypeScript | Validators, env loaders, constants, navigation, Supabase helpers, mobile UI tokens | `packages/shared/src/` |
+
+---
+
+## Data Flow
+
+### Web Request Flow
+
+1. **Browser** loads `omni.khanect.com` → TanStack Start SSR/hydration via `app/client.tsx`.
+2. **Route Guard** (`_authenticated.tsx`, `_platform.tsx`, persona layouts) checks session via `getBrowserTenantSession()`.
+3. **Server Function Call** (`createServerFn`) triggers `jwtInterceptorMiddleware` (client-side) to inject Supabase JWT into `Authorization` header.
+4. **Server-side Middleware** `tenantFunctionMiddleware` validates JWT via Supabase `getUser()`, resolves `profiles` row for `tenantId` + `role`, and builds `TenantFunctionContext`.
+5. **Authorization** (optional) `authorizationCheckMiddleware` calls OpenFGA check in `shadow` mode (logs but does not block).
+6. **Data Access** Server function queries Supabase (server-side client with cookie header) or calls backend Encore APIs.
+7. **Database** RLS policies automatically filter by `tenant_id` using `current_setting('app.current_tenant')`.
+8. **Audit** `auditMutationMiddleware` logs `data_write` events to `audit_logs` table.
+9. **Response** Serialized JSON returned to browser; TanStack Query caches result.
+
+### Mobile Request Flow
+
+1. **App** uses Expo Router file-based routing.
+2. **Auth** Supabase session stored in `expo-secure-store`; token refreshed automatically.
+3. **Data Fetching** tRPC client (`packages/api-client`) or TanStack Query hooks (`packages/data-layer`) call backend.
+4. **Offline** WatermelonDB persists data locally; `sync/worker.ts` replays pending changes when online.
+5. **Voice** (patient app) connects to LiveKit room via token from backend `agent/livekit_token.go`.
+
+### Backend Request Flow
+
+1. **Encore Router** receives HTTP request; `encore.gen.go` handles routing.
+2. **Auth Middleware** (`auth/middleware.go`) validates bearer token, extracts claims, builds `UserContext`.
+3. **Tenant Middleware** (`tenant/middleware.go`) injects `TenantContext` into Go context.
+4. **RBAC Middleware** (`rbac/middleware.go`) checks coarse-grained role permissions.
+5. **Service Handler** executes business logic with tenant-scoped database queries.
+6. **Audit Logger** (`auditlog/auditlog.go`) writes structured audit events.
+7. **Response** JSON serialized via Encore.
+
+---
+
+## Communication Patterns
+
+| Pattern | Used Between | Protocol/Method |
+|---------|--------------|-----------------|
+| Server Functions | Web ↔ Supabase / Backend | TanStack Start `createServerFn` over HTTP POST/GET with JWT in `Authorization` header |
+| tRPC | Mobile ↔ Backend | tRPC over HTTP with bearer token |
+| REST APIs | External / AI endpoints ↔ Backend | Encore-generated REST (`encore:api`) with JSON payloads |
+| Raw HTTP | AI Agent queries | `encore:api public raw` for streaming/WS compatibility in `services/backend/agent/api.go` |
+| WebSocket | Voice clients ↔ LiveKit | LiveKit SDK (WebRTC + signaling) |
+| Database Queries | Backend ↔ PostgreSQL | Encore `sqldb.Database` with pgx/v5 |
+| Direct DB | Web server functions ↔ Supabase | `@supabase/supabase-js` server client with cookie auth |
+| Offline Sync | Mobile ↔ Local DB | WatermelonDB (SQLite) with sync queue replay |
+| Push Notifications | Backend ↔ Mobile | Expo Push via `expo-notifications` |
+| Cache | Backend ↔ Redis | `go-redis/v9` for rate limiting, replay cache |
+
+---
+
+## Deployment Architecture
+
+| Environment | Platform | Notes |
+|-------------|----------|-------|
+| **Production Web** | DOKS BLR1 — `apps-production` namespace | 2 replicas, Node.js HTTP wrapper (`infra/docker/web-vite-start.mjs`), health/readiness probes at `/api/health` |
+| **Production Backend** | DOKS BLR1 — same cluster | Encore Docker build → DOCR → K8s CronJobs + Deployments; manual deploy via `workflow_dispatch` |
+| **Production AI/Voice** | DOKS BLR1 — `voice` namespace | LiveKit server 2 replicas, dedicated TURN LB (`turn.voice.khanect.com`, `209.38.127.32`) |
+| **Production Database** | DOKS BLR1 — `supabase` namespace | CloudNativePG (PG 16), 10 databases, self-hosted Supabase stack (GoTrue, PostgREST, Realtime, Kong) |
+| **Production AuthZ** | DOKS BLR1 — `auth` namespace | OpenFGA server 2 replicas, store `01KMAFXRDVDKGQAP3VQT11STQD`, model published, `shadow` mode |
+| **Production Redis** | DOKS BLR1 — `data` namespace | Redis 7.4 StatefulSet for rate limiting and replay cache |
+| **DNS / Domain** | Hostinger | `omni.khanect.com`, `db.khanect.com`, `voice.khanect.com`, `turn.voice.khanect.com` |
+| **CI/CD Runners** | Hostinger VPS (`194.164.149.3`) | 2× self-hosted runners, 3GB RAM each; NX affected builds; Playwright E2E (12 specs) |
+| **Staging** | **Removed** | All staging namespaces, DOCR tags, DNS records deleted in v0.5 |
+
+---
+
+## Security Architecture
+
+| Layer | Mechanism | Implementation |
+|-------|-----------|----------------|
+| **Transport** | TLS 1.3 | DO LoadBalancer + Ingress NGINX termination |
+| **Authentication** | Supabase Auth JWT (ECDSA) | `services/backend/auth/verifier.go`, `services/backend/security/jwt/validator.go` |
+| **Cross-Origin Auth** | JWT Interceptor + Bearer header | `apps/web-vite/app/lib/server-fns/middleware/jwt-interceptor.ts` |
+| **Session Replay Protection** | Redis-backed JTI cache | `services/backend/security/jwt/replay.go` |
+| **Tenant Isolation** | RLS policies + app-level enforcement | `supabase/migrations/004_rls_policies.sql`, `docs/security/tenant-isolation.md` |
+| **Authorization** | OpenFGA relation model (24 types) | `config/openfga/authorization-model.fga`, `apps/web-vite/app/lib/auth/check.ts` |
+| **Canary Enforcement** | Per-tenant enforce override | `OPENFGA_ENFORCE_CANARY_TENANTS` env var |
+| **Rate Limiting** | Redis sliding window + fallback | Backend tRPC rate limiting, auth circuit breaker |
+| **Audit Logging** | Structured JSON to `audit_logs` table | `services/backend/auditlog/auditlog.go`, DPDP Act 2023 compliant |
+| **Secret Management** | K8s Secrets + GitHub Secrets | `web-vite-env` K8s secret; never committed to git |
+| **Network Policies** | K8s NetworkPolicy | `infra/k8s/base/network-policies.yaml`, `allow-ingress-nginx` allows port 3000 |
+| **Emergency Access** | Break-glass flow | `services/backend/auth/emergency.go` |
+| **PII Masking** | SHA-256 user masking in logs | `services/backend/observability/auth/logging.go` |
+
+---
+
+## Scalability & Performance
+
+| Aspect | Strategy | Implementation |
+|--------|----------|----------------|
+| **Frontend Bundle** | Code splitting + vendor chunks | Rolldown groups for `livekit` and `ui` in `apps/web-vite/vite.config.ts` |
+| **Compression** | Brotli + Gzip | `vite-plugin-compression2` in production build |
+| **Source Maps** | Disabled in production | `sourcemap: false` unless `SOURCEMAP=true` |
+| **Query Caching** | TanStack Query with reduced gcTime | `gcTime: 5min` (down from 30min) in `apps/web-vite/app/lib/query-client.ts` |
+| **Prefetching** | Viewport-based prefetch | `defaultPreload: "intent"` (upgraded to `viewport` per `CLAUDE.md`) |
+| **Lazy Loading** | Suspense + dynamic imports | `VideoCallDialog`, router devtools, landing effects lazy-loaded |
+| **Font Loading** | `font-display: swap` | Eliminates FOIT |
+| **Backend Caching** | Redis for JWT replay + rate limits | `services/backend/security/redis_client.go` |
+| **DB Connection Pooling** | pgx/v5 via Encore | Per-service database connections |
+| **Test Sharding** | 4 parallel shards | `VITEST_SHARD` / `VITEST_SHARD_TOTAL` in CI and local |
+| **CI Optimization** | NX affected builds | Only builds/tests changed projects |
+
+---
+
+## Architecture Decisions
+
+| Decision | Context | Consequences |
+|----------|---------|--------------|
+| **Encore.go for backend** | Wanted structured Go services with codegen, DB migrations, and observability out of the box | Fast service scaffolding; `encore.gen.go` files auto-generated; tied to Encore's conventions |
+| **TanStack Start instead of Next.js** | Previous Next.js+tRPC surface removed; needed SPA-like behavior with SSR option | File-based routing in `app/routes/`; server functions replace API routes; no `pages/` directory |
+| **Supabase self-hosted on DOKS** | DPDP Act 2023 requires data residency in India | Full control over PG 16 + Auth + Realtime; operational overhead vs managed Supabase |
+| **OpenFGA in shadow mode** | Fine-grained authorization is complex; need operator review before enforce | All checks logged but not blocking; canary tenants can be enforced individually |
+| **JWT Interceptor pattern** | Web app on `localhost:3000` / `omni.khanect.com`, Supabase Auth on `db.khanect.com` — cross-origin cookies don't work | Client middleware injects JWT into every server function request; server middleware validates it |
+| **Database-per-service (Encore) + shared public schema (Supabase)** | Backend services need isolation; web server functions need direct Supabase access | 8+ Encore databases + 1 Supabase web DB; migrations split between `services/backend/*/migrations/` and `supabase/migrations/` |
+| **WatermelonDB on mobile** | Staff need offline ward rounds; patients need offline records | SQLite-backed offline-first with sync queue replay; adds native dependency complexity |
+| **LiveKit for voice** | Needed real-time voice AI with low latency in India | Dedicated TURN LB; STT (Sarvam) → LLM (Genkit/Anthropic/Google) → TTS (Sarvam) pipeline |
+| **Monorepo with pnpm workspaces + Nx** | Three apps + four packages sharing types and UI | `workspace:*` dependencies; NX affected caching; unified toolchain via `vp` (Vite+) |
+| **Phosphor icons only** | Previously had Lucide + Radix + Phosphor | Reduced bundle size; unified icon factory in `apps/web-vite/app/components/icons/phosphor.tsx` |
+| **Removed staging environment** | Cost optimization + reduced operational surface | ~$19/mo savings; production-only deploys with canary ingress |
+
+---
+
+## [UNVERIFIED] Areas
+
+- The exact number of Encore databases (stated as "8 Encore databases + 1 Supabase web database" in `CLAUDE.md`) was not independently counted from `encore.app` or infra configs.
+- The full list of 24 OpenFGA types is truncated in `config/openfga/authorization-model.fga` (only ~12 types visible in the first 80 lines); the complete model is in `config/openfga/model.json`.
+- Some backend services (`jobs`, `reports`, `fulfillment`) have limited public API documentation; their exact endpoint surfaces were not exhaustively enumerated.
+- The mobile EAS build workflow store submission status is blocked pending Apple/Google Developer accounts.
+- ABDM callback verification is blocked pending sandbox credentials.

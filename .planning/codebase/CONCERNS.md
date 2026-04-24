@@ -1,233 +1,140 @@
-# Codebase Concerns
+# Known Concerns & Technical Debt
 
-**Analysis Date:** 2026-04-22
+**Analysis Date:** 2026-04-25
 
-## Tech Debt
+## Overview
 
-**Stub Session Resolution (Web Server Layer):**
-- Issue: `apps/web-vite/app/lib/server/session.ts` is a hard-coded stub returning `null`. It was created to "unblock the build for Phase 08-10" but has never been replaced with real session resolution.
-- Files: `apps/web-vite/app/lib/server/session.ts`
-- Impact: Any server-side data helper that relies on this stub will fail to resolve the caller's tenant or identity, breaking RLS-enforced server queries if the call path is ever exercised in SSR or server-function middleware.
-- Fix approach: Wire the stub into the TanStack Start request context or the existing `tenantFunctionMiddleware` so that server data helpers receive the same JWT-validated session used by routes.
-
-**OpenFGA Production Allow-All Fallback:**
-- Issue: OpenFGA is deployed to staging but production runtime is unconfigured. The authorization layer falls back to `disabled` / allow-all when `OPENFGA_API_URL`, `STORE_ID`, or `MODEL_ID` are missing.
-- Files: `apps/web-vite/app/lib/auth/openfga-client.ts`, `config/openfga/authorization-model.fga`
-- Impact: Production authorization decisions are not enforced by the fine-grained model; tenant isolation depends entirely on RLS, which is a single-layer defense.
-- Fix approach: Roll out K8s Secrets for OpenFGA env vars, run `scripts/openfga/transition-mode.mjs` validation, then flip from `shadow` to `enforce`.
-
-**LiveKit Production Gap:**
-- Issue: LiveKit manifests and staging deployment exist, but production DNS, node firewall rules, and secrets are not yet applied.
-- Files: `infra/livekit/values.production.yaml`, `services/backend/agent/livekit_agent.go`
-- Impact: Video call and voice-AI features cannot run in production; staging is the only verified environment.
-- Fix approach: Complete DNS provisioning, apply node firewall, inject `LIVEKIT_API_KEY` / `LIVEKIT_API_SECRET` into the `web-env` K8s Secret, and verify via `scripts/check-livekit-secrets.mjs`.
-
-**VP Check Tool:** ✅ **RESOLVED 2026-04-23**
-- Issue: `vp check` was previously broken due to a root `vite.config.ts` ES module scope issue.
-- Fix: The ESM conflict no longer manifests. `vp check` now runs format + lint cleanly across 480 files. Typecheck (`tsc --noEmit`) still needs to be run separately.
-- Files: `apps/web-vite/vite.config.ts`, `apps/web-vite/app/lib/server-fns/network.ts`
-
-**Mobile Data-Layer Explicit Stubs:**
-- Issue: Both mobile apps carry explicit stub runtimes for namespaces they do not use (billing summary, compliance summary, staff, tasks, wards, alerts).
-- Files: `apps/mobile-staff/src/lib/data-layer/runtime.ts`, `apps/mobile-patient/src/lib/data-layer/runtime.ts`
-- Impact: Dead code that may confuse future developers into thinking these modules are wired; increases bundle size slightly.
-- Fix approach: Remove stubs and let the runtime throw a clear "not implemented" error, or implement the missing namespaces.
-
-**Empty Catch Block in Root Route:** ✅ **Fixed 2026-04-22**
-- Issue: `apps/web-vite/app/routes/__root.tsx` swallows `localStorage` JSON parse errors with an empty `catch (e) {}` inside an inline script.
-- Files: `apps/web-vite/app/routes/__root.tsx`
-- Impact: Corrupt theme state in `localStorage` silently fails, potentially leaving users with a flash of un-themed content.
-- Fix: Added `console.error` logging for parse failures; system preference fallback already present.
-- Verification: `vp test --run` 379 tests passing, lint clean.
-
-**Scheduled Reports Stub:**
-- Issue: `services/backend/reports/service.go` contains a commented TODO block for "Scheduled Reports (Phase 22 - Nurse Clinical Tools)" that is not implemented.
-- Files: `services/backend/reports/service.go`
-- Impact: Scheduled/periodic report generation is unavailable.
-- Fix approach: Implement cron-triggered report generation or remove the placeholder comment.
-
-## Known Bugs
-
-**Raw Error Throws in `withAuth`:** ✅ **Fixed 2026-04-22**
-- Symptoms: `withAuth` and `callWithAuth` threw raw `new Error("No active session - please log in")` without a `statusCode`.
-- Files: `apps/web-vite/app/lib/server-fns/with-auth.ts`
-- Fix: Both functions now throw errors with `statusCode: 401` attached, enabling `isRecoverableAuthError()` and error boundaries to handle them consistently.
-- Verification: `vp test --run` 379 tests passing.
-
-**ABDM Sandbox Verification Blocked:**
-- Symptoms: Backend callback HMAC+ECDSA verification is fully coded but cannot be end-to-end verified.
-- Files: `services/backend/abdm/callbacks.go`, `services/backend/abdm/client.go`
-- Trigger: Any ABDM health-data exchange flow.
-- Workaround: None; blocked on external sandbox credentials from the Indian government's ABDM program.
-
-**Patient Filtering Not Implemented:**
-- Symptoms: The patients list page has a filter UI but no backend filtering logic.
-- Files: `apps/web-vite/app/routes/_authenticated._admin.patients.lazy.tsx`
-- Trigger: Clicking filter controls on the patients page.
-- Workaround: Client-side search only; no server-side filtering.
-
-## Security Considerations
-
-**Auth Middleware Console Logging:** ✅ **Fixed 2026-04-22**
-- Risk: The `_authenticated.tsx` layout, `jwt-interceptor.ts`, `tenant-context.ts`, and `browser-session.ts` all emitted `console.log` statements that included session presence, user IDs, tenant IDs, and JWT token lengths.
-- Files: `apps/web-vite/app/routes/_authenticated.tsx`, `apps/web-vite/app/lib/server-fns/middleware/jwt-interceptor.ts`, `apps/web-vite/app/lib/server-fns/middleware/tenant-context.ts`, `apps/web-vite/app/lib/auth/browser-session.ts`
-- Fix: All informational `console.log` statements guarded behind `import.meta.env.DEV`. `console.error` calls for actual failures remain unguarded.
-- Verification: `vp lint` clean, `vp test --run` 379 tests passing.
-
-**OpenFGA Shadow-Mode Data Leakage:** ✅ **Fixed 2026-04-22**
-- Risk: Shadow mode logged every authorization decision to the console (`apps/web-vite/app/lib/auth/observability.ts`). In production, if shadow mode was accidentally left on, this leaked user-action tuples.
-- Files: `apps/web-vite/app/lib/auth/observability.ts`
-- Fix: Replaced `process.env.NODE_ENV === "development"` check with `import.meta.env.DEV`. Removed the separate "production" console-log branch entirely — authorization metrics are still tracked in memory but never emitted to console in production builds.
-- Verification: `vp test --run` 379 tests passing (including OpenFGA auth check tests).
-
-**Hardcoded Localhost Fallbacks in Mobile:**
-- Risk: Mobile auth clients and tRPC clients fall back to `http://localhost:3000` when `EXPO_PUBLIC_API_URL` is missing.
-- Files: `apps/mobile-patient/src/lib/auth/auth-client.ts`, `apps/mobile-staff/src/lib/auth/auth-client.ts`, `apps/mobile-patient/src/lib/trpc/client.ts`, `apps/mobile-staff/src/lib/trpc/client.ts`
-- Current mitigation: Build-time env vars are expected to be set in EAS.
-- Recommendations: Fail fast (throw) on missing API URL in release builds rather than silently falling back to localhost.
-
-**Panic Recovery Re-Panics:**
-- Risk: `services/backend/agent/sentry.go` recovers from panics, reports to Sentry, then re-panics. In a Go HTTP server this will crash the process.
-- Files: `services/backend/agent/sentry.go`
-- Current mitigation: Encore's runtime may catch the second panic at the request boundary.
-- Recommendations: Return an error instead of re-panicking, or ensure the call site always defers `RecoverPanic` inside a goroutine that can be safely restarted.
-
-## Performance Bottlenecks
-
-**Reports Service Monolith:**
-- Problem: `services/backend/reports/service.go` is 1,285 lines with no test coverage. It runs heavy COUNT/SUM queries directly against the tenant database.
-- Files: `services/backend/reports/service.go`
-- Cause: All report types (inventory, billing, fulfillment, etc.) are bundled in a single service file without query pagination or read-replica routing.
-- Improvement path: Split into per-domain report packages, add cursor-based pagination, and route read-heavy reports to a read replica.
-
-**Web Unit Test Suite Duration:**
-- Problem: Full web-vite test suite (~379 tests) takes ~280 seconds.
-- Files: `apps/web-vite/` (Vitest config)
-- Cause: Large component tree renders, heavy mocking, and no test-level parallelism beyond 4 CI shards.
-- Improvement path: Shard locally via `VITEST_SHARD`, move slow integration-style tests to Playwright, and audit slowest tests with `vitest --reporter=verbose`.
-
-**Unbounded `Promise.all` in Server Data Helpers:**
-- Problem: Multiple server data files fire unbounded `Promise.all` for multi-table joins (e.g., billing, schedule, fulfillment).
-- Files: `apps/web-vite/app/lib/server/billing-data.ts`, `apps/web-vite/app/lib/server/schedule-data.ts`, `apps/web-vite/app/lib/server/fulfillment-data.ts`
-- Cause: No concurrency limit on parallel Supabase queries; a single request can spawn 6+ simultaneous DB connections.
-- Improvement path: Replace with `p-map` or a concurrency-limited queue, or collapse queries into fewer RPC calls.
-
-## Fragile Areas
-
-**RBAC Permissions File:**
-- Files: `services/backend/rbac/permissions.go` (703 lines, no tests)
-- Why fragile: Large permission matrix defined in Go structs; a single typo in a resource/action string breaks authorization silently.
-- Safe modification: Add a unit test that reflects over the permission map and asserts every action has a non-empty description and valid scope.
-- Test coverage: None.
-
-**Observability Auth Alerts:**
-- Files: `services/backend/observability/auth/alerts.go` (634 lines, no tests)
-- Why fragile: Alert thresholds and routing rules are hard-coded; changes to tenant schema or auth flows can trigger false positives or miss real breaches.
-- Safe modification: Extract thresholds into config structs and add table-driven tests for each alert rule.
-- Test coverage: None.
-
-**ABDM Repository & Types:**
-- Files: `services/backend/abdm/repository.go` (629 lines, no tests), `services/backend/abdm/types.go` (537 lines, no tests), `services/backend/abdm/callbacks.go` (417 lines, no tests)
-- Why fragile: ABDM integration is blocked on external credentials, so this code has never run in production. Schema drift in the Indian government APIs will break unmarshaling.
-- Safe modification: Add contract tests against the ABDM sandbox schema once credentials are available; use `json.RawMessage` for unknown fields.
-- Test coverage: None.
-
-**JWT Validator & Replay Guard:**
-- Files: `services/backend/security/jwt/validator.go` (470 lines, no tests), `services/backend/security/jwt/replay.go` (258 lines, no tests)
-- Why fragile: Cryptographic validation logic without dedicated tests is high-risk; clock-skew tolerances and replay nonce windows are sensitive to change.
-- Safe modification: Add property-based tests for clock skew and boundary conditions; fuzz the validator.
-- Test coverage: None.
-
-**Mobile Sync Worker:**
-- Files: `apps/mobile-staff/src/lib/sync/worker.ts` (564 lines, no tests), `apps/mobile-patient/src/lib/sync/worker.ts` (244 lines, no tests)
-- Why fragile: Offline-first synchronization logic with WatermelonDB fallback chains; race conditions during sync can corrupt local state.
-- Safe modification: Model the sync state machine as a pure reducer and test it independently of the DB layer.
-- Test coverage: None for staff worker; patient worker has no dedicated tests.
-
-**Large Route Files Without Tests:**
-- Files: `apps/web-vite/app/routes/_authenticated._facilities.facilities.lazy.tsx` (917 lines), `apps/web-vite/app/routes/_authenticated._fulfillment.queue.lazy.tsx` (707 lines), `apps/web-vite/app/routes/_authenticated._fulfillment.fulfillment.lazy.tsx` (678 lines)
-- Why fragile: These route files mix data fetching, UI rendering, and state management. A schema change in the underlying server function can break the entire page.
-- Safe modification: Extract presentational components and test them in isolation; keep route files thin.
-- Test coverage: None.
-
-## Scaling Limits
-
-**Self-Hosted CI Runners:**
-- Current capacity: 2 runners × 3 GB RAM on a Hostinger VPS.
-- Limit: Backend Go tests + TypeScript build + 4-shard web tests + Playwright E2E can exhaust RAM or queue for long periods during peak PR activity.
-- Scaling path: Add a third runner or migrate the web build to GitHub-hosted runners while keeping self-hosted runners for secrets-dependent jobs.
-
-**CloudNativePG Single Cluster:**
-- Current capacity: 1 CloudNativePG cluster with 10 databases.
-- Limit: No read replicas configured; heavy report queries and real-time analytics compete with OLTP traffic.
-- Scaling path: Provision a read replica for report/analytics workloads, or evaluate TimescaleDB for time-series metrics.
-
-**Supabase Self-Hosted Services:**
-- Current capacity: GoTrue, PostgREST, Realtime, Kong running in-cluster.
-- Limit: Kong is a single-point bottleneck for all API traffic; no horizontal pod autoscaler defined in the base manifests.
-- Scaling path: Add HPA definitions for Kong and PostgREST; separate Realtime into its own node pool.
-
-## Dependencies at Risk
-
-**React Grid Layout:**
-- Risk: `react-grid-layout` v2.2.3 is used for the dashboard grid. It has a history of breaking changes across minor versions and limited React 19 compatibility testing.
-- Impact: Dashboard widgets may fail to render or drag-resize after a React upgrade.
-- Migration plan: Evaluate `@dnd-kit/core` + a custom grid implementation, or pin `react-grid-layout` and monitor its React 19 support issues.
-
-**WatermelonDB on Mobile:**
-- Risk: WatermelonDB v2 is used for offline-first clinical data. It relies on JSI and can be fragile across React Native upgrades.
-- Impact: Sync failures, SQLite corruption, or JSI crashes on specific Android OEMs.
-- Migration plan: Maintain the memory-cache fallback (already implemented) and evaluate `op-sqlite` as a more stable alternative.
-
-**Genkit v1.6.1 (Agent Service):**
-- Risk: Genkit is a rapidly evolving framework; v1.6.1 may become outdated quickly.
-- Impact: Breaking changes in Genkit v2 could force a major rewrite of the voice/chat pipeline.
-- Migration plan: Keep the agent service's core logic decoupled from Genkit-specific types; wrap Genkit calls in an internal port interface.
-
-## Missing Critical Features
-
-**Real Session Resolution for Server Data Helpers:**
-- Problem: `session.ts` is a stub; server data helpers cannot reliably resolve the caller in SSR.
-- Blocks: True server-side rendering of tenant-scoped pages, server-function-to-Encore authentication.
-
-**ABDM Sandbox Integration:**
-- Problem: No verified end-to-end ABDM flow.
-- Blocks: Government-mandated health data exchange for Indian hospitals.
-
-**Mobile Store Submissions:**
-- Problem: EAS build workflow exists, but Apple Developer and Google Play accounts are not set up.
-- Blocks: Production distribution of patient and staff mobile apps.
-
-**OpenFGA Enforce Mode Rollout:**
-- Problem: Shadow mode is active; enforce mode is ready but not flipped.
-- Blocks: Fine-grained authorization in production; audit/compliance requirements that demand policy enforcement.
-
-## Test Coverage Gaps
-
-**Backend — Large Untested Files:**
-- What's not tested: `reports/service.go` (1,285 lines), `rbac/permissions.go` (703 lines), `observability/auth/alerts.go` (634 lines), `abdm/repository.go` (629 lines), `rbac/middleware.go` (546 lines), `billing/invoice.go` (539 lines), `abdm/types.go` (537 lines), `agent/livekit_agent.go` (521 lines), `security/jwt/validator.go` (470 lines), `abdm/client.go` (437 lines), `observability/auth/logging.go` (425 lines), `abdm/callbacks.go` (417 lines), `rbac/checker.go` (399 lines), `billing/payment.go` (387 lines), `billing/claim.go` (366 lines), `agent/genkit_voice_pipeline.go` (358 lines), `auth/verifier.go` (352 lines), `inpatient/ward.go` (341 lines), `referrals/service.go` (316 lines), `agent/repository.go` (303 lines), `inpatient/service.go` (268 lines), `fulfillment/fulfillment.go` (266 lines), `observability/auth/metrics.go` (265 lines), `security/jwt/replay.go` (258 lines).
-- Files: All listed above under `services/backend/`
-- Risk: Business logic, authorization, billing, security, and ABDM integrations can break silently.
-- Priority: High for `security/jwt/validator.go`, `rbac/permissions.go`, `billing/invoice.go`; Medium for `reports/service.go`; Low for `abdm/*` until sandbox credentials are available.
-
-**Web-Vite — Large Untested Server Functions & Routes:**
-- What's not tested: `app/lib/server-fns/patients.ts` (634 lines), `app/lib/server/billing-data.ts` (581 lines), `app/lib/server-fns/platform.ts` (440 lines), `app/lib/server/schedule-data.ts` (432 lines), `app/lib/server/fulfillment-data.ts` (413 lines), `app/lib/server/facilities-data.ts` (405 lines), `app/routes/_authenticated._facilities.facilities.lazy.tsx` (917 lines), `app/routes/_authenticated._fulfillment.queue.lazy.tsx` (707 lines).
-- Files: All listed above under `apps/web-vite/`
-- Risk: Schema drift in Supabase or server-function middleware changes will break UI routes without failing any tests.
-- Priority: High for `patients.ts` and `billing-data.ts`; Medium for route files.
-
-**Packages — Zero Dedicated Tests:** ✅ **Fixed 2026-04-22**
-- What was missing: `packages/api-client` had **0** test files. `packages/ui` had **0** test files.
-- Files: `packages/api-client/src/`, `packages/ui/src/`
-- Fix: Added `packages/api-client/src/schemas.test.ts` (7 tests covering UUID validation, patient creation, schedule events). Added `packages/ui/src/lib/utils.test.ts` (4 tests covering `cn` tailwind-merge utility).
-- Verification: Both packages pass `pnpm test` and `pnpm run typecheck` independently.
-
-**Mobile — Core Sync & Auth Untested:**
-- What's not tested: `apps/mobile-staff/src/lib/sync/worker.ts` (564 lines), `apps/mobile-staff/src/lib/api.ts` (399 lines), `apps/mobile-staff/src/lib/auth/auth-client.ts` (308 lines), `apps/mobile-patient/src/hooks/useVoiceRoom.ts` (467 lines), `apps/mobile-patient/src/lib/auth/token.ts` (274 lines), `apps/mobile-patient/src/db/syncQueue.ts` (255 lines).
-- Files: All listed above under `apps/mobile-*/`
-- Risk: Offline sync corruption, auth token mishandling, and voice-room state bugs will only surface in production or manual QA.
-- Priority: High for `sync/worker.ts` and `auth-client.ts` in both apps; Medium for `useVoiceRoom.ts`.
+The codebase is in active production hardening (v0.6-op). The most severe risks are concentrated in three areas: **infrastructure security** (privileged containers), **authorization enforcement** (OpenFGA stuck in shadow mode), and **cryptographic/test coverage gaps** in the Go backend. Web and mobile surfaces carry hardcoded fallback values and unbounded concurrency patterns that pose reliability risks under load. Many of the concerns from the 2026-04-22 audit have been resolved; this document reflects the current ground truth.
 
 ---
 
-*Concerns audit: 2026-04-22*
+## Critical Risks
+
+| Concern | Severity | Location | Impact | Mitigation Status |
+|---------|----------|----------|--------|-------------------|
+| LiveKit production container runs as root and privileged | CRITICAL | `infra/livekit/values.production.yaml:100-101` | `runAsUser: 0` + `privileged: true` violates least-privilege; container compromise grants host root access | ⏸️ Open — manifest committed as-is |
+| OpenFGA authorization not enforced in production | CRITICAL | `apps/web-vite/app/lib/auth/openfga-client.ts` (mode logic), `config/openfga/authorization-model.fga` | All authorization decisions are logged but never enforced; tenant isolation is a single-layer defense (RLS only). Compliance/audit requirements are unmet. | ⏸️ Blocked on operator review of shadow logs before flipping to `enforce` |
+| JWT validator and replay guard have zero tests | CRITICAL | `services/backend/security/jwt/validator.go` (470 lines), `services/backend/security/jwt/replay.go` (258 lines) | Cryptographic validation logic can break silently; clock-skew tolerance and nonce-window changes are untested. | ⏸️ No tests written |
+| RBAC permissions matrix has zero tests | CRITICAL | `services/backend/rbac/permissions.go` (703 lines) | A single typo in a resource/action string breaks authorization silently. | ⏸️ No tests written |
+| ABDM integration never end-to-end verified | CRITICAL | `services/backend/abdm/callbacks.go`, `services/backend/abdm/client.go` | Government-mandated health data exchange cannot be verified; schema drift in Indian government APIs will break unmarshaling in production. | ⏸️ Blocked on external sandbox credentials |
+
+---
+
+## Security Concerns
+
+| Concern | Severity | Location | Details |
+|---------|----------|----------|---------|
+| Sentry PII redaction is a no-op placeholder | HIGH | `services/backend/agent/sentry.go:101-103` | `redactPII()` returns the message unchanged; PHI/PII may be sent to Sentry unredacted. |
+| Panic recovery re-panics and crashes the process | HIGH | `services/backend/agent/sentry.go:64-70` | `RecoverPanic` reports to Sentry then calls `panic(r)` again, crashing the Encore process. Encore runtime may catch it at the request boundary, but this is not guaranteed. |
+| Hardcoded localhost fallbacks in server functions | HIGH | `apps/web-vite/app/lib/server-fns/referrals.ts:25`, `lab.ts:26`, `claims.ts:26`, `ai.ts:23`; `app/lib/server/analytics-data.ts:7`, `fulfillment-data.ts:15`, `network-data.ts:7` | Missing env vars silently fall back to `http://localhost:3000` or `http://localhost:4000`, causing production requests to hit non-existent local services. |
+| Hardcoded localhost fallbacks in mobile auth & tRPC | HIGH | `apps/mobile-patient/src/lib/auth/auth-client.ts:21`, `apps/mobile-staff/src/lib/auth/auth-client.ts:21`, `apps/mobile-patient/src/lib/trpc/client.ts:10`, `apps/mobile-staff/src/lib/trpc/client.ts:10` | Missing `EXPO_PUBLIC_API_URL` silently falls back to `http://localhost:3000`; release builds should fail fast instead. |
+| LiveKit API URL falls back to localhost | MEDIUM | `apps/web-vite/app/lib/livekit/config.ts:21` | `LIVEKIT_API_URL` defaults to `http://localhost:7880` when unset. |
+| OpenFGA client falls back to localhost | MEDIUM | `apps/web-vite/app/lib/auth/openfga-client.ts:60` | `apiUrl` defaults to `http://localhost:8080` when unset. In production this creates a misconfigured client rather than disabling cleanly. |
+| Console logging in production route files | MEDIUM | `apps/web-vite/app/routes/_authenticated.tsx:32,45,53`, `_authenticated._admin.billing.lazy.tsx:157`, `_authenticated._admin.staff.lazy.tsx:139,185`, `app/components/shell/AppShell.tsx:21,50` | These `console.log` calls are NOT guarded behind `import.meta.env.DEV`. They leak internal state (session presence, persona, staff emails) to browser DevTools in production. |
+| Observability logging emits to console in production | MEDIUM | `apps/web-vite/app/lib/observability/logging.ts:142-153` | Structured logs are written to `console.log` unconditionally. In production this bypasses any centralized log aggregator and leaks to the browser. |
+| Performance warnings emit to console in production | LOW | `apps/web-vite/app/lib/observability/performance.ts:110,293,300` | Slow navigation and function timings warn to `console.warn` unconditionally. |
+| Mobile auth token refresh errors logged to console | LOW | `apps/mobile-patient/src/lib/auth/auth-client.ts:123,144,293`, `apps/mobile-staff/src/lib/auth/auth-client.ts:123,144,293` | `console.error` for token refresh failures may leak to device logs. |
+
+---
+
+## Performance Concerns
+
+| Concern | Severity | Location | Details |
+|---------|----------|----------|---------|
+| Reports service monolith — no pagination, no read replicas | HIGH | `services/backend/reports/service.go` (1,423 lines, no tests) | Heavy COUNT/SUM queries run directly against the tenant database. All report types bundled in one file without cursor-based pagination or read-replica routing. |
+| Unbounded `Promise.all` in server data helpers | HIGH | `apps/web-vite/app/lib/server/fulfillment-data.ts:192-215`, `billing-data.ts`, `schedule-data.ts` | Single requests spawn 6+ simultaneous Supabase/Encore queries with no concurrency limit, exhausting connection pools under load. |
+| Web unit test suite duration | MEDIUM | `apps/web-vite/` (~379 tests) | Full suite takes ~280 seconds. No local sharding; CI uses 4 shards but local dev is slow. |
+| CloudNativePG single cluster — no read replicas | MEDIUM | `infra/k8s/` (CloudNativePG manifests) | Heavy report queries and OLTP traffic compete on the same cluster. |
+| Supabase self-hosted services — no HPA | MEDIUM | `infra/k8s/base/` | Kong and PostgREST lack HorizontalPodAutoscaler definitions; Kong is a single-point bottleneck. |
+| Self-hosted CI runners RAM limit | MEDIUM | `.github/workflows/` | 2 runners × 3 GB RAM on Hostinger VPS; backend Go tests + TypeScript build + 4-shard web tests + Playwright E2E can exhaust RAM or queue. |
+
+---
+
+## Maintainability Issues
+
+| Issue | Severity | Location | Details |
+|-------|----------|----------|---------|
+| Large backend files with zero test coverage | HIGH | `services/backend/reports/service.go`, `rbac/permissions.go`, `observability/auth/alerts.go`, `abdm/repository.go`, `billing/invoice.go`, `abdm/types.go`, `agent/livekit_agent.go`, `observability/auth/logging.go`, `abdm/callbacks.go`, `rbac/checker.go`, `billing/payment.go`, `billing/claim.go`, `agent/genkit_voice_pipeline.go`, `auth/verifier.go`, `inpatient/ward.go`, `referrals/service.go`, `agent/repository.go`, `inpatient/service.go`, `fulfillment/fulfillment.go`, `observability/auth/metrics.go`, `security/jwt/replay.go` | Business logic, authorization, billing, security, and ABDM integrations can break silently. See "Test Coverage Gaps" below for line counts. |
+| Large web route files without tests | MEDIUM | `apps/web-vite/app/routes/_authenticated._facilities.facilities.lazy.tsx` (917 lines), `_authenticated._fulfillment.queue.lazy.tsx` (707 lines), `_authenticated._fulfillment.fulfillment.lazy.tsx` (678 lines) | Route files mix data fetching, UI rendering, and state management. Schema drift breaks the entire page. |
+| `any` types in production code | MEDIUM | `apps/web-vite/app/lib/server-fns/with-auth.ts:16,44`, `app/components/tables/platform-hospitals-table.tsx:235,236,323,517,518`, `app/lib/server/staff-data.ts:168-169,207-208` | `withAuth`/`callWithAuth` use `any` for generic constraints; platform table casts router params with `as any`; staff data uses `any` for Supabase query workaround. |
+| `skipLibCheck: true` in all tsconfigs | MEDIUM | `apps/web-vite/tsconfig.json`, `apps/mobile-patient/tsconfig.json`, `apps/mobile-staff/tsconfig.json`, `packages/*/tsconfig.json` | Masks type errors from dependencies; upgrades may introduce breaking type changes that compile silently. |
+| Mobile apps use hardcoded hex colors | MEDIUM | `apps/mobile-patient/src/app/*.tsx`, `components/voice/*.tsx`, `apps/mobile-staff/src/app/*.tsx` | Extensive `#2563eb`, `#6b7280`, `#dc2626`, `#ffffff`, etc. violate the "no hardcoded values" design-system rule. Makes theming impossible. |
+| Hardcoded emergency contact info in patient app | MEDIUM | `apps/mobile-patient/src/app/emergency.tsx:8-10` | Hospital name (`Apollo Hospital`), phone (`040-1234-5678`), and address (`Jubilee Hills, Hyderabad`) are baked into the binary. Must come from tenant config. |
+| Mobile sync workers untested | MEDIUM | `apps/mobile-staff/src/lib/sync/worker.ts` (564 lines), `apps/mobile-patient/src/lib/sync/worker.ts` (244 lines) | Offline-first sync logic with WatermelonDB fallback chains; race conditions can corrupt local state. |
+| Patient filtering not implemented | LOW | `apps/web-vite/app/routes/_authenticated._admin.patients.lazy.tsx:140` | Filter UI exists but backend filtering is a TODO; only client-side search works. |
+| Scheduled reports stub | LOW | `services/backend/reports/service.go:605` | `CreateScheduledReport` API exists but the actual cron-triggered generation is a TODO for Phase 22. |
+| Cross-service patient history stub | LOW | `services/backend/patients/agent_adapter.go:99` | `GetPatientHistory` returns an empty slice with a TODO to call the appointments service. |
+| Tenant middleware audit logging stub | LOW | `services/backend/tenant/middleware.go:40` | `// TODO: Send to audit service` — tenant access is not logged to the audit service. |
+
+---
+
+## Dependency Risks
+
+| Dependency | Current Version | Risk | Notes |
+|------------|-----------------|------|-------|
+| `react-grid-layout` | `^2.2.3` | HIGH | History of breaking changes across minor versions; limited React 19 compatibility testing. Dashboard widgets may fail after upgrades. |
+| `@nozbe/watermelondb` | `^0.28.0` | HIGH | Relies on JSI; fragile across React Native upgrades. Sync failures, SQLite corruption, or JSI crashes possible on specific Android OEMs. |
+| `@firebase/genkit/go` | `v1.6.1` | MEDIUM | Rapidly evolving framework; v2 could force a major rewrite of the voice/chat pipeline. Core logic is partially decoupled. |
+| `glob` (transitive) | old | MEDIUM | Deprecated: "Old versions of glob are not supported, and contain widely publicized security vulnerabilities." (pnpm-lock.yaml:5043) |
+| `inflight` (transitive) | old | MEDIUM | Deprecated: "This module is not supported, and leaks memory." (pnpm-lock.yaml:5236) |
+| `rimraf` (transitive) | prior v4 | LOW | Deprecated: "Rimraf versions prior to v4 are no longer supported." (pnpm-lock.yaml:6882) |
+| `domexception` (transitive) | old | LOW | Deprecated: "Use your platform's native DOMException instead." (pnpm-lock.yaml:6132) |
+| `bytes` (transitive) | old | LOW | Deprecated: "Use @exodus/bytes instead." (pnpm-lock.yaml:7708) |
+
+---
+
+## TODOs / FIXMEs
+
+| File | Line | Comment | Priority |
+|------|------|---------|----------|
+| `apps/web-vite/app/routes/_authenticated._admin.patients.lazy.tsx` | 140 | `// TODO: implement patient filtering` | LOW |
+| `services/backend/reports/service.go` | 605 | `// ---- Scheduled Reports (TODO: Phase 22 - Nurse Clinical Tools) ----` | LOW |
+| `services/backend/patients/agent_adapter.go` | 99 | `// TODO(Phase 22): Implement cross-service call to appointments service.` | LOW |
+| `services/backend/tenant/middleware.go` | 40 | `// TODO: Send to audit service` | LOW |
+| `apps/mobile-patient/src/app/emergency.tsx` | 7 | `// TODO: Get from tenant config or environment` | MEDIUM |
+
+---
+
+## Architecture Smells
+
+| Smell | Location | Details | Suggested Fix |
+|-------|----------|---------|---------------|
+| Client-side `session.ts` stub returns `null` | `apps/web-vite/app/lib/server/session.ts:15-16` | This is actually the **intentional** client-safe re-export pattern for TanStack Start; the real implementation is in `session.server.ts`. The old concern (2026-04-22) flagged this as a risk, but it is working as designed. | [DOCUMENTATION] Add a comment clarifying this is the expected client-safe no-op. |
+| Mobile data-layer stubs for unused namespaces | `apps/mobile-staff/src/lib/data-layer/runtime.ts`, `apps/mobile-patient/src/lib/data-layer/runtime.ts` | Staff runtime omits `billing summary` and `compliance summary` (intentional — staff uses different workflows). Patient runtime omits `getPatientById`, `listTasks`, `listWards`, `listAlerts` (intentional — staff-facing). The factory may throw at runtime if called. | Add explicit `notImplemented` stubs that throw descriptive errors, or document the omissions in the factory contract. |
+| `console.log` in E2E setup/teardown | `apps/web-vite/e2e/global-setup.ts`, `global-teardown.ts` | Acceptable for test infrastructure, but `console.log` with user IDs and profile state could leak PII in CI logs if not sanitized. | Replace with a structured test logger that redacts IDs. |
+| `observability/auth/alerts.go` hard-coded thresholds | `services/backend/observability/auth/alerts.go` (634 lines, no tests) | Alert thresholds and routing rules are hard-coded; changes to tenant schema or auth flows can trigger false positives or miss real breaches. | Extract thresholds into config structs and add table-driven tests for each alert rule. |
+| Reports service query monolith | `services/backend/reports/service.go` | All report domains (inventory, billing, fulfillment, etc.) bundled in one 1,423-line file. | Split into per-domain report packages; add cursor-based pagination; route read-heavy reports to a read replica. |
+
+---
+
+## Compliance & Regulatory
+
+| Concern | Regulation | Status | Notes |
+|---------|------------|--------|-------|
+| OpenFGA shadow mode — authorization not enforced | DPDP Act 2023 / HIPAA-style audit | ⏸️ Active risk | Shadow mode logs decisions but never denies. Compliance requirements that demand policy enforcement are unmet. Flip to `enforce` blocked on operator review. |
+| ABDM sandbox end-to-end verification incomplete | Indian Government ABDM mandate | ⏸️ Active risk | Backend callback HMAC+ECDSA verification is coded but cannot be verified without external sandbox credentials. |
+| All patient data in India (DPDP Act 2023) | DPDP Act 2023 | ✅ Verified | DigitalOcean BLR1 region confirmed in AGENTS.md and infrastructure. No cross-border data leakage detected in code. |
+| Sentry PII redaction placeholder | DPDP Act 2023 / PHI protection | ⏸️ Active risk | `redactPII()` is a no-op; patient identifiers and phone numbers may be transmitted to Sentry unredacted. |
+| Mobile emergency screen hardcodes hospital data | DPDP Act 2023 (tenant isolation) | ⏸️ Active risk | `Apollo Hospital` and phone number are baked into the patient app binary. Multi-tenant hospitals will show incorrect emergency info. |
+
+---
+
+## Recently Resolved (since 2026-04-22)
+
+| Concern | Resolution Date | How Resolved |
+|---------|-----------------|--------------|
+| VP Check Tool broken | 2026-04-23 | ESM conflict resolved; `vp check` runs format + lint cleanly across 480 files. |
+| Empty catch block in root route | 2026-04-22 | Added `console.error` logging for `localStorage` parse failures in `apps/web-vite/app/routes/__root.tsx`. |
+| Raw error throws in `withAuth` | 2026-04-22 | `withAuth` and `callWithAuth` now throw errors with `statusCode: 401` attached. |
+| Auth middleware console logging | 2026-04-22 | All informational `console.log` statements guarded behind `import.meta.env.DEV`. `console.error` for failures remains unguarded. |
+| OpenFGA shadow-mode data leakage | 2026-04-22 | Replaced `process.env.NODE_ENV` check with `import.meta.env.DEV`; removed production console-log branch entirely. |
+| Packages zero dedicated tests | 2026-04-22 | Added `packages/api-client/src/schemas.test.ts` (7 tests) and `packages/ui/src/lib/utils.test.ts` (4 tests). |
+| LiveKit production deployment | 2026-04-23 | Dedicated TURN LB (`livekit-turn-blr1`) at `209.38.127.32`, DNS `turn.voice.khanect.com`. Backend patched with internal K8s service URL. |
+| Web-vite production deployment | 2026-04-23 | 2 replicas running at `omni.khanect.com`. Fixed client bundle leak, Dockerfile, health probes, and K8s secret patching. |
+| Bundle optimization (Batch A–D) | 2026-04-23 | Production build reduced 65% (20.2MB → 7.0MB). Disabled source maps, removed unused fonts, reduced gcTime, lazy-loaded VideoCallDialog. |
+| Real session resolution for server data helpers | 2026-04-23 | `session.server.ts` implements full JWT-validated session resolution via Supabase server client. The client-safe `session.ts` stub is intentional. |
+| Staging environment removal | 2026-04-23 | All staging K8s namespaces, load balancers, DOCR tags, DNS records, CI/CD workflows, and code references deleted. |
+
+---
+
+*Concerns audit: 2026-04-25*

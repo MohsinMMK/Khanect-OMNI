@@ -1,237 +1,265 @@
-# Codebase Structure
+# File Structure
 
-**Analysis Date:** 2026-04-22
-
-## Directory Layout
-
-```
-[project-root]/
-├── apps/
-│   ├── mobile-patient/     # Expo 55 patient mobile app
-│   ├── mobile-staff/       # Expo 55 staff mobile app
-│   └── web-vite/           # TanStack Start web dashboard
-├── packages/
-│   ├── api-client/         # tRPC types + Zod schemas
-│   ├── data-layer/         # Valibot contracts + TanStack Query hooks
-│   ├── shared/             # Cross-surface utilities, env loaders, types
-│   └── ui/                 # shadcn/ui primitives (monorepo pattern)
-├── services/
-│   └── backend/            # Go 1.26 Encore.go backend monolith
-├── supabase/
-│   └── migrations/         # PostgreSQL schema migrations
-├── config/
-│   └── openfga/            # Authorization model + lifecycle config
-├── docs/
-│   ├── api/                # API documentation
-│   ├── architecture/       # Agent, pattern, and system architecture
-│   ├── auth/               # Auth architecture and guides
-│   ├── compliance/         # ABDM, DPDP compliance docs
-│   ├── database/           # Schema documentation
-│   ├── mobile/             # Mobile-specific docs
-│   ├── operations/         # Runbooks and operational guides
-│   ├── plans/              # Implementation plans and designs
-│   ├── reference/          # UI design system, screen specs, data layer
-│   ├── security/           # Security guides and checklists
-│   └── testing/            # Test strategy and plans
-├── infra/
-│   ├── docker/             # Dockerfiles
-│   ├── k8s/                # Kubernetes manifests (base + overlays)
-│   ├── livekit/            # LiveKit staging/production configs
-│   ├── observability/      # Grafana dashboards, alerts
-│   └── terraform/          # DOKS, DB, Redis, Spaces infra
-├── scripts/                # Preflight, verification, migration, sync scripts
-├── tests/                  # Root-level integration tests
-├── .agents/                # Agent skills (brainstorming, TDD, debugging, etc.)
-├── .claude/                # GSD system (agents, commands, workflows, hooks)
-├── .github/                # CI/CD workflows
-├── .gsd/                   # GSD templates (HIPAA, frontend, backend checklists)
-├── .nx/                    # Nx cache and workspace data
-└── .planning/              # Codebase analysis docs
-    └── codebase/
-```
-
-## Directory Purposes
-
-**apps/web-vite:**
-- Purpose: Primary web dashboard surface
-- Contains: React 19 routes, components, server functions, auth logic, e2e tests
-- Key files: `app/router.tsx`, `app/routes/__root.tsx`, `app/client.tsx`, `vite.config.ts`, `playwright.config.ts`
-
-**apps/mobile-patient:**
-- Purpose: Patient-facing mobile application
-- Contains: Expo Router screens, tab layouts, booking, records, billing, voice call
-- Key files: `src/app/_layout.tsx`, `src/app/(tabs)/_layout.tsx`, `app.json`, `eas.json`
-
-**apps/mobile-staff:**
-- Purpose: Hospital staff mobile application
-- Contains: Clinical workspace, vitals, notes, MAR, tasks, alerts, claims upload
-- Key files: `src/app/_layout.tsx`, `src/app/patient/[id].tsx`, `app.json`
-
-**packages/data-layer:**
-- Purpose: Surface-agnostic data contracts and query logic
-- Contains: Valibot contracts, query option builders, shared hooks, query keys, runtime types
-- Key files: `src/index.ts`, `src/runtime/types.ts`, `src/contracts/*`, `src/*/query-options.ts`, `src/*/hooks.ts`
-
-**packages/api-client:**
-- Purpose: Type-safe API surface for mobile tRPC
-- Contains: tRPC router types, mobile contract types, Zod schemas
-- Key files: `src/trpc.ts`, `src/mobile-contract.ts`, `src/schemas.ts`
-
-**packages/shared:**
-- Purpose: Utilities shared by all TypeScript packages
-- Contains: Validators, constants, Supabase client, navigation helpers, mobile UI primitives, env loaders
-- Key files: `src/index.ts`, `src/supabase/client.ts`, `src/validators/index.ts`, `src/navigation/routes.ts`
-
-**packages/ui:**
-- Purpose: Shared React component library using shadcn/ui monorepo pattern
-- Contains: 50+ UI primitives, `cn` utility, theme styles
-- Key files: `src/index.ts`, `src/components/*`, `src/lib/utils.ts`, `components.json`
-
-**services/backend:**
-- Purpose: Go backend monolith with Encore.go
-- Contains: 20+ domain services, each with API, service logic, repository, middleware, migrations, tests
-- Key files: `encore.app`, `go.mod`, `patients/service.go`, `auth/api.go`, `agent/service.go`
-
-**supabase/migrations:**
-- Purpose: PostgreSQL schema definitions and RLS policies
-- Contains: SQL migration files for tenants, profiles, patients, appointments, billing, inventory, etc.
-- Key files: `complete_schema.sql`, `002_profiles.sql`, `tenant_rls_policies.sql`
-
-**config/openfga:**
-- Purpose: Fine-grained authorization model and lifecycle metadata
-- Contains: FGA DSL, generated JSON model, lifecycle config
-- Key files: `authorization-model.fga`, `model.json`, `lifecycle.json`
-
-**infra/k8s:**
-- Purpose: Kubernetes manifests for DOKS BLR1
-- Contains: Base deployments, overlays for staging/production, auth, billing, supabase, web-vite
-- Key files: `base/deployments.yaml`, `overlays/production/`, `supabase/cloudnative-pg.yaml`
-
-**scripts:**
-- Purpose: Automation, verification, and operational scripts
-- Contains: Shell scripts, Node.js scripts for OpenFGA, billing, auth, LiveKit, migrations
-- Key files: `test-backend.sh`, `preflight-release-readiness.mjs`, `openfga/sync-tuples.mjs`, `openfga/transform-model.mjs`
-
-## Key File Locations
-
-**Entry Points:**
-- `apps/web-vite/app/client.tsx`: Web app hydration entry
-- `apps/web-vite/app/router.tsx`: TanStack Router configuration
-- `apps/web-vite/app/routes/__root.tsx`: Root route (HTML shell, providers)
-- `apps/mobile-patient/src/app/_layout.tsx`: Patient mobile root layout
-- `apps/mobile-staff/src/app/_layout.tsx`: Staff mobile root layout
-- `services/backend/encore.app`: Encore application definition
-
-**Configuration:**
-- `apps/web-vite/vite.config.ts`: Vite+ build config (aliases, plugins, compression)
-- `apps/web-vite/components.json`: shadcn/ui aliases and registry config
-- `nx.json`: Nx workspace task defaults and caching
-- `package.json`: Workspace root with PNPM workspaces, scripts, devDependencies
-- `.env.example`: Documented environment variables (secrets excluded)
-
-**Core Logic:**
-- `apps/web-vite/app/lib/server-fns/`: Server function handlers per domain
-- `apps/web-vite/app/lib/server-fns/middleware/`: Auth, tenant, audit middleware
-- `packages/data-layer/src/runtime/types.ts`: `DataLayerRuntime` interface
-- `packages/data-layer/src/contracts/`: Domain contracts (patients, billing, schedule, etc.)
-- `services/backend/*/service.go`: Domain service implementations
-- `services/backend/*/middleware.go`: Encore API middleware (auth, tenant, rate limit)
-
-**Testing:**
-- `apps/web-vite/app/test/`: Vitest setup, MSW mocks, test utilities
-- `apps/web-vite/e2e/`: Playwright E2E specs (auth, patients, billing, facilities, security, a11y)
-- `apps/web-vite/app/routes/__tests__/`: Route-level unit tests
-- `services/backend/*_test.go`: Go unit and integration tests
-- `tests/`: Root-level cross-package integration tests
-
-## Naming Conventions
-
-**Files:**
-- React components: PascalCase (`PatientCard.tsx`, `AdminSidebar.tsx`)
-- Routes: kebab-case with TanStack Router file-based conventions (`_authenticated._admin.patients.tsx`)
-- Server functions: camelCase domain name (`patients.ts`, `billing.ts`)
-- Go files: snake_case aligned with Go conventions (`service.go`, `middleware.go`, `patient_test.go`)
-- Tests: Co-located with source as `*.test.ts` or `*.test.tsx` (Vitest), `*_test.go` (Go)
-- Contracts: camelCase domain (`patients.ts`, `billing.ts`) in `packages/data-layer/src/contracts/`
-
-**Directories:**
-- Domain-scoped folders: plural nouns (`patients/`, `billing/`, `appointments/`)
-- Feature-scoped components: singular feature name (`shell/`, `forms/`, `voice/`)
-- Routes grouped by persona: `_admin.`, `_provider.`, `_facilities.`, `_fulfillment.`, `_platform.`
-
-## Where to Add New Code
-
-**New Web Feature:**
-- Route: `apps/web-vite/app/routes/_authenticated._admin.<feature>.tsx`
-- Server function: `apps/web-vite/app/lib/server-fns/<feature>.ts`
-- Component: `apps/web-vite/app/components/<feature>/`
-- Tests: Co-located `*.test.tsx` or `apps/web-vite/e2e/<feature>/`
-
-**New Mobile Screen:**
-- Patient app: `apps/mobile-patient/src/app/<screen>.tsx`
-- Staff app: `apps/mobile-staff/src/app/<screen>.tsx`
-- Shared hook: `packages/data-layer/src/<domain>/hooks.ts`
-
-**New Component/Module:**
-- Web primitive: `packages/ui/src/components/<component>.tsx`
-- Web feature component: `apps/web-vite/app/components/<feature>/<Component>.tsx`
-- Mobile shared UI: `packages/shared/src/mobile-ui/components/<Component>.tsx`
-
-**New Backend Service:**
-- API + types: `services/backend/<domain>/<domain>.go`
-- Service logic: `services/backend/<domain>/service.go`
-- Middleware: `services/backend/<domain>/middleware.go`
-- Migrations: `services/backend/<domain>/migrations/001_<domain>_tables.up.sql`
-- Tests: `services/backend/<domain>/<domain>_test.go`
-
-**New Contract/Schema:**
-- Valibot contract: `packages/data-layer/src/contracts/<domain>.ts`
-- Query options: `packages/data-layer/src/<domain>/query-options.ts`
-- Hooks: `packages/data-layer/src/<domain>/hooks.ts`
-- Runtime method: `packages/data-layer/src/runtime/types.ts` (update `DataLayerRuntime`)
-
-**Utilities:**
-- Shared helpers: `packages/shared/src/<category>/`
-- Web-only helpers: `apps/web-vite/app/lib/<category>/`
-- Auth utilities: `apps/web-vite/app/lib/auth/`
-
-## Special Directories
-
-**.nx/:**
-- Purpose: Nx computation cache, terminal outputs, and workspace graph data
-- Generated: Yes
-- Committed: No (partial — `workspace-data/*.db` may be cached locally)
-
-**apps/web-vite/.tanstack/:**
-- Purpose: TanStack Router generated code and temporary build artifacts
-- Generated: Yes
-- Committed: No
-
-**apps/web-vite/dist/:**
-- Purpose: Vite+ production build output (client + server bundles)
-- Generated: Yes
-- Committed: No
-
-**services/backend/.encore/:**
-- Purpose: Encore-generated manifest and API client code
-- Generated: Yes
-- Committed: No
-
-**node_modules/:**
-- Purpose: PNPM-managed dependencies across the monorepo
-- Generated: Yes
-- Committed: No
-
-**.claude/:**
-- Purpose: GSD (Get Shit Done) system — agent definitions, commands, workflows, hooks
-- Generated: No
-- Committed: Yes
-
-**.agents/:**
-- Purpose: Agent skill definitions (brainstorming, TDD, debugging, Expo, LiveKit, etc.)
-- Generated: No
-- Committed: Yes
+> Last updated: 2026-04-25
+> Verified against: live directory listings, `package.json` files, `nx.json`, `vite.config.ts`, `encore.app`, source trees in `apps/`, `packages/`, `services/`, `infra/`, `docs/`, `scripts/`, `supabase/`, `tests/`
 
 ---
 
-*Structure analysis: 2026-04-22*
+## Repository Layout
+
+```
+D:\Khanect OMNI\
+├── .agents/
+│   └── skills/                    # Agent skills (GSD, debugging, UI/UX, etc.)
+├── .claude/
+│   ├── agents/
+│   ├── commands/
+│   ├── get-shit-done/
+│   ├── hooks/
+│   ├── profiles/
+│   ├── settings.local.backups/
+│   ├── skills/                    # Additional skills (saas-ui-master, web-design-guidelines)
+│   └── ...
+├── .github/
+│   ├── workflows/                 # CI/CD workflows (EAS build, test sharding, deploy)
+│   └── SECRETS.md
+├── .gsd/
+│   └── templates/                 # GSD checklists (accessibility, HIPAA, frontend, backend, design)
+├── .nx/
+│   ├── cache/
+│   └── workspace-data/
+├── .planning/
+│   └── codebase/                  # Deep docs (STACK, ARCHITECTURE, STRUCTURE, CONVENTIONS, TESTING, CONCERNS, INTEGRATIONS)
+├── apps/
+│   ├── mobile-patient/            # Expo 55 patient mobile app
+│   ├── mobile-staff/              # Expo 55 staff mobile app
+│   └── web-vite/                  # TanStack Start web dashboard
+├── config/
+│   └── openfga/                   # OpenFGA authorization model and lifecycle config
+├── docs/
+│   ├── api/                       # Backend API endpoint docs
+│   ├── architecture/              # Agent architecture docs, patterns
+│   ├── archive/                   # Historical documentation
+│   ├── auth/                      # Auth architecture and flows
+│   ├── compliance/                # ABDM milestones, compliance docs
+│   ├── database/                  # Schema, RLS policies, migration reference
+│   ├── mobile/                    # Mobile app architecture
+│   ├── onboarding/                # New developer setup
+│   ├── operations/                # Runbooks (ABDM, voice/LiveKit, mobile)
+│   ├── plans/                     # Implementation plans
+│   ├── reference/                 # UI/design system, tokens, patterns, screen specs
+│   ├── security/                  # Security, OpenFGA, secret management, tenant isolation
+│   ├── testing/                   # Enterprise test upgrade plans
+│   └── troubleshooting/           # Consolidated debugging guides
+├── infra/
+│   ├── docker/                    # Dockerfiles and start wrappers
+│   ├── k8s/                       # Kubernetes manifests (base + overlays)
+│   ├── livekit/                   # LiveKit Helm values and service configs
+│   ├── observability/             # Grafana dashboards, Prometheus scrape configs
+│   └── terraform/                 # DOKS, database, Redis, Spaces infrastructure
+├── node_modules/                  # pnpm monorepo node_modules
+├── packages/
+│   ├── api-client/                # tRPC types, Zod schemas, mobile contracts
+│   ├── data-layer/                # TanStack Query hooks, Valibot contracts, query keys
+│   ├── shared/                    # Validators, env loaders, constants, types, Supabase helpers, mobile UI tokens
+│   └── ui/                        # shadcn/ui components library
+├── patches/                       # pnpm patches
+├── scripts/                       # Preflight, verification, sync, helper scripts
+├── services/
+│   └── backend/                   # Go Encore backend monolith
+├── supabase/
+│   ├── migrations/                # PostgreSQL migrations (public schema, RLS)
+│   └── complete_schema.sql        # Full schema dump
+├── tests/
+│   ├── integration/               # Integration test suites
+│   └── *.test.ts                  # Root-level tests (JWT, mobile config, signup trigger)
+├── .dockerignore
+├── .env.example
+├── .env.local                     # Local dev secrets (gitignored)
+├── .gitattributes
+├── .gitignore
+├── .mcp.json                      # MCP server configuration
+├── .nvmrc
+├── AGENTS.md                      # Agent instructions, skills, design system
+├── CLAUDE.md                      # Architecture & operations guide
+├── nx.json                        # Nx monorepo configuration
+├── package.json                   # Root package.json (pnpm workspaces)
+├── pnpm-lock.yaml
+├── pnpm-workspace.yaml
+├── README.md
+├── SECURITY.md
+├── tsconfig.base.json
+└── vite.config.ts                 # [UNVERIFIED] Root-level Vite config (may be legacy)
+```
+
+---
+
+## Directory Purposes
+
+| Directory | Purpose | Key Subdirectories |
+|-----------|---------|-------------------|
+| `apps/web-vite/` | TanStack Start web surface | `app/routes/`, `app/components/`, `app/lib/server-fns/`, `app/lib/server/`, `e2e/` |
+| `apps/mobile-patient/` | Expo Router patient mobile app | `src/app/`, `src/components/`, `src/db/`, `src/lib/`, `src/stores/` |
+| `apps/mobile-staff/` | Expo Router staff mobile app | `src/app/`, `src/components/`, `src/db/`, `src/lib/`, `src/stores/` |
+| `packages/api-client/` | Shared API types and contracts | `src/schemas.ts`, `src/trpc.ts`, `src/mobile-contract.ts` |
+| `packages/data-layer/` | Shared data fetching layer | `src/contracts/`, `src/*/hooks.ts`, `src/*/query-options.ts`, `src/runtime/` |
+| `packages/shared/` | Cross-cutting utilities | `src/types/`, `src/validators/`, `src/supabase/`, `src/navigation/`, `src/mobile-ui/` |
+| `packages/ui/` | Shared React UI primitives | `src/components/`, `src/hooks/`, `src/lib/`, `src/styles/` |
+| `services/backend/` | Go Encore backend services | `auth/`, `tenant/`, `patients/`, `appointments/`, `billing/`, `agent/`, `inpatient/`, `inventory/`, `abdm/`, `rbac/`, `security/`, `auditlog/`, `observability/` |
+| `supabase/migrations/` | Database migrations | SQL files for public schema, RLS policies, helper functions |
+| `infra/k8s/` | Kubernetes manifests | `base/`, `overlays/production/`, `auth/`, `web-vite/`, `supabase/`, `network-policies/` |
+| `infra/terraform/` | Infrastructure as Code | `main.tf`, `doks.tf`, `database.tf`, `redis.tf`, `spaces.tf` |
+| `infra/docker/` | Container build artifacts | `web-vite.Dockerfile`, `web-vite-start.mjs` |
+| `infra/livekit/` | Voice infrastructure configs | `values.production.yaml`, `ingress.production.yaml`, `service.turn.yaml` |
+| `docs/architecture/` | Architecture documentation | `agents/`, `patterns/` |
+| `docs/reference/` | UI/UX reference | `screen-specs/`, `components/`, `data-layer/`, `server-functions/`, `frontend-patterns/` |
+| `scripts/` | Automation and verification | `openfga/`, `abdm/`, `preflight-release-readiness.mjs`, `test-backend.sh` |
+| `tests/` | Root-level tests | `integration/`, `*.test.ts` |
+
+---
+
+## Key Files by Category
+
+### Configuration
+
+| File | Purpose |
+|------|---------|
+| `package.json` | Root monorepo config: pnpm workspaces (`apps/*`, `packages/*`), scripts, engines (`node>=25`, `pnpm>=10`) |
+| `pnpm-workspace.yaml` | pnpm workspace definition |
+| `nx.json` | Nx cache config, target defaults (build, lint, test, typecheck), named inputs |
+| `tsconfig.base.json` | Base TypeScript config for monorepo |
+| `apps/web-vite/vite.config.ts` | Vite+ (VP) config: TanStack Start plugin, rolldown code splitting, compression, test config with sharding |
+| `apps/web-vite/package.json` | Web app dependencies (React 19, TanStack Start, Tailwind v4, shadcn, Phosphor icons) |
+| `apps/mobile-patient/package.json` | Patient app dependencies (Expo 55, LiveKit, WatermelonDB, NativeWind) |
+| `apps/mobile-staff/package.json` | Staff app dependencies (Expo 55, expo-camera, WatermelonDB, NativeWind) |
+| `services/backend/encore.app` | Encore app config (`{"id": "khanect-backend-66p2", "lang": "go"}`) |
+| `services/backend/go.mod` | Go module definition: Go 1.26, Encore v1.52.1, Genkit v1.6.1, LiveKit SDK v2 |
+| `services/backend/infra-config.production.json` | Encore production infrastructure config |
+| `config/openfga/authorization-model.fga` | OpenFGA authorization model source (24 types) |
+| `config/openfga/lifecycle.json` | OpenFGA model lifecycle config |
+| `.env.example` | Template for local environment variables |
+
+### Entry Points
+
+| File | Purpose | Application |
+|------|---------|-------------|
+| `apps/web-vite/app/client.tsx` | React hydration root for TanStack Start | Web |
+| `apps/web-vite/app/start.ts` | TanStack Start instance creation | Web |
+| `apps/web-vite/app/router.tsx` | TanStack Router configuration with query client context | Web |
+| `apps/web-vite/app/routes/__root.tsx` | Root route: HTML shell, theme script, runtime config loading, error boundaries | Web |
+| `apps/mobile-patient/src/app/_layout.tsx` | Expo Router root layout | Patient Mobile |
+| `apps/mobile-staff/src/app/_layout.tsx` | Expo Router root layout | Staff Mobile |
+| `services/backend/*/service.go` | Encore service initialization (`//encore:service`) | Backend |
+| `services/backend/*/api.go` | Encore API endpoint definitions (`//encore:api`) | Backend |
+| `services/backend/agent/api.go` | AI agent raw HTTP endpoints (`/api/ai/query`, etc.) | Backend |
+
+### Core Modules
+
+| Module | Purpose | Key Files |
+|--------|---------|-----------|
+| **Web Routes** | File-based TanStack Router tree with persona-based route groups | `apps/web-vite/app/routes/_auth.*`, `apps/web-vite/app/routes/_authenticated.*`, `apps/web-vite/app/routes/_platform.*`, `apps/web-vite/app/routes/api.*` |
+| **Web Server Functions** | TanStack Start `createServerFn` with middleware chain | `apps/web-vite/app/lib/server-fns/*.ts`, `apps/web-vite/app/lib/server-fns/middleware/*.ts` |
+| **Web Server Data** | Supabase query helpers (server-only) for all domains | `apps/web-vite/app/lib/server/*-data.ts` |
+| **Web Auth** | JWT interceptor, tenant context, OpenFGA checks, role guards | `apps/web-vite/app/lib/auth/*.ts`, `apps/web-vite/app/lib/server-fns/middleware/jwt-interceptor.ts`, `apps/web-vite/app/lib/server-fns/middleware/tenant-context.ts` |
+| **Web Components** | Feature and shell components organized by domain | `apps/web-vite/app/components/shell/`, `apps/web-vite/app/components/patient/`, `apps/web-vite/app/components/schedule/`, `apps/web-vite/app/components/billing/`, etc. |
+| **Data Layer Contracts** | Valibot schemas for all domain entities | `packages/data-layer/src/contracts/*.ts` |
+| **Data Layer Hooks** | TanStack Query hooks per domain | `packages/data-layer/src/*/hooks.ts`, `packages/data-layer/src/*/query-options.ts` |
+| **Backend Auth** | JWT validation, context injection, token service | `services/backend/auth/*.go`, `services/backend/security/jwt/*.go` |
+| **Backend Tenant** | Tenant context extraction and middleware | `services/backend/tenant/*.go` |
+| **Backend Patients** | Patient CRUD with idempotency and audit logging | `services/backend/patients/*.go` |
+| **Backend Agent** | AI voice/chat: Genkit pipeline, LiveKit gateway, triage, booking | `services/backend/agent/*.go`, `services/backend/agent/prompts/*.go`, `services/backend/agent/audio/*.go` |
+| **Backend Appointments** | Scheduling with agent adapter | `services/backend/appointments/*.go` |
+| **Backend Billing** | Invoices, payments, claims, reports, XLSX export | `services/backend/billing/*.go` |
+| **Backend Inpatient** | Wards, beds, admission, discharge | `services/backend/inpatient/*.go` |
+| **Backend ABDM** | Ayushman Bharat Digital Mission integration | `services/backend/abdm/*.go` |
+| **Mobile Auth** | Supabase session with secure store | `apps/mobile-patient/src/lib/auth/*.ts`, `apps/mobile-staff/src/lib/auth/*.ts` |
+| **Mobile Sync** | WatermelonDB sync worker and reconciliation | `apps/mobile-patient/src/lib/sync/worker.ts`, `apps/mobile-staff/src/lib/sync/worker.ts` |
+| **Mobile DB** | WatermelonDB schema and repositories | `apps/mobile-patient/src/db/*.ts`, `apps/mobile-staff/src/db/*.ts` |
+| **OpenFGA Model** | Relation-based authorization model | `config/openfga/authorization-model.fga`, `config/openfga/model.json` |
+| **K8s Base** | Shared K8s manifests | `infra/k8s/base/deployments.yaml`, `infra/k8s/base/network-policies.yaml`, `infra/k8s/base/ingress.yaml` |
+| **K8s Production** | Production Kustomize overlay | `infra/k8s/overlays/production/kustomization.yaml`, `infra/k8s/web-vite/overlays/production/` |
+
+---
+
+## Naming Conventions
+
+| Pattern | Applies To | Example |
+|---------|------------|---------|
+| `*.server.ts` | Server-only modules (Supabase server client, session) | `app/lib/supabase/server.ts`, `app/lib/server/session.server.ts` |
+| `*.test.ts` `*.test.tsx` | Vitest test files co-located with source | `app/components/billing/PaymentSheet.test.tsx`, `app/lib/server-fns/fulfillment.test.ts` |
+| `__tests__/` | Test directories for complex modules | `app/routes/__tests__/login-form.test.tsx`, `packages/shared/src/navigation/__tests__/routes.test.ts` |
+| `encore.gen.go` | Encore-generated routing/infra code | Every `services/backend/*/` package |
+| `*.migrations/` | Database migrations per service | `services/backend/patients/migrations/`, `supabase/migrations/` |
+| `_*.tsx` | TanStack Router layout/parent routes (private) | `app/routes/_authenticated.tsx`, `app/routes/_auth.tsx` |
+| `*.lazy.tsx` | Lazy-loaded TanStack Router routes | `app/routes/_authenticated._admin.dashboard.lazy.tsx` |
+| `$id.tsx` | Dynamic route segments | `app/routes/_authenticated._admin.patients.$id.tsx` |
+| `[id].tsx` | Expo Router dynamic segments | `apps/mobile-staff/src/app/patient/[id].tsx` |
+| `(tabs)/` | Expo Router tab groups | `apps/mobile-patient/src/app/(tabs)/` |
+| `*-data.ts` | Server data query helpers | `app/lib/server/patients-data.ts`, `app/lib/server/billing-data.ts` |
+| `query-options.ts` | TanStack Query query option factories | `packages/data-layer/src/patients/query-options.ts` |
+| `hooks.ts` | TanStack Query hook factories | `packages/data-layer/src/patients/hooks.ts` |
+| `runtime.ts` | Data layer runtime adapter | `packages/data-layer/src/runtime/create-mobile-runtime.ts`, `apps/web-vite/app/lib/data-layer/runtime.ts` |
+| `phosphor.tsx` | Icon factory (Phosphor only) | `apps/web-vite/app/components/icons/phosphor.tsx` |
+| Conventional commits | Git history | `feat(schedule): add appointment booking`, `fix(auth): resolve JWT expiration` |
+
+---
+
+## Important Files
+
+| File | Purpose | Why It's Important |
+|------|---------|-------------------|
+| `apps/web-vite/app/routes/__root.tsx` | Root HTML shell and app wrapper | Defines the entire page structure, theme hydration script, runtime config loading, error boundaries, and query client provider |
+| `apps/web-vite/app/lib/server-fns/middleware/jwt-interceptor.ts` | Client-side JWT injection for server functions | Fixes cross-origin cookie issue; **must be first** in every auth server function middleware chain |
+| `apps/web-vite/app/lib/server-fns/middleware/tenant-context.ts` | Server-side JWT validation and tenant resolution | Canonical auth boundary for all protected server functions; resolves `userId`, `tenantId`, `role` |
+| `apps/web-vite/app/lib/auth/check.ts` | OpenFGA authorization check with circuit breaker | Core fine-grained authorization logic; supports `disabled`/`shadow`/`enforce` modes and canary tenant enforcement |
+| `apps/web-vite/app/routes/_authenticated.tsx` | Route guard for all authenticated pages | Redirects unauthenticated users to `/login`; checks account status (revoked/suspended/inactive) |
+| `packages/data-layer/src/index.ts` | Barrel export for all data layer contracts and hooks | Central contract surface between web/mobile and backend; changes here affect all consumers |
+| `services/backend/auth/service.go` | Encore auth service | Token refresh, verify, introspect, me endpoints; in-memory refresh token storage [UNVERIFIED: durable storage not yet implemented] |
+| `services/backend/security/jwt/validator.go` | Comprehensive JWT validation | Algorithm enforcement, issuer/audience checks, replay detection; critical security boundary |
+| `services/backend/tenant/context.go` | Go tenant context management | Extracts tenant from Encore auth data; used by all backend services for multi-tenant isolation |
+| `services/backend/agent/service.go` | AI service initialization | Orchestrates Genkit runtime, LiveKit agent, STT/TTS clients, triage engine, circuit breakers |
+| `services/backend/agent/livekit_agent.go` | LiveKit voice agent | Joins rooms, processes STT→LLM→TTS pipeline, manages session lifecycle; core of voice AI feature |
+| `config/openfga/authorization-model.fga` | Authorization relation model | Defines 24 types for fine-grained access control; source of truth for `model.json` |
+| `supabase/migrations/004_rls_policies.sql` | Core RLS policies | Foundation of multi-tenant data isolation |
+| `infra/k8s/base/network-policies.yaml` | K8s network policies | Controls inter-namespace traffic; previously blocked port 3000 and required live patching |
+| `infra/docker/web-vite-start.mjs` | Production Node.js HTTP wrapper | Wraps TanStack Start handler for Docker/K8s deployment with health/readiness probes |
+| `scripts/preflight-release-readiness.mjs` | Release readiness checker | Validates build, tests, typecheck, and security before production deploy |
+| `scripts/test-backend.sh` | Backend test runner | Runs all Go tests across 21 packages; used in CI and local verification |
+| `CLAUDE.md` | Architecture & operations guide | Canonical reference for hosting, commands, current state, and tech debt |
+| `AGENTS.md` | Agent instructions | Design system standards, shadcn patterns, critical security rules, GSD workflow |
+
+---
+
+## Test File Distribution
+
+| Surface | Count | Location Pattern |
+|---------|-------|------------------|
+| Web unit | ~82 files, ~379 tests | `apps/web-vite/app/**/*.test.ts`, `apps/web-vite/app/**/*.test.tsx` |
+| Web e2e | 12 Playwright specs | `apps/web-vite/e2e/*.spec.ts` |
+| Backend Go | 72 files across 21 packages | `services/backend/*/*_test.go` |
+| Mobile Patient | 8 files | `apps/mobile-patient/src/**/*.test.ts` |
+| Mobile Staff | 10 files | `apps/mobile-staff/src/**/*.test.ts` |
+| Shared / Packages | 29 files | `packages/*/src/**/*.test.ts`, `tests/*.test.ts` |
+| Root tests | 6 files, 57 tests | `tests/*.test.ts` |
+
+---
+
+## Migration File Distribution
+
+| Location | Purpose | Naming |
+|----------|---------|--------|
+| `supabase/migrations/` | Public schema, RLS, helper functions, core tables | `001_rls_policies.sql`, `006_core_schema_patients.sql`, `20260201042542_001_tenants.sql`, etc. |
+| `services/backend/appointments/migrations/` | Appointment service tables | Encore-managed per-service migrations |
+| `services/backend/billing/migrations/` | Billing tables | Encore-managed per-service migrations |
+| `services/backend/patients/migrations/` | Patient tables | Encore-managed per-service migrations |
+| `services/backend/inventory/migrations/` | Inventory tables | Encore-managed per-service migrations |
+| `services/backend/agent/migrations/` | Agent tables | Encore-managed per-service migrations |
+
+---
+
+## [UNVERIFIED] Areas
+
+- Exact total line counts for large Go files (`reports/service.go`, `rbac/permissions.go`, `abdm/repository.go`) were not independently verified.
+- The full set of Encore-generated `encore.gen.go` files across all 21 backend packages was assumed but not enumerated individually.
+- Some `docs/` subdirectories (e.g., `docs/api/`, `docs/plans/`, `docs/archive/`) may contain additional files not captured in the glob sweep.
+- Root-level `vite.config.ts` purpose is unclear; it may be a legacy file or used by root tooling.
