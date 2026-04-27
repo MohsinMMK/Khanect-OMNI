@@ -44,8 +44,8 @@ export function DashboardPreview() {
                 <div className="size-3 rounded-full" style={{ background: "oklch(0.65 0.15 145)" }} />
               </div>
               <div
-                className="flex-1 mx-4 rounded-md px-3 py-1 text-xs text-center"
-                style={{ background: "oklch(1 0 0 / 5%)", color: "var(--land-text-faint)" }}
+                className="flex-1 mx-4 rounded-md px-3 py-1 text-xs text-center skeleton-bg"
+                style={{ color: "var(--land-text-faint)" }}
               >
                 omni.khanect.com/dashboard
               </div>
@@ -72,21 +72,21 @@ export function DashboardPreview() {
               </div>
 
               {/* Main content */}
-              <div className="flex-1 space-y-3">
+              <div className="flex-1 flex flex-col gap-3">
                 {/* Header */}
                 <div className="flex items-center justify-between mb-2">
-                  <div className="h-3 w-32 rounded" style={{ background: "oklch(1 0 0 / 8%)" }} />
+                  <div className="h-3 w-32 rounded skeleton-bg-light" />
                   <div className="flex gap-2">
-                    <div className="h-3 w-8 rounded" style={{ background: "oklch(1 0 0 / 5%)" }} />
-                    <div className="h-3 w-8 rounded" style={{ background: "oklch(1 0 0 / 5%)" }} />
+                    <div className="h-3 w-8 rounded skeleton-bg" />
+                    <div className="h-3 w-8 rounded skeleton-bg" />
                   </div>
                 </div>
 
                 {/* Stat cards */}
                 <div className="grid grid-cols-3 gap-3">
                   {[...Array(3)].map((_, i) => (
-                    <div key={i} className="rounded-xl p-3" style={{ background: "oklch(1 0 0 / 5%)" }}>
-                      <div className="h-2 w-12 rounded mb-2" style={{ background: "oklch(1 0 0 / 8%)" }} />
+                    <div key={i} className="rounded-xl p-3 skeleton-bg">
+                      <div className="h-2 w-12 rounded mb-2 skeleton-bg-light" />
                       <div
                         className="h-6 w-16 rounded"
                         style={{
@@ -99,7 +99,7 @@ export function DashboardPreview() {
                 </div>
 
                 {/* Chart area */}
-                <div className="rounded-xl p-4 h-24" style={{ background: "oklch(1 0 0 / 5%)" }}>
+                <div className="rounded-xl p-4 h-24 skeleton-bg">
                   <div className="flex items-end gap-1 h-full">
                     {[30, 50, 40, 70, 55, 80, 60, 75, 50, 65].map((h, i) => (
                       <div
@@ -116,12 +116,12 @@ export function DashboardPreview() {
                 </div>
 
                 {/* Patient list */}
-                <div className="space-y-2">
+                <div className="flex flex-col gap-2">
                   {[...Array(3)].map((_, i) => (
                     <div key={i} className="flex items-center gap-2">
-                      <div className="size-6 rounded-full" style={{ background: "oklch(1 0 0 / 6%)" }} />
-                      <div className="flex-1 h-2 rounded" style={{ background: "oklch(1 0 0 / 5%)" }} />
-                      <div className="h-2 w-16 rounded" style={{ background: "oklch(1 0 0 / 4%)" }} />
+                      <div className="size-6 rounded-full skeleton-bg-lighter" />
+                      <div className="flex-1 h-2 rounded skeleton-bg" />
+                      <div className="h-2 w-16 rounded skeleton-bg-faint" />
                     </div>
                   ))}
                 </div>

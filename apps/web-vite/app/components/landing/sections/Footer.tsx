@@ -51,7 +51,7 @@ export function Footer() {
               <h4 className="text-sm font-semibold mb-4" style={{ color: "var(--land-text)" }}>
                 {title}
               </h4>
-              <ul className="space-y-2.5">
+              <ul className="flex flex-col gap-2.5">
                 {links.map((link) => (
                   <li key={link}>
                     <a

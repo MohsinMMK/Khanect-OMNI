@@ -474,6 +474,15 @@
   100% { transform: translateY(-100vh) scale(1); opacity: 0; }
 }
 
+/* Landing skeleton utilities — avoid repeating oklch(1 0 0 / X%) inline */
+.skeleton-bg { background: oklch(1 0 0 / 5%); }
+.skeleton-bg-light { background: oklch(1 0 0 / 8%); }
+.skeleton-bg-lighter { background: oklch(1 0 0 / 6%); }
+.skeleton-bg-faint { background: oklch(1 0 0 / 4%); }
+.skeleton-bg-subtle { background: oklch(1 0 0 / 3%); }
+.skeleton-bg-strong { background: oklch(1 0 0 / 10%); }
+.skeleton-text-faint { color: oklch(0.72 0.012 220); }
+
 /* Landing utility classes */
 .land-glow-pulse {
   animation: glow-pulse 4s ease-in-out infinite;

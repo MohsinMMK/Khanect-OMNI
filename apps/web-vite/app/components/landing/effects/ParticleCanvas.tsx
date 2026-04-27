@@ -14,8 +14,6 @@ interface Particle {
   pulsePhase: number;
   pulseSpeed: number;
   isDataPacket?: boolean;
-  packetProgress?: number;
-  packetTarget?: number;
 }
 
 const COLORS = [
@@ -42,6 +40,8 @@ export function ParticleCanvas() {
     let particles: Particle[] = [];
     let mouse = { x: -9999, y: -9999 };
     let isVisible = true;
+    let canvasW = 0;
+    let canvasH = 0;
 
     const observer = new IntersectionObserver(
       ([entry]) => { isVisible = entry.isIntersecting; },
@@ -55,6 +55,8 @@ export function ParticleCanvas() {
       if (!c || !context) return;
       const dpr = Math.min(window.devicePixelRatio, 2);
       const rect = c.getBoundingClientRect();
+      canvasW = rect.width;
+      canvasH = rect.height;
       c.width = rect.width * dpr;
       c.height = rect.height * dpr;
       context.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -95,109 +97,115 @@ export function ParticleCanvas() {
     }
 
     function draw() {
-      if (!canvas || !ctx) return;
+      if (!ctx) return;
 
-      if (isVisible) {
-        const rect = canvas.getBoundingClientRect();
-        const w = rect.width;
-        const h = rect.height;
+      if (isVisible && canvasW > 0 && canvasH > 0) {
+        const w = canvasW;
+        const h = canvasH;
 
         ctx.clearRect(0, 0, w, h);
 
-      for (let i = 0; i < particles.length; i++) {
-        const p = particles[i];
+        for (let i = 0; i < particles.length; i++) {
+          const p = particles[i];
 
-        if (!reducedMotion) {
-          p.x += p.vx;
-          p.y += p.vy;
-          p.pulsePhase += p.pulseSpeed;
+          if (!reducedMotion) {
+            p.x += p.vx;
+            p.y += p.vy;
+            p.pulsePhase += p.pulseSpeed;
 
-          if (p.x < 0 || p.x > w) p.vx *= -1;
-          if (p.y < 0 || p.y > h) p.vy *= -1;
+            if (p.x < 0 || p.x > w) p.vx *= -1;
+            if (p.y < 0 || p.y > h) p.vy *= -1;
 
-          const dx = p.x - mouse.x;
-          const dy = p.y - mouse.y;
-          const dist = Math.sqrt(dx * dx + dy * dy);
-          if (dist < 120 && dist > 0) {
-            const force = (120 - dist) / 120;
-            p.vx += (dx / dist) * force * 0.5;
-            p.vy += (dy / dist) * force * 0.5;
+            const dx = p.x - mouse.x;
+            const dy = p.y - mouse.y;
+            const dist = Math.sqrt(dx * dx + dy * dy);
+            if (dist < 120 && dist > 0) {
+              const force = (120 - dist) / 120;
+              p.vx += (dx / dist) * force * 0.5;
+              p.vy += (dy / dist) * force * 0.5;
+            }
+
+            p.vx *= 0.99;
+            p.vy *= 0.99;
           }
 
-          p.vx *= 0.99;
-          p.vy *= 0.99;
-        }
+          // Draw connections
+          for (let j = i + 1; j < particles.length; j++) {
+            const p2 = particles[j];
+            const cdx = p.x - p2.x;
+            const cdy = p.y - p2.y;
+            const cdistSq = cdx * cdx + cdy * cdy;
 
-        // Draw connections
-        for (let j = i + 1; j < particles.length; j++) {
-          const p2 = particles[j];
-          const cdx = p.x - p2.x;
-          const cdy = p.y - p2.y;
-          const cdist = Math.sqrt(cdx * cdx + cdy * cdy);
-
-          if (cdist < 140) {
-            const alpha = (1 - cdist / 140) * 0.12;
-            ctx.beginPath();
-            ctx.strokeStyle = `oklch(0.70 0.20 155 / ${alpha})`;
-            ctx.lineWidth = p.isDataPacket || p2.isDataPacket ? 0.8 : 0.5;
-            ctx.moveTo(p.x, p.y);
-            ctx.lineTo(p2.x, p2.y);
-            ctx.stroke();
+            if (cdistSq < 19600) { // 140^2
+              const cdist = Math.sqrt(cdistSq);
+              const alpha = (1 - cdist / 140) * 0.12;
+              ctx.beginPath();
+              ctx.strokeStyle = `oklch(0.70 0.20 155 / ${alpha})`;
+              ctx.lineWidth = p.isDataPacket || p2.isDataPacket ? 0.8 : 0.5;
+              ctx.moveTo(p.x, p.y);
+              ctx.lineTo(p2.x, p2.y);
+              ctx.stroke();
+            }
           }
-        }
 
-        // Draw particle
-        const pulse = Math.sin(p.pulsePhase) * 0.3 + 0.7;
-        const baseRadius = p.isDataPacket ? p.radius * 1.2 : p.radius;
+          // Draw particle
+          const pulse = Math.sin(p.pulsePhase) * 0.3 + 0.7;
+          const baseRadius = p.isDataPacket ? p.radius * 1.2 : p.radius;
+          const r = baseRadius * pulse;
 
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, baseRadius * pulse, 0, Math.PI * 2);
-        ctx.fillStyle = p.color;
-        ctx.globalAlpha = p.isDataPacket ? 0.9 * pulse : 0.6 * pulse;
-        ctx.fill();
-        ctx.globalAlpha = 1;
-
-        // Glow
-        const glowRadius = baseRadius * pulse * (p.isDataPacket ? 5 : 3);
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, glowRadius, 0, Math.PI * 2);
-        const grad = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, glowRadius);
-        const glowAlpha = p.isDataPacket ? "0.25" : "0.15";
-        grad.addColorStop(0, oklchAlpha(p.color, glowAlpha));
-        grad.addColorStop(1, "transparent");
-        ctx.fillStyle = grad;
-        ctx.fill();
-
-        // Data packet trail
-        if (p.isDataPacket && !reducedMotion) {
-          const trailLength = 8;
-          const trailGrad = ctx.createRadialGradient(
-            p.x - p.vx * trailLength,
-            p.y - p.vy * trailLength,
-            0,
-            p.x,
-            p.y,
-            trailLength
-          );
-          trailGrad.addColorStop(0, "transparent");
-          trailGrad.addColorStop(1, oklchAlpha(p.color, "0.1"));
           ctx.beginPath();
-          ctx.arc(p.x - p.vx * trailLength / 2, p.y - p.vy * trailLength / 2, trailLength, 0, Math.PI * 2);
-          ctx.fillStyle = trailGrad;
+          ctx.arc(p.x, p.y, r, 0, Math.PI * 2);
+          ctx.fillStyle = p.color;
+          ctx.globalAlpha = p.isDataPacket ? 0.9 * pulse : 0.6 * pulse;
           ctx.fill();
+          ctx.globalAlpha = 1;
+
+          // Glow
+          const glowRadius = baseRadius * pulse * (p.isDataPacket ? 5 : 3);
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, glowRadius, 0, Math.PI * 2);
+          const grad = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, glowRadius);
+          const glowAlpha = p.isDataPacket ? "0.25" : "0.15";
+          grad.addColorStop(0, oklchAlpha(p.color, glowAlpha));
+          grad.addColorStop(1, "transparent");
+          ctx.fillStyle = grad;
+          ctx.fill();
+
+          // Data packet trail
+          if (p.isDataPacket && !reducedMotion) {
+            const trailLength = 8;
+            const trailGrad = ctx.createRadialGradient(
+              p.x - p.vx * trailLength,
+              p.y - p.vy * trailLength,
+              0,
+              p.x,
+              p.y,
+              trailLength
+            );
+            trailGrad.addColorStop(0, "transparent");
+            trailGrad.addColorStop(1, oklchAlpha(p.color, "0.1"));
+            ctx.beginPath();
+            ctx.arc(p.x - p.vx * trailLength / 2, p.y - p.vy * trailLength / 2, trailLength, 0, Math.PI * 2);
+            ctx.fillStyle = trailGrad;
+            ctx.fill();
+          }
         }
-      }
       }
 
       animId = requestAnimationFrame(draw);
     }
 
+    let mouseRaf = 0;
     function onMouseMove(e: MouseEvent) {
-      const c = canvas;
-      if (!c) return;
-      const rect = c.getBoundingClientRect();
-      mouse.x = e.clientX - rect.left;
-      mouse.y = e.clientY - rect.top;
+      if (mouseRaf) return;
+      mouseRaf = requestAnimationFrame(() => {
+        const c = canvas;
+        if (!c) { mouseRaf = 0; return; }
+        const rect = c.getBoundingClientRect();
+        mouse.x = e.clientX - rect.left;
+        mouse.y = e.clientY - rect.top;
+        mouseRaf = 0;
+      });
     }
 
     function onMouseLeave() {
@@ -214,6 +222,7 @@ export function ParticleCanvas() {
 
     return () => {
       cancelAnimationFrame(animId);
+      if (mouseRaf) cancelAnimationFrame(mouseRaf);
       observer.disconnect();
       window.removeEventListener("resize", resize);
       canvas.removeEventListener("mousemove", onMouseMove);

@@ -6,8 +6,6 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { Hospital } from "@phosphor-icons/react";
 import { useReducedMotion } from "../hooks/useReducedMotion";
 
-gsap.registerPlugin(ScrollTrigger);
-
 const PARTNERS = [
   "Apollo Hospitals",
   "Fortis Healthcare",
@@ -23,6 +21,7 @@ export function LogoMarquee() {
   const trackRef = useRef<HTMLDivElement>(null);
   const reducedMotion = useReducedMotion();
   const [isPaused, setIsPaused] = useState(false);
+  const tweenRef = useRef<gsap.core.Tween | null>(null);
 
   useEffect(() => {
     if (reducedMotion) return;
@@ -36,13 +35,7 @@ export function LogoMarquee() {
         ease: "none",
         repeat: -1,
       });
-
-      // Pause on hover
-      if (isPaused) {
-        gsap.to(tween, { timeScale: 0, duration: 0.5 });
-      } else {
-        gsap.to(tween, { timeScale: 1, duration: 0.5 });
-      }
+      tweenRef.current = tween;
 
       // Speed up on scroll + velocity skew
       ScrollTrigger.create({
@@ -51,7 +44,7 @@ export function LogoMarquee() {
         end: "bottom top",
         onUpdate: (self) => {
           const velocity = self.getVelocity();
-          const timeScale = isPaused ? 0 : 1 + Math.abs(velocity / 5000);
+          const timeScale = 1 + Math.abs(velocity / 5000);
           const skewX = Math.max(-3, Math.min(3, velocity / 3000));
 
           gsap.to(tween, {
@@ -68,8 +61,18 @@ export function LogoMarquee() {
       });
     }, track);
 
-    return () => ctx.revert();
-  }, [reducedMotion, isPaused]);
+    return () => {
+      tweenRef.current = null;
+      ctx.revert();
+    };
+  }, [reducedMotion]);
+
+  // Toggle pause without recreating the entire gsap context
+  useEffect(() => {
+    const tween = tweenRef.current;
+    if (!tween) return;
+    gsap.to(tween, { timeScale: isPaused ? 0 : 1, duration: 0.5 });
+  }, [isPaused]);
 
   return (
     <section

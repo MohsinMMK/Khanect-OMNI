@@ -280,15 +280,15 @@ export function HeroSection() {
         >
           <div className="flex items-center gap-2 mb-2">
             <div className="size-2.5 rounded-full" style={{ background: "var(--land-primary)" }} />
-            <div className="h-2 w-20 rounded" style={{ background: "oklch(1 0 0 / 8%)" }} />
+            <div className="h-2 w-20 rounded skeleton-bg-light" />
           </div>
-          <div className="space-y-1.5">
+          <div className="flex flex-col gap-1.5">
             {[...Array(3)].map((_, i) => (
               <div key={i} className="flex items-center gap-2">
-                <div className="size-6 rounded-full" style={{ background: "oklch(1 0 0 / 6%)" }} />
-                <div className="flex-1 space-y-1">
-                  <div className="h-2 w-full rounded" style={{ background: "oklch(1 0 0 / 5%)" }} />
-                  <div className="h-1.5 w-2/3 rounded" style={{ background: "oklch(1 0 0 / 3%)" }} />
+                <div className="size-6 rounded-full skeleton-bg-lighter" />
+                <div className="flex-1 flex flex-col gap-1">
+                  <div className="h-2 w-full rounded skeleton-bg" />
+                  <div className="h-1.5 w-2/3 rounded skeleton-bg-subtle" />
                 </div>
               </div>
             ))}
@@ -302,7 +302,7 @@ export function HeroSection() {
           animation="float-ambient 8s ease-in-out infinite 1s"
         >
           <div className="flex items-center justify-between mb-2">
-            <div className="h-2 w-16 rounded" style={{ background: "oklch(1 0 0 / 8%)" }} />
+            <div className="h-2 w-16 rounded skeleton-bg-light" />
             <div className="text-[10px] font-medium" style={{ color: "var(--land-primary)" }}>+24%</div>
           </div>
           <div className="flex items-end gap-1 h-16">
@@ -326,8 +326,8 @@ export function HeroSection() {
           animation="float-ambient 6s ease-in-out infinite 2s"
         >
           <div className="flex items-center justify-between mb-2">
-            <div className="h-2 w-20 rounded" style={{ background: "oklch(1 0 0 / 8%)" }} />
-            <div className="size-4 rounded" style={{ background: "oklch(1 0 0 / 6%)" }} />
+            <div className="h-2 w-20 rounded skeleton-bg-light" />
+            <div className="size-4 rounded skeleton-bg-lighter" />
           </div>
           <div className="grid grid-cols-7 gap-1">
             {[...Array(14)].map((_, i) => (
@@ -355,10 +355,10 @@ export function HeroSection() {
             >
               <div className="size-2 rounded-full" style={{ background: "var(--land-accent-rose)" }} />
             </div>
-            <div className="h-2 w-14 rounded" style={{ background: "oklch(1 0 0 / 8%)" }} />
+            <div className="h-2 w-14 rounded skeleton-bg-light" />
           </div>
-          <div className="h-2 w-full rounded mb-1" style={{ background: "oklch(1 0 0 / 5%)" }} />
-          <div className="h-2 w-3/4 rounded" style={{ background: "oklch(1 0 0 / 4%)" }} />
+          <div className="h-2 w-full rounded mb-1 skeleton-bg" />
+          <div className="h-2 w-3/4 rounded skeleton-bg-faint" />
         </MockupCard>
 
         {/* Card 5: Vitals / Stats */}
@@ -373,13 +373,13 @@ export function HeroSection() {
             >
               <div className="size-2 rounded-full" style={{ background: "var(--land-primary)" }} />
             </div>
-            <div className="h-2 w-12 rounded" style={{ background: "oklch(1 0 0 / 8%)" }} />
+            <div className="h-2 w-12 rounded skeleton-bg-light" />
           </div>
           <div className="flex items-end gap-2">
             <div className="text-lg font-bold" style={{ color: "var(--land-text)" }}>98.6</div>
             <div className="text-[10px] mb-1" style={{ color: "var(--land-text-faint)" }}>°F</div>
           </div>
-          <div className="h-1.5 w-full rounded-full mt-1" style={{ background: "oklch(1 0 0 / 5%)" }}>
+          <div className="h-1.5 w-full rounded-full mt-1 skeleton-bg">
             <div className="h-full w-4/5 rounded-full" style={{ background: "var(--land-primary)" }} />
           </div>
         </MockupCard>
@@ -391,8 +391,7 @@ export function HeroSection() {
         style={{ color: "var(--land-text-faint)" }}
       >
         <span className="text-[10px] uppercase tracking-[0.2em] font-medium">Explore</span>
-        <div className="relative w-px h-8 overflow-hidden"
-          style={{ background: "oklch(1 0 0 / 10%)" }}
+        <div className="relative w-px h-8 overflow-hidden skeleton-bg-strong"
         >
           <div
             className="absolute top-0 left-0 w-full animate-bounce"

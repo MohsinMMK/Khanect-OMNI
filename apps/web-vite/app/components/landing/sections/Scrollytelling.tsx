@@ -2,10 +2,7 @@
 
 import { useRef, useEffect } from "react";
 import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useReducedMotion } from "../hooks/useReducedMotion";
-
-gsap.registerPlugin(ScrollTrigger);
 
 const PHASES = [
   { title: "One platform", subtitle: "Everything connected." },
@@ -156,23 +153,23 @@ export function Scrollytelling() {
           >
             <div className="flex items-center gap-3">
               <div className="size-8 rounded-lg" style={{ background: "var(--land-primary)" }} />
-              <div className="h-3 w-32 rounded" style={{ background: "oklch(1 0 0 / 8%)" }} />
+              <div className="h-3 w-32 rounded skeleton-bg-light" />
             </div>
             <div className="grid grid-cols-3 gap-3 flex-1">
-              <div className="rounded-xl p-3" style={{ background: "oklch(1 0 0 / 5%)" }}>
-                <div className="h-2 w-12 rounded mb-2" style={{ background: "oklch(1 0 0 / 8%)" }} />
+              <div className="rounded-xl p-3 skeleton-bg">
+                <div className="h-2 w-12 rounded mb-2 skeleton-bg-light" />
                 <div className="h-6 w-16 rounded" style={{ background: "var(--land-primary)", opacity: 0.2 }} />
               </div>
-              <div className="rounded-xl p-3" style={{ background: "oklch(1 0 0 / 5%)" }}>
-                <div className="h-2 w-12 rounded mb-2" style={{ background: "oklch(1 0 0 / 8%)" }} />
+              <div className="rounded-xl p-3 skeleton-bg">
+                <div className="h-2 w-12 rounded mb-2 skeleton-bg-light" />
                 <div className="h-6 w-16 rounded" style={{ background: "var(--land-secondary)", opacity: 0.2 }} />
               </div>
-              <div className="rounded-xl p-3" style={{ background: "oklch(1 0 0 / 5%)" }}>
-                <div className="h-2 w-12 rounded mb-2" style={{ background: "oklch(1 0 0 / 8%)" }} />
+              <div className="rounded-xl p-3 skeleton-bg">
+                <div className="h-2 w-12 rounded mb-2 skeleton-bg-light" />
                 <div className="h-6 w-16 rounded" style={{ background: "var(--land-warm)", opacity: 0.2 }} />
               </div>
             </div>
-            <div className="h-24 rounded-xl" style={{ background: "oklch(1 0 0 / 5%)" }} />
+            <div className="h-24 rounded-xl skeleton-bg" />
           </div>
 
           {/* Mockup 2: Split personas */}
@@ -186,9 +183,9 @@ export function Scrollytelling() {
             }}
           >
             {["Admin", "Provider", "Facilities", "Fulfillment"].map((role) => (
-              <div key={role} className="rounded-xl p-3 flex flex-col justify-between" style={{ background: "oklch(1 0 0 / 5%)" }}>
-                <div className="h-2 w-16 rounded" style={{ background: "oklch(1 0 0 / 8%)" }} />
-                <div className="h-2 w-full rounded" style={{ background: "oklch(1 0 0 / 4%)" }} />
+              <div key={role} className="rounded-xl p-3 flex flex-col justify-between skeleton-bg">
+                <div className="h-2 w-16 rounded skeleton-bg-light" />
+                <div className="h-2 w-full rounded skeleton-bg-faint" />
                 <div className="text-[10px] font-medium" style={{ color: "var(--land-text-faint)" }}>{role}</div>
               </div>
             ))}
@@ -215,8 +212,8 @@ export function Scrollytelling() {
                 >
                   {i + 1}
                 </div>
-                <div className="h-2 flex-1 rounded" style={{ background: "oklch(1 0 0 / 5%)" }} />
-                <div className="h-2 w-12 rounded" style={{ background: "oklch(1 0 0 / 8%)" }} />
+                <div className="h-2 flex-1 rounded skeleton-bg" />
+                <div className="h-2 w-12 rounded skeleton-bg-light" />
               </div>
             ))}
           </div>
@@ -233,12 +230,12 @@ export function Scrollytelling() {
           >
             <div className="flex items-center gap-2">
               <div className="size-6 rounded" style={{ background: "var(--land-primary)", opacity: 0.2 }} />
-              <div className="h-3 w-24 rounded" style={{ background: "oklch(1 0 0 / 8%)" }} />
+              <div className="h-3 w-24 rounded skeleton-bg-light" />
             </div>
-            <div className="flex-1 rounded-xl p-4" style={{ background: "oklch(1 0 0 / 5%)" }}>
-              <div className="h-2 w-full rounded mb-2" style={{ background: "oklch(1 0 0 / 4%)" }} />
-              <div className="h-2 w-3/4 rounded mb-2" style={{ background: "oklch(1 0 0 / 4%)" }} />
-              <div className="h-2 w-1/2 rounded" style={{ background: "oklch(1 0 0 / 4%)" }} />
+            <div className="flex-1 rounded-xl p-4 skeleton-bg">
+              <div className="h-2 w-full rounded mb-2 skeleton-bg-faint" />
+              <div className="h-2 w-3/4 rounded mb-2 skeleton-bg-faint" />
+              <div className="h-2 w-1/2 rounded skeleton-bg-faint" />
             </div>
             <div className="grid grid-cols-2 gap-3">
               <div className="h-12 rounded-lg" style={{ background: "var(--land-primary)", opacity: 0.1 }} />

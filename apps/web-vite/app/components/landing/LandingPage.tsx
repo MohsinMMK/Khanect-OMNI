@@ -1,6 +1,10 @@
 "use client";
 
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useLenis } from "./hooks/useLenis";
+
+gsap.registerPlugin(ScrollTrigger);
 import { LandingNav } from "./sections/LandingNav";
 import { HeroSection } from "./sections/HeroSection";
 import { LogoMarquee } from "./sections/LogoMarquee";

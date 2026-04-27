@@ -2,7 +2,6 @@
 
 import { useRef, useEffect } from "react";
 import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
 import {
   Flask,
   Pill,
@@ -13,8 +12,6 @@ import {
 } from "@phosphor-icons/react";
 import { ScrollReveal } from "../effects/ScrollReveal";
 import { useReducedMotion } from "../hooks/useReducedMotion";
-
-gsap.registerPlugin(ScrollTrigger);
 
 const INTEGRATIONS = [
   { icon: Flask, label: "Diagnostics", category: "Lab & Imaging" },

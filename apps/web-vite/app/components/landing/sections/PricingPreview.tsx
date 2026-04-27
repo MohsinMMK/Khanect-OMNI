@@ -117,7 +117,7 @@ export function PricingPreview() {
                   </span>
                 </div>
 
-                <ul className="flex-1 space-y-3 mb-6">
+                <ul className="flex-1 flex flex-col gap-3 mb-6">
                   {tier.features.map((feature) => (
                     <li key={feature} className="flex items-start gap-2.5">
                       <Check

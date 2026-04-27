@@ -2,11 +2,8 @@
 
 import { useRef, useEffect } from "react";
 import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useReducedMotion } from "../hooks/useReducedMotion";
 import { ScrollReveal } from "../effects/ScrollReveal";
-
-gsap.registerPlugin(ScrollTrigger);
 
 const STATS = [
   { value: 5, suffix: "+", label: "Hospitals" },
