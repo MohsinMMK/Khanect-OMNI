@@ -1,3 +1,4 @@
+import { memo } from "react";
 import { StaffCard } from "./StaffCard";
 import type { StaffMember } from "@khanect/data-layer";
 import { Empty, EmptyHeader, EmptyMedia, EmptyTitle, EmptyDescription } from "@khanect/ui";
@@ -11,7 +12,7 @@ interface StaffGridProps {
   onView?: (staff: StaffMember) => void;
 }
 
-export function StaffGrid({ staff, onEdit, onDelete, onEmail, onView }: StaffGridProps) {
+export const StaffGrid = memo(function StaffGrid({ staff, onEdit, onDelete, onEmail, onView }: StaffGridProps) {
   if (staff.length === 0) {
     return (
       <Empty className="min-h-[300px]">
@@ -42,4 +43,4 @@ export function StaffGrid({ staff, onEdit, onDelete, onEmail, onView }: StaffGri
       ))}
     </div>
   );
-}
+});

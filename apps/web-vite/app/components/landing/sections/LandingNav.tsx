@@ -3,7 +3,7 @@
 import { useState, useEffect, useRef } from "react";
 import { Link } from "@tanstack/react-router";
 import { List, X, ArrowRight } from "@phosphor-icons/react";
-import { cn } from "@khanect/ui/lib/utils";
+import { cn } from "@khanect/ui";
 import gsap from "gsap";
 import { useReducedMotion } from "../hooks/useReducedMotion";
 

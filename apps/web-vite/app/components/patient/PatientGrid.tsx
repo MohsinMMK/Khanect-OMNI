@@ -1,3 +1,4 @@
+import { memo } from "react";
 import { PatientCard } from "./PatientCard";
 import type { PatientWithUI } from "./types";
 import { Empty, EmptyHeader, EmptyMedia, EmptyTitle, EmptyDescription } from "@khanect/ui";
@@ -12,7 +13,7 @@ interface PatientGridProps {
   onNavigate?: (patientId: string) => void;
 }
 
-export function PatientGrid({
+export const PatientGrid = memo(function PatientGrid({
   patients,
   onEdit,
   onDelete,
@@ -51,4 +52,4 @@ export function PatientGrid({
       ))}
     </div>
   );
-}
+});

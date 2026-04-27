@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useCallback, memo } from "react";
 import { Button } from "@khanect/ui";
 import { Microphone, MicrophoneSlash, PhoneDisconnect } from "@phosphor-icons/react";
 
@@ -8,14 +8,14 @@ interface CallControlsProps {
   onEndCall: () => void;
 }
 
-export function CallControls({ muted, onMuteToggle, onEndCall }: CallControlsProps) {
+export const CallControls = memo(function CallControls({ muted, onMuteToggle, onEndCall }: CallControlsProps) {
   const [isEnding, setIsEnding] = useState(false);
 
-  const handleEndCall = async () => {
+  const handleEndCall = useCallback(async () => {
     setIsEnding(true);
     await onEndCall();
     setIsEnding(false);
-  };
+  }, [onEndCall]);
 
   return (
     <div className="flex items-center gap-4">
@@ -39,4 +39,4 @@ export function CallControls({ muted, onMuteToggle, onEndCall }: CallControlsPro
       </Button>
     </div>
   );
-}
+});
