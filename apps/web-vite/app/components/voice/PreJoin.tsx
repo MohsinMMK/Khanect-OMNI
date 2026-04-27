@@ -1,3 +1,4 @@
+import { memo } from "react";
 import { PreJoin as LiveKitPreJoin } from "@livekit/components-react";
 import type { LocalUserChoices } from "@livekit/components-react";
 
@@ -6,7 +7,7 @@ interface PreJoinProps {
   onError: (error: Error) => void;
 }
 
-export function PreJoin({ onSubmit, onError }: PreJoinProps) {
+export const PreJoin = memo(function PreJoin({ onSubmit, onError }: PreJoinProps) {
   return (
     <div className="flex flex-col items-center justify-center p-8">
       <h2 className="text-xl font-semibold mb-4">Start Voice Call</h2>
@@ -26,4 +27,4 @@ export function PreJoin({ onSubmit, onError }: PreJoinProps) {
       />
     </div>
   );
-}
+});

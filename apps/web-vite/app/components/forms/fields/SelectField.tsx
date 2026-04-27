@@ -1,3 +1,4 @@
+import { memo } from "react";
 import { useFieldContext } from "../form-hook";
 import { Field, FieldLabel, FieldError } from "../field";
 import {
@@ -14,7 +15,7 @@ interface Props {
   placeholder?: string;
 }
 
-export function SelectField({ label, options, placeholder }: Props) {
+export const SelectField = memo(function SelectField({ label, options, placeholder }: Props) {
   const field = useFieldContext<string>();
   const isInvalid = field.state.meta.isTouched && field.state.meta.errors.length > 0;
 
@@ -23,7 +24,7 @@ export function SelectField({ label, options, placeholder }: Props) {
       <FieldLabel>{label}</FieldLabel>
       <Select
         value={field.state.value}
-        onValueChange={(value) => value && field.handleChange(value)}
+        onValueChange={(value) => field.handleChange(value ?? "")}
       >
         <SelectTrigger aria-invalid={isInvalid} onBlur={field.handleBlur} className="w-full">
           <SelectValue placeholder={placeholder} />
@@ -41,4 +42,4 @@ export function SelectField({ label, options, placeholder }: Props) {
       )}
     </Field>
   );
-}
+});
