@@ -13,7 +13,7 @@ export function CTABand() {
           className="relative mx-auto max-w-5xl overflow-hidden rounded-3xl px-8 py-20 text-center"
           style={{
             background: "var(--land-surface)",
-            border: "1px solid oklch(1 0 0 / 8%)",
+            border: "1px solid var(--land-border)",
           }}
         >
           {/* Animated gradient orbs */}
@@ -50,7 +50,7 @@ export function CTABand() {
               Start your free trial today — no credit card required.
             </p>
             <MagneticButton
-              className="inline-flex items-center gap-2 rounded-xl px-8 py-4 text-sm font-semibold bg-[oklch(0.97_0.005_90)] text-[oklch(0.06_0.01_230)] hover:opacity-90 transition-opacity duration-200"
+              className="inline-flex items-center gap-2 rounded-xl px-8 py-4 text-sm font-semibold bg-[var(--land-text)] text-[var(--land-bg)] hover:opacity-90 transition-opacity duration-200"
               strength={0.2}
             >
               <Link to="/login" className="flex items-center gap-2">

@@ -483,6 +483,27 @@
 .skeleton-bg-strong { background: oklch(1 0 0 / 10%); }
 .skeleton-text-faint { color: oklch(0.72 0.012 220); }
 
+/* Landing semantic border utilities */
+.land-border { border-color: oklch(1 0 0 / 8%); }
+.land-border-subtle { border-color: oklch(1 0 0 / 6%); }
+.land-border-strong { border-color: oklch(1 0 0 / 10%); }
+
+/* Landing semantic text utilities */
+.land-text-soft { color: oklch(0.85 0.01 220); }
+.land-text-bright { color: oklch(0.97 0.005 90); }
+
+/* Landing primary with alpha (matches --land-primary: oklch(0.70 0.20 155)) */
+.land-primary-15 { background: oklch(0.70 0.20 155 / 15%); }
+.land-primary-20 { background: oklch(0.70 0.20 155 / 20%); }
+.land-primary-25 { border-color: oklch(0.70 0.20 155 / 25%); }
+.land-primary-30 { border-color: oklch(0.70 0.20 155 / 30%); }
+.land-primary-40 { color: oklch(0.70 0.20 155 / 40%); }
+
+/* Landing surface utilities */
+.land-surface-95 { background: oklch(0.09 0.01 225 / 95%); }
+.land-surface-80 { background: oklch(0.08 0.008 225 / 80%); }
+.land-surface-70 { background: oklch(0.08 0.008 225 / 70%); }
+
 /* Landing utility classes */
 .land-glow-pulse {
   animation: glow-pulse 4s ease-in-out infinite;

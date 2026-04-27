@@ -11,13 +11,13 @@ const FOOTER_LINKS = {
 
 export function Footer() {
   return (
-    <footer className="border-t px-[clamp(1rem,4vw,3rem)] pt-16 pb-8" style={{ borderColor: "oklch(1 0 0 / 6%)", background: "var(--land-bg)" }}>
+    <footer className="border-t land-border-subtle px-[clamp(1rem,4vw,3rem)] pt-16 pb-8" style={{ background: "var(--land-bg)" }}>
       <div className="mx-auto max-w-6xl">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-12 mb-16">
           {/* Brand column */}
           <div className="lg:col-span-2">
             <Link to="/" className="flex items-center gap-2.5 mb-4">
-              <div className="flex size-7 items-center justify-center rounded-md text-xs font-bold select-none bg-[oklch(0.72_0.18_165)] text-[oklch(0.06_0.01_230)]">
+              <div className="flex size-7 items-center justify-center rounded-md text-xs font-bold select-none bg-[var(--land-primary)] text-[var(--land-bg)]">
                 K
               </div>
               <span className="text-sm font-semibold" style={{ color: "var(--land-text)" }}>
@@ -33,11 +33,11 @@ export function Footer() {
               <input
                 type="email"
                 placeholder="Enter your email"
-                className="flex-1 rounded-lg border bg-transparent px-3 py-2 text-sm outline-none focus:ring-1 focus:ring-[oklch(0.72_0.18_165)] transition-all placeholder:text-[oklch(0.4_0.01_220)]"
-                style={{ borderColor: "oklch(1 0 0 / 10%)", color: "var(--land-text)" }}
+                className="flex-1 rounded-lg border land-border-strong bg-transparent px-3 py-2 text-sm outline-none focus:ring-1 focus:ring-[var(--land-primary)] transition-all placeholder:text-[var(--land-text-faint)]"
+                style={{ color: "var(--land-text)" }}
               />
               <button
-                className="flex items-center justify-center size-9 rounded-lg bg-[oklch(0.72_0.18_165)] text-[oklch(0.06_0.01_230)] hover:opacity-90 transition-opacity"
+                className="flex items-center justify-center size-9 rounded-lg bg-[var(--land-primary)] text-[var(--land-bg)] hover:opacity-90 transition-opacity"
                 aria-label="Subscribe"
               >
                 <ArrowRight className="size-4" />
@@ -56,7 +56,7 @@ export function Footer() {
                   <li key={link}>
                     <a
                       href="#"
-                      className="text-sm transition-colors duration-200 hover:text-[oklch(0.97_0.005_90)]"
+                      className="text-sm transition-colors duration-200 hover:text-[var(--land-text)]"
                       style={{ color: "var(--land-text-faint)" }}
                     >
                       {link}
@@ -70,8 +70,7 @@ export function Footer() {
 
         {/* Bottom bar */}
         <div
-          className="flex flex-col sm:flex-row items-center justify-between gap-3 pt-8 border-t"
-          style={{ borderColor: "oklch(1 0 0 / 6%)" }}
+          className="flex flex-col sm:flex-row items-center justify-between gap-3 pt-8 border-t land-border-subtle"
         >
           <p className="text-xs" style={{ color: "var(--land-text-faint)" }}>
             © 2025 Khanect Health. All rights reserved.

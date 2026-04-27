@@ -79,23 +79,22 @@ export function Testimonials() {
                     <div
                       className="rounded-2xl border p-8"
                       style={{
-                        background: isActive ? "oklch(0.09 0.01 225 / 95%)" : "oklch(0.08 0.008 225 / 80%)",
-                        borderColor: isActive ? "oklch(0.72 0.18 165 / 25%)" : "oklch(1 0 0 / 6%)",
+                        background: isActive ? "var(--land-surface-elevated)" : "var(--land-surface)",
+                        borderColor: isActive ? "var(--land-border-glow)" : "var(--land-border)",
                         borderLeftWidth: "3px",
                         borderLeftColor: "var(--land-primary)",
                       }}
                     >
-                      <Quotes className="size-8 mb-4" style={{ color: "oklch(0.72 0.18 165 / 40%)" }} weight="fill" />
+                      <Quotes className="size-8 mb-4 land-primary-40" weight="fill" />
                       <p
-                        className="text-base leading-relaxed mb-6"
-                        style={{ color: "oklch(0.85 0.01 220)" }}
+                        className="text-base leading-relaxed mb-6 land-text-soft"
                       >
                         {t.quote}
                       </p>
                       <div className="flex items-center gap-3">
                         <div
-                          className="size-10 rounded-full flex items-center justify-center text-sm font-bold"
-                          style={{ background: "oklch(0.72 0.18 165 / 15%)", color: "var(--land-primary)" }}
+                          className="size-10 rounded-full flex items-center justify-center text-sm font-bold land-primary-15"
+                          style={{ color: "var(--land-primary)" }}
                         >
                           {t.name.split(" ").map((n) => n[0]).join("")}
                         </div>
@@ -121,8 +120,7 @@ export function Testimonials() {
             <div className="flex items-center justify-center gap-4 mt-8">
               <button
                 onClick={prev}
-                className="flex size-10 items-center justify-center rounded-full border transition-colors duration-200 hover:bg-white/5"
-                style={{ borderColor: "oklch(1 0 0 / 10%)", color: "oklch(0.72 0.012 220)" }}
+                className="flex size-10 items-center justify-center rounded-full border land-border-strong skeleton-text-faint transition-colors duration-200 hover:bg-white/5"
                 aria-label="Previous testimonial"
               >
                 <CaretLeft className="size-4" />
@@ -135,7 +133,7 @@ export function Testimonials() {
                     onClick={() => setActive(i)}
                     className="size-2 rounded-full transition-all duration-300"
                     style={{
-                      background: i === active ? "var(--land-primary)" : "oklch(1 0 0 / 15%)",
+                      background: i === active ? "var(--land-primary)" : "var(--land-border)",
                       width: i === active ? "1.5rem" : "0.5rem",
                     }}
                     aria-label={`Go to testimonial ${i + 1}`}
@@ -145,8 +143,7 @@ export function Testimonials() {
 
               <button
                 onClick={next}
-                className="flex size-10 items-center justify-center rounded-full border transition-colors duration-200 hover:bg-white/5"
-                style={{ borderColor: "oklch(1 0 0 / 10%)", color: "oklch(0.72 0.012 220)" }}
+                className="flex size-10 items-center justify-center rounded-full border land-border-strong skeleton-text-faint transition-colors duration-200 hover:bg-white/5"
                 aria-label="Next testimonial"
               >
                 <CaretRight className="size-4" />

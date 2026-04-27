@@ -206,7 +206,7 @@ export function Scrollytelling() {
                 <div
                   className="size-6 rounded-full flex items-center justify-center text-[10px] font-bold"
                   style={{
-                    background: i < 3 ? "oklch(0.70 0.20 155 / 20%)" : "oklch(1 0 0 / 8%)",
+                    background: i < 3 ? "var(--land-primary)" : "var(--land-border)",
                     color: i < 3 ? "var(--land-primary)" : "var(--land-text-faint)",
                   }}
                 >

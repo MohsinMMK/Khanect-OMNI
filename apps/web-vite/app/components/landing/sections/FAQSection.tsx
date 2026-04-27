@@ -75,8 +75,7 @@ export function FAQSection() {
                 <AccordionItem
                   key={i}
                   value={`item-${i}`}
-                  className="border-b"
-                  style={{ borderColor: "oklch(1 0 0 / 8%)" }}
+                  className="border-b land-border"
                 >
                   <AccordionTrigger
                     className="py-5 text-left text-sm font-semibold hover:no-underline transition-colors"

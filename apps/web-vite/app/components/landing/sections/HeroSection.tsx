@@ -312,7 +312,7 @@ export function HeroSection() {
                 className="flex-1 rounded-t"
                 style={{
                   height: `${h}%`,
-                  background: i === 5 ? "var(--land-primary)" : "oklch(1 0 0 / 6%)",
+                  background: i === 5 ? "var(--land-primary)" : "var(--land-border)",
                 }}
               />
             ))}
@@ -335,7 +335,7 @@ export function HeroSection() {
                 key={i}
                 className="aspect-square rounded"
                 style={{
-                  background: i === 8 ? "var(--land-primary)" : "oklch(1 0 0 / 5%)",
+                  background: i === 8 ? "var(--land-primary)" : "var(--land-border)",
                   opacity: i > 10 ? 0.5 : 1,
                 }}
               />

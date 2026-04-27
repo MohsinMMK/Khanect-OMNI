@@ -35,8 +35,8 @@ export function DashboardPreview() {
           >
             {/* Browser chrome */}
             <div
-              className="flex items-center gap-2 px-4 py-3 border-b"
-              style={{ borderColor: "var(--land-border)", background: "oklch(1 0 0 / 3%)" }}
+              className="flex items-center gap-2 px-4 py-3 border-b skeleton-bg-subtle"
+              style={{ borderColor: "var(--land-border)" }}
             >
               <div className="flex gap-1.5">
                 <div className="size-3 rounded-full" style={{ background: "oklch(0.70 0.15 30)" }} />
@@ -64,7 +64,7 @@ export function DashboardPreview() {
                     key={i}
                     className="aspect-square rounded-lg"
                     style={{
-                      background: i === 0 ? "var(--land-primary)" : "oklch(1 0 0 / 5%)",
+                      background: i === 0 ? "var(--land-primary)" : "var(--land-border)",
                       opacity: i === 0 ? 0.3 : 1,
                     }}
                   />
@@ -107,7 +107,7 @@ export function DashboardPreview() {
                         className="flex-1 rounded-t"
                         style={{
                           height: `${h}%`,
-                          background: i === 7 ? "var(--land-primary)" : "oklch(1 0 0 / 6%)",
+                          background: i === 7 ? "var(--land-primary)" : "var(--land-border)",
                           opacity: i === 7 ? 0.5 : 1,
                         }}
                       />

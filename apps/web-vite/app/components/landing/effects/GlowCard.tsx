@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, type ReactNode, type MouseEvent } from "react";
-import { cn } from "@khanect/ui/lib/utils";
+import { cn } from "@khanect/ui";
 import { oklchAlpha } from "../lib/color";
 
 interface GlowCardProps {
