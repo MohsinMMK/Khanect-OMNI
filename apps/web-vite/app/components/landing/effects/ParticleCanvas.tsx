@@ -209,6 +209,10 @@ export function ParticleCanvas() {
     }
 
     function onMouseLeave() {
+      if (mouseRaf) {
+        cancelAnimationFrame(mouseRaf);
+        mouseRaf = 0;
+      }
       mouse.x = -9999;
       mouse.y = -9999;
     }

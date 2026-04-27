@@ -21,7 +21,12 @@ export function LogoMarquee() {
   const trackRef = useRef<HTMLDivElement>(null);
   const reducedMotion = useReducedMotion();
   const [isPaused, setIsPaused] = useState(false);
+  const isPausedRef = useRef(isPaused);
   const tweenRef = useRef<gsap.core.Tween | null>(null);
+
+  useEffect(() => {
+    isPausedRef.current = isPaused;
+  }, [isPaused]);
 
   useEffect(() => {
     if (reducedMotion) return;
@@ -36,6 +41,7 @@ export function LogoMarquee() {
         repeat: -1,
       });
       tweenRef.current = tween;
+      if (isPaused) gsap.set(tween, { timeScale: 0 });
 
       // Speed up on scroll + velocity skew
       ScrollTrigger.create({
@@ -43,6 +49,7 @@ export function LogoMarquee() {
         start: "top bottom",
         end: "bottom top",
         onUpdate: (self) => {
+          if (isPausedRef.current) return;
           const velocity = self.getVelocity();
           const timeScale = 1 + Math.abs(velocity / 5000);
           const skewX = Math.max(-3, Math.min(3, velocity / 3000));
@@ -56,6 +63,7 @@ export function LogoMarquee() {
             skewX,
             duration: 0.3,
             ease: "power2.out",
+            overwrite: true,
           });
         },
       });

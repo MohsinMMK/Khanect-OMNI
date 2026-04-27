@@ -33,6 +33,7 @@ export function Footer() {
               <input
                 type="email"
                 placeholder="Enter your email"
+                aria-label="Email for newsletter"
                 className="flex-1 rounded-lg border land-border-strong bg-transparent px-3 py-2 text-sm outline-none focus:ring-1 focus:ring-[var(--land-primary)] transition-all placeholder:text-[var(--land-text-faint)]"
                 style={{ color: "var(--land-text)" }}
               />

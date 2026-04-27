@@ -13,8 +13,11 @@ export const CallControls = memo(function CallControls({ muted, onMuteToggle, on
 
   const handleEndCall = useCallback(async () => {
     setIsEnding(true);
-    await onEndCall();
-    setIsEnding(false);
+    try {
+      await onEndCall();
+    } finally {
+      setIsEnding(false);
+    }
   }, [onEndCall]);
 
   return (
