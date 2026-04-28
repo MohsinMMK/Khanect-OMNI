@@ -184,7 +184,7 @@ A separate, cost-controlled demo environment exists for proving-ground testing:
 
 **This demo is NOT part of Phase 20 completion criteria.** The production deliverable is the DOKS-backed compliant path described above.
 
-See `docs/operations/voice/livekit-production-runbook.md` for detailed demo environment rules.
+See `docs/30-runbooks/voice.md` for detailed demo environment rules.
 
 ## Troubleshooting
 
@@ -225,4 +225,4 @@ helm uninstall livekit -n voice
 
 - [LiveKit Self-Hosting Docs](https://docs.livekit.io/transport/self-hosting/)
 - [LiveKit Kubernetes Deployment](https://docs.livekit.io/transport/self-hosting/kubernetes/)
-- [LiveKit Production Runbook](../../docs/operations/voice/livekit-production-runbook.md)
+- [LiveKit Production Runbook](../../docs/30-runbooks/voice.md)

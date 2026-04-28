@@ -1,7 +1,7 @@
 # AGENTS.md - Khanect Omni Health
 
 > **Agent Instructions** — This file auto-loads at conversation start.  
-> **Architecture & ops:** See `CLAUDE.md` | **Deep Dive:** `.planning/codebase/` | **UI:** `docs/reference/`
+> **Architecture & ops:** See `CLAUDE.md` | **Deep Dive:** `.planning/codebase/` | **UI:** `docs/20-design/`
 
 ---
 
@@ -62,23 +62,10 @@ cd apps/web-vite && pnpm run analyze  # bundle viz
 ### Documentation
 | Path | Purpose |
 |------|---------|
+| `docs/README.md` | **Documentation hub** — start here for all docs |
 | `CLAUDE.md` | Architecture & operating guide |
 | `AGENTS.md` | Agent instructions, skills, design system, current state |
 | `.planning/codebase/` | Deep docs (STACK, ARCHITECTURE, STRUCTURE, CONVENTIONS, TESTING, CONCERNS, INTEGRATIONS) |
-| `docs/reference/` | UI/design system, tokens, patterns, screen specs |
-| `docs/architecture/agents/` | AI agent architecture |
-| `docs/auth/` | Authentication flows, server functions, troubleshooting |
-| `docs/security/` | Security, OpenFGA, secret management, tenant isolation |
-| `docs/operations/` | Operational runbooks (ABDM, voice/LiveKit, mobile) |
-| `docs/api/` | Backend API endpoints and service structure |
-| `docs/database/` | Schema, RLS policies, multi-tenant data isolation |
-| `docs/mobile/` | Mobile app architecture and patterns |
-| `docs/onboarding/` | New developer setup |
-| `docs/plans/` | Implementation plans and scoped follow-up work |
-| `docs/testing/` | Enterprise test upgrade plans |
-| `docs/troubleshooting/` | Consolidated debugging guides |
-| `docs/archive/` | Historical documentation |
-| `docs/compliance/` | ABDM milestones, compliance documentation |
 
 ---
 
@@ -115,7 +102,7 @@ Key skill categories:
 - **Padding:** 16px (`p-4`) — enforced by layout components
 - **Spacing:** Use `gap-*` NOT `space-y-*` or `space-x-*`
 - **Sidebar:** 200px expanded / 64px collapsed
-- **RightSidebar:** 384px (`w-96`)
+- **RightSidebar:** 480px (`w-[480px]` drawer panel) / 48px (`w-12` collapsed rail)
 
 ### Components
 ```tsx
@@ -329,31 +316,18 @@ GSD START. Use this repo's local .claude GSD files plus the upstream GSD repo as
 
 | Need | Go To |
 |------|-------|
-| Architecture deep dive | `.planning/codebase/ARCHITECTURE.md` |
-| File structure | `.planning/codebase/STRUCTURE.md` |
-| Coding standards | `.planning/codebase/CONVENTIONS.md` |
-| Testing patterns | `.planning/codebase/TESTING.md` |
-| Known issues & tech debt | `.planning/codebase/CONCERNS.md` |
-| External integrations | `.planning/codebase/INTEGRATIONS.md` |
-| Tech stack | `.planning/codebase/STACK.md` |
-| UI tokens | `docs/reference/INDEX.md` |
-| Screen specs | `docs/reference/screen-specs/` |
-| shadcn compliance | `docs/reference/10-shadcn-compliance.md` |
-| Accessibility | `docs/reference/accessibility/` |
-| Auth architecture | `docs/auth/architecture.md` |
-| Security guides | `docs/security/` |
-| Agent architecture | `docs/architecture/agents/` |
-| Voice operations | `docs/operations/voice/` |
-| ABDM operations | `docs/operations/abdm/` |
-| API endpoints | `docs/api/` |
-| Database schema | `docs/database/` |
-| Mobile architecture | `docs/mobile/` |
-| Onboarding | `docs/onboarding/` |
-| Implementation plans | `docs/plans/` |
-| Testing plans | `docs/testing/` |
-| Troubleshooting | `docs/troubleshooting/` |
-| Historical docs | `docs/archive/` |
-| Compliance | `docs/compliance/` |
+| Architecture deep dive | See `CLAUDE.md` |
+| UI / design system / screen specs | `docs/20-design/index.md` |
+| Auth, security & OpenFGA | `docs/10-system/auth-and-security.md` |
+| System & agent architecture | `docs/10-system/architecture.md` |
+| API endpoints | `docs/10-system/api.md` |
+| Database schema / RLS | `docs/10-system/database.md` |
+| Voice / ABDM / deployment ops | `docs/30-runbooks/voice.md` |
+| Troubleshooting | `docs/30-runbooks/troubleshooting.md` |
+| Mobile architecture | `docs/20-design/mobile.md` |
+| Onboarding | `docs/00-start/onboarding.md` |
+| Implementation plans | `docs/40-plans/README.md` |
+| Historical docs | `docs/_archive/README.md` |
 
 ---
 

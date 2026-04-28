@@ -162,7 +162,7 @@ All patient data is hosted in India (DigitalOcean BLR1 region) to comply with th
 | **Authentication** | Supabase Auth JWT (ECDSA) | `services/backend/auth/verifier.go`, `services/backend/security/jwt/validator.go` |
 | **Cross-Origin Auth** | JWT Interceptor + Bearer header | `apps/web-vite/app/lib/server-fns/middleware/jwt-interceptor.ts` |
 | **Session Replay Protection** | Redis-backed JTI cache | `services/backend/security/jwt/replay.go` |
-| **Tenant Isolation** | RLS policies + app-level enforcement | `supabase/migrations/004_rls_policies.sql`, `docs/security/tenant-isolation.md` |
+| **Tenant Isolation** | RLS policies + app-level enforcement | `supabase/migrations/004_rls_policies.sql`, `docs/10-system/auth-and-security.md` |
 | **Authorization** | OpenFGA relation model (24 types) | `config/openfga/authorization-model.fga`, `apps/web-vite/app/lib/auth/check.ts` |
 | **Canary Enforcement** | Per-tenant enforce override | `OPENFGA_ENFORCE_CANARY_TENANTS` env var |
 | **Rate Limiting** | Redis sliding window + fallback | Backend tRPC rate limiting, auth circuit breaker |

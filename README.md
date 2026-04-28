@@ -14,7 +14,7 @@ Core platform characteristics:
 - Multi-tenant isolation enforced at the hospital level
 - Web and mobile clients share domain models and validation where practical
 - App traffic goes through tRPC, while AI and voice integrations use `/api/ai/*`
-- UI and design-system guidance lives under `docs/reference/`
+- UI and design-system guidance lives under `docs/20-design/`
 
 ## Applications And Services
 
@@ -93,19 +93,19 @@ Verification notes:
 - `web`, `mobile-patient`, and `mobile-staff` are expected to pass cleanly
 - shared script tests under `packages/shared/src/` are expected to pass cleanly
 - `pnpm run preflight:release` is the repo-owned readiness check for OpenFGA and mobile submission blockers
-- OpenFGA enforce rollout procedure is documented in `docs/security/openfga-shadow-smoke-checklist.md` and `config/openfga/lifecycle.json`
+- OpenFGA enforce rollout procedure is documented in `docs/10-system/auth-and-security.md` and `config/openfga/lifecycle.json`
 
 ## Documentation Map
 
 | Path | Use It For |
 | --- | --- |
 | [`CLAUDE.md`](./CLAUDE.md) | Project operating guide: architecture, commands, conventions, constraints |
-| [`docs/reference/README.md`](./docs/reference/README.md) | UI and design-system entry point |
-| [`docs/auth/`](./docs/auth/) | Authentication architecture and operational docs |
-| [`docs/security/`](./docs/security/) | Security implementation notes |
-| [`docs/architecture/`](./docs/architecture/) | AI agent architecture and system design |
-| [`docs/reference/README.md`](./docs/reference/README.md) | UI reference and screen specifications |
-| [`docs/README.md`](./docs/README.md) | Documentation index for the `docs/` tree |
+| [`docs/README.md`](./docs/README.md) | Documentation hub and quick links |
+| [`docs/00-start/onboarding.md`](./docs/00-start/onboarding.md) | New developer onboarding |
+| [`docs/10-system/`](./docs/10-system/) | Architecture, auth/security, API, database |
+| [`docs/20-design/`](./docs/20-design/) | Design system, screen specs, components, patterns |
+| [`docs/30-runbooks/`](./docs/30-runbooks/) | Operations: voice, ABDM, deployment, troubleshooting |
+| [`docs/40-plans/README.md`](./docs/40-plans/README.md) | Implementation plans and scoped follow-up work |
 
 ## Repository Structure
 

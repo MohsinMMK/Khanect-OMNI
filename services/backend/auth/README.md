@@ -521,7 +521,7 @@ Typical results:
 
 ## Support
 
-- **Documentation**: [docs/auth/](../../../docs/auth/)
+- **Documentation**: [docs/10-system/auth-and-security.md](../../../docs/10-system/auth-and-security.md)
 - **Issues**: GitHub Issues
 - **Security**: security@khanect.health
 

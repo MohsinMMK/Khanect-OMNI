@@ -225,43 +225,22 @@ cd apps/web-vite && pnpm run analyze   # bundle viz
 | Known issues & tech debt | `.planning/codebase/CONCERNS.md` |
 | External integrations | `.planning/codebase/INTEGRATIONS.md` |
 
-### Operations & Runbooks
-| Need | Go To |
-|------|-------|
-| LiveKit production runbook | `docs/operations/voice/livekit-production-runbook.md` |
-| LiveKit observability checklist | `docs/operations/voice/livekit-observability-checklist.md` |
-| Voice pilot rollout | `docs/operations/voice/phase-20-pilot-rollout.md` |
-| ABDM callback smoke tests | `docs/operations/abdm/` |
-| Mobile store submission | `docs/operations/mobile-store-submission.md` |
+### Documentation Hub
+All docs live under `docs/` with a flat numbered structure. See **`docs/README.md`** for the full map. Quick links:
 
-### Security & Auth
 | Need | Go To |
 |------|-------|
-| Auth architecture | `docs/auth/architecture.md` |
-| OpenFGA preflight / rollout | `docs/security/openfga-coverage-preflight.md` |
-| OpenFGA shadow smoke checklist | `docs/security/openfga-shadow-smoke-checklist.md` |
-| Secret management | `docs/security/SECRET-MANAGEMENT.md` |
-| Tenant isolation | `docs/security/tenant-isolation.md` |
-
-### UI / Frontend Reference
-| Need | Go To |
-|------|-------|
-| Design system quick reference | `docs/reference/08-design-system-quick-reference.md` |
-| shadcn compliance | `docs/reference/10-shadcn-compliance.md` |
-| Screen specs (all personas) | `docs/reference/screen-specs/` |
-| Data-layer patterns | `docs/reference/data-layer/` |
-| Server function patterns | `docs/reference/server-functions/` |
-| Frontend patterns | `docs/reference/frontend-patterns/` |
-
-### Other
-| Need | Go To |
-|------|-------|
-| API endpoints | `docs/api/` |
-| Database schema | `docs/database/schema.md` |
-| Mobile architecture | `docs/mobile/` |
-| New developer onboarding | `docs/onboarding/` |
-| Troubleshooting | `docs/troubleshooting/` |
-| Historical docs | `docs/archive/` |
+| Design system / screen specs | `docs/20-design/index.md` |
+| Auth, security & OpenFGA | `docs/10-system/auth-and-security.md` |
+| System & agent architecture | `docs/10-system/architecture.md` |
+| API endpoints | `docs/10-system/api.md` |
+| Database schema / RLS | `docs/10-system/database.md` |
+| Voice / ABDM / deployment ops | `docs/30-runbooks/voice.md` |
+| Troubleshooting | `docs/30-runbooks/troubleshooting.md` |
+| Mobile architecture | `docs/20-design/mobile.md` |
+| Onboarding | `docs/00-start/onboarding.md` |
+| Implementation plans | `docs/40-plans/README.md` |
+| Historical docs | `docs/_archive/README.md` |
 
 For the canonical agent instructions (skills, GSD workflow, design system), see **`AGENTS.md`**.
 

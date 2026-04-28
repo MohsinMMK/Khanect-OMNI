@@ -111,8 +111,8 @@ D:\Khanect OMNI\
 | `infra/terraform/` | Infrastructure as Code | `main.tf`, `doks.tf`, `database.tf`, `redis.tf`, `spaces.tf` |
 | `infra/docker/` | Container build artifacts | `web-vite.Dockerfile`, `web-vite-start.mjs` |
 | `infra/livekit/` | Voice infrastructure configs | `values.production.yaml`, `ingress.production.yaml`, `service.turn.yaml` |
-| `docs/architecture/` | Architecture documentation | `agents/`, `patterns/` |
-| `docs/reference/` | UI/UX reference | `screen-specs/`, `components/`, `data-layer/`, `server-functions/`, `frontend-patterns/` |
+| `docs/10-system/` | Architecture, auth/security, API, database | `architecture.md`, `auth-and-security.md`, `api.md`, `database.md` |
+| `docs/20-design/` | UI/UX reference | `index.md`, `screen-*.md`, `components.md`, `patterns.md`, `accessibility.md`, `mobile.md` |
 | `scripts/` | Automation and verification | `openfga/`, `abdm/`, `preflight-release-readiness.mjs`, `test-backend.sh` |
 | `tests/` | Root-level tests | `integration/`, `*.test.ts` |
 
@@ -261,5 +261,5 @@ D:\Khanect OMNI\
 
 - Exact total line counts for large Go files (`reports/service.go`, `rbac/permissions.go`, `abdm/repository.go`) were not independently verified.
 - The full set of Encore-generated `encore.gen.go` files across all 21 backend packages was assumed but not enumerated individually.
-- Some `docs/` subdirectories (e.g., `docs/api/`, `docs/plans/`, `docs/archive/`) may contain additional files not captured in the glob sweep.
+- Some `docs/` subdirectories (e.g., `docs/40-plans/`, `docs/_archive/`) may contain additional files not captured in the glob sweep.
 - Root-level `vite.config.ts` purpose is unclear; it may be a legacy file or used by root tooling.
