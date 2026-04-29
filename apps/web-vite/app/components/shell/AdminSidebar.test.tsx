@@ -74,6 +74,40 @@ vi.mock("@khanect/ui", () => ({
   SidebarRail: () => <div data-testid="sidebar-rail" />,
   SidebarSeparator: () => <div data-testid="sidebar-separator" />,
   SidebarTrigger: () => <button data-testid="sidebar-trigger" />,
+  SidebarMenuSub: ({ children }: { children: React.ReactNode }) => (
+    <ul data-testid="sidebar-menu-sub">{children}</ul>
+  ),
+  SidebarMenuSubButton: ({
+    children,
+    isActive,
+    render,
+  }: {
+    children: React.ReactNode;
+    isActive?: boolean;
+    render?: React.ReactElement;
+  }) => {
+    const content = render ? React.cloneElement(render, {}, children) : children;
+    return (
+      <button data-active={isActive ? "true" : "false"} data-testid="sidebar-menu-sub-button">
+        {content}
+      </button>
+    );
+  },
+  SidebarMenuSubItem: ({ children }: { children: React.ReactNode }) => (
+    <li data-testid="sidebar-menu-sub-item">{children}</li>
+  ),
+  SidebarMenuBadge: ({ children }: { children: React.ReactNode }) => (
+    <span data-testid="sidebar-menu-badge">{children}</span>
+  ),
+  Collapsible: ({ children }: { children: React.ReactNode }) => (
+    <div data-testid="collapsible">{children}</div>
+  ),
+  CollapsibleTrigger: ({ render }: { render: React.ReactElement }) => (
+    <div data-testid="collapsible-trigger">{render}</div>
+  ),
+  CollapsibleContent: ({ children }: { children: React.ReactNode }) => (
+    <div data-testid="collapsible-content">{children}</div>
+  ),
   useSidebar: () => ({ state: "expanded" }),
   CommandDialog: ({ children }: { children: React.ReactNode }) => (
     <div data-testid="command-dialog">{children}</div>
@@ -168,10 +202,41 @@ describe("AdminSidebar", () => {
     const sidebarContent = screen.getByTestId("sidebar-content");
     adminSidebarConfig.groups.forEach((group) => {
       group.items.forEach((item) => {
-        // Some labels (e.g., "Compliance") appear as both a group label and an item label
-        expect(within(sidebarContent).getAllByText(item.label).length).toBeGreaterThanOrEqual(1);
+        if ("type" in item && item.type === "dropdown") {
+          // Dropdown parent label
+          expect(within(sidebarContent).getAllByText(item.label).length).toBeGreaterThanOrEqual(1);
+          // Sub-items
+          item.items.forEach((sub) => {
+            expect(within(sidebarContent).getAllByText(sub.label).length).toBeGreaterThanOrEqual(1);
+          });
+        } else {
+          // Flat item label
+          expect(within(sidebarContent).getAllByText(item.label).length).toBeGreaterThanOrEqual(1);
+        }
       });
     });
+  });
+
+  it("renders dropdown groups with collapsible structure", () => {
+    render(<AdminSidebar />);
+
+    const collapsibles = screen.getAllByTestId("collapsible");
+    // Admin has 3 dropdown groups: Engagement, Compliance, AI & Tools
+    expect(collapsibles.length).toBe(3);
+
+    // Each dropdown should have a trigger and content
+    collapsibles.forEach((collapsible) => {
+      expect(within(collapsible).getByTestId("collapsible-trigger")).toBeInTheDocument();
+      expect(within(collapsible).getByTestId("collapsible-content")).toBeInTheDocument();
+    });
+  });
+
+  it("renders sub-items inside dropdowns", () => {
+    render(<AdminSidebar />);
+
+    const subItems = screen.getAllByTestId("sidebar-menu-sub-item");
+    // Engagement(4) + Compliance(4) + AI & Tools(4) = 12 sub-items
+    expect(subItems.length).toBe(12);
   });
 
   it("renders account info in footer", () => {

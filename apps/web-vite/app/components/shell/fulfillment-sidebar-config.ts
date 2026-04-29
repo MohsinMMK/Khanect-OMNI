@@ -5,6 +5,7 @@ import {
   ChatCircle,
   House,
   ClipboardText,
+  Gear,
 } from "@/components/icons/phosphor";
 import type { SharedSidebarConfig } from "./sidebar-config";
 
@@ -33,6 +34,7 @@ export const fulfillmentSidebarConfig: SharedSidebarConfig = {
           icon: CalendarCheck,
 
         },
+        { to: "/fulfillment/settings", label: "Settings", icon: Gear },
       ],
     },
   ],

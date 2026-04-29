@@ -11,10 +11,17 @@ import {
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
+  SidebarMenuSub,
+  SidebarMenuSubButton,
+  SidebarMenuSubItem,
+  SidebarMenuBadge,
   SidebarRail,
   SidebarSeparator,
   SidebarTrigger,
   useSidebar,
+  Collapsible,
+  CollapsibleTrigger,
+  CollapsibleContent,
 } from "@khanect/ui";
 import { cn } from "@khanect/ui";
 import {
@@ -24,6 +31,7 @@ import {
   Bell,
   SignOut,
   CaretUpDown,
+  CaretDown,
 } from "@/components/icons/phosphor";
 import {
   Select,
@@ -52,7 +60,7 @@ import {
 } from "@khanect/ui";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import type { SharedSidebarConfig, PersonaType } from "./sidebar-config";
-import { isRouteActive } from "./sidebar-config";
+import { isRouteActive, isDropdownItem } from "./sidebar-config";
 
 interface AppSidebarProps {
   config: SharedSidebarConfig;
@@ -189,34 +197,109 @@ export function AppSidebar({ config, persona }: AppSidebarProps) {
             <Fragment key={group.label}>
               {index > 0 && <SidebarSeparator className="my-1" />}
               <SidebarGroup className="group-data-[collapsible=icon]:px-1">
-              <SidebarGroupLabel className="group-data-[collapsible=icon]:hidden">{group.label}</SidebarGroupLabel>
-              <SidebarGroupContent>
-                <SidebarMenu>
-                  {group.items.map((item) => {
-                    const isActive = isRouteActive(item.to, currentPath, item.match ?? "prefix");
-                    const Icon = item.icon;
+                <SidebarGroupLabel className="group-data-[collapsible=icon]:hidden">{group.label}</SidebarGroupLabel>
+                <SidebarGroupContent>
+                  <SidebarMenu>
+                    {group.items.map((item) => {
+                      // ── Dropdown group ──
+                      if (isDropdownItem(item)) {
+                        const isAnyActive = item.items.some((sub) =>
+                          isRouteActive(sub.to, currentPath, sub.match ?? "prefix")
+                        );
+                        const Icon = item.icon;
 
-                    return (
-                      <SidebarMenuItem key={item.to}>
-                        <SidebarMenuButton
-                          render={<Link to={item.to} />}
-                          isActive={isActive}
-                          tooltip={item.label}
-                          size="default"
-                          className={cn(
-                            "transition-colors",
-                            !isActive && "text-muted-foreground hover:text-foreground",
-                            isCollapsed && "justify-center"
+                        return (
+                          <SidebarMenuItem key={item.label}>
+                            <Collapsible
+                              className="group/collapsible"
+                              defaultOpen={isAnyActive || item.defaultOpen}
+                            >
+                              <CollapsibleTrigger
+                                render={
+                                  <SidebarMenuButton
+                                    isActive={isAnyActive}
+                                    tooltip={item.label}
+                                    size="default"
+                                    className={cn(
+                                      "transition-colors",
+                                      !isAnyActive && "text-muted-foreground hover:text-foreground",
+                                      isCollapsed && "justify-center"
+                                    )}
+                                  >
+                                    <Icon weight={isAnyActive ? "fill" : "regular"} />
+                                    <span className="group-data-[collapsible=icon]:hidden">{item.label}</span>
+                                    <CaretDown className="ml-auto transition-transform group-data-[state=open]/collapsible:rotate-180 group-data-[collapsible=icon]:hidden" />
+                                  </SidebarMenuButton>
+                                }
+                              />
+
+                              <CollapsibleContent>
+                                <SidebarMenuSub>
+                                  {item.items.map((sub) => {
+                                    const isSubActive = isRouteActive(
+                                      sub.to,
+                                      currentPath,
+                                      sub.match ?? "prefix"
+                                    );
+                                    const SubIcon = sub.icon;
+
+                                    return (
+                                      <SidebarMenuSubItem key={sub.to}>
+                                        <SidebarMenuSubButton
+                                          render={<Link to={sub.to} />}
+                                          isActive={isSubActive}
+                                          size="md"
+                                        >
+                                          {SubIcon && (
+                                            <SubIcon weight={isSubActive ? "fill" : "regular"} />
+                                          )}
+                                          <span>{sub.label}</span>
+                                        </SidebarMenuSubButton>
+                                        {sub.badge != null && (
+                                          <SidebarMenuBadge>{sub.badge}</SidebarMenuBadge>
+                                        )}
+                                      </SidebarMenuSubItem>
+                                    );
+                                  })}
+                                </SidebarMenuSub>
+                              </CollapsibleContent>
+                            </Collapsible>
+                          </SidebarMenuItem>
+                        );
+                      }
+
+                      // ── Flat one-click item ──
+                      const isActive = isRouteActive(
+                        item.to,
+                        currentPath,
+                        item.match ?? "prefix"
+                      );
+                      const Icon = item.icon;
+
+                      return (
+                        <SidebarMenuItem key={item.to}>
+                          <SidebarMenuButton
+                            render={<Link to={item.to} />}
+                            isActive={isActive}
+                            tooltip={item.label}
+                            size="default"
+                            className={cn(
+                              "transition-colors",
+                              !isActive && "text-muted-foreground hover:text-foreground",
+                              isCollapsed && "justify-center"
+                            )}
+                          >
+                            <Icon weight={isActive ? "fill" : "regular"} />
+                            <span className="group-data-[collapsible=icon]:hidden">{item.label}</span>
+                          </SidebarMenuButton>
+                          {item.badge != null && (
+                            <SidebarMenuBadge>{item.badge}</SidebarMenuBadge>
                           )}
-                        >
-                          <Icon weight={isActive ? "fill" : "regular"} />
-                          <span className="group-data-[collapsible=icon]:hidden">{item.label}</span>
-                        </SidebarMenuButton>
-                      </SidebarMenuItem>
-                    );
-                  })}
-                </SidebarMenu>
-              </SidebarGroupContent>
+                        </SidebarMenuItem>
+                      );
+                    })}
+                  </SidebarMenu>
+                </SidebarGroupContent>
               </SidebarGroup>
             </Fragment>
           ))}
@@ -306,6 +389,19 @@ export function AppSidebar({ config, persona }: AppSidebarProps) {
             {config.groups.map((group) => (
               <CommandGroup key={group.label} heading={group.label}>
                 {group.items.map((item) => {
+                  // Flatten dropdown sub-items into command palette
+                  if (isDropdownItem(item)) {
+                    return item.items.map((sub) => {
+                      const SubIcon = sub.icon ?? item.icon;
+                      return (
+                        <CommandItem key={sub.to} onSelect={() => handleCommandSelect(sub.to)}>
+                          {SubIcon && <SubIcon className="size-5" />}
+                          <span>{sub.label}</span>
+                        </CommandItem>
+                      );
+                    });
+                  }
+
                   const Icon = item.icon;
                   return (
                     <CommandItem key={item.to} onSelect={() => handleCommandSelect(item.to)}>

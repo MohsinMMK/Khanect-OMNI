@@ -5,6 +5,7 @@ import {
   ChatCircle,
   House,
   Bed,
+  Gear,
 } from "@/components/icons/phosphor";
 import type { SharedSidebarConfig } from "./sidebar-config";
 
@@ -29,6 +30,7 @@ export const facilitiesSidebarConfig: SharedSidebarConfig = {
 
         { to: "/facilities/alerts", label: "Alerts", icon: ChatCircle },
 
+        { to: "/facilities/settings", label: "Settings", icon: Gear },
       ],
     },
   ],

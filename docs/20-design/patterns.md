@@ -864,9 +864,10 @@ Implementation note:
 
 ### Known Navigation Drift
 
-- `adminSidebarConfig` includes `/education`, `/articles`, and `/chats`
-- those routes do not currently exist under `apps/web-vite/app/app`
-- treat those entries as config drift until matching routes are implemented or removed
+- `/engagement/education` exists as a dropdown sub-item under admin's Engagement group
+- `/referrals` exists as a dropdown sub-item under admin's Engagement group
+- All other admin config routes have matching route files
+- Provider, Facilities, and Fulfillment configs now include Settings links that were previously missing
 
 ## Platform Layout Exception
 

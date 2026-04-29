@@ -93,13 +93,24 @@ All personas share `AppSidebar` and differ only by config:
 
 ### Persona Nav Summary
 
-| Persona | Groups | Items | Notable entries |
-|--------|--------|-------|-----------------|
-| **admin** | 5 | 20 | Dashboard, Staff, Schedule, Patients, Bed Board, Statistics & reports, Billing, Documents base, Health Timeline, Reminders, Education, Compliance, Consents, Audit Logs, Anonymization, Referrals, AI Insights, AI Assistant, API Docs, Settings |
-| **provider** | 1 | 3 | Home, My Patients, Schedule |
-| **facilities** | 1 | 6 | My Jobs, Bed Board, Schedule, Location Map, History, Alerts |
-| **fulfillment** | 1 | 6 | Board, Queue, Ward Requisitions, Inventory, Alerts, Schedule |
-| **platform** | 1 | 5 | Overview, Hospitals, Network, Users, Settings |
+| Persona | Groups | Root Tabs | Dropdown Groups | Total Navigable |
+|--------|--------|-----------|-----------------|-----------------|
+| **admin** | 4 | 7 | 3 (Engagement 4, Compliance 4, AI & Tools 4) | 19 |
+| **provider** | 1 | 4 | 0 | 4 |
+| **facilities** | 1 | 7 | 0 | 7 |
+| **fulfillment** | 1 | 7 | 0 | 7 |
+| **platform** | 1 | 5 | 0 | 5 |
+
+#### Admin Detail
+
+| Type | Items |
+|------|-------|
+| **Root tabs** (one-click) | Dashboard, Patients, Schedule, Bed Board, Staff, Billing, Statistics |
+| **Engagement dropdown** | Health Timeline, Reminders, Education, Referrals |
+| **Compliance dropdown** | Compliance, Consents, Audit Logs, Anonymization |
+| **AI & Tools dropdown** | AI Insights, AI Assistant, Documents, API Docs |
+
+Dropdown groups use `Collapsible` (Base UI) with `SidebarMenuSub` / `SidebarMenuSubButton` / `SidebarMenuSubItem`. The parent button shows a `CaretDown` chevron that rotates when open. Auto-opens when any child route is active.
 
 ## Route-Level Integration
 

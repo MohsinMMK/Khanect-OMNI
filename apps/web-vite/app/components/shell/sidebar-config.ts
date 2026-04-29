@@ -23,11 +23,36 @@ export interface SidebarNavItem {
   icon: SidebarIconComponent;
   match?: SidebarMatchMode;
   shortcut?: string;
+  badge?: number | string;
+}
+
+/** Sub-item inside a dropdown group (icon is optional) */
+export interface SidebarSubNavItem {
+  to: string;
+  label: string;
+  icon?: SidebarIconComponent;
+  match?: SidebarMatchMode;
+  badge?: number | string;
+}
+
+/** Collapsible dropdown group with nested sub-items */
+export interface SidebarNavDropdown {
+  type: "dropdown";
+  label: string;
+  icon: SidebarIconComponent;
+  defaultOpen?: boolean;
+  items: SidebarSubNavItem[];
+}
+
+export type SidebarNavGroupItem = SidebarNavItem | SidebarNavDropdown;
+
+export function isDropdownItem(item: SidebarNavGroupItem): item is SidebarNavDropdown {
+  return "type" in item && item.type === "dropdown";
 }
 
 export interface SidebarNavGroup {
   label: string;
-  items: SidebarNavItem[];
+  items: SidebarNavGroupItem[];
 }
 
 export interface SidebarAccountConfig {
