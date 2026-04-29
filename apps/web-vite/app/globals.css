@@ -373,7 +373,7 @@
   background: color-mix(in oklab, var(--sidebar) 96%, var(--sidebar-foreground) 4%);
 }
 
-/* Force sidebar menu icons to 24px — Phosphor icons have inline width/height attrs that override CSS classes */
+/* Force sidebar menu icons to 20px — Phosphor icons have inline width/height attrs that override CSS classes */
 [data-slot="sidebar-menu-button"] svg {
   width: 20px !important;
   height: 20px !important;

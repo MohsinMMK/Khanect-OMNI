@@ -309,7 +309,7 @@ export function AppSidebar({ config, persona }: AppSidebarProps) {
                   const Icon = item.icon;
                   return (
                     <CommandItem key={item.to} onSelect={() => handleCommandSelect(item.to)}>
-                      <Icon className="size-4" />
+                      <Icon className="size-5" />
                       <span>{item.label}</span>
                       {item.shortcut && <CommandShortcut>{item.shortcut}</CommandShortcut>}
                     </CommandItem>

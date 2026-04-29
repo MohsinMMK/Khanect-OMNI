@@ -31,7 +31,7 @@ export function AppShell({ persona }: AppShellProps) {
       <div className="flex items-center justify-center min-h-screen bg-background">
         <div className="text-center">
           <h2 className="text-lg font-semibold text-destructive">Configuration Error</h2>
-          <p className="text-sm text-muted-foreground mt-2">Unknown persona: {persona}</p>
+          <p className="text-base text-muted-foreground mt-2">Unknown persona: {persona}</p>
         </div>
       </div>
     );

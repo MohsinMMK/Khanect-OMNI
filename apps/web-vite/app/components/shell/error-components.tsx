@@ -36,7 +36,7 @@ export function RootErrorComponent(_props: RootErrorComponentProps) {
       <div className="max-w-md w-full text-center">
         <WarningCircle className="size-12 text-destructive mx-auto mb-4" />
         <h1 className="text-xl font-semibold">Something went wrong</h1>
-        <p className="text-sm text-muted-foreground mt-2">
+        <p className="text-base text-muted-foreground mt-2">
           An unexpected error occurred. Reload the page or contact support.
         </p>
         <p className="font-mono text-xs text-muted-foreground mt-1">ID: {correlationId}</p>
@@ -82,7 +82,7 @@ export function AuthErrorComponent({ error }: AuthErrorComponentProps) {
         <div className="max-w-md w-full text-center">
           <LockSimple className="size-10 text-destructive mx-auto mb-3" />
           <h1 className="text-lg font-semibold">Redirecting to login</h1>
-          <p className="text-sm text-muted-foreground mt-2">
+          <p className="text-base text-muted-foreground mt-2">
             Your session could not be restored. Sending you to the sign-in page.
           </p>
         </div>
@@ -101,7 +101,7 @@ export function AuthErrorComponent({ error }: AuthErrorComponentProps) {
               ? "Page data could not be loaded"
               : "Session could not be loaded"}
         </h1>
-        <p className="text-sm text-muted-foreground mt-2">
+        <p className="text-base text-muted-foreground mt-2">
           {isConfigError
             ? "The application is not properly configured. Please check your environment variables."
             : isTransportError
@@ -143,7 +143,7 @@ export function NotFoundComponent() {
     <div className="min-h-svh flex items-center justify-center bg-background p-4">
       <div className="max-w-sm w-full text-center">
         <h1 className="text-xl font-semibold">Page not found</h1>
-        <p className="text-sm text-muted-foreground mt-2">
+        <p className="text-base text-muted-foreground mt-2">
           The page you&apos;re looking for doesn&apos;t exist.
         </p>
         <button
@@ -175,7 +175,7 @@ export function RouteErrorCard({ error, title = "Error loading content" }: Route
     <div className="rounded-2xl border border-destructive/20 bg-destructive/5 p-6">
       <XCircle className="size-8 text-destructive mb-2" />
       <h2 className="text-base font-semibold text-destructive">{title}</h2>
-      <p className="text-sm text-muted-foreground mt-1">
+      <p className="text-base text-muted-foreground mt-1">
         {error.message || "An unexpected error occurred."}
       </p>
       <button

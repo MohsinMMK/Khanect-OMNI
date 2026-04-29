@@ -44,7 +44,7 @@ export function TopNav({ showRightDrawer = false }: TopNavProps) {
           onClick={toggleSidebar}
           aria-label="Open menu"
         >
-          <List data-icon="inline-start" />
+          <List data-icon="inline-start" className="size-5" />
         </Button>
         <span className="text-sm font-semibold">Khanect</span>
       </div>
@@ -62,7 +62,7 @@ export function TopNav({ showRightDrawer = false }: TopNavProps) {
                   onClick={toggleAssistant}
                   aria-label={isAssistantActive ? "Close assistant" : "Open assistant"}
                 >
-                  <Robot data-icon="inline-start" />
+                  <Robot data-icon="inline-start" className="size-5" />
                 </Button>
               }
             />
@@ -81,7 +81,7 @@ export function TopNav({ showRightDrawer = false }: TopNavProps) {
                   onClick={toggleCalendar}
                   aria-label={isCalendarActive ? "Close calendar" : "Open calendar"}
                 >
-                  <CalendarIcon data-icon="inline-start" />
+                  <CalendarIcon data-icon="inline-start" className="size-5" />
                 </Button>
               }
             />
@@ -99,7 +99,7 @@ export function TopNav({ showRightDrawer = false }: TopNavProps) {
                   aria-label="Notifications"
                 >
                   <span className="relative">
-                    <Bell data-icon="inline-start" />
+                    <Bell data-icon="inline-start" className="size-5" />
                     <span className="absolute -right-0.5 -top-0.5 size-1.5 rounded-full bg-destructive" />
                   </span>
                 </Button>
