@@ -72,7 +72,7 @@ export function AppShell({ persona }: AppShellProps) {
           <div className="flex flex-1 flex-col min-w-0">
             {/* Mobile header — visible only below md breakpoint */}
             <MobileHeader />
-            <div className="flex flex-1 min-w-0 overflow-hidden px-4 pr-16 pb-4">
+            <div className="flex flex-1 min-w-0 overflow-hidden p-4">
               <main
                 className={cn(
                   "flex-1 min-w-0 h-full min-h-0",
