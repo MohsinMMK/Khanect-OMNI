@@ -74,7 +74,7 @@ Use this folder for UI-adjacent runtime helpers: configuration, feature flags, i
 ## Important Caveats
 
 - `UI_CONFIG` is not the source of truth for the live shell. The current right drawer implementation is `w-[480px]`, even though `UI_CONFIG.layout.rightSidebar.width` still says `384`.
-- `NAV_CONFIG` is not the authoritative navigation map for active web routes. The live sidebar contract is `apps/web-vite/app/components/shared/layout/sidebar-config.ts`.
+- `NAV_CONFIG` is not the authoritative navigation map for active web routes. The live sidebar contract is `apps/web-vite/app/components/shell/sidebar-config.ts`.
 - `ConfigPreview`, `ConfigPanel`, and related config components exist under `apps/web-vite/app/components/config`, but the current route tree does not mount them as a primary user-facing settings surface.
 
 ## Environment Model
@@ -94,7 +94,7 @@ Build and test fallbacks exist for the required Supabase values. Do not document
 ## How To Use This Doc
 
 - Use `APP_CONFIG` and `env` when you need the current repo-level configuration surface.
-- Use `sidebar-config.ts`, `UniversalLayout.tsx`, or `RightSidebarDrawer.tsx` when the question is about live navigation or shell measurements.
+- Use `sidebar-config.ts`, `AppShell.tsx`, or `RightSidebarDrawer.tsx` when the question is about live navigation or shell measurements.
 - If config and live implementation disagree, follow [`../reference-map/source-of-truth.md`](../reference-map/source-of-truth.md).
 
 ## Related Docs
@@ -770,9 +770,9 @@ Verified against:
 - `apps/web-vite/app/app/(facilities)/layout.tsx`
 - `apps/web-vite/app/app/(fulfillment)/layout.tsx`
 - `apps/web-vite/app/app/(platform)/layout.tsx`
-- `apps/web-vite/app/components/shared/layout/UniversalLayout.tsx`
-- `apps/web-vite/app/components/shared/layout/RightSidebarDrawer.tsx`
-- `apps/web-vite/app/components/shared/layout/sidebar-config.ts`
+- `apps/web-vite/app/components/shell/AppShell.tsx`
+- `apps/web-vite/app/components/shell/RightSidebarDrawer.tsx`
+- `apps/web-vite/app/components/shell/sidebar-config.ts`
 
 ## Root App Shell
 
@@ -792,15 +792,15 @@ This file is the source of truth for global providers and top-level body structu
 | --- | --- | --- | --- |
 | root | `apps/web-vite/app/app/layout.tsx` | provider shell only | no persona sidebar |
 | `(auth)` | inherits root | route-owned auth pages | no persona shell |
-| `(dashboard)` | `apps/web-vite/app/app/(dashboard)/layout.tsx` | `UniversalLayout persona="admin"` | default admin shell |
-| `(provider)` | `apps/web-vite/app/app/(provider)/layout.tsx` | `UniversalLayout persona="provider"` | provider shell |
-| `(facilities)` | `apps/web-vite/app/app/(facilities)/layout.tsx` | `UniversalLayout persona="facilities"` | facilities shell |
-| `(fulfillment)` | `apps/web-vite/app/app/(fulfillment)/layout.tsx` | `UniversalLayout persona="fulfillment"` | fulfillment shell |
-| `(platform)` | `apps/web-vite/app/app/(platform)/layout.tsx` | `PlatformLayout` | separate shell path, no `UniversalLayout` |
+| `(dashboard)` | `apps/web-vite/app/app/(dashboard)/layout.tsx` | `AppShell persona="admin"` | default admin shell |
+| `(provider)` | `apps/web-vite/app/app/(provider)/layout.tsx` | `AppShell persona="provider"` | provider shell |
+| `(facilities)` | `apps/web-vite/app/app/(facilities)/layout.tsx` | `AppShell persona="facilities"` | facilities shell |
+| `(fulfillment)` | `apps/web-vite/app/app/(fulfillment)/layout.tsx` | `AppShell persona="fulfillment"` | fulfillment shell |
+| `(platform)` | `apps/web-vite/app/app/(platform)/layout.tsx` | `PlatformLayout` | separate shell path, no `AppShell` |
 
-## `UniversalLayout`
+## `AppShell`
 
-`apps/web-vite/app/components/shared/layout/UniversalLayout.tsx` is the primary persona shell for:
+`apps/web-vite/app/components/shell/AppShell.tsx` is the primary persona shell for:
 
 - admin
 - provider
@@ -813,9 +813,9 @@ This file is the source of truth for global providers and top-level body structu
 - `CommandPaletteProvider`
 - `SidebarProvider`
 - persona-specific left sidebar
-- `TopNavBar`
+- `TopNav`
 - `RightSidebarDrawerProvider`
-- content frame with `p-4 pr-16`
+- content frame with `p-4`
 - `CommandPalette`
 - nested `Toaster`
 
@@ -823,14 +823,14 @@ This file is the source of truth for global providers and top-level body structu
 
 | Concern | Current behavior |
 | --- | --- |
-| Sidebar selection | `Sidebar`, `ProviderSidebar`, `FacilitiesSidebar`, or `FulfillmentSidebar` by persona |
-| Right drawer visibility | rendered only for `admin` and `provider` |
+| Sidebar selection | `AdminSidebar`, `ProviderSidebar`, `FacilitiesSidebar`, or `FulfillmentSidebar` by persona |
+| Right drawer visibility | rendered only for `admin` and `provider`; toggles live in `TopNav` |
 | Schedule overflow | `/schedule` and `/provider/schedule` use `overflow-hidden` in the main area |
-| Content spacing | shell applies `p-4 pr-16`; children render inside `div.p-0` |
+| Content spacing | shell applies `p-4`; children render inside `div.p-0` |
 
 ## `RightSidebarDrawer`
 
-`apps/web-vite/app/components/shared/layout/RightSidebarDrawer.tsx` is the shared right drawer system. Toggle buttons live in `TopNav.tsx`.
+`apps/web-vite/app/components/shell/RightSidebarDrawer.tsx` is the shared right drawer system. Toggle buttons live in `TopNav.tsx`.
 
 ### Current Dimensions
 
@@ -841,7 +841,7 @@ This file is the source of truth for global providers and top-level body structu
 
 ### Current Panel Support
 
-| Persona | Supported panels in component | Currently rendered by `UniversalLayout` |
+| Persona | Supported panels in component | Currently rendered by `AppShell` |
 | --- | --- | --- |
 | admin | calendar, billing copilot | yes |
 | provider | calendar, clinical copilot, compliance copilot | yes |
@@ -849,11 +849,11 @@ This file is the source of truth for global providers and top-level body structu
 | fulfillment | billing copilot supported in component logic | no |
 
 Implementation note:
-- fulfillment-specific billing support exists in the drawer component, but `UniversalLayout` does not currently render the drawer for the fulfillment persona.
+- fulfillment-specific billing support exists in the drawer component, but `AppShell` does not currently render the drawer for the fulfillment persona.
 
 ## Sidebar Configuration
 
-`apps/web-vite/app/components/shared/layout/sidebar-config.ts` is the source of truth for persona navigation labels, hrefs, icons, and settings/profile paths.
+`apps/web-vite/app/components/shell/sidebar-config.ts` is the source of truth for persona navigation labels, hrefs, icons, and settings/profile paths.
 
 ### Current Config Objects
 
@@ -870,7 +870,7 @@ Implementation note:
 
 ## Platform Layout Exception
 
-`apps/web-vite/app/app/(platform)/layout.tsx` does not use `UniversalLayout`.
+`apps/web-vite/app/app/(platform)/layout.tsx` does not use `AppShell`.
 
 It uses:
 
@@ -882,7 +882,7 @@ That makes platform a separate shell family and a separate documentation concern
 
 ## Route-Level Exceptions
 
-Some admin routes inside `(dashboard)` also wrap `UniversalLayout` directly in the page file:
+Some admin routes inside `(dashboard)` also wrap `AppShell` directly in the page file:
 
 - `/compliance`
 - `/api-docs`

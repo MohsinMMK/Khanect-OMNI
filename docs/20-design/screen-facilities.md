@@ -678,7 +678,7 @@ Verified against `apps/web-vite/app/routes/_authenticated._facilities.*`.
 - All facilities routes are TanStack Router flat files in `apps/web-vite/app/routes/`.
 - Nearly all pages are inline in their lazy route files â€” only history delegates to a shared table component.
 - There is no facilities right drawer in the shell.
-- **Removed/Incorrect references:** `UniversalLayout`, `SchedulePageContent`, `SettingsPageContent`, `PriorityAlert` do not exist as claimed in older specs.
+- **Removed/Incorrect references:** `SchedulePageContent`, `SettingsPageContent`, `PriorityAlert` do not exist as claimed in older specs. Shell is now `AppShell`.
 
 ## Screen Docs
 

@@ -26,14 +26,14 @@ Verified quick lookup for the live web shell, token contract, and fastest naviga
 
 ## Current Shell Constants
 
-Validated against `apps/web-vite/app/globals.css`, `UniversalLayout.tsx`, and `RightSidebarDrawer.tsx`.
+Validated against `apps/web-vite/app/globals.css`, `AppShell.tsx`, and `RightSidebarDrawer.tsx`.
 
 | Concern | Value | Source |
 | --- | --- | --- |
 | Sidebar expanded width | `200px` | `sidebar-config` consumers |
 | Sidebar collapsed width | `64px` | sidebar components |
 | Layout content gap | `16px` | `--layout-content-gap` |
-| Main content padding | `p-4` | `UniversalLayout.tsx` |
+| Main content padding | `p-4` | `AppShell.tsx` |
 | Drawer panel width | `w-[480px]` | `RightSidebarDrawer.tsx` |
 | Top nav height | `56px` | `TopNav.tsx` (`h-14`) |
 | Subnav height | `40px` | `--subnav-height` |
@@ -42,10 +42,10 @@ Validated against `apps/web-vite/app/globals.css`, `UniversalLayout.tsx`, and `R
 
 | Route group | Shell |
 | --- | --- |
-| `(dashboard)` | `UniversalLayout persona="admin"` |
-| `(provider)` | `UniversalLayout persona="provider"` |
-| `(facilities)` | `UniversalLayout persona="facilities"` |
-| `(fulfillment)` | `UniversalLayout persona="fulfillment"` |
+| `(dashboard)` | `AppShell persona="admin"` |
+| `(provider)` | `AppShell persona="provider"` |
+| `(facilities)` | `AppShell persona="facilities"` |
+| `(fulfillment)` | `AppShell persona="fulfillment"` |
 | `(platform)` | `PlatformLayout` |
 | `(auth)` and root | route-owned pages inside root providers |
 
@@ -66,7 +66,7 @@ Guardrail:
 
 ## Route and Persona Notes
 
-- `admin`, `provider`, `facilities`, and `fulfillment` share `UniversalLayout`.
+- `admin`, `provider`, `facilities`, and `fulfillment` share `AppShell`.
 - `platform` is a separate shell family and should not be documented as a normal persona shell.
 - auth and public pages belong in `reference-map/routes.md`, not under `screen-specs/`.
 - `sidebar-config.ts` currently contains some admin links without matching route files. Treat config and route inventory separately.
@@ -78,10 +78,10 @@ Guardrail:
 | --- | --- |
 | `apps/web-vite/app/routes/__root.tsx` | root providers and top-level HTML/body shell |
 | `apps/web-vite/app/globals.css` | semantic tokens, layout variables, utility helpers |
-| `apps/web-vite/app/components/shared/layout/UniversalLayout.tsx` | main operational persona shell |
-| `apps/web-vite/app/components/shared/layout/RightSidebarDrawer.tsx` | shared right drawer system |
-| `apps/web-vite/app/components/shared/layout/TopNav.tsx` | sticky top navigation bar |
-| `apps/web-vite/app/components/shared/layout/sidebar-config.ts` | persona navigation definitions |
+| `apps/web-vite/app/components/shell/AppShell.tsx` | main operational persona shell |
+| `apps/web-vite/app/components/shell/RightSidebarDrawer.tsx` | shared right drawer system |
+| `apps/web-vite/app/components/shell/TopNav.tsx` | sticky top navigation bar |
+| `apps/web-vite/app/components/shell/sidebar-config.ts` | persona navigation definitions |
 | `packages/ui/src/styles/globals.css` | shared preset token contract |
 
 ## Next Docs To Open
@@ -213,7 +213,7 @@ If a route, layout, or component is not verified in source:
 | Base color | `neutral` |
 | Default accent preset | `emerald` |
 | Runtime theme presets | `emerald`, `sky`, `teal` |
-| Main shell | `UniversalLayout` for admin, provider, facilities, fulfillment |
+| Main shell | `AppShell` for admin, provider, facilities, fulfillment |
 | Platform shell | `apps/web-vite/app/routes/_platform.platform.lazy.tsx` |
 | Spacing rule | `gap-*`, not `space-x/y-*` |
 | Icons | `@/components/icons/phosphor` |
@@ -268,11 +268,11 @@ If a route, layout, or component is not verified in source:
 ### Shell Use
 
 ```tsx
-import { UniversalLayout } from '@/components/shared/layout'
+import { AppShell } from '@/components/shell/AppShell'
 
-<UniversalLayout persona="admin|provider|facilities|fulfillment">
+<AppShell persona="admin|provider|facilities|fulfillment">
   {children}
-</UniversalLayout>
+</AppShell>
 ```
 
 Platform routes are the exception and use the `_platform` route group in `apps/web-vite/app/routes/`.
@@ -520,23 +520,23 @@ Use this folder when the task changes shell composition, spacing, density, grids
 
 - `apps/web-vite/app/app/globals.css`
 - `apps/web-vite/app/app/(platform)/layout.tsx`
-- `apps/web-vite/app/components/shared/layout/UniversalLayout.tsx`
-- `apps/web-vite/app/components/shared/layout/RightSidebarDrawer.tsx`
-- `apps/web-vite/app/components/shared/layout/__tests__/layout-spacing.test.tsx`
+- `apps/web-vite/app/components/shell/AppShell.tsx`
+- `apps/web-vite/app/components/shell/RightSidebarDrawer.tsx`
+- `apps/web-vite/app/components/shell/__tests__/layout-spacing.test.tsx`
 
 ## Layout Rules That Are Actually Enforced
 
 - Treat `4px` as the atomic spacing increment.
 - Prefer `gap-*` for layout spacing. Do not use `space-x-*` or `space-y-*` in new UI.
-- `UniversalLayout` is the standard shell for `admin`, `provider`, `facilities`, and `fulfillment`.
+- `AppShell` is the standard shell for `admin`, `provider`, `facilities`, and `fulfillment`.
 - Platform routes use a separate shell in `apps/web-vite/app/app/(platform)/layout.tsx`.
 
 ## Current Shell Measurements
 
 | Concern | Live value | Source |
 | --- | --- | --- |
-| Content padding | `p-4` (`16px`) | `UniversalLayout.tsx` |
-| Extra right content padding | `pr-16` (`64px`) | `UniversalLayout.tsx` |
+| Content padding | `p-4` (`16px`) | `AppShell.tsx` |
+| Right drawer gap | `w-[480px]` when open | `RightSidebarDrawer.tsx` |
 | Sidebar width, expanded | `200px` | sidebar config and shell usage |
 | Sidebar width, collapsed | `64px` | sidebar config and shell usage |
 | Drawer panel width | `w-[480px]` | `RightSidebarDrawer.tsx` |
@@ -552,11 +552,11 @@ The live shell drawer is `480px` wide (`w-[480px]`). Use the shell implementatio
 
 | Shell | Current behavior |
 | --- | --- |
-| `UniversalLayout` | wraps tenant context, command palette, sidebar provider, top nav, and optional right drawer |
+| `AppShell` | wraps tenant context, command palette, sidebar provider, top nav, and optional right drawer |
 | admin/provider | render the shared right drawer |
-| facilities/fulfillment | use `UniversalLayout` but do not currently render the shared right drawer |
+| facilities/fulfillment | use `AppShell` but do not currently render the shared right drawer |
 | `/schedule` and `/provider/schedule` | switch the main area to `overflow-hidden` |
-| platform | uses its own sidebar shell, not `UniversalLayout` |
+| platform | uses its own sidebar shell, not `AppShell` |
 
 ## Layout Helpers
 
@@ -573,7 +573,7 @@ Use those only when a shared shell spacing helper is the right abstraction. Do n
 
 - If spacing is not divisible by `4`, it is suspect.
 - If a layout doc still says the right drawer is `384px`, it is stale.
-- If a route is platform-owned, do not describe it as a `UniversalLayout` persona page.
+- If a route is platform-owned, do not describe it as an `AppShell` persona page.
 - If a flex or grid stack uses `space-*`, rewrite it to `gap-*`.
 
 ## Related Docs

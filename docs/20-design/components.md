@@ -308,9 +308,9 @@ import { ClinicalWorklistPanel } from '@/features/dashboard/components'
 
 export default function ProviderDashboard() {
   return (
-    <UniversalLayout persona="provider">
+    <AppShell persona="provider">
       <ClinicalWorklistPanel patientProfileBasePath="/patients" />
-    </UniversalLayout>
+    </AppShell>
   )
 }
 ```
@@ -465,7 +465,7 @@ function CalendarPanel() {
 - `StaffBillingCopilotSidebar.tsx`
 - `ProviderClinicalCopilotSidebar.tsx`
 - `ProviderComplianceCopilotSidebar.tsx`
-- `UniversalLayout.tsx`
+- `AppShell.tsx`
 
 
 ---
