@@ -379,16 +379,16 @@
   height: 20px !important;
 }
 
-/* Fallback: force sidebar visible on desktop (≥768px) regardless of Tailwind class issues */
+/* Fallback: force sidebar visible on desktop (≥768px) regardless of Tailwind class issues.
+   Only override display — never width. The sidebar gap width is state-managed by
+   Tailwind group-data-[collapsible=icon]:w-(...) classes on the component.
+   Adding !important to width would break collapsed-rail layouts per shadcn/ui pattern. */
 @media (min-width: 768px) {
   [data-slot="sidebar"] {
     display: block !important;
   }
   [data-slot="sidebar-container"] {
     display: flex !important;
-  }
-  [data-slot="sidebar-gap"] {
-    width: var(--sidebar-width, 16rem) !important;
   }
 }
 
