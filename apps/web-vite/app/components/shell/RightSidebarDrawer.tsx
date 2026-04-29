@@ -12,9 +12,6 @@ import {
 import { useQuery } from "@tanstack/react-query";
 import { scheduleWindowQueryOptions, type ScheduleEvent } from "@khanect/data-layer";
 import {
-  Calendar as CalendarIcon,
-  Robot,
-  Bell,
   Stethoscope,
   CheckCircle,
   Users,
@@ -123,84 +120,24 @@ export function useRightSidebarDrawer() {
 }
 
 export function RightSidebarDrawer() {
-  const { state, toggleCalendar, toggleAssistant } = useRightSidebarDrawer();
-  const isCalendarActive = state.isOpen && state.panel === "calendar";
-  const isAssistantActive = state.isOpen && state.panel === "assistant";
+  const { state } = useRightSidebarDrawer();
 
   return (
     <>
-      {/* Right sidebar trigger buttons */}
+      {/* Layout gap for the open drawer panel — mirrors left sidebar gap+fixed pattern */}
+      {state.isOpen && (
+        <div className="w-[480px] mr-2 shrink-0" aria-hidden="true" />
+      )}
+
+      {/* Drawer panel — slides in from right, starts below the top nav (h-14) */}
       <div
         className={cn(
-          "fixed right-0 top-0 bottom-0 z-50",
-          "w-12",
-          "bg-sidebar",
-          "border-l border-border/50",
-          "flex flex-col items-center gap-3 pt-4 pb-4",
-        )}
-      >
-        <button
-          type="button"
-          onClick={toggleAssistant}
-          aria-pressed={isAssistantActive}
-          className={cn(
-            "flex items-center justify-center",
-            "h-8 w-8 rounded-md",
-            "transition-colors",
-            isAssistantActive
-              ? "bg-muted text-foreground"
-              : "text-muted-foreground hover:bg-muted hover:text-foreground",
-          )}
-          title={isAssistantActive ? "Close assistant" : "Open assistant"}
-        >
-          <Robot className="h-4 w-4" />
-        </button>
-
-        <button
-          type="button"
-          onClick={toggleCalendar}
-          aria-pressed={isCalendarActive}
-          className={cn(
-            "flex items-center justify-center",
-            "h-8 w-8 rounded-md",
-            "transition-colors",
-            isCalendarActive
-              ? "bg-muted text-foreground"
-              : "text-muted-foreground hover:bg-muted hover:text-foreground",
-          )}
-          title={isCalendarActive ? "Close calendar" : "Open calendar"}
-        >
-          <CalendarIcon className="h-4 w-4" />
-        </button>
-
-        {/* Spacer to push notification to bottom */}
-        <div className="flex-1" />
-
-        {/* Notification bell */}
-        <button
-          type="button"
-          className={cn(
-            "relative flex items-center justify-center",
-            "h-8 w-8 rounded-md",
-            "transition-colors",
-            "text-muted-foreground hover:bg-muted hover:text-foreground",
-          )}
-          title="Notifications"
-        >
-          <Bell className="h-4 w-4" />
-          <span className="absolute top-1.5 right-1.5 h-1.5 w-1.5 bg-destructive rounded-full" />
-        </button>
-      </div>
-
-      {/* Drawer panel — slide-in from right with opacity fade */}
-      <div
-        className={cn(
-          "fixed top-4 bottom-4 z-40",
+          "fixed top-[4.5rem] bottom-4 right-4 z-40",
           "w-[480px] overflow-hidden rounded-xl border bg-background shadow-2xl",
           "transition-[opacity,transform,visibility] duration-200 ease-out will-change-transform",
           state.isOpen
-            ? "right-14 visible opacity-100 translate-x-0"
-            : "right-12 invisible opacity-0 translate-x-2",
+            ? "right-4 visible opacity-100 translate-x-0"
+            : "right-4 invisible opacity-0 translate-x-2",
         )}
       >
         <div className="h-full w-full p-0">

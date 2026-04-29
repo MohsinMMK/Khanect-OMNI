@@ -337,66 +337,60 @@ export default function ProviderDashboard() {
 
 # Right Sidebar Component Specification
 
-> **File:** `src/components/shared/layout/RightSidebarDrawer.tsx`
-> **Layout shell:** `UniversalLayout`
+> **File:** `apps/web-vite/app/components/shell/RightSidebarDrawer.tsx`
+> **Layout shell:** `AppShell`
 > **Context provider:** `RightSidebarDrawerProvider`
 
 ## Overview
 
-The right sidebar is a shared action rail plus floating drawer used by admin and provider shells. The rail remains visible as a `w-12` dock, and an open panel renders as a `w-[480px]` drawer offset from that rail.
+The right sidebar is a floating drawer used by admin and provider shells. Toggle buttons live in the `TopNav` sticky header. The open panel renders as a `w-[480px]` drawer with `16px` gap on all sides.
 
 ## Verified Against
 
-- `apps/web-vite/app/components/shared/layout/RightSidebarDrawer.tsx`
-- `apps/web-vite/app/components/shared/layout/UniversalLayout.tsx`
-- `apps/web-vite/app/components/shared/layout/CalendarSidebar.tsx`
-- `apps/web-vite/app/features/staff/components/StaffBillingCopilotSidebar.tsx`
-- `apps/web-vite/app/features/provider/components/ProviderClinicalCopilotSidebar.tsx`
-- `apps/web-vite/app/features/provider/components/ProviderComplianceCopilotSidebar.tsx`
+- `apps/web-vite/app/components/shell/RightSidebarDrawer.tsx`
+- `apps/web-vite/app/components/shell/AppShell.tsx`
+- `apps/web-vite/app/components/shell/TopNav.tsx`
+- `apps/web-vite/app/components/shell/CalendarSidebar.tsx`
 
 ## Current Structure
 
 ```
+TopNav
+â””â”€â”€ action icons (admin/provider only)
+    â”œâ”€â”€ assistant toggle (Robot)
+    â”œâ”€â”€ calendar toggle (Calendar)
+    â””â”€â”€ notifications (Bell)
+
 RightSidebarDrawer
-â”œâ”€â”€ action rail (`w-12`)
-â”‚   â”œâ”€â”€ calendar toggle
-â”‚   â”œâ”€â”€ clinical copilot toggle (provider)
-â”‚   â”œâ”€â”€ billing copilot toggle (admin)
-â”‚   â””â”€â”€ compliance copilot toggle (provider)
-â””â”€â”€ floating drawer (`w-[480px]`, `right-14`)
-    â”œâ”€â”€ CalendarSidebar
-    â”œâ”€â”€ StaffBillingCopilotSidebar
-    â”œâ”€â”€ ProviderClinicalCopilotSidebar
-    â””â”€â”€ ProviderComplianceCopilotSidebar
+â””â”€â”€ floating drawer (`w-[480px]`, `right-4 top-[4.5rem] bottom-4`)
+    â””â”€â”€ CalendarSidebar | AssistantSidebar
 ```
 
 ## Current Persona Support
 
-| Persona | Panels supported in component | Rendered by `UniversalLayout` |
+| Persona | Panels supported | Rendered by `AppShell` |
 | --- | --- | --- |
-| admin | calendar, billing copilot | yes |
-| provider | calendar, clinical copilot, compliance copilot | yes |
+| admin | calendar, assistant | yes |
+| provider | calendar, assistant | yes |
 | facilities | none | no |
-| fulfillment | billing copilot logic exists in component state | no |
-
-Implementation note:
-
-- fulfillment billing support exists in the component logic, but the fulfillment shell does not currently mount the drawer
+| fulfillment | none | no |
 
 ## Drawer Rules
 
-- the rail owns open and close actions
+- Toggles live in `TopNav`, not in a side rail
 - child sidebar panels should not add their own top-right close button
 - panel switching is driven by the drawer context state, not by separate route changes
+- drawer is `position: fixed` with layout gap (`w-[480px]`) to prevent content overlap
 
 ## Layout Facts
 
 | Element | Value |
 | --- | --- |
-| Right rail width | `w-12` |
 | Drawer panel width | `w-[480px]` |
-| Open drawer offset | `right-14` |
-| Rail rendering | admin and provider only |
+| Drawer top offset | `top-[4.5rem]` (72px, clears `h-14` TopNav + 16px gap) |
+| Drawer right offset | `right-4` (16px) |
+| Drawer bottom offset | `bottom-4` (16px) |
+| Gap when open | `w-[480px] mr-2 shrink-0` layout spacer |
 
 ## Calendar Panel Specification
 

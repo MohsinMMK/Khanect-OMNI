@@ -34,9 +34,8 @@ Validated against `apps/web-vite/app/globals.css`, `UniversalLayout.tsx`, and `R
 | Sidebar collapsed width | `64px` | sidebar components |
 | Layout content gap | `16px` | `--layout-content-gap` |
 | Main content padding | `p-4` | `UniversalLayout.tsx` |
-| Right rail width | `w-12` | `RightSidebarDrawer.tsx` |
 | Drawer panel width | `w-[480px]` | `RightSidebarDrawer.tsx` |
-| Top nav height | `48px` | `--topnav-height` |
+| Top nav height | `56px` | `TopNav.tsx` (`h-14`) |
 | Subnav height | `40px` | `--subnav-height` |
 
 ## Current Shell Model
@@ -80,7 +79,8 @@ Guardrail:
 | `apps/web-vite/app/routes/__root.tsx` | root providers and top-level HTML/body shell |
 | `apps/web-vite/app/globals.css` | semantic tokens, layout variables, utility helpers |
 | `apps/web-vite/app/components/shared/layout/UniversalLayout.tsx` | main operational persona shell |
-| `apps/web-vite/app/components/shared/layout/RightSidebarDrawer.tsx` | shared right rail and drawer system |
+| `apps/web-vite/app/components/shared/layout/RightSidebarDrawer.tsx` | shared right drawer system |
+| `apps/web-vite/app/components/shared/layout/TopNav.tsx` | sticky top navigation bar |
 | `apps/web-vite/app/components/shared/layout/sidebar-config.ts` | persona navigation definitions |
 | `packages/ui/src/styles/globals.css` | shared preset token contract |
 
@@ -259,11 +259,10 @@ If a route, layout, or component is not verified in source:
 | Element | Value |
 | --- | --- |
 | Content padding | `16px` (`p-4`) |
-| Top nav height | `48px` |
+| Top nav height | `56px` (`h-14`) |
 | Subnav height | `40px` |
 | Sidebar expanded width | `200px` |
 | Sidebar collapsed width | `64px` |
-| Right rail width | `48px` (`w-12`) |
 | Drawer panel width | `480px` (`w-[480px]`) |
 
 ### Shell Use
@@ -540,9 +539,8 @@ Use this folder when the task changes shell composition, spacing, density, grids
 | Extra right content padding | `pr-16` (`64px`) | `UniversalLayout.tsx` |
 | Sidebar width, expanded | `200px` | sidebar config and shell usage |
 | Sidebar width, collapsed | `64px` | sidebar config and shell usage |
-| Right rail width | `w-12` (`48px`) | `RightSidebarDrawer.tsx` |
 | Drawer panel width | `w-[480px]` | `RightSidebarDrawer.tsx` |
-| Top nav height | `48px` | `globals.css` |
+| Top nav height | `56px` | `TopNav.tsx` (`h-14`) |
 | Subnav height | `40px` | `globals.css` |
 | Shared layout gap token | `--layout-content-gap = 16px` | `globals.css` |
 

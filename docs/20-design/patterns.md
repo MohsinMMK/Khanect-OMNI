@@ -830,15 +830,14 @@ This file is the source of truth for global providers and top-level body structu
 
 ## `RightSidebarDrawer`
 
-`apps/web-vite/app/components/shared/layout/RightSidebarDrawer.tsx` is the shared right-rail and drawer system.
+`apps/web-vite/app/components/shared/layout/RightSidebarDrawer.tsx` is the shared right drawer system. Toggle buttons live in `TopNav.tsx`.
 
 ### Current Dimensions
 
 | Element | Value |
 | --- | --- |
-| Right rail | `w-12` |
 | Drawer panel | `w-[480px]` |
-| Drawer offset | `right-14` when open |
+| Drawer offset | `right-4 top-[4.5rem] bottom-4` |
 
 ### Current Panel Support
 

@@ -10,7 +10,7 @@ All five web personas (admin, provider, facilities, fulfillment, platform) share
 
 > **Note:** `PlatformSidebar` passes `persona="admin"` because `platform` is not part of the switchable `PersonaType`; platform routes use `PlatformShell` directly.
 
-The sidebar is rendered inside `AppShell`, which wraps it in `SidebarProvider` and `RightSidebarDrawerProvider`, renders a `MobileHeader`, and conditionally shows the right-edge drawer for admin and provider personas.
+The sidebar is rendered inside `AppShell`, which wraps it in `SidebarProvider` and `RightSidebarDrawerProvider`, renders a `TopNav`, and conditionally shows the right-edge drawer for admin and provider personas.
 
 ## Verified Against
 
@@ -28,6 +28,7 @@ The sidebar is rendered inside `AppShell`, which wraps it in `SidebarProvider` a
 - `apps/web-vite/app/components/shell/fulfillment-sidebar-config.ts`
 - `apps/web-vite/app/components/shell/platform-sidebar-config.ts`
 - `apps/web-vite/app/components/shell/RightSidebarDrawer.tsx`
+- `apps/web-vite/app/components/shell/TopNav.tsx`
 
 ## Current Structure
 
@@ -49,9 +50,10 @@ AppShell
                -> SidebarFooter
                   -> Account dropdown (profile, settings, theme, sign-out)
       -> SidebarInset
-         -> MobileHeader (hamburger toggle, hidden on md+)
-         -> main content area
-         -> RightSidebarDrawer (admin/provider only)
+         -> TopNav (sticky, all breakpoints)
+            -> Brand + hamburger (mobile) + action icons (admin/provider)
+         -> section content area
+         -> RightSidebarDrawer (admin/provider only, floating panel)
 ```
 
 ## Current Behavior
@@ -66,8 +68,8 @@ AppShell
 | Account area | profile, settings, theme toggle, and sign-out menu |
 | Persona switcher | `<Select>` dropdown in sidebar header; navigates to persona default route |
 | Command palette | Built into `AppSidebar`; lists all nav items from config; triggered by ⌘K or search button |
-| Right drawer | Calendar + AI assistant toggle; shown only for `admin` and `provider` personas |
-| Mobile header | Hamburger `SidebarTrigger` visible below `md` breakpoint; sticky top bar with backdrop blur |
+| Right drawer | Calendar + AI assistant floating panel; shown only for `admin` and `provider` personas. Toggles live in `TopNav`. |
+| Top nav | Sticky `h-14` bar with brand, hamburger (mobile), and action icons (assistant, calendar, notifications) |
 
 ## Visual Treatment
 
@@ -121,7 +123,8 @@ Platform routes use `PlatformShell` directly with `SidebarProvider defaultOpen={
 
 ## Related Files
 
-- `AppShell.tsx` — Layout shell; mounts sidebar, mobile header, right drawer
+- `AppShell.tsx` — Layout shell; mounts sidebar, top nav, right drawer
+- `TopNav.tsx` — Sticky top navigation bar with action icons
 - `AppSidebar.tsx` — Shared sidebar implementation (all personas). Props: `config`, `persona`.
 - `AdminSidebar.tsx` — Admin persona wrapper
 - `ProviderSidebar.tsx` — Provider persona wrapper

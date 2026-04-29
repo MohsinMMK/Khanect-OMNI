@@ -192,7 +192,7 @@ The billing page is defined **inline** in the lazy route file and consists of:
 - `BillingStatCard` â†’ `StatsCards`; `InvoiceTable` â†’ `BillingTable`
 - `RevenueDonut`, `LatestTransactions`, and `WaitingBills` **do not exist** in the codebase
 - Claims-related components live in `apps/web-vite/app/components/claims/`, not `components/billing/`
-- The right drawer rail is still present because the admin shell renders it globally
+- The right drawer is available for admin routes; toggle buttons live in TopNav
 - Billing-specific features are handled within the billing page components
 
 ## Related Docs
@@ -529,7 +529,7 @@ export default function ProviderDashboard() {
 
 ## Overview
 
-The right sidebar is a shared action rail plus floating drawer used by admin and provider shells. The rail remains visible as a `w-12` dock, and an open panel renders as a `w-[480px]` drawer offset from that rail.
+The right sidebar is a floating drawer used by admin and provider shells. Toggle buttons live in `TopNav`. The open panel renders as a `w-[480px]` drawer with `16px` gap on all sides.
 
 ## Verified Against
 
@@ -540,10 +540,14 @@ The right sidebar is a shared action rail plus floating drawer used by admin and
 ## Current Structure
 
 ```
+TopNav (admin/provider only)
+└─ action icons
+    ├─ assistant toggle
+    ├─ calendar toggle
+    └─ notifications
+
 RightSidebarDrawer
-├─ action rail (`w-12`)
-│   └─ calendar toggle
-└─ floating drawer (`w-[480px]`, `right-14`)
+└─ floating drawer (`w-[480px]`, `right-4 top-[4.5rem] bottom-4`)
     └─ CalendarSidebar
 ```
 
@@ -570,9 +574,10 @@ Implementation note:
 
 | Element | Value |
 | --- | --- |
-| Right rail width | `w-12` |
 | Drawer panel width | `w-[480px]` |
-| Open drawer offset | `right-14` |
+| Drawer top offset | `top-[4.5rem]` (72px) |
+| Drawer right offset | `right-4` |
+| Drawer bottom offset | `bottom-4` |
 | Rail rendering | admin and provider only |
 
 ## Calendar Panel Specification
@@ -922,7 +927,7 @@ Components are imported from `apps/web-vite/app/components/patient/` (**singular
 - The `/patients/new` route uses `createFileRoute` (not `createLazyFileRoute`) and has no `.lazy.tsx` counterpart
 - The `/patients` list view uses URL search params for `status` and `view` state
 - Both admin and provider patient routes reuse the same `components/patient/*` components
-- Right drawer availability comes from the shell, but the patient docs should not assume it is part of the primary patient workflow
+- Right drawer availability comes from the shell; toggle buttons live in TopNav
 
 ## Related Docs
 
@@ -973,7 +978,7 @@ Verified against `apps/web-vite/app/routes/` and the shared admin shell files.
 ## Shared Shell Notes
 
 - `AdminSidebar` renders the navigation rail and account menu
-- The right drawer rail is present for all admin routes via the `_authenticated._admin.tsx` layout
+- The right drawer is available for all admin routes via the `_authenticated._admin.tsx` layout
 - Route-level components can choose to use or hide the right drawer
 - `/compliance`, `/api-docs`, and `/ai-assistant` may wrap additional layout components internally
 

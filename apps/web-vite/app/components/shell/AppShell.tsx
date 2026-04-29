@@ -1,36 +1,17 @@
 import { Outlet, useRouterState } from "@tanstack/react-router";
 import { cn } from "@khanect/ui/lib/utils";
-import { SidebarProvider, SidebarInset, useSidebar } from "@khanect/ui/components/sidebar";
-import { List } from "@/components/icons/phosphor";
+import { SidebarProvider, SidebarInset } from "@khanect/ui/components/sidebar";
 import { AdminSidebar } from "./AdminSidebar";
 import { ProviderSidebar } from "./ProviderSidebar";
 import { FacilitiesSidebar } from "./FacilitiesSidebar";
 import { FulfillmentSidebar } from "./FulfillmentSidebar";
 
 import { RightSidebarDrawer, RightSidebarDrawerProvider } from "./RightSidebarDrawer";
+import { TopNav } from "./TopNav";
 
 import type { PersonaType } from "./sidebar-config";
 
 export type { PersonaType };
-
-function MobileHeader() {
-  const { toggleSidebar } = useSidebar();
-
-  // Only render on mobile; still mount so hydration matches
-  return (
-    <div className="flex md:hidden items-center gap-3 px-4 py-3 border-b bg-background/80 backdrop-blur-sm sticky top-0 z-30">
-      <button
-        type="button"
-        onClick={toggleSidebar}
-        className="inline-flex items-center justify-center rounded-md p-2 text-foreground hover:bg-accent transition-colors"
-        aria-label="Open menu"
-      >
-        <List className="h-5 w-5" />
-      </button>
-      <span className="font-semibold text-sm">Khanect</span>
-    </div>
-  );
-}
 
 interface AppShellProps {
   persona: PersonaType;
@@ -70,10 +51,9 @@ export function AppShell({ persona }: AppShellProps) {
         <SidebarComponent />
         <SidebarInset>
           <div className="flex flex-1 flex-col min-w-0">
-            {/* Mobile header — visible only below md breakpoint */}
-            <MobileHeader />
+            <TopNav showRightDrawer={showRightDrawer} />
             <div className="flex flex-1 min-w-0 overflow-hidden">
-              <main
+              <section
                 className={cn(
                   "flex-1 min-w-0 h-full min-h-0",
                   isScheduleRoute ? "overflow-hidden" : "overflow-y-auto",
@@ -82,14 +62,8 @@ export function AppShell({ persona }: AppShellProps) {
                 <div className="h-full min-h-0 p-4">
                   <Outlet />
                 </div>
-              </main>
-              {showRightDrawer && (
-                <>
-                  {/* Reserve layout space for the fixed right rail so content is never overlapped */}
-                  <div className="w-12 shrink-0" aria-hidden="true" />
-                  <RightSidebarDrawer />
-                </>
-              )}
+              </section>
+              {showRightDrawer && <RightSidebarDrawer />}
             </div>
           </div>
         </SidebarInset>

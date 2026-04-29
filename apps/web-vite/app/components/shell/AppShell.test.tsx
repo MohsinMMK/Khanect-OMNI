@@ -56,6 +56,14 @@ vi.mock("./RightSidebarDrawer", () => ({
   RightSidebarDrawerProvider: ({ children }: { children: React.ReactNode }) => (
     <div data-testid="drawer-provider">{children}</div>
   ),
+  useRightSidebarDrawer: () => ({
+    state: { isOpen: false, panel: "calendar" },
+    toggleCalendar: vi.fn(),
+    toggleAssistant: vi.fn(),
+    openCalendar: vi.fn(),
+    openAssistant: vi.fn(),
+    closeDrawer: vi.fn(),
+  }),
 }));
 
 describe("AppShell", () => {

@@ -3,7 +3,7 @@
 @import "shadcn/tailwind.css";
 
 /* Tell Tailwind v4 to scan monorepo packages for class names */
-@source "../../packages/ui/src";
+@source "../../../packages/ui/src";
 
 @custom-variant dark (&:is(.dark *));
 
