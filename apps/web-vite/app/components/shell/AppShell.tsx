@@ -72,18 +72,24 @@ export function AppShell({ persona }: AppShellProps) {
           <div className="flex flex-1 flex-col min-w-0">
             {/* Mobile header — visible only below md breakpoint */}
             <MobileHeader />
-            <div className="flex flex-1 min-w-0 overflow-hidden p-4">
+            <div className="flex flex-1 min-w-0 overflow-hidden">
               <main
                 className={cn(
                   "flex-1 min-w-0 h-full min-h-0",
                   isScheduleRoute ? "overflow-hidden" : "overflow-y-auto",
                 )}
               >
-                <div className="h-full min-h-0 p-0">
+                <div className="h-full min-h-0 p-4">
                   <Outlet />
                 </div>
               </main>
-              {showRightDrawer && <RightSidebarDrawer />}
+              {showRightDrawer && (
+                <>
+                  {/* Reserve layout space for the fixed right rail so content is never overlapped */}
+                  <div className="w-12 shrink-0" aria-hidden="true" />
+                  <RightSidebarDrawer />
+                </>
+              )}
             </div>
           </div>
         </SidebarInset>
