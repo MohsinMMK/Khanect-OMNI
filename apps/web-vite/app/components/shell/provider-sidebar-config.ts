@@ -6,13 +6,15 @@ export const providerSidebarConfig: SharedSidebarConfig = {
     {
       label: "General",
       items: [
-        { to: "/provider", label: "Home", icon: House, activeIcon: House, match: "exact" },
-        { to: "/provider/patients", label: "My Patients", icon: Users, activeIcon: Users },
+        { to: "/provider", label: "Home", icon: House, match: "exact" },
+
+        { to: "/provider/patients", label: "My Patients", icon: Users },
+
         {
           to: "/provider/schedule",
           label: "Schedule",
           icon: CalendarCheck,
-          activeIcon: CalendarCheck,
+
         },
       ],
     },

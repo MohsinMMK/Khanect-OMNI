@@ -6,11 +6,16 @@ export const platformSidebarConfig: SharedSidebarConfig = {
     {
       label: "Platform",
       items: [
-        { to: "/platform", label: "Overview", icon: House, activeIcon: House, match: "exact" },
-        { to: "/platform/hospitals", label: "Hospitals", icon: Buildings, activeIcon: Buildings },
-        { to: "/network", label: "Network", icon: Network, activeIcon: Network },
-        { to: "/platform/users", label: "Users", icon: Users, activeIcon: Users },
-        { to: "/platform/settings", label: "Settings", icon: Gear, activeIcon: Gear },
+        { to: "/platform", label: "Overview", icon: House, match: "exact" },
+
+        { to: "/platform/hospitals", label: "Hospitals", icon: Buildings },
+
+        { to: "/network", label: "Network", icon: Network },
+
+        { to: "/platform/users", label: "Users", icon: Users },
+
+        { to: "/platform/settings", label: "Settings", icon: Gear },
+
       ],
     },
   ],

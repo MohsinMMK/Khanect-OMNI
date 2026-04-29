@@ -72,6 +72,7 @@ vi.mock("@khanect/ui", () => ({
     );
   },
   SidebarRail: () => <div data-testid="sidebar-rail" />,
+  SidebarSeparator: () => <div data-testid="sidebar-separator" />,
   SidebarTrigger: () => <button data-testid="sidebar-trigger" />,
   useSidebar: () => ({ state: "expanded" }),
   CommandDialog: ({ children }: { children: React.ReactNode }) => (

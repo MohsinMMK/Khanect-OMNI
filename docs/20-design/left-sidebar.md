@@ -6,7 +6,9 @@
 
 ## Overview
 
-All five web personas (admin, provider, facilities, fulfillment, platform) share the same underlying `AppSidebar` component and differ only by their config object. Each persona has a thin wrapper (`AdminSidebar.tsx`, `ProviderSidebar.tsx`, etc.) that passes its respective config to `AppSidebar`.
+All five web personas (admin, provider, facilities, fulfillment, platform) share the same underlying `AppSidebar` component and differ only by their config object. Each persona has a thin wrapper (`AdminSidebar.tsx`, `ProviderSidebar.tsx`, etc.) that passes its respective config and persona key to `AppSidebar`.
+
+> **Note:** `PlatformSidebar` passes `persona="admin"` because `platform` is not part of the switchable `PersonaType`; platform routes use `PlatformShell` directly.
 
 The sidebar is rendered inside `AppShell`, which wraps it in `SidebarProvider` and `RightSidebarDrawerProvider`, renders a `MobileHeader`, and conditionally shows the right-edge drawer for admin and provider personas.
 
@@ -39,8 +41,9 @@ AppShell
             -> Sidebar (from @khanect/ui)
                -> SidebarHeader
                   -> Logo + Persona selector dropdown
-                  -> Command palette trigger (⌘K)
+                  -> Sidebar toggle (hover-visible when collapsed)
                -> SidebarContent
+                  -> Search trigger (opens ⌘K command palette)
                   -> Nav groups with items
                      -> SidebarMenuItem with icon, label, shortcut
                      -> Active state via weight={isActive ? "fill" : "regular"}
@@ -58,9 +61,9 @@ AppShell
 | --- | --- |
 | Expanded width | `200px` |
 | Collapsed width | `64px` (`group-data-[collapsible=icon]`) |
-| Collapse control | `useSidebar()` state from `@khanect/ui/components/sidebar`; persisted to `localStorage` |
+| Collapse control | `useSidebar()` state from `@khanect/ui/components/sidebar`; persisted to `document.cookie` |
 | Active route matching | `prefix` (default), `exact`, or `root-or-exact` from nav item `match` field |
-| Collapsed labels | hidden; no tooltip-based reveal (rely on icon recognition) |
+| Collapsed labels | hidden; tooltip reveals on hover via `SidebarMenuButton` `tooltip` prop |
 | Account area | profile, settings, theme toggle, and sign-out menu |
 | Persona switcher | `<Select>` dropdown in sidebar header; navigates to persona default route |
 | Command palette | Built into `AppSidebar`; lists all nav items from config; triggered by ⌘K or search button |
@@ -120,7 +123,7 @@ Platform routes use `PlatformShell` directly with `SidebarProvider defaultOpen={
 ## Related Files
 
 - `AppShell.tsx` — Layout shell; mounts sidebar, mobile header, right drawer
-- `AppSidebar.tsx` — Shared sidebar implementation (all personas)
+- `AppSidebar.tsx` — Shared sidebar implementation (all personas). Props: `config`, `persona`.
 - `AdminSidebar.tsx` — Admin persona wrapper
 - `ProviderSidebar.tsx` — Provider persona wrapper
 - `FacilitiesSidebar.tsx` — Facilities persona wrapper
@@ -132,7 +135,7 @@ Platform routes use `PlatformShell` directly with `SidebarProvider defaultOpen={
 - `facilities-sidebar-config.ts` — Facilities nav groups and account config
 - `fulfillment-sidebar-config.ts` — Fulfillment nav groups and account config
 - `platform-sidebar-config.ts` — Platform nav groups and account config
-- `RightSidebarDrawer.tsx` — Right-edge calendar + AI assistant drawer
+- `RightSidebarDrawer.tsx` — Right-edge calendar + AI assistant drawer. No persona prop.
 - `SidebarShell.tsx` — Deprecated narrow sidebar; not used by any current route
 - `AppBreadcrumb.tsx` — Breadcrumb nav with persona switcher
 - `route-labels.ts` — Route ID → label mapping, persona role guards

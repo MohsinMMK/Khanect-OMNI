@@ -13,13 +13,30 @@ import type { PersonaType } from "./sidebar-config";
 
 export type { PersonaType };
 
+function MobileHeader() {
+  const { toggleSidebar } = useSidebar();
+
+  // Only render on mobile; still mount so hydration matches
+  return (
+    <div className="flex md:hidden items-center gap-3 px-4 py-3 border-b bg-background/80 backdrop-blur-sm sticky top-0 z-30">
+      <button
+        type="button"
+        onClick={toggleSidebar}
+        className="inline-flex items-center justify-center rounded-md p-2 text-foreground hover:bg-accent transition-colors"
+        aria-label="Open menu"
+      >
+        <List className="h-5 w-5" />
+      </button>
+      <span className="font-semibold text-sm">Khanect</span>
+    </div>
+  );
+}
+
 interface AppShellProps {
   persona: PersonaType;
 }
 
 export function AppShell({ persona }: AppShellProps) {
-  console.log("[shell] AppShell rendering with persona:", persona);
-
   const SidebarComponent = {
     admin: AdminSidebar,
     provider: ProviderSidebar,
@@ -47,15 +64,8 @@ export function AppShell({ persona }: AppShellProps) {
   const isScheduleRoute =
     pathname.startsWith("/schedule") || pathname.startsWith("/provider/schedule");
 
-  console.log("[shell] Rendering AppShell:", {
-    persona,
-    pathname,
-    showRightDrawer,
-    isScheduleRoute,
-  });
-
   return (
-    <SidebarProvider defaultOpen={true}>
+    <SidebarProvider defaultOpen={true} style={{ "--sidebar-width-icon": "2.5rem" }}>
       <RightSidebarDrawerProvider>
         <SidebarComponent />
         <SidebarInset>
@@ -73,7 +83,7 @@ export function AppShell({ persona }: AppShellProps) {
                   <Outlet />
                 </div>
               </main>
-              {showRightDrawer && <RightSidebarDrawer persona={persona} />}
+              {showRightDrawer && <RightSidebarDrawer />}
             </div>
           </div>
         </SidebarInset>
@@ -83,21 +93,4 @@ export function AppShell({ persona }: AppShellProps) {
   );
 }
 
-function MobileHeader() {
-  const { toggleSidebar } = useSidebar();
 
-  // Only render on mobile; still mount so hydration matches
-  return (
-    <div className="flex md:hidden items-center gap-3 px-4 py-3 border-b bg-background/80 backdrop-blur-sm sticky top-0 z-30">
-      <button
-        type="button"
-        onClick={toggleSidebar}
-        className="inline-flex items-center justify-center rounded-md p-2 text-foreground hover:bg-accent transition-colors"
-        aria-label="Open menu"
-      >
-        <List className="h-5 w-5" />
-      </button>
-      <span className="font-semibold text-sm">Khanect</span>
-    </div>
-  );
-}

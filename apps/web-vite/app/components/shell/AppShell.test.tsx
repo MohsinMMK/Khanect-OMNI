@@ -48,8 +48,8 @@ vi.mock("./FulfillmentSidebar", () => ({
 }));
 
 vi.mock("./RightSidebarDrawer", () => ({
-  RightSidebarDrawer: ({ persona }: { persona: string }) => (
-    <aside data-testid="right-drawer" data-persona={persona}>
+  RightSidebarDrawer: () => (
+    <aside data-testid="right-drawer">
       Right Sidebar Drawer
     </aside>
   ),

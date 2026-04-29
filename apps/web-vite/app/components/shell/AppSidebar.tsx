@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, Fragment } from "react";
 import { Link, useRouterState, useNavigate, useRouter } from "@tanstack/react-router";
 import {
   Sidebar,
@@ -12,6 +12,7 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
   SidebarRail,
+  SidebarSeparator,
   SidebarTrigger,
   useSidebar,
 } from "@khanect/ui";
@@ -60,7 +61,6 @@ function isRouteActive(to: string, currentPath: string, match: SidebarMatchMode)
 
 interface AppSidebarProps {
   config: SharedSidebarConfig;
-  title: string;
   persona: PersonaType;
 }
 
@@ -91,7 +91,7 @@ function LogoutMenuItem() {
   );
 }
 
-export function AppSidebar({ config, title: _title, persona }: AppSidebarProps) {
+export function AppSidebar({ config, persona }: AppSidebarProps) {
   const routerState = useRouterState();
   const navigate = useNavigate();
   const currentPath = routerState.location.pathname;
@@ -126,12 +126,12 @@ export function AppSidebar({ config, title: _title, persona }: AppSidebarProps) 
 
   return (
     <>
-      <Sidebar collapsible="icon" variant="sidebar" className="group/sidebar" data-testid="sidebar">
-        <SidebarHeader>
+      <Sidebar collapsible="icon" variant="sidebar" data-testid="sidebar">
+        <SidebarHeader className="group-data-[collapsible=icon]:p-1">
           <div
             className={cn(
-              "flex items-center px-2 gap-2",
-              isCollapsed ? "justify-center relative" : "justify-between",
+              "flex items-center gap-2",
+              isCollapsed ? "flex-col justify-center px-1 py-2" : "px-2 justify-between",
             )}
           >
             {/* Logo */}
@@ -157,15 +157,8 @@ export function AppSidebar({ config, title: _title, persona }: AppSidebarProps) 
               </Select>
             )}
 
-            {/* Toggle button - centered and solid when collapsed, hover-visible */}
-            <div
-              className={cn(
-                "flex items-center transition-opacity duration-200",
-                isCollapsed
-                  ? "absolute inset-x-0 justify-center opacity-0 group-hover/sidebar:opacity-100"
-                  : "",
-              )}
-            >
+            {/* Toggle button */}
+            <div className={cn("flex items-center", isCollapsed && "mt-1")}>
               <SidebarTrigger
                 className={cn(
                   isCollapsed &&
@@ -179,38 +172,38 @@ export function AppSidebar({ config, title: _title, persona }: AppSidebarProps) 
         <SidebarContent>
           {/* Search trigger - opens command palette */}
           <div className={cn("px-2 pb-2", isCollapsed && "px-1")}>
-            <button
-              type="button"
-              onClick={() => setCommandOpen(true)}
-              className={cn(
-                "flex items-center gap-2 text-sm text-sidebar-foreground/60 hover:text-sidebar-foreground bg-sidebar-accent/50 hover:bg-sidebar-accent rounded-lg px-3 py-2 transition-colors w-full",
-                isCollapsed && "justify-center px-2",
-              )}
-            >
-              <MagnifyingGlass className="h-4 w-4 shrink-0" />
-              {!isCollapsed && (
-                <>
-                  <span className="flex-1 text-left">Search</span>
-                  <kbd className="hidden sm:inline-flex items-center gap-0.5 rounded border border-sidebar-border bg-sidebar/70 px-1.5 py-0.5 text-[10px] text-sidebar-foreground/40">
-                    ⌘K
-                  </kbd>
-                </>
-              )}
-            </button>
+            <SidebarMenu>
+              <SidebarMenuItem>
+                <SidebarMenuButton
+                  onClick={() => setCommandOpen(true)}
+                  tooltip="Search"
+                  className={cn(
+                    "text-sidebar-foreground/60 hover:text-sidebar-foreground",
+                    isCollapsed && "justify-center"
+                  )}
+                >
+                  <MagnifyingGlass />
+                  <span className="group-data-[collapsible=icon]:hidden flex-1 text-left">Search</span>
+                  {!isCollapsed && (
+                    <kbd className="hidden sm:inline-flex items-center gap-0.5 rounded border border-sidebar-border bg-sidebar/70 px-1.5 py-0.5 text-[10px] text-sidebar-foreground/40">
+                      ⌘K
+                    </kbd>
+                  )}
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+            </SidebarMenu>
           </div>
 
-          {config.groups.map((group) => (
-            <SidebarGroup key={group.label}>
-              <SidebarGroupLabel
-                className={cn("transition-opacity duration-200", isCollapsed && "opacity-0")}
-              >
-                {group.label}
-              </SidebarGroupLabel>
+          {config.groups.map((group, index) => (
+            <Fragment key={group.label}>
+              {index > 0 && <SidebarSeparator className="my-1" />}
+              <SidebarGroup className="group-data-[collapsible=icon]:px-1">
+              <SidebarGroupLabel className="group-data-[collapsible=icon]:hidden">{group.label}</SidebarGroupLabel>
               <SidebarGroupContent>
                 <SidebarMenu>
                   {group.items.map((item) => {
                     const isActive = isRouteActive(item.to, currentPath, item.match ?? "prefix");
-                    const Icon = isActive ? item.activeIcon : item.icon;
+                    const Icon = item.icon;
 
                     return (
                       <SidebarMenuItem key={item.to}>
@@ -222,17 +215,19 @@ export function AppSidebar({ config, title: _title, persona }: AppSidebarProps) 
                           className={cn(
                             "transition-colors",
                             !isActive && "text-muted-foreground hover:text-foreground",
+                            isCollapsed && "justify-center"
                           )}
                         >
                           <Icon weight={isActive ? "fill" : "regular"} />
-                          <span>{item.label}</span>
+                          <span className="group-data-[collapsible=icon]:hidden">{item.label}</span>
                         </SidebarMenuButton>
                       </SidebarMenuItem>
                     );
                   })}
                 </SidebarMenu>
               </SidebarGroupContent>
-            </SidebarGroup>
+              </SidebarGroup>
+            </Fragment>
           ))}
         </SidebarContent>
 
@@ -245,7 +240,10 @@ export function AppSidebar({ config, title: _title, persona }: AppSidebarProps) 
                   render={
                     <SidebarMenuButton
                       size="default"
-                      className="w-full justify-start px-2 data-[state=open]:bg-sidebar-accent"
+                      className={cn(
+                        "w-full px-2 data-[state=open]:bg-sidebar-accent",
+                        isCollapsed ? "justify-center" : "justify-start"
+                      )}
                     >
                       <Avatar className="size-8 shrink-0">
                         <AvatarFallback className="bg-accent/30 text-xs font-medium">

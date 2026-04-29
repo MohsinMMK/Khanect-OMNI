@@ -13,21 +13,25 @@ export const fulfillmentSidebarConfig: SharedSidebarConfig = {
     {
       label: "General",
       items: [
-        { to: "/fulfillment", label: "Board", icon: House, activeIcon: House, match: "exact" },
-        { to: "/queue", label: "Queue", icon: FileText, activeIcon: FileText },
+        { to: "/fulfillment", label: "Board", icon: House, match: "exact" },
+
+        { to: "/queue", label: "Queue", icon: FileText },
+
         {
           to: "/requisitions",
           label: "Ward Requisitions",
           icon: ClipboardText,
-          activeIcon: ClipboardText,
+
         },
-        { to: "/inventory", label: "Inventory", icon: FolderOpen, activeIcon: FolderOpen },
-        { to: "/alerts", label: "Alerts", icon: ChatCircle, activeIcon: ChatCircle },
+        { to: "/inventory", label: "Inventory", icon: FolderOpen },
+
+        { to: "/alerts", label: "Alerts", icon: ChatCircle },
+
         {
           to: "/fulfillment/schedule",
           label: "Schedule",
           icon: CalendarCheck,
-          activeIcon: CalendarCheck,
+
         },
       ],
     },

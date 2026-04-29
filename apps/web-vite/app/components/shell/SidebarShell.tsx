@@ -12,7 +12,7 @@ function isRouteActive(to: string, currentPath: string, match: SidebarMatchMode)
 
 function SidebarNavLink({ item, currentPath }: { item: SidebarNavItem; currentPath: string }) {
   const isActive = isRouteActive(item.to, currentPath, item.match ?? "prefix");
-  const Icon = isActive ? item.activeIcon : item.icon;
+  const Icon = item.icon;
 
   return (
     <Link

@@ -35,7 +35,7 @@ import {
   endOfWeek,
 } from "date-fns";
 import { createWebRuntime } from "../../lib/data-layer/runtime";
-import type { PersonaType } from "./sidebar-config";
+
 
 // Lazy load AssistantSidebar to break circular dependency
 const AssistantSidebar = lazy(() =>
@@ -121,11 +121,7 @@ export function useRightSidebarDrawer() {
   return context;
 }
 
-interface RightSidebarDrawerProps {
-  persona: PersonaType;
-}
-
-export function RightSidebarDrawer({ persona: _persona }: RightSidebarDrawerProps) {
+export function RightSidebarDrawer() {
   const { state, toggleCalendar, toggleAssistant } = useRightSidebarDrawer();
   const isCalendarActive = state.isOpen && state.panel === "calendar";
   const isAssistantActive = state.isOpen && state.panel === "assistant";

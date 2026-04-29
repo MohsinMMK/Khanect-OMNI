@@ -11,7 +11,6 @@ export interface SidebarNavItem {
   to: string; // TanStack Router uses 'to' instead of 'href'
   label: string;
   icon: SidebarIconComponent;
-  activeIcon: SidebarIconComponent;
   match?: SidebarMatchMode;
   shortcut?: string;
 }

@@ -13,17 +13,22 @@ export const facilitiesSidebarConfig: SharedSidebarConfig = {
     {
       label: "General",
       items: [
-        { to: "/facilities", label: "My Jobs", icon: House, activeIcon: House, match: "exact" },
-        { to: "/facilities/beds", label: "Bed Board", icon: Bed, activeIcon: Bed },
+        { to: "/facilities", label: "My Jobs", icon: House, match: "exact" },
+
+        { to: "/facilities/beds", label: "Bed Board", icon: Bed },
+
         {
           to: "/facilities/schedule",
           label: "Schedule",
           icon: CalendarCheck,
-          activeIcon: CalendarCheck,
+
         },
-        { to: "/facilities/map", label: "Location Map", icon: FolderOpen, activeIcon: FolderOpen },
-        { to: "/facilities/history", label: "History", icon: ChartBar, activeIcon: ChartBar },
-        { to: "/facilities/alerts", label: "Alerts", icon: ChatCircle, activeIcon: ChatCircle },
+        { to: "/facilities/map", label: "Location Map", icon: FolderOpen },
+
+        { to: "/facilities/history", label: "History", icon: ChartBar },
+
+        { to: "/facilities/alerts", label: "Alerts", icon: ChatCircle },
+
       ],
     },
   ],
