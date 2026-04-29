@@ -2,7 +2,7 @@
 
 import { createFileRoute } from "@tanstack/react-router";
 import { useMutation, useQuery } from "@tanstack/react-query";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import {
   User,
   Gear,
@@ -37,14 +37,10 @@ export const Route = createFileRoute("/_authenticated/_admin/settings")({
   component: SettingsPage,
 });
 
-// Extended accent colors to match mockup
-type ExtendedAccentColor = AccentColor | "blue" | "green" | "purple" | "orange";
-
-const ACCENT_COLORS: { value: ExtendedAccentColor; label: string; color: string }[] = [
-  { value: "blue", label: "Blue", color: "oklch(0.546 0.245 262.881)" },
-  { value: "green", label: "Green", color: "oklch(0.527 0.245 142.1)" },
-  { value: "purple", label: "Purple", color: "oklch(0.558 0.245 292.7)" },
-  { value: "orange", label: "Orange", color: "oklch(0.646 0.222 55.1)" },
+const ACCENT_COLORS: { value: AccentColor; label: string; color: string }[] = [
+  { value: "emerald", label: "Emerald", color: "oklch(0.696 0.17 162.48)" },
+  { value: "sky", label: "Sky", color: "oklch(0.715 0.143 215.221)" },
+  { value: "teal", label: "Teal", color: "oklch(0.696 0.14 194.768)" },
 ];
 
 const SETTINGS_NAV = [
@@ -222,11 +218,21 @@ function AccountSettings({ profile }: { profile: { fullName: string; email?: str
 
 // Appearance Settings Section
 function AppearanceSettings() {
-  const { accent, setAccent, isDark, toggleDark } = useTheme();
+  const { accent, setAccent, isDark, setIsDark } = useTheme();
   const [selectedFont, setSelectedFont] = useState("sans");
 
-  // Map accent to closest available
-  const currentAccent = ACCENT_COLORS.find((c) => c.value === accent)?.value || "blue";
+  // Use the actual accent from theme
+  const currentAccent = accent;
+
+  // Detect system theme preference
+  const [systemPrefersDark, setSystemPrefersDark] = useState(false);
+  useEffect(() => {
+    const media = window.matchMedia("(prefers-color-scheme: dark)");
+    setSystemPrefersDark(media.matches);
+    const listener = (e: MediaQueryListEvent) => setSystemPrefersDark(e.matches);
+    media.addEventListener("change", listener);
+    return () => media.removeEventListener("change", listener);
+  }, []);
 
   return (
     <div className="space-y-6">
@@ -241,24 +247,28 @@ function AppearanceSettings() {
           <CardDescription>Choose your preferred theme</CardDescription>
         </CardHeader>
         <CardContent>
-          <div className="grid grid-cols-3 gap-4">
+          <div 
+            className="grid grid-cols-3 gap-4" 
+            role="radiogroup" 
+            aria-label="Theme selection"
+          >
             <ThemeCard
               theme="light"
               label="Light"
               isSelected={!isDark}
-              onClick={() => isDark && toggleDark()}
+              onClick={() => setIsDark(false)}
             />
             <ThemeCard
               theme="dark"
               label="Dark"
               isSelected={isDark}
-              onClick={() => !isDark && toggleDark()}
+              onClick={() => setIsDark(true)}
             />
             <ThemeCard
               theme="system"
               label="System"
               isSelected={false}
-              onClick={() => toggleDark()}
+              onClick={() => setIsDark(systemPrefersDark)}
             />
           </div>
         </CardContent>
@@ -270,11 +280,15 @@ function AppearanceSettings() {
           <CardDescription>Choose your preferred accent color</CardDescription>
         </CardHeader>
         <CardContent>
-          <div className="flex gap-3">
+          <div 
+            className="flex gap-3" 
+            role="radiogroup" 
+            aria-label="Accent color selection"
+          >
             {ACCENT_COLORS.map((color) => (
               <button
                 key={color.value}
-                onClick={() => setAccent(color.value as AccentColor)}
+                onClick={() => setAccent(color.value)}
                 className={cn(
                   "size-10 rounded-full border-2 transition-all",
                   "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
@@ -283,8 +297,11 @@ function AppearanceSettings() {
                     : "border-transparent hover:scale-110",
                 )}
                 style={{ backgroundColor: color.color }}
+                role="radio"
+                aria-checked={currentAccent === color.value}
                 aria-label={`Select ${color.label} accent color`}
                 title={color.label}
+                tabIndex={currentAccent === color.value ? 0 : -1}
               />
             ))}
           </div>
@@ -356,6 +373,9 @@ function ThemeCard({
           ? "border-primary bg-primary/5"
           : "border-border bg-card hover:border-muted-foreground/50",
       )}
+      role="radio"
+      aria-checked={isSelected}
+      tabIndex={isSelected ? 0 : -1}
     >
       {/* Theme preview */}
       <div

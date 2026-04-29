@@ -9,6 +9,7 @@ interface ThemeContextType {
   setAccent: (accent: AccentColor) => void;
   isDark: boolean;
   toggleDark: () => void;
+  setIsDark: (isDark: boolean) => void;
 }
 
 const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
@@ -126,7 +127,7 @@ export function ThemeProvider({ children }: ThemeProviderProps) {
   };
 
   return (
-    <ThemeContext.Provider value={{ accent, setAccent, isDark, toggleDark }}>
+    <ThemeContext.Provider value={{ accent, setAccent, isDark, toggleDark, setIsDark }}>
       {children}
     </ThemeContext.Provider>
   );

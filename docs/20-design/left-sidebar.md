@@ -60,7 +60,7 @@ AppShell
 | Concern | Current behavior |
 | --- | --- |
 | Expanded width | `200px` |
-| Collapsed width | `64px` (`group-data-[collapsible=icon]`) |
+| Collapsed width | `40px` (`group-data-[collapsible=icon]`, `--sidebar-width-icon: 2.5rem`) |
 | Collapse control | `useSidebar()` state from `@khanect/ui/components/sidebar`; persisted to `document.cookie` |
 | Active route matching | `prefix` (default), `exact`, or `root-or-exact` from nav item `match` field |
 | Collapsed labels | hidden; tooltip reveals on hover via `SidebarMenuButton` `tooltip` prop |
@@ -94,7 +94,7 @@ All personas share `AppSidebar` and differ only by config:
 
 | Persona | Groups | Items | Notable entries |
 |--------|--------|-------|-----------------|
-| **admin** | 5 | 18 | Dashboard, Staff, Schedule, Patients, Bed Board, Statistics & reports, Billing, Documents base, Health Timeline, Reminders, Education, Compliance, Consents, Audit Logs, Anonymization, Referrals, AI Insights, AI Assistant, API Docs, Settings |
+| **admin** | 5 | 20 | Dashboard, Staff, Schedule, Patients, Bed Board, Statistics & reports, Billing, Documents base, Health Timeline, Reminders, Education, Compliance, Consents, Audit Logs, Anonymization, Referrals, AI Insights, AI Assistant, API Docs, Settings |
 | **provider** | 1 | 3 | Home, My Patients, Schedule |
 | **facilities** | 1 | 6 | My Jobs, Bed Board, Schedule, Location Map, History, Alerts |
 | **fulfillment** | 1 | 6 | Board, Queue, Ward Requisitions, Inventory, Alerts, Schedule |

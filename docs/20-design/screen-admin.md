@@ -191,7 +191,7 @@ The billing page is defined **inline** in the lazy route file and consists of:
 - `RevenueDonut`, `LatestTransactions`, and `WaitingBills` **do not exist** in the codebase
 - Claims-related components live in `apps/web-vite/app/components/claims/`, not `components/billing/`
 - The right drawer rail is still present because the admin shell renders it globally
-- Billing-specific copilot behavior lives in `RightSidebarDrawer.tsx` and `StaffBillingCopilotSidebar.tsx`
+- Billing-specific features are handled within the billing page components
 
 ## Related Docs
 
@@ -266,7 +266,7 @@ The compliance page is defined **inline** in the lazy route file. It includes:
 # Clinical Worklist Panel
 
 > **Component:** `ClinicalWorklistPanel`  
-> **Location:** `src/features/dashboard/components/ClinicalWorklistPanel.tsx`  
+> **Location:** `apps/web-vite/app/components/clinical-worklist/ClinicalWorklistPanel.tsx`  
 > **Used In:** Provider dashboard (`/provider`)  
 > **Last Updated:** 2026-03-17
 
@@ -293,9 +293,9 @@ ClinicalWorklistPanel
 
 | Component | File Path |
 |-----------|-----------|
-| `ClinicalWorklistPanel` | `src/features/dashboard/components/ClinicalWorklistPanel.tsx` |
-| `PatientList` | `src/features/dashboard/components/PatientList.tsx` |
-| `VisitDetails` | `src/features/dashboard/components/VisitDetails.tsx` |
+| `ClinicalWorklistPanel` | `apps/web-vite/app/components/clinical-worklist/ClinicalWorklistPanel.tsx` |
+| `PatientList` | `apps/web-vite/app/components/clinical-worklist/PatientList.tsx` |
+| `VisitDetails` | `apps/web-vite/app/components/clinical-worklist/VisitDetails.tsx` |
 
 ---
 
@@ -492,9 +492,9 @@ import { ClinicalWorklistPanel } from '@/features/dashboard/components'
 
 export default function ProviderDashboard() {
   return (
-    <UniversalLayout persona="provider">
+    <AppShell persona="provider">
       <ClinicalWorklistPanel patientProfileBasePath="/patients" />
-    </UniversalLayout>
+    </AppShell>
   )
 }
 ```
@@ -521,8 +521,8 @@ export default function ProviderDashboard() {
 
 # Right Sidebar Component Specification
 
-> **File:** `src/components/shared/layout/RightSidebarDrawer.tsx`
-> **Layout shell:** `UniversalLayout`
+> **File:** `apps/web-vite/app/components/shell/RightSidebarDrawer.tsx`
+> **Layout shell:** `AppShell`
 > **Context provider:** `RightSidebarDrawerProvider`
 
 ## Overview
@@ -531,37 +531,28 @@ The right sidebar is a shared action rail plus floating drawer used by admin and
 
 ## Verified Against
 
-- `apps/web-vite/app/components/shared/layout/RightSidebarDrawer.tsx`
-- `apps/web-vite/app/components/shared/layout/UniversalLayout.tsx`
-- `apps/web-vite/app/components/shared/layout/CalendarSidebar.tsx`
-- `apps/web-vite/app/features/staff/components/StaffBillingCopilotSidebar.tsx`
-- `apps/web-vite/app/features/provider/components/ProviderClinicalCopilotSidebar.tsx`
-- `apps/web-vite/app/features/provider/components/ProviderComplianceCopilotSidebar.tsx`
+- `apps/web-vite/app/components/shell/RightSidebarDrawer.tsx`
+- `apps/web-vite/app/components/shell/AppShell.tsx`
+- `apps/web-vite/app/components/shell/CalendarSidebar.tsx`
 
 ## Current Structure
 
 ```
 RightSidebarDrawer
-â”œâ”€â”€ action rail (`w-12`)
-â”‚   â”œâ”€â”€ calendar toggle
-â”‚   â”œâ”€â”€ clinical copilot toggle (provider)
-â”‚   â”œâ”€â”€ billing copilot toggle (admin)
-â”‚   â””â”€â”€ compliance copilot toggle (provider)
-â””â”€â”€ floating drawer (`w-[480px]`, `right-14`)
-    â”œâ”€â”€ CalendarSidebar
-    â”œâ”€â”€ StaffBillingCopilotSidebar
-    â”œâ”€â”€ ProviderClinicalCopilotSidebar
-    â””â”€â”€ ProviderComplianceCopilotSidebar
+├─ action rail (`w-12`)
+│   └─ calendar toggle
+└─ floating drawer (`w-[480px]`, `right-14`)
+    └─ CalendarSidebar
 ```
 
 ## Current Persona Support
 
-| Persona | Panels supported in component | Rendered by `UniversalLayout` |
+| Persona | Panels supported in component | Rendered by `AppShell` |
 | --- | --- | --- |
-| admin | calendar, billing copilot | yes |
-| provider | calendar, clinical copilot, compliance copilot | yes |
+| admin | calendar | yes |
+| provider | calendar | yes |
 | facilities | none | no |
-| fulfillment | billing copilot logic exists in component state | no |
+| fulfillment | none | no |
 
 Implementation note:
 
@@ -652,168 +643,7 @@ function CalendarPanel() {
 
 - `RightSidebarDrawer.tsx`
 - `CalendarSidebar.tsx`
-- `StaffBillingCopilotSidebar.tsx`
-- `ProviderClinicalCopilotSidebar.tsx`
-- `ProviderComplianceCopilotSidebar.tsx`
-- `UniversalLayout.tsx`
-
-
----
-
-## Source: components/staff-billing-copilot.md
-
-# Staff Billing Copilot Component Specification
-
-> **File:** `src/features/staff/components/StaffBillingCopilotSidebar.tsx`
-> **Layout Context:** Rendered within `RightSidebarDrawer`
-> **Role:** Admin / Staff (Fulfillment / Billing)
-> **Last Updated:** 2026-03-23
-
----
-
-## Overview
-
-The `StaffBillingCopilotSidebar` is an AI-powered billing assistant panel that slides out from the `RightSidebarDrawer`. It provides context-aware billing support by preloading patient data, outstanding balances, and insurance status based on where the user opened the copilot (e.g., patient search, billing dashboard).
-
----
-
-## Component Structure
-
-```
-StaffBillingCopilotSidebar (flex h-full flex-col bg-background)
-â”œâ”€â”€ Header
-â”‚   â”œâ”€â”€ Badge ("Billing copilot" with Sparkles icon)
-â”‚   â”œâ”€â”€ Title ("Billing operations support")
-â”‚   â””â”€â”€ Description (Source context label)
-â””â”€â”€ Scrollable Content (flex-1 overflow-y-auto)
-    â”œâ”€â”€ Patient Billing Context Card
-    â”‚   â”œâ”€â”€ Patient Name & ID
-    â”‚   â”œâ”€â”€ Current Balance (formatted in INR)
-    â”‚   â””â”€â”€ Insurance Status Badge
-    â”œâ”€â”€ Quick Actions Card
-    â”‚   â”œâ”€â”€ Create invoice button
-    â”‚   â”œâ”€â”€ Process payment button
-    â”‚   â””â”€â”€ Verify insurance button
-    â”œâ”€â”€ Prepared Context Card
-    â”‚   â””â”€â”€ Summary of preloaded data
-    â”œâ”€â”€ Suggested Tasks Card
-    â”‚   â””â”€â”€ Dynamically generated prompts based on context
-    â””â”€â”€ Billing Guardrails Card
-        â””â”€â”€ Amber alert/warning context
-```
-
----
-
-## UI Composition & Guidelines
-
-The sidebar is built strictly using `shadcn/ui` components to adhere to `coss-ui-ux` standards.
-
-### Card Constraints (Flex Layout)
-To avoid overlapping or content cropping inside flex-based scroll containers, the `Card` structures are explicitly composed with `flex flex-col`:
-
-```tsx
-<Card className="flex flex-col">
-  <CardHeader className="pb-3">
-    <CardTitle className="flex items-center gap-2 text-sm font-medium text-foreground">
-      <Icon className="size-4 text-muted-foreground" />
-      Title
-    </CardTitle>
-  </CardHeader>
-  <CardContent className="flex flex-col gap-2">
-    {/* Content */}
-  </CardContent>
-</Card>
-```
-
-### Action Handling
-Action buttons use `sonner` toasts for immediate user feedback.
-
-```tsx
-import { toast } from "sonner"
-
-const handleAction = (actionName: string) => {
-  toast.success(`Action initiated: ${actionName}`, {
-    description: "This feature will be connected to the AI agent in a future update."
-  })
-}
-```
-
----
-
-## Data Model
-
-### Context Prop
-
-The component takes a `context` prop of type `StaffBillingCopilotContext` to define the preloaded state:
-
-```typescript
-export type StaffBillingCopilotContext = {
-  source: 'patient-search' | 'billing-dashboard';
-  patientId?: string;
-  patientName?: string;
-  balanceDue?: number; // Represented in cents/paise
-  currency?: string;
-  insuranceStatus?: 'verified' | 'pending' | 'unverified';
-  summary?: string;
-};
-```
-
----
-
-## Formatting
-
-### Currency Formatting
-Amounts are passed in smallest currency units (e.g., paise for INR) and formatted safely:
-
-```typescript
-function formatCurrency(amount: number, currency: string = "INR"): string {
-  const rupees = amount / 100
-  return new Intl.NumberFormat("en-IN", {
-    style: "currency",
-    currency: currency,
-  }).format(rupees)
-}
-```
-
----
-
-## Visual States
-
-### Status Colors
-- **Verified Insurance:** `success` variants (`bg-success/10 text-success border-success/20`)
-- **Pending Insurance:** `warning` variants (`bg-warning/10 text-warning border-warning/20`)
-- **Unverified Insurance:** `destructive` variants (`bg-destructive/10 text-destructive border-destructive/20`)
-- **Quick Action Icons:**
-  - Invoice: `chart-2`
-  - Payment: `success`
-  - Insurance: `primary`
-- **Header badge:** informational/chart accent instead of raw `sky` palette classes
-- **Guardrails card:** `warning` semantic tokens, not raw amber utilities
-
-### Token Rule
-
-This component should not use raw Tailwind palette families such as `sky`, `emerald`, `amber`, or `violet` in implementation code. Consume the runtime theme through semantic tokens or chart tokens only.
-
----
-
-## Related Files
-
-| File | Purpose |
-|------|---------|
-| `RightSidebarDrawer.tsx` | Parent container that toggles and mounts the sidebar |
-| `StaffBillingCopilotSidebar.tsx` | Main component implementation |
-| `components/ui/card.tsx` | Base primitive for layout blocks |
-| `components/ui/badge.tsx` | Base primitive for status indicators |
-| `components/ui/sonner.tsx` | Toast notification provider |
-
----
-
-## Modification Checklist
-
-- [ ] Use `shadcn/ui` components (`Card`, `Badge`) instead of raw HTML.
-- [ ] Use `flex flex-col` on `Card` and `CardContent` to prevent flex children from shrinking.
-- [ ] Implement `onClick` handlers for interactive elements using `sonner` toasts.
-- [ ] Do not add a "close" (`X`) button to the header; the parent `RightSidebarDrawer` handles dismissing the drawer.
+- `AppShell.tsx`
 
 
 ---
@@ -1120,7 +950,7 @@ Verified against `apps/web-vite/app/routes/` and the shared admin shell files.
 |-------|------------|-------------------|----------------|--------------|------------|
 | `/dashboard` | `_authenticated._admin.dashboard.lazy.tsx` | Inline `DashboardPage` with widget grid | dashboard | available | documented |
 | `/staff` | `_authenticated._admin.staff.lazy.tsx` | Inline `StaffPage` with staff management UI | staff | available | documented |
-| `/schedule` | `_authenticated._admin.schedule.lazy.tsx` | `SchedulePageContent` | schedule | hidden for schedule route | documented |
+| `/schedule` | `_authenticated._admin.schedule.lazy.tsx` | `SchedulePageContent` | schedule | visible (content area uses `overflow-hidden`) | documented |
 | `/patients` | `_authenticated._admin.patients.lazy.tsx` | Inline `PatientsPage` with patient list UI | patients | available | documented |
 | `/patients/new` | `_authenticated._admin.patients.new.tsx` | Inline `NewPatientPage` registration form | patients | available | documented |
 | `/patients/$id` | `_authenticated._admin.patients.$id.lazy.tsx` | Inline `PatientDetailPage` with tabs | patients | available | documented |
@@ -1128,9 +958,9 @@ Verified against `apps/web-vite/app/routes/` and the shared admin shell files.
 | `/billing` | `_authenticated._admin.billing.lazy.tsx` | Inline `BillingPage` with tabs for bills/payments/claims | billing | available | documented |
 | `/documents` | `_authenticated._admin.documents.lazy.tsx` | Inline `DocumentsPage` | documents | available | documented |
 | `/settings` | `_authenticated._admin.settings.tsx` | Inline `SettingsPage` | settings | available | documented |
-| `/compliance` | `_authenticated._admin.compliance.lazy.tsx` | Inline `CompliancePage` | compliance | available, page wraps own layout | documented |
-| `/api-docs` | `_authenticated._admin.api-docs.lazy.tsx` | Inline `APIDocsPage` | dashboard | available, page wraps own layout | documented |
-| `/ai-assistant` | `_authenticated._admin.ai-assistant.lazy.tsx` | Inline `AIAssistantPage` | dashboard | available, page wraps own layout | documented |
+| `/compliance` | `_authenticated._admin.compliance.lazy.tsx` | Inline `CompliancePage` | compliance | available | documented |
+| `/api-docs` | `_authenticated._admin.api-docs.lazy.tsx` | Inline `APIDocsPage` | dashboard | available | documented |
+| `/ai-assistant` | `_authenticated._admin.ai-assistant.lazy.tsx` | Inline `AIAssistantPage` | dashboard | available | documented |
 
 ## Navigation Notes
 
