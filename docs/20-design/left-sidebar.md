@@ -28,7 +28,6 @@ The sidebar is rendered inside `AppShell`, which wraps it in `SidebarProvider` a
 - `apps/web-vite/app/components/shell/fulfillment-sidebar-config.ts`
 - `apps/web-vite/app/components/shell/platform-sidebar-config.ts`
 - `apps/web-vite/app/components/shell/RightSidebarDrawer.tsx`
-- `apps/web-vite/app/components/shell/SidebarShell.tsx` (deprecated/orphaned)
 
 ## Current Structure
 
@@ -136,6 +135,5 @@ Platform routes use `PlatformShell` directly with `SidebarProvider defaultOpen={
 - `fulfillment-sidebar-config.ts` — Fulfillment nav groups and account config
 - `platform-sidebar-config.ts` — Platform nav groups and account config
 - `RightSidebarDrawer.tsx` — Right-edge calendar + AI assistant drawer. No persona prop.
-- `SidebarShell.tsx` — Deprecated narrow sidebar; not used by any current route
 - `AppBreadcrumb.tsx` — Breadcrumb nav with persona switcher
 - `route-labels.ts` — Route ID → label mapping, persona role guards

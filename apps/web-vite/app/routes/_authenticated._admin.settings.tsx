@@ -222,7 +222,6 @@ function AppearanceSettings() {
   const [selectedFont, setSelectedFont] = useState("sans");
 
   // Use the actual accent from theme
-  const currentAccent = accent;
 
   // Detect system theme preference
   const [systemPrefersDark, setSystemPrefersDark] = useState(false);
@@ -292,16 +291,16 @@ function AppearanceSettings() {
                 className={cn(
                   "size-10 rounded-full border-2 transition-all",
                   "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-                  currentAccent === color.value
+                  accent === color.value
                     ? "border-primary ring-2 ring-primary ring-offset-2 ring-offset-background"
                     : "border-transparent hover:scale-110",
                 )}
                 style={{ backgroundColor: color.color }}
                 role="radio"
-                aria-checked={currentAccent === color.value}
+                aria-checked={accent === color.value}
                 aria-label={`Select ${color.label} accent color`}
                 title={color.label}
-                tabIndex={currentAccent === color.value ? 0 : -1}
+                tabIndex={accent === color.value ? 0 : -1}
               />
             ))}
           </div>

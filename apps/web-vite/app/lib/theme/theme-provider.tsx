@@ -4,6 +4,12 @@ import { createContext, useContext, useEffect, useState, type ReactNode } from "
 
 export type AccentColor = "emerald" | "sky" | "teal";
 
+const accentColors: AccentColor[] = ["emerald", "sky", "teal"];
+
+function isAccentColor(value: unknown): value is AccentColor {
+  return typeof value === "string" && accentColors.includes(value as AccentColor);
+}
+
 interface ThemeContextType {
   accent: AccentColor;
   setAccent: (accent: AccentColor) => void;
@@ -40,7 +46,7 @@ function loadStoredState(): ThemeState | null {
     if (stored) {
       const parsed = JSON.parse(stored) as Partial<ThemeState>;
       return {
-        accent: (parsed.accent as AccentColor) || "emerald",
+        accent: isAccentColor(parsed.accent) ? parsed.accent : "emerald",
         isDark: typeof parsed.isDark === "boolean" ? parsed.isDark : getInitialState().isDark,
       };
     }

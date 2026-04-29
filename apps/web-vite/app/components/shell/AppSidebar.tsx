@@ -51,13 +51,8 @@ import {
   AvatarFallback,
 } from "@khanect/ui";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
-import type { SharedSidebarConfig, SidebarMatchMode, PersonaType } from "./sidebar-config";
-
-function isRouteActive(to: string, currentPath: string, match: SidebarMatchMode): boolean {
-  if (match === "exact") return currentPath === to;
-  if (match === "root-or-exact") return currentPath === to || currentPath === "/";
-  return currentPath === to || currentPath.startsWith(to + "/");
-}
+import type { SharedSidebarConfig, PersonaType } from "./sidebar-config";
+import { isRouteActive } from "./sidebar-config";
 
 interface AppSidebarProps {
   config: SharedSidebarConfig;
@@ -65,11 +60,11 @@ interface AppSidebarProps {
 }
 
 const personas = [
-  { label: "Admin", value: "admin" as const, path: "/dashboard" },
-  { label: "Provider", value: "provider" as const, path: "/provider" },
-  { label: "Facilities", value: "facilities" as const, path: "/facilities" },
-  { label: "Fulfillment", value: "fulfillment" as const, path: "/fulfillment" },
-];
+  { label: "Admin", value: "admin", path: "/dashboard" },
+  { label: "Provider", value: "provider", path: "/provider" },
+  { label: "Facilities", value: "facilities", path: "/facilities" },
+  { label: "Fulfillment", value: "fulfillment", path: "/fulfillment" },
+] as const;
 
 function LogoutMenuItem() {
   const router = useRouter();
@@ -107,7 +102,6 @@ export function AppSidebar({ config, persona }: AppSidebarProps) {
     }
   };
 
-  // Keyboard shortcut: ⌘K to open command palette
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key === "k") {
@@ -134,12 +128,10 @@ export function AppSidebar({ config, persona }: AppSidebarProps) {
               isCollapsed ? "flex-col justify-center px-1 py-2" : "px-2 justify-between",
             )}
           >
-            {/* Logo */}
             <div className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary text-primary-foreground font-semibold">
               K
             </div>
 
-            {/* Persona Selector */}
             {!isCollapsed && (
               <Select value={persona} onValueChange={handlePersonaChange}>
                 <SelectTrigger className="h-8 flex-1 bg-sidebar-accent/50 border-sidebar-border text-sidebar-foreground text-xs">
@@ -157,7 +149,6 @@ export function AppSidebar({ config, persona }: AppSidebarProps) {
               </Select>
             )}
 
-            {/* Toggle button */}
             <div className={cn("flex items-center", isCollapsed && "mt-1")}>
               <SidebarTrigger
                 className={cn(

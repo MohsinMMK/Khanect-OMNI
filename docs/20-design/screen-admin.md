@@ -1,6 +1,8 @@
 # Admin Screen Specs
 
 > Route group: _authenticated/_admin | Shell: AdminSidebar | Config: adminSidebarConfig
+> **Convention:** Routes in this group define page components inline in their route files unless noted otherwise.
+
 
 
 ---
@@ -47,7 +49,7 @@ The chat currently uses a **simulated placeholder response**:
 
 ## Implementation Notes
 
-- **The AI assistant route defines its page component inline** â€” there is no separate feature component file
+- Route-local page component; no separate feature file
 - This page is an implementation exception because it wraps the admin shell inside the page file
 - The chat UI is fully route-local and does not delegate to a feature-owned page component
 - The page currently simulates AI responses with `setTimeout`; real integration with `apps/web-vite/app/lib/server-fns/ai-chat.ts` is planned for a future phase
@@ -113,7 +115,7 @@ Current endpoints documented:
 
 ## Implementation Notes
 
-- **The API docs route defines its page component inline** â€” there is no separate feature component file
+- Route-local page component; no separate feature file
 - This page is an implementation exception because it wraps the admin shell inside the page file
 - The displayed endpoints are hardcoded in the route file, not generated from backend contracts
 - The tRPC section currently references `packages/api-client/src/` as the router location
@@ -186,7 +188,7 @@ The billing page is defined **inline** in the lazy route file and consists of:
 
 ## Implementation Notes
 
-- **The billing route defines its page component inline** â€” there is no separate `BillingPage.tsx` in `components/billing/`
+- Route-local page component; no separate `BillingPage.tsx` in `components/billing/`
 - `BillingStatCard` â†’ `StatsCards`; `InvoiceTable` â†’ `BillingTable`
 - `RevenueDonut`, `LatestTransactions`, and `WaitingBills` **do not exist** in the codebase
 - Claims-related components live in `apps/web-vite/app/components/claims/`, not `components/billing/`
@@ -248,7 +250,7 @@ The compliance page is defined **inline** in the lazy route file. It includes:
 
 ## Implementation Notes
 
-- **The compliance route defines its page component inline** â€” there is no `ComplianceDashboard.tsx` in `components/compliance/`
+- Route-local page component; no `ComplianceDashboard.tsx` in `components/compliance/`
 - This page is an implementation exception because it wraps the admin shell in the page file instead of relying solely on the layout route
 - The `components/compliance/` directory contains `AnonymizationManager`, `AuditLogViewer`, and `ConsentManager` but these are not imported by the main compliance route
 - Compliance UI already participates in the semantic-token cleanup and should not use hardcoded Tailwind accent palettes
@@ -831,7 +833,7 @@ The documents page is defined **inline** in the lazy route file. It includes:
 
 ## Implementation Notes
 
-- **The documents route defines its page component inline** â€” there is no `components/documents/` directory and no separate `DocumentsPage.tsx` feature component
+- Route-local page component; no `components/documents/` directory
 - The page fetches documents via `useQuery(documentsListQueryOptions)` with SSR disabled
 - File sizes are formatted with a helper function (`B`, `KB`, `MB`, `GB`)
 - Document type is displayed as a `Badge` with `variant="outline"`
