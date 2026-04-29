@@ -505,7 +505,7 @@ function animateSidebar(ref: RefObject<HTMLElement>, expanded: boolean) {
   if (prefersReducedMotion) {
     // Instant change
     if (ref.current) {
-      ref.current.style.width = expanded ? '200px' : '64px'
+      ref.current.style.width = expanded ? '240px' : '64px'
     }
   } else {
     // Animated change
@@ -807,7 +807,7 @@ margin: 10px;                 // animate layout
 
 ```tsx
 gsap.to(sidebarRef.current, {
-  width: collapsed ? 64 : 200,
+  width: collapsed ? 64 : 240,
   duration: 0.35,
   ease: "power2.out",
   overwrite: "auto",
@@ -827,14 +827,14 @@ gsap.to(sidebarRef.current, {
 function labelClasses(collapsed: boolean) {
   return cn(
     "transition-all duration-200",
-    collapsed ? "max-w-0 opacity-0" : "max-w-[200px] opacity-100"
+    collapsed ? "max-w-0 opacity-0" : "max-w-[240px] opacity-100"
   );
 }
 ```
 
 ## Live Motion Notes
 
-- **Sidebar width:** Animates between `200px` and `64px` over `350ms`
+- **Sidebar width:** Animates between `240px` and `64px` over `350ms`
 - **Sidebar labels:** Fade and collapse over `200ms` via CSS transitions
 - **Sidebar hover:** Diamond logo to CaretRight arrow, `200ms` opacity transition
 - **Card hover:** `-translate-y-0.5` lift with shadow elevation

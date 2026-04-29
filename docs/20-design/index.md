@@ -30,8 +30,8 @@ Validated against `apps/web-vite/app/globals.css`, `AppShell.tsx`, and `RightSid
 
 | Concern | Value | Source |
 | --- | --- | --- |
-| Sidebar expanded width | `200px` | `sidebar-config` consumers |
-| Sidebar collapsed width | `64px` | sidebar components |
+| Sidebar expanded width | `240px` (`15rem`) | `sidebar.tsx` |
+| Sidebar collapsed width | `64px` (`4rem`) | `sidebar.tsx` |
 | Layout content gap | `16px` | `--layout-content-gap` |
 | Main content padding | `p-4` | `AppShell.tsx` |
 | Drawer panel width | `w-[480px]` | `RightSidebarDrawer.tsx` |
@@ -261,8 +261,8 @@ If a route, layout, or component is not verified in source:
 | Content padding | `16px` (`p-4`) |
 | Top nav height | `56px` (`h-14`) |
 | Subnav height | `40px` |
-| Sidebar expanded width | `200px` |
-| Sidebar collapsed width | `64px` |
+| Sidebar expanded width | `240px` (`15rem`) |
+| Sidebar collapsed width | `64px` (`4rem`) |
 | Drawer panel width | `480px` (`w-[480px]`) |
 
 ### Shell Use
@@ -537,8 +537,8 @@ Use this folder when the task changes shell composition, spacing, density, grids
 | --- | --- | --- |
 | Content padding | `p-4` (`16px`) | `AppShell.tsx` |
 | Right drawer gap | `w-[480px]` when open | `RightSidebarDrawer.tsx` |
-| Sidebar width, expanded | `200px` | sidebar config and shell usage |
-| Sidebar width, collapsed | `64px` | sidebar config and shell usage |
+| Sidebar width, expanded | `240px` (`15rem`) | `sidebar.tsx` |
+| Sidebar width, collapsed | `64px` (`4rem`) | `sidebar.tsx` |
 | Drawer panel width | `w-[480px]` | `RightSidebarDrawer.tsx` |
 | Top nav height | `56px` | `TopNav.tsx` (`h-14`) |
 | Subnav height | `40px` | `globals.css` |

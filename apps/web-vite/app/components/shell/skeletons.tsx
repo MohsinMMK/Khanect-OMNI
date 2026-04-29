@@ -10,9 +10,9 @@ export function AuthenticatedSkeleton() {
   return (
     <div className="flex min-h-svh w-full animate-pulse motion-reduce:animate-none">
       {/* Sidebar skeleton */}
-      <div className="w-[200px] shrink-0 bg-sidebar border-r border-sidebar-border" />
+      <div className="w-[240px] shrink-0 bg-sidebar border-r border-sidebar-border" />
       {/* Content skeleton */}
-      <div className="flex-1 px-4 pr-16 pb-4 flex flex-col gap-4">
+      <div className="flex-1 p-4 flex flex-col gap-4">
         <Skeleton className="h-8 w-48" />
         <Skeleton className="h-4 w-full" />
         <Skeleton className="h-4 w-3/4" />
@@ -35,9 +35,9 @@ export function RoleLayoutSkeleton({ persona: _persona }: RoleLayoutSkeletonProp
   return (
     <div className="flex min-h-svh w-full">
       {/* Sidebar placeholder - non-pulsing */}
-      <div className="w-[200px] shrink-0 bg-sidebar border-r border-sidebar-border" />
+      <div className="w-[240px] shrink-0 bg-sidebar border-r border-sidebar-border" />
       {/* Content skeleton - animated */}
-      <div className="flex-1 px-4 pr-16 pb-4 flex flex-col gap-4 animate-pulse motion-reduce:animate-none">
+      <div className="flex-1 p-4 flex flex-col gap-4 animate-pulse motion-reduce:animate-none">
         <Skeleton className="h-8 w-48" />
         <Skeleton className="h-4 w-full" />
         <Skeleton className="h-4 w-3/4" />
@@ -56,7 +56,7 @@ export function PlatformSkeleton() {
   return (
     <div className="flex min-h-svh w-full">
       {/* Platform sidebar placeholder */}
-      <div className="w-[200px] shrink-0 bg-sidebar border-r border-sidebar-border" />
+      <div className="w-[240px] shrink-0 bg-sidebar border-r border-sidebar-border" />
       {/* Content skeleton */}
       <div className="flex-1 p-6 animate-pulse motion-reduce:animate-none">
         <Skeleton className="h-8 w-48" />
