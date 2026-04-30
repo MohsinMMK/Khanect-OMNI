@@ -399,20 +399,19 @@ export async function fetchTenantScheduleFormOptions(
 
   const supabase = await createRequestSupabaseServerClient();
 
-  const [patientsResult, providersResult] = await Promise.all([
-    supabase
-      .from("patients")
-      .select("id, first_name, last_name")
-      .eq("tenant_id", tenantId)
-      .order("first_name", { ascending: true })
-      .limit(300),
-    supabase
-      .from("users")
-      .select("id, first_name, last_name, role_override, role:roles(name)")
-      .eq("tenant_id", tenantId)
-      .order("first_name", { ascending: true })
-      .limit(300),
-  ]);
+  const patientsResult = await supabase
+    .from("patients")
+    .select("id, first_name, last_name")
+    .eq("tenant_id", tenantId)
+    .order("first_name", { ascending: true })
+    .limit(300);
+
+  const providersResult = await supabase
+    .from("users")
+    .select("id, first_name, last_name, role_override, role:roles(name)")
+    .eq("tenant_id", tenantId)
+    .order("first_name", { ascending: true })
+    .limit(300);
 
   const warnings: string[] = [];
   if (patientsResult.error) warnings.push("patients");

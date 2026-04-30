@@ -193,30 +193,27 @@ export async function fetchFulfillmentBoard(tenantId: string): Promise<Fulfillme
     throw new Error("tenantId is required for fulfillment queries");
   }
 
-  const [queueRes, alertsRes, completedRes] = await Promise.all([
-    encoreGet<{ data?: unknown[]; total?: number }>(
-      `/fulfillment-queue?type=&status=pending&page=1&limit=1`,
-      tenantId,
-    ).catch(() => emptyPaginated),
-    encoreGet<{ data?: unknown[]; total?: number }>(
-      `/inventory-alerts/low-stock?page=1&limit=1`,
-      tenantId,
-    ).catch(() => emptyPaginated),
-    encoreGet<{ data?: unknown[]; total?: number }>(
-      `/fulfillment-queue?type=&status=completed&page=1&limit=1`,
-      tenantId,
-    ).catch(() => emptyPaginated),
-  ]);
+  const queueRes = await encoreGet<{ data?: unknown[]; total?: number }>(
+    `/fulfillment-queue?type=&status=pending&page=1&limit=1`,
+    tenantId,
+  ).catch(() => emptyPaginated);
+  const alertsRes = await encoreGet<{ data?: unknown[]; total?: number }>(
+    `/inventory-alerts/low-stock?page=1&limit=1`,
+    tenantId,
+  ).catch(() => emptyPaginated);
+  const completedRes = await encoreGet<{ data?: unknown[]; total?: number }>(
+    `/fulfillment-queue?type=&status=completed&page=1&limit=1`,
+    tenantId,
+  ).catch(() => emptyPaginated);
 
-  const [recentQueueRes, recentAlertsRes] = await Promise.all([
-    encoreGet<{ data?: unknown[] }>(
-      `/fulfillment-queue?type=&status=&page=1&limit=5`,
-      tenantId,
-    ).catch(() => ({ data: [] })),
-    encoreGet<{ data?: unknown[] }>(`/inventory-alerts/low-stock?page=1&limit=5`, tenantId).catch(
-      () => ({ data: [] }),
-    ),
-  ]);
+  const recentQueueRes = await encoreGet<{ data?: unknown[] }>(
+    `/fulfillment-queue?type=&status=&page=1&limit=5`,
+    tenantId,
+  ).catch(() => ({ data: [] }));
+  const recentAlertsRes = await encoreGet<{ data?: unknown[] }>(
+    `/inventory-alerts/low-stock?page=1&limit=5`,
+    tenantId,
+  ).catch(() => ({ data: [] }));
 
   return {
     stats: {
@@ -338,16 +335,14 @@ export async function fetchFulfillmentAlerts(
   const offset = input.offset ?? 0;
   const search = input.search?.trim().toLowerCase() ?? "";
 
-  const [lowStockRes, expiringRes] = await Promise.all([
-    encoreGet<{ data?: unknown[]; total?: number }>(
-      `/inventory-alerts/low-stock?page=1&limit=500`,
-      tenantId,
-    ).catch(() => emptyPaginated),
-    encoreGet<{ data?: unknown[]; total?: number }>(
-      `/inventory-alerts/expiring?days=30&page=1&limit=500`,
-      tenantId,
-    ).catch(() => emptyPaginated),
-  ]);
+  const lowStockRes = await encoreGet<{ data?: unknown[]; total?: number }>(
+    `/inventory-alerts/low-stock?page=1&limit=500`,
+    tenantId,
+  ).catch(() => emptyPaginated);
+  const expiringRes = await encoreGet<{ data?: unknown[]; total?: number }>(
+    `/inventory-alerts/expiring?days=30&page=1&limit=500`,
+    tenantId,
+  ).catch(() => emptyPaginated);
 
   let alerts: FulfillmentAlert[] = [];
 

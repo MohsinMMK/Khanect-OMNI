@@ -4,10 +4,11 @@ import { useRouter } from 'expo-router';
 import { Phone, MapPin, ArrowLeft, Siren } from 'phosphor-react-native';
 import * as Haptics from 'expo-haptics';
 
-// TODO: Get from tenant config or environment
-const HOSPITAL_NAME = 'Apollo Hospital';
-const HOSPITAL_PHONE = '040-1234-5678';
-const HOSPITAL_ADDRESS = 'Jubilee Hills, Hyderabad';
+// These should be set per-tenant in the build config (e.g. via EAS secrets or app.config.js).
+// Defaults fall back to India's national emergency number (108) and generic labels.
+const HOSPITAL_NAME = process.env.EXPO_PUBLIC_EMERGENCY_NAME || 'Emergency Services';
+const HOSPITAL_PHONE = process.env.EXPO_PUBLIC_EMERGENCY_PHONE || '108';
+const HOSPITAL_ADDRESS = process.env.EXPO_PUBLIC_EMERGENCY_ADDRESS || '';
 
 export default function EmergencyScreen() {
   const router = useRouter();

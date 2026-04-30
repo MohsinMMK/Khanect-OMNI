@@ -494,37 +494,37 @@ export async function fetchPaymentLedger(
   const invoiceIds = [...new Set(paymentRows.map((p) => p.invoice_id))];
   const creatorIds = [...new Set(paymentRows.map((p) => p.created_by).filter(Boolean))];
 
-  const [patientMap, invoiceMap, creatorMap] = await Promise.all([
-    getPatientNames(supabase, patientIds, ctx.tenantId),
-    (async () => {
-      if (invoiceIds.length === 0) return new Map<string, string>();
-      const { data, error } = await supabase
-        .from("invoices")
-        .select("id, invoice_number")
-        .in("id", invoiceIds)
-        .eq("tenant_id", ctx.tenantId);
-      if (error || !data) return new Map<string, string>();
-      const map = new Map<string, string>();
-      for (const inv of data as Array<{ id: string; invoice_number: string }>) {
-        map.set(inv.id, inv.invoice_number);
-      }
-      return map;
-    })(),
-    (async () => {
-      if (creatorIds.length === 0) return new Map<string, string>();
-      const { data, error } = await supabase
-        .from("profiles")
-        .select("id, full_name")
-        .in("id", creatorIds)
-        .eq("tenant_id", ctx.tenantId);
-      if (error || !data) return new Map<string, string>();
-      const map = new Map<string, string>();
-      for (const prof of data as Array<{ id: string; full_name: string }>) {
-        map.set(prof.id, prof.full_name);
-      }
-      return map;
-    })(),
-  ]);
+  const patientMap = await getPatientNames(supabase, patientIds, ctx.tenantId);
+
+  const invoiceMap = await (async () => {
+    if (invoiceIds.length === 0) return new Map<string, string>();
+    const { data, error } = await supabase
+      .from("invoices")
+      .select("id, invoice_number")
+      .in("id", invoiceIds)
+      .eq("tenant_id", ctx.tenantId);
+    if (error || !data) return new Map<string, string>();
+    const map = new Map<string, string>();
+    for (const inv of data as Array<{ id: string; invoice_number: string }>) {
+      map.set(inv.id, inv.invoice_number);
+    }
+    return map;
+  })();
+
+  const creatorMap = await (async () => {
+    if (creatorIds.length === 0) return new Map<string, string>();
+    const { data, error } = await supabase
+      .from("profiles")
+      .select("id, full_name")
+      .in("id", creatorIds)
+      .eq("tenant_id", ctx.tenantId);
+    if (error || !data) return new Map<string, string>();
+    const map = new Map<string, string>();
+    for (const prof of data as Array<{ id: string; full_name: string }>) {
+      map.set(prof.id, prof.full_name);
+    }
+    return map;
+  })();
 
   const entries: PaymentLedgerEntry[] = [];
   let runningBalance = 0;
