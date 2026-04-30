@@ -73,6 +73,7 @@ const personas = [
   { label: "Provider", value: "provider", path: "/provider" },
   { label: "Facilities", value: "facilities", path: "/facilities" },
   { label: "Fulfillment", value: "fulfillment", path: "/fulfillment" },
+  { label: "Platform", value: "platform", path: "/platform" },
 ] as const;
 
 function LogoutMenuItem() {

@@ -106,7 +106,7 @@ export function markNavigationEnd(startMarkName: string, path: string): Navigati
   navigationTimings.push(timing);
 
   // Log slow navigations (> 1 second)
-  if (timing.durationMs > 1000) {
+  if (timing.durationMs > 1000 && import.meta.env.DEV) {
     console.warn(`[performance] Slow navigation to ${path}: ${timing.durationMs}ms`);
   }
 
@@ -289,14 +289,14 @@ export function withPerformanceTracking<T extends (...args: unknown[]) => unknow
       return result.finally(() => {
         mark(endMark);
         const duration = measure(name, startMark, endMark);
-        if (duration !== null && duration > 100) {
+        if (duration !== null && duration > 100 && import.meta.env.DEV) {
           console.warn(`[performance] Slow function ${name}: ${Math.round(duration)}ms`);
         }
       }) as ReturnType<T>;
     } else {
       mark(endMark);
       const duration = measure(name, startMark, endMark);
-      if (duration !== null && duration > 100) {
+      if (duration !== null && duration > 100 && import.meta.env.DEV) {
         console.warn(`[performance] Slow function ${name}: ${Math.round(duration)}ms`);
       }
       return result as ReturnType<T>;

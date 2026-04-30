@@ -16,26 +16,29 @@ function PlatformAuthLoading() {
 
 export const Route = createFileRoute("/_platform")({
   beforeLoad: async () => {
-    console.log("[auth] _platform beforeLoad starting...");
+    if (import.meta.env.DEV) console.log("[auth] _platform beforeLoad starting...");
 
     try {
       const session = await getBrowserTenantSession();
-      console.log("[auth] _platform session result:", {
-        hasSession: !!session,
-        isSuperAdmin: session?.profile?.isSuperAdmin,
-      });
+      if (import.meta.env.DEV)
+        console.log("[auth] _platform session result:", {
+          hasSession: !!session,
+          isSuperAdmin: session?.profile?.isSuperAdmin,
+        });
 
       if (!session) {
-        console.log("[auth] _platform No session, redirecting to login");
+        if (import.meta.env.DEV)
+          console.log("[auth] _platform No session, redirecting to login");
         throw redirect({ to: "/login" });
       }
 
       if (!session.profile.isSuperAdmin) {
-        console.log("[auth] _platform User is not super admin, redirecting to login");
+        if (import.meta.env.DEV)
+          console.log("[auth] _platform User is not super admin, redirecting to login");
         throw redirect({ to: "/login" });
       }
 
-      console.log("[auth] _platform Access granted");
+      if (import.meta.env.DEV) console.log("[auth] _platform Access granted");
       return { session };
     } catch (error) {
       // If it's already a redirect, re-throw it

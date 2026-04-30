@@ -122,35 +122,30 @@ function getTimestamp(): string {
  * In production: output structured JSON
  */
 function outputLog(entry: LogEntry): void {
-  const isDev = import.meta.env.DEV;
+  if (!import.meta.env.DEV) return;
 
-  if (isDev) {
-    // Pretty print in development
-    const colors = {
-      debug: "\x1b[90m", // gray
-      info: "\x1b[36m", // cyan
-      warn: "\x1b[33m", // yellow
-      error: "\x1b[31m", // red
-      reset: "\x1b[0m",
-    };
+  // Pretty print in development only
+  const colors = {
+    debug: "\x1b[90m", // gray
+    info: "\x1b[36m", // cyan
+    warn: "\x1b[33m", // yellow
+    error: "\x1b[31m", // red
+    reset: "\x1b[0m",
+  };
 
-    const color = colors[entry.level];
-    const contextStr = Object.keys(entry.context).length
-      ? JSON.stringify(entry.context, null, 2)
-      : "";
+  const color = colors[entry.level];
+  const contextStr = Object.keys(entry.context).length
+    ? JSON.stringify(entry.context, null, 2)
+    : "";
 
-    console.log(
-      `${color}[${entry.level.toUpperCase()}]${colors.reset} ${entry.timestamp} ${entry.message}`,
-    );
-    if (contextStr) {
-      console.log("  Context:", contextStr);
-    }
-    if (entry.errorId) {
-      console.log(`  Error ID: ${entry.errorId}`);
-    }
-  } else {
-    // Structured JSON in production
-    console.log(JSON.stringify(entry));
+  console.log(
+    `${color}[${entry.level.toUpperCase()}]${colors.reset} ${entry.timestamp} ${entry.message}`,
+  );
+  if (contextStr) {
+    console.log("  Context:", contextStr);
+  }
+  if (entry.errorId) {
+    console.log(`  Error ID: ${entry.errorId}`);
   }
 }
 

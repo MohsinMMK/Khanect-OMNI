@@ -128,7 +128,7 @@ class AuthClient {
       const { data, error } = await supabase.auth.refreshSession();
 
       if (error || !data.session) {
-        console.error('Token refresh failed:', error);
+        if (__DEV__) console.error('Token refresh failed:', error);
         await this.handleUnrecoverableError();
         return null;
       }
@@ -149,7 +149,7 @@ class AuthClient {
 
       return data.session.access_token;
     } catch (error) {
-      console.error('Token refresh error:', error);
+      if (__DEV__) console.error('Token refresh error:', error);
       await this.handleUnrecoverableError();
       return null;
     }
@@ -298,7 +298,7 @@ class AuthClient {
       return true;
     } catch (error) {
       if (error instanceof TokenStorageError) {
-        console.error('Token storage error during validation:', error);
+        if (__DEV__) console.error('Token storage error during validation:', error);
       }
       return false;
     }

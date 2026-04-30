@@ -70,7 +70,7 @@ function PatientDetailPage() {
   const handleUpdateCondition = (condition: string | null) => {
     setConditionNote(condition);
     // Intentionally local UI state for now; server persistence deferred
-    console.log("Updating condition:", condition);
+    if (import.meta.env.DEV) console.log("Updating condition:", condition);
   };
 
   return (

@@ -5,6 +5,7 @@ import { AdminSidebar } from "./AdminSidebar";
 import { ProviderSidebar } from "./ProviderSidebar";
 import { FacilitiesSidebar } from "./FacilitiesSidebar";
 import { FulfillmentSidebar } from "./FulfillmentSidebar";
+import { PlatformSidebar } from "./PlatformSidebar";
 
 import { RightSidebarDrawer, RightSidebarDrawerProvider } from "./RightSidebarDrawer";
 import { TopNav } from "./TopNav";
@@ -23,6 +24,7 @@ export function AppShell({ persona }: AppShellProps) {
     provider: ProviderSidebar,
     facilities: FacilitiesSidebar,
     fulfillment: FulfillmentSidebar,
+    platform: PlatformSidebar,
   }[persona];
 
   if (!SidebarComponent) {

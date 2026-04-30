@@ -1,7 +1,7 @@
 import type { IconProps } from "../icons/phosphor";
 import type { ComponentType } from "react";
 
-export type PersonaType = "admin" | "provider" | "facilities" | "fulfillment";
+export type PersonaType = "admin" | "provider" | "facilities" | "fulfillment" | "platform";
 
 export type SidebarIconComponent = ComponentType<IconProps>;
 

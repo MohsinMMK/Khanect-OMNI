@@ -25,7 +25,8 @@ export function createSupabaseBrowserClient() {
   // Ensure URL doesn't have trailing slash (can cause routing issues)
   supabaseUrl = supabaseUrl.replace(/\/$/, "");
 
-  console.log("[supabase-client] Creating browser client for:", supabaseUrl);
+  if (import.meta.env.DEV)
+    console.log("[supabase-client] Creating browser client for:", supabaseUrl);
 
   cachedClient = createBrowserClient(supabaseUrl, supabaseKey, {
     auth: {
