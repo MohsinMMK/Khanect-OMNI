@@ -1,10 +1,7 @@
 import { createLazyFileRoute } from "@tanstack/react-router";
+import { queryOptions, useQuery } from "@tanstack/react-query";
 import { useMemo, useState, useCallback, useRef } from "react";
 
-import type { AverageWaitTimeDatum, TimePeriod } from "../components/dashboard/AverageWaitTimeCard";
-import type { DepartmentRevenueDatum } from "../components/dashboard/DepartmentRevenueCard";
-import type { DepartmentOccupancyItem } from "../components/dashboard/DepartmentOccupancyCard";
-import type { InpatientOverviewDatum } from "../components/dashboard/InpatientOverviewCard";
 import { DashboardGrid } from "../components/dashboard/DashboardGrid";
 import { EditModeToolbar } from "../components/dashboard/EditModeToolbar";
 import { WidgetPicker } from "../components/dashboard/WidgetPicker";
@@ -12,68 +9,28 @@ import { WIDGET_MAP } from "../components/dashboard/widgets/registry";
 import { createWebRuntime } from "../lib/data-layer/runtime";
 import { useDashboardLayout } from "../lib/dashboard/useDashboardLayout";
 import type { BedAvailabilityWidgetProps } from "../components/dashboard/widgets/BedAvailabilityWidget";
+import { getDashboardStatsServerFn } from "../lib/server-fns/statistics";
+import type { DashboardStatsResult } from "../lib/server/statistics-data";
 
 const webRuntime = createWebRuntime();
+
+const dashboardStatsQueryOptions = queryOptions<DashboardStatsResult>({
+  queryKey: ["dashboard", "stats"],
+  queryFn: () => getDashboardStatsServerFn(),
+  staleTime: 30_000,
+});
 
 export const Route = createLazyFileRoute("/_authenticated/_admin/dashboard")({
   component: DashboardPage,
 });
 
-const PATIENT_DATA = [
-  { month: "Jan", value: 85 },
-  { month: "Feb", value: 92 },
-  { month: "Mar", value: 78 },
-  { month: "Apr", value: 105 },
-  { month: "May", value: 118 },
-  { month: "Jun", value: 125 },
-  { month: "Jul", value: 134 },
-  { month: "Aug", value: 128 },
-  { month: "Sep", value: 110 },
-  { month: "Oct", value: 95 },
-  { month: "Nov", value: 88 },
-  { month: "Dec", value: 102 },
-] satisfies InpatientOverviewDatum[];
-
-const DEPARTMENT_OCCUPANCY = [
-  { name: "ICU", occupancy: 84, detail: "21 / 25 beds" },
-  { name: "Emergency", occupancy: 68, detail: "34 / 50 beds" },
-  { name: "Surgery", occupancy: 72, detail: "18 / 25 beds" },
-  { name: "Pediatrics", occupancy: 56, detail: "14 / 25 beds" },
-] satisfies DepartmentOccupancyItem[];
-
-const WAIT_TIME_DATA: Record<TimePeriod, AverageWaitTimeDatum[]> = {
-  "this-week": [
-    { label: "M", minutes: 180 },
-    { label: "T", minutes: 240 },
-    { label: "W", minutes: 300 },
-  ],
-  "last-week": [
-    { label: "M", minutes: 120 },
-    { label: "T", minutes: 180 },
-    { label: "W", minutes: 480 },
-    { label: "Th", minutes: 360 },
-    { label: "F", minutes: 240 },
-    { label: "S", minutes: 300 },
-    { label: "S", minutes: 150 },
-  ],
-  "last-month": [
-    { label: "Wk1", minutes: 210 },
-    { label: "Wk2", minutes: 300 },
-    { label: "Wk3", minutes: 270 },
-    { label: "Wk4", minutes: 360 },
-  ],
-};
-
-const DEPARTMENT_REVENUE = [
-  { name: "Surgery", revenue: 14 },
-  { name: "ICU", revenue: 9.3 },
-  { name: "Emergency", revenue: 6.8 },
-  { name: "Pediatrics", revenue: 4 },
-] satisfies DepartmentRevenueDatum[];
+// Hardcoded chart data removed — widgets now query real data via statisticsOverviewQueryOptions
 
 function DashboardPage() {
   const { session } = Route.useRouteContext() as { session: { userId: string } };
   const userId = session.userId ?? "";
+
+  const { data: stats } = useQuery(dashboardStatsQueryOptions);
   const { layout, saveLayout, resetToDefault } = useDashboardLayout({
     runtime: webRuntime,
     userId,
@@ -130,20 +87,36 @@ function DashboardPage() {
     [layout, handleLayoutChange],
   );
 
-  const widgetProps = useMemo(
-    () => ({
-      "bed-availability": { availability: "68 / 120" } satisfies BedAvailabilityWidgetProps,
+  const widgetProps = useMemo(() => {
+    const charts = stats?.charts;
+    const deptOccupancy = charts?.departmentOccupancy ?? [];
+    const avgOccupancy =
+      deptOccupancy.length > 0
+        ? Math.round(deptOccupancy.reduce((sum, d) => sum + d.occupancy, 0) / deptOccupancy.length)
+        : 0;
+
+    return {
+      "bed-availability": {
+        occupied: stats?.overview.occupiedBeds ?? 0,
+        available: stats?.overview.availableBeds ?? 0,
+        total: stats?.overview.occupancyCount ?? 0,
+      } satisfies BedAvailabilityWidgetProps,
       "department-occupancy": {
-        occupancy: 22,
+        occupancy: avgOccupancy,
         comparisonLabel: "from yesterday",
-        departments: DEPARTMENT_OCCUPANCY,
+        departments: deptOccupancy,
       },
-      "inpatient-overview": { data: PATIENT_DATA },
-      "average-wait-time": { data: WAIT_TIME_DATA },
-      "department-revenue": { data: DEPARTMENT_REVENUE },
-    }),
-    [],
-  );
+      "inpatient-overview": { data: charts?.monthlyAdmissions ?? [] },
+      "average-wait-time": {
+        data: charts?.waitTimes ?? {
+          "this-week": [],
+          "last-week": [],
+          "last-month": [],
+        },
+      },
+      "department-revenue": { data: charts?.departmentRevenue ?? [] },
+    };
+  }, [stats]);
 
   return (
     <div className="flex min-h-full flex-col gap-3 overflow-hidden px-4 pt-4 pb-4">

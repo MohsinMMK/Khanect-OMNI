@@ -1,18 +1,34 @@
 /**
- * Tenant-safe alert server functions for the provider workbench.
+ * Tenant-safe alerts server functions for web-vite (TanStack Start).
  */
 
 import { createServerFn } from "@tanstack/react-start";
+import { queryOptions } from "@tanstack/react-query";
 import * as v from "valibot";
-import { AlertsListInputSchema, type AlertsListResponse } from "@khanect/data-layer";
-
 import {
   jwtInterceptorMiddleware,
   tenantFunctionMiddleware,
   createAuthorizationMiddleware,
   type TenantFunctionContext,
 } from "./middleware";
-import { fetchTenantProviderAlerts } from "../server/provider-workbench-data";
+import { fetchTenantAlerts, type AlertItem } from "../server/alerts-data";
+
+const AlertsListInputSchema = v.optional(v.object({
+  severity: v.optional(v.string()),
+  limit: v.optional(v.number()),
+  offset: v.optional(v.number()),
+}));
+
+export const alertsKeys = {
+  all: ["alerts"] as const,
+  list: () => [...alertsKeys.all, "list"] as const,
+};
+
+export const alertsListQueryOptions = queryOptions<AlertItem[]>({
+  queryKey: alertsKeys.list(),
+  queryFn: () => listAlertsServerFn(),
+  staleTime: 60_000,
+});
 
 export const listAlertsServerFn = createServerFn({ method: "GET" })
   .middleware([
@@ -24,12 +40,7 @@ export const listAlertsServerFn = createServerFn({ method: "GET" })
     }),
   ])
   .inputValidator((input: unknown) => v.parse(AlertsListInputSchema, input))
-  .handler(async ({ context, data }): Promise<AlertsListResponse> => {
+  .handler(async ({ context }): Promise<AlertItem[]> => {
     const ctx = context as TenantFunctionContext;
-    return fetchTenantProviderAlerts({
-      tenantId: ctx.tenantId,
-      profileId: ctx.userId,
-      role: ctx.role,
-      input: data,
-    });
+    return fetchTenantAlerts(ctx.tenantId);
   });

@@ -15,6 +15,7 @@ export const DEFAULT_LAYOUT: DashboardLayoutValue = {
       { i: "department-occupancy", x: 0, y: 2, w: 1, h: 2 },
       { i: "average-wait-time", x: 1, y: 2, w: 1, h: 1 },
       { i: "department-revenue", x: 2, y: 2, w: 1, h: 1 },
+      { i: "alerts-feed", x: 1, y: 3, w: 1, h: 2 },
     ],
     md: [
       { i: "patient-count", x: 0, y: 0, w: 1, h: 1 },
@@ -25,6 +26,7 @@ export const DEFAULT_LAYOUT: DashboardLayoutValue = {
       { i: "inpatient-overview", x: 1, y: 2, w: 1, h: 1 },
       { i: "average-wait-time", x: 1, y: 3, w: 1, h: 1 },
       { i: "department-revenue", x: 0, y: 4, w: 1, h: 1 },
+      { i: "alerts-feed", x: 1, y: 4, w: 1, h: 2 },
     ],
     sm: [
       { i: "patient-count", x: 0, y: 0, w: 1, h: 1 },
@@ -35,6 +37,7 @@ export const DEFAULT_LAYOUT: DashboardLayoutValue = {
       { i: "inpatient-overview", x: 0, y: 6, w: 1, h: 1 },
       { i: "average-wait-time", x: 0, y: 7, w: 1, h: 1 },
       { i: "department-revenue", x: 0, y: 8, w: 1, h: 1 },
+      { i: "alerts-feed", x: 0, y: 9, w: 1, h: 2 },
     ],
   },
   visibleWidgets: [
@@ -46,6 +49,7 @@ export const DEFAULT_LAYOUT: DashboardLayoutValue = {
     "inpatient-overview",
     "average-wait-time",
     "department-revenue",
+    "alerts-feed",
   ],
 };
 

@@ -1,5 +1,5 @@
 import type { ComponentType } from "react";
-import { ChartBar, Clock, Coins, Buildings, Users, UsersThree, CalendarCheck, Bed, type Icon } from "@phosphor-icons/react";
+import { ChartBar, Clock, Coins, Buildings, Users, UsersThree, CalendarCheck, Bed, Bell, type Icon } from "@phosphor-icons/react";
 
 import { AverageWaitTimeCard } from "../../dashboard/AverageWaitTimeCard";
 import { DepartmentRevenueCard } from "../../dashboard/DepartmentRevenueCard";
@@ -9,6 +9,7 @@ import { PatientCountWidget } from "./PatientCountWidget";
 import { StaffCountWidget } from "./StaffCountWidget";
 import { AppointmentsTodayWidget } from "./AppointmentsTodayWidget";
 import { BedAvailabilityWidget } from "./BedAvailabilityWidget";
+import { AlertsFeedWidget } from "./AlertsFeedWidget";
 
 export interface WidgetDef {
   id: string;
@@ -92,6 +93,15 @@ export const WIDGET_REGISTRY: WidgetDef[] = [
     defaultSize: { w: 1, h: 1 },
     minSize: { w: 1, h: 1 },
     maxSize: { w: 2, h: 2 },
+  },
+  {
+    id: "alerts-feed",
+    title: "Active Alerts",
+    icon: Bell,
+    component: AlertsFeedWidget as ComponentType<unknown>,
+    defaultSize: { w: 1, h: 2 },
+    minSize: { w: 1, h: 1 },
+    maxSize: { w: 2, h: 3 },
   },
 ];
 

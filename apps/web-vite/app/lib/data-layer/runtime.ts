@@ -448,7 +448,20 @@ export function createWebRuntime(): DataLayerRuntime {
     },
     alerts: {
       async list(input?: AlertsListInput) {
-        return listAlertsServerFn({ data: input });
+        const items = await listAlertsServerFn({ data: input });
+        return {
+          data: items.map((item) => ({
+            id: item.id,
+            type: item.source,
+            severity: item.severity as "high" | "low" | "medium" | "urgent",
+            title: item.title,
+            description: item.message ?? "",
+            createdAt: item.created_at,
+            entityId: "",
+            entityType: "",
+          })),
+          total: items.length,
+        };
       },
     },
     lab: {

@@ -60,6 +60,14 @@ const reportingData: DashboardStatsResult = {
     alertCount: 3,
     fulfillmentQueueCount: 6,
     occupancyCount: 25,
+    occupiedBeds: 18,
+    availableBeds: 7,
+  },
+  charts: {
+    monthlyAdmissions: [],
+    departmentOccupancy: [],
+    waitTimes: { "this-week": [], "last-week": [], "last-month": [] },
+    departmentRevenue: [],
   },
   personas: [
     {
