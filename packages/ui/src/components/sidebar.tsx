@@ -224,6 +224,7 @@ function Sidebar({
       <div
         data-slot="sidebar-container"
         data-side={side}
+        aria-label="Main navigation"
         className={cn(
           "fixed inset-y-0 z-10 hidden h-svh transition-[left,right,width] duration-200 ease-linear data-[side=left]:left-0 data-[side=right]:right-0 md:flex",
           state === "collapsed"

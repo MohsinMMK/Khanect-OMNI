@@ -2,7 +2,7 @@
 
 import { createFileRoute } from "@tanstack/react-router";
 import { useMutation, useQuery } from "@tanstack/react-query";
-import { useState } from "react";
+import { useState, useRef, useCallback } from "react";
 import {
   User,
   Gear,
@@ -116,7 +116,7 @@ function SettingsPage() {
       </aside>
 
       {/* Right content */}
-      <main className="flex-1 max-w-2xl">
+      <main className="flex-1 max-w-2xl" role="tabpanel" id={`${activeTab}-panel`}>
         {activeTab === "account" && <AccountSettings profile={profile} />}
         {activeTab === "appearance" && <AppearanceSettings />}
         {activeTab === "general" && (
@@ -216,6 +216,49 @@ function AccountSettings({ profile }: { profile: { fullName: string; email?: str
   );
 }
 
+// Radio group hook for mutually exclusive button groups (WAI-ARIA APG pattern)
+function useRadioGroup<T extends string>(items: T[], selected: T, onSelect: (v: T) => void) {
+  const refs = useRef<Map<T, HTMLButtonElement | null>>(new Map());
+
+  const setRef = useCallback((value: T) => (el: HTMLButtonElement | null) => {
+    refs.current.set(value, el);
+  }, []);
+
+  const handleKeyDown = useCallback((e: React.KeyboardEvent) => {
+    const idx = items.indexOf(selected);
+    let nextIdx = idx;
+
+    if (e.key === "ArrowRight" || e.key === "ArrowDown") {
+      e.preventDefault();
+      nextIdx = (idx + 1) % items.length;
+    } else if (e.key === "ArrowLeft" || e.key === "ArrowUp") {
+      e.preventDefault();
+      nextIdx = (idx - 1 + items.length) % items.length;
+    } else if (e.key === "Home") {
+      e.preventDefault();
+      nextIdx = 0;
+    } else if (e.key === "End") {
+      e.preventDefault();
+      nextIdx = items.length - 1;
+    }
+
+    if (nextIdx !== idx) {
+      const nextValue = items[nextIdx];
+      onSelect(nextValue);
+      requestAnimationFrame(() => refs.current.get(nextValue)?.focus());
+    }
+  }, [items, selected, onSelect]);
+
+  const getRadioProps = useCallback((value: T) => ({
+    role: "radio" as const,
+    "aria-checked": selected === value,
+    tabIndex: selected === value ? (0 as const) : (-1 as const),
+    ref: setRef(value),
+  }), [selected, setRef]);
+
+  return { handleKeyDown, getRadioProps };
+}
+
 // Appearance Settings Section
 function AppearanceSettings() {
   const { accent, setAccent, isDark, setIsDark } = useTheme();
@@ -236,26 +279,7 @@ function AppearanceSettings() {
           <CardDescription>Choose your preferred theme</CardDescription>
         </CardHeader>
         <CardContent>
-          <div className="grid grid-cols-3 gap-4">
-            <ThemeCard
-              theme="light"
-              label="Light"
-              isSelected={!isDark}
-              onClick={() => setIsDark(false)}
-            />
-            <ThemeCard
-              theme="dark"
-              label="Dark"
-              isSelected={isDark}
-              onClick={() => setIsDark(true)}
-            />
-            <ThemeCard
-              theme="system"
-              label="System"
-              isSelected={false}
-              onClick={() => setIsDark(window.matchMedia("(prefers-color-scheme: dark)").matches)}
-            />
-          </div>
+          <ThemeRadioGroup isDark={isDark} setIsDark={setIsDark} />
         </CardContent>
       </Card>
 
@@ -265,24 +289,7 @@ function AppearanceSettings() {
           <CardDescription>Choose your preferred accent color</CardDescription>
         </CardHeader>
         <CardContent>
-          <div className="flex gap-3">
-            {ACCENT_COLORS.map((color) => (
-              <button
-                key={color.value}
-                onClick={() => setAccent(color.value)}
-                className={cn(
-                  "size-10 rounded-full border-2 transition-all",
-                  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-                  accent === color.value
-                    ? "border-primary ring-2 ring-primary ring-offset-2 ring-offset-background"
-                    : "border-transparent hover:scale-110",
-                )}
-                style={{ backgroundColor: color.color }}
-                aria-label={`Select ${color.label} accent color`}
-                title={color.label}
-              />
-            ))}
-          </div>
+          <AccentRadioGroup accent={accent} setAccent={setAccent} />
         </CardContent>
       </Card>
 
@@ -292,39 +299,148 @@ function AppearanceSettings() {
           <CardDescription>Choose your preferred font style</CardDescription>
         </CardHeader>
         <CardContent>
-          <div className="flex gap-4">
-            {FONT_STYLES.map((font) => (
-              <button
-                key={font.id}
-                onClick={() => setSelectedFont(font.id)}
-                className={cn(
-                  "flex flex-col items-center gap-2 px-6 py-4 rounded-lg border-2 transition-all",
-                  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-                  selectedFont === font.id
-                    ? "border-primary bg-primary/5"
-                    : "border-border bg-card hover:border-muted-foreground/50",
-                )}
-              >
-                <span
-                  className="text-2xl font-medium"
-                  style={{
-                    fontFamily:
-                      font.id === "sans"
-                        ? "system-ui, sans-serif"
-                        : font.id === "rounded"
-                          ? "system-ui, sans-serif"
-                          : "Georgia, serif",
-                    fontWeight: font.id === "rounded" ? 500 : 400,
-                  }}
-                >
-                  {font.preview}
-                </span>
-                <span className="text-xs text-muted-foreground">{font.label}</span>
-              </button>
-            ))}
-          </div>
+          <FontRadioGroup selectedFont={selectedFont} setSelectedFont={setSelectedFont} />
         </CardContent>
       </Card>
+    </div>
+  );
+}
+
+// Accent Color Radio Group (WAI-ARIA APG radiogroup pattern)
+function AccentRadioGroup({
+  accent,
+  setAccent,
+}: {
+  accent: AccentColor;
+  setAccent: (v: AccentColor) => void;
+}) {
+  const items = ACCENT_COLORS.map((c) => c.value);
+  const { handleKeyDown, getRadioProps } = useRadioGroup(items, accent, setAccent);
+
+  return (
+    <div
+      className="flex gap-3"
+      role="radiogroup"
+      aria-label="Accent color"
+      onKeyDown={handleKeyDown}
+    >
+      {ACCENT_COLORS.map((color) => (
+        <button
+          key={color.value}
+          onClick={() => setAccent(color.value)}
+          className={cn(
+            "size-10 rounded-full border-2 transition-all",
+            "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+            accent === color.value
+              ? "border-primary ring-2 ring-primary ring-offset-2 ring-offset-background"
+              : "border-transparent hover:scale-110",
+          )}
+          style={{ backgroundColor: color.color }}
+          title={color.label}
+          {...getRadioProps(color.value)}
+        />
+      ))}
+    </div>
+  );
+}
+
+// Font Style Radio Group (WAI-ARIA APG radiogroup pattern)
+function FontRadioGroup({
+  selectedFont,
+  setSelectedFont,
+}: {
+  selectedFont: string;
+  setSelectedFont: (v: string) => void;
+}) {
+  const items = FONT_STYLES.map((f) => f.id);
+  const { handleKeyDown, getRadioProps } = useRadioGroup(items, selectedFont, setSelectedFont);
+
+  return (
+    <div
+      className="flex gap-4"
+      role="radiogroup"
+      aria-label="Font style"
+      onKeyDown={handleKeyDown}
+    >
+      {FONT_STYLES.map((font) => (
+        <button
+          key={font.id}
+          onClick={() => setSelectedFont(font.id)}
+          className={cn(
+            "flex flex-col items-center gap-2 px-6 py-4 rounded-lg border-2 transition-all",
+            "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+            selectedFont === font.id
+              ? "border-primary bg-primary/5"
+              : "border-border bg-card hover:border-muted-foreground/50",
+          )}
+          {...getRadioProps(font.id)}
+        >
+          <span
+            className="text-2xl font-medium"
+            style={{
+              fontFamily:
+                font.id === "sans"
+                  ? "system-ui, sans-serif"
+                  : font.id === "rounded"
+                    ? "system-ui, sans-serif"
+                    : "Georgia, serif",
+              fontWeight: font.id === "rounded" ? 500 : 400,
+            }}
+          >
+            {font.preview}
+          </span>
+          <span className="text-xs text-muted-foreground">{font.label}</span>
+        </button>
+      ))}
+    </div>
+  );
+}
+
+// Theme Radio Group (WAI-ARIA APG radiogroup pattern)
+function ThemeRadioGroup({
+  isDark,
+  setIsDark,
+}: {
+  isDark: boolean;
+  setIsDark: (v: boolean) => void;
+}) {
+  type ThemeValue = "light" | "dark" | "system";
+  const items: ThemeValue[] = ["light", "dark", "system"];
+  // System is never persistently selected in current implementation;
+  // it applies the system preference immediately and stores as light/dark.
+  const selected: ThemeValue = isDark ? "dark" : "light";
+
+  const { handleKeyDown, getRadioProps } = useRadioGroup(items, selected, (value) => {
+    if (value === "system") {
+      setIsDark(window.matchMedia("(prefers-color-scheme: dark)").matches);
+    } else {
+      setIsDark(value === "dark");
+    }
+  });
+
+  return (
+    <div
+      className="grid grid-cols-3 gap-4"
+      role="radiogroup"
+      aria-label="Theme"
+      onKeyDown={handleKeyDown}
+    >
+      {items.map((theme) => (
+        <ThemeCard
+          key={theme}
+          theme={theme}
+          label={theme.charAt(0).toUpperCase() + theme.slice(1)}
+          isSelected={selected === theme}
+          onClick={() => {
+            if (theme === "system") {
+              setIsDark(window.matchMedia("(prefers-color-scheme: dark)").matches);
+            } else {
+              setIsDark(theme === "dark");
+            }
+          }}
+          radioProps={getRadioProps(theme)}
+        />
+      ))}
     </div>
   );
 }
@@ -335,11 +451,13 @@ function ThemeCard({
   label,
   isSelected,
   onClick,
+  radioProps,
 }: {
   theme: "light" | "dark" | "system";
   label: string;
   isSelected: boolean;
   onClick: () => void;
+  radioProps: ReturnType<ReturnType<typeof useRadioGroup<string>>["getRadioProps"]>;
 }) {
   return (
     <button
@@ -351,6 +469,7 @@ function ThemeCard({
           ? "border-primary bg-primary/5"
           : "border-border bg-card hover:border-muted-foreground/50",
       )}
+      {...radioProps}
     >
       {/* Theme preview */}
       <div
