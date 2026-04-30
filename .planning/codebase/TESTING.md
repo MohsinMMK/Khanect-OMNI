@@ -1,6 +1,6 @@
 # Testing Strategy
 
-**Analysis Date:** 2026-04-25
+**Analysis Date:** 2026-04-30
 
 ## Overview
 
@@ -10,12 +10,12 @@ The project uses a unified Vitest runner (via `vite-plus`) for all TypeScript pa
 
 | Type | Framework | Location | Count | Command |
 |---|---|---|---|---|
-| Web unit / component | Vitest (`vite-plus/test`) | `apps/web-vite/app/**/*.test.ts(x)` | 82 files | `cd apps/web-vite && pnpm test:run` |
+| Web unit / component | Vitest (`vite-plus/test`) | `apps/web-vite/app/**/*.test.ts(x)` | 82 files, ~379 tests | `cd apps/web-vite && pnpm test:run` |
 | Web E2E | Playwright (`@playwright/test`) | `apps/web-vite/e2e/**/*.spec.ts` | 12 spec files | `cd apps/web-vite && pnpm test:e2e` |
 | Mobile patient unit | Vitest (`vitest`) | `apps/mobile-patient/src/**/*.test.ts(x)` | 8 files | `pnpm --filter mobile-patient test` |
 | Mobile staff unit | Vitest (`vitest`) | `apps/mobile-staff/src/**/*.test.ts(x)` | 10 files | `pnpm --filter mobile-staff test` |
 | Package unit | Vitest (`vite-plus/test`) | `packages/**/*.test.ts(x)` | 15 files | `pnpm nx run-many -t test --all --exclude=backend,web-vite` |
-| Root / integration | Vitest (`vite-plus/test`) | `tests/**/*.test.ts(x)` | 6 files | `pnpm test:run` |
+| Root / integration | Vitest (`vite-plus/test`) | `tests/**/*.test.ts(x)` | 6 files, 57 tests | `pnpm test:run` |
 | Backend unit / integration | Encore.go (`testing`) | `services/backend/**/*_test.go` | 72 files across 21 packages | `./scripts/test-backend.sh` or `encore test ./...` |
 
 ## Test Structure
@@ -81,6 +81,7 @@ The project uses a unified Vitest runner (via `vite-plus`) for all TypeScript pa
 
 ## Testing Patterns
 
+### General Patterns
 | Pattern | Description | Example |
 |---|---|---|
 | `describe` / `it` blocks | Standard Vitest/Go test organization | All TS and Go test files |
@@ -98,6 +99,21 @@ The project uses a unified Vitest runner (via `vite-plus`) for all TypeScript pa
 | E2E auth seeding | `global-setup.ts` creates Supabase user and profile; `global-teardown.ts` cleans up | `apps/web-vite/e2e/global-setup.ts` |
 | Mobile mocks | `global.fetch = vi.fn()`; env vars injected in setup | `apps/mobile-staff/src/lib/__tests__/setup.ts` |
 
+### Sidebar Component Mocking
+| Pattern | Description | Example |
+|---|---|---|
+| Mock sidebar config | Provide minimal `items` array with flat and dropdown groups | Unit tests for shell components |
+| Mock `useSidebar()` | Return collapsed/expanded state and mock toggle | `vi.mock("@/components/ui/sidebar", ...)` |
+| Mock router context | Wrap with `MemoryRouter` or TanStack Router test utils | Sidebar link activation tests |
+
+### shadcn/ui Component Mocking
+| Pattern | Description | Example |
+|---|---|---|
+| Mock barrel import | `vi.mock("@khanect/ui", async () => ({ ... }))` with forwarded real implementations | Heavy component tests |
+| Mock sub-path import | `vi.mock("@khanect/ui/components/dialog", () => ({ Dialog: ... }))` | Targeted mock of specific component |
+| Mock hooks | `vi.mock("@khanect/ui/hooks/use-mobile", () => ({ useIsMobile: () => false }))` | Responsive layout tests |
+| Partial mock | `vi.mock("@khanect/ui", async (importOriginal) => ({ ...(await importOriginal()), Button: vi.fn() }))` | Override single export |
+
 ## Known Testing Issues
 
 | Issue | Severity | Notes |
@@ -110,4 +126,4 @@ The project uses a unified Vitest runner (via `vite-plus`) for all TypeScript pa
 
 ---
 
-*Testing analysis: 2026-04-25*
+*Testing analysis: 2026-04-30*

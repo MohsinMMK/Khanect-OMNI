@@ -1,6 +1,6 @@
 # File Structure
 
-> Last updated: 2026-04-25
+> Last updated: 2026-04-30
 > Verified against: live directory listings, `package.json` files, `nx.json`, `vite.config.ts`, `encore.app`, source trees in `apps/`, `packages/`, `services/`, `infra/`, `docs/`, `scripts/`, `supabase/`, `tests/`
 
 ---
@@ -181,6 +181,106 @@ D:\Khanect OMNI\
 
 ---
 
+## Shell Components (`apps/web-vite/app/components/shell/`)
+
+The web dashboard shell is built from a small set of composable components. All persona-specific sidebars are thin wrappers around the shared `AppSidebar` engine.
+
+| File | Purpose | Notes |
+|------|---------|-------|
+| `AppShell.tsx` | Root layout orchestrator | Wraps `SidebarProvider` + `RightSidebarDrawerProvider`, renders persona sidebar + `SidebarInset` + `TopNav` + `RightSidebarDrawer` |
+| `AppSidebar.tsx` | Shared sidebar rendering engine | Reads `SharedSidebarConfig`, renders flat items and dropdown groups via `Collapsible` + `SidebarMenuSub`, includes command palette (`⌘K`) |
+| `TopNav.tsx` | Global action bar (all breakpoints) | `h-14` sticky nav; hamburger hidden on `md+`; triggers for assistant, calendar, notifications |
+| `RightSidebarDrawer.tsx` | Drawer-only right panel | Fixed `480px` panel at `top-[4.5rem] bottom-4 right-4`; calendar + lazy-loaded assistant panels |
+| `AdminSidebar.tsx` | Admin persona wrapper | Imports `adminSidebarConfig`, passes to `AppSidebar` |
+| `ProviderSidebar.tsx` | Provider persona wrapper | Imports `providerSidebarConfig`, passes to `AppSidebar` |
+| `FacilitiesSidebar.tsx` | Facilities persona wrapper | Imports `facilitiesSidebarConfig`, passes to `AppSidebar` |
+| `FulfillmentSidebar.tsx` | Fulfillment persona wrapper | Imports `fulfillmentSidebarConfig`, passes to `AppSidebar` |
+| `PlatformSidebar.tsx` | Platform persona wrapper | Imports `platformSidebarConfig`, passes to `AppSidebar` |
+| `admin-sidebar-config.ts` | Admin nav config (7 flat + 3 dropdown groups) | Engagement, Compliance, AI & Tools dropdowns |
+| `provider-sidebar-config.ts` | Provider nav config | Flat items for provider workflow |
+| `facilities-sidebar-config.ts` | Facilities nav config | Flat items for facilities workflow |
+| `fulfillment-sidebar-config.ts` | Fulfillment nav config | Flat items for fulfillment workflow |
+| `platform-sidebar-config.ts` | Platform nav config | Flat items for platform admin |
+| `sidebar-config.ts` | Shared types + guards + `isRouteActive` | `SidebarNavItem`, `SidebarSubNavItem`, `SidebarNavDropdown`, `SidebarNavGroupItem`, `isDropdownItem()`, `isRouteActive()` |
+| `AppBreadcrumb.tsx` | Breadcrumb navigation | Derived from current route |
+| `LogoutButton.tsx` | Standalone logout action | Used in auth flows |
+| `PlatformShell.tsx` | Platform-specific shell wrapper | Separate layout for platform admin pages |
+| `error-components.tsx` | Shell-level error UI | Error boundaries and fallback states |
+| `skeletons.tsx` | Shared skeleton components | Loading states for shell content |
+| `route-labels.ts` | Human-readable route labels | Maps route paths to display labels |
+
+**Deleted components (no longer present):**
+- `SidebarShell.tsx` — was orphaned and removed
+- `MobileHeader.tsx` — replaced by `TopNav.tsx`
+
+---
+
+## Sidebar Config Naming Conventions
+
+| Pattern | Applies To | Example |
+|---------|------------|---------|
+| `{persona}-sidebar-config.ts` | Persona-specific navigation config files | `admin-sidebar-config.ts`, `provider-sidebar-config.ts` |
+| `{persona}Sidebar.tsx` | Thin wrapper component that imports config and renders `AppSidebar` | `AdminSidebar.tsx`, `ProviderSidebar.tsx` |
+
+Each config file exports a `SharedSidebarConfig` object shaped as:
+
+```ts
+{
+  groups: [
+    {
+      label: "Platform",
+      items: [
+        // Flat item
+        { to: "/dashboard", label: "Dashboard", icon: SquaresFour, match: "prefix" },
+        // Dropdown group
+        {
+          type: "dropdown",
+          label: "Engagement",
+          icon: Chats,
+          items: [
+            { to: "/inbox", label: "Inbox", icon: Envelope },
+            { to: "/feedback", label: "Feedback", icon: ThumbsUp },
+          ],
+        },
+      ],
+    },
+  ],
+  account: {
+    profilePath: "/profile",
+    settingsPath: "/settings",
+    initialsFallback: "JD",
+    name: "John Doe",
+    email: "john@khanect.com",
+  },
+}
+```
+
+---
+
+## Route Structure and Sidebar Mapping
+
+Routes are organized by persona using TanStack Router's file-based layout groups. The sidebar config `to` values must match registered route paths.
+
+| Route File | Persona | Sidebar Config | Path |
+|------------|---------|---------------|------|
+| `_authenticated._admin.dashboard.lazy.tsx` | Admin | `admin-sidebar-config.ts` | `/dashboard` |
+| `_authenticated._admin.patients.tsx` | Admin | `admin-sidebar-config.ts` | `/patients` |
+| `_authenticated._admin.patients.$id.tsx` | Admin | `admin-sidebar-config.ts` | `/patients/$id` |
+| `_authenticated._admin.schedule.*` | Admin | `admin-sidebar-config.ts` | `/schedule` |
+| `_authenticated._admin.billing.*` | Admin | `admin-sidebar-config.ts` | `/billing` |
+| `_authenticated._admin.settings.tsx` | Admin | `admin-sidebar-config.ts` | `/settings` |
+| `_authenticated._provider.*` | Provider | `provider-sidebar-config.ts` | `/provider/*` |
+| `_authenticated._facilities.*` | Facilities | `facilities-sidebar-config.ts` | `/facilities/*` |
+| `_authenticated._fulfillment.*` | Fulfillment | `fulfillment-sidebar-config.ts` | `/fulfillment/*` |
+| `_platform.*` | Platform | `platform-sidebar-config.ts` | `/platform/*` |
+
+**Sidebar active state matching:**
+- `prefix` (default): active if `currentPath === to` or `currentPath.startsWith(to + "/")`
+- `exact`: active only if `currentPath === to`
+- `root-or-exact`: active if `currentPath === to` or `currentPath === "/"`
+
+---
+
 ## Naming Conventions
 
 | Pattern | Applies To | Example |
@@ -200,6 +300,7 @@ D:\Khanect OMNI\
 | `hooks.ts` | TanStack Query hook factories | `packages/data-layer/src/patients/hooks.ts` |
 | `runtime.ts` | Data layer runtime adapter | `packages/data-layer/src/runtime/create-mobile-runtime.ts`, `apps/web-vite/app/lib/data-layer/runtime.ts` |
 | `phosphor.tsx` | Icon factory (Phosphor only) | `apps/web-vite/app/components/icons/phosphor.tsx` |
+| `{persona}-sidebar-config.ts` | Persona sidebar navigation config | `admin-sidebar-config.ts`, `provider-sidebar-config.ts` |
 | Conventional commits | Git history | `feat(schedule): add appointment booking`, `fix(auth): resolve JWT expiration` |
 
 ---
@@ -213,6 +314,9 @@ D:\Khanect OMNI\
 | `apps/web-vite/app/lib/server-fns/middleware/tenant-context.ts` | Server-side JWT validation and tenant resolution | Canonical auth boundary for all protected server functions; resolves `userId`, `tenantId`, `role` |
 | `apps/web-vite/app/lib/auth/check.ts` | OpenFGA authorization check with circuit breaker | Core fine-grained authorization logic; supports `disabled`/`shadow`/`enforce` modes and canary tenant enforcement |
 | `apps/web-vite/app/routes/_authenticated.tsx` | Route guard for all authenticated pages | Redirects unauthenticated users to `/login`; checks account status (revoked/suspended/inactive) |
+| `apps/web-vite/app/components/shell/AppShell.tsx` | Dashboard layout orchestrator | Composes sidebar, top nav, main content, and right drawer; switches persona sidebars dynamically |
+| `apps/web-vite/app/components/shell/AppSidebar.tsx` | Unified sidebar rendering engine | Single component renders any persona config including dropdown groups; includes command palette integration |
+| `apps/web-vite/app/components/shell/sidebar-config.ts` | Sidebar type system and route matching | Source of truth for nav item shapes, dropdown guards, and active-state logic |
 | `packages/data-layer/src/index.ts` | Barrel export for all data layer contracts and hooks | Central contract surface between web/mobile and backend; changes here affect all consumers |
 | `services/backend/auth/service.go` | Encore auth service | Token refresh, verify, introspect, me endpoints; in-memory refresh token storage [UNVERIFIED: durable storage not yet implemented] |
 | `services/backend/security/jwt/validator.go` | Comprehensive JWT validation | Algorithm enforcement, issuer/audience checks, replay detection; critical security boundary |

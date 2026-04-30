@@ -1,6 +1,6 @@
 # Coding Conventions
 
-**Analysis Date:** 2026-04-25
+**Analysis Date:** 2026-04-30
 
 ## Style Guide
 
@@ -27,6 +27,7 @@ Key observed settings:
 | Runtime validation | Valibot schemas in `packages/data-layer` | Code review |
 | Barrel exports | Used in `packages/ui/src/index.ts`, `packages/data-layer/src/index.ts` | Code review |
 | Import source | Web tests import from `vite-plus/test`; mobile tests import from `vitest` | Observed in files |
+| Discriminated unions | Runtime guard (`isDropdownItem()`) paired with union type | Code review |
 
 ### Go
 | Convention | Rule | Enforcement |
@@ -47,6 +48,23 @@ Key observed settings:
 | Padding | 16px (`p-4`) enforced by layout components | Code review |
 | Icons | Phosphor only via `@phosphor-icons/react` | `package.json` / lint |
 | Hardcoded values | Prohibited; use Tailwind tokens or semantic CSS variables | Code review |
+| Conditional classes | Use `cn()` from `@khanect/ui` | Code review |
+
+### Icon Sizing Standard
+| Context | Size | Tailwind Class |
+|---|---|---|
+| Navigation icons | 20px | `size-5` |
+| Body text inline | 16px | `text-base` |
+| Sidebar labels | 14px | `text-sm` |
+| Captions / meta | 12px | `text-xs` |
+| Sidebar menu button SVGs | 20px (forced) | `!size-5` (`!important`) |
+
+### Sidebar Button Heights
+| Variant | Height | Tailwind Class |
+|---|---|---|
+| Default | 36px | `h-9` |
+| Small | 32px | `h-8` |
+| Large | 48px | `h-12` |
 
 ## Naming Conventions
 
@@ -85,14 +103,38 @@ Key observed settings:
 
 ## Code Patterns
 
+### Shell Components
+| Pattern | Usage | Example |
+|---|---|---|
+| `AppShell` | Root layout wrapper with sidebar + main content | `apps/web-vite/app/components/shell/AppShell.tsx` |
+| `TopNav` | Fixed top navigation bar with tenant switcher | `apps/web-vite/app/components/shell/TopNav.tsx` |
+| `AppSidebar` | Collapsible left sidebar (200px expanded / 64px collapsed) | `apps/web-vite/app/components/shell/AppSidebar.tsx` |
+| `RightSidebarDrawer` | Right panel drawer (480px expanded / 48px collapsed rail) | `apps/web-vite/app/components/shell/RightSidebarDrawer.tsx` |
+
+### Sidebar Config Patterns
+| Pattern | Usage | Example |
+|---|---|---|
+| Flat items | Direct `SidebarMenuItem` with `href` | `items: [{ title: "Dashboard", href: "/dashboard" }]` |
+| Dropdown groups | Empty `label: ""` for dropdown-only groups; conditionally skip `SidebarGroupLabel` | `items: [{ title: "Settings", items: [...] }]` |
+| Discriminated union | `isDropdownItem(item)` runtime guard to narrow flat vs dropdown items | Sidebar config files |
+
+### Server Function Patterns
 | Pattern | Usage | Example |
 |---|---|---|
 | Server function | `createServerFn({ method: "GET" })` with middleware chain | `apps/web-vite/app/lib/server-fns/schedule.ts` |
 | Middleware ordering | `jwtInterceptorMiddleware` must be **first** in chain | `apps/web-vite/app/lib/server-fns/middleware/` |
 | Tenant derivation | Resolved from middleware context, never trusted from client input | `tenantFunctionMiddleware` |
+| Handler context | `context.userId`, `context.tenantId`, `context.role` available after middleware | Server function handlers |
+
+### General Patterns
+| Pattern | Usage | Example |
+|---|---|---|
 | React component props | Object destructuring | `export function Button({ className, ...props }: ButtonProps)` |
 | `cn()` utility | Merges Tailwind classes via `clsx` + `tailwind-merge` | `import { cn } from "@khanect/ui"` |
 | Phosphor icons | `createIcon()` factory in `app/components/icons/phosphor.tsx` | `@phosphor-icons/react` |
+| Icon in buttons | Add `data-icon="inline-start"` attribute | `<Button data-icon="inline-start"><Icon /> Label</Button>` |
+| React key stability | `Fragment` with `key={group.label \|\| \`group-${index}\`}` | Sidebar menu group rendering |
+| `as any` casts | Known pattern in some navigation calls; document and minimize | Navigation type assertions |
 | Valibot schemas | Runtime validation in data-layer contracts | `packages/data-layer/src/contracts/patients.ts` |
 | Go context injection | `bauth.WithUserContext`, `tenant.WithTenantContext` | `services/backend/appointments/service_test.go` |
 | Go table-driven tests | `[]struct{ name string; ... }` with `t.Run` | `services/backend/appointments/service_test.go` |
@@ -104,6 +146,7 @@ Key observed settings:
 | Go backend | `AuthError` struct with `Err`, `StatusCode`, `SafeMessage`, `CorrelationID` | `services/backend/auth/errors.go` |
 | Go backend | `encore.dev/beta/errs.Error` with code constants (`errs.NotFound`, `errs.InvalidArgument`) | `services/backend/appointments/service_test.go` |
 | TypeScript server | Generic safe messages; never expose internal details | `throw new Error("Failed to load patient")` |
+| SafeMessage pattern | User-facing errors use safe messages; internal details logged server-side | All API error responses |
 | Audit logging | Fail-safe: catch and log, never rethrow or change operation outcome | `apps/web-vite/app/lib/server-fns/middleware/audit.ts` |
 | Correlation IDs | Every request carries a correlation ID for tracing | `AuthError.CorrelationID`, JWT claims `jti` |
 
@@ -131,4 +174,4 @@ Key observed settings:
 
 ---
 
-*Convention analysis: 2026-04-25*
+*Convention analysis: 2026-04-30*
