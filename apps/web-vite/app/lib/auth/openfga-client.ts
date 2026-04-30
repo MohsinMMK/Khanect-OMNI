@@ -8,6 +8,7 @@
  */
 
 import { OpenFgaClient, CredentialsMethod } from "@openfga/sdk";
+import { requireEnv } from "@/lib/env";
 
 export type EnforcementMode = "disabled" | "shadow" | "enforce";
 
@@ -21,6 +22,7 @@ interface OpenFgaConfig {
 }
 
 const DEFAULT_TIMEOUT_MS = 2500;
+const OPENFGA_API_URL = requireEnv("OPENFGA_API_URL", process.env.OPENFGA_API_URL, "http://localhost:8080");
 
 function trimToUndefined(value: string | null | undefined): string | undefined {
   const normalized = value?.trim();
@@ -56,15 +58,8 @@ let _fgaClient: OpenFgaClient | null = null;
 
 export function getFgaClient(): OpenFgaClient {
   if (!_fgaClient) {
-    let apiUrl = openFgaConfig.apiUrl;
-    if (!apiUrl) {
-      if (import.meta.env.PROD) {
-        throw new Error("Missing required environment variable: OPENFGA_API_URL");
-      }
-      apiUrl = "http://localhost:8080";
-    }
     _fgaClient = new OpenFgaClient({
-      apiUrl,
+      apiUrl: OPENFGA_API_URL,
       storeId: openFgaConfig.storeId ?? "",
       authorizationModelId: openFgaConfig.authorizationModelId ?? undefined,
       credentials: openFgaConfig.apiToken

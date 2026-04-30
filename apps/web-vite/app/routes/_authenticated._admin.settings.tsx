@@ -236,11 +236,7 @@ function AppearanceSettings() {
           <CardDescription>Choose your preferred theme</CardDescription>
         </CardHeader>
         <CardContent>
-          <div 
-            className="grid grid-cols-3 gap-4" 
-            role="radiogroup" 
-            aria-label="Theme selection"
-          >
+          <div className="grid grid-cols-3 gap-4">
             <ThemeCard
               theme="light"
               label="Light"
@@ -269,11 +265,7 @@ function AppearanceSettings() {
           <CardDescription>Choose your preferred accent color</CardDescription>
         </CardHeader>
         <CardContent>
-          <div 
-            className="flex gap-3" 
-            role="radiogroup" 
-            aria-label="Accent color selection"
-          >
+          <div className="flex gap-3">
             {ACCENT_COLORS.map((color) => (
               <button
                 key={color.value}
@@ -359,7 +351,6 @@ function ThemeCard({
           ? "border-primary bg-primary/5"
           : "border-border bg-card hover:border-muted-foreground/50",
       )}
-      tabIndex={0}
     >
       {/* Theme preview */}
       <div

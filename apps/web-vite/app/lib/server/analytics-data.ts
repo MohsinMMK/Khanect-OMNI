@@ -4,15 +4,9 @@
 
 import { getTenantSession } from "./auth";
 
-function requireEnv(name: string, value: string | undefined): string {
-  if (value) return value;
-  if (import.meta.env.PROD) {
-    throw new Error(`Missing required environment variable: ${name}`);
-  }
-  return "http://localhost:4000";
-}
+import { requireEnv } from "@/lib/env";
 
-const API_BASE = requireEnv("ENCORE_API_BASE", process.env.ENCORE_API_BASE);
+const ENCORE_API_BASE = requireEnv("VITE_ENCORE_API_BASE", import.meta.env.VITE_ENCORE_API_BASE, "http://localhost:4000");
 
 async function tenantHeaders() {
   const session = await getTenantSession();
@@ -25,7 +19,7 @@ async function tenantHeaders() {
 }
 
 export async function fetchBedOccupancyForecast() {
-  const res = await fetch(`${API_BASE}/analytics/bed-occupancy-forecast`, {
+  const res = await fetch(`${ENCORE_API_BASE}/analytics/bed-occupancy-forecast`, {
     headers: await tenantHeaders(),
   });
   if (!res.ok) throw new Error(`fetchBedOccupancyForecast failed: ${res.status}`);
@@ -33,7 +27,7 @@ export async function fetchBedOccupancyForecast() {
 }
 
 export async function fetchRevenueLeakage() {
-  const res = await fetch(`${API_BASE}/analytics/revenue-leakage`, {
+  const res = await fetch(`${ENCORE_API_BASE}/analytics/revenue-leakage`, {
     headers: await tenantHeaders(),
   });
   if (!res.ok) throw new Error(`fetchRevenueLeakage failed: ${res.status}`);
@@ -41,7 +35,7 @@ export async function fetchRevenueLeakage() {
 }
 
 export async function fetchVoiceEscalationMetrics() {
-  const res = await fetch(`${API_BASE}/analytics/voice-escalations`, {
+  const res = await fetch(`${ENCORE_API_BASE}/analytics/voice-escalations`, {
     headers: await tenantHeaders(),
   });
   if (!res.ok) throw new Error(`fetchVoiceEscalationMetrics failed: ${res.status}`);

@@ -4,15 +4,9 @@
 
 import { getTenantSession } from "./session.server";
 
-function requireEnv(name: string, value: string | undefined): string {
-  if (value) return value;
-  if (import.meta.env.PROD) {
-    throw new Error(`Missing required environment variable: ${name}`);
-  }
-  return "http://localhost:9400";
-}
+import { requireEnv } from "@/lib/env";
 
-const BASE = requireEnv("VITE_ENCORE_BASE_URL", import.meta.env.VITE_ENCORE_BASE_URL);
+const VITE_ENCORE_BASE_URL = requireEnv("VITE_ENCORE_BASE_URL", import.meta.env.VITE_ENCORE_BASE_URL, "http://localhost:9400");
 
 async function apiHeaders() {
   const session = await getTenantSession();
@@ -23,7 +17,7 @@ async function apiHeaders() {
 }
 
 async function safeFetch<T>(url: string, init?: RequestInit): Promise<T> {
-  const res = await fetch(`${BASE}${url}`, {
+  const res = await fetch(`${VITE_ENCORE_BASE_URL}${url}`, {
     ...init,
     headers: { ...(await apiHeaders()), ...init?.headers },
   });

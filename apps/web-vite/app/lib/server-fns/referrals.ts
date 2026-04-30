@@ -22,15 +22,9 @@ import {
   createAuthorizationMiddleware,
 } from "./middleware";
 
-function requireEnv(name: string, value: string | undefined): string {
-  if (value) return value;
-  if (import.meta.env.PROD) {
-    throw new Error(`Missing required environment variable: ${name}`);
-  }
-  return "http://localhost:4000";
-}
+import { requireEnv } from "@/lib/env";
 
-const ENCORE_BASE = requireEnv("ENCORE_API_BASE", process.env.ENCORE_API_BASE);
+const ENCORE_API_BASE = requireEnv("VITE_ENCORE_API_BASE", import.meta.env.VITE_ENCORE_API_BASE, "http://localhost:4000");
 
 async function encoreFetch<T>(path: string, init?: RequestInit): Promise<T> {
   const authHeader = getRequestHeader("authorization");
@@ -38,7 +32,7 @@ async function encoreFetch<T>(path: string, init?: RequestInit): Promise<T> {
     "Content-Type": "application/json",
     ...(authHeader ? { Authorization: authHeader } : {}),
   };
-  const res = await fetch(`${ENCORE_BASE}${path}`, {
+  const res = await fetch(`${ENCORE_API_BASE}${path}`, {
     ...init,
     headers: { ...headers, ...init?.headers },
   });

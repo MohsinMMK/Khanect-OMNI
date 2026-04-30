@@ -12,15 +12,9 @@ import type {
   TablePageInfo,
 } from "@khanect/data-layer";
 
-function requireEnv(name: string, value: string | undefined): string {
-  if (value) return value;
-  if (import.meta.env.PROD) {
-    throw new Error(`Missing required environment variable: ${name}`);
-  }
-  return "http://localhost:4000";
-}
+import { requireEnv } from "@/lib/env";
 
-const ENCORE_API_URL = requireEnv("ENCORE_API_URL", process.env.ENCORE_API_URL);
+const ENCORE_API_URL = requireEnv("VITE_ENCORE_API_URL", import.meta.env.VITE_ENCORE_API_URL, "http://localhost:4000");
 
 // ---------------------------------------------------------------------------
 // Public result types
@@ -222,8 +216,6 @@ export async function fetchFulfillmentBoard(tenantId: string): Promise<Fulfillme
     ),
   ]);
 
-  const warnings: string[] = [];
-
   return {
     stats: {
       queue_count: queueRes.total ?? 0,
@@ -242,7 +234,7 @@ export async function fetchFulfillmentBoard(tenantId: string): Promise<Fulfillme
         created_at: new Date().toISOString(),
         resolved: false,
       })),
-    warning: warnings.length > 0 ? "Some board data could not be loaded." : undefined,
+    warning: undefined,
   };
 }
 

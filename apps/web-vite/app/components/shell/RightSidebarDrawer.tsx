@@ -75,21 +75,10 @@ export function RightSidebarDrawerProvider({ children }: { children: ReactNode }
     setState({ isOpen: true, panel: "assistant" });
   };
 
-  const toggleCalendar = () => {
-    setState((current) => ({
-      ...current,
-      isOpen: !current.isOpen || current.panel !== "calendar",
-      panel: "calendar",
-    }));
-  };
-
-  const toggleAssistant = () => {
-    setState((current) => ({
-      ...current,
-      isOpen: !current.isOpen || current.panel !== "assistant",
-      panel: "assistant",
-    }));
-  };
+  const togglePanel = (panel: RightSidebarPanel) => () =>
+    setState((s) => ({ ...s, isOpen: !s.isOpen || s.panel !== panel, panel }));
+  const toggleCalendar = togglePanel("calendar");
+  const toggleAssistant = togglePanel("assistant");
 
   const closeDrawer = () => {
     setState((current) => ({ ...current, isOpen: false }));
@@ -155,7 +144,6 @@ export function RightSidebarDrawer() {
   );
 }
 
-// Set of "yyyy-MM-dd" strings for days that have at least one event.
 function useDaysWithEvents(monthData: { events: Array<{ scheduledAt: string }> } | undefined) {
   return useMemo<Set<string>>(() => {
     const set = new Set<string>();
@@ -195,17 +183,19 @@ function CalendarPanel() {
   const anchor = date ?? new Date();
 
   // Day query — fetches real appointments for the selected date.
-  const dayFrom = startOfDay(anchor).toISOString();
-  const dayTo = endOfDay(anchor).toISOString();
   const { data: dayData, isLoading: dayLoading } = useQuery(
-    scheduleWindowQueryOptions(sidebarRuntime, { from: dayFrom, to: dayTo }),
+    scheduleWindowQueryOptions(sidebarRuntime, {
+      from: startOfDay(anchor).toISOString(),
+      to: endOfDay(anchor).toISOString(),
+    }),
   );
 
   // Month query — fetches the full calendar grid window so we can show dot indicators.
-  const monthFrom = startOfWeek(startOfMonth(anchor)).toISOString();
-  const monthTo = endOfWeek(endOfMonth(anchor)).toISOString();
   const { data: monthData } = useQuery(
-    scheduleWindowQueryOptions(sidebarRuntime, { from: monthFrom, to: monthTo }),
+    scheduleWindowQueryOptions(sidebarRuntime, {
+      from: startOfWeek(startOfMonth(anchor)).toISOString(),
+      to: endOfWeek(endOfMonth(anchor)).toISOString(),
+    }),
   );
 
   const daysWithEvents = useDaysWithEvents(monthData);

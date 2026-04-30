@@ -16,17 +16,11 @@ export const liveKitClientConfig: LiveKitConfig = {
   apiUrl: "", // Not used client-side
 };
 
-function requireEnv(name: string, value: string | undefined): string {
-  if (value) return value;
-  if (import.meta.env.PROD) {
-    throw new Error(`Missing required environment variable: ${name}`);
-  }
-  return "http://localhost:7880";
-}
+import { requireEnv } from "@/lib/env";
 
 // Server-side config (runtime)
 export const liveKitServerConfig = {
-  apiUrl: requireEnv("LIVEKIT_API_URL", process.env.LIVEKIT_API_URL),
+  apiUrl: requireEnv("LIVEKIT_API_URL", process.env.LIVEKIT_API_URL, "http://localhost:7880"),
   apiKey: process.env.LIVEKIT_API_KEY ?? "",
   apiSecret: process.env.LIVEKIT_API_SECRET ?? "",
 };

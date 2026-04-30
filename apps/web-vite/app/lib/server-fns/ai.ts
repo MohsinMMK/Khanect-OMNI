@@ -20,15 +20,9 @@ import {
   type TenantFunctionContext,
 } from "./middleware";
 
-function requireEnv(name: string, value: string | undefined): string {
-  if (value) return value;
-  if (import.meta.env.PROD) {
-    throw new Error(`Missing required environment variable: ${name}`);
-  }
-  return "http://localhost:4000";
-}
+import { requireEnv } from "@/lib/env";
 
-const ENCORE_API_URL = requireEnv("ENCORE_API_URL", process.env.ENCORE_API_URL);
+const ENCORE_API_URL = requireEnv("VITE_ENCORE_API_URL", import.meta.env.VITE_ENCORE_API_URL, "http://localhost:4000");
 
 /**
  * Proxies a synchronous AI query to the backend orchestrator.

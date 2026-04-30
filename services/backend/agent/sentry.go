@@ -55,9 +55,9 @@ func CaptureAgentError(
 
 	hub.WithScope(func(scope *sentry.Scope) {
 		scope.SetTags(map[string]string{
-			"session_id": hashForSentry(sessionID),
-			"tenant_id":  hashForSentry(tenantID),
-			"user_id":    hashForSentry(userID),
+			"session_id": truncateForSentry(sessionID),
+			"tenant_id":  truncateForSentry(tenantID),
+			"user_id":    truncateForSentry(userID),
 			"component":  "voice_agent",
 		})
 
@@ -98,7 +98,7 @@ func sanitizeSentryEvent(event *sentry.Event) *sentry.Event {
 	for key, value := range event.Tags {
 		switch key {
 		case "session_id", "tenant_id", "user_id":
-			event.Tags[key] = hashForSentry(value)
+			event.Tags[key] = truncateForSentry(value)
 		}
 	}
 
@@ -109,10 +109,10 @@ func sanitizeSentryEvent(event *sentry.Event) *sentry.Event {
 
 	// Hash user identifiers
 	if event.User.Email != "" {
-		event.User.Email = hashForSentry(event.User.Email)
+		event.User.Email = truncateForSentry(event.User.Email)
 	}
 	if event.User.Username != "" {
-		event.User.Username = hashForSentry(event.User.Username)
+		event.User.Username = truncateForSentry(event.User.Username)
 	}
 
 	// Redact sensitive query parameters from request URL
@@ -151,7 +151,7 @@ func redactPII(message string) string {
 	return message
 }
 
-func hashForSentry(id string) string {
+func truncateForSentry(id string) string {
 	if id == "" {
 		return ""
 	}

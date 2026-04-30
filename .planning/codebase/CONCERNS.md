@@ -23,7 +23,7 @@ The codebase is in active production hardening (v0.6-op). The most severe risks 
 
 | Concern | Severity | Location | Details |
 |---------|----------|----------|---------|
-| Sentry PII redaction is a no-op placeholder | HIGH | `services/backend/agent/sentry.go:101-103` | `redactPII()` returns the message unchanged; PHI/PII may be sent to Sentry unredacted. |
+| Sentry PII redaction | MEDIUM | `services/backend/agent/sentry.go` | Regex-based redaction for emails, phones, Aadhaar, UUIDs, JWTs. `User.Email`/`Username` hashed. | Implemented -- verify with security audit |
 | Panic recovery re-panics and crashes the process | HIGH | `services/backend/agent/sentry.go:64-70` | `RecoverPanic` reports to Sentry then calls `panic(r)` again, crashing the Encore process. Encore runtime may catch it at the request boundary, but this is not guaranteed. |
 | Hardcoded localhost fallbacks in server functions | HIGH | `apps/web-vite/app/lib/server-fns/referrals.ts:25`, `lab.ts:26`, `claims.ts:26`, `ai.ts:23`; `app/lib/server/analytics-data.ts:7`, `fulfillment-data.ts:15`, `network-data.ts:7` | Missing env vars silently fall back to `http://localhost:3000` or `http://localhost:4000`, causing production requests to hit non-existent local services. |
 | Hardcoded localhost fallbacks in mobile auth & tRPC | HIGH | `apps/mobile-patient/src/lib/auth/auth-client.ts:21`, `apps/mobile-staff/src/lib/auth/auth-client.ts:21`, `apps/mobile-patient/src/lib/trpc/client.ts:10`, `apps/mobile-staff/src/lib/trpc/client.ts:10` | Missing `EXPO_PUBLIC_API_URL` silently falls back to `http://localhost:3000`; release builds should fail fast instead. |

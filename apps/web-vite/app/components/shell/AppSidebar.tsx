@@ -96,9 +96,8 @@ function LogoutMenuItem() {
 }
 
 export function AppSidebar({ config, persona }: AppSidebarProps) {
-  const routerState = useRouterState();
+  const currentPath = useRouterState().location.pathname;
   const router = useRouter();
-  const currentPath = routerState.location.pathname;
   const { state } = useSidebar();
   const isCollapsed = state === "collapsed";
   const [commandOpen, setCommandOpen] = useState(false);
