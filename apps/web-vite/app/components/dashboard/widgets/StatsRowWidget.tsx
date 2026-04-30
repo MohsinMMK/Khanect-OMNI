@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { patientsListQueryOptions, staffListQueryOptions } from "@khanect/data-layer";
+import { statisticsOverviewQueryOptions } from "@khanect/data-layer";
 import { Card, CardContent, CardHeader, CardTitle } from "@khanect/ui";
 import { createWebRuntime } from "../../../lib/data-layer/runtime";
 
@@ -13,23 +13,19 @@ export interface StatsRowWidgetProps {
 }
 
 export function StatsRowWidget({ bedAvailability = "68 / 120" }: StatsRowWidgetProps) {
-  const { data: patientsResult } = useQuery({
-    ...patientsListQueryOptions(webRuntime),
-    enabled: typeof window !== "undefined",
-  });
-  const { data: staffResult } = useQuery({
-    ...staffListQueryOptions(webRuntime),
+  const { data: stats } = useQuery({
+    ...statisticsOverviewQueryOptions(webRuntime),
     enabled: typeof window !== "undefined",
   });
 
   return (
-    <div className="grid h-full gap-3 md:grid-cols-3">
+    <div className="grid h-full gap-3 grid-cols-2 lg:grid-cols-4">
       <Card className={dashboardCardClassName}>
         <CardHeader className="pb-1.5">
           <CardTitle>Total Patients</CardTitle>
         </CardHeader>
         <CardContent className="pt-0">
-          <p className="text-2xl font-bold">{patientsResult?.patients.length ?? 0}</p>
+          <p className="text-2xl font-bold">{stats?.patientCount ?? 0}</p>
         </CardContent>
       </Card>
       <Card className={dashboardCardClassName}>
@@ -37,7 +33,7 @@ export function StatsRowWidget({ bedAvailability = "68 / 120" }: StatsRowWidgetP
           <CardTitle>Total Staff</CardTitle>
         </CardHeader>
         <CardContent className="pt-0">
-          <p className="text-2xl font-bold">{staffResult?.staff.length ?? 0}</p>
+          <p className="text-2xl font-bold">{stats?.staffCount ?? 0}</p>
         </CardContent>
       </Card>
       <Card className={dashboardCardClassName}>
@@ -46,6 +42,14 @@ export function StatsRowWidget({ bedAvailability = "68 / 120" }: StatsRowWidgetP
         </CardHeader>
         <CardContent className="pt-0">
           <p className="text-2xl font-bold">{bedAvailability}</p>
+        </CardContent>
+      </Card>
+      <Card className={dashboardCardClassName}>
+        <CardHeader className="pb-1.5">
+          <CardTitle>Today&apos;s Appointments</CardTitle>
+        </CardHeader>
+        <CardContent className="pt-0">
+          <p className="text-2xl font-bold">{stats?.appointmentsTodayCount ?? 0}</p>
         </CardContent>
       </Card>
     </div>
