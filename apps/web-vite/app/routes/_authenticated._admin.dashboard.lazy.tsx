@@ -11,6 +11,7 @@ import { WidgetPicker } from "../components/dashboard/WidgetPicker";
 import { WIDGET_MAP } from "../components/dashboard/widgets/registry";
 import { createWebRuntime } from "../lib/data-layer/runtime";
 import { useDashboardLayout } from "../lib/dashboard/useDashboardLayout";
+import type { BedAvailabilityWidgetProps } from "../components/dashboard/widgets/BedAvailabilityWidget";
 
 const webRuntime = createWebRuntime();
 
@@ -131,7 +132,7 @@ function DashboardPage() {
 
   const widgetProps = useMemo(
     () => ({
-      "stats-row": { bedAvailability: "68 / 120" },
+      "bed-availability": { availability: "68 / 120" } satisfies BedAvailabilityWidgetProps,
       "department-occupancy": {
         occupancy: 22,
         comparisonLabel: "from yesterday",

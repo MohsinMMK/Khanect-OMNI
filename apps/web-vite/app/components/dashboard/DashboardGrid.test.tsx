@@ -21,15 +21,15 @@ const MOCK_LAYOUT: DashboardLayoutValue = {
   version: 1,
   layouts: {
     lg: [
-      { i: "stats-row", x: 0, y: 0, w: 3, h: 1 },
+      { i: "patient-count", x: 0, y: 0, w: 1, h: 1 },
       { i: "average-wait-time", x: 0, y: 1, w: 1, h: 1 },
     ],
   },
-  visibleWidgets: ["stats-row", "average-wait-time"],
+  visibleWidgets: ["patient-count", "average-wait-time"],
 };
 
 const WIDGET_PROPS = {
-  "stats-row": { bedAvailability: "68 / 120" },
+  "bed-availability": { availability: "68 / 120" },
   "average-wait-time": {
     data: {
       "this-week": [{ label: "M", minutes: 180 }],
@@ -50,7 +50,7 @@ describe("DashboardGrid", () => {
       />,
     );
 
-    expect(screen.getByText("Total Patients")).toBeTruthy();
+    expect(screen.getAllByText("Total Patients").length).toBeGreaterThan(0);
     expect(screen.getByTestId("average-wait-time-mock")).toBeTruthy();
   });
 

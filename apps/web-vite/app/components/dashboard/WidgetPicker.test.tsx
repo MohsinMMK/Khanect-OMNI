@@ -10,12 +10,15 @@ describe("WidgetPicker", () => {
       <WidgetPicker
         open={true}
         onOpenChange={vi.fn()}
-        visibleWidgets={["stats-row"]}
+        visibleWidgets={["patient-count"]}
         onToggleWidget={vi.fn()}
       />,
     );
 
-    expect(screen.getByText("Overview Stats")).toBeTruthy();
+    expect(screen.getByText("Total Patients")).toBeTruthy();
+    expect(screen.getByText("Total Staff")).toBeTruthy();
+    expect(screen.getByText("Today's Appointments")).toBeTruthy();
+    expect(screen.getByText("Bed Availability")).toBeTruthy();
     expect(screen.getByText("Department Occupancy")).toBeTruthy();
     expect(screen.getByText("Inpatient Trend")).toBeTruthy();
     expect(screen.getByText("Avg. Wait Time")).toBeTruthy();
@@ -28,14 +31,14 @@ describe("WidgetPicker", () => {
       <WidgetPicker
         open={true}
         onOpenChange={vi.fn()}
-        visibleWidgets={["stats-row"]}
+        visibleWidgets={["patient-count"]}
         onToggleWidget={onToggle}
       />,
     );
 
     const switches = screen.getAllByRole("switch");
     await userEvent.click(switches[1]);
-    expect(onToggle).toHaveBeenCalledWith("department-occupancy");
+    expect(onToggle).toHaveBeenCalledWith("staff-count");
   });
 
   it("disables removing the last visible widget", () => {
@@ -43,12 +46,12 @@ describe("WidgetPicker", () => {
       <WidgetPicker
         open={true}
         onOpenChange={vi.fn()}
-        visibleWidgets={["stats-row"]}
+        visibleWidgets={["patient-count"]}
         onToggleWidget={vi.fn()}
       />,
     );
 
-    const statsRowSwitch = screen.getByLabelText("Show Overview Stats");
-    expect(statsRowSwitch.getAttribute("aria-disabled")).toBe("true");
+    const patientSwitch = screen.getByLabelText("Show Total Patients");
+    expect(patientSwitch.getAttribute("aria-disabled")).toBe("true");
   });
 });

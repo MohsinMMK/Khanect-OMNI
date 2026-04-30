@@ -1,2 +1,5 @@
 export * from "./registry";
-export * from "./StatsRowWidget";
+export * from "./PatientCountWidget";
+export * from "./StaffCountWidget";
+export * from "./AppointmentsTodayWidget";
+export * from "./BedAvailabilityWidget";

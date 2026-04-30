@@ -1,11 +1,14 @@
 import type { ComponentType } from "react";
-import { ChartBar, Clock, Coins, Buildings, SquaresFour, type Icon } from "@phosphor-icons/react";
+import { ChartBar, Clock, Coins, Buildings, Users, UsersThree, CalendarCheck, Bed, type Icon } from "@phosphor-icons/react";
 
 import { AverageWaitTimeCard } from "../../dashboard/AverageWaitTimeCard";
 import { DepartmentRevenueCard } from "../../dashboard/DepartmentRevenueCard";
 import { DepartmentOccupancyCard } from "../../dashboard/DepartmentOccupancyCard";
 import { InpatientOverviewCard } from "../../dashboard/InpatientOverviewCard";
-import { StatsRowWidget } from "./StatsRowWidget";
+import { PatientCountWidget } from "./PatientCountWidget";
+import { StaffCountWidget } from "./StaffCountWidget";
+import { AppointmentsTodayWidget } from "./AppointmentsTodayWidget";
+import { BedAvailabilityWidget } from "./BedAvailabilityWidget";
 
 export interface WidgetDef {
   id: string;
@@ -19,13 +22,40 @@ export interface WidgetDef {
 
 export const WIDGET_REGISTRY: WidgetDef[] = [
   {
-    id: "stats-row",
-    title: "Overview Stats",
-    icon: SquaresFour,
-    component: StatsRowWidget as ComponentType<unknown>,
-    defaultSize: { w: 3, h: 1 },
+    id: "patient-count",
+    title: "Total Patients",
+    icon: Users,
+    component: PatientCountWidget as ComponentType<unknown>,
+    defaultSize: { w: 1, h: 1 },
     minSize: { w: 1, h: 1 },
-    maxSize: { w: 3, h: 1 },
+    maxSize: { w: 2, h: 1 },
+  },
+  {
+    id: "staff-count",
+    title: "Total Staff",
+    icon: UsersThree,
+    component: StaffCountWidget as ComponentType<unknown>,
+    defaultSize: { w: 1, h: 1 },
+    minSize: { w: 1, h: 1 },
+    maxSize: { w: 2, h: 1 },
+  },
+  {
+    id: "appointments-today",
+    title: "Today's Appointments",
+    icon: CalendarCheck,
+    component: AppointmentsTodayWidget as ComponentType<unknown>,
+    defaultSize: { w: 1, h: 1 },
+    minSize: { w: 1, h: 1 },
+    maxSize: { w: 2, h: 1 },
+  },
+  {
+    id: "bed-availability",
+    title: "Bed Availability",
+    icon: Bed,
+    component: BedAvailabilityWidget as ComponentType<unknown>,
+    defaultSize: { w: 1, h: 1 },
+    minSize: { w: 1, h: 1 },
+    maxSize: { w: 2, h: 1 },
   },
   {
     id: "department-occupancy",

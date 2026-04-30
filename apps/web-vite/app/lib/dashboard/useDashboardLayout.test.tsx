@@ -44,9 +44,9 @@ describe("useDashboardLayout", () => {
     const serverLayout: DashboardLayoutValue = {
       version: 1,
       layouts: {
-        lg: [{ i: "stats-row", x: 0, y: 0, w: 3, h: 1 }],
+        lg: [{ i: "patient-count", x: 0, y: 0, w: 1, h: 1 }],
       },
-      visibleWidgets: ["stats-row"],
+      visibleWidgets: ["patient-count"],
     };
 
     const runtime: DataLayerRuntime = {
