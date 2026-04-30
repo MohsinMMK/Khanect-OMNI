@@ -10,9 +10,9 @@
 
 | # | Phase | Goal | Requirements | Status |
 |---|-------|------|--------------|--------|
-| 01 | Admin Dashboard Real-Time Data | Replace mock data with live APIs; add new widgets; real-time updates | DASH-01–DASH-06 | 🔄 Active |
+| 01 | Admin Dashboard Real-Time Data | Replace mock data with live APIs; add new widgets; real-time updates | DASH-01–DASH-06 | ✅ Complete |
 | 02 | OpenFGA Enforce Rollout | Flip authorization from shadow to enforce mode | AUTH-01–AUTH-04 | ⏸️ Blocked |
-| 03 | ABDM Integration E2E | Verify government health exchange callbacks end-to-end | ABDM-01–ABDM-03 | 🔄 Ready |
+| 03 | ABDM Integration E2E | Verify government health exchange callbacks end-to-end | ABDM-01–ABDM-03 | 🔄 Active |
 | 04 | Reports Service Refactor | Split monolith, add pagination, read replicas | REPT-01–REPT-04 | 📋 Planned |
 
 ---
@@ -100,19 +100,19 @@
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| DASH-01 | 01 | Pending |
-| DASH-02 | 01 | Pending |
-| DASH-03 | 01 | Pending |
-| DASH-04 | 01 | Pending |
-| DASH-05 | 01 | Pending |
-| DASH-06 | 01 | Pending |
+| DASH-01 | 01 | ✅ Complete |
+| DASH-02 | 01 | ✅ Complete |
+| DASH-03 | 01 | ✅ Complete (appointment-density proxy) |
+| DASH-04 | 01 | ✅ Complete (proportional distribution) |
+| DASH-05 | 01 | ✅ Complete |
+| DASH-06 | 01 | ✅ Complete |
 | AUTH-01 | 02 | Blocked |
 | AUTH-02 | 02 | Blocked |
 | AUTH-03 | 02 | Blocked |
 | AUTH-04 | 02 | Blocked |
-| ABDM-01 | 03 | Blocked |
-| ABDM-02 | 03 | Blocked |
-| ABDM-03 | 03 | Blocked |
+| ABDM-01 | 03 | 🔄 Ready |
+| ABDM-02 | 03 | 🔄 Ready |
+| ABDM-03 | 03 | 🔄 Ready |
 | REPT-01 | 04 | Planned |
 | REPT-02 | 04 | Planned |
 | REPT-03 | 04 | Planned |

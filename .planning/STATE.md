@@ -6,14 +6,14 @@
 
 **Milestone:** v0.6-op — Production Hardening
 **Phase:** 01 — Admin Dashboard Real-Time Data
-**Status:** In progress
-**Last Activity:** 2026-04-30 — Split stats row into 4 independent widgets; added Today's Appointments card
+**Status:** Complete
+**Last Activity:** 2026-04-30 — Wired 4 chart widgets to real APIs; added alerts-feed widget; fixed Promise.all → sequential await
 
 ## Phase Status
 
 | Phase | Name | Status | Requirements |
 |-------|------|--------|-------------|
-| 01 | Admin Dashboard Real-Time Data | 🔄 Active | DASH-01 through DASH-06 |
+| 01 | Admin Dashboard Real-Time Data | ✅ Complete | DASH-01 through DASH-06 |
 | 02 | OpenFGA Enforce Rollout | ⏸️ Blocked | AUTH-01 through AUTH-04 |
 | 03 | ABDM Integration E2E | 🔄 Ready | ABDM-01 through ABDM-03 |
 | 04 | Reports Service Refactor | 📋 Planned | REPT-01 through REPT-04 |
@@ -42,7 +42,5 @@
 
 ## Next Actions
 
-1. **Phase 01:** Wire real APIs to chart widgets (Inpatient Trend, Dept Occupancy, Wait Time, Revenue)
-2. **Phase 01:** Add alerts-feed and bed-occupancy widgets
-3. **Phase 01:** Implement SSE for real-time dashboard updates
-4. After Phase 01 complete → `/gsd-plan-phase 02` when OpenFGA unblocked
+1. **Phase 03:** ABDM Integration E2E — plan and execute
+2. After Phase 03 complete → `/gsd-plan-phase 02` when OpenFGA unblocked
