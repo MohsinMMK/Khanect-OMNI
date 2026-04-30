@@ -1,7 +1,7 @@
 # CLAUDE.md - Khanect Omni Health
 
 > Architecture & operations guide. For agent skills, design system, and GSD workflow, see `AGENTS.md`.  
-> **Codebase docs:** `.planning/codebase/` (refreshed 2026-04-22) — `STACK.md` · `INTEGRATIONS.md` · `ARCHITECTURE.md` · `STRUCTURE.md` · `CONVENTIONS.md` · `TESTING.md` · `CONCERNS.md`
+> **Codebase docs:** `.planning/codebase/` (refreshed 2026-04-30) — `STACK.md` · `INTEGRATIONS.md` · `ARCHITECTURE.md` · `STRUCTURE.md` · `CONVENTIONS.md` · `TESTING.md` · `CONCERNS.md`
 
 ---
 
@@ -42,7 +42,8 @@ Client (web/mobile) -> Server Functions -> Supabase + Go backend
 | Routes | `apps/web-vite/app/routes/` — TanStack Router file-based routing |
 | Server functions | `apps/web-vite/app/lib/server-fns/` — `createServerFn` with tenant/audit middleware |
 | Server data | `apps/web-vite/app/lib/server/` — Supabase query helpers (server-only) |
-| Components | `apps/web-vite/app/components/` — shell, tables, forms, voice, ai |
+| Shell / Layout | `apps/web-vite/app/components/shell/` — AppShell, TopNav, AppSidebar, RightSidebarDrawer |
+| Components | `apps/web-vite/app/components/` — tables, forms, voice, ai |
 | Auth | `apps/web-vite/app/lib/auth/` — role guards, OpenFGA client |
 | Mobile patient | `apps/mobile-patient/src/app/` — Expo Router layouts, screens, flows |
 | Mobile staff | `apps/mobile-staff/src/app/` — Expo Router layouts, screens, flows |
@@ -95,6 +96,7 @@ Client (web/mobile) -> Server Functions -> Supabase + Go backend
 - **Auth Test Fixes:** Fixed JWT `kid` header and `TokenService` middleware initialization in `api_test.go` and `service_test.go`. All 21 backend packages now green.
 
 ### Active / Blockers
+- 🔄 **Sidebar / Shell Cleanup:** Adversarial review complete. 9 issues resolved (key collisions, a11y regressions, dead code, temp variables, width mismatch). 5 open concerns tracked in `.planning/codebase/CONCERNS.md`.
 - 🔄 **OpenFGA enforce:** Shadow mode active. Canary tenant enforcement implemented. Transition script ready. Runtime env vars deployed. Blocked on operator review of shadow logs before flipping to `enforce`.
 - ⏸️ **ABDM callback verification:** Blocked — needs sandbox credentials.
 - ⏸️ **Mobile EAS store submit:** Blocked — pending Apple/Google Developer accounts.

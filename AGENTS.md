@@ -106,16 +106,16 @@ Key skill categories:
 
 ### Components
 ```tsx
-// Persona-based shell for all dashboard pages
-import { AdminSidebar } from '@/components/shell/AdminSidebar'
+// Shell layout — AppShell wraps all authenticated routes
+import { AppShell } from '@/components/shell/AppShell'
 export default function Page() {
-  return (
-    <div className="flex">
-      <AdminSidebar />
-      <main className="flex-1 p-4"><Content /></main>
-    </div>
-  )
+  return <AppShell><Content /></AppShell>
 }
+
+// Persona sidebar config drives the left nav
+import { adminSidebarConfig } from '@/components/shell/admin-sidebar-config'
+// Dropdown groups: flat items + collapsible sub-menus
+// See: SidebarNavDropdown, isDropdownItem(), SidebarMenuSub
 
 // Component pattern
 import { cn } from '@khanect/ui'
@@ -223,6 +223,13 @@ For full milestone details, active blockers, and infrastructure status, see **`C
 - Shadow→enforce transition script and model transformer (`@openfga/syntax-transformer`)
 
 ### Production Hardening v0.6-op (In Progress)
+- **Sidebar / Shell Refactor** — Complete adversarial cleanup review applied ✅
+  - `TopNav.tsx` replaces `MobileHeader` on all breakpoints; right sidebar rail removed entirely
+  - Admin sidebar restructured: 7 root tabs + 3 dropdown groups (Engagement, Compliance, AI & Tools)
+  - Icon sizing standardized: nav 20px (`size-5`), body 16px (`text-base`), sidebar labels 14px (`text-sm`)
+  - Sidebar widths: 240px expanded / 64px collapsed; drawer gap 16px on all sides
+  - `SidebarShell.tsx` deleted (orphaned); nested `<main>` fixed; `as any` casts documented as known pattern
+  - Keyboard a11y fixed in settings; React key collision resolved; notification dot made conditional
 - **Web-vite production deployment** — 2 replicas running at `omni.khanect.com` ✅
   - Fixed `@tanstack/react-start/server` client bundle leak via `.server.ts` convention
   - Created `infra/docker/web-vite-start.mjs` Node.js HTTP wrapper for TanStack Start handler
