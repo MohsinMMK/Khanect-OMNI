@@ -56,8 +56,15 @@ let _fgaClient: OpenFgaClient | null = null;
 
 export function getFgaClient(): OpenFgaClient {
   if (!_fgaClient) {
+    let apiUrl = openFgaConfig.apiUrl;
+    if (!apiUrl) {
+      if (import.meta.env.PROD) {
+        throw new Error("Missing required environment variable: OPENFGA_API_URL");
+      }
+      apiUrl = "http://localhost:8080";
+    }
     _fgaClient = new OpenFgaClient({
-      apiUrl: openFgaConfig.apiUrl ?? "http://localhost:8080",
+      apiUrl,
       storeId: openFgaConfig.storeId ?? "",
       authorizationModelId: openFgaConfig.authorizationModelId ?? undefined,
       credentials: openFgaConfig.apiToken

@@ -4,7 +4,15 @@
 
 import { getTenantSession } from "./session.server";
 
-const BASE = import.meta.env.VITE_ENCORE_BASE_URL ?? "http://localhost:9400";
+function requireEnv(name: string, value: string | undefined): string {
+  if (value) return value;
+  if (import.meta.env.PROD) {
+    throw new Error(`Missing required environment variable: ${name}`);
+  }
+  return "http://localhost:9400";
+}
+
+const BASE = requireEnv("VITE_ENCORE_BASE_URL", import.meta.env.VITE_ENCORE_BASE_URL);
 
 async function apiHeaders() {
   const session = await getTenantSession();

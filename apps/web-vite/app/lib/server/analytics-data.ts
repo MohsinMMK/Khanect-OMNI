@@ -4,7 +4,15 @@
 
 import { getTenantSession } from "./auth";
 
-const API_BASE = process.env.ENCORE_API_BASE || "http://localhost:4000";
+function requireEnv(name: string, value: string | undefined): string {
+  if (value) return value;
+  if (import.meta.env.PROD) {
+    throw new Error(`Missing required environment variable: ${name}`);
+  }
+  return "http://localhost:4000";
+}
+
+const API_BASE = requireEnv("ENCORE_API_BASE", process.env.ENCORE_API_BASE);
 
 async function tenantHeaders() {
   const session = await getTenantSession();

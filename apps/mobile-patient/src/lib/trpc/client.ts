@@ -7,6 +7,9 @@ function resolveTrpcBaseUrl(): string {
     return explicitTrpcUrl
   }
 
+  if (!__DEV__) {
+    throw new Error('Missing required environment variable: EXPO_PUBLIC_TRPC_URL')
+  }
   return 'http://localhost:3000'
 }
 

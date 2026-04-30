@@ -18,7 +18,15 @@ import {
 } from './token-storage';
 
 // API Configuration
-const API_BASE = process.env.EXPO_PUBLIC_API_URL || 'http://localhost:3000/api/v1/mobile';
+function requireEnv(name: string, value: string | undefined): string {
+  if (value) return value;
+  if (!__DEV__) {
+    throw new Error(`Missing required environment variable: ${name}`);
+  }
+  return 'http://localhost:3000/api/v1/mobile';
+}
+
+const API_BASE = requireEnv("EXPO_PUBLIC_API_URL", process.env.EXPO_PUBLIC_API_URL);
 
 // Error types
 export class AuthError extends Error {
