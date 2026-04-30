@@ -190,10 +190,6 @@ function CalendarPanel() {
     [dayData],
   );
 
-  const handleEventClick = (event: TimelineEvent) => {
-    setSelectedEvent(event);
-  };
-
   return (
     <div className="flex flex-col h-full p-4 gap-4">
       {/* Calendar Card - fixed height */}
@@ -252,7 +248,7 @@ function CalendarPanel() {
             selectedDate={date}
             events={dayEvents}
             isLoading={dayLoading}
-            onEventClick={handleEventClick}
+            onEventClick={setSelectedEvent}
           />
         </CardContent>
       </Card>
@@ -418,11 +414,9 @@ function DailyTimeline({
 
   // Auto-scroll to current time on mount
   useEffect(() => {
-    if (scrollRef.current) {
-      const scrollContainer = scrollRef.current;
-      const scrollTo = Math.max(0, currentTimeOffset - 120);
-      scrollContainer.scrollTop = scrollTo;
-    }
+    const el = scrollRef.current;
+    if (!el) return;
+    el.scrollTop = Math.max(0, currentTimeOffset - 120);
   }, [selectedDate, currentTimeOffset]);
 
   if (isLoading) {

@@ -98,10 +98,7 @@ export function TopNav({ showRightDrawer = false }: TopNavProps) {
                   size="icon-sm"
                   aria-label="Notifications"
                 >
-                  <span className="relative">
-                    <Bell data-icon="inline-start" className="size-5" />
-                    <span className="absolute -right-0.5 -top-0.5 size-1.5 rounded-full bg-destructive" />
-                  </span>
+                  <Bell data-icon="inline-start" className="size-5" />
                 </Button>
               }
             />

@@ -194,7 +194,7 @@ export function AppSidebar({ config, persona }: AppSidebarProps) {
           </div>
 
           {config.groups.map((group, index) => (
-            <Fragment key={group.label}>
+            <Fragment key={group.label || `group-${index}`}>
               {index > 0 && <SidebarSeparator className="my-1" />}
               <SidebarGroup className="group-data-[collapsible=icon]:px-1">
                 {group.label && (
@@ -388,8 +388,8 @@ export function AppSidebar({ config, persona }: AppSidebarProps) {
           <CommandInput placeholder="Type a command or search..." />
           <CommandList>
             <CommandEmpty>No results found.</CommandEmpty>
-            {config.groups.map((group) => (
-              <CommandGroup key={group.label} heading={group.label}>
+            {config.groups.map((group, index) => (
+              <CommandGroup key={group.label || `cmd-${index}`} heading={group.label || undefined}>
                 {group.items.map((item) => {
                   // Flatten dropdown sub-items into command palette
                   if (isDropdownItem(item)) {

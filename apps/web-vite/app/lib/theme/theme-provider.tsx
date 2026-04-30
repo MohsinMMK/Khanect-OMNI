@@ -124,9 +124,7 @@ export function ThemeProvider({ children }: ThemeProviderProps) {
     return () => media.removeEventListener("change", listener);
   }, []);
 
-  const setAccent = (newAccent: AccentColor) => {
-    setAccentState(newAccent);
-  };
+  const setAccent = setAccentState;
 
   const toggleDark = () => {
     setIsDark((prev) => !prev);

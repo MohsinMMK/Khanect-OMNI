@@ -40,13 +40,12 @@ export function AppShell({ persona }: AppShellProps) {
   const showRightDrawer = persona === "admin" || persona === "provider";
 
   // Detect schedule routes using pathname
-  const routerState = useRouterState();
-  const pathname = routerState.location.pathname;
+  const pathname = useRouterState().location.pathname;
   const isScheduleRoute =
     pathname.startsWith("/schedule") || pathname.startsWith("/provider/schedule");
 
   return (
-    <SidebarProvider defaultOpen={true} style={{ "--sidebar-width-icon": "2.5rem" }}>
+    <SidebarProvider defaultOpen={true}>
       <RightSidebarDrawerProvider>
         <SidebarComponent />
         <SidebarInset>

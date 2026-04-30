@@ -101,8 +101,8 @@ Key skill categories:
 ### Layout & Spacing
 - **Padding:** 16px (`p-4`) — enforced by layout components
 - **Spacing:** Use `gap-*` NOT `space-y-*` or `space-x-*`
-- **Sidebar:** 200px expanded / 64px collapsed
-- **RightSidebar:** 480px (`w-[480px]` drawer panel) / 48px (`w-12` collapsed rail)
+- **Sidebar:** 240px expanded / 64px collapsed
+- **RightSidebar:** 480px (`w-[480px]` drawer panel) — opens on demand from the top navbar, no persistent rail
 
 ### Components
 ```tsx

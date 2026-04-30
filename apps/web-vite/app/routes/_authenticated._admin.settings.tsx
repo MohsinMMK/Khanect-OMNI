@@ -2,7 +2,7 @@
 
 import { createFileRoute } from "@tanstack/react-router";
 import { useMutation, useQuery } from "@tanstack/react-query";
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import {
   User,
   Gear,
@@ -221,17 +221,7 @@ function AppearanceSettings() {
   const { accent, setAccent, isDark, setIsDark } = useTheme();
   const [selectedFont, setSelectedFont] = useState("sans");
 
-  // Use the actual accent from theme
 
-  // Detect system theme preference
-  const [systemPrefersDark, setSystemPrefersDark] = useState(false);
-  useEffect(() => {
-    const media = window.matchMedia("(prefers-color-scheme: dark)");
-    setSystemPrefersDark(media.matches);
-    const listener = (e: MediaQueryListEvent) => setSystemPrefersDark(e.matches);
-    media.addEventListener("change", listener);
-    return () => media.removeEventListener("change", listener);
-  }, []);
 
   return (
     <div className="space-y-6">
@@ -267,7 +257,7 @@ function AppearanceSettings() {
               theme="system"
               label="System"
               isSelected={false}
-              onClick={() => setIsDark(systemPrefersDark)}
+              onClick={() => setIsDark(window.matchMedia("(prefers-color-scheme: dark)").matches)}
             />
           </div>
         </CardContent>
@@ -296,11 +286,8 @@ function AppearanceSettings() {
                     : "border-transparent hover:scale-110",
                 )}
                 style={{ backgroundColor: color.color }}
-                role="radio"
-                aria-checked={accent === color.value}
                 aria-label={`Select ${color.label} accent color`}
                 title={color.label}
-                tabIndex={accent === color.value ? 0 : -1}
               />
             ))}
           </div>
@@ -372,9 +359,7 @@ function ThemeCard({
           ? "border-primary bg-primary/5"
           : "border-border bg-card hover:border-muted-foreground/50",
       )}
-      role="radio"
-      aria-checked={isSelected}
-      tabIndex={isSelected ? 0 : -1}
+      tabIndex={0}
     >
       {/* Theme preview */}
       <div
