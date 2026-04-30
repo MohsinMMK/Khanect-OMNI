@@ -69,7 +69,7 @@ Guardrail:
 - `admin`, `provider`, `facilities`, and `fulfillment` share `AppShell`.
 - `platform` is a separate shell family and should not be documented as a normal persona shell.
 - auth and public pages belong in `reference-map/routes.md`, not under `screen-specs/`.
-- `sidebar-config.ts` currently contains some admin links without matching route files. Treat config and route inventory separately.
+- All admin config routes now have matching route files. Config and route inventory are in sync.
 - mobile apps live under `apps/mobile-patient` and `apps/mobile-staff` and are documented separately in `mobile/`.
 
 ## Core Source Files

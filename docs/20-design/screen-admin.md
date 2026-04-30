@@ -971,9 +971,10 @@ Verified against `apps/web-vite/app/routes/` and the shared admin shell files.
 
 ## Navigation Notes
 
-- `adminSidebarConfig` defines navigation for: Dashboard, Staff, Schedule, Patients, Statistics, Billing, Documents, Compliance, AI Assistant, API Docs, and Settings
+- `adminSidebarConfig` defines navigation with **7 root tabs + 3 dropdown groups**
+- Root tabs (one-click): Dashboard, Patients, Schedule, Bed Board, Staff, Billing, Statistics
+- Dropdown groups: Engagement (Health Timeline, Reminders, Education, Referrals), Compliance (Compliance, Consents, Audit Logs, Anonymization), AI & Tools (AI Insights, AI Assistant, Documents, API Docs)
 - All routes listed above exist and are implemented in the codebase
-- Sidebar groups: General (Dashboard, Staff, Schedule, Patients, Statistics), Tools (Billing, Documents), System (Compliance, AI Assistant, API Docs, Settings)
 
 ## Shared Shell Notes
 
