@@ -35,7 +35,7 @@ export const adminSidebarConfig: SharedSidebarConfig = {
       ],
     },
     {
-      label: "Engagement",
+      label: "",
       items: [
         {
           type: "dropdown",
@@ -51,7 +51,7 @@ export const adminSidebarConfig: SharedSidebarConfig = {
       ],
     },
     {
-      label: "Compliance",
+      label: "",
       items: [
         {
           type: "dropdown",
@@ -67,7 +67,7 @@ export const adminSidebarConfig: SharedSidebarConfig = {
       ],
     },
     {
-      label: "AI & Tools",
+      label: "",
       items: [
         {
           type: "dropdown",

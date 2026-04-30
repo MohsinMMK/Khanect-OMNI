@@ -191,8 +191,11 @@ describe("AdminSidebar", () => {
     const groupLabels = screen.getAllByTestId("sidebar-group-label");
     const labelTexts = groupLabels.map((el) => el.textContent);
 
+    // Only groups with non-empty labels render SidebarGroupLabel
     adminSidebarConfig.groups.forEach((group) => {
-      expect(labelTexts).toContain(group.label);
+      if (group.label) {
+        expect(labelTexts).toContain(group.label);
+      }
     });
   });
 

@@ -197,7 +197,9 @@ export function AppSidebar({ config, persona }: AppSidebarProps) {
             <Fragment key={group.label}>
               {index > 0 && <SidebarSeparator className="my-1" />}
               <SidebarGroup className="group-data-[collapsible=icon]:px-1">
-                <SidebarGroupLabel className="group-data-[collapsible=icon]:hidden">{group.label}</SidebarGroupLabel>
+                {group.label && (
+                  <SidebarGroupLabel className="group-data-[collapsible=icon]:hidden">{group.label}</SidebarGroupLabel>
+                )}
                 <SidebarGroupContent>
                   <SidebarMenu>
                     {group.items.map((item) => {
