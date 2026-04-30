@@ -15,7 +15,7 @@
 |-------|------|--------|-------------|
 | 01 | Admin Dashboard Real-Time Data | 🔄 Active | DASH-01 through DASH-06 |
 | 02 | OpenFGA Enforce Rollout | ⏸️ Blocked | AUTH-01 through AUTH-04 |
-| 03 | ABDM Integration E2E | ⏸️ Blocked | ABDM-01 through ABDM-03 |
+| 03 | ABDM Integration E2E | 🔄 Ready | ABDM-01 through ABDM-03 |
 | 04 | Reports Service Refactor | 📋 Planned | REPT-01 through REPT-04 |
 
 ## Blockers
@@ -23,7 +23,7 @@
 | Blocker | Impact | Resolution Path |
 |---------|--------|----------------|
 | Operator review of OpenFGA shadow logs | Phase 02 cannot start | User to review logs, approve enforce flip |
-| ABDM sandbox credentials | Phase 03 cannot start | User to obtain government sandbox access |
+| ~~ABDM sandbox credentials~~ | ~~Phase 03 cannot start~~ | **RESOLVED 2026-04-30** — credentials obtained |
 | Apple/Google Developer accounts | Mobile store submission | User to create developer accounts |
 
 ## Accumulated Context

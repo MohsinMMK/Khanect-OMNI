@@ -12,7 +12,7 @@
 |---|-------|------|--------------|--------|
 | 01 | Admin Dashboard Real-Time Data | Replace mock data with live APIs; add new widgets; real-time updates | DASH-01–DASH-06 | 🔄 Active |
 | 02 | OpenFGA Enforce Rollout | Flip authorization from shadow to enforce mode | AUTH-01–AUTH-04 | ⏸️ Blocked |
-| 03 | ABDM Integration E2E | Verify government health exchange callbacks end-to-end | ABDM-01–ABDM-03 | ⏸️ Blocked |
+| 03 | ABDM Integration E2E | Verify government health exchange callbacks end-to-end | ABDM-01–ABDM-03 | 🔄 Ready |
 | 04 | Reports Service Refactor | Split monolith, add pagination, read replicas | REPT-01–REPT-04 | 📋 Planned |
 
 ---
@@ -72,7 +72,7 @@
 2. Patient data exchange works bidirectionally
 3. Error handling covers government API schema drift
 
-**Blocked by:** External sandbox credentials
+**Unblocked:** Sandbox credentials obtained 2026-04-30
 
 ---
 
