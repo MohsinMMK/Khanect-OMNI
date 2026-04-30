@@ -4,7 +4,7 @@
 
 import { createServerFn } from "@tanstack/react-start";
 import { queryOptions } from "@tanstack/react-query";
-import { getRequestHeader } from "@tanstack/react-start/server";
+import { encoreFetch } from "@/lib/server/encore-fetch";
 import * as v from "valibot";
 import {
   ClaimListCriteriaSchema,
@@ -26,23 +26,6 @@ import {
 import { requireEnv } from "@/lib/env";
 
 const ENCORE_API_BASE = requireEnv("VITE_ENCORE_API_BASE", import.meta.env.VITE_ENCORE_API_BASE, "http://localhost:4000");
-
-async function encoreFetch<T>(path: string, init?: RequestInit): Promise<T> {
-  const authHeader = getRequestHeader("authorization");
-  const headers: Record<string, string> = {
-    "Content-Type": "application/json",
-    ...(authHeader ? { Authorization: authHeader } : {}),
-  };
-  const res = await fetch(`${ENCORE_API_BASE}${path}`, {
-    ...init,
-    headers: { ...headers, ...init?.headers },
-  });
-  if (!res.ok) {
-    const text = await res.text().catch(() => "");
-    throw new Error(`${res.status}: ${text || res.statusText}`);
-  }
-  return res.json() as Promise<T>;
-}
 
 // ============================================================================
 // Server Functions
@@ -66,7 +49,7 @@ export const listClaimsServerFn = createServerFn({ method: "GET" })
     if (data.claim_number) params.set("claim_number", data.claim_number);
     params.set("page", String(data.page ?? 1));
     params.set("limit", String(data.limit ?? 20));
-    return encoreFetch<ClaimListResponse>(`/billing/insurance-claims?${params.toString()}`);
+    return encoreFetch<ClaimListResponse>(ENCORE_API_BASE, `/billing/insurance-claims?${params.toString()}`);
   });
 
 export const getClaimServerFn = createServerFn({ method: "GET" })
@@ -80,7 +63,7 @@ export const getClaimServerFn = createServerFn({ method: "GET" })
   ])
   .inputValidator((input: unknown) => v.parse(v.object({ id: v.string() }), input))
   .handler(async ({ data }): Promise<InsuranceClaim> => {
-    return encoreFetch<InsuranceClaim>(`/billing/insurance-claims/${encodeURIComponent(data.id)}`);
+    return encoreFetch<InsuranceClaim>(ENCORE_API_BASE, `/billing/insurance-claims/${encodeURIComponent(data.id)}`);
   });
 
 export const createClaimServerFn = createServerFn({ method: "POST" })
@@ -94,7 +77,7 @@ export const createClaimServerFn = createServerFn({ method: "POST" })
   ])
   .inputValidator((input: unknown) => v.parse(CreateInsuranceClaimInputSchema, input))
   .handler(async ({ data }): Promise<InsuranceClaim> => {
-    return encoreFetch<InsuranceClaim>("/billing/insurance-claims", {
+    return encoreFetch<InsuranceClaim>(ENCORE_API_BASE, "/billing/insurance-claims", {
       method: "POST",
       body: JSON.stringify(data),
     });
@@ -119,7 +102,7 @@ export const updateClaimServerFn = createServerFn({ method: "POST" })
     ),
   )
   .handler(async ({ data }): Promise<InsuranceClaim> => {
-    return encoreFetch<InsuranceClaim>(`/billing/insurance-claims/${encodeURIComponent(data.id)}`, {
+    return encoreFetch<InsuranceClaim>(ENCORE_API_BASE, `/billing/insurance-claims/${encodeURIComponent(data.id)}`, {
       method: "PATCH",
       body: JSON.stringify(data.input),
     });
@@ -144,7 +127,7 @@ export const updateClaimStatusServerFn = createServerFn({ method: "POST" })
     ),
   )
   .handler(async ({ data }): Promise<InsuranceClaim> => {
-    return encoreFetch<InsuranceClaim>(
+    return encoreFetch<InsuranceClaim>(ENCORE_API_BASE,
       `/billing/insurance-claims/${encodeURIComponent(data.id)}/status`,
       {
         method: "PATCH",
@@ -172,7 +155,7 @@ export const uploadClaimDocumentServerFn = createServerFn({ method: "POST" })
     ),
   )
   .handler(async ({ data }): Promise<ClaimDocument> => {
-    return encoreFetch<ClaimDocument>(
+    return encoreFetch<ClaimDocument>(ENCORE_API_BASE,
       `/billing/insurance-claims/${encodeURIComponent(data.id)}/documents`,
       {
         method: "POST",

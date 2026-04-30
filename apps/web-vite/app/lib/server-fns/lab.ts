@@ -6,7 +6,7 @@
  */
 
 import { createServerFn } from "@tanstack/react-start";
-import { getRequestHeader } from "@tanstack/react-start/server";
+import { encoreFetch } from "@/lib/server/encore-fetch";
 import * as v from "valibot";
 import {
   CreateLabOrderInputSchema,
@@ -27,23 +27,6 @@ import { requireEnv } from "@/lib/env";
 
 const ENCORE_API_BASE = requireEnv("VITE_ENCORE_API_BASE", import.meta.env.VITE_ENCORE_API_BASE, "http://localhost:4000");
 
-async function encoreFetch<T>(path: string, init?: RequestInit): Promise<T> {
-  const authHeader = getRequestHeader("authorization");
-  const headers: Record<string, string> = {
-    "Content-Type": "application/json",
-    ...(authHeader ? { Authorization: authHeader } : {}),
-  };
-  const res = await fetch(`${ENCORE_API_BASE}${path}`, {
-    ...init,
-    headers: { ...headers, ...init?.headers },
-  });
-  if (!res.ok) {
-    const text = await res.text().catch(() => "");
-    throw new Error(`${res.status}: ${text || res.statusText}`);
-  }
-  return res.json() as Promise<T>;
-}
-
 // ============================================================================
 // Server Functions
 // ============================================================================
@@ -58,7 +41,7 @@ export const listLabPanelsServerFn = createServerFn({ method: "GET" })
     }),
   ])
   .handler(async (): Promise<LabPanelListResponse> => {
-    return encoreFetch<LabPanelListResponse>("/lab-panels");
+    return encoreFetch<LabPanelListResponse>(ENCORE_API_BASE, "/lab-panels");
   });
 
 export const listPatientLabResultsServerFn = createServerFn({ method: "GET" })
@@ -72,7 +55,7 @@ export const listPatientLabResultsServerFn = createServerFn({ method: "GET" })
   ])
   .inputValidator((input: unknown) => v.parse(PatientLabResultsInputSchema, input))
   .handler(async ({ data }): Promise<PatientLabResultsResponse> => {
-    return encoreFetch<PatientLabResultsResponse>(
+    return encoreFetch<PatientLabResultsResponse>(ENCORE_API_BASE,
       `/patients/${encodeURIComponent(data.patientId)}/lab-results`,
     );
   });
@@ -88,7 +71,7 @@ export const createLabOrderServerFn = createServerFn({ method: "POST" })
   ])
   .inputValidator((input: unknown) => v.parse(CreateLabOrderInputSchema, input))
   .handler(async ({ data }): Promise<import("@khanect/data-layer").FulfillmentQueueItem> => {
-    return encoreFetch<import("@khanect/data-layer").FulfillmentQueueItem>(
+    return encoreFetch<import("@khanect/data-layer").FulfillmentQueueItem>(ENCORE_API_BASE,
       "/fulfillment-queue/lab",
       { method: "POST", body: JSON.stringify(data) },
     );
@@ -105,7 +88,7 @@ export const enterLabResultServerFn = createServerFn({ method: "POST" })
   ])
   .inputValidator((input: unknown) => v.parse(EnterLabResultInputSchema, input))
   .handler(async ({ data }): Promise<LabResult> => {
-    return encoreFetch<LabResult>(`/lab-results/${encodeURIComponent(data.resultId)}`, {
+    return encoreFetch<LabResult>(ENCORE_API_BASE, `/lab-results/${encodeURIComponent(data.resultId)}`, {
       method: "PUT",
       body: JSON.stringify({
         value: data.value,
@@ -128,7 +111,7 @@ export const approveLabResultsServerFn = createServerFn({ method: "POST" })
   ])
   .inputValidator((input: unknown) => v.parse(ApproveLabResultsInputSchema, input))
   .handler(async ({ data }): Promise<import("@khanect/data-layer").FulfillmentQueueItem> => {
-    return encoreFetch<import("@khanect/data-layer").FulfillmentQueueItem>(
+    return encoreFetch<import("@khanect/data-layer").FulfillmentQueueItem>(ENCORE_API_BASE,
       `/fulfillment-queue/lab/${encodeURIComponent(data.fulfillmentItemId)}/approve`,
       { method: "POST", body: JSON.stringify(data) },
     );
@@ -145,7 +128,7 @@ export const getLabOrderResultsServerFn = createServerFn({ method: "GET" })
   ])
   .inputValidator((input: unknown) => v.parse(v.object({ fulfillmentItemId: v.string() }), input))
   .handler(async ({ data }): Promise<LabResult[]> => {
-    const response = await encoreFetch<{ results: LabResult[] }>(
+    const response = await encoreFetch<{ results: LabResult[] }>(ENCORE_API_BASE,
       `/lab-results/by-order/${encodeURIComponent(data.fulfillmentItemId)}`,
     );
     return response.results;

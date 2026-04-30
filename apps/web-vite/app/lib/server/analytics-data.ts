@@ -2,6 +2,11 @@
  * Analytics API calls — thin wrappers around the backend Encore APIs.
  */
 
+import type {
+  BedOccupancyForecast,
+  RevenueLeakageReport,
+  VoiceEscalationMetrics,
+} from "@khanect/data-layer";
 import { getTenantSession } from "./auth";
 
 import { requireEnv } from "@/lib/env";
@@ -18,26 +23,19 @@ async function tenantHeaders() {
   };
 }
 
-export async function fetchBedOccupancyForecast() {
-  const res = await fetch(`${ENCORE_API_BASE}/analytics/bed-occupancy-forecast`, {
+async function fetchAnalytics<T>(path: string): Promise<T> {
+  const res = await fetch(`${ENCORE_API_BASE}${path}`, {
     headers: await tenantHeaders(),
   });
-  if (!res.ok) throw new Error(`fetchBedOccupancyForecast failed: ${res.status}`);
-  return res.json();
+  if (!res.ok) throw new Error(`fetchAnalytics failed: ${res.status}`);
+  return res.json() as Promise<T>;
 }
 
-export async function fetchRevenueLeakage() {
-  const res = await fetch(`${ENCORE_API_BASE}/analytics/revenue-leakage`, {
-    headers: await tenantHeaders(),
-  });
-  if (!res.ok) throw new Error(`fetchRevenueLeakage failed: ${res.status}`);
-  return res.json();
-}
+export const fetchBedOccupancyForecast = (): Promise<BedOccupancyForecast> =>
+  fetchAnalytics<BedOccupancyForecast>("/analytics/bed-occupancy-forecast");
 
-export async function fetchVoiceEscalationMetrics() {
-  const res = await fetch(`${ENCORE_API_BASE}/analytics/voice-escalations`, {
-    headers: await tenantHeaders(),
-  });
-  if (!res.ok) throw new Error(`fetchVoiceEscalationMetrics failed: ${res.status}`);
-  return res.json();
-}
+export const fetchRevenueLeakage = (): Promise<RevenueLeakageReport> =>
+  fetchAnalytics<RevenueLeakageReport>("/analytics/revenue-leakage");
+
+export const fetchVoiceEscalationMetrics = (): Promise<VoiceEscalationMetrics> =>
+  fetchAnalytics<VoiceEscalationMetrics>("/analytics/voice-escalations");

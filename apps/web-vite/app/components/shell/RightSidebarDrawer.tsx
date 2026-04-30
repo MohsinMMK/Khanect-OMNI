@@ -32,6 +32,7 @@ import {
   startOfWeek,
   endOfWeek,
 } from "date-fns";
+import { DayButton } from "react-day-picker";
 import { createWebRuntime } from "../../lib/data-layer/runtime";
 
 
@@ -156,8 +157,7 @@ function useDaysWithEvents(monthData: { events: Array<{ scheduledAt: string }> }
 
 interface CalendarDayButtonWrapperProps {
   daysWithEvents: Set<string>;
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  props: any;
+  props: React.ComponentProps<typeof DayButton>;
 }
 
 function CalendarDayButtonWrapper({ daysWithEvents, props }: CalendarDayButtonWrapperProps) {

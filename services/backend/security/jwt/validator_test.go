@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"maps"
 	"strings"
 	"testing"
 	"time"
@@ -67,6 +68,22 @@ func (m *mockSecurityEventLogger) LastEvent() *SecurityEvent {
 // ---------------------------------------------------------------------------
 // Helpers
 // ---------------------------------------------------------------------------
+
+func assertInvalid(t *testing.T, r *ValidationResult, wantField, wantReason string) {
+	t.Helper()
+	if r.Valid {
+		t.Error("expected Valid = false")
+	}
+	if r.ValidationError == nil {
+		t.Fatal("expected ValidationError, got nil")
+	}
+	if r.ValidationError.Field != wantField {
+		t.Errorf("expected field %s, got %s", wantField, r.ValidationError.Field)
+	}
+	if r.ValidationError.Reason != wantReason {
+		t.Errorf("expected reason %s, got %s", wantReason, r.ValidationError.Reason)
+	}
+}
 
 func validSecurityConfig() *SecurityConfig {
 	return DefaultSecurityConfig().WithIssuer("https://auth.example.com")
@@ -257,18 +274,7 @@ func TestValidator_ValidateToken_Parse(t *testing.T) {
 			if err != nil {
 				t.Fatalf("unexpected error: %v", err)
 			}
-			if result.Valid {
-				t.Error("expected Valid = false")
-			}
-			if result.ValidationError == nil {
-				t.Fatal("expected ValidationError, got nil")
-			}
-			if result.ValidationError.Field != tt.wantField {
-				t.Errorf("Field = %q, want %q", result.ValidationError.Field, tt.wantField)
-			}
-			if result.ValidationError.Reason != tt.wantReason {
-				t.Errorf("Reason = %q, want %q", result.ValidationError.Reason, tt.wantReason)
-			}
+			assertInvalid(t, result, tt.wantField, tt.wantReason)
 		})
 	}
 }
@@ -361,18 +367,7 @@ func TestValidator_ValidateToken_Header(t *testing.T) {
 			if err != nil {
 				t.Fatalf("unexpected error: %v", err)
 			}
-			if result.Valid {
-				t.Error("expected Valid = false")
-			}
-			if result.ValidationError == nil {
-				t.Fatal("expected ValidationError, got nil")
-			}
-			if result.ValidationError.Field != tt.wantField {
-				t.Errorf("Field = %q, want %q", result.ValidationError.Field, tt.wantField)
-			}
-			if result.ValidationError.Reason != tt.wantReason {
-				t.Errorf("Reason = %q, want %q", result.ValidationError.Reason, tt.wantReason)
-			}
+			assertInvalid(t, result, tt.wantField, tt.wantReason)
 		})
 	}
 }
@@ -391,18 +386,7 @@ func TestValidator_ValidateToken_ForbiddenAlgorithmNone(t *testing.T) {
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
-	if result.Valid {
-		t.Error("expected Valid = false")
-	}
-	if result.ValidationError == nil {
-		t.Fatal("expected ValidationError, got nil")
-	}
-	if result.ValidationError.Field != "alg" {
-		t.Errorf("Field = %q, want alg", result.ValidationError.Field)
-	}
-	if result.ValidationError.Reason != "forbidden" {
-		t.Errorf("Reason = %q, want forbidden", result.ValidationError.Reason)
-	}
+	assertInvalid(t, result, "alg", "forbidden")
 }
 
 // ---------------------------------------------------------------------------
@@ -491,18 +475,7 @@ func TestValidator_ValidateToken_Claims(t *testing.T) {
 			if err != nil {
 				t.Fatalf("unexpected error: %v", err)
 			}
-			if result.Valid {
-				t.Error("expected Valid = false")
-			}
-			if result.ValidationError == nil {
-				t.Fatal("expected ValidationError, got nil")
-			}
-			if result.ValidationError.Field != tt.wantField {
-				t.Errorf("Field = %q, want %q", result.ValidationError.Field, tt.wantField)
-			}
-			if result.ValidationError.Reason != tt.wantReason {
-				t.Errorf("Reason = %q, want %q", result.ValidationError.Reason, tt.wantReason)
-			}
+			assertInvalid(t, result, tt.wantField, tt.wantReason)
 		})
 	}
 }
@@ -826,20 +799,13 @@ func TestValidator_parseNumericDate_InvalidJsonNumber(t *testing.T) {
 // ---------------------------------------------------------------------------
 
 func withoutKey(m map[string]any, key string) map[string]any {
-	out := make(map[string]any, len(m))
-	for k, v := range m {
-		if k != key {
-			out[k] = v
-		}
-	}
+	out := maps.Clone(m)
+	delete(out, key)
 	return out
 }
 
 func withKey(m map[string]any, key string, value any) map[string]any {
-	out := make(map[string]any, len(m))
-	for k, v := range m {
-		out[k] = v
-	}
+	out := maps.Clone(m)
 	out[key] = value
 	return out
 }

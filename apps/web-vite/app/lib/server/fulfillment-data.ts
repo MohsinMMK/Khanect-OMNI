@@ -104,6 +104,8 @@ function pageInfo(total: number, limit: number, offset: number, returned: number
   };
 }
 
+const emptyPaginated = { data: [], total: 0 };
+
 async function encoreGet<T>(path: string, tenantId: string): Promise<T> {
   const res = await fetch(`${ENCORE_API_URL}${path}`, {
     headers: { "X-Tenant-ID": tenantId },
@@ -195,15 +197,15 @@ export async function fetchFulfillmentBoard(tenantId: string): Promise<Fulfillme
     encoreGet<{ data?: unknown[]; total?: number }>(
       `/fulfillment-queue?type=&status=pending&page=1&limit=1`,
       tenantId,
-    ).catch(() => ({ data: [], total: 0 })),
+    ).catch(() => emptyPaginated),
     encoreGet<{ data?: unknown[]; total?: number }>(
       `/inventory-alerts/low-stock?page=1&limit=1`,
       tenantId,
-    ).catch(() => ({ data: [], total: 0 })),
+    ).catch(() => emptyPaginated),
     encoreGet<{ data?: unknown[]; total?: number }>(
       `/fulfillment-queue?type=&status=completed&page=1&limit=1`,
       tenantId,
-    ).catch(() => ({ data: [], total: 0 })),
+    ).catch(() => emptyPaginated),
   ]);
 
   const [recentQueueRes, recentAlertsRes] = await Promise.all([
@@ -340,11 +342,11 @@ export async function fetchFulfillmentAlerts(
     encoreGet<{ data?: unknown[]; total?: number }>(
       `/inventory-alerts/low-stock?page=1&limit=500`,
       tenantId,
-    ).catch(() => ({ data: [], total: 0 })),
+    ).catch(() => emptyPaginated),
     encoreGet<{ data?: unknown[]; total?: number }>(
       `/inventory-alerts/expiring?days=30&page=1&limit=500`,
       tenantId,
-    ).catch(() => ({ data: [], total: 0 })),
+    ).catch(() => emptyPaginated),
   ]);
 
   let alerts: FulfillmentAlert[] = [];

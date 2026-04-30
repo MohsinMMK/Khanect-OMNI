@@ -6,7 +6,7 @@
  */
 
 import { createServerFn } from "@tanstack/react-start";
-import { getRequestHeader } from "@tanstack/react-start/server";
+import { encoreFetch } from "@/lib/server/encore-fetch";
 import * as v from "valibot";
 import {
   CreateReferralInputSchema,
@@ -25,23 +25,6 @@ import {
 import { requireEnv } from "@/lib/env";
 
 const ENCORE_API_BASE = requireEnv("VITE_ENCORE_API_BASE", import.meta.env.VITE_ENCORE_API_BASE, "http://localhost:4000");
-
-async function encoreFetch<T>(path: string, init?: RequestInit): Promise<T> {
-  const authHeader = getRequestHeader("authorization");
-  const headers: Record<string, string> = {
-    "Content-Type": "application/json",
-    ...(authHeader ? { Authorization: authHeader } : {}),
-  };
-  const res = await fetch(`${ENCORE_API_BASE}${path}`, {
-    ...init,
-    headers: { ...headers, ...init?.headers },
-  });
-  if (!res.ok) {
-    const text = await res.text().catch(() => "");
-    throw new Error(`${res.status}: ${text || res.statusText}`);
-  }
-  return res.json() as Promise<T>;
-}
 
 // ============================================================================
 // Server Functions
@@ -62,7 +45,7 @@ export const listReferralsServerFn = createServerFn({ method: "GET" })
   .handler(async ({ data }): Promise<ReferralListResponse> => {
     const params = new URLSearchParams();
     if (data.direction) params.set("direction", data.direction);
-    return encoreFetch<ReferralListResponse>(`/referrals?${params.toString()}`);
+    return encoreFetch<ReferralListResponse>(ENCORE_API_BASE, `/referrals?${params.toString()}`);
   });
 
 export const getReferralServerFn = createServerFn({ method: "GET" })
@@ -76,7 +59,7 @@ export const getReferralServerFn = createServerFn({ method: "GET" })
   ])
   .inputValidator((input: unknown) => v.parse(v.object({ id: v.string() }), input))
   .handler(async ({ data }): Promise<ReferralDetail> => {
-    return encoreFetch<ReferralDetail>(`/referrals/by-id/${encodeURIComponent(data.id)}`);
+    return encoreFetch<ReferralDetail>(ENCORE_API_BASE, `/referrals/by-id/${encodeURIComponent(data.id)}`);
   });
 
 export const createReferralServerFn = createServerFn({ method: "POST" })
@@ -90,7 +73,7 @@ export const createReferralServerFn = createServerFn({ method: "POST" })
   ])
   .inputValidator((input: unknown) => v.parse(CreateReferralInputSchema, input))
   .handler(async ({ data }): Promise<Referral> => {
-    return encoreFetch<Referral>("/referrals", {
+    return encoreFetch<Referral>(ENCORE_API_BASE, "/referrals", {
       method: "POST",
       body: JSON.stringify(data),
     });
@@ -115,7 +98,7 @@ export const updateReferralStatusServerFn = createServerFn({ method: "POST" })
     ),
   )
   .handler(async ({ data }): Promise<Referral> => {
-    return encoreFetch<Referral>(`/referrals/by-id/${encodeURIComponent(data.id)}/status`, {
+    return encoreFetch<Referral>(ENCORE_API_BASE, `/referrals/by-id/${encodeURIComponent(data.id)}/status`, {
       method: "POST",
       body: JSON.stringify(data.input),
     });
@@ -131,5 +114,5 @@ export const listNetworkHospitalsServerFn = createServerFn({ method: "GET" })
     }),
   ])
   .handler(async (): Promise<NetworkHospitalListResponse> => {
-    return encoreFetch<NetworkHospitalListResponse>("/hospitals/network");
+    return encoreFetch<NetworkHospitalListResponse>(ENCORE_API_BASE, "/hospitals/network");
   });

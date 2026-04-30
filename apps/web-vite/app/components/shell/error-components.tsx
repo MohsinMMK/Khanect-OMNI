@@ -17,6 +17,12 @@ import {
  * RouteErrorCard: In-page error within shell chrome.
  */
 
+const primaryButtonClass = cn(
+  "mt-4 inline-flex items-center justify-center rounded-md px-4 py-2",
+  "bg-primary text-primary-foreground text-sm font-medium",
+  "hover:bg-primary/90 transition-colors",
+);
+
 // Generate a correlation ID for error tracking
 function generateCorrelationId(): string {
   return `err_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
@@ -43,11 +49,7 @@ export function RootErrorComponent(_props: RootErrorComponentProps) {
         <button
           type="button"
           onClick={() => window.location.reload()}
-          className={cn(
-            "mt-4 inline-flex items-center justify-center rounded-md px-4 py-2",
-            "bg-primary text-primary-foreground text-sm font-medium",
-            "hover:bg-primary/90 transition-colors",
-          )}
+          className={primaryButtonClass}
         >
           Reload page
         </button>
@@ -90,24 +92,18 @@ export function AuthErrorComponent({ error }: AuthErrorComponentProps) {
     );
   }
 
+  const errorContent = isConfigError
+    ? { title: "Configuration Error", message: "The application is not properly configured. Please check your environment variables." }
+    : isTransportError
+      ? { title: "Page data could not be loaded", message: "The app reached the page, but a server-function request failed. Reload after the dev server is healthy." }
+      : { title: "Session could not be loaded", message: "Check your connection and try again." };
+
   return (
     <div className="min-h-svh flex items-center justify-center bg-background p-4">
       <div className="max-w-md w-full text-center">
         <LockSimple className="size-10 text-destructive mx-auto mb-3" />
-        <h1 className="text-lg font-semibold">
-          {isConfigError
-            ? "Configuration Error"
-            : isTransportError
-              ? "Page data could not be loaded"
-              : "Session could not be loaded"}
-        </h1>
-        <p className="text-base text-muted-foreground mt-2">
-          {isConfigError
-            ? "The application is not properly configured. Please check your environment variables."
-            : isTransportError
-              ? "The app reached the page, but a server-function request failed. Reload after the dev server is healthy."
-              : "Check your connection and try again."}
-        </p>
+        <h1 className="text-lg font-semibold">{errorContent.title}</h1>
+        <p className="text-base text-muted-foreground mt-2">{errorContent.message}</p>
         {errorMessage && (
           <p className="text-xs text-muted-foreground/70 mt-3 px-4 py-2 bg-muted rounded font-mono">
             {errorMessage}
@@ -116,11 +112,7 @@ export function AuthErrorComponent({ error }: AuthErrorComponentProps) {
         <button
           type="button"
           onClick={() => router.invalidate()}
-          className={cn(
-            "mt-4 inline-flex items-center justify-center rounded-md px-4 py-2",
-            "bg-primary text-primary-foreground text-sm font-medium",
-            "hover:bg-primary/90 transition-colors",
-          )}
+          className={primaryButtonClass}
         >
           Try again
         </button>
@@ -149,11 +141,7 @@ export function NotFoundComponent() {
         <button
           type="button"
           onClick={() => router.navigate({ to: "/dashboard" })}
-          className={cn(
-            "mt-4 inline-flex items-center justify-center rounded-md px-4 py-2",
-            "bg-primary text-primary-foreground text-sm font-medium",
-            "hover:bg-primary/90 transition-colors",
-          )}
+          className={primaryButtonClass}
         >
           Go to dashboard
         </button>
