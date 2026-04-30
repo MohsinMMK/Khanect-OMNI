@@ -136,7 +136,7 @@ function StaffPage() {
   };
 
   const handleFilter = () => {
-    console.log("Filter clicked");
+    // TODO: Implement staff filtering
   };
 
   const handleViewStaff = (staff: StaffMemberWithUI) => {
@@ -182,7 +182,8 @@ function StaffPage() {
   };
 
   const handleEmailStaff = (staff: StaffMemberWithUI) => {
-    console.log("Email staff:", staff);
+    // TODO: Implement email staff functionality
+    window.location.href = `mailto:${staff.email}`;
   };
 
   const handleViewClose = (open: boolean) => {

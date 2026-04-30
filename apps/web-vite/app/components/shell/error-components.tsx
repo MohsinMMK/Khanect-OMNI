@@ -73,7 +73,7 @@ export function AuthErrorComponent({ error }: AuthErrorComponentProps) {
       return;
     }
 
-    void router.navigate({ to: "/login" as any });
+    void router.navigate({ to: "/login" });
   }, [router, shouldRedirectToLogin]);
 
   if (shouldRedirectToLogin) {
@@ -148,7 +148,7 @@ export function NotFoundComponent() {
         </p>
         <button
           type="button"
-          onClick={() => router.navigate({ to: "/dashboard" as any, search: {} as any } as any)}
+          onClick={() => router.navigate({ to: "/dashboard" })}
           className={cn(
             "mt-4 inline-flex items-center justify-center rounded-md px-4 py-2",
             "bg-primary text-primary-foreground text-sm font-medium",

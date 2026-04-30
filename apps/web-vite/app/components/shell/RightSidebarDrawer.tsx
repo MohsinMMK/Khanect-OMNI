@@ -155,6 +155,38 @@ export function RightSidebarDrawer() {
   );
 }
 
+// Set of "yyyy-MM-dd" strings for days that have at least one event.
+function useDaysWithEvents(monthData: { events: Array<{ scheduledAt: string }> } | undefined) {
+  return useMemo<Set<string>>(() => {
+    const set = new Set<string>();
+    for (const event of monthData?.events ?? []) {
+      set.add(format(new Date(event.scheduledAt), "yyyy-MM-dd"));
+    }
+    return set;
+  }, [monthData]);
+}
+
+interface CalendarDayButtonWrapperProps {
+  daysWithEvents: Set<string>;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  props: any;
+}
+
+function CalendarDayButtonWrapper({ daysWithEvents, props }: CalendarDayButtonWrapperProps) {
+  const dateKey = format(props.day.date, "yyyy-MM-dd");
+  const hasEvent = daysWithEvents.has(dateKey);
+  return (
+    <div className="relative flex flex-col items-center">
+      <CalendarDayButton {...props} />
+      {hasEvent && (
+        <span className="pointer-events-none absolute bottom-0.5 inset-x-0 flex justify-center">
+          <span className="size-1 rounded-full bg-primary" />
+        </span>
+      )}
+    </div>
+  );
+}
+
 // Calendar panel component with timeline
 function CalendarPanel() {
   const [date, setDate] = useState<Date | undefined>(new Date());
@@ -176,14 +208,7 @@ function CalendarPanel() {
     scheduleWindowQueryOptions(sidebarRuntime, { from: monthFrom, to: monthTo }),
   );
 
-  // Set of "yyyy-MM-dd" strings for days that have at least one event.
-  const daysWithEvents = useMemo<Set<string>>(() => {
-    const set = new Set<string>();
-    for (const event of monthData?.events ?? []) {
-      set.add(format(new Date(event.scheduledAt), "yyyy-MM-dd"));
-    }
-    return set;
-  }, [monthData]);
+  const daysWithEvents = useDaysWithEvents(monthData);
 
   const dayEvents: TimelineEvent[] = useMemo(
     () => (dayData?.events ?? []).map(toTimelineEvent),
@@ -214,20 +239,9 @@ function CalendarPanel() {
             onSelect={setDate}
             className="rounded-lg w-full [--cell-size:3.5rem]"
             components={{
-              DayButton: (props) => {
-                const dateKey = format(props.day.date, "yyyy-MM-dd");
-                const hasEvent = daysWithEvents.has(dateKey);
-                return (
-                  <div className="relative flex flex-col items-center">
-                    <CalendarDayButton {...props} />
-                    {hasEvent && (
-                      <span className="pointer-events-none absolute bottom-0.5 inset-x-0 flex justify-center">
-                        <span className="size-1 rounded-full bg-primary" />
-                      </span>
-                    )}
-                  </div>
-                );
-              },
+              DayButton: (props) => (
+                <CalendarDayButtonWrapper daysWithEvents={daysWithEvents} props={props} />
+              ),
             }}
           />
         </CardContent>

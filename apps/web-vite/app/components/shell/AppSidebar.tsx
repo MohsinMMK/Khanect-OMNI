@@ -1,5 +1,5 @@
 import { useState, useEffect, Fragment } from "react";
-import { Link, useRouterState, useNavigate, useRouter } from "@tanstack/react-router";
+import { Link, useRouterState, useRouter } from "@tanstack/react-router";
 import {
   Sidebar,
   SidebarContent,
@@ -59,6 +59,7 @@ import {
   AvatarFallback,
 } from "@khanect/ui";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
+import type { FileRouteTypes } from "../../routeTree.gen";
 import type { SharedSidebarConfig, PersonaType } from "./sidebar-config";
 import { isRouteActive, isDropdownItem } from "./sidebar-config";
 
@@ -96,7 +97,7 @@ function LogoutMenuItem() {
 
 export function AppSidebar({ config, persona }: AppSidebarProps) {
   const routerState = useRouterState();
-  const navigate = useNavigate();
+  const router = useRouter();
   const currentPath = routerState.location.pathname;
   const { state } = useSidebar();
   const isCollapsed = state === "collapsed";
@@ -106,7 +107,7 @@ export function AppSidebar({ config, persona }: AppSidebarProps) {
     if (!value) return;
     const selected = personas.find((p) => p.value === value);
     if (selected) {
-      navigate({ to: selected.path as any });
+      router.navigate({ to: selected.path });
     }
   };
 
@@ -123,7 +124,7 @@ export function AppSidebar({ config, persona }: AppSidebarProps) {
 
   const handleCommandSelect = (to: string) => {
     setCommandOpen(false);
-    navigate({ to: to as any });
+    router.navigate({ to: to as FileRouteTypes['to'] });
   };
 
   return (
@@ -359,15 +360,15 @@ export function AppSidebar({ config, persona }: AppSidebarProps) {
                   </div>
                   <DropdownMenuSeparator />
                   <DropdownMenuGroup>
-                    <DropdownMenuItem onClick={() => navigate({ to: config.account.profilePath })}>
+                    <DropdownMenuItem onClick={() => router.navigate({ to: config.account.profilePath })}>
                       <User data-icon="inline-start" />
                       Account
                     </DropdownMenuItem>
-                    <DropdownMenuItem onClick={() => navigate({ to: config.account.settingsPath })}>
+                    <DropdownMenuItem onClick={() => router.navigate({ to: config.account.settingsPath })}>
                       <Gear data-icon="inline-start" />
                       Settings
                     </DropdownMenuItem>
-                    <DropdownMenuItem onClick={() => navigate({ to: "/settings" })}>
+                    <DropdownMenuItem onClick={() => router.navigate({ to: "/settings" })}>
                       <Bell data-icon="inline-start" />
                       Notifications
                     </DropdownMenuItem>
@@ -422,7 +423,7 @@ export function AppSidebar({ config, persona }: AppSidebarProps) {
                   key={p.value}
                   onSelect={() => {
                     setCommandOpen(false);
-                    navigate({ to: p.path as any });
+                    router.navigate({ to: p.path });
                   }}
                 >
                   <span>Switch to {p.label}</span>

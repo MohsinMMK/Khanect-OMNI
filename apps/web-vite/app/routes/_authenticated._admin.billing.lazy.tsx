@@ -154,7 +154,6 @@ function PaymentLedgerTab() {
 
   const handleExport = () => {
     // Placeholder: can be wired to ExportBillingReport endpoint
-    console.log("Export payment ledger requested");
     window.open(
       "/billing/reports/export?from_date=2024-01-01&to_date=2024-12-31&format=xlsx",
       "_blank",
