@@ -122,6 +122,40 @@ func getDefaultABDMServiceForRaw(w http.ResponseWriter) (*Service, bool) {
 	return service, true
 }
 
+// HealthCheck returns the ABDM integration health status.
+//
+//encore:api public method=GET path=/abdm/health
+func (s *Service) HealthCheck(ctx context.Context) (*ABDMHealthResponse, error) {
+	service, err := getDefaultABDMService()
+	if err != nil {
+		return nil, &errs.Error{
+			Code:    errs.Internal,
+			Message: "failed to initialize ABDM service",
+		}
+	}
+
+	return &ABDMHealthResponse{
+		Status:               "healthy",
+		GatewayURL:           service.config.GatewayURL,
+		CallbackVerify:       service.config.EnableCallbackVerify,
+		CallbackPublicKeySet: service.security.callbackPublicKey != nil,
+		HIPID:                service.config.HIPID,
+		HIUID:                service.config.HIUID,
+		CallbackBaseURL:      service.config.CallbackBaseURL,
+	}, nil
+}
+
+// ABDMHealthResponse represents the health check response.
+type ABDMHealthResponse struct {
+	Status               string `json:"status"`
+	GatewayURL           string `json:"gateway_url"`
+	CallbackVerify       bool   `json:"callback_verify"`
+	CallbackPublicKeySet bool   `json:"callback_public_key_set"`
+	HIPID                string `json:"hip_id,omitempty"`
+	HIUID                string `json:"hiu_id,omitempty"`
+	CallbackBaseURL      string `json:"callback_base_url,omitempty"`
+}
+
 // Helper methods
 
 func (s *Service) extractTenantFromConsent(ctx context.Context, patientID string) uuid.UUID {
