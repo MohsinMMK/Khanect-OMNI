@@ -1,34 +1,39 @@
 # DS-001: CSS Foundation
 
-## Status: ⬜ Not Started
+## Status: ✅ Complete
 
 ### Step 1: Rewrite root CSS variables
-**Status:** ⬜ Not Started
-- [ ] Replace :root with warm cream/ink tokens
-- [ ] Add semantic status tokens (success, error, warning, info + subtle variants)
-- [ ] Add primary-active and primary-subtle tokens
+**Status:** ✅ Complete
+**Iteration:** 1
+**Current Step:** Step 5: Verify base layer
+**Last Updated:** 2026-05-03
+- [x] Replace :root with warm cream/ink tokens
+- [x] Add semantic status tokens (success, error, warning, info + subtle variants)
+- [x] Add primary-active and primary-subtle tokens
 
 ### Step 2: Rewrite dark mode
-**Status:** ⬜ Not Started
-- [ ] Update .dark block with dark warm tokens
-- [ ] Ensure contrast ratios work
+**Status:** ✅ Complete
+- [x] Update .dark block with dark warm tokens
+- [x] Ensure contrast ratios work
 
 ### Step 3: Update theme variants
-**Status:** ⬜ Not Started
-- [ ] Update [data-theme="sky"] light + dark
-- [ ] Update [data-theme="teal"] light + dark
-- [ ] Harmonize with new base palette
+**Status:** ✅ Complete
+- [x] Update [data-theme="sky"] light + dark
+- [x] Update [data-theme="teal"] light + dark
+- [x] Harmonize with new base palette
 
 ### Step 4: Update @theme inline block
-**Status:** ⬜ Not Started
-- [ ] Change font-sans to Inter
-- [ ] Change font-mono to JetBrains Mono
+**Status:** ✅ Complete
+- [x] Change font-sans to Inter
+- [x] Change font-mono to JetBrains Mono
 
 ### Step 5: Verify base layer
-**Status:** ⬜ Not Started
-- [ ] Confirm @layer base is intact
+**Status:** ✅ Complete
+- [x] Confirm @layer base is intact
 
 ## Discoveries
 
 | # | Discovery | Impact |
 |---|-----------|--------|
+
+| 2026-05-03 18:25 | Task started | Runtime V2 lane-runner execution |
