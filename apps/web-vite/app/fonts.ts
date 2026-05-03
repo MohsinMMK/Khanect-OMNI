@@ -1,1 +1,2 @@
-import "@fontsource-variable/outfit"; // Primary font — Inter removed, unused
+import "@fontsource-variable/inter";
+import "@fontsource-variable/jetbrains-mono";
