@@ -1,46 +1,76 @@
-# Project State
+# State: v0.7 — Feature Velocity Sprint
 
-**Last Updated:** 2026-04-30
+**Milestone:** v0.7  
+**Current Phase:** 01 — Shell & Navigation (Wave 1 complete, Wave 2 pending)  
+**Last Updated:** 2026-05-05
 
-## Current Position
-
-**Milestone:** v0.6-op — Production Hardening
-**Phase:** 03 — ABDM Integration E2E
-**Status:** Complete
-**Last Activity:** 2026-04-30 — Added /abdm/health endpoint, E2E sandbox test suite, sandbox setup runbook
+---
 
 ## Phase Status
 
-| Phase | Name | Status | Requirements |
-|-------|------|--------|-------------|
-| 01 | Admin Dashboard Real-Time Data | ✅ Complete | DASH-01 through DASH-06 |
-| 02 | OpenFGA Enforce Rollout | ⏸️ Blocked | AUTH-01 through AUTH-04 |
-| 03 | ABDM Integration E2E | ✅ Complete | ABDM-01 through ABDM-03 |
-| 04 | Reports Service Refactor | 📋 Planned | REPT-01 through REPT-04 |
+| Phase | Name | Status | Tasks Done | Tasks Total |
+|-------|------|--------|------------|-------------|
+| 00 | Setup | ✅ Complete | — | — |
+| 01 | Shell & Navigation | 🔄 Executing | 2 | 5 |
+| 02 | Settings Hardening | 📋 Planned | 0 | 5 |
+| 03 | Patient Management | 📋 Planned | 0 | 5 |
+| 04 | Clinical & Operations | 📋 Planned | 0 | 5 |
+| 05 | Billing & Compliance | 📋 Planned | 0 | 5 |
+| 06 | AI & Engagement | 📋 Planned | 0 | 5 |
 
-## Blockers
+**Total: 2/30 features complete**
+
+---
+
+## Phase 01 Progress
+
+- **Wave 1 (COMPLETE):** WF-001 ✅ + WF-003 ✅ merged
+- **Wave 2 (EXECUTING):** WF-002 (Notification Center) 🔄 + WF-005 (AI Panel) 🔄
+- **Wave 3 (PENDING):** WF-004 (Shortcuts Overlay)
+
+### Merge Details
+```
+f152ee101 feat(dashboard): merge WF-003 recent activity widget
+75cb739a6 feat(shell): merge WF-001 command palette
+```
+
+---
+
+## Setup Checklist
+
+- [x] pi-messenger-swarm installed and functional
+- [x] Taskplane config updated with 7 task areas
+- [x] Task area directories created with CONTEXT.md
+- [x] Swarm channels created
+- [x] Kickoff message posted to #memory
+- [x] GSD phase planning for Phase 01-06
+- [x] Taskplane task packets for Phase 01 (5 tasks)
+- [x] Taskplane task packets for Phase 02 (5 tasks)
+- [x] Phase 03-06 plans written
+
+---
+
+## Active Blockers
 
 | Blocker | Impact | Resolution Path |
 |---------|--------|----------------|
-| Operator review of OpenFGA shadow logs | Phase 02 cannot start | User to review logs, approve enforce flip |
-| ~~ABDM sandbox credentials~~ | ~~Phase 03 cannot start~~ | **RESOLVED 2026-04-30** — credentials obtained |
-| Apple/Google Developer accounts | Mobile store submission | User to create developer accounts |
+| Merge agent stuck (~9 min) | Wave 2 cannot start | Manually merged; orchestrator may need abort |
 
-## Accumulated Context
+---
 
-### Recent Decisions (2026-04-30)
-- Sidebar dropdown groups use empty labels for single-dropdown groups to prevent duplicate text
-- Widget system: 8 widgets (4 stats + 4 charts), each independently placeable
-- Stats widgets query `statisticsOverviewQueryOptions` (single round-trip)
-- ~~Chart widgets still use hardcoded mock data~~ — **RESOLVED 2026-04-30** — wired to real APIs via DashboardStatsResult.charts
+## Decisions Log
 
-### Active Technical Debt
-- ~~`statistics-data.ts` uses unbounded `Promise.all`~~ — **RESOLVED 2026-04-30** — replaced with sequential await
-- `reports/service.go` is 1,423-line monolith with zero tests
-- `skipLibCheck: true` in all tsconfigs
-- Mobile apps use hardcoded hex colors (violates design system)
+| Date | Decision | Context |
+|------|----------|---------|
+| 2026-05-05 | Use 3-extension stack (GSD + Taskplane + Swarm) | Max parallelization with coordination |
+| 2026-05-05 | 6 task areas, 5 features per phase, 6 phases | M-sized tasks, manageable review load |
+| 2026-05-05 | Pilot-3 tasks rolled into Phase 01 | Already created, zero file overlap |
+| 2026-05-05 | Manually merged Wave 1 after agent timeout | Untracked files blocked automatic merge |
 
-## Next Actions
+---
 
-1. **Phase 02:** OpenFGA Enforce Rollout — blocked on operator review of shadow logs
-2. **Phase 04:** Reports Service Refactor — planned, needs CloudNativePG read replicas
+## Next Action
+
+1. Resolve merge agent state (abort or wait)
+2. Start Wave 2: WF-002 (Notification Center)
+3. Continue creating task packets for Phases 03-06
