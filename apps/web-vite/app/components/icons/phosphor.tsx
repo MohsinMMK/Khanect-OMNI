@@ -60,6 +60,7 @@ import {
   GridFour as GridFourIcon,
   Heart as HeartIcon,
   Heartbeat as HeartbeatIcon,
+  Keyboard as KeyboardIcon,
   Hourglass as HourglassIcon,
   House as HouseIcon,
   IdentificationCard as IdentificationCardIcon,
@@ -200,6 +201,7 @@ export const IdentificationCard = createIcon(IdentificationCardIcon);
 export const Image = createIcon(ImageIcon);
 export const IndianRupee = createIcon(CurrencyInrIcon);
 export const Info = createIcon(InfoIcon);
+export const Keyboard = createIcon(KeyboardIcon);
 export const List = createIcon(ListIcon);
 export const Lock = createIcon(LockIcon);
 export const LockSimple = createIcon(LockSimpleIcon);
