@@ -33,10 +33,10 @@ const BLOOD_GROUP_COLORS: Record<string, string> = {
   "A-": "text-destructive bg-destructive-subtle",
   "B+": "text-info bg-info-subtle",
   "B-": "text-info bg-info-subtle",
-  "AB+": "text-purple-600 bg-purple-50",
-  "AB-": "text-purple-700 bg-purple-100",
-  "O+": "text-green-600 bg-green-50",
-  "O-": "text-green-700 bg-green-100",
+  "AB+": "text-chart-3 bg-chart-3/10",
+  "AB-": "text-chart-3 bg-chart-3/10",
+  "O+": "text-success bg-success/10",
+  "O-": "text-success bg-success/10",
 };
 
 export function PatientCard({

@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { statisticsOverviewQueryOptions } from "@khanect/data-layer";
 import { Card, CardContent, CardHeader, CardTitle } from "@khanect/ui";
-import { CalendarCheck } from "@phosphor-icons/react";
+import { CalendarCheck } from "@/components/icons/phosphor";
 import { createWebRuntime } from "../../../lib/data-layer/runtime";
 
 const webRuntime = createWebRuntime();

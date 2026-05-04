@@ -56,7 +56,7 @@ function FulfillmentSettingsPage() {
 
       <div className="grid gap-4 md:grid-cols-2">
         {settingsGroups.map((group) => (
-          <div key={group.title} className="rounded-xl border bg-card p-6 shadow-sm">
+          <div key={group.title} className="rounded-xl border bg-card p-6">
             <div className="flex items-center gap-2 mb-4">
               <group.icon className="h-5 w-5 text-muted-foreground" />
               <h2 className="text-lg font-semibold">{group.title}</h2>

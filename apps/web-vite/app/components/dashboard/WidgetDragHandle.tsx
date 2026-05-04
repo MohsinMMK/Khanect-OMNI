@@ -1,4 +1,4 @@
-import { DotsSixVertical } from "@phosphor-icons/react";
+import { DotsSixVertical } from "@/components/icons/phosphor";
 import { cn } from "@khanect/ui";
 
 interface WidgetDragHandleProps {

@@ -1,7 +1,7 @@
 "use client";
 
 import { Button, Separator } from "@khanect/ui";
-import { ArrowLeft, MagnifyingGlass } from "@phosphor-icons/react";
+import { ArrowLeft, MagnifyingGlass } from "@/components/icons/phosphor";
 
 interface PatientBreadcrumbProps {
   patientName: string;

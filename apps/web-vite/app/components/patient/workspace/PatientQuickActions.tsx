@@ -12,8 +12,8 @@ import {
   UploadSimple,
   Flask,
   PaperPlaneRight,
-} from "@phosphor-icons/react";
-import type { Icon } from "@phosphor-icons/react";
+} from "@/components/icons/phosphor";
+import type { Icon } from "@/components/icons/phosphor";
 
 interface PatientQuickActionsProps {
   onRecordVitals: () => void;

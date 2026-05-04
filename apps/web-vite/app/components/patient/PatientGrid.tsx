@@ -2,7 +2,7 @@ import { memo } from "react";
 import { PatientCard } from "./PatientCard";
 import type { PatientWithUI } from "./types";
 import { Empty, EmptyHeader, EmptyMedia, EmptyTitle, EmptyDescription } from "@khanect/ui";
-import { Users } from "@phosphor-icons/react";
+import { Users } from "@/components/icons/phosphor";
 
 interface PatientGridProps {
   patients: PatientWithUI[];

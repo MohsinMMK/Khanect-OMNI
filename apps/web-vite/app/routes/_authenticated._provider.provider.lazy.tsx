@@ -142,7 +142,7 @@ function ProviderDashboardPage() {
               </p>
             </div>
           </div>
-          <div className="flex flex-col gap-2 rounded-2xl border border-border bg-background/70 p-3 text-sm shadow-sm">
+          <div className="flex flex-col gap-2 rounded-2xl border border-border bg-background/70 p-3 text-sm">
             <div className="flex items-center gap-2 font-medium">
               <Clock className="size-4 text-primary" />
               {formatDate(new Date())}

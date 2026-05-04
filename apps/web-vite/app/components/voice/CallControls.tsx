@@ -1,6 +1,6 @@
 import { useState, useCallback, memo } from "react";
 import { Button } from "@khanect/ui";
-import { Microphone, MicrophoneSlash, PhoneDisconnect } from "@phosphor-icons/react";
+import { Microphone, MicrophoneSlash, PhoneDisconnect } from "@/components/icons/phosphor";
 
 interface CallControlsProps {
   muted: boolean;

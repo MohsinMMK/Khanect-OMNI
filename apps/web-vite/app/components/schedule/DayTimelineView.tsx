@@ -73,7 +73,7 @@ export function DayTimelineView({
   return (
     <div
       ref={scrollRef}
-      className="relative max-h-[calc(100vh-22rem)] min-h-[34rem] overflow-y-auto rounded-3xl border border-border/70 bg-card shadow-sm"
+      className="relative max-h-[calc(100vh-22rem)] min-h-[34rem] overflow-y-auto rounded-3xl border border-border/70 bg-card"
     >
       <div
         className="relative grid"

@@ -5,7 +5,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@khanect/ui";
 import { Badge } from "@khanect/ui";
 import { Button } from "@khanect/ui";
 import { cn } from "@khanect/ui";
-import { Check, Hourglass, FileText } from "@phosphor-icons/react";
+import { Check, Hourglass, FileText } from "@/components/icons/phosphor";
 import { DentalChart } from "../odontogram/DentalChart";
 import type { PatientWithUI } from "../types";
 
@@ -57,7 +57,7 @@ export function MedicalRecordTab({ patient }: MedicalRecordTabProps) {
             onClick={() => setServiceType("medical")}
             className={cn(
               "px-4 py-1.5 text-sm rounded-md",
-              serviceType === "medical" && "bg-background shadow-sm",
+              serviceType === "medical" && "bg-background",
             )}
           >
             Medical
@@ -68,7 +68,7 @@ export function MedicalRecordTab({ patient }: MedicalRecordTabProps) {
             onClick={() => setServiceType("cosmetic")}
             className={cn(
               "px-4 py-1.5 text-sm rounded-md",
-              serviceType === "cosmetic" && "bg-background shadow-sm",
+              serviceType === "cosmetic" && "bg-background",
             )}
           >
             Cosmetic
@@ -121,7 +121,7 @@ export function MedicalRecordTab({ patient }: MedicalRecordTabProps) {
                     <Badge
                       className={
                         treatment.status === "done"
-                          ? "bg-green-100 text-green-800 hover:bg-green-100 border-0"
+                          ? "bg-success/10 text-success hover:bg-success/10 border-0"
                           : "bg-warning-subtle text-warning hover:bg-warning-subtle border-0"
                       }
                     >

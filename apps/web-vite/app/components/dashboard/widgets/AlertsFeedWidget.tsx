@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { Warning, Info, XCircle, Bell } from "@phosphor-icons/react";
+import { Warning, Info, XCircle, Bell } from "@/components/icons/phosphor";
 
 import { Card, CardContent, CardHeader, CardTitle, cn } from "@khanect/ui";
 import { alertsListQueryOptions } from "../../../lib/server-fns/alerts";
@@ -17,7 +17,7 @@ const severityConfig = {
   },
   info: {
     icon: Info,
-    className: "text-sky-600 bg-sky-500/10",
+    className: "text-info bg-info/10",
     label: "Info",
   },
 };

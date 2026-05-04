@@ -52,7 +52,7 @@ export function WeekTimelineView({
   return (
     <div
       ref={scrollRef}
-      className="relative max-h-[calc(100vh-22rem)] min-h-[34rem] overflow-auto rounded-3xl border border-border/70 bg-card shadow-sm"
+      className="relative max-h-[calc(100vh-22rem)] min-h-[34rem] overflow-auto rounded-3xl border border-border/70 bg-card"
     >
       {/* Sticky header row */}
       <div

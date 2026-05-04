@@ -189,7 +189,7 @@ export function PatientsTable({ patients, onView, onNavigate }: PatientsTablePro
       <div className="hidden md:block">
         <div
           ref={scrollRef}
-          className="max-h-[72vh] overflow-auto rounded-2xl border bg-card shadow-sm"
+          className="max-h-[72vh] overflow-auto rounded-2xl border bg-card"
         >
           <Table>
             <TableHeader className="sticky top-0 z-20 bg-background/95 backdrop-blur">
@@ -285,7 +285,7 @@ export function PatientsTable({ patients, onView, onNavigate }: PatientsTablePro
                 onClick={onNavigate ? () => openPatient(patient) : undefined}
                 onKeyDown={onNavigate ? (event) => handlePatientKeyDown(event, patient) : undefined}
                 className={cn(
-                  "overflow-hidden border border-border/70 shadow-sm transition-colors duration-200 motion-reduce:transition-none",
+                  "overflow-hidden border border-border/70 transition-colors duration-200 motion-reduce:transition-none",
                   onNavigate &&
                     "cursor-pointer hover:bg-muted/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                   expanded && "ring-1 ring-primary/20",

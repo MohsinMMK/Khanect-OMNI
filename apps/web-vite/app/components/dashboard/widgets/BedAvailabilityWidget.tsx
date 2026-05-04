@@ -1,5 +1,5 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@khanect/ui";
-import { Bed } from "@phosphor-icons/react";
+import { Bed } from "@/components/icons/phosphor";
 
 const cardClassName =
   "border-transparent ring-0 bg-background/80  backdrop-blur-sm h-full";

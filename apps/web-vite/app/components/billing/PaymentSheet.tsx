@@ -19,7 +19,7 @@ import {
   ClockCounterClockwise,
   DotsThree,
   ShieldCheck,
-} from "@phosphor-icons/react";
+} from "@/components/icons/phosphor";
 import type { Invoice } from "./ExpandableInvoiceRow";
 
 interface PaymentSheetProps {

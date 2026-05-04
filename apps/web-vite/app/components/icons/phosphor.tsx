@@ -1,5 +1,6 @@
-import type { ComponentProps, ComponentType, ReactElement } from "react";
+import type { ComponentProps, ComponentType } from "react";
 import {
+  ArrowClockwise as ArrowClockwiseIcon,
   ArrowLeft as ArrowLeftIcon,
   ArrowCounterClockwise as ArrowCounterClockwiseIcon,
   ArrowRight as ArrowRightIcon,
@@ -15,9 +16,11 @@ import {
   Calendar as CalendarIcon,
   CalendarCheck as CalendarCheckIcon,
   CalendarDots as CalendarDotsIcon,
+  CalendarPlus as CalendarPlusIcon,
   CaretDown as CaretDownIcon,
   CaretLeft as CaretLeftIcon,
   CaretRight as CaretRightIcon,
+  CaretUp as CaretUpIcon,
   CaretUpDown as CaretUpDownIcon,
   ChartBar as ChartBarIcon,
   ChatCircle as ChatCircleIcon,
@@ -26,7 +29,9 @@ import {
   CircleNotch as CircleNotchIcon,
   ClipboardText as ClipboardTextIcon,
   Clock as ClockIcon,
+  ClockCounterClockwise as ClockCounterClockwiseIcon,
   Code as CodeIcon,
+  Coins as CoinsIcon,
   Compass as CompassIcon,
   CornersOut as CornersOutIcon,
   Crosshair as CrosshairIcon,
@@ -35,8 +40,10 @@ import {
   Database as DatabaseIcon,
   DeviceMobile as DeviceMobileIcon,
   DeviceMobile as SmartphoneIcon,
+  DotsSixVertical as DotsSixVerticalIcon,
   DotsThree as DotsThreeIcon,
   Download as DownloadIcon,
+  DownloadSimple as DownloadSimpleIcon,
   Drop as DropIcon,
   Envelope as EnvelopeIcon,
   Export as ExportIcon,
@@ -53,25 +60,34 @@ import {
   GridFour as GridFourIcon,
   Heart as HeartIcon,
   Heartbeat as HeartbeatIcon,
+  Hourglass as HourglassIcon,
   House as HouseIcon,
   IdentificationCard as IdentificationCardIcon,
+  Image as ImageIcon,
   Info as InfoIcon,
   List as ListIcon,
   Lock as LockIcon,
   LockSimple as LockSimpleIcon,
   MagnifyingGlass as MagnifyingGlassIcon,
   MapPin as MapPinIcon,
+  Microphone as MicrophoneIcon,
+  MicrophoneSlash as MicrophoneSlashIcon,
+  Money as MoneyIcon,
   Moon as MoonIcon,
   Network as NetworkIcon,
+  Note as NoteIcon,
   Package as PackageIcon,
   Palette as PaletteIcon,
   PaperPlaneRight as PaperPlaneRightIcon,
   Pencil as PencilIcon,
+  PencilSimple as PencilSimpleIcon,
   Phone as PhoneIcon,
+  PhoneDisconnect as PhoneDisconnectIcon,
   Pill as PillIcon,
   Plus as PlusIcon,
   Power as PowerIcon,
   Printer as PrinterIcon,
+  QrCode as QrCodeIcon,
   Receipt as ReceiptIcon,
   Robot as RobotIcon,
   Scroll as ScrollIcon,
@@ -87,9 +103,11 @@ import {
   Trash as TrashIcon,
   TrendDown as TrendDownIcon,
   TrendUp as TrendUpIcon,
+  UploadSimple as UploadSimpleIcon,
   User as UserIcon,
   UserPlus as UserPlusIcon,
   Users as UsersIcon,
+  VideoCamera as VideoCameraIcon,
   Wallet as WalletIcon,
   Warning as WarningIcon,
   WarningCircle as WarningCircleIcon,
@@ -97,6 +115,7 @@ import {
   Wrench as WrenchIcon,
   X as XIcon,
   XCircle as XCircleIcon,
+  type Icon as PhosphorIconType,
 } from "@phosphor-icons/react";
 
 export interface IconProps {
@@ -106,16 +125,15 @@ export interface IconProps {
   color?: string;
 }
 
-type IconComponent = (props: IconProps) => ReactElement;
-
-function createIcon(Icon: ComponentType<IconProps>): IconComponent {
+function createIcon(Icon: ComponentType<IconProps>): Icon {
   return function CompatIcon({ ...props }: IconProps) {
     return <Icon {...props} />;
-  };
+  } as unknown as Icon;
 }
 
 export const AlertCircle = createIcon(WarningCircleIcon);
 export const AlertTriangle = createIcon(WarningIcon);
+export const ArrowClockwise = createIcon(ArrowClockwiseIcon);
 export const ArrowCounterClockwise = createIcon(ArrowCounterClockwiseIcon);
 export const ArrowLeft = createIcon(ArrowLeftIcon);
 export const ArrowRight = createIcon(ArrowRightIcon);
@@ -133,9 +151,11 @@ export const Calendar = createIcon(CalendarIcon);
 export const CalendarCheck = createIcon(CalendarCheckIcon);
 export const CalendarDots = createIcon(CalendarDotsIcon);
 export const CalendarDays = createIcon(CalendarDotsIcon);
+export const CalendarPlus = createIcon(CalendarPlusIcon);
 export const CaretDown = createIcon(CaretDownIcon);
 export const CaretLeft = createIcon(CaretLeftIcon);
 export const CaretRight = createIcon(CaretRightIcon);
+export const CaretUp = createIcon(CaretUpIcon);
 export const CaretUpDown = createIcon(CaretUpDownIcon);
 export const ChartBar = createIcon(ChartBarIcon);
 export const ChatCircle = createIcon(ChatCircleIcon);
@@ -144,16 +164,20 @@ export const CheckCircle = createIcon(CheckCircleIcon);
 export const CircleNotch = createIcon(CircleNotchIcon);
 export const ClipboardText = createIcon(ClipboardTextIcon);
 export const Clock = createIcon(ClockIcon);
+export const ClockCounterClockwise = createIcon(ClockCounterClockwiseIcon);
 export const Code = createIcon(CodeIcon);
+export const Coins = createIcon(CoinsIcon);
 export const Compass = createIcon(CompassIcon);
 export const CornersOut = createIcon(CornersOutIcon);
 export const Crosshair = createIcon(CrosshairIcon);
 export const CreditCard = createIcon(CreditCardIcon);
+export const CurrencyInr = createIcon(CurrencyInrIcon);
 export const Database = createIcon(DatabaseIcon);
 export const DeviceMobile = createIcon(DeviceMobileIcon);
-export const Smartphone = createIcon(SmartphoneIcon);
+export const DotsSixVertical = createIcon(DotsSixVerticalIcon);
 export const DotsThree = createIcon(DotsThreeIcon);
 export const Download = createIcon(DownloadIcon);
+export const DownloadSimple = createIcon(DownloadSimpleIcon);
 export const Drop = createIcon(DropIcon);
 export const Envelope = createIcon(EnvelopeIcon);
 export const Export = createIcon(ExportIcon);
@@ -170,10 +194,11 @@ export const Globe = createIcon(GlobeIcon);
 export const GridFour = createIcon(GridFourIcon);
 export const Heart = createIcon(HeartIcon);
 export const Heartbeat = createIcon(HeartbeatIcon);
+export const Hourglass = createIcon(HourglassIcon);
 export const House = createIcon(HouseIcon);
 export const IdentificationCard = createIcon(IdentificationCardIcon);
+export const Image = createIcon(ImageIcon);
 export const IndianRupee = createIcon(CurrencyInrIcon);
-export const CurrencyInr = createIcon(CurrencyInrIcon);
 export const Info = createIcon(InfoIcon);
 export const List = createIcon(ListIcon);
 export const Lock = createIcon(LockIcon);
@@ -184,17 +209,24 @@ export const Mail = createIcon(EnvelopeIcon);
 export const MagnifyingGlass = createIcon(MagnifyingGlassIcon);
 export const MapPin = createIcon(MapPinIcon);
 export const MessageSquare = createIcon(ChatCircleIcon);
+export const Microphone = createIcon(MicrophoneIcon);
+export const MicrophoneSlash = createIcon(MicrophoneSlashIcon);
+export const Money = createIcon(MoneyIcon);
 export const Moon = createIcon(MoonIcon);
 export const Network = createIcon(NetworkIcon);
+export const Note = createIcon(NoteIcon);
 export const Package = createIcon(PackageIcon);
 export const Palette = createIcon(PaletteIcon);
 export const PaperPlaneRight = createIcon(PaperPlaneRightIcon);
 export const Pencil = createIcon(PencilIcon);
+export const PencilSimple = createIcon(PencilSimpleIcon);
 export const Phone = createIcon(PhoneIcon);
+export const PhoneDisconnect = createIcon(PhoneDisconnectIcon);
 export const Pill = createIcon(PillIcon);
 export const Plus = createIcon(PlusIcon);
 export const Power = createIcon(PowerIcon);
 export const Printer = createIcon(PrinterIcon);
+export const QrCode = createIcon(QrCodeIcon);
 export const Receipt = createIcon(ReceiptIcon);
 export const Robot = createIcon(RobotIcon);
 export const ScrollText = createIcon(ScrollIcon);
@@ -202,6 +234,7 @@ export const Shield = createIcon(ShieldIcon);
 export const ShieldCheck = createIcon(ShieldCheckIcon);
 export const SignIn = createIcon(SignInIcon);
 export const SignOut = createIcon(SignOutIcon);
+export const Smartphone = createIcon(SmartphoneIcon);
 export const Sparkle = createIcon(SparkleIcon);
 export const Star = createIcon(StarIcon);
 export const Sun = createIcon(SunIcon);
@@ -212,10 +245,12 @@ export const TrendDown = createIcon(TrendDownIcon);
 export const TrendUp = createIcon(TrendUpIcon);
 export const TrendingDown = createIcon(TrendDownIcon);
 export const TrendingUp = createIcon(TrendUpIcon);
+export const UploadSimple = createIcon(UploadSimpleIcon);
 export const User = createIcon(UserIcon);
 export const UserPlus = createIcon(UserPlusIcon);
 export const Users = createIcon(UsersIcon);
 export const UsersThree = createIcon(UsersIcon);
+export const VideoCamera = createIcon(VideoCameraIcon);
 export const Wallet = createIcon(WalletIcon);
 export const Warning = createIcon(WarningIcon);
 export const WarningCircle = createIcon(WarningCircleIcon);
@@ -224,5 +259,6 @@ export const Wrench = createIcon(WrenchIcon);
 export const X = createIcon(XIcon);
 export const XCircle = createIcon(XCircleIcon);
 
-export type PhosphorCompatibilityIcon = IconComponent;
+export type PhosphorCompatibilityIcon = Icon;
 export type PhosphorCompatibilityProps = ComponentProps<typeof CalendarCheck>;
+export type Icon = PhosphorIconType;

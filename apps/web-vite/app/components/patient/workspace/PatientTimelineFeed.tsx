@@ -2,7 +2,7 @@
 
 import type { PatientRecordDetail } from "@khanect/data-layer";
 import { Card, CardContent, CardHeader, CardTitle } from "@khanect/ui";
-import { Calendar, Heartbeat, Note, Stethoscope } from "@phosphor-icons/react";
+import { Calendar, Heartbeat, Note, Stethoscope } from "@/components/icons/phosphor";
 
 interface Props {
   record: PatientRecordDetail;

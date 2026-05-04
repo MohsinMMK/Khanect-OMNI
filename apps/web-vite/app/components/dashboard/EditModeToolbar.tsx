@@ -1,4 +1,4 @@
-import { PencilSimple, Check, ArrowCounterClockwise, Plus } from "@phosphor-icons/react";
+import { PencilSimple, Check, ArrowCounterClockwise, Plus } from "@/components/icons/phosphor";
 import { Button } from "@khanect/ui";
 
 interface EditModeToolbarProps {

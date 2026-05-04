@@ -17,7 +17,7 @@ import {
   EmptyHeader,
   EmptyTitle,
 } from "@khanect/ui";
-import { Plus, Pill, Stethoscope, Warning } from "@phosphor-icons/react";
+import { Plus, Pill, Stethoscope, Warning } from "@/components/icons/phosphor";
 import { useUpdateDiagnosisMutation } from "@khanect/data-layer";
 import { toast } from "sonner";
 

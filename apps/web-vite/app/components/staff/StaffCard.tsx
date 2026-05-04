@@ -37,7 +37,7 @@ const ROLE_CONFIG: Record<
   string,
   { icon: React.ComponentType<{ className?: string }>; color: string; bg: string }
 > = {
-  admin: { icon: Shield, color: "text-purple-600", bg: "bg-purple-50" },
+  admin: { icon: Shield, color: "text-primary", bg: "bg-primary/10" },
   provider: { icon: Stethoscope, color: "text-success", bg: "bg-success-subtle" },
   fulfillment: { icon: Package, color: "text-warning", bg: "bg-warning-subtle" },
   facilities: { icon: Building, color: "text-info", bg: "bg-info-subtle" },
@@ -47,8 +47,8 @@ const ROLE_CONFIG: Record<
 export function StaffCard({ staff, onEdit, onDelete, onEmail, onView }: StaffCardProps) {
   const roleConfig = ROLE_CONFIG[staff.role.toLowerCase()] || {
     icon: Users,
-    color: "text-gray-600",
-    bg: "bg-gray-50",
+    color: "text-muted-foreground",
+    bg: "bg-muted",
   };
   const RoleIcon = roleConfig.icon;
 

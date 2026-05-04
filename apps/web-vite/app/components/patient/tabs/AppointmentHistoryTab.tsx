@@ -3,7 +3,7 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@khanect/ui";
 import { Badge } from "@khanect/ui";
 import { Button } from "@khanect/ui";
-import { Clock, User, FileText, Stethoscope } from "@phosphor-icons/react";
+import { Clock, User, FileText, Stethoscope } from "@/components/icons/phosphor";
 import type { PatientWithUI } from "../types";
 
 interface AppointmentHistoryTabProps {
@@ -11,9 +11,9 @@ interface AppointmentHistoryTabProps {
 }
 
 const STATUS_CONFIG: Record<string, { label: string; color: string }> = {
-  completed: { label: "Completed", color: "bg-green-100 text-green-800" },
+  completed: { label: "Completed", color: "bg-success/10 text-success" },
   cancelled: { label: "Cancelled", color: "bg-destructive-subtle text-destructive" },
-  no_show: { label: "No Show", color: "bg-gray-100 text-gray-800" },
+  no_show: { label: "No Show", color: "bg-muted text-muted-foreground" },
   scheduled: { label: "Scheduled", color: "bg-info-subtle text-info" },
 };
 

@@ -1,5 +1,6 @@
 import type { ComponentType } from "react";
-import { ChartBar, Clock, Coins, Buildings, Users, UsersThree, CalendarCheck, Bed, Bell, type Icon } from "@phosphor-icons/react";
+import { ChartBar, Clock, Coins, Buildings, Users, UsersThree, CalendarCheck, Bed, Bell } from "@/components/icons/phosphor";
+import type { Icon } from "@/components/icons/phosphor";
 
 import { AverageWaitTimeCard } from "../../dashboard/AverageWaitTimeCard";
 import { DepartmentRevenueCard } from "../../dashboard/DepartmentRevenueCard";

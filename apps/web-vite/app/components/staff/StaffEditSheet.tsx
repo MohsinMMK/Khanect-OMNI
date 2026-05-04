@@ -50,7 +50,7 @@ const ROLE_CONFIG: Record<
   string,
   { icon: React.ComponentType; label: string; color: string; bg: string }
 > = {
-  admin: { icon: Shield, label: "Administrator", color: "text-purple-600", bg: "bg-purple-50" },
+  admin: { icon: Shield, label: "Administrator", color: "text-primary", bg: "bg-primary/10" },
   provider: {
     icon: Stethoscope,
     label: "Healthcare Provider",
@@ -114,8 +114,8 @@ export function StaffEditSheet({
   const roleConfig = ROLE_CONFIG[formData.role.toLowerCase()] || {
     icon: Users,
     label: formData.role.replace(/_/g, " "),
-    color: "text-gray-600",
-    bg: "bg-gray-50",
+    color: "text-muted-foreground",
+    bg: "bg-muted",
   };
   const RoleIcon = roleConfig.icon;
 
@@ -165,7 +165,7 @@ export function StaffEditSheet({
         <div className="flex-1 overflow-y-auto p-6">
           {/* Profile Header - Compact in Edit Mode */}
           <div className="flex items-center gap-4 mb-6">
-            <Avatar className="size-16 ring-2 ring-background shadow-sm">
+            <Avatar className="size-16 ring-2 ring-background">
               <AvatarFallback className="text-xl font-medium bg-gradient-to-br from-primary/20 to-primary/5">
                 {initials}
               </AvatarFallback>

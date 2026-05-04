@@ -33,7 +33,7 @@ export function MonthTimelineView({
   const today = new Date();
 
   return (
-    <div className="rounded-3xl border border-border/70 bg-card shadow-sm">
+    <div className="rounded-3xl border border-border/70 bg-card">
       {/* Day headers */}
       <div className="grid grid-cols-7 border-b border-border/60">
         {WEEK_LABELS.map((label, idx) => (

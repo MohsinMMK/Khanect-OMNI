@@ -2,7 +2,7 @@ import { memo } from "react";
 import { StaffCard } from "./StaffCard";
 import type { StaffMember } from "@khanect/data-layer";
 import { Empty, EmptyHeader, EmptyMedia, EmptyTitle, EmptyDescription } from "@khanect/ui";
-import { UsersThree } from "@phosphor-icons/react";
+import { UsersThree } from "@/components/icons/phosphor";
 
 interface StaffGridProps {
   staff: StaffMember[];

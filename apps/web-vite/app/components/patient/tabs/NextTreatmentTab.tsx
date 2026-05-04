@@ -10,7 +10,7 @@ import {
   WarningCircle,
   CheckCircle,
   ArrowRight,
-} from "@phosphor-icons/react";
+} from "@/components/icons/phosphor";
 import type { PatientWithUI } from "../types";
 
 interface NextTreatmentTabProps {

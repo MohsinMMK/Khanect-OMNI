@@ -245,7 +245,7 @@ export function FulfillmentInventoryTable() {
 
   return (
     <div className="gap-y-4">
-      <div className="flex flex-col gap-3 rounded-2xl border bg-card/90 p-4 shadow-sm md:flex-row md:items-end md:justify-between">
+      <div className="flex flex-col gap-3 rounded-2xl border bg-card/90 p-4 md:flex-row md:items-end md:justify-between">
         <div className="gap-y-1">
           <p className="text-xs font-medium uppercase tracking-[0.2em] text-muted-foreground">
             Fulfillment
@@ -311,13 +311,13 @@ export function FulfillmentInventoryTable() {
       </div>
 
       <div className="grid gap-3 text-sm text-muted-foreground md:grid-cols-3">
-        <div className="rounded-xl border bg-card px-4 py-3 shadow-sm">
+        <div className="rounded-xl border bg-card px-4 py-3">
           {data.pageInfo.total} total items
         </div>
-        <div className="rounded-xl border bg-card px-4 py-3 shadow-sm">
+        <div className="rounded-xl border bg-card px-4 py-3">
           {rows.filter(isLowStock).length} low-stock on this page
         </div>
-        <div className="rounded-xl border bg-card px-4 py-3 shadow-sm">
+        <div className="rounded-xl border bg-card px-4 py-3">
           Page {pagination.pageIndex + 1} of{" "}
           {Math.max(1, Math.ceil(data.pageInfo.total / pagination.pageSize))}
         </div>
@@ -357,7 +357,7 @@ export function FulfillmentInventoryTable() {
       <div className="hidden md:block">
         <div
           ref={scrollRef}
-          className="max-h-[72vh] overflow-auto rounded-2xl border bg-card shadow-sm"
+          className="max-h-[72vh] overflow-auto rounded-2xl border bg-card"
         >
           <Table>
             <TableHeader className="sticky top-0 z-20 bg-background/95 backdrop-blur">
@@ -450,7 +450,7 @@ export function FulfillmentInventoryTable() {
                 key={item.id}
                 size="sm"
                 className={cn(
-                  "overflow-hidden border border-border/70 shadow-sm transition-all duration-300",
+                  "overflow-hidden border border-border/70 transition-all duration-300",
                   lowStock && "border-warning/40 ring-1 ring-warning/20",
                   expanded && "ring-1 ring-primary/20",
                 )}

@@ -18,7 +18,7 @@ import {
   Printer,
   Money,
   FileText,
-} from "@phosphor-icons/react";
+} from "@/components/icons/phosphor";
 import { cn } from "@khanect/ui";
 
 export interface InvoiceItem {
@@ -90,7 +90,7 @@ function getPaymentStatus(invoice: Invoice): {
   return {
     label: "PARTIALLY PAID",
     variant: "secondary",
-    className: "bg-purple-100 text-purple-800 hover:bg-purple-100",
+    className: "bg-info/10 text-info hover:bg-info/10",
   };
 }
 

@@ -55,7 +55,7 @@ const ROLE_CONFIG: Record<
   string,
   { icon: React.ComponentType; label: string; color: string; bg: string }
 > = {
-  admin: { icon: Shield, label: "Administrator", color: "text-purple-600", bg: "bg-purple-50" },
+  admin: { icon: Shield, label: "Administrator", color: "text-primary", bg: "bg-primary/10" },
   provider: {
     icon: Stethoscope,
     label: "Healthcare Provider",
@@ -127,8 +127,8 @@ export function StaffDetailSheet({
   const roleConfig = ROLE_CONFIG[staff.role.toLowerCase()] || {
     icon: Users,
     label: staff.role.replace(/_/g, " "),
-    color: "text-gray-600",
-    bg: "bg-gray-50",
+    color: "text-muted-foreground",
+    bg: "bg-muted",
   };
   const RoleIcon = roleConfig.icon;
 
@@ -184,7 +184,7 @@ export function StaffDetailSheet({
           <div className="flex flex-col items-center text-center px-6 pb-6">
             <Avatar
               className={cn(
-                "ring-4 ring-background shadow-sm transition-all duration-300",
+                "ring-4 ring-background transition-all duration-300",
                 isExpanded ? "size-24" : "size-16",
               )}
             >

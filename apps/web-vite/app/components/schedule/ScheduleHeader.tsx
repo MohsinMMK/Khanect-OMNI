@@ -125,7 +125,7 @@ export function ScheduleHeader({
   ];
 
   return (
-    <header className="relative overflow-hidden rounded-3xl border border-border/70 bg-gradient-to-br from-card via-card to-card/60 p-5 shadow-sm">
+    <header className="relative overflow-hidden rounded-3xl border border-border/70 bg-gradient-to-br from-card via-card to-card/60 p-5">
       <div
         aria-hidden
         className="pointer-events-none absolute inset-0 opacity-[0.04] mix-blend-soft-light"

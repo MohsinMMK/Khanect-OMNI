@@ -22,7 +22,7 @@ import {
   TableRow,
 } from "@khanect/ui";
 import { CartesianGrid, Line, LineChart, XAxis, YAxis } from "recharts";
-import { Plus } from "@phosphor-icons/react";
+import { Plus } from "@/components/icons/phosphor";
 
 interface VitalsTabProps {
   record: PatientRecordDetail;

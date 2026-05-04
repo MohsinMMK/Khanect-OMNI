@@ -17,7 +17,7 @@ import {
   EmptyTitle,
 } from "@khanect/ui";
 import { Area, AreaChart, CartesianGrid, XAxis, YAxis } from "recharts";
-import { Calendar, CheckCircle, FileText, Heartbeat, Stethoscope } from "@phosphor-icons/react";
+import { Calendar, CheckCircle, FileText, Heartbeat, Stethoscope } from "@/components/icons/phosphor";
 import type { WorkspaceTab } from "../workspace/PatientWorkspace";
 import type { DataLayerRuntime } from "@khanect/data-layer";
 

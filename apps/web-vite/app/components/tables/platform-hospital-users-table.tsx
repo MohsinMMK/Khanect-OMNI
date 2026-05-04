@@ -203,7 +203,7 @@ export function PlatformHospitalUsersTable({ users }: PlatformHospitalUsersTable
       <div className="hidden md:block">
         <div
           ref={scrollRef}
-          className="max-h-[60vh] overflow-auto rounded-2xl border bg-card shadow-sm"
+          className="max-h-[60vh] overflow-auto rounded-2xl border bg-card"
         >
           <Table>
             <TableHeader className="sticky top-0 z-20 bg-background/95 backdrop-blur">
@@ -287,7 +287,7 @@ export function PlatformHospitalUsersTable({ users }: PlatformHospitalUsersTable
                 key={user.id}
                 size="sm"
                 className={cn(
-                  "overflow-hidden border border-border/70 shadow-sm transition-all duration-300",
+                  "overflow-hidden border border-border/70 transition-all duration-300",
                   expanded && "ring-1 ring-primary/20",
                 )}
               >

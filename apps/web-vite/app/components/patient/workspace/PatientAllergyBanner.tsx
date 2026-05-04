@@ -1,7 +1,7 @@
 "use client";
 
 import { Alert, AlertDescription } from "@khanect/ui";
-import { Warning } from "@phosphor-icons/react";
+import { Warning } from "@/components/icons/phosphor";
 
 interface PatientAllergyBannerProps {
   allergies: string;

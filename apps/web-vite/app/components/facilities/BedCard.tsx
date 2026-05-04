@@ -27,9 +27,9 @@ const statusConfig = {
     badgeClass: "bg-warning/10 text-warning",
   },
   maintenance: {
-    border: "border-t-slate-400",
+    border: "border-t-muted-foreground",
     badgeText: "Maintenance",
-    badgeClass: "bg-slate-400/10 text-slate-600",
+    badgeClass: "bg-muted text-muted-foreground",
   },
 };
 

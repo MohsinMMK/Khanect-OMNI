@@ -2,7 +2,7 @@
 
 import { Card, CardContent, CardHeader, CardTitle } from "@khanect/ui";
 import { Button } from "@khanect/ui";
-import { Image, Plus, FileText } from "@phosphor-icons/react";
+import { Image, Plus, FileText } from "@/components/icons/phosphor";
 import type { PatientWithUI } from "../types";
 
 interface PatientInformationTabProps {
@@ -148,8 +148,8 @@ export function PatientInformationTab({ patient }: PatientInformationTabProps) {
               {[1, 2, 3].map((i) => (
                 <div key={i} className="group">
                   <div className="aspect-video rounded-lg border bg-muted overflow-hidden mb-2">
-                    <div className="w-full h-full bg-gradient-to-br from-gray-100 to-gray-200 flex items-center justify-center">
-                      <Image className="size-12 text-gray-400" />
+                    <div className="w-full h-full bg-gradient-to-br from-muted to-muted/80 flex items-center justify-center">
+                      <Image className="size-12 text-muted-foreground" />
                     </div>
                   </div>
                   <div className="flex items-center gap-2">

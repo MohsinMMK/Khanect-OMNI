@@ -44,10 +44,10 @@ const BLOOD_GROUP_COLORS: Record<string, string> = {
   "A-": "text-destructive bg-destructive-subtle",
   "B+": "text-info bg-info-subtle",
   "B-": "text-info bg-info-subtle",
-  "AB+": "text-purple-600 bg-purple-50",
-  "AB-": "text-purple-700 bg-purple-100",
-  "O+": "text-green-600 bg-green-50",
-  "O-": "text-green-700 bg-green-100",
+  "AB+": "text-chart-3 bg-chart-3/10",
+  "AB-": "text-chart-3 bg-chart-3/10",
+  "O+": "text-success bg-success/10",
+  "O-": "text-success bg-success/10",
 };
 
 function formatDate(value: string | null | undefined) {
@@ -86,7 +86,7 @@ export function PatientViewSheet({
   const initials = `${patient.first_name[0]}${patient.last_name[0]}`.toUpperCase();
   const genderLabel = GENDER_LABELS[patient.gender || ""] || patient.gender || "-";
   const bloodGroup = patient.blood_group || "Unknown";
-  const bloodGroupStyle = BLOOD_GROUP_COLORS[bloodGroup] || "text-gray-600 bg-gray-50";
+  const bloodGroupStyle = BLOOD_GROUP_COLORS[bloodGroup] || "text-muted-foreground bg-muted";
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
@@ -114,7 +114,7 @@ export function PatientViewSheet({
         <div className="flex-1 overflow-y-auto p-6">
           {/* Profile Header */}
           <div className="flex flex-col items-center text-center mb-6">
-            <Avatar className="size-24 ring-4 ring-background shadow-sm">
+            <Avatar className="size-24 ring-4 ring-background">
               <AvatarFallback className="text-2xl font-medium bg-gradient-to-br from-primary/20 to-primary/5">
                 {initials}
               </AvatarFallback>

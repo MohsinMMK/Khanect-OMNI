@@ -1,7 +1,7 @@
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@khanect/ui";
 import { Button } from "@khanect/ui";
 import { Separator } from "@khanect/ui";
-import { Check, Receipt, Money } from "@phosphor-icons/react";
+import { Check, Receipt, Money } from "@/components/icons/phosphor";
 import type { Invoice } from "./ExpandableInvoiceRow";
 
 interface PaymentSuccessDialogProps {

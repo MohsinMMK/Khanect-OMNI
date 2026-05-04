@@ -1,6 +1,6 @@
 import { Card, CardContent } from "@khanect/ui";
 import { Badge } from "@khanect/ui";
-import { TrendUp, TrendDown, Wallet, Coins } from "@phosphor-icons/react";
+import { TrendUp, TrendDown, Wallet, Coins } from "@/components/icons/phosphor";
 import { cn } from "@khanect/ui";
 
 interface StatsCardsProps {

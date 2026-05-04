@@ -5,7 +5,7 @@ import { Avatar, AvatarFallback } from "@khanect/ui";
 import { Button } from "@khanect/ui";
 import { Badge } from "@khanect/ui";
 import { Input } from "@khanect/ui";
-import { CalendarPlus, PencilSimple, Check, X } from "@phosphor-icons/react";
+import { CalendarPlus, PencilSimple, Check, X } from "@/components/icons/phosphor";
 import { Link } from "@tanstack/react-router";
 import type { PatientWithUI } from "./types";
 
@@ -77,7 +77,7 @@ export function PatientDetailHeader({
                     className="size-8"
                     onClick={handleSaveCondition}
                   >
-                    <Check className="size-4 text-green-600" />
+                    <Check className="size-4 text-success" />
                   </Button>
                   <Button size="icon" variant="ghost" className="size-8" onClick={handleCancelEdit}>
                     <X className="size-4 text-muted-foreground" />

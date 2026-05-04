@@ -18,7 +18,7 @@ import {
   Input,
   Textarea,
 } from "@khanect/ui";
-import { Plus } from "@phosphor-icons/react";
+import { Plus } from "@/components/icons/phosphor";
 import { useUpdateClinicalNoteMutation } from "@khanect/data-layer";
 import { toast } from "sonner";
 

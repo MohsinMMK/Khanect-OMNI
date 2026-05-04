@@ -173,7 +173,7 @@ function PlatformHospitalDetailPage() {
 
       {/* Stats */}
       <div className="mt-6 grid gap-4 md:grid-cols-3">
-        <div className="rounded-xl border bg-card p-6 shadow-sm">
+        <div className="rounded-xl border bg-card p-6">
           <div className="flex flex-row items-center justify-between gap-y-0 pb-2">
             <p className="text-sm font-medium">Plan Type</p>
             <Buildings className="size-4 text-muted-foreground" weight="duotone" />
@@ -181,7 +181,7 @@ function PlatformHospitalDetailPage() {
           <div className="text-2xl font-bold capitalize">{hospital.planType}</div>
         </div>
 
-        <div className="rounded-xl border bg-card p-6 shadow-sm">
+        <div className="rounded-xl border bg-card p-6">
           <div className="flex flex-row items-center justify-between gap-y-0 pb-2">
             <p className="text-sm font-medium">Users</p>
             <Users className="size-4 text-muted-foreground" weight="duotone" />
@@ -189,7 +189,7 @@ function PlatformHospitalDetailPage() {
           <div className="text-2xl font-bold">{hospital.userCount}</div>
         </div>
 
-        <div className="rounded-xl border bg-card p-6 shadow-sm">
+        <div className="rounded-xl border bg-card p-6">
           <div className="flex flex-row items-center justify-between gap-y-0 pb-2">
             <p className="text-sm font-medium">Created</p>
           </div>
@@ -200,7 +200,7 @@ function PlatformHospitalDetailPage() {
       </div>
 
       {/* Users List */}
-      <div className="mt-6 flex flex-col gap-4 rounded-2xl border bg-card/90 p-4 shadow-sm">
+      <div className="mt-6 flex flex-col gap-4 rounded-2xl border bg-card/90 p-4">
         <div className="flex items-center justify-between">
           <div>
             <h3 className="text-base font-semibold">Hospital Users</h3>

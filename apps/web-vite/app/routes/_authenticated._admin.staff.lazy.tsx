@@ -278,7 +278,7 @@ function StaffPage() {
 
       {/* Bulk selection toolbar */}
       {selectedIds.length > 0 && (
-        <div className="flex items-center justify-between rounded-lg border bg-card p-3 shadow-sm" data-testid="staff-bulk-toolbar">
+        <div className="flex items-center justify-between rounded-lg border bg-card p-3" data-testid="staff-bulk-toolbar">
           <div className="flex items-center gap-2 text-sm">
             <Users className="size-4 text-muted-foreground" />
             <span className="font-medium">{selectedIds.length} selected</span>

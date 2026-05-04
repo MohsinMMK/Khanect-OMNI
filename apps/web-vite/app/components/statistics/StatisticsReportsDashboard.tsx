@@ -34,7 +34,7 @@ import {
   TabsList,
   TabsTrigger,
 } from "@khanect/ui";
-import { CaretDown, CaretUp, Download, ArrowsClockwise } from "@phosphor-icons/react";
+import { CaretDown, CaretUp, Download, ArrowsClockwise } from "@/components/icons/phosphor";
 import {
   Area,
   AreaChart,
@@ -474,7 +474,7 @@ export function StatisticsReportsDashboard({
 
           <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
             {data.overview.kpis.map((kpi) => (
-              <Card key={kpi.label} className="border-border/70 bg-card/90 shadow-sm">
+              <Card key={kpi.label} className="border-border/70 bg-card/90">
                 <CardHeader className="flex flex-col gap-2">
                   <CardDescription>{kpi.label}</CardDescription>
                   <div className="flex items-center justify-between gap-3">

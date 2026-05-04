@@ -119,7 +119,7 @@ export function ScheduleStats({ events, className }: ScheduleStatsProps) {
         return (
           <article
             key={tile.label}
-            className="group relative overflow-hidden rounded-2xl border border-border/70 bg-card p-4 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-border "
+            className="group relative overflow-hidden rounded-2xl border border-border/70 bg-card p-4 transition-all duration-200 hover:-translate-y-0.5 hover:border-border "
           >
             <div className="flex items-start justify-between gap-3">
               <div className="gap-y-1">
