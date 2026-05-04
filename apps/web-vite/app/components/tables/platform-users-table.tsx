@@ -30,7 +30,10 @@ import {
   TableHeader,
   TableRow,
   cn,
+  Button,
 } from "@khanect/ui";
+import { Download } from "@/components/icons/phosphor";
+import { exportToCsv } from "../../lib/csv-export";
 
 const DEFAULT_PAGE_SIZE = 25;
 
@@ -302,12 +305,40 @@ export function PlatformUsersTable() {
           <div className="inline-flex h-10 items-center rounded-md border border-dashed border-input px-4 text-sm text-muted-foreground">
             {filteredRows.length} visible
           </div>
-          <button
+          <Button
             type="button"
-            className="inline-flex h-10 items-center justify-center rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground transition-colors hover:opacity-95"
+            className="h-10"
           >
             Add User
-          </button>
+          </Button>
+          <Button
+            type="button"
+            variant="outline"
+            className="h-10 gap-2"
+            onClick={() => {
+              exportToCsv(
+                `platform-users-${new Date().toISOString().split("T")[0]}.csv`,
+                filteredRows.map((u) => ({
+                  id: u.id,
+                  name: displayName(u),
+                  role: u.role ?? "No role",
+                  tenant: u.tenantName ?? u.tenantId?.slice(0, 8) ?? "—",
+                  superAdmin: u.isSuperAdmin ? "Yes" : "No",
+                })),
+                [
+                  { key: "id", label: "ID" },
+                  { key: "name", label: "Name" },
+                  { key: "role", label: "Role" },
+                  { key: "tenant", label: "Tenant" },
+                  { key: "superAdmin", label: "Super Admin" },
+                ],
+              );
+            }}
+            data-testid="export-users-csv"
+          >
+            <Download className="size-4" />
+            Export
+          </Button>
         </div>
       </div>
 

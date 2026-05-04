@@ -38,6 +38,7 @@ export function CreateHospitalSheet({ open, onOpenChange }: CreateHospitalSheetP
   const queryClient = useQueryClient();
   const [name, setName] = useState("");
   const [slug, setSlug] = useState("");
+  const [slugManuallyEdited, setSlugManuallyEdited] = useState(false);
   const [planType, setPlanType] = useState("active");
   const [error, setError] = useState("");
 
@@ -83,13 +84,12 @@ export function CreateHospitalSheet({ open, onOpenChange }: CreateHospitalSheetP
 
   function generateSlugFromName(value: string) {
     setName(value);
-    if (slug === "" || slug === name.toLowerCase().replace(/\s+/g, "-").replace(/[^a-z0-9-]/g, "")) {
-      setSlug(
-        value
-          .toLowerCase()
-          .replace(/\s+/g, "-")
-          .replace(/[^a-z0-9-]/g, ""),
-      );
+    if (!slugManuallyEdited) {
+      const autoSlug = value
+        .toLowerCase()
+        .replace(/\s+/g, "-")
+        .replace(/[^a-z0-9-]/g, "");
+      setSlug(autoSlug);
     }
   }
 
@@ -124,11 +124,14 @@ export function CreateHospitalSheet({ open, onOpenChange }: CreateHospitalSheetP
             <Input
               id="hospital-slug"
               value={slug}
-              onChange={(e) => setSlug(e.target.value)}
+              onChange={(e) => { setSlugManuallyEdited(true); setSlug(e.target.value); }}
               placeholder="e.g., apollo-hospitals"
+              aria-describedby="slug-hint"
             />
-            <p className="text-xs text-muted-foreground">
-              Used in URLs and identifiers. Lowercase letters, numbers, and hyphens only.
+            <p id="slug-hint" className="text-xs text-muted-foreground">
+              {slugManuallyEdited
+                ? "Manual override active. Auto-suggestion disabled until you clear this field."
+                : "Auto-suggested from name. Edit to override."}
             </p>
           </div>
 

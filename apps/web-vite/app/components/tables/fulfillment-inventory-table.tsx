@@ -35,6 +35,8 @@ import {
 import { Button } from "@khanect/ui";
 import { Input } from "@khanect/ui";
 import { Badge } from "@khanect/ui";
+import { Download } from "@/components/icons/phosphor";
+import { exportToCsv } from "../../lib/csv-export";
 import { AdjustStockDialog } from "../fulfillment/AdjustStockDialog";
 import { differenceInDays, parseISO } from "date-fns";
 
@@ -266,6 +268,42 @@ export function FulfillmentInventoryTable() {
             onClick={() => setLowStockOnly((current) => !current)}
           >
             Low stock only
+          </Button>
+          <Button
+            type="button"
+            variant="outline"
+            className="gap-2"
+            onClick={() => {
+              exportToCsv(
+                `inventory-${new Date().toISOString().split("T")[0]}.csv`,
+                rows.map((item) => ({
+                  id: item.id,
+                  name: item.name,
+                  category: item.category,
+                  quantity: item.quantity,
+                  unit: item.unit,
+                  min_quantity: item.min_quantity,
+                  status: isLowStock(item) ? "Low stock" : "OK",
+                  last_restocked: item.last_restocked ?? "",
+                  expiry_date: item.expiry_date ?? "",
+                })),
+                [
+                  { key: "id", label: "ID" },
+                  { key: "name", label: "Name" },
+                  { key: "category", label: "Category" },
+                  { key: "quantity", label: "Quantity" },
+                  { key: "unit", label: "Unit" },
+                  { key: "min_quantity", label: "Minimum" },
+                  { key: "status", label: "Status" },
+                  { key: "last_restocked", label: "Last Restocked" },
+                  { key: "expiry_date", label: "Expiry" },
+                ],
+              );
+            }}
+            data-testid="export-inventory-csv"
+          >
+            <Download className="size-4" />
+            Export
           </Button>
         </div>
       </div>

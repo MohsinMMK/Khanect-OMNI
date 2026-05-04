@@ -16,6 +16,8 @@ import {
   Download,
   Shield,
 } from "@/components/icons/phosphor";
+import { Button } from "@khanect/ui";
+import { exportToCsv } from "../../lib/csv-export";
 
 const EVENT_ICONS: Record<string, React.ReactNode> = {
   data_access: <Eye className="size-3" />,
@@ -45,13 +47,43 @@ export function AuditLogViewer({ runtime }: AuditLogViewerProps) {
   const { data } = useAuditLog(runtime);
   const entries = data?.entries ?? [];
 
+  const handleExport = () => {
+    exportToCsv(
+      `audit-log-${new Date().toISOString().split("T")[0]}.csv`,
+      entries.map((e) => ({
+        id: e.id,
+        event_type: e.event_type,
+        action: e.action,
+        resource_type: e.resource_type,
+        resource_id: e.resource_id ?? "",
+        created_at: e.created_at,
+        ip_address: e.ip_address ?? "",
+      })),
+      [
+        { key: "id", label: "ID" },
+        { key: "event_type", label: "Event Type" },
+        { key: "action", label: "Action" },
+        { key: "resource_type", label: "Resource" },
+        { key: "resource_id", label: "Resource ID" },
+        { key: "created_at", label: "Timestamp" },
+        { key: "ip_address", label: "IP Address" },
+      ],
+    );
+  };
+
   return (
     <Card>
-      <CardHeader>
+      <CardHeader className="flex flex-row items-center justify-between">
         <div className="flex items-center gap-2">
           <ScrollText className="size-4 text-primary" />
           <CardTitle className="text-sm font-semibold">Audit Log</CardTitle>
         </div>
+        {entries.length > 0 && (
+          <Button variant="outline" size="sm" className="gap-1.5 h-7 text-xs" onClick={handleExport}>
+            <Download className="size-3" />
+            Export
+          </Button>
+        )}
       </CardHeader>
       <CardContent>
         {entries.length === 0 ? (

@@ -22,8 +22,9 @@ import {
   type PatientFilters,
 } from "../components/patient";
 import type { ViewMode } from "../components/staff/ViewToggle";
-import { Badge } from "@khanect/ui";
-import { X } from "@/components/icons/phosphor";
+import { Badge, Button } from "@khanect/ui";
+import { X, Download, Users } from "@/components/icons/phosphor";
+import { exportToCsv } from "../lib/csv-export";
 import { useState, useMemo, useCallback } from "react";
 import { adminPatientsListQuery } from "../lib/admin-table-queries";
 import {
@@ -312,36 +313,128 @@ function PatientsPage() {
       {/* Tabs and Toolbar on same row with top spacing */}
       <div className="flex items-center justify-between mt-6">
         <PatientStatusTabs value={activeStatus} onChange={handleStatusChange} counts={counts} />
-        <PatientToolbar
-          viewMode={viewMode}
-          onViewChange={handleViewChange}
-          searchValue={searchQuery}
-          onSearchChange={setSearchQuery}
-          onFilter={handleFilter}
-          onAdd={handleAdd}
-          activeFilterCount={activeFilterCount}
-        />
+        <div className="flex items-center gap-2">
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => {
+              exportToCsv(
+                `patients-${new Date().toISOString().split("T")[0]}.csv`,
+                filteredPatients.map((p) => ({
+                  id: p.id,
+                  name: `${p.first_name} ${p.last_name}`,
+                  phone: p.phone ?? "",
+                  email: p.email ?? "",
+                  gender: p.gender ?? "",
+                  blood_group: p.blood_group ?? "",
+                  status: p.status ?? "",
+                  created_at: p.created_at,
+                })),
+                [
+                  { key: "id", label: "ID" },
+                  { key: "name", label: "Name" },
+                  { key: "phone", label: "Phone" },
+                  { key: "email", label: "Email" },
+                  { key: "gender", label: "Gender" },
+                  { key: "blood_group", label: "Blood Group" },
+                  { key: "status", label: "Status" },
+                  { key: "created_at", label: "Registered" },
+                ],
+              );
+            }}
+            data-testid="export-patients-csv"
+          >
+            <Download className="size-3.5" />
+            Export
+          </Button>
+          <PatientToolbar
+            viewMode={viewMode}
+            onViewChange={handleViewChange}
+            searchValue={searchQuery}
+            onSearchChange={setSearchQuery}
+            onFilter={handleFilter}
+            onAdd={handleAdd}
+            activeFilterCount={activeFilterCount}
+          />
+        </div>
       </div>
 
-      {/* Active filter chips */}
-      {activeFilterLabels.length > 0 && (
-        <div className="flex flex-wrap gap-2" data-testid="active-filter-chips">
-          {activeFilterLabels.map(({ key, label }) => (
-            <Badge
-              key={key}
-              variant="secondary"
-              className="gap-1 pr-1.5 cursor-pointer hover:bg-muted"
-              onClick={() => removeFilter(key)}
-              data-testid={`chip-${key}`}
-            >
-              {label}
-              <span className="inline-flex items-center justify-center rounded-full bg-secondary-foreground/10 size-4">
-                <X className="size-3" />
-              </span>
-            </Badge>
-          ))}
+      {/* Bulk selection toolbar */}
+      {selectedIds.length > 0 && (
+        <div className="flex items-center justify-between rounded-lg border bg-card p-3 shadow-sm" data-testid="patient-bulk-toolbar">
+          <div className="flex items-center gap-2 text-sm">
+            <Users className="size-4 text-muted-foreground" />
+            <span className="font-medium">{selectedIds.length} selected</span>
+          </div>
+          <div className="flex items-center gap-2">
+            <Button variant="outline" size="sm" onClick={() => setSelectedIds([])}>
+              <X className="size-3.5" />
+              Clear
+            </Button>
+            <Button variant="outline" size="sm" onClick={() => {
+              const selectedPatients = filteredPatients.filter((p) => selectedIds.includes(p.id));
+              exportToCsv(
+                `patients-${new Date().toISOString().split("T")[0]}.csv`,
+                selectedPatients.map((p) => ({
+                  id: p.id,
+                  name: `${p.first_name} ${p.last_name}`,
+                  phone: p.phone ?? "",
+                  email: p.email ?? "",
+                  gender: p.gender ?? "",
+                  blood_group: p.blood_group ?? "",
+                  status: p.status ?? "",
+                  created_at: p.created_at,
+                })),
+                [
+                  { key: "id", label: "ID" },
+                  { key: "name", label: "Name" },
+                  { key: "phone", label: "Phone" },
+                  { key: "email", label: "Email" },
+                  { key: "gender", label: "Gender" },
+                  { key: "blood_group", label: "Blood Group" },
+                  { key: "status", label: "Status" },
+                  { key: "created_at", label: "Registered" },
+                ],
+              );
+            }}>
+              <Download className="size-3.5" />
+              Export
+            </Button>
+          </div>
         </div>
       )}
+
+      {/* Active filter chips + quick clear */}
+      <div className="flex flex-wrap items-center gap-2">
+        {activeFilterLabels.length > 0 && (
+          <>
+            <Button
+              variant="ghost"
+              size="sm"
+              className="text-muted-foreground hover:text-foreground h-7 px-2"
+              onClick={() => handleFiltersChange({})}
+              data-testid="clear-all-filters"
+            >
+              <X className="size-3" />
+              Clear all
+            </Button>
+            {activeFilterLabels.map(({ key, label }) => (
+              <Badge
+                key={key}
+                variant="secondary"
+                className="gap-1 pr-1.5 cursor-pointer hover:bg-muted"
+                onClick={() => removeFilter(key)}
+                data-testid={`chip-${key}`}
+              >
+                {label}
+                <span className="inline-flex items-center justify-center rounded-full bg-secondary-foreground/10 size-4">
+                  <X className="size-3" />
+                </span>
+              </Badge>
+            ))}
+          </>
+        )}
+      </div>
 
       {/* Content */}
       {viewMode === "table" ? (

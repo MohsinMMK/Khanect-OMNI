@@ -29,6 +29,9 @@ import {
   Stethoscope,
   User,
   X,
+  CalendarCheck,
+  Calendar,
+  ArrowRight,
 } from "../icons/phosphor";
 import {
   STATUS_META,
@@ -115,6 +118,12 @@ export function ScheduleHeader({
     day: "numeric",
   });
 
+  const quickDates = [
+    { label: "Today", icon: CalendarCheck, date: new Date() },
+    { label: "Tomorrow", icon: Calendar, date: new Date(Date.now() + 86400000) },
+    { label: "Next week", icon: ArrowRight, date: new Date(Date.now() + 7 * 86400000) },
+  ];
+
   return (
     <header className="relative overflow-hidden rounded-3xl border border-border/70 bg-gradient-to-br from-card via-card to-card/60 p-5 shadow-sm">
       <div
@@ -161,6 +170,20 @@ export function ScheduleHeader({
                 {todayLabel}
               </Badge>
             </Button>
+            <div className="hidden sm:flex items-center gap-1">
+              {quickDates.map((qd) => (
+                <Button
+                  key={qd.label}
+                  variant="ghost"
+                  size="sm"
+                  className="h-7 text-xs text-muted-foreground hover:text-foreground gap-1 px-2"
+                  onClick={() => onAnchorChange(qd.date)}
+                >
+                  <qd.icon className="size-3.5" />
+                  {qd.label}
+                </Button>
+              ))}
+            </div>
             {showCreateButton ? (
               <Button size="sm" onClick={onCreateClick}>
                 <Plus data-icon="inline-start" />

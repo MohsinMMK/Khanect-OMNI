@@ -1,6 +1,7 @@
 import { createLazyFileRoute, Link } from "@tanstack/react-router";
 import { ContentSkeleton } from "../components/shell/ContentSkeleton";
 import { useSuspenseQuery } from "@tanstack/react-query";
+import { useState, useMemo } from "react";
 import {
   platformOverviewQueryOptions,
   recentPlatformActivityQueryOptions,
@@ -24,14 +25,18 @@ import {
   Lock,
   Power,
   Download,
+  Funnel,
+  X,
 } from "@/components/icons/phosphor";
-import { buttonVariants, Badge } from "@khanect/ui";
+import { buttonVariants, Badge, Button } from "@khanect/ui";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@khanect/ui";
 
 export const Route = createLazyFileRoute("/_platform/platform")({
   component: PlatformOverviewPage,
   pendingComponent: ContentSkeleton,
 });
+
+type OutcomeFilter = "all" | "success" | "denied" | "failure";
 
 function PlatformHealthBadge({ stats }: { stats: { inactiveHospitals: number; recentAuditFailures: number; recentAuditDenials: number } }) {
   if (stats.recentAuditFailures > 0) {
@@ -113,6 +118,12 @@ function formatTimeAgo(value: string): string {
 function PlatformOverviewPage() {
   const { data: stats } = useSuspenseQuery(platformOverviewQueryOptions);
   const { data: activity } = useSuspenseQuery(recentPlatformActivityQueryOptions);
+  const [outcomeFilter, setOutcomeFilter] = useState<OutcomeFilter>("all");
+
+  const filteredActivity = useMemo(() => {
+    if (outcomeFilter === "all") return activity.items;
+    return activity.items.filter((item) => item.outcome === outcomeFilter);
+  }, [activity.items, outcomeFilter]);
 
   const statCards = [
     {
@@ -180,11 +191,39 @@ function PlatformOverviewPage() {
           <CardDescription>Platform-wide audit trail</CardDescription>
         </CardHeader>
         <CardContent>
-          {activity.items.length === 0 ? (
-            <p className="text-sm text-muted-foreground">No recent activity.</p>
+          <div className="flex flex-wrap items-center gap-2 mb-3">
+            {(["all", "success", "denied", "failure"] as OutcomeFilter[]).map((f) => (
+              <Button
+                key={f}
+                variant={outcomeFilter === f ? "secondary" : "outline"}
+                size="sm"
+                className="h-7 text-xs capitalize"
+                onClick={() => setOutcomeFilter(f)}
+              >
+                {f}
+              </Button>
+            ))}
+            {outcomeFilter !== "all" && (
+              <Button
+                variant="ghost"
+                size="sm"
+                className="h-7 text-xs text-muted-foreground"
+                onClick={() => setOutcomeFilter("all")}
+              >
+                <X className="size-3" />
+                Clear
+              </Button>
+            )}
+          </div>
+          {filteredActivity.length === 0 ? (
+            <div className="flex flex-col items-center justify-center py-8 text-center">
+              <Funnel className="size-5 text-muted-foreground mb-2" />
+              <p className="text-sm text-muted-foreground">No activity matches the selected filter.</p>
+              <Button variant="link" size="sm" onClick={() => setOutcomeFilter("all")}>Clear filter</Button>
+            </div>
           ) : (
             <div className="flex flex-col gap-2">
-              {activity.items.map((item) => (
+              {filteredActivity.map((item) => (
                 <div
                   key={item.id}
                   className="flex items-center gap-3 rounded-lg border p-2.5 transition-colors hover:bg-muted/40"

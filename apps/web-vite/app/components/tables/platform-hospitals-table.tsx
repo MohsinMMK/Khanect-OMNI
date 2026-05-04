@@ -33,6 +33,8 @@ import {
   cn,
 } from "@khanect/ui";
 import { CreateHospitalSheet } from "../platform/CreateHospitalSheet";
+import { exportToCsv } from "../../lib/csv-export";
+import { Download } from "@/components/icons/phosphor";
 
 const DEFAULT_PAGE_SIZE = 25;
 const SUMMARY_PAGE_SIZE = 5;
@@ -352,6 +354,37 @@ export function PlatformHospitalsTable({ variant = "full" }: PlatformHospitalsTa
               className="inline-flex h-10 items-center justify-center rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground transition-colors hover:opacity-95"
             >
               Add Hospital
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                exportToCsv(
+                  `hospitals-${new Date().toISOString().split("T")[0]}.csv`,
+                  filteredRows.map((h) => ({
+                    id: h.id,
+                    name: h.name,
+                    slug: h.slug,
+                    planType: h.planType,
+                    status: h.isActive ? "Active" : "Inactive",
+                    userCount: h.userCount,
+                    created: formatDate(h.insertedAt),
+                  })),
+                  [
+                    { key: "id", label: "ID" },
+                    { key: "name", label: "Hospital" },
+                    { key: "slug", label: "Slug" },
+                    { key: "planType", label: "Plan" },
+                    { key: "status", label: "Status" },
+                    { key: "userCount", label: "Users" },
+                    { key: "created", label: "Created" },
+                  ],
+                );
+              }}
+              className="inline-flex h-10 items-center justify-center gap-2 rounded-md border border-input px-4 text-sm font-medium text-foreground transition-colors hover:bg-muted"
+              data-testid="export-hospitals-csv"
+            >
+              <Download className="size-4" />
+              Export
             </button>
           </div>
         )}

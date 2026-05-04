@@ -37,29 +37,27 @@ export function EditModeToolbar({
       </Button>
 
       {isEditing && (
-        <>
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            onClick={onOpenPicker}
-            className="gap-1.5"
-          >
-            <Plus className="size-4" />
-            Add widget
-          </Button>
-          <Button
-            type="button"
-            variant="ghost"
-            size="sm"
-            onClick={onReset}
-            className="gap-1.5 text-muted-foreground hover:text-foreground"
-          >
-            <ArrowCounterClockwise className="size-4" />
-            Reset to default
-          </Button>
-        </>
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          onClick={onOpenPicker}
+          className="gap-1.5"
+        >
+          <Plus className="size-4" />
+          Add widget
+        </Button>
       )}
+      <Button
+        type="button"
+        variant="ghost"
+        size="sm"
+        onClick={onReset}
+        className="gap-1.5 text-muted-foreground hover:text-foreground"
+      >
+        <ArrowCounterClockwise className="size-4" />
+        Reset layout
+      </Button>
     </div>
   );
 }

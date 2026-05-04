@@ -14,6 +14,9 @@ import {
 } from "../components/staff";
 import type { StaffMember } from "@khanect/data-layer";
 import { useState, useMemo } from "react";
+import { Button } from "@khanect/ui";
+import { X, Download, Users } from "@/components/icons/phosphor";
+import { exportToCsv } from "../lib/csv-export";
 import { adminStaffListQuery } from "../lib/admin-table-queries";
 import {
   createStaffServerFn,
@@ -224,16 +227,100 @@ function StaffPage() {
       {/* Tabs and Toolbar on same row with top spacing */}
       <div className="flex items-center justify-between mt-6">
         <StaffPersonaTabs value={activePersona} onChange={handlePersonaChange} counts={counts} />
-        <StaffToolbar
-          viewMode={viewMode}
-          onViewChange={handleViewChange}
-          searchValue={searchQuery}
-          onSearchChange={setSearchQuery}
-          onFilter={handleFilter}
-          onAdd={handleAdd}
-          activeFilterCount={activeFilterCount}
-        />
+        <div className="flex items-center gap-2">
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => {
+              exportToCsv(
+                `staff-${new Date().toISOString().split("T")[0]}.csv`,
+                filteredStaff.map((s) => ({
+                  id: s.id,
+                  name: `${s.first_name} ${s.last_name}`,
+                  email: s.email,
+                  role: s.role,
+                  job_title: s.job_title ?? "",
+                  phone: s.phone ?? "",
+                  status: s.status ?? "",
+                  nationality: s.nationality ?? "",
+                  location: s.location ?? "",
+                })),
+                [
+                  { key: "id", label: "ID" },
+                  { key: "name", label: "Name" },
+                  { key: "email", label: "Email" },
+                  { key: "role", label: "Role" },
+                  { key: "job_title", label: "Job Title" },
+                  { key: "phone", label: "Phone" },
+                  { key: "status", label: "Status" },
+                  { key: "nationality", label: "Nationality" },
+                  { key: "location", label: "Location" },
+                ],
+              );
+            }}
+            data-testid="export-staff-csv"
+          >
+            <Download className="size-3.5" />
+            Export
+          </Button>
+          <StaffToolbar
+            viewMode={viewMode}
+            onViewChange={handleViewChange}
+            searchValue={searchQuery}
+            onSearchChange={setSearchQuery}
+            onFilter={handleFilter}
+            onAdd={handleAdd}
+            activeFilterCount={activeFilterCount}
+          />
+        </div>
       </div>
+
+      {/* Bulk selection toolbar */}
+      {selectedIds.length > 0 && (
+        <div className="flex items-center justify-between rounded-lg border bg-card p-3 shadow-sm" data-testid="staff-bulk-toolbar">
+          <div className="flex items-center gap-2 text-sm">
+            <Users className="size-4 text-muted-foreground" />
+            <span className="font-medium">{selectedIds.length} selected</span>
+          </div>
+          <div className="flex items-center gap-2">
+            <Button variant="outline" size="sm" onClick={() => setSelectedIds([])}>
+              <X className="size-3.5" />
+              Clear
+            </Button>
+            <Button variant="outline" size="sm" onClick={() => {
+              const selectedStaffMembers = filteredStaff.filter((s) => selectedIds.includes(s.id));
+              exportToCsv(
+                `staff-selected-${new Date().toISOString().split("T")[0]}.csv`,
+                selectedStaffMembers.map((s) => ({
+                  id: s.id,
+                  name: `${s.first_name} ${s.last_name}`,
+                  email: s.email,
+                  role: s.role,
+                  job_title: s.job_title ?? "",
+                  phone: s.phone ?? "",
+                  status: s.status ?? "",
+                  nationality: s.nationality ?? "",
+                  location: s.location ?? "",
+                })),
+                [
+                  { key: "id", label: "ID" },
+                  { key: "name", label: "Name" },
+                  { key: "email", label: "Email" },
+                  { key: "role", label: "Role" },
+                  { key: "job_title", label: "Job Title" },
+                  { key: "phone", label: "Phone" },
+                  { key: "status", label: "Status" },
+                  { key: "nationality", label: "Nationality" },
+                  { key: "location", label: "Location" },
+                ],
+              );
+            }}>
+              <Download className="size-3.5" />
+              Export
+            </Button>
+          </div>
+        </div>
+      )}
 
       {/* Content */}
       {viewMode === "table" ? (

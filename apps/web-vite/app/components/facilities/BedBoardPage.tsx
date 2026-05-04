@@ -4,8 +4,8 @@ import { useState, useMemo } from "react";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { wardsListQueryOptions } from "@khanect/data-layer";
 import { createWebRuntime } from "../../lib/data-layer/runtime";
-import { Building, User, CheckCircle, Sparkle } from "@/components/icons/phosphor";
-import { Card, CardContent, Badge } from "@khanect/ui";
+import { Building, User, CheckCircle, Sparkle, Funnel, X } from "@/components/icons/phosphor";
+import { Card, CardContent, Badge, Button } from "@khanect/ui";
 import { Collapsible, CollapsibleTrigger, CollapsibleContent } from "@khanect/ui";
 import { cn } from "@khanect/ui/lib/utils";
 import { BedCard } from "./BedCard";
@@ -43,12 +43,15 @@ function StatTile({
   );
 }
 
+type BedStatusFilter = "all" | "occupied" | "available" | "cleaning";
+
 export function BedBoardPage() {
   const { data } = useSuspenseQuery(wardsListQueryOptions(webRuntime));
 
   const [selectedBed, setSelectedBed] = useState<WardBed | null>(null);
   const [admissionOpen, setAdmissionOpen] = useState(false);
   const [dischargeOpen, setDischargeOpen] = useState(false);
+  const [statusFilter, setStatusFilter] = useState<BedStatusFilter>("all");
 
   const stats = useMemo(() => {
     const allBeds = data.data.flatMap((w) => w.beds);
@@ -67,6 +70,14 @@ export function BedBoardPage() {
       setDischargeOpen(true);
     }
   }
+
+  const filteredWards = useMemo(() => {
+    if (statusFilter === "all") return data.data;
+    return data.data.map((ward) => ({
+      ...ward,
+      beds: ward.beds.filter((b) => b.status === statusFilter),
+    })).filter((w) => w.beds.length > 0);
+  }, [data.data, statusFilter]);
 
   return (
     <div className="flex flex-col gap-5 p-6">
@@ -105,11 +116,44 @@ export function BedBoardPage() {
         />
       </div>
 
+      {/* Quick filter chips */}
+      <div className="flex flex-wrap items-center gap-2">
+        {(["all", "occupied", "available", "cleaning"] as BedStatusFilter[]).map((f) => (
+          <Button
+            key={f}
+            variant={statusFilter === f ? "secondary" : "outline"}
+            size="sm"
+            className="h-7 text-xs capitalize"
+            onClick={() => setStatusFilter(f)}
+          >
+            {f === "all" ? "All beds" : f}
+          </Button>
+        ))}
+        {statusFilter !== "all" && (
+          <Button
+            variant="ghost"
+            size="sm"
+            className="h-7 text-xs text-muted-foreground"
+            onClick={() => setStatusFilter("all")}
+          >
+            <X className="size-3" />
+            Clear
+          </Button>
+        )}
+      </div>
+
       {/* Ward sections */}
       <div className="flex flex-col gap-4">
-        {data.data.map((ward) => (
+        {filteredWards.map((ward) => (
           <WardSection key={ward.id} ward={ward} onBedClick={handleBedClick} />
         ))}
+        {filteredWards.length === 0 && (
+          <div className="flex flex-col items-center justify-center py-12 text-center text-sm text-muted-foreground">
+            <Funnel className="size-5 mb-2" />
+            <p>No beds match the selected filter.</p>
+            <Button variant="link" size="sm" onClick={() => setStatusFilter("all")}>Show all beds</Button>
+          </div>
+        )}
       </div>
 
       <AdmissionDialog

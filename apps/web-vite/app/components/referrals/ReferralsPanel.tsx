@@ -3,7 +3,6 @@
 import { useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@khanect/ui";
 import { Badge } from "@khanect/ui";
-import { Button } from "@khanect/ui";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@khanect/ui";
 import {
   useReferrals,
@@ -11,7 +10,9 @@ import {
   type DataLayerRuntime,
   type ReferralDetail,
 } from "@khanect/data-layer";
-import { CheckCircle, XCircle, Clock, Building, User, Eye } from "@/components/icons/phosphor";
+import { CheckCircle, XCircle, Clock, Building, User, Eye, Download } from "@/components/icons/phosphor";
+import { Button } from "@khanect/ui";
+import { exportToCsv } from "../../lib/csv-export";
 import { ReferralDetailSheet } from "./ReferralDetailSheet";
 
 function StatusBadge({ status }: { status: string }) {
@@ -57,6 +58,30 @@ function ReferralList({ direction, runtime, onViewDetail }: ReferralListProps) {
 
   const referrals = data?.referrals ?? [];
 
+  const handleExport = () => {
+    exportToCsv(
+      `referrals-${new Date().toISOString().split("T")[0]}.csv`,
+      referrals.map((r) => ({
+        id: r.id,
+        patient_name: r.patient_name,
+        reason: r.reason,
+        priority: r.priority,
+        status: r.status,
+        direction: direction,
+        hospital: direction === "sent" ? r.to_hospital_name : r.from_hospital_name,
+      })),
+      [
+        { key: "id", label: "ID" },
+        { key: "patient_name", label: "Patient" },
+        { key: "reason", label: "Reason" },
+        { key: "priority", label: "Priority" },
+        { key: "status", label: "Status" },
+        { key: "direction", label: "Direction" },
+        { key: "hospital", label: "Hospital" },
+      ],
+    );
+  };
+
   async function handleStatus(id: string, status: string) {
     setActingId(id);
     try {
@@ -77,6 +102,14 @@ function ReferralList({ direction, runtime, onViewDetail }: ReferralListProps) {
 
   return (
     <div className="flex flex-col gap-2">
+      {referrals.length > 0 && (
+        <div className="flex justify-end">
+          <Button variant="outline" size="sm" className="gap-1.5 h-7 text-xs" onClick={handleExport}>
+            <Download className="size-3" />
+            Export
+          </Button>
+        </div>
+      )}
       {referrals.map((r) => (
         <div key={r.id} className="flex items-start gap-3 rounded-lg border p-3">
           <div className="mt-0.5">

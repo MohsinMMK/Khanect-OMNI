@@ -24,7 +24,10 @@ import {
   TableHeader,
   TableRow,
   cn,
+  Button,
 } from "@khanect/ui";
+import { Download } from "@/components/icons/phosphor";
+import { exportToCsv } from "../../lib/csv-export";
 
 type HospitalUser = PlatformHospitalDetail["users"][number];
 
@@ -165,6 +168,36 @@ export function PlatformHospitalUsersTable({ users }: PlatformHospitalUsersTable
 
   return (
     <div className="flex flex-col gap-4">
+      {sortedUsers.length > 0 && (
+        <div className="flex justify-end">
+          <Button
+            variant="outline"
+            size="sm"
+            className="gap-2"
+            onClick={() => {
+              exportToCsv(
+                `hospital-users-${new Date().toISOString().split("T")[0]}.csv`,
+                sortedUsers.map((u) => ({
+                  id: u.id,
+                  name: displayName(u),
+                  role: u.role ?? "No role",
+                  superAdmin: u.isSuperAdmin ? "Yes" : "No",
+                })),
+                [
+                  { key: "id", label: "ID" },
+                  { key: "name", label: "Name" },
+                  { key: "role", label: "Role" },
+                  { key: "superAdmin", label: "Super Admin" },
+                ],
+              );
+            }}
+            data-testid="export-hospital-users-csv"
+          >
+            <Download className="size-4" />
+            Export
+          </Button>
+        </div>
+      )}
       <div className="hidden md:block">
         <div
           ref={scrollRef}

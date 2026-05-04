@@ -11,6 +11,7 @@ import {
   DropdownMenuTrigger,
 } from "@khanect/ui";
 import { MagnifyingGlass, Calendar, Download, CaretDown, FileText } from "@phosphor-icons/react";
+import { exportToCsv } from "../../lib/csv-export";
 import { ExpandableInvoiceRow, type Invoice } from "./ExpandableInvoiceRow";
 
 interface BillingTableProps {
@@ -148,7 +149,32 @@ export function BillingTable({ invoices, isLoading, onPaymentClick }: BillingTab
           </DropdownMenuContent>
         </DropdownMenu>
 
-        <Button variant="outline" className="gap-2">
+        <Button
+          variant="outline"
+          className="gap-2"
+          onClick={() => {
+            exportToCsv(
+              `invoices-${new Date().toISOString().split("T")[0]}.csv`,
+              filteredInvoices.map((inv) => ({
+                id: inv.id,
+                invoice_number: inv.invoice_number,
+                patient_name: inv.patient_name,
+                invoice_date: inv.invoice_date,
+                total_amount: (inv.total_amount / 100).toFixed(2),
+                status: inv.status,
+              })),
+              [
+                { key: "id", label: "ID" },
+                { key: "invoice_number", label: "Invoice #" },
+                { key: "patient_name", label: "Patient" },
+                { key: "invoice_date", label: "Date" },
+                { key: "total_amount", label: "Total (₹)" },
+                { key: "status", label: "Status" },
+              ],
+            );
+          }}
+          data-testid="export-invoices-csv"
+        >
           <Download className="size-4" />
           Export
         </Button>

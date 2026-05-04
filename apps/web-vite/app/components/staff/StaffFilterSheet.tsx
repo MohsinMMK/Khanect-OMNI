@@ -8,13 +8,30 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Input } from "@khanect/ui";
 import { Switch } from "@khanect/ui";
 import { Separator } from "@khanect/ui";
-import { X, Faders } from "@/components/icons/phosphor";
+import { X, Faders, FloppyDisk } from "@/components/icons/phosphor";
+import { Badge } from "@khanect/ui";
 
 export interface StaffFilters {
   status?: "active" | "onboarding" | "terminated";
   hasPhone?: boolean;
   nationality?: string;
   location?: string;
+}
+
+const LS_STAFF_PRESETS_KEY = "khanect:staff-filter-presets";
+
+function loadSavedPresets(): { label: string; filters: StaffFilters }[] {
+  if (typeof window === "undefined") return [];
+  try {
+    const raw = localStorage.getItem(LS_STAFF_PRESETS_KEY);
+    if (raw) return JSON.parse(raw);
+  } catch {}
+  return [];
+}
+
+function savePresets(presets: { label: string; filters: StaffFilters }[]) {
+  if (typeof window === "undefined") return;
+  localStorage.setItem(LS_STAFF_PRESETS_KEY, JSON.stringify(presets));
 }
 
 interface StaffFilterSheetProps {
@@ -31,6 +48,8 @@ export function StaffFilterSheet({
   onFiltersChange,
 }: StaffFilterSheetProps) {
   const [local, setLocal] = useState<StaffFilters>(() => ({ ...filters }));
+  const [savedPresets, setSavedPresets] = useState<{ label: string; filters: StaffFilters }[]>(() => loadSavedPresets());
+  const [presetName, setPresetName] = useState("");
 
   const update = useCallback(<K extends keyof StaffFilters>(key: K, value: StaffFilters[K]) => {
     setLocal((prev) => ({ ...prev, [key]: value }));
@@ -45,6 +64,27 @@ export function StaffFilterSheet({
     const empty: StaffFilters = {};
     setLocal(empty);
     onFiltersChange(empty);
+  };
+
+  const applyPreset = (preset: StaffFilters) => {
+    const next = { ...preset };
+    setLocal(next);
+    onFiltersChange(next);
+  };
+
+  const handleSavePreset = () => {
+    const name = presetName.trim();
+    if (!name) return;
+    const next = [...savedPresets, { label: name, filters: { ...local } }];
+    setSavedPresets(next);
+    savePresets(next);
+    setPresetName("");
+  };
+
+  const handleDeletePreset = (index: number) => {
+    const next = savedPresets.filter((_, i) => i !== index);
+    setSavedPresets(next);
+    savePresets(next);
   };
 
   const activeCount = Object.entries(filters).filter(([, v]) => v !== undefined && v !== "")
@@ -62,6 +102,53 @@ export function StaffFilterSheet({
         </SheetHeader>
 
         <div className="flex-1 overflow-y-auto flex flex-col gap-6 py-2">
+          {/* Saved presets */}
+          {savedPresets.length > 0 && (
+            <div className="flex flex-col gap-2">
+              <Label className="text-xs text-muted-foreground uppercase tracking-wider">Saved presets</Label>
+              <div className="flex flex-wrap gap-2">
+                {savedPresets.map((preset, idx) => (
+                  <Badge
+                    key={`${preset.label}-${idx}`}
+                    variant="secondary"
+                    className="cursor-pointer gap-1.5 py-1.5 hover:bg-muted transition-colors pr-1"
+                    onClick={() => applyPreset(preset.filters)}
+                  >
+                    {preset.label}
+                    <span
+                      className="inline-flex items-center justify-center rounded-full bg-secondary-foreground/10 size-4"
+                      onClick={(e) => { e.stopPropagation(); handleDeletePreset(idx); }}
+                      role="button"
+                      aria-label={`Delete preset ${preset.label}`}
+                    >
+                      <X className="size-3" />
+                    </span>
+                  </Badge>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* Save preset input */}
+          <div className="flex flex-col gap-2">
+            <Label className="text-xs text-muted-foreground uppercase tracking-wider">Save current as preset</Label>
+            <div className="flex gap-2">
+              <input
+                type="text"
+                value={presetName}
+                onChange={(e) => setPresetName(e.target.value)}
+                placeholder="Preset name..."
+                className="h-9 flex-1 rounded-md border border-input bg-background px-3 text-sm outline-none transition focus:border-ring focus:ring-2 focus:ring-ring/20"
+              />
+              <Button type="button" size="sm" variant="outline" onClick={handleSavePreset} disabled={!presetName.trim()}>
+                <FloppyDisk className="size-4" />
+                Save
+              </Button>
+            </div>
+          </div>
+
+          <Separator />
+
           {/* Status */}
           <div className="flex flex-col gap-2">
             <Label htmlFor="filter-status">Status</Label>
