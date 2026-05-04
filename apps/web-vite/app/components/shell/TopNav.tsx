@@ -12,8 +12,8 @@ import {
   List,
   Robot,
   Calendar as CalendarIcon,
-  Bell,
 } from "@/components/icons/phosphor";
+import { NotificationCenter } from "@/components/notifications";
 import { useRightSidebarDrawer } from "./RightSidebarDrawer";
 
 interface TopNavProps {
@@ -90,20 +90,7 @@ export function TopNav({ showRightDrawer = false }: TopNavProps) {
             </TooltipContent>
           </Tooltip>
 
-          <Tooltip>
-            <TooltipTrigger
-              render={
-                <Button
-                  variant="ghost"
-                  size="icon-sm"
-                  aria-label="Notifications"
-                >
-                  <Bell data-icon="inline-start" className="size-5" />
-                </Button>
-              }
-            />
-            <TooltipContent side="bottom">Notifications</TooltipContent>
-          </Tooltip>
+          <NotificationCenter />
         </div>
       )}
     </nav>
