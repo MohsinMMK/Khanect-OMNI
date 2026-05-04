@@ -264,7 +264,7 @@ export function StatisticsReportsDashboard({
               <div className="flex flex-col gap-1 min-w-0">
                 <div className="flex flex-wrap items-center gap-2">
                   <CardTitle className="text-xl tracking-tight">{title}</CardTitle>
-                  <Badge variant="secondary" className="text-[10px] h-5">
+                  <Badge variant="secondary" className="text-xs h-5">
                     Live
                   </Badge>
                 </div>
@@ -285,7 +285,7 @@ export function StatisticsReportsDashboard({
             {/* Compact Inline Filters */}
             <div className="flex flex-wrap items-end gap-3 pt-1">
               <div className="flex flex-col gap-1.5 min-w-[120px] flex-1">
-                <span className="text-[10px] font-medium uppercase tracking-wider text-muted-foreground">
+                <span className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
                   Date range
                 </span>
                 <Select
@@ -317,7 +317,7 @@ export function StatisticsReportsDashboard({
               </div>
 
               <div className="flex flex-col gap-1.5 min-w-[120px] flex-1">
-                <span className="text-[10px] font-medium uppercase tracking-wider text-muted-foreground">
+                <span className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
                   Persona
                 </span>
                 <Select
@@ -347,7 +347,7 @@ export function StatisticsReportsDashboard({
               </div>
 
               <div className="flex flex-col gap-1.5 min-w-[120px] flex-1">
-                <span className="text-[10px] font-medium uppercase tracking-wider text-muted-foreground">
+                <span className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
                   Department
                 </span>
                 <Select
@@ -374,7 +374,7 @@ export function StatisticsReportsDashboard({
                 </Select>
               </div>
 
-              <div className="hidden sm:flex items-center gap-1.5 text-[10px] text-muted-foreground whitespace-nowrap pb-2">
+              <div className="hidden sm:flex items-center gap-1.5 text-xs text-muted-foreground whitespace-nowrap pb-2">
                 <span>Updated</span>
                 <span>
                   {new Date(data.generatedAt).toLocaleString("en-IN", {
@@ -411,7 +411,7 @@ export function StatisticsReportsDashboard({
         <CollapsibleTrigger className="flex w-full items-center justify-between p-3 text-left hover:bg-muted/30 transition-colors rounded-lg cursor-pointer">
           <div className="flex items-center gap-2">
             <span className="text-sm font-medium">Recent exports</span>
-            <Badge variant="outline" className="text-[10px] h-5">
+            <Badge variant="outline" className="text-xs h-5">
               {exportHistory.length}
             </Badge>
           </div>
@@ -433,7 +433,7 @@ export function StatisticsReportsDashboard({
                   >
                     <div className="flex items-center justify-between gap-2">
                       <p className="text-xs font-medium capitalize">{item.format}</p>
-                      <Badge variant="secondary" className="text-[10px] h-5">
+                      <Badge variant="secondary" className="text-xs h-5">
                         {item.reportType}
                       </Badge>
                     </div>
@@ -444,7 +444,7 @@ export function StatisticsReportsDashboard({
                         timeStyle: "short",
                       })}
                     </p>
-                    <p className="mt-1 text-[10px] text-muted-foreground">
+                    <p className="mt-1 text-xs text-muted-foreground">
                       {item.fileSize != null ? `${item.fileSize} bytes` : "Size unavailable"}
                     </p>
                   </div>

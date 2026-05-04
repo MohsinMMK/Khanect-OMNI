@@ -54,7 +54,7 @@ export function AdmissionTab({ patientId, runtime }: AdmissionTabProps) {
 
   return (
     <Card className="max-w-2xl mx-auto">
-      <CardContent className="p-6 space-y-6">
+      <CardContent className="p-6 gap-y-6">
         <div>
           <h2 className="text-lg font-semibold">Admit Patient</h2>
           <p className="text-sm text-muted-foreground">Assign the patient to a ward and bed</p>
@@ -65,12 +65,12 @@ export function AdmissionTab({ patientId, runtime }: AdmissionTabProps) {
             e.preventDefault();
             void form.handleSubmit();
           }}
-          className="space-y-5"
+          className="gap-y-5"
         >
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <form.Field name="wardId">
               {(f) => (
-                <div className="space-y-1.5">
+                <div className="gap-y-1.5">
                   <Label htmlFor="ward-select" className="text-sm">
                     Ward
                   </Label>
@@ -96,7 +96,7 @@ export function AdmissionTab({ patientId, runtime }: AdmissionTabProps) {
 
             <form.Field name="bedId">
               {(f) => (
-                <div className="space-y-1.5">
+                <div className="gap-y-1.5">
                   <Label htmlFor="bed-select" className="text-sm">
                     Bed
                   </Label>
@@ -123,7 +123,7 @@ export function AdmissionTab({ patientId, runtime }: AdmissionTabProps) {
 
           <form.Field name="admissionDiagnosis">
             {(f) => (
-              <div className="space-y-1.5">
+              <div className="gap-y-1.5">
                 <Label htmlFor="admission-diagnosis" className="text-sm">
                   Admission Diagnosis
                 </Label>
@@ -141,7 +141,7 @@ export function AdmissionTab({ patientId, runtime }: AdmissionTabProps) {
 
           <form.Field name="expectedStayDays">
             {(f) => (
-              <div className="space-y-1.5">
+              <div className="gap-y-1.5">
                 <Label htmlFor="expected-stay" className="text-sm">
                   Expected Stay (days)
                 </Label>

@@ -238,9 +238,9 @@ export function FacilitiesHistoryTable() {
   });
 
   return (
-    <div className="space-y-4">
+    <div className="gap-y-4">
       <div className="flex flex-col gap-3 rounded-2xl border bg-card/90 p-4 shadow-sm md:flex-row md:items-end md:justify-between">
-        <div className="space-y-1">
+        <div className="gap-y-1">
           <p className="text-xs font-medium uppercase tracking-[0.2em] text-muted-foreground">
             Facilities
           </p>
@@ -368,7 +368,7 @@ export function FacilitiesHistoryTable() {
         </div>
       </div>
 
-      <div className="space-y-3 md:hidden">
+      <div className="gap-y-3 md:hidden">
         {rows.length === 0 ? (
           <div className="rounded-2xl border bg-card p-6 text-center text-sm text-muted-foreground">
             No history items found
@@ -436,7 +436,7 @@ export function FacilitiesHistoryTable() {
                         : "mt-0 grid-rows-[0fr] opacity-0",
                     )}
                   >
-                    <div className="min-h-0 space-y-2 text-sm text-muted-foreground">
+                    <div className="min-h-0 gap-y-2 text-sm text-muted-foreground">
                       <div>{item.description ?? "No description recorded."}</div>
                       <div>Completed {formatDateTime(item.created_at)}</div>
                     </div>

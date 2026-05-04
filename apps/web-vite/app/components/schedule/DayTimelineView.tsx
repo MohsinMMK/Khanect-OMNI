@@ -131,7 +131,7 @@ export function DayTimelineView({
                   onClick={() => onSelectEvent(item.event)}
                   className={cn(
                     "group absolute z-10 overflow-hidden rounded-xl ring-1 px-3 py-2 text-left transition-all duration-200",
-                    "hover:z-20 hover:shadow-lg hover:-translate-y-px focus-visible:z-20 focus-visible:outline-none focus-visible:ring-2",
+                    "hover:z-20  hover:-translate-y-px focus-visible:z-20 focus-visible:outline-none focus-visible:ring-2",
                     meta.card,
                     isSelected && "ring-2 ring-offset-2 ring-offset-background",
                   )}
@@ -147,7 +147,7 @@ export function DayTimelineView({
                   />
                   <div className="ml-3 flex h-full flex-col justify-between gap-1">
                     <div className="flex items-start justify-between gap-2">
-                      <div className="min-w-0 space-y-0.5">
+                      <div className="min-w-0 gap-y-0.5">
                         <p className="truncate font-heading text-xs font-semibold text-foreground">
                           {resolvePatient
                             ? resolvePatient(item.event)

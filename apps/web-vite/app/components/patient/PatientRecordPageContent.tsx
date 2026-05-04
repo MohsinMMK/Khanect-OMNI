@@ -208,7 +208,7 @@ export function PatientRecordPageContent({ record, onBack }: PatientRecordPageCo
 
   return (
     <div className="flex flex-col gap-6 p-4">
-      <div className="flex flex-col gap-4 rounded-lg border bg-card p-4 shadow-sm transition-shadow duration-200 hover:shadow-md motion-reduce:transition-none">
+      <div className="flex flex-col gap-4 rounded-lg border bg-card p-4 shadow-sm transition-shadow duration-200  motion-reduce:transition-none">
         <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
           <div className="flex min-w-0 flex-col gap-4 sm:flex-row sm:items-center">
             <Avatar size="lg" className="bg-muted">

@@ -91,7 +91,7 @@ function ToothShape({
       className={cn(
         "cursor-pointer transition-all duration-200",
         !readOnly && "hover:opacity-80",
-        isSelected && "filter drop-shadow-md",
+        isSelected && "filter drop-shadow-none",
       )}
       onClick={onClick}
     >
@@ -220,7 +220,7 @@ export function DentalChart({
             const tooth = demoTeeth.find((t) => t.number === selectedTooth);
             if (!tooth) return null;
             return (
-              <div className="space-y-4">
+              <div className="gap-y-4">
                 <div className="flex items-center gap-2">
                   <Badge variant="outline" className="text-lg px-3 py-1">
                     #{tooth.number}

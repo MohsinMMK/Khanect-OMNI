@@ -50,7 +50,7 @@ export function VisitsOrdersTab({ record }: VisitsOrdersTabProps) {
   const past = appointments.filter((a) => new Date(a.scheduled_at) < new Date()).slice(0, 10);
 
   return (
-    <div className="space-y-5 motion-safe:animate-in motion-safe:fade-in motion-safe:duration-200">
+    <div className="gap-y-5 motion-safe:animate-in motion-safe:fade-in motion-safe:duration-200">
       {/* Upcoming */}
       <Card>
         <CardHeader className="pb-2">
@@ -58,7 +58,7 @@ export function VisitsOrdersTab({ record }: VisitsOrdersTabProps) {
         </CardHeader>
         <CardContent>
           {upcoming.length > 0 ? (
-            <ul className="space-y-2">
+            <ul className="gap-y-2">
               {upcoming.map((a) => (
                 <li
                   key={a.id}
@@ -87,7 +87,7 @@ export function VisitsOrdersTab({ record }: VisitsOrdersTabProps) {
             <CardTitle className="text-sm font-semibold">Past appointments</CardTitle>
           </CardHeader>
           <CardContent>
-            <ul className="space-y-2">
+            <ul className="gap-y-2">
               {past.map((a) => (
                 <li key={a.id} className="flex items-center justify-between gap-3 text-sm">
                   <span className="text-muted-foreground">{fmtDate(a.scheduled_at)}</span>
@@ -163,9 +163,9 @@ export function VisitsOrdersTab({ record }: VisitsOrdersTabProps) {
           <CardHeader className="pb-2">
             <CardTitle className="text-sm font-semibold">Imaging studies</CardTitle>
           </CardHeader>
-          <CardContent className="space-y-2">
+          <CardContent className="gap-y-2">
             {imagingStudies.map((img) => (
-              <div key={img.id} className="rounded-lg border px-3 py-2.5 space-y-1">
+              <div key={img.id} className="rounded-lg border px-3 py-2.5 gap-y-1">
                 <div className="flex items-center justify-between gap-2">
                   <p className="text-sm font-medium">{img.title}</p>
                   <div className="flex items-center gap-2 shrink-0">

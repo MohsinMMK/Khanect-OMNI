@@ -185,7 +185,7 @@ export function AppSidebar({ config, persona }: AppSidebarProps) {
                   <MagnifyingGlass />
                   <span className="group-data-[collapsible=icon]:hidden flex-1 text-left">Search</span>
                   {!isCollapsed && (
-                    <kbd className="hidden sm:inline-flex items-center gap-0.5 rounded border border-sidebar-border bg-sidebar/70 px-1.5 py-0.5 text-[10px] text-sidebar-foreground/40">
+                    <kbd className="hidden sm:inline-flex items-center gap-0.5 rounded border border-sidebar-border bg-sidebar/70 px-1.5 py-0.5 text-xs text-sidebar-foreground/40">
                       ⌘K
                     </kbd>
                   )}

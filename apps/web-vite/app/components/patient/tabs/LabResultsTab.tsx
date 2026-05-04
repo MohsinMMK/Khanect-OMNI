@@ -19,14 +19,14 @@ interface LabResultsTabProps {
 function FlagBadge({ flag }: { flag?: LabResult["flag"] }) {
   switch (flag) {
     case "low":
-      return <Badge className="bg-warning/10 text-warning text-[10px]">Low</Badge>;
+      return <Badge className="bg-warning/10 text-warning text-xs">Low</Badge>;
     case "high":
-      return <Badge className="bg-warning/10 text-warning text-[10px]">High</Badge>;
+      return <Badge className="bg-warning/10 text-warning text-xs">High</Badge>;
     case "critical":
-      return <Badge className="bg-destructive/10 text-destructive text-[10px]">Critical</Badge>;
+      return <Badge className="bg-destructive/10 text-destructive text-xs">Critical</Badge>;
     default:
       return (
-        <Badge variant="outline" className="text-[10px]">
+        <Badge variant="outline" className="text-xs">
           Normal
         </Badge>
       );

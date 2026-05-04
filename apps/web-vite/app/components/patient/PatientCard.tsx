@@ -22,17 +22,17 @@ interface PatientCardProps {
 }
 
 const STATUS_CONFIG: Record<string, { color: string; bg: string; label: string }> = {
-  active: { color: "text-emerald-600", bg: "bg-emerald-50", label: "Active" },
-  admitted: { color: "text-blue-600", bg: "bg-blue-50", label: "Admitted" },
-  discharged: { color: "text-amber-600", bg: "bg-amber-50", label: "Discharged" },
-  critical: { color: "text-red-600", bg: "bg-red-50", label: "Critical" },
+  active: { color: "text-success", bg: "bg-success-subtle", label: "Active" },
+  admitted: { color: "text-info", bg: "bg-info-subtle", label: "Admitted" },
+  discharged: { color: "text-warning", bg: "bg-warning-subtle", label: "Discharged" },
+  critical: { color: "text-destructive", bg: "bg-destructive-subtle", label: "Critical" },
 };
 
 const BLOOD_GROUP_COLORS: Record<string, string> = {
-  "A+": "text-red-600 bg-red-50",
-  "A-": "text-red-700 bg-red-100",
-  "B+": "text-blue-600 bg-blue-50",
-  "B-": "text-blue-700 bg-blue-100",
+  "A+": "text-destructive bg-destructive-subtle",
+  "A-": "text-destructive bg-destructive-subtle",
+  "B+": "text-info bg-info-subtle",
+  "B-": "text-info bg-info-subtle",
   "AB+": "text-purple-600 bg-purple-50",
   "AB-": "text-purple-700 bg-purple-100",
   "O+": "text-green-600 bg-green-50",
@@ -55,7 +55,7 @@ export function PatientCard({
 
   return (
     <Card
-      className="group relative overflow-hidden transition-all duration-200 hover:shadow-md cursor-pointer"
+      className="group relative overflow-hidden transition-all duration-200  cursor-pointer"
       onClick={() => {
         if (onNavigate) {
           onNavigate(patient.id);
@@ -108,7 +108,7 @@ export function PatientCard({
                 Edit
               </DropdownMenuItem>
               <DropdownMenuItem
-                className="text-red-600 focus:text-red-600"
+                className="text-destructive focus:text-destructive"
                 onClick={(e) => {
                   e.stopPropagation();
                   onDelete?.(patient);
@@ -138,7 +138,7 @@ export function PatientCard({
           {bloodGroupStyle ? (
             <Badge
               variant="secondary"
-              className={`mt-3 gap-1.5 ${bloodGroupStyle} border-0 font-medium uppercase text-[10px] tracking-wide`}
+              className={`mt-3 gap-1.5 ${bloodGroupStyle} border-0 font-medium uppercase text-xs tracking-wide`}
             >
               <Drop className="size-3" />
               {bloodGroup}
@@ -146,7 +146,7 @@ export function PatientCard({
           ) : (
             <Badge
               variant="secondary"
-              className="mt-3 gap-1.5 border-0 font-medium uppercase text-[10px] tracking-wide"
+              className="mt-3 gap-1.5 border-0 font-medium uppercase text-xs tracking-wide"
             >
               <Drop className="size-3" />
               Unknown
@@ -155,14 +155,14 @@ export function PatientCard({
         </div>
 
         {/* Status */}
-        <div className="mt-4 space-y-2">
+        <div className="mt-4 gap-y-2">
           <div className="flex items-center justify-center gap-2">
             <span
-              className={`size-2 rounded-full ${statusConfig.color === "text-emerald-600" ? "bg-emerald-500" : statusConfig.color === "text-blue-600" ? "bg-blue-500" : statusConfig.color === "text-amber-600" ? "bg-amber-500" : "bg-red-500"}`}
+              className={`size-2 rounded-full ${statusConfig.color === "text-success" ? "bg-data-teal" : statusConfig.color === "text-info" ? "bg-data-sky" : statusConfig.color === "text-warning" ? "bg-warning" : "bg-destructive"}`}
             />
             <Badge
               variant="secondary"
-              className={`${statusConfig.bg} ${statusConfig.color} border-0 font-medium uppercase text-[10px] tracking-wide`}
+              className={`${statusConfig.bg} ${statusConfig.color} border-0 font-medium uppercase text-xs tracking-wide`}
             >
               {statusConfig.label}
             </Badge>

@@ -98,24 +98,24 @@ export function BillingTab({ data, isLoading }: BillingTabProps) {
         <StatCard
           label="Total Invoiced"
           value={formatCurrency(totalInvoiced)}
-          icon={<Receipt className="size-5 text-blue-500" />}
+          icon={<Receipt className="size-5 text-data-sky" />}
         />
         <StatCard
           label="Total Paid"
           value={formatCurrency(totalPaid)}
-          icon={<TrendUp className="size-5 text-emerald-500" />}
+          icon={<TrendUp className="size-5 text-success" />}
         />
         <StatCard
           label="Outstanding"
           value={formatCurrency(totalOutstanding)}
-          icon={<TrendDown className="size-5 text-rose-500" />}
+          icon={<TrendDown className="size-5 text-data-rose" />}
           trend={totalOutstanding > 0 ? "Due" : "Clear"}
           trendType={totalOutstanding > 0 ? "negative" : "positive"}
         />
         <StatCard
           label="Balance Due"
           value={formatCurrency(balanceDue)}
-          icon={<Wallet className="size-5 text-amber-500" />}
+          icon={<Wallet className="size-5 text-warning" />}
         />
       </div>
 
@@ -289,8 +289,8 @@ function StatCard({
               <p
                 className={cn(
                   "text-xs mt-0.5 truncate",
-                  trendType === "positive" && "text-emerald-600",
-                  trendType === "negative" && "text-rose-600",
+                  trendType === "positive" && "text-success",
+                  trendType === "negative" && "text-destructive",
                   trendType === "neutral" && "text-muted-foreground",
                 )}
               >

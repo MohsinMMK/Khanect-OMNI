@@ -11,3 +11,5 @@ export { StaffToolbar } from "./StaffToolbar";
 export { StaffDataTable } from "./StaffDataTable";
 export { StaffViewSheet } from "./StaffViewSheet";
 export { StaffEditSheet } from "./StaffEditSheet";
+export { StaffFilterSheet } from "./StaffFilterSheet";
+export type { StaffFilters } from "./StaffFilterSheet";

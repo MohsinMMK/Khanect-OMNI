@@ -46,7 +46,7 @@ export function AppBreadcrumb({ currentPersona }: AppBreadcrumbProps) {
             </button>
 
             {/* Dropdown menu */}
-            <div className="absolute left-0 top-full mt-1 hidden group-hover:block z-50 min-w-[160px] rounded-md border bg-popover p-1 shadow-lg">
+            <div className="absolute left-0 top-full mt-1 hidden group-hover:block z-50 min-w-[160px] rounded-md border bg-popover p-1">
               {Object.entries(PERSONA_CONFIG).map(([key, cfg]) => (
                 <button
                   key={key}

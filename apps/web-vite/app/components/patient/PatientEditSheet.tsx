@@ -173,7 +173,7 @@ export function PatientEditSheet({
               <p className="font-semibold text-lg truncate">{fullName}</p>
               <Badge
                 variant="secondary"
-                className="mt-1 gap-1.5 text-emerald-600 bg-emerald-50 border-0 font-medium uppercase text-[10px]"
+                className="mt-1 gap-1.5 text-success bg-success-subtle border-0 font-medium uppercase text-xs"
               >
                 <Heart weight="fill" />
                 Patient

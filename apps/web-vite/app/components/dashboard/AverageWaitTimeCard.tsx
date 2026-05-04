@@ -61,7 +61,7 @@ function WaitTimeTooltipContent({
   const minutes = payload[0]?.value ?? 0;
 
   return (
-    <div className="rounded-full bg-primary px-3 py-1 text-xs font-semibold text-primary-foreground shadow-md">
+    <div className="rounded-full bg-primary px-3 py-1 text-xs font-semibold text-primary-foreground">
       {formatWaitTime(minutes)}
     </div>
   );
@@ -72,7 +72,7 @@ export function AverageWaitTimeCard({ data }: AverageWaitTimeCardProps) {
   const chartData = data[period];
 
   return (
-    <Card className="h-full overflow-hidden border-transparent ring-0 bg-background/80 shadow-[0_0_16px_rgba(15,23,42,0.05)] backdrop-blur-sm">
+    <Card className="h-full overflow-hidden border-transparent ring-0 bg-background/80 backdrop-blur-sm">
       <CardHeader className="shrink-0 flex flex-row items-center justify-between pb-3">
         <CardTitle className="text-base font-semibold">Avg. Wait Time</CardTitle>
         <Select value={period} onValueChange={(v) => setPeriod(v as TimePeriod)}>

@@ -40,7 +40,7 @@ export function ChatMessage({ message }: ChatMessageProps) {
             {message.toolCalls.map((tool, i) => (
               <div
                 key={i}
-                className="flex items-center gap-1.5 px-2 py-1 bg-background border rounded-md text-[10px] font-medium text-muted-foreground"
+                className="flex items-center gap-1.5 px-2 py-1 bg-background border rounded-md text-xs font-medium text-muted-foreground"
               >
                 <Wrench size={10} />
                 <span>Used: {tool.tool_name}</span>

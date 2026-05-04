@@ -69,12 +69,12 @@ export function EditPatientDialog({ open, onOpenChange, patient, runtime }: Prop
             e.preventDefault();
             void form.handleSubmit();
           }}
-          className="space-y-3"
+          className="gap-y-3"
         >
           <div className="grid grid-cols-2 gap-3">
             <form.Field name="first_name">
               {(f) => (
-                <div className="space-y-1">
+                <div className="gap-y-1">
                   <Label htmlFor="pt-first_name" className="text-xs">
                     First name
                   </Label>
@@ -88,7 +88,7 @@ export function EditPatientDialog({ open, onOpenChange, patient, runtime }: Prop
             </form.Field>
             <form.Field name="last_name">
               {(f) => (
-                <div className="space-y-1">
+                <div className="gap-y-1">
                   <Label htmlFor="pt-last_name" className="text-xs">
                     Last name
                   </Label>
@@ -102,7 +102,7 @@ export function EditPatientDialog({ open, onOpenChange, patient, runtime }: Prop
             </form.Field>
             <form.Field name="date_of_birth">
               {(f) => (
-                <div className="space-y-1">
+                <div className="gap-y-1">
                   <Label htmlFor="pt-dob" className="text-xs">
                     Date of birth
                   </Label>
@@ -117,7 +117,7 @@ export function EditPatientDialog({ open, onOpenChange, patient, runtime }: Prop
             </form.Field>
             <form.Field name="gender">
               {(f) => (
-                <div className="space-y-1">
+                <div className="gap-y-1">
                   <Label htmlFor="pt-gender" className="text-xs">
                     Gender
                   </Label>
@@ -138,7 +138,7 @@ export function EditPatientDialog({ open, onOpenChange, patient, runtime }: Prop
             </form.Field>
             <form.Field name="phone">
               {(f) => (
-                <div className="space-y-1">
+                <div className="gap-y-1">
                   <Label htmlFor="pt-phone" className="text-xs">
                     Phone
                   </Label>
@@ -152,7 +152,7 @@ export function EditPatientDialog({ open, onOpenChange, patient, runtime }: Prop
             </form.Field>
             <form.Field name="email">
               {(f) => (
-                <div className="space-y-1">
+                <div className="gap-y-1">
                   <Label htmlFor="pt-email" className="text-xs">
                     Email
                   </Label>

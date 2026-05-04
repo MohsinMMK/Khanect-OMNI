@@ -241,9 +241,9 @@ export function FulfillmentInventoryTable() {
   });
 
   return (
-    <div className="space-y-4">
+    <div className="gap-y-4">
       <div className="flex flex-col gap-3 rounded-2xl border bg-card/90 p-4 shadow-sm md:flex-row md:items-end md:justify-between">
-        <div className="space-y-1">
+        <div className="gap-y-1">
           <p className="text-xs font-medium uppercase tracking-[0.2em] text-muted-foreground">
             Fulfillment
           </p>
@@ -396,7 +396,7 @@ export function FulfillmentInventoryTable() {
         </div>
       </div>
 
-      <div className="space-y-3 md:hidden">
+      <div className="gap-y-3 md:hidden">
         {rows.length === 0 ? (
           <div className="rounded-2xl border bg-card p-6 text-center text-sm text-muted-foreground">
             No inventory items found
@@ -454,7 +454,7 @@ export function FulfillmentInventoryTable() {
                         : "mt-0 grid-rows-[0fr] opacity-0",
                     )}
                   >
-                    <div className="min-h-0 space-y-2 text-sm text-muted-foreground">
+                    <div className="min-h-0 gap-y-2 text-sm text-muted-foreground">
                       <div>Category: {item.category}</div>
                       <div>Last restocked: {formatDate(item.last_restocked)}</div>
                     </div>

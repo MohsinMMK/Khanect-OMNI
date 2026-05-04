@@ -17,6 +17,12 @@ const badgeVariants = cva(
         warning: "bg-warning text-warning-foreground [a]:hover:bg-warning/90",
         error: "bg-destructive text-destructive-foreground [a]:hover:bg-destructive/90",
         info: "bg-info text-info-foreground [a]:hover:bg-info/90",
+        critical: "bg-critical text-white [a]:hover:bg-critical/90",
+        urgent: "bg-urgent text-white [a]:hover:bg-urgent/90",
+        abnormal: "bg-abnormal text-white [a]:hover:bg-abnormal/90",
+        normal: "bg-normal text-white [a]:hover:bg-normal/90",
+        allergy: "bg-allergy text-white [a]:hover:bg-allergy/90",
+        isolation: "bg-isolation text-white [a]:hover:bg-isolation/90",
         outline:
           "border border-border bg-card text-foreground [a]:hover:bg-muted",
         ghost:

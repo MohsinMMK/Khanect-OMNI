@@ -51,7 +51,7 @@ export function BedOccupancyForecastPanel({ data }: BedOccupancyForecastProps) {
                     className="w-full rounded-t bg-primary/60 transition-all"
                     style={{ height: `${day.occupancy_rate * 100}px` }}
                   />
-                  <span className="text-[10px] text-muted-foreground">
+                  <span className="text-xs text-muted-foreground">
                     {new Date(day.date).toLocaleDateString("en-US", { weekday: "narrow" })}
                   </span>
                 </div>
@@ -77,7 +77,7 @@ export function BedOccupancyForecastPanel({ data }: BedOccupancyForecastProps) {
                       style={{ height: `${day.predicted_rate * 100}px` }}
                     />
                   </div>
-                  <span className="text-[10px] text-muted-foreground">
+                  <span className="text-xs text-muted-foreground">
                     {new Date(day.date).toLocaleDateString("en-US", { weekday: "narrow" })}
                   </span>
                 </div>

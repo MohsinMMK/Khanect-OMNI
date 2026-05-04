@@ -111,7 +111,7 @@ export function NotesTab({ record, runtime, currentUserId, onNewNote }: NotesTab
   }
 
   return (
-    <div className="space-y-4 motion-safe:animate-in motion-safe:fade-in motion-safe:duration-200">
+    <div className="gap-y-4 motion-safe:animate-in motion-safe:fade-in motion-safe:duration-200">
       <div className="flex items-center justify-between gap-3 flex-wrap">
         <div className="flex items-center gap-1.5 flex-wrap">
           {FILTERS.map((f) => (
@@ -144,7 +144,7 @@ export function NotesTab({ record, runtime, currentUserId, onNewNote }: NotesTab
           </CardContent>
         </Card>
       ) : (
-        <div className="space-y-3">
+        <div className="gap-y-3">
           {notes.map((note) => {
             const isExpanded = expanded.has(note.id);
             const isEditing = editingId === note.id;
@@ -154,11 +154,11 @@ export function NotesTab({ record, runtime, currentUserId, onNewNote }: NotesTab
                 className="cursor-pointer transition-colors hover:bg-muted/30"
                 onClick={() => !isEditing && toggle(note.id)}
               >
-                <CardContent className="p-4 space-y-2">
+                <CardContent className="p-4 gap-y-2">
                   <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0 flex-1">
                       {isEditing ? (
-                        <div className="space-y-2" onClick={(e) => e.stopPropagation()}>
+                        <div className="gap-y-2" onClick={(e) => e.stopPropagation()}>
                           <Input
                             value={editTitle}
                             onChange={(e) => setEditTitle(e.target.value)}

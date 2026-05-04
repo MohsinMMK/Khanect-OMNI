@@ -119,7 +119,7 @@ export function AppointmentDetailSheet({
               meta.bar,
             )}
           />
-          <div className="relative space-y-4">
+          <div className="relative gap-y-4">
             <div className="flex items-center justify-between gap-3">
               <Badge className={cn("uppercase tracking-wider", meta.badge)}>
                 <span className={cn("mr-1.5 size-1.5 rounded-full", meta.bar)} />
@@ -167,7 +167,7 @@ export function AppointmentDetailSheet({
 
         {/* Body details */}
         <div className="flex-1 overflow-y-auto px-6 py-5">
-          <div className="space-y-5">
+          <div className="gap-y-5">
             {error ? (
               <Alert variant="destructive">
                 <WarningCircle weight="duotone" />
@@ -238,7 +238,7 @@ export function AppointmentDetailSheet({
             <Separator />
 
             {canUpdateStatus ? (
-              <div className="space-y-2">
+              <div className="gap-y-2">
                 <p className="text-[0.625rem] font-semibold uppercase tracking-[0.18em] text-muted-foreground">
                   Update status
                 </p>

@@ -37,7 +37,7 @@ export function StreamingContent({ content, toolCalls, isStreaming }: StreamingC
               <div
                 key={i}
                 className={cn(
-                  "flex items-center gap-1.5 px-2 py-1 border rounded-md text-[10px] font-medium transition-colors",
+                  "flex items-center gap-1.5 px-2 py-1 border rounded-md text-xs font-medium transition-colors",
                   !tool.result && !tool.error
                     ? "bg-primary/5 border-primary/20 text-primary animate-pulse"
                     : "bg-background border-border text-muted-foreground",

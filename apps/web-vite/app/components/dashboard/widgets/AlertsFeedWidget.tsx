@@ -12,7 +12,7 @@ const severityConfig = {
   },
   warning: {
     icon: Warning,
-    className: "text-amber-600 bg-amber-500/10",
+    className: "text-warning bg-warning/10",
     label: "Warning",
   },
   info: {
@@ -36,20 +36,20 @@ export function AlertsFeedWidget() {
   const { data: alerts, isLoading } = useQuery(alertsListQueryOptions);
 
   return (
-    <Card className="h-full overflow-hidden border-transparent ring-0 bg-background/80 shadow-[0_0_16px_rgba(15,23,42,0.05)] backdrop-blur-sm">
+    <Card className="h-full overflow-hidden border-transparent ring-0 bg-background/80  backdrop-blur-sm">
       <CardHeader className="pb-2 flex flex-row items-center justify-between">
         <CardTitle className="text-base font-semibold">Active Alerts</CardTitle>
         <Bell className="size-4 text-muted-foreground" />
       </CardHeader>
       <CardContent className="flex min-h-0 flex-1 flex-col pt-0">
         {isLoading ? (
-          <div className="flex-1 space-y-3 py-2">
+          <div className="flex-1 gap-y-3 py-2">
             {Array.from({ length: 4 }).map((_, i) => (
               <div key={i} className="h-12 animate-pulse rounded-lg bg-muted" />
             ))}
           </div>
         ) : alerts && alerts.length > 0 ? (
-          <div className="flex-1 space-y-2 overflow-y-auto py-1">
+          <div className="flex-1 gap-y-2 overflow-y-auto py-1">
             {alerts.map((alert) => {
               const config = severityConfig[alert.severity];
               const Icon = config.icon;
@@ -66,7 +66,7 @@ export function AlertsFeedWidget() {
                   >
                     <Icon className="size-4" weight="fill" />
                   </div>
-                  <div className="min-w-0 flex-1 space-y-0.5">
+                  <div className="min-w-0 flex-1 gap-y-0.5">
                     <div className="flex items-center justify-between gap-2">
                       <p className="text-sm font-medium truncate">{alert.title}</p>
                       <span className="text-[11px] text-muted-foreground shrink-0">

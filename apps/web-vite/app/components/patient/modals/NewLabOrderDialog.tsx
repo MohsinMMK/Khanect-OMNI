@@ -130,7 +130,7 @@ export function NewLabOrderDialog({
                 {selectedPanel.tests.map((test: { id: string; test_name: string }) => (
                   <span
                     key={test.id}
-                    className="inline-flex items-center rounded-md bg-muted px-2 py-0.5 text-[10px] font-medium"
+                    className="inline-flex items-center rounded-md bg-muted px-2 py-0.5 text-xs font-medium"
                   >
                     {test.test_name}
                   </span>

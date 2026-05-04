@@ -311,7 +311,7 @@ function StatTile({
 }) {
   return (
     <Link to={href} className="block">
-      <Card className="cursor-pointer transition-shadow hover:shadow-md">
+      <Card className="cursor-pointer transition-shadow ">
         <CardContent className="flex items-center gap-3 p-4">
           <div
             className={cn(
@@ -632,7 +632,7 @@ function FulfillmentBoardPage() {
                     )}
                   >
                     {TYPE_LABELS[t]}
-                    <span className="text-[10px] tabular-nums">{typeCounts[t]}</span>
+                    <span className="text-xs tabular-nums">{typeCounts[t]}</span>
                   </button>
                 ))}
               </div>

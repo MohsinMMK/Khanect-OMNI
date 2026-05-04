@@ -12,4 +12,6 @@ export { AppointmentHistoryTab } from "./tabs/AppointmentHistoryTab";
 export { NextTreatmentTab } from "./tabs/NextTreatmentTab";
 export { MedicalRecordTab } from "./tabs/MedicalRecordTab";
 export { DentalChart } from "./odontogram/DentalChart";
+export { PatientFilterSheet } from "./PatientFilterSheet";
 export type { PatientWithUI } from "./types";
+export type { PatientFilters } from "./PatientFilterSheet";

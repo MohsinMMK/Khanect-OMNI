@@ -79,14 +79,14 @@ export function AdmissionDialog({
             e.preventDefault();
             void form.handleSubmit();
           }}
-          className="space-y-4"
+          className="gap-y-4"
         >
-          <div className="space-y-1">
+          <div className="gap-y-1">
             <Label className="text-xs">Ward</Label>
             <Input value={wardName} disabled readOnly />
           </div>
 
-          <div className="space-y-1">
+          <div className="gap-y-1">
             <Label className="text-xs">Bed</Label>
             <Input value={bed?.bed_number ?? ""} disabled readOnly />
           </div>
@@ -94,7 +94,7 @@ export function AdmissionDialog({
           {!prefilledPatientId && (
             <form.Field name="patientId">
               {(f) => (
-                <div className="space-y-1">
+                <div className="gap-y-1">
                   <Label htmlFor="patient-id" className="text-xs">
                     Patient ID
                   </Label>
@@ -112,7 +112,7 @@ export function AdmissionDialog({
 
           <form.Field name="admissionDiagnosis">
             {(f) => (
-              <div className="space-y-1">
+              <div className="gap-y-1">
                 <Label htmlFor="admission-diagnosis" className="text-xs">
                   Admission Diagnosis
                 </Label>
@@ -130,7 +130,7 @@ export function AdmissionDialog({
 
           <form.Field name="expectedStayDays">
             {(f) => (
-              <div className="space-y-1">
+              <div className="gap-y-1">
                 <Label htmlFor="expected-stay" className="text-xs">
                   Expected Stay (days)
                 </Label>

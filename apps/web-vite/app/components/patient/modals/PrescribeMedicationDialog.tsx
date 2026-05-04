@@ -81,11 +81,11 @@ export function PrescribeMedicationDialog({ open, onOpenChange, patientId, runti
             e.preventDefault();
             void form.handleSubmit();
           }}
-          className="space-y-3"
+          className="gap-y-3"
         >
           <form.Field name="name">
             {(f) => (
-              <div className="space-y-1">
+              <div className="gap-y-1">
                 <Label htmlFor="rx-name" className="text-xs">
                   Medication name *
                 </Label>
@@ -102,7 +102,7 @@ export function PrescribeMedicationDialog({ open, onOpenChange, patientId, runti
           <div className="grid grid-cols-2 gap-3">
             <form.Field name="dosage">
               {(f) => (
-                <div className="space-y-1">
+                <div className="gap-y-1">
                   <Label htmlFor="rx-dosage" className="text-xs">
                     Dosage
                   </Label>
@@ -117,7 +117,7 @@ export function PrescribeMedicationDialog({ open, onOpenChange, patientId, runti
             </form.Field>
             <form.Field name="frequency">
               {(f) => (
-                <div className="space-y-1">
+                <div className="gap-y-1">
                   <Label htmlFor="rx-frequency" className="text-xs">
                     Frequency
                   </Label>
@@ -132,7 +132,7 @@ export function PrescribeMedicationDialog({ open, onOpenChange, patientId, runti
             </form.Field>
             <form.Field name="route">
               {(f) => (
-                <div className="space-y-1">
+                <div className="gap-y-1">
                   <Label htmlFor="rx-route" className="text-xs">
                     Route
                   </Label>
@@ -152,7 +152,7 @@ export function PrescribeMedicationDialog({ open, onOpenChange, patientId, runti
             </form.Field>
             <form.Field name="durationDays">
               {(f) => (
-                <div className="space-y-1">
+                <div className="gap-y-1">
                   <Label htmlFor="rx-duration" className="text-xs">
                     Duration (days)
                   </Label>
@@ -169,7 +169,7 @@ export function PrescribeMedicationDialog({ open, onOpenChange, patientId, runti
           </div>
           <form.Field name="instructions">
             {(f) => (
-              <div className="space-y-1">
+              <div className="gap-y-1">
                 <Label htmlFor="rx-instructions" className="text-xs">
                   Instructions
                 </Label>

@@ -26,14 +26,14 @@ export function WidgetPicker({
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent className="w-full data-[side=right]:sm:max-w-[360px]">
-        <SheetHeader className="space-y-2">
+        <SheetHeader className="gap-y-2">
           <SheetTitle>Add widgets</SheetTitle>
           <SheetDescription>
             Show or hide dashboard widgets. Drag them on the grid to rearrange.
           </SheetDescription>
         </SheetHeader>
 
-        <div className="mt-6 space-y-3">
+        <div className="mt-6 gap-y-3">
           {WIDGET_REGISTRY.map((widget) => {
             const isVisible = visibleWidgets.includes(widget.id);
             const Icon = widget.icon;
@@ -46,7 +46,7 @@ export function WidgetPicker({
                   <div className="flex size-9 items-center justify-center rounded-md bg-muted">
                     <Icon className="size-5 text-muted-foreground" />
                   </div>
-                  <div className="space-y-0.5">
+                  <div className="gap-y-0.5">
                     <p className="text-sm font-medium">{widget.title}</p>
                     <p className="text-xs text-muted-foreground">
                       {widget.defaultSize.w} × {widget.defaultSize.h}

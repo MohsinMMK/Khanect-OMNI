@@ -13,16 +13,16 @@ import { Database, Download } from "@/components/icons/phosphor";
 function StatusBadge({ status }: { status: string }) {
   switch (status) {
     case "completed":
-      return <Badge className="bg-success/10 text-success text-[10px]">Completed</Badge>;
+      return <Badge className="bg-success/10 text-success text-xs">Completed</Badge>;
     case "running":
-      return <Badge className="bg-primary/10 text-primary text-[10px]">Running</Badge>;
+      return <Badge className="bg-primary/10 text-primary text-xs">Running</Badge>;
     case "pending":
-      return <Badge className="bg-warning/10 text-warning text-[10px]">Pending</Badge>;
+      return <Badge className="bg-warning/10 text-warning text-xs">Pending</Badge>;
     case "failed":
-      return <Badge className="bg-destructive/10 text-destructive text-[10px]">Failed</Badge>;
+      return <Badge className="bg-destructive/10 text-destructive text-xs">Failed</Badge>;
     default:
       return (
-        <Badge variant="outline" className="text-[10px]">
+        <Badge variant="outline" className="text-xs">
           {status}
         </Badge>
       );
@@ -79,10 +79,10 @@ export function AnonymizationManager({ runtime, tenantId }: AnonymizationManager
                     <StatusBadge status={job.status} />
                     <span className="text-xs font-medium">{job.purpose}</span>
                   </div>
-                  <p className="text-[10px] text-muted-foreground">
+                  <p className="text-xs text-muted-foreground">
                     {job.record_count ?? 0} records · {job.patient_ids.length} patients
                   </p>
-                  <p className="text-[10px] text-muted-foreground">
+                  <p className="text-xs text-muted-foreground">
                     Created {new Date(job.created_at).toLocaleDateString("en-IN")}
                   </p>
                 </div>

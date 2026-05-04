@@ -71,13 +71,13 @@ export function SummaryTab({ record, onTabChange, runtime }: SummaryTabProps) {
   };
 
   return (
-    <div className="space-y-6 motion-safe:animate-in motion-safe:fade-in motion-safe:duration-200">
+    <div className="gap-y-6 motion-safe:animate-in motion-safe:fade-in motion-safe:duration-200">
       {/* KPI row */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
         <KpiCard
           label="Latest pulse"
           value={latestVital?.pulseBpm != null ? `${latestVital.pulseBpm} bpm` : "—"}
-          icon={<Heartbeat className="size-5 text-rose-500" />}
+          icon={<Heartbeat className="size-5 text-data-rose" />}
           sub={latestVital ? formatDate(latestVital.recordedAt) : undefined}
           onClick={() => onTabChange("vitals")}
         />
@@ -88,21 +88,21 @@ export function SummaryTab({ record, onTabChange, runtime }: SummaryTabProps) {
               ? `${latestVital.systolicBp}/${latestVital.diastolicBp}`
               : "—"
           }
-          icon={<Heartbeat className="size-5 text-orange-500" />}
+          icon={<Heartbeat className="size-5 text-urgent" />}
           sub={latestVital ? "mmHg" : undefined}
           onClick={() => onTabChange("vitals")}
         />
         <KpiCard
           label="Active diagnoses"
           value={String(activeDx.length)}
-          icon={<Stethoscope className="size-5 text-blue-500" />}
+          icon={<Stethoscope className="size-5 text-data-sky" />}
           sub={activeDx[0]?.label}
           onClick={() => onTabChange("clinical")}
         />
         <KpiCard
           label="Open tasks"
           value={String(openTasks.length)}
-          icon={<CheckCircle className="size-5 text-emerald-500" />}
+          icon={<CheckCircle className="size-5 text-success" />}
           sub={openTasks[0]?.title}
           onClick={() => onTabChange("visits")}
         />
@@ -165,7 +165,7 @@ export function SummaryTab({ record, onTabChange, runtime }: SummaryTabProps) {
           </CardHeader>
           <CardContent>
             {upcomingAppts.length > 0 ? (
-              <ul className="space-y-2">
+              <ul className="gap-y-2">
                 {upcomingAppts.map((a) => (
                   <li key={a.id} className="flex items-center justify-between gap-2 text-sm">
                     <div>
@@ -193,7 +193,7 @@ export function SummaryTab({ record, onTabChange, runtime }: SummaryTabProps) {
           </CardHeader>
           <CardContent>
             {clinicalNotes.length > 0 ? (
-              <ul className="space-y-2">
+              <ul className="gap-y-2">
                 {clinicalNotes.slice(0, 3).map((note) => (
                   <li
                     key={note.id}
@@ -224,7 +224,7 @@ export function SummaryTab({ record, onTabChange, runtime }: SummaryTabProps) {
         </CardHeader>
         <CardContent>
           {documents.length > 0 ? (
-            <ul className="space-y-2">
+            <ul className="gap-y-2">
               {documents.slice(0, 5).map((doc) => (
                 <li
                   key={doc.id}
@@ -280,7 +280,7 @@ function KpiCard({
 }) {
   return (
     <Card
-      className="cursor-pointer hover:shadow-md motion-safe:transition-all motion-safe:duration-200 motion-safe:hover:scale-[1.01] motion-safe:active:scale-[0.99]"
+      className="cursor-pointer  motion-safe:transition-all motion-safe:duration-200 motion-safe:hover:scale-[1.01] motion-safe:active:scale-[0.99]"
       onClick={onClick}
     >
       <CardContent className="p-4">

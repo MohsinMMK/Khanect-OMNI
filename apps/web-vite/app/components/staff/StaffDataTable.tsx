@@ -43,9 +43,9 @@ interface StaffDataTableProps {
 }
 
 const STATUS_CONFIG: Record<string, { dot: string; label: string }> = {
-  active: { dot: "bg-emerald-500", label: "Active" },
-  onboarding: { dot: "bg-blue-500", label: "Onboarding" },
-  terminated: { dot: "bg-red-500", label: "Terminated" },
+  active: { dot: "bg-data-teal", label: "Active" },
+  onboarding: { dot: "bg-data-sky", label: "Onboarding" },
+  terminated: { dot: "bg-destructive", label: "Terminated" },
 };
 
 // Country flag emoji mapping
@@ -213,7 +213,7 @@ export function StaffDataTable({
                         <Heart
                           data-icon="inline-start"
                           className={
-                            isFavorite ? "fill-red-500 text-red-500" : "text-muted-foreground"
+                            isFavorite ? "fill-destructive text-destructive" : "text-muted-foreground"
                           }
                         />
                       </Button>
@@ -251,7 +251,7 @@ export function StaffDataTable({
                             Edit
                           </DropdownMenuItem>
                           <DropdownMenuItem
-                            className="text-red-600 focus:text-red-600"
+                            className="text-destructive focus:text-destructive"
                             onClick={(e) => {
                               e.stopPropagation();
                               onDelete?.(member);

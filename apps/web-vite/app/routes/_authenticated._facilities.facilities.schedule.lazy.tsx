@@ -97,7 +97,7 @@ function FacilitiesSchedulePage() {
             {dayNames.map((day, index) => (
               <div key={day} className="text-center">
                 <div className="font-medium text-sm text-muted-foreground mb-3">{day}</div>
-                <div className="space-y-2 min-h-[100px]">
+                <div className="gap-y-2 min-h-[100px]">
                   {eventsByDay[index]?.map((event) => (
                     <div
                       key={event.id}

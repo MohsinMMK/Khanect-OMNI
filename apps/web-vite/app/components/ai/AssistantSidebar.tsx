@@ -52,7 +52,7 @@ export function AssistantSidebar() {
           </div>
           <div>
             <h3 className="text-sm font-semibold">Clinical Assistant</h3>
-            <p className="text-[10px] text-muted-foreground uppercase tracking-wider font-bold">
+            <p className="text-xs text-muted-foreground uppercase tracking-wider font-bold">
               Genkit AI
             </p>
           </div>
@@ -75,13 +75,13 @@ export function AssistantSidebar() {
       </div>
 
       {/* Message Area */}
-      <div ref={scrollRef} className="flex-1 overflow-y-auto p-4 space-y-2 scroll-smooth">
+      <div ref={scrollRef} className="flex-1 overflow-y-auto p-4 gap-y-2 scroll-smooth">
         {messages.length === 0 && !isStreaming && (
-          <div className="h-full flex flex-col items-center justify-center text-center p-6 space-y-4">
+          <div className="h-full flex flex-col items-center justify-center text-center p-6 gap-y-4">
             <div className="p-4 bg-muted rounded-full">
               <Robot size={32} className="text-muted-foreground" />
             </div>
-            <div className="space-y-1">
+            <div className="gap-y-1">
               <p className="text-sm font-medium">How can I help you today?</p>
               <p className="text-xs text-muted-foreground">
                 I can help with patient records, scheduling, or clinical triage.
@@ -145,7 +145,7 @@ export function AssistantSidebar() {
             <PaperPlaneRight size={18} weight="fill" />
           </button>
         </form>
-        <p className="text-[10px] text-center text-muted-foreground mt-3">
+        <p className="text-xs text-center text-muted-foreground mt-3">
           AI may provide inaccurate info. Verify clinical decisions.
         </p>
       </div>

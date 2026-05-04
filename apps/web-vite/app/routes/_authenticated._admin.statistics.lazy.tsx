@@ -188,7 +188,7 @@ export function StatisticsPage() {
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
           <h1 className="text-lg font-semibold tracking-tight">Statistics & Reports</h1>
-          <Badge variant="secondary" className="h-5 text-[10px]">
+          <Badge variant="secondary" className="h-5 text-xs">
             Live
           </Badge>
         </div>
@@ -268,7 +268,7 @@ export function StatisticsPage() {
             </SelectGroup>
           </SelectContent>
         </Select>
-        <span className="hidden text-[10px] text-muted-foreground sm:inline">
+        <span className="hidden text-xs text-muted-foreground sm:inline">
           Updated{" "}
           {new Date(data.generatedAt).toLocaleString("en-IN", {
             dateStyle: "short",
@@ -302,7 +302,7 @@ export function StatisticsPage() {
                   <span className="text-xl font-semibold tracking-tight">{card.value}</span>
                 </div>
               </div>
-              <p className="mt-0.5 text-[10px] text-muted-foreground pl-5.5">{card.detail}</p>
+              <p className="mt-0.5 text-xs text-muted-foreground pl-5.5">{card.detail}</p>
             </div>
           );
         })}

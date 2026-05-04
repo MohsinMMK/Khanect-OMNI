@@ -46,7 +46,7 @@ export function MedicalRecordTab({ patient }: MedicalRecordTabProps) {
   ];
 
   return (
-    <div className="space-y-6">
+    <div className="gap-y-6">
       {/* Service Type Toggle */}
       <div className="flex items-center gap-4">
         <span className="text-sm font-medium">Service</span>
@@ -93,7 +93,7 @@ export function MedicalRecordTab({ patient }: MedicalRecordTabProps) {
           <CardHeader className="pb-3">
             <CardTitle className="text-base font-semibold">Treatment History</CardTitle>
           </CardHeader>
-          <CardContent className="space-y-4">
+          <CardContent className="gap-y-4">
             {treatments.map((treatment) => (
               <div key={treatment.id} className="flex gap-4 pb-4 border-b last:border-0 last:pb-0">
                 {/* Date Block */}
@@ -109,7 +109,7 @@ export function MedicalRecordTab({ patient }: MedicalRecordTabProps) {
                 </div>
 
                 {/* Treatment Details */}
-                <div className="flex-1 space-y-2">
+                <div className="flex-1 gap-y-2">
                   {/* Header Row */}
                   <div className="flex items-start justify-between">
                     <div className="flex items-center gap-3">
@@ -122,7 +122,7 @@ export function MedicalRecordTab({ patient }: MedicalRecordTabProps) {
                       className={
                         treatment.status === "done"
                           ? "bg-green-100 text-green-800 hover:bg-green-100 border-0"
-                          : "bg-amber-100 text-amber-800 hover:bg-amber-100 border-0"
+                          : "bg-warning-subtle text-warning hover:bg-warning-subtle border-0"
                       }
                     >
                       {treatment.status === "done" ? (

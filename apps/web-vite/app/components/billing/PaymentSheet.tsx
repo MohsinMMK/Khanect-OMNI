@@ -114,7 +114,7 @@ export function PaymentSheet({ invoice, isOpen, onClose, onPaymentComplete }: Pa
       <SheetContent className="w-full sm:max-w-md flex flex-col">
         {step === "details" && (
           <>
-            <SheetHeader className="space-y-4">
+            <SheetHeader className="gap-y-4">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <span className="text-sm text-muted-foreground">Bill ID</span>
@@ -131,9 +131,9 @@ export function PaymentSheet({ invoice, isOpen, onClose, onPaymentComplete }: Pa
               </div>
             </SheetHeader>
 
-            <div className="flex-1 space-y-6 py-6">
+            <div className="flex-1 gap-y-6 py-6">
               {/* Account Selector */}
-              <div className="space-y-2">
+              <div className="gap-y-2">
                 <label className="text-sm font-medium">Select Account</label>
                 <Select
                   value={selectedAccount}
@@ -164,7 +164,7 @@ export function PaymentSheet({ invoice, isOpen, onClose, onPaymentComplete }: Pa
               </div>
 
               {/* Line Items */}
-              <div className="space-y-3">
+              <div className="gap-y-3">
                 {invoice.items.map((item) => (
                   <div key={item.id} className="flex items-center justify-between py-2">
                     <div className="flex items-center gap-3">
@@ -185,7 +185,7 @@ export function PaymentSheet({ invoice, isOpen, onClose, onPaymentComplete }: Pa
               <Separator />
 
               {/* Summary */}
-              <div className="space-y-2">
+              <div className="gap-y-2">
                 <div className="flex justify-between text-sm">
                   <span className="text-muted-foreground">Subtotal</span>
                   <span>{formatAmount(invoice.subtotal)}</span>
@@ -204,7 +204,7 @@ export function PaymentSheet({ invoice, isOpen, onClose, onPaymentComplete }: Pa
               </div>
 
               {/* Note */}
-              <div className="space-y-2">
+              <div className="gap-y-2">
                 <label className="text-sm font-medium">Add Note (Optional)</label>
                 <Textarea
                   placeholder="Type a message..."
@@ -217,7 +217,7 @@ export function PaymentSheet({ invoice, isOpen, onClose, onPaymentComplete }: Pa
 
               {/* Security Note */}
               <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                <ShieldCheck className="size-4 text-emerald-500" />
+                <ShieldCheck className="size-4 text-success" />
                 <span>All your transactions are secure and fast.</span>
               </div>
             </div>
@@ -226,7 +226,7 @@ export function PaymentSheet({ invoice, isOpen, onClose, onPaymentComplete }: Pa
               <div className="text-sm font-medium text-muted-foreground mb-2">
                 SELECT A PAYMENT METHOD
               </div>
-              <div className="space-y-2 w-full">
+              <div className="gap-y-2 w-full">
                 {displayedMethods.map((method) => {
                   const Icon = method.icon;
                   return (
@@ -269,7 +269,7 @@ export function PaymentSheet({ invoice, isOpen, onClose, onPaymentComplete }: Pa
                 <SheetTitle>Select Payment Method</SheetTitle>
               </div>
             </SheetHeader>
-            <div className="flex-1 py-6 space-y-3">
+            <div className="flex-1 py-6 gap-y-3">
               {PAYMENT_METHODS.map((method) => {
                 const Icon = method.icon;
                 return (
@@ -301,13 +301,13 @@ export function PaymentSheet({ invoice, isOpen, onClose, onPaymentComplete }: Pa
                 <SheetTitle>Cash Payment</SheetTitle>
               </div>
             </SheetHeader>
-            <div className="flex-1 py-6 space-y-6">
+            <div className="flex-1 py-6 gap-y-6">
               <div className="flex justify-between items-center">
                 <span className="text-lg font-semibold">Total Payment</span>
                 <span className="text-2xl font-bold">{formatAmount(invoice.balance_due)}</span>
               </div>
 
-              <div className="space-y-2">
+              <div className="gap-y-2">
                 <label className="text-sm font-medium">Cash</label>
                 <div className="flex items-center gap-2">
                   <Money className="size-4 text-muted-foreground" />
@@ -315,7 +315,7 @@ export function PaymentSheet({ invoice, isOpen, onClose, onPaymentComplete }: Pa
                 </div>
               </div>
 
-              <div className="space-y-2">
+              <div className="gap-y-2">
                 <label className="text-sm font-medium">Input amount</label>
                 <div className="relative">
                   <span className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground">
@@ -359,11 +359,11 @@ export function PaymentSheet({ invoice, isOpen, onClose, onPaymentComplete }: Pa
 
         {step === "success" && (
           <div className="flex-1 flex flex-col items-center justify-center py-12 text-center">
-            <div className="w-20 h-20 rounded-full bg-emerald-100 flex items-center justify-center mb-6">
-              <Check className="size-10 text-emerald-600" />
+            <div className="w-20 h-20 rounded-full bg-success-subtle flex items-center justify-center mb-6">
+              <Check className="size-10 text-success" />
             </div>
             <h3 className="text-xl font-semibold mb-2">Payment successfully</h3>
-            <div className="space-y-1 mb-8">
+            <div className="gap-y-1 mb-8">
               <p className="text-sm text-muted-foreground">Amount</p>
               <p className="text-3xl font-bold">
                 {formatAmount(parseFloat(cashAmount) * 100 || invoice.balance_due)}
@@ -380,7 +380,7 @@ export function PaymentSheet({ invoice, isOpen, onClose, onPaymentComplete }: Pa
 
             <div className="w-full rounded-lg border bg-card p-4 mb-6">
               <h4 className="text-sm font-semibold mb-4">Payment Details</h4>
-              <div className="space-y-2 text-sm">
+              <div className="gap-y-2 text-sm">
                 {invoice.items.slice(0, 2).map((item) => (
                   <div key={item.id} className="flex justify-between">
                     <span className="text-muted-foreground">

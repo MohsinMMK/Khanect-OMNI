@@ -51,7 +51,7 @@ function ProviderPatientsPage() {
     <div className="flex flex-col gap-6 mt-6" data-testid="patients-list">
       {/* Header with Search */}
       <div className="flex flex-col gap-3 rounded-2xl border bg-card/90 p-4 shadow-sm md:flex-row md:items-end md:justify-between">
-        <div className="space-y-1">
+        <div className="gap-y-1">
           <p className="text-xs font-medium uppercase tracking-[0.2em] text-muted-foreground">
             Patients
           </p>

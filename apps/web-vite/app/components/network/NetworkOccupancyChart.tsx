@@ -38,7 +38,7 @@ export function NetworkOccupancyChart({ data }: NetworkOccupancyChartProps) {
             <div key={h.hospital_id} className="flex items-center gap-3">
               <div className="w-32 shrink-0">
                 <p className="text-xs font-medium truncate">{h.hospital_name}</p>
-                <p className="text-[10px] text-muted-foreground">
+                <p className="text-xs text-muted-foreground">
                   {h.occupied_beds}/{h.total_beds} beds
                 </p>
               </div>

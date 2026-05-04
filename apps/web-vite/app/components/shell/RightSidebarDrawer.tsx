@@ -123,7 +123,7 @@ export function RightSidebarDrawer() {
       <div
         className={cn(
           "fixed top-[4.5rem] bottom-4 right-4 z-40",
-          "w-[480px] overflow-hidden rounded-xl border bg-background shadow-2xl",
+          "w-[480px] overflow-hidden rounded-xl border bg-background",
           "transition-[opacity,transform,visibility] duration-200 ease-out will-change-transform",
           state.isOpen
             ? "right-4 visible opacity-100 translate-x-0"

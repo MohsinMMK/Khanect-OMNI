@@ -123,11 +123,11 @@ export function UploadDocumentDialog({ open, onOpenChange, patientId, runtime }:
             e.preventDefault();
             void form.handleSubmit();
           }}
-          className="space-y-3"
+          className="gap-y-3"
         >
           <form.Field name="name">
             {(f) => (
-              <div className="space-y-1">
+              <div className="gap-y-1">
                 <Label htmlFor="doc-name" className="text-xs">
                   Document name *
                 </Label>
@@ -143,7 +143,7 @@ export function UploadDocumentDialog({ open, onOpenChange, patientId, runtime }:
             )}
           </form.Field>
 
-          <div className="space-y-1">
+          <div className="gap-y-1">
             <Label htmlFor="doc-file" className="text-xs">
               File (optional)
             </Label>
@@ -164,7 +164,7 @@ export function UploadDocumentDialog({ open, onOpenChange, patientId, runtime }:
 
           <form.Field name="type">
             {(f) => (
-              <div className="space-y-1">
+              <div className="gap-y-1">
                 <Label htmlFor="doc-type" className="text-xs">
                   Type
                 </Label>
@@ -191,7 +191,7 @@ export function UploadDocumentDialog({ open, onOpenChange, patientId, runtime }:
           </form.Field>
           <form.Field name="notes">
             {(f) => (
-              <div className="space-y-1">
+              <div className="gap-y-1">
                 <Label htmlFor="doc-notes" className="text-xs">
                   Notes
                 </Label>

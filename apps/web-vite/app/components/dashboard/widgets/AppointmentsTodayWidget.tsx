@@ -7,7 +7,7 @@ import { createWebRuntime } from "../../../lib/data-layer/runtime";
 const webRuntime = createWebRuntime();
 
 const cardClassName =
-  "border-transparent ring-0 bg-background/80 shadow-[0_0_16px_rgba(15,23,42,0.05)] backdrop-blur-sm h-full";
+  "border-transparent ring-0 bg-background/80  backdrop-blur-sm h-full";
 
 export function AppointmentsTodayWidget() {
   const { data: stats } = useQuery({

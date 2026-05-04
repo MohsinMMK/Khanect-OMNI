@@ -141,7 +141,7 @@ export function PatientQuickActions({
           Quick actions
         </CardTitle>
       </CardHeader>
-      <CardContent className="px-4 pb-4 space-y-1.5">
+      <CardContent className="px-4 pb-4 gap-y-1.5">
         {actions.map(({ label, icon: Icon, key, shortcut, variant, disabled, title }) => (
           <Button
             key={key}
@@ -155,7 +155,7 @@ export function PatientQuickActions({
             <Icon className="size-4 shrink-0" />
             <span className="flex-1">{label}</span>
             {shortcut && (
-              <kbd className="pointer-events-none ml-auto inline-flex h-5 select-none items-center gap-1 rounded border bg-muted px-1.5 font-mono text-[10px] font-medium opacity-60">
+              <kbd className="pointer-events-none ml-auto inline-flex h-5 select-none items-center gap-1 rounded border bg-muted px-1.5 font-mono text-xs font-medium opacity-60">
                 {shortcut}
               </kbd>
             )}

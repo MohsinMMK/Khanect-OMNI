@@ -49,28 +49,28 @@ const ROLE_CONFIG: Record<
   provider: {
     icon: Stethoscope,
     label: "Healthcare Provider",
-    color: "text-emerald-600",
-    bg: "bg-emerald-50",
+    color: "text-success",
+    bg: "bg-success-subtle",
   },
   fulfillment: {
     icon: Package,
     label: "Fulfillment Staff",
-    color: "text-amber-600",
-    bg: "bg-amber-50",
+    color: "text-warning",
+    bg: "bg-warning-subtle",
   },
   facilities: {
     icon: Building,
     label: "Facilities Staff",
-    color: "text-blue-600",
-    bg: "bg-blue-50",
+    color: "text-info",
+    bg: "bg-info-subtle",
   },
-  super_admin: { icon: Shield, label: "Super Admin", color: "text-red-600", bg: "bg-red-50" },
+  super_admin: { icon: Shield, label: "Super Admin", color: "text-destructive", bg: "bg-destructive-subtle" },
 };
 
 const STATUS_CONFIG: Record<string, { dot: string; label: string }> = {
-  active: { dot: "bg-emerald-500", label: "Active" },
-  onboarding: { dot: "bg-blue-500", label: "Onboarding" },
-  terminated: { dot: "bg-red-500", label: "Terminated" },
+  active: { dot: "bg-data-teal", label: "Active" },
+  onboarding: { dot: "bg-data-sky", label: "Onboarding" },
+  terminated: { dot: "bg-destructive", label: "Terminated" },
 };
 
 const COUNTRY_FLAGS: Record<string, string> = {
@@ -145,7 +145,7 @@ export function StaffViewSheet({
             <div className="flex items-center gap-3 mt-3">
               <Badge
                 variant="secondary"
-                className={`gap-1.5 ${roleConfig.bg} ${roleConfig.color} border-0 font-medium uppercase text-[10px] tracking-wide`}
+                className={`gap-1.5 ${roleConfig.bg} ${roleConfig.color} border-0 font-medium uppercase text-xs tracking-wide`}
               >
                 <RoleIcon />
                 {roleConfig.label}

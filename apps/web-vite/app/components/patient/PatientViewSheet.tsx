@@ -40,10 +40,10 @@ const GENDER_LABELS: Record<string, string> = {
 };
 
 const BLOOD_GROUP_COLORS: Record<string, string> = {
-  "A+": "text-red-600 bg-red-50",
-  "A-": "text-red-700 bg-red-100",
-  "B+": "text-blue-600 bg-blue-50",
-  "B-": "text-blue-700 bg-blue-100",
+  "A+": "text-destructive bg-destructive-subtle",
+  "A-": "text-destructive bg-destructive-subtle",
+  "B+": "text-info bg-info-subtle",
+  "B-": "text-info bg-info-subtle",
   "AB+": "text-purple-600 bg-purple-50",
   "AB-": "text-purple-700 bg-purple-100",
   "O+": "text-green-600 bg-green-50",
@@ -128,7 +128,7 @@ export function PatientViewSheet({
             <div className="flex items-center gap-3 mt-3">
               <Badge
                 variant="secondary"
-                className={`gap-1.5 ${bloodGroupStyle} border-0 font-medium uppercase text-[10px] tracking-wide`}
+                className={`gap-1.5 ${bloodGroupStyle} border-0 font-medium uppercase text-xs tracking-wide`}
               >
                 <Drop />
                 {bloodGroup}
@@ -238,7 +238,7 @@ export function PatientViewSheet({
               </CardHeader>
               <CardContent>
                 <div className="flex items-center gap-3">
-                  <div className="flex items-center justify-center size-10 rounded-lg bg-emerald-50 text-emerald-600">
+                  <div className="flex items-center justify-center size-10 rounded-lg bg-success-subtle text-success">
                     <Heart weight="fill" />
                   </div>
                   <div>

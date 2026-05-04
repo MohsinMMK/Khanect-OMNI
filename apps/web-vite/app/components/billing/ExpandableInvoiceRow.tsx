@@ -84,7 +84,7 @@ function getPaymentStatus(invoice: Invoice): {
     return {
       label: "FULLY PAID",
       variant: "default",
-      className: "bg-emerald-100 text-emerald-800 hover:bg-emerald-100",
+      className: "bg-success-subtle text-success hover:bg-success-subtle",
     };
   }
   return {
@@ -129,7 +129,7 @@ export function ExpandableInvoiceRow({
               {isNew && (
                 <Badge
                   variant="outline"
-                  className="text-xs bg-blue-50 text-blue-700 border-blue-200"
+                  className="text-xs bg-info-subtle text-info border-info/20"
                 >
                   NEW
                 </Badge>
@@ -230,7 +230,7 @@ export function ExpandableInvoiceRow({
                   {invoice.discount_amount > 0 && (
                     <div className="flex justify-between text-sm mt-1">
                       <span className="text-muted-foreground">Discount</span>
-                      <span className="text-emerald-600">
+                      <span className="text-success">
                         -{formatAmount(invoice.discount_amount)}
                       </span>
                     </div>
@@ -244,7 +244,7 @@ export function ExpandableInvoiceRow({
                     <>
                       <div className="flex justify-between text-sm mt-1">
                         <span className="text-muted-foreground">Amount Paid</span>
-                        <span className="text-emerald-600">
+                        <span className="text-success">
                           {formatAmount(invoice.amount_paid)}
                         </span>
                       </div>

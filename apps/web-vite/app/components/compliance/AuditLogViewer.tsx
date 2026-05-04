@@ -68,15 +68,15 @@ export function AuditLogViewer({ runtime }: AuditLogViewerProps) {
                     <span className="text-xs font-medium">
                       {EVENT_LABELS[entry.event_type] ?? entry.event_type}
                     </span>
-                    <Badge variant="outline" className="text-[10px]">
+                    <Badge variant="outline" className="text-xs">
                       {entry.action}
                     </Badge>
                   </div>
-                  <p className="text-[10px] text-muted-foreground">
+                  <p className="text-xs text-muted-foreground">
                     {entry.resource_type}
                     {entry.resource_id && ` · ${entry.resource_id.slice(0, 8)}...`}
                   </p>
-                  <p className="text-[10px] text-muted-foreground">
+                  <p className="text-xs text-muted-foreground">
                     {new Date(entry.created_at).toLocaleString("en-IN")}
                     {entry.ip_address && ` · ${entry.ip_address}`}
                   </p>

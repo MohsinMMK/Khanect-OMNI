@@ -34,6 +34,14 @@ describe("phase 30 platform table wave", () => {
     expect(usersTable).toContain("md:hidden");
     expect(hospitalDetailRoute).toContain("ensureQueryData");
     expect(hospitalDetailLazy).toContain("PlatformHospitalUsersTable");
+    expect(hospitalDetailLazy).toContain("updatePlatformHospitalServerFn");
+    expect(hospitalDetailLazy).toContain("toggleHospitalStatusServerFn");
+    expect(hospitalDetailLazy).toContain("createPlatformHospitalUserServerFn");
+    expect(hospitalDetailLazy).toContain("handleToggleStatus");
+    expect(hospitalDetailLazy).toContain("handleSaveEdit");
+    expect(hospitalDetailLazy).toContain("handleAddUser");
+    expect(hospitalDetailLazy).toContain("Send Invite");
+    expect(hospitalDetailLazy).toContain("Sheet");
     expect(hospitalUsersTable).toContain("TableHead");
   });
 });

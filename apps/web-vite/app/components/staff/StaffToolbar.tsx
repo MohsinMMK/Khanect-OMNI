@@ -10,6 +10,7 @@ interface StaffToolbarProps {
   onSearchChange: (value: string) => void;
   onFilter?: () => void;
   onAdd?: () => void;
+  activeFilterCount?: number;
 }
 
 export function StaffToolbar({
@@ -19,6 +20,7 @@ export function StaffToolbar({
   onSearchChange,
   onFilter,
   onAdd,
+  activeFilterCount = 0,
 }: StaffToolbarProps) {
   return (
     <div className="flex items-center gap-3">
@@ -38,13 +40,24 @@ export function StaffToolbar({
       <ViewToggle value={viewMode} onChange={onViewChange} />
 
       {/* Filter */}
-      <Button variant="outline" size="sm" onClick={onFilter} className="gap-2 h-10">
+      <Button
+        variant={activeFilterCount > 0 ? "default" : "outline"}
+        size="sm"
+        onClick={onFilter}
+        className="gap-2 h-10"
+        data-testid="staff-filter-btn"
+      >
         <Faders data-icon="inline-start" />
         Filter
+        {activeFilterCount > 0 && (
+          <span className="inline-flex items-center justify-center rounded-full bg-primary-foreground text-primary text-xs font-medium size-5">
+            {activeFilterCount}
+          </span>
+        )}
       </Button>
 
       {/* Add Staff */}
-      <Button size="sm" onClick={onAdd} className="gap-2 h-10 bg-purple-600 hover:bg-purple-700">
+      <Button size="sm" onClick={onAdd} className="gap-2 h-10">
         <Plus data-icon="inline-start" />
         Add Staff
       </Button>

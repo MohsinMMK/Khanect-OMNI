@@ -36,76 +36,76 @@ type SourceOption = "all" | "inpatient" | "outpatient" | "emergency";
 // Mock department breakdown data
 const DEPARTMENT_BREAKDOWN: Record<string, { name: string; value: number; color: string }[]> = {
   Jan: [
-    { name: "General Medicine", value: 32, color: "bg-emerald-500" },
-    { name: "Emergency", value: 28, color: "bg-rose-500" },
-    { name: "Surgery", value: 15, color: "bg-blue-500" },
-    { name: "Pediatrics", value: 10, color: "bg-amber-500" },
+    { name: "General Medicine", value: 32, color: "bg-data-teal" },
+    { name: "Emergency", value: 28, color: "bg-data-rose" },
+    { name: "Surgery", value: 15, color: "bg-data-sky" },
+    { name: "Pediatrics", value: 10, color: "bg-warning" },
   ],
   Feb: [
-    { name: "General Medicine", value: 35, color: "bg-emerald-500" },
-    { name: "Emergency", value: 30, color: "bg-rose-500" },
-    { name: "Surgery", value: 18, color: "bg-blue-500" },
-    { name: "Pediatrics", value: 9, color: "bg-amber-500" },
+    { name: "General Medicine", value: 35, color: "bg-data-teal" },
+    { name: "Emergency", value: 30, color: "bg-data-rose" },
+    { name: "Surgery", value: 18, color: "bg-data-sky" },
+    { name: "Pediatrics", value: 9, color: "bg-warning" },
   ],
   Mar: [
-    { name: "General Medicine", value: 28, color: "bg-emerald-500" },
-    { name: "Emergency", value: 25, color: "bg-rose-500" },
-    { name: "Surgery", value: 14, color: "bg-blue-500" },
-    { name: "Pediatrics", value: 11, color: "bg-amber-500" },
+    { name: "General Medicine", value: 28, color: "bg-data-teal" },
+    { name: "Emergency", value: 25, color: "bg-data-rose" },
+    { name: "Surgery", value: 14, color: "bg-data-sky" },
+    { name: "Pediatrics", value: 11, color: "bg-warning" },
   ],
   Apr: [
-    { name: "General Medicine", value: 38, color: "bg-emerald-500" },
-    { name: "Emergency", value: 32, color: "bg-rose-500" },
-    { name: "Surgery", value: 20, color: "bg-blue-500" },
-    { name: "Pediatrics", value: 15, color: "bg-amber-500" },
+    { name: "General Medicine", value: 38, color: "bg-data-teal" },
+    { name: "Emergency", value: 32, color: "bg-data-rose" },
+    { name: "Surgery", value: 20, color: "bg-data-sky" },
+    { name: "Pediatrics", value: 15, color: "bg-warning" },
   ],
   May: [
-    { name: "General Medicine", value: 42, color: "bg-emerald-500" },
-    { name: "Emergency", value: 35, color: "bg-rose-500" },
-    { name: "Surgery", value: 22, color: "bg-blue-500" },
-    { name: "Pediatrics", value: 19, color: "bg-amber-500" },
+    { name: "General Medicine", value: 42, color: "bg-data-teal" },
+    { name: "Emergency", value: 35, color: "bg-data-rose" },
+    { name: "Surgery", value: 22, color: "bg-data-sky" },
+    { name: "Pediatrics", value: 19, color: "bg-warning" },
   ],
   Jun: [
-    { name: "General Medicine", value: 45, color: "bg-emerald-500" },
-    { name: "Emergency", value: 38, color: "bg-rose-500" },
-    { name: "Surgery", value: 24, color: "bg-blue-500" },
-    { name: "Pediatrics", value: 18, color: "bg-amber-500" },
+    { name: "General Medicine", value: 45, color: "bg-data-teal" },
+    { name: "Emergency", value: 38, color: "bg-data-rose" },
+    { name: "Surgery", value: 24, color: "bg-data-sky" },
+    { name: "Pediatrics", value: 18, color: "bg-warning" },
   ],
   Jul: [
-    { name: "General Medicine", value: 48, color: "bg-emerald-500" },
-    { name: "Emergency", value: 40, color: "bg-rose-500" },
-    { name: "Surgery", value: 26, color: "bg-blue-500" },
-    { name: "Pediatrics", value: 20, color: "bg-amber-500" },
+    { name: "General Medicine", value: 48, color: "bg-data-teal" },
+    { name: "Emergency", value: 40, color: "bg-data-rose" },
+    { name: "Surgery", value: 26, color: "bg-data-sky" },
+    { name: "Pediatrics", value: 20, color: "bg-warning" },
   ],
   Aug: [
-    { name: "General Medicine", value: 46, color: "bg-emerald-500" },
-    { name: "Emergency", value: 36, color: "bg-rose-500" },
-    { name: "Surgery", value: 25, color: "bg-blue-500" },
-    { name: "Pediatrics", value: 21, color: "bg-amber-500" },
+    { name: "General Medicine", value: 46, color: "bg-data-teal" },
+    { name: "Emergency", value: 36, color: "bg-data-rose" },
+    { name: "Surgery", value: 25, color: "bg-data-sky" },
+    { name: "Pediatrics", value: 21, color: "bg-warning" },
   ],
   Sep: [
-    { name: "General Medicine", value: 40, color: "bg-emerald-500" },
-    { name: "Emergency", value: 33, color: "bg-rose-500" },
-    { name: "Surgery", value: 21, color: "bg-blue-500" },
-    { name: "Pediatrics", value: 16, color: "bg-amber-500" },
+    { name: "General Medicine", value: 40, color: "bg-data-teal" },
+    { name: "Emergency", value: 33, color: "bg-data-rose" },
+    { name: "Surgery", value: 21, color: "bg-data-sky" },
+    { name: "Pediatrics", value: 16, color: "bg-warning" },
   ],
   Oct: [
-    { name: "General Medicine", value: 34, color: "bg-emerald-500" },
-    { name: "Emergency", value: 29, color: "bg-rose-500" },
-    { name: "Surgery", value: 18, color: "bg-blue-500" },
-    { name: "Pediatrics", value: 14, color: "bg-amber-500" },
+    { name: "General Medicine", value: 34, color: "bg-data-teal" },
+    { name: "Emergency", value: 29, color: "bg-data-rose" },
+    { name: "Surgery", value: 18, color: "bg-data-sky" },
+    { name: "Pediatrics", value: 14, color: "bg-warning" },
   ],
   Nov: [
-    { name: "General Medicine", value: 31, color: "bg-emerald-500" },
-    { name: "Emergency", value: 26, color: "bg-rose-500" },
-    { name: "Surgery", value: 16, color: "bg-blue-500" },
-    { name: "Pediatrics", value: 15, color: "bg-amber-500" },
+    { name: "General Medicine", value: 31, color: "bg-data-teal" },
+    { name: "Emergency", value: 26, color: "bg-data-rose" },
+    { name: "Surgery", value: 16, color: "bg-data-sky" },
+    { name: "Pediatrics", value: 15, color: "bg-warning" },
   ],
   Dec: [
-    { name: "General Medicine", value: 36, color: "bg-emerald-500" },
-    { name: "Emergency", value: 30, color: "bg-rose-500" },
-    { name: "Surgery", value: 19, color: "bg-blue-500" },
-    { name: "Pediatrics", value: 17, color: "bg-amber-500" },
+    { name: "General Medicine", value: 36, color: "bg-data-teal" },
+    { name: "Emergency", value: 30, color: "bg-data-rose" },
+    { name: "Surgery", value: 19, color: "bg-data-sky" },
+    { name: "Pediatrics", value: 17, color: "bg-warning" },
   ],
 };
 
@@ -228,9 +228,9 @@ function ValuePillLabel(props: any) {
       <text
         x={pillX + pillWidth / 2}
         y={pillY + pillHeight / 2 + fontSize / 3}
-        fill="#111827"
+        fill="var(--foreground)"
         fontSize={fontSize}
-        fontWeight="700"
+        fontWeight="400"
         textAnchor="middle"
       >
         {label}
@@ -258,9 +258,9 @@ function MonthDetailSheet({ month, totalValue, onClose }: MonthDetailSheetProps)
         showCloseButton={true}
       >
         <div className="flex flex-col h-full">
-          <SheetHeader className="space-y-4 px-6 pt-6 pb-4 shrink-0">
+          <SheetHeader className="gap-y-4 px-6 pt-6 pb-4 shrink-0">
             <div className="flex items-center justify-between gap-4">
-              <div className="space-y-1">
+              <div className="gap-y-1">
                 <SheetTitle className="text-xl font-semibold">{month} 2024</SheetTitle>
                 <p className="text-sm text-muted-foreground">Monthly Admission Overview</p>
               </div>
@@ -274,14 +274,14 @@ function MonthDetailSheet({ month, totalValue, onClose }: MonthDetailSheetProps)
 
           <Separator className="shrink-0" />
 
-          <div className="flex-1 overflow-y-auto py-6 px-6 pb-8 space-y-8">
+          <div className="flex-1 overflow-y-auto py-6 px-6 pb-8 gap-y-8">
             {/* Department Breakdown */}
-            <div className="space-y-5">
+            <div className="gap-y-5">
               <div className="flex items-center justify-between">
                 <h3 className="text-sm font-semibold">Department Distribution</h3>
                 <span className="text-xs text-muted-foreground">Admissions</span>
               </div>
-              <div className="space-y-4">
+              <div className="gap-y-4">
                 {departmentData.map((dept) => (
                   <div key={dept.name} className="group">
                     <div className="flex items-center justify-between mb-2">
@@ -315,12 +315,12 @@ function MonthDetailSheet({ month, totalValue, onClose }: MonthDetailSheetProps)
             <Separator />
 
             {/* Top Diagnoses */}
-            <div className="space-y-5">
+            <div className="gap-y-5">
               <div className="flex items-center justify-between">
                 <h3 className="text-sm font-semibold">Top Primary Diagnoses</h3>
                 <span className="text-xs text-muted-foreground">Cases</span>
               </div>
-              <div className="space-y-3">
+              <div className="gap-y-3">
                 {diagnoses.map((diagnosis, index) => (
                   <div
                     key={diagnosis.name}
@@ -404,9 +404,9 @@ export function InpatientOverviewCard({ data }: InpatientOverviewCardProps) {
 
   return (
     <>
-      <Card className="h-full overflow-hidden border-transparent ring-0 bg-background/80 shadow-[0_0_16px_rgba(15,23,42,0.05)] backdrop-blur-sm">
+      <Card className="h-full overflow-hidden border-transparent ring-0 bg-background/80  backdrop-blur-sm">
         <CardHeader className="shrink-0 flex flex-col gap-2.5 pb-4 sm:flex-row sm:items-start sm:justify-between">
-          <div className="space-y-1.5">
+          <div className="gap-y-1.5">
             <CardTitle className="text-lg font-semibold">Inpatient Trend</CardTitle>
           </div>
           <div className="flex flex-wrap items-center gap-2">
@@ -489,7 +489,7 @@ export function InpatientOverviewCard({ data }: InpatientOverviewCardProps) {
                         className={cn(
                           "transition-all duration-200 cursor-pointer opacity-95 hover:opacity-100 hover:stroke-[2px]",
                           index === 2 && "opacity-100",
-                          "hover:[filter:drop-shadow(0_4px_12px_rgba(0,0,0,0.15))]",
+                          "hover:[filter:none]",
                         )}
                         onClick={() => setSelectedMonth(entry.month)}
                         role="button"

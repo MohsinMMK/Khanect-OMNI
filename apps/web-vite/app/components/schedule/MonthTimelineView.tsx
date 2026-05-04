@@ -79,7 +79,7 @@ export function MonthTimelineView({
                     "inline-flex size-7 items-center justify-center rounded-full font-heading text-xs font-semibold tabular-nums transition-all",
                     !inMonth && "text-muted-foreground/60",
                     inMonth && !isToday && "text-foreground hover:bg-muted",
-                    isToday && "bg-primary text-primary-foreground shadow-md shadow-primary/30",
+                    isToday && "bg-primary text-primary-foreground",
                   )}
                 >
                   {day.getDate()}

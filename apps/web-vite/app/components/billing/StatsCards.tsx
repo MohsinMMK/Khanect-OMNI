@@ -45,7 +45,7 @@ function StatCard({
               variant={isPositive ? "default" : "destructive"}
               className={cn(
                 "text-xs font-medium",
-                isPositive && "bg-emerald-100 text-emerald-800 hover:bg-emerald-100",
+                isPositive && "bg-success-subtle text-success hover:bg-success-subtle",
               )}
             >
               <ChangeIcon className="size-3 mr-1" />
@@ -80,7 +80,7 @@ export function StatsCards({
         amount={profit}
         change={profitChange}
         icon={Coins}
-        iconClassName="bg-emerald-100 text-emerald-700"
+        iconClassName="bg-success-subtle text-success"
       />
     </div>
   );

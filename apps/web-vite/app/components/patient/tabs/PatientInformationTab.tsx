@@ -37,7 +37,7 @@ export function PatientInformationTab({ patient }: PatientInformationTabProps) {
   const habits = oralHabits || defaultHabits;
 
   return (
-    <div className="space-y-6">
+    <div className="gap-y-6">
       {/* Yes/No Questions Row */}
       <div className="grid grid-cols-3 gap-4">
         <Card>
@@ -132,7 +132,7 @@ export function PatientInformationTab({ patient }: PatientInformationTabProps) {
                     )}
                   </div>
                   <div className="flex items-center gap-2">
-                    <Image className="size-4 text-blue-500" />
+                    <Image className="size-4 text-data-sky" />
                     <span className="text-sm font-medium truncate">{attachment.filename}</span>
                   </div>
                   <Button variant="link" size="sm" className="h-auto p-0 text-xs">
@@ -153,7 +153,7 @@ export function PatientInformationTab({ patient }: PatientInformationTabProps) {
                     </div>
                   </div>
                   <div className="flex items-center gap-2">
-                    <Image className="size-4 text-blue-500" />
+                    <Image className="size-4 text-data-sky" />
                     <span className="text-sm font-medium">Med_Pic_2134.jpg</span>
                   </div>
                   <Button variant="link" size="sm" className="h-auto p-0 text-xs">
@@ -175,7 +175,7 @@ export function PatientInformationTab({ patient }: PatientInformationTabProps) {
               Contact Information
             </CardTitle>
           </CardHeader>
-          <CardContent className="space-y-3">
+          <CardContent className="gap-y-3">
             <div>
               <p className="text-sm text-muted-foreground">Phone</p>
               <p className="font-medium">{patient.phone || "—"}</p>
@@ -197,7 +197,7 @@ export function PatientInformationTab({ patient }: PatientInformationTabProps) {
               Medical Information
             </CardTitle>
           </CardHeader>
-          <CardContent className="space-y-3">
+          <CardContent className="gap-y-3">
             <div>
               <p className="text-sm text-muted-foreground">Date of Birth</p>
               <p className="font-medium">

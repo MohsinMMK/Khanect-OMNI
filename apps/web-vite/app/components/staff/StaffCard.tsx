@@ -38,10 +38,10 @@ const ROLE_CONFIG: Record<
   { icon: React.ComponentType<{ className?: string }>; color: string; bg: string }
 > = {
   admin: { icon: Shield, color: "text-purple-600", bg: "bg-purple-50" },
-  provider: { icon: Stethoscope, color: "text-emerald-600", bg: "bg-emerald-50" },
-  fulfillment: { icon: Package, color: "text-amber-600", bg: "bg-amber-50" },
-  facilities: { icon: Building, color: "text-blue-600", bg: "bg-blue-50" },
-  super_admin: { icon: Shield, color: "text-red-600", bg: "bg-red-50" },
+  provider: { icon: Stethoscope, color: "text-success", bg: "bg-success-subtle" },
+  fulfillment: { icon: Package, color: "text-warning", bg: "bg-warning-subtle" },
+  facilities: { icon: Building, color: "text-info", bg: "bg-info-subtle" },
+  super_admin: { icon: Shield, color: "text-destructive", bg: "bg-destructive-subtle" },
 };
 
 export function StaffCard({ staff, onEdit, onDelete, onEmail, onView }: StaffCardProps) {
@@ -59,7 +59,7 @@ export function StaffCard({ staff, onEdit, onDelete, onEmail, onView }: StaffCar
 
   return (
     <Card
-      className="group relative overflow-hidden transition-all duration-200 hover:shadow-md cursor-pointer"
+      className="group relative overflow-hidden transition-all duration-200  cursor-pointer"
       onClick={() => onView?.(staff)}
     >
       <CardContent className="p-5">
@@ -95,7 +95,7 @@ export function StaffCard({ staff, onEdit, onDelete, onEmail, onView }: StaffCar
                 Edit
               </DropdownMenuItem>
               <DropdownMenuItem
-                className="text-red-600 focus:text-red-600"
+                className="text-destructive focus:text-destructive"
                 onClick={(e) => {
                   e.stopPropagation();
                   onDelete?.(staff);
@@ -117,7 +117,7 @@ export function StaffCard({ staff, onEdit, onDelete, onEmail, onView }: StaffCar
               </AvatarFallback>
             </Avatar>
             {staff.role_override && (
-              <div className="absolute -bottom-1 -right-1 rounded-full bg-amber-500 p-1">
+              <div className="absolute -bottom-1 -right-1 rounded-full bg-warning p-1">
                 <Clock className="size-3 text-white" />
               </div>
             )}
@@ -129,7 +129,7 @@ export function StaffCard({ staff, onEdit, onDelete, onEmail, onView }: StaffCar
           {/* Role Badge */}
           <Badge
             variant="secondary"
-            className={`mt-3 gap-1.5 ${roleConfig.bg} ${roleConfig.color} border-0 font-medium uppercase text-[10px] tracking-wide`}
+            className={`mt-3 gap-1.5 ${roleConfig.bg} ${roleConfig.color} border-0 font-medium uppercase text-xs tracking-wide`}
           >
             <RoleIcon className="size-3" />
             {staff.role.replace(/_/g, " ")}
@@ -137,7 +137,7 @@ export function StaffCard({ staff, onEdit, onDelete, onEmail, onView }: StaffCar
         </div>
 
         {/* Activity Bar */}
-        <div className="mt-4 space-y-2">
+        <div className="mt-4 gap-y-2">
           <div className="flex items-center justify-between text-xs">
             <div className="flex items-center gap-1.5 text-muted-foreground">
               <CheckCircle className="size-3" />
@@ -157,7 +157,7 @@ export function StaffCard({ staff, onEdit, onDelete, onEmail, onView }: StaffCar
         <div className="mt-4 flex items-center justify-between border-t pt-3 text-xs text-muted-foreground">
           <span>ID: {staff.id.slice(-6).toUpperCase()}</span>
           {staff.role_override && (
-            <span className="flex items-center gap-1 text-amber-600">
+            <span className="flex items-center gap-1 text-warning">
               <Clock className="size-3" />
               Override
             </span>

@@ -20,20 +20,20 @@ const PURPOSE_LABELS: Record<string, string> = {
 function StatusBadge({ status }: { status: string }) {
   switch (status) {
     case "granted":
-      return <Badge className="bg-success/10 text-success text-[10px]">Granted</Badge>;
+      return <Badge className="bg-success/10 text-success text-xs">Granted</Badge>;
     case "revoked":
-      return <Badge className="bg-destructive/10 text-destructive text-[10px]">Revoked</Badge>;
+      return <Badge className="bg-destructive/10 text-destructive text-xs">Revoked</Badge>;
     case "expired":
       return (
-        <Badge variant="outline" className="text-[10px]">
+        <Badge variant="outline" className="text-xs">
           Expired
         </Badge>
       );
     case "pending":
-      return <Badge className="bg-warning/10 text-warning text-[10px]">Pending</Badge>;
+      return <Badge className="bg-warning/10 text-warning text-xs">Pending</Badge>;
     default:
       return (
-        <Badge variant="outline" className="text-[10px]">
+        <Badge variant="outline" className="text-xs">
           {status}
         </Badge>
       );
@@ -90,7 +90,7 @@ export function ConsentManager({ runtime, patientId }: ConsentManagerProps) {
                     </span>
                     <StatusBadge status={consent.status} />
                   </div>
-                  <p className="text-[10px] text-muted-foreground">
+                  <p className="text-xs text-muted-foreground">
                     Version {consent.version}
                     {consent.granted_at &&
                       ` · Granted ${new Date(consent.granted_at).toLocaleDateString("en-IN")}`}

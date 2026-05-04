@@ -82,7 +82,7 @@ export function WeekTimelineView({
                 className={cn(
                   "inline-flex size-9 items-center justify-center rounded-full font-heading text-base font-semibold tabular-nums transition-all",
                   isToday
-                    ? "bg-primary text-primary-foreground shadow-md shadow-primary/30"
+                    ? "bg-primary text-primary-foreground"
                     : "text-foreground group-hover:bg-muted",
                 )}
               >
@@ -168,7 +168,7 @@ export function WeekTimelineView({
                     onClick={() => onSelectEvent(item.event)}
                     className={cn(
                       "group absolute z-10 overflow-hidden rounded-md ring-1 px-1.5 py-1 text-left transition-all duration-150",
-                      "hover:z-20 hover:shadow-md focus-visible:z-20 focus-visible:outline-none focus-visible:ring-2",
+                      "hover:z-20  focus-visible:z-20 focus-visible:outline-none focus-visible:ring-2",
                       meta.card,
                       isSelected && "ring-2",
                     )}

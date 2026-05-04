@@ -94,14 +94,14 @@ export function BedBoardPage() {
         <StatTile
           label="Available"
           count={stats.available}
-          icon={<CheckCircle className="size-4 text-emerald-500" />}
-          valueClass="text-emerald-500"
+          icon={<CheckCircle className="size-4 text-success" />}
+          valueClass="text-success"
         />
         <StatTile
           label="Cleaning"
           count={stats.cleaning}
-          icon={<Sparkle className="size-4 text-amber-500" />}
-          valueClass="text-amber-500"
+          icon={<Sparkle className="size-4 text-warning" />}
+          valueClass="text-warning"
         />
       </div>
 

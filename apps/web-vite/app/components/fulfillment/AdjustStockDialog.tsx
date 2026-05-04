@@ -65,15 +65,15 @@ export function AdjustStockDialog({ open, onOpenChange, item, runtime, onSuccess
             e.preventDefault();
             void form.handleSubmit();
           }}
-          className="space-y-4"
+          className="gap-y-4"
         >
-          <div className="space-y-1">
+          <div className="gap-y-1">
             <Label className="text-xs">Current quantity</Label>
             <Input type="number" value={item?.quantity ?? 0} disabled />
           </div>
           <form.Field name="newQuantity">
             {(f) => (
-              <div className="space-y-1">
+              <div className="gap-y-1">
                 <Label htmlFor="adjust-qty" className="text-xs">
                   New quantity
                 </Label>
@@ -89,7 +89,7 @@ export function AdjustStockDialog({ open, onOpenChange, item, runtime, onSuccess
           </form.Field>
           <form.Field name="reason">
             {(f) => (
-              <div className="space-y-1">
+              <div className="gap-y-1">
                 <Label htmlFor="adjust-reason" className="text-xs">
                   Reason
                 </Label>
@@ -108,7 +108,7 @@ export function AdjustStockDialog({ open, onOpenChange, item, runtime, onSuccess
           </form.Field>
           <form.Field name="notes">
             {(f) => (
-              <div className="space-y-1">
+              <div className="gap-y-1">
                 <Label htmlFor="adjust-notes" className="text-xs">
                   Notes
                 </Label>

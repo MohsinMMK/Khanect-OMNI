@@ -51,11 +51,11 @@ function ConsentPage() {
       {/* Consent Details Placeholder */}
       {consentState === "pending" && (
         <>
-          <div className="space-y-3">
+          <div className="gap-y-3">
             <h3 className="text-sm font-medium text-foreground">Request Details</h3>
-            <div className="space-y-2 text-sm text-muted-foreground">
+            <div className="gap-y-2 text-sm text-muted-foreground">
               <p>A healthcare provider is requesting access to your health records.</p>
-              <ul className="list-disc list-inside space-y-1 ml-1">
+              <ul className="list-disc list-inside gap-y-1 ml-1">
                 <li>Access type: View and download</li>
                 <li>Data categories: prescriptions, lab reports, discharge summaries</li>
                 <li>Valid until: 30 days from approval</li>

@@ -54,22 +54,22 @@ const ROLE_CONFIG: Record<
   provider: {
     icon: Stethoscope,
     label: "Healthcare Provider",
-    color: "text-emerald-600",
-    bg: "bg-emerald-50",
+    color: "text-success",
+    bg: "bg-success-subtle",
   },
   fulfillment: {
     icon: Package,
     label: "Fulfillment Staff",
-    color: "text-amber-600",
-    bg: "bg-amber-50",
+    color: "text-warning",
+    bg: "bg-warning-subtle",
   },
   facilities: {
     icon: Building,
     label: "Facilities Staff",
-    color: "text-blue-600",
-    bg: "bg-blue-50",
+    color: "text-info",
+    bg: "bg-info-subtle",
   },
-  super_admin: { icon: Shield, label: "Super Admin", color: "text-red-600", bg: "bg-red-50" },
+  super_admin: { icon: Shield, label: "Super Admin", color: "text-destructive", bg: "bg-destructive-subtle" },
 };
 
 const EMPTY_STAFF: StaffMemberWithUI = {
@@ -174,7 +174,7 @@ export function StaffEditSheet({
               <p className="font-semibold text-lg truncate">{fullName}</p>
               <Badge
                 variant="secondary"
-                className={`mt-1 gap-1.5 ${roleConfig.bg} ${roleConfig.color} border-0 font-medium uppercase text-[10px]`}
+                className={`mt-1 gap-1.5 ${roleConfig.bg} ${roleConfig.color} border-0 font-medium uppercase text-xs`}
               >
                 <RoleIcon />
                 {roleConfig.label}

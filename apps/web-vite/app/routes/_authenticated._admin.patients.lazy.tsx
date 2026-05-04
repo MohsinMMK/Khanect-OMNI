@@ -16,17 +16,22 @@ import {
   PatientToolbar,
   PatientDataTable,
   PatientGrid,
+  PatientFilterSheet,
   type PatientStatus,
   type PatientWithUI,
+  type PatientFilters,
 } from "../components/patient";
 import type { ViewMode } from "../components/staff/ViewToggle";
-import { useState, useMemo } from "react";
+import { Badge } from "@khanect/ui";
+import { X } from "@/components/icons/phosphor";
+import { useState, useMemo, useCallback } from "react";
 import { adminPatientsListQuery } from "../lib/admin-table-queries";
 import {
   createPatientServerFn,
   updatePatientServerFn,
   deletePatientServerFn,
 } from "../lib/server-fns/patients";
+import { countActiveFilters } from "../components/patient/PatientFilterSheet";
 
 const STATUSES: PatientStatus[] = ["active", "admitted", "discharged", "critical"];
 
@@ -50,6 +55,27 @@ function enhancePatientData(patients: Patient[]): PatientWithUI[] {
 interface PatientsSearchParams {
   status?: PatientStatus;
   view?: ViewMode;
+  filters?: string;
+}
+
+function parseUrlFilters(raw: string | undefined): PatientFilters {
+  if (!raw) return {};
+  try {
+    const parsed = JSON.parse(raw);
+    if (parsed && typeof parsed === "object") return parsed as PatientFilters;
+  } catch {}
+  return {};
+}
+
+// Compute age from date_of_birth
+function getAge(dob?: string | null) {
+  if (!dob) return null;
+  const birth = new Date(dob);
+  const now = new Date();
+  let age = now.getFullYear() - birth.getFullYear();
+  const m = now.getMonth() - birth.getMonth();
+  if (m < 0 || (m === 0 && now.getDate() < birth.getDate())) age--;
+  return age;
 }
 
 export const Route = createLazyFileRoute("/_authenticated/_admin/patients")({
@@ -70,6 +96,8 @@ function PatientsPage() {
   const [viewOpen, setViewOpen] = useState(false);
   const [editOpen, setEditOpen] = useState(false);
   const [addOpen, setAddOpen] = useState(false);
+  const [filterOpen, setFilterOpen] = useState(false);
+  const [filters, setFilters] = useState<PatientFilters>(() => parseUrlFilters(search.filters));
 
   const { data } = useSuspenseQuery(adminPatientsListQuery());
 
@@ -85,11 +113,40 @@ function PatientsPage() {
     return enhancedPatients.filter((p) => p.status === activeStatus);
   }, [enhancedPatients, activeStatus]);
 
+  // Apply advanced filters
+  const filteredByAdvanced = useMemo(() => {
+    return filteredByStatus.filter((p) => {
+      if (filters.gender && p.gender !== filters.gender) return false;
+      if (filters.bloodGroup && p.blood_group !== filters.bloodGroup) return false;
+      const age = getAge(p.date_of_birth);
+      if (filters.minAge !== undefined && (age === null || age < filters.minAge)) return false;
+      if (filters.maxAge !== undefined && (age === null || age > filters.maxAge)) return false;
+      if (filters.hasAllergies && (!p.allergies || p.allergies === "None")) return false;
+      if (filters.hasEmail && !p.email) return false;
+      if (filters.hasPhone && !p.phone) return false;
+      if (filters.missingEmail && p.email) return false;
+      if (filters.missingPhone && p.phone) return false;
+      if (filters.hasAbha && !p.abha_id) return false;
+      if (filters.createdAfter) {
+        const created = new Date(p.created_at);
+        const after = new Date(filters.createdAfter);
+        if (created < after) return false;
+      }
+      if (filters.createdBefore) {
+        const created = new Date(p.created_at);
+        const before = new Date(filters.createdBefore);
+        before.setHours(23, 59, 59, 999);
+        if (created > before) return false;
+      }
+      return true;
+    });
+  }, [filteredByStatus, filters]);
+
   // Filter by search query
-  const filteredPatients = useMemo(() => {
-    if (!searchQuery.trim()) return filteredByStatus;
+  const filteredBySearch = useMemo(() => {
+    if (!searchQuery.trim()) return filteredByAdvanced;
     const query = searchQuery.toLowerCase();
-    return filteredByStatus.filter(
+    return filteredByAdvanced.filter(
       (p) =>
         p.first_name.toLowerCase().includes(query) ||
         p.last_name.toLowerCase().includes(query) ||
@@ -97,7 +154,29 @@ function PatientsPage() {
         p.phone?.toLowerCase().includes(query) ||
         p.abha_id?.toLowerCase().includes(query),
     );
-  }, [filteredByStatus, searchQuery]);
+  }, [filteredByAdvanced, searchQuery]);
+
+  // Apply sorting
+  const filteredPatients = useMemo(() => {
+    const sorted = [...filteredBySearch];
+    const sortBy = filters.sortBy ?? "name";
+    const sortDirection = filters.sortDirection ?? "asc";
+    const direction = sortDirection === "desc" ? -1 : 1;
+
+    sorted.sort((a, b) => {
+      if (sortBy === "name") {
+        return `${a.first_name} ${a.last_name}`.localeCompare(`${b.first_name} ${b.last_name}`) * direction;
+      }
+      if (sortBy === "createdAt") {
+        return (new Date(a.created_at).getTime() - new Date(b.created_at).getTime()) * direction;
+      }
+      if (sortBy === "email") {
+        return (a.email ?? "").localeCompare(b.email ?? "") * direction;
+      }
+      return 0;
+    });
+    return sorted;
+  }, [filteredBySearch, filters.sortBy, filters.sortDirection]);
 
   // Calculate counts for tabs
   const counts = useMemo(
@@ -137,8 +216,33 @@ function PatientsPage() {
   };
 
   const handleFilter = () => {
-    // TODO: implement patient filtering
+    setFilterOpen(true);
   };
+
+  const activeFilterCount = countActiveFilters(filters);
+
+  const handleFiltersChange = useCallback(
+    (next: PatientFilters) => {
+      setFilters(next);
+      navigate({
+        search: {
+          ...search,
+          filters: Object.keys(next).length > 0 ? JSON.stringify(next) : undefined,
+        },
+        replace: true,
+      });
+    },
+    [navigate, search],
+  );
+
+  const removeFilter = useCallback(
+    (key: keyof PatientFilters) => {
+      const next = { ...filters };
+      delete next[key];
+      handleFiltersChange(next);
+    },
+    [filters, handleFiltersChange],
+  );
 
   const handleViewPatient = (patient: PatientWithUI) => {
     setSelectedPatient(patient);
@@ -188,6 +292,21 @@ function PatientsPage() {
     setAddOpen(open);
   };
 
+  const activeFilterLabels: { key: keyof PatientFilters; label: string }[] = [
+    filters.gender ? { key: "gender", label: `Gender: ${filters.gender}` } : null,
+    filters.bloodGroup ? { key: "bloodGroup", label: `Blood: ${filters.bloodGroup}` } : null,
+    filters.minAge !== undefined ? { key: "minAge", label: `Age ≥ ${filters.minAge}` } : null,
+    filters.maxAge !== undefined ? { key: "maxAge", label: `Age ≤ ${filters.maxAge}` } : null,
+    filters.hasAllergies ? { key: "hasAllergies", label: "Has allergies" } : null,
+    filters.hasEmail ? { key: "hasEmail", label: "Has email" } : null,
+    filters.hasPhone ? { key: "hasPhone", label: "Has phone" } : null,
+    filters.missingEmail ? { key: "missingEmail", label: "Missing email" } : null,
+    filters.missingPhone ? { key: "missingPhone", label: "Missing phone" } : null,
+    filters.hasAbha ? { key: "hasAbha", label: "Has ABHA" } : null,
+    filters.createdAfter ? { key: "createdAfter", label: `From ${filters.createdAfter}` } : null,
+    filters.createdBefore ? { key: "createdBefore", label: `Until ${filters.createdBefore}` } : null,
+  ].filter(Boolean) as { key: keyof PatientFilters; label: string }[];
+
   return (
     <div className="flex flex-col gap-6" data-testid="patients-list">
       {/* Tabs and Toolbar on same row with top spacing */}
@@ -200,8 +319,29 @@ function PatientsPage() {
           onSearchChange={setSearchQuery}
           onFilter={handleFilter}
           onAdd={handleAdd}
+          activeFilterCount={activeFilterCount}
         />
       </div>
+
+      {/* Active filter chips */}
+      {activeFilterLabels.length > 0 && (
+        <div className="flex flex-wrap gap-2" data-testid="active-filter-chips">
+          {activeFilterLabels.map(({ key, label }) => (
+            <Badge
+              key={key}
+              variant="secondary"
+              className="gap-1 pr-1.5 cursor-pointer hover:bg-muted"
+              onClick={() => removeFilter(key)}
+              data-testid={`chip-${key}`}
+            >
+              {label}
+              <span className="inline-flex items-center justify-center rounded-full bg-secondary-foreground/10 size-4">
+                <X className="size-3" />
+              </span>
+            </Badge>
+          ))}
+        </div>
+      )}
 
       {/* Content */}
       {viewMode === "table" ? (
@@ -256,6 +396,14 @@ function PatientsPage() {
         onOpenChange={handleAddClose}
         onSave={handleSavePatient}
         mode="add"
+      />
+
+      {/* Filter Sheet */}
+      <PatientFilterSheet
+        open={filterOpen}
+        onOpenChange={setFilterOpen}
+        filters={filters}
+        onFiltersChange={handleFiltersChange}
       />
     </div>
   );

@@ -59,28 +59,28 @@ const ROLE_CONFIG: Record<
   provider: {
     icon: Stethoscope,
     label: "Healthcare Provider",
-    color: "text-emerald-600",
-    bg: "bg-emerald-50",
+    color: "text-success",
+    bg: "bg-success-subtle",
   },
   fulfillment: {
     icon: Package,
     label: "Fulfillment Staff",
-    color: "text-amber-600",
-    bg: "bg-amber-50",
+    color: "text-warning",
+    bg: "bg-warning-subtle",
   },
   facilities: {
     icon: Building,
     label: "Facilities Staff",
-    color: "text-blue-600",
-    bg: "bg-blue-50",
+    color: "text-info",
+    bg: "bg-info-subtle",
   },
-  super_admin: { icon: Shield, label: "Super Admin", color: "text-red-600", bg: "bg-red-50" },
+  super_admin: { icon: Shield, label: "Super Admin", color: "text-destructive", bg: "bg-destructive-subtle" },
 };
 
 const STATUS_CONFIG: Record<string, { dot: string; label: string }> = {
-  active: { dot: "bg-emerald-500", label: "Active" },
-  onboarding: { dot: "bg-blue-500", label: "Onboarding" },
-  terminated: { dot: "bg-red-500", label: "Terminated" },
+  active: { dot: "bg-data-teal", label: "Active" },
+  onboarding: { dot: "bg-data-sky", label: "Onboarding" },
+  terminated: { dot: "bg-destructive", label: "Terminated" },
 };
 
 const COUNTRY_FLAGS: Record<string, string> = {
@@ -165,7 +165,7 @@ export function StaffDetailSheet({
         <Button
           variant="secondary"
           size="icon"
-          className="absolute -left-4 top-20 h-8 w-4 rounded-l-md rounded-r-none shadow-md z-50 p-0 min-w-0"
+          className="absolute -left-4 top-20 h-8 w-4 rounded-l-md rounded-r-none z-50 p-0 min-w-0"
           onClick={() => setIsExpanded(!isExpanded)}
           aria-label={isExpanded ? "Collapse panel" : "Expand panel"}
         >
@@ -215,7 +215,7 @@ export function StaffDetailSheet({
                 "mt-2 gap-1.5 border-0 font-medium uppercase tracking-wide",
                 roleConfig.bg,
                 roleConfig.color,
-                isExpanded ? "text-xs" : "text-[10px]",
+                isExpanded ? "text-xs" : "text-xs",
               )}
             >
               <RoleIcon />
@@ -238,10 +238,10 @@ export function StaffDetailSheet({
           {/* Content: Peek Mode vs Expanded Mode */}
           {isExpanded ? (
             // EXPANDED MODE: Full Edit Form
-            <div className="px-6 py-6 space-y-6">
+            <div className="px-6 py-6 gap-y-6">
               {/* Name Fields */}
               <div className="grid grid-cols-2 gap-3">
-                <div className="space-y-1.5">
+                <div className="gap-y-1.5">
                   <Label htmlFor="firstName" className="text-xs">
                     First Name
                   </Label>
@@ -252,7 +252,7 @@ export function StaffDetailSheet({
                     className="h-9"
                   />
                 </div>
-                <div className="space-y-1.5">
+                <div className="gap-y-1.5">
                   <Label htmlFor="lastName" className="text-xs">
                     Last Name
                   </Label>
@@ -266,7 +266,7 @@ export function StaffDetailSheet({
               </div>
 
               {/* Job Title */}
-              <div className="space-y-1.5">
+              <div className="gap-y-1.5">
                 <Label htmlFor="jobTitle" className="text-xs flex items-center gap-1.5">
                   <Briefcase className="size-3" />
                   Job Title
@@ -281,7 +281,7 @@ export function StaffDetailSheet({
               </div>
 
               {/* Status */}
-              <div className="space-y-1.5">
+              <div className="gap-y-1.5">
                 <Label htmlFor="status" className="text-xs">
                   Status
                 </Label>
@@ -305,12 +305,12 @@ export function StaffDetailSheet({
               <Separator />
 
               {/* Contact Information */}
-              <div className="space-y-3">
+              <div className="gap-y-3">
                 <h3 className="text-xs font-medium text-muted-foreground uppercase tracking-wide">
                   Contact Information
                 </h3>
 
-                <div className="space-y-1.5">
+                <div className="gap-y-1.5">
                   <Label htmlFor="email" className="text-xs flex items-center gap-1.5">
                     <Envelope className="size-3" />
                     Email
@@ -324,7 +324,7 @@ export function StaffDetailSheet({
                   />
                 </div>
 
-                <div className="space-y-1.5">
+                <div className="gap-y-1.5">
                   <Label htmlFor="phone" className="text-xs flex items-center gap-1.5">
                     <Phone className="size-3" />
                     Phone
@@ -338,7 +338,7 @@ export function StaffDetailSheet({
                   />
                 </div>
 
-                <div className="space-y-1.5">
+                <div className="gap-y-1.5">
                   <Label htmlFor="location" className="text-xs flex items-center gap-1.5">
                     <MapPin className="size-3" />
                     Location
@@ -356,12 +356,12 @@ export function StaffDetailSheet({
               <Separator />
 
               {/* Additional Details */}
-              <div className="space-y-3">
+              <div className="gap-y-3">
                 <h3 className="text-xs font-medium text-muted-foreground uppercase tracking-wide">
                   Additional Details
                 </h3>
 
-                <div className="space-y-1.5">
+                <div className="gap-y-1.5">
                   <Label htmlFor="nationality" className="text-xs flex items-center gap-1.5">
                     <User className="size-3" />
                     Nationality
@@ -376,7 +376,7 @@ export function StaffDetailSheet({
                 </div>
 
                 <div className="grid grid-cols-2 gap-3">
-                  <div className="space-y-1.5">
+                  <div className="gap-y-1.5">
                     <Label htmlFor="joinDate" className="text-xs flex items-center gap-1.5">
                       <Calendar className="size-3" />
                       Join Date
@@ -389,7 +389,7 @@ export function StaffDetailSheet({
                       className="h-9"
                     />
                   </div>
-                  <div className="space-y-1.5">
+                  <div className="gap-y-1.5">
                     <Label htmlFor="department" className="text-xs flex items-center gap-1.5">
                       <Shield className="size-3" />
                       Department
@@ -422,9 +422,9 @@ export function StaffDetailSheet({
             </div>
           ) : (
             // PEEK MODE: Summary View
-            <div className="px-6 py-4 space-y-4">
+            <div className="px-6 py-4 gap-y-4">
               {/* Quick Info */}
-              <div className="space-y-3">
+              <div className="gap-y-3">
                 <div className="flex items-center gap-3">
                   <div className="flex items-center justify-center size-8 rounded-lg bg-muted">
                     <Envelope className="size-4 text-muted-foreground" />
@@ -463,7 +463,7 @@ export function StaffDetailSheet({
                 <span className="text-xs font-mono text-muted-foreground">
                   #{staff.id.slice(-6).toUpperCase()}
                 </span>
-                <Badge variant="outline" className="text-[10px]">
+                <Badge variant="outline" className="text-xs">
                   {staff.role_override ? "Override" : "Standard"}
                 </Badge>
               </div>
@@ -507,7 +507,7 @@ export function StaffDetailSheet({
               <Button
                 variant="outline"
                 size="sm"
-                className="flex-1 text-red-600 hover:text-red-600 hover:bg-red-50"
+                className="flex-1 text-destructive hover:text-destructive hover:bg-destructive-subtle"
                 onClick={() => {
                   onOpenChange(false);
                   onDelete?.(staff);

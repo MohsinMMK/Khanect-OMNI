@@ -7,8 +7,10 @@ import {
   StaffGrid,
   StaffViewSheet,
   StaffEditSheet,
+  StaffFilterSheet,
   type StaffPersona,
   type ViewMode,
+  type StaffFilters,
 } from "../components/staff";
 import type { StaffMember } from "@khanect/data-layer";
 import { useState, useMemo } from "react";
@@ -73,6 +75,8 @@ function StaffPage() {
   const [viewOpen, setViewOpen] = useState(false);
   const [editOpen, setEditOpen] = useState(false);
   const [addOpen, setAddOpen] = useState(false);
+  const [filterOpen, setFilterOpen] = useState(false);
+  const [filters, setFilters] = useState<StaffFilters>({});
 
   const { data } = useSuspenseQuery(adminStaffListQuery());
 
@@ -85,18 +89,31 @@ function StaffPage() {
     return enhancedStaff.filter((s) => s.role.toLowerCase() === activePersona);
   }, [enhancedStaff, activePersona]);
 
+  // Apply advanced filters
+  const filteredByAdvanced = useMemo(() => {
+    return filteredByPersona.filter((s) => {
+      if (filters.status && s.status !== filters.status) return false;
+      if (filters.hasPhone && !s.phone) return false;
+      if (filters.nationality && !s.nationality?.toLowerCase().includes(filters.nationality.toLowerCase()))
+        return false;
+      if (filters.location && !s.location?.toLowerCase().includes(filters.location.toLowerCase()))
+        return false;
+      return true;
+    });
+  }, [filteredByPersona, filters]);
+
   // Filter by search query
   const filteredStaff = useMemo(() => {
-    if (!searchQuery.trim()) return filteredByPersona;
+    if (!searchQuery.trim()) return filteredByAdvanced;
     const query = searchQuery.toLowerCase();
-    return filteredByPersona.filter(
+    return filteredByAdvanced.filter(
       (s) =>
         s.first_name.toLowerCase().includes(query) ||
         s.last_name.toLowerCase().includes(query) ||
         s.email.toLowerCase().includes(query) ||
         s.role.toLowerCase().includes(query),
     );
-  }, [filteredByPersona, searchQuery]);
+  }, [filteredByAdvanced, searchQuery]);
 
   // Calculate counts for tabs
   const counts = useMemo(
@@ -136,8 +153,11 @@ function StaffPage() {
   };
 
   const handleFilter = () => {
-    // TODO: Implement staff filtering
+    setFilterOpen(true);
   };
+
+  const activeFilterCount = Object.entries(filters).filter(([, v]) => v !== undefined && v !== "")
+    .length;
 
   const handleViewStaff = (staff: StaffMemberWithUI) => {
     setSelectedStaff(staff);
@@ -211,6 +231,7 @@ function StaffPage() {
           onSearchChange={setSearchQuery}
           onFilter={handleFilter}
           onAdd={handleAdd}
+          activeFilterCount={activeFilterCount}
         />
       </div>
 
@@ -261,6 +282,14 @@ function StaffPage() {
         onOpenChange={handleAddClose}
         onSave={handleSaveStaff}
         mode="add"
+      />
+
+      {/* Filter Sheet */}
+      <StaffFilterSheet
+        open={filterOpen}
+        onOpenChange={setFilterOpen}
+        filters={filters}
+        onFiltersChange={setFilters}
       />
     </div>
   );

@@ -46,7 +46,7 @@ function FulfillmentSettingsPage() {
   ];
 
   return (
-    <div className="p-6 space-y-6">
+    <div className="p-6 gap-y-6">
       <div>
         <h1 className="text-2xl font-semibold tracking-tight">Fulfillment Settings</h1>
         <p className="text-muted-foreground mt-1">
@@ -61,7 +61,7 @@ function FulfillmentSettingsPage() {
               <group.icon className="h-5 w-5 text-muted-foreground" />
               <h2 className="text-lg font-semibold">{group.title}</h2>
             </div>
-            <div className="space-y-3">
+            <div className="gap-y-3">
               {group.settings.map((setting) => (
                 <div
                   key={setting.name}

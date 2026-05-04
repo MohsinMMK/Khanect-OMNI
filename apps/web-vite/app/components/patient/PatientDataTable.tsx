@@ -180,7 +180,7 @@ export function PatientDataTable({
                         <Heart
                           data-icon="inline-start"
                           className={
-                            isFavorite ? "fill-red-500 text-red-500" : "text-muted-foreground"
+                            isFavorite ? "fill-destructive text-destructive" : "text-muted-foreground"
                           }
                         />
                       </Button>
@@ -219,7 +219,7 @@ export function PatientDataTable({
                             Edit
                           </DropdownMenuItem>
                           <DropdownMenuItem
-                            className="text-red-600 focus:text-red-600"
+                            className="text-destructive focus:text-destructive"
                             onClick={(e) => {
                               e.stopPropagation();
                               onDelete?.(patient);

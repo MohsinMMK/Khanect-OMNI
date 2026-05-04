@@ -66,7 +66,7 @@ export function ClinicalTab({
   }
 
   return (
-    <div className="space-y-5 motion-safe:animate-in motion-safe:fade-in motion-safe:duration-200">
+    <div className="gap-y-5 motion-safe:animate-in motion-safe:fade-in motion-safe:duration-200">
       {/* Active problems */}
       <Card>
         <CardHeader className="pb-2">
@@ -88,7 +88,7 @@ export function ClinicalTab({
         </CardHeader>
         <CardContent>
           {activeDx.length > 0 ? (
-            <ul className="space-y-2">
+            <ul className="gap-y-2">
               {activeDx.map((dx) => (
                 <li
                   key={dx.id}
@@ -150,9 +150,9 @@ export function ClinicalTab({
         </CardHeader>
         <CardContent>
           {activeMeds.length > 0 ? (
-            <ul className="space-y-2">
+            <ul className="gap-y-2">
               {activeMeds.map((med) => (
-                <li key={med.id} className="rounded-lg border px-3 py-2.5 space-y-0.5">
+                <li key={med.id} className="rounded-lg border px-3 py-2.5 gap-y-0.5">
                   <div className="flex items-center justify-between gap-2 flex-wrap">
                     <p className="font-medium text-sm">
                       {med.name} {med.dosage}
@@ -212,7 +212,7 @@ export function ClinicalTab({
               Past / resolved diagnoses ({resolvedDx.length})
             </AccordionTrigger>
             <AccordionContent>
-              <ul className="space-y-2 pt-2">
+              <ul className="gap-y-2 pt-2">
                 {resolvedDx.map((dx) => (
                   <li key={dx.id} className="flex items-center gap-3 text-sm text-muted-foreground">
                     <Badge variant="secondary" className="text-xs shrink-0">

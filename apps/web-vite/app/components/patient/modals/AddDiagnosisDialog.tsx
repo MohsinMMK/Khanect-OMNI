@@ -65,11 +65,11 @@ export function AddDiagnosisDialog({ open, onOpenChange, patientId, runtime }: P
             e.preventDefault();
             void form.handleSubmit();
           }}
-          className="space-y-3"
+          className="gap-y-3"
         >
           <form.Field name="label">
             {(f) => (
-              <div className="space-y-1">
+              <div className="gap-y-1">
                 <Label htmlFor="dx-label" className="text-xs">
                   Diagnosis *
                 </Label>
@@ -86,7 +86,7 @@ export function AddDiagnosisDialog({ open, onOpenChange, patientId, runtime }: P
           <div className="grid grid-cols-2 gap-3">
             <form.Field name="code">
               {(f) => (
-                <div className="space-y-1">
+                <div className="gap-y-1">
                   <Label htmlFor="dx-code" className="text-xs">
                     Code
                   </Label>
@@ -101,7 +101,7 @@ export function AddDiagnosisDialog({ open, onOpenChange, patientId, runtime }: P
             </form.Field>
             <form.Field name="system">
               {(f) => (
-                <div className="space-y-1">
+                <div className="gap-y-1">
                   <Label htmlFor="dx-system" className="text-xs">
                     System
                   </Label>
@@ -122,7 +122,7 @@ export function AddDiagnosisDialog({ open, onOpenChange, patientId, runtime }: P
           </div>
           <form.Field name="status">
             {(f) => (
-              <div className="space-y-1">
+              <div className="gap-y-1">
                 <Label htmlFor="dx-status" className="text-xs">
                   Status
                 </Label>
@@ -142,7 +142,7 @@ export function AddDiagnosisDialog({ open, onOpenChange, patientId, runtime }: P
           </form.Field>
           <form.Field name="notes">
             {(f) => (
-              <div className="space-y-1">
+              <div className="gap-y-1">
                 <Label htmlFor="dx-notes" className="text-xs">
                   Notes
                 </Label>

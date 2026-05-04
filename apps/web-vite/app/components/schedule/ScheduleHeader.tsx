@@ -133,7 +133,7 @@ export function ScheduleHeader({
             <span className="mt-1 inline-flex size-10 items-center justify-center rounded-2xl bg-primary/10 text-primary ring-1 ring-primary/20">
               <CalendarDots size={20} weight="duotone" />
             </span>
-            <div className="space-y-1">
+            <div className="gap-y-1">
               <p className="text-[0.625rem] font-semibold uppercase tracking-[0.22em] text-muted-foreground">
                 {surface === "provider" ? "My schedule" : "Hospital schedule"}
               </p>
@@ -251,7 +251,7 @@ export function ScheduleHeader({
                 </Button>
               }
             />
-            <PopoverContent align="end" className="w-80 space-y-4 p-4">
+            <PopoverContent align="end" className="w-80 gap-y-4 p-4">
               <div className="flex items-center justify-between">
                 <h3 className="font-heading text-sm font-semibold">Refine results</h3>
                 {activeFilterCount ? (
@@ -270,7 +270,7 @@ export function ScheduleHeader({
                 ) : null}
               </div>
 
-              <div className="space-y-1.5">
+              <div className="gap-y-1.5">
                 <span className="text-[0.625rem] font-semibold uppercase tracking-wider text-muted-foreground">
                   Status
                 </span>
@@ -310,7 +310,7 @@ export function ScheduleHeader({
               </div>
 
               {showProviderFilter ? (
-                <div className="space-y-1.5">
+                <div className="gap-y-1.5">
                   <span className="text-[0.625rem] font-semibold uppercase tracking-wider text-muted-foreground">
                     Provider
                   </span>
@@ -336,7 +336,7 @@ export function ScheduleHeader({
                 </div>
               ) : null}
 
-              <div className="space-y-1.5">
+              <div className="gap-y-1.5">
                 <span className="text-[0.625rem] font-semibold uppercase tracking-wider text-muted-foreground">
                   Patient
                 </span>

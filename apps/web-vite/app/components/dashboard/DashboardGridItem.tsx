@@ -20,7 +20,7 @@ export function DashboardGridItem({
   return (
     <div
       className={cn(
-        "flex h-full flex-col overflow-hidden rounded-xl border border-border/40 bg-background/80 shadow-[0_0_16px_rgba(15,23,42,0.05)] backdrop-blur-sm transition-shadow",
+        "flex h-full flex-col overflow-hidden rounded-xl border border-border/40 bg-background/80  backdrop-blur-sm transition-shadow",
         isEditing && "ring-1 ring-primary/20",
       )}
     >

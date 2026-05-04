@@ -60,11 +60,11 @@ export function NewAppointmentDialog({ open, onOpenChange, patientId, runtime }:
             e.preventDefault();
             void form.handleSubmit();
           }}
-          className="space-y-3"
+          className="gap-y-3"
         >
           <form.Field name="scheduledAt">
             {(f) => (
-              <div className="space-y-1">
+              <div className="gap-y-1">
                 <Label htmlFor="appt-when" className="text-xs">
                   Date &amp; time *
                 </Label>
@@ -80,7 +80,7 @@ export function NewAppointmentDialog({ open, onOpenChange, patientId, runtime }:
           </form.Field>
           <form.Field name="reason">
             {(f) => (
-              <div className="space-y-1">
+              <div className="gap-y-1">
                 <Label htmlFor="appt-reason" className="text-xs">
                   Reason
                 </Label>
@@ -96,7 +96,7 @@ export function NewAppointmentDialog({ open, onOpenChange, patientId, runtime }:
           </form.Field>
           <form.Field name="status">
             {(f) => (
-              <div className="space-y-1">
+              <div className="gap-y-1">
                 <Label htmlFor="appt-status" className="text-xs">
                   Status
                 </Label>
@@ -113,7 +113,7 @@ export function NewAppointmentDialog({ open, onOpenChange, patientId, runtime }:
           </form.Field>
           <form.Field name="notes">
             {(f) => (
-              <div className="space-y-1">
+              <div className="gap-y-1">
                 <Label htmlFor="appt-notes" className="text-xs">
                   Notes
                 </Label>

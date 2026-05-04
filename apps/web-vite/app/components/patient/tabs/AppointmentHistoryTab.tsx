@@ -12,9 +12,9 @@ interface AppointmentHistoryTabProps {
 
 const STATUS_CONFIG: Record<string, { label: string; color: string }> = {
   completed: { label: "Completed", color: "bg-green-100 text-green-800" },
-  cancelled: { label: "Cancelled", color: "bg-red-100 text-red-800" },
+  cancelled: { label: "Cancelled", color: "bg-destructive-subtle text-destructive" },
   no_show: { label: "No Show", color: "bg-gray-100 text-gray-800" },
-  scheduled: { label: "Scheduled", color: "bg-blue-100 text-blue-800" },
+  scheduled: { label: "Scheduled", color: "bg-info-subtle text-info" },
 };
 
 const formatDate = (dateStr: string) => {
@@ -72,13 +72,13 @@ export function AppointmentHistoryTab({ patient }: AppointmentHistoryTabProps) {
   ];
 
   return (
-    <div className="space-y-6">
+    <div className="gap-y-6">
       <Card>
         <CardHeader className="pb-3">
           <CardTitle className="text-base font-semibold">Past Appointments</CardTitle>
         </CardHeader>
         <CardContent>
-          <div className="space-y-6">
+          <div className="gap-y-6">
             {appointments.map((appointment) => {
               const statusConfig = STATUS_CONFIG[appointment.status];
 
@@ -97,7 +97,7 @@ export function AppointmentHistoryTab({ patient }: AppointmentHistoryTabProps) {
                   </div>
 
                   {/* Details Column */}
-                  <div className="flex-1 space-y-3">
+                  <div className="flex-1 gap-y-3">
                     <div className="flex items-start justify-between">
                       <div>
                         <h4 className="font-semibold">{appointment.reason}</h4>

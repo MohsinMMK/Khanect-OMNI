@@ -26,20 +26,20 @@ function ReminderTypeIcon({ type }: { type: string }) {
 function StatusBadge({ status }: { status: string }) {
   switch (status) {
     case "sent":
-      return <Badge className="bg-success/10 text-success text-[10px]">Sent</Badge>;
+      return <Badge className="bg-success/10 text-success text-xs">Sent</Badge>;
     case "scheduled":
-      return <Badge className="bg-primary/10 text-primary text-[10px]">Scheduled</Badge>;
+      return <Badge className="bg-primary/10 text-primary text-xs">Scheduled</Badge>;
     case "failed":
-      return <Badge className="bg-destructive/10 text-destructive text-[10px]">Failed</Badge>;
+      return <Badge className="bg-destructive/10 text-destructive text-xs">Failed</Badge>;
     case "cancelled":
       return (
-        <Badge variant="outline" className="text-[10px]">
+        <Badge variant="outline" className="text-xs">
           Cancelled
         </Badge>
       );
     default:
       return (
-        <Badge variant="outline" className="text-[10px]">
+        <Badge variant="outline" className="text-xs">
           {status}
         </Badge>
       );

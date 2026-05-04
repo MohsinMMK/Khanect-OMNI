@@ -54,7 +54,7 @@ export function PatientTimelineFeed({ record }: Props) {
           Recent activity
         </CardTitle>
       </CardHeader>
-      <CardContent className="px-4 pb-4 space-y-2">
+      <CardContent className="px-4 pb-4 gap-y-2">
         {events.length === 0 ? (
           <p className="text-xs text-muted-foreground">No recent activity.</p>
         ) : (

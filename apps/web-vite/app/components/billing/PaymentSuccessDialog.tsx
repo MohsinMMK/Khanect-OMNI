@@ -52,15 +52,15 @@ export function PaymentSuccessDialog({
     <Dialog open={isOpen} onOpenChange={onClose}>
       <DialogContent className="sm:max-w-md">
         <div className="flex flex-col items-center justify-center py-6 text-center">
-          <div className="w-16 h-16 rounded-full bg-emerald-100 flex items-center justify-center mb-4">
-            <Check className="size-8 text-emerald-600" />
+          <div className="w-16 h-16 rounded-full bg-success-subtle flex items-center justify-center mb-4">
+            <Check className="size-8 text-success" />
           </div>
 
           <DialogHeader>
             <DialogTitle className="text-xl">Payment successfully</DialogTitle>
           </DialogHeader>
 
-          <div className="space-y-1 mb-6 mt-2">
+          <div className="gap-y-1 mb-6 mt-2">
             <p className="text-sm text-muted-foreground">Amount</p>
             <p className="text-3xl font-bold">{formatAmount(amount)}</p>
           </div>
@@ -76,7 +76,7 @@ export function PaymentSuccessDialog({
 
           <div className="w-full rounded-lg border bg-card p-4 mb-6 text-left">
             <h4 className="text-sm font-semibold mb-3">Payment Details</h4>
-            <div className="space-y-2 text-sm">
+            <div className="gap-y-2 text-sm">
               {invoice.items.slice(0, 3).map((item) => (
                 <div key={item.id} className="flex justify-between">
                   <span className="text-muted-foreground">

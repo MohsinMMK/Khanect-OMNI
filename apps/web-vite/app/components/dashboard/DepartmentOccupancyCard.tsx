@@ -95,7 +95,7 @@ export function DepartmentOccupancyCard({
   }, [departments, view]);
 
   return (
-    <Card className="h-full overflow-hidden border-transparent ring-0 bg-background/80 shadow-[0_0_16px_rgba(15,23,42,0.05)] backdrop-blur-sm">
+    <Card className="h-full overflow-hidden border-transparent ring-0 bg-background/80  backdrop-blur-sm">
       <CardHeader className="shrink-0 flex flex-row items-center justify-between pb-3">
         <CardTitle className="text-base font-semibold">Department Occupancy</CardTitle>
         <Select value={view} onValueChange={(v) => setView(v as ViewOption)}>
@@ -170,7 +170,7 @@ export function DepartmentOccupancyCard({
                 className="flex min-h-0 items-center rounded-2xl border border-dashed border-border/60 bg-muted/20 px-3 py-2 backdrop-blur-sm"
               >
                 <div className="flex w-full items-start justify-between gap-3">
-                  <div className="space-y-0.5">
+                  <div className="gap-y-0.5">
                     <div className="flex items-center gap-2">
                       <span
                         aria-hidden="true"

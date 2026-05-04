@@ -72,7 +72,7 @@ export function HealthEducation({ runtime }: HealthEducationProps) {
             <CardHeader className="pb-2">
               <div className="flex items-center gap-2">
                 <BookOpen className="size-4 text-primary" />
-                <Badge variant="outline" className="text-[10px]">
+                <Badge variant="outline" className="text-xs">
                   {CATEGORY_LABELS[article.category] ?? article.category}
                 </Badge>
               </div>
@@ -83,19 +83,19 @@ export function HealthEducation({ runtime }: HealthEducationProps) {
             <CardContent className="flex flex-1 flex-col gap-2">
               <p className="text-xs text-muted-foreground line-clamp-3">{article.content}</p>
               <div className="mt-auto flex items-center gap-3 pt-2">
-                <div className="flex items-center gap-1 text-[10px] text-muted-foreground">
+                <div className="flex items-center gap-1 text-xs text-muted-foreground">
                   <Globe className="size-3" />
                   {LANGUAGE_LABELS[article.language] ?? article.language}
                 </div>
                 {article.read_time_minutes && (
-                  <div className="flex items-center gap-1 text-[10px] text-muted-foreground">
+                  <div className="flex items-center gap-1 text-xs text-muted-foreground">
                     <Clock className="size-3" />
                     {article.read_time_minutes} min
                   </div>
                 )}
               </div>
               {article.author && (
-                <p className="text-[10px] text-muted-foreground">By {article.author}</p>
+                <p className="text-xs text-muted-foreground">By {article.author}</p>
               )}
             </CardContent>
           </Card>

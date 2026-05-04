@@ -75,7 +75,7 @@ export function RecordVitalsDialog({
             e.preventDefault();
             void form.handleSubmit();
           }}
-          className="space-y-4"
+          className="gap-y-4"
         >
           <div className="grid grid-cols-2 gap-3">
             {[
@@ -92,7 +92,7 @@ export function RecordVitalsDialog({
             ].map(({ label, field, placeholder }) => (
               <form.Field key={field} name={field}>
                 {(f) => (
-                  <div className="space-y-1">
+                  <div className="gap-y-1">
                     <Label htmlFor={field} className="text-xs">
                       {label}
                     </Label>
@@ -112,7 +112,7 @@ export function RecordVitalsDialog({
 
           <form.Field name="notes">
             {(f) => (
-              <div className="space-y-1">
+              <div className="gap-y-1">
                 <Label htmlFor="notes" className="text-xs">
                   Notes (optional)
                 </Label>

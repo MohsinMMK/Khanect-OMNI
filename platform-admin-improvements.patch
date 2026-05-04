@@ -1,0 +1,1245 @@
+diff --git a/apps/web-vite/app/components/icons/phosphor.tsx b/apps/web-vite/app/components/icons/phosphor.tsx
+index 7a0206611..eba2c0c8d 100644
+--- a/apps/web-vite/app/components/icons/phosphor.tsx
++++ b/apps/web-vite/app/components/icons/phosphor.tsx
+@@ -77,6 +77,7 @@ import {
+   SignOut as SignOutIcon,
+   Sparkle as SparkleIcon,
+   Star as StarIcon,
++  Sun as SunIcon,
+   SpinnerGap as SpinnerGapIcon,
+   Stethoscope as StethoscopeIcon,
+   Trash as TrashIcon,
+@@ -194,6 +195,7 @@ export const SignIn = createIcon(SignInIcon);
+ export const SignOut = createIcon(SignOutIcon);
+ export const Sparkle = createIcon(SparkleIcon);
+ export const Star = createIcon(StarIcon);
++export const Sun = createIcon(SunIcon);
+ export const Spinner = createIcon(SpinnerGapIcon);
+ export const Stethoscope = createIcon(StethoscopeIcon);
+ export const Trash = createIcon(TrashIcon);
+diff --git a/apps/web-vite/app/components/tables/platform-users-table.tsx b/apps/web-vite/app/components/tables/platform-users-table.tsx
+index 5e10820c1..c3c8da8d4 100644
+--- a/apps/web-vite/app/components/tables/platform-users-table.tsx
++++ b/apps/web-vite/app/components/tables/platform-users-table.tsx
+@@ -191,7 +191,7 @@ export function PlatformUsersTable() {
+         ),
+         cell: ({ row }) => (
+           <span className="text-xs text-muted-foreground">
+-            {row.original.tenantId ? row.original.tenantId.slice(0, 8) : "—"}
++            {row.original.tenantName ?? row.original.tenantId?.slice(0, 8) ?? "—"}
+           </span>
+         ),
+       },
+@@ -515,7 +515,7 @@ export function PlatformUsersTable() {
+                       <div className="text-xs uppercase tracking-wide text-muted-foreground">
+                         Tenant
+                       </div>
+-                      <div>{user.tenantId ? user.tenantId.slice(0, 8) : "—"}</div>
++                      <div>{user.tenantName ?? user.tenantId?.slice(0, 8) ?? "—"}</div>
+                     </div>
+                     <div>
+                       <div className="text-xs uppercase tracking-wide text-muted-foreground">
+diff --git a/apps/web-vite/app/lib/server-fns/platform.ts b/apps/web-vite/app/lib/server-fns/platform.ts
+index 0eb84d9ac..ff661430c 100644
+--- a/apps/web-vite/app/lib/server-fns/platform.ts
++++ b/apps/web-vite/app/lib/server-fns/platform.ts
+@@ -12,7 +12,7 @@ import { getRequestHeader } from "@tanstack/react-start/server";
+ import { redirect } from "@tanstack/react-router";
+ import { queryOptions } from "@tanstack/react-query";
+ import * as v from "valibot";
+-import { createSupabaseServerClient } from "../supabase/server";
++import { createSupabaseServerClient, createSupabaseServiceClient } from "../supabase/server";
+ import type { SupabaseClient } from "@supabase/supabase-js";
+ import {
+   jwtInterceptorMiddleware,
+@@ -69,6 +69,14 @@ export interface PlatformUser {
+   role: string | null;
+   isSuperAdmin: boolean;
+   tenantId: string | null;
++  tenantName: string | null;
++}
++
++export interface CreatePlatformHospitalUserInput {
++  tenantId: string;
++  email: string;
++  fullName: string;
++  role: string;
+ }
+ 
+ export interface PlatformUserListInput {
+@@ -94,8 +102,23 @@ export interface PlatformOverviewStats {
+   activeHospitals: number;
+   totalUsers: number;
+   newThisMonth: number;
++  inactiveHospitals: number;
++  recentAuditFailures: number;
++  recentAuditDenials: number;
++  recentAuditEvents: number;
+ }
+ 
++export const PlatformOverviewStatsSchema = v.object({
++  totalHospitals: v.number(),
++  activeHospitals: v.number(),
++  totalUsers: v.number(),
++  newThisMonth: v.number(),
++  inactiveHospitals: v.number(),
++  recentAuditFailures: v.number(),
++  recentAuditDenials: v.number(),
++  recentAuditEvents: v.number(),
++});
++
+ // Row type definitions for Supabase queries
+ interface TenantRow {
+   id: string;
+@@ -143,6 +166,30 @@ export const PlatformUserListInputSchema = v.object({
+   offset: v.optional(v.pipe(v.number(), v.minValue(0))),
+ });
+ 
++export const UpdatePlatformHospitalInputSchema = v.object({
++  id: v.pipe(v.string(), v.uuid()),
++  name: v.pipe(v.string(), v.minLength(1), v.maxLength(200)),
++  slug: v.pipe(v.string(), v.minLength(1), v.maxLength(200)),
++  planType: v.pipe(v.string(), v.minLength(1), v.maxLength(50)),
++});
++
++export const ToggleHospitalStatusInputSchema = v.object({
++  id: v.pipe(v.string(), v.uuid()),
++});
++
++export const CreatePlatformHospitalInputSchema = v.object({
++  name: v.pipe(v.string(), v.trim(), v.minLength(1), v.maxLength(200)),
++  slug: v.pipe(v.string(), v.trim(), v.minLength(1), v.maxLength(200)),
++  planType: v.pipe(v.string(), v.trim(), v.minLength(1), v.maxLength(50)),
++});
++
++export const CreatePlatformHospitalUserInputSchema = v.object({
++  tenantId: v.pipe(v.string(), v.uuid()),
++  email: v.pipe(v.string(), v.email(), v.maxLength(320)),
++  fullName: v.pipe(v.string(), v.trim(), v.minLength(1), v.maxLength(200)),
++  role: v.pipe(v.string(), v.trim(), v.minLength(1), v.maxLength(80)),
++});
++
+ const TENANT_SELECT = "id, name, slug, subscription_status, created_at" as const;
+ 
+ function buildPageInfo(total: number, limit: number, offset: number, returned: number) {
+@@ -401,17 +448,41 @@ export const listPlatformUsersServerFn = createServerFn({ method: "GET" })
+       throw new Error(`Failed to load users: ${error.message}`);
+     }
+ 
++    const tenantIds = [
++      ...new Set(
++        (profileRows as ProfileRow[])
++          .map((u) => u.tenant_id)
++          .filter((id): id is string => !!id),
++      ),
++    ];
++
++    const { data: tenantRows } =
++      tenantIds.length > 0
++        ? await supabase.from("tenants").select("id, name").in("id", tenantIds)
++        : { data: [] };
++
++    const tenantMap = new Map(
++      (tenantRows ?? []).map((t: { id: string; name: string }) => [t.id, t.name]),
++    );
++
+     const users = (profileRows as ProfileRow[]).map((u) => ({
+       id: u.id,
+       fullName: u.full_name,
+       role: u.role,
+       isSuperAdmin: u.is_super_admin,
+       tenantId: u.tenant_id,
++      tenantName: u.tenant_id ? (tenantMap.get(u.tenant_id) ?? null) : null,
+     }));
+ 
+     const filteredUsers = search
+       ? users.filter((user) =>
+-          [user.fullName ?? "", user.role ?? "", user.tenantId ?? "", String(user.isSuperAdmin)]
++          [
++            user.fullName ?? "",
++            user.role ?? "",
++            user.tenantName ?? "",
++            user.tenantId ?? "",
++            String(user.isSuperAdmin),
++          ]
+             .map((value) => value.toLowerCase())
+             .some((value) => value.includes(search)),
+         )
+@@ -423,7 +494,7 @@ export const listPlatformUsersServerFn = createServerFn({ method: "GET" })
+           case "role":
+             return u.role ?? "";
+           case "tenantId":
+-            return u.tenantId ?? "";
++            return u.tenantName ?? u.tenantId ?? "";
+           case "isSuperAdmin":
+             return String(u.isSuperAdmin);
+           default:
+@@ -459,12 +530,17 @@ export const getPlatformOverviewServerFn = createServerFn({ method: "GET" })
+ 
+     const now = new Date();
+     const firstOfMonth = new Date(now.getFullYear(), now.getMonth(), 1).toISOString();
++    const twentyFourHoursAgo = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
+ 
+     const [
+       { count: totalHospitals },
+       { count: activeHospitals },
+       { count: totalUsers },
+       { count: newThisMonth },
++      { count: inactiveHospitals },
++      { count: recentAuditFailures },
++      { count: recentAuditDenials },
++      { count: recentAuditEvents },
+     ] = await Promise.all([
+       supabase.from("tenants").select("*", { count: "exact", head: true }),
+       supabase
+@@ -479,6 +555,24 @@ export const getPlatformOverviewServerFn = createServerFn({ method: "GET" })
+         .from("tenants")
+         .select("*", { count: "exact", head: true })
+         .gte("created_at", firstOfMonth),
++      supabase
++        .from("tenants")
++        .select("*", { count: "exact", head: true })
++        .eq("subscription_status", "inactive"),
++      supabase
++        .from("audit_logs")
++        .select("*", { count: "exact", head: true })
++        .eq("outcome", "failure")
++        .gte("created_at", twentyFourHoursAgo),
++      supabase
++        .from("audit_logs")
++        .select("*", { count: "exact", head: true })
++        .eq("outcome", "denied")
++        .gte("created_at", twentyFourHoursAgo),
++      supabase
++        .from("audit_logs")
++        .select("*", { count: "exact", head: true })
++        .gte("created_at", twentyFourHoursAgo),
+     ]);
+ 
+     return {
+@@ -486,6 +580,10 @@ export const getPlatformOverviewServerFn = createServerFn({ method: "GET" })
+       activeHospitals: activeHospitals ?? 0,
+       totalUsers: totalUsers ?? 0,
+       newThisMonth: newThisMonth ?? 0,
++      inactiveHospitals: inactiveHospitals ?? 0,
++      recentAuditFailures: recentAuditFailures ?? 0,
++      recentAuditDenials: recentAuditDenials ?? 0,
++      recentAuditEvents: recentAuditEvents ?? 0,
+     };
+   });
+ 
+@@ -520,3 +618,312 @@ export const platformOverviewQueryOptions = queryOptions({
+   queryFn: () => getPlatformOverviewServerFn(),
+   staleTime: 60_000,
+ });
++
++export interface PlatformActivityItem {
++  id: string;
++  action: string;
++  resource: string;
++  resourceId: string | null;
++  outcome: "success" | "denied" | "failure";
++  actorName: string | null;
++  actorRole: string | null;
++  hospitalName: string | null;
++  createdAt: string;
++}
++
++export interface PlatformActivityListResult {
++  items: PlatformActivityItem[];
++}
++
++/**
++ * Get recent platform-wide audit activity (cross-tenant).
++ */
++export const getRecentPlatformActivityServerFn = createServerFn({ method: "GET" })
++  .middleware([
++    jwtInterceptorMiddleware,
++    tenantFunctionMiddleware,
++    createAuthorizationMiddleware({
++      action: "platform.read",
++      getResource: (ctx) => ({ type: "tenant", id: ctx.tenantId }),
++    }),
++    platformAdminMiddleware,
++  ])
++  .handler(async ({ context }): Promise<PlatformActivityListResult> => {
++    const { supabase } = context as PlatformAdminContext;
++
++    const { data: rows, error } = await supabase
++      .from("audit_logs")
++      .select(
++        "id, action, resource, resource_id, outcome, actor_id, actor_role, tenant_id, created_at",
++      )
++      .order("created_at", { ascending: false })
++      .limit(10);
++
++    if (error) {
++      throw new Error(`Failed to load activity: ${error.message}`);
++    }
++
++    if (!rows || rows.length === 0) {
++      return { items: [] };
++    }
++
++    const actorIds = [...new Set((rows as { actor_id: string | null }[]).map((r) => r.actor_id).filter(Boolean))];
++    const tenantIds = [...new Set((rows as { tenant_id: string | null }[]).map((r) => r.tenant_id).filter(Boolean))];
++
++    const [{ data: actors }, { data: hospitals }] = await Promise.all([
++      actorIds.length > 0
++        ? supabase.from("profiles").select("id, full_name, role").in("id", actorIds)
++        : Promise.resolve({ data: [] }),
++      tenantIds.length > 0
++        ? supabase.from("tenants").select("id, name").in("id", tenantIds)
++        : Promise.resolve({ data: [] }),
++    ]);
++
++    const actorMap = new Map(
++      (actors ?? []).map((a: { id: string; full_name: string | null; role: string | null }) => [
++        a.id,
++        { name: a.full_name, role: a.role },
++      ]),
++    );
++
++    const hospitalMap = new Map(
++      (hospitals ?? []).map((h: { id: string; name: string }) => [h.id, h.name]),
++    );
++
++    const items = (rows as {
++      id: string;
++      action: string;
++      resource: string;
++      resource_id: string | null;
++      outcome: "success" | "denied" | "failure";
++      actor_id: string | null;
++      actor_role: string | null;
++      tenant_id: string | null;
++      created_at: string;
++    }[]).map((r) => ({
++      id: r.id,
++      action: r.action,
++      resource: r.resource,
++      resourceId: r.resource_id,
++      outcome: r.outcome,
++      actorName: r.actor_id ? (actorMap.get(r.actor_id)?.name ?? null) : null,
++      actorRole: r.actor_id ? (actorMap.get(r.actor_id)?.role ?? r.actor_role) : r.actor_role,
++      hospitalName: r.tenant_id ? (hospitalMap.get(r.tenant_id) ?? null) : null,
++      createdAt: r.created_at,
++    }));
++
++    return { items };
++  });
++
++export const recentPlatformActivityQueryOptions = queryOptions({
++  queryKey: ["platform", "activity"],
++  queryFn: () => getRecentPlatformActivityServerFn(),
++  staleTime: 30_000,
++});
++
++/**
++ * Update a hospital's core fields (cross-tenant).
++ */
++export const updatePlatformHospitalServerFn = createServerFn({ method: "POST" })
++  .middleware([
++    jwtInterceptorMiddleware,
++    tenantFunctionMiddleware,
++    createAuthorizationMiddleware({
++      action: "platform.write",
++      getResource: (ctx) => ({ type: "platform", id: ctx.tenantId }),
++    }),
++    platformAdminMiddleware,
++  ])
++  .inputValidator((input: unknown) => v.parse(UpdatePlatformHospitalInputSchema, input))
++  .handler(async ({ data, context }): Promise<PlatformHospital> => {
++    const { supabase } = context as PlatformAdminContext;
++
++    const { error } = await supabase
++      .from("tenants")
++      .update({
++        name: data.name,
++        slug: data.slug,
++        subscription_status: data.planType,
++      })
++      .eq("id", data.id);
++
++    if (error) {
++      throw new Error(`Failed to update hospital: ${error.message}`);
++    }
++
++    const { data: tenant, error: fetchError } = await supabase
++      .from("tenants")
++      .select(TENANT_SELECT)
++      .eq("id", data.id)
++      .single();
++
++    if (fetchError || !tenant) {
++      throw new Error("Hospital not found after update");
++    }
++
++    const { count } = await supabase
++      .from("profiles")
++      .select("*", { count: "exact", head: true })
++      .eq("tenant_id", data.id)
++      .eq("is_super_admin", false);
++
++    return mapTenantRowToHospital(tenant as TenantRow, count ?? 0);
++  });
++
++/**
++ * Toggle a hospital's active status (cross-tenant).
++ */
++export const toggleHospitalStatusServerFn = createServerFn({ method: "POST" })
++  .middleware([
++    jwtInterceptorMiddleware,
++    tenantFunctionMiddleware,
++    createAuthorizationMiddleware({
++      action: "platform.write",
++      getResource: (ctx) => ({ type: "platform", id: ctx.tenantId }),
++    }),
++    platformAdminMiddleware,
++  ])
++  .inputValidator((input: unknown) => v.parse(ToggleHospitalStatusInputSchema, input))
++  .handler(async ({ data, context }): Promise<PlatformHospital> => {
++    const { supabase } = context as PlatformAdminContext;
++
++    const { data: tenant, error: fetchError } = await supabase
++      .from("tenants")
++      .select(TENANT_SELECT)
++      .eq("id", data.id)
++      .single();
++
++    if (fetchError || !tenant) {
++      throw new Error("Hospital not found");
++    }
++
++    const currentStatus = (tenant as TenantRow).subscription_status ?? "active";
++    const newStatus = currentStatus === "inactive" ? "active" : "inactive";
++
++    const { error } = await supabase
++      .from("tenants")
++      .update({ subscription_status: newStatus })
++      .eq("id", data.id);
++
++    if (error) {
++      throw new Error(`Failed to toggle hospital status: ${error.message}`);
++    }
++
++    const { count } = await supabase
++      .from("profiles")
++      .select("*", { count: "exact", head: true })
++      .eq("tenant_id", data.id)
++      .eq("is_super_admin", false);
++
++    return mapTenantRowToHospital(
++      { ...(tenant as TenantRow), subscription_status: newStatus },
++      count ?? 0,
++    );
++  });
++
++/**
++ * Create a new hospital (tenant) (cross-tenant).
++ */
++export const createPlatformHospitalServerFn = createServerFn({ method: "POST" })
++  .middleware([
++    jwtInterceptorMiddleware,
++    tenantFunctionMiddleware,
++    createAuthorizationMiddleware({
++      action: "platform.write",
++      getResource: (ctx) => ({ type: "platform", id: ctx.tenantId }),
++    }),
++    platformAdminMiddleware,
++  ])
++  .inputValidator((input: unknown) => v.parse(CreatePlatformHospitalInputSchema, input))
++  .handler(async ({ data, context }): Promise<PlatformHospital> => {
++    const { supabase } = context as PlatformAdminContext;
++
++    const { data: tenant, error } = await supabase
++      .from("tenants")
++      .insert({
++        name: data.name,
++        slug: data.slug,
++        subscription_status: data.planType,
++      })
++      .select(TENANT_SELECT)
++      .single();
++
++    if (error) {
++      if (error.code === "23505") {
++        throw new Error("A hospital with this slug already exists");
++      }
++      throw new Error(`Failed to create hospital: ${error.message}`);
++    }
++
++    return mapTenantRowToHospital(tenant as TenantRow, 0);
++  });
++
++/**
++ * Invite a user into a hospital and attach the tenant-scoped profile.
++ */
++export const createPlatformHospitalUserServerFn = createServerFn({ method: "POST" })
++  .middleware([
++    jwtInterceptorMiddleware,
++    tenantFunctionMiddleware,
++    createAuthorizationMiddleware({
++      action: "platform.write",
++      getResource: (ctx) => ({ type: "platform", id: ctx.tenantId }),
++    }),
++    platformAdminMiddleware,
++  ])
++  .inputValidator((input: unknown) => v.parse(CreatePlatformHospitalUserInputSchema, input))
++  .handler(async ({ data, context }): Promise<PlatformUser> => {
++    const { supabase } = context as PlatformAdminContext;
++
++    const { data: tenant, error: tenantError } = await supabase
++      .from("tenants")
++      .select("id")
++      .eq("id", data.tenantId)
++      .single();
++
++    if (tenantError || !tenant) {
++      throw new Error("Hospital not found");
++    }
++
++    const serviceClient = createSupabaseServiceClient();
++    const normalizedEmail = data.email.trim().toLowerCase();
++    const inviteResult = await serviceClient.auth.admin.inviteUserByEmail(normalizedEmail, {
++      data: {
++        full_name: data.fullName,
++        tenant_id: data.tenantId,
++        role: data.role,
++      },
++    });
++
++    if (inviteResult.error || !inviteResult.data.user) {
++      throw new Error(`Failed to invite user: ${inviteResult.error?.message ?? "Unknown error"}`);
++    }
++
++    const userId = inviteResult.data.user.id;
++    const { error: profileError } = await (serviceClient as any).from("profiles").upsert({
++      id: userId,
++      tenant_id: data.tenantId,
++      full_name: data.fullName,
++      role: data.role,
++      is_super_admin: false,
++    });
++
++    if (profileError) {
++      throw new Error(`Failed to create user profile: ${profileError.message}`);
++    }
++
++    const { data: tenantNameRow } = await supabase
++      .from("tenants")
++      .select("name")
++      .eq("id", data.tenantId)
++      .single();
++
++    return {
++      id: userId,
++      fullName: data.fullName,
++      role: data.role,
++      isSuperAdmin: false,
++      tenantId: data.tenantId,
++      tenantName: tenantNameRow?.name ?? null,
++    };
++  });
+diff --git a/apps/web-vite/app/routes/_platform.platform.lazy.tsx b/apps/web-vite/app/routes/_platform.platform.lazy.tsx
+index ee2e6c88f..e9cae89d8 100644
+--- a/apps/web-vite/app/routes/_platform.platform.lazy.tsx
++++ b/apps/web-vite/app/routes/_platform.platform.lazy.tsx
+@@ -1,10 +1,31 @@
+ import { createLazyFileRoute, Link } from "@tanstack/react-router";
+ import { ContentSkeleton } from "../components/shell/ContentSkeleton";
+ import { useSuspenseQuery } from "@tanstack/react-query";
+-import { platformOverviewQueryOptions } from "../lib/server-fns/platform";
++import {
++  platformOverviewQueryOptions,
++  recentPlatformActivityQueryOptions,
++  type PlatformActivityItem,
++} from "../lib/server-fns/platform";
+ import { PlatformHospitalsTable } from "../components/tables/platform-hospitals-table";
+-import { Buildings, Users, Building, TrendUp } from "@/components/icons/phosphor";
+-import { buttonVariants } from "@khanect/ui";
++import {
++  Buildings,
++  Users,
++  Building,
++  TrendUp,
++  Heartbeat,
++  CheckCircle,
++  WarningCircle,
++  XCircle,
++  ScrollText,
++  Eye,
++  Pencil,
++  Plus,
++  Trash,
++  Lock,
++  Power,
++  Download,
++} from "@/components/icons/phosphor";
++import { buttonVariants, Badge } from "@khanect/ui";
+ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@khanect/ui";
+ 
+ export const Route = createLazyFileRoute("/_platform/platform")({
+@@ -12,8 +33,86 @@ export const Route = createLazyFileRoute("/_platform/platform")({
+   pendingComponent: ContentSkeleton,
+ });
+ 
++function PlatformHealthBadge({ stats }: { stats: { inactiveHospitals: number; recentAuditFailures: number; recentAuditDenials: number } }) {
++  if (stats.recentAuditFailures > 0) {
++    return <Badge variant="destructive">Critical</Badge>;
++  }
++  if (stats.inactiveHospitals > 0 || stats.recentAuditDenials > 0) {
++    return <Badge variant="warning">Attention</Badge>;
++  }
++  return <Badge variant="success">Healthy</Badge>;
++}
++
++function HealthIndicator({
++  icon: Icon,
++  iconClass,
++  label,
++}: {
++  icon: typeof CheckCircle;
++  iconClass: string;
++  label: string;
++}) {
++  return (
++    <div className="flex items-center gap-2">
++      <Icon className={`size-4 ${iconClass}`} />
++      <span className="text-sm">{label}</span>
++    </div>
++  );
++}
++
++function ActivityIcon({ action }: { action: string }) {
++  const iconClass = "size-3.5";
++  switch (action) {
++    case "view":
++      return <Eye className={iconClass} />;
++    case "create":
++    case "insert":
++      return <Plus className={iconClass} />;
++    case "update":
++      return <Pencil className={iconClass} />;
++    case "delete":
++      return <Trash className={iconClass} />;
++    case "login":
++    case "logout":
++      return <Lock className={iconClass} />;
++    case "toggle":
++      return <Power className={iconClass} />;
++    case "export":
++      return <Download className={iconClass} />;
++    default:
++      return <ScrollText className={iconClass} />;
++  }
++}
++
++function ActivityOutcomeDot({ outcome }: { outcome: PlatformActivityItem["outcome"] }) {
++  return (
++    <span
++      className={`size-2 rounded-full ${
++        outcome === "success"
++          ? "bg-success"
++          : outcome === "denied"
++            ? "bg-warning"
++            : "bg-destructive"
++      }`}
++      title={outcome}
++    />
++  );
++}
++
++function formatTimeAgo(value: string): string {
++  const diff = Date.now() - new Date(value).getTime();
++  const minutes = Math.floor(diff / 60_000);
++  if (minutes < 1) return "just now";
++  if (minutes < 60) return `${minutes}m ago`;
++  const hours = Math.floor(minutes / 60);
++  if (hours < 24) return `${hours}h ago`;
++  const days = Math.floor(hours / 24);
++  return `${days}d ago`;
++}
++
+ function PlatformOverviewPage() {
+   const { data: stats } = useSuspenseQuery(platformOverviewQueryOptions);
++  const { data: activity } = useSuspenseQuery(recentPlatformActivityQueryOptions);
+ 
+   const statCards = [
+     {
+@@ -52,7 +151,7 @@ function PlatformOverviewPage() {
+       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+         {statCards.map((stat) => (
+           <Card key={stat.title}>
+-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
++            <CardHeader className="flex flex-row items-center justify-between gap-y-0 pb-2">
+               <CardTitle className="text-sm font-medium">{stat.title}</CardTitle>
+               <stat.icon className="h-4 w-4 text-muted-foreground" weight="duotone" />
+             </CardHeader>
+@@ -68,6 +167,59 @@ function PlatformOverviewPage() {
+         <PlatformHospitalsTable variant="summary" />
+       </div>
+ 
++      {/* Recent Activity */}
++      <Card>
++        <CardHeader>
++          <div className="flex items-center justify-between">
++            <div className="flex items-center gap-2">
++              <ScrollText className="size-4 text-primary" />
++              <CardTitle className="text-base">Recent Activity</CardTitle>
++            </div>
++            <span className="text-xs text-muted-foreground">Last 10 events</span>
++          </div>
++          <CardDescription>Platform-wide audit trail</CardDescription>
++        </CardHeader>
++        <CardContent>
++          {activity.items.length === 0 ? (
++            <p className="text-sm text-muted-foreground">No recent activity.</p>
++          ) : (
++            <div className="flex flex-col gap-2">
++              {activity.items.map((item) => (
++                <div
++                  key={item.id}
++                  className="flex items-center gap-3 rounded-lg border p-2.5 transition-colors hover:bg-muted/40"
++                >
++                  <div className="flex size-8 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
++                    <ActivityIcon action={item.action} />
++                  </div>
++                  <div className="flex flex-1 flex-col gap-0.5 min-w-0">
++                    <div className="flex items-center gap-2">
++                      <span className="text-sm font-medium capitalize">{item.action}</span>
++                      <span className="text-xs text-muted-foreground">{item.resource}</span>
++                      <ActivityOutcomeDot outcome={item.outcome} />
++                    </div>
++                    <div className="flex items-center gap-2 text-xs text-muted-foreground">
++                      {item.hospitalName && (
++                        <span className="truncate">{item.hospitalName}</span>
++                      )}
++                      {item.actorName && (
++                        <span className="truncate">by {item.actorName}</span>
++                      )}
++                      {item.actorRole && (
++                        <span className="truncate">({item.actorRole})</span>
++                      )}
++                    </div>
++                  </div>
++                  <span className="shrink-0 text-xs text-muted-foreground">
++                    {formatTimeAgo(item.createdAt)}
++                  </span>
++                </div>
++              ))}
++            </div>
++          )}
++        </CardContent>
++      </Card>
++
+       <div className="grid gap-4 md:grid-cols-2">
+         <Card>
+           <CardHeader>
+@@ -92,16 +244,50 @@ function PlatformOverviewPage() {
+ 
+         <Card>
+           <CardHeader>
+-            <CardTitle className="text-base">System Status</CardTitle>
++            <div className="flex items-center justify-between">
++              <CardTitle className="text-base">Platform Health</CardTitle>
++              <PlatformHealthBadge stats={stats} />
++            </div>
++            <CardDescription>Real-time system indicators</CardDescription>
+           </CardHeader>
+-          <CardContent>
+-            <div className="flex items-center gap-2">
+-              <span className="size-2 rounded-full bg-success" />
+-              <span className="text-sm">All systems operational</span>
++          <CardContent className="flex flex-col gap-3">
++            <div className="grid grid-cols-2 gap-3">
++              <HealthIndicator
++                icon={stats.inactiveHospitals > 0 ? WarningCircle : CheckCircle}
++                iconClass={stats.inactiveHospitals > 0 ? "text-warning" : "text-success"}
++                label={`${stats.inactiveHospitals} inactive ${stats.inactiveHospitals === 1 ? "hospital" : "hospitals"}`}
++              />
++              <HealthIndicator
++                icon={stats.recentAuditFailures > 0 ? XCircle : CheckCircle}
++                iconClass={stats.recentAuditFailures > 0 ? "text-destructive" : "text-success"}
++                label={`${stats.recentAuditFailures} failures (24h)`}
++              />
++              <HealthIndicator
++                icon={stats.recentAuditDenials > 0 ? WarningCircle : CheckCircle}
++                iconClass={stats.recentAuditDenials > 0 ? "text-warning" : "text-success"}
++                label={`${stats.recentAuditDenials} denials (24h)`}
++              />
++              <HealthIndicator
++                icon={Heartbeat}
++                iconClass="text-muted-foreground"
++                label={`${stats.recentAuditEvents} events (24h)`}
++              />
++            </div>
++            <div className="flex items-center gap-2 rounded-lg bg-muted/50 p-2">
++              {stats.inactiveHospitals === 0 &&
++              stats.recentAuditFailures === 0 &&
++              stats.recentAuditDenials === 0 ? (
++                <>
++                  <CheckCircle className="size-4 text-success" />
++                  <span className="text-sm">All systems operational</span>
++                </>
++              ) : (
++                <>
++                  <WarningCircle className="size-4 text-warning" />
++                  <span className="text-sm">Attention required — review indicators above</span>
++                </>
++              )}
+             </div>
+-            <p className="mt-2 text-xs text-muted-foreground">
+-              Platform running normally across all regions
+-            </p>
+           </CardContent>
+         </Card>
+       </div>
+diff --git a/apps/web-vite/app/routes/_platform.platform.settings.lazy.tsx b/apps/web-vite/app/routes/_platform.platform.settings.lazy.tsx
+index 4fca3afbc..d45afbe14 100644
+--- a/apps/web-vite/app/routes/_platform.platform.settings.lazy.tsx
++++ b/apps/web-vite/app/routes/_platform.platform.settings.lazy.tsx
+@@ -1,6 +1,63 @@
+ import { createLazyFileRoute } from "@tanstack/react-router";
++import { useState, useEffect, useCallback } from "react";
+ import { ContentSkeleton } from "../components/shell/ContentSkeleton";
+-import { Gear, Bell, Shield, Palette } from "@/components/icons/phosphor";
++import { Card, CardContent, CardHeader } from "@khanect/ui";
++import { Button } from "@khanect/ui";
++import { Input } from "@khanect/ui";
++import { Label } from "@khanect/ui";
++import { Switch } from "@khanect/ui";
++import { Separator } from "@khanect/ui";
++import { cn } from "@khanect/ui";
++import { Gear, Bell, Shield, Palette, Check, X, Moon, Sun } from "@/components/icons/phosphor";
++import { useTheme, type AccentColor } from "@/lib/theme";
++
++const STORAGE_KEY = "khanect-platform-settings-v2";
++
++interface PersistedPlatformSettings {
++  platformName: string;
++  supportEmail: string;
++  emailNotifications: boolean;
++  newHospitalAlerts: boolean;
++  requireMfa: boolean;
++  autoLogout: boolean;
++}
++
++const DEFAULT_SETTINGS: PersistedPlatformSettings = {
++  platformName: "Khanect OMNI Health",
++  supportEmail: "support@khanect.com",
++  emailNotifications: true,
++  newHospitalAlerts: true,
++  requireMfa: false,
++  autoLogout: true,
++};
++
++function loadSettings(): PersistedPlatformSettings {
++  try {
++    const raw = localStorage.getItem(STORAGE_KEY);
++    if (raw) return { ...DEFAULT_SETTINGS, ...JSON.parse(raw) };
++  } catch {
++    // ignore parse errors
++  }
++  return { ...DEFAULT_SETTINGS };
++}
++
++function saveSettings(settings: PersistedPlatformSettings) {
++  try {
++    localStorage.setItem(STORAGE_KEY, JSON.stringify(settings));
++  } catch {
++    // ignore storage errors
++  }
++}
++
++function isValidEmail(value: string): boolean {
++  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.trim());
++}
++
++const ACCENT_OPTIONS: { value: AccentColor; label: string; bgClass: string }[] = [
++  { value: "emerald", label: "Emerald", bgClass: "bg-emerald-500" },
++  { value: "sky", label: "Sky", bgClass: "bg-sky-500" },
++  { value: "teal", label: "Teal", bgClass: "bg-teal-500" },
++];
+ 
+ export const Route = createLazyFileRoute("/_platform/platform/settings")({
+   component: PlatformSettingsPage,
+@@ -8,138 +65,269 @@ export const Route = createLazyFileRoute("/_platform/platform/settings")({
+ });
+ 
+ function PlatformSettingsPage() {
++  const { accent, setAccent, isDark, setIsDark } = useTheme();
++  const [settings, setSettings] = useState<PersistedPlatformSettings>(loadSettings);
++  const [saved, setSaved] = useState(false);
++  const [hasChanges, setHasChanges] = useState(false);
++  const [emailError, setEmailError] = useState<string | null>(null);
++
++  useEffect(() => {
++    const current = loadSettings();
++    setHasChanges(JSON.stringify(settings) !== JSON.stringify(current));
++  }, [settings]);
++
++  const update = useCallback(
++    <K extends keyof PersistedPlatformSettings>(key: K, value: PersistedPlatformSettings[K]) => {
++      setSettings((prev) => ({ ...prev, [key]: value }));
++      if (key === "supportEmail") {
++        setEmailError(null);
++      }
++    },
++    [],
++  );
++
++  const handleSave = () => {
++    if (!isValidEmail(settings.supportEmail)) {
++      setEmailError("Please enter a valid email address");
++      return;
++    }
++    saveSettings(settings);
++    setSaved(true);
++    setHasChanges(false);
++    setTimeout(() => setSaved(false), 2000);
++  };
++
++  const handleCancel = () => {
++    setSettings(loadSettings());
++    setEmailError(null);
++  };
++
++  const SectionHeader = ({
++    icon: Icon,
++    title,
++    subtitle,
++  }: {
++    icon: typeof Gear;
++    title: string;
++    subtitle: string;
++  }) => (
++    <div className="flex items-center gap-2">
++      <Icon className="size-5 text-muted-foreground" weight="duotone" />
++      <div>
++        <h3 className="text-base font-semibold">{title}</h3>
++        <p className="text-sm text-muted-foreground">{subtitle}</p>
++      </div>
++    </div>
++  );
++
+   return (
+-    <div className="p-6 space-y-6">
++    <div className="flex flex-col gap-6 p-6 max-w-2xl">
+       <div>
+         <h1 className="text-2xl font-semibold tracking-tight">Platform Settings</h1>
+         <p className="text-muted-foreground mt-1">Manage global platform configuration</p>
+       </div>
+ 
+-      <div className="space-y-6 max-w-2xl">
+-        {/* General Settings */}
+-        <div className="rounded-xl border bg-card shadow-sm">
+-          <div className="p-6 border-b">
+-            <div className="flex items-center gap-2">
+-              <Gear className="h-5 w-5 text-muted-foreground" weight="duotone" />
+-              <h3 className="text-base font-semibold">General</h3>
+-            </div>
+-            <p className="text-sm text-muted-foreground mt-1">Basic platform configuration</p>
++      {/* General Settings */}
++      <Card>
++        <CardHeader>
++          <SectionHeader icon={Gear} title="General" subtitle="Basic platform configuration" />
++        </CardHeader>
++        <CardContent className="flex flex-col gap-4">
++          <div className="flex flex-col gap-2">
++            <Label htmlFor="platform-name">Platform Name</Label>
++            <Input
++              id="platform-name"
++              value={settings.platformName}
++              onChange={(e) => update("platformName", e.target.value)}
++              placeholder="Enter platform name"
++              data-testid="platform-name-input"
++            />
+           </div>
+-          <div className="p-6 space-y-4">
+-            <div className="grid gap-2">
+-              <label className="text-sm font-medium">Platform Name</label>
+-              <input
+-                type="text"
+-                defaultValue="Khanect OMNI Health"
+-                className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
+-              />
+-            </div>
+-            <div className="grid gap-2">
+-              <label className="text-sm font-medium">Support Email</label>
+-              <input
+-                type="email"
+-                defaultValue="support@khanect.com"
+-                className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
+-              />
+-            </div>
++          <div className="flex flex-col gap-2">
++            <Label htmlFor="support-email">Support Email</Label>
++            <Input
++              id="support-email"
++              type="email"
++              value={settings.supportEmail}
++              onChange={(e) => update("supportEmail", e.target.value)}
++              placeholder="support@example.com"
++              aria-invalid={!!emailError}
++              data-testid="support-email-input"
++            />
++            {emailError ? (
++              <p className="text-sm text-destructive" data-testid="email-error">
++                {emailError}
++              </p>
++            ) : null}
+           </div>
+-        </div>
++        </CardContent>
++      </Card>
+ 
+-        {/* Notifications */}
+-        <div className="rounded-xl border bg-card shadow-sm">
+-          <div className="p-6 border-b">
+-            <div className="flex items-center gap-2">
+-              <Bell className="h-5 w-5 text-muted-foreground" weight="duotone" />
+-              <h3 className="text-base font-semibold">Notifications</h3>
++      {/* Notifications */}
++      <Card>
++        <CardHeader>
++          <SectionHeader
++            icon={Bell}
++            title="Notifications"
++            subtitle="Global notification settings"
++          />
++        </CardHeader>
++        <CardContent className="flex flex-col gap-4">
++          <div className="flex items-center justify-between">
++            <div className="flex flex-col gap-0.5">
++              <Label htmlFor="email-notifications" className="text-sm font-medium">
++                Email Notifications
++              </Label>
++              <span className="text-xs text-muted-foreground">
++                Send email alerts for critical events
++              </span>
+             </div>
+-            <p className="text-sm text-muted-foreground mt-1">Global notification settings</p>
++            <Switch
++              id="email-notifications"
++              checked={settings.emailNotifications}
++              onCheckedChange={(v) => update("emailNotifications", v)}
++              data-testid="email-notifications-switch"
++            />
+           </div>
+-          <div className="p-6 space-y-4">
+-            <div className="flex items-center justify-between">
+-              <div>
+-                <p className="text-sm font-medium">Email Notifications</p>
+-                <p className="text-sm text-muted-foreground">
+-                  Send email alerts for critical events
+-                </p>
+-              </div>
+-              <input type="checkbox" defaultChecked className="h-4 w-4" />
+-            </div>
+-            <div className="border-t pt-4 flex items-center justify-between">
+-              <div>
+-                <p className="text-sm font-medium">New Hospital Alerts</p>
+-                <p className="text-sm text-muted-foreground">
+-                  Notify when new hospitals are registered
+-                </p>
+-              </div>
+-              <input type="checkbox" defaultChecked className="h-4 w-4" />
++          <Separator />
++          <div className="flex items-center justify-between">
++            <div className="flex flex-col gap-0.5">
++              <Label htmlFor="new-hospital-alerts" className="text-sm font-medium">
++                New Hospital Alerts
++              </Label>
++              <span className="text-xs text-muted-foreground">
++                Notify when new hospitals are registered
++              </span>
+             </div>
++            <Switch
++              id="new-hospital-alerts"
++              checked={settings.newHospitalAlerts}
++              onCheckedChange={(v) => update("newHospitalAlerts", v)}
++              data-testid="new-hospital-alerts-switch"
++            />
+           </div>
+-        </div>
++        </CardContent>
++      </Card>
+ 
+-        {/* Security */}
+-        <div className="rounded-xl border bg-card shadow-sm">
+-          <div className="p-6 border-b">
+-            <div className="flex items-center gap-2">
+-              <Shield className="h-5 w-5 text-muted-foreground" weight="duotone" />
+-              <h3 className="text-base font-semibold">Security</h3>
++      {/* Security */}
++      <Card>
++        <CardHeader>
++          <SectionHeader icon={Shield} title="Security" subtitle="Security and access settings" />
++        </CardHeader>
++        <CardContent className="flex flex-col gap-4">
++          <div className="flex items-center justify-between">
++            <div className="flex flex-col gap-0.5">
++              <Label htmlFor="require-mfa" className="text-sm font-medium">
++                Require MFA
++              </Label>
++              <span className="text-xs text-muted-foreground">
++                Require two-factor authentication for all users
++              </span>
+             </div>
+-            <p className="text-sm text-muted-foreground mt-1">Security and access settings</p>
++            <Switch
++              id="require-mfa"
++              checked={settings.requireMfa}
++              onCheckedChange={(v) => update("requireMfa", v)}
++              data-testid="require-mfa-switch"
++            />
+           </div>
+-          <div className="p-6 space-y-4">
+-            <div className="flex items-center justify-between">
+-              <div>
+-                <p className="text-sm font-medium">Require MFA</p>
+-                <p className="text-sm text-muted-foreground">
+-                  Require two-factor authentication for all users
+-                </p>
+-              </div>
+-              <input type="checkbox" className="h-4 w-4" />
+-            </div>
+-            <div className="border-t pt-4 flex items-center justify-between">
+-              <div>
+-                <p className="text-sm font-medium">Auto Logout</p>
+-                <p className="text-sm text-muted-foreground">
+-                  Automatically log out inactive users
+-                </p>
+-              </div>
+-              <input type="checkbox" defaultChecked className="h-4 w-4" />
++          <Separator />
++          <div className="flex items-center justify-between">
++            <div className="flex flex-col gap-0.5">
++              <Label htmlFor="auto-logout" className="text-sm font-medium">
++                Auto Logout
++              </Label>
++              <span className="text-xs text-muted-foreground">
++                Automatically log out inactive users
++              </span>
+             </div>
++            <Switch
++              id="auto-logout"
++              checked={settings.autoLogout}
++              onCheckedChange={(v) => update("autoLogout", v)}
++              data-testid="auto-logout-switch"
++            />
+           </div>
+-        </div>
++        </CardContent>
++      </Card>
+ 
+-        {/* Appearance */}
+-        <div className="rounded-xl border bg-card shadow-sm">
+-          <div className="p-6 border-b">
++      {/* Appearance */}
++      <Card>
++        <CardHeader>
++          <SectionHeader
++            icon={Palette}
++            title="Appearance"
++            subtitle="Customize platform appearance"
++          />
++        </CardHeader>
++        <CardContent className="flex flex-col gap-5">
++          {/* Dark mode */}
++          <div className="flex items-center justify-between">
++            <div className="flex flex-col gap-0.5">
++              <Label htmlFor="dark-mode" className="text-sm font-medium">
++                Dark Mode
++              </Label>
++              <span className="text-xs text-muted-foreground">
++                Toggle between light and dark interface
++              </span>
++            </div>
+             <div className="flex items-center gap-2">
+-              <Palette className="h-5 w-5 text-muted-foreground" weight="duotone" />
+-              <h3 className="text-base font-semibold">Appearance</h3>
++              <Sun className={cn("size-4", !isDark ? "text-warning" : "text-muted-foreground")} />
++              <Switch
++                id="dark-mode"
++                checked={isDark}
++                onCheckedChange={setIsDark}
++                data-testid="dark-mode-switch"
++              />
++              <Moon className={cn("size-4", isDark ? "text-primary" : "text-muted-foreground")} />
+             </div>
+-            <p className="text-sm text-muted-foreground mt-1">Customize platform appearance</p>
+           </div>
+-          <div className="p-6">
+-            <label className="text-sm font-medium">Default Theme</label>
+-            <div className="flex gap-2 mt-2">
+-              <button className="flex-1 rounded-lg border px-4 py-2 text-sm hover:bg-muted">
+-                Light
+-              </button>
+-              <button className="flex-1 rounded-lg border px-4 py-2 text-sm hover:bg-muted">
+-                Dark
+-              </button>
+-              <button className="flex-1 rounded-lg bg-primary px-4 py-2 text-sm text-primary-foreground">
+-                System
+-              </button>
++
++          <Separator />
++
++          {/* Accent color */}
++          <div className="flex flex-col gap-2">
++            <Label className="text-sm font-medium">Accent Color</Label>
++            <span className="text-xs text-muted-foreground">
++              Choose the primary color theme for the platform
++            </span>
++            <div className="flex gap-3">
++              {ACCENT_OPTIONS.map((opt) => (
++                <button
++                  key={opt.value}
++                  type="button"
++                  onClick={() => setAccent(opt.value)}
++                  className={cn(
++                    "flex flex-col items-center gap-1.5 rounded-lg border p-2 transition-all",
++                    accent === opt.value
++                      ? "border-primary bg-primary/5 ring-1 ring-primary"
++                      : "border-input hover:bg-muted",
++                  )}
++                  aria-pressed={accent === opt.value}
++                  data-testid={`accent-${opt.value}`}
++                >
++                  <span
++                    className={cn("size-6 rounded-full", opt.bgClass)}
++                    aria-hidden="true"
++                  />
++                  <span className="text-xs font-medium">{opt.label}</span>
++                </button>
++              ))}
+             </div>
+           </div>
+-        </div>
+-
+-        <div className="flex justify-end gap-2">
+-          <button className="rounded-lg border px-4 py-2 text-sm font-medium hover:bg-muted">
+-            Cancel
+-          </button>
+-          <button className="rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90">
+-            Save Changes
+-          </button>
+-        </div>
++        </CardContent>
++      </Card>
++
++      {/* Actions */}
++      <div className="flex justify-end gap-3">
++        <Button variant="outline" onClick={handleCancel} disabled={!hasChanges}>
++          <X />
++          Cancel
++        </Button>
++        <Button onClick={handleSave} disabled={!hasChanges} data-testid="save-platform-settings">
++          {saved ? <Check /> : null}
++          {saved ? "Saved" : "Save Changes"}
++        </Button>
+       </div>
+     </div>
+   );

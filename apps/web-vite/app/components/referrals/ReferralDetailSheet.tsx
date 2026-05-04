@@ -46,12 +46,12 @@ function StatusBadge({ status }: { status: string }) {
 function PriorityBadge({ priority }: { priority: string }) {
   switch (priority) {
     case "emergency":
-      return <Badge className="bg-destructive/10 text-destructive text-[10px]">EMERGENCY</Badge>;
+      return <Badge className="bg-destructive/10 text-destructive text-xs">EMERGENCY</Badge>;
     case "urgent":
-      return <Badge className="bg-warning/10 text-warning text-[10px]">URGENT</Badge>;
+      return <Badge className="bg-warning/10 text-warning text-xs">URGENT</Badge>;
     default:
       return (
-        <Badge variant="outline" className="text-[10px]">
+        <Badge variant="outline" className="text-xs">
           Routine
         </Badge>
       );

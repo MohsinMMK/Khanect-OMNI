@@ -32,6 +32,7 @@ import {
   TableRow,
   cn,
 } from "@khanect/ui";
+import { CreateHospitalSheet } from "../platform/CreateHospitalSheet";
 
 const DEFAULT_PAGE_SIZE = 25;
 const SUMMARY_PAGE_SIZE = 5;
@@ -65,6 +66,7 @@ export function PlatformHospitalsTable({ variant = "full" }: PlatformHospitalsTa
   });
   const [rowSelection, setRowSelection] = React.useState<RowSelectionState>({});
   const [expandedId, setExpandedId] = React.useState<string | null>(null);
+  const [createOpen, setCreateOpen] = React.useState(false);
   const scrollRef = React.useRef<HTMLDivElement | null>(null);
 
   React.useEffect(() => {
@@ -346,6 +348,7 @@ export function PlatformHospitalsTable({ variant = "full" }: PlatformHospitalsTa
             </select>
             <button
               type="button"
+              onClick={() => setCreateOpen(true)}
               className="inline-flex h-10 items-center justify-center rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground transition-colors hover:opacity-95"
             >
               Add Hospital
@@ -444,6 +447,8 @@ export function PlatformHospitalsTable({ variant = "full" }: PlatformHospitalsTa
           </Table>
         </div>
       </div>
+
+      <CreateHospitalSheet open={createOpen} onOpenChange={setCreateOpen} />
 
       <div className="flex flex-col gap-3 md:hidden">
         {filteredRows.length === 0 ? (

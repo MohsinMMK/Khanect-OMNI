@@ -48,7 +48,7 @@ function EventTypeBadge({ type }: { type: string }) {
     discharge: "Discharge",
   };
   return (
-    <Badge variant="outline" className="text-[10px]">
+    <Badge variant="outline" className="text-xs">
       {labels[type] ?? type}
     </Badge>
   );

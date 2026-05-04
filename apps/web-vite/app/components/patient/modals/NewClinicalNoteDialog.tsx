@@ -58,12 +58,12 @@ export function NewClinicalNoteDialog({ open, onOpenChange, patientId, runtime }
             e.preventDefault();
             void form.handleSubmit();
           }}
-          className="space-y-4"
+          className="gap-y-4"
         >
           <div className="grid grid-cols-2 gap-3">
             <form.Field name="noteType">
               {(f) => (
-                <div className="space-y-1">
+                <div className="gap-y-1">
                   <Label htmlFor="note-type" className="text-xs">
                     Type
                   </Label>
@@ -83,7 +83,7 @@ export function NewClinicalNoteDialog({ open, onOpenChange, patientId, runtime }
             </form.Field>
             <form.Field name="title">
               {(f) => (
-                <div className="space-y-1">
+                <div className="gap-y-1">
                   <Label htmlFor="note-title" className="text-xs">
                     Title
                   </Label>
@@ -100,7 +100,7 @@ export function NewClinicalNoteDialog({ open, onOpenChange, patientId, runtime }
           </div>
           <form.Field name="body">
             {(f) => (
-              <div className="space-y-1">
+              <div className="gap-y-1">
                 <Label htmlFor="note-body" className="text-xs">
                   Body (SOAP format recommended)
                 </Label>

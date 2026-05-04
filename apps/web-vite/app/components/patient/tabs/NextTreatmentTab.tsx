@@ -21,9 +21,9 @@ const PRIORITY_CONFIG: Record<
   string,
   { label: string; color: string; icon: typeof WarningCircle }
 > = {
-  high: { label: "High Priority", color: "bg-red-100 text-red-800", icon: WarningCircle },
-  medium: { label: "Medium Priority", color: "bg-amber-100 text-amber-800", icon: WarningCircle },
-  low: { label: "Low Priority", color: "bg-blue-100 text-blue-800", icon: CheckCircle },
+  high: { label: "High Priority", color: "bg-destructive-subtle text-destructive", icon: WarningCircle },
+  medium: { label: "Medium Priority", color: "bg-warning-subtle text-warning", icon: WarningCircle },
+  low: { label: "Low Priority", color: "bg-info-subtle text-info", icon: CheckCircle },
 };
 
 const STATUS_CONFIG: Record<
@@ -88,7 +88,7 @@ export function NextTreatmentTab({ patient }: NextTreatmentTabProps) {
   const recommendedTreatments = upcomingTreatments.filter((t) => t.status !== "scheduled");
 
   return (
-    <div className="space-y-6">
+    <div className="gap-y-6">
       {/* Summary Cards */}
       <div className="grid grid-cols-3 gap-4">
         <Card>
@@ -107,8 +107,8 @@ export function NextTreatmentTab({ patient }: NextTreatmentTabProps) {
         <Card>
           <CardContent className="p-4">
             <div className="flex items-center gap-3">
-              <div className="size-10 rounded-full bg-amber-100 flex items-center justify-center">
-                <WarningCircle className="size-5 text-amber-600" />
+              <div className="size-10 rounded-full bg-warning-subtle flex items-center justify-center">
+                <WarningCircle className="size-5 text-warning" />
               </div>
               <div>
                 <p className="text-2xl font-bold">
@@ -122,8 +122,8 @@ export function NextTreatmentTab({ patient }: NextTreatmentTabProps) {
         <Card>
           <CardContent className="p-4">
             <div className="flex items-center gap-3">
-              <div className="size-10 rounded-full bg-blue-100 flex items-center justify-center">
-                <Stethoscope className="size-5 text-blue-600" />
+              <div className="size-10 rounded-full bg-info-subtle flex items-center justify-center">
+                <Stethoscope className="size-5 text-info" />
               </div>
               <div>
                 <p className="text-2xl font-bold">{recommendedTreatments.length}</p>
@@ -140,7 +140,7 @@ export function NextTreatmentTab({ patient }: NextTreatmentTabProps) {
           <CardTitle className="text-base font-semibold">Scheduled Treatments</CardTitle>
         </CardHeader>
         <CardContent>
-          <div className="space-y-4">
+          <div className="gap-y-4">
             {scheduledTreatments.map((treatment) => {
               const priorityConfig = PRIORITY_CONFIG[treatment.priority];
               const PriorityIcon = priorityConfig.icon;
@@ -162,7 +162,7 @@ export function NextTreatmentTab({ patient }: NextTreatmentTabProps) {
                   </div>
 
                   {/* Details */}
-                  <div className="flex-1 space-y-2">
+                  <div className="flex-1 gap-y-2">
                     <div className="flex items-start justify-between">
                       <div>
                         <h4 className="font-semibold">{treatment.treatment}</h4>
@@ -209,7 +209,7 @@ export function NextTreatmentTab({ patient }: NextTreatmentTabProps) {
             <CardTitle className="text-base font-semibold">Recommended & Pending</CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="space-y-3">
+            <div className="gap-y-3">
               {recommendedTreatments.map((treatment) => {
                 const statusConfig = STATUS_CONFIG[treatment.status];
                 const priorityConfig = PRIORITY_CONFIG[treatment.priority];

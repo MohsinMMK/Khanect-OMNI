@@ -71,7 +71,7 @@ export function VideoCallDialog({
           {state.status === "error" && !isLoading && (
             <div className="absolute inset-0 flex items-center justify-center text-white">
               <div className="text-center px-4">
-                <p className="text-red-400 mb-2 font-medium">Connection failed</p>
+                <p className="text-destructive mb-2 font-medium">Connection failed</p>
                 <p className="text-sm text-white/70">{state.error}</p>
               </div>
             </div>

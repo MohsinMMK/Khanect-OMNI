@@ -54,7 +54,7 @@ export function PatientIdentityRail({
           : "rounded-2xl motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-left-2 motion-safe:duration-300"
       }
     >
-      <CardContent className={compact ? "p-4" : "p-5 space-y-4"}>
+      <CardContent className={compact ? "p-4" : "p-5 gap-y-4"}>
         {/* Avatar + name */}
         <div
           className={`flex ${compact ? "flex-row gap-4 items-center" : "flex-col items-center text-center gap-3"}`}
@@ -86,7 +86,7 @@ export function PatientIdentityRail({
         {!compact && <Separator />}
 
         {/* Contact */}
-        <div className="space-y-2">
+        <div className="gap-y-2">
           {patient.phone && (
             <div className="flex items-center gap-2 text-sm">
               <Phone className="size-3.5 text-muted-foreground shrink-0" />

@@ -85,7 +85,7 @@ export function BillingTable({ invoices, isLoading, onPaymentClick }: BillingTab
 
   if (isLoading) {
     return (
-      <div className="space-y-4">
+      <div className="gap-y-4">
         <div className="flex gap-4">
           <Skeleton className="h-10 flex-1" />
           <Skeleton className="h-10 w-40" />
@@ -118,7 +118,7 @@ export function BillingTable({ invoices, isLoading, onPaymentClick }: BillingTab
   }
 
   return (
-    <div className="space-y-4">
+    <div className="gap-y-4">
       {/* Filters Bar */}
       <div className="flex flex-col sm:flex-row gap-3">
         <div className="relative flex-1">

@@ -324,7 +324,7 @@ function JobCard({ job, onOpen }: { job: FacilitiesJob; onOpen: (job: Facilities
   return (
     <Card
       className={cn(
-        "cursor-pointer transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md rounded-xl overflow-hidden",
+        "cursor-pointer transition-all duration-200 hover:-translate-y-0.5  rounded-xl overflow-hidden",
         priorityAccentClass(job.priority, job.status),
       )}
       onClick={() => onOpen(job)}

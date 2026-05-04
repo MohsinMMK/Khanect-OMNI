@@ -126,7 +126,7 @@ function ProviderDashboardPage() {
 
   return (
     <div className="flex min-h-full flex-col gap-4 p-4">
-      <section className="overflow-hidden rounded-3xl border border-border bg-card shadow-soft">
+      <section className="overflow-hidden rounded-3xl border border-border bg-card ">
         <div className="flex flex-col gap-4 p-4 lg:flex-row lg:items-end lg:justify-between">
           <div className="flex max-w-3xl flex-col gap-3">
             <Badge variant="secondary" className="w-fit">
@@ -155,7 +155,7 @@ function ProviderDashboardPage() {
           {shiftSummary.map((item) => (
             <Card
               key={item.label}
-              className="border-border bg-background/80 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-elevated motion-reduce:transition-none motion-reduce:hover:translate-y-0"
+              className="border-border bg-background/80 transition-all duration-200 hover:-translate-y-0.5 hover: motion-reduce:transition-none motion-reduce:hover:translate-y-0"
             >
               <CardHeader className="flex flex-row items-center justify-between gap-3 pb-2">
                 <div className="flex flex-col gap-1">
@@ -183,7 +183,7 @@ function ProviderDashboardPage() {
       )}
 
       <div className="grid min-h-0 flex-1 gap-4 xl:grid-cols-[minmax(0,1.4fr)_minmax(360px,0.8fr)]">
-        <Card className="min-h-0 overflow-hidden border-border bg-card shadow-soft">
+        <Card className="min-h-0 overflow-hidden border-border bg-card ">
           <CardHeader className="flex flex-col gap-3 pb-3 md:flex-row md:items-center md:justify-between">
             <div>
               <CardTitle>Clinical worklist</CardTitle>
@@ -222,7 +222,7 @@ function ProviderDashboardPage() {
         </Card>
 
         <div className="grid min-h-0 gap-4">
-          <Card className="border-border bg-card shadow-soft">
+          <Card className="border-border bg-card ">
             <CardHeader className="pb-3">
               <CardTitle>Shift progress</CardTitle>
               <CardDescription>Task throughput and urgent attention load.</CardDescription>
@@ -267,7 +267,7 @@ function ProviderDashboardPage() {
             </div>
 
             <TabsContent value="tasks" className="min-h-0">
-              <Card className="border-border bg-card shadow-soft">
+              <Card className="border-border bg-card ">
                 <CardHeader className="pb-3">
                   <CardTitle>Task stream</CardTitle>
                   <CardDescription>Assigned tasks ordered for shift execution.</CardDescription>
@@ -297,7 +297,7 @@ function ProviderDashboardPage() {
             </TabsContent>
 
             <TabsContent value="alerts" className="min-h-0">
-              <Card className="border-border bg-card shadow-soft">
+              <Card className="border-border bg-card ">
                 <CardHeader className="pb-3">
                   <CardTitle>Smart alerts</CardTitle>
                   <CardDescription>
@@ -464,7 +464,7 @@ function QuickActions() {
         <Link
           key={action.to}
           to={action.to}
-          className="group rounded-2xl border border-border bg-card p-4 transition-all duration-200 hover:-translate-y-0.5 hover:bg-muted/40 hover:shadow-elevated focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/30 motion-reduce:transition-none motion-reduce:hover:translate-y-0"
+          className="group rounded-2xl border border-border bg-card p-4 transition-all duration-200 hover:-translate-y-0.5 hover:bg-muted/40 hover: focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/30 motion-reduce:transition-none motion-reduce:hover:translate-y-0"
         >
           <div className="flex items-center justify-between gap-3">
             <div className="flex items-center gap-3">

@@ -678,7 +678,7 @@ function FulfillmentQueuePage() {
                 )}
               >
                 {STATUS_LABELS[s]}
-                <span className="text-[10px] tabular-nums">{statusCounts[s]}</span>
+                <span className="text-xs tabular-nums">{statusCounts[s]}</span>
               </button>
             ),
           )}
@@ -698,7 +698,7 @@ function FulfillmentQueuePage() {
               )}
             >
               {TYPE_LABELS[t]}
-              <span className="text-[10px] tabular-nums">{typeCounts[t]}</span>
+              <span className="text-xs tabular-nums">{typeCounts[t]}</span>
             </button>
           ))}
         </div>

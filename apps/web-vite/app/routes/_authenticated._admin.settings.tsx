@@ -87,7 +87,7 @@ function SettingsPage() {
         <div className="mb-4">
           <h2 className="text-lg font-semibold">Settings</h2>
         </div>
-        <nav className="space-y-1" role="tablist">
+        <nav className="gap-y-1" role="tablist">
           {SETTINGS_NAV.map((item) => {
             const Icon = item.icon;
             const isActive = activeTab === item.id;
@@ -101,7 +101,7 @@ function SettingsPage() {
                   isActive
                     ? "bg-muted text-foreground"
                     : "text-muted-foreground hover:bg-muted/50 hover:text-foreground",
-                  item.highlight && !isActive && "text-amber-500",
+                  item.highlight && !isActive && "text-warning",
                 )}
                 role="tab"
                 aria-selected={isActive}
@@ -167,7 +167,7 @@ function AccountSettings({ profile }: { profile: { fullName: string; email?: str
   });
 
   return (
-    <div className="space-y-6">
+    <div className="gap-y-6">
       <div>
         <h1 className="text-2xl font-semibold">Account</h1>
         <p className="text-sm text-muted-foreground">Manage your account settings and profile</p>
@@ -178,7 +178,7 @@ function AccountSettings({ profile }: { profile: { fullName: string; email?: str
           <CardTitle>Profile Information</CardTitle>
           <CardDescription>Update your profile details</CardDescription>
         </CardHeader>
-        <CardContent className="space-y-4">
+        <CardContent className="gap-y-4">
           {mutation.error && (
             <Alert variant="destructive">
               <AlertTitle>Update failed</AlertTitle>
@@ -198,7 +198,7 @@ function AccountSettings({ profile }: { profile: { fullName: string; email?: str
               e.preventDefault();
               form.handleSubmit();
             }}
-            className="space-y-4"
+            className="gap-y-4"
           >
             <FieldGroup>
               <form.AppField name="fullName">
@@ -267,7 +267,7 @@ function AppearanceSettings() {
 
 
   return (
-    <div className="space-y-6">
+    <div className="gap-y-6">
       <div>
         <h1 className="text-2xl font-semibold">Appearance</h1>
         <p className="text-sm text-muted-foreground">Customize your UI theme and preferences</p>
@@ -481,7 +481,7 @@ function ThemeCard({
         )}
       >
         {/* Mock content lines */}
-        <div className="p-2 space-y-1.5">
+        <div className="p-2 gap-y-1.5">
           <div
             className={cn(
               "h-1.5 rounded w-3/4",
@@ -512,7 +512,7 @@ function ThemeCard({
 // Placeholder for other settings sections
 function PlaceholderSettings({ title, description }: { title: string; description: string }) {
   return (
-    <div className="space-y-6">
+    <div className="gap-y-6">
       <div>
         <h1 className="text-2xl font-semibold">{title}</h1>
         <p className="text-sm text-muted-foreground">{description}</p>

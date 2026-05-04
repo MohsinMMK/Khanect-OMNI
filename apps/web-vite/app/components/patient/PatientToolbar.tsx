@@ -9,6 +9,7 @@ interface PatientToolbarProps {
   onSearchChange: (value: string) => void;
   onFilter?: () => void;
   onAdd?: () => void;
+  activeFilterCount?: number;
 }
 
 export function PatientToolbar({
@@ -18,6 +19,7 @@ export function PatientToolbar({
   onSearchChange,
   onFilter,
   onAdd,
+  activeFilterCount = 0,
 }: PatientToolbarProps) {
   return (
     <div className="flex items-center gap-3">
@@ -38,18 +40,24 @@ export function PatientToolbar({
       <ViewToggle value={viewMode} onChange={onViewChange} />
 
       {/* Filter */}
-      <Button variant="outline" size="sm" onClick={onFilter} className="gap-2 h-10">
+      <Button
+        variant={activeFilterCount > 0 ? "default" : "outline"}
+        size="sm"
+        onClick={onFilter}
+        className="gap-2 h-10"
+        data-testid="patient-filter-btn"
+      >
         <Faders data-icon="inline-start" />
         Filter
+        {activeFilterCount > 0 && (
+          <span className="inline-flex items-center justify-center rounded-full bg-primary-foreground text-primary text-xs font-medium size-5">
+            {activeFilterCount}
+          </span>
+        )}
       </Button>
 
       {/* Add Patient */}
-      <Button
-        size="sm"
-        onClick={onAdd}
-        className="gap-2 h-10 bg-emerald-600 hover:bg-emerald-700"
-        data-testid="add-patient"
-      >
+      <Button size="sm" onClick={onAdd} className="gap-2 h-10" data-testid="add-patient">
         <Plus data-icon="inline-start" />
         Add Patient
       </Button>

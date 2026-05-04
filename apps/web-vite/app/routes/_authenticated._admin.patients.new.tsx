@@ -79,7 +79,7 @@ function NewPatientPage() {
           e.preventDefault();
           form.handleSubmit();
         }}
-        className="space-y-6"
+        className="gap-y-6"
       >
         <FieldGroup>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">

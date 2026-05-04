@@ -92,7 +92,7 @@ function WardRequisitionsPage() {
             <div className="grid grid-cols-2 gap-3">
               <form.Field name="wardName">
                 {(f) => (
-                  <div className="space-y-1">
+                  <div className="gap-y-1">
                     <Label htmlFor="ward" className="text-xs">
                       Ward
                     </Label>
@@ -107,7 +107,7 @@ function WardRequisitionsPage() {
               </form.Field>
               <form.Field name="bedName">
                 {(f) => (
-                  <div className="space-y-1">
+                  <div className="gap-y-1">
                     <Label htmlFor="bed" className="text-xs">
                       Bed
                     </Label>
@@ -123,7 +123,7 @@ function WardRequisitionsPage() {
             </div>
             <form.Field name="itemName">
               {(f) => (
-                <div className="space-y-1">
+                <div className="gap-y-1">
                   <Label htmlFor="item" className="text-xs">
                     Search medication or supply
                   </Label>
@@ -139,7 +139,7 @@ function WardRequisitionsPage() {
             <div className="grid grid-cols-2 gap-3">
               <form.Field name="sku">
                 {(f) => (
-                  <div className="space-y-1">
+                  <div className="gap-y-1">
                     <Label htmlFor="sku" className="text-xs">
                       SKU
                     </Label>
@@ -154,7 +154,7 @@ function WardRequisitionsPage() {
               </form.Field>
               <form.Field name="quantity">
                 {(f) => (
-                  <div className="space-y-1">
+                  <div className="gap-y-1">
                     <Label htmlFor="qty" className="text-xs">
                       Quantity
                     </Label>
@@ -171,7 +171,7 @@ function WardRequisitionsPage() {
             </div>
             <form.Field name="urgency">
               {(f) => (
-                <div className="space-y-1">
+                <div className="gap-y-1">
                   <Label htmlFor="urgency" className="text-xs">
                     Urgency
                   </Label>
@@ -189,7 +189,7 @@ function WardRequisitionsPage() {
             </form.Field>
             <form.Field name="notes">
               {(f) => (
-                <div className="space-y-1">
+                <div className="gap-y-1">
                   <Label htmlFor="notes" className="text-xs">
                     Notes
                   </Label>
