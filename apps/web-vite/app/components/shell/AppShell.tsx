@@ -11,6 +11,10 @@ import { PlatformSidebar } from "./PlatformSidebar";
 
 import { RightSidebarDrawer, RightSidebarDrawerProvider } from "./RightSidebarDrawer";
 import { TopNav } from "./TopNav";
+import {
+  CommandPaletteProvider,
+  CommandPalette,
+} from "@/components/command-palette";
 
 import type { PersonaType } from "./sidebar-config";
 import { useEffect, useState } from "react";
@@ -22,6 +26,7 @@ interface AppShellProps {
 }
 
 const GLOBAL_SHORTCUTS: Array<[string, string]> = [
+  ["⌘K", "Open command palette"],
   ["?", "Show keyboard shortcuts"],
   ["/", "Focus search"],
   ["Esc", "Close modal / drawer"],
@@ -75,8 +80,9 @@ export function AppShell({ persona }: AppShellProps) {
     pathname.startsWith("/schedule") || pathname.startsWith("/provider/schedule");
 
   return (
-    <SidebarProvider defaultOpen={true}>
-      <RightSidebarDrawerProvider>
+    <CommandPaletteProvider>
+      <SidebarProvider defaultOpen={true}>
+        <RightSidebarDrawerProvider>
         <SidebarComponent />
         <SidebarInset>
           <div className="flex flex-1 flex-col min-w-0">
@@ -113,9 +119,11 @@ export function AppShell({ persona }: AppShellProps) {
             </dl>
           </DialogContent>
         </Dialog>
+        <CommandPalette />
         <Toaster position="bottom-right" richColors closeButton />
       </RightSidebarDrawerProvider>
-    </SidebarProvider>
+      </SidebarProvider>
+    </CommandPaletteProvider>
   );
 }
 
