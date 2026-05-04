@@ -11,6 +11,7 @@ import { StaffCountWidget } from "./StaffCountWidget";
 import { AppointmentsTodayWidget } from "./AppointmentsTodayWidget";
 import { BedAvailabilityWidget } from "./BedAvailabilityWidget";
 import { AlertsFeedWidget } from "./AlertsFeedWidget";
+import { RecentActivityWidget } from "./RecentActivityWidget";
 
 export interface WidgetDef {
   id: string;
@@ -100,6 +101,15 @@ export const WIDGET_REGISTRY: WidgetDef[] = [
     title: "Active Alerts",
     icon: Bell,
     component: AlertsFeedWidget as ComponentType<unknown>,
+    defaultSize: { w: 1, h: 2 },
+    minSize: { w: 1, h: 1 },
+    maxSize: { w: 2, h: 3 },
+  },
+  {
+    id: "recent-activity",
+    title: "Recent Activity",
+    icon: Clock,
+    component: RecentActivityWidget as ComponentType<unknown>,
     defaultSize: { w: 1, h: 2 },
     minSize: { w: 1, h: 1 },
     maxSize: { w: 2, h: 3 },
