@@ -34,6 +34,7 @@ import {
 } from "@khanect/ui";
 import { Download } from "@/components/icons/phosphor";
 import { exportToCsv } from "../../lib/csv-export";
+import { toast } from "sonner";
 
 const DEFAULT_PAGE_SIZE = 25;
 
@@ -345,6 +346,7 @@ export function PlatformUsersTable() {
                   { key: "superAdmin", label: "Super Admin" },
                 ],
               );
+              toast.success(`Exported ${filteredRows.length} users`);
             }}
             data-testid="export-users-csv"
           >

@@ -1,7 +1,8 @@
 import { createLazyFileRoute } from "@tanstack/react-router";
 import { ContentSkeleton } from "../components/shell/ContentSkeleton";
 import { useSuspenseQuery } from "@tanstack/react-query";
-import { Brain } from "@/components/icons/phosphor";
+import { ArrowsClockwise, Brain } from "@/components/icons/phosphor";
+import { useQueryClient } from "@tanstack/react-query";
 import {
   bedOccupancyForecastQueryOptions,
   revenueLeakageQueryOptions,
@@ -10,6 +11,7 @@ import {
 import { BedOccupancyForecastPanel } from "@/components/analytics/BedOccupancyForecast";
 import { RevenueLeakagePanel } from "@/components/analytics/RevenueLeakagePanel";
 import { VoiceEscalationMetricsPanel } from "@/components/analytics/VoiceEscalationMetrics";
+import { Button } from "@khanect/ui";
 
 export const Route = createLazyFileRoute("/_authenticated/_admin/ai-insights")({
   component: AIInsightsPage,
@@ -17,9 +19,16 @@ export const Route = createLazyFileRoute("/_authenticated/_admin/ai-insights")({
 });
 
 function AIInsightsPage() {
+  const queryClient = useQueryClient();
   const { data: forecast } = useSuspenseQuery(bedOccupancyForecastQueryOptions);
   const { data: revenueLeakage } = useSuspenseQuery(revenueLeakageQueryOptions);
   const { data: voiceMetrics } = useSuspenseQuery(voiceEscalationMetricsQueryOptions);
+
+  const handleRefresh = () => {
+    queryClient.invalidateQueries({ queryKey: bedOccupancyForecastQueryOptions.queryKey });
+    queryClient.invalidateQueries({ queryKey: revenueLeakageQueryOptions.queryKey });
+    queryClient.invalidateQueries({ queryKey: voiceEscalationMetricsQueryOptions.queryKey });
+  };
 
   return (
     <div className="flex flex-col gap-6 p-6">
@@ -36,6 +45,10 @@ function AIInsightsPage() {
             Predictive analytics and operational intelligence
           </p>
         </div>
+        <Button variant="outline" size="sm" className="gap-1.5" onClick={handleRefresh}>
+          <ArrowsClockwise className="size-3.5" />
+          Refresh
+        </Button>
       </div>
 
       {/* Analytics Grid */}

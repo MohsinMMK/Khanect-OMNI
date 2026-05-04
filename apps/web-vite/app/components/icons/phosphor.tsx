@@ -1,8 +1,10 @@
 import type { ComponentProps, ComponentType, ReactElement } from "react";
 import {
   ArrowLeft as ArrowLeftIcon,
+  ArrowCounterClockwise as ArrowCounterClockwiseIcon,
   ArrowRight as ArrowRightIcon,
   ArrowSquareOut as ArrowSquareOutIcon,
+  ArrowsClockwise as ArrowsClockwiseIcon,
   Bed as BedIcon,
   Bell as BellIcon,
   BookOpen as BookOpenIcon,
@@ -26,6 +28,7 @@ import {
   Clock as ClockIcon,
   Code as CodeIcon,
   Compass as CompassIcon,
+  CornersOut as CornersOutIcon,
   Crosshair as CrosshairIcon,
   CurrencyInr as CurrencyInrIcon,
   CreditCard as CreditCardIcon,
@@ -68,6 +71,7 @@ import {
   Pill as PillIcon,
   Plus as PlusIcon,
   Power as PowerIcon,
+  Printer as PrinterIcon,
   Receipt as ReceiptIcon,
   Robot as RobotIcon,
   Scroll as ScrollIcon,
@@ -112,9 +116,11 @@ function createIcon(Icon: ComponentType<IconProps>): IconComponent {
 
 export const AlertCircle = createIcon(WarningCircleIcon);
 export const AlertTriangle = createIcon(WarningIcon);
+export const ArrowCounterClockwise = createIcon(ArrowCounterClockwiseIcon);
 export const ArrowLeft = createIcon(ArrowLeftIcon);
 export const ArrowRight = createIcon(ArrowRightIcon);
 export const ArrowSquareOut = createIcon(ArrowSquareOutIcon);
+export const ArrowsClockwise = createIcon(ArrowsClockwiseIcon);
 export const Bed = createIcon(BedIcon);
 export const Bell = createIcon(BellIcon);
 export const BookOpen = createIcon(BookOpenIcon);
@@ -140,6 +146,7 @@ export const ClipboardText = createIcon(ClipboardTextIcon);
 export const Clock = createIcon(ClockIcon);
 export const Code = createIcon(CodeIcon);
 export const Compass = createIcon(CompassIcon);
+export const CornersOut = createIcon(CornersOutIcon);
 export const Crosshair = createIcon(CrosshairIcon);
 export const CreditCard = createIcon(CreditCardIcon);
 export const Database = createIcon(DatabaseIcon);
@@ -166,6 +173,7 @@ export const Heartbeat = createIcon(HeartbeatIcon);
 export const House = createIcon(HouseIcon);
 export const IdentificationCard = createIcon(IdentificationCardIcon);
 export const IndianRupee = createIcon(CurrencyInrIcon);
+export const CurrencyInr = createIcon(CurrencyInrIcon);
 export const Info = createIcon(InfoIcon);
 export const List = createIcon(ListIcon);
 export const Lock = createIcon(LockIcon);
@@ -186,6 +194,7 @@ export const Phone = createIcon(PhoneIcon);
 export const Pill = createIcon(PillIcon);
 export const Plus = createIcon(PlusIcon);
 export const Power = createIcon(PowerIcon);
+export const Printer = createIcon(PrinterIcon);
 export const Receipt = createIcon(ReceiptIcon);
 export const Robot = createIcon(RobotIcon);
 export const ScrollText = createIcon(ScrollIcon);

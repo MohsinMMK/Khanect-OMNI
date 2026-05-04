@@ -1,4 +1,4 @@
-import { X, CornersOut } from "@phosphor-icons/react";
+import { CornersOut, X } from "@/components/icons/phosphor";
 import { Button, cn } from "@khanect/ui";
 import { WidgetDragHandle } from "./WidgetDragHandle";
 
@@ -8,6 +8,18 @@ interface DashboardGridItemProps {
   onRemove: () => void;
   onNudge?: (direction: "up" | "down" | "left" | "right") => void;
   children: React.ReactNode;
+  lastUpdated?: Date;
+}
+
+function timeAgo(date?: Date): string {
+  if (!date) return "";
+  const seconds = Math.floor((Date.now() - date.getTime()) / 1000);
+  if (seconds < 60) return "Just now";
+  const minutes = Math.floor(seconds / 60);
+  if (minutes < 60) return `${minutes}m ago`;
+  const hours = Math.floor(minutes / 60);
+  if (hours < 24) return `${hours}h ago`;
+  return `${Math.floor(hours / 24)}d ago`;
 }
 
 export function DashboardGridItem({
@@ -16,6 +28,7 @@ export function DashboardGridItem({
   onRemove,
   onNudge,
   children,
+  lastUpdated,
 }: DashboardGridItemProps) {
   return (
     <div
@@ -25,7 +38,14 @@ export function DashboardGridItem({
       )}
     >
       <div className="flex items-center justify-between gap-2 border-b border-border/40 px-3 py-2">
-        <WidgetDragHandle title={title} disabled={!isEditing} />
+        <div className="flex items-center gap-2 min-w-0">
+          <WidgetDragHandle title={title} disabled={!isEditing} />
+          {lastUpdated && !isEditing && (
+            <span className="text-[10px] text-muted-foreground tabular-nums">
+              {timeAgo(lastUpdated)}
+            </span>
+          )}
+        </div>
 
         {isEditing && (
           <div className="flex items-center gap-1">

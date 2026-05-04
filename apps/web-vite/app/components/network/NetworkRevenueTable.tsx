@@ -6,6 +6,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription, Button } fro
 import { Badge } from "@khanect/ui";
 import { Download, CaretUpDown } from "@/components/icons/phosphor";
 import { exportToCsv } from "../../lib/csv-export";
+import { toast } from "sonner";
 import type { NetworkRevenueResponse } from "@khanect/data-layer";
 import { useState, useMemo } from "react";
 
@@ -45,7 +46,7 @@ export function NetworkRevenueTable({ data }: NetworkRevenueTableProps) {
   const handleExport = () => {
     exportToCsv(
       `network-revenue-${new Date().toISOString().split("T")[0]}.csv`,
-      data.hospitals.map((h) => ({
+      sortedHospitals.map((h) => ({
         hospital_id: h.hospital_id,
         hospital_name: h.hospital_name,
         invoice_count: h.invoice_count,
@@ -60,6 +61,7 @@ export function NetworkRevenueTable({ data }: NetworkRevenueTableProps) {
         { key: "avg_invoice", label: "Avg Invoice (₹)" },
       ],
     );
+    toast.success(`Exported ${sortedHospitals.length} hospitals`);
   };
 
   return (

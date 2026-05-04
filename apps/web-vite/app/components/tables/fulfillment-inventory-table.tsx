@@ -37,6 +37,7 @@ import { Input } from "@khanect/ui";
 import { Badge } from "@khanect/ui";
 import { Download } from "@/components/icons/phosphor";
 import { exportToCsv } from "../../lib/csv-export";
+import { toast } from "sonner";
 import { AdjustStockDialog } from "../fulfillment/AdjustStockDialog";
 import { differenceInDays, parseISO } from "date-fns";
 
@@ -299,6 +300,7 @@ export function FulfillmentInventoryTable() {
                   { key: "expiry_date", label: "Expiry" },
                 ],
               );
+              toast.success(`Exported ${rows.length} inventory items`);
             }}
             data-testid="export-inventory-csv"
           >

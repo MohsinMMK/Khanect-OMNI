@@ -5,7 +5,7 @@ import { patientDetailQueryOptions } from "@khanect/data-layer";
 import { createWebRuntime } from "../lib/data-layer/runtime";
 import { Tabs, TabsContent, TabsList, TabsTrigger, Button } from "@khanect/ui";
 import { useState } from "react";
-import { ArrowLeft } from "@/components/icons/phosphor";
+import { ArrowLeft, Printer } from "@/components/icons/phosphor";
 import {
   PatientDetailHeader,
   PatientInformationTab,
@@ -76,15 +76,26 @@ function PatientDetailPage() {
 
   return (
     <div className="flex flex-col gap-6 p-4">
-      <Button
-        variant="ghost"
-        size="sm"
-        className="w-fit gap-1 text-muted-foreground hover:text-foreground"
-        onClick={() => navigate({ to: "/patients" })}
-      >
-        <ArrowLeft className="size-4" />
-        Back to patients
-      </Button>
+      <div className="flex items-center justify-between">
+        <Button
+          variant="ghost"
+          size="sm"
+          className="w-fit gap-1 text-muted-foreground hover:text-foreground"
+          onClick={() => navigate({ to: "/patients" })}
+        >
+          <ArrowLeft className="size-4" />
+          Back to patients
+        </Button>
+        <Button
+          variant="outline"
+          size="sm"
+          className="gap-1.5"
+          onClick={() => window.print()}
+        >
+          <Printer className="size-4" />
+          Print
+        </Button>
+      </div>
       {/* Patient Header */}
       <PatientDetailHeader
         patient={patientWithUI}

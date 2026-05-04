@@ -18,6 +18,7 @@ import {
 } from "@/components/icons/phosphor";
 import { Button } from "@khanect/ui";
 import { exportToCsv } from "../../lib/csv-export";
+import { toast } from "sonner";
 import { useState, useMemo } from "react";
 
 const EVENT_ICONS: Record<string, React.ReactNode> = {
@@ -62,7 +63,7 @@ export function AuditLogViewer({ runtime }: AuditLogViewerProps) {
   const handleExport = () => {
     exportToCsv(
       `audit-log-${new Date().toISOString().split("T")[0]}.csv`,
-      entries.map((e) => ({
+      filteredEntries.map((e) => ({
         id: e.id,
         event_type: e.event_type,
         action: e.action,
@@ -81,6 +82,7 @@ export function AuditLogViewer({ runtime }: AuditLogViewerProps) {
         { key: "ip_address", label: "IP Address" },
       ],
     );
+    toast.success(`Exported ${filteredEntries.length} audit entries`);
   };
 
   return (

@@ -25,6 +25,7 @@ import type { ViewMode } from "../components/staff/ViewToggle";
 import { Badge, Button } from "@khanect/ui";
 import { X, Download, Users } from "@/components/icons/phosphor";
 import { exportToCsv } from "../lib/csv-export";
+import { toast } from "sonner";
 import { useState, useMemo, useCallback } from "react";
 import { adminPatientsListQuery } from "../lib/admin-table-queries";
 import {
@@ -341,6 +342,7 @@ function PatientsPage() {
                   { key: "created_at", label: "Registered" },
                 ],
               );
+              toast.success(`Exported ${filteredPatients.length} patients`);
             }}
             data-testid="export-patients-csv"
           >
@@ -396,6 +398,7 @@ function PatientsPage() {
                   { key: "created_at", label: "Registered" },
                 ],
               );
+              toast.success(`Exported ${selectedPatients.length} patients`);
             }}>
               <Download className="size-3.5" />
               Export

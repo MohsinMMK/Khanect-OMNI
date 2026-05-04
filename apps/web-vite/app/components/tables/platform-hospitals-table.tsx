@@ -35,6 +35,7 @@ import {
 import { CreateHospitalSheet } from "../platform/CreateHospitalSheet";
 import { exportToCsv } from "../../lib/csv-export";
 import { Download } from "@/components/icons/phosphor";
+import { toast } from "sonner";
 
 const DEFAULT_PAGE_SIZE = 25;
 const SUMMARY_PAGE_SIZE = 5;
@@ -331,13 +332,25 @@ export function PlatformHospitalsTable({ variant = "full" }: PlatformHospitalsTa
           </Link>
         ) : (
           <div className="flex flex-col gap-3 md:min-w-[32rem] md:flex-row md:items-center">
-            <input
-              aria-label="Search hospitals"
-              value={search}
-              onChange={(event) => setSearch(event.target.value)}
-              placeholder="Search hospitals, slug, plan"
-              className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm outline-none transition focus:border-ring focus:ring-2 focus:ring-ring/20 md:flex-1"
-            />
+            <div className="relative md:flex-1">
+              <input
+                aria-label="Search hospitals"
+                value={search}
+                onChange={(event) => setSearch(event.target.value)}
+                placeholder="Search hospitals, slug, plan"
+                className="h-10 w-full rounded-md border border-input bg-background px-3 pr-9 text-sm outline-none transition focus:border-ring focus:ring-2 focus:ring-ring/20"
+              />
+              {search && (
+                <button
+                  type="button"
+                  className="absolute right-2 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+                  onClick={() => setSearch("")}
+                  aria-label="Clear search"
+                >
+                  ✕
+                </button>
+              )}
+            </div>
             <select
               aria-label="Filter hospitals by active state"
               value={activeFilter}
@@ -379,6 +392,7 @@ export function PlatformHospitalsTable({ variant = "full" }: PlatformHospitalsTa
                     { key: "created", label: "Created" },
                   ],
                 );
+                toast.success(`Exported ${filteredRows.length} hospitals`);
               }}
               className="inline-flex h-10 items-center justify-center gap-2 rounded-md border border-input px-4 text-sm font-medium text-foreground transition-colors hover:bg-muted"
               data-testid="export-hospitals-csv"

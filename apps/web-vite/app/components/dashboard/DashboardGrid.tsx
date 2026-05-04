@@ -26,6 +26,7 @@ export function DashboardGrid({
   const { width, containerRef } = useContainerWidth();
   const [liveMessage, setLiveMessage] = useState<string>("");
   const timeoutRef = useRef<number | null>(null);
+  const [lastUpdated] = useState<Date>(() => new Date());
 
   const layouts = useMemo(() => {
     return {
@@ -146,6 +147,7 @@ export function DashboardGrid({
                   isEditing={isEditing}
                   onRemove={() => handleRemove(widgetId)}
                   onNudge={(dir) => handleNudge(widgetId, dir)}
+                  lastUpdated={lastUpdated}
                 >
                   <Widget {...props} />
                 </DashboardGridItem>

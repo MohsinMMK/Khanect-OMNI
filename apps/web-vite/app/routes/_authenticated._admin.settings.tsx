@@ -38,6 +38,7 @@ import { FieldGroup } from "../components/forms/field";
 import { UpdateProfileInputSchema } from "@khanect/data-layer";
 import { updateProfileServerFn, getProfileServerFn } from "../lib/server-fns/settings";
 import { useTheme, type AccentColor } from "../lib/theme";
+import { toast } from "sonner";
 
 export const Route = createFileRoute("/_authenticated/_admin/settings")({
   loader: async () => {
@@ -156,6 +157,7 @@ function AccountSettings({ profile }: { profile: { fullName: string; email?: str
     mutationFn: (data: unknown) => updateProfileServerFn({ data }),
     onSuccess: () => {
       setSaved(true);
+      toast.success("Profile saved successfully");
       setTimeout(() => setSaved(false), 3000);
     },
   });
@@ -481,9 +483,9 @@ function ThemeCard({
       <div
         className={cn(
           "aspect-video rounded-md mb-3 border",
-          theme === "light" && "bg-white border-gray-200",
-          theme === "dark" && "bg-slate-900 border-slate-800",
-          theme === "system" && "bg-gradient-to-r from-white to-slate-900 border-gray-300",
+          theme === "light" && "bg-background border-border",
+          theme === "dark" && "bg-foreground border-border",
+          theme === "system" && "bg-gradient-to-r from-background to-foreground border-border",
         )}
       >
         {/* Mock content lines */}
@@ -491,17 +493,17 @@ function ThemeCard({
           <div
             className={cn(
               "h-1.5 rounded w-3/4",
-              theme === "light" && "bg-gray-200",
-              theme === "dark" && "bg-slate-800",
-              theme === "system" && "bg-gray-300",
+              theme === "light" && "bg-muted",
+              theme === "dark" && "bg-muted-foreground",
+              theme === "system" && "bg-muted",
             )}
           />
           <div
             className={cn(
               "h-1.5 rounded w-1/2",
-              theme === "light" && "bg-gray-200",
-              theme === "dark" && "bg-slate-800",
-              theme === "system" && "bg-gray-300",
+              theme === "light" && "bg-muted",
+              theme === "dark" && "bg-muted-foreground",
+              theme === "system" && "bg-muted",
             )}
           />
         </div>

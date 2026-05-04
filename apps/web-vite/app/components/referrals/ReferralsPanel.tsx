@@ -13,6 +13,7 @@ import {
 import { CheckCircle, XCircle, Clock, Building, User, Eye, Download } from "@/components/icons/phosphor";
 import { Button } from "@khanect/ui";
 import { exportToCsv } from "../../lib/csv-export";
+import { toast } from "sonner";
 import { ReferralDetailSheet } from "./ReferralDetailSheet";
 
 function StatusBadge({ status }: { status: string }) {
@@ -87,6 +88,7 @@ function ReferralList({ direction, runtime, onViewDetail }: ReferralListProps) {
         { key: "hospital", label: "Hospital" },
       ],
     );
+    toast.success(`Exported ${referrals.length} referrals`);
   };
 
   async function handleStatus(id: string, status: string) {

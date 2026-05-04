@@ -28,6 +28,7 @@ import {
 } from "@khanect/ui";
 import { Download } from "@/components/icons/phosphor";
 import { exportToCsv } from "../../lib/csv-export";
+import { toast } from "sonner";
 
 type HospitalUser = PlatformHospitalDetail["users"][number];
 
@@ -190,6 +191,7 @@ export function PlatformHospitalUsersTable({ users }: PlatformHospitalUsersTable
                   { key: "superAdmin", label: "Super Admin" },
                 ],
               );
+              toast.success(`Exported ${sortedUsers.length} users`);
             }}
             data-testid="export-hospital-users-csv"
           >

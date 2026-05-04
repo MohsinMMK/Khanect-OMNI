@@ -12,8 +12,7 @@ import {
   SelectValue,
   Skeleton,
 } from "@khanect/ui";
-import { CreditCard, Download, ShieldCheck, ChartBar } from "@/components/icons/phosphor";
-import { ArrowsClockwise } from "@phosphor-icons/react";
+import { ArrowsClockwise, ChartBar, CreditCard, Download, ShieldCheck } from "@/components/icons/phosphor";
 import {
   StatisticsReportsDashboard,
   type StatisticsReportFilters,
@@ -193,7 +192,10 @@ export function StatisticsPage() {
           </Badge>
         </div>
         <div className="flex items-center gap-2">
-          <Button variant="outline" size="sm" className="h-7 gap-1.5 text-xs">
+          <Button variant="outline" size="sm" className="h-7 gap-1.5 text-xs" onClick={() => {
+            queryClient.invalidateQueries({ queryKey: statisticsKeys.overview() });
+            queryClient.invalidateQueries({ queryKey: statisticsKeys.history() });
+          }}>
             <ArrowsClockwise className="size-3" />
             <span className="hidden sm:inline">Refresh</span>
           </Button>

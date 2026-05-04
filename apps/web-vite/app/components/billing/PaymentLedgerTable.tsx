@@ -11,14 +11,15 @@ import {
   DropdownMenuTrigger,
 } from "@khanect/ui";
 import {
-  MagnifyingGlass,
-  Calendar,
-  Download,
-  CaretDown,
   ArrowCounterClockwise,
+  Calendar,
+  CaretDown,
   CurrencyInr,
+  Download,
+  MagnifyingGlass,
   X,
-} from "@phosphor-icons/react";
+} from "@/components/icons/phosphor";
+import { toast } from "sonner";
 import { cn } from "@khanect/ui";
 import { exportToCsv } from "../../lib/csv-export";
 import type { PaymentLedgerEntry } from "../../lib/server/billing-data";
@@ -213,6 +214,7 @@ export function PaymentLedgerTable({ entries, isLoading }: PaymentLedgerTablePro
                 { key: "notes", label: "Notes" },
               ],
             );
+            toast.success(`Exported ${filteredEntries.length} ledger entries`);
           }}
         >
           <Download className="size-4" />

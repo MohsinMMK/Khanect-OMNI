@@ -6,6 +6,7 @@ import { Skeleton } from "@khanect/ui";
 import type { InsuranceClaim } from "@khanect/data-layer";
 import { ClaimStatusBadge } from "./ClaimStatusBadge";
 import { Eye, FileText, Download } from "@/components/icons/phosphor";
+import { toast } from "sonner";
 import { exportToCsv } from "../../lib/csv-export";
 
 interface ClaimsTableProps {
@@ -106,6 +107,7 @@ export function ClaimsTable({ claims, isLoading, onViewClaim }: ClaimsTableProps
         { key: "submission_date", label: "Submitted" },
       ],
     );
+    toast.success(`Exported ${claims.length} claims`);
   };
 
   return (

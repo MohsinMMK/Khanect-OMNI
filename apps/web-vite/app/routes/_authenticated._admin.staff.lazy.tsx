@@ -17,6 +17,7 @@ import { useState, useMemo } from "react";
 import { Button } from "@khanect/ui";
 import { X, Download, Users } from "@/components/icons/phosphor";
 import { exportToCsv } from "../lib/csv-export";
+import { toast } from "sonner";
 import { adminStaffListQuery } from "../lib/admin-table-queries";
 import {
   createStaffServerFn,
@@ -256,6 +257,7 @@ function StaffPage() {
                   { key: "location", label: "Location" },
                 ],
               );
+              toast.success(`Exported ${filteredStaff.length} staff`);
             }}
             data-testid="export-staff-csv"
           >
@@ -313,6 +315,7 @@ function StaffPage() {
                   { key: "location", label: "Location" },
                 ],
               );
+              toast.success(`Exported ${selectedStaffMembers.length} staff`);
             }}>
               <Download className="size-3.5" />
               Export

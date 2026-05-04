@@ -10,7 +10,8 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@khanect/ui";
-import { MagnifyingGlass, Calendar, Download, CaretDown, FileText, X } from "@phosphor-icons/react";
+import { Calendar, CaretDown, Download, FileText, MagnifyingGlass, X } from "@/components/icons/phosphor";
+import { toast } from "sonner";
 import { exportToCsv } from "../../lib/csv-export";
 import { ExpandableInvoiceRow, type Invoice } from "./ExpandableInvoiceRow";
 
@@ -183,6 +184,7 @@ export function BillingTable({ invoices, isLoading, onPaymentClick }: BillingTab
                 { key: "status", label: "Status" },
               ],
             );
+            toast.success(`Exported ${filteredInvoices.length} invoices`);
           }}
           data-testid="export-invoices-csv"
         >
