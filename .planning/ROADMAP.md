@@ -1,98 +1,154 @@
-# Roadmap: v0.6-op — Production Hardening
+# Roadmap: v0.7 — Feature Velocity Sprint
 
-**Milestone:** v0.6-op  
-**Goal:** Stabilize production, resolve security gaps, harden authorization  
-**Created:** 2026-04-30
+**Milestone:** v0.7  
+**Goal:** Deliver 30 production-ready web features across 6 phases using GSD + Taskplane + parallel agent execution  
+**Created:** 2026-05-05  
+**Depends on:** v0.6-op Phase 04 completion (or pause)
 
 ---
 
 ## Phase Overview
 
-| # | Phase | Goal | Requirements | Status |
-|---|-------|------|--------------|--------|
-| 01 | Admin Dashboard Real-Time Data | Replace mock data with live APIs; add new widgets; real-time updates | DASH-01–DASH-06 | ✅ Complete |
-| 02 | OpenFGA Enforce Rollout | Flip authorization from shadow to enforce mode | AUTH-01–AUTH-04 | ⏸️ Blocked |
-| 03 | ABDM Integration E2E | Verify government health exchange callbacks end-to-end | ABDM-01–ABDM-03 | ✅ Complete |
-| 04 | Reports Service Refactor | Split monolith, add pagination, read replicas | REPT-01–REPT-04 | 📋 Planned |
+| # | Phase | Goal | Task Count | Features | Status |
+|---|-------|------|------------|----------|--------|
+| 01 | Shell & Navigation Foundation | Global UX surfaces: command palette, notifications, shortcuts, AI panel | 5 | WF-001–WF-005 | 📋 Planned |
+| 02 | Settings Hardening | Replace placeholder settings with backend-persistent, validated forms | 5 | WS-001–WS-005 | 📋 Planned |
+| 03 | Patient Management Enhancements | Advanced filtering, bulk actions, clinical widgets | 5 | WP-001–WP-005 | 📋 Planned |
+| 04 | Clinical & Operations | Bed board, vitals, tasks, shifts, inventory | 5 | WC-001–WC-005 | 📋 Planned |
+| 05 | Billing & Compliance | Export, claims workflow, wire orphaned compliance components | 5 | WB-001–WB-005 | 📋 Planned |
+| 06 | AI & Engagement | Real AI chat, smart alerts, health content, reminders, timeline | 5 | WE-001–WE-005 | 📋 Planned |
 
 ---
 
-## Phase 01: Admin Dashboard Real-Time Data
+## Phase 01: Shell & Navigation Foundation
 
-**Goal:** The dashboard currently shows hardcoded mock data in 4 of 8 widgets. This phase wires all chart widgets to real backend APIs and adds new operational widgets.
+**Goal:** Complete the shell UX with keyboard-driven navigation, notifications, activity feeds, and AI panel.
 
 **Requirements:**
-- **DASH-01:** InpatientOverviewCard queries real monthly patient admission data from Supabase
-- **DASH-02:** DepartmentOccupancyCard queries real bed occupancy per department from inpatient service
-- **DASH-03:** AverageWaitTimeCard queries real appointment wait times from schedule service
-- **DASH-04:** DepartmentRevenueCard queries real revenue per department from billing service
-- **DASH-05:** Add `alerts-feed` widget showing active alerts from alerts table + fulfillment_alerts
-- **DASH-06:** Add `bed-occupancy` widget showing live bed status from inpatient service
+- **WF-001:** Global Command Palette (Cmd+K) with fuzzy search, route navigation, action triggers
+- **WF-002:** Notification Center dropdown in TopNav with unread badges, type filtering, mock data
+- **WF-003:** Recent Activity dashboard widget with chronological feed, event types, semantic badges
+- **WF-004:** Keyboard Shortcuts help overlay (triggered by `?` or Cmd+Shift+?) showing all shortcuts
+- **WF-005:** Right Sidebar AI Assistant panel replacing placeholder with real chat interface
 
 **Success Criteria:**
-1. All 8 widgets display live data (no hardcoded arrays remaining)
-2. New widgets are registered, appear in widget picker, and have default layouts
-3. Dashboard builds without errors; all tests pass
-4. Statistics engine query pattern is safe (no unbounded Promise.all)
+1. All shell features work without page reload
+2. Keyboard shortcuts are discoverable and functional
+3. Notification center shows realistic mock data with proper filtering
+4. AI assistant panel renders in right drawer with message history
+5. All features follow shadcn compliance and design system rules
 
 **Depends on:** None
 
 ---
 
-## Phase 02: OpenFGA Enforce Rollout
+## Phase 02: Settings Hardening
 
-**Goal:** Move OpenFGA from shadow mode (logs only) to enforce mode (denies unauthorized requests).
+**Goal:** Replace "Coming Soon" placeholders with production-ready, backend-integrated settings.
 
 **Requirements:**
-- **AUTH-01:** Operator reviews shadow logs for false positives
-- **AUTH-02:** Fix any authorization gaps discovered in shadow logs
-- **AUTH-03:** Update Kustomize overlay from `shadow` to `enforce`
-- **AUTH-04:** Validate canary tenant enforcement still works
+- **WS-001:** General Settings persistence — language and timezone saved to backend profile
+- **WS-002:** Notification Preferences backend — read/write email/push preferences to Supabase
+- **WS-003:** Reminder Settings backend — appointment/medication/task reminder hours persisted
+- **WS-004:** Integration Settings validation — webhook URL validation, API key masking, test ping
+- **WS-005:** Profile Settings backend — full name, email, avatar upload via server functions
 
 **Success Criteria:**
-1. OpenFGA mode = `enforce` in production
-2. No legitimate requests denied (validated via shadow log review)
-3. Unauthorized requests are blocked with proper error messages
+1. All settings sections read from and write to backend
+2. Form validation uses existing `useAppForm` + Zod schemas
+3. Toast notifications confirm saves
+4. No "Coming Soon" placeholders remain in settings
+5. Settings changes persist across sessions
 
-**Blocked by:** Operator review of shadow logs
+**Depends on:** Phase 01 (settings navigation pattern established)
 
 ---
 
-## Phase 03: ABDM Integration E2E
+## Phase 03: Patient Management Enhancements
 
-**Goal:** Verify the government-mandated health data exchange (ABDM) works end-to-end.
+**Goal:** Make patient list and detail views production-ready with filtering, bulk actions, and clinical data.
 
 **Requirements:**
-- **ABDM-01:** Obtain sandbox credentials from Indian government health authority
-- **ABDM-02:** Verify callback HMAC+ECDSA signature validation against sandbox
-- **ABDM-03:** Test patient data push/pull with sandbox environment
+- **WP-001:** Advanced Patient Filters — multi-column filters (status, department, date range, priority) with saved filter presets
+- **WP-002:** Bulk Patient Actions — select multiple patients, bulk export CSV, bulk status update
+- **WP-003:** Patient Vitals Tracking Widget — widget showing latest vitals (BP, HR, temp, SpO2) with sparkline trends
+- **WP-004:** Patient Clinical Notes Tab — rich text notes in patient detail with author, timestamp, audit trail
+- **WP-005:** Patient Medication History Widget — medication list with dosage, frequency, prescribing doctor, status
 
 **Success Criteria:**
-1. ABDM callbacks are verified and processed correctly
-2. Patient data exchange works bidirectionally
-3. Error handling covers government API schema drift
+1. Patient table supports advanced filtering without performance degradation
+2. Bulk actions work on selections up to 100 rows
+3. Vitals widget displays mock data with proper medical formatting
+4. Clinical notes support creation, editing, and soft-delete
+5. Medication history shows accurate mock data with status badges
 
-**Unblocked:** Sandbox credentials obtained 2026-04-30
+**Depends on:** Phase 02 (patient data patterns from profile settings)
 
 ---
 
-## Phase 04: Reports Service Refactor
+## Phase 04: Clinical & Operations
 
-**Goal:** Split the 1,423-line `reports/service.go` monolith into maintainable per-domain packages.
+**Goal:** Add core hospital operations views: bed management, lab results, task board, shifts, inventory.
 
 **Requirements:**
-- **REPT-01:** Extract per-domain report packages (billing, inventory, fulfillment, clinical)
-- **REPT-02:** Add cursor-based pagination to all report endpoints
-- **REPT-03:** Route read-heavy reports to read replica
-- **REPT-04:** Add tests for each extracted report package
+- **WC-001:** Bed Board View — grid view of wards/rooms/beds with occupancy status, patient assignment, cleaning status
+- **WC-002:** Lab Results Dashboard Widget — widget showing pending/recent lab orders with status and priority
+- **WC-003:** Task Management Board — Kanban board (todo/in-progress/done) for staff tasks with drag-and-drop
+- **WC-004:** Staff Shift Calendar — calendar view showing staff shifts with coverage gaps highlighted
+- **WC-005:** Inventory Alert Widget — widget showing low-stock items, expiring medications, reorder alerts
 
 **Success Criteria:**
-1. No file over 300 lines in reports domain
-2. All reports paginated with cursor-based navigation
-3. Read replica routing works for heavy reports
-4. Test coverage > 70% for each package
+1. Bed board shows realistic ward layout with color-coded status
+2. Lab results widget integrates with existing dashboard widget system
+3. Task board supports create, move, assign, and complete operations
+4. Shift calendar shows weekly/monthly views with conflict detection
+5. Inventory widget alerts use semantic warning/destructive tokens
 
-**Depends on:** CloudNativePG read replica setup (infrastructure)
+**Depends on:** Phase 03 (patient data model established)
+
+---
+
+## Phase 05: Billing & Compliance
+
+**Goal:** Wire orphaned compliance components and add billing production features.
+
+**Requirements:**
+- **WB-001:** Invoice Export (PDF) — generate and download PDF invoices from billing table
+- **WB-002:** Claims Processing Workflow — status-driven claims workflow (draft → submitted → approved → paid)
+- **WB-003:** Audit Log Viewer — wire existing `AuditLogViewer` component to `/compliance/audit-logs` route
+- **WB-004:** Consent Manager — wire existing `ConsentManager` component to `/compliance/consents` route
+- **WB-005:** Anonymization Manager — wire existing `AnonymizationManager` component to `/compliance/anonymization` route
+
+**Success Criteria:**
+1. PDF export uses client-side generation (no backend dependency for pilot)
+2. Claims workflow has proper status transitions with validation
+3. All three compliance components are routed and accessible from sidebar
+4. Audit logs show mock data with filtering by date range and user
+5. Consent manager shows patient consent statuses with granular controls
+
+**Depends on:** Phase 04 (operations data model supports billing linking)
+
+---
+
+## Phase 06: AI & Engagement
+
+**Goal:** Replace AI placeholders with real integration and add patient engagement features.
+
+**Requirements:**
+- **WE-001:** Real AI Chat Integration — replace simulated responses with Genkit backend via server functions
+- **WE-002:** Smart Alert Rules Engine — rule-based alert configuration (thresholds, conditions, actions)
+- **WE-003:** Health Education Content Widget — widget showing curated health articles with search and categories
+- **WE-004:** Appointment Reminders Manager — manage reminder templates, schedules, delivery status
+- **WE-005:** Health Timeline Visualization — interactive timeline of patient events (visits, labs, meds, notes)
+
+**Success Criteria:**
+1. AI assistant calls backend `services/backend/agent/` via server functions
+2. Smart alerts are configurable per tenant with mock rule engine
+3. Health education widget displays mock articles with category filtering
+4. Reminders manager shows templates and mock delivery logs
+5. Health timeline renders chronologically with zoom and filter controls
+
+**Depends on:** Phase 05 (compliance infrastructure supports audit logging for AI)
 
 ---
 
@@ -100,20 +156,91 @@
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| DASH-01 | 01 | ✅ Complete |
-| DASH-02 | 01 | ✅ Complete |
-| DASH-03 | 01 | ✅ Complete (appointment-density proxy) |
-| DASH-04 | 01 | ✅ Complete (proportional distribution) |
-| DASH-05 | 01 | ✅ Complete |
-| DASH-06 | 01 | ✅ Complete |
-| AUTH-01 | 02 | Blocked |
-| AUTH-02 | 02 | Blocked |
-| AUTH-03 | 02 | Blocked |
-| AUTH-04 | 02 | Blocked |
-| ABDM-01 | 03 | ✅ Complete |
-| ABDM-02 | 03 | ✅ Complete |
-| ABDM-03 | 03 | ✅ Complete |
-| REPT-01 | 04 | Planned |
-| REPT-02 | 04 | Planned |
-| REPT-03 | 04 | Planned |
-| REPT-04 | 04 | Planned |
+| WF-001 | 01 | 📋 Planned |
+| WF-002 | 01 | 📋 Planned |
+| WF-003 | 01 | 📋 Planned |
+| WF-004 | 01 | 📋 Planned |
+| WF-005 | 01 | 📋 Planned |
+| WS-001 | 02 | 📋 Planned |
+| WS-002 | 02 | 📋 Planned |
+| WS-003 | 02 | 📋 Planned |
+| WS-004 | 02 | 📋 Planned |
+| WS-005 | 02 | 📋 Planned |
+| WP-001 | 03 | 📋 Planned |
+| WP-002 | 03 | 📋 Planned |
+| WP-003 | 03 | 📋 Planned |
+| WP-004 | 03 | 📋 Planned |
+| WP-005 | 03 | 📋 Planned |
+| WC-001 | 04 | 📋 Planned |
+| WC-002 | 04 | 📋 Planned |
+| WC-003 | 04 | 📋 Planned |
+| WC-004 | 04 | 📋 Planned |
+| WC-005 | 04 | 📋 Planned |
+| WB-001 | 05 | 📋 Planned |
+| WB-002 | 05 | 📋 Planned |
+| WB-003 | 05 | 📋 Planned |
+| WB-004 | 05 | 📋 Planned |
+| WB-005 | 05 | 📋 Planned |
+| WE-001 | 06 | 📋 Planned |
+| WE-002 | 06 | 📋 Planned |
+| WE-003 | 06 | 📋 Planned |
+| WE-004 | 06 | 📋 Planned |
+| WE-005 | 06 | 📋 Planned |
+
+---
+
+## Execution Strategy
+
+### Wave Scheduling (Per Phase)
+
+| Wave | Tasks | Parallel? | Rationale |
+|------|-------|-----------|-----------|
+| 1 | Independent features with no shared files | ✅ Yes | Zero file overlap |
+| 2 | Features touching shared files (e.g., registry.ts) | ❌ Serial | Lane affinity via file scope |
+| 3 | Integration features requiring prior wave | ❌ Serial | Dependency enforcement |
+
+### Batch Execution
+
+- **Batch A (Pilot):** WF-001, WF-002, WF-003 (already created as DS-008/009/010)
+- **Batch B:** WF-004, WF-005, WS-001, WS-002
+- **Batch C:** WS-003, WS-004, WS-005, WP-001, WP-002
+- **Batch D:** WP-003, WP-004, WP-005, WC-001, WC-002
+- **Batch E:** WC-003, WC-004, WC-005, WB-001, WB-002
+- **Batch F:** WB-003, WB-004, WB-005, WE-001, WE-002
+- **Batch G:** WE-003, WE-004, WE-005
+
+### Review Strategy
+
+- L0 (None): WF-003, WC-002, WC-005, WE-003 (widget-only, pattern-follow)
+- L1 (Plan): WF-001, WF-002, WF-004, WS-001–005, WP-001–002, WB-003–005
+- L2 (Plan+Code): WF-005, WP-003–005, WC-001, WC-003–004, WB-001–002, WE-001–002
+- L3 (Full): WE-005 (health timeline — complex visualization)
+
+### Verification Gate (Per Phase)
+
+```bash
+# After each phase
+cd apps/web-vite
+pnpm exec vp lint
+pnpm exec tsc --noEmit -p tsconfig.json --skipLibCheck
+pnpm exec vp test --run
+pnpm exec vp build
+```
+
+---
+
+## Risks and Mitigations
+
+| Risk | Likelihood | Impact | Mitigation |
+|------|------------|--------|------------|
+| Merge conflicts on shared files | Medium | High | File scope lane affinity, phase gating |
+| Context overflow on complex tasks | Medium | Medium | M-sized tasks only, no XL |
+| Review bottleneck (L2/L3) | High | Medium | Reserve L3 for 2 tasks only, default L1 |
+| Backend dependency unavailable | Medium | High | Mock data fallback in all tasks |
+| shadcn component missing | Low | Low | Add via `pnpm dlx shadcn@latest add` |
+| Mobile parity gap | Low | Low | Web-first milestone; mobile in v0.8 |
+
+---
+
+> **Previous Milestone:** [v0.6-op — Production Hardening](#roadmap-v06-op--production-hardening)  
+> **Next Milestone:** v0.8 — Mobile Parity & API Hardening (planned)

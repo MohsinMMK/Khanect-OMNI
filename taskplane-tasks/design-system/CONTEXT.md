@@ -25,7 +25,7 @@ This area owns the visual design system implementation for Khanect OMNI — the 
 - Inter font for sans, JetBrains Mono for monospace
 
 ## Next Task ID
-DS-006
+DS-011
 
 ## Active Tasks
 - DS-001-css-foundation
@@ -33,3 +33,7 @@ DS-006
 - DS-003-core-components
 - DS-004-extended-components
 - DS-005-verification-build
+- DS-007-mobile-hex-colors
+- DS-008-command-palette
+- DS-009-notification-center
+- DS-010-recent-activity-widget
