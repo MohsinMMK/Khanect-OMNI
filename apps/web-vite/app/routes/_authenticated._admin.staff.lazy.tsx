@@ -205,7 +205,6 @@ function StaffPage() {
   };
 
   const handleEmailStaff = (staff: StaffMemberWithUI) => {
-    // TODO: Implement email staff functionality
     window.location.href = `mailto:${staff.email}`;
   };
 

@@ -18,6 +18,7 @@ import {
 } from "@/components/icons/phosphor";
 import { Button } from "@khanect/ui";
 import { exportToCsv } from "../../lib/csv-export";
+import { useState, useMemo } from "react";
 
 const EVENT_ICONS: Record<string, React.ReactNode> = {
   data_access: <Eye className="size-3" />,
@@ -46,6 +47,17 @@ interface AuditLogViewerProps {
 export function AuditLogViewer({ runtime }: AuditLogViewerProps) {
   const { data } = useAuditLog(runtime);
   const entries = data?.entries ?? [];
+  const [eventFilter, setEventFilter] = useState<string>("all");
+
+  const eventTypes = useMemo(() => {
+    const types = new Set(entries.map((e) => e.event_type));
+    return ["all", ...Array.from(types).sort()];
+  }, [entries]);
+
+  const filteredEntries = useMemo(() => {
+    if (eventFilter === "all") return entries;
+    return entries.filter((e) => e.event_type === eventFilter);
+  }, [entries, eventFilter]);
 
   const handleExport = () => {
     exportToCsv(
@@ -86,11 +98,32 @@ export function AuditLogViewer({ runtime }: AuditLogViewerProps) {
         )}
       </CardHeader>
       <CardContent>
+        {entries.length > 0 && eventTypes.length > 1 && (
+          <div className="flex flex-wrap items-center gap-2 mb-3">
+            <span className="text-xs text-muted-foreground uppercase tracking-wider">Filter:</span>
+            {eventTypes.map((t) => (
+              <Button
+                key={t}
+                variant={eventFilter === t ? "secondary" : "outline"}
+                size="sm"
+                className="h-6 text-xs capitalize px-2"
+                onClick={() => setEventFilter(t)}
+              >
+                {t.replace(/_/g, " ")}
+              </Button>
+            ))}
+            {eventFilter !== "all" && (
+              <Button variant="ghost" size="sm" className="h-6 text-xs px-2" onClick={() => setEventFilter("all")}>Clear</Button>
+            )}
+          </div>
+        )}
         {entries.length === 0 ? (
           <p className="text-sm text-muted-foreground">No audit entries found.</p>
+        ) : filteredEntries.length === 0 ? (
+          <p className="text-sm text-muted-foreground">No audit entries match the selected filter.</p>
         ) : (
           <div className="flex flex-col gap-2">
-            {entries.map((entry) => (
+            {filteredEntries.map((entry) => (
               <div key={entry.id} className="flex items-start gap-3 rounded-lg border p-3">
                 <div className="flex size-7 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
                   {EVENT_ICONS[entry.event_type] ?? <Eye className="size-3" />}

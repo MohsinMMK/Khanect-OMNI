@@ -282,13 +282,25 @@ export function PlatformUsersTable() {
           </p>
         </div>
         <div className="grid gap-2 md:min-w-[34rem] md:grid-cols-3">
-          <input
-            aria-label="Search platform users"
-            value={search}
-            onChange={(event) => setSearch(event.target.value)}
-            placeholder="Search by name, role, tenant"
-            className="h-10 rounded-md border border-input bg-background px-3 text-sm outline-none transition focus:border-ring focus:ring-2 focus:ring-ring/20 md:col-span-3"
-          />
+          <div className="relative md:col-span-3">
+            <input
+              aria-label="Search platform users"
+              value={search}
+              onChange={(event) => setSearch(event.target.value)}
+              placeholder="Search by name, role, tenant"
+              className="h-10 w-full rounded-md border border-input bg-background px-3 pr-9 text-sm outline-none transition focus:border-ring focus:ring-2 focus:ring-ring/20"
+            />
+            {search && (
+              <button
+                type="button"
+                className="absolute right-2 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+                onClick={() => setSearch("")}
+                aria-label="Clear search"
+              >
+                ✕
+              </button>
+            )}
+          </div>
           <select
             aria-label="Filter users by role"
             value={roleFilter}

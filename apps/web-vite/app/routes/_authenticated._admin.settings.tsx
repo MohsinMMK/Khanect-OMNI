@@ -12,6 +12,11 @@ import {
   Code,
   Sparkle,
   Check,
+  Envelope,
+  CalendarCheck,
+  Flask,
+  Database,
+  ShieldCheck,
 } from "@/components/icons/phosphor";
 import {
   Alert,
@@ -23,6 +28,10 @@ import {
   CardTitle,
   CardDescription,
   cn,
+  Label,
+  Switch,
+  Input,
+  Button,
 } from "@khanect/ui";
 import { useAppForm } from "../components/forms/form-hook";
 import { FieldGroup } from "../components/forms/field";
@@ -120,22 +129,19 @@ function SettingsPage() {
         {activeTab === "account" && <AccountSettings profile={profile} />}
         {activeTab === "appearance" && <AppearanceSettings />}
         {activeTab === "general" && (
-          <PlaceholderSettings title="General" description="General application settings" />
+          <GeneralSettings />
         )}
         {activeTab === "notifications" && (
-          <PlaceholderSettings
-            title="Notifications"
-            description="Manage your notification preferences"
-          />
+          <NotificationSettings />
         )}
         {activeTab === "reminders" && (
-          <PlaceholderSettings title="Reminders" description="Configure reminder settings" />
+          <ReminderSettings />
         )}
         {activeTab === "integrations" && (
-          <PlaceholderSettings title="Integrations" description="Manage third-party integrations" />
+          <IntegrationSettings />
         )}
         {activeTab === "upgrade" && (
-          <PlaceholderSettings title="Upgrade to Pro" description="Unlock premium features" />
+          <UpgradeSettings />
         )}
       </main>
     </div>
@@ -509,32 +515,387 @@ function ThemeCard({
   );
 }
 
-// Placeholder for other settings sections
-function PlaceholderSettings({ title, description }: { title: string; description: string }) {
+const LS_SETTINGS_KEY = "khanect:admin-settings";
+
+function loadAdminSettings(): Record<string, unknown> {
+  if (typeof window === "undefined") return {};
+  try {
+    const raw = localStorage.getItem(LS_SETTINGS_KEY);
+    if (raw) return JSON.parse(raw);
+  } catch {}
+  return {};
+}
+
+function saveAdminSettings(settings: Record<string, unknown>) {
+  if (typeof window === "undefined") return;
+  localStorage.setItem(LS_SETTINGS_KEY, JSON.stringify(settings));
+}
+
+function useAdminSetting<T>(key: string, defaultValue: T): [T, (v: T) => void] {
+  const [value, setValue] = useState<T>(() => {
+    const stored = loadAdminSettings();
+    return (stored[key] as T) ?? defaultValue;
+  });
+
+  const update = (next: T) => {
+    setValue(next);
+    const stored = loadAdminSettings();
+    stored[key] = next;
+    saveAdminSettings(stored);
+  };
+
+  return [value, update];
+}
+
+function ToggleItem({
+  id,
+  label,
+  description,
+  checked,
+  onChange,
+  icon: Icon,
+}: {
+  id: string;
+  label: string;
+  description: string;
+  checked: boolean;
+  onChange: (v: boolean) => void;
+  icon: typeof Bell;
+}) {
   return (
-    <div className="gap-y-6">
+    <div className="flex items-center justify-between py-3">
+      <div className="flex items-center gap-3">
+        <div className="flex size-8 items-center justify-center rounded-md bg-muted">
+          <Icon className="size-4 text-muted-foreground" />
+        </div>
+        <div className="flex flex-col">
+          <Label htmlFor={id} className="text-sm font-medium">{label}</Label>
+          <span className="text-xs text-muted-foreground">{description}</span>
+        </div>
+      </div>
+      <Switch id={id} checked={checked} onCheckedChange={onChange} />
+    </div>
+  );
+}
+
+function GeneralSettings() {
+  const [language, setLanguage] = useAdminSetting("general.language", "en");
+  const [timezone, setTimezone] = useAdminSetting("general.timezone", "Asia/Kolkata");
+
+  return (
+    <div className="flex flex-col gap-6">
       <div>
-        <h1 className="text-2xl font-semibold">{title}</h1>
-        <p className="text-sm text-muted-foreground">{description}</p>
+        <h1 className="text-2xl font-semibold">General</h1>
+        <p className="text-sm text-muted-foreground">General application settings</p>
       </div>
 
       <Card>
         <CardHeader>
-          <CardTitle>Coming Soon</CardTitle>
-          <CardDescription>This section is under development</CardDescription>
+          <CardTitle>Regional</CardTitle>
+          <CardDescription>Language and timezone preferences</CardDescription>
         </CardHeader>
-        <CardContent>
-          <div className="flex flex-col items-center justify-center py-12 text-center">
-            <div className="size-12 rounded-full bg-muted flex items-center justify-center mb-4">
-              <Gear className="size-6 text-muted-foreground" />
-            </div>
-            <h3 className="text-lg font-medium">Work in Progress</h3>
-            <p className="text-sm text-muted-foreground mt-1">
-              This settings section will be available soon.
-            </p>
+        <CardContent className="flex flex-col gap-4">
+          <div className="flex flex-col gap-2">
+            <Label htmlFor="lang">Language</Label>
+            <select
+              id="lang"
+              value={language}
+              onChange={(e) => setLanguage(e.target.value)}
+              className="h-10 rounded-md border border-input bg-background px-3 text-sm outline-none transition focus:border-ring focus:ring-2 focus:ring-ring/20"
+            >
+              <option value="en">English</option>
+              <option value="hi">Hindi</option>
+              <option value="te">Telugu</option>
+            </select>
+          </div>
+          <div className="flex flex-col gap-2">
+            <Label htmlFor="tz">Timezone</Label>
+            <select
+              id="tz"
+              value={timezone}
+              onChange={(e) => setTimezone(e.target.value)}
+              className="h-10 rounded-md border border-input bg-background px-3 text-sm outline-none transition focus:border-ring focus:ring-2 focus:ring-ring/20"
+            >
+              <option value="Asia/Kolkata">India Standard Time (IST)</option>
+              <option value="Asia/Dubai">Gulf Standard Time (GST)</option>
+              <option value="UTC">UTC</option>
+            </select>
           </div>
         </CardContent>
       </Card>
+    </div>
+  );
+}
+
+function NotificationSettings() {
+  const [emailAppts, setEmailAppts] = useAdminSetting("notif.emailAppointments", true);
+  const [emailBilling, setEmailBilling] = useAdminSetting("notif.emailBilling", true);
+  const [emailAlerts, setEmailAlerts] = useAdminSetting("notif.emailAlerts", false);
+  const [pushAppts, setPushAppts] = useAdminSetting("notif.pushAppointments", true);
+  const [pushAlerts, setPushAlerts] = useAdminSetting("notif.pushAlerts", true);
+
+  return (
+    <div className="flex flex-col gap-6">
+      <div>
+        <h1 className="text-2xl font-semibold">Notifications</h1>
+        <p className="text-sm text-muted-foreground">Manage your notification preferences</p>
+      </div>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>Email Notifications</CardTitle>
+          <CardDescription>Choose which events trigger an email</CardDescription>
+        </CardHeader>
+        <CardContent className="flex flex-col">
+          <ToggleItem
+            id="email-appts"
+            label="Appointments"
+            description="New, cancelled, or rescheduled appointments"
+            checked={emailAppts}
+            onChange={setEmailAppts}
+            icon={CalendarCheck}
+          />
+          <ToggleItem
+            id="email-billing"
+            label="Billing"
+            description="Payment receipts and invoice updates"
+            checked={emailBilling}
+            onChange={setEmailBilling}
+            icon={Envelope}
+          />
+          <ToggleItem
+            id="email-alerts"
+            label="System Alerts"
+            description="Security and compliance alerts"
+            checked={emailAlerts}
+            onChange={setEmailAlerts}
+            icon={ShieldCheck}
+          />
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>Push Notifications</CardTitle>
+          <CardDescription>In-app and browser push notifications</CardDescription>
+        </CardHeader>
+        <CardContent className="flex flex-col">
+          <ToggleItem
+            id="push-appts"
+            label="Appointments"
+            description="Upcoming appointment reminders"
+            checked={pushAppts}
+            onChange={setPushAppts}
+            icon={CalendarCheck}
+          />
+          <ToggleItem
+            id="push-alerts"
+            label="System Alerts"
+            description="Real-time operational alerts"
+            checked={pushAlerts}
+            onChange={setPushAlerts}
+            icon={Bell}
+          />
+        </CardContent>
+      </Card>
+    </div>
+  );
+}
+
+function ReminderSettings() {
+  const [apptReminder, setApptReminder] = useAdminSetting("reminder.apptHours", 24);
+  const [medReminder, setMedReminder] = useAdminSetting("reminder.medHours", 12);
+  const [taskReminder, setTaskReminder] = useAdminSetting("reminder.taskHours", 2);
+
+  return (
+    <div className="flex flex-col gap-6">
+      <div>
+        <h1 className="text-2xl font-semibold">Reminders</h1>
+        <p className="text-sm text-muted-foreground">Configure reminder lead times</p>
+      </div>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>Reminder Timing</CardTitle>
+          <CardDescription>How far in advance to send reminders</CardDescription>
+        </CardHeader>
+        <CardContent className="flex flex-col gap-4">
+          <div className="flex flex-col gap-2">
+            <Label htmlFor="appt-reminder">Appointment reminders</Label>
+            <select
+              id="appt-reminder"
+              value={apptReminder}
+              onChange={(e) => setApptReminder(Number(e.target.value))}
+              className="h-10 rounded-md border border-input bg-background px-3 text-sm outline-none transition focus:border-ring focus:ring-2 focus:ring-ring/20"
+            >
+              <option value={1}>1 hour before</option>
+              <option value={2}>2 hours before</option>
+              <option value={6}>6 hours before</option>
+              <option value={12}>12 hours before</option>
+              <option value={24}>24 hours before</option>
+              <option value={48}>48 hours before</option>
+            </select>
+          </div>
+          <div className="flex flex-col gap-2">
+            <Label htmlFor="med-reminder">Medication reminders</Label>
+            <select
+              id="med-reminder"
+              value={medReminder}
+              onChange={(e) => setMedReminder(Number(e.target.value))}
+              className="h-10 rounded-md border border-input bg-background px-3 text-sm outline-none transition focus:border-ring focus:ring-2 focus:ring-ring/20"
+            >
+              <option value={1}>1 hour before</option>
+              <option value={2}>2 hours before</option>
+              <option value={6}>6 hours before</option>
+              <option value={12}>12 hours before</option>
+              <option value={24}>24 hours before</option>
+            </select>
+          </div>
+          <div className="flex flex-col gap-2">
+            <Label htmlFor="task-reminder">Task due reminders</Label>
+            <select
+              id="task-reminder"
+              value={taskReminder}
+              onChange={(e) => setTaskReminder(Number(e.target.value))}
+              className="h-10 rounded-md border border-input bg-background px-3 text-sm outline-none transition focus:border-ring focus:ring-2 focus:ring-ring/20"
+            >
+              <option value={1}>1 hour before</option>
+              <option value={2}>2 hours before</option>
+              <option value={4}>4 hours before</option>
+              <option value={8}>8 hours before</option>
+            </select>
+          </div>
+        </CardContent>
+      </Card>
+    </div>
+  );
+}
+
+function IntegrationSettings() {
+  const [webhookUrl, setWebhookUrl] = useAdminSetting("integration.webhookUrl", "");
+  const [apiKey, setApiKey] = useAdminSetting("integration.apiKey", "");
+  const [enabled, setEnabled] = useAdminSetting("integration.webhookEnabled", false);
+
+  return (
+    <div className="flex flex-col gap-6">
+      <div>
+        <h1 className="text-2xl font-semibold">Integrations</h1>
+        <p className="text-sm text-muted-foreground">Manage third-party integrations</p>
+      </div>
+
+      <Card>
+        <CardHeader>
+          <div className="flex items-center gap-2">
+            <Database className="size-4 text-muted-foreground" />
+            <CardTitle>Webhook</CardTitle>
+          </div>
+          <CardDescription>Receive real-time event payloads at your endpoint</CardDescription>
+        </CardHeader>
+        <CardContent className="flex flex-col gap-4">
+          <div className="flex items-center justify-between">
+            <Label htmlFor="webhook-enabled" className="text-sm font-medium">Enable webhook</Label>
+            <Switch id="webhook-enabled" checked={enabled} onCheckedChange={setEnabled} />
+          </div>
+          <div className="flex flex-col gap-2">
+            <Label htmlFor="webhook-url">Endpoint URL</Label>
+            <Input
+              id="webhook-url"
+              value={webhookUrl}
+              onChange={(e) => setWebhookUrl(e.target.value)}
+              placeholder="https://your-service.com/webhook"
+              disabled={!enabled}
+            />
+          </div>
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <div className="flex items-center gap-2">
+            <Flask className="size-4 text-muted-foreground" />
+            <CardTitle>API Key</CardTitle>
+          </div>
+          <CardDescription>For external service authentication</CardDescription>
+        </CardHeader>
+        <CardContent className="flex flex-col gap-4">
+          <div className="flex flex-col gap-2">
+            <Label htmlFor="api-key">Key</Label>
+            <Input
+              id="api-key"
+              value={apiKey}
+              onChange={(e) => setApiKey(e.target.value)}
+              placeholder="sk_live_..."
+              type="password"
+            />
+            <p className="text-xs text-muted-foreground">Stored locally in your browser. Rotate regularly for security.</p>
+          </div>
+        </CardContent>
+      </Card>
+    </div>
+  );
+}
+
+function UpgradeSettings() {
+  return (
+    <div className="flex flex-col gap-6">
+      <div>
+        <h1 className="text-2xl font-semibold">Upgrade to Pro</h1>
+        <p className="text-sm text-muted-foreground">Unlock premium features for your hospital</p>
+      </div>
+
+      <div className="grid gap-4 md:grid-cols-2">
+        <Card className="border-primary/20">
+          <CardHeader>
+            <CardTitle>Current Plan</CardTitle>
+            <CardDescription>You are on the Standard plan</CardDescription>
+          </CardHeader>
+          <CardContent className="flex flex-col gap-2">
+            <div className="flex items-center gap-2 text-sm">
+              <Check className="size-4 text-success" />
+              <span>Up to 50 staff members</span>
+            </div>
+            <div className="flex items-center gap-2 text-sm">
+              <Check className="size-4 text-success" />
+              <span>Basic analytics</span>
+            </div>
+            <div className="flex items-center gap-2 text-sm">
+              <Check className="size-4 text-success" />
+              <span>Email support</span>
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card className="bg-primary/5 border-primary/30">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <Sparkle className="size-4 text-warning" />
+              Pro Plan
+            </CardTitle>
+            <CardDescription>Everything in Standard, plus</CardDescription>
+          </CardHeader>
+          <CardContent className="flex flex-col gap-2">
+            <div className="flex items-center gap-2 text-sm">
+              <Check className="size-4 text-primary" />
+              <span>Unlimited staff</span>
+            </div>
+            <div className="flex items-center gap-2 text-sm">
+              <Check className="size-4 text-primary" />
+              <span>Advanced AI insights</span>
+            </div>
+            <div className="flex items-center gap-2 text-sm">
+              <Check className="size-4 text-primary" />
+              <span>Priority support</span>
+            </div>
+            <div className="flex items-center gap-2 text-sm">
+              <Check className="size-4 text-primary" />
+              <span>Custom integrations</span>
+            </div>
+            <Button className="mt-2" disabled>
+              Contact Sales
+            </Button>
+          </CardContent>
+        </Card>
+      </div>
     </div>
   );
 }

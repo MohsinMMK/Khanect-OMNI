@@ -152,14 +152,6 @@ function PaymentLedgerTab() {
     enabled: typeof window !== "undefined",
   });
 
-  const handleExport = () => {
-    // Placeholder: can be wired to ExportBillingReport endpoint
-    window.open(
-      "/billing/reports/export?from_date=2024-01-01&to_date=2024-12-31&format=xlsx",
-      "_blank",
-    );
-  };
-
   if (error) {
     return (
       <div className="flex flex-col items-center justify-center py-16 text-center">
@@ -172,7 +164,6 @@ function PaymentLedgerTab() {
     <PaymentLedgerTable
       entries={data?.entries || []}
       isLoading={isLoading}
-      onExport={handleExport}
     />
   );
 }

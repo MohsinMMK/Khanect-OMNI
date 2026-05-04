@@ -4,9 +4,10 @@
 
 import { Card, CardContent, CardHeader, CardTitle, CardDescription, Button } from "@khanect/ui";
 import { Badge } from "@khanect/ui";
-import { Download } from "@/components/icons/phosphor";
+import { Download, CaretUpDown } from "@/components/icons/phosphor";
 import { exportToCsv } from "../../lib/csv-export";
 import type { NetworkRevenueResponse } from "@khanect/data-layer";
+import { useState, useMemo } from "react";
 
 interface NetworkRevenueTableProps {
   data: NetworkRevenueResponse;
@@ -17,6 +18,30 @@ function formatCurrency(paisa: number): string {
 }
 
 export function NetworkRevenueTable({ data }: NetworkRevenueTableProps) {
+  const [sortBy, setSortBy] = useState<"revenue" | "invoices" | "name">("revenue");
+  const [sortDesc, setSortDesc] = useState(true);
+
+  const sortedHospitals = useMemo(() => {
+    const arr = [...data.hospitals];
+    arr.sort((a, b) => {
+      let diff = 0;
+      if (sortBy === "revenue") diff = a.total_revenue_paisa - b.total_revenue_paisa;
+      else if (sortBy === "invoices") diff = a.invoice_count - b.invoice_count;
+      else diff = a.hospital_name.localeCompare(b.hospital_name);
+      return sortDesc ? -diff : diff;
+    });
+    return arr;
+  }, [data.hospitals, sortBy, sortDesc]);
+
+  const handleSort = (key: "revenue" | "invoices" | "name") => {
+    if (sortBy === key) {
+      setSortDesc((d) => !d);
+    } else {
+      setSortBy(key);
+      setSortDesc(key !== "name");
+    }
+  };
+
   const handleExport = () => {
     exportToCsv(
       `network-revenue-${new Date().toISOString().split("T")[0]}.csv`,
@@ -46,6 +71,20 @@ export function NetworkRevenueTable({ data }: NetworkRevenueTableProps) {
             <CardDescription>Network comparison</CardDescription>
           </div>
           <div className="flex items-center gap-2">
+            <div className="hidden sm:flex items-center gap-1">
+              <Button variant={sortBy === "name" ? "secondary" : "ghost"} size="sm" className="h-6 text-xs px-2" onClick={() => handleSort("name")}>
+                Name
+                {sortBy === "name" && <CaretUpDown className="size-3" />}
+              </Button>
+              <Button variant={sortBy === "revenue" ? "secondary" : "ghost"} size="sm" className="h-6 text-xs px-2" onClick={() => handleSort("revenue")}>
+                Revenue
+                {sortBy === "revenue" && <CaretUpDown className="size-3" />}
+              </Button>
+              <Button variant={sortBy === "invoices" ? "secondary" : "ghost"} size="sm" className="h-6 text-xs px-2" onClick={() => handleSort("invoices")}>
+                Invoices
+                {sortBy === "invoices" && <CaretUpDown className="size-3" />}
+              </Button>
+            </div>
             <Button variant="outline" size="sm" className="gap-1.5 h-7 text-xs" onClick={handleExport}>
               <Download className="size-3" />
               Export
@@ -58,7 +97,7 @@ export function NetworkRevenueTable({ data }: NetworkRevenueTableProps) {
       </CardHeader>
       <CardContent>
         <div className="flex flex-col gap-2">
-          {data.hospitals.map((h) => (
+          {sortedHospitals.map((h) => (
             <div
               key={h.hospital_id}
               className="flex items-center justify-between rounded-lg border p-2.5"

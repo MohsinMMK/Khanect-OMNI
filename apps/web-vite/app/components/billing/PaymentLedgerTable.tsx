@@ -17,13 +17,15 @@ import {
   CaretDown,
   ArrowCounterClockwise,
   CurrencyInr,
+  X,
 } from "@phosphor-icons/react";
+import { cn } from "@khanect/ui";
+import { exportToCsv } from "../../lib/csv-export";
 import type { PaymentLedgerEntry } from "../../lib/server/billing-data";
 
 interface PaymentLedgerTableProps {
   entries: PaymentLedgerEntry[];
   isLoading: boolean;
-  onExport?: () => void;
 }
 
 const methodLabels: Record<string, string> = {
@@ -34,6 +36,16 @@ const methodLabels: Record<string, string> = {
   insurance: "Insurance",
   wallet: "Wallet",
   other: "Other",
+};
+
+const methodTones: Record<string, string> = {
+  cash: "bg-success/15 text-success",
+  card: "bg-primary/15 text-primary",
+  upi: "bg-info/15 text-info",
+  bank_transfer: "bg-warning/15 text-warning",
+  insurance: "bg-secondary/15 text-secondary-foreground",
+  wallet: "bg-primary/15 text-primary",
+  other: "bg-muted text-muted-foreground",
 };
 
 function formatCurrency(paisa: number): string {
@@ -59,7 +71,7 @@ const dateFilterLabel: Record<DateFilter, string> = {
   month: "This month",
 };
 
-export function PaymentLedgerTable({ entries, isLoading, onExport }: PaymentLedgerTableProps) {
+export function PaymentLedgerTable({ entries, isLoading }: PaymentLedgerTableProps) {
   const [searchQuery, setSearchQuery] = useState("");
   const [dateFilter, setDateFilter] = useState<DateFilter>("all");
 
@@ -138,8 +150,19 @@ export function PaymentLedgerTable({ entries, isLoading, onExport }: PaymentLedg
             placeholder="Search patient, invoice, method or recorded by..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="pl-9"
+            className="pl-9 pr-9"
           />
+          {searchQuery && (
+            <Button
+              variant="ghost"
+              size="icon-xs"
+              className="absolute right-1 top-1/2 -translate-y-1/2 size-7"
+              onClick={() => setSearchQuery("")}
+              aria-label="Clear search"
+            >
+              <X className="size-3" />
+            </Button>
+          )}
         </div>
 
         <DropdownMenu>
@@ -159,7 +182,39 @@ export function PaymentLedgerTable({ entries, isLoading, onExport }: PaymentLedg
           </DropdownMenuContent>
         </DropdownMenu>
 
-        <Button variant="outline" className="gap-2" onClick={onExport}>
+        <Button
+          variant="outline"
+          className="gap-2"
+          onClick={() => {
+            exportToCsv(
+              `payment-ledger-${new Date().toISOString().split("T")[0]}.csv`,
+              filteredEntries.map((e) => ({
+                id: e.id,
+                date: formatDate(e.created_at),
+                type: e.type,
+                amount: formatCurrency(e.amount),
+                method: methodLabels[e.method] || e.method,
+                invoice: e.invoice_number || "",
+                patient: e.patient_name || "",
+                recorded_by: e.recorded_by_name || "",
+                balance: formatCurrency(e.running_balance),
+                notes: e.notes || "",
+              })),
+              [
+                { key: "id", label: "ID" },
+                { key: "date", label: "Date" },
+                { key: "type", label: "Type" },
+                { key: "amount", label: "Amount" },
+                { key: "method", label: "Method" },
+                { key: "invoice", label: "Invoice" },
+                { key: "patient", label: "Patient" },
+                { key: "recorded_by", label: "Recorded By" },
+                { key: "balance", label: "Balance" },
+                { key: "notes", label: "Notes" },
+              ],
+            );
+          }}
+        >
           <Download className="size-4" />
           Export
         </Button>
@@ -221,7 +276,7 @@ export function PaymentLedgerTable({ entries, isLoading, onExport }: PaymentLedg
                     {formatCurrency(entry.amount)}
                   </TableCell>
                   <TableCell>
-                    <span className="inline-flex items-center rounded-md bg-muted px-2 py-0.5 text-xs font-medium">
+                    <span className={cn("inline-flex items-center rounded-md px-2 py-0.5 text-xs font-medium", methodTones[entry.method] || "bg-muted text-muted-foreground")}>
                       {methodLabels[entry.method] || entry.method}
                     </span>
                   </TableCell>

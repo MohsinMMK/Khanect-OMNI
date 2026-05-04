@@ -3,8 +3,9 @@ import { ContentSkeleton } from "../components/shell/ContentSkeleton";
 import { useQuery } from "@tanstack/react-query";
 import { patientDetailQueryOptions } from "@khanect/data-layer";
 import { createWebRuntime } from "../lib/data-layer/runtime";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@khanect/ui";
+import { Tabs, TabsContent, TabsList, TabsTrigger, Button } from "@khanect/ui";
 import { useState } from "react";
+import { ArrowLeft } from "@/components/icons/phosphor";
 import {
   PatientDetailHeader,
   PatientInformationTab,
@@ -75,6 +76,15 @@ function PatientDetailPage() {
 
   return (
     <div className="flex flex-col gap-6 p-4">
+      <Button
+        variant="ghost"
+        size="sm"
+        className="w-fit gap-1 text-muted-foreground hover:text-foreground"
+        onClick={() => navigate({ to: "/patients" })}
+      >
+        <ArrowLeft className="size-4" />
+        Back to patients
+      </Button>
       {/* Patient Header */}
       <PatientDetailHeader
         patient={patientWithUI}

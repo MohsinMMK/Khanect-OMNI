@@ -55,8 +55,15 @@ function ReferralList({ direction, runtime, onViewDetail }: ReferralListProps) {
   const { data } = useReferrals(runtime, direction);
   const updateMutation = useUpdateReferralStatus(runtime);
   const [actingId, setActingId] = useState<string | null>(null);
+  const [statusFilter, setStatusFilter] = useState<string>("all");
+  const [priorityFilter, setPriorityFilter] = useState<string>("all");
 
-  const referrals = data?.referrals ?? [];
+  const allReferrals = data?.referrals ?? [];
+  const referrals = allReferrals.filter((r) => {
+    if (statusFilter !== "all" && r.status !== statusFilter) return false;
+    if (priorityFilter !== "all" && r.priority !== priorityFilter) return false;
+    return true;
+  });
 
   const handleExport = () => {
     exportToCsv(
@@ -91,7 +98,10 @@ function ReferralList({ direction, runtime, onViewDetail }: ReferralListProps) {
     }
   }
 
-  if (referrals.length === 0) {
+  const statusOptions = ["all", "pending", "accepted", "rejected", "completed"];
+  const priorityOptions = ["all", "emergency", "urgent", "routine"];
+
+  if (allReferrals.length === 0) {
     return (
       <div className="rounded-lg border border-dashed p-6 text-center">
         <Clock className="mx-auto size-5 text-muted-foreground" />
@@ -101,13 +111,49 @@ function ReferralList({ direction, runtime, onViewDetail }: ReferralListProps) {
   }
 
   return (
-    <div className="flex flex-col gap-2">
+    <div className="flex flex-col gap-3">
+      <div className="flex flex-wrap items-center gap-2">
+        <span className="text-xs text-muted-foreground uppercase tracking-wider">Status:</span>
+        {statusOptions.map((s) => (
+          <Button
+            key={s}
+            variant={statusFilter === s ? "secondary" : "outline"}
+            size="sm"
+            className="h-6 text-xs capitalize px-2"
+            onClick={() => setStatusFilter(s)}
+          >
+            {s}
+          </Button>
+        ))}
+        <span className="text-xs text-muted-foreground uppercase tracking-wider ml-2">Priority:</span>
+        {priorityOptions.map((p) => (
+          <Button
+            key={p}
+            variant={priorityFilter === p ? "secondary" : "outline"}
+            size="sm"
+            className="h-6 text-xs capitalize px-2"
+            onClick={() => setPriorityFilter(p)}
+          >
+            {p}
+          </Button>
+        ))}
+        {(statusFilter !== "all" || priorityFilter !== "all") && (
+          <Button variant="ghost" size="sm" className="h-6 text-xs px-2" onClick={() => { setStatusFilter("all"); setPriorityFilter("all"); }}>
+            Clear
+          </Button>
+        )}
+      </div>
       {referrals.length > 0 && (
         <div className="flex justify-end">
           <Button variant="outline" size="sm" className="gap-1.5 h-7 text-xs" onClick={handleExport}>
             <Download className="size-3" />
             Export
           </Button>
+        </div>
+      )}
+      {referrals.length === 0 && (
+        <div className="rounded-lg border border-dashed p-6 text-center text-sm text-muted-foreground">
+          No referrals match the selected filters.
         </div>
       )}
       {referrals.map((r) => (

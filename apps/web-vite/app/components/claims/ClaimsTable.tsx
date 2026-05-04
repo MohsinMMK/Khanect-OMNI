@@ -5,7 +5,8 @@ import { Button } from "@khanect/ui";
 import { Skeleton } from "@khanect/ui";
 import type { InsuranceClaim } from "@khanect/data-layer";
 import { ClaimStatusBadge } from "./ClaimStatusBadge";
-import { Eye, FileText } from "@/components/icons/phosphor";
+import { Eye, FileText, Download } from "@/components/icons/phosphor";
+import { exportToCsv } from "../../lib/csv-export";
 
 interface ClaimsTableProps {
   claims: InsuranceClaim[];
@@ -81,58 +82,92 @@ export function ClaimsTable({ claims, isLoading, onViewClaim }: ClaimsTableProps
     );
   }
 
+  const handleExport = () => {
+    exportToCsv(
+      `claims-${new Date().toISOString().split("T")[0]}.csv`,
+      claims.map((c) => ({
+        id: c.id,
+        claim_number: c.claim_number,
+        patient_id: c.patient_id,
+        policy_id: c.insurance_policy_id,
+        claim_amount: formatCurrency(c.claim_amount),
+        approved_amount: c.approved_amount > 0 ? formatCurrency(c.approved_amount) : "",
+        status: c.status,
+        submission_date: formatDate(c.submission_date),
+      })),
+      [
+        { key: "id", label: "ID" },
+        { key: "claim_number", label: "Claim #" },
+        { key: "patient_id", label: "Patient ID" },
+        { key: "policy_id", label: "Policy ID" },
+        { key: "claim_amount", label: "Claim Amount" },
+        { key: "approved_amount", label: "Approved" },
+        { key: "status", label: "Status" },
+        { key: "submission_date", label: "Submitted" },
+      ],
+    );
+  };
+
   return (
-    <div className="rounded-md border">
-      <Table>
-        <TableHeader>
-          <TableRow>
-            <TableHead>Claim #</TableHead>
-            <TableHead>Patient ID</TableHead>
-            <TableHead>Policy ID</TableHead>
-            <TableHead className="text-right">Claim Amount</TableHead>
-            <TableHead className="text-right">Approved</TableHead>
-            <TableHead>Status</TableHead>
-            <TableHead>Submitted</TableHead>
-            <TableHead className="w-[80px]">Actions</TableHead>
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          {claims.map((claim) => (
-            <TableRow key={claim.id}>
-              <TableCell className="font-medium">{claim.claim_number}</TableCell>
-              <TableCell className="text-xs text-muted-foreground">
-                {claim.patient_id.slice(0, 8)}...
-              </TableCell>
-              <TableCell className="text-xs text-muted-foreground">
-                {claim.insurance_policy_id}
-              </TableCell>
-              <TableCell className="text-right font-medium">
-                {formatCurrency(claim.claim_amount)}
-              </TableCell>
-              <TableCell className="text-right text-muted-foreground">
-                {claim.approved_amount > 0 ? formatCurrency(claim.approved_amount) : "—"}
-              </TableCell>
-              <TableCell>
-                <ClaimStatusBadge status={claim.status} />
-              </TableCell>
-              <TableCell className="text-muted-foreground">
-                {formatDate(claim.submission_date)}
-              </TableCell>
-              <TableCell>
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  className="h-8 w-8"
-                  aria-label="View claim"
-                  onClick={() => onViewClaim?.(claim)}
-                >
-                  <Eye className="size-4" />
-                </Button>
-              </TableCell>
+    <div className="flex flex-col gap-3">
+      <div className="flex justify-end">
+        <Button variant="outline" size="sm" className="gap-1.5" onClick={handleExport}>
+          <Download className="size-3.5" />
+          Export
+        </Button>
+      </div>
+      <div className="rounded-md border">
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead>Claim #</TableHead>
+              <TableHead>Patient ID</TableHead>
+              <TableHead>Policy ID</TableHead>
+              <TableHead className="text-right">Claim Amount</TableHead>
+              <TableHead className="text-right">Approved</TableHead>
+              <TableHead>Status</TableHead>
+              <TableHead>Submitted</TableHead>
+              <TableHead className="w-[80px]">Actions</TableHead>
             </TableRow>
-          ))}
-        </TableBody>
-      </Table>
+          </TableHeader>
+          <TableBody>
+            {claims.map((claim) => (
+              <TableRow key={claim.id}>
+                <TableCell className="font-medium">{claim.claim_number}</TableCell>
+                <TableCell className="text-xs text-muted-foreground">
+                  {claim.patient_id.slice(0, 8)}...
+                </TableCell>
+                <TableCell className="text-xs text-muted-foreground">
+                  {claim.insurance_policy_id}
+                </TableCell>
+                <TableCell className="text-right font-medium">
+                  {formatCurrency(claim.claim_amount)}
+                </TableCell>
+                <TableCell className="text-right text-muted-foreground">
+                  {claim.approved_amount > 0 ? formatCurrency(claim.approved_amount) : "—"}
+                </TableCell>
+                <TableCell>
+                  <ClaimStatusBadge status={claim.status} />
+                </TableCell>
+                <TableCell className="text-muted-foreground">
+                  {formatDate(claim.submission_date)}
+                </TableCell>
+                <TableCell>
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    className="h-8 w-8"
+                    aria-label="View claim"
+                    onClick={() => onViewClaim?.(claim)}
+                  >
+                    <Eye className="size-4" />
+                  </Button>
+                </TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      </div>
     </div>
   );
 }

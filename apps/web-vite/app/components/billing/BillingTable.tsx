@@ -10,7 +10,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@khanect/ui";
-import { MagnifyingGlass, Calendar, Download, CaretDown, FileText } from "@phosphor-icons/react";
+import { MagnifyingGlass, Calendar, Download, CaretDown, FileText, X } from "@phosphor-icons/react";
 import { exportToCsv } from "../../lib/csv-export";
 import { ExpandableInvoiceRow, type Invoice } from "./ExpandableInvoiceRow";
 
@@ -128,8 +128,19 @@ export function BillingTable({ invoices, isLoading, onPaymentClick }: BillingTab
             placeholder="Search name or reservation ID..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="pl-9"
+            className="pl-9 pr-9"
           />
+          {searchQuery && (
+            <Button
+              variant="ghost"
+              size="icon-xs"
+              className="absolute right-1 top-1/2 -translate-y-1/2 size-7"
+              onClick={() => setSearchQuery("")}
+              aria-label="Clear search"
+            >
+              <X className="size-3" />
+            </Button>
+          )}
         </div>
 
         <DropdownMenu>
