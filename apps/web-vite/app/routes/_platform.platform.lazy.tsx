@@ -1,10 +1,31 @@
 import { createLazyFileRoute, Link } from "@tanstack/react-router";
 import { ContentSkeleton } from "../components/shell/ContentSkeleton";
 import { useSuspenseQuery } from "@tanstack/react-query";
-import { platformOverviewQueryOptions } from "../lib/server-fns/platform";
+import {
+  platformOverviewQueryOptions,
+  recentPlatformActivityQueryOptions,
+  type PlatformActivityItem,
+} from "../lib/server-fns/platform";
 import { PlatformHospitalsTable } from "../components/tables/platform-hospitals-table";
-import { Buildings, Users, Building, TrendUp } from "@/components/icons/phosphor";
-import { buttonVariants } from "@khanect/ui";
+import {
+  Buildings,
+  Users,
+  Building,
+  TrendUp,
+  Heartbeat,
+  CheckCircle,
+  WarningCircle,
+  XCircle,
+  ScrollText,
+  Eye,
+  Pencil,
+  Plus,
+  Trash,
+  Lock,
+  Power,
+  Download,
+} from "@/components/icons/phosphor";
+import { buttonVariants, Badge } from "@khanect/ui";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@khanect/ui";
 
 export const Route = createLazyFileRoute("/_platform/platform")({
@@ -12,8 +33,86 @@ export const Route = createLazyFileRoute("/_platform/platform")({
   pendingComponent: ContentSkeleton,
 });
 
+function PlatformHealthBadge({ stats }: { stats: { inactiveHospitals: number; recentAuditFailures: number; recentAuditDenials: number } }) {
+  if (stats.recentAuditFailures > 0) {
+    return <Badge variant="destructive">Critical</Badge>;
+  }
+  if (stats.inactiveHospitals > 0 || stats.recentAuditDenials > 0) {
+    return <Badge variant="warning">Attention</Badge>;
+  }
+  return <Badge variant="success">Healthy</Badge>;
+}
+
+function HealthIndicator({
+  icon: Icon,
+  iconClass,
+  label,
+}: {
+  icon: typeof CheckCircle;
+  iconClass: string;
+  label: string;
+}) {
+  return (
+    <div className="flex items-center gap-2">
+      <Icon className={`size-4 ${iconClass}`} />
+      <span className="text-sm">{label}</span>
+    </div>
+  );
+}
+
+function ActivityIcon({ action }: { action: string }) {
+  const iconClass = "size-3.5";
+  switch (action) {
+    case "view":
+      return <Eye className={iconClass} />;
+    case "create":
+    case "insert":
+      return <Plus className={iconClass} />;
+    case "update":
+      return <Pencil className={iconClass} />;
+    case "delete":
+      return <Trash className={iconClass} />;
+    case "login":
+    case "logout":
+      return <Lock className={iconClass} />;
+    case "toggle":
+      return <Power className={iconClass} />;
+    case "export":
+      return <Download className={iconClass} />;
+    default:
+      return <ScrollText className={iconClass} />;
+  }
+}
+
+function ActivityOutcomeDot({ outcome }: { outcome: PlatformActivityItem["outcome"] }) {
+  return (
+    <span
+      className={`size-2 rounded-full ${
+        outcome === "success"
+          ? "bg-success"
+          : outcome === "denied"
+            ? "bg-warning"
+            : "bg-destructive"
+      }`}
+      title={outcome}
+    />
+  );
+}
+
+function formatTimeAgo(value: string): string {
+  const diff = Date.now() - new Date(value).getTime();
+  const minutes = Math.floor(diff / 60_000);
+  if (minutes < 1) return "just now";
+  if (minutes < 60) return `${minutes}m ago`;
+  const hours = Math.floor(minutes / 60);
+  if (hours < 24) return `${hours}h ago`;
+  const days = Math.floor(hours / 24);
+  return `${days}d ago`;
+}
+
 function PlatformOverviewPage() {
   const { data: stats } = useSuspenseQuery(platformOverviewQueryOptions);
+  const { data: activity } = useSuspenseQuery(recentPlatformActivityQueryOptions);
 
   const statCards = [
     {
@@ -52,7 +151,7 @@ function PlatformOverviewPage() {
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
         {statCards.map((stat) => (
           <Card key={stat.title}>
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardHeader className="flex flex-row items-center justify-between gap-y-0 pb-2">
               <CardTitle className="text-sm font-medium">{stat.title}</CardTitle>
               <stat.icon className="h-4 w-4 text-muted-foreground" weight="duotone" />
             </CardHeader>
@@ -67,6 +166,59 @@ function PlatformOverviewPage() {
       <div className="mt-6">
         <PlatformHospitalsTable variant="summary" />
       </div>
+
+      {/* Recent Activity */}
+      <Card>
+        <CardHeader>
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-2">
+              <ScrollText className="size-4 text-primary" />
+              <CardTitle className="text-base">Recent Activity</CardTitle>
+            </div>
+            <span className="text-xs text-muted-foreground">Last 10 events</span>
+          </div>
+          <CardDescription>Platform-wide audit trail</CardDescription>
+        </CardHeader>
+        <CardContent>
+          {activity.items.length === 0 ? (
+            <p className="text-sm text-muted-foreground">No recent activity.</p>
+          ) : (
+            <div className="flex flex-col gap-2">
+              {activity.items.map((item) => (
+                <div
+                  key={item.id}
+                  className="flex items-center gap-3 rounded-lg border p-2.5 transition-colors hover:bg-muted/40"
+                >
+                  <div className="flex size-8 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
+                    <ActivityIcon action={item.action} />
+                  </div>
+                  <div className="flex flex-1 flex-col gap-0.5 min-w-0">
+                    <div className="flex items-center gap-2">
+                      <span className="text-sm font-medium capitalize">{item.action}</span>
+                      <span className="text-xs text-muted-foreground">{item.resource}</span>
+                      <ActivityOutcomeDot outcome={item.outcome} />
+                    </div>
+                    <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                      {item.hospitalName && (
+                        <span className="truncate">{item.hospitalName}</span>
+                      )}
+                      {item.actorName && (
+                        <span className="truncate">by {item.actorName}</span>
+                      )}
+                      {item.actorRole && (
+                        <span className="truncate">({item.actorRole})</span>
+                      )}
+                    </div>
+                  </div>
+                  <span className="shrink-0 text-xs text-muted-foreground">
+                    {formatTimeAgo(item.createdAt)}
+                  </span>
+                </div>
+              ))}
+            </div>
+          )}
+        </CardContent>
+      </Card>
 
       <div className="grid gap-4 md:grid-cols-2">
         <Card>
@@ -92,16 +244,50 @@ function PlatformOverviewPage() {
 
         <Card>
           <CardHeader>
-            <CardTitle className="text-base">System Status</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="flex items-center gap-2">
-              <span className="size-2 rounded-full bg-success" />
-              <span className="text-sm">All systems operational</span>
+            <div className="flex items-center justify-between">
+              <CardTitle className="text-base">Platform Health</CardTitle>
+              <PlatformHealthBadge stats={stats} />
             </div>
-            <p className="mt-2 text-xs text-muted-foreground">
-              Platform running normally across all regions
-            </p>
+            <CardDescription>Real-time system indicators</CardDescription>
+          </CardHeader>
+          <CardContent className="flex flex-col gap-3">
+            <div className="grid grid-cols-2 gap-3">
+              <HealthIndicator
+                icon={stats.inactiveHospitals > 0 ? WarningCircle : CheckCircle}
+                iconClass={stats.inactiveHospitals > 0 ? "text-warning" : "text-success"}
+                label={`${stats.inactiveHospitals} inactive ${stats.inactiveHospitals === 1 ? "hospital" : "hospitals"}`}
+              />
+              <HealthIndicator
+                icon={stats.recentAuditFailures > 0 ? XCircle : CheckCircle}
+                iconClass={stats.recentAuditFailures > 0 ? "text-destructive" : "text-success"}
+                label={`${stats.recentAuditFailures} failures (24h)`}
+              />
+              <HealthIndicator
+                icon={stats.recentAuditDenials > 0 ? WarningCircle : CheckCircle}
+                iconClass={stats.recentAuditDenials > 0 ? "text-warning" : "text-success"}
+                label={`${stats.recentAuditDenials} denials (24h)`}
+              />
+              <HealthIndicator
+                icon={Heartbeat}
+                iconClass="text-muted-foreground"
+                label={`${stats.recentAuditEvents} events (24h)`}
+              />
+            </div>
+            <div className="flex items-center gap-2 rounded-lg bg-muted/50 p-2">
+              {stats.inactiveHospitals === 0 &&
+              stats.recentAuditFailures === 0 &&
+              stats.recentAuditDenials === 0 ? (
+                <>
+                  <CheckCircle className="size-4 text-success" />
+                  <span className="text-sm">All systems operational</span>
+                </>
+              ) : (
+                <>
+                  <WarningCircle className="size-4 text-warning" />
+                  <span className="text-sm">Attention required — review indicators above</span>
+                </>
+              )}
+            </div>
           </CardContent>
         </Card>
       </div>

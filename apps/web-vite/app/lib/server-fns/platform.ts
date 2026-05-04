@@ -12,7 +12,7 @@ import { getRequestHeader } from "@tanstack/react-start/server";
 import { redirect } from "@tanstack/react-router";
 import { queryOptions } from "@tanstack/react-query";
 import * as v from "valibot";
-import { createSupabaseServerClient } from "../supabase/server";
+import { createSupabaseServerClient, createSupabaseServiceClient } from "../supabase/server";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import {
   jwtInterceptorMiddleware,
@@ -69,6 +69,14 @@ export interface PlatformUser {
   role: string | null;
   isSuperAdmin: boolean;
   tenantId: string | null;
+  tenantName: string | null;
+}
+
+export interface CreatePlatformHospitalUserInput {
+  tenantId: string;
+  email: string;
+  fullName: string;
+  role: string;
 }
 
 export interface PlatformUserListInput {
@@ -94,7 +102,22 @@ export interface PlatformOverviewStats {
   activeHospitals: number;
   totalUsers: number;
   newThisMonth: number;
+  inactiveHospitals: number;
+  recentAuditFailures: number;
+  recentAuditDenials: number;
+  recentAuditEvents: number;
 }
+
+export const PlatformOverviewStatsSchema = v.object({
+  totalHospitals: v.number(),
+  activeHospitals: v.number(),
+  totalUsers: v.number(),
+  newThisMonth: v.number(),
+  inactiveHospitals: v.number(),
+  recentAuditFailures: v.number(),
+  recentAuditDenials: v.number(),
+  recentAuditEvents: v.number(),
+});
 
 // Row type definitions for Supabase queries
 interface TenantRow {
@@ -141,6 +164,30 @@ export const PlatformUserListInputSchema = v.object({
   sortDirection: v.optional(v.picklist(["asc", "desc"] as const)),
   limit: v.optional(v.pipe(v.number(), v.minValue(1), v.maxValue(500))),
   offset: v.optional(v.pipe(v.number(), v.minValue(0))),
+});
+
+export const UpdatePlatformHospitalInputSchema = v.object({
+  id: v.pipe(v.string(), v.uuid()),
+  name: v.pipe(v.string(), v.minLength(1), v.maxLength(200)),
+  slug: v.pipe(v.string(), v.minLength(1), v.maxLength(200)),
+  planType: v.pipe(v.string(), v.minLength(1), v.maxLength(50)),
+});
+
+export const ToggleHospitalStatusInputSchema = v.object({
+  id: v.pipe(v.string(), v.uuid()),
+});
+
+export const CreatePlatformHospitalInputSchema = v.object({
+  name: v.pipe(v.string(), v.trim(), v.minLength(1), v.maxLength(200)),
+  slug: v.pipe(v.string(), v.trim(), v.minLength(1), v.maxLength(200)),
+  planType: v.pipe(v.string(), v.trim(), v.minLength(1), v.maxLength(50)),
+});
+
+export const CreatePlatformHospitalUserInputSchema = v.object({
+  tenantId: v.pipe(v.string(), v.uuid()),
+  email: v.pipe(v.string(), v.email(), v.maxLength(320)),
+  fullName: v.pipe(v.string(), v.trim(), v.minLength(1), v.maxLength(200)),
+  role: v.pipe(v.string(), v.trim(), v.minLength(1), v.maxLength(80)),
 });
 
 const TENANT_SELECT = "id, name, slug, subscription_status, created_at" as const;
@@ -401,17 +448,41 @@ export const listPlatformUsersServerFn = createServerFn({ method: "GET" })
       throw new Error(`Failed to load users: ${error.message}`);
     }
 
+    const tenantIds = [
+      ...new Set(
+        (profileRows as ProfileRow[])
+          .map((u) => u.tenant_id)
+          .filter((id): id is string => !!id),
+      ),
+    ];
+
+    const { data: tenantRows } =
+      tenantIds.length > 0
+        ? await supabase.from("tenants").select("id, name").in("id", tenantIds)
+        : { data: [] };
+
+    const tenantMap = new Map(
+      (tenantRows ?? []).map((t: { id: string; name: string }) => [t.id, t.name]),
+    );
+
     const users = (profileRows as ProfileRow[]).map((u) => ({
       id: u.id,
       fullName: u.full_name,
       role: u.role,
       isSuperAdmin: u.is_super_admin,
       tenantId: u.tenant_id,
+      tenantName: u.tenant_id ? (tenantMap.get(u.tenant_id) ?? null) : null,
     }));
 
     const filteredUsers = search
       ? users.filter((user) =>
-          [user.fullName ?? "", user.role ?? "", user.tenantId ?? "", String(user.isSuperAdmin)]
+          [
+            user.fullName ?? "",
+            user.role ?? "",
+            user.tenantName ?? "",
+            user.tenantId ?? "",
+            String(user.isSuperAdmin),
+          ]
             .map((value) => value.toLowerCase())
             .some((value) => value.includes(search)),
         )
@@ -423,7 +494,7 @@ export const listPlatformUsersServerFn = createServerFn({ method: "GET" })
           case "role":
             return u.role ?? "";
           case "tenantId":
-            return u.tenantId ?? "";
+            return u.tenantName ?? u.tenantId ?? "";
           case "isSuperAdmin":
             return String(u.isSuperAdmin);
           default:
@@ -459,12 +530,17 @@ export const getPlatformOverviewServerFn = createServerFn({ method: "GET" })
 
     const now = new Date();
     const firstOfMonth = new Date(now.getFullYear(), now.getMonth(), 1).toISOString();
+    const twentyFourHoursAgo = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
 
     const [
       { count: totalHospitals },
       { count: activeHospitals },
       { count: totalUsers },
       { count: newThisMonth },
+      { count: inactiveHospitals },
+      { count: recentAuditFailures },
+      { count: recentAuditDenials },
+      { count: recentAuditEvents },
     ] = await Promise.all([
       supabase.from("tenants").select("*", { count: "exact", head: true }),
       supabase
@@ -479,6 +555,24 @@ export const getPlatformOverviewServerFn = createServerFn({ method: "GET" })
         .from("tenants")
         .select("*", { count: "exact", head: true })
         .gte("created_at", firstOfMonth),
+      supabase
+        .from("tenants")
+        .select("*", { count: "exact", head: true })
+        .eq("subscription_status", "inactive"),
+      supabase
+        .from("audit_logs")
+        .select("*", { count: "exact", head: true })
+        .eq("outcome", "failure")
+        .gte("created_at", twentyFourHoursAgo),
+      supabase
+        .from("audit_logs")
+        .select("*", { count: "exact", head: true })
+        .eq("outcome", "denied")
+        .gte("created_at", twentyFourHoursAgo),
+      supabase
+        .from("audit_logs")
+        .select("*", { count: "exact", head: true })
+        .gte("created_at", twentyFourHoursAgo),
     ]);
 
     return {
@@ -486,6 +580,10 @@ export const getPlatformOverviewServerFn = createServerFn({ method: "GET" })
       activeHospitals: activeHospitals ?? 0,
       totalUsers: totalUsers ?? 0,
       newThisMonth: newThisMonth ?? 0,
+      inactiveHospitals: inactiveHospitals ?? 0,
+      recentAuditFailures: recentAuditFailures ?? 0,
+      recentAuditDenials: recentAuditDenials ?? 0,
+      recentAuditEvents: recentAuditEvents ?? 0,
     };
   });
 
@@ -520,3 +618,312 @@ export const platformOverviewQueryOptions = queryOptions({
   queryFn: () => getPlatformOverviewServerFn(),
   staleTime: 60_000,
 });
+
+export interface PlatformActivityItem {
+  id: string;
+  action: string;
+  resource: string;
+  resourceId: string | null;
+  outcome: "success" | "denied" | "failure";
+  actorName: string | null;
+  actorRole: string | null;
+  hospitalName: string | null;
+  createdAt: string;
+}
+
+export interface PlatformActivityListResult {
+  items: PlatformActivityItem[];
+}
+
+/**
+ * Get recent platform-wide audit activity (cross-tenant).
+ */
+export const getRecentPlatformActivityServerFn = createServerFn({ method: "GET" })
+  .middleware([
+    jwtInterceptorMiddleware,
+    tenantFunctionMiddleware,
+    createAuthorizationMiddleware({
+      action: "platform.read",
+      getResource: (ctx) => ({ type: "tenant", id: ctx.tenantId }),
+    }),
+    platformAdminMiddleware,
+  ])
+  .handler(async ({ context }): Promise<PlatformActivityListResult> => {
+    const { supabase } = context as PlatformAdminContext;
+
+    const { data: rows, error } = await supabase
+      .from("audit_logs")
+      .select(
+        "id, action, resource, resource_id, outcome, actor_id, actor_role, tenant_id, created_at",
+      )
+      .order("created_at", { ascending: false })
+      .limit(10);
+
+    if (error) {
+      throw new Error(`Failed to load activity: ${error.message}`);
+    }
+
+    if (!rows || rows.length === 0) {
+      return { items: [] };
+    }
+
+    const actorIds = [...new Set((rows as { actor_id: string | null }[]).map((r) => r.actor_id).filter(Boolean))];
+    const tenantIds = [...new Set((rows as { tenant_id: string | null }[]).map((r) => r.tenant_id).filter(Boolean))];
+
+    const [{ data: actors }, { data: hospitals }] = await Promise.all([
+      actorIds.length > 0
+        ? supabase.from("profiles").select("id, full_name, role").in("id", actorIds)
+        : Promise.resolve({ data: [] }),
+      tenantIds.length > 0
+        ? supabase.from("tenants").select("id, name").in("id", tenantIds)
+        : Promise.resolve({ data: [] }),
+    ]);
+
+    const actorMap = new Map(
+      (actors ?? []).map((a: { id: string; full_name: string | null; role: string | null }) => [
+        a.id,
+        { name: a.full_name, role: a.role },
+      ]),
+    );
+
+    const hospitalMap = new Map(
+      (hospitals ?? []).map((h: { id: string; name: string }) => [h.id, h.name]),
+    );
+
+    const items = (rows as {
+      id: string;
+      action: string;
+      resource: string;
+      resource_id: string | null;
+      outcome: "success" | "denied" | "failure";
+      actor_id: string | null;
+      actor_role: string | null;
+      tenant_id: string | null;
+      created_at: string;
+    }[]).map((r) => ({
+      id: r.id,
+      action: r.action,
+      resource: r.resource,
+      resourceId: r.resource_id,
+      outcome: r.outcome,
+      actorName: r.actor_id ? (actorMap.get(r.actor_id)?.name ?? null) : null,
+      actorRole: r.actor_id ? (actorMap.get(r.actor_id)?.role ?? r.actor_role) : r.actor_role,
+      hospitalName: r.tenant_id ? (hospitalMap.get(r.tenant_id) ?? null) : null,
+      createdAt: r.created_at,
+    }));
+
+    return { items };
+  });
+
+export const recentPlatformActivityQueryOptions = queryOptions({
+  queryKey: ["platform", "activity"],
+  queryFn: () => getRecentPlatformActivityServerFn(),
+  staleTime: 30_000,
+});
+
+/**
+ * Update a hospital's core fields (cross-tenant).
+ */
+export const updatePlatformHospitalServerFn = createServerFn({ method: "POST" })
+  .middleware([
+    jwtInterceptorMiddleware,
+    tenantFunctionMiddleware,
+    createAuthorizationMiddleware({
+      action: "platform.write",
+      getResource: (ctx) => ({ type: "platform", id: ctx.tenantId }),
+    }),
+    platformAdminMiddleware,
+  ])
+  .inputValidator((input: unknown) => v.parse(UpdatePlatformHospitalInputSchema, input))
+  .handler(async ({ data, context }): Promise<PlatformHospital> => {
+    const { supabase } = context as PlatformAdminContext;
+
+    const { error } = await supabase
+      .from("tenants")
+      .update({
+        name: data.name,
+        slug: data.slug,
+        subscription_status: data.planType,
+      })
+      .eq("id", data.id);
+
+    if (error) {
+      throw new Error(`Failed to update hospital: ${error.message}`);
+    }
+
+    const { data: tenant, error: fetchError } = await supabase
+      .from("tenants")
+      .select(TENANT_SELECT)
+      .eq("id", data.id)
+      .single();
+
+    if (fetchError || !tenant) {
+      throw new Error("Hospital not found after update");
+    }
+
+    const { count } = await supabase
+      .from("profiles")
+      .select("*", { count: "exact", head: true })
+      .eq("tenant_id", data.id)
+      .eq("is_super_admin", false);
+
+    return mapTenantRowToHospital(tenant as TenantRow, count ?? 0);
+  });
+
+/**
+ * Toggle a hospital's active status (cross-tenant).
+ */
+export const toggleHospitalStatusServerFn = createServerFn({ method: "POST" })
+  .middleware([
+    jwtInterceptorMiddleware,
+    tenantFunctionMiddleware,
+    createAuthorizationMiddleware({
+      action: "platform.write",
+      getResource: (ctx) => ({ type: "platform", id: ctx.tenantId }),
+    }),
+    platformAdminMiddleware,
+  ])
+  .inputValidator((input: unknown) => v.parse(ToggleHospitalStatusInputSchema, input))
+  .handler(async ({ data, context }): Promise<PlatformHospital> => {
+    const { supabase } = context as PlatformAdminContext;
+
+    const { data: tenant, error: fetchError } = await supabase
+      .from("tenants")
+      .select(TENANT_SELECT)
+      .eq("id", data.id)
+      .single();
+
+    if (fetchError || !tenant) {
+      throw new Error("Hospital not found");
+    }
+
+    const currentStatus = (tenant as TenantRow).subscription_status ?? "active";
+    const newStatus = currentStatus === "inactive" ? "active" : "inactive";
+
+    const { error } = await supabase
+      .from("tenants")
+      .update({ subscription_status: newStatus })
+      .eq("id", data.id);
+
+    if (error) {
+      throw new Error(`Failed to toggle hospital status: ${error.message}`);
+    }
+
+    const { count } = await supabase
+      .from("profiles")
+      .select("*", { count: "exact", head: true })
+      .eq("tenant_id", data.id)
+      .eq("is_super_admin", false);
+
+    return mapTenantRowToHospital(
+      { ...(tenant as TenantRow), subscription_status: newStatus },
+      count ?? 0,
+    );
+  });
+
+/**
+ * Create a new hospital (tenant) (cross-tenant).
+ */
+export const createPlatformHospitalServerFn = createServerFn({ method: "POST" })
+  .middleware([
+    jwtInterceptorMiddleware,
+    tenantFunctionMiddleware,
+    createAuthorizationMiddleware({
+      action: "platform.write",
+      getResource: (ctx) => ({ type: "platform", id: ctx.tenantId }),
+    }),
+    platformAdminMiddleware,
+  ])
+  .inputValidator((input: unknown) => v.parse(CreatePlatformHospitalInputSchema, input))
+  .handler(async ({ data, context }): Promise<PlatformHospital> => {
+    const { supabase } = context as PlatformAdminContext;
+
+    const { data: tenant, error } = await supabase
+      .from("tenants")
+      .insert({
+        name: data.name,
+        slug: data.slug,
+        subscription_status: data.planType,
+      })
+      .select(TENANT_SELECT)
+      .single();
+
+    if (error) {
+      if (error.code === "23505") {
+        throw new Error("A hospital with this slug already exists");
+      }
+      throw new Error(`Failed to create hospital: ${error.message}`);
+    }
+
+    return mapTenantRowToHospital(tenant as TenantRow, 0);
+  });
+
+/**
+ * Invite a user into a hospital and attach the tenant-scoped profile.
+ */
+export const createPlatformHospitalUserServerFn = createServerFn({ method: "POST" })
+  .middleware([
+    jwtInterceptorMiddleware,
+    tenantFunctionMiddleware,
+    createAuthorizationMiddleware({
+      action: "platform.write",
+      getResource: (ctx) => ({ type: "platform", id: ctx.tenantId }),
+    }),
+    platformAdminMiddleware,
+  ])
+  .inputValidator((input: unknown) => v.parse(CreatePlatformHospitalUserInputSchema, input))
+  .handler(async ({ data, context }): Promise<PlatformUser> => {
+    const { supabase } = context as PlatformAdminContext;
+
+    const { data: tenant, error: tenantError } = await supabase
+      .from("tenants")
+      .select("id")
+      .eq("id", data.tenantId)
+      .single();
+
+    if (tenantError || !tenant) {
+      throw new Error("Hospital not found");
+    }
+
+    const serviceClient = createSupabaseServiceClient();
+    const normalizedEmail = data.email.trim().toLowerCase();
+    const inviteResult = await serviceClient.auth.admin.inviteUserByEmail(normalizedEmail, {
+      data: {
+        full_name: data.fullName,
+        tenant_id: data.tenantId,
+        role: data.role,
+      },
+    });
+
+    if (inviteResult.error || !inviteResult.data.user) {
+      throw new Error(`Failed to invite user: ${inviteResult.error?.message ?? "Unknown error"}`);
+    }
+
+    const userId = inviteResult.data.user.id;
+    const { error: profileError } = await (serviceClient as any).from("profiles").upsert({
+      id: userId,
+      tenant_id: data.tenantId,
+      full_name: data.fullName,
+      role: data.role,
+      is_super_admin: false,
+    });
+
+    if (profileError) {
+      throw new Error(`Failed to create user profile: ${profileError.message}`);
+    }
+
+    const { data: tenantNameRow } = await supabase
+      .from("tenants")
+      .select("name")
+      .eq("id", data.tenantId)
+      .single();
+
+    return {
+      id: userId,
+      fullName: data.fullName,
+      role: data.role,
+      isSuperAdmin: false,
+      tenantId: data.tenantId,
+      tenantName: tenantNameRow?.name ?? null,
+    };
+  });

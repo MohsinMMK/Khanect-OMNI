@@ -77,6 +77,7 @@ import {
   SignOut as SignOutIcon,
   Sparkle as SparkleIcon,
   Star as StarIcon,
+  Sun as SunIcon,
   SpinnerGap as SpinnerGapIcon,
   Stethoscope as StethoscopeIcon,
   Trash as TrashIcon,
@@ -194,6 +195,7 @@ export const SignIn = createIcon(SignInIcon);
 export const SignOut = createIcon(SignOutIcon);
 export const Sparkle = createIcon(SparkleIcon);
 export const Star = createIcon(StarIcon);
+export const Sun = createIcon(SunIcon);
 export const Spinner = createIcon(SpinnerGapIcon);
 export const Stethoscope = createIcon(StethoscopeIcon);
 export const Trash = createIcon(TrashIcon);

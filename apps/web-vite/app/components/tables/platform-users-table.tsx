@@ -191,7 +191,7 @@ export function PlatformUsersTable() {
         ),
         cell: ({ row }) => (
           <span className="text-xs text-muted-foreground">
-            {row.original.tenantId ? row.original.tenantId.slice(0, 8) : "—"}
+            {row.original.tenantName ?? row.original.tenantId?.slice(0, 8) ?? "—"}
           </span>
         ),
       },
@@ -515,7 +515,7 @@ export function PlatformUsersTable() {
                       <div className="text-xs uppercase tracking-wide text-muted-foreground">
                         Tenant
                       </div>
-                      <div>{user.tenantId ? user.tenantId.slice(0, 8) : "—"}</div>
+                      <div>{user.tenantName ?? user.tenantId?.slice(0, 8) ?? "—"}</div>
                     </div>
                     <div>
                       <div className="text-xs uppercase tracking-wide text-muted-foreground">
