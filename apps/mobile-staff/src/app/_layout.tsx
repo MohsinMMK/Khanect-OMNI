@@ -1,3 +1,4 @@
+import { colors } from '../constants/colors';
 import '../global.css';
 import { Redirect, Stack, usePathname, useRouter } from 'expo-router';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
@@ -143,7 +144,7 @@ export default function RootLayout() {
   if (isLoading) {
     return (
       <View className="flex-1 items-center justify-center bg-white">
-        <ActivityIndicator size="large" color="#2563eb" />
+        <ActivityIndicator size="large" color={colors.primary} />
       </View>
     );
   }

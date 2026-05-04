@@ -62,7 +62,7 @@ export default function ScanScreen() {
         </Text>
         <TouchableOpacity
           onPress={requestPermission}
-          className="bg-primary-600 px-6 py-3 rounded-xl"
+          className="bg-primary px-6 py-3 rounded-xl"
         >
           <Text className="text-white font-semibold">Grant Permission</Text>
         </TouchableOpacity>
@@ -79,8 +79,8 @@ export default function ScanScreen() {
 
           <View className="bg-white p-6 rounded-2xl border border-gray-200 mb-6">
             <View className="flex-row items-center mb-4">
-              <View className="w-14 h-14 bg-primary-100 rounded-full items-center justify-center mr-4">
-                <Text className="text-primary-700 text-xl font-bold">
+              <View className="w-14 h-14 bg-primary-subtle rounded-full items-center justify-center mr-4">
+                <Text className="text-primary-active text-xl font-bold">
                   {result.patient.first_name[0]}{result.patient.last_name[0]}
                 </Text>
               </View>
@@ -123,7 +123,7 @@ export default function ScanScreen() {
           <View className="flex-row gap-3">
             <TouchableOpacity
               onPress={handleViewPatient}
-              className="flex-1 bg-primary-600 py-4 rounded-xl"
+              className="flex-1 bg-primary py-4 rounded-xl"
             >
               <Text className="text-white font-semibold text-center">View Full Chart</Text>
             </TouchableOpacity>
@@ -148,7 +148,7 @@ export default function ScanScreen() {
         </View>
         <TouchableOpacity
           onPress={resetScanner}
-          className="bg-primary-600 px-6 py-3 rounded-xl"
+          className="bg-primary px-6 py-3 rounded-xl"
         >
           <Text className="text-white font-semibold">Try Again</Text>
         </TouchableOpacity>

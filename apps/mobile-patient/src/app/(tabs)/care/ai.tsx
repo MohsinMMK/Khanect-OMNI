@@ -1,3 +1,4 @@
+import { colors } from '../../../constants/colors';
 import { View, Text, TouchableOpacity } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Robot } from 'phosphor-react-native';
@@ -16,8 +17,8 @@ export default function AIScreen() {
   return (
     <SafeAreaView className="flex-1 bg-gray-50">
       <View className="flex-1 px-4 items-center justify-center">
-        <View className="w-20 h-20 rounded-full bg-primary-50 items-center justify-center mb-6">
-          <Robot size={40} color="#2563eb" />
+        <View className="w-20 h-20 rounded-full bg-primary-subtle items-center justify-center mb-6">
+          <Robot size={40} color={colors.primary} />
         </View>
 
         <Text className="text-xl font-semibold text-gray-900 text-center">
@@ -31,7 +32,7 @@ export default function AIScreen() {
         </Text>
 
         <TouchableOpacity
-          className="bg-primary-600 rounded-2xl py-4 px-8 mt-8"
+          className="bg-primary rounded-2xl py-4 px-8 mt-8"
           onPress={() => router.push('/voice-call')}
           accessibilityRole="button"
           accessibilityLabel="Start voice session with AI assistant"

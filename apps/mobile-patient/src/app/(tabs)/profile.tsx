@@ -1,3 +1,4 @@
+import { colors } from '../../constants/colors';
 import { View, Text, ScrollView, TouchableOpacity, Alert } from 'react-native';
 import { useRouter } from 'expo-router';
 import { User, Bell, Shield, Question, SignOut, CaretRight, Fingerprint, CreditCard, SealCheck } from 'phosphor-react-native';
@@ -26,7 +27,7 @@ export default function ProfileScreen() {
         <Text className="text-base font-medium text-gray-900">{title}</Text>
         {subtitle && <Text className="text-gray-500 text-sm">{subtitle}</Text>}
       </View>
-      <CaretRight color="#9ca3af" size={20} />
+      <CaretRight color={colors.mutedForeground} size={20} />
     </TouchableOpacity>
   );
 
@@ -38,8 +39,8 @@ export default function ProfileScreen() {
         {/* Profile Card */}
         <SurfaceCard persona="patient" style={{ marginBottom: 24 }}>
           <View className="flex-row items-center">
-            <View className="w-16 h-16 rounded-full bg-primary-100 items-center justify-center">
-              <User color="#2563eb" size={32} />
+            <View className="w-16 h-16 rounded-full bg-primary-subtle items-center justify-center">
+              <User color={colors.primary} size={32} />
             </View>
             <View className="ml-4">
               <Text className="text-xl font-semibold text-gray-900">{userName}</Text>
@@ -50,17 +51,17 @@ export default function ProfileScreen() {
 
         {/* Settings */}
         <SurfaceCard persona="patient" style={{ marginBottom: 24, paddingHorizontal: 16 }}>
-          <SettingItem icon={<CreditCard color="#6b7280" size={20} />} title="Billing & Payments" subtitle="View invoices and balance" onPress={() => router.push('/billing')} />
-          <SettingItem icon={<SealCheck color="#6b7280" size={20} />} title="Compliance & Data" subtitle="DPDP & ABDM status" onPress={() => router.push('/compliance')} />
-          <SettingItem icon={<Bell color="#6b7280" size={20} />} title="Notifications" subtitle="Manage notification preferences" />
-          <SettingItem icon={<Fingerprint color="#6b7280" size={20} />} title="Biometric Login" subtitle="Use Face ID or fingerprint" />
-          <SettingItem icon={<Shield color="#6b7280" size={20} />} title="Privacy & Security" />
-          <SettingItem icon={<Question color="#6b7280" size={20} />} title="Help & Support" />
+          <SettingItem icon={<CreditCard color={colors.mutedForeground} size={20} />} title="Billing & Payments" subtitle="View invoices and balance" onPress={() => router.push('/billing')} />
+          <SettingItem icon={<SealCheck color={colors.mutedForeground} size={20} />} title="Compliance & Data" subtitle="DPDP & ABDM status" onPress={() => router.push('/compliance')} />
+          <SettingItem icon={<Bell color={colors.mutedForeground} size={20} />} title="Notifications" subtitle="Manage notification preferences" />
+          <SettingItem icon={<Fingerprint color={colors.mutedForeground} size={20} />} title="Biometric Login" subtitle="Use Face ID or fingerprint" />
+          <SettingItem icon={<Shield color={colors.mutedForeground} size={20} />} title="Privacy & Security" />
+          <SettingItem icon={<Question color={colors.mutedForeground} size={20} />} title="Help & Support" />
         </SurfaceCard>
 
         {/* Sign Out */}
         <TouchableOpacity className="bg-white rounded-2xl border border-gray-100 p-4 flex-row items-center justify-center" onPress={handleSignOut}>
-          <SignOut color="#dc2626" size={20} />
+          <SignOut color={colors.destructive} size={20} />
           <Text className="text-red-600 font-semibold ml-2">Sign Out</Text>
         </TouchableOpacity>
         </PatientScreenShell>

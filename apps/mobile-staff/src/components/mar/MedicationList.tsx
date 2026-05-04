@@ -83,13 +83,13 @@ export function MedicationList({ patientId }: MedicationListProps) {
           <TouchableOpacity
             onPress={() => handleToggle(item)}
             className={`self-start mt-3 px-3 py-1.5 rounded-full ${
-              item.status === 'administered' ? 'bg-green-100' : 'bg-gray-100'
+              item.status === 'administered' ? 'bg-success-subtle' : 'bg-gray-100'
             }`}
             disabled={item.status === 'administered'}
           >
             <Text
               className={`text-xs font-medium ${
-                item.status === 'administered' ? 'text-green-700' : 'text-gray-700'
+                item.status === 'administered' ? 'text-success' : 'text-gray-700'
               }`}
             >
               {item.status === 'administered' ? 'Administered' : 'Mark Administered'}

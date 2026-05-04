@@ -6,30 +6,56 @@ module.exports = {
   theme: {
     extend: {
       colors: {
+        canvas: '#f7f7f4',
+        ink: '#26251e',
+        cream: '#f7f7f4',
         primary: {
-          50: '#eff6ff',
-          100: '#dbeafe',
-          200: '#bfdbfe',
-          300: '#93c5fd',
-          400: '#60a5fa',
-          500: '#3b82f6',
-          600: '#2563eb',
-          700: '#1d4ed8',
-          800: '#1e40af',
-          900: '#1e3a8a',
+          DEFAULT: '#f54e00',
+          active: '#d04200',
+          subtle: '#fff3ed',
+          foreground: '#ffffff',
         },
-        gray: {
-          50: '#f9fafb',
-          100: '#f3f4f6',
-          200: '#e5e7eb',
-          300: '#d1d5db',
-          400: '#9ca3af',
-          500: '#6b7280',
-          600: '#4b5563',
-          700: '#374151',
-          800: '#1f2937',
-          900: '#111827',
+        secondary: {
+          DEFAULT: '#fafaf7',
+          foreground: '#26251e',
         },
+        muted: {
+          DEFAULT: '#f7f7f4',
+          foreground: '#807d72',
+        },
+        accent: {
+          DEFAULT: '#fafaf7',
+          foreground: '#26251e',
+        },
+        card: {
+          DEFAULT: '#ffffff',
+          foreground: '#26251e',
+        },
+        border: '#e6e5e0',
+        input: '#e6e5e0',
+        ring: '#f54e00',
+        destructive: {
+          DEFAULT: '#cf2d56',
+          foreground: '#ffffff',
+        },
+        success: {
+          DEFAULT: '#1f8a65',
+          foreground: '#ffffff',
+          subtle: '#e8f5f0',
+        },
+        warning: {
+          DEFAULT: '#c08532',
+          subtle: '#fdf5e8',
+        },
+        error: {
+          DEFAULT: '#cf2d56',
+          subtle: '#fdedf1',
+        },
+        info: {
+          DEFAULT: '#3b6ea5',
+          subtle: '#eef4fb',
+        },
+        body: '#5a5852',
       },
     },
   },

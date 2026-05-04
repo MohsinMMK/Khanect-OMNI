@@ -1,3 +1,4 @@
+import { colors } from '../constants/colors';
 import { View, Text, TouchableOpacity, Linking } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
@@ -35,14 +36,14 @@ export default function EmergencyScreen() {
         <View className="items-center mb-8">
           <View 
             className="w-20 h-20 rounded-full items-center justify-center mb-4"
-            style={{ backgroundColor: '#fee2e2' }} // red-100
+            style={{ backgroundColor: colors.errorSubtle }} // red-100
           >
-            <Siren size={40} color="#dc2626" weight="fill" />
+            <Siren size={40} color={colors.destructive} weight="fill" />
           </View>
           
           <Text 
             className="text-3xl font-bold text-center"
-            style={{ color: '#dc2626' }}
+            style={{ color: colors.destructive }}
           >
             EMERGENCY
           </Text>
@@ -55,12 +56,12 @@ export default function EmergencyScreen() {
         {/* Hospital Info Card */}
         <View 
           className="rounded-2xl p-6 mb-6 border"
-          style={{ backgroundColor: '#f9fafb', borderColor: '#e5e7eb' }}
+          style={{ backgroundColor: colors.canvas, borderColor: colors.border }}
         >
           <View className="flex-row items-center mb-3">
             <View 
               className="w-10 h-10 rounded-full items-center justify-center"
-              style={{ backgroundColor: '#dbeafe' }}
+              style={{ backgroundColor: colors.infoSubtle }}
             >
               <Text className="text-blue-600 font-bold text-lg">🏥</Text>
             </View>
@@ -73,7 +74,7 @@ export default function EmergencyScreen() {
           </View>
           
           <View className="flex-row items-center">
-            <MapPin size={16} color="#6b7280" />
+            <MapPin size={16} color={colors.mutedForeground} />
             <Text className="ml-2 text-gray-500 text-sm">
               {HOSPITAL_ADDRESS}
             </Text>
@@ -87,9 +88,9 @@ export default function EmergencyScreen() {
           accessibilityLabel="Call hospital now"
           accessibilityRole="button"
           className="flex-row items-center justify-center py-4 rounded-xl mb-4"
-          style={{ backgroundColor: '#dc2626', height: 56 }}
+          style={{ backgroundColor: colors.destructive, height: 56 }}
         >
-          <Phone size={24} color="white" weight="fill" />
+          <Phone size={24} color={colors.primaryForeground} weight="fill" />
           <Text className="ml-2 text-white font-semibold text-lg">
             Call Hospital Now
           </Text>
@@ -112,7 +113,7 @@ export default function EmergencyScreen() {
         >
           <Text 
             className="font-semibold text-base underline"
-            style={{ color: '#dc2626' }}
+            style={{ color: colors.destructive }}
           >
             Dial 112 (National Emergency)
           </Text>
@@ -128,9 +129,9 @@ export default function EmergencyScreen() {
           accessibilityLabel="Back to home"
           accessibilityRole="button"
           className="flex-row items-center justify-center py-4 rounded-xl border"
-          style={{ height: 48, borderColor: '#d1d5db' }}
+          style={{ height: 48, borderColor: colors.input }}
         >
-          <ArrowLeft size={20} color="#374151" />
+          <ArrowLeft size={20} color={colors.ink} />
           <Text className="ml-2 text-gray-700 font-medium text-base">
             Back to Home
           </Text>

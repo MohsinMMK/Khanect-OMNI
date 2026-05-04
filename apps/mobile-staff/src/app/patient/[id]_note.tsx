@@ -1,3 +1,4 @@
+import { colors } from '../../constants/colors';
 import { View, Text, TouchableOpacity, ActivityIndicator } from 'react-native';
 import { useRouter, useLocalSearchParams } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -21,7 +22,7 @@ function NoteScreenContent({ patientId, noteId }: { patientId: string; noteId?: 
     <View className="flex-1 p-6">
       <View className="flex-row items-center mb-6">
         <TouchableOpacity onPress={() => router.back()} className="mr-4">
-          <Text className="text-primary-600 font-medium">&larr; Back</Text>
+          <Text className="text-primary font-medium">&larr; Back</Text>
         </TouchableOpacity>
         <Text className="text-xl font-bold text-gray-900">Clinical Note</Text>
       </View>
@@ -47,7 +48,7 @@ export default function ClinicalNoteScreen() {
       <SafeAreaView className="flex-1 bg-gray-50 items-center justify-center p-6">
         <Text className="text-red-600 text-lg font-semibold mb-2">Error</Text>
         <Text className="text-gray-600 mb-6">Patient ID is required</Text>
-        <TouchableOpacity onPress={() => router.back()} className="bg-primary-600 px-6 py-3 rounded-xl">
+        <TouchableOpacity onPress={() => router.back()} className="bg-primary px-6 py-3 rounded-xl">
           <Text className="text-white font-semibold">Go Back</Text>
         </TouchableOpacity>
       </SafeAreaView>
@@ -59,7 +60,7 @@ export default function ClinicalNoteScreen() {
       <Suspense
         fallback={
           <View className="flex-1 items-center justify-center">
-            <ActivityIndicator size="large" color="#2563eb" />
+            <ActivityIndicator size="large" color={colors.primary} />
           </View>
         }
       >

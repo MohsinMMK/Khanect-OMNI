@@ -1,3 +1,4 @@
+import { colors } from '../../../constants/colors';
 import { View, Text, ScrollView, RefreshControl } from 'react-native';
 import { useCallback, useEffect, useState } from 'react';
 import { Bell } from 'phosphor-react-native';
@@ -54,13 +55,13 @@ export default function MessagesScreen() {
               persona="patient"
               style={
                 !notification.read
-                  ? { borderLeftWidth: 4, borderLeftColor: '#0ea5e9', marginBottom: 12 }
+                  ? { borderLeftWidth: 4, borderLeftColor: colors.info, marginBottom: 12 }
                   : { marginBottom: 12 }
               }
             >
               <View className="flex-row items-start gap-3">
-                <View className={`w-10 h-10 rounded-full items-center justify-center ${!notification.read ? 'bg-primary-100' : 'bg-gray-100'}`}>
-                  <Bell color={!notification.read ? '#2563eb' : '#6b7280'} size={20} />
+                <View className={`w-10 h-10 rounded-full items-center justify-center ${!notification.read ? 'bg-primary-subtle' : 'bg-gray-100'}`}>
+                  <Bell color={!notification.read  ? colors.primary : colors.mutedForeground} size={20} />
                 </View>
                 <View className="flex-1">
                   <Text className="text-base font-semibold text-gray-900">{notification.title}</Text>

@@ -29,8 +29,8 @@ function formatTime(iso: string): string {
 
 function eventStatusColor(status: string): string {
   const normalized = status.toLowerCase();
-  if (normalized === 'completed') return 'text-green-700';
-  if (normalized === 'in_progress' || normalized === 'confirmed') return 'text-blue-700';
+  if (normalized === 'completed') return 'text-success';
+  if (normalized === 'in_progress' || normalized === 'confirmed') return 'text-primary-active';
   if (normalized === 'cancelled' || normalized === 'no_show') return 'text-red-700';
   return 'text-yellow-700';
 }

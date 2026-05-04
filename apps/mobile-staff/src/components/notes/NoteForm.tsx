@@ -148,7 +148,7 @@ export function NoteForm({ patientId, note, onSaved, onCancel }: NoteFormProps) 
               <TouchableOpacity
                 key={type}
                 onPress={() => setNoteType(type)}
-                className={`px-4 py-2 rounded-full ${noteType === type ? 'bg-primary-600' : 'bg-white border border-gray-200'}`}
+                className={`px-4 py-2 rounded-full ${noteType === type ? 'bg-primary' : 'bg-white border border-gray-200'}`}
               >
                 <Text className={noteType === type ? 'text-white font-medium capitalize' : 'text-gray-700 capitalize'}>
                   {type}
@@ -208,7 +208,7 @@ export function NoteForm({ patientId, note, onSaved, onCancel }: NoteFormProps) 
           </TouchableOpacity>
           <TouchableOpacity
             onPress={handleSave}
-            className="flex-1 bg-primary-600 py-4 rounded-xl"
+            className="flex-1 bg-primary py-4 rounded-xl"
             disabled={isSaving}
           >
             <Text className="text-white font-semibold text-center">Save Note</Text>

@@ -1,3 +1,4 @@
+import { colors } from '../constants/colors';
 import { View, Text, TextInput, TouchableOpacity, KeyboardAvoidingView, Platform, ScrollView, Alert, ActivityIndicator } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useState, useEffect } from 'react';
@@ -77,7 +78,7 @@ export default function SignupScreen() {
             {loadingTenants ? (
               <View className="bg-gray-50 border border-gray-200 rounded-xl p-4 mb-6">
                 <View className="flex-row items-center justify-center">
-                  <ActivityIndicator size="small" color="#2563eb" />
+                  <ActivityIndicator size="small" color={colors.primary} />
                   <Text className="text-gray-600 ml-2">Loading healthcare providers...</Text>
                 </View>
               </View>
@@ -127,7 +128,7 @@ export default function SignupScreen() {
                 <TextInput
                   className="bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 text-gray-900"
                   placeholder="Enter your full name"
-                  placeholderTextColor="#9ca3af"
+                  placeholderTextColor={colors.mutedForeground}
                   value={fullName}
                   onChangeText={setFullName}
                 />
@@ -137,7 +138,7 @@ export default function SignupScreen() {
                 <TextInput
                   className="bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 text-gray-900"
                   placeholder="Enter your email"
-                  placeholderTextColor="#9ca3af"
+                  placeholderTextColor={colors.mutedForeground}
                   value={email}
                   onChangeText={setEmail}
                   keyboardType="email-address"
@@ -149,7 +150,7 @@ export default function SignupScreen() {
                 <TextInput
                   className="bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 text-gray-900"
                   placeholder="Create a password"
-                  placeholderTextColor="#9ca3af"
+                  placeholderTextColor={colors.mutedForeground}
                   value={password}
                   onChangeText={setPassword}
                   secureTextEntry
@@ -160,14 +161,14 @@ export default function SignupScreen() {
                 <TextInput
                   className="bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 text-gray-900"
                   placeholder="Confirm your password"
-                  placeholderTextColor="#9ca3af"
+                  placeholderTextColor={colors.mutedForeground}
                   value={confirmPassword}
                   onChangeText={setConfirmPassword}
                   secureTextEntry
                 />
               </View>
               <TouchableOpacity
-                className={`py-4 rounded-xl ${isLoading || loadingTenants || !selectedTenant ? 'bg-primary-400' : 'bg-primary-600'}`}
+                className={`py-4 rounded-xl ${isLoading || loadingTenants || !selectedTenant ? 'bg-primary/50' : 'bg-primary'}`}
                 onPress={handleSignup}
                 disabled={isLoading || loadingTenants || !selectedTenant}
               >
@@ -179,7 +180,7 @@ export default function SignupScreen() {
             <View className="flex-row justify-center mt-8">
               <Text className="text-gray-600">Already have an account? </Text>
               <TouchableOpacity onPress={() => router.replace('/login')}>
-                <Text className="text-primary-600 font-semibold">Sign In</Text>
+                <Text className="text-primary font-semibold">Sign In</Text>
               </TouchableOpacity>
             </View>
           </View>

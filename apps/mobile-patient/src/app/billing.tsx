@@ -1,3 +1,4 @@
+import { colors } from '../constants/colors';
 import { Suspense, useState } from 'react';
 import {
   View,
@@ -20,7 +21,7 @@ const cardShadowStyle =
   Platform.OS === 'web'
     ? { boxShadow: '0px 1px 2px rgba(0, 0, 0, 0.05)' }
     : {
-        shadowColor: '#000',
+        shadowColor: colors.ink,
         shadowOffset: { width: 0, height: 1 },
         shadowOpacity: 0.05,
         shadowRadius: 2,
@@ -40,19 +41,19 @@ function getStatusColor(status: string) {
   switch (status) {
     case 'paid':
     case 'completed':
-      return '#22c55e';
+      return colors.success;
     case 'pending':
     case 'partial':
     case 'sent':
-      return '#f59e0b';
+      return colors.warning;
     case 'overdue':
     case 'failed':
-      return '#ef4444';
+      return colors.destructive;
     case 'draft':
     case 'cancelled':
     case 'refunded':
     default:
-      return '#6b7280';
+      return colors.mutedForeground;
   }
 }
 
@@ -60,7 +61,7 @@ function BillingHeader({ onBack }: { onBack: () => void }) {
   return (
     <View style={styles.header}>
       <TouchableOpacity onPress={onBack} style={styles.backButton}>
-        <CaretLeft color="#374151" size={24} />
+        <CaretLeft color={colors.ink} size={24} />
       </TouchableOpacity>
       <Text style={styles.headerTitle}>Billing & Payments</Text>
       <View style={{ width: 24 }} />
@@ -92,7 +93,7 @@ function BillingContent({
       {/* Balance Card */}
       <View style={[styles.card, styles.balanceCard]}>
         <View style={styles.balanceHeader}>
-          <CreditCard color="#ffffff" size={24} />
+          <CreditCard color={colors.primaryForeground} size={24} />
           <Text style={styles.balanceTitle}>Current Balance</Text>
         </View>
         <Text style={styles.balanceAmount}>
@@ -124,7 +125,7 @@ function BillingContent({
           <View key={invoice.id} style={styles.invoiceCard}>
             <View style={styles.invoiceHeader}>
               <View style={styles.invoiceTitleContainer}>
-                <Receipt color="#4b5563" size={20} />
+                <Receipt color={colors.body} size={20} />
                 <Text style={styles.invoiceNumber}>{invoice.invoice_number}</Text>
               </View>
               <View style={[styles.badge, { backgroundColor: getStatusColor(invoice.status) }]}>
@@ -168,7 +169,7 @@ function BillingLoading({ onBack }: { onBack: () => void }) {
     <SafeAreaView style={styles.container}>
       <BillingHeader onBack={onBack} />
       <View style={styles.centerContainer}>
-        <ActivityIndicator size="large" color="#2563eb" />
+        <ActivityIndicator size="large" color={colors.primary} />
         <Text style={styles.loadingText}>Loading billing data...</Text>
       </View>
     </SafeAreaView>
@@ -229,7 +230,7 @@ export default function BillingScreen() {
       <Suspense
         fallback={
           <View style={styles.centerContainer}>
-            <ActivityIndicator size="large" color="#2563eb" />
+            <ActivityIndicator size="large" color={colors.primary} />
             <Text style={styles.loadingText}>Loading billing data...</Text>
           </View>
         }
@@ -247,7 +248,7 @@ export default function BillingScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#f3f4f6',
+    backgroundColor: colors.canvas,
   },
   header: {
     flexDirection: 'row',
@@ -255,9 +256,9 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     paddingHorizontal: 16,
     paddingVertical: 12,
-    backgroundColor: '#ffffff',
+    backgroundColor: colors.card,
     borderBottomWidth: 1,
-    borderBottomColor: '#e5e7eb',
+    borderBottomColor: colors.border,
   },
   backButton: {
     padding: 4,
@@ -265,7 +266,7 @@ const styles = StyleSheet.create({
   headerTitle: {
     fontSize: 18,
     fontWeight: '600',
-    color: '#111827',
+    color: colors.ink,
   },
   scrollContent: {
     padding: 16,
@@ -278,18 +279,18 @@ const styles = StyleSheet.create({
   },
   loadingText: {
     marginTop: 16,
-    color: '#6b7280',
+    color: colors.mutedForeground,
     fontSize: 16,
   },
   card: {
-    backgroundColor: '#ffffff',
+    backgroundColor: colors.card,
     borderRadius: 12,
     padding: 16,
     marginBottom: 16,
     ...cardShadowStyle,
   },
   balanceCard: {
-    backgroundColor: '#2563eb',
+    backgroundColor: colors.primary,
   },
   balanceHeader: {
     flexDirection: 'row',
@@ -297,13 +298,13 @@ const styles = StyleSheet.create({
     marginBottom: 12,
   },
   balanceTitle: {
-    color: '#bfdbfe',
+    color: colors.primaryForeground,
     fontSize: 16,
     fontWeight: '500',
     marginLeft: 8,
   },
   balanceAmount: {
-    color: '#ffffff',
+    color: colors.primaryForeground,
     fontSize: 32,
     fontWeight: 'bold',
     marginBottom: 20,
@@ -323,45 +324,45 @@ const styles = StyleSheet.create({
     marginHorizontal: 16,
   },
   balanceStatLabel: {
-    color: '#bfdbfe',
+    color: colors.primaryForeground,
     fontSize: 12,
     marginBottom: 4,
   },
   balanceStatValue: {
-    color: '#ffffff',
+    color: colors.primaryForeground,
     fontSize: 16,
     fontWeight: '600',
   },
   infoBox: {
-    backgroundColor: '#e0e7ff',
+    backgroundColor: colors.infoSubtle,
     padding: 16,
     borderRadius: 8,
     marginBottom: 24,
   },
   infoText: {
-    color: '#3730a3',
+    color: colors.info,
     fontSize: 14,
     lineHeight: 20,
   },
   sectionTitle: {
     fontSize: 18,
     fontWeight: '600',
-    color: '#111827',
+    color: colors.ink,
     marginBottom: 12,
   },
   emptyText: {
-    color: '#6b7280',
+    color: colors.mutedForeground,
     fontSize: 15,
     textAlign: 'center',
     paddingVertical: 24,
   },
   invoiceCard: {
-    backgroundColor: '#ffffff',
+    backgroundColor: colors.card,
     borderRadius: 12,
     padding: 16,
     marginBottom: 12,
     borderWidth: 1,
-    borderColor: '#e5e7eb',
+    borderColor: colors.border,
   },
   invoiceHeader: {
     flexDirection: 'row',
@@ -370,7 +371,7 @@ const styles = StyleSheet.create({
     marginBottom: 12,
     paddingBottom: 12,
     borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: '#e5e7eb',
+    borderBottomColor: colors.border,
   },
   invoiceTitleContainer: {
     flexDirection: 'row',
@@ -379,7 +380,7 @@ const styles = StyleSheet.create({
   invoiceNumber: {
     fontSize: 16,
     fontWeight: '600',
-    color: '#111827',
+    color: colors.ink,
     marginLeft: 8,
   },
   badge: {
@@ -388,7 +389,7 @@ const styles = StyleSheet.create({
     borderRadius: 12,
   },
   badgeText: {
-    color: '#ffffff',
+    color: colors.primaryForeground,
     fontSize: 12,
     fontWeight: '600',
     textTransform: 'capitalize',
@@ -400,20 +401,20 @@ const styles = StyleSheet.create({
     marginBottom: 8,
   },
   invoiceLabel: {
-    color: '#6b7280',
+    color: colors.mutedForeground,
     fontSize: 14,
   },
   invoiceValue: {
-    color: '#111827',
+    color: colors.ink,
     fontSize: 14,
     fontWeight: '500',
   },
   textDanger: {
-    color: '#ef4444',
+    color: colors.destructive,
   },
   disclaimer: {
     fontSize: 12,
-    color: '#9ca3af',
+    color: colors.mutedForeground,
     textAlign: 'center',
     marginTop: 16,
     marginBottom: 32,
@@ -421,18 +422,18 @@ const styles = StyleSheet.create({
   },
   errorText: {
     fontSize: 16,
-    color: '#ef4444',
+    color: colors.destructive,
     textAlign: 'center',
     marginBottom: 16,
   },
   retryButton: {
-    backgroundColor: '#2563eb',
+    backgroundColor: colors.primary,
     paddingHorizontal: 24,
     paddingVertical: 12,
     borderRadius: 8,
   },
   retryButtonText: {
-    color: '#ffffff',
+    color: colors.primaryForeground,
     fontSize: 16,
     fontWeight: '600',
   },

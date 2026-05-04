@@ -51,12 +51,12 @@ export function DiagnosisList({ patientId }: DiagnosisListProps) {
             </View>
             <View
               className={`px-2 py-1 rounded ${
-                item.status === 'active' ? 'bg-blue-100' : 'bg-green-100'
+                item.status === 'active' ? 'bg-primary-subtle' : 'bg-success-subtle'
               }`}
             >
               <Text
                 className={`text-xs capitalize ${
-                  item.status === 'active' ? 'text-blue-700' : 'text-green-700'
+                  item.status === 'active' ? 'text-primary-active' : 'text-success'
                 }`}
               >
                 {item.status}

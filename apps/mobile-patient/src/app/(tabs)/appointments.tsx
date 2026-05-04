@@ -1,3 +1,4 @@
+import { colors } from '../../constants/colors';
 import { View, Text, FlatList, RefreshControl, TouchableOpacity, ActivityIndicator } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useMemo } from 'react';
@@ -120,13 +121,13 @@ export default function AppointmentsScreen() {
           ) : (
             <View className="flex-row items-center gap-4">
               <View className="flex-row items-center gap-1">
-                <Calendar color="#6b7280" size={14} />
+                <Calendar color={colors.mutedForeground} size={14} />
                 <Text className="text-gray-500 text-sm">
                   {formatDateTime(appointment.scheduledAt, 'EEE, MMM d')}
                 </Text>
               </View>
               <View className="flex-row items-center gap-1">
-                <Clock color="#6b7280" size={14} />
+                <Clock color={colors.mutedForeground} size={14} />
                 <Text className="text-gray-500 text-sm">
                   {formatDateTime(appointment.scheduledAt, 'h:mm a')}
                 </Text>
@@ -134,7 +135,7 @@ export default function AppointmentsScreen() {
             </View>
           )}
         </View>
-        <CaretRight color="#9ca3af" size={20} />
+        <CaretRight color={colors.mutedForeground} size={20} />
       </TouchableOpacity>
     );
   };
@@ -195,10 +196,10 @@ export default function AppointmentsScreen() {
       <View className="px-4 py-6 flex-row items-center justify-between">
         <ScreenHeader persona="patient" title="Appointments" />
         <TouchableOpacity
-          className="bg-primary-600 rounded-full p-2"
+          className="bg-primary rounded-full p-2"
           onPress={() => router.push('/booking')}
         >
-          <Plus color="white" size={24} />
+          <Plus color={colors.primaryForeground} size={24} />
         </TouchableOpacity>
       </View>
 
@@ -214,7 +215,7 @@ export default function AppointmentsScreen() {
 
       {isLoading ? (
         <View className="py-12 items-center">
-          <ActivityIndicator size="large" color="#2563eb" />
+          <ActivityIndicator size="large" color={colors.primary} />
           <Text className="text-gray-500 mt-3">Loading appointments...</Text>
         </View>
       ) : (

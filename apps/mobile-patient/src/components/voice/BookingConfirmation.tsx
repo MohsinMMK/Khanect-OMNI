@@ -1,3 +1,4 @@
+import { colors } from '../../constants/colors';
 import { View, Text, TouchableOpacity, Platform } from 'react-native';
 import { Calendar, MapPin, User } from 'phosphor-react-native';
 import { voiceAnalytics } from '../../lib/analytics/voice';
@@ -14,7 +15,7 @@ const bookingConfirmationShadowStyle =
   Platform.OS === 'web'
     ? { boxShadow: '0px -8px 20px rgba(15, 23, 42, 0.12)' }
     : {
-        shadowColor: '#0f172a',
+        shadowColor: colors.ink,
         shadowOffset: { width: 0, height: -8 },
         shadowOpacity: 0.12,
         shadowRadius: 20,
@@ -69,7 +70,7 @@ export function BookingConfirmation({
 
       <View className="gap-3 mb-6">
         <View className="flex-row items-center gap-3">
-          <User color="#6b7280" size={20} />
+          <User color={colors.mutedForeground} size={20} />
           <View>
             <Text className="text-base font-semibold text-gray-900">
               {booking.doctorName}
@@ -79,13 +80,13 @@ export function BookingConfirmation({
         </View>
 
         <View className="flex-row items-center gap-3">
-          <Calendar color="#6b7280" size={20} />
+          <Calendar color={colors.mutedForeground} size={20} />
           <Text className="text-base text-gray-700">{booking.dateTime}</Text>
         </View>
 
         {booking.location && (
           <View className="flex-row items-center gap-3">
-            <MapPin color="#6b7280" size={20} />
+            <MapPin color={colors.mutedForeground} size={20} />
             <Text className="text-base text-gray-700">{booking.location}</Text>
           </View>
         )}
@@ -99,7 +100,7 @@ export function BookingConfirmation({
           <Text className="text-base font-semibold text-gray-700">Cancel</Text>
         </TouchableOpacity>
         <TouchableOpacity
-          className="flex-1 bg-primary-600 rounded-xl py-3 items-center"
+          className="flex-1 bg-primary rounded-xl py-3 items-center"
           onPress={handleConfirm}
         >
           <Text className="text-base font-semibold text-white">Confirm</Text>

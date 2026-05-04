@@ -1,3 +1,4 @@
+import { colors } from '../constants/colors';
 import { Pressable, StyleSheet } from 'react-native';
 import { useRouter } from 'expo-router';
 import { QrCode } from 'phosphor-react-native';
@@ -26,7 +27,7 @@ export function ScanHeaderIcon() {
       accessibilityRole="button"
       hitSlop={8}
     >
-      <QrCode color="#2563eb" size={20} weight="regular" />
+      <QrCode color={colors.primary} size={20} weight="regular" />
     </Pressable>
   );
 }

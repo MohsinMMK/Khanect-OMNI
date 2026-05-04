@@ -1,3 +1,4 @@
+import { colors } from '../../../constants/colors';
 import { View, Text, TouchableOpacity, ScrollView } from 'react-native';
 import { useRouter } from 'expo-router';
 import {
@@ -48,7 +49,7 @@ function CareAction({ icon, title, description, onPress, variant = 'default' }: 
         <Text className="text-base font-semibold text-gray-900">{title}</Text>
         <Text className="text-sm text-gray-500 mt-0.5">{description}</Text>
       </View>
-      <CaretRight size={20} color="#9ca3af" />
+      <CaretRight size={20} color={colors.mutedForeground} />
     </TouchableOpacity>
   );
 }
@@ -66,44 +67,44 @@ export default function CareHubScreen() {
 
         {/* Primary CTA */}
         <TouchableOpacity
-          className="bg-primary-600 rounded-2xl p-5 mb-6 items-center"
+          className="bg-primary rounded-2xl p-5 mb-6 items-center"
           onPress={() => router.push('/voice-call')}
           accessibilityRole="button"
           accessibilityLabel="Start Care Session"
         >
-          <Phone size={28} color="white" weight="fill" />
+          <Phone size={28} color={colors.primaryForeground} weight="fill" />
           <Text className="text-white font-semibold text-lg mt-2">
             Start Care Session
           </Text>
-          <Text className="text-primary-100 text-sm mt-1">
+          <Text className="text-primary-subtle text-sm mt-1">
             Connect with the AI health assistant
           </Text>
         </TouchableOpacity>
 
         {/* Care actions list */}
         <CareAction
-          icon={<ChatCircle size={24} color="#2563eb" />}
+          icon={<ChatCircle size={24} color={colors.primary} />}
           title="Messages"
           description="View notifications and care updates"
           onPress={() => router.push('/care/messages')}
         />
 
         <CareAction
-          icon={<Robot size={24} color="#2563eb" />}
+          icon={<Robot size={24} color={colors.primary} />}
           title="AI Assistant"
           description="Get health guidance and information"
           onPress={() => router.push('/care/ai')}
         />
 
         <CareAction
-          icon={<Phone size={24} color="#2563eb" />}
+          icon={<Phone size={24} color={colors.primary} />}
           title="Voice Call"
           description="Talk to the health assistant"
           onPress={() => router.push('/voice-call')}
         />
 
         <CareAction
-          icon={<FirstAid size={24} color="#dc2626" />}
+          icon={<FirstAid size={24} color={colors.destructive} />}
           title="Emergency"
           description="Get immediate help and emergency contacts"
           onPress={() => router.push('/emergency')}

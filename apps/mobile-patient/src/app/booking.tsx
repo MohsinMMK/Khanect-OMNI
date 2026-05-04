@@ -1,3 +1,4 @@
+import { colors } from '../constants/colors';
 import { useState } from 'react';
 import { useRouter } from 'expo-router';
 import { format } from 'date-fns';
@@ -115,12 +116,12 @@ export default function BookingScreen() {
         </View>
 
         <TouchableOpacity
-          className={`rounded-xl py-4 items-center ${submitting ? 'bg-primary-300' : 'bg-primary-600'}`}
+          className={`rounded-xl py-4 items-center ${submitting ? 'bg-primary/50' : 'bg-primary'}`}
           onPress={handleBooking}
           disabled={submitting}
         >
           {submitting ? (
-            <ActivityIndicator size="small" color="#ffffff" />
+            <ActivityIndicator size="small" color={colors.primaryForeground} />
           ) : (
             <Text className="text-white font-semibold text-base">Book appointment</Text>
           )}

@@ -1,3 +1,4 @@
+import { colors } from '../../constants/colors';
 import { TouchableOpacity, View, Text, Platform } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Microphone, MicrophoneSlash, WarningCircle } from 'phosphor-react-native';
@@ -7,7 +8,7 @@ const voiceFabShadowStyle =
   Platform.OS === 'web'
     ? { boxShadow: '0px 8px 16px rgba(37, 99, 235, 0.22)' }
     : {
-        shadowColor: '#2563eb',
+        shadowColor: colors.primary,
         shadowOffset: { width: 0, height: 8 },
         shadowOpacity: 0.22,
         shadowRadius: 16,
@@ -18,7 +19,7 @@ const voiceCardShadowStyle =
   Platform.OS === 'web'
     ? { boxShadow: '0px 4px 10px rgba(15, 23, 42, 0.08)' }
     : {
-        shadowColor: '#0f172a',
+        shadowColor: colors.ink,
         shadowOffset: { width: 0, height: 4 },
         shadowOpacity: 0.08,
         shadowRadius: 10,
@@ -53,18 +54,18 @@ export function VoiceButton() {
   const getBackgroundColor = () => {
     if (showHandoffIndicator) return 'bg-amber-500';
     if (isUnavailable) return 'bg-gray-400';
-    return 'bg-primary-600';
+    return 'bg-primary';
   };
 
   // Dynamic icon based on availability
   const getIcon = () => {
     if (showHandoffIndicator) {
-      return <WarningCircle color="white" size={24} />;
+      return <WarningCircle color={colors.primaryForeground} size={24} />;
     }
     if (isUnavailable) {
-      return <MicrophoneSlash color="white" size={24} />;
+      return <MicrophoneSlash color={colors.primaryForeground} size={24} />;
     }
-    return <Microphone color="white" size={24} />;
+    return <Microphone color={colors.primaryForeground} size={24} />;
   };
 
   return (
@@ -103,14 +104,14 @@ export function CompactVoiceButton() {
 
   return (
     <TouchableOpacity
-      className={`w-12 h-12 rounded-full ${isAvailable ? 'bg-primary-600' : 'bg-gray-400'} items-center justify-center`}
+      className={`w-12 h-12 rounded-full ${isAvailable ? 'bg-primary' : 'bg-gray-400'} items-center justify-center`}
       onPress={handlePress}
       accessibilityLabel={isAvailable ? "Start voice call" : "Voice unavailable"}
     >
       {isAvailable ? (
-        <Microphone color="white" size={20} />
+        <Microphone color={colors.primaryForeground} size={20} />
       ) : (
-        <MicrophoneSlash color="white" size={20} />
+        <MicrophoneSlash color={colors.primaryForeground} size={20} />
       )}
     </TouchableOpacity>
   );
@@ -131,11 +132,11 @@ export function VoiceEntryCard() {
       style={voiceCardShadowStyle}
     >
       <View className="flex-row items-center">
-        <View className={`w-12 h-12 rounded-full ${isAvailable ? 'bg-primary-100' : 'bg-gray-100'} items-center justify-center mr-4`}>
+        <View className={`w-12 h-12 rounded-full ${isAvailable ? 'bg-primary-subtle' : 'bg-gray-100'} items-center justify-center mr-4`}>
           {isAvailable ? (
-            <Microphone color="#2563eb" size={24} />
+            <Microphone color={colors.primary} size={24} />
           ) : (
-            <MicrophoneSlash color="#9ca3af" size={24} />
+            <MicrophoneSlash color={colors.mutedForeground} size={24} />
           )}
         </View>
         <View className="flex-1">

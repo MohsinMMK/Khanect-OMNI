@@ -1,3 +1,4 @@
+import { colors } from '../../constants/colors';
 import { useRef, useEffect } from 'react';
 import { TouchableOpacity, View, Animated, Platform } from 'react-native';
 import { Siren } from 'phosphor-react-native';
@@ -102,20 +103,20 @@ export function EmergencyButton({
         style={{
           width: size,
           height: size,
-          backgroundColor: '#dc2626', // Emergency red from UI-SPEC (oklch 55% 0.20 25)
+          backgroundColor: colors.destructive, // Emergency red from UI-SPEC (oklch 55% 0.20 25)
           transform: [{ scale: scaleAnim }],
           ...(Platform.OS === 'web'
             ? { boxShadow: '0px 2px 4px rgba(220, 38, 38, 0.3)' }
             : {
                 elevation: 4,
-                shadowColor: '#dc2626',
+                shadowColor: colors.destructive,
                 shadowOffset: { width: 0, height: 2 },
                 shadowOpacity: 0.3,
                 shadowRadius: 4,
               }),
         }}
       >
-        <Siren size={24} color="white" weight="fill" />
+        <Siren size={24} color={colors.primaryForeground} weight="fill" />
       </Animated.View>
     </TouchableOpacity>
   );

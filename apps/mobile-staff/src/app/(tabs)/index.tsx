@@ -37,8 +37,8 @@ function RoundsContent() {
       <View className="flex-row justify-between items-center mb-2">
         <Text className="text-gray-900 font-semibold text-lg">{ward.name}</Text>
         <View className="flex-row gap-2">
-          <View className="bg-green-100 px-2 py-1 rounded">
-            <Text className="text-green-700 text-xs">{ward.available} free</Text>
+          <View className="bg-success-subtle px-2 py-1 rounded">
+            <Text className="text-success text-xs">{ward.available} free</Text>
           </View>
         </View>
       </View>
@@ -62,12 +62,12 @@ function RoundsContent() {
           <StaffScreenShell title="Rounds" subtitle="Ward overview">
             <View className="flex-row gap-4 mb-6">
               <SurfaceCard persona="staff" style={{ flex: 1 }}>
-                <Text className="text-2xl font-bold text-blue-700">{stats.totalBeds}</Text>
-                <Text className="text-blue-600 text-sm">Total Beds</Text>
+                <Text className="text-2xl font-bold text-primary-active">{stats.totalBeds}</Text>
+                <Text className="text-primary text-sm">Total Beds</Text>
               </SurfaceCard>
               <SurfaceCard persona="staff" style={{ flex: 1 }}>
-                <Text className="text-2xl font-bold text-green-700">{stats.availableBeds}</Text>
-                <Text className="text-green-600 text-sm">Available</Text>
+                <Text className="text-2xl font-bold text-success">{stats.availableBeds}</Text>
+                <Text className="text-success text-sm">Available</Text>
               </SurfaceCard>
               <SurfaceCard persona="staff" style={{ flex: 1 }}>
                 <Text className="text-2xl font-bold text-orange-700">{stats.occupiedBeds}</Text>

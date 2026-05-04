@@ -85,7 +85,7 @@ function TasksContent({ filter }: TasksContentProps) {
             {task.status === 'pending' && (
               <TouchableOpacity
                 onPress={() => handleStatusUpdate(task.id, 'in_progress')}
-                className="bg-primary-600 px-3 py-1.5 rounded-lg"
+                className="bg-primary px-3 py-1.5 rounded-lg"
               >
                 <Text className="text-white text-sm font-medium">Start</Text>
               </TouchableOpacity>
@@ -93,7 +93,7 @@ function TasksContent({ filter }: TasksContentProps) {
             {task.status === 'in_progress' && (
               <TouchableOpacity
                 onPress={() => handleStatusUpdate(task.id, 'completed')}
-                className="bg-green-600 px-3 py-1.5 rounded-lg"
+                className="bg-success px-3 py-1.5 rounded-lg"
               >
                 <Text className="text-white text-sm font-medium">Complete</Text>
               </TouchableOpacity>
@@ -132,7 +132,7 @@ export default function TasksScreen() {
               <TouchableOpacity
                 key={f}
                 onPress={() => setFilter(f)}
-                className={`px-4 py-2 rounded-full ${filter === f ? 'bg-primary-600' : 'bg-white border border-gray-200'}`}
+                className={`px-4 py-2 rounded-full ${filter === f ? 'bg-primary' : 'bg-white border border-gray-200'}`}
               >
                 <Text className={filter === f ? 'text-white font-medium' : 'text-gray-700'}>
                   {f === 'all' ? 'All Active' : f === 'pending' ? 'Pending' : 'In Progress'}

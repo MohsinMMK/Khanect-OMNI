@@ -1,3 +1,4 @@
+import { colors } from '../constants/colors';
 import { useEffect, useRef } from 'react';
 import { View, Text, TouchableOpacity, ActivityIndicator } from 'react-native';
 import { useRouter } from 'expo-router';
@@ -42,7 +43,7 @@ function UnavailableStateCard({
     <View className="bg-gray-800 rounded-2xl p-6 w-full mb-8">
       <View className="items-center mb-4">
         <View className="w-16 h-16 rounded-full bg-gray-700 items-center justify-center mb-4">
-          <MicrophoneSlash color="#9ca3af" size={32} />
+          <MicrophoneSlash color={colors.mutedForeground} size={32} />
         </View>
         <Text className="text-white text-xl font-semibold text-center">
           Voice Assistant Unavailable
@@ -56,10 +57,10 @@ function UnavailableStateCard({
       {/* Retry button if retryable */}
       {availability.retryable && (
         <TouchableOpacity
-          className="bg-primary-600 rounded-xl py-3 px-6 mb-3 flex-row items-center justify-center"
+          className="bg-primary rounded-xl py-3 px-6 mb-3 flex-row items-center justify-center"
           onPress={onRetry}
         >
-          <ArrowsClockwise color="white" size={20} style={{ marginRight: 8 }} />
+          <ArrowsClockwise color={colors.primaryForeground} size={20} style={{ marginRight: 8 }} />
           <Text className="text-white font-semibold ml-2">Try Again</Text>
         </TouchableOpacity>
       )}
@@ -78,7 +79,7 @@ function UnavailableStateCard({
                 router.push('/reception');
               }}
             >
-              <Users color="white" size={18} />
+              <Users color={colors.primaryForeground} size={18} />
               <Text className="text-white font-medium ml-2">Contact Reception</Text>
             </TouchableOpacity>
           </View>
@@ -103,7 +104,7 @@ function ReconnectingStateCard({
   return (
     <View className="bg-gray-800 rounded-2xl p-6 w-full mb-8">
       <View className="items-center mb-4">
-        <ActivityIndicator size="large" color="#2563eb" className="mb-4" />
+        <ActivityIndicator size="large" color={colors.primary} className="mb-4" />
         <Text className="text-white text-xl font-semibold">
           Reconnecting...
         </Text>
@@ -141,7 +142,7 @@ function HandoffStateCard({
     <View className="bg-amber-900/30 rounded-2xl p-6 w-full mb-8 border border-amber-700/50">
       <View className="items-center mb-4">
         <View className="w-16 h-16 rounded-full bg-amber-800/50 items-center justify-center mb-4">
-          <WarningCircle color="#fbbf24" size={32} />
+          <WarningCircle color={colors.warning} size={32} />
         </View>
         <Text className="text-white text-xl font-semibold text-center">
           Connection Lost
@@ -157,7 +158,7 @@ function HandoffStateCard({
           className="bg-amber-600 rounded-xl py-3 px-6 flex-row items-center justify-center"
           onPress={onContactReception}
         >
-          <Users color="white" size={20} />
+          <Users color={colors.primaryForeground} size={20} />
           <Text className="text-white font-semibold ml-2">Contact Reception</Text>
         </TouchableOpacity>
 
@@ -313,7 +314,7 @@ export default function VoiceCallScreen() {
     if (connectionState === 'connecting') {
       return (
         <View className="items-center mb-8">
-          <ActivityIndicator size="large" color="#2563eb" />
+          <ActivityIndicator size="large" color={colors.primary} />
           <Text className="text-gray-300 text-lg mt-4">
             Connecting to voice assistant...
           </Text>
@@ -330,9 +331,9 @@ export default function VoiceCallScreen() {
             className={`w-32 h-32 rounded-full items-center justify-center ${stateColor}`}
           >
             {sessionState === 'listening' ? (
-              <Microphone color="white" size={48} />
+              <Microphone color={colors.primaryForeground} size={48} />
             ) : (
-              <MicrophoneSlash color="white" size={48} />
+              <MicrophoneSlash color={colors.primaryForeground} size={48} />
             )}
           </View>
           <Text className="text-white text-xl font-semibold mt-6">
@@ -409,7 +410,7 @@ export default function VoiceCallScreen() {
             accessibilityLabel="End voice call"
             accessibilityRole="button"
           >
-            <Phone color="white" size={28} />
+            <Phone color={colors.primaryForeground} size={28} />
           </TouchableOpacity>
         )}
 

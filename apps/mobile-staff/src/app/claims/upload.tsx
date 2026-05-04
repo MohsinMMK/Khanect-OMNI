@@ -1,3 +1,4 @@
+import { colors } from '../../constants/colors';
 import { View, Text, TouchableOpacity, ActivityIndicator } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { StaffScreenShell } from '../../components/staff-screen-shell';
@@ -19,11 +20,11 @@ export default function ClaimsUploadScreen() {
             <TouchableOpacity
               onPress={pickDocument}
               disabled={isPicking}
-              className="bg-blue-600 p-4 rounded-xl items-center disabled:opacity-60"
+              className="bg-primary p-4 rounded-xl items-center disabled:opacity-60"
               activeOpacity={0.8}
             >
               {isPicking ? (
-                <ActivityIndicator color="#ffffff" />
+                <ActivityIndicator color={colors.primaryForeground} />
               ) : (
                 <Text className="text-white font-semibold text-base">Pick Document</Text>
               )}
@@ -52,8 +53,8 @@ export default function ClaimsUploadScreen() {
             )}
 
             {!document && !error && !isPicking && (
-              <View className="mt-6 p-4 bg-blue-50 rounded-xl">
-                <Text className="text-blue-700 text-sm">
+              <View className="mt-6 p-4 bg-primary-subtle rounded-xl">
+                <Text className="text-primary-active text-sm">
                   Tap the button above to select a claim document from your device.
                 </Text>
               </View>

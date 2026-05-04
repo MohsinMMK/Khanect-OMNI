@@ -1,3 +1,4 @@
+import { colors } from '../../constants/colors';
 import { useEffect } from 'react';
 import { TouchableOpacity, View, Text } from 'react-native';
 import { User } from 'phosphor-react-native';
@@ -62,14 +63,14 @@ export function EscalationButton({
         accessibilityRole="button"
         className="flex-row items-center justify-center py-3 px-6 rounded-xl border-2 bg-white"
         style={{
-          borderColor: '#3b82f6', // Primary blue
+          borderColor: colors.primary, // Primary blue
           height: 48,
         }}
       >
-        <User size={20} color="#3b82f6" />
+        <User size={20} color={colors.primary} />
         <Text
           className="ml-2 font-semibold text-base"
-          style={{ color: '#3b82f6' }}
+          style={{ color: colors.primary }}
         >
           {labels.en}
         </Text>

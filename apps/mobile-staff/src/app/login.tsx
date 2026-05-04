@@ -1,3 +1,4 @@
+import { colors } from '../constants/colors';
 import { useState } from 'react';
 import { Alert, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { useRouter } from 'expo-router';
@@ -44,21 +45,21 @@ export default function StaffLoginScreen() {
             keyboardType="email-address"
             onChangeText={setEmail}
             placeholder="Email"
-            placeholderTextColor="#9ca3af"
+            placeholderTextColor={colors.mutedForeground}
             value={email}
           />
           <TextInput
             className="rounded-xl border border-gray-300 px-4 py-3 text-base text-gray-900"
             onChangeText={setPassword}
             placeholder="Password"
-            placeholderTextColor="#9ca3af"
+            placeholderTextColor={colors.mutedForeground}
             secureTextEntry
             value={password}
           />
         </View>
 
         <TouchableOpacity
-          className="mt-5 items-center rounded-xl bg-blue-600 px-4 py-3 disabled:opacity-60"
+          className="mt-5 items-center rounded-xl bg-primary px-4 py-3 disabled:opacity-60"
           disabled={isSubmitting}
           onPress={handleLogin}
         >

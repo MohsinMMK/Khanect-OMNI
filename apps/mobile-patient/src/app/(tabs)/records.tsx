@@ -1,3 +1,4 @@
+import { colors } from '../../constants/colors';
 import { View, Text, ScrollView, RefreshControl, TouchableOpacity } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useCallback, useEffect, useMemo, useState } from 'react';
@@ -129,8 +130,8 @@ export default function RecordsScreen() {
       >
         <PatientScreenShell title="Medical Records">
         <View className="flex-row items-center justify-between pb-6">
-          <TouchableOpacity className="rounded-full bg-primary-600 p-2" onPress={() => router.push('/records/upload')}>
-            <Plus color="white" size={24} />
+          <TouchableOpacity className="rounded-full bg-primary p-2" onPress={() => router.push('/records/upload')}>
+            <Plus color={colors.primaryForeground} size={24} />
           </TouchableOpacity>
         </View>
 
@@ -143,7 +144,7 @@ export default function RecordsScreen() {
               onPress={() => setActiveFilter(filterName)}
               className={`rounded-full px-4 py-2 ${
                 activeFilter === filterName || (index === 0 && activeFilter === 'All')
-                  ? 'bg-primary-600'
+                  ? 'bg-primary'
                   : 'border border-gray-200 bg-white'
               }`}
             >
@@ -169,7 +170,7 @@ export default function RecordsScreen() {
                   <Text className="text-sm text-gray-500">{format(new Date(record.uploadedAt), 'MMM d, yyyy')}</Text>
                 </View>
               </View>
-              <CaretRight color="#9ca3af" size={20} />
+              <CaretRight color={colors.mutedForeground} size={20} />
             </SurfaceCard>
             </TouchableOpacity>
           ))}

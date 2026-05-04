@@ -1,3 +1,4 @@
+import { colors } from '../constants/colors';
 import { Suspense, useState } from 'react';
 import {
   View,
@@ -20,7 +21,7 @@ const cardShadowStyle =
   Platform.OS === 'web'
     ? { boxShadow: '0px 1px 2px rgba(0, 0, 0, 0.05)' }
     : {
-        shadowColor: '#000',
+        shadowColor: colors.ink,
         shadowOffset: { width: 0, height: 1 },
         shadowOpacity: 0.05,
         shadowRadius: 2,
@@ -34,17 +35,17 @@ function getStatusColor(status: string) {
     case 'granted':
     case 'compliant':
     case 'active':
-      return '#22c55e';
+      return colors.success;
     case 'pending':
     case 'partial':
-      return '#f59e0b';
+      return colors.warning;
     case 'revoked':
     case 'non_compliant':
     case 'inactive':
     case 'expired':
-      return '#ef4444';
+      return colors.destructive;
     default:
-      return '#6b7280';
+      return colors.mutedForeground;
   }
 }
 
@@ -52,7 +53,7 @@ function ComplianceHeader({ onBack }: { onBack: () => void }) {
   return (
     <View style={styles.header}>
       <TouchableOpacity onPress={onBack} style={styles.backButton}>
-        <CaretLeft color="#374151" size={24} />
+        <CaretLeft color={colors.ink} size={24} />
       </TouchableOpacity>
       <Text style={styles.headerTitle}>Compliance & Data</Text>
       <View style={{ width: 24 }} />
@@ -91,7 +92,7 @@ function ComplianceContent({
       <View style={styles.card}>
         <View style={styles.cardHeader}>
           <View style={styles.cardTitleContainer}>
-            <Shield color="#4b5563" size={20} />
+            <Shield color={colors.body} size={20} />
             <Text style={styles.cardTitle}>Primary Consent</Text>
           </View>
           <View style={[styles.badge, { backgroundColor: getStatusColor(summary.consent.status) }]}>
@@ -111,7 +112,7 @@ function ComplianceContent({
       <View style={styles.card}>
         <View style={styles.cardHeader}>
           <View style={styles.cardTitleContainer}>
-            <Database color="#4b5563" size={20} />
+            <Database color={colors.body} size={20} />
             <Text style={styles.cardTitle}>DPDP Act Compliance</Text>
           </View>
           <View style={[styles.badge, { backgroundColor: getStatusColor(summary.dpdp.overall_status) }]}>
@@ -140,7 +141,7 @@ function ComplianceContent({
       <View style={styles.card}>
         <View style={styles.cardHeader}>
           <View style={styles.cardTitleContainer}>
-            <Pulse color="#4b5563" size={20} />
+            <Pulse color={colors.body} size={20} />
             <Text style={styles.cardTitle}>ABDM Integration</Text>
           </View>
           <View style={[styles.badge, { backgroundColor: getStatusColor(summary.abdm.consent_manager_status) }]}>
@@ -204,7 +205,7 @@ export default function ComplianceScreen() {
       <Suspense
         fallback={
           <View style={styles.centerContainer}>
-            <ActivityIndicator size="large" color="#2563eb" />
+            <ActivityIndicator size="large" color={colors.primary} />
             <Text style={styles.loadingText}>Loading compliance data...</Text>
           </View>
         }
@@ -222,7 +223,7 @@ export default function ComplianceScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#f3f4f6',
+    backgroundColor: colors.canvas,
   },
   header: {
     flexDirection: 'row',
@@ -230,9 +231,9 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     paddingHorizontal: 16,
     paddingVertical: 12,
-    backgroundColor: '#ffffff',
+    backgroundColor: colors.card,
     borderBottomWidth: 1,
-    borderBottomColor: '#e5e7eb',
+    borderBottomColor: colors.border,
   },
   backButton: {
     padding: 4,
@@ -240,7 +241,7 @@ const styles = StyleSheet.create({
   headerTitle: {
     fontSize: 18,
     fontWeight: '600',
-    color: '#111827',
+    color: colors.ink,
   },
   scrollContent: {
     padding: 16,
@@ -253,22 +254,22 @@ const styles = StyleSheet.create({
   },
   loadingText: {
     marginTop: 16,
-    color: '#6b7280',
+    color: colors.mutedForeground,
     fontSize: 16,
   },
   infoBox: {
-    backgroundColor: '#e0e7ff',
+    backgroundColor: colors.infoSubtle,
     padding: 16,
     borderRadius: 8,
     marginBottom: 16,
   },
   infoText: {
-    color: '#3730a3',
+    color: colors.info,
     fontSize: 14,
     lineHeight: 20,
   },
   card: {
-    backgroundColor: '#ffffff',
+    backgroundColor: colors.card,
     borderRadius: 12,
     padding: 16,
     marginBottom: 16,
@@ -281,7 +282,7 @@ const styles = StyleSheet.create({
     marginBottom: 16,
     paddingBottom: 12,
     borderBottomWidth: 1,
-    borderBottomColor: '#f3f4f6',
+    borderBottomColor: colors.border,
   },
   cardTitleContainer: {
     flexDirection: 'row',
@@ -290,7 +291,7 @@ const styles = StyleSheet.create({
   cardTitle: {
     fontSize: 16,
     fontWeight: '600',
-    color: '#111827',
+    color: colors.ink,
     marginLeft: 8,
   },
   badge: {
@@ -299,7 +300,7 @@ const styles = StyleSheet.create({
     borderRadius: 12,
   },
   badgeText: {
-    color: '#ffffff',
+    color: colors.primaryForeground,
     fontSize: 12,
     fontWeight: '600',
     textTransform: 'capitalize',
@@ -307,12 +308,12 @@ const styles = StyleSheet.create({
   cardBody: {},
   label: {
     fontSize: 12,
-    color: '#6b7280',
+    color: colors.mutedForeground,
     marginBottom: 4,
   },
   value: {
     fontSize: 15,
-    color: '#111827',
+    color: colors.ink,
     marginBottom: 12,
     fontWeight: '500',
   },
@@ -321,38 +322,38 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     paddingVertical: 8,
     borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: '#f3f4f6',
+    borderBottomColor: colors.border,
   },
   rowLabel: {
     fontSize: 14,
-    color: '#4b5563',
+    color: colors.body,
   },
   rowValue: {
     fontSize: 14,
-    color: '#111827',
+    color: colors.ink,
     fontWeight: '500',
   },
   timestamp: {
     textAlign: 'center',
     fontSize: 12,
-    color: '#9ca3af',
+    color: colors.mutedForeground,
     marginTop: 8,
     marginBottom: 24,
   },
   errorText: {
     fontSize: 16,
-    color: '#ef4444',
+    color: colors.destructive,
     textAlign: 'center',
     marginBottom: 16,
   },
   retryButton: {
-    backgroundColor: '#2563eb',
+    backgroundColor: colors.primary,
     paddingHorizontal: 24,
     paddingVertical: 12,
     borderRadius: 8,
   },
   retryButtonText: {
-    color: '#ffffff',
+    color: colors.primaryForeground,
     fontSize: 16,
     fontWeight: '600',
   },

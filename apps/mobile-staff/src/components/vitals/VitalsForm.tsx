@@ -108,8 +108,8 @@ export function VitalsForm({ patientId, onSaved, onCancel }: VitalsFormProps) {
     <ScrollView className="flex-1">
       <View className="bg-white p-6 rounded-2xl border border-gray-200">
         {offlineBanner && (
-          <View className="bg-blue-50 p-3 rounded-xl mb-4">
-            <Text className="text-blue-800 text-sm">Saved locally. Will sync when connection returns.</Text>
+          <View className="bg-primary-subtle p-3 rounded-xl mb-4">
+            <Text className="text-primary-active text-sm">Saved locally. Will sync when connection returns.</Text>
           </View>
         )}
 
@@ -210,7 +210,7 @@ export function VitalsForm({ patientId, onSaved, onCancel }: VitalsFormProps) {
           </TouchableOpacity>
           <TouchableOpacity
             onPress={handleSave}
-            className="flex-1 bg-primary-600 py-4 rounded-xl"
+            className="flex-1 bg-primary py-4 rounded-xl"
             disabled={isSaving}
           >
             <Text className="text-white font-semibold text-center">Save Vitals</Text>

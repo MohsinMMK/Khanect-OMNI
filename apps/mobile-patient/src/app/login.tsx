@@ -1,3 +1,4 @@
+import { colors } from '../constants/colors';
 import { View, Text, TextInput, TouchableOpacity, KeyboardAvoidingView, Platform, ScrollView } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
@@ -41,7 +42,7 @@ export default function LoginScreen() {
                 <TextInput
                   className="bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 text-gray-900"
                   placeholder="Enter your email"
-                  placeholderTextColor="#9ca3af"
+                  placeholderTextColor={colors.mutedForeground}
                   value={email}
                   onChangeText={setEmail}
                   keyboardType="email-address"
@@ -53,14 +54,14 @@ export default function LoginScreen() {
                 <TextInput
                   className="bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 text-gray-900"
                   placeholder="Enter your password"
-                  placeholderTextColor="#9ca3af"
+                  placeholderTextColor={colors.mutedForeground}
                   value={password}
                   onChangeText={setPassword}
                   secureTextEntry
                 />
               </View>
               <TouchableOpacity
-                className={`py-4 rounded-xl ${isLoading ? 'bg-primary-400' : 'bg-primary-600'}`}
+                className={`py-4 rounded-xl ${isLoading ? 'bg-primary/50' : 'bg-primary'}`}
                 onPress={handleLogin}
                 disabled={isLoading}
               >
@@ -70,7 +71,7 @@ export default function LoginScreen() {
             <View className="flex-row justify-center mt-8">
               <Text className="text-gray-600">Don't have an account? </Text>
               <TouchableOpacity onPress={() => router.push('/signup')}>
-                <Text className="text-primary-600 font-semibold">Sign Up</Text>
+                <Text className="text-primary font-semibold">Sign Up</Text>
               </TouchableOpacity>
             </View>
           </View>
