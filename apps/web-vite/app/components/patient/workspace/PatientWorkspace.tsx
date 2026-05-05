@@ -20,6 +20,7 @@ import { ClinicalNotesTab } from "../tabs/ClinicalNotesTab";
 import { VisitsOrdersTab } from "../tabs/VisitsOrdersTab";
 import { BillingTab } from "../tabs/BillingTab";
 import { AdmissionTab } from "../tabs/AdmissionTab";
+import { HealthTimeline } from "../tabs/HealthTimeline";
 import { LabResultsTab } from "../tabs/LabResultsTab";
 import { RecordVitalsDialog } from "../modals/RecordVitalsDialog";
 import { NewClinicalNoteDialog } from "../modals/NewClinicalNoteDialog";
@@ -45,7 +46,8 @@ export type WorkspaceTab =
   | "visits"
   | "billing"
   | "lab_results"
-  | "admission";
+  | "admission"
+  | "timeline";
 
 interface PatientWorkspaceProps {
   record: PatientRecordDetail;
@@ -142,6 +144,7 @@ export function PatientWorkspace({
               <TabsTrigger value="billing">Billing</TabsTrigger>
               <TabsTrigger value="lab_results">Lab</TabsTrigger>
               <TabsTrigger value="admission">Admission</TabsTrigger>
+              <TabsTrigger value="timeline">Timeline</TabsTrigger>
             </TabsList>
 
             <TabsContent
@@ -222,6 +225,12 @@ export function PatientWorkspace({
               className="mt-0 motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-1 motion-safe:duration-200"
             >
               <AdmissionTab patientId={patientId} runtime={runtime} />
+            </TabsContent>
+            <TabsContent
+              value="timeline"
+              className="mt-0 motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-1 motion-safe:duration-200"
+            >
+              <HealthTimeline />
             </TabsContent>
           </Tabs>
         </main>
