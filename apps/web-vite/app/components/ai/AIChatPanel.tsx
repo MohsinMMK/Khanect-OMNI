@@ -1,5 +1,6 @@
 import { useState, useRef, useEffect, useCallback } from "react";
-import { queryAiServerFn } from "@/lib/server-fns/ai";
+import { queryAiServerFn } from "@/lib/server-fns/ai-chat";
+import { toast } from "sonner";
 import {
   Card,
   CardContent,
@@ -29,6 +30,8 @@ import {
   Robot,
   Spinner,
   X,
+  ArrowClockwise,
+  WarningCircle,
 } from "@/components/icons/phosphor";
 
 interface Message {
@@ -60,22 +63,27 @@ export function AIChatPanel({ className, compact = false, onClose }: AIChatPanel
   const [sessionId, setSessionId] = useState<string | undefined>(undefined);
   const [copiedId, setCopiedId] = useState<number | null>(null);
   const [clearDialogOpen, setClearDialogOpen] = useState(false);
+  const [failedMessage, setFailedMessage] = useState<string | null>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (scrollRef.current) {
       scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
     }
-  }, [messages, isLoading]);
+  }, [messages, isLoading, error]);
 
-  const handleSend = useCallback(async () => {
-    const trimmed = input.trim();
+  const handleSend = useCallback(async (messageToSend?: string) => {
+    const trimmed = (messageToSend ?? input).trim();
     if (!trimmed || isLoading) return;
 
-    const userMessage: Message = { role: "user", content: trimmed };
-    setMessages((prev) => [...prev, userMessage]);
-    setInput("");
+    const isRetry = !!messageToSend;
+    if (!isRetry) {
+      setMessages((prev) => [...prev, { role: "user", content: trimmed }]);
+      setInput("");
+    }
+
     setError(null);
+    setFailedMessage(null);
     setIsLoading(true);
 
     try {
@@ -95,22 +103,18 @@ export function AIChatPanel({ className, compact = false, onClose }: AIChatPanel
     } catch (err) {
       const message = err instanceof Error ? err.message : "Failed to get AI response";
       setError(message);
-
-      // Fallback: mock response with setTimeout
-      setTimeout(() => {
-        setMessages((prev) => [
-          ...prev,
-          {
-            role: "assistant",
-            content: `I'm currently in offline mode. Regarding "${trimmed}", please check the relevant dashboard for the latest information, or try again shortly.`,
-          },
-        ]);
-        setError(null);
-      }, 800);
+      setFailedMessage(trimmed);
+      toast.error(message);
     } finally {
       setIsLoading(false);
     }
   }, [input, isLoading, sessionId, compact]);
+
+  const handleRetry = useCallback(() => {
+    if (failedMessage) {
+      handleSend(failedMessage);
+    }
+  }, [failedMessage, handleSend]);
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
     if (e.key === "Enter" && !e.shiftKey) {
@@ -134,6 +138,7 @@ export function AIChatPanel({ className, compact = false, onClose }: AIChatPanel
     ]);
     setSessionId(undefined);
     setError(null);
+    setFailedMessage(null);
     setClearDialogOpen(false);
   }, []);
 
@@ -276,8 +281,21 @@ export function AIChatPanel({ className, compact = false, onClose }: AIChatPanel
         </CardContent>
 
         {error && (
-          <div className="mx-4 mb-2 rounded-lg border border-destructive/20 bg-destructive/10 px-4 py-2 text-sm text-destructive">
-            {error}
+          <div className="mx-4 mb-2 rounded-lg border border-destructive/20 bg-destructive/10 px-4 py-2 text-sm text-destructive flex items-center gap-2 justify-between">
+            <span className="flex items-center gap-2">
+              <WarningCircle className="size-4 shrink-0" />
+              {error}
+            </span>
+            <Button
+              variant="ghost"
+              size="sm"
+              className="h-7 text-xs gap-1 text-destructive hover:text-destructive hover:bg-destructive/10"
+              onClick={handleRetry}
+              disabled={isLoading}
+            >
+              <ArrowClockwise className={cn("size-3", isLoading && "animate-spin")} />
+              Retry
+            </Button>
           </div>
         )}
 
@@ -292,7 +310,7 @@ export function AIChatPanel({ className, compact = false, onClose }: AIChatPanel
             aria-label="Message input"
           />
           <Button
-            onClick={handleSend}
+            onClick={() => handleSend()}
             disabled={isLoading || !input.trim()}
             aria-label="Send message"
           >
