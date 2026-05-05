@@ -10,6 +10,13 @@
  */
 
 import { createRequestSupabaseServerClient } from "../supabase/request.server";
+import { requireEnv } from "@/lib/env";
+
+const ENCORE_API_URL = requireEnv(
+  "VITE_ENCORE_API_URL",
+  import.meta.env.VITE_ENCORE_API_URL,
+  "http://localhost:4000"
+);
 
 // ---------------------------------------------------------------------------
 // Row types (internal)
@@ -261,4 +268,198 @@ export async function fetchComplianceSummary(
     },
     generated_at: new Date().toISOString(),
   };
+}
+
+// ---------------------------------------------------------------------------
+// Encore proxy functions (compliance-extended.ts)
+// ---------------------------------------------------------------------------
+
+export interface PatientConsent {
+  id: string;
+  patient_id: string;
+  purpose: string;
+  status: string;
+  granted_at: string;
+  version: string;
+}
+
+export interface PatientConsentListResponse {
+  consents: PatientConsent[];
+}
+
+export interface AuditLogEntry {
+  id: string;
+  tenant_id: string;
+  user_id: string;
+  event_type: string;
+  resource_type: string;
+  resource_id: string;
+  action: string;
+  ip_address?: string;
+  created_at: string;
+}
+
+export interface AuditLogListResponse {
+  entries: AuditLogEntry[];
+  total: number;
+}
+
+export interface ComplianceReport {
+  id: string;
+  tenant_id: string;
+  report_type: string;
+  period_start: string;
+  period_end: string;
+  status: string;
+  download_url?: string;
+  generated_at?: string;
+  created_at: string;
+}
+
+export interface ComplianceReportListResponse {
+  reports: ComplianceReport[];
+}
+
+export interface AnonymizationJob {
+  id: string;
+  tenant_id: string;
+  patient_ids: string[];
+  purpose: string;
+  status: string;
+  record_count?: number;
+  download_url?: string;
+  error_message?: string;
+  created_at: string;
+  completed_at?: string;
+}
+
+export interface AnonymizationJobListResponse {
+  jobs: AnonymizationJob[];
+}
+
+async function encoreFetch(
+  path: string,
+  options: RequestInit,
+  tenantId: string,
+  userId: string,
+  role: string,
+) {
+  const response = await fetch(`${ENCORE_API_URL}/api${path}`, {
+    ...options,
+    headers: {
+      ...options.headers,
+      "Content-Type": "application/json",
+      "X-Tenant-ID": tenantId,
+      "X-User-ID": userId,
+      "X-User-Role": role,
+    },
+  });
+
+  if (!response.ok) {
+    const error = await response.json().catch(() => ({ message: "Service unavailable" }));
+    throw new Error(`${path} failed: ${error.message || response.statusText}`);
+  }
+
+  return response.json();
+}
+
+export async function fetchPatientConsents(
+  patientId: string,
+  ctx: { tenantId: string; userId: string; role: string },
+): Promise<PatientConsentListResponse> {
+  return encoreFetch(
+    `/compliance/consents/${encodeURIComponent(patientId)}`,
+    { method: "GET" },
+    ctx.tenantId,
+    ctx.userId,
+    ctx.role,
+  );
+}
+
+export async function fetchAuditLogs(
+  input: {
+    startDate?: string;
+    endDate?: string;
+    eventType?: string;
+    userId?: string;
+  },
+  ctx: { tenantId: string; userId: string; role: string },
+): Promise<AuditLogListResponse> {
+  const params = new URLSearchParams();
+  if (input.startDate) params.set("start_date", input.startDate);
+  if (input.endDate) params.set("end_date", input.endDate);
+  if (input.eventType) params.set("event_type", input.eventType);
+  if (input.userId) params.set("user_id", input.userId);
+  const qs = params.toString();
+  return encoreFetch(
+    `/compliance/audit-logs${qs ? "?" + qs : ""}`,
+    { method: "GET" },
+    ctx.tenantId,
+    ctx.userId,
+    ctx.role,
+  );
+}
+
+export async function fetchComplianceReports(
+  ctx: { tenantId: string; userId: string; role: string },
+): Promise<ComplianceReportListResponse> {
+  return encoreFetch(
+    "/compliance/reports",
+    { method: "GET" },
+    ctx.tenantId,
+    ctx.userId,
+    ctx.role,
+  );
+}
+
+export async function createComplianceReport(
+  data: { report_type: string; period_start: string; period_end: string },
+  ctx: { tenantId: string; userId: string; role: string },
+): Promise<ComplianceReport> {
+  return encoreFetch(
+    "/compliance/reports",
+    { method: "POST", body: JSON.stringify(data) },
+    ctx.tenantId,
+    ctx.userId,
+    ctx.role,
+  );
+}
+
+export async function fetchAnonymizationJobs(
+  ctx: { tenantId: string; userId: string; role: string },
+): Promise<AnonymizationJobListResponse> {
+  return encoreFetch(
+    "/compliance/anonymization",
+    { method: "GET" },
+    ctx.tenantId,
+    ctx.userId,
+    ctx.role,
+  );
+}
+
+export async function createAnonymizationJob(
+  data: { patient_ids: string[]; purpose: string },
+  ctx: { tenantId: string; userId: string; role: string },
+): Promise<AnonymizationJob> {
+  return encoreFetch(
+    "/compliance/anonymization",
+    { method: "POST", body: JSON.stringify(data) },
+    ctx.tenantId,
+    ctx.userId,
+    ctx.role,
+  );
+}
+
+export async function updateConsent(
+  id: string,
+  data: { status: string },
+  ctx: { tenantId: string; userId: string; role: string },
+): Promise<PatientConsent> {
+  return encoreFetch(
+    `/compliance/consents/${encodeURIComponent(id)}`,
+    { method: "PATCH", body: JSON.stringify(data) },
+    ctx.tenantId,
+    ctx.userId,
+    ctx.role,
+  );
 }

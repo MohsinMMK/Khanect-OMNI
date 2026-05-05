@@ -11,16 +11,22 @@ import {
   GenerateReportInputSchema,
   CreateAnonymizationJobInputSchema,
   AuditLogListInputSchema,
-  type PatientConsentListResponse,
-  type AuditLogListResponse,
-  type ComplianceReportListResponse,
-  type AnonymizationJobListResponse,
 } from "@khanect/data-layer";
 import {
   jwtInterceptorMiddleware,
   tenantFunctionMiddleware,
   createAuthorizationMiddleware,
+  type TenantFunctionContext,
 } from "./middleware";
+import {
+  fetchPatientConsents,
+  fetchAuditLogs,
+  fetchComplianceReports,
+  createComplianceReport,
+  fetchAnonymizationJobs,
+  createAnonymizationJob,
+  updateConsent,
+} from "../server/compliance-data";
 
 // ============================================================================
 // Server Functions
@@ -41,32 +47,13 @@ export const getPatientConsentsServerFn = createServerFn({ method: "GET" })
     }
     return input as { patientId: string };
   })
-  .handler(async ({ data }): Promise<PatientConsentListResponse> => {
-    // TODO(v0.8): Replace with real backend query to consent_artifacts table
-    console.warn("[COMPLIANCE] getPatientConsentsServerFn uses mock data — backend pending");
-    return {
-      consents: [
-        {
-          id: "550e8400-e29b-41d4-a716-446655440010",
-          patient_id: data.patientId,
-          purpose: "treatment",
-          status: "granted",
-          granted_at: new Date().toISOString(),
-          version: "1.0",
-          created_at: new Date().toISOString(),
-          updated_at: new Date().toISOString(),
-        },
-        {
-          id: "550e8400-e29b-41d4-a716-446655440011",
-          patient_id: data.patientId,
-          purpose: "data_sharing",
-          status: "pending",
-          version: "1.0",
-          created_at: new Date().toISOString(),
-          updated_at: new Date().toISOString(),
-        },
-      ],
-    };
+  .handler(async ({ context, data }): Promise<any> => {
+    const ctx = context as TenantFunctionContext;
+    return fetchPatientConsents(data.patientId, {
+      tenantId: ctx.tenantId,
+      userId: ctx.userId,
+      role: ctx.role,
+    });
   });
 
 export const getAuditLogsServerFn = createServerFn({ method: "GET" })
@@ -79,35 +66,13 @@ export const getAuditLogsServerFn = createServerFn({ method: "GET" })
     }),
   ])
   .inputValidator((input: unknown) => v.parse(AuditLogListInputSchema, input ?? {}))
-  .handler(async ({ context }): Promise<AuditLogListResponse> => {
-    // TODO(v0.8): Replace with real query to audit_logs table via backend service
-    console.warn("[COMPLIANCE] getAuditLogsServerFn uses mock data — backend pending");
-    const ctx = context as { tenantId: string };
-    return {
-      entries: [
-        {
-          id: "550e8400-e29b-41d4-a716-446655440012",
-          tenant_id: ctx.tenantId,
-          user_id: "550e8400-e29b-41d4-a716-446655440000",
-          event_type: "data_access",
-          resource_type: "patient",
-          resource_id: "550e8400-e29b-41d4-a716-446655440001",
-          action: "view",
-          ip_address: "192.168.1.1",
-          created_at: new Date().toISOString(),
-        },
-        {
-          id: "550e8400-e29b-41d4-a716-446655440013",
-          tenant_id: ctx.tenantId,
-          user_id: "550e8400-e29b-41d4-a716-446655440000",
-          event_type: "consent_change",
-          resource_type: "consent",
-          action: "grant",
-          created_at: new Date(Date.now() - 3600000).toISOString(),
-        },
-      ],
-      total: 2,
-    };
+  .handler(async ({ context, data }): Promise<any> => {
+    const ctx = context as TenantFunctionContext;
+    return fetchAuditLogs(data as any, {
+      tenantId: ctx.tenantId,
+      userId: ctx.userId,
+      role: ctx.role,
+    });
   });
 
 export const getComplianceReportsServerFn = createServerFn({ method: "GET" })
@@ -119,30 +84,13 @@ export const getComplianceReportsServerFn = createServerFn({ method: "GET" })
       getResource: (ctx) => ({ type: "tenant", id: ctx.tenantId }),
     }),
   ])
-  .inputValidator((input: unknown) => {
-    if (typeof input !== "object" || input === null || !("tenantId" in input)) {
-      throw new Error("tenantId is required");
-    }
-    return input as { tenantId: string };
-  })
-  .handler(async ({ data }): Promise<ComplianceReportListResponse> => {
-    // TODO(v0.8): Replace with real backend query
-    console.warn("[COMPLIANCE] getComplianceReportsServerFn uses mock data — backend pending");
-    return {
-      reports: [
-        {
-          id: "550e8400-e29b-41d4-a716-446655440014",
-          tenant_id: data.tenantId,
-          report_type: "dpdp_quarterly",
-          period_start: "2026-01-01",
-          period_end: "2026-03-31",
-          status: "ready",
-          download_url: "/api/reports/550e8400-e29b-41d4-a716-446655440014/download",
-          generated_at: new Date().toISOString(),
-          created_at: new Date().toISOString(),
-        },
-      ],
-    };
+  .handler(async ({ context }): Promise<any> => {
+    const ctx = context as TenantFunctionContext;
+    return fetchComplianceReports({
+      tenantId: ctx.tenantId,
+      userId: ctx.userId,
+      role: ctx.role,
+    });
   });
 
 export const getAnonymizationJobsServerFn = createServerFn({ method: "GET" })
@@ -154,30 +102,13 @@ export const getAnonymizationJobsServerFn = createServerFn({ method: "GET" })
       getResource: (ctx) => ({ type: "tenant", id: ctx.tenantId }),
     }),
   ])
-  .inputValidator((input: unknown) => {
-    if (typeof input !== "object" || input === null || !("tenantId" in input)) {
-      throw new Error("tenantId is required");
-    }
-    return input as { tenantId: string };
-  })
-  .handler(async ({ data }): Promise<AnonymizationJobListResponse> => {
-    // TODO(v0.8): Replace with real backend query
-    console.warn("[COMPLIANCE] getAnonymizationJobsServerFn uses mock data — backend pending");
-    return {
-      jobs: [
-        {
-          id: "550e8400-e29b-41d4-a716-446655440015",
-          tenant_id: data.tenantId,
-          patient_ids: ["550e8400-e29b-41d4-a716-446655440001"],
-          purpose: "Research dataset Q1 2026",
-          status: "completed",
-          record_count: 150,
-          download_url: "/api/anonymized/550e8400-e29b-41d4-a716-446655440015",
-          created_at: new Date(Date.now() - 86400000).toISOString(),
-          completed_at: new Date().toISOString(),
-        },
-      ],
-    };
+  .handler(async ({ context }): Promise<any> => {
+    const ctx = context as TenantFunctionContext;
+    return fetchAnonymizationJobs({
+      tenantId: ctx.tenantId,
+      userId: ctx.userId,
+      role: ctx.role,
+    });
   });
 
 export const createConsentServerFn = createServerFn({ method: "POST" })
@@ -190,9 +121,9 @@ export const createConsentServerFn = createServerFn({ method: "POST" })
     }),
   ])
   .inputValidator((input: unknown) => v.parse(CreateConsentInputSchema, input))
-  .handler(async (): Promise<{ id: string }> => {
-    // TODO(v0.8): Replace with real backend call
-    throw new Error("Not yet implemented — backend service pending");
+  .handler(async (): Promise<any> => {
+    // TODO(v0.8): Create consent via ABDM service
+    throw new Error("Not yet implemented — use ABDM consent endpoints");
   });
 
 export const updateConsentServerFn = createServerFn({ method: "POST" })
@@ -210,9 +141,14 @@ export const updateConsentServerFn = createServerFn({ method: "POST" })
     v.parse(UpdateConsentInputSchema, obj.input);
     return obj as { id: string; input: Record<string, unknown> };
   })
-  .handler(async (): Promise<{ success: boolean }> => {
-    // TODO(v0.8): Replace with real backend call
-    throw new Error("Not yet implemented — backend service pending");
+  .handler(async ({ context, data }): Promise<any> => {
+    const ctx = context as TenantFunctionContext;
+    await updateConsent(data.id, data.input as { status: string }, {
+      tenantId: ctx.tenantId,
+      userId: ctx.userId,
+      role: ctx.role,
+    });
+    return { success: true };
   });
 
 export const generateReportServerFn = createServerFn({ method: "POST" })
@@ -225,9 +161,14 @@ export const generateReportServerFn = createServerFn({ method: "POST" })
     }),
   ])
   .inputValidator((input: unknown) => v.parse(GenerateReportInputSchema, input))
-  .handler(async (): Promise<{ id: string }> => {
-    // TODO(v0.8): Replace with real backend call
-    throw new Error("Not yet implemented — backend service pending");
+  .handler(async ({ context, data }): Promise<any> => {
+    const ctx = context as TenantFunctionContext;
+    const report = await createComplianceReport(data, {
+      tenantId: ctx.tenantId,
+      userId: ctx.userId,
+      role: ctx.role,
+    });
+    return { id: report.id };
   });
 
 export const createAnonymizationJobServerFn = createServerFn({ method: "POST" })
@@ -240,9 +181,14 @@ export const createAnonymizationJobServerFn = createServerFn({ method: "POST" })
     }),
   ])
   .inputValidator((input: unknown) => v.parse(CreateAnonymizationJobInputSchema, input))
-  .handler(async (): Promise<{ id: string }> => {
-    // TODO(v0.8): Replace with real backend call
-    throw new Error("Not yet implemented — backend service pending");
+  .handler(async ({ context, data }): Promise<any> => {
+    const ctx = context as TenantFunctionContext;
+    const job = await createAnonymizationJob(data, {
+      tenantId: ctx.tenantId,
+      userId: ctx.userId,
+      role: ctx.role,
+    });
+    return { id: job.id };
   });
 
 // ============================================================================
@@ -265,16 +211,16 @@ export const auditLogsQueryOptions = (
     staleTime: 30 * 1000,
   });
 
-export const complianceReportsQueryOptions = (tenantId: string) =>
+export const complianceReportsQueryOptions = () =>
   queryOptions({
-    queryKey: ["compliance", "reports", tenantId],
-    queryFn: () => getComplianceReportsServerFn({ data: { tenantId } }),
+    queryKey: ["compliance", "reports"],
+    queryFn: () => getComplianceReportsServerFn(),
     staleTime: 60 * 1000,
   });
 
-export const anonymizationJobsQueryOptions = (tenantId: string) =>
+export const anonymizationJobsQueryOptions = () =>
   queryOptions({
-    queryKey: ["compliance", "anonymization", tenantId],
-    queryFn: () => getAnonymizationJobsServerFn({ data: { tenantId } }),
+    queryKey: ["compliance", "anonymization"],
+    queryFn: () => getAnonymizationJobsServerFn(),
     staleTime: 60 * 1000,
   });

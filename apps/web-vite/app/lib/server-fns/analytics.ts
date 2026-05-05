@@ -4,15 +4,11 @@
 
 import { createServerFn } from "@tanstack/react-start";
 import { queryOptions } from "@tanstack/react-query";
-import type {
-  BedOccupancyForecast,
-  RevenueLeakageReport,
-  VoiceEscalationMetrics,
-} from "@khanect/data-layer";
 import {
   jwtInterceptorMiddleware,
   tenantFunctionMiddleware,
   createAuthorizationMiddleware,
+  type TenantFunctionContext,
 } from "./middleware";
 import {
   fetchBedOccupancyForecast,
@@ -33,8 +29,9 @@ export const getBedOccupancyForecastServerFn = createServerFn({ method: "GET" })
       getResource: (ctx) => ({ type: "tenant", id: ctx.tenantId }),
     }),
   ])
-  .handler(async (): Promise<BedOccupancyForecast> => {
-    return fetchBedOccupancyForecast();
+  .handler(async ({ context }): Promise<any> => {
+    const ctx = context as TenantFunctionContext;
+    return fetchBedOccupancyForecast(ctx.tenantId);
   });
 
 export const getRevenueLeakageServerFn = createServerFn({ method: "GET" })
@@ -46,8 +43,9 @@ export const getRevenueLeakageServerFn = createServerFn({ method: "GET" })
       getResource: (ctx) => ({ type: "tenant", id: ctx.tenantId }),
     }),
   ])
-  .handler(async (): Promise<RevenueLeakageReport> => {
-    return fetchRevenueLeakage();
+  .handler(async ({ context }): Promise<any> => {
+    const ctx = context as TenantFunctionContext;
+    return fetchRevenueLeakage(ctx.tenantId);
   });
 
 export const getVoiceEscalationMetricsServerFn = createServerFn({ method: "GET" })
@@ -59,8 +57,9 @@ export const getVoiceEscalationMetricsServerFn = createServerFn({ method: "GET" 
       getResource: (ctx) => ({ type: "tenant", id: ctx.tenantId }),
     }),
   ])
-  .handler(async (): Promise<VoiceEscalationMetrics> => {
-    return fetchVoiceEscalationMetrics();
+  .handler(async ({ context }): Promise<any> => {
+    const ctx = context as TenantFunctionContext;
+    return fetchVoiceEscalationMetrics(ctx.tenantId);
   });
 
 // ============================================================================
