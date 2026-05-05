@@ -47,7 +47,7 @@ export function DashboardGridItem({
       )}
     >
       {!isEditing && (
-        <div className="absolute right-2 top-2 z-20">
+        <div className="absolute right-2 top-2.5 z-20">
           <DropdownMenu>
             <DropdownMenuTrigger>
               <Button
