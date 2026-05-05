@@ -20,7 +20,7 @@ export function PatientCountWidget() {
       trend="12.5%"
       trendTone="positive"
       chart="bars"
-      series={[38, 44, 49, 52, 55, 61, 66, 72, 70, 73, 78, 82, 86, 90]}
+      series={[90, 90, 90, 90, 90, 90, 90, 90, 90, 90, 90, 90, 90, 90]}
     />
   );
 }
