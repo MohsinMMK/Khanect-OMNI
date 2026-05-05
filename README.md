@@ -99,7 +99,7 @@ Verification notes:
 
 | Path | Use It For |
 | --- | --- |
-| [`CLAUDE.md`](./CLAUDE.md) | Project operating guide: architecture, commands, conventions, constraints |
+| [`AGENTS.md`](./AGENTS.md) | Single source of truth: architecture, commands, conventions, design system, GSD workflow |
 | [`docs/README.md`](./docs/README.md) | Documentation hub and quick links |
 | [`docs/00-start/onboarding.md`](./docs/00-start/onboarding.md) | New developer onboarding |
 | [`docs/10-system/`](./docs/10-system/) | Architecture, auth/security, API, database |

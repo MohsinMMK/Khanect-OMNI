@@ -2,7 +2,7 @@
 
 Complete onboarding guide for setting up Khanect OMNI for local development.
 
-Verified against `package.json`, `.env.example`, `AGENTS.md`, and `CLAUDE.md`.
+Verified against `package.json`, `.env.example`, and `AGENTS.md`.
 
 ---
 
@@ -313,7 +313,7 @@ Khanect-OMNI/
 
 ## Next Steps
 
-1. **Read the Architecture Guide**: [`CLAUDE.md`](../../CLAUDE.md)
+1. **Read the Architecture Guide**: [`AGENTS.md`](../../AGENTS.md)
 2. **Explore the API**: [`10-system/api.md`](../10-system/api.md)
 3. **Understand Authentication**: [`10-system/auth-and-security.md`](../10-system/auth-and-security.md)
 4. **Review UI Patterns**: [`20-design/index.md`](../20-design/index.md)

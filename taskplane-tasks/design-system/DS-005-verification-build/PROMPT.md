@@ -143,7 +143,7 @@ All commands above must pass cleanly.
 ## Check If Affected
 
 - `docs/README.md` — update design system reference
-- `CLAUDE.md` — update if it references old colors/fonts
+- `AGENTS.md` — update if it references old colors/fonts
 
 ## Git Commit Convention
 

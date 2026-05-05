@@ -63,7 +63,7 @@ Khanect OMNI integrates with 15+ external services and APIs across authenticatio
 | **DigitalOcean Block Storage** | Persistent volumes (PG, Redis) | BLR1 | `infra/k8s/base/redis.yaml`, `infra/k8s/supabase/cloudnative-pg.yaml` |
 | **DigitalOcean LoadBalancer** | TURN LB for LiveKit | BLR1 (`209.38.127.32`) | `infra/livekit/service.turn.yaml` |
 | **DigitalOcean Spaces** | Object storage (disabled) | [UNVERIFIED] | `infra/terraform/spaces.tf` |
-| **Hostinger** | DNS + VPS for CI runners | VPS: `194.164.149.3` | `CLAUDE.md`, `.github/workflows/ci.yaml` |
+| **Hostinger** | DNS + VPS for CI runners | VPS: `194.164.149.3` | `AGENTS.md`, `.github/workflows/ci.yaml` |
 | **Let's Encrypt** | TLS certificates (via cert-manager) | Global | `infra/k8s/base/ingress.yaml` |
 
 ## LiveKit Infrastructure

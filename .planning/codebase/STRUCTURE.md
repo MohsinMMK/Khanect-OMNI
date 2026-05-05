@@ -81,7 +81,6 @@ D:\Khanect OMNI\
 ├── .mcp.json                      # MCP server configuration
 ├── .nvmrc
 ├── AGENTS.md                      # Agent instructions, skills, design system
-├── CLAUDE.md                      # Architecture & operations guide
 ├── nx.json                        # Nx monorepo configuration
 ├── package.json                   # Root package.json (pnpm workspaces)
 ├── pnpm-lock.yaml
@@ -329,8 +328,7 @@ Routes are organized by persona using TanStack Router's file-based layout groups
 | `infra/docker/web-vite-start.mjs` | Production Node.js HTTP wrapper | Wraps TanStack Start handler for Docker/K8s deployment with health/readiness probes |
 | `scripts/preflight-release-readiness.mjs` | Release readiness checker | Validates build, tests, typecheck, and security before production deploy |
 | `scripts/test-backend.sh` | Backend test runner | Runs all Go tests across 21 packages; used in CI and local verification |
-| `CLAUDE.md` | Architecture & operations guide | Canonical reference for hosting, commands, current state, and tech debt |
-| `AGENTS.md` | Agent instructions | Design system standards, shadcn patterns, critical security rules, GSD workflow |
+| `AGENTS.md` | Agent instructions & architecture | Single source of truth: hosting, commands, current state, design system, security rules, GSD workflow |
 
 ---
 

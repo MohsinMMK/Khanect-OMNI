@@ -259,8 +259,7 @@ kubectl get events --sort-by='.lastTimestamp' | tail -20
 - [Deployment & infra](./deployment.md) â€” CORS configuration, K8s ingress, secrets
 
 ### Architecture
-- [AGENTS.md](../../AGENTS.md) â€” Project conventions and commands
-- [CLAUDE.md](../../CLAUDE.md) â€” Architecture overview
+- [AGENTS.md](../../AGENTS.md) â€” Single source of truth: conventions, commands, and architecture
 - [.planning/codebase/CONCERNS.md](../../.planning/codebase/CONCERNS.md) â€” Known issues
 
 ---

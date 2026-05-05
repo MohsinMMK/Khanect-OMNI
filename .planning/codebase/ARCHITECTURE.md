@@ -1,7 +1,7 @@
 # Architecture Overview
 
 > Last updated: 2026-04-30
-> Verified against: `CLAUDE.md`, `AGENTS.md`, source files in `apps/`, `packages/`, `services/`, `docs/`, `infra/`, `supabase/migrations/`
+> Verified against: `AGENTS.md`, source files in `apps/`, `packages/`, `services/`, `docs/`, `infra/`, `supabase/migrations/`
 
 ---
 
@@ -359,7 +359,7 @@ ThemeProvider (client component, mounted in __root.tsx)
 
 ## [UNVERIFIED] Areas
 
-- The exact number of Encore databases (stated as "8 Encore databases + 1 Supabase web database" in `CLAUDE.md`) was not independently counted from `encore.app` or infra configs.
+- The exact number of Encore databases (stated as "8 Encore databases + 1 Supabase web database" in `AGENTS.md`) was not independently counted from `encore.app` or infra configs.
 - The full list of 24 OpenFGA types is truncated in `config/openfga/authorization-model.fga` (only ~12 types visible in the first 80 lines); the complete model is in `config/openfga/model.json`.
 - Some backend services (`jobs`, `reports`, `fulfillment`) have limited public API documentation; their exact endpoint surfaces were not exhaustively enumerated.
 - The mobile EAS build workflow store submission status is blocked pending Apple/Google Developer accounts.

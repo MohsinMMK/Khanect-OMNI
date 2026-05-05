@@ -734,7 +734,7 @@ useEffect(() => {
 - [`patient/README.md`](./patient/README.md) - Patient app screens
 - [`staff/README.md`](./staff/README.md) - Staff app screens
 - Web runtime configuration (see section below)
-- [`../../CLAUDE.md`](../../CLAUDE.md) - Project architecture
+- [`../../AGENTS.md`](../../AGENTS.md) - Project architecture
 
 
 ---
