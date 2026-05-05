@@ -33,21 +33,23 @@ export function DashboardGridItem({
   return (
     <div
       className={cn(
-        "flex h-full flex-col overflow-hidden rounded-xl border border-border/40 bg-background/80  backdrop-blur-sm transition-shadow",
-        isEditing && "ring-1 ring-primary/20",
+        "relative h-full min-h-0 overflow-hidden rounded-xl",
+        // In normal mode the widget's own Card supplies surface, border, and padding.
+        // In edit mode add a lightweight outline without introducing nested card chrome.
+        isEditing && "ring-2 ring-primary/25 ring-offset-2 ring-offset-background",
       )}
     >
-      <div className="flex items-center justify-between gap-2 border-b border-border/40 px-3 py-2">
-        <div className="flex items-center gap-2 min-w-0">
-          <WidgetDragHandle title={title} disabled={!isEditing} />
-          {lastUpdated && !isEditing && (
-            <span className="text-[10px] text-muted-foreground tabular-nums">
-              {timeAgo(lastUpdated)}
-            </span>
-          )}
-        </div>
+      {isEditing && (
+        <div className="absolute left-2 right-2 top-2 z-20 flex items-center justify-between gap-2 rounded-lg border border-border/60 bg-background/95 px-2 py-1 backdrop-blur-sm">
+          <div className="flex min-w-0 items-center gap-2">
+            <WidgetDragHandle title={title} disabled={false} />
+            {lastUpdated && (
+              <span className="truncate text-[10px] text-muted-foreground tabular-nums">
+                {timeAgo(lastUpdated)}
+              </span>
+            )}
+          </div>
 
-        {isEditing && (
           <div className="flex items-center gap-1">
             {onNudge && (
               <>
@@ -76,19 +78,19 @@ export function DashboardGridItem({
               <X className="size-4" />
             </Button>
           </div>
-        )}
-      </div>
+        </div>
+      )}
 
-      <div className="relative min-h-0 flex-1 p-3">
-        {children}
-        {isEditing && <div className="pointer-events-none absolute inset-0 bg-transparent" />}
+      <div className="h-full min-h-0">{children}</div>
 
-        {isEditing && (
-          <div className="react-resizable-handle absolute bottom-1 right-1 flex size-5 cursor-se-resize items-center justify-center rounded-sm bg-primary/10 text-primary opacity-80 hover:opacity-100">
+      {isEditing && (
+        <>
+          <div className="pointer-events-none absolute inset-0 z-10 rounded-xl bg-transparent" />
+          <div className="react-resizable-handle absolute bottom-1 right-1 z-20 flex size-5 cursor-se-resize items-center justify-center rounded-sm bg-primary/10 text-primary opacity-80 hover:opacity-100">
             <CornersOut className="size-3" />
           </div>
-        )}
-      </div>
+        </>
+      )}
     </div>
   );
 }
