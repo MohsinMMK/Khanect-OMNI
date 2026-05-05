@@ -27,10 +27,9 @@ describe("settings page source contracts", () => {
     expect(source).toContain("Account");
   });
 
-  it('profile section has a fullName field with "Name" label', () => {
+  it("imports AccountSettings from components/settings/AccountSettings", () => {
     const source = readRouteSource("_authenticated._admin.settings.tsx");
-    expect(source).toContain('name="fullName"');
-    expect(source).toContain('"Name"');
+    expect(source).toContain('from "../components/settings/AccountSettings"');
   });
 
   it("empty fullName validation is provided by UpdateProfileInputSchema", () => {
@@ -42,12 +41,12 @@ describe("settings page source contracts", () => {
   });
 
   it('submit button label is "Save Changes"', () => {
-    const source = readRouteSource("_authenticated._admin.settings.tsx");
+    const source = readComponentSource("AccountSettings.tsx");
     expect(source).toContain('"Save Changes"');
   });
 
-  it("settings form uses useAppForm with UpdateProfileInputSchema", () => {
-    const source = readRouteSource("_authenticated._admin.settings.tsx");
+  it("AccountSettings uses useAppForm with UpdateProfileInputSchema", () => {
+    const source = readComponentSource("AccountSettings.tsx");
     expect(source).toContain("useAppForm");
     expect(source).toContain("UpdateProfileInputSchema");
     expect(source).toContain("form.AppField");
@@ -59,6 +58,11 @@ describe("updateProfileServerFn source contracts", () => {
   it("exports updateProfileServerFn", () => {
     const source = readServerFnSource("settings.ts");
     expect(source).toContain("export const updateProfileServerFn");
+  });
+
+  it("exports uploadAvatarServerFn", () => {
+    const source = readServerFnSource("settings.ts");
+    expect(source).toContain("export const uploadAvatarServerFn");
   });
 
   it("uses inputValidator with UpdateProfileInputSchema for defense-in-depth", () => {
@@ -107,9 +111,20 @@ describe("settings-data source contracts", () => {
     expect(source).toContain("export async function updateUserReminderSettings");
   });
 
+  it("exports uploadAvatarToStorage function", () => {
+    const source = readServerDataSource("settings-data.ts");
+    expect(source).toContain("export async function uploadAvatarToStorage");
+  });
+
   it("updates full_name column in profiles table", () => {
     const source = readServerDataSource("settings-data.ts");
     expect(source).toContain("full_name");
+    expect(source).toContain("profiles");
+  });
+
+  it("updates avatar_url column in profiles table", () => {
+    const source = readServerDataSource("settings-data.ts");
+    expect(source).toContain("avatar_url");
     expect(source).toContain("profiles");
   });
 
@@ -118,6 +133,45 @@ describe("settings-data source contracts", () => {
     expect(source).toContain("reminder_appointment_hours");
     expect(source).toContain("reminder_medication_hours");
     expect(source).toContain("reminder_task_hours");
+  });
+});
+
+describe("AccountSettings component source contracts", () => {
+  it("exports AccountSettings component", () => {
+    const source = readComponentSource("AccountSettings.tsx");
+    expect(source).toContain("export function AccountSettings");
+  });
+
+  it("uses Avatar, AvatarFallback, AvatarImage from @khanect/ui", () => {
+    const source = readComponentSource("AccountSettings.tsx");
+    expect(source).toContain("Avatar");
+    expect(source).toContain("AvatarFallback");
+    expect(source).toContain("AvatarImage");
+    expect(source).toContain("@khanect/ui");
+  });
+
+  it("has a hidden file input for avatar upload", () => {
+    const source = readComponentSource("AccountSettings.tsx");
+    expect(source).toContain('type="file"');
+    expect(source).toContain("image/jpeg");
+    expect(source).toContain("image/png");
+  });
+
+  it("has read-only email field", () => {
+    const source = readComponentSource("AccountSettings.tsx");
+    expect(source).toContain("readOnly");
+    expect(source).toContain("email");
+  });
+
+  it("uses uploadAvatarServerFn", () => {
+    const source = readComponentSource("AccountSettings.tsx");
+    expect(source).toContain("uploadAvatarServerFn");
+  });
+
+  it("uses toast from sonner", () => {
+    const source = readComponentSource("AccountSettings.tsx");
+    expect(source).toContain("toast");
+    expect(source).toContain("sonner");
   });
 });
 

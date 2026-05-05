@@ -1,7 +1,7 @@
 "use client";
 
 import { createFileRoute } from "@tanstack/react-router";
-import { useMutation, useQuery } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import { useState, useRef, useCallback } from "react";
 import {
   User,
@@ -14,9 +14,6 @@ import {
   Check,
 } from "@/components/icons/phosphor";
 import {
-  Alert,
-  AlertDescription,
-  AlertTitle,
   Card,
   CardContent,
   CardHeader,
@@ -26,16 +23,12 @@ import {
   Label,
   Button,
 } from "@khanect/ui";
-import { useAppForm } from "../components/forms/form-hook";
-import { FieldGroup } from "../components/forms/field";
-import { UpdateProfileInputSchema } from "@khanect/data-layer";
-import { updateProfileServerFn, getProfileServerFn } from "../lib/server-fns/settings";
+import { getProfileServerFn } from "../lib/server-fns/settings";
 import { ReminderSettings } from "../components/settings/ReminderSettings";
 import { NotificationSettings } from "../components/settings/NotificationSettings";
 import { IntegrationSettings } from "../components/settings/IntegrationSettings";
+import { AccountSettings } from "../components/settings/AccountSettings";
 import { useTheme, type AccentColor } from "../lib/theme";
-import { toast } from "sonner";
-
 export const Route = createFileRoute("/_authenticated/_admin/settings")({
   loader: async () => {
     return null;
@@ -145,80 +138,7 @@ function SettingsPage() {
   );
 }
 
-// Account Settings Section
-function AccountSettings({ profile }: { profile: { fullName: string; email?: string } }) {
-  const [saved, setSaved] = useState(false);
 
-  const mutation = useMutation({
-    mutationFn: (data: unknown) => updateProfileServerFn({ data }),
-    onSuccess: () => {
-      setSaved(true);
-      toast.success("Profile saved successfully");
-      setTimeout(() => setSaved(false), 3000);
-    },
-  });
-
-  const form = useAppForm({
-    defaultValues: {
-      fullName: profile.fullName ?? "",
-    },
-    validators: {
-      onChange: UpdateProfileInputSchema,
-    },
-    onSubmit: async ({ value }) => {
-      await mutation.mutateAsync(value);
-    },
-  });
-
-  return (
-    <div className="gap-y-6">
-      <div>
-        <h1 className="text-2xl font-semibold">Account</h1>
-        <p className="text-sm text-muted-foreground">Manage your account settings and profile</p>
-      </div>
-
-      <Card>
-        <CardHeader>
-          <CardTitle>Profile Information</CardTitle>
-          <CardDescription>Update your profile details</CardDescription>
-        </CardHeader>
-        <CardContent className="gap-y-4">
-          {mutation.error && (
-            <Alert variant="destructive">
-              <AlertTitle>Update failed</AlertTitle>
-              <AlertDescription>{mutation.error.message}</AlertDescription>
-            </Alert>
-          )}
-
-          {saved && (
-            <Alert>
-              <AlertTitle>Saved</AlertTitle>
-              <AlertDescription>Profile updated successfully.</AlertDescription>
-            </Alert>
-          )}
-
-          <form
-            onSubmit={(e) => {
-              e.preventDefault();
-              form.handleSubmit();
-            }}
-            className="gap-y-4"
-          >
-            <FieldGroup>
-              <form.AppField name="fullName">
-                {(field) => <field.TextField label="Name" placeholder="Enter your name" />}
-              </form.AppField>
-            </FieldGroup>
-
-            <form.AppForm>
-              <form.SubmitButton label="Save Changes" loadingLabel="Saving..." />
-            </form.AppForm>
-          </form>
-        </CardContent>
-      </Card>
-    </div>
-  );
-}
 
 // Radio group hook for mutually exclusive button groups (WAI-ARIA APG pattern)
 function useRadioGroup<T extends string>(items: T[], selected: T, onSelect: (v: T) => void) {

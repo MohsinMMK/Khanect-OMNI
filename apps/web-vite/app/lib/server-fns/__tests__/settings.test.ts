@@ -25,6 +25,11 @@ describe("settings server function input validators", () => {
       expect(() => v.parse(UpdateProfileInputSchema, input)).not.toThrow();
     });
 
+    it("accepts profile input with avatarUrl", () => {
+      const input = { fullName: "Dr. Asha Rao", avatarUrl: "https://example.com/avatar.png" };
+      expect(() => v.parse(UpdateProfileInputSchema, input)).not.toThrow();
+    });
+
     it("rejects empty fullName", () => {
       const input = { fullName: "" };
       expect(() => v.parse(UpdateProfileInputSchema, input)).toThrow();
@@ -32,6 +37,11 @@ describe("settings server function input validators", () => {
 
     it("rejects fullName over 200 chars", () => {
       const input = { fullName: "a".repeat(201) };
+      expect(() => v.parse(UpdateProfileInputSchema, input)).toThrow();
+    });
+
+    it("rejects avatarUrl over 2048 chars", () => {
+      const input = { fullName: "Dr. Asha Rao", avatarUrl: "https://example.com/" + "a".repeat(2048) };
       expect(() => v.parse(UpdateProfileInputSchema, input)).toThrow();
     });
   });
@@ -99,6 +109,11 @@ describe("settings server function source contracts", () => {
     expect(source).toContain("export const updateIntegrationSettingsServerFn");
   });
 
+  it("exports uploadAvatarServerFn", () => {
+    const source = readServerFnSource("settings.ts");
+    expect(source).toContain("export const uploadAvatarServerFn");
+  });
+
   it("uses inputValidator with UpdateIntegrationSettingsInputSchema", () => {
     const source = readServerFnSource("settings.ts");
     expect(source).toContain("UpdateIntegrationSettingsInputSchema");
@@ -122,11 +137,28 @@ describe("settings-data source contracts", () => {
     expect(source).toContain("export async function updateIntegrationSettings");
   });
 
+  it("exports uploadAvatarToStorage function", () => {
+    const source = readServerDataSource("settings-data.ts");
+    expect(source).toContain("export async function uploadAvatarToStorage");
+  });
+
   it("reads integration columns from profiles table", () => {
     const source = readServerDataSource("settings-data.ts");
     expect(source).toContain("integration_webhook_url");
     expect(source).toContain("integration_webhook_enabled");
     expect(source).toContain("integration_api_key");
     expect(source).toContain("profiles");
+  });
+
+  it("reads avatar_url from profiles table", () => {
+    const source = readServerDataSource("settings-data.ts");
+    expect(source).toContain("avatar_url");
+    expect(source).toContain("profiles");
+  });
+
+  it("fetches email from users table", () => {
+    const source = readServerDataSource("settings-data.ts");
+    expect(source).toContain('from("users")');
+    expect(source).toContain("email");
   });
 });

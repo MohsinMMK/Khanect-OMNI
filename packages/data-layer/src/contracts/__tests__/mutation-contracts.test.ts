@@ -116,6 +116,23 @@ describe('UpdateProfileInputSchema', () => {
     expect(result.success).toBe(false)
     expect(result.issues?.some((i) => i.message === 'Name is required')).toBe(true)
   })
+
+  it('accepts fullName with optional avatarUrl', () => {
+    const result = v.safeParse(UpdateProfileInputSchema, {
+      fullName: 'Dr. Smith',
+      avatarUrl: 'https://example.com/avatar.png',
+    })
+    expect(result.success).toBe(true)
+    expect(result.output).toMatchObject({ fullName: 'Dr. Smith', avatarUrl: 'https://example.com/avatar.png' })
+  })
+
+  it('rejects avatarUrl over 2048 chars', () => {
+    const result = v.safeParse(UpdateProfileInputSchema, {
+      fullName: 'Dr. Smith',
+      avatarUrl: 'https://example.com/' + 'a'.repeat(2048),
+    })
+    expect(result.success).toBe(false)
+  })
 })
 
 describe('UpdateReminderSettingsInputSchema', () => {

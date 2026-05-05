@@ -28,10 +28,11 @@ import {
   updateUserReminderSettings,
   fetchIntegrationSettings,
   updateIntegrationSettings,
+  uploadAvatarToStorage,
 } from "../server/settings-data";
 
 /**
- * Server function to update the current user's profile name.
+ * Server function to update the current user's profile (name + avatar).
  * Defense-in-depth: .inputValidator() gates with same schema used on client.
  */
 export const updateProfileServerFn = createServerFn({ method: "POST" })
@@ -67,6 +68,45 @@ export const getProfileServerFn = createServerFn({ method: "GET" })
     const ctx = context as TenantFunctionContext;
     return fetchUserProfile({ userId: ctx.userId });
   });
+
+/**
+ * Server function to upload an avatar image to Supabase Storage.
+ */
+export const uploadAvatarServerFn = createServerFn({ method: "POST" })
+  .middleware([
+    jwtInterceptorMiddleware,
+    tenantFunctionMiddleware,
+    createAuthorizationMiddleware({
+      action: "settings.write",
+      getResource: (ctx) => ({ type: "tenant", id: ctx.tenantId }),
+    }),
+  ])
+  .inputValidator((input: unknown) =>
+    v.parse(
+      v.object({
+        fileBase64: v.pipe(v.string(), v.minLength(1)),
+        contentType: v.pipe(v.string(), v.minLength(1)),
+      }),
+      input,
+    ),
+  )
+  .handler(
+    async ({
+      context,
+      data,
+    }: {
+      context: TenantFunctionContext;
+      data: { fileBase64: string; contentType: string };
+    }) => {
+      const ctx = context as TenantFunctionContext;
+      const avatarUrl = await uploadAvatarToStorage({
+        userId: ctx.userId,
+        fileBase64: data.fileBase64,
+        contentType: data.contentType,
+      });
+      return { avatarUrl };
+    },
+  );
 
 /**
  * Server function to update the current user's reminder settings.

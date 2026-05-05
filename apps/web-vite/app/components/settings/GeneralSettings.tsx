@@ -10,7 +10,8 @@ import {
 } from "@khanect/ui";
 import { useAppForm } from "../forms/form-hook";
 import { toast } from "sonner";
-import { UpdateUserSettingsInputSchema } from "@khanect/data-layer";
+import * as v from "valibot";
+import { UpdateGeneralSettingsInputSchema } from "@khanect/data-layer";
 import {
   getUserSettingsServerFn,
   updateUserSettingsServerFn,
@@ -55,7 +56,7 @@ export function GeneralSettings() {
       timezone: settings?.timezone ?? "Asia/Kolkata",
     },
     validators: {
-      onChange: UpdateUserSettingsInputSchema,
+      onChange: v.required(UpdateGeneralSettingsInputSchema),
     },
     onSubmit: async ({ value }) => {
       await mutation.mutateAsync(value);

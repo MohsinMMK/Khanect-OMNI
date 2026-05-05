@@ -43,6 +43,7 @@ export type TenantSessionInput = v.InferInput<typeof TenantSessionInputSchema>
 
 export const UpdateProfileInputSchema = v.object({
   fullName: v.pipe(v.string(), v.minLength(1, 'Name is required'), v.maxLength(200, 'Name too long')),
+  avatarUrl: v.pipe(v.string(), v.maxLength(2048, 'Avatar URL too long')),
 })
 
 export type UpdateProfileInput = v.InferOutput<typeof UpdateProfileInputSchema>
@@ -50,9 +51,15 @@ export type UpdateProfileInput = v.InferOutput<typeof UpdateProfileInputSchema>
 // --- Integration settings schemas (WS-004) ---
 
 export const UpdateIntegrationSettingsInputSchema = v.object({
-  webhookUrl: v.optional(v.pipe(v.string(), v.regex(/^https:\/\/.+/, 'URL must start with https://'), v.maxLength(2048))),
+  webhookUrl: v.optional(v.union([
+    v.literal(''),
+    v.pipe(v.string(), v.regex(/^https:\/\/.+/, 'URL must start with https://'), v.maxLength(2048)),
+  ])),
   webhookEnabled: v.optional(v.boolean()),
-  apiKey: v.optional(v.pipe(v.string(), v.maxLength(500))),
+  apiKey: v.optional(v.union([
+    v.literal(''),
+    v.pipe(v.string(), v.maxLength(500)),
+  ])),
 })
 
 export type UpdateIntegrationSettingsInput = v.InferOutput<typeof UpdateIntegrationSettingsInputSchema>
@@ -79,6 +86,20 @@ export const UserSettingsSchema = v.object({
   notificationPushAlerts: v.optional(v.boolean(), true),
 })
 
+export const UpdateGeneralSettingsInputSchema = v.object({
+  language: v.picklist(['en', 'hi', 'te']),
+  timezone: v.picklist(['Asia/Kolkata', 'Asia/Dubai', 'UTC']),
+})
+
+export const UpdateNotificationSettingsInputSchema = v.object({
+  notificationEmailAppointments: v.optional(v.boolean()),
+  notificationEmailBilling: v.optional(v.boolean()),
+  notificationEmailAlerts: v.optional(v.boolean()),
+  notificationPushAppointments: v.optional(v.boolean()),
+  notificationPushAlerts: v.optional(v.boolean()),
+})
+
+// Legacy combined schema (for backward compat)
 export const UpdateUserSettingsInputSchema = v.object({
   language: v.optional(v.picklist(['en', 'hi', 'te'])),
   timezone: v.optional(v.picklist(['Asia/Kolkata', 'Asia/Dubai', 'UTC'])),
@@ -90,4 +111,6 @@ export const UpdateUserSettingsInputSchema = v.object({
 })
 
 export type UserSettings = v.InferOutput<typeof UserSettingsSchema>
+export type UpdateGeneralSettingsInput = v.InferOutput<typeof UpdateGeneralSettingsInputSchema>
+export type UpdateNotificationSettingsInput = v.InferOutput<typeof UpdateNotificationSettingsInputSchema>
 export type UpdateUserSettingsInput = v.InferOutput<typeof UpdateUserSettingsInputSchema>

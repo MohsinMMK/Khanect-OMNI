@@ -17,6 +17,7 @@ import {
   ShieldCheck,
 } from "@/components/icons/phosphor";
 import { toast } from "sonner";
+import type { UpdateUserSettingsInput } from "@khanect/data-layer";
 import {
   getUserSettingsServerFn,
   updateUserSettingsServerFn,
@@ -76,7 +77,7 @@ export function NotificationSettings() {
   });
 
   const updateMutation = useMutation({
-    mutationFn: (data: Parameters<typeof updateUserSettingsServerFn>[0]) =>
+    mutationFn: (data: UpdateUserSettingsInput) =>
       updateUserSettingsServerFn({ data }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["user-settings"] });

@@ -16,6 +16,7 @@ import {
   Calendar as CalendarIcon,
   CalendarCheck as CalendarCheckIcon,
   CalendarDots as CalendarDotsIcon,
+  Camera as CameraIcon,
   CalendarPlus as CalendarPlusIcon,
   CaretDown as CaretDownIcon,
   CaretLeft as CaretLeftIcon,
@@ -152,6 +153,7 @@ export const Calendar = createIcon(CalendarIcon);
 export const CalendarCheck = createIcon(CalendarCheckIcon);
 export const CalendarDots = createIcon(CalendarDotsIcon);
 export const CalendarDays = createIcon(CalendarDotsIcon);
+export const Camera = createIcon(CameraIcon);
 export const CalendarPlus = createIcon(CalendarPlusIcon);
 export const CaretDown = createIcon(CaretDownIcon);
 export const CaretLeft = createIcon(CaretLeftIcon);
