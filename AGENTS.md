@@ -88,7 +88,7 @@ Pi exposes these tools to agents working on this codebase:
 - **Session branching:** Use `/branch` to fork a conversation thread
 - **Compaction:** Use `/compact` to summarize context when approaching token limits
 - **Context files:** Pi loads `AGENTS.md` automatically; additional context can be loaded via `/include <path>`
-- **MCP integration:** Profile-based MCP gateway via `.mcp.json` (see MCP Server Configuration section)
+- **MCP integration:** Profile-based MCP gateway via `.mcp.json` — see MCP Server Configuration section for Pi `mcp` tool usage
 
 ---
 
@@ -458,7 +458,35 @@ Profile-based gateway wrapper (`C:\Users\Acer\.docker\mcp\mcp-gateway-wrapper.ps
 | `content` | obsidian, tavily, context7, fetch | 26 |
 | `all` | all 11 servers | 251 |
 
+### Pi MCP Integration
+
+Pi connects to MCP servers via the **`mcp` tool** (gateway to Docker MCP toolkit). Pi auto-discovers MCP tools from configured servers and exposes them as native tools.
+
+| Pi Command | Purpose |
+|------------|---------|
+| `mcp({ server: "name" })` | List tools from a server |
+| `mcp({ tool: "name", args: "{}" })` | Call an MCP tool |
+| `mcp({ search: "query" })` | Search MCP tools by name/description |
+| `mcp({ describe: "tool_name" })` | Show tool parameters |
+| `mcp({ connect: "server-name" })` | Connect and refresh metadata |
+| `mcp({ action: "ui-messages" })` | Retrieve UI session messages |
+
+**Example:**
+```typescript
+// List tools from supabase MCP server
+mcp({ server: "supabase" })
+
+// Call a specific tool
+mcp({ tool: "supabase_query", args: '{"table":"patients"}' })
+
+// Search for a tool
+mcp({ search: "kubernetes pod" })
+```
+
+**Mode precedence:** `tool (call)` > `connect` > `describe` > `search` > `server (list)` > `action` > nothing (status)
+
 ### Client Configurations
+- **Pi** — `.mcp.json` in repo root (auto-loaded)
 - **Kimi CLI** — `C:\Users\Acer\.kimi\mcp-docker.json`
 - **Claude Code** — `C:\Users\Acer\.claude\settings.json`
 - **Codex CLI** — `C:\Users\Acer\.codex\mcp.json`
@@ -466,11 +494,15 @@ Profile-based gateway wrapper (`C:\Users\Acer\.docker\mcp\mcp-gateway-wrapper.ps
 
 ### Usage
 ```powershell
+# Set profile and start Pi (auto-loads .mcp.json)
 $env:MCP_PROFILE = "platform"
-kimi --mcp-config-file C:\Users\Acer\.kimi\mcp-docker.json
+pi
+
+# Or with explicit config
+pi --mcp-config-file .mcp.json
 ```
 
-### Dynamic MCP Tools (always available)
+### Dynamic MCP Tools (always available in Pi)
 - `mcp-find`, `mcp-add`, `mcp-remove`, `mcp-config-set`, `mcp-exec`, `code-mode`
 
 > **Important:** `mcp-add` and `mcp-remove` are **session-scoped**.
