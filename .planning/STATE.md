@@ -131,7 +131,7 @@ Commit `9f86787a4` applied the following fixes based on adversarial review:
 - [x] Passed `patientId`/`runtime` to `HealthTimeline` in `PatientWorkspace`
 
 ### High
-- [x] Added "Backend pending" warning banners to `AnonymizationManager`, `ConsentManager`, `RemindersManager`
+- [x] Wired `AnonymizationManager`, `ConsentManager`, `RemindersManager` to real backends (commit `92e91cc12`)
 - [x] Removed unimplemented shortcuts (`g p`, `g s`, etc.) from `ShortcutsHelp` overlay
 - [x] Fixed docs: `STATE.md`, `AGENTS.md`, `ROADMAP.md`, `v0.7-diagram.md`, `v0.7-runbook.md`
 
@@ -148,7 +148,7 @@ Commit `9f86787a4` applied the following fixes based on adversarial review:
 |------|--------|
 | Backend services | ✅ Implemented (engagement, compliance) |
 | Frontend wiring | ✅ Server functions proxy to Encore |
-| Mock UIs | ⚠️ AnonymizationManager, ConsentManager, RemindersManager still show mock data with "Backend pending" banners |
+| Mock UIs | ✅ Wired to real backends — AnonymizationManager, ConsentManager, RemindersManager now use live APIs |
 | Component tests | ❌ HealthTimeline, VitalsTab, AIChatPanel still need tests |
 | Deploy + migrate | ⏳ Needs `encore db migrate` for engagement/compliance databases |
 
