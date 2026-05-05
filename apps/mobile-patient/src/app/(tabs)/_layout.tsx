@@ -8,36 +8,34 @@ import {
   UserCircle,
 } from 'phosphor-react-native';
 import { PATIENT_ROUTES } from '@khanect/shared/navigation';
-import { mobileColorTokens, mobilePersonas } from '@khanect/shared';
+import { colors } from '../../constants/colors';
 
 /**
- * Patient tab configuration driven by shared route constants.
+ * Patient tab bar (dock) using the new design system.
  *
  * Five tabs: Home, Appointments, Records, Care, Profile.
- * Uses NativeTabs (expo-router SDK 55) with Phosphor icons
- * and light haptic feedback on tab press.
+ * Uses NativeTabs (expo-router SDK 55) with Phosphor icons,
+ * black primary selected state, muted defaults, and light haptics.
  */
 
 export default function TabLayout() {
-  const patientPersona = mobilePersonas.patient;
-
   return (
     <NativeTabs
-      tintColor={patientPersona.accent}
+      tintColor={colors.primary}
       iconColor={{
-        default: mobileColorTokens.mutedForeground,
-        selected: patientPersona.accent,
+        default: colors.iconMuted,
+        selected: colors.primary,
       }}
       labelStyle={{
         default: {
           fontSize: 12,
           fontWeight: '600',
-          color: mobileColorTokens.mutedForeground,
+          color: colors.textMuted,
         },
         selected: {
           fontSize: 12,
           fontWeight: '600',
-          color: patientPersona.accent,
+          color: colors.primary,
         },
       }}
       screenListeners={{
@@ -54,8 +52,8 @@ export default function TabLayout() {
         <NativeTabs.Trigger.Icon
           sf={{ default: 'house', selected: 'house.fill' }}
           src={{
-            default: <House size={24} color={mobileColorTokens.mutedForeground} />,
-            selected: <House size={24} color={patientPersona.accent} weight="fill" />,
+            default: <House size={24} color={colors.iconMuted} />,
+            selected: <House size={24} color={colors.primary} weight="fill" />,
           }}
         />
         <NativeTabs.Trigger.Label>Home</NativeTabs.Trigger.Label>
@@ -66,10 +64,10 @@ export default function TabLayout() {
           sf={{ default: 'calendar', selected: 'calendar' }}
           src={{
             default: (
-              <CalendarBlank size={24} color={mobileColorTokens.mutedForeground} />
+              <CalendarBlank size={24} color={colors.iconMuted} />
             ),
             selected: (
-              <CalendarBlank size={24} color={patientPersona.accent} weight="fill" />
+              <CalendarBlank size={24} color={colors.primary} weight="fill" />
             ),
           }}
         />
@@ -80,9 +78,9 @@ export default function TabLayout() {
         <NativeTabs.Trigger.Icon
           sf={{ default: 'folder', selected: 'folder.fill' }}
           src={{
-            default: <FolderOpen size={24} color={mobileColorTokens.mutedForeground} />,
+            default: <FolderOpen size={24} color={colors.iconMuted} />,
             selected: (
-              <FolderOpen size={24} color={patientPersona.accent} weight="fill" />
+              <FolderOpen size={24} color={colors.primary} weight="fill" />
             ),
           }}
         />
@@ -93,21 +91,20 @@ export default function TabLayout() {
         <NativeTabs.Trigger.Icon
           sf={{ default: 'heart', selected: 'heart.fill' }}
           src={{
-            default: <Heart size={24} color={mobileColorTokens.mutedForeground} />,
-            selected: <Heart size={24} color={patientPersona.accent} weight="fill" />,
+            default: <Heart size={24} color={colors.iconMuted} />,
+            selected: <Heart size={24} color={colors.primary} weight="fill" />,
           }}
         />
         <NativeTabs.Trigger.Label>Care</NativeTabs.Trigger.Label>
-
       </NativeTabs.Trigger>
 
       <NativeTabs.Trigger name={PATIENT_ROUTES.PROFILE}>
         <NativeTabs.Trigger.Icon
           sf={{ default: 'person.circle', selected: 'person.circle.fill' }}
           src={{
-            default: <UserCircle size={24} color={mobileColorTokens.mutedForeground} />,
+            default: <UserCircle size={24} color={colors.iconMuted} />,
             selected: (
-              <UserCircle size={24} color={patientPersona.accent} weight="fill" />
+              <UserCircle size={24} color={colors.primary} weight="fill" />
             ),
           }}
         />
