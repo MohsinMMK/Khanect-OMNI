@@ -55,12 +55,12 @@ pi   # starts in this repo, auto-loads .mcp.json
 |-----------|---------|
 | `taskplane` | Batch task orchestration with parallel agent lanes, wave-based execution, and merge agents |
 | `pi-gsd` | GSD (Get Shit Done) workflow engine — plan, execute, verify, ship |
-| `pi-messenger-swarm` | Multi-agent messaging swarm for coordinated parallel execution |
-| `pi-mcp-adapter` | MCP server integration gateway for Pi |
-| `pi-web-access` | Web browsing, search, and content extraction tools |
-| `pi-subagents` | Delegate tasks to subagents with chains, parallel execution, and TUI clarification |
-| `@tintinweb/pi-subagents` | Additional subagent patterns and orchestration |
-| `pi-ralph-wiggum` | Iterative development loops with pacing and checkpoints |
+| `pi-messenger-swarm` | Multi-agent messaging swarm |
+| `pi-mcp-adapter` | MCP server integration gateway |
+| `pi-web-access` | Web browsing, search, and content extraction |
+| `pi-subagents` | Delegate tasks to subagents with chains, parallel execution, and TUI clarification. Commands: `/run`, `/chain`, `/parallel`, `/agents` |
+| `@tintinweb/pi-subagents` | Additional patterns and orchestration |
+| `git:github.com/tmustier/pi-extensions` | Additional Pi extension patterns and orchestration |
 | `pi-superpowers` | Skills library: TDD, debugging, parallel agents, code review, verification, git worktrees |
 
 - **Session branching:** `/branch` — fork a conversation thread
@@ -242,7 +242,7 @@ The CLI installs to `packages/ui/src/components/`, updates `packages/ui/src/inde
 
 ## Current State
 
-**Milestone v0.5 COMPLETE** ✅ | **Production Hardening v0.6-op COMPLETE** ✅ | **Feature Velocity v0.7 COMPLETE** ✅  
+**Milestone v0.5 COMPLETE** ✅ | **Production Hardening v0.6-op COMPLETE** ✅ | **Feature Velocity v0.7 CODE DELIVERED** ⚠️  
 For full milestone details, active blockers, and infrastructure status, see `.planning/STATE.md` and `.planning/ROADMAP.md`.
 
 ### Historical Milestones (Summary)
@@ -253,7 +253,7 @@ For full milestone details, active blockers, and infrastructure status, see `.pl
 | **v0.4** | Insurance claims (6 server functions + UI), lab/radiology orders, cross-hospital referrals, 6 new component test files (20 tests) |
 | **v0.5** | OpenFGA 3→24 types, test sharding (4 shards), canary tenant enforcement, transition script, EAS build workflow, model transformer (`@openfga/syntax-transformer`), Playwright E2E (6 specs), backend test hardening (21 packages green) |
 | **v0.6-op** | Shell refactor (TopNav, sidebar dropdown groups, icon sizing), web-vite production deploy (2 replicas at `omni.khanect.com`), bundle optimization -65% (20.2MB→7.0MB), LiveKit TURN LB, staging removal |
-| **v0.7** | 30 features across 6 phases: Shell & Navigation (Cmd+K, notifications, AI panel), Settings Hardening, Patient Management (filters, bulk actions, vitals), Clinical & Operations (bed board, Kanban, shifts), Billing & Compliance (PDF export, claims, audit logs), AI & Engagement (Genkit chat, smart alerts, health timeline) |
+| **v0.7** | ~20+ features delivered via iterative agent development: Shell & Navigation (Cmd+K, notifications, AI panel), Settings Hardening, Patient Management (vitals, lab results, health timeline), Clinical & Operations (Kanban, shift calendar, inventory alerts), Billing & Compliance (consent, anonymization, audit logs), AI & Engagement (Genkit chat, smart alerts, reminders). Taskplane tracking incomplete; verification pending. See `.planning/STATE.md` for pilot retrospective. |
 
 ### Active / Blockers
 - 🔄 **OpenFGA enforce:** Shadow mode active. Blocked on operator review of shadow logs.

@@ -42,6 +42,8 @@ export const getPatientConsentsServerFn = createServerFn({ method: "GET" })
     return input as { patientId: string };
   })
   .handler(async ({ data }): Promise<PatientConsentListResponse> => {
+    // TODO(v0.8): Replace with real backend query to consent_artifacts table
+    console.warn("[COMPLIANCE] getPatientConsentsServerFn uses mock data — backend pending");
     return {
       consents: [
         {
@@ -77,12 +79,15 @@ export const getAuditLogsServerFn = createServerFn({ method: "GET" })
     }),
   ])
   .inputValidator((input: unknown) => v.parse(AuditLogListInputSchema, input ?? {}))
-  .handler(async (): Promise<AuditLogListResponse> => {
+  .handler(async ({ context }): Promise<AuditLogListResponse> => {
+    // TODO(v0.8): Replace with real query to audit_logs table via backend service
+    console.warn("[COMPLIANCE] getAuditLogsServerFn uses mock data — backend pending");
+    const ctx = context as { tenantId: string };
     return {
       entries: [
         {
           id: "550e8400-e29b-41d4-a716-446655440012",
-          tenant_id: "550e8400-e29b-41d4-a716-446655440000",
+          tenant_id: ctx.tenantId,
           user_id: "550e8400-e29b-41d4-a716-446655440000",
           event_type: "data_access",
           resource_type: "patient",
@@ -93,7 +98,7 @@ export const getAuditLogsServerFn = createServerFn({ method: "GET" })
         },
         {
           id: "550e8400-e29b-41d4-a716-446655440013",
-          tenant_id: "550e8400-e29b-41d4-a716-446655440000",
+          tenant_id: ctx.tenantId,
           user_id: "550e8400-e29b-41d4-a716-446655440000",
           event_type: "consent_change",
           resource_type: "consent",
@@ -121,6 +126,8 @@ export const getComplianceReportsServerFn = createServerFn({ method: "GET" })
     return input as { tenantId: string };
   })
   .handler(async ({ data }): Promise<ComplianceReportListResponse> => {
+    // TODO(v0.8): Replace with real backend query
+    console.warn("[COMPLIANCE] getComplianceReportsServerFn uses mock data — backend pending");
     return {
       reports: [
         {
@@ -154,6 +161,8 @@ export const getAnonymizationJobsServerFn = createServerFn({ method: "GET" })
     return input as { tenantId: string };
   })
   .handler(async ({ data }): Promise<AnonymizationJobListResponse> => {
+    // TODO(v0.8): Replace with real backend query
+    console.warn("[COMPLIANCE] getAnonymizationJobsServerFn uses mock data — backend pending");
     return {
       jobs: [
         {
@@ -182,7 +191,8 @@ export const createConsentServerFn = createServerFn({ method: "POST" })
   ])
   .inputValidator((input: unknown) => v.parse(CreateConsentInputSchema, input))
   .handler(async (): Promise<{ id: string }> => {
-    return { id: crypto.randomUUID() };
+    // TODO(v0.8): Replace with real backend call
+    throw new Error("Not yet implemented — backend service pending");
   });
 
 export const updateConsentServerFn = createServerFn({ method: "POST" })
@@ -201,7 +211,8 @@ export const updateConsentServerFn = createServerFn({ method: "POST" })
     return obj as { id: string; input: Record<string, unknown> };
   })
   .handler(async (): Promise<{ success: boolean }> => {
-    return { success: true };
+    // TODO(v0.8): Replace with real backend call
+    throw new Error("Not yet implemented — backend service pending");
   });
 
 export const generateReportServerFn = createServerFn({ method: "POST" })
@@ -215,7 +226,8 @@ export const generateReportServerFn = createServerFn({ method: "POST" })
   ])
   .inputValidator((input: unknown) => v.parse(GenerateReportInputSchema, input))
   .handler(async (): Promise<{ id: string }> => {
-    return { id: crypto.randomUUID() };
+    // TODO(v0.8): Replace with real backend call
+    throw new Error("Not yet implemented — backend service pending");
   });
 
 export const createAnonymizationJobServerFn = createServerFn({ method: "POST" })
@@ -229,7 +241,8 @@ export const createAnonymizationJobServerFn = createServerFn({ method: "POST" })
   ])
   .inputValidator((input: unknown) => v.parse(CreateAnonymizationJobInputSchema, input))
   .handler(async (): Promise<{ id: string }> => {
-    return { id: crypto.randomUUID() };
+    // TODO(v0.8): Replace with real backend call
+    throw new Error("Not yet implemented — backend service pending");
   });
 
 // ============================================================================

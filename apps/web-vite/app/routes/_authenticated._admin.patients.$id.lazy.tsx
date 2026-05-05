@@ -105,6 +105,7 @@ function PatientDetailPage() {
 
       {/* Tabs */}
       <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
+        {/* TODO(v0.8): Add vitals, lab_results, timeline tabs — currently only provider workspace has these */}
         <TabsList className="w-full justify-start bg-transparent border-b rounded-none h-auto p-0 gap-6">
           <TabsTrigger
             value="information"

@@ -428,7 +428,12 @@ const MOCK_EVENTS: TimelineEvent[] = [
   },
 ];
 
-export function HealthTimeline() {
+interface HealthTimelineProps {
+  patientId?: string;
+  runtime?: unknown;
+}
+
+export function HealthTimeline({ patientId: _patientId }: HealthTimelineProps) {
   const [zoom, setZoom] = useState<ZoomLevel>("year");
   const [selectedTypes, setSelectedTypes] = useState<Set<EventType>>(
     new Set(["visit", "lab", "medication", "note", "vital"]),

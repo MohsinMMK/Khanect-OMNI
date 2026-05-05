@@ -39,7 +39,8 @@ export const getHealthTimelineServerFn = createServerFn({ method: "GET" })
     return input as { patientId: string };
   })
   .handler(async ({ data }): Promise<HealthTimelineResponse> => {
-    // Stub: return mock timeline data
+    // TODO(v0.8): Replace with real query to health_timeline_events table — backend service pending
+    console.warn("[ENGAGEMENT] getHealthTimelineServerFn uses mock data — backend pending");
     return {
       patient_id: data.patientId,
       events: [
@@ -110,7 +111,8 @@ export const createReminderServerFn = createServerFn({ method: "POST" })
   ])
   .inputValidator((input: unknown) => v.parse(CreateReminderInputSchema, input))
   .handler(async (): Promise<{ id: string }> => {
-    return { id: crypto.randomUUID() };
+    // TODO(v0.8): Replace with real backend call
+    throw new Error("Not yet implemented — backend service pending");
   });
 
 export const updateReminderServerFn = createServerFn({ method: "POST" })
@@ -129,7 +131,8 @@ export const updateReminderServerFn = createServerFn({ method: "POST" })
     return obj as { id: string; input: Record<string, unknown> };
   })
   .handler(async (): Promise<{ success: boolean }> => {
-    return { success: true };
+    // TODO(v0.8): Replace with real backend call
+    throw new Error("Not yet implemented — backend service pending");
   });
 
 export const deleteReminderServerFn = createServerFn({ method: "POST" })
@@ -148,7 +151,8 @@ export const deleteReminderServerFn = createServerFn({ method: "POST" })
     return input as { id: string };
   })
   .handler(async (): Promise<{ success: boolean }> => {
-    return { success: true };
+    // TODO(v0.8): Replace with real backend call
+    throw new Error("Not yet implemented — backend service pending");
   });
 
 export const getHealthEducationServerFn = createServerFn({ method: "GET" })

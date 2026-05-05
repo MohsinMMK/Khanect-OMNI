@@ -23,29 +23,17 @@ export interface ShortcutGroup {
 
 export const SHORTCUT_GROUPS: ShortcutGroup[] = [
   {
-    name: "Navigation",
-    items: [
-      { keys: "g p", description: "Go to Patients" },
-      { keys: "g s", description: "Go to Staff" },
-      { keys: "g b", description: "Go to Billing" },
-      { keys: "g d", description: "Go to Dashboard" },
-      { keys: "g c", description: "Go to Schedule" },
-    ],
-  },
-  {
     name: "Actions",
     items: [
       { keys: "⌘K", description: "Command Palette" },
       { keys: "?", description: "Shortcuts" },
-      { keys: "/", description: "Focus search" },
-      { keys: "Esc", description: "Close" },
+      { keys: "Esc", description: "Close dialogs" },
     ],
   },
-  {
-    name: "Dashboard",
-    items: [{ keys: "e", description: "Toggle edit mode" }],
-  },
 ];
+
+// TODO(v0.8): Add navigation shortcuts (g p, g s, g b, g d, g c)
+// Implement in AppShell.tsx global keydown listener when ready
 
 function ShortcutKeys({ keys }: { keys: string }) {
   const parts = keys.split(" ");

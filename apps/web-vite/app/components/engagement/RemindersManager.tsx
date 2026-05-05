@@ -28,6 +28,7 @@ import {
   DeviceMobile,
   MessageSquare,
 } from "@/components/icons/phosphor";
+import { Alert, AlertTitle, AlertDescription } from "@khanect/ui";
 
 type Channel = "sms" | "email" | "push";
 
@@ -335,6 +336,13 @@ export function RemindersManager() {
 
   return (
     <div className="flex flex-col gap-6 p-6">
+      <Alert className="border-warning/20 bg-warning/10 text-warning">
+        <AlertTitle>Backend pending</AlertTitle>
+        <AlertDescription className="text-warning/80">
+          Reminder management is not yet connected to the backend. Changes will not persist.
+        </AlertDescription>
+      </Alert>
+
       <div>
         <div className="flex items-center gap-2">
           <div className="flex size-8 items-center justify-center rounded-lg bg-primary/10 text-primary">

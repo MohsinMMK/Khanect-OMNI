@@ -230,7 +230,7 @@ export function PatientWorkspace({
               value="timeline"
               className="mt-0 motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-1 motion-safe:duration-200"
             >
-              <HealthTimeline />
+              <HealthTimeline patientId={patientId} runtime={runtime} />
             </TabsContent>
           </Tabs>
         </main>

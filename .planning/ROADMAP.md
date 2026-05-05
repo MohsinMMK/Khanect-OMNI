@@ -1,7 +1,8 @@
 # Roadmap: v0.7 — Feature Velocity Sprint
 
 **Milestone:** v0.7  
-**Goal:** Deliver 30 production-ready web features across 6 phases using GSD + Taskplane + parallel agent execution  
+**Goal:** Deliver ~20+ production-ready web features across 6 phases.  
+**Execution:** Built via iterative agent development (subagents + direct commits), NOT Taskplane batch execution. See `.planning/STATE.md` for pilot retrospective.  
 **Created:** 2026-05-05  
 **Depends on:** v0.6-op Phase 04 completion (or pause)
 
@@ -11,12 +12,12 @@
 
 | # | Phase | Goal | Task Count | Features | Status |
 |---|-------|------|------------|----------|--------|
-| 01 | Shell & Navigation Foundation | Global UX surfaces: command palette, notifications, shortcuts, AI panel | 5 | WF-001–WF-005 | 📋 Planned |
-| 02 | Settings Hardening | Replace placeholder settings with backend-persistent, validated forms | 5 | WS-001–WS-005 | 📋 Planned |
-| 03 | Patient Management Enhancements | Advanced filtering, bulk actions, clinical widgets | 5 | WP-001–WP-005 | 📋 Planned |
-| 04 | Clinical & Operations | Bed board, vitals, tasks, shifts, inventory | 5 | WC-001–WC-005 | 📋 Planned |
-| 05 | Billing & Compliance | Export, claims workflow, wire orphaned compliance components | 5 | WB-001–WB-005 | 📋 Planned |
-| 06 | AI & Engagement | Real AI chat, smart alerts, health content, reminders, timeline | 5 | WE-001–WE-005 | 📋 Planned |
+| 01 | Shell & Navigation Foundation | Global UX surfaces: command palette, notifications, shortcuts, AI panel | 5 | WF-001–WF-005 | ✅ Delivered |
+| 02 | Settings Hardening | Replace placeholder settings with backend-persistent, validated forms | 5 | WS-001–WS-005 | ✅ Delivered |
+| 03 | Patient Management Enhancements | Advanced filtering, bulk actions, clinical widgets | 5 | WP-001–WP-005 | ⚠️ Partial |
+| 04 | Clinical & Operations | Bed board, vitals, tasks, shifts, inventory | 5 | WC-001–WC-005 | ⚠️ Partial |
+| 05 | Billing & Compliance | Export, claims workflow, wire orphaned compliance components | 5 | WB-001–WB-005 | ⚠️ Partial |
+| 06 | AI & Engagement | Real AI chat, smart alerts, health content, reminders, timeline | 5 | WE-001–WE-005 | ⚠️ Partial |
 
 ---
 

@@ -2,12 +2,13 @@
 
 import { useState, useMemo } from "react";
 import { isToday, formatDistanceToNow } from "date-fns";
+import { useQuery } from "@tanstack/react-query";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuTrigger,
 } from "@khanect/ui";
-import { Badge, Button, ScrollArea, Separator } from "@khanect/ui";
+import { Badge, Button, ScrollArea, Separator, Skeleton } from "@khanect/ui";
 import {
   Tooltip,
   TooltipContent,
@@ -16,80 +17,37 @@ import {
 import { Bell, Check, ArrowRight } from "@/components/icons/phosphor";
 import { NotificationItem } from "./NotificationItem";
 import type { NotificationItemProps } from "./NotificationItem";
+import { alertsListQueryOptions } from "@/lib/server-fns/alerts";
+import type { AlertItem } from "@/lib/server/alerts-data";
 
 interface Notification extends Omit<NotificationItemProps, "timestamp"> {
   id: string;
   timestamp: Date;
 }
 
-const MOCK_NOTIFICATIONS: Notification[] = [
-  {
-    id: "1",
-    title: "Appointment confirmed",
-    message: "Dr. Sharma confirmed your appointment for tomorrow at 10:00 AM.",
-    timestamp: new Date(Date.now() - 1000 * 60 * 30),
-    type: "appointment",
-    read: false,
-    avatarFallback: "DS",
-  },
-  {
-    id: "2",
-    title: "Low inventory alert",
-    message: "Paracetamol 500mg stock has fallen below the reorder threshold.",
-    timestamp: new Date(Date.now() - 1000 * 60 * 120),
-    type: "alert",
-    read: false,
-  },
-  {
-    id: "3",
-    title: "Invoice generated",
-    message: "Invoice #INV-2847 for Rs. 12,500 has been generated and sent.",
-    timestamp: new Date(Date.now() - 1000 * 60 * 60 * 4),
-    type: "billing",
-    read: false,
-  },
-  {
-    id: "4",
-    title: "System maintenance",
-    message: "Scheduled maintenance will occur tonight from 2:00 AM to 4:00 AM.",
-    timestamp: new Date(Date.now() - 1000 * 60 * 60 * 6),
-    type: "system",
-    read: true,
-  },
-  {
-    id: "5",
-    title: "Patient discharge",
-    message: "Ravi Kumar has been discharged from Ward 3B. Finalize the discharge summary.",
-    timestamp: new Date(Date.now() - 1000 * 60 * 60 * 26),
-    type: "appointment",
-    read: true,
-    avatarFallback: "RK",
-  },
-  {
-    id: "6",
-    title: "Claim rejected",
-    message: "Insurance claim #CLM-9912 was rejected due to missing documentation.",
-    timestamp: new Date(Date.now() - 1000 * 60 * 60 * 48),
-    type: "alert",
-    read: true,
-  },
-  {
-    id: "7",
-    title: "Payment received",
-    message: "Rs. 8,200 credited for invoice #INV-2812 via UPI.",
-    timestamp: new Date(Date.now() - 1000 * 60 * 60 * 72),
-    type: "billing",
-    read: false,
-  },
-];
+function mapAlertToNotification(alert: AlertItem): Notification {
+  return {
+    id: alert.id,
+    title: alert.title,
+    message: alert.message ?? "",
+    timestamp: new Date(alert.created_at),
+    type: alert.severity === "critical" ? "alert" : alert.severity === "warning" ? "billing" : "system",
+    read: false, // TODO(v0.8): Add read status to alerts schema
+  };
+}
 
 export function NotificationCenter() {
-  const [notifications, setNotifications] =
-    useState<Notification[]>(MOCK_NOTIFICATIONS);
+  const { data: alerts, isLoading, error } = useQuery(alertsListQueryOptions);
+  const [readIds, setReadIds] = useState<Set<string>>(new Set());
+
+  const notifications = useMemo(() => {
+    if (!alerts) return [];
+    return alerts.map(mapAlertToNotification);
+  }, [alerts]);
 
   const unreadCount = useMemo(
-    () => notifications.filter((n) => !n.read).length,
-    [notifications]
+    () => notifications.filter((n) => !readIds.has(n.id)).length,
+    [notifications, readIds]
   );
 
   const todayNotifications = useMemo(
@@ -103,7 +61,7 @@ export function NotificationCenter() {
   );
 
   const markAllAsRead = () => {
-    setNotifications((prev) => prev.map((n) => ({ ...n, read: true })));
+    setReadIds(new Set(notifications.map((n) => n.id)));
   };
 
   const formatTimestamp = (date: Date) => {
@@ -158,6 +116,26 @@ export function NotificationCenter() {
         </div>
 
         <ScrollArea className="h-[320px]">
+          {isLoading && (
+            <div className="flex flex-col gap-2 px-4 py-2">
+              {Array.from({ length: 3 }).map((_, i) => (
+                <Skeleton key={i} className="h-12 w-full" />
+              ))}
+            </div>
+          )}
+
+          {error && (
+            <div className="px-4 py-3 text-sm text-destructive">
+              Failed to load notifications.
+            </div>
+          )}
+
+          {!isLoading && !error && notifications.length === 0 && (
+            <div className="flex flex-col items-center justify-center py-8 text-sm text-muted-foreground">
+              No notifications
+            </div>
+          )}
+
           {/* Today */}
           {todayNotifications.length > 0 && (
             <div className="flex flex-col">
@@ -171,7 +149,7 @@ export function NotificationCenter() {
                   message={n.message}
                   timestamp={formatTimestamp(n.timestamp)}
                   type={n.type}
-                  read={n.read}
+                  read={readIds.has(n.id)}
                   avatarUrl={n.avatarUrl}
                   avatarFallback={n.avatarFallback}
                 />
@@ -196,7 +174,7 @@ export function NotificationCenter() {
                   message={n.message}
                   timestamp={formatTimestamp(n.timestamp)}
                   type={n.type}
-                  read={n.read}
+                  read={readIds.has(n.id)}
                   avatarUrl={n.avatarUrl}
                   avatarFallback={n.avatarFallback}
                 />
@@ -211,6 +189,7 @@ export function NotificationCenter() {
             variant="ghost"
             size="sm"
             className="w-full justify-between text-xs"
+            onClick={() => window.location.href = "/dashboard"}
           >
             View all notifications
             <ArrowRight className="size-3" />

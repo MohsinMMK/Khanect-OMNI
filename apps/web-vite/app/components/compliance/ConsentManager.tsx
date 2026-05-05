@@ -29,6 +29,7 @@ import {
   Faders,
   X,
 } from "@/components/icons/phosphor";
+import { Alert, AlertTitle, AlertDescription } from "@khanect/ui";
 
 interface ConsentRecord {
   id: string;
@@ -156,7 +157,15 @@ export function ConsentManager() {
   };
 
   return (
-    <Card>
+    <>
+      <Alert className="mb-4 border-warning/20 bg-warning/10 text-warning">
+        <AlertTitle>Backend pending</AlertTitle>
+        <AlertDescription className="text-warning/80">
+          Consent management is not yet connected to the backend. Changes will not persist.
+        </AlertDescription>
+      </Alert>
+
+      <Card>
       <CardHeader>
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
@@ -281,5 +290,6 @@ export function ConsentManager() {
         </div>
       </CardContent>
     </Card>
+    </>
   );
 }

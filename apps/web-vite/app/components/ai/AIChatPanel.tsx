@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect, useCallback } from "react";
-import { queryAiServerFn } from "@/lib/server-fns/ai-chat";
+import { queryAiServerFn } from "@/lib/server-fns/ai";
 import { toast } from "sonner";
 import {
   Card,

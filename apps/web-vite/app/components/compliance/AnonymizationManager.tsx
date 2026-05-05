@@ -19,6 +19,7 @@ import {
   Calendar,
   User,
 } from "@/components/icons/phosphor";
+import { Alert, AlertTitle, AlertDescription } from "@khanect/ui";
 
 type AnonymizationStatus = "pending" | "processing" | "completed" | "failed";
 
@@ -156,6 +157,13 @@ export function AnonymizationManager() {
 
   return (
     <>
+      <Alert className="mb-4 border-warning/20 bg-warning/10 text-warning">
+        <AlertTitle>Backend pending</AlertTitle>
+        <AlertDescription className="text-warning/80">
+          Anonymization management is not yet connected to the backend. Changes will not persist.
+        </AlertDescription>
+      </Alert>
+
       <Card>
         <CardHeader>
           <div className="flex items-center gap-2">

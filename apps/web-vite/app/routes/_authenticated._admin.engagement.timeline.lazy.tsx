@@ -1,8 +1,9 @@
-import { createLazyFileRoute } from "@tanstack/react-router";
+import { createLazyFileRoute, useSearch } from "@tanstack/react-router";
 import { ContentSkeleton } from "../components/shell/ContentSkeleton";
 import { HealthTimeline } from "@/components/engagement/HealthTimeline";
 import { createWebRuntime } from "@/lib/data-layer/runtime";
 import { CalendarDays } from "@/components/icons/phosphor";
+import { Alert, AlertTitle, AlertDescription } from "@khanect/ui";
 
 export const Route = createLazyFileRoute("/_authenticated/_admin/engagement/timeline")({
   component: EngagementTimelinePage,
@@ -11,6 +12,9 @@ export const Route = createLazyFileRoute("/_authenticated/_admin/engagement/time
 
 function EngagementTimelinePage() {
   const runtime = createWebRuntime();
+  const search = useSearch({ from: "/_authenticated/_admin/engagement/timeline" }) as { patientId?: string };
+  const patientId = search.patientId;
+
   return (
     <div className="flex flex-col gap-6 p-6">
       <div>
@@ -24,7 +28,17 @@ function EngagementTimelinePage() {
           Unified patient health journey across visits, prescriptions, and results
         </p>
       </div>
-      <HealthTimeline runtime={runtime} patientId="550e8400-e29b-41d4-a716-446655440001" />
+
+      {!patientId ? (
+        <Alert variant="destructive">
+          <AlertTitle>No patient selected</AlertTitle>
+          <AlertDescription>
+            Please select a patient to view their health timeline. Navigate to Patients and choose a patient record.
+          </AlertDescription>
+        </Alert>
+      ) : (
+        <HealthTimeline runtime={runtime} patientId={patientId} />
+      )}
     </div>
   );
 }
