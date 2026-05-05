@@ -95,11 +95,11 @@ export function DepartmentOccupancyCard({
   }, [departments, view]);
 
   return (
-    <Card className="h-full gap-0 overflow-hidden border border-primary/20 bg-primary/10 p-2 text-card-foreground shadow-none">
+    <Card className="h-full gap-0 overflow-hidden border border-border bg-secondary p-2 text-card-foreground shadow-none">
       <CardHeader className="flex shrink-0 flex-row items-center justify-between px-3 pb-2 pt-1">
         <CardTitle className="text-base font-semibold">Department Occupancy</CardTitle>
         <Select value={view} onValueChange={(v) => setView(v as ViewOption)}>
-          <SelectTrigger className="h-8 w-auto gap-1 rounded-full border-primary/30 bg-primary/5 px-3 text-xs font-medium text-primary">
+          <SelectTrigger className="h-8 w-auto gap-1 rounded-full border-border bg-card px-3 text-xs font-medium text-foreground">
             <SelectValue placeholder="View" />
           </SelectTrigger>
           <SelectContent>

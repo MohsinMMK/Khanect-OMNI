@@ -404,14 +404,14 @@ export function InpatientOverviewCard({ data }: InpatientOverviewCardProps) {
 
   return (
     <>
-      <Card className="h-full gap-0 overflow-hidden border border-primary/20 bg-primary/10 p-2 text-card-foreground shadow-none">
+      <Card className="h-full gap-0 overflow-hidden border border-border bg-secondary p-2 text-card-foreground shadow-none">
         <CardHeader className="flex shrink-0 flex-col gap-2 px-3 pb-2 pt-1 sm:flex-row sm:items-start sm:justify-between">
           <div className="gap-y-1.5">
             <CardTitle className="text-lg font-semibold">Inpatient Trend</CardTitle>
           </div>
           <div className="flex flex-wrap items-center gap-2">
             <Select value={sortBy} onValueChange={(v) => setSortBy(v as SortOption)}>
-              <SelectTrigger className="h-8 w-auto gap-1 rounded-full border-primary/30 bg-primary/5 px-3 text-xs font-medium text-primary">
+              <SelectTrigger className="h-8 w-auto gap-1 rounded-full border-border bg-card px-3 text-xs font-medium text-foreground">
                 <SelectValue placeholder="Sort" />
               </SelectTrigger>
               <SelectContent>
@@ -422,7 +422,7 @@ export function InpatientOverviewCard({ data }: InpatientOverviewCardProps) {
               </SelectContent>
             </Select>
             <Select value={source} onValueChange={(v) => setSource(v as SourceOption)}>
-              <SelectTrigger className="h-8 w-auto gap-1 rounded-full border-primary/30 bg-primary/5 px-3 text-xs font-medium text-primary">
+              <SelectTrigger className="h-8 w-auto gap-1 rounded-full border-border bg-card px-3 text-xs font-medium text-foreground">
                 <SelectValue placeholder="Source" />
               </SelectTrigger>
               <SelectContent>
