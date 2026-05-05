@@ -74,7 +74,8 @@ export function useDashboardLayout({
   const queryClient = useQueryClient();
 
   const query = useQuery({
-    queryKey: dashboardLayoutKeys.detail(userId),
+    // Include version in queryKey so layout changes invalidate old cache
+    queryKey: [...dashboardLayoutKeys.detail(userId), DEFAULT_LAYOUT.version],
     queryFn: async () => {
       const result = await runtime.dashboardLayout.get();
       // Reset to default if layout version changed (e.g., column count update)
