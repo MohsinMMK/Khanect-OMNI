@@ -1,4 +1,4 @@
-import { View, TouchableOpacity, Text } from 'react-native';
+import { View, Text, TouchableOpacity } from 'react-native';
 import { usePathname, useRouter } from 'expo-router';
 import {
   House,
@@ -10,6 +10,7 @@ import {
 } from 'phosphor-react-native';
 import { colors } from '../../constants/colors';
 import { cn } from '../../lib/utils';
+import { useHaptics } from '../../hooks/useHaptics';
 
 const TABS = [
   { name: 'index', href: '/', label: 'Home', icon: House },
@@ -22,11 +23,17 @@ const TABS = [
 export function FloatingDock() {
   const pathname = usePathname();
   const router = useRouter();
+  const haptics = useHaptics();
 
   const activeTab = TABS.find((t) => {
     if (t.href === '/') return pathname === '/' || pathname === '/index';
     return pathname.startsWith(t.href);
   })?.name ?? 'index';
+
+  const handleTabPress = (href: string) => {
+    haptics.light();
+    router.replace(href);
+  };
 
   return (
     <View className="absolute bottom-6 left-0 right-0 px-5 flex-row items-center justify-between"
@@ -41,13 +48,16 @@ export function FloatingDock() {
             <TouchableOpacity
               key={tab.name}
               activeOpacity={0.8}
-              onPress={() => router.replace(tab.href)}
+              onPress={() => handleTabPress(tab.href)}
               className={cn(
                 'flex-row items-center justify-center h-10',
                 isActive
                   ? 'bg-primary dark:bg-primary-dark rounded-pill px-4'
                   : 'px-3'
               )}
+              accessibilityRole="tab"
+              accessibilityLabel={tab.label}
+              accessibilityState={{ selected: isActive }}
             >
               <Icon
                 size={22}
@@ -56,6 +66,7 @@ export function FloatingDock() {
               />
               {isActive && (
                 <Text className="text-primary-foreground dark:text-primary-dark-foreground font-inter font-semibold text-label-sm ml-2"
+                  maxFontSizeMultiplier={1.2}
                 >
                   {tab.label}
                 </Text>
@@ -68,8 +79,10 @@ export function FloatingDock() {
       {/* Search pill */}
       <TouchableOpacity
         activeOpacity={0.8}
-        onPress={() => router.push('/find-doctor')}
+        onPress={() => { haptics.light(); router.push('/find-doctor'); }}
         className="w-12 h-12 bg-surface dark:bg-surface-dark rounded-pill items-center justify-center shadow-lg border border-border dark:border-border-dark ml-3"
+        accessibilityRole="button"
+        accessibilityLabel="Search doctors"
       >
         <MagnifyingGlass size={20} color={colors.icon} />
       </TouchableOpacity>

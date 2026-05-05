@@ -5,3 +5,5 @@ export { Chip } from './Chip';
 export { Stat } from './Stat';
 export { SpecialtyTile } from './SpecialtyTile';
 export { FloatingDock } from './FloatingDock';
+export { Avatar } from './Avatar';
+export { SwipeableRow } from './SwipeableRow';

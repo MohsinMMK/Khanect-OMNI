@@ -5,6 +5,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useCallback } from 'react';
 import { QueryProvider } from '../components/providers/QueryProvider';
+import { ToastProvider } from '../components/feedback/Toast';
 import { useAuthStore } from '../stores/authStore';
 import { ActivityIndicator, Platform, View } from 'react-native';
 import * as Linking from 'expo-linking';
@@ -218,8 +219,9 @@ export default function RootLayout() {
   return (
     <QueryProvider>
       <SafeAreaProvider>
-        <StatusBar style="auto" />
-        <VoiceProviderWrapper>
+        <ToastProvider>
+          <StatusBar style="auto" />
+          <VoiceProviderWrapper>
           <Stack screenOptions={{ headerShown: false }}>
             {/* Tab shell — default stack push transition */}
             <Stack.Screen name="(tabs)" />
@@ -261,6 +263,7 @@ export default function RootLayout() {
 
           </Stack>
         </VoiceProviderWrapper>
+        </ToastProvider>
       </SafeAreaProvider>
     </QueryProvider>
   );

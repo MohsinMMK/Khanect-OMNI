@@ -1,28 +1,67 @@
 import { colors } from '../constants/colors';
 import { View, Text, TextInput, TouchableOpacity, KeyboardAvoidingView, Platform, ScrollView } from 'react-native';
 import { useRouter } from 'expo-router';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { supabase } from '../lib/supabase';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Envelope, Lock } from 'phosphor-react-native';
+import { Envelope, Lock, Fingerprint } from 'phosphor-react-native';
+import { FadeIn } from '../components/animations';
+import { useBiometricAuth } from '../hooks/useBiometricAuth';
+import { useHaptics } from '../hooks/useHaptics';
+import { useToast } from '../components/feedback/Toast';
 
 export default function LoginScreen() {
   const router = useRouter();
+  const { showToast } = useToast();
+  const haptics = useHaptics();
+  const { isAvailable, checkAvailability, authenticate } = useBiometricAuth();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
 
+  useEffect(() => {
+    void checkAvailability();
+  }, [checkAvailability]);
+
   const handleLogin = async () => {
-    if (!email || !password) { setError('Please fill in all fields'); return; }
+    if (!email || !password) {
+      setError('Please fill in all fields');
+      haptics.error();
+      return;
+    }
     setIsLoading(true);
     setError(null);
     try {
       const { error: authError } = await supabase.auth.signInWithPassword({ email, password });
-      if (authError) setError(authError.message);
-      else router.replace('/');
-    } catch { setError('An unexpected error occurred'); }
-    finally { setIsLoading(false); }
+      if (authError) {
+        setError(authError.message);
+        haptics.error();
+        showToast(authError.message, 'error');
+      } else {
+        haptics.success();
+        showToast('Welcome back!', 'success');
+        router.replace('/');
+      }
+    } catch {
+      setError('An unexpected error occurred');
+      haptics.error();
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const handleBiometricLogin = async () => {
+    const result = await authenticate('Log in with biometrics');
+    if (result.success) {
+      haptics.success();
+      showToast('Authenticated with biometrics', 'success');
+      // In production, you would verify the biometric against stored credentials
+      // For demo, we just show success
+    } else {
+      haptics.error();
+      showToast(result.error ?? 'Biometric authentication failed', 'error');
+    }
   };
 
   return (
@@ -30,70 +69,133 @@ export default function LoginScreen() {
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} className="flex-1">
         <ScrollView contentContainerStyle={{ flexGrow: 1 }} className="px-screen-padding">
           <View className="flex-1 justify-center py-12">
-            <Text className="text-headline-lg text-text dark:text-dark-text font-inter mb-2">
-              Welcome back
-            </Text>
-            <Text className="text-body-md text-text-muted dark:text-dark-text-muted font-inter mb-8">
-              Sign in to your healthcare account
-            </Text>
+            <FadeIn delay={0}>
+              <Text className="text-headline-lg text-text dark:text-dark-text font-inter mb-2"
+                maxFontSizeMultiplier={1.3}
+              >
+                Welcome back
+              </Text>
+              <Text className="text-body-md text-text-muted dark:text-dark-text-muted font-inter mb-8"
+                maxFontSizeMultiplier={1.3}
+              >
+                Sign in to your healthcare account
+              </Text>
+            </FadeIn>
 
             {error && (
-              <View className="bg-error-soft dark:bg-error-dark-soft border border-error-soft rounded-lg p-4 mb-6">
-                <Text className="text-error text-body-sm font-inter">{error}</Text>
-              </View>
+              <FadeIn delay={0}>
+                <View className="bg-error-soft dark:bg-error-dark-soft border border-error-soft rounded-lg p-4 mb-6"
+                  accessibilityRole="alert"
+                  accessibilityLabel={error}
+                >
+                  <Text className="text-error text-body-sm font-inter">{error}</Text>
+                </View>
+              </FadeIn>
             )}
 
-            <View className="gap-4 mb-6">
-              <View>
-                <Text className="text-label-sm text-text dark:text-dark-text font-inter mb-2">Email</Text>
-                <View className="flex-row items-center bg-input dark:bg-dark-input rounded-md border border-border dark:border-border-dark px-4 h-field-height">
-                  <View className="mr-3"><Envelope size={20} color={colors.iconMuted} /></View>
-                  <TextInput
-                    className="flex-1 text-text dark:text-dark-text text-body-md font-inter"
-                    placeholder="Enter your email"
-                    placeholderTextColor={colors.textSubtle}
-                    value={email}
-                    onChangeText={setEmail}
-                    keyboardType="email-address"
-                    autoCapitalize="none"
-                  />
+            <FadeIn delay={80}>
+              <View className="gap-4 mb-6">
+                <View>
+                  <Text className="text-label-sm text-text dark:text-dark-text font-inter mb-2"
+                    maxFontSizeMultiplier={1.2}
+                  >
+                    Email
+                  </Text>
+                  <View className="flex-row items-center bg-input dark:bg-dark-input rounded-md border border-border dark:border-border-dark px-4 h-field-height"
+                    accessibilityLabel="Email input"
+                  >
+                    <View className="mr-3"><Envelope size={20} color={colors.iconMuted} /></View>
+                    <TextInput
+                      className="flex-1 text-text dark:text-dark-text text-body-md font-inter"
+                      placeholder="Enter your email"
+                      placeholderTextColor={colors.textSubtle}
+                      value={email}
+                      onChangeText={setEmail}
+                      keyboardType="email-address"
+                      autoCapitalize="none"
+                      accessibilityLabel="Email address"
+                      accessibilityHint="Enter your registered email address"
+                      maxFontSizeMultiplier={1.3}
+                    />
+                  </View>
+                </View>
+                <View>
+                  <Text className="text-label-sm text-text dark:text-dark-text font-inter mb-2"
+                    maxFontSizeMultiplier={1.2}
+                  >
+                    Password
+                  </Text>
+                  <View className="flex-row items-center bg-input dark:bg-dark-input rounded-md border border-border dark:border-border-dark px-4 h-field-height"
+                    accessibilityLabel="Password input"
+                  >
+                    <View className="mr-3"><Lock size={20} color={colors.iconMuted} /></View>
+                    <TextInput
+                      className="flex-1 text-text dark:text-dark-text text-body-md font-inter"
+                      placeholder="Enter your password"
+                      placeholderTextColor={colors.textSubtle}
+                      value={password}
+                      onChangeText={setPassword}
+                      secureTextEntry
+                      accessibilityLabel="Password"
+                      accessibilityHint="Enter your password"
+                      maxFontSizeMultiplier={1.3}
+                    />
+                  </View>
                 </View>
               </View>
-              <View>
-                <Text className="text-label-sm text-text dark:text-dark-text font-inter mb-2">Password</Text>
-                <View className="flex-row items-center bg-input dark:bg-dark-input rounded-md border border-border dark:border-border-dark px-4 h-field-height">
-                  <View className="mr-3"><Lock size={20} color={colors.iconMuted} /></View>
-                  <TextInput
-                    className="flex-1 text-text dark:text-dark-text text-body-md font-inter"
-                    placeholder="Enter your password"
-                    placeholderTextColor={colors.textSubtle}
-                    value={password}
-                    onChangeText={setPassword}
-                    secureTextEntry
-                  />
-                </View>
-              </View>
-            </View>
+            </FadeIn>
 
-            <TouchableOpacity
-              className={`h-button-height rounded-pill items-center justify-center ${isLoading ? 'bg-primary/50' : 'bg-primary dark:bg-primary-dark'}`}
-              onPress={handleLogin}
-              disabled={isLoading}
-              activeOpacity={0.8}
-            >
-              <Text className="text-primary-foreground dark:text-primary-dark-foreground font-inter font-semibold text-label-md">
-                {isLoading ? 'Signing in...' : 'Sign In'}
-              </Text>
-            </TouchableOpacity>
-
-            <View className="flex-row justify-center mt-8">
-              <Text className="text-body-md text-text-muted dark:text-dark-text-muted font-inter">
-                Don't have an account?{' '}
-              </Text>
-              <TouchableOpacity onPress={() => router.push('/signup')}>
-                <Text className="text-label-sm text-text dark:text-dark-text font-inter">Sign Up</Text>
+            <FadeIn delay={160}>
+              <TouchableOpacity
+                className={`h-button-height rounded-pill items-center justify-center ${isLoading ? 'bg-primary/50' : 'bg-primary dark:bg-primary-dark'}`}
+                onPress={handleLogin}
+                disabled={isLoading}
+                activeOpacity={0.8}
+                accessibilityRole="button"
+                accessibilityLabel="Sign in"
+                accessibilityHint="Sign in to your account"
+              >
+                <Text className="text-primary-foreground dark:text-primary-dark-foreground font-inter font-semibold text-label-md"
+                  maxFontSizeMultiplier={1.2}
+                >
+                  {isLoading ? 'Signing in...' : 'Sign In'}
+                </Text>
               </TouchableOpacity>
-            </View>
+            </FadeIn>
+
+            {isAvailable && (
+              <FadeIn delay={200}>
+                <TouchableOpacity
+                  className="mt-4 h-button-height rounded-pill items-center justify-center border-2 border-border dark:border-border-dark flex-row gap-2"
+                  onPress={handleBiometricLogin}
+                  activeOpacity={0.8}
+                  accessibilityRole="button"
+                  accessibilityLabel="Sign in with biometrics"
+                >
+                  <Fingerprint size={20} color={colors.text} />
+                  <Text className="text-text dark:text-dark-text font-inter font-semibold text-label-md"
+                    maxFontSizeMultiplier={1.2}
+                  >
+                    Sign in with Biometrics
+                  </Text>
+                </TouchableOpacity>
+              </FadeIn>
+            )}
+
+            <FadeIn delay={240}>
+              <View className="flex-row justify-center mt-8">
+                <Text className="text-body-md text-text-muted dark:text-dark-text-muted font-inter"
+                  maxFontSizeMultiplier={1.3}
+                >
+                  Don't have an account?{' '}
+                </Text>
+                <TouchableOpacity onPress={() => router.push('/signup')}>
+                  <Text className="text-label-sm text-text dark:text-dark-text font-inter"
+                    maxFontSizeMultiplier={1.3}
+                  >Sign Up</Text>
+                </TouchableOpacity>
+              </View>
+            </FadeIn>
           </View>
         </ScrollView>
       </KeyboardAvoidingView>
