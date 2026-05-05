@@ -57,6 +57,38 @@ pi   # starts in this repo, auto-loads .mcp.json
 
 ---
 
+## Agent Capabilities & Limits
+
+**What I am:** The AI agent running inside Pi v0.73.0. I have tool access, skill loading, and web research, but no persistent memory across sessions.
+
+### What I Can Do
+| Capability | Tool / Method |
+|------------|---------------|
+| Read files & images | `read` |
+| Execute shell commands | `bash` |
+| Edit files precisely | `edit` (string replacement) |
+| Create/overwrite files | `write` |
+| Web research | `web_search`, `fetch_content`, `code_search` |
+| Spawn subagents | `Agent`, `dispatch_agent` |
+| Iterative loops | `ralph_start`, `ralph_done` |
+| Batch orchestration | `orch_start`, `orch_status`, `orch_pause`, etc. |
+| MCP server calls | `mcp({ tool, args })` |
+| Steer running agents | `send_agent_message`, `broadcast_message` |
+| Load skills on demand | `/skill:name` |
+
+### What I Cannot Do
+| Limitation | Why |
+|------------|-----|
+| No persistent memory across sessions | Each `pi` invocation is fresh |
+| No autonomous background execution | I stop when the terminal closes |
+| No direct IDE/LSP integration | File-based only, no inline editor |
+| No live web browsing | `web_search` gives synthesized answers only |
+| No image generation | Read-only for images |
+| No mobile device control | Can write code, not run on physical devices |
+| No production deployments | Can write scripts, but cannot `kubectl apply` without explicit user command |
+| Finite token budget | Early turns compact automatically |
+---
+
 ## Architecture
 
 ```text
