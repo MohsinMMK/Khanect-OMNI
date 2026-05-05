@@ -4,7 +4,7 @@ import type { DashboardLayoutValue, DataLayerRuntime } from "@khanect/data-layer
 import { dashboardLayoutKeys } from "@khanect/data-layer";
 
 export const DEFAULT_LAYOUT: DashboardLayoutValue = {
-  version: 3,
+  version: 4,
   layouts: {
     lg: [
       // Row 1: four 1×1 stat cards across all columns
@@ -25,8 +25,8 @@ export const DEFAULT_LAYOUT: DashboardLayoutValue = {
       // Cols 2-3 (x=1..2): average wait time spans rows 4-5
       { i: "average-wait-time", x: 1, y: 3, w: 2, h: 2 },
 
-      // Col 4 (x=3): department revenue at row 5
-      { i: "department-revenue", x: 3, y: 4, w: 1, h: 1 },
+      // Col 4 (x=3): department revenue spans rows 4-5
+      { i: "department-revenue", x: 3, y: 3, w: 1, h: 2 },
     ],
     md: [
       { i: "patient-count", x: 0, y: 0, w: 1, h: 1 },
