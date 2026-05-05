@@ -120,12 +120,12 @@ function timeAgo(dateStr: string): string {
 
 export function RecentActivityWidget() {
   return (
-    <Card className="h-full overflow-hidden border border-border bg-card text-card-foreground shadow-none">
-      <CardHeader className="pb-2 flex flex-row items-center justify-between">
+    <Card className="h-full gap-0 overflow-hidden border border-border bg-card p-0 text-card-foreground shadow-none">
+      <CardHeader className="flex px-4 pt-4 pb-2 flex-row items-center justify-between">
         <CardTitle className="text-base font-semibold">Recent Activity</CardTitle>
         <Clock className="size-4 text-muted-foreground" />
       </CardHeader>
-      <CardContent className="flex min-h-0 flex-1 flex-col pt-0">
+      <CardContent className="flex min-h-0 flex-1 flex-col px-4 pb-4 pt-0">
         <div className="flex-1 gap-y-2 overflow-y-auto py-1">
           {mockActivities.map((activity) => {
             const config = typeConfig[activity.type];

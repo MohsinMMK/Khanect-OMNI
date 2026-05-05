@@ -404,8 +404,8 @@ export function InpatientOverviewCard({ data }: InpatientOverviewCardProps) {
 
   return (
     <>
-      <Card className="h-full overflow-hidden border border-border bg-card text-card-foreground shadow-none">
-        <CardHeader className="shrink-0 flex flex-col gap-2.5 pb-4 sm:flex-row sm:items-start sm:justify-between">
+      <Card className="h-full gap-0 overflow-hidden border border-border bg-card p-0 text-card-foreground shadow-none">
+        <CardHeader className="flex shrink-0 px-4 pt-4 flex-col gap-2.5 pb-4 sm:flex-row sm:items-start sm:justify-between">
           <div className="gap-y-1.5">
             <CardTitle className="text-lg font-semibold">Inpatient Trend</CardTitle>
           </div>
@@ -434,7 +434,7 @@ export function InpatientOverviewCard({ data }: InpatientOverviewCardProps) {
             </Select>
           </div>
         </CardHeader>
-        <CardContent className="flex h-full min-h-0 flex-col pt-0">
+        <CardContent className="flex h-full min-h-0 flex-col px-4 pb-4 pt-0">
           <div className="min-h-0 flex-1">
             <ResponsiveContainer width="100%" height="100%" minWidth={240} minHeight={0}>
               <BarChart
