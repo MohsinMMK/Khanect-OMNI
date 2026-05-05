@@ -50,10 +50,18 @@ pi   # starts in this repo, auto-loads .mcp.json
 
 > **Tip:** Use `/skill:using-superpowers` or type `find-skills` to discover skills dynamically.
 
-### Pi Extensions
+### Pi Extensions Installed
 | Extension | Purpose |
 |-----------|---------|
-| `pi-subagents` | Delegate tasks to subagents with chains, parallel execution, and TUI clarification. Commands: `/run`, `/chain`, `/parallel`, `/agents` |
+| `taskplane` | Batch task orchestration with parallel agent lanes, wave-based execution, and merge agents |
+| `pi-gsd` | GSD (Get Shit Done) workflow engine — plan, execute, verify, ship |
+| `pi-messenger-swarm` | Multi-agent messaging swarm for coordinated parallel execution |
+| `pi-mcp-adapter` | MCP server integration gateway for Pi |
+| `pi-web-access` | Web browsing, search, and content extraction tools |
+| `pi-subagents` | Delegate tasks to subagents with chains, parallel execution, and TUI clarification |
+| `@tintinweb/pi-subagents` | Additional subagent patterns and orchestration |
+| `pi-ralph-wiggum` | Iterative development loops with pacing and checkpoints |
+| `pi-superpowers` | Skills library: TDD, debugging, parallel agents, code review, verification, git worktrees |
 
 - **Session branching:** `/branch` — fork a conversation thread
 - **Compaction:** `/compact` — summarize context at token limits
