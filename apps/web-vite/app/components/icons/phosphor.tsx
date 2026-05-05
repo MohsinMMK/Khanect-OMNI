@@ -95,6 +95,7 @@ import {
   Robot as RobotIcon,
   Scroll as ScrollIcon,
   Shield as ShieldIcon,
+  ShoppingCart as ShoppingCartIcon,
   ShieldCheck as ShieldCheckIcon,
   SignIn as SignInIcon,
   SignOut as SignOutIcon,
@@ -239,6 +240,7 @@ export const Robot = createIcon(RobotIcon);
 export const ScrollText = createIcon(ScrollIcon);
 export const Shield = createIcon(ShieldIcon);
 export const ShieldCheck = createIcon(ShieldCheckIcon);
+export const ShoppingCart = createIcon(ShoppingCartIcon);
 export const SignIn = createIcon(SignInIcon);
 export const SignOut = createIcon(SignOutIcon);
 export const Smartphone = createIcon(SmartphoneIcon);

@@ -7,4 +7,5 @@ export * from "./AlertsFeedWidget";
 export * from "./RecentActivityWidget";
 export * from "./PatientVitalsWidget";
 export * from "./MedicationHistoryWidget";
+export * from "./InventoryAlertWidget";
 export * from "./LabResultsWidget";
