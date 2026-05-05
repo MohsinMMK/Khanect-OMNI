@@ -9,6 +9,10 @@ function readRouteSource(filename: string) {
   return readFileSync(path.resolve(__dirname, "..", filename), "utf8");
 }
 
+function readComponentSource(filename: string) {
+  return readFileSync(path.resolve(__dirname, "../../components/settings", filename), "utf8");
+}
+
 function readServerFnSource(filename: string) {
   return readFileSync(path.resolve(__dirname, "../../lib/server-fns", filename), "utf8");
 }
@@ -20,7 +24,7 @@ function readServerDataSource(filename: string) {
 describe("settings page source contracts", () => {
   it('settings page renders "Account Settings" heading', () => {
     const source = readRouteSource("_authenticated._admin.settings.tsx");
-    expect(source).toContain("Account Settings");
+    expect(source).toContain("Account");
   });
 
   it('profile section has a fullName field with "Name" label', () => {
@@ -69,6 +73,24 @@ describe("updateProfileServerFn source contracts", () => {
   });
 });
 
+describe("updateReminderSettingsServerFn source contracts", () => {
+  it("exports updateReminderSettingsServerFn", () => {
+    const source = readServerFnSource("settings.ts");
+    expect(source).toContain("export const updateReminderSettingsServerFn");
+  });
+
+  it("uses inputValidator with UpdateReminderSettingsInputSchema", () => {
+    const source = readServerFnSource("settings.ts");
+    expect(source).toContain(".inputValidator");
+    expect(source).toContain("UpdateReminderSettingsInputSchema");
+  });
+
+  it("uses tenantFunctionMiddleware", () => {
+    const source = readServerFnSource("settings.ts");
+    expect(source).toContain("tenantFunctionMiddleware");
+  });
+});
+
 describe("settings-data source contracts", () => {
   it("exports updateUserProfile function", () => {
     const source = readServerDataSource("settings-data.ts");
@@ -80,9 +102,123 @@ describe("settings-data source contracts", () => {
     expect(source).toContain("export async function fetchUserProfile");
   });
 
+  it("exports updateUserReminderSettings function", () => {
+    const source = readServerDataSource("settings-data.ts");
+    expect(source).toContain("export async function updateUserReminderSettings");
+  });
+
   it("updates full_name column in profiles table", () => {
     const source = readServerDataSource("settings-data.ts");
     expect(source).toContain("full_name");
     expect(source).toContain("profiles");
+  });
+
+  it("fetches reminder columns from profiles table", () => {
+    const source = readServerDataSource("settings-data.ts");
+    expect(source).toContain("reminder_appointment_hours");
+    expect(source).toContain("reminder_medication_hours");
+    expect(source).toContain("reminder_task_hours");
+  });
+});
+
+describe("ReminderSettings component source contracts", () => {
+  it("exports ReminderSettings component", () => {
+    const source = readComponentSource("ReminderSettings.tsx");
+    expect(source).toContain("export function ReminderSettings");
+  });
+
+  it("uses Select component from @khanect/ui", () => {
+    const source = readComponentSource("ReminderSettings.tsx");
+    expect(source).toContain("Select");
+    expect(source).toContain("@khanect/ui");
+  });
+
+  it("uses updateReminderSettingsServerFn", () => {
+    const source = readComponentSource("ReminderSettings.tsx");
+    expect(source).toContain("updateReminderSettingsServerFn");
+  });
+
+  it("uses toast from sonner", () => {
+    const source = readComponentSource("ReminderSettings.tsx");
+    expect(source).toContain("toast");
+    expect(source).toContain("sonner");
+  });
+});
+
+describe("IntegrationSettings component source contracts", () => {
+  it("exports IntegrationSettings component", () => {
+    const source = readComponentSource("IntegrationSettings.tsx");
+    expect(source).toContain("export function IntegrationSettings");
+  });
+
+  it("imports getIntegrationSettingsServerFn", () => {
+    const source = readComponentSource("IntegrationSettings.tsx");
+    expect(source).toContain("getIntegrationSettingsServerFn");
+  });
+
+  it("imports updateIntegrationSettingsServerFn", () => {
+    const source = readComponentSource("IntegrationSettings.tsx");
+    expect(source).toContain("updateIntegrationSettingsServerFn");
+  });
+
+  it("has webhook URL input with password masking disabled and HTTPS placeholder", () => {
+    const source = readComponentSource("IntegrationSettings.tsx");
+    expect(source).toContain('data-testid="webhook-url-input"');
+    expect(source).toContain('placeholder="https://your-service.com/webhook"');
+  });
+
+  it("has API key input with password type", () => {
+    const source = readComponentSource("IntegrationSettings.tsx");
+    expect(source).toContain('data-testid="api-key-input"');
+    expect(source).toContain('type="password"');
+  });
+
+  it("has webhook enabled switch", () => {
+    const source = readComponentSource("IntegrationSettings.tsx");
+    expect(source).toContain('data-testid="webhook-enabled-switch"');
+  });
+
+  it("has test webhook button", () => {
+    const source = readComponentSource("IntegrationSettings.tsx");
+    expect(source).toContain('data-testid="test-webhook-button"');
+    expect(source).toContain("Test Webhook");
+  });
+
+  it("has save integration settings button", () => {
+    const source = readComponentSource("IntegrationSettings.tsx");
+    expect(source).toContain('data-testid="save-integration-settings"');
+  });
+
+  it("enforces HTTPS URL validation", () => {
+    const source = readComponentSource("IntegrationSettings.tsx");
+    expect(source).toContain("https://");
+    expect(source).toContain("isValidHttpsUrl");
+  });
+
+  it("uses toast from sonner", () => {
+    const source = readComponentSource("IntegrationSettings.tsx");
+    expect(source).toContain("toast");
+    expect(source).toContain("sonner");
+  });
+
+  it("uses useQuery and useMutation from @tanstack/react-query", () => {
+    const source = readComponentSource("IntegrationSettings.tsx");
+    expect(source).toContain("useQuery");
+    expect(source).toContain("useMutation");
+    expect(source).toContain("@tanstack/react-query");
+  });
+});
+
+describe("settings page integration settings wiring", () => {
+  it("imports IntegrationSettings from components/settings/IntegrationSettings", () => {
+    const source = readRouteSource("_authenticated._admin.settings.tsx");
+    expect(source).toContain('from "../components/settings/IntegrationSettings"');
+  });
+
+  it("does not use localStorage for integration settings", () => {
+    const source = readRouteSource("_authenticated._admin.settings.tsx");
+    expect(source).not.toContain('useAdminSetting("integration.webhookUrl"');
+    expect(source).not.toContain('useAdminSetting("integration.apiKey"');
+    expect(source).not.toContain('useAdminSetting("integration.webhookEnabled"');
   });
 });

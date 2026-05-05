@@ -11,22 +11,28 @@
 | Phase | Name | Status | Tasks Done | Tasks Total |
 |-------|------|--------|------------|-------------|
 | 00 | Setup | ✅ Complete | — | — |
-| 01 | Shell & Navigation | 🔄 Executing | 2 | 5 |
-| 02 | Settings Hardening | 📋 Planned | 0 | 5 |
+| 01 | Shell & Navigation | ✅ Complete | 5 | 5 |
+| 02 | Settings Hardening | 🔄 Executing | 0 | 5 |
 | 03 | Patient Management | 📋 Planned | 0 | 5 |
 | 04 | Clinical & Operations | 📋 Planned | 0 | 5 |
 | 05 | Billing & Compliance | 📋 Planned | 0 | 5 |
 | 06 | AI & Engagement | 📋 Planned | 0 | 5 |
 
-**Total: 2/30 features complete**
+**Total: 5/30 features complete**
 
 ---
 
 ## Phase 01 Progress
 
-- **Wave 1 (COMPLETE):** WF-001 ✅ + WF-003 ✅ merged
-- **Wave 2 (EXECUTING):** WF-002 (Notification Center) 🔄 + WF-005 (AI Panel) 🔄
-- **Wave 3 (PENDING):** WF-004 (Shortcuts Overlay)
+- **Wave 1 (COMPLETE):** WF-001 ✅ + WF-003 ✅
+- **Wave 2 (COMPLETE):** WF-002 ✅ + WF-005 ✅
+- **Wave 3 (COMPLETE):** WF-004 ✅
+
+**Phase 01: ALL 5 FEATURES COMPLETE**
+
+## Phase 02 Progress
+- **Wave 1 (EXECUTING):** WS-001 🔄 + WS-002 🔄 + WS-003 🔄 + WS-004 🔄
+- **Wave 2 (QUEUED):** WS-005 (Avatar upload)
 
 ### Merge Details
 ```
