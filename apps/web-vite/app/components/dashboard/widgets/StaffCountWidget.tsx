@@ -1,13 +1,9 @@
 import { useQuery } from "@tanstack/react-query";
 import { statisticsOverviewQueryOptions } from "@khanect/data-layer";
-import { Card, CardContent, CardHeader, CardTitle } from "@khanect/ui";
-import { UsersThree } from "@/components/icons/phosphor";
 import { createWebRuntime } from "../../../lib/data-layer/runtime";
+import { KpiMetricCard } from "./KpiMetricCard";
 
 const webRuntime = createWebRuntime();
-
-const cardClassName =
-  "h-full border border-border bg-card text-card-foreground shadow-none";
 
 export function StaffCountWidget() {
   const { data: stats } = useQuery({
@@ -15,15 +11,16 @@ export function StaffCountWidget() {
     enabled: typeof window !== "undefined",
   });
 
+  const count = stats?.staffCount ?? 0;
+
   return (
-    <Card className={cardClassName}>
-      <CardHeader className="pb-1.5 flex flex-row items-center justify-between">
-        <CardTitle className="text-sm font-medium">Total Staff</CardTitle>
-        <UsersThree className="size-4 text-muted-foreground" />
-      </CardHeader>
-      <CardContent className="pt-0">
-        <p className="text-2xl font-bold">{stats?.staffCount ?? 0}</p>
-      </CardContent>
-    </Card>
+    <KpiMetricCard
+      title="Total Staff"
+      value={count.toLocaleString("en-IN")}
+      trend="8.2%"
+      trendTone="positive"
+      chart="area"
+      series={[42, 41, 43, 40, 46, 48, 56, 52, 49, 51, 58, 62]}
+    />
   );
 }

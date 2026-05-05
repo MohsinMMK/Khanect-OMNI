@@ -1,8 +1,4 @@
-import { Card, CardContent, CardHeader, CardTitle } from "@khanect/ui";
-import { Bed } from "@/components/icons/phosphor";
-
-const cardClassName =
-  "h-full border border-border bg-card text-card-foreground shadow-none";
+import { KpiMetricCard } from "./KpiMetricCard";
 
 export interface BedAvailabilityWidgetProps {
   occupied?: number;
@@ -16,30 +12,16 @@ export function BedAvailabilityWidget({
   total = 0,
 }: BedAvailabilityWidgetProps) {
   const occupancyRate = total > 0 ? Math.round((occupied / total) * 100) : 0;
+  const availabilityRate = total > 0 ? Math.round((available / total) * 100) : 0;
 
   return (
-    <Card className={cardClassName}>
-      <CardHeader className="pb-1.5 flex flex-row items-center justify-between">
-        <CardTitle className="text-sm font-medium">Bed Availability</CardTitle>
-        <Bed className="size-4 text-muted-foreground" />
-      </CardHeader>
-      <CardContent className="pt-0 gap-y-2">
-        <p className="text-2xl font-bold">
-          {available} <span className="text-sm font-normal text-muted-foreground">/ {total}</span>
-        </p>
-        <div className="gap-y-1">
-          <div className="flex items-center justify-between text-xs text-muted-foreground">
-            <span>{occupancyRate}% occupied</span>
-            <span>{occupied} beds</span>
-          </div>
-          <div className="h-2 w-full rounded-full bg-muted overflow-hidden">
-            <div
-              className="h-full rounded-full bg-primary transition-all duration-500"
-              style={{ width: `${occupancyRate}%` }}
-            />
-          </div>
-        </div>
-      </CardContent>
-    </Card>
+    <KpiMetricCard
+      title="Bed Availability"
+      value={`${available.toLocaleString("en-IN")} / ${total.toLocaleString("en-IN")}`}
+      trend={`${availabilityRate}%`}
+      trendTone={availabilityRate >= 20 ? "positive" : "negative"}
+      chart="gauge"
+      chartValue={occupancyRate}
+    />
   );
 }

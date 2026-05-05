@@ -1,13 +1,9 @@
 import { useQuery } from "@tanstack/react-query";
 import { statisticsOverviewQueryOptions } from "@khanect/data-layer";
-import { Card, CardContent, CardHeader, CardTitle } from "@khanect/ui";
-import { CalendarCheck } from "@/components/icons/phosphor";
 import { createWebRuntime } from "../../../lib/data-layer/runtime";
+import { KpiMetricCard } from "./KpiMetricCard";
 
 const webRuntime = createWebRuntime();
-
-const cardClassName =
-  "h-full border border-border bg-card text-card-foreground shadow-none";
 
 export function AppointmentsTodayWidget() {
   const { data: stats } = useQuery({
@@ -15,15 +11,16 @@ export function AppointmentsTodayWidget() {
     enabled: typeof window !== "undefined",
   });
 
+  const count = stats?.appointmentsTodayCount ?? 0;
+
   return (
-    <Card className={cardClassName}>
-      <CardHeader className="pb-1.5 flex flex-row items-center justify-between">
-        <CardTitle className="text-sm font-medium">Today&apos;s Appointments</CardTitle>
-        <CalendarCheck className="size-4 text-muted-foreground" />
-      </CardHeader>
-      <CardContent className="pt-0">
-        <p className="text-2xl font-bold">{stats?.appointmentsTodayCount ?? 0}</p>
-      </CardContent>
-    </Card>
+    <KpiMetricCard
+      title="Today's Appointments"
+      value={count.toLocaleString("en-IN")}
+      trend="5.4%"
+      trendTone="positive"
+      chart="grouped-bars"
+      series={[28, 34, 30, 38, 42, 36, 44, 50, 46, 58, 52, 62]}
+    />
   );
 }
