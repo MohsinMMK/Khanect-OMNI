@@ -40,7 +40,7 @@ export function DashboardGridItem({
       )}
     >
       {isEditing && (
-        <div className="absolute left-2 right-2 top-2 z-20 flex items-center justify-between gap-2 rounded-lg border border-border/60 bg-background/95 px-2 py-1 backdrop-blur-sm">
+        <div className="absolute left-2 right-2 top-2 z-20 flex items-center justify-between gap-2 rounded-lg border border-border bg-card px-2 py-1 shadow-none">
           <div className="flex min-w-0 items-center gap-2">
             <WidgetDragHandle title={title} disabled={false} />
             {lastUpdated && (

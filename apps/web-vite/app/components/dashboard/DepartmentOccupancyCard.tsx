@@ -95,7 +95,7 @@ export function DepartmentOccupancyCard({
   }, [departments, view]);
 
   return (
-    <Card className="h-full overflow-hidden border-transparent ring-0 bg-background/80  backdrop-blur-sm">
+    <Card className="h-full overflow-hidden border border-border bg-card text-card-foreground shadow-none">
       <CardHeader className="shrink-0 flex flex-row items-center justify-between pb-3">
         <CardTitle className="text-base font-semibold">Department Occupancy</CardTitle>
         <Select value={view} onValueChange={(v) => setView(v as ViewOption)}>
@@ -167,7 +167,7 @@ export function DepartmentOccupancyCard({
             {filteredDepartments.map((department) => (
               <div
                 key={department.name}
-                className="flex min-h-0 items-center rounded-2xl border border-dashed border-border/60 bg-muted/20 px-3 py-2 backdrop-blur-sm"
+                className="flex min-h-0 items-center rounded-lg border border-dashed border-border bg-muted/20 px-3 py-2"
               >
                 <div className="flex w-full items-start justify-between gap-3">
                   <div className="gap-y-0.5">

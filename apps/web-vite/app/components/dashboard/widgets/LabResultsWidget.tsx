@@ -92,7 +92,7 @@ const priorityConfig: Record<
 };
 
 const cardClassName =
-  "h-full overflow-hidden border-transparent ring-0 bg-background/80 backdrop-blur-sm";
+  "h-full overflow-hidden border border-border bg-card text-card-foreground shadow-none";
 
 export function LabResultsWidget() {
   return (

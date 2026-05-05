@@ -79,7 +79,7 @@ export function DepartmentRevenueCard({ data }: DepartmentRevenueCardProps) {
   }, [sorted]);
 
   return (
-    <Card className="h-full overflow-hidden border-transparent ring-0 bg-background/80 backdrop-blur-sm">
+    <Card className="h-full overflow-hidden border border-border bg-card text-card-foreground shadow-none">
       <CardHeader className="shrink-0 flex flex-row items-center justify-between pb-3">
         <CardTitle className="text-base font-semibold">Revenue by Dept.</CardTitle>
         <Select value={period} onValueChange={(v) => setPeriod(v as PeriodOption)}>

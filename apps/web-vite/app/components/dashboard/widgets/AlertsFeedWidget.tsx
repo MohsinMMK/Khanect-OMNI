@@ -36,7 +36,7 @@ export function AlertsFeedWidget() {
   const { data: alerts, isLoading } = useQuery(alertsListQueryOptions);
 
   return (
-    <Card className="h-full overflow-hidden border-transparent ring-0 bg-background/80  backdrop-blur-sm">
+    <Card className="h-full overflow-hidden border border-border bg-card text-card-foreground shadow-none">
       <CardHeader className="pb-2 flex flex-row items-center justify-between">
         <CardTitle className="text-base font-semibold">Active Alerts</CardTitle>
         <Bell className="size-4 text-muted-foreground" />

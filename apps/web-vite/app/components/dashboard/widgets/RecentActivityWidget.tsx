@@ -120,7 +120,7 @@ function timeAgo(dateStr: string): string {
 
 export function RecentActivityWidget() {
   return (
-    <Card className="h-full overflow-hidden border-transparent ring-0 bg-background/80 backdrop-blur-sm">
+    <Card className="h-full overflow-hidden border border-border bg-card text-card-foreground shadow-none">
       <CardHeader className="pb-2 flex flex-row items-center justify-between">
         <CardTitle className="text-base font-semibold">Recent Activity</CardTitle>
         <Clock className="size-4 text-muted-foreground" />

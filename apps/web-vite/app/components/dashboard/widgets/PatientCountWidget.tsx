@@ -9,7 +9,7 @@ import { useQueryClient } from "@tanstack/react-query";
 const webRuntime = createWebRuntime();
 
 const cardClassName =
-  "border-transparent ring-0 bg-background/80  backdrop-blur-sm h-full";
+  "h-full border border-border bg-card text-card-foreground shadow-none";
 
 export function PatientCountWidget() {
   const { data: stats } = useQuery({

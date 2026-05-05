@@ -127,8 +127,8 @@ function MetricCard({ label, value, unit, normal, icon, sparklineData }: MetricC
       className={cn(
         "flex flex-col gap-1.5 rounded-lg border p-2.5",
         normal
-          ? "bg-muted border-transparent"
-          : "bg-destructive/10 border-destructive/20"
+          ? "border-border bg-muted/40"
+          : "border-destructive/20 bg-destructive/10"
       )}
     >
       <div className="flex items-center justify-between">
@@ -154,7 +154,7 @@ function MetricCard({ label, value, unit, normal, icon, sparklineData }: MetricC
   );
 }
 
-const cardClassName = "border-transparent ring-0 bg-background/80 backdrop-blur-sm h-full";
+const cardClassName = "h-full border border-border bg-card text-card-foreground shadow-none";
 
 export function PatientVitalsWidget() {
   const [selectedIndex, setSelectedIndex] = useState(0);

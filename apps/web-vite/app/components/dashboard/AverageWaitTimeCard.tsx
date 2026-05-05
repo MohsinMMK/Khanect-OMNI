@@ -72,7 +72,7 @@ export function AverageWaitTimeCard({ data }: AverageWaitTimeCardProps) {
   const chartData = data[period];
 
   return (
-    <Card className="h-full overflow-hidden border-transparent ring-0 bg-background/80 backdrop-blur-sm">
+    <Card className="h-full overflow-hidden border border-border bg-card text-card-foreground shadow-none">
       <CardHeader className="shrink-0 flex flex-row items-center justify-between pb-3">
         <CardTitle className="text-base font-semibold">Avg. Wait Time</CardTitle>
         <Select value={period} onValueChange={(v) => setPeriod(v as TimePeriod)}>
