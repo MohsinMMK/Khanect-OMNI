@@ -405,7 +405,7 @@ export function InpatientOverviewCard({ data }: InpatientOverviewCardProps) {
   return (
     <>
       <Card className="h-full gap-0 overflow-hidden border border-border bg-secondary p-1.5 text-card-foreground shadow-none">
-        <CardHeader className="flex shrink-0 flex-col gap-2 px-3 pb-2 pt-1 sm:flex-row sm:items-start sm:justify-between">
+        <CardHeader className="flex shrink-0 flex-col gap-2 pl-3 pr-10 pb-2 pt-1 sm:flex-row sm:items-start sm:justify-between">
           <div className="gap-y-1.5">
             <CardTitle className="text-lg font-semibold">Inpatient Trend</CardTitle>
           </div>

@@ -111,7 +111,7 @@ export function InventoryAlertWidget() {
 
   return (
     <Card className="h-full gap-0 overflow-hidden border border-border bg-secondary p-1.5 text-card-foreground shadow-none">
-      <CardHeader className="flex flex-row items-center justify-between px-3 pb-2 pt-1">
+      <CardHeader className="flex flex-row items-center justify-between pl-3 pr-10 pb-2 pt-1">
         <CardTitle className="text-base font-semibold">Inventory Alerts</CardTitle>
         <Package className="size-4 text-muted-foreground" />
       </CardHeader>

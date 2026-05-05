@@ -163,7 +163,7 @@ export function PatientVitalsWidget() {
 
   return (
     <Card className={cardClassName}>
-      <CardHeader className="flex flex-row items-center justify-between px-3 pb-2 pt-1">
+      <CardHeader className="flex flex-row items-center justify-between pl-3 pr-10 pb-2 pt-1">
         <CardTitle className="text-sm font-medium">Patient Vitals</CardTitle>
         <div className="relative">
           <button

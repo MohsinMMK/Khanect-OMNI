@@ -31,7 +31,7 @@ export function KpiMetricCard({
   return (
     <Card className="h-full gap-0 border border-border bg-secondary p-1.5 text-card-foreground shadow-none">
       <CardContent className="flex h-full flex-col gap-1.5 p-0">
-        <div className="flex items-start justify-between gap-3 px-3 pb-1 pt-1">
+        <div className="flex items-start justify-between gap-3 pl-3 pr-10 pb-1 pt-1">
           <h3 className="text-sm font-medium text-foreground">{title}</h3>
         </div>
 
