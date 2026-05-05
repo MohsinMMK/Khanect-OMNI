@@ -1,7 +1,7 @@
 # State: v0.7 — Feature Velocity Sprint
 
 **Milestone:** v0.7  
-**Status:** Code delivered, audit remediated, backend services pending  
+**Status:** Code delivered, audit remediated, backend services implemented  
 **Last Updated:** 2026-05-05
 
 ---
@@ -142,15 +142,15 @@ Commit `9f86787a4` applied the following fixes based on adversarial review:
 
 ---
 
-## Remaining Work (Backend Services)
+## Remaining Work
 
-The following require Go backend services + database tables + RLS to be fully production-ready:
-
-| Domain | What's Mocked | Needed |
-|--------|---------------|--------|
-| Compliance | Consent writes, report generation, anonymization jobs | `services/backend/compliance/` service |
-| Engagement | Health timeline, reminders CRUD, health education articles | `services/backend/engagement/` service |
-| Analytics | Bed occupancy, revenue leakage, voice escalation | `services/backend/analytics/` service or extend existing |
+| Item | Status |
+|------|--------|
+| Backend services | ✅ Implemented (engagement, compliance) |
+| Frontend wiring | ✅ Server functions proxy to Encore |
+| Mock UIs | ⚠️ AnonymizationManager, ConsentManager, RemindersManager still show mock data with "Backend pending" banners |
+| Component tests | ❌ HealthTimeline, VitalsTab, AIChatPanel still need tests |
+| Deploy + migrate | ⏳ Needs `encore db migrate` for engagement/compliance databases |
 
 ---
 
@@ -158,8 +158,8 @@ The following require Go backend services + database tables + RLS to be fully pr
 
 | Blocker | Impact | Resolution Path |
 |---------|--------|-----------------|
-| No backend services for compliance/engagement/analytics | Write operations fail at runtime | Schedule for v0.8 |
-| Missing component tests (HealthTimeline, VitalsTab, AIChatPanel) | Regression risk | Add tests before v0.8 starts |
+| Missing component tests | Regression risk | Add tests before v0.8 starts |
+| Deploy new services | Engagement/compliance DBs need migration | Run `encore db migrate` on deploy |
 
 ---
 
