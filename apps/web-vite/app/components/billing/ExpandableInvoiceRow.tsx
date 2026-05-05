@@ -18,7 +18,9 @@ import {
   Printer,
   Money,
   FileText,
+  FilePdf,
 } from "@/components/icons/phosphor";
+import { exportInvoiceToPdf } from "@/lib/billing/export-invoice";
 import { cn } from "@khanect/ui";
 
 export interface InvoiceItem {
@@ -55,6 +57,7 @@ interface ExpandableInvoiceRowProps {
   onToggle: () => void;
   onPaymentClick: (invoice: Invoice) => void;
   isNew?: boolean;
+  pdfButton?: React.ReactNode;
 }
 
 function formatAmount(paisa: number): string {
@@ -109,6 +112,7 @@ export function ExpandableInvoiceRow({
   onToggle,
   onPaymentClick,
   isNew,
+  pdfButton,
 }: ExpandableInvoiceRowProps) {
   const status = getPaymentStatus(invoice);
   const paidCount = invoice.amount_paid > 0 ? 1 : 0;
@@ -163,6 +167,7 @@ export function ExpandableInvoiceRow({
           </TableCell>
           <TableCell>
             <div className="flex items-center justify-end gap-2">
+              {pdfButton}
               <DropdownMenu>
                 <DropdownMenuTrigger>
                   <Button variant="ghost" size="icon" className="size-8">
@@ -170,6 +175,15 @@ export function ExpandableInvoiceRow({
                   </Button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end">
+                  <DropdownMenuItem
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      exportInvoiceToPdf(invoice);
+                    }}
+                  >
+                    <FilePdf className="size-4 mr-2" />
+                    Export PDF
+                  </DropdownMenuItem>
                   <DropdownMenuItem onClick={(e) => e.stopPropagation()}>
                     <DownloadSimple className="size-4 mr-2" />
                     Download
@@ -265,6 +279,17 @@ export function ExpandableInvoiceRow({
                   <Button onClick={() => onPaymentClick(invoice)} className="flex-1">
                     <Money className="size-4 mr-2" />
                     Set Payment
+                  </Button>
+                  <Button
+                    variant="outline"
+                    size="icon"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      exportInvoiceToPdf(invoice);
+                    }}
+                    aria-label="Export invoice to PDF"
+                  >
+                    <FilePdf className="size-4" />
                   </Button>
                   <Button variant="outline" size="icon">
                     <DownloadSimple className="size-4" />

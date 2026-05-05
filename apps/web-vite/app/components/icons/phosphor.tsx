@@ -52,6 +52,7 @@ import {
   Eye as EyeIcon,
   EyeSlash as EyeSlashIcon,
   Faders as FadersIcon,
+  FilePdf as FilePdfIcon,
   FileText as FileTextIcon,
   Flask as FlaskIcon,
   FloppyDisk as FloppyDiskIcon,
@@ -60,6 +61,7 @@ import {
   Gear as GearIcon,
   Globe as GlobeIcon,
   GridFour as GridFourIcon,
+  Handshake as HandshakeIcon,
   Heart as HeartIcon,
   Heartbeat as HeartbeatIcon,
   Keyboard as KeyboardIcon,
@@ -191,6 +193,7 @@ export const Export = createIcon(ExportIcon);
 export const Eye = createIcon(EyeIcon);
 export const EyeSlash = createIcon(EyeSlashIcon);
 export const Faders = createIcon(FadersIcon);
+export const FilePdf = createIcon(FilePdfIcon);
 export const FileText = createIcon(FileTextIcon);
 export const Flask = createIcon(FlaskIcon);
 export const FloppyDisk = createIcon(FloppyDiskIcon);
@@ -199,6 +202,7 @@ export const Funnel = createIcon(FunnelIcon);
 export const Gear = createIcon(GearIcon);
 export const Globe = createIcon(GlobeIcon);
 export const GridFour = createIcon(GridFourIcon);
+export const Handshake = createIcon(HandshakeIcon);
 export const Heart = createIcon(HeartIcon);
 export const Heartbeat = createIcon(HeartbeatIcon);
 export const Hourglass = createIcon(HourglassIcon);

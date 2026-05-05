@@ -6,8 +6,10 @@ export const ClaimStatusSchema = v.picklist([
   'draft',
   'submitted',
   'pending',
+  'under_review',
   'approved',
   'rejected',
+  'paid',
   'resubmitted',
   'closed',
 ])

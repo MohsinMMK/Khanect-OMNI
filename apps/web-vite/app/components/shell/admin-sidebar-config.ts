@@ -13,6 +13,7 @@ import {
   BookOpen,
   ShieldCheck,
   ClipboardText,
+  Handshake,
 } from "@/components/icons/phosphor";
 import type { SharedSidebarConfig } from "./sidebar-config";
 
@@ -61,8 +62,8 @@ export const adminSidebarConfig: SharedSidebarConfig = {
           icon: ShieldCheck,
           items: [
             { to: "/compliance", label: "Compliance" },
-            { to: "/compliance/consents", label: "Consents" },
-            { to: "/compliance/audit-logs", label: "Audit Logs" },
+            { to: "/compliance/consents", label: "Consents", icon: Handshake },
+            { to: "/compliance/audit-logs", label: "Audit Logs", icon: ClipboardText },
             { to: "/compliance/anonymization", label: "Anonymization" },
           ],
         },
