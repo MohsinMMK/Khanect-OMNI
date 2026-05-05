@@ -439,7 +439,7 @@ export function InpatientOverviewCard({ data }: InpatientOverviewCardProps) {
             <ResponsiveContainer width="100%" height="100%">
               <BarChart
                 data={sortedData}
-                margin={{ top: 12, right: 8, left: 8, bottom: -4 }}
+                margin={{ top: 24, right: 8, left: 0, bottom: 0 }}
                 barCategoryGap="20%"
               >
                 <defs>
@@ -464,8 +464,8 @@ export function InpatientOverviewCard({ data }: InpatientOverviewCardProps) {
                 <YAxis
                   axisLine={false}
                   tickLine={false}
-                  tickMargin={8}
-                  width={36}
+                  tickMargin={2}
+                  width={28}
                   tick={{ fill: "var(--muted-foreground)", fontSize: 11 }}
                 />
                 <Bar
