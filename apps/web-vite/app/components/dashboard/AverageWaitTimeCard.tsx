@@ -72,8 +72,8 @@ export function AverageWaitTimeCard({ data }: AverageWaitTimeCardProps) {
   const chartData = data[period];
 
   return (
-    <Card className="h-full gap-0 overflow-hidden border border-border bg-card p-0 text-card-foreground shadow-none">
-      <CardHeader className="flex shrink-0 px-4 pt-4 flex-row items-center justify-between pb-3">
+    <Card className="h-full gap-0 overflow-hidden border border-primary/20 bg-primary/10 p-2 text-card-foreground shadow-none">
+      <CardHeader className="flex shrink-0 flex-row items-center justify-between px-3 pb-2 pt-1">
         <CardTitle className="text-base font-semibold">Avg. Wait Time</CardTitle>
         <Select value={period} onValueChange={(v) => setPeriod(v as TimePeriod)}>
           <SelectTrigger className="h-8 w-auto gap-1 rounded-full border-primary/30 bg-primary/5 px-3 text-xs font-medium text-primary">
@@ -88,7 +88,7 @@ export function AverageWaitTimeCard({ data }: AverageWaitTimeCardProps) {
           </SelectContent>
         </Select>
       </CardHeader>
-      <CardContent className="flex min-h-0 flex-1 flex-col px-4 pb-4 pt-0">
+      <CardContent className="flex min-h-0 flex-1 flex-col rounded-xl border border-border bg-card px-4 pb-4 pt-4">
         <ChartContainer config={chartConfig} className={cn("min-h-0 w-full flex-1")}>
           <AreaChart data={chartData} margin={{ top: 8, right: 12, left: 12, bottom: 0 }}>
             <defs>

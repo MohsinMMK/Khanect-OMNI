@@ -92,16 +92,16 @@ const priorityConfig: Record<
 };
 
 const cardClassName =
-  "h-full gap-0 overflow-hidden border border-border bg-card p-0 text-card-foreground shadow-none";
+  "h-full gap-0 overflow-hidden border border-primary/20 bg-primary/10 p-2 text-card-foreground shadow-none";
 
 export function LabResultsWidget() {
   return (
     <Card className={cardClassName}>
-      <CardHeader className="flex px-4 pt-4 pb-2 flex-row items-center justify-between">
+      <CardHeader className="flex flex-row items-center justify-between px-3 pb-2 pt-1">
         <CardTitle className="text-base font-semibold">Lab Results</CardTitle>
         <Flask className="size-4 text-muted-foreground" />
       </CardHeader>
-      <CardContent className="flex min-h-0 flex-1 flex-col px-4 pb-4 pt-0">
+      <CardContent className="flex min-h-0 flex-1 flex-col rounded-xl border border-border bg-card px-4 pb-4 pt-4">
         <div className="flex items-center gap-2 rounded-md bg-muted px-3 py-1.5 text-xs font-medium text-muted-foreground">
           <span className="flex-1">Order</span>
           <span className="w-28 shrink-0 hidden sm:inline">Patient</span>
