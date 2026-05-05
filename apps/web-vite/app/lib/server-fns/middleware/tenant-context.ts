@@ -110,8 +110,6 @@ export const tenantFunctionMiddleware = createMiddleware({ type: "function" }).s
     if (import.meta.env.DEV) console.log("[tenant-context] Auth header present:", !!authHeader);
     if (authHeader?.startsWith("Bearer ")) {
       const jwtToken = authHeader.substring(7);
-      if (import.meta.env.DEV)
-        console.log("[tenant-context] JWT token received, length:", jwtToken.length);
       const { ctx: tenantCtx, reason } = await validateJwtAndGetContext(jwtToken);
 
       if (tenantCtx) {

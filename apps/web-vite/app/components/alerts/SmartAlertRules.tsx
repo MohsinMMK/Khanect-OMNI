@@ -153,7 +153,7 @@ function evaluateCondition(value: number, condition: Condition, threshold: numbe
 }
 
 function generateId() {
-  return `rule-${Math.random().toString(36).slice(2, 9)}`;
+  return `rule-${crypto.randomUUID()}`;
 }
 
 /* ------------------------------------------------------------------ */

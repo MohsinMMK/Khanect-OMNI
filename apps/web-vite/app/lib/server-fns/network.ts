@@ -5,6 +5,10 @@
 import { createServerFn } from "@tanstack/react-start";
 import { queryOptions } from "@tanstack/react-query";
 import {
+  jwtInterceptorMiddleware,
+  tenantFunctionMiddleware,
+} from "./middleware";
+import {
   getNetworkOccupancy,
   getNetworkRevenue,
   getNetworkSatisfaction,
@@ -18,17 +22,17 @@ export const networkKeys = {
   satisfaction: [...networkAll, "satisfaction"] as const,
 };
 
-export const getNetworkOccupancyServerFn = createServerFn({ method: "GET" }).handler(async () =>
-  getNetworkOccupancy(),
-);
+export const getNetworkOccupancyServerFn = createServerFn({ method: "GET" })
+  .middleware([jwtInterceptorMiddleware, tenantFunctionMiddleware])
+  .handler(async () => getNetworkOccupancy());
 
-export const getNetworkRevenueServerFn = createServerFn({ method: "GET" }).handler(async () =>
-  getNetworkRevenue(),
-);
+export const getNetworkRevenueServerFn = createServerFn({ method: "GET" })
+  .middleware([jwtInterceptorMiddleware, tenantFunctionMiddleware])
+  .handler(async () => getNetworkRevenue());
 
-export const getNetworkSatisfactionServerFn = createServerFn({ method: "GET" }).handler(async () =>
-  getNetworkSatisfaction(),
-);
+export const getNetworkSatisfactionServerFn = createServerFn({ method: "GET" })
+  .middleware([jwtInterceptorMiddleware, tenantFunctionMiddleware])
+  .handler(async () => getNetworkSatisfaction());
 
 export function networkOccupancyQueryOptions() {
   return queryOptions({
