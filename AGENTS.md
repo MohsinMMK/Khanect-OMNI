@@ -50,6 +50,11 @@ pi   # starts in this repo, auto-loads .mcp.json
 
 > **Tip:** Use `/skill:using-superpowers` or type `find-skills` to discover skills dynamically.
 
+### Pi Extensions
+| Extension | Purpose |
+|-----------|---------|
+| `pi-subagents` | Delegate tasks to subagents with chains, parallel execution, and TUI clarification. Commands: `/run`, `/chain`, `/parallel`, `/agents` |
+
 - **Session branching:** `/branch` — fork a conversation thread
 - **Compaction:** `/compact` — summarize context at token limits
 - **Context files:** `AGENTS.md` auto-loaded; use `/include <path>` for more
