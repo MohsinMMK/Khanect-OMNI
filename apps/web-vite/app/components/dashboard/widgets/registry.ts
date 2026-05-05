@@ -1,5 +1,5 @@
 import type { ComponentType } from "react";
-import { ChartBar, Clock, Coins, Buildings, Users, UsersThree, CalendarCheck, Bed, Bell, Heartbeat, Pill, Flask, Package } from "@/components/icons/phosphor";
+import { ChartBar, Clock, Coins, Buildings, Users, UsersThree, CalendarCheck, Bed, Bell, Heartbeat, Pill, Flask, Package, BookOpen } from "@/components/icons/phosphor";
 import type { Icon } from "@/components/icons/phosphor";
 
 import { AverageWaitTimeCard } from "../../dashboard/AverageWaitTimeCard";
@@ -16,6 +16,7 @@ import { PatientVitalsWidget } from "./PatientVitalsWidget";
 import { MedicationHistoryWidget } from "./MedicationHistoryWidget";
 import { LabResultsWidget } from "./LabResultsWidget";
 import { InventoryAlertWidget } from "./InventoryAlertWidget";
+import { HealthEducationWidget } from "./HealthEducationWidget";
 
 export interface WidgetDef {
   id: string;
@@ -150,6 +151,15 @@ export const WIDGET_REGISTRY: WidgetDef[] = [
     title: "Inventory Alerts",
     icon: Package,
     component: InventoryAlertWidget as ComponentType<unknown>,
+    defaultSize: { w: 1, h: 2 },
+    minSize: { w: 1, h: 1 },
+    maxSize: { w: 2, h: 3 },
+  },
+  {
+    id: "health-education",
+    title: "Health Education",
+    icon: BookOpen,
+    component: HealthEducationWidget as ComponentType<unknown>,
     defaultSize: { w: 1, h: 2 },
     minSize: { w: 1, h: 1 },
     maxSize: { w: 2, h: 3 },

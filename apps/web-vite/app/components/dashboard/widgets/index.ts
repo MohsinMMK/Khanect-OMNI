@@ -9,3 +9,4 @@ export * from "./PatientVitalsWidget";
 export * from "./MedicationHistoryWidget";
 export * from "./InventoryAlertWidget";
 export * from "./LabResultsWidget";
+export * from "./HealthEducationWidget";
