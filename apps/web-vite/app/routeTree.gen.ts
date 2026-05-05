@@ -38,11 +38,13 @@ import { Route as AuthenticatedFulfillmentInventoryRouteImport } from './routes/
 import { Route as AuthenticatedFulfillmentFulfillmentRouteImport } from './routes/_authenticated._fulfillment.fulfillment'
 import { Route as AuthenticatedFulfillmentAlertsRouteImport } from './routes/_authenticated._fulfillment.alerts'
 import { Route as AuthenticatedFacilitiesFacilitiesRouteImport } from './routes/_authenticated._facilities.facilities'
+import { Route as AuthenticatedAdminTasksRouteImport } from './routes/_authenticated._admin.tasks'
 import { Route as AuthenticatedAdminStatisticsRouteImport } from './routes/_authenticated._admin.statistics'
 import { Route as AuthenticatedAdminStaffRouteImport } from './routes/_authenticated._admin.staff'
 import { Route as AuthenticatedAdminSettingsRouteImport } from './routes/_authenticated._admin.settings'
 import { Route as AuthenticatedAdminScheduleRouteImport } from './routes/_authenticated._admin.schedule'
 import { Route as AuthenticatedAdminPatientsRouteImport } from './routes/_authenticated._admin.patients'
+import { Route as AuthenticatedAdminFacilitiesRouteImport } from './routes/_authenticated._admin.facilities'
 import { Route as AuthenticatedAdminDocumentsRouteImport } from './routes/_authenticated._admin.documents'
 import { Route as AuthenticatedAdminDashboardRouteImport } from './routes/_authenticated._admin.dashboard'
 import { Route as AuthenticatedAdminComplianceRouteImport } from './routes/_authenticated._admin.compliance'
@@ -307,6 +309,11 @@ const AuthenticatedFacilitiesFacilitiesRoute =
       (d) => d.Route,
     ),
   )
+const AuthenticatedAdminTasksRoute = AuthenticatedAdminTasksRouteImport.update({
+  id: '/tasks',
+  path: '/tasks',
+  getParentRoute: () => AuthenticatedAdminRoute,
+} as any)
 const AuthenticatedAdminStatisticsRoute =
   AuthenticatedAdminStatisticsRouteImport.update({
     id: '/statistics',
@@ -346,6 +353,12 @@ const AuthenticatedAdminPatientsRoute =
   } as any).lazy(() =>
     import('./routes/_authenticated._admin.patients.lazy').then((d) => d.Route),
   )
+const AuthenticatedAdminFacilitiesRoute =
+  AuthenticatedAdminFacilitiesRouteImport.update({
+    id: '/facilities',
+    path: '/facilities',
+    getParentRoute: () => AuthenticatedAdminRoute,
+  } as any)
 const AuthenticatedAdminDocumentsRoute =
   AuthenticatedAdminDocumentsRouteImport.update({
     id: '/documents',
@@ -634,12 +647,13 @@ export interface FileRoutesByFullPath {
   '/compliance': typeof AuthenticatedAdminComplianceRouteWithChildren
   '/dashboard': typeof AuthenticatedAdminDashboardRoute
   '/documents': typeof AuthenticatedAdminDocumentsRoute
+  '/facilities': typeof AuthenticatedFacilitiesFacilitiesRouteWithChildren
   '/patients': typeof AuthenticatedAdminPatientsRouteWithChildren
   '/schedule': typeof AuthenticatedAdminScheduleRoute
   '/settings': typeof AuthenticatedAdminSettingsRoute
   '/staff': typeof AuthenticatedAdminStaffRoute
   '/statistics': typeof AuthenticatedAdminStatisticsRoute
-  '/facilities': typeof AuthenticatedFacilitiesFacilitiesRouteWithChildren
+  '/tasks': typeof AuthenticatedAdminTasksRoute
   '/alerts': typeof AuthenticatedFulfillmentAlertsRoute
   '/fulfillment': typeof AuthenticatedFulfillmentFulfillmentRouteWithChildren
   '/inventory': typeof AuthenticatedFulfillmentInventoryRoute
@@ -692,12 +706,13 @@ export interface FileRoutesByTo {
   '/compliance': typeof AuthenticatedAdminComplianceRouteWithChildren
   '/dashboard': typeof AuthenticatedAdminDashboardRoute
   '/documents': typeof AuthenticatedAdminDocumentsRoute
+  '/facilities': typeof AuthenticatedFacilitiesFacilitiesRouteWithChildren
   '/patients': typeof AuthenticatedAdminPatientsRouteWithChildren
   '/schedule': typeof AuthenticatedAdminScheduleRoute
   '/settings': typeof AuthenticatedAdminSettingsRoute
   '/staff': typeof AuthenticatedAdminStaffRoute
   '/statistics': typeof AuthenticatedAdminStatisticsRoute
-  '/facilities': typeof AuthenticatedFacilitiesFacilitiesRouteWithChildren
+  '/tasks': typeof AuthenticatedAdminTasksRoute
   '/alerts': typeof AuthenticatedFulfillmentAlertsRoute
   '/fulfillment': typeof AuthenticatedFulfillmentFulfillmentRouteWithChildren
   '/inventory': typeof AuthenticatedFulfillmentInventoryRoute
@@ -759,11 +774,13 @@ export interface FileRoutesById {
   '/_authenticated/_admin/compliance': typeof AuthenticatedAdminComplianceRouteWithChildren
   '/_authenticated/_admin/dashboard': typeof AuthenticatedAdminDashboardRoute
   '/_authenticated/_admin/documents': typeof AuthenticatedAdminDocumentsRoute
+  '/_authenticated/_admin/facilities': typeof AuthenticatedAdminFacilitiesRoute
   '/_authenticated/_admin/patients': typeof AuthenticatedAdminPatientsRouteWithChildren
   '/_authenticated/_admin/schedule': typeof AuthenticatedAdminScheduleRoute
   '/_authenticated/_admin/settings': typeof AuthenticatedAdminSettingsRoute
   '/_authenticated/_admin/staff': typeof AuthenticatedAdminStaffRoute
   '/_authenticated/_admin/statistics': typeof AuthenticatedAdminStatisticsRoute
+  '/_authenticated/_admin/tasks': typeof AuthenticatedAdminTasksRoute
   '/_authenticated/_facilities/facilities': typeof AuthenticatedFacilitiesFacilitiesRouteWithChildren
   '/_authenticated/_fulfillment/alerts': typeof AuthenticatedFulfillmentAlertsRoute
   '/_authenticated/_fulfillment/fulfillment': typeof AuthenticatedFulfillmentFulfillmentRouteWithChildren
@@ -820,12 +837,13 @@ export interface FileRouteTypes {
     | '/compliance'
     | '/dashboard'
     | '/documents'
+    | '/facilities'
     | '/patients'
     | '/schedule'
     | '/settings'
     | '/staff'
     | '/statistics'
-    | '/facilities'
+    | '/tasks'
     | '/alerts'
     | '/fulfillment'
     | '/inventory'
@@ -878,12 +896,13 @@ export interface FileRouteTypes {
     | '/compliance'
     | '/dashboard'
     | '/documents'
+    | '/facilities'
     | '/patients'
     | '/schedule'
     | '/settings'
     | '/staff'
     | '/statistics'
-    | '/facilities'
+    | '/tasks'
     | '/alerts'
     | '/fulfillment'
     | '/inventory'
@@ -944,11 +963,13 @@ export interface FileRouteTypes {
     | '/_authenticated/_admin/compliance'
     | '/_authenticated/_admin/dashboard'
     | '/_authenticated/_admin/documents'
+    | '/_authenticated/_admin/facilities'
     | '/_authenticated/_admin/patients'
     | '/_authenticated/_admin/schedule'
     | '/_authenticated/_admin/settings'
     | '/_authenticated/_admin/staff'
     | '/_authenticated/_admin/statistics'
+    | '/_authenticated/_admin/tasks'
     | '/_authenticated/_facilities/facilities'
     | '/_authenticated/_fulfillment/alerts'
     | '/_authenticated/_fulfillment/fulfillment'
@@ -1215,6 +1236,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedFacilitiesFacilitiesRouteImport
       parentRoute: typeof AuthenticatedFacilitiesRoute
     }
+    '/_authenticated/_admin/tasks': {
+      id: '/_authenticated/_admin/tasks'
+      path: '/tasks'
+      fullPath: '/tasks'
+      preLoaderRoute: typeof AuthenticatedAdminTasksRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
+    }
     '/_authenticated/_admin/statistics': {
       id: '/_authenticated/_admin/statistics'
       path: '/statistics'
@@ -1248,6 +1276,13 @@ declare module '@tanstack/react-router' {
       path: '/patients'
       fullPath: '/patients'
       preLoaderRoute: typeof AuthenticatedAdminPatientsRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
+    }
+    '/_authenticated/_admin/facilities': {
+      id: '/_authenticated/_admin/facilities'
+      path: '/facilities'
+      fullPath: '/facilities'
+      preLoaderRoute: typeof AuthenticatedAdminFacilitiesRouteImport
       parentRoute: typeof AuthenticatedAdminRoute
     }
     '/_authenticated/_admin/documents': {
@@ -1511,11 +1546,13 @@ interface AuthenticatedAdminRouteChildren {
   AuthenticatedAdminComplianceRoute: typeof AuthenticatedAdminComplianceRouteWithChildren
   AuthenticatedAdminDashboardRoute: typeof AuthenticatedAdminDashboardRoute
   AuthenticatedAdminDocumentsRoute: typeof AuthenticatedAdminDocumentsRoute
+  AuthenticatedAdminFacilitiesRoute: typeof AuthenticatedAdminFacilitiesRoute
   AuthenticatedAdminPatientsRoute: typeof AuthenticatedAdminPatientsRouteWithChildren
   AuthenticatedAdminScheduleRoute: typeof AuthenticatedAdminScheduleRoute
   AuthenticatedAdminSettingsRoute: typeof AuthenticatedAdminSettingsRoute
   AuthenticatedAdminStaffRoute: typeof AuthenticatedAdminStaffRoute
   AuthenticatedAdminStatisticsRoute: typeof AuthenticatedAdminStatisticsRoute
+  AuthenticatedAdminTasksRoute: typeof AuthenticatedAdminTasksRoute
   AuthenticatedAdminAiInsightsLazyRoute: typeof AuthenticatedAdminAiInsightsLazyRoute
   AuthenticatedAdminReferralsLazyRoute: typeof AuthenticatedAdminReferralsLazyRoute
   AuthenticatedAdminEngagementEducationLazyRoute: typeof AuthenticatedAdminEngagementEducationLazyRoute
@@ -1531,11 +1568,13 @@ const AuthenticatedAdminRouteChildren: AuthenticatedAdminRouteChildren = {
     AuthenticatedAdminComplianceRouteWithChildren,
   AuthenticatedAdminDashboardRoute: AuthenticatedAdminDashboardRoute,
   AuthenticatedAdminDocumentsRoute: AuthenticatedAdminDocumentsRoute,
+  AuthenticatedAdminFacilitiesRoute: AuthenticatedAdminFacilitiesRoute,
   AuthenticatedAdminPatientsRoute: AuthenticatedAdminPatientsRouteWithChildren,
   AuthenticatedAdminScheduleRoute: AuthenticatedAdminScheduleRoute,
   AuthenticatedAdminSettingsRoute: AuthenticatedAdminSettingsRoute,
   AuthenticatedAdminStaffRoute: AuthenticatedAdminStaffRoute,
   AuthenticatedAdminStatisticsRoute: AuthenticatedAdminStatisticsRoute,
+  AuthenticatedAdminTasksRoute: AuthenticatedAdminTasksRoute,
   AuthenticatedAdminAiInsightsLazyRoute: AuthenticatedAdminAiInsightsLazyRoute,
   AuthenticatedAdminReferralsLazyRoute: AuthenticatedAdminReferralsLazyRoute,
   AuthenticatedAdminEngagementEducationLazyRoute:
