@@ -30,13 +30,13 @@ export function KpiMetricCard({
 
   return (
     <Card className="h-full border border-border bg-card text-card-foreground shadow-none">
-      <CardContent className="flex h-full flex-col justify-between p-4">
+      <CardContent className="flex h-full flex-col p-4">
         <div className="flex items-start justify-between gap-3">
           <h3 className="text-sm font-medium text-foreground">{title}</h3>
           <DotsThree className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
         </div>
 
-        <div className="flex items-end justify-between gap-4">
+        <div className="flex flex-1 items-center justify-between gap-4">
           <div className="min-w-0">
             <div className="text-2xl font-semibold tracking-tight text-foreground">{value}</div>
             <div className="mt-2 flex items-center gap-1 text-[11px] text-muted-foreground">
@@ -59,7 +59,7 @@ export function KpiMetricCard({
             </div>
           </div>
 
-          <div className="flex h-16 w-24 shrink-0 items-end justify-end">
+          <div className="flex h-24 w-32 shrink-0 items-end justify-end">
             {chart === "bars" && <BarsChart series={series} />}
             {chart === "area" && <AreaChart series={series} />}
             {chart === "grouped-bars" && <GroupedBarsChart series={series} />}
