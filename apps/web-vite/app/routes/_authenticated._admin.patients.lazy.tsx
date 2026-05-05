@@ -23,8 +23,8 @@ import {
 } from "../components/patient";
 import type { ViewMode } from "../components/staff/ViewToggle";
 import { Badge, Button } from "@khanect/ui";
-import { X, Download, Users } from "@/components/icons/phosphor";
-import { exportToCsv } from "../lib/csv-export";
+import { X, Download } from "@/components/icons/phosphor";
+import { exportPatientsToCsv } from "../lib/patients/bulk-actions";
 import { toast } from "sonner";
 import { useState, useMemo, useCallback } from "react";
 import { adminPatientsListQuery } from "../lib/admin-table-queries";
@@ -319,29 +319,7 @@ function PatientsPage() {
             variant="outline"
             size="sm"
             onClick={() => {
-              exportToCsv(
-                `patients-${new Date().toISOString().split("T")[0]}.csv`,
-                filteredPatients.map((p) => ({
-                  id: p.id,
-                  name: `${p.first_name} ${p.last_name}`,
-                  phone: p.phone ?? "",
-                  email: p.email ?? "",
-                  gender: p.gender ?? "",
-                  blood_group: p.blood_group ?? "",
-                  status: p.status ?? "",
-                  created_at: p.created_at,
-                })),
-                [
-                  { key: "id", label: "ID" },
-                  { key: "name", label: "Name" },
-                  { key: "phone", label: "Phone" },
-                  { key: "email", label: "Email" },
-                  { key: "gender", label: "Gender" },
-                  { key: "blood_group", label: "Blood Group" },
-                  { key: "status", label: "Status" },
-                  { key: "created_at", label: "Registered" },
-                ],
-              );
+              exportPatientsToCsv(filteredPatients);
               toast.success(`Exported ${filteredPatients.length} patients`);
             }}
             data-testid="export-patients-csv"
@@ -360,52 +338,6 @@ function PatientsPage() {
           />
         </div>
       </div>
-
-      {/* Bulk selection toolbar */}
-      {selectedIds.length > 0 && (
-        <div className="flex items-center justify-between rounded-lg border bg-card p-3" data-testid="patient-bulk-toolbar">
-          <div className="flex items-center gap-2 text-sm">
-            <Users className="size-4 text-muted-foreground" />
-            <span className="font-medium">{selectedIds.length} selected</span>
-          </div>
-          <div className="flex items-center gap-2">
-            <Button variant="outline" size="sm" onClick={() => setSelectedIds([])}>
-              <X className="size-3.5" />
-              Clear
-            </Button>
-            <Button variant="outline" size="sm" onClick={() => {
-              const selectedPatients = filteredPatients.filter((p) => selectedIds.includes(p.id));
-              exportToCsv(
-                `patients-${new Date().toISOString().split("T")[0]}.csv`,
-                selectedPatients.map((p) => ({
-                  id: p.id,
-                  name: `${p.first_name} ${p.last_name}`,
-                  phone: p.phone ?? "",
-                  email: p.email ?? "",
-                  gender: p.gender ?? "",
-                  blood_group: p.blood_group ?? "",
-                  status: p.status ?? "",
-                  created_at: p.created_at,
-                })),
-                [
-                  { key: "id", label: "ID" },
-                  { key: "name", label: "Name" },
-                  { key: "phone", label: "Phone" },
-                  { key: "email", label: "Email" },
-                  { key: "gender", label: "Gender" },
-                  { key: "blood_group", label: "Blood Group" },
-                  { key: "status", label: "Status" },
-                  { key: "created_at", label: "Registered" },
-                ],
-              );
-              toast.success(`Exported ${selectedPatients.length} patients`);
-            }}>
-              <Download className="size-3.5" />
-              Export
-            </Button>
-          </div>
-        </div>
-      )}
 
       {/* Active filter chips + quick clear */}
       <div className="flex flex-wrap items-center gap-2">
@@ -451,6 +383,15 @@ function PatientsPage() {
           onEmail={handleEmailPatient}
           onNavigate={(patientId) => {
             routerNavigate({ to: `/patients/${patientId}` });
+          }}
+          onBulkExport={(ids) => {
+            const selectedPatients = filteredPatients.filter((p) => ids.includes(p.id));
+            exportPatientsToCsv(selectedPatients);
+            toast.success(`Exported ${selectedPatients.length} patients`);
+          }}
+          onBulkUpdateStatus={(ids, status) => {
+            toast.info(`Updating ${ids.length} patients to ${status} — coming soon`);
+            setSelectedIds([]);
           }}
         />
       ) : (

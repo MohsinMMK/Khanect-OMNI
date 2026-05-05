@@ -14,6 +14,7 @@ import { Calendar, CaretDown, Download, FileText, MagnifyingGlass, X } from "@/c
 import { toast } from "sonner";
 import { exportToCsv } from "../../lib/csv-export";
 import { ExpandableInvoiceRow, type Invoice } from "./ExpandableInvoiceRow";
+import { InvoicePdfButton } from "./InvoicePdfButton";
 
 interface BillingTableProps {
   invoices: Invoice[];
@@ -230,6 +231,14 @@ export function BillingTable({ invoices, isLoading, onPaymentClick }: BillingTab
                   onToggle={() => toggleRow(invoice.id)}
                   onPaymentClick={onPaymentClick}
                   isNew={isInvoiceNew(invoice.created_at)}
+                  pdfButton={
+                    <InvoicePdfButton
+                      invoice={invoice}
+                      variant="ghost"
+                      size="icon-xs"
+                      className="size-8"
+                    />
+                  }
                 />
               ))
             )}

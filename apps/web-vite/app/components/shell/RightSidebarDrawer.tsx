@@ -5,8 +5,6 @@ import {
   useRef,
   useEffect,
   useMemo,
-  lazy,
-  Suspense,
   type ReactNode,
 } from "react";
 import { useQuery } from "@tanstack/react-query";
@@ -34,12 +32,7 @@ import {
 } from "date-fns";
 import { DayButton } from "react-day-picker";
 import { createWebRuntime } from "../../lib/data-layer/runtime";
-
-
-// Lazy load AssistantSidebar to break circular dependency
-const AssistantSidebar = lazy(() =>
-  import("../ai/AssistantSidebar").then((m) => ({ default: m.AssistantSidebar })),
-);
+import { AIChatPanel } from "../ai";
 
 // Module-level singleton runtime for the sidebar — reuses the same transport as the rest of the app.
 const sidebarRuntime = createWebRuntime();
@@ -110,7 +103,7 @@ export function useRightSidebarDrawer() {
 }
 
 export function RightSidebarDrawer() {
-  const { state } = useRightSidebarDrawer();
+  const { state, closeDrawer } = useRightSidebarDrawer();
 
   return (
     <>
@@ -133,11 +126,7 @@ export function RightSidebarDrawer() {
         <div className="h-full w-full p-0">
           {state.panel === "calendar" && <CalendarPanel />}
           {state.panel === "assistant" && (
-            <Suspense
-              fallback={<div className="p-4 text-sm text-muted-foreground">Loading...</div>}
-            >
-              <AssistantSidebar />
-            </Suspense>
+            <AIChatPanel compact onClose={closeDrawer} />
           )}
         </div>
       </div>

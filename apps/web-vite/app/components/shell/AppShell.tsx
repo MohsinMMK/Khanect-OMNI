@@ -2,7 +2,6 @@ import { Outlet, useRouterState } from "@tanstack/react-router";
 import { Toaster } from "sonner";
 import { cn } from "@khanect/ui/lib/utils";
 import { SidebarProvider, SidebarInset } from "@khanect/ui/components/sidebar";
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@khanect/ui";
 import { AdminSidebar } from "./AdminSidebar";
 import { ProviderSidebar } from "./ProviderSidebar";
 import { FacilitiesSidebar } from "./FacilitiesSidebar";
@@ -11,6 +10,11 @@ import { PlatformSidebar } from "./PlatformSidebar";
 
 import { RightSidebarDrawer, RightSidebarDrawerProvider } from "./RightSidebarDrawer";
 import { TopNav } from "./TopNav";
+import {
+  CommandPaletteProvider,
+  CommandPalette,
+} from "@/components/command-palette";
+import { ShortcutsHelp } from "@/components/shortcuts";
 
 import type { PersonaType } from "./sidebar-config";
 import { useEffect, useState } from "react";
@@ -20,17 +24,6 @@ export type { PersonaType };
 interface AppShellProps {
   persona: PersonaType;
 }
-
-const GLOBAL_SHORTCUTS: Array<[string, string]> = [
-  ["?", "Show keyboard shortcuts"],
-  ["/", "Focus search"],
-  ["Esc", "Close modal / drawer"],
-  ["g p", "Go to Patients"],
-  ["g s", "Go to Staff"],
-  ["g b", "Go to Billing"],
-  ["g d", "Go to Dashboard"],
-  ["g c", "Go to Schedule"],
-];
 
 export function AppShell({ persona }: AppShellProps) {
   const SidebarComponent = {
@@ -75,8 +68,9 @@ export function AppShell({ persona }: AppShellProps) {
     pathname.startsWith("/schedule") || pathname.startsWith("/provider/schedule");
 
   return (
-    <SidebarProvider defaultOpen={true}>
-      <RightSidebarDrawerProvider>
+    <CommandPaletteProvider>
+      <SidebarProvider defaultOpen={true}>
+        <RightSidebarDrawerProvider>
         <SidebarComponent />
         <SidebarInset>
           <div className="flex flex-1 flex-col min-w-0">
@@ -96,26 +90,12 @@ export function AppShell({ persona }: AppShellProps) {
             </div>
           </div>
         </SidebarInset>
-        <Dialog open={shortcutsOpen} onOpenChange={setShortcutsOpen}>
-          <DialogContent className="sm:max-w-md">
-            <DialogHeader>
-              <DialogTitle>Keyboard shortcuts</DialogTitle>
-            </DialogHeader>
-            <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-sm">
-              {GLOBAL_SHORTCUTS.map(([key, desc]) => (
-                <div key={key} className="contents">
-                  <dt>
-                    <kbd className="rounded border bg-muted px-1.5 py-0.5 text-xs font-mono">{key}</kbd>
-                  </dt>
-                  <dd className="text-muted-foreground">{desc}</dd>
-                </div>
-              ))}
-            </dl>
-          </DialogContent>
-        </Dialog>
+        <ShortcutsHelp open={shortcutsOpen} onOpenChange={setShortcutsOpen} />
+        <CommandPalette />
         <Toaster position="bottom-right" richColors closeButton />
       </RightSidebarDrawerProvider>
-    </SidebarProvider>
+      </SidebarProvider>
+    </CommandPaletteProvider>
   );
 }
 

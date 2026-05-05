@@ -4,6 +4,7 @@ export { PatientEditSheet } from "./PatientEditSheet";
 export { PatientStatusTabs, type PatientStatus } from "./PatientStatusTabs";
 export { PatientToolbar } from "./PatientToolbar";
 export { PatientDataTable } from "./PatientDataTable";
+export { BulkActionBar, type BulkPatientStatus } from "./BulkActionBar";
 export { PatientCard } from "./PatientCard";
 export { PatientGrid } from "./PatientGrid";
 export { PatientDetailHeader } from "./PatientDetailHeader";

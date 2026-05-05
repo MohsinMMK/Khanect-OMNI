@@ -9,13 +9,15 @@ interface ClaimStatusBadgeProps {
 
 const statusConfig: Record<
   ClaimStatus,
-  { label: string; variant: "default" | "secondary" | "destructive" | "outline" | "warning" }
+  { label: string; variant: "default" | "secondary" | "destructive" | "outline" | "warning" | "success" }
 > = {
   draft: { label: "Draft", variant: "secondary" },
   submitted: { label: "Submitted", variant: "default" },
   pending: { label: "Pending", variant: "warning" },
+  under_review: { label: "Under Review", variant: "warning" },
   approved: { label: "Approved", variant: "default" },
   rejected: { label: "Rejected", variant: "destructive" },
+  paid: { label: "Paid", variant: "success" },
   resubmitted: { label: "Resubmitted", variant: "warning" },
   closed: { label: "Closed", variant: "outline" },
 };

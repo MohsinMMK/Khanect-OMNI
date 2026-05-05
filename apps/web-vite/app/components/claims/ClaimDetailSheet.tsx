@@ -7,7 +7,6 @@ import {
   SheetHeader,
   SheetTitle,
   SheetDescription,
-  Button,
   Input,
   Label,
   Separator,
@@ -21,7 +20,8 @@ import {
   type ClaimStatus,
 } from "@khanect/data-layer";
 import { ClaimStatusBadge } from "./ClaimStatusBadge";
-import { AlertCircle, CheckCircle, XCircle } from "@/components/icons/phosphor";
+import { ClaimWorkflowActions, validTransitions } from "./ClaimWorkflowActions";
+import { AlertCircle } from "@/components/icons/phosphor";
 
 interface ClaimDetailSheetProps {
   claim: InsuranceClaim | null;
@@ -42,15 +42,7 @@ function formatDate(dateStr: string): string {
   });
 }
 
-const validTransitions: Record<ClaimStatus, ClaimStatus[]> = {
-  draft: ["submitted"],
-  submitted: ["pending", "approved", "rejected"],
-  pending: ["approved", "rejected"],
-  approved: ["closed"],
-  rejected: ["resubmitted", "closed"],
-  resubmitted: ["pending", "approved", "rejected"],
-  closed: [],
-};
+
 
 export function ClaimDetailSheet({ claim, open, onOpenChange, runtime }: ClaimDetailSheetProps) {
   const { data: freshClaim } = useClaimDetail(runtime, claim?.id ?? "");
@@ -165,61 +157,42 @@ export function ClaimDetailSheet({ claim, open, onOpenChange, runtime }: ClaimDe
 
           <Separator />
 
-          {/* Status Actions */}
-          {nextStatuses.length > 0 && (
-            <div className="flex flex-col gap-3">
-              <p className="text-xs font-medium text-muted-foreground">Update Status</p>
+          {/* Workflow */}
+          <div className="flex flex-col gap-4">
+            <p className="text-xs font-medium text-muted-foreground">Workflow</p>
 
-              {nextStatuses.includes("approved") && (
-                <div className="flex flex-col gap-2">
-                  <Label className="text-xs">Approved Amount (₹)</Label>
-                  <Input
-                    type="number"
-                    min="0"
-                    step="0.01"
-                    value={approvedAmount}
-                    onChange={(e) => setApprovedAmount(e.target.value)}
-                    placeholder="Enter approved amount"
-                  />
-                </div>
-              )}
-
-              {nextStatuses.includes("rejected") && (
-                <div className="flex flex-col gap-2">
-                  <Label className="text-xs">Rejection Reason</Label>
-                  <Textarea
-                    value={rejectionReason}
-                    onChange={(e) => setRejectionReason(e.target.value)}
-                    placeholder="Reason for rejection"
-                    rows={2}
-                  />
-                </div>
-              )}
-
-              <div className="flex flex-wrap gap-2">
-                {nextStatuses.map((status) => {
-                  const icon =
-                    status === "approved" ? (
-                      <CheckCircle className="mr-1 size-3.5" />
-                    ) : status === "rejected" ? (
-                      <XCircle className="mr-1 size-3.5" />
-                    ) : null;
-                  return (
-                    <Button
-                      key={status}
-                      variant="outline"
-                      size="sm"
-                      onClick={() => handleStatusChange(status)}
-                      disabled={updateStatusMutation.isPending}
-                    >
-                      {icon}
-                      {status.charAt(0).toUpperCase() + status.slice(1)}
-                    </Button>
-                  );
-                })}
+            {nextStatuses.includes("approved") && (
+              <div className="flex flex-col gap-2">
+                <Label className="text-xs">Approved Amount (₹)</Label>
+                <Input
+                  type="number"
+                  min="0"
+                  step="0.01"
+                  value={approvedAmount}
+                  onChange={(e) => setApprovedAmount(e.target.value)}
+                  placeholder="Enter approved amount"
+                />
               </div>
-            </div>
-          )}
+            )}
+
+            {nextStatuses.includes("rejected") && (
+              <div className="flex flex-col gap-2">
+                <Label className="text-xs">Rejection Reason</Label>
+                <Textarea
+                  value={rejectionReason}
+                  onChange={(e) => setRejectionReason(e.target.value)}
+                  placeholder="Reason for rejection"
+                  rows={2}
+                />
+              </div>
+            )}
+
+            <ClaimWorkflowActions
+              status={displayClaim.status}
+              onTransition={handleStatusChange}
+              isPending={updateStatusMutation.isPending}
+            />
+          </div>
 
           {error && (
             <div className="flex items-center gap-2 rounded-md bg-destructive/10 p-3 text-sm text-destructive">

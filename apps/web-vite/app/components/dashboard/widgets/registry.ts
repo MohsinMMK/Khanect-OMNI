@@ -1,5 +1,5 @@
 import type { ComponentType } from "react";
-import { ChartBar, Clock, Coins, Buildings, Users, UsersThree, CalendarCheck, Bed, Bell } from "@/components/icons/phosphor";
+import { ChartBar, Clock, Coins, Buildings, Users, UsersThree, CalendarCheck, Bed, Bell, Heartbeat, Pill, Flask, Package, BookOpen } from "@/components/icons/phosphor";
 import type { Icon } from "@/components/icons/phosphor";
 
 import { AverageWaitTimeCard } from "../../dashboard/AverageWaitTimeCard";
@@ -11,6 +11,12 @@ import { StaffCountWidget } from "./StaffCountWidget";
 import { AppointmentsTodayWidget } from "./AppointmentsTodayWidget";
 import { BedAvailabilityWidget } from "./BedAvailabilityWidget";
 import { AlertsFeedWidget } from "./AlertsFeedWidget";
+import { RecentActivityWidget } from "./RecentActivityWidget";
+import { PatientVitalsWidget } from "./PatientVitalsWidget";
+import { MedicationHistoryWidget } from "./MedicationHistoryWidget";
+import { LabResultsWidget } from "./LabResultsWidget";
+import { InventoryAlertWidget } from "./InventoryAlertWidget";
+import { HealthEducationWidget } from "./HealthEducationWidget";
 
 export interface WidgetDef {
   id: string;
@@ -100,6 +106,60 @@ export const WIDGET_REGISTRY: WidgetDef[] = [
     title: "Active Alerts",
     icon: Bell,
     component: AlertsFeedWidget as ComponentType<unknown>,
+    defaultSize: { w: 1, h: 2 },
+    minSize: { w: 1, h: 1 },
+    maxSize: { w: 2, h: 3 },
+  },
+  {
+    id: "recent-activity",
+    title: "Recent Activity",
+    icon: Clock,
+    component: RecentActivityWidget as ComponentType<unknown>,
+    defaultSize: { w: 1, h: 2 },
+    minSize: { w: 1, h: 1 },
+    maxSize: { w: 2, h: 3 },
+  },
+  {
+    id: "patient-vitals",
+    title: "Patient Vitals",
+    icon: Heartbeat,
+    component: PatientVitalsWidget as ComponentType<unknown>,
+    defaultSize: { w: 2, h: 2 },
+    minSize: { w: 1, h: 1 },
+    maxSize: { w: 3, h: 3 },
+  },
+  {
+    id: "medication-history",
+    title: "Medication History",
+    icon: Pill,
+    component: MedicationHistoryWidget as ComponentType<unknown>,
+    defaultSize: { w: 2, h: 2 },
+    minSize: { w: 1, h: 1 },
+    maxSize: { w: 3, h: 3 },
+  },
+  {
+    id: "lab-results",
+    title: "Lab Results",
+    icon: Flask,
+    component: LabResultsWidget as ComponentType<unknown>,
+    defaultSize: { w: 2, h: 2 },
+    minSize: { w: 1, h: 1 },
+    maxSize: { w: 3, h: 3 },
+  },
+  {
+    id: "inventory-alerts",
+    title: "Inventory Alerts",
+    icon: Package,
+    component: InventoryAlertWidget as ComponentType<unknown>,
+    defaultSize: { w: 1, h: 2 },
+    minSize: { w: 1, h: 1 },
+    maxSize: { w: 2, h: 3 },
+  },
+  {
+    id: "health-education",
+    title: "Health Education",
+    icon: BookOpen,
+    component: HealthEducationWidget as ComponentType<unknown>,
     defaultSize: { w: 1, h: 2 },
     minSize: { w: 1, h: 1 },
     maxSize: { w: 2, h: 3 },

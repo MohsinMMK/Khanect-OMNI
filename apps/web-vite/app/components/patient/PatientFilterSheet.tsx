@@ -30,25 +30,17 @@ import {
   CaretUpDown,
   IdentificationCard,
   FloppyDisk,
+  Building,
+  CheckCircle,
+  Warning,
 } from "@/components/icons/phosphor";
 import { cn } from "@khanect/ui";
-
-export interface PatientFilters {
-  gender?: "male" | "female" | "other" | "prefer_not_to_say";
-  bloodGroup?: string;
-  minAge?: number;
-  maxAge?: number;
-  hasAllergies?: boolean;
-  hasEmail?: boolean;
-  hasPhone?: boolean;
-  missingEmail?: boolean;
-  missingPhone?: boolean;
-  hasAbha?: boolean;
-  createdAfter?: string;
-  createdBefore?: string;
-  sortBy?: "name" | "createdAt" | "email";
-  sortDirection?: "asc" | "desc";
-}
+import {
+  ToggleGroup,
+  ToggleGroupItem,
+} from "@khanect/ui";
+import type { PatientFilters } from "../../lib/patients/patient-filters";
+export type { PatientFilters } from "../../lib/patients/patient-filters";
 
 interface PatientFilterSheetProps {
   open: boolean;
@@ -120,6 +112,8 @@ const BUILT_IN_PRESETS: { label: string; icon: React.ReactNode; filters: Patient
   },
 ];
 
+const DEPARTMENTS = ["Cardiology", "Neurology", "Orthopedics", "General"];
+
 export function countActiveFilters(f: PatientFilters): number {
   let count = 0;
   if (f.gender) count++;
@@ -134,6 +128,9 @@ export function countActiveFilters(f: PatientFilters): number {
   if (f.hasAbha) count++;
   if (f.createdAfter) count++;
   if (f.createdBefore) count++;
+  if (f.department && f.department.length > 0) count++;
+  if (f.status) count++;
+  if (f.priority) count++;
   return count;
 }
 
@@ -391,6 +388,84 @@ export function PatientFilterSheet({
               </div>
             </div>
           </div>
+
+          {/* Department */}
+          <div className="flex flex-col gap-2">
+            <Label htmlFor="filter-department" className="flex items-center gap-2">
+              <Building className="size-4 text-muted-foreground" />
+              Department
+            </Label>
+            <ToggleGroup
+              id="filter-department"
+              multiple
+              value={local.department ?? []}
+              onValueChange={(value) =>
+                update("department", value.length > 0 ? value : undefined)
+              }
+              variant="outline"
+              size="sm"
+              spacing={1}
+              className="flex-wrap"
+            >
+              {DEPARTMENTS.map((dept) => (
+                <ToggleGroupItem key={dept} value={dept}>
+                  {dept}
+                </ToggleGroupItem>
+              ))}
+            </ToggleGroup>
+          </div>
+
+          {/* Status */}
+          <div className="flex flex-col gap-2">
+            <Label htmlFor="filter-status" className="flex items-center gap-2">
+              <CheckCircle className="size-4 text-muted-foreground" />
+              Status
+            </Label>
+            <Select
+              value={local.status ?? "any"}
+              onValueChange={(value) =>
+                update("status", value === "any" || value == null ? undefined : (value as PatientFilters["status"]))
+              }
+            >
+              <SelectTrigger id="filter-status">
+                <SelectValue placeholder="Any status" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="any">Any</SelectItem>
+                <SelectItem value="active">Active</SelectItem>
+                <SelectItem value="discharged">Discharged</SelectItem>
+                <SelectItem value="critical">Critical</SelectItem>
+                <SelectItem value="scheduled">Scheduled</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+
+          {/* Priority */}
+          <div className="flex flex-col gap-2">
+            <Label htmlFor="filter-priority" className="flex items-center gap-2">
+              <Warning className="size-4 text-muted-foreground" />
+              Priority
+            </Label>
+            <Select
+              value={local.priority ?? "any"}
+              onValueChange={(value) =>
+                update("priority", value === "any" || value == null ? undefined : (value as PatientFilters["priority"]))
+              }
+            >
+              <SelectTrigger id="filter-priority">
+                <SelectValue placeholder="Any priority" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="any">Any</SelectItem>
+                <SelectItem value="low">Low</SelectItem>
+                <SelectItem value="medium">Medium</SelectItem>
+                <SelectItem value="high">High</SelectItem>
+                <SelectItem value="emergency">Emergency</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+
+          <Separator />
 
           {/* Created Date Range */}
           <div className="flex flex-col gap-2">

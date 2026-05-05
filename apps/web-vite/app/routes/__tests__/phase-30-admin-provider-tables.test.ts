@@ -49,6 +49,6 @@ describe("phase 30 admin/provider table wave", () => {
     expect(scheduleRoute).toContain("ensureQueryData");
     expect(staffLazy).toContain("StaffDataTable");
     expect(staffLazy).toContain("useSuspenseQuery");
-    expect(scheduleLazy).toContain("SchedulePageContent");
+    expect(scheduleLazy).toContain("ShiftCalendar");
   });
 });

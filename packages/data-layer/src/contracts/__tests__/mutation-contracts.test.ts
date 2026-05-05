@@ -11,7 +11,7 @@ import {
   CreatePatientInputSchema,
   UpdatePatientInputSchema,
 } from '../patients.js'
-import { UpdateProfileInputSchema } from '../tenant.js'
+import { UpdateProfileInputSchema, UpdateReminderSettingsInputSchema } from '../tenant.js'
 
 const VALID_UUID = '11111111-1111-4111-8111-111111111111'
 
@@ -115,5 +115,74 @@ describe('UpdateProfileInputSchema', () => {
     })
     expect(result.success).toBe(false)
     expect(result.issues?.some((i) => i.message === 'Name is required')).toBe(true)
+  })
+
+  it('accepts fullName with optional avatarUrl', () => {
+    const result = v.safeParse(UpdateProfileInputSchema, {
+      fullName: 'Dr. Smith',
+      avatarUrl: 'https://example.com/avatar.png',
+    })
+    expect(result.success).toBe(true)
+    expect(result.output).toMatchObject({ fullName: 'Dr. Smith', avatarUrl: 'https://example.com/avatar.png' })
+  })
+
+  it('rejects avatarUrl over 2048 chars', () => {
+    const result = v.safeParse(UpdateProfileInputSchema, {
+      fullName: 'Dr. Smith',
+      avatarUrl: 'https://example.com/' + 'a'.repeat(2048),
+    })
+    expect(result.success).toBe(false)
+  })
+})
+
+describe('UpdateReminderSettingsInputSchema', () => {
+  it('accepts valid reminder settings', () => {
+    const result = v.safeParse(UpdateReminderSettingsInputSchema, {
+      reminderAppointmentHours: 24,
+      reminderMedicationHours: 12,
+      reminderTaskHours: 2,
+    })
+    expect(result.success).toBe(true)
+    expect(result.output).toMatchObject({
+      reminderAppointmentHours: 24,
+      reminderMedicationHours: 12,
+      reminderTaskHours: 2,
+    })
+  })
+
+  it('rejects appointment hours above 48', () => {
+    const result = v.safeParse(UpdateReminderSettingsInputSchema, {
+      reminderAppointmentHours: 72,
+      reminderMedicationHours: 12,
+      reminderTaskHours: 2,
+    })
+    expect(result.success).toBe(false)
+  })
+
+  it('rejects medication hours above 24', () => {
+    const result = v.safeParse(UpdateReminderSettingsInputSchema, {
+      reminderAppointmentHours: 24,
+      reminderMedicationHours: 36,
+      reminderTaskHours: 2,
+    })
+    expect(result.success).toBe(false)
+  })
+
+  it('rejects task hours above 8', () => {
+    const result = v.safeParse(UpdateReminderSettingsInputSchema, {
+      reminderAppointmentHours: 24,
+      reminderMedicationHours: 12,
+      reminderTaskHours: 12,
+    })
+    expect(result.success).toBe(false)
+  })
+
+  it('rejects hours below 1', () => {
+    const result = v.safeParse(UpdateReminderSettingsInputSchema, {
+      reminderAppointmentHours: 0,
+      reminderMedicationHours: 12,
+      reminderTaskHours: 2,
+    })
+    expect(result.success).toBe(false)
   })
 })

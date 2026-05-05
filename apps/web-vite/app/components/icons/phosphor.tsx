@@ -16,6 +16,7 @@ import {
   Calendar as CalendarIcon,
   CalendarCheck as CalendarCheckIcon,
   CalendarDots as CalendarDotsIcon,
+  Camera as CameraIcon,
   CalendarPlus as CalendarPlusIcon,
   CaretDown as CaretDownIcon,
   CaretLeft as CaretLeftIcon,
@@ -26,6 +27,7 @@ import {
   ChatCircle as ChatCircleIcon,
   Check as CheckIcon,
   CheckCircle as CheckCircleIcon,
+  Circle as CircleIcon,
   CircleNotch as CircleNotchIcon,
   ClipboardText as ClipboardTextIcon,
   Clock as ClockIcon,
@@ -50,6 +52,7 @@ import {
   Eye as EyeIcon,
   EyeSlash as EyeSlashIcon,
   Faders as FadersIcon,
+  FilePdf as FilePdfIcon,
   FileText as FileTextIcon,
   Flask as FlaskIcon,
   FloppyDisk as FloppyDiskIcon,
@@ -58,8 +61,10 @@ import {
   Gear as GearIcon,
   Globe as GlobeIcon,
   GridFour as GridFourIcon,
+  Handshake as HandshakeIcon,
   Heart as HeartIcon,
   Heartbeat as HeartbeatIcon,
+  Keyboard as KeyboardIcon,
   Hourglass as HourglassIcon,
   House as HouseIcon,
   IdentificationCard as IdentificationCardIcon,
@@ -92,6 +97,7 @@ import {
   Robot as RobotIcon,
   Scroll as ScrollIcon,
   Shield as ShieldIcon,
+  ShoppingCart as ShoppingCartIcon,
   ShieldCheck as ShieldCheckIcon,
   SignIn as SignInIcon,
   SignOut as SignOutIcon,
@@ -100,6 +106,7 @@ import {
   Sun as SunIcon,
   SpinnerGap as SpinnerGapIcon,
   Stethoscope as StethoscopeIcon,
+  Thermometer as ThermometerIcon,
   Trash as TrashIcon,
   TrendDown as TrendDownIcon,
   TrendUp as TrendUpIcon,
@@ -151,6 +158,7 @@ export const Calendar = createIcon(CalendarIcon);
 export const CalendarCheck = createIcon(CalendarCheckIcon);
 export const CalendarDots = createIcon(CalendarDotsIcon);
 export const CalendarDays = createIcon(CalendarDotsIcon);
+export const Camera = createIcon(CameraIcon);
 export const CalendarPlus = createIcon(CalendarPlusIcon);
 export const CaretDown = createIcon(CaretDownIcon);
 export const CaretLeft = createIcon(CaretLeftIcon);
@@ -161,6 +169,7 @@ export const ChartBar = createIcon(ChartBarIcon);
 export const ChatCircle = createIcon(ChatCircleIcon);
 export const Check = createIcon(CheckIcon);
 export const CheckCircle = createIcon(CheckCircleIcon);
+export const Circle = createIcon(CircleIcon);
 export const CircleNotch = createIcon(CircleNotchIcon);
 export const ClipboardText = createIcon(ClipboardTextIcon);
 export const Clock = createIcon(ClockIcon);
@@ -184,6 +193,7 @@ export const Export = createIcon(ExportIcon);
 export const Eye = createIcon(EyeIcon);
 export const EyeSlash = createIcon(EyeSlashIcon);
 export const Faders = createIcon(FadersIcon);
+export const FilePdf = createIcon(FilePdfIcon);
 export const FileText = createIcon(FileTextIcon);
 export const Flask = createIcon(FlaskIcon);
 export const FloppyDisk = createIcon(FloppyDiskIcon);
@@ -192,6 +202,7 @@ export const Funnel = createIcon(FunnelIcon);
 export const Gear = createIcon(GearIcon);
 export const Globe = createIcon(GlobeIcon);
 export const GridFour = createIcon(GridFourIcon);
+export const Handshake = createIcon(HandshakeIcon);
 export const Heart = createIcon(HeartIcon);
 export const Heartbeat = createIcon(HeartbeatIcon);
 export const Hourglass = createIcon(HourglassIcon);
@@ -200,6 +211,7 @@ export const IdentificationCard = createIcon(IdentificationCardIcon);
 export const Image = createIcon(ImageIcon);
 export const IndianRupee = createIcon(CurrencyInrIcon);
 export const Info = createIcon(InfoIcon);
+export const Keyboard = createIcon(KeyboardIcon);
 export const List = createIcon(ListIcon);
 export const Lock = createIcon(LockIcon);
 export const LockSimple = createIcon(LockSimpleIcon);
@@ -232,6 +244,7 @@ export const Robot = createIcon(RobotIcon);
 export const ScrollText = createIcon(ScrollIcon);
 export const Shield = createIcon(ShieldIcon);
 export const ShieldCheck = createIcon(ShieldCheckIcon);
+export const ShoppingCart = createIcon(ShoppingCartIcon);
 export const SignIn = createIcon(SignInIcon);
 export const SignOut = createIcon(SignOutIcon);
 export const Smartphone = createIcon(SmartphoneIcon);
@@ -240,6 +253,7 @@ export const Star = createIcon(StarIcon);
 export const Sun = createIcon(SunIcon);
 export const Spinner = createIcon(SpinnerGapIcon);
 export const Stethoscope = createIcon(StethoscopeIcon);
+export const Thermometer = createIcon(ThermometerIcon);
 export const Trash = createIcon(TrashIcon);
 export const TrendDown = createIcon(TrendDownIcon);
 export const TrendUp = createIcon(TrendUpIcon);

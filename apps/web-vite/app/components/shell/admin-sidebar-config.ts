@@ -12,6 +12,9 @@ import {
   Bell,
   BookOpen,
   ShieldCheck,
+  ClipboardText,
+  Handshake,
+  EyeSlash,
 } from "@/components/icons/phosphor";
 import type { SharedSidebarConfig } from "./sidebar-config";
 
@@ -28,6 +31,7 @@ export const adminSidebarConfig: SharedSidebarConfig = {
         },
         { to: "/patients", label: "Patients", icon: Users },
         { to: "/schedule", label: "Schedule", icon: CalendarCheck },
+        { to: "/tasks", label: "Tasks", icon: ClipboardText },
         { to: "/facilities/beds", label: "Bed Board", icon: Bed },
         { to: "/staff", label: "Staff", icon: UsersThree },
         { to: "/billing", label: "Billing", icon: CreditCard },
@@ -59,9 +63,9 @@ export const adminSidebarConfig: SharedSidebarConfig = {
           icon: ShieldCheck,
           items: [
             { to: "/compliance", label: "Compliance" },
-            { to: "/compliance/consents", label: "Consents" },
-            { to: "/compliance/audit-logs", label: "Audit Logs" },
-            { to: "/compliance/anonymization", label: "Anonymization" },
+            { to: "/compliance/consents", label: "Consents", icon: Handshake },
+            { to: "/compliance/audit-logs", label: "Audit Logs", icon: ClipboardText },
+            { to: "/compliance/anonymization", label: "Anonymization", icon: EyeSlash },
           ],
         },
       ],
