@@ -1,5 +1,5 @@
 import type { ComponentType } from "react";
-import { ChartBar, Clock, Coins, Buildings, Users, UsersThree, CalendarCheck, Bed, Bell } from "@/components/icons/phosphor";
+import { ChartBar, Clock, Coins, Buildings, Users, UsersThree, CalendarCheck, Bed, Bell, Heartbeat, Pill } from "@/components/icons/phosphor";
 import type { Icon } from "@/components/icons/phosphor";
 
 import { AverageWaitTimeCard } from "../../dashboard/AverageWaitTimeCard";
@@ -12,6 +12,8 @@ import { AppointmentsTodayWidget } from "./AppointmentsTodayWidget";
 import { BedAvailabilityWidget } from "./BedAvailabilityWidget";
 import { AlertsFeedWidget } from "./AlertsFeedWidget";
 import { RecentActivityWidget } from "./RecentActivityWidget";
+import { PatientVitalsWidget } from "./PatientVitalsWidget";
+import { MedicationHistoryWidget } from "./MedicationHistoryWidget";
 
 export interface WidgetDef {
   id: string;
@@ -113,6 +115,24 @@ export const WIDGET_REGISTRY: WidgetDef[] = [
     defaultSize: { w: 1, h: 2 },
     minSize: { w: 1, h: 1 },
     maxSize: { w: 2, h: 3 },
+  },
+  {
+    id: "patient-vitals",
+    title: "Patient Vitals",
+    icon: Heartbeat,
+    component: PatientVitalsWidget as ComponentType<unknown>,
+    defaultSize: { w: 2, h: 2 },
+    minSize: { w: 1, h: 1 },
+    maxSize: { w: 3, h: 3 },
+  },
+  {
+    id: "medication-history",
+    title: "Medication History",
+    icon: Pill,
+    component: MedicationHistoryWidget as ComponentType<unknown>,
+    defaultSize: { w: 2, h: 2 },
+    minSize: { w: 1, h: 1 },
+    maxSize: { w: 3, h: 3 },
   },
 ];
 

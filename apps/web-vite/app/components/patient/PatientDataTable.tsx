@@ -13,6 +13,7 @@ import {
   DropdownMenuTrigger,
 } from "@khanect/ui";
 import { DotsThree, Heart, Pencil, Trash, Envelope, Phone } from "@/components/icons/phosphor";
+import { BulkActionBar, type BulkPatientStatus } from "./BulkActionBar";
 import type { PatientWithUI } from "./types";
 
 interface PatientDataTableProps {
@@ -24,6 +25,8 @@ interface PatientDataTableProps {
   onEmail?: (patient: PatientWithUI) => void;
   onView?: (patient: PatientWithUI) => void;
   onNavigate?: (patientId: string) => void;
+  onBulkExport?: (ids: string[]) => void;
+  onBulkUpdateStatus?: (ids: string[], status: BulkPatientStatus) => void;
 }
 
 function formatDateShort(value: string | null | undefined) {
@@ -53,6 +56,8 @@ export function PatientDataTable({
   onEmail,
   onView,
   onNavigate,
+  onBulkExport,
+  onBulkUpdateStatus,
 }: PatientDataTableProps) {
   const [favorites, setFavorites] = useState<Set<string>>(new Set());
 
@@ -89,8 +94,19 @@ export function PatientDataTable({
     }
   };
 
+  const hasBulkActions = selectedIds.length > 0 && (onBulkExport || onBulkUpdateStatus);
+
   return (
-    <div className="rounded-md border">
+    <div className="flex flex-col gap-3">
+      {hasBulkActions && (
+        <BulkActionBar
+          count={selectedIds.length}
+          onClear={() => onSelectionChange?.([])}
+          onExport={() => onBulkExport?.(selectedIds)}
+          onUpdateStatus={(status) => onBulkUpdateStatus?.(selectedIds, status)}
+        />
+      )}
+      <div className="rounded-md border">
       <Table>
         <TableHeader>
           <TableRow className="hover:bg-transparent">
@@ -238,6 +254,7 @@ export function PatientDataTable({
           )}
         </TableBody>
       </Table>
+    </div>
     </div>
   );
 }

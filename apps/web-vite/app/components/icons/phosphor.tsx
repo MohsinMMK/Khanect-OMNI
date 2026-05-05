@@ -102,6 +102,7 @@ import {
   Sun as SunIcon,
   SpinnerGap as SpinnerGapIcon,
   Stethoscope as StethoscopeIcon,
+  Thermometer as ThermometerIcon,
   Trash as TrashIcon,
   TrendDown as TrendDownIcon,
   TrendUp as TrendUpIcon,
@@ -244,6 +245,7 @@ export const Star = createIcon(StarIcon);
 export const Sun = createIcon(SunIcon);
 export const Spinner = createIcon(SpinnerGapIcon);
 export const Stethoscope = createIcon(StethoscopeIcon);
+export const Thermometer = createIcon(ThermometerIcon);
 export const Trash = createIcon(TrashIcon);
 export const TrendDown = createIcon(TrendDownIcon);
 export const TrendUp = createIcon(TrendUpIcon);
