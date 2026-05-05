@@ -14,6 +14,7 @@ import {
   ShieldCheck,
   ClipboardText,
   Handshake,
+  EyeSlash,
 } from "@/components/icons/phosphor";
 import type { SharedSidebarConfig } from "./sidebar-config";
 
@@ -64,7 +65,7 @@ export const adminSidebarConfig: SharedSidebarConfig = {
             { to: "/compliance", label: "Compliance" },
             { to: "/compliance/consents", label: "Consents", icon: Handshake },
             { to: "/compliance/audit-logs", label: "Audit Logs", icon: ClipboardText },
-            { to: "/compliance/anonymization", label: "Anonymization" },
+            { to: "/compliance/anonymization", label: "Anonymization", icon: EyeSlash },
           ],
         },
       ],

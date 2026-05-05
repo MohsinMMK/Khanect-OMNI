@@ -68,6 +68,7 @@ import { Route as AuthenticatedAdminPatientsNewRouteImport } from './routes/_aut
 import { Route as AuthenticatedAdminPatientsIdRouteImport } from './routes/_authenticated._admin.patients.$id'
 import { Route as AuthenticatedAdminComplianceConsentsRouteImport } from './routes/_authenticated._admin.compliance.consents'
 import { Route as AuthenticatedAdminComplianceAuditLogsRouteImport } from './routes/_authenticated._admin.compliance.audit-logs'
+import { Route as AuthenticatedAdminComplianceAnonymizationRouteImport } from './routes/_authenticated._admin.compliance.anonymization'
 import { Route as AuthenticatedProviderProviderPatientsIdRouteImport } from './routes/_authenticated._provider.provider_.patients_.$id'
 
 const AuthenticatedPlatformNetworkLazyRouteImport = createFileRoute(
@@ -91,8 +92,6 @@ const AuthenticatedAdminEngagementRemindersLazyRouteImport = createFileRoute(
 const AuthenticatedAdminEngagementEducationLazyRouteImport = createFileRoute(
   '/_authenticated/_admin/engagement/education',
 )()
-const AuthenticatedAdminComplianceAnonymizationLazyRouteImport =
-  createFileRoute('/_authenticated/_admin/compliance/anonymization')()
 
 const PlatformRoute = PlatformRouteImport.update({
   id: '/_platform',
@@ -448,16 +447,6 @@ const AuthenticatedAdminEngagementEducationLazyRoute =
       (d) => d.Route,
     ),
   )
-const AuthenticatedAdminComplianceAnonymizationLazyRoute =
-  AuthenticatedAdminComplianceAnonymizationLazyRouteImport.update({
-    id: '/anonymization',
-    path: '/anonymization',
-    getParentRoute: () => AuthenticatedAdminComplianceRoute,
-  } as any).lazy(() =>
-    import('./routes/_authenticated._admin.compliance.anonymization.lazy').then(
-      (d) => d.Route,
-    ),
-  )
 const PlatformPlatformHospitalsIdRoute =
   PlatformPlatformHospitalsIdRouteImport.update({
     id: '/$id',
@@ -614,6 +603,16 @@ const AuthenticatedAdminComplianceAuditLogsRoute =
       (d) => d.Route,
     ),
   )
+const AuthenticatedAdminComplianceAnonymizationRoute =
+  AuthenticatedAdminComplianceAnonymizationRouteImport.update({
+    id: '/anonymization',
+    path: '/anonymization',
+    getParentRoute: () => AuthenticatedAdminComplianceRoute,
+  } as any).lazy(() =>
+    import('./routes/_authenticated._admin.compliance.anonymization.lazy').then(
+      (d) => d.Route,
+    ),
+  )
 const AuthenticatedProviderProviderPatientsIdRoute =
   AuthenticatedProviderProviderPatientsIdRouteImport.update({
     id: '/provider_/patients_/$id',
@@ -663,6 +662,7 @@ export interface FileRoutesByFullPath {
   '/requisitions': typeof AuthenticatedFulfillmentRequisitionsLazyRoute
   '/network': typeof AuthenticatedPlatformNetworkLazyRoute
   '/voice/': typeof AuthenticatedVoiceIndexRoute
+  '/compliance/anonymization': typeof AuthenticatedAdminComplianceAnonymizationRoute
   '/compliance/audit-logs': typeof AuthenticatedAdminComplianceAuditLogsRoute
   '/compliance/consents': typeof AuthenticatedAdminComplianceConsentsRoute
   '/patients/$id': typeof AuthenticatedAdminPatientsIdRoute
@@ -679,7 +679,6 @@ export interface FileRoutesByFullPath {
   '/provider/schedule': typeof AuthenticatedProviderProviderScheduleRoute
   '/provider/settings': typeof AuthenticatedProviderProviderSettingsRoute
   '/platform/hospitals/$id': typeof PlatformPlatformHospitalsIdRoute
-  '/compliance/anonymization': typeof AuthenticatedAdminComplianceAnonymizationLazyRoute
   '/engagement/education': typeof AuthenticatedAdminEngagementEducationLazyRoute
   '/engagement/reminders': typeof AuthenticatedAdminEngagementRemindersLazyRoute
   '/engagement/timeline': typeof AuthenticatedAdminEngagementTimelineLazyRoute
@@ -722,6 +721,7 @@ export interface FileRoutesByTo {
   '/requisitions': typeof AuthenticatedFulfillmentRequisitionsLazyRoute
   '/network': typeof AuthenticatedPlatformNetworkLazyRoute
   '/voice': typeof AuthenticatedVoiceIndexRoute
+  '/compliance/anonymization': typeof AuthenticatedAdminComplianceAnonymizationRoute
   '/compliance/audit-logs': typeof AuthenticatedAdminComplianceAuditLogsRoute
   '/compliance/consents': typeof AuthenticatedAdminComplianceConsentsRoute
   '/patients/$id': typeof AuthenticatedAdminPatientsIdRoute
@@ -738,7 +738,6 @@ export interface FileRoutesByTo {
   '/provider/schedule': typeof AuthenticatedProviderProviderScheduleRoute
   '/provider/settings': typeof AuthenticatedProviderProviderSettingsRoute
   '/platform/hospitals/$id': typeof PlatformPlatformHospitalsIdRoute
-  '/compliance/anonymization': typeof AuthenticatedAdminComplianceAnonymizationLazyRoute
   '/engagement/education': typeof AuthenticatedAdminEngagementEducationLazyRoute
   '/engagement/reminders': typeof AuthenticatedAdminEngagementRemindersLazyRoute
   '/engagement/timeline': typeof AuthenticatedAdminEngagementTimelineLazyRoute
@@ -791,6 +790,7 @@ export interface FileRoutesById {
   '/_authenticated/_fulfillment/requisitions': typeof AuthenticatedFulfillmentRequisitionsLazyRoute
   '/_authenticated/_platform/network': typeof AuthenticatedPlatformNetworkLazyRoute
   '/_authenticated/voice/': typeof AuthenticatedVoiceIndexRoute
+  '/_authenticated/_admin/compliance/anonymization': typeof AuthenticatedAdminComplianceAnonymizationRoute
   '/_authenticated/_admin/compliance/audit-logs': typeof AuthenticatedAdminComplianceAuditLogsRoute
   '/_authenticated/_admin/compliance/consents': typeof AuthenticatedAdminComplianceConsentsRoute
   '/_authenticated/_admin/patients/$id': typeof AuthenticatedAdminPatientsIdRoute
@@ -807,7 +807,6 @@ export interface FileRoutesById {
   '/_authenticated/_provider/provider_/schedule': typeof AuthenticatedProviderProviderScheduleRoute
   '/_authenticated/_provider/provider_/settings': typeof AuthenticatedProviderProviderSettingsRoute
   '/_platform/platform/hospitals/$id': typeof PlatformPlatformHospitalsIdRoute
-  '/_authenticated/_admin/compliance/anonymization': typeof AuthenticatedAdminComplianceAnonymizationLazyRoute
   '/_authenticated/_admin/engagement/education': typeof AuthenticatedAdminEngagementEducationLazyRoute
   '/_authenticated/_admin/engagement/reminders': typeof AuthenticatedAdminEngagementRemindersLazyRoute
   '/_authenticated/_admin/engagement/timeline': typeof AuthenticatedAdminEngagementTimelineLazyRoute
@@ -853,6 +852,7 @@ export interface FileRouteTypes {
     | '/requisitions'
     | '/network'
     | '/voice/'
+    | '/compliance/anonymization'
     | '/compliance/audit-logs'
     | '/compliance/consents'
     | '/patients/$id'
@@ -869,7 +869,6 @@ export interface FileRouteTypes {
     | '/provider/schedule'
     | '/provider/settings'
     | '/platform/hospitals/$id'
-    | '/compliance/anonymization'
     | '/engagement/education'
     | '/engagement/reminders'
     | '/engagement/timeline'
@@ -912,6 +911,7 @@ export interface FileRouteTypes {
     | '/requisitions'
     | '/network'
     | '/voice'
+    | '/compliance/anonymization'
     | '/compliance/audit-logs'
     | '/compliance/consents'
     | '/patients/$id'
@@ -928,7 +928,6 @@ export interface FileRouteTypes {
     | '/provider/schedule'
     | '/provider/settings'
     | '/platform/hospitals/$id'
-    | '/compliance/anonymization'
     | '/engagement/education'
     | '/engagement/reminders'
     | '/engagement/timeline'
@@ -980,6 +979,7 @@ export interface FileRouteTypes {
     | '/_authenticated/_fulfillment/requisitions'
     | '/_authenticated/_platform/network'
     | '/_authenticated/voice/'
+    | '/_authenticated/_admin/compliance/anonymization'
     | '/_authenticated/_admin/compliance/audit-logs'
     | '/_authenticated/_admin/compliance/consents'
     | '/_authenticated/_admin/patients/$id'
@@ -996,7 +996,6 @@ export interface FileRouteTypes {
     | '/_authenticated/_provider/provider_/schedule'
     | '/_authenticated/_provider/provider_/settings'
     | '/_platform/platform/hospitals/$id'
-    | '/_authenticated/_admin/compliance/anonymization'
     | '/_authenticated/_admin/engagement/education'
     | '/_authenticated/_admin/engagement/reminders'
     | '/_authenticated/_admin/engagement/timeline'
@@ -1351,13 +1350,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminEngagementEducationLazyRouteImport
       parentRoute: typeof AuthenticatedAdminRoute
     }
-    '/_authenticated/_admin/compliance/anonymization': {
-      id: '/_authenticated/_admin/compliance/anonymization'
-      path: '/anonymization'
-      fullPath: '/compliance/anonymization'
-      preLoaderRoute: typeof AuthenticatedAdminComplianceAnonymizationLazyRouteImport
-      parentRoute: typeof AuthenticatedAdminComplianceRoute
-    }
     '/_platform/platform/hospitals/$id': {
       id: '/_platform/platform/hospitals/$id'
       path: '/$id'
@@ -1470,6 +1462,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminComplianceAuditLogsRouteImport
       parentRoute: typeof AuthenticatedAdminComplianceRoute
     }
+    '/_authenticated/_admin/compliance/anonymization': {
+      id: '/_authenticated/_admin/compliance/anonymization'
+      path: '/anonymization'
+      fullPath: '/compliance/anonymization'
+      preLoaderRoute: typeof AuthenticatedAdminComplianceAnonymizationRouteImport
+      parentRoute: typeof AuthenticatedAdminComplianceRoute
+    }
     '/_authenticated/_provider/provider_/patients_/$id': {
       id: '/_authenticated/_provider/provider_/patients_/$id'
       path: '/provider/patients/$id'
@@ -1499,19 +1498,19 @@ const AuthRouteChildren: AuthRouteChildren = {
 const AuthRouteWithChildren = AuthRoute._addFileChildren(AuthRouteChildren)
 
 interface AuthenticatedAdminComplianceRouteChildren {
+  AuthenticatedAdminComplianceAnonymizationRoute: typeof AuthenticatedAdminComplianceAnonymizationRoute
   AuthenticatedAdminComplianceAuditLogsRoute: typeof AuthenticatedAdminComplianceAuditLogsRoute
   AuthenticatedAdminComplianceConsentsRoute: typeof AuthenticatedAdminComplianceConsentsRoute
-  AuthenticatedAdminComplianceAnonymizationLazyRoute: typeof AuthenticatedAdminComplianceAnonymizationLazyRoute
 }
 
 const AuthenticatedAdminComplianceRouteChildren: AuthenticatedAdminComplianceRouteChildren =
   {
+    AuthenticatedAdminComplianceAnonymizationRoute:
+      AuthenticatedAdminComplianceAnonymizationRoute,
     AuthenticatedAdminComplianceAuditLogsRoute:
       AuthenticatedAdminComplianceAuditLogsRoute,
     AuthenticatedAdminComplianceConsentsRoute:
       AuthenticatedAdminComplianceConsentsRoute,
-    AuthenticatedAdminComplianceAnonymizationLazyRoute:
-      AuthenticatedAdminComplianceAnonymizationLazyRoute,
   }
 
 const AuthenticatedAdminComplianceRouteWithChildren =
