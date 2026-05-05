@@ -127,7 +127,7 @@ export function DashboardGrid({
           width={width}
           layouts={layouts}
           breakpoints={{ lg: 1024, md: 768, sm: 0 }}
-          cols={{ lg: 3, md: 2, sm: 1 }}
+          cols={{ lg: 4, md: 2, sm: 1 }}
           rowHeight={180}
           margin={[12, 12]}
           containerPadding={[0, 0]}
